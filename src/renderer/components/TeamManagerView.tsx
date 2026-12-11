@@ -43,6 +43,7 @@ import {
   hasTeamPools,
   teamEntryRuleOf,
   teamFormulaOf,
+  teamMatchRuleOf,
 } from '../../shared/domain/teams/teamMatchRule';
 import { hasPassivityCards } from '../../shared/domain/teams/passivityCards';
 import TeamPoolView, { CardHandlers, CardTarget, RelayHandlers } from './TeamPoolView';
@@ -104,12 +105,21 @@ const relayScoresOf = (m: TeamMatchRow) =>
 export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, onNavigate }) => {
   const teamSize = competition.settings?.minTeamSize ?? 3;
   const reserveCount = competition.settings?.teamReserveCount ?? 1;
-  const targetRule = getTeamTargetRule(
+  const flatTargetRule = getTeamTargetRule(
     competition.weapon,
     teamSize,
     competition.settings?.laserTeamMode ?? 'touches',
     competition.settings?.teamRelayStepSize ?? 5
   );
+  // Formule d'équipe : cible de la règle générale = palier × nombre de relais (ADR-0044 amendée
+  // le 2026-12-11), lue en mode « points » du Sabre Laser ; ailleurs, cible figée des relais
+  const generalTeamRule = useMemo(() => {
+    const f = teamFormulaOf(competition);
+    return f ? teamMatchRuleOf(f, undefined, competition.settings, competition.weapon) : null;
+  }, [competition]);
+  const targetRule = generalTeamRule
+    ? { ...flatTargetRule, target: flatTargetRule.stepSize * generalTeamRule.relayCount }
+    : flatTargetRule;
   const isEpee = competition.weapon === Weapon.EPEE;
   const isLaserPoints = competition.weapon === Weapon.LASER && targetRule.mode === 'points';
   // Format arène Sabre Laser (assauts indépendants plafonnés à 5 touches/3min,

@@ -4,19 +4,23 @@
  * (`general.teamMatch`, complète) ou surcharge d'une phase (`teamMatch`, champ vide : règle
  * générale). Bornes : TEAM_MATCH_LIMITS du domaine, jugées aussi par le moteur. Ordre FIE imposé à 3
  * titulaires en épée, fleuret, sabre (o.99.3) : rotation non proposée (`fieRelayOrderRequired`).
+ * Nombre de relais (`relayCount`, « matchs à suivre », ADR-0044 amendée le 2026-12-11) : vide,
+ * titulaires² ; ordre FIE : 9 relais, champ figé.
  * Licensed under GPL-3.0
  */
 
 import React from 'react';
 import type { TeamMatchRule, TeamRelayOrder } from '../../../shared/domain/formula/formulaV2';
 import {
+  FIE_RELAY_COUNT,
   TEAM_MATCH_LIMITS,
+  defaultRelayCount,
   fieRelayOrderRequired,
 } from '../../../shared/domain/teams/teamMatchRule';
 import type { Weapon } from '../../../shared/types';
 import { useTranslation } from '../../hooks/useTranslation';
 
-type NumberKey = 'starters' | 'reserves' | 'relayStep';
+type NumberKey = 'starters' | 'reserves' | 'relayStep' | 'relayCount';
 
 interface Props {
   id: string;
@@ -33,6 +37,7 @@ const LABELS: Record<NumberKey, string> = {
   starters: 'formulaEditor.team_starters',
   reserves: 'formulaEditor.team_reserves',
   relayStep: 'formulaEditor.team_relay_step',
+  relayCount: 'formulaEditor.team_relay_count',
 };
 
 const clamp = (key: NumberKey, n: number) => {
@@ -51,6 +56,12 @@ export const FormulaTeamMatchFields: React.FC<Props> = ({
   const isPhase = !!inherited;
   const starters = rule.starters ?? inherited?.starters;
   const fieRequired = fieRelayOrderRequired(starters, weapon);
+  // Ordre FIE effectif (o.99.3) : 9 relais exactement, nombre de relais figé
+  const fieOrder = fieRequired || (rule.relayOrder ?? inherited?.relayOrder) === 'fie';
+  /** Nombre de relais affiché d'un champ vide : hérité, sinon titulaires² (ordre FIE : 9) */
+  const relayCountShown = fieOrder
+    ? FIE_RELAY_COUNT
+    : (inherited?.relayCount ?? (starters ? defaultRelayCount(starters) : undefined));
 
   /** Champ réglé ; vide (phase seulement) : retiré, la règle générale s'applique */
   const set = <K extends keyof TeamMatchRule>(key: K, value: TeamMatchRule[K] | undefined) => {
@@ -66,11 +77,23 @@ export const FormulaTeamMatchFields: React.FC<Props> = ({
       (next.relayOrder ?? inherited?.relayOrder) === 'rotation'
     )
       next.relayOrder = 'fie';
+    // Ordre FIE : 9 relais (o.99.3) ; un autre nombre réglé est retiré
+    if (
+      (fieRelayOrderRequired(nextStarters, weapon) ||
+        (next.relayOrder ?? inherited?.relayOrder) === 'fie') &&
+      next.relayCount !== undefined &&
+      next.relayCount !== FIE_RELAY_COUNT
+    )
+      delete next.relayCount;
     onChange(next);
   };
 
   const numberField = (key: NumberKey) => {
     const { min, max } = TEAM_MATCH_LIMITS[key];
+    // Nombre de relais : facultatif même dans la règle générale (vide : titulaires²)
+    const optional = isPhase || key === 'relayCount';
+    const placeholder =
+      key === 'relayCount' ? relayCountShown : inherited ? inherited[key] : undefined;
     return (
       <div className="form-group" key={key}>
         <label htmlFor={`${id}-${key}`}>{t(LABELS[key])}</label>
@@ -81,12 +104,13 @@ export const FormulaTeamMatchFields: React.FC<Props> = ({
           className="form-input"
           min={min}
           max={Number.isFinite(max) ? max : undefined}
-          value={rule[key] ?? ''}
-          placeholder={inherited ? String(inherited[key]) : undefined}
+          value={key === 'relayCount' && fieOrder ? '' : (rule[key] ?? '')}
+          placeholder={placeholder !== undefined ? String(placeholder) : undefined}
+          disabled={key === 'relayCount' && fieOrder}
           onChange={e => {
             const n = parseInt(e.target.value, 10);
             if (!Number.isFinite(n)) {
-              if (isPhase) set(key, undefined);
+              if (optional) set(key, undefined);
               return;
             }
             set(key, clamp(key, n));
@@ -103,6 +127,7 @@ export const FormulaTeamMatchFields: React.FC<Props> = ({
         {numberField('starters')}
         {numberField('reserves')}
         {numberField('relayStep')}
+        {numberField('relayCount')}
         <div className="form-group">
           <label htmlFor={`${id}-relayOrder`}>{t('formulaEditor.team_relay_order')}</label>
           <select

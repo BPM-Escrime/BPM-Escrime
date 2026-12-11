@@ -4,7 +4,9 @@
  * un tableau (`teamMatch`), repli sur les réglages d'épreuve (minTeamSize, teamReserveCount,
  * teamRelayStepSize, relayOrderFor) : une épreuve existante se rejoue à l'identique. Formule
  * d'équipe (`teamFormulaOf`) : formule enregistrée qui porte `general.teamMatch`, épreuve en relais
- * FIE. Briques admises et bornes : `teamFormulaIssues`. Domaine pur.
+ * FIE. Nombre de relais `relayCount` (absent : titulaires², ADR-0044 amendée le 2026-12-11,
+ * #2667) : ordre de la règle pris depuis le premier relais. Briques admises et bornes :
+ * `teamFormulaIssues`. Domaine pur.
  * Licensed under GPL-3.0
  */
 import { teamEntryRankingRuleOf, type TeamEntryRankingRule } from './teamEntryRanking';
@@ -31,7 +33,26 @@ export const TEAM_MATCH_LIMITS = {
   reserves: { min: 0, max: 2 },
   /** Palier : entier ≥ 1, sans borne haute (comme teamRelayStepSize) */
   relayStep: { min: 1, max: Number.POSITIVE_INFINITY },
+  /** Nombre de relais (« matchs à suivre », #2667) : 1 à 16 (4²) */
+  relayCount: { min: 1, max: 16 },
 } as const;
+
+/** Relais de l'ordre FIE (o.99.3) : 9, ni plus ni moins (ADR-0044 amendée le 2026-12-11) */
+export const FIE_RELAY_COUNT = FIE_RELAY_ORDER_3.length;
+
+/** Règle de rencontre lue (`teamMatchRuleOf`) : nombre de relais résolu */
+export type ResolvedTeamMatchRule = Required<TeamMatchRule>;
+
+/** Nombre de relais par défaut : chaque titulaire contre chaque titulaire adverse (`starters²`) */
+export const defaultRelayCount = (starters: number): number => starters * starters;
+
+/**
+ * Cible d'une rencontre : palier × nombre de relais (absent : titulaires²), ADR-0044 amendée le
+ * 2026-12-11. M9 : 2 relais à 2 touches → 4 ; 2 relais à 3 touches → 6.
+ */
+export const teamMatchTarget = (
+  rule: Pick<TeamMatchRule, 'starters' | 'relayStep' | 'relayCount'>
+): number => rule.relayStep * (rule.relayCount ?? defaultRelayCount(rule.starters));
 
 const TEAM_RELAY_ORDERS: readonly TeamRelayOrder[] = ['fie', 'rotation'];
 const FIE_WEAPONS: readonly Weapon[] = [Weapon.EPEE, Weapon.FOIL, Weapon.SABRE];
@@ -73,37 +94,54 @@ function phaseOverride(f: FormulaV2, ref: PhaseRef): Partial<TeamMatchRule> {
  * `general.teamMatch`, puis la surcharge de la phase, champ par champ. Ordre des relais non
  * réglé : celui de l'arme et des titulaires (`relayOrderFor`) ; 'fie' hors 3 titulaires (refusé
  * par les contrôles) : rotation ; 'rotation' à 3 titulaires en épée, fleuret, sabre (refusée par
- * les contrôles) : ordre FIE, imposé (o.99.3).
+ * les contrôles) : ordre FIE, imposé (o.99.3). Nombre de relais non réglé : `starters²` ; ordre
+ * FIE : 9 relais, tout autre nombre étant refusé par les contrôles (ADR-0044 amendée le
+ * 2026-12-11).
  */
 export function teamMatchRuleOf(
   formula: FormulaV2 | undefined,
   ref: PhaseRef | undefined,
   settings: Partial<TeamSettings> | null | undefined,
   weapon: Weapon
-): TeamMatchRule {
+): ResolvedTeamMatchRule {
   const general = defined(formula?.general.teamMatch);
   const phase = formula && ref ? phaseOverride(formula, ref) : {};
   const starters = phase.starters ?? general.starters ?? teamSizeOf(settings);
   const order = phase.relayOrder ?? general.relayOrder ?? defaultRelayOrder(starters, weapon);
+  const relayOrder: TeamRelayOrder = fieRelayOrderRequired(starters, weapon)
+    ? 'fie'
+    : order === 'fie' && starters !== 3
+      ? 'rotation'
+      : order;
   return {
     starters,
     reserves: phase.reserves ?? general.reserves ?? settings?.teamReserveCount ?? 1,
     relayStep: phase.relayStep ?? general.relayStep ?? settings?.teamRelayStepSize ?? 5,
-    relayOrder: fieRelayOrderRequired(starters, weapon)
-      ? 'fie'
-      : order === 'fie' && starters !== 3
-        ? 'rotation'
-        : order,
+    relayOrder,
+    relayCount:
+      relayOrder === 'fie'
+        ? FIE_RELAY_COUNT
+        : (phase.relayCount ?? general.relayCount ?? defaultRelayCount(starters)),
   };
 }
 
-/** Paires des relais (indices des titulaires, dès 0) dans l'ordre de la règle */
+/**
+ * Paires des relais (indices des titulaires, dès 0) dans l'ordre de la règle, `relayCount`
+ * relais (absent : `starters²`) : ordre pris depuis le premier relais, recommencé au début
+ * au-delà (ADR-0044 amendée le 2026-12-11). Rotation : A1–B1, A2–B2…, puis décalage d'un cran.
+ */
 export function relayPairsOf(
-  rule: Pick<TeamMatchRule, 'starters' | 'relayOrder'>
+  rule: Pick<TeamMatchRule, 'starters' | 'relayOrder' | 'relayCount'>
 ): [number, number][] {
-  if (rule.relayOrder === 'fie' && rule.starters === 3)
-    return FIE_RELAY_ORDER_3.map(([a, b]) => [a, b] as [number, number]);
-  return generateRelayOrder(rule.starters);
+  const order: ReadonlyArray<readonly [number, number]> =
+    rule.relayOrder === 'fie' && rule.starters === 3
+      ? FIE_RELAY_ORDER_3
+      : generateRelayOrder(rule.starters);
+  const count = rule.relayCount ?? order.length;
+  return Array.from({ length: count }, (_, k) => {
+    const [a, b] = order[k % order.length];
+    return [a, b] as [number, number];
+  });
 }
 
 /**
@@ -215,13 +253,14 @@ export function withTeamMatch(
 ): FormulaV2 {
   if (!isFieRelayTeamEvent(comp)) return withoutTeamMatch(f);
   if (f.general.teamMatch) return f;
-  return {
-    ...f,
-    general: {
-      ...f.general,
-      teamMatch: teamMatchRuleOf(undefined, undefined, comp.settings, comp.weapon),
-    },
-  };
+  // Nombre de relais non écrit : absent, il vaut titulaires² de chaque phase (rejeu identique)
+  const { relayCount: _n, ...teamMatch } = teamMatchRuleOf(
+    undefined,
+    undefined,
+    comp.settings,
+    comp.weapon
+  );
+  return { ...f, general: { ...f.general, teamMatch } };
 }
 
 // ─── Contrôles (formulaV2Issues, ADR-0041) ──────────────────────────────────
@@ -230,7 +269,8 @@ const isInt = (v: unknown): v is number => typeof v === 'number' && Number.isInt
 
 /**
  * Bornes d'une règle (partielle) ; `starters` : titulaires effectifs pour l'ordre FIE, imposé à 3
- * titulaires en épée, fleuret, sabre (o.99.3, ADR-0044 amendée)
+ * titulaires en épée, fleuret, sabre (o.99.3, ADR-0044 amendée) ; `rule.relayCount` : nombre de
+ * relais effectif, 9 avec l'ordre FIE (ADR-0044 amendée le 2026-12-11)
  */
 function ruleIssues(
   rule: Partial<TeamMatchRule>,
@@ -242,7 +282,7 @@ function ruleIssues(
   const out: FormulaRemark[] = [];
   const add = (message: string) =>
     out.push(remark('invalid_team_match', phase, `${where} : ${message}`));
-  for (const key of ['starters', 'reserves', 'relayStep'] as const) {
+  for (const key of ['starters', 'reserves', 'relayStep', 'relayCount'] as const) {
     const v = rule[key];
     if (v === undefined || v === null) continue;
     const { min, max } = TEAM_MATCH_LIMITS[key];
@@ -256,6 +296,13 @@ function ruleIssues(
     add('ordre FIE des relais (o.99.3) : 3 titulaires seulement');
   if (order === 'rotation' && fieRelayOrderRequired(starters, weapon))
     add('ordre FIE des relais imposé à 3 titulaires en épée, fleuret et sabre (o.99.3)');
+  const count = rule.relayCount;
+  if (
+    isInt(count) &&
+    count !== FIE_RELAY_COUNT &&
+    (order === 'fie' || fieRelayOrderRequired(starters, weapon))
+  )
+    add(`ordre FIE des relais (o.99.3) : ${FIE_RELAY_COUNT} relais, relayCount ${count} refusé`);
   return out;
 }
 
@@ -306,9 +353,15 @@ export function teamFormulaIssues(
     const own = defined(p.teamMatch);
     const starters = own.starters ?? general.starters;
     const order = own.relayOrder ?? general.relayOrder;
+    // Nombre de relais hérité jugé avec les titulaires et l'ordre de la phase (ordre FIE : 9)
+    const relayCount = own.relayCount ?? general.relayCount;
     out.push(
       ...ruleIssues(
-        { ...own, relayOrder: order },
+        {
+          ...own,
+          relayOrder: order,
+          ...(relayCount !== undefined ? { relayCount } : {}),
+        },
         starters,
         scope.weapon,
         `${keys[i]} : règle de rencontre`,

@@ -19,6 +19,7 @@ import {
   teamFormulaOf,
   teamFormulaIssues,
   teamMatchRuleOf,
+  teamMatchTarget,
   withoutTeamMatch,
   withTeamMatch,
 } from './teamMatchRule';
@@ -50,13 +51,15 @@ const formula = (phases: FormulaV2['phases'], general: FormulaV2['general'] = {}
   general,
 });
 const RULE = { starters: 3, reserves: 1, relayStep: 5, relayOrder: 'fie' as const };
+/** Règle lue : nombre de relais résolu (ordre FIE : 9, ADR-0044 amendée le 2026-12-11) */
+const READ = { ...RULE, relayCount: 9 };
 const team = { weapon: Weapon.EPEE, isTeamEvent: true, teamFormat: 'fie-relay' as const };
 const codes = (f: FormulaV2, scope: Parameters<typeof teamFormulaIssues>[1] = team) =>
   teamFormulaIssues(f, scope).map(r => `${r.code}@${r.phase}`);
 
 describe('teamMatchRuleOf : règle générale, surcharge par phase, repli (ADR-0044)', () => {
   it('formule absente : réglages d’épreuve, défauts 1 remplaçant, palier 5, ordre de l’arme', () => {
-    expect(teamMatchRuleOf(undefined, undefined, { minTeamSize: 3 }, Weapon.EPEE)).toEqual(RULE);
+    expect(teamMatchRuleOf(undefined, undefined, { minTeamSize: 3 }, Weapon.EPEE)).toEqual(READ);
     expect(
       teamMatchRuleOf(
         undefined,
@@ -64,7 +67,7 @@ describe('teamMatchRuleOf : règle générale, surcharge par phase, repli (ADR-0
         { minTeamSize: 4, teamReserveCount: 2, teamRelayStepSize: 4 },
         Weapon.SABRE
       )
-    ).toEqual({ starters: 4, reserves: 2, relayStep: 4, relayOrder: 'rotation' });
+    ).toEqual({ starters: 4, reserves: 2, relayStep: 4, relayOrder: 'rotation', relayCount: 16 });
     // Sabre Laser à 3 : rotation (relayOrderFor)
     expect(teamMatchRuleOf(undefined, undefined, {}, Weapon.LASER).relayOrder).toBe('rotation');
   });
@@ -77,14 +80,14 @@ describe('teamMatchRuleOf : règle générale, surcharge par phase, repli (ADR-0
       }
     );
     const settings = { minTeamSize: 2, teamRelayStepSize: 9 };
-    expect(teamMatchRuleOf(f, undefined, settings, Weapon.FOIL)).toEqual({ ...RULE, reserves: 2 });
+    expect(teamMatchRuleOf(f, undefined, settings, Weapon.FOIL)).toEqual({ ...READ, reserves: 2 });
     expect(teamMatchRuleOf(f, { kind: 'pool', round: 0 }, settings, Weapon.FOIL)).toEqual({
-      ...RULE,
+      ...READ,
       reserves: 2,
       relayStep: 4,
     });
     expect(teamMatchRuleOf(f, { kind: 'tableau' }, settings, Weapon.FOIL)).toEqual({
-      ...RULE,
+      ...READ,
       reserves: 0,
     });
   });
@@ -345,5 +348,133 @@ describe('Contrôles d’une épreuve par équipes en relais FIE (ADR-0044)', ()
     expect(
       formulaV2Issues(f, { ...scope, teamFormat: 'laser-arena' }).map(r => r.code)
     ).not.toContain('team_brick_unsupported');
+  });
+});
+
+describe('Nombre de relais réglable, « matchs à suivre » (ADR-0044 amendée le 2026-12-11, #2667)', () => {
+  /** M9 : 2 titulaires, 2 relais à 2 touches en poule, à 3 touches au tableau */
+  const M9 = {
+    starters: 2,
+    reserves: 1,
+    relayStep: 2,
+    relayOrder: 'rotation' as const,
+    relayCount: 2,
+  };
+  const m9 = formula([pool(), tableau({ teamMatch: { relayStep: 3 } })], { teamMatch: M9 });
+  const foil = { ...team, weapon: Weapon.FOIL };
+
+  it('règle par défaut inchangée : titulaires² relais, cible palier × titulaires²', () => {
+    for (const starters of [2, 3, 4]) {
+      const rule = teamMatchRuleOf(undefined, undefined, { minTeamSize: starters }, Weapon.EPEE);
+      expect(rule.relayCount).toBe(starters * starters);
+      expect(relayPairsOf(rule)).toHaveLength(starters * starters);
+      expect(teamMatchTarget(rule)).toBe(5 * starters * starters);
+    }
+    // Règle générale sans relayCount : titulaires² de la phase
+    const f = formula([tableau({ teamMatch: { starters: 4 } })], {
+      teamMatch: { ...RULE, starters: 2, relayOrder: 'rotation' },
+    });
+    expect(teamMatchRuleOf(f, undefined, {}, Weapon.FOIL).relayCount).toBe(4);
+    expect(teamMatchRuleOf(f, { kind: 'tableau' }, {}, Weapon.FOIL).relayCount).toBe(16);
+    expect(relayPairsOf(RULE)).toEqual(FIE_RELAY_ORDER_3.map(([a, b]) => [a, b]));
+    // withTeamMatch n'écrit pas relayCount : absent, il vaut titulaires² de chaque phase
+    const stamped = withTeamMatch(formula([tableau()]), {
+      weapon: Weapon.FOIL,
+      isTeamEvent: true,
+      settings: { minTeamSize: 2 },
+    });
+    expect(stamped.general.teamMatch).not.toHaveProperty('relayCount');
+  });
+
+  it('2 titulaires et 2 relais : cible 4 en poule (palier 2), 6 au tableau (palier 3)', () => {
+    const poolRule = teamMatchRuleOf(m9, { kind: 'pool', round: 0 }, {}, Weapon.FOIL);
+    const tableauRule = teamMatchRuleOf(m9, { kind: 'tableau' }, {}, Weapon.FOIL);
+    expect(poolRule).toEqual(M9);
+    expect(tableauRule).toEqual({ ...M9, relayStep: 3 });
+    expect(teamMatchTarget(poolRule)).toBe(4);
+    expect(teamMatchTarget(tableauRule)).toBe(6);
+    expect(codes(m9, foil)).toEqual([]);
+  });
+
+  it('ordre des relais : rotation A1–B1, A2–B2… prise depuis le début, recommencée au-delà', () => {
+    expect(relayPairsOf(M9)).toEqual([
+      [0, 0],
+      [1, 1],
+    ]);
+    expect(relayPairsOf({ starters: 3, relayOrder: 'rotation', relayCount: 4 })).toEqual([
+      [0, 0],
+      [1, 1],
+      [2, 2],
+      [0, 1],
+    ]);
+    // Plus de relais que titulaires² : l'ordre recommence
+    expect(relayPairsOf({ ...M9, relayCount: 6 })).toEqual([
+      ...generateRelayOrder(2),
+      [0, 0],
+      [1, 1],
+    ]);
+  });
+
+  it('bornes : relayCount entier de 1 à 16', () => {
+    for (const relayCount of [0, 17, 2.5])
+      expect(
+        teamFormulaIssues(formula([tableau()], { teamMatch: { ...M9, relayCount } }), foil).map(
+          r => r.message
+        )
+      ).toEqual(['règle de rencontre : relayCount entre 1 et 16']);
+    for (const relayCount of [1, 16])
+      expect(codes(formula([tableau()], { teamMatch: { ...M9, relayCount } }), foil)).toEqual([]);
+  });
+
+  it('ordre FIE (o.99.3) : 9 relais exactement, autre nombre refusé à 3 titulaires en épée, fleuret, sabre et avec « fie »', () => {
+    const three = { ...M9, starters: 3, relayOrder: 'fie' as const };
+    for (const weapon of [Weapon.EPEE, Weapon.FOIL, Weapon.SABRE])
+      expect(
+        codes(formula([tableau()], { teamMatch: three }), { ...team, weapon }),
+        `${weapon}`
+      ).toEqual(['invalid_team_match@null']);
+    // 9 relais : admis
+    expect(codes(formula([tableau()], { teamMatch: { ...three, relayCount: 9 } }), foil)).toEqual(
+      []
+    );
+    // Sabre Laser, arme « Autre » à 3 titulaires : rotation, nombre libre ; « fie » : 9 seulement
+    const rotation3 = { ...M9, starters: 3 };
+    for (const weapon of [Weapon.LASER, Weapon.CUSTOM]) {
+      expect(codes(formula([tableau()], { teamMatch: rotation3 }), { ...team, weapon })).toEqual(
+        []
+      );
+      expect(codes(formula([tableau()], { teamMatch: three }), { ...team, weapon })).toEqual([
+        'invalid_team_match@null',
+      ]);
+    }
+    // Phase qui passe à 3 titulaires en fleuret : rotation et nombre de relais hérités (2)
+    // refusés sur la phase
+    const phase = teamFormulaIssues(
+      formula([tableau({ teamMatch: { starters: 3 } })], { teamMatch: M9 }),
+      foil
+    );
+    expect(phase.map(r => `${r.code}@${r.phase}`)).toEqual([
+      'invalid_team_match@tableau',
+      'invalid_team_match@tableau',
+    ]);
+    expect(phase[1].message).toMatch(/9 relais, relayCount 2 refusé/);
+    // Lecture : ordre FIE, 9 relais
+    expect(
+      teamMatchRuleOf(formula([tableau()], { teamMatch: three }), undefined, {}, Weapon.FOIL)
+        .relayCount
+    ).toBe(9);
+  });
+
+  it('opérations de la frise : setGeneral et setPhase portent relayCount', () => {
+    const f = applyOperationsV2(
+      { weapon: Weapon.FOIL, category: Category.U9, settings: { formula: m9 } },
+      [
+        { op: 'setGeneral', settings: { teamMatch: M9 } },
+        { op: 'setPhase', phase: 'tableau', settings: { teamMatch: { relayStep: 3 } } },
+      ] as never,
+      () => 'x'
+    );
+    expect(f.general.teamMatch).toEqual(M9);
+    expect(teamMatchTarget(teamMatchRuleOf(f, { kind: 'tableau' }, {}, Weapon.FOIL))).toBe(6);
   });
 });

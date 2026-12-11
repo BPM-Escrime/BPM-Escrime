@@ -22,6 +22,7 @@ import {
 } from './teamCalculations';
 import { Team, TeamFencer, TeamMatch, TeamBout, TeamRow, TeamMatchRow } from './team.types';
 import { Weapon } from '../../types';
+import { frozenRelayRule } from './relay';
 
 const tf = (id: string, order: number, isReserve = false): TeamFencer =>
   ({ id, lastName: id, firstName: id, teamOrder: order, isReserve }) as unknown as TeamFencer;
@@ -449,5 +450,13 @@ describe('matchRelayCap : plafond affiché d’un relais (docs/adr/0044)', () =>
   it('sans palier figé : règle générale ; mode points du Sabre Laser : règle générale', () => {
     expect(matchRelayCap([], 2, general)).toBe(15);
     expect(matchRelayCap(bouts(4), 8, { ...general, mode: 'points' })).toBe(45);
+  });
+
+  it('matchs à suivre (ADR-0044 amendée le 2026-12-11) : cible = palier × nombre de relais de la rencontre', () => {
+    const two = [{ maxScore: 3 }, { maxScore: 3 }];
+    expect(matchRelayCap(two, 0, general)).toBe(3);
+    expect(matchRelayCap(two, 1, general)).toBe(6);
+    expect(frozenRelayRule(two, general)).toEqual({ stepSize: 3, target: 6 });
+    expect(frozenRelayRule([], general)).toEqual(general);
   });
 });

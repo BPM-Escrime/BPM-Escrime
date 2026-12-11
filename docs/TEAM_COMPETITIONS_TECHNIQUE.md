@@ -21,6 +21,15 @@ règlement FIE).
 
 Le choix est fait à la création des rencontres : les rencontres déjà générées gardent leur ordre.
 
+**Nombre de relais** (`relayCount`, règle de rencontre de la formule, ADR-0044 amendée le
+2026-12-11, #2667) : `general.teamMatch.relayCount`, surchargeable par phase. Absent : N²
+relais (rejeu identique). Il sert aux « matchs à suivre » des épreuves jeunes : M9 à 2
+titulaires, 2 relais à 2 touches en poule (rencontre en 4), 2 relais à 3 touches au tableau
+(rencontre en 6). Les relais suivent l'ordre de la règle depuis le premier (`relayPairsOf`) :
+en rotation, A1–B1, A2–B2, puis l'adversaire se décale. Cible = palier × nombre de relais.
+L'ordre FIE compte 9 relais : un autre nombre est refusé à 3 titulaires en épée, fleuret et
+sabre (`invalid_team_match`).
+
 Les relais sont **progressifs** : le score de la rencontre est le cumul des touches
 (ou points) marqués par chaque équipe sur l'ensemble des relais déjà joués. Chaque
 relais s'arrête dès que le cumul d'une équipe atteint le palier de ce relais
