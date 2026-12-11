@@ -10,6 +10,7 @@ import type { Competition } from '../../../shared/types';
 import type {
   DayTimeline,
   DayTimelinePlan,
+  DayUnavailability,
   DayTimelineRow,
   StripRule,
 } from '../../../shared/types/eventDay';
@@ -162,6 +163,7 @@ export function getDayTimeline(
   const dayReferees = db.eventDays
     .listReferees(dayId)
     .map(r => ({ id: r.id, weapons: r.weapons ?? [] }));
+  const windows = db.dayUnavailability.list(dayId);
   const { ends, plan } = dayPlanOf({
     competitions: facts,
     stripCount: day.stripCount ?? 0,
@@ -170,7 +172,7 @@ export function getDayTimeline(
       dayReferees.map(r => r.weapons),
       dayWeapons
     ),
-    ...availabilityFactsOf(db.dayUnavailability.list(dayId), dayReferees, dayWeapons),
+    ...availabilityFactsOf(windows, dayReferees, dayWeapons),
     durations,
     restMs: minutesToMs(restMinutes),
     now,
@@ -226,20 +228,30 @@ export function getDayTimeline(
     blockedAlert,
     blockedMinutes,
     competitions,
-    plan: planView(plan, restMinutes),
+    plan: planView(plan, restMinutes, day.stripCount ?? 0, windows),
   };
 }
 
-/** Plan servi par la requête : instants ISO, épreuve de chaque alerte (docs/adr/0069 §2) */
-function planView(plan: DayPlanView, restMinutes: number): DayTimelinePlan {
-  const owner = new Map<string, string>();
-  for (const b of plan.blocks) owner.set(b.id, b.eventId);
-  // Bloc non placé (`no_strip`) : épreuve tirée de l'identifiant `<épreuve>:pool:<n>` / `:T<n>`
-  const eventOf = (blockId: string) =>
-    owner.get(blockId) ?? blockId.replace(/:(pool:\d+|T\d+)$/, '');
+/** Plan servi par la requête : instants ISO, pistes et leurs fenêtres (docs/adr/0069 §2) */
+function planView(
+  plan: DayPlanView,
+  restMinutes: number,
+  stripCount: number,
+  windows: ReadonlyArray<DayUnavailability>
+): DayTimelinePlan {
   const at = (t: number | null) => (t === null || !Number.isFinite(t) ? null : iso(t));
   return {
     restMinutes,
+    stripCount,
+    stripWindows: windows
+      .filter(w => w.resource === 'strip' && w.strip !== null)
+      .map(w => ({
+        id: w.id,
+        strip: w.strip as number,
+        start: w.start,
+        end: w.end,
+        reason: w.reason,
+      })),
     blocks: plan.blocks.map(b => ({
       id: b.id,
       competitionId: b.eventId,
@@ -263,7 +275,7 @@ function planView(plan: DayPlanView, restMinutes: number): DayTimelinePlan {
       a.type === 'referees_short'
         ? {
             type: a.type,
-            competitionId: eventOf(a.blockId),
+            competitionId: a.eventId,
             blockId: a.blockId,
             weapon: a.weapon,
             needed: a.needed,
@@ -271,7 +283,7 @@ function planView(plan: DayPlanView, restMinutes: number): DayTimelinePlan {
             from: iso(a.from),
             to: iso(a.to),
           }
-        : { type: a.type, competitionId: eventOf(a.blockId), blockId: a.blockId }
+        : { type: a.type, competitionId: a.eventId, blockId: a.blockId }
     ),
     refereeLoad: plan.refereeLoad.map(l => ({ ...l, from: iso(l.from), to: iso(l.to) })),
   };

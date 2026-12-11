@@ -127,6 +127,8 @@ export type PlannerAlert =
   | {
       type: 'referees_short';
       weapon: string;
+      /** Épreuve du bloc */
+      eventId: string;
       blockId: string;
       /** Pistes voulues / arbitres libres de l'arme */
       needed: number;
@@ -134,7 +136,7 @@ export type PlannerAlert =
       from: number;
       to: number;
     }
-  | { type: 'no_strip'; blockId: string };
+  | { type: 'no_strip'; eventId: string; blockId: string };
 
 export interface DayPlan {
   blocks: PlannedBlock[];
@@ -371,7 +373,7 @@ export function planDay(input: PlannerInput): DayPlan {
           best = { n, start: at.start, end: at.start + duration, strips: at.strips };
       }
       if (!best || !bestFree) {
-        alerts.push({ type: 'no_strip', blockId: p.id });
+        alerts.push({ type: 'no_strip', eventId: st.e.id, blockId: p.id });
         continue;
       }
       const overloaded =
@@ -380,6 +382,7 @@ export function planDay(input: PlannerInput): DayPlan {
         alerts.push({
           type: 'referees_short',
           weapon: st.weapon,
+          eventId: st.e.id,
           blockId: p.id,
           needed: bestFree.n,
           available: Math.max(0, cap - peakLoad(busy, st.weapon, best.start, best.end)),

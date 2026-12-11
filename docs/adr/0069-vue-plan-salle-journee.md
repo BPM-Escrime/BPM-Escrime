@@ -44,6 +44,8 @@
 - On étend la sortie de `getDayTimeline` d'un champ `plan`, calculé par **le même appel** du
   planificateur que `estimatedEnd` (une seule estimation de la journée, ADR-0067 Conséquences) :
   - `restMinutes` : repos appliqué ;
+  - `stripCount` et `stripWindows[]` : `{ id, strip, start, end, reason }`, pistes de la journée
+    et leurs fenêtres d'indisponibilité (ADR-0068), lues par la même requête (ADR-0067 §1) ;
   - `blocks[]` : `{ id, competitionId, kind: 'pool' | 'tableau', index, matches, strips[], start,
 end, fixed }`, instants ISO ; les blocs réglés (durée nulle, dans le passé) ne sont pas servis ;
   - `events[]` : `{ competitionId, start, poolsEnd, tableauStart, finalAt, end }`, ISO ou null ;

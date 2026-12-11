@@ -147,7 +147,7 @@ API : `GET /api/journee-status` → `{ day, strips, competitions }`.
 
 ## Planning prévisionnel (#1958)
 
-Moteur pur `planDay` (`src/shared/domain/planning/dayPlanner.ts`), lot 1. Branché par l'onglet Salle (`getDayTimeline`, [ADR-0067](adr/0067-onglet-salle-etat-temporel-journee.md)) : fin estimée, et vue Plan ([ADR-0069](adr/0069-vue-plan-salle-journee.md)) par le champ `plan` (blocs, heures des phases, alertes, charge des arbitres par arme `refereeLoadOf`), calculés par un seul appel (`dayPlanOf`, `shared/domain/dayTimeline`). Repos entre deux tours : réglage du poste `dayRestMinutes` (0–60, défaut 10).
+Moteur pur `planDay` (`src/shared/domain/planning/dayPlanner.ts`), lot 1. Branché par l'onglet Salle (`getDayTimeline`, [ADR-0067](adr/0067-onglet-salle-etat-temporel-journee.md)) : fin estimée, et vue Plan ([ADR-0069](adr/0069-vue-plan-salle-journee.md)) par le champ `plan` (pistes et leurs fenêtres, blocs, heures des phases, alertes, charge des arbitres par arme `refereeLoadOf`), calculés par un seul appel (`dayPlanOf`, `shared/domain/dayTimeline`). Repos entre deux tours : réglage du poste `dayRestMinutes` (0–60, défaut 10).
 
 - Découpe chaque épreuve en blocs : une poule (une piste), un tour de tableau (1 à N pistes, exempts non comptés).
 - Durée d'un bloc : matchs × (durée de référence ajustée + changement de piste), `matchDurations.ts` (#1965).

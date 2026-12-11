@@ -6,16 +6,10 @@
  * arbitres par arme. Lecture seule ; rendu SVG, sans bibliothèque.
  * Licensed under GPL-3.0
  */
-import React, { useEffect, useMemo, useState } from 'react';
-import type {
-  DayPlanAlert,
-  DayPlanBlock,
-  DayTimeline,
-  DayUnavailability,
-} from '../../../shared/types/eventDay';
+import React, { useMemo } from 'react';
+import type { DayPlanAlert, DayPlanBlock, DayTimeline } from '../../../shared/types/eventDay';
 import { formatTime } from '../../../shared/utils/localeFormat';
 import { useTranslation } from '../../../renderer/hooks/useTranslation';
-import { useStationApi } from '../../../renderer/api/stationApi';
 
 const HOUR = 3_600_000;
 /** Couleurs des épreuves (classes CSS day-plan-c0 … c7) */
@@ -36,39 +30,6 @@ const WEAPON_KEYS: Record<string, string> = {
 const hhmm = (iso: string | null): string =>
   iso ? formatTime(iso, { hour: '2-digit', minute: '2-digit' }) : '—';
 
-/** Pistes de la journée et fenêtres des pistes, relues avec le plan (ADR-0068) */
-function useDayStrips(
-  dayId: string,
-  refresh: string
-): {
-  stripCount: number;
-  windows: DayUnavailability[];
-} {
-  const api = useStationApi().eventDay;
-  const [state, setState] = useState<{ stripCount: number; windows: DayUnavailability[] }>({
-    stripCount: 0,
-    windows: [],
-  });
-  // Relu à chaque minute de la relecture du plan, pas toutes les 5 s
-  const minute = refresh.slice(0, 16);
-  useEffect(() => {
-    let alive = true;
-    void Promise.all([api.list(), api.listUnavailabilities(dayId)])
-      .then(([days, windows]) => {
-        if (!alive) return;
-        const day = days.find(d => d.id === dayId);
-        setState({ stripCount: day?.stripCount ?? 0, windows: windows ?? [] });
-      })
-      .catch(() => {
-        /* plan seul : ni pistes vides ni fenêtres */
-      });
-    return () => {
-      alive = false;
-    };
-  }, [api, dayId, minute]);
-  return state;
-}
-
 interface DayPlanViewProps {
   timeline: DayTimeline;
   onOpenCompetition: (competitionId: string) => void;
@@ -77,7 +38,6 @@ interface DayPlanViewProps {
 export const DayPlanView: React.FC<DayPlanViewProps> = ({ timeline, onOpenCompetition }) => {
   const { t } = useTranslation();
   const { plan } = timeline;
-  const { stripCount, windows } = useDayStrips(timeline.day.id, timeline.now);
 
   const titleOf = useMemo(
     () => new Map(timeline.competitions.map(c => [c.competitionId, c.title])),
@@ -135,11 +95,10 @@ export const DayPlanView: React.FC<DayPlanViewProps> = ({ timeline, onOpenCompet
   const hours: number[] = [];
   for (let h = lo; h <= hi; h += HOUR) hours.push(h);
 
-  const stripRows = Math.max(stripCount, ...plan.blocks.flatMap(b => b.strips), 0);
+  const stripRows = Math.max(plan.stripCount, ...plan.blocks.flatMap(b => b.strips), 0);
   const strips = Array.from({ length: stripRows }, (_, i) => i + 1);
   const ganttHeight = AXIS + strips.length * ROW + 4;
   const rowY = (strip: number) => AXIS + (strip - 1) * ROW;
-  const stripWindows = windows.filter(w => w.resource === 'strip' && w.strip !== null);
 
   const blockTitle = (b: DayPlanBlock) =>
     t('dayRoom.plan_block_title', {
@@ -235,7 +194,7 @@ export const DayPlanView: React.FC<DayPlanViewProps> = ({ timeline, onOpenCompet
             </text>
           </g>
         ))}
-        {stripWindows.map(w => {
+        {plan.stripWindows.map(w => {
           const from = w.start ? Date.parse(w.start) : lo;
           const to = w.end ? Date.parse(w.end) : hi;
           if (to <= lo || from >= hi) return null;
@@ -243,14 +202,14 @@ export const DayPlanView: React.FC<DayPlanViewProps> = ({ timeline, onOpenCompet
             <rect
               key={w.id}
               x={x(from)}
-              y={rowY(w.strip!) + 2}
+              y={rowY(w.strip) + 2}
               width={Math.max(1, x(to) - x(from))}
               height={ROW - 4}
               className="day-plan-window"
             >
               <title>
                 {t('dayRoom.plan_window', {
-                  strip: w.strip!,
+                  strip: w.strip,
                   from: hhmm(w.start),
                   to: hhmm(w.end),
                   reason: t(`eventDay.reason_${w.reason}`),

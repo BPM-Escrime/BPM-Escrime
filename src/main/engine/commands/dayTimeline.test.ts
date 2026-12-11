@@ -222,6 +222,32 @@ d('getDayTimeline', () => {
     );
   });
 
+  it('vue Plan : pistes et fenêtres servies ; alerte « aucune piste » rattachée à son épreuve', async () => {
+    const day = db.eventDays.createDay({ name: 'Samedi', date: '2026-12-12', stripCount: 1 });
+    const comp = competition(day.id, 6);
+    const start = new Date(2026, 11, 12, 8, 0).toISOString();
+    // Seule piste fermée jusqu'à nouvel ordre : aucun bloc placé
+    await invoke(ctx, 'addDayUnavailability', {
+      dayId: day.id,
+      resource: 'strip',
+      strip: 1,
+      start,
+      end: null,
+      reason: 'ceremony',
+    });
+    const { plan } = getDayTimeline(ctx, day.id, new Date(2026, 11, 12, 9, 0).getTime());
+    expect(plan.stripCount).toBe(1);
+    expect(plan.stripWindows).toEqual([
+      { id: expect.any(String), strip: 1, start, end: null, reason: 'ceremony' },
+    ]);
+    expect(plan.blocks).toEqual([]);
+    expect(plan.alerts.length).toBeGreaterThan(0);
+    for (const a of plan.alerts) {
+      expect(a).toMatchObject({ type: 'no_strip', competitionId: comp.id });
+      expect(a.blockId.startsWith(comp.id)).toBe(true);
+    }
+  });
+
   it('repos entre deux tours : réglage du poste dayRestMinutes (docs/adr/0069 §4)', () => {
     const day = db.eventDays.createDay({ name: 'Samedi', date: '2026-12-12', stripCount: 4 });
     competition(day.id, 14);

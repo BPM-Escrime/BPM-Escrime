@@ -493,13 +493,11 @@ describe('vue Plan (#1958, docs/adr/0069)', () => {
     expect(plan.restMs).toBe(DEFAULT_REST_MINUTES * MIN);
   });
 
-  it('rien de planifiable : plan vide', () => {
-    expect(dayPlanOf(day([facts()], { stripCount: 0 })).plan).toMatchObject({
-      blocks: [],
-      events: [],
-      alerts: [],
-      refereeLoad: [],
-    });
+  it('rien de planifiable : plan vide (aucune piste, aucune épreuve en cours ou à venir)', () => {
+    const empty = { blocks: [], events: [], alerts: [], refereeLoad: [] };
+    expect(dayPlanOf(day([facts()], { stripCount: 0 })).plan).toMatchObject(empty);
+    expect(dayPlanOf(day([])).plan).toMatchObject(empty);
+    expect(dayPlanOf(day([facts({ finished: true })])).plan).toMatchObject(empty);
   });
 
   it('repos entre deux tours : appliqué au planificateur', () => {

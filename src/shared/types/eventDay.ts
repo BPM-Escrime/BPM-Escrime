@@ -261,10 +261,23 @@ export interface DayRefereeLoad {
   available: number | null;
 }
 
+/** Fenêtre d'indisponibilité d'une piste servie avec le plan (instants ISO ; null = ouvert) */
+export interface DayPlanStripWindow {
+  id: string;
+  strip: number;
+  start: string | null;
+  end: string | null;
+  reason: DayUnavailabilityReason;
+}
+
 /** Plan de la journée : vue Plan de l'onglet Salle (docs/adr/0069 §2) */
 export interface DayTimelinePlan {
   /** Repos entre deux tours d'une épreuve (réglage du poste `dayRestMinutes`) */
   restMinutes: number;
+  /** Pistes de la journée (lignes du Gantt) */
+  stripCount: number;
+  /** Fenêtres d'indisponibilité des pistes (docs/adr/0068), grisées sur le Gantt */
+  stripWindows: DayPlanStripWindow[];
   blocks: DayPlanBlock[];
   events: DayPlanEvent[];
   alerts: DayPlanAlert[];

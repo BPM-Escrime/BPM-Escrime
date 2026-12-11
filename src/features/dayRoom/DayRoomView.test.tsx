@@ -60,6 +60,17 @@ const timeline: DayTimeline = {
   ],
   plan: {
     restMinutes: 10,
+    // Pistes et fenêtres servies avec le plan, par la même requête (ADR-0067 §1, ADR-0069 §2)
+    stripCount: 3,
+    stripWindows: [
+      {
+        id: 'w1',
+        strip: 3,
+        start: '2026-12-12T09:00:00.000Z',
+        end: '2026-12-12T10:00:00.000Z',
+        reason: 'warmup',
+      },
+    ],
     blocks: [
       {
         id: 'c1:pool:1',
@@ -138,21 +149,6 @@ describe('DayRoomView', () => {
     (window as unknown as { electronAPI: unknown }).electronAPI = stationElectron({
       eventDay: {
         getTimeline,
-        list: vi.fn().mockResolvedValue([{ id: 'd1', name: 'Samedi', stripCount: 3 }]),
-        listUnavailabilities: vi.fn().mockResolvedValue([
-          {
-            id: 'w1',
-            eventDayId: 'd1',
-            resource: 'strip',
-            dayRefereeId: null,
-            strip: 3,
-            start: '2026-12-12T09:00:00.000Z',
-            end: '2026-12-12T10:00:00.000Z',
-            reason: 'warmup',
-            createdAt: '',
-            updatedAt: '',
-          },
-        ]),
       },
     });
   });
@@ -232,6 +228,11 @@ describe('DayRoomView', () => {
   });
 
   it('vue Plan : Gantt par piste, blocs commencés distingués, fenêtres grisées, charge des arbitres', async () => {
+    // Une seule requête : pistes et fenêtres viennent du plan (ADR-0067 §1, ADR-0069 §1-2)
+    const bridge = (window as unknown as { electronAPI: { api: { invoke: Function } } }).electronAPI
+      .api;
+    const invoke = vi.fn(bridge.invoke);
+    bridge.invoke = invoke;
     const { container } = render(<DayRoomView dayId="d1" onOpenCompetition={() => {}} />);
     fireEvent.click(await screen.findByRole('button', { name: 'dayRoom.view_plan' }));
     const gantt = screen.getByRole('img', { name: /dayRoom.plan_gantt_label/ });
@@ -250,6 +251,7 @@ describe('DayRoomView', () => {
     expect(load.querySelectorAll('.day-plan-load')).toHaveLength(2);
     expect(load.querySelectorAll('.day-plan-load--short')).toHaveLength(1);
     expect(container.textContent).toContain('dayRoom.plan_legend {"rest":10}');
+    expect(new Set(invoke.mock.calls.map(c => c[0]))).toEqual(new Set(['getDayTimeline']));
   });
 
   it('relue toutes les 5 s et au retour sur la fenêtre', async () => {

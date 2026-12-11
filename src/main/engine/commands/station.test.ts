@@ -240,6 +240,21 @@ d('Poste : réglages', () => {
     );
   });
 
+  it('repos entre deux tours de la vue Plan (#1958, docs/adr/0069 §4) : 10 min par défaut, 0–60', async () => {
+    expect((await op('getStationSettings')).dayRestMinutes).toBe(10);
+    expect(await op('updateStationSettings', { dayRestMinutes: 0 })).toMatchObject({
+      dayRestMinutes: 0,
+    });
+    expect(await op('updateStationSettings', { dayRestMinutes: 60 })).toMatchObject({
+      dayRestMinutes: 60,
+    });
+    expect(await op('getResolvedSetting', { key: 'dayRestMinutes' })).toBe(60);
+    for (const bad of [-1, 61, 2.5, '10'])
+      expect((await refusal(op('updateStationSettings', { dayRestMinutes: bad }))).code).toBe(
+        'invalid_input'
+      );
+  });
+
   it('animation de la salve (Club / Entraînement) : activée par défaut, éteinte, valeur invalide refusée', async () => {
     expect((await op('getStationSettings')).salveAnimation).toBe(true);
     expect(await op('getResolvedSetting', { key: 'salveAnimation' })).toBe(true);
