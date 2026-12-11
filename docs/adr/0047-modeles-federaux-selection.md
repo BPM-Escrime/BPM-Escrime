@@ -85,7 +85,9 @@
 **Forme d'un modèle** : on étend `FormulaTemplate` (amendement de l'ADR-0033)
 
 - `applies` gagne quatre critères facultatifs :
-  - `domains` : domaines de l'en-tête fédéral (`I`, `N`, `R`, `L`, `C`) ;
+  - `domains` : domaines de l'épreuve (`I`, `N`, `R`, `L`, `C`), comparés au niveau de
+    l'épreuve (`competitionLevel`, plus bas) _(amendé le 2026-12-11 : remplace « domaines de
+    l'en-tête fédéral (`I`, `N`, `R`, `L`, `C`) »)_ ;
   - `championship` : motif, sous forme de texte (par exemple `N1|Nationale 1`), cherché dans
     le champ `Championnat` de l'en-tête, puis dans le titre de l'épreuve (`TitreLong`), sans
     casse ni accents, mot entier ; la raison affiche l'alternative trouvée _(amendé le
@@ -121,8 +123,10 @@
   fédéral, et le titre de l'épreuve (`title`) _(amendé le 2026-11-29 : remplace « l'arme, la
   catégorie, le type et, s'il existe, l'en-tête fédéral »)_.
 - **Niveau de l'épreuve** _(ajouté le 2026-12-11, #2677)_ : `competitionLevel(federal, title)`
-  (domaine pur) donne l'ensemble des domaines possibles de l'épreuve, d'après le premier indice
-  connu. Les indices suivants ne sont pas lus :
+  (domaine pur, `shared/domain/formula/`) donne l'ensemble des domaines possibles de l'épreuve
+  (`I`, `N`, `R`, `L`, `C`), d'après le premier indice connu. Les indices suivants ne sont pas
+  lus. Un indice qui ne dit rien (`X`, titre sans motif) n'est pas un indice connu : on passe
+  au suivant.
   1. `Domaine` de l'en-tête (`I`, `N`, `R`, `L`, `C`) : ce domaine seul ;
   2. sinon `Niveau`, code GREG d'un fichier BellePoule ou BPM - Escrime, lu dans l'en-tête comme
      `federal.level` :
@@ -139,8 +143,9 @@
        « ligue », « CID », `ER` suivi d'un chiffre ;
   4. sinon le niveau est inconnu.
 
-  `FederalCompetitionInfo` et `FederalSchema` gagnent `level`, facultatif (attribut `Niveau`).
-  `listFormulaTemplates` ne gagne pas d'entrée : `level` arrive dans `federal`. Le niveau
+  `FederalCompetitionInfo` et `FederalSchema` gagnent `level`, texte facultatif : le code GREG
+  brut de l'attribut `Niveau` (`IE`, `CN`, `L`…), à ne pas confondre avec l'ensemble de
+  domaines que rend `competitionLevel`. `listFormulaTemplates` ne gagne pas d'entrée : `level` arrive dans `federal`. Le niveau
   GREG (`gregLevel`, `levelFromFederalDomain`) ne change pas.
 
 - **Score** : un modèle incompatible (arme, catégorie, type) est écarté. Parmi les autres, le
@@ -160,7 +165,7 @@
   ajoute cette phrase.)_
 
   Le critère `domains` compte quand un domaine du modèle appartient au niveau de l'épreuve.
-  _(Amendé le 2026-12-11 : le niveau remplace le seul `Domaine` de l'en-tête.)_
+  _(Ajouté le 2026-12-11 : précise la définition de `domains` amendée plus haut.)_
 
   **Domaine contraire** _(ajouté le 2026-12-11, #2677)_ : un modèle est déclassé quand le niveau
   de l'épreuve est connu et qu'aucun de ses `domains` n'y appartient. Il reste proposé, avec son
@@ -169,8 +174,9 @@
   - un modèle sans `domains` : il n'est jamais contraire ;
   - un niveau inconnu : le classement ne change pas.
 
-  Quand aucun modèle non contraire ne satisfait un critère fédéral (`championship`, `domains`,
-  `genders`, `entries`), le standard du contexte passe en tête, comme sans en-tête fédéral.
+  Quand le niveau de l'épreuve est connu et qu'aucun modèle non contraire ne satisfait un
+  critère fédéral (`championship`, `domains`, `genders`, `entries`), le standard du contexte
+  passe en tête, comme sans en-tête fédéral. Niveau inconnu : cette règle ne s'applique pas.
   Tous les modèles fédéraux du catalogue portent `I` ou `N`. Une épreuve régionale ou
   départementale reçoit donc le standard, et le DT peut toujours choisir un modèle fédéral. De
   même, une épreuve `N` déclasse les modèles FIE (`I`), et une épreuve `I` les modèles FFE
@@ -269,10 +275,10 @@ réécrit à sa place.)_
   connus pour l'origine d'une épreuve, sans être proposés ni appliqués. Une épreuve existante
   garde son `formulaOrigin`, et son badge ne change pas. _(Amendé le 2026-11-29 : remplace
   « Les modèles « bpm » ne changent pas. ».)_
-- Une épreuve régionale importée d'un fichier BellePoule ou de l'extranet reçoit le standard,
-  plus un modèle national ou FIE. _(Ajouté le 2026-12-11.)_
+- Une épreuve régionale importée d'un fichier BellePoule ou de l'extranet reçoit le standard en
+  tête, et non plus un modèle national ou FIE. _(Ajouté le 2026-12-11.)_
 - Aucune migration de schéma. `federal.level` est facultatif : une épreuve existante n'en a pas
-  besoin.
+  besoin. _(Ajouté le 2026-12-11 : « `federal.level` est facultatif… ».)_
 - **Revue de saison** : un nouveau fichier par saison. L'ancien reste lisible pour les épreuves
   qui le citent.
 - Tests attendus :
@@ -285,7 +291,8 @@ réécrit à sa place.)_
     - priorité `Domaine`, puis `Niveau`, puis titre ;
     - chaque code GREG ;
     - les motifs du titre, dont « Epreuve Régional(e) 3 … ER3 » et « Epreuve National(e) 3 » ;
-    - `X` ou rien : niveau inconnu ;
+    - `Niveau="X"` : le titre est lu ; `X` et titre sans motif, ou aucun indice : niveau
+      inconnu ;
   - `suggestTemplates` avec un niveau _(ajouté le 2026-12-11)_ :
     - en-tête du constat des Titans (`Niveau="L"`, `Championnat="FFE"`) : standard en tête, et
       les modèles FFE et FIE gardés après lui ;
