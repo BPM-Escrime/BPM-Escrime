@@ -1269,26 +1269,61 @@
   cursor: inherit;
 }
 
-/* Anniversaire proche : petit gâteau à l'arc-en-ciel (ClubBirthdayCake, #2681) */
+/* Cellule de sélection : case à cocher et gâteau d'anniversaire côte à côte */
+.club-select-cell {
+  white-space: nowrap;
+}
+/* Anniversaire proche : petit gâteau qui clignote aux couleurs de l'arc-en-ciel (ClubBirthdayCake, #2681) */
 .club-birthday-cake {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   vertical-align: middle;
   margin-inline-start: 0.35em;
-  animation: club-cake-rainbow 3s linear infinite;
+  color: #e11d48;
+  animation:
+    club-cake-rainbow 2.4s linear infinite,
+    club-cake-blink 1.2s steps(1, end) infinite;
+}
+.club-birthday-cake svg {
+  stroke: currentColor;
 }
 @keyframes club-cake-rainbow {
-  from {
-    filter: hue-rotate(0deg);
+  0% {
+    color: #e11d48;
   }
-  to {
-    filter: hue-rotate(360deg);
+  16% {
+    color: #f97316;
+  }
+  33% {
+    color: #eab308;
+  }
+  50% {
+    color: #22c55e;
+  }
+  66% {
+    color: #3b82f6;
+  }
+  83% {
+    color: #8b5cf6;
+  }
+  100% {
+    color: #e11d48;
+  }
+}
+@keyframes club-cake-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.25;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .club-birthday-cake {
     animation: none;
-    filter: hue-rotate(20deg);
+    color: #f97316;
   }
 }

@@ -425,7 +425,7 @@ export const ClubMembersPanel: React.FC<ClubMembersPanelProps> = ({
             <tbody>
               {filtered.map(m => (
                 <tr key={m.id} className={m.active ? undefined : 'club-row-archived'}>
-                  <td>
+                  <td className="club-select-cell">
                     <input
                       type="checkbox"
                       checked={selected.has(m.id)}
@@ -434,6 +434,9 @@ export const ClubMembersPanel: React.FC<ClubMembersPanelProps> = ({
                       })}
                       onChange={() => toggleOne(m.id)}
                     />
+                    {birthdaySoon.has(m.id) && (
+                      <ClubBirthdayCake title={birthdaySoon.get(m.id) ?? ''} />
+                    )}
                   </td>
                   {/* Même présentation de l'identité que la liste des tireurs d'une compétition */}
                   <td>
@@ -448,12 +451,7 @@ export const ClubMembersPanel: React.FC<ClubMembersPanelProps> = ({
                       }
                     />
                   </td>
-                  <td className="font-medium">
-                    {m.lastName}
-                    {birthdaySoon.has(m.id) && (
-                      <ClubBirthdayCake title={birthdaySoon.get(m.id) ?? ''} />
-                    )}
-                  </td>
+                  <td className="font-medium">{m.lastName}</td>
                   <td>{m.firstName}</td>
                   <td className="text-sm text-muted">{m.nickname || '-'}</td>
                   <td className="text-sm text-muted">
