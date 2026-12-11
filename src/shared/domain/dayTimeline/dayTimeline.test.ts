@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { FencerStatus } from '../../types';
 import {
   announcedStart,
   blockSignals,
@@ -6,12 +7,17 @@ import {
   DEFAULT_BLOCKED_MINUTES,
   estimatedEnds,
   fixedBlocksOf,
+  isMatchTouched,
   isPhaseSettled,
+  latestActivity,
   isTableauDone,
   localTimeAt,
+  observedFor,
   plannerInputOf,
+  timelineFencerCount,
   timelineStatus,
   trackFirstSeen,
+  waitingKeys,
   type CompetitionFacts,
   type DayFacts,
 } from './dayTimeline';
@@ -111,6 +117,53 @@ describe('dayTimeline : fin estimée (planificateur recalé, ADR-0067 §3)', () 
   });
 });
 
+describe('dayTimeline : entrée du planificateur (ADR-0067 §3)', () => {
+  it('tour de tableau commencé : restants répartis sur les pistes de la journée', () => {
+    const c = facts({ tableauFacts: [{ size: 16, entered: 2, total: 8 }] });
+    const event = plannerInputOf(day([c])).events[0];
+    const unit = fixedBlocksOf(c, event, 6, NOW)[0].end - NOW; // 6 restants, 6 pistes : 1 vague
+    const narrow = fixedBlocksOf(c, event, 4, NOW)[0]; // 6 restants, 4 pistes : 2 vagues
+    const single = fixedBlocksOf(c, event, 1, NOW)[0]; // 1 piste : 6 vagues
+    expect(narrow).toMatchObject({ id: 'c1:T16', strips: [], start: NOW });
+    expect(narrow.end - NOW).toBe(2 * unit);
+    expect(single.end - NOW).toBe(6 * unit);
+  });
+
+  it('poules tirées non commencées : tailles au planificateur, piste non figée', () => {
+    const c = facts({
+      poolFacts: [
+        { number: 1, size: 6, entered: 0, total: 15, strip: 1 },
+        { number: 2, size: 5, entered: 0, total: 10, strip: 2 },
+      ],
+    });
+    const input = plannerInputOf(day([c]));
+    expect(input.events[0].poolSizes).toEqual([6, 5]);
+    expect(input.fixed).toEqual([]);
+  });
+
+  it('pistes et leurs réservations, arbitres, durées et heure transmis au planificateur', () => {
+    const durations: DayFacts['durations'] = { settings: [], history: [], changeoverMs: 30_000 };
+    const input = plannerInputOf(
+      day([facts()], {
+        stripCount: 2,
+        stripRules: { 2: { weapons: ['S'] } } as unknown as DayFacts['stripRules'],
+        referees: { E: 3 },
+        durations,
+      })
+    );
+    expect(input.strips).toEqual([{ number: 1 }, { number: 2, rule: { weapons: ['S'] } }]);
+    expect(input.referees).toEqual({ E: 3 });
+    expect(input.durations).toBe(durations);
+    expect(input.now).toBe(NOW);
+  });
+
+  it('taille de poule de la formule absente : défaut 7', () => {
+    const c = facts({ poolSize: undefined });
+    expect(plannerInputOf(day([c])).events[0].poolSize).toBe(7);
+    expect(plannerInputOf(day([facts({ poolSize: 5 })])).events[0].poolSize).toBe(5);
+  });
+});
+
 describe('dayTimeline : pastille (ADR-0067 §4)', () => {
   const threshold = 10 * MIN;
   const base = {
@@ -195,5 +248,57 @@ describe('dayTimeline : horaires', () => {
     expect(localTimeAt('2026-12-12', '09:30')).toBe(new Date(2026, 11, 12, 9, 30).getTime());
     expect(localTimeAt('', '09:30')).toBeNull();
     expect(localTimeAt('2026-12-12', null)).toBeNull();
+  });
+});
+
+describe('dayTimeline : faits lus par le moteur', () => {
+  it('effectif : pointés dès deux, sinon inscrits actifs', () => {
+    const { CHECKED_IN, NOT_CHECKED_IN, FORFAIT, EXCLUDED, ABANDONED } = FencerStatus;
+    expect(timelineFencerCount([CHECKED_IN, CHECKED_IN, NOT_CHECKED_IN, FORFAIT])).toBe(2);
+    expect(timelineFencerCount([CHECKED_IN, NOT_CHECKED_IN, NOT_CHECKED_IN, EXCLUDED])).toBe(3);
+    expect(timelineFencerCount([ABANDONED, FORFAIT])).toBe(0);
+  });
+
+  it('dernière activité : la plus récente du journal et de la session', () => {
+    expect(latestActivity([100, 300])).toBe(300);
+    expect(latestActivity([null, 200])).toBe(200);
+    expect(latestActivity([null, null])).toBeNull();
+  });
+
+  it('match touché : au moins une touche', () => {
+    expect(isMatchTouched(0, 0)).toBe(false);
+    expect(isMatchTouched(undefined, null)).toBe(false);
+    expect(isMatchTouched(0, 1)).toBe(true);
+  });
+
+  it('attentes : piste libre avec travail en attente, match appelé sans touche', () => {
+    const keys = waitingKeys(
+      [
+        {
+          strip: 1,
+          competitionId: null,
+          candidates: [{ competitionId: 'c1' }, { competitionId: 'c1' }],
+        },
+        { strip: 2, competitionId: 'c2', candidates: [{ competitionId: 'c1' }] },
+      ],
+      [
+        { competitionId: 'c1', strip: 3, status: 'ready', matchId: 'm1', touched: false },
+        { competitionId: 'c1', strip: 4, status: 'ready', matchId: 'm2', touched: true },
+        { competitionId: 'c1', strip: 5, status: 'in_progress', matchId: 'm3', touched: false },
+        { competitionId: 'c1', strip: 6, status: 'ready', matchId: null, touched: false },
+      ]
+    );
+    expect(keys).toEqual(['idle|c1|1', 'wait|c1|3|m1']);
+  });
+
+  it("attentes d'une épreuve, par genre, avec leur première observation", () => {
+    const seen = new Map([
+      ['idle|c1|1', 10],
+      ['wait|c1|3|m1', 20],
+      ['idle|c2|2', 30],
+    ]);
+    expect(observedFor(seen, 'idle', 'c1')).toEqual([{ strip: 1, since: 10 }]);
+    expect(observedFor(seen, 'wait', 'c1')).toEqual([{ strip: 3, since: 20 }]);
+    expect(observedFor(seen, 'wait', 'c2')).toEqual([]);
   });
 });

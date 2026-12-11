@@ -6,7 +6,6 @@
  * Licensed under GPL-3.0
  */
 import type { DatabaseManager } from '../../../database';
-import { FencerStatus, type Fencer } from '../../../shared/types';
 import type { DayTimeline, DayTimelineRow, StripRule } from '../../../shared/types/eventDay';
 import {
   announcedStart,
@@ -14,15 +13,18 @@ import {
   blockedThresholdMinutes,
   estimatedEnds,
   isTableauDone,
+  latestActivity,
   localTimeAt,
   minutesToMs,
+  observedFor,
+  timelineFencerCount,
   timelineStatus,
   trackFirstSeen,
+  waitingKeys,
   type CompetitionFacts,
   type PoolFact,
   type TableauRoundFact,
 } from '../../../shared/domain/dayTimeline/dayTimeline';
-import { DEFAULT_POOL_SIZE } from '../../../shared/domain/planning/dayPlanner';
 import { durationSources, weaponCode } from '../../../shared/domain/durations/matchDurations';
 import { competitionProgressOf } from '../../../shared/domain/progress/competitionProgress';
 import { isPoolMatchSettled } from '../../../shared/domain/pools/poolCompletion';
@@ -47,18 +49,6 @@ const ms = (iso: string | null | undefined): number | null => {
   return Number.isFinite(t) ? t : null;
 };
 const iso = (t: number): string => new Date(t).toISOString();
-
-/** Effectif : pointés s'il y en a au moins deux, sinon inscrits (hors forfaits, exclus, abandons) */
-function fencerCount(list: Array<Pick<Fencer, 'status'>>): number {
-  const out = new Set<string>([
-    FencerStatus.FORFAIT,
-    FencerStatus.EXCLUDED,
-    FencerStatus.ABANDONED,
-  ]);
-  const active = list.filter(f => !out.has(f.status));
-  const checked = active.filter(f => f.status !== FencerStatus.NOT_CHECKED_IN);
-  return checked.length >= 2 ? checked.length : active.length;
-}
 
 function poolFactsOf(pools: PoolLike[]): PoolFact[] {
   return pools.map((p, i) => {
@@ -85,12 +75,10 @@ function tableauFactsOf(matches: TableauBoutLike[]): TableauRoundFact[] {
 }
 
 function lastActivity(db: DatabaseManager, competitionId: string): number | null {
-  const times = [
+  return latestActivity([
     ms(db.eventLog.getLastEventAt(competitionId)),
     ms(db.getSessionUpdatedAt(competitionId)),
-  ];
-  const known = times.filter((t): t is number => t !== null);
-  return known.length > 0 ? Math.max(...known) : null;
+  ]);
 }
 
 /** Arbitres de la journée par code arme (armes sans arbitre : pas de limite) */
@@ -152,12 +140,12 @@ export function getDayTimeline(
       weapon: String(comp.weapon ?? ''),
       gender: comp.gender != null ? String(comp.gender) : undefined,
       category: comp.category != null ? String(comp.category) : undefined,
-      fencers: fencerCount(db.getFencersByCompetition(id)),
+      fencers: timelineFencerCount(db.getFencersByCompetition(id).map(f => f.status)),
       team: !!comp.isTeamEvent,
       scratchAt: localTimeAt(dateIso || day.date, start),
       order,
       pools: (comp.settings?.poolRounds ?? 1) > 0,
-      poolSize: comp.settings?.poolSizeMax ?? DEFAULT_POOL_SIZE,
+      poolSize: comp.settings?.poolSizeMax,
       poolMaxScore: comp.settings?.defaultPoolMaxScore ?? 5,
       tableau: comp.settings?.hasDirectElimination !== false,
       tableauMaxScore: comp.settings?.defaultTableMaxScore ?? 15,
@@ -178,18 +166,13 @@ export function getDayTimeline(
   });
 
   // Saisie distante : pistes libres avec travail en attente, matchs chargés sans touche
-  const keys: string[] = [];
-  if (blockedAlert && ctx.station) {
-    for (const s of ctx.station.dayStrips.board(dayId)?.strips ?? []) {
-      if (s.competitionId !== null) continue;
-      for (const c of new Set(s.candidates.map(x => x.competitionId)))
-        keys.push(`idle|${c}|${s.strip}`);
-    }
-    for (const a of ctx.station.dayStrips.arenas(dayId)) {
-      if (a.status === 'ready' && a.matchId && !a.touched)
-        keys.push(`wait|${a.competitionId}|${a.strip}|${a.matchId}`);
-    }
-  }
+  const keys =
+    blockedAlert && ctx.station
+      ? waitingKeys(
+          ctx.station.dayStrips.board(dayId)?.strips ?? [],
+          ctx.station.dayStrips.arenas(dayId)
+        )
+      : [];
   let byDay = firstSeen.get(db);
   if (!byDay) firstSeen.set(db, (byDay = new Map()));
   const seen = trackFirstSeen(byDay.get(dayId) ?? new Map(), keys, now);
@@ -198,11 +181,6 @@ export function getDayTimeline(
   const threshold = minutesToMs(blockedMinutes);
   const competitions: DayTimelineRow[] = rows.map((row, i) => {
     const f = facts[i];
-    const own = (kind: string) =>
-      [...seen]
-        .map(([key, since]) => ({ parts: key.split('|'), since }))
-        .filter(({ parts }) => parts[0] === kind && parts[1] === row.competitionId)
-        .map(({ parts, since }) => ({ strip: Number(parts[2]), since }));
     const blocks =
       blockedAlert && !f.finished
         ? blockSignals(
@@ -211,8 +189,8 @@ export function getDayTimeline(
               matchesEntered: row.matchesEntered,
               matchesTotal: row.matchesTotal,
               lastActivityAt: activity.get(row.competitionId) ?? null,
-              idleStrips: own('idle'),
-              waitingMatches: own('wait'),
+              idleStrips: observedFor(seen, 'idle', row.competitionId),
+              waitingMatches: observedFor(seen, 'wait', row.competitionId),
             },
             now,
             threshold

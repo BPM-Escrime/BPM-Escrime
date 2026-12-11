@@ -5,9 +5,11 @@
  * les faits, le domaine décide.
  * Licensed under GPL-3.0
  */
-import type { StripRule } from '../../types/eventDay';
+import { FencerStatus } from '../../types';
+import type { DayLiveArena, StripRule } from '../../types/eventDay';
 import type { DurationSources } from '../durations/matchDurations';
 import {
+  DEFAULT_POOL_SIZE,
   planDay,
   tableauRounds,
   unitMs,
@@ -57,7 +59,8 @@ export interface CompetitionFacts {
   order: number;
   /** La formule a un tour de poules */
   pools: boolean;
-  poolSize: number;
+  /** Taille de poule de la formule (`poolSizeMax`) ; défaut 7 */
+  poolSize?: number;
   poolMaxScore: number;
   /** La formule a un tableau */
   tableau: boolean;
@@ -105,7 +108,7 @@ function plannerEventOf(c: CompetitionFacts, now: number): PlannerEvent {
     // Tableau construit sans poules connues : le tour de poules est derrière
     pools: c.pools && !(c.tableauFacts.length > 0 && poolSizes.length === 0),
     ...(poolSizes.length > 0 ? { poolSizes } : {}),
-    poolSize: c.poolSize,
+    poolSize: c.poolSize ?? DEFAULT_POOL_SIZE,
     poolMaxScore: c.poolMaxScore,
     tableau: c.tableau,
     qualifiers: qualifiersOf(c.tableauFacts),
@@ -275,6 +278,71 @@ export function trackFirstSeen(
   const next = new Map<string, number>();
   for (const key of present) next.set(key, previous.get(key) ?? now);
   return next;
+}
+
+/** Effectif de l'épreuve : pointés s'il y en a au moins deux, sinon inscrits actifs (hors forfaits,
+ * exclus, abandons) */
+export function timelineFencerCount(statuses: ReadonlyArray<FencerStatus | string>): number {
+  const out = new Set<string>([
+    FencerStatus.FORFAIT,
+    FencerStatus.EXCLUDED,
+    FencerStatus.ABANDONED,
+  ]);
+  const active = statuses.filter(s => !out.has(s));
+  const checked = active.filter(s => s !== FencerStatus.NOT_CHECKED_IN);
+  return checked.length >= 2 ? checked.length : active.length;
+}
+
+/** Dernière activité d'une épreuve : la plus récente des heures connues (journal, session) */
+export function latestActivity(times: ReadonlyArray<number | null>): number | null {
+  const known = times.filter((t): t is number => t !== null && Number.isFinite(t));
+  return known.length > 0 ? Math.max(...known) : null;
+}
+
+/** Match chargé touché : au moins une touche saisie */
+export const isMatchTouched = (
+  scoreA: number | null | undefined,
+  scoreB: number | null | undefined
+) => (scoreA ?? 0) + (scoreB ?? 0) > 0;
+
+/** Piste du tableau de la journée : épreuve en cours (null : libre) et travail en attente */
+export interface LiveStripFact {
+  strip: number;
+  competitionId: string | null;
+  candidates: ReadonlyArray<{ competitionId: string }>;
+}
+
+/** Attentes observées (ADR-0067 §4) : piste libre avec travail en attente d'une épreuve, match
+ * appelé (arène prête, match chargé) sans touche */
+export function waitingKeys(
+  strips: ReadonlyArray<LiveStripFact>,
+  arenas: ReadonlyArray<DayLiveArena>
+): string[] {
+  const keys: string[] = [];
+  for (const s of strips) {
+    if (s.competitionId !== null) continue;
+    for (const c of new Set(s.candidates.map(x => x.competitionId)))
+      keys.push(`idle|${c}|${s.strip}`);
+  }
+  for (const a of arenas)
+    if (a.status === 'ready' && a.matchId && !a.touched)
+      keys.push(`wait|${a.competitionId}|${a.strip}|${a.matchId}`);
+  return keys;
+}
+
+/** Attentes d'une épreuve, d'un genre, avec leur première observation */
+export function observedFor(
+  seen: ReadonlyMap<string, number>,
+  kind: 'idle' | 'wait',
+  competitionId: string
+): Array<{ strip: number; since: number }> {
+  const out: Array<{ strip: number; since: number }> = [];
+  for (const [key, since] of seen) {
+    const parts = key.split('|');
+    if (parts[0] === kind && parts[1] === competitionId)
+      out.push({ strip: Number(parts[2]), since });
+  }
+  return out;
 }
 
 // ── Horaires ─────────────────────────────────────────────────────────────────

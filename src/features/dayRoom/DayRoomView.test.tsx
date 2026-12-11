@@ -5,10 +5,11 @@
  */
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, within } from '@testing-library/react';
+import { act, render, renderHook, screen, fireEvent, within } from '@testing-library/react';
 import type { DayTimeline } from '../../shared/types/eventDay';
 import { stationElectron } from '../../renderer/testUtils/stationBridge';
 import { DayRoomView } from './components/DayRoomView';
+import { DAY_TIMELINE_REFRESH_MS, useDayTimeline } from './hooks/useDayTimeline';
 
 vi.mock('../../renderer/hooks/useTranslation', () => ({
   useTranslation: () => ({
@@ -100,5 +101,33 @@ describe('DayRoomView', () => {
     getTimeline.mockRejectedValue(new Error('x'));
     render(<DayRoomView dayId="nope" onOpenCompetition={() => {}} />);
     expect(await screen.findByText('dayRoom.load_error')).toBeTruthy();
+  });
+
+  it('relue toutes les 5 s et au retour sur la fenêtre', async () => {
+    vi.useFakeTimers();
+    try {
+      expect(DAY_TIMELINE_REFRESH_MS).toBe(5000);
+      const { result } = renderHook(() => useDayTimeline('d1'));
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+      expect(getTimeline).toHaveBeenCalledTimes(1);
+      expect(result.current.timeline).toEqual(timeline);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(4999);
+      });
+      expect(getTimeline).toHaveBeenCalledTimes(1);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1);
+      });
+      expect(getTimeline).toHaveBeenCalledTimes(2);
+      await act(async () => {
+        window.dispatchEvent(new Event('focus'));
+        await vi.advanceTimersByTimeAsync(0);
+      });
+      expect(getTimeline).toHaveBeenCalledTimes(3);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

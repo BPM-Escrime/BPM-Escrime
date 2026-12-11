@@ -119,6 +119,30 @@ d('getDayTimeline', () => {
     expect(late.blocks).toEqual([{ kind: 'phase_settled', since: new Date(last).toISOString() }]);
   });
 
+  it('dernière activité : événement du journal plus récent que la session', () => {
+    const day = db.eventDays.createDay({ name: 'Samedi', date: '2026-12-12', stripCount: 2 });
+    const comp = competition(day.id, 3);
+    settledPools(comp.id);
+    const session = Date.parse(db.getSessionUpdatedAt(comp.id)!);
+    const journal = session + 4 * MIN;
+    db.eventLog.append(
+      comp.id,
+      [{ type: 'ScoreRecorded', payload: { matchId: 'm01' } }] as never,
+      { source: 'station' } as never,
+      undefined,
+      new Date(journal).toISOString()
+    );
+
+    // Seuil compté depuis le journal : 12 min après la session, 8 après le journal
+    expect(getDayTimeline(ctx, day.id, session + 12 * MIN).competitions[0].status).toBe(
+      'unscheduled'
+    );
+    const late = getDayTimeline(ctx, day.id, journal + 10 * MIN).competitions[0];
+    expect(late.blocks).toEqual([
+      { kind: 'phase_settled', since: new Date(journal).toISOString() },
+    ]);
+  });
+
   it('seuil et activation : réglages du poste', () => {
     const day = db.eventDays.createDay({ name: 'Samedi', date: '2026-12-12', stripCount: 2 });
     const comp = competition(day.id, 3);

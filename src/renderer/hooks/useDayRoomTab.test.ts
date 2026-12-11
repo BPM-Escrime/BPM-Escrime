@@ -76,6 +76,60 @@ describe('useDayRoomTab', () => {
     expect(result.current.dayTab).toBeNull();
   });
 
+  it('une seule fenêtre Salle : détacher une autre journée ferme la première', () => {
+    const first = opened;
+    const second = fakeWindow();
+    const { result } = renderHook(() => useDayRoomTab(params));
+    act(() => result.current.openDay({ id: 'd1', name: 'Samedi' }));
+    act(() => result.current.detachDay());
+    open.mockReturnValue(second);
+    act(() => result.current.openDay({ id: 'd2', name: 'Dimanche' }));
+    act(() => result.current.detachDay());
+    expect(first.postMessage).toHaveBeenCalledWith(
+      { type: 'bpm:close-day-window', dayId: 'd1' },
+      expect.any(String)
+    );
+    expect(open.mock.calls[1][1]).toBe('bpm-day-d2');
+    // La première fenêtre n'est plus écoutée
+    send(first, { type: 'bpm:attach-day', dayId: 'd1' });
+    expect(result.current.dayTab).toBeNull();
+  });
+
+  it('fenêtre principale rechargée ou fermée : bpm:close-day-window', () => {
+    const { result } = renderHook(() => useDayRoomTab(params));
+    act(() => result.current.openDay({ id: 'd1', name: 'Samedi' }));
+    act(() => result.current.detachDay());
+    act(() => {
+      window.dispatchEvent(new Event('pagehide'));
+    });
+    expect(opened.postMessage).toHaveBeenCalledWith(
+      { type: 'bpm:close-day-window', dayId: 'd1' },
+      expect.any(String)
+    );
+  });
+
+  it('croix de la fenêtre Salle : rien à confirmer, l’onglet n’est pas rouvert', () => {
+    vi.useFakeTimers();
+    try {
+      const { result } = renderHook(() => useDayRoomTab(params));
+      act(() => result.current.openDay({ id: 'd1', name: 'Samedi' }));
+      act(() => result.current.detachDay());
+      params.showDay.mockClear();
+      opened.closed = true;
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
+      expect(result.current.dayTab).toBeNull();
+      expect(params.showDay).not.toHaveBeenCalled();
+      // Rouvrir ensuite : un onglet, pas la fenêtre fermée
+      act(() => result.current.openDay({ id: 'd1', name: 'Samedi' }));
+      expect(opened.focus).not.toHaveBeenCalled();
+      expect(result.current.dayTab).toEqual({ id: 'd1', name: 'Samedi' });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('fenêtre refusée : message d’erreur, onglet gardé', () => {
     open.mockReturnValue(null);
     const { result } = renderHook(() => useDayRoomTab(params));

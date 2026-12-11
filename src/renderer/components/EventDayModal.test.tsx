@@ -157,4 +157,17 @@ describe('EventDayModal', () => {
     await screen.findByText('Anne Martin');
     expect(screen.queryByTestId('event-day-new-competition')).toBeNull();
   });
+
+  it('ouvre l’onglet Salle de la journée choisie (#2706)', async () => {
+    const onOpenDay = vi.fn();
+    const { unmount } = render(
+      <EventDayModal competitions={competitions} onClose={vi.fn()} onOpenDay={onOpenDay} />
+    );
+    fireEvent.click(await screen.findByTestId('event-day-open-room'));
+    expect(onOpenDay).toHaveBeenCalledWith({ id: 'd1', name: 'NEC' });
+    unmount();
+    render(<EventDayModal competitions={competitions} onClose={vi.fn()} />);
+    await screen.findByText('Anne Martin');
+    expect(screen.queryByTestId('event-day-open-room')).toBeNull();
+  });
 });

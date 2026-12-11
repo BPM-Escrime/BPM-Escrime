@@ -1,12 +1,11 @@
 # ADR-0061 — Une compétition se détache dans sa propre fenêtre, ouverte par `window.open`
 
 - **Statut** : Acceptée (2026-12-09, merge de #2610 ; visuel du prototype validé par le mainteneur
-  le 2026-12-09)
+  le 2026-12-09) ; amendée le 2026-12-11 par l'[ADR-0067](0067-onglet-salle-etat-temporel-journee.md)
+  §6 (l'onglet Salle d'une journée se détache aussi, `#detached-day=<id>` ; validé par le mainteneur
+  le 2026-12-11, #2706)
 - **Date** : 2026-12-09
 - **Tickets** : #2617 (multi-écrans) ; PR #2610 (fonction, documentation), #2615 (budget du bundle)
-- **Amendée** : 2026-12-11 par l'[ADR-0067](0067-onglet-salle-etat-temporel-journee.md) §6 (l'onglet
-  Salle d'une journée se détache aussi, `#detached-day=<id>` ; principe validé par le mainteneur le
-  2026-12-11, prend effet au merge de la PR de #2706)
 
 ## Contexte
 
@@ -30,7 +29,10 @@ code de synchronisation.
   La palette de commandes et la création d'épreuve ne s'y ouvrent pas : la fenêtre ne montre
   jamais une autre épreuve.
 - Le main n'autorise `window.open` que pour une page de l'application portant un identifiant
-  d'épreuve valide, depuis la fenêtre principale seulement. La fenêtre a le même préload et la
+  d'épreuve valide (`#detached=<id>`) ou de journée valide (`#detached-day=<id>`, onglet Salle,
+  [ADR-0067](0067-onglet-salle-etat-temporel-journee.md) §6), depuis la fenêtre principale
+  seulement. _(Amendé le 2026-12-11, #2706 : remplace « portant un identifiant d'épreuve
+  valide »)_ La fenêtre a le même préload et la
   même sécurité (navigation bloquée, CSP stricte, pas de fenêtre ouverte à son tour).
 - Rattacher : la fenêtre détachée l'annonce à la principale par `postMessage`. La principale
   vérifie l'émetteur (`event.source`, une fenêtre qu'elle a ouverte), ferme la fenêtre et rouvre
@@ -46,9 +48,11 @@ code de synchronisation.
   onglets modifiés). La principale demande la fermeture à la fenêtre détachée par `postMessage`
   (message `bpm:close-window`, émetteur vérifié : `window.opener`) ; le main détruit les fenêtres
   détachées quand la principale se ferme ou plante.
-- Le main mémorise, par épreuve, la place de la fenêtre détachée à sa fermeture : écran, position
-  et taille hors agrandissement, agrandie, plein écran. Fichier `<userData>/detached-windows.json`
-  (réglage du poste, pas une donnée de l'épreuve ; 100 épreuves au plus). Au détachement suivant,
+- Le main mémorise, par épreuve (clé : son identifiant) et par onglet Salle de journée (clé
+  `day:<id>`), la place de la fenêtre détachée à sa fermeture : écran, position et taille hors
+  agrandissement, agrandie, plein écran. Fichier `<userData>/detached-windows.json` (réglage du
+  poste, pas une donnée de l'épreuve ; 100 fenêtres au plus). _(Amendé le 2026-12-11, #2706 :
+  remplace « Le main mémorise, par épreuve, la place … 100 épreuves au plus »)_ Au détachement suivant,
   la fenêtre reprend sa place ; une épreuve jamais détachée prend celle de la dernière fenêtre
   détachée, décalée si une fenêtre ouverte l'occupe déjà.
 - Place qui n'est plus atteignable (écran débranché, résolution changée) : la fenêtre est ramenée
@@ -73,7 +77,7 @@ code de synchronisation.
 - Reste à faire : vérifier le mode serveur dans le navigateur (ADR-0060), où `window.open` et
   `postMessage` ne sont pas propres à Electron.
 
-## Amendement (ADR-0067, #2706)
+## Amendement du 2026-12-11 (ADR-0067 §6, #2706)
 
 - L'onglet Salle d'une journée se détache comme une épreuve : `…#detached-day=<id>` (clé
   distincte, même motif d'identifiant), autorisé par le même `setWindowOpenHandler`. La fenêtre

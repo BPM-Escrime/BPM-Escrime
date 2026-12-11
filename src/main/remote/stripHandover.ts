@@ -11,6 +11,7 @@ import { updateMatchArena, type ArenaQueueContext } from './arenaQueue';
 import { canHostStrip, hostStrip, type ArenaSetupContext } from './arenaSetup';
 import type { RemoteScoreServer } from '../remoteScoreServer';
 import type { DayStripServer } from './dayStripBoard';
+import { isMatchTouched } from '../../shared/domain/dayTimeline/dayTimeline';
 
 /** Travail d'une épreuve qui attend une piste. */
 export type WaitingWork =
@@ -197,7 +198,7 @@ export function dayStripServer(
         strip: a.number,
         status: a.status,
         matchId: a.currentMatch?.id ?? null,
-        touched: (a.currentMatch?.scoreA ?? 0) + (a.currentMatch?.scoreB ?? 0) > 0,
+        touched: isMatchTouched(a.currentMatch?.scoreA, a.currentMatch?.scoreB),
       })),
   };
 }

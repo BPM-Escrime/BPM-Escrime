@@ -55,10 +55,14 @@
   journée et leurs réservations (#1878), arbitres de la journée par arme, durées de référence du
   poste (#1965), heure courante.
 - Recalage en direct sur l'état projeté de chaque épreuve : blocs terminés figés dans le passé
-  (fin = dernière activité de l'épreuve), blocs commencés figés de maintenant à maintenant + matchs
-  restants × durée unitaire, blocs à venir placés par le planificateur, jamais avant maintenant.
-  Poules réelles (tailles, pistes) dès qu'elles sont tirées ; sinon tailles de la formule
-  (`poolSizeMax`, défaut 7) sur l'effectif.
+  (fin = dernière activité de l'épreuve, la plus récente du journal et de la session), blocs à
+  venir placés par le planificateur, jamais avant maintenant. Blocs commencés figés à partir de
+  maintenant : poule commencée jusqu'à maintenant + matchs restants × durée unitaire, sur sa piste ;
+  tour de tableau commencé jusqu'à maintenant + ⌈restants ÷ min(restants, pistes de la journée)⌉ ×
+  durée unitaire (les matchs restants se répartissent sur les pistes).
+- Poules réelles dès qu'elles sont tirées : leurs tailles alimentent le planificateur ; leur piste
+  ne fige que les poules commencées. Sinon tailles de la formule (`poolSizeMax`, défaut 7) sur
+  l'effectif (pointés s'il y en a au moins deux, sinon inscrits hors forfaits, exclus, abandons).
 - `estimatedEnd` = fin du dernier bloc de l'épreuve. Null : épreuve terminée, épreuve par équipes
   (le planificateur ne modélise pas les relais), épreuve sans tireur.
 - Règles dans le domaine (`shared/domain/dayTimeline`, ADR-0002) : construction de l'entrée du
