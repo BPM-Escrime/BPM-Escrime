@@ -144,9 +144,9 @@ describe('generatePoolHTML – en-tête de la feuille arbitre (#2726)', () => {
     expect(html).not.toContain('<strong>Matchs</strong>');
   });
 
-  it('code de la poule « P1 » en haut à droite, même taille que la piste', () => {
+  it('« Poule 1 » en toutes lettres en haut à droite (P = piste, ambigu), même taille que la piste', () => {
     const html = generatePoolHTML(makePool(), { stripNumber: 2 });
-    expect(html).toContain('<div class="pool-info-big" title="Poule 1">P1</div>');
+    expect(html).toContain('<div class="pool-info-big">Poule 1</div>');
     expect(html).toContain('<div class="pool-info-big pool-info-strip">Piste 2</div>');
   });
 

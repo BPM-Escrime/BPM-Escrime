@@ -120,8 +120,14 @@ export const POOL_SHEET_CSS = `
       border-left: 1px solid var(--navy-light);
     }
     .pool-info-lines { display: flex; flex-direction: column; gap: 1mm; min-width: 45mm; }
-    /* Poule et piste en même taille (#2726) */
-    .pool-info-big { font-size: 14pt; font-weight: 900; color: var(--gold); line-height: 1.15; }
+    /* Poule et piste en même taille, ferrées à droite du bloc (#2726) */
+    .pool-info-big {
+      font-size: 14pt;
+      font-weight: 900;
+      color: var(--gold);
+      line-height: 1.15;
+      text-align: right;
+    }
     .pool-info-strip .pool-info-blank { width: 14mm; }
     .pool-info-line { display: flex; gap: 2mm; font-size: 8.5pt; align-items: baseline; }
     .pool-info-label {
