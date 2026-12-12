@@ -112,17 +112,17 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/utils/` | 91 | 944 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
-| Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 6 |
+| Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 9 |
 | Feature `matchAuditLog` (`src/features/matchAuditLog/`) | 1 | 9 |
 | Feature `pdfTemplates` (`src/features/pdfTemplates/`) | 1 | 6 |
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 33 | 325 |
-| `src/main/` | 212 | 1967 |
+| `src/main/` | 212 | 1972 |
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 56 | 313 |
-| `src/renderer/components/` | 196 | 1262 |
+| `src/renderer/components/` | 196 | 1263 |
 | E2E Playwright (`e2e/`) | 28 | 68 |
 | `src/remote/` | 68 | 523 |
 | `src/renderer/api/` | 10 | 46 |
@@ -133,12 +133,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 6 | 28 |
-| `src/shared/domain/` | 116 | 1493 |
+| `src/shared/domain/` | 116 | 1502 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **866** | **7250** |
+| **Total** | **866** | **7268** |
 
-Unitaires : 838 fichiers, 7182 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 838 fichiers, 7200 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -2013,7 +2013,7 @@ Unitaires : 838 fichiers, 7182 tests. E2E : 28 fichiers, 68 tests (comptage stat
 ### Feature `dayRoom` (`src/features/dayRoom/`)
 
 <details>
-<summary><code>src/features/dayRoom/DayRoomView.test.tsx</code> — 6 tests</summary>
+<summary><code>src/features/dayRoom/DayRoomView.test.tsx</code> — 9 tests</summary>
 
 - **DayRoomView**
   - une ligne par épreuve : arme, début annoncé, pastille rouge et ses motifs en texte
@@ -2021,6 +2021,9 @@ Unitaires : 838 fichiers, 7182 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - sans horaire : pastille grise, pas de fin estimée ; jamais de vert
   - un clic sur le titre ouvre l’épreuve
   - journée illisible : message d’erreur annoncé
+  - vue Plan (docs/adr/0069) : sélecteur, heures des phases, alertes en toutes lettres
+  - vue Plan : Gantt par piste, blocs commencés distingués, fenêtres grisées, charge des arbitres
+  - vue Plan : tours commencés sans piste connue sur des lignes « piste inconnue »
   - relue toutes les 5 s et au retour sur la fenêtre
 
 </details>
@@ -3586,7 +3589,7 @@ Unitaires : 838 fichiers, 7182 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/dayTimeline.test.ts</code> — 9 tests</summary>
+<summary><code>src/main/engine/commands/dayTimeline.test.ts</code> — 13 tests</summary>
 
 - journée inconnue : event\_day\_not\_found
 - épreuve à venir : horaire annoncé, fin estimée, pastille grise
@@ -3594,6 +3597,10 @@ Unitaires : 838 fichiers, 7182 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - dernière activité : événement du journal plus récent que la session
 - planificateur : arbitres de la journée par arme et réservations des pistes lus
 - planificateur : durées de référence du poste lues
+- vue Plan (docs/adr/0069) : blocs, heures des phases, charge des arbitres ; instants ISO
+- vue Plan : pistes et fenêtres servies ; alerte « aucune piste » rattachée à son épreuve
+- vue Plan par le contrat (getDayTimeline, outil MCP get\_day\_timeline) ; rien de planifiable
+- repos entre deux tours : réglage du poste dayRestMinutes (docs/adr/0069 §4)
 - état projeté relu tant que la révision n’a pas changé
 - seuil et activation : réglages du poste
 - saisie distante : piste libre et match chargé, depuis leur première observation
@@ -4198,13 +4205,14 @@ Unitaires : 838 fichiers, 7182 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/station.test.ts</code> — 43 tests</summary>
+<summary><code>src/main/engine/commands/station.test.ts</code> — 44 tests</summary>
 
 - lit les valeurs par défaut, modifie puis relit
 - feuilles de match : matchs déjà saisis exclus par défaut, réglage du poste (#2493)
 - mode expert de l’éditeur de formule : éteint par défaut, préférence du poste (ADR-0041)
 - mode développeur (#2378) : éteint par défaut, préférence du poste, valeur invalide refusée
 - pastille rouge de l’onglet Salle (#2706) : allumée, 10 min par défaut, seuil 1–120
+- repos entre deux tours de la vue Plan (#1958, docs/adr/0069 §4) : 10 min par défaut, 0–60
 - animation de la salve (Club / Entraînement) : activée par défaut, éteinte, valeur invalide refusée
 - refuse une clé inconnue ou les dossiers de l’agent (schéma), une valeur invalide (dépôt)
 - résout le nombre de pistes : journée, sinon salle par défaut
@@ -7609,10 +7617,11 @@ Unitaires : 838 fichiers, 7182 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/DayAlertSettingsSection.test.tsx</code> — 3 tests</summary>
+<summary><code>src/renderer/components/DayAlertSettingsSection.test.tsx</code> — 4 tests</summary>
 
 - **DayAlertSettingsSection**
   - profil vierge : alerte allumée, seuil 10 min
+  - repos entre deux tours : 0 à 60 enregistré, hors bornes refusé, actif même alerte éteinte
   - seuil valide enregistré ; hors 1–120 refusé sans écriture
   - décocher éteint l’alerte et grise le seuil
 
@@ -11986,7 +11995,7 @@ Unitaires : 838 fichiers, 7182 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/dayTimeline/dayTimeline.test.ts</code> — 34 tests</summary>
+<summary><code>src/shared/domain/dayTimeline/dayTimeline.test.ts</code> — 42 tests</summary>
 
 - **dayTimeline : fin estimée (planificateur recalé, ADR-0067 §3)**
   - épreuve à venir : fin après maintenant, poules puis tableau
@@ -12028,6 +12037,16 @@ Unitaires : 838 fichiers, 7182 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - arbitre « toutes armes » : compté pour chaque arme du jour
   - fenêtres des pistes par numéro, absences des arbitres par arme
   - entrée du planificateur : fenêtres, absences et pistes hors service de l’épreuve transmises
+- **vue Plan (#1958, docs/adr/0069)**
+  - plan et fin estimée du même appel ; blocs réglés non servis
+  - rien de planifiable : plan vide (aucune piste, aucune épreuve en cours ou à venir)
+  - repos entre deux tours : appliqué au planificateur
+  - repos du poste : 0 à 60 min, défaut 10 sinon
+  - alertes du planificateur servies : arbitres insuffisants
+- **charge des arbitres par arme (docs/adr/0069 §3)**
+  - pistes occupées par arme et créneau, segments fusionnés
+  - absences datées : arbitres disponibles réduits sur leur fenêtre ; arme sans arbitre : null
+  - bloc commencé sans piste connue : même compte que le planificateur (occupiedBy)
 
 </details>
 
@@ -12910,7 +12929,7 @@ Unitaires : 838 fichiers, 7182 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/planning/dayPlanner.test.ts</code> — 24 tests</summary>
+<summary><code>src/shared/domain/planning/dayPlanner.test.ts</code> — 25 tests</summary>
 
 - **splitPools / tableauRounds**
   - répartit en poules équilibrées
@@ -12935,6 +12954,7 @@ Unitaires : 838 fichiers, 7182 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - toutes les pistes fermées jusqu’à nouvel ordre : alerte « aucune piste »
   - piste hors service pour une épreuve (setStripAvailability) : fermée à cette épreuve seulement
   - arbitres arrivés à 10:00 : la capacité de l’arme baisse avant, alerte « arbitres »
+  - bloc figé sans piste connue : ses arbitres sont occupés (ADR-0069 §3)
   - bloc commencé sur une piste fermée ensuite : reste figé, la fenêtre vaut pour la suite
   - piste mise hors service pendant un bloc (setStripAvailability) : le bloc commencé reste figé
   - absence d’une autre arme : sans effet
