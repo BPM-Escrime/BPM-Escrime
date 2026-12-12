@@ -212,10 +212,10 @@ describe('exportResultsXMLFFE', () => {
     expect(tireurs).toContain('Classement=""');
   });
 
-  it('avant les poules, sans liste fournie : inscrits de la compétition (#2719)', () => {
+  it('sans liste d’appel fournie : <Tireurs> vide, jamais les inscrits bruts (ADR-0039)', () => {
     const a = makeFencer('f1', 1, { ref: 7, lastName: 'Martin' });
     const xml = exportResultsXMLFFE(makeCompetition({ fencers: [a] }), [], []);
-    expect(xml).toMatch(/<Tireurs>\s*<Tireur ID="7"/);
+    expect(xml).toMatch(/<Tireurs>\s*<\/Tireurs>/);
   });
 
   it('après les poules : seul le classement des poules, non classés exclus (ADR-0039)', () => {

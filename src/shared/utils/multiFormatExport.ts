@@ -413,6 +413,7 @@ export function exportResultsXMLFFE(
   finalResults: ExportFinalResult[],
   pools?: Pool[],
   tableauMatches?: TableauMatchForXML[],
+  /** Inscrits (statut courant ; liste d'appel avant tout classement, sans les tireurs des filles) */
   fencers?: Fencer[],
   referees?: Referee[],
   /** Tableaux de classement (« toutes les places ») : une suite chacun (docs/adr/0046) */
@@ -487,12 +488,12 @@ export function exportResultsXMLFFE(
       ` Label="${escapeXml(competition.shortTitle || '')}">`
   );
 
-  // Avant tout classement (inscription, pointage, poules en cours) : liste d'appel complète,
-  // comme BellePoule, pour les inscrits de GREG (#2719). Ensuite : le classement des poules
-  // seul (l'épreuve d'origine d'une scission ne garde pas les tireurs des filles, ADR-0039)
+  // Avant tout classement (inscription, pointage, poules en cours) : liste d'appel `fencers`,
+  // comme BellePoule, pour les inscrits de GREG (#2719). À l'appelant d'en retirer les tireurs
+  // passés dans une branche (fencersWithoutSplit, ADR-0039). Ensuite : le classement des poules
   const entries: Array<{ fencer: Fencer; rank: number | '' }> =
     poolRanking.length === 0 && finalRankMap.size === 0
-      ? (fencers ?? competition.fencers ?? []).map(f => ({ fencer: fresh(f), rank: '' }))
+      ? (fencers ?? []).map(f => ({ fencer: fresh(f), rank: '' }))
       : poolRanking.map(r => ({ fencer: r.fencer, rank: r.rank }));
 
   lines.push(' <Tireurs>');

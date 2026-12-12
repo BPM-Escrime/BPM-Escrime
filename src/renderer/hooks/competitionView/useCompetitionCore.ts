@@ -19,7 +19,10 @@ import {
   currentTableauRef,
   readableFormulaOf,
 } from '../../../shared/domain/formula/formulaV2';
-import type { SplitHistoryEntry } from '../../../shared/domain/formula/splitPlan';
+import {
+  fencersWithoutSplit,
+  type SplitHistoryEntry,
+} from '../../../shared/domain/formula/splitPlan';
 import { formulaSegment } from '../../../shared/domain/formula/formulaSteps';
 import {
   seedRankingForNextRound,
@@ -419,13 +422,18 @@ export function useCompetitionCore(ctx: Ctx) {
 
   // Suivi des impressions de l'épreuve (docs/adr/0064) : poules, feuilles de match, arbre
   const printTracking = usePrintTracking(competition.id);
+  // Liste d'appel du XML (#2719) : sans les tireurs passés dans une branche (ADR-0039)
+  const exportFencers = useMemo(
+    () => fencersWithoutSplit(fencers, splitHistory),
+    [fencers, splitHistory]
+  );
   const exports = useExport({
     competition,
     showToast,
     tableauMatches,
     consolationBrackets,
     tableMaxScore,
-    fencers,
+    fencers: exportFencers,
     referees,
   });
   const { buildPoolsPrintHTML, poolsPdfFileName, exportResultsXML } = exports;

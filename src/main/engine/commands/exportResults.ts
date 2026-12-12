@@ -70,7 +70,7 @@ export function resultsXml(
     data.finalResults,
     data.pools,
     data.tableauMatches.map(forXml),
-    data.fencers,
+    data.entrants,
     data.referees,
     // Tableaux de classement : une suite chacun (docs/adr/0046)
     data.consolationBrackets.map(b => ({ ...b, matches: b.matches.map(forXml) }))
