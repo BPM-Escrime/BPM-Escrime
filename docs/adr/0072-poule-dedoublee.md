@@ -120,7 +120,11 @@
 - Formule : `stripsPerPool` (`updateCompetitionFormula`, modèles).
 - Outils MCP régénérés (`npm run docs:mcp`).
 
-## Amendements des ADR acceptées (validés par le mainteneur le 2026-12-12, avant le code)
+## Amendements des ADR acceptées (validés par le mainteneur le 2026-12-12)
+
+Le principe « un arbitre par piste, sans assistant » a été validé avant le code. Le texte de
+l'ADR-0053 et celui des phrases `assignMatches` de l'ADR-0014 et de l'ADR-0066 §2 ont été
+rédigés et validés après la première revue `/adr-check`, le code étant déjà écrit.
 
 - [ADR-0014](0014-affectation-arbitres-moteur-unique.md) : « une poule valant un créneau » →
   « une poule valant un créneau par piste (poule dédoublée : N créneaux, ADR-0072 §5) » ;
@@ -163,8 +167,9 @@
 5. Ordre en créneaux de N matchs sans tireur commun ; ni ordre FIE ni coéquipiers en tête ; vagues
    incompatibles.
 6. Un arbitre principal par piste, sans assistant ni vidéo ; `assignReferee` gagne `strip`.
-7. Amendements des ADR-0014, 0041, 0053, 0066, 0067 et 0070 validés avant le code (0053 et
-   la phrase `assignMatches` de 0014 et 0066 : le 2026-12-12, après la première revue).
+7. Amendements des ADR-0014, 0041, 0066, 0067 et 0070 validés avant le code ; ADR-0053 et
+   phrases `assignMatches` de l'ADR-0014 et de l'ADR-0066 §2 validées après la première revue,
+   le code déjà écrit (même jour, 2026-12-12).
 
 ## Alternatives écartées
 

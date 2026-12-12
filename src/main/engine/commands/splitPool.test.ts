@@ -349,6 +349,28 @@ d('assignReferees : une poule dédoublée vaut N créneaux (ADR-0014 amendée, A
     expect(p.matches.every(m => m.referee?.id === (m.strip === 4 ? r4 : r5))).toBe(true);
   });
 
+  it('aperçu de la préparation (composition « strips », dryRun) : N créneaux, identique au résultat après le lancement (ADR-0053)', async () => {
+    const comp = setup(8);
+    generatePools(ctx, comp.id, { poolCount: 1 } as never);
+    referee(comp.id, 'RA');
+    referee(comp.id, 'RB');
+    const draft = composition(comp.id, { 1: [4, 5] });
+    const preview = (await call('assignReferees', {
+      competitionId: comp.id,
+      composition: draft,
+      dryRun: true,
+    })) as { assignments: Array<{ poolNumber: number; refereeId: string }> };
+    expect(preview.assignments).toHaveLength(2);
+    expect(new Set(preview.assignments.map(a => a.refereeId)).size).toBe(2);
+    // Rien n'est écrit par l'aperçu
+    expect(sessionPools(comp.id)[0].referees ?? []).toEqual([]);
+    await call('generatePools', { competitionId: comp.id, composition: draft, replace: true });
+    const done = (await call('assignReferees', { competitionId: comp.id })) as {
+      assignments: Array<{ poolNumber: number; refereeId: string }>;
+    };
+    expect(done.assignments).toEqual(preview.assignments);
+  });
+
   it('neutralité sur tous les tireurs de la poule, pas seulement ceux d’une piste', async () => {
     const comp = await cd44();
     // Club C0 : celui d'un tireur de la poule, quelle que soit sa série
