@@ -52,6 +52,7 @@ interface CompetitionRefereeRow {
 }
 
 interface PoolOccupationRow {
+  id: string;
   number: number;
   strip: number | null;
   referee_id: string | null;
@@ -460,13 +461,27 @@ export class EventDayRepo {
     const links = this.getLinks({ dayId });
     const out: DayRefereeAssignment[] = [];
     const pools = this.sql.queryAll<PoolOccupationRow>(
-      `SELECT p.number, p.strip, p.referee_id, p.referee_ids, c.id AS competition_id, c.title
+      `SELECT p.id, p.number, p.strip, p.referee_id, p.referee_ids, c.id AS competition_id, c.title
        FROM pools p
        JOIN phases ph ON ph.id = p.phase_id
        JOIN competitions c ON c.id = ph.competition_id
        WHERE c.event_day_id = ? AND COALESCE(p.is_complete, 0) = 0`,
       [dayId]
     );
+    // Poule dédoublée : piste de chaque arbitre, lue sur ses matchs (docs/adr/0072 §3, §5)
+    const seriesStrip = new Map<string, number>();
+    for (const row of this.sql.queryAll<{ pool_id: string; referee_id: string; strip: number }>(
+      `SELECT m.pool_id, m.referee_id, MIN(m.strip) AS strip
+       FROM matches m
+       JOIN pools p ON p.id = m.pool_id
+       JOIN phases ph ON ph.id = p.phase_id
+       JOIN competitions c ON c.id = ph.competition_id
+       WHERE c.event_day_id = ? AND COALESCE(p.is_complete, 0) = 0
+         AND m.strip IS NOT NULL AND m.referee_id IS NOT NULL
+       GROUP BY m.pool_id, m.referee_id`,
+      [dayId]
+    ))
+      seriesStrip.set(`${row.pool_id}:${row.referee_id}`, row.strip);
     for (const p of pools) {
       for (const refereeId of parsePoolRefereeIds(p)) {
         const dayRefereeId = links[refereeId];
@@ -478,7 +493,7 @@ export class EventDayRepo {
           competitionTitle: p.title,
           kind: 'pool',
           number: p.number,
-          strip: p.strip ?? null,
+          strip: seriesStrip.get(`${p.id}:${refereeId}`) ?? p.strip ?? null,
         });
       }
     }
@@ -543,7 +558,22 @@ export class EventDayRepo {
        WHERE c.event_day_id = ? AND p.strip IS NOT NULL AND COALESCE(p.is_complete, 0) = 0`,
       [dayId]
     );
-    for (const p of pools) {
+    // Poule dédoublée : chacune de ses pistes, lue sur ses matchs (docs/adr/0072 §3)
+    const splitStrips = this.sql.queryAll<{
+      strip: number;
+      number: number;
+      competition_id: string;
+      title: string;
+    }>(
+      `SELECT DISTINCT m.strip, p.number, c.id AS competition_id, c.title
+       FROM matches m
+       JOIN pools p ON p.id = m.pool_id
+       JOIN phases ph ON ph.id = p.phase_id
+       JOIN competitions c ON c.id = ph.competition_id
+       WHERE c.event_day_id = ? AND m.strip IS NOT NULL AND COALESCE(p.is_complete, 0) = 0`,
+      [dayId]
+    );
+    for (const p of [...pools, ...splitStrips]) {
       if (!occupied.has(p.strip)) {
         occupied.set(p.strip, {
           strip: p.strip,

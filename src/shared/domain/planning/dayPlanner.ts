@@ -20,6 +20,7 @@ import { weaponCode, type DurationSources } from '../durations/matchDurations';
 import { unitMs } from './unitDuration';
 import { DEFAULT_STRIP_RULE, stripAllows } from '../../utils/stripRules';
 import { nextAvailableStart, type Interval } from '../availability/availability';
+import { maxStripsForPool } from '../pools/splitPool';
 
 export { unitMs };
 
@@ -45,6 +46,10 @@ export interface PlannerEvent {
   pools?: boolean;
   /** Tailles des poules ; sinon réparties depuis `poolSize` */
   poolSizes?: number[];
+  /** Pistes de chaque poule tirée (poule dédoublée, docs/adr/0072), alignées sur `poolSizes` */
+  poolStrips?: number[];
+  /** Pistes par poule avant le tirage (formule, `stripsPerPool`) ; défaut 1 */
+  stripsPerPool?: number;
   poolSize?: number;
   poolMaxScore?: number;
   /** false : pas de tableau */
@@ -157,8 +162,8 @@ export interface DayPlan {
 
 interface Round {
   kind: BlockKind;
-  /** Poules : une entrée par poule ; tableau : une seule entrée */
-  parts: Array<{ id: string; index: number; matches: number }>;
+  /** Poules : une entrée par poule ; tableau : une seule entrée. `strips` : pistes d'une poule */
+  parts: Array<{ id: string; index: number; matches: number; strips?: number }>;
   tableauSize: number | null;
 }
 
@@ -194,6 +199,11 @@ function roundsOf(e: PlannerEvent): Round[] {
           id: `${e.id}:pool:${i + 1}`,
           index: i + 1,
           matches: (s * (s - 1)) / 2,
+          // Poule dédoublée (docs/adr/0072 §6) : N pistes, au plus une par paire de tireurs
+          strips: Math.min(
+            maxStripsForPool(s),
+            Math.max(1, Math.floor(e.poolStrips?.[i] ?? e.stripsPerPool ?? 1))
+          ),
         })),
       });
     }
@@ -347,6 +357,23 @@ export function planDay(input: PlannerInput): DayPlan {
       }
       return { strips, start: t };
     };
+    // `count` pistes consécutives libres ensemble pendant `d`, au plus tôt à partir de `from`
+    const pickConsecutive = (count: number, d: number, from: number) => {
+      const ok = new Set(eligible);
+      let found: { strips: number[]; start: number } | null = null;
+      for (const first of [...eligible].sort((a, b) => a - b)) {
+        const strips = Array.from({ length: count }, (_, j) => first + j);
+        if (!strips.every(n => ok.has(n))) continue;
+        let t = Math.max(...strips.map(n => stripReady(n, from, d)));
+        for (let i = 0; i < 100 && Number.isFinite(t); i++) {
+          const next = Math.max(...strips.map(n => stripReady(n, t, d)));
+          if (next === t) break;
+          t = next;
+        }
+        if (Number.isFinite(t) && (!found || t < found.start)) found = { strips, start: t };
+      }
+      return found;
+    };
     let roundEnd = -Infinity;
 
     for (const p of round.parts) {
@@ -362,27 +389,37 @@ export function planDay(input: PlannerInput): DayPlan {
         roundEnd = Math.max(roundEnd, f.end);
         continue;
       }
-      // Poule : une piste. Tableau : de 1 à N pistes, celui qui finit le plus tôt.
+      // Poule : ses pistes (une, ou N pour une poule dédoublée, docs/adr/0072 §6). Tableau : de 1
+      // à N pistes, celui qui finit le plus tôt.
       const open = eligible.filter(n => Number.isFinite(stripReady(n, earliest, 1)));
+      const minStrips = round.kind === 'pool' ? (p.strips ?? 1) : 1;
       const maxStrips =
         round.kind === 'pool'
-          ? 1
+          ? minStrips
           : Math.max(1, Math.min(p.matches, open.length, st.e.tableauMaxStrips ?? Infinity));
+      // Poule dédoublée : pistes consécutives quand elles sont libres aussi tôt (ADR-0072 §6)
+      const pick = (n: number, d: number, from: number) => {
+        const any = pickStrips(n, d, from);
+        if (round.kind !== 'pool' || n < 2 || !any) return any;
+        const side = pickConsecutive(n, d, from);
+        return side && side.start <= any.start ? side : any;
+      };
       let best: { n: number; start: number; end: number; strips: number[] } | null = null;
       let bestFree: { n: number; start: number; end: number } | null = null;
-      for (let n = 1; n <= maxStrips; n++) {
+      for (let n = minStrips; n <= maxStrips; n++) {
         const duration = Math.ceil(p.matches / n) * unit;
-        const free = pickStrips(n, duration, earliest);
+        const free = pick(n, duration, earliest);
         if (!free) continue;
         if (!bestFree || free.start + duration < bestFree.end)
           bestFree = { n, start: free.start, end: free.start + duration };
-        if (cap !== undefined && n > Math.max(1, cap)) continue;
+        // Poule dédoublée : ses N pistes même à court d'arbitres (alerte referees_short)
+        if (cap !== undefined && n > Math.max(1, cap) && n > minStrips) continue;
         // Arbitres libres de l'arme, puis pistes encore libres à cette heure : jusqu'à accord
         let at = free;
         for (let i = 0; i < 100; i++) {
           const start = refereeStart(busy, st.weapon, cap, at.start, duration, n);
           if (start === at.start) break;
-          const again = pickStrips(n, duration, start);
+          const again = pick(n, duration, start);
           if (!again) break;
           at = again;
         }

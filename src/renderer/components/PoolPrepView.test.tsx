@@ -330,7 +330,12 @@ describe('PoolPrepView — arbitres de la préparation (docs/adr/0053)', () => {
   ];
 
   const setup = (
-    over: { call?: ReturnType<typeof vi.fn>; initial?: Pool[]; competitionId?: string | null } = {}
+    over: {
+      call?: ReturnType<typeof vi.fn>;
+      initial?: Pool[];
+      competitionId?: string | null;
+      stripsPerPool?: number;
+    } = {}
   ) => {
     const query = vi.fn(async () => referees);
     const call = over.call ?? vi.fn();
@@ -346,6 +351,7 @@ describe('PoolPrepView — arbitres de la préparation (docs/adr/0053)', () => {
             maxScore={5}
             onPoolsConfirm={vi.fn()}
             onDraftChange={onDraft}
+            stripsPerPool={over.stripsPerPool}
           />
         </BpmClientProvider>
       </TranslationProvider>
@@ -565,6 +571,24 @@ describe('PoolPrepView — arbitres de la préparation (docs/adr/0053)', () => {
     );
     const sent = call.mock.calls[0][1] as { composition: Array<{ number: number }> };
     expect(sent.composition[0].number).toBe(1);
+  });
+
+  it('poule dédoublée : pistes envoyées, un arbitre par piste dans l’ordre (docs/adr/0072 §5)', async () => {
+    const call = vi.fn(async (..._args: unknown[]) => ({
+      dryRun: true,
+      assignments: [
+        { poolNumber: 1, referee: 'Prenomrb Arbrb', refereeId: 'rb' },
+        { poolNumber: 1, referee: 'Prenomra Arbra', refereeId: 'ra' },
+      ],
+      unassigned: [],
+      warnings: [],
+    }));
+    const { lastReferees, query } = setup({ call, stripsPerPool: 2 });
+    await waitFor(() => expect(query).toHaveBeenCalled());
+    fireEvent.click(screen.getByRole('button', { name: 'Proposer les arbitres' }));
+    await waitFor(() => expect(lastReferees()).toEqual(['rb', 'ra']));
+    const sent = call.mock.calls[0][1] as { composition: Array<{ strips?: number[] }> };
+    expect(sent.composition[0].strips).toEqual([1, 2]);
   });
 
   it('les arbitres déjà choisis partent dans la composition de la proposition', async () => {
@@ -878,5 +902,53 @@ describe('PoolPrepView — réglages envoyés au lancement (docs/adr/0066)', () 
     expect(screen.queryByText('Annuler les modifications')).toBeNull();
     fireEvent.click(screen.getByTestId('pool-prep-reprepare-cancel'));
     expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('PoolPrepView — poule dédoublée (docs/adr/0072 §1)', () => {
+  const eight = [1, 2, 3, 4, 5, 6, 7, 8].map(fencer);
+  const render8 = (props: Record<string, unknown>) => {
+    const onLaunch = vi.fn();
+    const onPoolsConfirm = vi.fn();
+    render(
+      <TranslationProvider>
+        <PoolPrepView
+          fencers={eight}
+          initialPools={[pool(eight)]}
+          maxScore={5}
+          minFencersPerPool={8}
+          maxFencersPerPool={8}
+          draft={{
+            pools: [pool(eight)],
+            poolCount: 1,
+            criteria: [{ key: 'byNation', enabled: true }],
+          }}
+          onPoolsConfirm={onPoolsConfirm}
+          onLaunchActionChange={onLaunch}
+          {...props}
+        />
+      </TranslationProvider>
+    );
+    return { onLaunch, onPoolsConfirm };
+  };
+
+  it('formule à 2 pistes : « Pistes 1-2 », pistes envoyées au lancement', () => {
+    const { onLaunch, onPoolsConfirm } = render8({ stripsPerPool: 2 });
+    expect(screen.getByText('Pistes 1-2')).toBeInTheDocument();
+    onLaunch.mock.lastCall?.[0].action();
+    expect(onPoolsConfirm.mock.lastCall?.[0][0]).toMatchObject({ strip: 1, strips: [1, 2] });
+  });
+
+  it('mode expert : nombre de pistes de la poule, retour à une piste', () => {
+    const { onLaunch, onPoolsConfirm } = render8({ expertMode: true, arenaCount: 6 });
+    const count = document.querySelector<HTMLSelectElement>('.pool-prep-strip-count-select')!;
+    expect([...count.options].map(o => o.value)).toEqual(['1', '2', '3', '4']);
+    fireEvent.change(count, { target: { value: '2' } });
+    expect(screen.getByText('Pistes 1-2')).toBeInTheDocument();
+    fireEvent.change(count, { target: { value: '1' } });
+    onLaunch.mock.lastCall?.[0].action();
+    const launched = onPoolsConfirm.mock.lastCall?.[0][0];
+    expect(launched.strips).toBeUndefined();
+    expect(launched.strip).toBe(1);
   });
 });

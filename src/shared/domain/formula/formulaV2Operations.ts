@@ -64,6 +64,8 @@ import type { SimulationTableauPlaces } from '../tableau/tableauMatchCount';
 import type { SimulationPhaseEntries } from '../../utils/customRankingCalculator';
 import { normalizeRankingFilterKeys, rankingFilterKeysIssue } from '../ranking/rankingFilters';
 import { teamFormulaIssues } from '../teams/teamMatchRule';
+import { isWavesOrder } from '../pools/waves';
+import { MAX_STRIPS_PER_POOL } from '../pools/splitPool';
 import { FENCER_CATEGORIES } from '../fencers/fencerCategory';
 import { TEAM_ENTRY_RANKING_RULES } from '../teams/teamEntryRanking';
 import type { TeamFormat } from '../teams/relay';
@@ -444,6 +446,7 @@ const POOL_FIELDS = [
   'qualification',
   'seeding',
   'boutOrder',
+  'stripsPerPool',
   'distribution',
   'teamMatch',
   'entries',
@@ -1049,6 +1052,19 @@ export function entryIssue(entry: unknown): string | null {
   return null;
 }
 
+/** Pistes par poule d'un tour (docs/adr/0072 §1) ; null : réglage valable */
+export function stripsPerPoolIssue(p: PoolRoundPhase): string | null {
+  const n = p.stripsPerPool;
+  if (n === undefined || n === 1) return null;
+  if (!Number.isInteger(n) || n < 1 || n > MAX_STRIPS_PER_POOL)
+    return `pistes par poule : de 1 à ${MAX_STRIPS_PER_POOL}`;
+  if (2 * n > p.sizeMin)
+    return `pistes par poule : ${n} pistes demandent des poules de ${2 * n} tireurs au moins`;
+  if (isWavesOrder(p.boutOrder))
+    return 'pistes par poule : une poule en vagues reste sur une piste';
+  return null;
+}
+
 /** Contexte du jugement : arme, type d'épreuve, effectif connu (S4, somme des parts d'une scission) */
 export interface FormulaScope {
   weapon: Weapon;
@@ -1094,6 +1110,10 @@ function formulaIssues(
   pools.forEach((p, r) => {
     if (p.distribution !== undefined && !POOL_DISTRIBUTIONS.includes(p.distribution))
       out.push(remark('invalid_distribution', `pool-${r}`, `tour ${r + 1} : répartition inconnue`));
+    // Poule dédoublée (docs/adr/0072 §1) : 1 à 4 pistes, 2 tireurs par piste, pas en vagues
+    const strips = stripsPerPoolIssue(p);
+    if (strips)
+      out.push(remark('invalid_strips_per_pool', `pool-${r}`, `tour ${r + 1} : ${strips}`));
   });
   // Chaque tour jugé comme s'il était le premier (mêmes bornes que les réglages plats)
   pools.forEach((p, r) => {

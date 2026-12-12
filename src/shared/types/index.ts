@@ -375,7 +375,9 @@ export interface Pool extends BaseEntity {
   fencers: Fencer[]; // Tireurs dans la poule
   matches: Match[]; // Matchs de la poule
   referees: Referee[]; // Arbitres assignés
-  strip?: number; // Piste assignée
+  strip?: number; // Piste assignée (poule dédoublée : la première de `strips`)
+  /** Poule dédoublée (docs/adr/0072) : pistes de la poule dans l'ordre des séries (2 au moins) */
+  strips?: number[];
   startTime?: Date; // Heure de début
   isComplete: boolean; // Tous les matchs terminés
   hasError: boolean; // Erreur détectée dans les scores

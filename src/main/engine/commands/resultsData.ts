@@ -1,0 +1,63 @@
+/**
+ * BPM - Escrime - Données de résultats d'une épreuve (export XML, publication), extraites de
+ * sport.ts.
+ * Licensed under GPL-3.0
+ */
+import type { Fencer, PoolRanking } from '../../../shared/types';
+import { originFinalRanking, splitHistoryOf } from '../../../shared/domain/formula/splitPlan';
+import { finalRanking } from '../../../shared/domain/ranking/finalRanking';
+import { tableauStagesOf } from '../../../shared/domain/tableau/tableauStage';
+import type { CommandContext } from './context';
+import { getCompetitionOrThrow } from './competitions';
+import { readSession } from './sessionView';
+import { tableauSlots } from './groupTableaux';
+import { sessionLaterIds } from './directEntries';
+import { sessionPools } from './sport';
+
+/**
+ * Données de résultats d'une épreuve (export). Tableaux séparés (docs/adr/0024) : matchs de
+ * tous les tableaux, classements finaux des groupes à la suite (ordre des groupes).
+ */
+export function resultsData(ctx: CommandContext, competitionId: string) {
+  const comp = getCompetitionOrThrow(ctx, competitionId);
+  const session = readSession(ctx, competitionId);
+  const fencers: Fencer[] = ctx.db.getFencersByCompetition(competitionId);
+  const slots = [...tableauSlots(comp, session)].sort((a, b) =>
+    (a.group ?? '').localeCompare(b.group ?? '')
+  );
+  // Classement final de l'origine (ADR-0039 ; Q5 d'ADR-0037) : sans les tireurs partis dans
+  // une branche, éliminés du tableau arrêté avant ceux des poules ; inchangé sinon
+  const origin = originFinalRanking(
+    Array.isArray(session.overallRanking) ? (session.overallRanking as PoolRanking[]) : [],
+    tableauStagesOf(session.stageHistory),
+    splitHistoryOf(session.splitHistory),
+    sessionLaterIds(comp, session, fencers)
+  );
+  const finalResults = slots.flatMap(
+    s => s.finalResults as unknown as Array<{ rank: number; fencer: Fencer; eliminatedAt: string }>
+  );
+  const live = new Map(fencers.map(f => [f.id, f]));
+  return {
+    competition: { ...comp, fencers, referees: ctx.db.getRefereesByCompetition(competitionId) },
+    pools: sessionPools(session),
+    overallRanking: origin.ranking,
+    tableauMatches: slots.flatMap(s => s.matches),
+    // Tableaux de classement (« toutes les places ») : suites du XML (docs/adr/0046)
+    consolationBrackets: slots.flatMap(s => s.brackets),
+    finalResults,
+    // Classement final complet, règle unique avec l'écran (docs/adr/0043, F4d) : le tableau, puis
+    // les non-qualifiés dans l'ordre des poules ; un exclu au bas sans rang, les autres renumérotés
+    finalRanking: finalRanking({
+      finalResults,
+      poolRanking: origin.ranking,
+      stageEliminatedAt: origin.eliminatedAt,
+      // Statut courant du tireur (exclusion après le calcul du classement)
+      refresh: f => {
+        const l = live.get(f.id);
+        return l ? { ...f, status: l.status, exclusionReason: l.exclusionReason } : f;
+      },
+    }),
+    fencers,
+    referees: ctx.db.getRefereesByCompetition(competitionId),
+  };
+}

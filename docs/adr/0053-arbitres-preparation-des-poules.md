@@ -3,7 +3,8 @@
 - **Statut** : Acceptée (2026-12-01, validée par le mainteneur, PR #2488) ; amendée le
   2026-12-01 (arbitre occupé ailleurs dans la journée, PR #2506, validé par le mainteneur) ;
   amendée le 2026-12-11 (brouillon gardé par le poste, `preparation` dans `PoolsGenerated`,
-  ADR-0066, PR #2680, validé par le mainteneur)
+  ADR-0066, PR #2680, validé par le mainteneur) ; amendée le 2026-12-12 (poule dédoublée : un
+  arbitre par piste, [ADR-0072](0072-poule-dedoublee.md) §5, validé par le mainteneur, #2714)
 - **Date** : 2026-12-01
 - **Tickets** : #2487, #2471, #1958, #1714
 
@@ -27,7 +28,10 @@
 
 - **La composition porte l'arbitre.** Chaque poule de `composition` (`generatePools`) gagne
   `refereeIds` (facultatif) : l'arbitre principal d'abord, puis les suivants, au plus
-  `maxRefereesPerPool` (1 par défaut).
+  `maxRefereesPerPool` (1 par défaut). Poule dédoublée : un arbitre par piste, dans l'ordre des
+  pistes, au plus le nombre de pistes de la poule, chacun propagé aux matchs de sa série
+  ([ADR-0072](0072-poule-dedoublee.md) §5). _(Amendé le 2026-12-12 : remplace « l'arbitre
+  principal d'abord, puis les suivants, au plus `maxRefereesPerPool` (1 par défaut). ».)_
   - On écrit ces arbitres **dans la transaction** des poules (`runCommand`, ADR-0005, 0006,
     0018). La poule et ses matchs reçoivent l'arbitre comme par `assignReferee` (`poolNumber`) :
     même fonction d'écriture, même propagation aux matchs.
@@ -40,7 +44,9 @@
     `generatePools` gagne `refereeConflicts` (`{ poolNumber, refereeId, reasons }`). ».)_
   - Un identifiant qui n'est pas un arbitre de l'épreuve est refusé par `referee_not_found`
     (code existant, [ADR-0009](0009-codes-erreur.md)). Plus d'arbitres que
-    `maxRefereesPerPool` : refus `invalid_composition` (code existant).
+    `maxRefereesPerPool` (poule dédoublée : que de pistes) : refus `invalid_composition` (code
+    existant). _(Amendé le 2026-12-12 : remplace « Plus d'arbitres que `maxRefereesPerPool` :
+    refus `invalid_composition` (code existant). ».)_
   - Sans `composition` (tirage par le moteur), rien ne change : pas d'arbitre, puis
     `assignReferees` comme aujourd'hui.
 - **La proposition vient du moteur unique.** `assignReferees` accepte `composition` (poules

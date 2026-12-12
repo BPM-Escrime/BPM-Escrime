@@ -221,7 +221,10 @@
     "prep_referee_conflict": "Conflitto di neutralità: {{reasons}}",
     "prep_referee_proposed": "{{count}} arbitro/i proposto/i",
     "prep_referee_propose_failed": "Impossibile proporre gli arbitri: {{message}}",
-    "prep_referee_after_launch": "Ordine d'ingresso provvisorio: il motore sorteggia i gironi, gli arbitri si assegnano dopo l'avvio."
+    "prep_referee_after_launch": "Ordine d'ingresso provvisorio: il motore sorteggia i gironi, gli arbitri si assegnano dopo l'avvio.",
+    "prep_strips": "Pedane {{list}}",
+    "prep_strips_title": "Girone sdoppiato: su più pedane contemporaneamente, un arbitro per pedana",
+    "prep_strip_count": "N. pedane"
   },
   "ranking": {
     "rank": "Pos",
@@ -958,7 +961,10 @@
     "tableau_locked": "Tabellone sorteggiato: girone bloccato. Ogni correzione è verificata prima di essere applicata.",
     "tableau_correcting": "Correzione in corso: ogni punteggio modificato mostra il suo impatto su classifica e tabellone.",
     "tableau_correction_start": "Correggi un risultato",
-    "tableau_correction_end": "Termina la correzione"
+    "tableau_correction_end": "Termina la correzione",
+    "strips_n": "Pedane {{list}}",
+    "select_strips": "Scegli la prima pedana del girone {{n}}; le {{count}} pedane sono consecutive (altro numero: «Ripreparare»).",
+    "select_referees_strips": "Un arbitro per pedana per il girone {{n}}, nell'ordine delle pedane ({{list}}):"
   },
   "presentation": {
     "no_club": "Nessun club",
@@ -1152,7 +1158,9 @@
     "coherence_keep": "Mantieni",
     "coherence_show": "Mostra la formula",
     "coherence_category_changed": "Categoria o arma modificata: impostazioni della formula da verificare ({{count}}).",
-    "coherence_source": "Riferimento: stoccate per arma e categoria. Controllo indicativo, non impedisce il salvataggio."
+    "coherence_source": "Riferimento: stoccate per arma e categoria. Controllo indicativo, non impedisce il salvataggio.",
+    "pool_strips_per_pool": "Pedane per girone",
+    "pool_strips_per_pool_hint": "Girone sdoppiato: ogni girone si tira su più pedane contemporaneamente, un arbitro per pedana (almeno 2 tiratori per pedana, non a ondate). Bloccato dopo il sorteggio del turno."
   },
   "plural": {
     "common_password_set_one": "Password comune impostata per {{count}} pedana",
@@ -1394,7 +1402,8 @@
     "tree_file": "Tabellone",
     "col_license": "Tessera",
     "col_m": "M",
-    "col_relay_target": "Obiettivo"
+    "col_relay_target": "Obiettivo",
+    "strips": "Pedane"
   },
   "rsm": {
     "strip_plan": "Piano delle pedane",

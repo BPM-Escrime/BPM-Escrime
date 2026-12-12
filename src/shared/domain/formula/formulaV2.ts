@@ -118,6 +118,11 @@ export interface PoolRoundPhase extends PhaseEntrySettings {
   seeding: 'previous_round' | 'cumulative';
   /** Ordre des matchs : FIE, libre, ou en vagues (réglage avancé, docs/adr/0043) */
   boutOrder: PoolBoutOrder;
+  /**
+   * Pistes par poule (docs/adr/0072) : poule dédoublée sur N pistes à la fois, 1 à 4 ; absent : 1.
+   * Défaut du tour ; la préparation peut le changer poule par poule. Exclu avec l'ordre en vagues.
+   */
+  stripsPerPool?: number;
   /** Répartition (réglage expert, ADR-0043) : serpentin (défaut, absent) ou par niveau */
   distribution?: PoolDistribution;
   /** Épreuve par équipes : surcharge de la règle de rencontre, champ par champ (ADR-0044) */
@@ -646,6 +651,20 @@ export function readableFormulaOf(
   return isLegacyRapieres(undefined, settings)
     ? legacyRapieresFormula(settings, legacyTableauMode)
     : settings?.formula;
+}
+
+/**
+ * Pistes par poule du tour `round` (1 = 1er), docs/adr/0072 : réglage du tour dans la formule ;
+ * 1 sans formule ou sans réglage
+ */
+export function stripsPerPoolOfRound(
+  settings: Partial<CompetitionSettings> | undefined,
+  round: number
+): number {
+  const f = readableFormulaOf(settings);
+  if (!f || pools(f).length === 0) return 1;
+  const n = phaseSettings(f, { kind: 'pool', round: round - 1 }).stripsPerPool;
+  return Number.isInteger(n) && n! >= 1 ? n! : 1;
 }
 
 /** Le tour `round` (1 = 1er) est-il un tour en vagues ? Ordre « waves » ou « waves_classic » de la formule. */

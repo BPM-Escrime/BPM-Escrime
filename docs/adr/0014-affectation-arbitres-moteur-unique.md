@@ -2,7 +2,10 @@
 
 - **Statut** : Acceptée (principe : 2026-11-20) ; détails à valider en revue ; amendée le
   2026-12-11 (arbitres d'une poule lancée par `assignMatches`, ADR-0066, PR #2680, validé par le
-  mainteneur)
+  mainteneur) ; amendée le 2026-12-12 (poule dédoublée : un créneau par piste,
+  [ADR-0072](0072-poule-dedoublee.md) §5, validé par le mainteneur avant le code de #2714) ;
+  amendée le 2026-12-12 (`assignMatches` d'une poule dédoublée : un arbitre par piste, ADR-0072
+  §5, validé par le mainteneur)
 - **Date** : 2026-11-20
 - **Tickets** : #1959, #1958, #1714, #1979
 
@@ -40,7 +43,9 @@ un arbitre différent.
 - **Retraits** :
   - `refereeStats.autoAssignReferees` : le remplissage automatique appelle le moteur unique.
   - `chooseNeutralReferee` / `assignPoolReferees` de `sport.ts` : la commande MCP appelle le
-    moteur unique, une poule valant un créneau.
+    moteur unique, une poule valant un créneau par piste (poule dédoublée : N créneaux,
+    [ADR-0072](0072-poule-dedoublee.md) §5). _(Amendé le 2026-12-12 : remplace « une poule valant
+    un créneau ».)_
   - `RefereeManager.assignRefereesToMatches` et ses tests : supprimés. La classe garde le rapport
     de rotation (fatigue, statistiques) et part dans `shared/domain/referees/rotationReport.ts`.
 - **Réglages enregistrés** : neutralité (club, nationalité, ligue), équilibrage, matchs
@@ -61,7 +66,10 @@ un arbitre différent.
   - Les arbitres d'une poule lancée, choisis à la main à l'écran (onglet Poules, préparation
     figée de l'[ADR-0066](0066-preparation-poules-figee-au-lancement.md)), s'écrivent aussi par
     `assignMatches` (`pools[].refereeIds` : liste, principal en tête, principal propagé aux
-    matchs), qui porte plusieurs arbitres par poule (mode expert). L'écran affiche la neutralité
+    matchs ; poule dédoublée : un arbitre par piste, dans l'ordre des pistes, chacun propagé aux
+    matchs de sa série, [ADR-0072](0072-poule-dedoublee.md) §5), qui porte plusieurs arbitres
+    par poule (mode expert). _(Amendé le 2026-12-12 : remplace « (`pools[].refereeIds` : liste,
+    principal en tête, principal propagé aux matchs) ».)_ L'écran affiche la neutralité
     par `neutralityConflicts` (même règle que le moteur), sans bloquer. _(Ajouté le 2026-12-11,
     [ADR-0066](0066-preparation-poules-figee-au-lancement.md).)_
 - L'outil MCP `assign_referees`, aujourd'hui écrit à la main dans `mcpSportTools.ts`, sera

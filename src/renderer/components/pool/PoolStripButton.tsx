@@ -12,11 +12,14 @@ import { useStripAvailability } from '../../hooks/useStripAvailability';
 import { Button } from '../common/Button';
 import { MapPin } from 'lucide-react';
 import { Icon } from '../common/Icon';
+import { stripsLabel } from '../../../shared/domain/pools/splitPool';
 
 interface PoolStripButtonProps {
   poolNumber: number;
   /** Piste actuelle de la poule (undefined = automatique) */
   strip?: number | null;
+  /** Poule dédoublée : ses pistes ; le choix donne la première, les autres suivent (ADR-0072) */
+  strips?: number[];
   /** Intervalle de pistes de la saisie distante */
   stripRange: { start: number; end: number };
   onChange: (strip: number | undefined) => void;
@@ -31,12 +34,14 @@ const GRID: React.CSSProperties = {
 export const PoolStripButton: React.FC<PoolStripButtonProps> = ({
   poolNumber,
   strip,
+  strips,
   stripRange,
   onChange,
 }) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const unavailable = useStripAvailability(s => s.unavailable);
+  const split = !!strips && strips.length > 1;
   const pick = (value: number | undefined) => {
     onChange(value);
     setOpen(false);
@@ -50,20 +55,31 @@ export const PoolStripButton: React.FC<PoolStripButtonProps> = ({
         className={`pv-pill${strip != null ? ' is-assigned' : ''}${strip != null && unavailable.includes(strip) ? ' is-unavailable' : ''}`}
       >
         <Icon icon={MapPin} />{' '}
-        {strip != null ? t('poolView.strip_n', { n: strip }) : t('poolView.add_strip')}
+        {split
+          ? t('poolView.strips_n', { list: stripsLabel(strips!) })
+          : strip != null
+            ? t('poolView.strip_n', { n: strip })
+            : t('poolView.add_strip')}
       </button>
       {open && (
         <Modal title={t('poolView.assign_strip')} onClose={() => setOpen(false)} size="sm">
-          <p className="u-hint mb-4">{t('poolView.select_strip', { n: poolNumber })}</p>
+          <p className="u-hint mb-4">
+            {split
+              ? t('poolView.select_strips', { n: poolNumber, count: strips!.length })
+              : t('poolView.select_strip', { n: poolNumber })}
+          </p>
           <div style={GRID}>
-            <Button
-              aria-label={t('actions.no_selection')}
-              type="button"
-              variant={strip == null ? 'primary' : 'secondary'}
-              onClick={() => pick(undefined)}
-            >
-              –
-            </Button>
+            {/* Poule dédoublée : pas de retrait, le nombre de pistes change par « Repréparer » */}
+            {!split && (
+              <Button
+                aria-label={t('actions.no_selection')}
+                type="button"
+                variant={strip == null ? 'primary' : 'secondary'}
+                onClick={() => pick(undefined)}
+              >
+                –
+              </Button>
+            )}
             {stripNumbers(stripRange.start, stripRange.end).map(n => (
               <Button
                 type="button"

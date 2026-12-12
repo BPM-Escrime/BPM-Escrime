@@ -38,6 +38,7 @@ import {
 } from '../../../shared/domain/formula/formulaV2';
 import { simulateSplit } from '../../../shared/domain/formula/splitPlan';
 import { isWavesOrder, wavesSizeBounds } from '../../../shared/domain/pools/waves';
+import { maxStripsForPool } from '../../../shared/domain/pools/splitPool';
 import FormulaEntryFields from './FormulaEntryFields';
 import FormulaDirectEntryFields, { type DirectEntrySource } from './FormulaDirectEntryFields';
 import FormulaRankingFilterFields from './FormulaRankingFilterFields';
@@ -477,6 +478,22 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
               v => set({ timerSeconds: Math.max(1, v) }),
               { min: 1 }
             )}
+            {/* Poule dédoublée (docs/adr/0072 §1) : pas en vagues, 2 tireurs par piste */}
+            {!isWavesOrder(pool.boutOrder) &&
+              numberField(
+                `${id}-strips`,
+                t('properties.pool_strips_per_pool'),
+                pool.stripsPerPool ?? 1,
+                v => {
+                  const n = Math.min(maxStripsForPool(pool.sizeMin), Math.max(1, v));
+                  set({ stripsPerPool: n > 1 ? n : undefined });
+                },
+                {
+                  min: 1,
+                  max: maxStripsForPool(pool.sizeMin),
+                  hint: t('properties.pool_strips_per_pool_hint'),
+                }
+              )}
           </div>
           <small className="u-hint">{t('properties.pool_size_hint')}</small>
           {/* Qualification : vers le tour suivant, ou vers le tableau pour toutes les armes

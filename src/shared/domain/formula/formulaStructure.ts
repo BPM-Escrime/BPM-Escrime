@@ -308,6 +308,33 @@ function lockedTableauModeIssues(
 }
 
 /**
+ * Pistes par poule d'un tour tiré (docs/adr/0072 §1, ADR-0041 S6 amendée le 2026-12-12) : figées
+ * une fois le tour tiré ; dédoubler une poule lancée passe par « Repréparer » (ADR-0066).
+ */
+function lockedStripsIssues(
+  f: FormulaV2,
+  progress: FormulaProgress,
+  stored: FormulaV2
+): FormulaRemark[] {
+  const keys = phaseKeys(f.phases);
+  const out: FormulaRemark[] = [];
+  for (let i = 0; i < progress.phases.length; i++) {
+    const was = stored.phases[i];
+    const now = f.phases[i];
+    if (was?.kind !== 'pool' || now?.kind !== 'pool') continue;
+    if ((was.stripsPerPool ?? 1) === (now.stripsPerPool ?? 1)) continue;
+    out.push(
+      remark(
+        'started_strips_changed',
+        keys[i],
+        'tour de poules déjà tiré : les pistes par poule ne changent plus (« Repréparer »)'
+      )
+    );
+  }
+  return out;
+}
+
+/**
  * S6 : une phase commencée ne se retire pas, ne change pas de nature, et rien ne s'insère avant
  * elle ; la règle de qualification qui sort d'un tour de poules clos, ou qui mène à une phase
  * commencée, ne change plus ; le mode d'un tableau tiré non plus (ADR-0043, F4b) (`stored` :
@@ -327,6 +354,8 @@ export function progressIssues(
           ...lockedTableauModeIssues(f, progress, stored),
           // Entrées directes et effectif cible d'une phase commencée (ADR-0048)
           ...lockedEntriesIssues(f, progress, stored),
+          // Pistes par poule d'un tour tiré (ADR-0072)
+          ...lockedStripsIssues(f, progress, stored),
         ]
       : [];
   const kind = progress.phases[at];

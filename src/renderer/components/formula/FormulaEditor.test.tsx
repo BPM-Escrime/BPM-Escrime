@@ -83,6 +83,23 @@ describe('FormulaEditor (formule v2)', () => {
     expect(screen.queryByTestId('formula-plus-2')).toBeNull();
   });
 
+  it('pistes par poule (poule dédoublée, docs/adr/0072 §1) : 1 retire le réglage, borné par la taille', () => {
+    render(<Harness weapon={Weapon.EPEE} />);
+    fireEvent.click(screen.getByTestId('formula-step-pool-0'));
+    const field = document.getElementById('pool-0-strips')!;
+    expect(field).toHaveValue(1);
+    fireEvent.change(field, { target: { value: '2' } });
+    expect(phaseSettings(last!, { kind: 'pool', round: 0 }).stripsPerPool).toBe(2);
+    fireEvent.change(field, { target: { value: '9' } });
+    const max = Math.max(
+      1,
+      Math.min(4, Math.floor(phaseSettings(last!, { kind: 'pool', round: 0 }).sizeMin / 2))
+    );
+    expect(phaseSettings(last!, { kind: 'pool', round: 0 }).stripsPerPool).toBe(max);
+    fireEvent.change(field, { target: { value: '1' } });
+    expect(phaseSettings(last!, { kind: 'pool', round: 0 }).stripsPerPool).toBeUndefined();
+  });
+
   it('simulation : effectif modifiable', () => {
     render(<Harness weapon={Weapon.EPEE} />);
     expect(screen.getByTestId('formula-simulation')).toHaveTextContent('formulaSim.title');

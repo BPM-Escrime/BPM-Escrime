@@ -61,8 +61,9 @@ export class MatchRepo {
     const now = new Date().toISOString();
     const id = match.id || uuidv4();
     this.sql.run(
-      `INSERT INTO matches (id, number, pool_id, fencer_a_id, fencer_b_id, max_score, status, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      // strip : piste d'un match de poule dédoublée (docs/adr/0072 §3), null sinon
+      `INSERT INTO matches (id, number, pool_id, fencer_a_id, fencer_b_id, max_score, status, strip, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         id,
         match.number || 1,
@@ -71,6 +72,7 @@ export class MatchRepo {
         match.fencerB?.id || (match as LegacyMatchInput).fencerBId || null,
         match.maxScore || 5,
         'not_started',
+        match.strip ?? null,
         now,
         now,
       ]
@@ -330,6 +332,8 @@ export class MatchRepo {
       poolId: row.pool_id as string,
       tableId: row.table_id as string,
       round: row.round as number,
+      // Piste du match (tableau ; poule dédoublée, docs/adr/0072 §3)
+      ...(row.strip != null ? { strip: row.strip as number } : {}),
       referee: row.referee_id
         ? (this.dm.getReferee(row.referee_id as string) ?? undefined)
         : undefined,
@@ -545,6 +549,11 @@ export class MatchRepo {
     if (updates.refereeId !== undefined) {
       setClauses.push('referee_id = ?');
       params.push(updates.refereeId);
+    }
+    // Piste d'un match de poule dédoublée (docs/adr/0072 §3-4) ; null : poule ordinaire
+    if (updates.strip !== undefined) {
+      setClauses.push('strip = ?');
+      params.push(updates.strip);
     }
     if (setClauses.length === 0) return;
     setClauses.push('updated_at = ?');

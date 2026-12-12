@@ -221,7 +221,10 @@
     "prep_referee_conflict": "Tabut neptuegezh : {{reasons}}",
     "prep_referee_proposed": "{{count}} barner kinniget",
     "prep_referee_propose_failed": "Ne c’haller ket kinnig barnerien : {{message}}",
-    "prep_referee_after_launch": "Urzh-mont dre ziouer : al lusk a dreserezh ar poulennoù, ar varnerien a vez lakaet goude al loc'hañ."
+    "prep_referee_after_launch": "Urzh-mont dre ziouer : al lusk a dreserezh ar poulennoù, ar varnerien a vez lakaet goude al loc'hañ.",
+    "prep_strips": "Pistennoù {{list}}",
+    "prep_strips_title": "Poull daoubleget : war meur a bistenn war un dro, un arbitr dre bistenn",
+    "prep_strip_count": "Niv. pistennoù"
   },
   "ranking": {
     "rank": "Renk",
@@ -958,7 +961,10 @@
     "tableau_locked": "Taolenn tennet : poull stank. Gwiriet e vez pep reizhadenn a-raok bezañ lakaet.",
     "tableau_correcting": "Reizhadenn o vont en-dro : diskouez a ra pep skor kemmet e levezon war ar renkadur hag an daolenn.",
     "tableau_correction_start": "Reizhañ un disoc'h",
-    "tableau_correction_end": "Echuiñ ar reizhadenn"
+    "tableau_correction_end": "Echuiñ ar reizhadenn",
+    "strips_n": "Pistennoù {{list}}",
+    "select_strips": "Dibab pistenn gentañ ar poull {{n}} ; an {{count}} fistenn a zeu an eil war-lerc'h eben (niver all : « Adprientiñ »).",
+    "select_referees_strips": "Un arbitr dre bistenn evit ar poull {{n}}, hervez urzh ar pistennoù ({{list}}) :"
   },
   "presentation": {
     "no_club": "Klub ebet",
@@ -1152,7 +1158,9 @@
     "coherence_keep": "Derc'hel",
     "coherence_show": "Diskouez ar formulenn",
     "coherence_category_changed": "Rummad pe arme kemmet : arventennoù ar formulenn da wiriañ ({{count}}).",
-    "coherence_source": "Referans : touchoù dre arme ha rummad. Relevadenn just, n'harzo ket ar enrollañ."
+    "coherence_source": "Referans : touchoù dre arme ha rummad. Relevadenn just, n'harzo ket ar enrollañ.",
+    "pool_strips_per_pool": "Pistennoù dre boull",
+    "pool_strips_per_pool_hint": "Poull daoubleget : pep poull a vez c'hoariet war meur a bistenn war un dro, un arbitr dre bistenn (2 emganner dre bistenn d'an nebeutañ, n'eo ket dre wagennoù). Prennet pa vez tennet an dro."
   },
   "plural": {
     "common_password_set_one": "Ger-tremen boutin termenet evit {{count}} leurenn",
@@ -1394,7 +1402,8 @@
     "tree_file": "Skema",
     "col_license": "Lañvaz",
     "col_m": "M",
-    "col_relay_target": "Pal"
+    "col_relay_target": "Pal",
+    "strips": "Pistennoù"
   },
   "rsm": {
     "strip_plan": "Plan ar pistennoù",

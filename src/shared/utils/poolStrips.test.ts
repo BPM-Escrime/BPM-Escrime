@@ -40,3 +40,17 @@ describe('computePoolStrips', () => {
     expect(m.has('b')).toBe(false);
   });
 });
+
+describe('computePoolStrips – poule dédoublée (docs/adr/0072)', () => {
+  it('toutes ses pistes sont prises : la poule suivante prend la première libre après', () => {
+    const map = computePoolStrips(
+      [
+        { id: 'a', number: 1, strip: 1, strips: [1, 2] },
+        { id: 'b', number: 2 },
+      ],
+      6
+    );
+    expect(map.get('a')).toBe(1);
+    expect(map.get('b')).toBe(3);
+  });
+});

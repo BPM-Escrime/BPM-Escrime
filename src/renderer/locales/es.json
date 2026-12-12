@@ -221,7 +221,10 @@
     "prep_referee_conflict": "Conflicto de neutralidad: {{reasons}}",
     "prep_referee_proposed": "{{count}} árbitro(s) propuesto(s)",
     "prep_referee_propose_failed": "No se pudieron proponer árbitros: {{message}}",
-    "prep_referee_after_launch": "Orden de entrada provisional: el motor sortea las poules; los árbitros se asignan tras el lanzamiento."
+    "prep_referee_after_launch": "Orden de entrada provisional: el motor sortea las poules; los árbitros se asignan tras el lanzamiento.",
+    "prep_strips": "Pistas {{list}}",
+    "prep_strips_title": "Poule desdoblada: en varias pistas a la vez, un árbitro por pista",
+    "prep_strip_count": "N.º pistas"
   },
   "ranking": {
     "rank": "Pos",
@@ -958,7 +961,10 @@
     "tableau_locked": "Cuadro sorteado: poule bloqueada. Toda corrección se verifica antes de aplicarse.",
     "tableau_correcting": "Corrección en curso: cada resultado modificado muestra su impacto en la clasificación y el cuadro.",
     "tableau_correction_start": "Corregir un resultado",
-    "tableau_correction_end": "Terminar la corrección"
+    "tableau_correction_end": "Terminar la corrección",
+    "strips_n": "Pistas {{list}}",
+    "select_strips": "Elegir la primera pista de la poule {{n}}; las {{count}} pistas son consecutivas (otro número: «Volver a preparar»).",
+    "select_referees_strips": "Un árbitro por pista para la poule {{n}}, en el orden de las pistas ({{list}}):"
   },
   "presentation": {
     "no_club": "Sin club",
@@ -1152,7 +1158,9 @@
     "coherence_keep": "Mantener",
     "coherence_show": "Ver la fórmula",
     "coherence_category_changed": "Categoría o arma modificada: ajustes de la fórmula por revisar ({{count}}).",
-    "coherence_source": "Referencia: toques por arma y categoría. Control indicativo, no impide guardar."
+    "coherence_source": "Referencia: toques por arma y categoría. Control indicativo, no impide guardar.",
+    "pool_strips_per_pool": "Pistas por poule",
+    "pool_strips_per_pool_hint": "Poule desdoblada: cada poule se disputa en varias pistas a la vez, un árbitro por pista (al menos 2 tiradores por pista, no en oleadas). Bloqueado una vez sorteada la ronda."
   },
   "plural": {
     "common_password_set_one": "Contraseña común definida para {{count}} pista",
@@ -1394,7 +1402,8 @@
     "tree_file": "Cuadro",
     "col_license": "Licencia",
     "col_m": "M",
-    "col_relay_target": "Objetivo"
+    "col_relay_target": "Objetivo",
+    "strips": "Pistas"
   },
   "rsm": {
     "strip_plan": "Plano de pistas",

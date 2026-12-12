@@ -39,12 +39,12 @@ import { useRefereeAbsences } from '../hooks/useRefereeAbsences';
 import { presenceText } from './DayUnavailabilityPanel';
 import { formatAssignment } from './eventDayFormat';
 import { resolveRefereeing } from '../../shared/domain/referees/refereeingSettings';
-import { stripNumbers } from '../../shared/utils/stripRange';
 import { Button } from './common/Button';
 import { ReasonButton } from './common/ReasonButton';
 import { Gavel, SkipForward, TriangleAlert, UserRound } from 'lucide-react';
 import { Icon } from './common/Icon';
 import { drawPools, type PoolDistributionMode } from '../../shared/domain/pools/poolDraw';
+import { PrepPoolStrips, usePrepStrips } from './pool/PrepPoolStrips';
 
 const HINT_DISMISSED_KEY = 'bp_poolprep_hint_dismissed';
 const NAMES_SWAPPED_KEY = 'bp_poolprep_names_swapped';
@@ -101,6 +101,8 @@ interface PoolPrepViewProps {
   arenaCount?: number;
   /** Première piste de l'intervalle (1 par défaut) */
   stripStart?: number;
+  /** Pistes par poule de la formule (poule dédoublée, docs/adr/0072 §1) ; 1 par défaut */
+  stripsPerPool?: number;
   /** Piste modifiée : appliquée immédiatement si la poule est déjà lancée (#1037) */
   onStripChange?: (poolId: string, strip: number | undefined) => void;
   /** Poules déjà lancées une fois : le bouton devient « Relancer les poules » (#1499) */
@@ -193,6 +195,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
   expertMode = false,
   arenaCount = 1,
   stripStart = 1,
+  stripsPerPool = 1,
   onStripChange,
   poolsLaunched = false,
   frozen,
@@ -654,16 +657,22 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
     try {
       const out = await client.call('assignReferees', {
         competitionId,
-        composition: poolComposition(pools),
+        // Pistes des poules dédoublées comprises : un créneau par piste (docs/adr/0072 §5)
+        composition: poolComposition(prepStrips.launched()),
         dryRun: true,
       });
-      const byNumber = new Map(out.assignments.map(a => [a.poolNumber, a.refereeId]));
+      // Un arbitre par poule, ou un par piste d'une poule dédoublée, dans l'ordre des pistes
+      const byNumber = new Map<number, string[]>();
+      for (const a of out.assignments)
+        byNumber.set(a.poolNumber, [...(byNumber.get(a.poolNumber) ?? []), a.refereeId]);
       let applied = 0;
       const next = pools.map(p => {
-        const referee = competitionReferees.find(r => r.id === byNumber.get(p.number));
-        if (!referee || p.referees?.length) return p;
+        const chosen = (byNumber.get(p.number) ?? []).flatMap(id =>
+          competitionReferees.filter(r => r.id === id)
+        );
+        if (chosen.length === 0 || p.referees?.length) return p;
         applied++;
-        return { ...p, referees: [referee] };
+        return { ...p, referees: chosen };
       });
       if (applied > 0) {
         saveToHistory();
@@ -683,27 +692,18 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
     }
   };
 
-  const handleStripChange = (poolIndex: number, strip: number | undefined) => {
-    const pool = pools[poolIndex];
-    // Vue figée : la piste vient de l'état relu après la commande, pas d'affichage anticipé
-    if (!frozen) setPools(pools.map((p, i) => (i === poolIndex ? { ...p, strip } : p)));
-    if (pool) onStripChange?.(pool.id, strip);
-  };
-
-  // Pistes attribuées à plusieurs poules → signalées en rouge
-  const duplicateStrips = new Set<number>();
-  {
-    const seen = new Set<number>();
-    pools.forEach(p => {
-      if (p.strip == null) return;
-      if (seen.has(p.strip)) duplicateStrips.add(p.strip);
-      seen.add(p.strip);
-    });
-  }
-  const stripOptions = stripNumbers(
+  // Pistes des poules, poules dédoublées (docs/adr/0072 §1)
+  const prepStrips = usePrepStrips({
+    pools,
+    setPools,
+    frozen: !!frozen,
+    stripsPerPool,
     stripStart,
-    Math.max(arenaCount, ...pools.map(p => p.strip ?? 0))
-  );
+    arenaCount,
+    maxRefereesPerPool,
+    onStripChange,
+  });
+  const preparedStrips = prepStrips.prepared;
 
   const getFencerCountStats = () => {
     if (pools.length === 0) return { min: 0, max: 0, avg: 0 };
@@ -832,7 +832,8 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
     return poolCount === 0
       ? onSkipPools?.()
       : onPoolsConfirm(
-          pools,
+          // Poules dédoublées : leurs pistes partent au moteur (composition `strips`, ADR-0072)
+          prepStrips.launched(),
           poolPreparationOf({
             poolCount,
             minPerPool: minFencersPerPool,
@@ -1225,35 +1226,14 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
                         {t('pools.prep_avg', { n: avgRanking })}
                       </span>
                     )}
-                    {expertMode && (
-                      <label className="is-2c9d44">
-                        {t('pools.prep_strip')}
-                        <select
-                          value={pool.strip ?? ''}
-                          disabled={!stripRefereeEditable}
-                          onChange={e => {
-                            const val = e.target.value;
-                            handleStripChange(
-                              poolIndex,
-                              val === '' ? undefined : parseInt(val, 10)
-                            );
-                          }}
-                          title={
-                            pool.strip != null && duplicateStrips.has(pool.strip)
-                              ? t('pools.prep_strip_duplicate')
-                              : t('pools.prep_strip_title')
-                          }
-                          className={`pool-prep-strip-select${pool.strip != null && duplicateStrips.has(pool.strip) ? ' duplicate' : ''}`}
-                        >
-                          <option value="">–</option>
-                          {stripOptions.map(n => (
-                            <option key={n} value={n}>
-                              {n}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                    )}
+                    <PrepPoolStrips
+                      pool={pool}
+                      index={poolIndex}
+                      expertMode={expertMode}
+                      editable={stripRefereeEditable}
+                      frozen={!!frozen}
+                      strips={prepStrips}
+                    />
                     <span className={`pool-prep-count-badge${isOutOfRange ? ' danger' : ''}`}>
                       {pool.fencers.length}
                     </span>
@@ -1469,7 +1449,9 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
         <PrepRefereeModal
           pool={refereeModalPool}
           competitionReferees={competitionReferees}
-          maxRefereesPerPool={maxRefereesPerPool}
+          // Poule dédoublée : un arbitre par piste (docs/adr/0072 §5)
+          maxRefereesPerPool={preparedStrips[refereeModalIndex]?.length ?? maxRefereesPerPool}
+          strips={preparedStrips[refereeModalIndex]}
           refereeWarning={referee => refereeWarning(refereeModalPool, referee)}
           onApply={referees => {
             if (frozen) {

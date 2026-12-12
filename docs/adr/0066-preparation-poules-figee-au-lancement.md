@@ -1,6 +1,9 @@
 # ADR-0066 — La préparation des poules se fige au lancement : réglages au journal, vue en lecture seule, « Repréparer » pour modifier
 
-- **Statut** : Acceptée (2026-12-11, validée par le mainteneur, PR #2680)
+- **Statut** : Acceptée (2026-12-11, validée par le mainteneur, PR #2680) ; amendée le 2026-12-12
+  (§2 : pistes d'une poule dédoublée, même nombre, [ADR-0072](0072-poule-dedoublee.md) §4,
+  validé par le mainteneur avant le code de #2714) ; amendée le 2026-12-12 (§2 : arbitres d'une
+  poule dédoublée, un par piste, ADR-0072 §5, validé par le mainteneur)
 - **Date** : 2026-12-11
 - **Tickets** : #2679
 
@@ -48,9 +51,14 @@
   absents : nombre et tailles lus sur les poules lancées, critères affichés « non enregistrés ».
 - Tant que le tour de poules n'est **pas clos** (`closePoolRound`) et qu'aucun tableau n'est
   généré, restent modifiables sur place :
-  - la **piste** d'une poule (commande existante, `assignMatches`, #1037) ;
+  - la ou les **pistes** d'une poule, même nombre (commande existante, `assignMatches`, #1037 ;
+    poule dédoublée, [ADR-0072](0072-poule-dedoublee.md) §4) ; _(amendé le 2026-12-12 : remplace
+    « la **piste** d'une poule (commande existante, `assignMatches`, #1037) ; »)_
   - l'**arbitre** d'une poule, par la même écriture que l'onglet Poules (`assignMatches`,
-    arbitres de la poule, principal propagé aux matchs, [ADR-0014](0014-affectation-arbitres-moteur-unique.md)),
+    arbitres de la poule, principal propagé aux matchs, [ADR-0014](0014-affectation-arbitres-moteur-unique.md) ;
+    poule dédoublée : un arbitre par piste, chacun propagé aux matchs de sa série, ADR-0072 §5) ;
+    _(amendé le 2026-12-12 : remplace « arbitres de la poule, principal propagé aux matchs,
+    ADR-0014) »)_
     neutralité et occupation dans la journée affichées comme en préparation (ADR-0053).
 - Tour clos ou tableau généré : lecture seule totale.
 - Le reste est figé : tireurs, ordre, nombre de poules, tailles, critères de séparation, ordre des

@@ -342,7 +342,10 @@
     "prep_referee_conflict": "Neutralitätskonflikt: {{reasons}}",
     "prep_referee_proposed": "{{count}} Kampfrichter vorgeschlagen",
     "prep_referee_propose_failed": "Kampfrichter-Vorschlag nicht möglich: {{message}}",
-    "prep_referee_after_launch": "Vorläufige Startreihenfolge: Das Programm lost die Pools aus, die Kampfrichter werden nach dem Start zugeteilt."
+    "prep_referee_after_launch": "Vorläufige Startreihenfolge: Das Programm lost die Pools aus, die Kampfrichter werden nach dem Start zugeteilt.",
+    "prep_strips": "Bahnen {{list}}",
+    "prep_strips_title": "Geteilte Gruppe: gleichzeitig auf mehreren Bahnen, ein Kampfrichter pro Bahn",
+    "prep_strip_count": "Bahnen"
   },
   "ranking": {
     "club": "Verein",
@@ -958,7 +961,10 @@
     "tableau_locked": "Tableau ausgelost: Pool gesperrt. Jede Korrektur wird vor dem Übernehmen geprüft.",
     "tableau_correcting": "Korrektur läuft: jedes geänderte Ergebnis zeigt seine Auswirkung auf Rangliste und Tableau.",
     "tableau_correction_start": "Ergebnis korrigieren",
-    "tableau_correction_end": "Korrektur beenden"
+    "tableau_correction_end": "Korrektur beenden",
+    "strips_n": "Bahnen {{list}}",
+    "select_strips": "Erste Bahn der Gruppe {{n}} wählen; die {{count}} Bahnen folgen aufeinander (andere Anzahl: „Neu vorbereiten“).",
+    "select_referees_strips": "Ein Kampfrichter pro Bahn für Gruppe {{n}}, in der Reihenfolge der Bahnen ({{list}}):"
   },
   "presentation": {
     "no_club": "Kein Verein",
@@ -1152,7 +1158,9 @@
     "coherence_keep": "Behalten",
     "coherence_show": "Formel anzeigen",
     "coherence_category_changed": "Kategorie oder Waffe geändert: Formeleinstellungen prüfen ({{count}}).",
-    "coherence_source": "Vorgabe: Treffer nach Waffe und Kategorie. Hinweisprüfung, verhindert das Speichern nicht."
+    "coherence_source": "Vorgabe: Treffer nach Waffe und Kategorie. Hinweisprüfung, verhindert das Speichern nicht.",
+    "pool_strips_per_pool": "Bahnen pro Gruppe",
+    "pool_strips_per_pool_hint": "Geteilte Gruppe: jede Gruppe ficht gleichzeitig auf mehreren Bahnen, ein Kampfrichter pro Bahn (mindestens 2 Fechter pro Bahn, nicht in Wellen). Nach der Auslosung der Runde gesperrt."
   },
   "plural": {
     "common_password_set_one": "Gemeinsames Passwort für {{count}} Bahn festgelegt",
@@ -1394,7 +1402,8 @@
     "tree_file": "Baum",
     "col_license": "Lizenz",
     "col_m": "G",
-    "col_relay_target": "Ziel"
+    "col_relay_target": "Ziel",
+    "strips": "Bahnen"
   },
   "rsm": {
     "strip_plan": "Bahnplan",
