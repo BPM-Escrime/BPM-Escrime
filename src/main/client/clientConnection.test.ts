@@ -186,6 +186,46 @@ d('poste client en HTTP sur la boucle locale (docs/adr/0029, lot 4)', () => {
     expect(fencer).toBeDefined();
   });
 
+  it('abonnements identiques partagés : un seul sur le serveur, remis à chacun (#2727)', async () => {
+    const { WS_API_EVENTS, WS_API_NAMESPACE } = await import('../engine/api/wsAdapter');
+    const packets: string[] = [];
+    io.of(WS_API_NAMESPACE).use((socket, next) => {
+      socket.onAny((event: string) => packets.push(event));
+      next();
+    });
+    await client.connect({ url: base, ...login });
+    const relay = client.relay()!;
+    // L'écran d'une épreuve : une quinzaine d'abonnements identiques, plus que la Vue DT n'en a
+    const events: number[] = [];
+    const offs = await Promise.all(
+      Array.from({ length: 25 }, (_, i) =>
+        relay.subscribe('onCompetitionEvents', { competitionId }, () => events.push(i))
+      )
+    );
+    expect(packets.filter(p => p === WS_API_EVENTS.subscribe)).toHaveLength(1);
+    const { publishCompetitionEvent } = await import('../engine/api/events');
+    publishCompetitionEvent({ type: 'session:changed', competitionId });
+    await vi.waitFor(() => expect(events).toHaveLength(25));
+
+    // Tous partis sauf un : l'abonnement du serveur reste
+    offs.slice(1).forEach(off => off());
+    expect(packets.filter(p => p === WS_API_EVENTS.unsubscribe)).toHaveLength(0);
+    events.length = 0;
+    publishCompetitionEvent({ type: 'session:changed', competitionId });
+    await vi.waitFor(() => expect(events).toEqual([0]));
+
+    // Dernier parti : désabonnement au serveur ; un nouvel abonné en rouvre un
+    offs[0]();
+    await vi.waitFor(() =>
+      expect(packets.filter(p => p === WS_API_EVENTS.unsubscribe)).toHaveLength(1)
+    );
+    await relay.subscribe('onCompetitionEvents', { competitionId }, () => events.push(99));
+    expect(packets.filter(p => p === WS_API_EVENTS.subscribe)).toHaveLength(2);
+    events.length = 0;
+    publishCompetitionEvent({ type: 'session:changed', competitionId });
+    await vi.waitFor(() => expect(events).toEqual([99]));
+  });
+
   it('coupure du transport : reconnexion, abonnements rouverts', async () => {
     const states: string[] = [];
     client.onChange(st => states.push(st.status));

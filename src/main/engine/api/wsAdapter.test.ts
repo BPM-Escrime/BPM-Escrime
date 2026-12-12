@@ -22,6 +22,8 @@ import {
   wsRefusal,
   WS_API_EVENTS,
   WS_API_NAMESPACE,
+  WS_MAX_ACCOUNT_SUBSCRIPTIONS,
+  WS_MAX_SUBSCRIPTIONS,
 } from './wsAdapter';
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
@@ -238,6 +240,31 @@ d('adaptateur WebSocket : comptes du multi-poste (docs/adr/0029, lot 3)', () => 
       expect(await call(c, name, input)).toMatchObject({ ok: false, error: { code } });
     }
     expect(db.getFencersByCompetition(competitionId)).toHaveLength(1);
+  });
+
+  it('plafond des abonnements : 20 sans compte, celui d’une application avec compte (#2727)', async () => {
+    const subscribe = (c: ClientSocket, id: string) =>
+      new Promise<ApiEnvelope>(r =>
+        c.emit(WS_API_EVENTS.subscribe, id, 'onCompetitionEvents', { competitionId }, r)
+      );
+    const fill = async (c: ClientSocket, n: number) => {
+      for (let i = 0; i < n; i++) expect((await subscribe(c, `s${i}`)).ok).toBe(true);
+    };
+    // Vue DT : une page, quelques abonnements
+    const dt = await connect();
+    await fill(dt, WS_MAX_SUBSCRIPTIONS);
+    expect(await subscribe(dt, 'plus')).toMatchObject({
+      ok: false,
+      error: { code: 'invalid_input' },
+    });
+    // Compte (poste client) : un écran d'épreuve en ouvre une quinzaine, plus de 20 au total
+    expect(WS_MAX_ACCOUNT_SUBSCRIPTIONS).toBeGreaterThan(WS_MAX_SUBSCRIPTIONS);
+    const station = await assistant();
+    await fill(station, WS_MAX_ACCOUNT_SUBSCRIPTIONS);
+    expect(await subscribe(station, 'plus')).toMatchObject({
+      ok: false,
+      error: { code: 'invalid_input' },
+    });
   });
 
   it('compte supprimé : appel refusé, socket fermé', async () => {
