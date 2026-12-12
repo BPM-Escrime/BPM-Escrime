@@ -151,4 +151,13 @@ describe('FencerList', () => {
     expect(title).toBe('Épée Dames M20');
     expect((template as { docType: string }).docType).toBe('appel');
   });
+
+  it("feuille d'appel : niveaux par défaut traduits, libellé saisi tel quel (ADR-0043, #2718)", async () => {
+    pdf.printAppelHTML.mockClear();
+    setup({ teamLevels: ['beginner', 'Confirmé', 'expert'] });
+    fireEvent.click(screen.getByTestId('print-appel'));
+    await waitFor(() => expect(pdf.printAppelHTML).toHaveBeenCalledTimes(1));
+    const levels = (pdf.printAppelHTML.mock.calls[0] as unknown[])[5];
+    expect(levels).toEqual(['teamEntry.level_beginner', 'Confirmé', 'teamEntry.level_expert']);
+  });
 });

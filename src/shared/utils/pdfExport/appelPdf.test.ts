@@ -74,6 +74,20 @@ describe("feuille d'appel (#2718)", () => {
     expect(html).toContain('A &amp; B');
   });
 
+  it('colonne Niveau : libellé de la formule selon le niveau du tireur (ADR-0043)', () => {
+    const html = generateAppelHTML(
+      [fencer({ level: 1 }), fencer({ id: 'f2', lastName: 'Martin', level: 2 })],
+      ['lastName', 'level'],
+      'Appel',
+      'Coupe',
+      undefined,
+      undefined,
+      ['Débutant', 'Confirmé']
+    );
+    expect(html).toContain('<td>Débutant</td>');
+    expect(html).toContain('<td>Confirmé</td>');
+  });
+
   it('modèle « Appel » : en-tête, séparateur, liste, pied de page', () => {
     expect(PDF_ELEMENT_IDS.appel).toEqual(['header', 'gold-bar', 'appel-table', 'footer']);
   });
