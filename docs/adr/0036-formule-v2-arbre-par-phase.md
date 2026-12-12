@@ -45,7 +45,7 @@ interface PoolRoundPhase {
   scoring?: CustomScoringConfig; // barème à zones, arme « Autre »
   qualification: AdvancementRule; // vers la phase suivante : all, percentage, fixed_count, pool_winner…
   seeding: 'previous_round' | 'cumulative'; // Q4 : défaut previous_round (comportement actuel)
-  ranking?: 'round' | 'cumulative'; // classement de clôture du tour ; absent : round (#2735)
+  ranking?: 'round' | 'cumulative'; // classement de clôture ; absent : round (ajout du 2026-12-12, #2735)
   boutOrder: 'fie' | 'free';
 }
 
@@ -149,7 +149,8 @@ entrées directes ; sans elles, chaque phase reçoit les qualifiés de la phase 
   `{ kind: 'pool', round }` ou `{ kind: 'tableau', index? }` (`index` : rang du tableau dans la
   formule, 0 par défaut ; 1 pour le tableau qui suit un tableau arrêté, ADR-0048 ; _amendé le
   2026-11-29 : remplace « `{ kind: 'tableau' }` »_). Elle rend touches, chrono, barème, taille
-  de poule, qualification et répartition de la phase.
+  de poule, qualification, répartition et classement de clôture de la phase _(amendé le
+  2026-12-12 : remplace « qualification et répartition de la phase », #2735)_.
 - Les lecteurs qui ont besoin du tour (feuilles de poule, tablettes, arène, préparation des
   poules, clôture du tour) le prennent dans l'état de session (`currentPoolRound`), déjà tenu
   par le moteur (`poolRound.ts`). Les lecteurs qui ne connaissent pas le tour gardent les
@@ -181,25 +182,33 @@ entrées directes ; sans elles, chaque phase reçoit les qualifiés de la phase 
 - **Réglage** : `PoolRoundPhase.ranking`, rendu par `phaseSettings`.
   - Absent ou `'round'` : classement du tour seul, comportement actuel. Une épreuve existante se
     déroule à l'identique.
-  - `'cumulative'` : les tireurs du tour sont classés sur le cumul de tous les tours de poules
-    joués (victoires, matchs, touches données et reçues), selon la même règle que la répartition
-    `cumulative` (`cumulativeRanking`) : V/M, indice, touches données ; points Quest d'abord en
-    Sabre Laser ; même rang en cas d'égalité parfaite.
-- **Lecteurs** : ce classement de clôture est le seul classement du tour.
-  - Qualification vers la phase suivante : elle suit le cumul si ce tour le demande
-    (`ranking`) ou si le tour suivant est réparti par cumul (`seeding`, règle actuelle,
+  - `'cumulative'` : les tireurs du tour sont classés sur le cumul des tours de poules qu'ils
+    ont joués (victoires, matchs, touches données et reçues), selon la même règle que la
+    répartition `cumulative` (`cumulativeRanking`). Hors Sabre Laser : V/M, indice, touches
+    données. Sabre Laser : points Quest, indice, touches données. Égalité parfaite : même rang.
+    Un tireur entré directement dans un tour ([ADR-0048](0048-entrees-directes-tableau-preliminaire.md))
+    ne cumule que les tours qu'il a joués, comme pour la répartition `cumulative`.
+- **Lecteurs** :
+  - Le classement de clôture du tour sert à la répartition `previous_round` du tour suivant, au
+    classement général des poules (écran, PDF), à la scission par rang
+    ([ADR-0039](0039-scission-competitions-filles.md)), à l'entrée au tableau et au rang des
+    éliminés des poules au classement final (écran, CSV, PDF, XML fédéral).
+  - La qualification vers la phase suivante suit le cumul si le tour est classé par cumul
+    (`ranking`), ou si le tour suivant est réparti par cumul (`seeding`, règle actuelle,
     inchangée).
-  - `seeding: 'previous_round'` du tour suivant répartit d'après ce classement de clôture.
-  - Classement général des poules (écran, PDF), entrée au tableau et éliminés des poules au
-    classement final (écran, CSV, PDF, XML fédéral).
+    Dans ce second cas, la coupe suit le cumul et le classement de clôture le tour seul, comme
+    aujourd'hui.
   - Une seule fonction du domaine pour l'écran et le moteur, comme `nextRoundPlan`.
 - **Éliminés des tours précédents** : toujours derrière les tireurs du tour, dans l'ordre de
-  clôture de leur propre tour (`mergeRoundRankings`). Un tireur qui a joué plus de tours reste
-  devant.
-- **Écriture** : réglage avancé du tour, ouvert à `setPhase` (`updateCompetitionFormula`,
-  ADR-0033). L'éditeur ne le montre qu'à partir du tour 2, comme `seeding` ; au premier tour, il
-  est sans effet. Il est figé une fois la phase suivante commencée : tour suivant ou tableau
-  tiré.
+  clôture de leur propre tour (`mergeRoundRankings`). Un tireur qui a atteint un tour plus
+  avancé reste devant (phase atteinte, ADR-0048).
+- **Écriture** : réglage avancé du mode expert ([ADR-0041](0041-controles-structure-mode-expert.md)),
+  comme `seeding: 'cumulative'`, ouvert à `setPhase` (`updateCompetitionFormula`, ADR-0033).
+  L'éditeur ne le montre qu'à partir du tour 2, comme `seeding` ; au premier tour, il est sans
+  effet. Il est figé à la clôture du tour (`closePoolRound`), ou au tirage du tableau pour le
+  dernier tour, comme la qualification qui en sort (ADR-0041, S6).
+- **Épreuve par équipes** : sans objet, un seul tour de poules
+  ([ADR-0044](0044-equipes-formule-v2.md)).
 - **Stockage et journal** : dans `settings.formula`. Ni migration, ni nouvel événement : le
   classement se recalcule depuis les poules, au rejeu comme en direct.
 
