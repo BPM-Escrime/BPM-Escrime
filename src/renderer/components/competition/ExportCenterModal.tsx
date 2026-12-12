@@ -95,7 +95,13 @@ const ExportCenterModal: React.FC<ExportCenterModalProps> = ({
       </p>
       {onExportCompetition && (
         <Section title={t('competition.export_section')}>
-          <Button onClick={onExportCompetition}>{t('competition.save_progress_bpm')}</Button>
+          {/* Poste client (#2725) : .bpm de l'épreuve enregistré par le poste serveur */}
+          <Button
+            disabledReason={clientStation ? t('client.server_only') : undefined}
+            onClick={onExportCompetition}
+          >
+            {t('competition.save_progress_bpm')}
+          </Button>
         </Section>
       )}
 

@@ -4,6 +4,8 @@
  * api:unsubscribe (abonnements, événements sur api:event). Réponse en enveloppe ApiEnvelope.
  * Poste client (docs/adr/0029, lot 4) : connecté à un poste serveur, les opérations d'épreuve
  * sont relayées à son `/api` ; les fonctions du poste (STATION_PERMISSIONS) restent locales.
+ * Une fonction du poste qui désigne une épreuve du serveur, absente de la base locale, est
+ * refusée avec sa raison (`unavailable`, #2725) plutôt que par « Épreuve introuvable ».
  * Licensed under GPL-3.0
  */
 import { ipcMain, type WebContents } from 'electron';
@@ -11,6 +13,7 @@ import type { ApiEnvelope } from '../../../shared/api/client';
 import type { CommandContext } from '../commands/context';
 import { contract } from '../../../shared/api/contract';
 import { STATION_PERMISSIONS } from '../../../shared/api/contractDef';
+import { ApiError } from '../../../shared/api/client';
 import { invoke, isOperation, subscribe, toApiError } from './engine';
 import type { ClientRelay } from '../../client/clientConnection';
 
@@ -32,6 +35,27 @@ export async function invokeEnvelope(
   } catch (e) {
     return { ok: false, error: toApiError(e).toJSON() };
   }
+}
+
+/** Fonction du poste demandée sur un poste client pour une épreuve du poste serveur (#2725) */
+export const SERVER_ONLY_MESSAGE =
+  'Fonction réservée au poste serveur : à faire depuis le poste qui héberge l’épreuve';
+
+/**
+ * Exécution locale. Poste client connecté : une fonction du poste qui ne trouve pas son épreuve
+ * vise une épreuve du serveur (ADR-0029 : jamais relayée) → `unavailable` avec sa raison.
+ */
+export async function invokeLocal(
+  ctx: CommandContext,
+  name: unknown,
+  input: unknown
+): Promise<ApiEnvelope> {
+  const out = await invokeEnvelope(ctx, name, input);
+  const client = ctx.client && ctx.client.state().status !== 'disconnected';
+  if (!out.ok && client && out.error.code === 'competition_not_found') {
+    return { ok: false, error: new ApiError('unavailable', SERVER_ONLY_MESSAGE).toJSON() };
+  }
+  return out;
 }
 
 /** Opération à relayer au poste serveur : toute opération du contrat hors fonctions du poste */
@@ -70,7 +94,7 @@ export function registerApiHandlers(ctx: CommandContext): void {
 
   ipcMain.handle(API_CHANNELS.invoke, (_e, name: unknown, input: unknown) => {
     const relay = relayFor(ctx, name);
-    return relay ? relay.invoke(name as string, input) : invokeEnvelope(ctx, name, input);
+    return relay ? relay.invoke(name as string, input) : invokeLocal(ctx, name, input);
   });
 
   ipcMain.handle(

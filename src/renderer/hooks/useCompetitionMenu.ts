@@ -58,31 +58,40 @@ export function useCompetitionMenu({
     onShowAddFencer: () => setShowAddFencerModal(true),
     onExportFencers: format => exportFencersList(fencers, format),
     // Fichiers de données : contenu par le contrat, dialogue par la plateforme (ADR-0021)
+    // Refus (poste client : fonction du poste serveur, #2725) : toast avec sa raison
     onExportFencersBpf: async () => {
-      const file = await runOperation('export', () => files.fencersArchive(competitionId));
-      const saved = await saveDataFile(platform, file, {
-        title: t('dialogs.exportFencersArchive'),
-        filters: DATA_FILE_FILTERS.bpf,
-      });
-      if (!saved) return;
-      const { count } = file;
-      showToast(
-        `${count} tireur${count !== 1 ? 's' : ''} exporté${count !== 1 ? 's' : ''} (.bpf)`,
-        'success'
-      );
+      try {
+        const file = await runOperation('export', () => files.fencersArchive(competitionId));
+        const saved = await saveDataFile(platform, file, {
+          title: t('dialogs.exportFencersArchive'),
+          filters: DATA_FILE_FILTERS.bpf,
+        });
+        if (!saved) return;
+        const { count } = file;
+        showToast(
+          `${count} tireur${count !== 1 ? 's' : ''} exporté${count !== 1 ? 's' : ''} (.bpf)`,
+          'success'
+        );
+      } catch (err) {
+        showActionableError('fencerList.bpf_export_error', err);
+      }
     },
     onExportPhotos: async () => {
-      const file = await runOperation('export', () => files.photosArchive(competitionId));
-      const saved = await saveDataFile(platform, file, {
-        title: t('dialogs.exportPhotos'),
-        filters: DATA_FILE_FILTERS.zip,
-      });
-      if (!saved) return;
-      const { count } = file;
-      showToast(
-        `${count} photo${count !== 1 ? 's' : ''} exportée${count !== 1 ? 's' : ''}`,
-        'success'
-      );
+      try {
+        const file = await runOperation('export', () => files.photosArchive(competitionId));
+        const saved = await saveDataFile(platform, file, {
+          title: t('dialogs.exportPhotos'),
+          filters: DATA_FILE_FILTERS.zip,
+        });
+        if (!saved) return;
+        const { count } = file;
+        showToast(
+          `${count} photo${count !== 1 ? 's' : ''} exportée${count !== 1 ? 's' : ''}`,
+          'success'
+        );
+      } catch (err) {
+        showActionableError('fencerList.export_error', err);
+      }
     },
     onExportRanking: format => exportRanking(overallRanking, format, isLaserSabre),
     onExportResults: format => exportResults(finalResults, format),

@@ -5066,7 +5066,8 @@
     "disconnect": "Desligar do servidor",
     "closed_by_server": "Sessão fechada pelo posto servidor: regresso ao posto único",
     "failed": "Não é possível ligar: {{message}}",
-    "publish_on_server": "Publicação reservada ao posto servidor: publique a partir do posto que aloja a competição"
+    "publish_on_server": "Publicação reservada ao posto servidor: publique a partir do posto que aloja a competição",
+    "server_only": "Função reservada ao posto servidor: faça-o a partir do posto que aloja a prova"
   },
   "apiError": {
     "invalid_credentials": "Utilizador ou palavra-passe incorretos",
