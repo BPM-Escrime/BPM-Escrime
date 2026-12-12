@@ -114,12 +114,13 @@ npm run e2e:debug                                 # mode debug
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 9 |
 | Feature `matchAuditLog` (`src/features/matchAuditLog/`) | 1 | 9 |
+| Feature `matchSchedule` (`src/features/matchSchedule/`) | 1 | 8 |
 | Feature `pdfTemplates` (`src/features/pdfTemplates/`) | 1 | 6 |
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 33 | 325 |
-| `src/main/` | 212 | 1972 |
+| `src/main/` | 212 | 1974 |
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 56 | 313 |
 | `src/renderer/components/` | 196 | 1263 |
@@ -133,12 +134,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 6 | 28 |
-| `src/shared/domain/` | 116 | 1502 |
+| `src/shared/domain/` | 117 | 1509 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **866** | **7268** |
+| **Total** | **868** | **7285** |
 
-Unitaires : 838 fichiers, 7200 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 840 fichiers, 7217 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -2049,6 +2050,24 @@ Unitaires : 838 fichiers, 7200 tests. E2E : 28 fichiers, 68 tests (comptage stat
 
 </details>
 
+### Feature `matchSchedule` (`src/features/matchSchedule/`)
+
+<details>
+<summary><code>src/features/matchSchedule/MatchSchedule.test.tsx</code> — 8 tests</summary>
+
+- **MatchScheduleProvider (docs/adr/0070 §3)**
+  - liste des matchs de poule : heure prévue sur le prochain match et les matchs à venir
+  - liste des matchs de poule : rien sur un match en cours, même avec une heure relue
+  - carte du tableau : heure dans le bandeau, badges décalés
+  - carte du tableau : rien sur un match %s, même avec une heure relue _(each)_
+  - sans fournisseur ou sans heure : rien
+  - relue toutes les 30 s et au retour sur la fenêtre
+- **format « ≈ HH:MM » (docs/adr/0070 §3)**
+  - chaque langue affiche « ≈ {{time}} »
+  - heure sur 24 h, HH:MM, dans chaque langue (zh-HK compris)
+
+</details>
+
 ### Feature `pdfTemplates` (`src/features/pdfTemplates/`)
 
 <details>
@@ -3589,7 +3608,7 @@ Unitaires : 838 fichiers, 7200 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/dayTimeline.test.ts</code> — 13 tests</summary>
+<summary><code>src/main/engine/commands/dayTimeline.test.ts</code> — 15 tests</summary>
 
 - journée inconnue : event\_day\_not\_found
 - épreuve à venir : horaire annoncé, fin estimée, pastille grise
@@ -3604,6 +3623,8 @@ Unitaires : 838 fichiers, 7200 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - état projeté relu tant que la révision n’a pas changé
 - seuil et activation : réglages du poste
 - saisie distante : piste libre et match chargé, depuis leur première observation
+- épreuve inconnue : competition\_not\_found ; hors journée : aucune heure
+- poule commencée : heures déduites du bloc du plan de getDayTimeline, au même instant
 
 </details>
 
@@ -4249,7 +4270,7 @@ Unitaires : 838 fichiers, 7200 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - adresse invalide ou avec identifiants : station\_refused, réglage inchangé
 - contenu JSON en base64, nom horodaté, liste blanche de champs
 - **contrat du poste**
-  - 82 opérations (dont 6 du mode Client-Serveur et 6 du poste client), chacune avec son gestionnaire
+  - 83 opérations (dont 6 du mode Client-Serveur et 6 du poste client), chacune avec son gestionnaire
 - **listPlaceSuggestions (docs/adr/0026)**
   - texte nettoyé transmis au port, langue par défaut fr
   - texte trop court : refus du contrat ; poste sans service : indisponible
@@ -12047,6 +12068,22 @@ Unitaires : 838 fichiers, 7200 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - pistes occupées par arme et créneau, segments fusionnés
   - absences datées : arbitres disponibles réduits sur leur fenêtre ; arme sans arbitre : null
   - bloc commencé sans piste connue : même compte que le planificateur (occupiedBy)
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/dayTimeline/matchSchedule.test.ts</code> — 7 tests</summary>
+
+- **matchTimesOf : poules (ADR-0070 §1)**
+  - rang parmi les matchs non réglés × durée unitaire, poule n° → bloc n
+  - poule sans bloc (réglée, sans piste) : aucune heure
+- **matchTimesOf : tableau (ADR-0070 §1)**
+  - vagues sur les pistes du bloc, ordre du tableau, exempts et matchs joués exclus
+  - tour commencé sans piste connue : largeur = arbitres occupés ; match en cours sans heure
+  - petite finale avec la finale (bloc T2)
+- **matchScheduleOf : même plan que la fin estimée (ADR-0070 §2)**
+  - premier match de chaque poule au début de son bloc ; jamais avant maintenant
+  - épreuve absente des faits : aucune heure
 
 </details>
 
