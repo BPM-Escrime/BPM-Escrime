@@ -12,9 +12,13 @@ import type { PoolCompositionInput } from '../../../shared/domain/pools/poolComp
 import { resolveRefereeing } from '../../../shared/domain/referees/refereeingSettings';
 import { busyElsewhere } from '../../../shared/utils/eventDay';
 import { durationSources } from '../../../shared/domain/durations/matchDurations';
-import { absentForSlot, type RefereeSlot } from '../../../shared/domain/availability/refereeSlots';
+import {
+  absenceCausesForSlot,
+  type AbsenceCause,
+  type RefereeSlot,
+} from '../../../shared/domain/availability/refereeSlots';
 import { CommandError, type CommandContext } from './context';
-import { refereeAbsences } from './dayUnavailability';
+import { refereeAbsencesWithFencing } from './refereeFencing';
 
 type Neutrality = Parameters<typeof neutralityConflicts>[2];
 
@@ -35,24 +39,27 @@ export function refereesBusyElsewhere(ctx: CommandContext, competitionId: string
 
 /**
  * Arbitres de l'épreuve indisponibles sur le créneau [maintenant, fin estimée[ (RG-A04, dure ;
- * docs/adr/0068) : pas encore arrivés, partis avant la fin, en pause. Durée du créneau : matchs ×
- * durée unitaire de la phase (durées de référence du poste, #1965).
+ * docs/adr/0068) : pas encore arrivés, partis avant la fin, en pause, en train de tirer (poule et
+ * 20 min avant, docs/adr/0071 §4). Durée du créneau : matchs ×
+ * durée unitaire de la phase (durées de référence du poste, #1965). Clé : arbitre de l'épreuve ;
+ * valeur : cause (présence, ou poule où il tire), pour le motif de l'avertissement.
  */
 export function refereesAbsent(
   ctx: CommandContext,
   comp: Competition,
   slot: RefereeSlot,
   now: number = Date.now()
-): Set<string> {
-  const windows = refereeAbsences(ctx.db, comp.id);
-  if (Object.keys(windows).length === 0) return new Set();
+): Map<string, AbsenceCause> {
+  // Fenêtres de la journée et créneaux de poule des arbitres qui tirent (docs/adr/0071 §4)
+  const windows = refereeAbsencesWithFencing(ctx, comp.id, now);
+  if (Object.keys(windows).length === 0) return new Map();
   let durations;
   try {
     durations = durationSources(ctx.db.settings.getSetting('matchDurations'));
   } catch {
     durations = undefined;
   }
-  return absentForSlot(
+  return absenceCausesForSlot(
     windows,
     {
       id: comp.id,

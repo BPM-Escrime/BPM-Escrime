@@ -155,6 +155,7 @@ Moteur pur `planDay` (`src/shared/domain/planning/dayPlanner.ts`), lot 1. Branch
 - Alertes : `referees_short` (pistes réduites ou décalées faute d'arbitres), `no_strip` (aucune piste autorisée).
 - Recalage : blocs commencés passés en `fixed`, durées réelles en `measuredMs`, rien de nouveau avant `now`.
 - Heure prévue de chaque match ([ADR-0070](adr/0070-heure-prevue-par-match.md), #2473) : requête `getMatchSchedule` (`station:admin`, jamais sur le réseau), même lecture des faits et même appel du planificateur que `getDayTimeline` ; règle `matchTimesOf` (`shared/domain/dayTimeline/matchSchedule.ts`) : poule, rang parmi les matchs non réglés × durée unitaire ; tour de tableau, vagues sur les pistes du bloc. Écran de l'épreuve seul (`features/matchSchedule`), relu toutes les 30 s.
+- Tireur inscrit dans deux épreuves, arbitre qui tire ([ADR-0071](adr/0071-tireur-deux-epreuves-arbitre-qui-tire.md), #2701) : même personne par licence, sinon nom + prénom + date de naissance (`shared/domain/fencers/personIdentity.ts`) ; créneaux d'un tireur lus dans le plan (`shared/domain/dayTimeline/dayPeople.ts`) ; alertes `fencer_overlap` et `referee_fencing` du champ `plan` (le plan ne change pas pour un tireur) ; arbitre qui tire retiré de la capacité pendant sa poule et 20 min avant (deux passes de `planDay` dans `dayPlanOf`, la seconde fait foi) et de l'affectation (fenêtres `fencing` calculées, jamais écrites, ajoutées par `refereeAbsencesWithFencing` à `listRefereeAbsences` et `refereesAbsent`).
 
 ## Pas encore fait
 

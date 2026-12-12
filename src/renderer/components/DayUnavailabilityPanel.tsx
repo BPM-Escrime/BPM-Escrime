@@ -32,8 +32,9 @@ export function presenceText(windows: readonly DayUnavailability[], t: TFn): str
   if (departure) parts.push(t('eventDay.presence_departure', { time: localHhmm(departure) ?? '' }));
   for (const w of windows) {
     if (w.reason === 'arrival' || w.reason === 'departure') continue;
+    // Arbitre qui tire : créneau de poule calculé (docs/adr/0071 §4)
     parts.push(
-      t('eventDay.presence_window', {
+      t(w.reason === 'fencing' ? 'eventDay.presence_fencing' : 'eventDay.presence_window', {
         from: localHhmm(w.start) ?? '…',
         to: localHhmm(w.end) ?? '…',
       })

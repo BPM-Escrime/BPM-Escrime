@@ -62,3 +62,33 @@ export function absentForSlot(
   );
   return absentReferees(windowsByReferee, now, now + slotDurationMs(slot.matches, unit));
 }
+
+/** Cause d'un arbitre écarté d'un créneau : présence (ADR-0068) ou poule où il tire (ADR-0071 §4) */
+export type AbsenceCause = 'presence' | 'fencing';
+
+/**
+ * Arbitres absents du créneau avec leur cause (docs/adr/0071 §4) : « fencing » seulement quand
+ * aucune fenêtre de présence (arrivée, départ, pause, autre) ne l'écarte déjà ; sinon « presence ».
+ */
+export function absenceCausesForSlot(
+  windowsByReferee: Readonly<Record<string, readonly (WindowLike & { reason?: string })[]>>,
+  comp: SlotCompetition,
+  slot: RefereeSlot,
+  now: number,
+  durations?: DurationSources
+): Map<string, AbsenceCause> {
+  const all = absentForSlot(windowsByReferee, comp, slot, now, durations);
+  const presence = absentForSlot(
+    Object.fromEntries(
+      Object.entries(windowsByReferee).map(([id, ws]) => [
+        id,
+        ws.filter(w => w.reason !== 'fencing'),
+      ])
+    ),
+    comp,
+    slot,
+    now,
+    durations
+  );
+  return new Map([...all].map(id => [id, presence.has(id) ? 'presence' : 'fencing']));
+}

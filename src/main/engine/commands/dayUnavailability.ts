@@ -15,6 +15,7 @@ import {
 } from '../../../shared/domain/availability/availability';
 import { CommandError, type CommandContext } from './context';
 import type { StationHandler } from './stationSupport';
+import { refereeAbsencesWithFencing } from './refereeFencing';
 
 type Ops =
   | 'listDayUnavailabilities'
@@ -117,5 +118,6 @@ export const dayUnavailabilityHandlers: { [N in Ops]: StationHandler<N> } = {
     return ctx.db.dayUnavailability.remove(dayId, id);
   },
 
-  listRefereeAbsences: (ctx, { competitionId }) => refereeAbsences(ctx.db, competitionId),
+  // Avec les créneaux de poule des arbitres qui tirent (docs/adr/0071 §4)
+  listRefereeAbsences: (ctx, { competitionId }) => refereeAbsencesWithFencing(ctx, competitionId),
 };

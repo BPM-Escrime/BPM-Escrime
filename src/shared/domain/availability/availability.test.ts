@@ -68,6 +68,12 @@ describe('contrôle d’une fenêtre', () => {
     expect(windowError({ resource: 'referee', reason: 'break', ...ok })).toBeNull();
     expect(windowError({ resource: 'referee', reason: 'warmup', ...ok })).toBe('reason');
   });
+  it('motif fencing : calculé, jamais écrit (docs/adr/0071 §5, 0068 §1)', () => {
+    expect(windowError({ resource: 'referee', reason: 'fencing', ...ok })).toBe('reason');
+    expect(windowError({ resource: 'strip', reason: 'fencing', strip: 2, ...ok }, 8)).toBe(
+      'reason'
+    );
+  });
   it('fin après le début, au moins un bord, piste de la salle', () => {
     expect(
       windowError({ resource: 'referee', reason: 'other', start: at('16:00'), end: at('15:00') })
