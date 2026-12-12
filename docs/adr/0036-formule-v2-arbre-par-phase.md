@@ -205,8 +205,9 @@ entrées directes ; sans elles, chaque phase reçoit les qualifiés de la phase 
 - **Écriture** : réglage avancé du mode expert ([ADR-0041](0041-controles-structure-mode-expert.md)),
   comme `seeding: 'cumulative'`, ouvert à `setPhase` (`updateCompetitionFormula`, ADR-0033).
   L'éditeur ne le montre qu'à partir du tour 2, comme `seeding` ; au premier tour, il est sans
-  effet. Il est figé à la clôture du tour (`closePoolRound`), ou au tirage du tableau pour le
-  dernier tour, comme la qualification qui en sort (ADR-0041, S6).
+  effet. Il est figé à la clôture du tour (`closePoolRound`), ou, pour le dernier tour, une fois
+  la phase suivante commencée (tableau tiré, scission faite), comme la qualification qui en sort
+  (ADR-0041, S6).
 - **Épreuve par équipes** : sans objet, un seul tour de poules
   ([ADR-0044](0044-equipes-formule-v2.md)).
 - **Stockage et journal** : dans `settings.formula`. Ni migration, ni nouvel événement : le
