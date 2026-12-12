@@ -13,6 +13,7 @@ import { FinalResult } from '../../../shared/domain/tableau/tableauTypes';
 import type { XmlExportTarget } from '../../hooks/useExport';
 import FtpPublishForm from './FtpPublishForm';
 import { Button } from '../common/Button';
+import { useIsClientStation } from '../app/ClientConnectionControl';
 
 interface ExportCenterModalProps {
   fencers: Fencer[];
@@ -70,6 +71,9 @@ const ExportCenterModal: React.FC<ExportCenterModalProps> = ({
   onExportCompetition,
 }) => {
   const { t } = useTranslation();
+  // Poste client : GREG et FTP partent du poste serveur, qui a l'épreuve (#2721)
+  const clientStation = useIsClientStation();
+  const serverOnly = clientStation ? t('client.publish_on_server') : undefined;
   return (
     <Modal
       title={t('exportCenter.title')}
@@ -135,7 +139,10 @@ const ExportCenterModal: React.FC<ExportCenterModalProps> = ({
           <Button onClick={() => exportResultsXML(overallRanking, finalResults, pools)}>
             XML FFE
           </Button>
-          <Button onClick={() => exportResultsXML(overallRanking, finalResults, pools, 'greg')}>
+          <Button
+            disabledReason={serverOnly}
+            onClick={() => exportResultsXML(overallRanking, finalResults, pools, 'greg')}
+          >
             {t('exportCenter.publish_greg')}
           </Button>
         </Section>
@@ -143,11 +150,17 @@ const ExportCenterModal: React.FC<ExportCenterModalProps> = ({
 
       {finalResults.length > 0 && (
         <Section title={t('exportCenter.ftp_section')}>
-          <FtpPublishForm
-            onPublish={config =>
-              exportResultsXML(overallRanking, finalResults, pools, { ftp: config })
-            }
-          />
+          {clientStation ? (
+            <p role="note" className="privacy-note">
+              {serverOnly}
+            </p>
+          ) : (
+            <FtpPublishForm
+              onPublish={config =>
+                exportResultsXML(overallRanking, finalResults, pools, { ftp: config })
+              }
+            />
+          )}
         </Section>
       )}
 

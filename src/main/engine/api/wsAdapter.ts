@@ -98,7 +98,11 @@ export function wsAccountRefusal(
     shape && 'competitionId' in shape && input && typeof input === 'object'
       ? (input as { competitionId?: unknown }).competitionId
       : undefined;
-  if (shape && 'competitionId' in shape && typeof raw !== 'string') {
+  // Lecture sans épreuve (liste, avis de toutes les épreuves, #2720) : portée station, toutes
+  // les épreuves se lisent (ADR-0029) ; une commande désigne toujours son épreuve
+  const readAll =
+    raw === undefined && def.kind !== 'command' && WS_READ_PERMISSIONS.has(def.permission);
+  if (shape && 'competitionId' in shape && typeof raw !== 'string' && !readAll) {
     return new ApiError('permission_denied', 'Épreuve non désignée');
   }
   const decision = decideAccess(account, {

@@ -5057,7 +5057,8 @@
     "reconnecting": "Verbindung unterbrochen, neuer Versuch…",
     "disconnect": "Vom Server trennen",
     "closed_by_server": "Sitzung vom Server-Arbeitsplatz beendet: zurück zum Einzelplatz",
-    "failed": "Verbindung nicht möglich: {{message}}"
+    "failed": "Verbindung nicht möglich: {{message}}",
+    "publish_on_server": "Veröffentlichung nur am Server-Arbeitsplatz: vom Arbeitsplatz aus veröffentlichen, der den Wettbewerb hostet"
   },
   "apiError": {
     "invalid_credentials": "Benutzername oder Passwort falsch",

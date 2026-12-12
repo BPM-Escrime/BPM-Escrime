@@ -5057,7 +5057,8 @@
     "reconnecting": "Connection lost, reconnecting…",
     "disconnect": "Disconnect from the server",
     "closed_by_server": "Session closed by the server station: back to standalone",
-    "failed": "Cannot connect: {{message}}"
+    "failed": "Cannot connect: {{message}}",
+    "publish_on_server": "Publishing is reserved for the server station: publish from the station hosting the competition"
   },
   "apiError": {
     "invalid_credentials": "Incorrect login or password",

@@ -263,4 +263,27 @@ d('adaptateur WebSocket : comptes du multi-poste (docs/adr/0029, lot 3)', () => 
     const admin: StationAccount = { id: 'x', role: 'admin', competitionIds: [] };
     expect(wsAccountRefusal('listStationAccounts', {}, admin, 's')?.code).toBe('permission_denied');
   });
+
+  it('avis de toutes les épreuves : épreuve créée sur le serveur reçue par le client (#2720)', async () => {
+    const c = await assistant([competitionId]);
+    const events: unknown[] = [];
+    c.on(WS_API_EVENTS.event, (id: string, e: unknown) => events.push([id, e]));
+    const ok = await new Promise<ApiEnvelope>(r =>
+      c.emit(WS_API_EVENTS.subscribe, 'all', 'onCompetitionEvents', {}, r)
+    );
+    expect(ok).toEqual({ ok: true, data: null });
+    publishCompetitionEvent({ type: 'competitions:changed', competitionId: other });
+    await vi.waitFor(() =>
+      expect(events).toEqual([['all', { type: 'competitions:changed', competitionId: other }]])
+    );
+  });
+
+  it('wsAccountRefusal : lecture sans épreuve servie, commande sans épreuve refusée (#2720)', () => {
+    const a: StationAccount = { id: 'a', role: 'assistant', competitionIds: [competitionId] };
+    expect(wsAccountRefusal('onCompetitionEvents', {}, a, 's')).toBeNull();
+    expect(wsAccountRefusal('onCompetitionEvents', { competitionId: 42 }, a, 's')?.code).toBe(
+      'permission_denied'
+    );
+    expect(wsAccountRefusal('recordScore', {}, a, 's')?.code).toBe('permission_denied');
+  });
 });

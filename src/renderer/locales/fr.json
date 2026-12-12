@@ -5057,7 +5057,8 @@
     "reconnecting": "Connexion coupée, reconnexion…",
     "disconnect": "Se déconnecter du serveur",
     "closed_by_server": "Session fermée par le poste serveur : retour au poste seul",
-    "failed": "Connexion impossible : {{message}}"
+    "failed": "Connexion impossible : {{message}}",
+    "publish_on_server": "Publication réservée au poste serveur : publiez depuis le poste qui héberge l’épreuve"
   },
   "apiError": {
     "invalid_credentials": "Identifiant ou mot de passe incorrect",

@@ -56,6 +56,7 @@ import QuestSection from './competition/QuestSection';
 import PoolsPhase from './competition/PoolsPhase';
 import { rankingNextRoundAction, rankingTableauNavAction } from './competition/competitionDerived';
 import { useBpmClient } from '../api/BpmClientContext';
+import { useIsClientStation } from './app/ClientConnectionControl';
 import { persistCompetitionUpdate } from '../api/competitionUpdate';
 import { writeEntryOrderDraft, writePoolDraft } from '../hooks/posteUiState';
 import {
@@ -349,9 +350,12 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
 
   // Publication GREG auto : minuteur au niveau de la compétition, actif quel que soit
   // l'onglet ouvert ; le bouton ON/OFF reste dans « Saisie distante » (#1328)
+  // Poste client : publication du ressort du poste serveur, rien n'est envoyé (#2721)
+  const clientStation = useIsClientStation();
   const [gregAutoOn, setGregAutoOn] = useGregAutoPublish(
     () => void exportResultsXML(overallRanking, finalResults, pools, 'greg-auto'),
-    competition.id
+    competition.id,
+    !clientStation
   );
 
   // Formule enregistrée sans tour de poules : le tableau suit l'appel (ADR-0037)
@@ -538,6 +542,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
         onOpenRemote={() => setCurrentPhase('remote')}
         gregAutoOn={gregAutoOn}
         onGregAutoChange={setGregAutoOn}
+        publishOnServerOnly={clientStation}
       />
       <CompetitionNav
         competition={competition}

@@ -5057,7 +5057,8 @@
     "reconnecting": "Connessione persa, riconnessione…",
     "disconnect": "Disconnetti dal server",
     "closed_by_server": "Sessione chiusa dalla postazione server: ritorno alla postazione singola",
-    "failed": "Connessione impossibile: {{message}}"
+    "failed": "Connessione impossibile: {{message}}",
+    "publish_on_server": "Pubblicazione riservata alla postazione server: pubblicare dalla postazione che ospita la gara"
   },
   "apiError": {
     "invalid_credentials": "Nome utente o password errati",

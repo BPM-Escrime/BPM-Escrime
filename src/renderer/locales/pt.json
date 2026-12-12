@@ -5057,7 +5057,8 @@
     "reconnecting": "Ligação perdida, a religar…",
     "disconnect": "Desligar do servidor",
     "closed_by_server": "Sessão fechada pelo posto servidor: regresso ao posto único",
-    "failed": "Não é possível ligar: {{message}}"
+    "failed": "Não é possível ligar: {{message}}",
+    "publish_on_server": "Publicação reservada ao posto servidor: publique a partir do posto que aloja a competição"
   },
   "apiError": {
     "invalid_credentials": "Utilizador ou palavra-passe incorretos",
