@@ -71,6 +71,8 @@ describe('generatePoolHTML – options export (#932)', () => {
     expect(html).not.toContain('>V/M</th>');
     const all = generatePoolHTML(pool, {});
     for (const h of ['V', 'V/M', 'TD', 'TR', 'Ind', 'Rg']) expect(all).toContain(`>${h}</th>`);
+    // Club, nation, région : sur choix seulement (#2726)
+    for (const h of ['Club', 'Nation', 'Région']) expect(all).not.toContain(`>${h}</th>`);
   });
 
   it('masque V, V/M, TD, TR, Ind et Rg avec hideStatColumns', () => {
@@ -96,6 +98,9 @@ describe('generatePoolHTML – options export (#932)', () => {
   });
 });
 
+const stripLine = (html: string) =>
+  html.match(/<div class="pool-info-big pool-info-strip">(.*?)<\/div>/)?.[1];
+
 const infoValue = (html: string, label: string) => {
   const m = html.match(
     new RegExp(
@@ -108,15 +113,15 @@ const infoValue = (html: string, label: string) => {
 describe("generatePoolHTML – piste dans l'en-tête (#1653, #2726)", () => {
   it('affiche le numéro de piste sans saisie distante (pas de QR)', () => {
     const html = generatePoolHTML(makePool(), { stripNumber: 3 });
-    expect(infoValue(html, 'Piste')).toBe('3');
+    expect(stripLine(html)).toBe('Piste 3');
     expect(html).not.toContain('alt="QR"');
   });
 
   it('piste de la poule à défaut de celle des QR ; sinon ligne à remplir', () => {
     const pool = { ...makePool(), strip: 5 } as Pool;
-    expect(infoValue(generatePoolHTML(pool, {}), 'Piste')).toBe('5');
-    expect(infoValue(generatePoolHTML(makePool(), {}), 'Piste')).toBe(
-      '<span class="pool-info-blank"></span>'
+    expect(stripLine(generatePoolHTML(pool, {}))).toBe('Piste 5');
+    expect(stripLine(generatePoolHTML(makePool(), {}))).toBe(
+      'Piste <span class="pool-info-blank"></span>'
     );
   });
 
@@ -126,14 +131,15 @@ describe("generatePoolHTML – piste dans l'en-tête (#1653, #2726)", () => {
       stripQrDataUrl: 'data:image/png;base64,QR',
     });
     expect(html).toContain('<img class="pool-info-qr" src="data:image/png;base64,QR" alt="QR" />');
-    expect(infoValue(html, 'Piste')).toBe('7');
+    expect(stripLine(html)).toBe('Piste 7');
   });
 });
 
 describe('generatePoolHTML – en-tête de la feuille arbitre (#2726)', () => {
-  it('ni « Grille de poule » ni décompte des matchs joués', () => {
+  it('ni « Grille de poule », ni « Grille des scores », ni décompte des matchs joués', () => {
     const html = generatePoolHTML(makePool(), { competitionName: 'Fleuret' });
     expect(html).not.toContain('Grille de poule');
+    expect(html).not.toContain('Grille des scores');
     expect(html).not.toMatch(/matchs joués/);
     expect(html).not.toContain('<strong>Matchs</strong>');
   });
@@ -223,6 +229,9 @@ describe('generatePoolHTML – matchs à jouer (#2726)', () => {
       return { id: 'p', number: 1, fencers, matches } as unknown as Pool;
     };
     expect(generatePoolHTML(big(6), {})).toContain('<div class="pool-sheet">');
+    expect(generatePoolHTML(big(8), {})).toContain('<div class="bout-grid bout-grid-dense">');
+    // Poule de 9 (36 matchs) : 3 colonnes en portrait
+    expect(generatePoolHTML(big(9), {})).toContain('bout-grid bout-grid-dense bout-grid-compact');
     const html = generatePoolHTML(big(7), {});
     expect(html).toContain('<div class="pool-sheet pool-sheet-dense">');
     expect(html).toContain('bout-grid bout-grid-dense');

@@ -120,7 +120,9 @@ export const POOL_SHEET_CSS = `
       border-left: 1px solid var(--navy-light);
     }
     .pool-info-lines { display: flex; flex-direction: column; gap: 1mm; min-width: 45mm; }
-    .pool-info-pool { font-size: 14pt; font-weight: 900; color: var(--gold); line-height: 1.1; }
+    /* Poule et piste en même taille (#2726) */
+    .pool-info-big { font-size: 14pt; font-weight: 900; color: var(--gold); line-height: 1.15; }
+    .pool-info-strip .pool-info-blank { width: 14mm; }
     .pool-info-line { display: flex; gap: 2mm; font-size: 8.5pt; align-items: baseline; }
     .pool-info-label {
       color: var(--gold-light);
@@ -225,6 +227,15 @@ export const POOL_SHEET_CSS = `
       border-color: var(--gray-mid);
     }
     .bout-grid-dense .bout .touch-mark { min-width: 3.8mm; line-height: 3.8mm; }
+    /* Poules de 9 et plus : 3 colonnes, case et nom réduits (numéro du tireur prioritaire) */
+    .bout-grid-compact { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1mm 3mm; }
+    .bout-grid-compact .bout { gap: 1.5mm; padding: 0.5mm 1.5mm; }
+    .bout-grid-compact .bout-num { font-size: 11pt; min-width: 8.5mm; }
+    .bout-grid-compact .bout-line { gap: 1mm; }
+    .bout-grid-compact .bout-fencer-num { font-size: 8pt; min-width: 4mm; }
+    .bout-grid-compact .bout-fencer-name { font-size: 7.5pt; }
+    .bout-grid-compact .bout .touch-marks { gap: 0.5mm; }
+    .bout-grid-compact .bout .touch-mark { min-width: 3.4mm; line-height: 3.4mm; font-size: 6pt; }
     /* Poules de 7 et plus : marges resserrées, feuille sur une page */
     .pool-sheet-dense .gold-bar { margin-bottom: 3mm; }
     .pool-sheet-dense .doc-footer { margin-top: 2mm; }

@@ -175,6 +175,8 @@ const statCols = (ctx: ColCtx = {}): StatCol[] => [
 
 /** Au-delà (poules de 7 et plus), grille et matchs resserrés : feuille sur une page (#2726) */
 const DENSE_BOUTS = 15;
+/** Au-delà (poules de 9 et plus), matchs à jouer sur 3 colonnes en portrait (#2726) */
+const COMPACT_BOUTS = 28;
 
 /** Colonnes hors statistiques : jamais tirées des colonnes de l'écran. */
 const POOL_EXTRA_COLUMN_IDS = ['signature'];
@@ -271,7 +273,7 @@ export function generatePoolHTML(
   const byId = new Map(allCols.map(c => [c.id, c]));
   const available = (id: string) => id !== 'quest' || isLaserSabre;
   // Colonnes du modèle (#2475) : ordre et choix, tireur et matrice compris (#2726) ; sinon
-  // tireur, matrice, colonnes de l'écran (toutes à défaut), signature
+  // tireur, matrice, colonnes de l'écran (statistiques à défaut), signature
   const chosen = templateColumns(template, 'pool');
   // Feuille vierge (aucun match fini, feuille de l'arbitre) : sans choix du modèle, pas de
   // statistiques ; choisies dans le modèle, cases laissées en blanc, à remplir (#2726)
@@ -281,7 +283,7 @@ export function generatePoolHTML(
     'matrix',
     ...(options.visibleColumns
       ? allCols.filter(c => options.visibleColumns!.includes(c.id))
-      : allCols
+      : allCols.filter(c => POOL_PDF_STAT_COLUMN_IDS.includes(c.id))
     )
       .filter(c => !POOL_EXTRA_COLUMN_IDS.includes(c.id))
       .filter(c => !blankSheet || !POOL_PDF_STAT_COLUMN_IDS.includes(c.id))
@@ -355,7 +357,7 @@ export function generatePoolHTML(
       ? ''
       : `
     <div class="section-label">${pdfT('matches_to_play', 'Matchs à jouer')} (${pending.length})</div>
-    <div class="bout-grid${options.landscape ? ' bout-grid-landscape' : ''}${pending.length > DENSE_BOUTS ? ' bout-grid-dense' : ''}">
+    <div class="bout-grid${options.landscape ? ' bout-grid-landscape' : ''}${pending.length > DENSE_BOUTS ? ' bout-grid-dense' : ''}${pending.length > COMPACT_BOUTS ? ' bout-grid-compact' : ''}">
       ${pending
         .map(
           m => `<div class="bout">
@@ -412,8 +414,8 @@ export function generatePoolHTML(
   const infoBlock = `
     <div class="pool-info">
       <div class="pool-info-lines">
-        <div class="pool-info-pool">${escHtml(runtimeTitle)}</div>
-        ${infoLine(pdfT('strip', 'Piste'), strip != null ? String(strip) : '')}
+        <div class="pool-info-big">${escHtml(runtimeTitle)}</div>
+        <div class="pool-info-big pool-info-strip">${escHtml(pdfT('strip', 'Piste'))} ${strip != null ? strip : blankField}</div>
         ${infoLine(`${pdfT('col_date', 'Date')} / ${pdfT('time', 'Heure')}`, escHtml(startLabel))}
         ${infoLine(
           assignedReferees.length > 1 ? pdfT('referees', 'Arbitres') : pdfT('referee', 'Arbitre'),
@@ -458,7 +460,6 @@ export function generatePoolHTML(
   </div>`
         : '',
     'score-grid': `
-  <div class="section-label">${pdfT('score_grid', 'Grille des scores')}</div>
   <table class="score-grid${pending.length > DENSE_BOUTS ? ' score-grid-dense' : ''}">
     <thead>
       <tr>${activeIds.map(headerCells).join('')}</tr>
