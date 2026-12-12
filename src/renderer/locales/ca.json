@@ -3302,7 +3302,7 @@
     "presence_arrival": "Arriba a les {{time}}",
     "presence_departure": "Marxa a les {{time}}",
     "presence_window": "No disponible {{from}}–{{to}}",
-    "presence_fencing": "Tira {{from}}–{{to}}",
+    "presence_fencing": "No disponible {{from}}–{{to}} (tira)",
     "presence_refused": "Presència refusada: l'arribada ha de ser abans de la sortida",
     "arrival": "Arribada",
     "departure": "Sortida",

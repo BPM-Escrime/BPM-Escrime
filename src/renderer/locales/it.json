@@ -3302,7 +3302,7 @@
     "presence_arrival": "Arriva alle {{time}}",
     "presence_departure": "Parte alle {{time}}",
     "presence_window": "Non disponibile {{from}}–{{to}}",
-    "presence_fencing": "Tira {{from}}–{{to}}",
+    "presence_fencing": "Non disponibile {{from}}–{{to}} (tira)",
     "presence_refused": "Presenza rifiutata: l'arrivo deve precedere la partenza",
     "arrival": "Arrivo",
     "departure": "Partenza",

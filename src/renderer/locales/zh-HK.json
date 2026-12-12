@@ -3302,7 +3302,7 @@
     "presence_arrival": "{{time}} 到達",
     "presence_departure": "{{time}} 離開",
     "presence_window": "{{from}}–{{to}} 不可用",
-    "presence_fencing": "{{from}}–{{to}} 比賽中",
+    "presence_fencing": "{{from}}–{{to}} 不可用（比賽中）",
     "presence_refused": "出席被拒：到達時間必須早於離開時間",
     "arrival": "到達",
     "departure": "離開",

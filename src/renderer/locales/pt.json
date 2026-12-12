@@ -3302,7 +3302,7 @@
     "presence_arrival": "Chega às {{time}}",
     "presence_departure": "Sai às {{time}}",
     "presence_window": "Indisponível {{from}}–{{to}}",
-    "presence_fencing": "Esgrime {{from}}–{{to}}",
+    "presence_fencing": "Indisponível {{from}}–{{to}} (esgrime)",
     "presence_refused": "Presença recusada: a chegada deve ser anterior à saída",
     "arrival": "Chegada",
     "departure": "Saída",

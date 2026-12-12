@@ -3302,7 +3302,7 @@
     "presence_arrival": "Erru da {{time}}",
     "presence_departure": "Mont a ra da {{time}}",
     "presence_window": "Dihegerz {{from}}–{{to}}",
-    "presence_fencing": "O skrimm {{from}}–{{to}}",
+    "presence_fencing": "Dihegerz {{from}}–{{to}} (o skrimm)",
     "presence_refused": "Prezañs nac'het : an degouezh a rank bezañ a-raok ar mont-kuit",
     "arrival": "Degouezh",
     "departure": "Mont-kuit",

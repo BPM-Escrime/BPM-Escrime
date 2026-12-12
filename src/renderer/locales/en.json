@@ -3302,7 +3302,7 @@
     "presence_arrival": "Arrives at {{time}}",
     "presence_departure": "Leaves at {{time}}",
     "presence_window": "Unavailable {{from}}–{{to}}",
-    "presence_fencing": "Fencing {{from}}–{{to}}",
+    "presence_fencing": "Unavailable {{from}}–{{to}} (fencing)",
     "presence_refused": "Attendance refused: arrival must come before departure",
     "arrival": "Arrival",
     "departure": "Departure",

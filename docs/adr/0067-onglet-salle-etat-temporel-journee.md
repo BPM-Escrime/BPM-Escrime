@@ -44,7 +44,7 @@
   pas d'outil MCP » de l'[ADR-0022](0022-fonctions-du-poste-contrat.md), après l'ADR-0033 et
   l'[ADR-0035](0035-durees-de-match-mcp.md). Ni secret, ni effet externe ; il sert l'état de la
   salle à l'agent (#1880). Données personnelles : seulement le nom court (« T. Roux ») d'un tireur
-  inscrit dans deux épreuves ou d'un arbitre qui tire, dans les alertes du plan l'agent local lit déjà les tireurs par `list_fencers`) ; sinon titres d'épreuves, heures,
+  inscrit dans deux épreuves ou d'un arbitre qui tire, dans les alertes du plan (l'agent local lit déjà les tireurs par `list_fencers`) ; sinon titres d'épreuves, heures,
   numéros de piste. _(Amendé le 2026-12-12, [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md) §5 : remplace « Ni secret, ni donnée
   personnelle (titres d'épreuves, heures, numéros de piste), ni effet externe ; il sert l'état
   de la salle à l'agent (#1880). ».)_ Liste des exceptions tenue par `wsLocalRefusal.test.ts`.

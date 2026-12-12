@@ -59,8 +59,11 @@
   motif `fencing`, **calculée** à chaque lecture (jamais écrite en base).
 - Elle s'ajoute aux fenêtres de l'ADR-0068 pour les trois lecteurs, par la même règle :
   - le planificateur (capacité de l'arme, charge des arbitres) ;
-  - l'affectation automatique et à la main (`assignReferees`, `assignReferee`,
-    `listRefereeAbsences` pour l'écran) : arbitre écarté, avertissement « tire en … à HH:MM » ;
+  - l'affectation automatique et à la main (`assignReferees`, `assignReferee`) : arbitre écarté,
+    avertissement « tire en … à HH:MM » (heure de son créneau de tireur) ;
+  - l'affectation de l'écran (`listRefereeAbsences`) : arbitre écarté par la même règle ; sa
+    mention de présence donne la fenêtre, échauffement compris, et son motif :
+    « Indisponible HH:MM–HH:MM (tire) » ;
   - l'écran de la journée (alerte `referee_fencing`).
 - Le créneau de poule vient du plan, qui dépend de la capacité : **deux passes** du planificateur
   dans `dayPlanOf`, la première pour les créneaux, la seconde (avec les fenêtres `fencing`) fait

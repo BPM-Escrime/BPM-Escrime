@@ -3302,7 +3302,7 @@
     "presence_arrival": "Kommt um {{time}}",
     "presence_departure": "Geht um {{time}}",
     "presence_window": "Nicht verfügbar {{from}}–{{to}}",
-    "presence_fencing": "Ficht {{from}}–{{to}}",
+    "presence_fencing": "Nicht verfügbar {{from}}–{{to}} (ficht)",
     "presence_refused": "Anwesenheit abgelehnt: Die Ankunft muss vor der Abreise liegen",
     "arrival": "Ankunft",
     "departure": "Abreise",
