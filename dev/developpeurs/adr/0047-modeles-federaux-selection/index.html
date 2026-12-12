@@ -3008,9 +3008,9 @@
 
 <h1 id="adr-0047--modèles-de-formule-fédéraux-ffe-fie-asl-par-saison-statut-de-validation-et-modèle-proposé-à-la-création-selon-len-tête-fédéral">ADR-0047 — Modèles de formule fédéraux (FFE, FIE, ASL) par saison, statut de validation, et modèle proposé à la création selon l'en-tête fédéral<a class="headerlink" href="#adr-0047--modèles-de-formule-fédéraux-ffe-fie-asl-par-saison-statut-de-validation-et-modèle-proposé-à-la-création-selon-len-tête-fédéral" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (validée par le mainteneur le 2026-11-28) ; amendée le 2026-11-28 (score : <code>genders</code> ne compte pas pour un modèle dont le championnat n'est pas reconnu ; validé par le mainteneur) ; amendée le 2026-11-29 (classement par groupe, fournis puis personnels ; modèles bpm retirés en G0 gardés pour l'origine ; validé par le mainteneur) ; amendée le 2026-11-29 (formule mixte A et nationales fleuret sur 1,5 jour livrées en G5 ; validé par le mainteneur) ; amendée le 2026-11-29 (constat des exports réels ; motif <code>championship</code> cherché aussi dans le titre de l'épreuve, <code>title</code> ; étape G4 ; validé par le mainteneur)</li>
+<li><strong>Statut</strong> : Acceptée (validée par le mainteneur le 2026-11-28) ; amendée le 2026-11-28 (score : <code>genders</code> ne compte pas pour un modèle dont le championnat n'est pas reconnu ; validé par le mainteneur) ; amendée le 2026-11-29 (classement par groupe, fournis puis personnels ; modèles bpm retirés en G0 gardés pour l'origine ; validé par le mainteneur) ; amendée le 2026-11-29 (formule mixte A et nationales fleuret sur 1,5 jour livrées en G5 ; validé par le mainteneur) ; amendée le 2026-11-29 (constat des exports réels ; motif <code>championship</code> cherché aussi dans le titre de l'épreuve, <code>title</code> ; étape G4 ; validé par le mainteneur) ; amendée le 2026-12-11 (niveau de l'épreuve tiré du <code>Domaine</code>, du <code>Niveau</code> et du titre ; un modèle d'un autre niveau est déclassé ; #2677 ; validé par le mainteneur)</li>
 <li><strong>Date</strong> : 2026-11-28</li>
-<li><strong>Tickets</strong> : #1948 (lot 5, étape G3) ; précise <a href="../0033-modeles-de-formule/">ADR-0033</a> (modèles fournis, <code>listFormulaTemplates</code>, <code>applyFormulaTemplate</code>) et <a href="../0036-formule-v2-arbre-par-phase/">ADR-0036</a> (corps <code>formula</code> en v2) ; s'appuie sur <a href="../0002-couches-et-dependances/">ADR-0002</a>, <a href="../0044-equipes-formule-v2/">ADR-0044</a>, <a href="../0045-tirage-du-tableau/">ADR-0045</a>, <a href="../0046-toutes-les-places-equipes-export/">ADR-0046</a></li>
+<li><strong>Tickets</strong> : #1948 (lot 5, étape G3) ; #2677 (niveau de l'épreuve, amendement du 2026-12-11) ; précise <a href="../0033-modeles-de-formule/">ADR-0033</a> (modèles fournis, <code>listFormulaTemplates</code>, <code>applyFormulaTemplate</code>) et <a href="../0036-formule-v2-arbre-par-phase/">ADR-0036</a> (corps <code>formula</code> en v2) ; s'appuie sur <a href="../0002-couches-et-dependances/">ADR-0002</a>, <a href="../0044-equipes-formule-v2/">ADR-0044</a>, <a href="../0045-tirage-du-tableau/">ADR-0045</a>, <a href="../0046-toutes-les-places-equipes-export/">ADR-0046</a></li>
 </ul>
 <h2 id="contexte">Contexte<a class="headerlink" href="#contexte" title="Permanent link">&para;</a></h2>
 <ul>
@@ -3052,6 +3052,23 @@
 <li>les fichiers d'inscription n'ont pas de section <code>&lt;Phases&gt;</code> ; celle des fichiers de
     résultats n'est pas lue pour reconstruire une formule (arbitrage du mainteneur, G4 limitée
     au constat).</li>
+<li>Constat du rejeu des Challenges des Titans, 2026-12-11 (#2677) <em>(ajout du 2026-12-11)</em> :</li>
+<li>les 32 fichiers BellePoule (<code>.cotcot</code>) portent <code>Championnat="FFE"</code>, <code>Niveau="L"</code> (code
+    GREG : CID) et un <code>TitreLong</code> « Epreuve Régional(e) 3 … ER3 ». Aucun ne porte <code>Domaine</code> ;</li>
+<li>seul <code>Domaine</code> est lu pour le critère <code>domains</code>. Aucun modèle ne perd donc de point, et un
+    modèle fédéral passe devant le standard dans 25 fichiers sur 32 :<ul>
+<li>la nationale FFE sur 1,5 jour en M17 et M20 hommes (sexe, catégorie et arme explicites,
+  saison : 21 points) ;</li>
+<li>ailleurs, les modèles FIE, qui gagnent seulement par la saison (5 points contre 4) ;</li>
+</ul>
+</li>
+<li>arbitrage du mainteneur, 2026-12-11 :<ul>
+<li>un modèle d'un autre niveau reste proposé, mais après les autres : il est déclassé, pas
+  écarté ;</li>
+<li>le niveau combine <code>Domaine</code>, <code>Niveau</code> et titre ;</li>
+<li>pas de modèle régional FFE.</li>
+</ul>
+</li>
 <li>Arbitrage du mainteneur, 2026-11-28 :</li>
 <li>le mainteneur fournit les règlements de la saison, et les valeurs ne sont écrites qu'à
     partir de ces documents ;</li>
@@ -3079,7 +3096,9 @@
 <p><strong>Forme d'un modèle</strong> : on étend <code>FormulaTemplate</code> (amendement de l'ADR-0033)</p>
 <ul>
 <li><code>applies</code> gagne quatre critères facultatifs :</li>
-<li><code>domains</code> : domaines de l'en-tête fédéral (<code>I</code>, <code>N</code>, <code>R</code>, <code>L</code>, <code>C</code>) ;</li>
+<li><code>domains</code> : domaines de l'épreuve (<code>I</code>, <code>N</code>, <code>R</code>, <code>L</code>, <code>C</code>), comparés au niveau de
+    l'épreuve (<code>competitionLevel</code>, plus bas) <em>(amendé le 2026-12-11 : remplace « domaines de
+    l'en-tête fédéral (<code>I</code>, <code>N</code>, <code>R</code>, <code>L</code>, <code>C</code>) »)</em> ;</li>
 <li><code>championship</code> : motif, sous forme de texte (par exemple <code>N1|Nationale 1</code>), cherché dans
     le champ <code>Championnat</code> de l'en-tête, puis dans le titre de l'épreuve (<code>TitreLong</code>), sans
     casse ni accents, mot entier ; la raison affiche l'alternative trouvée <em>(amendé le
@@ -3114,6 +3133,36 @@
   l'épreuve. Le contexte comprend l'arme, la catégorie, le type, s'il existe l'en-tête
   fédéral, et le titre de l'épreuve (<code>title</code>) <em>(amendé le 2026-11-29 : remplace « l'arme, la
   catégorie, le type et, s'il existe, l'en-tête fédéral »)</em>.</li>
+<li><strong>Niveau de l'épreuve</strong> <em>(ajouté le 2026-12-11, #2677)</em> : <code>competitionLevel(federal, title)</code>
+  (domaine pur, <code>shared/domain/formula/</code>) donne l'ensemble des domaines possibles de l'épreuve
+  (<code>I</code>, <code>N</code>, <code>R</code>, <code>L</code>, <code>C</code>), d'après le premier indice connu. Les indices suivants ne sont pas
+  lus. Un indice qui ne dit rien (<code>X</code>, titre sans motif) n'est pas un indice connu : on passe
+  au suivant.</li>
+<li><code>Domaine</code> de l'en-tête (<code>I</code>, <code>N</code>, <code>R</code>, <code>L</code>, <code>C</code>) : ce domaine seul ;</li>
+<li>sinon <code>Niveau</code>, code GREG d'un fichier BellePoule ou BPM - Escrime, lu dans l'en-tête comme
+     <code>federal.level</code> :<ul>
+<li><code>IE</code> et <code>A</code> donnent <code>I</code> ;</li>
+<li><code>F</code> et <code>CN</code> donnent <code>N</code> ;</li>
+<li><code>Z</code> donne <code>R</code>, et <code>L</code> donne <code>L</code> ;</li>
+<li><code>X</code> (« Autre ») ne dit rien ;</li>
+</ul>
+</li>
+<li>sinon le titre de l'épreuve (<code>title</code>, puis <code>TitreLong</code>), sans casse ni accents, mot
+     entier. Le premier groupe trouvé, dans cet ordre, l'emporte :<ul>
+<li><code>I</code> : « international(e) », « coupe du monde », « championnat(s) du monde »,
+   « championnat(s) d'Europe » ;</li>
+<li><code>N</code> : « national(e) », « circuit national », « championnat(s) de France » ;</li>
+<li><code>R</code>, <code>L</code>, <code>C</code> : « régional(e) », « départemental(e) », « interdépartemental(e) »,
+   « ligue », « CID », <code>ER</code> suivi d'un chiffre ;</li>
+</ul>
+</li>
+<li>sinon le niveau est inconnu.</li>
+</ul>
+<p><code>FederalCompetitionInfo</code> et <code>FederalSchema</code> gagnent <code>level</code>, texte facultatif : le code GREG
+  brut de l'attribut <code>Niveau</code> (<code>IE</code>, <code>CN</code>, <code>L</code>…), à ne pas confondre avec l'ensemble de
+  domaines que rend <code>competitionLevel</code>. <code>listFormulaTemplates</code> ne gagne pas d'entrée : <code>level</code> arrive dans <code>federal</code>. Le niveau
+  GREG (<code>gregLevel</code>, <code>levelFromFederalDomain</code>) ne change pas.</p>
+<ul>
 <li><strong>Score</strong> : un modèle incompatible (arme, catégorie, type) est écarté. Parmi les autres, le
   score compte les critères satisfaits, du plus fort au plus faible :</li>
 <li><code>championship</code> ;</li>
@@ -3129,6 +3178,21 @@
   gagne pas de point sur <code>genders</code> : les fichiers de l'extranet portent <code>Championnat="FFE"</code>,
   et un modèle de championnat ne doit pas l'emporter sur le seul sexe. <em>(Amendé le 2026-11-28 :
   ajoute cette phrase.)</em></p>
+<p>Le critère <code>domains</code> compte quand un domaine du modèle appartient au niveau de l'épreuve.
+  <em>(Ajouté le 2026-12-11 : précise la définition de <code>domains</code> amendée plus haut.)</em></p>
+<p><strong>Domaine contraire</strong> <em>(ajouté le 2026-12-11, #2677)</em> : un modèle est déclassé quand le niveau
+  de l'épreuve est connu et qu'aucun de ses <code>domains</code> n'y appartient. Il reste proposé, avec son
+  score et ses raisons, mais il passe après tous les modèles non contraires de son groupe. Sont
+  hors de cette règle :
+  - un modèle sans <code>domains</code> : il n'est jamais contraire ;
+  - un niveau inconnu : le classement ne change pas.</p>
+<p>Quand le niveau de l'épreuve est connu et qu'aucun modèle non contraire ne satisfait un
+  critère fédéral (<code>championship</code>, <code>domains</code>, <code>genders</code>, <code>entries</code>), le standard du contexte
+  passe en tête, comme sans en-tête fédéral. Niveau inconnu : cette règle ne s'applique pas.
+  Tous les modèles fédéraux du catalogue portent <code>I</code> ou <code>N</code>. Une épreuve régionale ou
+  départementale reçoit donc le standard, et le DT peut toujours choisir un modèle fédéral. De
+  même, une épreuve <code>N</code> déclasse les modèles FIE (<code>I</code>), et une épreuve <code>I</code> les modèles FFE
+  (<code>N</code>).</p>
 <p>Le classement se fait à l'intérieur de chaque groupe : les modèles fournis d'abord, puis les
   modèles personnels (ADR-0033, « Fournis puis personnels »). À score égal, l'ordre du catalogue
   décide. Sans en-tête fédéral, le premier modèle est le « standard » actuel (ADR-0033,
@@ -3221,7 +3285,10 @@ réécrit à sa place.)</em></p>
   connus pour l'origine d'une épreuve, sans être proposés ni appliqués. Une épreuve existante
   garde son <code>formulaOrigin</code>, et son badge ne change pas. <em>(Amendé le 2026-11-29 : remplace
   « Les modèles « bpm » ne changent pas. ».)</em></li>
-<li>Aucune migration de schéma.</li>
+<li>Une épreuve régionale importée d'un fichier BellePoule ou de l'extranet reçoit le standard en
+  tête, et non plus un modèle national ou FIE. <em>(Ajouté le 2026-12-11.)</em></li>
+<li>Aucune migration de schéma. <code>federal.level</code> est facultatif : une épreuve existante n'en a pas
+  besoin. <em>(Ajouté le 2026-12-11 : « <code>federal.level</code> est facultatif… ».)</em></li>
 <li><strong>Revue de saison</strong> : un nouveau fichier par saison. L'ancien reste lisible pour les épreuves
   qui le citent.</li>
 <li>Tests attendus :</li>
@@ -3230,6 +3297,23 @@ réécrit à sa place.)</em></p>
 <li><code>suggestTemplates</code> : critères, ordre, raisons ; sans en-tête, le standard actuel ;</li>
 <li><code>listFormulaTemplates</code> avec <code>federal</code> et <code>title</code> <em>(amendé le 2026-11-29 : remplace « avec
     <code>federal</code> »)</em> ; motif reconnu dans le titre ; titre sans en-tête fédéral : standard en tête ;</li>
+<li><code>competitionLevel</code> <em>(ajouté le 2026-12-11)</em> :<ul>
+<li>priorité <code>Domaine</code>, puis <code>Niveau</code>, puis titre ;</li>
+<li>chaque code GREG ;</li>
+<li>les motifs du titre, dont « Epreuve Régional(e) 3 … ER3 » et « Epreuve National(e) 3 » ;</li>
+<li><code>Niveau="X"</code> : le titre est lu ; <code>X</code> et titre sans motif, ou aucun indice : niveau
+  inconnu ;</li>
+</ul>
+</li>
+<li><code>suggestTemplates</code> avec un niveau <em>(ajouté le 2026-12-11)</em> :<ul>
+<li>en-tête du constat des Titans (<code>Niveau="L"</code>, <code>Championnat="FFE"</code>) : standard en tête, et
+  les modèles FFE et FIE gardés après lui ;</li>
+<li>épreuve <code>N</code> : modèles FIE après les modèles non contraires ;</li>
+<li>niveau inconnu : classement inchangé ;</li>
+</ul>
+</li>
+<li>lecture de <code>Niveau</code> dans <code>federal.level</code> par <code>parseCompetitionHeader</code> <em>(ajouté le
+    2026-12-11)</em> ;</li>
 <li>écran : proposition à l'import, raison et badge « À valider ».</li>
 </ul>
 
