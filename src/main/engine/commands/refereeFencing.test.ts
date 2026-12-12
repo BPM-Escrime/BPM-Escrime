@@ -200,15 +200,19 @@ d('tireur dans deux épreuves, arbitre qui tire (docs/adr/0071)', () => {
 
   it('motif fencing : servi en lecture, refusé à l’écriture (addDayUnavailability)', async () => {
     const { day, roux } = setup();
+    const window = {
+      dayId: day.id,
+      resource: 'referee',
+      dayRefereeId: roux.id,
+      start: `${DATE}T10:00:00.000Z`,
+      end: `${DATE}T11:00:00.000Z`,
+    };
+    // Témoin : la même fenêtre bornée passe avec un motif d'écriture
     await expect(
-      call('addDayUnavailability', {
-        dayId: day.id,
-        resource: 'referee',
-        dayRefereeId: roux.id,
-        start: null,
-        end: null,
-        reason: 'fencing',
-      })
+      call('addDayUnavailability', { ...window, reason: 'break' })
+    ).resolves.toMatchObject({ reason: 'break' });
+    await expect(
+      call('addDayUnavailability', { ...window, reason: 'fencing' })
     ).rejects.toMatchObject({ code: 'invalid_input' });
   });
 

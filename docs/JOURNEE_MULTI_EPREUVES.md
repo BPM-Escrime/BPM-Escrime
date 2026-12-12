@@ -74,7 +74,7 @@ Un arbitre absent toute la journée se retire de la journée. Les pauses se sais
 
 ### Arbitre qui tire, tireur inscrit dans deux épreuves
 
-Un arbitre peut tirer lui-même dans une épreuve de la journée. BPM le reconnaît seul : même licence, ou, sans licence, même nom, même prénom et même date de naissance. Pendant sa poule et les 20 minutes d'avant, il n'est pas compté par le planificateur ni proposé par l'affectation automatique. Choisi à la main, il déclenche un avertissement (« tire en Épée M17 à 13:30 »). Les mentions de présence affichent **Indisponible 13:10–14:30 (tire)**, échauffement compris. Au tableau, il reste disponible : une alerte rappelle qu'il peut encore tirer s'il est qualifié.
+Un arbitre peut tirer lui-même dans une épreuve de la journée. BPM le reconnaît seul par sa licence : la fiche d'un arbitre n'a pas de date de naissance, donc un arbitre sans licence n'est jamais relié à un tireur (un homonyme ne retire pas un arbitre). Entre deux épreuves, un tireur est reconnu par sa licence, ou, sans licence, par son nom, son prénom et sa date de naissance. Pendant sa poule et les 20 minutes d'avant, il n'est pas compté par le planificateur ni proposé par l'affectation automatique. Choisi à la main, il déclenche un avertissement (« tire en Épée M17 à 13:30 »). Les mentions de présence affichent **Indisponible 13:10–14:30 (tire)**, échauffement compris. Au tableau, il reste disponible : une alerte rappelle qu'il peut encore tirer s'il est qualifié.
 
 Un tireur inscrit dans deux épreuves du jour est reconnu par la même règle. Si ses poules se chevauchent, ou si sa poule tombe pendant le tableau de l'autre épreuve, la vue Plan de l'onglet Salle l'annonce. Le plan ne change pas : à vous de décaler une épreuve ou une poule.
 
