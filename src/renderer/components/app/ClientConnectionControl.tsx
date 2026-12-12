@@ -5,7 +5,7 @@
  * retour au poste seul, annoncé après rechargement.
  * Licensed under GPL-3.0
  */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link2, Unlink } from 'lucide-react';
 import { Button } from '../common/Button';
@@ -27,29 +27,39 @@ const CLOSED_FLAG = 'bpm_client_closed_by_server';
 /** Recharge l'écran : ses données changent de source (serveur ↔ poste) */
 const reloadScreen = () => window.location.reload();
 
-/** État de la connexion au poste serveur, suivi en direct */
-export function useClientConnection(): ClientState {
+/** État de la connexion ; `known` faux tant que le poste n'a pas répondu */
+interface TrackedClientState {
+  state: ClientState;
+  known: boolean;
+}
+
+/**
+ * État de la connexion au poste serveur, suivi en direct. `onChange` : avis de chaque
+ * changement (lu à l'avis, pas de réabonnement).
+ */
+function useTrackedClientState(onChange?: (s: ClientState) => void): TrackedClientState {
   const client = useBpmClient();
-  const [state, setState] = useState<ClientState>({ status: 'disconnected' });
+  const [tracked, setTracked] = useState<TrackedClientState>({
+    state: { status: 'disconnected' },
+    known: false,
+  });
+  const onChangeRef = useRef(onChange);
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  });
   useEffect(() => {
     let alive = true;
     client
       .query('getClientConnection', {})
-      .then(s => alive && setState(s))
-      .catch(() => undefined);
+      // Réponse vide (bouchon, transport absent) : poste seul
+      .then(s => alive && setTracked(t => ({ state: s ?? t.state, known: true })))
+      .catch(() => alive && setTracked(t => ({ ...t, known: true })));
     // Hors Electron (interface dans un navigateur), pas de transport : toujours poste seul
     let off: () => void = () => undefined;
     try {
       off = client.subscribe('onClientConnection', {}, s => {
-        setState(s);
-        if (s.status === 'disconnected' && s.closedByServer) {
-          try {
-            sessionStorage.setItem(CLOSED_FLAG, '1');
-          } catch {
-            /* stockage indisponible : pas d'annonce après rechargement */
-          }
-          reloadScreen();
-        }
+        setTracked({ state: s, known: true });
+        onChangeRef.current?.(s);
       });
     } catch {
       /* API indisponible : poste seul */
@@ -59,7 +69,31 @@ export function useClientConnection(): ClientState {
       off();
     };
   }, [client]);
-  return state;
+  return tracked;
+}
+
+/**
+ * Poste client connecté à un poste serveur (#2721) : les fonctions du poste (publication GREG /
+ * FTP…) s'exécuteraient sur la base locale, sans l'épreuve. `null` tant que l'état n'est pas
+ * connu : la publication automatique attend, pour ne rien envoyer au montage.
+ */
+export function useIsClientStation(): boolean | null {
+  const { state, known } = useTrackedClientState();
+  return known ? state.status !== 'disconnected' : null;
+}
+
+/** État de la connexion ; session fermée par le serveur : écran rechargé (en-tête seul) */
+export function useClientConnection(): ClientState {
+  return useTrackedClientState(s => {
+    if (s.status === 'disconnected' && s.closedByServer) {
+      try {
+        sessionStorage.setItem(CLOSED_FLAG, '1');
+      } catch {
+        /* stockage indisponible : pas d'annonce après rechargement */
+      }
+      reloadScreen();
+    }
+  }).state;
 }
 
 const hostOf = (url: string) => {

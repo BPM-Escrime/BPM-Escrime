@@ -225,4 +225,16 @@ describe('CompetitionHeader - publication GREG dans le menu (#2471)', () => {
     renderGreg(false);
     expect(screen.queryByRole('menuitemcheckbox')).toBeNull();
   });
+
+  it('poste client (#2721) : entrée inactive avec sa raison, OFF, clic sans effet', () => {
+    const onChange = vi.fn();
+    renderMenu({ gregAutoOn: true, onGregAutoChange: onChange, publishOnServerOnly: true });
+    const item = screen.getByRole('menuitemcheckbox');
+    expect(item).toHaveAttribute('aria-disabled', 'true');
+    expect(item).toHaveAttribute('aria-checked', 'false');
+    expect(item).toHaveTextContent('OFF');
+    expect(item).toHaveAccessibleDescription('client.publish_on_server');
+    fireEvent.click(item);
+    expect(onChange).not.toHaveBeenCalled();
+  });
 });

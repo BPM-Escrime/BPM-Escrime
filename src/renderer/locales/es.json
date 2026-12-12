@@ -5057,7 +5057,8 @@
     "reconnecting": "Conexión perdida, reconectando…",
     "disconnect": "Desconectarse del servidor",
     "closed_by_server": "Sesión cerrada por el puesto servidor: vuelta al puesto único",
-    "failed": "No se puede conectar: {{message}}"
+    "failed": "No se puede conectar: {{message}}",
+    "publish_on_server": "Publicación reservada al puesto servidor: publique desde el puesto que aloja la competición"
   },
   "apiError": {
     "invalid_credentials": "Usuario o contraseña incorrectos",

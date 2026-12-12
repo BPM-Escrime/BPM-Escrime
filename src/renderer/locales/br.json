@@ -5057,7 +5057,8 @@
     "reconnecting": "Kevreadur troc'het, adkevreañ…",
     "disconnect": "Digevreañ diouzh ar servijer",
     "closed_by_server": "Dalc'h serret gant ar post servijer : distro d'ar post e-unan",
-    "failed": "N'haller ket kevreañ : {{message}}"
+    "failed": "N'haller ket kevreañ : {{message}}",
+    "publish_on_server": "Embann miret evit ar post servijer : embannit eus ar post a zalc’h ar genstrivadeg"
   },
   "apiError": {
     "invalid_credentials": "Anv-implijer pe ger-tremen faos",

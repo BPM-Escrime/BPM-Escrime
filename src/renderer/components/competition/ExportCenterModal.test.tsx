@@ -6,8 +6,11 @@
 import '@testing-library/jest-dom';
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { Pool } from '../../../shared/types';
+import type { FinalResult } from '../../../shared/domain/tableau/tableauTypes';
+import { BpmClientProvider } from '../../api/BpmClientContext';
+import type { BpmClient } from '../../../shared/api/client';
 
 vi.mock('../../hooks/useTranslation', () => ({
   useTranslation: () => ({ t: (k: string) => k }),
@@ -45,5 +48,64 @@ describe('centre d’export : poules (docs/adr/0064)', () => {
     fireEvent.click(buttons[0]);
     expect(printPoolsPDF).toHaveBeenCalledTimes(1);
     expect(screen.queryByText('exportCenter.export_pdf')).toBeNull();
+  });
+});
+
+/** Client d'API minimal : état de la connexion au poste serveur */
+const clientWith = (status: 'disconnected' | 'connected') =>
+  ({
+    query: vi.fn(async () => ({ status })),
+    subscribe: vi.fn(() => () => undefined),
+  }) as unknown as BpmClient;
+
+const renderResults = (status: 'disconnected' | 'connected') => {
+  const exportResultsXML = vi.fn();
+  render(
+    <BpmClientProvider client={clientWith(status)}>
+      <ExportCenterModal
+        fencers={[]}
+        pools={[]}
+        overallRanking={[]}
+        finalResults={[{ rank: 1 } as unknown as FinalResult]}
+        tableauMatchesCount={0}
+        isLaserSabre={false}
+        onClose={vi.fn()}
+        exportFencersList={vi.fn()}
+        printPoolsPDF={vi.fn()}
+        exportRanking={vi.fn()}
+        exportRankingExcelCSV={vi.fn()}
+        exportResults={vi.fn()}
+        exportResultsHTML={vi.fn()}
+        exportResultsXML={exportResultsXML}
+        exportDetailedStats={vi.fn()}
+        onGoToTableau={vi.fn()}
+        onGoToResults={vi.fn()}
+      />
+    </BpmClientProvider>
+  );
+  return exportResultsXML;
+};
+
+describe('centre d’export : poste client (#2721)', () => {
+  it('poste seul : GREG publie, formulaire FTP présent', async () => {
+    const exportResultsXML = renderResults('disconnected');
+    const greg = screen.getByText('exportCenter.publish_greg').closest('button') as HTMLElement;
+    // État de connexion pas encore connu : inactif, rien ne part de la base locale
+    expect(greg).toHaveAttribute('aria-disabled', 'true');
+    await waitFor(() => expect(greg).not.toHaveAttribute('aria-disabled'));
+    expect(screen.getByText('exportCenter.ftp_publish')).toBeInTheDocument();
+    fireEvent.click(greg);
+    expect(exportResultsXML).toHaveBeenCalledWith([], expect.any(Array), [], 'greg');
+    expect(screen.queryByText('client.publish_on_server')).toBeNull();
+  });
+
+  it('poste client : GREG inactif avec sa raison, pas de formulaire FTP', async () => {
+    const exportResultsXML = renderResults('connected');
+    const greg = screen.getByText('exportCenter.publish_greg').closest('button') as HTMLElement;
+    await waitFor(() => expect(greg).toHaveAttribute('aria-disabled', 'true'));
+    fireEvent.click(greg);
+    expect(exportResultsXML).not.toHaveBeenCalled();
+    expect(screen.getAllByText('client.publish_on_server').length).toBeGreaterThan(0);
+    expect(screen.queryByText('exportCenter.ftp_publish')).toBeNull();
   });
 });

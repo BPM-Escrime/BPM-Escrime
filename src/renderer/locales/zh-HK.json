@@ -5057,7 +5057,8 @@
     "reconnecting": "連線中斷，正在重新連接…",
     "disconnect": "與伺服器斷開連接",
     "closed_by_server": "伺服器工作站已關閉工作階段：返回單機工作站",
-    "failed": "無法連接：{{message}}"
+    "failed": "無法連接：{{message}}",
+    "publish_on_server": "只限伺服器工作站發佈：請在存放比賽的工作站發佈"
   },
   "apiError": {
     "invalid_credentials": "登入名稱或密碼錯誤",

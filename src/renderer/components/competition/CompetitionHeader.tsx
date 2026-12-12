@@ -30,6 +30,7 @@ import { Phase } from '../../hooks/useCompetitionSession';
 import { categoryLabel, weaponLabel, genderLabel } from '../../../shared/utils/categoryLabel';
 import { formatDay, toBcp47 } from '../../../shared/utils/localeFormat';
 import type { PropertiesTab } from '../CompetitionPropertiesModal';
+import { ReasonButton } from '../common/ReasonButton';
 
 interface MatchProgress {
   done: number;
@@ -68,6 +69,8 @@ interface CompetitionHeaderProps {
   /** Publication GREG automatique (#1328), dans le menu d'actions (#2471) */
   gregAutoOn?: boolean;
   onGregAutoChange?: (on: boolean) => void;
+  /** Poste client : publication GREG grisée, réservée au poste serveur (#2721) */
+  publishOnServerOnly?: boolean;
 }
 
 const CompetitionHeaderComponent: React.FC<CompetitionHeaderProps> = ({
@@ -97,6 +100,7 @@ const CompetitionHeaderComponent: React.FC<CompetitionHeaderProps> = ({
   onOpenRemote,
   gregAutoOn,
   onGregAutoChange,
+  publishOnServerOnly,
 }) => {
   const storageKey = `bellepoule-header-expanded-${competition.id}`;
   const [expanded, setExpanded] = useState(() => {
@@ -372,11 +376,11 @@ const CompetitionHeaderComponent: React.FC<CompetitionHeaderProps> = ({
                         setShowExportCenter(true)
                       )}
                       {onGregAutoChange && (
-                        <button
-                          type="button"
+                        <ReasonButton
                           role="menuitemcheckbox"
                           tabIndex={-1}
-                          aria-checked={!!gregAutoOn}
+                          aria-checked={!!gregAutoOn && !publishOnServerOnly}
+                          disabledReason={publishOnServerOnly && t('client.publish_on_server')}
                           className="comp-header-dropdown-item"
                           onClick={() => {
                             onGregAutoChange(!gregAutoOn);
@@ -385,8 +389,8 @@ const CompetitionHeaderComponent: React.FC<CompetitionHeaderProps> = ({
                         >
                           <Globe size={14} aria-hidden="true" /> {t('exportCenter.greg_auto_title')}
                           {' · '}
-                          {gregAutoOn ? 'ON' : 'OFF'}
-                        </button>
+                          {gregAutoOn && !publishOnServerOnly ? 'ON' : 'OFF'}
+                        </ReasonButton>
                       )}
                     </>
                   )}
