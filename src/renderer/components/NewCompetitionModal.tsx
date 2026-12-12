@@ -596,6 +596,7 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
                 <FormulaCreationSection
                   weapon={weapon}
                   category={category}
+                  gender={gender}
                   formula={currentFormula()}
                   onChange={setPersonalFormula}
                   picker={{

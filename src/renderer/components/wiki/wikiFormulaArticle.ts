@@ -55,7 +55,7 @@ const COPY: Record<WikiLang, Copy> = {
       'team-entry':
         "Mode expert. Le binôme s'inscrit sous un nom d'équipe avec ses deux membres et un niveau. La catégorie de l'équipe est la moyenne des années de naissance. Répartition par niveau possible dans les poules.",
       'ranking-filters':
-        "Mode expert. Catégorie, sexe, niveau, HANDI : l'écran, le PDF et le CSV proposent un classement filtré, renuméroté depuis 1. C'est un affichage : le classement publié reste complet.",
+        "Mode expert ; épreuve mixte : le sexe est proposé même sans le mode expert. Catégorie, sexe, niveau, HANDI : l'écran, le PDF et le CSV proposent un classement filtré, renuméroté depuis 1. C'est un affichage : le classement publié reste complet.",
       expert:
         "Préférence du poste, éteinte par défaut. Elle ajoute : scission, Tour Quest, tableau arrêté, têtes de poule, ex aequo à la barre, réglages avancés des poules, entrée en équipes et filtres. Une formule qui en contient rallume le mode pour l'édition.",
       checks:
@@ -101,7 +101,7 @@ const COPY: Record<WikiLang, Copy> = {
       'team-entry':
         'Expert mode. A pair enters under a team name with its two members and a level. The team category is the average of the birth years. Pools can be distributed by level.',
       'ranking-filters':
-        'Expert mode. Category, gender, level, HANDI: the screen, PDF and CSV offer a filtered ranking, renumbered from 1. It is a display only: the published ranking stays complete.',
+        'Expert mode; for a mixed event, gender is offered even without expert mode. Category, gender, level, HANDI: the screen, PDF and CSV offer a filtered ranking, renumbered from 1. It is a display only: the published ranking stays complete.',
       expert:
         'A per-computer preference, off by default. It adds: split, Quest round, stopped bracket, pool heads, ties at the cut, advanced pool settings, team entry and filters. A formula that contains some turns the mode back on for the edit.',
       checks:
@@ -147,7 +147,7 @@ const COPY: Record<WikiLang, Copy> = {
       'team-entry':
         'Expertenmodus. Das Paar meldet sich unter einem Teamnamen mit seinen zwei Mitgliedern und einem Niveau. Die Teamkategorie ist der Durchschnitt der Geburtsjahre. Verteilung der Pools nach Niveau möglich.',
       'ranking-filters':
-        'Expertenmodus. Kategorie, Geschlecht, Niveau, HANDI: Bildschirm, PDF und CSV bieten eine gefilterte Rangliste, ab 1 neu nummeriert. Es ist nur eine Anzeige: Die veröffentlichte Rangliste bleibt vollständig.',
+        'Expertenmodus; bei einem gemischten Wettbewerb wird das Geschlecht auch ohne Expertenmodus angeboten. Kategorie, Geschlecht, Niveau, HANDI: Bildschirm, PDF und CSV bieten eine gefilterte Rangliste, ab 1 neu nummeriert. Es ist nur eine Anzeige: Die veröffentlichte Rangliste bleibt vollständig.',
       expert:
         'Einstellung dieses Rechners, standardmäßig aus. Sie ergänzt: Aufteilung, Quest-Runde, angehaltenes Tableau, Pool-Spitzen, Gleichstand an der Grenze, erweiterte Pool-Einstellungen, Teameintrag und Filter. Eine Formel, die davon enthält, schaltet den Modus für die Bearbeitung wieder ein.',
       checks:
@@ -193,7 +193,7 @@ const COPY: Record<WikiLang, Copy> = {
       'team-entry':
         'Modo experto. La pareja se inscribe con un nombre de equipo, sus dos miembros y un nivel. La categoría del equipo es la media de los años de nacimiento. Reparto por nivel posible en las poules.',
       'ranking-filters':
-        'Modo experto. Categoría, sexo, nivel, HANDI: la pantalla, el PDF y el CSV ofrecen una clasificación filtrada, renumerada desde 1. Es solo una vista: la clasificación publicada sigue completa.',
+        'Modo experto; en una prueba mixta, el sexo se ofrece también sin el modo experto. Categoría, sexo, nivel, HANDI: la pantalla, el PDF y el CSV ofrecen una clasificación filtrada, renumerada desde 1. Es solo una vista: la clasificación publicada sigue completa.',
       expert:
         'Preferencia de este equipo, desactivada por defecto. Añade: división, ronda Quest, cuadro detenido, cabezas de poule, empates en el corte, ajustes avanzados de las poules, inscripción por equipos y filtros. Una fórmula que los contenga reactiva el modo durante la edición.',
       checks:
@@ -238,7 +238,7 @@ const COPY: Record<WikiLang, Copy> = {
       'team-entry':
         '專家模式。雙人組合以隊名報名，附兩名成員及級別。隊伍組別為成員出生年份的平均值。可按級別分配小組。',
       'ranking-filters':
-        '專家模式。組別、性別、級別、HANDI：畫面、PDF 及 CSV 提供篩選後的排名，由 1 重新編號。這只是顯示方式：公布的排名仍然完整。',
+        '專家模式；混合賽事即使未開啟專家模式亦提供性別。組別、性別、級別、HANDI：畫面、PDF 及 CSV 提供篩選後的排名，由 1 重新編號。這只是顯示方式：公布的排名仍然完整。',
       expert:
         '此電腦的偏好設定，預設關閉。會額外顯示：分拆、Quest 回合、停止的淘汰賽表、小組頭名、臨界同分處理、進階小組設定、組隊報名及篩選。若賽制已包含這些項目，編輯期間會重新開啟專家模式。',
       checks:
@@ -284,7 +284,7 @@ const COPY: Record<WikiLang, Copy> = {
       'team-entry':
         'Mod arbennigour. An daou-ha-daou a enskriv dindan un anv skipailh gant e zaou ezel hag ul live. Rummad ar skipailh eo keidenn bloavezhioù ganedigezh an izili. Posubl eo bevaat ar poulloù dre live.',
       'ranking-filters':
-        'Mod arbennigour. Rummad, reizh, live, HANDI : an skramm, ar PDF hag ar CSV a ginnig ur renkadur sil, niverennet adalek 1. Diskwel hepken eo : ar renkadur embannet a chom klok.',
+        'Mod arbennigour ; evit un abadenn kemmesk e vez kinniget ar reizh zoken hep ar mod arbennigour. Rummad, reizh, live, HANDI : an skramm, ar PDF hag ar CSV a ginnig ur renkadur sil, niverennet adalek 1. Diskwel hepken eo : ar renkadur embannet a chom klok.',
       expert:
         "Dibaboù ar poste-mañ, lazhet dre ziouer. Ouzhpennañ a ra : rannadur, tro Quest, taolenn paouezet, pennoù poull, par d'ar bevenn, arventennoù araokaet ar poulloù, enskrivadur dre skipailhoù ha siloù. Ur formulenn o c'hrafe a adlugerniñ ar mod evit an embann.",
       checks:
@@ -330,7 +330,7 @@ const COPY: Record<WikiLang, Copy> = {
       'team-entry':
         'Mode expert. La parella s’inscriu amb un nom d’equip, els seus dos membres i un nivell. La categoria de l’equip és la mitjana dels anys de naixement. Repartiment per nivell possible a les poules.',
       'ranking-filters':
-        'Mode expert. Categoria, sexe, nivell, HANDI: la pantalla, el PDF i el CSV ofereixen una classificació filtrada, renumerada des d’1. És només una vista: la classificació publicada continua completa.',
+        'Mode expert; en una prova mixta, el sexe s’ofereix també sense el mode expert. Categoria, sexe, nivell, HANDI: la pantalla, el PDF i el CSV ofereixen una classificació filtrada, renumerada des d’1. És només una vista: la classificació publicada continua completa.',
       expert:
         'Preferència d’aquest equip, desactivada per defecte. Afegeix: divisió, ronda Quest, quadre aturat, caps de poule, empats al tall, ajustos avançats de les poules, inscripció per equips i filtres. Una fórmula que en contingui reactiva el mode durant l’edició.',
       checks:
