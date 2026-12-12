@@ -4418,10 +4418,18 @@
 <td><code>Tireur/@LicenceNat</code>, <code>@IdOrigine</code></td>
 <td>Licence, zéros initiaux conservés</td>
 </tr>
+<tr>
+<td><code>Tireur/@Statut</code></td>
+<td>Codes FIE / BellePoule : <code>Q</code> qualifié ou en lice (pointé compris), <code>N</code> non qualifié (éliminé), <code>A</code> abandon, <code>E</code> exclusion, <code>F</code> forfait ; absent pour un non pointé</td>
+</tr>
+<tr>
+<td><code>Tireur/@Presence</code></td>
+<td><code>1</code> pointé, <code>0</code> non pointé ou forfait à l'appel</td>
+</tr>
 </tbody>
 </table>
-<p>Individuel : <code>&lt;Tireurs&gt;</code>, <code>&lt;Equipes/&gt;</code>, <code>&lt;Arbitres&gt;</code>, puis <code>&lt;Phases&gt;</code> avec <code>&lt;Pointage/&gt;</code>, <code>&lt;TourDePoules&gt;</code> (<code>&lt;Poule&gt;</code> et ses <code>&lt;Match&gt;</code>), <code>&lt;PhaseDeTableaux&gt;</code> (<code>&lt;SuiteDeTableaux&gt;</code>, <code>&lt;Tableau&gt;</code>, <code>&lt;Match&gt;</code>) et <code>&lt;ClassementGeneral/&gt;</code>. Les matchs portent la piste, la date et l'heure quand elles sont connues, et les arbitres (<code>P</code> principal, <code>A</code> second). Un exempt n'a ni score ni statut.</p>
-<p>Équipes : <code>&lt;Equipes&gt;</code> (<code>&lt;Equipe ID Nom Nation Ligue Club Classement&gt;</code> contenant ses <code>&lt;Tireur&gt;</code>), puis <code>&lt;Arbitres&gt;</code>. Il est produit depuis la vue des équipes (boutons « XML (FFE) » et « Résultats FFF (.fff) »). Aucun tour de poules n'est écrit dans ce fichier.</p>
+<p>Individuel : <code>&lt;Tireurs&gt;</code> (avant tout classement : tous les inscrits, sans les tireurs passés dans une branche ; ensuite : le classement des poules), <code>&lt;Equipes/&gt;</code>, <code>&lt;Arbitres&gt;</code>, puis <code>&lt;Phases&gt;</code> avec <code>&lt;Pointage/&gt;</code>, <code>&lt;TourDePoules&gt;</code> (<code>&lt;Poule&gt;</code> et ses <code>&lt;Match&gt;</code>), <code>&lt;PhaseDeTableaux&gt;</code> (<code>&lt;SuiteDeTableaux&gt;</code>, <code>&lt;Tableau&gt;</code>, <code>&lt;Match&gt;</code>) et <code>&lt;ClassementGeneral/&gt;</code>. Les matchs portent la piste, la date et l'heure quand elles sont connues, et les arbitres (<code>P</code> principal, <code>A</code> second). Un exempt n'a ni score ni statut.</p>
+<p>Équipes : <code>&lt;Equipes&gt;</code> (<code>&lt;Equipe ID Nom Nation Ligue Club Classement&gt;</code> contenant ses <code>&lt;Tireur&gt;</code>), puis <code>&lt;Arbitres&gt;</code>. Toutes les équipes inscrites y figurent, <code>Classement</code> vide tant que le moteur ne les classe pas. Il est produit depuis la vue des équipes (boutons « XML (FFE) » et « Résultats FFF (.fff) ») et par le moteur (export XML, publication GREG et FTP) ; le moteur n'écrit <code>&lt;Phases&gt;</code> qu'une fois le tableau tiré. Aucun tour de poules n'est écrit dans ce fichier.</p>
 <h3 id="csv-et-json">CSV et JSON<a class="headerlink" href="#csv-et-json" title="Permanent link">&para;</a></h3>
 <p>Séparateur <code>;</code>, encodage UTF-8 sans BOM.</p>
 <table>
