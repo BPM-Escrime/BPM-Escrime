@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 91 | 944 |
+| `src/shared/utils/` | 91 | 945 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 9 |
@@ -120,9 +120,9 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 33 | 325 |
-| `src/main/` | 213 | 1986 |
+| `src/main/` | 213 | 1988 |
 | `src/renderer/services/` | 13 | 58 |
-| `src/renderer/hooks/` | 56 | 314 |
+| `src/renderer/hooks/` | 56 | 315 |
 | `src/renderer/components/` | 197 | 1272 |
 | E2E Playwright (`e2e/`) | 28 | 68 |
 | `src/remote/` | 68 | 523 |
@@ -134,12 +134,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 6 | 28 |
-| `src/shared/domain/` | 120 | 1542 |
+| `src/shared/domain/` | 120 | 1543 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **873** | **7342** |
+| **Total** | **873** | **7347** |
 
-Unitaires : 845 fichiers, 7274 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 845 fichiers, 7279 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1029,7 +1029,7 @@ Unitaires : 845 fichiers, 7274 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/multiFormatExport.test.ts</code> — 66 tests</summary>
+<summary><code>src/shared/utils/multiFormatExport.test.ts</code> — 67 tests</summary>
 
 - **exportRankingCSV**
   - includes header row
@@ -1046,6 +1046,9 @@ Unitaires : 845 fichiers, 7274 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - produces valid XML declaration
   - includes competition title
   - includes fencer data
+  - avant les poules : tous les inscrits dans \<Tireurs\>, comme BellePoule (#2719)
+  - sans liste d’appel fournie : \<Tireurs\> vide, jamais les inscrits bruts (ADR-0039)
+  - après les poules : seul le classement des poules, non classés exclus (ADR-0039)
   - date de naissance : jour enregistré, quel que soit le fuseau
   - escapes XML special chars in title
   - uses final rank from finalResults when available
@@ -1055,10 +1058,8 @@ Unitaires : 845 fichiers, 7274 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - inclut les exempts du 1er tour dans leurs cases (#1328)
   - includes elimination bracket when tableauMatches provided
   - publie les arbitres des poules et du tableau (#1328)
-  - maps ABANDONED to A
-  - maps EXCLUDED to X
-  - maps FORFAIT to F
-  - maps ELIMINATED to E
+  - statut %s écrit %s _(each)_
+  - forfait à l’appel (dns) : absent (#2719)
   - **carton noir (#1418)**
     - rang vide (NULL) pour le carton noir, les suivants remontent
     - poules seules : les ex aequo du classement des poules sont gardés (ADR-0043, F4d)
@@ -3943,9 +3944,11 @@ Unitaires : 845 fichiers, 7274 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/publishResults.test.ts</code> — 13 tests</summary>
+<summary><code>src/main/engine/commands/publishResults.test.ts</code> — 15 tests</summary>
 
 - construit le XML depuis la base et l’envoie avec les champs du formulaire
+- avant les poules : les inscrits partent dans \<Tireurs\> (#2719)
+- épreuve par équipes : \<Equipes\> et leurs tireurs, racine CompetitionParEquipes (#2719)
 - une adresse escrime-info.com saisie comme dépôt part vers GREG, sans identifiants
 - épreuve sans lieu : not\_publishable, rien n’est envoyé
 - échec du serveur : publication\_failed, message pour l’opérateur
@@ -7044,7 +7047,7 @@ Unitaires : 845 fichiers, 7274 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/useExport.test.tsx</code> — 13 tests</summary>
+<summary><code>src/renderer/hooks/useExport.test.tsx</code> — 14 tests</summary>
 
 - **exportFencersList**
   - écrit un contenu FFF et notifie le succès
@@ -7060,6 +7063,7 @@ Unitaires : 845 fichiers, 7274 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - **exportResultsXML (#2394, ADR-0021)**
   - enregistre le XML par la plateforme (contenu, nom suggéré) et notifie le succès
   - score cible du tableau (ScoreMax) et statut de forfait ; tableaux de classement conservés (#1957)
+  - avant tout classement : inscrits sans les tireurs passés dans une branche (ADR-0039, #2719)
   - annulation du dialogue (saveFile rend false) : pas de message de succès
 - **feuilles de poule : piste calculée sur tout le tour (docs/adr/0064)**
   - une poule imprimée seule garde la piste qu’elle a parmi les autres
@@ -12808,7 +12812,7 @@ Unitaires : 845 fichiers, 7274 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/formula/splitPlan.test.ts</code> — 13 tests</summary>
+<summary><code>src/shared/domain/formula/splitPlan.test.ts</code> — 14 tests</summary>
 
 - **planSplit par rang (ADR-0039)**
   - nombre : chaque branche prend son nombre, la dernière le reste ; rangs depuis 1
@@ -12823,6 +12827,8 @@ Unitaires : 845 fichiers, 7274 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - **classement de l’épreuve d’origine après la scission (Q6, Q5 amendée)**
   - rangs renumérotés, égalités gardées
   - les restants partis dans les filles ; éliminés du tableau, puis des poules
+- **liste d’appel de l’épreuve d’origine (ADR-0039, #2719)**
+  - sans les tireurs passés dans une branche ; sans scission, tous
 - **classement final de l’épreuve d’origine (ADR-0039, Q5 d’ADR-0037)**
   - sans les tireurs partis, puis éliminés du tableau arrêté avant ceux des poules
 - **simulation de la scission (éditeur de formule)**
