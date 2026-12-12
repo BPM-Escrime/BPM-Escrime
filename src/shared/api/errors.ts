@@ -140,6 +140,7 @@ export const ERRORS = {
   invalid_wave: e('rule', 'Vague invalide'),
   invalid_title: e('rule', 'Titre invalide'),
   invalid_date: e('rule', 'Date invalide'),
+  invalid_color: e('rule', 'Couleur invalide (attendu : #RRGGBB)'),
   invalid_name: e('rule', 'Nom invalide'),
   not_in_season: e('rule', 'Épreuve hors saison'),
   unknown_setting: e('rule', 'Réglage inconnu'),

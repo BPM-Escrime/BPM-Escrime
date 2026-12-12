@@ -184,6 +184,58 @@
   accent-color: var(--card-accent, #3b5bdb);
 }
 
+/* Couleur de l'épreuve : palette ou couleur libre (#2683) */
+.competition-color-field {
+  border: none;
+  padding: 0;
+  margin-inline: 0;
+}
+.competition-color-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.competition-color-swatch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 2px solid var(--color-border-input);
+  border-radius: 999px;
+  background: var(--swatch-color, #3b82f6);
+  color: #fff;
+  cursor: pointer;
+}
+.competition-color-swatch[aria-pressed='true'] {
+  border-color: var(--color-text);
+  box-shadow:
+    0 0 0 2px var(--color-bg, #fff),
+    0 0 0 4px var(--swatch-color, #3b82f6);
+}
+.competition-color-swatch:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+.competition-color-custom {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+.competition-color-input {
+  width: 2.25rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 1px solid var(--color-border-input);
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+}
+
 /* Couleur de l'arme sur la carte et les récentes (#2699) : seule dimension en couleur.
    Vert, orange et rouge restent libres pour l'état temporel (#2706). */
 .comp-weapon-E {

@@ -30,6 +30,8 @@ import { loadCompetition } from '../api/competitionMapping';
 import { useToast } from './Toast';
 import { ApiError } from '../../shared/api/client';
 import { isoDay, localToday } from '../../shared/utils/birthDate';
+import { CompetitionColorField } from './competition/CompetitionColorField';
+import { DEFAULT_COMPETITION_COLOR } from '../../shared/domain/competition/competitionColor';
 
 /** Onglet de la fenêtre, ouvert directement depuis le menu Actions du bandeau (#2541) */
 export type PropertiesTab = 'general' | 'formula' | 'refereeing';
@@ -56,6 +58,7 @@ const CompetitionPropertiesModal: React.FC<CompetitionPropertiesModalProps> = ({
   const [date, setDate] = useState(isoDay(competition.date) ?? localToday());
   const [location, setLocation] = useState(competition.location || '');
   const [organizer, setOrganizer] = useState(competition.organizer || '');
+  const [color, setColor] = useState(competition.color || DEFAULT_COMPETITION_COLOR);
   const [weapon, setWeapon] = useState<Weapon>(competition.weapon);
   const [gender, setGender] = useState<Gender>(competition.gender);
   const [category, setCategory] = useState<Category>(competition.category);
@@ -178,6 +181,7 @@ const CompetitionPropertiesModal: React.FC<CompetitionPropertiesModalProps> = ({
       date: new Date(date),
       location,
       organizer,
+      color,
       weapon,
       gender,
       category,
@@ -273,6 +277,7 @@ const CompetitionPropertiesModal: React.FC<CompetitionPropertiesModalProps> = ({
             onChange={e => setOrganizer(e.target.value)}
           />
         </div>
+        <CompetitionColorField id="competition-color" value={color} onChange={setColor} />
         <div className="form-group">
           <label htmlFor="greg-level">{t('properties.greg_level_label')}</label>
           <select

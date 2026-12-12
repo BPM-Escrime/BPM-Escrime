@@ -19,6 +19,8 @@ import { useFederalImport, type FederalCreationPayload } from '../hooks/useFeder
 import type { FederalNotice } from '../../shared/utils/fileParser/federalImport';
 import { TimeInput } from './common/TimeInput';
 import { PlaceSearchField } from './common/PlaceSearchField';
+import { CompetitionColorField } from './competition/CompetitionColorField';
+import { pickCompetitionColor } from '../../shared/domain/competition/competitionColor';
 import { useFormulaPreview } from '../hooks/useFormulaPreview';
 import { FormulaCreationSection } from './formula/FormulaCreationSection';
 import { formulaOf, flatSettingsOf, type FormulaV2 } from '../../shared/domain/formula/formulaV2';
@@ -52,6 +54,8 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
   const [gender, setGender] = useState<Gender>(Gender.MALE);
   const [category, setCategory] = useState<Category>(Category.SENIOR);
   const [location, setLocation] = useState('');
+  // Couleur tirée au hasard dans la palette, modifiable (#2683)
+  const [color, setColor] = useState(() => pickCompetitionColor(Math.random));
   // Horaires appel / scratch / début (HH:MM), lus dans le fichier ou saisis (#1938)
   const [checkInTime, setCheckInTime] = useState('');
   const [scratchTime, setScratchTime] = useState('');
@@ -281,6 +285,7 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
     gender,
     category,
     location,
+    color,
     organizer: propsDraft?.organizer ?? '',
     settings: propsDraft?.settings ?? initialSettings(),
   } as Competition;
@@ -289,6 +294,7 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
     if (updates.title !== undefined) setTitle(updates.title);
     if (updates.date) setDate(isoDay(updates.date) ?? date);
     if (updates.location !== undefined) setLocation(updates.location);
+    if (updates.color) setColor(updates.color);
     if (updates.weapon) setWeapon(updates.weapon);
     if (updates.gender !== undefined) setGender(updates.gender);
     if (updates.category) setCategory(updates.category);
@@ -326,28 +332,12 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
         category,
         location,
         ...(organizer ? { organizer } : {}),
-        color: getRandomColor(),
+        color,
         isTeamEvent,
         ...(settings ? { settings } : {}),
       },
       payload
     );
-  };
-
-  const getRandomColor = () => {
-    const colors = [
-      '#3B82F6',
-      '#10B981',
-      '#F59E0B',
-      '#EF4444',
-      '#8B5CF6',
-      '#EC4899',
-      '#06B6D4',
-      '#84CC16',
-      '#F97316',
-      '#6366F1',
-    ];
-    return colors[Math.floor(Math.random() * colors.length)];
   };
 
   const isCustom = weapon === Weapon.CUSTOM;
@@ -598,6 +588,8 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
                   disabled={locks.location}
                 />
               </div>
+
+              <CompetitionColorField id="new-competition-color" value={color} onChange={setColor} />
 
               {/* Nouvelle interface : formule repliée pour toutes les armes (#2013 D3) */}
               {formulaPreview && (

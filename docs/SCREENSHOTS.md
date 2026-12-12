@@ -50,7 +50,7 @@ Premier lancement : étapes clés, **Nouvelle compétition** ou **Ouvrir…** un
 
 ## Nouvelle compétition
 
-Départ depuis les fichiers de la fédération, titre, date, horaires (appel, scratch, début), arme, genre, catégorie, lieu, formule ; case **Compétition par équipes**.
+Départ depuis les fichiers de la fédération, titre, date, horaires (appel, scratch, début), arme, genre, catégorie, lieu, couleur, formule ; case **Compétition par équipes**.
 
 ![Nouvelle compétition](screenshots/02-nouvelle-competition.png)
 

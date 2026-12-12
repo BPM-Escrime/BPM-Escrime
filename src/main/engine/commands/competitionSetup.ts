@@ -42,6 +42,7 @@ import {
 } from '../../../shared/domain/teams/teamMatchRule';
 import { remarksMessage } from '../../../shared/domain/formula/formulaRemarks';
 import { teamFormatOf } from '../../../shared/domain/teams/relay';
+import { normalizeCompetitionColor } from '../../../shared/domain/competition/competitionColor';
 import {
   validateFormulaSettings,
   type FormulaIssue,
@@ -162,6 +163,7 @@ export interface CreateCompetitionInput {
 export function createCompetition(ctx: CommandContext, input: CreateCompetitionInput) {
   const date = new Date(input.date);
   if (Number.isNaN(date.getTime())) throw new CommandError('invalid_date', 'Date invalide');
+  const color = input.color ? colorOrThrow(input.color) : undefined;
   const patch = input.settings ?? {};
   assertNoSpecialMode(patch, undefined);
   // Arme sans défaut de création (undefined) : réglages de repli, la base exige les touches
@@ -239,7 +241,7 @@ export function createCompetition(ctx: CommandContext, input: CreateCompetitionI
     gender: input.gender,
     category: input.category,
     ...(input.location ? { location: input.location } : {}),
-    ...(input.color ? { color: input.color } : {}),
+    ...(color ? { color } : {}),
     isTeamEvent: !!input.isTeamEvent,
     settings,
   });
@@ -252,9 +254,17 @@ export interface CompetitionDetailsInput {
   date?: string;
   location?: string | null;
   organizer?: string | null;
+  color?: string;
 }
 
-/** Titre, date, lieu, organisateur : données sans règle */
+/** Couleur #RRGGBB normalisée, sinon invalid_color (#2683) */
+function colorOrThrow(value: string): string {
+  const color = normalizeCompetitionColor(value);
+  if (!color) throw new CommandError('invalid_color', 'Couleur invalide (attendu : #RRGGBB)');
+  return color;
+}
+
+/** Titre, date, lieu, organisateur, couleur : données sans règle */
 export function updateCompetitionDetails(
   ctx: CommandContext,
   input: { competitionId: string; details: CompetitionDetailsInput; dryRun?: boolean }
@@ -273,6 +283,7 @@ export function updateCompetitionDetails(
   }
   if (d.location !== undefined) patch.location = d.location ?? '';
   if (d.organizer !== undefined) patch.organizer = d.organizer ?? '';
+  if (d.color !== undefined) patch.color = colorOrThrow(d.color);
   const changed = Object.keys(patch);
   if (!input.dryRun && changed.length) {
     ctx.db.updateCompetition(comp.id, patch);

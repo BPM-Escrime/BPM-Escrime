@@ -666,7 +666,7 @@ export const contract = {
       gender: GenderEnum,
       category: CategoryEnum,
       location: Text.optional(),
-      color: z.string().max(20).optional(),
+      color: z.string().max(20).optional().describe('Couleur #RRGGBB'),
       isTeamEvent: z.boolean().optional(),
       templateId: TemplateId.optional(),
       settings: SettingsPatch.optional(),
@@ -678,7 +678,8 @@ export const contract = {
   }),
 
   updateCompetitionDetails: command({
-    description: 'Titre, date, lieu et organisateur d’une épreuve : données sans règle.',
+    description:
+      'Titre, date, lieu, organisateur et couleur (#RRGGBB : cartes de l’accueil, bandeau) d’une épreuve : données sans règle.',
     input: z.object({
       competitionId: CompetitionId,
       details: z.strictObject({
@@ -686,6 +687,7 @@ export const contract = {
         date: z.string().optional(),
         location: Text.nullable().optional(),
         organizer: Text.nullable().optional(),
+        color: z.string().max(20).optional().describe('Couleur #RRGGBB'),
       }),
       dryRun: DryRun,
       expectedRevision: ExpectedRevision,
