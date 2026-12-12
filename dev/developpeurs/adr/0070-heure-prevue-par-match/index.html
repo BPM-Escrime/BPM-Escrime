@@ -3029,8 +3029,9 @@
 <li>Nouvelle requête du contrat (<code>contractStation.ts</code>) : entrée <code>{ competitionId }</code>, sortie
   <code>{ dayId: string | null, now, matches: Record&lt;matchId, ISO&gt; }</code>. Nommage ADR-0008 (<code>get…</code>).</li>
 <li>Le moteur lit les mêmes faits que <code>getDayTimeline</code> pour la journée de l'épreuve (un seul
-  chemin de lecture, partagé), appelle le planificateur une fois, puis la règle du §1 pour
-  l'épreuve demandée.</li>
+  chemin de lecture, partagé), appelle le planificateur une fois (deux passes quand un arbitre
+  de la journée tire, <a href="../0071-tireur-deux-epreuves-arbitre-qui-tire/">ADR-0071</a> §4 : la seconde, seule servie, est la même que celle de
+  <code>getDayTimeline</code>), puis la règle du §1 pour l'épreuve demandée.</li>
 <li>Droit <code>station:admin</code> : <strong>jamais sur le réseau</strong> (<code>WS_READ_PERMISSIONS</code>), pas d'outil MCP
   (ADR-0022 : aucune exception nouvelle). Pas d'écriture, pas de journal, pas de migration.</li>
 <li>Épreuve inconnue : <code>competition_not_found</code>. Épreuve hors journée : <code>dayId</code> null, <code>matches</code> vide

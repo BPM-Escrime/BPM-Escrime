@@ -3105,7 +3105,10 @@
 <li><strong>Statut</strong> : Acceptée (validée par le mainteneur le 2026-12-11, avant le code : principes, schéma,
   contrat et outils MCP en écriture) ; revue du mainteneur à la PR de #2700, sans auto-merge.
   <em>(Amendé le 2026-12-11, avant le merge : requête <code>listRefereeAbsences</code>, réponse 6 ; d'où
-  « cinq opérations » dans les conséquences.)</em></li>
+  « cinq opérations » dans les conséquences.)</em>
+  <em>(Amendé le 2026-12-12, validé par le mainteneur après un premier contrôle ADR de #2701,
+  avant tout push : motif <code>fencing</code> en
+  lecture seule, §1 — <a href="../0071-tireur-deux-epreuves-arbitre-qui-tire/">ADR-0071</a>.)</em></li>
 <li><strong>Date</strong> : 2026-12-11</li>
 <li><strong>Tickets</strong> : #2700 ; prérequis de #1958, #2427, #2474, #2497, #2498 ; lié à #2535. S'appuie sur
   l'<a href="../0067-onglet-salle-etat-temporel-journee/">ADR-0067</a> (fin estimée) et
@@ -3134,6 +3137,9 @@
   <code>departure</code>. Au plus une de chaque par arbitre.</li>
 <li>Autres motifs : <code>break</code> (arbitre, heure fixe), <code>warmup</code>, <code>ceremony</code>, <code>reserved</code> (piste),
   <code>other</code>. Pas de texte libre : aucune donnée personnelle ni de santé (docs/RGPD_TECHNIQUE.md).</li>
+<li>Motif <code>fencing</code> (<em>amendement du 2026-12-12</em>, <a href="../0071-tireur-deux-epreuves-arbitre-qui-tire/">ADR-0071</a> §4) : arbitre qui tire, fenêtre
+  <strong>calculée</strong> à la lecture (<code>listRefereeAbsences</code>, affectation, planificateur), jamais écrite ;
+  refusé à l'écriture (<code>addDayUnavailability</code>).</li>
 <li>Heures : instants ISO 8601 en base et dans le contrat. L'écran saisit « HH:MM » sur la date de la
   journée, dans le fuseau du poste (<code>localTimeAt</code>, comme l'horaire annoncé). Une journée ne passe
   pas minuit.</li>

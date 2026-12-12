@@ -2987,7 +2987,11 @@
 <h1 id="adr-0069--vue--plan--de-longlet-salle--plan-de-la-journée-dans-getdaytimeline-charge-des-arbitres-par-arme-repos-réglable">ADR-0069 — Vue « Plan » de l'onglet Salle : plan de la journée dans <code>getDayTimeline</code>, charge des arbitres par arme, repos réglable<a class="headerlink" href="#adr-0069--vue--plan--de-longlet-salle--plan-de-la-journée-dans-getdaytimeline-charge-des-arbitres-par-arme-repos-réglable" title="Permanent link">&para;</a></h1>
 <ul>
 <li><strong>Statut</strong> : Acceptée (merge de la PR #2713 de #1958, 2026-12-12). Principes validés par le
-  mainteneur le 2026-12-12 (réponses ci-dessous), avant le code</li>
+  mainteneur le 2026-12-12 (réponses ci-dessous), avant le code.
+  <em>(Amendé le 2026-12-12, validé par le mainteneur après un premier contrôle ADR de #2701,
+  avant tout push : deux alertes de plus,
+  §2 ; la charge des arbitres déduit aussi les créneaux de poule des arbitres qui tirent, §3 ;
+  seconde passe du planificateur, Conséquences — <a href="../0071-tireur-deux-epreuves-arbitre-qui-tire/">ADR-0071</a>.)</em></li>
 <li><strong>Date</strong> : 2026-12-12</li>
 <li><strong>Tickets</strong> : #1958 (lots 2 et 3, partie écran) ; s'appuie sur
   l'<a href="../0067-onglet-salle-etat-temporel-journee/">ADR-0067</a> (onglet Salle, <code>getDayTimeline</code>,
@@ -3037,7 +3041,10 @@
 end, fixed }</code>, instants ISO ; les blocs réglés (durée nulle, dans le passé) ne sont pas servis ;</li>
 <li><code>events[]</code> : <code>{ competitionId, start, poolsEnd, tableauStart, finalAt, end }</code>, ISO ou null ;</li>
 <li><code>alerts[]</code> : <code>{ type: 'referees_short', competitionId, blockId, weapon, needed, available,
-from, to }</code> ou <code>{ type: 'no_strip', competitionId, blockId }</code> ;</li>
+from, to }</code> ou <code>{ type: 'no_strip', competitionId, blockId }</code>, ou <code>{ type: 'fencer_overlap', competitionId,
+otherCompetitionId, blockId, otherBlockId, name, certain, at }</code> et <code>{ type: 'referee_fencing',
+competitionId, blockId, name, certain, at }</code> ; <em>(Amendé le 2026-12-12, <a href="../0071-tireur-deux-epreuves-arbitre-qui-tire/">ADR-0071</a> §3-4 :
+    remplace « … ou <code>{ type: 'no_strip', competitionId, blockId }</code> ; ».)</em></li>
 <li><code>refereeLoad[]</code> (§3).</li>
 <li>Champ ajouté, rien de retiré ni de renommé : <code>getDayTimeline</code> garde son nom, sa permission
   <code>station:admin</code> et son outil MCP en lecture <code>get_day_timeline</code>, qui sert aussi le plan à
@@ -3059,7 +3066,10 @@ from, to }</code> ou <code>{ type: 'no_strip', competitionId, blockId }</code> ;
   chaque changement ; <code>available</code> null pour une arme sans arbitre déclaré (pas de limite, comme le
   planificateur). Un segment où <code>needed &gt; available</code> s'affiche en rouge, avec l'alerte.</li>
 <li>Règle pure dans <code>shared/domain/dayTimeline</code> (ADR-0002), à partir des blocs du plan, des
-  arbitres par arme et des absences ; aucun nouveau fait lu par le moteur.</li>
+  arbitres par arme et des absences, dont les créneaux de poule des arbitres qui tirent ; le
+  moteur lit pour cela les tireurs des épreuves et les licences des arbitres. <em>(Amendé le
+  2026-12-12, <a href="../0071-tireur-deux-epreuves-arbitre-qui-tire/">ADR-0071</a> §4 : remplace « …et des absences ; aucun nouveau fait lu par le
+  moteur. ».)</em></li>
 </ul>
 <h3 id="4-repos-entre-deux-tours--réglage-du-poste-réponse-4">4. Repos entre deux tours : réglage du poste (réponse 4)<a class="headerlink" href="#4-repos-entre-deux-tours--réglage-du-poste-réponse-4" title="Permanent link">&para;</a></h3>
 <ul>
@@ -3072,7 +3082,9 @@ from, to }</code> ou <code>{ type: 'no_strip', competitionId, blockId }</code> ;
 <h2 id="conséquences">Conséquences<a class="headerlink" href="#conséquences" title="Permanent link">&para;</a></h2>
 <ul>
 <li>La sortie de <code>getDayTimeline</code> grossit (quelques dizaines à quelques centaines de blocs par
-  journée) ; aucun calcul de plus : le plan était déjà calculé, puis jeté.</li>
+  journée) ; le plan était déjà calculé, puis jeté ; une seconde passe quand un arbitre de la
+  journée tire. <em>(Amendé le 2026-12-12, <a href="../0071-tireur-deux-epreuves-arbitre-qui-tire/">ADR-0071</a> §4 : remplace « aucun calcul de plus : le
+  plan était déjà calculé, puis jeté. ».)</em></li>
 <li>Un réglage du poste de plus (<code>dayRestMinutes</code>) : <code>contractStation.ts</code>, <code>appSettings.ts</code>,
   Paramètres → Salles, <code>docs/API_CONTRACT.md</code>, référence MCP (<code>npm run docs:mcp</code>).</li>
 <li>L'estimation reste approchée (ADR-0067 Conséquences) : un tour de poules, tableau de tout

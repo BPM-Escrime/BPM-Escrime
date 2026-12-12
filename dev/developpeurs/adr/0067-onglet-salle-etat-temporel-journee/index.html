@@ -3114,7 +3114,11 @@
 <h1 id="adr-0067--onglet--salle---état-temporel-des-épreuves-dune-journée-requête-getdaytimeline-pastille-rouge--blocage-">ADR-0067 — Onglet « Salle » : état temporel des épreuves d'une journée, requête <code>getDayTimeline</code>, pastille rouge « blocage »<a class="headerlink" href="#adr-0067--onglet--salle---état-temporel-des-épreuves-dune-journée-requête-getdaytimeline-pastille-rouge--blocage-" title="Permanent link">&para;</a></h1>
 <ul>
 <li><strong>Statut</strong> : Acceptée (merge de la PR #2709 de #2706, 2026-12-11). Principes validés par le
-  mainteneur le 2026-12-11 (réponses ci-dessous), avant le code</li>
+  mainteneur le 2026-12-11 (réponses ci-dessous), avant le code.
+  <em>(Amendé le 2026-12-12, validé par le mainteneur après un premier contrôle ADR de #2701,
+  avant tout push : nom court d'un tireur
+  ou d'un arbitre dans deux alertes du plan, §2 ; une ou deux passes du planificateur par
+  lecture, Conséquences — <a href="../0071-tireur-deux-epreuves-arbitre-qui-tire/">ADR-0071</a>.)</em></li>
 <li><strong>Date</strong> : 2026-12-11</li>
 <li><strong>Tickets</strong> : #2706 (première version) ; suite de #2699 ; réunit #1958, #2474, #2498, #2533 ;
   l'orange dépend de #2702 (plan publié). Amende l'<a href="../0061-fenetres-competition-detachees/">ADR-0061</a></li>
@@ -3151,9 +3155,12 @@
   inconnue : <code>event_day_not_found</code>.</li>
 <li>Outil MCP <code>get_day_timeline</code> en lecture : troisième exception à la règle « <code>station:admin</code>,
   pas d'outil MCP » de l'<a href="../0022-fonctions-du-poste-contrat/">ADR-0022</a>, après l'ADR-0033 et
-  l'<a href="../0035-durees-de-match-mcp/">ADR-0035</a>. Ni secret, ni donnée personnelle
-  (titres d'épreuves, heures, numéros de piste), ni effet externe ; il sert l'état de la salle
-  à l'agent (#1880). Liste des exceptions tenue par <code>wsLocalRefusal.test.ts</code>.</li>
+  l'<a href="../0035-durees-de-match-mcp/">ADR-0035</a>. Ni secret, ni effet externe ; il sert l'état de la
+  salle à l'agent (#1880). Données personnelles : seulement le nom court (« T. Roux ») d'un tireur
+  inscrit dans deux épreuves ou d'un arbitre qui tire, dans les alertes du plan (l'agent local lit déjà les tireurs par <code>list_fencers</code>) ; sinon titres d'épreuves, heures,
+  numéros de piste. <em>(Amendé le 2026-12-12, <a href="../0071-tireur-deux-epreuves-arbitre-qui-tire/">ADR-0071</a> §5 : remplace « Ni secret, ni donnée
+  personnelle (titres d'épreuves, heures, numéros de piste), ni effet externe ; il sert l'état
+  de la salle à l'agent (#1880). ».)</em> Liste des exceptions tenue par <code>wsLocalRefusal.test.ts</code>.</li>
 <li>Sortie : <code>{ day: { id, name, date }, now, blockedAlert, blockedMinutes, competitions[] }</code> ; par
   épreuve : identité (titre, arme, sexe, catégorie), <code>phase</code>, <code>matchesEntered</code>, <code>matchesTotal</code>
   (règle de l'ADR-0062), <code>announcedStart</code> (horaire <code>schedule</code> : début, sinon scratch, sinon appel ;
@@ -3231,8 +3238,11 @@
 <li>Un contrat de plus (<code>docs/API_CONTRACT.md</code>, référence MCP) ; deux réglages du poste.</li>
 <li>Le planificateur devient la seule estimation de la journée : la future vue Plan (#1958) et
   l'orange (#2702) le réutilisent.</li>
-<li>Coût : un planificateur par lecture (toutes les 5 s, onglet ouvert), sur les épreuves d'une
-  journée ; état projeté lu en mémoire quand la révision n'a pas changé.</li>
+<li>Coût : un planificateur par lecture (toutes les 5 s, onglet ouvert), deux passes quand un
+  arbitre de la journée tire (un seul résultat servi), sur les épreuves d'une journée ; état
+  projeté lu en mémoire quand la révision n'a pas changé. <em>(Amendé le 2026-12-12, <a href="../0071-tireur-deux-epreuves-arbitre-qui-tire/">ADR-0071</a> §4 :
+  remplace « Coût : un planificateur par lecture (toutes les 5 s, onglet ouvert), sur les
+  épreuves d'une journée ».)</em></li>
 <li>Estimation approchée : un seul tour de poules modélisé, tableau de tout l'effectif tant qu'il
   n'est pas construit, durées de référence (pas de mesure par match).</li>
 <li>Tests : domaine (<code>dayTimeline.test.ts</code> : entrée du planificateur, signaux, seuils, statut) ;
