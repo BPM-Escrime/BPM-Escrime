@@ -2,6 +2,8 @@
 /**
  * Onglet Salle, vue simple (#2706, docs/adr/0067) : une ligne par épreuve, pastille avec texte
  * (rouge « blocage » et ses motifs, grise « sans horaire », terminée), ouverture d'une épreuve.
+ * Vue Plan (#1958, docs/adr/0069) : sélecteur, tableau des épreuves, alertes, Gantt par piste,
+ * fenêtres des pistes, charge des arbitres par arme.
  */
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
@@ -56,6 +58,88 @@ const timeline: DayTimeline = {
       blocks: [],
     },
   ],
+  plan: {
+    restMinutes: 10,
+    // Pistes et fenêtres servies avec le plan, par la même requête (ADR-0067 §1, ADR-0069 §2)
+    stripCount: 3,
+    stripWindows: [
+      {
+        id: 'w1',
+        strip: 3,
+        start: '2026-12-12T09:00:00.000Z',
+        end: '2026-12-12T10:00:00.000Z',
+        reason: 'warmup',
+      },
+    ],
+    blocks: [
+      {
+        id: 'c1:pool:1',
+        competitionId: 'c1',
+        kind: 'pool',
+        index: 1,
+        matches: 21,
+        strips: [1],
+        start: '2026-12-12T09:00:00.000Z',
+        end: '2026-12-12T10:45:00.000Z',
+        fixed: true,
+      },
+      {
+        id: 'c1:T16',
+        competitionId: 'c1',
+        kind: 'tableau',
+        index: 16,
+        matches: 8,
+        strips: [1, 2],
+        start: '2026-12-12T11:00:00.000Z',
+        end: '2026-12-12T12:00:00.000Z',
+        fixed: false,
+      },
+    ],
+    events: [
+      {
+        competitionId: 'c1',
+        start: '2026-12-12T09:00:00.000Z',
+        poolsEnd: '2026-12-12T10:45:00.000Z',
+        tableauStart: '2026-12-12T11:00:00.000Z',
+        finalAt: '2026-12-12T14:40:00.000Z',
+        end: '2026-12-12T15:10:00.000Z',
+      },
+    ],
+    alerts: [
+      {
+        type: 'referees_short',
+        competitionId: 'c1',
+        blockId: 'c1:T16',
+        weapon: 'E',
+        needed: 2,
+        available: 1,
+        from: '2026-12-12T11:00:00.000Z',
+        to: '2026-12-12T12:00:00.000Z',
+      },
+      { type: 'no_strip', competitionId: 'c1', blockId: 'c1:pool:4' },
+    ],
+    refereeLoad: [
+      {
+        weapon: 'E',
+        from: '2026-12-12T09:00:00.000Z',
+        to: '2026-12-12T10:45:00.000Z',
+        needed: 1,
+        available: 1,
+      },
+      {
+        weapon: 'E',
+        from: '2026-12-12T11:00:00.000Z',
+        to: '2026-12-12T12:00:00.000Z',
+        needed: 2,
+        available: 1,
+      },
+    ],
+  },
+};
+
+const hm = (iso: string) => {
+  const d = new Date(iso);
+  return `${String(d.getHours()).padStart(2, '0')}\\D?${String(d.getMinutes()).padStart(2, '0')}`;
 };
 
 describe('DayRoomView', () => {
@@ -63,7 +147,9 @@ describe('DayRoomView', () => {
   beforeEach(() => {
     getTimeline = vi.fn().mockResolvedValue(timeline);
     (window as unknown as { electronAPI: unknown }).electronAPI = stationElectron({
-      eventDay: { getTimeline },
+      eventDay: {
+        getTimeline,
+      },
     });
   });
   afterEach(() => {
@@ -115,6 +201,104 @@ describe('DayRoomView', () => {
     getTimeline.mockRejectedValue(new Error('x'));
     render(<DayRoomView dayId="nope" onOpenCompetition={() => {}} />);
     expect(await screen.findByText('dayRoom.load_error')).toBeTruthy();
+  });
+
+  it('vue Plan (docs/adr/0069) : sélecteur, heures des phases, alertes en toutes lettres', async () => {
+    render(<DayRoomView dayId="d1" onOpenCompetition={() => {}} />);
+    const simple = await screen.findByRole('button', { name: 'dayRoom.view_simple' });
+    expect(simple.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'dayRoom.view_plan' }));
+    expect(
+      screen.getByRole('button', { name: 'dayRoom.view_plan' }).getAttribute('aria-pressed')
+    ).toBe('true');
+    const row = screen.getByRole('button', { name: 'Épée senior H' }).closest('tr') as HTMLElement;
+    const cells = row.querySelectorAll('td');
+    const p = timeline.plan.events[0];
+    expect(cells[1].textContent).toMatch(new RegExp(`${hm(p.start!)}–${hm(p.poolsEnd!)}`));
+    expect(cells[2].textContent).toMatch(new RegExp(`${hm(p.tableauStart!)}–${hm(p.end!)}`));
+    expect(cells[3].textContent).toMatch(new RegExp(`≈ ${hm(p.finalAt!)}`));
+    // Fin estimée : la même que la vue simple (une seule estimation, ADR-0069 §2)
+    expect(cells[4].textContent).toMatch(
+      new RegExp(`^${hm(timeline.competitions[0].estimatedEnd!)}$`)
+    );
+    const alerts = within(screen.getByRole('list', { name: 'dayRoom.plan_alerts' }));
+    expect(alerts.getByText(/dayRoom.plan_alert_referees/).textContent).toContain(
+      '"block":"dayRoom.plan_tableau {\\"n\\":16}"'
+    );
+    // Bloc non placé : nom lu dans son identifiant
+    expect(alerts.getByText(/dayRoom.plan_alert_no_strip/).textContent).toContain(
+      'dayRoom.plan_pool {\\"n\\":4}'
+    );
+  });
+
+  it('vue Plan : Gantt par piste, blocs commencés distingués, fenêtres grisées, charge des arbitres', async () => {
+    // Une seule requête : pistes et fenêtres viennent du plan (ADR-0067 §1, ADR-0069 §1-2)
+    const bridge = (window as unknown as { electronAPI: { api: { invoke: Function } } }).electronAPI
+      .api;
+    const invoke = vi.fn(bridge.invoke);
+    bridge.invoke = invoke;
+    const { container } = render(<DayRoomView dayId="d1" onOpenCompetition={() => {}} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'dayRoom.view_plan' }));
+    const gantt = screen.getByRole('img', { name: /dayRoom.plan_gantt_label/ });
+    // Une ligne par piste de la journée (3), même sans bloc
+    expect(
+      await within(gantt as unknown as HTMLElement).findByText(/dayRoom.plan_strip \{"n":3\}/)
+    ).toBeTruthy();
+    // Tour de tableau sur deux pistes : un rectangle par piste ; la poule commencée est figée
+    expect(gantt.querySelectorAll('.day-plan-block')).toHaveLength(3);
+    expect(gantt.querySelectorAll('.day-plan-block--fixed')).toHaveLength(1);
+    // Chaque bloc nomme son épreuve et sa poule n° ou son tableau de N (ADR-0069 §1)
+    const titles = [...gantt.querySelectorAll('.day-plan-block title')].map(n => n.textContent);
+    expect(titles[0]).toContain('"title":"Épée senior H"');
+    expect(titles[0]).toContain('dayRoom.plan_pool {\\"n\\":1}');
+    expect(titles[0]).toContain('dayRoom.plan_started');
+    expect(titles[1]).toContain('dayRoom.plan_tableau {\\"n\\":16}');
+    const shorts = [...gantt.querySelectorAll('.day-plan-block-text')].map(n => n.textContent);
+    expect(shorts).toEqual(expect.arrayContaining(['P1', 'T16']));
+    expect(gantt.querySelector('.day-plan-window title')?.textContent).toContain(
+      'eventDay.reason_warmup'
+    );
+    expect(gantt.querySelector('.day-plan-now')).not.toBeNull();
+    const load = screen.getByRole('img', { name: 'dayRoom.plan_load_label' });
+    expect(load.querySelectorAll('.day-plan-load')).toHaveLength(2);
+    expect(load.querySelectorAll('.day-plan-load--short')).toHaveLength(1);
+    expect(container.textContent).toContain('dayRoom.plan_legend {"rest":10}');
+    expect(new Set(invoke.mock.calls.map(c => c[0]))).toEqual(new Set(['getDayTimeline']));
+  });
+
+  it('vue Plan : tours commencés sans piste connue sur des lignes « piste inconnue »', async () => {
+    const started = (id: string, start: string, end: string) => ({
+      id,
+      competitionId: 'c1',
+      kind: 'tableau' as const,
+      index: 8,
+      matches: 4,
+      strips: [],
+      start,
+      end,
+      fixed: true,
+    });
+    getTimeline.mockResolvedValue({
+      ...timeline,
+      plan: {
+        ...timeline.plan,
+        blocks: [
+          ...timeline.plan.blocks,
+          // Deux blocs qui se chevauchent : deux lignes ; le troisième reprend la première
+          started('c1:T8', '2026-12-12T09:00:00.000Z', '2026-12-12T10:00:00.000Z'),
+          started('c2:T8', '2026-12-12T09:30:00.000Z', '2026-12-12T10:30:00.000Z'),
+          started('c3:T8', '2026-12-12T10:00:00.000Z', '2026-12-12T10:20:00.000Z'),
+        ],
+      },
+    });
+    render(<DayRoomView dayId="d1" onOpenCompetition={() => {}} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'dayRoom.view_plan' }));
+    const gantt = screen.getByRole('img', { name: /dayRoom.plan_gantt_label/ });
+    expect(
+      await within(gantt as unknown as HTMLElement).findAllByText('dayRoom.plan_strip_unknown')
+    ).toHaveLength(2);
+    // 3 blocs sur pistes (poule 1 ; tableau de 16 sur 1 et 2) + 3 sans piste
+    expect(gantt.querySelectorAll('.day-plan-block')).toHaveLength(6);
   });
 
   it('relue toutes les 5 s et au retour sur la fenêtre', async () => {

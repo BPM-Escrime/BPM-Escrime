@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /**
  * Paramètres → Salles et pistes → pastille rouge de l'onglet Salle (#2706, docs/adr/0067 §5) :
- * réglages `dayBlockedAlert` et `dayBlockedMinutes` (1–120) enregistrés par updateStationSettings.
+ * réglages `dayBlockedAlert` et `dayBlockedMinutes` (1–120) enregistrés par updateStationSettings ;
+ * repos entre deux tours `dayRestMinutes` (0–60, #1958, docs/adr/0069 §4).
  */
 import '@testing-library/jest-dom';
 import React from 'react';
@@ -41,12 +42,28 @@ describe('DayAlertSettingsSection', () => {
     renderSection();
     const toggle = screen.getByRole('checkbox');
     await waitFor(() => expect(toggle).toBeChecked());
-    expect(screen.getByRole('spinbutton')).toHaveValue(10);
+    expect(screen.getByLabelText('Seuil (minutes)')).toHaveValue(10);
+    expect(screen.getByLabelText('Repos entre deux tours (minutes)')).toHaveValue(10);
+  });
+
+  it('repos entre deux tours : 0 à 60 enregistré, hors bornes refusé, actif même alerte éteinte', async () => {
+    stored = { ...stored, dayBlockedAlert: false };
+    renderSection();
+    const rest = screen.getByLabelText('Repos entre deux tours (minutes)');
+    await waitFor(() => expect(rest).toBeEnabled());
+    fireEvent.change(rest, { target: { value: '0' } });
+    fireEvent.blur(rest);
+    await waitFor(() => expect(settings.update).toHaveBeenCalledWith({ dayRestMinutes: 0 }));
+    settings.update.mockClear();
+    fireEvent.change(rest, { target: { value: '61' } });
+    fireEvent.blur(rest);
+    await waitFor(() => expect(rest).toHaveValue(0));
+    expect(settings.update).not.toHaveBeenCalled();
   });
 
   it('seuil valide enregistré ; hors 1–120 refusé sans écriture', async () => {
     renderSection();
-    const minutes = screen.getByRole('spinbutton');
+    const minutes = screen.getByLabelText('Seuil (minutes)');
     await waitFor(() => expect(minutes).toBeEnabled());
     fireEvent.change(minutes, { target: { value: '15' } });
     fireEvent.blur(minutes);
@@ -64,6 +81,6 @@ describe('DayAlertSettingsSection', () => {
     await waitFor(() => expect(toggle).toBeChecked());
     fireEvent.click(toggle);
     await waitFor(() => expect(settings.update).toHaveBeenCalledWith({ dayBlockedAlert: false }));
-    await waitFor(() => expect(screen.getByRole('spinbutton')).toBeDisabled());
+    await waitFor(() => expect(screen.getByLabelText('Seuil (minutes)')).toBeDisabled());
   });
 });

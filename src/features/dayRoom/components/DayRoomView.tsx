@@ -1,12 +1,13 @@
 /**
- * BPM - Escrime - Onglet Salle d'une journée, vue simple (#2706, docs/adr/0067)
+ * BPM - Escrime - Onglet Salle d'une journée, vue simple (#2706, docs/adr/0067) ; vue Plan
+ * (#1958, docs/adr/0069) par le sélecteur « Simple · Plan »
  * Une ligne par épreuve : arme, phase et avancement, début annoncé, fin estimée, pastille.
  * Pastille avec icône et texte (RGAA) : rouge « blocage » avec ses motifs, grise « sans
  * horaire », « terminée ». Jamais de vert par défaut ; l'orange viendra avec le plan publié.
  * Lecture seule : un clic sur le titre ouvre l'épreuve.
  * Licensed under GPL-3.0
  */
-import React from 'react';
+import React, { useState } from 'react';
 import { CircleAlert, CircleCheck, Clock } from 'lucide-react';
 import type { DayTimelineBlock, DayTimelineRow } from '../../../shared/types/eventDay';
 import { categoryLabel } from '../../../shared/utils/categoryLabel';
@@ -14,6 +15,7 @@ import { formatDay, formatTime } from '../../../shared/utils/localeFormat';
 import { useTranslation } from '../../../renderer/hooks/useTranslation';
 import { CompetitionProgressLine } from '../../../renderer/components/CompetitionProgressLine';
 import { useDayTimeline } from '../hooks/useDayTimeline';
+import { DayPlanView } from './DayPlanView';
 
 const WEAPON_KEYS: Record<string, string> = {
   E: 'epee',
@@ -37,6 +39,7 @@ interface DayRoomViewProps {
 export const DayRoomView: React.FC<DayRoomViewProps> = ({ dayId, onOpenCompetition }) => {
   const { t } = useTranslation();
   const { timeline, error } = useDayTimeline(dayId);
+  const [view, setView] = useState<'simple' | 'plan'>('simple');
 
   if (!timeline) {
     return (
@@ -108,8 +111,23 @@ export const DayRoomView: React.FC<DayRoomViewProps> = ({ dayId, onOpenCompetiti
             : t('dayRoom.updated', { time: hhmm(timeline.now) })}
         </span>
       </header>
+      <div className="day-room-views" role="group" aria-label={t('dayRoom.view')}>
+        {(['simple', 'plan'] as const).map(v => (
+          <button
+            key={v}
+            type="button"
+            className={`day-room-view${view === v ? ' day-room-view--active' : ''}`}
+            aria-pressed={view === v}
+            onClick={() => setView(v)}
+          >
+            {t(`dayRoom.view_${v}`)}
+          </button>
+        ))}
+      </div>
       {!timeline.blockedAlert && <p className="day-room-hint">{t('dayRoom.alert_off')}</p>}
-      {timeline.competitions.length === 0 ? (
+      {view === 'plan' && timeline.competitions.length > 0 ? (
+        <DayPlanView timeline={timeline} onOpenCompetition={onOpenCompetition} />
+      ) : timeline.competitions.length === 0 ? (
         <p className="day-room-empty">{t('dayRoom.no_competition')}</p>
       ) : (
         <table className="day-room-table">
@@ -161,7 +179,7 @@ export const DayRoomView: React.FC<DayRoomViewProps> = ({ dayId, onOpenCompetiti
           </tbody>
         </table>
       )}
-      <p className="day-room-hint">{t('dayRoom.legend')}</p>
+      {view === 'simple' && <p className="day-room-hint">{t('dayRoom.legend')}</p>}
     </div>
   );
 };

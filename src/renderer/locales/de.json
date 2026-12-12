@@ -599,7 +599,9 @@
     "day_alert_hint": "Rot, wenn Fechter warten, ohne dass gefochten wird: Phase beendet ohne Fortsetzung, freie Bahn mit wartender Arbeit, aufgerufenes Gefecht nicht begonnen. Gilt für alle Arbeitsplätze dieser Datenbank.",
     "day_alert_enable": "Rote Markierung anzeigen",
     "day_alert_minutes": "Schwelle (Minuten)",
-    "day_alert_error": "Die Einstellung der roten Markierung konnte nicht gespeichert werden."
+    "day_alert_error": "Die Einstellung des Reiters Halle konnte nicht gespeichert werden.",
+    "day_rest_minutes": "Pause zwischen zwei Runden (Minuten)",
+    "day_rest_hint": "Mindestzeit zwischen zwei Runden desselben Turniers im Tagesplan (0 bis 60 Min., Standard 10)."
   },
   "shortcuts": {
     "category_actions": "Aktionen",
@@ -5199,6 +5201,34 @@
     "block_phase_settled": "Phase beendet, nächste seit {{n}} Min. nicht gestartet",
     "block_strip_idle": "Bahn {{strip}} frei, Arbeit wartet seit {{n}} Min.",
     "block_match_waiting": "Bahn {{strip}}: Gefecht aufgerufen, seit {{n}} Min. nicht begonnen",
-    "legend": "Rot: Fechter warten, ohne dass gefochten wird. Grau: kein angekündigtes Ende, keine Bewertung."
+    "legend": "Rot: Fechter warten, ohne dass gefochten wird. Grau: kein angekündigtes Ende, keine Bewertung.",
+    "view": "Ansicht",
+    "view_simple": "Einfach",
+    "view_plan": "Plan",
+    "plan_empty": "Nichts zu planen: keine Bahn oder kein laufendes oder anstehendes Turnier",
+    "plan_caption": "Geplante Zeiten der Turniere des Tages {{name}}",
+    "plan_col_pools": "Gruppen",
+    "plan_col_tableau": "Tableau",
+    "plan_col_final": "Finale",
+    "plan_pool": "Gruppe {{n}}",
+    "plan_tableau": "Tableau von {{n}}",
+    "plan_final": "Finale",
+    "plan_alerts": "Warnungen der Planung",
+    "plan_alert_referees": "{{from}}–{{to}} · {{title}}, {{block}}: {{needed}} Bahnen gewünscht, {{available}} freie Kampfrichter ({{weapon}})",
+    "plan_alert_no_strip": "{{title}}, {{block}}: keine Bahn erlaubt",
+    "plan_gantt": "Bahnen",
+    "plan_gantt_label": "Bahnplan des Tages {{name}}; die Tabelle oben gibt dieselben Zeiten an",
+    "plan_strip": "Bahn {{n}}",
+    "plan_strip_unknown": "Bahn ?",
+    "plan_block_title": "{{title}} · {{block}} · {{from}}–{{to}} · {{matches}} Gefechte",
+    "plan_started": "begonnen",
+    "plan_window": "Bahn {{strip}} nicht verfügbar {{from}}–{{to}}: {{reason}}",
+    "plan_now": "Jetzt: {{time}}",
+    "plan_load": "Kampfrichter pro Waffe",
+    "plan_load_label": "Benötigte und verfügbare Kampfrichter pro Waffe im Tagesverlauf",
+    "plan_load_ok": "{{weapon}} {{from}}–{{to}}: {{needed}} Kampfrichter benötigt, {{available}} verfügbar",
+    "plan_load_short": "{{weapon}} {{from}}–{{to}}: {{needed}} Kampfrichter benötigt, nur {{available}} verfügbar",
+    "plan_load_free": "{{weapon}} {{from}}–{{to}}: {{needed}} Kampfrichter benötigt, kein Kampfrichter für diese Waffe gemeldet",
+    "plan_legend": "Live nachgeführte Schätzung: dunkle Blöcke begonnen, helle anstehend, graue Bereiche nicht verfügbar. Pause zwischen zwei Runden: {{rest}} Min. (Einstellungen, Hallen)."
   }
 }

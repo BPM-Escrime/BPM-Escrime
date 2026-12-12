@@ -641,6 +641,10 @@ async function main() {
     await click('button:has-text("Onglet Salle")');
     await win.waitForTimeout(1500);
     await shot('39-onglet-salle');
+    // Vue Plan de l'onglet Salle (#1958, docs/adr/0069)
+    await click('.day-room-view:has-text("Plan")');
+    await win.waitForTimeout(1500);
+    await shot('40-salle-plan');
     await click('button[aria-label="Fermer l\'onglet Salle"]');
     await win.waitForTimeout(500);
     await click('button:has-text("Regrouper par journée")');

@@ -141,3 +141,20 @@ Le seuil (10 minutes par défaut) se règle dans **Paramètres → Salles → On
 Sur un poste à plusieurs écrans, le bouton **Détacher** de l'onglet Salle l'ouvre dans sa propre fenêtre. Dans cette fenêtre, un clic sur une épreuve l'ouvre dans la fenêtre principale. **Rattacher à la fenêtre principale** remet l'onglet à sa place. Si vous fermez la fenêtre détachée, l'onglet ne revient pas : rouvrez-le depuis la liste des compétitions.
 
 ![Onglet Salle d'une journée](screenshots/39-onglet-salle.png)
+
+#### La vue Plan
+
+Les boutons **Simple** et **Plan**, sous le titre de l'onglet, changent de vue. La vue Plan montre le plan de la journée calculé par le même planificateur que la fin estimée. Elle se recale toutes les 5 secondes sur l'avancement réel. Elle contient quatre parties :
+
+- un **tableau des épreuves** : heures prévues des poules (début et fin), du tableau (début et fin) et de la finale, puis la fin estimée ;
+- les **alertes** du planificateur, en toutes lettres : pistes voulues alors que trop peu d'arbitres de l'arme sont libres, poule ou tour sans aucune piste autorisée par les réservations ;
+- les **pistes** : une ligne par piste de la journée, un bloc par poule ou par tour de tableau. Les blocs foncés sont commencés, les clairs sont à venir. Les zones grises sont les indisponibilités prévues des pistes. Le trait rouge marque l'heure actuelle. Survolez un bloc pour voir l'épreuve, la poule ou le tour, les heures et le nombre de matchs ;
+- les **arbitres par arme** : sur chaque créneau, le nombre d'arbitres nécessaires (une piste occupée, un arbitre) et le nombre d'arbitres disponibles, absences prévues déduites. Un créneau en rouge manque d'arbitres.
+
+Le plan ne nomme pas les arbitres : il compte ceux de chaque arme. L'affectation reste celle de chaque épreuve.
+
+Le **repos entre deux tours** d'une même épreuve vaut 10 minutes par défaut. Il se règle de 0 à 60 minutes dans **Paramètres → Salles**, sous la pastille rouge, pour tous les postes de la même base. La fin estimée et le plan en tiennent compte.
+
+Les heures prévues ne sont pas encore affichées sur le kiosque, l'écran public ni les tablettes : elles viendront avec le plan publié de la journée.
+
+![Vue Plan de l'onglet Salle](screenshots/40-salle-plan.png)

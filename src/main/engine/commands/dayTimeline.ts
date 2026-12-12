@@ -7,13 +7,19 @@
  */
 import type { DatabaseManager } from '../../../database';
 import type { Competition } from '../../../shared/types';
-import type { DayTimeline, DayTimelineRow, StripRule } from '../../../shared/types/eventDay';
+import type {
+  DayTimeline,
+  DayTimelinePlan,
+  DayUnavailability,
+  DayTimelineRow,
+  StripRule,
+} from '../../../shared/types/eventDay';
 import {
   announcedStart,
   availabilityFactsOf,
   blockSignals,
   blockedThresholdMinutes,
-  estimatedEnds,
+  dayPlanOf,
   formulaFactsOf,
   isCompetitionDone,
   latestActivity,
@@ -22,12 +28,14 @@ import {
   observedFor,
   poolFactsOf,
   refereesByWeapon,
+  restMinutesOf,
   tableauFactsOf,
   timelineFencerCount,
   timelineStatus,
   trackFirstSeen,
   waitingKeys,
   type CompetitionFacts,
+  type DayPlanView,
   type PoolFact,
   type TableauRoundFact,
 } from '../../../shared/domain/dayTimeline/dayTimeline';
@@ -100,6 +108,7 @@ export function getDayTimeline(
   if (!day) throw new CommandError('event_day_not_found', 'Journée multi-épreuves introuvable');
   const blockedAlert = db.settings.getSetting('dayBlockedAlert') !== false;
   const blockedMinutes = blockedThresholdMinutes(db.settings.getSetting('dayBlockedMinutes'));
+  const restMinutes = restMinutesOf(db.settings.getSetting('dayRestMinutes'));
   let durations;
   try {
     durations = durationSources(db.settings.getSetting('matchDurations'));
@@ -154,7 +163,8 @@ export function getDayTimeline(
   const dayReferees = db.eventDays
     .listReferees(dayId)
     .map(r => ({ id: r.id, weapons: r.weapons ?? [] }));
-  const ends = estimatedEnds({
+  const windows = db.dayUnavailability.list(dayId);
+  const { ends, plan } = dayPlanOf({
     competitions: facts,
     stripCount: day.stripCount ?? 0,
     stripRules: db.stripRules.getStripRules(dayId) as Record<number, StripRule>,
@@ -162,8 +172,9 @@ export function getDayTimeline(
       dayReferees.map(r => r.weapons),
       dayWeapons
     ),
-    ...availabilityFactsOf(db.dayUnavailability.list(dayId), dayReferees, dayWeapons),
+    ...availabilityFactsOf(windows, dayReferees, dayWeapons),
     durations,
+    restMs: minutesToMs(restMinutes),
     now,
   });
 
@@ -217,6 +228,64 @@ export function getDayTimeline(
     blockedAlert,
     blockedMinutes,
     competitions,
+    plan: planView(plan, restMinutes, day.stripCount ?? 0, windows),
+  };
+}
+
+/** Plan servi par la requête : instants ISO, pistes et leurs fenêtres (docs/adr/0069 §2) */
+function planView(
+  plan: DayPlanView,
+  restMinutes: number,
+  stripCount: number,
+  windows: ReadonlyArray<DayUnavailability>
+): DayTimelinePlan {
+  const at = (t: number | null) => (t === null || !Number.isFinite(t) ? null : iso(t));
+  return {
+    restMinutes,
+    stripCount,
+    stripWindows: windows
+      .filter(w => w.resource === 'strip' && w.strip !== null)
+      .map(w => ({
+        id: w.id,
+        strip: w.strip as number,
+        start: w.start,
+        end: w.end,
+        reason: w.reason,
+      })),
+    blocks: plan.blocks.map(b => ({
+      id: b.id,
+      competitionId: b.eventId,
+      kind: b.kind,
+      index: b.index,
+      matches: b.matches,
+      strips: [...b.strips],
+      start: iso(b.start),
+      end: iso(b.end),
+      fixed: b.fixed,
+    })),
+    events: plan.events.map(e => ({
+      competitionId: e.eventId,
+      start: at(e.start),
+      poolsEnd: at(e.poolsEnd),
+      tableauStart: at(e.tableauStart),
+      finalAt: at(e.finalAt),
+      end: at(e.end),
+    })),
+    alerts: plan.alerts.map(a =>
+      a.type === 'referees_short'
+        ? {
+            type: a.type,
+            competitionId: a.eventId,
+            blockId: a.blockId,
+            weapon: a.weapon,
+            needed: a.needed,
+            available: a.available,
+            from: iso(a.from),
+            to: iso(a.to),
+          }
+        : { type: a.type, competitionId: a.eventId, blockId: a.blockId }
+    ),
+    refereeLoad: plan.refereeLoad.map(l => ({ ...l, from: iso(l.from), to: iso(l.to) })),
   };
 }
 

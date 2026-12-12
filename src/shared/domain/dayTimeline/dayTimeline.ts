@@ -13,10 +13,16 @@ import { isPoolMatchSettled } from '../pools/poolCompletion';
 import { countRoundProgress, type TableauBoutLike } from '../tableau/tableauBouts';
 import {
   DEFAULT_POOL_SIZE,
+  DEFAULT_REST_MS,
+  occupiedBy,
   planDay,
   tableauRounds,
   unitMs,
+  type DayPlan,
   type FixedBlock,
+  type PlannedBlock,
+  type PlannedEvent,
+  type PlannerAlert,
   type PlannerEvent,
   type PlannerInput,
   type RefereeAbsence,
@@ -29,6 +35,10 @@ const MIN = 60_000;
 export const DEFAULT_BLOCKED_MINUTES = 10;
 export const MIN_BLOCKED_MINUTES = 1;
 export const MAX_BLOCKED_MINUTES = 120;
+
+/** Repos entre deux tours d'une épreuve (minutes, réglage du poste `dayRestMinutes`, ADR-0069 §4) */
+export const DEFAULT_REST_MINUTES = DEFAULT_REST_MS / 60_000;
+export const MAX_REST_MINUTES = 60;
 
 // ── Faits lus par le moteur ──────────────────────────────────────────────────
 
@@ -93,6 +103,8 @@ export interface DayFacts {
   /** Absences datées des arbitres, par arme (docs/adr/0068) */
   refereeAbsences?: RefereeAbsence[];
   durations?: DurationSources;
+  /** Repos entre deux tours d'une épreuve (ms) ; défaut du planificateur */
+  restMs?: number;
   now: number;
 }
 
@@ -147,7 +159,13 @@ export function fixedBlocksOf(
     const strips = p.strip ? [p.strip] : [];
     if (p.total > 0 && p.entered >= p.total) fixed.push({ id, strips, start: past, end: past });
     else if (p.entered > 0)
-      fixed.push({ id, strips, start: now, end: now + (p.total - p.entered) * poolUnit });
+      fixed.push({
+        id,
+        strips,
+        start: now,
+        end: now + (p.total - p.entered) * poolUnit,
+        ...(strips.length === 0 ? { referees: 1 } : {}),
+      });
   });
   // Tableau construit : tours réglés figés dans le passé, tour commencé figé à partir de maintenant
   if (c.tableauFacts.length > 0) {
@@ -160,8 +178,16 @@ export function fixedBlocksOf(
       const remaining = fact.total - fact.entered;
       if (remaining <= 0) fixed.push({ id, strips: [], start: past, end: past });
       else if (fact.entered > 0) {
-        const waves = Math.ceil(remaining / Math.min(remaining, width));
-        fixed.push({ id, strips: [], start: now, end: now + waves * tableauUnit });
+        const occupied = Math.min(remaining, width);
+        const waves = Math.ceil(remaining / occupied);
+        // Pistes du tour non connues : il en occupe min(restants, pistes), autant d'arbitres
+        fixed.push({
+          id,
+          strips: [],
+          start: now,
+          end: now + waves * tableauUnit,
+          referees: occupied,
+        });
       }
     }
   }
@@ -186,20 +212,136 @@ export function plannerInputOf(day: DayFacts): PlannerInput {
     referees: day.referees,
     ...(day.refereeAbsences?.length ? { refereeAbsences: day.refereeAbsences } : {}),
     durations: day.durations,
+    ...(day.restMs !== undefined ? { restMs: day.restMs } : {}),
     fixed,
     now: day.now,
   };
 }
 
-/** Fin estimée de chaque épreuve (ms) ; null : terminée, par équipes, sans tireur ni piste */
-export function estimatedEnds(day: DayFacts): Map<string, number | null> {
-  const out = new Map<string, number | null>(day.competitions.map(c => [c.id, null]));
-  const input = plannerInputOf(day);
-  if (input.events.length === 0 || input.strips.length === 0) return out;
-  for (const e of planDay(input).events) {
-    if (e.end !== null && Number.isFinite(e.end)) out.set(e.eventId, Math.max(e.end, day.now));
+/** Segment de charge des arbitres d'une arme (docs/adr/0069 §3) */
+export interface RefereeLoadSegment {
+  weapon: string;
+  from: number;
+  to: number;
+  /** Pistes occupées par l'arme = arbitres nécessaires */
+  needed: number;
+  /** Arbitres de l'arme moins les absents ; null : arme sans arbitre déclaré (pas de limite) */
+  available: number | null;
+}
+
+/** Plan de la journée servi à la vue Plan (docs/adr/0069 §2) ; instants en ms */
+export interface DayPlanView {
+  restMs: number;
+  /** Blocs à venir ou commencés ; les blocs réglés (durée nulle) ne sont pas servis */
+  blocks: PlannedBlock[];
+  events: PlannedEvent[];
+  alerts: PlannerAlert[];
+  refereeLoad: RefereeLoadSegment[];
+}
+
+/**
+ * Charge des arbitres par arme : pour chaque créneau où l'arme occupe des pistes, arbitres
+ * nécessaires (une piste, un arbitre ; un tour commencé sans piste connue compte les pistes qu'il
+ * occupe, min(matchs restants, pistes), ADR-0067 §3)
+ * et disponibles (arbitres de l'arme moins les absences datées, ADR-0068). Segments contigus,
+ * fusionnés quand rien ne change.
+ */
+export function refereeLoadOf(
+  blocks: ReadonlyArray<PlannedBlock>,
+  weaponOf: ReadonlyMap<string, string>,
+  referees: Readonly<Record<string, number>> | undefined,
+  absences: ReadonlyArray<RefereeAbsence> = []
+): RefereeLoadSegment[] {
+  const byWeapon = new Map<string, PlannedBlock[]>();
+  for (const b of blocks) {
+    const w = weaponOf.get(b.eventId);
+    if (w === undefined || !(b.end > b.start)) continue;
+    byWeapon.set(w, [...(byWeapon.get(w) ?? []), b]);
+  }
+  const out: RefereeLoadSegment[] = [];
+  for (const [weapon, list] of [...byWeapon].sort((a, b) => a[0].localeCompare(b[0]))) {
+    const own = absences.filter(a => weaponCode(a.weapon) === weapon && a.end > a.start);
+    const cap = referees?.[weapon];
+    const cuts = new Set<number>();
+    for (const b of list) cuts.add(b.start).add(b.end);
+    const lo = Math.min(...list.map(b => b.start));
+    const hi = Math.max(...list.map(b => b.end));
+    for (const a of own) {
+      if (a.start > lo && a.start < hi) cuts.add(a.start);
+      if (a.end > lo && a.end < hi) cuts.add(a.end);
+    }
+    const times = [...cuts].sort((a, b) => a - b);
+    for (let i = 0; i + 1 < times.length; i++) {
+      const from = times[i];
+      const to = times[i + 1];
+      const needed = list
+        .filter(b => b.start < to && b.end > from)
+        .reduce((n, b) => n + occupiedBy(b), 0);
+      if (needed === 0) continue;
+      const away = own.filter(a => a.start < to && a.end > from).length;
+      const available = cap === undefined ? null : Math.max(0, cap - away);
+      const last = out[out.length - 1];
+      if (
+        last &&
+        last.weapon === weapon &&
+        last.to === from &&
+        last.needed === needed &&
+        last.available === available
+      )
+        last.to = to;
+      else out.push({ weapon, from, to, needed, available });
+    }
   }
   return out;
+}
+
+/**
+ * Plan de la journée et fin estimée de chaque épreuve, par un seul appel du planificateur
+ * (ADR-0067 §3, ADR-0069 §2). Fin : null pour une épreuve terminée, par équipes, sans tireur ni
+ * piste.
+ */
+export function dayPlanOf(day: DayFacts): { ends: Map<string, number | null>; plan: DayPlanView } {
+  const ends = new Map<string, number | null>(day.competitions.map(c => [c.id, null]));
+  const restMs = day.restMs ?? DEFAULT_REST_MS;
+  const input = plannerInputOf(day);
+  if (input.events.length === 0 || input.strips.length === 0)
+    return { ends, plan: { restMs, blocks: [], events: [], alerts: [], refereeLoad: [] } };
+  const plan: DayPlan = planDay(input);
+  // Une seule estimation (ADR-0069 §2) : la fin servie au plan est celle de la ligne, pas avant
+  // maintenant
+  const events = plan.events.map(e =>
+    e.end !== null && Number.isFinite(e.end) ? { ...e, end: Math.max(e.end, day.now) } : e
+  );
+  for (const e of events) {
+    if (e.end !== null && Number.isFinite(e.end)) ends.set(e.eventId, e.end);
+  }
+  const blocks = plan.blocks.filter(b => b.end > b.start);
+  const weaponOf = new Map(day.competitions.map(c => [c.id, weaponCode(c.weapon)]));
+  return {
+    ends,
+    plan: {
+      restMs,
+      blocks,
+      events,
+      alerts: plan.alerts,
+      refereeLoad: refereeLoadOf(blocks, weaponOf, day.referees, day.refereeAbsences),
+    },
+  };
+}
+
+/** Fin estimée de chaque épreuve (ms) ; null : terminée, par équipes, sans tireur ni piste */
+export function estimatedEnds(day: DayFacts): Map<string, number | null> {
+  return dayPlanOf(day).ends;
+}
+
+/** Repos valide du réglage du poste (minutes), défaut sinon */
+export function restMinutesOf(value: unknown): number {
+  return typeof value === 'number' &&
+    Number.isInteger(value) &&
+    value >= 0 &&
+    value <= MAX_REST_MINUTES
+    ? value
+    : DEFAULT_REST_MINUTES;
 }
 
 // ── Pastille ─────────────────────────────────────────────────────────────────

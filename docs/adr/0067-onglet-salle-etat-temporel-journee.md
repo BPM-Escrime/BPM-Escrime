@@ -1,7 +1,7 @@
 # ADR-0067 — Onglet « Salle » : état temporel des épreuves d'une journée, requête `getDayTimeline`, pastille rouge « blocage »
 
-- **Statut** : Proposée. Principes validés par le mainteneur le 2026-12-11 (réponses ci-dessous),
-  avant le code ; acceptée au merge de la PR de #2706 (revue du mainteneur, sans auto-merge)
+- **Statut** : Acceptée (merge de la PR #2709 de #2706, 2026-12-11). Principes validés par le
+  mainteneur le 2026-12-11 (réponses ci-dessous), avant le code
 - **Date** : 2026-12-11
 - **Tickets** : #2706 (première version) ; suite de #2699 ; réunit #1958, #2474, #2498, #2533 ;
   l'orange dépend de #2702 (plan publié). Amende l'[ADR-0061](0061-fenetres-competition-detachees.md)
