@@ -89,7 +89,12 @@ const renderResults = (status: 'disconnected' | 'connected') => {
 describe('centre d’export : poste client (#2721)', () => {
   it('poste seul : GREG publie, formulaire FTP présent', async () => {
     const exportResultsXML = renderResults('disconnected');
-    fireEvent.click(screen.getByText('exportCenter.publish_greg'));
+    const greg = screen.getByText('exportCenter.publish_greg').closest('button') as HTMLElement;
+    // État de connexion pas encore connu : inactif, rien ne part de la base locale
+    expect(greg).toHaveAttribute('aria-disabled', 'true');
+    await waitFor(() => expect(greg).not.toHaveAttribute('aria-disabled'));
+    expect(screen.getByText('exportCenter.ftp_publish')).toBeInTheDocument();
+    fireEvent.click(greg);
     expect(exportResultsXML).toHaveBeenCalledWith([], expect.any(Array), [], 'greg');
     expect(screen.queryByText('client.publish_on_server')).toBeNull();
   });
@@ -101,5 +106,6 @@ describe('centre d’export : poste client (#2721)', () => {
     fireEvent.click(greg);
     expect(exportResultsXML).not.toHaveBeenCalled();
     expect(screen.getAllByText('client.publish_on_server').length).toBeGreaterThan(0);
+    expect(screen.queryByText('exportCenter.ftp_publish')).toBeNull();
   });
 });

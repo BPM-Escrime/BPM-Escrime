@@ -71,8 +71,9 @@ const ExportCenterModal: React.FC<ExportCenterModalProps> = ({
   onExportCompetition,
 }) => {
   const { t } = useTranslation();
-  // Poste client : GREG et FTP partent du poste serveur, qui a l'épreuve (#2721)
-  const clientStation = useIsClientStation();
+  // Poste client : GREG et FTP partent du poste serveur, qui a l'épreuve (#2721) ; inactifs
+  // tant que l'état de connexion n'est pas connu (rien n'est envoyé de la base locale)
+  const clientStation = useIsClientStation() !== false;
   const serverOnly = clientStation ? t('client.publish_on_server') : undefined;
   return (
     <Modal

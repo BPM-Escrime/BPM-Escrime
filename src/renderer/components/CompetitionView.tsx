@@ -350,12 +350,13 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
 
   // Publication GREG auto : minuteur au niveau de la compétition, actif quel que soit
   // l'onglet ouvert ; le bouton ON/OFF reste dans « Saisie distante » (#1328)
-  // Poste client : publication du ressort du poste serveur, rien n'est envoyé (#2721)
+  // Poste client : publication du ressort du poste serveur, rien n'est envoyé (#2721) ;
+  // état de connexion pas encore connu : on attend
   const clientStation = useIsClientStation();
   const [gregAutoOn, setGregAutoOn] = useGregAutoPublish(
     () => void exportResultsXML(overallRanking, finalResults, pools, 'greg-auto'),
     competition.id,
-    !clientStation
+    clientStation === false
   );
 
   // Formule enregistrée sans tour de poules : le tableau suit l'appel (ADR-0037)
@@ -542,7 +543,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
         onOpenRemote={() => setCurrentPhase('remote')}
         gregAutoOn={gregAutoOn}
         onGregAutoChange={setGregAutoOn}
-        publishOnServerOnly={clientStation}
+        publishOnServerOnly={clientStation !== false}
       />
       <CompetitionNav
         competition={competition}
