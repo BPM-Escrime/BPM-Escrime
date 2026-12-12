@@ -7,7 +7,6 @@
 import { useState, useCallback, useMemo } from 'react';
 import { Pool, Fencer, MatchStatus, PoolRanking } from '../../shared/types';
 import { useToast } from '../components/Toast';
-import { mergeRoundRankings } from '../../shared/utils/poolRounds';
 import {
   applyFencerForfeit,
   applyScoreToPool,
@@ -19,18 +18,23 @@ import {
 } from '../../shared/utils/poolOrchestration';
 import { useTranslation } from './useTranslation';
 import { areAllPoolsComplete as allPoolsComplete } from '../../shared/domain/pools/poolCompletion';
+import { overallPoolRanking } from '../../shared/domain/pools/roundSeeding';
+import type { FormulaV2 } from '../../shared/domain/formula/formulaV2';
 
 interface UsePoolManagementProps {
   isLaserSabre: boolean;
   /** Score max des poules du tour `round` (1 = 1er), lu par phase dans la formule (ADR-0036) */
   poolMaxScoreFor: (round: number) => number;
   showToast: ReturnType<typeof useToast>['showToast'];
+  /** Formule enregistrée : classement de clôture de chaque tour, tour seul ou cumul (#2735) */
+  formula?: FormulaV2;
 }
 
 export const usePoolManagement = ({
   isLaserSabre,
   poolMaxScoreFor,
   showToast,
+  formula,
 }: UsePoolManagementProps) => {
   const { t } = useTranslation();
   const [pools, setPools] = useState<Pool[]>([]);
@@ -51,16 +55,17 @@ export const usePoolManagement = ({
     [isLaserSabre]
   );
 
-  // Classement multi-tours (#1051) : dernier tour, puis éliminés des tours précédents.
-  // Pas de cumul : chaque tour repart de zéro.
+  // Classement multi-tours (#1051) : clôture du dernier tour (tour seul ou cumul, #2735), puis
+  // éliminés des tours précédents ; même fonction que le moteur
   const computeOverallRankingAllRounds = useCallback(
-    (currentPools: Pool[], extraHistory?: Pool[][]) => {
-      const history = extraHistory ?? poolHistory;
-      const rounds = [...history, currentPools].filter(r => r.length > 0);
-      if (rounds.length <= 1) return computeOverallRanking(rounds[0] ?? []);
-      return mergeRoundRankings(rounds.map(r => computeOverallRanking(r)));
-    },
-    [poolHistory, computeOverallRanking]
+    (currentPools: Pool[], extraHistory?: Pool[][]) =>
+      overallPoolRanking({
+        formula,
+        current: currentPools,
+        history: extraHistory ?? poolHistory,
+        isLaserSabre,
+      }),
+    [poolHistory, formula, isLaserSabre]
   );
 
   // Classement global courant mémoïsé — recalculé seulement quand pools ou poolHistory change

@@ -37,6 +37,7 @@ function phaseNeedsExpert(p: FormulaPhaseV2): boolean {
     customTies(p.qualification) ||
     p.qualification.mode === 'pool_heads' ||
     p.seeding === 'cumulative' ||
+    p.ranking === 'cumulative' ||
     p.boutOrder === 'free' ||
     p.distribution === 'byLevel' ||
     isWavesOrder(p.boutOrder) ||

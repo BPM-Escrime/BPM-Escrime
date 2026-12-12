@@ -546,6 +546,23 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
                 <small className="u-hint">{t('formulaEditor.seeding_hint')}</small>
               </div>
             )}
+            {p.round > 0 && (
+              <div className="form-group">
+                <label htmlFor={`${id}-ranking`}>{t('formulaEditor.round_ranking')}</label>
+                <select
+                  id={`${id}-ranking`}
+                  className="form-input form-select"
+                  value={pool.ranking ?? 'round'}
+                  onChange={e =>
+                    set({ ranking: e.target.value === 'cumulative' ? 'cumulative' : undefined })
+                  }
+                >
+                  <option value="round">{t('formulaEditor.round_ranking_round')}</option>
+                  <option value="cumulative">{t('formulaEditor.round_ranking_cumulative')}</option>
+                </select>
+                <small className="u-hint">{t('formulaEditor.round_ranking_hint')}</small>
+              </div>
+            )}
             <div className="form-group">
               <label htmlFor={`${id}-order`}>{t('properties.bout_order')}</label>
               <select

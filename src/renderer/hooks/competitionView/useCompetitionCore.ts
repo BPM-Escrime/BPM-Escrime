@@ -283,7 +283,12 @@ export function useCompetitionCore(ctx: Ctx) {
     areAllPoolsComplete,
     handleFencerForfeit,
     syncFencersToPool,
-  } = usePoolManagement({ isLaserSabre, poolMaxScoreFor, showToast });
+  } = usePoolManagement({
+    isLaserSabre,
+    poolMaxScoreFor,
+    showToast,
+    formula: storedFormula,
+  });
   const poolMaxScore = poolMaxScoreFor(currentPoolRound);
   // Tour en vagues (ordre « waves » de la formule, docs/adr/0043)
   const isWaves = isWavesRound(competition.settings, currentPoolRound);

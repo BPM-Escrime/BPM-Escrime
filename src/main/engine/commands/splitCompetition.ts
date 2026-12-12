@@ -16,6 +16,7 @@
  * branches partent en compétitions filles (amendement du 2026-11-26 : pas de mélange).
  * Licensed under GPL-3.0
  */
+import { overallRankingOf } from './overallRanking';
 import {
   appliedBarragePatch,
   withdrawnFencerOf,
@@ -62,7 +63,6 @@ import { rankingAfterStage, tableauStagesOf } from '../../../shared/domain/table
 import { isPoolRoundFinished, isWavesOrder, poolWavesOf } from '../../../shared/domain/pools/waves';
 import { isTableauEligible } from '../../../shared/domain/fencers/fencerStatus';
 import { splitDaughterCategory } from '../../../shared/domain/fencers/fencerCategory';
-import { computeOverallRankingAllRoundsFor } from '../../../shared/utils/poolOrchestration';
 import { CommandError, type CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
 import { assertTies } from './ties';
@@ -152,7 +152,7 @@ function entryRanking(
       );
     }
     // Classement du tour (tous tours, comme l'écran), qualification du tour appliquée
-    const overall = computeOverallRankingAllRoundsFor(pools, history, isLaser(comp));
+    const overall = overallRankingOf(comp, pools, history);
     const q = prev.qualification;
     ranking = computeEffectiveTableauRanking(overall, pools, {
       poolWinnersOnly: q.mode === 'pool_winner',
@@ -171,7 +171,7 @@ function entryRanking(
       );
     }
     // Lignes : tours joués, dernier tour resté courant (closeTableauStage, ADR-0039)
-    const lines = computeOverallRankingAllRoundsFor(sessionPools(session), history, isLaser(comp));
+    const lines = overallRankingOf(comp, sessionPools(session), history);
     ranking = rankingAfterStage(lines, stage);
   }
   const fencers = new Map(ctx.db.getFencersByCompetition(comp.id).map(f => [f.id, f]));

@@ -112,6 +112,21 @@ describe('FormulaEditor (formule v2)', () => {
     expect(document.getElementById('pool-0-seeding')).toBeNull();
   });
 
+  it('classement du tour 2 par cumul : réglé sur le tour 2, retiré par « tour seul » (#2735)', () => {
+    render(<Harness weapon={Weapon.EPEE} />);
+    fireEvent.click(screen.getByTestId('formula-plus-1'));
+    fireEvent.click(screen.getByTestId('formula-add-pool-1'));
+    fireEvent.change(document.getElementById('pool-1-ranking')!, {
+      target: { value: 'cumulative' },
+    });
+    expect(phaseSettings(last!, { kind: 'pool', round: 1 }).ranking).toBe('cumulative');
+    fireEvent.change(document.getElementById('pool-1-ranking')!, { target: { value: 'round' } });
+    expect(phaseSettings(last!, { kind: 'pool', round: 1 }).ranking).toBeUndefined();
+    // Le tour 1 n'a pas de réglage de classement (rien à cumuler)
+    fireEvent.click(screen.getByTestId('formula-step-pool-0'));
+    expect(document.getElementById('pool-0-ranking')).toBeNull();
+  });
+
   it('retirer le tableau rend le « ＋ » de fin de frise', () => {
     render(<Harness weapon={Weapon.EPEE} />);
     fireEvent.click(screen.getByTestId('formula-remove-tableau'));

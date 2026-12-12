@@ -380,6 +380,55 @@ d('répartition du 3e tour : cumul des tours (Q4, ADR-0036, ADR-0042)', () => {
   });
 });
 
+d('classement de clôture du tour 2 par cumul des tours (#2735, ADR-0036)', () => {
+  /** Deux tours, le second classé par cumul ou non ; tour 1 à l'envers, tour 2 mélangé */
+  async function twoPlayed(ranking?: 'cumulative') {
+    const f = twoRounds();
+    let i = 0;
+    const formula: FormulaV2 = {
+      ...f,
+      phases: f.phases.map(p => (p.kind === 'pool' && i++ === 1 ? { ...p, ranking } : p)),
+    };
+    const comp = competition(formula, 12);
+    await call('generatePools', { competitionId: comp.id, poolCount: 2 });
+    await playPools(comp.id, true);
+    await call('closePoolRound', { competitionId: comp.id });
+    await call('generatePools', { competitionId: comp.id });
+    await playPools(comp.id, false, false, rank => (rank % 3) * 20 + rank);
+    const s = session(comp.id);
+    const history = s.poolHistory as Pool[][];
+    const current = s.pools as Pool[];
+    const order = db.getFencersByCompetition(comp.id).map(x => x.id);
+    const ids = (rows: PoolRanking[]) =>
+      [...rows]
+        .sort((a, b) => a.rank - b.rank || order.indexOf(a.fencer.id) - order.indexOf(b.fencer.id))
+        .map(r => r.fencer.id);
+    return {
+      comp,
+      overall: ids(s.overallRanking as PoolRanking[]),
+      lastOnly: ids(computeOverallRankingFor(current, false)),
+      cumulative: ids(cumulativeRanking(history, current, false)),
+    };
+  }
+
+  it('cumul : classement général et entrée au tableau sur tous les tours, éliminés du tour 1 derrière', async () => {
+    const { comp, overall, lastOnly, cumulative } = await twoPlayed('cumulative');
+    expect(cumulative).toHaveLength(6);
+    expect(cumulative).not.toEqual(lastOnly);
+    expect(overall.slice(0, 6)).toEqual(cumulative);
+    expect(overall).toHaveLength(12);
+    await call('generateTableau', { competitionId: comp.id });
+    const tableau = session(comp.id).tableauMatches as TableauMatch[];
+    const seedOne = tableau.find(m => m.seedA === 1 || m.seedB === 1)!;
+    expect((seedOne.seedA === 1 ? seedOne.fencerA : seedOne.fencerB)?.id).toBe(cumulative[0]);
+  });
+
+  it('défaut : classement du tour 2 seul (comportement actuel)', async () => {
+    const { overall, lastOnly } = await twoPlayed();
+    expect(overall.slice(0, 6)).toEqual(lastOnly);
+  });
+});
+
 d('tableau arrêté puis tour de poules (docs/adr/0037, 0042)', () => {
   /** 16 tireurs, tableau de 16 joué à l'envers (les 8 moins bien classés passent) */
   async function stopped() {

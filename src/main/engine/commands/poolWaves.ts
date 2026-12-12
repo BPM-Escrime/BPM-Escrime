@@ -7,9 +7,9 @@
  * spécial rapières est lue comme un tour en vagues, ADR-0043, F4e).
  * Licensed under GPL-3.0
  */
+import { overallRankingOf } from './overallRanking';
 import { isWavesRound } from '../../../shared/domain/formula/formulaV2';
 import { poolWavesOf, waveMatchIds } from '../../../shared/domain/pools/waves';
-import { computeOverallRankingAllRoundsFor } from '../../../shared/utils/poolOrchestration';
 import type { Competition } from '../../../shared/types';
 import { CommandError, type CommandContext } from './context';
 import { pushActiveWave } from './wavesRemote';
@@ -83,10 +83,10 @@ export function endPoolWaves(
       // Classement sur les matchs joués, comme à l'écran à l'arrêt des vagues
       ...(input.ended
         ? {
-            overallRanking: computeOverallRankingAllRoundsFor(
+            overallRanking: overallRankingOf(
+              comp,
               sessionPools(current),
-              sessionPoolHistory(current),
-              isLaser(comp)
+              sessionPoolHistory(current)
             ),
           }
         : {}),

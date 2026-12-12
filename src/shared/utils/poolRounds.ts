@@ -67,9 +67,10 @@ export function seedFencersFromRanking(
 }
 
 /**
- * Classement final multi-tours : classement du dernier tour, puis les éliminés
- * des tours précédents (du plus récent au plus ancien) dans l'ordre de leur tour.
- * Pas de cumul des matchs : chaque tour repart de zéro.
+ * Classement final multi-tours : classement de clôture du dernier tour, puis les éliminés
+ * des tours précédents (du plus récent au plus ancien) dans l'ordre de clôture de leur tour.
+ * Chaque classement reçu est celui de clôture de son tour : tour seul, ou cumul des tours
+ * si le tour est classé par cumul (`overallPoolRanking`, #2735).
  * Les éliminés d'un tour précédent sont marqués ELIMINATED (exclus du tableau).
  */
 export function mergeRoundRankings(roundRankings: PoolRanking[][]): PoolRanking[] {
