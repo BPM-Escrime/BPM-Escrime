@@ -6,6 +6,7 @@ import {
   allPoolsFileName,
 } from './poolPdf';
 import { buildDefaultTemplate } from '../../types/pdfTemplate.types';
+import { applyInkSaving, INK_SAVING_CSS } from '../inkSaving';
 import { MatchStatus, type Pool, type Fencer, type Match } from '../../types';
 
 const fencer = (id: string, lastName: string) =>
@@ -23,15 +24,57 @@ function makePool(): Pool {
   return { id: 'p1', number: 1, fencers: [a, b], matches: [match] } as unknown as Pool;
 }
 
+function finishedPool(): Pool {
+  const pool = makePool();
+  pool.matches[0] = {
+    ...pool.matches[0],
+    status: MatchStatus.FINISHED,
+    scoreA: { value: 5, isVictory: true },
+    scoreB: { value: 2, isVictory: false },
+  } as Match;
+  return pool;
+}
+
 describe('generatePoolHTML – options export (#932)', () => {
-  it('affiche les colonnes statistiques par défaut', () => {
-    const html = generatePoolHTML(makePool(), {});
-    expect(html).toContain('>V/M</th>');
+  it('feuille vierge sans choix du modèle : tireur, matrice et signature seulement (#2726)', () => {
+    for (const html of [
+      generatePoolHTML(makePool(), {}),
+      generatePoolHTML(makePool(), { visibleColumns: ['victories', 'rank'] }),
+    ]) {
+      expect(html).not.toContain('>V</th>');
+      expect(html).not.toContain('>Rg</th>');
+      expect(html).toContain('>Tireur</th>');
+      expect(html).toContain('>Signature</th>');
+    }
+  });
+
+  it('statistiques choisies dans le modèle laissées en blanc sur une feuille vierge (#2726)', () => {
+    const t = {
+      ...buildDefaultTemplate('pool'),
+      columns: [
+        { id: 'victories', visible: true, order: 0 },
+        { id: 'rank', visible: true, order: 10 },
+      ],
+    };
+    const html = generatePoolHTML(makePool(), {}, t);
+    expect(html).toContain('>V</th>');
     expect(html).toContain('>Rg</th>');
+    expect(html).toContain('<td class="stat-cell"></td>');
+    expect(html).toContain('<td class="rank-cell"></td>');
+  });
+
+  it('dès un match fini : statistiques de l’écran, toutes à défaut', () => {
+    const pool = finishedPool();
+    const html = generatePoolHTML(pool, { visibleColumns: ['victories', 'rank'] });
+    expect(html).toContain('<td class="stat-cell">1</td>');
+    expect(html).toContain('<td class="rank-cell">1</td>');
+    expect(html).not.toContain('>V/M</th>');
+    const all = generatePoolHTML(pool, {});
+    for (const h of ['V', 'V/M', 'TD', 'TR', 'Ind', 'Rg']) expect(all).toContain(`>${h}</th>`);
   });
 
   it('masque V, V/M, TD, TR, Ind et Rg avec hideStatColumns', () => {
-    const html = generatePoolHTML(makePool(), { hideStatColumns: true });
+    const html = generatePoolHTML(finishedPool(), { hideStatColumns: true });
     for (const h of ['V', 'V/M', 'TD', 'TR', 'Ind', 'Rg']) {
       expect(html).not.toContain(`>${h}</th>`);
     }
@@ -53,16 +96,28 @@ describe('generatePoolHTML – options export (#932)', () => {
   });
 });
 
-describe("generatePoolHTML – piste dans l'en-tête (#1653)", () => {
+const infoValue = (html: string, label: string) => {
+  const m = html.match(
+    new RegExp(
+      `<span class="pool-info-label">${label}</span><span class="pool-info-value">(.*?)</span></div>`
+    )
+  );
+  return m?.[1];
+};
+
+describe("generatePoolHTML – piste dans l'en-tête (#1653, #2726)", () => {
   it('affiche le numéro de piste sans saisie distante (pas de QR)', () => {
     const html = generatePoolHTML(makePool(), { stripNumber: 3 });
-    expect(html).toContain('doc-header-strip-qr');
-    expect(html).toContain('<span>Piste 3</span>');
+    expect(infoValue(html, 'Piste')).toBe('3');
     expect(html).not.toContain('alt="QR"');
   });
 
-  it("n'affiche aucun bloc piste sans numéro", () => {
-    expect(generatePoolHTML(makePool(), {})).not.toContain('class="doc-header-strip-qr"');
+  it('piste de la poule à défaut de celle des QR ; sinon ligne à remplir', () => {
+    const pool = { ...makePool(), strip: 5 } as Pool;
+    expect(infoValue(generatePoolHTML(pool, {}), 'Piste')).toBe('5');
+    expect(infoValue(generatePoolHTML(makePool(), {}), 'Piste')).toBe(
+      '<span class="pool-info-blank"></span>'
+    );
   });
 
   it('affiche le QR avec le numéro quand la saisie distante est active', () => {
@@ -70,14 +125,127 @@ describe("generatePoolHTML – piste dans l'en-tête (#1653)", () => {
       stripNumber: 7,
       stripQrDataUrl: 'data:image/png;base64,QR',
     });
-    expect(html).toContain('<img src="data:image/png;base64,QR" alt="QR" />');
-    expect(html).toContain('<span>Piste 7</span>');
+    expect(html).toContain('<img class="pool-info-qr" src="data:image/png;base64,QR" alt="QR" />');
+    expect(infoValue(html, 'Piste')).toBe('7');
+  });
+});
+
+describe('generatePoolHTML – en-tête de la feuille arbitre (#2726)', () => {
+  it('ni « Grille de poule » ni décompte des matchs joués', () => {
+    const html = generatePoolHTML(makePool(), { competitionName: 'Fleuret' });
+    expect(html).not.toContain('Grille de poule');
+    expect(html).not.toMatch(/matchs joués/);
+    expect(html).not.toContain('<strong>Matchs</strong>');
   });
 
-  it("centre le bloc piste dans la barre d'en-tête", () => {
-    const html = generatePoolHTML(makePool(), { stripNumber: 1 });
-    expect(html).toContain('.doc-header { position: relative; }');
-    expect(html).toContain('left: 50%;');
+  it('épreuve au centre, tour et poule dessous ; pas de bandeau en double', () => {
+    const html = generatePoolHTML(makePool(), { competitionName: 'Fleuret <M15>', round: 2 });
+    expect(html).toContain('<h1>Fleuret &lt;M15&gt;</h1>');
+    expect(html).toContain('<div class="subtitle">Tour 2 — Poule 1</div>');
+    expect(html).not.toContain('competition-name-section">');
+  });
+
+  it('sans épreuve : poule en titre', () => {
+    const html = generatePoolHTML(makePool(), {});
+    expect(html).toContain('<h1>Poule 1</h1>');
+    expect(html).not.toContain('<div class="subtitle">');
+  });
+
+  it('bandeau de l’épreuve si le modèle masque l’en-tête', () => {
+    const t = buildDefaultTemplate('pool');
+    t.elements = t.elements.map(e => (e.id === 'header' ? { ...e, visible: false } : e));
+    const html = generatePoolHTML(makePool(), { competitionName: 'Fleuret' }, t);
+    expect(html).toContain('<div class="competition-name-section">Fleuret</div>');
+  });
+
+  it('date et heure de la poule, arbitres un par ligne', () => {
+    const pool = {
+      ...makePool(),
+      startTime: new Date(2026, 11, 12, 9, 30),
+      referees: [
+        { id: 'r1', lastName: 'Durand', firstName: 'Ana' },
+        { id: 'r2', lastName: 'Leroy', firstName: 'Max' },
+      ],
+    } as unknown as Pool;
+    const html = generatePoolHTML(pool, {});
+    expect(infoValue(html, 'Date / Heure')).toMatch(/12 déc.* 2026 · 09:30/);
+    expect(html).toContain('<span class="pool-info-label">Arbitres</span>');
+    expect(html).toContain('<span class="pool-info-ref">DURAND Ana</span>');
+    expect(html).toContain('<span class="pool-info-ref">LEROY Max</span>');
+  });
+
+  it('sans date ni arbitre : lignes à remplir', () => {
+    const html = generatePoolHTML(makePool(), {});
+    expect(infoValue(html, 'Date / Heure')).toBe('<span class="pool-info-blank"></span>');
+    expect(infoValue(html, 'Arbitre')).toBe('<span class="pool-info-blank"></span>');
+  });
+});
+
+describe('generatePoolHTML – matchs à jouer (#2726)', () => {
+  const bouts = (html: string) => html.match(/<div class="bout">/g)?.length ?? 0;
+  const marks = (html: string) => html.match(/<span class="touch-mark">/g)?.length ?? 0;
+
+  it('M1 en gros, un tireur par ligne avec son numéro dans la poule', () => {
+    const html = generatePoolHTML(makePool(), {});
+    expect(bouts(html)).toBe(1);
+    expect(html).toContain('<div class="bout-num">M1</div>');
+    expect(html).toContain(
+      '<span class="bout-fencer-num">1</span><span class="bout-fencer-name">ALPHA X</span>'
+    );
+    expect(html).toContain(
+      '<span class="bout-fencer-num">2</span><span class="bout-fencer-name">BRAVO X</span>'
+    );
+  });
+
+  it('touches à cocher de 1 au score maximum de la poule', () => {
+    expect(marks(generatePoolHTML(makePool(), { maxScore: 5 }))).toBe(10);
+    expect(marks(generatePoolHTML(makePool(), { maxScore: 3 }))).toBe(6);
+    const pool = makePool();
+    pool.matches[0] = { ...pool.matches[0], maxScore: 4 } as Match;
+    expect(marks(generatePoolHTML(pool, {}))).toBe(8);
+    expect(generatePoolHTML(makePool(), { maxScore: 3 })).toContain(
+      '<span class="touch-mark">3</span>'
+    );
+  });
+
+  it('poule de 7 et plus : feuille resserrée pour tenir sur une page', () => {
+    const big = (n: number) => {
+      const fencers = Array.from({ length: n }, (_, i) => fencer(`f${i}`, `N${i}`));
+      const matches = [] as Match[];
+      for (let i = 0; i < n; i++)
+        for (let j = i + 1; j < n; j++)
+          matches.push({
+            id: `m${i}-${j}`,
+            fencerA: fencers[i],
+            fencerB: fencers[j],
+            status: MatchStatus.NOT_STARTED,
+          } as unknown as Match);
+      return { id: 'p', number: 1, fencers, matches } as unknown as Pool;
+    };
+    expect(generatePoolHTML(big(6), {})).toContain('<div class="pool-sheet">');
+    const html = generatePoolHTML(big(7), {});
+    expect(html).toContain('<div class="pool-sheet pool-sheet-dense">');
+    expect(html).toContain('bout-grid bout-grid-dense');
+    expect(html).toContain('score-grid score-grid-dense');
+  });
+
+  it('2 colonnes en portrait, 3 en paysage', () => {
+    expect(generatePoolHTML(makePool(), {})).toContain('<div class="bout-grid">');
+    expect(generatePoolHTML(makePool(), { landscape: true })).toContain(
+      '<div class="bout-grid bout-grid-landscape">'
+    );
+  });
+});
+
+describe("generatePoolHTML – économie d'encre (#2726)", () => {
+  it('diagonale grise et repères OCR noirs gardés ; numéro du tireur sans fond', () => {
+    const html = applyInkSaving(
+      generatePoolHTML(makePool(), { qrDataUrl: 'data:image/png;base64,AAAA' })
+    );
+    expect(html).toContain('<td class="diagonal ink-gray"></td>');
+    expect(html).toContain('class="ocr-corner ocr-tl ink-black"');
+    // Sélecteur de poids identifiant : l'emporte sur `.score-grid .num-cell { … !important }`
+    expect(INK_SAVING_CSS).toContain('*:not(#ink-saving)');
   });
 });
 

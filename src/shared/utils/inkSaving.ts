@@ -5,11 +5,17 @@
  * Licensed under GPL-3.0
  */
 
-/** CSS injecté : tout fond retiré (blanc), couleurs ramenées au noir, images en niveaux de gris */
+/**
+ * CSS injecté : tout fond retiré (blanc), couleurs ramenées au noir, images en niveaux de gris.
+ * `:not(#ink-saving)` donne au sélecteur le poids d'un identifiant : il l'emporte sur les fonds
+ * `!important` des feuilles (numéro du tireur et diagonale de la grille de poule, #2726).
+ * Exceptions, plus lourdes encore : `.ink-gray` (case à ne pas remplir, gris très clair) et
+ * `.ink-black` (repères de lecture OCR, noir plein).
+ */
 export const INK_SAVING_CSS = `
   /* Économie d'encre : fonds retirés, texte et traits en noir */
   html, body { background: #fff !important; }
-  *, *::before, *::after {
+  *:not(#ink-saving), *:not(#ink-saving)::before, *:not(#ink-saving)::after {
     background: transparent !important;
     background-image: none !important;
     box-shadow: none !important;
@@ -18,6 +24,8 @@ export const INK_SAVING_CSS = `
     border-color: #000 !important;
   }
   img, svg { filter: grayscale(100%) !important; }
+  .ink-gray:not(#ink-saving):not(#ink-saving) { background: #e5e5e5 !important; }
+  .ink-black:not(#ink-saving):not(#ink-saving) { background: #000 !important; }
 `;
 
 /** Marqueur du style injecté : évite une double application */

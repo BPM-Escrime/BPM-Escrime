@@ -115,3 +115,9 @@
   padding: 0.2rem 0.4rem;
   font-size: 0.8rem;
 }
+
+/* Colonne sans largeur (matrice des scores, #2726) : place réservée, flèches alignées */
+.pdf-template-editor-width-none {
+  width: 4.5rem;
+  flex-shrink: 0;
+}
