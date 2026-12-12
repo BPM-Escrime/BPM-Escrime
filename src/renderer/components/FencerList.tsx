@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import { Funnel, QrCode, ScanLine, Trash2 } from 'lucide-react';
+import { Funnel, Printer, QrCode, ScanLine, Trash2 } from 'lucide-react';
 import { SearchDialogButton } from './common/SearchDialogButton';
 import { Icon } from './common/Icon';
 // qrcode chargé à la demande (génération du QR uniquement à l'affichage)
@@ -55,6 +55,7 @@ const FencerListComponent: React.FC<FencerListProps> = (props: FencerListProps) 
     setExportMenuOpen,
     exportMenuOpen,
     handleExportPDF,
+    handlePrintAppel,
     handleExportFencers,
     handleExportFencersArchive,
     handleExportPhotos,
@@ -271,6 +272,14 @@ const FencerListComponent: React.FC<FencerListProps> = (props: FencerListProps) 
           )}
           {fencers.length > 0 && (
             <>
+              <Button
+                data-testid="print-appel"
+                icon={<Printer size={15} aria-hidden="true" />}
+                onClick={() => void handlePrintAppel()}
+                title={t('fencerList.print_appel_title')}
+              >
+                {t('fencerList.print_appel')}
+              </Button>
               <div ref={exportMenuRef} style={DROPDOWN_WRAP}>
                 <Button onClick={() => setExportMenuOpen(o => !o)} title={t('actions.export')}>
                   {t('fencerList.export_menu')}
@@ -281,7 +290,7 @@ const FencerListComponent: React.FC<FencerListProps> = (props: FencerListProps) 
                       variant="ghost"
                       style={MENU_ITEM}
                       onClick={() => {
-                        handleExportPDF();
+                        void handleExportPDF();
                         setExportMenuOpen(false);
                       }}
                     >

@@ -542,7 +542,8 @@
     "docType": {
       "pool": "Poelloù",
       "tableau": "Taolenn",
-      "ranking": "Renk"
+      "ranking": "Renk",
+      "appel": "Galv"
     },
     "customTitle": "Titl personelaet",
     "customTitlePlaceholder": "Lezel goullo evit titl emgefreek",
@@ -562,7 +563,8 @@
       "cards": "Kartennoù",
       "match-cards": "Kartennoù emgav",
       "ranking-table": "Taolenn renk",
-      "footer": "Troad-pajenn"
+      "footer": "Troad-pajenn",
+      "appel-table": "Roll ar glezeourien"
     },
     "reset": "Adderaouiñ",
     "exportJson": "Ezporzhiañ JSON",
@@ -1706,6 +1708,8 @@
     "reset_order": "↺ Adderaouekaat an urzh",
     "export_menu": "Ezporzhiañ ▾",
     "export_pdf_appel": "Ezporzhiañ PDF (galv)",
+    "print_appel": "Moullañ",
+    "print_appel_title": "Moullañ ar roll galv diskouezet (patrom « Galv »)",
     "export_txt": "Ezporzhiañ TXT",
     "export_fff": "Ezporzhiañ FFF",
     "export_bpf": "Ezporzhiañ kleizeidi + luc'hskeudennoù (.bpf)",

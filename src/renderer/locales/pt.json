@@ -542,7 +542,8 @@
     "docType": {
       "pool": "Poules",
       "tableau": "Quadro",
-      "ranking": "Classificação"
+      "ranking": "Classificação",
+      "appel": "Chamada"
     },
     "customTitle": "Título personalizado",
     "customTitlePlaceholder": "Deixe vazio para um título automático",
@@ -562,7 +563,8 @@
       "cards": "Cartões",
       "match-cards": "Cartões de combate",
       "ranking-table": "Tabela de classificação",
-      "footer": "Rodapé"
+      "footer": "Rodapé",
+      "appel-table": "Lista de esgrimistas"
     },
     "reset": "Repor",
     "exportJson": "Exportar JSON",
@@ -1706,6 +1708,8 @@
     "reset_order": "↺ Repor ordem",
     "export_menu": "Exportar ▾",
     "export_pdf_appel": "Exportar PDF (chamada)",
+    "print_appel": "Imprimir",
+    "print_appel_title": "Imprimir a lista de chamada apresentada (modelo «Chamada»)",
     "export_txt": "Exportar TXT",
     "export_fff": "Exportar FFF",
     "export_bpf": "Exportar esgrimistas + fotos (.bpf)",

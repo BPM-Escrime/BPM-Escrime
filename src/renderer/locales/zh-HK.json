@@ -542,7 +542,8 @@
     "docType": {
       "pool": "分組",
       "tableau": "淘汰賽",
-      "ranking": "排名"
+      "ranking": "排名",
+      "appel": "報到"
     },
     "customTitle": "自訂標題",
     "customTitlePlaceholder": "留空使用自動標題",
@@ -562,7 +563,8 @@
       "cards": "牌",
       "match-cards": "比賽卡片",
       "ranking-table": "排名表",
-      "footer": "頁尾"
+      "footer": "頁尾",
+      "appel-table": "劍手名單"
     },
     "reset": "重設",
     "exportJson": "匯出JSON",
@@ -1706,6 +1708,8 @@
     "reset_order": "↺ 重設次序",
     "export_menu": "匯出 ▾",
     "export_pdf_appel": "匯出 PDF（點名）",
+    "print_appel": "列印",
+    "print_appel_title": "列印目前顯示的點名表（「報到」範本）",
     "export_txt": "匯出 TXT",
     "export_fff": "匯出 FFF",
     "export_bpf": "匯出劍手＋相片（.bpf）",

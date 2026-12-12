@@ -28,6 +28,7 @@ import { usePlatform } from '../../platform/PlatformContext';
 import { DATA_FILE_FILTERS, openDataFile, saveDataFile, useFilesApi } from '../../api/filesApi';
 import { exportFileName } from '../../../shared/utils/fileNames';
 import { fileLabel } from '../../../shared/utils/pdfExport/fileLabels';
+import { usePdfTemplateStore } from '../../../features/pdfTemplates/hooks/usePdfTemplateStore';
 
 /** Colonnes masquées de la liste d'appel (#1504) */
 const HIDDEN_COLS_KEY = 'bellepoule-fencer-hidden-cols';
@@ -453,18 +454,51 @@ export function useFencerListState(ctx: Ctx) {
     onAppelStateChange?.(filteredFencers, visibleColIds);
   }, [filteredFencers, visibleColIds, onAppelStateChange]);
 
-  const handleExportPDF = async () => {
-    const { exportAppelToPDF } = await import('../../../shared/utils/pdfExport');
-    await exportAppelToPDF(
-      filteredFencers,
-      visibleCols.map(c => c.id),
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      teamLevels?.map(l => (DEFAULT_TEAM_LEVELS.includes(l) ? t(`teamEntry.level_${l}`) : l)),
-      ctx.competition?.title
+  // Feuille d'appel : modèle « Appel » et titre de l'épreuve en en-tête (#2718)
+  const appelTemplate = usePdfTemplateStore(s => s.templates.appel);
+  const appelSheetArgs = () => {
+    const levels = teamLevels?.map(l =>
+      DEFAULT_TEAM_LEVELS.includes(l) ? t(`teamEntry.level_${l}`) : l
     );
+    const logo = localStorage.getItem('bellepoule-logo') ?? undefined;
+    return { cols: visibleCols.map(c => c.id), levels, logo };
+  };
+
+  const handleExportPDF = async () => {
+    const { cols, levels, logo } = appelSheetArgs();
+    try {
+      const { exportAppelToPDF } = await import('../../../shared/utils/pdfExport');
+      await exportAppelToPDF(
+        filteredFencers,
+        cols,
+        undefined,
+        ctx.competition?.title,
+        logo,
+        appelTemplate,
+        levels,
+        ctx.competition?.title
+      );
+    } catch (e) {
+      showToast((e as Error).message, 'error');
+    }
+  };
+
+  // Impression directe, boîte d'impression intégrée avec aperçu (#2718)
+  const handlePrintAppel = async () => {
+    const { cols, levels, logo } = appelSheetArgs();
+    try {
+      const { printAppelHTML } = await import('../../../shared/utils/pdfExport');
+      await printAppelHTML(
+        filteredFencers,
+        cols,
+        ctx.competition?.title,
+        logo,
+        appelTemplate,
+        levels
+      );
+    } catch (e) {
+      showToast((e as Error).message, 'error');
+    }
   };
 
   return {
@@ -538,5 +572,6 @@ export function useFencerListState(ctx: Ctx) {
     visibleCols,
     colSpanTotal,
     handleExportPDF,
+    handlePrintAppel,
   };
 }
