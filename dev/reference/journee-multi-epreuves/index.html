@@ -3383,7 +3383,7 @@ Affiche :</p>
 <p>Rafraîchissement automatique toutes les 10 s.</p>
 <p>API : <code>GET /api/journee-status</code> → <code>{ day, strips, competitions }</code>.</p>
 <h2 id="planning-prévisionnel-1958">Planning prévisionnel (#1958)<a class="headerlink" href="#planning-prévisionnel-1958" title="Permanent link">&para;</a></h2>
-<p>Moteur pur <code>planDay</code> (<code>src/shared/domain/planning/dayPlanner.ts</code>), lot 1 : pas encore branché à l'écran.</p>
+<p>Moteur pur <code>planDay</code> (<code>src/shared/domain/planning/dayPlanner.ts</code>), lot 1. Branché par l'onglet Salle (<code>getDayTimeline</code>, <a href="../../developpeurs/adr/0067-onglet-salle-etat-temporel-journee/">ADR-0067</a>) : fin estimée, et vue Plan (<a href="../../developpeurs/adr/0069-vue-plan-salle-journee/">ADR-0069</a>) par le champ <code>plan</code> (pistes et leurs fenêtres, blocs, heures des phases, alertes, charge des arbitres par arme <code>refereeLoadOf</code>), calculés par un seul appel (<code>dayPlanOf</code>, <code>shared/domain/dayTimeline</code>). Repos entre deux tours : réglage du poste <code>dayRestMinutes</code> (0–60, défaut 10).</p>
 <ul>
 <li>Découpe chaque épreuve en blocs : une poule (une piste), un tour de tableau (1 à N pistes, exempts non comptés).</li>
 <li>Durée d'un bloc : matchs × (durée de référence ajustée + changement de piste), <code>matchDurations.ts</code> (#1965).</li>
@@ -3394,7 +3394,7 @@ Affiche :</p>
 <h2 id="pas-encore-fait">Pas encore fait<a class="headerlink" href="#pas-encore-fait" title="Permanent link">&para;</a></h2>
 <ul>
 <li>
-<p>Onglet Planning (tableau des épreuves, alertes, Gantt), heures prévues sur le kiosque, les tablettes et le MCP (#1958, lots 2 et 3).</p>
+<p>Heures prévues sur le kiosque, l'écran public, les tablettes et les convocations (#2702) ; Gantt par arbitre nommé (#2427).</p>
 </li>
 <li>
 <p>Pilotage de chaque épreuve depuis un poste différent : bail par épreuve, rôles DT d'épreuve et DT de la journée (#2456, ADR-0029). Livré : saisie et pointage depuis un poste client (compte <code>assistant</code>), l'orchestration reste au poste serveur.</p>
