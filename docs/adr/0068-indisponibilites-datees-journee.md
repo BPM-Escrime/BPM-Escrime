@@ -4,6 +4,9 @@
   contrat et outils MCP en écriture) ; revue du mainteneur à la PR de #2700, sans auto-merge.
   _(Amendé le 2026-12-11, avant le merge : requête `listRefereeAbsences`, réponse 6 ; d'où
   « cinq opérations » dans les conséquences.)_
+  _(Amendé le 2026-12-12, validé par le mainteneur après un premier contrôle ADR de #2701,
+  avant tout push : motif `fencing` en
+  lecture seule, §1 — [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md).)_
 - **Date** : 2026-12-11
 - **Tickets** : #2700 ; prérequis de #1958, #2427, #2474, #2497, #2498 ; lié à #2535. S'appuie sur
   l'[ADR-0067](0067-onglet-salle-etat-temporel-journee.md) (fin estimée) et
@@ -33,6 +36,9 @@
   `departure`. Au plus une de chaque par arbitre.
 - Autres motifs : `break` (arbitre, heure fixe), `warmup`, `ceremony`, `reserved` (piste),
   `other`. Pas de texte libre : aucune donnée personnelle ni de santé (docs/RGPD_TECHNIQUE.md).
+- Motif `fencing` (_amendement du 2026-12-12_, [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md) §4) : arbitre qui tire, fenêtre
+  **calculée** à la lecture (`listRefereeAbsences`, affectation, planificateur), jamais écrite ;
+  refusé à l'écriture (`addDayUnavailability`).
 - Heures : instants ISO 8601 en base et dans le contrat. L'écran saisit « HH:MM » sur la date de la
   journée, dans le fuseau du poste (`localTimeAt`, comme l'horaire annoncé). Une journée ne passe
   pas minuit.

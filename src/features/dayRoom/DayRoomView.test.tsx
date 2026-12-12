@@ -117,6 +117,35 @@ const timeline: DayTimeline = {
         to: '2026-12-12T12:00:00.000Z',
       },
       { type: 'no_strip', competitionId: 'c1', blockId: 'c1:pool:4' },
+      // Tireur commun, arbitre qui tire (docs/adr/0071)
+      {
+        type: 'fencer_overlap',
+        competitionId: 'c1',
+        otherCompetitionId: 'c2',
+        blockId: 'c1:pool:2',
+        otherBlockId: 'c2:T16',
+        name: 'T. Roux',
+        certain: true,
+        at: '2026-12-12T09:30:00.000Z',
+      },
+      {
+        type: 'fencer_overlap',
+        competitionId: 'c1',
+        otherCompetitionId: 'c2',
+        blockId: 'c1:T16',
+        otherBlockId: 'c2:pool:2',
+        name: 'A. Morel',
+        certain: false,
+        at: '2026-12-12T11:00:00.000Z',
+      },
+      {
+        type: 'referee_fencing',
+        competitionId: 'c1',
+        blockId: 'c1:pool:2',
+        name: 'L. Petit',
+        certain: true,
+        at: '2026-12-12T09:00:00.000Z',
+      },
     ],
     refereeLoad: [
       {
@@ -228,6 +257,15 @@ describe('DayRoomView', () => {
     // Bloc non placé : nom lu dans son identifiant
     expect(alerts.getByText(/dayRoom.plan_alert_no_strip/).textContent).toContain(
       'dayRoom.plan_pool {\\"n\\":4}'
+    );
+    // Tireur commun (certain ou selon la qualification), arbitre qui tire : nom, épreuve, heure
+    const fencer = alerts.getByText(/dayRoom.plan_alert_fencer /).textContent!;
+    expect(fencer).toContain('"name":"T. Roux"');
+    expect(fencer).toMatch(new RegExp(`"at":"${hm('2026-12-12T09:30:00.000Z')}"`));
+    expect(fencer).toContain('"otherBlock":"dayRoom.plan_tableau {\\"n\\":16}"');
+    expect(alerts.getByText(/dayRoom.plan_alert_fencer_maybe/).textContent).toContain('A. Morel');
+    expect(alerts.getByText(/dayRoom.plan_alert_referee_fencing /).textContent).toContain(
+      '"title":"Épée senior H"'
     );
   });
 

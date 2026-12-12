@@ -69,6 +69,23 @@ export const DayPlanView: React.FC<DayPlanViewProps> = ({ timeline, onOpenCompet
     const title = titleOf.get(a.competitionId) ?? '';
     if (a.type === 'no_strip')
       return t('dayRoom.plan_alert_no_strip', { title, block: blockLabel(a.blockId) });
+    // Tireur commun à deux épreuves, arbitre qui tire (docs/adr/0071)
+    if (a.type === 'fencer_overlap')
+      return t(a.certain ? 'dayRoom.plan_alert_fencer' : 'dayRoom.plan_alert_fencer_maybe', {
+        name: a.name,
+        title,
+        block: blockLabel(a.blockId),
+        other: titleOf.get(a.otherCompetitionId) ?? '',
+        otherBlock: blockLabel(a.otherBlockId),
+        at: hhmm(a.at),
+      });
+    if (a.type === 'referee_fencing')
+      return t(
+        a.certain
+          ? 'dayRoom.plan_alert_referee_fencing'
+          : 'dayRoom.plan_alert_referee_fencing_maybe',
+        { name: a.name, title, block: blockLabel(a.blockId), at: hhmm(a.at) }
+      );
     return t('dayRoom.plan_alert_referees', {
       from: hhmm(a.from),
       to: hhmm(a.to),
@@ -186,8 +203,8 @@ export const DayPlanView: React.FC<DayPlanViewProps> = ({ timeline, onOpenCompet
 
       {plan.alerts.length > 0 && (
         <ul className="day-plan-alerts" aria-label={t('dayRoom.plan_alerts')}>
-          {plan.alerts.map(a => (
-            <li key={`${a.type}-${a.blockId}`}>{alertText(a)}</li>
+          {plan.alerts.map((a, i) => (
+            <li key={`${a.type}-${a.blockId}-${i}`}>{alertText(a)}</li>
           ))}
         </ul>
       )}

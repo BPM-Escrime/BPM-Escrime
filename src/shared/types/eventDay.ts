@@ -45,7 +45,15 @@ export type DayUnavailabilityResource = 'referee' | 'strip';
 
 /** Motif d'une fenêtre : arrivée, départ, pause (arbitre) ; échauffement, cérémonie, réservation (piste) */
 export type DayUnavailabilityReason =
-  'arrival' | 'departure' | 'break' | 'warmup' | 'ceremony' | 'reserved' | 'other';
+  | 'arrival'
+  | 'departure'
+  | 'break'
+  | 'warmup'
+  | 'ceremony'
+  | 'reserved'
+  | 'other'
+  /** Arbitre qui tire : calculée à la lecture, jamais écrite (docs/adr/0071 §4) */
+  | 'fencing';
 
 /** Fenêtre d'indisponibilité [début, fin[ d'un arbitre du groupe ou d'une piste de la salle (docs/adr/0068) */
 export interface DayUnavailability {
@@ -249,7 +257,33 @@ export type DayPlanAlert =
       from: string;
       to: string;
     }
-  | { type: 'no_strip'; competitionId: string; blockId: string };
+  | { type: 'no_strip'; competitionId: string; blockId: string }
+  /** Tireur commun à deux épreuves, créneaux qui se chevauchent (docs/adr/0071 §3) */
+  | {
+      type: 'fencer_overlap';
+      /** Première épreuve des deux */
+      competitionId: string;
+      otherCompetitionId: string;
+      blockId: string;
+      otherBlockId: string;
+      /** « T. Roux » */
+      name: string;
+      /** Deux créneaux de poule ; sinon un créneau de tableau (qualification incertaine) */
+      certain: boolean;
+      at: string;
+    }
+  /** Arbitre qui tire dans une épreuve de la journée (docs/adr/0071 §4) */
+  | {
+      type: 'referee_fencing';
+      /** Épreuve où il tire */
+      competitionId: string;
+      blockId: string;
+      name: string;
+      /** Poule : retiré de l'arbitrage ; tableau : alerte souple */
+      certain: boolean;
+      /** Début de son créneau de tireur */
+      at: string;
+    };
 
 /** Charge des arbitres d'une arme sur un créneau (docs/adr/0069 §3) */
 export interface DayRefereeLoad {

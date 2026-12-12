@@ -1,7 +1,11 @@
 # ADR-0067 — Onglet « Salle » : état temporel des épreuves d'une journée, requête `getDayTimeline`, pastille rouge « blocage »
 
 - **Statut** : Acceptée (merge de la PR #2709 de #2706, 2026-12-11). Principes validés par le
-  mainteneur le 2026-12-11 (réponses ci-dessous), avant le code
+  mainteneur le 2026-12-11 (réponses ci-dessous), avant le code.
+  _(Amendé le 2026-12-12, validé par le mainteneur après un premier contrôle ADR de #2701,
+  avant tout push : nom court d'un tireur
+  ou d'un arbitre dans deux alertes du plan, §2 ; une ou deux passes du planificateur par
+  lecture, Conséquences — [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md).)_
 - **Date** : 2026-12-11
 - **Tickets** : #2706 (première version) ; suite de #2699 ; réunit #1958, #2474, #2498, #2533 ;
   l'orange dépend de #2702 (plan publié). Amende l'[ADR-0061](0061-fenetres-competition-detachees.md)
@@ -39,9 +43,12 @@
   inconnue : `event_day_not_found`.
 - Outil MCP `get_day_timeline` en lecture : troisième exception à la règle « `station:admin`,
   pas d'outil MCP » de l'[ADR-0022](0022-fonctions-du-poste-contrat.md), après l'ADR-0033 et
-  l'[ADR-0035](0035-durees-de-match-mcp.md). Ni secret, ni donnée personnelle
-  (titres d'épreuves, heures, numéros de piste), ni effet externe ; il sert l'état de la salle
-  à l'agent (#1880). Liste des exceptions tenue par `wsLocalRefusal.test.ts`.
+  l'[ADR-0035](0035-durees-de-match-mcp.md). Ni secret, ni effet externe ; il sert l'état de la
+  salle à l'agent (#1880). Données personnelles : seulement le nom court (« T. Roux ») d'un tireur
+  inscrit dans deux épreuves ou d'un arbitre qui tire, dans les alertes du plan (l'agent local lit déjà les tireurs par `list_fencers`) ; sinon titres d'épreuves, heures,
+  numéros de piste. _(Amendé le 2026-12-12, [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md) §5 : remplace « Ni secret, ni donnée
+  personnelle (titres d'épreuves, heures, numéros de piste), ni effet externe ; il sert l'état
+  de la salle à l'agent (#1880). ».)_ Liste des exceptions tenue par `wsLocalRefusal.test.ts`.
 - Sortie : `{ day: { id, name, date }, now, blockedAlert, blockedMinutes, competitions[] }` ; par
   épreuve : identité (titre, arme, sexe, catégorie), `phase`, `matchesEntered`, `matchesTotal`
   (règle de l'ADR-0062), `announcedStart` (horaire `schedule` : début, sinon scratch, sinon appel ;
@@ -119,8 +126,11 @@
 - Un contrat de plus (`docs/API_CONTRACT.md`, référence MCP) ; deux réglages du poste.
 - Le planificateur devient la seule estimation de la journée : la future vue Plan (#1958) et
   l'orange (#2702) le réutilisent.
-- Coût : un planificateur par lecture (toutes les 5 s, onglet ouvert), sur les épreuves d'une
-  journée ; état projeté lu en mémoire quand la révision n'a pas changé.
+- Coût : un planificateur par lecture (toutes les 5 s, onglet ouvert), deux passes quand un
+  arbitre de la journée tire (un seul résultat servi), sur les épreuves d'une journée ; état
+  projeté lu en mémoire quand la révision n'a pas changé. _(Amendé le 2026-12-12, [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md) §4 :
+  remplace « Coût : un planificateur par lecture (toutes les 5 s, onglet ouvert), sur les
+  épreuves d'une journée ».)_
 - Estimation approchée : un seul tour de poules modélisé, tableau de tout l'effectif tant qu'il
   n'est pas construit, durées de référence (pas de mesure par match).
 - Tests : domaine (`dayTimeline.test.ts` : entrée du planificateur, signaux, seuils, statut) ;

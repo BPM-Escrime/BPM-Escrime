@@ -195,6 +195,49 @@ describe('matchScheduleOf : même plan que la fin estimée (ADR-0070 §2)', () =
     for (const t of times.values()) expect(t).toBeGreaterThanOrEqual(NOW);
   });
 
+  it('arbitre qui tire : heures lues dans la seconde passe, celle de getDayTimeline (ADR-0071 §4)', () => {
+    const roux = { license: 'L1', lastName: 'Roux', firstName: 'Théo' };
+    const busy: DayFacts = {
+      ...day,
+      referees: { E: 2 },
+      entries: [{ competitionId: 'c1', fencerId: 'f', ...roux, pool: 1, inContention: true }],
+      refereePeople: [{ id: 'r1', weapons: ['E'], ...roux }],
+    };
+    const matches = {
+      pools: [1, 2].map(n => ({
+        number: n,
+        matches: Array.from({ length: 21 }, (_, i) => poolMatch(`p${n}-${i}`)),
+      })),
+      tableau: [],
+    };
+    const free = matchScheduleOf({ ...busy, refereePeople: [] }, 'c1', matches);
+    const { plan, times } = matchScheduleOf(busy, 'c1', matches);
+    expect(plan).toEqual(dayPlanOf(busy).plan);
+    // Un arbitre de moins pendant la poule 1 : les deux poules ne partent plus ensemble
+    expect(plan).not.toEqual(free.plan);
+    const p2 = plan.blocks.find(b => b.id === 'c1:pool:2')!;
+    expect(times.get('p2-0')).toBe(p2.start);
+    expect(p2.start).toBeGreaterThan(free.times.get('p2-0')!);
+  });
+
+  it('épreuve par équipes (hors planificateur) : aucune heure', () => {
+    const team: DayFacts = { ...day, competitions: [facts({ team: true })] };
+    const matches = {
+      pools: [{ number: 1, matches: [poolMatch('p1-0')] }],
+      tableau: [bout('t1', 8, 1)],
+    };
+    expect(matchScheduleOf(team, 'c1', matches).times.size).toBe(0);
+  });
+
+  it('match d’un tour sans bloc (tableau des places, tour non planifié) : aucune heure', () => {
+    const t0 = NOW + 60 * MIN;
+    const times = matchTimesOf([block('c1:T8', t0, [1])], UNITS, 'c1', {
+      pools: [],
+      tableau: [bout('q1', 8, 1), bout('x1', 16, 1), bout('x2', 32, 1)],
+    });
+    expect([...times.keys()]).toEqual(['q1']);
+  });
+
   it('épreuve absente des faits : aucune heure', () => {
     expect(matchScheduleOf(day, 'zz', { pools: [], tableau: [] }).times.size).toBe(0);
   });

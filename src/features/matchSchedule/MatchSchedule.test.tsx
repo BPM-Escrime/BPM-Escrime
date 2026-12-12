@@ -201,3 +201,26 @@ describe('format « ≈ HH:MM » (docs/adr/0070 §3)', () => {
     }
   });
 });
+
+describe('écran du DT seul (docs/adr/0070 §3)', () => {
+  /** Fichiers d'un dossier, récursivement */
+  const files = (dir: string): string[] =>
+    readdirSync(dir, { withFileTypes: true }).flatMap(e =>
+      e.isDirectory() ? files(join(dir, e.name)) : [join(dir, e.name)]
+    );
+
+  it('ni impression (PDF) ni réseau (pages distantes, serveur distant) ne lisent l’heure prévue', () => {
+    const src = join(__dirname, '../..');
+    const watched = [
+      ...files(join(src, 'shared/utils/pdfExport')),
+      ...['pdfExport.ts', 'pdfPreviewData.ts', 'fencerDetailPdfExport.ts'].map(f =>
+        join(src, 'shared/utils', f)
+      ),
+      ...files(join(src, 'remote')),
+      ...files(join(src, 'main/remote')),
+    ].filter(f => /\.(ts|tsx|js|html)$/.test(f) && !/\.test\./.test(f));
+    expect(watched.length).toBeGreaterThan(20);
+    for (const f of watched)
+      expect(readFileSync(f, 'utf8'), f).not.toMatch(/getMatchSchedule|matchSchedule|plannedAt/i);
+  });
+});

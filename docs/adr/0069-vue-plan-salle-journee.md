@@ -1,7 +1,11 @@
 # ADR-0069 — Vue « Plan » de l'onglet Salle : plan de la journée dans `getDayTimeline`, charge des arbitres par arme, repos réglable
 
 - **Statut** : Acceptée (merge de la PR #2713 de #1958, 2026-12-12). Principes validés par le
-  mainteneur le 2026-12-12 (réponses ci-dessous), avant le code
+  mainteneur le 2026-12-12 (réponses ci-dessous), avant le code.
+  _(Amendé le 2026-12-12, validé par le mainteneur après un premier contrôle ADR de #2701,
+  avant tout push : deux alertes de plus,
+  §2 ; la charge des arbitres déduit aussi les créneaux de poule des arbitres qui tirent, §3 ;
+  seconde passe du planificateur, Conséquences — [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md).)_
 - **Date** : 2026-12-12
 - **Tickets** : #1958 (lots 2 et 3, partie écran) ; s'appuie sur
   l'[ADR-0067](0067-onglet-salle-etat-temporel-journee.md) (onglet Salle, `getDayTimeline`,
@@ -51,7 +55,10 @@
 end, fixed }`, instants ISO ; les blocs réglés (durée nulle, dans le passé) ne sont pas servis ;
   - `events[]` : `{ competitionId, start, poolsEnd, tableauStart, finalAt, end }`, ISO ou null ;
   - `alerts[]` : `{ type: 'referees_short', competitionId, blockId, weapon, needed, available,
-from, to }` ou `{ type: 'no_strip', competitionId, blockId }` ;
+from, to }` ou `{ type: 'no_strip', competitionId, blockId }`, ou `{ type: 'fencer_overlap', competitionId,
+otherCompetitionId, blockId, otherBlockId, name, certain, at }` et `{ type: 'referee_fencing',
+competitionId, blockId, name, certain, at }` ; _(Amendé le 2026-12-12, [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md) §3-4 :
+    remplace « … ou `{ type: 'no_strip', competitionId, blockId }` ; ».)_
   - `refereeLoad[]` (§3).
 - Champ ajouté, rien de retiré ni de renommé : `getDayTimeline` garde son nom, sa permission
   `station:admin` et son outil MCP en lecture `get_day_timeline`, qui sert aussi le plan à
@@ -73,7 +80,10 @@ from, to }` ou `{ type: 'no_strip', competitionId, blockId }` ;
   chaque changement ; `available` null pour une arme sans arbitre déclaré (pas de limite, comme le
   planificateur). Un segment où `needed > available` s'affiche en rouge, avec l'alerte.
 - Règle pure dans `shared/domain/dayTimeline` (ADR-0002), à partir des blocs du plan, des
-  arbitres par arme et des absences ; aucun nouveau fait lu par le moteur.
+  arbitres par arme et des absences, dont les créneaux de poule des arbitres qui tirent ; le
+  moteur lit pour cela les tireurs des épreuves et les licences des arbitres. _(Amendé le
+  2026-12-12, [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md) §4 : remplace « …et des absences ; aucun nouveau fait lu par le
+  moteur. ».)_
 
 ### 4. Repos entre deux tours : réglage du poste (réponse 4)
 
@@ -86,7 +96,9 @@ from, to }` ou `{ type: 'no_strip', competitionId, blockId }` ;
 ## Conséquences
 
 - La sortie de `getDayTimeline` grossit (quelques dizaines à quelques centaines de blocs par
-  journée) ; aucun calcul de plus : le plan était déjà calculé, puis jeté.
+  journée) ; le plan était déjà calculé, puis jeté ; une seconde passe quand un arbitre de la
+  journée tire. _(Amendé le 2026-12-12, [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md) §4 : remplace « aucun calcul de plus : le
+  plan était déjà calculé, puis jeté. ».)_
 - Un réglage du poste de plus (`dayRestMinutes`) : `contractStation.ts`, `appSettings.ts`,
   Paramètres → Salles, `docs/API_CONTRACT.md`, référence MCP (`npm run docs:mcp`).
 - L'estimation reste approchée (ADR-0067 Conséquences) : un tour de poules, tableau de tout
