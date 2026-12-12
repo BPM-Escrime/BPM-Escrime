@@ -103,6 +103,50 @@ d('publishResults : GREG', () => {
     });
   });
 
+  it('avant les poules : les inscrits partent dans <Tireurs> (#2719)', async () => {
+    await publish('greg');
+    const xml = String(sent[0].request.xml);
+    const tireurs = xml.slice(xml.indexOf('<Tireurs>'), xml.indexOf('</Tireurs>'));
+    expect(tireurs).toContain('Nom="Dupont"');
+    expect(tireurs).toContain('Prenom="Paul"');
+  });
+
+  it('épreuve par équipes : <Equipes> et leurs tireurs, racine CompetitionParEquipes (#2719)', async () => {
+    const teamComp = db.createCompetition({
+      title: 'Coupe par équipes',
+      date: new Date('2026-12-06'),
+      location: 'Gymnase',
+      weapon: Weapon.EPEE,
+      gender: Gender.MALE,
+      category: Category.SENIOR,
+      isTeamEvent: true,
+      settings: buildDefaultCompetitionSettings({ weapon: Weapon.EPEE, category: Category.SENIOR }),
+    }).id;
+    const { team } = (await invoke(ctx, 'registerTeam', {
+      competitionId: teamComp,
+      name: 'Vitré 1',
+    })) as { team: { id: string } };
+    for (const [k, lastName] of ['Martin', 'Durand'].entries()) {
+      const fencerId = db.addFencer(teamComp, { firstName: 'Léa', lastName } as never).id;
+      await invoke(ctx, 'assignTeamFencer', {
+        competitionId: teamComp,
+        teamId: team.id,
+        fencerId,
+        teamOrder: k + 1,
+      });
+    }
+    await invoke(ctx, 'publishResults', { competitionId: teamComp, target: 'greg' });
+    const xml = String(sent[0].request.xml);
+    expect(xml).toContain('<CompetitionParEquipes ');
+    expect(xml).toMatch(/<Equipe ID="1" Nom="Vitré 1"/);
+    // Tableau pas encore tiré : pas de phases
+    expect(xml).not.toContain('<Phases>');
+    const equipes = xml.slice(xml.indexOf('<Equipes>'), xml.indexOf('</Equipes>'));
+    expect(equipes).toContain('Nom="Martin"');
+    expect(equipes).toContain('Nom="Durand"');
+    expect(sent[0].request.fields).toMatchObject({ indivouequipe: 'equipe' });
+  });
+
   it('une adresse escrime-info.com saisie comme dépôt part vers GREG, sans identifiants', async () => {
     const out = await publish({
       ftp: { url: 'https://www.escrime-info.com/x', user: 'u', password: SECRET },

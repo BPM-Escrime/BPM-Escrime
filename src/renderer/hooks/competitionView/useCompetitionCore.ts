@@ -427,6 +427,8 @@ export function useCompetitionCore(ctx: Ctx) {
     tableMaxScore,
     fencers,
     referees,
+    // Liste d'appel du XML : sans les tireurs passés dans une branche (ADR-0039, #2719)
+    splitHistory,
   });
   const { buildPoolsPrintHTML, poolsPdfFileName, exportResultsXML } = exports;
 

@@ -1493,6 +1493,8 @@ export function resultsData(ctx: CommandContext, competitionId: string) {
       },
     }),
     fencers,
+    // Tireurs passés dans une branche : hors liste d'appel des exports (ADR-0039, #2719)
+    splitHistory: splitHistoryOf(session.splitHistory),
     referees: ctx.db.getRefereesByCompetition(competitionId),
   };
 }

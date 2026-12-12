@@ -217,6 +217,28 @@ describe('exportResultsXML (#2394, ADR-0021)', () => {
     expect(content).toContain('Tableau pour la 5e place');
   });
 
+  it('avant tout classement : inscrits sans les tireurs passés dans une branche (ADR-0039, #2719)', async () => {
+    const platform = fakePlatform();
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <PlatformProvider platform={platform}>{children}</PlatformProvider>
+    );
+    const { result } = renderHook(
+      () =>
+        useExport({
+          competition,
+          showToast: showToast as unknown as (m: string, t?: any) => void,
+          fencers: [fencer('1'), fencer('2')],
+          splitHistory: [{ label: 'A', competitionId: 'c-a', fencerIds: ['2'] }],
+        }),
+      { wrapper }
+    );
+    await result.current.exportResultsXML([], [], undefined, 'file');
+    const { content } = (platform.saveFile as ReturnType<typeof vi.fn>).mock.calls[0][0];
+    const tireurs = content.slice(content.indexOf('<Tireurs>'), content.indexOf('</Tireurs>'));
+    expect(tireurs).toContain('Nom="Nom1"');
+    expect(tireurs).not.toContain('Nom="Nom2"');
+  });
+
   it('annulation du dialogue (saveFile rend false) : pas de message de succès', async () => {
     const platform = fakePlatform({ over: { saveFile: vi.fn(async () => false) } });
     const wrapper = ({ children }: { children: React.ReactNode }) => (

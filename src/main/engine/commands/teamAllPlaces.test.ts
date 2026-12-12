@@ -14,6 +14,7 @@ import { compareWithState, stateView } from '../../../shared/domain/journal/comp
 import { type FormulaV2, type TeamMatchRule } from '../../../shared/domain/formula/formulaV2';
 import type { CommandContext } from './context';
 import { teamStateView } from './teams';
+import { competitionResultsXml } from './exportResults';
 import { invoke } from '../api/engine';
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
@@ -247,6 +248,16 @@ d('« toutes les places » en équipes : rencontres de classement par le moteur 
       new Set(ids)
     );
     expect(divergences(comp.id)).toEqual([]);
+    // XML publié (export, GREG, FTP, #2719) : tableau principal, une suite par tableau de
+    // classement (5-8, 7-8), petite finale ; rangs 1 à 8
+    const xml = competitionResultsXml(ctx, comp.id);
+    expect(xml.match(/<SuiteDeTableaux ID="[^"]+" Titre="[^"]+"/g)).toEqual([
+      '<SuiteDeTableaux ID="SuiteTab_A" Titre="Tableau principal"',
+      '<SuiteDeTableaux ID="SuiteTab_B" Titre="Tableau pour la 5e place"',
+      '<SuiteDeTableaux ID="SuiteTab_C" Titre="Match pour la 7e place"',
+      '<SuiteDeTableaux ID="SuiteTab_D" Titre="Match pour la 3e place"',
+    ]);
+    for (let rank = 1; rank <= 8; rank++) expect(xml).toContain(`Classement="${rank}">`);
   });
 
   it('placesUpTo 4 : petite finale seule, perdants des quarts 5e à 8e, rangs distincts par place d’entrée (FIE o.98.3)', async () => {
@@ -346,6 +357,12 @@ d('« toutes les places » en équipes : rencontres de classement par le moteur 
     ]);
     const scheduled = events(comp.id).filter(e => e.type === 'TeamMatchScheduled') as any[];
     expect(scheduled.every(e => !('table' in e.payload))).toBe(true);
+    // XML publié (export, GREG, FTP, #2719) : équipes au rang final du moteur, tableau tiré
+    const xml = competitionResultsXml(ctx, comp.id);
+    expect(xml).toContain('<CompetitionParEquipes ');
+    expect(xml).toMatch(/<Equipe ID="1" Nom="T1"[^>]*Classement="1">/);
+    expect(xml.match(/<Equipe ID="\d+" Nom=/g)).toHaveLength(8);
+    expect(xml).toContain('<PhaseDeTableaux');
   });
 });
 

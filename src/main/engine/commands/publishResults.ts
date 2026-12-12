@@ -19,7 +19,7 @@ import {
 import { parseRemoteUrl } from '../../publication/remoteUrl';
 import { CommandError, type CommandContext, type SendResult } from './context';
 import { resultsData } from './sport';
-import { resultsXml } from './exportResults';
+import { competitionResultsXml } from './exportResults';
 
 type Ops = typeof publicationOperations;
 type Input = z.output<Ops['publishResults']['input']>;
@@ -74,8 +74,9 @@ export async function publishResults(ctx: CommandContext, input: Input): Promise
     throw new CommandError('unavailable', 'Publication des résultats indisponible dans ce mode');
   }
   const fileName = gregFileName(competition.title);
+  // Individuel ou par équipes (`<Equipes>` et tableau d'équipes, #2719)
   const xml = toNativeRootTag(
-    resultsXml(data, ctx.db.getTableauMatchMeta(input.competitionId)),
+    competitionResultsXml(ctx, input.competitionId),
     !!competition.isTeamEvent
   );
   if (fields) {
