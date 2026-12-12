@@ -2,7 +2,8 @@
 
 - **Statut** : Acceptée (merge de la PR #2709 de #2706, 2026-12-11). Principes validés par le
   mainteneur le 2026-12-11 (réponses ci-dessous), avant le code.
-  _(Amendé le 2026-12-12, validé par le mainteneur avant le code de #2701 : nom court d'un tireur
+  _(Amendé le 2026-12-12, validé par le mainteneur après un premier contrôle ADR de #2701,
+  avant tout push : nom court d'un tireur
   ou d'un arbitre dans deux alertes du plan, §2 ; une ou deux passes du planificateur par
   lecture, Conséquences — [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md).)_
 - **Date** : 2026-12-11

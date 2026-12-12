@@ -638,6 +638,26 @@ describe('tireur dans deux épreuves, arbitre qui tire (#2701, docs/adr/0071)', 
     expect(withRef.plan.refereeLoad.some(l => l.available === 1)).toBe(true);
   });
 
+  it('poule décalée par la seconde passe : créneaux de la première, mêmes heures pour tous', () => {
+    const one = [facts({ id: 'm17' })];
+    const referee = { id: 'r1', weapons: ['E'], ...roux };
+    const base = { referees: { E: 2 }, entries: [entries[1]] };
+    // Première passe = plan sans arbitre qui tire
+    const first = dayPlanOf(day(one, base)).plan.blocks.filter(b => b.kind === 'pool');
+    const withRef = dayPlanOf(day(one, { ...base, refereePeople: [referee] }));
+    const served = withRef.plan.blocks.filter(b => b.kind === 'pool');
+    const end = (bs: typeof first) => Math.max(...bs.map(b => b.end));
+    const start = Math.min(...first.map(b => b.start));
+    // La seconde passe décale le tour de poules…
+    expect(end(served)).toBeGreaterThan(end(first));
+    // …le créneau servi reste celui de la première, à l'alerte comme aux fenêtres
+    const [f] = withRef.fencing;
+    expect(f).toMatchObject({ fencesAt: start, start: start - 20 * MIN, end: end(first) });
+    expect(withRef.plan.alerts).toContainEqual(
+      expect.objectContaining({ type: 'referee_fencing', certain: true, at: f.fencesAt })
+    );
+  });
+
   it('arbitre qui tire au tableau seulement : alerte souple, rien retiré de la capacité', () => {
     const one = [facts({ id: 'm17', pools: false })];
     const referee = { id: 'r1', weapons: ['E'], ...roux };

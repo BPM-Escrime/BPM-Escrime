@@ -2,7 +2,8 @@
 
 - **Statut** : Acceptée (merge de la PR #2713 de #1958, 2026-12-12). Principes validés par le
   mainteneur le 2026-12-12 (réponses ci-dessous), avant le code.
-  _(Amendé le 2026-12-12, validé par le mainteneur avant le code de #2701 : deux alertes de plus,
+  _(Amendé le 2026-12-12, validé par le mainteneur après un premier contrôle ADR de #2701,
+  avant tout push : deux alertes de plus,
   §2 ; la charge des arbitres déduit aussi les créneaux de poule des arbitres qui tirent, §3 ;
   seconde passe du planificateur, Conséquences — [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md).)_
 - **Date** : 2026-12-12

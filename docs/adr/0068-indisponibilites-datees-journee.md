@@ -4,7 +4,8 @@
   contrat et outils MCP en écriture) ; revue du mainteneur à la PR de #2700, sans auto-merge.
   _(Amendé le 2026-12-11, avant le merge : requête `listRefereeAbsences`, réponse 6 ; d'où
   « cinq opérations » dans les conséquences.)_
-  _(Amendé le 2026-12-12, validé par le mainteneur avant le code de #2701 : motif `fencing` en
+  _(Amendé le 2026-12-12, validé par le mainteneur après un premier contrôle ADR de #2701,
+  avant tout push : motif `fencing` en
   lecture seule, §1 — [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md).)_
 - **Date** : 2026-12-11
 - **Tickets** : #2700 ; prérequis de #1958, #2427, #2474, #2497, #2498 ; lié à #2535. S'appuie sur

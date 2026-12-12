@@ -69,7 +69,9 @@
 - Le créneau de poule vient du plan, qui dépend de la capacité : **deux passes** du planificateur
   dans `dayPlanOf`, la première pour les créneaux, la seconde (avec les fenêtres `fencing`) fait
   foi. Un seul résultat servi : `estimatedEnd`, `plan` et `getMatchSchedule` lisent la seconde
-  (ADR-0069 §2, ADR-0070 §1).
+  (ADR-0069 §2, ADR-0070 §1). Les créneaux de l'arbitre qui tire sont ceux de la première passe,
+  pour les quatre lecteurs (capacité et charge, affectation, `listRefereeAbsences`, alerte) :
+  mêmes heures partout, même si la seconde passe décale sa poule.
 - **Tableau (souple)** : pas de retrait ; alerte `referee_fencing` non certaine tant qu'il peut
   encore tirer au tableau.
 
@@ -82,7 +84,7 @@
   du DT et l'outil MCP local `get_day_timeline`, qui lisent déjà les tireurs (`list_fencers`).
   Jamais sur le réseau (`station:admin`, ADR-0022).
 
-### 6. Amendements des ADR acceptées (validés par le mainteneur le 2026-12-12, avant le code)
+### 6. Amendements des ADR acceptées (validés par le mainteneur le 2026-12-12, après un premier contrôle ADR du code de #2701, avant tout push)
 
 - [ADR-0067](0067-onglet-salle-etat-temporel-journee.md) §2 : nom court dans les deux alertes,
   aussi pour l'outil MCP local `get_day_timeline` ; Conséquences : une ou deux passes du

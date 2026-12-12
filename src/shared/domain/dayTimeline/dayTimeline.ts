@@ -354,7 +354,7 @@ function fencingAbsences(day: DayFacts, fencing: ReadonlyArray<RefereeFencing>):
 /**
  * Plan de la journée et fin estimée de chaque épreuve (ADR-0067 §3, ADR-0069 §2). Arbitres qui
  * tirent (docs/adr/0071 §4) : une première passe donne leurs créneaux de poule, retirés de la
- * capacité ; la seconde fait foi, seul résultat servi. Fin : null pour une épreuve terminée, par
+ * capacité et servis à tous les lecteurs ; la seconde fait foi pour le plan, seul résultat servi. Fin : null pour une épreuve terminée, par
  * équipes, sans tireur ni piste.
  */
 export function dayPlanOf(day: DayFacts): {
@@ -372,7 +372,14 @@ export function dayPlanOf(day: DayFacts): {
       fencing: [],
     };
   let plan: DayPlan = planDay(input);
-  const extra = fencingAbsences(day, fencingOf(day, plan.blocks));
+  // Créneaux des arbitres qui tirent : première passe, servis tels quels aux quatre lecteurs
+  // (planificateur, affectation, listRefereeAbsences, alerte), mêmes heures partout
+  // (docs/adr/0071 §4)
+  const fencing = fencingOf(
+    day,
+    plan.blocks.filter(b => b.end > b.start)
+  );
+  const extra = fencingAbsences(day, fencing);
   const absences = [...(day.refereeAbsences ?? []), ...extra];
   if (extra.length > 0) plan = planDay({ ...input, refereeAbsences: absences });
   // Une seule estimation (ADR-0069 §2) : la fin servie au plan est celle de la ligne, pas avant
@@ -385,7 +392,6 @@ export function dayPlanOf(day: DayFacts): {
   }
   const blocks = plan.blocks.filter(b => b.end > b.start);
   const weaponOf = new Map(day.competitions.map(c => [c.id, weaponCode(c.weapon)]));
-  const fencing = fencingOf(day, blocks);
   const alerts: DayAlert[] = [
     ...plan.alerts,
     ...fencerOverlaps(blocks, day.entries ?? [], restMs, day.now).map(o => ({
