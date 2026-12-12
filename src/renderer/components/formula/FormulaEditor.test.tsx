@@ -598,7 +598,7 @@ describe('FormulaEditor : entrée en équipes et répartition par niveau (docs/a
 });
 
 describe('FormulaEditor : filtres du classement final (docs/adr/0043, F4d)', () => {
-  const Editor: React.FC = () => {
+  const Editor: React.FC<{ gender?: Gender }> = ({ gender }) => {
     const [formula, setFormula] = useState<FormulaV2>(() =>
       formulaOf({
         weapon: Weapon.EPEE,
@@ -614,6 +614,7 @@ describe('FormulaEditor : filtres du classement final (docs/adr/0043, F4d)', () 
       <FormulaEditor
         weapon={Weapon.EPEE}
         category={Category.SENIOR}
+        gender={gender}
         formula={formula}
         onChange={setFormula}
       />
@@ -648,6 +649,27 @@ describe('FormulaEditor : filtres du classement final (docs/adr/0043, F4d)', () 
     prefs.expert = false;
     render(<Editor />);
     expect(screen.queryByLabelText('rankingFilters.category')).toBeNull();
+    expect(screen.queryByTestId('formula-editor-ranking-filters')).toBeNull();
+    prefs.expert = true;
+  });
+
+  it('niveau simple, épreuve mixte : le filtre sexe seul, sans rallumer le mode expert', () => {
+    prefs.expert = false;
+    render(<Editor gender={Gender.MIXED} />);
+    expect(screen.queryByLabelText('rankingFilters.category')).toBeNull();
+    fireEvent.click(screen.getByLabelText('rankingFilters.gender'));
+    expect(last!.general.rankingFilters).toEqual(['gender']);
+    expect(formulaNeedsExpert(last!)).toBe(false);
+    // Toujours au niveau simple : les autres critères restent cachés
+    expect(screen.queryByLabelText('rankingFilters.category')).toBeNull();
+    fireEvent.click(screen.getByLabelText('rankingFilters.gender'));
+    expect('rankingFilters' in last!.general).toBe(false);
+    prefs.expert = true;
+  });
+
+  it('niveau simple, épreuve non mixte : pas de filtre sexe', () => {
+    prefs.expert = false;
+    render(<Editor gender={Gender.FEMALE} />);
     expect(screen.queryByTestId('formula-editor-ranking-filters')).toBeNull();
     prefs.expert = true;
   });

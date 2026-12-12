@@ -359,6 +359,7 @@ Mode expert, réglage général de la formule : **Entrée des participants**.
 
 Mode expert, réglage général : **Filtres du classement final**. Critères au choix : catégorie, sexe, niveau, HANDI.
 
+- Épreuve mixte : le critère **sexe** est proposé même sans le mode expert, seul (classement Hommes / Dames).
 - L'écran, le PDF du classement, l'impression et l'export CSV proposent ces filtres. Un classement filtré est **renuméroté depuis 1**, égalités gardées.
 - C'est un affichage. Il ne crée pas de compétition fille et ne change pas le classement publié : le livre PDF signé et les exports fédéraux restent complets.
 - Le classement final compte les non-qualifiés après le tableau. Les éliminés des poules se classent d'après le classement de ce tour (FIE o.82.5).
@@ -414,7 +415,7 @@ Des **avertissements** ne bloquent pas l'enregistrement. Ils apparaissent dans l
 
 La case **Mode expert**, en haut de l'éditeur, affiche des briques et des réglages avancés. C'est une préférence du poste, éteinte par défaut. Elle ne change que ce que l'éditeur propose : une formule reste valide quel que soit le mode.
 
-Sans mode expert : tours de poules, tableau complet et réglages courants (taille des poules, touches, durées, qualification, petite finale, tous les classements ; en équipes : règle de rencontre et **rang calculé des équipes**, voir [TEAM_COMPETITIONS.md](TEAM_COMPETITIONS.md)). Avec le mode expert : Scission, Tour Quest, tableau arrêté à N et tableau qui le suit, entrées directes et effectif cible, têtes de poule, ex aequo à la barre, ordre des matchs en vagues, répartition par niveau, compétition couplée, entrée en équipes et filtres du classement final.
+Sans mode expert : tours de poules, tableau complet et réglages courants (taille des poules, touches, durées, qualification, petite finale, tous les classements, filtre du classement par sexe d'une épreuve mixte ; en équipes : règle de rencontre et **rang calculé des équipes**, voir [TEAM_COMPETITIONS.md](TEAM_COMPETITIONS.md)). Avec le mode expert : Scission, Tour Quest, tableau arrêté à N et tableau qui le suit, entrées directes et effectif cible, têtes de poule, ex aequo à la barre, ordre des matchs en vagues, répartition par niveau, compétition couplée, entrée en équipes et filtres du classement final.
 
 Une formule qui contient déjà une brique ou un réglage expert rallume le mode expert le temps de l'édition. La case est alors grisée.
 

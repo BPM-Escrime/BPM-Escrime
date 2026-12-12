@@ -391,6 +391,7 @@ const CompetitionPropertiesModal: React.FC<CompetitionPropertiesModalProps> = ({
       <FormulaEditor
         weapon={weapon}
         category={category}
+        gender={gender}
         formula={formula}
         onChange={setFormula}
         fencerCount={competition.fencerCount || 32}

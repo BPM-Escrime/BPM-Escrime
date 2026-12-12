@@ -251,6 +251,7 @@ export const CompetitionFormulaModal: React.FC<Props> = ({
       <FormulaEditor
         weapon={weapon}
         category={category}
+        gender={competition.gender}
         formula={formula}
         onChange={setFormula}
         fencerCount={competition.fencerCount || 32}
