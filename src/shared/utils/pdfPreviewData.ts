@@ -4,14 +4,21 @@ import type { TableauMatchForPDF } from './pdfExport';
 
 const NOW = new Date();
 
-function f(id: string, ref: number, lastName: string, firstName: string, club: string): Fencer {
+function f(
+  id: string,
+  ref: number,
+  lastName: string,
+  firstName: string,
+  club: string,
+  gender: Gender = Gender.MALE
+): Fencer {
   return {
     id,
     ref,
     lastName,
     firstName,
     club,
-    gender: Gender.MALE,
+    gender,
     nationality: 'FRA',
     license: `${String(ref).padStart(3, '0')}1234`,
     status: FencerStatus.QUALIFIED,
@@ -63,9 +70,9 @@ function pending(id: string, num: number, a: Fencer, b: Fencer): Match {
 }
 
 const F1 = f('f1', 1, 'MARTIN', 'Pierre', 'Escrime Paris');
-const F2 = f('f2', 2, 'DUPONT', 'Sophie', 'CE Lyon');
+const F2 = f('f2', 2, 'DUPONT', 'Sophie', 'CE Lyon', Gender.FEMALE);
 const F3 = f('f3', 3, 'BERNARD', 'Lucas', 'EC Bordeaux');
-const F4 = f('f4', 4, 'ROUSSEAU', 'Marie', 'Montpellier Escrime');
+const F4 = f('f4', 4, 'ROUSSEAU', 'Marie', 'Montpellier Escrime', Gender.FEMALE);
 const F5 = f('f5', 5, 'LEROY', 'Antoine', 'Strasbourg CE');
 
 export const PREVIEW_POOL: Pool = {
