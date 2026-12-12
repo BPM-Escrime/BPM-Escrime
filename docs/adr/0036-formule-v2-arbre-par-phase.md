@@ -1,8 +1,8 @@
 # ADR-0036 — Formule v2 : un arbre de phases pour toutes les armes, lu par phase par le moteur, sans migration de schéma
 
-- **Statut** : Acceptée (arbitrage du 2026-11-25 : arbre, sans migration SQL, réglage de répartition du tour suivant, nouvelle clé `settings.formula`) ; amendée le 2026-11-26 (forme de `SplitPhase.branches` : `SplitBranch[]` d'[ADR-0039](0039-scission-competitions-filles.md), validé par le mainteneur) ; amendée le 2026-11-26 (lecture d'une formule d'avant E3 avec la compétition couplée, validé par le mainteneur) ; amendée le 2026-11-27 (réglages plats reportés dans la formule enregistrée, validé par le mainteneur) ; amendée le 2026-11-27 (exception des formules d'équipe, ADR-0044, validé par le mainteneur) ; amendée le 2026-11-28 (formule figée de l'arène Sabre Laser, ADR-0044, validé par le mainteneur) ; amendée le 2026-11-29 (entrées directes et effectif cible d'une phase, ADR-0048 ; validé par le mainteneur) ; amendée le 2026-11-29 (exemptés et préliminaire selon l'ADR-0048 ; `phaseSettings` lit le second tableau par `index` ; validé par le mainteneur) ; amendée le 2026-11-30 (une formule, un format quelle que soit l'arme : `flatSettingsOf` sans arme, `formula` à la création, `legacyFormulaOf`, Tour Quest par la brique, onglet Formule en v2, clé `customFormula` figée gardée après le tirage, arène sans modèle hors formule, vues v1 dérivées de la formule, `FormulaDraft` : dernier lecteur à l'écran en PR 3, #2350 ; validé par le mainteneur) ; amendée le 2026-11-30 (`questConfig` écrit d'après la brique quand un réglage de structure retire une formule avec Tour Quest, #2350 ; validé par le mainteneur)
+- **Statut** : Acceptée (arbitrage du 2026-11-25 : arbre, sans migration SQL, réglage de répartition du tour suivant, nouvelle clé `settings.formula`) ; amendée le 2026-11-26 (forme de `SplitPhase.branches` : `SplitBranch[]` d'[ADR-0039](0039-scission-competitions-filles.md), validé par le mainteneur) ; amendée le 2026-11-26 (lecture d'une formule d'avant E3 avec la compétition couplée, validé par le mainteneur) ; amendée le 2026-11-27 (réglages plats reportés dans la formule enregistrée, validé par le mainteneur) ; amendée le 2026-11-27 (exception des formules d'équipe, ADR-0044, validé par le mainteneur) ; amendée le 2026-11-28 (formule figée de l'arène Sabre Laser, ADR-0044, validé par le mainteneur) ; amendée le 2026-11-29 (entrées directes et effectif cible d'une phase, ADR-0048 ; validé par le mainteneur) ; amendée le 2026-11-29 (exemptés et préliminaire selon l'ADR-0048 ; `phaseSettings` lit le second tableau par `index` ; validé par le mainteneur) ; amendée le 2026-11-30 (une formule, un format quelle que soit l'arme : `flatSettingsOf` sans arme, `formula` à la création, `legacyFormulaOf`, Tour Quest par la brique, onglet Formule en v2, clé `customFormula` figée gardée après le tirage, arène sans modèle hors formule, vues v1 dérivées de la formule, `FormulaDraft` : dernier lecteur à l'écran en PR 3, #2350 ; validé par le mainteneur) ; amendée le 2026-11-30 (`questConfig` écrit d'après la brique quand un réglage de structure retire une formule avec Tour Quest, #2350 ; validé par le mainteneur) ; amendée le 2026-12-12 (classement de clôture d'un tour de poules par cumul des tours : `ranking` du tour, lu par la qualification, l'entrée au tableau et le classement final, #2735 ; validé par le mainteneur)
 - **Date** : 2026-11-25
-- **Tickets** : #2013 (étape C ; questions Q3, Q4, Q19), #1948 (ex-lot 0) ; complète [ADR-0012](0012-formule-domaine.md), [ADR-0032](0032-formule-interface-unique-apercu.md) et [ADR-0033](0033-modeles-de-formule.md), soumise à [ADR-0011](0011-migrations-schema-3-0.md)
+- **Tickets** : #2013 (étape C ; questions Q3, Q4, Q19), #1948 (ex-lot 0), #2735 (classement par cumul des tours) ; complète [ADR-0012](0012-formule-domaine.md), [ADR-0032](0032-formule-interface-unique-apercu.md) et [ADR-0033](0033-modeles-de-formule.md), soumise à [ADR-0011](0011-migrations-schema-3-0.md)
 
 ## Contexte
 
@@ -45,6 +45,7 @@ interface PoolRoundPhase {
   scoring?: CustomScoringConfig; // barème à zones, arme « Autre »
   qualification: AdvancementRule; // vers la phase suivante : all, percentage, fixed_count, pool_winner…
   seeding: 'previous_round' | 'cumulative'; // Q4 : défaut previous_round (comportement actuel)
+  ranking?: 'round' | 'cumulative'; // classement de clôture du tour ; absent : round (#2735)
   boutOrder: 'fie' | 'free';
 }
 
@@ -169,6 +170,38 @@ entrées directes ; sans elles, chaque phase reçoit les qualifiés de la phase 
     (pourcentage, nombre, taille de tableau) pour toutes les armes. Seul lecteur :
     `computeEffectiveTableauRanking` (écran et moteur), par `tableauQualificationOf`. Épreuve
     sans formule v2 : inchangée (vainqueurs de poule ou tous).
+
+**Classement de clôture d'un tour de poules par cumul des tours** _(ajout du 2026-12-12, #2735)_
+
+- Constat : `seeding: 'cumulative'` (Q4) ne règle que la qualification et la répartition du
+  tour **suivant**. Le classement général des poules (`computeOverallRankingAllRoundsFor`,
+  `mergeRoundRankings`) prend le dernier tour seul. Or c'est lui qui donne l'entrée au tableau
+  (`overallRanking` de la session) et le rang des éliminés des poules au classement final
+  (`finalRanking`). Un organisateur ne peut donc pas classer sur l'ensemble des tours joués.
+- **Réglage** : `PoolRoundPhase.ranking`, rendu par `phaseSettings`.
+  - Absent ou `'round'` : classement du tour seul, comportement actuel. Une épreuve existante se
+    déroule à l'identique.
+  - `'cumulative'` : les tireurs du tour sont classés sur le cumul de tous les tours de poules
+    joués (victoires, matchs, touches données et reçues), selon la même règle que la répartition
+    `cumulative` (`cumulativeRanking`) : V/M, indice, touches données ; points Quest d'abord en
+    Sabre Laser ; même rang en cas d'égalité parfaite.
+- **Lecteurs** : ce classement de clôture est le seul classement du tour.
+  - Qualification vers la phase suivante : elle suit le cumul si ce tour le demande
+    (`ranking`) ou si le tour suivant est réparti par cumul (`seeding`, règle actuelle,
+    inchangée).
+  - `seeding: 'previous_round'` du tour suivant répartit d'après ce classement de clôture.
+  - Classement général des poules (écran, PDF), entrée au tableau et éliminés des poules au
+    classement final (écran, CSV, PDF, XML fédéral).
+  - Une seule fonction du domaine pour l'écran et le moteur, comme `nextRoundPlan`.
+- **Éliminés des tours précédents** : toujours derrière les tireurs du tour, dans l'ordre de
+  clôture de leur propre tour (`mergeRoundRankings`). Un tireur qui a joué plus de tours reste
+  devant.
+- **Écriture** : réglage avancé du tour, ouvert à `setPhase` (`updateCompetitionFormula`,
+  ADR-0033). L'éditeur ne le montre qu'à partir du tour 2, comme `seeding` ; au premier tour, il
+  est sans effet. Il est figé une fois la phase suivante commencée : tour suivant ou tableau
+  tiré.
+- **Stockage et journal** : dans `settings.formula`. Ni migration, ni nouvel événement : le
+  classement se recalcule depuis les poules, au rejeu comme en direct.
 
 **Modèles de formule** (ADR-0033) : nouveau corps `{ kind: 'formula'; formula: FormulaV2 }`.
 Les corps `draft` et `custom` restent lisibles et sont convertis à la lecture ; les modèles
