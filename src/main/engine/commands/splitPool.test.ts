@@ -67,15 +67,15 @@ const settingsBase = buildDefaultCompetitionSettings({
 });
 
 /** `count` tireurs pointés de clubs distincts ; formule à `stripsPerPool` pistes par poule */
-function setup(count: number, stripsPerPool?: number) {
+function setup(count: number, stripsPerPool?: number, pool: Record<string, unknown> = {}) {
   const ctxF = { weapon: Weapon.EPEE, category: Category.SENIOR, settings: settingsBase };
   const base = formulaOf(ctxF as never);
-  const f: FormulaV2 = stripsPerPool
-    ? {
-        ...base,
-        phases: base.phases.map(p => (p.kind === 'pool' ? { ...p, stripsPerPool } : p)),
-      }
-    : base;
+  const f: FormulaV2 = {
+    ...base,
+    phases: base.phases.map(p =>
+      p.kind === 'pool' ? { ...p, ...(stripsPerPool ? { stripsPerPool } : {}), ...pool } : p
+    ),
+  };
   const comp = db.createCompetition({
     title: 'Poule dédoublée',
     date: new Date('2026-12-12'),
@@ -175,6 +175,18 @@ d('generatePools : poule dédoublée (docs/adr/0072 §1-3)', () => {
     await expect(launch([1, 2, 3])).resolves.toBeTruthy();
   });
 
+  it('tour en vagues : poule dédoublée refusée au tirage (docs/adr/0072 §1)', async () => {
+    const comp = setup(8, undefined, { boutOrder: 'waves', sizeMin: 4, sizeMax: 8 });
+    generatePools(ctx, comp.id, { poolCount: 1 } as never);
+    await expect(
+      call('generatePools', {
+        competitionId: comp.id,
+        composition: composition(comp.id, { 1: [4, 5] }),
+        replace: true,
+      })
+    ).rejects.toMatchObject({ code: 'invalid_composition' });
+  });
+
   it('tirage du moteur : pistes par poule de la formule, consécutives, poule après poule', () => {
     const comp = setup(16, 2);
     generatePools(ctx, comp.id, { poolCount: 2 } as never);
@@ -196,6 +208,9 @@ d('assignMatches : autres pistes, même nombre (docs/adr/0072 §4)', () => {
     });
     const [moved] = sessionPools(comp.id);
     expect(moved.strips).toEqual([7, 8]);
+    // Pas d'événement (docs/adr/0072 §4) : le dernier reste le tirage
+    const journal = readJournal(ctx, comp.id);
+    expect(journal[journal.length - 1].type).toBe('PoolsGenerated');
     for (const m of moved.matches) {
       const before = p.matches.find(x => x.id === m.id)!;
       expect(m.strip).toBe(before.strip === 4 ? 7 : 8);
@@ -262,6 +277,23 @@ d('assignReferee : arbitre d’une piste (docs/adr/0072 §5)', () => {
     expect(p.referees?.map(r => r.id)).toEqual([a.id, b.id]);
     expect(p.matches.filter(m => m.strip === 5).every(m => m.referee?.id === b.id)).toBe(true);
     expect(p.matches.filter(m => m.strip === 4).every(m => m.referee?.id === a.id)).toBe(true);
+    // Retrait en partant de la dernière piste
+    await expect(
+      call('assignReferee', { competitionId: comp.id, poolNumber: 1, strip: 4, refereeId: null })
+    ).rejects.toMatchObject({ code: 'invalid_input' });
+    await call('assignReferee', {
+      competitionId: comp.id,
+      poolNumber: 1,
+      strip: 5,
+      refereeId: null,
+    });
+    await call('assignReferee', {
+      competitionId: comp.id,
+      poolNumber: 1,
+      strip: 4,
+      refereeId: null,
+    });
+    expect(sessionPools(comp.id)[0].referees ?? []).toEqual([]);
   });
 });
 
@@ -278,6 +310,20 @@ d('assignReferees : une poule dédoublée vaut N créneaux (ADR-0014 amendée, A
     const [r4, r5] = p.referees!.map(r => r.id);
     expect(r4).not.toBe(r5);
     expect(p.matches.every(m => m.referee?.id === (m.strip === 4 ? r4 : r5))).toBe(true);
+  });
+
+  it('neutralité sur tous les tireurs de la poule, pas seulement ceux d’une piste', async () => {
+    const comp = await cd44();
+    // Club C0 : celui d'un tireur de la poule, quelle que soit sa série
+    const club = referee(comp.id, 'C0');
+    const neutral = referee(comp.id, 'RB');
+    const res = (await call('assignReferees', { competitionId: comp.id })) as {
+      warnings: string[];
+    };
+    const [p] = sessionPools(comp.id);
+    expect(p.referees?.map(r => r.id)).toEqual([neutral.id]);
+    expect(p.referees?.some(r => r.id === club.id)).toBe(false);
+    expect(res.warnings.length).toBeGreaterThan(0);
   });
 
   it('un seul arbitre : la première piste, avertissement pour l’autre', async () => {

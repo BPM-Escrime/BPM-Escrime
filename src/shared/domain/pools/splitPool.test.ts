@@ -67,13 +67,13 @@ describe('pistes au plus (docs/adr/0072 §1)', () => {
 describe('ordre en créneaux de N matchs sans tireur commun (docs/adr/0072 §2)', () => {
   for (let n = 3; n <= 12; n++) {
     for (let strips = 1; strips <= maxStripsForPool(n); strips++) {
-      it(`${n} tireurs sur ${strips} piste(s) : chaque paire une fois, créneaux pleins disjoints`, () => {
+      it(`${n} tireurs sur ${strips} piste(s) : chaque paire une fois, créneaux sans tireur commun`, () => {
         const order = parallelBoutOrder(n, strips);
         const pairs = (n * (n - 1)) / 2;
         expect(order).toHaveLength(pairs);
         expect(new Set(order.map(key)).size).toBe(pairs);
-        const full = Math.floor(pairs / strips);
-        for (const slot of slotsOf(order, strips).slice(0, full)) {
+        // Tous les créneaux, le dernier (incomplet) compris
+        for (const slot of slotsOf(order, strips)) {
           const seen = slot.flat();
           expect(new Set(seen).size).toBe(seen.length);
         }
@@ -92,6 +92,20 @@ describe('ordre en créneaux de N matchs sans tireur commun (docs/adr/0072 §2)'
         longest = Math.max(longest, run);
       }
       expect(longest).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it('repos : l’attente la plus longue d’un tireur reste bornée (8 sur 2, 12 sur 3)', () => {
+    for (const [n, strips, bound] of [
+      [8, 2, 5],
+      [12, 3, 6],
+    ]) {
+      const slots = slotsOf(parallelBoutOrder(n, strips), strips);
+      for (let f = 1; f <= n; f++) {
+        const at = slots.flatMap((slot, i) => (slot.flat().includes(f) ? [i] : []));
+        const gaps = at.slice(1).map((s, i) => s - at[i]);
+        expect(Math.max(...gaps)).toBeLessThanOrEqual(bound);
+      }
     }
   });
 

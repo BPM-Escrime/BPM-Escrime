@@ -19,7 +19,7 @@ export const validStripCount = (strips: number, fencers: number): boolean =>
 /**
  * Ordre d'une poule de n tireurs (positions 1…n) sur N pistes (docs/adr/0072 §2) : suite de
  * créneaux de N matchs sans tireur commun, chaque paire une fois ; seul le dernier créneau peut
- * être incomplet (⌊paires ÷ N⌋ créneaux pleins). Dans un créneau, les matchs se choisissent :
+ * être incomplet (⌊paires ÷ N⌋ créneaux pleins), sans tireur commun lui aussi. Dans un créneau, les matchs se choisissent :
  * d'abord ceux dont les tireurs n'ont pas tiré au créneau précédent, puis ceux dont les tireurs
  * attendent depuis le plus longtemps, puis ceux à qui il reste le plus de matchs. Recherche en
  * profondeur dans cet ordre (retour arrière borné) ; à défaut, choix glouton. N = 1 : même règle.
@@ -78,7 +78,11 @@ export function parallelBoutOrder(fencers: number, strips: number): Array<[numbe
     busy: Set<number>,
     undo: Array<[number, number, number]>
   ): boolean => {
-    if (slot === fullSlots) return true;
+    // Reste (dernier créneau, incomplet) : matchs sans tireur commun, sinon retour arrière
+    if (slot === fullSlots) {
+      const rest = pairs.filter((_, i) => !used[i]).flat();
+      return new Set(rest).size === rest.length;
+    }
     if (k === width) return fill(slot + 1, 0, new Set(), undo);
     for (const i of candidates(slot, busy)) {
       if (--budget < 0) return false;
@@ -93,7 +97,8 @@ export function parallelBoutOrder(fencers: number, strips: number): Array<[numbe
     return false;
   };
   if (!fill(0, 0, new Set(), [])) {
-    // Repli glouton (budget épuisé) : on repart de zéro
+    // Repli glouton (budget épuisé, jamais atteint jusqu'à 30 tireurs) : on repart de zéro ;
+    // chaque créneau est complété pour garder la piste k mod N, un tireur commun attend (§8)
     out.length = 0;
     used.fill(false);
     last.fill(-Infinity);
@@ -102,7 +107,7 @@ export function parallelBoutOrder(fencers: number, strips: number): Array<[numbe
     for (let slot = 0; out.length < pairs.length; slot++) {
       const busy = new Set<number>();
       for (let k = 0; k < width; k++) {
-        const [i] = candidates(slot, busy);
+        const i = candidates(slot, busy)[0] ?? candidates(slot, new Set())[0];
         if (i === undefined) break;
         take(i, slot, undo);
         busy.add(pairs[i][0]);
