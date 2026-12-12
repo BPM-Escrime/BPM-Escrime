@@ -18,11 +18,24 @@ describe('personIdentity (docs/adr/0071 §1)', () => {
     expect(samePerson({ ...p, license: '1' }, { ...p, license: '2' })).toBe(false);
   });
 
-  it('une licence absente : nom, prénom et date de naissance (accents, casse, tirets ignorés)', () => {
+  it('une licence absente : nom, prénom et date de naissance (accents, casse, espaces ignorés)', () => {
     const a = { license: '1', lastName: 'Le Roux', firstName: 'Théo', birthDate: '2010-05-04' };
     const b = { lastName: 'LEROUX', firstName: 'theo', birthDate: '2010-05-04' };
     expect(nameKey(b)).toBe('leroux|theo|2010-05-04');
     expect(samePerson(a, b)).toBe(true);
+  });
+
+  it('tirets et apostrophes ignorés : « Jean-Luc » = « Jean Luc », « D’Artagnan » = « Dartagnan »', () => {
+    const d = '2010-05-04';
+    expect(
+      samePerson(
+        { lastName: "D'Artagnan", firstName: 'Jean-Luc', birthDate: d },
+        { lastName: 'Dartagnan', firstName: 'Jean Luc', birthDate: d }
+      )
+    ).toBe(true);
+    expect(nameKey({ lastName: 'D’Artagnan', firstName: 'Jean-Luc', birthDate: d })).toBe(
+      'dartagnan|jeanluc|2010-05-04'
+    );
   });
 
   it('sans licence : la date de naissance est exigée des deux côtés (homonymes écartés)', () => {
