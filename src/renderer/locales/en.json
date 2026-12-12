@@ -600,7 +600,8 @@
       "matches": "Bouts (M)",
       "eliminatedAt": "Eliminated in (final ranking)",
       "fencers": "Fencers (team ranking)",
-      "target": "Relay target score (teams)"
+      "target": "Relay target score (teams)",
+      "gender": "Sex (Man / Woman)"
     },
     "moveUp": "Move up",
     "moveDown": "Move down",
@@ -1396,7 +1397,10 @@
     "tree_file": "Bracket",
     "col_license": "Licence",
     "col_m": "M",
-    "col_relay_target": "Target"
+    "col_relay_target": "Target",
+    "col_gender": "Sex",
+    "gender_male": "Man",
+    "gender_female": "Woman"
   },
   "rsm": {
     "strip_plan": "Strip map",

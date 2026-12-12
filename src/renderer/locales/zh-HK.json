@@ -600,7 +600,8 @@
       "matches": "比賽場數（場）",
       "eliminatedAt": "淘汰於（最終排名）",
       "fencers": "劍手（團體排名）",
-      "target": "每棒目標分數（團體）"
+      "target": "每棒目標分數（團體）",
+      "gender": "性別（男 / 女）"
     },
     "moveUp": "上移",
     "moveDown": "下移",
@@ -1396,7 +1397,10 @@
     "tree_file": "對陣表",
     "col_license": "會員編號",
     "col_m": "場",
-    "col_relay_target": "目標"
+    "col_relay_target": "目標",
+    "col_gender": "性別",
+    "gender_male": "男",
+    "gender_female": "女"
   },
   "rsm": {
     "strip_plan": "劍道圖",

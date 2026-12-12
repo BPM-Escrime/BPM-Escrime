@@ -86,6 +86,8 @@ export const PDF_COLUMN_DEFAULTS: Record<PdfColumnDocType, ReadonlyArray<[string
     ['nation', false],
     ['region', false],
     ['license', false],
+    // Sexe en toutes lettres (Homme / Dame), épreuves mixtes
+    ['gender', false],
     ['victories', true],
     ['matches', false],
     ['ratio', true],

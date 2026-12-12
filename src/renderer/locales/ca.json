@@ -600,7 +600,8 @@
       "matches": "Assalts (M)",
       "eliminatedAt": "Eliminat a (classificació final)",
       "fencers": "Tiradors (classificació per equips)",
-      "target": "Puntuació objectiu dels relleus (equips)"
+      "target": "Puntuació objectiu dels relleus (equips)",
+      "gender": "Sexe (Home / Dona)"
     },
     "moveUp": "Pujar",
     "moveDown": "Baixar",
@@ -1396,7 +1397,10 @@
     "tree_file": "Quadre",
     "col_license": "Llicència",
     "col_m": "M",
-    "col_relay_target": "Objectiu"
+    "col_relay_target": "Objectiu",
+    "col_gender": "Sexe",
+    "gender_male": "Home",
+    "gender_female": "Dona"
   },
   "rsm": {
     "strip_plan": "Pla de pistes",

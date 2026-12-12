@@ -600,7 +600,8 @@
       "matches": "Assaltos (M)",
       "eliminatedAt": "Eliminado em (classificação final)",
       "fencers": "Atiradores (classificação por equipas)",
-      "target": "Pontuação-alvo dos revezamentos (equipas)"
+      "target": "Pontuação-alvo dos revezamentos (equipas)",
+      "gender": "Sexo (Homem / Senhora)"
     },
     "moveUp": "Subir",
     "moveDown": "Descer",
@@ -1396,7 +1397,10 @@
     "tree_file": "Quadro",
     "col_license": "Licença",
     "col_m": "M",
-    "col_relay_target": "Alvo"
+    "col_relay_target": "Alvo",
+    "col_gender": "Sexo",
+    "gender_male": "Homem",
+    "gender_female": "Senhora"
   },
   "rsm": {
     "strip_plan": "Plano das pistas",
