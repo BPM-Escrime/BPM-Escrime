@@ -175,6 +175,32 @@ d('generatePools : poule dédoublée (docs/adr/0072 §1-3)', () => {
     await expect(launch([1, 2, 3])).resolves.toBeTruthy();
   });
 
+  it('composition « refereeIds » : un arbitre par piste, au plus le nombre de pistes (ADR-0053 amendée)', async () => {
+    const comp = setup(8);
+    generatePools(ctx, comp.id, { poolCount: 1 } as never);
+    const ra = referee(comp.id, 'RA');
+    const rb = referee(comp.id, 'RB');
+    const rc = referee(comp.id, 'RD');
+    const withRefs = (ids: string[]) =>
+      composition(comp.id, { 1: [4, 5] }).map(c => ({ ...c, refereeIds: ids }));
+    await expect(
+      call('generatePools', {
+        competitionId: comp.id,
+        composition: withRefs([ra.id, rb.id, rc.id]),
+        replace: true,
+      })
+    ).rejects.toMatchObject({ code: 'invalid_composition' });
+    await call('generatePools', {
+      competitionId: comp.id,
+      composition: withRefs([ra.id, rb.id]),
+      replace: true,
+    });
+    const [p] = sessionPools(comp.id);
+    expect(p.referees?.map(r => r.id)).toEqual([ra.id, rb.id]);
+    expect(p.matches.filter(m => m.strip === 4).every(m => m.referee?.id === ra.id)).toBe(true);
+    expect(p.matches.filter(m => m.strip === 5).every(m => m.referee?.id === rb.id)).toBe(true);
+  });
+
   it('tour en vagues : poule dédoublée refusée au tirage (docs/adr/0072 §1)', async () => {
     const comp = setup(8, undefined, { boutOrder: 'waves', sizeMin: 4, sizeMax: 8 });
     generatePools(ctx, comp.id, { poolCount: 1 } as never);

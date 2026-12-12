@@ -123,11 +123,17 @@
 ## Amendements des ADR acceptées (validés par le mainteneur le 2026-12-12, avant le code)
 
 - [ADR-0014](0014-affectation-arbitres-moteur-unique.md) : « une poule valant un créneau » →
-  « une poule valant un créneau par piste (poule dédoublée : N créneaux, ADR-0072 §5) ».
+  « une poule valant un créneau par piste (poule dédoublée : N créneaux, ADR-0072 §5) » ;
+  `assignMatches` : « principal propagé aux matchs » → « poule dédoublée : un arbitre par piste,
+  chacun propagé aux matchs de sa série » (§5).
+- [ADR-0053](0053-arbitres-preparation-des-poules.md) : `refereeIds` « au plus
+  `maxRefereesPerPool` » → poule dédoublée : un arbitre par piste, au plus le nombre de pistes
+  (§5).
 - [ADR-0041](0041-controles-structure-mode-expert.md) S6 : `stripsPerPool` d'un tour de poules
   tiré verrouillé (ADR-0072 §1).
 - [ADR-0066](0066-preparation-poules-figee-au-lancement.md) §2 : « la **piste** d'une poule » →
-  « la ou les **pistes** d'une poule (même nombre, ADR-0072 §4) ».
+  « la ou les **pistes** d'une poule (même nombre, ADR-0072 §4) » ; arbitre : « principal propagé
+  aux matchs » → « poule dédoublée : un arbitre par piste, chacun sur sa série » (§5).
 - [ADR-0067](0067-onglet-salle-etat-temporel-journee.md) §3 : « poule commencée jusqu'à
   maintenant + matchs restants × durée unitaire, sur sa piste » → « + ⌈matchs restants ÷ pistes
   de la poule⌉ × durée unitaire, sur ses pistes (poule dédoublée, ADR-0072 §6) ».
@@ -157,7 +163,8 @@
 5. Ordre en créneaux de N matchs sans tireur commun ; ni ordre FIE ni coéquipiers en tête ; vagues
    incompatibles.
 6. Un arbitre principal par piste, sans assistant ni vidéo ; `assignReferee` gagne `strip`.
-7. Amendements des ADR-0014, 0041, 0066, 0067 et 0070 validés avant le code.
+7. Amendements des ADR-0014, 0041, 0053, 0066, 0067 et 0070 validés avant le code (0053 et
+   la phrase `assignMatches` de 0014 et 0066 : le 2026-12-12, après la première revue).
 
 ## Alternatives écartées
 
