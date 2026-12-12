@@ -414,7 +414,7 @@ export function generatePoolHTML(
   const infoBlock = `
     <div class="pool-info">
       <div class="pool-info-lines">
-        <div class="pool-info-big">${escHtml(runtimeTitle)}</div>
+        <div class="pool-info-big" title="${escHtml(runtimeTitle)}">P${pool.number}</div>
         <div class="pool-info-big pool-info-strip">${escHtml(pdfT('strip', 'Piste'))} ${strip != null ? strip : blankField}</div>
         ${infoLine(`${pdfT('col_date', 'Date')} / ${pdfT('time', 'Heure')}`, escHtml(startLabel))}
         ${infoLine(

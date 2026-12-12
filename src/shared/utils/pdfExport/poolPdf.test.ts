@@ -144,6 +144,12 @@ describe('generatePoolHTML – en-tête de la feuille arbitre (#2726)', () => {
     expect(html).not.toContain('<strong>Matchs</strong>');
   });
 
+  it('code de la poule « P1 » en haut à droite, même taille que la piste', () => {
+    const html = generatePoolHTML(makePool(), { stripNumber: 2 });
+    expect(html).toContain('<div class="pool-info-big" title="Poule 1">P1</div>');
+    expect(html).toContain('<div class="pool-info-big pool-info-strip">Piste 2</div>');
+  });
+
   it('épreuve au centre, tour et poule dessous ; pas de bandeau en double', () => {
     const html = generatePoolHTML(makePool(), { competitionName: 'Fleuret <M15>', round: 2 });
     expect(html).toContain('<h1>Fleuret &lt;M15&gt;</h1>');
