@@ -30,6 +30,7 @@ import {
 import type { ProgressPhase } from '../progress/competitionProgress';
 import {
   fencerOverlaps,
+  poolFencing,
   refereeFencing,
   type DayEntry,
   type DayRefereePerson,
@@ -341,15 +342,13 @@ const fencingOf = (day: DayFacts, blocks: ReadonlyArray<PlannedBlock>): RefereeF
 function fencingAbsences(day: DayFacts, fencing: ReadonlyArray<RefereeFencing>): RefereeAbsence[] {
   const dayWeapons = day.competitions.map(c => c.weapon);
   const weaponsOf = new Map((day.refereePeople ?? []).map(r => [r.id, r.weapons]));
-  return fencing
-    .filter(f => f.certain)
-    .flatMap(f =>
-      refereeWeapons(weaponsOf.get(f.refereeId) ?? [], dayWeapons).map(weapon => ({
-        weapon,
-        start: f.start,
-        end: f.end,
-      }))
-    );
+  return poolFencing(fencing).flatMap(f =>
+    refereeWeapons(weaponsOf.get(f.refereeId) ?? [], dayWeapons).map(weapon => ({
+      weapon,
+      start: f.start,
+      end: f.end,
+    }))
+  );
 }
 
 /**

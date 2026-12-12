@@ -21,7 +21,7 @@ export interface DayEntry extends PersonLike {
   inContention: boolean;
 }
 
-/** Arbitre de la journée, avec la date de naissance d'une de ses fiches d'épreuve */
+/** Arbitre de la journée vu comme personne (licence et nom ; pas de date de naissance en base) */
 export interface DayRefereePerson extends PersonLike {
   id: string;
   weapons: ReadonlyArray<unknown>;
@@ -176,3 +176,13 @@ export function refereeFencing(
   }
   return out.sort((x, y) => x.start - y.start || x.name.localeCompare(y.name));
 }
+
+/** Créneaux qui retirent l'arbitre (poule, certains) ; le tableau reste une alerte (docs/adr/0071 §4) */
+export const poolFencing = (list: ReadonlyArray<RefereeFencing>): RefereeFencing[] =>
+  list.filter(f => f.certain);
+
+/** Prochain créneau de poule non fini d'un arbitre qui tire ; null s'il n'y en a pas */
+export const nextPoolFencing = (
+  list: ReadonlyArray<RefereeFencing>,
+  now: number
+): RefereeFencing | null => poolFencing(list).find(f => f.end > now) ?? null;

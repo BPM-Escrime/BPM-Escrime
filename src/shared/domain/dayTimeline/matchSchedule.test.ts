@@ -195,6 +195,24 @@ describe('matchScheduleOf : même plan que la fin estimée (ADR-0070 §2)', () =
     for (const t of times.values()) expect(t).toBeGreaterThanOrEqual(NOW);
   });
 
+  it('épreuve par équipes (hors planificateur) : aucune heure', () => {
+    const team: DayFacts = { ...day, competitions: [facts({ team: true })] };
+    const matches = {
+      pools: [{ number: 1, matches: [poolMatch('p1-0')] }],
+      tableau: [bout('t1', 8, 1)],
+    };
+    expect(matchScheduleOf(team, 'c1', matches).times.size).toBe(0);
+  });
+
+  it('match d’un tour sans bloc (tableau des places, tour non planifié) : aucune heure', () => {
+    const t0 = NOW + 60 * MIN;
+    const times = matchTimesOf([block('c1:T8', t0, [1])], UNITS, 'c1', {
+      pools: [],
+      tableau: [bout('q1', 8, 1), bout('x1', 16, 1), bout('x2', 32, 1)],
+    });
+    expect([...times.keys()]).toEqual(['q1']);
+  });
+
   it('épreuve absente des faits : aucune heure', () => {
     expect(matchScheduleOf(day, 'zz', { pools: [], tableau: [] }).times.size).toBe(0);
   });

@@ -133,6 +133,11 @@ d('tireur dans deux épreuves, arbitre qui tire (docs/adr/0071)', () => {
       competitionId: m15.id,
     });
     expect(Object.keys(absences)).toEqual([rouxInComp]);
+    // Poule seulement : son créneau de tableau (conditionnel) ne le retire pas (souple)
+    expect(plan.alerts).toContainEqual(
+      expect.objectContaining({ type: 'referee_fencing', certain: false })
+    );
+    expect(absences[rouxInComp]).toHaveLength(1);
     const [w] = absences[rouxInComp];
     expect(w).toMatchObject({ resource: 'referee', reason: 'fencing' });
     expect(Date.parse(w.start!)).toBe(Date.parse((alert as { at: string }).at) - 20 * MIN);

@@ -84,7 +84,9 @@
   aussi pour l'outil MCP local `get_day_timeline` ; Conséquences : une ou deux passes du
   planificateur par lecture.
 - [ADR-0068](0068-indisponibilites-datees-journee.md) §1 : motif `fencing`, lecture seule.
-- [ADR-0069](0069-vue-plan-salle-journee.md) §2 : alertes `fencer_overlap` et `referee_fencing`.
+- [ADR-0069](0069-vue-plan-salle-journee.md) §2 : alertes `fencer_overlap` et `referee_fencing` ;
+  §3 : charge des arbitres avec les créneaux des arbitres qui tirent (nouveaux faits lus par le
+  moteur) ; Conséquences : seconde passe.
 - [ADR-0070](0070-heure-prevue-par-match.md) §2 (en revue) : texte aligné sur les deux passes.
 
 ## Conséquences

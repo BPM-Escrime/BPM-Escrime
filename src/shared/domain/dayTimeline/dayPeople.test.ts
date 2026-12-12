@@ -6,6 +6,8 @@ import type { PlannedBlock } from '../planning/dayPlanner';
 import {
   FENCING_MARGIN_MS,
   fencerOverlaps,
+  nextPoolFencing,
+  poolFencing,
   refereeFencing,
   slotsOf,
   type DayEntry,
@@ -165,5 +167,17 @@ describe('arbitre qui tire (docs/adr/0071 §4)', () => {
         NOW
       )
     ).toEqual([]);
+  });
+
+  it('créneaux qui retirent l’arbitre : poule seulement ; prochain créneau de poule non fini', () => {
+    const list = refereeFencing(
+      blocks,
+      [{ id: 'r1', weapons: ['E'], license: '123', lastName: 'Roux', firstName: 'Théo' }],
+      [entry({ competitionId: 'm17', pool: 2 })],
+      NOW
+    );
+    expect(poolFencing(list).map(f => f.blockId)).toEqual(['m17:pool:2']);
+    expect(nextPoolFencing(list, NOW)?.blockId).toBe('m17:pool:2');
+    expect(nextPoolFencing(list, at(260))).toBeNull();
   });
 });

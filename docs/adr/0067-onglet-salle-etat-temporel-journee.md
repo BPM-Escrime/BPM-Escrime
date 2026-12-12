@@ -44,9 +44,10 @@
   pas d'outil MCP » de l'[ADR-0022](0022-fonctions-du-poste-contrat.md), après l'ADR-0033 et
   l'[ADR-0035](0035-durees-de-match-mcp.md). Ni secret, ni effet externe ; il sert l'état de la
   salle à l'agent (#1880). Données personnelles : seulement le nom court (« T. Roux ») d'un tireur
-  inscrit dans deux épreuves ou d'un arbitre qui tire, dans les alertes du plan
-  (_amendement du 2026-12-12_, [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md) §5 ; l'agent local lit déjà les tireurs par
-  `list_fencers`) ; sinon titres d'épreuves, heures, numéros de piste. Liste des exceptions tenue par `wsLocalRefusal.test.ts`.
+  inscrit dans deux épreuves ou d'un arbitre qui tire, dans les alertes du plan l'agent local lit déjà les tireurs par `list_fencers`) ; sinon titres d'épreuves, heures,
+  numéros de piste. _(Amendé le 2026-12-12, [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md) §5 : remplace « Ni secret, ni donnée
+  personnelle (titres d'épreuves, heures, numéros de piste), ni effet externe ; il sert l'état
+  de la salle à l'agent (#1880). ».)_ Liste des exceptions tenue par `wsLocalRefusal.test.ts`.
 - Sortie : `{ day: { id, name, date }, now, blockedAlert, blockedMinutes, competitions[] }` ; par
   épreuve : identité (titre, arme, sexe, catégorie), `phase`, `matchesEntered`, `matchesTotal`
   (règle de l'ADR-0062), `announcedStart` (horaire `schedule` : début, sinon scratch, sinon appel ;
@@ -125,8 +126,10 @@
 - Le planificateur devient la seule estimation de la journée : la future vue Plan (#1958) et
   l'orange (#2702) le réutilisent.
 - Coût : un planificateur par lecture (toutes les 5 s, onglet ouvert), deux passes quand un
-  arbitre de la journée tire (_amendement du 2026-12-12_, [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md) §4 ; un seul résultat
-  servi), sur les épreuves d'une journée ; état projeté lu en mémoire quand la révision n'a pas changé.
+  arbitre de la journée tire (un seul résultat servi), sur les épreuves d'une journée ; état
+  projeté lu en mémoire quand la révision n'a pas changé. _(Amendé le 2026-12-12, [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md) §4 :
+  remplace « Coût : un planificateur par lecture (toutes les 5 s, onglet ouvert), sur les
+  épreuves d'une journée ».)_
 - Estimation approchée : un seul tour de poules modélisé, tableau de tout l'effectif tant qu'il
   n'est pas construit, durées de référence (pas de mesure par match).
 - Tests : domaine (`dayTimeline.test.ts` : entrée du planificateur, signaux, seuils, statut) ;
