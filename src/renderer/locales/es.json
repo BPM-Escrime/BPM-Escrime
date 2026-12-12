@@ -542,7 +542,8 @@
     "docType": {
       "pool": "Grupos",
       "tableau": "Cuadro",
-      "ranking": "Clasificación"
+      "ranking": "Clasificación",
+      "appel": "Llamada"
     },
     "customTitle": "Título personalizado",
     "customTitlePlaceholder": "Dejar vacío para título automático",
@@ -562,7 +563,8 @@
       "cards": "Tarjetas",
       "match-cards": "Fichas de combate",
       "ranking-table": "Tabla de clasificación",
-      "footer": "Pie de página"
+      "footer": "Pie de página",
+      "appel-table": "Lista de tiradores"
     },
     "reset": "Restablecer",
     "exportJson": "Exportar JSON",
@@ -1706,6 +1708,8 @@
     "reset_order": "↺ Restablecer el orden",
     "export_menu": "Exportar ▾",
     "export_pdf_appel": "Exportar PDF (llamada)",
+    "print_appel": "Imprimir",
+    "print_appel_title": "Imprimir la lista de llamada mostrada (plantilla «Llamada»)",
     "export_txt": "Exportar TXT",
     "export_fff": "Exportar FFF",
     "export_bpf": "Exportar tiradores + fotos (.bpf)",

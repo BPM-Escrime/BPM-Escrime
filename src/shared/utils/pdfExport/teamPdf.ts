@@ -59,7 +59,10 @@ export interface TeamPdfOptions {
 }
 
 /** Section du modèle qui porte le corps du document d'équipes */
-const BODY_SECTION: Record<PdfDocType, string> = {
+/** Documents d'équipes : pas de feuille d'appel (#2718) */
+type TeamDocType = Exclude<PdfDocType, 'appel'>;
+
+const BODY_SECTION: Record<TeamDocType, string> = {
   pool: 'score-grid',
   tableau: 'match-cards',
   ranking: 'ranking-table',
@@ -139,7 +142,7 @@ const TEAM_CSS = `
 /** Document d'équipes mis en page par le modèle de son type (#2475) */
 function wrapDocument(
   opts: TeamPdfOptions,
-  docType: PdfDocType,
+  docType: TeamDocType,
   subtitle: string,
   badge: string,
   body: string
@@ -192,7 +195,7 @@ ${assembleBody(sections, template, defaultOrder)}
  * relais en touches seulement : ni format arène (assauts indépendants, score = total des
  * points), ni mode « points » du Sabre Laser
  */
-function relayTargetRule(opts: TeamPdfOptions, docType: PdfDocType): TeamTargetRule | undefined {
+function relayTargetRule(opts: TeamPdfOptions, docType: TeamDocType): TeamTargetRule | undefined {
   // Mode « points » du Sabre Laser : le plafond affiché suit la règle générale, pas le palier
   // figé dans la rencontre (matchRelayCap) ; pas de cible imprimée tant que ce point est ouvert
   if (opts.isLaserArena || !opts.relayRule || opts.relayRule.mode === 'points') return undefined;

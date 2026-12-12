@@ -542,7 +542,8 @@
     "docType": {
       "pool": "Grups",
       "tableau": "Quadre",
-      "ranking": "Classificació"
+      "ranking": "Classificació",
+      "appel": "Crida"
     },
     "customTitle": "Títol personalitzat",
     "customTitlePlaceholder": "Deixar buit per al títol automàtic",
@@ -562,7 +563,8 @@
       "cards": "Targetes",
       "match-cards": "Fitxes de combat",
       "ranking-table": "Taula de classificació",
-      "footer": "Peu de pàgina"
+      "footer": "Peu de pàgina",
+      "appel-table": "Llista de tiradors"
     },
     "reset": "Restablir",
     "exportJson": "Exportar JSON",
@@ -1706,6 +1708,8 @@
     "reset_order": "↺ Restableix l'ordre",
     "export_menu": "Exporta ▾",
     "export_pdf_appel": "Exporta PDF (crida)",
+    "print_appel": "Imprimeix",
+    "print_appel_title": "Imprimeix la llista de crida mostrada (plantilla «Crida»)",
     "export_txt": "Exporta TXT",
     "export_fff": "Exporta FFF",
     "export_bpf": "Exporta tiradors + fotos (.bpf)",

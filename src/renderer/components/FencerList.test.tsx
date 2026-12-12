@@ -16,6 +16,8 @@ vi.mock('./fencerList/CardCheckInModal', () => ({
   ),
 }));
 vi.mock('./ConfirmDialog', () => ({ useConfirm: () => ({ confirm: vi.fn(async () => true) }) }));
+const pdf = vi.hoisted(() => ({ printAppelHTML: vi.fn(async () => undefined) }));
+vi.mock('../../shared/utils/pdfExport', () => pdf);
 
 import FencerList from './FencerList';
 import { ToastProvider } from './Toast';
@@ -137,5 +139,16 @@ describe('FencerList', () => {
   it('pas de bouton de scan sans rechargement ni épreuve', () => {
     setup({ competitionId: 'c1' });
     expect(screen.queryByTestId('card-checkin')).not.toBeInTheDocument();
+  });
+
+  it("imprime l'appel affiché avec le titre de l'épreuve et le modèle « Appel » (#2718)", async () => {
+    setup({ competition: { title: 'Épée Dames M20' } });
+    fireEvent.click(screen.getByTestId('print-appel'));
+    await waitFor(() => expect(pdf.printAppelHTML).toHaveBeenCalledTimes(1));
+    const [list, cols, title, , template] = pdf.printAppelHTML.mock.calls[0] as unknown[];
+    expect((list as Fencer[]).map(f => f.lastName)).toEqual(['Dupont', 'Martin']);
+    expect(cols).toContain('lastName');
+    expect(title).toBe('Épée Dames M20');
+    expect((template as { docType: string }).docType).toBe('appel');
   });
 });

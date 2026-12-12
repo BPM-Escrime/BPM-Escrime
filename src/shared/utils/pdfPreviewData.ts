@@ -197,3 +197,9 @@ export const PREVIEW_RANKING: PoolRanking[] = [
     ratio: 0.3,
   },
 ];
+
+/** Aperçu du modèle « Appel » (#2718) : tireurs pointés et un non pointé */
+export const PREVIEW_APPEL: Fencer[] = [F1, F2, F3, F4, F5].map((fencer, i) => ({
+  ...fencer,
+  status: i === 4 ? FencerStatus.NOT_CHECKED_IN : FencerStatus.CHECKED_IN,
+}));

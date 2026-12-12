@@ -542,7 +542,8 @@
     "docType": {
       "pool": "Pools",
       "tableau": "Tableau",
-      "ranking": "Ranking"
+      "ranking": "Ranking",
+      "appel": "Check-in"
     },
     "customTitle": "Custom title",
     "customTitlePlaceholder": "Leave empty for automatic title",
@@ -562,7 +563,8 @@
       "cards": "Cards",
       "match-cards": "Match cards",
       "ranking-table": "Ranking table",
-      "footer": "Footer"
+      "footer": "Footer",
+      "appel-table": "Fencer list"
     },
     "reset": "Reset",
     "exportJson": "Export JSON",
@@ -1706,6 +1708,8 @@
     "reset_order": "↺ Reset order",
     "export_menu": "Export ▾",
     "export_pdf_appel": "Export PDF (check-in)",
+    "print_appel": "Print",
+    "print_appel_title": "Print the check-in list as shown (\"Check-in\" template)",
     "export_txt": "Export TXT",
     "export_fff": "Export FFF",
     "export_bpf": "Export fencers + photos (.bpf)",

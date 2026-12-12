@@ -4,8 +4,14 @@ import {
   generatePoolHTML,
   generateTableauHTML,
   generateRankingHTML,
+  generateAppelHTML,
 } from '../../shared/utils/pdfExport';
-import { PREVIEW_POOL, PREVIEW_TABLEAU, PREVIEW_RANKING } from '../../shared/utils/pdfPreviewData';
+import {
+  PREVIEW_POOL,
+  PREVIEW_TABLEAU,
+  PREVIEW_RANKING,
+  PREVIEW_APPEL,
+} from '../../shared/utils/pdfPreviewData';
 import { translateStatic } from '../contexts/TranslationContext';
 import { writeHtmlWithCssom } from '../utils/writeHtmlWithCssom';
 
@@ -23,6 +29,8 @@ const RANKING_COLS = [
   'tr',
   'index',
 ];
+
+const APPEL_COLS = ['ref', 'lastName', 'firstName', 'club', 'status'];
 
 interface Props {
   template: PdfTemplate;
@@ -85,6 +93,15 @@ const PdfPreview: React.FC<Props> = ({ template, docType }) => {
           'Classement Général',
           false,
           RANKING_COLS,
+          logo,
+          template
+        );
+      case 'appel':
+        return generateAppelHTML(
+          PREVIEW_APPEL,
+          APPEL_COLS,
+          translateStatic('pdf.appel_title'),
+          'Championnat Régional 2025',
           logo,
           template
         );
