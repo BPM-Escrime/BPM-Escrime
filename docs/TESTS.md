@@ -120,7 +120,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 33 | 325 |
-| `src/main/` | 213 | 1988 |
+| `src/main/` | 214 | 1992 |
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 56 | 315 |
 | `src/renderer/components/` | 197 | 1274 |
@@ -137,9 +137,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 120 | 1543 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **874** | **7360** |
+| **Total** | **875** | **7364** |
 
-Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 847 fichiers, 7296 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -2966,11 +2966,12 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/client/clientConnection.test.ts</code> — 12 tests</summary>
+<summary><code>src/main/client/clientConnection.test.ts</code> — 13 tests</summary>
 
 - se connecte sans avertissement ; relaie lecture et saisie au nom du compte
 - un poste client saisit un score de poule, le poste serveur le voit
 - abonnement relayé : événements de l’épreuve du serveur
+- abonnements identiques partagés : un seul sur le serveur, remis à chacun (#2727)
 - coupure du transport : reconnexion, abonnements rouverts
 - identifiants faux refusés ; mot de passe jamais retenu
 - compte supprimé sur le serveur : poste client déconnecté, sans reprise
@@ -3411,6 +3412,15 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/engine/api/ipcAdapter.test.ts</code> — 2 tests</summary>
+
+- **adaptateur IPC : abonnements relayés (#2727)**
+  - désabonnement pendant l’ouverture : abonnement fermé dès la réponse du serveur
+  - abonnement ouvert : fermé au désabonnement, une seule fois
+
+</details>
+
+<details>
 <summary><code>src/main/engine/api/runCommand.test.ts</code> — 8 tests</summary>
 
 - révision à jour : écrit, rend la révision avant et après
@@ -3425,7 +3435,7 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/api/wsAdapter.test.ts</code> — 14 tests</summary>
+<summary><code>src/main/engine/api/wsAdapter.test.ts</code> — 15 tests</summary>
 
 - refuse une poignée de main sans jeton valide
 - sert une requête de lecture de l’épreuve du serveur
@@ -3437,6 +3447,7 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - lit toutes les épreuves de la journée, pas seulement celle du serveur
 - pointe dans ses épreuves, au journal au nom du compte (source station)
 - refuse hors portée, l’orchestration sans bail et les fonctions du poste
+- plafond des abonnements : 20 sans compte, celui d’une application avec compte (#2727)
 - compte supprimé : appel refusé, socket fermé
 - wsAccountRefusal : bail exigé pour la structure (DT d’épreuve), poste jamais servi
 - avis de toutes les épreuves : épreuve créée sur le serveur reçue par le client (#2720)
@@ -6269,7 +6280,7 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - tentatives limitées comme pour les arènes : 429 après plusieurs échecs
 - pointage d’un compte : journal au nom du compte (source station), code d’échec stable
 - désactiver le mode serveur ferme les connexions des postes clients
-- seau à jetons par socket : rafale au-delà de 40 appels, socket fermé
+- seau à jetons par socket : ouverture d’une épreuve servie, rafale démesurée fermée (#2727)
 - sessions connectées (compte, adresse, heure) ; arrêt : postes clients renvoyés au poste seul
 - données complètes pour un compte, sans le masquage des noms du réseau public
 
