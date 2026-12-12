@@ -5,13 +5,12 @@ import { usePdfTemplateStore } from '../../features/pdfTemplates/hooks/usePdfTem
 import PdfTemplateEditor from './PdfTemplateEditor';
 import PdfPreview from './PdfPreview';
 import type { PdfDocType, PdfTemplate } from '../../shared/types/pdfTemplate.types';
+import { PDF_DOC_TYPES } from '../../shared/types/pdfTemplate.types';
 import { Button } from './common/Button';
 
 interface Props {
   onClose: () => void;
 }
-
-const DOC_TYPES: PdfDocType[] = ['pool', 'tableau', 'ranking'];
 
 const PdfTemplateModal: React.FC<Props> = ({ onClose }) => {
   const modalRef = useFocusTrap<HTMLDivElement>(true, onClose);
@@ -47,7 +46,7 @@ const PdfTemplateModal: React.FC<Props> = ({ onClose }) => {
 
         {/* Type selector */}
         <div className="pdf-template-modal-2">
-          {DOC_TYPES.map(type => (
+          {PDF_DOC_TYPES.map(type => (
             <Button
               key={type}
               variant={activeType === type ? 'primary' : 'secondary'}

@@ -109,13 +109,13 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 91 | 945 |
+| `src/shared/utils/` | 92 | 954 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 9 |
 | Feature `matchAuditLog` (`src/features/matchAuditLog/`) | 1 | 9 |
 | Feature `matchSchedule` (`src/features/matchSchedule/`) | 1 | 9 |
-| Feature `pdfTemplates` (`src/features/pdfTemplates/`) | 1 | 6 |
+| Feature `pdfTemplates` (`src/features/pdfTemplates/`) | 1 | 8 |
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
@@ -123,7 +123,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 213 | 1988 |
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 56 | 315 |
-| `src/renderer/components/` | 197 | 1272 |
+| `src/renderer/components/` | 197 | 1274 |
 | E2E Playwright (`e2e/`) | 28 | 68 |
 | `src/remote/` | 68 | 523 |
 | `src/renderer/api/` | 10 | 47 |
@@ -137,9 +137,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 120 | 1543 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **873** | **7347** |
+| **Total** | **874** | **7360** |
 
-Unitaires : 845 fichiers, 7279 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1113,6 +1113,23 @@ Unitaires : 845 fichiers, 7279 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/shared/utils/pdfExport/appelPdf.test.ts</code> — 9 tests</summary>
+
+- **feuille d'appel (#2718)**
+  - affiche le titre de l'épreuve dans l'en-tête
+  - applique le modèle « Appel » : titre, couleurs, éléments masqués
+  - ignore le modèle d'un autre document
+  - l'ordre du modèle range les éléments
+  - échappe le titre et les données des tireurs
+  - colonne Niveau : libellé de la formule selon le niveau du tireur (ADR-0043)
+  - modèle « Appel » : en-tête, séparateur, liste, pied de page
+- **impression directe de l'appel (#2718)**
+  - imprime la feuille avec le titre de l'épreuve
+  - refuse une liste vide
+
+</details>
+
+<details>
 <summary><code>src/shared/utils/pdfExport/blackCardReportPdf.test.ts</code> — 2 tests</summary>
 
 - **generateBlackCardReportHTML (#1829, annexe 14 FFE)**
@@ -2074,7 +2091,7 @@ Unitaires : 845 fichiers, 7279 tests. E2E : 28 fichiers, 68 tests (comptage stat
 ### Feature `pdfTemplates` (`src/features/pdfTemplates/`)
 
 <details>
-<summary><code>src/features/pdfTemplates/hooks/usePdfTemplateStore.test.tsx</code> — 6 tests</summary>
+<summary><code>src/features/pdfTemplates/hooks/usePdfTemplateStore.test.tsx</code> — 8 tests</summary>
 
 - **usePdfTemplateStore**
   - fournit des modèles par défaut pour les 3 types
@@ -2083,6 +2100,9 @@ Unitaires : 845 fichiers, 7279 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - importTemplate cible le bon type via docType
   - resetTemplate restaure indépendamment pool et tableau
   - setTemplate n'affecte que le type ciblé, les deux autres restent par défaut
+- **modèle « Appel » (#2718)**
+  - existe par défaut
+  - un enregistrement antérieur sans « Appel » est complété, les autres modèles gardés
 
 </details>
 
@@ -7739,7 +7759,7 @@ Unitaires : 845 fichiers, 7279 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/FencerList.test.tsx</code> — 8 tests</summary>
+<summary><code>src/renderer/components/FencerList.test.tsx</code> — 10 tests</summary>
 
 - **FencerList**
   - affiche les tireurs
@@ -7750,6 +7770,8 @@ Unitaires : 845 fichiers, 7279 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - entrée en équipes (docs/adr/0043) : colonne Niveau et marqueur HANDI
   - « Scanner une carte » (docs/adr/0051) : fenêtre ouverte, liste rechargée après pointage
   - pas de bouton de scan sans rechargement ni épreuve
+  - imprime l'appel affiché avec le titre de l'épreuve et le modèle « Appel » (#2718)
+  - feuille d'appel : niveaux par défaut traduits, libellé saisi tel quel (ADR-0043, #2718)
 
 </details>
 

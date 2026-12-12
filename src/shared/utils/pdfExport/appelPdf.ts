@@ -10,7 +10,17 @@ import { Fencer } from '../../types';
 import type { PdfTemplate } from '../../types/pdfTemplate.types';
 import { exportFileName } from '../fileNames';
 import { fileLabel } from './fileLabels';
-import { savePDF, buildCssOverrides, assembleBody, BASE_CSS, pdfLang, pdfT } from './core';
+import {
+  savePDF,
+  printHTML,
+  buildCssOverrides,
+  assembleBody,
+  templateFor,
+  BASE_CSS,
+  pdfLang,
+  pdfT,
+} from './core';
+import { escapeHtml } from '../escapeHtml';
 import { getActiveLocale } from '../localeFormat';
 import { formatNationality } from '../countries';
 import { departmentLabel } from '../departments';
@@ -87,25 +97,29 @@ export function generateAppelHTML(
   title: string,
   competitionName?: string,
   logoBase64?: string,
-  template?: PdfTemplate,
+  rawTemplate?: PdfTemplate,
   /** Entrée en équipes : libellés des niveaux de la formule (docs/adr/0043) */
   levels: readonly string[] = []
 ): string {
+  // Modèle « Appel » seulement (#2718) : un modèle d'un autre document est ignoré
+  const template = templateFor(rawTemplate, 'appel');
   const now = new Date().toLocaleDateString(getActiveLocale(), {
     day: '2-digit',
     month: 'long',
     year: 'numeric',
   });
-  const effectiveTitle = template?.customTitle?.trim() || title;
+  const effectiveTitle = escapeHtml(template?.customTitle?.trim() || title);
   const cssOverrides = template ? buildCssOverrides(template) : '';
 
   const colHeaders = APPEL_COL_HEADERS();
-  const headers = visibleColumns.map(col => `<th>${colHeaders[col] ?? col}</th>`).join('');
+  const headers = visibleColumns
+    .map(col => `<th>${escapeHtml(colHeaders[col] ?? col)}</th>`)
+    .join('');
 
   const rows = fencers
     .map(fencer => {
       const cells = visibleColumns
-        .map(col => `<td>${getFencerCellValue(fencer, col, levels)}</td>`)
+        .map(col => `<td>${escapeHtml(getFencerCellValue(fencer, col, levels))}</td>`)
         .join('');
       return `<tr>${cells}</tr>`;
     })
@@ -115,12 +129,15 @@ export function generateAppelHTML(
   const fencersLabel = pdfT('fencers_count', count > 1 ? '{{count}} tireurs' : '{{count}} tireur', {
     count,
   });
-  const subtitle = competitionName ? `${competitionName} — ${fencersLabel}` : fencersLabel;
+  // Titre de l'épreuve dans l'en-tête (#2718) : une feuille affichée dit de quelle épreuve elle est
+  const subtitle = escapeHtml(
+    competitionName ? `${competitionName} — ${fencersLabel}` : fencersLabel
+  );
 
   const sections: Record<string, string> = {
     header: `
   <div class="doc-header">
-    ${logoBase64 ? `<img class="doc-header-logo" src="${logoBase64}" alt="Logo" />` : ''}
+    ${logoBase64 ? `<img class="doc-header-logo" src="${escapeHtml(logoBase64)}" alt="Logo" />` : ''}
     <div class="doc-header-left">
       <h1>${effectiveTitle}</h1>
       <div class="subtitle">${subtitle}</div>
@@ -198,4 +215,28 @@ export async function exportAppelToPDF(
     levels
   );
   await savePDF(html, exportFileName([fileLabel.rollCall(), eventTitle], 'pdf'));
+}
+
+/** Impression directe depuis l'écran Appel (#2718) : boîte d'impression intégrée, avec aperçu. */
+export async function printAppelHTML(
+  fencers: Fencer[],
+  visibleColumns: string[],
+  competitionName?: string,
+  logoBase64?: string,
+  template?: PdfTemplate,
+  levels: readonly string[] = []
+): Promise<void> {
+  if (fencers.length === 0)
+    throw new Error(pdfT('appel_empty', "Aucun tireur dans la liste d'appel"));
+  await printHTML(
+    generateAppelHTML(
+      fencers,
+      visibleColumns,
+      pdfT('appel_title', "Liste d'appel"),
+      competitionName,
+      logoBase64,
+      template,
+      levels
+    )
+  );
 }
