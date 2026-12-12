@@ -408,14 +408,15 @@ export function generatePoolHTML(
       ? `${start.toLocaleDateString(getActiveLocale(), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })} · ${start.toLocaleTimeString(getActiveLocale(), { hour: '2-digit', minute: '2-digit' })}`
       : '';
   const assignedReferees = pool.referees ?? [];
-  const blankField = '<span class="pool-info-blank"></span>';
-  const infoLine = (label: string, value: string) =>
-    `<div class="pool-info-line"><span class="pool-info-label">${escHtml(label)}</span><span class="pool-info-value">${value || blankField}</span></div>`;
+  // Information non saisie : case blanche, à remplir à la main (#2726)
+  const blankField = (cls = '') => `<span class="pool-info-blank${cls}"></span>`;
+  const infoLine = (label: string, value: string, blank = blankField()) =>
+    `<div class="pool-info-line"><span class="pool-info-label">${escHtml(label)}</span><span class="pool-info-value">${value || blank}</span></div>`;
   const infoBlock = `
     <div class="pool-info">
       <div class="pool-info-lines">
         <div class="pool-info-big">${escHtml(runtimeTitle)}</div>
-        <div class="pool-info-big pool-info-strip">${escHtml(pdfT('strip', 'Piste'))} ${strip != null ? strip : blankField}</div>
+        <div class="pool-info-big pool-info-strip">${escHtml(pdfT('strip', 'Piste'))} ${strip != null ? strip : blankField(' pool-info-blank-strip')}</div>
         ${infoLine(`${pdfT('col_date', 'Date')} / ${pdfT('time', 'Heure')}`, escHtml(startLabel))}
         ${infoLine(
           assignedReferees.length > 1 ? pdfT('referees', 'Arbitres') : pdfT('referee', 'Arbitre'),
@@ -424,7 +425,8 @@ export function generatePoolHTML(
               r =>
                 `<span class="pool-info-ref">${escHtml(`${r.lastName.toUpperCase()} ${r.firstName ?? ''}`)}</span>`
             )
-            .join('')
+            .join(''),
+          blankField(' pool-info-blank-tall')
         )}
       </div>
       ${

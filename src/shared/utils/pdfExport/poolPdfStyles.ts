@@ -128,8 +128,8 @@ export const POOL_SHEET_CSS = `
       line-height: 1.15;
       text-align: right;
     }
-    .pool-info-strip .pool-info-blank { width: 14mm; }
     .pool-info-line { display: flex; gap: 2mm; font-size: 8.5pt; align-items: baseline; }
+    .pool-info-line:has(.pool-info-blank) { align-items: center; }
     .pool-info-label {
       color: var(--gold-light);
       font-size: 7pt;
@@ -139,12 +139,18 @@ export const POOL_SHEET_CSS = `
       min-width: 17mm;
     }
     .pool-info-value { font-weight: 600; display: flex; flex-direction: column; }
+    /* Case blanche à remplir à la main : fond blanc imposé, même sur le bandeau (#2726) */
     .pool-info-blank {
       display: inline-block;
-      width: 26mm;
-      border-bottom: 1px solid var(--gold-light);
-      height: 3.5mm;
+      width: 40mm;
+      height: 6mm;
+      background: #fff;
+      border: 1px solid var(--gold-light);
+      border-radius: 1mm;
+      vertical-align: middle;
     }
+    .pool-info-blank-strip { width: 16mm; height: 6.5mm; }
+    .pool-info-blank-tall { height: 8.5mm; }
     .pool-info-qr { width: 18mm; height: 18mm; background: #fff; border-radius: 1mm; }
 
     /* Marqueurs OCR (imprimés uniquement) */

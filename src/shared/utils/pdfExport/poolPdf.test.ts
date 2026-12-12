@@ -121,7 +121,7 @@ describe("generatePoolHTML – piste dans l'en-tête (#1653, #2726)", () => {
     const pool = { ...makePool(), strip: 5 } as Pool;
     expect(stripLine(generatePoolHTML(pool, {}))).toBe('Piste 5');
     expect(stripLine(generatePoolHTML(makePool(), {}))).toBe(
-      'Piste <span class="pool-info-blank"></span>'
+      'Piste <span class="pool-info-blank pool-info-blank-strip"></span>'
     );
   });
 
@@ -189,7 +189,9 @@ describe('generatePoolHTML – en-tête de la feuille arbitre (#2726)', () => {
   it('sans date ni arbitre : lignes à remplir', () => {
     const html = generatePoolHTML(makePool(), {});
     expect(infoValue(html, 'Date / Heure')).toBe('<span class="pool-info-blank"></span>');
-    expect(infoValue(html, 'Arbitre')).toBe('<span class="pool-info-blank"></span>');
+    expect(infoValue(html, 'Arbitre')).toBe(
+      '<span class="pool-info-blank pool-info-blank-tall"></span>'
+    );
   });
 });
 
