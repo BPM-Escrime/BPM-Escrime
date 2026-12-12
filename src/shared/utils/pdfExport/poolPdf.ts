@@ -175,8 +175,19 @@ const statCols = (ctx: ColCtx = {}): StatCol[] => [
 
 /** Au-delà (poules de 7 et plus), grille et matchs resserrés : feuille sur une page (#2726) */
 const DENSE_BOUTS = 15;
-/** Au-delà (poules de 9 et plus), matchs à jouer sur 3 colonnes en portrait (#2726) */
-const COMPACT_BOUTS = 28;
+/** Au-delà (poules de 8 et plus), matchs à jouer sur 3 colonnes en portrait (#2726) */
+const COMPACT_BOUTS = 21;
+
+/**
+ * Côté (mm) des cases carrées de la matrice, à remplir par l'arbitre (#2726) : le plus grand
+ * qui garde la feuille sur une page A4 portrait.
+ */
+export function matrixCellMm(fencerCount: number): number {
+  // Poules de 8 : matchs sur 3 colonnes, place gagnée pour la matrice
+  const byCount: Record<number, number> = { 6: 11, 7: 11, 8: 12, 9: 8.5 };
+  if (fencerCount <= 5) return 13;
+  return byCount[fencerCount] ?? 8;
+}
 
 /** Colonnes hors statistiques : jamais tirées des colonnes de l'écran. */
 const POOL_EXTRA_COLUMN_IDS = ['signature'];
@@ -317,7 +328,7 @@ export function generatePoolHTML(
     if (id === 'name')
       return `<th class="num-header">#</th><th class="name-header"${widthStyle(widths.name)}>${pdfT('fencer', 'Tireur')}</th>`;
     if (id === 'matrix')
-      return fencers.map((_, i) => `<th class="num-header">${i + 1}</th>`).join('');
+      return fencers.map((_, i) => `<th class="num-header mx">${i + 1}</th>`).join('');
     const c = byId.get(id)!;
     return `<th class="${headerClass(c)}"${widthStyle(widths[c.id])}>${c.header}</th>`;
   };
@@ -330,10 +341,10 @@ export function generatePoolHTML(
         if (id === 'matrix')
           return fencers
             .map((opponent, col) => {
-              if (row === col) return '<td class="diagonal ink-gray"></td>';
+              if (row === col) return '<td class="mx diagonal ink-gray"></td>';
               const s = getScoreForCell(fencer, opponent, matches);
-              if (!s) return '<td class="cell-pending"></td>';
-              return `<td class="${s.isVictory ? 'cell-victory' : 'cell-defeat'}">${s.display}</td>`;
+              if (!s) return '<td class="mx cell-pending"></td>';
+              return `<td class="mx ${s.isVictory ? 'cell-victory' : 'cell-defeat'}">${s.display}</td>`;
             })
             .join('');
         const c = byId.get(id)!;
@@ -462,7 +473,7 @@ export function generatePoolHTML(
   </div>`
         : '',
     'score-grid': `
-  <table class="score-grid${pending.length > DENSE_BOUTS ? ' score-grid-dense' : ''}">
+  <table class="score-grid${pending.length > DENSE_BOUTS ? ' score-grid-dense' : ''}" style="--mx: ${matrixCellMm(fencers.length)}mm">
     <thead>
       <tr>${activeIds.map(headerCells).join('')}</tr>
     </thead>

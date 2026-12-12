@@ -48,6 +48,14 @@ export const POOL_SHEET_CSS = `
       white-space: nowrap;
       font-size: 9pt;
     }
+    /* Matrice : cases carrées, à remplir à la main (#2726) ; côté --mx selon la poule */
+    .score-grid .mx {
+      width: var(--mx, 10mm);
+      min-width: var(--mx, 10mm);
+      max-width: var(--mx, 10mm);
+      padding: 0 !important;
+    }
+    .score-grid tbody .mx { height: var(--mx, 10mm); font-size: 11pt; }
     .score-grid .diagonal { background: var(--navy) !important; }
     .score-grid .cell-victory {
       background: var(--green-bg) !important;
@@ -115,7 +123,7 @@ export const POOL_SHEET_CSS = `
       align-items: center;
       gap: 3mm;
       flex-shrink: 0;
-      max-width: 75mm;
+      max-width: 78mm;
       padding-left: 4mm;
       border-left: 1px solid var(--navy-light);
     }
@@ -150,7 +158,7 @@ export const POOL_SHEET_CSS = `
       vertical-align: middle;
     }
     .pool-info-blank-strip { width: 16mm; height: 6.5mm; }
-    .pool-info-blank-tall { height: 8.5mm; }
+    .pool-info-blank-tall { width: 46mm; height: 8.5mm; }
     .pool-info-qr { width: 18mm; height: 18mm; background: #fff; border-radius: 1mm; }
 
     /* Marqueurs OCR (imprimés uniquement) */
@@ -190,7 +198,7 @@ export const POOL_SHEET_CSS = `
     .bout {
       display: flex;
       align-items: center;
-      gap: 3mm;
+      gap: 2mm;
       padding: 1.2mm 2mm;
       border: 1px solid var(--border);
       border-radius: 2mm;
@@ -201,7 +209,7 @@ export const POOL_SHEET_CSS = `
       font-size: 15pt;
       font-weight: 900;
       color: var(--navy);
-      min-width: 11mm;
+      min-width: 10mm;
       text-align: center;
       flex-shrink: 0;
     }
@@ -219,7 +227,7 @@ export const POOL_SHEET_CSS = `
     .bout-fencer-name {
       flex: 1;
       min-width: 0;
-      font-size: 9pt;
+      font-size: 8.5pt;
       font-weight: 600;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -229,7 +237,7 @@ export const POOL_SHEET_CSS = `
     .bout-grid-dense .bout { padding: 0.5mm 2mm; }
     .bout-grid-dense .bout-num { font-size: 13pt; }
     .bout-grid-dense .bout-lines { gap: 0.5mm; }
-    .bout-grid-dense .bout-fencer-name { font-size: 8.5pt; }
+    .bout-grid-dense .bout-fencer-name { font-size: 8pt; }
     .score-grid-dense tbody td { padding: 1mm 1.5mm; }
     .bout .touch-marks { flex-shrink: 0; gap: 0.8mm; }
     .bout .touch-mark {

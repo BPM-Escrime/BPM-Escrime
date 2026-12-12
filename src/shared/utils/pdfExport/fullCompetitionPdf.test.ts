@@ -108,7 +108,7 @@ describe('exportFullCompetitionPDF – coins OCR (#1712)', () => {
       competitionTitle: 'Open',
     });
     const html = savePDF.mock.calls[0][0];
-    expect(html).toContain('<table class="score-grid">');
+    expect(html).toContain('<table class="score-grid" style="--mx:');
     expect(html).not.toContain('class="ocr-corner');
   });
 });

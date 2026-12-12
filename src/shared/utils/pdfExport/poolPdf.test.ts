@@ -4,6 +4,7 @@ import {
   exportMultiplePoolsToPDF,
   printMultiplePoolsHTML,
   allPoolsFileName,
+  matrixCellMm,
 } from './poolPdf';
 import { buildDefaultTemplate } from '../../types/pdfTemplate.types';
 import { applyInkSaving, INK_SAVING_CSS } from '../inkSaving';
@@ -237,13 +238,25 @@ describe('generatePoolHTML – matchs à jouer (#2726)', () => {
       return { id: 'p', number: 1, fencers, matches } as unknown as Pool;
     };
     expect(generatePoolHTML(big(6), {})).toContain('<div class="pool-sheet">');
-    expect(generatePoolHTML(big(8), {})).toContain('<div class="bout-grid bout-grid-dense">');
-    // Poule de 9 (36 matchs) : 3 colonnes en portrait
-    expect(generatePoolHTML(big(9), {})).toContain('bout-grid bout-grid-dense bout-grid-compact');
+    // Poule de 8 (28 matchs) et plus : 3 colonnes en portrait
+    expect(generatePoolHTML(big(8), {})).toContain('bout-grid bout-grid-dense bout-grid-compact');
     const html = generatePoolHTML(big(7), {});
+    expect(html).toContain('<div class="bout-grid bout-grid-dense">');
     expect(html).toContain('<div class="pool-sheet pool-sheet-dense">');
     expect(html).toContain('bout-grid bout-grid-dense');
     expect(html).toContain('score-grid score-grid-dense');
+  });
+
+  it('matrice à cases carrées, côté selon la taille de la poule', () => {
+    expect(matrixCellMm(5)).toBe(13);
+    expect(matrixCellMm(8)).toBe(12);
+    expect(matrixCellMm(9)).toBe(8.5);
+    expect(matrixCellMm(12)).toBe(8);
+    const html = generatePoolHTML(makePool(), {});
+    expect(html).toContain('style="--mx: 13mm"');
+    expect(html).toContain('<td class="mx diagonal ink-gray"></td>');
+    expect(html).toContain('<td class="mx cell-pending"></td>');
+    expect(html).toContain('<th class="num-header mx">1</th>');
   });
 
   it('2 colonnes en portrait, 3 en paysage', () => {
@@ -259,7 +272,7 @@ describe("generatePoolHTML – économie d'encre (#2726)", () => {
     const html = applyInkSaving(
       generatePoolHTML(makePool(), { qrDataUrl: 'data:image/png;base64,AAAA' })
     );
-    expect(html).toContain('<td class="diagonal ink-gray"></td>');
+    expect(html).toContain('<td class="mx diagonal ink-gray"></td>');
     expect(html).toContain('class="ocr-corner ocr-tl ink-black"');
     // Sélecteur de poids identifiant : l'emporte sur `.score-grid .num-cell { … !important }`
     expect(INK_SAVING_CSS).toContain('*:not(#ink-saving)');
