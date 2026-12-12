@@ -5066,7 +5066,8 @@
     "disconnect": "與伺服器斷開連接",
     "closed_by_server": "伺服器工作站已關閉工作階段：返回單機工作站",
     "failed": "無法連接：{{message}}",
-    "publish_on_server": "只限伺服器工作站發佈：請在存放比賽的工作站發佈"
+    "publish_on_server": "只限伺服器工作站發佈：請在存放比賽的工作站發佈",
+    "server_only": "僅限伺服器工作站：請在存放該比賽的工作站上進行"
   },
   "apiError": {
     "invalid_credentials": "登入名稱或密碼錯誤",

@@ -1,13 +1,15 @@
 /**
  * BPM - Escrime - Heure prévue de chaque match sur l'écran de l'épreuve (#2473, docs/adr/0070 §3)
  * Une requête du contrat (getMatchSchedule), relue toutes les 30 s et au retour sur la fenêtre ;
- * affichée « ≈ HH:MM » pour un match ni joué ni en cours. Écran du DT seul : rien sur le réseau.
+ * affichée « ≈ HH:MM » pour un match ni joué ni en cours. Écran du DT seul : rien sur le réseau ;
+ * rien non plus sur un poste client, la journée étant sur le poste serveur (#2725).
  * Licensed under GPL-3.0
  */
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { formatTime } from '../../shared/utils/localeFormat';
 import { useTranslation } from '../../renderer/hooks/useTranslation';
 import { useStationApi } from '../../renderer/api/stationApi';
+import { useIsClientStation } from '../../renderer/components/app/ClientConnectionControl';
 
 /** Délai entre deux relectures (ms) : le calcul porte sur la journée entière */
 export const MATCH_SCHEDULE_REFRESH_MS = 30_000;
@@ -23,10 +25,13 @@ export const MatchScheduleProvider: React.FC<{
 }> = ({ competitionId, children }) => {
   const api = useStationApi().eventDay;
   const [times, setTimes] = useState<Times>(NONE);
+  // Poste client (#2725) : journée du poste serveur, absente de la base locale → pas d'estimation
+  const clientStation = useIsClientStation();
 
   useEffect(() => {
     let cancelled = false;
     setTimes(NONE);
+    if (clientStation !== false) return;
     const load = async () => {
       if (document.visibilityState === 'hidden') return;
       try {
@@ -46,7 +51,7 @@ export const MatchScheduleProvider: React.FC<{
       document.removeEventListener('visibilitychange', load);
       window.removeEventListener('focus', load);
     };
-  }, [api, competitionId]);
+  }, [api, competitionId, clientStation]);
 
   return <MatchScheduleContext.Provider value={times}>{children}</MatchScheduleContext.Provider>;
 };

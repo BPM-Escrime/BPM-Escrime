@@ -5066,7 +5066,8 @@
     "disconnect": "Desconectarse del servidor",
     "closed_by_server": "Sesión cerrada por el puesto servidor: vuelta al puesto único",
     "failed": "No se puede conectar: {{message}}",
-    "publish_on_server": "Publicación reservada al puesto servidor: publique desde el puesto que aloja la competición"
+    "publish_on_server": "Publicación reservada al puesto servidor: publique desde el puesto que aloja la competición",
+    "server_only": "Función reservada al puesto servidor: hágalo desde el puesto que aloja la competición"
   },
   "apiError": {
     "invalid_credentials": "Usuario o contraseña incorrectos",

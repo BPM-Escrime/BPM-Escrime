@@ -25,6 +25,7 @@ import {
   deMatchesKey,
 } from '../../components/remote/remoteScoreManagerShared';
 import { autoStartCyrano } from '../../components/remote/cyranoSettings';
+import { useIsClientStation } from '../../components/app/ClientConnectionControl';
 import { fetchVenueStripCount } from './venueStripCount';
 import { useRemoteApi } from '../../api/remoteApi';
 
@@ -71,6 +72,8 @@ export function useRemoteServerState(ctx: Ctx) {
   const isExpert = mode === 'expert';
   const { showToast } = useToast();
   const remote = useRemoteApi();
+  // Poste client (#2725) : appareils de piste de l'épreuve réglés sur le poste serveur
+  const clientStation = useIsClientStation() !== false;
   const { t } = useTranslation();
   const unavailableStrips = useStripAvailability(s => s.unavailable);
   const [session, setSession] = useState<RemoteSession | null>(null);
@@ -433,8 +436,9 @@ export function useRemoteServerState(ctx: Ctx) {
       );
       if (result.success && result.session) {
         setSession(result.session);
-        // Appareils de piste Cyrano : démarrage automatique avec la séance (#1829)
-        void autoStartCyrano(competition.id);
+        // Appareils de piste Cyrano : démarrage automatique avec la séance (#1829), pas sur un
+        // poste client (salle de l'épreuve sur le poste serveur, #2725)
+        if (!clientStation) void autoStartCyrano(competition.id);
         if (kioskPreset !== 'default') {
           remote.updateKioskTheme(competition.id, { '--k-preset': kioskPreset }).catch(() => {});
         }

@@ -14,6 +14,7 @@ import { MENU_ITEM, DROPDOWN_WRAP } from './fencerList.styles';
 import { COLUMNS, FencerListProps } from './fencerListShared';
 import { useFencerListState } from '../hooks/fencerList/useFencerListState';
 import { FencerListTable } from './fencerList/FencerListTable';
+import { useIsClientStation } from './app/ClientConnectionControl';
 
 // Fiche du tireur chargée à l'ouverture (modale rare, budget du bundle)
 const EditFencerModal = React.lazy(() => import('./EditFencerModal'));
@@ -22,6 +23,9 @@ const CardCheckInModal = React.lazy(() => import('./fencerList/CardCheckInModal'
 
 const FencerListComponent: React.FC<FencerListProps> = (props: FencerListProps) => {
   const fencerListState = useFencerListState({ ...props });
+  // Poste client (#2725) : archives et photos sont des fichiers du poste serveur, qui a l'épreuve
+  const serverOnly =
+    useIsClientStation() === true ? fencerListState.t('client.server_only') : undefined;
   const {
     fencers,
     t,
@@ -246,6 +250,7 @@ const FencerListComponent: React.FC<FencerListProps> = (props: FencerListProps) 
                       <Button
                         variant="ghost"
                         style={MENU_ITEM}
+                        disabledReason={serverOnly}
                         onClick={() => {
                           handleImportFencersArchive();
                           setImportMenuOpen(false);
@@ -256,6 +261,7 @@ const FencerListComponent: React.FC<FencerListProps> = (props: FencerListProps) 
                       <Button
                         variant="ghost"
                         style={MENU_ITEM}
+                        disabledReason={serverOnly}
                         title={t('privacy.photo_consent')}
                         onClick={() => {
                           handleImportPhotos();
@@ -319,6 +325,7 @@ const FencerListComponent: React.FC<FencerListProps> = (props: FencerListProps) 
                     <Button
                       variant="ghost"
                       style={MENU_ITEM}
+                      disabledReason={serverOnly}
                       onClick={() => {
                         handleExportFencersArchive();
                         setExportMenuOpen(false);
@@ -329,6 +336,7 @@ const FencerListComponent: React.FC<FencerListProps> = (props: FencerListProps) 
                     <Button
                       variant="ghost"
                       style={MENU_ITEM}
+                      disabledReason={serverOnly}
                       onClick={() => {
                         handleExportPhotos();
                         setExportMenuOpen(false);

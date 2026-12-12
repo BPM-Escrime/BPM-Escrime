@@ -19,6 +19,7 @@ import { useRemoteApi } from '../api/remoteApi';
 import { saveCompetitionFile, useFilesApi } from '../api/filesApi';
 import { usePlatform } from '../platform/PlatformContext';
 import { DIRTY_CLOSE_MESSAGE } from './dirtyCloseMessage';
+import { isClientStation } from '../components/app/ClientConnectionControl';
 
 interface CompetitionTabsParams
   extends
@@ -244,6 +245,11 @@ export function useCompetitionTabs({
 
   const handleExportCompetition = useCallback(
     async (id: string) => {
+      // Poste client (#2725) : le .bpm d'une épreuve du serveur s'enregistre sur le poste serveur
+      if (await isClientStation(client)) {
+        showToast(translateStatic('client.server_only'), 'warning');
+        return;
+      }
       try {
         // Contenu par le contrat, enregistré par la plateforme (ADR-0021)
         const saved = await runOperation('export', () => saveCompetitionFile(files, platform, id));
@@ -253,7 +259,7 @@ export function useCompetitionTabs({
         showActionableError('messages.export_competition_failed', error);
       }
     },
-    [showToast, showActionableError, runOperation, files, platform]
+    [client, showToast, showActionableError, runOperation, files, platform]
   );
 
   /** Épreuve fermée (onglet ou fenêtre détachée) : saisie distante arrêtée (#1009) */

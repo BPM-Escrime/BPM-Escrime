@@ -3,12 +3,14 @@ import { describe, it, expect, vi } from 'vitest';
 
 const showSaveDialog = vi.fn();
 const showOpenDialog = vi.fn();
+const showMessageBox = vi.fn(async () => ({ response: 0 }));
 
 vi.mock('electron', () => ({
   dialog: {
     showSaveDialog: (...a: unknown[]) => showSaveDialog(...a),
     showOpenDialog: (...a: unknown[]) => showOpenDialog(...a),
     showErrorBox: vi.fn(),
+    showMessageBox: (...a: unknown[]) => showMessageBox(...(a as [])),
   },
 }));
 
@@ -19,6 +21,7 @@ function setup(
   dirs: {
     getBackupDir?: () => string;
     getCompetitionBackupDir?: (id: string) => string | null;
+    isClientStation?: () => boolean;
   } = {}
 ) {
   const send = vi.fn();
@@ -88,5 +91,24 @@ describe('createMenuActions (#1341)', () => {
       /BPM-Escrime_\d{4}-\d{2}-\d{2}\.bpm$/
     );
     expect(db.exportToFile).toHaveBeenCalledWith('/tmp/g.bpm');
+  });
+
+  it('poste client : épreuve du serveur → indication, ni export ni base locale (#2725)', async () => {
+    const { db, actions } = setup(null, { isClientStation: () => true });
+    actions.setCurrentCompetitionId('du-serveur');
+    showSaveDialog.mockReset();
+    showMessageBox.mockClear();
+    await actions.handleSaveAs();
+    expect(showMessageBox).toHaveBeenCalledTimes(1);
+    expect(showSaveDialog).not.toHaveBeenCalled();
+    expect(db.exportToFile).not.toHaveBeenCalled();
+    expect(db.exportCompetitionToFile).not.toHaveBeenCalled();
+  });
+
+  it('poste client sans épreuve affichée : base locale enregistrée, comme un poste seul', async () => {
+    const { db, actions } = setup(null, { isClientStation: () => true });
+    showSaveDialog.mockReset().mockResolvedValue({ canceled: false, filePath: '/tmp/l.bpm' });
+    await actions.handleSaveAs();
+    expect(db.exportToFile).toHaveBeenCalledWith('/tmp/l.bpm');
   });
 });

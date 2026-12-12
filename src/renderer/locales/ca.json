@@ -5066,7 +5066,8 @@
     "disconnect": "Desconnectar-se del servidor",
     "closed_by_server": "Sessió tancada pel lloc servidor: tornada al lloc únic",
     "failed": "No es pot connectar: {{message}}",
-    "publish_on_server": "Publicació reservada al lloc servidor: publiqueu des del lloc que allotja la competició"
+    "publish_on_server": "Publicació reservada al lloc servidor: publiqueu des del lloc que allotja la competició",
+    "server_only": "Funció reservada al lloc servidor: feu-ho des del lloc que allotja la competició"
   },
   "apiError": {
     "invalid_credentials": "Usuari o contrasenya incorrectes",

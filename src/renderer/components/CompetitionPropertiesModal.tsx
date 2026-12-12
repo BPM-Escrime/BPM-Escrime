@@ -32,6 +32,7 @@ import { ApiError } from '../../shared/api/client';
 import { isoDay, localToday } from '../../shared/utils/birthDate';
 import { CompetitionColorField } from './competition/CompetitionColorField';
 import { DEFAULT_COMPETITION_COLOR } from '../../shared/domain/competition/competitionColor';
+import { useIsClientStation } from './app/ClientConnectionControl';
 
 /** Onglet de la fenêtre, ouvert directement depuis le menu Actions du bandeau (#2541) */
 export type PropertiesTab = 'general' | 'formula' | 'refereeing';
@@ -89,11 +90,13 @@ const CompetitionPropertiesModal: React.FC<CompetitionPropertiesModalProps> = ({
   const [expertMode, setExpertMode] = useState(competition.settings?.expertMode ?? true);
   // Dossier propre de l'épreuve sur ce poste (docs/adr/0030) : réglage du poste, enregistré
   // dès le choix par le contrat ; vide = dossier du poste. Section absente hors bureau et à
-  // la création (épreuve sans identifiant : réglable ensuite dans ses propriétés).
+  // la création (épreuve sans identifiant : réglable ensuite dans ses propriétés), et sur un
+  // poste client : l'épreuve est sauvegardée par le poste serveur, qui l'héberge (#2725).
   const station = useStationApi();
   const { desktop: platformDesktop } = usePlatform();
   const refuseDir = useDirectoryRefusal();
-  const desktop = competition.id ? platformDesktop : undefined;
+  const clientStation = useIsClientStation();
+  const desktop = competition.id && clientStation === false ? platformDesktop : undefined;
   const [backupDir, setBackupDir] = useState('');
   useEffect(() => {
     if (!desktop) return;

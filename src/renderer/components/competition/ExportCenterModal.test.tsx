@@ -58,7 +58,10 @@ const clientWith = (status: 'disconnected' | 'connected') =>
     subscribe: vi.fn(() => () => undefined),
   }) as unknown as BpmClient;
 
-const renderResults = (status: 'disconnected' | 'connected') => {
+const renderResults = (
+  status: 'disconnected' | 'connected',
+  onExportCompetition?: () => void
+) => {
   const exportResultsXML = vi.fn();
   render(
     <BpmClientProvider client={clientWith(status)}>
@@ -80,6 +83,7 @@ const renderResults = (status: 'disconnected' | 'connected') => {
         exportDetailedStats={vi.fn()}
         onGoToTableau={vi.fn()}
         onGoToResults={vi.fn()}
+        onExportCompetition={onExportCompetition}
       />
     </BpmClientProvider>
   );
@@ -107,5 +111,27 @@ describe('centre d’export : poste client (#2721)', () => {
     expect(exportResultsXML).not.toHaveBeenCalled();
     expect(screen.getAllByText('client.publish_on_server').length).toBeGreaterThan(0);
     expect(screen.queryByText('exportCenter.ftp_publish')).toBeNull();
+  });
+});
+
+describe('centre d’export : .bpm de l’épreuve sur un poste client (#2725)', () => {
+  const bpmButton = () =>
+    screen.getByText('competition.save_progress_bpm').closest('button') as HTMLElement;
+
+  it('poste seul : .bpm enregistré', async () => {
+    const save = vi.fn();
+    renderResults('disconnected', save);
+    await waitFor(() => expect(bpmButton()).not.toHaveAttribute('aria-disabled'));
+    fireEvent.click(bpmButton());
+    expect(save).toHaveBeenCalledTimes(1);
+  });
+
+  it('poste client : .bpm inactif, réservé au poste serveur', async () => {
+    const save = vi.fn();
+    renderResults('connected', save);
+    await waitFor(() => expect(bpmButton()).toHaveAttribute('aria-disabled', 'true'));
+    fireEvent.click(bpmButton());
+    expect(save).not.toHaveBeenCalled();
+    expect(screen.getAllByText('client.server_only').length).toBeGreaterThan(0);
   });
 });
