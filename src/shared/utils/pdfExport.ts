@@ -47,7 +47,7 @@ export type { FinalResultForPDF } from './pdfExport/resultsPdf';
 export { exportResultsToPDF, printResultsHTML } from './pdfExport/resultsPdf';
 
 // ─── Liste d'Appel ────────────────────────────────────────────────────────────
-export { exportAppelToPDF } from './pdfExport/appelPdf';
+export { exportAppelToPDF, generateAppelHTML, printAppelHTML } from './pdfExport/appelPdf';
 
 // ─── Export complet compétition ───────────────────────────────────────────────
 export type {

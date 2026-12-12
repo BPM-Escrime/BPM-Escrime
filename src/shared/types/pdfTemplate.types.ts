@@ -1,4 +1,8 @@
-export type PdfDocType = 'pool' | 'tableau' | 'ranking';
+/** `appel` : feuille d'appel, imprimée ou exportée depuis l'écran Appel (#2718) */
+export type PdfDocType = 'pool' | 'tableau' | 'ranking' | 'appel';
+
+/** Types de document des modèles, dans l'ordre de « Personnaliser les PDF » */
+export const PDF_DOC_TYPES: readonly PdfDocType[] = ['pool', 'tableau', 'ranking', 'appel'];
 
 export interface PdfElementConfig {
   id: string;
@@ -182,6 +186,7 @@ export const PDF_ELEMENT_IDS: Record<PdfDocType, string[]> = {
   ],
   tableau: ['header', 'gold-bar', 'match-cards', 'footer'],
   ranking: ['header', 'gold-bar', 'ranking-table', 'footer'],
+  appel: ['header', 'gold-bar', 'appel-table', 'footer'],
 };
 
 export const DEFAULT_COLORS: PdfColorScheme = {
