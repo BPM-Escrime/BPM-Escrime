@@ -3390,6 +3390,7 @@ Affiche :</p>
 <li>Ordonnancement par liste : pas avant le scratch, repos entre deux tours (10 min par défaut), réservations des pistes (#1878), arbitres libres de l'arme.</li>
 <li>Alertes : <code>referees_short</code> (pistes réduites ou décalées faute d'arbitres), <code>no_strip</code> (aucune piste autorisée).</li>
 <li>Recalage : blocs commencés passés en <code>fixed</code>, durées réelles en <code>measuredMs</code>, rien de nouveau avant <code>now</code>.</li>
+<li>Heure prévue de chaque match (<a href="../../developpeurs/adr/0070-heure-prevue-par-match/">ADR-0070</a>, #2473) : requête <code>getMatchSchedule</code> (<code>station:admin</code>, jamais sur le réseau), même lecture des faits et même appel du planificateur que <code>getDayTimeline</code> ; règle <code>matchTimesOf</code> (<code>shared/domain/dayTimeline/matchSchedule.ts</code>) : poule, rang parmi les matchs non réglés × durée unitaire ; tour de tableau, vagues sur les pistes du bloc. Écran de l'épreuve seul (<code>features/matchSchedule</code>), relu toutes les 30 s.</li>
 </ul>
 <h2 id="pas-encore-fait">Pas encore fait<a class="headerlink" href="#pas-encore-fait" title="Permanent link">&para;</a></h2>
 <ul>
