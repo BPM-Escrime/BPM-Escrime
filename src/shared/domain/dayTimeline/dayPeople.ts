@@ -6,6 +6,7 @@
  * Licensed under GPL-3.0
  */
 import type { PlannedBlock } from '../planning/dayPlanner';
+import { isTableauEligible } from '../fencers/fencerStatus';
 import { samePerson, samePersonPairs, shortName, type PersonLike } from '../fencers/personIdentity';
 
 /** Échauffement de l'arbitre qui tire avant sa poule (RG-A08) */
@@ -186,3 +187,30 @@ export const nextPoolFencing = (
   list: ReadonlyArray<RefereeFencing>,
   now: number
 ): RefereeFencing | null => poolFencing(list).find(f => f.end > now) ?? null;
+
+/** Match du tableau vu par la règle : tireurs, vainqueur, exempt */
+export interface TableauResultLike {
+  fencerA?: { id: string } | null;
+  fencerB?: { id: string } | null;
+  winner?: { id: string } | null;
+  isBye?: boolean;
+}
+
+/** Tireurs battus dans un match du tableau déjà décidé (avant même la clôture du tour) */
+export function tableauLosers(matches: ReadonlyArray<TableauResultLike>): Set<string> {
+  const out = new Set<string>();
+  for (const m of matches) {
+    if (m.isBye || !m.winner || !m.fencerA || !m.fencerB) continue;
+    out.add(m.winner.id === m.fencerA.id ? m.fencerB.id : m.fencerA.id);
+  }
+  return out;
+}
+
+/**
+ * Peut encore entrer ou rester au tableau (docs/adr/0071 §2) : ni retiré, ni éliminé en poules,
+ * ni battu au tableau
+ */
+export const inTableauContention = (
+  fencer: { id: string; status?: string | null },
+  losers: ReadonlySet<string>
+): boolean => isTableauEligible(fencer) && !losers.has(fencer.id);

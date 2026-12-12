@@ -195,6 +195,31 @@ describe('matchScheduleOf : même plan que la fin estimée (ADR-0070 §2)', () =
     for (const t of times.values()) expect(t).toBeGreaterThanOrEqual(NOW);
   });
 
+  it('arbitre qui tire : heures lues dans la seconde passe, celle de getDayTimeline (ADR-0071 §4)', () => {
+    const roux = { license: 'L1', lastName: 'Roux', firstName: 'Théo' };
+    const busy: DayFacts = {
+      ...day,
+      referees: { E: 2 },
+      entries: [{ competitionId: 'c1', fencerId: 'f', ...roux, pool: 1, inContention: true }],
+      refereePeople: [{ id: 'r1', weapons: ['E'], ...roux }],
+    };
+    const matches = {
+      pools: [1, 2].map(n => ({
+        number: n,
+        matches: Array.from({ length: 21 }, (_, i) => poolMatch(`p${n}-${i}`)),
+      })),
+      tableau: [],
+    };
+    const free = matchScheduleOf({ ...busy, refereePeople: [] }, 'c1', matches);
+    const { plan, times } = matchScheduleOf(busy, 'c1', matches);
+    expect(plan).toEqual(dayPlanOf(busy).plan);
+    // Un arbitre de moins pendant la poule 1 : les deux poules ne partent plus ensemble
+    expect(plan).not.toEqual(free.plan);
+    const p2 = plan.blocks.find(b => b.id === 'c1:pool:2')!;
+    expect(times.get('p2-0')).toBe(p2.start);
+    expect(p2.start).toBeGreaterThan(free.times.get('p2-0')!);
+  });
+
   it('épreuve par équipes (hors planificateur) : aucune heure', () => {
     const team: DayFacts = { ...day, competitions: [facts({ team: true })] };
     const matches = {

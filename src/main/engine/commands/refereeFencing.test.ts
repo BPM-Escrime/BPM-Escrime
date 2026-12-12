@@ -11,7 +11,7 @@ import type { DayTimeline, DayUnavailability } from '../../../shared/types/event
 import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
 import type { CommandContext } from './context';
 import { invoke } from '../api/engine';
-import { generatePools } from './sport';
+import { generatePools, writeSession } from './sport';
 import { getDayTimeline } from './dayTimeline';
 import { readSession } from './sessionView';
 import { assignPoolReferee, assignPoolReferees } from './refereeing';
@@ -210,5 +210,46 @@ d('tireur dans deux épreuves, arbitre qui tire (docs/adr/0071)', () => {
         reason: 'fencing',
       })
     ).rejects.toMatchObject({ code: 'invalid_input' });
+  });
+
+  it('battu au tableau, tour pas encore clos : plus d’alerte de tableau (docs/adr/0071 §2)', async () => {
+    const { day, m17 } = setup();
+    const ids = db.getFencersByCompetition(m17.id);
+    const roux = ids.find(f => f.license === 'L1')!;
+    const [a, b, c] = ids.filter(f => f.id !== roux.id);
+    const brief = (f: { id: string; lastName: string; firstName: string }) => ({
+      id: f.id,
+      lastName: f.lastName,
+      firstName: f.firstName,
+    });
+    const bout = (
+      id: string,
+      position: number,
+      x: typeof a,
+      y: typeof a,
+      winner: typeof a | null
+    ) => ({
+      id,
+      round: 4,
+      position,
+      fencerA: brief(x),
+      fencerB: brief(y),
+      scoreA: winner ? (winner === x ? 15 : 9) : null,
+      scoreB: winner ? (winner === y ? 15 : 9) : null,
+      winner: winner ? brief(winner) : null,
+      isBye: false,
+    });
+    const tableauAlert = async () =>
+      (await call<DayTimeline>('getDayTimeline', { dayId: day.id })).plan.alerts.filter(
+        a => a.type === 'referee_fencing' && !a.certain
+      );
+    writeSession(ctx, m17.id, {
+      tableauMatches: [bout('t1', 0, roux, a, null), bout('t2', 1, b, c, null)],
+    });
+    expect(await tableauAlert()).toHaveLength(1);
+    writeSession(ctx, m17.id, {
+      tableauMatches: [bout('t1', 0, roux, a, a), bout('t2', 1, b, c, null)],
+    });
+    expect(await tableauAlert()).toEqual([]);
   });
 });

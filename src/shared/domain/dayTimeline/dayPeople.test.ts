@@ -2,11 +2,14 @@
  * Tireur inscrit dans deux épreuves du jour, arbitre qui tire (#2701, docs/adr/0071 §2-4).
  */
 import { describe, expect, it } from 'vitest';
+import { FencerStatus } from '../../types';
 import type { PlannedBlock } from '../planning/dayPlanner';
 import {
   FENCING_MARGIN_MS,
   fencerOverlaps,
+  inTableauContention,
   nextPoolFencing,
+  tableauLosers,
   poolFencing,
   refereeFencing,
   slotsOf,
@@ -179,5 +182,21 @@ describe('arbitre qui tire (docs/adr/0071 §4)', () => {
     expect(poolFencing(list).map(f => f.blockId)).toEqual(['m17:pool:2']);
     expect(nextPoolFencing(list, NOW)?.blockId).toBe('m17:pool:2');
     expect(nextPoolFencing(list, at(260))).toBeNull();
+  });
+});
+
+describe('toujours au tableau (docs/adr/0071 §2)', () => {
+  it('battu dans un match décidé : hors du tableau, avant même la clôture du tour', () => {
+    const losers = tableauLosers([
+      { fencerA: { id: 'a' }, fencerB: { id: 'b' }, winner: { id: 'a' } },
+      { fencerA: { id: 'c' }, fencerB: { id: 'd' }, winner: null },
+      { fencerA: { id: 'e' }, fencerB: null, winner: { id: 'e' }, isBye: true },
+    ]);
+    expect([...losers]).toEqual(['b']);
+    expect(inTableauContention({ id: 'b', status: FencerStatus.QUALIFIED }, losers)).toBe(false);
+    expect(inTableauContention({ id: 'c', status: FencerStatus.QUALIFIED }, losers)).toBe(true);
+    // Éliminé en poules ou retiré : hors du tableau
+    expect(inTableauContention({ id: 'c', status: FencerStatus.ELIMINATED }, losers)).toBe(false);
+    expect(inTableauContention({ id: 'c', status: FencerStatus.ABANDONED }, losers)).toBe(false);
   });
 });

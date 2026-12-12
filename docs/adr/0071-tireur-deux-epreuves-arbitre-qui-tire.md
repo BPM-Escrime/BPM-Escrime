@@ -25,8 +25,8 @@
 - Règle pure, seule pour tireurs et arbitres (`shared/domain/fencers/personIdentity.ts`) :
   - **même licence** (espaces retirés, casse ignorée) → même personne ;
   - deux licences présentes et différentes → personnes différentes ;
-  - sinon (au moins une licence absente) : même nom, même prénom (casse, accents et espaces
-    ignorés) **et** même date de naissance, les trois connus des deux côtés.
+  - sinon (au moins une licence absente) : même nom, même prénom (casse, accents, espaces,
+    tirets et apostrophes ignorés : « Le Roux » = « LEROUX », « Jean-Luc » = « Jean Luc ») **et** même date de naissance, les trois connus des deux côtés.
 - **Arbitre qui tire** : lien automatique par la même règle, entre l'arbitre de la journée et les
   tireurs des épreuves de la journée. Aucune date de naissance n'est enregistrée pour un arbitre
   (ni de journée, ni d'épreuve) : en pratique, le lien passe par la **licence** ; sans licence,
@@ -40,7 +40,8 @@
 - **Créneau de poule** (certain) : le bloc de sa poule si les poules de l'épreuve sont tirées ;
   sinon, tout le tour de poules de l'épreuve (du premier début à la dernière fin).
 - **Créneau de tableau** (conditionnel) : tant qu'il peut encore entrer ou rester au tableau (ni
-  retiré ni éliminé), du début du premier tour au dernier tour planifié de l'épreuve.
+  retiré ni éliminé en poules, ni battu dans un match du tableau déjà décidé, même avant la
+  clôture du tour), du début du premier tour au dernier tour planifié de l'épreuve.
 - Un créneau déjà fini (fin ≤ maintenant) ne compte plus.
 
 ### 3. Tireur commun à deux épreuves : alerte seulement (réponse 3)

@@ -121,9 +121,9 @@ const timeline: DayTimeline = {
       {
         type: 'fencer_overlap',
         competitionId: 'c1',
-        otherCompetitionId: 'c1',
+        otherCompetitionId: 'c2',
         blockId: 'c1:pool:2',
-        otherBlockId: 'c1:T16',
+        otherBlockId: 'c2:T16',
         name: 'T. Roux',
         certain: true,
         at: '2026-12-12T09:30:00.000Z',
@@ -131,9 +131,9 @@ const timeline: DayTimeline = {
       {
         type: 'fencer_overlap',
         competitionId: 'c1',
-        otherCompetitionId: 'c1',
+        otherCompetitionId: 'c2',
         blockId: 'c1:T16',
-        otherBlockId: 'c1:pool:2',
+        otherBlockId: 'c2:pool:2',
         name: 'A. Morel',
         certain: false,
         at: '2026-12-12T11:00:00.000Z',

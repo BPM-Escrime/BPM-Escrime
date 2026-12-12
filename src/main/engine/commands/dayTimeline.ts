@@ -52,7 +52,12 @@ import type {
   DayRefereePerson,
   RefereeFencing,
 } from '../../../shared/domain/dayTimeline/dayPeople';
-import { isTableauEligible, isWithdrawn } from '../../../shared/domain/fencers/fencerStatus';
+import { isWithdrawn } from '../../../shared/domain/fencers/fencerStatus';
+import {
+  inTableauContention,
+  tableauLosers,
+  type TableauResultLike,
+} from '../../../shared/domain/dayTimeline/dayPeople';
 import { isoDay } from '../../../shared/utils/birthDate';
 import {
   competitionProgressOf,
@@ -73,6 +78,8 @@ interface Projected {
   tableauFacts: TableauRoundFact[];
   /** Poule de chaque tireur, poules tirées (docs/adr/0071 §2) */
   poolOf: Record<string, number>;
+  /** Tireurs battus au tableau (docs/adr/0071 §2) */
+  tableauLosers: Set<string>;
 }
 const projections = new WeakMap<DatabaseManager, Map<string, Projected>>();
 
@@ -93,6 +100,7 @@ function projected(ctx: CommandContext, comp: Competition): Projected {
     poolFacts: poolFactsOf(state?.pools ?? []),
     tableauFacts: tableauFactsOf(state?.tableauMatches ?? []),
     poolOf: poolOfFencers(state?.pools ?? []),
+    tableauLosers: tableauLosers((state?.tableauMatches ?? []) as TableauResultLike[]),
   };
   cache.set(comp.id, next);
   return next;
@@ -198,7 +206,7 @@ function readDayFacts(ctx: CommandContext, day: StoredDay, now: number) {
             firstName: f.firstName,
             birthDate: isoDay(f.birthDate),
             pool: cached.poolOf[f.id] ?? null,
-            inContention: isTableauEligible(f),
+            inContention: inTableauContention(f, cached.tableauLosers),
           });
   });
 
