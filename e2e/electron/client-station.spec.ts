@@ -6,8 +6,8 @@ import { test, expect, createCompetition, addFencers, launchApp, readyWindow } f
  * poules, puis, dans Paramètres → Mode Client-Serveur, active le mode serveur (HTTPS) et crée un
  * compte assistant. Le poste client s'y connecte par l'en-tête (empreinte du certificat, lue en
  * infobulle de l'adresse sur le poste serveur, confirmée), prend le bandeau du mode client, ouvre
- * l'épreuve du serveur et saisit un score de poule ; le poste serveur le voit. Le tirage reste
- * refusé au poste client.
+ * l'épreuve du serveur, en change vite d'onglet, et saisit un score de poule : il le voit, le
+ * poste serveur aussi (#2727). Le tirage reste refusé au poste client.
  */
 const TITLE = 'E2E Poste client';
 const LOGIN = 'assistant-1';
@@ -117,6 +117,20 @@ test('poste client : connexion au poste serveur, bandeau, saisie d’une poule',
     // Épreuve du serveur ouverte au poste client, poules comprises
     await client.getByText(TITLE).first().click();
     const cells = client.getByLabel(/contre .*, saisir le score/);
+    await expect(cells).toHaveCount(30);
+    // Navigation rapide : un écran d'épreuve ouvre une quinzaine d'abonnements et une trentaine de
+    // requêtes. Ni abonnement refusé (score saisi jamais relu), ni poste client coupé par le
+    // seau à jetons du serveur (#2727)
+    for (let i = 0; i < 3; i++) {
+      for (const tab of ['Appel', 'Classement', 'Poules']) {
+        await client
+          .getByRole('button', { name: new RegExp(`^${tab}`) })
+          .first()
+          .click();
+      }
+      await client.getByRole('button', { name: /revenir à la liste des comp/i }).click();
+      await client.getByText(TITLE).first().click();
+    }
     await expect(cells).toHaveCount(30);
 
     // Score saisi au poste client

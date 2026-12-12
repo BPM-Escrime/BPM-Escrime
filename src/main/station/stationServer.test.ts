@@ -22,6 +22,7 @@ import {
   createStationServer,
   readStationServerSettings,
   sanitizeStationServerSettings,
+  STATION_SOCKET_LIMITS,
   type StationServer,
 } from './stationServer';
 
@@ -311,12 +312,19 @@ d('mode Client-Serveur : comptes, connexion et /api (docs/adr/0029)', () => {
     expect(s.connected).toBe(false);
   });
 
-  it('seau à jetons par socket : rafale au-delà de 40 appels, socket fermé', async () => {
+  it('seau à jetons par socket : ouverture d’une épreuve servie, rafale démesurée fermée (#2727)', async () => {
     accounts.create({ login: 'a1', password: ACCOUNT_PASSWORD, role: 'assistant' });
     const { token } = await (await stationLogin('a1', ACCOUNT_PASSWORD)).json();
     const s = await connect(undefined, token);
+    // Ouvrir une épreuve au poste client : une trentaine de requêtes d'un coup, au-delà du seau
+    // de la Vue DT (40) ; servies, socket gardé
+    const burst = await Promise.all(Array.from({ length: 60 }, () => getCompetition(s)));
+    expect(burst.every(r => r.ok)).toBe(true);
+    expect(s.connected).toBe(true);
     const gone = new Promise<string>(r => s.once('disconnect', r));
-    for (let i = 0; i < 60; i++) s.emit('api:invoke', 'getCompetition', { competitionId });
+    for (let i = 0; i < STATION_SOCKET_LIMITS.eventBurst + 50; i++) {
+      s.emit('api:invoke', 'getCompetition', { competitionId });
+    }
     expect(await gone).toBe('io server disconnect');
   });
 

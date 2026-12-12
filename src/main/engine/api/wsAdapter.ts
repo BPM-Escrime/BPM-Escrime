@@ -30,8 +30,15 @@ export const WS_READ_PERMISSIONS: ReadonlySet<Permission> = new Set<Permission>(
   'cards:read',
 ]);
 
-/** Abonnements simultanés par socket (borne mémoire) */
+/** Abonnements simultanés par socket sans compte (Vue DT : une page, borne mémoire) */
 export const WS_MAX_SUBSCRIPTIONS = 20;
+
+/**
+ * Abonnements simultanés par socket d'un compte (borne mémoire). Ce socket porte tous ceux d'une
+ * application : poste client (relais du processus principal) ou application web en `--server`.
+ * L'écran d'une épreuve en ouvre une quinzaine à lui seul (#2727).
+ */
+export const WS_MAX_ACCOUNT_SUBSCRIPTIONS = 200;
 
 /**
  * Qui appelle : la Vue DT (mot de passe de l'espace, sans compte), ou un compte du multi-poste
@@ -163,6 +170,8 @@ export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOp
     };
 
     const subs = new Map<string, () => void>();
+    const maxSubscriptions =
+      principal.kind === 'account' ? WS_MAX_ACCOUNT_SUBSCRIPTIONS : WS_MAX_SUBSCRIPTIONS;
     const release = (id?: string) => {
       for (const [key, off] of subs) {
         if (id !== undefined && key !== id) continue;
@@ -198,7 +207,7 @@ export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOp
           const { refusal, ctx: callCtx, close } = gate(name, input);
           if (close) setImmediate(() => socket.disconnect(true));
           if (refusal) throw refusal;
-          if (!subs.has(id) && subs.size >= WS_MAX_SUBSCRIPTIONS) {
+          if (!subs.has(id) && subs.size >= maxSubscriptions) {
             throw new ApiError('invalid_input', 'Trop d’abonnements sur cette connexion');
           }
           const off = subscribe(callCtx, name, input, event => {

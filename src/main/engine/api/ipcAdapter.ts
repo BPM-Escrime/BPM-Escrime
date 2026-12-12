@@ -85,17 +85,30 @@ export function registerApiHandlers(ctx: CommandContext): void {
           if (!sender.isDestroyed()) sender.send(API_CHANNELS.event, id, event);
         };
         const relay = relayFor(ctx, name);
-        const off = relay
-          ? await relay.subscribe(name as string, input, send)
-          : subscribe(ctx, name, input, send);
         let own = subs.get(sender);
         if (!own) {
           own = new Map();
           subs.set(sender, own);
           sender.once('destroyed', () => release(sender));
         }
+        // Place réservée avant l'attente du relais : un désabonnement arrivé pendant l'ouverture
+        // au poste serveur la ferme dès sa réponse, au lieu de la laisser ouverte (#2727)
+        let dropped = false;
+        const station = !relayed(name);
+        const pending = { off: () => void (dropped = true), station };
         own.get(id)?.off();
-        own.set(id, { off, station: !relayed(name) });
+        own.set(id, pending);
+        let off: () => void;
+        try {
+          off = relay
+            ? await relay.subscribe(name as string, input, send)
+            : subscribe(ctx, name, input, send);
+        } catch (err) {
+          if (own.get(id) === pending) own.delete(id);
+          throw err;
+        }
+        if (dropped || own.get(id) !== pending) off();
+        else own.set(id, { off, station });
         return { ok: true, data: null };
       } catch (err) {
         return { ok: false, error: toApiError(err).toJSON() };
