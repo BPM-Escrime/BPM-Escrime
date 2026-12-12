@@ -1,6 +1,6 @@
 # ADR-0072 — Poule dédoublée : une poule tirée sur N pistes à la fois, en séries parallèles, sans migration
 
-- **Statut** : Proposée. Réponses du mainteneur le 2026-12-12 (ci-dessous) ; principes à valider
+- **Statut** : Proposée. Principes validés par le mainteneur le 2026-12-12 (réponses ci-dessous),
   avant le code ; acceptée au merge de la PR du lot 1 de #2714 (revue du mainteneur)
 - **Date** : 2026-12-12
 - **Tickets** : #2714 ; touche l'[ADR-0014](0014-affectation-arbitres-moteur-unique.md)
@@ -119,7 +119,7 @@
 - Formule : `stripsPerPool` (`updateCompetitionFormula`, modèles).
 - Outils MCP régénérés (`npm run docs:mcp`).
 
-## Amendements des ADR acceptées (à valider par le mainteneur avant le code)
+## Amendements des ADR acceptées (validés par le mainteneur le 2026-12-12, avant le code)
 
 - [ADR-0014](0014-affectation-arbitres-moteur-unique.md) : « une poule valant un créneau » →
   « une poule valant un créneau par piste (poule dédoublée : N créneaux, ADR-0072 §5) ».
@@ -153,6 +153,10 @@
    « Repréparer ».
 4. Livraison en deux lots : lot 1 (ADR, ordre, formule et préparation, tirage, planificateur et
    Gantt, arbitres, PDF) ; lot 2 (tablettes, arènes, appareils, tableau des pistes).
+5. Ordre en créneaux de N matchs sans tireur commun ; ni ordre FIE ni coéquipiers en tête ; vagues
+   incompatibles.
+6. Un arbitre principal par piste, sans assistant ni vidéo ; `assignReferee` gagne `strip`.
+7. Amendements des ADR-0014, 0041, 0066, 0067 et 0070 validés avant le code.
 
 ## Alternatives écartées
 
