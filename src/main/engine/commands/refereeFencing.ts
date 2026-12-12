@@ -10,6 +10,7 @@ import { refereeAbsences } from './dayUnavailability';
 import { refereeFencingOf } from './dayTimeline';
 import { localHhmm } from '../../../shared/domain/availability/availability';
 import { nextPoolFencing, poolFencing } from '../../../shared/domain/dayTimeline/dayPeople';
+import type { AbsenceCause } from '../../../shared/domain/availability/refereeSlots';
 
 const iso = (t: number) => new Date(t).toISOString();
 
@@ -44,15 +45,17 @@ export function refereeAbsencesWithFencing(
 }
 
 /**
- * Motif d'un arbitre écarté : « tire en <épreuve> à HH:MM » s'il tire en poule plus tard dans la
- * journée (docs/adr/0071 §4), sinon « présence » (ADR-0068).
+ * Motif d'un arbitre écarté : « tire en <épreuve> à HH:MM » quand c'est sa poule qui l'écarte du
+ * créneau (docs/adr/0071 §4), « présence » quand une fenêtre de l'ADR-0068 l'écarte déjà.
  */
 export function absenceNote(
   ctx: CommandContext,
   competitionId: string,
   refereeId: string,
+  cause: AbsenceCause,
   now: number = Date.now()
 ): string {
+  if (cause === 'presence') return 'présence';
   const next = nextPoolFencing(refereeFencingOf(ctx, competitionId, now)[refereeId] ?? [], now);
   if (!next) return 'présence';
   const title = ctx.db.getCompetition(next.eventId)?.title ?? next.eventId;

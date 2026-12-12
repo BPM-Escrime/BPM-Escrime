@@ -52,9 +52,8 @@ import type {
   DayRefereePerson,
   RefereeFencing,
 } from '../../../shared/domain/dayTimeline/dayPeople';
-import { isWithdrawn } from '../../../shared/domain/fencers/fencerStatus';
 import {
-  inTableauContention,
+  dayEntriesOf,
   tableauLosers,
   type TableauResultLike,
 } from '../../../shared/domain/dayTimeline/dayPeople';
@@ -194,20 +193,22 @@ function readDayFacts(ctx: CommandContext, day: StoredDay, now: number) {
       // Pistes hors service pour l'épreuve (setStripAvailability, ADR-0015 ; docs/adr/0068 §4)
       closedStrips: db.stripPlans.getStripPlan(id).unavailable,
     });
-    // Tireurs non retirés des épreuves individuelles (docs/adr/0071 §1)
-    if (!comp.isTeamEvent && !finished)
-      for (const f of fencers)
-        if (!isWithdrawn(f))
-          entries.push({
-            competitionId: id,
-            fencerId: f.id,
-            license: f.license,
-            lastName: f.lastName,
-            firstName: f.firstName,
-            birthDate: isoDay(f.birthDate),
-            pool: cached.poolOf[f.id] ?? null,
-            inContention: inTableauContention(f, cached.tableauLosers),
-          });
+    // Inscriptions retenues par le domaine (docs/adr/0071 §1-2) ; date de naissance normalisée
+    entries.push(
+      ...dayEntriesOf(
+        { competitionId: id, team: !!comp.isTeamEvent },
+        fencers.map(f => ({
+          id: f.id,
+          status: f.status,
+          license: f.license,
+          lastName: f.lastName,
+          firstName: f.firstName,
+          birthDate: isoDay(f.birthDate),
+        })),
+        cached.poolOf,
+        cached.tableauLosers
+      )
+    );
   });
 
   // Arbitres « toutes armes » comptés pour chaque arme du jour ; présences datées (docs/adr/0068)

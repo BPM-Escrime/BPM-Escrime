@@ -145,7 +145,7 @@ export function assignPoolReferees(
       // Occupés ailleurs dans la journée, ou absents sur le créneau (docs/adr/0068, RG-A04)
       busyElsewhere: new Set([
         ...refereesBusyElsewhere(ctx, competitionId),
-        ...refereesAbsent(ctx, comp, slotOfPools(targets.map(p => p.matches.length))),
+        ...refereesAbsent(ctx, comp, slotOfPools(targets.map(p => p.matches.length))).keys(),
       ]),
     }
   );
@@ -255,6 +255,8 @@ function assignMatchReferee(
       )
     : [];
   const name = refereeName(ref);
+  const absentCause =
+    ref && refereesAbsent(ctx, comp, { matches: 1, kind: pool ? 'pool' : 'tableau' }).get(ref.id);
   const out = {
     dryRun: !!input.dryRun,
     poolNumber: pool?.number ?? null,
@@ -265,10 +267,9 @@ function assignMatchReferee(
       ...(conflicts.length
         ? [`Match ${match.id} : ${name} n’est pas neutre (${conflicts.join(', ')})`]
         : []),
-      ...(ref &&
-      refereesAbsent(ctx, comp, { matches: 1, kind: pool ? 'pool' : 'tableau' }).has(ref.id)
+      ...(ref && absentCause
         ? [
-            `Match ${match.id} : ${name} est indisponible sur ce créneau (${absenceNote(ctx, competitionId, ref.id)})`,
+            `Match ${match.id} : ${name} est indisponible sur ce créneau (${absenceNote(ctx, competitionId, ref.id, absentCause)})`,
           ]
         : []),
     ],
@@ -338,9 +339,11 @@ export function assignPoolReferee(
   const warnings = conflicts.length
     ? [`Poule ${pool.number} : ${name} n’est pas neutre (${conflicts.join(', ')})`]
     : [];
-  if (ref && refereesAbsent(ctx, comp, { matches: pool.matches.length, kind: 'pool' }).has(ref.id))
+  const absentCause =
+    ref && refereesAbsent(ctx, comp, { matches: pool.matches.length, kind: 'pool' }).get(ref.id);
+  if (ref && absentCause)
     warnings.push(
-      `Poule ${pool.number} : ${name} est indisponible sur ce créneau (${absenceNote(ctx, competitionId, ref.id)})`
+      `Poule ${pool.number} : ${name} est indisponible sur ce créneau (${absenceNote(ctx, competitionId, ref.id, absentCause)})`
     );
   const out = {
     dryRun: !!input.dryRun,

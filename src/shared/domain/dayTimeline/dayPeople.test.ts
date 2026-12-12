@@ -6,6 +6,7 @@ import { FencerStatus } from '../../types';
 import type { PlannedBlock } from '../planning/dayPlanner';
 import {
   FENCING_MARGIN_MS,
+  dayEntriesOf,
   fencerOverlaps,
   inTableauContention,
   nextPoolFencing,
@@ -198,5 +199,37 @@ describe('toujours au tableau (docs/adr/0071 §2)', () => {
     // Éliminé en poules ou retiré : hors du tableau
     expect(inTableauContention({ id: 'c', status: FencerStatus.ELIMINATED }, losers)).toBe(false);
     expect(inTableauContention({ id: 'c', status: FencerStatus.ABANDONED }, losers)).toBe(false);
+  });
+});
+
+describe('inscriptions de la journée (docs/adr/0071 §1-2)', () => {
+  const fencers = [
+    {
+      id: 'a',
+      lastName: 'Roux',
+      firstName: 'Théo',
+      license: 'L1',
+      status: FencerStatus.CHECKED_IN,
+    },
+    { id: 'b', lastName: 'Gris', firstName: 'Léa', status: FencerStatus.ABANDONED },
+    { id: 'c', lastName: 'Vert', firstName: 'Max', status: FencerStatus.ELIMINATED },
+    { id: 'd', lastName: 'Bleu', firstName: 'Ana', status: FencerStatus.QUALIFIED },
+  ];
+  it('épreuve individuelle : tireurs non retirés, poule, encore au tableau ou non', () => {
+    const out = dayEntriesOf(
+      { competitionId: 'c1', team: false },
+      fencers,
+      { a: 2, d: 1 },
+      new Set(['d'])
+    );
+    expect(out.map(e => [e.fencerId, e.pool, e.inContention])).toEqual([
+      ['a', 2, true],
+      ['c', null, false],
+      ['d', 1, false],
+    ]);
+    expect(out[0]).toMatchObject({ competitionId: 'c1', license: 'L1', lastName: 'Roux' });
+  });
+  it('épreuve par équipes : aucune inscription (hors planificateur)', () => {
+    expect(dayEntriesOf({ competitionId: 'c1', team: true }, fencers, {}, new Set())).toEqual([]);
   });
 });

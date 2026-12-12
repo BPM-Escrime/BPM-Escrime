@@ -166,6 +166,24 @@ d('tireur dans deux épreuves, arbitre qui tire (docs/adr/0071)', () => {
     ]);
   });
 
+  it('écarté aussi par sa présence (pas encore arrivé) : motif « présence », pas « tire en »', async () => {
+    const { day, m15, roux, rouxInComp } = setup();
+    await call('setDayRefereePresence', {
+      dayId: day.id,
+      dayRefereeId: roux.id,
+      arrival: new Date(2026, 11, 12, 17, 0).toISOString(),
+      departure: null,
+    });
+    const manual = assignPoolReferee(ctx, m15.id, {
+      poolNumber: 1,
+      refereeId: rouxInComp,
+      dryRun: true,
+    });
+    expect(manual.warnings).toEqual([
+      'Poule 1 : Théo ROUX est indisponible sur ce créneau (présence)',
+    ]);
+  });
+
   it('sans licence ni date de naissance : pas de lien (homonyme gardé)', async () => {
     const day = db.eventDays.createDay({ name: 'Samedi', date: DATE, stripCount: 6 });
     const m17 = competition(day.id, 'Épée M17', 13);

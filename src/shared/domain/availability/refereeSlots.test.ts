@@ -3,7 +3,7 @@
  * durées de référence (#1965), même règle pour le moteur et l'écran.
  */
 import { describe, expect, it } from 'vitest';
-import { absentForSlot, slotOfPools } from './refereeSlots';
+import { absenceCausesForSlot, absentForSlot, slotOfPools } from './refereeSlots';
 import { presenceWindows } from './availability';
 
 const MIN = 60_000;
@@ -38,6 +38,28 @@ describe('absentForSlot', () => {
     expect(absentForSlot(byRef, epee, { matches: 21, kind: 'pool' }, NOW, slow as never).size).toBe(
       1
     );
+  });
+});
+
+describe('absenceCausesForSlot (docs/adr/0071 §4)', () => {
+  const fencing = (from: number, to: number) => ({
+    start: iso(from),
+    end: iso(to),
+    reason: 'fencing',
+  });
+  it('écarté par sa poule seule : fencing ; par sa présence aussi : presence', () => {
+    const byRef = {
+      tire: [fencing(-20, 90)],
+      tireEtArrive: [...presenceWindows(iso(5), null), fencing(-20, 90)],
+      arrive: presenceWindows(iso(5), null),
+      libre: [],
+    };
+    const causes = absenceCausesForSlot(byRef, epee, { matches: 1, kind: 'tableau' }, NOW);
+    expect(Object.fromEntries(causes)).toEqual({
+      tire: 'fencing',
+      tireEtArrive: 'presence',
+      arrive: 'presence',
+    });
   });
 });
 

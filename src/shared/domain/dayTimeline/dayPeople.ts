@@ -6,7 +6,7 @@
  * Licensed under GPL-3.0
  */
 import type { PlannedBlock } from '../planning/dayPlanner';
-import { isTableauEligible } from '../fencers/fencerStatus';
+import { isTableauEligible, isWithdrawn } from '../fencers/fencerStatus';
 import { samePerson, samePersonPairs, shortName, type PersonLike } from '../fencers/personIdentity';
 
 /** Échauffement de l'arbitre qui tire avant sa poule (RG-A08) */
@@ -214,3 +214,35 @@ export const inTableauContention = (
   fencer: { id: string; status?: string | null },
   losers: ReadonlySet<string>
 ): boolean => isTableauEligible(fencer) && !losers.has(fencer.id);
+
+/** Tireur d'une épreuve vu par la règle : identité (date de naissance AAAA-MM-JJ) et statut */
+export interface DayFencerLike extends PersonLike {
+  id: string;
+  status?: string | null;
+}
+
+/**
+ * Inscriptions d'une épreuve dans la journée (docs/adr/0071 §1) : épreuve individuelle seulement
+ * (les équipes sont hors du planificateur), tireurs non retirés ; sa poule si tirée ; au tableau
+ * tant qu'il n'est ni éliminé ni battu (§2).
+ */
+export function dayEntriesOf(
+  event: { competitionId: string; team: boolean },
+  fencers: ReadonlyArray<DayFencerLike>,
+  poolOf: Readonly<Record<string, number>>,
+  losers: ReadonlySet<string>
+): DayEntry[] {
+  if (event.team) return [];
+  return fencers
+    .filter(f => !isWithdrawn(f))
+    .map(f => ({
+      competitionId: event.competitionId,
+      fencerId: f.id,
+      license: f.license,
+      lastName: f.lastName,
+      firstName: f.firstName,
+      birthDate: f.birthDate,
+      pool: poolOf[f.id] ?? null,
+      inContention: inTableauContention(f, losers),
+    }));
+}
