@@ -46,6 +46,11 @@ export interface AppSettings {
    */
   salveAnimation: boolean;
   /**
+   * Gâteau d'anniversaire du Mode Club (#2681) : membres dont l'anniversaire est à ± 3 jours,
+   * sur l'en-tête, l'annuaire et les cartes de clubs. Activé par défaut ; éteint, rien n'est affiché.
+   */
+  clubBirthdayCake: boolean;
+  /**
    * Contre-attaque (Sabre Laser) : bouton « CA » sur chaque tireur de la tablette arbitre, +1 point
    * et retrait par appui long. Éteinte par défaut ; lue par la tablette via /api/session.
    */
@@ -75,6 +80,16 @@ export interface AppSettings {
    * précédent ». Ne change aucune règle : le moteur et le MCP l'ignorent.
    */
   developerMode: boolean;
+  /**
+   * Onglet Salle (docs/adr/0067) : pastille rouge « blocage » (phase finie non enchaînée, piste
+   * libre avec du travail en attente, match chargé sans touche). Activée par défaut.
+   */
+  dayBlockedAlert: boolean;
+  /** Seuil de la pastille rouge, en minutes (1 à 120, défaut 10) */
+  dayBlockedMinutes: number;
+  /** Repos entre deux tours d'une épreuve, en minutes (0 à 60, défaut 10), planificateur de la
+   * journée (docs/adr/0069 §4) */
+  dayRestMinutes: number;
   /** Durées de match : réglages du DT, historique du poste, changement de piste (#1965) */
   matchDurations: MatchDurationConfig;
   /**
@@ -97,11 +112,15 @@ export const APP_SETTINGS_DEFAULTS: Readonly<AppSettings> = Object.freeze({
   inkSaving: false,
   printPendingMatchesOnly: true,
   salveAnimation: true,
+  clubBirthdayCake: true,
   laserCounterAttack: false,
   laserSalve: true,
   formulaPreview: true,
   formulaExpert: false,
   developerMode: false,
+  dayBlockedAlert: true,
+  dayBlockedMinutes: 10,
+  dayRestMinutes: 10,
   matchDurations: DEFAULT_DURATION_CONFIG,
   formulaTemplates: [],
 });
@@ -158,12 +177,22 @@ export function validateAppSetting<K extends AppSettingKey>(
     case 'inkSaving':
     case 'printPendingMatchesOnly':
     case 'salveAnimation':
+    case 'clubBirthdayCake':
     case 'laserCounterAttack':
     case 'laserSalve':
     case 'formulaPreview':
     case 'formulaExpert':
     case 'developerMode':
+    case 'dayBlockedAlert':
       if (typeof value !== 'boolean') fail('booléen');
+      return value as AppSettings[K];
+    case 'dayBlockedMinutes':
+      if (!Number.isInteger(value) || (value as number) < 1 || (value as number) > 120)
+        fail('entier de 1 à 120');
+      return value as AppSettings[K];
+    case 'dayRestMinutes':
+      if (!Number.isInteger(value) || (value as number) < 0 || (value as number) > 60)
+        fail('entier de 0 à 60');
       return value as AppSettings[K];
     case 'matchDurations':
       return validateDurationConfig(value) as AppSettings[K];

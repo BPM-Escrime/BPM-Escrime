@@ -109,19 +109,20 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 91 | 943 |
+| `src/shared/utils/` | 91 | 944 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
+| Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 9 |
 | Feature `matchAuditLog` (`src/features/matchAuditLog/`) | 1 | 9 |
 | Feature `pdfTemplates` (`src/features/pdfTemplates/`) | 1 | 6 |
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
-| `src/database/` | 32 | 320 |
-| `src/main/` | 208 | 1922 |
-| `src/renderer/services/` | 12 | 55 |
-| `src/renderer/hooks/` | 54 | 296 |
-| `src/renderer/components/` | 191 | 1203 |
+| `src/database/` | 33 | 325 |
+| `src/main/` | 212 | 1972 |
+| `src/renderer/services/` | 13 | 58 |
+| `src/renderer/hooks/` | 56 | 313 |
+| `src/renderer/components/` | 196 | 1263 |
 | E2E Playwright (`e2e/`) | 28 | 68 |
 | `src/remote/` | 68 | 523 |
 | `src/renderer/api/` | 10 | 46 |
@@ -132,12 +133,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 6 | 28 |
-| `src/shared/domain/` | 111 | 1405 |
+| `src/shared/domain/` | 116 | 1502 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **847** | **7026** |
+| **Total** | **866** | **7268** |
 
-Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 838 fichiers, 7200 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -522,7 +523,7 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/detachedCompetition.test.ts</code> — 9 tests</summary>
+<summary><code>src/shared/utils/detachedCompetition.test.ts</code> — 10 tests</summary>
 
 - **detachedCompetition**
   - construit puis relit l’adresse de la fenêtre détachée
@@ -534,6 +535,7 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - messages : état « modifiée » au rattachement, fermeture demandée par la principale
   - option de window.open : une fenêtre (popup), sans taille ni position imposées
   - origine file:// opaque : cible « \* »
+  - onglet Salle d’une journée (ADR-0067) : adresse, clé de fenêtre, messages
 
 </details>
 
@@ -2008,6 +2010,24 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 
 </details>
 
+### Feature `dayRoom` (`src/features/dayRoom/`)
+
+<details>
+<summary><code>src/features/dayRoom/DayRoomView.test.tsx</code> — 9 tests</summary>
+
+- **DayRoomView**
+  - une ligne par épreuve : arme, début annoncé, pastille rouge et ses motifs en texte
+  - phase et avancement, fin estimée, pastille à icône et texte
+  - sans horaire : pastille grise, pas de fin estimée ; jamais de vert
+  - un clic sur le titre ouvre l’épreuve
+  - journée illisible : message d’erreur annoncé
+  - vue Plan (docs/adr/0069) : sélecteur, heures des phases, alertes en toutes lettres
+  - vue Plan : Gantt par piste, blocs commencés distingués, fenêtres grisées, charge des arbitres
+  - vue Plan : tours commencés sans piste connue sur des lignes « piste inconnue »
+  - relue toutes les 5 s et au retour sur la fenêtre
+
+</details>
+
 ### Feature `matchAuditLog` (`src/features/matchAuditLog/`)
 
 <details>
@@ -2354,6 +2374,17 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/database/migrations/dayUnavailability.test.ts</code> — 4 tests</summary>
+
+- **migration 59 : indisponibilités datées de la journée**
+  - base à la version 58 : journée et arbitre gardés, fenêtres rattachées
+  - idempotente : rejouée sans erreur ni perte
+  - arbitre de journée supprimé : ses fenêtres partent, celles des pistes restent
+  - journée supprimée : toutes ses fenêtres partent
+
+</details>
+
+<details>
 <summary><code>src/database/migrations/fencerCategory.test.ts</code> — 2 tests</summary>
 
 - **migration 53 : catégorie du tireur**
@@ -2483,7 +2514,7 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/database/repos/clubRepo.test.ts</code> — 50 tests</summary>
+<summary><code>src/database/repos/clubRepo.test.ts</code> — 51 tests</summary>
 
 - **ClubRepo (#1872)**
   - **membres**
@@ -2516,6 +2547,8 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
     - création : nom requis, club inconnu refusé
     - migration 28 : le club unique devient « club-default »
     - migration 28 sans données : aucun club créé
+  - **anniversaires proches (#2681)**
+    - listClubs : prénoms des membres actifs à ± 3 jours, pas les archivés ni sans date
   - **séances**
     - crée avec pistes bornées, date validée
     - liste filtrée par plage, plus récente d’abord
@@ -2873,10 +2906,11 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/cliArgs.test.ts</code> — 10 tests</summary>
+<summary><code>src/main/cliArgs.test.ts</code> — 11 tests</summary>
 
 - **parseCliArgs**
   - sans option : mode fenêtré
+  - --remote : serveur distant au lancement, implique --headless
   - --headless
   - BPM\_ESCRIME\_HEADLESS=1
   - arguments inconnus ignorés
@@ -3313,7 +3347,7 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - erreur métier : code du domaine conservé
   - opération inconnue ou abonnement appelé en commande : refusés
   - checkIn par IPC : pointe, prévient l’écran ; même résultat par MCP
-  - requête de cartons : servie en IPC, pas exposée en MCP
+  - requête de cartons : même résultat en IPC et en MCP (#2689)
   - outils MCP générés pour chaque opération marquée mcp, sans doublon
   - abonnement : événements filtrés par épreuve, désabonnement
 - **journal par épreuve (#1980)**
@@ -3555,6 +3589,42 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/engine/commands/dayTimeline.test.ts</code> — 13 tests</summary>
+
+- journée inconnue : event\_day\_not\_found
+- épreuve à venir : horaire annoncé, fin estimée, pastille grise
+- poules réglées sans suite depuis le seuil : rouge « phase finie non enchaînée »
+- dernière activité : événement du journal plus récent que la session
+- planificateur : arbitres de la journée par arme et réservations des pistes lus
+- planificateur : durées de référence du poste lues
+- vue Plan (docs/adr/0069) : blocs, heures des phases, charge des arbitres ; instants ISO
+- vue Plan : pistes et fenêtres servies ; alerte « aucune piste » rattachée à son épreuve
+- vue Plan par le contrat (getDayTimeline, outil MCP get\_day\_timeline) ; rien de planifiable
+- repos entre deux tours : réglage du poste dayRestMinutes (docs/adr/0069 §4)
+- état projeté relu tant que la révision n’a pas changé
+- seuil et activation : réglages du poste
+- saisie distante : piste libre et match chargé, depuis leur première observation
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/dayUnavailability.test.ts</code> — 11 tests</summary>
+
+- ajoute, liste et retire une fenêtre de piste ; pas d’événement au journal
+- refus : journée inconnue, arbitre hors du groupe, piste hors de la salle, fin avant début, motif
+- instant avec décalage horaire : ramené en UTC
+- présence : arrivée et départ remplacés, pauses gardées
+- arbitre ou journée supprimés : leurs fenêtres partent avec eux
+- base sans clés étrangères : le dépôt supprime lui-même les fenêtres (docs/adr/0068 §2)
+- clé : arbitre de l’épreuve lié à l’arbitre de journée ; vide hors journée
+- fenêtre de piste, arrivée des arbitres et piste hors service retardent la fin
+- arbitre « toutes armes » compté pour l’arme de l’épreuve
+- affectation automatique : un arbitre pas encore arrivé n’est pas proposé
+- départ avant la fin estimée de la poule : écarté ; à la main, signalé sans bloquer
+
+</details>
+
+<details>
 <summary><code>src/main/engine/commands/devices.test.ts</code> — 10 tests</summary>
 
 - setStripDevice : piste créée au besoin, appareil relu, retiré par null ; pilotes rechargés
@@ -3714,8 +3784,9 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/multiRound.test.ts</code> — 12 tests</summary>
+<summary><code>src/main/engine/commands/multiRound.test.ts</code> — 14 tests</summary>
 
+- tour clos : la préparation figée du tour s’efface (docs/adr/0066)
 - tour 2 : tireurs pointés, serpentin sur la place au tour 1, réglages du tour 2
 - tour 2 : réparti sur le classement du tour 1, pas sur le rang relu en base
 - tour 2 : tireurs non pointés écartés, poules lancées, replace refusé sans lui
@@ -3724,6 +3795,7 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - arbitres du tour courant : poules du tour 2
 - 3e tour « cumulative » : serpentin sur le classement cumulé, pas sur le tour 2 seul
 - 3e tour « previous\_round » (défaut) : serpentin sur le tour 2 seul
+- étape close : plus de préparation figée, tour suivant à préparer (docs/adr/0066)
 - tour suivant tiré par le moteur sur le rang d’entrée au tableau
 - plus de tableau après le tableau arrêté : les tours de poules terminent l’épreuve
 - outil MCP close\_tableau\_stage : clôture du tableau arrêté ouverte à l’agent (ADR-0042)
@@ -3761,11 +3833,26 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/poolRefereesPreparation.test.ts</code> — 13 tests</summary>
+<summary><code>src/main/engine/commands/poolPreparation.test.ts</code> — 7 tests</summary>
+
+- avec composition : réglages de l’écran au journal et dans l’état, tels quels
+- sans composition : réglages du tirage du moteur enregistrés
+- sans composition ni critères : critères par défaut du tirage enregistrés
+- composition sans réglages : rien d’enregistré (réglages inconnus)
+- relance : les réglages du tour sont remplacés
+- poules sautées : plus de préparation figée
+- **projectCompetition : PoolsGenerated sans réglages (docs/adr/0066)**
+  - ancien événement rejoué sans écart : tour identique, réglages absents
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/poolRefereesPreparation.test.ts</code> — 14 tests</summary>
 
 - écrits au lancement sur la poule et ses matchs, en session et en base
 - relance avec la composition : les arbitres sont conservés
 - arbitre non neutre : écrit et signalé dans refereeConflicts
+- arbitre pas encore arrivé (docs/adr/0068) : motifs de refereeConflicts inchangés, écrit sans refus
 - arbitre occupé sur une autre épreuve de la journée : écrit et signalé busy\_elsewhere (amendement)
 - arbitre inconnu : referee\_not\_found, rien d’écrit
 - plus d’arbitres que maxRefereesPerPool : invalid\_composition
@@ -4118,12 +4205,14 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/station.test.ts</code> — 42 tests</summary>
+<summary><code>src/main/engine/commands/station.test.ts</code> — 44 tests</summary>
 
 - lit les valeurs par défaut, modifie puis relit
 - feuilles de match : matchs déjà saisis exclus par défaut, réglage du poste (#2493)
 - mode expert de l’éditeur de formule : éteint par défaut, préférence du poste (ADR-0041)
 - mode développeur (#2378) : éteint par défaut, préférence du poste, valeur invalide refusée
+- pastille rouge de l’onglet Salle (#2706) : allumée, 10 min par défaut, seuil 1–120
+- repos entre deux tours de la vue Plan (#1958, docs/adr/0069 §4) : 10 min par défaut, 0–60
 - animation de la salve (Club / Entraînement) : activée par défaut, éteinte, valeur invalide refusée
 - refuse une clé inconnue ou les dossiers de l’agent (schéma), une valeur invalide (dépôt)
 - résout le nombre de pistes : journée, sinon salle par défaut
@@ -4160,7 +4249,7 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - adresse invalide ou avec identifiants : station\_refused, réglage inchangé
 - contenu JSON en base64, nom horodaté, liste blanche de champs
 - **contrat du poste**
-  - 76 opérations (dont 6 du mode Client-Serveur et 6 du poste client), chacune avec son gestionnaire
+  - 82 opérations (dont 6 du mode Client-Serveur et 6 du poste client), chacune avec son gestionnaire
 - **listPlaceSuggestions (docs/adr/0026)**
   - texte nettoyé transmis au port, langue par défaut fr
   - texte trop court : refus du contrat ; poste sans service : indisponible
@@ -4567,7 +4656,7 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/mainWindow.detached.test.ts</code> — 14 tests</summary>
+<summary><code>src/main/mainWindow.detached.test.ts</code> — 15 tests</summary>
 
 - **createMainWindow : fenêtres de compétition détachées (ADR-0061)**
   - autorise la page de l’application sur une épreuve, avec le même préload
@@ -4576,6 +4665,7 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - navigation hors de l’application bloquée dans la fenêtre détachée
   - CSP stricte pour la fenêtre détachée, comme pour la principale
   - fermer la fenêtre principale ferme les fenêtres détachées, sans confirmation
+  - onglet Salle d’une journée (ADR-0067) : autorisé, place mémorisée sous day:\<id\>
   - plantage de la page principale (rechargée) : fenêtres détachées fermées
   - fermeture : écran, position, taille et agrandissement mémorisés pour l’épreuve
   - détacher de nouveau : la fenêtre reprend sa place, agrandie
@@ -4610,6 +4700,20 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - met à jour le bilan et les notes ; refuse une mise à jour vide
 - refuse les écritures quand l’écriture n’est pas autorisée
 - liste les séances avec filtres de période et de statut
+
+</details>
+
+<details>
+<summary><code>src/main/mcp/mcpCompetitionTools.test.ts</code> — 7 tests</summary>
+
+- update\_competition\_details : modifie l’épreuve, prévient l’écran, rien au journal
+- tireurs : identité par l’agent, auteur « agent » ; lecture de l’état et des statistiques
+- arbitres : pointage, commentaire du formateur relu
+- erreur métier rendue à l’agent avec son code
+- **outils MCP du lot 1 (#2689)**
+  - commandes en écriture, requêtes en lecture
+  - désinscriptions signalées destructives à l’agent
+  - opérations écartées : aucun outil
 
 </details>
 
@@ -5345,10 +5449,11 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/dayStripService.test.ts</code> — 3 tests</summary>
+<summary><code>src/main/remote/dayStripService.test.ts</code> — 4 tests</summary>
 
 - **dayStripService (#1878)**
   - tableau des pistes : occupée, libre avec proposition
+  - arènes de la journée : épreuve de chaque arène, serveur sans session ignoré (#2706)
   - affectation : piste hors salle ou réservée refusée, piste libre acceptée
   - affectation automatique : la piste libre est prise sans clic
 
@@ -5661,9 +5766,12 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/routes/pageRoutes.test.ts</code> — 4 tests</summary>
+<summary><code>src/main/remote/routes/pageRoutes.test.ts</code> — 6 tests</summary>
 
+- **page d’accueil du serveur distant**
+  - langue de l’application ; français par défaut
 - **registerPageRoutes (#1065)**
+  - racine : page explicative au lieu de « Cannot GET / »
   - planning tireur : données de session via le contexte
   - planning tireur : matchs de tableau terminés lus en base
   - planning tireur : 404 inconnu, 400 identifiant invalide
@@ -5757,7 +5865,7 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/stripHandover.test.ts</code> — 7 tests</summary>
+<summary><code>src/main/remote/stripHandover.test.ts</code> — 8 tests</summary>
 
 - **stripHandover — travail en attente et piste libérée (#1878)**
   - poule sans piste : accueillie sur une piste hors de la plage de l’épreuve
@@ -5767,6 +5875,7 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - poule en file derrière une piste occupée : installée sur la piste libre, qui la garde
   - match de tableau en file derrière une piste occupée : déplacé sur la piste libre
   - sans séance : rien n’attend
+  - arènes : piste, statut, match chargé et touche saisie (onglet Salle, #2706)
 
 </details>
 
@@ -6079,7 +6188,7 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/station/stationServer.test.ts</code> — 17 tests</summary>
+<summary><code>src/main/station/stationServer.test.ts</code> — 18 tests</summary>
 
 - désactivé par défaut : port 8065, HTTPS, rien n’écoute
 - activé : écoute sur le port demandé, réglages enregistrés, arrêt à la désactivation
@@ -6089,6 +6198,7 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - démarrage impossible : codes du catalogue (port\_in\_use, internal), rien n’écoute
 - HTTPS : empreinte du certificat du poste
 - réglages enregistrés appliqués au démarrage de l’application
+- option « au démarrage » : mode serveur activé et démarré à chaque lancement
 - sans compte : connexion fermée
 - identifiants faux refusés ; justes : jeton et cookie, /api servi
 - mot de passe changé ou compte supprimé : sockets fermés, jeton refusé
@@ -6323,6 +6433,16 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/services/dateFormat.test.ts</code> — 3 tests</summary>
+
+- **dateFormat**
+  - valeur par défaut : locale du système
+  - jour/mois et mois/jour imposent une langue au champ date
+  - persiste et relit le réglage
+
+</details>
+
+<details>
 <summary><code>src/renderer/services/federalCreation.test.ts</code> — 3 tests</summary>
 
 - **applyFederalImport**
@@ -6536,7 +6656,7 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/posteUiState.test.ts</code> — 5 tests</summary>
+<summary><code>src/renderer/hooks/posteUiState.test.ts</code> — 8 tests</summary>
 
 - **posteUiState**
   - écrit et relit par épreuve, fusionne les champs
@@ -6544,6 +6664,9 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - onglet du poste borné par la phase de l’épreuve ; onglets latéraux libres
   - épreuve par équipes : onglets jamais verrouillés, rouverts tels quels (lot N)
   - tirage non lancé gardé par le poste, effacé au lancement ; stockage illisible : rien
+  - préparation complète par tour : nombre et critères restaurés (docs/adr/0066)
+  - arbitres prévus gardés avec les poules du brouillon (ADR-0053 amendée, ADR-0066)
+  - ancien brouillon (poules seules, clé de l’épreuve) relu, puis remplacé
 
 </details>
 
@@ -6750,13 +6873,16 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/useCompetitionRestore.phase.test.tsx</code> — 4 tests</summary>
+<summary><code>src/renderer/hooks/useCompetitionRestore.phase.test.tsx</code> — 6 tests</summary>
 
 - **onglet restauré (docs/adr/0017)**
   - chargement de l’épreuve : onglet de la session
   - relecture après une commande : onglet du poste conservé
   - chargement : onglet du poste s’il ne devance pas la phase de l’épreuve
   - second chargement complet (effets rejoués) : réglages du poste appliqués une seule fois
+- **tailles min / max des poules (docs/adr/0066 §4)**
+  - gardées par l’état du poste (PosteUiState), hors du brouillon de préparation
+  - relues de l’état du poste au chargement, avant celles de la session
 
 </details>
 
@@ -6836,6 +6962,20 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
     - autre épreuve (compétition fille) : ouverte par la principale
     - autre épreuve sans fenêtre principale : jamais ouverte dans la fenêtre détachée
     - épreuve fermée ou supprimée : la fenêtre se ferme
+
+</details>
+
+<details>
+<summary><code>src/renderer/hooks/useDayRoomTab.test.ts</code> — 7 tests</summary>
+
+- **useDayRoomTab**
+  - ouvre l’onglet Salle, un seul à la fois
+  - détacher : fenêtre #detached-day=\<id\>, onglet retiré ; rattacher le rouvre
+  - journée déjà détachée : sa fenêtre au premier plan, pas d’onglet
+  - une seule fenêtre Salle : détacher une autre journée ferme la première
+  - fenêtre principale rechargée ou fermée : bpm:close-day-window
+  - croix de la fenêtre Salle : rien à confirmer, l’onglet n’est pas rouvert
+  - fenêtre refusée : message d’erreur, onglet gardé
 
 </details>
 
@@ -7029,6 +7169,17 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/hooks/usePoolStripChange.test.ts</code> — 4 tests</summary>
+
+- **usePoolStripChange**
+  - piste envoyée à assignMatches ; écran non modifié par anticipation
+  - piste retirée : null au moteur
+  - refus du moteur : rien à l’écran
+  - hors moteur (« local ») : écran seul
+
+</details>
+
+<details>
 <summary><code>src/renderer/hooks/usePoolWavesView.test.tsx</code> — 4 tests</summary>
 
 - **usePoolWavesView**
@@ -7040,7 +7191,7 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/usePoolsLaunch.test.tsx</code> — 14 tests</summary>
+<summary><code>src/renderer/hooks/usePoolsLaunch.test.tsx</code> — 15 tests</summary>
 
 - **usePoolsLaunch**
   - composition : identifiants, piste, ordre des matchs
@@ -7048,6 +7199,7 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - generatePools avec la composition, remplacement admis
   - ordre d’entrée provisoire (ADR-0048) : tirage du moteur, sans composition
   - ordre d’entrée de la préparation transmis (ADR-0048 amendée le 2026-12-11) : composition et tirage du moteur
+  - réglages de la préparation (docs/adr/0066) : avec la composition, ou critères du tirage du moteur
   - hors moteur : local ; refus : message
 - **usePoolWaveCommands**
   - vague lancée et vagues arrêtées par le moteur
@@ -7267,11 +7419,12 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/ClientServerSettingsSection.test.tsx</code> — 7 tests</summary>
+<summary><code>src/renderer/components/ClientServerSettingsSection.test.tsx</code> — 8 tests</summary>
 
 - **mode serveur (docs/adr/0029)**
   - désactivé par défaut, port 8065 ; activé : adresse, empreinte en infobulle
   - port changé à la sortie du champ ; HTTP signalé, sans empreinte
+  - option « au démarrage » : réglage enregistré, mode serveur non démarré pour autant
   - démarrage impossible : motif affiché
 - **comptes des postes clients (docs/adr/0029)**
   - sans compte : poste seul ; compte créé pour toutes les épreuves
@@ -7310,7 +7463,7 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/CompetitionList.test.tsx</code> — 7 tests</summary>
+<summary><code>src/renderer/components/CompetitionList.test.tsx</code> — 11 tests</summary>
 
 - **CompetitionList (accueil vide)**
   - propose de créer une compétition avec le parcours guidé
@@ -7323,6 +7476,11 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - **CompetitionList (récentes #1534)**
   - affiche la section après une ouverture, et mémorise l’identifiant
   - épingler une carte la place dans la section
+- **CompetitionList (journées, horaires, arme #2699)**
+  - regroupe par journée, puis « Hors journée », et mémorise le choix
+  - en-tête d’une journée : ouvre son onglet Salle (ADR-0067)
+  - sans journée contenant une épreuve affichée : pas de bascule
+  - carte : couleur et nom de l’arme, horaires de l’épreuve
 
 </details>
 
@@ -7377,7 +7535,7 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/CompetitionView.test.tsx</code> — 15 tests</summary>
+<summary><code>src/renderer/components/CompetitionView.test.tsx</code> — 19 tests</summary>
 
 - **CompetitionView**
   - affiche la navigation des phases, appel actif et poules verrouillées
@@ -7386,6 +7544,10 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - 3 tireurs pointés : une poule unique de 3 (#2666)
   - génère les poules, sans rien écrire en base, et passe en préparation
   - préparation non lancée : le tirage du poste est relu au rechargement, pas de nouveau tirage
+  - préparation non lancée : nombre et critères gardés par le poste, repris au rechargement (docs/adr/0066)
+  - lancement : réglages envoyés avec la composition, brouillon du poste effacé, préparation figée (docs/adr/0066)
+  - vue figée : arbitre choisi écrit par assignMatches (pools\[\].refereeIds, ADR-0014 amendée)
+  - repréparation : rien n’est écrit avant « Relancer » (ni commande, ni brouillon du poste)
   - préparation écrite en base par une version précédente : relue (lecture seule)
   - restaure la phase sauvegardée (session) et permet de revenir en arrière
   - cliquer une phase désactivée ne change pas de phase
@@ -7455,6 +7617,17 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/components/DayAlertSettingsSection.test.tsx</code> — 4 tests</summary>
+
+- **DayAlertSettingsSection**
+  - profil vierge : alerte allumée, seuil 10 min
+  - repos entre deux tours : 0 à 60 enregistré, hors bornes refusé, actif même alerte éteinte
+  - seuil valide enregistré ; hors 1–120 refusé sans écriture
+  - décocher éteint l’alerte et grise le seuil
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/DayStripBoardPanel.test.tsx</code> — 6 tests</summary>
 
 - **DayStripBoardPanel (#1878)**
@@ -7503,7 +7676,7 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/EventDayModal.test.tsx</code> — 5 tests</summary>
+<summary><code>src/renderer/components/EventDayModal.test.tsx</code> — 10 tests</summary>
 
 - **EventDayModal**
   - affiche la journée, ses épreuves et le statut commun des arbitres
@@ -7511,6 +7684,11 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - ajoute un arbitre avec ses armes
   - nouvelle épreuve créée dans la journée (#2369) : bouton, puis rattachements relus
   - sans création possible : pas de bouton
+  - ouvre l’onglet Salle de la journée choisie (#2706)
+  - présence d’un arbitre : arrivée et départ saisis en HH:MM, envoyés en instants (#2700)
+  - présence enregistrée : arrivée et départ affichés en HH:MM (#2700)
+  - présence refusée : message, champs remis à l’état enregistré
+  - fenêtres des pistes : listées, ajoutées, retirées (#2700)
 
 </details>
 
@@ -7662,14 +7840,14 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/PoolPrepView.test.tsx</code> — 25 tests</summary>
+<summary><code>src/renderer/components/PoolPrepView.test.tsx</code> — 37 tests</summary>
 
 - **PoolPrepView (#1499)**
   - titres Min / Max séparés au-dessus des deux champs
   - le tireur ajouté depuis l'appel n'entre pas dans les poules avant la repréparation
   - bouton « Lancer » puis « Relancer » une fois les poules lancées
   - poules lancées non modifiées : « Aller aux poules », sans relance (#1992)
-  - poules lancées modifiées : « Relancer », puis « Annuler les modifications » (#1992)
+  - repréparation modifiée : « Relancer », retour par « Annuler la repréparation » seulement (docs/adr/0066)
   - brouillon : modifications reprises au retour depuis l'appel (#1649)
   - sans brouillon : publie l'état initial
 - **PoolPrepView – brouillon de préparation (#1649)**
@@ -7685,6 +7863,7 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - **PoolPrepView — arbitres de la préparation (docs/adr/0053)**
   - choix à la main par la modale de la poule lancée : non pointés masqués, arbitre stocké
   - mode expert : plusieurs arbitres, plafond par poule, validation
+  - arbitre qui arrive plus tard (présence, #2700) : heure signalée sans refus
   - arbitre occupé sur une autre épreuve de la journée : avertissement sans refus (#1714)
   - retrait de l’arbitre
   - ordre d’entrée provisoire (moteur qui tire) : ni choix ni proposition, indication
@@ -7694,6 +7873,19 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - les arbitres déjà choisis partent dans la composition de la proposition
   - les arbitres suivent le numéro de poule à un nouveau tirage
   - sans épreuve (hors moteur) : ni proposition ni choix
+- **PoolPrepView — préparation figée après le lancement (docs/adr/0066)**
+  - lecture seule : réglages lancés affichés, ni nombre ni tailles modifiables
+  - « Aller aux poules » sans relance ; « Repréparer » proposé tour ouvert
+  - arbitre modifiable tour ouvert : écrit par onRefereesChange
+  - arbitre non neutre en vue figée : avertissement affiché, sans refus (ADR-0014, 0053)
+  - arbitre occupé ailleurs dans la journée, vue figée : avertissement sans refus (ADR-0053, 0066 §2)
+  - conflits de séparation affichés, sans « Optimiser » (tireurs figés, ADR-0066 §2)
+  - piste modifiable tour ouvert (mode expert) : écrite par onStripChange, sans affichage anticipé
+  - tableau généré : lecture seule totale, pas de « Repréparer »
+  - réglages inconnus (lancement antérieur) : critères « non enregistrés »
+- **PoolPrepView — réglages envoyés au lancement (docs/adr/0066)**
+  - « Lancer » transmet nombre, tailles et critères ordonnés
+  - repréparation : « Annuler la repréparation » revient à la vue figée
 
 </details>
 
@@ -8082,6 +8274,16 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/components/__tests__/DayUnavailabilityPanel.test.ts</code> — 3 tests</summary>
+
+- **presenceText**
+  - sans fenêtre : rien
+  - arrivée, départ et pause, dans cet ordre
+  - départ seul
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/__tests__/MatchAuditLog.test.tsx</code> — 3 tests</summary>
 
 - **MatchAuditLog — vue compétition**
@@ -8117,7 +8319,7 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/__tests__/RefereeManager.test.tsx</code> — 8 tests</summary>
+<summary><code>src/renderer/components/__tests__/RefereeManager.test.tsx</code> — 10 tests</summary>
 
 - **Gestion des arbitres par les commandes du contrat (docs/adr/0018)**
   - ajout par la touche Entrée : prénom et nom séparés, arbitre ajouté à la liste
@@ -8128,6 +8330,8 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - suppression : unregisterReferee, arbitre retiré de la liste
   - suppression refusée par le moteur (match en cours) : message, liste inchangée
   - historique : lu par listRefereeMatches
+  - présence datée de la journée (#2700) : « Arrive à 12:00 » sur la ligne de l’arbitre
+  - affectation automatique (#2700, RG-A04) : un arbitre pas encore arrivé n’est pas proposé
 
 </details>
 
@@ -8229,13 +8433,14 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/app/AppTabBar.test.tsx</code> — 4 tests</summary>
+<summary><code>src/renderer/components/app/AppTabBar.test.tsx</code> — 5 tests</summary>
 
 - **AppTabBar**
   - affiche les onglets et relaie les actions
   - glisser-déposer : réordonne les onglets
   - bouton Détacher à gauche de la croix, sans changer d’onglet
   - sans onDetachTab : pas de bouton Détacher
+  - onglet Salle : « Salle · nom », actif, détacher et fermer sans changer de vue (#2706)
 
 </details>
 
@@ -8252,6 +8457,16 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - session fermée par le serveur : retour au poste seul annoncé après rechargement
   - poste seul : bouton de connexion
   - connecté : compte, serveur, HTTP et coupure signalés
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/app/DetachedDayApp.test.tsx</code> — 3 tests</summary>
+
+- **DetachedDayApp**
+  - bandeau : titre Salle, rattacher envoie bpm:attach-day à la principale
+  - épreuve demandée : ouverte dans la fenêtre principale ; principale absente : message
+  - bpm:close-day-window de la principale ferme la fenêtre ; autre émetteur ou journée : rien
 
 </details>
 
@@ -8337,10 +8552,11 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ClubPicker.test.tsx</code> — 5 tests</summary>
+<summary><code>src/renderer/components/club/ClubPicker.test.tsx</code> — 6 tests</summary>
 
 - **ClubsHomeSection (Général)**
   - liste les clubs, ouvre le club choisi
+  - gâteau sur la carte du club dont un membre a son anniversaire proche (#2681)
   - aucun club : rien n’est affiché
 - **ClubPicker (onglet Club)**
   - choisir un club existant ou en créer un
@@ -8456,6 +8672,15 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - logo facultatif : validé par les membres
   - démarrage auto : club vide jamais guidé
   - 4 étapes
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/club/useClubBirthdayCake.test.tsx</code> — 2 tests</summary>
+
+- **useClubBirthdayCake**
+  - poste : le réglage éteint masque le gâteau
+  - hors poste : gâteau affiché par défaut
 
 </details>
 
@@ -8767,13 +8992,29 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/competitionListFilters.test.ts</code> — 4 tests</summary>
+<summary><code>src/renderer/components/competitionListFilters.test.ts</code> — 7 tests</summary>
 
 - **competitionListFilters**
   - filtre en ET entre groupes et OU dans un groupe
   - liste les valeurs présentes
   - trie par date et par nom sans muter la liste
   - mémorise le tri
+- **tri « Heure de début » (#2699)**
+  - trie par jour, puis heure (début, sinon scratch, sinon appel), sans horaire ensuite
+  - heure illisible = sans horaire ; égalité départagée par le nom
+  - mémorise le tri « Heure de début »
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/competitionListGroups.test.ts</code> — 5 tests</summary>
+
+- **competitionListGroups (#2699)**
+  - regroupe possible dès qu’une journée contient une épreuve affichée
+  - groupes par date décroissante, ordre du tri gardé, « Hors journée » en dernier
+  - dates croissantes pour les tris « anciennes d’abord » et « heure de début »
+  - pas de groupe vide, ni « Hors journée » sans épreuve
+  - mémorise la préférence (désactivée par défaut)
 
 </details>
 
@@ -9163,7 +9404,7 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/poolLaunchState.test.ts</code> — 12 tests</summary>
+<summary><code>src/renderer/components/poolLaunchState.test.ts</code> — 21 tests</summary>
 
 - **poolsHaveScores**
   - faux sans poule ou sans match saisi
@@ -9182,6 +9423,17 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - mêmes tireurs, ordre indifférent : inchangé
   - tireur pointé en plus ou en moins : modifié
   - sans poule : faux
+- **préparation figée (docs/adr/0066)**
+  - figée après le lancement, sauf repréparation ou retour par l’appel
+  - tableau généré : plus rien de modifiable
+  - brouillon de la vue figée : critères enregistrés, sinon défauts de la vue
+  - réglages envoyés au lancement : clé et activation seulement
+- **« Repréparer » (docs/adr/0066 § 3)**
+  - sans score : confirmation, puis vue rééditable aux tailles lancées
+  - scores saisis : l’alerte de perte des scores, refusée → rien
+  - « Annuler la repréparation » : retour à la vue figée
+  - tour clos (closePoolRound) : poules vidées, la préparation montre le tour suivant
+  - tableau d’un autre groupe séparé ou consolante : préparation figée (ADR-0024, ADR-0066 §2)
 
 </details>
 
@@ -9460,7 +9712,7 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/settingsModal.helpers.test.ts</code> — 6 tests</summary>
+<summary><code>src/renderer/components/settingsModal.helpers.test.ts</code> — 7 tests</summary>
 
 - **readInputModes (saisie simplifiée / enchaînée exclusives)**
   - défaut : enchaînée active, simplifiée annulée
@@ -9471,6 +9723,8 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - rubrique de Paramètres ▸ Système, avec le libellé « Nouvelle interface de formule »
 - **Mode Client-Serveur (docs/adr/0029)**
   - section entre « Salles et pistes » et « Système » : mode serveur, puis comptes
+- **pastille rouge de l’onglet Salle (docs/adr/0067 §5)**
+  - rubrique de Paramètres ▸ Salles et pistes
 
 </details>
 
@@ -11640,6 +11894,59 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/shared/domain/availability/availability.test.ts</code> — 10 tests</summary>
+
+- **fenêtres \[début, fin\[**
+  - bords ouverts : depuis l’ouverture, jusqu’à nouvel ordre ; fenêtre vide ou illisible ignorée
+  - disponible sur \[t1, t2\[ : la fin d’une fenêtre et le début d’une autre ne coupent pas
+  - premier début libre pendant une durée ; jamais si la fenêtre n’a pas de fin
+- **contrôle d’une fenêtre**
+  - motif propre à la ressource
+  - fin après le début, au moins un bord, piste de la salle
+- **présence d’un arbitre**
+  - arrivée et départ deviennent deux fenêtres, relues telles quelles
+  - arrivée avant le départ
+- **arbitres absents d’un créneau (RG-A04)**
+  - pas arrivé au début, parti avant la fin estimée, en pause pendant le créneau
+  - durée du créneau : matchs × durée unitaire
+- **saisie « HH:MM » sur la date de la journée**
+  - aller-retour dans le fuseau du poste ; saisie invalide refusée
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/availability/refereeSlots.test.ts</code> — 5 tests</summary>
+
+- **absentForSlot**
+  - sans fenêtre : personne d’absent
+  - départ avant la fin d’une poule de 7, pas avant celle d’un match
+  - pas encore arrivé : absent même pour un match
+  - durées de référence du poste : un créneau plus long écarte un départ plus lointain
+- **slotOfPools**
+  - la plus grande des poules à affecter ; sans poule, un match de tableau
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/club/birthdays.test.ts</code> — 9 tests</summary>
+
+- **birthdayOffsetDays**
+  - 0 le jour même, ± jours autour
+  - gère le passage d’année (31 déc. / 1er janv.)
+  - null sans date complète ou invalide
+- **isBirthdaySoon**
+  - J-3, J, J+3 inclus ; J-4 et J+4 exclus
+  - fenêtre à cheval sur le 1er janvier
+- **membersWithBirthdaySoon**
+  - filtre les actifs, trie du plus proche au plus lointain
+- **birthdayTurningAge**
+  - âge atteint à l’occurrence la plus proche
+  - passage d’année : 31 déc. / 2 janv.
+  - null sans date complète
+
+</details>
+
+<details>
 <summary><code>src/shared/domain/club/bodyZones.test.ts</code> — 9 tests</summary>
 
 - **zones du corps (docs/adr/0055)**
@@ -11684,6 +11991,62 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - zones du corps (docs/adr/0055) : une lettre valide par touche, tous armes, bras et jambes en tête
   - les meilleurs gagnent plus souvent
   - inventaire et prêts : jamais plus prêté que possédé, retours après le prêt
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/dayTimeline/dayTimeline.test.ts</code> — 42 tests</summary>
+
+- **dayTimeline : fin estimée (planificateur recalé, ADR-0067 §3)**
+  - épreuve à venir : fin après maintenant, poules puis tableau
+  - ne place rien avant l’horaire de début
+  - épreuve terminée, par équipes ou sans tireur : pas d’estimation
+  - journée sans piste : pas d’estimation
+  - deux épreuves sur les mêmes pistes finissent plus tard qu’une seule
+  - poules réglées figées dans le passé, poule commencée figée à partir de maintenant
+  - poule commencée : jusqu’à maintenant + matchs restants × durée unitaire, sur sa piste
+  - tableau construit : qualifiés lus sur le premier tour, pas de poules replanifiées
+- **dayTimeline : entrée du planificateur (ADR-0067 §3)**
+  - tour de tableau commencé : restants répartis sur les pistes de la journée
+  - poules tirées non commencées : tailles au planificateur, piste non figée
+  - pistes et leurs réservations, arbitres, durées et heure transmis au planificateur
+  - taille de poule de la formule absente : défaut 7
+- **dayTimeline : pastille (ADR-0067 §4)**
+  - phase réglée non enchaînée depuis le seuil : rouge
+  - phase réglée depuis moins que le seuil, ou pas réglée : rien
+  - piste libre et match chargé sans touche : depuis leur première observation
+  - phase réglée : poules et barrages ; le tableau réglé termine l’épreuve
+  - statut : terminé, rouge, sinon gris (jamais vert)
+  - seuil du poste borné, défaut sinon
+  - première observation : gardée tant que présente, oubliée sinon
+- **dayTimeline : horaires**
+  - horaire annoncé : début, sinon scratch, sinon appel
+  - heure locale à une date
+- **dayTimeline : faits lus par le moteur**
+  - effectif : pointés dès deux, sinon inscrits actifs
+  - faits des poules : taille, matchs réglés (fini ou tireur retiré), piste
+  - faits du tableau : par tour, petite finale comptée avec la finale, exemptions hors compte
+  - épreuve terminée : phase finie ou tableau entièrement réglé
+  - formule : un tour de poules et un tableau par défaut, 5 et 15 touches, poules de 7
+  - arbitres par arme : un arbitre compté une fois par arme
+  - dernière activité : la plus récente du journal et de la session
+  - match touché : au moins une touche
+  - attentes : piste libre avec travail en attente, match appelé sans touche
+  - attentes d'une épreuve, par genre, avec leur première observation
+- **indisponibilités datées (#2700, docs/adr/0068)**
+  - arbitre « toutes armes » : compté pour chaque arme du jour
+  - fenêtres des pistes par numéro, absences des arbitres par arme
+  - entrée du planificateur : fenêtres, absences et pistes hors service de l’épreuve transmises
+- **vue Plan (#1958, docs/adr/0069)**
+  - plan et fin estimée du même appel ; blocs réglés non servis
+  - rien de planifiable : plan vide (aucune piste, aucune épreuve en cours ou à venir)
+  - repos entre deux tours : appliqué au planificateur
+  - repos du poste : 0 à 60 min, défaut 10 sinon
+  - alertes du planificateur servies : arbitres insuffisants
+- **charge des arbitres par arme (docs/adr/0069 §3)**
+  - pistes occupées par arme et créneau, segments fusionnés
+  - absences datées : arbitres disponibles réduits sur leur fenêtre ; arme sans arbitre : null
+  - bloc commencé sans piste connue : même compte que le planificateur (occupiedBy)
 
 </details>
 
@@ -12566,7 +12929,7 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/planning/dayPlanner.test.ts</code> — 14 tests</summary>
+<summary><code>src/shared/domain/planning/dayPlanner.test.ts</code> — 25 tests</summary>
 
 - **splitPools / tableauRounds**
   - répartit en poules équilibrées
@@ -12584,6 +12947,18 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - les durées mesurées allongent l’estimation
   - épreuve en élimination directe seule, finale sur une piste
   - est déterministe
+- **planDay : indisponibilités datées (#2700, docs/adr/0068)**
+  - rien n’est placé sur une piste pendant sa fenêtre (échauffement, cérémonie)
+  - un bloc ne commence pas sur une piste qui ferme avant sa fin estimée
+  - piste fermée jusqu’à nouvel ordre : jamais utilisée
+  - toutes les pistes fermées jusqu’à nouvel ordre : alerte « aucune piste »
+  - piste hors service pour une épreuve (setStripAvailability) : fermée à cette épreuve seulement
+  - arbitres arrivés à 10:00 : la capacité de l’arme baisse avant, alerte « arbitres »
+  - bloc figé sans piste connue : ses arbitres sont occupés (ADR-0069 §3)
+  - bloc commencé sur une piste fermée ensuite : reste figé, la fenêtre vaut pour la suite
+  - piste mise hors service pendant un bloc (setStripAvailability) : le bloc commencé reste figé
+  - absence d’une autre arme : sans effet
+  - tous les arbitres partis : les blocs restants sont signalés, pas perdus
 
 </details>
 
@@ -13169,6 +13544,38 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/shared/domain/stations/permissions.test.ts</code> — 20 tests</summary>
+
+- **catalogue**
+  - chaque permission a un identifiant domaine:action, un risque et des portées
+  - correction d’un match terminé : destructive, jamais sur un appareil ou une piste seule
+  - chaque droit historique renvoie à des permissions du catalogue
+- **rôles système**
+  - score:correct\_finished : seulement admin et DT général
+  - station:manage\_accounts : seulement admin
+  - le DT d’épreuve a tout le DT général sauf la correction
+  - matrice historique dérivée : le pointage ne saisit pas, l’arbitre ne pointe pas
+- **portées**
+  - station couvre tout ; sans cible, seule la station couvre
+  - épreuve, phase, poule : couvrent les éléments qu’elles contiennent
+  - piste et match ne sont couverts que par eux-mêmes
+  - inclusion : conservatrice (égalité ou station seulement)
+- **décision à portées**
+  - accordée sur la portée qui couvre la cible
+  - droit présent mais sur une autre épreuve : scope\_denied
+  - droit absent : permission\_denied
+  - plusieurs permissions : combinées par ET
+  - retrait explicite : l’emporte sur une attribution couvrante
+  - orchestration : bail exigé en plus de la portée
+- **attribution**
+  - valide si la permission accepte le type de portée
+  - anti-escalade : ne donne que ce qu’il détient, sur une portée incluse
+- **permissions par rôle : vérification des rôles**
+  - chaque rôle système ne contient que des permissions du catalogue
+
+</details>
+
+<details>
 <summary><code>src/shared/domain/stations/stations.test.ts</code> — 15 tests</summary>
 
 - **bail par épreuve**
@@ -13179,7 +13586,7 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - transfert : le nouveau poste tient, l’ancien perd l’orchestration
 - **rôles et droits**
   - seul admin a les fonctions du poste
-  - matrice figée jusqu'au lot 2 de l'ADR-0054 (docs/adr/0029, tableau des rôles)
+  - matrice historique dérivée des rôles système (ADR-0054 lot 2, docs/adr/0029)
   - pointage : pointe sans bail, ne saisit pas de score
   - assistant : saisit, ne génère pas de tirage, reste dans ses épreuves
   - DT d’épreuve : orchestre avec le bail, lit l’autre épreuve sans pouvoir l’orchestrer

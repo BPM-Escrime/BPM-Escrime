@@ -1,0 +1,344 @@
+/**
+ * BPM - Escrime - État temporel d'une journée : onglet Salle (#2706, docs/adr/0067)
+ * Lit les faits (état projeté des épreuves, journal, pistes et arènes de la journée, réglages du
+ * poste) et les confie au domaine (shared/domain/dayTimeline) : fin estimée par le planificateur
+ * recalé, pastille rouge « blocage » ; heure prévue des matchs d'une épreuve (docs/adr/0070).
+ * Lecture seule : ni journal, ni table.
+ * Licensed under GPL-3.0
+ */
+import type { DatabaseManager } from '../../../database';
+import type { Competition } from '../../../shared/types';
+import type {
+  DayTimeline,
+  DayTimelinePlan,
+  DayUnavailability,
+  DayTimelineRow,
+  MatchSchedule,
+  StripRule,
+} from '../../../shared/types/eventDay';
+import {
+  announcedStart,
+  availabilityFactsOf,
+  blockSignals,
+  blockedThresholdMinutes,
+  dayPlanOf,
+  formulaFactsOf,
+  isCompetitionDone,
+  latestActivity,
+  localTimeAt,
+  minutesToMs,
+  observedFor,
+  poolFactsOf,
+  refereesByWeapon,
+  restMinutesOf,
+  tableauFactsOf,
+  timelineFencerCount,
+  timelineStatus,
+  trackFirstSeen,
+  waitingKeys,
+  type CompetitionFacts,
+  type DayFacts,
+  type DayPlanView,
+  type PoolFact,
+  type TableauRoundFact,
+} from '../../../shared/domain/dayTimeline/dayTimeline';
+import {
+  matchScheduleOf,
+  type ScheduleMatches,
+} from '../../../shared/domain/dayTimeline/matchSchedule';
+import { durationSources } from '../../../shared/domain/durations/matchDurations';
+import {
+  competitionProgressOf,
+  type CompetitionProgress,
+} from '../../../shared/domain/progress/competitionProgress';
+import { CommandError, type CommandContext } from './context';
+import { competitionState } from './competitionState';
+import { progressInputOf } from './competitionProgress';
+import { readSession } from './sessionView';
+import { teamsState } from './teams';
+
+/** État projeté résumé d'une épreuve, relu tant que ses révisions n'ont pas changé (ADR-0067) */
+interface Projected {
+  revision: number;
+  sessionRevision: number;
+  progress: CompetitionProgress;
+  poolFacts: PoolFact[];
+  tableauFacts: TableauRoundFact[];
+}
+const projections = new WeakMap<DatabaseManager, Map<string, Projected>>();
+
+/** Avancement et faits des poules et du tableau ; projection seulement si une révision a bougé */
+function projected(ctx: CommandContext, comp: Competition): Projected {
+  let cache = projections.get(ctx.db);
+  if (!cache) projections.set(ctx.db, (cache = new Map()));
+  const session = readSession(ctx, comp.id);
+  const revision = ctx.db.eventLog.getRevision(comp.id);
+  const sessionRevision = typeof session.revision === 'number' ? session.revision : 0;
+  const hit = cache.get(comp.id);
+  if (hit && hit.revision === revision && hit.sessionRevision === sessionRevision) return hit;
+  const state = competitionState(session, comp, teamsState(ctx, comp));
+  const next: Projected = {
+    revision,
+    sessionRevision,
+    progress: competitionProgressOf(progressInputOf(state)),
+    poolFacts: poolFactsOf(state?.pools ?? []),
+    tableauFacts: tableauFactsOf(state?.tableauMatches ?? []),
+  };
+  cache.set(comp.id, next);
+  return next;
+}
+
+/** Premières observations des attentes, par base ouverte et par journée (ADR-0067 §4) */
+const firstSeen = new WeakMap<DatabaseManager, Map<string, Map<string, number>>>();
+
+const ms = (iso: string | null | undefined): number | null => {
+  const t = iso ? Date.parse(iso) : NaN;
+  return Number.isFinite(t) ? t : null;
+};
+const iso = (t: number): string => new Date(t).toISOString();
+
+function lastActivity(db: DatabaseManager, competitionId: string): number | null {
+  return latestActivity([
+    ms(db.eventLog.getLastEventAt(competitionId)),
+    ms(db.getSessionUpdatedAt(competitionId)),
+  ]);
+}
+
+type StoredDay = NonNullable<ReturnType<DatabaseManager['eventDays']['getDay']>>;
+
+/**
+ * Faits d'une journée confiés au planificateur, lus une fois pour `getDayTimeline` et
+ * `getMatchSchedule` (docs/adr/0070 §2 : même estimation pour un même instant)
+ */
+function readDayFacts(ctx: CommandContext, day: StoredDay, now: number) {
+  const { db } = ctx;
+  const restMinutes = restMinutesOf(db.settings.getSetting('dayRestMinutes'));
+  let durations;
+  try {
+    durations = durationSources(db.settings.getSetting('matchDurations'));
+  } catch {
+    durations = undefined;
+  }
+
+  const rows: Array<Omit<DayTimelineRow, 'estimatedEnd' | 'status' | 'blocks'>> = [];
+  const facts: CompetitionFacts[] = [];
+  const activity = new Map<string, number | null>();
+  day.competitionIds.forEach((id, order) => {
+    const comp = db.getCompetition(id);
+    if (!comp) return;
+    const cached = projected(ctx, comp);
+    const { progress } = cached;
+    const finished = isCompetitionDone(progress);
+    const start = announcedStart(comp.settings?.schedule);
+    const dateIso =
+      comp.date instanceof Date ? localDate(comp.date) : String(comp.date ?? '') || day.date;
+    const last = lastActivity(db, id);
+    activity.set(id, last);
+    rows.push({
+      competitionId: id,
+      title: comp.title,
+      weapon: String(comp.weapon ?? ''),
+      gender: String(comp.gender ?? ''),
+      category: String(comp.category ?? ''),
+      ...progress,
+      announcedStart: start,
+    });
+    facts.push({
+      id,
+      weapon: String(comp.weapon ?? ''),
+      gender: comp.gender != null ? String(comp.gender) : undefined,
+      category: comp.category != null ? String(comp.category) : undefined,
+      fencers: timelineFencerCount(db.getFencersByCompetition(id).map(f => f.status)),
+      team: !!comp.isTeamEvent,
+      scratchAt: localTimeAt(dateIso || day.date, start),
+      order,
+      ...formulaFactsOf(comp.settings),
+      poolFacts: cached.poolFacts,
+      tableauFacts: cached.tableauFacts,
+      lastActivityAt: last,
+      finished,
+      // Pistes hors service pour l'épreuve (setStripAvailability, ADR-0015 ; docs/adr/0068 §4)
+      closedStrips: db.stripPlans.getStripPlan(id).unavailable,
+    });
+  });
+
+  // Arbitres « toutes armes » comptés pour chaque arme du jour ; présences datées (docs/adr/0068)
+  const dayWeapons = facts.map(f => f.weapon);
+  const dayReferees = db.eventDays
+    .listReferees(day.id)
+    .map(r => ({ id: r.id, weapons: r.weapons ?? [] }));
+  const windows = db.dayUnavailability.list(day.id);
+  const dayFacts: DayFacts = {
+    competitions: facts,
+    stripCount: day.stripCount ?? 0,
+    stripRules: db.stripRules.getStripRules(day.id) as Record<number, StripRule>,
+    referees: refereesByWeapon(
+      dayReferees.map(r => r.weapons),
+      dayWeapons
+    ),
+    ...availabilityFactsOf(windows, dayReferees, dayWeapons),
+    durations,
+    restMs: minutesToMs(restMinutes),
+    now,
+  };
+  return { rows, facts, activity, windows, restMinutes, dayFacts };
+}
+
+/** État temporel de la journée (getDayTimeline) ; `now` injecté pour les tests */
+export function getDayTimeline(
+  ctx: CommandContext,
+  dayId: string,
+  now: number = Date.now()
+): DayTimeline {
+  const { db } = ctx;
+  const day = db.eventDays.getDay(dayId);
+  if (!day) throw new CommandError('event_day_not_found', 'Journée multi-épreuves introuvable');
+  const blockedAlert = db.settings.getSetting('dayBlockedAlert') !== false;
+  const blockedMinutes = blockedThresholdMinutes(db.settings.getSetting('dayBlockedMinutes'));
+  const { rows, facts, activity, windows, restMinutes, dayFacts } = readDayFacts(ctx, day, now);
+  const { ends, plan } = dayPlanOf(dayFacts);
+
+  // Saisie distante : pistes libres avec travail en attente, matchs chargés sans touche
+  const keys =
+    blockedAlert && ctx.station
+      ? waitingKeys(
+          ctx.station.dayStrips.board(dayId)?.strips ?? [],
+          ctx.station.dayStrips.arenas(dayId)
+        )
+      : [];
+  let byDay = firstSeen.get(db);
+  if (!byDay) firstSeen.set(db, (byDay = new Map()));
+  const seen = trackFirstSeen(byDay.get(dayId) ?? new Map(), keys, now);
+  byDay.set(dayId, seen);
+
+  const threshold = minutesToMs(blockedMinutes);
+  const competitions: DayTimelineRow[] = rows.map((row, i) => {
+    const f = facts[i];
+    const blocks =
+      blockedAlert && !f.finished
+        ? blockSignals(
+            {
+              phase: row.phase,
+              matchesEntered: row.matchesEntered,
+              matchesTotal: row.matchesTotal,
+              lastActivityAt: activity.get(row.competitionId) ?? null,
+              idleStrips: observedFor(seen, 'idle', row.competitionId),
+              waitingMatches: observedFor(seen, 'wait', row.competitionId),
+            },
+            now,
+            threshold
+          )
+        : [];
+    const end = f.finished ? null : (ends.get(row.competitionId) ?? null);
+    return {
+      ...row,
+      estimatedEnd: end === null ? null : iso(end),
+      status: timelineStatus(f.finished, blocks),
+      blocks: blocks.map(b => ({
+        kind: b.kind,
+        since: iso(b.since),
+        ...(b.strip !== undefined ? { strip: b.strip } : {}),
+      })),
+    };
+  });
+
+  return {
+    day: { id: day.id, name: day.name, date: day.date },
+    now: iso(now),
+    blockedAlert,
+    blockedMinutes,
+    competitions,
+    plan: planView(plan, restMinutes, day.stripCount ?? 0, windows),
+  };
+}
+
+/** Plan servi par la requête : instants ISO, pistes et leurs fenêtres (docs/adr/0069 §2) */
+function planView(
+  plan: DayPlanView,
+  restMinutes: number,
+  stripCount: number,
+  windows: ReadonlyArray<DayUnavailability>
+): DayTimelinePlan {
+  const at = (t: number | null) => (t === null || !Number.isFinite(t) ? null : iso(t));
+  return {
+    restMinutes,
+    stripCount,
+    stripWindows: windows
+      .filter(w => w.resource === 'strip' && w.strip !== null)
+      .map(w => ({
+        id: w.id,
+        strip: w.strip as number,
+        start: w.start,
+        end: w.end,
+        reason: w.reason,
+      })),
+    blocks: plan.blocks.map(b => ({
+      id: b.id,
+      competitionId: b.eventId,
+      kind: b.kind,
+      index: b.index,
+      matches: b.matches,
+      strips: [...b.strips],
+      start: iso(b.start),
+      end: iso(b.end),
+      fixed: b.fixed,
+    })),
+    events: plan.events.map(e => ({
+      competitionId: e.eventId,
+      start: at(e.start),
+      poolsEnd: at(e.poolsEnd),
+      tableauStart: at(e.tableauStart),
+      finalAt: at(e.finalAt),
+      end: at(e.end),
+    })),
+    alerts: plan.alerts.map(a =>
+      a.type === 'referees_short'
+        ? {
+            type: a.type,
+            competitionId: a.eventId,
+            blockId: a.blockId,
+            weapon: a.weapon,
+            needed: a.needed,
+            available: a.available,
+            from: iso(a.from),
+            to: iso(a.to),
+          }
+        : { type: a.type, competitionId: a.eventId, blockId: a.blockId }
+    ),
+    refereeLoad: plan.refereeLoad.map(l => ({ ...l, from: iso(l.from), to: iso(l.to) })),
+  };
+}
+
+/** Date locale AAAA-MM-JJ */
+function localDate(d: Date): string {
+  if (Number.isNaN(d.getTime())) return '';
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+/**
+ * Heure prévue de chaque match d'une épreuve (getMatchSchedule, docs/adr/0070) : plan de sa
+ * journée par le même chemin que getDayTimeline, puis heures déduites des blocs. Épreuve hors
+ * journée : aucune heure.
+ */
+export function getMatchSchedule(
+  ctx: CommandContext,
+  competitionId: string,
+  now: number = Date.now()
+): MatchSchedule {
+  const { db } = ctx;
+  const comp = db.getCompetition(competitionId);
+  if (!comp) throw new CommandError('competition_not_found', 'Épreuve introuvable');
+  const dayId = db.eventDays.getCompetitionDayId(competitionId);
+  const day = dayId ? db.eventDays.getDay(dayId) : null;
+  if (!day) return { dayId: null, now: iso(now), matches: {} };
+  const { dayFacts } = readDayFacts(ctx, day, now);
+  const state = competitionState(readSession(ctx, competitionId), comp, teamsState(ctx, comp));
+  const { times } = matchScheduleOf(dayFacts, competitionId, {
+    pools: (state?.pools ?? []) as ScheduleMatches['pools'],
+    tableau: (state?.tableauMatches ?? []) as ScheduleMatches['tableau'],
+  });
+  const matches: Record<string, string> = {};
+  for (const [id, t] of times) matches[id] = iso(t);
+  return { dayId: day.id, now: iso(now), matches };
+}

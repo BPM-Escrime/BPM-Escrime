@@ -222,6 +222,39 @@ d('Poste : réglages', () => {
     );
   });
 
+  it('pastille rouge de l’onglet Salle (#2706) : allumée, 10 min par défaut, seuil 1–120', async () => {
+    expect(await op('getStationSettings')).toMatchObject({
+      dayBlockedAlert: true,
+      dayBlockedMinutes: 10,
+    });
+    expect(
+      await op('updateStationSettings', { dayBlockedAlert: false, dayBlockedMinutes: 120 })
+    ).toMatchObject({ dayBlockedAlert: false, dayBlockedMinutes: 120 });
+    expect(await op('getResolvedSetting', { key: 'dayBlockedMinutes' })).toBe(120);
+    for (const bad of [0, 121, 2.5, '10'])
+      expect((await refusal(op('updateStationSettings', { dayBlockedMinutes: bad }))).code).toBe(
+        'invalid_input'
+      );
+    expect((await refusal(op('updateStationSettings', { dayBlockedAlert: 'oui' }))).code).toBe(
+      'invalid_input'
+    );
+  });
+
+  it('repos entre deux tours de la vue Plan (#1958, docs/adr/0069 §4) : 10 min par défaut, 0–60', async () => {
+    expect((await op('getStationSettings')).dayRestMinutes).toBe(10);
+    expect(await op('updateStationSettings', { dayRestMinutes: 0 })).toMatchObject({
+      dayRestMinutes: 0,
+    });
+    expect(await op('updateStationSettings', { dayRestMinutes: 60 })).toMatchObject({
+      dayRestMinutes: 60,
+    });
+    expect(await op('getResolvedSetting', { key: 'dayRestMinutes' })).toBe(60);
+    for (const bad of [-1, 61, 2.5, '10'])
+      expect((await refusal(op('updateStationSettings', { dayRestMinutes: bad }))).code).toBe(
+        'invalid_input'
+      );
+  });
+
   it('animation de la salve (Club / Entraînement) : activée par défaut, éteinte, valeur invalide refusée', async () => {
     expect((await op('getStationSettings')).salveAnimation).toBe(true);
     expect(await op('getResolvedSetting', { key: 'salveAnimation' })).toBe(true);
@@ -723,8 +756,8 @@ describe('contrat du poste', () => {
     n => contract[n].permission === 'station:admin' && !(n in fileOperations)
   );
 
-  it('76 opérations (dont 6 du mode Client-Serveur et 6 du poste client), chacune avec son gestionnaire', () => {
-    expect(ops).toHaveLength(76);
+  it('83 opérations (dont 6 du mode Client-Serveur et 6 du poste client), chacune avec son gestionnaire', () => {
+    expect(ops).toHaveLength(83);
     for (const name of ops) expect(typeof handlers[name], name).toBe('function');
   });
 });

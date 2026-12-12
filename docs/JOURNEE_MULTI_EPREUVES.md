@@ -28,6 +28,10 @@ Sous « Épreuves », chaque épreuve est une carte avec son titre et son arme. 
 
 Pour une épreuve qui n'existe pas encore, cliquez sur **Nouvelle épreuve** à côté du titre « Épreuves ». La fenêtre de création habituelle s'ouvre : formule proposée selon l'arme, la catégorie et le fichier fédéral importé, que vous pouvez changer. L'épreuve créée est ajoutée à la journée et vous restez dans la fenêtre « Journées multi-épreuves » pour créer la suivante. Elle s'ouvre ensuite depuis la liste des compétitions.
 
+Dans la liste des compétitions, **Regrouper par journée** range les cartes sous le nom de leur journée, puis « Hors journée ». Avec le tri **Heure de début**, les épreuves de chaque journée suivent leurs horaires (début, sinon scratch, sinon appel). Le choix est mémorisé sur le poste.
+
+![Accueil regroupé par journée](screenshots/38-accueil-journees.png)
+
 Quand vous ajoutez une épreuve, ses arbitres entrent dans la liste des arbitres de la journée. Un message indique combien ont été importés, ajoutés et mis à jour.
 
 ## 3. Saisir les arbitres une seule fois
@@ -54,6 +58,20 @@ Sous « Conflits sur la journée », l'application signale :
 
 Dans l'onglet **Arbitres** d'une épreuve, un arbitre occupé dans une autre épreuve de la journée porte la mention **Occupé ailleurs : …**.
 
+### Arrivée et départ des arbitres
+
+La colonne **Présence** du tableau des arbitres reçoit l'heure d'**arrivée** et l'heure de **départ** de chaque arbitre. Laissez un champ vide pour « dès l'ouverture » ou « jusqu'à la fin ». L'heure est enregistrée quand vous quittez le champ. L'arrivée doit précéder le départ.
+
+En dehors de sa présence, un arbitre :
+
+- n'est pas compté par le planificateur de journée : la fin estimée de l'onglet Salle en tient compte ;
+- n'est pas proposé par l'affectation automatique, ni dans l'épreuve ni par l'agent. Il est aussi écarté si son départ tombe avant la fin estimée de la poule. Cette fin vient des durées de match de référence ;
+- reste choisissable à la main, mais l'affectation affiche alors un avertissement.
+
+Dans l'onglet **Arbitres** d'une épreuve et dans la préparation des poules, l'arbitre porte la mention **Arrive à 12:00** ou **Part à 17:00**.
+
+Un arbitre absent toute la journée se retire de la journée. Les pauses se saisissent par l'agent (motif « pause »). La pause repas placée automatiquement n'existe pas encore.
+
 ## 4. Répartir les pistes
 
 Sous « Pistes de la journée », chaque piste de la salle, de 1 jusqu'au nombre indiqué, est une carte. Si le nombre de pistes est à zéro, la section demande de le configurer.
@@ -70,16 +88,77 @@ La case **Affecter automatiquement les pistes libérées** donne, toutes les 5 s
 
 **Réservation.** Le bouton **Réservation** d'une piste permet de la réserver, par exemple pour une piste de finale. Vous choisissez les épreuves autorisées, puis si la piste accepte les poules, le tableau, et une taille maximale de tableau (« Tableau de 8 et moins »). **Enregistrer** applique la réservation, **Sans réservation** la retire. Par défaut tout est autorisé. L'affectation à la main comme l'affectation automatique respectent les réservations.
 
+**Indisponibilités prévues.** Sous « Indisponibilités prévues des pistes », vous pouvez retirer une piste pendant une plage horaire : échauffement jusqu'à 9:00, cérémonie de 15:00 à 15:30, réservation. Choisissez la piste, les heures de début et de fin, puis le motif, et cliquez sur **Ajouter la fenêtre**. Un champ d'heure vide veut dire « depuis l'ouverture » ou « jusqu'à nouvel ordre ». Le planificateur ne place rien sur la piste pendant la plage. Il n'y commence pas non plus une poule qui ne finirait pas avant. L'icône corbeille retire la plage. Une **panne** en cours ne se saisit pas ici : marquez la piste indisponible dans l'épreuve ou pour toute la journée. Le planificateur la lit aussi.
+
 **Plus de poules que de pistes.** Quand une épreuve a plus de poules que de pistes dans sa plage, les poules en trop attendent une piste. Elles sont proposées aux pistes libres de la journée.
 
 **Piste hors de la plage de l'épreuve.** Une épreuve peut recevoir n'importe quelle piste de la salle, sauf celles marquées indisponibles. Si la piste est au-delà de la dernière arène de l'épreuve, les arènes manquantes sont créées, avec le mot de passe de la dernière arène. La plage de pistes réglée dans l'onglet Saisie distante de l'épreuve ne change pas. La tablette de cette piste doit ouvrir l'adresse du serveur de l'épreuve qui la reçoit : chaque épreuve a son propre serveur.
 
 ## 5. Suivre la journée
 
-Pendant la journée, trois moyens permettent de suivre l'ensemble des épreuves :
+Pendant la journée, quatre moyens permettent de suivre l'ensemble des épreuves :
 
+- l'**onglet Salle** de la journée, décrit ci-dessous ;
 - la fenêtre Journées elle-même, avec les statuts des arbitres, les conflits et les pistes ;
 - l'affichage public **journée** : une page à ouvrir sur un écran ou un téléviseur, à l'adresse du serveur de saisie distante suivie de `/journee`. Elle n'exige pas de connexion. Elle montre le nom et la date de la journée, la liste des épreuves avec leur arme, et chaque piste, libre ou occupée par une poule ou un match. Elle se rafraîchit toute seule toutes les 10 secondes. La saisie distante d'une épreuve de la journée doit être démarrée, sinon la page indique qu'aucune journée n'est configurée ;
 - les écrans habituels de chaque épreuve (tablettes, kiosque, tableau de bord), qui restent ceux de l'épreuve.
 
 Sur un poste à plusieurs écrans, chaque épreuve peut aussi être détachée dans sa propre fenêtre, posée sur son écran : voir [Une compétition dans sa propre fenêtre](PREMIERE_COMPETITION.md#une-compétition-dans-sa-propre-fenêtre-plusieurs-écrans).
+
+### L'onglet Salle
+
+L'onglet Salle montre toutes les épreuves de la journée sur une seule page. Pour l'ouvrir :
+
+- dans la liste des compétitions regroupée par journée, cliquez sur **Onglet Salle** à droite du nom de la journée ;
+- ou, dans la fenêtre Journées, sélectionnez la journée puis cliquez sur **Onglet Salle**.
+
+Un seul onglet Salle est ouvert à la fois : en ouvrir un autre le remplace. Il est en lecture seule et se met à jour toutes les 5 secondes.
+
+Chaque épreuve occupe une ligne :
+
+- son titre (un clic ouvre l'épreuve), son arme, son sexe et sa catégorie ;
+- sa phase en cours et le nombre de matchs saisis, avec une barre d'avancement ;
+- son **début annoncé** : l'heure de début saisie à la création, sinon l'heure du scratch, sinon celle de l'appel ;
+- sa **fin estimée**. Le planificateur de journée la calcule pour toutes les épreuves ensemble, car elles partagent les pistes et les arbitres de la journée. Il part des durées de match de référence (Paramètres → Salles) et de l'avancement réel : poules terminées, poules commencées, tours du tableau. Il ne donne pas d'estimation pour une épreuve par équipes ;
+- son **état**, en icône et en texte.
+
+| État                    | Signification                                                                                             |
+| ----------------------- | --------------------------------------------------------------------------------------------------------- |
+| **Bloquée** (rouge)     | Des tireurs attendent sans que rien ne se joue, depuis plus que le seuil. Le motif est écrit sous l'état. |
+| **Sans horaire** (gris) | Aucune heure de fin n'est annoncée : l'application ne juge pas le retard.                                 |
+| **Terminée**            | Plus rien à jouer.                                                                                        |
+
+Une épreuve passe au rouge dans trois cas :
+
+- la phase en cours est terminée (tous ses matchs sont saisis), mais la suivante n'est pas lancée : poules non closes, barrages non enchaînés ;
+- avec la saisie distante, une piste de la journée est libre alors qu'elle peut recevoir une poule ou un match en attente de l'épreuve ;
+- avec la saisie distante, un match est appelé sur une piste, mais aucune touche n'a été saisie.
+
+Un retard sur l'horaire ne suffit pas à faire passer une épreuve au rouge. L'indicateur orange de retard arrivera avec le plan publié de la journée.
+
+Le seuil (10 minutes par défaut) se règle dans **Paramètres → Salles → Onglet Salle : pastille rouge**. La même case permet de désactiver la pastille rouge. Le réglage vaut pour tous les postes qui utilisent la même base.
+
+Sur un poste à plusieurs écrans, le bouton **Détacher** de l'onglet Salle l'ouvre dans sa propre fenêtre. Dans cette fenêtre, un clic sur une épreuve l'ouvre dans la fenêtre principale. **Rattacher à la fenêtre principale** remet l'onglet à sa place. Si vous fermez la fenêtre détachée, l'onglet ne revient pas : rouvrez-le depuis la liste des compétitions.
+
+![Onglet Salle d'une journée](screenshots/39-onglet-salle.png)
+
+#### La vue Plan
+
+Les boutons **Simple** et **Plan**, sous le titre de l'onglet, changent de vue. La vue Plan montre le plan de la journée calculé par le même planificateur que la fin estimée. Elle se recale toutes les 5 secondes sur l'avancement réel. Elle contient quatre parties :
+
+- un **tableau des épreuves** : heures prévues des poules (début et fin), du tableau (début et fin) et de la finale, puis la fin estimée ;
+- les **alertes** du planificateur, en toutes lettres : pistes voulues alors que trop peu d'arbitres de l'arme sont libres, poule ou tour sans aucune piste autorisée par les réservations ;
+- les **pistes** : une ligne par piste de la journée, un bloc par poule ou par tour de tableau. Les blocs foncés sont commencés, les clairs sont à venir. Les zones grises sont les indisponibilités prévues des pistes. Le trait rouge marque l'heure actuelle. Survolez un bloc pour voir l'épreuve, la poule ou le tour, les heures et le nombre de matchs ;
+- les **arbitres par arme** : sur chaque créneau, le nombre d'arbitres nécessaires (une piste occupée, un arbitre) et le nombre d'arbitres disponibles, absences prévues déduites. Un créneau en rouge manque d'arbitres.
+
+Le plan ne nomme pas les arbitres : il compte ceux de chaque arme. L'affectation reste celle de chaque épreuve.
+
+Le **repos entre deux tours** d'une même épreuve vaut 10 minutes par défaut. Il se règle de 0 à 60 minutes dans **Paramètres → Salles**, sous la pastille rouge, pour tous les postes de la même base. La fin estimée et le plan en tiennent compte.
+
+Sur l'écran d'une épreuve de la journée, chaque match à venir porte aussi son **heure prévue** (« ≈ 10:35 ») : dans la liste des matchs de poule et sur les cartes du tableau. Elle vient du même plan et se recale toutes les 30 secondes. Une épreuve hors journée n'en affiche pas.
+
+![Heure prévue des matchs d'une poule](screenshots/41-heure-prevue.png)
+
+Les heures prévues ne sont pas encore affichées sur le kiosque, l'écran public, les tablettes ni les feuilles imprimées : elles viendront avec le plan publié de la journée.
+
+![Vue Plan de l'onglet Salle](screenshots/40-salle-plan.png)

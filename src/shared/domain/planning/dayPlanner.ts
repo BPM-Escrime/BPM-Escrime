@@ -8,19 +8,20 @@
  *    repos des tireurs entre deux tours, arbitres libres de l'arme.
  * 4. Lève les alertes (arbitres insuffisants, bloc sans piste autorisée).
  *
+ * Indisponibilités datées (#2700, docs/adr/0068) : fenêtres de piste (`closed`), absences
+ * d'arbitres (`refereeAbsences`) ; pistes hors service pour une épreuve (`closedStrips`).
+ *
  * Pur : heures en millisecondes fournies par l'appelant (`now`, `scratchAt`), aucune horloge.
  * Recalage en direct : blocs commencés passés dans `fixed` (figés), durées mesurées dans
  * `measuredMs` ; seuls les blocs à venir bougent, jamais avant `now`.
  */
 import type { StripRule } from '../../types/eventDay';
-import {
-  adjustedDuration,
-  referenceDuration,
-  weaponCode,
-  type DurationPhase,
-  type DurationSources,
-} from '../durations/matchDurations';
+import { weaponCode, type DurationSources } from '../durations/matchDurations';
+import { unitMs } from './unitDuration';
 import { DEFAULT_STRIP_RULE, stripAllows } from '../../utils/stripRules';
+import { nextAvailableStart, type Interval } from '../availability/availability';
+
+export { unitMs };
 
 const MIN = 60_000;
 /** Repos minimal entre deux tours d'une même épreuve */
@@ -55,11 +56,22 @@ export interface PlannerEvent {
   tableauMaxStrips?: number;
   /** Durées réelles déjà mesurées (ms), les plus récentes en dernier */
   measuredMs?: Partial<Record<'pool' | 'tableau', number[]>>;
+  /** Pistes hors service pour cette épreuve (setStripAvailability, ADR-0015) : rien à venir n'y est placé */
+  closedStrips?: number[];
 }
 
 export interface PlannerStrip {
   number: number;
   rule?: StripRule;
+  /** Fenêtres d'indisponibilité [start, end[ (ms) : rien n'y est placé (docs/adr/0068) */
+  closed?: Interval[];
+}
+
+/** Arbitre absent sur [start, end[ (ms) : retiré de la capacité de l'arme (docs/adr/0068) */
+export interface RefereeAbsence {
+  weapon: string;
+  start: number;
+  end: number;
 }
 
 /** Bloc commencé ou terminé : figé à ses pistes et ses heures (fin estimée s'il est en cours). */
@@ -68,6 +80,8 @@ export interface FixedBlock {
   strips: number[];
   start: number;
   end: number;
+  /** Arbitres occupés quand les pistes ne sont pas connues (tour commencé : une piste, un arbitre) */
+  referees?: number;
 }
 
 export interface PlannerInput {
@@ -75,6 +89,8 @@ export interface PlannerInput {
   strips: PlannerStrip[];
   /** Arbitres de la journée par code arme ; arme absente = pas de limite */
   referees?: Record<string, number>;
+  /** Absences datées des arbitres (une entrée par arbitre, fenêtre et arme) */
+  refereeAbsences?: RefereeAbsence[];
   restMs?: number;
   durations?: DurationSources;
   fixed?: FixedBlock[];
@@ -97,6 +113,8 @@ export interface PlannedBlock {
   start: number;
   end: number;
   fixed: boolean;
+  /** Bloc figé sans piste connue : arbitres qu'il occupe (FixedBlock.referees) */
+  referees?: number;
 }
 
 export interface PlannedEvent {
@@ -109,10 +127,19 @@ export interface PlannedEvent {
   end: number | null;
 }
 
+/**
+ * Arbitres occupés par un bloc : un par piste ; sans piste connue, ceux déclarés, un au moins.
+ * Seule règle, pour le planificateur et la charge des arbitres (ADR-0069 §3).
+ */
+export const occupiedBy = (b: { strips: ReadonlyArray<number>; referees?: number }): number =>
+  b.strips.length > 0 ? b.strips.length : Math.max(1, b.referees ?? 1);
+
 export type PlannerAlert =
   | {
       type: 'referees_short';
       weapon: string;
+      /** Épreuve du bloc */
+      eventId: string;
       blockId: string;
       /** Pistes voulues / arbitres libres de l'arme */
       needed: number;
@@ -120,7 +147,7 @@ export type PlannerAlert =
       from: number;
       to: number;
     }
-  | { type: 'no_strip'; blockId: string };
+  | { type: 'no_strip'; eventId: string; blockId: string };
 
 export interface DayPlan {
   blocks: PlannedBlock[];
@@ -183,24 +210,6 @@ function roundsOf(e: PlannerEvent): Round[] {
   return rounds;
 }
 
-/** Durée d'un match plus le changement de piste (ms). */
-function unitMs(e: PlannerEvent, kind: BlockKind, sources?: DurationSources): number {
-  const phase: DurationPhase = kind === 'pool' ? 'pool' : 'tableau';
-  const ref = referenceDuration(
-    {
-      weapon: weaponCode(e.weapon),
-      gender: e.gender,
-      category: e.category,
-      phase,
-      maxScore:
-        (kind === 'pool' ? e.poolMaxScore : e.tableauMaxScore) ?? (kind === 'pool' ? 5 : 15),
-    },
-    sources
-  );
-  const est = adjustedDuration(ref, e.measuredMs?.[kind] ?? []);
-  return est.medianMs + est.changeoverMs;
-}
-
 interface Busy {
   weapon: string;
   start: number;
@@ -253,7 +262,13 @@ export function planDay(input: PlannerInput): DayPlan {
   const fixedById = new Map((input.fixed ?? []).map(f => [f.id, f]));
   const stripFree = new Map<number, number>(input.strips.map(s => [s.number, -Infinity]));
   const ruleOf = new Map(input.strips.map(s => [s.number, s.rule ?? DEFAULT_STRIP_RULE]));
-  const busy: Busy[] = [];
+  const closedOf = new Map(
+    input.strips.map(s => [s.number, [...(s.closed ?? [])].sort((a, b) => a.start - b.start)])
+  );
+  // Absences : un arbitre de moins pour l'arme sur la fenêtre
+  const busy: Busy[] = (input.refereeAbsences ?? [])
+    .filter(a => a.end > a.start)
+    .map(a => ({ weapon: weaponCode(a.weapon), start: a.start, end: a.end, count: 1 }));
   const blocks: PlannedBlock[] = [];
   const alerts: PlannerAlert[] = [];
 
@@ -275,7 +290,7 @@ export function planDay(input: PlannerInput): DayPlan {
         const f = fixedById.get(p.id);
         if (!f) continue;
         for (const s of f.strips) stripFree.set(s, Math.max(stripFree.get(s) ?? -Infinity, f.end));
-        busy.push({ weapon: st.weapon, start: f.start, end: f.end, count: f.strips.length });
+        busy.push({ weapon: st.weapon, start: f.start, end: f.end, count: occupiedBy(f) });
       }
     }
   }
@@ -302,59 +317,103 @@ export function planDay(input: PlannerInput): DayPlan {
     const cap = input.referees?.[st.weapon];
     const unit = unitMs(st.e, round.kind, input.durations);
     const earliest = Math.max(st.readyAt, now);
-    const eligible = [...stripFree.keys()].filter(n =>
-      stripAllows(ruleOf.get(n) ?? DEFAULT_STRIP_RULE, {
-        competitionId: st.e.id,
-        kind: round.kind === 'pool' ? 'pool' : 'match',
-        tableauSize: round.tableauSize,
-      })
+    const closedForEvent = new Set(st.e.closedStrips ?? []);
+    const eligible = [...stripFree.keys()].filter(
+      n =>
+        !closedForEvent.has(n) &&
+        stripAllows(ruleOf.get(n) ?? DEFAULT_STRIP_RULE, {
+          competitionId: st.e.id,
+          kind: round.kind === 'pool' ? 'pool' : 'match',
+          tableauSize: round.tableauSize,
+        })
     );
+    // Piste libre pendant `d` à partir de `from` : après son dernier bloc, hors de ses fenêtres
+    const stripReady = (n: number, from: number, d: number) =>
+      nextAvailableStart(closedOf.get(n) ?? [], Math.max(from, stripFree.get(n) ?? -Infinity), d);
+    // `count` pistes libres ensemble pendant `d`, au plus tôt à partir de `from`
+    const pickStrips = (count: number, d: number, from: number) => {
+      const ready = eligible
+        .map(n => ({ n, t: stripReady(n, from, d) }))
+        .filter(x => Number.isFinite(x.t))
+        .sort((a, b) => a.t - b.t || a.n - b.n);
+      if (ready.length < count) return null;
+      const strips = ready.slice(0, count).map(x => x.n);
+      let t = ready[count - 1].t;
+      for (let i = 0; i < 100; i++) {
+        const next = Math.max(...strips.map(n => stripReady(n, t, d)));
+        if (!Number.isFinite(next)) return null;
+        if (next === t) return { strips, start: t };
+        t = next;
+      }
+      return { strips, start: t };
+    };
     let roundEnd = -Infinity;
 
     for (const p of round.parts) {
       const f = fixedById.get(p.id);
       if (f) {
-        push(st, p, round.kind, { strips: [...f.strips], start: f.start, end: f.end, fixed: true });
+        push(st, p, round.kind, {
+          strips: [...f.strips],
+          start: f.start,
+          end: f.end,
+          fixed: true,
+          ...(f.referees !== undefined ? { referees: f.referees } : {}),
+        });
         roundEnd = Math.max(roundEnd, f.end);
         continue;
       }
-      if (eligible.length === 0) {
-        alerts.push({ type: 'no_strip', blockId: p.id });
-        continue;
-      }
-      const byFree = [...eligible].sort(
-        (a, b) => (stripFree.get(a) ?? 0) - (stripFree.get(b) ?? 0) || a - b
-      );
       // Poule : une piste. Tableau : de 1 à N pistes, celui qui finit le plus tôt.
+      const open = eligible.filter(n => Number.isFinite(stripReady(n, earliest, 1)));
       const maxStrips =
         round.kind === 'pool'
           ? 1
-          : Math.max(1, Math.min(p.matches, byFree.length, st.e.tableauMaxStrips ?? Infinity));
-      let best: { n: number; start: number; end: number } | null = null;
-      let bestFree: { n: number; end: number } | null = null;
+          : Math.max(1, Math.min(p.matches, open.length, st.e.tableauMaxStrips ?? Infinity));
+      let best: { n: number; start: number; end: number; strips: number[] } | null = null;
+      let bestFree: { n: number; start: number; end: number } | null = null;
       for (let n = 1; n <= maxStrips; n++) {
-        const base = Math.max(earliest, stripFree.get(byFree[n - 1]) ?? -Infinity);
         const duration = Math.ceil(p.matches / n) * unit;
-        if (!bestFree || base + duration < bestFree.end) bestFree = { n, end: base + duration };
+        const free = pickStrips(n, duration, earliest);
+        if (!free) continue;
+        if (!bestFree || free.start + duration < bestFree.end)
+          bestFree = { n, start: free.start, end: free.start + duration };
         if (cap !== undefined && n > Math.max(1, cap)) continue;
-        const start = refereeStart(busy, st.weapon, cap, base, duration, n);
-        if (!best || start + duration < best.end) best = { n, start, end: start + duration };
+        // Arbitres libres de l'arme, puis pistes encore libres à cette heure : jusqu'à accord
+        let at = free;
+        for (let i = 0; i < 100; i++) {
+          const start = refereeStart(busy, st.weapon, cap, at.start, duration, n);
+          if (start === at.start) break;
+          const again = pickStrips(n, duration, start);
+          if (!again) break;
+          at = again;
+        }
+        if (!best || at.start + duration < best.end)
+          best = { n, start: at.start, end: at.start + duration, strips: at.strips };
       }
-      if (!best || !bestFree) continue;
-      if (cap !== undefined && best.end > bestFree.end) {
+      if (!best || !bestFree) {
+        alerts.push({ type: 'no_strip', eventId: st.e.id, blockId: p.id });
+        continue;
+      }
+      const overloaded =
+        cap !== undefined && peakLoad(busy, st.weapon, best.start, best.end) + best.n > cap;
+      if (cap !== undefined && (best.end > bestFree.end || overloaded)) {
         alerts.push({
           type: 'referees_short',
           weapon: st.weapon,
+          eventId: st.e.id,
           blockId: p.id,
           needed: bestFree.n,
           available: Math.max(0, cap - peakLoad(busy, st.weapon, best.start, best.end)),
-          from: Math.max(earliest, stripFree.get(byFree[bestFree.n - 1]) ?? -Infinity),
+          from: bestFree.start,
           to: best.end,
         });
       }
-      const used = byFree.slice(0, best.n);
-      for (const s of used) stripFree.set(s, best.end);
-      push(st, p, round.kind, { strips: used, start: best.start, end: best.end, fixed: false });
+      for (const s of best.strips) stripFree.set(s, best.end);
+      push(st, p, round.kind, {
+        strips: best.strips,
+        start: best.start,
+        end: best.end,
+        fixed: false,
+      });
       roundEnd = Math.max(roundEnd, best.end);
     }
 

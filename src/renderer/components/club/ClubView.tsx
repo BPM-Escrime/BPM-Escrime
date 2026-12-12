@@ -26,6 +26,9 @@ import { exportClubBackup } from './clubBackup';
 import { ClubSyncModal } from './ClubSyncModal';
 import { ClubPicker } from './ClubPicker';
 import { ClubIdentityCard } from './ClubIdentityCard';
+import { ClubBirthdayCake } from './ClubBirthdayCake';
+import { useClubBirthdayCake } from './useClubBirthdayCake';
+import { membersWithBirthdaySoon } from '../../../shared/domain/club/birthdays';
 import type { ClubSettings, ClubSyncState } from '../../../shared/types/club';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useClubApi } from '../../api/clubApi';
@@ -41,6 +44,7 @@ import { ClubTour } from './ClubTour';
 import type { ClubTourStepId } from './clubTourFlags';
 import { markCardsPrinted, readCardsPrinted, restartClubTour } from './clubTourFlags';
 import { loanDueLevel, localIsoDate } from '../../../shared/utils/clubInventory';
+import { localToday } from '../../../shared/utils/birthDate';
 
 type ClubTab =
   'identity' | 'members' | 'coaches' | 'sessions' | 'stats' | 'exercises' | 'inventory';
@@ -94,6 +98,9 @@ const ClubSpace: React.FC<{
   const [settings, setSettings] = useState<ClubSettings>({ name: '', stripCount: 1 });
   const [settingsLoaded, setSettingsLoaded] = useState(false);
   const [membersCount, setMembersCount] = useState<number | null>(null);
+  // Anniversaires à ± 3 jours, affichés par un gâteau dans l'en-tête (#2681)
+  const [birthdaysSoon, setBirthdaysSoon] = useState<string[]>([]);
+  const birthdayCake = useClubBirthdayCake();
   const [cardsPrinted, setCardsPrinted] = useState(readCardsPrinted);
   // Synchronisation menu global ↔ onglet Séances (chacun recharge quand l'autre modifie)
   const [menuRevision, setMenuRevision] = useState(0);
@@ -208,6 +215,25 @@ const ClubSpace: React.FC<{
     // eslint-disable-next-line react-hooks/exhaustive-deps -- une fois par ouverture du club
   }, [clubId]);
 
+  // Anniversaires proches : relus à l'ouverture, à chaque changement de vue et de liste
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const list = await api.listMembers(clubId, false);
+        if (cancelled) return;
+        setBirthdaysSoon(
+          membersWithBirthdaySoon(list, localToday()).map(m => `${m.firstName} ${m.lastName}`)
+        );
+      } catch {
+        /* hors Electron : pas de gâteau */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [api, clubId, tab, panelRevision]);
+
   // Couleur du bouton Synchronisation : relue à l'ouverture et toutes les 30 s (cycle de synchro)
   useEffect(() => {
     void loadSyncState();
@@ -226,6 +252,11 @@ const ClubSpace: React.FC<{
         <div className="club-grow">
           <div className="club-title-group">
             <h1 className="club-header-title">{settings.name || t('club.default_name')}</h1>
+            {birthdayCake && birthdaysSoon.length > 0 && (
+              <ClubBirthdayCake
+                title={t('club.birthday_soon', { names: birthdaysSoon.join(', ') })}
+              />
+            )}
           </div>
           <p className="club-header-sub">{t('club.subtitle')}</p>
         </div>

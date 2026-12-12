@@ -187,6 +187,8 @@ export class EventDayRepo {
         [id]
       );
       this.sql.run('UPDATE competitions SET event_day_id = NULL WHERE event_day_id = ?', [id]);
+      // Indisponibilités datées (docs/adr/0068) : aussi sans foreign_keys
+      this.sql.run('DELETE FROM event_day_unavailability WHERE event_day_id = ?', [id]);
       this.sql.run('DELETE FROM event_day_referees WHERE event_day_id = ?', [id]);
       // Réservation des pistes (#1878) ; cyrano_pistes reste en lecture seule (docs/adr/0023)
       this.sql.run('DELETE FROM event_day_strip_rules WHERE event_day_id = ?', [id]);
@@ -289,6 +291,7 @@ export class EventDayRepo {
     if (!this.sql.db) throw new Error('Database not open');
     this.sql.transaction(() => {
       this.sql.run('UPDATE referees SET day_referee_id = NULL WHERE day_referee_id = ?', [id]);
+      this.sql.run('DELETE FROM event_day_unavailability WHERE day_referee_id = ?', [id]);
       this.sql.run('DELETE FROM event_day_referees WHERE id = ?', [id]);
     });
   }

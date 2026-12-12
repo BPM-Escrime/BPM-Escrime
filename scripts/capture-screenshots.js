@@ -512,7 +512,7 @@ async function main() {
     // Mode Client-Serveur (docs/adr/0029) : mode serveur activé, un compte assistant,
     // empreinte du certificat en infobulle de l'adresse (adresse de la capture fixée)
     await click('.settings-nav-item:has-text("Mode Client-Serveur")');
-    await win.getByLabel('Activer le mode serveur').click();
+    await win.getByLabel('Activer le mode serveur', { exact: true }).click();
     const stationUrl = win.locator('.station-server-url');
     await stationUrl.waitFor({ timeout: 15000 });
     await win.getByLabel('Identifiant').fill('assistant-1');
@@ -524,7 +524,7 @@ async function main() {
     });
     await stationUrl.focus();
     await shot('34-mode-client-serveur');
-    await win.getByLabel('Activer le mode serveur').click();
+    await win.getByLabel('Activer le mode serveur', { exact: true }).click();
     await click('.settings-nav-item:has-text("Système")');
     await win
       .locator('text=Agent IA (MCP)')
@@ -564,6 +564,8 @@ async function main() {
         gender: 'X',
         category: 'U17',
         color: '#e8590c',
+        // Horaires : rappelés sur la carte de l'accueil (#2699)
+        settings: { schedule: { checkIn: '13:00', scratch: '13:15', start: '13:30' } },
       });
       const second = { id: secondId };
       await call('registerFencers', {
@@ -589,12 +591,37 @@ async function main() {
         ['MERCIER', 'Anne', 'Nantes Escrime', ['F']],
         ['BONNET', 'Marc', 'Toulouse EC', ['E', 'F']],
       ];
+      const created = [];
       for (const [lastName, firstName, club, weapons] of refs) {
-        await call('registerEventDayReferee', {
-          dayId: day.id,
-          details: { lastName, firstName, club, weapons },
-        });
+        created.push(
+          await call('registerEventDayReferee', {
+            dayId: day.id,
+            details: { lastName, firstName, club, weapons },
+          })
+        );
       }
+      // Présences et fenêtre de piste datées (#2700, docs/adr/0068)
+      const at = (h, m) => new Date(2026, 10, 14, h, m).toISOString();
+      await call('setDayRefereePresence', {
+        dayId: day.id,
+        dayRefereeId: created[1].id,
+        arrival: at(12, 0),
+        departure: null,
+      });
+      await call('setDayRefereePresence', {
+        dayId: day.id,
+        dayRefereeId: created[3].id,
+        arrival: null,
+        departure: at(17, 30),
+      });
+      await call('addDayUnavailability', {
+        dayId: day.id,
+        resource: 'strip',
+        strip: 12,
+        start: at(15, 0),
+        end: at(15, 30),
+        reason: 'ceremony',
+      });
     }, FENCERS);
     await win.reload();
     await win.waitForTimeout(2500);
@@ -605,6 +632,51 @@ async function main() {
     await shot('21-journee-multi-epreuves');
     await win.keyboard.press('Escape');
     await win.waitForTimeout(500);
+
+    // Accueil regroupé par journée, tri par heure de début (#2699)
+    await win.locator('select[aria-label="Trier les compétitions"]').selectOption('start_asc');
+    await click('button:has-text("Regrouper par journée")');
+    await shot('38-accueil-journees');
+    // Onglet Salle de la journée : vue simple (#2706, docs/adr/0067)
+    await click('button:has-text("Onglet Salle")');
+    await win.waitForTimeout(1500);
+    await shot('39-onglet-salle');
+    // Vue Plan de l'onglet Salle (#1958, docs/adr/0069)
+    await click('.day-room-view:has-text("Plan")');
+    await win.waitForTimeout(1500);
+    await shot('40-salle-plan');
+    // Heure prévue de chaque match (#2473, docs/adr/0070) : poules du fleuret lancées, ouvertes
+    // depuis la vue Plan ; liste des matchs de la poule 1
+    await win.evaluate(async () => {
+      const call = async (name, input) => {
+        const r = await window.electronAPI.api.invoke(name, input);
+        if (!r.ok) throw new Error(`${name} : ${r.error.message}`);
+        return r.data;
+      };
+      const list = await call('listCompetitions', {});
+      const u17 = list.find(c => c.title.includes('Fleuret U17'));
+      const fencers = await call('listFencers', { competitionId: u17.id });
+      await call('checkIn', {
+        competitionId: u17.id,
+        fencers: fencers.map(f => f.id),
+        present: true,
+      });
+      await call('generatePools', { competitionId: u17.id, poolCount: 2 });
+    });
+    await win.waitForTimeout(6000);
+    await click('.day-room-open:has-text("Fleuret U17")');
+    await win.waitForTimeout(3000);
+    await win.locator('.pv-view-switch').first().click();
+    await win.waitForTimeout(1500);
+    await win.locator('.planned-time').first().waitFor({ timeout: 35000 });
+    await win.locator('.planned-time').first().scrollIntoViewIfNeeded();
+    await shot('41-heure-prevue');
+    await click('button:has-text("Général")');
+    await win.waitForTimeout(800);
+    await click('button[aria-label="Fermer l\'onglet Salle"]');
+    await win.waitForTimeout(500);
+    await click('button:has-text("Regrouper par journée")');
+    await win.locator('select[aria-label="Trier les compétitions"]').selectOption('date_desc');
 
     // Mode Club : club de démonstration, membres et séance, par le contrat d'API (docs/adr/0022)
     await win.evaluate(async fencers => {

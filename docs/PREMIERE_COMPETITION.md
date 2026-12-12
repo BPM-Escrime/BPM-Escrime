@@ -60,7 +60,7 @@ Cliquez sur **Enregistrer** pour valider. Pour une formule plus élaborée (deux
 
 Une fois créée, la compétition s'ouvre dans un onglet, sur l'étape **Appel**. Elle reste dans la liste de l'onglet **Général**, où une carte la représente (arme, catégorie, lieu, nombre de tireurs). Le bouton **Ouvrir →** de la carte la rouvre.
 
-**La couleur.** Chaque compétition a une couleur : liseré en haut de sa carte dans l'onglet **Général**, bandeau de la compétition, onglet. À la création, une couleur de la palette est tirée au hasard ; le champ **Couleur** permet d'en choisir une autre, dans la palette ou par **Autre couleur**. Elle se change ensuite dans **Propriétés ▸ Informations générales**.
+**La couleur.** Chaque compétition a une couleur : bandeau de la compétition et onglet (sur la carte de l'onglet **Général**, le liseré suit l'arme). À la création, une couleur de la palette est tirée au hasard ; le champ **Couleur** permet d'en choisir une autre, dans la palette ou par **Autre couleur**. Elle se change ensuite dans **Propriétés ▸ Informations générales**.
 
 ![Liste des compétitions](screenshots/03-competitions.png)
 

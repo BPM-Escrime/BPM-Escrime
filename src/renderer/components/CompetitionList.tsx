@@ -11,6 +11,7 @@ import {
   Pin,
   FolderOpen,
   LayoutGrid,
+  LayoutList,
   MapPin,
   Medal,
   PlayCircle,
@@ -48,7 +49,16 @@ import {
   type CompetitionSort,
   type FilterGroup,
 } from './competitionListFilters';
+import {
+  canGroupByDay,
+  groupByDay,
+  readGroupByDay,
+  writeGroupByDay,
+  type CompetitionGroup,
+} from './competitionListGroups';
 import { CompetitionCardSkeleton } from './Skeleton';
+import { ToggleChip } from './common/ToggleChip';
+import type { EventDay } from '../../shared/types/eventDay';
 import { useConfirm } from './ConfirmDialog';
 import { formatDay } from '../../shared/utils/localeFormat';
 import { restartGuidedTour } from './guidedTourFlags';
@@ -57,9 +67,16 @@ import { BrandLogo } from './common/BrandLogo';
 import { EventDayModal } from './EventDayModal';
 import { Button } from './common/Button';
 import { Icon } from './common/Icon';
-import { stationAvailable } from '../api/stationApi';
+import { stationAvailable, useStationApi } from '../api/stationApi';
 import { useCompetitionProgress } from '../hooks/useCompetitionProgress';
 import { CompetitionProgressLine } from './CompetitionProgressLine';
+
+/** Couleur de l'arme sur la carte (#2699) : classe CSS, pas de style en ligne */
+const weaponClass = (weapon: string): string =>
+  `comp-weapon-${/^[EFSLC]$/.test(weapon) ? weapon : 'C'}`;
+
+/** Date « AAAA-MM-JJ » d'une journée, à minuit local */
+const dayDate = (iso: string): Date => new Date(`${iso}T00:00:00`);
 
 interface CompetitionListProps {
   competitions: Competition[];
@@ -75,6 +92,8 @@ interface CompetitionListProps {
   /** Importe une compétition depuis un .bpm (absent hors Electron) */
   /** Démo autonome : matchs joués seuls + écrans distants (absent hors Electron) */
   onStartDemo?: () => void;
+  /** Ouvre l'onglet Salle d'une journée (docs/adr/0067) ; absent : pas de bouton */
+  onOpenDay?: (day: { id: string; name: string }) => void;
 }
 
 const CompetitionListComponent: React.FC<CompetitionListProps> = ({
@@ -86,6 +105,7 @@ const CompetitionListComponent: React.FC<CompetitionListProps> = ({
   onNewCompetition,
   onOpenFile,
   onStartDemo,
+  onOpenDay,
 }) => {
   const { t } = useTranslation();
   const { confirm } = useConfirm();
@@ -108,6 +128,29 @@ const CompetitionListComponent: React.FC<CompetitionListProps> = ({
     () => sortCompetitions(applyFilters(filterCompetitions(competitions, query), filters), sort),
     [competitions, query, filters, sort]
   );
+  // Regroupement par journée (#2699) : journées relues à chaque changement de la liste
+  const dayApi = useStationApi().eventDay;
+  const [days, setDays] = React.useState<EventDay[]>([]);
+  const [groupOn, setGroupOn] = React.useState(readGroupByDay);
+  React.useEffect(() => {
+    if (!stationAvailable() || showEventDays) return undefined;
+    let cancelled = false;
+    dayApi
+      .list()
+      .then(list => {
+        if (!cancelled) setDays(list);
+      })
+      .catch(() => {
+        // Journées illisibles (poste client sans droit…) : pas de regroupement
+        if (!cancelled) setDays([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [dayApi, competitions, showEventDays]);
+  const groupable = canGroupByDay(visibleCompetitions, days);
+  const groups: CompetitionGroup[] | null =
+    groupOn && groupable ? groupByDay(visibleCompetitions, days, sort) : null;
   const toggleFilter = (group: FilterGroup, value: string) =>
     setFilters(prev => ({
       ...prev,
@@ -326,6 +369,102 @@ const CompetitionListComponent: React.FC<CompetitionListProps> = ({
     });
   };
 
+  const scheduleText = (c: Competition): string => {
+    const sch = c.settings?.schedule;
+    if (!sch) return '';
+    // Libellés des horaires de la création d'épreuve (federalImport.*)
+    return (
+      [
+        ['check_in', sch.checkIn],
+        ['scratch', sch.scratch],
+        ['start', sch.start],
+      ] as const
+    )
+      .filter(([, time]) => time)
+      .map(([key, time]) => `${t(`federalImport.${key}`)} ${time}`)
+      .join(' · ');
+  };
+
+  const renderCard = (competition: Competition) => (
+    <div
+      key={competition.id}
+      className={`card competition-card ${weaponClass(competition.weapon)}`}
+      onClick={() => openCompetition(competition)}
+    >
+      <div className="comp-card-inner">
+        <div className="comp-card-top">
+          <div className="competition-list-14">
+            <h3 className="comp-card-title">{competition.title}</h3>
+            <p className="comp-card-date">{formatDate(competition.date)}</p>
+            {scheduleText(competition) && (
+              <p className="comp-card-schedule">{scheduleText(competition)}</p>
+            )}
+          </div>
+          <Button
+            className="btn-icon comp-card-delete"
+            onClick={e => {
+              e.stopPropagation();
+              setPinnedIds(togglePinned(competition.id));
+            }}
+            title={t('competitionList.pin')}
+            aria-label={t('competitionList.pin')}
+            aria-pressed={pinnedIds.includes(competition.id)}
+          >
+            <Pin size={16} fill={pinnedIds.includes(competition.id) ? 'currentColor' : 'none'} />
+          </Button>
+          {onExport && (
+            <Button
+              className="btn-icon comp-card-delete"
+              onClick={e => {
+                e.stopPropagation();
+                onExport(competition.id);
+              }}
+              title={t('competition.export_bpm')}
+              aria-label={t('competition.export_bpm')}
+            >
+              <Upload size={16} />
+            </Button>
+          )}
+          <Button
+            className="btn-icon comp-card-delete"
+            onClick={e => {
+              e.stopPropagation();
+              void handleDelete(competition);
+            }}
+            title={t('actions.delete')}
+          >
+            <Icon icon={Trash2} />
+          </Button>
+        </div>
+
+        <div className="comp-card-pills">
+          <span className="comp-pill comp-pill-weapon">
+            {filterLabel('weapon', competition.weapon)}
+          </span>
+          <span className="comp-pill">{categoryLabel(competition.category, t)}</span>
+          <span className="comp-pill">{competition.gender}</span>
+          {competition.location && (
+            <span className="comp-pill comp-pill-location">
+              <Icon icon={MapPin} /> {competition.location}
+            </span>
+          )}
+        </div>
+
+        <CompetitionProgressLine progress={progressById.get(competition.id) ?? null} />
+
+        <div className="comp-card-footer">
+          <span className="comp-card-fencers">
+            {t('competitionList.fencers', {
+              // Décompte de la base, tenu à jour à l'ouverture (#1994)
+              n: competition.fencerCount ?? competition.fencers.length,
+            })}
+          </span>
+          <span className="comp-card-open">{t('competitionList.open')}</span>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <div className="content">
       <div className="flex justify-between items-center mb-4">
@@ -405,6 +544,18 @@ const CompetitionListComponent: React.FC<CompetitionListProps> = ({
             </option>
           ))}
         </select>
+        {groupable && (
+          <ToggleChip
+            pressed={groupOn}
+            onToggle={next => {
+              setGroupOn(next);
+              writeGroupByDay(next);
+            }}
+          >
+            <CalendarDays size={16} aria-hidden="true" />
+            {t('competitionList.group_by_day')}
+          </ToggleChip>
+        )}
         {(query || filtersActive) && (
           <span className="competition-search-count" aria-live="polite">
             {t('competitionList.search_count', {
@@ -461,8 +612,7 @@ const CompetitionListComponent: React.FC<CompetitionListProps> = ({
               <button
                 key={c.id}
                 type="button"
-                className="competition-recent-item"
-                style={{ '--card-accent': c.color || '#3B5BDB' } as React.CSSProperties}
+                className={`competition-recent-item ${weaponClass(c.weapon)}`}
                 onClick={() => openCompetition(c)}
               >
                 {pinnedIds.includes(c.id) && <Pin size={14} aria-hidden="true" />}
@@ -474,95 +624,56 @@ const CompetitionListComponent: React.FC<CompetitionListProps> = ({
         </section>
       )}
 
-      <div className="competition-grid">
-        {paginatedCompetitions.map(competition => (
-          <div
-            key={competition.id}
-            className="card competition-card"
-            onClick={() => openCompetition(competition)}
-            style={{ '--card-accent': competition.color || '#3B5BDB' } as React.CSSProperties}
+      {groups ? (
+        groups.map(group => (
+          <section
+            key={group.day?.id ?? 'outside'}
+            className="competition-day-group"
+            aria-label={group.day ? group.day.name : t('competitionList.group_outside')}
           >
-            <div className="comp-card-inner">
-              <div className="comp-card-top">
-                <div className="competition-list-14">
-                  <h3 className="comp-card-title">{competition.title}</h3>
-                  <p className="comp-card-date">{formatDate(competition.date)}</p>
-                </div>
+            <h2 className="competition-day-title">
+              {group.day ? group.day.name : t('competitionList.group_outside')}
+              {group.day && (
+                <span className="competition-day-date">{formatDate(dayDate(group.day.date))}</span>
+              )}
+              <span className="competition-day-count">
+                {t('competitionList.group_count', { n: group.competitions.length })}
+              </span>
+              {group.day && onOpenDay && (
                 <Button
-                  className="btn-icon comp-card-delete"
-                  onClick={e => {
-                    e.stopPropagation();
-                    setPinnedIds(togglePinned(competition.id));
-                  }}
-                  title={t('competitionList.pin')}
-                  aria-label={t('competitionList.pin')}
-                  aria-pressed={pinnedIds.includes(competition.id)}
+                  size="sm"
+                  variant="secondary"
+                  className="competition-day-room"
+                  icon={<Icon icon={LayoutList} />}
+                  onClick={() => group.day && onOpenDay({ id: group.day.id, name: group.day.name })}
                 >
-                  <Pin
-                    size={16}
-                    fill={pinnedIds.includes(competition.id) ? 'currentColor' : 'none'}
-                  />
+                  {t('dayRoom.open')}
                 </Button>
-                {onExport && (
-                  <Button
-                    className="btn-icon comp-card-delete"
-                    onClick={e => {
-                      e.stopPropagation();
-                      onExport(competition.id);
-                    }}
-                    title={t('competition.export_bpm')}
-                    aria-label={t('competition.export_bpm')}
-                  >
-                    <Upload size={16} />
-                  </Button>
-                )}
-                <Button
-                  className="btn-icon comp-card-delete"
-                  onClick={e => {
-                    e.stopPropagation();
-                    void handleDelete(competition);
-                  }}
-                  title={t('actions.delete')}
-                >
-                  <Icon icon={Trash2} />
-                </Button>
-              </div>
-
-              <div className="comp-card-pills">
-                <span className="comp-pill">{competition.weapon}</span>
-                <span className="comp-pill">{categoryLabel(competition.category, t)}</span>
-                <span className="comp-pill">{competition.gender}</span>
-                {competition.location && (
-                  <span className="comp-pill comp-pill-location">
-                    <Icon icon={MapPin} /> {competition.location}
-                  </span>
-                )}
-              </div>
-
-              <CompetitionProgressLine progress={progressById.get(competition.id) ?? null} />
-
-              <div className="comp-card-footer">
-                <span className="comp-card-fencers">
-                  {t('competitionList.fencers', {
-                    // Décompte de la base, tenu à jour à l'ouverture (#1994)
-                    n: competition.fencerCount ?? competition.fencers.length,
-                  })}
-                </span>
-                <span className="comp-card-open">{t('competitionList.open')}</span>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
+              )}
+            </h2>
+            <div className="competition-grid">{group.competitions.map(renderCard)}</div>
+          </section>
+        ))
+      ) : (
+        <div className="competition-grid">{paginatedCompetitions.map(renderCard)}</div>
+      )}
 
       {showEventDays && (
         <EventDayModal
           competitions={competitions}
           onClose={() => setShowEventDays(false)}
           onNewCompetition={dayId => onNewCompetition(dayId)}
+          onOpenDay={
+            onOpenDay
+              ? day => {
+                  setShowEventDays(false);
+                  onOpenDay(day);
+                }
+              : undefined
+          }
         />
       )}
-      {totalItems > pageSize && (
+      {!groups && totalItems > pageSize && (
         <div className="pagination-bar competition-list-15">
           <Button
             size="sm"

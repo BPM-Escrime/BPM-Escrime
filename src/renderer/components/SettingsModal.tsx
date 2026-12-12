@@ -16,6 +16,8 @@ import { Bell, Hourglass } from 'lucide-react';
 import { InkSavingSettingsSection } from './InkSavingSettingsSection';
 import { PrintPendingMatchesSettingsSection } from './PrintPendingMatchesSettingsSection';
 import { SalveAnimationSettingsSection } from './SalveAnimationSettingsSection';
+import { ClubBirthdayCakeSettingsSection } from './ClubBirthdayCakeSettingsSection';
+import { DayAlertSettingsSection } from './DayAlertSettingsSection';
 import { LaserSettingsSection } from './LaserSettingsSection';
 import { FormulaPreviewSettingsSection } from './FormulaPreviewSettingsSection';
 import { DeveloperModeSettingsSection } from './DeveloperModeSettingsSection';
@@ -31,6 +33,12 @@ import {
   saveTimeFormat,
   useTimeFormat,
 } from '../services/timeFormat';
+import {
+  DATE_FORMATS,
+  normalizeDateFormat,
+  saveDateFormat,
+  useDateFormat,
+} from '../services/dateFormat';
 import { Button } from './common/Button';
 import { ReasonButton } from './common/ReasonButton';
 import { Icon } from './common/Icon';
@@ -54,6 +62,7 @@ const SettingsModal: React.FC<SettingsModalProps> = (props: SettingsModalProps) 
   const uid = useId();
   const settingsPreferences = useSettingsPreferences({ ...props });
   const timeFormat = useTimeFormat();
+  const dateFormat = useDateFormat();
   const settingsHandlers = useSettingsHandlers({ ...props, ...settingsPreferences });
   const {
     modalRef,
@@ -255,6 +264,21 @@ const SettingsModal: React.FC<SettingsModalProps> = (props: SettingsModalProps) 
                 {TIME_FORMATS.map(f => (
                   <option key={f} value={f}>
                     {t(`settings.time_format_${f}`)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="form-group">
+              <label htmlFor="settings-date-format">{t('settings.date_format')}</label>
+              <select
+                id="settings-date-format"
+                className="form-input form-select"
+                value={dateFormat}
+                onChange={e => saveDateFormat(normalizeDateFormat(e.target.value))}
+              >
+                {DATE_FORMATS.map(f => (
+                  <option key={f} value={f}>
+                    {t(`settings.date_format_${f}`)}
                   </option>
                 ))}
               </select>
@@ -549,6 +573,10 @@ const SettingsModal: React.FC<SettingsModalProps> = (props: SettingsModalProps) 
         return <MatchDurationsSettingsSection />;
       case 'salve_animation':
         return <SalveAnimationSettingsSection />;
+      case 'birthday_cake':
+        return <ClubBirthdayCakeSettingsSection />;
+      case 'day_alert':
+        return <DayAlertSettingsSection />;
       case 'laser_counter_attack':
       case 'laser_salve':
         return <LaserSettingsSection item={id} />;

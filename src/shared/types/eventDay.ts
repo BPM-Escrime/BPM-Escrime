@@ -40,6 +40,31 @@ export type DayRefereeInput = Partial<
   Pick<DayReferee, 'firstName' | 'lastName' | 'club' | 'license' | 'category' | 'weapons'>
 >;
 
+/** Ressource d'une fenêtre d'indisponibilité (docs/adr/0068) */
+export type DayUnavailabilityResource = 'referee' | 'strip';
+
+/** Motif d'une fenêtre : arrivée, départ, pause (arbitre) ; échauffement, cérémonie, réservation (piste) */
+export type DayUnavailabilityReason =
+  'arrival' | 'departure' | 'break' | 'warmup' | 'ceremony' | 'reserved' | 'other';
+
+/** Fenêtre d'indisponibilité [début, fin[ d'un arbitre du groupe ou d'une piste de la salle (docs/adr/0068) */
+export interface DayUnavailability {
+  id: string;
+  eventDayId: string;
+  resource: DayUnavailabilityResource;
+  /** Arbitre du groupe (resource = 'referee') */
+  dayRefereeId: string | null;
+  /** Piste de la salle (resource = 'strip') */
+  strip: number | null;
+  /** Instant ISO ; null = depuis l'ouverture */
+  start: string | null;
+  /** Instant ISO ; null = jusqu'à nouvel ordre */
+  end: string | null;
+  reason: DayUnavailabilityReason;
+  createdAt: string;
+  updatedAt: string;
+}
+
 /** Occupation d'un arbitre de la journée (poule non terminée ou match de tableau en cours) */
 export interface DayRefereeAssignment {
   dayRefereeId: string;
@@ -138,4 +163,146 @@ export interface DayStripBoard {
 export interface EventDayOverview {
   statuses: DayRefereeStatus[];
   conflicts: DayRefereeConflict[];
+}
+
+/** Arène d'une épreuve de la journée, vue par l'onglet Salle (docs/adr/0067) */
+export interface DayLiveArena {
+  competitionId: string;
+  /** Piste (numéro de l'arène) */
+  strip: number;
+  status: 'idle' | 'ready' | 'in_progress' | 'finished';
+  /** Match chargé ; null : aucun */
+  matchId: string | null;
+  /** Au moins une touche saisie sur le match chargé */
+  touched: boolean;
+}
+
+/** Motif de la pastille rouge (docs/adr/0067 §4) */
+export interface DayTimelineBlock {
+  kind: 'phase_settled' | 'strip_idle' | 'match_waiting';
+  /** Début de l'attente (ISO) */
+  since: string;
+  strip?: number;
+}
+
+/** Une épreuve dans l'onglet Salle */
+export interface DayTimelineRow {
+  competitionId: string;
+  title: string;
+  weapon: string;
+  gender: string;
+  category: string;
+  phase: {
+    kind: 'not_started' | 'check_in' | 'pools' | 'tableau' | 'placement' | 'finished';
+    round?: number;
+    tableauSize?: number;
+  };
+  matchesEntered: number | null;
+  matchesTotal: number | null;
+  /** Horaire annoncé "HH:MM" (début, sinon scratch, sinon appel) ; null : aucun */
+  announcedStart: string | null;
+  /** Fin estimée (ISO) par le planificateur de journée ; null : aucune */
+  estimatedEnd: string | null;
+  /** finished ; blocked (rouge) ; unscheduled (gris, sans horaire). Jamais vert par défaut */
+  status: 'finished' | 'blocked' | 'unscheduled';
+  blocks: DayTimelineBlock[];
+}
+
+/** Bloc du plan : une poule (une piste) ou un tour de tableau (1 à N pistes) ; docs/adr/0069 */
+export interface DayPlanBlock {
+  /** `<épreuve>:pool:<n>` ou `<épreuve>:T<taille>` */
+  id: string;
+  competitionId: string;
+  kind: 'pool' | 'tableau';
+  /** Numéro de poule, ou taille du tour de tableau (2 = finale) */
+  index: number;
+  /** Matchs réels du bloc (exempts exclus) */
+  matches: number;
+  /** Pistes ; vide pour un tour de tableau commencé dont les pistes ne sont pas connues */
+  strips: number[];
+  start: string;
+  end: string;
+  /** Bloc commencé (figé), sinon à venir */
+  fixed: boolean;
+}
+
+/** Heures prévues d'une épreuve (ISO ou null) */
+export interface DayPlanEvent {
+  competitionId: string;
+  start: string | null;
+  poolsEnd: string | null;
+  tableauStart: string | null;
+  /** Début de la finale */
+  finalAt: string | null;
+  end: string | null;
+}
+
+export type DayPlanAlert =
+  | {
+      type: 'referees_short';
+      competitionId: string;
+      blockId: string;
+      weapon: string;
+      /** Pistes voulues / arbitres libres de l'arme */
+      needed: number;
+      available: number;
+      from: string;
+      to: string;
+    }
+  | { type: 'no_strip'; competitionId: string; blockId: string };
+
+/** Charge des arbitres d'une arme sur un créneau (docs/adr/0069 §3) */
+export interface DayRefereeLoad {
+  weapon: string;
+  from: string;
+  to: string;
+  needed: number;
+  /** null : arme sans arbitre déclaré (pas de limite) */
+  available: number | null;
+}
+
+/** Fenêtre d'indisponibilité d'une piste servie avec le plan (instants ISO ; null = ouvert) */
+export interface DayPlanStripWindow {
+  id: string;
+  strip: number;
+  start: string | null;
+  end: string | null;
+  reason: DayUnavailabilityReason;
+}
+
+/** Plan de la journée : vue Plan de l'onglet Salle (docs/adr/0069 §2) */
+export interface DayTimelinePlan {
+  /** Repos entre deux tours d'une épreuve (réglage du poste `dayRestMinutes`) */
+  restMinutes: number;
+  /** Pistes de la journée (lignes du Gantt) */
+  stripCount: number;
+  /** Fenêtres d'indisponibilité des pistes (docs/adr/0068), grisées sur le Gantt */
+  stripWindows: DayPlanStripWindow[];
+  blocks: DayPlanBlock[];
+  events: DayPlanEvent[];
+  alerts: DayPlanAlert[];
+  refereeLoad: DayRefereeLoad[];
+}
+
+/** Heure prévue de chaque match d'une épreuve (getMatchSchedule, docs/adr/0070) */
+export interface MatchSchedule {
+  /** Journée de l'épreuve ; null : hors journée, aucune heure */
+  dayId: string | null;
+  /** Heure de calcul (ISO) */
+  now: string;
+  /** Identifiant de match → heure prévue (ISO) ; match réglé, en cours ou sans bloc : absent */
+  matches: Record<string, string>;
+}
+
+/** État temporel d'une journée : onglet Salle (getDayTimeline, docs/adr/0067) */
+export interface DayTimeline {
+  day: { id: string; name: string; date: string };
+  /** Heure de calcul (ISO) */
+  now: string;
+  /** Réglages du poste : pastille rouge activée, seuil en minutes */
+  blockedAlert: boolean;
+  blockedMinutes: number;
+  competitions: DayTimelineRow[];
+  /** Plan de la journée, même appel du planificateur que `estimatedEnd` (docs/adr/0069) */
+  plan: DayTimelinePlan;
 }

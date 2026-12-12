@@ -66,7 +66,9 @@ const competition = (settings: Record<string, unknown> = {}): Competition =>
 function mockElectronAPI(
   fencers: Fencer[],
   session: unknown = null,
-  preparedPools: unknown[] = []
+  preparedPools: unknown[] = [],
+  /** Réponses du contrat par opération (lectures) */
+  apiData: Record<string, unknown> = {}
 ) {
   const overrides: Record<string, (...args: any[]) => unknown> = {
     getFencersByCompetition: () => fencers,
@@ -118,14 +120,16 @@ function mockElectronAPI(
         return Promise.resolve({
           ok: true,
           data:
-            name === 'checkIn'
-              ? { dryRun: false, status: 'x', matched: 1, updated: 1, skipped: 0, unknown: [] }
-              : name === 'listFencers'
-                ? fencers
-                : // État de l'épreuve par le contrat (docs/adr/0017) : bloc du bouchon
-                  name === 'getCompetitionState'
-                  ? { state: session, sessionRevision: 0, revision: 0, preparedPools }
-                  : null,
+            name in apiData
+              ? apiData[name]
+              : name === 'checkIn'
+                ? { dryRun: false, status: 'x', matched: 1, updated: 1, skipped: 0, unknown: [] }
+                : name === 'listFencers'
+                  ? fencers
+                  : // État de l'épreuve par le contrat (docs/adr/0017) : bloc du bouchon
+                    name === 'getCompetitionState'
+                    ? { state: session, sessionRevision: 0, revision: 0, preparedPools }
+                    : null,
         });
       },
       subscribe: () => Promise.resolve({ ok: true, data: null }),
@@ -204,6 +208,11 @@ describe('CompetitionView', () => {
     expect(btn).toHaveAttribute('aria-disabled', 'true');
   });
 
+  // Préparation non lancée gardée par le poste, par tour (docs/adr/0066)
+  const POOL_DRAFT_KEY = 'bellepoule-pooldraft-c1-r1';
+  const poolDraftPools = (): Pool[] =>
+    JSON.parse(localStorage.getItem(POOL_DRAFT_KEY) ?? '{"pools":[]}').pools;
+
   it('3 tireurs pointés : une poule unique de 3 (#2666)', async () => {
     mockElectronAPI([fencer(1), fencer(2), fencer(3), fencer(4, FencerStatus.NOT_CHECKED_IN)]);
     renderView();
@@ -211,8 +220,8 @@ describe('CompetitionView', () => {
     const btn = screen.getByRole('button', { name: /Préparer les poules/ });
     expect(btn).not.toHaveAttribute('aria-disabled');
     fireEvent.click(btn);
-    await waitFor(() => expect(localStorage.getItem('bellepoule-pooldraft-c1')).not.toBeNull());
-    const draft = JSON.parse(localStorage.getItem('bellepoule-pooldraft-c1') ?? '[]');
+    await waitFor(() => expect(localStorage.getItem(POOL_DRAFT_KEY)).not.toBeNull());
+    const draft = poolDraftPools();
     expect(draft).toHaveLength(1);
     expect(draft[0].fencers).toHaveLength(3);
     expect(draft[0].matches).toHaveLength(3);
@@ -229,7 +238,7 @@ describe('CompetitionView', () => {
       expect(document.querySelectorAll('.phase-step')[1]).toHaveClass('phase-step-active')
     );
     // Tirage non lancé : travail du poste (docs/adr/0024, lot N), aucune écriture par le préload
-    const draft = JSON.parse(localStorage.getItem('bellepoule-pooldraft-c1') ?? '[]');
+    const draft = poolDraftPools();
     // 10 tireurs en poules de 5 à 7 : 2 poules
     expect(draft).toHaveLength(2);
     expect(new Set(draft.flatMap((p: Pool) => p.fencers.map(f => f.id))).size).toBe(10);
@@ -244,8 +253,8 @@ describe('CompetitionView', () => {
     const first = renderView();
     await screen.findByText('Nom1');
     fireEvent.click(screen.getByRole('button', { name: /Préparer les poules/ }));
-    await waitFor(() => expect(localStorage.getItem('bellepoule-pooldraft-c1')).not.toBeNull());
-    const drawn = localStorage.getItem('bellepoule-pooldraft-c1');
+    await waitFor(() => expect(localStorage.getItem(POOL_DRAFT_KEY)).not.toBeNull());
+    const drawn = JSON.stringify(poolDraftPools());
     first.unmount();
 
     // Rechargement avant « Lancer » : pas d'état du moteur, tirage relu sur le poste
@@ -260,7 +269,135 @@ describe('CompetitionView', () => {
       expect(document.querySelectorAll('.phase-step')[1]).toHaveClass('phase-step-active')
     );
     // Même appel : préparation reprise telle quelle, aucun nouveau tirage
-    expect(localStorage.getItem('bellepoule-pooldraft-c1')).toBe(drawn);
+    expect(JSON.stringify(poolDraftPools())).toBe(drawn);
+  });
+
+  it('préparation non lancée : nombre et critères gardés par le poste, repris au rechargement (docs/adr/0066)', async () => {
+    const all = Array.from({ length: 10 }, (_, i) => fencer(i + 1));
+    mockElectronAPI(all);
+    const first = renderView();
+    await screen.findByText('Nom1');
+    fireEvent.click(screen.getByRole('button', { name: /Préparer les poules/ }));
+    const clubPill = async () =>
+      (await screen.findAllByRole('button', { pressed: true }, { timeout: 5000 })).find(b =>
+        b.textContent?.includes('Club')
+      );
+    fireEvent.click((await clubPill())!);
+    await waitFor(
+      () => {
+        const draft = JSON.parse(localStorage.getItem(POOL_DRAFT_KEY) ?? '{}');
+        expect(draft.poolCount).toBe(2);
+        expect(draft.criteria.find((c: { key: string }) => c.key === 'byClub').enabled).toBe(false);
+      },
+      { timeout: 5000 }
+    );
+    first.unmount();
+
+    mockElectronAPI(all);
+    renderView();
+    await screen.findByText('Nom1');
+    const resume = document.querySelector('[data-tour="generate-pools"]') as HTMLElement;
+    await waitFor(() => expect(resume).toHaveTextContent('Aller à la préparation'), {
+      timeout: 5000,
+    });
+    fireEvent.click(resume);
+    const pill = await screen.findByRole(
+      'button',
+      { name: /Club/, pressed: false },
+      { timeout: 5000 }
+    );
+    expect(pill).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('lancement : réglages envoyés avec la composition, brouillon du poste effacé, préparation figée (docs/adr/0066)', async () => {
+    const calls = mockElectronAPI(Array.from({ length: 10 }, (_, i) => fencer(i + 1)));
+    renderView();
+    await screen.findByText('Nom1');
+    fireEvent.click(screen.getByRole('button', { name: /Préparer les poules/ }));
+    await waitFor(() => expect(localStorage.getItem(POOL_DRAFT_KEY)).not.toBeNull());
+    fireEvent.click(await screen.findByRole('button', { name: /^Lancer les poules/ }));
+    await waitFor(() => expect(calls['api:generatePools']).toBeDefined());
+    expect(calls['api:generatePools'][0][0]).toMatchObject({
+      preparation: {
+        poolCount: 2,
+        minPerPool: 5,
+        maxPerPool: 7,
+        separation: expect.arrayContaining([{ key: 'byClub', enabled: true }]),
+      },
+    });
+    await waitFor(() => expect(localStorage.getItem(POOL_DRAFT_KEY)).toBeNull());
+    fireEvent.click(document.querySelectorAll('.phase-step')[1]);
+    expect(await screen.findByTestId('pool-prep-frozen')).toBeInTheDocument();
+    expect(document.querySelector('.pool-prep-stepper')).toBeNull();
+  });
+
+  /** Poules lancées (repli local, moteur absent du bouchon), onglet Préparation figé ouvert */
+  const launchAndOpenFrozen = async (apiData: Record<string, unknown> = {}) => {
+    const calls = mockElectronAPI(
+      Array.from({ length: 10 }, (_, i) => fencer(i + 1)),
+      null,
+      [],
+      apiData
+    );
+    renderView();
+    await screen.findByText('Nom1');
+    fireEvent.click(screen.getByRole('button', { name: /Préparer les poules/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Lancer les poules/ }));
+    await waitFor(() =>
+      expect(document.querySelectorAll('.phase-step')[2]).toHaveClass('phase-step-active')
+    );
+    fireEvent.click(document.querySelectorAll('.phase-step')[1]);
+    await screen.findByTestId('pool-prep-frozen', {}, { timeout: 5000 });
+    return calls;
+  };
+
+  it('vue figée : arbitre choisi écrit par assignMatches (pools[].refereeIds, ADR-0014 amendée)', async () => {
+    const calls = await launchAndOpenFrozen({
+      listReferees: [
+        {
+          id: 'r1',
+          ref: 1,
+          firstName: 'Jean',
+          lastName: 'ARBITRE',
+          gender: 'M',
+          club: 'Ailleurs',
+          license: null,
+          nationality: 'FRA',
+          region: null,
+          category: null,
+          status: 'available',
+        },
+      ],
+    });
+    const pill = document.querySelector<HTMLButtonElement>('.pool-prep-referees .pv-pill')!;
+    fireEvent.click(pill);
+    fireEvent.click(await screen.findByRole('button', { name: /ARBITRE Jean/ }));
+    await waitFor(() => expect(calls['api:assignMatches']).toBeDefined());
+    const assigned = calls['api:assignMatches'];
+    const input = assigned[assigned.length - 1][0];
+    expect(input.pools).toEqual([{ poolId: expect.any(String), refereeIds: ['r1'] }]);
+  });
+
+  it('repréparation : rien n’est écrit avant « Relancer » (ni commande, ni brouillon du poste)', async () => {
+    const calls = await launchAndOpenFrozen();
+    const launches = calls['api:generatePools'].length;
+    fireEvent.click(screen.getByTestId('pool-prep-reprepare'));
+    fireEvent.click(await screen.findByRole('button', { name: 'OK' }));
+    await screen.findByTestId('pool-prep-reprepare-cancel', {}, { timeout: 5000 });
+    // Vue rééditable : un critère change, le tirage est refait à l'écran seulement
+    const club = (await screen.findAllByRole('button', { pressed: true })).find(b =>
+      b.textContent?.includes('Club')
+    );
+    fireEvent.click(club!);
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /Club/, pressed: false })).toBeInTheDocument()
+    );
+    expect(calls['api:generatePools']).toHaveLength(launches);
+    expect(calls['api:assignMatches'] ?? []).toHaveLength(0);
+    expect(localStorage.getItem(POOL_DRAFT_KEY)).toBeNull();
+    // Annuler : retour à la vue figée
+    fireEvent.click(screen.getByTestId('pool-prep-reprepare-cancel'));
+    expect(await screen.findByTestId('pool-prep-frozen')).toBeInTheDocument();
   });
 
   it('préparation écrite en base par une version précédente : relue (lecture seule)', async () => {

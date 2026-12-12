@@ -22,6 +22,7 @@ import { FencerPhoto } from '../FencerPhoto';
 import type { ClubWeaponCode } from '../../../shared/utils/clubWeapon';
 import { CLUB_WEAPON_CHOICES, clubWeaponLabel } from './ClubWeaponSelect';
 import { localToday } from '../../../shared/utils/birthDate';
+import { dateFormatLang, useDateFormat } from '../../services/dateFormat';
 
 interface ClubMemberEditModalProps {
   /** Membre à corriger ; absent = création */
@@ -40,6 +41,7 @@ export const ClubMemberEditModal: React.FC<ClubMemberEditModalProps> = ({
   onClose,
 }) => {
   const { t } = useTranslation();
+  const dateLang = dateFormatLang(useDateFormat());
   const [lastName, setLastName] = useState(member?.lastName ?? '');
   const [firstName, setFirstName] = useState(member?.firstName ?? '');
   const [nickname, setNickname] = useState(member?.nickname ?? '');
@@ -162,6 +164,7 @@ export const ClubMemberEditModal: React.FC<ClubMemberEditModalProps> = ({
           <input
             className="form-input"
             type="date"
+            lang={dateLang}
             value={birthDate}
             max={localToday()}
             onChange={e => setBirthDate(e.target.value)}

@@ -120,6 +120,7 @@ export function closeTableauStage(
             currentPoolRound: poolHistory.length + 1,
             poolHistory,
             pools: [],
+            poolPreparation: undefined,
             poolsLaunched: false,
           }
     );

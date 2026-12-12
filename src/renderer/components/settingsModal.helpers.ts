@@ -39,6 +39,7 @@ export type SettingsItemId =
   | 'theme'
   | 'text_size'
   | 'density'
+  | 'date_format'
   | 'animations'
   | 'quick_mouse'
   | 'simplified'
@@ -63,6 +64,8 @@ export type SettingsItemId =
   | 'venues'
   | 'match_durations'
   | 'salve_animation'
+  | 'birthday_cake'
+  | 'day_alert'
   | 'laser_counter_attack'
   | 'laser_salve'
   | 'station_server'
@@ -85,6 +88,7 @@ export const SETTINGS_SECTIONS: SettingsSectionDef[] = [
       { id: 'theme', keys: ['settings.theme'] },
       { id: 'text_size', keys: ['settings.text_size'] },
       { id: 'density', keys: ['settings.density', 'settings.time_format'] },
+      { id: 'date_format', keys: ['settings.date_format'] },
       { id: 'animations', keys: ['settings.animations_title', 'settings.animations_hint'] },
       { id: 'pseudo', keys: ['settings.pseudo_locale', 'settings.pseudo_locale_hint'] },
     ],
@@ -170,6 +174,14 @@ export const SETTINGS_SECTIONS: SettingsSectionDef[] = [
           'settings.salve_animation_disable',
         ],
       },
+      {
+        id: 'birthday_cake',
+        keys: [
+          'settings.birthday_cake_title',
+          'settings.birthday_cake_hint',
+          'settings.birthday_cake_disable',
+        ],
+      },
     ],
   },
   {
@@ -204,6 +216,15 @@ export const SETTINGS_SECTIONS: SettingsSectionDef[] = [
       {
         id: 'match_durations',
         keys: ['settings.durations_title', 'settings.durations_hint'],
+      },
+      {
+        id: 'day_alert',
+        keys: [
+          'settings.day_alert_title',
+          'settings.day_alert_hint',
+          'settings.day_alert_enable',
+          'settings.day_alert_minutes',
+        ],
       },
     ],
   },

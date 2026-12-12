@@ -13,7 +13,7 @@ import type {
   ClubMember,
   ClubSyncStatus,
 } from '../../../shared/types/club';
-import type { DayStripBoard } from '../../../shared/types/eventDay';
+import type { DayLiveArena, DayStripBoard } from '../../../shared/types/eventDay';
 import type { McpLogEntry, McpStatus } from '../../../shared/types/mcp';
 import type { BackupDirDTO, ProxySettingsDTO } from '../../../shared/types/systemSettings';
 import type { LogoLibraryEntry } from '../../../shared/types/appSettings';
@@ -381,6 +381,8 @@ export interface StationPort {
   dayStrips: {
     board(dayId: string): DayStripBoard | null;
     assign(dayId: string, strip: number, key: string): boolean;
+    /** Arènes des épreuves de la journée qui ont un serveur distant (onglet Salle, ADR-0067) */
+    arenas(dayId: string): DayLiveArena[];
   };
 }
 

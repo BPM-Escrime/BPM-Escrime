@@ -47,9 +47,10 @@ import { poolRoundOperations } from './contractPoolRound';
 import { poolWavesOperations } from './contractPoolWaves';
 import { teamOperations, TeamsStateSchema } from './contractTeams';
 import { progressOperations } from './contractProgress';
+import { checkInOperations } from './contractCheckIn';
 import { stripOperations } from './contractStrips';
 import { printOperations } from './contractPrints';
-import { JournalEventSchema } from './events';
+import { JournalEventSchema, PoolPreparationPayload } from './events';
 import { CompetitionSchema, CompetitionSettingsPatchSchema } from './competitionSchema';
 import { ArenaPlanSchema } from './arenaPlanSchema';
 import {
@@ -251,6 +252,8 @@ const CompetitionStateSchema = z.object({
       maxFencersPerPool: z.number(),
     })
     .optional(),
+  /** Réglages de la préparation des poules lancées du tour courant (docs/adr/0066) */
+  poolPreparation: PoolPreparationPayload.optional(),
 });
 export type CompetitionStateDTO = z.infer<typeof CompetitionStateSchema>;
 
@@ -275,73 +278,8 @@ const MatchCard = z.object({
 // ─── Contrat ─────────────────────────────────────────────────────────────────
 
 export const contract = {
-  checkIn: command({
-    description:
-      'Pointe (présent) ou dépointe des tireurs d’une épreuve, par identifiant ou numéro de dossard (ref).',
-    input: z.object({
-      competitionId: CompetitionId,
-      fencers: z.array(FencerKey).min(1).max(1000).describe('Identifiants ou numéros (ref)'),
-      present: z.boolean().describe('true : présent ; false : absent'),
-      dryRun: DryRun,
-      expectedRevision: ExpectedRevision,
-      commandId: CommandId,
-    }),
-    output: z.object({
-      dryRun: z.boolean(),
-      status: z.string(),
-      matched: z.number(),
-      updated: z.number(),
-      skipped: z.number(),
-      unknown: z.array(z.union([z.string(), z.number()])),
-      revision: Revision,
-    }),
-    permission: 'checkin:write',
-    mcp: { name: 'check_in', title: 'Pointer des tireurs', idempotent: true },
-  }),
-
-  // Pointage par carte de membre du Mode Club (docs/adr/0051)
-  checkInByMemberCard: command({
-    description:
-      'Pointe présent le tireur dont la licence est celle du membre du club porteur de la carte (QR « BPC1:M:<code> » ou code seul). ' +
-      'Refus : carte inconnue, membre sans licence, licence absente de l’épreuve ou portée par plusieurs tireurs, statut spécial. Repli : list_check_in_candidates puis check_in.',
-    input: z.object({
-      competitionId: CompetitionId,
-      card: z.string().trim().min(1).max(64).describe('QR lu (BPC1:M:<code>) ou code carte'),
-      dryRun: DryRun,
-      expectedRevision: ExpectedRevision,
-      commandId: CommandId,
-    }),
-    output: z.object({
-      dryRun: z.boolean(),
-      fencerId: z.string(),
-      ref: z.number().optional(),
-      lastName: z.string(),
-      firstName: z.string(),
-      club: z.string().optional(),
-      alreadyPresent: z.boolean(),
-      revision: Revision,
-    }),
-    permission: 'checkin:write',
-    mcp: {
-      name: 'check_in_by_member_card',
-      title: 'Pointer un tireur par sa carte de membre',
-      idempotent: true,
-    },
-  }),
-
-  listCheckInCandidates: query({
-    description:
-      'Tireurs de l’épreuve dont le nom (et le prénom, s’il est donné) correspondent, sans accents ni casse. N’écrit rien : le pointage se confirme ensuite par check_in.',
-    input: z.object({
-      competitionId: CompetitionId,
-      lastName: z.string().trim().min(1).max(100),
-      firstName: z.string().trim().max(100).optional(),
-    }),
-    output: z.array(FencerSchema),
-    permission: 'competition:read',
-    mcp: { name: 'list_check_in_candidates', title: 'Tireurs à pointer, par nom' },
-  }),
-
+  // Pointage des tireurs : manuel, carte de membre (ADR-0051), recherche (check_in, list_check_in_candidates)
+  ...checkInOperations,
   recordScore: command({
     description:
       'Score d’un match de poule (tour courant) ou de tableau, tableaux de classement compris (matchId : list_matches), mêmes contrôles que l’écran : score maximum, égalité tranchée par « winner » (ou « priority » en poule), statut spécial du perdant. ' +
@@ -438,6 +376,9 @@ export const contract = {
         .describe(
           'Ordre d’entrée de l’épreuve sur lequel l’écran a préparé le tour : chaque tireur présent une fois, rang d’entrée croissant, non classés à la fin (ex aequo et non classés tirés au sort, FIE o.68.1). Premier tour sans ordre figé : figé à la place du tirage du moteur ; ordre déjà figé : doit lui être identique (sinon invalid_composition). Absent : le moteur tire et fige (docs/adr/0048)'
         ),
+      preparation: PoolPreparationPayload.optional().describe(
+        'Réglages de la préparation qui ont produit « composition » (nombre de poules, tailles, critères de séparation dans l’ordre du DT) : enregistrés tels quels avec les poules. Sans « composition » : ignoré, le moteur enregistre les réglages de son tirage (docs/adr/0066)'
+      ),
       replace: z.boolean().optional().describe('Remplacer des poules ou un tableau existants'),
       dryRun: DryRun,
       expectedRevision: ExpectedRevision,
@@ -759,6 +700,11 @@ export const contract = {
       revision: Revision,
     }),
     permission: 'competition:write',
+    mcp: {
+      name: 'update_competition_details',
+      title: 'Modifier les détails d’une épreuve',
+      idempotent: true,
+    },
   }),
 
   saveArenaPlan: command({
@@ -823,6 +769,11 @@ export const contract = {
       fencers: z.number().int(),
     }),
     permission: 'competition:write',
+    mcp: {
+      name: 'include_in_season',
+      title: 'Verser une épreuve au classement de saison',
+      idempotent: true,
+    },
   }),
 
   excludeFromSeason: command({
@@ -831,6 +782,7 @@ export const contract = {
     input: z.object({ competitionId: Id, dryRun: DryRun, commandId: CommandId }),
     output: z.object({ dryRun: z.boolean(), competitionId: z.string() }),
     permission: 'competition:write',
+    mcp: { name: 'exclude_from_season', title: 'Retirer une épreuve du classement de saison' },
   }),
 
   resetSeason: command({
@@ -890,6 +842,11 @@ export const contract = {
     }),
     output: z.object({ dryRun: z.boolean(), fencer: FencerSchema, revision: Revision }),
     permission: 'fencers:write',
+    mcp: {
+      name: 'update_fencer_details',
+      title: 'Modifier l’identité d’un tireur',
+      idempotent: true,
+    },
   }),
 
   setFencerRankings: command({
@@ -912,6 +869,11 @@ export const contract = {
       revision: Revision,
     }),
     permission: 'fencers:write',
+    mcp: {
+      name: 'set_fencer_rankings',
+      title: 'Classement d’entrée des tireurs',
+      idempotent: true,
+    },
   }),
 
   unregisterFencers: command({
@@ -932,6 +894,7 @@ export const contract = {
       revision: Revision,
     }),
     permission: 'fencers:write',
+    mcp: { name: 'unregister_fencers', title: 'Désinscrire des tireurs', destructive: true },
   }),
 
   registerReferees: command({
@@ -969,6 +932,11 @@ export const contract = {
     }),
     output: z.object({ dryRun: z.boolean(), referee: RefereeSchema, revision: Revision }),
     permission: 'referees:write',
+    mcp: {
+      name: 'update_referee_details',
+      title: 'Modifier l’identité d’un arbitre',
+      idempotent: true,
+    },
   }),
 
   setRefereeAvailability: command({
@@ -990,6 +958,7 @@ export const contract = {
       revision: Revision,
     }),
     permission: 'referees:write',
+    mcp: { name: 'set_referee_availability', title: 'Pointer des arbitres', idempotent: true },
   }),
 
   unregisterReferee: command({
@@ -1003,6 +972,7 @@ export const contract = {
     }),
     output: z.object({ dryRun: z.boolean(), refereeId: z.string(), revision: Revision }),
     permission: 'referees:write',
+    mcp: { name: 'unregister_referee', title: 'Désinscrire un arbitre', destructive: true },
   }),
 
   withdrawFencer: command({
@@ -1194,6 +1164,7 @@ export const contract = {
       ),
     }),
     permission: 'competition:read',
+    mcp: { name: 'get_season_ranking', title: 'Classement de saison' },
   }),
 
   getCompetition: query({
@@ -1247,6 +1218,7 @@ export const contract = {
       })
     ),
     permission: 'competition:read',
+    mcp: { name: 'list_referee_matches', title: 'Matchs de poule et leurs arbitres' },
   }),
 
   getMatchTimeline: query({
@@ -1255,6 +1227,7 @@ export const contract = {
     input: z.object({ matchId: Id }),
     output: z.array(MatchEventEntrySchema),
     permission: 'competition:read',
+    mcp: { name: 'get_match_timeline', title: 'Journal d’un match' },
   }),
 
   getCompetitionTimeline: query({
@@ -1262,6 +1235,7 @@ export const contract = {
     input: z.object({ competitionId: CompetitionId }),
     output: z.array(MatchEventEntrySchema),
     permission: 'competition:read',
+    mcp: { name: 'get_competition_timeline', title: 'Journal des matchs d’une épreuve' },
   }),
 
   getPoolSignatures: query({
@@ -1277,6 +1251,7 @@ export const contract = {
     input: z.object({ competitionId: CompetitionId }),
     output: z.array(FencerStatsSchema),
     permission: 'competition:read',
+    mcp: { name: 'list_fencer_stats', title: 'Statistiques des tireurs' },
   }),
 
   getFencerStats: query({
@@ -1284,6 +1259,7 @@ export const contract = {
     input: z.object({ fencerId: Id }),
     output: FencerStatsSchema.nullable(),
     permission: 'competition:read',
+    mcp: { name: 'get_fencer_stats', title: 'Statistiques d’un tireur' },
   }),
 
   getFencerHistory: query({
@@ -1333,6 +1309,7 @@ export const contract = {
       ),
     }),
     permission: 'competition:read',
+    mcp: { name: 'get_fencer_history', title: 'Historique d’un tireur' },
   }),
 
   listRefereeStats: query({
@@ -1353,6 +1330,7 @@ export const contract = {
       })
     ),
     permission: 'competition:read',
+    mcp: { name: 'list_referee_stats', title: 'Statistiques des arbitres' },
   }),
 
   listMatchTimings: query({
@@ -1375,6 +1353,7 @@ export const contract = {
       })
     ),
     permission: 'competition:read',
+    mcp: { name: 'list_match_timings', title: 'Horodatage des matchs' },
   }),
 
   listRemoteEvents: query({
@@ -1394,6 +1373,7 @@ export const contract = {
       })
     ),
     permission: 'competition:read',
+    mcp: { name: 'list_remote_events', title: 'Événements des saisies distantes' },
   }),
 
   getMatchCards: query({
@@ -1401,6 +1381,7 @@ export const contract = {
     input: z.object({ matchId: Id }),
     output: z.array(MatchCard),
     permission: 'cards:read',
+    mcp: { name: 'get_match_cards', title: 'Cartons d’un match' },
   }),
 
   getCardsByMatchIds: query({
@@ -1408,6 +1389,7 @@ export const contract = {
     input: z.object({ matchIds: z.array(z.string()).max(5000) }),
     output: z.array(z.object({ matchId: z.string(), fencerId: z.string(), cardType: z.string() })),
     permission: 'cards:read',
+    mcp: { name: 'get_cards_by_match_ids', title: 'Cartons de plusieurs matchs' },
   }),
 
   getCompetitionEvents: query({
@@ -1436,6 +1418,7 @@ export const contract = {
       preparedPools: z.array(z.custom<Pool>()),
     }),
     permission: 'competition:read',
+    mcp: { name: 'get_competition_state', title: 'État de l’épreuve (moteur)' },
   }),
   getMatchHistory: query({
     description:
@@ -1444,6 +1427,7 @@ export const contract = {
     input: z.object({ competitionId: CompetitionId, matchId: Id }),
     output: z.array(JournalEventSchema),
     permission: 'competition:read',
+    mcp: { name: 'get_match_history', title: 'Historique des scores d’un match' },
   }),
 
   onCompetitionEvents: subscription({

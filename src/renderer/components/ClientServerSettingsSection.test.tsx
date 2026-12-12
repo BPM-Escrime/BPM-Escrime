@@ -48,7 +48,7 @@ beforeEach(() => {
     return { deleted: true };
   });
   update = vi.fn(async (input: any) => ({ ...accounts[0], ...input }));
-  server = { enabled: false, port: 8065, useHttps: true, running: false };
+  server = { enabled: false, port: 8065, useHttps: true, startAtLaunch: false, running: false };
   setServer = vi.fn(async (patch: any) => {
     server = { ...server, ...patch };
     server = server.enabled
@@ -59,7 +59,13 @@ beforeEach(() => {
           url: `${server.useHttps ? 'https' : 'http'}://192.168.1.10:${server.port}`,
           ...(server.useHttps ? { fingerprint: 'AB:CD:EF' } : {}),
         }
-      : { enabled: false, port: server.port, useHttps: server.useHttps, running: false };
+      : {
+          enabled: false,
+          port: server.port,
+          useHttps: server.useHttps,
+          startAtLaunch: server.startAtLaunch,
+          running: false,
+        };
     return server;
   });
   (window as any).electronAPI = {
@@ -114,6 +120,17 @@ describe('mode serveur (docs/adr/0029)', () => {
     fireEvent.click(screen.getByLabelText('Activer le mode serveur'));
     const url = await screen.findByText('http://192.168.1.10:9100');
     expect(url).not.toHaveAttribute('data-tooltip');
+  });
+
+  it('option « au démarrage » : réglage enregistré, mode serveur non démarré pour autant', async () => {
+    render(<StationServerSettings />);
+    await screen.findByText('Arrêté.');
+    fireEvent.click(screen.getByLabelText('Activer le mode serveur au démarrage de l’application'));
+    await waitFor(() => expect(setServer).toHaveBeenCalledWith({ startAtLaunch: true }));
+    expect(
+      screen.getByLabelText('Activer le mode serveur au démarrage de l’application')
+    ).toBeChecked();
+    expect(screen.getByText('Arrêté.')).toBeInTheDocument();
   });
 
   it('démarrage impossible : motif affiché', async () => {

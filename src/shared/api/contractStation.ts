@@ -38,11 +38,14 @@ import type { TemplateReason } from '../domain/formula/templateSelection';
 import { FederalSchema } from './competitionSchema';
 import type { CustomTheme } from '../types/remote';
 import type {
+  DayTimeline,
+  MatchSchedule,
   DayReferee,
   DayRefereeAssignment,
   DayStripBoard,
   DayStripStatus,
   DaySyncResult,
+  DayUnavailability,
   EventDay,
   EventDayOverview,
 } from '../types/eventDay';
@@ -80,6 +83,19 @@ const VenueId = Id.describe('Identifiant de la salle (listVenues)');
 const ThemeId = Id.describe('Identifiant du thème d’écran (listScreenThemes)');
 const DayId = Id.describe('Identifiant de la journée (listEventDays)');
 const DayRefereeId = Id.describe('Identifiant de l’arbitre de la journée (listEventDayReferees)');
+/** Instant ISO 8601 avec fuseau (2026-12-12T12:00:00+01:00) */
+const IsoInstant = z
+  .string()
+  .max(40)
+  .refine(
+    v =>
+      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})$/.test(v) &&
+      Number.isFinite(Date.parse(v)),
+    'Instant ISO 8601 avec fuseau attendu (AAAA-MM-JJTHH:MM±HH:MM ou Z)'
+  )
+  // Une seule forme en base : UTC (toISOString)
+  .transform(v => new Date(v).toISOString())
+  .describe('Instant ISO 8601 (AAAA-MM-JJTHH:MM, avec fuseau)');
 
 // ─── Réglages du poste et salles ─────────────────────────────────────────────
 
@@ -94,11 +110,15 @@ const SettingsPatchSchema = z
     inkSaving: z.boolean(),
     printPendingMatchesOnly: z.boolean(),
     salveAnimation: z.boolean(),
+    clubBirthdayCake: z.boolean(),
     laserCounterAttack: z.boolean(),
     laserSalve: z.boolean(),
     formulaPreview: z.boolean(),
     formulaExpert: z.boolean(),
     developerMode: z.boolean(),
+    dayBlockedAlert: z.boolean(),
+    dayBlockedMinutes: z.number().int().min(1).max(120),
+    dayRestMinutes: z.number().int().min(0).max(60),
   })
   .partial();
 
@@ -113,11 +133,15 @@ const ResolvableKeySchema = z.enum([
   'inkSaving',
   'printPendingMatchesOnly',
   'salveAnimation',
+  'clubBirthdayCake',
   'laserCounterAttack',
   'laserSalve',
   'formulaPreview',
   'formulaExpert',
   'developerMode',
+  'dayBlockedAlert',
+  'dayBlockedMinutes',
+  'dayRestMinutes',
   'stripCount',
 ]);
 
@@ -629,6 +653,21 @@ export const stationOperations = {
     output: z.custom<DayStripBoard | null>(),
     permission: 'station:admin',
   }),
+  getDayTimeline: query({
+    description:
+      'Onglet Salle (docs/adr/0067) : par épreuve de la journée, phase, matchs saisis / total, horaire annoncé, fin estimée par le planificateur de journée recalé, pastille (terminée, rouge « blocage » avec ses motifs, grise « sans horaire »). Champ « plan » (docs/adr/0069) : pistes de la journée et leurs fenêtres d’indisponibilité, blocs par piste (poules, tours de tableau, commencés ou à venir), heures prévues des phases par épreuve, alertes (arbitres insuffisants, aucune piste), charge des arbitres par arme, repos entre deux tours.',
+    input: z.object({ dayId: DayId }),
+    output: z.custom<DayTimeline>(),
+    permission: 'station:admin',
+    mcp: { name: 'get_day_timeline', title: 'Salle : état temporel de la journée' },
+  }),
+  getMatchSchedule: query({
+    description:
+      'Heure prévue de chaque match d’une épreuve (docs/adr/0070) : déduite des blocs du plan de sa journée, même appel du planificateur que getDayTimeline ; poule dans l’ordre des matchs, tableau par vagues sur les pistes du tour. Match réglé ou en cours : absent. Épreuve hors journée : dayId null, aucune heure. Jamais sur le réseau.',
+    input: z.object({ competitionId: CompetitionId }),
+    output: z.custom<MatchSchedule>(),
+    permission: 'station:admin',
+  }),
   getDayStripOccupation: query({
     description:
       'Occupation des pistes de la salle sur la journée, lue en base (poule ou match en cours).',
@@ -662,6 +701,69 @@ export const stationOperations = {
     description: 'Active ou coupe l’affectation automatique des pistes libres de la journée.',
     input: z.object({ dayId: DayId, on: z.boolean() }),
     output: z.boolean(),
+    permission: 'station:admin',
+  }),
+
+  // ── Indisponibilités datées (#2700, docs/adr/0068) ──
+  listDayUnavailabilities: query({
+    description:
+      'Indisponibilités datées de la journée (docs/adr/0068) : fenêtres [début, fin[ des arbitres du groupe (arrivée, départ, pause) et des pistes de la salle (échauffement, cérémonie, réservation). Début null : depuis l’ouverture ; fin null : jusqu’à nouvel ordre.',
+    input: z.object({ dayId: DayId }),
+    output: z.custom<DayUnavailability[]>(),
+    permission: 'station:admin',
+    mcp: { name: 'list_day_unavailabilities', title: 'Indisponibilités datées de la journée' },
+  }),
+  setDayRefereePresence: command({
+    description:
+      'Arrivée et départ d’un arbitre de la journée (instants ISO ; null : dès l’ouverture, jusqu’à la fin). Remplace les précédents. L’arbitre n’est ni planifié ni affecté hors de sa présence.',
+    input: z.object({
+      dayId: DayId,
+      dayRefereeId: DayRefereeId,
+      arrival: IsoInstant.nullable(),
+      departure: IsoInstant.nullable(),
+    }),
+    output: z.object({ arrival: z.string().nullable(), departure: z.string().nullable() }),
+    permission: 'station:admin',
+    mcp: {
+      name: 'set_day_referee_presence',
+      title: 'Arrivée et départ d’un arbitre',
+      idempotent: true,
+    },
+  }),
+  addDayUnavailability: command({
+    description:
+      'Ajoute une fenêtre d’indisponibilité : arbitre du groupe (motif break, other) ou piste de la salle (warmup, ceremony, reserved, other). Instants ISO ; start null : depuis l’ouverture, end null : jusqu’à nouvel ordre (pas les deux). Arrivée et départ : setDayRefereePresence. Une panne en cours se dit par setStripAvailability.',
+    input: z.object({
+      dayId: DayId,
+      resource: z.enum(['referee', 'strip']),
+      dayRefereeId: DayRefereeId.optional(),
+      strip: z.number().int().min(1).max(999).optional(),
+      start: IsoInstant.nullable(),
+      end: IsoInstant.nullable(),
+      // Arrivée et départ : setDayRefereePresence (au plus un de chaque par arbitre)
+      reason: z.enum(['break', 'warmup', 'ceremony', 'reserved', 'other']),
+    }),
+    output: z.custom<DayUnavailability>(),
+    permission: 'station:admin',
+    mcp: { name: 'add_day_unavailability', title: 'Ajouter une indisponibilité datée' },
+  }),
+  removeDayUnavailability: command({
+    description: 'Retire une fenêtre d’indisponibilité de la journée ; false si elle n’existe pas.',
+    input: z.object({ dayId: DayId, id: Id.describe('Fenêtre (listDayUnavailabilities)') }),
+    output: z.boolean(),
+    permission: 'station:admin',
+    mcp: {
+      name: 'remove_day_unavailability',
+      title: 'Retirer une indisponibilité datée',
+      destructive: true,
+      idempotent: true,
+    },
+  }),
+  listRefereeAbsences: query({
+    description:
+      'Fenêtres d’indisponibilité de chaque arbitre de l’épreuve (clé : arbitre de l’épreuve, comme listBusyElsewhere), par son lien avec l’arbitre de journée ; vide hors journée.',
+    input: z.object({ competitionId: CompetitionId }),
+    output: z.custom<Record<string, DayUnavailability[]>>(),
     permission: 'station:admin',
   }),
 

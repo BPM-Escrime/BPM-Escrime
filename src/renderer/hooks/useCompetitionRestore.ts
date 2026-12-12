@@ -17,7 +17,13 @@ import type { TableauStageRecord } from '../../shared/domain/tableau/tableauStag
 import { inferPoolsLaunched } from '../components/poolLaunchState';
 import type { useWavesSessionState } from '../../features/poolWaves/useWavesSessionState';
 import { useCompetitionSession, phaseFromNumber, phaseNumber } from './useCompetitionSession';
-import { readPoolDraft, readPosteUiState, tabToRestore, writePosteUiState } from './posteUiState';
+import {
+  readPoolDraft,
+  readPosteUiState,
+  tabToRestore,
+  writePosteUiState,
+  type PoolPrepPosteDraft,
+} from './posteUiState';
 import type { Phase, SessionState } from './useCompetitionSession';
 import type { usePoolManagement } from './usePoolManagement';
 
@@ -61,6 +67,8 @@ interface UseCompetitionRestoreParams {
   setSplitHistory?: Setter<SplitHistoryEntry[]>;
   /** Rang d'entrée figé au premier tirage (docs/adr/0048) */
   setEntryOrder?: Setter<string[] | undefined>;
+  /** Préparation non lancée du poste relue : nombre et critères (docs/adr/0066) */
+  onPoolDraftRestored?: (draft: PoolPrepPosteDraft<Pool>) => void;
 }
 
 /** Relit l'état de l'épreuve (phase, poules, tableau…) et l'applique à l'écran. */
@@ -93,6 +101,7 @@ export function useCompetitionRestore({
   setStageHistory,
   setSplitHistory,
   setEntryOrder,
+  onPoolDraftRestored,
 }: UseCompetitionRestoreParams) {
   // État de l'épreuve relu (getCompetitionState), écrit par le moteur seul
   const { isLoaded, restoredState, preparedPools } = useCompetitionSession({ competitionId });
@@ -199,9 +208,10 @@ export function useCompetitionRestore({
   useEffect(() => {
     if (!isLoaded || pools.length > 0) return;
     if (restoredState?.pools && restoredState.pools.length > 0) return;
-    const draft = readPoolDraft<Pool>(competitionId);
+    const draft = readPoolDraft<Pool>(competitionId, restoredState?.currentPoolRound ?? 1);
     if (draft) {
-      setPools(draft);
+      setPools(draft.pools);
+      onPoolDraftRestored?.(draft);
       return;
     }
     if (preparedPools.length > 0) setPools(preparedPools);

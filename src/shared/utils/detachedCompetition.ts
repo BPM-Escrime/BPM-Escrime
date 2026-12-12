@@ -84,6 +84,58 @@ export function isDetachedMessage(data: unknown): data is DetachedMessage {
   );
 }
 
+// ── Onglet Salle d'une journée détaché (ADR-0067 §6, amendement de l'ADR-0061) ──
+
+/** Clé distincte : `#detached=<id>` des épreuves reste inchangé */
+const DAY_HASH_KEY = 'detached-day';
+
+/** Journée affichée par une fenêtre détachée, d'après son adresse ; null : autre fenêtre */
+export function detachedDayId(href: string): string | null {
+  try {
+    const id = new URLSearchParams(new URL(href).hash.replace(/^#/, '')).get(DAY_HASH_KEY);
+    return id && ID_PATTERN.test(id) ? id : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Adresse de la fenêtre détachée de l'onglet Salle d'une journée */
+export function detachedDayUrl(appHref: string, dayId: string): string {
+  if (!ID_PATTERN.test(dayId)) throw new Error('identifiant de journée invalide');
+  const url = new URL(appHref);
+  url.search = '';
+  url.hash = `${DAY_HASH_KEY}=${encodeURIComponent(dayId)}`;
+  return url.href;
+}
+
+/** Nom de la fenêtre (window.open) : une seule fenêtre par journée */
+export const detachedDayWindowName = (dayId: string): string => `bpm-day-${dayId}`;
+
+/**
+ * Fenêtre détachée autorisée par le main et clé de sa place mémorisée : identifiant de l'épreuve,
+ * ou `day:<id>` pour l'onglet Salle ; null : pas une fenêtre détachée.
+ */
+export function detachedWindowKey(href: string): string | null {
+  const competitionId = detachedCompetitionId(href);
+  if (competitionId) return competitionId;
+  const dayId = detachedDayId(href);
+  return dayId ? `day:${dayId}` : null;
+}
+
+/** Messages de la fenêtre Salle : rattacher (détachée → principale), fermer (principale → détachée) */
+export type DayWindowMessage =
+  { type: 'bpm:attach-day'; dayId: string } | { type: 'bpm:close-day-window'; dayId: string };
+
+export function isDayWindowMessage(data: unknown): data is DayWindowMessage {
+  if (!data || typeof data !== 'object') return false;
+  const { type, dayId } = data as Record<string, unknown>;
+  return (
+    (type === 'bpm:attach-day' || type === 'bpm:close-day-window') &&
+    typeof dayId === 'string' &&
+    ID_PATTERN.test(dayId)
+  );
+}
+
 /**
  * Origine cible de postMessage. En production la page est en file:// : Chromium lui donne une
  * origine opaque (« null ») qu'aucune cible ne peut nommer ; on vise alors « * » et le

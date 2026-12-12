@@ -20,6 +20,7 @@ function fakeEvent(competitionId: string, busy: number[], waiting: WaitingWork[]
       hasArenaAssignment: id => occupied.has(Number(id.replace('arena', ''))),
       canHostStrip: (n: number) => n <= 4,
       getWaitingWork: () => queue,
+      getArenas: () => [],
       moveWorkToArena: (work, strip) => {
         moves.push({ work, strip });
         occupied.add(strip);

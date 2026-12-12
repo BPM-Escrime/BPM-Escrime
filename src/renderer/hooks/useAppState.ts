@@ -4,7 +4,8 @@ import { logger, LogCategory } from '@shared/services/logger';
 import { useBpmClient } from '../api/BpmClientContext';
 import { competitionFromDTO } from '../api/competitionMapping';
 
-type View = 'home' | 'competition' | 'club';
+/** day : onglet Salle d'une journée (docs/adr/0067) */
+type View = 'home' | 'competition' | 'club' | 'day';
 
 export interface OpenCompetition {
   competition: Competition;

@@ -193,6 +193,7 @@ export const teamSetupOperations = {
     }),
     output: z.object({ dryRun: z.boolean(), team: TeamSchema.nullable(), revision: Revision }),
     permission: 'fencers:write',
+    mcp: { name: 'register_team', title: 'Inscrire une équipe' },
   }),
 
   updateTeam: command({
@@ -226,6 +227,7 @@ export const teamSetupOperations = {
     }),
     output: z.object({ dryRun: z.boolean(), teamId: z.string(), revision: Revision }),
     permission: 'fencers:write',
+    mcp: { name: 'unregister_team', title: 'Supprimer une équipe', destructive: true },
   }),
 
   assignTeamFencer: command({
@@ -249,6 +251,11 @@ export const teamSetupOperations = {
       revision: Revision,
     }),
     permission: 'fencers:write',
+    mcp: {
+      name: 'assign_team_fencer',
+      title: 'Placer un tireur dans une équipe',
+      idempotent: true,
+    },
   }),
 
   unassignTeamFencer: command({
@@ -269,6 +276,7 @@ export const teamSetupOperations = {
       revision: Revision,
     }),
     permission: 'fencers:write',
+    mcp: { name: 'unassign_team_fencer', title: 'Retirer un tireur d’une équipe' },
   }),
 
   generateTeamPools: command({

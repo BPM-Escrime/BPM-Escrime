@@ -247,4 +247,22 @@ describe('stripHandover — travail en attente et piste libérée (#1878)', () =
   it('sans séance : rien n’attend', () => {
     expect(day().getWaitingWork()).toEqual([]);
   });
+
+  it('arènes : piste, statut, match chargé et touche saisie (onglet Salle, #2706)', async () => {
+    await server.startSession('c1', 2, [
+      poolMarker('p1', 1, 1),
+      poolMatch('p1', 1, 'a', 'b'),
+      poolMarker('p2', 2, 2),
+      poolMatch('p2', 1, 'c', 'd'),
+    ] as never);
+    const arenas = day().getArenas();
+    expect(arenas.map(a => [a.strip, a.matchId, a.touched])).toEqual([
+      [1, 'p1-m1', false],
+      [2, 'p2-m1', false],
+    ]);
+    expect(arenas[0].status).toBe(server.getArena('arena1')?.status);
+    const match = server.getArena('arena2')!.currentMatch!;
+    match.scoreA = 1;
+    expect(day().getArenas()[1].touched).toBe(true);
+  });
 });

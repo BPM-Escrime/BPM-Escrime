@@ -10,6 +10,8 @@ import CompetitionList from './components/CompetitionList';
 const DemoLauncherModal = React.lazy(() => import('./components/training/DemoLauncherModal'));
 const CompetitionView = React.lazy(() => import('./components/CompetitionView'));
 const ClubView = React.lazy(() => import('./components/club/ClubView'));
+const DayRoomView = React.lazy(() => import('../features/dayRoom/components/DayRoomView'));
+const DetachedDayApp = React.lazy(() => import('./components/app/DetachedDayApp'));
 const ClubsHomeSection = React.lazy(() =>
   import('./components/club/ClubPicker').then(m => ({ default: m.ClubsHomeSection }))
 );
@@ -63,10 +65,13 @@ import { AppHeader } from './components/app/AppHeader';
 import { trainingAvailable } from './api/trainingApi';
 import { DetachedBar } from './components/app/DetachedBar';
 import { useCompetitionWindows } from './hooks/useCompetitionWindows';
-import { detachedCompetitionId } from '@shared/utils/detachedCompetition';
+import { detachedCompetitionId, detachedDayId } from '@shared/utils/detachedCompetition';
+import { useDayRoomTab } from './hooks/useDayRoomTab';
 
 /** Fenêtre de compétition détachée (multi-écrans) : épreuve affichée ; null pour la principale */
 const DETACHED_ID = detachedCompetitionId(window.location.href);
+/** Fenêtre détachée de l'onglet Salle d'une journée (docs/adr/0067) */
+const DETACHED_DAY_ID = detachedDayId(window.location.href);
 
 interface AppContentProps {
   /** Fenêtre détachée : n'affiche que cette épreuve, sans accueil ni onglets */
@@ -247,6 +252,18 @@ const AppContent: React.FC<AppContentProps> = ({ detachedId }) => {
     onError: key => showToast(t(key), 'error'),
   });
 
+  // Onglet Salle d'une journée (docs/adr/0067) : ouvert depuis l'accueil et la fenêtre Journées
+  const dayRoom = useDayRoomTab({
+    showDay: () => {
+      setActiveTabId(null);
+      setView('day');
+    },
+    showHome: () => setView('home'),
+    isDayShown: () => view === 'day',
+    openCompetition: id => void openCompetitionById(id),
+    onError: key => showToast(t(key), 'error'),
+  });
+
   // Commandes « / » de la palette (docs/COMMANDES.md)
   const handleRunCommand = useCallback(
     (text: string) => {
@@ -318,7 +335,9 @@ const AppContent: React.FC<AppContentProps> = ({ detachedId }) => {
         {!isDetachedWindow && (
           <AppHeader
             isEmptyHome={isEmptyHome}
-            showHomeButton={(openCompetitions.length > 0 || clubTabOpen) && view !== 'home'}
+            showHomeButton={
+              (openCompetitions.length > 0 || clubTabOpen || !!dayRoom.dayTab) && view !== 'home'
+            }
             clubActive={view === 'club'}
             showTools={view === 'competition' && !!currentCompetition}
             clubIcon={clubIcon}
@@ -346,7 +365,7 @@ const AppContent: React.FC<AppContentProps> = ({ detachedId }) => {
         )}
 
         {/* Onglets des compétitions ouvertes (+ onglet Club permanent) — #1897 */}
-        {!isDetachedWindow && (openCompetitions.length > 0 || clubTabOpen) && (
+        {!isDetachedWindow && (openCompetitions.length > 0 || clubTabOpen || dayRoom.dayTab) && (
           <AppTabBar
             view={view}
             activeTabId={activeTabId}
@@ -364,6 +383,10 @@ const AppContent: React.FC<AppContentProps> = ({ detachedId }) => {
               setClubTabOpen(false);
               if (view === 'club') setView('home');
             }}
+            dayTab={dayRoom.dayTab}
+            onOpenDay={() => dayRoom.dayTab && dayRoom.openDay(dayRoom.dayTab)}
+            onCloseDay={dayRoom.closeDay}
+            onDetachDay={dayRoom.detachDay}
             onSwitchTab={handleTabSwitch}
             onCloseTab={handleTabClose}
             onDetachTab={handleTabDetach}
@@ -394,6 +417,7 @@ const AppContent: React.FC<AppContentProps> = ({ detachedId }) => {
                     setNewCompetitionDayId(dayId ?? null);
                     setShowNewCompetitionModal(true);
                   }}
+                  onOpenDay={dayRoom.openDay}
                   onStartDemo={trainingAvailable() ? handleStartDemo : undefined}
                   onOpenFile={() =>
                     void bpmOpen
@@ -418,6 +442,17 @@ const AppContent: React.FC<AppContentProps> = ({ detachedId }) => {
             >
               <Suspense fallback={null}>
                 <ClubView clubId={activeClubId} onSelectClub={setActiveClubId} />
+              </Suspense>
+            </ErrorBoundary>
+          )}
+
+          {view === 'day' && dayRoom.dayTab && (
+            <ErrorBoundary fallback={<h3>{t('app.load_error_title')}</h3>}>
+              <Suspense fallback={null}>
+                <DayRoomView
+                  dayId={dayRoom.dayTab.id}
+                  onOpenCompetition={id => void openCompetitionById(id)}
+                />
               </Suspense>
             </ErrorBoundary>
           )}
@@ -599,7 +634,13 @@ const App: React.FC = () => {
         <ToastProvider>
           <ConfirmProvider>
             <OperationProvider>
-              <AppContent detachedId={DETACHED_ID} />
+              {DETACHED_DAY_ID ? (
+                <Suspense fallback={null}>
+                  <DetachedDayApp dayId={DETACHED_DAY_ID} />
+                </Suspense>
+              ) : (
+                <AppContent detachedId={DETACHED_ID} />
+              )}
             </OperationProvider>
           </ConfirmProvider>
         </ToastProvider>

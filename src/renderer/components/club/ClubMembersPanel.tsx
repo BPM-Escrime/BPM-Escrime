@@ -25,6 +25,9 @@ import {
   type ClubImportRowStatus,
 } from '../../../shared/utils/clubImport';
 import { ClubImportModal } from './ClubImportModal';
+import { birthdayTurningAge, membersWithBirthdaySoon } from '../../../shared/domain/club/birthdays';
+import { ClubBirthdayCake } from './ClubBirthdayCake';
+import { useClubBirthdayCake } from './useClubBirthdayCake';
 import { ClubMemberEditModal } from './ClubMemberEditModal';
 import { ClubMemberQrModal } from './ClubMemberQrModal';
 import { parseFFEFile, parseXMLFile } from '../../../shared/utils/fileParser';
@@ -50,6 +53,7 @@ import { ToggleChip } from '../common/ToggleChip';
 import { useConfirm } from '../ConfirmDialog';
 import { useToast } from '../Toast';
 import { localToday } from '../../../shared/utils/birthDate';
+import { dateFormatLang, useDateFormat } from '../../services/dateFormat';
 
 const today = () => localToday();
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -75,6 +79,7 @@ export const ClubMembersPanel: React.FC<ClubMembersPanelProps> = ({
   const api = useClubApi();
   const files = useFilesApi();
   const platform = usePlatform();
+  const dateLang = dateFormatLang(useDateFormat());
 
   const [members, setMembers] = useState<ClubMember[]>([]);
   const [showArchived, setShowArchived] = useState(false);
@@ -115,7 +120,25 @@ export const ClubMembersPanel: React.FC<ClubMembersPanelProps> = ({
   };
 
   /** Catégorie d'âge de chaque membre (date de naissance, saison en cours) */
+  const birthdayCake = useClubBirthdayCake();
   const ageCat = useMemo(() => new Map(members.map(m => [m.id, memberAgeCategory(m)])), [members]);
+  // Anniversaires à ± 3 jours (#2681) : gâteau à côté du nom
+  const birthdaySoon = useMemo(
+    () =>
+      new Map(
+        membersWithBirthdaySoon(members, today()).map(m => {
+          const names = `${m.firstName} ${m.lastName}`;
+          const age = birthdayTurningAge(m.birthDate, today());
+          return [
+            m.id,
+            age === null
+              ? t('club.birthday_soon', { names })
+              : t('club.birthday_soon_age', { names, age }),
+          ];
+        })
+      ),
+    [members, t]
+  );
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -412,7 +435,7 @@ export const ClubMembersPanel: React.FC<ClubMembersPanelProps> = ({
             <tbody>
               {filtered.map(m => (
                 <tr key={m.id} className={m.active ? undefined : 'club-row-archived'}>
-                  <td>
+                  <td className="club-select-cell">
                     <input
                       type="checkbox"
                       checked={selected.has(m.id)}
@@ -421,6 +444,9 @@ export const ClubMembersPanel: React.FC<ClubMembersPanelProps> = ({
                       })}
                       onChange={() => toggleOne(m.id)}
                     />
+                    {birthdayCake && birthdaySoon.has(m.id) && (
+                      <ClubBirthdayCake title={birthdaySoon.get(m.id) ?? ''} />
+                    )}
                   </td>
                   {/* Même présentation de l'identité que la liste des tireurs d'une compétition */}
                   <td>
@@ -442,6 +468,7 @@ export const ClubMembersPanel: React.FC<ClubMembersPanelProps> = ({
                     <input
                       className="form-input club-date-input"
                       type="date"
+                      lang={dateLang}
                       value={m.birthDate ?? ''}
                       max={today()}
                       title={

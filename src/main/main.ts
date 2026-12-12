@@ -598,6 +598,36 @@ app.whenReady().then(async () => {
       LogCategory.SYSTEM,
       `[Headless] Prêt, sans fenêtre ; MCP ${status.running ? status.url : status.enabled ? `en échec (${status.error})` : 'désactivé'}`
     );
+    if (cli.remote) {
+      // --remote : serveur distant de l'épreuve au lancement, comme le bouton de l'écran.
+      // Échec → arrêt avec code 1 (pas de boucle de redémarrage silencieuse sous systemd).
+      const competitions = db.getAllCompetitions();
+      const competitionId =
+        cli.remoteCompetition ?? (competitions.length === 1 ? competitions[0].id : null);
+      if (!competitionId || !competitions.some(c => c.id === competitionId)) {
+        logger.error(
+          LogCategory.NETWORK,
+          `[Headless] --remote : épreuve ${cli.remoteCompetition ? `inconnue (${cli.remoteCompetition})` : 'non précisée (--remote-competition=<id>, ou base à une seule épreuve)'}`
+        );
+        shutdownDb(db);
+        app.exit(1);
+        return;
+      }
+      const remoteResult = await mcpDeps.startRemote?.(competitionId, cli.remotePort ?? undefined);
+      if (!remoteResult?.success) {
+        logger.error(
+          LogCategory.NETWORK,
+          `[Headless] --remote : démarrage impossible (${remoteResult?.error ?? 'indisponible'})`
+        );
+        shutdownDb(db);
+        app.exit(1);
+        return;
+      }
+      logger.info(
+        LogCategory.NETWORK,
+        `[Headless] Serveur distant de l'épreuve ${competitionId} démarré`
+      );
+    }
     return;
   }
 

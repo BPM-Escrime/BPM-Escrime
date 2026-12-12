@@ -27,6 +27,7 @@ export const DEFAULT_STATION_SERVER_SETTINGS: StationServerSettings = {
   enabled: false,
   port: DEFAULT_STATION_PORT,
   useHttps: true,
+  startAtLaunch: false,
 };
 const FILE = 'station-server.json';
 /** Nouvelles tentatives sur le port suivant quand l'écoute échoue malgré le sondage (course) */
@@ -40,6 +41,7 @@ export function sanitizeStationServerSettings(
   return {
     enabled: input?.enabled === true,
     useHttps: input?.useHttps !== false,
+    startAtLaunch: input?.startAtLaunch === true,
     port: Number.isInteger(port) && port >= 1024 && port <= 65535 ? port : DEFAULT_STATION_PORT,
   };
 }
@@ -256,7 +258,15 @@ export function createStationServer(opts: StationServerOptions): StationServer {
         writeStationServerSettings(opts.userDataDir(), next);
         return reconcile();
       }),
-    apply: () => serial(reconcile),
+    apply: () =>
+      serial(async () => {
+        // Option « au démarrage » : le mode serveur est activé à chaque lancement de l'application
+        const s = settings();
+        if (s.startAtLaunch && !s.enabled) {
+          writeStationServerSettings(opts.userDataDir(), { ...s, enabled: true });
+        }
+        return reconcile();
+      }),
     stop: () =>
       serial(async () => {
         await shutdown();

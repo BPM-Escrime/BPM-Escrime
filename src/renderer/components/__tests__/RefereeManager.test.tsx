@@ -10,7 +10,13 @@ import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vite
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { RefereeManagerComponent } from '../RefereeManager';
 import { fakeApiBridge } from '../../testUtils/apiBridge';
-import { Gender, type Competition, type Referee } from '../../../shared/types';
+import {
+  Gender,
+  MatchStatus,
+  type Competition,
+  type Match,
+  type Referee,
+} from '../../../shared/types';
 
 vi.mock('../../hooks/useTranslation', () => import('../../testUtils/i18nMock'));
 const showToast = vi.fn();
@@ -234,5 +240,74 @@ describe('Gestion des arbitres par les commandes du contrat (docs/adr/0018)', ()
     );
     expect(await screen.findByText('DUPONT Ana')).toBeInTheDocument();
     expect(screen.getByText('5 – 2')).toBeInTheDocument();
+  });
+
+  it('présence datée de la journée (#2700) : « Arrive à 12:00 » sur la ligne de l’arbitre', async () => {
+    api.listRefereeAbsences = vi.fn(async () => ({
+      r1: [
+        {
+          id: 'w1',
+          eventDayId: 'd1',
+          resource: 'referee',
+          dayRefereeId: 'dr1',
+          strip: null,
+          start: null,
+          end: new Date(2026, 11, 12, 12, 0).toISOString(),
+          reason: 'arrival',
+          createdAt: '',
+          updatedAt: '',
+        },
+      ],
+    }));
+    renderManager([referee('r1', 'Jean', 'Arbitre', 'available')]);
+    expect((await screen.findAllByText('Arrive à 12:00')).length).toBeGreaterThan(0);
+    expect(api.listRefereeAbsences).toHaveBeenCalledWith({ competitionId: 'c1' });
+  });
+
+  it('affectation automatique (#2700, RG-A04) : un arbitre pas encore arrivé n’est pas proposé', async () => {
+    const window = (end: string) => ({
+      id: 'w1',
+      eventDayId: 'd1',
+      resource: 'referee',
+      dayRefereeId: 'dr1',
+      strip: null,
+      start: null,
+      end,
+      reason: 'arrival',
+      createdAt: '',
+      updatedAt: '',
+    });
+    api.listRefereeAbsences = vi.fn(async () => ({
+      r1: [window(new Date(Date.now() + 3 * 3_600_000).toISOString())],
+    }));
+    const fencer = (id: string, club: string) => ({ id, firstName: id, lastName: id, club });
+    const match = {
+      id: 'm1',
+      number: 1,
+      status: MatchStatus.NOT_STARTED,
+      fencerA: fencer('f1', 'Lyon'),
+      fencerB: fencer('f2', 'Nice'),
+    } as unknown as Match;
+    const onAssignmentsChange = vi.fn();
+    render(
+      <RefereeManagerComponent
+        competition={competition}
+        referees={[
+          referee('r1', 'Jean', 'Retard', 'available'),
+          referee('r2', 'Paul', 'Present', 'available'),
+        ]}
+        pools={[]}
+        matches={[match]}
+        onRefereesChange={onRefereesChange}
+        onAssignmentsChange={onAssignmentsChange}
+      />
+    );
+    expect((await screen.findAllByText(/^Arrive à/)).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Assignations' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Assignation Automatique' }));
+    await waitFor(() => expect(onAssignmentsChange).toHaveBeenCalled());
+    const assigned: Map<string, Referee> =
+      onAssignmentsChange.mock.calls[onAssignmentsChange.mock.calls.length - 1][0];
+    expect(assigned.get('m1')?.id).toBe('r2');
   });
 });

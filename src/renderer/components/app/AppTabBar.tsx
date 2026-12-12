@@ -5,7 +5,7 @@
  */
 
 import React, { useState } from 'react';
-import { Home, SquareArrowOutUpRight, X } from 'lucide-react';
+import { Home, LayoutList, SquareArrowOutUpRight, X } from 'lucide-react';
 import { PhaseType } from '../../../shared/types';
 import { Button } from '../common/Button';
 import { Tooltip } from '../Tooltip';
@@ -35,6 +35,11 @@ interface AppTabBarProps {
   onCloseTab: (competitionId: string, e?: React.MouseEvent) => void;
   /** Détache l'épreuve dans sa propre fenêtre (multi-écrans) ; absent : pas de bouton */
   onDetachTab?: (competitionId: string) => void;
+  /** Onglet Salle d'une journée (docs/adr/0067) ; null : pas d'onglet */
+  dayTab?: { id: string; name: string } | null;
+  onOpenDay?: () => void;
+  onCloseDay?: () => void;
+  onDetachDay?: () => void;
 }
 
 export const AppTabBar: React.FC<AppTabBarProps> = ({
@@ -51,6 +56,10 @@ export const AppTabBar: React.FC<AppTabBarProps> = ({
   onSwitchTab,
   onCloseTab,
   onDetachTab,
+  dayTab,
+  onOpenDay,
+  onCloseDay,
+  onDetachDay,
 }) => {
   const { t } = useTranslation();
   const [draggedTabId, setDraggedTabId] = useState<string | null>(null);
@@ -131,6 +140,49 @@ export const AppTabBar: React.FC<AppTabBarProps> = ({
               onClick={e => {
                 e.stopPropagation();
                 onCloseClub();
+              }}
+            />
+          </Tooltip>
+        </div>
+      )}
+
+      {dayTab && (
+        <div
+          className={`club-tab day-room-tab ${view === 'day' ? 'club-tab--active' : ''}`}
+          onClick={onOpenDay}
+        >
+          <button
+            type="button"
+            className="app-tab-btn"
+            aria-current={view === 'day' ? 'page' : undefined}
+          >
+            <LayoutList size={14} aria-hidden="true" />
+            <span className="club-tab-label">{t('dayRoom.tab_name', { name: dayTab.name })}</span>
+          </button>
+          {onDetachDay && (
+            <Tooltip content={t('app.detach_tab')}>
+              <button
+                type="button"
+                onClick={e => {
+                  e.stopPropagation();
+                  onDetachDay();
+                }}
+                className="app-tab-detach"
+                aria-label={t('app.detach_tab')}
+              >
+                <SquareArrowOutUpRight size={12} aria-hidden="true" />
+              </button>
+            </Tooltip>
+          )}
+          <Tooltip content={t('dayRoom.close_tab')}>
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<X size={12} aria-hidden="true" />}
+              aria-label={t('dayRoom.close_tab')}
+              onClick={e => {
+                e.stopPropagation();
+                onCloseDay?.();
               }}
             />
           </Tooltip>

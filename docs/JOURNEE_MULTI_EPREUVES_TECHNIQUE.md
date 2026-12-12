@@ -147,16 +147,17 @@ API : `GET /api/journee-status` → `{ day, strips, competitions }`.
 
 ## Planning prévisionnel (#1958)
 
-Moteur pur `planDay` (`src/shared/domain/planning/dayPlanner.ts`), lot 1 : pas encore branché à l'écran.
+Moteur pur `planDay` (`src/shared/domain/planning/dayPlanner.ts`), lot 1. Branché par l'onglet Salle (`getDayTimeline`, [ADR-0067](adr/0067-onglet-salle-etat-temporel-journee.md)) : fin estimée, et vue Plan ([ADR-0069](adr/0069-vue-plan-salle-journee.md)) par le champ `plan` (pistes et leurs fenêtres, blocs, heures des phases, alertes, charge des arbitres par arme `refereeLoadOf`), calculés par un seul appel (`dayPlanOf`, `shared/domain/dayTimeline`). Repos entre deux tours : réglage du poste `dayRestMinutes` (0–60, défaut 10).
 
 - Découpe chaque épreuve en blocs : une poule (une piste), un tour de tableau (1 à N pistes, exempts non comptés).
 - Durée d'un bloc : matchs × (durée de référence ajustée + changement de piste), `matchDurations.ts` (#1965).
 - Ordonnancement par liste : pas avant le scratch, repos entre deux tours (10 min par défaut), réservations des pistes (#1878), arbitres libres de l'arme.
 - Alertes : `referees_short` (pistes réduites ou décalées faute d'arbitres), `no_strip` (aucune piste autorisée).
 - Recalage : blocs commencés passés en `fixed`, durées réelles en `measuredMs`, rien de nouveau avant `now`.
+- Heure prévue de chaque match ([ADR-0070](adr/0070-heure-prevue-par-match.md), #2473) : requête `getMatchSchedule` (`station:admin`, jamais sur le réseau), même lecture des faits et même appel du planificateur que `getDayTimeline` ; règle `matchTimesOf` (`shared/domain/dayTimeline/matchSchedule.ts`) : poule, rang parmi les matchs non réglés × durée unitaire ; tour de tableau, vagues sur les pistes du bloc. Écran de l'épreuve seul (`features/matchSchedule`), relu toutes les 30 s.
 
 ## Pas encore fait
 
-- Onglet Planning (tableau des épreuves, alertes, Gantt), heures prévues sur le kiosque, les tablettes et le MCP (#1958, lots 2 et 3).
+- Heures prévues sur le kiosque, l'écran public, les tablettes et les convocations (#2702) ; Gantt par arbitre nommé (#2427).
 
 - Pilotage de chaque épreuve depuis un poste différent : bail par épreuve, rôles DT d'épreuve et DT de la journée (#2456, ADR-0029). Livré : saisie et pointage depuis un poste client (compte `assistant`), l'orchestration reste au poste serveur.

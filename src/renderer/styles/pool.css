@@ -210,6 +210,20 @@
   font-weight: 700;
 }
 
+/* Heure prévue du match (#2473, docs/adr/0070) */
+.pml-next-head .planned-time,
+.pml-chip .planned-time {
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pml-next-head .planned-time {
+  margin-left: auto;
+  margin-right: var(--space-3);
+  /* Sur le fond sombre du prochain match : contraste AA */
+  color: #cbd5e1;
+}
+
 .pml-chip-name {
   font-size: 0.8rem;
   font-weight: 600;
@@ -731,6 +745,27 @@ button.pv-pill {
   padding: 0.5rem 0.75rem;
   border-radius: var(--radius-md);
   border: 1px solid var(--color-warning, #d97706);
+  font-size: 0.85rem;
+}
+
+/* Préparation figée après le lancement (docs/adr/0066) */
+.pool-prep-frozen {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+}
+.pool-prep-frozen-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  flex: 1;
+  min-width: 14rem;
   font-size: 0.85rem;
 }
 

@@ -13,6 +13,7 @@ import type {
   DayRefereeStatus,
   DayStripStatus,
   DaySyncResult,
+  DayUnavailability,
   EventDay,
 } from '../../shared/types/eventDay';
 import { weaponLabel } from '../../shared/utils/categoryLabel';
@@ -23,6 +24,7 @@ import { Button } from './common/Button';
 import { Icon } from './common/Icon';
 import { formatAssignment } from './eventDayFormat';
 import { DayStripBoardPanel } from './DayStripBoardPanel';
+import { DayStripWindowsPanel, RefereePresenceInputs } from './DayUnavailabilityPanel';
 import { useConfirm } from './ConfirmDialog';
 import { ToggleChip } from './common/ToggleChip';
 import { stationAvailable, useStationApi } from '../api/stationApi';
@@ -41,6 +43,8 @@ interface EventDayModalProps {
    * proposée, import fédéral), épreuve rattachée à la journée
    */
   onNewCompetition?: (dayId: string) => void;
+  /** Ouvre l'onglet Salle de la journée (docs/adr/0067) ; absent : pas de bouton */
+  onOpenDay?: (day: { id: string; name: string }) => void;
 }
 
 /** Armes de l'arbitre : cartes activables (#1872) */
@@ -68,6 +72,7 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
   competitions,
   onClose,
   onNewCompetition,
+  onOpenDay,
 }) => {
   const { t } = useTranslation();
   const { confirm } = useConfirm();
@@ -86,6 +91,8 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
   const [statuses, setStatuses] = useState<DayRefereeStatus[]>([]);
   const [conflicts, setConflicts] = useState<DayRefereeConflict[]>([]);
   const [strips, setStrips] = useState<DayStripStatus[]>([]);
+  // Indisponibilités datées : arrivée, départ, fenêtres des pistes (docs/adr/0068)
+  const [windows, setWindows] = useState<DayUnavailability[]>([]);
   const [newRef, setNewRef] = useState({
     firstName: '',
     lastName: '',
@@ -129,12 +136,14 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
             api.listReferees(selectedId),
             api.getOverview(selectedId),
             api.getStripOccupation(selectedId),
+            api.listUnavailabilities(selectedId).catch(() => [] as DayUnavailability[]),
           ])
-            .then(([refs, overview, stripData]) => {
+            .then(([refs, overview, stripData, dayWindows]) => {
               setReferees(refs);
               setStatuses(overview.statuses);
               setConflicts(overview.conflicts);
               setStrips(stripData);
+              setWindows(dayWindows);
             })
             .catch(() => undefined)
         : Promise.resolve(),
@@ -363,6 +372,16 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
                     {t('eventDay.new_competition')}
                   </Button>
                 )}
+                {onOpenDay && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    data-testid="event-day-open-room"
+                    onClick={() => onOpenDay({ id: selected.id, name: selected.name })}
+                  >
+                    {t('dayRoom.open')}
+                  </Button>
+                )}
               </div>
               <p className="text-muted">{t('eventDay.competitions_hint')}</p>
               <ul className="event-day-list">
@@ -465,6 +484,9 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
                     <th scope="col">{t('eventDay.referee')}</th>
                     <th scope="col">{t('eventDay.club')}</th>
                     <th scope="col">{t('eventDay.weapons')}</th>
+                    <th scope="col" title={t('eventDay.presence_hint')}>
+                      {t('eventDay.presence')}
+                    </th>
                     <th scope="col">{t('eventDay.status')}</th>
                     <th scope="col" />
                   </tr>
@@ -484,6 +506,21 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
                           {r.weapons.length === 0 && (
                             <span className="text-muted"> ({t('eventDay.weapons_all')})</span>
                           )}
+                        </td>
+                        <td>
+                          <RefereePresenceInputs
+                            key={`${r.id}-${windows
+                              .filter(w => w.dayRefereeId === r.id)
+                              .map(w => w.updatedAt)
+                              .join()}`}
+                            dayId={selected.id}
+                            date={selected.date}
+                            dayRefereeId={r.id}
+                            name={dayRefereeFullName(r)}
+                            windows={windows.filter(w => w.dayRefereeId === r.id)}
+                            onSaved={() => void loadDay()}
+                            onError={setMessage}
+                          />
                         </td>
                         <td>
                           {st && st.state === 'busy' ? (
@@ -532,13 +569,23 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
               {selected.stripCount === 0 ? (
                 <p className="text-muted">{t('eventDay.strips_no_config')}</p>
               ) : (
-                <DayStripBoardPanel
-                  dayId={selected.id}
-                  occupation={strips}
-                  competitions={competitions
-                    .filter(c => selected.competitionIds.includes(c.id))
-                    .map(c => ({ id: c.id, title: c.title }))}
-                />
+                <>
+                  <DayStripBoardPanel
+                    dayId={selected.id}
+                    occupation={strips}
+                    competitions={competitions
+                      .filter(c => selected.competitionIds.includes(c.id))
+                      .map(c => ({ id: c.id, title: c.title }))}
+                  />
+                  <h4>{t('eventDay.strip_windows_title')}</h4>
+                  <DayStripWindowsPanel
+                    dayId={selected.id}
+                    date={selected.date}
+                    stripCount={selected.stripCount}
+                    windows={windows}
+                    onChanged={() => void loadDay()}
+                  />
+                </>
               )}
             </>
           )}

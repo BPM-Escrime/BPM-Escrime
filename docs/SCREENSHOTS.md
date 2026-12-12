@@ -56,7 +56,7 @@ Départ depuis les fichiers de la fédération, titre, date, horaires (appel, sc
 
 ## Liste des compétitions
 
-Onglet **Général** : une carte par compétition (arme, catégorie, lieu, nombre de tireurs), export `.bpm`.
+Onglet **Général** : une carte par compétition (arme en couleur, catégorie, lieu, horaires, phase en cours sur une échelle de gris, nombre de tireurs), export `.bpm`. Tris par date, par **heure de début** ou par nom.
 
 ![Liste des compétitions](screenshots/03-competitions.png)
 
@@ -167,6 +167,22 @@ Paramètres → **Système** : canal de mise à jour, proxy, **Agent IA (MCP)** 
 Accueil → **Journées** : épreuves d'une même salle regroupées, pistes de la salle, arbitres saisis une fois et reportés selon leur arme. Voir [JOURNEE_MULTI_EPREUVES.md](JOURNEE_MULTI_EPREUVES.md).
 
 ![Journée multi-épreuves](screenshots/21-journee-multi-epreuves.png)
+
+Accueil → **Regrouper par journée** (visible dès qu'une journée contient une épreuve affichée) : un groupe par journée, puis « Hors journée » ; le tri s'applique dans chaque groupe.
+
+![Accueil regroupé par journée](screenshots/38-accueil-journees.png)
+
+Accueil regroupé → **Onglet Salle** (ou fenêtre Journées → **Onglet Salle**) : une ligne par épreuve de la journée, phase et avancement, début annoncé, fin estimée par le planificateur de journée, état (rouge « Bloquée » avec son motif, gris « Sans horaire », « Terminée »). Détachable dans sa propre fenêtre.
+
+![Onglet Salle d'une journée](screenshots/39-onglet-salle.png)
+
+Onglet Salle → **Plan** : heures prévues des poules, du tableau et de la finale par épreuve, alertes du planificateur, une ligne par piste (blocs commencés foncés, à venir clairs, indisponibilités grisées, trait de l'heure actuelle), arbitres nécessaires et disponibles par arme.
+
+![Vue Plan de l'onglet Salle](screenshots/40-salle-plan.png)
+
+Épreuve d'une journée → **Poules**, vue des matchs : heure prévue de chaque match à venir (« ≈ HH:MM »), tirée du plan de la journée et recalée toutes les 30 secondes. Aussi sur les cartes du tableau.
+
+![Heure prévue des matchs d'une poule](screenshots/41-heure-prevue.png)
 
 ## Mode Club : membres
 

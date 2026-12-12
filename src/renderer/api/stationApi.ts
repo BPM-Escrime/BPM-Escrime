@@ -12,6 +12,7 @@
  */
 import { useMemo } from 'react';
 import type { BpmClient } from '../../shared/api/client';
+import type { Input } from '../../shared/api/contract';
 import type { AppSettings, LogoLibraryEntry, VenueInput } from '../../shared/types/appSettings';
 import type { ProxySettingsDTO } from '../../shared/types/systemSettings';
 import type { CustomTheme } from '../../shared/types/remote';
@@ -122,11 +123,27 @@ export function createStationApi(client: BpmClient) {
       getBusyElsewhere: (competitionId: string) => q('listBusyElsewhere', { competitionId }),
       getStripOccupation: (dayId: string) => q('getDayStripOccupation', { dayId }),
       getStripBoard: (dayId: string) => q('getDayStripBoard', { dayId }),
+      /** Onglet Salle : état temporel de la journée (docs/adr/0067) */
+      getTimeline: (dayId: string) => q('getDayTimeline', { dayId }),
+      /** Heure prévue de chaque match d'une épreuve (docs/adr/0070) */
+      getMatchSchedule: (competitionId: string) => q('getMatchSchedule', { competitionId }),
       assignStrip: (dayId: string, strip: number, key: string) =>
         c('assignDayStrip', { dayId, strip, key }),
       setStripRule: (dayId: string, strip: number, rule: StripRule | null) =>
         c('setDayStripRule', { dayId, strip, rule }),
       setAutoAssign: (dayId: string, on: boolean) => c('setDayAutoAssign', { dayId, on }),
+      /** Indisponibilités datées des arbitres et des pistes (docs/adr/0068) */
+      listUnavailabilities: (dayId: string) => q('listDayUnavailabilities', { dayId }),
+      setRefereePresence: (
+        dayId: string,
+        dayRefereeId: string,
+        arrival: string | null,
+        departure: string | null
+      ) => c('setDayRefereePresence', { dayId, dayRefereeId, arrival, departure }),
+      addUnavailability: (input: Input<'addDayUnavailability'>) => c('addDayUnavailability', input),
+      removeUnavailability: (dayId: string, id: string) =>
+        c('removeDayUnavailability', { dayId, id }),
+      getRefereeAbsences: (competitionId: string) => q('listRefereeAbsences', { competitionId }),
     },
     /** Dossiers de sauvegarde (#2134) ; chemin choisi par desktop.pickDirectory (docs/adr/0030) */
     backup: {

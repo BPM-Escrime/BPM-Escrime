@@ -12,8 +12,10 @@ function setup() {
   let auto = false;
   const occupied = new Set<number>([1]);
   let waiting: WaitingWork[] = [{ kind: 'pool', poolId: 'p2', poolNumber: 2, fromArena: null }];
+  let session = true;
   const server = {
-    hasSession: () => true,
+    hasSession: () => session,
+    getArenas: () => [{ strip: 1, status: 'ready', matchId: 'm1', touched: false }],
     hasArenaAssignment: (id: string) => occupied.has(Number(id.replace('arena', ''))),
     canHostStrip: (n: number) => n <= 3,
     getWaitingWork: () => waiting,
@@ -54,7 +56,8 @@ function setup() {
     'eventDay:assignStrip': service.assign,
   };
   const call = (channel: string, ...args: unknown[]) => calls[channel](...args);
-  return { call, server, dispose, rules, db };
+  const endSession = () => void (session = false);
+  return { call, server, dispose, rules, db, service, endSession };
 }
 
 describe('dayStripService (#1878)', () => {
@@ -71,6 +74,16 @@ describe('dayStripService (#1878)', () => {
     expect(board.strips.map(s => s.competitionId)).toEqual(['c1', null, null]);
     expect(board.strips[1].candidates.map(c => c.key)).toEqual(['c1|pool:p2']);
     expect(ctx.call('eventDay:getStripBoard', 'inconnue')).toBeNull();
+  });
+
+  it('arènes de la journée : épreuve de chaque arène, serveur sans session ignoré (#2706)', () => {
+    expect(ctx.service.arenas('d1')).toEqual([
+      { competitionId: 'c1', strip: 1, status: 'ready', matchId: 'm1', touched: false },
+    ]);
+    expect(ctx.service.arenas('inconnue')).toEqual([]);
+    expect(ctx.service.arenas(42)).toEqual([]);
+    ctx.endSession();
+    expect(ctx.service.arenas('d1')).toEqual([]);
   });
 
   it('affectation : piste hors salle ou réservée refusée, piste libre acceptée', () => {

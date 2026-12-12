@@ -73,6 +73,23 @@ beforeEach(() => {
     }),
     getBusyElsewhere: vi.fn(),
     getStripOccupation: vi.fn().mockResolvedValue([]),
+    listUnavailabilities: vi.fn().mockResolvedValue([
+      {
+        id: 'w1',
+        eventDayId: 'd1',
+        resource: 'strip',
+        dayRefereeId: null,
+        strip: 4,
+        start: new Date(2026, 10, 12, 15, 0).toISOString(),
+        end: new Date(2026, 10, 12, 15, 30).toISOString(),
+        reason: 'ceremony',
+        createdAt: '',
+        updatedAt: '',
+      },
+    ]),
+    setRefereePresence: vi.fn().mockResolvedValue({ arrival: null, departure: null }),
+    addUnavailability: vi.fn().mockResolvedValue({}),
+    removeUnavailability: vi.fn().mockResolvedValue(true),
   };
   (window as unknown as { electronAPI: unknown }).electronAPI = stationElectron({ eventDay: api });
 });
@@ -156,5 +173,93 @@ describe('EventDayModal', () => {
     render(<EventDayModal competitions={competitions} onClose={vi.fn()} />);
     await screen.findByText('Anne Martin');
     expect(screen.queryByTestId('event-day-new-competition')).toBeNull();
+  });
+
+  it('ouvre l’onglet Salle de la journée choisie (#2706)', async () => {
+    const onOpenDay = vi.fn();
+    const { unmount } = render(
+      <EventDayModal competitions={competitions} onClose={vi.fn()} onOpenDay={onOpenDay} />
+    );
+    fireEvent.click(await screen.findByTestId('event-day-open-room'));
+    expect(onOpenDay).toHaveBeenCalledWith({ id: 'd1', name: 'NEC' });
+    unmount();
+    render(<EventDayModal competitions={competitions} onClose={vi.fn()} />);
+    await screen.findByText('Anne Martin');
+    expect(screen.queryByTestId('event-day-open-room')).toBeNull();
+  });
+
+  it('présence d’un arbitre : arrivée et départ saisis en HH:MM, envoyés en instants (#2700)', async () => {
+    render(<EventDayModal competitions={competitions} onClose={vi.fn()} />);
+    const arrival = await screen.findByLabelText('Arrivée de Anne Martin');
+    // Rien de changé : rien d'envoyé
+    fireEvent.blur(screen.getByLabelText('Départ de Anne Martin'));
+    expect(api.setRefereePresence).not.toHaveBeenCalled();
+    fireEvent.change(arrival, { target: { value: '12:00' } });
+    fireEvent.blur(arrival);
+    await waitFor(() =>
+      expect(api.setRefereePresence).toHaveBeenCalledWith(
+        'd1',
+        'r1',
+        new Date(2026, 10, 12, 12, 0).toISOString(),
+        null
+      )
+    );
+  });
+
+  it('présence enregistrée : arrivée et départ affichés en HH:MM (#2700)', async () => {
+    const win = (reason: 'arrival' | 'departure', start: string | null, end: string | null) => ({
+      id: reason,
+      eventDayId: 'd1',
+      resource: 'referee',
+      dayRefereeId: 'r1',
+      strip: null,
+      start,
+      end,
+      reason,
+      createdAt: '',
+      updatedAt: '',
+    });
+    api.listUnavailabilities.mockResolvedValue([
+      win('arrival', null, new Date(2026, 10, 12, 12, 0).toISOString()),
+      win('departure', new Date(2026, 10, 12, 13, 0).toISOString(), null),
+    ]);
+    render(<EventDayModal competitions={competitions} onClose={vi.fn()} />);
+    await waitFor(() =>
+      expect(screen.getByLabelText('Arrivée de Anne Martin')).toHaveValue('12:00')
+    );
+    expect(screen.getByLabelText('Départ de Anne Martin')).toHaveValue('13:00');
+  });
+
+  it('présence refusée : message, champs remis à l’état enregistré', async () => {
+    api.setRefereePresence.mockRejectedValueOnce(new Error('invalid_input'));
+    render(<EventDayModal competitions={competitions} onClose={vi.fn()} />);
+    const arrival = await screen.findByLabelText('Arrivée de Anne Martin');
+    fireEvent.change(arrival, { target: { value: '18:00' } });
+    fireEvent.blur(arrival);
+    expect(await screen.findByText(/Présence refusée/)).toBeInTheDocument();
+    expect(arrival).toHaveValue('');
+  });
+
+  it('fenêtres des pistes : listées, ajoutées, retirées (#2700)', async () => {
+    render(<EventDayModal competitions={competitions} onClose={vi.fn()} />);
+    expect(await screen.findByText(/15:00–\s*15:30 · Cérémonie/)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Piste', { selector: 'select' }), {
+      target: { value: '2' },
+    });
+    fireEvent.change(screen.getByLabelText('À'), { target: { value: '09:00' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter la fenêtre' }));
+    await waitFor(() =>
+      expect(api.addUnavailability).toHaveBeenCalledWith({
+        dayId: 'd1',
+        resource: 'strip',
+        strip: 2,
+        start: null,
+        end: new Date(2026, 10, 12, 9, 0).toISOString(),
+        reason: 'warmup',
+      })
+    );
+    const row = screen.getByText(/15:00–/).closest('li')!;
+    fireEvent.click(row.querySelector('button')!);
+    await waitFor(() => expect(api.removeUnavailability).toHaveBeenCalledWith('d1', 'w1'));
   });
 });

@@ -52,12 +52,45 @@ describe('posteUiState', () => {
 
   it('tirage non lancé gardé par le poste, effacé au lancement ; stockage illisible : rien', () => {
     expect(readPoolDraft('c1')).toBeNull();
-    writePoolDraft('c1', [{ id: 'p1' }]);
-    expect(readPoolDraft('c1')).toEqual([{ id: 'p1' }]);
+    writePoolDraft('c1', 1, { pools: [{ id: 'p1' }] });
+    expect(readPoolDraft('c1')).toEqual({ pools: [{ id: 'p1' }] });
     expect(readPoolDraft('c2')).toBeNull();
-    writePoolDraft('c1', null);
+    writePoolDraft('c1', 1, null);
     expect(readPoolDraft('c1')).toBeNull();
-    localStorage.setItem('bellepoule-pooldraft-c1', '{oops');
+    localStorage.setItem('bellepoule-pooldraft-c1-r1', '{oops');
     expect(readPoolDraft('c1')).toBeNull();
+  });
+
+  it('préparation complète par tour : nombre et critères restaurés (docs/adr/0066)', () => {
+    const criteria = [
+      { key: 'byRanking' as const, enabled: true },
+      { key: 'byNation' as const, enabled: true },
+      { key: 'byClub' as const, enabled: false },
+    ];
+    writePoolDraft('c3', 2, { pools: [{ id: 'p1' }], poolCount: 3, criteria });
+    expect(readPoolDraft('c3', 2)).toEqual({ pools: [{ id: 'p1' }], poolCount: 3, criteria });
+    expect(readPoolDraft('c3', 1)).toBeNull();
+    // Critère inconnu : critères ignorés, poules gardées
+    localStorage.setItem(
+      'bellepoule-pooldraft-c3-r1',
+      JSON.stringify({ pools: [{ id: 'p2' }], criteria: [{ key: 'byAge', enabled: true }] })
+    );
+    expect(readPoolDraft('c3', 1)).toEqual({ pools: [{ id: 'p2' }] });
+  });
+
+  it('arbitres prévus gardés avec les poules du brouillon (ADR-0053 amendée, ADR-0066)', () => {
+    const pools = [{ id: 'p1', referees: [{ id: 'r1' }, { id: 'r2' }] }];
+    writePoolDraft('c5', 1, { pools, poolCount: 1, criteria: [] });
+    expect(readPoolDraft<(typeof pools)[number]>('c5', 1)?.pools[0].referees).toEqual([
+      { id: 'r1' },
+      { id: 'r2' },
+    ]);
+  });
+
+  it('ancien brouillon (poules seules, clé de l’épreuve) relu, puis remplacé', () => {
+    localStorage.setItem('bellepoule-pooldraft-c4', JSON.stringify([{ id: 'old' }]));
+    expect(readPoolDraft('c4', 1)).toEqual({ pools: [{ id: 'old' }] });
+    writePoolDraft('c4', 1, null);
+    expect(readPoolDraft('c4', 1)).toBeNull();
   });
 });
