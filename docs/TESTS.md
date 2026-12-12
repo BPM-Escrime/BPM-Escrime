@@ -120,10 +120,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 33 | 325 |
-| `src/main/` | 213 | 1984 |
+| `src/main/` | 213 | 1986 |
 | `src/renderer/services/` | 13 | 58 |
-| `src/renderer/hooks/` | 56 | 313 |
-| `src/renderer/components/` | 197 | 1266 |
+| `src/renderer/hooks/` | 56 | 314 |
+| `src/renderer/components/` | 197 | 1272 |
 | E2E Playwright (`e2e/`) | 28 | 68 |
 | `src/remote/` | 68 | 523 |
 | `src/renderer/api/` | 10 | 47 |
@@ -137,9 +137,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 120 | 1542 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **873** | **7333** |
+| **Total** | **873** | **7342** |
 
-Unitaires : 845 fichiers, 7265 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 845 fichiers, 7274 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3404,7 +3404,7 @@ Unitaires : 845 fichiers, 7265 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/api/wsAdapter.test.ts</code> — 12 tests</summary>
+<summary><code>src/main/engine/api/wsAdapter.test.ts</code> — 14 tests</summary>
 
 - refuse une poignée de main sans jeton valide
 - sert une requête de lecture de l’épreuve du serveur
@@ -3418,6 +3418,8 @@ Unitaires : 845 fichiers, 7265 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - refuse hors portée, l’orchestration sans bail et les fonctions du poste
 - compte supprimé : appel refusé, socket fermé
 - wsAccountRefusal : bail exigé pour la structure (DT d’épreuve), poste jamais servi
+- avis de toutes les épreuves : épreuve créée sur le serveur reçue par le client (#2720)
+- wsAccountRefusal : lecture sans épreuve servie, commande sans épreuve refusée (#2720)
 
 </details>
 
@@ -7136,11 +7138,12 @@ Unitaires : 845 fichiers, 7265 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/useGregAutoPublish.test.ts</code> — 2 tests</summary>
+<summary><code>src/renderer/hooks/useGregAutoPublish.test.ts</code> — 3 tests</summary>
 
 - **useGregAutoPublish**
   - publie immédiatement puis toutes les 15 s, et s'arrête à OFF
   - mémorise l'état ON/OFF par compétition
+  - poste client (#2721) : rien n’est publié, l’état mémorisé est gardé
 
 </details>
 
@@ -8485,7 +8488,7 @@ Unitaires : 845 fichiers, 7265 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/app/ClientConnection.test.tsx</code> — 8 tests</summary>
+<summary><code>src/renderer/components/app/ClientConnection.test.tsx</code> — 11 tests</summary>
 
 - **ConnectServerModal (docs/adr/0029)**
   - HTTPS, première fois : empreinte affichée, connexion après confirmation
@@ -8497,6 +8500,10 @@ Unitaires : 845 fichiers, 7265 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - session fermée par le serveur : retour au poste seul annoncé après rechargement
   - poste seul : bouton de connexion
   - connecté : compte, serveur, HTTP et coupure signalés
+- **état de connexion suivi (#2721)**
+  - session fermée par le serveur : indicateur posé, écran rechargé
+  - useIsClientStation : inconnu (null) avant la réponse, puis suivi des avis
+  - useIsClientStation : poste injoignable (requête refusée) → poste seul
 
 </details>
 
@@ -8874,7 +8881,7 @@ Unitaires : 845 fichiers, 7265 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/competition/CompetitionHeader.test.tsx</code> — 15 tests</summary>
+<summary><code>src/renderer/components/competition/CompetitionHeader.test.tsx</code> — 16 tests</summary>
 
 - **CompetitionHeader - menu Actions (#2541)**
   - bouton libellé « Actions », menu annoncé, plus de bouton Propriétés isolé
@@ -8894,14 +8901,18 @@ Unitaires : 845 fichiers, 7265 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - case à cocher de menu, état lu par aria-checked, bascule au clic
   - activée : aria-checked vrai, clic la coupe
   - sans gestionnaire : pas d’entrée GREG
+  - poste client (#2721) : entrée inactive avec sa raison, OFF, clic sans effet
 
 </details>
 
 <details>
-<summary><code>src/renderer/components/competition/ExportCenterModal.test.tsx</code> — 1 test</summary>
+<summary><code>src/renderer/components/competition/ExportCenterModal.test.tsx</code> — 3 tests</summary>
 
 - **centre d’export : poules (docs/adr/0064)**
   - un seul bouton « Imprimer » ouvre la boîte des feuilles ; aucune entrée PDF
+- **centre d’export : poste client (#2721)**
+  - poste seul : GREG publie, formulaire FTP présent
+  - poste client : GREG inactif avec sa raison, pas de formulaire FTP
 
 </details>
 
