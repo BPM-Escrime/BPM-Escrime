@@ -65,7 +65,8 @@ describe('pistes au plus (docs/adr/0072 §1)', () => {
 });
 
 describe('ordre en créneaux de N matchs sans tireur commun (docs/adr/0072 §2)', () => {
-  for (let n = 3; n <= 12; n++) {
+  // Jusqu'à 30 tireurs, taille maximale d'une poule du contrat : le repli glouton n'est jamais pris
+  for (let n = 3; n <= 30; n++) {
     for (let strips = 1; strips <= maxStripsForPool(n); strips++) {
       it(`${n} tireurs sur ${strips} piste(s) : chaque paire une fois, créneaux sans tireur commun`, () => {
         const order = parallelBoutOrder(n, strips);

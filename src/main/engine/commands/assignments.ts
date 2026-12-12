@@ -100,10 +100,13 @@ export function assignMatches(ctx: CommandContext, input: AssignMatchesInput) {
     if (a.refereeIds !== undefined) {
       const refs = a.refereeIds.map(refereeOf);
       // Poule dédoublée : un arbitre par piste, sans assistant (docs/adr/0072 §5)
-      if (split && refs.length > next.strips!.length)
+      if (
+        split &&
+        (refs.length > next.strips!.length || new Set(a.refereeIds).size !== refs.length)
+      )
         throw new CommandError(
           'invalid_input',
-          `Poule ${pool.number} dédoublée : un arbitre par piste, ${next.strips!.length} au plus`
+          `Poule ${pool.number} dédoublée : un arbitre par piste, ${next.strips!.length} au plus, sans doublon`
         );
       const { pool: withRefs, changes } = withPoolReferees(next, refs);
       next = withRefs;

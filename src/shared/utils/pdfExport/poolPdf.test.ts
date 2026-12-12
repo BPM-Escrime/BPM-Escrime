@@ -224,6 +224,8 @@ describe('generatePoolHTML – poule dédoublée (docs/adr/0072 §7)', () => {
       ],
     });
     expect(html).toContain('title="Pistes 4-5"');
+    // Libellé imprimé, pas seulement en infobulle (docs/adr/0072 §7)
+    expect(html).toContain('<div class="doc-header-strips-label">Pistes 4-5</div>');
     expect(html).toContain('<img src="data:image/png;base64,Q4" alt="QR" />');
     expect(html).toContain('<img src="data:image/png;base64,Q5" alt="QR" />');
     expect(html).toContain('<span>Piste 5</span>');

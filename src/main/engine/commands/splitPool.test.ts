@@ -119,11 +119,13 @@ function referee(competitionId: string, club: string) {
   return r;
 }
 
+let lastGenerate: unknown;
+
 /** Poule de 8 (cas du CD44) tirée par la composition sur les pistes 4 et 5 */
 async function cd44() {
   const comp = setup(8);
   generatePools(ctx, comp.id, { poolCount: 1 } as never);
-  await call('generatePools', {
+  lastGenerate = await call('generatePools', {
     competitionId: comp.id,
     composition: composition(comp.id, { 1: [4, 5] }),
     replace: true,
@@ -137,6 +139,8 @@ d('generatePools : poule dédoublée (docs/adr/0072 §1-3)', () => {
     const [p] = sessionPools(comp.id);
     expect(p.strips).toEqual([4, 5]);
     expect(p.strip).toBe(4);
+    // Sortie de la commande : pistes de chaque poule (docs/adr/0072 §9)
+    expect((lastGenerate as { pools: { strips?: number[] }[] }).pools[0].strips).toEqual([4, 5]);
     const ordered = [...p.matches].sort((a, b) => a.number - b.number);
     expect(ordered).toHaveLength(28);
     ordered.forEach((m, k) => expect(m.strip).toBe(k % 2 ? 5 : 4));
@@ -267,6 +271,13 @@ d('assignMatches : autres pistes, même nombre (docs/adr/0072 §4)', () => {
       call('assignMatches', {
         competitionId: comp.id,
         pools: [{ poolId: p.id, refereeIds: [a.id, b.id, c.id] }],
+      })
+    ).rejects.toMatchObject({ code: 'invalid_input' });
+    // Le même arbitre sur deux pistes : refusé, comme par la composition et assignReferee
+    await expect(
+      call('assignMatches', {
+        competitionId: comp.id,
+        pools: [{ poolId: p.id, refereeIds: [a.id, a.id] }],
       })
     ).rejects.toMatchObject({ code: 'invalid_input' });
   });

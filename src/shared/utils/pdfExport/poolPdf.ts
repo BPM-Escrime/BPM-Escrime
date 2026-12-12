@@ -386,7 +386,7 @@ export function generatePoolHTML(
     ${
       // Poule dédoublée : « Pistes 4-5 », un QR par piste (docs/adr/0072 §7)
       options.stripQrList && options.stripQrList.length > 1
-        ? `<div class="doc-header-strips" title="${pdfT('strips', 'Pistes')} ${stripsLabel(options.stripQrList.map(s => s.strip))}">${options.stripQrList.map(s => `<div class="doc-header-strip-qr">${s.dataUrl ? `<img src="${s.dataUrl}" alt="QR" />` : ''}<span>${pdfT('strip', 'Piste')} ${s.strip}</span></div>`).join('')}</div>`
+        ? `<div class="doc-header-strips" title="${pdfT('strips', 'Pistes')} ${stripsLabel(options.stripQrList.map(s => s.strip))}"><div class="doc-header-strips-label">${pdfT('strips', 'Pistes')} ${stripsLabel(options.stripQrList.map(s => s.strip))}</div>${options.stripQrList.map(s => `<div class="doc-header-strip-qr">${s.dataUrl ? `<img src="${s.dataUrl}" alt="QR" />` : ''}<span>${pdfT('strip', 'Piste')} ${s.strip}</span></div>`).join('')}</div>`
         : // Numéro de piste affiché dès qu'il est connu ; QR seulement si la saisie distante est active (#1653)
           options.stripNumber != null
           ? `<div class="doc-header-strip-qr" title="${pdfT('strip', 'Piste')} ${options.stripNumber}">${options.stripQrDataUrl ? `<img src="${options.stripQrDataUrl}" alt="QR" />` : ''}<span>${pdfT('strip', 'Piste')} ${options.stripNumber}</span></div>`
@@ -556,7 +556,8 @@ export function generatePoolHTML(
       margin: 0;
     }
     .doc-header-strip-qr span { font-size: 12pt; }
-    .doc-header-strips { display: flex; gap: 3mm; }
+    .doc-header-strips { display: flex; flex-wrap: wrap; gap: 1mm 3mm; justify-content: center; }
+    .doc-header-strips-label { flex-basis: 100%; text-align: center; font-weight: 700; }
     .match-strip { font-weight: 600; }
 
     /* Marqueurs OCR (imprimés uniquement) */

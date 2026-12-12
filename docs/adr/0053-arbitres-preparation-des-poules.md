@@ -45,7 +45,8 @@
   - Un identifiant qui n'est pas un arbitre de l'épreuve est refusé par `referee_not_found`
     (code existant, [ADR-0009](0009-codes-erreur.md)). Plus d'arbitres que
     `maxRefereesPerPool` (poule dédoublée : que de pistes) : refus `invalid_composition` (code
-    existant).
+    existant). _(Amendé le 2026-12-12 : remplace « Plus d'arbitres que `maxRefereesPerPool` :
+    refus `invalid_composition` (code existant). ».)_
   - Sans `composition` (tirage par le moteur), rien ne change : pas d'arbitre, puis
     `assignReferees` comme aujourd'hui.
 - **La proposition vient du moteur unique.** `assignReferees` accepte `composition` (poules
