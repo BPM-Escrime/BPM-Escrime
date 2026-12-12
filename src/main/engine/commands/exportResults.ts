@@ -4,12 +4,18 @@
  * Mêmes générateurs que l'écran ; le PDF passe par une fenêtre cachée (injectée).
  * Licensed under GPL-3.0
  */
-import type { Competition } from '../../../shared/types';
+import type { Competition, Fencer } from '../../../shared/types';
+import type { TeamsStateDTO } from '../../../shared/api/contractTeams';
 import {
   exportRankingCSV,
   exportResultsXMLFFE,
+  exportTeamResultsXMLFFE,
   type TableauMatchForXML,
+  type TeamXmlMatch,
 } from '../../../shared/utils/multiFormatExport';
+import type { TeamResultForFFF } from '../../../shared/utils/fencerExport';
+import { teamsState } from './teams';
+import { fencersWithoutSplit } from '../../../shared/domain/formula/splitPlan';
 import { encodeFFFWin1252, exportResultsToFFF } from '../../../shared/utils/fencerExport';
 import { generateResultsHTML } from '../../../shared/utils/pdfExport/resultsPdf';
 import { CommandError, type CommandContext } from './context';
@@ -70,11 +76,70 @@ export function resultsXml(
     data.finalResults,
     data.pools,
     data.tableauMatches.map(forXml),
-    data.entrants,
+    // Liste d'appel : sans les tireurs passés dans une branche (ADR-0039, #2719)
+    fencersWithoutSplit(data.fencers, data.splitHistory),
     data.referees,
     // Tableaux de classement : une suite chacun (docs/adr/0046)
     data.consolationBrackets.map(b => ({ ...b, matches: b.matches.map(forXml) }))
   );
+}
+
+/** Rencontre de l'état au format du XML : case toujours posée au tableau (comme l'écran) */
+const teamXmlMatch = (m: TeamsStateDTO['tableauMatches'][number]): TeamXmlMatch => ({
+  ...m,
+  round: m.round ?? 0,
+  position: m.position ?? 0,
+});
+
+/**
+ * XML d'une épreuve par équipes (#2719) depuis l'état du moteur (getCompetitionState.teams) :
+ * `<Equipes>` et leurs tireurs, `<Arbitres>`, phases du tableau (docs/adr/0046). Même générateur
+ * que la vue des équipes. Classement final du moteur (docs/adr/0044), puis les équipes sans rang
+ * (inscription, poules en cours) : toutes les inscrites partent, comme les tireurs en individuel.
+ */
+export function teamResultsXml(ctx: CommandContext, competition: Competition): string {
+  const state = teamsState(ctx, competition);
+  if (!state) throw new CommandError('unsupported_format', 'Épreuve individuelle');
+  const fencerById = new Map<string, Fencer>(
+    ctx.db.getFencersByCompetition(competition.id).map((f: Fencer) => [f.id, f])
+  );
+  const rankOf = new Map(state.finalRanking.rows.map(r => [r.teamId, r.rank]));
+  const results: TeamResultForFFF[] = state.teams.map(team => ({
+    id: team.id,
+    rank: rankOf.get(team.id) ?? null,
+    name: team.name,
+    club: team.club,
+    // Titulaires puis remplaçants, dans l'ordre de l'équipe (comme la vue des équipes)
+    fencers: [...team.fencers]
+      .sort((a, b) => Number(a.isReserve) - Number(b.isReserve) || a.teamOrder - b.teamOrder)
+      .map(tf => fencerById.get(tf.fencerId))
+      .filter((f): f is Fencer => !!f),
+  }));
+  return exportTeamResultsXMLFFE(
+    competition,
+    results,
+    ctx.db.getRefereesByCompetition(competition.id),
+    // Phases : tableau tiré seulement ; avant, rien à publier (inscription, poules)
+    state.tableauMatches.length === 0
+      ? undefined
+      : {
+          placement: state.tableauPlacement,
+          seeds: state.tableauSeeds,
+          matches: state.tableauMatches.map(teamXmlMatch),
+          classificationTables: (state.classificationTables ?? []).map(c => ({
+            ...c,
+            matches: c.matches.map(teamXmlMatch),
+          })),
+        }
+  );
+}
+
+/** XML des résultats de l'épreuve (export, GREG, FTP) : individuel ou par équipes (#2719) */
+export function competitionResultsXml(ctx: CommandContext, competitionId: string): string {
+  const data = resultsData(ctx, competitionId);
+  const competition = data.competition as Competition;
+  if (competition.isTeamEvent) return teamResultsXml(ctx, competition);
+  return resultsXml(data, ctx.db.getTableauMatchMeta(competitionId));
 }
 
 export async function exportResults(
@@ -103,7 +168,7 @@ export async function exportResults(
   let content: string | Uint8Array;
   switch (options.format) {
     case 'xml':
-      content = resultsXml(data, ctx.db.getTableauMatchMeta(competitionId));
+      content = competitionResultsXml(ctx, competitionId);
       break;
     case 'fff':
       content = encodeFFFWin1252(exportResultsToFFF(competition, data.finalRanking));

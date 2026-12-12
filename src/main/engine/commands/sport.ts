@@ -130,11 +130,7 @@ import {
   sessionPoolOrder,
   sessionTableauEntries,
 } from './directEntries';
-import {
-  fencersWithoutSplit,
-  originFinalRanking,
-  splitHistoryOf,
-} from '../../../shared/domain/formula/splitPlan';
+import { originFinalRanking, splitHistoryOf } from '../../../shared/domain/formula/splitPlan';
 import { finalRanking } from '../../../shared/domain/ranking/finalRanking';
 import {
   seedRankingForNextRound,
@@ -1497,8 +1493,8 @@ export function resultsData(ctx: CommandContext, competitionId: string) {
       },
     }),
     fencers,
-    // Liste d'appel des exports (XML, GREG, FTP, #2719) : sans les tireurs des filles (ADR-0039)
-    entrants: fencersWithoutSplit(fencers, splitHistoryOf(session.splitHistory)),
+    // Tireurs passés dans une branche : hors liste d'appel des exports (ADR-0039, #2719)
+    splitHistory: splitHistoryOf(session.splitHistory),
     referees: ctx.db.getRefereesByCompetition(competitionId),
   };
 }

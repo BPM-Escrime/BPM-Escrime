@@ -14,6 +14,7 @@ import { compareWithState, stateView } from '../../../shared/domain/journal/comp
 import { type FormulaV2, type TeamMatchRule } from '../../../shared/domain/formula/formulaV2';
 import type { CommandContext } from './context';
 import { teamStateView } from './teams';
+import { competitionResultsXml } from './exportResults';
 import { invoke } from '../api/engine';
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
@@ -346,6 +347,12 @@ d('« toutes les places » en équipes : rencontres de classement par le moteur 
     ]);
     const scheduled = events(comp.id).filter(e => e.type === 'TeamMatchScheduled') as any[];
     expect(scheduled.every(e => !('table' in e.payload))).toBe(true);
+    // XML publié (export, GREG, FTP, #2719) : équipes au rang final du moteur, tableau tiré
+    const xml = competitionResultsXml(ctx, comp.id);
+    expect(xml).toContain('<CompetitionParEquipes ');
+    expect(xml).toMatch(/<Equipe ID="1" Nom="T1"[^>]*Classement="1">/);
+    expect(xml.match(/<Equipe ID="\d+" Nom=/g)).toHaveLength(8);
+    expect(xml).toContain('<PhaseDeTableaux');
   });
 });
 

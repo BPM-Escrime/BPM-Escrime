@@ -17,6 +17,7 @@ import { formatDay, getActiveLocale } from './localeFormat';
 import { isoDay } from './birthDate';
 import { finalRanking, type TableauResult } from '../domain/ranking/finalRanking';
 import { GREG_DEFAULT_LEVEL } from './gregPublication';
+import { isDns } from './forfeit';
 import type { TeamResultForFFF } from './fencerExport';
 import {
   individualBracket,
@@ -286,6 +287,30 @@ export interface TableauMatchForXML {
   startTime?: Date | string;
 }
 
+/**
+ * Statut d'un tireur dans `<Tireurs>` et le tour de poules, codes FIE 3.3 / BellePoule lus par GREG
+ * (#2719) : Q qualifié ou en lice, N non qualifié, A abandon, E exclusion, F forfait. Non pointé :
+ * pas de statut. Codes du match de tableau : `SPECIAL_STATUS_CODE`.
+ */
+const FENCER_XML_STATUS: Record<FencerStatus, string | null> = {
+  [FencerStatus.QUALIFIED]: 'Q',
+  [FencerStatus.CHECKED_IN]: 'Q',
+  [FencerStatus.NOT_CHECKED_IN]: null,
+  [FencerStatus.ELIMINATED]: 'N',
+  [FencerStatus.ABANDONED]: 'A',
+  [FencerStatus.EXCLUDED]: 'E',
+  [FencerStatus.FORFAIT]: 'F',
+};
+
+/** Attributs `Presence` (pointé : 1) et `Statut` d'un tireur (#2719) */
+export function fencerXmlStatusAttributes(
+  fencer: Pick<Fencer, 'status' | 'exclusionReason'>
+): string {
+  const absent = fencer.status === FencerStatus.NOT_CHECKED_IN || isDns(fencer);
+  const statut = FENCER_XML_STATUS[fencer.status];
+  return ` Presence="${absent ? '0' : '1'}"` + (statut ? ` Statut="${statut}"` : '');
+}
+
 /** Statut FIE du tireur qui perd sur abandon (A), forfait (F) ou exclusion (E) — comme les poules */
 const SPECIAL_STATUS_CODE = { abandon: 'A', forfait: 'F', exclusion: 'E' } as const;
 
@@ -516,7 +541,7 @@ export function exportResultsXMLFFE(
         federalLicenceAttributes(f.license) +
         ` Ranking="${f.ranking ?? 0}"` +
         ` Exporte="0"` +
-        ` Statut="${escapeXml(f.status)}"` +
+        fencerXmlStatusAttributes(f) +
         ` Points=""` +
         ` Lateralite="${lateralite(f)}"` +
         ` Departement=""` +
@@ -565,7 +590,7 @@ export function exportResultsXMLFFE(
       for (const f of pool.fencers) {
         const overall = poolRanking.find(r => r.fencer.id === f.id);
         lines.push(
-          `   <Tireur REF="${f.ref}" RangInitial="${seed++}" RangFinal="${overall?.rank ?? ''}" Statut="${escapeXml(f.status)}"/>`
+          `   <Tireur REF="${f.ref}" RangInitial="${seed++}" RangFinal="${overall?.rank ?? ''}"${fencerXmlStatusAttributes(f)}/>`
         );
       }
     }
