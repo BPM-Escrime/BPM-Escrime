@@ -14,7 +14,7 @@ import { busyElsewhere } from '../../../shared/utils/eventDay';
 import { durationSources } from '../../../shared/domain/durations/matchDurations';
 import { absentForSlot, type RefereeSlot } from '../../../shared/domain/availability/refereeSlots';
 import { CommandError, type CommandContext } from './context';
-import { refereeAbsences } from './dayUnavailability';
+import { refereeAbsencesWithFencing } from './refereeFencing';
 
 type Neutrality = Parameters<typeof neutralityConflicts>[2];
 
@@ -35,7 +35,8 @@ export function refereesBusyElsewhere(ctx: CommandContext, competitionId: string
 
 /**
  * Arbitres de l'épreuve indisponibles sur le créneau [maintenant, fin estimée[ (RG-A04, dure ;
- * docs/adr/0068) : pas encore arrivés, partis avant la fin, en pause. Durée du créneau : matchs ×
+ * docs/adr/0068) : pas encore arrivés, partis avant la fin, en pause, en train de tirer (poule et
+ * 20 min avant, docs/adr/0071 §4). Durée du créneau : matchs ×
  * durée unitaire de la phase (durées de référence du poste, #1965).
  */
 export function refereesAbsent(
@@ -44,7 +45,8 @@ export function refereesAbsent(
   slot: RefereeSlot,
   now: number = Date.now()
 ): Set<string> {
-  const windows = refereeAbsences(ctx.db, comp.id);
+  // Fenêtres de la journée et créneaux de poule des arbitres qui tirent (docs/adr/0071 §4)
+  const windows = refereeAbsencesWithFencing(ctx, comp.id, now);
   if (Object.keys(windows).length === 0) return new Set();
   let durations;
   try {

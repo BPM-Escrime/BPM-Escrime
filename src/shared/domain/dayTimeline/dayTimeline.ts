@@ -28,6 +28,13 @@ import {
   type RefereeAbsence,
 } from '../planning/dayPlanner';
 import type { ProgressPhase } from '../progress/competitionProgress';
+import {
+  fencerOverlaps,
+  refereeFencing,
+  type DayEntry,
+  type DayRefereePerson,
+  type RefereeFencing,
+} from './dayPeople';
 
 const MIN = 60_000;
 
@@ -105,6 +112,10 @@ export interface DayFacts {
   durations?: DurationSources;
   /** Repos entre deux tours d'une épreuve (ms) ; défaut du planificateur */
   restMs?: number;
+  /** Tireurs non retirés des épreuves individuelles (docs/adr/0071) */
+  entries?: DayEntry[];
+  /** Arbitres de la journée vus comme personnes (docs/adr/0071 §4) */
+  refereePeople?: DayRefereePerson[];
   now: number;
 }
 
@@ -229,13 +240,35 @@ export interface RefereeLoadSegment {
   available: number | null;
 }
 
+/** Alertes du plan : celles du planificateur, tireurs communs et arbitres qui tirent (ADR-0071) */
+export type DayAlert =
+  | PlannerAlert
+  | {
+      type: 'fencer_overlap';
+      name: string;
+      eventIds: [string, string];
+      blockIds: [string, string];
+      certain: boolean;
+      at: number;
+    }
+  | {
+      type: 'referee_fencing';
+      name: string;
+      /** Épreuve où il tire */
+      eventId: string;
+      blockId: string;
+      certain: boolean;
+      /** Début de son créneau de tireur */
+      at: number;
+    };
+
 /** Plan de la journée servi à la vue Plan (docs/adr/0069 §2) ; instants en ms */
 export interface DayPlanView {
   restMs: number;
   /** Blocs à venir ou commencés ; les blocs réglés (durée nulle) ne sont pas servis */
   blocks: PlannedBlock[];
   events: PlannedEvent[];
-  alerts: PlannerAlert[];
+  alerts: DayAlert[];
   refereeLoad: RefereeLoadSegment[];
 }
 
@@ -295,18 +328,54 @@ export function refereeLoadOf(
   return out;
 }
 
+/** Arbitres qui tirent, sur les blocs placés (docs/adr/0071 §4) */
+const fencingOf = (day: DayFacts, blocks: ReadonlyArray<PlannedBlock>): RefereeFencing[] =>
+  day.refereePeople?.length && day.entries?.length
+    ? refereeFencing(blocks, day.refereePeople, day.entries, day.now)
+    : [];
+
 /**
- * Plan de la journée et fin estimée de chaque épreuve, par un seul appel du planificateur
- * (ADR-0067 §3, ADR-0069 §2). Fin : null pour une épreuve terminée, par équipes, sans tireur ni
- * piste.
+ * Fenêtres d'indisponibilité des arbitres qui tirent, en poule (certain, dur) : une absence par
+ * arme de l'arbitre (docs/adr/0071 §4, ADR-0068)
  */
-export function dayPlanOf(day: DayFacts): { ends: Map<string, number | null>; plan: DayPlanView } {
+function fencingAbsences(day: DayFacts, fencing: ReadonlyArray<RefereeFencing>): RefereeAbsence[] {
+  const dayWeapons = day.competitions.map(c => c.weapon);
+  const weaponsOf = new Map((day.refereePeople ?? []).map(r => [r.id, r.weapons]));
+  return fencing
+    .filter(f => f.certain)
+    .flatMap(f =>
+      refereeWeapons(weaponsOf.get(f.refereeId) ?? [], dayWeapons).map(weapon => ({
+        weapon,
+        start: f.start,
+        end: f.end,
+      }))
+    );
+}
+
+/**
+ * Plan de la journée et fin estimée de chaque épreuve (ADR-0067 §3, ADR-0069 §2). Arbitres qui
+ * tirent (docs/adr/0071 §4) : une première passe donne leurs créneaux de poule, retirés de la
+ * capacité ; la seconde fait foi, seul résultat servi. Fin : null pour une épreuve terminée, par
+ * équipes, sans tireur ni piste.
+ */
+export function dayPlanOf(day: DayFacts): {
+  ends: Map<string, number | null>;
+  plan: DayPlanView;
+  fencing: RefereeFencing[];
+} {
   const ends = new Map<string, number | null>(day.competitions.map(c => [c.id, null]));
   const restMs = day.restMs ?? DEFAULT_REST_MS;
   const input = plannerInputOf(day);
   if (input.events.length === 0 || input.strips.length === 0)
-    return { ends, plan: { restMs, blocks: [], events: [], alerts: [], refereeLoad: [] } };
-  const plan: DayPlan = planDay(input);
+    return {
+      ends,
+      plan: { restMs, blocks: [], events: [], alerts: [], refereeLoad: [] },
+      fencing: [],
+    };
+  let plan: DayPlan = planDay(input);
+  const extra = fencingAbsences(day, fencingOf(day, plan.blocks));
+  const absences = [...(day.refereeAbsences ?? []), ...extra];
+  if (extra.length > 0) plan = planDay({ ...input, refereeAbsences: absences });
   // Une seule estimation (ADR-0069 §2) : la fin servie au plan est celle de la ligne, pas avant
   // maintenant
   const events = plan.events.map(e =>
@@ -317,15 +386,32 @@ export function dayPlanOf(day: DayFacts): { ends: Map<string, number | null>; pl
   }
   const blocks = plan.blocks.filter(b => b.end > b.start);
   const weaponOf = new Map(day.competitions.map(c => [c.id, weaponCode(c.weapon)]));
+  const fencing = fencingOf(day, blocks);
+  const alerts: DayAlert[] = [
+    ...plan.alerts,
+    ...fencerOverlaps(blocks, day.entries ?? [], restMs, day.now).map(o => ({
+      type: 'fencer_overlap' as const,
+      ...o,
+    })),
+    ...fencing.map(f => ({
+      type: 'referee_fencing' as const,
+      name: f.name,
+      eventId: f.eventId,
+      blockId: f.blockId,
+      certain: f.certain,
+      at: f.fencesAt,
+    })),
+  ];
   return {
     ends,
     plan: {
       restMs,
       blocks,
       events,
-      alerts: plan.alerts,
-      refereeLoad: refereeLoadOf(blocks, weaponOf, day.referees, day.refereeAbsences),
+      alerts,
+      refereeLoad: refereeLoadOf(blocks, weaponOf, day.referees, absences),
     },
+    fencing,
   };
 }
 

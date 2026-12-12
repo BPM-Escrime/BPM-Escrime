@@ -47,6 +47,13 @@ import {
   type ScheduleMatches,
 } from '../../../shared/domain/dayTimeline/matchSchedule';
 import { durationSources } from '../../../shared/domain/durations/matchDurations';
+import type {
+  DayEntry,
+  DayRefereePerson,
+  RefereeFencing,
+} from '../../../shared/domain/dayTimeline/dayPeople';
+import { isTableauEligible, isWithdrawn } from '../../../shared/domain/fencers/fencerStatus';
+import { isoDay } from '../../../shared/utils/birthDate';
 import {
   competitionProgressOf,
   type CompetitionProgress,
@@ -64,6 +71,8 @@ interface Projected {
   progress: CompetitionProgress;
   poolFacts: PoolFact[];
   tableauFacts: TableauRoundFact[];
+  /** Poule de chaque tireur, poules tirées (docs/adr/0071 §2) */
+  poolOf: Record<string, number>;
 }
 const projections = new WeakMap<DatabaseManager, Map<string, Projected>>();
 
@@ -83,9 +92,24 @@ function projected(ctx: CommandContext, comp: Competition): Projected {
     progress: competitionProgressOf(progressInputOf(state)),
     poolFacts: poolFactsOf(state?.pools ?? []),
     tableauFacts: tableauFactsOf(state?.tableauMatches ?? []),
+    poolOf: poolOfFencers(state?.pools ?? []),
   };
   cache.set(comp.id, next);
   return next;
+}
+
+/** Numéro de poule de chaque tireur des poules tirées */
+function poolOfFencers(
+  pools: ReadonlyArray<{ number?: number; fencers?: ReadonlyArray<unknown> }>
+): Record<string, number> {
+  const out: Record<string, number> = {};
+  pools.forEach((p, i) => {
+    for (const f of p.fencers ?? []) {
+      const id = (f as { id?: unknown } | null)?.id;
+      if (typeof id === 'string') out[id] = p.number ?? i + 1;
+    }
+  });
+  return out;
 }
 
 /** Premières observations des attentes, par base ouverte et par journée (ADR-0067 §4) */
@@ -122,11 +146,13 @@ function readDayFacts(ctx: CommandContext, day: StoredDay, now: number) {
 
   const rows: Array<Omit<DayTimelineRow, 'estimatedEnd' | 'status' | 'blocks'>> = [];
   const facts: CompetitionFacts[] = [];
+  const entries: DayEntry[] = [];
   const activity = new Map<string, number | null>();
   day.competitionIds.forEach((id, order) => {
     const comp = db.getCompetition(id);
     if (!comp) return;
     const cached = projected(ctx, comp);
+    const fencers = db.getFencersByCompetition(id);
     const { progress } = cached;
     const finished = isCompetitionDone(progress);
     const start = announcedStart(comp.settings?.schedule);
@@ -148,7 +174,7 @@ function readDayFacts(ctx: CommandContext, day: StoredDay, now: number) {
       weapon: String(comp.weapon ?? ''),
       gender: comp.gender != null ? String(comp.gender) : undefined,
       category: comp.category != null ? String(comp.category) : undefined,
-      fencers: timelineFencerCount(db.getFencersByCompetition(id).map(f => f.status)),
+      fencers: timelineFencerCount(fencers.map(f => f.status)),
       team: !!comp.isTeamEvent,
       scratchAt: localTimeAt(dateIso || day.date, start),
       order,
@@ -160,13 +186,26 @@ function readDayFacts(ctx: CommandContext, day: StoredDay, now: number) {
       // Pistes hors service pour l'épreuve (setStripAvailability, ADR-0015 ; docs/adr/0068 §4)
       closedStrips: db.stripPlans.getStripPlan(id).unavailable,
     });
+    // Tireurs non retirés des épreuves individuelles (docs/adr/0071 §1)
+    if (!comp.isTeamEvent && !finished)
+      for (const f of fencers)
+        if (!isWithdrawn(f))
+          entries.push({
+            competitionId: id,
+            fencerId: f.id,
+            license: f.license,
+            lastName: f.lastName,
+            firstName: f.firstName,
+            birthDate: isoDay(f.birthDate),
+            pool: cached.poolOf[f.id] ?? null,
+            inContention: isTableauEligible(f),
+          });
   });
 
   // Arbitres « toutes armes » comptés pour chaque arme du jour ; présences datées (docs/adr/0068)
   const dayWeapons = facts.map(f => f.weapon);
-  const dayReferees = db.eventDays
-    .listReferees(day.id)
-    .map(r => ({ id: r.id, weapons: r.weapons ?? [] }));
+  const stored = db.eventDays.listReferees(day.id);
+  const dayReferees = stored.map(r => ({ id: r.id, weapons: r.weapons ?? [] }));
   const windows = db.dayUnavailability.list(day.id);
   const dayFacts: DayFacts = {
     competitions: facts,
@@ -179,9 +218,38 @@ function readDayFacts(ctx: CommandContext, day: StoredDay, now: number) {
     ...availabilityFactsOf(windows, dayReferees, dayWeapons),
     durations,
     restMs: minutesToMs(restMinutes),
+    entries,
+    refereePeople: refereePeopleOf(ctx, day, stored),
     now,
   };
   return { rows, facts, activity, windows, restMinutes, dayFacts };
+}
+
+/**
+ * Arbitres de la journée vus comme personnes (docs/adr/0071 §1) : licence et nom de l'arbitre de
+ * la journée, date de naissance d'une de ses fiches d'épreuve liées (l'arbitre de journée n'en a pas)
+ */
+function refereePeopleOf(
+  ctx: CommandContext,
+  day: StoredDay,
+  stored: ReturnType<DatabaseManager['eventDays']['listReferees']>
+): DayRefereePerson[] {
+  const birth = new Map<string, string>();
+  const links = ctx.db.eventDays.getLinks({ dayId: day.id });
+  for (const id of day.competitionIds)
+    for (const r of ctx.db.getRefereesByCompetition(id)) {
+      const dayRefereeId = links[r.id];
+      const day = isoDay(r.birthDate);
+      if (dayRefereeId && day && !birth.has(dayRefereeId)) birth.set(dayRefereeId, day);
+    }
+  return stored.map(r => ({
+    id: r.id,
+    weapons: r.weapons ?? [],
+    license: r.license,
+    lastName: r.lastName,
+    firstName: r.firstName,
+    birthDate: birth.get(r.id),
+  }));
 }
 
 /** État temporel de la journée (getDayTimeline) ; `now` injecté pour les tests */
@@ -303,7 +371,27 @@ function planView(
             from: iso(a.from),
             to: iso(a.to),
           }
-        : { type: a.type, competitionId: a.eventId, blockId: a.blockId }
+        : a.type === 'fencer_overlap'
+          ? {
+              type: a.type,
+              competitionId: a.eventIds[0],
+              otherCompetitionId: a.eventIds[1],
+              blockId: a.blockIds[0],
+              otherBlockId: a.blockIds[1],
+              name: a.name,
+              certain: a.certain,
+              at: iso(a.at),
+            }
+          : a.type === 'referee_fencing'
+            ? {
+                type: a.type,
+                competitionId: a.eventId,
+                blockId: a.blockId,
+                name: a.name,
+                certain: a.certain,
+                at: iso(a.at),
+              }
+            : { type: a.type, competitionId: a.eventId, blockId: a.blockId }
     ),
     refereeLoad: plan.refereeLoad.map(l => ({ ...l, from: iso(l.from), to: iso(l.to) })),
   };
@@ -341,4 +429,32 @@ export function getMatchSchedule(
   const matches: Record<string, string> = {};
   for (const [id, t] of times) matches[id] = iso(t);
   return { dayId: day.id, now: iso(now), matches };
+}
+
+/**
+ * Arbitres qui tirent dans la journée de l'épreuve (docs/adr/0071 §4), par le même chemin que
+ * getDayTimeline : clé = arbitre de l'épreuve (comme listRefereeAbsences), créneaux de tireur.
+ * Vide hors journée.
+ */
+export function refereeFencingOf(
+  ctx: CommandContext,
+  competitionId: string,
+  now: number = Date.now()
+): Record<string, RefereeFencing[]> {
+  const { db } = ctx;
+  const dayId = db.eventDays.getCompetitionDayId(competitionId);
+  const day = dayId ? db.eventDays.getDay(dayId) : null;
+  if (!day) return {};
+  const { dayFacts } = readDayFacts(ctx, day, now);
+  if (!dayFacts.refereePeople?.length) return {};
+  const { fencing } = dayPlanOf(dayFacts);
+  if (fencing.length === 0) return {};
+  const out: Record<string, RefereeFencing[]> = {};
+  for (const [refereeId, dayRefereeId] of Object.entries(
+    db.eventDays.getLinks({ competitionId })
+  )) {
+    const own = fencing.filter(f => f.refereeId === dayRefereeId);
+    if (own.length) out[refereeId] = own;
+  }
+  return out;
 }

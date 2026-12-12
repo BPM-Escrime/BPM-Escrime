@@ -5,6 +5,7 @@
  * Licensed under GPL-3.0
  */
 import { slotOfPools } from '../../../shared/domain/availability/refereeSlots';
+import { absenceNote } from './refereeFencing';
 import type { Competition, Pool, Referee, RefereeingSettings } from '../../../shared/types';
 import { autoAssignReferees } from '../../../shared/domain/referees/refereeAutoAssign';
 import { neutralityConflicts } from '../../../shared/domain/referees/refereeMatching';
@@ -266,7 +267,9 @@ function assignMatchReferee(
         : []),
       ...(ref &&
       refereesAbsent(ctx, comp, { matches: 1, kind: pool ? 'pool' : 'tableau' }).has(ref.id)
-        ? [`Match ${match.id} : ${name} est indisponible sur ce créneau (présence)`]
+        ? [
+            `Match ${match.id} : ${name} est indisponible sur ce créneau (${absenceNote(ctx, competitionId, ref.id)})`,
+          ]
         : []),
     ],
   };
@@ -336,7 +339,9 @@ export function assignPoolReferee(
     ? [`Poule ${pool.number} : ${name} n’est pas neutre (${conflicts.join(', ')})`]
     : [];
   if (ref && refereesAbsent(ctx, comp, { matches: pool.matches.length, kind: 'pool' }).has(ref.id))
-    warnings.push(`Poule ${pool.number} : ${name} est indisponible sur ce créneau (présence)`);
+    warnings.push(
+      `Poule ${pool.number} : ${name} est indisponible sur ce créneau (${absenceNote(ctx, competitionId, ref.id)})`
+    );
   const out = {
     dryRun: !!input.dryRun,
     poolNumber: pool.number,

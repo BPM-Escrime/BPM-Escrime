@@ -761,7 +761,7 @@ export const stationOperations = {
   }),
   listRefereeAbsences: query({
     description:
-      'Fenêtres d’indisponibilité de chaque arbitre de l’épreuve (clé : arbitre de l’épreuve, comme listBusyElsewhere), par son lien avec l’arbitre de journée ; vide hors journée.',
+      'Fenêtres d’indisponibilité de chaque arbitre de l’épreuve (clé : arbitre de l’épreuve, comme listBusyElsewhere), par son lien avec l’arbitre de journée, et créneaux de poule d’un arbitre qui tire (motif fencing, calculé, docs/adr/0071) ; vide hors journée.',
     input: z.object({ competitionId: CompetitionId }),
     output: z.custom<Record<string, DayUnavailability[]>>(),
     permission: 'station:admin',

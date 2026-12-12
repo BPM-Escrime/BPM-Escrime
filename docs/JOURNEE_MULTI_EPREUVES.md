@@ -72,6 +72,12 @@ Dans l'onglet **Arbitres** d'une épreuve et dans la préparation des poules, l'
 
 Un arbitre absent toute la journée se retire de la journée. Les pauses se saisissent par l'agent (motif « pause »). La pause repas placée automatiquement n'existe pas encore.
 
+### Arbitre qui tire, tireur inscrit dans deux épreuves
+
+Un arbitre peut tirer lui-même dans une épreuve de la journée. BPM le reconnaît seul : même licence, ou, sans licence, même nom, même prénom et même date de naissance. Pendant sa poule et les 20 minutes d'avant, il n'est pas compté par le planificateur ni proposé par l'affectation automatique. Choisi à la main, il déclenche un avertissement (« tire en Épée M17 à 13:30 »). Les mentions de présence affichent **Tire 13:10–14:30**. Au tableau, il reste disponible : une alerte rappelle qu'il peut encore tirer s'il est qualifié.
+
+Un tireur inscrit dans deux épreuves du jour est reconnu par la même règle. Si ses poules se chevauchent, ou si sa poule tombe pendant le tableau de l'autre épreuve, la vue Plan de l'onglet Salle l'annonce. Le plan ne change pas : à vous de décaler une épreuve ou une poule.
+
 ## 4. Répartir les pistes
 
 Sous « Pistes de la journée », chaque piste de la salle, de 1 jusqu'au nombre indiqué, est une carte. Si le nombre de pistes est à zéro, la section demande de le configurer.
@@ -147,7 +153,7 @@ Sur un poste à plusieurs écrans, le bouton **Détacher** de l'onglet Salle l'o
 Les boutons **Simple** et **Plan**, sous le titre de l'onglet, changent de vue. La vue Plan montre le plan de la journée calculé par le même planificateur que la fin estimée. Elle se recale toutes les 5 secondes sur l'avancement réel. Elle contient quatre parties :
 
 - un **tableau des épreuves** : heures prévues des poules (début et fin), du tableau (début et fin) et de la finale, puis la fin estimée ;
-- les **alertes** du planificateur, en toutes lettres : pistes voulues alors que trop peu d'arbitres de l'arme sont libres, poule ou tour sans aucune piste autorisée par les réservations ;
+- les **alertes** du planificateur, en toutes lettres : pistes voulues alors que trop peu d'arbitres de l'arme sont libres, poule ou tour sans aucune piste autorisée par les réservations, tireur inscrit dans deux épreuves dont les créneaux se chevauchent, arbitre qui tire ;
 - les **pistes** : une ligne par piste de la journée, un bloc par poule ou par tour de tableau. Les blocs foncés sont commencés, les clairs sont à venir. Les zones grises sont les indisponibilités prévues des pistes. Le trait rouge marque l'heure actuelle. Survolez un bloc pour voir l'épreuve, la poule ou le tour, les heures et le nombre de matchs ;
 - les **arbitres par arme** : sur chaque créneau, le nombre d'arbitres nécessaires (une piste occupée, un arbitre) et le nombre d'arbitres disponibles, absences prévues déduites. Un créneau en rouge manque d'arbitres.
 

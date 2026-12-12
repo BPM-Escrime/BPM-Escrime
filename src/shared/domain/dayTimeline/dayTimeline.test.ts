@@ -592,3 +592,57 @@ describe('charge des arbitres par arme (docs/adr/0069 §3)', () => {
     });
   });
 });
+
+describe('tireur dans deux épreuves, arbitre qui tire (#2701, docs/adr/0071)', () => {
+  const roux = { license: '123', lastName: 'Roux', firstName: 'Théo' };
+  const entries = [
+    { competitionId: 'm15', fencerId: 'a', ...roux, pool: null, inContention: true },
+    { competitionId: 'm17', fencerId: 'b', ...roux, pool: null, inContention: true },
+  ];
+  const two = [facts({ id: 'm15' }), facts({ id: 'm17' })];
+
+  it('tireur commun : alerte du plan, le plan ne change pas', () => {
+    const without = dayPlanOf(day(two));
+    const { plan, ends } = dayPlanOf(day(two, { entries }));
+    expect(plan.blocks).toEqual(without.plan.blocks);
+    expect(ends).toEqual(without.ends);
+    expect(plan.alerts).toContainEqual(
+      expect.objectContaining({
+        type: 'fencer_overlap',
+        name: 'T. Roux',
+        eventIds: ['m15', 'm17'],
+        certain: true,
+      })
+    );
+  });
+
+  it('arbitre qui tire : retiré de la capacité pendant sa poule et 20 min avant (seconde passe)', () => {
+    const one = [facts({ id: 'm17' })];
+    const referee = { id: 'r1', weapons: ['E'], ...roux };
+    const base = { referees: { E: 2 }, entries: [entries[1]] };
+    const without = dayPlanOf(day(one, base));
+    const withRef = dayPlanOf(day(one, { ...base, refereePeople: [referee] }));
+    // Deux poules en parallèle avec 2 arbitres ; une à la fois quand l'un d'eux tire
+    expect(withRef.ends.get('m17')!).toBeGreaterThan(without.ends.get('m17')!);
+    expect(withRef.fencing[0]).toMatchObject({ refereeId: 'r1', eventId: 'm17', certain: true });
+    expect(withRef.fencing[0].start).toBe(withRef.fencing[0].fencesAt - 20 * MIN);
+    expect(withRef.plan.alerts).toContainEqual(
+      expect.objectContaining({
+        type: 'referee_fencing',
+        name: 'T. Roux',
+        eventId: 'm17',
+        certain: true,
+      })
+    );
+    // Charge des arbitres : un disponible de moins sur la fenêtre
+    expect(withRef.plan.refereeLoad.some(l => l.available === 1)).toBe(true);
+  });
+
+  it('sans tireurs ni arbitres lus : une seule passe, aucune alerte de personne', () => {
+    const { plan, fencing } = dayPlanOf(day(two));
+    expect(fencing).toEqual([]);
+    expect(
+      plan.alerts.filter(a => a.type === 'fencer_overlap' || a.type === 'referee_fencing')
+    ).toEqual([]);
+  });
+});

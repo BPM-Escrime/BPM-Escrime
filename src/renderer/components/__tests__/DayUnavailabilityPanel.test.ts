@@ -46,4 +46,8 @@ describe('presenceText', () => {
   it('départ seul', () => {
     expect(presenceText([w('departure', at(16, 45), null)], frT)).toBe('Part à 16:45');
   });
+
+  it('arbitre qui tire : son créneau de poule, libellé à part (docs/adr/0071 §4)', () => {
+    expect(presenceText([w('fencing', at(10, 40), at(12))], frT)).toBe('Tire 10:40–12:00');
+  });
 });
