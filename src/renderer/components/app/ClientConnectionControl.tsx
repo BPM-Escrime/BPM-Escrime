@@ -11,6 +11,7 @@ import { Link2, Unlink } from 'lucide-react';
 import { Button } from '../common/Button';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useBpmClient } from '../../api/BpmClientContext';
+import type { BpmClient } from '../../../shared/api/client';
 import { useToast } from '../Toast';
 import { ConnectServerModal } from './ConnectServerModal';
 
@@ -80,6 +81,16 @@ function useTrackedClientState(onChange?: (s: ClientState) => void): TrackedClie
 export function useIsClientStation(): boolean | null {
   const { state, known } = useTrackedClientState();
   return known ? state.status !== 'disconnected' : null;
+}
+
+/** Poste client connecté, lu à l'appel (action ponctuelle, #2725) ; poste seul si l'état manque */
+export async function isClientStation(client: BpmClient): Promise<boolean> {
+  try {
+    const s = await client.query('getClientConnection', {});
+    return !!s && s.status !== 'disconnected';
+  } catch {
+    return false;
+  }
 }
 
 /** État de la connexion ; session fermée par le serveur : écran rechargé (en-tête seul) */

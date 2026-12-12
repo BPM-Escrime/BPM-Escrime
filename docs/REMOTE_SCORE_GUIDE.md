@@ -195,10 +195,11 @@ saisir des poules différentes de la même épreuve ; si les deux saisissent le 
 dernière saisie l'emporte. **Se déconnecter du serveur** rend le poste seul. Supprimer le
 compte, changer son mot de passe ou désactiver le mode serveur déconnecte le poste client.
 
-Les fonctions du poste restent au poste serveur, qui héberge l'épreuve : publication GREG / FTP,
-**Enregistrer sous** (.bpm de l'épreuve), archives des tireurs (.bpf) et des photos, dossier de
-sauvegarde de l'épreuve, salle et appareils de piste. Sur le poste client, elles sont inactives et
-indiquent « Fonction réservée au poste serveur ». Les informations de la journée multi-épreuves
+Le poste client garde ses propres réglages (thèmes, langue, connexion). Les fonctions du poste
+qui portent sur une épreuve du serveur se font depuis le poste serveur, qui l'héberge :
+publication GREG / FTP, **Enregistrer sous** (.bpm de l'épreuve), archives des tireurs (.bpf) et
+des photos, dossier de sauvegarde de l'épreuve, salle et appareils de piste. Sur le poste client,
+elles sont inactives et indiquent « Fonction réservée au poste serveur ». Les informations de la journée multi-épreuves
 (arbitres occupés dans une autre épreuve, absences, heures prévues des matchs) ne s'y affichent
 pas.
 

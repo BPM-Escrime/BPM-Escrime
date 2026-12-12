@@ -42,8 +42,10 @@ export const SERVER_ONLY_MESSAGE =
   'Fonction réservée au poste serveur : à faire depuis le poste qui héberge l’épreuve';
 
 /**
- * Exécution locale. Poste client connecté : une fonction du poste qui ne trouve pas son épreuve
- * vise une épreuve du serveur (ADR-0029 : jamais relayée) → `unavailable` avec sa raison.
+ * Exécution locale. Poste client connecté : une fonction du poste (ADR-0029 : jamais relayée)
+ * dont l'épreuve manque en local, mais que le poste serveur connaît (lecture `getCompetition`,
+ * relayée) → `unavailable` avec sa raison. Identifiant inconnu du serveur aussi :
+ * `competition_not_found` inchangé (ADR-0030, refus de `setCompetitionBackupDir`).
  */
 export async function invokeLocal(
   ctx: CommandContext,
@@ -51,11 +53,14 @@ export async function invokeLocal(
   input: unknown
 ): Promise<ApiEnvelope> {
   const out = await invokeEnvelope(ctx, name, input);
-  const client = ctx.client && ctx.client.state().status !== 'disconnected';
-  if (!out.ok && client && out.error.code === 'competition_not_found') {
-    return { ok: false, error: new ApiError('unavailable', SERVER_ONLY_MESSAGE).toJSON() };
-  }
-  return out;
+  if (out.ok || out.error.code !== 'competition_not_found') return out;
+  const relay = ctx.client?.relay() ?? null;
+  const competitionId = (input as { competitionId?: unknown } | null)?.competitionId;
+  if (!relay || typeof competitionId !== 'string') return out;
+  const onServer = await relay.invoke('getCompetition', { competitionId }).catch(() => null);
+  return onServer?.ok
+    ? { ok: false, error: new ApiError('unavailable', SERVER_ONLY_MESSAGE).toJSON() }
+    : out;
 }
 
 /** Opération à relayer au poste serveur : toute opération du contrat hors fonctions du poste */

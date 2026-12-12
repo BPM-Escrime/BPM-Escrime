@@ -14,6 +14,7 @@ import { useMenuEvents } from './useMenuEvents';
 import { useTranslation } from './useTranslation';
 import { DATA_FILE_FILTERS, openDataFile, saveDataFile, useFilesApi } from '../api/filesApi';
 import { usePlatform } from '../platform/PlatformContext';
+import { useIsClientStation } from '../components/app/ClientConnectionControl';
 
 interface UseCompetitionMenuParams {
   competitionId: string;
@@ -51,6 +52,12 @@ export function useCompetitionMenu({
   const files = useFilesApi();
   const platform = usePlatform();
   const { exportFencersList, exportRanking, exportResults } = exports;
+  // Poste client (#2725) : archives et photos sont des fichiers du poste serveur, qui a l'épreuve
+  const clientStation = useIsClientStation() === true;
+  const serverOnly = () => {
+    if (clientStation) showToast(t('client.server_only'), 'warning');
+    return clientStation;
+  };
 
   useMenuEvents({
     currentPhase,
@@ -58,8 +65,9 @@ export function useCompetitionMenu({
     onShowAddFencer: () => setShowAddFencerModal(true),
     onExportFencers: format => exportFencersList(fencers, format),
     // Fichiers de données : contenu par le contrat, dialogue par la plateforme (ADR-0021)
-    // Refus (poste client : fonction du poste serveur, #2725) : toast avec sa raison
+    // Poste client : indication ; refus du contrat : toast d'erreur (#2725)
     onExportFencersBpf: async () => {
+      if (serverOnly()) return;
       try {
         const file = await runOperation('export', () => files.fencersArchive(competitionId));
         const saved = await saveDataFile(platform, file, {
@@ -77,6 +85,7 @@ export function useCompetitionMenu({
       }
     },
     onExportPhotos: async () => {
+      if (serverOnly()) return;
       try {
         const file = await runOperation('export', () => files.photosArchive(competitionId));
         const saved = await saveDataFile(platform, file, {
@@ -103,6 +112,7 @@ export function useCompetitionMenu({
       showToast(`Export « ${format} » non disponible dans cette phase (${phase})`, 'warning'),
     onImport: async (format, name, content) => {
       if (format === 'fencers-bpf') {
+        if (serverOnly()) return;
         // Le menu ne lit plus l'archive : l'écran la choisit et l'importe par le contrat
         try {
           const picked = await openDataFile(platform, {
