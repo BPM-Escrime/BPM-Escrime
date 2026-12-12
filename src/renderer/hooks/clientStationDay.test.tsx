@@ -32,11 +32,12 @@ function clientWith(status: 'disconnected' | 'connected') {
   return { client, query, dayReads };
 }
 
-const wrapperOf =
-  (client: BpmClient) =>
-  ({ children }: { children: React.ReactNode }) => (
+function wrapperOf(client: BpmClient) {
+  const Wrapper = ({ children }: { children: React.ReactNode }) => (
     <BpmClientProvider client={client}>{children}</BpmClientProvider>
   );
+  return Wrapper;
+}
 
 describe('journée multi-épreuves sur un poste client (#2725)', () => {
   beforeEach(() => {
