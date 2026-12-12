@@ -6,7 +6,7 @@
 import { TipButton } from '../Tooltip';
 import React, { useState } from 'react';
 import { useTranslation } from '../../hooks/useTranslation';
-import { Match, Fencer, FencerStatus } from '../../../shared/types';
+import { Match, Fencer, FencerStatus, MatchStatus } from '../../../shared/types';
 import { Arena } from '../../../shared/types/remote';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { isMatchVoidedByForfeit } from '../../../shared/domain/pools/poolForfeit';
@@ -16,6 +16,10 @@ import { ClipboardList, Flag, MapPin, Pause, Swords, Trash2 } from 'lucide-react
 import { Icon } from '../common/Icon';
 import { isWithdrawn } from '../../../shared/domain/fencers/fencerStatus';
 import { PlannedTime } from '../../../features/matchSchedule/MatchSchedule';
+
+/** Heure prévue seulement pour un match ni joué ni en cours (docs/adr/0070 §3) */
+const notStarted = (match: Match): boolean =>
+  match.status !== MatchStatus.IN_PROGRESS && match.status !== MatchStatus.FINISHED;
 
 interface OrderedMatchEntry {
   match: Match;
@@ -195,7 +199,7 @@ const PoolMatchListComponent: React.FC<PoolMatchListProps> = ({
             <div className="pml-next">
               <div className="pml-next-head">
                 <span className="pml-next-label">{t('poolMatches.next')}</span>
-                <PlannedTime matchId={nextMatch.match.id} />
+                <PlannedTime matchId={nextMatch.match.id} open={notStarted(nextMatch.match)} />
                 <ArenaBadge
                   match={nextMatch.match}
                   defaultArena={defaultArena}
@@ -257,7 +261,7 @@ const PoolMatchListComponent: React.FC<PoolMatchListProps> = ({
                   className={chipClass}
                 >
                   <span className="pml-chip-num">#{i + 2}</span>
-                  <PlannedTime matchId={match.id} />
+                  <PlannedTime matchId={match.id} open={notStarted(match)} />
                   <span className={`pml-chip-name${fencerAAbandoned ? ' is-struck' : ''}`}>
                     {match.fencerA?.lastName}
                   </span>

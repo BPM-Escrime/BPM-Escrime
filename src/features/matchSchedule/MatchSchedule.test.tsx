@@ -5,13 +5,21 @@
  * des matchs de poule et les cartes du tableau, rien sans heure prévue.
  */
 import React from 'react';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
 import { Gender, FencerStatus, MatchStatus, type Fencer, type Match } from '../../shared/types';
 import { stationElectron } from '../../renderer/testUtils/stationBridge';
 import MatchCard from '../../renderer/components/tableau/MatchCard';
 import PoolMatchList from '../../renderer/components/pool/PoolMatchList';
-import { MATCH_SCHEDULE_REFRESH_MS, MatchScheduleProvider, PlannedTime } from './MatchSchedule';
+import { setActiveLanguage } from '../../shared/utils/localeFormat';
+import {
+  MATCH_SCHEDULE_REFRESH_MS,
+  MatchScheduleProvider,
+  PlannedTime,
+  plannedClock,
+} from './MatchSchedule';
 
 vi.mock('../../renderer/hooks/useTranslation', () => ({
   useTranslation: () => ({
@@ -33,7 +41,7 @@ const fencer = (id: string, last: string): Fencer => ({
   updatedAt: new Date(),
 });
 
-const poolMatch = (id: string, index: number) => ({
+const poolMatch = (id: string, index: number, status = MatchStatus.NOT_STARTED) => ({
   index,
   match: {
     id,
@@ -43,11 +51,22 @@ const poolMatch = (id: string, index: number) => ({
     scoreA: null,
     scoreB: null,
     maxScore: 5,
-    status: MatchStatus.NOT_STARTED,
+    status,
     createdAt: new Date(),
     updatedAt: new Date(),
   } as Match,
 });
+
+const poolList = (pending: ReturnType<typeof poolMatch>[]) => (
+  <MatchScheduleProvider competitionId="c1">
+    <PoolMatchList
+      orderedMatches={{ pending, finished: [], cancelled: [] } as never}
+      isLaserSabre={false}
+      isLocked={false}
+      openScoreModal={() => {}}
+    />
+  </MatchScheduleProvider>
+);
 
 const bout = {
   id: 't1',
@@ -67,7 +86,7 @@ describe('MatchScheduleProvider (docs/adr/0070 §3)', () => {
     getMatchSchedule = vi.fn().mockResolvedValue({
       dayId: 'd1',
       now: '2026-12-12T10:00:00.000Z',
-      matches: { p2: AT, t1: AT },
+      matches: { p1: AT, p2: AT, t1: AT },
     });
     (window as unknown as { electronAPI: unknown }).electronAPI = stationElectron({
       eventDay: { getMatchSchedule },
@@ -77,28 +96,20 @@ describe('MatchScheduleProvider (docs/adr/0070 §3)', () => {
     delete (window as unknown as { electronAPI?: unknown }).electronAPI;
   });
 
-  it('liste des matchs de poule : heure prévue sur les matchs qui en ont une, pas sur les autres', async () => {
-    render(
-      <MatchScheduleProvider competitionId="c1">
-        <PoolMatchList
-          orderedMatches={
-            {
-              pending: [poolMatch('p1', 0), poolMatch('p2', 1)],
-              finished: [],
-              cancelled: [],
-            } as never
-          }
-          isLaserSabre={false}
-          isLocked={false}
-          openScoreModal={() => {}}
-        />
-      </MatchScheduleProvider>
-    );
-    expect(await screen.findAllByText(/^matchSchedule.planned /)).toHaveLength(1);
+  it('liste des matchs de poule : heure prévue sur le prochain match et les matchs à venir', async () => {
+    render(poolList([poolMatch('p1', 0), poolMatch('p2', 1)]));
+    const times = await screen.findAllByText(/^matchSchedule.planned /);
     expect(getMatchSchedule).toHaveBeenCalledWith('c1');
-    // p1 (prochain match) sans heure ; p2 (à venir) avec
-    const chip = screen.getByText(/^matchSchedule.planned /).closest('.pml-chip');
-    expect(chip).not.toBeNull();
+    expect(times).toHaveLength(2);
+    expect(times[0].closest('.pml-next-head')).not.toBeNull();
+    expect(times[1].closest('.pml-chip')).not.toBeNull();
+  });
+
+  it('liste des matchs de poule : rien sur un match en cours, même avec une heure relue', async () => {
+    render(poolList([poolMatch('p1', 0, MatchStatus.IN_PROGRESS), poolMatch('p2', 1)]));
+    const times = await screen.findAllByText(/^matchSchedule.planned /);
+    expect(times).toHaveLength(1);
+    expect(times[0].closest('.pml-chip')).not.toBeNull();
   });
 
   it('carte du tableau : heure dans le bandeau, badges décalés', async () => {
@@ -112,6 +123,25 @@ describe('MatchScheduleProvider (docs/adr/0070 §3)', () => {
     expect(time.getAttribute('title')).toMatch(/^matchSchedule.planned_hint /);
     expect(container.querySelector('.match-card-slot--planned')).not.toBeNull();
     expect(container.querySelector('.match-card--badges')).not.toBeNull();
+  });
+
+  it.each([
+    ['joué', { scoreA: 15, scoreB: 9, winner: { id: 'a', lastName: 'Dupont', firstName: 'Jean' } }],
+    ['commencé', { scoreA: 3, scoreB: null }],
+  ])('carte du tableau : rien sur un match %s, même avec une heure relue', async (_l, patch) => {
+    const { container } = render(
+      <MatchScheduleProvider competitionId="c1">
+        <MatchCard
+          match={{ ...(bout as object), ...patch } as never}
+          viewMode="full"
+          baseMatchHeight={100}
+        />
+      </MatchScheduleProvider>
+    );
+    await act(async () => {});
+    expect(getMatchSchedule).toHaveBeenCalled();
+    expect(container.querySelector('.planned-time')).toBeNull();
+    expect(container.querySelector('.match-card-slot--planned')).toBeNull();
   });
 
   it('sans fournisseur ou sans heure : rien', () => {
@@ -143,6 +173,31 @@ describe('MatchScheduleProvider (docs/adr/0070 §3)', () => {
       expect(getMatchSchedule).toHaveBeenCalledTimes(3);
     } finally {
       vi.useRealTimers();
+    }
+  });
+});
+
+describe('format « ≈ HH:MM » (docs/adr/0070 §3)', () => {
+  const locales = join(__dirname, '../../renderer/locales');
+  const languages = readdirSync(locales)
+    .filter(f => f.endsWith('.json'))
+    .map(f => f.replace(/\.json$/, ''));
+
+  afterEach(() => setActiveLanguage('fr'));
+
+  it('chaque langue affiche « ≈ {{time}} »', () => {
+    expect(languages).toHaveLength(10);
+    for (const lang of languages) {
+      const json = JSON.parse(readFileSync(join(locales, `${lang}.json`), 'utf8'));
+      expect(json.matchSchedule.planned, lang).toBe('≈ {{time}}');
+    }
+  });
+
+  it('heure sur 24 h, HH:MM, dans chaque langue (zh-HK compris)', () => {
+    for (const lang of languages) {
+      setActiveLanguage(lang);
+      expect(plannedClock('2026-12-12T22:05:00.000Z'), lang).toMatch(/^\d{2}:\d{2}$/);
+      expect(plannedClock('2026-12-12T09:05:00.000Z'), lang).toMatch(/^\d{2}:05$/);
     }
   });
 });

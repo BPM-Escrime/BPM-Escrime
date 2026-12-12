@@ -55,9 +55,13 @@ export const MatchScheduleProvider: React.FC<{
 export const usePlannedAt = (matchId: string): string | null =>
   useContext(MatchScheduleContext)[matchId] ?? null;
 
+/** HH:MM sur 24 h dans toutes les langues (zh-HK passerait sinon sur 12 h : « 下午10:05 ») */
+export const plannedClock = (at: string): string =>
+  formatTime(at, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+
 const PlannedLabel: React.FC<{ at: string }> = ({ at }) => {
   const { t } = useTranslation();
-  const time = formatTime(at, { hour: '2-digit', minute: '2-digit' });
+  const time = plannedClock(at);
   return (
     <span className="planned-time" title={t('matchSchedule.planned_hint', { time })}>
       {t('matchSchedule.planned', { time })}
@@ -65,8 +69,15 @@ const PlannedLabel: React.FC<{ at: string }> = ({ at }) => {
   );
 };
 
-/** « ≈ HH:MM », rien sans heure prévue (ni traduction requise hors de l'écran de l'épreuve) */
-export const PlannedTime: React.FC<{ matchId: string }> = ({ matchId }) => {
+/**
+ * « ≈ HH:MM », rien sans heure prévue (ni traduction requise hors de l'écran de l'épreuve).
+ * `open` : le match n'est ni joué ni commencé d'après l'écran, qui le sait avant la relecture
+ * suivante (30 s) ; faux → rien, même si la dernière relecture donnait une heure.
+ */
+export const PlannedTime: React.FC<{ matchId: string; open?: boolean }> = ({
+  matchId,
+  open = true,
+}) => {
   const at = usePlannedAt(matchId);
-  return at ? <PlannedLabel at={at} /> : null;
+  return at && open ? <PlannedLabel at={at} /> : null;
 };

@@ -112,8 +112,10 @@ const MatchCard: React.FC<MatchCardProps> = ({
   // Badges (piste/arbitre ou signatures) affichés : bandeau réservé en haut de carte (#1440)
   const showAssignBadges = canEdit && !isMatchComplete && !!(onArenaClick || onRefereeClick);
   const showSignatures = hasBothFencers && isMatchComplete && !!onSignaturesClick;
-  // Heure prévue (#2473, docs/adr/0070) : dans le bandeau, les badges se décalent
-  const planned = usePlannedAt(match.id) !== null;
+  // Heure prévue (#2473, docs/adr/0070) : dans le bandeau, les badges se décalent ; seulement
+  // pour un match ni joué ni commencé (score entamé), sans attendre la relecture suivante
+  const notStarted = !isMatchComplete && match.scoreA === null && match.scoreB === null;
+  const planned = usePlannedAt(match.id) !== null && notStarted;
 
   // Badges (boutons) hors de la carte cliquable : pas de contrôle imbriqué dans un bouton
   // (RGAA 7.1, axe nested-interactive, #2471) ; posés au même endroit par .match-card-slot
@@ -151,7 +153,7 @@ const MatchCard: React.FC<MatchCardProps> = ({
               {code}
             </span>
           )}
-          <PlannedTime matchId={match.id} />
+          <PlannedTime matchId={match.id} open={notStarted} />
           <span
             className={`match-status-dot match-status-dot--${statusKey}`}
             role="img"
