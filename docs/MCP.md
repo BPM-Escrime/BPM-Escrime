@@ -958,7 +958,7 @@ Aucun argument.
 
 ### `update_competition_details` — Modifier les détails d’une épreuve
 
-*écriture, idempotent.* Titre, date, lieu et organisateur d’une épreuve : données sans règle.
+*écriture, idempotent.* Titre, date, lieu, organisateur et couleur (#RRGGBB : cartes de l’accueil, bandeau) d’une épreuve : données sans règle.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
