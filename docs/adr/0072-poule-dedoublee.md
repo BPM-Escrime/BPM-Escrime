@@ -39,7 +39,7 @@
 - **Tirage du moteur** (sans composition) : chaque poule reçoit `stripsPerPool` pistes
   consécutives du plan des pistes, poule après poule.
 - **Limite** : une poule de n tireurs se tire au plus sur ⌊n ÷ 2⌋ pistes (N matchs en même temps
-  demandent 2N tireurs). Au-delà : `invalid_input`. L'ordre « en vagues » (`waves`,
+  demandent 2N tireurs). Au-delà, ou pistes en double : refus (`invalid_composition` pour la composition de `generatePools` ; plus de 4 pistes : `invalid_input`, contrat). L'ordre « en vagues » (`waves`,
   `waves_classic`, [ADR-0043](0043-rapieres-briques-generiques.md)) et une poule dédoublée
   s'excluent : refus à l'écriture de la formule et au tirage.
 
@@ -80,7 +80,8 @@
 ### 5. Arbitres : un par piste
 
 - Une poule dédoublée a N arbitres principaux : `Pool.referees[i]` arbitre la série i (piste
-  `strips[i]`), propagé aux matchs de sa série. Pas d'assistant ni d'arbitre vidéo (mode expert)
+  `strips[i]`), propagé aux matchs de sa série. La liste suit l'ordre des pistes, sans trou : l'arbitre
+  de la piste i suppose ceux des pistes d'avant ; on retire en partant de la dernière. Pas d'assistant ni d'arbitre vidéo (mode expert)
   sur une poule dédoublée.
 - Moteur unique ([ADR-0014](0014-affectation-arbitres-moteur-unique.md)) : une poule dédoublée
   vaut **N créneaux**, N arbitres distincts, neutralité sur tous les tireurs de la poule.
