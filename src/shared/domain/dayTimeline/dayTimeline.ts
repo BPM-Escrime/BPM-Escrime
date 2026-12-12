@@ -307,8 +307,13 @@ export function dayPlanOf(day: DayFacts): { ends: Map<string, number | null>; pl
   if (input.events.length === 0 || input.strips.length === 0)
     return { ends, plan: { restMs, blocks: [], events: [], alerts: [], refereeLoad: [] } };
   const plan: DayPlan = planDay(input);
-  for (const e of plan.events) {
-    if (e.end !== null && Number.isFinite(e.end)) ends.set(e.eventId, Math.max(e.end, day.now));
+  // Une seule estimation (ADR-0069 §2) : la fin servie au plan est celle de la ligne, pas avant
+  // maintenant
+  const events = plan.events.map(e =>
+    e.end !== null && Number.isFinite(e.end) ? { ...e, end: Math.max(e.end, day.now) } : e
+  );
+  for (const e of events) {
+    if (e.end !== null && Number.isFinite(e.end)) ends.set(e.eventId, e.end);
   }
   const blocks = plan.blocks.filter(b => b.end > b.start);
   const weaponOf = new Map(day.competitions.map(c => [c.id, weaponCode(c.weapon)]));
@@ -317,7 +322,7 @@ export function dayPlanOf(day: DayFacts): { ends: Map<string, number | null>; pl
     plan: {
       restMs,
       blocks,
-      events: plan.events,
+      events,
       alerts: plan.alerts,
       refereeLoad: refereeLoadOf(blocks, weaponOf, day.referees, day.refereeAbsences),
     },

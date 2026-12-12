@@ -112,4 +112,4 @@ from, to }` ou `{ type: 'no_strip', competitionId, blockId }` ;
   travail du moteur unique (ADR-0014) et de #2427.
 - Repos par journée ou par épreuve — migration (colonne de `event_days`) ou formule à saisir, pour
   un réglage qui change rarement d'une journée à l'autre.
-- Bibliothèque de Gantt — dépendance de plus pour une grille horaire simple ; rendu en HTML et CSS.
+- Bibliothèque de Gantt — dépendance de plus pour une grille horaire simple ; rendu en SVG dessiné par l'écran.

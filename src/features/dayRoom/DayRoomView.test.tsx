@@ -217,6 +217,10 @@ describe('DayRoomView', () => {
     expect(cells[1].textContent).toMatch(new RegExp(`${hm(p.start!)}–${hm(p.poolsEnd!)}`));
     expect(cells[2].textContent).toMatch(new RegExp(`${hm(p.tableauStart!)}–${hm(p.end!)}`));
     expect(cells[3].textContent).toMatch(new RegExp(`≈ ${hm(p.finalAt!)}`));
+    // Fin estimée : la même que la vue simple (une seule estimation, ADR-0069 §2)
+    expect(cells[4].textContent).toMatch(
+      new RegExp(`^${hm(timeline.competitions[0].estimatedEnd!)}$`)
+    );
     const alerts = within(screen.getByRole('list', { name: 'dayRoom.plan_alerts' }));
     expect(alerts.getByText(/dayRoom.plan_alert_referees/).textContent).toContain(
       '"block":"dayRoom.plan_tableau {\\"n\\":16}"'

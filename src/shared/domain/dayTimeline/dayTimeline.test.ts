@@ -496,7 +496,11 @@ describe('vue Plan (#1958, docs/adr/0069)', () => {
     expect(plan.blocks.some(b => b.id === 'c1:pool:1')).toBe(false);
     expect(plan.blocks.find(b => b.id === 'c1:pool:2')).toMatchObject({ fixed: true, strips: [2] });
     expect(plan.events.map(e => e.eventId).sort()).toEqual(['c1', 'c2']);
-    for (const e of plan.events) expect(ends.get(e.eventId)).toBe(Math.max(e.end!, NOW));
+    // Même fin dans la ligne et dans le plan, jamais avant maintenant
+    for (const e of plan.events) {
+      expect(ends.get(e.eventId)).toBe(e.end);
+      expect(e.end!).toBeGreaterThanOrEqual(NOW);
+    }
     expect(plan.restMs).toBe(DEFAULT_REST_MINUTES * MIN);
   });
 
