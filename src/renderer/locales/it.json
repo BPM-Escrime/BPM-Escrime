@@ -600,7 +600,8 @@
       "matches": "Assalti (M)",
       "eliminatedAt": "Eliminato in (classifica finale)",
       "fencers": "Schermidori (classifica a squadre)",
-      "target": "Punteggio obiettivo delle staffette (squadre)"
+      "target": "Punteggio obiettivo delle staffette (squadre)",
+      "gender": "Sesso (Uomo / Donna)"
     },
     "moveUp": "Sposta su",
     "moveDown": "Sposta giù",
@@ -1396,7 +1397,10 @@
     "tree_file": "Tabellone",
     "col_license": "Tessera",
     "col_m": "M",
-    "col_relay_target": "Obiettivo"
+    "col_relay_target": "Obiettivo",
+    "col_gender": "Sesso",
+    "gender_male": "Uomo",
+    "gender_female": "Donna"
   },
   "rsm": {
     "strip_plan": "Piano delle pedane",

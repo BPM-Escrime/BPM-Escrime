@@ -6,7 +6,7 @@
 
 import { exportFileName } from '../fileNames';
 import { fileLabel } from './fileLabels';
-import { Fencer, PoolRanking, Weapon } from '../../types';
+import { Fencer, Gender, PoolRanking, Weapon } from '../../types';
 import { statusCode } from '../forfeit';
 import type { PdfTemplate } from '../../types/pdfTemplate.types';
 import { templateColumns, templateColumnWidths } from '../../types/pdfTemplate.types';
@@ -53,6 +53,13 @@ export interface RankingPdfColumn<R> {
 const cell = (style: string, content: string) => `<td style="${style}">${content}</td>`;
 const head = (label: string, style = '') => `<th style="${style}">${label}</th>`;
 
+/** Sexe en toutes lettres : Homme ou Dame ; mixte ou inconnu → vide. */
+export function genderLabel(gender: Gender | undefined): string {
+  if (gender === Gender.MALE) return pdfT('gender_male', 'Homme');
+  if (gender === Gender.FEMALE) return pdfT('gender_female', 'Dame');
+  return '';
+}
+
 /** Colonnes d'identité, communes au classement général et au classement final (#2475). */
 export function identityColumns<R>(
   fencer: (r: R) => Fencer,
@@ -98,6 +105,11 @@ export function identityColumns<R>(
       id: 'license',
       th: () => head(pdfT('col_license', 'Licence')),
       td: r => cell('text-align:center', escHtml(fencer(r).license ?? '')),
+    },
+    {
+      id: 'gender',
+      th: () => head(pdfT('col_gender', 'Sexe')),
+      td: r => cell('text-align:center', escHtml(genderLabel(fencer(r).gender))),
     },
   ];
 }

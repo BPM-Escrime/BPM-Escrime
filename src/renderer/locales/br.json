@@ -600,7 +600,8 @@
       "matches": "Emgannoù (M)",
       "eliminatedAt": "Lamet e (renkadur diwezhañ)",
       "fencers": "Kleze (renkadur dre skipailh)",
-      "target": "Skor pal an erzhioù (skipailhoù)"
+      "target": "Skor pal an erzhioù (skipailhoù)",
+      "gender": "Reizh (Gwaz / Itron)"
     },
     "moveUp": "Pignat",
     "moveDown": "Diskenn",
@@ -1396,7 +1397,10 @@
     "tree_file": "Skema",
     "col_license": "Lañvaz",
     "col_m": "M",
-    "col_relay_target": "Pal"
+    "col_relay_target": "Pal",
+    "col_gender": "Reizh",
+    "gender_male": "Gwaz",
+    "gender_female": "Itron"
   },
   "rsm": {
     "strip_plan": "Plan ar pistennoù",

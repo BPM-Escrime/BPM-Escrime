@@ -600,7 +600,8 @@
       "matches": "Matchs (M)",
       "eliminatedAt": "Éliminé en (classement final)",
       "fencers": "Tireurs (classement par équipes)",
-      "target": "Score cible des relais (équipes)"
+      "target": "Score cible des relais (équipes)",
+      "gender": "Sexe (Homme / Dame)"
     },
     "moveUp": "Monter",
     "moveDown": "Descendre",
@@ -1396,7 +1397,10 @@
     "tree_file": "Arbre",
     "col_license": "Licence",
     "col_m": "M",
-    "col_relay_target": "Cible"
+    "col_relay_target": "Cible",
+    "col_gender": "Sexe",
+    "gender_male": "Homme",
+    "gender_female": "Dame"
   },
   "rsm": {
     "strip_plan": "Plan des pistes",

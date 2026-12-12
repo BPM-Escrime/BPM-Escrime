@@ -7,7 +7,7 @@ import {
   templateColumns,
   type PdfTemplate,
 } from '../../types/pdfTemplate.types';
-import { FencerStatus, type Fencer, type PoolRanking } from '../../types';
+import { FencerStatus, Gender, type Fencer, type PoolRanking } from '../../types';
 
 const fencer = (id: string, lastName: string, extra: Partial<Fencer> = {}) =>
   ({
@@ -123,6 +123,31 @@ describe('Colonnes des PDF de classement (#2475)', () => {
     expect(html).not.toContain('<b>X</b>');
     expect(html).toContain('&lt;B&gt;X&lt;/B&gt;');
     expect(html).toContain('A &amp; B');
+  });
+
+  it('sexe en toutes lettres : Homme, Dame, vide si mixte ou inconnu', () => {
+    const t = withColumns(['lastName', 'gender']);
+    const results: FinalResultForPDF[] = [
+      { rank: 1, fencer: fencer('a', 'Alpha', { gender: Gender.MALE }) },
+      { rank: 2, fencer: fencer('b', 'Bravo', { gender: Gender.FEMALE }) },
+      { rank: 3, fencer: fencer('c', 'Charlie', { gender: Gender.MIXED }) },
+      { rank: 4, fencer: fencer('d', 'Delta') },
+    ];
+    const html = generateResultsHTML(results, 'T', undefined, t);
+    expect(headers(html)).toEqual(['Nom', 'Sexe']);
+    const cells = [...html.matchAll(/<td style="text-align:center">([^<]*)<\/td>/g)].map(m => m[1]);
+    expect(cells).toEqual(['Homme', 'Dame', '', '']);
+    const r = [{ ...RANKING[0], fencer: fencer('b', 'Bravo', { gender: Gender.FEMALE }) }];
+    expect(generateRankingHTML(r, 'T', false, SCREEN, undefined, t)).toContain(
+      '<td style="text-align:center">Dame</td>'
+    );
+  });
+
+  it('sexe masqué par défaut, proposé à la fin d’un ancien modèle', () => {
+    expect(buildDefaultColumns('ranking').find(c => c.id === 'gender')?.visible).toBe(false);
+    expect(
+      headers(generateResultsHTML(RESULTS, 'T', undefined, buildDefaultTemplate('ranking')))
+    ).not.toContain('Sexe');
   });
 
   it('modèle de poule ignoré par les classements', () => {
