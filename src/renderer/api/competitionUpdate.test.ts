@@ -49,6 +49,18 @@ describe('persistCompetitionUpdate', () => {
     });
   });
 
+  it('couleur changée → updateCompetitionDetails (#2683) ; inchangée : rien', async () => {
+    const { client: c, call } = client();
+    const colored = { ...before, color: '#3B82F6' } as Competition;
+    await persistCompetitionUpdate(c, colored, { ...colored });
+    expect(call).not.toHaveBeenCalled();
+    await persistCompetitionUpdate(c, colored, { ...colored, color: '#EC4899' });
+    expect(call).toHaveBeenCalledWith('updateCompetitionDetails', {
+      competitionId: 'c1',
+      details: { color: '#EC4899' },
+    });
+  });
+
   it('arme changée : updateCompetitionSettings sans réglages', async () => {
     const { client: c, call } = client();
     await persistCompetitionUpdate(c, before, { weapon: 'S' as never });

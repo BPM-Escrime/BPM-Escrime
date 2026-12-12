@@ -114,18 +114,19 @@ npm run e2e:debug                                 # mode debug
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 9 |
 | Feature `matchAuditLog` (`src/features/matchAuditLog/`) | 1 | 9 |
+| Feature `matchSchedule` (`src/features/matchSchedule/`) | 1 | 9 |
 | Feature `pdfTemplates` (`src/features/pdfTemplates/`) | 1 | 6 |
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 33 | 325 |
-| `src/main/` | 212 | 1972 |
+| `src/main/` | 213 | 1984 |
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 56 | 313 |
-| `src/renderer/components/` | 196 | 1263 |
+| `src/renderer/components/` | 197 | 1266 |
 | E2E Playwright (`e2e/`) | 28 | 68 |
 | `src/remote/` | 68 | 523 |
-| `src/renderer/api/` | 10 | 46 |
+| `src/renderer/api/` | 10 | 47 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
 | `src/renderer/formulaDraftReaders.test.ts/` | 1 | 1 |
@@ -133,12 +134,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 6 | 28 |
-| `src/shared/domain/` | 116 | 1502 |
+| `src/shared/domain/` | 120 | 1542 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **866** | **7268** |
+| **Total** | **873** | **7333** |
 
-Unitaires : 838 fichiers, 7200 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 845 fichiers, 7265 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -2049,6 +2050,26 @@ Unitaires : 838 fichiers, 7200 tests. E2E : 28 fichiers, 68 tests (comptage stat
 
 </details>
 
+### Feature `matchSchedule` (`src/features/matchSchedule/`)
+
+<details>
+<summary><code>src/features/matchSchedule/MatchSchedule.test.tsx</code> — 9 tests</summary>
+
+- **MatchScheduleProvider (docs/adr/0070 §3)**
+  - liste des matchs de poule : heure prévue sur le prochain match et les matchs à venir
+  - liste des matchs de poule : rien sur un match en cours, même avec une heure relue
+  - carte du tableau : heure dans le bandeau, badges décalés
+  - carte du tableau : rien sur un match %s, même avec une heure relue _(each)_
+  - sans fournisseur ou sans heure : rien
+  - relue toutes les 30 s et au retour sur la fenêtre
+- **format « ≈ HH:MM » (docs/adr/0070 §3)**
+  - chaque langue affiche « ≈ {{time}} »
+  - heure sur 24 h, HH:MM, dans chaque langue (zh-HK compris)
+- **écran du DT seul (docs/adr/0070 §3)**
+  - ni impression (PDF) ni réseau (pages distantes, serveur distant) ne lisent l’heure prévue
+
+</details>
+
 ### Feature `pdfTemplates` (`src/features/pdfTemplates/`)
 
 <details>
@@ -3551,7 +3572,7 @@ Unitaires : 838 fichiers, 7200 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/competitionSetup.test.ts</code> — 13 tests</summary>
+<summary><code>src/main/engine/commands/competitionSetup.test.ts</code> — 14 tests</summary>
 
 - createCompetition : défauts du moteur, réglages choisis fusionnés, clé inconnue et valeur invalide refusées
 - createCompetition : réglage questExcludedKeepsPoints posé à toute création, même demandé à faux (docs/adr/0052)
@@ -3562,6 +3583,7 @@ Unitaires : 838 fichiers, 7200 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - Sabre Laser créé avec l’ancien repli 5 / 21 (#2174 → #2205) : lu 25 / 25 (#2208)
 - escrime olympique inchangée : poule à 5, 6-2 refusé, formule au-delà de 15 refusée
 - updateCompetitionDetails : titre, date, lieu ; entrée stricte
+- couleur de l’épreuve (#2683) : #RRGGBB normalisée à la création et à la modification, le reste refusé
 - updateCompetitionSettings : fusion, serveur distant prévenu, arme figée après le tirage
 - deleteCompetition : saisie distante arrêtée, épreuve supprimée
 - getCompetition et listCompetitions : dates ISO, réglages, nombre de tireurs
@@ -3589,7 +3611,7 @@ Unitaires : 838 fichiers, 7200 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/dayTimeline.test.ts</code> — 13 tests</summary>
+<summary><code>src/main/engine/commands/dayTimeline.test.ts</code> — 15 tests</summary>
 
 - journée inconnue : event\_day\_not\_found
 - épreuve à venir : horaire annoncé, fin estimée, pastille grise
@@ -3604,6 +3626,8 @@ Unitaires : 838 fichiers, 7200 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - état projeté relu tant que la révision n’a pas changé
 - seuil et activation : réglages du poste
 - saisie distante : piste libre et match chargé, depuis leur première observation
+- épreuve inconnue : competition\_not\_found ; hors journée : aucune heure
+- poule commencée : heures déduites du bloc du plan de getDayTimeline, au même instant
 
 </details>
 
@@ -3974,6 +3998,21 @@ Unitaires : 838 fichiers, 7200 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/engine/commands/refereeFencing.test.ts</code> — 9 tests</summary>
+
+- plan (contrat) : alerte tireur commun et alerte arbitre qui tire, nom court
+- listRefereeAbsences : créneau de poule de l’arbitre, 20 min avant, motif fencing
+- affectation automatique : l’arbitre qui tire n’est pas proposé ; à la main : signalé
+- écarté aussi par sa présence (pas encore arrivé) : motif « présence », pas « tire en »
+- sans licence ni date de naissance : pas de lien (homonyme gardé)
+- à la main sur un match : même avertissement
+- tireur retiré ou épreuve par équipes : pas considéré
+- motif fencing : servi en lecture, refusé à l’écriture (addDayUnavailability)
+- battu au tableau, tour pas encore clos : plus d’alerte de tableau (docs/adr/0071 §2)
+
+</details>
+
+<details>
 <summary><code>src/main/engine/commands/refereeing.test.ts</code> — 7 tests</summary>
 
 - fusionne côté moteur sans toucher aux autres réglages de l’épreuve
@@ -4249,7 +4288,7 @@ Unitaires : 838 fichiers, 7200 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - adresse invalide ou avec identifiants : station\_refused, réglage inchangé
 - contenu JSON en base64, nom horodaté, liste blanche de champs
 - **contrat du poste**
-  - 82 opérations (dont 6 du mode Client-Serveur et 6 du poste client), chacune avec son gestionnaire
+  - 83 opérations (dont 6 du mode Client-Serveur et 6 du poste client), chacune avec son gestionnaire
 - **listPlaceSuggestions (docs/adr/0026)**
   - texte nettoyé transmis au port, langue par défaut fr
   - texte trop court : refus du contrat ; poste sans service : indisponible
@@ -8274,12 +8313,13 @@ Unitaires : 838 fichiers, 7200 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/__tests__/DayUnavailabilityPanel.test.ts</code> — 3 tests</summary>
+<summary><code>src/renderer/components/__tests__/DayUnavailabilityPanel.test.ts</code> — 4 tests</summary>
 
 - **presenceText**
   - sans fenêtre : rien
   - arrivée, départ et pause, dans cet ordre
   - départ seul
+  - arbitre qui tire : fenêtre d’indisponibilité, échauffement compris, et motif (docs/adr/0071 §4)
 
 </details>
 
@@ -8821,6 +8861,15 @@ Unitaires : 838 fichiers, 7200 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - **Card**
   - en-tête, corps et pied
   - sans titre ni actions : pas d’en-tête
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/competition/CompetitionColorField.test.tsx</code> — 2 tests</summary>
+
+- **CompetitionColorField**
+  - une pastille par couleur de la palette, la couleur courante marquée
+  - pastille cliquée ou couleur libre : onChange en #RRGGBB majuscules
 
 </details>
 
@@ -11434,11 +11483,12 @@ Unitaires : 838 fichiers, 7200 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/api/competitionUpdate.test.ts</code> — 3 tests</summary>
+<summary><code>src/renderer/api/competitionUpdate.test.ts</code> — 4 tests</summary>
 
 - **persistCompetitionUpdate**
   - rien de changé : aucune commande
   - titre et lieu → updateCompetitionDetails ; réglage modifié seul → updateCompetitionSettings
+  - couleur changée → updateCompetitionDetails (#2683) ; inchangée : rien
   - arme changée : updateCompetitionSettings sans réglages
 
 </details>
@@ -11894,7 +11944,7 @@ Unitaires : 838 fichiers, 7200 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/availability/availability.test.ts</code> — 10 tests</summary>
+<summary><code>src/shared/domain/availability/availability.test.ts</code> — 11 tests</summary>
 
 - **fenêtres \[début, fin\[**
   - bords ouverts : depuis l’ouverture, jusqu’à nouvel ordre ; fenêtre vide ou illisible ignorée
@@ -11902,6 +11952,7 @@ Unitaires : 838 fichiers, 7200 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - premier début libre pendant une durée ; jamais si la fenêtre n’a pas de fin
 - **contrôle d’une fenêtre**
   - motif propre à la ressource
+  - motif fencing : calculé, jamais écrit (docs/adr/0071 §5, 0068 §1)
   - fin après le début, au moins un bord, piste de la salle
 - **présence d’un arbitre**
   - arrivée et départ deviennent deux fenêtres, relues telles quelles
@@ -11915,13 +11966,15 @@ Unitaires : 838 fichiers, 7200 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/availability/refereeSlots.test.ts</code> — 5 tests</summary>
+<summary><code>src/shared/domain/availability/refereeSlots.test.ts</code> — 6 tests</summary>
 
 - **absentForSlot**
   - sans fenêtre : personne d’absent
   - départ avant la fin d’une poule de 7, pas avant celle d’un match
   - pas encore arrivé : absent même pour un match
   - durées de référence du poste : un créneau plus long écarte un départ plus lointain
+- **absenceCausesForSlot (docs/adr/0071 §4)**
+  - écarté par sa poule seule : fencing ; par sa présence aussi : presence
 - **slotOfPools**
   - la plus grande des poules à affecter ; sans poule, un match de tableau
 
@@ -11995,7 +12048,42 @@ Unitaires : 838 fichiers, 7200 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/dayTimeline/dayTimeline.test.ts</code> — 42 tests</summary>
+<summary><code>src/shared/domain/competition/competitionColor.test.ts</code> — 4 tests</summary>
+
+- **normalizeCompetitionColor**
+  - accepte #RRGGBB et le met en majuscules
+  - refuse le reste
+- **pickCompetitionColor**
+  - tire dans la palette, bornes comprises
+  - palette en #RRGGBB valides
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/dayTimeline/dayPeople.test.ts</code> — 12 tests</summary>
+
+- **créneaux d’un tireur (docs/adr/0071 §2)**
+  - poules tirées : sa poule ; sinon tout le tour ; tableau conditionnel tant qu’il peut y être
+  - éliminé : pas de créneau de tableau ; créneau fini : ignoré
+- **tireur commun à deux épreuves : alerte seulement (docs/adr/0071 §3)**
+  - poules qui se chevauchent : alerte certaine, une par personne et paire d’épreuves
+  - repos compris : poules qui se touchent à moins du repos signalées
+  - tableau de l’une, poule de l’autre : alerte non certaine ; éliminé : rien
+  - personnes différentes (licences différentes) : rien
+- **arbitre qui tire (docs/adr/0071 §4)**
+  - poule : 20 min avant jusqu’à la fin, certain ; tableau : conditionnel, sans avance
+  - arbitre sans lien (autre licence) : rien
+  - créneaux qui retirent l’arbitre : poule seulement ; prochain créneau de poule non fini
+- **toujours au tableau (docs/adr/0071 §2)**
+  - battu dans un match décidé : hors du tableau, avant même la clôture du tour
+- **inscriptions de la journée (docs/adr/0071 §1-2)**
+  - épreuve individuelle : tireurs non retirés, poule, encore au tableau ou non
+  - épreuve par équipes : aucune inscription (hors planificateur)
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/dayTimeline/dayTimeline.test.ts</code> — 47 tests</summary>
 
 - **dayTimeline : fin estimée (planificateur recalé, ADR-0067 §3)**
   - épreuve à venir : fin après maintenant, poules puis tableau
@@ -12047,6 +12135,31 @@ Unitaires : 838 fichiers, 7200 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - pistes occupées par arme et créneau, segments fusionnés
   - absences datées : arbitres disponibles réduits sur leur fenêtre ; arme sans arbitre : null
   - bloc commencé sans piste connue : même compte que le planificateur (occupiedBy)
+- **tireur dans deux épreuves, arbitre qui tire (#2701, docs/adr/0071)**
+  - tireur commun : alerte du plan, le plan ne change pas
+  - arbitre qui tire : retiré de la capacité pendant sa poule et 20 min avant (seconde passe)
+  - poule décalée par la seconde passe : créneaux de la première, mêmes heures pour tous
+  - arbitre qui tire au tableau seulement : alerte souple, rien retiré de la capacité
+  - sans tireurs ni arbitres lus : une seule passe, aucune alerte de personne
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/dayTimeline/matchSchedule.test.ts</code> — 10 tests</summary>
+
+- **matchTimesOf : poules (ADR-0070 §1)**
+  - rang parmi les matchs non réglés × durée unitaire, poule n° → bloc n
+  - poule sans bloc (réglée, sans piste) : aucune heure
+- **matchTimesOf : tableau (ADR-0070 §1)**
+  - vagues sur les pistes du bloc, ordre du tableau, exempts et matchs joués exclus
+  - tour commencé sans piste connue : largeur = arbitres occupés ; match en cours sans heure
+  - petite finale avec la finale (bloc T2)
+- **matchScheduleOf : même plan que la fin estimée (ADR-0070 §2)**
+  - premier match de chaque poule au début de son bloc ; jamais avant maintenant
+  - arbitre qui tire : heures lues dans la seconde passe, celle de getDayTimeline (ADR-0071 §4)
+  - épreuve par équipes (hors planificateur) : aucune heure
+  - match d’un tour sans bloc (tableau des places, tour non planifié) : aucune heure
+  - épreuve absente des faits : aucune heure
 
 </details>
 
@@ -12131,6 +12244,20 @@ Unitaires : 838 fichiers, 7200 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - normalise la licence : espaces retirés, majuscules
   - retrouve le tireur par la licence normalisée
   - candidats par nom : nom et prénom, prénom facultatif
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/fencers/personIdentity.test.ts</code> — 7 tests</summary>
+
+- **personIdentity (docs/adr/0071 §1)**
+  - même licence, espaces et casse ignorés : même personne, même si les noms diffèrent
+  - deux licences différentes : personnes différentes, même nom et même date
+  - une licence absente : nom, prénom et date de naissance (accents, casse, espaces ignorés)
+  - tirets et apostrophes ignorés : « Jean-Luc » = « Jean Luc », « D’Artagnan » = « Dartagnan »
+  - sans licence : la date de naissance est exigée des deux côtés (homonymes écartés)
+  - paires par licence ou par nom, vérifiées par la même règle
+  - nom court : initiale du prénom et nom
 
 </details>
 

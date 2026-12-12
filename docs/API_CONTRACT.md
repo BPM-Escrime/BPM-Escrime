@@ -149,6 +149,7 @@ journalisée). Données jointes : `revision_conflict` → `{ revision, missing }
 | `invalid_wave` | rule | Vague invalide |
 | `invalid_title` | rule | Titre invalide |
 | `invalid_date` | rule | Date invalide |
+| `invalid_color` | rule | Couleur invalide (attendu : #RRGGBB) |
 | `invalid_name` | rule | Nom invalide |
 | `not_in_season` | rule | Épreuve hors saison |
 | `unknown_setting` | rule | Réglage inconnu |

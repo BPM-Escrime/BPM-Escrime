@@ -124,6 +124,12 @@ export class CompetitionRepo {
           now,
           id,
         ]);
+      if (updates.color !== undefined)
+        this.sql.run('UPDATE competitions SET color = ?, updated_at = ? WHERE id = ?', [
+          updates.color,
+          now,
+          id,
+        ]);
       if (updates.weapon !== undefined)
         this.sql.run('UPDATE competitions SET weapon = ?, updated_at = ? WHERE id = ?', [
           updates.weapon,
