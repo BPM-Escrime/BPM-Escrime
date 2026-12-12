@@ -120,10 +120,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 33 | 325 |
-| `src/main/` | 214 | 1992 |
+| `src/main/` | 215 | 2000 |
 | `src/renderer/services/` | 13 | 58 |
-| `src/renderer/hooks/` | 56 | 315 |
-| `src/renderer/components/` | 197 | 1274 |
+| `src/renderer/hooks/` | 58 | 319 |
+| `src/renderer/components/` | 197 | 1281 |
 | E2E Playwright (`e2e/`) | 28 | 68 |
 | `src/remote/` | 68 | 523 |
 | `src/renderer/api/` | 10 | 47 |
@@ -137,9 +137,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 120 | 1543 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **875** | **7366** |
+| **Total** | **878** | **7385** |
 
-Unitaires : 847 fichiers, 7298 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 850 fichiers, 7317 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3414,6 +3414,19 @@ Unitaires : 847 fichiers, 7298 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/engine/api/ipcAdapter.clientRefusal.test.ts</code> — 6 tests</summary>
+
+- **adaptateur IPC : fonctions du poste sur un poste client (#2725)**
+  - fonctions du poste à épreuve : jamais relayées (ADR-0029)
+  - poste client connecté : épreuve du serveur → unavailable, avec sa raison
+  - poste client : identifiant inconnu du serveur aussi → competition\_not\_found (ADR-0030)
+  - poste client : serveur injoignable → competition\_not\_found inchangé
+  - poste seul : épreuve absente → competition\_not\_found inchangé
+  - poste client : épreuve présente en local → exécutée
+
+</details>
+
+<details>
 <summary><code>src/main/engine/api/ipcAdapter.test.ts</code> — 2 tests</summary>
 
 - **adaptateur IPC : abonnements relayés (#2727)**
@@ -4919,7 +4932,7 @@ Unitaires : 847 fichiers, 7298 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/menuActions.test.ts</code> — 5 tests</summary>
+<summary><code>src/main/menuActions.test.ts</code> — 7 tests</summary>
 
 - **createMenuActions (#1341)**
   - handleExport relaie le format au renderer
@@ -4927,6 +4940,8 @@ Unitaires : 847 fichiers, 7298 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - « Enregistrer sous » exporte la compétition courante, nom de fichier assaini
   - « Enregistrer sous » propose le dossier de sauvegarde de l’épreuve, sinon celui du poste (ADR-0030)
   - sans compétition courante : export global, nom daté
+  - poste client : épreuve du serveur → indication, ni export ni base locale (#2725)
+  - poste client sans épreuve affichée : base locale enregistrée, comme un poste seul
 
 </details>
 
@@ -6641,6 +6656,15 @@ Unitaires : 847 fichiers, 7298 tests. E2E : 28 fichiers, 68 tests (comptage stat
 ### `src/renderer/hooks/`
 
 <details>
+<summary><code>src/renderer/hooks/clientStationDay.test.tsx</code> — 2 tests</summary>
+
+- **journée multi-épreuves sur un poste client (#2725)**
+  - poste seul : arbitres occupés, absences et heures prévues lus
+  - poste client : aucune lecture de la journée sur la base locale
+
+</details>
+
+<details>
 <summary><code>src/renderer/hooks/competitionView/questState.test.ts</code> — 2 tests</summary>
 
 - **questStateOf (écran du Tour Quest)**
@@ -6885,6 +6909,15 @@ Unitaires : 847 fichiers, 7298 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - sauvegarde en clair : fusion directe, épreuves annoncées
   - archive chiffrée : invite, mot de passe faux puis bon
   - archive du menu : invite ouverte par requestPassword, annulation
+
+</details>
+
+<details>
+<summary><code>src/renderer/hooks/useCompetitionMenu.test.tsx</code> — 2 tests</summary>
+
+- **menu natif : archives .bpf et photos (#2725)**
+  - poste client : indication « poste serveur », aucun appel au contrat
+  - poste seul : refus du contrat affiché, plus d’échec silencieux
 
 </details>
 
@@ -7772,7 +7805,7 @@ Unitaires : 847 fichiers, 7298 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/FencerList.test.tsx</code> — 10 tests</summary>
+<summary><code>src/renderer/components/FencerList.test.tsx</code> — 11 tests</summary>
 
 - **FencerList**
   - affiche les tireurs
@@ -7785,6 +7818,8 @@ Unitaires : 847 fichiers, 7298 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - pas de bouton de scan sans rechargement ni épreuve
   - imprime l'appel affiché avec le titre de l'épreuve et le modèle « Appel » (#2718)
   - feuille d'appel : niveaux par défaut traduits, libellé saisi tel quel (ADR-0043, #2718)
+- **FencerList : archives et photos sur un poste client (#2725)**
+  - poste client : exports .bpf et photos inactifs, réservés au poste serveur
 
 </details>
 
@@ -8527,7 +8562,7 @@ Unitaires : 847 fichiers, 7298 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/app/ClientConnection.test.tsx</code> — 11 tests</summary>
+<summary><code>src/renderer/components/app/ClientConnection.test.tsx</code> — 13 tests</summary>
 
 - **ConnectServerModal (docs/adr/0029)**
   - HTTPS, première fois : empreinte affichée, connexion après confirmation
@@ -8543,6 +8578,9 @@ Unitaires : 847 fichiers, 7298 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - session fermée par le serveur : indicateur posé, écran rechargé
   - useIsClientStation : inconnu (null) avant la réponse, puis suivi des avis
   - useIsClientStation : poste injoignable (requête refusée) → poste seul
+- **isClientStation : action ponctuelle (#2725)**
+  - connecté ou en reconnexion : poste client
+  - déconnecté, réponse vide ou requête refusée : poste seul
 
 </details>
 
@@ -8945,13 +8983,16 @@ Unitaires : 847 fichiers, 7298 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/competition/ExportCenterModal.test.tsx</code> — 3 tests</summary>
+<summary><code>src/renderer/components/competition/ExportCenterModal.test.tsx</code> — 5 tests</summary>
 
 - **centre d’export : poules (docs/adr/0064)**
   - un seul bouton « Imprimer » ouvre la boîte des feuilles ; aucune entrée PDF
 - **centre d’export : poste client (#2721)**
   - poste seul : GREG publie, formulaire FTP présent
   - poste client : GREG inactif avec sa raison, pas de formulaire FTP
+- **centre d’export : .bpm de l’épreuve sur un poste client (#2725)**
+  - poste seul : .bpm enregistré
+  - poste client : .bpm inactif, réservé au poste serveur
 
 </details>
 
@@ -9164,7 +9205,7 @@ Unitaires : 847 fichiers, 7298 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/formula/FormulaEditor.test.tsx</code> — 34 tests</summary>
+<summary><code>src/renderer/components/formula/FormulaEditor.test.tsx</code> — 36 tests</summary>
 
 - **FormulaEditor (formule v2)**
   - frise : appel, poules, tableau, classement ; pas de « + Classement »
@@ -9203,6 +9244,8 @@ Unitaires : 847 fichiers, 7298 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - aucun filtre par défaut ; critères cochés dans l’ordre canonique (réglage expert)
   - tout décocher retire le réglage
   - niveau simple : pas de filtres du classement
+  - niveau simple, épreuve mixte : le filtre sexe seul, sans rallumer le mode expert
+  - niveau simple, épreuve non mixte : pas de filtre sexe
 - **FormulaEditor : aide intégrée (#2013 F5)**
   - un « ? » par phase affichée, vers la section de sa brique
   - tableau arrêté : la section du tableau arrêté
