@@ -542,7 +542,8 @@
     "docType": {
       "pool": "Poules",
       "tableau": "Tableau",
-      "ranking": "Classement"
+      "ranking": "Classement",
+      "appel": "Appel"
     },
     "customTitle": "Titre personnalisé",
     "customTitlePlaceholder": "Laisser vide pour le titre automatique",
@@ -562,7 +563,8 @@
       "cards": "Cartons",
       "match-cards": "Fiches de matchs",
       "ranking-table": "Tableau du classement",
-      "footer": "Pied de page"
+      "footer": "Pied de page",
+      "appel-table": "Liste des tireurs"
     },
     "reset": "Réinitialiser",
     "exportJson": "Exporter JSON",
@@ -1706,6 +1708,8 @@
     "reset_order": "↺ Réinitialiser l'ordre",
     "export_menu": "Exporter ▾",
     "export_pdf_appel": "Exporter PDF (appel)",
+    "print_appel": "Imprimer",
+    "print_appel_title": "Imprimer la liste d'appel affichée (modèle « Appel »)",
     "export_txt": "Exporter TXT",
     "export_fff": "Exporter FFF",
     "export_bpf": "Exporter tireurs + photos (.bpf)",

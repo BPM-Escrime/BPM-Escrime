@@ -542,7 +542,8 @@
     "docType": {
       "pool": "Gironi",
       "tableau": "Tabellone",
-      "ranking": "Classifica"
+      "ranking": "Classifica",
+      "appel": "Appello"
     },
     "customTitle": "Titolo personalizzato",
     "customTitlePlaceholder": "Lascia vuoto per il titolo automatico",
@@ -562,7 +563,8 @@
       "cards": "Cartellini",
       "match-cards": "Schede degli incontri",
       "ranking-table": "Tabella della classifica",
-      "footer": "Piè di pagina"
+      "footer": "Piè di pagina",
+      "appel-table": "Elenco degli schermidori"
     },
     "reset": "Reimposta",
     "exportJson": "Esporta JSON",
@@ -1706,6 +1708,8 @@
     "reset_order": "↺ Reimposta l'ordine",
     "export_menu": "Esporta ▾",
     "export_pdf_appel": "Esporta PDF (appello)",
+    "print_appel": "Stampa",
+    "print_appel_title": "Stampa l'appello visualizzato (modello «Appello»)",
     "export_txt": "Esporta TXT",
     "export_fff": "Esporta FFF",
     "export_bpf": "Esporta schermidori + foto (.bpf)",

@@ -170,7 +170,8 @@
     "docType": {
       "pool": "Gruppen",
       "ranking": "Rangliste",
-      "tableau": "Direktausscheidungen"
+      "tableau": "Direktausscheidungen",
+      "appel": "Eincheck"
     },
     "elements": {
       "competition-name": "Wettkampfname",
@@ -183,7 +184,8 @@
       "meta-chips": "Info-Chips",
       "pending-matches": "Ausstehende Kämpfe",
       "ranking-table": "Rangtabelle",
-      "score-grid": "Punkteraster"
+      "score-grid": "Punkteraster",
+      "appel-table": "Fechterliste"
     },
     "exportJson": "JSON exportieren",
     "importError": "Ungültige JSON-Datei",
@@ -1706,6 +1708,8 @@
     "reset_order": "↺ Reihenfolge zurücksetzen",
     "export_menu": "Exportieren ▾",
     "export_pdf_appel": "PDF exportieren (Appell)",
+    "print_appel": "Drucken",
+    "print_appel_title": "Angezeigte Anwesenheitsliste drucken (Vorlage „Eincheck“)",
     "export_txt": "TXT exportieren",
     "export_fff": "FFF exportieren",
     "export_bpf": "Fechter + Fotos exportieren (.bpf)",
