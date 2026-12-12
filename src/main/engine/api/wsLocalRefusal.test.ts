@@ -47,7 +47,8 @@ describe('opérations du poste : pas d’outil MCP', () => {
     // Exceptions décidées par ADR, en lecture :
     // - listFormulaTemplates : modèles de formule, ni secret ni effet externe (docs/adr/0033)
     // - getMatchDurations : durées de match agrégées, sans donnée personnelle (docs/adr/0035)
-    // - getDayTimeline : état temporel de la journée, sans donnée personnelle (docs/adr/0067)
+    // - getDayTimeline : état temporel de la journée ; seule donnée personnelle, le nom court
+    //   d'un tireur commun ou d'un arbitre qui tire dans les alertes du plan (docs/adr/0067, 0071)
     // - listDayUnavailabilities : indisponibilités datées de la journée (docs/adr/0068)
     const READ_EXCEPTIONS = [
       'getMatchDurations',

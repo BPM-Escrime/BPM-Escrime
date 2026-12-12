@@ -1,7 +1,9 @@
 # ADR-0069 — Vue « Plan » de l'onglet Salle : plan de la journée dans `getDayTimeline`, charge des arbitres par arme, repos réglable
 
 - **Statut** : Acceptée (merge de la PR #2713 de #1958, 2026-12-12). Principes validés par le
-  mainteneur le 2026-12-12 (réponses ci-dessous), avant le code
+  mainteneur le 2026-12-12 (réponses ci-dessous), avant le code.
+  _(Amendé le 2026-12-12, validé par le mainteneur avant le code de #2701 : deux alertes de plus,
+  §2 ; la charge des arbitres déduit aussi les créneaux de poule des arbitres qui tirent, §3 — [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md).)_
 - **Date** : 2026-12-12
 - **Tickets** : #1958 (lots 2 et 3, partie écran) ; s'appuie sur
   l'[ADR-0067](0067-onglet-salle-etat-temporel-journee.md) (onglet Salle, `getDayTimeline`,
@@ -51,7 +53,10 @@
 end, fixed }`, instants ISO ; les blocs réglés (durée nulle, dans le passé) ne sont pas servis ;
   - `events[]` : `{ competitionId, start, poolsEnd, tableauStart, finalAt, end }`, ISO ou null ;
   - `alerts[]` : `{ type: 'referees_short', competitionId, blockId, weapon, needed, available,
-from, to }` ou `{ type: 'no_strip', competitionId, blockId }` ;
+from, to }` ou `{ type: 'no_strip', competitionId, blockId }` ; depuis l'amendement du
+    2026-12-12 ([ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md) §3-4), aussi `{ type: 'fencer_overlap', competitionId,
+otherCompetitionId, blockId, otherBlockId, name, certain, at }` et `{ type: 'referee_fencing',
+competitionId, blockId, name, certain, at }` ;
   - `refereeLoad[]` (§3).
 - Champ ajouté, rien de retiré ni de renommé : `getDayTimeline` garde son nom, sa permission
   `station:admin` et son outil MCP en lecture `get_day_timeline`, qui sert aussi le plan à

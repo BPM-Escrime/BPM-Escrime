@@ -638,6 +638,21 @@ describe('tireur dans deux épreuves, arbitre qui tire (#2701, docs/adr/0071)', 
     expect(withRef.plan.refereeLoad.some(l => l.available === 1)).toBe(true);
   });
 
+  it('arbitre qui tire au tableau seulement : alerte souple, rien retiré de la capacité', () => {
+    const one = [facts({ id: 'm17', pools: false })];
+    const referee = { id: 'r1', weapons: ['E'], ...roux };
+    const base = { referees: { E: 2 }, entries: [entries[1]] };
+    const without = dayPlanOf(day(one, base));
+    const withRef = dayPlanOf(day(one, { ...base, refereePeople: [referee] }));
+    expect(withRef.fencing.length).toBeGreaterThan(0);
+    expect(withRef.fencing.every(f => !f.certain)).toBe(true);
+    expect(withRef.plan.blocks).toEqual(without.plan.blocks);
+    expect(withRef.plan.refereeLoad).toEqual(without.plan.refereeLoad);
+    expect(withRef.plan.alerts).toContainEqual(
+      expect.objectContaining({ type: 'referee_fencing', certain: false })
+    );
+  });
+
   it('sans tireurs ni arbitres lus : une seule passe, aucune alerte de personne', () => {
     const { plan, fencing } = dayPlanOf(day(two));
     expect(fencing).toEqual([]);

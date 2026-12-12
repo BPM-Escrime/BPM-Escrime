@@ -28,8 +28,8 @@
   - sinon (au moins une licence absente) : même nom, même prénom (casse, accents et espaces
     ignorés) **et** même date de naissance, les trois connus des deux côtés.
 - **Arbitre qui tire** : lien automatique par la même règle, entre l'arbitre de la journée et les
-  tireurs des épreuves de la journée. La date de naissance de l'arbitre est celle d'une de ses
-  fiches d'épreuve liées (l'arbitre de la journée n'en a pas) ; sans licence ni date de naissance,
+  tireurs des épreuves de la journée. Aucune date de naissance n'est enregistrée pour un arbitre
+  (ni de journée, ni d'épreuve) : en pratique, le lien passe par la **licence** ; sans licence,
   pas de lien (prudence : un homonyme ne retire pas un arbitre).
 - Pas de schéma, pas de saisie, pas de migration.
 - Tireurs considérés : ceux d'une épreuve individuelle de la journée, non retirés (abandon,
@@ -78,6 +78,15 @@
   du DT et l'outil MCP local `get_day_timeline`, qui lisent déjà les tireurs (`list_fencers`).
   Jamais sur le réseau (`station:admin`, ADR-0022).
 
+### 6. Amendements des ADR acceptées (validés par le mainteneur le 2026-12-12, avant le code)
+
+- [ADR-0067](0067-onglet-salle-etat-temporel-journee.md) §2 : nom court dans les deux alertes,
+  aussi pour l'outil MCP local `get_day_timeline` ; Conséquences : une ou deux passes du
+  planificateur par lecture.
+- [ADR-0068](0068-indisponibilites-datees-journee.md) §1 : motif `fencing`, lecture seule.
+- [ADR-0069](0069-vue-plan-salle-journee.md) §2 : alertes `fencer_overlap` et `referee_fencing`.
+- [ADR-0070](0070-heure-prevue-par-match.md) §2 (en revue) : texte aligné sur les deux passes.
+
 ## Conséquences
 
 - Les heures estimées tiennent compte des arbitres qui tirent ; les fins estimées peuvent reculer.
@@ -91,6 +100,9 @@
 3. Tireur commun à deux épreuves : alerte seulement, le plan ne change pas.
 4. Arbitre qui tire : indisponible pendant sa poule (sa poule si tirée, sinon tout le tour) et
    20 min avant, dur ; au tableau, alerte souple tant qu'il est qualifié.
+5. Amendements (après le premier contrôle ADR) : nom court autorisé dans les deux alertes, MCP
+   local compris (ADR-0067) ; deux passes du planificateur (ADR-0067, ADR-0070) ; motif `fencing`
+   (ADR-0068) et deux alertes (ADR-0069).
 
 ## Alternatives écartées
 

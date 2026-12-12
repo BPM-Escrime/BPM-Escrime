@@ -13,6 +13,7 @@ import type { CommandContext } from './context';
 import { invoke } from '../api/engine';
 import { generatePools } from './sport';
 import { getDayTimeline } from './dayTimeline';
+import { readSession } from './sessionView';
 import { assignPoolReferee, assignPoolReferees } from './refereeing';
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
@@ -168,5 +169,41 @@ d('tireur dans deux épreuves, arbitre qui tire (docs/adr/0071)', () => {
     db.eventDays.syncCompetition(m17.id);
     const { plan } = await call<DayTimeline>('getDayTimeline', { dayId: day.id });
     expect(plan.alerts.filter(a => a.type === 'referee_fencing')).toEqual([]);
+  });
+
+  it('à la main sur un match : même avertissement', () => {
+    const { m15, rouxInComp } = setup();
+    const session = readSession(ctx, m15.id) as {
+      pools: Array<{ matches: Array<{ id: string }> }>;
+    };
+    const matchId = session.pools[0].matches[0].id;
+    const out = assignPoolReferee(ctx, m15.id, { matchId, refereeId: rouxInComp, dryRun: true });
+    expect(out.warnings).toContainEqual(expect.stringMatching(/tire en Épée M17 à \d{2}:\d{2}\)$/));
+  });
+
+  it('tireur retiré ou épreuve par équipes : pas considéré', async () => {
+    const { day, m17 } = setup();
+    const roux = db.getFencersByCompetition(m17.id).find(f => f.license === 'L1')!;
+    db.updateFencer(roux.id, { status: FencerStatus.ABANDONED } as never);
+    let plan = (await call<DayTimeline>('getDayTimeline', { dayId: day.id })).plan;
+    expect(plan.alerts.filter(a => a.type === 'referee_fencing')).toEqual([]);
+    db.updateFencer(roux.id, { status: FencerStatus.CHECKED_IN } as never);
+    db.updateCompetition(m17.id, { isTeamEvent: true } as never);
+    plan = (await call<DayTimeline>('getDayTimeline', { dayId: day.id })).plan;
+    expect(plan.alerts.filter(a => a.type === 'referee_fencing')).toEqual([]);
+  });
+
+  it('motif fencing : servi en lecture, refusé à l’écriture (addDayUnavailability)', async () => {
+    const { day, roux } = setup();
+    await expect(
+      call('addDayUnavailability', {
+        dayId: day.id,
+        resource: 'referee',
+        dayRefereeId: roux.id,
+        start: null,
+        end: null,
+        reason: 'fencing',
+      })
+    ).rejects.toMatchObject({ code: 'invalid_input' });
   });
 });

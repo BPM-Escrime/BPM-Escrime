@@ -219,36 +219,25 @@ function readDayFacts(ctx: CommandContext, day: StoredDay, now: number) {
     durations,
     restMs: minutesToMs(restMinutes),
     entries,
-    refereePeople: refereePeopleOf(ctx, day, stored),
+    refereePeople: refereePeopleOf(stored),
     now,
   };
   return { rows, facts, activity, windows, restMinutes, dayFacts };
 }
 
 /**
- * Arbitres de la journée vus comme personnes (docs/adr/0071 §1) : licence et nom de l'arbitre de
- * la journée, date de naissance d'une de ses fiches d'épreuve liées (l'arbitre de journée n'en a pas)
+ * Arbitres de la journée vus comme personnes (docs/adr/0071 §1) : licence et nom ; aucune date de
+ * naissance n'est enregistrée pour un arbitre, le lien passe donc par la licence
  */
 function refereePeopleOf(
-  ctx: CommandContext,
-  day: StoredDay,
   stored: ReturnType<DatabaseManager['eventDays']['listReferees']>
 ): DayRefereePerson[] {
-  const birth = new Map<string, string>();
-  const links = ctx.db.eventDays.getLinks({ dayId: day.id });
-  for (const id of day.competitionIds)
-    for (const r of ctx.db.getRefereesByCompetition(id)) {
-      const dayRefereeId = links[r.id];
-      const day = isoDay(r.birthDate);
-      if (dayRefereeId && day && !birth.has(dayRefereeId)) birth.set(dayRefereeId, day);
-    }
   return stored.map(r => ({
     id: r.id,
     weapons: r.weapons ?? [],
     license: r.license,
     lastName: r.lastName,
     firstName: r.firstName,
-    birthDate: birth.get(r.id),
   }));
 }
 
