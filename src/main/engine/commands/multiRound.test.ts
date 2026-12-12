@@ -436,13 +436,22 @@ d('classement de clôture du tour 2 par cumul des tours (#2735, ADR-0036)', () =
     expect(final).toHaveLength(12);
   });
 
-  it('rejeu (rebuildCompetitionState) : le classement cumulé est conservé', async () => {
+  it('rejeu (rebuildCompetitionState) : score faussé hors commande, classement cumulé recalculé', async () => {
     const { comp, overall } = await twoPlayed('cumulative');
-    await call('rebuildCompetitionState', { competitionId: comp.id });
+    const state = db.getSessionState(comp.id) as any;
+    const m = state.pools[0].matches[0];
+    const [a, b] = [m.scoreA, m.scoreB];
+    // Score inversé hors commande, classement de la session mis au tour seul
+    m.scoreA = { ...b };
+    m.scoreB = { ...a };
+    state.overallRanking = computeOverallRankingFor(state.pools as Pool[], false);
+    db.saveSessionState(comp.id, state);
+    const r = await call('rebuildCompetitionState', { competitionId: comp.id });
+    expect(r.repaired.map((x: { kind: string }) => x.kind)).toContain('pool_result');
     const order = db.getFencersByCompetition(comp.id).map(x => x.id);
     const after = [...(session(comp.id).overallRanking as PoolRanking[])]
-      .sort((a, b) => a.rank - b.rank || order.indexOf(a.fencer.id) - order.indexOf(b.fencer.id))
-      .map(r => r.fencer.id);
+      .sort((x, y) => x.rank - y.rank || order.indexOf(x.fencer.id) - order.indexOf(y.fencer.id))
+      .map(x => x.fencer.id);
     expect(after).toEqual(overall);
   });
 

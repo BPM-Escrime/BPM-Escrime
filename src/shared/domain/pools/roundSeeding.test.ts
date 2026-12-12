@@ -298,17 +298,16 @@ describe('classement par cumul : règles et cas limites (#2735, ADR-0036)', () =
   });
 
   it('trois tours, tour 2 classé par cumul : ses éliminés rangés sur le cumul, derrière le tour 3', () => {
-    // Tour 2 : B 1er du tour seul, A 1er du cumul ; C éliminé au tour 2 ; tour 3 : A et B
-    const t3 = round('t3', [row('B', 1, 1, 1, 5, 1), row('A', 2, 0, 1, 1, 5)]);
+    // Tour 2 : B, C, A au tour seul ; A, B, C au cumul ; A et C éliminés au tour 2 ; tour 3 : B
+    const t3 = round('t3', [row('B', 1, 1, 1, 5, 1)]);
+    const r = (f: ReturnType<typeof three>) =>
+      overallPoolRanking({ formula: f, current: t3, history: [r1, r2], isLaserSabre: false }).map(
+        x => x.fencer.id
+      );
+    // Éliminés du tour 2 dans l'ordre de clôture de leur tour : cumul (A, C), sinon tour seul (C, A)
+    expect(r(three({ 'pool-1': { ranking: 'cumulative' } }))).toEqual(['B', 'A', 'C']);
+    expect(r(three({}))).toEqual(['B', 'C', 'A']);
     const f = three({ 'pool-1': { ranking: 'cumulative' } });
-    const r = overallPoolRanking({
-      formula: f,
-      current: t3,
-      history: [r1, r2],
-      isLaserSabre: false,
-    });
-    // Tour 3 seul : B puis A ; puis C, éliminé au tour 2, au rang de clôture de son tour
-    expect(r.map(x => x.fencer.id)).toEqual(['B', 'A', 'C']);
     // Clôture du tour 2 sur le cumul : A, B, C (tour seul : B, C, A)
     expect(
       closingRanking({ formula: f, round: 1, pools: r2, before: [r1], isLaserSabre: false }).map(
