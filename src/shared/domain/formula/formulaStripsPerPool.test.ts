@@ -9,6 +9,7 @@ import { formulaOf, stripsPerPoolOfRound, type FormulaV2, type PoolRoundPhase } 
 import { applyOperationsV2, formulaV2Issues, type FormulaScope } from './formulaV2Operations';
 import { operationsBetweenV2 } from './formulaV2Diff';
 import { startedProgress } from './formulaRemarks';
+import { templateIssues, templateToSettings, type FormulaTemplate } from './formulaTemplate';
 
 let n = 0;
 const id = () => `id-${++n}`;
@@ -70,5 +71,29 @@ describe('S6 : pistes par poule d’un tour tiré verrouillées (ADR-0041 amend�
     expect(lock(withPool(was, { stripsPerPool: 2 }), was)).toHaveLength(1);
     expect(lock(withPool(was, { stripsPerPool: 2 }), was, startedProgress([]))).toHaveLength(0);
     expect(lock(was, was)).toHaveLength(0);
+  });
+});
+
+describe('modèle de formule à poules dédoublées (docs/adr/0072 §9)', () => {
+  const template = (formula: FormulaV2): FormulaTemplate => ({
+    id: 'perso-dedoublee',
+    source: 'personal',
+    name: 'Poules de 8 sur 2 pistes',
+    applies: { weapons: [Weapon.EPEE] },
+    body: { kind: 'formula', formula },
+  });
+
+  it('enregistré et appliqué : stripsPerPool gardé', () => {
+    const f = withPool(base(), { stripsPerPool: 2, sizeMin: 6, sizeMax: 8 });
+    expect(templateIssues(template(f))).toEqual([]);
+    const applied = templateToSettings(template(f), Weapon.EPEE, settings);
+    const pool = applied.formula!.phases.find((p): p is PoolRoundPhase => p.kind === 'pool')!;
+    expect(pool.stripsPerPool).toBe(2);
+    expect(stripsPerPoolOfRound({ ...settings, ...applied } as CompetitionSettings, 1)).toBe(2);
+  });
+
+  it('vagues et poule dédoublée : modèle refusé', () => {
+    const f = withPool(base(), { stripsPerPool: 2, sizeMin: 6, sizeMax: 8, boutOrder: 'waves' });
+    expect(templateIssues(template(f)).length).toBeGreaterThan(0);
   });
 });

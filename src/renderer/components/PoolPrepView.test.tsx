@@ -330,7 +330,12 @@ describe('PoolPrepView — arbitres de la préparation (docs/adr/0053)', () => {
   ];
 
   const setup = (
-    over: { call?: ReturnType<typeof vi.fn>; initial?: Pool[]; competitionId?: string | null } = {}
+    over: {
+      call?: ReturnType<typeof vi.fn>;
+      initial?: Pool[];
+      competitionId?: string | null;
+      stripsPerPool?: number;
+    } = {}
   ) => {
     const query = vi.fn(async () => referees);
     const call = over.call ?? vi.fn();
@@ -346,6 +351,7 @@ describe('PoolPrepView — arbitres de la préparation (docs/adr/0053)', () => {
             maxScore={5}
             onPoolsConfirm={vi.fn()}
             onDraftChange={onDraft}
+            stripsPerPool={over.stripsPerPool}
           />
         </BpmClientProvider>
       </TranslationProvider>
@@ -565,6 +571,24 @@ describe('PoolPrepView — arbitres de la préparation (docs/adr/0053)', () => {
     );
     const sent = call.mock.calls[0][1] as { composition: Array<{ number: number }> };
     expect(sent.composition[0].number).toBe(1);
+  });
+
+  it('poule dédoublée : pistes envoyées, un arbitre par piste dans l’ordre (docs/adr/0072 §5)', async () => {
+    const call = vi.fn(async (..._args: unknown[]) => ({
+      dryRun: true,
+      assignments: [
+        { poolNumber: 1, referee: 'Prenomrb Arbrb', refereeId: 'rb' },
+        { poolNumber: 1, referee: 'Prenomra Arbra', refereeId: 'ra' },
+      ],
+      unassigned: [],
+      warnings: [],
+    }));
+    const { lastReferees, query } = setup({ call, stripsPerPool: 2 });
+    await waitFor(() => expect(query).toHaveBeenCalled());
+    fireEvent.click(screen.getByRole('button', { name: 'Proposer les arbitres' }));
+    await waitFor(() => expect(lastReferees()).toEqual(['rb', 'ra']));
+    const sent = call.mock.calls[0][1] as { composition: Array<{ strips?: number[] }> };
+    expect(sent.composition[0].strips).toEqual([1, 2]);
   });
 
   it('les arbitres déjà choisis partent dans la composition de la proposition', async () => {

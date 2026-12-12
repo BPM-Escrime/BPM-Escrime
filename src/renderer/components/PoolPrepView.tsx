@@ -657,16 +657,22 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
     try {
       const out = await client.call('assignReferees', {
         competitionId,
-        composition: poolComposition(pools),
+        // Pistes des poules dédoublées comprises : un créneau par piste (docs/adr/0072 §5)
+        composition: poolComposition(prepStrips.launched()),
         dryRun: true,
       });
-      const byNumber = new Map(out.assignments.map(a => [a.poolNumber, a.refereeId]));
+      // Un arbitre par poule, ou un par piste d'une poule dédoublée, dans l'ordre des pistes
+      const byNumber = new Map<number, string[]>();
+      for (const a of out.assignments)
+        byNumber.set(a.poolNumber, [...(byNumber.get(a.poolNumber) ?? []), a.refereeId]);
       let applied = 0;
       const next = pools.map(p => {
-        const referee = competitionReferees.find(r => r.id === byNumber.get(p.number));
-        if (!referee || p.referees?.length) return p;
+        const chosen = (byNumber.get(p.number) ?? []).flatMap(id =>
+          competitionReferees.filter(r => r.id === id)
+        );
+        if (chosen.length === 0 || p.referees?.length) return p;
         applied++;
-        return { ...p, referees: [referee] };
+        return { ...p, referees: chosen };
       });
       if (applied > 0) {
         saveToHistory();
