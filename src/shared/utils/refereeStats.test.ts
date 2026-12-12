@@ -3,6 +3,7 @@ import {
   computeRefereeMatchStats,
   propagatePoolReferee,
   getRefereePresence,
+  poolMatchesWithReferee,
   TableauMatchLike,
 } from './refereeStats';
 import { Match, MatchStatus, Referee } from '../types';
@@ -131,5 +132,22 @@ describe('propagatePoolReferee (#977)', () => {
     const { matches, changes } = propagatePoolReferee([m('1', 'A'), m('2', 'X')], 'A', undefined);
     expect(matches.map(x => x.referee?.id)).toEqual([undefined, 'X']);
     expect(changes).toEqual([{ matchId: '1', refereeId: null }]);
+  });
+});
+
+describe('poolMatchesWithReferee – poule dédoublée (docs/adr/0072 §5)', () => {
+  it('repli sur l’arbitre de la série du match', () => {
+    const ra = { id: 'ra' } as Referee;
+    const rb = { id: 'rb' } as Referee;
+    const matches = [
+      { id: 'm1', strip: 4 },
+      { id: 'm2', strip: 5 },
+    ] as unknown as Match[];
+    const out = poolMatchesWithReferee({ matches, referees: [ra, rb], strips: [4, 5] });
+    expect(out.map(m => m.referee?.id)).toEqual(['ra', 'rb']);
+    // Poule ordinaire : l'arbitre principal
+    expect(poolMatchesWithReferee({ matches, referees: [ra, rb] }).map(m => m.referee?.id)).toEqual(
+      ['ra', 'ra']
+    );
   });
 });

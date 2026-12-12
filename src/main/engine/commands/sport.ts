@@ -106,6 +106,7 @@ import { isPoolRoundFinished, poolWavesOf } from '../../../shared/domain/pools/w
 import {
   phaseSettings,
   isWavesRound,
+  stripsPerPoolOfRound,
   poolBoutOrderOfRound,
   poolDistributionOfRound,
   tableauQualificationOf,
@@ -126,17 +127,15 @@ import {
   closedStagesOf,
   currentTableauPhase,
   readDrawSession,
-  sessionLaterIds,
   sessionPoolOrder,
   sessionTableauEntries,
 } from './directEntries';
-import { originFinalRanking, splitHistoryOf } from '../../../shared/domain/formula/splitPlan';
-import { finalRanking } from '../../../shared/domain/ranking/finalRanking';
 import {
   seedRankingForNextRound,
   tableauStagesOf,
 } from '../../../shared/domain/tableau/tableauStage';
 import type { PoolSeparation } from '../../../shared/domain/pools/poolDraw';
+import { drawPoolStrips, isSplitPool } from '../../../shared/domain/pools/splitPool';
 import type { PoolPreparation } from '../../../shared/api/events';
 import { launchPreparation, poolPrepParamsOf } from './poolSeparation';
 import {
@@ -407,7 +406,18 @@ export function generatePools(
       throw new CommandError('not_enough_fencers', (e as Error).message);
     }
     const strips = resolveSetting(ctx, 'stripCount', { competitionId });
-    if (strips > 0) pools.forEach((p, i) => (p.strip = (i % strips) + 1));
+    // Poule dédoublée (docs/adr/0072 §1) : N pistes consécutives par poule, poule après poule
+    pools = drawPoolStrips(
+      pools,
+      wavesRound ? 1 : stripsPerPoolOfRound(comp.settings, round),
+      strips
+    );
+  }
+  if (isWavesRound(comp.settings, round) && pools.some(isSplitPool)) {
+    throw new CommandError(
+      'invalid_composition',
+      'Composition refusée : une poule en vagues reste sur une piste (docs/adr/0072)'
+    );
   }
   // Réglages enregistrés avec les poules (docs/adr/0066)
   const preparation = launchPreparation(options, comp.settings, round, { min, max, pools });
@@ -421,6 +431,7 @@ export function generatePools(
     pools: pools.map(p => ({
       number: p.number,
       strip: p.strip ?? null,
+      ...(isSplitPool(p) ? { strips: [...p.strips!] } : {}),
       fencers: p.fencers.map(f => ({ ...fencerRef(f)!, ranking: f.ranking ?? null })),
       matchCount: p.matches.length,
     })),
@@ -444,6 +455,7 @@ export function generatePools(
             fencerA: m.fencerA,
             fencerB: m.fencerB,
             maxScore: m.maxScore,
+            ...(m.strip !== undefined ? { strip: m.strip } : {}),
           },
           pool.id
         );
@@ -494,6 +506,8 @@ export function generatePools(
             poolId: p.id,
             number: p.number,
             strip: p.strip ?? null,
+            // Poule dédoublée (docs/adr/0072 §3) : champ facultatif ; absent = [strip]
+            ...(isSplitPool(p) ? { strips: [...p.strips!] } : {}),
             fencerIds: p.fencers.map(f => f.id),
             matches: p.matches.map(m => ({
               matchId: m.id,
@@ -1449,50 +1463,4 @@ export const tableauCompletedEvent = (group: string | null) => ({
 
 // ─── Résultats ──────────────────────────────────────────────────────────────
 
-/**
- * Données de résultats d'une épreuve (export). Tableaux séparés (docs/adr/0024) : matchs de
- * tous les tableaux, classements finaux des groupes à la suite (ordre des groupes).
- */
-export function resultsData(ctx: CommandContext, competitionId: string) {
-  const comp = getCompetitionOrThrow(ctx, competitionId);
-  const session = readSession(ctx, competitionId);
-  const fencers: Fencer[] = ctx.db.getFencersByCompetition(competitionId);
-  const slots = [...tableauSlots(comp, session)].sort((a, b) =>
-    (a.group ?? '').localeCompare(b.group ?? '')
-  );
-  // Classement final de l'origine (ADR-0039 ; Q5 d'ADR-0037) : sans les tireurs partis dans
-  // une branche, éliminés du tableau arrêté avant ceux des poules ; inchangé sinon
-  const origin = originFinalRanking(
-    Array.isArray(session.overallRanking) ? (session.overallRanking as PoolRanking[]) : [],
-    tableauStagesOf(session.stageHistory),
-    splitHistoryOf(session.splitHistory),
-    sessionLaterIds(comp, session, fencers)
-  );
-  const finalResults = slots.flatMap(
-    s => s.finalResults as unknown as Array<{ rank: number; fencer: Fencer; eliminatedAt: string }>
-  );
-  const live = new Map(fencers.map(f => [f.id, f]));
-  return {
-    competition: { ...comp, fencers, referees: ctx.db.getRefereesByCompetition(competitionId) },
-    pools: sessionPools(session),
-    overallRanking: origin.ranking,
-    tableauMatches: slots.flatMap(s => s.matches),
-    // Tableaux de classement (« toutes les places ») : suites du XML (docs/adr/0046)
-    consolationBrackets: slots.flatMap(s => s.brackets),
-    finalResults,
-    // Classement final complet, règle unique avec l'écran (docs/adr/0043, F4d) : le tableau, puis
-    // les non-qualifiés dans l'ordre des poules ; un exclu au bas sans rang, les autres renumérotés
-    finalRanking: finalRanking({
-      finalResults,
-      poolRanking: origin.ranking,
-      stageEliminatedAt: origin.eliminatedAt,
-      // Statut courant du tireur (exclusion après le calcul du classement)
-      refresh: f => {
-        const l = live.get(f.id);
-        return l ? { ...f, status: l.status, exclusionReason: l.exclusionReason } : f;
-      },
-    }),
-    fencers,
-    referees: ctx.db.getRefereesByCompetition(competitionId),
-  };
-}
+export { resultsData } from './resultsData';

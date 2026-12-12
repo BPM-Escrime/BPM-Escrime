@@ -7,6 +7,7 @@
 import { allPoolsFileName, pdfFileName } from './fileNames';
 import { Pool, Match, MatchStatus, Fencer } from '../../types';
 import { calculateFencerQuestStats } from '../../domain/pools/questPoints';
+import { isSplitPool, stripsLabel } from '../../domain/pools/splitPool';
 import type { PdfTemplate } from '../../types/pdfTemplate.types';
 import { templateColumns, templateColumnWidths } from '../../types/pdfTemplate.types';
 import {
@@ -41,6 +42,13 @@ export interface PoolExportOptions {
   stripQrUrl?: string; // saisie distante active : URL arbitre de la piste de la poule
   stripQrDataUrl?: string; // QR de stripQrUrl, généré par buildPoolExportHTML
   stripNumber?: number;
+  /**
+   * Poule dédoublée (docs/adr/0072 §7) : chacune de ses pistes, avec l'URL arbitre de son arène
+   * (saisie distante active) ; un QR par piste en tête
+   */
+  stripUrls?: Array<{ strip: number; url?: string }>;
+  /** QR de chaque piste de `stripUrls`, générés par buildPoolExportHTML */
+  stripQrList?: Array<{ strip: number; dataUrl?: string }>;
   /** Coins OCR (position fixe) ; false dans les dossiers multi-sections, sinon répétés sur chaque page (#1712) */
   ocrMarks?: boolean;
 }
@@ -315,6 +323,11 @@ export function generatePoolHTML(
     .join('');
 
   const matchIndexById = new Map(matches.map((m, i) => [m.id, i + 1]));
+  // Poule dédoublée : piste de chaque match (docs/adr/0072 §7)
+  const stripTag = (m: { strip?: number }) =>
+    isSplitPool(pool) && m.strip != null
+      ? `<span class="match-strip">${pdfT('strip', 'Piste')} ${m.strip}</span> `
+      : '';
   const pending = matches.filter(m => m.status !== MatchStatus.FINISHED);
   const pendingSection =
     pending.length === 0
@@ -327,7 +340,7 @@ export function generatePoolHTML(
           const idx = matchIndexById.get(m.id) ?? 0;
           const rA = rankMap.get(m.fencerA?.id ?? '')?.rank ?? '?';
           const rB = rankMap.get(m.fencerB?.id ?? '')?.rank ?? '?';
-          return `<div class="match-item match-pending">${idx}. (${rA}) ${m.fencerA?.lastName ?? '?'} — (${rB}) ${m.fencerB?.lastName ?? '?'}</div>`;
+          return `<div class="match-item match-pending">${idx}. ${stripTag(m)}(${rA}) ${m.fencerA?.lastName ?? '?'} — (${rB}) ${m.fencerB?.lastName ?? '?'}</div>`;
         })
         .join('')}
     </div>`;
@@ -344,7 +357,7 @@ export function generatePoolHTML(
           const idx = matchIndexById.get(m.id) ?? 0;
           const sA = m.scoreA?.isVictory ? `V${m.scoreA.value}` : `${m.scoreA?.value ?? 0}`;
           const sB = m.scoreB?.isVictory ? `V${m.scoreB.value}` : `${m.scoreB?.value ?? 0}`;
-          return `<div class="match-item match-done">${idx}. ${m.fencerA?.lastName ?? '?'} <b>${sA}–${sB}</b> ${m.fencerB?.lastName ?? '?'}</div>`;
+          return `<div class="match-item match-done">${idx}. ${stripTag(m)}${m.fencerA?.lastName ?? '?'} <b>${sA}–${sB}</b> ${m.fencerB?.lastName ?? '?'}</div>`;
         })
         .join('')}
     </div>`;
@@ -371,10 +384,13 @@ export function generatePoolHTML(
       <div class="subtitle">${pdfT('pool_sheet', 'Grille de poule')} • ${pdfT('matches_played', '{{done}}/{{total}} matchs joués', { done: finishedCount, total: matches.length })}${refereeLabel ? ' &nbsp;' + refereeLabel : ''}</div>
     </div>
     ${
-      // Numéro de piste affiché dès qu'il est connu ; QR seulement si la saisie distante est active (#1653)
-      options.stripNumber != null
-        ? `<div class="doc-header-strip-qr" title="${pdfT('strip', 'Piste')} ${options.stripNumber}">${options.stripQrDataUrl ? `<img src="${options.stripQrDataUrl}" alt="QR" />` : ''}<span>${pdfT('strip', 'Piste')} ${options.stripNumber}</span></div>`
-        : ''
+      // Poule dédoublée : « Pistes 4-5 », un QR par piste (docs/adr/0072 §7)
+      options.stripQrList && options.stripQrList.length > 1
+        ? `<div class="doc-header-strips" title="${pdfT('strips', 'Pistes')} ${stripsLabel(options.stripQrList.map(s => s.strip))}">${options.stripQrList.map(s => `<div class="doc-header-strip-qr">${s.dataUrl ? `<img src="${s.dataUrl}" alt="QR" />` : ''}<span>${pdfT('strip', 'Piste')} ${s.strip}</span></div>`).join('')}</div>`
+        : // Numéro de piste affiché dès qu'il est connu ; QR seulement si la saisie distante est active (#1653)
+          options.stripNumber != null
+          ? `<div class="doc-header-strip-qr" title="${pdfT('strip', 'Piste')} ${options.stripNumber}">${options.stripQrDataUrl ? `<img src="${options.stripQrDataUrl}" alt="QR" />` : ''}<span>${pdfT('strip', 'Piste')} ${options.stripNumber}</span></div>`
+          : ''
     }
     <div class="doc-header-badge">P${pool.number}</div>
   </div>`,
@@ -540,6 +556,8 @@ export function generatePoolHTML(
       margin: 0;
     }
     .doc-header-strip-qr span { font-size: 12pt; }
+    .doc-header-strips { display: flex; gap: 3mm; }
+    .match-strip { font-weight: 600; }
 
     /* Marqueurs OCR (imprimés uniquement) */
     @media print {
@@ -635,7 +653,33 @@ export async function buildPoolExportHTML(
     }
   }
 
-  return generatePoolHTML(pool, { ...options, title, qrDataUrl, stripQrDataUrl }, template);
+  // Poule dédoublée : un QR par piste (docs/adr/0072 §7)
+  let stripQrList: Array<{ strip: number; dataUrl?: string }> | undefined;
+  if (options.stripUrls && options.stripUrls.length > 1) {
+    stripQrList = [];
+    for (const { strip, url } of options.stripUrls) {
+      let dataUrl: string | undefined;
+      if (url) {
+        try {
+          const QRCode = (await import('qrcode')).default;
+          dataUrl = await QRCode.toDataURL(url, {
+            width: 140,
+            margin: 1,
+            color: { dark: '#000', light: '#fff' },
+          });
+        } catch {
+          // QR de piste omis si qrcode indisponible
+        }
+      }
+      stripQrList.push({ strip, dataUrl });
+    }
+  }
+
+  return generatePoolHTML(
+    pool,
+    { ...options, title, qrDataUrl, stripQrDataUrl, stripQrList },
+    template
+  );
 }
 
 export async function exportPoolToPDF(
@@ -655,6 +699,8 @@ export interface PoolStripQr {
   /** URL arbitre de la piste (absente hors saisie distante : seul le numéro est imprimé) */
   url?: string;
   strip: number;
+  /** Poule dédoublée : toutes ses pistes, chacune avec l'URL arbitre de son arène (ADR-0072) */
+  strips?: Array<{ strip: number; url?: string }>;
 }
 
 /** Fusionne toutes les poules en un seul document HTML (saut de page entre feuilles) — export PDF et impression (#1413) */
@@ -677,6 +723,7 @@ export async function buildCombinedPoolsHTML(
         competitionName,
         stripQrUrl: stripQrs?.[pool.id]?.url,
         stripNumber: stripQrs?.[pool.id]?.strip,
+        stripUrls: stripQrs?.[pool.id]?.strips,
       },
       template
     );

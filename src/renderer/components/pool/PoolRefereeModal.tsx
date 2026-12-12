@@ -26,12 +26,15 @@ interface PoolRefereeModalProps {
   onConfirm: () => void;
   /** Avertissement d'un arbitre (neutralité, occupé ailleurs) : affiché, jamais bloquant */
   refereeWarning?: (referee: Referee) => string | undefined;
+  /** Poule dédoublée : ses pistes, un arbitre par piste dans cet ordre (docs/adr/0072 §5) */
+  strips?: number[];
 }
 
 export const PoolRefereeModal: React.FC<PoolRefereeModalProps> = ({
   poolNumber,
   isMultiReferee,
   maxRefereesPerPool,
+  strips,
   assignedReferee,
   competitionReferees,
   isLoadingReferees,
@@ -58,9 +61,11 @@ export const PoolRefereeModal: React.FC<PoolRefereeModalProps> = ({
       size="sm"
     >
       <p className="u-hint mb-4">
-        {isMultiReferee
-          ? t('poolView.select_referees', { max: maxRefereesPerPool, n: poolNumber })
-          : t('poolView.select_referee', { n: poolNumber })}
+        {strips && strips.length > 1
+          ? t('poolView.select_referees_strips', { n: poolNumber, list: strips.join(', ') })
+          : isMultiReferee
+            ? t('poolView.select_referees', { max: maxRefereesPerPool, n: poolNumber })
+            : t('poolView.select_referee', { n: poolNumber })}
       </p>
       <div style={COL_GAP}>
         <Button

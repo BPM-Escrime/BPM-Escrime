@@ -8,6 +8,7 @@ import type { Competition, Pool, Referee } from '../../../shared/types';
 import type { NeutralityCriterion } from '../../../shared/domain/referees/refereeMatching';
 import { neutralityConflicts } from '../../../shared/domain/referees/refereeMatching';
 import { propagatePoolReferee } from '../../../shared/utils/refereeStats';
+import { isSplitPool, propagateSeriesReferees } from '../../../shared/domain/pools/splitPool';
 import type { PoolCompositionInput } from '../../../shared/domain/pools/poolComposition';
 import { resolveRefereeing } from '../../../shared/domain/referees/refereeingSettings';
 import { busyElsewhere } from '../../../shared/utils/eventDay';
@@ -95,9 +96,19 @@ export function poolRefereeConflicts(
 
 /**
  * Poule avec ses arbitres (principal d'abord) ; le principal passe sur les matchs qui avaient
- * l'ancien principal ou aucun arbitre. `changes` : matchs à réécrire en base.
+ * l'ancien principal ou aucun arbitre. Poule dédoublée (docs/adr/0072 §5) : un arbitre par piste,
+ * chacun sur les matchs de sa série. `changes` : matchs à réécrire en base.
  */
 export function withPoolReferees(pool: Pool, referees: Referee[]) {
+  if (isSplitPool(pool)) {
+    const { matches, changes } = propagateSeriesReferees(
+      pool.matches,
+      pool.strips!,
+      pool.referees ?? [],
+      referees
+    );
+    return { pool: { ...pool, referees, matches }, changes };
+  }
   const { matches, changes } = propagatePoolReferee(
     pool.matches,
     pool.referees?.[0]?.id,
@@ -145,10 +156,12 @@ export function composedReferees(
   const next = pools.map(pool => {
     const ids = composition.find(c => c.poolId === pool.id)?.refereeIds ?? [];
     if (ids.length === 0) return pool;
-    if (new Set(ids).size !== ids.length || ids.length > max) {
+    // Poule dédoublée : un arbitre par piste, sans assistant (docs/adr/0072 §5)
+    const cap = isSplitPool(pool) ? pool.strips!.length : max;
+    if (new Set(ids).size !== ids.length || ids.length > cap) {
       throw new CommandError(
         'invalid_composition',
-        `Poule ${pool.number} : ${ids.length} arbitres pour ${max} au plus (maxRefereesPerPool), sans doublon`
+        `Poule ${pool.number} : ${ids.length} arbitres pour ${cap} au plus (${isSplitPool(pool) ? 'un par piste' : 'maxRefereesPerPool'}), sans doublon`
       );
     }
     const refs: Referee[] = ids.map(id => {

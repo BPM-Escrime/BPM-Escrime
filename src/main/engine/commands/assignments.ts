@@ -9,7 +9,8 @@
  */
 import type { Pool, Referee } from '../../../shared/types';
 import type { TableauMatch } from '../../../shared/domain/tableau/tableauTypes';
-import { propagatePoolReferee } from '../../../shared/utils/refereeStats';
+import { isSplitPool, restripPool } from '../../../shared/domain/pools/splitPool';
+import { withPoolReferees } from './poolReferees';
 import { CommandError, type CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
 import { readSession } from './sessionView';
@@ -18,9 +19,11 @@ import { cloneSlot, slotPatch, tableauSlots, type TableauSlot } from './groupTab
 
 export interface PoolAssignment {
   poolId: string;
-  /** Piste ; null : aucune */
+  /** Piste ; null : aucune. Poule dédoublée : `strips` */
   strip?: number | null;
-  /** Arbitres de la poule, principal en tête ([] : aucun) */
+  /** Poule dédoublée (docs/adr/0072 §4) : autres pistes, même nombre */
+  strips?: number[];
+  /** Arbitres de la poule, principal en tête ([] : aucun) ; poule dédoublée : un par piste */
   refereeIds?: string[];
 }
 
@@ -58,22 +61,56 @@ export function assignMatches(ctx: CommandContext, input: AssignMatchesInput) {
   const touched = new Set<TableauSlot>();
   const poolWrites = new Set<string>();
   const matchWrites: Array<{ dbId: string; refereeId: string | null }> = [];
+  const stripWrites: Array<{ dbId: string; strip: number | null }> = [];
+  // Arbitres de la poule en base (lus par la journée : getAssignments, docs/adr/0072 §3)
+  const refereeWrites = new Map<string, string[]>();
 
   for (const a of input.pools ?? []) {
     const pool = pools.find(p => p.id === a.poolId);
     if (!pool) throw new CommandError('pool_not_found', `Poule introuvable : ${a.poolId}`);
     let next: Pool = { ...pool };
+    const split = isSplitPool(pool);
+    // Poule dédoublée (docs/adr/0072 §4) : pistes changées en bloc, même nombre ; un autre
+    // nombre change l'ordre des matchs : « Repréparer »
+    if (a.strips !== undefined) {
+      const width = split ? pool.strips!.length : 1;
+      if (
+        a.strips.length !== width ||
+        new Set(a.strips).size !== a.strips.length ||
+        a.strips.some(n => !Number.isInteger(n) || n < 1)
+      ) {
+        throw new CommandError(
+          'invalid_input',
+          `Poule ${pool.number} : ${width} piste(s) distincte(s) attendue(s) ; changer le nombre de pistes passe par « Repréparer » (docs/adr/0072)`
+        );
+      }
+      if (split) {
+        next = restripPool(next, a.strips);
+        for (const m of next.matches) stripWrites.push({ dbId: m.id, strip: m.strip ?? null });
+      } else next = { ...next, strip: a.strips[0] };
+    }
     if (a.strip !== undefined) {
+      if (split)
+        throw new CommandError(
+          'invalid_input',
+          `Poule ${pool.number} dédoublée : ses pistes se donnent par « strips » (docs/adr/0072)`
+        );
       next = { ...next, strip: a.strip ?? undefined };
     }
     if (a.refereeIds !== undefined) {
       const refs = a.refereeIds.map(refereeOf);
-      const { matches, changes } = propagatePoolReferee(
-        next.matches ?? [],
-        pool.referees?.[0]?.id,
-        refs[0]
+      // Poule dédoublée : un arbitre par piste, sans assistant (docs/adr/0072 §5)
+      if (split && refs.length > next.strips!.length)
+        throw new CommandError(
+          'invalid_input',
+          `Poule ${pool.number} dédoublée : un arbitre par piste, ${next.strips!.length} au plus`
+        );
+      const { pool: withRefs, changes } = withPoolReferees(next, refs);
+      next = withRefs;
+      refereeWrites.set(
+        pool.id,
+        refs.map(r => r.id)
       );
-      next = { ...next, referees: refs, matches };
       for (const c of changes) matchWrites.push({ dbId: c.matchId, refereeId: c.refereeId });
     }
     pools = pools.map(p => (p.id === pool.id ? next : p));
@@ -139,6 +176,8 @@ export function assignMatches(ctx: CommandContext, input: AssignMatchesInput) {
   if (input.dryRun) return report;
   ctx.db.transaction(() => {
     for (const p of pools) if (poolWrites.has(p.id)) ctx.db.updatePool(p);
+    for (const [poolId, ids] of refereeWrites) ctx.db.updatePoolReferees(poolId, ids);
+    for (const w of stripWrites) ctx.db.updateMatch(w.dbId, { strip: w.strip ?? undefined });
     for (const w of matchWrites) {
       // Match de tableau absent de la base (jamais synchronisé) : l'état de session suffit
       try {

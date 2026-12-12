@@ -59,3 +59,41 @@ describe('composePools', () => {
     });
   });
 });
+
+describe('composePools : poule dédoublée (docs/adr/0072 §1)', () => {
+  const four = new Map(['a', 'b', 'c', 'd'].map(id => [id, { id, lastName: id } as Fencer]));
+  const square = pool({
+    fencerIds: ['a', 'b', 'c', 'd'],
+    matches: [
+      ['a', 'b'],
+      ['a', 'c'],
+      ['a', 'd'],
+      ['b', 'c'],
+      ['b', 'd'],
+      ['c', 'd'],
+    ].map(([x, y], i) => ({ matchId: `m${i}`, fencerAId: x, fencerBId: y })),
+  });
+
+  it('« strips » : piste de chaque match en créneaux, première piste en strip', () => {
+    const res = composePools([{ ...square, strips: [4, 5] }], four, opts);
+    if (!res.ok) throw new Error(res.code);
+    const [p] = res.pools;
+    expect(p.strips).toEqual([4, 5]);
+    expect(p.strip).toBe(4);
+    expect(p.matches.map(m => m.strip)).toEqual([4, 5, 4, 5, 4, 5]);
+  });
+
+  it.each([[[4, 4]], [[4, 5, 6]], [[0, 1]], [[1.5, 2]]])('refus invalid_strips %#', strips => {
+    expect(composePools([{ ...square, strips }], four, opts)).toMatchObject({
+      ok: false,
+      code: 'invalid_strips',
+    });
+  });
+
+  it('une seule piste : poule ordinaire', () => {
+    const res = composePools([{ ...square, strips: [7] }], four, opts);
+    if (!res.ok) throw new Error(res.code);
+    expect(res.pools[0].strips).toBeUndefined();
+    expect(res.pools[0].strip).toBe(7);
+  });
+});

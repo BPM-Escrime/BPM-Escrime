@@ -57,6 +57,8 @@ import {
   NeutralityCriterion,
   PoolCompositionItem,
   PoolRefereeConflict,
+  StripNumber,
+  poolStrips,
 } from './poolCompositionSchema';
 import { Category, Gender, Weapon, type Fencer, type Pool, type PoolRanking } from '../types';
 import { formulaOperations, TemplateId } from './contractFormula';
@@ -393,6 +395,7 @@ export const contract = {
         z.object({
           number: z.number().int(),
           strip: z.number().int().nullable(),
+          strips: poolStrips('Poule dédoublée : ses pistes, dans l’ordre des séries (ADR-0072)'),
           fencers: z.array(
             z.object({
               id: z.string(),
@@ -527,7 +530,7 @@ export const contract = {
 
   assignMatches: command({
     description:
-      'Arbitres et pistes : d’une poule (« pools » : piste, arbitres principal en tête, l’arbitre principal passant sur les matchs de la poule) ou d’un match (« matches » : arbitre principal ; piste pour un match de tableau). Seuls les champs fournis changent.',
+      'Arbitres et pistes : d’une poule (« pools » : piste, arbitres principal en tête, l’arbitre principal passant sur les matchs de la poule ; poule dédoublée : « strips », même nombre de pistes, et un arbitre par piste, chacun sur les matchs de sa piste) ou d’un match (« matches » : arbitre principal ; piste pour un match de tableau). Seuls les champs fournis changent.',
     input: z.object({
       competitionId: CompetitionId,
       pools: z
@@ -535,6 +538,7 @@ export const contract = {
           z.object({
             poolId: Id,
             strip: z.number().int().min(1).max(999).nullable().optional(),
+            strips: poolStrips('Poule dédoublée : ses nouvelles pistes, même nombre (ADR-0072)'),
             refereeIds: z.array(Id).max(10).optional(),
           })
         )
@@ -1097,6 +1101,7 @@ export const contract = {
       .object({
         competitionId: CompetitionId,
         poolNumber: z.number().int().min(1).optional().describe('Numéro de la poule'),
+        strip: StripNumber.optional().describe('Poule dédoublée : piste de l’arbitre (ADR-0072)'),
         matchId: Id.optional().describe('Match de poule ou de tableau (list_matches)'),
         refereeId: Id.nullable().describe('Identifiant de l’arbitre (list_referees), ou null'),
         dryRun: DryRun,

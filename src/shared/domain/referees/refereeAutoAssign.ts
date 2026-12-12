@@ -1,9 +1,9 @@
 /**
  * BPM - Escrime - Affectation automatique des arbitres d'une épreuve (#1959)
  *
- * Construit les créneaux (une poule = un créneau ; un match de tableau = un créneau,
- * tour par tour) et résout chaque tour par appariement optimal (refereeMatching).
- * Tous les matchs d'une poule reçoivent l'arbitre de la poule.
+ * Construit les créneaux (une poule = un créneau par piste : un, ou N pour une poule dédoublée,
+ * docs/adr/0072 §5 ; un match de tableau = un créneau, tour par tour) et résout chaque tour par
+ * appariement optimal (refereeMatching). Les matchs d'un créneau reçoivent son arbitre.
  * Licensed under GPL-3.0
  */
 
@@ -211,18 +211,24 @@ export function autoAssignReferees<M extends AssignableMatch>(
   for (const pool of [...pools].sort((a, b) => a.number - b.number)) {
     const ms = byPool.get(pool.id);
     if (!ms) continue;
-    const id = `pool:${pool.id}`;
-    poolSlots.push({
-      id,
-      clubs: pool.fencers.map(f => f.club),
-      nationalities: pool.fencers.map(f => f.nationality),
-      regions: pool.fencers.map(f => f.region),
-      strength: strengths.get(pool.id),
-      strip: pool.strip ?? null,
-      lockedRefereeId: lockOf(ms),
-    });
-    poolSlotMatches.set(id, ms);
-    poolSlotRefs.set(id, { kind: 'pool', number: pool.number });
+    // Poule dédoublée : un créneau par piste, ses matchs (série), neutralité sur toute la poule
+    const strips = pool.strips && pool.strips.length > 1 ? pool.strips : [null];
+    for (const strip of strips) {
+      const own = strip === null ? ms : ms.filter(m => m.strip === strip);
+      if (own.length === 0) continue;
+      const id = strip === null ? `pool:${pool.id}` : `pool:${pool.id}:${strip}`;
+      poolSlots.push({
+        id,
+        clubs: pool.fencers.map(f => f.club),
+        nationalities: pool.fencers.map(f => f.nationality),
+        regions: pool.fencers.map(f => f.region),
+        strength: strengths.get(pool.id),
+        strip: strip ?? pool.strip ?? null,
+        lockedRefereeId: lockOf(own),
+      });
+      poolSlotMatches.set(id, own);
+      poolSlotRefs.set(id, { kind: 'pool', number: pool.number });
+    }
   }
   solve(poolSlots, poolSlotMatches, poolSlotRefs);
 

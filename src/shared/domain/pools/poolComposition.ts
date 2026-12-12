@@ -6,11 +6,14 @@
  * Licensed under GPL-3.0
  */
 import { MatchStatus, type Fencer, type Match, type Pool } from '../../types';
+import { validStripCount, withPoolStrips } from './splitPool';
 
 export interface PoolCompositionInput {
   poolId: string;
   number: number;
   strip?: number | null;
+  /** Poule dédoublée (docs/adr/0072 §1) : ses pistes, dans l'ordre des séries ; l'emporte sur `strip` */
+  strips?: number[] | null;
   fencerIds: string[];
   /** Ordre des matchs retenu (planPoolMatches, ordre classique des rapières…) */
   matches: Array<{ matchId: string; fencerAId: string; fencerBId: string }>;
@@ -19,7 +22,12 @@ export interface PoolCompositionInput {
 }
 
 export type CompositionError =
-  'unknown_fencer' | 'duplicate_fencer' | 'pool_too_small' | 'invalid_match' | 'duplicate_id';
+  | 'unknown_fencer'
+  | 'duplicate_fencer'
+  | 'pool_too_small'
+  | 'invalid_match'
+  | 'duplicate_id'
+  | 'invalid_strips';
 
 export type CompositionResult =
   { ok: true; pools: Pool[] } | { ok: false; code: CompositionError; detail: string };
@@ -75,20 +83,33 @@ export function composePools(
         updatedAt: options.now,
       } as Match);
     }
-    pools.push({
+    // Poule dédoublée (docs/adr/0072 §1-2) : pistes distinctes, 2 tireurs par piste ; ordre en
+    // créneaux par la règle du domaine, quel que soit l'ordre reçu
+    const given = input.strips ?? [];
+    const strips = given.length > 1 ? given : null;
+    if (
+      new Set(given).size !== given.length ||
+      given.some(n => !Number.isInteger(n) || n < 1) ||
+      (strips && !validStripCount(strips.length, poolFencers.length))
+    )
+      return fail('invalid_strips', `poule ${input.number}`);
+    // Une seule piste dans « strips » : poule ordinaire sur cette piste
+    const strip = given.length === 1 ? given[0] : input.strip;
+    const pool: Pool = {
       id: input.poolId,
       number: input.number,
       phaseId: options.round > 1 ? `phase-pools-r${options.round}` : 'phase-pools',
       fencers: poolFencers,
       matches,
       referees: [],
-      ...(input.strip != null ? { strip: input.strip } : {}),
+      ...(strip != null ? { strip } : {}),
       isComplete: false,
       hasError: false,
       ranking: [],
       createdAt: options.now,
       updatedAt: options.now,
-    });
+    };
+    pools.push(strips ? withPoolStrips(pool, strips) : pool);
   }
   return { ok: true, pools };
 }

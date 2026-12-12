@@ -218,7 +218,10 @@
     "prep_referee_conflict": "中立衝突：{{reasons}}",
     "prep_referee_proposed": "已建議 {{count}} 名裁判",
     "prep_referee_propose_failed": "無法建議裁判：{{message}}",
-    "prep_referee_after_launch": "入場次序未定：由系統抽籤分組，裁判於開始後指派。"
+    "prep_referee_after_launch": "入場次序未定：由系統抽籤分組，裁判於開始後指派。",
+    "prep_strips": "劍道 {{list}}",
+    "prep_strips_title": "分道小組：同時在多條劍道進行，每條劍道一名裁判",
+    "prep_strip_count": "劍道數"
   },
   "ranking": {
     "rank": "排名",
@@ -955,7 +958,10 @@
     "tableau_locked": "淘汰賽表已抽籤：分組已鎖定。任何更正均會先核對影響再套用。",
     "tableau_correcting": "正在更正：每個修改的比分會顯示對排名及淘汰賽表的影響。",
     "tableau_correction_start": "更正結果",
-    "tableau_correction_end": "結束更正"
+    "tableau_correction_end": "結束更正",
+    "strips_n": "劍道 {{list}}",
+    "select_strips": "選擇第 {{n}} 組的第一條劍道；{{count}} 條劍道相連（其他數目：「重新準備」）。",
+    "select_referees_strips": "第 {{n}} 組每條劍道一名裁判，按劍道次序（{{list}}）："
   },
   "presentation": {
     "no_club": "沒有所屬會",
@@ -1149,7 +1155,9 @@
     "coherence_keep": "保留",
     "coherence_show": "查看賽制",
     "coherence_category_changed": "組別或武器已更改：請檢查賽制設定（{{count}}）。",
-    "coherence_source": "參考：按武器及組別的擊中次數。僅供參考，不影響儲存。"
+    "coherence_source": "參考：按武器及組別的擊中次數。僅供參考，不影響儲存。",
+    "pool_strips_per_pool": "每組劍道數",
+    "pool_strips_per_pool_hint": "分道小組：每組同時在多條劍道進行，每條劍道一名裁判（每條劍道至少 2 名劍手，不適用於分波）。該輪抽籤後鎖定。"
   },
   "plural": {
     "common_password_set_one": "已為 {{count}} 條劍道設定共用密碼",
@@ -1391,7 +1399,8 @@
     "tree_file": "對陣表",
     "col_license": "會員編號",
     "col_m": "場",
-    "col_relay_target": "目標"
+    "col_relay_target": "目標",
+    "strips": "劍道"
   },
   "rsm": {
     "strip_plan": "劍道圖",

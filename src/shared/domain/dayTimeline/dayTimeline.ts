@@ -57,6 +57,8 @@ export interface PoolFact {
   entered: number;
   total: number;
   strip: number | null;
+  /** Poule dédoublée (docs/adr/0072) : ses pistes, 2 au moins */
+  strips?: number[];
 }
 
 /** Tour du tableau principal (taille 64, 32… 2 = finale, petite finale comprise) */
@@ -83,6 +85,8 @@ export interface CompetitionFacts {
   pools: boolean;
   /** Taille de poule de la formule (`poolSizeMax`) ; défaut 7 */
   poolSize?: number;
+  /** Pistes par poule de la formule (`stripsPerPool`, docs/adr/0072) ; défaut 1 */
+  stripsPerPool?: number;
   poolMaxScore: number;
   /** La formule a un tableau */
   tableau: boolean;
@@ -130,7 +134,10 @@ function qualifiersOf(rounds: TableauRoundFact[]): number | undefined {
 }
 
 export function plannerEventOf(c: CompetitionFacts, now: number): PlannerEvent {
-  const poolSizes = [...c.poolFacts].sort((a, b) => a.number - b.number).map(p => p.size);
+  const sortedPools = [...c.poolFacts].sort((a, b) => a.number - b.number);
+  const poolSizes = sortedPools.map(p => p.size);
+  // Pistes de chaque poule tirée (poule dédoublée, docs/adr/0072 §6)
+  const poolStrips = sortedPools.map(p => stripsOfPool(p).length || 1);
   return {
     id: c.id,
     weapon: c.weapon,
@@ -142,6 +149,8 @@ export function plannerEventOf(c: CompetitionFacts, now: number): PlannerEvent {
     // Tableau construit sans poules connues : le tour de poules est derrière
     pools: c.pools && !(c.tableauFacts.length > 0 && poolSizes.length === 0),
     ...(poolSizes.length > 0 ? { poolSizes } : {}),
+    ...(poolStrips.some(n => n > 1) ? { poolStrips } : {}),
+    ...(c.stripsPerPool && c.stripsPerPool > 1 ? { stripsPerPool: c.stripsPerPool } : {}),
     poolSize: c.poolSize ?? DEFAULT_POOL_SIZE,
     poolMaxScore: c.poolMaxScore,
     tableau: c.tableau,
@@ -168,14 +177,16 @@ export function fixedBlocksOf(
   const poolUnit = unitMs(event, 'pool', durations);
   sorted.forEach((p, i) => {
     const id = `${c.id}:pool:${i + 1}`;
-    const strips = p.strip ? [p.strip] : [];
+    const strips = stripsOfPool(p);
+    // Poule dédoublée : ses N pistes à la fois (docs/adr/0072 §6, ADR-0067 §3 amendée)
+    const width = Math.max(1, strips.length);
     if (p.total > 0 && p.entered >= p.total) fixed.push({ id, strips, start: past, end: past });
     else if (p.entered > 0)
       fixed.push({
         id,
         strips,
         start: now,
-        end: now + (p.total - p.entered) * poolUnit,
+        end: now + Math.ceil((p.total - p.entered) / width) * poolUnit,
         ...(strips.length === 0 ? { referees: 1 } : {}),
       });
   });
@@ -205,6 +216,10 @@ export function fixedBlocksOf(
   }
   return fixed;
 }
+
+/** Pistes d'une poule tirée : les siennes (poule dédoublée), sa piste, ou aucune */
+const stripsOfPool = (p: PoolFact): number[] =>
+  p.strips && p.strips.length > 1 ? [...p.strips] : p.strip ? [p.strip] : [];
 
 /** Entrée du planificateur pour les épreuves en cours ou à venir (terminées et équipes exclues) */
 export function plannerInputOf(day: DayFacts): PlannerInput {
@@ -481,6 +496,8 @@ export function isCompetitionDone(progress: {
 
 /** Réglages de formule lus par le planificateur (forme des réglages d'épreuve) */
 export interface FormulaSettingsLike {
+  /** Formule v2 : pistes par poule du 1er tour (docs/adr/0072) */
+  formula?: { phases: ReadonlyArray<{ kind: string; stripsPerPool?: number }> };
   poolRounds?: number;
   poolSizeMax?: number;
   defaultPoolMaxScore?: number;
@@ -492,8 +509,14 @@ export interface FormulaSettingsLike {
  * contraire, poules à 5 touches, tableau à 15, taille de poule par défaut (7) */
 export function formulaFactsOf(
   settings: FormulaSettingsLike | undefined
-): Pick<CompetitionFacts, 'pools' | 'poolSize' | 'poolMaxScore' | 'tableau' | 'tableauMaxScore'> {
+): Pick<
+  CompetitionFacts,
+  'pools' | 'poolSize' | 'poolMaxScore' | 'tableau' | 'tableauMaxScore' | 'stripsPerPool'
+> {
+  const firstPool = settings?.formula?.phases.find(p => p.kind === 'pool');
+  const stripsPerPool = firstPool?.stripsPerPool;
   return {
+    ...(stripsPerPool && stripsPerPool > 1 ? { stripsPerPool } : {}),
     pools: (settings?.poolRounds ?? 1) > 0,
     poolSize: settings?.poolSizeMax ?? DEFAULT_POOL_SIZE,
     poolMaxScore: settings?.defaultPoolMaxScore ?? 5,
@@ -567,6 +590,7 @@ export interface PoolLike {
   fencers?: unknown[];
   matches?: Array<Parameters<typeof isPoolMatchSettled>[0]>;
   strip?: number;
+  strips?: number[];
 }
 
 /** Faits des poules : taille, matchs réglés sur matchs, piste (0 ou absente : aucune) */
@@ -579,6 +603,7 @@ export function poolFactsOf(pools: ReadonlyArray<PoolLike>): PoolFact[] {
       entered: matches.filter(isPoolMatchSettled).length,
       total: matches.length,
       strip: typeof p.strip === 'number' && p.strip > 0 ? p.strip : null,
+      ...(Array.isArray(p.strips) && p.strips.length > 1 ? { strips: [...p.strips] } : {}),
     };
   });
 }

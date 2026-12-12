@@ -218,7 +218,10 @@
     "prep_referee_conflict": "Conflit de neutralité : {{reasons}}",
     "prep_referee_proposed": "{{count}} arbitre(s) proposé(s)",
     "prep_referee_propose_failed": "Proposition d’arbitres impossible : {{message}}",
-    "prep_referee_after_launch": "Ordre d'entrée provisoire : le moteur tire les poules, les arbitres s'affectent après le lancement."
+    "prep_referee_after_launch": "Ordre d'entrée provisoire : le moteur tire les poules, les arbitres s'affectent après le lancement.",
+    "prep_strips": "Pistes {{list}}",
+    "prep_strips_title": "Poule dédoublée : tirée sur plusieurs pistes à la fois, un arbitre par piste",
+    "prep_strip_count": "Nb pistes"
   },
   "ranking": {
     "rank": "Rg",
@@ -955,7 +958,10 @@
     "tableau_locked": "Tableau tiré : poule figée. Toute correction est vérifiée avant d'être appliquée.",
     "tableau_correcting": "Correction en cours : chaque score modifié affiche son impact sur le classement et le tableau.",
     "tableau_correction_start": "Corriger un résultat",
-    "tableau_correction_end": "Terminer la correction"
+    "tableau_correction_end": "Terminer la correction",
+    "strips_n": "Pistes {{list}}",
+    "select_strips": "Choisir la première piste de la poule {{n}} ; les {{count}} pistes se suivent (autre nombre : « Repréparer »).",
+    "select_referees_strips": "Un arbitre par piste pour la poule {{n}}, dans l'ordre des pistes ({{list}}) :"
   },
   "presentation": {
     "no_club": "Pas de club",
@@ -1149,7 +1155,9 @@
     "coherence_keep": "Garder",
     "coherence_show": "Voir la formule",
     "coherence_category_changed": "Catégorie ou arme modifiée : réglages de la formule à vérifier ({{count}}).",
-    "coherence_source": "Référentiel : touches par arme et catégorie. Relevé indicatif, n'empêche pas d'enregistrer."
+    "coherence_source": "Référentiel : touches par arme et catégorie. Relevé indicatif, n'empêche pas d'enregistrer.",
+    "pool_strips_per_pool": "Pistes par poule",
+    "pool_strips_per_pool_hint": "Poule dédoublée : chaque poule se tire sur plusieurs pistes à la fois, un arbitre par piste (2 tireurs par piste au moins, pas en vagues). Figé une fois le tour tiré."
   },
   "plural": {
     "common_password_set_one": "Mot de passe commun défini pour {{count}} piste",
@@ -1391,7 +1399,8 @@
     "tree_file": "Arbre",
     "col_license": "Licence",
     "col_m": "M",
-    "col_relay_target": "Cible"
+    "col_relay_target": "Cible",
+    "strips": "Pistes"
   },
   "rsm": {
     "strip_plan": "Plan des pistes",

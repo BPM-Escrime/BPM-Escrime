@@ -43,6 +43,7 @@ const POOL_DIFF = [
   'qualification',
   'seeding',
   'boutOrder',
+  'stripsPerPool',
   'distribution',
   'entries',
   'target',

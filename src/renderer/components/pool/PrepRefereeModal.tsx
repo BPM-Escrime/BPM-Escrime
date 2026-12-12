@@ -11,6 +11,8 @@ interface PrepRefereeModalProps {
   pool: Pool;
   competitionReferees: Referee[];
   maxRefereesPerPool: number;
+  /** Poule dédoublée : ses pistes, un arbitre par piste (docs/adr/0072 §5) */
+  strips?: number[];
   /** Avertissement d'un arbitre sur la poule (neutralité, occupé ailleurs) : jamais bloquant */
   refereeWarning: (referee: Referee) => string | undefined;
   onApply: (referees: Referee[]) => void;
@@ -21,6 +23,7 @@ export const PrepRefereeModal: React.FC<PrepRefereeModalProps> = ({
   pool,
   competitionReferees,
   maxRefereesPerPool,
+  strips,
   refereeWarning,
   onApply,
   onClose,
@@ -46,6 +49,7 @@ export const PrepRefereeModal: React.FC<PrepRefereeModalProps> = ({
       poolNumber={pool.number}
       isMultiReferee={maxRefereesPerPool > 1}
       maxRefereesPerPool={maxRefereesPerPool}
+      strips={strips}
       assignedReferee={assigned[0] ?? null}
       competitionReferees={referees}
       isLoadingReferees={false}

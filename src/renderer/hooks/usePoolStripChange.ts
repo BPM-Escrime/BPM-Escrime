@@ -7,6 +7,7 @@
 import type { Dispatch, SetStateAction } from 'react';
 import type { Pool } from '../../shared/types';
 import type { AssignmentsInput } from './usePoolsLaunch';
+import { consecutiveStrips, isSplitPool, restripPool } from '../../shared/domain/pools/splitPool';
 
 export function usePoolStripChange<P extends Pool>(
   pools: P[],
@@ -17,6 +18,17 @@ export function usePoolStripChange<P extends Pool>(
   return async (poolId: string, strip: number | undefined) => {
     const target = pools.find(p => p.id === poolId);
     if (!target) return;
+    // Poule dédoublée (docs/adr/0072 §4) : même nombre de pistes, consécutives à partir de la
+    // piste choisie ; pas de retrait (le nombre change par « Repréparer »)
+    if (isSplitPool(target)) {
+      if (strip === undefined) return;
+      const strips = consecutiveStrips(strip, target.strips!.length);
+      const done = assign ? await assign({ pools: [{ poolId, strips }] }) : 'local';
+      if (done !== 'local') return;
+      const moved = restripPool(target, strips);
+      setPools(prev => prev.map(p => (p.id === poolId ? moved : p)));
+      return;
+    }
     const outcome = assign ? await assign({ pools: [{ poolId, strip: strip ?? null }] }) : 'local';
     if (outcome !== 'local') return;
     const updated = { ...target, strip };

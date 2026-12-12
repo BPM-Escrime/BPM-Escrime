@@ -30,6 +30,8 @@ export function poolComposition(pools: Pool[]) {
     poolId: p.id,
     number: p.number,
     strip: p.strip ?? null,
+    // Poule dédoublée (docs/adr/0072 §1) : ses pistes, dans l'ordre des séries
+    ...(p.strips && p.strips.length > 1 ? { strips: [...p.strips] } : {}),
     fencerIds: p.fencers.map(f => f.id),
     matches: p.matches
       .filter(m => m.fencerA && m.fencerB)
@@ -232,7 +234,13 @@ export function useScoreClear(competitionId: string | undefined) {
 }
 
 export interface AssignmentsInput {
-  pools?: Array<{ poolId: string; strip?: number | null; refereeIds?: string[] }>;
+  pools?: Array<{
+    poolId: string;
+    strip?: number | null;
+    /** Poule dédoublée : nouvelles pistes, même nombre (docs/adr/0072 §4) */
+    strips?: number[];
+    refereeIds?: string[];
+  }>;
   matches?: Array<{ matchId: string; strip?: number | null; refereeId?: string | null }>;
 }
 

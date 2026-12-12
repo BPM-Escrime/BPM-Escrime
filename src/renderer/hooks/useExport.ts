@@ -28,6 +28,7 @@ import {
 } from '../../shared/utils/multiFormatExport';
 
 import { computePoolStrips } from '../../shared/utils/poolStrips';
+import { isSplitPool } from '../../shared/domain/pools/splitPool';
 import { useStripAvailability } from './useStripAvailability';
 import { useBpmClient } from '../api/BpmClientContext';
 import type { PoolStripQr } from '../../shared/utils/pdfExport';
@@ -52,7 +53,12 @@ export function buildStripQrs(
     // Saisie distante inactive : seul le numéro de piste assigné à la poule est imprimé (#1653)
     const assigned: Record<string, PoolStripQr> = {};
     for (const pool of pools) {
-      if (pool.strip != null) assigned[pool.id] = { strip: pool.strip };
+      if (pool.strip != null)
+        assigned[pool.id] = {
+          strip: pool.strip,
+          // Poule dédoublée : toutes ses pistes (docs/adr/0072 §7)
+          ...(isSplitPool(pool) ? { strips: pool.strips!.map(strip => ({ strip })) } : {}),
+        };
     }
     return Object.keys(assigned).length > 0 ? assigned : undefined;
   }
@@ -63,8 +69,17 @@ export function buildStripQrs(
     useStripAvailability.getState().unavailable
   );
   const out: Record<string, PoolStripQr> = {};
+  const arenaUrl = (n: number) => `${remote.serverUrl}/arene${n}/arbitre`;
   for (const [poolId, strip] of strips) {
-    out[poolId] = { strip, url: `${remote.serverUrl}/arene${strip}/arbitre` };
+    const pool = pools.find(p => p.id === poolId);
+    out[poolId] = {
+      strip,
+      url: arenaUrl(strip),
+      // Poule dédoublée : un QR par piste (docs/adr/0072 §7)
+      ...(pool && isSplitPool(pool)
+        ? { strips: pool.strips!.map(n => ({ strip: n, url: arenaUrl(n) })) }
+        : {}),
+    };
   }
   return out;
 }

@@ -218,7 +218,10 @@
     "prep_referee_conflict": "Neutrality conflict: {{reasons}}",
     "prep_referee_proposed": "{{count}} referee(s) suggested",
     "prep_referee_propose_failed": "Referee suggestion failed: {{message}}",
-    "prep_referee_after_launch": "Provisional entry order: the engine draws the pools; referees are assigned after launch."
+    "prep_referee_after_launch": "Provisional entry order: the engine draws the pools; referees are assigned after launch.",
+    "prep_strips": "Strips {{list}}",
+    "prep_strips_title": "Split pool: fenced on several strips at once, one referee per strip",
+    "prep_strip_count": "Strips"
   },
   "ranking": {
     "rank": "Rank",
@@ -955,7 +958,10 @@
     "tableau_locked": "Bracket drawn: pool locked. Any correction is checked before it is applied.",
     "tableau_correcting": "Correction in progress: each changed score shows its impact on the ranking and the bracket.",
     "tableau_correction_start": "Correct a result",
-    "tableau_correction_end": "End correction"
+    "tableau_correction_end": "End correction",
+    "strips_n": "Strips {{list}}",
+    "select_strips": "Choose the first strip of pool {{n}}; the {{count}} strips follow each other (another number: “Re-prepare”).",
+    "select_referees_strips": "One referee per strip for pool {{n}}, in strip order ({{list}}):"
   },
   "presentation": {
     "no_club": "No club",
@@ -1149,7 +1155,9 @@
     "coherence_keep": "Keep",
     "coherence_show": "Show formula",
     "coherence_category_changed": "Category or weapon changed: formula settings to check ({{count}}).",
-    "coherence_source": "Reference: hits by weapon and category. Indicative check, does not prevent saving."
+    "coherence_source": "Reference: hits by weapon and category. Indicative check, does not prevent saving.",
+    "pool_strips_per_pool": "Strips per pool",
+    "pool_strips_per_pool_hint": "Split pool: each pool is fenced on several strips at once, one referee per strip (at least 2 fencers per strip, not with waves). Locked once the round is drawn."
   },
   "plural": {
     "common_password_set_one": "Shared password set for {{count}} strip",
@@ -1391,7 +1399,8 @@
     "tree_file": "Bracket",
     "col_license": "Licence",
     "col_m": "M",
-    "col_relay_target": "Target"
+    "col_relay_target": "Target",
+    "strips": "Strips"
   },
   "rsm": {
     "strip_plan": "Strip map",

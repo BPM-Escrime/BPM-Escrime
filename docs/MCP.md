@@ -898,7 +898,7 @@ Aucun argument.
 
 ### `assign_matches` — Arbitres et pistes des poules et des matchs
 
-*écriture, idempotent.* Arbitres et pistes : d’une poule (« pools » : piste, arbitres principal en tête, l’arbitre principal passant sur les matchs de la poule) ou d’un match (« matches » : arbitre principal ; piste pour un match de tableau). Seuls les champs fournis changent.
+*écriture, idempotent.* Arbitres et pistes : d’une poule (« pools » : piste, arbitres principal en tête, l’arbitre principal passant sur les matchs de la poule ; poule dédoublée : « strips », même nombre de pistes, et un arbitre par piste, chacun sur les matchs de sa piste) ou d’un match (« matches » : arbitre principal ; piste pour un match de tableau). Seuls les champs fournis changent.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
@@ -1128,6 +1128,7 @@ Aucun argument.
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
 | `poolNumber` | integer |  | Numéro de la poule |
+| `strip` | integer |  | Poule dédoublée : piste de l’arbitre (ADR-0072) |
 | `matchId` | string |  | Match de poule ou de tableau (list_matches) |
 | `refereeId` | string / null | oui | Identifiant de l’arbitre (list_referees), ou null |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |

@@ -37,6 +37,8 @@ export interface PoolFact {
   poolId: string;
   number: number;
   strip: number | null;
+  /** Poule dédoublée (docs/adr/0072 §3) */
+  strips?: number[];
   fencerIds: string[];
   matches: PoolMatchFact[];
 }
@@ -336,6 +338,7 @@ export function projectCompetition(events: readonly ReplayEvent[]): CompetitionF
             poolId: p.poolId,
             number: p.number,
             strip: p.strip,
+            ...(p.strips && p.strips.length > 1 ? { strips: [...p.strips] } : {}),
             fencerIds: [...p.fencerIds],
             matches: p.matches.map(m => ({ ...m, result: null })),
           })),

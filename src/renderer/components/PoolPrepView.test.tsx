@@ -880,3 +880,51 @@ describe('PoolPrepView — réglages envoyés au lancement (docs/adr/0066)', () 
     expect(onCancel).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('PoolPrepView — poule dédoublée (docs/adr/0072 §1)', () => {
+  const eight = [1, 2, 3, 4, 5, 6, 7, 8].map(fencer);
+  const render8 = (props: Record<string, unknown>) => {
+    const onLaunch = vi.fn();
+    const onPoolsConfirm = vi.fn();
+    render(
+      <TranslationProvider>
+        <PoolPrepView
+          fencers={eight}
+          initialPools={[pool(eight)]}
+          maxScore={5}
+          minFencersPerPool={8}
+          maxFencersPerPool={8}
+          draft={{
+            pools: [pool(eight)],
+            poolCount: 1,
+            criteria: [{ key: 'byNation', enabled: true }],
+          }}
+          onPoolsConfirm={onPoolsConfirm}
+          onLaunchActionChange={onLaunch}
+          {...props}
+        />
+      </TranslationProvider>
+    );
+    return { onLaunch, onPoolsConfirm };
+  };
+
+  it('formule à 2 pistes : « Pistes 1-2 », pistes envoyées au lancement', () => {
+    const { onLaunch, onPoolsConfirm } = render8({ stripsPerPool: 2 });
+    expect(screen.getByText('Pistes 1-2')).toBeInTheDocument();
+    onLaunch.mock.lastCall?.[0].action();
+    expect(onPoolsConfirm.mock.lastCall?.[0][0]).toMatchObject({ strip: 1, strips: [1, 2] });
+  });
+
+  it('mode expert : nombre de pistes de la poule, retour à une piste', () => {
+    const { onLaunch, onPoolsConfirm } = render8({ expertMode: true, arenaCount: 6 });
+    const count = document.querySelector<HTMLSelectElement>('.pool-prep-strip-count-select')!;
+    expect([...count.options].map(o => o.value)).toEqual(['1', '2', '3', '4']);
+    fireEvent.change(count, { target: { value: '2' } });
+    expect(screen.getByText('Pistes 1-2')).toBeInTheDocument();
+    fireEvent.change(count, { target: { value: '1' } });
+    onLaunch.mock.lastCall?.[0].action();
+    const launched = onPoolsConfirm.mock.lastCall?.[0][0];
+    expect(launched.strips).toBeUndefined();
+    expect(launched.strip).toBe(1);
+  });
+});

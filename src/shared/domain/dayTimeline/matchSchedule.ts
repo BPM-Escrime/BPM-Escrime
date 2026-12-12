@@ -1,7 +1,8 @@
 /**
  * BPM - Escrime - Heure prévue de chaque match (#2473, docs/adr/0070 §1)
  * Déduite des blocs du plan de la journée (même appel du planificateur que la fin estimée et la
- * vue Plan) : poule, rang du match parmi ses matchs non réglés × durée unitaire ; tour de
+ * vue Plan) : poule, rang du match parmi ses matchs non réglés de sa série (une par piste,
+ * poule dédoublée, docs/adr/0072) × durée unitaire ; tour de
  * tableau, vagues sur les pistes du bloc. Règle pure : heure injectée par `day.now`.
  * Licensed under GPL-3.0
  */
@@ -16,11 +17,15 @@ export interface ScheduledPoolMatch {
   status?: string | null;
   fencerA?: { status?: string | null } | null;
   fencerB?: { status?: string | null } | null;
+  /** Poule dédoublée : piste du match, donc sa série (docs/adr/0072 §2) */
+  strip?: number;
 }
 
 export interface ScheduledPool {
   number?: number;
   matches?: ReadonlyArray<ScheduledPoolMatch>;
+  /** Poule dédoublée : ses pistes (docs/adr/0072) */
+  strips?: ReadonlyArray<number>;
 }
 
 export interface ScheduledTableauMatch {
@@ -63,8 +68,17 @@ export function matchTimesOf(
   pools.forEach((pool, i) => {
     const block = byId.get(`${competitionId}:pool:${i + 1}`);
     if (!block) return;
-    const open = (pool.matches ?? []).filter(m => !isPoolMatchSettled(m));
-    open.forEach((m, k) => {
+    // Une série par piste (poule dédoublée, docs/adr/0072 §6) : le k-ième de sa série
+    const all = pool.matches ?? [];
+    const width = pool.strips && pool.strips.length > 1 ? pool.strips.length : 1;
+    const seriesOf = (m: ScheduledPoolMatch, index: number) =>
+      width > 1 ? (m.strip ?? pool.strips![index % width]) : 0;
+    const rank = new Map<number, number>();
+    all.forEach((m, index) => {
+      if (isPoolMatchSettled(m)) return;
+      const series = seriesOf(m, index);
+      const k = rank.get(series) ?? 0;
+      rank.set(series, k + 1);
       if (m.status !== MatchStatus.IN_PROGRESS) out.set(m.id, block.start + k * units.pool);
     });
   });

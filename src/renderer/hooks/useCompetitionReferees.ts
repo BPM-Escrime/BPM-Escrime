@@ -8,6 +8,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import { MatchStatus } from '../../shared/types';
 import type { Match, Pool, Referee } from '../../shared/types';
 import { poolMatchesWithReferee, propagatePoolReferee } from '../../shared/utils/refereeStats';
+import { isSplitPool, propagateSeriesReferees } from '../../shared/domain/pools/splitPool';
 import type { ConsolationBracket, TableauMatch } from '../../shared/domain/tableau/tableauTypes';
 import type { AssignmentsInput } from './usePoolsLaunch';
 import { useRemoteApi } from '../api/remoteApi';
@@ -88,11 +89,15 @@ export function useCompetitionReferees({
         ? await assign({ pools: [{ poolId, refereeIds: poolReferees.map(r => r.id) }] })
         : 'local';
       if (outcome !== 'local') return;
-      const { matches } = propagatePoolReferee(
-        pool.matches ?? [],
-        pool.referees?.[0]?.id,
-        poolReferees[0]
-      );
+      // Poule dédoublée : un arbitre par piste, chacun sur sa série (docs/adr/0072 §5)
+      const { matches } = isSplitPool(pool)
+        ? propagateSeriesReferees(
+            pool.matches ?? [],
+            pool.strips ?? [],
+            pool.referees ?? [],
+            poolReferees
+          )
+        : propagatePoolReferee(pool.matches ?? [], pool.referees?.[0]?.id, poolReferees[0]);
       // Hors moteur (hors Electron) : état local seulement, pas de base
       setPools(prev =>
         prev.map(p => (p.id === poolId ? { ...p, referees: poolReferees, matches } : p))

@@ -9,6 +9,8 @@ export interface PoolStripInput {
   id: string;
   number: number;
   strip?: number | null;
+  /** Poule dédoublée (docs/adr/0072) : toutes ses pistes sont prises */
+  strips?: number[];
 }
 
 export function computePoolStrips(
@@ -26,6 +28,7 @@ export function computePoolStrips(
       result.set(p.id, s);
       used.add(s);
     }
+    for (const other of p.strips ?? []) used.add(other);
   }
   let next = stripStart;
   unavailable.forEach(n => used.add(n));

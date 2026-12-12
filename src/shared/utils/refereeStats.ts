@@ -5,6 +5,7 @@
  */
 
 import { Match, MatchStatus, Referee } from '../types';
+import { isSplitPool, seriesRefereeOf } from '../domain/pools/splitPool';
 
 type RefereeRef = { id: string };
 
@@ -148,10 +149,19 @@ export function propagatePoolReferee<M extends { id: string; referee?: Referee }
   return { matches: next, changes };
 }
 
-/** Matchs d'une poule, l'arbitre principal de la poule servant de repli (données antérieures à #977) */
-export function poolMatchesWithReferee(pool: { matches?: Match[]; referees?: Referee[] }): Match[] {
+/**
+ * Matchs d'une poule, l'arbitre principal de la poule servant de repli (données antérieures à
+ * #977) ; poule dédoublée : l'arbitre de la série du match (docs/adr/0072 §5)
+ */
+export function poolMatchesWithReferee(pool: {
+  matches?: Match[];
+  referees?: Referee[];
+  strips?: number[];
+}): Match[] {
   const principal = pool.referees?.[0];
   const matches = pool.matches ?? [];
   if (!principal) return matches;
-  return matches.map(m => (m.referee ? m : { ...m, referee: principal }));
+  return matches.map(m =>
+    m.referee ? m : { ...m, referee: isSplitPool(pool) ? seriesRefereeOf(pool, m) : principal }
+  );
 }

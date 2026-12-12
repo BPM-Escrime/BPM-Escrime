@@ -6,6 +6,12 @@
 import { z } from 'zod';
 import { Id } from './contractDef';
 
+/** Numéro de piste */
+export const StripNumber = z.number().int().min(1).max(999);
+/** Pistes d'une poule dédoublée (docs/adr/0072), dans l'ordre des séries : 4 au plus */
+export const poolStrips = (describe: string) =>
+  z.array(StripNumber).min(1).max(4).optional().describe(describe);
+
 export const NeutralityCriterion = z.enum(['club', 'nationality', 'region']);
 /**
  * Raison d'avertir sur un arbitre prévu : neutralité (ADR-0014) ou arbitre occupé sur une autre
@@ -18,6 +24,9 @@ export const PoolCompositionItem = z.object({
   poolId: Id,
   number: z.number().int().min(1),
   strip: z.number().int().min(1).nullable().optional(),
+  strips: poolStrips(
+    'Poule dédoublée : pistes de la poule (2 à 4, distinctes, 2 tireurs par piste), dans l’ordre des séries ; l’emporte sur strip, docs/adr/0072'
+  ),
   fencerIds: z.array(Id).min(2).max(30),
   matches: z.array(z.object({ matchId: Id, fencerAId: Id, fencerBId: Id })).max(500),
   refereeIds: z
