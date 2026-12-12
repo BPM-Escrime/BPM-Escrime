@@ -125,6 +125,8 @@ export function createStationApi(client: BpmClient) {
       getStripBoard: (dayId: string) => q('getDayStripBoard', { dayId }),
       /** Onglet Salle : état temporel de la journée (docs/adr/0067) */
       getTimeline: (dayId: string) => q('getDayTimeline', { dayId }),
+      /** Heure prévue de chaque match d'une épreuve (docs/adr/0070) */
+      getMatchSchedule: (competitionId: string) => q('getMatchSchedule', { competitionId }),
       assignStrip: (dayId: string, strip: number, key: string) =>
         c('assignDayStrip', { dayId, strip, key }),
       setStripRule: (dayId: string, strip: number, rule: StripRule | null) =>

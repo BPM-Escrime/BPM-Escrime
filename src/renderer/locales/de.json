@@ -5230,5 +5230,9 @@
     "plan_load_short": "{{weapon}} {{from}}–{{to}}: {{needed}} Kampfrichter benötigt, nur {{available}} verfügbar",
     "plan_load_free": "{{weapon}} {{from}}–{{to}}: {{needed}} Kampfrichter benötigt, kein Kampfrichter für diese Waffe gemeldet",
     "plan_legend": "Live nachgeführte Schätzung: dunkle Blöcke begonnen, helle anstehend, graue Bereiche nicht verfügbar. Pause zwischen zwei Runden: {{rest}} Min. (Einstellungen, Hallen)."
+  },
+  "matchSchedule": {
+    "planned": "≈ {{time}}",
+    "planned_hint": "Geplante Zeit (Schätzung): {{time}}"
   }
 }

@@ -25,6 +25,7 @@ import { Gender, type Pool } from '../../shared/types';
 import { teamPoolPrepProps } from '../../features/teamEntry/teamPoolPrepProps';
 import FencerList from './FencerList';
 import { PoolViewSkeleton } from './Skeleton';
+import { MatchScheduleProvider } from '../../features/matchSchedule/MatchSchedule';
 import AddFencerModal from './AddFencerModal';
 import CompetitionPropertiesModal, { type PropertiesTab } from './CompetitionPropertiesModal';
 import {
@@ -440,7 +441,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
       open: () => setReprepare(true),
     });
 
-  return (
+  const view = (
     <div style={CV_STYLES.root}>
       {showOrganization && (
         <OrganizationModal
@@ -1119,6 +1120,8 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
       />
     </div>
   );
+  // Heure prévue de chaque match (#2473, docs/adr/0070) : listes de poule et cartes du tableau
+  return <MatchScheduleProvider competitionId={competition.id}>{view}</MatchScheduleProvider>;
 };
 
 export default React.memo(CompetitionView);

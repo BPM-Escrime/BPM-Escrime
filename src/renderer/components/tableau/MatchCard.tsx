@@ -7,6 +7,7 @@ import { focusNeighbourCard, isNavKey } from './matchCardNav';
 import { PenLine, Pencil, Plus } from 'lucide-react';
 import { Icon } from '../common/Icon';
 import { BASE_MATCH_HEIGHT } from './tableauLayout';
+import { PlannedTime, usePlannedAt } from '../../../features/matchSchedule/MatchSchedule';
 
 interface MatchCardProps {
   match: TableauMatch;
@@ -111,17 +112,21 @@ const MatchCard: React.FC<MatchCardProps> = ({
   // Badges (piste/arbitre ou signatures) affichés : bandeau réservé en haut de carte (#1440)
   const showAssignBadges = canEdit && !isMatchComplete && !!(onArenaClick || onRefereeClick);
   const showSignatures = hasBothFencers && isMatchComplete && !!onSignaturesClick;
+  // Heure prévue (#2473, docs/adr/0070) : dans le bandeau, les badges se décalent ; seulement
+  // pour un match ni joué ni commencé (score entamé), sans attendre la relecture suivante
+  const notStarted = !isMatchComplete && match.scoreA === null && match.scoreB === null;
+  const planned = usePlannedAt(match.id) !== null && notStarted;
 
   // Badges (boutons) hors de la carte cliquable : pas de contrôle imbriqué dans un bouton
   // (RGAA 7.1, axe nested-interactive, #2471) ; posés au même endroit par .match-card-slot
   return (
     <div
-      className={`match-card-slot${code ? ' match-card-slot--coded' : ''}`}
+      className={`match-card-slot${code ? ' match-card-slot--coded' : ''}${planned ? ' match-card-slot--planned' : ''}`}
       style={posStyle}
       data-match-id={match.id}
     >
       <div
-        className={`match-card ${canEdit ? 'match-card-clickable' : ''} ${isMatchComplete ? 'match-card-done' : ''}${showAssignBadges || showSignatures || code ? ' match-card--badges' : ''}${highlighted ? ' match-card--found' : ''}`}
+        className={`match-card ${canEdit ? 'match-card-clickable' : ''} ${isMatchComplete ? 'match-card-done' : ''}${showAssignBadges || showSignatures || code || planned ? ' match-card--badges' : ''}${highlighted ? ' match-card--found' : ''}`}
         style={verticalPosition !== undefined ? CARD_FILL : undefined}
         // Clic n'importe où sur la carte (souris) ; le bouton ci-dessous y remonte (clavier)
         onClick={canEdit && onMatchClick ? () => onMatchClick(match) : undefined}
@@ -148,6 +153,7 @@ const MatchCard: React.FC<MatchCardProps> = ({
               {code}
             </span>
           )}
+          <PlannedTime matchId={match.id} open={notStarted} />
           <span
             className={`match-status-dot match-status-dot--${statusKey}`}
             role="img"

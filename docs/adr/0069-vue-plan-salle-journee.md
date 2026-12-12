@@ -1,7 +1,7 @@
 # ADR-0069 — Vue « Plan » de l'onglet Salle : plan de la journée dans `getDayTimeline`, charge des arbitres par arme, repos réglable
 
-- **Statut** : Proposée. Principes validés par le mainteneur le 2026-12-12 (réponses ci-dessous),
-  avant le code ; acceptée au merge de la PR de #1958 (revue du mainteneur, sans auto-merge)
+- **Statut** : Acceptée (merge de la PR #2713 de #1958, 2026-12-12). Principes validés par le
+  mainteneur le 2026-12-12 (réponses ci-dessous), avant le code
 - **Date** : 2026-12-12
 - **Tickets** : #1958 (lots 2 et 3, partie écran) ; s'appuie sur
   l'[ADR-0067](0067-onglet-salle-etat-temporel-journee.md) (onglet Salle, `getDayTimeline`,

@@ -39,6 +39,7 @@ import { FederalSchema } from './competitionSchema';
 import type { CustomTheme } from '../types/remote';
 import type {
   DayTimeline,
+  MatchSchedule,
   DayReferee,
   DayRefereeAssignment,
   DayStripBoard,
@@ -659,6 +660,13 @@ export const stationOperations = {
     output: z.custom<DayTimeline>(),
     permission: 'station:admin',
     mcp: { name: 'get_day_timeline', title: 'Salle : état temporel de la journée' },
+  }),
+  getMatchSchedule: query({
+    description:
+      'Heure prévue de chaque match d’une épreuve (docs/adr/0070) : déduite des blocs du plan de sa journée, même appel du planificateur que getDayTimeline ; poule dans l’ordre des matchs, tableau par vagues sur les pistes du tour. Match réglé ou en cours : absent. Épreuve hors journée : dayId null, aucune heure. Jamais sur le réseau.',
+    input: z.object({ competitionId: CompetitionId }),
+    output: z.custom<MatchSchedule>(),
+    permission: 'station:admin',
   }),
   getDayStripOccupation: query({
     description:

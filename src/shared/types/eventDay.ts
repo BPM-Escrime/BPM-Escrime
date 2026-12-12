@@ -284,6 +284,16 @@ export interface DayTimelinePlan {
   refereeLoad: DayRefereeLoad[];
 }
 
+/** Heure prévue de chaque match d'une épreuve (getMatchSchedule, docs/adr/0070) */
+export interface MatchSchedule {
+  /** Journée de l'épreuve ; null : hors journée, aucune heure */
+  dayId: string | null;
+  /** Heure de calcul (ISO) */
+  now: string;
+  /** Identifiant de match → heure prévue (ISO) ; match réglé, en cours ou sans bloc : absent */
+  matches: Record<string, string>;
+}
+
 /** État temporel d'une journée : onglet Salle (getDayTimeline, docs/adr/0067) */
 export interface DayTimeline {
   day: { id: string; name: string; date: string };

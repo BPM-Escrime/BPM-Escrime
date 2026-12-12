@@ -180,6 +180,10 @@ Onglet Salle → **Plan** : heures prévues des poules, du tableau et de la fina
 
 ![Vue Plan de l'onglet Salle](screenshots/40-salle-plan.png)
 
+Épreuve d'une journée → **Poules**, vue des matchs : heure prévue de chaque match à venir (« ≈ HH:MM »), tirée du plan de la journée et recalée toutes les 30 secondes. Aussi sur les cartes du tableau.
+
+![Heure prévue des matchs d'une poule](screenshots/41-heure-prevue.png)
+
 ## Mode Club : membres
 
 Bouton **Club** : espace permanent du club, membres (cartes à code, photo webcam, import / export), maîtres d'armes, séances, statistiques, exercices, inventaire. Voir [MODE_CLUB.md](MODE_CLUB.md).

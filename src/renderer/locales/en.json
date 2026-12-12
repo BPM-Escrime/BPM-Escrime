@@ -5230,5 +5230,9 @@
     "plan_load_short": "{{weapon}} {{from}}–{{to}}: {{needed}} referees needed, only {{available}} available",
     "plan_load_free": "{{weapon}} {{from}}–{{to}}: {{needed}} referees needed, no referee declared for this weapon",
     "plan_legend": "Live-adjusted estimate: dark blocks started, light ones upcoming, grey areas unavailable. Rest between two rounds: {{rest}} min (Settings, Rooms)."
+  },
+  "matchSchedule": {
+    "planned": "≈ {{time}}",
+    "planned_hint": "Planned time (estimate): {{time}}"
   }
 }
