@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 92 | 954 |
+| `src/shared/utils/` | 92 | 956 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 9 |
@@ -137,9 +137,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 120 | 1543 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **875** | **7364** |
+| **Total** | **875** | **7366** |
 
-Unitaires : 847 fichiers, 7296 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 847 fichiers, 7298 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1312,7 +1312,7 @@ Unitaires : 847 fichiers, 7296 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/rankingPdf.columns.test.ts</code> — 8 tests</summary>
+<summary><code>src/shared/utils/pdfExport/rankingPdf.columns.test.ts</code> — 10 tests</summary>
 
 - **Colonnes des PDF de classement (#2475)**
   - sans choix : classement général = colonnes de l’écran, ordre fixe
@@ -1322,6 +1322,8 @@ Unitaires : 847 fichiers, 7296 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - nom toujours imprimé, même décoché
   - Quest : deux colonnes en Sabre Laser seulement
   - données saisies échappées
+  - sexe en toutes lettres : Homme, Dame, vide si mixte ou inconnu
+  - sexe masqué par défaut, proposé à la fin d’un ancien modèle
   - modèle de poule ignoré par les classements
 
 </details>
