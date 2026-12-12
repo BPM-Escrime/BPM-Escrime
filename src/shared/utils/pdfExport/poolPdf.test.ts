@@ -8,6 +8,7 @@ import {
 } from './poolPdf';
 import { buildDefaultTemplate } from '../../types/pdfTemplate.types';
 import { applyInkSaving, INK_SAVING_CSS } from '../inkSaving';
+import { poolSheetFingerprint } from '../../domain/printing/printFingerprint';
 import { MatchStatus, type Pool, type Fencer, type Match } from '../../types';
 
 const fencer = (id: string, lastName: string) =>
@@ -212,6 +213,29 @@ describe('generatePoolHTML – matchs à jouer (#2726)', () => {
     expect(html).toContain(
       '<span class="bout-fencer-num">2</span><span class="bout-fencer-name">BRAVO X</span>'
     );
+  });
+
+  it('ordre et numéros M… des matchs selon leur numéro, comme l’empreinte (ADR-0064)', () => {
+    const c = fencer('c', 'Charlie');
+    const pool = makePool();
+    const [a, b] = pool.fencers;
+    pool.fencers = [a, b, c];
+    // Liste dans le désordre : M2 (B–C) avant M1 (A–B)
+    pool.matches = [
+      { id: 'm2', number: 2, fencerA: b, fencerB: c, status: MatchStatus.NOT_STARTED },
+      { id: 'm1', number: 1, fencerA: a, fencerB: b, status: MatchStatus.NOT_STARTED },
+    ] as unknown as Match[];
+    const html = generatePoolHTML(pool, {});
+    const m1 = html.indexOf('<div class="bout-num">M1</div>');
+    const m2 = html.indexOf('<div class="bout-num">M2</div>');
+    expect(m1).toBeGreaterThan(-1);
+    expect(m2).toBeGreaterThan(m1);
+    // M1 = match n° 1 (ALPHA – BRAVO)
+    expect(html.slice(m1, m2)).toContain('ALPHA X');
+    expect(html.slice(m2)).toContain('CHARLIE X');
+    const sheet = { ...pool, matches: [...pool.matches].reverse() } as Pool;
+    expect(poolSheetFingerprint(sheet)).toBe(poolSheetFingerprint(pool));
+    expect(generatePoolHTML(sheet, {})).toBe(html);
   });
 
   it('touches à cocher de 1 au score maximum de la poule', () => {

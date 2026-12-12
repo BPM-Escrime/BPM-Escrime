@@ -357,12 +357,18 @@ export function generatePoolHTML(
 
   // Matchs à jouer (#2726) : numéro M1, M2… en gros, un tireur par ligne (numéro dans la poule),
   // touches à cocher de 1 au score maximum de la poule
-  const matchIndexById = new Map(matches.map((m, i) => [m.id, i + 1]));
+  // Ordre et numéros des matchs : ceux de l'empreinte, triés par numéro (docs/adr/0064) ;
+  // numéro absent : ordre de la liste
+  const boutOrder = matches
+    .map((m, i) => ({ m, key: Number.isFinite(m.number) ? m.number : i }))
+    .sort((a, b) => a.key - b.key)
+    .map(({ m }) => m);
+  const matchIndexById = new Map(boutOrder.map((m, i) => [m.id, i + 1]));
   const fencerNumber = new Map(fencers.map((f, i) => [f.id, i + 1]));
   const marks = touchMarksHTML(touchMarksCount(options.maxScore ?? matches[0]?.maxScore));
   const boutLine = (f: Fencer | null | undefined) =>
     `<div class="bout-line"><span class="bout-fencer-num">${f ? (fencerNumber.get(f.id) ?? '?') : '?'}</span><span class="bout-fencer-name">${escHtml(f ? `${f.lastName.toUpperCase()} ${f.firstName ?? ''}` : '?')}</span>${marks}</div>`;
-  const pending = matches.filter(m => m.status !== MatchStatus.FINISHED);
+  const pending = boutOrder.filter(m => m.status !== MatchStatus.FINISHED);
   const pendingSection =
     pending.length === 0
       ? ''
@@ -379,7 +385,7 @@ export function generatePoolHTML(
         .join('\n      ')}
     </div>`;
 
-  const finished = matches.filter(m => m.status === MatchStatus.FINISHED);
+  const finished = boutOrder.filter(m => m.status === MatchStatus.FINISHED);
   const finishedSection =
     finished.length === 0
       ? ''
