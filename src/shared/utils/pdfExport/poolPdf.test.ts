@@ -171,7 +171,7 @@ describe('generatePoolHTML – en-tête de la feuille arbitre (#2726)', () => {
     expect(html).toContain('<div class="competition-name-section">Fleuret</div>');
   });
 
-  it('date et heure de la poule, arbitres un par ligne', () => {
+  it('date et heure à remplir, arbitres un par ligne', () => {
     const pool = {
       ...makePool(),
       startTime: new Date(2026, 11, 12, 9, 30),
@@ -181,7 +181,9 @@ describe('generatePoolHTML – en-tête de la feuille arbitre (#2726)', () => {
       ],
     } as unknown as Pool;
     const html = generatePoolHTML(pool, {});
-    expect(infoValue(html, 'Date / Heure')).toMatch(/12 déc.* 2026 · 09:30/);
+    // Date et heure en blanc, même connues : hors empreinte de la feuille (docs/adr/0064)
+    expect(infoValue(html, 'Date / Heure')).toBe('<span class="pool-info-blank"></span>');
+    expect(html).not.toContain('09:30');
     expect(html).toContain('<span class="pool-info-label">Arbitres</span>');
     expect(html).toContain('<span class="pool-info-ref">DURAND Ana</span>');
     expect(html).toContain('<span class="pool-info-ref">LEROY Max</span>');

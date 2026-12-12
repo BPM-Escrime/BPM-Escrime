@@ -413,11 +413,6 @@ export function generatePoolHTML(
     .filter(Boolean)
     .join(' — ');
   const strip = options.stripNumber ?? pool.strip;
-  const start = pool.startTime ? new Date(pool.startTime) : undefined;
-  const startLabel =
-    start && !Number.isNaN(start.getTime())
-      ? `${start.toLocaleDateString(getActiveLocale(), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })} · ${start.toLocaleTimeString(getActiveLocale(), { hour: '2-digit', minute: '2-digit' })}`
-      : '';
   const assignedReferees = pool.referees ?? [];
   // Information non saisie : case blanche, à remplir à la main (#2726)
   const blankField = (cls = '') => `<span class="pool-info-blank${cls}"></span>`;
@@ -428,7 +423,10 @@ export function generatePoolHTML(
       <div class="pool-info-lines">
         <div class="pool-info-big">${escHtml(runtimeTitle)}</div>
         <div class="pool-info-big pool-info-strip">${escHtml(pdfT('strip', 'Piste'))} ${strip != null ? strip : blankField(' pool-info-blank-strip')}</div>
-        ${infoLine(`${pdfT('col_date', 'Date')} / ${pdfT('time', 'Heure')}`, escHtml(startLabel))}
+        ${
+          // Date et heure laissées en blanc, à remplir : hors empreinte (docs/adr/0064)
+          infoLine(`${pdfT('col_date', 'Date')} / ${pdfT('time', 'Heure')}`, '')
+        }
         ${infoLine(
           assignedReferees.length > 1 ? pdfT('referees', 'Arbitres') : pdfT('referee', 'Arbitre'),
           assignedReferees
