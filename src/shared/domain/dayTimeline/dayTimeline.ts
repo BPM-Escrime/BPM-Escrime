@@ -117,7 +117,7 @@ function qualifiersOf(rounds: TableauRoundFact[]): number | undefined {
   return first.size / 2 + first.total;
 }
 
-function plannerEventOf(c: CompetitionFacts, now: number): PlannerEvent {
+export function plannerEventOf(c: CompetitionFacts, now: number): PlannerEvent {
   const poolSizes = [...c.poolFacts].sort((a, b) => a.number - b.number).map(p => p.size);
   return {
     id: c.id,

@@ -5230,5 +5230,9 @@
     "plan_load_short": "{{weapon}} {{from}}–{{to}}: {{needed}} árbitros necessários, apenas {{available}} disponíveis",
     "plan_load_free": "{{weapon}} {{from}}–{{to}}: {{needed}} árbitros necessários, nenhum árbitro declarado para esta arma",
     "plan_legend": "Estimativa reajustada em direto: blocos escuros iniciados, claros por vir, zonas cinzentas indisponíveis. Descanso entre duas rondas: {{rest}} min (Definições, Salas)."
+  },
+  "matchSchedule": {
+    "planned": "≈ {{time}}",
+    "planned_hint": "Hora prevista (estimativa): {{time}}"
   }
 }

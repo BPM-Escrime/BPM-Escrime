@@ -154,6 +154,7 @@ Moteur pur `planDay` (`src/shared/domain/planning/dayPlanner.ts`), lot 1. Branch
 - Ordonnancement par liste : pas avant le scratch, repos entre deux tours (10 min par défaut), réservations des pistes (#1878), arbitres libres de l'arme.
 - Alertes : `referees_short` (pistes réduites ou décalées faute d'arbitres), `no_strip` (aucune piste autorisée).
 - Recalage : blocs commencés passés en `fixed`, durées réelles en `measuredMs`, rien de nouveau avant `now`.
+- Heure prévue de chaque match ([ADR-0070](adr/0070-heure-prevue-par-match.md), #2473) : requête `getMatchSchedule` (`station:admin`, jamais sur le réseau), même lecture des faits et même appel du planificateur que `getDayTimeline` ; règle `matchTimesOf` (`shared/domain/dayTimeline/matchSchedule.ts`) : poule, rang parmi les matchs non réglés × durée unitaire ; tour de tableau, vagues sur les pistes du bloc. Écran de l'épreuve seul (`features/matchSchedule`), relu toutes les 30 s.
 
 ## Pas encore fait
 

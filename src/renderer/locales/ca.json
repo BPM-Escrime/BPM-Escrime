@@ -5230,5 +5230,9 @@
     "plan_load_short": "{{weapon}} {{from}}–{{to}}: {{needed}} àrbitres necessaris, només {{available}} disponibles",
     "plan_load_free": "{{weapon}} {{from}}–{{to}}: {{needed}} àrbitres necessaris, cap àrbitre declarat per a aquesta arma",
     "plan_legend": "Estimació reajustada en directe: blocs foscos començats, clars per venir, zones grises no disponibles. Repòs entre dues rondes: {{rest}} min (Configuració, Sales)."
+  },
+  "matchSchedule": {
+    "planned": "≈ {{time}}",
+    "planned_hint": "Hora prevista (estimació): {{time}}"
   }
 }

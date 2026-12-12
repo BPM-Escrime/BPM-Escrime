@@ -361,6 +361,19 @@
 .match-card-slot--coded .match-badges.match-badges--assign {
   left: 60px;
 }
+/* Heure prévue du match (#2473, docs/adr/0070) : après le code, les badges se décalent */
+.match-card-slot--planned .match-badges.match-badges--assign {
+  left: 64px;
+}
+.match-card-slot--coded.match-card-slot--planned .match-badges.match-badges--assign {
+  left: 108px;
+}
+.match-card-head .planned-time {
+  font-size: 0.75rem;
+  line-height: 1;
+  color: var(--color-text-muted, var(--color-text));
+  white-space: nowrap;
+}
 /* Match trouvé par la recherche de code (#2476) */
 .match-card--found {
   outline: 3px solid var(--color-primary);

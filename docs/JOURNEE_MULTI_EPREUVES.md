@@ -155,6 +155,10 @@ Le plan ne nomme pas les arbitres : il compte ceux de chaque arme. L'affectation
 
 Le **repos entre deux tours** d'une même épreuve vaut 10 minutes par défaut. Il se règle de 0 à 60 minutes dans **Paramètres → Salles**, sous la pastille rouge, pour tous les postes de la même base. La fin estimée et le plan en tiennent compte.
 
-Les heures prévues ne sont pas encore affichées sur le kiosque, l'écran public ni les tablettes : elles viendront avec le plan publié de la journée.
+Sur l'écran d'une épreuve de la journée, chaque match à venir porte aussi son **heure prévue** (« ≈ 10:35 ») : dans la liste des matchs de poule et sur les cartes du tableau. Elle vient du même plan et se recale toutes les 30 secondes. Une épreuve hors journée n'en affiche pas.
+
+![Heure prévue des matchs d'une poule](screenshots/41-heure-prevue.png)
+
+Les heures prévues ne sont pas encore affichées sur le kiosque, l'écran public, les tablettes ni les feuilles imprimées : elles viendront avec le plan publié de la journée.
 
 ![Vue Plan de l'onglet Salle](screenshots/40-salle-plan.png)

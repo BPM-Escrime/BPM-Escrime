@@ -12,7 +12,7 @@ import type { DayLiveArena, DayStripBoard, DayTimeline } from '../../../shared/t
 import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
 import type { CommandContext, StationPort } from './context';
 import { invoke } from '../api/engine';
-import { getDayTimeline } from './dayTimeline';
+import { getDayTimeline, getMatchSchedule } from './dayTimeline';
 import { writeSession } from './sport';
 
 const projections = vi.hoisted(() => ({ count: 0 }));
@@ -357,5 +357,61 @@ d('getDayTimeline', () => {
     board.strips[0].competitionId = comp.id;
     arenas.splice(0, 1);
     expect(getDayTimeline(ctx, day.id, t0 + 12 * MIN).competitions[0].status).toBe('unscheduled');
+  });
+});
+
+d('getMatchSchedule (docs/adr/0070)', () => {
+  it('épreuve inconnue : competition_not_found ; hors journée : aucune heure', async () => {
+    await expect(invoke(ctx, 'getMatchSchedule', { competitionId: 'nope' })).rejects.toMatchObject({
+      code: 'competition_not_found',
+    });
+    const day = db.eventDays.createDay({ name: 'Samedi', date: '2026-12-12', stripCount: 2 });
+    const comp = competition(day.id, 3);
+    db.eventDays.setCompetitionDay(comp.id, null);
+    expect(await invoke(ctx, 'getMatchSchedule', { competitionId: comp.id })).toMatchObject({
+      dayId: null,
+      matches: {},
+    });
+  });
+
+  it('poule commencée : heures déduites du bloc du plan de getDayTimeline, au même instant', () => {
+    const day = db.eventDays.createDay({ name: 'Samedi', date: '2026-12-12', stripCount: 2 });
+    const comp = competition(day.id, 3);
+    const ids = db.getFencersByCompetition(comp.id).map(f => f.id);
+    const f = (i: number) => ({ id: ids[i], status: FencerStatus.CHECKED_IN });
+    const match = (id: string, a: number, b: number, status: MatchStatus) => ({
+      id,
+      fencerA: f(a),
+      fencerB: f(b),
+      scoreA: status === MatchStatus.FINISHED ? 5 : null,
+      scoreB: status === MatchStatus.FINISHED ? 2 : null,
+      status,
+    });
+    writeSession(ctx, comp.id, {
+      currentPhase: 2,
+      pools: [
+        {
+          id: 'p1',
+          number: 1,
+          fencers: [f(0), f(1), f(2)],
+          matches: [
+            match('m01', 0, 1, MatchStatus.FINISHED),
+            match('m02', 0, 2, MatchStatus.NOT_STARTED),
+            match('m12', 1, 2, MatchStatus.NOT_STARTED),
+          ],
+          strip: 1,
+        },
+      ],
+    });
+    const now = new Date(2026, 11, 12, 9, 0).getTime();
+    const schedule = getMatchSchedule(ctx, comp.id, now);
+    const block = getDayTimeline(ctx, day.id, now).plan.blocks.find(
+      b => b.id === `${comp.id}:pool:1`
+    )!;
+    expect(schedule.dayId).toBe(day.id);
+    expect(Object.keys(schedule.matches).sort()).toEqual(['m02', 'm12']);
+    expect(schedule.matches.m02).toBe(block.start);
+    const unit = (Date.parse(block.end) - Date.parse(block.start)) / 2;
+    expect(Date.parse(schedule.matches.m12) - Date.parse(schedule.matches.m02)).toBe(unit);
   });
 });

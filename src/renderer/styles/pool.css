@@ -210,6 +210,20 @@
   font-weight: 700;
 }
 
+/* Heure prévue du match (#2473, docs/adr/0070) */
+.pml-next-head .planned-time,
+.pml-chip .planned-time {
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pml-next-head .planned-time {
+  margin-left: auto;
+  margin-right: var(--space-3);
+  /* Sur le fond sombre du prochain match : contraste AA */
+  color: #cbd5e1;
+}
+
 .pml-chip-name {
   font-size: 0.8rem;
   font-weight: 600;

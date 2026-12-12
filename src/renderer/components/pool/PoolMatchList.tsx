@@ -15,6 +15,7 @@ import { Button } from '../common/Button';
 import { ClipboardList, Flag, MapPin, Pause, Swords, Trash2 } from 'lucide-react';
 import { Icon } from '../common/Icon';
 import { isWithdrawn } from '../../../shared/domain/fencers/fencerStatus';
+import { PlannedTime } from '../../../features/matchSchedule/MatchSchedule';
 
 interface OrderedMatchEntry {
   match: Match;
@@ -194,6 +195,7 @@ const PoolMatchListComponent: React.FC<PoolMatchListProps> = ({
             <div className="pml-next">
               <div className="pml-next-head">
                 <span className="pml-next-label">{t('poolMatches.next')}</span>
+                <PlannedTime matchId={nextMatch.match.id} />
                 <ArenaBadge
                   match={nextMatch.match}
                   defaultArena={defaultArena}
@@ -255,6 +257,7 @@ const PoolMatchListComponent: React.FC<PoolMatchListProps> = ({
                   className={chipClass}
                 >
                   <span className="pml-chip-num">#{i + 2}</span>
+                  <PlannedTime matchId={match.id} />
                   <span className={`pml-chip-name${fencerAAbandoned ? ' is-struck' : ''}`}>
                     {match.fencerA?.lastName}
                   </span>

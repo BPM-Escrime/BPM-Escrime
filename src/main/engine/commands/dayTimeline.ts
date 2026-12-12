@@ -2,7 +2,8 @@
  * BPM - Escrime - État temporel d'une journée : onglet Salle (#2706, docs/adr/0067)
  * Lit les faits (état projeté des épreuves, journal, pistes et arènes de la journée, réglages du
  * poste) et les confie au domaine (shared/domain/dayTimeline) : fin estimée par le planificateur
- * recalé, pastille rouge « blocage ». Lecture seule : ni journal, ni table.
+ * recalé, pastille rouge « blocage » ; heure prévue des matchs d'une épreuve (docs/adr/0070).
+ * Lecture seule : ni journal, ni table.
  * Licensed under GPL-3.0
  */
 import type { DatabaseManager } from '../../../database';
@@ -12,6 +13,7 @@ import type {
   DayTimelinePlan,
   DayUnavailability,
   DayTimelineRow,
+  MatchSchedule,
   StripRule,
 } from '../../../shared/types/eventDay';
 import {
@@ -35,10 +37,15 @@ import {
   trackFirstSeen,
   waitingKeys,
   type CompetitionFacts,
+  type DayFacts,
   type DayPlanView,
   type PoolFact,
   type TableauRoundFact,
 } from '../../../shared/domain/dayTimeline/dayTimeline';
+import {
+  matchScheduleOf,
+  type ScheduleMatches,
+} from '../../../shared/domain/dayTimeline/matchSchedule';
 import { durationSources } from '../../../shared/domain/durations/matchDurations';
 import {
   competitionProgressOf,
@@ -97,17 +104,14 @@ function lastActivity(db: DatabaseManager, competitionId: string): number | null
   ]);
 }
 
-/** État temporel de la journée (getDayTimeline) ; `now` injecté pour les tests */
-export function getDayTimeline(
-  ctx: CommandContext,
-  dayId: string,
-  now: number = Date.now()
-): DayTimeline {
+type StoredDay = NonNullable<ReturnType<DatabaseManager['eventDays']['getDay']>>;
+
+/**
+ * Faits d'une journée confiés au planificateur, lus une fois pour `getDayTimeline` et
+ * `getMatchSchedule` (docs/adr/0070 §2 : même estimation pour un même instant)
+ */
+function readDayFacts(ctx: CommandContext, day: StoredDay, now: number) {
   const { db } = ctx;
-  const day = db.eventDays.getDay(dayId);
-  if (!day) throw new CommandError('event_day_not_found', 'Journée multi-épreuves introuvable');
-  const blockedAlert = db.settings.getSetting('dayBlockedAlert') !== false;
-  const blockedMinutes = blockedThresholdMinutes(db.settings.getSetting('dayBlockedMinutes'));
   const restMinutes = restMinutesOf(db.settings.getSetting('dayRestMinutes'));
   let durations;
   try {
@@ -161,13 +165,13 @@ export function getDayTimeline(
   // Arbitres « toutes armes » comptés pour chaque arme du jour ; présences datées (docs/adr/0068)
   const dayWeapons = facts.map(f => f.weapon);
   const dayReferees = db.eventDays
-    .listReferees(dayId)
+    .listReferees(day.id)
     .map(r => ({ id: r.id, weapons: r.weapons ?? [] }));
-  const windows = db.dayUnavailability.list(dayId);
-  const { ends, plan } = dayPlanOf({
+  const windows = db.dayUnavailability.list(day.id);
+  const dayFacts: DayFacts = {
     competitions: facts,
     stripCount: day.stripCount ?? 0,
-    stripRules: db.stripRules.getStripRules(dayId) as Record<number, StripRule>,
+    stripRules: db.stripRules.getStripRules(day.id) as Record<number, StripRule>,
     referees: refereesByWeapon(
       dayReferees.map(r => r.weapons),
       dayWeapons
@@ -176,7 +180,23 @@ export function getDayTimeline(
     durations,
     restMs: minutesToMs(restMinutes),
     now,
-  });
+  };
+  return { rows, facts, activity, windows, restMinutes, dayFacts };
+}
+
+/** État temporel de la journée (getDayTimeline) ; `now` injecté pour les tests */
+export function getDayTimeline(
+  ctx: CommandContext,
+  dayId: string,
+  now: number = Date.now()
+): DayTimeline {
+  const { db } = ctx;
+  const day = db.eventDays.getDay(dayId);
+  if (!day) throw new CommandError('event_day_not_found', 'Journée multi-épreuves introuvable');
+  const blockedAlert = db.settings.getSetting('dayBlockedAlert') !== false;
+  const blockedMinutes = blockedThresholdMinutes(db.settings.getSetting('dayBlockedMinutes'));
+  const { rows, facts, activity, windows, restMinutes, dayFacts } = readDayFacts(ctx, day, now);
+  const { ends, plan } = dayPlanOf(dayFacts);
 
   // Saisie distante : pistes libres avec travail en attente, matchs chargés sans touche
   const keys =
@@ -294,4 +314,31 @@ function localDate(d: Date): string {
   if (Number.isNaN(d.getTime())) return '';
   const p = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+/**
+ * Heure prévue de chaque match d'une épreuve (getMatchSchedule, docs/adr/0070) : plan de sa
+ * journée par le même chemin que getDayTimeline, puis heures déduites des blocs. Épreuve hors
+ * journée : aucune heure.
+ */
+export function getMatchSchedule(
+  ctx: CommandContext,
+  competitionId: string,
+  now: number = Date.now()
+): MatchSchedule {
+  const { db } = ctx;
+  const comp = db.getCompetition(competitionId);
+  if (!comp) throw new CommandError('competition_not_found', 'Épreuve introuvable');
+  const dayId = db.eventDays.getCompetitionDayId(competitionId);
+  const day = dayId ? db.eventDays.getDay(dayId) : null;
+  if (!day) return { dayId: null, now: iso(now), matches: {} };
+  const { dayFacts } = readDayFacts(ctx, day, now);
+  const state = competitionState(readSession(ctx, competitionId), comp, teamsState(ctx, comp));
+  const { times } = matchScheduleOf(dayFacts, competitionId, {
+    pools: (state?.pools ?? []) as ScheduleMatches['pools'],
+    tableau: (state?.tableauMatches ?? []) as ScheduleMatches['tableau'],
+  });
+  const matches: Record<string, string> = {};
+  for (const [id, t] of times) matches[id] = iso(t);
+  return { dayId: day.id, now: iso(now), matches };
 }

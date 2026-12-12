@@ -5230,5 +5230,9 @@
     "plan_load_short": "{{weapon}} {{from}}–{{to}} : {{needed}} arbitr ret, {{available}} hepken dieub",
     "plan_load_free": "{{weapon}} {{from}}–{{to}} : {{needed}} arbitr ret, arbitr ebet disklêriet evit an arm-mañ",
     "plan_legend": "Priziadenn azasaet war-eeun : bloc'hoù teñval kroget, sklaer da zont, takadoù louet diampart. Diskuizh etre daou dro : {{rest}} min (Arventennoù, Salioù)."
+  },
+  "matchSchedule": {
+    "planned": "≈ {{time}}",
+    "planned_hint": "Eur raktreset (istimadur) : {{time}}"
   }
 }

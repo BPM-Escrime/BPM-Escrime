@@ -645,6 +645,34 @@ async function main() {
     await click('.day-room-view:has-text("Plan")');
     await win.waitForTimeout(1500);
     await shot('40-salle-plan');
+    // Heure prévue de chaque match (#2473, docs/adr/0070) : poules du fleuret lancées, ouvertes
+    // depuis la vue Plan ; liste des matchs de la poule 1
+    await win.evaluate(async () => {
+      const call = async (name, input) => {
+        const r = await window.electronAPI.api.invoke(name, input);
+        if (!r.ok) throw new Error(`${name} : ${r.error.message}`);
+        return r.data;
+      };
+      const list = await call('listCompetitions', {});
+      const u17 = list.find(c => c.title.includes('Fleuret U17'));
+      const fencers = await call('listFencers', { competitionId: u17.id });
+      await call('checkIn', {
+        competitionId: u17.id,
+        fencers: fencers.map(f => f.id),
+        present: true,
+      });
+      await call('generatePools', { competitionId: u17.id, poolCount: 2 });
+    });
+    await win.waitForTimeout(6000);
+    await click('.day-room-open:has-text("Fleuret U17")');
+    await win.waitForTimeout(3000);
+    await win.locator('.pv-view-switch').first().click();
+    await win.waitForTimeout(1500);
+    await win.locator('.planned-time').first().waitFor({ timeout: 35000 });
+    await win.locator('.planned-time').first().scrollIntoViewIfNeeded();
+    await shot('41-heure-prevue');
+    await click('button:has-text("Général")');
+    await win.waitForTimeout(800);
     await click('button[aria-label="Fermer l\'onglet Salle"]');
     await win.waitForTimeout(500);
     await click('button:has-text("Regrouper par journée")');
