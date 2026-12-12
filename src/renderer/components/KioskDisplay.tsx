@@ -7,7 +7,7 @@
 
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useTranslation } from '../hooks/useTranslation';
-import { Competition, Pool, Weapon, MatchStatus, Fencer } from '../../shared/types';
+import { Competition, Pool, PoolRanking, Weapon, MatchStatus, Fencer } from '../../shared/types';
 import { OrgNote } from '../../shared/types/remote';
 import { TableauMatch } from '../../shared/domain/tableau/tableauTypes';
 import {
@@ -411,6 +411,11 @@ interface KioskDisplayProps {
   weapon?: Weapon;
   tableauMatches: TableauMatch[];
   onClose: () => void;
+  /**
+   * Classement général des poules de l'épreuve (session : tous les tours, clôture de chaque tour,
+   * #2735) ; absent : poules affichées seules
+   */
+  ranking?: PoolRanking[];
 }
 
 const KioskDisplay: React.FC<KioskDisplayProps> = ({
@@ -419,6 +424,7 @@ const KioskDisplay: React.FC<KioskDisplayProps> = ({
   weapon,
   tableauMatches,
   onClose,
+  ranking,
 }) => {
   const isLaserSabre = weapon === 'L';
   const { t } = useTranslation();
@@ -453,8 +459,9 @@ const KioskDisplay: React.FC<KioskDisplayProps> = ({
 
   // Classement global
   const overallRanking = useMemo(() => {
+    if (ranking?.length) return ranking;
     return isLaserSabre ? calculateOverallRankingQuest(pools) : calculateOverallRanking(pools);
-  }, [pools, isLaserSabre]);
+  }, [pools, isLaserSabre, ranking]);
 
   // Round actif du tableau
   const activeRound = useMemo(() => {

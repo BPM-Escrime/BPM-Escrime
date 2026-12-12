@@ -57,7 +57,7 @@
     ([ADR-0048](0048-entrees-directes-tableau-preliminaire.md) ; _amendé le 2026-11-29 : ajoute
     `entries` et `target`_), ni le classement de clôture (`ranking`,
     [ADR-0036](0036-formule-v2-arbre-par-phase.md)) d'un tour de poules clos, ou du dernier tour
-    une fois la phase suivante commencée, tableau tiré ou scission faite (_amendé le 2026-12-12 : ajoute `ranking`, #2735_). Ses autres
+    une fois la phase suivante commencée, tableau tiré ou scission faite (_amendé le 2026-12-12, #2735 : remplace « et l'effectif cible (`target`) d'une phase commencée (ADR-0048). Ses autres réglages », ajoute le classement de clôture `ranking`_). Ses autres
     réglages restent soumis aux règles actuelles (Q15), par la formule comme par les réglages
     plats (`updateCompetitionSettings`). _(Amendé le 2026-11-27 :
     remplace « Ses réglages restent soumis aux règles actuelles (Q15). » ; le classement final

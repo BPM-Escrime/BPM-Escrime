@@ -28,6 +28,7 @@ import { computeOverallRankingFor } from '../../../shared/utils/poolOrchestratio
 import type { TableauMatch } from '../../../shared/domain/tableau/tableauTypes';
 import type { CommandContext } from './context';
 import { invoke } from '../api/engine';
+import { resultsData } from './sport';
 import { CONTRACT_MCP_TOOLS } from '../api/mcpAdapter';
 import { contract } from '../../../shared/api/contract';
 
@@ -426,6 +427,74 @@ d('classement de clôture du tour 2 par cumul des tours (#2735, ADR-0036)', () =
   it('défaut : classement du tour 2 seul (comportement actuel)', async () => {
     const { overall, lastOnly } = await twoPlayed();
     expect(overall.slice(0, 6)).toEqual(lastOnly);
+  });
+
+  it('classement final (export) : éliminés des poules dans l’ordre du cumul', async () => {
+    const { comp, cumulative } = await twoPlayed('cumulative');
+    const final = resultsData(ctx, comp.id).finalRanking.map(r => r.fencer.id);
+    expect(final.slice(0, 6)).toEqual(cumulative);
+    expect(final).toHaveLength(12);
+  });
+
+  it('rejeu (rebuildCompetitionState) : le classement cumulé est conservé', async () => {
+    const { comp, overall } = await twoPlayed('cumulative');
+    await call('rebuildCompetitionState', { competitionId: comp.id });
+    const order = db.getFencersByCompetition(comp.id).map(x => x.id);
+    const after = [...(session(comp.id).overallRanking as PoolRanking[])]
+      .sort((a, b) => a.rank - b.rank || order.indexOf(a.fencer.id) - order.indexOf(b.fencer.id))
+      .map(r => r.fencer.id);
+    expect(after).toEqual(overall);
+  });
+
+  it('scission par rang après un tour 2 classé par cumul : les premiers du cumul', async () => {
+    const two = twoRounds();
+    let i = 0;
+    const cumul: FormulaV2 = {
+      ...two,
+      phases: two.phases.map(p =>
+        p.kind === 'pool' && i++ === 1 ? { ...p, ranking: 'cumulative' as const } : p
+      ),
+    };
+    const f = applyOperationsV2(
+      { ...fctx, settings: { ...base, formula: cumul } },
+      [
+        { op: 'removePhase', phase: 'tableau' },
+        { op: 'insertPhase', brick: 'split', at: 2 },
+      ],
+      newId
+    );
+    const withTake: FormulaV2 = {
+      ...f,
+      phases: f.phases.map(p =>
+        p.kind === 'split'
+          ? {
+              ...p,
+              branches: p.branches.map((b, k) =>
+                k === 0 ? { ...b, take: { mode: 'fixed_count', count: 3 } } : b
+              ),
+            }
+          : p
+      ),
+    };
+    const comp = competition(withTake, 12);
+    await call('generatePools', { competitionId: comp.id, poolCount: 2 });
+    await playPools(comp.id, true);
+    await call('closePoolRound', { competitionId: comp.id });
+    await call('generatePools', { competitionId: comp.id });
+    await playPools(comp.id, false, false, rank => (rank % 3) * 20 + rank);
+    const s = session(comp.id);
+    const order = db.getFencersByCompetition(comp.id).map(x => x.id);
+    const cumulative = [...cumulativeRanking(s.poolHistory as Pool[][], s.pools as Pool[], false)]
+      .sort((a, b) => a.rank - b.rank || order.indexOf(a.fencer.id) - order.indexOf(b.fencer.id))
+      .map(r => r.fencer.id);
+    const out = await call('splitCompetition', { competitionId: comp.id });
+    const lastOnly = computeOverallRankingFor(s.pools as Pool[], false)
+      .sort((a, b) => a.rank - b.rank || order.indexOf(a.fencer.id) - order.indexOf(b.fencer.id))
+      .map(r => r.fencer.id);
+    // Le cumul et le tour seul ne prennent pas les mêmes trois premiers
+    expect(cumulative.slice(0, 3).sort()).not.toEqual(lastOnly.slice(0, 3).sort());
+    const first = out.branches[0].fencers.map((x: { id: string }) => x.id).sort();
+    expect(first).toEqual(cumulative.slice(0, 3).sort());
   });
 });
 

@@ -51,6 +51,11 @@ interface PoolRankingViewProps {
   pools: Pool[];
   weapon?: Weapon;
   ranking?: PoolRanking[];
+  /**
+   * Classement général des poules recalculé (« Recalculer ») : tous les tours, clôture de chaque
+   * tour, tour seul ou cumul (#1051, #2735). Absent : poules affichées seules.
+   */
+  computeRanking?: (pools: Pool[]) => PoolRanking[];
   isInitialRanking?: boolean;
   onGoToTableau?: (splitGroup?: string) => void;
   onGoToResults?: () => void;
@@ -81,6 +86,7 @@ const PoolRankingView: React.FC<PoolRankingViewProps> = ({
   pools,
   weapon,
   ranking: externalRanking,
+  computeRanking,
   isInitialRanking = false,
   rankingFrozen = false,
   onGoToTableau,
@@ -133,8 +139,9 @@ const PoolRankingView: React.FC<PoolRankingViewProps> = ({
   const computedRanking = useMemo(() => {
     // Utiliser recalcKey pour forcer le recalcul
     const _ = recalcKey;
+    if (computeRanking) return computeRanking(pools);
     return isLaserSabre ? calculateOverallRankingQuest(pools) : calculateOverallRanking(pools);
-  }, [pools, isLaserSabre, recalcKey]);
+  }, [pools, isLaserSabre, recalcKey, computeRanking]);
 
   // Utiliser le classement fourni par le parent s'il existe, sinon le calculé
   const overallRanking = externalRanking?.length ? externalRanking : computedRanking;
@@ -159,9 +166,11 @@ const PoolRankingView: React.FC<PoolRankingViewProps> = ({
     });
 
     // Vérifier si le classement global a changé
-    const newOverallRanking = isLaserSabre
-      ? calculateOverallRankingQuest(updatedPools)
-      : calculateOverallRanking(updatedPools);
+    const newOverallRanking = computeRanking
+      ? computeRanking(updatedPools)
+      : isLaserSabre
+        ? calculateOverallRankingQuest(updatedPools)
+        : calculateOverallRanking(updatedPools);
 
     const rankingChanged =
       JSON.stringify(overallRanking.map(r => r.fencer.id)) !==
@@ -181,7 +190,15 @@ const PoolRankingView: React.FC<PoolRankingViewProps> = ({
     } else {
       showToast(t('poolRanking.recalc_ok'), 'success');
     }
-  }, [pools, isLaserSabre, onPoolsChange, onRankingChange, showToast, overallRanking]);
+  }, [
+    pools,
+    isLaserSabre,
+    computeRanking,
+    onPoolsChange,
+    onRankingChange,
+    showToast,
+    overallRanking,
+  ]);
 
   // Initialiser le classement édité quand le classement global change
   useEffect(() => {

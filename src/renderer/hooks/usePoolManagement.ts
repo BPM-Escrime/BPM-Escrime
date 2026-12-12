@@ -18,7 +18,7 @@ import {
 } from '../../shared/utils/poolOrchestration';
 import { useTranslation } from './useTranslation';
 import { areAllPoolsComplete as allPoolsComplete } from '../../shared/domain/pools/poolCompletion';
-import { overallPoolRanking } from '../../shared/domain/pools/roundSeeding';
+import { closingRanking, overallPoolRanking } from '../../shared/domain/pools/roundSeeding';
 import type { FormulaV2 } from '../../shared/domain/formula/formulaV2';
 
 interface UsePoolManagementProps {
@@ -63,6 +63,19 @@ export const usePoolManagement = ({
         formula,
         current: currentPools,
         history: extraHistory ?? poolHistory,
+        isLaserSabre,
+      }),
+    [poolHistory, formula, isLaserSabre]
+  );
+
+  // Classement de clôture du tour `round` (1 = 1er) : tour seul ou cumul des tours d'avant (#2735)
+  const computeRoundRanking = useCallback(
+    (round: number, roundPools: Pool[]) =>
+      closingRanking({
+        formula,
+        round: round - 1,
+        pools: roundPools,
+        before: poolHistory.slice(0, Math.max(0, round - 1)),
         isLaserSabre,
       }),
     [poolHistory, formula, isLaserSabre]
@@ -330,6 +343,7 @@ export const usePoolManagement = ({
     computePoolRanking,
     computeOverallRanking,
     computeOverallRankingAllRounds,
+    computeRoundRanking,
     currentOverallRanking,
     handleFencerForfeit,
     syncFencersToPool,

@@ -5,12 +5,12 @@
  */
 
 import '@testing-library/jest-dom';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import PoolRankingView from './PoolRankingView';
 import { TranslationProvider } from '../contexts/TranslationContext';
-import { FencerStatus, PoolRanking, Weapon } from '../../shared/types';
+import { FencerStatus, Pool, PoolRanking, Weapon } from '../../shared/types';
 
 const row = (
   id: string,
@@ -75,5 +75,28 @@ describe('PoolRankingView – indice', () => {
       ...container.querySelectorAll('td.ranking-index--positive, td.ranking-index--negative'),
     ].map(td => td.textContent?.trim());
     expect(cells).toEqual(['+18', '+0', '-21']);
+  });
+});
+
+describe('PoolRankingView – « Recalculer » sur tous les tours (#2735)', () => {
+  it('classement général fourni par computeRanking (cumul, éliminés des tours précédents)', () => {
+    const overall = [row('9', 1, FencerStatus.QUALIFIED), row('8', 2, FencerStatus.ELIMINATED)];
+    const computeRanking = vi.fn(() => overall);
+    const onRankingChange = vi.fn();
+    const pools = [{ id: 'p', fencers: [], matches: [] } as unknown as Pool];
+    const { container } = render(
+      <TranslationProvider>
+        <PoolRankingView
+          pools={pools}
+          weapon={Weapon.EPEE}
+          computeRanking={computeRanking}
+          onRankingChange={onRankingChange}
+        />
+      </TranslationProvider>
+    );
+    // Sans classement fourni : le calcul de l'épreuve, pas les poules affichées seules
+    expect(screen.getByText('NOM8')).toBeInTheDocument();
+    fireEvent.click(container.querySelector('.is-22b62c')!);
+    expect(onRankingChange).toHaveBeenCalledWith(overall);
   });
 });
