@@ -248,6 +248,16 @@ d('« toutes les places » en équipes : rencontres de classement par le moteur 
       new Set(ids)
     );
     expect(divergences(comp.id)).toEqual([]);
+    // XML publié (export, GREG, FTP, #2719) : tableau principal, une suite par tableau de
+    // classement (5-8, 7-8), petite finale ; rangs 1 à 8
+    const xml = competitionResultsXml(ctx, comp.id);
+    expect(xml.match(/<SuiteDeTableaux ID="[^"]+" Titre="[^"]+"/g)).toEqual([
+      '<SuiteDeTableaux ID="SuiteTab_A" Titre="Tableau principal"',
+      '<SuiteDeTableaux ID="SuiteTab_B" Titre="Tableau pour la 5e place"',
+      '<SuiteDeTableaux ID="SuiteTab_C" Titre="Match pour la 7e place"',
+      '<SuiteDeTableaux ID="SuiteTab_D" Titre="Match pour la 3e place"',
+    ]);
+    for (let rank = 1; rank <= 8; rank++) expect(xml).toContain(`Classement="${rank}">`);
   });
 
   it('placesUpTo 4 : petite finale seule, perdants des quarts 5e à 8e, rangs distincts par place d’entrée (FIE o.98.3)', async () => {
