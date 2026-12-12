@@ -195,6 +195,45 @@ describe('exportResultsXMLFFE', () => {
     expect(xml).toContain('Prenom="Pierre"');
   });
 
+  it('avant les poules : tous les inscrits dans <Tireurs>, comme BellePoule (#2719)', () => {
+    const a = makeFencer('f1', 1, { ref: 1, lastName: 'Martin' });
+    const b = makeFencer('f2', 2, {
+      ref: 2,
+      lastName: 'Durand',
+      status: FencerStatus.NOT_CHECKED_IN,
+    });
+    const xml = exportResultsXMLFFE(makeCompetition(), [], [], [], [], [a, b]);
+    const tireurs = xml.slice(xml.indexOf('<Tireurs>'), xml.indexOf('</Tireurs>'));
+    expect(tireurs).toContain('ID="1"');
+    expect(tireurs).toContain('Nom="Martin"');
+    expect(tireurs).toContain('ID="2"');
+    expect(tireurs).toContain('Statut="N"');
+    expect(tireurs).toContain('RangPoules=""');
+    expect(tireurs).toContain('Classement=""');
+  });
+
+  it('avant les poules, sans liste fournie : inscrits de la compétition (#2719)', () => {
+    const a = makeFencer('f1', 1, { ref: 7, lastName: 'Martin' });
+    const xml = exportResultsXMLFFE(makeCompetition({ fencers: [a] }), [], []);
+    expect(xml).toMatch(/<Tireurs>\s*<Tireur ID="7"/);
+  });
+
+  it('après les poules : seul le classement des poules, non classés exclus (ADR-0039)', () => {
+    const classe = makeFencer('f1', 1, { ref: 1 });
+    const fille = makeFencer('f2', 2, { ref: 2, lastName: 'PasséDansUneFille' });
+    const xml = exportResultsXMLFFE(
+      makeCompetition(),
+      [makeRanking(classe, { rank: 1 })],
+      [],
+      [],
+      [],
+      [classe, fille]
+    );
+    const tireurs = xml.slice(xml.indexOf('<Tireurs>'), xml.indexOf('</Tireurs>'));
+    expect(tireurs).toContain('RangPoules="1"');
+    expect(tireurs).not.toContain('PasséDansUneFille');
+  });
+
   it('date de naissance : jour enregistré, quel que soit le fuseau', () => {
     // Base : minuit UTC ; saisie ou import : minuit local
     const base = makeFencer('f1', 1, { birthDate: new Date('2001-04-05T00:00:00.000Z') });

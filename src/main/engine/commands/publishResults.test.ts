@@ -103,6 +103,14 @@ d('publishResults : GREG', () => {
     });
   });
 
+  it('avant les poules : les inscrits partent dans <Tireurs> (#2719)', async () => {
+    await publish('greg');
+    const xml = String(sent[0].request.xml);
+    const tireurs = xml.slice(xml.indexOf('<Tireurs>'), xml.indexOf('</Tireurs>'));
+    expect(tireurs).toContain('Nom="Dupont"');
+    expect(tireurs).toContain('Prenom="Paul"');
+  });
+
   it('une adresse escrime-info.com saisie comme dépôt part vers GREG, sans identifiants', async () => {
     const out = await publish({
       ftp: { url: 'https://www.escrime-info.com/x', user: 'u', password: SECRET },

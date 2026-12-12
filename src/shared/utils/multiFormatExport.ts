@@ -487,8 +487,16 @@ export function exportResultsXMLFFE(
       ` Label="${escapeXml(competition.shortTitle || '')}">`
   );
 
+  // Avant tout classement (inscription, pointage, poules en cours) : liste d'appel complète,
+  // comme BellePoule, pour les inscrits de GREG (#2719). Ensuite : le classement des poules
+  // seul (l'épreuve d'origine d'une scission ne garde pas les tireurs des filles, ADR-0039)
+  const entries: Array<{ fencer: Fencer; rank: number | '' }> =
+    poolRanking.length === 0 && finalRankMap.size === 0
+      ? (fencers ?? competition.fencers ?? []).map(f => ({ fencer: fresh(f), rank: '' }))
+      : poolRanking.map(r => ({ fencer: r.fencer, rank: r.rank }));
+
   lines.push(' <Tireurs>');
-  for (const r of poolRanking) {
+  for (const r of entries) {
     const f = r.fencer;
     const finalRank = finalRankMap.get(f.id) ?? '';
     lines.push(
