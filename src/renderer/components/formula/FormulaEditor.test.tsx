@@ -112,6 +112,21 @@ describe('FormulaEditor (formule v2)', () => {
     expect(document.getElementById('pool-0-seeding')).toBeNull();
   });
 
+  it('classement du tour 2 par cumul : réglé sur le tour 2, retiré par « tour seul » (#2735)', () => {
+    render(<Harness weapon={Weapon.EPEE} />);
+    fireEvent.click(screen.getByTestId('formula-plus-1'));
+    fireEvent.click(screen.getByTestId('formula-add-pool-1'));
+    fireEvent.change(document.getElementById('pool-1-ranking')!, {
+      target: { value: 'cumulative' },
+    });
+    expect(phaseSettings(last!, { kind: 'pool', round: 1 }).ranking).toBe('cumulative');
+    fireEvent.change(document.getElementById('pool-1-ranking')!, { target: { value: 'round' } });
+    expect(phaseSettings(last!, { kind: 'pool', round: 1 }).ranking).toBeUndefined();
+    // Le tour 1 n'a pas de réglage de classement (rien à cumuler)
+    fireEvent.click(screen.getByTestId('formula-step-pool-0'));
+    expect(document.getElementById('pool-0-ranking')).toBeNull();
+  });
+
   it('retirer le tableau rend le « ＋ » de fin de frise', () => {
     render(<Harness weapon={Weapon.EPEE} />);
     fireEvent.click(screen.getByTestId('formula-remove-tableau'));
@@ -598,7 +613,7 @@ describe('FormulaEditor : entrée en équipes et répartition par niveau (docs/a
 });
 
 describe('FormulaEditor : filtres du classement final (docs/adr/0043, F4d)', () => {
-  const Editor: React.FC = () => {
+  const Editor: React.FC<{ gender?: Gender }> = ({ gender }) => {
     const [formula, setFormula] = useState<FormulaV2>(() =>
       formulaOf({
         weapon: Weapon.EPEE,
@@ -614,6 +629,7 @@ describe('FormulaEditor : filtres du classement final (docs/adr/0043, F4d)', () 
       <FormulaEditor
         weapon={Weapon.EPEE}
         category={Category.SENIOR}
+        gender={gender}
         formula={formula}
         onChange={setFormula}
       />
@@ -648,6 +664,27 @@ describe('FormulaEditor : filtres du classement final (docs/adr/0043, F4d)', () 
     prefs.expert = false;
     render(<Editor />);
     expect(screen.queryByLabelText('rankingFilters.category')).toBeNull();
+    expect(screen.queryByTestId('formula-editor-ranking-filters')).toBeNull();
+    prefs.expert = true;
+  });
+
+  it('niveau simple, épreuve mixte : le filtre sexe seul, sans rallumer le mode expert', () => {
+    prefs.expert = false;
+    render(<Editor gender={Gender.MIXED} />);
+    expect(screen.queryByLabelText('rankingFilters.category')).toBeNull();
+    fireEvent.click(screen.getByLabelText('rankingFilters.gender'));
+    expect(last!.general.rankingFilters).toEqual(['gender']);
+    expect(formulaNeedsExpert(last!)).toBe(false);
+    // Toujours au niveau simple : les autres critères restent cachés
+    expect(screen.queryByLabelText('rankingFilters.category')).toBeNull();
+    fireEvent.click(screen.getByLabelText('rankingFilters.gender'));
+    expect('rankingFilters' in last!.general).toBe(false);
+    prefs.expert = true;
+  });
+
+  it('niveau simple, épreuve non mixte : pas de filtre sexe', () => {
+    prefs.expert = false;
+    render(<Editor gender={Gender.FEMALE} />);
     expect(screen.queryByTestId('formula-editor-ranking-filters')).toBeNull();
     prefs.expert = true;
   });

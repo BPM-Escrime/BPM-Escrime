@@ -563,6 +563,7 @@
       "cards": "Targetes",
       "match-cards": "Fitxes de combat",
       "ranking-table": "Taula de classificació",
+      "ranking-origin": "Origen de la classificació (classificació final)",
       "footer": "Peu de pàgina",
       "appel-table": "Llista de tiradors"
     },
@@ -601,7 +602,8 @@
       "matches": "Assalts (M)",
       "eliminatedAt": "Eliminat a (classificació final)",
       "fencers": "Tiradors (classificació per equips)",
-      "target": "Puntuació objectiu dels relleus (equips)"
+      "target": "Puntuació objectiu dels relleus (equips)",
+      "gender": "Sexe (Home / Dona)"
     },
     "moveUp": "Pujar",
     "moveDown": "Baixar",
@@ -1395,7 +1397,28 @@
     "tree_file": "Quadre",
     "col_license": "Llicència",
     "col_m": "M",
-    "col_relay_target": "Objectiu"
+    "col_relay_target": "Objectiu",
+    "col_gender": "Sexe",
+    "gender_male": "Home",
+    "gender_female": "Dona",
+    "ranking_origin_title": "Origen de la classificació",
+    "ranking_origin_tableau_match": "Taula d'eliminació directa, amb combat pel 3r lloc",
+    "ranking_origin_tableau_tied": "Taula d'eliminació directa, sense combat pel 3r lloc: dos tercers ex aequo",
+    "ranking_origin_tableau_all": "Taula d'eliminació directa, tots els llocs disputats",
+    "ranking_origin_tableau_all_up_to": "Taula d'eliminació directa, llocs disputats fins al {{n}}è",
+    "ranking_origin_tableau_stopped": "Eliminats de la taula aturada a la taula de {{n}}: classificats a continuació, per ronda",
+    "ranking_origin_tableau_ties": "Eliminats en una mateixa ronda de la taula: desempatats per la classificació d'entrada a la taula",
+    "ranking_origin_pools_places": "Classificació de les poules ({{criteria}})",
+    "ranking_origin_pools_eliminated": "Eliminats en poules: classificació de les poules ({{criteria}})",
+    "ranking_origin_round_places": "Classificació només de la volta {{round}} de poules ({{criteria}})",
+    "ranking_origin_round_places_cumul": "Classificació acumulada de les voltes 1 a {{round}} de poules ({{criteria}})",
+    "ranking_origin_round_eliminated": "Eliminats a la volta {{round}} de poules: classificació només de la volta {{round}} ({{criteria}})",
+    "ranking_origin_round_eliminated_cumul": "Eliminats a la volta {{round}} de poules: classificació acumulada de les voltes 1 a {{round}} ({{criteria}})",
+    "ranking_origin_criteria_standard": "victòries / combats, índex, tocs donats",
+    "ranking_origin_criteria_quest": "punts Quest, índex, tocs donats",
+    "ranking_origin_split": "Competició dividida: cada grup es classifica per separat",
+    "ranking_origin_excluded": "Exclosos (targeta negra inclosa): al final de la classificació, sense lloc",
+    "ranking_origin_direct_entries": "{{text}}; un tirador que va entrar directament només acumula les voltes que ha disputat"
   },
   "rsm": {
     "strip_plan": "Pla de pistes",
@@ -2479,6 +2502,7 @@
     "progress_not_started": "No iniciada",
     "progress_finished": "Acabada",
     "progress_pools_round": "Graelles, ronda {{n}}",
+    "progress_checkin_round": "Registre, ronda {{n}}",
     "progress_tableau_size": "Quadre T{{n}}",
     "progress_count": "{{entered}} / {{total}} combats",
     "progress_bar_aria": "{{phase}}: {{entered}} combats registrats de {{total}}",
@@ -4634,6 +4658,10 @@
     "seeding_previous": "Classificació de la ronda anterior",
     "seeding_cumulative": "Acumulat de les rondes jugades",
     "seeding_hint": "Els tiradors classificats es reparteixen a les poules d'aquesta ronda segons aquesta classificació.",
+    "round_ranking": "Classificació d'aquesta ronda",
+    "round_ranking_round": "Classificació només d'aquesta ronda",
+    "round_ranking_cumulative": "Classificació sobre l'acumulat de rondes",
+    "round_ranking_hint": "Aquesta classificació decideix el tall, l'entrada al quadre i la classificació final dels eliminats a les poules.",
     "stop_at": "Aturar el quadre",
     "stop_at_none": "Fins a la final",
     "stop_at_n": "Quan quedin {{n}} tiradors",
@@ -5061,7 +5089,8 @@
     "disconnect": "Desconnectar-se del servidor",
     "closed_by_server": "Sessió tancada pel lloc servidor: tornada al lloc únic",
     "failed": "No es pot connectar: {{message}}",
-    "publish_on_server": "Publicació reservada al lloc servidor: publiqueu des del lloc que allotja la competició"
+    "publish_on_server": "Publicació reservada al lloc servidor: publiqueu des del lloc que allotja la competició",
+    "server_only": "Funció reservada al lloc servidor: feu-ho des del lloc que allotja la competició"
   },
   "apiError": {
     "invalid_credentials": "Usuari o contrasenya incorrectes",

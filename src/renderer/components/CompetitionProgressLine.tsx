@@ -22,7 +22,10 @@ export const CompetitionProgressLine: React.FC<CompetitionProgressLineProps> = (
       case 'not_started':
         return t('competitionList.progress_not_started');
       case 'check_in':
-        return t('phases.checkin');
+        // Appel d'un tour suivant (tour 2 et plus) : numéro du tour
+        return phase.round
+          ? t('competitionList.progress_checkin_round', { n: phase.round })
+          : t('phases.checkin');
       case 'pools':
         return phase.round
           ? t('competitionList.progress_pools_round', { n: phase.round })

@@ -6,6 +6,7 @@
 import { useEffect, useState } from 'react';
 import type { DayRefereeAssignment } from '../../shared/types/eventDay';
 import { stationAvailable, useStationApi } from '../api/stationApi';
+import { useIsClientStation } from '../components/app/ClientConnectionControl';
 
 const POLL_MS = 10_000;
 
@@ -15,8 +16,11 @@ export function useBusyElsewhere(
 ): Record<string, DayRefereeAssignment[]> {
   const [busy, setBusy] = useState<Record<string, DayRefereeAssignment[]>>({});
   const api = useStationApi().eventDay;
+  // Poste client (#2725) : la journée est sur le poste serveur, pas dans la base locale ; rien
+  // n'est lu plutôt qu'un faux « rien à signaler » (fonction du poste, jamais relayée)
+  const clientStation = useIsClientStation();
   useEffect(() => {
-    if (!competitionId || !stationAvailable()) return;
+    if (!competitionId || !stationAvailable() || clientStation !== false) return;
     let alive = true;
     const load = () =>
       api
@@ -33,6 +37,6 @@ export function useBusyElsewhere(
       alive = false;
       clearInterval(timer);
     };
-  }, [api, competitionId]);
+  }, [api, competitionId, clientStation]);
   return busy;
 }

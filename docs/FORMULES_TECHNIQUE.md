@@ -51,9 +51,9 @@ Le mode expert se règle par la case **Mode expert**, en haut de l'éditeur. C'e
 - les **entrées directes** et l'**effectif cible** d'un tour de poules ou d'un tableau ;
 - la qualification **têtes de poule** ;
 - **ex aequo à la barre** ;
-- dans un tour de poules : répartition par cumul des tours, ordre des matchs libre ou en vagues, répartition par niveau, barème à zones ;
+- dans un tour de poules : répartition ou classement de clôture (`ranking`, #2735) par cumul des tours, ordre des matchs libre ou en vagues, répartition par niveau, barème à zones ;
 - dans le tableau : barème à zones (arme « Autre ») ;
-- dans les réglages généraux : **compétition couplée**, **entrée en équipes**, **filtres du classement final**.
+- dans les réglages généraux : **compétition couplée**, **entrée en équipes**, **filtres du classement final** (sauf le sexe seul : proposé sans le mode expert pour une épreuve mixte, il ne rallume pas le mode).
 
 Une formule qui contient déjà une brique ou un réglage expert rallume le mode expert pour la durée de l'édition, même si votre préférence est éteinte. La case est alors grisée. Votre préférence ne change pas.
 

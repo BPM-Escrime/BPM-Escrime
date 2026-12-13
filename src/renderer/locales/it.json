@@ -563,6 +563,7 @@
       "cards": "Cartellini",
       "match-cards": "Schede degli incontri",
       "ranking-table": "Tabella della classifica",
+      "ranking-origin": "Origine della classifica (classifica finale)",
       "footer": "Piè di pagina",
       "appel-table": "Elenco degli schermidori"
     },
@@ -601,7 +602,8 @@
       "matches": "Assalti (M)",
       "eliminatedAt": "Eliminato in (classifica finale)",
       "fencers": "Schermidori (classifica a squadre)",
-      "target": "Punteggio obiettivo delle staffette (squadre)"
+      "target": "Punteggio obiettivo delle staffette (squadre)",
+      "gender": "Sesso (Uomo / Donna)"
     },
     "moveUp": "Sposta su",
     "moveDown": "Sposta giù",
@@ -1395,7 +1397,28 @@
     "tree_file": "Tabellone",
     "col_license": "Tessera",
     "col_m": "M",
-    "col_relay_target": "Obiettivo"
+    "col_relay_target": "Obiettivo",
+    "col_gender": "Sesso",
+    "gender_male": "Uomo",
+    "gender_female": "Donna",
+    "ranking_origin_title": "Origine della classifica",
+    "ranking_origin_tableau_match": "Tabellone a eliminazione diretta, con assalto per il 3º posto",
+    "ranking_origin_tableau_tied": "Tabellone a eliminazione diretta, senza assalto per il 3º posto: due terzi ex aequo",
+    "ranking_origin_tableau_all": "Tabellone a eliminazione diretta, tutti i posti disputati",
+    "ranking_origin_tableau_all_up_to": "Tabellone a eliminazione diretta, posti disputati fino al {{n}}º",
+    "ranking_origin_tableau_stopped": "Eliminati del tabellone fermato al tabellone da {{n}}: classificati di seguito, per turno",
+    "ranking_origin_tableau_ties": "Eliminati nello stesso turno del tabellone: separati dalla classifica d'ingresso al tabellone",
+    "ranking_origin_pools_places": "Classifica dei gironi ({{criteria}})",
+    "ranking_origin_pools_eliminated": "Eliminati nei gironi: classifica dei gironi ({{criteria}})",
+    "ranking_origin_round_places": "Classifica del solo turno {{round}} di gironi ({{criteria}})",
+    "ranking_origin_round_places_cumul": "Classifica cumulata dei turni da 1 a {{round}} di gironi ({{criteria}})",
+    "ranking_origin_round_eliminated": "Eliminati al turno {{round}} di gironi: classifica del solo turno {{round}} ({{criteria}})",
+    "ranking_origin_round_eliminated_cumul": "Eliminati al turno {{round}} di gironi: classifica cumulata dei turni da 1 a {{round}} ({{criteria}})",
+    "ranking_origin_criteria_standard": "vittorie / assalti, indice, stoccate date",
+    "ranking_origin_criteria_quest": "punti Quest, indice, stoccate date",
+    "ranking_origin_split": "Gara divisa: ogni gruppo è classificato a parte",
+    "ranking_origin_excluded": "Esclusi (cartellino nero compreso): in fondo alla classifica, senza posto",
+    "ranking_origin_direct_entries": "{{text}}; uno schermidore entrato direttamente cumula solo i turni disputati"
   },
   "rsm": {
     "strip_plan": "Piano delle pedane",
@@ -2479,6 +2502,7 @@
     "progress_not_started": "Non iniziata",
     "progress_finished": "Terminata",
     "progress_pools_round": "Gironi, turno {{n}}",
+    "progress_checkin_round": "Appello, turno {{n}}",
     "progress_tableau_size": "Tabellone T{{n}}",
     "progress_count": "{{entered}} / {{total}} incontri",
     "progress_bar_aria": "{{phase}}: {{entered}} incontri inseriti su {{total}}",
@@ -4634,6 +4658,10 @@
     "seeding_previous": "Classifica del turno precedente",
     "seeding_cumulative": "Cumulo dei turni disputati",
     "seeding_hint": "Gli schermidori qualificati sono distribuiti nei gironi di questo turno secondo questa classifica.",
+    "round_ranking": "Classifica di questo turno",
+    "round_ranking_round": "Classifica solo di questo turno",
+    "round_ranking_cumulative": "Classifica sul cumulo dei turni",
+    "round_ranking_hint": "Questa classifica decide il taglio, l'ingresso nel tabellone e la classifica finale degli eliminati nei gironi.",
     "stop_at": "Fermare il tabellone",
     "stop_at_none": "Fino alla finale",
     "stop_at_n": "Quando restano {{n}} schermidori",
@@ -5061,7 +5089,8 @@
     "disconnect": "Disconnetti dal server",
     "closed_by_server": "Sessione chiusa dalla postazione server: ritorno alla postazione singola",
     "failed": "Connessione impossibile: {{message}}",
-    "publish_on_server": "Pubblicazione riservata alla postazione server: pubblicare dalla postazione che ospita la gara"
+    "publish_on_server": "Pubblicazione riservata alla postazione server: pubblicare dalla postazione che ospita la gara",
+    "server_only": "Funzione riservata alla postazione server: eseguila dalla postazione che ospita la gara"
   },
   "apiError": {
     "invalid_credentials": "Nome utente o password errati",

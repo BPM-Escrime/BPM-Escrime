@@ -45,7 +45,7 @@ describe('PdfTemplateEditor : largeur des colonnes', () => {
 
   it('pas de largeur pour les sections', () => {
     setup(buildDefaultTemplate('ranking'));
-    // 4 sections (sans saisie) + 16 colonnes du classement (avec saisie)
-    expect(screen.getAllByRole('spinbutton')).toHaveLength(16);
+    // 4 sections (sans saisie) + 17 colonnes du classement (avec saisie)
+    expect(screen.getAllByRole('spinbutton')).toHaveLength(17);
   });
 });

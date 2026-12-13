@@ -12,6 +12,7 @@ import {
   ClientConnectionControl,
   useClientConnection,
   useIsClientStation,
+  isClientStation,
 } from './ClientConnectionControl';
 import { BpmClientProvider } from '../../api/BpmClientContext';
 import type { BpmClient } from '../../../shared/api/client';
@@ -230,5 +231,26 @@ describe('état de connexion suivi (#2721)', () => {
       </BpmClientProvider>
     );
     await screen.findByText('false');
+  });
+});
+
+describe('isClientStation : action ponctuelle (#2725)', () => {
+  const clientOf = (query: () => Promise<unknown>) => ({ query }) as unknown as BpmClient;
+
+  it('connecté ou en reconnexion : poste client', async () => {
+    expect(await isClientStation(clientOf(async () => ({ status: 'connected' })))).toBe(true);
+    expect(await isClientStation(clientOf(async () => ({ status: 'reconnecting' })))).toBe(true);
+  });
+
+  it('déconnecté, réponse vide ou requête refusée : poste seul', async () => {
+    expect(await isClientStation(clientOf(async () => ({ status: 'disconnected' })))).toBe(false);
+    expect(await isClientStation(clientOf(async () => null))).toBe(false);
+    expect(
+      await isClientStation(
+        clientOf(async () => {
+          throw new ApiError('unavailable', 'hors Electron');
+        })
+      )
+    ).toBe(false);
   });
 });

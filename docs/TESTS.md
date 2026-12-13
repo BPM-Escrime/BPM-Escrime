@@ -109,21 +109,21 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 92 | 954 |
+| `src/shared/utils/` | 93 | 962 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 9 |
 | Feature `matchAuditLog` (`src/features/matchAuditLog/`) | 1 | 9 |
 | Feature `matchSchedule` (`src/features/matchSchedule/`) | 1 | 9 |
-| Feature `pdfTemplates` (`src/features/pdfTemplates/`) | 1 | 8 |
+| Feature `pdfTemplates` (`src/features/pdfTemplates/`) | 1 | 9 |
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 33 | 325 |
-| `src/main/` | 213 | 1988 |
+| `src/main/` | 215 | 2008 |
 | `src/renderer/services/` | 13 | 58 |
-| `src/renderer/hooks/` | 56 | 315 |
-| `src/renderer/components/` | 197 | 1274 |
+| `src/renderer/hooks/` | 59 | 320 |
+| `src/renderer/components/` | 197 | 1286 |
 | E2E Playwright (`e2e/`) | 28 | 68 |
 | `src/remote/` | 68 | 523 |
 | `src/renderer/api/` | 10 | 47 |
@@ -134,12 +134,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 6 | 28 |
-| `src/shared/domain/` | 120 | 1543 |
+| `src/shared/domain/` | 121 | 1579 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **874** | **7360** |
+| **Total** | **881** | **7442** |
 
-Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 853 fichiers, 7374 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1312,7 +1312,7 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/rankingPdf.columns.test.ts</code> — 8 tests</summary>
+<summary><code>src/shared/utils/pdfExport/rankingPdf.columns.test.ts</code> — 10 tests</summary>
 
 - **Colonnes des PDF de classement (#2475)**
   - sans choix : classement général = colonnes de l’écran, ordre fixe
@@ -1322,6 +1322,8 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - nom toujours imprimé, même décoché
   - Quest : deux colonnes en Sabre Laser seulement
   - données saisies échappées
+  - sexe en toutes lettres : Homme, Dame, vide si mixte ou inconnu
+  - sexe masqué par défaut, proposé à la fin d’un ancien modèle
   - modèle de poule ignoré par les classements
 
 </details>
@@ -1336,12 +1338,15 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/resultsPdf.test.ts</code> — 3 tests</summary>
+<summary><code>src/shared/utils/pdfExport/resultsPdf.test.ts</code> — 5 tests</summary>
 
 - **generateResultsHTML**
   - affiche le classement sans modèle
   - affiche le classement avec le modèle « ranking » (feuille vide avant)
   - masque la table si l’élément est masqué dans le modèle
+  - **origine du classement (#2740)**
+    - élément « ranking-origin » après la table, sans modèle comme avec le modèle par défaut
+    - masqué dans le modèle : absent ; sans ligne : absent
 
 </details>
 
@@ -1618,7 +1623,7 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - nouveau tirage différent du tirage initial
   - tireurs absents du classement précédent en fin
 - **mergeRoundRankings**
-  - dernier tour puis éliminés, sans cumul, éliminés marqués
+  - dernier tour puis éliminés, classements de clôture repris tels quels, éliminés marqués
   - conserve les ex-aequo des éliminés
 - **selectNextRoundFencers : ex aequo à la barre (docs/adr/0040)**
   - défaut : tous les ex aequo retenus, signalés
@@ -1680,6 +1685,17 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - détecte les doublons
   - détecte une distribution déséquilibrée
   - compte correctement les combats par tireur
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/rankingOriginText.test.ts</code> — 4 tests</summary>
+
+- **rankingOriginTexts**
+  - repli français identique à fr.json
+  - phrases du cumul (#2735) : tours 1 à N, critères
+  - %s : toutes les clés présentes, paramètres interpolés _(each)_
+  - anglais : aucune phrase française
 
 </details>
 
@@ -2091,7 +2107,7 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
 ### Feature `pdfTemplates` (`src/features/pdfTemplates/`)
 
 <details>
-<summary><code>src/features/pdfTemplates/hooks/usePdfTemplateStore.test.tsx</code> — 8 tests</summary>
+<summary><code>src/features/pdfTemplates/hooks/usePdfTemplateStore.test.tsx</code> — 9 tests</summary>
 
 - **usePdfTemplateStore**
   - fournit des modèles par défaut pour les 3 types
@@ -2103,6 +2119,7 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - **modèle « Appel » (#2718)**
   - existe par défaut
   - un enregistrement antérieur sans « Appel » est complété, les autres modèles gardés
+  - modèle « Classement » enregistré avant #2740 : origine ajoutée, visible, après la table
 
 </details>
 
@@ -2966,11 +2983,12 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/client/clientConnection.test.ts</code> — 12 tests</summary>
+<summary><code>src/main/client/clientConnection.test.ts</code> — 13 tests</summary>
 
 - se connecte sans avertissement ; relaie lecture et saisie au nom du compte
 - un poste client saisit un score de poule, le poste serveur le voit
 - abonnement relayé : événements de l’épreuve du serveur
+- abonnements identiques partagés : un seul sur le serveur, remis à chacun (#2727)
 - coupure du transport : reconnexion, abonnements rouverts
 - identifiants faux refusés ; mot de passe jamais retenu
 - compte supprimé sur le serveur : poste client déconnecté, sans reprise
@@ -3411,6 +3429,28 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/engine/api/ipcAdapter.clientRefusal.test.ts</code> — 6 tests</summary>
+
+- **adaptateur IPC : fonctions du poste sur un poste client (#2725)**
+  - fonctions du poste à épreuve : jamais relayées (ADR-0029)
+  - poste client connecté : épreuve du serveur → unavailable, avec sa raison
+  - poste client : identifiant inconnu du serveur aussi → competition\_not\_found (ADR-0030)
+  - poste client : serveur injoignable → competition\_not\_found inchangé
+  - poste seul : épreuve absente → competition\_not\_found inchangé
+  - poste client : épreuve présente en local → exécutée
+
+</details>
+
+<details>
+<summary><code>src/main/engine/api/ipcAdapter.test.ts</code> — 2 tests</summary>
+
+- **adaptateur IPC : abonnements relayés (#2727)**
+  - désabonnement pendant l’ouverture : abonnement fermé dès la réponse du serveur
+  - abonnement ouvert : fermé au désabonnement, une seule fois
+
+</details>
+
+<details>
 <summary><code>src/main/engine/api/runCommand.test.ts</code> — 8 tests</summary>
 
 - révision à jour : écrit, rend la révision avant et après
@@ -3425,7 +3465,7 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/api/wsAdapter.test.ts</code> — 14 tests</summary>
+<summary><code>src/main/engine/api/wsAdapter.test.ts</code> — 15 tests</summary>
 
 - refuse une poignée de main sans jeton valide
 - sert une requête de lecture de l’épreuve du serveur
@@ -3437,6 +3477,7 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - lit toutes les épreuves de la journée, pas seulement celle du serveur
 - pointe dans ses épreuves, au journal au nom du compte (source station)
 - refuse hors portée, l’orchestration sans bail et les fonctions du poste
+- plafond des abonnements : 20 sans compte, celui d’une application avec compte (#2727)
 - compte supprimé : appel refusé, socket fermé
 - wsAccountRefusal : bail exigé pour la structure (DT d’épreuve), poste jamais servi
 - avis de toutes les épreuves : épreuve créée sur le serveur reçue par le client (#2720)
@@ -3634,11 +3675,12 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/dayTimeline.test.ts</code> — 15 tests</summary>
+<summary><code>src/main/engine/commands/dayTimeline.test.ts</code> — 16 tests</summary>
 
 - journée inconnue : event\_day\_not\_found
 - épreuve à venir : horaire annoncé, fin estimée, pastille grise
 - poules réglées sans suite depuis le seuil : rouge « phase finie non enchaînée »
+- formule sans tableau : dernier tour réglé = terminée, pas de « suite non lancée »
 - dernière activité : événement du journal plus récent que la session
 - planificateur : arbitres de la journée par arme et réservations des pistes lus
 - planificateur : durées de référence du poste lues
@@ -3831,7 +3873,7 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/multiRound.test.ts</code> — 14 tests</summary>
+<summary><code>src/main/engine/commands/multiRound.test.ts</code> — 21 tests</summary>
 
 - tour clos : la préparation figée du tour s’efface (docs/adr/0066)
 - tour 2 : tireurs pointés, serpentin sur la place au tour 1, réglages du tour 2
@@ -3842,6 +3884,13 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - arbitres du tour courant : poules du tour 2
 - 3e tour « cumulative » : serpentin sur le classement cumulé, pas sur le tour 2 seul
 - 3e tour « previous\_round » (défaut) : serpentin sur le tour 2 seul
+- cumul : classement général et entrée au tableau sur tous les tours, éliminés du tour 1 derrière
+- défaut : classement du tour 2 seul (comportement actuel)
+- réglage changé dans la formule, tour 2 joué : classement général recalculé (#2737)
+- autre réglage de la formule : classement de la session inchangé (#2737)
+- classement final (export) : éliminés des poules dans l’ordre du cumul
+- rejeu (rebuildCompetitionState) : score faussé hors commande, classement cumulé recalculé
+- scission par rang après un tour 2 classé par cumul : les premiers du cumul
 - étape close : plus de préparation figée, tour suivant à préparer (docs/adr/0066)
 - tour suivant tiré par le moteur sur le rang d’entrée au tableau
 - plus de tableau après le tableau arrêté : les tours de poules terminent l’épreuve
@@ -4906,7 +4955,7 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/menuActions.test.ts</code> — 5 tests</summary>
+<summary><code>src/main/menuActions.test.ts</code> — 7 tests</summary>
 
 - **createMenuActions (#1341)**
   - handleExport relaie le format au renderer
@@ -4914,6 +4963,8 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - « Enregistrer sous » exporte la compétition courante, nom de fichier assaini
   - « Enregistrer sous » propose le dossier de sauvegarde de l’épreuve, sinon celui du poste (ADR-0030)
   - sans compétition courante : export global, nom daté
+  - poste client : épreuve du serveur → indication, ni export ni base locale (#2725)
+  - poste client sans épreuve affichée : base locale enregistrée, comme un poste seul
 
 </details>
 
@@ -6269,7 +6320,7 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - tentatives limitées comme pour les arènes : 429 après plusieurs échecs
 - pointage d’un compte : journal au nom du compte (source station), code d’échec stable
 - désactiver le mode serveur ferme les connexions des postes clients
-- seau à jetons par socket : rafale au-delà de 40 appels, socket fermé
+- seau à jetons par socket : ouverture d’une épreuve servie, rafale démesurée fermée (#2727)
 - sessions connectées (compte, adresse, heure) ; arrêt : postes clients renvoyés au poste seul
 - données complètes pour un compte, sans le masquage des noms du réseau public
 
@@ -6628,6 +6679,15 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
 ### `src/renderer/hooks/`
 
 <details>
+<summary><code>src/renderer/hooks/clientStationDay.test.tsx</code> — 2 tests</summary>
+
+- **journée multi-épreuves sur un poste client (#2725)**
+  - poste seul : arbitres occupés, absences et heures prévues lus
+  - poste client : aucune lecture de la journée sur la base locale
+
+</details>
+
+<details>
 <summary><code>src/renderer/hooks/competitionView/questState.test.ts</code> — 2 tests</summary>
 
 - **questStateOf (écran du Tour Quest)**
@@ -6872,6 +6932,15 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - sauvegarde en clair : fusion directe, épreuves annoncées
   - archive chiffrée : invite, mot de passe faux puis bon
   - archive du menu : invite ouverte par requestPassword, annulation
+
+</details>
+
+<details>
+<summary><code>src/renderer/hooks/useCompetitionMenu.test.tsx</code> — 2 tests</summary>
+
+- **menu natif : archives .bpf et photos (#2725)**
+  - poste client : indication « poste serveur », aucun appel au contrat
+  - poste seul : refus du contrat affiché, plus d’échec silencieux
 
 </details>
 
@@ -7235,6 +7304,14 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/hooks/usePoolManagementRanking.test.tsx</code> — 1 test</summary>
+
+- **usePoolManagement – classement de clôture par cumul (#2735)**
+  - classement général et classement d’un tour consulté : formule et tours d’avant transmis
+
+</details>
+
+<details>
 <summary><code>src/renderer/hooks/usePoolStripChange.test.ts</code> — 4 tests</summary>
 
 - **usePoolStripChange**
@@ -7561,12 +7638,13 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/CompetitionProgressLine.test.tsx</code> — 3 tests</summary>
+<summary><code>src/renderer/components/CompetitionProgressLine.test.tsx</code> — 4 tests</summary>
 
 - **CompetitionProgressLine**
   - rien tant que l’avancement n’est pas lu
   - poules : tour, matchs saisis / total et barre annoncée
   - phase sans matchs décomptés : pas de barre
+  - appel : numéro du tour à partir du tour 2
 
 </details>
 
@@ -7759,7 +7837,7 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/FencerList.test.tsx</code> — 10 tests</summary>
+<summary><code>src/renderer/components/FencerList.test.tsx</code> — 11 tests</summary>
 
 - **FencerList**
   - affiche les tireurs
@@ -7772,6 +7850,8 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - pas de bouton de scan sans rechargement ni épreuve
   - imprime l'appel affiché avec le titre de l'épreuve et le modèle « Appel » (#2718)
   - feuille d'appel : niveaux par défaut traduits, libellé saisi tel quel (ADR-0043, #2718)
+- **FencerList : archives et photos sur un poste client (#2725)**
+  - poste client : exports .bpf et photos inactifs, réservés au poste serveur
 
 </details>
 
@@ -7958,12 +8038,14 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/PoolRankingView.test.tsx</code> — 2 tests</summary>
+<summary><code>src/renderer/components/PoolRankingView.test.tsx</code> — 3 tests</summary>
 
 - **PoolRankingView – exclusions (#1440)**
   - carton noir → rang « - » + icône ; exclusion simple → DNF
 - **PoolRankingView – indice**
   - un seul signe : +18, +0, -21 (rejeu des Titans, « ++18 » affiché)
+- **PoolRankingView – « Recalculer » sur tous les tours (#2735)**
+  - classement général fourni par computeRanking (cumul, éliminés des tours précédents)
 
 </details>
 
@@ -8080,7 +8162,7 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/ResultsView.stage.test.tsx</code> — 6 tests</summary>
+<summary><code>src/renderer/components/ResultsView.stage.test.tsx</code> — 8 tests</summary>
 
 - **Résultats après un tableau arrêté (ADR-0037)**
   - écran : restants, puis éliminés du tableau « Tableau de 4 »
@@ -8090,6 +8172,9 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - PDF du classement et livret : classement final, tableau clos
 - **Résultats : tableau préliminaire clos suivi d’un tableau (ADR-0037 amendée)**
   - livret : tableau en cours, puis le préliminaire clos
+- **Origine du classement (#2740)**
+  - écran : encadré tiré de la formule ; PDF, impression et livret : mêmes lignes
+  - écran : un exclu au classement ajoute la ligne des exclus (ADR-0043, F4d)
 
 </details>
 
@@ -8514,7 +8599,7 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/app/ClientConnection.test.tsx</code> — 11 tests</summary>
+<summary><code>src/renderer/components/app/ClientConnection.test.tsx</code> — 13 tests</summary>
 
 - **ConnectServerModal (docs/adr/0029)**
   - HTTPS, première fois : empreinte affichée, connexion après confirmation
@@ -8530,6 +8615,9 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - session fermée par le serveur : indicateur posé, écran rechargé
   - useIsClientStation : inconnu (null) avant la réponse, puis suivi des avis
   - useIsClientStation : poste injoignable (requête refusée) → poste seul
+- **isClientStation : action ponctuelle (#2725)**
+  - connecté ou en reconnexion : poste client
+  - déconnecté, réponse vide ou requête refusée : poste seul
 
 </details>
 
@@ -8932,13 +9020,16 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/competition/ExportCenterModal.test.tsx</code> — 3 tests</summary>
+<summary><code>src/renderer/components/competition/ExportCenterModal.test.tsx</code> — 5 tests</summary>
 
 - **centre d’export : poules (docs/adr/0064)**
   - un seul bouton « Imprimer » ouvre la boîte des feuilles ; aucune entrée PDF
 - **centre d’export : poste client (#2721)**
   - poste seul : GREG publie, formulaire FTP présent
   - poste client : GREG inactif avec sa raison, pas de formulaire FTP
+- **centre d’export : .bpm de l’épreuve sur un poste client (#2725)**
+  - poste seul : .bpm enregistré
+  - poste client : .bpm inactif, réservé au poste serveur
 
 </details>
 
@@ -9151,12 +9242,13 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/formula/FormulaEditor.test.tsx</code> — 34 tests</summary>
+<summary><code>src/renderer/components/formula/FormulaEditor.test.tsx</code> — 37 tests</summary>
 
 - **FormulaEditor (formule v2)**
   - frise : appel, poules, tableau, classement ; pas de « + Classement »
   - simulation : effectif modifiable
   - « ＋ » insère un tour ; le tour 2 se règle seul (touches, répartition)
+  - classement du tour 2 par cumul : réglé sur le tour 2, retiré par « tour seul » (#2735)
   - retirer le tableau rend le « ＋ » de fin de frise
   - dernier tour avant le tableau (épée) : qualification complète (#2013 R1)
   - tableau arrêté à N : un tour de poules s’ajoute après le tableau (ADR-0037)
@@ -9190,6 +9282,8 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - aucun filtre par défaut ; critères cochés dans l’ordre canonique (réglage expert)
   - tout décocher retire le réglage
   - niveau simple : pas de filtres du classement
+  - niveau simple, épreuve mixte : le filtre sexe seul, sans rallumer le mode expert
+  - niveau simple, épreuve non mixte : pas de filtre sexe
 - **FormulaEditor : aide intégrée (#2013 F5)**
   - un « ? » par phase affichée, vers la section de sa brique
   - tableau arrêté : la section du tableau arrêté
@@ -12120,7 +12214,7 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/dayTimeline/dayTimeline.test.ts</code> — 47 tests</summary>
+<summary><code>src/shared/domain/dayTimeline/dayTimeline.test.ts</code> — 50 tests</summary>
 
 - **dayTimeline : fin estimée (planificateur recalé, ADR-0067 §3)**
   - épreuve à venir : fin après maintenant, poules puis tableau
@@ -12138,6 +12232,7 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - taille de poule de la formule absente : défaut 7
 - **dayTimeline : pastille (ADR-0067 §4)**
   - phase réglée non enchaînée depuis le seuil : rouge
+  - dernier tour réglé d’une formule sans suite : pas de « suite non lancée »
   - phase réglée depuis moins que le seuil, ou pas réglée : rien
   - piste libre et match chargé sans touche : depuis leur première observation
   - phase réglée : poules et barrages ; le tableau réglé termine l’épreuve
@@ -12152,6 +12247,8 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - faits des poules : taille, matchs réglés (fini ou tireur retiré), piste
   - faits du tableau : par tour, petite finale comptée avec la finale, exemptions hors compte
   - épreuve terminée : phase finie ou tableau entièrement réglé
+  - formule sans tableau : dernier tour de poules réglé = épreuve terminée (amendement du 2026-12-13)
+  - fin de la formule : formule v2 prioritaire, sinon réglages plats
   - formule : un tour de poules et un tableau par défaut, 5 et 15 touches, poules de 7
   - arbitres par arme : un arbitre compté une fois par arme
   - dernière activité : la plus récente du journal et de la session
@@ -12580,7 +12677,7 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/formula/formulaStructure.test.ts</code> — 64 tests</summary>
+<summary><code>src/shared/domain/formula/formulaStructure.test.ts</code> — 67 tests</summary>
 
 - **remarques situées (ADR-0041)**
   - formule par défaut : aucune remarque
@@ -12659,6 +12756,10 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - réglages avancés : ex aequo, cumul, ordre libre, barème à zones
   - formule rendue par les opérations (aucun expert par défaut)
   - briques proposées : le niveau simple retire Tour Quest et scission
+- **S6 : le classement de clôture d’un tour clos ne change plus (ADR-0041 amendée le 2026-12-12, #2735)**
+  - dernier tour, tableau tiré : verrouillé
+  - tour clos (closePoolRound) : verrouillé dès la clôture
+  - tour en cours, non clos : modifiable ; « round » vaut l’absence de réglage
 
 </details>
 
@@ -12747,7 +12848,7 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/formula/formulaV2Operations.test.ts</code> — 22 tests</summary>
+<summary><code>src/shared/domain/formula/formulaV2Operations.test.ts</code> — 23 tests</summary>
 
 - **frise sur la formule v2 (ADR-0036)**
   - mêmes briques autorisées que la frise de l’écran
@@ -12768,6 +12869,7 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - opérations entre deux formules : aller et retour
   - entrée en équipes et répartition par niveau : aller et retour (docs/adr/0043)
   - entrée ou répartition invalide : remarque bloquante sur la formule
+  - classement de clôture par cumul : aller et retour, « round » et null retirent, invalide refusé (#2735)
   - filtres du classement final : aller et retour, ordre canonique, vide = retiré (docs/adr/0043, F4d)
   - tieBreakByVictory : posé, retiré par null ou false, aller et retour (docs/adr/0043, F4e)
   - tieBreakByVictory : une valeur qui n’est pas un booléen est refusée
@@ -13280,13 +13382,25 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/pools/roundSeeding.test.ts</code> — 4 tests</summary>
+<summary><code>src/shared/domain/pools/roundSeeding.test.ts</code> — 14 tests</summary>
 
 - **répartition du tour suivant (Q4, ADR-0036)**
   - cumul des tours : victoires et touches additionnées
   - défaut : classement du tour terminé
   - cumul choisi sur le tour suivant, qualifiés du tour terminé
   - sans formule enregistrée : comportement historique
+- **classement de clôture d’un tour par cumul des tours (#2735, ADR-0036)**
+  - défaut : tour seul, puis éliminés du tour précédent (comportement actuel)
+  - cumul : tireurs du tour classés sur tous les tours, éliminés du tour 1 derrière
+  - tour clos, pas encore tiré (poules en cours vides) : même classement
+  - premier tour : sans effet ; sans formule : tour seul
+  - coupe vers le tour suivant : cumul si le tour est classé par cumul
+- **classement par cumul : règles et cas limites (#2735, ADR-0036)**
+  - Sabre Laser : points Quest, puis indice, puis touches données (pas de V/M)
+  - égalité parfaite sur le cumul : même rang
+  - entrée directe au tour 2 (ADR-0048) : ne cumule que les tours joués
+  - trois tours, tour 2 classé par cumul : ses éliminés rangés sur le cumul, derrière le tour 3
+  - répartition par cumul du tour suivant seule : coupe sur le cumul, clôture sur le tour seul
 
 </details>
 
@@ -13380,7 +13494,7 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/progress/competitionProgress.test.ts</code> — 18 tests</summary>
+<summary><code>src/shared/domain/progress/competitionProgress.test.ts</code> — 19 tests</summary>
 
 - **competitionProgressOf — épreuve jamais ouverte**
   - sans état : non commencée, pas de compte
@@ -13398,6 +13512,7 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - exempt du premier tour exclu du décompte
 - **competitionProgressOf — phases fixes**
   - pointage et préparation des poules : check\_in, sans compte
+  - appel d’un tour suivant : numéro du tour (amendement du 2026-12-13)
   - terminée une fois le classement final édité (phase 6)
 - **competitionProgressOf — cas complémentaires (ADR-0062)**
   - phase tableau sans tableau tiré : pas de taille, pas de compte
@@ -13500,6 +13615,30 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - un filtre posé hors des critères proposés est ignoré
   - valeurs proposées : catégories dans l’ordre des âges, sexes M F X, niveaux croissants
   - valeurs d’un tireur
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/ranking/rankingOrigin.test.ts</code> — 17 tests</summary>
+
+- **rankingOrigin**
+  - sans formule : aucune ligne
+  - un tour puis un tableau sans match pour la 3e place : 3es ex aequo, éliminés en poules
+  - match pour la 3e place ; toutes les places, bornées ou non
+  - deux tours, le second cumulé (#2735) : éliminés du tour 2 sur le cumul, puis du tour 1
+  - deux tours, second tour seul (défaut) : pas de cumul
+  - un tour qui qualifie tout le monde n’élimine personne : pas de ligne
+  - sans tableau : le dernier tour donne les places, même s’il qualifie tout le monde
+  - tableau arrêté suivi d’un tableau (ADR-0048) : tableau final, arrêté, départage une fois
+  - tableau arrêté suivi d’un tour de poules (ADR-0037) : ordre des phases, du dernier au premier
+  - Sabre Laser : critères Quest ; Tour Quest seul : classement du Tour Quest
+  - scission et exclus : en fin de liste
+  - cumul réglé au premier tour : sans effet (ADR-0036)
+  - scission en compétitions filles (ADR-0039) : l’épreuve d’origine ne décrit pas le tableau des branches
+  - tableau arrêté puis scission (ADR-0037) : éliminés du tableau, puis des poules
+  - compétition couplée (branches restées, ADR-0039) : tableau des branches, chacune classée à part
+  - répartition du tour suivant par cumul (\`seeding\`) : classement de clôture du tour seul (ADR-0036)
+  - cumul avec entrées directes (ADR-0048) : signalé ; sans cumul, rien
 
 </details>
 
@@ -14089,7 +14228,7 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/tableau/tableauStage.test.ts</code> — 14 tests</summary>
+<summary><code>src/shared/domain/tableau/tableauStage.test.ts</code> — 15 tests</summary>
 
 - **tableau arrêté à N (ADR-0037)**
   - seuls les tours où il reste plus de N tireurs se jouent
@@ -14108,7 +14247,8 @@ Unitaires : 846 fichiers, 7292 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - autres tours, ou sans étape close : classement du dernier tour
 - **répartition du tour à tirer : cumul des tours (Q4, ADR-0036)**
   - tour à tirer « cumulative » : classement cumulé de tous les tours joués
-  - « previous\_round » (défaut), ou sans formule : classement du dernier tour seul
+  - « previous\_round », tour 2 classé par cumul : classement de clôture cumulé (#2735)
+  - « previous\_round » (défaut), ou sans formule : classement du dernier tour seul (tour non classé par cumul)
   - le réglage lu est celui du tour à tirer, pas celui du tour terminé
 - **classement final avant le tour suivant (restants renumérotés)**
   - restants rangés depuis 1 même si le classement reçu est celui d’avant le tableau

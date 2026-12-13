@@ -201,7 +201,8 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
     updateWaves,
     confirm,
     setOverallRanking,
-    computeOverallRanking,
+    computeOverallRankingAllRounds,
+    computeRoundRanking,
     handlePrintWaveSheets,
     printWaves,
     poolCardSize,
@@ -391,8 +392,11 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
     const pre = formulaSegment(storedFormula, 0)?.poolRounds ?? 0;
     const seeds = entrySeeds(shownStage.matches);
     // Tableau qui suit : le dernier tour reste le tour courant (non archivé)
-    return computeOverallRanking(poolHistory[pre - 1] ?? pools).filter(r => seeds.has(r.fencer.id));
-  }, [shownStage, storedFormula, poolHistory, pools, computeOverallRanking]);
+    // Classement de clôture du tour (tour seul ou cumul, #2735), comme le moteur
+    return computeRoundRanking(pre, poolHistory[pre - 1] ?? pools).filter(r =>
+      seeds.has(r.fencer.id)
+    );
+  }, [shownStage, storedFormula, poolHistory, pools, computeRoundRanking]);
 
   // Classement final : classement complet des poules (comme le moteur), pas la seule coupe du
   // tableau : les non-qualifiés suivent le tableau (docs/adr/0043 amendée, F4d). Tableau arrêté
@@ -767,7 +771,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
               if (outcome === 'refused') return;
               if (outcome === 'local') {
                 updateWaves({ ended: true });
-                setOverallRanking(computeOverallRanking(pools));
+                setOverallRanking(computeOverallRankingAllRounds(pools));
               }
               setCurrentPhase('ranking');
             }}
@@ -807,7 +811,8 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
               poolRoundSelector={poolRoundSelector}
               viewedPoolRound={viewedPoolRound}
               viewedRoundPools={viewedRoundPools}
-              computeOverallRanking={computeOverallRanking}
+              computeRoundRanking={computeRoundRanking}
+              computeOverallRankingAllRounds={computeOverallRankingAllRounds}
               pools={pools}
               overallRanking={overallRanking}
               weapon={competition.weapon}

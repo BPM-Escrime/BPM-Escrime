@@ -12,6 +12,7 @@
  * séparés après les poules : un tableau par groupe (docs/adr/0024, groupTableaux.ts).
  * Licensed under GPL-3.0
  */
+import { overallRankingOf } from './overallRanking';
 import { recordMatchDurationHistorySafely } from './matchDurations';
 import { v4 as uuidv4 } from 'uuid';
 import {
@@ -28,7 +29,6 @@ import {
   applyScoreToPool,
   buildMatchScores,
   buildPools,
-  computeOverallRankingAllRoundsFor,
   validatePoolScore,
   type PoolSpecialStatus,
 } from '../../../shared/utils/poolOrchestration';
@@ -412,7 +412,7 @@ export function generatePools(
   // Réglages enregistrés avec les poules (docs/adr/0066)
   const preparation = launchPreparation(options, comp.settings, round, { min, max, pools });
   // Tours multiples (#1051) : classement du tour tiré, puis éliminés des tours précédents
-  const overallRanking = computeOverallRankingAllRoundsFor(pools, poolHistory, isLaser(comp));
+  const overallRanking = overallRankingOf(comp, pools, poolHistory);
   const summary = {
     dryRun: !!options.dryRun,
     round,
@@ -748,11 +748,7 @@ function recordPoolScore(
   if (withdrawal?.ok) nextPools = withdrawal.pools;
   const updatedPool = nextPools[poolIndex];
   // Tours multiples (#1051) : classement du tour courant, puis éliminés des tours précédents
-  const overallRanking = computeOverallRankingAllRoundsFor(
-    nextPools,
-    sessionPoolHistory(session),
-    isLaser(comp)
-  );
+  const overallRanking = overallRankingOf(comp, nextPools, sessionPoolHistory(session));
   if (!input.dryRun)
     ctx.db.transaction(() => {
       ctx.db.updateMatch(match.id, {

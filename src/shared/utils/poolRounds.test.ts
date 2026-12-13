@@ -88,7 +88,7 @@ describe('seedFencersFromRanking', () => {
 });
 
 describe('mergeRoundRankings', () => {
-  it('dernier tour puis éliminés, sans cumul, éliminés marqués', () => {
+  it('dernier tour puis éliminés, classements de clôture repris tels quels, éliminés marqués', () => {
     const fs = Array.from({ length: 5 }, (_, i) => fencer(`f${i + 1}`));
     const round1 = fs.map((f, i) => entry(f, i + 1));
     // Tour 2 : f1..f3, ordre f3, f1, f2

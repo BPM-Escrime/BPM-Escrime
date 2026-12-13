@@ -125,12 +125,12 @@ Ce que contient le modèle :
 
 Le **mode de tableau** est un réglage de la formule, modifiable tant que le tableau n'est pas tiré :
 
-| Mode | Réglage dans la formule |
-|---|---|
-| Normal | Tous qualifiés |
-| 3ᵉ place | Match pour la 3ᵉ place |
-| Toutes les places | Tous les classements |
-| Demi-finales | Têtes de poule, 4 qualifiés, et match pour la 3ᵉ place |
+| Mode              | Réglage dans la formule                                |
+| ----------------- | ------------------------------------------------------ |
+| Normal            | Tous qualifiés                                         |
+| 3ᵉ place          | Match pour la 3ᵉ place                                 |
+| Toutes les places | Tous les classements                                   |
+| Demi-finales      | Têtes de poule, 4 qualifiés, et match pour la 3ᵉ place |
 
 Une épreuve de rapières enregistrée avant ces formules se rejoue et s'affiche à l'identique.
 
@@ -148,11 +148,11 @@ Un modèle fourni ne se modifie jamais. On le charge, on l'ajuste, puis **Enregi
 
 Un badge dit où vous en êtes :
 
-| Badge | Sens |
-|---|---|
-| **Standard** | La formule est celle du modèle. |
+| Badge                    | Sens                                                                                            |
+| ------------------------ | ----------------------------------------------------------------------------------------------- |
+| **Standard**             | La formule est celle du modèle.                                                                 |
 | **Adaptée · N écart(s)** | Vous êtes parti d'un modèle et avez changé N réglages. **Revenir au modèle** annule les écarts. |
-| **Libre** | Formule composée à la main, sans modèle. |
+| **Libre**                | Formule composée à la main, sans modèle.                                                        |
 
 **Comprendre les formules** (bouton à côté du sélecteur, création et configuration de la formule) : une fenêtre liste les modèles proposés et explique celui que vous choisissez dans la liste, sans l'appliquer : à qui il s'adresse (armes, catégories, sexes, individuel ou équipes, championnat, effectif), son déroulé phase par phase (poules, qualification, tableau préliminaire, entrées directes, mode de tirage, places tirées, rencontres par équipes), sa saison et ses articles de règlement. Le texte est lu sur la formule du modèle : un modèle personnel s'explique de la même façon.
 
@@ -171,44 +171,44 @@ Points communs :
 
 **FIE, saison 2026-2027** (Règlement d'organisation, août 2026) :
 
-| Modèle | Formule | Articles | Statut |
-|---|---|---|---|
-| Mixte A · Championnats du monde, Coupe du monde et Grand Prix seniors | 16 exemptés (rang d'entrée 1 à 16), poules de 7 et 6, 30 % d'éliminés (DT, 20 à 30 %), tableau préliminaire jusqu'à 32 sans les 16 premiers des poules, tableau de 64 en trois blocs (exemptés tirés par paires jusqu'au rang 16), sans 3e place ; barrage en 5 touches pour la 16e place des poules (o.86.2) | o.67, o.68, o.72, o.73, o.83-o.88 | À valider |
-| Mixte B · Mondiaux et Coupe du monde M17 / M20 | Poules de 7 et 6, 20 % d'éliminés (DT), tableau intégral sans 3e place | o.67, o.68, o.72, o.73, o.76, o.89-o.94 | À valider |
-| Mixte B · Championnats de zone (M17, M20, seniors) | Idem | o.67, o.68, o.72, o.73, o.76, o.89-o.94 | À valider |
-| Vétérans individuel | Poules de 7 et 6 sans éliminé (poule unique sous 10), tableau en 10 touches | o.67, o.118 | À valider |
-| Équipes · Championnats du monde (M20, seniors) | Tableau seul, 3 + 1 remplaçant, relais FIE, tirage strict, non classées tirées au sort, places jusqu'à la 16e | o.97-o.99, annexe B | À valider |
-| Équipes · Coupe du monde (M20, seniors) | Idem, 4 têtes placées puis tirage par paires | o.100-o.102.1 | À valider |
-| Équipes vétérans | Tableau seul, 3 + 2 remplaçants, relais à 45 touches, 3e place, places jusqu'à la 16e, rang saisi | o.119.2, annexe B | À valider |
+| Modèle                                                                | Formule                                                                                                                                                                                                                                                                                                       | Articles                                | Statut    |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | --------- |
+| Mixte A · Championnats du monde, Coupe du monde et Grand Prix seniors | 16 exemptés (rang d'entrée 1 à 16), poules de 7 et 6, 30 % d'éliminés (DT, 20 à 30 %), tableau préliminaire jusqu'à 32 sans les 16 premiers des poules, tableau de 64 en trois blocs (exemptés tirés par paires jusqu'au rang 16), sans 3e place ; barrage en 5 touches pour la 16e place des poules (o.86.2) | o.67, o.68, o.72, o.73, o.83-o.88       | À valider |
+| Mixte B · Mondiaux et Coupe du monde M17 / M20                        | Poules de 7 et 6, 20 % d'éliminés (DT), tableau intégral sans 3e place                                                                                                                                                                                                                                        | o.67, o.68, o.72, o.73, o.76, o.89-o.94 | À valider |
+| Mixte B · Championnats de zone (M17, M20, seniors)                    | Idem                                                                                                                                                                                                                                                                                                          | o.67, o.68, o.72, o.73, o.76, o.89-o.94 | À valider |
+| Vétérans individuel                                                   | Poules de 7 et 6 sans éliminé (poule unique sous 10), tableau en 10 touches                                                                                                                                                                                                                                   | o.67, o.118                             | À valider |
+| Équipes · Championnats du monde (M20, seniors)                        | Tableau seul, 3 + 1 remplaçant, relais FIE, tirage strict, non classées tirées au sort, places jusqu'à la 16e                                                                                                                                                                                                 | o.97-o.99, annexe B                     | À valider |
+| Équipes · Coupe du monde (M20, seniors)                               | Idem, 4 têtes placées puis tirage par paires                                                                                                                                                                                                                                                                  | o.100-o.102.1                           | À valider |
+| Équipes vétérans                                                      | Tableau seul, 3 + 2 remplaçants, relais à 45 touches, 3e place, places jusqu'à la 16e, rang saisi                                                                                                                                                                                                             | o.119.2, annexe B                       | À valider |
 
 **FFE fleuret, saison 2025-2026** (règlement sportif fleuret, 01-09-2025). Quand la formule d'un même championnat diffère entre dames et hommes, il y a un modèle par sexe.
 
-| Modèle | Formule | Articles | Statut |
-|---|---|---|---|
-| Épreuve nationale sur 1 jour, Semaine du fleuret (M17, M20, seniors) | Poules de 7 ou 6, jusqu'à 30 % d'éliminés, tableau | 18.3, 19.1.2, 19.2.2, 23.1 (province) | À valider |
-| Épreuve nationale M17 dames sur 1,5 jour | Qualificative : poules de 7 ou 6, jusqu'à 30 % d'éliminées, 17 directes, tableau jusqu'à 32 ; nationale de 49 (effectif cible) en poules de 7, 42 qualifiées, tableau ; barrage non géré (départage à la coupe) | 19.1.1 | À valider |
-| Épreuve nationale M17 / M20 hommes sur 1,5 jour | Qualificative : poules de 7 ou 6, jusqu'à 30 % d'éliminés, 34 directs, tableau jusqu'à 64 ; nationale de 98 placés selon la qualificative, poules de 7, 88 qualifiés, tableau ; barrage non géré (départage à la coupe) | 19.2.1 | À valider |
-| CdF M17 / M20 N1 ; N2 hommes | Poules de 6 ou 5, sans éliminé, tableau | 21.1, 21.2 | À valider |
-| CdF M17 / M20 N2 dames ; N3 hommes | Poules de 7 ou 6, jusqu'à 20 % d'éliminés, tableau | 21.3, 21.4 | À valider |
-| CdF seniors N1 ; N2 hommes | Tableau sans poule | 24.1, 24.2 | À valider |
-| CdF seniors N2 dames | Poules de 7 ou 6, sans éliminée, tableau | 24.3 | À valider |
-| CdF seniors N3 hommes | Poules de 7 ou 6, jusqu'à 20 % d'éliminés, tableau | 24.4 | À valider |
-| Challenge de France M13 | Poules de 7 ou 6, sans éliminé, tableau (4 et 8 touches) | 16.1, 16.2 | À valider |
-| Fête des Jeunes M15, ½ finale et finale | Poules de 7 ou 6, sans éliminé, tableau | 17.1.3, 17.1.4 | À valider |
-| Équipes seniors N1 ; N2 hommes | Tableau seul, tirage par paires, toutes les places, rang saisi | 25.1, 9.2.2 | À valider |
-| Équipes seniors N2 dames ; N3 hommes | Tableau seul, 3e place et places 5 à 8, numéros de série | 25.2, 25.3, 9.2.1 | À valider |
-| Équipes M17 / M20, ½ finale | Tableau seul, toutes les places jusqu'à la 16e, numéros de série | 20, 9.2.1 | À valider |
-| Équipes M17 / M20, CdF N1 et N2 | Tableau de 8, 3e place et places 5 à 8, numéros de série | 21.5.1, 9.2.1 | À valider |
-| Équipes M17 / M20, CdF N3 | Tableau seul, 3e place, numéros de série | 21.5.2, 21.5.3, 9.2.1 | À valider |
+| Modèle                                                               | Formule                                                                                                                                                                                                                 | Articles                              | Statut    |
+| -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | --------- |
+| Épreuve nationale sur 1 jour, Semaine du fleuret (M17, M20, seniors) | Poules de 7 ou 6, jusqu'à 30 % d'éliminés, tableau                                                                                                                                                                      | 18.3, 19.1.2, 19.2.2, 23.1 (province) | À valider |
+| Épreuve nationale M17 dames sur 1,5 jour                             | Qualificative : poules de 7 ou 6, jusqu'à 30 % d'éliminées, 17 directes, tableau jusqu'à 32 ; nationale de 49 (effectif cible) en poules de 7, 42 qualifiées, tableau ; barrage non géré (départage à la coupe)         | 19.1.1                                | À valider |
+| Épreuve nationale M17 / M20 hommes sur 1,5 jour                      | Qualificative : poules de 7 ou 6, jusqu'à 30 % d'éliminés, 34 directs, tableau jusqu'à 64 ; nationale de 98 placés selon la qualificative, poules de 7, 88 qualifiés, tableau ; barrage non géré (départage à la coupe) | 19.2.1                                | À valider |
+| CdF M17 / M20 N1 ; N2 hommes                                         | Poules de 6 ou 5, sans éliminé, tableau                                                                                                                                                                                 | 21.1, 21.2                            | À valider |
+| CdF M17 / M20 N2 dames ; N3 hommes                                   | Poules de 7 ou 6, jusqu'à 20 % d'éliminés, tableau                                                                                                                                                                      | 21.3, 21.4                            | À valider |
+| CdF seniors N1 ; N2 hommes                                           | Tableau sans poule                                                                                                                                                                                                      | 24.1, 24.2                            | À valider |
+| CdF seniors N2 dames                                                 | Poules de 7 ou 6, sans éliminée, tableau                                                                                                                                                                                | 24.3                                  | À valider |
+| CdF seniors N3 hommes                                                | Poules de 7 ou 6, jusqu'à 20 % d'éliminés, tableau                                                                                                                                                                      | 24.4                                  | À valider |
+| Challenge de France M13                                              | Poules de 7 ou 6, sans éliminé, tableau (4 et 8 touches)                                                                                                                                                                | 16.1, 16.2                            | À valider |
+| Fête des Jeunes M15, ½ finale et finale                              | Poules de 7 ou 6, sans éliminé, tableau                                                                                                                                                                                 | 17.1.3, 17.1.4                        | À valider |
+| Équipes seniors N1 ; N2 hommes                                       | Tableau seul, tirage par paires, toutes les places, rang saisi                                                                                                                                                          | 25.1, 9.2.2                           | À valider |
+| Équipes seniors N2 dames ; N3 hommes                                 | Tableau seul, 3e place et places 5 à 8, numéros de série                                                                                                                                                                | 25.2, 25.3, 9.2.1                     | À valider |
+| Équipes M17 / M20, ½ finale                                          | Tableau seul, toutes les places jusqu'à la 16e, numéros de série                                                                                                                                                        | 20, 9.2.1                             | À valider |
+| Équipes M17 / M20, CdF N1 et N2                                      | Tableau de 8, 3e place et places 5 à 8, numéros de série                                                                                                                                                                | 21.5.1, 9.2.1                         | À valider |
+| Équipes M17 / M20, CdF N3                                            | Tableau seul, 3e place, numéros de série                                                                                                                                                                                | 21.5.2, 21.5.3, 9.2.1                 | À valider |
 
 **ASL (Sabre Laser), saison 2026-2027** (livret 2 « Combat sportif », septembre 2026), individuel seulement, pratique mixte :
 
-| Modèle | Formule | Articles | Statut |
-|---|---|---|---|
-| Épreuve nationale senior | ASL Compétition : poules de 8 au plus (5 à 8, DT), 15 points en 3 minutes, 64 qualifiés, tableau avec 3e place | X.2, IX.2.2-IX.2.4, IX.5 | À valider |
-| Épreuve internationale senior | Idem | X.3, IX | À valider |
-| Championnat de France senior (CFSL) | Version CFSL : 40 qualifiés | X.4, IX | À valider |
-| Championnat de France M17 (CFSL) | ASL Compétition | XI.2, IX | À valider |
+| Modèle                              | Formule                                                                                                        | Articles                 | Statut    |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------ | --------- |
+| Épreuve nationale senior            | ASL Compétition : poules de 8 au plus (5 à 8, DT), 15 points en 3 minutes, 64 qualifiés, tableau avec 3e place | X.2, IX.2.2-IX.2.4, IX.5 | À valider |
+| Épreuve internationale senior       | Idem                                                                                                           | X.3, IX                  | À valider |
+| Championnat de France senior (CFSL) | Version CFSL : 40 qualifiés                                                                                    | X.4, IX                  | À valider |
+| Championnat de France M17 (CFSL)    | ASL Compétition                                                                                                | XI.2, IX                 | À valider |
 
 Non livrés, faute de brique ou de source : FIE équipes de zone, Jeux olympiques ; FFE seniors sur 1,5 jour (23.1 Île-de-France, 23.2 : entrées par les classements FIE et FFE, non par une plage du rang d'entrée), M23 et vétérans (catégories absentes), Fête des Jeunes M15 par équipes, M13 mixte par équipes, vétérans par équipes, épée et sabre (règlements non fournis) ; ASL formule Quest, pré-tournoi, équipes.
 
@@ -229,6 +229,7 @@ Réglages courants :
 Réglages avancés (mode expert, dans « Réglages avancés ») :
 
 - **répartition de ce tour** (à partir du tour 2) : d'après le classement du tour précédent, ou d'après le cumul des tours joués ;
+- **classement de ce tour** (à partir du tour 2) : le tour seul, ou le cumul des tours joués (victoires, matchs et touches additionnés). Ce classement fait la coupe, l'entrée au tableau et le classement final des éliminés des poules. Les éliminés d'un tour précédent restent derrière. Changer ce réglage recalcule aussitôt le classement. L'encadré **Origine du classement** de l'onglet Résultats, et le PDF du classement final, rappellent ce choix pour chaque tour. Il ne change plus une fois le tour clos, ou une fois le tableau tiré pour le dernier tour ;
 - **ordre des matchs** : ordre FIE, ordre libre (rondes), vagues, vagues classiques (voir [tour en vagues](#tour-en-vagues)). L'ordre libre n'est pas proposé pour l'arme « Autre » ;
 - **répartition dans les poules** : serpentin sur le classement, ou par niveau (voir [entrée en équipes](#entrée-en-équipes-binômes)) ;
 - **barème à zones** (arme « Autre ») ;
@@ -252,12 +253,12 @@ Réglages courants : **touches** (0 = sans limite), **durée**, **Petite finale 
 
 **Placement** (mode de tirage), en mode normal :
 
-| Placement | Effet |
-| --- | --- |
-| **Strict** (défaut) | Au rang : tête de série 1 contre la dernière. |
-| **Par paires** | Le « tirage au sort par groupes de 2 » de la FIE (o.87.2, o.102.1) et de la FFE (25.1) : les rangs 1-2, 3-4, 5-6… sont tirés au sort sur les deux emplacements de leur paire. Deux champs facultatifs le bornent : **Rangs placés avant les paires** (0 par défaut ; 4 en Coupe du monde par équipes : les paires commencent au rang 5) et **Dernier rang tiré par paires** (16 pour un tableau de 64 ; au-delà, placement strict ; vide : jusqu'au dernier qualifié). Les non classés restent tirés au sort à la suite. |
-| **Par groupes** | Les rangs 1 et 2 sont placés ; les rangs 3-4, 5-8, 9-16… sont tirés au sort sur les emplacements de leur groupe. Convention du logiciel, sans source FIE ni FFE, pour les épreuves libres. |
-| **Intégral** | Tous les qualifiés sont tirés au sort sur les emplacements 1 à N. |
+| Placement           | Effet                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Strict** (défaut) | Au rang : tête de série 1 contre la dernière.                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| **Par paires**      | Le « tirage au sort par groupes de 2 » de la FIE (o.87.2, o.102.1) et de la FFE (25.1) : les rangs 1-2, 3-4, 5-6… sont tirés au sort sur les deux emplacements de leur paire. Deux champs facultatifs le bornent : **Rangs placés avant les paires** (0 par défaut ; 4 en Coupe du monde par équipes : les paires commencent au rang 5) et **Dernier rang tiré par paires** (16 pour un tableau de 64 ; au-delà, placement strict ; vide : jusqu'au dernier qualifié). Les non classés restent tirés au sort à la suite. |
+| **Par groupes**     | Les rangs 1 et 2 sont placés ; les rangs 3-4, 5-8, 9-16… sont tirés au sort sur les emplacements de leur groupe. Convention du logiciel, sans source FIE ni FFE, pour les épreuves libres.                                                                                                                                                                                                                                                                                                                               |
+| **Intégral**        | Tous les qualifiés sont tirés au sort sur les emplacements 1 à N.                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 
 Le tirage n'attribue que des emplacements : le rang d'entrée (classement des éliminés d'un même tour) reste celui du classement ; taille, exemptions et barrages ne changent pas. Avant de valider le tableau, le DT choisit **Tirage par la machine** ou **Tirage manuel**.
 
@@ -295,6 +296,7 @@ Mode expert, sur la carte d'un tour de poules ou d'un tableau (pas sur la premi�
   - **une phase antérieure** : par exemple les 16 premiers des poules, ou les 32 premiers du tour 1.
 
   « Au rang » vide : jusqu'au dernier. Deux entrées ne prennent pas les mêmes rangs d'une même source. Une phase intermédiaire ne compte pas ces tireurs : ils ne sont ni répartis, ni qualifiés par elle.
+
 - **Ordre d'entrée de la phase** : les entrées directes dans l'ordre de la liste, puis les qualifiés de la phase précédente. Chaque bloc garde son classement : le rang d'entrée, le classement de la phase désignée, ou pour les qualifiés l'ordre habituel (restants d'un tableau arrêté à leur rang d'entrée dans ce tableau). Un tour de poules répartit cet ordre en serpentin. Un tableau le place sur la grille et son placement s'y applique (par paires jusqu'au rang 16, par exemple). Le rang d'entrée des matchs et le classement des éliminés d'un même tour suivent cet ordre.
 - **Effectif cible** : l'effectif que la phase réunit (« tableau de 64 », « nationale de 96 »). Le nombre de qualifiés pris dans la phase précédente vaut l'effectif cible moins les entrées directes présentes : un forfait parmi les entrées laisse passer un qualifié de plus. La qualification de la phase précédente doit être « tous ».
 - **Frise** : une flèche par entrée directe sous la phase ; le survol donne la source et la plage.
@@ -359,6 +361,7 @@ Mode expert, réglage général de la formule : **Entrée des participants**.
 
 Mode expert, réglage général : **Filtres du classement final**. Critères au choix : catégorie, sexe, niveau, HANDI.
 
+- Épreuve mixte : le critère **sexe** est proposé même sans le mode expert, seul (classement Hommes / Dames).
 - L'écran, le PDF du classement, l'impression et l'export CSV proposent ces filtres. Un classement filtré est **renuméroté depuis 1**, égalités gardées.
 - C'est un affichage. Il ne crée pas de compétition fille et ne change pas le classement publié : le livre PDF signé et les exports fédéraux restent complets.
 - Le classement final compte les non-qualifiés après le tableau. Les éliminés des poules se classent d'après le classement de ce tour (FIE o.82.5).
@@ -369,14 +372,14 @@ Mode expert, réglage général : **Filtres du classement final**. Critères au 
 
 Chaque tour de poules dit combien de tireurs passent à la phase suivante (tour de poules, tableau ou scission). Le dernier tour sans suite n'en a pas.
 
-| Mode | Effet |
-|---|---|
-| **Tous avancent** | Personne n'est éliminé à cette phase (FIE o.73.3). |
-| **Top %** | Un pourcentage des tireurs, par exemple 80 %. |
-| **Nombre fixe** | Un nombre, par exemple les 32 premiers. |
-| **Tableau suivant** | La plus grande taille de tableau (puissance de 2) qui ne dépasse pas le nombre donné. |
-| **Vainqueur de poule** | Seuls les premiers de poule. |
-| **Têtes de poule, puis suivants** | Mode expert, voir [têtes de poule](#têtes-de-poule). |
+| Mode                              | Effet                                                                                 |
+| --------------------------------- | ------------------------------------------------------------------------------------- |
+| **Tous avancent**                 | Personne n'est éliminé à cette phase (FIE o.73.3).                                    |
+| **Top %**                         | Un pourcentage des tireurs, par exemple 80 %.                                         |
+| **Nombre fixe**                   | Un nombre, par exemple les 32 premiers.                                               |
+| **Tableau suivant**               | La plus grande taille de tableau (puissance de 2) qui ne dépasse pas le nombre donné. |
+| **Vainqueur de poule**            | Seuls les premiers de poule.                                                          |
+| **Têtes de poule, puis suivants** | Mode expert, voir [têtes de poule](#têtes-de-poule).                                  |
 
 Un aperçu affiche le nombre de qualifiés pour l'effectif simulé.
 
@@ -384,12 +387,12 @@ Un aperçu affiche le nombre de qualifiés pour l'effectif simulé.
 
 Quand plusieurs tireurs sont à égalité à la dernière place qualificative, le quota peut être dépassé. Le réglage **Ex aequo à la barre** (mode expert) dit quoi faire. Il s'applique au tour de poules, au tableau et à la scission par rang, dès qu'un nombre est fixé (pourcentage, nombre, tableau suivant, têtes de poule).
 
-| Réglage | Effet |
-|---|---|
-| **Tous qualifiés** (défaut) | Tous les ex aequo passent, quitte à dépasser le quota. |
-| **Départagés au classement d'entrée** | Le quota est tenu. Les ex aequo sont départagés par leur rang d'entrée dans le tour : classement initial au premier tour, place au tour précédent ensuite. |
-| **Tirage au sort** | Le quota est tenu. Le tirage départage les ex aequo (par analogie avec FIE o.73.2.f, qui tire au sort le rang ; la règle FIE de la barre est o.73.3). Il est fait une fois, au moment de la coupe, et n'est jamais refait. |
-| **Barrage en 5 touches** | Le quota est tenu. Les ex aequo jouent une poule de barrage (voir plus bas). |
+| Réglage                               | Effet                                                                                                                                                                                                                      |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Tous qualifiés** (défaut)           | Tous les ex aequo passent, quitte à dépasser le quota.                                                                                                                                                                     |
+| **Départagés au classement d'entrée** | Le quota est tenu. Les ex aequo sont départagés par leur rang d'entrée dans le tour : classement initial au premier tour, place au tour précédent ensuite.                                                                 |
+| **Tirage au sort**                    | Le quota est tenu. Le tirage départage les ex aequo (par analogie avec FIE o.73.2.f, qui tire au sort le rang ; la règle FIE de la barre est o.73.3). Il est fait une fois, au moment de la coupe, et n'est jamais refait. |
+| **Barrage en 5 touches**              | Le quota est tenu. Les ex aequo jouent une poule de barrage (voir plus bas).                                                                                                                                               |
 
 Au moment de couper, l'écran liste les ex aequo avant de confirmer. Vous gardez le réglage de la formule, ou vous en choisissez un autre pour cette coupe seulement. La coupe retenue est ensuite figée.
 
@@ -414,7 +417,7 @@ Des **avertissements** ne bloquent pas l'enregistrement. Ils apparaissent dans l
 
 La case **Mode expert**, en haut de l'éditeur, affiche des briques et des réglages avancés. C'est une préférence du poste, éteinte par défaut. Elle ne change que ce que l'éditeur propose : une formule reste valide quel que soit le mode.
 
-Sans mode expert : tours de poules, tableau complet et réglages courants (taille des poules, touches, durées, qualification, petite finale, tous les classements ; en équipes : règle de rencontre et **rang calculé des équipes**, voir [TEAM_COMPETITIONS.md](TEAM_COMPETITIONS.md)). Avec le mode expert : Scission, Tour Quest, tableau arrêté à N et tableau qui le suit, entrées directes et effectif cible, têtes de poule, ex aequo à la barre, ordre des matchs en vagues, répartition par niveau, compétition couplée, entrée en équipes et filtres du classement final.
+Sans mode expert : tours de poules, tableau complet et réglages courants (taille des poules, touches, durées, qualification, petite finale, tous les classements, filtre du classement par sexe d'une épreuve mixte ; en équipes : règle de rencontre et **rang calculé des équipes**, voir [TEAM_COMPETITIONS.md](TEAM_COMPETITIONS.md)). Avec le mode expert : Scission, Tour Quest, tableau arrêté à N et tableau qui le suit, entrées directes et effectif cible, têtes de poule, ex aequo à la barre, ordre des matchs en vagues, répartition par niveau, compétition couplée, entrée en équipes et filtres du classement final.
 
 Une formule qui contient déjà une brique ou un réglage expert rallume le mode expert le temps de l'édition. La case est alors grisée.
 

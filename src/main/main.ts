@@ -135,6 +135,8 @@ const menuActions = createMenuActions({
   getBackupDir: () => resolveBackupDir(app.getPath('userData'), app.getPath('documents')).dir,
   // Dossier propre de l'épreuve sur ce poste (docs/adr/0030)
   getCompetitionBackupDir: id => competitionBackupDir(app.getPath('userData'), id),
+  // Poste client (#2725) : connexion définie plus bas, lue à l'appel
+  isClientStation: () => clientConnection.state().status !== 'disconnected',
 });
 const { setCurrentCompetitionId } = menuActions;
 const buildMenu = (language?: string): void =>
@@ -217,6 +219,11 @@ watchTeamArenas(id => remoteServers.get(id)?.server.teamArenaCtx);
 // Annonce mDNS du mode Client-Serveur, découverte par le poste client (docs/adr/0029)
 const lanAnnouncer = createLanAnnouncer();
 stationServer.onChange(status => lanAnnouncer.sync(announcedEndpoints(status)));
+// Poste client : connexion à un poste serveur (docs/adr/0029), aussi lue par le menu (#2725)
+const clientConnection = createClientConnection({
+  userDataDir: () => app.getPath('userData'),
+  discover: () => lanAnnouncer.discover(),
+});
 // Contrat d'API unique (#1981) : api:invoke / api:subscribe
 registerApiHandlers({
   db,
@@ -261,10 +268,7 @@ registerApiHandlers({
     return devicesPort;
   },
   // Poste client : connexion à un poste serveur, relais des opérations d'épreuve (docs/adr/0029)
-  client: createClientConnection({
-    userDataDir: () => app.getPath('userData'),
-    discover: () => lanAnnouncer.discover(),
-  }),
+  client: clientConnection,
 });
 registerFileHandlers({ getMainWindow: () => mainWindow });
 

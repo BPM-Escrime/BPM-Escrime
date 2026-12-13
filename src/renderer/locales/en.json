@@ -563,6 +563,7 @@
       "cards": "Cards",
       "match-cards": "Match cards",
       "ranking-table": "Ranking table",
+      "ranking-origin": "Ranking basis (final ranking)",
       "footer": "Footer",
       "appel-table": "Fencer list"
     },
@@ -601,7 +602,8 @@
       "matches": "Bouts (M)",
       "eliminatedAt": "Eliminated in (final ranking)",
       "fencers": "Fencers (team ranking)",
-      "target": "Relay target score (teams)"
+      "target": "Relay target score (teams)",
+      "gender": "Sex (Man / Woman)"
     },
     "moveUp": "Move up",
     "moveDown": "Move down",
@@ -1395,7 +1397,28 @@
     "tree_file": "Bracket",
     "col_license": "Licence",
     "col_m": "M",
-    "col_relay_target": "Target"
+    "col_relay_target": "Target",
+    "col_gender": "Sex",
+    "gender_male": "Man",
+    "gender_female": "Woman",
+    "ranking_origin_title": "Ranking basis",
+    "ranking_origin_tableau_match": "Direct elimination table, with a bout for 3rd place",
+    "ranking_origin_tableau_tied": "Direct elimination table, no bout for 3rd place: two joint 3rd places",
+    "ranking_origin_tableau_all": "Direct elimination table, all places fenced",
+    "ranking_origin_tableau_all_up_to": "Direct elimination table, places fenced up to {{n}}th",
+    "ranking_origin_tableau_stopped": "Eliminated in the table stopped at the table of {{n}}: ranked next, by round",
+    "ranking_origin_tableau_ties": "Eliminated in the same table round: separated by the table seeding",
+    "ranking_origin_pools_places": "Pool ranking ({{criteria}})",
+    "ranking_origin_pools_eliminated": "Eliminated in pools: pool ranking ({{criteria}})",
+    "ranking_origin_round_places": "Ranking of pool round {{round}} only ({{criteria}})",
+    "ranking_origin_round_places_cumul": "Ranking on pool rounds 1 to {{round}} combined ({{criteria}})",
+    "ranking_origin_round_eliminated": "Eliminated in pool round {{round}}: ranking of round {{round}} only ({{criteria}})",
+    "ranking_origin_round_eliminated_cumul": "Eliminated in pool round {{round}}: ranking on rounds 1 to {{round}} combined ({{criteria}})",
+    "ranking_origin_criteria_standard": "victories / bouts, indicator, touches scored",
+    "ranking_origin_criteria_quest": "Quest points, indicator, touches scored",
+    "ranking_origin_split": "Split competition: each group is ranked separately",
+    "ranking_origin_excluded": "Excluded (black card included): at the bottom of the ranking, without a rank",
+    "ranking_origin_direct_entries": "{{text}}; a fencer who entered directly only combines the rounds they fenced"
   },
   "rsm": {
     "strip_plan": "Strip map",
@@ -2479,6 +2502,7 @@
     "progress_not_started": "Not started",
     "progress_finished": "Finished",
     "progress_pools_round": "Pools, round {{n}}",
+    "progress_checkin_round": "Check-in, round {{n}}",
     "progress_tableau_size": "Tableau T{{n}}",
     "progress_count": "{{entered}} / {{total}} matches",
     "progress_bar_aria": "{{phase}}: {{entered}} matches entered out of {{total}}",
@@ -4634,6 +4658,10 @@
     "seeding_previous": "Ranking of the previous round",
     "seeding_cumulative": "Cumulative ranking of all rounds",
     "seeding_hint": "Qualified fencers are seeded into this round's pools from this ranking.",
+    "round_ranking": "Ranking of this round",
+    "round_ranking_round": "Ranking of this round only",
+    "round_ranking_cumulative": "Ranking on all rounds combined",
+    "round_ranking_hint": "This ranking decides the cut, the entry into the table and the final ranking of fencers eliminated in the pools.",
     "stop_at": "Stop the bracket",
     "stop_at_none": "Up to the final",
     "stop_at_n": "When {{n}} fencers remain",
@@ -5061,7 +5089,8 @@
     "disconnect": "Disconnect from the server",
     "closed_by_server": "Session closed by the server station: back to standalone",
     "failed": "Cannot connect: {{message}}",
-    "publish_on_server": "Publishing is reserved for the server station: publish from the station hosting the competition"
+    "publish_on_server": "Publishing is reserved for the server station: publish from the station hosting the competition",
+    "server_only": "Server station only: do this from the station that hosts the competition"
   },
   "apiError": {
     "invalid_credentials": "Incorrect login or password",

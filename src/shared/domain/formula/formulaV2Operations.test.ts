@@ -317,6 +317,44 @@ describe('tableau arrêté à N (ADR-0037, D2)', () => {
     ]);
   });
 
+  it('classement de clôture par cumul : aller et retour, « round » et null retirent, invalide refusé (#2735)', () => {
+    const two = applyOperationsV2(epee(), [{ op: 'insertPhase', brick: 'pool', at: 1 }], id);
+    const ctx2 = { ...epee(), settings: { ...epee().settings, formula: two } };
+    const f = applyOperationsV2(
+      ctx2,
+      [{ op: 'setPhase', phase: 'pool-1', settings: { ranking: 'cumulative' } }],
+      id
+    );
+    expect(phaseSettings(f, { kind: 'pool', round: 1 }).ranking).toBe('cumulative');
+    expect(operationsBetweenV2(two, f)).toEqual([
+      { op: 'setPhase', phase: 'pool-1', settings: { ranking: 'cumulative' } },
+    ]);
+    const withF = { ...epee(), settings: { ...epee().settings, formula: f } };
+    for (const ranking of ['round', null]) {
+      const back = applyOperationsV2(
+        withF,
+        [{ op: 'setPhase', phase: 'pool-1', settings: { ranking } }],
+        id
+      );
+      expect(phaseSettings(back, { kind: 'pool', round: 1 })).not.toHaveProperty('ranking');
+    }
+    expect(() =>
+      applyOperationsV2(
+        withF,
+        [{ op: 'setPhase', phase: 'pool-1', settings: { ranking: 'total' } }],
+        id
+      )
+    ).toThrow(/ranking/);
+    const bad = {
+      ...f,
+      phases: f.phases.map(p => (p.kind === 'pool' ? { ...p, ranking: 'x' as never } : p)),
+    };
+    expect(formulaV2Issues(bad, { weapon: Weapon.EPEE })).toEqual([
+      'tour 1 : classement inconnu',
+      'tour 2 : classement inconnu',
+    ]);
+  });
+
   it('filtres du classement final : aller et retour, ordre canonique, vide = retiré (docs/adr/0043, F4d)', () => {
     const base = formulaOf(epee());
     const f = applyOperationsV2(

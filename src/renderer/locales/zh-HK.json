@@ -563,6 +563,7 @@
       "cards": "牌",
       "match-cards": "比賽卡片",
       "ranking-table": "排名表",
+      "ranking-origin": "排名依據（最終排名）",
       "footer": "頁尾",
       "appel-table": "劍手名單"
     },
@@ -601,7 +602,8 @@
       "matches": "比賽場數（場）",
       "eliminatedAt": "淘汰於（最終排名）",
       "fencers": "劍手（團體排名）",
-      "target": "每棒目標分數（團體）"
+      "target": "每棒目標分數（團體）",
+      "gender": "性別（男 / 女）"
     },
     "moveUp": "上移",
     "moveDown": "下移",
@@ -1395,7 +1397,28 @@
     "tree_file": "對陣表",
     "col_license": "會員編號",
     "col_m": "場",
-    "col_relay_target": "目標"
+    "col_relay_target": "目標",
+    "col_gender": "性別",
+    "gender_male": "男",
+    "gender_female": "女",
+    "ranking_origin_title": "排名依據",
+    "ranking_origin_tableau_match": "直接淘汰賽，設季軍賽",
+    "ranking_origin_tableau_tied": "直接淘汰賽，不設季軍賽：兩名並列第三",
+    "ranking_origin_tableau_all": "直接淘汰賽，所有名次均以比賽決定",
+    "ranking_origin_tableau_all_up_to": "直接淘汰賽，以比賽決定至第 {{n}} 名",
+    "ranking_origin_tableau_stopped": "在 {{n}} 強停止的淘汰賽中被淘汰者：其後按輪次排名",
+    "ranking_origin_tableau_ties": "同一輪淘汰賽被淘汰者：按進入淘汰賽的排名區分",
+    "ranking_origin_pools_places": "小組賽排名（{{criteria}}）",
+    "ranking_origin_pools_eliminated": "小組賽被淘汰者：小組賽排名（{{criteria}}）",
+    "ranking_origin_round_places": "僅第 {{round}} 輪小組賽排名（{{criteria}}）",
+    "ranking_origin_round_places_cumul": "第 1 至 {{round}} 輪小組賽累計排名（{{criteria}}）",
+    "ranking_origin_round_eliminated": "第 {{round}} 輪小組賽被淘汰者：僅第 {{round}} 輪排名（{{criteria}}）",
+    "ranking_origin_round_eliminated_cumul": "第 {{round}} 輪小組賽被淘汰者：第 1 至 {{round}} 輪累計排名（{{criteria}}）",
+    "ranking_origin_criteria_standard": "勝場 / 場數、指數、得分",
+    "ranking_origin_criteria_quest": "Quest 分數、指數、得分",
+    "ranking_origin_split": "分拆賽事：每組分開排名",
+    "ranking_origin_excluded": "被取消資格者（包括黑牌）：列於排名末尾，不設名次",
+    "ranking_origin_direct_entries": "{{text}}；直接晉級的劍手只累計其實際參與的輪次"
   },
   "rsm": {
     "strip_plan": "劍道圖",
@@ -2479,6 +2502,7 @@
     "progress_not_started": "未開始",
     "progress_finished": "已完成",
     "progress_pools_round": "小組賽，第 {{n}} 輪",
+    "progress_checkin_round": "報到，第 {{n}} 輪",
     "progress_tableau_size": "淘汰賽 T{{n}}",
     "progress_count": "{{entered}} / {{total}} 場",
     "progress_bar_aria": "{{phase}}：已輸入 {{entered}} / {{total}} 場",
@@ -4634,6 +4658,10 @@
     "seeding_previous": "上一輪排名",
     "seeding_cumulative": "所有已賽輪次累計",
     "seeding_hint": "晉級劍手按此排名分配到本輪各分組。",
+    "round_ranking": "本輪排名",
+    "round_ranking_round": "僅按本輪排名",
+    "round_ranking_cumulative": "按所有輪次累計排名",
+    "round_ranking_hint": "此排名決定淘汰線、進入淘汰賽及小組賽被淘汰劍手的最終名次。",
     "stop_at": "停止淘汰賽表",
     "stop_at_none": "直至決賽",
     "stop_at_n": "剩下 {{n}} 名劍手時",
@@ -5061,7 +5089,8 @@
     "disconnect": "與伺服器斷開連接",
     "closed_by_server": "伺服器工作站已關閉工作階段：返回單機工作站",
     "failed": "無法連接：{{message}}",
-    "publish_on_server": "只限伺服器工作站發佈：請在存放比賽的工作站發佈"
+    "publish_on_server": "只限伺服器工作站發佈：請在存放比賽的工作站發佈",
+    "server_only": "僅限伺服器工作站：請在存放該比賽的工作站上進行"
   },
   "apiError": {
     "invalid_credentials": "登入名稱或密碼錯誤",

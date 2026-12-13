@@ -32,7 +32,12 @@ export const DEFAULT_STATION_SERVER_SETTINGS: StationServerSettings = {
 const FILE = 'station-server.json';
 /** Nouvelles tentatives sur le port suivant quand l'écoute échoue malgré le sondage (course) */
 const START_RETRIES = 3;
-const LIMITS = { maxSocketsPerIp: 30, eventBurst: 40, eventsPerSec: 20 };
+/**
+ * Limites des sockets. Un poste client porte une application entière sur un seul socket : ouvrir
+ * une épreuve envoie une trentaine de requêtes d'un coup (relevé sur deux applications réelles).
+ * Le seau de la Vue DT (40, puis 20/s) le coupait dès qu'on changeait vite d'onglet (#2727).
+ */
+export const STATION_SOCKET_LIMITS = { maxSocketsPerIp: 30, eventBurst: 200, eventsPerSec: 100 };
 
 export function sanitizeStationServerSettings(
   input: Partial<StationServerSettings> | null | undefined
@@ -152,7 +157,7 @@ export function createStationServer(opts: StationServerOptions): StationServer {
       loginGuard,
       clientIp: req => normalizeIp(req.socket?.remoteAddress ?? 'unknown'),
     });
-    access.attach(io, { db: opts.db, emitChange: () => undefined }, LIMITS);
+    access.attach(io, { db: opts.db, emitChange: () => undefined }, STATION_SOCKET_LIMITS);
     const purge = setInterval(() => loginGuard.purge(Date.now()), 5 * 60_000);
     purge.unref?.();
     const close = () =>

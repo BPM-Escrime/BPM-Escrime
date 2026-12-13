@@ -18,7 +18,10 @@ interface PdfTemplateActions {
   importTemplate: (template: PdfTemplate) => void;
 }
 
-function migrateTemplate(template: PdfTemplate | undefined, docType: PdfDocType): PdfTemplate {
+export function migrateTemplate(
+  template: PdfTemplate | undefined,
+  docType: PdfDocType
+): PdfTemplate {
   // Type de document ajouté depuis l'enregistrement (« Appel », #2718) : modèle par défaut
   if (!template) return buildDefaultTemplate(docType);
   const expected = PDF_ELEMENT_IDS[template.docType];
@@ -26,13 +29,15 @@ function migrateTemplate(template: PdfTemplate | undefined, docType: PdfDocType)
   const missing = expected.filter(id => !existing.has(id));
   if (missing.length === 0) return template;
   const maxOrder = Math.max(...template.elements.map(e => e.order), 0);
-  return {
-    ...template,
-    elements: [
-      ...template.elements,
-      ...missing.map((id, i) => ({ id, visible: true, order: maxOrder + (i + 1) * 10 })),
-    ],
-  };
+  const orderOf = new Map(template.elements.map(e => [e.id, e.order]));
+  // Élément ajouté depuis : juste après l'élément qui le précède dans le modèle par défaut
+  // (« Origine du classement » après le tableau du classement, #2740), sinon à la fin
+  const added = missing.map((id, i) => {
+    const before = expected.slice(0, expected.indexOf(id)).reverse();
+    const prev = before.map(b => orderOf.get(b)).find(o => o !== undefined);
+    return { id, visible: true, order: prev !== undefined ? prev + 5 : maxOrder + (i + 1) * 10 };
+  });
+  return { ...template, elements: [...template.elements, ...added] };
 }
 
 export const usePdfTemplateStore = create<PdfTemplateState & PdfTemplateActions>()(

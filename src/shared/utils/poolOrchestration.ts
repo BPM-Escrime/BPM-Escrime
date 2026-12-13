@@ -28,7 +28,6 @@ import {
   type PoolSeparation,
 } from '../domain/pools/poolDraw';
 import { isWavesOrder } from '../domain/pools/waves';
-import { mergeRoundRankings } from './poolRounds';
 import { isTieAtScoreLimit } from '../domain/match/matchEndValidation';
 
 /** Poule unique de 3 admise : o.67 ne fixe pas de minimum de tireurs pour tirer (#2666) */
@@ -127,16 +126,7 @@ export const computePoolRankingFor = (pool: Pool, isLaserSabre: boolean): PoolRa
 export const computeOverallRankingFor = (pools: Pool[], isLaserSabre: boolean): PoolRanking[] =>
   isLaserSabre ? calculateOverallRankingQuest(pools) : calculateOverallRanking(pools);
 
-/** Classement multi-tours (#1051) : dernier tour, puis éliminés des tours précédents */
-export function computeOverallRankingAllRoundsFor(
-  currentPools: Pool[],
-  history: Pool[][],
-  isLaserSabre: boolean
-): PoolRanking[] {
-  const rounds = [...history, currentPools].filter(r => r.length > 0);
-  if (rounds.length <= 1) return computeOverallRankingFor(rounds[0] ?? [], isLaserSabre);
-  return mergeRoundRankings(rounds.map(r => computeOverallRankingFor(r, isLaserSabre)));
-}
+// Classement multi-tours (#1051) : overallPoolRanking (shared/domain/pools/roundSeeding, #2735)
 
 /** Poule après saisie d'un score : match terminé, classement et complétude recalculés */
 export function applyScoreToPool(

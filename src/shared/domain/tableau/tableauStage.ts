@@ -11,7 +11,7 @@ import type { Fencer, Pool, PoolRanking } from '../../types';
 import type { TableauMatch } from './tableauTypes';
 import type { TableauDrawState } from './tableauDraw';
 import { phaseSettings, type FormulaV2 } from '../formula/formulaV2';
-import { cumulativeRanking, roundRanking } from '../pools/roundSeeding';
+import { closingRanking, cumulativeRanking, roundRanking } from '../pools/roundSeeding';
 import { formulaSegment } from '../formula/formulaSteps';
 
 /** Matchs joués avant l'arrêt : tours où il reste plus de `stopAt` tireurs */
@@ -202,8 +202,9 @@ export const closedTableauxBeside = (
  * Classement qui répartit le tour de poules à tirer (écran et moteur, une seule fonction,
  * ADR-0042) : premier tour après un tableau arrêté clos : restants par rang d'entrée au
  * tableau (Q5, ADR-0037) ; sinon, réglage de répartition du tour à tirer (Q4, ADR-0036) : cumul
- * de tous les tours joués (`cumulative`, comme closePoolRound) ou classement du dernier tour
- * (défaut). `history` : tours joués (archivés), le dernier en dernier.
+ * de tous les tours joués (`cumulative`, comme closePoolRound) ou classement de clôture du
+ * dernier tour (défaut : tour seul, ou cumul si ce tour est classé par cumul, #2735).
+ * `history` : tours joués (archivés), le dernier en dernier.
  */
 export function seedRankingForNextRound(input: {
   formula: FormulaV2 | undefined;
@@ -228,5 +229,11 @@ export function seedRankingForNextRound(input: {
     : undefined;
   return next?.seeding === 'cumulative'
     ? cumulativeRanking(input.history.slice(0, -1), last, input.isLaserSabre)
-    : lastRoundRanking;
+    : closingRanking({
+        formula: input.formula,
+        round: played - 1,
+        pools: last,
+        before: input.history.slice(0, -1),
+        isLaserSabre: input.isLaserSabre,
+      });
 }

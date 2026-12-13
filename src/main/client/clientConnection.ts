@@ -232,6 +232,15 @@ export function createClientConnection(opts: {
   let socket: Socket | null = null;
   /** Abonnements relayés : rouverts après une reconnexion */
   const subs = new Map<string, { name: string; input: unknown; onEvent: (e: unknown) => void }>();
+  /**
+   * Abonnements identiques (même opération, même entrée) partagés : un seul sur le serveur, ses
+   * événements remis à chaque abonné de l'écran (#2727). L'écran d'une épreuve en ouvre une
+   * quinzaine, tous `onCompetitionEvents { competitionId }`, sur un seul socket borné.
+   */
+  const shared = new Map<
+    string,
+    { id: string; listeners: Set<(e: unknown) => void>; ready: Promise<void> }
+  >();
 
   const setState = (next: ClientConnectionState) => {
     current = next;
@@ -243,6 +252,7 @@ export function createClientConnection(opts: {
     socket?.disconnect();
     socket = null;
     subs.clear();
+    shared.clear();
     setState({ status: 'disconnected', ...(closedByServer ? { closedByServer: true } : {}) });
   };
 
@@ -287,15 +297,42 @@ export function createClientConnection(opts: {
       }
     },
     async subscribe(name, input, onEvent) {
-      const id = randomBytes(8).toString('hex');
-      const reply = await emitWithAck<ApiEnvelope<null>>(WS_API_EVENTS.subscribe, id, name, input);
-      if (!reply.ok) {
-        throw new CommandError(reply.error.code as never, reply.error.message);
+      const key = `${name}\u0000${JSON.stringify(input ?? null)}`;
+      let entry = shared.get(key);
+      if (!entry) {
+        const id = randomBytes(8).toString('hex');
+        const listeners = new Set<(e: unknown) => void>();
+        const ready = emitWithAck<ApiEnvelope<null>>(WS_API_EVENTS.subscribe, id, name, input).then(
+          reply => {
+            if (!reply.ok) throw new CommandError(reply.error.code as never, reply.error.message);
+            // Dernier abonné parti pendant l'ouverture : rien à garder
+            if (shared.get(key)?.id !== id) return;
+            subs.set(id, { name, input, onEvent: e => listeners.forEach(l => l(e)) });
+          }
+        );
+        const created = { id, listeners, ready };
+        entry = created;
+        shared.set(key, created);
+        ready.catch(() => {
+          if (shared.get(key) === created) shared.delete(key);
+        });
       }
-      subs.set(id, { name, input, onEvent });
+      const current = entry;
+      // Abonné propre à cet appel, même si l'écran passe deux fois la même fonction
+      const listener = (e: unknown) => onEvent(e);
+      current.listeners.add(listener);
+      try {
+        await current.ready;
+      } catch (e) {
+        current.listeners.delete(listener);
+        throw e;
+      }
       return () => {
-        subs.delete(id);
-        socket?.emit(WS_API_EVENTS.unsubscribe, id);
+        if (!current.listeners.delete(listener) || current.listeners.size > 0) return;
+        if (shared.get(key) !== current) return;
+        shared.delete(key);
+        subs.delete(current.id);
+        socket?.emit(WS_API_EVENTS.unsubscribe, current.id);
       };
     },
   };

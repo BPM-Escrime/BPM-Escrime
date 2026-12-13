@@ -184,6 +184,7 @@
       "meta-chips": "Info-Chips",
       "pending-matches": "Ausstehende Kämpfe",
       "ranking-table": "Rangtabelle",
+      "ranking-origin": "Grundlage der Rangliste (Endrangliste)",
       "score-grid": "Punkteraster",
       "appel-table": "Fechterliste"
     },
@@ -224,7 +225,8 @@
       "matches": "Gefechte (M)",
       "eliminatedAt": "Ausgeschieden in (Endergebnis)",
       "fencers": "Fechter (Mannschaftsrangliste)",
-      "target": "Zielstand der Staffeln (Mannschaften)"
+      "target": "Zielstand der Staffeln (Mannschaften)",
+      "gender": "Geschlecht (Herren / Damen)"
     },
     "moveUp": "Nach oben",
     "moveDown": "Nach unten",
@@ -1395,7 +1397,28 @@
     "tree_file": "Baum",
     "col_license": "Lizenz",
     "col_m": "G",
-    "col_relay_target": "Ziel"
+    "col_relay_target": "Ziel",
+    "col_gender": "Geschlecht",
+    "gender_male": "Herren",
+    "gender_female": "Damen",
+    "ranking_origin_title": "Grundlage der Rangliste",
+    "ranking_origin_tableau_match": "Direktausscheidung, mit Gefecht um Platz 3",
+    "ranking_origin_tableau_tied": "Direktausscheidung, ohne Gefecht um Platz 3: zwei gleichplatzierte Dritte",
+    "ranking_origin_tableau_all": "Direktausscheidung, alle Plätze ausgefochten",
+    "ranking_origin_tableau_all_up_to": "Direktausscheidung, Plätze bis Platz {{n}} ausgefochten",
+    "ranking_origin_tableau_stopped": "Ausgeschiedene der bei der Runde der {{n}} angehaltenen Direktausscheidung: anschließend gereiht, nach Runde",
+    "ranking_origin_tableau_ties": "In derselben Runde der Direktausscheidung Ausgeschiedene: nach der Setzliste der Direktausscheidung getrennt",
+    "ranking_origin_pools_places": "Rangliste der Vorrunde ({{criteria}})",
+    "ranking_origin_pools_eliminated": "In der Vorrunde Ausgeschiedene: Rangliste der Vorrunde ({{criteria}})",
+    "ranking_origin_round_places": "Rangliste nur der Vorrunde {{round}} ({{criteria}})",
+    "ranking_origin_round_places_cumul": "Rangliste über die Vorrunden 1 bis {{round}} zusammen ({{criteria}})",
+    "ranking_origin_round_eliminated": "In Vorrunde {{round}} Ausgeschiedene: Rangliste nur der Runde {{round}} ({{criteria}})",
+    "ranking_origin_round_eliminated_cumul": "In Vorrunde {{round}} Ausgeschiedene: Rangliste über die Runden 1 bis {{round}} zusammen ({{criteria}})",
+    "ranking_origin_criteria_standard": "Siege / Gefechte, Index, gegebene Treffer",
+    "ranking_origin_criteria_quest": "Quest-Punkte, Index, gegebene Treffer",
+    "ranking_origin_split": "Geteilter Wettbewerb: jede Gruppe wird getrennt gereiht",
+    "ranking_origin_excluded": "Ausgeschlossene (auch Schwarze Karte): am Ende der Rangliste, ohne Platz",
+    "ranking_origin_direct_entries": "{{text}}; ein direkt eingestiegener Fechter zählt nur die selbst gefochtenen Runden"
   },
   "rsm": {
     "strip_plan": "Bahnplan",
@@ -2479,6 +2502,7 @@
     "progress_not_started": "Nicht begonnen",
     "progress_finished": "Beendet",
     "progress_pools_round": "Gruppen, Runde {{n}}",
+    "progress_checkin_round": "Anmeldung, Runde {{n}}",
     "progress_tableau_size": "Tableau T{{n}}",
     "progress_count": "{{entered}} / {{total}} Kämpfe",
     "progress_bar_aria": "{{phase}}: {{entered}} von {{total}} Kämpfen erfasst",
@@ -4634,6 +4658,10 @@
     "seeding_previous": "Rangliste der vorherigen Runde",
     "seeding_cumulative": "Kumulierte Rangliste aller Runden",
     "seeding_hint": "Die qualifizierten Fechter werden nach dieser Rangliste auf die Pools dieser Runde verteilt.",
+    "round_ranking": "Rangliste dieser Runde",
+    "round_ranking_round": "Rangliste nur dieser Runde",
+    "round_ranking_cumulative": "Rangliste über alle Runden kumuliert",
+    "round_ranking_hint": "Diese Rangliste bestimmt den Cut, den Einzug in die Direktausscheidung und die Endplatzierung der in den Pools Ausgeschiedenen.",
     "stop_at": "Tableau anhalten",
     "stop_at_none": "Bis zum Finale",
     "stop_at_n": "Wenn {{n}} Fechter übrig sind",
@@ -5061,7 +5089,8 @@
     "disconnect": "Vom Server trennen",
     "closed_by_server": "Sitzung vom Server-Arbeitsplatz beendet: zurück zum Einzelplatz",
     "failed": "Verbindung nicht möglich: {{message}}",
-    "publish_on_server": "Veröffentlichung nur am Server-Arbeitsplatz: vom Arbeitsplatz aus veröffentlichen, der den Wettbewerb hostet"
+    "publish_on_server": "Veröffentlichung nur am Server-Arbeitsplatz: vom Arbeitsplatz aus veröffentlichen, der den Wettbewerb hostet",
+    "server_only": "Nur am Server-Arbeitsplatz: am Arbeitsplatz ausführen, der den Wettbewerb hostet"
   },
   "apiError": {
     "invalid_credentials": "Benutzername oder Passwort falsch",

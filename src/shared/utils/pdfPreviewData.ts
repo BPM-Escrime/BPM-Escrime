@@ -1,17 +1,25 @@
+import type { RankingOriginLine } from '../domain/ranking/rankingOrigin';
 import { FencerStatus, Gender, MatchStatus } from '../types';
 import type { Pool, PoolRanking, Fencer, Match, Score } from '../types';
 import type { TableauMatchForPDF } from './pdfExport';
 
 const NOW = new Date();
 
-function f(id: string, ref: number, lastName: string, firstName: string, club: string): Fencer {
+function f(
+  id: string,
+  ref: number,
+  lastName: string,
+  firstName: string,
+  club: string,
+  gender: Gender = Gender.MALE
+): Fencer {
   return {
     id,
     ref,
     lastName,
     firstName,
     club,
-    gender: Gender.MALE,
+    gender,
     nationality: 'FRA',
     license: `${String(ref).padStart(3, '0')}1234`,
     status: FencerStatus.QUALIFIED,
@@ -63,9 +71,9 @@ function pending(id: string, num: number, a: Fencer, b: Fencer): Match {
 }
 
 const F1 = f('f1', 1, 'MARTIN', 'Pierre', 'Escrime Paris');
-const F2 = f('f2', 2, 'DUPONT', 'Sophie', 'CE Lyon');
+const F2 = f('f2', 2, 'DUPONT', 'Sophie', 'CE Lyon', Gender.FEMALE);
 const F3 = f('f3', 3, 'BERNARD', 'Lucas', 'EC Bordeaux');
-const F4 = f('f4', 4, 'ROUSSEAU', 'Marie', 'Montpellier Escrime');
+const F4 = f('f4', 4, 'ROUSSEAU', 'Marie', 'Montpellier Escrime', Gender.FEMALE);
 const F5 = f('f5', 5, 'LEROY', 'Antoine', 'Strasbourg CE');
 
 export const PREVIEW_POOL: Pool = {
@@ -203,3 +211,11 @@ export const PREVIEW_APPEL: Fencer[] = [F1, F2, F3, F4, F5].map((fencer, i) => (
   ...fencer,
   status: i === 4 ? FencerStatus.NOT_CHECKED_IN : FencerStatus.CHECKED_IN,
 }));
+
+/** Origine du classement de l'aperçu (#2740) : deux tours, le second cumulé, puis un tableau */
+export const PREVIEW_RANKING_ORIGIN: RankingOriginLine[] = [
+  { kind: 'tableau', third: 'tied' },
+  { kind: 'tableau_ties' },
+  { kind: 'pools', round: 2, rounds: 2, cumulative: true, places: false, criteria: 'standard' },
+  { kind: 'pools', round: 1, rounds: 2, cumulative: false, places: false, criteria: 'standard' },
+];

@@ -8,6 +8,7 @@
  * substituteTeamFencer).
  * Licensed under GPL-3.0
  */
+import { overallRankingOf } from './overallRanking';
 import {
   FencerStatus,
   MatchStatus,
@@ -24,7 +25,6 @@ import {
   type WithdrawalState,
 } from '../../../shared/domain/fencers/withdrawal';
 import { isPoolComplete } from '../../../shared/domain/pools/poolCompletion';
-import { computeOverallRankingAllRoundsFor } from '../../../shared/utils/poolOrchestration';
 import { CommandError, type CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
 import type { NewJournalEvent } from '../../../database/repos/eventLogRepo';
@@ -168,11 +168,7 @@ export function applyWithdrawal(
   let done = false;
   if (plan.phase === 'pools') {
     persistPools(ctx, sessionPools(session), plan.pools, plan.forfeitedMatchIds);
-    const overallRanking = computeOverallRankingAllRoundsFor(
-      plan.pools,
-      sessionPoolHistory(session),
-      isLaser(comp)
-    );
+    const overallRanking = overallRankingOf(comp, plan.pools, sessionPoolHistory(session));
     writeSession(ctx, comp.id, { pools: plan.pools, overallRanking });
   } else if (plan.phase === 'tableau' && plan.forfeitedMatchIds.length > 0) {
     const mainChanged = plan.tableau.some(m => plan.forfeitedMatchIds.includes(m.id));
@@ -296,11 +292,7 @@ export function reinstateFencer(ctx: CommandContext, input: ReinstateFencerInput
     } else if (state.pools.length > 0) {
       persistPools(ctx, state.pools, plan.pools, plan.restoredMatchIds);
       // Match remis « à jouer » : l'état de session garde le statut NOT_STARTED
-      const overallRanking = computeOverallRankingAllRoundsFor(
-        plan.pools,
-        sessionPoolHistory(session),
-        isLaser(comp)
-      );
+      const overallRanking = overallRankingOf(comp, plan.pools, sessionPoolHistory(session));
       writeSession(ctx, comp.id, { pools: plan.pools, overallRanking });
     }
     recordEvents(ctx, comp.id, [

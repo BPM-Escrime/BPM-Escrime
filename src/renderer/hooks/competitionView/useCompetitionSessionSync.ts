@@ -126,7 +126,7 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     onUpdate,
     updateFencers,
     getCheckedInFencers,
-    computeOverallRanking,
+    computeOverallRankingAllRounds,
     nextPoolRound,
     currentAppelFencers,
     poolRoundQualifiers,
@@ -601,7 +601,8 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     setPools,
     overallRanking,
     setOverallRanking,
-    computeOverallRanking,
+    // Classement général multi-tours, clôture de chaque tour (#2735)
+    computeOverallRanking: computeOverallRankingAllRounds,
     nextPoolRound,
     currentPoolRound,
     currentAppelFencers,

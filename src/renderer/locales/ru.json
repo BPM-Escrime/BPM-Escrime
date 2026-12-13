@@ -563,6 +563,7 @@
       "cards": "Карточки",
       "match-cards": "Карточки боёв",
       "ranking-table": "Таблица рейтинга",
+      "ranking-origin": "Основа рейтинга (итоговый рейтинг)",
       "footer": "Нижний колонтитул",
       "appel-table": "Список фехтовальщиков"
     },
@@ -601,7 +602,8 @@
       "matches": "Бои (Б)",
       "eliminatedAt": "Выбыл в стадии (итоговый протокол)",
       "fencers": "Фехтовальщики (командный протокол)",
-      "target": "Целевой счёт эстафет (команды)"
+      "target": "Целевой счёт эстафет (команды)",
+      "gender": "Пол (мужчина / женщина)"
     },
     "moveUp": "Вверх",
     "moveDown": "Вниз",
@@ -1395,7 +1397,28 @@
     "tree_file": "Сетка",
     "col_license": "Лицензия",
     "col_m": "Б",
-    "col_relay_target": "Цель"
+    "col_relay_target": "Цель",
+    "col_gender": "Пол",
+    "gender_male": "Мужчина",
+    "gender_female": "Женщина",
+    "ranking_origin_title": "Основа рейтинга",
+    "ranking_origin_tableau_match": "Таблица прямого выбывания, с боем за 3-е место",
+    "ranking_origin_tableau_tied": "Таблица прямого выбывания, без боя за 3-е место: два третьих места",
+    "ranking_origin_tableau_all": "Таблица прямого выбывания, разыграны все места",
+    "ranking_origin_tableau_all_up_to": "Таблица прямого выбывания, места разыграны до {{n}}-го",
+    "ranking_origin_tableau_stopped": "Выбывшие из таблицы, остановленной на таблице {{n}}: ранжируются следом, по раундам",
+    "ranking_origin_tableau_ties": "Выбывшие в одном раунде таблицы: разделяются по рейтингу входа в таблицу",
+    "ranking_origin_pools_places": "Рейтинг пулов ({{criteria}})",
+    "ranking_origin_pools_eliminated": "Выбывшие в пулах: рейтинг пулов ({{criteria}})",
+    "ranking_origin_round_places": "Рейтинг только {{round}}-го тура пулов ({{criteria}})",
+    "ranking_origin_round_places_cumul": "Суммарный рейтинг туров пулов с 1 по {{round}} ({{criteria}})",
+    "ranking_origin_round_eliminated": "Выбывшие в {{round}}-м туре пулов: рейтинг только {{round}}-го тура ({{criteria}})",
+    "ranking_origin_round_eliminated_cumul": "Выбывшие в {{round}}-м туре пулов: суммарный рейтинг туров с 1 по {{round}} ({{criteria}})",
+    "ranking_origin_criteria_standard": "победы / бои, индекс, нанесённые уколы",
+    "ranking_origin_criteria_quest": "очки Quest, индекс, нанесённые уколы",
+    "ranking_origin_split": "Разделённое соревнование: каждая группа ранжируется отдельно",
+    "ranking_origin_excluded": "Исключённые (включая чёрную карточку): в конце рейтинга, без места",
+    "ranking_origin_direct_entries": "{{text}}; спортсмен, вошедший напрямую, суммирует только сыгранные им туры"
   },
   "rsm": {
     "strip_plan": "План дорожек",
@@ -2479,6 +2502,7 @@
     "progress_not_started": "Не начата",
     "progress_finished": "Завершена",
     "progress_pools_round": "Группы, тур {{n}}",
+    "progress_checkin_round": "Перекличка, тур {{n}}",
     "progress_tableau_size": "Турнирная сетка T{{n}}",
     "progress_count": "{{entered}} / {{total}} боёв",
     "progress_bar_aria": "{{phase}}: внесено {{entered}} из {{total}} боёв",
@@ -4634,6 +4658,10 @@
     "seeding_previous": "Рейтинг предыдущего круга",
     "seeding_cumulative": "Сумма всех сыгранных кругов",
     "seeding_hint": "Прошедшие фехтовальщики распределяются по пулам этого круга по этому рейтингу.",
+    "round_ranking": "Рейтинг этого тура",
+    "round_ranking_round": "Рейтинг только этого тура",
+    "round_ranking_cumulative": "Рейтинг по сумме всех туров",
+    "round_ranking_hint": "Этот рейтинг определяет отсев, выход в таблицу на выбывание и итоговые места выбывших в пулах.",
     "stop_at": "Остановить таблицу",
     "stop_at_none": "До финала",
     "stop_at_n": "Когда останется {{n}} спортсменов",
@@ -5061,7 +5089,8 @@
     "disconnect": "Отключиться от сервера",
     "closed_by_server": "Сеанс закрыт серверным местом: возврат к одиночному месту",
     "failed": "Не удалось подключиться: {{message}}",
-    "publish_on_server": "Публикация доступна только на серверной станции: публикуйте со станции, где размещено соревнование"
+    "publish_on_server": "Публикация доступна только на серверной станции: публикуйте со станции, где размещено соревнование",
+    "server_only": "Только на сервере: выполните это на компьютере, где размещено соревнование"
   },
   "apiError": {
     "invalid_credentials": "Неверный логин или пароль",

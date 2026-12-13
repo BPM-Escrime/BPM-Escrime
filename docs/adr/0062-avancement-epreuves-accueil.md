@@ -1,6 +1,7 @@
 # ADR-0062 — Avancement de chaque épreuve sur sa carte d'accueil : requête de synthèse du contrat
 
 - **Statut** : Proposée. Réponses du mainteneur consignées ci-dessous ; code livré sur la branche de #2533, acceptée au merge de sa PR (revue du mainteneur, sans auto-merge)
+  _(Amendé le 2026-12-13, validé par le mainteneur avant le code : appel d'un tour suivant, `phase.round` sur `check_in` à partir du tour 2, libellé « Appel, tour N », §1 et §3 — voir « Amendements ».)_
 - **Date** : 2026-12-09
 - **Tickets** : #2533 ; liens #2479, #2496, #2474, #2534, #2535. Dépend de l'[ADR-0059](0059-appels-dt-multi-poste.md) pour le badge « Appel DT » (partie non décidée ici)
 
@@ -18,7 +19,7 @@
 
 - Nouvelle requête du contrat `listCompetitionProgress` (nommage [ADR-0008](0008-nommage-contrat.md) : requête `list…`), entrée `{}`, permission `competition:read`.
 - Sortie : une ligne par épreuve du poste, `{ competitionId, phase, matchesEntered, matchesTotal }` ;
-  - `phase` : `{ kind: 'not_started' | 'check_in' | 'pools' | 'tableau' | 'placement' | 'finished', round?, tableauSize? }` (`round` = tour N des poules, `tableauSize` = T32, T16…) ;
+  - `phase` : `{ kind: 'not_started' | 'check_in' | 'pools' | 'tableau' | 'placement' | 'finished', round?, tableauSize? }` (`round` = tour N des poules, et pour `check_in` le tour N ≥ 2 dont c'est l'appel ; `tableauSize` = T32, T16…) _(amendé le 2026-12-13 : remplace « (`round` = tour N des poules, `tableauSize` = T32, T16…) »)_ ;
   - `matchesEntered` / `matchesTotal` : matchs saisis / total de la **phase en cours** ; `null` si la phase n'a pas de matchs.
 - `listCompetitions` et `CompetitionSchema` ne changent pas.
 - Forme : un seul appel pour toutes les épreuves, calculé par le moteur à partir de l'état projeté de chaque épreuve (`getCompetitionState`, lecture en mémoire quand la révision n'a pas changé). Pas de nouvelle table, pas de migration, pas d'écriture (pas de journal).
@@ -57,6 +58,8 @@
 
 - **§2, compte des poules** : règle de fin de poule (match terminé, ou tireur retiré), et non « FINISHED » strict. Sans cela, une poule close avec un retrait resterait à moins de 100 %.
 - **§3, rafraîchissement** : interrogation toutes les 5 s et au retour sur la fenêtre, faute de signal global par épreuve sur l'accueil. L'abonnement global au journal (nouvelle souscription du contrat, ADR-0022) reste l'étape suivante.
+
+- **2026-12-13, §1 et §3, appel d'un tour suivant** (validé par le mainteneur le 2026-12-13, avant le code) : une épreuve revenue à l'appel pour son tour 2 (SM11 de la journée CD44 n°2) affichait « Appel » sans tour, comme avant le tour 1. `phase.round` accompagne désormais `check_in` à partir du tour 2 (épreuves individuelles ; pas les équipes), libellé « Appel, tour N » (`competitionList.progress_checkin_round`, 10 langues). Champ déjà optionnel du schéma : contrat inchangé.
 
 ## Mise en œuvre (#2533)
 

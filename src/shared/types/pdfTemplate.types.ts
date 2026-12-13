@@ -90,6 +90,8 @@ export const PDF_COLUMN_DEFAULTS: Record<PdfColumnDocType, ReadonlyArray<[string
     ['nation', false],
     ['region', false],
     ['license', false],
+    // Sexe en toutes lettres (Homme / Dame), épreuves mixtes
+    ['gender', false],
     ['victories', true],
     ['matches', false],
     ['ratio', true],
@@ -202,7 +204,8 @@ export const PDF_ELEMENT_IDS: Record<PdfDocType, string[]> = {
     'footer',
   ],
   tableau: ['header', 'gold-bar', 'match-cards', 'footer'],
-  ranking: ['header', 'gold-bar', 'ranking-table', 'footer'],
+  // « ranking-origin » : origine du classement tirée de la formule, classement final (#2740)
+  ranking: ['header', 'gold-bar', 'ranking-table', 'ranking-origin', 'footer'],
   appel: ['header', 'gold-bar', 'appel-table', 'footer'],
 };
 

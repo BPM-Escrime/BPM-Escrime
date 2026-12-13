@@ -15,6 +15,7 @@ import { generatePoolHTML } from './poolPdf';
 import { TableauMatchForPDF, generateTableauHTML, getTableauRoundName } from './tableauPdf';
 import { generateRankingHTML } from './rankingPdf';
 import { FinalResultForPDF, generateResultsHTML } from './resultsPdf';
+import type { RankingOriginLine } from '../../domain/ranking/rankingOrigin';
 import { generateAppelHTML } from './appelPdf';
 import type { BookSectionKind } from './bookToc';
 import { exportBookPDF, extractBodyContent, extractStyleContent } from './bookPdf';
@@ -32,6 +33,8 @@ export interface FullCompetitionExportData {
   tableauMatches: TableauMatchForPDF[];
   consolationBrackets: { id: string; name: string; matches: TableauMatchForPDF[] }[];
   finalResults: FinalResultForPDF[];
+  /** Origine du classement final tirée de la formule (#2740) */
+  finalResultsOrigin?: readonly RankingOriginLine[];
   competitionTitle: string;
   /** Catégorie et sexe de l'épreuve, en-tête des feuilles de tableau (#2491) */
   epreuveTag?: string;
@@ -56,6 +59,7 @@ export async function exportFullCompetitionPDF(data: FullCompetitionExportData):
     tableauMatches,
     consolationBrackets,
     finalResults,
+    finalResultsOrigin,
     competitionTitle,
     epreuveTag,
     isLaserSabre = false,
@@ -217,7 +221,8 @@ export async function exportFullCompetitionPDF(data: FullCompetitionExportData):
         finalResults,
         `${pdfT('final_ranking', 'Classement final')} — ${competitionTitle}`,
         logo,
-        undefined
+        undefined,
+        finalResultsOrigin
       )
     );
   }
