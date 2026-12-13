@@ -18,7 +18,7 @@ import { FinalResultForPDF, generateResultsHTML } from './resultsPdf';
 import type { RankingOriginLine } from '../../domain/ranking/rankingOrigin';
 import { generateAppelHTML } from './appelPdf';
 import type { BookSectionKind } from './bookToc';
-import { exportBookPDF, extractBodyContent, extractStyleContent } from './bookPdf';
+import { exportBookPDF, extractBodyContent, extractStyleContent, type BookItem } from './bookPdf';
 
 // ─── Export complet compétition ───────────────────────────────────────────────
 
@@ -29,6 +29,11 @@ export interface FullCompetitionExportData {
   /** Appel figé de chaque tour de poules terminé ; `fencers` = appel du dernier tour (#1051) */
   appelHistory?: Fencer[][];
   pools: Pool[];
+  /**
+   * Poules rangées par tour (tours clos puis tour courant) : à la place de `pools`, titres
+   * « Tour N — Poule M » dès deux tours ; absent : `pools`, titres « Poule M »
+   */
+  poolRounds?: Pool[][];
   overallRanking: PoolRanking[];
   /** Origine du classement général des poules tirée de la formule (#2746) */
   overallRankingOrigin?: readonly RankingOriginLine[];
@@ -52,11 +57,36 @@ export interface FullCompetitionExportData {
 
 export async function exportFullCompetitionPDF(data: FullCompetitionExportData): Promise<void> {
   const logo = localStorage.getItem('bellepoule-logo') ?? undefined;
+  const { competitionTitle, sectionOrder } = data;
+  await exportBookPDF({
+    items: fullCompetitionBookItems(data, logo),
+    sectionOrder,
+    competitionTitle,
+    bookTitle: fullCompetitionBookTitle(competitionTitle),
+    filename: exportFileName([fileLabel.fullExport(), competitionTitle], 'pdf'),
+    logo,
+  });
+}
+
+/** Titre du dossier complet (onglet du PDF) */
+export const fullCompetitionBookTitle = (competitionTitle: string): string =>
+  `${pdfT('full_export', 'Export complet')} — ${competitionTitle}`;
+
+/**
+ * Sections du dossier complet (appel, poules, classement provisoire, tableaux, classement
+ * final), en HTML, sans rendu ni accès au poste : commun à l'écran et au moteur (export_results,
+ * format book). Le logo est fourni par l'appelant.
+ */
+export function fullCompetitionBookItems(
+  data: FullCompetitionExportData,
+  logo?: string
+): BookItem[] {
   const {
     fencers,
     appelVisibleColumns,
     appelHistory = [],
     pools,
+    poolRounds,
     overallRanking,
     overallRankingOrigin,
     tableauMatches,
@@ -69,10 +99,9 @@ export async function exportFullCompetitionPDF(data: FullCompetitionExportData):
     template,
     poolSignatures,
     tableauSignatures,
-    sectionOrder,
   } = data;
 
-  const items: { kind: BookSectionKind; title: string; html: string }[] = [];
+  const items: BookItem[] = [];
   const add = (kind: BookSectionKind, title: string, html: string) => {
     items.push({ kind, title, html });
   };
@@ -127,14 +156,28 @@ export async function exportFullCompetitionPDF(data: FullCompetitionExportData):
     );
   }
 
-  for (const pool of pools) {
+  // Poules par tour quand l'appelant les connaît : « Tour 2 — Poule 1 » dès deux tours joués
+  const poolRoundList = (poolRounds ?? [pools]).filter(r => r.length > 0);
+  const roundTagged = !!poolRounds && poolRoundList.length > 1;
+  const poolEntries = poolRoundList.flatMap((round, i) =>
+    round.map(pool => {
+      const poolLabel = pdfT('pool_n', 'Poule {{n}}', { n: pool.number });
+      return {
+        pool,
+        label: roundTagged
+          ? `${pdfT('round_n', 'Tour {{n}}', { n: i + 1 })} — ${poolLabel}`
+          : poolLabel,
+      };
+    })
+  );
+  for (const { pool, label } of poolEntries) {
     add(
       'pools',
-      pdfT('pool_n', 'Poule {{n}}', { n: pool.number }),
+      label,
       generatePoolHTML(
         pool,
         {
-          title: `${pdfT('pool_n', 'Poule {{n}}', { n: pool.number })} — ${competitionTitle}`,
+          title: `${label} — ${competitionTitle}`,
           logoBase64: logo,
           competitionName: competitionTitle,
           signatures: poolSignatures?.[pool.id],
@@ -232,14 +275,7 @@ export async function exportFullCompetitionPDF(data: FullCompetitionExportData):
     );
   }
 
-  await exportBookPDF({
-    items,
-    sectionOrder,
-    competitionTitle,
-    bookTitle: `${pdfT('full_export', 'Export complet')} — ${competitionTitle}`,
-    filename: exportFileName([fileLabel.fullExport(), competitionTitle], 'pdf'),
-    logo,
-  });
+  return items;
 }
 
 // ─── Export poules + tableaux sans signature ───────────────────────────────────

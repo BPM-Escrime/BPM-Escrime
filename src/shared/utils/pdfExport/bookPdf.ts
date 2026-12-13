@@ -57,19 +57,27 @@ export async function countSectionPages(sections: string[]): Promise<number[] | 
   }
 }
 
-export async function exportBookPDF(input: BookInput): Promise<void> {
-  const { sectionOrder, competitionTitle, bookTitle, filename, logo } = input;
-  const chosen = orderBookSections(input.items, sectionOrder);
-  const sections = chosen.map(i => i.html);
-  const titles = chosen.map(i => i.title);
-  if (sections.length === 0) throw new Error(pdfT('no_data', 'Aucune donnée à exporter'));
+/** Sections du dossier assemblées : page de garde, sommaire, puis une section par page (#1325) */
+export interface BookAssembly {
+  /** Sections retenues, dans l'ordre d'impression */
+  chosen: BookItem[];
+  competitionTitle: string;
+  bookTitle: string;
+  logo?: string;
+  /** Pages de chaque section ; absent → sommaire sans numéros de page */
+  pageCounts?: number[];
+}
 
-  // Sommaire avec numéros de page réels (#1325) : pages de chaque section comptées par un rendu,
-  // puis page de garde (1) + sommaire (1) en tête ; repli sur un sommaire sans numéros.
-  const pageCounts = await countSectionPages(sections);
+/**
+ * HTML complet du dossier, sans rendu (pur) : commun à l'écran (exportBookPDF) et au moteur
+ * (export_results, format book).
+ */
+export function assembleBookHTML(input: BookAssembly): string {
+  const { chosen, competitionTitle, bookTitle, logo, pageCounts } = input;
+  const sections = chosen.map(i => i.html);
   const front = buildBookFrontHTML({
     competitionTitle,
-    toc: titles.map(title => ({ title })),
+    toc: chosen.map(i => ({ title: i.title })),
     pageCounts,
     labels: {
       contents: pdfT('book_contents', 'Sommaire'),
@@ -87,7 +95,7 @@ export async function exportBookPDF(input: BookInput): Promise<void> {
     )
     .join('\n');
 
-  const combined = `<!DOCTYPE html>
+  return `<!DOCTYPE html>
 <html lang="${pdfLang()}">
 <head>
   <meta charset="UTF-8">
@@ -101,6 +109,16 @@ export async function exportBookPDF(input: BookInput): Promise<void> {
 ${allBodies}
 </body>
 </html>`;
+}
 
+export async function exportBookPDF(input: BookInput): Promise<void> {
+  const { sectionOrder, competitionTitle, bookTitle, filename, logo } = input;
+  const chosen = orderBookSections(input.items, sectionOrder);
+  if (chosen.length === 0) throw new Error(pdfT('no_data', 'Aucune donnée à exporter'));
+
+  // Sommaire avec numéros de page réels (#1325) : pages de chaque section comptées par un rendu,
+  // puis page de garde (1) + sommaire (1) en tête ; repli sur un sommaire sans numéros.
+  const pageCounts = await countSectionPages(chosen.map(i => i.html));
+  const combined = assembleBookHTML({ chosen, competitionTitle, bookTitle, logo, pageCounts });
   await savePDF(combined, filename);
 }
