@@ -1,7 +1,8 @@
 /**
  * Export des résultats d'une formule sans tableau (poules seules) : le classement final est celui
  * du dernier tour de poules une fois tous ses matchs réglés, comme à l'écran (ResultsView) et à
- * l'onglet Salle (ADR-0067 §4, amendement du 2026-12-13). Base SQLite réelle, par le contrat.
+ * l'onglet Salle (ADR-0067 §4, amendement du 2026-12-13). Classement dérivé filtré à l'export
+ * (ADR-0043 F4d, amendée le 2026-12-13). Base SQLite réelle, par le contrat.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as fs from 'fs';
@@ -24,6 +25,7 @@ import {
   type FormulaV2,
 } from '../../../shared/domain/formula/formulaV2';
 import { applyOperationsV2 } from '../../../shared/domain/formula/formulaV2Operations';
+import type { RankingFilter } from '../../../shared/domain/ranking/rankingFilters';
 import type { CommandContext } from './context';
 import { invoke } from '../api/engine';
 import { exportResults, type ResultsFormat } from './exportResults';
@@ -69,12 +71,12 @@ const twoRoundsNoTableau = (): FormulaV2 => {
   return { ...f, phases: f.phases.filter(p => p.kind === 'pool') };
 };
 
-function competition(f: FormulaV2, count: number) {
+function competition(f: FormulaV2, count: number, gender = Gender.MIXED) {
   const comp = db.createCompetition({
     title: 'FM11',
     date: new Date('2026-12-13'),
     weapon,
-    gender: Gender.MIXED,
+    gender,
     category: Category.U11,
     settings: { ...base, ...flatSettingsOf(f), formula: f } as never,
   });
@@ -83,6 +85,10 @@ function competition(f: FormulaV2, count: number) {
       lastName: `NOM${String(i + 1).padStart(2, '0')}`,
       firstName: `P${i + 1}`,
       gender: i % 2 === 0 ? Gender.MALE : Gender.FEMALE,
+      // Classements dérivés (ADR-0043, F4d) : M11 / M13, niveaux 1 à 3, un HANDI
+      category: i % 3 === 0 ? Category.U13 : Category.U11,
+      level: (i % 3) + 1,
+      handicap: i === 3,
       club: `Club${i}`,
       ranking: i + 1,
       status: FencerStatus.CHECKED_IN,
@@ -109,11 +115,12 @@ async function playPools(competitionId: string, limit = Infinity) {
   }
 }
 
-const exportAs = (competitionId: string, format: ResultsFormat) =>
+const exportAs = (competitionId: string, format: ResultsFormat, rankingFilter?: RankingFilter) =>
   exportResults(ctx, competitionId, {
     format,
     outputPath: path.join(dir, `r-${format}.${format}`),
     overwrite: true,
+    rankingFilter,
   });
 
 d('export des résultats d’une formule sans tableau', () => {
@@ -164,5 +171,111 @@ d('export des résultats d’une formule sans tableau', () => {
     await expect(exportAs(comp.id, 'html')).rejects.toMatchObject({ code: 'no_final_results' });
     // CSV (classement après poules) : disponible
     await expect(exportAs(comp.id, 'csv')).resolves.toMatchObject({ format: 'csv' });
+  });
+});
+
+/** Un tour de poules sans tableau ; `filters` : réglage `rankingFilters` de la formule */
+const oneRoundNoTableau = (filters?: FormulaV2['general']['rankingFilters']): FormulaV2 => {
+  const f = formulaOf(fctx);
+  return {
+    ...f,
+    general: { ...f.general, ...(filters ? { rankingFilters: filters } : {}) },
+    phases: f.phases.filter(p => p.kind === 'pool'),
+  };
+};
+
+/** Épreuve jouée (un tour, 9 tireurs, une poule) : classement final des poules disponible */
+async function played(f: FormulaV2, gender = Gender.MIXED) {
+  const comp = competition(f, 9, gender);
+  await call('generatePools', { competitionId: comp.id, poolCount: 1 });
+  await playPools(comp.id);
+  return comp.id;
+}
+
+/** Lignes classées du FFF : [nom, rang] ; en-tête ligne 2 */
+function readFff(file: string) {
+  const lines = fs.readFileSync(file, 'latin1').split(/\r?\n/);
+  return {
+    header: lines[1].split(';'),
+    rows: lines
+      .filter(l => /^NOM\d\d,/.test(l))
+      .map(l => [l.slice(0, 5), l.split(';')[3].replace(/,$/, '')]),
+  };
+}
+
+d('classement dérivé filtré à l’export (docs/adr/0043, F4d, amendée le 2026-12-13)', () => {
+  it('épreuve mixte, sans rankingFilters : FFF par sexe, en-tête F, rangs depuis 1', async () => {
+    const id = await played(oneRoundNoTableau());
+    const full = readFff((await exportAs(id, 'fff')).path);
+    expect(full.header[2]).toBe('X');
+    expect(full.rows).toHaveLength(9);
+
+    const women = readFff((await exportAs(id, 'fff', { gender: Gender.FEMALE })).path);
+    expect(women.header[2]).toBe('F');
+    // Catégorie de l'épreuve inchangée sans critère catégorie
+    expect(women.header[3]).toBe(full.header[3]);
+    const femaleNames = full.rows
+      .map(([name]) => name)
+      .filter(
+        name => db.getFencersByCompetition(id).find(f => f.lastName === name)!.gender === 'F'
+      );
+    expect(women.rows.map(([name]) => name)).toEqual(femaleNames);
+    expect(women.rows.map(([, rank]) => rank)).toEqual(['1', '2', '3', '4']);
+
+    const html = await exportAs(id, 'html', { gender: Gender.MALE });
+    const text = fs.readFileSync(html.path, 'utf8');
+    expect(text).toContain('FM11 — Masculin');
+    expect(text).not.toContain('NOM02');
+  });
+
+  it('catégorie, niveau, HANDI : seulement s’ils sont dans rankingFilters de la formule', async () => {
+    const plain = await played(oneRoundNoTableau());
+    for (const filter of [{ category: 'U13' }, { level: 2 }, { handicap: true }]) {
+      await expect(exportAs(plain, 'fff', filter)).rejects.toMatchObject({
+        code: 'ranking_filter_unavailable',
+      });
+    }
+
+    const id = await played(oneRoundNoTableau(['category', 'level', 'handicap']));
+    const u13 = readFff((await exportAs(id, 'fff', { category: Category.U13 })).path);
+    // En-tête : catégorie retenue (m13), sexe de l'épreuve
+    expect(u13.header.slice(2, 4)).toEqual(['X', 'm13']);
+    expect(u13.rows.map(([name]) => name)).toEqual(['NOM01', 'NOM04', 'NOM07']);
+    expect(u13.rows.map(([, rank]) => rank)).toEqual(['1', '2', '3']);
+
+    const level2 = readFff((await exportAs(id, 'fff', { level: 2 })).path);
+    expect(level2.header.slice(2, 4)).toEqual(['X', 'm11']);
+    expect(level2.rows.map(([name]) => name)).toEqual(['NOM02', 'NOM05', 'NOM08']);
+
+    const handi = readFff((await exportAs(id, 'fff', { handicap: true })).path);
+    expect(handi.rows).toEqual([['NOM04', '1']]);
+
+    const both = await exportAs(id, 'html', { category: Category.U13, gender: Gender.MALE });
+    expect(fs.readFileSync(both.path, 'utf8')).toContain('FM11 — M13 · Masculin');
+  });
+
+  it('refus : xml, csv, épreuve non mixte, valeur inconnue, aucun classé', async () => {
+    const id = await played(oneRoundNoTableau(['handicap']));
+    for (const format of ['xml', 'csv'] as const) {
+      await expect(exportAs(id, format, { gender: Gender.FEMALE })).rejects.toMatchObject({
+        code: 'ranking_filter_unavailable',
+      });
+    }
+    await expect(exportAs(id, 'fff', { gender: 'Z' })).rejects.toMatchObject({
+      code: 'ranking_filter_unavailable',
+    });
+    const men = await played(oneRoundNoTableau(), Gender.MALE);
+    await expect(exportAs(men, 'fff', { gender: Gender.FEMALE })).rejects.toMatchObject({
+      code: 'ranking_filter_unavailable',
+    });
+    // Filtre vide : classement complet
+    await expect(exportAs(men, 'fff', {})).resolves.toMatchObject({ format: 'fff' });
+    // Plus aucun HANDI : classement filtré vide, refusé
+    db.updateFencer(db.getFencersByCompetition(id).find(f => f.handicap)!.id, {
+      handicap: false,
+    } as never);
+    await expect(exportAs(id, 'fff', { handicap: true })).rejects.toMatchObject({
+      code: 'ranking_filter_unavailable',
+    });
   });
 });

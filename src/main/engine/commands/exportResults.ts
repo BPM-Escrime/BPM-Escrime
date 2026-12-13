@@ -4,7 +4,13 @@
  * Mêmes générateurs que l'écran ; le PDF passe par une fenêtre cachée (injectée).
  * Licensed under GPL-3.0
  */
-import { FencerStatus, type Competition, type Fencer } from '../../../shared/types';
+import {
+  Category,
+  FencerStatus,
+  Gender,
+  type Competition,
+  type Fencer,
+} from '../../../shared/types';
 import type { TeamsStateDTO } from '../../../shared/api/contractTeams';
 import {
   exportRankingCSV,
@@ -21,7 +27,21 @@ import { generateResultsHTML } from '../../../shared/utils/pdfExport/resultsPdf'
 import { CommandError, type CommandContext } from './context';
 import { effectiveSettings, isLaser, resultsData } from './sport';
 import { rankingOrigin } from '../../../shared/domain/ranking/rankingOrigin';
-import { formulaOf } from '../../../shared/domain/formula/formulaV2';
+import {
+  entryOf,
+  formulaOf,
+  rankingFiltersOf,
+  readableFormulaOf,
+} from '../../../shared/domain/formula/formulaV2';
+import {
+  filterRanking,
+  isRankingFilterEmpty,
+  subjectOfFencer,
+  type RankingFilter,
+  type RankingFilterKey,
+} from '../../../shared/domain/ranking/rankingFilters';
+import { DEFAULT_TEAM_LEVELS, levelLabel } from '../../../shared/domain/fencers/teamEntry';
+import { categoryLabel, genderLabel } from '../../../shared/utils/categoryLabel';
 import { resolveOutputPath, writeOutputFile } from './files';
 import { competitionState } from './competitionState';
 import { progressInputOf } from './competitionProgress';
@@ -49,6 +69,94 @@ export interface ExportResultsOptions {
   renderPdf?: (html: string) => Promise<Buffer>;
   /** Logo des documents (paramètres du poste) */
   logo?: string | null;
+  /**
+   * Classement dérivé filtré (docs/adr/0043, F4d, amendée le 2026-12-13) : html, pdf et fff ;
+   * critères de `rankingFilters` de la formule, plus le sexe d'une épreuve mixte
+   */
+  rankingFilter?: RankingFilter;
+}
+
+/** Libellés français des critères (documents du moteur, comme les replis de pdfT) */
+const FR_LABELS: Record<string, string> = {
+  'genders.male': 'Masculin',
+  'genders.female': 'Féminin',
+  'genders.mixed': 'Mixte',
+  'categories.U9': 'M9',
+  'categories.U11': 'M11',
+  'categories.U13': 'M13',
+  'categories.U15': 'M15',
+  'categories.U17': 'M17',
+  'categories.U20': 'M20',
+  'categories.U23': 'M23',
+  'categories.senior': 'Seniors',
+  'categories.V35': '+35',
+  'categories.V1': 'Vétérans 1',
+  'categories.V2': 'Vétérans 2',
+  'categories.V3': 'Vétérans 3',
+  'categories.V4': 'Vétérans 4',
+  beginner: 'Débutants',
+  intermediate: 'Intermédiaires',
+  expert: 'Experts',
+};
+const fr = (key: string) => FR_LABELS[key] ?? key;
+
+const filterUnavailable = (message: string) =>
+  new CommandError('ranking_filter_unavailable', message);
+
+/** Critères admis à l'export : ceux de la formule, plus le sexe d'une épreuve mixte (ADR-0043) */
+function allowedFilterKeys(competition: Competition): Set<RankingFilterKey> {
+  const keys = new Set(rankingFiltersOf(readableFormulaOf(competition.settings)));
+  if (competition.gender === Gender.MIXED) keys.add('gender');
+  return keys;
+}
+
+/** Critères retenus : vérifiés contre la formule et les valeurs admises, sinon erreur */
+function checkedFilter(competition: Competition, filter: RankingFilter): RankingFilter {
+  const allowed = allowedFilterKeys(competition);
+  const used: RankingFilterKey[] = [];
+  if (filter.category !== undefined) used.push('category');
+  if (filter.gender !== undefined) used.push('gender');
+  if (filter.level !== undefined) used.push('level');
+  if (filter.handicap) used.push('handicap');
+  const refused = used.filter(k => !allowed.has(k));
+  if (refused.length > 0)
+    throw filterUnavailable(
+      `Critère non proposé pour cette épreuve : ${refused.join(', ')} (formule : rankingFilters)`
+    );
+  if (
+    filter.category !== undefined &&
+    !(Object.values(Category) as string[]).includes(filter.category)
+  )
+    throw filterUnavailable(`Catégorie inconnue : ${filter.category}`);
+  if (filter.gender !== undefined && !(Object.values(Gender) as string[]).includes(filter.gender))
+    throw filterUnavailable(`Sexe inconnu : ${filter.gender} (M, F ou X)`);
+  if (
+    filter.level !== undefined &&
+    !(typeof filter.level === 'number' && Number.isInteger(filter.level) && filter.level > 0)
+  )
+    throw filterUnavailable(`Niveau invalide : ${String(filter.level)}`);
+  return {
+    ...(filter.category !== undefined ? { category: filter.category } : {}),
+    ...(filter.gender !== undefined ? { gender: filter.gender } : {}),
+    ...(filter.level !== undefined ? { level: filter.level } : {}),
+    ...(filter.handicap ? { handicap: true } : {}),
+  };
+}
+
+/** Critères retenus en clair, ex. « Féminin · M11 » (titre du HTML / PDF, comme l'écran) */
+function filterSuffix(competition: Competition, filter: RankingFilter): string {
+  const entry = entryOf(readableFormulaOf(competition.settings));
+  const levels = entry.kind === 'team' ? entry.levels : DEFAULT_TEAM_LEVELS;
+  return [
+    filter.category !== undefined ? categoryLabel(filter.category, fr) : '',
+    filter.gender !== undefined ? genderLabel(filter.gender, fr) : '',
+    typeof filter.level === 'number'
+      ? levelLabel(filter.level, levels, fr) || String(filter.level)
+      : '',
+    filter.handicap ? 'HANDI' : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }
 
 /** XML BPM - Escrime/FFE des résultats, depuis l'état en base (export, publication GREG / FTP) */
@@ -188,6 +296,28 @@ export async function exportResults(
       'Classement final indisponible : tableau ou dernier tour de poules non terminé'
     );
   }
+  // Classement dérivé filtré (docs/adr/0043, F4d, amendée le 2026-12-13) : html, pdf, fff
+  const requested = options.rankingFilter;
+  let filter: RankingFilter | undefined;
+  if (requested && !isRankingFilterEmpty(requested)) {
+    if (!needFinal)
+      throw filterUnavailable(
+        `Filtre du classement refusé pour le format ${options.format} (html, pdf, fff)`
+      );
+    filter = checkedFilter(competition, requested);
+  }
+  let ranking = data.finalRanking;
+  if (filter) {
+    // Valeurs à jour du tireur (catégorie, sexe, niveau, HANDI), comme l'écran
+    const live = new Map(data.fencers.map(f => [f.id, f]));
+    ranking = filterRanking(
+      data.finalRanking,
+      r => subjectOfFencer(live.get(r.fencer.id) ?? r.fencer),
+      filter
+    );
+    if (!ranking.some(r => r.fencer.status !== FencerStatus.EXCLUDED))
+      throw filterUnavailable('Aucun classé pour ce filtre');
+  }
   if (options.format === 'csv' && data.overallRanking.length === 0) {
     throw new CommandError('no_ranking', 'Classement après poules indisponible');
   }
@@ -197,7 +327,17 @@ export async function exportResults(
       content = competitionResultsXml(ctx, competitionId);
       break;
     case 'fff':
-      content = encodeFFFWin1252(exportResultsToFFF(competition, data.finalRanking));
+      // En-tête : sexe et catégorie retenus (docs/adr/0043, F4d, amendée le 2026-12-13)
+      content = encodeFFFWin1252(
+        exportResultsToFFF(
+          {
+            ...competition,
+            ...(filter?.gender ? { gender: filter.gender as Gender } : {}),
+            ...(filter?.category ? { category: filter.category as Category } : {}),
+          },
+          ranking
+        )
+      );
       break;
     case 'csv':
       content = exportRankingCSV(data.overallRanking);
@@ -208,11 +348,12 @@ export async function exportResults(
       const origin = rankingOrigin({
         formula: formulaOf(competition),
         isLaserSabre: isLaser(competition),
-        hasExcluded: data.finalRanking.some(r => r.fencer.status === FencerStatus.EXCLUDED),
+        hasExcluded: ranking.some(r => r.fencer.status === FencerStatus.EXCLUDED),
       });
+      const suffix = filter ? filterSuffix(competition, filter) : '';
       const html = generateResultsHTML(
-        data.finalRanking,
-        competition.title,
+        ranking,
+        suffix ? `${competition.title} — ${suffix}` : competition.title,
         options.logo ?? undefined,
         undefined,
         origin

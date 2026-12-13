@@ -240,6 +240,19 @@ d('orchestration sportive (lot 3)', () => {
         path: path.join(allowed, 'r.pdf'),
       })
     ).toContain('pdf_unavailable');
+    // Filtre du classement (docs/adr/0043, F4d) : argument vérifié, xml refusé
+    const filtered = (rankingFilter: unknown, format = 'fff') =>
+      ko('export_results', {
+        competitionId: id,
+        format,
+        path: path.join(allowed, `f.${format}`),
+        rankingFilter,
+      });
+    expect(await filtered('F')).toContain('« rankingFilter » doit être un objet');
+    expect(await filtered({ gender: 'Z' })).toContain('« gender » doit valoir');
+    expect(await filtered({ sexe: 'F' })).toContain('« rankingFilter.sexe » inconnu');
+    expect(await filtered({ level: 0 })).toContain('level');
+    expect(await filtered({ gender: 'F' }, 'xml')).toContain('ranking_filter_unavailable');
   });
 
   it('régénérer des poules jouées exige replace', async () => {

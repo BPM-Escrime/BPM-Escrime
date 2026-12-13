@@ -716,6 +716,7 @@ Aucun argument.
 | `format` | `xml`, `fff`, `csv`, `html`, `pdf` | oui |  |
 | `path` | string | oui | Chemin absolu du fichier à écrire |
 | `overwrite` | boolean |  | Remplacer un fichier existant |
+| `rankingFilter` | object |  | Classement dérivé filtré (html, pdf, fff), renuméroté depuis 1 : critères de rankingFilters de la formule, plus le sexe d’une épreuve mixte. FFF : sexe et catégorie retenus dans l’en-tête. |
 
 ### `create_club_session` — Créer une séance
 

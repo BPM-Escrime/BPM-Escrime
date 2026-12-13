@@ -9,7 +9,9 @@
 
 import { listMatches } from '../engine/commands/sport';
 import { exportResults, type ResultsFormat } from '../engine/commands/exportResults';
-import type { McpTool } from './mcpTools';
+import { Category, Gender } from '../../shared/types';
+import type { RankingFilter } from '../../shared/domain/ranking/rankingFilters';
+import { McpToolError, type McpTool } from './mcpTools';
 import type { McpWriteTool } from './mcpWriteTools';
 import {
   guard,
@@ -30,6 +32,31 @@ const competitionId = {
   },
 };
 const FORMATS = ['xml', 'fff', 'csv', 'html', 'pdf'] as const;
+const GENDERS = Object.values(Gender);
+const CATEGORIES = Object.values(Category);
+
+/** Argument `rankingFilter` d'export_results (docs/adr/0043, F4d) ; absent : classement complet */
+function optRankingFilter(args: Record<string, unknown>): RankingFilter | undefined {
+  const raw = args.rankingFilter;
+  if (raw === undefined) return undefined;
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw))
+    throw new McpToolError('« rankingFilter » doit être un objet');
+  const f = raw as Record<string, unknown>;
+  const unknownKey = Object.keys(f).find(
+    k => !['category', 'gender', 'level', 'handicap'].includes(k)
+  );
+  if (unknownKey) throw new McpToolError(`« rankingFilter.${unknownKey} » inconnu`);
+  const category = optPick(f, 'category', CATEGORIES);
+  const gender = optPick(f, 'gender', GENDERS);
+  const level = optInt(f, 'level', 1, 999);
+  const handicap = optBool(f, 'handicap');
+  return {
+    ...(category !== undefined ? { category } : {}),
+    ...(gender !== undefined ? { gender } : {}),
+    ...(level !== undefined ? { level } : {}),
+    ...(handicap ? { handicap } : {}),
+  };
+}
 
 export const MCP_SPORT_READ_TOOLS: McpTool[] = [
   {
@@ -77,6 +104,18 @@ export const MCP_SPORT_TOOLS: McpWriteTool[] = [
         format: { type: 'string', enum: [...FORMATS] },
         path: { type: 'string', description: 'Chemin absolu du fichier à écrire' },
         overwrite: { type: 'boolean', description: 'Remplacer un fichier existant' },
+        rankingFilter: {
+          type: 'object',
+          description:
+            'Classement dérivé filtré (html, pdf, fff), renuméroté depuis 1 : critères de rankingFilters de la formule, plus le sexe d’une épreuve mixte. FFF : sexe et catégorie retenus dans l’en-tête.',
+          properties: {
+            category: { type: 'string', enum: [...CATEGORIES] },
+            gender: { type: 'string', enum: [...GENDERS] },
+            level: { type: 'integer', minimum: 1, description: 'Niveau (rang dans la formule)' },
+            handicap: { type: 'boolean', description: 'HANDI seulement' },
+          },
+          additionalProperties: false,
+        },
       },
       required: ['competitionId', 'format', 'path'],
     },
@@ -90,6 +129,7 @@ export const MCP_SPORT_TOOLS: McpWriteTool[] = [
           overwrite: optBool(args, 'overwrite'),
           renderPdf: deps.renderPdf,
           logo: deps.db.settings.getSetting('logo'),
+          rankingFilter: optRankingFilter(args),
         })
       );
     },
