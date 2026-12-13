@@ -3064,7 +3064,8 @@
 <li><strong>Statut</strong> : Acceptée (2026-12-01, validée par le mainteneur, PR #2488) ; amendée le
   2026-12-01 (arbitre occupé ailleurs dans la journée, PR #2506, validé par le mainteneur) ;
   amendée le 2026-12-11 (brouillon gardé par le poste, <code>preparation</code> dans <code>PoolsGenerated</code>,
-  ADR-0066, PR #2680, validé par le mainteneur)</li>
+  ADR-0066, PR #2680, validé par le mainteneur) ; amendée le 2026-12-12 (poule dédoublée : un
+  arbitre par piste, <a href="../0074-poule-dedoublee/">ADR-0074</a> §5, validé par le mainteneur, #2714)</li>
 <li><strong>Date</strong> : 2026-12-01</li>
 <li><strong>Tickets</strong> : #2487, #2471, #1958, #1714</li>
 </ul>
@@ -3088,7 +3089,10 @@
 <ul>
 <li><strong>La composition porte l'arbitre.</strong> Chaque poule de <code>composition</code> (<code>generatePools</code>) gagne
   <code>refereeIds</code> (facultatif) : l'arbitre principal d'abord, puis les suivants, au plus
-  <code>maxRefereesPerPool</code> (1 par défaut).</li>
+  <code>maxRefereesPerPool</code> (1 par défaut). Poule dédoublée : un arbitre par piste, dans l'ordre des
+  pistes, au plus le nombre de pistes de la poule, chacun propagé aux matchs de sa série
+  (<a href="../0074-poule-dedoublee/">ADR-0074</a> §5). <em>(Amendé le 2026-12-12 : remplace « l'arbitre
+  principal d'abord, puis les suivants, au plus <code>maxRefereesPerPool</code> (1 par défaut). ».)</em></li>
 <li>On écrit ces arbitres <strong>dans la transaction</strong> des poules (<code>runCommand</code>, ADR-0005, 0006,
     0018). La poule et ses matchs reçoivent l'arbitre comme par <code>assignReferee</code> (<code>poolNumber</code>) :
     même fonction d'écriture, même propagation aux matchs.</li>
@@ -3101,7 +3105,9 @@
     <code>generatePools</code> gagne <code>refereeConflicts</code> (<code>{ poolNumber, refereeId, reasons }</code>). ».)</em></li>
 <li>Un identifiant qui n'est pas un arbitre de l'épreuve est refusé par <code>referee_not_found</code>
     (code existant, <a href="../0009-codes-erreur/">ADR-0009</a>). Plus d'arbitres que
-    <code>maxRefereesPerPool</code> : refus <code>invalid_composition</code> (code existant).</li>
+    <code>maxRefereesPerPool</code> (poule dédoublée : que de pistes) : refus <code>invalid_composition</code> (code
+    existant). <em>(Amendé le 2026-12-12 : remplace « Plus d'arbitres que <code>maxRefereesPerPool</code> :
+    refus <code>invalid_composition</code> (code existant). ».)</em></li>
 <li>Sans <code>composition</code> (tirage par le moteur), rien ne change : pas d'arbitre, puis
     <code>assignReferees</code> comme aujourd'hui.</li>
 <li><strong>La proposition vient du moteur unique.</strong> <code>assignReferees</code> accepte <code>composition</code> (poules

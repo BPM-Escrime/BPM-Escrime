@@ -3042,8 +3042,11 @@
   (le <strong>même appel</strong> du planificateur que <code>estimatedEnd</code> et le champ <code>plan</code>, ADR-0067
   Conséquences, ADR-0069 §2) et des matchs de l'épreuve.</li>
 <li><strong>Poule</strong> (bloc <code>&lt;épreuve&gt;:pool:&lt;n&gt;</code>, n-ième poule par numéro) : ses matchs non réglés, dans
-  l'ordre des matchs de la poule ; le k-ième (k = 0, 1…) est prévu à début du bloc + k × durée
-  unitaire de poule.</li>
+  l'ordre des matchs de la poule ; le k-ième (k = 0, 1…) <strong>de sa série</strong> est prévu à début du
+  bloc + k × durée unitaire de poule. Une poule ordinaire a une seule série ; une poule dédoublée
+  en a une par piste (<a href="../0074-poule-dedoublee/">ADR-0074</a> §2, §6 ; <em>aligné le 2026-12-12, validé
+  par le mainteneur avant le code de #2714 : remplace « le k-ième (k = 0, 1…) est prévu à début
+  du bloc + k × durée unitaire de poule »</em>).</li>
 <li><strong>Tour de tableau</strong> (bloc <code>&lt;épreuve&gt;:T&lt;N&gt;</code> ; la petite finale va avec la finale) : ses matchs
   réels non joués (exempts exclus), dans l'ordre du tableau ; ils se partagent les pistes du bloc
   par vagues : le k-ième est prévu à début du bloc + ⌊k ÷ largeur⌋ × durée unitaire de tableau.

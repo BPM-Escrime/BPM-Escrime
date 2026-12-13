@@ -3052,7 +3052,10 @@
 <ul>
 <li><strong>Statut</strong> : Acceptée (principe : 2026-11-20) ; détails à valider en revue ; amendée le
   2026-12-11 (arbitres d'une poule lancée par <code>assignMatches</code>, ADR-0066, PR #2680, validé par le
-  mainteneur)</li>
+  mainteneur) ; amendée le 2026-12-12 (poule dédoublée : un créneau par piste,
+  <a href="../0074-poule-dedoublee/">ADR-0074</a> §5, validé par le mainteneur avant le code de #2714) ;
+  amendée le 2026-12-12 (<code>assignMatches</code> d'une poule dédoublée : un arbitre par piste, ADR-0074
+  §5, validé par le mainteneur)</li>
 <li><strong>Date</strong> : 2026-11-20</li>
 <li><strong>Tickets</strong> : #1959, #1958, #1714, #1979</li>
 </ul>
@@ -3116,7 +3119,9 @@ un arbitre différent.</p>
 <li><strong>Retraits</strong> :</li>
 <li><code>refereeStats.autoAssignReferees</code> : le remplissage automatique appelle le moteur unique.</li>
 <li><code>chooseNeutralReferee</code> / <code>assignPoolReferees</code> de <code>sport.ts</code> : la commande MCP appelle le
-    moteur unique, une poule valant un créneau.</li>
+    moteur unique, une poule valant un créneau par piste (poule dédoublée : N créneaux,
+    <a href="../0074-poule-dedoublee/">ADR-0074</a> §5). <em>(Amendé le 2026-12-12 : remplace « une poule valant
+    un créneau ».)</em></li>
 <li><code>RefereeManager.assignRefereesToMatches</code> et ses tests : supprimés. La classe garde le rapport
     de rotation (fatigue, statistiques) et part dans <code>shared/domain/referees/rotationReport.ts</code>.</li>
 <li><strong>Réglages enregistrés</strong> : neutralité (club, nationalité, ligue), équilibrage, matchs
@@ -3137,7 +3142,10 @@ un arbitre différent.</p>
 <li>Les arbitres d'une poule lancée, choisis à la main à l'écran (onglet Poules, préparation
     figée de l'<a href="../0066-preparation-poules-figee-au-lancement/">ADR-0066</a>), s'écrivent aussi par
     <code>assignMatches</code> (<code>pools[].refereeIds</code> : liste, principal en tête, principal propagé aux
-    matchs), qui porte plusieurs arbitres par poule (mode expert). L'écran affiche la neutralité
+    matchs ; poule dédoublée : un arbitre par piste, dans l'ordre des pistes, chacun propagé aux
+    matchs de sa série, <a href="../0074-poule-dedoublee/">ADR-0074</a> §5), qui porte plusieurs arbitres
+    par poule (mode expert). <em>(Amendé le 2026-12-12 : remplace « (<code>pools[].refereeIds</code> : liste,
+    principal en tête, principal propagé aux matchs) ».)</em> L'écran affiche la neutralité
     par <code>neutralityConflicts</code> (même règle que le moteur), sans bloquer. <em>(Ajouté le 2026-12-11,
     <a href="../0066-preparation-poules-figee-au-lancement/">ADR-0066</a>.)</em></li>
 <li>L'outil MCP <code>assign_referees</code>, aujourd'hui écrit à la main dans <code>mcpSportTools.ts</code>, sera

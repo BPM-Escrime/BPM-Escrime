@@ -3374,6 +3374,7 @@
 </tr>
 </tbody>
 </table>
+<p><strong>Pistes par poule</strong> (poule dédoublée, <a href="../../developpeurs/adr/0074-poule-dedoublee/">ADR-0074</a>) : <code>stripsPerPool</code> d'un tour de poules, de 1 à 4, au moins 2 tireurs par piste (<code>2 × stripsPerPool ≤ sizeMin</code>), pas avec un ordre en vagues ; sinon remarque bloquante <code>invalid_strips_per_pool</code>. Verrou S6 : <code>started_strips_changed</code> quand le tour est tiré.</p>
 <p>Le contrôle S3 d'un pourcentage dépend de l'effectif : il ne bloque pas, il alimente les avertissements de la simulation.</p>
 <p><strong>Avertissements</strong> (non bloquants, dans l'aperçu à droite de l'éditeur) :</p>
 <ul>
