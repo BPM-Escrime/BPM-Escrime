@@ -90,7 +90,11 @@ describe('src/shared/platform : réservé à l’interface (ADR-0030)', () => {
   it('les modules purs du dossier PDF lus par le moteur ne l’importent pas', () => {
     const dir = join(ROOT, 'src', 'shared', 'utils', 'pdfExport');
     expect(
-      offenders(['bookAssembly.ts', 'fullCompetitionBook.ts', 'bookToc.ts'].map(f => join(dir, f)))
+      offenders(
+        ['bookAssembly.ts', 'bookCover.ts', 'fullCompetitionBook.ts', 'bookToc.ts'].map(f =>
+          join(dir, f)
+        )
+      )
     ).toEqual([]);
   });
 

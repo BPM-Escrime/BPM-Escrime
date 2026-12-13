@@ -610,6 +610,8 @@ const ResultsView: React.FC<ResultsViewProps> = ({
 
       const { exportFullCompetitionPDF } = await import('../../shared/utils/pdfExport');
       await exportFullCompetitionPDF({
+        // Date, lieu, organisateur et horaires sur la page de garde
+        coverInfo: competition,
         fencers: effectiveFencers,
         appelHistory,
         appelVisibleColumns,

@@ -40,7 +40,7 @@ let rendered: string[];
 /** Rendu factice : un PDF d'une page par section, deux pour le dossier assemblé */
 const renderPdf = async (html: string) => {
   rendered.push(html);
-  const pages = html.includes('full-export-break') ? 2 : 1;
+  const pages = html.includes('<div class="full-export-break">') ? 2 : 1;
   return Buffer.from('%PDF ' + '<< /Type /Page >> '.repeat(pages) + '<< /Type /Pages >>');
 };
 
@@ -79,10 +79,16 @@ function competition(f: FormulaV2, count: number) {
   const comp = db.createCompetition({
     title: 'CD44 N°2 - FM11',
     date: new Date('2026-12-12'),
+    location: 'Nantes',
     weapon,
     gender: Gender.MIXED,
     category: Category.U11,
-    settings: { ...base, ...flatSettingsOf(f), formula: f } as never,
+    settings: {
+      ...base,
+      ...flatSettingsOf(f),
+      formula: f,
+      schedule: { checkIn: '14:00', scratch: '14:15', start: '14:30' },
+    } as never,
   });
   for (let i = 0; i < count; i++) {
     db.addFencer(comp.id, {
@@ -90,6 +96,7 @@ function competition(f: FormulaV2, count: number) {
       firstName: `P${i + 1}`,
       gender: i % 2 === 0 ? Gender.MALE : Gender.FEMALE,
       club: `Club${i}`,
+      license: `LIC${i + 1}`,
       ranking: i + 1,
       status: FencerStatus.CHECKED_IN,
     });
@@ -144,19 +151,30 @@ d('export du dossier complet (format book)', () => {
     expect(out.path.endsWith('dossier.pdf')).toBe(true);
     expect(fs.readFileSync(out.path).toString('latin1').startsWith('%PDF')).toBe(true);
     const titles = tocTitles();
+    // Une entrée par tour de poules : ses feuilles se suivent dans une même section
     expect(titles).toEqual([
       "Feuille d'appel — Tour 1",
       "Feuille d'appel — Tour 2",
-      'Tour 1 — Poule 1',
-      'Tour 1 — Poule 2',
-      'Tour 2 — Poule 1',
-      'Tour 2 — Poule 2',
+      'Tour 1 — Poules',
+      'Tour 2 — Poules',
       'Classement provisoire',
       'Classement final',
     ]);
-    // Sommaire numéroté : garde + sommaire, puis une page par section (rendu factice)
-    expect(rendered[rendered.length - 1]).toContain('Page 3');
-    expect(rendered[rendered.length - 1]).toContain(`Page ${2 + titles.length}`);
+    const book = rendered[rendered.length - 1];
+    // Sommaire sur la page de garde, puis une page par section (rendu factice)
+    expect(book).toContain('Page 2');
+    expect(book).toContain(`Page ${1 + titles.length}`);
+    expect(book).not.toContain(`Page ${2 + titles.length}`);
+    // Page de garde : date, lieu et horaires de l'épreuve
+    expect(book).toContain('<th>Date</th><td>Samedi 12 décembre 2026</td>');
+    expect(book).toContain('<th>Lieu</th><td>Nantes</td>');
+    expect(book).toContain('<th>Heure d&#39;appel</th><td>14:00</td>');
+    expect(book).toContain('<th>Heure de scratch</th><td>14:15</td>');
+    expect(book).toContain('<th>Heure de début</th><td>14:30</td>');
+    // Feuilles de poule du tour 1 à la suite, jamais coupées ; licence sur l'appel
+    expect(book.match(/class="book-pool"/g)).toHaveLength(4);
+    expect(book).toContain('<th>Licence</th>');
+    expect(book).toContain('<td>LIC1</td>');
     // L'agent n'imprime pas : aucun DocumentPrinted (ADR-0064)
     expect(db.eventLog.getRevision(comp.id)).toBe(revisionBefore);
   });
@@ -171,7 +189,8 @@ d('export du dossier complet (format book)', () => {
     await exportBook(comp.id);
 
     const titles = tocTitles();
-    expect(titles.filter(t => t.startsWith('Poule') || t.includes('— Poule'))).toEqual(['Poule 1']);
+    expect(titles.filter(t => t.includes('Poule'))).toEqual(['Poules']);
+    expect(rendered[rendered.length - 1].match(/class="book-pool"/g)).toHaveLength(1);
     expect(titles.filter(t => t.startsWith("Feuille d'appel"))).toEqual([
       "Feuille d'appel — Tour 1",
     ]);
