@@ -3,6 +3,9 @@
 - **Statut** : Acceptée (2026-12-13, validée par le mainteneur après relecture ; lot 1 de #2714,
   PR #2717). Principes validés par le mainteneur le 2026-12-12 (réponses ci-dessous), avant le
   code
+  _(Amendé le 2026-12-14, validé par le mainteneur avant le code du lot 2 : précisions du §8 —
+  tireur « en piste », arène en attente, déplacement sur N pistes, pistes déduites des matchs,
+  créneau OPP2 par série.)_
 - **Date** : 2026-12-12
 - **Tickets** : #2714 ; touche l'[ADR-0014](0014-affectation-arbitres-moteur-unique.md)
   (arbitres), l'[ADR-0053](0053-arbitres-preparation-des-poules.md) et
@@ -113,6 +116,21 @@
 - Tableau des pistes de la journée : une poule dédoublée se déplace en entier, sur N pistes.
 - Feuille de poule distante (`/poule`) : la poule entière, piste de chaque match.
 - Ces règles sont décidées ici ; le lot 2 les met en œuvre sans nouvelle ADR.
+- _Ajouté le 2026-12-14 (précisions du lot 2, validées par le mainteneur avant le code) :_
+  - Un tireur est **en piste** dès que le match courant d'une autre arène de la poule le contient,
+    chargé et pas fini (pas seulement lancé). Rien de jouable dans la série alors qu'il reste des
+    matchs : l'arène reste **en attente** (ni libre, ni poule terminée) et se relance quand une
+    autre arène de la poule finit ou libère son match.
+  - Série d'une arène : les matchs de la poule dont la piste (`Match.strip`) est celle de l'arène,
+    dans l'ordre des numéros ; l'ordre « intelligent » du serveur distant ne s'applique pas. Arbitre
+    du match : celui de sa série (§5), pas la liste des arbitres de la poule.
+  - Tableau des pistes : la piste choisie et les N − 1 suivantes si elles sont libres, sinon N
+    pistes libres quelconques (même règle que le planificateur, §6).
+  - Le serveur distant **déduit** les pistes d'une poule des pistes de ses matchs : pas de champ
+    nouveau au contrat (`pushPoolsToStrips` inchangé). Le poste repousse les matchs quand leur
+    piste change.
+  - OPP2 (`software/record`) : une poule dédoublée publie un créneau par série,
+    `slotId` = `pool:<poule>:<piste>` ; inchangé pour une poule ordinaire.
 
 ### 9. Contrat
 
