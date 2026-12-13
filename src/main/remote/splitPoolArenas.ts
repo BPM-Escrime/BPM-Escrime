@@ -171,7 +171,8 @@ export function relaunchWaitingSiblings(
   arenaId: string
 ): void {
   for (const id of waitingSiblings(ctx, poolId, arenaId)) {
-    if (relaunching.has(id)) continue;
+    // Relancée entre-temps par une autre (relance imbriquée) : n'attend plus
+    if (relaunching.has(id) || !ctx.arenas.get(id)?.waiting) continue;
     if (nextSplitBout(ctx, id, poolId).kind !== 'match') continue;
     relaunching.add(id);
     try {
@@ -205,6 +206,8 @@ export function loadNextSplitBout(
       arenaId,
       toSeriesArenaMatch(next.match, poolId, seriesReferee(ctx, next.match))
     );
+    // Match quitté sans être fini (match suivant demandé, match libéré) : ses tireurs sortent de piste
+    relaunchWaitingSiblings(ctx, poolId, arenaId);
     return 'loaded';
   }
   if (next.kind === 'done') return 'done';

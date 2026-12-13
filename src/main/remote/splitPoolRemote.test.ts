@@ -143,6 +143,35 @@ describe('poule dédoublée sur les arènes (docs/adr/0074 §8)', () => {
     expect(arena(5).currentMatch.id).toBe('m4');
   });
 
+  it('l’autre arène quitte son match sans le finir : l’arène en attente se relance', () => {
+    finish(4);
+    server.loadNextMatch('arena4');
+    expect(arena(4).waiting).toBe(true);
+    // Arène 5 : match suivant demandé sans finir m2 (c-d) → m4 (b-d) ; c sort de piste
+    server.loadNextMatch('arena5');
+    expect(arena(5).currentMatch.id).toBe('m4');
+    expect(arena(4).currentMatch.id).toBe('m3');
+    expect(arena(4).waiting).toBe(false);
+  });
+
+  it('l’autre arène libère son match (réassigné ailleurs) : l’arène en attente se relance', () => {
+    finish(4);
+    server.loadNextMatch('arena4');
+    expect(arena(4).waiting).toBe(true);
+    // m2 (c-d) réassigné sur la piste 1 : c et d y sont en piste dès qu’il est posé ;
+    // l’arène 5 le libère, m4 (b-d) et m6 (b-c) attendent
+    s().updateMatchArena('m2', 5, 1);
+    expect(arena(1).currentMatch.id).toBe('m2');
+    expect(arena(5).waiting).toBe(true);
+    expect(arena(4).waiting).toBe(true);
+    // m2 fini sur la piste 1 : les deux arènes en attente repartent, sans tireur en double
+    finish(1);
+    server.loadNextMatch('arena1');
+    expect(arena(4).currentMatch.id).toBe('m3');
+    expect(arena(5).currentMatch.id).toBe('m4');
+    expect(arena(1).currentMatch).toBeNull();
+  });
+
   it('un match bloqué attend : l’arène prend le suivant de sa série', () => {
     // Arène 5 sur m6 (b-c) au lieu de m2 : m3 (a-c) bloqué, m5 (a-d) jouable
     s().assignMatchToArena('arena5', { ...BOUTS[5], scoreA: 0, scoreB: 0, poolId: 'p' });
@@ -207,5 +236,24 @@ describe('poule dédoublée sur les arènes (docs/adr/0074 §8)', () => {
     expect(arena(1).currentMatch.id).toBe('m1');
     expect(arena(2).currentMatch.id).toBe('m2');
     expect(listOf('arena2').map(m => m.id)).toEqual(['m2', 'm4', 'm6']);
+  });
+});
+
+describe('poule ordinaire : créneau OPP2 inchangé (docs/adr/0074 §8)', () => {
+  it('pas de piste de série dans le créneau', async () => {
+    vi.clearAllMocks();
+    const server = new RemoteScoreServer(mockDb as any, 8066);
+    mockDb.getCompetition.mockReturnValue({ id: 'comp-1', settings: {} });
+    mockDb.getSessionState.mockReturnValue(null);
+    (mockDb as any).getPoolCount = vi.fn().mockReturnValue(1);
+    vi.spyOn(server as any, 'loadSessionReferees').mockReturnValue([]);
+    await server.startSession('comp-1', 2, [
+      { ...marker, strip: 2 },
+      ...BOUTS.map(b => ({ ...b, strip: 2 })),
+    ]);
+    const slot = getArenaSlot((server as any).arenaQueueCtx, 'arena2');
+    expect(slot?.poolId).toBe('p');
+    expect(slot && 'strip' in slot).toBe(false);
+    expect(slot?.bouts).toHaveLength(6);
   });
 });

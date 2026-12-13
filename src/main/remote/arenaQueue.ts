@@ -309,77 +309,100 @@ export function updateMatchArena(
   fencerA?: Fencer,
   fencerB?: Fencer
 ): void {
-  let matchToMove: ArenaMatch | undefined;
-
-  // Overrides d'abord : la piste d'origine doit ignorer ce match en rechargeant sa poule
-  if (toArena !== null) {
-    ctx.poolMatchArenaOverrides.set(matchId, `arena${toArena}`);
-  } else {
-    ctx.poolMatchArenaOverrides.delete(matchId);
+  const reload: string[] = [];
+  try {
+    placeMatch();
+  } finally {
+    for (const id of reload) ctx.loadNextMatch(id);
   }
 
-  // 1. Retirer le match de TOUTES les arènes (files et currentMatch non démarré).
-  //    startSession distribue les matchs DE en round-robin, donc le match peut se
-  //    trouver dans n'importe quelle arène même si fromArena est null.
-  for (const [arenaId, arena] of ctx.arenas) {
-    // Chercher et supprimer tous les doublons dans les files d'attente
-    const queue = ctx.arenaMatchQueue.get(arenaId) || [];
-    const filtered = queue.filter(m => m.id !== matchId);
-    if (filtered.length < queue.length) {
-      // Au moins une occurrence trouvée dans cette file
-      if (!matchToMove) matchToMove = queue.find(m => m.id === matchId);
-      ctx.arenaMatchQueue.set(arenaId, filtered);
+  function placeMatch(): void {
+    let matchToMove: ArenaMatch | undefined;
+
+    // Overrides d'abord : la piste d'origine doit ignorer ce match en rechargeant sa poule
+    if (toArena !== null) {
+      ctx.poolMatchArenaOverrides.set(matchId, `arena${toArena}`);
+    } else {
+      ctx.poolMatchArenaOverrides.delete(matchId);
     }
 
-    // Chercher dans le currentMatch (seulement si non démarré, on ne peut pas
-    // retirer un match en cours)
-    if (arena.currentMatch?.id === matchId && arena.currentMatch.status !== 'in_progress') {
-      if (!matchToMove) matchToMove = arena.currentMatch;
-      // Piste de poule : enchaîner sur le match suivant de sa poule (#1037)
-      if (arena.currentMatch.poolId) {
-        ctx.loadNextMatch(arenaId);
-        continue;
+    // 1. Retirer le match de TOUTES les arènes (files et currentMatch non démarré).
+    //    startSession distribue les matchs DE en round-robin, donc le match peut se
+    //    trouver dans n'importe quelle arène même si fromArena est null.
+    for (const [arenaId, arena] of ctx.arenas) {
+      // Chercher et supprimer tous les doublons dans les files d'attente
+      const queue = ctx.arenaMatchQueue.get(arenaId) || [];
+      const filtered = queue.filter(m => m.id !== matchId);
+      if (filtered.length < queue.length) {
+        // Au moins une occurrence trouvée dans cette file
+        if (!matchToMove) matchToMove = queue.find(m => m.id === matchId);
+        ctx.arenaMatchQueue.set(arenaId, filtered);
       }
-      // Promouvoir le premier match en file comme nouveau currentMatch
-      const nextInQueue = ctx.arenaMatchQueue.get(arenaId) || [];
-      if (nextInQueue.length > 0) {
-        arena.currentMatch = nextInQueue[0];
-        arena.status = 'ready';
-        ctx.arenaMatchQueue.set(arenaId, nextInQueue.slice(1));
-        ctx.updateArena(arenaId, { status: 'ready', currentMatch: arena.currentMatch });
-      } else {
-        arena.currentMatch = null;
-        arena.status = 'idle';
-        ctx.updateArena(arenaId, { status: 'idle', currentMatch: null });
+
+      // Chercher dans le currentMatch (seulement si non démarré, on ne peut pas
+      // retirer un match en cours)
+      if (arena.currentMatch?.id === matchId && arena.currentMatch.status !== 'in_progress') {
+        if (!matchToMove) matchToMove = arena.currentMatch;
+        // Piste de poule : enchaîner sur le match suivant de sa poule (#1037), une fois le match
+        // posé sur sa nouvelle piste (poule dédoublée : ses tireurs y sont en piste, ADR-0074 §8)
+        if (arena.currentMatch.poolId) {
+          reload.push(arenaId);
+          continue;
+        }
+        // Promouvoir le premier match en file comme nouveau currentMatch
+        const nextInQueue = ctx.arenaMatchQueue.get(arenaId) || [];
+        if (nextInQueue.length > 0) {
+          arena.currentMatch = nextInQueue[0];
+          arena.status = 'ready';
+          ctx.arenaMatchQueue.set(arenaId, nextInQueue.slice(1));
+          ctx.updateArena(arenaId, { status: 'ready', currentMatch: arena.currentMatch });
+        } else {
+          arena.currentMatch = null;
+          arena.status = 'idle';
+          ctx.updateArena(arenaId, { status: 'idle', currentMatch: null });
+        }
       }
     }
-  }
 
-  // Si le match n'est dans aucune arène, le construire depuis sessionMatches ou les données passées
-  if (!matchToMove) {
-    const sm = ctx.sessionMatches.find((m: SessionMatch) => m.id === matchId);
-    if (sm) {
-      // Mettre à jour les données de tireurs si le renderer fournit des données plus récentes
-      if (fencerA) sm.fencerA = fencerA;
-      if (fencerB) sm.fencerB = fencerB;
-      if (sm.poolId) {
-        // Match de poule : conserver poolId, ne pas marquer isTableau
+    // Si le match n'est dans aucune arène, le construire depuis sessionMatches ou les données passées
+    if (!matchToMove) {
+      const sm = ctx.sessionMatches.find((m: SessionMatch) => m.id === matchId);
+      if (sm) {
+        // Mettre à jour les données de tireurs si le renderer fournit des données plus récentes
+        if (fencerA) sm.fencerA = fencerA;
+        if (fencerB) sm.fencerB = fencerB;
+        if (sm.poolId) {
+          // Match de poule : conserver poolId, ne pas marquer isTableau
+          matchToMove = {
+            id: sm.id,
+            poolId: sm.poolId,
+            fencerA: fencerA ?? sm.fencerA!,
+            fencerB: fencerB ?? sm.fencerB!,
+            scoreA: 0,
+            scoreB: 0,
+            status: 'not_started',
+            startTime: null,
+            endTime: null,
+          };
+        } else {
+          matchToMove = {
+            id: sm.id,
+            fencerA: fencerA ?? sm.fencerA!,
+            fencerB: fencerB ?? sm.fencerB!,
+            scoreA: 0,
+            scoreB: 0,
+            status: 'not_started',
+            startTime: null,
+            endTime: null,
+            isTableau: true,
+          };
+        }
+      } else if (fencerA && fencerB) {
+        // Match DE non encore en session (ex: session de poule toujours active) → créer depuis les données passées
         matchToMove = {
-          id: sm.id,
-          poolId: sm.poolId,
-          fencerA: fencerA ?? sm.fencerA!,
-          fencerB: fencerB ?? sm.fencerB!,
-          scoreA: 0,
-          scoreB: 0,
-          status: 'not_started',
-          startTime: null,
-          endTime: null,
-        };
-      } else {
-        matchToMove = {
-          id: sm.id,
-          fencerA: fencerA ?? sm.fencerA!,
-          fencerB: fencerB ?? sm.fencerB!,
+          id: matchId,
+          fencerA,
+          fencerB,
           scoreA: 0,
           scoreB: 0,
           status: 'not_started',
@@ -387,57 +410,44 @@ export function updateMatchArena(
           endTime: null,
           isTableau: true,
         };
+        ctx.sessionMatches.push({
+          id: matchId,
+          fencerA,
+          fencerB,
+          isTableau: true,
+          status: 'not_started',
+        });
+        logger.info(
+          LogCategory.NETWORK,
+          `[RemoteScoreServer] Match DE ${matchId} ajouté à sessionMatches depuis updateMatchArena`
+        );
       }
-    } else if (fencerA && fencerB) {
-      // Match DE non encore en session (ex: session de poule toujours active) → créer depuis les données passées
-      matchToMove = {
-        id: matchId,
-        fencerA,
-        fencerB,
-        scoreA: 0,
-        scoreB: 0,
-        status: 'not_started',
-        startTime: null,
-        endTime: null,
-        isTableau: true,
-      };
-      ctx.sessionMatches.push({
-        id: matchId,
-        fencerA,
-        fencerB,
-        isTableau: true,
-        status: 'not_started',
-      });
-      logger.info(
-        LogCategory.NETWORK,
-        `[RemoteScoreServer] Match DE ${matchId} ajouté à sessionMatches depuis updateMatchArena`
-      );
     }
+
+    if (!matchToMove || !toArena) return;
+    if (!matchToMove.fencerA || !matchToMove.fencerB) return;
+
+    // 2. Ajouter à la nouvelle arène
+    const toArenaId = `arena${toArena}`;
+    const toArenaObj = ctx.arenas.get(toArenaId);
+    if (!toArenaObj) return;
+
+    if (!toArenaObj.currentMatch) {
+      // Arène libre → le match devient le currentMatch visible immédiatement
+      ctx.assignMatchToArena(toArenaId, matchToMove);
+    } else {
+      // Arène occupée : un match réassigné manuellement passe en tête de file ;
+      // les suivants se rajoutent par le haut (#1037)
+      const toQueue = ctx.arenaMatchQueue.get(toArenaId) || [];
+      ctx.arenaMatchQueue.set(toArenaId, [matchToMove, ...toQueue]);
+      ctx.updateArena(toArenaId, { status: toArenaObj.status });
+    }
+
+    logger.info(
+      LogCategory.NETWORK,
+      `[RemoteScoreServer] Match ${matchId} assigné à arena${toArena}`
+    );
   }
-
-  if (!matchToMove || !toArena) return;
-  if (!matchToMove.fencerA || !matchToMove.fencerB) return;
-
-  // 2. Ajouter à la nouvelle arène
-  const toArenaId = `arena${toArena}`;
-  const toArenaObj = ctx.arenas.get(toArenaId);
-  if (!toArenaObj) return;
-
-  if (!toArenaObj.currentMatch) {
-    // Arène libre → le match devient le currentMatch visible immédiatement
-    ctx.assignMatchToArena(toArenaId, matchToMove);
-  } else {
-    // Arène occupée : un match réassigné manuellement passe en tête de file ;
-    // les suivants se rajoutent par le haut (#1037)
-    const toQueue = ctx.arenaMatchQueue.get(toArenaId) || [];
-    ctx.arenaMatchQueue.set(toArenaId, [matchToMove, ...toQueue]);
-    ctx.updateArena(toArenaId, { status: toArenaObj.status });
-  }
-
-  logger.info(
-    LogCategory.NETWORK,
-    `[RemoteScoreServer] Match ${matchId} assigné à arena${toArena}`
-  );
 }
 
 /**
