@@ -5096,6 +5096,8 @@
     "server_only": "Função reservada ao posto servidor: faça-o a partir do posto que aloja a prova"
   },
   "apiError": {
+    "pool_not_signed": "Não há nenhuma assinatura nesta folha",
+    "pool_not_found": "Poule não encontrada",
     "invalid_credentials": "Utilizador ou palavra-passe incorretos",
     "certificate_mismatch": "O certificado do servidor mudou: ligação recusada. Verifique o endereço e o posto servidor.",
     "certificate_not_confirmed": "Confirme a impressão digital do certificado",

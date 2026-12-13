@@ -5096,6 +5096,8 @@
     "server_only": "Función reservada al puesto servidor: hágalo desde el puesto que aloja la competición"
   },
   "apiError": {
+    "pool_not_signed": "No hay ninguna firma en esta hoja",
+    "pool_not_found": "Poule no encontrada",
     "invalid_credentials": "Usuario o contraseña incorrectos",
     "certificate_mismatch": "El certificado del servidor ha cambiado: conexión rechazada. Compruebe la dirección y el puesto servidor.",
     "certificate_not_confirmed": "Confirme la huella del certificado",

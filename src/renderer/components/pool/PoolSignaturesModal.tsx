@@ -11,6 +11,7 @@ import { useTranslation } from '../../hooks/useTranslation';
 import type { Fencer } from '../../../shared/types';
 import { useBpmClient } from '../../api/BpmClientContext';
 import { useConfirm } from '../ConfirmDialog';
+import { ApiError } from '../../../shared/api/client';
 
 interface PoolSignaturesModalProps {
   competitionId: string;
@@ -34,6 +35,7 @@ export const PoolSignaturesModal: React.FC<PoolSignaturesModalProps> = ({
   const client = useBpmClient();
   const { confirm } = useConfirm();
   const [signatures, setSignatures] = useState<Map<string, string>>(new Map());
+  const [resetError, setResetError] = useState<string | null>(null);
 
   const loadSignatures = useCallback(() => {
     client
@@ -57,15 +59,17 @@ export const PoolSignaturesModal: React.FC<PoolSignaturesModalProps> = ({
 
   const handleReset = async () => {
     if (!(await confirm({ message: t('poolView.signatures_reset_confirm') }))) return;
+    setResetError(null);
     try {
       await client.call('resetPoolSignatures', { competitionId, poolId });
       setSignatures(new Map());
       onReset();
-      loadSignatures();
-    } catch {
-      // Refus du moteur (feuille déjà vide, poule absente) : la liste reste affichée
-      loadSignatures();
+    } catch (err) {
+      // Refus du moteur : code affiché, liste relue pour refléter l'état réel
+      const code = err instanceof ApiError ? err.code : 'internal';
+      setResetError(t(`apiError.${code}`));
     }
+    loadSignatures();
   };
 
   return (
@@ -75,6 +79,11 @@ export const PoolSignaturesModal: React.FC<PoolSignaturesModalProps> = ({
           <button type="button" className="btn btn-secondary" onClick={handleReset}>
             {t('poolView.signatures_reset')}
           </button>
+          {resetError && (
+            <p role="alert" className="text-danger">
+              {resetError}
+            </p>
+          )}
         </div>
       )}
       <table className="table pool-signatures-table">

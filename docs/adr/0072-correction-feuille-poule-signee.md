@@ -1,6 +1,6 @@
 # ADR-0072 — Correction d'une feuille de poule signée par tous : déverrouillage explicite au poste
 
-- **Statut** : Acceptée (2026-12-13, variante B retenue par le mainteneur ; droit et questions ouvertes tranchés ci-dessous, PR #2742)
+- **Statut** : Proposée (acceptée au merge de la PR #2742, selon docs/adr/README.md ; variante B retenue par le mainteneur le 2026-12-13)
 - **Date** : 2026-12-13
 - **Tickets** : (à créer, cas de Colmar : point marqué en mort subite impossible à rajouter)
 
@@ -68,12 +68,11 @@ la cohérence entre tablettes et PC.
 
 - Droit : `station:admin` ou droit de gestion de l'épreuve (à préciser), jamais sur le réseau
   ([ADR-0022](0022-fonctions-du-poste-contrat.md)).
-- Refus si le tour est clos ou si un tableau est généré (même règle que la préparation,
-  [ADR-0066](0066-preparation-poules-figee-au-lancement.md)). **Non implémenté dans ce lot** :
-  seuls les refus `pool_not_found` et `pool_not_signed` sont contrôlés.
+- Suite, **non livrée dans ce lot** : refus si le tour est clos ou si un tableau est généré (même règle que la préparation,
+  [ADR-0066](0066-preparation-poules-figee-au-lancement.md)). Seuls `pool_not_found` et `pool_not_signed` sont contrôlés.
 - Erreur de catalogue si besoin ([ADR-0009](0009-codes-erreur.md)).
-- Bannière visible sur le PC tant que le déverrouillage est actif.
-- Outil MCP : même nom en snake_case si exposé ([ADR-0008](0008-nommage-contrat.md)) — à décider.
+- Suite, **non livrée dans ce lot** : bannière visible sur le PC tant que le déverrouillage est actif.
+- Outil MCP : non exposé dans ce lot (choix 4 ci-dessous).
 
 ## Conséquences
 

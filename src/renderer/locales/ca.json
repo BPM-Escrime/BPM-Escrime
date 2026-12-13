@@ -5096,6 +5096,8 @@
     "server_only": "Funció reservada al lloc servidor: feu-ho des del lloc que allotja la competició"
   },
   "apiError": {
+    "pool_not_signed": "No hi ha cap signatura en aquesta fulla",
+    "pool_not_found": "Poule no trobada",
     "invalid_credentials": "Usuari o contrasenya incorrectes",
     "certificate_mismatch": "El certificat del servidor ha canviat: connexió rebutjada. Comproveu l'adreça i el lloc servidor.",
     "certificate_not_confirmed": "Confirmeu l'empremta del certificat",

@@ -5096,6 +5096,8 @@
     "server_only": "Funzione riservata alla postazione server: eseguila dalla postazione che ospita la gara"
   },
   "apiError": {
+    "pool_not_signed": "Nessuna firma su questo foglio",
+    "pool_not_found": "Girone non trovato",
     "invalid_credentials": "Nome utente o password errati",
     "certificate_mismatch": "Il certificato del server è cambiato: connessione rifiutata. Verifica l'indirizzo e la postazione server.",
     "certificate_not_confirmed": "Conferma l'impronta del certificato",

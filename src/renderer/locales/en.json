@@ -5096,6 +5096,8 @@
     "server_only": "Server station only: do this from the station that hosts the competition"
   },
   "apiError": {
+    "pool_not_signed": "No signature on this pool sheet",
+    "pool_not_found": "Pool not found",
     "invalid_credentials": "Incorrect login or password",
     "certificate_mismatch": "The server certificate has changed: connection refused. Check the address and the server station.",
     "certificate_not_confirmed": "Confirm the certificate fingerprint",

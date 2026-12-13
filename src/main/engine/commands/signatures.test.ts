@@ -140,3 +140,10 @@ d('resetPoolSignatures (ADR-0072)', () => {
     });
   });
 });
+
+d('resetPoolSignatures : contrat (ADR-0072)', () => {
+  it('pas d’outil MCP (choix 4 de l’ADR)', async () => {
+    const { reportOperations } = await import('../../../shared/api/contractReports');
+    expect((reportOperations.resetPoolSignatures as { mcp?: unknown }).mcp).toBeUndefined();
+  });
+});

@@ -5096,6 +5096,8 @@
     "server_only": "Fonction réservée au poste serveur : à faire depuis le poste qui héberge l’épreuve"
   },
   "apiError": {
+    "pool_not_signed": "Aucune signature sur cette feuille de poule",
+    "pool_not_found": "Poule introuvable",
     "invalid_credentials": "Identifiant ou mot de passe incorrect",
     "certificate_mismatch": "Le certificat du serveur a changé : connexion refusée. Vérifiez l’adresse et le poste serveur.",
     "certificate_not_confirmed": "Confirmez l’empreinte du certificat",

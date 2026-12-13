@@ -5096,6 +5096,8 @@
     "server_only": "Arc’hwel miret evit ar post servijer : grit an dra-se eus ar post a zalc’h ar genstrivadeg"
   },
   "apiError": {
+    "pool_not_signed": "Ket eus sinadur ebet war al follenn-mañ",
+    "pool_not_found": "Poulenn ne vez ket kavet",
     "invalid_credentials": "Anv-implijer pe ger-tremen faos",
     "certificate_mismatch": "Cheñchet eo testeni ar servijer : kevreadur nac'het. Gwiriit ar chomlec'h hag ar post servijer.",
     "certificate_not_confirmed": "Kadarnait roudoù-biz an testeni",
