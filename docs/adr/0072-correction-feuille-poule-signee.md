@@ -49,7 +49,7 @@ Coût : faible. Ne règle pas le cas où la feuille signée ne correspond plus a
 ### Variante B — effacement des signatures (retenue)
 
 - Une commande `resetPoolSignatures` efface les signatures de la poule (table des signatures,
-  migration **non** requise : suppression de lignes hors journal, à confirmer).
+  migration **non** requise : suppression de lignes hors journal).
 - **Hors journal** (remplace « événement journal `PoolSignaturesReset` ») : les signatures sont
   des images, hors journal par RGPD (#2159, `signatures.ts`). Pas d'événement journalisé, pas de
   migration.
@@ -66,7 +66,7 @@ la cohérence entre tablettes et PC.
 
 ### Commun aux deux variantes
 
-- Droit : `station:admin` ou droit de gestion de l'épreuve (à préciser), jamais sur le réseau
+- Droit : gestion de l'épreuve (`competition:write`, choix 2), jamais sur le réseau
   ([ADR-0022](0022-fonctions-du-poste-contrat.md)).
 - Suite, **non livrée dans ce lot** : refus si le tour est clos ou si un tableau est généré (même règle que la préparation,
   [ADR-0066](0066-preparation-poules-figee-au-lancement.md)). Seuls `pool_not_found` et `pool_not_signed` sont contrôlés.

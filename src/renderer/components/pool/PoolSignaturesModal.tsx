@@ -7,6 +7,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { Modal } from '../common/Modal';
+import { Button } from '../common/Button';
 import { useTranslation } from '../../hooks/useTranslation';
 import type { Fencer } from '../../../shared/types';
 import { useBpmClient } from '../../api/BpmClientContext';
@@ -76,9 +77,9 @@ export const PoolSignaturesModal: React.FC<PoolSignaturesModalProps> = ({
     <Modal title={t('poolView.signatures_title', { n: poolNumber })} onClose={onClose} scroll>
       {signatures.size > 0 && (
         <div className="pool-signatures-actions">
-          <button type="button" className="btn btn-secondary" onClick={handleReset}>
+          <Button variant="secondary" onClick={handleReset}>
             {t('poolView.signatures_reset')}
-          </button>
+          </Button>
           {resetError && (
             <p role="alert" className="text-danger">
               {resetError}

@@ -247,7 +247,6 @@ import {
 } from './remote/arenaSetup';
 import { ClientRegistry, type ConnectedClient } from './remote/clientRegistry';
 import { getSharedMainWindow } from './mainWindowRef';
-import { onCompetitionEvent } from './engine/api/events';
 import { logger, LogCategory } from '../shared/services/logger';
 const NET = LogCategory.NETWORK;
 
@@ -386,8 +385,6 @@ export class RemoteScoreServer {
   private staticFiles: Map<string, StoredBody> = new Map();
   private remoteBasePath: string | null = null;
   private unsubscribeDb: (() => void) | null = null;
-  // Remise à zéro d'une feuille signée (ADR-0072) : vide le cache des signatures de la poule
-  private unsubscribeSignatureReset: (() => void) | null = null;
   private kioskDataTimer: NodeJS.Timeout | null = null;
 
   // Client socket.io chargé en mémoire au démarrage (injecté inline dans le HTML)
@@ -543,11 +540,6 @@ export class RemoteScoreServer {
     this.db = db;
     // Écritures en base => « données modifiées » poussé aux kiosques (plus de polling, #1152)
     this.unsubscribeDb = db.onChange?.(() => this.notifyKioskData()) ?? null;
-    this.unsubscribeSignatureReset = onCompetitionEvent(event => {
-      if (event.type === 'pool:signatures_reset' && event.poolId) {
-        this.poolSignaturesCache.delete(event.poolId);
-      }
-    });
     this.port = port;
     this.host = host;
     this.useHttps = !!tlsOptions;
