@@ -3089,7 +3089,7 @@
 
 <h1 id="adr-0072--correction-dune-feuille-de-poule-signée-par-tous--déverrouillage-explicite-au-poste">ADR-0072 — Correction d'une feuille de poule signée par tous : déverrouillage explicite au poste<a class="headerlink" href="#adr-0072--correction-dune-feuille-de-poule-signée-par-tous--déverrouillage-explicite-au-poste" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2026-12-13, variante B retenue par le mainteneur ; droit et questions ouvertes tranchés ci-dessous, PR #2742)</li>
+<li><strong>Statut</strong> : Acceptée (2026-12-13, variante B retenue par le mainteneur ; PR #2742 fusionnée) ; amendée le 2026-12-13 (validé par le mainteneur, « Corrige » et « Fais tout ») : passage hors journal (remplace « événement journal <code>PoolSignaturesReset</code> »), avis interne <code>pool:signatures_reset</code>, droit <code>competition:write</code>, pas d'outil MCP, <code>expectedRevision</code> accepté (choix 5), garde <code>bracket_exists</code>, bannière retirée, suite « tour clos » retirée.</li>
 <li><strong>Date</strong> : 2026-12-13</li>
 <li><strong>Tickets</strong> : (à créer, cas de Colmar : point marqué en mort subite impossible à rajouter)</li>
 </ul>
@@ -3115,7 +3115,7 @@
   décision sur la règle de verrouillage relève de cette ADR.</li>
 </ul>
 <h2 id="décision">Décision<a class="headerlink" href="#décision" title="Permanent link">&para;</a></h2>
-<p>Un déverrouillage explicite, réservé au poste PC avec le droit de gestion de l'épreuve, permet
+<p>Un déverrouillage explicite, depuis le poste PC avec le droit de gestion de l'épreuve (<em>Amendé le 2026-12-13 : remplace « réservé au poste PC » ; le poste qui tient le bail de l'épreuve, ADR-0029, est admis</em>), permet
 de corriger une poule signée. Deux variantes, à trancher par le mainteneur.</p>
 <h3 id="variante-a--levée-daffichage-seule-non-retenue">Variante A — levée d'affichage seule (non retenue)<a class="headerlink" href="#variante-a--levée-daffichage-seule-non-retenue" title="Permanent link">&para;</a></h3>
 <ul>
@@ -3135,10 +3135,14 @@ de corriger une poule signée. Deux variantes, à trancher par le mainteneur.</p
 <h3 id="variante-b--effacement-des-signatures-retenue">Variante B — effacement des signatures (retenue)<a class="headerlink" href="#variante-b--effacement-des-signatures-retenue" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Une commande <code>resetPoolSignatures</code> efface les signatures de la poule (table des signatures,
-  migration <strong>non</strong> requise : suppression de lignes hors journal, à confirmer).</li>
-<li>Événement journal <code>PoolSignaturesReset</code> (identifiants seulement, pas d'image : RGPD, #2159).</li>
-<li>Les tablettes se déverrouillent : les tireurs doivent re-signer après correction. Le cache
-  <code>poolSignaturesCache</code> (<code>poolRoutes.ts</code>) est invalidé et <code>pool_signature_updated</code> est émis.</li>
+  migration <strong>non</strong> requise : suppression de lignes hors journal). <em>Amendé le 2026-12-13 : remplace « à confirmer » (retiré).</em></li>
+<li><strong>Hors journal</strong> (<em>Amendé le 2026-12-13 : remplace « événement journal <code>PoolSignaturesReset</code> »</em>) : les signatures sont
+  des images, hors journal par RGPD (#2159, <code>signatures.ts</code>). Pas d'événement journalisé, pas de
+  migration.</li>
+<li><em>Amendé le 2026-12-13 : remplace « le cache <code>poolSignaturesCache</code> est invalidé » par l'avis interne ci-dessous.</em> Avis interne <code>pool:signatures_reset</code> (bus <code>publishCompetitionEvent</code>, champ <code>poolId</code>) : le serveur
+  distant vide son cache <code>poolSignaturesCache</code> pour la poule, donc les tablettes se déverrouillent
+  et doivent re-signer. Le PC remet son état à zéro (<code>resetSignedFencerIds</code>).</li>
+<li><em>Amendé le 2026-12-13 : remplace « <code>pool_signature_updated</code> est émis » ; pas d'émission <code>pool_signature_updated</code> dans ce lot :</em> les tablettes ouvertes ne se mettent à jour qu'au prochain chargement de la feuille.</li>
 <li>Le PC garde la correction tant que la poule n'est pas re-signée ; le verrou reprend sa
   place une fois tous les tireurs signés à nouveau.</li>
 </ul>
@@ -3146,13 +3150,11 @@ de corriger une poule signée. Deux variantes, à trancher par le mainteneur.</p
 la cohérence entre tablettes et PC.</p>
 <h3 id="commun-aux-deux-variantes">Commun aux deux variantes<a class="headerlink" href="#commun-aux-deux-variantes" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Droit : <code>station:admin</code> ou droit de gestion de l'épreuve (à préciser), jamais sur le réseau
-  (<a href="../0022-fonctions-du-poste-contrat/">ADR-0022</a>).</li>
-<li>Refus si le tour est clos ou si un tableau est généré (même règle que la préparation,
-  <a href="../0066-preparation-poules-figee-au-lancement/">ADR-0066</a>).</li>
+<li>Droit : gestion de l'épreuve (<code>competition:write</code>, choix 2). <em>Amendé le 2026-12-13 : remplace « station:admin ou droit de gestion de l'épreuve », « jamais sur le réseau ».</em> Le refus réseau relève aujourd'hui du bail (<code>lease_required</code>, ADR-0029) ; aucune règle de droit de poste n'est ajoutée ici (<a href="../0022-fonctions-du-poste-contrat/">ADR-0022</a>).</li>
+<li>Modifiable tant que le tableau d'élimination directe n'est pas tiré : refus <code>bracket_exists</code> sinon (garde reprise de <code>addPoolFencer</code> et <code>closePoolRound</code>, <em>Amendé le 2026-12-13 : remplace « refus si le tour est clos ou si un tableau est généré (ADR-0066) »</em>).</li>
 <li>Erreur de catalogue si besoin (<a href="../0009-codes-erreur/">ADR-0009</a>).</li>
-<li>Bannière visible sur le PC tant que le déverrouillage est actif.</li>
-<li>Outil MCP : même nom en snake_case si exposé (<a href="../0008-nommage-contrat/">ADR-0008</a>) — à décider.</li>
+<li><em>Amendé le 2026-12-13 : remplace « bannière visible sur le PC tant que le déverrouillage est actif » (retirée : la variante B n'a pas d'état de déverrouillage persistant).</em></li>
+<li>Outil MCP : non exposé dans ce lot (choix 4 ci-dessous). <em>Amendé le 2026-12-13 : remplace « même nom en snake_case si exposé — à décider ».</em></li>
 </ul>
 <h2 id="conséquences">Conséquences<a class="headerlink" href="#conséquences" title="Permanent link">&para;</a></h2>
 <ul>
@@ -3169,6 +3171,7 @@ la cohérence entre tablettes et PC.</p>
 <li>Droit : gestion de l'épreuve (<code>competition:write</code>), tranché par le mainteneur le 2026-12-13.</li>
 <li>Pas de contrôle moteur sur <code>recordScore</code> dans cette ADR : décision séparée, non prise.</li>
 <li>Outil MCP : non exposé dans un premier temps (écriture sur autorisation seulement).</li>
+<li>ADR-0008 : <code>resetPoolSignatures</code> prend <code>expectedRevision</code> (contrôlé par la transaction, ADR-0006). <em>Ajouté le 2026-12-13 : pas de <code>commandId</code> pour cette commande, qui n'écrit pas au journal ; ADR-0007 (idempotence par <code>commandId</code>) ne s'applique donc pas.</em> Décision du mainteneur le 2026-12-13 : ajout, pas d'amendement d'ADR-0008.</li>
 </ol>
 
 

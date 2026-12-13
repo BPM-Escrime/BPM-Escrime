@@ -3469,6 +3469,11 @@ journalisée). Données jointes : <code>revision_conflict</code> → <code>{ rev
 <td>Feuille déjà signée par tous les tireurs</td>
 </tr>
 <tr>
+<td><code>pool_not_signed</code></td>
+<td>conflict</td>
+<td>Aucune signature sur cette feuille de poule</td>
+</tr>
+<tr>
 <td><code>competition_open</code></td>
 <td>conflict</td>
 <td>Épreuve ouverte ou servie aux tablettes : à fermer avant l’anonymisation ou l’effacement</td>
@@ -4174,6 +4179,11 @@ Ne plus ajouter d'appel direct à <code>window.electronAPI</code> pour une opér
 <tr>
 <td><code>getPoolSignatures</code></td>
 <td>requête — signatures de la feuille d'une poule</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>resetPoolSignatures</code></td>
+<td>commande — remise à zéro des signatures d'une feuille de poule (ADR-0072), hors journal, droit <code>competition:write</code></td>
 <td>—</td>
 </tr>
 <tr>
