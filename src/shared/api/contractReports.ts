@@ -7,7 +7,7 @@
  */
 import { z } from 'zod';
 import type { Score } from '../types';
-import { CommandId, command, CompetitionId, ExpectedRevision, FencerSchema, Id, query } from './contractDef';
+import { command, CompetitionId, ExpectedRevision, FencerSchema, Id, query } from './contractDef';
 
 const ScorePart = z.custom<Partial<Score>>().nullable();
 
@@ -108,7 +108,6 @@ export const reportOperations = {
       competitionId: CompetitionId,
       poolId: Id,
       expectedRevision: ExpectedRevision,
-      commandId: CommandId,
     }),
     output: z.object({ poolId: z.string(), cleared: z.number().int() }),
     permission: 'competition:write',

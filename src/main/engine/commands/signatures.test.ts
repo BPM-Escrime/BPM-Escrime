@@ -245,18 +245,6 @@ d('resetPoolSignatures : documentation du contrat (ADR-0008)', () => {
     expect(doc).toContain('| `resetPoolSignatures` |');
   });
 
-  it('commandId accepté pour la forme : sans effet sur l’effacement (ADR-0072, choix 5)', async () => {
-    for (const m of listMatches(ctx, competitionId)) {
-      await call('recordScore', { matchId: m.matchId, scoreA: 5, scoreB: 1, winner: 'A' });
-    }
-    const poolId = db.getCompetitionPools(competitionId)[0].id;
-    const fencerId = listMatches(ctx, competitionId)[0].fencerA!.id;
-    await call('signPoolSheet', { poolId, fencerId, signatureData: PNG });
-    await expect(
-      call('resetPoolSignatures', { poolId, commandId: 'cmd-1' })
-    ).resolves.toMatchObject({ cleared: 1 });
-  });
-
   it('remise à zéro : aucun avis de feuille mise à jour sur le canal de l’écran (pas de pool_signature_updated, ADR-0072)', async () => {
     const { onRemoteActivityEvent } = await import('../api/events');
     for (const m of listMatches(ctx, competitionId)) {
