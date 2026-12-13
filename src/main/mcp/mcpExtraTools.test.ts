@@ -249,9 +249,10 @@ d('orchestration sportive (lot 3)', () => {
         rankingFilter,
       });
     expect(await filtered('F')).toContain('« rankingFilter » doit être un objet');
-    expect(await filtered({ gender: 'Z' })).toContain('« gender » doit valoir');
-    expect(await filtered({ sexe: 'F' })).toContain('« rankingFilter.sexe » inconnu');
-    expect(await filtered({ level: 0 })).toContain('level');
+    // Valeur ou critère hors des admis : ranking_filter_unavailable, comme le moteur
+    for (const bad of [{ gender: 'Z' }, { sexe: 'F' }, { level: 0 }, { handicap: 'oui' }]) {
+      expect(await filtered(bad)).toContain('ranking_filter_unavailable');
+    }
     expect(await filtered({ gender: 'F' }, 'xml')).toContain('ranking_filter_unavailable');
   });
 

@@ -34,8 +34,8 @@ import {
   readableFormulaOf,
 } from '../../../shared/domain/formula/formulaV2';
 import {
+  RANKING_FILTER_KEYS,
   filterRanking,
-  isRankingFilterEmpty,
   subjectOfFencer,
   type RankingFilter,
   type RankingFilterKey,
@@ -112,6 +112,12 @@ function allowedFilterKeys(competition: Competition): Set<RankingFilterKey> {
 
 /** Critères retenus : vérifiés contre la formule et les valeurs admises, sinon erreur */
 function checkedFilter(competition: Competition, filter: RankingFilter): RankingFilter {
+  const unknownKey = Object.keys(filter).find(
+    k => !(RANKING_FILTER_KEYS as readonly string[]).includes(k)
+  );
+  if (unknownKey) throw filterUnavailable(`Critère inconnu : ${unknownKey}`);
+  if (filter.handicap !== undefined && typeof filter.handicap !== 'boolean')
+    throw filterUnavailable('HANDI : vrai ou faux');
   const allowed = allowedFilterKeys(competition);
   const used: RankingFilterKey[] = [];
   if (filter.category !== undefined) used.push('category');
@@ -299,12 +305,18 @@ export async function exportResults(
   // Classement dérivé filtré (docs/adr/0043, F4d, amendée le 2026-12-13) : html, pdf, fff
   const requested = options.rankingFilter;
   let filter: RankingFilter | undefined;
-  if (requested && !isRankingFilterEmpty(requested)) {
+  // Critère posé : toute clé valuée, sauf HANDI à faux (aucun filtre)
+  const posed =
+    !!requested &&
+    Object.entries(requested).some(
+      ([k, v]) => v !== undefined && !(k === 'handicap' && v === false)
+    );
+  if (posed) {
     if (!needFinal)
       throw filterUnavailable(
         `Filtre du classement refusé pour le format ${options.format} (html, pdf, fff)`
       );
-    filter = checkedFilter(competition, requested);
+    filter = checkedFilter(competition, requested!);
   }
   let ranking = data.finalRanking;
   if (filter) {

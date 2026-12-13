@@ -35,27 +35,16 @@ const FORMATS = ['xml', 'fff', 'csv', 'html', 'pdf'] as const;
 const GENDERS = Object.values(Gender);
 const CATEGORIES = Object.values(Category);
 
-/** Argument `rankingFilter` d'export_results (docs/adr/0043, F4d) ; absent : classement complet */
+/**
+ * Argument `rankingFilter` d'export_results (docs/adr/0043, F4d) ; absent : classement complet.
+ * Critères et valeurs vérifiés par le moteur (ranking_filter_unavailable).
+ */
 function optRankingFilter(args: Record<string, unknown>): RankingFilter | undefined {
   const raw = args.rankingFilter;
   if (raw === undefined) return undefined;
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw))
     throw new McpToolError('« rankingFilter » doit être un objet');
-  const f = raw as Record<string, unknown>;
-  const unknownKey = Object.keys(f).find(
-    k => !['category', 'gender', 'level', 'handicap'].includes(k)
-  );
-  if (unknownKey) throw new McpToolError(`« rankingFilter.${unknownKey} » inconnu`);
-  const category = optPick(f, 'category', CATEGORIES);
-  const gender = optPick(f, 'gender', GENDERS);
-  const level = optInt(f, 'level', 1, 999);
-  const handicap = optBool(f, 'handicap');
-  return {
-    ...(category !== undefined ? { category } : {}),
-    ...(gender !== undefined ? { gender } : {}),
-    ...(level !== undefined ? { level } : {}),
-    ...(handicap ? { handicap } : {}),
-  };
+  return raw as RankingFilter;
 }
 
 export const MCP_SPORT_READ_TOOLS: McpTool[] = [

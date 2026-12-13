@@ -237,6 +237,7 @@ d('classement dérivé filtré à l’export (docs/adr/0043, F4d, amendée le 20
     }
 
     const id = await played(oneRoundNoTableau(['category', 'level', 'handicap']));
+    const competitionsBefore = db.getAllCompetitions().length;
     const u13 = readFff((await exportAs(id, 'fff', { category: Category.U13 })).path);
     // En-tête : catégorie retenue (m13), sexe de l'épreuve
     expect(u13.header.slice(2, 4)).toEqual(['X', 'm13']);
@@ -249,6 +250,12 @@ d('classement dérivé filtré à l’export (docs/adr/0043, F4d, amendée le 20
 
     const handi = readFff((await exportAs(id, 'fff', { handicap: true })).path);
     expect(handi.rows).toEqual([['NOM04', '1']]);
+    // Niveau et HANDI : en-tête de l'épreuve inchangé
+    expect(handi.header).toEqual(readFff((await exportAs(id, 'fff')).path).header);
+    expect(level2.header).toEqual(handi.header);
+    // Un affichage : ni compétition fille, ni tireur ajouté (ADR-0043 F4d)
+    expect(db.getAllCompetitions()).toHaveLength(competitionsBefore);
+    expect(db.getFencersByCompetition(id)).toHaveLength(9);
 
     const both = await exportAs(id, 'html', { category: Category.U13, gender: Gender.MALE });
     expect(fs.readFileSync(both.path, 'utf8')).toContain('FM11 — M13 · Masculin');
@@ -261,8 +268,14 @@ d('classement dérivé filtré à l’export (docs/adr/0043, F4d, amendée le 20
         code: 'ranking_filter_unavailable',
       });
     }
-    await expect(exportAs(id, 'fff', { gender: 'Z' })).rejects.toMatchObject({
-      code: 'ranking_filter_unavailable',
+    for (const bad of [{ gender: 'Z' }, { level: 0 }, { handicap: 'oui' }, { sexe: 'F' }]) {
+      await expect(exportAs(id, 'fff', bad as RankingFilter)).rejects.toMatchObject({
+        code: 'ranking_filter_unavailable',
+      });
+    }
+    // HANDI à faux : aucun filtre, même en xml
+    await expect(exportAs(id, 'xml', { handicap: false })).resolves.toMatchObject({
+      format: 'xml',
     });
     const men = await played(oneRoundNoTableau(), Gender.MALE);
     await expect(exportAs(men, 'fff', { gender: Gender.FEMALE })).rejects.toMatchObject({
