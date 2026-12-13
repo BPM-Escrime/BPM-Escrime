@@ -1,6 +1,6 @@
 # ADR-0072 — Correction d'une feuille de poule signée par tous : déverrouillage explicite au poste
 
-- **Statut** : Acceptée ; amendée le 2026-12-13 (validé par le mainteneur, « Corrige » et « Fais tout ») : passage hors journal (remplace « événement journal `PoolSignaturesReset` »), avis interne `pool:signatures_reset`, droit `competition:write`, pas d'outil MCP, `expectedRevision` et `commandId` acceptés pour la forme (choix 5), garde `bracket_exists`, bannière retirée, suite « tour clos » retirée.
+- **Statut** : Acceptée (2026-12-13, variante B retenue par le mainteneur ; PR #2742 fusionnée) ; amendée le 2026-12-13 (validé par le mainteneur, « Corrige » et « Fais tout ») : passage hors journal (remplace « événement journal `PoolSignaturesReset` »), avis interne `pool:signatures_reset`, droit `competition:write`, pas d'outil MCP, `expectedRevision` et `commandId` acceptés pour la forme (choix 5), garde `bracket_exists`, bannière retirée, suite « tour clos » retirée.
 - **Date** : 2026-12-13
 - **Tickets** : (à créer, cas de Colmar : point marqué en mort subite impossible à rajouter)
 
@@ -49,7 +49,7 @@ Coût : faible. Ne règle pas le cas où la feuille signée ne correspond plus a
 ### Variante B — effacement des signatures (retenue)
 
 - Une commande `resetPoolSignatures` efface les signatures de la poule (table des signatures,
-  migration **non** requise : suppression de lignes hors journal).
+  migration **non** requise : suppression de lignes hors journal). *Amendé le 2026-12-13 : remplace « à confirmer » (retiré).*
 - **Hors journal** (*Amendé le 2026-12-13 : remplace « événement journal `PoolSignaturesReset` »*) : les signatures sont
   des images, hors journal par RGPD (#2159, `signatures.ts`). Pas d'événement journalisé, pas de
   migration.
@@ -68,7 +68,8 @@ la cohérence entre tablettes et PC.
 - Droit : gestion de l'épreuve (`competition:write`, choix 2). *Amendé le 2026-12-13 : remplace « station:admin ou droit de gestion de l'épreuve », « jamais sur le réseau ».* Le refus réseau relève aujourd'hui du bail (`lease_required`, ADR-0029) ; aucune règle de droit de poste n'est ajoutée ici ([ADR-0022](0022-fonctions-du-poste-contrat.md)).
 - Modifiable tant que le tableau d'élimination directe n'est pas tiré : refus `bracket_exists` sinon (garde reprise de `addPoolFencer` et `closePoolRound`, *Amendé le 2026-12-13 : remplace « refus si le tour est clos ou si un tableau est généré (ADR-0066) »*).
 - Erreur de catalogue si besoin ([ADR-0009](0009-codes-erreur.md)).
-- Outil MCP : non exposé dans ce lot (choix 4 ci-dessous). *Amendé le 2026-12-13 : remplace « même nom en snake_case si exposé — à décider ».*
+- Outil MCP : non exposé dans ce lot (choix 4 ci-dessous).
+- *Amendé le 2026-12-13 : remplace « bannière visible sur le PC tant que le déverrouillage est actif » (retirée : la variante B n'a pas d'état de déverrouillage persistant).* *Amendé le 2026-12-13 : remplace « même nom en snake_case si exposé — à décider ».*
 
 ## Conséquences
 
