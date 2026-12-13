@@ -47,10 +47,15 @@ describe('splitPoolQueue', () => {
     expect(nextSeriesBout(series, left(['m1', 'm3', 'm5']), new Set())).toEqual({ kind: 'done' });
   });
 
-  it('pistes d’une poule déplacée : consécutives si libres, sinon libres quelconques', () => {
+  it('pistes d’une poule déplacée : suivantes, sinon consécutives, sinon libres quelconques', () => {
     const free = (busy: number[]) => (s: number) => !busy.includes(s);
     expect(stripsForMovedPool(3, 2, 6, free([]))).toEqual([3, 4]);
-    expect(stripsForMovedPool(3, 2, 6, free([4]))).toEqual([3, 1]);
+    // Suivante prise : pistes consécutives avec la précédente (§6)
+    expect(stripsForMovedPool(3, 2, 6, free([4]))).toEqual([3, 2]);
+    expect(stripsForMovedPool(3, 3, 6, free([5]))).toEqual([3, 2, 4]);
+    expect(stripsForMovedPool(3, 3, 6, free([4]))).toEqual([3, 1, 2]);
+    // Aucune fenêtre consécutive : les pistes libres les plus proches
+    expect(stripsForMovedPool(3, 2, 6, free([2, 4]))).toEqual([3, 1]);
     expect(stripsForMovedPool(6, 2, 6, free([1, 2, 3, 4, 5]))).toBeNull();
     expect(stripsForMovedPool(3, 2, 6, free([3]))).toBeNull();
     expect(stripsForMovedPool(3, 1, 6, free([]))).toEqual([3]);

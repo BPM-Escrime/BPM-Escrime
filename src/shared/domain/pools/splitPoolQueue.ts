@@ -66,9 +66,10 @@ export function nextSeriesBout<M extends SeriesBout>(
 }
 
 /**
- * Pistes d'une poule dédoublée déplacée par le tableau des pistes (docs/adr/0074 §8) : la piste
- * choisie et les N − 1 suivantes si elles sont libres, sinon la piste choisie et N − 1 pistes
- * libres quelconques (1…`stripCount`). null : pas assez de pistes libres ou piste choisie prise.
+ * Pistes d'une poule dédoublée déplacée par le tableau des pistes (docs/adr/0074 §8, §6) : la
+ * piste choisie et les N − 1 suivantes si elles sont libres ; sinon N pistes libres dont la piste
+ * choisie, consécutives quand c'est possible (la plus proche), sinon les plus proches.
+ * null : piste choisie prise ou pas assez de pistes libres (1…`stripCount`).
  */
 export function stripsForMovedPool(
   chosen: number,
@@ -78,11 +79,16 @@ export function stripsForMovedPool(
 ): number[] | null {
   if (!isFree(chosen)) return null;
   if (n <= 1) return [chosen];
-  const next = Array.from({ length: n - 1 }, (_, j) => chosen + j + 1);
-  if (next.every(s => s <= stripCount && isFree(s))) return [chosen, ...next];
-  const others: number[] = [];
-  for (let s = 1; s <= stripCount && others.length < n - 1; s++) {
-    if (s !== chosen && isFree(s)) others.push(s);
+  const window = (first: number) => Array.from({ length: n }, (_, j) => first + j);
+  const allFree = (list: number[]) => list.every(s => s >= 1 && s <= stripCount && isFree(s));
+  // La piste choisie en tête, puis les fenêtres qui la contiennent, de la plus proche
+  for (let shift = 0; shift < n; shift++) {
+    const list = window(chosen - shift);
+    if (allFree(list)) return shift === 0 ? list : [chosen, ...list.filter(s => s !== chosen)];
   }
+  const others = Array.from({ length: stripCount }, (_, i) => i + 1)
+    .filter(s => s !== chosen && isFree(s))
+    .sort((a, b) => Math.abs(a - chosen) - Math.abs(b - chosen) || a - b)
+    .slice(0, n - 1);
   return others.length === n - 1 ? [chosen, ...others] : null;
 }

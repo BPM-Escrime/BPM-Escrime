@@ -38,6 +38,13 @@ vi.mock('http', () => ({
     .mockReturnValue({ listen: vi.fn(), close: vi.fn(), on: vi.fn(), once: vi.fn() }),
 }));
 
+// Score par la commande recordScore (#1980) : simulée, acceptée ; on vérifie ce qui lui part
+const recordFinishedScore = vi.hoisted(() => vi.fn(() => ({ kind: 'accepted' as const })));
+vi.mock('./scoreCommand', async orig => {
+  const real = await orig<typeof import('./scoreCommand')>();
+  return { ...real, recordFinishedScore, checkFinishedScore: () => ({ kind: 'accepted' }) };
+});
+
 import { RemoteScoreServer } from '../remoteScoreServer';
 import type { Fencer } from '../../shared/types';
 import { mockDb, makeReq, makeRes } from '../__tests__/remoteServerTestkit';
@@ -170,6 +177,33 @@ describe('poule dédoublée sur les arènes (docs/adr/0074 §8)', () => {
     expect(arena(4).currentMatch.id).toBe('m3');
     expect(arena(5).currentMatch.id).toBe('m4');
     expect(arena(1).currentMatch).toBeNull();
+  });
+
+  it('l’ordre « intelligent » du serveur ne s’applique pas : ordre des numéros de la série', () => {
+    vi.spyOn(server as any, 'applySmartMatchOrder').mockImplementation((ms: any) =>
+      [...ms].reverse()
+    );
+    expect(listOf('arena4').map(m => m.id)).toEqual(['m1', 'm3', 'm5']);
+    expect(getArenaSlot(s().arenaQueueCtx, 'arena4')?.bouts.map(b => b.match.id)).toEqual([
+      'm1',
+      'm3',
+      'm5',
+    ]);
+    finish(4);
+    finish(5);
+    server.loadNextMatch('arena5');
+    expect(arena(5).currentMatch.id).toBe('m4');
+  });
+
+  it('score de fin de match : par recordScore, comme une poule ordinaire', () => {
+    arena(5).currentMatch.scoreA = 5;
+    arena(5).currentMatch.scoreB = 2;
+    arena(5).status = 'in_progress';
+    s().finishArenaMatch('arena5');
+    expect(recordFinishedScore).toHaveBeenCalledWith(
+      mockDb,
+      expect.objectContaining({ competitionId: 'comp-1', matchId: 'm2', scoreA: 5, scoreB: 2 })
+    );
   });
 
   it('un match bloqué attend : l’arène prend le suivant de sa série', () => {

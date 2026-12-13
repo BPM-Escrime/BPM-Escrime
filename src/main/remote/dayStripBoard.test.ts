@@ -119,7 +119,7 @@ describe('dayStripBoard — poule dédoublée déplacée en entier (docs/adr/007
     expect(ev.moves[0].strip).toEqual([2, 3]);
   });
 
-  it('suivante prise : une autre piste libre quelconque', () => {
+  it('suivante prise : pistes consécutives avec la précédente', () => {
     const ev = fakeEvent('fleuret', [3], [split('p1')]);
     expect(assignStrip(2, 'fleuret|pool:p1', undefined, [ev.event], coords, 4)).toBe(true);
     expect(ev.moves[0].strip).toEqual([2, 1]);

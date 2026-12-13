@@ -251,7 +251,7 @@ Une poule dédoublée se tire sur **plusieurs pistes à la fois**, avec un arbit
 
 - **Les tablettes et les écrans d'arène** : chaque piste de la poule a son arène, qui joue les matchs de sa piste dans l'ordre. Un match dont un tireur est encore sur l'autre piste attend : l'arène prend le suivant de sa piste. Si tous ses matchs restants attendent, l'arène reste en attente et repart dès que l'autre piste finit son match. La tablette propose les seuls matchs de sa piste, avec l'arbitre de la piste.
 - **La feuille de poule distante** (`/poule`) montre la poule entière, avec « Pistes 4-5 » en tête et la piste de chaque match.
-- **Le tableau des pistes de la journée** déplace la poule en entier : la piste choisie et la suivante si elle est libre, sinon une autre piste libre.
+- **Le tableau des pistes de la journée** déplace la poule en entier : la piste choisie et la suivante si elle est libre, sinon des pistes libres voisines, consécutives quand c’est possible.
 
 ### Tour Quest
 
