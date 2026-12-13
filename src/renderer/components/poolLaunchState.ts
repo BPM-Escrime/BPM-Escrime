@@ -56,6 +56,33 @@ export const inferPoolsLaunched = (
   poolsHaveScores(pools ?? []);
 
 /**
+ * Tour courant ouvert à l'écran : poules lancées, ou poules présentes (préparées). Sinon le tour
+ * n'est pas tiré (appel d'un tour suivant, après closePoolRound) : il ne se montre pas comme joué.
+ */
+export const poolRoundOpen = (s: { pools: readonly unknown[]; poolsLaunched: boolean }): boolean =>
+  s.poolsLaunched || s.pools.length > 0;
+
+/** Dernier tour tiré, affiché par l'onglet Poules : le tour courant s'il est ouvert, sinon le précédent */
+export const shownPoolRound = (
+  currentPoolRound: number,
+  s: { pools: readonly unknown[]; poolsLaunched: boolean }
+): number => (poolRoundOpen(s) ? currentPoolRound : Math.max(1, currentPoolRound - 1));
+
+/**
+ * Poules en base d'une version précédente (`preparedPools` de getCompetitionState, lecture
+ * seule) : elles ne valent que pour le tour où elles ont été tirées, le premier, avant toute
+ * clôture. Un tour suivant non tiré (tour 2, poolHistory non vide) ne les reprend pas : ce
+ * seraient les poules et les scores du tour 1.
+ */
+export const preparedPoolsToRestore = <P>(
+  state: { currentPoolRound?: number; poolHistory?: readonly unknown[] } | null | undefined,
+  preparedPools: P[]
+): P[] =>
+  (state?.currentPoolRound ?? 1) <= 1 && (state?.poolHistory?.length ?? 0) === 0
+    ? preparedPools
+    : [];
+
+/**
  * Verrouillage des onglets : Préparation tant que les poules ne sont pas préparées,
  * Poules tant qu'elles n'ont pas été lancées (libres ensuite)
  */

@@ -10,7 +10,7 @@ import type { FinalResult, TableauMatch } from '../../shared/domain/tableau/tabl
 import { PHASE_ICONS, TEAM_PHASE_ICONS } from '../components/competition/phaseIcons';
 import { TEAM_PHASE_VIEWS, isTeamPhase } from '../components/competition/teamPhases';
 import type { TeamPhase } from '../components/competition/teamPhases';
-import { poolTabLock } from '../components/poolLaunchState';
+import { poolTabLock, shownPoolRound } from '../components/poolLaunchState';
 import { useTranslation } from './useTranslation';
 import type { Phase } from './useCompetitionSession';
 
@@ -191,7 +191,11 @@ export function useCompetitionPhases({
             label: skipPoolPhase
               ? t('phases.pools_skip')
               : poolRounds > 1
-                ? t('phases.pools_round', { current: currentPoolRound, total: poolRounds })
+                ? // Tour suivant pas encore tiré (appel) : l'onglet montre le dernier tour tiré
+                  t('phases.pools_round', {
+                    current: shownPoolRound(currentPoolRound, { pools, poolsLaunched }),
+                    total: poolRounds,
+                  })
                 : t('phases.pools'),
             icon: skipPoolPhase ? PHASE_ICONS.skipPools : PHASE_ICONS.pools,
             disabled: skipPoolPhase || poolsLocked,
