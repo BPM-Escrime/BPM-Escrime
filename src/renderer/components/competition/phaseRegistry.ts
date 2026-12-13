@@ -4,6 +4,8 @@
  * les liste pour permettre la navigation entre phases. Licensed under GPL-3.0
  */
 
+import { phaseShortcutTarget } from './usePhaseShortcuts';
+
 export interface RegisteredPhase {
   id: string;
   label: string;
@@ -40,4 +42,12 @@ export function getPhaseTargets(): Array<{ id: string; label: string; position: 
 
 export function selectPhase(id: string): void {
   registry?.select(id);
+}
+
+/** Phase accessible suivante (menu Compétition → Phase suivante) ; rien après la dernière */
+export function selectNextPhase(): void {
+  if (!registry) return;
+  const { phases, currentId, select } = registry;
+  const target = phaseShortcutTarget('ArrowRight', phases, currentId);
+  if (target && target !== currentId) select(target);
 }
