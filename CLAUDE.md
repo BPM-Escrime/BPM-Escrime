@@ -127,6 +127,7 @@ npm run docs:tests      # Régénère docs/TESTS.md (inventaire des tests)
 npm run docs:mcp        # Régénère la référence des outils MCP de docs/MCP.md (contrôle : npm run check:mcp-doc, aussi dans test:run)
 npm run docs:api        # TypeDoc API docs
 npm run docs:screenshots # Captures docs/screenshots (après build ; xvfb-run -a sous Linux)
+npm run icons           # Icônes PNG / ICO / ICNS depuis resources/icons/icon.svg (≥ 48 px) et icon-small.svg (≤ 32 px)
 npm run analyze         # Webpack bundle analyzer (opens browser)
 npm run cyrano:sim      # Simulateur d'appareil de piste Cyrano (docs/CYRANO.md)
 npm run cyrano:remote   # Télécommande web des appareils Cyrano simulés, plusieurs pistes (http://127.0.0.1:5099)
