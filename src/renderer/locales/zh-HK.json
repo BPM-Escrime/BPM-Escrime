@@ -908,6 +908,8 @@
     "print_title": "列印小組表（Ctrl+P）",
     "print_aria": "列印小組表",
     "signatures_title": "簽名 — 第 {{n}} 組",
+    "signatures_reset": "更正記錄表",
+    "signatures_reset_confirm": "清除此小組的所有簽名？選手需在平板上重新簽名。",
     "signatures": "查看簽名",
     "not_signed": "未簽名",
     "add_fencer": "加入劍手至此小組",

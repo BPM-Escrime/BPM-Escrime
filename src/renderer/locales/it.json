@@ -908,6 +908,8 @@
     "print_title": "Stampa il foglio del girone (Ctrl+P)",
     "print_aria": "Stampa il foglio del girone",
     "signatures_title": "Firme — girone {{n}}",
+    "signatures_reset": "Correggi il foglio",
+    "signatures_reset_confirm": "Cancellare tutte le firme di questo girone? I tiratori dovranno firmare di nuovo sul tablet.",
     "signatures": "Consulta le firme",
     "not_signed": "Non firmato",
     "add_fencer": "Aggiungi uno schermidore a questo girone",

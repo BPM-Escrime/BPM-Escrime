@@ -908,6 +908,8 @@
     "print_title": "Print the pool sheet (Ctrl+P)",
     "print_aria": "Print the pool sheet",
     "signatures_title": "Signatures — pool {{n}}",
+    "signatures_reset": "Correct the sheet",
+    "signatures_reset_confirm": "Erase all signatures of this pool? Fencers will have to sign again on the tablet.",
     "signatures": "View signatures",
     "not_signed": "Not signed",
     "add_fencer": "Add a fencer to this pool",

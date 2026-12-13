@@ -7,6 +7,7 @@
  * Licensed under GPL-3.0
  */
 import { MatchStatus } from '../../../shared/types';
+import { publishCompetitionEvent } from '../api/events';
 import { CommandError, type CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
 import { readSession } from './sessionView';
@@ -80,4 +81,31 @@ export function signMatchSheet(
   }
   ctx.db.saveDEMatchSignature(input.matchId, input.fencerId, input.signatureData);
   return { matchId: input.matchId, fencerId: input.fencerId };
+}
+
+/**
+ * Remise à zéro d'une feuille de poule signée par tous (ADR-0072, variante B) : efface les
+ * signatures de la poule, les tablettes se déverrouillent et doivent re-signer. Hors journal
+ * (image, RGPD) ; le cache distant est vidé par l'avis `pool:signatures_reset` du bus.
+ */
+export function resetPoolSignatures(
+  ctx: CommandContext,
+  input: { competitionId: string; poolId: string }
+) {
+  const comp = getCompetitionOrThrow(ctx, input.competitionId);
+  const matches = ctx.db.getMatchesByPool(input.poolId) as SheetMatch[];
+  if (matches.length === 0) {
+    throw new CommandError('pool_not_found', `Poule introuvable : ${input.poolId}`);
+  }
+  const cleared = ctx.db.getPoolSignatures(input.poolId).length;
+  if (cleared === 0) {
+    throw new CommandError('pool_not_signed', 'Aucune signature sur cette feuille de poule');
+  }
+  ctx.db.deletePoolSignatures(input.poolId);
+  publishCompetitionEvent({
+    type: 'pool:signatures_reset',
+    competitionId: comp.id,
+    poolId: input.poolId,
+  });
+  return { poolId: input.poolId, cleared };
 }

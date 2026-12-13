@@ -50,9 +50,14 @@ Coût : faible. Ne règle pas le cas où la feuille signée ne correspond plus a
 
 - Une commande `resetPoolSignatures` efface les signatures de la poule (table des signatures,
   migration **non** requise : suppression de lignes hors journal, à confirmer).
-- Événement journal `PoolSignaturesReset` (identifiants seulement, pas d'image : RGPD, #2159).
-- Les tablettes se déverrouillent : les tireurs doivent re-signer après correction. Le cache
-  `poolSignaturesCache` (`poolRoutes.ts`) est invalidé et `pool_signature_updated` est émis.
+- **Hors journal** (remplace « événement journal `PoolSignaturesReset` ») : les signatures sont
+  des images, hors journal par RGPD (#2159, `signatures.ts`). Pas d'événement journalisé, pas de
+  migration.
+- Avis interne `pool:signatures_reset` (bus `publishCompetitionEvent`, champ `poolId`) : le serveur
+  distant vide son cache `poolSignaturesCache` pour la poule, donc les tablettes se déverrouillent
+  et doivent re-signer. Le PC remet son état à zéro (`resetSignedFencerIds`).
+- Les tablettes ouvertes ne se mettent à jour qu'au prochain chargement de la feuille (pas de
+  push temps réel dans ce lot).
 - Le PC garde la correction tant que la poule n'est pas re-signée ; le verrou reprend sa
   place une fois tous les tireurs signés à nouveau.
 
@@ -64,7 +69,8 @@ la cohérence entre tablettes et PC.
 - Droit : `station:admin` ou droit de gestion de l'épreuve (à préciser), jamais sur le réseau
   ([ADR-0022](0022-fonctions-du-poste-contrat.md)).
 - Refus si le tour est clos ou si un tableau est généré (même règle que la préparation,
-  [ADR-0066](0066-preparation-poules-figee-au-lancement.md)).
+  [ADR-0066](0066-preparation-poules-figee-au-lancement.md)). **Non implémenté dans ce lot** :
+  seuls les refus `pool_not_found` et `pool_not_signed` sont contrôlés.
 - Erreur de catalogue si besoin ([ADR-0009](0009-codes-erreur.md)).
 - Bannière visible sur le PC tant que le déverrouillage est actif.
 - Outil MCP : même nom en snake_case si exposé ([ADR-0008](0008-nommage-contrat.md)) — à décider.

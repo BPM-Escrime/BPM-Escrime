@@ -908,6 +908,8 @@
     "print_title": "Moullañ follenn ar boulenn (Ctrl+P)",
     "print_aria": "Moullañ follenn ar boulenn",
     "signatures_title": "Sinadurioù — poulenn {{n}}",
+    "signatures_reset": "Reizhiñ ar follenn",
+    "signatures_reset_confirm": "Dilemel an holl sinadurioù eus ar poulenn-mañ? Ret vo d'ar tireerien sinañ en-dro war an tablezenn.",
     "signatures": "Gwelout ar sinadurioù",
     "not_signed": "N'eo ket sinet",
     "add_fencer": "Ouzhpennañ ur c'hleizeier d'ar boulenn-mañ",

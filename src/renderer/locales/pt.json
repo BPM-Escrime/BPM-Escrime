@@ -908,6 +908,8 @@
     "print_title": "Imprimir a folha da poule (Ctrl+P)",
     "print_aria": "Imprimir a folha da poule",
     "signatures_title": "Assinaturas — poule {{n}}",
+    "signatures_reset": "Corrigir a folha",
+    "signatures_reset_confirm": "Apagar todas as assinaturas desta poule? Os atletas terão de assinar novamente no tablet.",
     "signatures": "Consultar as assinaturas",
     "not_signed": "Não assinado",
     "add_fencer": "Adicionar um esgrimista a esta poule",

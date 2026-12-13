@@ -908,6 +908,8 @@
     "print_title": "Imprimeix el full de poule (Ctrl+P)",
     "print_aria": "Imprimeix el full de poule",
     "signatures_title": "Signatures — poule {{n}}",
+    "signatures_reset": "Corregir la fulla",
+    "signatures_reset_confirm": "Esborrar totes les signatures d'aquesta poule? Els tiradors hauran de tornar a signar a la tauleta.",
     "signatures": "Consulta les signatures",
     "not_signed": "No signat",
     "add_fencer": "Afegeix un tirador a aquesta poule",

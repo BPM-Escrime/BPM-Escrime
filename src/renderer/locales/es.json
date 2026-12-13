@@ -908,6 +908,8 @@
     "print_title": "Imprimir la hoja de poule (Ctrl+P)",
     "print_aria": "Imprimir la hoja de poule",
     "signatures_title": "Firmas — poule {{n}}",
+    "signatures_reset": "Corregir la hoja",
+    "signatures_reset_confirm": "¿Borrar todas las firmas de esta poule? Los tiradores deberán volver a firmar en la tableta.",
     "signatures": "Consultar las firmas",
     "not_signed": "Sin firmar",
     "add_fencer": "Añadir un tirador a esta poule",

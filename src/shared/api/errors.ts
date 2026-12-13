@@ -77,6 +77,7 @@ export const ERRORS = {
     'Tireur retiré, exclu ou forfait : se réintègre, ne se pointe pas'
   ),
   signatures_locked: e('conflict', 'Feuille déjà signée par tous les tireurs'),
+  pool_not_signed: e('conflict', 'Aucune signature sur cette feuille de poule'),
   competition_open: e(
     'conflict',
     'Épreuve ouverte ou servie aux tablettes : à fermer avant l’anonymisation ou l’effacement'

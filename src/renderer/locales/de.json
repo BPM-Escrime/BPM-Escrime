@@ -908,6 +908,8 @@
     "print_title": "Poolbogen drucken (Strg+P)",
     "print_aria": "Poolbogen drucken",
     "signatures_title": "Unterschriften — Pool {{n}}",
+    "signatures_reset": "Blatt korrigieren",
+    "signatures_reset_confirm": "Alle Unterschriften dieses Pools löschen? Die Fechter müssen auf dem Tablet erneut unterschreiben.",
     "signatures": "Unterschriften ansehen",
     "not_signed": "Nicht unterschrieben",
     "add_fencer": "Fechter zu diesem Pool hinzufügen",

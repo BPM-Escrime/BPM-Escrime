@@ -103,3 +103,40 @@ d('signMatchSheet (#2159)', () => {
     ).rejects.toMatchObject({ code: 'match_not_found' });
   });
 });
+
+d('resetPoolSignatures (ADR-0072)', () => {
+  it('efface les signatures de la poule : feuille de nouveau signable', async () => {
+    const matches = listMatches(ctx, competitionId);
+    const poolId = db.getCompetitionPools(competitionId)[0].id;
+    const fencerIds = [...new Set(matches.flatMap(m => [m.fencerA!.id, m.fencerB!.id]))];
+    for (const m of matches) {
+      await call('recordScore', { matchId: m.matchId, scoreA: 5, scoreB: 1, winner: 'A' });
+    }
+    for (const fencerId of fencerIds) {
+      await call('signPoolSheet', { poolId, fencerId, signatureData: PNG });
+    }
+    await expect(
+      call('signPoolSheet', { poolId, fencerId: fencerIds[0], signatureData: PNG })
+    ).rejects.toMatchObject({ code: 'signatures_locked' });
+
+    const reset = await call('resetPoolSignatures', { poolId });
+    expect(reset).toEqual({ poolId, cleared: fencerIds.length });
+    expect(db.getPoolSignatures(poolId)).toEqual([]);
+
+    const again = await call('signPoolSheet', { poolId, fencerId: fencerIds[0], signatureData: PNG });
+    expect(again).toMatchObject({ signed: 1, locked: false });
+  });
+
+  it('feuille sans signature : pool_not_signed', async () => {
+    const poolId = db.getCompetitionPools(competitionId)[0].id;
+    await expect(call('resetPoolSignatures', { poolId })).rejects.toMatchObject({
+      code: 'pool_not_signed',
+    });
+  });
+
+  it('poule inconnue : pool_not_found', async () => {
+    await expect(call('resetPoolSignatures', { poolId: 'absente' })).rejects.toMatchObject({
+      code: 'pool_not_found',
+    });
+  });
+});

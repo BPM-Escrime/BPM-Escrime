@@ -7,7 +7,7 @@
 import '@testing-library/jest-dom';
 import { describe, it, expect, vi } from 'vitest';
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 
 vi.mock('../../hooks/useTranslation', () => ({
   useTranslation: () => ({ t: (k: string) => k }),
@@ -39,10 +39,12 @@ describe('PoolSignaturesModal', () => {
     };
     render(
       <PoolSignaturesModal
+        competitionId="c1"
         poolId="p1"
         poolNumber={2}
         fencers={[fencer('1', 'DUPONT'), fencer('2', 'MARTIN')]}
         onClose={() => {}}
+        onReset={() => {}}
       />
     );
     const img = await screen.findByAltText('DUPONT Prenom');
@@ -50,5 +52,31 @@ describe('PoolSignaturesModal', () => {
     expect(img).toHaveAttribute('src', 'data:image/png;base64,AAA');
     expect(screen.getByText('poolView.not_signed')).toBeInTheDocument();
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  });
+
+  it('remise à zéro : sans confirmation (hors fournisseur), aucune commande envoyée', async () => {
+    const getPoolSignatures = vi
+      .fn()
+      .mockResolvedValue([{ fencerId: '1', signatureData: 'data:image/png;base64,AAA' }]);
+    const resetPoolSignatures = vi.fn().mockResolvedValue({ poolId: 'p1', cleared: 1 });
+    (window as unknown as { electronAPI: unknown }).electronAPI = {
+      api: fakeApiBridge({ getPoolSignatures, resetPoolSignatures }),
+    };
+    const onReset = vi.fn();
+    render(
+      <PoolSignaturesModal
+        competitionId="c1"
+        poolId="p1"
+        poolNumber={2}
+        fencers={[fencer('1', 'DUPONT')]}
+        onClose={() => {}}
+        onReset={onReset}
+      />
+    );
+    await screen.findByAltText('DUPONT Prenom');
+    fireEvent.click(screen.getByText('poolView.signatures_reset'));
+    await new Promise(r => setTimeout(r, 0));
+    expect(resetPoolSignatures).not.toHaveBeenCalled();
+    expect(onReset).not.toHaveBeenCalled();
   });
 });

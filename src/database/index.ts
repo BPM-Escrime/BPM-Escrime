@@ -901,6 +901,12 @@ export class DatabaseManager {
     return this.signatures.getPool(poolId);
   }
 
+  /** Remise à zéro d'une feuille de poule (ADR-0072) */
+  public deletePoolSignatures(poolId: string): void {
+    if (!this.db) throw new Error('Database not open');
+    this.signatures.deletePool(poolId);
+  }
+
   public saveDEMatchSignature(matchId: string, fencerId: string, signatureData: string): void {
     if (!this.db) throw new Error('Database not open');
     this.signatures.saveDEMatch(matchId, fencerId, signatureData);

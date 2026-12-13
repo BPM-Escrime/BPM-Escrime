@@ -101,6 +101,14 @@ export const reportOperations = {
     permission: 'score:write',
   }),
 
+  resetPoolSignatures: command({
+    description:
+      'Remise à zéro d’une feuille de poule signée par tous les tireurs (ADR-0072) : efface les signatures de la poule, pour corriger un score après signature. Les tablettes redeviennent signables ; les tireurs doivent re-signer. Hors journal. Feuille sans signature : pool_not_signed.',
+    input: z.object({ competitionId: CompetitionId, poolId: Id }),
+    output: z.object({ poolId: z.string(), cleared: z.number().int() }),
+    permission: 'competition:write',
+  }),
+
   signMatchSheet: command({
     description:
       'Signature d’un tireur sur la feuille d’un match du tableau (tablette) : image PNG, hors journal. Match de poule refusé (signature_tableau_only).',

@@ -295,6 +295,9 @@ export function usePoolViewState(ctx: Ctx) {
     return unsub;
   }, [client, remote, pool.id, competitionId]);
 
+  // Après remise à zéro de la feuille (ADR-0072) : la poule redevient signable, plus verrouillée
+  const resetSignedFencerIds = useCallback(() => setSignedFencerIds([]), []);
+
   // Raccourcis clavier
 
   // Clé de statut stable : recalculée seulement quand un statut change réellement
@@ -369,6 +372,7 @@ export function usePoolViewState(ctx: Ctx) {
     togglePdfHideStatColumns,
     togglePdfLandscape,
     signedFencerIds,
+    resetSignedFencerIds,
     matchArenaOverrides,
     showRefereeModal,
     competitionReferees,

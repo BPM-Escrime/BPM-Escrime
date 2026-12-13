@@ -103,6 +103,7 @@ journalisée). Données jointes : `revision_conflict` → `{ revision, missing }
 | `license_ambiguous` | conflict | Plusieurs tireurs de l’épreuve portent cette licence |
 | `fencer_status_locked` | conflict | Tireur retiré, exclu ou forfait : se réintègre, ne se pointe pas |
 | `signatures_locked` | conflict | Feuille déjà signée par tous les tireurs |
+| `pool_not_signed` | conflict | Aucune signature sur cette feuille de poule |
 | `competition_open` | conflict | Épreuve ouverte ou servie aux tablettes : à fermer avant l’anonymisation ou l’effacement |
 | `score_invalid` | rule | Score non entier ou négatif |
 | `score_above_max` | rule | Score au-delà du score maximal |
