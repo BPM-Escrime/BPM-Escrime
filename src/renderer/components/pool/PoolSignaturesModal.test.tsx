@@ -114,4 +114,33 @@ describe('PoolSignaturesModal', () => {
     await vi.waitFor(() => expect(onReset).toHaveBeenCalledTimes(1));
     expect(resetPoolSignatures).toHaveBeenCalledWith({ competitionId: 'c1', poolId: 'p1' });
   });
+
+  it('remise à zéro refusée par le moteur : code affiché, onReset non appelé', async () => {
+    confirmAnswer.value = true;
+    const { ApiError } = await import('../../../shared/api/client');
+    const getPoolSignatures = vi
+      .fn()
+      .mockResolvedValue([{ fencerId: '1', signatureData: 'data:image/png;base64,AAA' }]);
+    const resetPoolSignatures = vi
+      .fn()
+      .mockRejectedValue(new ApiError('pool_not_signed', 'Aucune signature'));
+    (window as unknown as { electronAPI: unknown }).electronAPI = {
+      api: fakeApiBridge({ getPoolSignatures, resetPoolSignatures }),
+    };
+    const onReset = vi.fn();
+    render(
+      <PoolSignaturesModal
+        competitionId="c1"
+        poolId="p1"
+        poolNumber={2}
+        fencers={[fencer('1', 'DUPONT')]}
+        onClose={() => {}}
+        onReset={onReset}
+      />
+    );
+    await screen.findByAltText('DUPONT Prenom');
+    fireEvent.click(screen.getByText('poolView.signatures_reset'));
+    expect(await screen.findByRole('alert')).toHaveTextContent('apiError.pool_not_signed');
+    expect(onReset).not.toHaveBeenCalled();
+  });
 });
