@@ -57,7 +57,7 @@ export interface RankingOriginInput {
 
 /**
  * Réglages de la phase qui suit le tour de poules `round` (0 = 1er), lus par `phaseSettings` ;
- * après le dernier tour sans tableau propre : le tableau des branches (couplée, ADR-0039)
+ * comme le moteur, seule la phase suivante de la formule compte (scission ou fin : aucune)
  */
 function nextPhaseOf(formula: FormulaV2, round: number): PoolRoundPhase | TableauPhase | undefined {
   let pools = 0;
@@ -70,8 +70,7 @@ function nextPhaseOf(formula: FormulaV2, round: number): PoolRoundPhase | Tablea
     if (next?.kind === 'pool') return phaseSettings(formula, { kind: 'pool', round: round + 1 });
     if (next?.kind === 'tableau')
       return phaseSettings(formula, { kind: 'tableau', index: tableaux });
-    if (next) return undefined;
-    return tableaux === 0 ? phaseSettings(formula, { kind: 'tableau', index: 0 }) : undefined;
+    return undefined;
   }
   return undefined;
 }
