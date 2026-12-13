@@ -563,6 +563,7 @@
       "cards": "Cartellini",
       "match-cards": "Schede degli incontri",
       "ranking-table": "Tabella della classifica",
+      "ranking-origin": "Origine della classifica (classifica finale)",
       "footer": "Piè di pagina",
       "appel-table": "Elenco degli schermidori"
     },
@@ -1400,7 +1401,24 @@
     "col_relay_target": "Obiettivo",
     "col_gender": "Sesso",
     "gender_male": "Uomo",
-    "gender_female": "Donna"
+    "gender_female": "Donna",
+    "ranking_origin_title": "Origine della classifica",
+    "ranking_origin_tableau_match": "Tabellone a eliminazione diretta, con assalto per il 3º posto",
+    "ranking_origin_tableau_tied": "Tabellone a eliminazione diretta, senza assalto per il 3º posto: due terzi ex aequo",
+    "ranking_origin_tableau_all": "Tabellone a eliminazione diretta, tutti i posti disputati",
+    "ranking_origin_tableau_all_up_to": "Tabellone a eliminazione diretta, posti disputati fino al {{n}}º",
+    "ranking_origin_tableau_stopped": "Eliminati del tabellone fermato al tabellone da {{n}}: classificati di seguito, per turno",
+    "ranking_origin_tableau_ties": "Eliminati nello stesso turno del tabellone: separati dalla classifica d'ingresso al tabellone",
+    "ranking_origin_pools_places": "Classifica dei gironi ({{criteria}})",
+    "ranking_origin_pools_eliminated": "Eliminati nei gironi: classifica dei gironi ({{criteria}})",
+    "ranking_origin_round_places": "Classifica del solo turno {{round}} di gironi ({{criteria}})",
+    "ranking_origin_round_places_cumul": "Classifica cumulata dei turni da 1 a {{round}} di gironi ({{criteria}})",
+    "ranking_origin_round_eliminated": "Eliminati al turno {{round}} di gironi: classifica del solo turno {{round}} ({{criteria}})",
+    "ranking_origin_round_eliminated_cumul": "Eliminati al turno {{round}} di gironi: classifica cumulata dei turni da 1 a {{round}} ({{criteria}})",
+    "ranking_origin_criteria_standard": "vittorie / assalti, indice, stoccate date",
+    "ranking_origin_criteria_quest": "punti Quest, indice, stoccate date",
+    "ranking_origin_split": "Gara divisa: ogni gruppo è classificato a parte",
+    "ranking_origin_excluded": "Esclusi (cartellino nero compreso): in fondo alla classifica, senza posto"
   },
   "rsm": {
     "strip_plan": "Piano delle pedane",

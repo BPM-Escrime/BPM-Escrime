@@ -563,6 +563,7 @@
       "cards": "Tarjetas",
       "match-cards": "Fichas de combate",
       "ranking-table": "Tabla de clasificación",
+      "ranking-origin": "Origen de la clasificación (clasificación final)",
       "footer": "Pie de página",
       "appel-table": "Lista de tiradores"
     },
@@ -1400,7 +1401,24 @@
     "col_relay_target": "Objetivo",
     "col_gender": "Sexo",
     "gender_male": "Hombre",
-    "gender_female": "Mujer"
+    "gender_female": "Mujer",
+    "ranking_origin_title": "Origen de la clasificación",
+    "ranking_origin_tableau_match": "Tabla de eliminación directa, con combate por el 3.er puesto",
+    "ranking_origin_tableau_tied": "Tabla de eliminación directa, sin combate por el 3.er puesto: dos terceros ex aequo",
+    "ranking_origin_tableau_all": "Tabla de eliminación directa, todos los puestos disputados",
+    "ranking_origin_tableau_all_up_to": "Tabla de eliminación directa, puestos disputados hasta el {{n}}.º",
+    "ranking_origin_tableau_stopped": "Eliminados de la tabla detenida en la tabla de {{n}}: clasificados a continuación, por ronda",
+    "ranking_origin_tableau_ties": "Eliminados en una misma ronda de la tabla: desempatados por la clasificación de entrada a la tabla",
+    "ranking_origin_pools_places": "Clasificación de las poules ({{criteria}})",
+    "ranking_origin_pools_eliminated": "Eliminados en poules: clasificación de las poules ({{criteria}})",
+    "ranking_origin_round_places": "Clasificación solo de la vuelta {{round}} de poules ({{criteria}})",
+    "ranking_origin_round_places_cumul": "Clasificación acumulada de las vueltas 1 a {{round}} de poules ({{criteria}})",
+    "ranking_origin_round_eliminated": "Eliminados en la vuelta {{round}} de poules: clasificación solo de la vuelta {{round}} ({{criteria}})",
+    "ranking_origin_round_eliminated_cumul": "Eliminados en la vuelta {{round}} de poules: clasificación acumulada de las vueltas 1 a {{round}} ({{criteria}})",
+    "ranking_origin_criteria_standard": "victorias / combates, índice, tocados dados",
+    "ranking_origin_criteria_quest": "puntos Quest, índice, tocados dados",
+    "ranking_origin_split": "Competición dividida: cada grupo se clasifica por separado",
+    "ranking_origin_excluded": "Excluidos (tarjeta negra incluida): al final de la clasificación, sin puesto"
   },
   "rsm": {
     "strip_plan": "Plano de pistas",

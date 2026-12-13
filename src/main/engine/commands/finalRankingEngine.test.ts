@@ -95,6 +95,9 @@ d('classement final du moteur (docs/adr/0043, F4d)', () => {
     });
     const text = fs.readFileSync(html.path, 'utf8');
     expect(text).toContain('Final');
+    // Origine du classement tirée de la formule, comme à l'écran (#2740)
+    expect(text).toContain('class="ranking-origin"');
+    expect(text).toContain('Éliminés à un même tour du tableau');
   });
 
   it('XML (GREG) : mêmes rangs, exclus sans classement', () => {

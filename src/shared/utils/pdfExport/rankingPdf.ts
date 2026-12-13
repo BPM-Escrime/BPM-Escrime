@@ -24,6 +24,31 @@ import { formatQuestPerMatch } from '../poolCalculations';
 import { isDnf, isDnsRanking } from '../../domain/pools/poolForfeit';
 import { getActiveLocale } from '../localeFormat';
 import { escHtml } from './bookToc';
+import type { RankingOriginLine } from '../../domain/ranking/rankingOrigin';
+import { rankingOriginTexts, rankingOriginTitle } from '../rankingOriginText';
+
+// ─── Origine du classement (#2740) ───────────────────────────────────────────
+
+/** Style de l'élément « Origine du classement » du modèle « Classement » */
+export const RANKING_ORIGIN_CSS = `
+.ranking-origin { margin-top: 5mm; font-size: 8pt; color: var(--gray-dark); break-inside: avoid; }
+.ranking-origin h2 { font-size: 9pt; color: var(--navy); margin-bottom: 1.5mm; }
+.ranking-origin ul { padding-left: 5mm; }
+.ranking-origin li { margin: 0.8mm 0; }
+`;
+
+/** Élément « Origine du classement » (lignes du domaine, langue des PDF) ; rien sans ligne */
+export function rankingOriginSection(origin: readonly RankingOriginLine[] | undefined): string {
+  if (!origin?.length) return '';
+  const items = rankingOriginTexts(origin, pdfT)
+    .map(text => `<li>${escHtml(text)}</li>`)
+    .join('');
+  return `
+  <div class="ranking-origin">
+    <h2>${escHtml(rankingOriginTitle(pdfT))}</h2>
+    <ul>${items}</ul>
+  </div>`;
+}
 
 // ─── Export Classement Général ───────────────────────────────────────────────
 
@@ -164,7 +189,9 @@ export function generateRankingHTML(
   visibleColumns: string[],
   logoBase64?: string,
   rawTemplate?: PdfTemplate,
-  nameLabels?: { lastName: string; firstName: string }
+  nameLabels?: { lastName: string; firstName: string },
+  /** Origine du classement (#2740) : aperçu du modèle ; absente : élément vide */
+  origin?: readonly RankingOriginLine[]
 ): string {
   const template = templateFor(rawTemplate, 'ranking');
   const now = new Date().toLocaleDateString(getActiveLocale(), {
@@ -262,6 +289,7 @@ export function generateRankingHTML(
     <thead><tr>${headers}</tr></thead>
     <tbody>${rows}</tbody>
   </table>`,
+    'ranking-origin': rankingOriginSection(origin),
     footer: `
   <div class="doc-footer">
     <span>BPM - Escrime</span>
@@ -269,7 +297,7 @@ export function generateRankingHTML(
   </div>`,
   };
 
-  const defaultOrder = ['header', 'gold-bar', 'ranking-table', 'footer'];
+  const defaultOrder = ['header', 'gold-bar', 'ranking-table', 'ranking-origin', 'footer'];
   const body = assembleBody(sections, template, defaultOrder);
 
   return `<!DOCTYPE html>
@@ -281,6 +309,7 @@ export function generateRankingHTML(
     ${BASE_CSS}
     ${cssOverrides}
     ${RANKING_TABLE_CSS}
+    ${RANKING_ORIGIN_CSS}
   </style>
 </head>
 <body>

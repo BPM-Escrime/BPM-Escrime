@@ -4,7 +4,7 @@
  * Mêmes générateurs que l'écran ; le PDF passe par une fenêtre cachée (injectée).
  * Licensed under GPL-3.0
  */
-import type { Competition, Fencer } from '../../../shared/types';
+import { FencerStatus, type Competition, type Fencer } from '../../../shared/types';
 import type { TeamsStateDTO } from '../../../shared/api/contractTeams';
 import {
   exportRankingCSV,
@@ -19,7 +19,9 @@ import { fencersWithoutSplit } from '../../../shared/domain/formula/splitPlan';
 import { encodeFFFWin1252, exportResultsToFFF } from '../../../shared/utils/fencerExport';
 import { generateResultsHTML } from '../../../shared/utils/pdfExport/resultsPdf';
 import { CommandError, type CommandContext } from './context';
-import { effectiveSettings, resultsData } from './sport';
+import { effectiveSettings, isLaser, resultsData } from './sport';
+import { rankingOrigin } from '../../../shared/domain/ranking/rankingOrigin';
+import { formulaOf } from '../../../shared/domain/formula/formulaV2';
 import { resolveOutputPath, writeOutputFile } from './files';
 
 export type ResultsFormat = 'xml' | 'fff' | 'csv' | 'html' | 'pdf';
@@ -178,10 +180,18 @@ export async function exportResults(
       break;
     case 'html':
     case 'pdf': {
+      // Origine du classement tirée de la formule (#2740), comme à l'écran
+      const origin = rankingOrigin({
+        formula: formulaOf(competition),
+        isLaserSabre: isLaser(competition),
+        hasExcluded: data.finalRanking.some(r => r.fencer.status === FencerStatus.EXCLUDED),
+      });
       const html = generateResultsHTML(
         data.finalRanking,
         competition.title,
-        options.logo ?? undefined
+        options.logo ?? undefined,
+        undefined,
+        origin
       );
       if (options.format === 'html') {
         content = html;

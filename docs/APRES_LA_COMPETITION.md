@@ -23,6 +23,7 @@ Quand la finale est jouée, l'application passe seule à l'onglet **Résultats**
 1. Parcourez la liste de haut en bas. Vérifiez l'orthographe des noms et des clubs, et l'ordre des places.
 2. Lisez la légende sous le tableau : **(MED)** pour médical, **(F)** pour forfait, **(X)** pour exclu, **DNF** et **DNS** pour un tireur sorti en poules ou avant son premier match.
 3. Comparez avec les feuilles papier si vous en avez gardé : le score de la finale et celui de la petite finale en priorité.
+4. Lisez l'encadré **Origine du classement** sous la liste. Il dit, d'après la formule, comment chaque groupe de places est calculé : le tableau (match pour la 3e place, 3es ex aequo ou toutes les places tirées), puis les éliminés en poules, tour par tour, sur le tour seul ou sur le cumul des tours. Le même texte est imprimé dans le PDF du classement final.
 
 Si la formule de l'épreuve propose des filtres (catégorie, sexe, niveau), une barre **Filtres du classement** apparaît au-dessus de la liste. Un classement filtré est renuméroté à partir de 1. C'est un simple affichage : l'affichage, l'impression, le CSV et le PDF classement suivent le filtre, mais le XML et le fichier `.fff` contiennent toujours le classement complet.
 

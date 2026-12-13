@@ -563,6 +563,7 @@
       "cards": "Kartennoù",
       "match-cards": "Kartennoù emgav",
       "ranking-table": "Taolenn renk",
+      "ranking-origin": "Orin ar renkadur (renkadur diwezhañ)",
       "footer": "Troad-pajenn",
       "appel-table": "Roll ar glezeourien"
     },
@@ -1400,7 +1401,24 @@
     "col_relay_target": "Pal",
     "col_gender": "Reizh",
     "gender_male": "Gwaz",
-    "gender_female": "Itron"
+    "gender_female": "Itron",
+    "ranking_origin_title": "Orin ar renkadur",
+    "ranking_origin_tableau_match": "Taolenn dilamadur war-eeun, gant ur c'hrogad evit an 3vet plas",
+    "ranking_origin_tableau_tied": "Taolenn dilamadur war-eeun, hep krogad evit an 3vet plas: daou 3vet ex aequo",
+    "ranking_origin_tableau_all": "Taolenn dilamadur war-eeun, an holl blasoù c'hoariet",
+    "ranking_origin_tableau_all_up_to": "Taolenn dilamadur war-eeun, plasoù c'hoariet betek an {{n}}vet",
+    "ranking_origin_tableau_stopped": "Dilamet eus an daolenn paouezet en daolenn {{n}}: renket war-lerc'h, dre dro",
+    "ranking_origin_tableau_ties": "Dilamet en ur memes tro eus an daolenn: disrannet gant renkadur an antre en daolenn",
+    "ranking_origin_pools_places": "Renkadur ar poulennoù ({{criteria}})",
+    "ranking_origin_pools_eliminated": "Dilamet er poulennoù: renkadur ar poulennoù ({{criteria}})",
+    "ranking_origin_round_places": "Renkadur tro {{round}} ar poulennoù hepken ({{criteria}})",
+    "ranking_origin_round_places_cumul": "Renkadur war droioù 1 betek {{round}} ar poulennoù a-gevret ({{criteria}})",
+    "ranking_origin_round_eliminated": "Dilamet e tro {{round}} ar poulennoù: renkadur tro {{round}} hepken ({{criteria}})",
+    "ranking_origin_round_eliminated_cumul": "Dilamet e tro {{round}} ar poulennoù: renkadur war droioù 1 betek {{round}} a-gevret ({{criteria}})",
+    "ranking_origin_criteria_standard": "trec'hioù / krogadoù, meneger, tizhioù roet",
+    "ranking_origin_criteria_quest": "poentoù Quest, meneger, tizhioù roet",
+    "ranking_origin_split": "Kenstrivadeg rannet: pep strollad a vez renket a-part",
+    "ranking_origin_excluded": "Skarzhet (karten zu enlakaet): e traoñ ar renkadur, hep renk"
   },
   "rsm": {
     "strip_plan": "Plan ar pistennoù",
