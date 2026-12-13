@@ -120,10 +120,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 33 | 325 |
-| `src/main/` | 223 | 2064 |
+| `src/main/` | 223 | 2065 |
 | `src/renderer/services/` | 13 | 58 |
-| `src/renderer/hooks/` | 60 | 329 |
-| `src/renderer/components/` | 199 | 1307 |
+| `src/renderer/hooks/` | 62 | 334 |
+| `src/renderer/components/` | 200 | 1311 |
 | E2E Playwright (`e2e/`) | 28 | 68 |
 | `src/remote/` | 68 | 523 |
 | `src/renderer/api/` | 10 | 47 |
@@ -134,12 +134,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 6 | 29 |
-| `src/shared/domain/` | 124 | 1623 |
+| `src/shared/domain/` | 126 | 1630 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **896** | **7605** |
+| **Total** | **901** | **7622** |
 
-Unitaires : 868 fichiers, 7537 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 873 fichiers, 7554 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -4079,7 +4079,7 @@ Unitaires : 868 fichiers, 7537 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/publishResults.test.ts</code> — 15 tests</summary>
+<summary><code>src/main/engine/commands/publishResults.test.ts</code> — 16 tests</summary>
 
 - construit le XML depuis la base et l’envoie avec les champs du formulaire
 - avant les poules : les inscrits partent dans \<Tireurs\> (#2719)
@@ -4096,6 +4096,7 @@ Unitaires : 868 fichiers, 7537 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - droit du poste, pas d’outil MCP, refusé sur le réseau, pas de journal
 - rend les poules écrites en base tant que l’état n’en a pas
 - vide sans préparation en base, ou quand l’état a ses poules
+- SM11 : tour 1 clos, tour 2 non tiré → pas les poules du tour 1 en base
 
 </details>
 
@@ -7144,6 +7145,16 @@ Unitaires : 868 fichiers, 7537 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/hooks/useCompetitionPhases.round.test.tsx</code> — 3 tests</summary>
+
+- **onglet Poules d’une formule à deux tours**
+  - SM11 : tour 2 non tiré → « Poules (1/2) », pas « Poules (2/2) »
+  - tour 2 tiré → « Poules (2/2) »
+  - tour 1 → « Poules (1/2) »
+
+</details>
+
+<details>
 <summary><code>src/renderer/hooks/useCompetitionPhases.test.tsx</code> — 12 tests</summary>
 
 - **navigation dérivée de formulaSteps (ADR-0037)**
@@ -7186,6 +7197,15 @@ Unitaires : 868 fichiers, 7537 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - **tailles min / max des poules (docs/adr/0066 §4)**
   - gardées par l’état du poste (PosteUiState), hors du brouillon de préparation
   - relues de l’état du poste au chargement, avant celles de la session
+
+</details>
+
+<details>
+<summary><code>src/renderer/hooks/useCompetitionRestore.round.test.tsx</code> — 2 tests</summary>
+
+- **preparedPools et tour non tiré**
+  - SM11 : tour 2 non tiré, les poules du tour 1 ne sont pas restaurées comme tour 2
+  - tour 1 sans historique : les poules d’une version précédente sont reprises
 
 </details>
 
@@ -9238,6 +9258,15 @@ Unitaires : 868 fichiers, 7537 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/components/competition/PoolRoundSelector.test.tsx</code> — 2 tests</summary>
+
+- **PoolRoundSelector**
+  - tour 2 non tiré : tour 1 affiché, tour 2 « non tiré » et inactif
+  - tour 2 ouvert : tour 2 « en cours » sélectionné
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/competition/PoolsPhase.test.tsx</code> — 9 tests</summary>
 
 - **barre des vagues d’un tour en vagues (docs/adr/0043)**
@@ -9796,7 +9825,7 @@ Unitaires : 868 fichiers, 7537 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/poolLaunchState.test.ts</code> — 21 tests</summary>
+<summary><code>src/renderer/components/poolLaunchState.test.ts</code> — 23 tests</summary>
 
 - **poolsHaveScores**
   - faux sans poule ou sans match saisi
@@ -9826,6 +9855,9 @@ Unitaires : 868 fichiers, 7537 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - « Annuler la repréparation » : retour à la vue figée
   - tour clos (closePoolRound) : poules vidées, la préparation montre le tour suivant
   - tableau d’un autre groupe séparé ou consolante : préparation figée (ADR-0024, ADR-0066 §2)
+- **tour suivant non tiré (SM11, journée CD44 n°2)**
+  - preparedPools : tour 1 sans historique seulement
+  - tour affiché : le tour courant s’il est tiré, sinon le précédent
 
 </details>
 
@@ -13590,6 +13622,27 @@ Unitaires : 868 fichiers, 7537 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - écran (critères + rang) et moteur (distribution) : même tirage
   - rapières : la répartition par le rang du mode spécial et par le niveau du tireur est la même
   - serpentin : distribution absente ou « serpentine » = tirage par défaut
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/pools/poolRoundFeasibility.test.ts</code> — 4 tests</summary>
+
+- **poolRoundBlock**
+  - SM11 : 4 tireurs pour des poules de 5 au moins → tour impossible
+  - assez de tireurs mais aucune répartition entre min et max
+  - réalisable : une poule ou plusieurs
+  - tailles inconnues ou incohérentes : pas de verdict
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/pools/preparedPools.test.ts</code> — 3 tests</summary>
+
+- **preparedPoolsApply**
+  - sans état, ou tour 1 sans historique : oui
+  - SM11 : tour 2 non tiré, tour 1 clos → non
+  - historique sans tour suivant (état incohérent) : non
 
 </details>
 
