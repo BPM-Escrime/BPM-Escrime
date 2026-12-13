@@ -41,7 +41,7 @@ describe('computePoolStrips', () => {
   });
 });
 
-describe('computePoolStrips – poule dédoublée (docs/adr/0072)', () => {
+describe('computePoolStrips – poule dédoublée (docs/adr/0074)', () => {
   it('toutes ses pistes sont prises : la poule suivante prend la première libre après', () => {
     const map = computePoolStrips(
       [

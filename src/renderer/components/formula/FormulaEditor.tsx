@@ -478,7 +478,7 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
               v => set({ timerSeconds: Math.max(1, v) }),
               { min: 1 }
             )}
-            {/* Poule dédoublée (docs/adr/0072 §1) : pas en vagues, 2 tireurs par piste */}
+            {/* Poule dédoublée (docs/adr/0074 §1) : pas en vagues, 2 tireurs par piste */}
             {!isWavesOrder(pool.boutOrder) &&
               numberField(
                 `${id}-strips`,

@@ -89,7 +89,7 @@ export function useCompetitionReferees({
         ? await assign({ pools: [{ poolId, refereeIds: poolReferees.map(r => r.id) }] })
         : 'local';
       if (outcome !== 'local') return;
-      // Poule dédoublée : un arbitre par piste, chacun sur sa série (docs/adr/0072 §5)
+      // Poule dédoublée : un arbitre par piste, chacun sur sa série (docs/adr/0074 §5)
       const { matches } = isSplitPool(pool)
         ? propagateSeriesReferees(
             pool.matches ?? [],

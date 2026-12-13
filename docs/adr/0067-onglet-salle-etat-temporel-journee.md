@@ -7,7 +7,7 @@
   ou d'un arbitre dans deux alertes du plan, §2 ; une ou deux passes du planificateur par
   lecture, Conséquences — [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md).)_
   _(Amendé le 2026-12-12, validé par le mainteneur avant le code de #2714 : poule commencée sur
-  plusieurs pistes, §3 — [ADR-0072](0072-poule-dedoublee.md) §6.)_
+  plusieurs pistes, §3 — [ADR-0074](0074-poule-dedoublee.md) §6.)_
 - **Date** : 2026-12-11
 - **Tickets** : #2706 (première version) ; suite de #2699 ; réunit #1958, #2474, #2498, #2533 ;
   l'orange dépend de #2702 (plan publié). Amende l'[ADR-0061](0061-fenetres-competition-detachees.md)
@@ -67,7 +67,7 @@
   (fin = dernière activité de l'épreuve, la plus récente du journal et de la session), blocs à
   venir placés par le planificateur, jamais avant maintenant. Blocs commencés figés à partir de
   maintenant : poule commencée jusqu'à maintenant + ⌈matchs restants ÷ pistes de la poule⌉ ×
-  durée unitaire, sur ses pistes (poule dédoublée, [ADR-0072](0072-poule-dedoublee.md) §6 ;
+  durée unitaire, sur ses pistes (poule dédoublée, [ADR-0074](0074-poule-dedoublee.md) §6 ;
   _amendé le 2026-12-12 : remplace « poule commencée jusqu'à maintenant + matchs restants × durée
   unitaire, sur sa piste »_) ;
   tour de tableau commencé jusqu'à maintenant + ⌈restants ÷ min(restants, pistes de la journée)⌉ ×

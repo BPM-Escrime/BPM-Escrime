@@ -46,7 +46,7 @@ beforeEach(() => {
 });
 
 describe('usePoolsLaunch', () => {
-  it('composition : poule dédoublée, ses pistes (docs/adr/0072 §1)', () => {
+  it('composition : poule dédoublée, ses pistes (docs/adr/0074 §1)', () => {
     const [split] = poolComposition([{ ...pools[0], strips: [2, 3] }]);
     expect(split.strips).toEqual([2, 3]);
     expect(poolComposition([{ ...pools[0], strips: [2] }])[0]).not.toHaveProperty('strips');

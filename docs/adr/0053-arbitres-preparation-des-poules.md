@@ -4,7 +4,7 @@
   2026-12-01 (arbitre occupé ailleurs dans la journée, PR #2506, validé par le mainteneur) ;
   amendée le 2026-12-11 (brouillon gardé par le poste, `preparation` dans `PoolsGenerated`,
   ADR-0066, PR #2680, validé par le mainteneur) ; amendée le 2026-12-12 (poule dédoublée : un
-  arbitre par piste, [ADR-0072](0072-poule-dedoublee.md) §5, validé par le mainteneur, #2714)
+  arbitre par piste, [ADR-0074](0074-poule-dedoublee.md) §5, validé par le mainteneur, #2714)
 - **Date** : 2026-12-01
 - **Tickets** : #2487, #2471, #1958, #1714
 
@@ -30,7 +30,7 @@
   `refereeIds` (facultatif) : l'arbitre principal d'abord, puis les suivants, au plus
   `maxRefereesPerPool` (1 par défaut). Poule dédoublée : un arbitre par piste, dans l'ordre des
   pistes, au plus le nombre de pistes de la poule, chacun propagé aux matchs de sa série
-  ([ADR-0072](0072-poule-dedoublee.md) §5). _(Amendé le 2026-12-12 : remplace « l'arbitre
+  ([ADR-0074](0074-poule-dedoublee.md) §5). _(Amendé le 2026-12-12 : remplace « l'arbitre
   principal d'abord, puis les suivants, au plus `maxRefereesPerPool` (1 par défaut). ».)_
   - On écrit ces arbitres **dans la transaction** des poules (`runCommand`, ADR-0005, 0006,
     0018). La poule et ses matchs reçoivent l'arbitre comme par `assignReferee` (`poolNumber`) :

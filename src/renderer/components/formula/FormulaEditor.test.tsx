@@ -83,7 +83,7 @@ describe('FormulaEditor (formule v2)', () => {
     expect(screen.queryByTestId('formula-plus-2')).toBeNull();
   });
 
-  it('pistes par poule (poule dédoublée, docs/adr/0072 §1) : 1 retire le réglage, borné par la taille', () => {
+  it('pistes par poule (poule dédoublée, docs/adr/0074 §1) : 1 retire le réglage, borné par la taille', () => {
     render(<Harness weapon={Weapon.EPEE} />);
     fireEvent.click(screen.getByTestId('formula-step-pool-0'));
     const field = document.getElementById('pool-0-strips')!;

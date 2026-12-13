@@ -468,7 +468,7 @@ export class EventDayRepo {
        WHERE c.event_day_id = ? AND COALESCE(p.is_complete, 0) = 0`,
       [dayId]
     );
-    // Poule dédoublée : piste de chaque arbitre, lue sur ses matchs (docs/adr/0072 §3, §5)
+    // Poule dédoublée : piste de chaque arbitre, lue sur ses matchs (docs/adr/0074 §3, §5)
     const seriesStrip = new Map<string, number>();
     for (const row of this.sql.queryAll<{ pool_id: string; referee_id: string; strip: number }>(
       `SELECT m.pool_id, m.referee_id, MIN(m.strip) AS strip
@@ -558,7 +558,7 @@ export class EventDayRepo {
        WHERE c.event_day_id = ? AND p.strip IS NOT NULL AND COALESCE(p.is_complete, 0) = 0`,
       [dayId]
     );
-    // Poule dédoublée : chacune de ses pistes, lue sur ses matchs (docs/adr/0072 §3)
+    // Poule dédoublée : chacune de ses pistes, lue sur ses matchs (docs/adr/0074 §3)
     const splitStrips = this.sql.queryAll<{
       strip: number;
       number: number;

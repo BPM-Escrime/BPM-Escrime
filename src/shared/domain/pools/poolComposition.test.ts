@@ -60,7 +60,7 @@ describe('composePools', () => {
   });
 });
 
-describe('composePools : poule dédoublée (docs/adr/0072 §1)', () => {
+describe('composePools : poule dédoublée (docs/adr/0074 §1)', () => {
   const four = new Map(['a', 'b', 'c', 'd'].map(id => [id, { id, lastName: id } as Fencer]));
   const square = pool({
     fencerIds: ['a', 'b', 'c', 'd'],

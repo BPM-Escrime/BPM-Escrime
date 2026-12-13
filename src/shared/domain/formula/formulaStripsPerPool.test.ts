@@ -1,5 +1,5 @@
 /**
- * Pistes par poule de la formule (poule dédoublée, #2714, docs/adr/0072 §1) : réglage du tour,
+ * Pistes par poule de la formule (poule dédoublée, #2714, docs/adr/0074 §1) : réglage du tour,
  * contrôles, différence, verrou S6 (ADR-0041 amendée le 2026-12-12).
  */
 import { describe, expect, it } from 'vitest';
@@ -26,7 +26,7 @@ const withPool = (f: FormulaV2, patch: Partial<PoolRoundPhase>): FormulaV2 => ({
 });
 const codes = (f: FormulaV2) => formulaV2Issues(f, scope).map(r => r.code);
 
-describe('réglage stripsPerPool (docs/adr/0072 §1)', () => {
+describe('réglage stripsPerPool (docs/adr/0074 §1)', () => {
   it('absent : 1 ; setPhase le règle ; lu par tour', () => {
     expect(stripsPerPoolOfRound(settings, 1)).toBe(1);
     const f = applyOperationsV2(
@@ -74,7 +74,7 @@ describe('S6 : pistes par poule d’un tour tiré verrouillées (ADR-0041 amend�
   });
 });
 
-describe('modèle de formule à poules dédoublées (docs/adr/0072 §9)', () => {
+describe('modèle de formule à poules dédoublées (docs/adr/0074 §9)', () => {
   const template = (formula: FormulaV2): FormulaTemplate => ({
     id: 'perso-dedoublee',
     source: 'personal',

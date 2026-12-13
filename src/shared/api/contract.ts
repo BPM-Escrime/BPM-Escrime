@@ -395,7 +395,7 @@ export const contract = {
         z.object({
           number: z.number().int(),
           strip: z.number().int().nullable(),
-          strips: poolStrips('Poule dédoublée : ses pistes, dans l’ordre des séries (ADR-0072)'),
+          strips: poolStrips('Poule dédoublée : ses pistes, dans l’ordre des séries (ADR-0074)'),
           fencers: z.array(
             z.object({
               id: z.string(),
@@ -538,7 +538,7 @@ export const contract = {
           z.object({
             poolId: Id,
             strip: z.number().int().min(1).max(999).nullable().optional(),
-            strips: poolStrips('Poule dédoublée : ses nouvelles pistes, même nombre (ADR-0072)'),
+            strips: poolStrips('Poule dédoublée : ses nouvelles pistes, même nombre (ADR-0074)'),
             refereeIds: z.array(Id).max(10).optional(),
           })
         )
@@ -1103,7 +1103,7 @@ export const contract = {
       .object({
         competitionId: CompetitionId,
         poolNumber: z.number().int().min(1).optional().describe('Numéro de la poule'),
-        strip: StripNumber.optional().describe('Poule dédoublée : piste de l’arbitre (ADR-0072)'),
+        strip: StripNumber.optional().describe('Poule dédoublée : piste de l’arbitre (ADR-0074)'),
         matchId: Id.optional().describe('Match de poule ou de tableau (list_matches)'),
         refereeId: Id.nullable().describe('Identifiant de l’arbitre (list_referees), ou null'),
         dryRun: DryRun,

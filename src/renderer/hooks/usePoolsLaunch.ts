@@ -30,7 +30,7 @@ export function poolComposition(pools: Pool[]) {
     poolId: p.id,
     number: p.number,
     strip: p.strip ?? null,
-    // Poule dédoublée (docs/adr/0072 §1) : ses pistes, dans l'ordre des séries
+    // Poule dédoublée (docs/adr/0074 §1) : ses pistes, dans l'ordre des séries
     ...(p.strips && p.strips.length > 1 ? { strips: [...p.strips] } : {}),
     fencerIds: p.fencers.map(f => f.id),
     matches: p.matches
@@ -237,7 +237,7 @@ export interface AssignmentsInput {
   pools?: Array<{
     poolId: string;
     strip?: number | null;
-    /** Poule dédoublée : nouvelles pistes, même nombre (docs/adr/0072 §4) */
+    /** Poule dédoublée : nouvelles pistes, même nombre (docs/adr/0074 §4) */
     strips?: number[];
     refereeIds?: string[];
   }>;

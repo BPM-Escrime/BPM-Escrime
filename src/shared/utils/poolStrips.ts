@@ -9,7 +9,7 @@ export interface PoolStripInput {
   id: string;
   number: number;
   strip?: number | null;
-  /** Poule dédoublée (docs/adr/0072) : toutes ses pistes sont prises */
+  /** Poule dédoublée (docs/adr/0074) : toutes ses pistes sont prises */
   strips?: number[];
 }
 

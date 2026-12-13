@@ -18,7 +18,7 @@ export function usePoolStripChange<P extends Pool>(
   return async (poolId: string, strip: number | undefined) => {
     const target = pools.find(p => p.id === poolId);
     if (!target) return;
-    // Poule dédoublée (docs/adr/0072 §4) : même nombre de pistes, consécutives à partir de la
+    // Poule dédoublée (docs/adr/0074 §4) : même nombre de pistes, consécutives à partir de la
     // piste choisie ; pas de retrait (le nombre change par « Repréparer »)
     if (isSplitPool(target)) {
       if (strip === undefined) return;

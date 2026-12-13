@@ -21,7 +21,7 @@ export interface PoolAssignment {
   poolId: string;
   /** Piste ; null : aucune. Poule dédoublée : `strips` */
   strip?: number | null;
-  /** Poule dédoublée (docs/adr/0072 §4) : autres pistes, même nombre */
+  /** Poule dédoublée (docs/adr/0074 §4) : autres pistes, même nombre */
   strips?: number[];
   /** Arbitres de la poule, principal en tête ([] : aucun) ; poule dédoublée : un par piste */
   refereeIds?: string[];
@@ -62,7 +62,7 @@ export function assignMatches(ctx: CommandContext, input: AssignMatchesInput) {
   const poolWrites = new Set<string>();
   const matchWrites: Array<{ dbId: string; refereeId: string | null }> = [];
   const stripWrites: Array<{ dbId: string; strip: number | null }> = [];
-  // Arbitres de la poule en base (lus par la journée : getAssignments, docs/adr/0072 §3)
+  // Arbitres de la poule en base (lus par la journée : getAssignments, docs/adr/0074 §3)
   const refereeWrites = new Map<string, string[]>();
 
   for (const a of input.pools ?? []) {
@@ -70,7 +70,7 @@ export function assignMatches(ctx: CommandContext, input: AssignMatchesInput) {
     if (!pool) throw new CommandError('pool_not_found', `Poule introuvable : ${a.poolId}`);
     let next: Pool = { ...pool };
     const split = isSplitPool(pool);
-    // Poule dédoublée (docs/adr/0072 §4) : pistes changées en bloc, même nombre ; un autre
+    // Poule dédoublée (docs/adr/0074 §4) : pistes changées en bloc, même nombre ; un autre
     // nombre change l'ordre des matchs : « Repréparer »
     if (a.strips !== undefined) {
       const width = split ? pool.strips!.length : 1;
@@ -81,7 +81,7 @@ export function assignMatches(ctx: CommandContext, input: AssignMatchesInput) {
       ) {
         throw new CommandError(
           'invalid_input',
-          `Poule ${pool.number} : ${width} piste(s) distincte(s) attendue(s) ; changer le nombre de pistes passe par « Repréparer » (docs/adr/0072)`
+          `Poule ${pool.number} : ${width} piste(s) distincte(s) attendue(s) ; changer le nombre de pistes passe par « Repréparer » (docs/adr/0074)`
         );
       }
       if (split) {
@@ -93,13 +93,13 @@ export function assignMatches(ctx: CommandContext, input: AssignMatchesInput) {
       if (split)
         throw new CommandError(
           'invalid_input',
-          `Poule ${pool.number} dédoublée : ses pistes se donnent par « strips » (docs/adr/0072)`
+          `Poule ${pool.number} dédoublée : ses pistes se donnent par « strips » (docs/adr/0074)`
         );
       next = { ...next, strip: a.strip ?? undefined };
     }
     if (a.refereeIds !== undefined) {
       const refs = a.refereeIds.map(refereeOf);
-      // Poule dédoublée : un arbitre par piste, sans assistant (docs/adr/0072 §5)
+      // Poule dédoublée : un arbitre par piste, sans assistant (docs/adr/0074 §5)
       if (
         split &&
         (refs.length > next.strips!.length || new Set(a.refereeIds).size !== refs.length)

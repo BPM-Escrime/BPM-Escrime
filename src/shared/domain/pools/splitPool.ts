@@ -1,23 +1,23 @@
 /**
- * BPM - Escrime - Poule dédoublée (#2714, docs/adr/0072) : une poule tirée sur N pistes à la
+ * BPM - Escrime - Poule dédoublée (#2714, docs/adr/0074) : une poule tirée sur N pistes à la
  * fois. Ordre en créneaux de N matchs sans tireur commun, le k-ième match sur la piste
  * `strips[k mod N]` (série k mod N), repos équilibré. Pur, déterministe, sans hasard.
  * Licensed under GPL-3.0
  */
 
-/** Pistes au plus par poule (formule et préparation, docs/adr/0072 §1) */
+/** Pistes au plus par poule (formule et préparation, docs/adr/0074 §1) */
 export const MAX_STRIPS_PER_POOL = 4;
 
 /** Pistes au plus pour une poule de n tireurs : N matchs en même temps demandent 2N tireurs */
 export const maxStripsForPool = (fencers: number): number =>
   Math.max(1, Math.min(MAX_STRIPS_PER_POOL, Math.floor(fencers / 2)));
 
-/** Nombre de pistes accepté pour une poule de n tireurs (docs/adr/0072 §1) */
+/** Nombre de pistes accepté pour une poule de n tireurs (docs/adr/0074 §1) */
 export const validStripCount = (strips: number, fencers: number): boolean =>
   Number.isInteger(strips) && strips >= 1 && strips <= maxStripsForPool(fencers);
 
 /**
- * Ordre d'une poule de n tireurs (positions 1…n) sur N pistes (docs/adr/0072 §2) : suite de
+ * Ordre d'une poule de n tireurs (positions 1…n) sur N pistes (docs/adr/0074 §2) : suite de
  * créneaux de N matchs sans tireur commun, chaque paire une fois ; seul le dernier créneau peut
  * être incomplet (⌊paires ÷ N⌋ créneaux pleins), sans tireur commun lui aussi. Dans un créneau, les matchs se choisissent :
  * d'abord ceux dont les tireurs n'ont pas tiré au créneau précédent, puis ceux dont les tireurs
@@ -127,7 +127,7 @@ function compare(a: number[], b: number[]): number {
   return 0;
 }
 
-/** Piste du k-ième match (k = 0, 1…) d'une poule sur `strips` (docs/adr/0072 §2) */
+/** Piste du k-ième match (k = 0, 1…) d'une poule sur `strips` (docs/adr/0074 §2) */
 export const stripOfBout = (k: number, strips: ReadonlyArray<number>): number | undefined =>
   strips.length > 0 ? strips[k % strips.length] : undefined;
 
@@ -140,7 +140,7 @@ interface PairLike {
 }
 
 /**
- * Matchs d'une poule remis dans l'ordre d'une poule sur N pistes (docs/adr/0072 §2) : positions
+ * Matchs d'une poule remis dans l'ordre d'une poule sur N pistes (docs/adr/0074 §2) : positions
  * = ordre des tireurs de la poule. Un match qui n'est pas une paire de la poule garde sa place
  * relative, à la suite.
  */
@@ -173,7 +173,7 @@ interface PoolLike<M> {
 }
 
 /**
- * Poule tirée sur `strips` (docs/adr/0072 §2-3) : deux pistes ou plus → ordre en créneaux, matchs
+ * Poule tirée sur `strips` (docs/adr/0074 §2-3) : deux pistes ou plus → ordre en créneaux, matchs
  * renumérotés, piste de chaque match (série k mod N), `strip` = première piste ; une piste →
  * poule ordinaire (ordre inchangé, pas de piste par match). Pistes distinctes et nombre valable
  * pour la taille : à la charge de l'appelant (`validStripCount`).
@@ -210,7 +210,7 @@ export function withPoolStrips<
 }
 
 /**
- * Autres pistes, même nombre (docs/adr/0072 §4) : l'ordre ne change pas, chaque match suit sa
+ * Autres pistes, même nombre (docs/adr/0074 §4) : l'ordre ne change pas, chaque match suit sa
  * série (k mod N) sur la nouvelle piste.
  */
 export function restripPool<
@@ -247,7 +247,7 @@ export const stripsLabel = (strips: ReadonlyArray<number>): string => {
 };
 
 /**
- * Pistes des poules de la préparation (docs/adr/0072 §1) : celles choisies par le DT (`strips` ;
+ * Pistes des poules de la préparation (docs/adr/0074 §1) : celles choisies par le DT (`strips` ;
  * une seule = poule ordinaire, retour à une piste) ; sinon `perPool` pistes de la formule
  * (au plus ⌊n ÷ 2⌋) consécutives, à partir de la piste choisie (`strip`) ou des premières libres
  * à partir de `stripStart`, poule après poule. undefined : poule ordinaire.
@@ -293,7 +293,7 @@ export function preparedPoolStrips(
 }
 
 /**
- * Pistes du tirage du moteur (docs/adr/0072 §1) : une piste par poule en boucle sur les
+ * Pistes du tirage du moteur (docs/adr/0074 §1) : une piste par poule en boucle sur les
  * `stripCount` pistes (aucune s'il n'y en a pas) ; `perPool` > 1 : pistes consécutives, poule
  * après poule, en boucle (au-delà quand il y en a moins que de pistes par poule) ; une poule trop
  * petite en prend moins (2 tireurs par piste).
@@ -320,7 +320,7 @@ export const isSplitPool = (pool: { strips?: ReadonlyArray<number> | null }): bo
   !!pool.strips && pool.strips.length > 1;
 
 /**
- * Arbitres d'une poule dédoublée (docs/adr/0072 §5) : `referees[i]` arbitre la série i (piste
+ * Arbitres d'une poule dédoublée (docs/adr/0074 §5) : `referees[i]` arbitre la série i (piste
  * `strips[i]`) ; chaque match prend l'arbitre de sa série s'il n'en avait pas ou portait l'ancien
  * arbitre de sa série ; un choix fait à la main sur un match reste. `changes` : matchs à
  * réécrire en base.

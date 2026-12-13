@@ -101,7 +101,7 @@ interface PoolPrepViewProps {
   arenaCount?: number;
   /** Première piste de l'intervalle (1 par défaut) */
   stripStart?: number;
-  /** Pistes par poule de la formule (poule dédoublée, docs/adr/0072 §1) ; 1 par défaut */
+  /** Pistes par poule de la formule (poule dédoublée, docs/adr/0074 §1) ; 1 par défaut */
   stripsPerPool?: number;
   /** Piste modifiée : appliquée immédiatement si la poule est déjà lancée (#1037) */
   onStripChange?: (poolId: string, strip: number | undefined) => void;
@@ -657,7 +657,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
     try {
       const out = await client.call('assignReferees', {
         competitionId,
-        // Pistes des poules dédoublées comprises : un créneau par piste (docs/adr/0072 §5)
+        // Pistes des poules dédoublées comprises : un créneau par piste (docs/adr/0074 §5)
         composition: poolComposition(prepStrips.launched()),
         dryRun: true,
       });
@@ -692,7 +692,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
     }
   };
 
-  // Pistes des poules, poules dédoublées (docs/adr/0072 §1)
+  // Pistes des poules, poules dédoublées (docs/adr/0074 §1)
   const prepStrips = usePrepStrips({
     pools,
     setPools,
@@ -832,7 +832,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
     return poolCount === 0
       ? onSkipPools?.()
       : onPoolsConfirm(
-          // Poules dédoublées : leurs pistes partent au moteur (composition `strips`, ADR-0072)
+          // Poules dédoublées : leurs pistes partent au moteur (composition `strips`, ADR-0074)
           prepStrips.launched(),
           poolPreparationOf({
             poolCount,
@@ -1449,7 +1449,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
         <PrepRefereeModal
           pool={refereeModalPool}
           competitionReferees={competitionReferees}
-          // Poule dédoublée : un arbitre par piste (docs/adr/0072 §5)
+          // Poule dédoublée : un arbitre par piste (docs/adr/0074 §5)
           maxRefereesPerPool={preparedStrips[refereeModalIndex]?.length ?? maxRefereesPerPool}
           strips={preparedStrips[refereeModalIndex]}
           refereeWarning={referee => refereeWarning(refereeModalPool, referee)}

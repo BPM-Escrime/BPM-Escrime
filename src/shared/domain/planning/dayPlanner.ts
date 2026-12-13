@@ -46,7 +46,7 @@ export interface PlannerEvent {
   pools?: boolean;
   /** Tailles des poules ; sinon réparties depuis `poolSize` */
   poolSizes?: number[];
-  /** Pistes de chaque poule tirée (poule dédoublée, docs/adr/0072), alignées sur `poolSizes` */
+  /** Pistes de chaque poule tirée (poule dédoublée, docs/adr/0074), alignées sur `poolSizes` */
   poolStrips?: number[];
   /** Pistes par poule avant le tirage (formule, `stripsPerPool`) ; défaut 1 */
   stripsPerPool?: number;
@@ -199,7 +199,7 @@ function roundsOf(e: PlannerEvent): Round[] {
           id: `${e.id}:pool:${i + 1}`,
           index: i + 1,
           matches: (s * (s - 1)) / 2,
-          // Poule dédoublée (docs/adr/0072 §6) : N pistes, au plus une par paire de tireurs
+          // Poule dédoublée (docs/adr/0074 §6) : N pistes, au plus une par paire de tireurs
           strips: Math.min(
             maxStripsForPool(s),
             Math.max(1, Math.floor(e.poolStrips?.[i] ?? e.stripsPerPool ?? 1))
@@ -389,7 +389,7 @@ export function planDay(input: PlannerInput): DayPlan {
         roundEnd = Math.max(roundEnd, f.end);
         continue;
       }
-      // Poule : ses pistes (une, ou N pour une poule dédoublée, docs/adr/0072 §6). Tableau : de 1
+      // Poule : ses pistes (une, ou N pour une poule dédoublée, docs/adr/0074 §6). Tableau : de 1
       // à N pistes, celui qui finit le plus tôt.
       const open = eligible.filter(n => Number.isFinite(stripReady(n, earliest, 1)));
       const minStrips = round.kind === 'pool' ? (p.strips ?? 1) : 1;
@@ -397,7 +397,7 @@ export function planDay(input: PlannerInput): DayPlan {
         round.kind === 'pool'
           ? minStrips
           : Math.max(1, Math.min(p.matches, open.length, st.e.tableauMaxStrips ?? Infinity));
-      // Poule dédoublée : pistes consécutives quand elles sont libres aussi tôt (ADR-0072 §6)
+      // Poule dédoublée : pistes consécutives quand elles sont libres aussi tôt (ADR-0074 §6)
       const pick = (n: number, d: number, from: number) => {
         const any = pickStrips(n, d, from);
         if (round.kind !== 'pool' || n < 2 || !any) return any;

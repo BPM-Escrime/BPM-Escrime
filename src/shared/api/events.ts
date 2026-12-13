@@ -158,7 +158,7 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
           number: z.number().int(),
           strip: z.number().int().nullable(),
           /**
-           * Poule dédoublée (docs/adr/0072 §3) : pistes dans l'ordre des séries ; champ
+           * Poule dédoublée (docs/adr/0074 §3) : pistes dans l'ordre des séries ; champ
            * facultatif, absent = [strip]. Piste du k-ième match : strips[k mod N]
            */
           strips: z.array(z.number().int()).optional(),

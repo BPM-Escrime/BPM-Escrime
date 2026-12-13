@@ -12,7 +12,7 @@ export interface PoolCompositionInput {
   poolId: string;
   number: number;
   strip?: number | null;
-  /** Poule dédoublée (docs/adr/0072 §1) : ses pistes, dans l'ordre des séries ; l'emporte sur `strip` */
+  /** Poule dédoublée (docs/adr/0074 §1) : ses pistes, dans l'ordre des séries ; l'emporte sur `strip` */
   strips?: number[] | null;
   fencerIds: string[];
   /** Ordre des matchs retenu (planPoolMatches, ordre classique des rapières…) */
@@ -83,7 +83,7 @@ export function composePools(
         updatedAt: options.now,
       } as Match);
     }
-    // Poule dédoublée (docs/adr/0072 §1-2) : pistes distinctes, 2 tireurs par piste ; ordre en
+    // Poule dédoublée (docs/adr/0074 §1-2) : pistes distinctes, 2 tireurs par piste ; ordre en
     // créneaux par la règle du domaine, quel que soit l'ordre reçu
     const given = input.strips ?? [];
     const strips = given.length > 1 ? given : null;

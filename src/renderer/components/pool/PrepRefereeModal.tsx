@@ -11,7 +11,7 @@ interface PrepRefereeModalProps {
   pool: Pool;
   competitionReferees: Referee[];
   maxRefereesPerPool: number;
-  /** Poule dédoublée : ses pistes, un arbitre par piste (docs/adr/0072 §5) */
+  /** Poule dédoublée : ses pistes, un arbitre par piste (docs/adr/0074 §5) */
   strips?: number[];
   /** Avertissement d'un arbitre sur la poule (neutralité, occupé ailleurs) : jamais bloquant */
   refereeWarning: (referee: Referee) => string | undefined;

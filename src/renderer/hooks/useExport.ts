@@ -56,7 +56,7 @@ export function buildStripQrs(
       if (pool.strip != null)
         assigned[pool.id] = {
           strip: pool.strip,
-          // Poule dédoublée : toutes ses pistes (docs/adr/0072 §7)
+          // Poule dédoublée : toutes ses pistes (docs/adr/0074 §7)
           ...(isSplitPool(pool) ? { strips: pool.strips!.map(strip => ({ strip })) } : {}),
         };
     }
@@ -75,7 +75,7 @@ export function buildStripQrs(
     out[poolId] = {
       strip,
       url: arenaUrl(strip),
-      // Poule dédoublée : un QR par piste (docs/adr/0072 §7)
+      // Poule dédoublée : un QR par piste (docs/adr/0074 §7)
       ...(pool && isSplitPool(pool)
         ? { strips: pool.strips!.map(n => ({ strip: n, url: arenaUrl(n) })) }
         : {}),

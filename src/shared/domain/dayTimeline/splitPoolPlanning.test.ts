@@ -1,5 +1,5 @@
 /**
- * Poule dédoublée dans le plan de la journée (#2714, docs/adr/0072 §6) : bloc sur N pistes,
+ * Poule dédoublée dans le plan de la journée (#2714, docs/adr/0074 §6) : bloc sur N pistes,
  * consécutives, durée ⌈matchs ÷ N⌉, N arbitres ; poule commencée ; heure prévue par série.
  */
 import { describe, expect, it } from 'vitest';
@@ -63,7 +63,7 @@ const cd44 = (over: Partial<PlannerInput['events'][number]> = {}): PlannerInput 
   strips: strips(6),
 });
 
-describe('planificateur : poule dédoublée (docs/adr/0072 §6)', () => {
+describe('planificateur : poule dédoublée (docs/adr/0074 §6)', () => {
   it('poule tirée sur 2 pistes : exactement 2 pistes consécutives, ⌈28 ÷ 2⌉ × durée unitaire', () => {
     const one = planDay(cd44()).blocks.find(b => b.id === 'cd44:pool:1')!;
     const two = planDay(cd44({ poolStrips: [2] })).blocks.find(b => b.id === 'cd44:pool:1')!;
@@ -119,7 +119,7 @@ describe('faits de la journée : poule dédoublée', () => {
   });
 });
 
-describe('heure prévue : le k-ième de sa série (ADR-0070 §1 amendée, ADR-0072 §6)', () => {
+describe('heure prévue : le k-ième de sa série (ADR-0070 §1 amendée, ADR-0074 §6)', () => {
   it('deux séries : rangs comptés par piste', () => {
     const t0 = NOW + 30 * MIN;
     const unit = 4 * MIN;

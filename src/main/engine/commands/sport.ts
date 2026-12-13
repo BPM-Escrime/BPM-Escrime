@@ -406,7 +406,7 @@ export function generatePools(
       throw new CommandError('not_enough_fencers', (e as Error).message);
     }
     const strips = resolveSetting(ctx, 'stripCount', { competitionId });
-    // Poule dédoublée (docs/adr/0072 §1) : N pistes consécutives par poule, poule après poule
+    // Poule dédoublée (docs/adr/0074 §1) : N pistes consécutives par poule, poule après poule
     pools = drawPoolStrips(
       pools,
       wavesRound ? 1 : stripsPerPoolOfRound(comp.settings, round),
@@ -416,7 +416,7 @@ export function generatePools(
   if (isWavesRound(comp.settings, round) && pools.some(isSplitPool)) {
     throw new CommandError(
       'invalid_composition',
-      'Composition refusée : une poule en vagues reste sur une piste (docs/adr/0072)'
+      'Composition refusée : une poule en vagues reste sur une piste (docs/adr/0074)'
     );
   }
   // Réglages enregistrés avec les poules (docs/adr/0066)
@@ -506,7 +506,7 @@ export function generatePools(
             poolId: p.id,
             number: p.number,
             strip: p.strip ?? null,
-            // Poule dédoublée (docs/adr/0072 §3) : champ facultatif ; absent = [strip]
+            // Poule dédoublée (docs/adr/0074 §3) : champ facultatif ; absent = [strip]
             ...(isSplitPool(p) ? { strips: [...p.strips!] } : {}),
             fencerIds: p.fencers.map(f => f.id),
             matches: p.matches.map(m => ({

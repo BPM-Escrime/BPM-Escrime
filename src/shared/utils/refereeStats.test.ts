@@ -135,7 +135,7 @@ describe('propagatePoolReferee (#977)', () => {
   });
 });
 
-describe('poolMatchesWithReferee – poule dédoublée (docs/adr/0072 §5)', () => {
+describe('poolMatchesWithReferee – poule dédoublée (docs/adr/0074 §5)', () => {
   it('repli sur l’arbitre de la série du match', () => {
     const ra = { id: 'ra' } as Referee;
     const rb = { id: 'rb' } as Referee;

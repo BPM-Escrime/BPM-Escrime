@@ -36,7 +36,7 @@ describe('usePoolStripChange', () => {
   });
 });
 
-describe('usePoolStripChange – poule dédoublée (docs/adr/0072 §4)', () => {
+describe('usePoolStripChange – poule dédoublée (docs/adr/0074 §4)', () => {
   const split = [
     {
       id: 'p1',

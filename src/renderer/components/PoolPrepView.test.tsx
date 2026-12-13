@@ -573,7 +573,7 @@ describe('PoolPrepView — arbitres de la préparation (docs/adr/0053)', () => {
     expect(sent.composition[0].number).toBe(1);
   });
 
-  it('poule dédoublée : pistes envoyées, un arbitre par piste dans l’ordre (docs/adr/0072 §5)', async () => {
+  it('poule dédoublée : pistes envoyées, un arbitre par piste dans l’ordre (docs/adr/0074 §5)', async () => {
     const call = vi.fn(async (..._args: unknown[]) => ({
       dryRun: true,
       assignments: [
@@ -905,7 +905,7 @@ describe('PoolPrepView — réglages envoyés au lancement (docs/adr/0066)', () 
   });
 });
 
-describe('PoolPrepView — poule dédoublée (docs/adr/0072 §1)', () => {
+describe('PoolPrepView — poule dédoublée (docs/adr/0074 §1)', () => {
   const eight = [1, 2, 3, 4, 5, 6, 7, 8].map(fencer);
   const render8 = (props: Record<string, unknown>) => {
     const onLaunch = vi.fn();

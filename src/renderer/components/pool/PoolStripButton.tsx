@@ -18,7 +18,7 @@ interface PoolStripButtonProps {
   poolNumber: number;
   /** Piste actuelle de la poule (undefined = automatique) */
   strip?: number | null;
-  /** Poule dédoublée : ses pistes ; le choix donne la première, les autres suivent (ADR-0072) */
+  /** Poule dédoublée : ses pistes ; le choix donne la première, les autres suivent (ADR-0074) */
   strips?: number[];
   /** Intervalle de pistes de la saisie distante */
   stripRange: { start: number; end: number };

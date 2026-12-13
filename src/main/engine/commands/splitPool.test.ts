@@ -1,5 +1,5 @@
 /**
- * Poule dédoublée par le moteur (#2714, docs/adr/0072), base SQLite réelle : tirage avec la
+ * Poule dédoublée par le moteur (#2714, docs/adr/0074), base SQLite réelle : tirage avec la
  * composition ou la formule, journal, piste de chaque match en base, autres pistes après le
  * tirage, arbitres un par piste (à la main, par assignMatches, par le moteur d'affectation),
  * lectures de la journée.
@@ -133,13 +133,13 @@ async function cd44() {
   return comp;
 }
 
-d('generatePools : poule dédoublée (docs/adr/0072 §1-3)', () => {
+d('generatePools : poule dédoublée (docs/adr/0074 §1-3)', () => {
   it('composition « strips » : ordre en créneaux, piste de chaque match en session et en base', async () => {
     const comp = await cd44();
     const [p] = sessionPools(comp.id);
     expect(p.strips).toEqual([4, 5]);
     expect(p.strip).toBe(4);
-    // Sortie de la commande : pistes de chaque poule (docs/adr/0072 §9)
+    // Sortie de la commande : pistes de chaque poule (docs/adr/0074 §9)
     expect((lastGenerate as { pools: { strips?: number[] }[] }).pools[0].strips).toEqual([4, 5]);
     const ordered = [...p.matches].sort((a, b) => a.number - b.number);
     expect(ordered).toHaveLength(28);
@@ -205,7 +205,7 @@ d('generatePools : poule dédoublée (docs/adr/0072 §1-3)', () => {
     expect(p.matches.filter(m => m.strip === 5).every(m => m.referee?.id === rb.id)).toBe(true);
   });
 
-  it('tour en vagues : poule dédoublée refusée au tirage (docs/adr/0072 §1)', async () => {
+  it('tour en vagues : poule dédoublée refusée au tirage (docs/adr/0074 §1)', async () => {
     const comp = setup(8, undefined, { boutOrder: 'waves', sizeMin: 4, sizeMax: 8 });
     generatePools(ctx, comp.id, { poolCount: 1 } as never);
     await expect(
@@ -228,7 +228,7 @@ d('generatePools : poule dédoublée (docs/adr/0072 §1-3)', () => {
   });
 });
 
-d('assignMatches : autres pistes, même nombre (docs/adr/0072 §4)', () => {
+d('assignMatches : autres pistes, même nombre (docs/adr/0074 §4)', () => {
   it('les matchs suivent leur série ; un autre nombre est refusé (« Repréparer »)', async () => {
     const comp = await cd44();
     const [p] = sessionPools(comp.id);
@@ -238,7 +238,7 @@ d('assignMatches : autres pistes, même nombre (docs/adr/0072 §4)', () => {
     });
     const [moved] = sessionPools(comp.id);
     expect(moved.strips).toEqual([7, 8]);
-    // Pas d'événement (docs/adr/0072 §4) : le dernier reste le tirage
+    // Pas d'événement (docs/adr/0074 §4) : le dernier reste le tirage
     const journal = readJournal(ctx, comp.id);
     expect(journal[journal.length - 1].type).toBe('PoolsGenerated');
     for (const m of moved.matches) {
@@ -283,7 +283,7 @@ d('assignMatches : autres pistes, même nombre (docs/adr/0072 §4)', () => {
   });
 });
 
-d('assignReferee : arbitre d’une piste (docs/adr/0072 §5)', () => {
+d('assignReferee : arbitre d’une piste (docs/adr/0074 §5)', () => {
   it('piste exigée ; arbitre de sa série ; même arbitre sur deux pistes refusé ; pas de trou', async () => {
     const comp = await cd44();
     const a = referee(comp.id, 'RA');
@@ -334,7 +334,7 @@ d('assignReferee : arbitre d’une piste (docs/adr/0072 §5)', () => {
   });
 });
 
-d('assignReferees : une poule dédoublée vaut N créneaux (ADR-0014 amendée, ADR-0072 §5)', () => {
+d('assignReferees : une poule dédoublée vaut N créneaux (ADR-0014 amendée, ADR-0074 §5)', () => {
   it('deux arbitres distincts, chacun sur sa piste', async () => {
     const comp = await cd44();
     referee(comp.id, 'RA');
@@ -397,7 +397,7 @@ d('assignReferees : une poule dédoublée vaut N créneaux (ADR-0014 amendée, A
   });
 });
 
-d('journée : pistes et arbitres d’une poule dédoublée (docs/adr/0072 §3)', () => {
+d('journée : pistes et arbitres d’une poule dédoublée (docs/adr/0074 §3)', () => {
   it('occupation des pistes 4 et 5 ; chaque arbitre sur sa piste', async () => {
     const day = db.eventDays.createDay({ name: 'Samedi', date: '2026-12-12', stripCount: 6 });
     const comp = setup(8);

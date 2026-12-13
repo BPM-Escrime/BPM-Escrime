@@ -308,7 +308,7 @@ function lockedTableauModeIssues(
 }
 
 /**
- * Pistes par poule d'un tour tiré (docs/adr/0072 §1, ADR-0041 S6 amendée le 2026-12-12) : figées
+ * Pistes par poule d'un tour tiré (docs/adr/0074 §1, ADR-0041 S6 amendée le 2026-12-12) : figées
  * une fois le tour tiré ; dédoubler une poule lancée passe par « Repréparer » (ADR-0066).
  */
 function lockedStripsIssues(
@@ -354,7 +354,7 @@ export function progressIssues(
           ...lockedTableauModeIssues(f, progress, stored),
           // Entrées directes et effectif cible d'une phase commencée (ADR-0048)
           ...lockedEntriesIssues(f, progress, stored),
-          // Pistes par poule d'un tour tiré (ADR-0072)
+          // Pistes par poule d'un tour tiré (ADR-0074)
           ...lockedStripsIssues(f, progress, stored),
         ]
       : [];

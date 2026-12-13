@@ -131,7 +131,7 @@ export function assignPoolReferees(
   const load = new Map<string, number>();
   for (const p of pools) {
     if (targets.includes(p)) continue;
-    // Poule dédoublée : chaque arbitre de piste compte une poule (docs/adr/0072 §5)
+    // Poule dédoublée : chaque arbitre de piste compte une poule (docs/adr/0074 §5)
     for (const r of p.referees ?? []) load.set(r.id, (load.get(r.id) ?? 0) + 1);
   }
   const rules = resolveRefereeing(comp.settings?.refereeing);
@@ -154,7 +154,7 @@ export function assignPoolReferees(
   const refOfMatches = (ms: Pool['matches']): Referee | undefined =>
     ms.map(m => result.assignments.get(m.id)).find((r): r is Referee => !!r);
   /**
-   * Arbitres trouvés pour une poule : un, ou un par piste d'une poule dédoublée (docs/adr/0072
+   * Arbitres trouvés pour une poule : un, ou un par piste d'une poule dédoublée (docs/adr/0074
    * §5), alignés sur les pistes, sans trou ni doublon (une piste sans arbitre arrête la liste)
    */
   const refsOfPool = (pool: Pool): Referee[] => {
@@ -357,7 +357,7 @@ export function assignPoolReferee(
   input: {
     poolNumber?: number;
     matchId?: string;
-    /** Poule dédoublée (docs/adr/0072 §5) : piste dont on choisit l'arbitre */
+    /** Poule dédoublée (docs/adr/0074 §5) : piste dont on choisit l'arbitre */
     strip?: number;
     refereeId: string | null;
     dryRun?: boolean;
@@ -372,7 +372,7 @@ export function assignPoolReferee(
   const pools = sessionPools(session);
   const pool = pools.find(p => p.number === input.poolNumber);
   if (!pool) throw new CommandError('pool_not_found', `Poule ${input.poolNumber} introuvable`);
-  // Poule dédoublée : un arbitre par piste, la piste est exigée (docs/adr/0072 §5)
+  // Poule dédoublée : un arbitre par piste, la piste est exigée (docs/adr/0074 §5)
   const split = isSplitPool(pool);
   const series = split ? pool.strips!.indexOf(input.strip ?? -1) : 0;
   if (split && series < 0)
@@ -418,7 +418,7 @@ export function assignPoolReferee(
   };
   if (input.dryRun) return out;
   // Poule dédoublée : l'arbitre de la piste change, les autres restent (liste alignée sur les
-  // pistes, sans trou : docs/adr/0072 §5)
+  // pistes, sans trou : docs/adr/0074 §5)
   const refs: Referee[] = split ? seriesReferees(pool, series, ref) : ref ? [ref] : [];
   const { pool: updated, changes } = withPoolReferees(pool, refs);
   const nextPools = pools.map(p => (p.id === pool.id ? updated : p));
@@ -436,7 +436,7 @@ export function assignPoolReferee(
 }
 
 /**
- * Arbitres d'une poule dédoublée après le choix de la piste `series` (docs/adr/0072 §5) : liste
+ * Arbitres d'une poule dédoublée après le choix de la piste `series` (docs/adr/0074 §5) : liste
  * alignée sur les pistes, sans trou ; choisir la piste i demande celles d'avant, retirer une piste
  * demande que les suivantes soient vides.
  */

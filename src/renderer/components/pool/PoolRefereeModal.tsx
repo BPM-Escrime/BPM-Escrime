@@ -26,7 +26,7 @@ interface PoolRefereeModalProps {
   onConfirm: () => void;
   /** Avertissement d'un arbitre (neutralité, occupé ailleurs) : affiché, jamais bloquant */
   refereeWarning?: (referee: Referee) => string | undefined;
-  /** Poule dédoublée : ses pistes, un arbitre par piste dans cet ordre (docs/adr/0072 §5) */
+  /** Poule dédoublée : ses pistes, un arbitre par piste dans cet ordre (docs/adr/0074 §5) */
   strips?: number[];
 }
 

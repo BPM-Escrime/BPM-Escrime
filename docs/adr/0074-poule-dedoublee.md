@@ -1,4 +1,4 @@
-# ADR-0072 — Poule dédoublée : une poule tirée sur N pistes à la fois, en séries parallèles, sans migration
+# ADR-0074 — Poule dédoublée : une poule tirée sur N pistes à la fois, en séries parallèles, sans migration
 
 - **Statut** : Proposée. Principes validés par le mainteneur le 2026-12-12 (réponses ci-dessous),
   avant le code ; acceptée au merge de la PR du lot 1 de #2714 (revue du mainteneur)
@@ -127,22 +127,22 @@ l'ADR-0053 et celui des phrases `assignMatches` de l'ADR-0014 et de l'ADR-0066 �
 rédigés et validés après la première revue `/adr-check`, le code étant déjà écrit.
 
 - [ADR-0014](0014-affectation-arbitres-moteur-unique.md) : « une poule valant un créneau » →
-  « une poule valant un créneau par piste (poule dédoublée : N créneaux, ADR-0072 §5) » ;
+  « une poule valant un créneau par piste (poule dédoublée : N créneaux, ADR-0074 §5) » ;
   `assignMatches` : « principal propagé aux matchs » → « poule dédoublée : un arbitre par piste,
   chacun propagé aux matchs de sa série » (§5).
 - [ADR-0053](0053-arbitres-preparation-des-poules.md) : `refereeIds` « au plus
   `maxRefereesPerPool` » → poule dédoublée : un arbitre par piste, au plus le nombre de pistes
   (§5).
 - [ADR-0041](0041-controles-structure-mode-expert.md) S6 : `stripsPerPool` d'un tour de poules
-  tiré verrouillé (ADR-0072 §1).
+  tiré verrouillé (ADR-0074 §1).
 - [ADR-0066](0066-preparation-poules-figee-au-lancement.md) §2 : « la **piste** d'une poule » →
-  « la ou les **pistes** d'une poule (même nombre, ADR-0072 §4) » ; arbitre : « principal propagé
+  « la ou les **pistes** d'une poule (même nombre, ADR-0074 §4) » ; arbitre : « principal propagé
   aux matchs » → « poule dédoublée : un arbitre par piste, chacun sur sa série » (§5).
 - [ADR-0067](0067-onglet-salle-etat-temporel-journee.md) §3 : « poule commencée jusqu'à
   maintenant + matchs restants × durée unitaire, sur sa piste » → « + ⌈matchs restants ÷ pistes
-  de la poule⌉ × durée unitaire, sur ses pistes (poule dédoublée, ADR-0072 §6) ».
+  de la poule⌉ × durée unitaire, sur ses pistes (poule dédoublée, ADR-0074 §6) ».
 - [ADR-0070](0070-heure-prevue-par-match.md) §1 (Proposée, en revue) : poule, « le k-ième » →
-  « le k-ième de sa série » (ADR-0072 §6).
+  « le k-ième de sa série » (ADR-0074 §6).
 
 ## Conséquences
 

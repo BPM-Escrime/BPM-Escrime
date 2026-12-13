@@ -151,7 +151,7 @@ export function propagatePoolReferee<M extends { id: string; referee?: Referee }
 
 /**
  * Matchs d'une poule, l'arbitre principal de la poule servant de repli (données antérieures à
- * #977) ; poule dédoublée : l'arbitre de la série du match (docs/adr/0072 §5)
+ * #977) ; poule dédoublée : l'arbitre de la série du match (docs/adr/0074 §5)
  */
 export function poolMatchesWithReferee(pool: {
   matches?: Match[];

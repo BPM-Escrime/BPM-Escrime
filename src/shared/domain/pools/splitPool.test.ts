@@ -1,5 +1,5 @@
 /**
- * Poule dédoublée (#2714, docs/adr/0072) : ordre en créneaux, piste de chaque match, arbitres
+ * Poule dédoublée (#2714, docs/adr/0074) : ordre en créneaux, piste de chaque match, arbitres
  * par série, pistes de la préparation.
  */
 import { describe, expect, it } from 'vitest';
@@ -51,7 +51,7 @@ function pool(size: number) {
   return out;
 }
 
-describe('pistes au plus (docs/adr/0072 §1)', () => {
+describe('pistes au plus (docs/adr/0074 §1)', () => {
   it('⌊n ÷ 2⌋, entre 1 et 4', () => {
     expect(maxStripsForPool(3)).toBe(1);
     expect(maxStripsForPool(4)).toBe(2);
@@ -64,7 +64,7 @@ describe('pistes au plus (docs/adr/0072 §1)', () => {
   });
 });
 
-describe('ordre en créneaux de N matchs sans tireur commun (docs/adr/0072 §2)', () => {
+describe('ordre en créneaux de N matchs sans tireur commun (docs/adr/0074 §2)', () => {
   // Jusqu'à 30 tireurs, taille maximale d'une poule du contrat : le repli glouton n'est jamais pris
   for (let n = 3; n <= 30; n++) {
     for (let strips = 1; strips <= maxStripsForPool(n); strips++) {
@@ -156,7 +156,7 @@ describe('poule tirée sur ses pistes', () => {
     expect(poolStripsOf(back)).toEqual([3]);
   });
 
-  it('restripPool : même ordre, chaque match suit sa série (docs/adr/0072 §4)', () => {
+  it('restripPool : même ordre, chaque match suit sa série (docs/adr/0074 §4)', () => {
     const p = withPoolStrips(pool(8), [4, 5]);
     const moved = restripPool(p, [7, 8]);
     expect(moved.matches.map(m => m.id)).toEqual(p.matches.map(m => m.id));
@@ -165,7 +165,7 @@ describe('poule tirée sur ses pistes', () => {
   });
 });
 
-describe('arbitres par série (docs/adr/0072 §5)', () => {
+describe('arbitres par série (docs/adr/0074 §5)', () => {
   const a = { id: 'ra' };
   const b = { id: 'rb' };
   const c = { id: 'rc' };
@@ -195,7 +195,7 @@ describe('arbitres par série (docs/adr/0072 §5)', () => {
   });
 });
 
-describe('pistes de la préparation (docs/adr/0072 §1)', () => {
+describe('pistes de la préparation (docs/adr/0074 §1)', () => {
   const f = (n: number) => Array.from({ length: n }, () => ({}));
 
   it('formule à 2 pistes : pistes consécutives, poule après poule, après les pistes choisies', () => {

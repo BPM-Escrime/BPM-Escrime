@@ -96,7 +96,7 @@ export function poolRefereeConflicts(
 
 /**
  * Poule avec ses arbitres (principal d'abord) ; le principal passe sur les matchs qui avaient
- * l'ancien principal ou aucun arbitre. Poule dédoublée (docs/adr/0072 §5) : un arbitre par piste,
+ * l'ancien principal ou aucun arbitre. Poule dédoublée (docs/adr/0074 §5) : un arbitre par piste,
  * chacun sur les matchs de sa série. `changes` : matchs à réécrire en base.
  */
 export function withPoolReferees(pool: Pool, referees: Referee[]) {
@@ -156,7 +156,7 @@ export function composedReferees(
   const next = pools.map(pool => {
     const ids = composition.find(c => c.poolId === pool.id)?.refereeIds ?? [];
     if (ids.length === 0) return pool;
-    // Poule dédoublée : un arbitre par piste, sans assistant (docs/adr/0072 §5)
+    // Poule dédoublée : un arbitre par piste, sans assistant (docs/adr/0074 §5)
     const cap = isSplitPool(pool) ? pool.strips!.length : max;
     if (new Set(ids).size !== ids.length || ids.length > cap) {
       throw new CommandError(

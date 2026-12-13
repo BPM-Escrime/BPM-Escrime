@@ -61,7 +61,7 @@ export class MatchRepo {
     const now = new Date().toISOString();
     const id = match.id || uuidv4();
     this.sql.run(
-      // strip : piste d'un match de poule dédoublée (docs/adr/0072 §3), null sinon
+      // strip : piste d'un match de poule dédoublée (docs/adr/0074 §3), null sinon
       `INSERT INTO matches (id, number, pool_id, fencer_a_id, fencer_b_id, max_score, status, strip, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
@@ -332,7 +332,7 @@ export class MatchRepo {
       poolId: row.pool_id as string,
       tableId: row.table_id as string,
       round: row.round as number,
-      // Piste du match (tableau ; poule dédoublée, docs/adr/0072 §3)
+      // Piste du match (tableau ; poule dédoublée, docs/adr/0074 §3)
       ...(row.strip != null ? { strip: row.strip as number } : {}),
       referee: row.referee_id
         ? (this.dm.getReferee(row.referee_id as string) ?? undefined)
@@ -550,7 +550,7 @@ export class MatchRepo {
       setClauses.push('referee_id = ?');
       params.push(updates.refereeId);
     }
-    // Piste d'un match de poule dédoublée (docs/adr/0072 §3-4) ; null : poule ordinaire
+    // Piste d'un match de poule dédoublée (docs/adr/0074 §3-4) ; null : poule ordinaire
     if (updates.strip !== undefined) {
       setClauses.push('strip = ?');
       params.push(updates.strip);

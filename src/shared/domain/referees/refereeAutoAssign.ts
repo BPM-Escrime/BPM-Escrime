@@ -2,7 +2,7 @@
  * BPM - Escrime - Affectation automatique des arbitres d'une épreuve (#1959)
  *
  * Construit les créneaux (une poule = un créneau par piste : un, ou N pour une poule dédoublée,
- * docs/adr/0072 §5 ; un match de tableau = un créneau, tour par tour) et résout chaque tour par
+ * docs/adr/0074 §5 ; un match de tableau = un créneau, tour par tour) et résout chaque tour par
  * appariement optimal (refereeMatching). Les matchs d'un créneau reçoivent son arbitre.
  * Licensed under GPL-3.0
  */

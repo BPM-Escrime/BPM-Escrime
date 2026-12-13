@@ -1,6 +1,6 @@
 /**
  * BPM - Escrime - Pistes des poules dans la préparation (#1501, #2714) : piste de chaque poule,
- * poule dédoublée (nombre de pistes, première piste, docs/adr/0072 §1), pistes en double
+ * poule dédoublée (nombre de pistes, première piste, docs/adr/0074 §1), pistes en double
  * signalées, pistes envoyées au lancement.
  * Licensed under GPL-3.0
  */
@@ -27,7 +27,7 @@ interface PrepStripsOptions {
   onStripChange?: (poolId: string, strip: number | undefined) => void;
 }
 
-/** Pistes des poules de la préparation, choix et lancement (docs/adr/0072 §1) */
+/** Pistes des poules de la préparation, choix et lancement (docs/adr/0074 §1) */
 export function usePrepStrips(o: PrepStripsOptions) {
   const { pools, setPools, frozen, stripStart } = o;
   // Poules dédoublées : pistes choisies, ou celles de la formule
@@ -65,7 +65,7 @@ export function usePrepStrips(o: PrepStripsOptions) {
       count > 1
         ? { strip: first, strips: consecutiveStrips(first!, count) }
         : { strip: first, strips: first ? [first] : [] };
-    // Arbitres : un par piste au plus (docs/adr/0072 §5)
+    // Arbitres : un par piste au plus (docs/adr/0074 §5)
     const keep = count > 1 ? count : o.maxRefereesPerPool;
     if ((pool.referees?.length ?? 0) > keep) patch.referees = pool.referees!.slice(0, keep);
     patchPool(index, patch);

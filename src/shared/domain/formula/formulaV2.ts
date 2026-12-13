@@ -119,7 +119,7 @@ export interface PoolRoundPhase extends PhaseEntrySettings {
   /** Ordre des matchs : FIE, libre, ou en vagues (réglage avancé, docs/adr/0043) */
   boutOrder: PoolBoutOrder;
   /**
-   * Pistes par poule (docs/adr/0072) : poule dédoublée sur N pistes à la fois, 1 à 4 ; absent : 1.
+   * Pistes par poule (docs/adr/0074) : poule dédoublée sur N pistes à la fois, 1 à 4 ; absent : 1.
    * Défaut du tour ; la préparation peut le changer poule par poule. Exclu avec l'ordre en vagues.
    */
   stripsPerPool?: number;
@@ -654,7 +654,7 @@ export function readableFormulaOf(
 }
 
 /**
- * Pistes par poule du tour `round` (1 = 1er), docs/adr/0072 : réglage du tour dans la formule ;
+ * Pistes par poule du tour `round` (1 = 1er), docs/adr/0074 : réglage du tour dans la formule ;
  * 1 sans formule ou sans réglage
  */
 export function stripsPerPoolOfRound(

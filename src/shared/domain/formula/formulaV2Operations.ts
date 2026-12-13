@@ -1052,7 +1052,7 @@ export function entryIssue(entry: unknown): string | null {
   return null;
 }
 
-/** Pistes par poule d'un tour (docs/adr/0072 §1) ; null : réglage valable */
+/** Pistes par poule d'un tour (docs/adr/0074 §1) ; null : réglage valable */
 export function stripsPerPoolIssue(p: PoolRoundPhase): string | null {
   const n = p.stripsPerPool;
   if (n === undefined || n === 1) return null;
@@ -1110,7 +1110,7 @@ function formulaIssues(
   pools.forEach((p, r) => {
     if (p.distribution !== undefined && !POOL_DISTRIBUTIONS.includes(p.distribution))
       out.push(remark('invalid_distribution', `pool-${r}`, `tour ${r + 1} : répartition inconnue`));
-    // Poule dédoublée (docs/adr/0072 §1) : 1 à 4 pistes, 2 tireurs par piste, pas en vagues
+    // Poule dédoublée (docs/adr/0074 §1) : 1 à 4 pistes, 2 tireurs par piste, pas en vagues
     const strips = stripsPerPoolIssue(p);
     if (strips)
       out.push(remark('invalid_strips_per_pool', `pool-${r}`, `tour ${r + 1} : ${strips}`));

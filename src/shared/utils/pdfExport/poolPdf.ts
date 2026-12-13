@@ -43,7 +43,7 @@ export interface PoolExportOptions {
   stripQrDataUrl?: string; // QR de stripQrUrl, généré par buildPoolExportHTML
   stripNumber?: number;
   /**
-   * Poule dédoublée (docs/adr/0072 §7) : chacune de ses pistes, avec l'URL arbitre de son arène
+   * Poule dédoublée (docs/adr/0074 §7) : chacune de ses pistes, avec l'URL arbitre de son arène
    * (saisie distante active) ; un QR par piste en tête
    */
   stripUrls?: Array<{ strip: number; url?: string }>;
@@ -323,7 +323,7 @@ export function generatePoolHTML(
     .join('');
 
   const matchIndexById = new Map(matches.map((m, i) => [m.id, i + 1]));
-  // Poule dédoublée : piste de chaque match (docs/adr/0072 §7)
+  // Poule dédoublée : piste de chaque match (docs/adr/0074 §7)
   const stripTag = (m: { strip?: number }) =>
     isSplitPool(pool) && m.strip != null
       ? `<span class="match-strip">${pdfT('strip', 'Piste')} ${m.strip}</span> `
@@ -384,7 +384,7 @@ export function generatePoolHTML(
       <div class="subtitle">${pdfT('pool_sheet', 'Grille de poule')} • ${pdfT('matches_played', '{{done}}/{{total}} matchs joués', { done: finishedCount, total: matches.length })}${refereeLabel ? ' &nbsp;' + refereeLabel : ''}</div>
     </div>
     ${
-      // Poule dédoublée : « Pistes 4-5 », un QR par piste (docs/adr/0072 §7)
+      // Poule dédoublée : « Pistes 4-5 », un QR par piste (docs/adr/0074 §7)
       options.stripQrList && options.stripQrList.length > 1
         ? `<div class="doc-header-strips" title="${pdfT('strips', 'Pistes')} ${stripsLabel(options.stripQrList.map(s => s.strip))}"><div class="doc-header-strips-label">${pdfT('strips', 'Pistes')} ${stripsLabel(options.stripQrList.map(s => s.strip))}</div>${options.stripQrList.map(s => `<div class="doc-header-strip-qr">${s.dataUrl ? `<img src="${s.dataUrl}" alt="QR" />` : ''}<span>${pdfT('strip', 'Piste')} ${s.strip}</span></div>`).join('')}</div>`
         : // Numéro de piste affiché dès qu'il est connu ; QR seulement si la saisie distante est active (#1653)
@@ -654,7 +654,7 @@ export async function buildPoolExportHTML(
     }
   }
 
-  // Poule dédoublée : un QR par piste (docs/adr/0072 §7)
+  // Poule dédoublée : un QR par piste (docs/adr/0074 §7)
   let stripQrList: Array<{ strip: number; dataUrl?: string }> | undefined;
   if (options.stripUrls && options.stripUrls.length > 1) {
     stripQrList = [];
@@ -700,7 +700,7 @@ export interface PoolStripQr {
   /** URL arbitre de la piste (absente hors saisie distante : seul le numéro est imprimé) */
   url?: string;
   strip: number;
-  /** Poule dédoublée : toutes ses pistes, chacune avec l'URL arbitre de son arène (ADR-0072) */
+  /** Poule dédoublée : toutes ses pistes, chacune avec l'URL arbitre de son arène (ADR-0074) */
   strips?: Array<{ strip: number; url?: string }>;
 }
 

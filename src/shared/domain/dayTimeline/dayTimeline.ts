@@ -57,7 +57,7 @@ export interface PoolFact {
   entered: number;
   total: number;
   strip: number | null;
-  /** Poule dédoublée (docs/adr/0072) : ses pistes, 2 au moins */
+  /** Poule dédoublée (docs/adr/0074) : ses pistes, 2 au moins */
   strips?: number[];
 }
 
@@ -85,7 +85,7 @@ export interface CompetitionFacts {
   pools: boolean;
   /** Taille de poule de la formule (`poolSizeMax`) ; défaut 7 */
   poolSize?: number;
-  /** Pistes par poule de la formule (`stripsPerPool`, docs/adr/0072) ; défaut 1 */
+  /** Pistes par poule de la formule (`stripsPerPool`, docs/adr/0074) ; défaut 1 */
   stripsPerPool?: number;
   poolMaxScore: number;
   /** La formule a un tableau */
@@ -136,7 +136,7 @@ function qualifiersOf(rounds: TableauRoundFact[]): number | undefined {
 export function plannerEventOf(c: CompetitionFacts, now: number): PlannerEvent {
   const sortedPools = [...c.poolFacts].sort((a, b) => a.number - b.number);
   const poolSizes = sortedPools.map(p => p.size);
-  // Pistes de chaque poule tirée (poule dédoublée, docs/adr/0072 §6)
+  // Pistes de chaque poule tirée (poule dédoublée, docs/adr/0074 §6)
   const poolStrips = sortedPools.map(p => stripsOfPool(p).length || 1);
   return {
     id: c.id,
@@ -178,7 +178,7 @@ export function fixedBlocksOf(
   sorted.forEach((p, i) => {
     const id = `${c.id}:pool:${i + 1}`;
     const strips = stripsOfPool(p);
-    // Poule dédoublée : ses N pistes à la fois (docs/adr/0072 §6, ADR-0067 §3 amendée)
+    // Poule dédoublée : ses N pistes à la fois (docs/adr/0074 §6, ADR-0067 §3 amendée)
     const width = Math.max(1, strips.length);
     if (p.total > 0 && p.entered >= p.total) fixed.push({ id, strips, start: past, end: past });
     else if (p.entered > 0)
@@ -496,7 +496,7 @@ export function isCompetitionDone(progress: {
 
 /** Réglages de formule lus par le planificateur (forme des réglages d'épreuve) */
 export interface FormulaSettingsLike {
-  /** Formule v2 : pistes par poule du 1er tour (docs/adr/0072) */
+  /** Formule v2 : pistes par poule du 1er tour (docs/adr/0074) */
   formula?: { phases: ReadonlyArray<{ kind: string; stripsPerPool?: number }> };
   poolRounds?: number;
   poolSizeMax?: number;

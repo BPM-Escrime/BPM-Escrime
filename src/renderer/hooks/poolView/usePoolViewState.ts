@@ -59,7 +59,7 @@ export function usePoolViewState(ctx: Ctx) {
 
   const { t } = useTranslation();
   const { showToast, showUndoToast } = useToast();
-  // Poule dédoublée : un arbitre par piste, dans l'ordre des pistes (docs/adr/0072 §5)
+  // Poule dédoublée : un arbitre par piste, dans l'ordre des pistes (docs/adr/0074 §5)
   const maxRefereesPerPool = isSplitPool(pool) ? pool.strips!.length : refereesSetting;
   // Paires de la vague en cours, repérées par tireurs (cellules de la matrice)
   const waveHighlightPairs = useMemo(() => {
