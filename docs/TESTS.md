@@ -120,10 +120,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 33 | 325 |
-| `src/main/` | 215 | 2000 |
+| `src/main/` | 215 | 2005 |
 | `src/renderer/services/` | 13 | 58 |
-| `src/renderer/hooks/` | 58 | 319 |
-| `src/renderer/components/` | 197 | 1281 |
+| `src/renderer/hooks/` | 59 | 320 |
+| `src/renderer/components/` | 197 | 1283 |
 | E2E Playwright (`e2e/`) | 28 | 68 |
 | `src/remote/` | 68 | 523 |
 | `src/renderer/api/` | 10 | 47 |
@@ -134,12 +134,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 6 | 28 |
-| `src/shared/domain/` | 120 | 1543 |
+| `src/shared/domain/` | 120 | 1558 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **878** | **7385** |
+| **Total** | **879** | **7408** |
 
-Unitaires : 850 fichiers, 7317 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 851 fichiers, 7340 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1620,7 +1620,7 @@ Unitaires : 850 fichiers, 7317 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - nouveau tirage différent du tirage initial
   - tireurs absents du classement précédent en fin
 - **mergeRoundRankings**
-  - dernier tour puis éliminés, sans cumul, éliminés marqués
+  - dernier tour puis éliminés, classements de clôture repris tels quels, éliminés marqués
   - conserve les ex-aequo des éliminés
 - **selectNextRoundFencers : ex aequo à la barre (docs/adr/0040)**
   - défaut : tous les ex aequo retenus, signalés
@@ -3857,7 +3857,7 @@ Unitaires : 850 fichiers, 7317 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/multiRound.test.ts</code> — 14 tests</summary>
+<summary><code>src/main/engine/commands/multiRound.test.ts</code> — 19 tests</summary>
 
 - tour clos : la préparation figée du tour s’efface (docs/adr/0066)
 - tour 2 : tireurs pointés, serpentin sur la place au tour 1, réglages du tour 2
@@ -3868,6 +3868,11 @@ Unitaires : 850 fichiers, 7317 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - arbitres du tour courant : poules du tour 2
 - 3e tour « cumulative » : serpentin sur le classement cumulé, pas sur le tour 2 seul
 - 3e tour « previous\_round » (défaut) : serpentin sur le tour 2 seul
+- cumul : classement général et entrée au tableau sur tous les tours, éliminés du tour 1 derrière
+- défaut : classement du tour 2 seul (comportement actuel)
+- classement final (export) : éliminés des poules dans l’ordre du cumul
+- rejeu (rebuildCompetitionState) : score faussé hors commande, classement cumulé recalculé
+- scission par rang après un tour 2 classé par cumul : les premiers du cumul
 - étape close : plus de préparation figée, tour suivant à préparer (docs/adr/0066)
 - tour suivant tiré par le moteur sur le rang d’entrée au tableau
 - plus de tableau après le tableau arrêté : les tours de poules terminent l’épreuve
@@ -7281,6 +7286,14 @@ Unitaires : 850 fichiers, 7317 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/hooks/usePoolManagementRanking.test.tsx</code> — 1 test</summary>
+
+- **usePoolManagement – classement de clôture par cumul (#2735)**
+  - classement général et classement d’un tour consulté : formule et tours d’avant transmis
+
+</details>
+
+<details>
 <summary><code>src/renderer/hooks/usePoolStripChange.test.ts</code> — 4 tests</summary>
 
 - **usePoolStripChange**
@@ -8006,12 +8019,14 @@ Unitaires : 850 fichiers, 7317 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/PoolRankingView.test.tsx</code> — 2 tests</summary>
+<summary><code>src/renderer/components/PoolRankingView.test.tsx</code> — 3 tests</summary>
 
 - **PoolRankingView – exclusions (#1440)**
   - carton noir → rang « - » + icône ; exclusion simple → DNF
 - **PoolRankingView – indice**
   - un seul signe : +18, +0, -21 (rejeu des Titans, « ++18 » affiché)
+- **PoolRankingView – « Recalculer » sur tous les tours (#2735)**
+  - classement général fourni par computeRanking (cumul, éliminés des tours précédents)
 
 </details>
 
@@ -9205,12 +9220,13 @@ Unitaires : 850 fichiers, 7317 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/formula/FormulaEditor.test.tsx</code> — 36 tests</summary>
+<summary><code>src/renderer/components/formula/FormulaEditor.test.tsx</code> — 37 tests</summary>
 
 - **FormulaEditor (formule v2)**
   - frise : appel, poules, tableau, classement ; pas de « + Classement »
   - simulation : effectif modifiable
   - « ＋ » insère un tour ; le tour 2 se règle seul (touches, répartition)
+  - classement du tour 2 par cumul : réglé sur le tour 2, retiré par « tour seul » (#2735)
   - retirer le tableau rend le « ＋ » de fin de frise
   - dernier tour avant le tableau (épée) : qualification complète (#2013 R1)
   - tableau arrêté à N : un tour de poules s’ajoute après le tableau (ADR-0037)
@@ -12636,7 +12652,7 @@ Unitaires : 850 fichiers, 7317 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/formula/formulaStructure.test.ts</code> — 64 tests</summary>
+<summary><code>src/shared/domain/formula/formulaStructure.test.ts</code> — 67 tests</summary>
 
 - **remarques situées (ADR-0041)**
   - formule par défaut : aucune remarque
@@ -12715,6 +12731,10 @@ Unitaires : 850 fichiers, 7317 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - réglages avancés : ex aequo, cumul, ordre libre, barème à zones
   - formule rendue par les opérations (aucun expert par défaut)
   - briques proposées : le niveau simple retire Tour Quest et scission
+- **S6 : le classement de clôture d’un tour clos ne change plus (ADR-0041 amendée le 2026-12-12, #2735)**
+  - dernier tour, tableau tiré : verrouillé
+  - tour clos (closePoolRound) : verrouillé dès la clôture
+  - tour en cours, non clos : modifiable ; « round » vaut l’absence de réglage
 
 </details>
 
@@ -12803,7 +12823,7 @@ Unitaires : 850 fichiers, 7317 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/formula/formulaV2Operations.test.ts</code> — 22 tests</summary>
+<summary><code>src/shared/domain/formula/formulaV2Operations.test.ts</code> — 23 tests</summary>
 
 - **frise sur la formule v2 (ADR-0036)**
   - mêmes briques autorisées que la frise de l’écran
@@ -12824,6 +12844,7 @@ Unitaires : 850 fichiers, 7317 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - opérations entre deux formules : aller et retour
   - entrée en équipes et répartition par niveau : aller et retour (docs/adr/0043)
   - entrée ou répartition invalide : remarque bloquante sur la formule
+  - classement de clôture par cumul : aller et retour, « round » et null retirent, invalide refusé (#2735)
   - filtres du classement final : aller et retour, ordre canonique, vide = retiré (docs/adr/0043, F4d)
   - tieBreakByVictory : posé, retiré par null ou false, aller et retour (docs/adr/0043, F4e)
   - tieBreakByVictory : une valeur qui n’est pas un booléen est refusée
@@ -13336,13 +13357,25 @@ Unitaires : 850 fichiers, 7317 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/pools/roundSeeding.test.ts</code> — 4 tests</summary>
+<summary><code>src/shared/domain/pools/roundSeeding.test.ts</code> — 14 tests</summary>
 
 - **répartition du tour suivant (Q4, ADR-0036)**
   - cumul des tours : victoires et touches additionnées
   - défaut : classement du tour terminé
   - cumul choisi sur le tour suivant, qualifiés du tour terminé
   - sans formule enregistrée : comportement historique
+- **classement de clôture d’un tour par cumul des tours (#2735, ADR-0036)**
+  - défaut : tour seul, puis éliminés du tour précédent (comportement actuel)
+  - cumul : tireurs du tour classés sur tous les tours, éliminés du tour 1 derrière
+  - tour clos, pas encore tiré (poules en cours vides) : même classement
+  - premier tour : sans effet ; sans formule : tour seul
+  - coupe vers le tour suivant : cumul si le tour est classé par cumul
+- **classement par cumul : règles et cas limites (#2735, ADR-0036)**
+  - Sabre Laser : points Quest, puis indice, puis touches données (pas de V/M)
+  - égalité parfaite sur le cumul : même rang
+  - entrée directe au tour 2 (ADR-0048) : ne cumule que les tours joués
+  - trois tours, tour 2 classé par cumul : ses éliminés rangés sur le cumul, derrière le tour 3
+  - répartition par cumul du tour suivant seule : coupe sur le cumul, clôture sur le tour seul
 
 </details>
 
@@ -14145,7 +14178,7 @@ Unitaires : 850 fichiers, 7317 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/tableau/tableauStage.test.ts</code> — 14 tests</summary>
+<summary><code>src/shared/domain/tableau/tableauStage.test.ts</code> — 15 tests</summary>
 
 - **tableau arrêté à N (ADR-0037)**
   - seuls les tours où il reste plus de N tireurs se jouent
@@ -14164,7 +14197,8 @@ Unitaires : 850 fichiers, 7317 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - autres tours, ou sans étape close : classement du dernier tour
 - **répartition du tour à tirer : cumul des tours (Q4, ADR-0036)**
   - tour à tirer « cumulative » : classement cumulé de tous les tours joués
-  - « previous\_round » (défaut), ou sans formule : classement du dernier tour seul
+  - « previous\_round », tour 2 classé par cumul : classement de clôture cumulé (#2735)
+  - « previous\_round » (défaut), ou sans formule : classement du dernier tour seul (tour non classé par cumul)
   - le réglage lu est celui du tour à tirer, pas celui du tour terminé
 - **classement final avant le tour suivant (restants renumérotés)**
   - restants rangés depuis 1 même si le classement reçu est celui d’avant le tableau
