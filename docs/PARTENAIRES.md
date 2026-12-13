@@ -35,13 +35,14 @@ avec :
 
 1. le nom de la structure, son niveau (club, comité départemental, ligue) et sa ville ;
 2. l'adresse de son site ;
-3. son logo : SVG, ou PNG sur fond transparent d'au moins 400 px de large ;
+3. son logo : SVG, ou PNG d'au moins 400 px de large ;
 4. l'accord d'un dirigeant pour afficher le nom et le logo.
 
 ## Logos
 
 Fichiers dans `docs/partenaires/` : PNG de 100 px de haut, moins de 30 Ko, nommés d'après la
-structure (`nec-escrime.png`). La même hauteur pour tous garde la rangée alignée.
+structure (`nec-escrime.png`). La même hauteur pour tous garde la rangée alignée. Fond opaque
+(blanc ou couleur du logo) : le logo reste lisible en thème clair comme en thème sombre.
 
 ## Se retirer
 
