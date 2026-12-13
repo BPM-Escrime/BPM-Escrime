@@ -19,6 +19,7 @@ import {
 import { CommandError, type CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
 import { drawDone } from './fencers';
+import { refreshClosingRanking } from './rankingRefresh';
 import {
   assertFormulaNotWorse,
   assertFormulaV2,
@@ -485,6 +486,8 @@ export function updateCompetitionSettings(
     if (Object.keys(patch).length) {
       ctx.remote?.settingsChanged(comp.id, patch as Partial<CompetitionSettings>);
     }
+    // Classement de clôture d'un tour changé : classement général recalculé (#2737)
+    if (update.settings) refreshClosingRanking(ctx, comp, update.settings);
   }
   return { dryRun: !!input.dryRun, competitionId: comp.id, changed };
 }

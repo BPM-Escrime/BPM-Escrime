@@ -429,6 +429,41 @@ d('classement de clôture du tour 2 par cumul des tours (#2735, ADR-0036)', () =
     expect(overall.slice(0, 6)).toEqual(lastOnly);
   });
 
+  it('réglage changé dans la formule, tour 2 joué : classement général recalculé (#2737)', async () => {
+    const { comp, lastOnly, cumulative } = await twoPlayed();
+    const order = db.getFencersByCompetition(comp.id).map(x => x.id);
+    const ids = () =>
+      [...(session(comp.id).overallRanking as PoolRanking[])]
+        .sort((a, b) => a.rank - b.rank || order.indexOf(a.fencer.id) - order.indexOf(b.fencer.id))
+        .map(r => r.fencer.id);
+    expect(ids().slice(0, 6)).toEqual(lastOnly);
+    const setRanking = (ranking: string | null, dryRun = false) =>
+      call('updateCompetitionFormula', {
+        competitionId: comp.id,
+        operations: [{ op: 'setPhase', phase: 'pool-1', settings: { ranking } }],
+        dryRun,
+      });
+    // Simulation : rien d'écrit
+    await setRanking('cumulative', true);
+    expect(ids().slice(0, 6)).toEqual(lastOnly);
+    await setRanking('cumulative');
+    expect(ids().slice(0, 6)).toEqual(cumulative);
+    expect(ids()).toHaveLength(12);
+    // Retour au tour seul
+    await setRanking(null);
+    expect(ids().slice(0, 6)).toEqual(lastOnly);
+  });
+
+  it('autre réglage de la formule : classement de la session inchangé (#2737)', async () => {
+    const { comp } = await twoPlayed();
+    const before = JSON.stringify(session(comp.id).overallRanking);
+    await call('updateCompetitionFormula', {
+      competitionId: comp.id,
+      operations: [{ op: 'setPhase', phase: 'pool-1', settings: { timerSeconds: 200 } }],
+    });
+    expect(JSON.stringify(session(comp.id).overallRanking)).toBe(before);
+  });
+
   it('classement final (export) : éliminés des poules dans l’ordre du cumul', async () => {
     const { comp, cumulative } = await twoPlayed('cumulative');
     const final = resultsData(ctx, comp.id).finalRanking.map(r => r.fencer.id);
