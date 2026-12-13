@@ -59,19 +59,34 @@ describe('countSectionPages', () => {
 });
 
 describe('exportBookPDF', () => {
-  it('avec comptage : numéros de page au sommaire (2 pages de garde + sommaire)', async () => {
+  it('avec comptage : sommaire sur la page de garde, sections à partir de la page 2', async () => {
     setPreload({
       countHtmlPages: vi
         .fn()
         .mockResolvedValueOnce({ success: true, pages: 2 })
+        .mockResolvedValueOnce({ success: true, pages: 1 })
         .mockResolvedValueOnce({ success: true, pages: 1 }),
     });
     await exportBookPDF(input());
     const html = savePDF.mock.calls[0][0];
     expect(html).toContain('Poules');
+    expect(html).toContain('Page 2');
+    expect(html).toContain('Page 4');
+    expect(savePDF.mock.calls[0][1]).toBe('dossier.pdf');
+  });
+
+  it('sommaire long : page de garde de 2 pages comptée, numéros décalés', async () => {
+    setPreload({
+      countHtmlPages: vi
+        .fn()
+        .mockResolvedValueOnce({ success: true, pages: 2 })
+        .mockResolvedValueOnce({ success: true, pages: 1 })
+        .mockResolvedValueOnce({ success: true, pages: 2 }),
+    });
+    await exportBookPDF(input());
+    const html = savePDF.mock.calls[0][0];
     expect(html).toContain('Page 3');
     expect(html).toContain('Page 5');
-    expect(savePDF.mock.calls[0][1]).toBe('dossier.pdf');
   });
 
   it('sans comptage : sommaire sans numéros, PDF produit quand même', async () => {

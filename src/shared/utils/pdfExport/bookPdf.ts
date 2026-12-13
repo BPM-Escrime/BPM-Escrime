@@ -6,11 +6,13 @@
 
 import { defaultPlatform } from '../../platform/platforms';
 import { savePDF, pdfT } from './core';
-import { orderBookSections, type BookSectionKind } from './bookToc';
-import { assembleBookHTML, type BookItem } from './bookAssembly';
+import { orderBookSections, type BookCoverLine, type BookSectionKind } from './bookToc';
+import { assembleBookHTML, bookPartsForCount, type BookItem } from './bookAssembly';
 
 export {
   assembleBookHTML,
+  bookFrontHTML,
+  bookPartsForCount,
   extractBodyContent,
   extractStyleContent,
   type BookAssembly,
@@ -25,6 +27,8 @@ export interface BookInput {
   bookTitle: string;
   filename: string;
   logo?: string;
+  /** Date, lieu, organisateur et horaires, sur la page de garde */
+  cover?: BookCoverLine[];
 }
 
 /**
@@ -48,13 +52,17 @@ export async function countSectionPages(sections: string[]): Promise<number[] | 
 }
 
 export async function exportBookPDF(input: BookInput): Promise<void> {
-  const { sectionOrder, competitionTitle, bookTitle, filename, logo } = input;
+  const { sectionOrder, competitionTitle, bookTitle, filename, logo, cover } = input;
   const chosen = orderBookSections(input.items, sectionOrder);
   if (chosen.length === 0) throw new Error(pdfT('no_data', 'Aucune donnée à exporter'));
 
   // Sommaire avec numéros de page réels (#1325) : pages de chaque section comptées par un rendu,
-  // puis page de garde (1) + sommaire (1) en tête ; repli sur un sommaire sans numéros.
-  const pageCounts = await countSectionPages(chosen.map(i => i.html));
-  const combined = assembleBookHTML({ chosen, competitionTitle, bookTitle, logo, pageCounts });
+  // puis la page de garde, sommaire compris, comptée elle aussi ; repli sans numéros.
+  // Chaque partie comptée avec les styles du dossier entier : mêmes pages qu'une fois assemblée
+  const book = { chosen, competitionTitle, bookTitle, logo, cover };
+  const parts = bookPartsForCount(book);
+  const pageCounts = await countSectionPages(parts.sections);
+  const front = pageCounts ? await countSectionPages([parts.front]) : undefined;
+  const combined = assembleBookHTML({ ...book, pageCounts, frontPages: front?.[0] });
   await savePDF(combined, filename);
 }

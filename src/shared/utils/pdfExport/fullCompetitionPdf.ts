@@ -18,6 +18,7 @@ import {
   fullCompetitionBookTitle,
   type FullCompetitionExportData,
 } from './fullCompetitionBook';
+import { bookCoverLines } from './bookCover';
 
 export {
   fullCompetitionBookItems,
@@ -37,6 +38,7 @@ export async function exportFullCompetitionPDF(data: FullCompetitionExportData):
     bookTitle: fullCompetitionBookTitle(competitionTitle),
     filename: exportFileName([fileLabel.fullExport(), competitionTitle], 'pdf'),
     logo,
+    cover: bookCoverLines(data.coverInfo),
   });
 }
 
