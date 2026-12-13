@@ -16,6 +16,7 @@ import {
   restripPool,
   seriesRefereeOf,
   stripOfBout,
+  stripsFromMatches,
   stripsLabel,
   validStripCount,
   withPoolStrips,
@@ -232,5 +233,28 @@ describe('pistes de la préparation (docs/adr/0074 §1)', () => {
     expect(stripsLabel([4, 5])).toBe('4-5');
     expect(stripsLabel([4, 6])).toBe('4, 6');
     expect(stripsLabel([4])).toBe('4');
+  });
+});
+
+describe('pistes déduites des matchs (docs/adr/0074 §8)', () => {
+  it('pistes distinctes, ordre des numéros de match', () => {
+    const m = [
+      { number: 3, strip: 4 },
+      { number: 1, strip: 5 },
+      { number: 2, strip: 4 },
+      { number: 4, strip: 5 },
+    ];
+    expect(stripsFromMatches(m)).toEqual([5, 4]);
+  });
+
+  it('poule ordinaire ou sans piste : aucune', () => {
+    expect(
+      stripsFromMatches([
+        { number: 1, strip: 3 },
+        { number: 2, strip: 3 },
+      ])
+    ).toEqual([]);
+    expect(stripsFromMatches([{ number: 1 }, { number: 2, strip: null }])).toEqual([]);
+    expect(stripsFromMatches([])).toEqual([]);
   });
 });

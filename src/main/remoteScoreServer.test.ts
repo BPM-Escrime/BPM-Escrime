@@ -448,6 +448,61 @@ describe('RemoteScoreServer', () => {
       expect(JSON.stringify(body)).not.toContain('SECRET');
     });
 
+    it('poule ordinaire : ni piste par match ni pistes de poule', () => {
+      (server as any).sessionMatches = (server as any).sessionMatches.map((m: any) => ({
+        ...m,
+        strip: 3,
+      }));
+      const res = makeRes();
+      findHandler('get', '/api/arenas/:arenaId/pool-order')(
+        makeReq({ params: { arenaId: '1' } }),
+        res,
+        vi.fn()
+      );
+      const body = res.json.mock.calls[0][0];
+      expect(body.strips).toBeUndefined();
+      expect(body.matches.every((m: any) => !('strip' in m))).toBe(true);
+    });
+
+    it('poule dédoublée : piste de chaque match et pistes de la poule (docs/adr/0074 §8)', () => {
+      (server as any).sessionMatches = (server as any).sessionMatches.map((m: any) => ({
+        ...m,
+        strip: m.number === 1 ? 5 : 4,
+      }));
+      const res = makeRes();
+      findHandler('get', '/api/arenas/:arenaId/pool-order')(
+        makeReq({ params: { arenaId: '1' } }),
+        res,
+        vi.fn()
+      );
+      const body = res.json.mock.calls[0][0];
+      expect(body.strips).toEqual([5, 4]);
+      expect(body.matches.map((m: any) => m.strip)).toEqual([5, 4]);
+    });
+
+    it('pool-data : pistes de la poule dédoublée, rien pour une poule ordinaire', () => {
+      (server as any).poolFencersCache.set('p1', [fA, fB]);
+      (server as any).poolSignaturesCache.set('p1', new Map());
+      const call = () => {
+        const res = makeRes();
+        findHandler('get', '/api/arenas/:arenaId/pool-data')(
+          makeReq({ params: { arenaId: '1' } }),
+          res,
+          vi.fn()
+        );
+        return res.json.mock.calls[0][0];
+      };
+      const ordinary = call();
+      expect(ordinary.strips).toBeUndefined();
+      (server as any).sessionMatches = (server as any).sessionMatches.map((m: any) => ({
+        ...m,
+        strip: m.number === 1 ? 4 : 5,
+      }));
+      const split = call();
+      expect(split.strips).toEqual([4, 5]);
+      expect(split.matches.map((m: any) => m.strip)).toEqual([4, 5]);
+    });
+
     it("la liste tablette porte l'arbitre de la poule quand le match n'en a pas", () => {
       mockDb.getSessionState.mockReturnValue({
         pools: [

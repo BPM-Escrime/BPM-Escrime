@@ -5,6 +5,7 @@
  */
 import type { RemoteSession } from '../../shared/types/remote';
 import { allConsolationBrackets, allTableauMatches } from '../../shared/domain/ranking/splitGroups';
+import { seriesRefereeOf } from '../../shared/domain/pools/splitPool';
 
 export interface ResolvedReferee {
   id: string;
@@ -23,6 +24,8 @@ interface RefLike {
 export interface StateEntry {
   id?: string;
   referees?: unknown;
+  /** Pistes d'une poule dédoublée (docs/adr/0074 §3) */
+  strips?: unknown;
   referee?: RefLike;
   refereeId?: string | null;
   matches?: unknown;
@@ -72,16 +75,25 @@ export function resolveReferee(
   return ref ? { id: ref.id, name: ref.name } : null;
 }
 
-/** Arbitre(s) assigné(s) à la poule (session_state), pour pré-remplir la tablette (#908). */
+/**
+ * Arbitre(s) assigné(s) à la poule (session_state), pour pré-remplir la tablette (#908).
+ * Poule dédoublée et `strip` donné : l'arbitre de la série de cette piste seul (docs/adr/0074 §5).
+ */
 export function resolvePoolReferee(
   ctx: RefereeResolverContext,
-  poolId?: string | null
+  poolId?: string | null,
+  strip?: number | null
 ): ResolvedReferee | null {
   const session = ctx.getSession();
   if (!poolId || !session) return null;
   try {
     const state = ctx.getSessionState(session.competitionId) as SessionStateLike | null;
     const pool = asList<StateEntry>(state?.pools).find(p => p?.id === poolId);
+    const strips = asList<number>(pool?.strips);
+    if (strips.length > 1 && strip != null) {
+      const ref = seriesRefereeOf({ strips, referees: refsOf(pool) }, { strip });
+      return ref ? joinReferees(ctx, [ref]) : null;
+    }
     const refs = refsOf(pool);
     return refs.length === 0 ? null : joinReferees(ctx, refs);
   } catch {

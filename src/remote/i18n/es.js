@@ -353,6 +353,8 @@
   'pool.to_play': 'Por disputar',
   'pool.done': 'Terminados',
   'pool.no_matches': 'Ningún combate en esta poule.',
+  'pool.strips': 'Pistas',
+  'pool.match_strip': 'P{{n}}',
   'pool.network_error': 'Error de red.',
   /* kiosk */
   'kiosk.pools': 'Poules',

@@ -20,6 +20,7 @@ import { MatchStatus, Weapon, type Match, type Score } from '../../../shared/typ
 import type { SessionMatch } from './context';
 import type { RegistrationRouteContext } from './registrationRoutes';
 import { baseArenaId } from '../arenaSlots';
+import { stripsFromMatches } from '../../../shared/domain/pools/splitPool';
 import { getSharedMainWindow } from '../../mainWindowRef';
 import { logger, LogCategory, toError } from '../../../shared/services/logger';
 import { notifyScreen } from '../remoteActivity';
@@ -126,12 +127,16 @@ export function registerPoolRoutes(ctx: PoolRouteContext): void {
       const keepForfeitPoints =
         !!ctx.session && ctx.db.getCompetition(ctx.session.competitionId)?.weapon === Weapon.LASER;
 
+      // Poule dédoublée (docs/adr/0074 §8) : pistes déduites de celles des matchs, `strip` par match
+      const strips = stripsFromMatches(matches);
+
       res.json({
         poolId,
         poolName,
         arenaId,
         fencers,
         matches,
+        ...(strips.length > 1 ? { strips } : {}),
         isComplete,
         signatures,
         keepForfeitPoints,
@@ -165,6 +170,9 @@ export function registerPoolRoutes(ctx: PoolRouteContext): void {
         f ? [String(f.lastName ?? '').toUpperCase(), f.firstName].filter(Boolean).join(' ') : '—';
       const scoreValue = (sc: unknown) =>
         typeof sc === 'object' ? ((sc as { value?: number } | null)?.value ?? null) : (sc ?? null);
+      // Poule dédoublée (docs/adr/0074 §8) : piste de chaque match, rien de plus pour une poule ordinaire
+      const strips = stripsFromMatches(source);
+      const split = strips.length > 1;
       const matches = [...source]
         .sort((a, b) => (a.number || 0) - (b.number || 0))
         .map((m, i: number) => {
@@ -172,6 +180,7 @@ export function registerPoolRoutes(ctx: PoolRouteContext): void {
           const current = arena?.currentMatch?.id === m.id && !finished;
           return {
             order: m.number || i + 1,
+            ...(split && typeof m.strip === 'number' ? { strip: m.strip } : {}),
             fencerA: fencerName(m.fencerA),
             fencerB: fencerName(m.fencerB),
             scoreA: finished ? scoreValue(m.scoreA) : null,
@@ -186,7 +195,7 @@ export function registerPoolRoutes(ctx: PoolRouteContext): void {
         return allPools.find(p => p.id === poolId)?.name ?? 'Poule';
       })();
 
-      res.json({ poolName, matches });
+      res.json({ poolName, matches, ...(split ? { strips } : {}) });
     } catch (err) {
       logger.error(LogCategory.NETWORK, '[RemoteScoreServer] Erreur pool-order:', toError(err));
       res.status(500).json({ error: 'internal' });

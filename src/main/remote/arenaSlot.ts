@@ -8,6 +8,8 @@ import type { ArenaMatch } from '../../shared/types/remote';
 import { MatchStatus, type Fencer, type Match } from '../../shared/types';
 import type { ArenaQueueContext } from './arenaQueue';
 import type { SessionMatch, SessionScore } from './types';
+import { baseArenaId } from './arenaSlots';
+import { arenaSeries, isSplitSessionPool } from './splitPoolArenas';
 
 /** Résultat confirmé : scores, vainqueur, tireur sorti (abandon, exclusion) */
 export interface ArenaSlotResult {
@@ -26,6 +28,8 @@ export interface ArenaSlotBout {
 export interface ArenaSlot {
   /** Poule de la piste ; absent : matchs de tableau */
   poolId?: string;
+  /** Poule dédoublée : piste de la série jouée sur l'arène (docs/adr/0074 §8) */
+  strip?: number;
   participants: Fencer[];
   bouts: ArenaSlotBout[];
 }
@@ -41,6 +45,8 @@ type SlotContext = Pick<
   | 'poolFencersCache'
   | 'arenaMatchQueue'
   | 'arenaHomePoolId'
+  | 'poolMatchArenaOverrides'
+  | 'isMatchPlayable'
 >;
 
 const valueOf = (s: SessionScore): number =>
@@ -121,9 +127,12 @@ export function getArenaSlot(ctx: SlotContext, arenaId: string): ArenaSlot | nul
       return id === homePoolId && m.fencerA && m.fencerB && ctx.isInActiveWave(m);
     });
     if (matches.length === 0) return null;
-    const ordered = ctx.applySmartMatchOrder(
-      matches as unknown as Match[]
-    ) as unknown as SessionMatch[];
+    // Poule dédoublée : la série de l'arène, dans l'ordre des numéros (docs/adr/0074 §8)
+    const split = isSplitSessionPool(ctx, homePoolId);
+    const base = baseArenaId(arenaId);
+    const ordered = split
+      ? arenaSeries(ctx, arenaId, homePoolId).filter(m => m.fencerA && m.fencerB)
+      : (ctx.applySmartMatchOrder(matches as unknown as Match[]) as unknown as SessionMatch[]);
     const bouts = ordered.map(m => {
       const live = current?.id === m.id ? current : null;
       const result = live
@@ -138,7 +147,13 @@ export function getArenaSlot(ctx: SlotContext, arenaId: string): ArenaSlot | nul
         for (const f of [m.fencerA, m.fencerB]) if (f && !seen.has(f.id)) seen.set(f.id, f);
       participants = [...seen.values()];
     }
-    return { poolId: homePoolId, participants, bouts };
+    const strip = split ? Number(base.replace(/^arena/, '')) : NaN;
+    return {
+      poolId: homePoolId,
+      ...(Number.isInteger(strip) ? { strip } : {}),
+      participants,
+      bouts,
+    };
   }
 
   const queue = ctx.arenaMatchQueue.get(arenaId) ?? [];

@@ -339,6 +339,8 @@
   'pool.to_play': '待賽',
   'pool.done': '已完成',
   'pool.no_matches': '此小組沒有比賽。',
+  'pool.strips': '場地',
+  'pool.match_strip': '場{{n}}',
   'pool.network_error': '網絡錯誤。',
   /* kiosk */
   'kiosk.pools': '小組賽',

@@ -15,6 +15,7 @@ import type {
 import type { BlackCardRecord } from '../types';
 import type { PoolRouteContext } from './poolRoutes';
 import { baseArenaId, matchesTakenBySiblings } from '../arenaSlots';
+import { stripsFromMatches } from '../../../shared/domain/pools/splitPool';
 import { getSharedMainWindow } from '../../mainWindowRef';
 import { logger, LogCategory, toError } from '../../../shared/services/logger';
 import { recordRemoteEvent } from '../remoteEvents';
@@ -48,7 +49,10 @@ export interface MatchRouteContext extends PoolRouteContext {
   claimArenaSlot(arenaId: string, deviceKey: string, current?: string): string;
   isMatchPlayable(match: Match | ArenaMatch): boolean;
   isPendingMatch(match: ArenaMatch): boolean;
-  resolvePoolReferee(poolId?: string | null): { id: string; name: string } | null;
+  resolvePoolReferee(
+    poolId?: string | null,
+    strip?: number | null
+  ): { id: string; name: string } | null;
   restorableStatus(status: FencerStatus | undefined): FencerStatus;
   logDiag(message: string): void;
   updateMatchScore(matchId: string, update: RemoteScoreUpdate): Promise<void>;
@@ -107,6 +111,13 @@ export function registerMatchRoutes(ctx: MatchRouteContext): void {
       for (const currentPoolId of candidatePools) {
         if (!arena || ctx.sessionMatches.length === 0) break;
         const taken = matchesTakenBySiblings(ctx.arenas, arenaId, id => ctx.isArenaMatchOpened(id));
+        // Poule dédoublée : la série de la piste seule, dans l'ordre des numéros (docs/adr/0074 §8)
+        const split =
+          stripsFromMatches(
+            ctx.sessionMatches.filter(
+              m => !m.isTableau && (m.poolId || m.pool?.id) === currentPoolId
+            )
+          ).length > 0;
         const rawPoolMatches = ctx.sessionMatches
           .filter(m => {
             const matchPoolId = m.poolId || m.pool?.id || `pool-${m.poolNumber || m.number}`;
@@ -116,6 +127,7 @@ export function registerMatchRoutes(ctx: MatchRouteContext): void {
             // Match réassigné sur une autre piste : plus dans la liste de celle-ci (#1037)
             const override = ctx.poolMatchArenaOverrides.get(m.id);
             if (override && override !== baseArenaId(arenaId)) return false;
+            if (split && !override && `arena${m.strip}` !== baseArenaId(arenaId)) return false;
             // Match déjà chargé sur une autre sous-piste de la piste (rapières, #1118)
             if (taken.has(m.id)) return false;
             const scoreUpdate = ctx.sessionMatchScores.get(m.id);
@@ -129,13 +141,19 @@ export function registerMatchRoutes(ctx: MatchRouteContext): void {
             return scoreUpdate ? { ...m, ...scoreUpdate } : m;
           });
         // Arbitre affiché sur la tablette : celui du match, sinon celui/ceux de la poule (#908)
-        const poolReferee = ctx.resolvePoolReferee(currentPoolId);
-        const poolMatches = ctx
-          .applySmartMatchOrder(rawPoolMatches.map(asDomainMatch))
-          .map((m: Match & { refereeId?: string }) => {
-            const referee = ctx.resolveReferee(m.refereeId ?? m.referee?.id) ?? poolReferee;
-            return referee ? { ...m, referee } : m;
-          });
+        const poolReferee = split ? null : ctx.resolvePoolReferee(currentPoolId);
+        const domainMatches = rawPoolMatches.map(asDomainMatch);
+        const poolMatches = (
+          split
+            ? domainMatches.sort((a, b) => (a.number ?? 0) - (b.number ?? 0))
+            : ctx.applySmartMatchOrder(domainMatches)
+        ).map((m: Match & { refereeId?: string }) => {
+          const referee =
+            ctx.resolveReferee(m.refereeId ?? m.referee?.id) ??
+            poolReferee ??
+            (split ? ctx.resolvePoolReferee(currentPoolId, m.strip) : null);
+          return referee ? { ...m, referee } : m;
+        });
         // Matchs d'autres poules réassignés sur cette piste : en tête de liste (#1037)
         const cur = arena.currentMatch;
         const guests = [

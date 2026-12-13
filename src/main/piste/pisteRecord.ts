@@ -70,7 +70,13 @@ export function buildPisteRecord(input: PisteRecordInput): PisteRecord {
       : 'Tableau';
   const shown = !pool && input.matchCode ? `${label} · ${input.matchCode}` : label;
   return {
-    slotId: pisteSlotId(competitionId, pool ? `pool:${slot.poolId}` : `de:${input.arenaId}`),
+    slotId: pisteSlotId(
+      competitionId,
+      // Poule dédoublée : un créneau par série, `pool:<poule>:<piste>` (docs/adr/0074 §8)
+      pool
+        ? `pool:${slot.poolId}${slot.strip !== undefined ? `:${slot.strip}` : ''}`
+        : `de:${input.arenaId}`
+    ),
     phaseType: pool ? 'pool' : 'DE',
     label: shown,
     ...(activeBout !== undefined ? { activeBout } : {}),

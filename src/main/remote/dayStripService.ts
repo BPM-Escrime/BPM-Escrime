@@ -71,7 +71,14 @@ export function createDayStripService(ctx: DayStripServiceContext): DayStripServ
     if (typeof dayId !== 'string' || typeof key !== 'string') return false;
     const n = Number(strip);
     if (!Number.isInteger(n) || n < 1 || n > stripCountOf(dayId)) return false;
-    const ok = assignStrip(n, key, db.stripRules.getStripRules(dayId)[n], eventsOf(dayId), coords);
+    const ok = assignStrip(
+      n,
+      key,
+      db.stripRules.getStripRules(dayId)[n],
+      eventsOf(dayId),
+      coords,
+      stripCountOf(dayId)
+    );
     if (ok) logger.info(LogCategory.NETWORK, `Journée ${dayId} : piste ${n} affectée (${key})`);
     return ok;
   };

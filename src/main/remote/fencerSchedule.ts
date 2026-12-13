@@ -5,6 +5,7 @@
  * Fonction pure : le serveur lui passe les matchs de session et les arènes.
  * Licensed under GPL-3.0
  */
+import { stripsFromMatches } from '../../shared/domain/pools/splitPool';
 
 interface MinimalFencer {
   id: string;
@@ -29,6 +30,8 @@ export interface ScheduleMatchInput {
   round?: number;
   /** Piste assignée au match de tableau. */
   arena?: number | null;
+  /** Piste du match : celle de sa série dans une poule dédoublée (docs/adr/0074 §8) */
+  strip?: number | null;
 }
 
 export interface ScheduleArenaInput {
@@ -89,6 +92,16 @@ export function buildFencerSchedule(
         null)
       : null;
   const isCurrent = (m: ScheduleMatchInput) => arenas.some(a => a.currentMatchId === m.id);
+  // Poule dédoublée : la piste de chaque match (sa série), pas celle de la poule
+  const splitPools = new Set(
+    [...new Set(matches.filter(m => !m.isTableau).map(poolOf))].filter(
+      p => p && stripsFromMatches(matches.filter(m => !m.isTableau && poolOf(m) === p)).length > 0
+    )
+  );
+  const arenaForPoolMatch = (m: ScheduleMatchInput) =>
+    splitPools.has(poolOf(m))
+      ? (arenas.find(a => a.currentMatchId === m.id)?.number ?? m.strip ?? arenaForPool(poolOf(m)))
+      : arenaForPool(poolOf(m));
 
   const arenaForTableau = (m: ScheduleMatchInput) =>
     arenas.find(a => a.currentMatchId === m.id)?.number ?? m.arena ?? null;
@@ -110,7 +123,7 @@ export function buildFencerSchedule(
         opponentScore: theirs,
         status: finished ? 'finished' : isCurrent(m) ? 'current' : 'pending',
         victory: finished && my !== null && theirs !== null ? my > theirs : null,
-        arena: tableau ? arenaForTableau(m) : arenaForPool(poolOf(m)),
+        arena: tableau ? arenaForTableau(m) : arenaForPoolMatch(m),
         phase: tableau ? 'tableau' : 'pool',
         round: tableau ? (m.round ?? null) : null,
       } as FencerScheduleEntry;
@@ -139,6 +152,8 @@ export function buildFencerSchedule(
         m =>
           !m.isTableau &&
           poolOf(m) === pool &&
+          // Poule dédoublée : seuls les matchs de sa série passent avant (docs/adr/0074 §8)
+          (!splitPools.has(pool) || m.strip === nextInput?.strip) &&
           m.status !== 'finished' &&
           (m.number ?? 0) < next.order &&
           m.id !== next.matchId

@@ -11,6 +11,16 @@ import type { RemoteScoreServer } from '../remoteScoreServer';
 import { logger, LogCategory } from '../../shared/services/logger';
 import { forcedPoolArena } from './stripHandover';
 import { nextFreeStrip } from '../../shared/domain/planning/stripPlan';
+import {
+  arenaSeries,
+  isSplitSessionPool,
+  loadNextSplitBout,
+  loadSplitPools,
+  nextSplitBout,
+  seriesReferee,
+  splitPoolArenaIds,
+  toSeriesArenaMatch,
+} from './splitPoolArenas';
 
 type S = RemoteScoreServer;
 
@@ -37,6 +47,7 @@ export interface ArenaQueueContext {
   readonly poolFencersCache: S['poolFencersCache'];
   readonly poolMatchArenaOverrides: S['poolMatchArenaOverrides'];
   readonly resolveDeMatchReferee: S['resolveDeMatchReferee'];
+  readonly resolvePoolReferee: S['resolvePoolReferee'];
   readonly resolveReferee: S['resolveReferee'];
   readonly session: S['session'];
   readonly stripPlan: S['stripPlan'];
@@ -56,7 +67,19 @@ export function peekNextMatch(ctx: ArenaQueueContext, arenaId: string): ArenaMat
   const guest = ctx.guestQueue(arenaId).find(m => m.id !== currentMatchId);
   if (guest) return guest;
 
-  if (currentPoolId && ctx.sessionMatches.length > 0) {
+  // Poule dédoublée : série de la piste ; une arène en attente garde son match à venir (ADR-0074 §8)
+  if (currentPoolId && isSplitSessionPool(ctx, currentPoolId)) {
+    const next = nextSplitBout(ctx, arenaId, currentPoolId, currentMatchId);
+    const upcoming =
+      next.kind === 'match'
+        ? next.match
+        : next.kind === 'waiting'
+          ? arenaSeries(ctx, arenaId, currentPoolId).find(
+              m => m.id !== currentMatchId && m.status !== MatchStatus.FINISHED
+            )
+          : undefined;
+    if (upcoming) return toSeriesArenaMatch(upcoming, currentPoolId, seriesReferee(ctx, upcoming));
+  } else if (currentPoolId && ctx.sessionMatches.length > 0) {
     const rawPoolMatches = ctx.sessionMatches
       .filter((m: SessionMatch) => {
         const matchPoolId = m.poolId || m.pool?.id || `pool-${m.poolNumber || m.number}`;
@@ -155,8 +178,14 @@ export function loadNextMatch(ctx: ArenaQueueContext, arenaId: string): void {
     return;
   }
 
+  // Poule dédoublée : match suivant de la série de la piste, ou attente (docs/adr/0074 §8)
+  if (currentPoolId && isSplitSessionPool(ctx, currentPoolId)) {
+    if (loadNextSplitBout(ctx, arenaId, currentPoolId, currentMatchId) !== 'done') return;
+    completedPoolId = poolCompletedInDb(ctx, currentPoolId);
+  }
+
   // Chercher le prochain match dans le même pool (ordre smart = même ordre que l'affichage)
-  if (currentPoolId) {
+  if (currentPoolId && !isSplitSessionPool(ctx, currentPoolId)) {
     const rawPoolMatches = ctx.sessionMatches
       .filter(m => {
         const matchPoolId = m.poolId || m.pool?.id || `pool-${m.poolNumber || m.number}`;
@@ -224,18 +253,7 @@ export function loadNextMatch(ctx: ArenaQueueContext, arenaId: string): void {
     );
 
     // Vérifier si la poule est entièrement terminée (tous matchs FINISHED en DB)
-    if (!ctx.isTrainingMode)
-      try {
-        const allPoolMatches = ctx.db.getMatchesByPool(currentPoolId);
-        if (
-          allPoolMatches.length > 0 &&
-          allPoolMatches.every(m => m.status === MatchStatus.FINISHED)
-        ) {
-          completedPoolId = currentPoolId;
-        }
-      } catch (e) {
-        logger.warn(LogCategory.NETWORK, '[RemoteScoreServer] pool completion check failed:', e);
-      }
+    completedPoolId = poolCompletedInDb(ctx, currentPoolId);
   }
 
   // Vérifier la file d'attente DE avant de marquer l'arène comme vide.
@@ -264,10 +282,23 @@ export function loadNextMatch(ctx: ArenaQueueContext, arenaId: string): void {
     currentMatch: null,
     status: 'idle',
     startTime: null,
+    ...(arena.waiting ? { waiting: false } : {}),
     ...(completedPoolId ? { poolComplete: true, completedPoolId } : {}),
   });
   ctx.persistArenaState(arenaId);
   logger.info(LogCategory.NETWORK, `[RemoteScoreServer] Arène ${arenaId} marquée comme vide`);
+}
+
+/** Poule entièrement terminée en base (tous ses matchs FINISHED) : son id, sinon null */
+function poolCompletedInDb(ctx: ArenaQueueContext, poolId: string): string | null {
+  if (ctx.isTrainingMode) return null;
+  try {
+    const all = ctx.db.getMatchesByPool(poolId);
+    return all.length > 0 && all.every(m => m.status === MatchStatus.FINISHED) ? poolId : null;
+  } catch (e) {
+    logger.warn(LogCategory.NETWORK, '[RemoteScoreServer] pool completion check failed:', e);
+    return null;
+  }
 }
 
 export function updateMatchArena(
@@ -444,7 +475,18 @@ export function assignPools(
   const sorted = [...poolsData].sort((a, b) => (a.poolNumber ?? 0) - (b.poolNumber ?? 0));
   const target = new Map<string, string>();
   const used = new Set<number>();
+  // Poule dédoublée (docs/adr/0074 §8) : une arène par série, pistes déduites de ses matchs
+  const splitTargets = new Map<string, string[]>();
   for (const p of sorted) {
+    if (!isSplitSessionPool(ctx, p.poolId)) continue;
+    const ids = splitPoolArenaIds(ctx, p.poolId).filter(id => ctx.arenas.has(id));
+    splitTargets.set(p.poolId, ids);
+    for (const id of ids) used.add(Number(id.replace(/^arena/, '')));
+  }
+  const isTarget = (poolId: string, arenaId: string): boolean =>
+    splitTargets.get(poolId)?.includes(arenaId) ?? target.get(poolId) === arenaId;
+  for (const p of sorted) {
+    if (splitTargets.has(p.poolId)) continue;
     // Poule déplacée vers une piste libérée d'une journée (#1878) : sa piste prime
     const forced = forcedPoolArena(ctx, p.poolId);
     if (forced && ctx.arenas.has(forced)) {
@@ -459,7 +501,7 @@ export function assignPools(
     }
   }
   for (const p of sorted) {
-    if (target.has(p.poolId)) continue;
+    if (target.has(p.poolId) || splitTargets.has(p.poolId)) continue;
     // Dans l'intervalle de l'épreuve seulement : sinon la poule attend une piste (#1878)
     const free = nextFreeStrip(ctx.stripPlan, used, ctx.arenaCount);
     if (free === null) break;
@@ -474,7 +516,7 @@ export function assignPools(
       m =>
         !m.poolId ||
         ctx.isGuestMatch(arenaId, m) ||
-        (poolIds.has(m.poolId) && target.get(m.poolId) === arenaId)
+        (poolIds.has(m.poolId) && isTarget(m.poolId, arenaId))
     );
     if (keptQueue.length !== queue.length) ctx.arenaMatchQueue.set(arenaId, keptQueue);
 
@@ -482,10 +524,10 @@ export function assignPools(
     const currentPool = current ? ctx.arenaHomePoolId(arena) : arena.activePoolId;
     if (!currentPool) continue;
     // Sous-piste (#1118, #2300) : poule de sa piste
-    if (poolIds.has(currentPool) && target.get(currentPool) === slots.baseArenaId(arenaId))
-      continue;
+    if (poolIds.has(currentPool) && isTarget(currentPool, slots.baseArenaId(arenaId))) continue;
     if (current?.status === 'in_progress') continue; // jamais interrompre un match en cours
     arena.activePoolId = undefined;
+    if (arena.waiting) arena.waiting = false;
     if (current) {
       const next = keptQueue[0];
       if (next) {
@@ -501,7 +543,9 @@ export function assignPools(
   }
 
   // 4. Charger chaque poule sur sa piste (ou en file si la piste est occupée)
+  loadSplitPools(ctx, splitTargets);
   for (const p of sorted) {
+    if (splitTargets.has(p.poolId)) continue;
     const arenaId = target.get(p.poolId);
     const arena = arenaId ? ctx.arenas.get(arenaId) : undefined;
     if (!arenaId || !arena) continue;
@@ -736,6 +780,7 @@ export const ARENA_QUEUE_CONTEXT_KEYS = {
     'loadNextMatch',
     'persistArenaState',
     'resolveDeMatchReferee',
+    'resolvePoolReferee',
     'resolveReferee',
     'updateArena',
   ],

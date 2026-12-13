@@ -349,6 +349,8 @@
   'pool.to_play': 'To play',
   'pool.done': 'Finished',
   'pool.no_matches': 'No matches in this pool.',
+  'pool.strips': 'Pistes',
+  'pool.match_strip': 'P{{n}}',
   'pool.network_error': 'Network error.',
   /* kiosk */
   'kiosk.pools': 'Pools',

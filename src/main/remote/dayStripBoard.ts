@@ -15,6 +15,7 @@ import type {
 } from '../../shared/types/eventDay';
 import { DEFAULT_STRIP_RULE, sortCandidates, stripAllows } from '../../shared/utils/stripRules';
 import type { WaitingWork } from './stripHandover';
+import { stripsForMovedPool } from '../../shared/domain/pools/splitPoolQueue';
 
 /** Serveur distant d'une épreuve, vu par la journée */
 export interface DayStripServer {
@@ -23,7 +24,8 @@ export interface DayStripServer {
   /** La piste peut recevoir du travail de l'épreuve (hors pistes indisponibles de son plan) */
   canHostStrip(strip: number): boolean;
   getWaitingWork(): WaitingWork[];
-  moveWorkToArena(work: WaitingWork, strip: number): boolean;
+  /** Poule dédoublée (docs/adr/0074 §8) : ses N pistes, dans l'ordre des séries */
+  moveWorkToArena(work: WaitingWork, strip: number | number[]): boolean;
   /** Arènes de la séance : piste, statut, match chargé (onglet Salle, docs/adr/0067) */
   getArenas(): Array<Omit<DayLiveArena, 'competitionId'>>;
 }
@@ -125,20 +127,31 @@ export function buildStripBoard(
 
 /**
  * Affecte une piste libre au travail désigné par `key`. Refus si la piste est occupée, si le
- * travail n'attend plus, ou si la réservation de la piste l'interdit.
+ * travail n'attend plus, ou si la réservation de la piste l'interdit. Poule dédoublée : la piste
+ * choisie et N − 1 autres pistes libres de la journée (`stripCount`, docs/adr/0074 §8).
  */
 export function assignStrip(
   strip: number,
   key: string,
   rule: StripRule | undefined,
   events: DayEvent[],
-  coords: TableauCoords
+  coords: TableauCoords,
+  stripCount = strip
 ): boolean {
   if (!Number.isInteger(strip) || strip < 1 || ownerOf(events, strip)) return false;
   const target = candidatesOf(events, coords).find(c => c.key === key);
   if (!target || !stripAllows(rule ?? DEFAULT_STRIP_RULE, target)) return false;
-  if (!target.event.server.canHostStrip(strip)) return false;
-  return target.event.server.moveWorkToArena(target.work, strip);
+  const server = target.event.server;
+  if (!server.canHostStrip(strip)) return false;
+  const n = target.work.kind === 'pool' ? (target.work.strips ?? 1) : 1;
+  if (n <= 1) return server.moveWorkToArena(target.work, strip);
+  const strips = stripsForMovedPool(
+    strip,
+    n,
+    stripCount,
+    s => !ownerOf(events, s) && server.canHostStrip(s)
+  );
+  return !!strips && server.moveWorkToArena(target.work, strips);
 }
 
 /**
@@ -158,7 +171,7 @@ export function autoAssignStrips(
     if (s.competitionId) continue;
     const pick = s.candidates.find(c => !used.has(c.key));
     if (!pick) continue;
-    if (assignStrip(s.strip, pick.key, s.rule, events, coords)) {
+    if (assignStrip(s.strip, pick.key, s.rule, events, coords, stripCount)) {
       used.add(pick.key);
       done.push({ strip: s.strip, key: pick.key });
     }

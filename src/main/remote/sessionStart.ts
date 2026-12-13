@@ -10,6 +10,9 @@ import type { RendererMatch, SessionMatch } from './types';
 import type { RemoteScoreServer } from '../remoteScoreServer';
 import { logger, LogCategory } from '../../shared/services/logger';
 import { nextFreeStrip } from '../../shared/domain/planning/stripPlan';
+import { stripsFromMatches } from '../../shared/domain/pools/splitPool';
+import { nextSeriesBout, seriesBouts } from '../../shared/domain/pools/splitPoolQueue';
+import { toSeriesArenaMatch } from './splitPoolArenas';
 
 type S = RemoteScoreServer;
 
@@ -25,6 +28,7 @@ export interface SessionStartContext {
   readonly notifyKioskData: S['notifyKioskData'];
   readonly poolFencersCache: S['poolFencersCache'];
   readonly poolSignaturesCache: S['poolSignaturesCache'];
+  readonly resolveReferee: S['resolveReferee'];
   session: S['session'];
   sessionBlackCardEnabled: S['sessionBlackCardEnabled'];
   sessionCardAnnounce: S['sessionCardAnnounce'];
@@ -111,7 +115,9 @@ export async function startSession(
     const s = Number(m.__poolFencers ? m.strip : NaN);
     if (m.poolId && Number.isInteger(s) && s > 0 && s <= 20) poolStripMap.set(m.poolId, s);
   }
-  const maxPoolStrip = Math.max(0, ...poolStripMap.values());
+  // Poule dédoublée (docs/adr/0074 §8) : ses pistes se déduisent de celles de ses matchs
+  const splitStrips = splitStripsByPool(matchesFromRenderer ?? []);
+  const maxPoolStrip = Math.max(0, ...poolStripMap.values(), ...[...splitStrips.values()].flat());
   if (maxPoolStrip > strips) {
     logger.info(
       LogCategory.NETWORK,
@@ -270,8 +276,13 @@ export async function startSession(
 
   // Piste cible par poule : pool.strip si défini, sinon première piste libre (ordre des poules)
   const poolArenaMap = new Map<string, number>();
-  const usedStrips = new Set(poolStripMap.values());
+  const usedStrips = new Set([...poolStripMap.values(), ...[...splitStrips.values()].flat()]);
   for (const [poolId] of sortedPoolEntries) {
+    const split = splitStrips.get(poolId);
+    if (split) {
+      poolArenaMap.set(poolId, split[0]);
+      continue;
+    }
     const assigned = poolStripMap.get(poolId);
     if (assigned) {
       poolArenaMap.set(poolId, assigned);
@@ -287,6 +298,11 @@ export async function startSession(
   ctx.sessionPoolArenas = poolArenaMap;
 
   for (const [poolId, poolMatches] of sortedPoolEntries) {
+    const split = splitStrips.get(poolId);
+    if (split) {
+      startSplitPool(ctx, poolId, poolMatches, split);
+      continue;
+    }
     const arenaNumber = poolArenaMap.get(poolId);
     if (!arenaNumber) continue;
 
@@ -486,6 +502,59 @@ export const SESSION_START_CONTEXT_KEYS = {
     'assignMatchToArena',
     'loadSessionReferees',
     'notifyKioskData',
+    'resolveReferee',
     'setArenaCount',
   ],
 } as const;
+
+/** Pistes des poules dédoublées (≥ 2 pistes distinctes sur leurs matchs), par poule */
+function splitStripsByPool(matches: RendererMatch[]): Map<string, number[]> {
+  const byPool = new Map<string, RendererMatch[]>();
+  for (const m of matches) {
+    if (m.__poolFencers || m.isTableau || !m.poolId) continue;
+    byPool.set(m.poolId, [...(byPool.get(m.poolId) ?? []), m]);
+  }
+  const out = new Map<string, number[]>();
+  for (const [poolId, list] of byPool) {
+    const strips = stripsFromMatches(list).filter(s => Number.isInteger(s) && s <= 20);
+    if (strips.length > 1) out.set(poolId, strips);
+  }
+  return out;
+}
+
+/**
+ * Poule dédoublée au démarrage (docs/adr/0074 §8) : chaque arène de ses pistes reçoit le premier
+ * match de sa série dont aucun tireur n'est déjà sur une autre arène de la poule.
+ */
+function startSplitPool(
+  ctx: SessionStartContext,
+  poolId: string,
+  poolMatches: SessionMatch[],
+  strips: number[]
+): void {
+  const onStrip = new Set<string>();
+  for (const strip of strips) {
+    const arenaId = `arena${strip}`;
+    const arena = ctx.arenas.get(arenaId);
+    if (!arena) continue;
+    const next = nextSeriesBout(
+      seriesBouts(poolMatches, m => m.strip === strip),
+      m => m.status !== 'finished' && m.status !== 'in_progress',
+      onStrip
+    );
+    arena.activePoolId = poolId;
+    if (next.kind !== 'match') {
+      if (next.kind === 'waiting') arena.waiting = true;
+      continue;
+    }
+    const m = next.match;
+    const am = toSeriesArenaMatch(m, poolId, ctx.resolveReferee(m.refereeId ?? m.referee?.id));
+    if (arena.currentMatch) {
+      ctx.arenaMatchQueue.set(arenaId, [...(ctx.arenaMatchQueue.get(arenaId) || []), am]);
+      continue;
+    }
+    if (m.fencerA) onStrip.add(m.fencerA.id);
+    if (m.fencerB) onStrip.add(m.fencerB.id);
+    ctx.assignMatchToArena(arenaId, am);
+  }
+}

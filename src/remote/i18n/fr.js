@@ -352,6 +352,8 @@
   'pool.to_play': 'À jouer',
   'pool.done': 'Terminés',
   'pool.no_matches': 'Aucun match dans cette poule.',
+  'pool.strips': 'Pistes',
+  'pool.match_strip': 'P{{n}}',
   'pool.network_error': 'Erreur réseau.',
   /* kiosk */
   'kiosk.pools': 'Poules',
