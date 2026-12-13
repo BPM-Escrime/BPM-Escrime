@@ -27,7 +27,8 @@ export interface PdfTemplate {
   elements: PdfElementConfig[];
   /**
    * Colonnes des feuilles de poule et de match et des classements (#2475) : choix et ordre.
-   * Absent = colonnes par défaut (poule : colonnes affichées à l'écran, puis signature ;
+   * Absent = colonnes par défaut (poule : tireur, matrice, colonnes affichées à l'écran, puis
+   * signature, statistiques retirées tant qu'aucun match n'est fini ;
    * tableau : feuille actuelle ; classement général : colonnes de l'écran ; classement final :
    * rang, nom, prénom, club, éliminé en).
    */
@@ -47,14 +48,17 @@ export const isPdfColumnDocType = (d: PdfDocType): d is PdfColumnDocType =>
  * tableau uniquement (#2536) ; une colonne `touches` d'un ancien modèle de poule est ignorée.
  */
 export const PDF_COLUMN_DEFAULTS: Record<PdfColumnDocType, ReadonlyArray<[string, boolean]>> = {
+  // Feuille d'arbitre (#2726) : tireur et matrice toujours imprimés, statistiques masquées
   pool: [
-    ['victories', true],
-    ['ratio', true],
-    ['td', true],
-    ['tr', true],
-    ['index', true],
-    ['rank', true],
-    ['quest', true],
+    ['name', true],
+    ['matrix', true],
+    ['victories', false],
+    ['ratio', false],
+    ['td', false],
+    ['tr', false],
+    ['index', false],
+    ['rank', false],
+    ['quest', false],
     ['club', false],
     ['nation', false],
     ['region', false],
@@ -100,8 +104,11 @@ export const PDF_COLUMN_DEFAULTS: Record<PdfColumnDocType, ReadonlyArray<[string
   ],
 };
 
-/** Colonnes non masquables (ordre seul). */
-export const PDF_REQUIRED_COLUMNS: ReadonlySet<string> = new Set(['name', 'lastName']);
+/** Colonnes non masquables (ordre seul). `matrix` : matrice des scores de la poule (#2726). */
+export const PDF_REQUIRED_COLUMNS: ReadonlySet<string> = new Set(['name', 'lastName', 'matrix']);
+
+/** Colonnes sans largeur imposée : la matrice prend une colonne par tireur (#2726). */
+export const PDF_WIDTHLESS_COLUMNS: ReadonlySet<string> = new Set(['matrix']);
 
 export function buildDefaultColumns(docType: PdfColumnDocType): PdfElementConfig[] {
   return PDF_COLUMN_DEFAULTS[docType].map(([id, visible], i) => ({ id, visible, order: i * 10 }));
@@ -109,7 +116,9 @@ export function buildDefaultColumns(docType: PdfColumnDocType): PdfElementConfig
 
 /**
  * Colonnes du modèle complétées : une colonne inconnue du modèle (ajoutée depuis) est ajoutée
- * masquée à la fin ; une colonne retirée du logiciel est ignorée.
+ * masquée à la fin ; une colonne retirée du logiciel est ignorée. Une colonne obligatoire
+ * absente (tireur et matrice d'un modèle de poule antérieur, #2726) est ajoutée en tête, à sa
+ * place par défaut : la feuille garde « tireur, matrice, colonnes choisies ».
  */
 export function completeColumns(
   docType: PdfColumnDocType,
@@ -119,10 +128,18 @@ export function completeColumns(
   const kept = columns.filter(c => known.has(c.id));
   const present = new Set(kept.map(c => c.id));
   const maxOrder = Math.max(...kept.map(c => c.order), 0);
-  const missing = PDF_COLUMN_DEFAULTS[docType]
-    .filter(([id]) => !present.has(id))
+  const minOrder = Math.min(...kept.map(c => c.order), 0);
+  const absent = PDF_COLUMN_DEFAULTS[docType].filter(([id]) => !present.has(id));
+  const required = absent.filter(([id]) => PDF_REQUIRED_COLUMNS.has(id));
+  const head = required.map(([id], i) => ({
+    id,
+    visible: true,
+    order: minOrder - (required.length - i) * 10,
+  }));
+  const missing = absent
+    .filter(([id]) => !PDF_REQUIRED_COLUMNS.has(id))
     .map(([id], i) => ({ id, visible: false, order: maxOrder + (i + 1) * 10 }));
-  return [...kept, ...missing];
+  return [...head, ...kept, ...missing];
 }
 
 /**

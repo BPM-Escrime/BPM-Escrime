@@ -44,7 +44,8 @@ describe('exportPoolsAndTableauxNoSignaturePDF – modèles (#1712)', () => {
     expect(savePDF).toHaveBeenCalledTimes(1);
     const html = savePDF.mock.calls[0][0];
     expect(html).toContain('score-grid');
-    expect(html).toContain('class="meta-row"');
+    expect(html).toContain('class="pool-info"');
+    expect(html).toContain('class="bout-grid');
     expect(html).not.toContain('ranking-table');
   });
 
@@ -107,7 +108,7 @@ describe('exportFullCompetitionPDF – coins OCR (#1712)', () => {
       competitionTitle: 'Open',
     });
     const html = savePDF.mock.calls[0][0];
-    expect(html).toContain('<table class="score-grid">');
+    expect(html).toContain('<table class="score-grid" style="--mx:');
     expect(html).not.toContain('class="ocr-corner');
   });
 });
