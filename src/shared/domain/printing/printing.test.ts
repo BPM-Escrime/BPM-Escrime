@@ -71,6 +71,14 @@ describe('empreinte de la feuille de poule', () => {
     expect(poolSheetFingerprint(scored)).toBe(poolSheetFingerprint(p));
   });
 
+  it('ignore les aides au remplissage : le score maximum (cases de touches) est hors empreinte', () => {
+    const p = pool();
+    const withMax = (maxScore: number) =>
+      ({ ...p, matches: p.matches.map(m => ({ ...m, maxScore })) }) as PoolSheetSource;
+    expect(poolSheetFingerprint(withMax(3))).toBe(poolSheetFingerprint(p));
+    expect(poolSheetFingerprint(withMax(5))).toBe(poolSheetFingerprint(withMax(3)));
+  });
+
   it('piste imprimée : celle de la feuille quand elle diffère de la piste de la poule', () => {
     const p = pool({ strip: 3 });
     expect(poolSheetDocument(p, 3)).toEqual(poolSheetDocument(p));

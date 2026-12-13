@@ -1,8 +1,9 @@
 # ADR-0064 — Les impressions des poules et du tableau sont journalisées avec l'empreinte du document
 
 - **Statut** : Acceptée (2026-12-10, merge de #2619 ; validée par le mainteneur le 2026-12-10) ;
-  amendée le 2026-12-12 (aides au remplissage hors empreinte : cases de touches et cases à remplir
-  de la feuille de poule, #2726 ; validé par le mainteneur)
+  amendée le 2026-12-13 (aides au remplissage hors empreinte : cases de touches et cases à remplir
+  de la feuille de poule, #2726 ; validé par le mainteneur le 2026-12-13. Le code de #2726, écrit
+  avant, est mis en conformité par cet amendement et n'est poussé qu'après sa validation)
 - **Date** : 2026-12-09
 - **Tickets** : #2603 (suivi des impressions), #2602 (bouton d'impression commun)
 
@@ -39,7 +40,7 @@ pour une étape précise : les poules d'un tour, les matchs d'un tour du tableau
     piste ;
   - feuille de match : identifiants des tireurs, piste, code du match, tour et place. L'arbitre
     et l'heure sont laissés en blanc sur la feuille : hors empreinte.
-  - aides au remplissage, hors empreinte (amendement du 2026-12-12, #2726) : cases de touches à
+  - aides au remplissage, hors empreinte (amendement du 2026-12-13, #2726) : cases de touches à
     cocher de 1 au score maximum (feuille de poule et feuille de match) ; cases blanches à
     remplir à la main. Sur la feuille de poule, la date et l'heure sont toujours laissées en
     blanc ; le nombre de cases suit le score maximum des matchs de la poule, le même pour la
