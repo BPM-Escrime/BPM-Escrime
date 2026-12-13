@@ -55,7 +55,34 @@ export interface RankingOriginInput {
   hasExcluded?: boolean;
 }
 
-const eliminates = (p: PoolRoundPhase): boolean => p.qualification?.mode !== 'all';
+/**
+ * Réglages de la phase qui suit le tour de poules `round` (0 = 1er), lus par `phaseSettings` ;
+ * après le dernier tour sans tableau propre : le tableau des branches (couplée, ADR-0039)
+ */
+function nextPhaseOf(formula: FormulaV2, round: number): PoolRoundPhase | TableauPhase | undefined {
+  let pools = 0;
+  let tableaux = 0;
+  for (let i = 0; i < formula.phases.length; i++) {
+    const p = formula.phases[i];
+    if (p.kind === 'tableau') tableaux++;
+    if (p.kind !== 'pool' || pools++ !== round) continue;
+    const next = formula.phases[i + 1];
+    if (next?.kind === 'pool') return phaseSettings(formula, { kind: 'pool', round: round + 1 });
+    if (next?.kind === 'tableau')
+      return phaseSettings(formula, { kind: 'tableau', index: tableaux });
+    if (next) return undefined;
+    return tableaux === 0 ? phaseSettings(formula, { kind: 'tableau', index: 0 }) : undefined;
+  }
+  return undefined;
+}
+
+/**
+ * Le tour de poules `round` (0 = 1er) laisse des éliminés : règle de qualification autre que
+ * « tous », ou effectif cible de la phase suivante, qui remplace cette règle (ADR-0048)
+ */
+const eliminates = (formula: FormulaV2, round: number): boolean =>
+  phaseSettings(formula, { kind: 'pool', round }).qualification?.mode !== 'all' ||
+  nextPhaseOf(formula, round)?.target !== undefined;
 
 function tableauLine(t: TableauPhase): RankingOriginLine {
   if (t.allPlaces) {
@@ -137,7 +164,7 @@ export function rankingOrigin({
       placed = true;
     } else if (step.kind === 'pool') {
       // Un tour qui qualifie tout le monde n'élimine personne
-      if (placed && !eliminates(phaseSettings(formula, step))) continue;
+      if (placed && !eliminates(formula, step.round)) continue;
       lines.push(poolLine(formula, step.round, rounds, !placed, criteria));
       placed = true;
     } else {
@@ -193,7 +220,7 @@ export function poolRankingOrigin({
   // Éliminés des tours d'avant, du plus récent au premier ; un tour qui qualifie tout le monde
   // n'en laisse aucun
   for (let r = played - 2; r >= 0; r--) {
-    if (!eliminates(phaseSettings(formula, { kind: 'pool', round: r }))) continue;
+    if (!eliminates(formula, r)) continue;
     lines.push(poolLine(formula, r, rounds, false, criteria));
   }
   return lines;

@@ -270,4 +270,21 @@ describe('poolRankingOrigin : classement général des poules (#2746)', () => {
       directEntries: true,
     });
   });
+
+  it('effectif cible de la phase suivante (ADR-0048) : le tour « tous » élimine quand même', () => {
+    const all = { qualification: { mode: 'all' } } as const;
+    const versPoule = formula(pool(), pool(all), pool({ target: 12 }), tableau());
+    expect(poolRankingOrigin({ formula: versPoule, isLaserSabre: false })).toEqual([
+      { kind: 'pools', round: 3, rounds: 3, cumulative: false, places: true, ...standard },
+      { kind: 'pools', round: 2, rounds: 3, cumulative: false, places: false, ...standard },
+      { kind: 'pools', round: 1, rounds: 3, cumulative: false, places: false, ...standard },
+    ]);
+    // Classement final : tableau à effectif cible après un tour « tous »
+    const versTableau = formula(pool(all), tableau({ target: 16 }));
+    expect(origin(versTableau).filter(l => l.kind === 'pools')).toEqual([
+      { kind: 'pools', round: 1, rounds: 1, cumulative: false, places: false, ...standard },
+    ]);
+    // Sans effectif cible : le tour « tous » n'a pas de ligne
+    expect(origin(formula(pool(all), tableau())).filter(l => l.kind === 'pools')).toEqual([]);
+  });
 });
