@@ -233,3 +233,15 @@ d('resetPoolSignatures : journal, avis, verrou, droit (ADR-0072)', () => {
     expect(db.getPoolSignatures(poolId)).toHaveLength(1);
   });
 });
+
+d('resetPoolSignatures : documentation du contrat (ADR-0008)', () => {
+  it('docs/API_CONTRACT.md liste l’opération', async () => {
+    const fs = await import('fs');
+    const path = await import('path');
+    const doc = fs.readFileSync(
+      path.resolve(__dirname, '../../../../docs/API_CONTRACT.md'),
+      'utf8'
+    );
+    expect(doc).toContain('| `resetPoolSignatures` |');
+  });
+});

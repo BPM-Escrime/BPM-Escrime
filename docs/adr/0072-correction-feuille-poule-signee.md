@@ -1,6 +1,6 @@
 # ADR-0072 — Correction d'une feuille de poule signée par tous : déverrouillage explicite au poste
 
-- **Statut** : Acceptée ; amendée le 2026-12-13 (statut rétabli après fusion de la PR #2742 ; garde `bracket_exists` ajoutée et bannière retirée, validé par le mainteneur par « Corrige » ; règle : modifiable tant que le tableau n'est pas tiré)
+- **Statut** : Acceptée ; amendée le 2026-12-13 (validé par le mainteneur, « Corrige » et « Fais tout ») : passage hors journal (remplace « événement journal `PoolSignaturesReset` »), avis interne `pool:signatures_reset`, droit `competition:write`, pas d'outil MCP, `expectedRevision` et `commandId` acceptés pour la forme (choix 5), garde `bracket_exists`, bannière retirée, suite « tour clos » retirée.
 - **Date** : 2026-12-13
 - **Tickets** : (à créer, cas de Colmar : point marqué en mort subite impossible à rajouter)
 
@@ -66,7 +66,7 @@ la cohérence entre tablettes et PC.
 
 ### Commun aux deux variantes
 
-- Droit : gestion de l'épreuve (`competition:write`, choix 2), jamais sur le réseau
+- Droit : gestion de l'épreuve (`competition:write`, choix 2). Le refus réseau relève aujourd'hui du bail (`lease_required`, ADR-0029) ; aucune règle de droit de poste n'est ajoutée ici.
   ([ADR-0022](0022-fonctions-du-poste-contrat.md)).
 - Modifiable tant que le tableau d'élimination directe n'est pas tiré : refus `bracket_exists` sinon (même garde que les commandes de poule, [ADR-0066](0066-preparation-poules-figee-au-lancement.md)).
 - Erreur de catalogue si besoin ([ADR-0009](0009-codes-erreur.md)).
@@ -87,4 +87,4 @@ la cohérence entre tablettes et PC.
 2. Droit : gestion de l'épreuve (`competition:write`), tranché par le mainteneur le 2026-12-13.
 3. Pas de contrôle moteur sur `recordScore` dans cette ADR : décision séparée, non prise.
 4. Outil MCP : non exposé dans un premier temps (écriture sur autorisation seulement).
-5. ADR-0008 : `resetPoolSignatures` prend `expectedRevision` et `commandId` pour la forme du contrat. Contrôlé par la transaction comme les autres commandes ; aucun événement ajouté (ADR-0006). Décision du mainteneur le 2026-12-13 : ajout, pas d'amendement d'ADR-0008.
+5. ADR-0008 : `resetPoolSignatures` prend `expectedRevision` et `commandId` pour la forme du contrat. `expectedRevision` contrôlé par la transaction ; `commandId` accepté pour la forme seulement : sans événement au journal, le rejeu n'est pas détecté (ADR-0006). Décision du mainteneur le 2026-12-13 : ajout, pas d'amendement d'ADR-0008.
