@@ -21,7 +21,12 @@ const { xml, fff, fffFiltered, rankingPdf, printPdf, fullPdf } = vi.hoisted(() =
   printPdf: vi.fn(async (..._args: unknown[]) => undefined),
   fullPdf: vi.fn(async (..._args: unknown[]) => undefined),
 }));
-vi.mock('../hooks/useTranslation', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
+// Clé seule ; les critères du FFF filtré sont ajoutés pour vérifier le libellé (#2734)
+vi.mock('../hooks/useTranslation', () => ({
+  useTranslation: () => ({
+    t: (k: string, p?: { criteria?: string }) => (p?.criteria ? `${k} — ${p.criteria}` : k),
+  }),
+}));
 vi.mock('../api/BpmClientContext', () => ({ useBpmClient: () => ({ call: vi.fn() }) }));
 vi.mock('./Toast', () => ({ useToast: () => ({ showToast: vi.fn() }) }));
 vi.mock('../../features/pdfTemplates/hooks/usePdfTemplateStore', () => ({
@@ -257,7 +262,8 @@ describe('Résultats : filtres du classement final', () => {
     expect(screen.queryByTestId('results-export-fff-filtered')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /menu\.export/ }));
     choose('rankingFilters.gender', 'F');
-    exportMenu('results.export_fff_filtered');
+    // Libellé : critères retenus
+    exportMenu('results.export_fff_filtered — genders.female');
     expect(fffFiltered).toHaveBeenCalledTimes(1);
     const [, filteredRows, filter] = fffFiltered.mock.calls[0] as [
       unknown,

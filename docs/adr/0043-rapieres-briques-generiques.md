@@ -136,13 +136,17 @@ birthDate? }]`), `fencers.level` (`INTEGER NULL`, indice dans `levels` à partir
     pure partagée (`src/shared`), appelée par le moteur et par l'écran. Le moteur garde ses
     refus (`ranking_filter_unavailable`). Pas de nouvelle opération du contrat : l'écran
     construit le fichier depuis le classement qu'il affiche, comme le `.fff` complet.
-  - Critères proposés par la barre de filtres de l'écran = critères admis par le moteur : ceux
-    de `rankingFilters` de la formule, plus le sexe sur une épreuve mixte, même sans
-    `rankingFilters`. Une même fonction donne cette liste à l'écran et au moteur.
+  - Critères proposés par la barre de filtres du classement final (Résultats) = critères
+    admis par le moteur : ceux de `rankingFilters` de la formule, plus le sexe sur une épreuve
+    mixte, même sans `rankingFilters`. Une même fonction donne cette liste à l'écran et au
+    moteur. _(Précisé le 2026-12-13 : remplace « Critères proposés par la barre de filtres de
+    l'écran = critères admis par le moteur » ; le classement des binômes en poules garde les
+    critères de la formule.)_
   - **Exporter ▾** : « Résultats FFF (.fff) » reste le fichier complet, quel que soit le
     filtre. Filtre actif : une seconde entrée « Résultats FFF (.fff) — critères retenus » (ex.
-    « Féminin », « Féminin · M11 ») exporte le classement filtré ; nom de fichier suffixé des
-    critères. Classement filtré vide : entrée grisée.
+    « Féminin », « M11 · Féminin ») exporte le classement filtré ; nom de fichier suffixé des
+    critères. Classement filtré vide : entrée grisée. _(Corrigé le 2026-12-13 : l'exemple
+    remplace « Féminin · M11 », ordre des critères du code : catégorie, sexe, niveau, HANDI.)_
   - Le XML reste complet ; ni compétition fille, ni publication GREG / FTP distincte.
     _(Ajouté le 2026-12-13, #2734 ; validé par le mainteneur.)_
 - Classement final générique, pour toutes les épreuves (écran, PDF, exports, comme le moteur) :

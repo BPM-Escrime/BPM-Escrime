@@ -9,7 +9,6 @@ import { closedStageView } from './competition/closedStageView';
 import { engineDrawRequired } from '../../shared/domain/tableau/tableauDraw';
 import { formulaSegment } from '../../shared/domain/formula/formulaSteps';
 import { resultsRanking } from '../../shared/domain/ranking/resultsRanking';
-import { allowedRankingFilterKeys } from '../../shared/domain/ranking/rankingFilters';
 import {
   formulaOf,
   pendingSplitOf,
@@ -309,11 +308,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
     // eslint-disable-next-line react-hooks/exhaustive-deps -- getSeededCheckedInFencers suit fencers et le classement du tour précédent
     [withTeams, fencers, getSeededCheckedInFencers]
   );
-  // Critères du classement filtré : ceux de la formule, plus le sexe d'une épreuve mixte (ADR-0043 F4d)
-  const filterKeys = allowedRankingFilterKeys(
-    rankingFiltersOf(competitionCore.readableFormula),
-    competition.gender
-  );
+  const filterKeys = rankingFiltersOf(competitionCore.readableFormula);
   // Rapport de carton noir demandé depuis l'appel DT (#2190)
   useBlackCardReportRequest(
     competition,
