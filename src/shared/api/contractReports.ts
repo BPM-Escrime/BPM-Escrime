@@ -7,7 +7,7 @@
  */
 import { z } from 'zod';
 import type { Score } from '../types';
-import { command, CompetitionId, FencerSchema, Id, query } from './contractDef';
+import { command, CompetitionId, ExpectedRevision, FencerSchema, Id, query } from './contractDef';
 
 const ScorePart = z.custom<Partial<Score>>().nullable();
 
@@ -99,6 +99,18 @@ export const reportOperations = {
       locked: z.boolean(),
     }),
     permission: 'score:write',
+  }),
+
+  resetPoolSignatures: command({
+    description:
+      'Remise à zéro d’une feuille de poule signée par tous les tireurs (ADR-0072) : efface les signatures de la poule, pour corriger un score après signature. Les tablettes redeviennent signables ; les tireurs doivent re-signer. Hors journal : aucun événement ajouté ; expectedRevision contrôlé comme pour les autres commandes (ADR-0006). Feuille sans signature : pool_not_signed.',
+    input: z.object({
+      competitionId: CompetitionId,
+      poolId: Id,
+      expectedRevision: ExpectedRevision,
+    }),
+    output: z.object({ poolId: z.string(), cleared: z.number().int() }),
+    permission: 'competition:write',
   }),
 
   signMatchSheet: command({

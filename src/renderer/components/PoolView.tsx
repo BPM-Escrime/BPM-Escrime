@@ -95,6 +95,7 @@ const PoolViewComponent: React.FC<PoolViewProps> = (props: PoolViewProps) => {
     finishedCount,
     totalMatches,
     signedFencerIds,
+    resetSignedFencerIds,
     openRefereeModal,
     assignedReferees,
     isMultiReferee,
@@ -575,12 +576,14 @@ const PoolViewComponent: React.FC<PoolViewProps> = (props: PoolViewProps) => {
           {renderScoreModal()}
         </div>
       </div>
-      {showSignatures && (
+      {showSignatures && competitionId && (
         <PoolSignaturesModal
+          competitionId={competitionId}
           poolId={pool.id}
           poolNumber={pool.number}
           fencers={pool.fencers}
           onClose={() => setShowSignatures(false)}
+          onReset={resetSignedFencerIds}
         />
       )}
       {showAddFencerModal && competitionId && (

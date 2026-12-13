@@ -94,7 +94,7 @@ import {
 } from '../commands/dataFiles';
 import { devicesControlHandlers, onStripControlChanged } from '../commands/devicesControl';
 import { competitionStats } from '../commands/competitionStats';
-import { signMatchSheet, signPoolSheet } from '../commands/signatures';
+import { resetPoolSignatures, signMatchSheet, signPoolSheet } from '../commands/signatures';
 import { recordMatchEvents, replaceSimulatedMatchEvents } from '../commands/simulation';
 import { excludeFromSeason, includeInSeason, resetSeason } from '../commands/season';
 import { getCompetitionOrThrow } from '../commands/competitions';
@@ -250,6 +250,7 @@ export const handlers: { [N in OperationName]: Handler<N> } = {
   addRefereeComment: (ctx, input) => addRefereeComment(ctx, input),
   signPoolSheet: (ctx, input) => signPoolSheet(ctx, input),
   signMatchSheet: (ctx, input) => signMatchSheet(ctx, input),
+  resetPoolSignatures: (ctx, { expectedRevision: _r, ...input }) => resetPoolSignatures(ctx, input),
   getCompetitionStats: (ctx, input) => competitionStats(ctx, input),
   // Remplissage automatique : données d'essai, rien au journal
   replaceSimulatedMatchEvents: (ctx, input) => replaceSimulatedMatchEvents(ctx, input),

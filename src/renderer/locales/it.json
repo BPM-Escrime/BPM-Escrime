@@ -910,6 +910,8 @@
     "print_title": "Stampa il foglio del girone (Ctrl+P)",
     "print_aria": "Stampa il foglio del girone",
     "signatures_title": "Firme — girone {{n}}",
+    "signatures_reset": "Correggi il foglio",
+    "signatures_reset_confirm": "Cancellare tutte le firme di questo girone? I tiratori dovranno firmare di nuovo sul tablet.",
     "signatures": "Consulta le firme",
     "not_signed": "Non firmato",
     "add_fencer": "Aggiungi uno schermidore a questo girone",
@@ -5094,6 +5096,9 @@
     "server_only": "Funzione riservata alla postazione server: eseguila dalla postazione che ospita la gara"
   },
   "apiError": {
+    "bracket_exists": "Tabellone già sorteggiato: gironi bloccati",
+    "pool_not_signed": "Nessuna firma su questo foglio",
+    "pool_not_found": "Girone non trovato",
     "invalid_credentials": "Nome utente o password errati",
     "certificate_mismatch": "Il certificato del server è cambiato: connessione rifiutata. Verifica l'indirizzo e la postazione server.",
     "certificate_not_confirmed": "Conferma l'impronta del certificato",

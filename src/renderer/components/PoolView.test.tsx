@@ -15,6 +15,15 @@ import { APP_SETTINGS_DEFAULTS } from '../../shared/types/appSettings';
 import { poolSheetDocument } from '../../shared/domain/printing/printFingerprint';
 
 vi.mock('../hooks/useTranslation', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
+// Confirmation de la remise à zéro (ADR-0072) : acceptée par défaut dans ces tests
+const confirmAnswer = vi.hoisted(() => ({ value: true }));
+vi.mock('./ConfirmDialog', () => ({
+  useConfirm: () => ({
+    confirm: async () => confirmAnswer.value,
+    prompt: async () => null,
+    choose: async () => null,
+  }),
+}));
 // Feuille de poule (docs/adr/0064) : HTML simulé, boîte réduite à ses sorties
 vi.mock('../../shared/utils/pdfExport/poolPdf', () => ({
   buildPoolExportHTML: async () => '<p>feuille</p>',
@@ -605,5 +614,36 @@ describe('PoolView - impression de la feuille (docs/adr/0064)', () => {
     fireEvent.click(screen.getByText('out-pdf'));
     expect(record).toHaveBeenCalledWith('pdf', [poolSheetDocument(testPool)]);
     expect(poolSheetDocument(changed)).not.toEqual(poolSheetDocument(testPool));
+  });
+});
+
+describe('PoolView - remise à zéro d’une feuille signée (ADR-0072)', () => {
+  it('feuille verrouillée, « Corriger la feuille » : le poste déverrouille la poule', async () => {
+    let signed = [
+      { fencerId: '1', signatureData: 'x' },
+      { fencerId: '2', signatureData: 'x' },
+    ];
+    const resetPoolSignatures = vi.fn(async () => {
+      signed = [];
+      return { poolId: testPool.id, cleared: 2 };
+    });
+    (window as any).electronAPI = {
+      api: fakeApiBridge({
+        getPoolSignatures: vi.fn(async () => signed),
+        resetPoolSignatures,
+      }),
+    };
+    render(<PoolView pool={testPool} competitionId="c1" onScoreUpdate={vi.fn()} />);
+
+    expect(await screen.findByText('poolView.locked')).toBeInTheDocument();
+    fireEvent.click(await screen.findByLabelText(/poolView.signatures 2\/2/));
+    await screen.findByText(/poolView.signatures_title/);
+    fireEvent.click(await screen.findByText('poolView.signatures_reset'));
+
+    await waitFor(() => expect(screen.queryByText('poolView.locked')).not.toBeInTheDocument());
+    expect(resetPoolSignatures).toHaveBeenCalledWith({
+      competitionId: expect.anything(),
+      poolId: testPool.id,
+    });
   });
 });

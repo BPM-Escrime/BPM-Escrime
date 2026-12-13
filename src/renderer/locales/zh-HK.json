@@ -910,6 +910,8 @@
     "print_title": "列印小組表（Ctrl+P）",
     "print_aria": "列印小組表",
     "signatures_title": "簽名 — 第 {{n}} 組",
+    "signatures_reset": "更正記錄表",
+    "signatures_reset_confirm": "清除此小組的所有簽名？選手需在平板上重新簽名。",
     "signatures": "查看簽名",
     "not_signed": "未簽名",
     "add_fencer": "加入劍手至此小組",
@@ -5094,6 +5096,9 @@
     "server_only": "僅限伺服器工作站：請在存放該比賽的工作站上進行"
   },
   "apiError": {
+    "bracket_exists": "淘汰賽已抽籤：小組已鎖定",
+    "pool_not_signed": "此記錄表沒有簽名",
+    "pool_not_found": "找不到小組",
     "invalid_credentials": "登入名稱或密碼錯誤",
     "certificate_mismatch": "伺服器證書已變更：連線被拒。請檢查地址及伺服器工作站。",
     "certificate_not_confirmed": "請確認證書指紋",

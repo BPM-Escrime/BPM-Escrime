@@ -910,6 +910,8 @@
     "print_title": "Imprimer la feuille de poule (Ctrl+P)",
     "print_aria": "Imprimer la feuille de poule",
     "signatures_title": "Signatures — poule {{n}}",
+    "signatures_reset": "Corriger la feuille",
+    "signatures_reset_confirm": "Effacer toutes les signatures de cette poule ? Les tireurs devront re-signer sur la tablette.",
     "signatures": "Consulter les signatures",
     "not_signed": "Non signé",
     "add_fencer": "Ajouter un tireur à cette poule",
@@ -5094,6 +5096,9 @@
     "server_only": "Fonction réservée au poste serveur : à faire depuis le poste qui héberge l’épreuve"
   },
   "apiError": {
+    "bracket_exists": "Tableau déjà tiré : poules figées",
+    "pool_not_signed": "Aucune signature sur cette feuille de poule",
+    "pool_not_found": "Poule introuvable",
     "invalid_credentials": "Identifiant ou mot de passe incorrect",
     "certificate_mismatch": "Le certificat du serveur a changé : connexion refusée. Vérifiez l’adresse et le poste serveur.",
     "certificate_not_confirmed": "Confirmez l’empreinte du certificat",

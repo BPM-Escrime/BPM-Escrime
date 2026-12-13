@@ -910,6 +910,8 @@
     "print_title": "Imprimir a folha da poule (Ctrl+P)",
     "print_aria": "Imprimir a folha da poule",
     "signatures_title": "Assinaturas — poule {{n}}",
+    "signatures_reset": "Corrigir a folha",
+    "signatures_reset_confirm": "Apagar todas as assinaturas desta poule? Os atletas terão de assinar novamente no tablet.",
     "signatures": "Consultar as assinaturas",
     "not_signed": "Não assinado",
     "add_fencer": "Adicionar um esgrimista a esta poule",
@@ -5094,6 +5096,9 @@
     "server_only": "Função reservada ao posto servidor: faça-o a partir do posto que aloja a prova"
   },
   "apiError": {
+    "bracket_exists": "Quadro já sorteado: poules bloqueadas",
+    "pool_not_signed": "Não há nenhuma assinatura nesta folha",
+    "pool_not_found": "Poule não encontrada",
     "invalid_credentials": "Utilizador ou palavra-passe incorretos",
     "certificate_mismatch": "O certificado do servidor mudou: ligação recusada. Verifique o endereço e o posto servidor.",
     "certificate_not_confirmed": "Confirme a impressão digital do certificado",
