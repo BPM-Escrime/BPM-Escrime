@@ -1408,7 +1408,7 @@ export const contract = {
   getCompetitionState: query({
     description:
       'État de l’épreuve tenu par le moteur (docs/adr/0017) : poules, tours, tableau, tableaux de classement, classements, phase. ' +
-      '« revision » : révision du journal, à comparer au signal journal:appended pour savoir s’il faut relire. « preparedPools » : poules écrites en base par une version précédente (lecture seule), vide si l’état a des poules.',
+      '« revision » : révision du journal, à comparer au signal journal:appended pour savoir s’il faut relire. « preparedPools » : poules écrites en base par une version précédente (lecture seule), pour le tour 1 seulement ; vide si l’état a des poules ou un tour clos.',
     input: z.object({ competitionId: CompetitionId }),
     output: z.object({
       revision: z.number().int(),

@@ -6,6 +6,7 @@
 import { MatchStatus, Pool } from '../../shared/types';
 import type { Phase } from '../hooks/useCompetitionSession';
 import type { PoolPreparation } from '../../shared/api/events';
+import { preparedPoolsApply } from '../../shared/domain/pools/preparedPools';
 
 /** Au moins un match de poule saisi (score ou statut avancé) : le relancer perdrait les scores */
 export const poolsHaveScores = (pools: Pool[]): boolean =>
@@ -69,18 +70,13 @@ export const shownPoolRound = (
 ): number => (poolRoundOpen(s) ? currentPoolRound : Math.max(1, currentPoolRound - 1));
 
 /**
- * Poules en base d'une version précédente (`preparedPools` de getCompetitionState, lecture
- * seule) : elles ne valent que pour le tour où elles ont été tirées, le premier, avant toute
- * clôture. Un tour suivant non tiré (tour 2, poolHistory non vide) ne les reprend pas : ce
- * seraient les poules et les scores du tour 1.
+ * Poules en base d'une version précédente (`preparedPools` de getCompetitionState) : reprises au
+ * tour 1 seulement, avant toute clôture (règle du domaine, appliquée aussi par le moteur)
  */
 export const preparedPoolsToRestore = <P>(
   state: { currentPoolRound?: number; poolHistory?: readonly unknown[] } | null | undefined,
   preparedPools: P[]
-): P[] =>
-  (state?.currentPoolRound ?? 1) <= 1 && (state?.poolHistory?.length ?? 0) === 0
-    ? preparedPools
-    : [];
+): P[] => (preparedPoolsApply(state) ? preparedPools : []);
 
 /**
  * Verrouillage des onglets : Préparation tant que les poules ne sont pas préparées,
