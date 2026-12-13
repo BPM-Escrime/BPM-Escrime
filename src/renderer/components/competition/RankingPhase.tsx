@@ -9,6 +9,8 @@ import type { TeamRankingStats } from '../../../features/teamEntry/TeamRankingPa
 import type { RankingFilterKey } from '../../../shared/domain/ranking/rankingFilters';
 import { poolNumbersOf } from '../../../shared/domain/pools/poolNumbers';
 import PoolRankingView from '../PoolRankingView';
+import type { FormulaV2 } from '../../../shared/domain/formula/formulaV2';
+import { poolRankingOrigin } from '../../../shared/domain/ranking/rankingOrigin';
 
 type RankingViewProps = React.ComponentProps<typeof PoolRankingView>;
 
@@ -16,6 +18,10 @@ interface RankingPhaseProps {
   poolRoundSelector: React.ReactNode;
   /** Tour terminé consulté (lecture seule) ; null = tour courant */
   viewedPoolRound: number | null;
+  /** Tour de poules courant (1 = 1er) */
+  currentPoolRound: number;
+  /** Formule de l'épreuve : origine du classement (#2746) */
+  formula: FormulaV2 | undefined;
   viewedRoundPools: Pool[] | null;
   /** Classement de clôture du tour `round` (1 = 1er) : tour seul ou cumul (#2735) */
   computeRoundRanking: (round: number, pools: Pool[]) => PoolRanking[];
@@ -55,6 +61,8 @@ interface RankingPhaseProps {
 const RankingPhase: React.FC<RankingPhaseProps> = ({
   poolRoundSelector,
   viewedPoolRound,
+  currentPoolRound,
+  formula,
   viewedRoundPools,
   computeRoundRanking,
   computeOverallRankingAllRounds,
@@ -91,6 +99,12 @@ const RankingPhase: React.FC<RankingPhaseProps> = ({
         pools={viewedRoundPools}
         ranking={computeRoundRanking(viewedPoolRound ?? 1, viewedRoundPools)}
         computeRanking={p => computeRoundRanking(viewedPoolRound ?? 1, p)}
+        origin={poolRankingOrigin({
+          formula,
+          isLaserSabre: weapon === 'L',
+          round: viewedPoolRound ?? 1,
+          closingOnly: true,
+        })}
         weapon={weapon}
         hasDirectElimination={hasDirectElimination}
         teamEntry={isTeamEntry}
@@ -102,6 +116,11 @@ const RankingPhase: React.FC<RankingPhaseProps> = ({
         pools={pools}
         ranking={overallRanking}
         computeRanking={computeOverallRankingAllRounds}
+        origin={poolRankingOrigin({
+          formula,
+          isLaserSabre: weapon === 'L',
+          round: currentPoolRound,
+        })}
         weapon={weapon}
         hasDirectElimination={hasDirectElimination}
         isInitialRanking={skipPoolPhase}

@@ -229,7 +229,7 @@ Réglages courants :
 Réglages avancés (mode expert, dans « Réglages avancés ») :
 
 - **répartition de ce tour** (à partir du tour 2) : d'après le classement du tour précédent, ou d'après le cumul des tours joués ;
-- **classement de ce tour** (à partir du tour 2) : le tour seul, ou le cumul des tours joués (victoires, matchs et touches additionnés). Ce classement fait la coupe, l'entrée au tableau et le classement final des éliminés des poules. Les éliminés d'un tour précédent restent derrière. Changer ce réglage recalcule aussitôt le classement. L'encadré **Origine du classement** de l'onglet Résultats, et le PDF du classement final, rappellent ce choix pour chaque tour. Il ne change plus une fois le tour clos, ou une fois le tableau tiré pour le dernier tour ;
+- **classement de ce tour** (à partir du tour 2) : le tour seul, ou le cumul des tours joués (victoires, matchs et touches additionnés). Ce classement fait la coupe, l'entrée au tableau et le classement final des éliminés des poules. Les éliminés d'un tour précédent restent derrière. Changer ce réglage recalcule aussitôt le classement. L'encadré **Origine du classement** des onglets Classement et Résultats, et les PDF du classement général et du classement final, rappellent ce choix pour chaque tour. Il ne change plus une fois le tour clos, ou une fois le tableau tiré pour le dernier tour ;
 - **ordre des matchs** : ordre FIE, ordre libre (rondes), vagues, vagues classiques (voir [tour en vagues](#tour-en-vagues)). L'ordre libre n'est pas proposé pour l'arme « Autre » ;
 - **répartition dans les poules** : serpentin sur le classement, ou par niveau (voir [entrée en équipes](#entrée-en-équipes-binômes)) ;
 - **barème à zones** (arme « Autre ») ;

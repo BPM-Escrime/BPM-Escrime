@@ -38,6 +38,35 @@ describe('impression via la boîte intégrée (#1214)', () => {
     expect(printHtml.mock.calls[0][0]).toContain('ALPHA');
   });
 
+  it('classement général : origine tirée de la formule imprimée (#2746)', async () => {
+    const ranking = [
+      { rank: 1, fencer, victories: 1, defeats: 0, touchesScored: 5, touchesReceived: 0 },
+    ] as unknown as PoolRanking[];
+    const origin = [
+      {
+        kind: 'pools',
+        round: 2,
+        rounds: 2,
+        cumulative: true,
+        places: true,
+        criteria: 'standard',
+      },
+    ] as const;
+    await printRankingHTML(
+      ranking,
+      'Classement Général',
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      origin
+    );
+    const html = printHtml.mock.calls[0][0] as string;
+    expect(html).toContain('Origine du classement');
+    expect(html).toContain('Classement sur le cumul des tours 1 à 2 de poules');
+  });
+
   it('résultats finaux : imprime le HTML des résultats', async () => {
     await printResultsHTML([{ rank: 1, fencer }], 'Résultats');
     expect(printHtml.mock.calls[0][0]).toContain('ALPHA');

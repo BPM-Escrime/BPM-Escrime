@@ -40,7 +40,7 @@ import {
 } from '../../shared/domain/formula/formulaV2';
 import { DEFAULT_TEAM_LEVELS } from '../../shared/domain/fencers/teamEntry';
 import { finalRanking } from '../../shared/domain/ranking/finalRanking';
-import { rankingOrigin } from '../../shared/domain/ranking/rankingOrigin';
+import { poolRankingOrigin, rankingOrigin } from '../../shared/domain/ranking/rankingOrigin';
 import RankingOriginNote from './results/RankingOriginNote';
 import {
   filterRanking,
@@ -581,6 +581,11 @@ const ResultsView: React.FC<ResultsViewProps> = ({
         appelVisibleColumns,
         pools: effectivePools,
         overallRanking: poolRanking,
+        // Classement général des poules : tous les tours de la formule (#2746)
+        overallRankingOrigin: poolRankingOrigin({
+          formula: formulaOf(competition),
+          isLaserSabre: !!isLaserSabre,
+        }),
         tableauMatches: effectiveTableauMatches as TableauMatchForPDF[],
         consolationBrackets: bookBrackets.map(b => ({
           id: b.id,

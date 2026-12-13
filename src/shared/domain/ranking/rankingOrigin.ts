@@ -65,6 +65,36 @@ function tableauLine(t: TableauPhase): RankingOriginLine {
   return { kind: 'tableau', third: t.thirdPlace ? 'match' : 'tied' };
 }
 
+/**
+ * Ligne du tour de poules `round` (0 = 1er) : classement de clôture du tour (`ranking`) ; la
+ * répartition du tour suivant (`seeding`) ne le change pas. Au premier tour, le cumul est sans
+ * effet (ADR-0036)
+ */
+function poolLine(
+  formula: FormulaV2,
+  round: number,
+  rounds: number,
+  places: boolean,
+  criteria: PoolCriteria
+): RankingOriginLine {
+  const p = phaseSettings(formula, { kind: 'pool', round });
+  const cumulative = round > 0 && p.ranking === 'cumulative';
+  const entered =
+    cumulative &&
+    Array.from({ length: round }, (_, i) => i + 1).some(
+      r => (phaseSettings(formula, { kind: 'pool', round: r }).entries?.length ?? 0) > 0
+    );
+  return {
+    kind: 'pools',
+    round: round + 1,
+    rounds,
+    cumulative,
+    places,
+    criteria,
+    ...(entered ? { directEntries: true as const } : {}),
+  };
+}
+
 /** Origine du classement final d'après la formule ; sans formule : aucune ligne */
 export function rankingOrigin({
   formula,
@@ -106,27 +136,9 @@ export function rankingOrigin({
       tableauSeen = true;
       placed = true;
     } else if (step.kind === 'pool') {
-      const p = phaseSettings(formula, step);
-      const current = step.round + 1;
       // Un tour qui qualifie tout le monde n'élimine personne
-      if (placed && !eliminates(p)) continue;
-      // Classement de clôture du tour (`ranking`) ; la répartition du tour suivant (`seeding`)
-      // ne le change pas. Au premier tour, le cumul est sans effet (ADR-0036)
-      const cumulative = current > 1 && p.ranking === 'cumulative';
-      const entered =
-        cumulative &&
-        Array.from({ length: step.round }, (_, i) => i + 1).some(
-          r => (phaseSettings(formula, { kind: 'pool', round: r }).entries?.length ?? 0) > 0
-        );
-      lines.push({
-        kind: 'pools',
-        round: current,
-        rounds,
-        cumulative,
-        places: !placed,
-        criteria,
-        ...(entered ? { directEntries: true as const } : {}),
-      });
+      if (placed && !eliminates(phaseSettings(formula, step))) continue;
+      lines.push(poolLine(formula, step.round, rounds, !placed, criteria));
       placed = true;
     } else {
       lines.push({
@@ -143,5 +155,46 @@ export function rankingOrigin({
 
   if (split) lines.push({ kind: 'split' });
   if (hasExcluded) lines.push({ kind: 'excluded' });
+  return lines;
+}
+
+const poolRoundCount = (formula: FormulaV2): number =>
+  formula.phases.filter(p => p.kind === 'pool').length;
+
+export interface PoolRankingOriginInput {
+  formula: FormulaV2 | undefined;
+  isLaserSabre: boolean;
+  /** Tours de poules joués (1 = 1er) ; défaut : tous les tours de la formule */
+  round?: number;
+  /**
+   * Classement de clôture du tour `round` seul (tour terminé consulté) ; sinon classement général :
+   * clôture du dernier tour, puis éliminés des tours d'avant (`overallPoolRanking`)
+   */
+  closingOnly?: boolean;
+}
+
+/**
+ * Origine du classement général des poules d'après la formule : mêmes lignes `pools` que le
+ * classement final, limitées aux tours joués ; sans formule ou sans tour : aucune ligne
+ */
+export function poolRankingOrigin({
+  formula,
+  isLaserSabre,
+  round,
+  closingOnly,
+}: PoolRankingOriginInput): RankingOriginLine[] {
+  if (!formula) return [];
+  const rounds = poolRoundCount(formula);
+  const played = Math.min(round ?? rounds, rounds);
+  if (played < 1) return [];
+  const criteria: PoolCriteria = isLaserSabre ? 'quest' : 'standard';
+  const lines = [poolLine(formula, played - 1, rounds, true, criteria)];
+  if (closingOnly) return lines;
+  // Éliminés des tours d'avant, du plus récent au premier ; un tour qui qualifie tout le monde
+  // n'en laisse aucun
+  for (let r = played - 2; r >= 0; r--) {
+    if (!eliminates(phaseSettings(formula, { kind: 'pool', round: r }))) continue;
+    lines.push(poolLine(formula, r, rounds, false, criteria));
+  }
   return lines;
 }

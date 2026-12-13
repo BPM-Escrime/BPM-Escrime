@@ -363,6 +363,8 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
   // Formule enregistrée sans tour de poules : le tableau suit l'appel (ADR-0037)
   const storedFormula = competition.settings?.formula;
   const tableauFirst = !!storedFormula && startsWithTableau(storedFormula);
+  // Formule enregistrée, sinon décodée des réglages : origine du classement général (#2746)
+  const rankingFormula = React.useMemo(() => formulaOf(competition), [competition]);
   // Ordre d'entrée pas encore figé (ADR-0048) : préparation montrée comme aperçu, tirage du moteur
   const entryOrderProvisional = isEntryOrderProvisional(
     storedFormula,
@@ -810,6 +812,8 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
             <RankingPhase
               poolRoundSelector={poolRoundSelector}
               viewedPoolRound={viewedPoolRound}
+              currentPoolRound={currentPoolRound}
+              formula={rankingFormula}
               viewedRoundPools={viewedRoundPools}
               computeRoundRanking={computeRoundRanking}
               computeOverallRankingAllRounds={computeOverallRankingAllRounds}

@@ -4,7 +4,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import type { FormulaPhaseV2, FormulaV2, PoolRoundPhase, TableauPhase } from '../formula/formulaV2';
-import { rankingOrigin } from './rankingOrigin';
+import { poolRankingOrigin, rankingOrigin } from './rankingOrigin';
 
 const pool = (over: Partial<PoolRoundPhase> = {}): PoolRoundPhase =>
   ({
@@ -212,5 +212,62 @@ describe('rankingOrigin', () => {
     expect(cumul[3]).not.toHaveProperty('directEntries');
     const seul = origin(formula(pool(), pool({ entries }), tableau()));
     expect(seul[2]).not.toHaveProperty('directEntries');
+  });
+});
+
+describe('poolRankingOrigin : classement général des poules (#2746)', () => {
+  const three = formula(
+    pool(),
+    pool({ qualification: { mode: 'all' } }),
+    pool({ ranking: 'cumulative' }),
+    tableau()
+  );
+
+  it('sans formule ou sans tour de poules : aucune ligne', () => {
+    expect(poolRankingOrigin({ formula: undefined, isLaserSabre: false })).toEqual([]);
+    expect(poolRankingOrigin({ formula: formula(tableau()), isLaserSabre: false })).toEqual([]);
+  });
+
+  it('un tour : classement des poules, sans tableau ni exclus', () => {
+    expect(poolRankingOrigin({ formula: formula(pool(), tableau()), isLaserSabre: false })).toEqual(
+      [{ kind: 'pools', round: 1, rounds: 1, cumulative: false, places: true, ...standard }]
+    );
+  });
+
+  it('défaut : tous les tours ; clôture du dernier (cumul), puis éliminés des tours d’avant', () => {
+    // Le tour 2 qualifie tout le monde : pas de ligne
+    expect(poolRankingOrigin({ formula: three, isLaserSabre: false })).toEqual([
+      { kind: 'pools', round: 3, rounds: 3, cumulative: true, places: true, ...standard },
+      { kind: 'pools', round: 1, rounds: 3, cumulative: false, places: false, ...standard },
+    ]);
+  });
+
+  it('tour courant : limité aux tours joués ; un tour qui qualifie tout le monde donne les places', () => {
+    expect(poolRankingOrigin({ formula: three, isLaserSabre: false, round: 2 })).toEqual([
+      { kind: 'pools', round: 2, rounds: 3, cumulative: false, places: true, ...standard },
+      { kind: 'pools', round: 1, rounds: 3, cumulative: false, places: false, ...standard },
+    ]);
+    // Au-delà des tours de la formule : borné au dernier
+    expect(poolRankingOrigin({ formula: three, isLaserSabre: false, round: 9 })[0]).toMatchObject({
+      round: 3,
+    });
+  });
+
+  it('tour terminé consulté : sa clôture seule ; Sabre Laser : critères Quest', () => {
+    expect(
+      poolRankingOrigin({ formula: three, isLaserSabre: true, round: 3, closingOnly: true })
+    ).toEqual([
+      { kind: 'pools', round: 3, rounds: 3, cumulative: true, places: true, criteria: 'quest' },
+    ]);
+  });
+
+  it('cumul avec entrées directes (ADR-0048) : signalé comme au classement final', () => {
+    const entries = [{ from: 'initial', ranks: { from: 1, to: 4 } }];
+    const f = formula(pool(), pool({ ranking: 'cumulative', entries }));
+    expect(poolRankingOrigin({ formula: f, isLaserSabre: false })[0]).toMatchObject({
+      round: 2,
+      cumulative: true,
+      directEntries: true,
+    });
   });
 });
