@@ -30,6 +30,8 @@ export interface FullCompetitionExportData {
   appelHistory?: Fencer[][];
   pools: Pool[];
   overallRanking: PoolRanking[];
+  /** Origine du classement général des poules tirée de la formule (#2746) */
+  overallRankingOrigin?: readonly RankingOriginLine[];
   tableauMatches: TableauMatchForPDF[];
   consolationBrackets: { id: string; name: string; matches: TableauMatchForPDF[] }[];
   finalResults: FinalResultForPDF[];
@@ -56,6 +58,7 @@ export async function exportFullCompetitionPDF(data: FullCompetitionExportData):
     appelHistory = [],
     pools,
     overallRanking,
+    overallRankingOrigin,
     tableauMatches,
     consolationBrackets,
     finalResults,
@@ -166,7 +169,9 @@ export async function exportFullCompetitionPDF(data: FullCompetitionExportData):
         isLaserSabre,
         rankCols,
         logo,
-        template
+        template,
+        undefined,
+        overallRankingOrigin
       )
     );
   }

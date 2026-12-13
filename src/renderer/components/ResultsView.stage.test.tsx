@@ -286,6 +286,13 @@ describe('Origine du classement (#2740)', () => {
     expect(
       (fullPdf.mock.calls[0][0] as { finalResultsOrigin: unknown }).finalResultsOrigin
     ).toEqual(origin);
+    // Classement provisoire du livret : classement général des poules, tous les tours (#2746)
+    const general = (fullPdf.mock.calls[0][0] as { overallRankingOrigin: typeof origin })
+      .overallRankingOrigin;
+    expect(general.map(l => [l.kind, l.cumulative])).toEqual([
+      ['pools', true],
+      ['pools', false],
+    ]);
   });
 
   it('écran : un exclu au classement ajoute la ligne des exclus (ADR-0043, F4d)', () => {
