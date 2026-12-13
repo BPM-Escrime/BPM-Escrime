@@ -109,13 +109,13 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 92 | 956 |
+| `src/shared/utils/` | 93 | 962 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 9 |
 | Feature `matchAuditLog` (`src/features/matchAuditLog/`) | 1 | 9 |
 | Feature `matchSchedule` (`src/features/matchSchedule/`) | 1 | 9 |
-| Feature `pdfTemplates` (`src/features/pdfTemplates/`) | 1 | 8 |
+| Feature `pdfTemplates` (`src/features/pdfTemplates/`) | 1 | 9 |
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
@@ -123,7 +123,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 215 | 2008 |
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 59 | 320 |
-| `src/renderer/components/` | 197 | 1284 |
+| `src/renderer/components/` | 197 | 1286 |
 | E2E Playwright (`e2e/`) | 28 | 68 |
 | `src/remote/` | 68 | 523 |
 | `src/renderer/api/` | 10 | 47 |
@@ -134,12 +134,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 6 | 28 |
-| `src/shared/domain/` | 120 | 1562 |
+| `src/shared/domain/` | 121 | 1579 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **879** | **7416** |
+| **Total** | **881** | **7442** |
 
-Unitaires : 851 fichiers, 7348 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 853 fichiers, 7374 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1338,12 +1338,15 @@ Unitaires : 851 fichiers, 7348 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/resultsPdf.test.ts</code> — 3 tests</summary>
+<summary><code>src/shared/utils/pdfExport/resultsPdf.test.ts</code> — 5 tests</summary>
 
 - **generateResultsHTML**
   - affiche le classement sans modèle
   - affiche le classement avec le modèle « ranking » (feuille vide avant)
   - masque la table si l’élément est masqué dans le modèle
+  - **origine du classement (#2740)**
+    - élément « ranking-origin » après la table, sans modèle comme avec le modèle par défaut
+    - masqué dans le modèle : absent ; sans ligne : absent
 
 </details>
 
@@ -1682,6 +1685,17 @@ Unitaires : 851 fichiers, 7348 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - détecte les doublons
   - détecte une distribution déséquilibrée
   - compte correctement les combats par tireur
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/rankingOriginText.test.ts</code> — 4 tests</summary>
+
+- **rankingOriginTexts**
+  - repli français identique à fr.json
+  - phrases du cumul (#2735) : tours 1 à N, critères
+  - %s : toutes les clés présentes, paramètres interpolés _(each)_
+  - anglais : aucune phrase française
 
 </details>
 
@@ -2093,7 +2107,7 @@ Unitaires : 851 fichiers, 7348 tests. E2E : 28 fichiers, 68 tests (comptage stat
 ### Feature `pdfTemplates` (`src/features/pdfTemplates/`)
 
 <details>
-<summary><code>src/features/pdfTemplates/hooks/usePdfTemplateStore.test.tsx</code> — 8 tests</summary>
+<summary><code>src/features/pdfTemplates/hooks/usePdfTemplateStore.test.tsx</code> — 9 tests</summary>
 
 - **usePdfTemplateStore**
   - fournit des modèles par défaut pour les 3 types
@@ -2105,6 +2119,7 @@ Unitaires : 851 fichiers, 7348 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - **modèle « Appel » (#2718)**
   - existe par défaut
   - un enregistrement antérieur sans « Appel » est complété, les autres modèles gardés
+  - modèle « Classement » enregistré avant #2740 : origine ajoutée, visible, après la table
 
 </details>
 
@@ -8147,7 +8162,7 @@ Unitaires : 851 fichiers, 7348 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/ResultsView.stage.test.tsx</code> — 6 tests</summary>
+<summary><code>src/renderer/components/ResultsView.stage.test.tsx</code> — 8 tests</summary>
 
 - **Résultats après un tableau arrêté (ADR-0037)**
   - écran : restants, puis éliminés du tableau « Tableau de 4 »
@@ -8157,6 +8172,9 @@ Unitaires : 851 fichiers, 7348 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - PDF du classement et livret : classement final, tableau clos
 - **Résultats : tableau préliminaire clos suivi d’un tableau (ADR-0037 amendée)**
   - livret : tableau en cours, puis le préliminaire clos
+- **Origine du classement (#2740)**
+  - écran : encadré tiré de la formule ; PDF, impression et livret : mêmes lignes
+  - écran : un exclu au classement ajoute la ligne des exclus (ADR-0043, F4d)
 
 </details>
 
@@ -13597,6 +13615,30 @@ Unitaires : 851 fichiers, 7348 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - un filtre posé hors des critères proposés est ignoré
   - valeurs proposées : catégories dans l’ordre des âges, sexes M F X, niveaux croissants
   - valeurs d’un tireur
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/ranking/rankingOrigin.test.ts</code> — 17 tests</summary>
+
+- **rankingOrigin**
+  - sans formule : aucune ligne
+  - un tour puis un tableau sans match pour la 3e place : 3es ex aequo, éliminés en poules
+  - match pour la 3e place ; toutes les places, bornées ou non
+  - deux tours, le second cumulé (#2735) : éliminés du tour 2 sur le cumul, puis du tour 1
+  - deux tours, second tour seul (défaut) : pas de cumul
+  - un tour qui qualifie tout le monde n’élimine personne : pas de ligne
+  - sans tableau : le dernier tour donne les places, même s’il qualifie tout le monde
+  - tableau arrêté suivi d’un tableau (ADR-0048) : tableau final, arrêté, départage une fois
+  - tableau arrêté suivi d’un tour de poules (ADR-0037) : ordre des phases, du dernier au premier
+  - Sabre Laser : critères Quest ; Tour Quest seul : classement du Tour Quest
+  - scission et exclus : en fin de liste
+  - cumul réglé au premier tour : sans effet (ADR-0036)
+  - scission en compétitions filles (ADR-0039) : l’épreuve d’origine ne décrit pas le tableau des branches
+  - tableau arrêté puis scission (ADR-0037) : éliminés du tableau, puis des poules
+  - compétition couplée (branches restées, ADR-0039) : tableau des branches, chacune classée à part
+  - répartition du tour suivant par cumul (\`seeding\`) : classement de clôture du tour seul (ADR-0036)
+  - cumul avec entrées directes (ADR-0048) : signalé ; sans cumul, rien
 
 </details>
 
