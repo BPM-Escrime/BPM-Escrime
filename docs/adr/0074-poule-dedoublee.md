@@ -1,7 +1,8 @@
 # ADR-0074 — Poule dédoublée : une poule tirée sur N pistes à la fois, en séries parallèles, sans migration
 
-- **Statut** : Proposée. Principes validés par le mainteneur le 2026-12-12 (réponses ci-dessous),
-  avant le code ; acceptée au merge de la PR du lot 1 de #2714 (revue du mainteneur)
+- **Statut** : Acceptée (2026-12-13, validée par le mainteneur après relecture ; lot 1 de #2714,
+  PR #2717). Principes validés par le mainteneur le 2026-12-12 (réponses ci-dessous), avant le
+  code
 - **Date** : 2026-12-12
 - **Tickets** : #2714 ; touche l'[ADR-0014](0014-affectation-arbitres-moteur-unique.md)
   (arbitres), l'[ADR-0053](0053-arbitres-preparation-des-poules.md) et
