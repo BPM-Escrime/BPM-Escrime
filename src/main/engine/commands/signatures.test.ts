@@ -138,6 +138,26 @@ d('resetPoolSignatures (ADR-0072)', () => {
     });
   });
 
+  it('poule en session seule : signée, donc remise à zéro (même recherche que signPoolSheet)', async () => {
+    const matches = listMatches(ctx, competitionId);
+    const poolId = db.getCompetitionPools(competitionId)[0].id;
+    const fencerIds = [...new Set(matches.flatMap(m => [m.fencerA!.id, m.fencerB!.id]))];
+    for (const m of matches) {
+      await call('recordScore', { matchId: m.matchId, scoreA: 5, scoreB: 1, winner: 'A' });
+    }
+    // Matchs absents de la base : la feuille vit dans l'état de session
+    (db as unknown as { db: { prepare(q: string): { run(...a: unknown[]): void } } }).db
+      .prepare('DELETE FROM matches WHERE pool_id = ?')
+      .run(poolId);
+    expect(db.getMatchesByPool(poolId)).toHaveLength(0);
+    for (const fencerId of fencerIds) {
+      await call('signPoolSheet', { poolId, fencerId, signatureData: PNG });
+    }
+    const reset = await call('resetPoolSignatures', { poolId });
+    expect(reset).toEqual({ poolId, cleared: fencerIds.length });
+    expect(db.getPoolSignatures(poolId)).toEqual([]);
+  });
+
   it('poule inconnue : pool_not_found', async () => {
     await expect(call('resetPoolSignatures', { poolId: 'absente' })).rejects.toMatchObject({
       code: 'pool_not_found',

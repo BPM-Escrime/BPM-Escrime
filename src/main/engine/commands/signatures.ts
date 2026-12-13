@@ -28,17 +28,24 @@ const sideIds = (m: SheetMatch) =>
 
 const isFinished = (m: SheetMatch) => m.status === MatchStatus.FINISHED || m.status === 'finished';
 
+/** Matchs d'une feuille de poule : base, sinon état de session (poule pas encore enregistrée) */
+function poolSheetMatches(
+  ctx: CommandContext,
+  competitionId: string,
+  poolId: string
+): SheetMatch[] {
+  const fromDb = ctx.db.getMatchesByPool(poolId) as SheetMatch[];
+  if (fromDb.length) return fromDb;
+  return (sessionPools(readSession(ctx, competitionId)).find(p => p.id === poolId)?.matches ??
+    []) as SheetMatch[];
+}
+
 export function signPoolSheet(
   ctx: CommandContext,
   input: { competitionId: string; poolId: string; fencerId: string; signatureData: string }
 ) {
   const comp = getCompetitionOrThrow(ctx, input.competitionId);
-  // Matchs de la poule : base, sinon état de session (poule pas encore enregistrée)
-  const fromDb = ctx.db.getMatchesByPool(input.poolId) as SheetMatch[];
-  const matches: SheetMatch[] = fromDb.length
-    ? fromDb
-    : ((sessionPools(readSession(ctx, comp.id)).find(p => p.id === input.poolId)?.matches ??
-        []) as SheetMatch[]);
+  const matches = poolSheetMatches(ctx, comp.id, input.poolId);
   if (matches.length === 0) {
     throw new CommandError('pool_not_found', `Poule introuvable : ${input.poolId}`);
   }
@@ -94,8 +101,8 @@ export function resetPoolSignatures(
   input: { competitionId: string; poolId: string }
 ) {
   const comp = getCompetitionOrThrow(ctx, input.competitionId);
-  const matches = ctx.db.getMatchesByPool(input.poolId) as SheetMatch[];
-  if (matches.length === 0) {
+  // Même recherche que signPoolSheet : une feuille signable est une feuille remise à zéro
+  if (poolSheetMatches(ctx, comp.id, input.poolId).length === 0) {
     throw new CommandError('pool_not_found', `Poule introuvable : ${input.poolId}`);
   }
   // Tableau tiré : poules figées (ADR-0072), même garde que les commandes de poule
