@@ -42,7 +42,9 @@ const BUDGETS = {
   // journée, tri par heure de début, carte enrichie #2699 (≈ 10.154 MiB, dev à 10.145 MiB).
   // Relevé de 10.25 à 10.35 MiB (12 déc. 2026, accord du mainteneur) : vue Plan de l'onglet
   // Salle #1958, ADR-0069 (Gantt des pistes, charge des arbitres, 10 langues ; ≈ 10.28 MiB).
-  total: 10.35 * MiB,
+  // Relevé de 10.35 à 10.45 MiB (13 déc. 2026, accord du mainteneur, demande explicite de
+  // l'utilisateur) : correction d'une feuille de poule signée, ADR-0072 (#2749 ; ≈ 10.40 MiB).
+  total: 10.45 * MiB,
 };
 
 function walkJsFiles(dir) {
