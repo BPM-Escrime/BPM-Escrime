@@ -113,6 +113,18 @@ sur Windows, macOS et Linux.
 La version de développement contient les dernières fonctionnalités et peut être instable.
 Installation pas à pas : [Installation](INSTALLATION.md).
 
+## Ils testent BPM
+
+<div class="bpm-partners" markdown>
+
+[![NEC Escrime](docs/partenaires/nec-escrime.png)](https://nec-escrime.fr)
+[![Comité départemental d'escrime de Loire-Atlantique](docs/partenaires/cd44.png)](https://www.cd44-escrime.fr)
+
+</div>
+
+Clubs et comités qui utilisent BPM - Escrime en compétition et font remonter leurs retours :
+[structures partenaires](docs/PARTENAIRES.md).
+
 ## Soutenir le projet
 
 BPM - Escrime est gratuit. S'il vous est utile, vous pouvez soutenir son développement sur

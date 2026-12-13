@@ -68,11 +68,13 @@ export const PAGES = {
   // Projet
   'ROADMAP.md': 'projet/feuille-de-route.md',
   'SECURITY.md': 'projet/securite.md',
+  'docs/PARTENAIRES.md': 'projet/partenaires.md',
 };
-// Dossiers déplacés en bloc (ADR, captures).
+// Dossiers déplacés en bloc (ADR, captures, logos des partenaires).
 export const PREFIXES = {
   'docs/adr/': 'developpeurs/adr/',
   'docs/screenshots/': 'assets/captures/',
+  'docs/partenaires/': 'assets/partenaires/',
 };
 export const DIRS = ['docs', 'wiki'];
 // Non publiés : notes internes, maquettes, pages générées pour l'équipe, travaux non livrés.

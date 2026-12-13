@@ -66,5 +66,6 @@ Ces pages sont publiées sur le site de documentation : [bpm-escrime.github.io](
 | Document | Contenu |
 |---|---|
 | [../ROADMAP.md](../ROADMAP.md) | Feuille de route |
+| [PARTENAIRES.md](PARTENAIRES.md) | Structures partenaires |
 | [PRD.md](PRD.md) | Exigences produit |
 | [UX_IMPROVEMENTS.md](UX_IMPROVEMENTS.md) | Idées et propositions (non engagées) |
