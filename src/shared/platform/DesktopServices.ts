@@ -35,7 +35,6 @@ export interface MenuEvents {
   save: void;
   competitionProperties: void;
   addFencer: void;
-  addReferee: void;
   nextPhase: void;
   openSettings: void;
   reportIssue: void;

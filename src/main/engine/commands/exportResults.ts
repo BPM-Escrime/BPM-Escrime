@@ -10,6 +10,7 @@ import {
   Gender,
   type Competition,
   type Fencer,
+  type Pool,
 } from '../../../shared/types';
 import type { TeamsStateDTO } from '../../../shared/api/contractTeams';
 import {
@@ -22,10 +23,24 @@ import {
 import type { TeamResultForFFF } from '../../../shared/utils/fencerExport';
 import { teamsState } from './teams';
 import { fencersWithoutSplit } from '../../../shared/domain/formula/splitPlan';
-import { encodeFFFWin1252, exportResultsToFFF } from '../../../shared/utils/fencerExport';
+import {
+  encodeFFFWin1252,
+  exportFilteredResultsToFFF,
+  exportResultsToFFF,
+  hasFFFResults,
+} from '../../../shared/utils/fencerExport';
 import { generateResultsHTML } from '../../../shared/utils/pdfExport/resultsPdf';
+import {
+  fullCompetitionBookItems,
+  fullCompetitionBookTitle,
+} from '../../../shared/utils/pdfExport/fullCompetitionBook';
+import { assembleBookHTML } from '../../../shared/utils/pdfExport/bookAssembly';
+import type { TableauMatchForPDF } from '../../../shared/utils/pdfExport/tableauPdf';
+import { poolRankingOrigin } from '../../../shared/domain/ranking/rankingOrigin';
+import { epreuveTagOf } from '../../../shared/utils/epreuveTag';
+import { countPdfPages } from '../../pdfPages';
 import { CommandError, type CommandContext } from './context';
-import { effectiveSettings, isLaser, resultsData } from './sport';
+import { effectiveSettings, isLaser, resultsData, sessionPoolHistory, sessionPools } from './sport';
 import { rankingOrigin } from '../../../shared/domain/ranking/rankingOrigin';
 import {
   entryOf,
@@ -35,6 +50,7 @@ import {
 } from '../../../shared/domain/formula/formulaV2';
 import {
   RANKING_FILTER_KEYS,
+  allowedRankingFilterKeys,
   filterRanking,
   subjectOfFencer,
   type RankingFilter,
@@ -50,7 +66,8 @@ import { competitionProgressOf } from '../../../shared/domain/progress/competiti
 import { formulaEndOf, isLastPhaseSettled } from '../../../shared/domain/dayTimeline/dayTimeline';
 import { resolveCompetitionSettings } from '../../../shared/utils/customFormulaSettings';
 
-export type ResultsFormat = 'xml' | 'fff' | 'csv' | 'html' | 'pdf';
+/** book : dossier complet en PDF (appel, poules, classements, tableaux), comme l'écran */
+export type ResultsFormat = 'xml' | 'fff' | 'csv' | 'html' | 'pdf' | 'book';
 
 const EXTENSION: Record<ResultsFormat, string> = {
   xml: '.xml',
@@ -58,6 +75,7 @@ const EXTENSION: Record<ResultsFormat, string> = {
   csv: '.csv',
   html: '.html',
   pdf: '.pdf',
+  book: '.pdf',
 };
 
 export interface ExportResultsOptions {
@@ -103,11 +121,14 @@ const fr = (key: string) => FR_LABELS[key] ?? key;
 const filterUnavailable = (message: string) =>
   new CommandError('ranking_filter_unavailable', message);
 
-/** Critères admis à l'export : ceux de la formule, plus le sexe d'une épreuve mixte (ADR-0043) */
+/** Critères admis à l'export : mêmes que l'écran (ADR-0043 F4d, #2734) */
 function allowedFilterKeys(competition: Competition): Set<RankingFilterKey> {
-  const keys = new Set(rankingFiltersOf(readableFormulaOf(competition.settings)));
-  if (competition.gender === Gender.MIXED) keys.add('gender');
-  return keys;
+  return new Set(
+    allowedRankingFilterKeys(
+      rankingFiltersOf(readableFormulaOf(competition.settings)),
+      competition.gender
+    )
+  );
 }
 
 /** Critères retenus : vérifiés contre la formule et les valeurs admises, sinon erreur */
@@ -273,6 +294,110 @@ function poolsOnlyFormulaDone(ctx: CommandContext, competition: Competition): bo
   );
 }
 
+/**
+ * Dossier complet de l'épreuve (format book) : mêmes sections et générateurs que « PDF complet
+ * avec signatures » de l'écran (fullCompetitionBookItems), relus depuis l'état du moteur.
+ * Poules rangées par tour (« Tour N — Poule M » dès deux tours), feuille d'appel du tour courant
+ * seulement s'il est tiré, classement final seulement s'il est acquis. Toujours complet : pas de
+ * filtre (docs/adr/0043, F4d), pas d'impression enregistrée (docs/adr/0064, l'agent n'imprime pas).
+ */
+async function competitionBookPdf(
+  ctx: CommandContext,
+  data: ReturnType<typeof resultsData>,
+  options: ExportResultsOptions,
+  finalAvailable: boolean
+): Promise<Buffer> {
+  const competition = data.competition as Competition;
+  if (competition.isTeamEvent)
+    throw new CommandError(
+      'unsupported_format',
+      'Dossier complet des épreuves par équipes : depuis l’écran (Équipes)'
+    );
+  const render = options.renderPdf;
+  if (!render) throw new CommandError('pdf_unavailable', 'Rendu PDF indisponible');
+  const session = readSession(ctx, competition.id);
+  const history = sessionPoolHistory(session).filter(r => Array.isArray(r) && r.length > 0);
+  const closedIds = new Set(history.flat().map(p => p.id));
+  // Tour courant : ses poules, sauf celles déjà rangées dans l'historique (dernier tour clos)
+  const current = sessionPools(session).filter(p => !closedIds.has(p.id));
+  const poolRounds: Pool[][] = current.length > 0 ? [...history, current] : history;
+  const appelHistory = Array.isArray(session.appelHistory)
+    ? (session.appelHistory as Fencer[][])
+    : [];
+  const signatures: Record<string, Record<string, string>> = {};
+  for (const pool of poolRounds.flat()) {
+    const rows = ctx.db.getPoolSignatures(pool.id);
+    if (rows.length > 0)
+      signatures[pool.id] = Object.fromEntries(rows.map(r => [r.fencerId, r.signatureData]));
+  }
+  const tableauMatches = data.tableauMatches as unknown as TableauMatchForPDF[];
+  const brackets = data.consolationBrackets.map(b => ({
+    id: b.id,
+    name: b.name,
+    matches: b.matches as unknown as TableauMatchForPDF[],
+  }));
+  const allMatches = [...tableauMatches, ...brackets.flatMap(b => b.matches)];
+  const tableauSignatures: Record<string, { A?: string; B?: string }> = {};
+  const matchIds = allMatches.map(m => m.id).filter(Boolean);
+  if (matchIds.length > 0) {
+    for (const row of ctx.db.getDEMatchSignaturesByMatchIds(matchIds)) {
+      const match = allMatches.find(m => m.id === row.matchId);
+      const slot =
+        match?.fencerA?.id === row.fencerId
+          ? 'A'
+          : match?.fencerB?.id === row.fencerId
+            ? 'B'
+            : null;
+      if (slot) (tableauSignatures[row.matchId] ??= {})[slot] = row.signatureData;
+    }
+  }
+  const laser = isLaser(competition);
+  const formula = formulaOf(competition);
+  const ranking = data.finalRanking;
+  const logo = options.logo ?? undefined;
+  const items = fullCompetitionBookItems(
+    {
+      // Feuille d'appel du tour courant : avant le premier tour, ou tour courant tiré
+      fencers:
+        appelHistory.length === 0 || current.length > 0
+          ? fencersWithoutSplit(data.fencers, data.splitHistory)
+          : [],
+      appelHistory,
+      pools: [],
+      poolRounds,
+      overallRanking: data.overallRanking,
+      overallRankingOrigin: poolRankingOrigin({ formula, isLaserSabre: laser }),
+      tableauMatches,
+      consolationBrackets: brackets,
+      finalResults: finalAvailable ? ranking : [],
+      finalResultsOrigin: rankingOrigin({
+        formula,
+        isLaserSabre: laser,
+        hasExcluded: ranking.some(r => r.fencer.status === FencerStatus.EXCLUDED),
+      }),
+      competitionTitle: competition.title,
+      epreuveTag: epreuveTagOf(competition.category, competition.gender),
+      isLaserSabre: laser,
+      poolSignatures: signatures,
+      tableauSignatures,
+    },
+    logo
+  );
+  if (items.length === 0)
+    throw new CommandError('no_ranking', 'Dossier vide : ni tireur, ni poule, ni classement');
+  // Sommaire numéroté (#1325) : pages de chaque section comptées par un rendu, comme l'écran
+  const pageCounts: number[] = [];
+  for (const item of items) pageCounts.push(countPdfPages(await render(item.html)));
+  const html = assembleBookHTML({
+    chosen: items,
+    competitionTitle: competition.title,
+    bookTitle: fullCompetitionBookTitle(competition.title),
+    logo,
+    pageCounts: pageCounts.every(n => n > 0) ? pageCounts : undefined,
+  });
+  return render(html);
+}
+
 /** XML des résultats de l'épreuve (export, GREG, FTP) : individuel ou par équipes (#2719) */
 export function competitionResultsXml(ctx: CommandContext, competitionId: string): string {
   const data = resultsData(ctx, competitionId);
@@ -327,28 +452,30 @@ export async function exportResults(
       r => subjectOfFencer(live.get(r.fencer.id) ?? r.fencer),
       filter
     );
-    if (!ranking.some(r => r.fencer.status !== FencerStatus.EXCLUDED))
-      throw filterUnavailable('Aucun classé pour ce filtre');
+    if (!hasFFFResults(ranking)) throw filterUnavailable('Aucun classé pour ce filtre');
   }
   if (options.format === 'csv' && data.overallRanking.length === 0) {
     throw new CommandError('no_ranking', 'Classement après poules indisponible');
   }
   let content: string | Uint8Array;
   switch (options.format) {
+    case 'book':
+      content = await competitionBookPdf(
+        ctx,
+        data,
+        options,
+        data.finalResults.length > 0 || poolsOnlyFormulaDone(ctx, competition)
+      );
+      break;
     case 'xml':
       content = competitionResultsXml(ctx, competitionId);
       break;
     case 'fff':
-      // En-tête : sexe et catégorie retenus (docs/adr/0043, F4d, amendée le 2026-12-13)
+      // Filtré : même construction que l'écran (docs/adr/0043, F4d, #2734)
       content = encodeFFFWin1252(
-        exportResultsToFFF(
-          {
-            ...competition,
-            ...(filter?.gender ? { gender: filter.gender as Gender } : {}),
-            ...(filter?.category ? { category: filter.category as Category } : {}),
-          },
-          ranking
-        )
+        filter
+          ? exportFilteredResultsToFFF(competition, ranking, filter)
+          : exportResultsToFFF(competition, ranking)
       );
       break;
     case 'csv':

@@ -1,10 +1,7 @@
 import { ipcMain } from 'electron';
+import { countPdfPages } from './pdfPages';
 
-/** Compte les pages d'un PDF produit par Chromium (objets « /Type /Page », hors « /Pages »). */
-export function countPdfPages(data: Buffer): number {
-  const m = data.toString('latin1').match(/\/Type\s*\/Page(?![s\w])/g);
-  return m ? m.length : 0;
-}
+export { countPdfPages };
 
 /** Nombre de pages d'un HTML une fois rendu en PDF (sommaire du dossier, #1325) */
 export function registerCountPagesHandler(render: (html: string) => Promise<Buffer>): void {

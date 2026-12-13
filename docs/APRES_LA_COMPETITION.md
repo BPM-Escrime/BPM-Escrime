@@ -25,7 +25,9 @@ Quand la finale est jouée, l'application passe seule à l'onglet **Résultats**
 3. Comparez avec les feuilles papier si vous en avez gardé : le score de la finale et celui de la petite finale en priorité.
 4. Lisez l'encadré **Origine du classement** sous la liste. Il dit, d'après la formule, comment chaque groupe de places est calculé : le tableau (match pour la 3e place, 3es ex aequo ou toutes les places tirées), puis les éliminés en poules, tour par tour, sur le tour seul ou sur le cumul des tours. Le même texte est imprimé dans le PDF du classement final.
 
-Si la formule de l'épreuve propose des filtres (catégorie, sexe, niveau), une barre **Filtres du classement** apparaît au-dessus de la liste. Un classement filtré est renuméroté à partir de 1. C'est un simple affichage : l'affichage, l'impression, le CSV et le PDF classement suivent le filtre, mais le XML et le fichier `.fff` contiennent toujours le classement complet.
+Si la formule de l'épreuve propose des filtres (catégorie, sexe, niveau), une barre **Filtres du classement** apparaît au-dessus de la liste. Sur une épreuve mixte, le filtre **sexe** est toujours proposé. Un classement filtré est renuméroté à partir de 1. L'affichage, l'impression, le CSV et le PDF classement suivent le filtre ; le XML et **Résultats FFF (.fff)** contiennent toujours le classement complet.
+
+Filtre actif, **Exporter ▾** propose en plus **Résultats FFF (.fff) — critères** (par exemple « Féminin ») : le fichier `.fff` du classement filtré, à déposer vous-même sur l'extranet. Son en-tête porte le sexe et la catégorie retenus ; le nom du fichier se termine par les critères. Entrée grisée si aucun tireur ne passe le filtre.
 
 **Une erreur de score ?**
 
@@ -51,6 +53,7 @@ Sous le classement final :
 | **CSV** | `resultats_<titre>.csv` : rang, nom, prénom, club, statut, éliminé à | Ouvrir dans un tableur (colonnes séparées par des points-virgules) |
 | **XML (FFE)** | `resultats_<titre>.xml` | Résultats au format fédéral |
 | **Résultats FFF (.fff)** | `resultats_<titre>.fff` | Autre fichier de résultats pour la fédération |
+| **Résultats FFF (.fff) — critères** | `resultats_<titre>_<critères>.fff` | Classement filtré (par exemple Dames d'une épreuve mixte), filtre actif seulement |
 | **PDF classement** | Le classement final en PDF | Afficher ou envoyer |
 | **PDF complet avec signatures** | Le dossier de l'épreuve : vous choisissez les sections et leur ordre | Archive papier ou numérique (voir la partie 6) |
 | **PDF complet sans signature** | Poules et tableaux, sans les signatures des tireurs | Diffusion large |

@@ -15,6 +15,7 @@ import { useTranslation } from './useTranslation';
 import { DATA_FILE_FILTERS, openDataFile, saveDataFile, useFilesApi } from '../api/filesApi';
 import { usePlatform } from '../platform/PlatformContext';
 import { useIsClientStation } from '../components/app/ClientConnectionControl';
+import { selectNextPhase } from '../components/competition/phaseRegistry';
 
 interface UseCompetitionMenuParams {
   competitionId: string;
@@ -131,7 +132,7 @@ export function useCompetitionMenu({
       }
       setImportData({ format, filepath: name, content });
     },
-    onNextPhase: () => {},
+    onNextPhase: selectNextPhase,
     loadFencers,
     hasPools,
     overallRanking,

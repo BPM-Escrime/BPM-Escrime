@@ -74,4 +74,38 @@ describe('createMenu (#1341)', () => {
     expect(send).toHaveBeenCalledWith('autosave:failed');
     expect(find(template, 'x')).toBeUndefined();
   });
+
+  it('aucun raccourci en double dans le menu (Ctrl+Maj+I)', () => {
+    build();
+    const seen = new Map<string, string>();
+    const walk = (items: any[]) => {
+      for (const i of items) {
+        if (Array.isArray(i.submenu)) walk(i.submenu);
+        if (!i.accelerator) continue;
+        expect(seen.get(i.accelerator), `${i.accelerator} : ${i.label}`).toBeUndefined();
+        seen.set(i.accelerator, i.label);
+      }
+    };
+    walk(template);
+    // Ctrl+Maj+I reste à « Signaler un problème » ; les outils de développement passent à F12
+    expect(seen.has('CmdOrCtrl+Shift+I')).toBe(true);
+    const items = template.flatMap(m => (Array.isArray(m.submenu) ? m.submenu : []));
+    expect(items.find((i: any) => i.role === 'toggleDevTools').accelerator).toBe('F12');
+  });
+
+  it('Phase suivante : Ctrl+→ affiché, laissé à l’écran (pas de double saut)', () => {
+    const { send } = build();
+    const items = template.flatMap(m => (Array.isArray(m.submenu) ? m.submenu : []));
+    const next = items.find((i: any) => i.accelerator === 'CmdOrCtrl+Right');
+    expect(next.registerAccelerator).toBe(false);
+    next.click();
+    expect(send).toHaveBeenCalledWith('menu:next-phase');
+  });
+
+  it('Compétition : pas d’entrée « Ajouter un arbitre » (jamais branchée sur l’écran)', () => {
+    build();
+    const items = template.flatMap(m => (Array.isArray(m.submenu) ? m.submenu : []));
+    expect(items.some((i: any) => i.label === 'Ajouter un arbitre')).toBe(false);
+    expect(items.some((i: any) => i.label === 'Ajouter un tireur')).toBe(true);
+  });
 });

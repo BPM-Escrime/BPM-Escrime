@@ -708,12 +708,12 @@ Aucun argument.
 
 ### `export_results` — Exporter les résultats
 
-*écriture, idempotent.* Écrit les résultats dans un fichier d’un dossier accessible à l’agent : xml (BPM - Escrime / FFE), fff (classement FFE), csv (classement après poules), html ou pdf (classement final). Classement final : tableau terminé, ou, formule sans tableau, dernier tour de poules entièrement saisi. « overwrite: true » pour remplacer un fichier existant.
+*écriture, idempotent.* Écrit les résultats dans un fichier d’un dossier accessible à l’agent : xml (BPM - Escrime / FFE), fff (classement FFE), csv (classement après poules), html ou pdf (classement final), book (dossier complet en PDF, comme « PDF complet avec signatures » de l’écran : page de garde, sommaire, feuilles d’appel, poules de chaque tour avec signatures, classement provisoire, tableaux, classement final s’il est acquis ; toujours complet, sans filtre ; épreuve individuelle). Classement final : tableau terminé, ou, formule sans tableau, dernier tour de poules entièrement saisi. « overwrite: true » pour remplacer un fichier existant.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
-| `format` | `xml`, `fff`, `csv`, `html`, `pdf` | oui |  |
+| `format` | `xml`, `fff`, `csv`, `html`, `pdf`, `book` | oui |  |
 | `path` | string | oui | Chemin absolu du fichier à écrire |
 | `overwrite` | boolean |  | Remplacer un fichier existant |
 | `rankingFilter` | object |  | Classement dérivé filtré (html, pdf, fff), renuméroté depuis 1 : critères de rankingFilters de la formule, plus le sexe d’une épreuve mixte. FFF : sexe et catégorie retenus dans l’en-tête. |
