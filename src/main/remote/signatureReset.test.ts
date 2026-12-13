@@ -26,4 +26,16 @@ describe('onPoolSignaturesReset (ADR-0072)', () => {
     expect(cache.has('p1')).toBe(true);
     unsubscribe();
   });
+
+  it('ne publie pas pool_signature_updated (pas de push temps réel dans ce lot, ADR-0072)', async () => {
+    const { onCompetitionEvent } = await import('../engine/api/events');
+    const cache = new Map<string, Map<string, string>>([['p1', new Map([['f1', 'img']])]]);
+    const unsubscribe = onPoolSignaturesReset(cache);
+    const seen: string[] = [];
+    const stop = onCompetitionEvent(e => seen.push(e.type));
+    publishCompetitionEvent({ type: 'pool:signatures_reset', competitionId: 'c', poolId: 'p1' });
+    stop();
+    unsubscribe();
+    expect(seen).not.toContain('pool_signature_updated');
+  });
 });
