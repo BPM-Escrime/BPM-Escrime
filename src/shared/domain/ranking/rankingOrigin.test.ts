@@ -132,4 +132,68 @@ describe('rankingOrigin', () => {
       { kind: 'excluded' },
     ]);
   });
+
+  it('cumul réglé au premier tour : sans effet (ADR-0036)', () => {
+    const lines = origin(formula(pool({ ranking: 'cumulative' }), tableau()));
+    expect(lines[2]).toMatchObject({ round: 1, cumulative: false });
+  });
+
+  it('scission en compétitions filles (ADR-0039) : l’épreuve d’origine ne décrit pas le tableau des branches', () => {
+    const split = {
+      kind: 'split',
+      id: 'split',
+      criterion: 'rank',
+      branches: [
+        { label: 'A', phases: [tableau({ thirdPlace: true })] },
+        { label: 'B', phases: [tableau()] },
+      ],
+    } as unknown as FormulaPhaseV2;
+    expect(origin(formula(pool(), split))).toEqual([
+      { kind: 'pools', round: 1, rounds: 1, cumulative: false, places: true, ...standard },
+      { kind: 'split' },
+    ]);
+  });
+
+  it('tableau arrêté puis scission (ADR-0037) : éliminés du tableau, puis des poules', () => {
+    const split = {
+      kind: 'split',
+      id: 'split',
+      criterion: 'rank',
+      branches: [{ label: 'A', phases: [tableau()] }],
+    } as unknown as FormulaPhaseV2;
+    expect(origin(formula(pool(), tableau({ stopAt: 8 }), split))).toEqual([
+      { kind: 'tableau_stopped', remaining: 8 },
+      { kind: 'tableau_ties' },
+      { kind: 'pools', round: 1, rounds: 1, cumulative: false, places: false, ...standard },
+      { kind: 'split' },
+    ]);
+  });
+
+  it('compétition couplée (branches restées, ADR-0039) : tableau des branches, chacune classée à part', () => {
+    const split = {
+      kind: 'split',
+      id: 'split',
+      criterion: 'gender',
+      branches: [
+        {
+          label: 'Hommes',
+          gender: 0,
+          stayInCompetition: true,
+          phases: [tableau({ thirdPlace: true })],
+        },
+        {
+          label: 'Dames',
+          gender: 1,
+          stayInCompetition: true,
+          phases: [tableau({ thirdPlace: true })],
+        },
+      ],
+    } as unknown as FormulaPhaseV2;
+    expect(origin(formula(pool(), split))).toEqual([
+      { kind: 'tableau', third: 'match' },
+      { kind: 'tableau_ties' },
+      { kind: 'pools', round: 1, rounds: 1, cumulative: false, places: false, ...standard },
+      { kind: 'split' },
+    ]);
+  });
 });

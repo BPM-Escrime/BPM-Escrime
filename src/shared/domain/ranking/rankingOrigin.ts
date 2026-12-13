@@ -6,8 +6,15 @@
  * les règles de `finalRanking` et du tableau sans les rejouer. Écran, PDF et moteur. Domaine pur.
  * Licensed under GPL-3.0
  */
-import type { FormulaV2, PoolRoundPhase, TableauPhase } from '../formula/formulaV2';
-import { placesUpToOfPhase, playedTableauOf, splitOf } from '../formula/formulaV2';
+import {
+  phaseSettings,
+  placesUpToOfPhase,
+  splitOf,
+  type FormulaV2,
+  type PhaseRef,
+  type PoolRoundPhase,
+  type TableauPhase,
+} from '../formula/formulaV2';
 
 /** Critères du classement des poules : V/M, indice, TD ; Sabre Laser : points Quest d'abord */
 export type PoolCriteria = 'standard' | 'quest';
@@ -63,39 +70,52 @@ export function rankingOrigin({
   const lines: RankingOriginLine[] = [];
   const criteria: PoolCriteria = isLaserSabre ? 'quest' : 'standard';
   const split = splitOf(formula);
-  // Tableau des branches restées dans l'épreuve (compétition couplée, ADR-0039)
-  const coupled = formula.phases.some(p => p.kind === 'tableau')
-    ? undefined
-    : playedTableauOf(formula);
-  const phases = [...formula.phases, ...(coupled ? [coupled] : [])];
-  const rounds = formula.phases.filter(p => p.kind === 'pool').length;
-  let round = rounds;
-  // Une phase a déjà donné des places (phase plus tardive) ; un tableau est décrit
+  // Phases dans l'ordre, lues par l'entrée unique `phaseSettings` (ADR-0036) : tour de poules k,
+  // tableau j ; sans tableau propre, le tableau des branches restées (couplée, ADR-0039), que
+  // `phaseSettings` rend pour le tableau 0
+  type Step = PhaseRef | { kind: 'quest' };
+  const steps: Step[] = [];
+  let poolIndex = 0;
+  let tableauIndex = 0;
+  for (const p of formula.phases) {
+    if (p.kind === 'pool') steps.push({ kind: 'pool', round: poolIndex++ });
+    else if (p.kind === 'tableau') steps.push({ kind: 'tableau', index: tableauIndex++ });
+    else if (p.kind === 'quest') steps.push({ kind: 'quest' });
+  }
+  if (tableauIndex === 0 && phaseSettings(formula, { kind: 'tableau', index: 0 })) {
+    steps.push({ kind: 'tableau', index: 0 });
+  }
+  const rounds = poolIndex;
+  // Une phase plus tardive a déjà donné des places ; un tableau est déjà décrit
   let placed = false;
   let tableauSeen = false;
 
   // Des places les meilleures aux dernières : de la dernière phase à la première
-  for (const p of [...phases].reverse()) {
-    if (p.kind === 'tableau') {
-      lines.push(p.stopAt ? { kind: 'tableau_stopped', remaining: p.stopAt } : tableauLine(p));
+  for (const step of [...steps].reverse()) {
+    if (step.kind === 'tableau') {
+      const t = phaseSettings(formula, step);
+      if (!t) continue;
+      lines.push(t.stopAt ? { kind: 'tableau_stopped', remaining: t.stopAt } : tableauLine(t));
       // Départage des éliminés d'un même tour : une fois, après le tableau final
       if (!tableauSeen) lines.push({ kind: 'tableau_ties' });
       tableauSeen = true;
       placed = true;
-    } else if (p.kind === 'pool') {
-      const current = round--;
+    } else if (step.kind === 'pool') {
+      const p = phaseSettings(formula, step);
+      const current = step.round + 1;
       // Un tour qui qualifie tout le monde n'élimine personne
       if (placed && !eliminates(p)) continue;
       lines.push({
         kind: 'pools',
         round: current,
         rounds,
+        // Au premier tour, le cumul est sans effet (ADR-0036)
         cumulative: current > 1 && p.ranking === 'cumulative',
         places: !placed,
         criteria,
       });
       placed = true;
-    } else if (p.kind === 'quest') {
+    } else {
       lines.push({
         kind: 'pools',
         round: 1,
