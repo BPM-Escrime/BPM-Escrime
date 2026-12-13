@@ -120,7 +120,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 33 | 325 |
-| `src/main/` | 217 | 2021 |
+| `src/main/` | 217 | 2022 |
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 59 | 320 |
 | `src/renderer/components/` | 199 | 1294 |
@@ -137,9 +137,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 121 | 1588 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **885** | **7492** |
+| **Total** | **885** | **7493** |
 
-Unitaires : 857 fichiers, 7424 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 857 fichiers, 7425 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -4979,7 +4979,7 @@ Unitaires : 857 fichiers, 7424 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/menu.test.ts</code> — 5 tests</summary>
+<summary><code>src/main/menu.test.ts</code> — 6 tests</summary>
 
 - **createMenu (#1341)**
   - construit un menu avec plusieurs sections
@@ -4987,6 +4987,7 @@ Unitaires : 857 fichiers, 7424 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - échec de sauvegarde : signale autosave:failed
   - aucun raccourci en double dans le menu (Ctrl+Maj+I)
   - Phase suivante : Ctrl+→ affiché, laissé à l’écran (pas de double saut)
+  - Compétition : pas d’entrée « Ajouter un arbitre » (jamais branchée sur l’écran)
 
 </details>
 
