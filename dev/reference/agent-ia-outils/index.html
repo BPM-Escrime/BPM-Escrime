@@ -6991,7 +6991,7 @@ compris) reste à faire, de même que le calcul du tableau déplacé de <code>sr
 </tbody>
 </table>
 <h3 id="get_competition_state--état-de-lépreuve-moteur"><code>get_competition_state</code> — État de l’épreuve (moteur)<a class="headerlink" href="#get_competition_state--état-de-lépreuve-moteur" title="Permanent link">&para;</a></h3>
-<p><em>lecture.</em> État de l’épreuve tenu par le moteur (docs/adr/0017) : poules, tours, tableau, tableaux de classement, classements, phase. « revision » : révision du journal, à comparer au signal journal:appended pour savoir s’il faut relire. « preparedPools » : poules écrites en base par une version précédente (lecture seule), vide si l’état a des poules.</p>
+<p><em>lecture.</em> État de l’épreuve tenu par le moteur (docs/adr/0017) : poules, tours, tableau, tableaux de classement, classements, phase. « revision » : révision du journal, à comparer au signal journal:appended pour savoir s’il faut relire. « preparedPools » : poules écrites en base par une version précédente (lecture seule), pour le tour 1 seulement ; vide si l’état a des poules ou un tour clos.</p>
 <table>
 <thead>
 <tr>
