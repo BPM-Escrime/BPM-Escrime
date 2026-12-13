@@ -123,7 +123,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 215 | 2008 |
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 59 | 320 |
-| `src/renderer/components/` | 197 | 1286 |
+| `src/renderer/components/` | 198 | 1287 |
 | E2E Playwright (`e2e/`) | 28 | 68 |
 | `src/remote/` | 68 | 523 |
 | `src/renderer/api/` | 10 | 47 |
@@ -133,13 +133,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/locales/` | 2 | 11 |
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
-| `src/shared/api/` | 6 | 28 |
+| `src/shared/api/` | 6 | 29 |
 | `src/shared/domain/` | 121 | 1579 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **881** | **7442** |
+| **Total** | **882** | **7444** |
 
-Unitaires : 853 fichiers, 7374 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 854 fichiers, 7376 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -7606,6 +7606,14 @@ Unitaires : 853 fichiers, 7374 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/components/CompetitionList.progress.test.tsx</code> — 1 test</summary>
+
+- **CompetitionList (avancement, ADR-0062 §3)**
+  - une seule requête listCompetitionProgress pour trois cartes
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/CompetitionList.test.tsx</code> — 11 tests</summary>
 
 - **CompetitionList (accueil vide)**
@@ -11857,10 +11865,11 @@ Unitaires : 853 fichiers, 7374 tests. E2E : 28 fichiers, 68 tests (comptage stat
 ### `src/shared/api/`
 
 <details>
-<summary><code>src/shared/api/competitionProgressContract.test.ts</code> — 1 test</summary>
+<summary><code>src/shared/api/competitionProgressContract.test.ts</code> — 2 tests</summary>
 
 - **listCompetitionProgress**
   - requête avec la permission competition:read et un outil MCP
+  - listCompetitions et CompetitionSchema ne changent pas : aucun champ d’avancement (ADR-0062 §1)
 
 </details>
 
