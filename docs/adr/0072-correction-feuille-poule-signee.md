@@ -1,6 +1,6 @@
 # ADR-0072 — Correction d'une feuille de poule signée par tous : déverrouillage explicite au poste
 
-- **Statut** : Proposée (acceptée au merge de la PR #2742, selon docs/adr/README.md ; variante B retenue par le mainteneur le 2026-12-13)
+- **Statut** : Acceptée ; amendée le 2026-12-13 (statut rétabli après fusion de la PR #2742, validé par le mainteneur ; suites non livrées dans ce lot)
 - **Date** : 2026-12-13
 - **Tickets** : (à créer, cas de Colmar : point marqué en mort subite impossible à rajouter)
 

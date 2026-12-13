@@ -83,7 +83,7 @@ Origine : #1979 (lot 1), épique #1978. Format et processus : [ADR-0001](0001-pr
 | [0069](0069-vue-plan-salle-journee.md)                | Vue « Plan » de l'onglet Salle : champ `plan` de `getDayTimeline` (blocs, phases, alertes, charge des arbitres par arme), même appel du planificateur ; repos entre deux tours, réglage du poste `dayRestMinutes`                                               | Acceptée (amendée)           |
 | [0070](0070-heure-prevue-par-match.md)                | Heure prévue de chaque match : requête `getMatchSchedule` (`station:admin`, jamais sur le réseau), déduite des blocs du plan de la journée, même appel du planificateur ; écran du DT seul                                                                      | Proposée                     |
 | [0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md) | Tireur inscrit dans deux épreuves du jour, arbitre qui tire : identité par licence, sinon nom + date de naissance ; alerte du plan ; arbitre retiré pendant sa poule et 20 min avant (fenêtre calculée, deux passes du planificateur)                           | Proposée                     |
-| [0072](0072-correction-feuille-poule-signee.md) | Correction d'une feuille de poule signée par tous : déverrouillage explicite au poste (variante B retenue : effacement des signatures) | Proposée |
+| [0072](0072-correction-feuille-poule-signee.md) | Correction d'une feuille de poule signée par tous : déverrouillage explicite au poste (variante B retenue : effacement des signatures) | Acceptée (amendée) |
 
 **Acceptée** : tranchée par le mainteneur le 2026-11-20 (revue de #2020, #2022 et #2023, commentaire sur #1979 ; arbitrages de la PR #2029).
 **Proposée** : acceptée au merge de la PR qui l'introduit, ou amendée en revue.
