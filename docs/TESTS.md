@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 93 | 962 |
+| `src/shared/utils/` | 93 | 979 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 9 |
@@ -120,7 +120,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 33 | 325 |
-| `src/main/` | 215 | 2008 |
+| `src/main/` | 216 | 2014 |
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 59 | 320 |
 | `src/renderer/components/` | 198 | 1287 |
@@ -134,12 +134,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 6 | 29 |
-| `src/shared/domain/` | 121 | 1579 |
+| `src/shared/domain/` | 121 | 1581 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **882** | **7444** |
+| **Total** | **883** | **7469** |
 
-Unitaires : 854 fichiers, 7376 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 855 fichiers, 7401 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1241,12 +1241,14 @@ Unitaires : 854 fichiers, 7376 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/pdfColumns.test.ts</code> — 8 tests</summary>
+<summary><code>src/shared/utils/pdfExport/pdfColumns.test.ts</code> — 10 tests</summary>
 
 - **Colonnes du modèle PDF (#2475)**
   - sans choix de colonnes : poule et tableau inchangés
   - poule : colonnes choisies dans l’ordre du modèle, colonnes de l’écran ignorées
   - poule : pas de colonne touches, même dans un ancien modèle qui la cochait (#2536)
+  - poule : tireur et matrice réordonnables, imprimés même décochés (#2726)
+  - poule : statistiques décochées par défaut, tireur et matrice en tête (#2726)
   - poule : éditeur sans colonne touches
   - tableau : ordre choisi, club en colonne, touches 1 … 15
   - tableau : le nom reste imprimé même décoché, à sa place
@@ -1269,18 +1271,36 @@ Unitaires : 854 fichiers, 7376 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/poolPdf.test.ts</code> — 18 tests</summary>
+<summary><code>src/shared/utils/pdfExport/poolPdf.test.ts</code> — 33 tests</summary>
 
 - **generatePoolHTML – options export (#932)**
-  - affiche les colonnes statistiques par défaut
+  - feuille vierge sans choix du modèle : tireur, matrice et signature seulement (#2726)
+  - statistiques choisies dans le modèle laissées en blanc sur une feuille vierge (#2726)
+  - dès un match fini : statistiques de l’écran, toutes à défaut
   - masque V, V/M, TD, TR, Ind et Rg avec hideStatColumns
   - conserve les colonnes non statistiques (club) avec hideStatColumns
   - applique le format paysage
-- **generatePoolHTML – piste dans l'en-tête (#1653)**
+- **generatePoolHTML – piste dans l'en-tête (#1653, #2726)**
   - affiche le numéro de piste sans saisie distante (pas de QR)
-  - n'affiche aucun bloc piste sans numéro
+  - piste de la poule à défaut de celle des QR ; sinon ligne à remplir
   - affiche le QR avec le numéro quand la saisie distante est active
-  - centre le bloc piste dans la barre d'en-tête
+- **generatePoolHTML – en-tête de la feuille arbitre (#2726)**
+  - ni « Grille de poule », ni « Grille des scores », ni décompte des matchs joués
+  - « Poule 1 » en toutes lettres en haut à droite (P = piste, ambigu), même taille que la piste
+  - épreuve au centre, tour et poule dessous ; pas de bandeau en double
+  - sans épreuve : poule en titre
+  - bandeau de l’épreuve si le modèle masque l’en-tête
+  - date et heure à remplir, arbitres un par ligne
+  - sans date ni arbitre : lignes à remplir
+- **generatePoolHTML – matchs à jouer (#2726)**
+  - M1 en gros, un tireur par ligne avec son numéro dans la poule
+  - ordre et numéros M… des matchs selon leur numéro, comme l’empreinte (ADR-0064)
+  - touches à cocher de 1 au score maximum de la poule
+  - poule de 7 et plus : feuille resserrée pour tenir sur une page
+  - matrice à cases carrées, côté selon la taille de la poule
+  - 2 colonnes en portrait, 3 en paysage
+- **generatePoolHTML – économie d'encre (#2726)**
+  - diagonale grise et repères OCR noirs gardés ; numéro du tireur sans fond
 - **generatePoolHTML – repères OCR (#1712)**
   - pas de cadre OCR bas-droit sans QR (export complet)
   - cadre OCR et QR présents sur une feuille avec QR
@@ -3777,6 +3797,18 @@ Unitaires : 854 fichiers, 7376 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - vue d’ensemble : statut commun et conflits
   - occupé ailleurs : vide hors journée, sinon autres épreuves seulement
   - réservation et affectation automatique : écrites par la commande (#2134)
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/exportResultsPoolsOnly.test.ts</code> — 6 tests</summary>
+
+- deux tours de poules : refusé avant la fin du dernier tour, puis fff et html
+- formule avec tableau : poules terminées, tableau non tiré → toujours refusé
+- épreuve mixte, sans rankingFilters : FFF par sexe, en-tête F, rangs depuis 1
+- catégorie, niveau, HANDI : seulement s’ils sont dans rankingFilters de la formule
+- lignes FFF des tireurs inchangées, rang filtré ; PDF filtré, titre suivi des critères
+- refus : xml, csv, épreuve non mixte, valeur inconnue, aucun classé
 
 </details>
 
@@ -13475,18 +13507,20 @@ Unitaires : 854 fichiers, 7376 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/printing/printing.test.ts</code> — 18 tests</summary>
+<summary><code>src/shared/domain/printing/printing.test.ts</code> — 20 tests</summary>
 
 - **empreinte de la feuille de poule**
   - stable pour une même poule, ordre de la liste des matchs indifférent
   - change quand la poule est rejouée (nouvel identifiant) ou modifiée
   - ignore les scores saisis après coup : la feuille imprimée reste à jour
+  - ignore les aides au remplissage : le score maximum (cases de touches) est hors empreinte
   - piste imprimée : celle de la feuille quand elle diffère de la piste de la poule
   - ordre des matchs de la feuille : un autre ordre change l’empreinte
   - chaîne opaque en base 36 : aucun nom, aucune donnée personnelle
   - référence du document : clé = poule
 - **empreinte de la feuille de match**
   - ignore scores et arbitre (laissé en blanc), suit tireurs, piste et code
+  - ignore les aides au remplissage : le score maximum (cases de touches) est hors empreinte
   - suit le tour et la place imprimés
   - référence du document : clé = match
   - match du tour suivant : tireur arrivé = feuille nouvelle
