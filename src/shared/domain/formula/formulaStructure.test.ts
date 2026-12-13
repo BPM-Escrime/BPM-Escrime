@@ -634,6 +634,8 @@ describe('mode expert : briques et réglages', () => {
       false
     );
     expect(formulaNeedsExpert(formula(pool(), pool({ seeding: 'cumulative' })))).toBe(true);
+    expect(formulaNeedsExpert(formula(pool(), pool({ ranking: 'cumulative' })))).toBe(true); // #2735
+    expect(formulaNeedsExpert(formula(pool(), pool({ ranking: 'round' })))).toBe(false);
     expect(formulaNeedsExpert(formula(pool({ boutOrder: 'free' })))).toBe(true);
     expect(
       formulaNeedsExpert(formula(pool({ scoring: { type: 'zones', maxScore: 15, zones: [] } })))
@@ -659,5 +661,30 @@ describe('mode expert : briques et réglages', () => {
       'tableau',
       'split',
     ]);
+  });
+});
+
+describe('S6 : le classement de clôture d’un tour clos ne change plus (ADR-0041 amendée le 2026-12-12, #2735)', () => {
+  const two = (ranking?: PoolRoundPhase['ranking']) =>
+    formula(pool({ id: 'a' }), pool({ id: 'b', ranking }), tableau({ id: 't' }));
+  const stored = two();
+  const lock = (f: FormulaV2, progress: FormulaProgress) =>
+    formulaV2Issues(f, scope, progress, stored).filter(r => r.code === 'started_ranking_changed');
+
+  it('dernier tour, tableau tiré : verrouillé', () => {
+    const r = lock(two('cumulative'), startedProgress(['pool', 'pool', 'tableau']));
+    expect(r.map(x => x.phase)).toEqual(['pool-1']);
+    expect(r[0].message).toContain('phase déjà commencée');
+  });
+
+  it('tour clos (closePoolRound) : verrouillé dès la clôture', () => {
+    const r = lock(two('cumulative'), startedProgress(['pool', 'pool'], 2));
+    expect(r.map(x => x.phase)).toEqual(['pool-1']);
+    expect(r[0].message).toContain('clos');
+  });
+
+  it('tour en cours, non clos : modifiable ; « round » vaut l’absence de réglage', () => {
+    expect(lock(two('cumulative'), startedProgress(['pool', 'pool'], 1))).toEqual([]);
+    expect(lock(two('round'), startedProgress(['pool', 'pool', 'tableau']))).toEqual([]);
   });
 });

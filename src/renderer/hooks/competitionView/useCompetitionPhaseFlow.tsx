@@ -122,6 +122,7 @@ export function useCompetitionPhaseFlow(ctx: Ctx) {
     consolationBrackets,
     groupTableaux,
     isLaserSabre,
+    formula: competition.settings?.formula,
     setTableauMatches,
     setConsolationBrackets,
     setFinalResults,

@@ -9,6 +9,7 @@
  * Les écarts de structure (poules, tours, placement du tableau) sont rendus sans être corrigés.
  * Licensed under GPL-3.0
  */
+import { overallRankingOf } from './overallRanking';
 import {
   MatchStatus,
   type Competition,
@@ -20,7 +21,6 @@ import { importedRanking } from '../../../shared/domain/ranking/splitGroups';
 import {
   applyScoreToPool,
   buildMatchScores,
-  computeOverallRankingAllRoundsFor,
   computePoolRankingFor,
 } from '../../../shared/utils/poolOrchestration';
 import {
@@ -224,11 +224,7 @@ export function rebuildCompetitionState(
         if (p.matches.some(m => plan.pools!.matchIds.has(m.id))) ctx.db.updatePool(p);
       }
       patch.pools = plan.pools.pools;
-      patch.overallRanking = computeOverallRankingAllRoundsFor(
-        plan.pools.pools,
-        sessionPoolHistory(session),
-        isLaser(comp)
-      );
+      patch.overallRanking = overallRankingOf(comp, plan.pools.pools, sessionPoolHistory(session));
     }
     // Tableaux réparés : unique, ou ceux des groupes (docs/adr/0024)
     let done = false;

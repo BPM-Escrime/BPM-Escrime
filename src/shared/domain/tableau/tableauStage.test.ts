@@ -256,7 +256,20 @@ describe('répartition du tour à tirer : cumul des tours (Q4, ADR-0036)', () =>
     expect(seed(threeRounds('cumulative'), [r1, r2])).toEqual(['A', 'B', 'C']);
   });
 
-  it('« previous_round » (défaut), ou sans formule : classement du dernier tour seul', () => {
+  it('« previous_round », tour 2 classé par cumul : classement de clôture cumulé (#2735)', () => {
+    const f = applyOperationsV2(
+      { weapon: Weapon.EPEE, category: Category.SENIOR, settings },
+      [
+        { op: 'insertPhase', brick: 'pool', at: 1 },
+        { op: 'insertPhase', brick: 'pool', at: 2 },
+        { op: 'setPhase', phase: 'pool-1', settings: { ranking: 'cumulative' } },
+      ],
+      () => 'x'
+    );
+    expect(seed(f, [r1, r2])).toEqual(['A', 'B', 'C']);
+  });
+
+  it('« previous_round » (défaut), ou sans formule : classement du dernier tour seul (tour non classé par cumul)', () => {
     expect(seed(threeRounds('previous_round'), [r1, r2])).toEqual(['B', 'C', 'A']);
     expect(seed(undefined, [r1, r2])).toEqual(['B', 'C', 'A']);
   });

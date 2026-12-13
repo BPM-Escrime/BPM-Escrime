@@ -226,7 +226,9 @@ const ruleKey = (rule: AdvancementRule): string =>
  * de la formule enregistrée `stored`. Toutes les règles : nombre, pourcentage, têtes de poule,
  * ex aequo à la barre. Les éliminés d'un tour clos sont fixés dès la clôture, et le classement
  * final relit la formule : la coupe doit rester celle du tirage. Un tableau arrêté clos n'est
- * pas concerné (il n'a pas de règle de qualification).
+ * pas concerné (il n'a pas de règle de qualification). Même verrou pour le classement de clôture
+ * du tour (`ranking`, ADR-0041 S6 amendée le 2026-12-12, #2735) : il fait la coupe et le
+ * classement final.
  */
 function lockedQualificationIssues(
   f: FormulaV2,
@@ -242,7 +244,10 @@ function lockedQualificationIssues(
     const now = f.phases[i];
     if (was?.kind !== 'pool') continue;
     const ordinal = round++;
-    if (now?.kind !== 'pool' || ruleKey(was.qualification) === ruleKey(now.qualification)) continue;
+    if (now?.kind !== 'pool') continue;
+    const qualification = ruleKey(was.qualification) !== ruleKey(now.qualification);
+    const ranking = (was.ranking ?? 'round') !== (now.ranking ?? 'round');
+    if (!qualification && !ranking) continue;
     // Phase suivante commencée, ou à défaut tour clos (closePoolRound)
     const reason =
       i + 1 < started.length
@@ -250,12 +255,25 @@ function lockedQualificationIssues(
         : ordinal < closed
           ? 'le tour est clos, ses éliminés sont fixés'
           : null;
-    if (reason)
+    if (!reason) continue;
+    if (qualification)
       out.push(
         remark(
           'started_qualification_changed',
           keys[i],
           `qualification du tour : ${reason}, elle ne change plus`
+        )
+      );
+    if (ranking)
+      out.push(
+        remark(
+          'started_ranking_changed',
+          keys[i],
+          `classement du tour (tour seul ou cumul des tours) : ${
+            i + 1 < started.length
+              ? `le tour mène à une phase déjà commencée (${NAMES[started[i + 1]]})`
+              : reason
+          }, il ne change plus`
         )
       );
   }

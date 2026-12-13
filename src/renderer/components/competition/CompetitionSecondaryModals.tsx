@@ -125,6 +125,7 @@ const CompetitionSecondaryModals: React.FC<CompetitionSecondaryModalsProps> = ({
             pools={pools}
             weapon={competition.weapon}
             tableauMatches={tableauMatches}
+            ranking={overallRanking}
             onClose={() => modals.setShowKioskDisplay(false)}
           />
         </Suspense>

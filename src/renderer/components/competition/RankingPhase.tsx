@@ -17,7 +17,10 @@ interface RankingPhaseProps {
   /** Tour terminé consulté (lecture seule) ; null = tour courant */
   viewedPoolRound: number | null;
   viewedRoundPools: Pool[] | null;
-  computeOverallRanking: (pools: Pool[]) => PoolRanking[];
+  /** Classement de clôture du tour `round` (1 = 1er) : tour seul ou cumul (#2735) */
+  computeRoundRanking: (round: number, pools: Pool[]) => PoolRanking[];
+  /** Classement général des poules, tous les tours (« Recalculer », #1051, #2735) */
+  computeOverallRankingAllRounds: (pools: Pool[]) => PoolRanking[];
   pools: Pool[];
   overallRanking: PoolRanking[];
   weapon: Weapon;
@@ -53,7 +56,8 @@ const RankingPhase: React.FC<RankingPhaseProps> = ({
   poolRoundSelector,
   viewedPoolRound,
   viewedRoundPools,
-  computeOverallRanking,
+  computeRoundRanking,
+  computeOverallRankingAllRounds,
   pools,
   overallRanking,
   weapon,
@@ -85,7 +89,8 @@ const RankingPhase: React.FC<RankingPhaseProps> = ({
         key={`round-${viewedPoolRound}`}
         competitionTitle={competitionTitle}
         pools={viewedRoundPools}
-        ranking={computeOverallRanking(viewedRoundPools)}
+        ranking={computeRoundRanking(viewedPoolRound ?? 1, viewedRoundPools)}
+        computeRanking={p => computeRoundRanking(viewedPoolRound ?? 1, p)}
         weapon={weapon}
         hasDirectElimination={hasDirectElimination}
         teamEntry={isTeamEntry}
@@ -96,6 +101,7 @@ const RankingPhase: React.FC<RankingPhaseProps> = ({
         competitionTitle={competitionTitle}
         pools={pools}
         ranking={overallRanking}
+        computeRanking={computeOverallRankingAllRounds}
         weapon={weapon}
         hasDirectElimination={hasDirectElimination}
         isInitialRanking={skipPoolPhase}

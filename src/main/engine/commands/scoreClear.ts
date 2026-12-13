@@ -5,12 +5,10 @@
  * règles que l'écran (resetTableauMatch). Journal : ScoreCleared.
  * Licensed under GPL-3.0
  */
+import { overallRankingOf } from './overallRanking';
 import { clearBarrageScore } from './barrage';
 import { MatchStatus, type Pool } from '../../../shared/types';
-import {
-  computeOverallRankingAllRoundsFor,
-  computePoolRankingFor,
-} from '../../../shared/utils/poolOrchestration';
+import { computePoolRankingFor } from '../../../shared/utils/poolOrchestration';
 import {
   deriveFirstRound,
   isBracketComplete,
@@ -89,11 +87,7 @@ export function clearScore(
       }
       writeSession(ctx, comp.id, {
         pools: nextPools,
-        overallRanking: computeOverallRankingAllRoundsFor(
-          nextPools,
-          sessionPoolHistory(session),
-          isLaser(comp)
-        ),
+        overallRanking: overallRankingOf(comp, nextPools, sessionPoolHistory(session)),
       });
       recordEvents(ctx, comp.id, [
         { type: EVENT.scoreCleared, payload: { matchId: input.matchId, poolId: pool.id } },

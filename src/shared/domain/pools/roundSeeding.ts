@@ -2,7 +2,9 @@
  * BPM - Escrime - Passage au tour de poules suivant (#2013 étape C, ADR-0036, Q4)
  * Classement qui qualifie et répartit le tour suivant : celui du tour terminé (défaut,
  * comportement historique) ou le cumul de tous les tours joués. Nombre de qualifiés : règle de
- * qualification du tour dans la formule v2, sinon réglages historiques. Domaine pur.
+ * qualification du tour dans la formule v2, sinon réglages historiques. Classement de clôture
+ * d'un tour (`ranking`, tour seul ou cumul des tours, #2735) et classement général multi-tours
+ * qui en découle : entrée au tableau, scission, classement final. Domaine pur.
  * Licensed under GPL-3.0
  */
 
@@ -13,8 +15,8 @@ import {
   getPoolRoundAdvancement,
 } from '../../utils/customFormulaSettings';
 import { computeOverallRankingFor } from '../../utils/poolOrchestration';
-import { getRoundQualifierCount } from '../../utils/poolRounds';
-import { phaseSettings } from '../formula/formulaV2';
+import { getRoundQualifierCount, mergeRoundRankings } from '../../utils/poolRounds';
+import { phaseSettings, type FormulaV2 } from '../formula/formulaV2';
 
 /** Classement d'un tour de poules (domaine : point d'entrée unique pour les autres règles) */
 export function roundRanking(pools: Pool[], isLaserSabre: boolean): PoolRanking[] {
@@ -81,6 +83,58 @@ export function cumulativeRanking(
   });
 }
 
+/** Réglages du tour `round` (0 = 1er) dans la formule ; undefined : pas de tour de poules */
+const poolPhaseOf = (formula: FormulaV2 | undefined, round: number) =>
+  formula?.phases.some(p => p.kind === 'pool')
+    ? phaseSettings(formula, { kind: 'pool', round })
+    : undefined;
+
+/**
+ * Classement de clôture du tour `round` (0 = 1er) : tour seul (défaut), ou cumul des tours joués
+ * si le tour a `ranking: 'cumulative'` (ADR-0036 amendée le 2026-12-12, #2735). `before` : tours
+ * joués avant lui, le plus ancien en premier.
+ */
+export function closingRanking(input: {
+  formula: FormulaV2 | undefined;
+  round: number;
+  pools: Pool[];
+  before: Pool[][];
+  isLaserSabre: boolean;
+}): PoolRanking[] {
+  return poolPhaseOf(input.formula, input.round)?.ranking === 'cumulative'
+    ? cumulativeRanking(input.before, input.pools, input.isLaserSabre)
+    : computeOverallRankingFor(input.pools, input.isLaserSabre);
+}
+
+/**
+ * Classement général des poules (#1051, #2735) : classement de clôture du dernier tour, puis
+ * éliminés des tours précédents, chacun dans l'ordre de clôture de son tour. Écran et moteur
+ * (overallRanking de la session : entrée au tableau, scission, classement final).
+ * `current` : poules du tour en cours (vide : tour clos, pas encore tiré).
+ */
+export function overallPoolRanking(input: {
+  formula: FormulaV2 | undefined;
+  current: Pool[];
+  history: Pool[][];
+  isLaserSabre: boolean;
+}): PoolRanking[] {
+  const all = [...input.history, input.current];
+  const rounds = all
+    .map((pools, round) => ({ pools, round }))
+    .filter(r => r.pools.length > 0)
+    .map(({ pools, round }) =>
+      closingRanking({
+        formula: input.formula,
+        round,
+        pools,
+        before: all.slice(0, round),
+        isLaserSabre: input.isLaserSabre,
+      })
+    );
+  if (rounds.length <= 1) return rounds[0] ?? [];
+  return mergeRoundRankings(rounds);
+}
+
 export interface NextRoundPlan {
   /** Classement qui qualifie et répartit le tour suivant */
   ranking: PoolRanking[];
@@ -101,16 +155,13 @@ export function nextRoundPlan(input: {
   isLaserSabre: boolean;
 }): NextRoundPlan {
   const formula = input.settings?.formula;
-  const phase = formula?.phases.some(p => p.kind === 'pool')
-    ? phaseSettings(formula, { kind: 'pool', round: input.round - 1 })
-    : undefined;
+  const phase = poolPhaseOf(formula, input.round - 1);
   // Répartition : réglage du tour **suivant** (comment il est réparti) ; qualifiés : tour terminé
-  const next = formula?.phases.some(p => p.kind === 'pool')
-    ? phaseSettings(formula, { kind: 'pool', round: input.round })
-    : undefined;
+  const next = poolPhaseOf(formula, input.round);
   const seeding = next?.seeding ?? 'previous_round';
+  // Coupe par cumul : tour classé par cumul (#2735) ou tour suivant réparti par cumul (Q4)
   const ranking =
-    seeding === 'cumulative'
+    seeding === 'cumulative' || phase?.ranking === 'cumulative'
       ? cumulativeRanking(input.history, input.pools, input.isLaserSabre)
       : computeOverallRankingFor(input.pools, input.isLaserSabre);
   if (phase) {

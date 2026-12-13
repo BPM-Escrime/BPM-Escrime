@@ -5,12 +5,10 @@
  * Écritures dans la transaction de runCommand : tables, état de session, PoolFencerAdded.
  * Licensed under GPL-3.0
  */
+import { overallRankingOf } from './overallRanking';
 import { v4 as uuidv4 } from 'uuid';
 import { addFencerToPool } from '../../../shared/domain/pools/poolComposition';
-import {
-  computeOverallRankingAllRoundsFor,
-  computePoolRankingFor,
-} from '../../../shared/utils/poolOrchestration';
+import { computePoolRankingFor } from '../../../shared/utils/poolOrchestration';
 import { CommandError, type CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
 import { EVENT, recordEvents } from './eventLog';
@@ -81,11 +79,7 @@ export function addPoolFencer(ctx: CommandContext, input: AddPoolFencerInput) {
     if (pools[index].isComplete) ctx.db.updatePool({ ...added, isComplete: false });
     writeSession(ctx, comp.id, {
       pools: nextPools,
-      overallRanking: computeOverallRankingAllRoundsFor(
-        nextPools,
-        sessionPoolHistory(session),
-        isLaser(comp)
-      ),
+      overallRanking: overallRankingOf(comp, nextPools, sessionPoolHistory(session)),
     });
     recordEvents(ctx, comp.id, [
       {
