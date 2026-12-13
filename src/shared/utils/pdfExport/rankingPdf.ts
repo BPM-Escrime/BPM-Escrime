@@ -190,7 +190,7 @@ export function generateRankingHTML(
   logoBase64?: string,
   rawTemplate?: PdfTemplate,
   nameLabels?: { lastName: string; firstName: string },
-  /** Origine du classement (#2740) : aperçu du modèle ; absente : élément vide */
+  /** Origine du classement tirée de la formule (#2740) ; absente : élément vide */
   origin?: readonly RankingOriginLine[]
 ): string {
   const template = templateFor(rawTemplate, 'ranking');
@@ -325,7 +325,9 @@ function buildRankingHTML(
   visibleColumns?: string[],
   logoBase64?: string,
   template?: PdfTemplate,
-  nameLabels?: { lastName: string; firstName: string }
+  nameLabels?: { lastName: string; firstName: string },
+  /** Origine du classement général tirée de la formule (#2746) */
+  origin?: readonly RankingOriginLine[]
 ): string {
   if (ranking.length === 0)
     throw new Error(pdfT('ranking_empty', 'Aucun tireur dans le classement'));
@@ -342,7 +344,16 @@ function buildRankingHTML(
     'quest',
     'index',
   ];
-  return generateRankingHTML(ranking, title, isLaserSabre, cols, logoBase64, template, nameLabels);
+  return generateRankingHTML(
+    ranking,
+    title,
+    isLaserSabre,
+    cols,
+    logoBase64,
+    template,
+    nameLabels,
+    origin
+  );
 }
 
 /** Classement général en PDF, nommé d'après l'épreuve (#2635) */

@@ -48,6 +48,13 @@ Une question ? Voir le [dépannage](TROUBLESHOOTING.md) ou le guide [Ma premièr
 
 Français, anglais, allemand, espagnol, italien, portugais, russe, catalan, breton et chinois traditionnel (Hong Kong).
 
+## Ils testent BPM
+
+[![NEC Escrime](docs/partenaires/nec-escrime.png)](https://nec-escrime.fr) &emsp;
+[![Comité départemental d'escrime de Loire-Atlantique](docs/partenaires/cd44.png)](https://www.cd44-escrime.fr)
+
+Clubs et comités partenaires, et comment le devenir : [structures partenaires](docs/PARTENAIRES.md).
+
 ## Contribuer et signaler un problème
 
 - Un bug : [issues GitHub](https://github.com/BPM-Escrime/BPM-Escrime/issues).

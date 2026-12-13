@@ -8,8 +8,10 @@ import {
   encodeFFFWin1252,
   exportFencersToFFF,
   exportFencersToTXT,
+  exportFilteredResultsToFFF,
   exportResultsToFFF,
   exportTeamResultsToFFF,
+  hasFFFResults,
 } from './fencerExport';
 import { Category, Competition, Fencer, FencerStatus, Gender, Weapon } from '../types';
 import { decodeTextFile, parseFFEFile } from './fileParser';
@@ -290,6 +292,44 @@ describe('exportResultsToFFF (forme de l’export Engarde)', () => {
     expect(lines[3].startsWith('MARTIN,')).toBe(true);
     expect(lines[4].startsWith('ABANDON,')).toBe(true);
     expect(lines[4].endsWith(';,')).toBe(true);
+  });
+});
+
+describe('exportFilteredResultsToFFF : FFF d’un classement filtré (docs/adr/0043, F4d, #2734)', () => {
+  const mixed = {
+    id: 'c1',
+    title: 'Open mixte',
+    organizer: 'CE DOURDAN',
+    date: new Date('2026-06-07'),
+    weapon: Weapon.EPEE,
+    gender: Gender.MIXED,
+    category: Category.SENIOR,
+  } as unknown as Competition;
+  const dame = makeFencer({ id: 'd', lastName: 'Martin', firstName: 'Léa', gender: Gender.FEMALE });
+
+  it('en-tête au sexe et à la catégorie retenus ; lignes identiques au FFF complet hors rang', () => {
+    const filtered = exportFilteredResultsToFFF(mixed, [{ rank: 1, fencer: dame }], {
+      gender: Gender.FEMALE,
+      category: Category.V1,
+    }).split('\r\n');
+    expect(filtered[1].split(';').slice(2, 4)).toEqual(['F', 'v1']);
+    const full = exportResultsToFFF(mixed, [{ rank: 7, fencer: dame }]).split('\r\n');
+    expect(full[1].split(';')[2]).toBe('X');
+    expect(filtered[2].replace(/;1,$/, '')).toBe(full[2].replace(/;7,$/, ''));
+  });
+
+  it('niveau et HANDI : en-tête inchangé', () => {
+    const out = exportFilteredResultsToFFF(mixed, [{ rank: 1, fencer: dame }], {
+      level: 2,
+      handicap: true,
+    });
+    expect(out.split('\r\n')[1]).toBe(exportResultsToFFF(mixed, []).split('\r\n')[1]);
+  });
+
+  it('classement exportable : au moins un tireur non exclu', () => {
+    expect(hasFFFResults([{ fencer: dame }])).toBe(true);
+    expect(hasFFFResults([{ fencer: { ...dame, status: FencerStatus.EXCLUDED } }])).toBe(false);
+    expect(hasFFFResults([])).toBe(false);
   });
 });
 

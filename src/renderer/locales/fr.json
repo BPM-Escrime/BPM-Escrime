@@ -225,7 +225,10 @@
     "prep_referee_conflict": "Conflit de neutralité : {{reasons}}",
     "prep_referee_proposed": "{{count}} arbitre(s) proposé(s)",
     "prep_referee_propose_failed": "Proposition d’arbitres impossible : {{message}}",
-    "prep_referee_after_launch": "Ordre d'entrée provisoire : le moteur tire les poules, les arbitres s'affectent après le lancement."
+    "prep_referee_after_launch": "Ordre d'entrée provisoire : le moteur tire les poules, les arbitres s'affectent après le lancement.",
+    "prep_strips": "Pistes {{list}}",
+    "prep_strips_title": "Poule dédoublée : tirée sur plusieurs pistes à la fois, un arbitre par piste",
+    "prep_strip_count": "Nb pistes"
   },
   "ranking": {
     "rank": "Rg",
@@ -253,6 +256,7 @@
     "export_csv": "CSV",
     "export_xml_ffe": "XML (FFE)",
     "export_fff": "Résultats FFF (.fff)",
+    "export_fff_filtered": "Résultats FFF (.fff) — {{criteria}}",
     "export_pdf_ranking": "PDF classement",
     "export_pdf_full_signed": "PDF complet avec signatures",
     "book_sections_title": "Contenu du dossier",
@@ -567,7 +571,7 @@
       "cards": "Cartons",
       "match-cards": "Fiches de matchs",
       "ranking-table": "Tableau du classement",
-      "ranking-origin": "Origine du classement (classement final)",
+      "ranking-origin": "Origine du classement",
       "footer": "Pied de page",
       "appel-table": "Liste des tireurs"
     },
@@ -597,6 +601,7 @@
       "qr": "QR de saisie distante",
       "letter": "Lettre (A / B)",
       "name": "Tireur",
+      "matrix": "Matrice des scores",
       "score": "Score",
       "cards": "Cartons",
       "lastName": "Nom",
@@ -912,6 +917,8 @@
     "print_title": "Imprimer la feuille de poule (Ctrl+P)",
     "print_aria": "Imprimer la feuille de poule",
     "signatures_title": "Signatures — poule {{n}}",
+    "signatures_reset": "Corriger la feuille",
+    "signatures_reset_confirm": "Effacer toutes les signatures de cette poule ? Les tireurs devront re-signer sur la tablette.",
     "signatures": "Consulter les signatures",
     "not_signed": "Non signé",
     "add_fencer": "Ajouter un tireur à cette poule",
@@ -966,7 +973,10 @@
     "tableau_locked": "Tableau tiré : poule figée. Toute correction est vérifiée avant d'être appliquée.",
     "tableau_correcting": "Correction en cours : chaque score modifié affiche son impact sur le classement et le tableau.",
     "tableau_correction_start": "Corriger un résultat",
-    "tableau_correction_end": "Terminer la correction"
+    "tableau_correction_end": "Terminer la correction",
+    "strips_n": "Pistes {{list}}",
+    "select_strips": "Choisir la première piste de la poule {{n}} ; les {{count}} pistes se suivent (autre nombre : « Repréparer »).",
+    "select_referees_strips": "Un arbitre par piste pour la poule {{n}}, dans l'ordre des pistes ({{list}}) :"
   },
   "presentation": {
     "no_club": "Pas de club",
@@ -1160,7 +1170,9 @@
     "coherence_keep": "Garder",
     "coherence_show": "Voir la formule",
     "coherence_category_changed": "Catégorie ou arme modifiée : réglages de la formule à vérifier ({{count}}).",
-    "coherence_source": "Référentiel : touches par arme et catégorie. Relevé indicatif, n'empêche pas d'enregistrer."
+    "coherence_source": "Référentiel : touches par arme et catégorie. Relevé indicatif, n'empêche pas d'enregistrer.",
+    "pool_strips_per_pool": "Pistes par poule",
+    "pool_strips_per_pool_hint": "Poule dédoublée : chaque poule se tire sur plusieurs pistes à la fois, un arbitre par piste (2 tireurs par piste au moins, pas en vagues). Figé une fois le tour tiré."
   },
   "plural": {
     "common_password_set_one": "Mot de passe commun défini pour {{count}} piste",
@@ -1282,6 +1294,11 @@
     "full_export": "Export complet",
     "book_contents": "Sommaire",
     "book_page": "Page",
+    "book_location": "Lieu",
+    "book_organizer": "Organisateur",
+    "book_checkin_time": "Heure d'appel",
+    "book_scratch_time": "Heure de scratch",
+    "book_start_time": "Heure de début",
     "generation_failed": "Échec de la génération PDF",
     "global_stats": "Statistiques globales",
     "in_progress": "En cours",
@@ -1290,7 +1307,6 @@
     "match_details": "Détail des matchs",
     "match_n": "Match {{n}}",
     "matches": "Matchs",
-    "matches_played": "{{done}}/{{total}} matchs joués",
     "matches_to_play": "Matchs à jouer",
     "no_data": "Aucune donnée à exporter",
     "no_events": "Aucun événement enregistré",
@@ -1302,7 +1318,6 @@
     "pool_n": "Poule {{n}}",
     "pool_no_fencer": "La poule ne contient aucun tireur",
     "pool_no_match": "La poule ne contient aucun match",
-    "pool_sheet": "Grille de poule",
     "pools_export_title": "Export des Poules",
     "pools_print_title": "Impression des Poules",
     "print_failed": "Échec de l'impression",
@@ -1311,6 +1326,7 @@
     "ranking_empty": "Aucun tireur dans le classement",
     "ranking_title": "Classement Général",
     "referee": "Arbitre",
+    "referees": "Arbitres",
     "referee_comments_empty": "Aucun commentaire enregistré.",
     "referee_comments_title": "Commentaires arbitres",
     "results": "Résultats",
@@ -1325,7 +1341,6 @@
     "round_third_place": "Petite finale",
     "save_title": "Enregistrer le PDF",
     "score": "Score",
-    "score_grid": "Grille des scores",
     "signature": "Signature",
     "status_abandoned": "Médical",
     "status_checked_in": "Pointé",
@@ -1403,6 +1418,7 @@
     "col_license": "Licence",
     "col_m": "M",
     "col_relay_target": "Cible",
+    "strips": "Pistes",
     "col_gender": "Sexe",
     "gender_male": "Homme",
     "gender_female": "Dame",
@@ -5098,6 +5114,9 @@
     "server_only": "Fonction réservée au poste serveur : à faire depuis le poste qui héberge l’épreuve"
   },
   "apiError": {
+    "bracket_exists": "Tableau déjà tiré : poules figées",
+    "pool_not_signed": "Aucune signature sur cette feuille de poule",
+    "pool_not_found": "Poule introuvable",
     "invalid_credentials": "Identifiant ou mot de passe incorrect",
     "certificate_mismatch": "Le certificat du serveur a changé : connexion refusée. Vérifiez l’adresse et le poste serveur.",
     "certificate_not_confirmed": "Confirmez l’empreinte du certificat",

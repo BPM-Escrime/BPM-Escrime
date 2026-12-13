@@ -10,7 +10,7 @@ import {
 import { generatePoolHTML } from './poolPdf';
 import { generateTableauHTML, type TableauMatchForPDF } from './tableauPdf';
 import { buildDefaultTemplate } from '../../types/pdfTemplate.types';
-import { MatchStatus, type Pool, type Fencer, type Match } from '../../types';
+import { MatchStatus, type Pool, type Fencer, type Match, type PoolRanking } from '../../types';
 
 const fencer = (id: string, lastName: string) =>
   ({ id, lastName, firstName: 'X' }) as unknown as Fencer;
@@ -44,7 +44,8 @@ describe('exportPoolsAndTableauxNoSignaturePDF – modèles (#1712)', () => {
     expect(savePDF).toHaveBeenCalledTimes(1);
     const html = savePDF.mock.calls[0][0];
     expect(html).toContain('score-grid');
-    expect(html).toContain('class="meta-row"');
+    expect(html).toContain('class="pool-info"');
+    expect(html).toContain('class="bout-grid');
     expect(html).not.toContain('ranking-table');
   });
 
@@ -107,7 +108,36 @@ describe('exportFullCompetitionPDF – coins OCR (#1712)', () => {
       competitionTitle: 'Open',
     });
     const html = savePDF.mock.calls[0][0];
-    expect(html).toContain('<table class="score-grid">');
+    expect(html).toContain('<table class="score-grid" style="--mx:');
     expect(html).not.toContain('class="ocr-corner');
+  });
+
+  it('classement provisoire : origine du classement général imprimée (#2746)', async () => {
+    savePDF.mockClear();
+    vi.stubGlobal('localStorage', { getItem: () => null });
+    vi.stubGlobal('window', {});
+    const ranking = [
+      { rank: 1, fencer: fencer('a', 'Alpha'), victories: 1, defeats: 0, index: 5 },
+    ] as unknown as PoolRanking[];
+    await exportFullCompetitionPDF({
+      fencers: [],
+      pools: [],
+      overallRanking: ranking,
+      overallRankingOrigin: [
+        {
+          kind: 'pools',
+          round: 2,
+          rounds: 2,
+          cumulative: false,
+          places: true,
+          criteria: 'standard',
+        },
+      ],
+      tableauMatches: [],
+      consolationBrackets: [],
+      finalResults: [],
+      competitionTitle: 'Open',
+    });
+    expect(savePDF.mock.calls[0][0]).toContain('Classement du tour 2 de poules seul');
   });
 });

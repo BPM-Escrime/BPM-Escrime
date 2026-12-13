@@ -387,7 +387,6 @@ export interface MenuAPI {
   onMenuSave: (callback: () => void) => () => void;
   onMenuCompetitionProperties: (callback: () => void) => () => void;
   onMenuAddFencer: (callback: () => void) => () => void;
-  onMenuAddReferee: (callback: () => void) => () => void;
   onMenuNextPhase: (callback: () => void) => () => void;
   onMenuExport: (callback: (format: string) => void) => () => void;
   /** Nom du fichier choisi (jamais son chemin) et son contenu texte (ADR-0030) */

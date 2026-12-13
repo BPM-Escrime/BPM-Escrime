@@ -225,7 +225,10 @@
     "prep_referee_conflict": "Конфликт нейтральности: {{reasons}}",
     "prep_referee_proposed": "Предложено судей: {{count}}",
     "prep_referee_propose_failed": "Не удалось предложить судей: {{message}}",
-    "prep_referee_after_launch": "Порядок входа предварительный: пулы формирует программа, судьи назначаются после запуска."
+    "prep_referee_after_launch": "Порядок входа предварительный: пулы формирует программа, судьи назначаются после запуска.",
+    "prep_strips": "Дорожки {{list}}",
+    "prep_strips_title": "Раздвоенная группа: сразу на нескольких дорожках, один судья на дорожку",
+    "prep_strip_count": "Дорожек"
   },
   "ranking": {
     "rank": "Место",
@@ -253,6 +256,7 @@
     "export_csv": "CSV",
     "export_xml_ffe": "XML (FFE)",
     "export_fff": "Результаты FFF (.fff)",
+    "export_fff_filtered": "Результаты FFF (.fff) — {{criteria}}",
     "export_pdf_ranking": "PDF рейтинга",
     "export_pdf_full_signed": "Полный PDF с подписями",
     "book_sections_title": "Содержание книги",
@@ -567,7 +571,7 @@
       "cards": "Карточки",
       "match-cards": "Карточки боёв",
       "ranking-table": "Таблица рейтинга",
-      "ranking-origin": "Основа рейтинга (итоговый рейтинг)",
+      "ranking-origin": "Основа рейтинга",
       "footer": "Нижний колонтитул",
       "appel-table": "Список фехтовальщиков"
     },
@@ -597,6 +601,7 @@
       "qr": "QR удалённого ввода",
       "letter": "Буква (A / B)",
       "name": "Фехтовальщик",
+      "matrix": "Матрица счёта",
       "score": "Счёт",
       "cards": "Карточки",
       "lastName": "Фамилия",
@@ -912,6 +917,8 @@
     "print_title": "Печать протокола пула (Ctrl+P)",
     "print_aria": "Печать протокола пула",
     "signatures_title": "Подписи — пул {{n}}",
+    "signatures_reset": "Исправить лист",
+    "signatures_reset_confirm": "Удалить все подписи этого пула? Фехтовальщикам придётся подписать лист заново на планшете.",
     "signatures": "Просмотр подписей",
     "not_signed": "Не подписано",
     "add_fencer": "Добавить фехтовальщика в этот пул",
@@ -966,7 +973,10 @@
     "tableau_locked": "Таблица разыграна: пул заблокирован. Любое исправление проверяется перед применением.",
     "tableau_correcting": "Идёт исправление: каждый изменённый счёт показывает влияние на рейтинг и таблицу.",
     "tableau_correction_start": "Исправить результат",
-    "tableau_correction_end": "Завершить исправление"
+    "tableau_correction_end": "Завершить исправление",
+    "strips_n": "Дорожки {{list}}",
+    "select_strips": "Выберите первую дорожку группы {{n}}; {{count}} дорожки идут подряд (другое число: «Подготовить заново»).",
+    "select_referees_strips": "Один судья на дорожку для группы {{n}}, в порядке дорожек ({{list}}):"
   },
   "presentation": {
     "no_club": "Без клуба",
@@ -1160,7 +1170,9 @@
     "coherence_keep": "Оставить",
     "coherence_show": "Показать формулу",
     "coherence_category_changed": "Изменены категория или оружие: проверьте настройки формулы ({{count}}).",
-    "coherence_source": "Справочно: уколы по оружию и категории. Ориентировочная проверка, не мешает сохранению."
+    "coherence_source": "Справочно: уколы по оружию и категории. Ориентировочная проверка, не мешает сохранению.",
+    "pool_strips_per_pool": "Дорожек на группу",
+    "pool_strips_per_pool_hint": "Раздвоенная группа: каждая группа фехтует сразу на нескольких дорожках, один судья на дорожку (не менее 2 фехтовальщиков на дорожку, не волнами). Фиксируется после жеребьёвки тура."
   },
   "plural": {
     "common_password_set_one": "Общий пароль задан для дорожек: {{count}}",
@@ -1282,6 +1294,11 @@
     "full_export": "Полный экспорт",
     "book_contents": "Содержание",
     "book_page": "Страница",
+    "book_location": "Место",
+    "book_organizer": "Организатор",
+    "book_checkin_time": "Время регистрации",
+    "book_scratch_time": "Время скретча",
+    "book_start_time": "Время начала",
     "generation_failed": "Не удалось создать PDF",
     "global_stats": "Общая статистика",
     "in_progress": "Идёт",
@@ -1290,7 +1307,6 @@
     "match_details": "Подробности боя",
     "match_n": "Бой {{n}}",
     "matches": "Бои",
-    "matches_played": "Проведено боёв: {{done}}/{{total}}",
     "matches_to_play": "Предстоящие бои",
     "no_data": "Нет данных для экспорта",
     "no_events": "События не зарегистрированы",
@@ -1302,7 +1318,6 @@
     "pool_n": "Пул {{n}}",
     "pool_no_fencer": "В пуле нет фехтовальщиков",
     "pool_no_match": "В пуле нет боёв",
-    "pool_sheet": "Протокол пула",
     "pools_export_title": "Экспорт пулов",
     "pools_print_title": "Печать пулов",
     "print_failed": "Не удалось выполнить печать",
@@ -1311,6 +1326,7 @@
     "ranking_empty": "В рейтинге нет фехтовальщиков",
     "ranking_title": "Общий рейтинг",
     "referee": "Судья",
+    "referees": "Судьи",
     "referee_comments_empty": "Комментариев не зарегистрировано.",
     "referee_comments_title": "Комментарии о судьях",
     "results": "Результаты",
@@ -1325,7 +1341,6 @@
     "round_third_place": "Бой за 3-е место",
     "save_title": "Сохранить PDF",
     "score": "Счёт",
-    "score_grid": "Таблица счёта",
     "signature": "Подпись",
     "status_abandoned": "Медицинское",
     "status_checked_in": "Отмечен",
@@ -1403,6 +1418,7 @@
     "col_license": "Лицензия",
     "col_m": "Б",
     "col_relay_target": "Цель",
+    "strips": "Дорожки",
     "col_gender": "Пол",
     "gender_male": "Мужчина",
     "gender_female": "Женщина",
@@ -5098,6 +5114,9 @@
     "server_only": "Только на сервере: выполните это на компьютере, где размещено соревнование"
   },
   "apiError": {
+    "bracket_exists": "Сетка уже разыграна: пулы заморожены",
+    "pool_not_signed": "На этом листе нет подписей",
+    "pool_not_found": "Пул не найден",
     "invalid_credentials": "Неверный логин или пароль",
     "certificate_mismatch": "Сертификат сервера изменился: подключение отклонено. Проверьте адрес и серверное место.",
     "certificate_not_confirmed": "Подтвердите отпечаток сертификата",

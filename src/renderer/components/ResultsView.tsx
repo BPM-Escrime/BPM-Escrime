@@ -12,7 +12,12 @@ import { useToast } from './Toast';
 import { exportBlackCardReport, isBlackCardExclusion } from '../services/blackCardReport';
 import { useTranslation } from '../hooks/useTranslation';
 import { exportResultsXMLFFE, withTableauMaxScore } from '../../shared/utils/multiFormatExport';
-import { encodeFFFWin1252, exportResultsToFFF } from '../../shared/utils/fencerExport';
+import {
+  encodeFFFWin1252,
+  exportFilteredResultsToFFF,
+  exportResultsToFFF,
+  hasFFFResults,
+} from '../../shared/utils/fencerExport';
 // pdfExport (jsPDF) chargé à la demande pour alléger le bundle initial
 import type { TableauMatchForPDF, FinalResultForPDF } from '../../shared/utils/pdfExport';
 import { statusCode, finalRankLabel } from '../../shared/utils/forfeit';
@@ -40,10 +45,12 @@ import {
 } from '../../shared/domain/formula/formulaV2';
 import { DEFAULT_TEAM_LEVELS } from '../../shared/domain/fencers/teamEntry';
 import { finalRanking } from '../../shared/domain/ranking/finalRanking';
-import { rankingOrigin } from '../../shared/domain/ranking/rankingOrigin';
+import { poolRankingOrigin, rankingOrigin } from '../../shared/domain/ranking/rankingOrigin';
 import RankingOriginNote from './results/RankingOriginNote';
 import {
+  allowedRankingFilterKeys,
   filterRanking,
+  isRankingFilterEmpty,
   restrictRankingFilter,
   subjectOfFencer,
   type RankingFilter,
@@ -409,8 +416,12 @@ const ResultsView: React.FC<ResultsViewProps> = ({
     hasExcluded: fullResults.some(r => r.fencer.status === FencerStatus.EXCLUDED),
   });
 
-  // Classement filtré (réglage `rankingFilters` de la formule) : affichage, CSV, PDF, impression
-  const filterKeys = rankingFiltersOf(readableFormulaOf(competition.settings));
+  // Classement filtré (réglage `rankingFilters` de la formule, plus le sexe d'une épreuve mixte,
+  // comme l'export du moteur) : affichage, CSV, PDF, impression, FFF filtré (ADR-0043 F4d, #2734)
+  const filterKeys = allowedRankingFilterKeys(
+    rankingFiltersOf(readableFormulaOf(competition.settings)),
+    competition.gender
+  );
   const subjectOf = (r: { fencer: Fencer }) =>
     subjectOfFencer(fencerById.get(r.fencer.id) ?? r.fencer);
   const filter = restrictRankingFilter(filterValues, filterKeys);
@@ -538,6 +549,29 @@ const ResultsView: React.FC<ResultsViewProps> = ({
     showToast('Export FFF réussi !', 'success');
   };
 
+  // FFF du classement filtré : entrée distincte du FFF complet, même construction que le moteur
+  // (docs/adr/0043, F4d, #2734)
+  const filterActive = !isRankingFilterEmpty(filter);
+  const filteredFFFAvailable = filterActive && hasFFFResults(resultsToDisplay);
+  const exportFilteredFFF = () => {
+    const content = exportFilteredResultsToFFF(
+      competition,
+      resultsToDisplay.map(r => ({ rank: r.rank, fencer: r.fencer, eliminatedAt: r.eliminatedAt })),
+      filter
+    );
+    const blob = new Blob([encodeFFFWin1252(content) as BlobPart], {
+      type: 'text/plain;charset=windows-1252',
+    });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = exportFileName(
+      [fileLabel.results(), competition.title, ...rankingFilterLabels(filter, levels, t)],
+      'fff'
+    );
+    link.click();
+    showToast('Export FFF réussi !', 'success');
+  };
+
   // Livret et PDF des tableaux : tableaux clos d'abord, puis tableaux de classement (ADR-0037)
   const bookBrackets: Array<{ id: string; name: string; matches: TableauMatch[] }> = [
     ...(closedTableaux ?? []),
@@ -576,11 +610,18 @@ const ResultsView: React.FC<ResultsViewProps> = ({
 
       const { exportFullCompetitionPDF } = await import('../../shared/utils/pdfExport');
       await exportFullCompetitionPDF({
+        // Date, lieu, organisateur et horaires sur la page de garde
+        coverInfo: competition,
         fencers: effectiveFencers,
         appelHistory,
         appelVisibleColumns,
         pools: effectivePools,
         overallRanking: poolRanking,
+        // Classement général des poules : tous les tours de la formule (#2746)
+        overallRankingOrigin: poolRankingOrigin({
+          formula: formulaOf(competition),
+          isLaserSabre: !!isLaserSabre,
+        }),
         tableauMatches: effectiveTableauMatches as TableauMatchForPDF[],
         consolationBrackets: bookBrackets.map(b => ({
           id: b.id,
@@ -861,6 +902,20 @@ const ResultsView: React.FC<ResultsViewProps> = ({
               >
                 {t('results.export_fff')}
               </button>
+              {filterActive && (
+                <button
+                  role="menuitem"
+                  style={RV_STYLES.dropdownItem}
+                  disabled={!filteredFFFAvailable}
+                  data-testid="results-export-fff-filtered"
+                  onClick={() => {
+                    setIsExportMenuOpen(false);
+                    exportFilteredFFF();
+                  }}
+                >
+                  {t('results.export_fff_filtered', { criteria: filterSuffix })}
+                </button>
+              )}
               <button
                 role="menuitem"
                 style={RV_STYLES.dropdownItem}

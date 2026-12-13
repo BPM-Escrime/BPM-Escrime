@@ -6,6 +6,8 @@
   avant tout push : nom court d'un tireur
   ou d'un arbitre dans deux alertes du plan, §2 ; une ou deux passes du planificateur par
   lecture, Conséquences — [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md).)_
+  _(Amendé le 2026-12-12, validé par le mainteneur avant le code de #2714 : poule commencée sur
+  plusieurs pistes, §3 — [ADR-0074](0074-poule-dedoublee.md) §6.)_
   _(Amendé le 2026-12-13, validé par le mainteneur avant le code : formule sans tableau, dernier
   tour de poules réglé = épreuve terminée, pas de `phase_settled` sans suite, §4 — voir
   « Amendements ».)_
@@ -67,7 +69,10 @@
 - Recalage en direct sur l'état projeté de chaque épreuve : blocs terminés figés dans le passé
   (fin = dernière activité de l'épreuve, la plus récente du journal et de la session), blocs à
   venir placés par le planificateur, jamais avant maintenant. Blocs commencés figés à partir de
-  maintenant : poule commencée jusqu'à maintenant + matchs restants × durée unitaire, sur sa piste ;
+  maintenant : poule commencée jusqu'à maintenant + ⌈matchs restants ÷ pistes de la poule⌉ ×
+  durée unitaire, sur ses pistes (poule dédoublée, [ADR-0074](0074-poule-dedoublee.md) §6 ;
+  _amendé le 2026-12-12 : remplace « poule commencée jusqu'à maintenant + matchs restants × durée
+  unitaire, sur sa piste »_) ;
   tour de tableau commencé jusqu'à maintenant + ⌈restants ÷ min(restants, pistes de la journée)⌉ ×
   durée unitaire (les matchs restants se répartissent sur les pistes).
 - Poules réelles dès qu'elles sont tirées : leurs tailles alimentent le planificateur ; leur piste

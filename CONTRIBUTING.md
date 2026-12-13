@@ -55,6 +55,7 @@ La documentation est publiée sur [bpm-escrime.github.io/BPM-Escrime](https://bp
 - **Libellés exacts** : un bouton, un menu ou un onglet cité en **gras** reprend mot pour mot le texte de l'application (`src/renderer/locales/fr.json`, `src/remote/i18n/fr.js`, `src/main/menuLabels.ts`). `npm run check:docs -- --labels` liste les textes en gras introuvables.
 - **Rien d'invérifiable** : ne décrire que ce qui existe dans le code. Une fonction prévue va dans [ROADMAP.md](ROADMAP.md), pas dans un guide.
 - **Captures plutôt que croquis** : `npm run docs:screenshots` (après `npm run build` ; `xvfb-run -a` sous Linux) regénère `docs/screenshots/`. Une nouvelle capture s'ajoute dans `scripts/capture-screenshots.js` et dans `docs/SCREENSHOTS.md`.
+- **Icône de l'application** : ne retoucher que `resources/icons/icon.svg` (48 px et plus) et `icon-small.svg` (32 px et moins), puis `npm run icons` regénère les PNG, `icon.ico` et `icon.icns`.
 - **Nouvelle page** : lui donner une adresse dans `website/pages.mjs` et une place dans le menu (`website/mkdocs.yml`). Une page déplacée garde une redirection (`MOVED`).
 - **Vérifier en local** : `node website/prepare.mjs && zensical serve -f website/mkdocs.yml` (Zensical : `pip install zensical`).
 

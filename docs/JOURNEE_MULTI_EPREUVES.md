@@ -154,7 +154,7 @@ Les boutons **Simple** et **Plan**, sous le titre de l'onglet, changent de vue. 
 
 - un **tableau des épreuves** : heures prévues des poules (début et fin), du tableau (début et fin) et de la finale, puis la fin estimée ;
 - les **alertes** du planificateur, en toutes lettres : pistes voulues alors que trop peu d'arbitres de l'arme sont libres, poule ou tour sans aucune piste autorisée par les réservations, tireur inscrit dans deux épreuves dont les créneaux se chevauchent, arbitre qui tire ;
-- les **pistes** : une ligne par piste de la journée, un bloc par poule ou par tour de tableau. Les blocs foncés sont commencés, les clairs sont à venir. Les zones grises sont les indisponibilités prévues des pistes. Le trait rouge marque l'heure actuelle. Survolez un bloc pour voir l'épreuve, la poule ou le tour, les heures et le nombre de matchs ;
+- les **pistes** : une ligne par piste de la journée, un bloc par poule ou par tour de tableau (une poule dédoublée occupe ses pistes à la fois). Les blocs foncés sont commencés, les clairs sont à venir. Les zones grises sont les indisponibilités prévues des pistes. Le trait rouge marque l'heure actuelle. Survolez un bloc pour voir l'épreuve, la poule ou le tour, les heures et le nombre de matchs ;
 - les **arbitres par arme** : sur chaque créneau, le nombre d'arbitres nécessaires (une piste occupée, un arbitre) et le nombre d'arbitres disponibles, absences prévues déduites. Un créneau en rouge manque d'arbitres.
 
 Le plan ne nomme pas les arbitres : il compte ceux de chaque arme. L'affectation reste celle de chaque épreuve.

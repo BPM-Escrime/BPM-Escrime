@@ -225,7 +225,10 @@
     "prep_referee_conflict": "Conflicto de neutralidad: {{reasons}}",
     "prep_referee_proposed": "{{count}} árbitro(s) propuesto(s)",
     "prep_referee_propose_failed": "No se pudieron proponer árbitros: {{message}}",
-    "prep_referee_after_launch": "Orden de entrada provisional: el motor sortea las poules; los árbitros se asignan tras el lanzamiento."
+    "prep_referee_after_launch": "Orden de entrada provisional: el motor sortea las poules; los árbitros se asignan tras el lanzamiento.",
+    "prep_strips": "Pistas {{list}}",
+    "prep_strips_title": "Poule desdoblada: en varias pistas a la vez, un árbitro por pista",
+    "prep_strip_count": "N.º pistas"
   },
   "ranking": {
     "rank": "Pos",
@@ -253,6 +256,7 @@
     "export_csv": "CSV",
     "export_xml_ffe": "XML (FFE)",
     "export_fff": "Resultados FFF (.fff)",
+    "export_fff_filtered": "Resultados FFF (.fff) — {{criteria}}",
     "export_pdf_ranking": "PDF clasificación",
     "export_pdf_full_signed": "PDF completo con firmas",
     "book_sections_title": "Contenido del dossier",
@@ -567,7 +571,7 @@
       "cards": "Tarjetas",
       "match-cards": "Fichas de combate",
       "ranking-table": "Tabla de clasificación",
-      "ranking-origin": "Origen de la clasificación (clasificación final)",
+      "ranking-origin": "Origen de la clasificación",
       "footer": "Pie de página",
       "appel-table": "Lista de tiradores"
     },
@@ -597,6 +601,7 @@
       "qr": "QR de entrada remota",
       "letter": "Letra (A / B)",
       "name": "Tirador",
+      "matrix": "Matriz de puntuaciones",
       "score": "Resultado",
       "cards": "Tarjetas",
       "lastName": "Apellido",
@@ -912,6 +917,8 @@
     "print_title": "Imprimir la hoja de poule (Ctrl+P)",
     "print_aria": "Imprimir la hoja de poule",
     "signatures_title": "Firmas — poule {{n}}",
+    "signatures_reset": "Corregir la hoja",
+    "signatures_reset_confirm": "¿Borrar todas las firmas de esta poule? Los tiradores deberán volver a firmar en la tableta.",
     "signatures": "Consultar las firmas",
     "not_signed": "Sin firmar",
     "add_fencer": "Añadir un tirador a esta poule",
@@ -966,7 +973,10 @@
     "tableau_locked": "Cuadro sorteado: poule bloqueada. Toda corrección se verifica antes de aplicarse.",
     "tableau_correcting": "Corrección en curso: cada resultado modificado muestra su impacto en la clasificación y el cuadro.",
     "tableau_correction_start": "Corregir un resultado",
-    "tableau_correction_end": "Terminar la corrección"
+    "tableau_correction_end": "Terminar la corrección",
+    "strips_n": "Pistas {{list}}",
+    "select_strips": "Elegir la primera pista de la poule {{n}}; las {{count}} pistas son consecutivas (otro número: «Volver a preparar»).",
+    "select_referees_strips": "Un árbitro por pista para la poule {{n}}, en el orden de las pistas ({{list}}):"
   },
   "presentation": {
     "no_club": "Sin club",
@@ -1160,7 +1170,9 @@
     "coherence_keep": "Mantener",
     "coherence_show": "Ver la fórmula",
     "coherence_category_changed": "Categoría o arma modificada: ajustes de la fórmula por revisar ({{count}}).",
-    "coherence_source": "Referencia: toques por arma y categoría. Control indicativo, no impide guardar."
+    "coherence_source": "Referencia: toques por arma y categoría. Control indicativo, no impide guardar.",
+    "pool_strips_per_pool": "Pistas por poule",
+    "pool_strips_per_pool_hint": "Poule desdoblada: cada poule se disputa en varias pistas a la vez, un árbitro por pista (al menos 2 tiradores por pista, no en oleadas). Bloqueado una vez sorteada la ronda."
   },
   "plural": {
     "common_password_set_one": "Contraseña común definida para {{count}} pista",
@@ -1282,6 +1294,11 @@
     "full_export": "Exportación completa",
     "book_contents": "Índice",
     "book_page": "Página",
+    "book_location": "Lugar",
+    "book_organizer": "Organizador",
+    "book_checkin_time": "Hora de llamada",
+    "book_scratch_time": "Hora de scratch",
+    "book_start_time": "Hora de inicio",
     "generation_failed": "Error al generar el PDF",
     "global_stats": "Estadísticas generales",
     "in_progress": "En curso",
@@ -1290,7 +1307,6 @@
     "match_details": "Detalle de los combates",
     "match_n": "Combate {{n}}",
     "matches": "Combates",
-    "matches_played": "{{done}}/{{total}} combates disputados",
     "matches_to_play": "Combates por disputar",
     "no_data": "No hay datos para exportar",
     "no_events": "Ningún evento registrado",
@@ -1302,7 +1318,6 @@
     "pool_n": "Poule {{n}}",
     "pool_no_fencer": "La poule no contiene ningún tirador",
     "pool_no_match": "La poule no contiene ningún combate",
-    "pool_sheet": "Hoja de poule",
     "pools_export_title": "Exportación de las poules",
     "pools_print_title": "Impresión de las poules",
     "print_failed": "Error de impresión",
@@ -1311,6 +1326,7 @@
     "ranking_empty": "Ningún tirador en la clasificación",
     "ranking_title": "Clasificación general",
     "referee": "Árbitro",
+    "referees": "Árbitros",
     "referee_comments_empty": "Ningún comentario registrado.",
     "referee_comments_title": "Comentarios de árbitros",
     "results": "Resultados",
@@ -1325,7 +1341,6 @@
     "round_third_place": "Combate por el 3.er puesto",
     "save_title": "Guardar el PDF",
     "score": "Puntuación",
-    "score_grid": "Cuadrícula de puntuaciones",
     "signature": "Firma",
     "status_abandoned": "Médico",
     "status_checked_in": "Registrado",
@@ -1403,6 +1418,7 @@
     "col_license": "Licencia",
     "col_m": "M",
     "col_relay_target": "Objetivo",
+    "strips": "Pistas",
     "col_gender": "Sexo",
     "gender_male": "Hombre",
     "gender_female": "Mujer",
@@ -5098,6 +5114,9 @@
     "server_only": "Función reservada al puesto servidor: hágalo desde el puesto que aloja la competición"
   },
   "apiError": {
+    "bracket_exists": "Tablero ya sorteado: poules bloqueadas",
+    "pool_not_signed": "No hay ninguna firma en esta hoja",
+    "pool_not_found": "Poule no encontrada",
     "invalid_credentials": "Usuario o contraseña incorrectos",
     "certificate_mismatch": "El certificado del servidor ha cambiado: conexión rechazada. Compruebe la dirección y el puesto servidor.",
     "certificate_not_confirmed": "Confirme la huella del certificado",

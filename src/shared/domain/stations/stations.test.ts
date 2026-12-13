@@ -250,4 +250,25 @@ describe('rôles et droits', () => {
     expect(decideAccess(account('public'), base).ok).toBe(false);
     expect(decideAccess(account('public'), { ...base, right: 'cards:read' }).ok).toBe(true);
   });
+
+  it('ADR-0072 : correction de poule (competition:write) exige le bail, poste distant refusé', () => {
+    const dt = account('competitionDirector', { competitionIds: ['m15'] });
+    const base = {
+      competitionId: 'm15',
+      stationId: A.stationId,
+      right: 'competition:write' as const,
+    };
+    // Sans bail : refus lease_required (poste distant ou bail non tenu)
+    expect(decideAccess(dt, { ...base, lease: null })).toEqual({
+      ok: false,
+      code: 'lease_required',
+    });
+    // Bail tenu par ce poste : admis
+    expect(decideAccess(dt, { ...base, lease: heldBy() })).toEqual({ ok: true });
+    // Bail tenu par un autre poste : refus lease_required
+    expect(decideAccess(dt, { ...base, stationId: B.stationId, lease: heldBy() })).toEqual({
+      ok: false,
+      code: 'lease_required',
+    });
+  });
 });

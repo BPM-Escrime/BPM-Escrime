@@ -1,6 +1,6 @@
 # ADR-0030 — Les fonctions de l'application de bureau passent par `PlatformServices.desktop`
 
-- **Statut** : Acceptée (2026-11-24, lots 3a–3c et 4 de #1981 livrés : #2257, #2258, #2259, #2261 ; amendement #2262) ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (opérations de dossier : jamais servies sur le réseau, même en `--server` ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui le livre)
+- **Statut** : Acceptée (2026-11-24, lots 3a–3c et 4 de #1981 livrés : #2257, #2258, #2259, #2261 ; amendement #2262) ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (opérations de dossier : jamais servies sur le réseau, même en `--server` ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui le livre) ; amendée le 2026-12-13 (`MenuEvents.addReferee` retiré, § « Amendement (2026-12-13) » ; validé par le mainteneur le 2026-12-13) ; amendée le 2026-12-13 (imports indirects de `src/shared/platform`, #2755 ; validé par le mainteneur le 2026-12-13. Le code du format `book` de `export_results`, écrit avant, est mis en conformité par cet amendement et n'est poussé qu'après sa validation)
 - **Date** : 2026-11-24 ; questions tranchées par le mainteneur le 2026-11-24 (PR #2251)
 - **Tickets** : #1981 (lot 4, suite), épique #1978 ; complète [ADR-0021](0021-services-plateforme.md)
 
@@ -64,8 +64,10 @@ de `src/shared/platform` n'est pas compté.
   second contexte.
 - Couches ([ADR-0002](0002-couches-et-dependances.md), [ADR-0004](0004-features-couche-interface.md)) :
   `src/shared/platform` sert l'interface. Il dépend de `shared/types` seulement. `src/main` et
-  `src/shared/domain` ne l'importent jamais. Aucune règle métier n'y entre : uniquement la
-  traduction entre le préload et l'interface.
+  `src/shared/domain` ne l'importent jamais directement (imports indirects : § « Amendement
+  (#2755) »). _(Amendé le 2026-12-13 : remplace « `src/main` et `src/shared/domain` ne
+  l'importent jamais. »)_ Aucune règle métier n'y entre : uniquement la traduction entre le
+  préload et l'interface.
 - À terme, `window.electronAPI` n'apparaît plus qu'en deux endroits : `src/shared/platform`
   (fonctions du poste et de bureau) et `src/renderer/api` (transport du contrat, `IpcClient`).
 
@@ -80,7 +82,7 @@ interface MenuEvents {
   save: void;
   competitionProperties: void;
   addFencer: void;
-  addReferee: void;
+  // addReferee retiré (Amendé le 2026-12-13 : remplace « addReferee: void; »)
   nextPhase: void;
   openSettings: void;
   reportIssue: void;
@@ -351,3 +353,41 @@ depuis l'interface est retiré.
   `src/shared/platform`, `src/shared/types` et les tests), casts et `globalThis` compris ;
   référence à 0. `src/shared` est propre : la règle ESLint bloquante (« Conséquences ») peut être
   activée.
+
+## Amendement (2026-12-13)
+
+Décision du mainteneur : l'entrée « Compétition → Ajouter un arbitre » du menu natif est retirée
+(PR #2752). Elle n'a jamais été branchée sur l'écran : aucun abonné à `menu:add-referee`, clic
+sans effet. Les arbitres s'ajoutent dans la phase Arbitres de l'épreuve ou dans la journée
+multi-épreuves.
+
+- **`MenuEvents` perd `addReferee`** : remplace « `addReferee: void;` » dans la forme de
+  `DesktopServices` ci-dessus. `onMenuAddReferee` disparaît du préload et de ses types
+  (`src/main/preload.ts`, `src/shared/types/preload.ts`), la table de `ElectronDesktop`
+  (`platforms.ts`) aussi.
+- Aucun canal `ipcMain.handle` en jeu : `menu:add-referee` était un envoi du main vers l'écran.
+  Le cliquet `ipcChannels` ne bouge pas.
+- Les autres actions du menu, et la règle « menu par `desktop.onMenu` seulement », sont inchangées.
+
+## Amendement (#2755)
+
+Décision du mainteneur (2026-12-13), à l'occasion du format `book` de `export_results` (dossier
+complet de l'épreuve, relu par le moteur).
+
+- **Portée de « ne l'importent jamais »** : la règle vise les imports **directs**. Aucun fichier de
+  `src/main` ni de `src/shared/domain` n'importe `src/shared/platform`. Prouvé par
+  `src/main/platformImports.test.ts`.
+- **Dette notée, imports indirects** : le moteur atteint `src/shared/platform` par les
+  générateurs PDF partagés avec l'écran (`exportResults.ts` → `resultsPdf.ts`, et pour le dossier
+  `poolPdf.ts`, `tableauPdf.ts`, `rankingPdf.ts`, `appelPdf.ts`, ainsi que `bookAssembly.ts` et
+  `fullCompetitionBook.ts` eux-mêmes → `pdfExport/core.ts` → `platforms.ts`). Cause : `core.ts` mêle outils purs du PDF et enregistrement par le poste
+  (`savePDF`, `printHTML`). Le moteur n'appelle jamais ces fonctions d'enregistrement (aucune
+  mention de `savePDF` ni de `printHTML` sous `src/main`) : il rend le HTML par `renderPdf`.
+- **Un seul passage** : depuis `src/main`, le seul fichier atteint qui importe
+  `src/shared/platform` est `pdfExport/core.ts` ; `src/shared/domain` ne l'atteint pas. Les
+  modules du dossier lus par le moteur (`bookAssembly.ts`, `fullCompetitionBook.ts`,
+  `bookToc.ts`) ne l'importent pas directement. Un `import type` ne compte pas (effacé à la compilation). Prouvé par
+  `src/main/platformImports.test.ts` (imports directs et indirects) : tout nouveau passage le fait
+  échouer.
+- **Résorption** : #2755 sépare générateurs HTML et enregistrement. Le test des imports indirects
+  exige alors une liste vide, et ce paragraphe de dette est retiré.

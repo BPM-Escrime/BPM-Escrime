@@ -11,6 +11,7 @@ import {
   tableauMatchSheetFingerprint,
   tableauTreeFingerprint,
   type PoolSheetSource,
+  type TableauMatchSheetSource,
   type TableauTreeMatchSource,
 } from './printFingerprint';
 import { documentPrintStatus, indexPrints, summarizePrints, type PrintRecord } from './printStatus';
@@ -62,6 +63,15 @@ describe('empreinte de la feuille de poule', () => {
     expect(poolSheetFingerprint(pool({ strip: 4 }))).not.toBe(base);
   });
 
+  it('poule dédoublée : ses pistes comptent, une poule sur une piste garde son empreinte (ADR-0074)', () => {
+    const base = poolSheetFingerprint(pool());
+    expect(poolSheetFingerprint(pool({ strips: [3] }))).toBe(base);
+    const split = poolSheetFingerprint(pool({ strips: [3, 4] }));
+    expect(split).not.toBe(base);
+    // Mêmes nombre de pistes et piste de tête, autre seconde piste (assignMatches, §4)
+    expect(poolSheetFingerprint(pool({ strips: [3, 5] }))).not.toBe(split);
+  });
+
   it('ignore les scores saisis après coup : la feuille imprimée reste à jour', () => {
     const p = pool();
     const scored = {
@@ -69,6 +79,14 @@ describe('empreinte de la feuille de poule', () => {
       matches: p.matches.map(m => ({ ...m, scoreA: 5, scoreB: 3, status: 'finished' })),
     } as PoolSheetSource;
     expect(poolSheetFingerprint(scored)).toBe(poolSheetFingerprint(p));
+  });
+
+  it('ignore les aides au remplissage : le score maximum (cases de touches) est hors empreinte', () => {
+    const p = pool();
+    const withMax = (maxScore: number) =>
+      ({ ...p, matches: p.matches.map(m => ({ ...m, maxScore })) }) as PoolSheetSource;
+    expect(poolSheetFingerprint(withMax(3))).toBe(poolSheetFingerprint(p));
+    expect(poolSheetFingerprint(withMax(5))).toBe(poolSheetFingerprint(withMax(3)));
   });
 
   it('piste imprimée : celle de la feuille quand elle diffère de la piste de la poule', () => {
@@ -122,6 +140,14 @@ describe('empreinte de la feuille de match', () => {
     expect(tableauMatchSheetFingerprint(match({ fencerB: null }))).not.toBe(base);
     expect(tableauMatchSheetFingerprint(match({ arena: 5 }))).not.toBe(base);
     expect(tableauMatchSheetFingerprint(match({ code: 'T16-2' }))).not.toBe(base);
+  });
+
+  it('ignore les aides au remplissage : le score maximum (cases de touches) est hors empreinte', () => {
+    const withMax = (maxScore: number) => ({ ...match(), maxScore }) as TableauMatchSheetSource;
+    expect(tableauMatchSheetFingerprint(withMax(15))).toBe(tableauMatchSheetFingerprint(match()));
+    expect(tableauMatchSheetFingerprint(withMax(10))).toBe(
+      tableauMatchSheetFingerprint(withMax(15))
+    );
   });
 
   it('suit le tour et la place imprimés', () => {

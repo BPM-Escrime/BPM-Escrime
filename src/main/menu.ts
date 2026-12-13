@@ -142,10 +142,6 @@ export function createMenu(
           accelerator: 'CmdOrCtrl+T',
           click: () => getMainWindow()?.webContents.send('menu:add-fencer'),
         },
-        {
-          label: L.addReferee,
-          click: () => getMainWindow()?.webContents.send('menu:add-referee'),
-        },
         { type: 'separator' },
         {
           label: L.startRemote,
@@ -159,6 +155,9 @@ export function createMenu(
         {
           label: L.nextPhase,
           accelerator: 'CmdOrCtrl+Right',
+          // Raccourci affiché seulement : l'écran le traite (usePhaseShortcuts), hors des champs
+          // de saisie où Ctrl+→ passe au mot suivant
+          registerAccelerator: false,
           click: () => getMainWindow()?.webContents.send('menu:next-phase'),
         },
       ],
@@ -168,7 +167,8 @@ export function createMenu(
       submenu: [
         { role: 'reload', label: L.reload },
         { role: 'forceReload', label: L.forceReload },
-        { role: 'toggleDevTools', label: L.devTools },
+        // F12 : Ctrl+Maj+I est « Signaler un problème » (Aide)
+        { role: 'toggleDevTools', label: L.devTools, accelerator: 'F12' },
         { type: 'separator' },
         { role: 'resetZoom', label: L.resetZoom },
         { role: 'zoomIn', label: L.zoomIn },

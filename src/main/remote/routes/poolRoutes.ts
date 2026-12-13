@@ -23,6 +23,7 @@ import { baseArenaId } from '../arenaSlots';
 import { getSharedMainWindow } from '../../mainWindowRef';
 import { logger, LogCategory, toError } from '../../../shared/services/logger';
 import { notifyScreen } from '../remoteActivity';
+import { onPoolSignaturesReset } from '../signatureReset';
 
 /** Tireur d'une poule tel que transmis par le renderer. */
 export type PoolFencer = Record<string, unknown> & { id: string };
@@ -40,6 +41,8 @@ export interface PoolRouteContext extends RegistrationRouteContext {
 
 /** Authentification d'arène, saisie et signatures de poule, OCR. */
 export function registerPoolRoutes(ctx: PoolRouteContext): void {
+  // Remise à zéro d'une feuille signée (ADR-0072) : vide le cache des signatures de la poule
+  onPoolSignaturesReset(ctx.poolSignaturesCache);
   // API: authentification par mot de passe pour une arène
   ctx.app.post('/api/auth/login/:arenaId', async (req, res) => {
     const rawId = req.params.arenaId;
