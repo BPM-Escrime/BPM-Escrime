@@ -5,6 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import { Category, Gender } from '../../types';
 import {
+  allowedRankingFilterKeys,
   filterRanking,
   isRankingFilterEmpty,
   matchesRankingFilter,
@@ -121,6 +122,18 @@ describe('critères de la formule', () => {
       'handicap',
     ]);
     expect(normalizeRankingFilterKeys(undefined)).toEqual([]);
+  });
+
+  it('critères proposés et admis : la formule, plus le sexe d’une épreuve mixte (#2734)', () => {
+    expect(allowedRankingFilterKeys([], Gender.MIXED)).toEqual(['gender']);
+    expect(allowedRankingFilterKeys(['handicap', 'category'], Gender.MIXED)).toEqual([
+      'category',
+      'gender',
+      'handicap',
+    ]);
+    expect(allowedRankingFilterKeys(['gender'], Gender.MIXED)).toEqual(['gender']);
+    expect(allowedRankingFilterKeys([], Gender.FEMALE)).toEqual([]);
+    expect(allowedRankingFilterKeys(['level'], undefined)).toEqual(['level']);
   });
 
   it('un filtre posé hors des critères proposés est ignoré', () => {
