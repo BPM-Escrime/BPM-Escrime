@@ -81,7 +81,7 @@ export const PoolSignaturesModal: React.FC<PoolSignaturesModalProps> = ({
             {t('poolView.signatures_reset')}
           </Button>
           {resetError && (
-            <p role="alert" className="text-danger">
+            <p role="alert" className="form-error">
               {resetError}
             </p>
           )}
