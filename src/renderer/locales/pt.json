@@ -2484,6 +2484,7 @@
     "progress_not_started": "Não iniciada",
     "progress_finished": "Concluída",
     "progress_pools_round": "Grupos, ronda {{n}}",
+    "progress_checkin_round": "Chamada, ronda {{n}}",
     "progress_tableau_size": "Quadro T{{n}}",
     "progress_count": "{{entered}} / {{total}} combates",
     "progress_bar_aria": "{{phase}}: {{entered}} combates registados de {{total}}",

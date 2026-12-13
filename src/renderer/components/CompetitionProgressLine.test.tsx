@@ -55,4 +55,23 @@ describe('CompetitionProgressLine', () => {
     );
     expect(screen.queryByRole('progressbar')).toBeNull();
   });
+
+  it('appel : numéro du tour à partir du tour 2', () => {
+    const line = (round?: number) =>
+      render(
+        <CompetitionProgressLine
+          progress={{
+            competitionId: 'c1',
+            phase: round ? { kind: 'check_in', round } : { kind: 'check_in' },
+            matchesEntered: null,
+            matchesTotal: null,
+          }}
+        />
+      );
+    line(2);
+    expect(screen.getByText('competitionList.progress_checkin_round 2')).toBeInTheDocument();
+    cleanup();
+    line();
+    expect(screen.getByText('phases.checkin')).toBeInTheDocument();
+  });
 });

@@ -2484,6 +2484,7 @@
     "progress_not_started": "Nicht begonnen",
     "progress_finished": "Beendet",
     "progress_pools_round": "Gruppen, Runde {{n}}",
+    "progress_checkin_round": "Anmeldung, Runde {{n}}",
     "progress_tableau_size": "Tableau T{{n}}",
     "progress_count": "{{entered}} / {{total}} Kämpfe",
     "progress_bar_aria": "{{phase}}: {{entered}} von {{total}} Kämpfen erfasst",

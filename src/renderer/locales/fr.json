@@ -2484,6 +2484,7 @@
     "progress_not_started": "Non commencée",
     "progress_finished": "Terminée",
     "progress_pools_round": "Poules, tour {{n}}",
+    "progress_checkin_round": "Appel, tour {{n}}",
     "progress_tableau_size": "Tableau T{{n}}",
     "progress_count": "{{entered}} / {{total}} matchs",
     "progress_bar_aria": "{{phase}} : {{entered}} matchs saisis sur {{total}}",

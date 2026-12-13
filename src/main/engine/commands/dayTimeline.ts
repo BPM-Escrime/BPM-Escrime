@@ -22,6 +22,7 @@ import {
   blockSignals,
   blockedThresholdMinutes,
   dayPlanOf,
+  formulaEndOf,
   formulaFactsOf,
   isCompetitionDone,
   latestActivity,
@@ -39,6 +40,7 @@ import {
   type CompetitionFacts,
   type DayFacts,
   type DayPlanView,
+  type FormulaEnd,
   type PoolFact,
   type TableauRoundFact,
 } from '../../../shared/domain/dayTimeline/dayTimeline';
@@ -58,6 +60,7 @@ import {
   type TableauResultLike,
 } from '../../../shared/domain/dayTimeline/dayPeople';
 import { isoDay } from '../../../shared/utils/birthDate';
+import { resolveCompetitionSettings } from '../../../shared/utils/customFormulaSettings';
 import {
   competitionProgressOf,
   type CompetitionProgress,
@@ -155,13 +158,17 @@ function readDayFacts(ctx: CommandContext, day: StoredDay, now: number) {
   const facts: CompetitionFacts[] = [];
   const entries: DayEntry[] = [];
   const activity = new Map<string, number | null>();
+  const formulaEnds = new Map<string, FormulaEnd>();
   day.competitionIds.forEach((id, order) => {
     const comp = db.getCompetition(id);
     if (!comp) return;
     const cached = projected(ctx, comp);
     const fencers = db.getFencersByCompetition(id);
     const { progress } = cached;
-    const finished = isCompetitionDone(progress);
+    // Fin de la formule (réglages effectifs, comme l'écran) : dernier tour sans suite (ADR-0067 §4)
+    const end = formulaEndOf(resolveCompetitionSettings(comp.weapon, comp.settings));
+    formulaEnds.set(id, end);
+    const finished = isCompetitionDone(progress, end);
     const start = announcedStart(comp.settings?.schedule);
     const dateIso =
       comp.date instanceof Date ? localDate(comp.date) : String(comp.date ?? '') || day.date;
@@ -231,7 +238,7 @@ function readDayFacts(ctx: CommandContext, day: StoredDay, now: number) {
     refereePeople: refereePeopleOf(stored),
     now,
   };
-  return { rows, facts, activity, windows, restMinutes, dayFacts };
+  return { rows, facts, activity, formulaEnds, windows, restMinutes, dayFacts };
 }
 
 /**
@@ -261,7 +268,11 @@ export function getDayTimeline(
   if (!day) throw new CommandError('event_day_not_found', 'Journée multi-épreuves introuvable');
   const blockedAlert = db.settings.getSetting('dayBlockedAlert') !== false;
   const blockedMinutes = blockedThresholdMinutes(db.settings.getSetting('dayBlockedMinutes'));
-  const { rows, facts, activity, windows, restMinutes, dayFacts } = readDayFacts(ctx, day, now);
+  const { rows, facts, activity, formulaEnds, windows, restMinutes, dayFacts } = readDayFacts(
+    ctx,
+    day,
+    now
+  );
   const { ends, plan } = dayPlanOf(dayFacts);
 
   // Saisie distante : pistes libres avec travail en attente, matchs chargés sans touche
@@ -290,6 +301,7 @@ export function getDayTimeline(
               lastActivityAt: activity.get(row.competitionId) ?? null,
               idleStrips: observedFor(seen, 'idle', row.competitionId),
               waitingMatches: observedFor(seen, 'wait', row.competitionId),
+              formulaEnd: formulaEnds.get(row.competitionId),
             },
             now,
             threshold
