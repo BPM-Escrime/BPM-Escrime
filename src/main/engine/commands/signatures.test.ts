@@ -246,6 +246,9 @@ d('resetPoolSignatures : documentation du contrat (ADR-0008)', () => {
   });
 
   it('commandId accepté pour la forme : sans effet sur l’effacement (ADR-0072, choix 5)', async () => {
+    for (const m of listMatches(ctx, competitionId)) {
+      await call('recordScore', { matchId: m.matchId, scoreA: 5, scoreB: 1, winner: 'A' });
+    }
     const poolId = db.getCompetitionPools(competitionId)[0].id;
     const fencerId = listMatches(ctx, competitionId)[0].fencerA!.id;
     await call('signPoolSheet', { poolId, fencerId, signatureData: PNG });
