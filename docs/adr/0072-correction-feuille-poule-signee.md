@@ -71,10 +71,6 @@ la cohérence entre tablettes et PC.
 - *Amendé le 2026-12-13 : remplace « bannière visible sur le PC tant que le déverrouillage est actif » (retirée : la variante B n'a pas d'état de déverrouillage persistant).*
 - Outil MCP : non exposé dans ce lot (choix 4 ci-dessous). *Amendé le 2026-12-13 : remplace « même nom en snake_case si exposé — à décider ».*
 
-## Ordre code / amendement
-
-Le code (`93bbb81`) a été commité avant la validation écrite des amendements (`09bc796`). Ordre accepté par le mainteneur le 2026-12-13 et signalé dans la PR ; ADR-0001 n'est pas réécrit.
-
 ## Conséquences
 
 - Variante A : le journal garde la trace de la correction ; la signature reste opposable.
