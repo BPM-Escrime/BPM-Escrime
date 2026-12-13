@@ -27,7 +27,7 @@
 
 ## Décision
 
-Un déverrouillage explicite, réservé au poste PC avec le droit de gestion de l'épreuve, permet
+Un déverrouillage explicite, depuis le poste PC avec le droit de gestion de l'épreuve (*Amendé le 2026-12-13 : remplace « réservé au poste PC » ; le poste qui tient le bail de l'épreuve, ADR-0029, est admis*), permet
 de corriger une poule signée. Deux variantes, à trancher par le mainteneur.
 
 ### Variante A — levée d'affichage seule (non retenue)
@@ -56,8 +56,7 @@ Coût : faible. Ne règle pas le cas où la feuille signée ne correspond plus a
 - Avis interne `pool:signatures_reset` (bus `publishCompetitionEvent`, champ `poolId`) : le serveur
   distant vide son cache `poolSignaturesCache` pour la poule, donc les tablettes se déverrouillent
   et doivent re-signer. Le PC remet son état à zéro (`resetSignedFencerIds`).
-- *Amendé le 2026-12-13 :* les tablettes ouvertes ne se mettent à jour qu'au prochain chargement de la feuille (pas de
-  push temps réel dans ce lot).
+- *Amendé le 2026-12-13 : remplace « les tablettes se déverrouillent… `pool_signature_updated` est émis » ; pas d'émission `pool_signature_updated` dans ce lot :* les tablettes ouvertes ne se mettent à jour qu'au prochain chargement de la feuille.
 - Le PC garde la correction tant que la poule n'est pas re-signée ; le verrou reprend sa
   place une fois tous les tireurs signés à nouveau.
 
@@ -66,9 +65,8 @@ la cohérence entre tablettes et PC.
 
 ### Commun aux deux variantes
 
-- Droit : gestion de l'épreuve (`competition:write`, choix 2). *Amendé le 2026-12-13 : remplace « station:admin ou droit de gestion de l'épreuve », « jamais sur le réseau ».* Le refus réseau relève aujourd'hui du bail (`lease_required`, ADR-0029) ; aucune règle de droit de poste n'est ajoutée ici.
-  ([ADR-0022](0022-fonctions-du-poste-contrat.md)).
-- Modifiable tant que le tableau d'élimination directe n'est pas tiré : refus `bracket_exists` sinon (même garde que les commandes de poule, [ADR-0066](0066-preparation-poules-figee-au-lancement.md)).
+- Droit : gestion de l'épreuve (`competition:write`, choix 2). *Amendé le 2026-12-13 : remplace « station:admin ou droit de gestion de l'épreuve », « jamais sur le réseau ».* Le refus réseau relève aujourd'hui du bail (`lease_required`, ADR-0029) ; aucune règle de droit de poste n'est ajoutée ici ([ADR-0022](0022-fonctions-du-poste-contrat.md)).
+- Modifiable tant que le tableau d'élimination directe n'est pas tiré : refus `bracket_exists` sinon (garde reprise de `addPoolFencer` et `closePoolRound`, *Amendé le 2026-12-13 : remplace « refus si le tour est clos ou si un tableau est généré (ADR-0066) »*).
 - Erreur de catalogue si besoin ([ADR-0009](0009-codes-erreur.md)).
 - Outil MCP : non exposé dans ce lot (choix 4 ci-dessous). *Amendé le 2026-12-13 : remplace « même nom en snake_case si exposé — à décider ».*
 
