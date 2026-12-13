@@ -212,6 +212,13 @@ describe('ElectronDesktop : menu, fichiers, fenêtre, langue (lot 3b)', () => {
     expect(about).toHaveBeenCalledOnce();
   });
 
+  it("menu : plus d'action addReferee (ADR-0030, amendement du 2026-12-13)", () => {
+    const { api } = eventPreload();
+    const d = new ElectronDesktop(() => api as never);
+    // @ts-expect-error addReferee n'est plus une action de MenuEvents
+    expect(() => d.onMenu('addReferee', vi.fn())).toThrow();
+  });
+
   it('désabonnement : retire son écouteur seulement', () => {
     const { api, emit, count } = eventPreload();
     const d = new ElectronDesktop(() => api as never);

@@ -80,7 +80,7 @@ interface MenuEvents {
   save: void;
   competitionProperties: void;
   addFencer: void;
-  // addReferee retiré (amendement du 2026-12-13)
+  // addReferee retiré (Amendé le 2026-12-13 : remplace « addReferee: void; »)
   nextPhase: void;
   openSettings: void;
   reportIssue: void;
