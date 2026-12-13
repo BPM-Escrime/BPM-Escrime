@@ -1,6 +1,6 @@
 # ADR-0072 — Correction d'une feuille de poule signée par tous : déverrouillage explicite au poste
 
-- **Statut** : Acceptée (2026-12-13, variante B retenue par le mainteneur ; PR #2742 fusionnée) ; amendée le 2026-12-13 (validé par le mainteneur, « Corrige » et « Fais tout ») : passage hors journal (remplace « événement journal `PoolSignaturesReset` »), avis interne `pool:signatures_reset`, droit `competition:write`, pas d'outil MCP, `expectedRevision` accepté (choix 5, `commandId` retiré), garde `bracket_exists`, bannière retirée, suite « tour clos » retirée.
+- **Statut** : Acceptée (2026-12-13, variante B retenue par le mainteneur ; PR #2742 fusionnée) ; amendée le 2026-12-13 (validé par le mainteneur, « Corrige » et « Fais tout ») : passage hors journal (remplace « événement journal `PoolSignaturesReset` »), avis interne `pool:signatures_reset`, droit `competition:write`, pas d'outil MCP, `expectedRevision` accepté (choix 5), garde `bracket_exists`, bannière retirée, suite « tour clos » retirée.
 - **Date** : 2026-12-13
 - **Tickets** : (à créer, cas de Colmar : point marqué en mort subite impossible à rajouter)
 
@@ -86,4 +86,4 @@ la cohérence entre tablettes et PC.
 2. Droit : gestion de l'épreuve (`competition:write`), tranché par le mainteneur le 2026-12-13.
 3. Pas de contrôle moteur sur `recordScore` dans cette ADR : décision séparée, non prise.
 4. Outil MCP : non exposé dans un premier temps (écriture sur autorisation seulement).
-5. ADR-0008 : `resetPoolSignatures` prend `expectedRevision` (contrôlé par la transaction, ADR-0006). *Amendé le 2026-12-13 : remplace « `expectedRevision` et `commandId` pour la forme » ; `commandId` retiré : la commande n'écrit pas au journal, donc ADR-0007 (idempotence par `commandId`) ne s'applique pas.* Décision du mainteneur le 2026-12-13 : ajout, pas d'amendement d'ADR-0008.
+5. ADR-0008 : `resetPoolSignatures` prend `expectedRevision` (contrôlé par la transaction, ADR-0006). *Ajouté le 2026-12-13 : pas de `commandId` pour cette commande, qui n'écrit pas au journal ; ADR-0007 (idempotence par `commandId`) ne s'applique donc pas.* Décision du mainteneur le 2026-12-13 : ajout, pas d'amendement d'ADR-0008.
