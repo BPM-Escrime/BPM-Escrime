@@ -14,7 +14,7 @@ import type {
 } from '../../shared/domain/tableau/tableauTypes';
 import type { SplitHistoryEntry } from '../../shared/domain/formula/splitPlan';
 import type { TableauStageRecord } from '../../shared/domain/tableau/tableauStage';
-import { inferPoolsLaunched } from '../components/poolLaunchState';
+import { inferPoolsLaunched, preparedPoolsToRestore } from '../components/poolLaunchState';
 import type { useWavesSessionState } from '../../features/poolWaves/useWavesSessionState';
 import { useCompetitionSession, phaseFromNumber, phaseNumber } from './useCompetitionSession';
 import {
@@ -202,7 +202,8 @@ export function useCompetitionRestore({
   ]);
 
   // Préparation non lancée : tirage du poste (posteUiState), sinon celui qu'une version
-  // précédente écrivait en base (lecture seule : preparedPools de getCompetitionState).
+  // précédente écrivait en base (lecture seule : preparedPools de getCompetitionState), pour le
+  // tour 1 seulement : un tour suivant non tiré n'en hérite pas (poules du tour 1).
   // Guard : pas si l'état relu a déjà des poules (appliquées par l'effet
   // [restoredState, isLoaded] dans le même cycle de rendu).
   useEffect(() => {
@@ -214,7 +215,8 @@ export function useCompetitionRestore({
       onPoolDraftRestored?.(draft);
       return;
     }
-    if (preparedPools.length > 0) setPools(preparedPools);
+    const prepared = preparedPoolsToRestore(restoredState, preparedPools);
+    if (prepared.length > 0) setPools(prepared);
   }, [isLoaded, pools.length, competitionId, restoredState, preparedPools]);
 
   return { isLoaded, restoredState };

@@ -145,6 +145,10 @@
     "round_select_label": "Ronda de poules",
     "round_option": "Ronda {{n}}",
     "round_current": "en curs",
+    "round_not_drawn": "no sortejada",
+    "round_not_drawn_banner": "Ronda {{n}} encara no sortejada: les poules mostrades són les de la ronda {{prev}}.",
+    "round_blocked_min": "Ronda {{n}} impossible: {{count}} tiradors presents per a poules d'almenys {{min}} tiradors. Canvieu la mida de les poules de la ronda {{n}} a la fórmula.",
+    "round_blocked_split": "Ronda {{n}} impossible: {{count}} tiradors presents no es reparteixen en poules de {{min}} a {{max}} tiradors. Canvieu la mida de les poules de la ronda {{n}} a la fórmula.",
     "round_checkin_banner": "Crida – Ronda {{n}}: verifiqueu els classificats i genereu les noves poules (sorteig segons la classificació de la ronda anterior).",
     "entry_order_provisional": "Previsualització provisional: l’ordre d’entrada (empats, sense classificar) se sorteja en llançar, i el motor sorteja les poules segons aquest ordre. Després les podreu ajustar i tornar a llançar.",
     "view_ranking_action": "Veure classificació →",
@@ -221,7 +225,10 @@
     "prep_referee_conflict": "Conflicte de neutralitat: {{reasons}}",
     "prep_referee_proposed": "{{count}} àrbitre(s) proposat(s)",
     "prep_referee_propose_failed": "No s’han pogut proposar àrbitres: {{message}}",
-    "prep_referee_after_launch": "Ordre d'entrada provisional: el motor sorteja les poules; els àrbitres s'assignen després del llançament."
+    "prep_referee_after_launch": "Ordre d'entrada provisional: el motor sorteja les poules; els àrbitres s'assignen després del llançament.",
+    "prep_strips": "Pistes {{list}}",
+    "prep_strips_title": "Poule desdoblada: en diverses pistes alhora, un àrbitre per pista",
+    "prep_strip_count": "Núm. pistes"
   },
   "ranking": {
     "rank": "Pos",
@@ -966,7 +973,10 @@
     "tableau_locked": "Quadre sortejat: poule bloquejada. Tota correcció es verifica abans d'aplicar-se.",
     "tableau_correcting": "Correcció en curs: cada resultat modificat mostra el seu impacte en la classificació i el quadre.",
     "tableau_correction_start": "Corregeix un resultat",
-    "tableau_correction_end": "Acaba la correcció"
+    "tableau_correction_end": "Acaba la correcció",
+    "strips_n": "Pistes {{list}}",
+    "select_strips": "Triar la primera pista de la poule {{n}}; les {{count}} pistes són consecutives (un altre nombre: «Tornar a preparar»).",
+    "select_referees_strips": "Un àrbitre per pista per a la poule {{n}}, en l'ordre de les pistes ({{list}}):"
   },
   "presentation": {
     "no_club": "Sense club",
@@ -1160,7 +1170,9 @@
     "coherence_keep": "Mantén",
     "coherence_show": "Mostra la fórmula",
     "coherence_category_changed": "Categoria o arma canviada: cal revisar els ajustos de la fórmula ({{count}}).",
-    "coherence_source": "Referent: tocs per arma i categoria. Verificació orientativa, no impedeix desar."
+    "coherence_source": "Referent: tocs per arma i categoria. Verificació orientativa, no impedeix desar.",
+    "pool_strips_per_pool": "Pistes per poule",
+    "pool_strips_per_pool_hint": "Poule desdoblada: cada poule es disputa en diverses pistes alhora, un àrbitre per pista (almenys 2 tiradors per pista, no en onades). Bloquejat un cop sortejada la ronda."
   },
   "plural": {
     "common_password_set_one": "Contrasenya comuna definida per a {{count}} pista",
@@ -1406,6 +1418,7 @@
     "col_license": "Llicència",
     "col_m": "M",
     "col_relay_target": "Objectiu",
+    "strips": "Pistes",
     "col_gender": "Sexe",
     "gender_male": "Home",
     "gender_female": "Dona",

@@ -15,6 +15,7 @@ import {
 import { STATION_PERMISSIONS } from '../../../shared/api/contractDef';
 import { ApiError } from '../../../shared/api/client';
 import { CommandError, type CommandContext } from '../commands/context';
+import { preparedPoolsApply } from '../../../shared/domain/pools/preparedPools';
 import { buildBracket, generatePools, recordScore } from '../commands/sport';
 import { separationFromKeys } from '../commands/poolSeparation';
 import {
@@ -291,8 +292,10 @@ export const handlers: { [N in OperationName]: Handler<N> } = {
       revision: ctx.db.eventLog.getRevision(competitionId),
       sessionRevision: typeof session.revision === 'number' ? session.revision : 0,
       state,
-      // Poules d'une préparation écrite en base par une version précédente (lecture seule)
-      preparedPools: state?.pools.length ? [] : readPools(ctx, competitionId),
+      // Poules d'une préparation écrite en base par une version précédente (lecture seule) :
+      // tour 1 seulement, jamais pour un tour suivant non tiré (poules du tour 1)
+      preparedPools:
+        state?.pools.length || !preparedPoolsApply(state) ? [] : readPools(ctx, competitionId),
     };
   },
   getMatchHistory: (ctx, { competitionId, matchId }) => {

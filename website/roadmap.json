@@ -1,0 +1,241 @@
+{
+  "$comment": "Données de la feuille de route (ROADMAP.md, page « Projet › Feuille de route » du site). Après modification : npm run docs:roadmap, puis committer ROADMAP.md avec ce fichier. Avancement et état des tickets : lus sur GitHub à chaque génération.",
+  "updated": "2026-12-13",
+  "intro": "BPM - Escrime devient un **moteur de compétition unique**, piloté de la même façon par l'écran du DT, les postes clients, les tablettes d'arbitre, les appareils de piste et un agent IA. Après l'épreuve isolée, le logiciel prend en charge **la journée** (plusieurs épreuves, pistes et arbitres partagés), puis **l'événement** sur plusieurs jours. Il couvre les formules FFE et FIE, le Sabre Laser et, demain, l'escrime artistique.",
+  "themes": {
+    "architecture": "Architecture",
+    "multiposte": "Multi-poste",
+    "formules": "Formules",
+    "journee": "Journée",
+    "sabre-laser": "Sabre Laser",
+    "artistique": "Escrime artistique",
+    "impression": "Impression",
+    "accessibilite": "Accessibilité"
+  },
+  "kinds": {
+    "correctif": "Correctif",
+    "evolution": "Évolution",
+    "reglement": "Règlement"
+  },
+  "delivered": [
+    {
+      "version": "2.0.0",
+      "date": "20 novembre 2026",
+      "items": [
+        "Journée multi-épreuves : arbitres partagés, conflits, affichage public de la journée",
+        "Appareils de piste Cyrano",
+        "Mode Club, RGPD",
+        "Agent IA (serveur MCP)"
+      ]
+    },
+    {
+      "version": "3.0.0",
+      "date": "2 décembre 2026",
+      "items": [
+        "Formule unique pour toutes les armes, plusieurs tours, barrage",
+        "Épreuves par équipes dans la formule",
+        "Scission d'épreuve par catégorie d'âge",
+        "Mode client-serveur : postes clients, comptes assistant",
+        "Appareils OPP2, contrat d'API unique"
+      ]
+    }
+  ],
+  "workstreams": [
+    {
+      "emoji": "🏗️",
+      "title": "Moteur headless multi-clients",
+      "theme": "architecture",
+      "goal": "Toute la logique dans le moteur, une seule source de vérité : l'écran du DT n'est qu'un client parmi d'autres.",
+      "epic": 1978,
+      "project": 1,
+      "tickets": [
+        1878, 1964, 1978, 1979, 1980, 1981, 1982, 1988, 2008, 2033, 2045, 2100, 2117, 2134, 2151,
+        2159, 2175, 2197, 2291, 2431, 2432, 2456, 2457, 2460, 2600, 2601, 2602, 2603, 2617, 2635,
+        2683, 2689, 2720, 2721, 2725, 2726, 2727, 2751
+      ]
+    },
+    {
+      "emoji": "🧮",
+      "title": "Formules FFE / FIE",
+      "theme": "formules",
+      "goal": "Toutes les formules fédérales décrites dans un modèle unique, tirées et proposées automatiquement.",
+      "epic": 1948,
+      "project": 2,
+      "tickets": [
+        1936, 1948, 1957, 1958, 1964, 1965, 1966, 2013, 2350, 2351, 2353, 2355, 2356, 2357, 2362,
+        2366, 2369, 2371, 2663, 2664, 2665, 2666, 2667, 2673, 2677, 2684
+      ]
+    },
+    {
+      "emoji": "🗓️",
+      "title": "Gestion de la journée",
+      "theme": "journee",
+      "goal": "Piloter pistes, arbitres et planning de toutes les épreuves de la salle depuis un seul poste.",
+      "epic": 2496,
+      "project": 3,
+      "tickets": [
+        1958, 1965, 1966, 2427, 2428, 2456, 2460, 2473, 2474, 2487, 2496, 2497, 2498, 2499, 2533,
+        2534, 2535, 2699, 2700, 2701, 2702, 2703, 2704, 2705, 2706, 2707, 2712, 2714
+      ]
+    },
+    {
+      "emoji": "🎭",
+      "title": "Escrime artistique",
+      "theme": "artistique",
+      "goal": "Compétitions classiques FFE et sabre laser chorégraphié : notation, juges, classements.",
+      "epic": 2302,
+      "project": 4,
+      "tickets": [
+        2164, 2302, 2304, 2305, 2306, 2307, 2308, 2309, 2310, 2311, 2312, 2313, 2314, 2315, 2316,
+        2317
+      ]
+    }
+  ],
+  "horizons": [
+    {
+      "title": "Maintenant — 3.1",
+      "active": true,
+      "cards": [
+        {
+          "title": "Fiabiliser le mode client-serveur",
+          "theme": "multiposte",
+          "kind": "correctif",
+          "text": "Liste des épreuves à jour sur les clients, scores conservés, fonctions du poste exécutées sur le serveur, publication GREG / FTP depuis un client.",
+          "tickets": [2720, 2725, 2727, 2721]
+        },
+        {
+          "title": "Correctifs de la 3.0",
+          "theme": "impression",
+          "kind": "correctif",
+          "text": "Impression du tableau (matchs déjà saisis, matchs de placement) et mode entraînement.",
+          "tickets": [2492, 2493, 2559]
+        },
+        {
+          "title": "Poule dédoublée",
+          "theme": "journee",
+          "kind": "evolution",
+          "text": "Une poule tirée sur deux pistes à la fois : planning, arbitres et tablettes.",
+          "tickets": [2714]
+        },
+        {
+          "title": "Classements lisibles",
+          "theme": "formules",
+          "kind": "evolution",
+          "text": "Classement de clôture par cumul des tours, origine du calcul affichée à l'écran et dans les PDF.",
+          "tickets": [2735, 2737, 2740, 2746]
+        },
+        {
+          "title": "Feuille de poule arbitre épurée",
+          "theme": "impression",
+          "kind": "evolution",
+          "text": "En-tête, matrice et cases de touches lisibles, économie d'encre.",
+          "tickets": [2726]
+        }
+      ]
+    },
+    {
+      "title": "Ensuite",
+      "cards": [
+        {
+          "title": "Journée opérationnelle",
+          "theme": "journee",
+          "kind": "evolution",
+          "text": "Pointage unique et affectation sélective des arbitres, pistes physiques, saisie distante et QR communs à la journée, tableau de bord des arbitres et des pistes.",
+          "tickets": [2497, 2498, 2499, 2474]
+        },
+        {
+          "title": "Multi-poste complet",
+          "theme": "multiposte",
+          "kind": "evolution",
+          "text": "Rôles DT d'épreuve et DT général, QR « Rejoindre la salle », notifications partagées entre postes.",
+          "tickets": [2456, 2460, 2534]
+        },
+        {
+          "title": "Serveur sans écran empaqueté",
+          "theme": "architecture",
+          "kind": "evolution",
+          "text": "Image Docker et paquet Raspberry Pi pour faire tourner le poste serveur sans écran.",
+          "tickets": [2457]
+        },
+        {
+          "title": "Formules fédérales restantes",
+          "theme": "formules",
+          "kind": "evolution",
+          "text": "Fête des jeunes par équipes, épreuve nationale sur deux jours, tableau préparé avant la fin des poules.",
+          "tickets": [2355, 2356, 1966]
+        },
+        {
+          "title": "Export XML FIE 3.3 complet",
+          "theme": "formules",
+          "kind": "evolution",
+          "text": "Tous les tours, tableaux de classement, rôles d'arbitres, validation par le schéma officiel.",
+          "tickets": [1957, 2366]
+        },
+        {
+          "title": "Conformité Sabre Laser",
+          "theme": "sabre-laser",
+          "kind": "reglement",
+          "text": "Règlement ASL 2026-2027 et groupes de fautes du Livret 2.",
+          "tickets": [2370, 2209]
+        }
+      ]
+    },
+    {
+      "title": "Plus tard",
+      "cards": [
+        {
+          "title": "Escrime artistique",
+          "theme": "artistique",
+          "kind": "evolution",
+          "text": "Modèle de prestation, moteurs de notation, vues juges et assesseurs, classements, éditeur de chorégraphies.",
+          "tickets": [2302, 2164]
+        },
+        {
+          "title": "Événement sur plusieurs jours",
+          "theme": "journee",
+          "kind": "evolution",
+          "text": "Épreuve répartie sur deux journées, plan publié et convocations, export d'un week-end.",
+          "tickets": [2703, 2702, 2707]
+        },
+        {
+          "title": "Planificateur",
+          "theme": "journee",
+          "kind": "evolution",
+          "text": "Amélioration locale du plan de la journée, rejeu de journées réelles.",
+          "tickets": [2704, 2705]
+        },
+        {
+          "title": "Version web",
+          "theme": "architecture",
+          "kind": "evolution",
+          "text": "Logiciel complet dans le navigateur avec compte administrateur, droits fins par rôle.",
+          "tickets": [2578, 2526]
+        },
+        {
+          "title": "Appel médical",
+          "theme": "journee",
+          "kind": "evolution",
+          "text": "Bouton sur la tablette, notification aux postes, chrono de pause blessure.",
+          "tickets": [2535]
+        },
+        {
+          "title": "Accessibilité",
+          "theme": "accessibilite",
+          "kind": "evolution",
+          "text": "Affichage adapté aux daltoniens et aux déficiences visuelles.",
+          "tickets": [2472]
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "title": "Application mobile native",
+      "text": "Tablettes et téléphones passent par le navigateur : saisie distante, fonctionnement hors ligne."
+    },
+    {
+      "title": "Envoi direct aux systèmes de la FIE",
+      "text": "Aucune interface publique : les résultats sortent en XML FIE 3.3, transmis par la fédération."
+    }
+  ]
+}

@@ -420,6 +420,7 @@ const PoolViewComponent: React.FC<PoolViewProps> = (props: PoolViewProps) => {
               <PoolStripButton
                 poolNumber={pool.number}
                 strip={pool.strip}
+                strips={pool.strips}
                 stripRange={stripRange}
                 onChange={strip => onStripChange(pool.id, strip)}
               />
@@ -610,6 +611,7 @@ const PoolViewComponent: React.FC<PoolViewProps> = (props: PoolViewProps) => {
           poolNumber={pool.number}
           isMultiReferee={isMultiReferee}
           maxRefereesPerPool={maxRefereesPerPool}
+          strips={pool.strips}
           assignedReferee={assignedReferee}
           competitionReferees={competitionReferees}
           isLoadingReferees={isLoadingReferees}

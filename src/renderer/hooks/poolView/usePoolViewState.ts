@@ -19,6 +19,7 @@ import { readInputModes } from '../../components/settingsModal.helpers';
 import { useBpmClient } from '../../api/BpmClientContext';
 import { useRemoteApi } from '../../api/remoteApi';
 import { getPref, setPref, safeStorage } from '../../services/preferences';
+import { isSplitPool } from '../../../shared/domain/pools/splitPool';
 
 type Ctx = PoolViewProps;
 
@@ -63,7 +64,7 @@ export function usePoolViewState(ctx: Ctx) {
     cardScale = 1,
     onMatchArenaChange,
     onRefereeAssigned,
-    maxRefereesPerPool = 1,
+    maxRefereesPerPool: refereesSetting = 1,
     autoFillReferees,
     onAutoFillReferees,
     waveMatchIds,
@@ -72,6 +73,8 @@ export function usePoolViewState(ctx: Ctx) {
 
   const { t } = useTranslation();
   const { showToast, showUndoToast } = useToast();
+  // Poule dédoublée : un arbitre par piste, dans l'ordre des pistes (docs/adr/0074 §5)
+  const maxRefereesPerPool = isSplitPool(pool) ? pool.strips!.length : refereesSetting;
   // Paires de la vague en cours, repérées par tireurs (cellules de la matrice)
   const waveHighlightPairs = useMemo(() => {
     if (!waveMatchIds?.size) return undefined;

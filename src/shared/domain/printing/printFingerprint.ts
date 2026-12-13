@@ -51,9 +51,11 @@ export interface PoolSheetSource {
   }>;
   referees?: ReadonlyArray<{ id: string }>;
   strip?: number | null;
+  /** Poule dédoublée (docs/adr/0074) : ses pistes, imprimées en tête et pour chaque match */
+  strips?: ReadonlyArray<number> | null;
 }
 
-/** Empreinte d'une feuille de poule : composition, ordre des matchs, arbitres, piste */
+/** Empreinte d'une feuille de poule : composition, ordre des matchs, arbitres, piste (pistes d'une poule dédoublée) */
 export function poolSheetFingerprint(pool: PoolSheetSource): string {
   const bouts = [...pool.matches]
     .sort((a, b) => a.number - b.number)
@@ -66,6 +68,9 @@ export function poolSheetFingerprint(pool: PoolSheetSource): string {
     bouts.join(','),
     (pool.referees ?? []).map(r => r.id).join(','),
     pool.strip ?? '',
+    // Poule dédoublée : toutes ses pistes (docs/adr/0074 §7). Poule sur une piste : rien
+    // d'ajouté, l'empreinte des feuilles déjà imprimées reste la même
+    ...(pool.strips && pool.strips.length > 1 ? [`strips:${pool.strips.join(',')}`] : []),
   ]);
 }
 

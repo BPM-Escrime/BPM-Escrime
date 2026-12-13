@@ -29,6 +29,8 @@ type ToolbarProps = React.ComponentProps<typeof PoolsToolbar>;
 
 interface PoolsPhaseProps {
   poolRoundSelector: React.ReactNode;
+  /** Tour courant non tiré (appel d'un tour suivant) : annonce, ou tour impossible */
+  roundNotice?: React.ReactNode;
   /** Tour terminé consulté (lecture seule) ; null = tour courant */
   historyPools: Pool[] | null;
   pools: Pool[];
@@ -73,6 +75,7 @@ interface PoolsPhaseProps {
 
 const PoolsPhase: React.FC<PoolsPhaseProps> = ({
   poolRoundSelector,
+  roundNotice,
   historyPools,
   pools,
   weapon,
@@ -123,6 +126,7 @@ const PoolsPhase: React.FC<PoolsPhaseProps> = ({
   return (
     <div className="content">
       {poolRoundSelector}
+      {roundNotice}
       {historyPools ? (
         <div className="pools-phase-1">
           <Suspense fallback={null}>

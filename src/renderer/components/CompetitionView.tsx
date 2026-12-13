@@ -6,6 +6,7 @@
 import { BarragePanel } from './ties/BarragePanel';
 import { entrySeeds } from '../../shared/domain/tableau/tableauStage';
 import { closedStageView } from './competition/closedStageView';
+import PoolRoundBlockNotice from './competition/PoolRoundBlockNotice';
 import { engineDrawRequired } from '../../shared/domain/tableau/tableauDraw';
 import { formulaSegment } from '../../shared/domain/formula/formulaSteps';
 import { resultsRanking } from '../../shared/domain/ranking/resultsRanking';
@@ -15,6 +16,7 @@ import {
   tableauDrawOf,
   tableauPlacesUpToOf,
   poolBoutOrderOfRound,
+  stripsPerPoolOfRound,
   poolDistributionOfRound,
   rankingFiltersOf,
 } from '../../shared/domain/formula/formulaV2';
@@ -145,6 +147,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
     poolsLaunched,
     currentPoolRound,
     poolRoundSelector,
+    nextRoundBlock,
     viewedRoundAppel,
     viewedPoolRound,
     currentAppelFencers,
@@ -588,6 +591,9 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
             {t('pools.round_checkin_banner', { n: currentPoolRound })}
           </div>
         )}
+        {currentPhase === 'checkin' && nextRoundBlock && (
+          <PoolRoundBlockNotice round={currentPoolRound} block={nextRoundBlock} />
+        )}
         {currentPhase === 'checkin' && poolRoundSelector}
         {currentPhase === 'checkin' && viewedRoundAppel && (
           <FencerList
@@ -674,6 +680,8 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
               minFencersPerPool={minFencersPerPool}
               maxFencersPerPool={maxFencersPerPool}
               boutOrderMode={poolBoutOrderOfRound(competition.settings, currentPoolRound)}
+              // Poule dédoublée : pistes par poule de la formule (docs/adr/0074 §1)
+              stripsPerPool={stripsPerPoolOfRound(competition.settings, currentPoolRound)}
               // Répartition de la formule : « par niveau » pour l'entrée en équipes (docs/adr/0043)
               distribution={poolDistributionOfRound(competition.settings, currentPoolRound)}
               {...(isTeamEntry ? teamPoolPrepProps(teamLevels, t) : {})}
@@ -745,6 +753,18 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
         {currentPhase === 'pools' && (
           <PoolsPhase
             poolRoundSelector={poolRoundSelector}
+            roundNotice={
+              nextRoundBlock ? (
+                <PoolRoundBlockNotice round={currentPoolRound} block={nextRoundBlock} />
+              ) : currentPoolRound > 1 && pools.length === 0 && !poolsLaunched ? (
+                <div className="alert alert-info competition-view-1" role="status">
+                  {t('pools.round_not_drawn_banner', {
+                    n: currentPoolRound,
+                    prev: currentPoolRound - 1,
+                  })}
+                </div>
+              ) : null
+            }
             historyPools={historyPoolsToShow}
             pools={pools}
             weapon={competition.weapon}

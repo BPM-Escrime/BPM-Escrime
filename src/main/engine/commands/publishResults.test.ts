@@ -272,4 +272,25 @@ d('getCompetitionState : poules préparées par une version précédente', () =>
     expect(r.state.pools.map(p => p.id)).toEqual(['session-pool']);
     expect(r.preparedPools).toEqual([]);
   });
+
+  it('SM11 : tour 1 clos, tour 2 non tiré → pas les poules du tour 1 en base', async () => {
+    const fencer = db.getFencersByCompetition(competitionId)[0] as Fencer;
+    const phase = db.createPhase(competitionId, 'pool', 1, 'Poules');
+    const pool = db.createPool(phase.id, 1);
+    db.addFencerToPool(pool.id, fencer.id, 1);
+    // État laissé par closePoolRound : tour suivant, poules vides, tour 1 dans l'historique
+    db.saveSessionState(competitionId, {
+      currentPoolRound: 2,
+      pools: [],
+      poolHistory: [[{ id: pool.id, fencers: [{ id: fencer.id }] }]],
+      poolsLaunched: false,
+    });
+    const r = (await invoke(ctx, 'getCompetitionState', { competitionId })) as {
+      state: { currentPoolRound: number; pools: unknown[] };
+      preparedPools: unknown[];
+    };
+    expect(r.state.currentPoolRound).toBe(2);
+    expect(r.state.pools).toEqual([]);
+    expect(r.preparedPools).toEqual([]);
+  });
 });

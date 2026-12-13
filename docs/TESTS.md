@@ -38,7 +38,7 @@ Sécurité : `.github/workflows/codeql.yml` (CodeQL JS/TS, PR vers `dev` + hebdo
 
 Revue ADR : `.github/workflows/adr-review.yml` (lundi 6 h UTC, non bloquant) publie `scripts/adr-review-report.js` en commentaire de l'issue « Revue ADR hebdomadaire » (label `revue-adr`) : références du cliquet relevées, fichiers garde-fous modifiés, migrations et ADR citée, lignes apparues à vérifier (`eslint-disable`, `any`, écritures directes en base dans `src/main/remote` et `src/main/mcp`, canaux IPC, `window.electronAPI`).
 
-Site de documentation : `.github/workflows/docs-site.yml`, job `check` sur les PR qui touchent la doc (non requis par le ruleset). Échoue si un guide (pages `demarrer/` et `guides/` de `website/pages.mjs`) contient un numéro d'issue, une référence ADR, un chemin `src/` ou un build en dur (`npm run check:docs`, `scripts/check-docs.mjs` ; `-- --labels` liste aussi les textes en gras absents de l'interface, pour information), si une page publiée n'a pas d'adresse (`node website/prepare.mjs --strict`) ou si la construction Zensical stricte signale un lien ou une ancre cassé. Sur `dev` et `main`, le job `deploy` publie le site (mike).
+Site de documentation : `.github/workflows/docs-site.yml`, job `check` sur les PR qui touchent la doc (non requis par le ruleset). Échoue si un guide (pages `demarrer/` et `guides/` de `website/pages.mjs`) contient un numéro d'issue, une référence ADR, un chemin `src/` ou un build en dur (`npm run check:docs`, `scripts/check-docs.mjs` ; `-- --labels` liste aussi les textes en gras absents de l'interface, pour information), si `ROADMAP.md` n'a pas été régénéré depuis `website/roadmap.json` (`npm run check:roadmap`), si une page publiée n'a pas d'adresse (`node website/prepare.mjs --strict`) ou si la construction Zensical stricte signale un lien ou une ancre cassé. Sur `dev` et `main`, le job `deploy` relit l'avancement de la feuille de route sur GitHub (`npm run docs:roadmap`, aussi chaque jour) et publie le site (mike).
 
 Revue de code automatique : `.github/workflows/claude-code-review.yml` sur les PR.
 
@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 94 | 988 |
+| `src/shared/utils/` | 94 | 993 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 9 |
@@ -120,10 +120,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 33 | 325 |
-| `src/main/` | 222 | 2050 |
+| `src/main/` | 223 | 2064 |
 | `src/renderer/services/` | 13 | 58 |
-| `src/renderer/hooks/` | 60 | 326 |
-| `src/renderer/components/` | 199 | 1303 |
+| `src/renderer/hooks/` | 60 | 329 |
+| `src/renderer/components/` | 199 | 1307 |
 | E2E Playwright (`e2e/`) | 28 | 68 |
 | `src/remote/` | 68 | 523 |
 | `src/renderer/api/` | 10 | 47 |
@@ -134,12 +134,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 6 | 29 |
-| `src/shared/domain/` | 121 | 1590 |
+| `src/shared/domain/` | 124 | 1623 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **892** | **7546** |
+| **Total** | **896** | **7605** |
 
-Unitaires : 864 fichiers, 7478 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 868 fichiers, 7537 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1287,7 +1287,7 @@ Unitaires : 864 fichiers, 7478 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/poolPdf.test.ts</code> — 33 tests</summary>
+<summary><code>src/shared/utils/pdfExport/poolPdf.test.ts</code> — 36 tests</summary>
 
 - **generatePoolHTML – options export (#932)**
   - feuille vierge sans choix du modèle : tireur, matrice et signature seulement (#2726)
@@ -1332,6 +1332,10 @@ Unitaires : 864 fichiers, 7478 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - sans carton : pas de section
   - cartons P inscrits à part des cartons de faute
   - modèle personnalisé sans la section : cartons quand même imprimés
+- **generatePoolHTML – poule dédoublée (docs/adr/0074 §7)**
+  - un bloc par piste en tête, QR de chacune, piste de chaque match
+  - feuille papier sans saisie distante : « Pistes 4-5 » en tête, sans QR
+  - poule ordinaire : pas de piste par match
 
 </details>
 
@@ -1669,12 +1673,14 @@ Unitaires : 864 fichiers, 7478 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/poolStrips.test.ts</code> — 3 tests</summary>
+<summary><code>src/shared/utils/poolStrips.test.ts</code> — 4 tests</summary>
 
 - **computePoolStrips**
   - attribue les pistes dans l’ordre des poules
   - respecte les pistes imposées et saute les pistes prises
   - ignore les poules au-delà du nombre de pistes
+- **computePoolStrips – poule dédoublée (docs/adr/0074)**
+  - toutes ses pistes sont prises : la poule suivante prend la première libre après
 
 </details>
 
@@ -1737,7 +1743,7 @@ Unitaires : 864 fichiers, 7478 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/refereeStats.test.ts</code> — 11 tests</summary>
+<summary><code>src/shared/utils/refereeStats.test.ts</code> — 12 tests</summary>
 
 - **computeRefereeMatchStats**
   - compte matchs de poule terminés et en attente
@@ -1753,6 +1759,8 @@ Unitaires : 864 fichiers, 7478 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - assigne le principal aux matchs sans arbitre
   - remplace l'ancien principal mais conserve une assignation manuelle
   - retire l'ancien principal quand la poule n'a plus d'arbitre
+- **poolMatchesWithReferee – poule dédoublée (docs/adr/0074 §5)**
+  - repli sur l’arbitre de la série du match
 
 </details>
 
@@ -4342,6 +4350,26 @@ Unitaires : 864 fichiers, 7478 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - outil MCP split\_off\_group (écriture)
 - barrage ouvert devenu inutile effacé par l’extraction, barrage encore exigé gardé (docs/adr/0049, amendée le 2026-11-30)
 - épreuve extraite : reprend le réglage questExcludedKeepsPoints de l’origine (docs/adr/0052)
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/splitPool.test.ts</code> — 14 tests</summary>
+
+- composition « strips » : ordre en créneaux, piste de chaque match en session et en base
+- journal : PoolsGenerated porte « strips », rejoué à l’identique
+- refus : plus de ⌊n ÷ 2⌋ pistes, pistes en double, plus de 4 pistes
+- composition « refereeIds » : un arbitre par piste, au plus le nombre de pistes (ADR-0053 amendée)
+- tour en vagues : poule dédoublée refusée au tirage (docs/adr/0074 §1)
+- tirage du moteur : pistes par poule de la formule, consécutives, poule après poule
+- les matchs suivent leur série ; un autre nombre est refusé (« Repréparer »)
+- arbitres : un par piste, dans l’ordre des pistes ; plus que de pistes refusé
+- piste exigée ; arbitre de sa série ; même arbitre sur deux pistes refusé ; pas de trou
+- deux arbitres distincts, chacun sur sa piste
+- aperçu de la préparation (composition « strips », dryRun) : N créneaux, identique au résultat après le lancement (ADR-0053)
+- neutralité sur tous les tireurs de la poule, pas seulement ceux d’une piste
+- un seul arbitre : la première piste, avertissement pour l’autre
+- occupation des pistes 4 et 5 ; chaque arbitre sur sa piste
 
 </details>
 
@@ -7454,13 +7482,16 @@ Unitaires : 864 fichiers, 7478 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/usePoolStripChange.test.ts</code> — 4 tests</summary>
+<summary><code>src/renderer/hooks/usePoolStripChange.test.ts</code> — 6 tests</summary>
 
 - **usePoolStripChange**
   - piste envoyée à assignMatches ; écran non modifié par anticipation
   - piste retirée : null au moteur
   - refus du moteur : rien à l’écran
   - hors moteur (« local ») : écran seul
+- **usePoolStripChange – poule dédoublée (docs/adr/0074 §4)**
+  - même nombre de pistes, consécutives à partir de la piste choisie ; pas de retrait
+  - hors moteur : les matchs suivent leur série
 
 </details>
 
@@ -7476,9 +7507,10 @@ Unitaires : 864 fichiers, 7478 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/usePoolsLaunch.test.tsx</code> — 15 tests</summary>
+<summary><code>src/renderer/hooks/usePoolsLaunch.test.tsx</code> — 16 tests</summary>
 
 - **usePoolsLaunch**
+  - composition : poule dédoublée, ses pistes (docs/adr/0074 §1)
   - composition : identifiants, piste, ordre des matchs
   - composition : arbitres prévus (principal d’abord), sans clé quand la poule n’en a pas
   - generatePools avec la composition, remplacement admis
@@ -8138,7 +8170,7 @@ Unitaires : 864 fichiers, 7478 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/PoolPrepView.test.tsx</code> — 37 tests</summary>
+<summary><code>src/renderer/components/PoolPrepView.test.tsx</code> — 40 tests</summary>
 
 - **PoolPrepView (#1499)**
   - titres Min / Max séparés au-dessus des deux champs
@@ -8168,6 +8200,7 @@ Unitaires : 864 fichiers, 7478 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - conflit recalculé à la permutation d’un tireur entre poules (docs/adr/0053)
   - conflit de neutralité (club d’un tireur) : texte et icône
   - proposition du moteur en aperçu, appliquée par numéro de poule
+  - poule dédoublée : pistes envoyées, un arbitre par piste dans l’ordre (docs/adr/0074 §5)
   - les arbitres déjà choisis partent dans la composition de la proposition
   - les arbitres suivent le numéro de poule à un nouveau tirage
   - sans épreuve (hors moteur) : ni proposition ni choix
@@ -8184,6 +8217,9 @@ Unitaires : 864 fichiers, 7478 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - **PoolPrepView — réglages envoyés au lancement (docs/adr/0066)**
   - « Lancer » transmet nombre, tailles et critères ordonnés
   - repréparation : « Annuler la repréparation » revient à la vue figée
+- **PoolPrepView — poule dédoublée (docs/adr/0074 §1)**
+  - formule à 2 pistes : « Pistes 1-2 », pistes envoyées au lancement
+  - mode expert : nombre de pistes de la poule, retour à une piste
 
 </details>
 
@@ -9413,10 +9449,11 @@ Unitaires : 864 fichiers, 7478 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/formula/FormulaEditor.test.tsx</code> — 37 tests</summary>
+<summary><code>src/renderer/components/formula/FormulaEditor.test.tsx</code> — 38 tests</summary>
 
 - **FormulaEditor (formule v2)**
   - frise : appel, poules, tableau, classement ; pas de « + Classement »
+  - pistes par poule (poule dédoublée, docs/adr/0074 §1) : 1 retire le réglage, borné par la taille
   - simulation : effectif modifiable
   - « ＋ » insère un tour ; le tour 2 se règle seul (touches, répartition)
   - classement du tour 2 par cumul : réglé sur le tour 2, retiré par « tour seul » (#2735)
@@ -12474,6 +12511,21 @@ Unitaires : 864 fichiers, 7478 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/shared/domain/dayTimeline/splitPoolPlanning.test.ts</code> — 6 tests</summary>
+
+- **planificateur : poule dédoublée (docs/adr/0074 §6)**
+  - poule tirée sur 2 pistes : exactement 2 pistes consécutives, ⌈28 ÷ 2⌉ × durée unitaire
+  - avant le tirage : pistes par poule de la formule ; au plus ⌊n ÷ 2⌋
+  - à court d’arbitres : la poule garde ses pistes, alerte referees\_short
+- **faits de la journée : poule dédoublée**
+  - pistes lues sur la poule, passées au planificateur ; formule lue
+  - poule commencée : maintenant + ⌈restants ÷ pistes⌉ × durée unitaire, sur ses pistes
+- **heure prévue : le k-ième de sa série (ADR-0070 §1 amendée, ADR-0074 §6)**
+  - deux séries : rangs comptés par piste
+
+</details>
+
+<details>
 <summary><code>src/shared/domain/durations/matchDurations.test.ts</code> — 18 tests</summary>
 
 - **matchDurations (#1965)**
@@ -12849,6 +12901,21 @@ Unitaires : 864 fichiers, 7478 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - **tableau arrêté à N, tours après le tableau (ADR-0037, D2)**
   - déroulé : poules, tableau arrêté, poules des restants
   - partie en cours : avant la clôture, tours d’avant et tableau ; après, plus de tableau
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/formula/formulaStripsPerPool.test.ts</code> — 6 tests</summary>
+
+- **réglage stripsPerPool (docs/adr/0074 §1)**
+  - absent : 1 ; setPhase le règle ; lu par tour
+  - différence de formule : stripsPerPool suit
+  - 1 à 4 pistes, 2 tireurs par piste, pas en vagues
+- **S6 : pistes par poule d’un tour tiré verrouillées (ADR-0041 amendée le 2026-12-12)**
+  - tour tiré : changement refusé ; tour non tiré : libre
+- **modèle de formule à poules dédoublées (docs/adr/0074 §9)**
+  - enregistré et appliqué : stripsPerPool gardé
+  - vagues et poule dédoublée : modèle refusé
 
 </details>
 
@@ -13472,12 +13539,16 @@ Unitaires : 864 fichiers, 7478 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/pools/poolComposition.test.ts</code> — 3 tests</summary>
+<summary><code>src/shared/domain/pools/poolComposition.test.ts</code> — 6 tests</summary>
 
 - **composePools**
   - identifiants, piste, ordre des matchs et tour conservés
   - refus %# _(each)_
   - un tireur dans deux poules, identifiant répété : refus
+- **composePools : poule dédoublée (docs/adr/0074 §1)**
+  - « strips » : piste de chaque match en créneaux, première piste en strip
+  - refus invalid\_strips %# _(each)_
+  - une seule piste : poule ordinaire
 
 </details>
 
@@ -13581,6 +13652,34 @@ Unitaires : 864 fichiers, 7478 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/shared/domain/pools/splitPool.test.ts</code> — 17 tests</summary>
+
+- **pistes au plus (docs/adr/0074 §1)**
+  - ⌊n ÷ 2⌋, entre 1 et 4
+- **ordre en créneaux de N matchs sans tireur commun (docs/adr/0074 §2)**
+  - ${n} tireurs sur ${strips} piste(s) : chaque paire une fois, créneaux sans tireur commun
+  - poule de 8 sur 2 pistes (cas du CD44) : 14 créneaux disjoints, jamais 3 créneaux de suite
+  - repos : l’attente la plus longue d’un tireur reste bornée (8 sur 2, 12 sur 3)
+  - déterministe
+  - k-ième match sur strips\[k mod N\]
+- **poule tirée sur ses pistes**
+  - orderForStrips : matchs de la poule dans l’ordre des créneaux
+  - withPoolStrips : renumérote, piste de chaque match, première piste en strip
+  - withPoolStrips sur une piste : poule ordinaire, ordre inchangé, pas de piste par match
+  - restripPool : même ordre, chaque match suit sa série (docs/adr/0074 §4)
+- **arbitres par série (docs/adr/0074 §5)**
+  - chaque match prend l’arbitre de sa série
+  - un choix fait à la main sur un match reste ; l’ancien arbitre de la série est remplacé
+  - seriesRefereeOf : arbitre de la piste du match ; poule ordinaire : undefined
+- **pistes de la préparation (docs/adr/0074 §1)**
+  - formule à 2 pistes : pistes consécutives, poule après poule, après les pistes choisies
+  - pistes choisies par le DT ; une seule = poule ordinaire
+  - poule trop petite : une piste ; à partir de stripStart
+  - libellés
+
+</details>
+
+<details>
 <summary><code>src/shared/domain/pools/waves.test.ts</code> — 14 tests</summary>
 
 - **Tour en vagues (docs/adr/0043)**
@@ -13642,11 +13741,12 @@ Unitaires : 864 fichiers, 7478 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/printing/printing.test.ts</code> — 20 tests</summary>
+<summary><code>src/shared/domain/printing/printing.test.ts</code> — 21 tests</summary>
 
 - **empreinte de la feuille de poule**
   - stable pour une même poule, ordre de la liste des matchs indifférent
   - change quand la poule est rejouée (nouvel identifiant) ou modifiée
+  - poule dédoublée : ses pistes comptent, une poule sur une piste garde son empreinte (ADR-0074)
   - ignore les scores saisis après coup : la feuille imprimée reste à jour
   - ignore les aides au remplissage : le score maximum (cases de touches) est hors empreinte
   - piste imprimée : celle de la feuille quand elle diffère de la piste de la poule

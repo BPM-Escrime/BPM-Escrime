@@ -29,6 +29,8 @@ import { tableauQualificationOf } from '../../../shared/domain/formula/formulaV2
 import { useDirectEntries } from './useDirectEntries';
 import { useClosedBarrageOrder } from './useClosedBarrageOrder';
 import { cutPhaseKey } from '../../../shared/domain/formula/directEntries';
+import { poolRoundBlock } from '../../../shared/domain/pools/poolRoundFeasibility';
+import { poolRoundOpen } from '../../components/poolLaunchState';
 
 type Ctx = CompetitionViewProps &
   ReturnType<typeof useCompetitionCore> &
@@ -103,6 +105,9 @@ export function useCompetitionPhaseFlow(ctx: Ctx) {
     setFinalResults,
     groupTableaux,
     isLaserSabre,
+    getCheckedInFencers,
+    roundPoolSizeMin,
+    roundPoolSizeMax,
   } = ctx;
   const { showToast } = useToast();
 
@@ -295,15 +300,30 @@ export function useCompetitionPhaseFlow(ctx: Ctx) {
     viewedRoundPools ??
     (pools.length === 0 && poolHistory.length > 0 ? poolHistory[poolHistory.length - 1] : null);
 
-  // Sélecteur de tour (#1051) : visible dès qu'un tour est terminé
+  // Tour courant tiré ? Sinon (appel d'un tour suivant) il ne se montre pas comme joué
+  const roundOpen = poolRoundOpen({ pools, poolsLaunched });
+  // Sélecteur de tour (#1051) : visible dès qu'un tour est terminé. À l'appel, le tour courant
+  // est celui de l'appel ; à l'onglet Poules, un tour non tiré n'est pas sélectionnable
   const poolRoundSelector =
     poolRounds > 1 && poolHistory.length > 0 ? (
       <PoolRoundSelector
         currentPoolRound={currentPoolRound}
         viewedPoolRound={viewedPoolRound}
         onViewRound={setViewedPoolRound}
+        roundOpen={currentPhase === 'checkin' || roundOpen}
       />
     ) : null;
+
+  // Tour suivant non tiré et impossible : trop peu de tireurs pointés pour la taille de poule
+  // du tour (formule), même règle que les contrôles S3 / S4 (docs/adr/0041)
+  const checkedInCount = getCheckedInFencers().length;
+  const nextRoundBlock = useMemo(
+    () =>
+      currentPoolRound > 1 && !roundOpen
+        ? poolRoundBlock(checkedInCount, roundPoolSizeMin, roundPoolSizeMax)
+        : null,
+    [currentPoolRound, roundOpen, checkedInCount, roundPoolSizeMin, roundPoolSizeMax]
+  );
 
   const handlePoolStripChange = usePoolStripChange(pools, setPools, ctx.assignMatches);
 
@@ -375,6 +395,7 @@ export function useCompetitionPhaseFlow(ctx: Ctx) {
     matchAuditOptions,
     historyPoolsToShow,
     poolRoundSelector,
+    nextRoundBlock,
     handlePoolStripChange,
     renderPoolCard,
     poolsFrozen,
