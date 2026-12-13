@@ -68,6 +68,7 @@ la cohérence entre tablettes et PC.
 
 - Droit : gestion de l'épreuve (`competition:write`, choix 2), jamais sur le réseau
   ([ADR-0022](0022-fonctions-du-poste-contrat.md)).
+- Modifiable tant que le tableau d'élimination directe n'est pas tiré : refus `bracket_exists` sinon (même garde que les commandes de poule, [ADR-0066](0066-preparation-poules-figee-au-lancement.md)).
 - Erreur de catalogue si besoin ([ADR-0009](0009-codes-erreur.md)).
 - Outil MCP : non exposé dans ce lot (choix 4 ci-dessous).
 
