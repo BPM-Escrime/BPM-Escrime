@@ -55,3 +55,17 @@
 .bpm-gallery a:hover img {
   transform: scale(1.02);
 }
+
+/* Logos des structures partenaires (docs/partenaires, 100 px de haut). */
+.bpm-partners p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+}
+
+.bpm-partners img {
+  height: 4rem;
+  width: auto;
+}
