@@ -19,7 +19,7 @@ export type ProgressPhaseKind =
 
 export interface ProgressPhase {
   kind: ProgressPhaseKind;
-  /** Tour N des poules */
+  /** Tour N des poules ; appel : tour N ≥ 2 seulement (appel d'un tour suivant) */
   round?: number;
   /** Taille du tableau (T32, T16…) : premier tour du tableau principal */
   tableauSize?: number;
@@ -145,6 +145,10 @@ export function phaseOfCompetition(input: ProgressInput): ProgressPhase {
   switch (currentPhase) {
     case PHASE.checkin:
     case PHASE.poolprep:
+      // Appel d'un tour suivant : numéro du tour (ADR-0062, amendement du 2026-12-13)
+      return currentPoolRound > 1
+        ? { kind: 'check_in', round: currentPoolRound }
+        : { kind: 'check_in' };
     case TEAM_PHASE.checkin:
       return { kind: 'check_in' };
     case PHASE.pools:

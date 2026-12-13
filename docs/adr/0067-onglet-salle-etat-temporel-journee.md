@@ -78,12 +78,16 @@
 ### 4. Pastilles : rouge = blocage, gris = sans horaire (réponse 2)
 
 - `status` : `finished` (épreuve terminée), `blocked` (rouge), `unscheduled` (gris, « Sans
-  horaire » : aucune fin annoncée, pas de jugement). **Jamais de vert par défaut.** `late`
+  horaire » : aucune fin annoncée, pas de jugement). Épreuve terminée : phase « finished »,
+  tableau entièrement réglé, ou dernier tour de poules entièrement réglé d'une formule sans suite
+  (ni tableau, ni quête, ni scission ; fin de la formule lue dans la formule v2, sinon dans les
+  réglages effectifs). _(Amendé le 2026-12-13, voir « Amendements ».)_ **Jamais de vert par défaut.** `late`
   (orange, fin estimée − fin annoncée ≥ seuil) est réservé au plan publié (#2702) : non produit ici.
 - Rouge quand au moins un signal dure depuis le seuil :
   - `phase_settled` : tous les matchs de la phase en cours sont réglés, la phase suivante n'est pas
     lancée ; durée comptée depuis la dernière activité de l'épreuve (dernier événement du journal
-    ou dernière écriture de l'état de session, la plus récente) ;
+    ou dernière écriture de l'état de session, la plus récente). Jamais quand la formule n'a pas
+    de phase suivante (dernier tour de poules sans suite) _(amendé le 2026-12-13)_ ;
   - `strip_idle` (saisie distante) : une piste de la journée est libre alors qu'elle peut recevoir
     du travail en attente de l'épreuve (propositions de `getDayStripBoard`) ;
   - `match_waiting` (saisie distante) : un match est chargé sur une piste de l'épreuve (statut
@@ -147,6 +151,17 @@
   `eventLog.getLastEventAt` et `getSessionUpdatedAt` ; arènes par le port `dayStrips.arenas`.
 - Écran : `src/features/dayRoom/` (vue, relecture 5 s), `useDayRoomTab` (onglet, détachement),
   `DetachedDayApp` (fenêtre détachée), `DayAlertSettingsSection` (Paramètres → Salles).
+
+## Amendements
+
+- **2026-12-13, §4 — formule sans tableau** (validé par le mainteneur le 2026-12-13, avant le
+  code) : une épreuve à deux tours de poules sans tableau (FM9 de la journée CD44 n°2) restait
+  « Bloquée — Phase terminée, suite non lancée » une fois son dernier tour joué, faute de phase
+  suivante : le moteur ne passe en Résultats qu'à la fin d'un tableau. Le dernier tour de poules
+  réglé d'une formule sans suite vaut désormais épreuve terminée (`isCompetitionDone`,
+  `formulaEndOf`), et `phase_settled` n'est plus produit quand rien ne suit (`blockSignals`,
+  `isLastPhaseSettled`). Les barrages (phase « placement ») gardent le signal : leur suite se
+  décide à l'écran.
 
 ## Réponses du mainteneur (2026-12-11, avant le code)
 

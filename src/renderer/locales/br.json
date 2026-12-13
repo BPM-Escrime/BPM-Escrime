@@ -2484,6 +2484,7 @@
     "progress_not_started": "Ne'z eus bet loc'h ebet",
     "progress_finished": "Echu",
     "progress_pools_round": "Strollad, tro {{n}}",
+    "progress_checkin_round": "Enrollañ, tro {{n}}",
     "progress_tableau_size": "Tablezh T{{n}}",
     "progress_count": "{{entered}} / {{total}} stlennadeg",
     "progress_bar_aria": "{{phase}} : {{entered}} stlennadeg enrollet ouzh {{total}}",

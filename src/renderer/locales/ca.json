@@ -2484,6 +2484,7 @@
     "progress_not_started": "No iniciada",
     "progress_finished": "Acabada",
     "progress_pools_round": "Graelles, ronda {{n}}",
+    "progress_checkin_round": "Registre, ronda {{n}}",
     "progress_tableau_size": "Quadre T{{n}}",
     "progress_count": "{{entered}} / {{total}} combats",
     "progress_bar_aria": "{{phase}}: {{entered}} combats registrats de {{total}}",

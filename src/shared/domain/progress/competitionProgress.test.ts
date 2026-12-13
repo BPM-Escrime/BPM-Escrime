@@ -142,6 +142,22 @@ describe('competitionProgressOf — phases fixes', () => {
     expect(competitionProgressOf(base({ currentPhase: 1 })).phase).toEqual({ kind: 'check_in' });
   });
 
+  it('appel d’un tour suivant : numéro du tour (amendement du 2026-12-13)', () => {
+    const round2 = { currentPoolRound: 2 };
+    expect(competitionProgressOf(base({ currentPhase: 0, ...round2 })).phase).toEqual({
+      kind: 'check_in',
+      round: 2,
+    });
+    expect(competitionProgressOf(base({ currentPhase: 1, ...round2 })).phase).toEqual({
+      kind: 'check_in',
+      round: 2,
+    });
+    // Équipes : pas de tours de poules individuels
+    expect(competitionProgressOf(base({ currentPhase: 10, ...round2 })).phase).toEqual({
+      kind: 'check_in',
+    });
+  });
+
   it('terminée une fois le classement final édité (phase 6)', () => {
     expect(competitionProgressOf(base({ currentPhase: 6 }))).toEqual({
       phase: { kind: 'finished' },

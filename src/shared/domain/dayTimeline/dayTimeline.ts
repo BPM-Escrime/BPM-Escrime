@@ -467,15 +467,66 @@ export function isTableauDone(
   return phase.kind === 'tableau' && total !== null && total > 0 && (entered ?? 0) >= total;
 }
 
-/** Épreuve terminée pour la salle : phase finie, ou tableau entièrement réglé */
-export function isCompetitionDone(progress: {
+/** Fin de la formule vue par la salle : tours de poules prévus, et une suite après eux ou non */
+export interface FormulaEnd {
+  poolRounds: number;
+  /** Tableau, quête ou scission après les poules */
+  afterPools: boolean;
+}
+
+/** Réglages lus pour la fin de la formule : formule v2 si elle est enregistrée, sinon réglages plats */
+export interface FormulaEndSettings {
+  poolRounds?: number;
+  hasDirectElimination?: boolean;
+  questEnabled?: boolean;
+  formula?: { version?: number; phases?: ReadonlyArray<{ kind: string }> } | null;
+}
+
+/** Fin de la formule ; sans réglage : un tour de poules puis un tableau */
+export function formulaEndOf(settings: FormulaEndSettings | undefined): FormulaEnd {
+  const phases = settings?.formula?.version === 2 ? settings.formula.phases : undefined;
+  if (phases && phases.length > 0) {
+    return {
+      poolRounds: Math.max(1, phases.filter(p => p.kind === 'pool').length),
+      afterPools: phases.some(p => p.kind !== 'pool'),
+    };
+  }
+  return {
+    poolRounds: Math.max(1, settings?.poolRounds ?? 1),
+    afterPools: settings?.hasDirectElimination !== false || settings?.questEnabled === true,
+  };
+}
+
+type ProgressLike = {
   phase: ProgressPhase;
   matchesEntered: number | null;
   matchesTotal: number | null;
-}): boolean {
+};
+
+/**
+ * Dernier tour de poules d'une formule sans suite, entièrement réglé : plus rien à lancer
+ * (ADR-0067 §4, amendement du 2026-12-13)
+ */
+export function isLastPhaseSettled(progress: ProgressLike, end: FormulaEnd | undefined): boolean {
+  const { phase } = progress;
+  return (
+    !!end &&
+    !end.afterPools &&
+    phase.kind === 'pools' &&
+    (phase.round ?? 1) >= end.poolRounds &&
+    isPhaseSettled(phase, progress.matchesEntered, progress.matchesTotal)
+  );
+}
+
+/**
+ * Épreuve terminée pour la salle : phase finie, tableau entièrement réglé, ou dernier tour de
+ * poules réglé d'une formule sans tableau (ADR-0067 §4, amendement du 2026-12-13)
+ */
+export function isCompetitionDone(progress: ProgressLike, end?: FormulaEnd): boolean {
   return (
     progress.phase.kind === 'finished' ||
-    isTableauDone(progress.phase, progress.matchesEntered, progress.matchesTotal)
+    isTableauDone(progress.phase, progress.matchesEntered, progress.matchesTotal) ||
+    isLastPhaseSettled(progress, end)
   );
 }
 
@@ -511,15 +562,19 @@ export interface SignalInput {
   idleStrips: Array<{ strip: number; since: number }>;
   /** Matchs chargés sans touche, depuis leur première observation */
   waitingMatches: Array<{ strip: number; since: number }>;
+  /** Fin de la formule : pas de « suite non lancée » quand rien ne suit */
+  formulaEnd?: FormulaEnd;
 }
 
-/** Signaux de blocage qui durent depuis le seuil (ADR-0067 §4) */
+/** Signaux de blocage qui durent depuis le seuil (ADR-0067 §4) ; pas de suite à lancer : pas de
+ * `phase_settled` (amendement du 2026-12-13) */
 export function blockSignals(input: SignalInput, now: number, thresholdMs: number): BlockSignal[] {
   const out: BlockSignal[] = [];
   const old = (since: number) => now - since >= thresholdMs;
   if (
     input.lastActivityAt !== null &&
     isPhaseSettled(input.phase, input.matchesEntered, input.matchesTotal) &&
+    !isLastPhaseSettled(input, input.formulaEnd) &&
     old(input.lastActivityAt)
   ) {
     out.push({ kind: 'phase_settled', since: input.lastActivityAt });
