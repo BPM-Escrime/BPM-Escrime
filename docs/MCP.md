@@ -708,7 +708,7 @@ Aucun argument.
 
 ### `export_results` — Exporter les résultats
 
-*écriture, idempotent.* Écrit les résultats dans un fichier d’un dossier accessible à l’agent : xml (BPM - Escrime / FFE), fff (classement FFE), csv (classement après poules), html ou pdf (classement final). « overwrite: true » pour remplacer un fichier existant.
+*écriture, idempotent.* Écrit les résultats dans un fichier d’un dossier accessible à l’agent : xml (BPM - Escrime / FFE), fff (classement FFE), csv (classement après poules), html ou pdf (classement final). Classement final : tableau terminé, ou, formule sans tableau, dernier tour de poules entièrement saisi. « overwrite: true » pour remplacer un fichier existant.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|

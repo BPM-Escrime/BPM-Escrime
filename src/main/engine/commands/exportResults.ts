@@ -23,6 +23,12 @@ import { effectiveSettings, isLaser, resultsData } from './sport';
 import { rankingOrigin } from '../../../shared/domain/ranking/rankingOrigin';
 import { formulaOf } from '../../../shared/domain/formula/formulaV2';
 import { resolveOutputPath, writeOutputFile } from './files';
+import { competitionState } from './competitionState';
+import { progressInputOf } from './competitionProgress';
+import { readSession } from './sessionView';
+import { competitionProgressOf } from '../../../shared/domain/progress/competitionProgress';
+import { formulaEndOf, isLastPhaseSettled } from '../../../shared/domain/dayTimeline/dayTimeline';
+import { resolveCompetitionSettings } from '../../../shared/utils/customFormulaSettings';
 
 export type ResultsFormat = 'xml' | 'fff' | 'csv' | 'html' | 'pdf';
 
@@ -136,6 +142,23 @@ export function teamResultsXml(ctx: CommandContext, competition: Competition): s
   );
 }
 
+/**
+ * Formule sans suite (ni tableau, ni quête, ni scission) dont le dernier tour de poules est
+ * entièrement réglé : le classement final est celui des poules, comme à l'écran (même règle que
+ * l'onglet Salle, ADR-0067 §4, amendement du 2026-12-13)
+ */
+function poolsOnlyFormulaDone(ctx: CommandContext, competition: Competition): boolean {
+  const state = competitionState(
+    readSession(ctx, competition.id),
+    competition,
+    teamsState(ctx, competition)
+  );
+  return isLastPhaseSettled(
+    competitionProgressOf(progressInputOf(state)),
+    formulaEndOf(resolveCompetitionSettings(competition.weapon, competition.settings))
+  );
+}
+
 /** XML des résultats de l'épreuve (export, GREG, FTP) : individuel ou par équipes (#2719) */
 export function competitionResultsXml(ctx: CommandContext, competitionId: string): string {
   const data = resultsData(ctx, competitionId);
@@ -158,10 +181,11 @@ export async function exportResults(
   const competition = data.competition as Competition;
   const needFinal =
     options.format === 'fff' || options.format === 'html' || options.format === 'pdf';
-  if (needFinal && data.finalResults.length === 0) {
+  // Classement final : tableau terminé, ou dernier tour de poules réglé d'une formule sans tableau
+  if (needFinal && data.finalResults.length === 0 && !poolsOnlyFormulaDone(ctx, competition)) {
     throw new CommandError(
       'no_final_results',
-      'Classement final indisponible : tableau non terminé'
+      'Classement final indisponible : tableau ou dernier tour de poules non terminé'
     );
   }
   if (options.format === 'csv' && data.overallRanking.length === 0) {
