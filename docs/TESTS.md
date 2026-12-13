@@ -120,10 +120,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 33 | 325 |
-| `src/main/` | 215 | 2007 |
+| `src/main/` | 215 | 2008 |
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 59 | 320 |
-| `src/renderer/components/` | 197 | 1283 |
+| `src/renderer/components/` | 197 | 1284 |
 | E2E Playwright (`e2e/`) | 28 | 68 |
 | `src/remote/` | 68 | 523 |
 | `src/renderer/api/` | 10 | 47 |
@@ -134,12 +134,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 6 | 28 |
-| `src/shared/domain/` | 120 | 1558 |
+| `src/shared/domain/` | 120 | 1562 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **879** | **7410** |
+| **Total** | **879** | **7416** |
 
-Unitaires : 851 fichiers, 7342 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 851 fichiers, 7348 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3660,11 +3660,12 @@ Unitaires : 851 fichiers, 7342 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/dayTimeline.test.ts</code> — 15 tests</summary>
+<summary><code>src/main/engine/commands/dayTimeline.test.ts</code> — 16 tests</summary>
 
 - journée inconnue : event\_day\_not\_found
 - épreuve à venir : horaire annoncé, fin estimée, pastille grise
 - poules réglées sans suite depuis le seuil : rouge « phase finie non enchaînée »
+- formule sans tableau : dernier tour réglé = terminée, pas de « suite non lancée »
 - dernière activité : événement du journal plus récent que la session
 - planificateur : arbitres de la journée par arme et réservations des pistes lus
 - planificateur : durées de référence du poste lues
@@ -7622,12 +7623,13 @@ Unitaires : 851 fichiers, 7342 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/CompetitionProgressLine.test.tsx</code> — 3 tests</summary>
+<summary><code>src/renderer/components/CompetitionProgressLine.test.tsx</code> — 4 tests</summary>
 
 - **CompetitionProgressLine**
   - rien tant que l’avancement n’est pas lu
   - poules : tour, matchs saisis / total et barre annoncée
   - phase sans matchs décomptés : pas de barre
+  - appel : numéro du tour à partir du tour 2
 
 </details>
 
@@ -12194,7 +12196,7 @@ Unitaires : 851 fichiers, 7342 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/dayTimeline/dayTimeline.test.ts</code> — 47 tests</summary>
+<summary><code>src/shared/domain/dayTimeline/dayTimeline.test.ts</code> — 50 tests</summary>
 
 - **dayTimeline : fin estimée (planificateur recalé, ADR-0067 §3)**
   - épreuve à venir : fin après maintenant, poules puis tableau
@@ -12212,6 +12214,7 @@ Unitaires : 851 fichiers, 7342 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - taille de poule de la formule absente : défaut 7
 - **dayTimeline : pastille (ADR-0067 §4)**
   - phase réglée non enchaînée depuis le seuil : rouge
+  - dernier tour réglé d’une formule sans suite : pas de « suite non lancée »
   - phase réglée depuis moins que le seuil, ou pas réglée : rien
   - piste libre et match chargé sans touche : depuis leur première observation
   - phase réglée : poules et barrages ; le tableau réglé termine l’épreuve
@@ -12226,6 +12229,8 @@ Unitaires : 851 fichiers, 7342 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - faits des poules : taille, matchs réglés (fini ou tireur retiré), piste
   - faits du tableau : par tour, petite finale comptée avec la finale, exemptions hors compte
   - épreuve terminée : phase finie ou tableau entièrement réglé
+  - formule sans tableau : dernier tour de poules réglé = épreuve terminée (amendement du 2026-12-13)
+  - fin de la formule : formule v2 prioritaire, sinon réglages plats
   - formule : un tour de poules et un tableau par défaut, 5 et 15 touches, poules de 7
   - arbitres par arme : un arbitre compté une fois par arme
   - dernière activité : la plus récente du journal et de la session
@@ -13471,7 +13476,7 @@ Unitaires : 851 fichiers, 7342 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/progress/competitionProgress.test.ts</code> — 18 tests</summary>
+<summary><code>src/shared/domain/progress/competitionProgress.test.ts</code> — 19 tests</summary>
 
 - **competitionProgressOf — épreuve jamais ouverte**
   - sans état : non commencée, pas de compte
@@ -13489,6 +13494,7 @@ Unitaires : 851 fichiers, 7342 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - exempt du premier tour exclu du décompte
 - **competitionProgressOf — phases fixes**
   - pointage et préparation des poules : check\_in, sans compte
+  - appel d’un tour suivant : numéro du tour (amendement du 2026-12-13)
   - terminée une fois le classement final édité (phase 6)
 - **competitionProgressOf — cas complémentaires (ADR-0062)**
   - phase tableau sans tableau tiré : pas de taille, pas de compte
