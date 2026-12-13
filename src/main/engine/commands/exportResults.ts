@@ -28,8 +28,8 @@ import { generateResultsHTML } from '../../../shared/utils/pdfExport/resultsPdf'
 import {
   fullCompetitionBookItems,
   fullCompetitionBookTitle,
-} from '../../../shared/utils/pdfExport/fullCompetitionPdf';
-import { assembleBookHTML } from '../../../shared/utils/pdfExport/bookPdf';
+} from '../../../shared/utils/pdfExport/fullCompetitionBook';
+import { assembleBookHTML } from '../../../shared/utils/pdfExport/bookAssembly';
 import type { TableauMatchForPDF } from '../../../shared/utils/pdfExport/tableauPdf';
 import { poolRankingOrigin } from '../../../shared/domain/ranking/rankingOrigin';
 import { epreuveTagOf } from '../../../shared/utils/epreuveTag';
