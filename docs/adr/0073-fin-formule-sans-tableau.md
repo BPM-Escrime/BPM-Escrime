@@ -47,7 +47,7 @@
 - Lecteurs directs de `session_state` hors `competitionState` : la liste de l'ADR-0017 (résultats publics `remote/routes/resultsRoutes.ts`, `refereeResolver`, `matchCoords`) est à revoir au code. Ceux qui jugent la fin de l'épreuve doivent passer par `competitionState`.
 - Écran : lecteurs de la phase relue autres que l'onglet (`setRankingValidated`, verrous) à vérifier au code. La phase `results` déverrouille déjà le classement validé.
 - Tests : règle de fin (domaine) ; `competitionState` déduit `results` puis revient à `pools` après effacement d'un score ; avancement `finished` ; `tabToRestore` (poules → classement sur une épreuve terminée) ; export d'une formule sans tableau.
-- À l'acceptation, amender sur place l'ADR-0017 §4 (« poules tirées, tableau généré, tableau terminé ») pour ajouter « dernier tour réglé d'une formule sans suite ».
+- L'ADR-0017 §4 est amendée sur place dans la même PR (2026-12-13) : la phase déduite compte aussi le dernier tour réglé d'une formule sans suite.
 - Dette restante, hors de cette ADR : la fin d'un tableau écrit encore `currentPhase = results` (`sport.ts`, `withdrawal.ts`, `rebuild.ts`) au lieu de la déduire.
 
 ## Alternatives écartées
