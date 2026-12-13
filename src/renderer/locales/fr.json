@@ -5096,6 +5096,7 @@
     "server_only": "Fonction réservée au poste serveur : à faire depuis le poste qui héberge l’épreuve"
   },
   "apiError": {
+    "bracket_exists": "Tableau déjà tiré : poules figées",
     "pool_not_signed": "Aucune signature sur cette feuille de poule",
     "pool_not_found": "Poule introuvable",
     "invalid_credentials": "Identifiant ou mot de passe incorrect",

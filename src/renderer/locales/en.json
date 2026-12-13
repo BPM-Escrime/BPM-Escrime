@@ -5096,6 +5096,7 @@
     "server_only": "Server station only: do this from the station that hosts the competition"
   },
   "apiError": {
+    "bracket_exists": "Bracket already drawn: pools frozen",
     "pool_not_signed": "No signature on this pool sheet",
     "pool_not_found": "Pool not found",
     "invalid_credentials": "Incorrect login or password",

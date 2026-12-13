@@ -5096,6 +5096,7 @@
     "server_only": "僅限伺服器工作站：請在存放該比賽的工作站上進行"
   },
   "apiError": {
+    "bracket_exists": "淘汰賽已抽籤：小組已鎖定",
     "pool_not_signed": "此記錄表沒有簽名",
     "pool_not_found": "找不到小組",
     "invalid_credentials": "登入名稱或密碼錯誤",

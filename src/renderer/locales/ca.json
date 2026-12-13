@@ -5096,6 +5096,7 @@
     "server_only": "Funció reservada al lloc servidor: feu-ho des del lloc que allotja la competició"
   },
   "apiError": {
+    "bracket_exists": "Quadre ja sorteig: poules bloquejades",
     "pool_not_signed": "No hi ha cap signatura en aquesta fulla",
     "pool_not_found": "Poule no trobada",
     "invalid_credentials": "Usuari o contrasenya incorrectes",

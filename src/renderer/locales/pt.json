@@ -5096,6 +5096,7 @@
     "server_only": "Função reservada ao posto servidor: faça-o a partir do posto que aloja a prova"
   },
   "apiError": {
+    "bracket_exists": "Quadro já sorteado: poules bloqueadas",
     "pool_not_signed": "Não há nenhuma assinatura nesta folha",
     "pool_not_found": "Poule não encontrada",
     "invalid_credentials": "Utilizador ou palavra-passe incorretos",

@@ -5096,6 +5096,7 @@
     "server_only": "Arc’hwel miret evit ar post servijer : grit an dra-se eus ar post a zalc’h ar genstrivadeg"
   },
   "apiError": {
+    "bracket_exists": "Tavolenn dija tennet: poulioù prennet",
     "pool_not_signed": "Ket eus sinadur ebet war al follenn-mañ",
     "pool_not_found": "Poulenn ne vez ket kavet",
     "invalid_credentials": "Anv-implijer pe ger-tremen faos",

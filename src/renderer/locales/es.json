@@ -5096,6 +5096,7 @@
     "server_only": "Función reservada al puesto servidor: hágalo desde el puesto que aloja la competición"
   },
   "apiError": {
+    "bracket_exists": "Tablero ya sorteado: poules bloqueadas",
     "pool_not_signed": "No hay ninguna firma en esta hoja",
     "pool_not_found": "Poule no encontrada",
     "invalid_credentials": "Usuario o contraseña incorrectos",
