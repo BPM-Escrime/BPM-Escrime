@@ -3433,7 +3433,8 @@
 <li>Comparez avec les feuilles papier si vous en avez gardé : le score de la finale et celui de la petite finale en priorité.</li>
 <li>Lisez l'encadré <strong>Origine du classement</strong> sous la liste. Il dit, d'après la formule, comment chaque groupe de places est calculé : le tableau (match pour la 3e place, 3es ex aequo ou toutes les places tirées), puis les éliminés en poules, tour par tour, sur le tour seul ou sur le cumul des tours. Le même texte est imprimé dans le PDF du classement final.</li>
 </ol>
-<p>Si la formule de l'épreuve propose des filtres (catégorie, sexe, niveau), une barre <strong>Filtres du classement</strong> apparaît au-dessus de la liste. Un classement filtré est renuméroté à partir de 1. C'est un simple affichage : l'affichage, l'impression, le CSV et le PDF classement suivent le filtre, mais le XML et le fichier <code>.fff</code> contiennent toujours le classement complet.</p>
+<p>Si la formule de l'épreuve propose des filtres (catégorie, sexe, niveau), une barre <strong>Filtres du classement</strong> apparaît au-dessus de la liste. Sur une épreuve mixte, le filtre <strong>sexe</strong> est toujours proposé. Un classement filtré est renuméroté à partir de 1. L'affichage, l'impression, le CSV et le PDF classement suivent le filtre ; le XML et <strong>Résultats FFF (.fff)</strong> contiennent toujours le classement complet.</p>
+<p>Filtre actif, <strong>Exporter ▾</strong> propose en plus <strong>Résultats FFF (.fff) — critères</strong> (par exemple « Féminin ») : le fichier <code>.fff</code> du classement filtré, à déposer vous-même sur l'extranet. Son en-tête porte le sexe et la catégorie retenus ; le nom du fichier se termine par les critères. Entrée grisée si aucun tireur ne passe le filtre.</p>
 <p><strong>Une erreur de score ?</strong></p>
 <ol>
 <li>Ouvrez l'onglet <strong>Tableau</strong>. Il est en lecture seule (« Tableau en lecture seule : résultats finaux générés »).</li>
@@ -3473,6 +3474,11 @@
 <td><strong>Résultats FFF (.fff)</strong></td>
 <td><code>resultats_&lt;titre&gt;.fff</code></td>
 <td>Autre fichier de résultats pour la fédération</td>
+</tr>
+<tr>
+<td><strong>Résultats FFF (.fff) — critères</strong></td>
+<td><code>resultats_&lt;titre&gt;_&lt;critères&gt;.fff</code></td>
+<td>Classement filtré (par exemple Dames d'une épreuve mixte), filtre actif seulement</td>
 </tr>
 <tr>
 <td><strong>PDF classement</strong></td>
