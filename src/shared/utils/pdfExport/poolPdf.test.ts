@@ -458,6 +458,13 @@ describe('generatePoolHTML – poule dédoublée (docs/adr/0074 §7)', () => {
     expect(html).toContain('<span class="match-strip">Piste 5</span>');
   });
 
+  it('feuille papier sans saisie distante : « Pistes 4-5 » en tête, sans QR', () => {
+    const html = generatePoolHTML(split(), { stripNumber: 4 });
+    expect(html).toContain('<div class="pool-info-big pool-info-strip">Pistes 4-5</div>');
+    expect(html).not.toContain('alt="QR"');
+    expect(html).toContain('<span class="match-strip">Piste 5</span>');
+  });
+
   it('poule ordinaire : pas de piste par match', () => {
     expect(generatePoolHTML(makePool(), { stripNumber: 3 })).not.toContain(
       '<span class="match-strip">'
