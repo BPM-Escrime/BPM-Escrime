@@ -8,7 +8,7 @@ import type { PdfTemplate } from '../../types/pdfTemplate.types';
 import { savePDF, printHTML, buildCssOverrides, pdfLang, pdfT } from './core';
 import { TableauMatchForPDF, getTableauRoundName } from './tableauPdf';
 import { getActiveLocale } from '../localeFormat';
-import { extractBodyContent, extractStyleContent } from './bookPdf';
+import { extractBodyContent, extractStyleContent } from './bookAssembly';
 import { pdfFileName } from './fileNames';
 
 // ─── Export Arbre (Bracket Tree) ─────────────────────────────────────────────

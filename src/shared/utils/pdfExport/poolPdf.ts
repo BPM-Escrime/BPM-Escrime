@@ -27,7 +27,7 @@ import {
 } from './core';
 import { POOL_SHEET_CSS } from './poolPdfStyles';
 import { getActiveLocale } from '../localeFormat';
-import { extractBodyContent, extractStyleContent } from './bookPdf';
+import { extractBodyContent, extractStyleContent } from './bookAssembly';
 import { escHtml } from './bookToc';
 
 export interface PoolExportOptions {

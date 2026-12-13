@@ -120,7 +120,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 33 | 325 |
-| `src/main/` | 218 | 2023 |
+| `src/main/` | 220 | 2034 |
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 59 | 320 |
 | `src/renderer/components/` | 199 | 1294 |
@@ -137,9 +137,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 121 | 1588 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **886** | **7495** |
+| **Total** | **888** | **7506** |
 
-Unitaires : 858 fichiers, 7427 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 860 fichiers, 7438 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3803,6 +3803,15 @@ Unitaires : 858 fichiers, 7427 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/engine/commands/exportResultsBook.test.ts</code> — 3 tests</summary>
+
+- deux tours joués : appel et poules par tour, classement provisoire et final
+- tour suivant jamais tiré : ni feuille d’appel ni poule en double
+- refuse le filtre du classement, et sans rendu PDF
+
+</details>
+
+<details>
 <summary><code>src/main/engine/commands/exportResultsPoolsOnly.test.ts</code> — 6 tests</summary>
 
 - deux tours de poules : refusé avant la fin du dernier tour, puis fff et html
@@ -5111,11 +5120,13 @@ Unitaires : 858 fichiers, 7427 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/pdfPageCount.test.ts</code> — 2 tests</summary>
+<summary><code>src/main/pdfPageCount.test.ts</code> — 3 tests</summary>
 
 - **countPdfPages**
   - compte les pages et ignore /Pages
   - 0 si aucun objet page
+- **registerCountPagesHandler**
+  - enregistre file:countHtmlPages et compte les pages du rendu
 
 </details>
 
@@ -5259,6 +5270,20 @@ Unitaires : 858 fichiers, 7427 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - Photon en panne → Géoplateforme
   - hors ligne → unavailable, rien de gardé
   - en-têtes valides pour fetch (ASCII) : sinon tout appel échoue, « pas de connexion »
+
+</details>
+
+<details>
+<summary><code>src/main/platformImports.test.ts</code> — 7 tests</summary>
+
+- **src/shared/platform : réservé à l’interface (ADR-0030)**
+  - src/main ne l’importe pas
+  - src/shared/domain ne l’importe pas
+  - les modules purs du dossier PDF lus par le moteur ne l’importent pas
+  - imports indirects : src/main n’atteint la plateforme que par pdfExport/core.ts
+  - imports indirects : src/shared/domain n’atteint pas la plateforme
+  - src/main n’appelle ni savePDF ni printHTML
+  - le contrôle reconnaît un import de la plateforme
 
 </details>
 
