@@ -1,6 +1,6 @@
 # ADR-0072 — Correction d'une feuille de poule signée par tous : déverrouillage explicite au poste
 
-- **Statut** : Proposée (amendement à rédiger avec le mainteneur, aucun code avant validation)
+- **Statut** : Acceptée (2026-12-13, variante B retenue par le mainteneur ; droit et questions ouvertes tranchés ci-dessous, PR #2742)
 - **Date** : 2026-12-13
 - **Tickets** : (à créer, cas de Colmar : point marqué en mort subite impossible à rajouter)
 
@@ -30,7 +30,7 @@
 Un déverrouillage explicite, réservé au poste PC avec le droit de gestion de l'épreuve, permet
 de corriger une poule signée. Deux variantes, à trancher par le mainteneur.
 
-### Variante A — levée d'affichage seule
+### Variante A — levée d'affichage seule (non retenue)
 
 - Une commande `unlockPoolSheet` (verbe + objet, [ADR-0008](0008-nommage-contrat.md)) lève le
   verrou **sur le PC** pour une poule donnée. Les signatures restent en place.
@@ -46,7 +46,7 @@ de corriger une poule signée. Deux variantes, à trancher par le mainteneur.
 
 Coût : faible. Ne règle pas le cas où la feuille signée ne correspond plus au résultat.
 
-### Variante B — effacement des signatures
+### Variante B — effacement des signatures (retenue)
 
 - Une commande `resetPoolSignatures` efface les signatures de la poule (table des signatures,
   migration **non** requise : suppression de lignes hors journal, à confirmer).
@@ -78,8 +78,9 @@ la cohérence entre tablettes et PC.
   Cette ADR ne le change pas (un contrôle moteur sur `recordScore` serait une décision séparée).
 - Aucun code avant validation du mainteneur (variante retenue, `CLAUDE.md`).
 
-## Questions ouvertes
+## Choix retenus (2026-12-13)
 
-1. Variante A ou B ?
-2. Droit requis : `station:admin` ou gestion de l'épreuve ?
-3. Faut-il un contrôle moteur sur `recordScore` après signature (décision séparée) ?
+1. **Variante B** retenue par le mainteneur : effacement des signatures.
+2. Droit : `station:admin` (défaut, aligné sur les autres commandes de poste). À confirmer.
+3. Pas de contrôle moteur sur `recordScore` dans cette ADR : décision séparée, non prise.
+4. Outil MCP : non exposé dans un premier temps (écriture sur autorisation seulement).
