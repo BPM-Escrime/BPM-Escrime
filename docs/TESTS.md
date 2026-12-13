@@ -120,7 +120,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 33 | 325 |
-| `src/main/` | 215 | 2005 |
+| `src/main/` | 215 | 2007 |
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 59 | 320 |
 | `src/renderer/components/` | 197 | 1283 |
@@ -137,9 +137,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 120 | 1558 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **879** | **7408** |
+| **Total** | **879** | **7410** |
 
-Unitaires : 851 fichiers, 7340 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 851 fichiers, 7342 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3857,7 +3857,7 @@ Unitaires : 851 fichiers, 7340 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/multiRound.test.ts</code> — 19 tests</summary>
+<summary><code>src/main/engine/commands/multiRound.test.ts</code> — 21 tests</summary>
 
 - tour clos : la préparation figée du tour s’efface (docs/adr/0066)
 - tour 2 : tireurs pointés, serpentin sur la place au tour 1, réglages du tour 2
@@ -3870,6 +3870,8 @@ Unitaires : 851 fichiers, 7340 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - 3e tour « previous\_round » (défaut) : serpentin sur le tour 2 seul
 - cumul : classement général et entrée au tableau sur tous les tours, éliminés du tour 1 derrière
 - défaut : classement du tour 2 seul (comportement actuel)
+- réglage changé dans la formule, tour 2 joué : classement général recalculé (#2737)
+- autre réglage de la formule : classement de la session inchangé (#2737)
 - classement final (export) : éliminés des poules dans l’ordre du cumul
 - rejeu (rebuildCompetitionState) : score faussé hors commande, classement cumulé recalculé
 - scission par rang après un tour 2 classé par cumul : les premiers du cumul
