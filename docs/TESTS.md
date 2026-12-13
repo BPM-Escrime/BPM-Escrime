@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 93 | 979 |
+| `src/shared/utils/` | 93 | 981 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 9 |
@@ -123,7 +123,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 216 | 2014 |
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 59 | 320 |
-| `src/renderer/components/` | 198 | 1287 |
+| `src/renderer/components/` | 199 | 1292 |
 | E2E Playwright (`e2e/`) | 28 | 68 |
 | `src/remote/` | 68 | 523 |
 | `src/renderer/api/` | 10 | 47 |
@@ -134,12 +134,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 6 | 29 |
-| `src/shared/domain/` | 121 | 1581 |
+| `src/shared/domain/` | 121 | 1588 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **883** | **7469** |
+| **Total** | **884** | **7483** |
 
-Unitaires : 855 fichiers, 7401 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 856 fichiers, 7415 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1213,7 +1213,7 @@ Unitaires : 855 fichiers, 7401 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/fullCompetitionPdf.test.ts</code> — 6 tests</summary>
+<summary><code>src/shared/utils/pdfExport/fullCompetitionPdf.test.ts</code> — 7 tests</summary>
 
 - **exportPoolsAndTableauxNoSignaturePDF – modèles (#1712)**
   - les feuilles de poule gardent leur contenu avec le modèle poule
@@ -1224,6 +1224,7 @@ Unitaires : 855 fichiers, 7401 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - poule : titre personnalisé d’un modèle « classement » ignoré
 - **exportFullCompetitionPDF – coins OCR (#1712)**
   - pas de cadre OCR fixe répété sur toutes les pages du dossier
+  - classement provisoire : origine du classement général imprimée (#2746)
 
 </details>
 
@@ -1320,12 +1321,13 @@ Unitaires : 855 fichiers, 7401 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/printHtml.test.ts</code> — 5 tests</summary>
+<summary><code>src/shared/utils/pdfExport/printHtml.test.ts</code> — 6 tests</summary>
 
 - **impression via la boîte intégrée (#1214)**
   - printHTML transmet le HTML à file.printHtml
   - printHTML : annulation = pas d’erreur, échec = erreur
   - classement intermédiaire : imprime le HTML du classement
+  - classement général : origine tirée de la formule imprimée (#2746)
   - résultats finaux : imprime le HTML des résultats
   - rapières : imprime le tableau de classement
 
@@ -8078,7 +8080,7 @@ Unitaires : 855 fichiers, 7401 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/PoolRankingView.test.tsx</code> — 3 tests</summary>
+<summary><code>src/renderer/components/PoolRankingView.test.tsx</code> — 5 tests</summary>
 
 - **PoolRankingView – exclusions (#1440)**
   - carton noir → rang « - » + icône ; exclusion simple → DNF
@@ -8086,6 +8088,9 @@ Unitaires : 855 fichiers, 7401 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - un seul signe : +18, +0, -21 (rejeu des Titans, « ++18 » affiché)
 - **PoolRankingView – « Recalculer » sur tous les tours (#2735)**
   - classement général fourni par computeRanking (cumul, éliminés des tours précédents)
+- **PoolRankingView – origine du classement (#2746)**
+  - encadré sous le tableau et origine transmise à l’impression
+  - classement initial (sans poules) : ni encadré ni origine imprimée
 
 </details>
 
@@ -9129,6 +9134,16 @@ Unitaires : 855 fichiers, 7401 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - CompetitionView transmet les réglages de l’épreuve à la section (ADR-0052)
 - **QuestSection : suivi des impressions transmis au Tour Quest (docs/adr/0064)**
   - printTracking passé tel quel
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/competition/RankingPhase.test.tsx</code> — 3 tests</summary>
+
+- **RankingPhase – origine du classement général (#2746)**
+  - tour courant (currentPoolRound) : clôture du tour sur le cumul, puis éliminés du tour 1
+  - tour terminé consulté : sa clôture seule
+  - épreuve sans formule enregistrée : formule décodée des réglages (formulaOf)
 
 </details>
 
@@ -13662,7 +13677,7 @@ Unitaires : 855 fichiers, 7401 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/ranking/rankingOrigin.test.ts</code> — 17 tests</summary>
+<summary><code>src/shared/domain/ranking/rankingOrigin.test.ts</code> — 24 tests</summary>
 
 - **rankingOrigin**
   - sans formule : aucune ligne
@@ -13682,6 +13697,14 @@ Unitaires : 855 fichiers, 7401 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - compétition couplée (branches restées, ADR-0039) : tableau des branches, chacune classée à part
   - répartition du tour suivant par cumul (\`seeding\`) : classement de clôture du tour seul (ADR-0036)
   - cumul avec entrées directes (ADR-0048) : signalé ; sans cumul, rien
+- **poolRankingOrigin : classement général des poules (#2746)**
+  - sans formule ou sans tour de poules : aucune ligne
+  - un tour : classement des poules, sans tableau ni exclus
+  - défaut : tous les tours ; clôture du dernier (cumul), puis éliminés des tours d’avant
+  - tour courant : limité aux tours joués ; un tour qui qualifie tout le monde donne les places
+  - tour terminé consulté : sa clôture seule ; Sabre Laser : critères Quest
+  - cumul avec entrées directes (ADR-0048) : signalé comme au classement final
+  - effectif cible de la phase suivante (ADR-0048) : le tour « tous » élimine quand même
 
 </details>
 
