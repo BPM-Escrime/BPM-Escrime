@@ -309,7 +309,8 @@ export const useExport = ({
         logo,
         poolTemplate,
         competition.title,
-        buildStripQrs(roundPools, remote)
+        buildStripQrs(roundPools, remote),
+        currentPoolRound
       );
     },
     [competition.title, poolTemplate]

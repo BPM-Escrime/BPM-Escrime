@@ -208,6 +208,8 @@ Les colonnes :
 
 À l'épée, au fleuret et au sabre, le classement se fait d'abord au ratio V/M, puis à l'indice, puis au nombre de touches données. Le bouton **Critères de classement** affiche l'ordre appliqué, y compris pour les ex aequo. Le Sabre Laser a son propre barème (voir [PROCEDURE_SABRE_LASER.md](PROCEDURE_SABRE_LASER.md)).
 
+L'encadré **Origine du classement**, sous le tableau, dit d'après la formule comment le classement est calculé : la clôture du dernier tour joué, sur le tour seul ou sur le cumul des tours, puis les éliminés des tours d'avant. Il est aussi imprimé dans le PDF du classement.
+
 Les boutons au-dessus du tableau :
 
 - **Recalculer** : refait le calcul à partir des scores.

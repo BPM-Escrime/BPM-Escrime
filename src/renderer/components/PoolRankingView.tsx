@@ -46,6 +46,8 @@ import { genderLabel } from './common/GenderLabel';
 import { isBlackCardExcluded as isBlackCardFencer } from '../../shared/domain/fencers/fencerStatus';
 import { exportFileName } from '../../shared/utils/fileNames';
 import { fileLabel } from '../../shared/utils/pdfExport/fileLabels';
+import type { RankingOriginLine } from '../../shared/domain/ranking/rankingOrigin';
+import RankingOriginNote from './results/RankingOriginNote';
 
 interface PoolRankingViewProps {
   pools: Pool[];
@@ -79,10 +81,13 @@ interface PoolRankingViewProps {
   tableauActionInNav?: boolean;
   /** Titre de l'épreuve, dans le nom des fichiers exportés (#2635) */
   competitionTitle?: string;
+  /** Origine du classement tirée de la formule (#2746) : encadré, PDF et impression */
+  origin?: readonly RankingOriginLine[];
 }
 
 const PoolRankingView: React.FC<PoolRankingViewProps> = ({
   competitionTitle,
+  origin,
   pools,
   weapon,
   ranking: externalRanking,
@@ -271,6 +276,7 @@ const PoolRankingView: React.FC<PoolRankingViewProps> = ({
       logo,
       rankingTemplate,
       nameLabels,
+      isInitialRanking ? undefined : origin,
     ] as const;
   };
 
@@ -803,6 +809,7 @@ const PoolRankingView: React.FC<PoolRankingViewProps> = ({
           </tbody>
         </table>
       </div>
+      {!isInitialRanking && origin && <RankingOriginNote lines={origin} />}
 
       {/* Actions */}
       <div className="pool-ranking-view-4">

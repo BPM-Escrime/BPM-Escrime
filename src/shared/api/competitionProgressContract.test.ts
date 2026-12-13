@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { contract } from './contract';
+import { CompetitionSchema } from './competitionSchema';
 
 describe('listCompetitionProgress', () => {
   it('requête avec la permission competition:read et un outil MCP', () => {
@@ -11,5 +12,30 @@ describe('listCompetitionProgress', () => {
     expect(op.kind).toBe('query');
     expect(op.permission).toBe('competition:read');
     expect(op.mcp).toEqual({ name: 'list_competition_progress', title: 'Avancement des épreuves' });
+  });
+
+  it('listCompetitions et CompetitionSchema ne changent pas : aucun champ d’avancement (ADR-0062 §1)', () => {
+    expect(contract.listCompetitions.output.element).toBe(CompetitionSchema);
+    expect(Object.keys(CompetitionSchema.shape).sort()).toEqual(
+      [
+        'id',
+        'title',
+        'shortTitle',
+        'date',
+        'location',
+        'organizer',
+        'weapon',
+        'gender',
+        'category',
+        'championship',
+        'color',
+        'isTeamEvent',
+        'status',
+        'fencerCount',
+        'settings',
+        'createdAt',
+        'updatedAt',
+      ].sort()
+    );
   });
 });

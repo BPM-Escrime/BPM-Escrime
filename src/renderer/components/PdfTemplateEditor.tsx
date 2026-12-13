@@ -15,6 +15,7 @@ import {
   PDF_COLUMN_WIDTH_MAX,
   PDF_COLUMN_WIDTH_MIN,
   PDF_REQUIRED_COLUMNS,
+  PDF_WIDTHLESS_COLUMNS,
 } from '../../shared/types/pdfTemplate.types';
 import { Button } from './common/Button';
 import { exportFileName } from '../../shared/utils/fileNames';
@@ -131,7 +132,10 @@ const OrderList: React.FC<OrderListProps> = ({ items, label, onChange, locked, w
             >
               {label(el.id)}
             </span>
-            {withWidth && (
+            {withWidth && PDF_WIDTHLESS_COLUMNS.has(el.id) && (
+              <span className="pdf-template-editor-width-none" aria-hidden="true" />
+            )}
+            {withWidth && !PDF_WIDTHLESS_COLUMNS.has(el.id) && (
               <input
                 type="number"
                 inputMode="numeric"

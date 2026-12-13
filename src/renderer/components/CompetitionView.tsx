@@ -810,6 +810,8 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
             <RankingPhase
               poolRoundSelector={poolRoundSelector}
               viewedPoolRound={viewedPoolRound}
+              currentPoolRound={currentPoolRound}
+              formulaSource={competition}
               viewedRoundPools={viewedRoundPools}
               computeRoundRanking={computeRoundRanking}
               computeOverallRankingAllRounds={computeOverallRankingAllRounds}
