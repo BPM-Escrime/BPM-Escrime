@@ -120,7 +120,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 33 | 325 |
-| `src/main/` | 217 | 2022 |
+| `src/main/` | 218 | 2023 |
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 59 | 320 |
 | `src/renderer/components/` | 199 | 1294 |
@@ -135,11 +135,11 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 6 | 29 |
 | `src/shared/domain/` | 121 | 1588 |
-| `src/shared/platform/` | 3 | 32 |
+| `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **885** | **7493** |
+| **Total** | **886** | **7495** |
 
-Unitaires : 857 fichiers, 7425 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 858 fichiers, 7427 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -5259,6 +5259,14 @@ Unitaires : 857 fichiers, 7425 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - Photon en panne → Géoplateforme
   - hors ligne → unavailable, rien de gardé
   - en-têtes valides pour fetch (ASCII) : sinon tout appel échoue, « pas de connexion »
+
+</details>
+
+<details>
+<summary><code>src/main/preload.menu.test.ts</code> — 1 test</summary>
+
+- **préload : abonnements du menu natif (ADR-0030)**
+  - plus d’onMenuAddReferee (amendement du 2026-12-13), les autres restent
 
 </details>
 
@@ -14764,7 +14772,7 @@ Unitaires : 857 fichiers, 7425 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/platform/desktop.test.ts</code> — 20 tests</summary>
+<summary><code>src/shared/platform/desktop.test.ts</code> — 21 tests</summary>
 
 - **ElectronDesktop**
   - chaque méthode appelle la bonne fonction du préload
@@ -14782,6 +14790,7 @@ Unitaires : 857 fichiers, 7425 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - fakeDesktop : une méthode se remplace, le reste garde sa valeur par défaut
 - **ElectronDesktop : menu, fichiers, fenêtre, langue (lot 3b)**
   - onMenu : chaque action reçoit sa charge utile typée
+  - menu : plus d'action addReferee (ADR-0030, amendement du 2026-12-13)
   - désabonnement : retire son écouteur seulement
   - fichiers ouverts : épreuves fusionnées, archive chiffrée (nom + contenu)
   - onAutosave : réussite et échec, un seul désabonnement pour les deux
