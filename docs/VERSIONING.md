@@ -83,6 +83,8 @@ claude/… , feature/…  ──PR──▶  dev  ──PR (promotion)──▶ 
    ```
    Committer `version.json`, `package.json`, `package-lock.json` (PR vers `dev`).
    *Au plus tard* juste avant la promotion.
+   Revoir la feuille de route : cartes de `website/roadmap.json` (horizons, version livrée,
+   date `updated`), puis `npm run docs:roadmap -- --sync-projects` et committer `ROADMAP.md`.
 3. Tester la pré-release `vX.Y.Z-dev.N`.
 4. Promouvoir : PR `dev` → `main` (merge par le mainteneur uniquement).
 5. La CI `main` publie `vX.Y.Z` en *Latest*, puis pousse sur `dev`

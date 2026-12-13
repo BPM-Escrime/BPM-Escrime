@@ -44,6 +44,8 @@
     "docs:i18n": "node scripts/generate-i18n-doc.js",
     "docs:socket": "node scripts/generate-socket-doc.js",
     "docs:mcp": "node scripts/generate-mcp-doc.js",
+    "docs:roadmap": "node scripts/generate-roadmap.mjs",
+    "check:roadmap": "node scripts/generate-roadmap.mjs --check",
     "i18n:export": "node scripts/i18n-csv.js export",
     "i18n:import": "node scripts/i18n-csv.js import",
     "pretest:e2e": "npm run build",

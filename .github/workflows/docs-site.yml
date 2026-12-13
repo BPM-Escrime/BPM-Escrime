@@ -16,6 +16,7 @@ on:
       - 'website/**'
       - 'resources/icons/**'
       - 'version.json'
+      - 'scripts/generate-roadmap.mjs'
       - '.github/workflows/docs-site.yml'
   pull_request:
     paths:
@@ -26,7 +27,11 @@ on:
       - 'resources/icons/**'
       - 'version.json'
       - 'scripts/check-docs.mjs'
+      - 'scripts/generate-roadmap.mjs'
       - '.github/workflows/docs-site.yml'
+  # Chaque jour : avancement de la feuille de route relu sur GitHub (branche par défaut, dev)
+  schedule:
+    - cron: '17 5 * * *'
   workflow_dispatch:
 
 permissions:
@@ -59,6 +64,9 @@ jobs:
       - name: Guides conformes (npm run check:docs)
         run: node scripts/check-docs.mjs
 
+      - name: Feuille de route régénérée depuis website/roadmap.json (npm run check:roadmap)
+        run: node scripts/generate-roadmap.mjs --check
+
       - name: Préparer les sources (toutes les pages ont une adresse)
         run: node website/prepare.mjs "${GITHUB_HEAD_REF}" --strict
 
@@ -71,6 +79,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write # push de gh-pages
+      issues: read # avancement de la feuille de route
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -84,6 +93,12 @@ jobs:
         run: |
           pip install zensical==0.1.1
           pip install git+https://github.com/squidfunk/mike.git@2d4ad799442f4592db8ad53b179bfb33db8c69ac
+
+      # Avancement relu sur GitHub, sans commit. En cas d'échec, ROADMAP.md du dépôt est publié.
+      - name: Feuille de route à jour
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/generate-roadmap.mjs || echo "::warning::Feuille de route non régénérée, version du dépôt publiée"
 
       - name: Préparer les sources
         run: node website/prepare.mjs "${GITHUB_REF_NAME}"
