@@ -101,4 +101,11 @@ describe('createMenu (#1341)', () => {
     next.click();
     expect(send).toHaveBeenCalledWith('menu:next-phase');
   });
+
+  it('Compétition : pas d’entrée « Ajouter un arbitre » (jamais branchée sur l’écran)', () => {
+    build();
+    const items = template.flatMap(m => (Array.isArray(m.submenu) ? m.submenu : []));
+    expect(items.some((i: any) => i.label === 'Ajouter un arbitre')).toBe(false);
+    expect(items.some((i: any) => i.label === 'Ajouter un tireur')).toBe(true);
+  });
 });
