@@ -20,6 +20,21 @@ export const rankingOriginTitle = (tr: OriginTranslator = frenchOrigin): string 
   tr('ranking_origin_title', 'Origine du classement');
 
 function poolsText(l: Extract<RankingOriginLine, { kind: 'pools' }>, tr: OriginTranslator) {
+  const text = poolsSentence(l, tr);
+  // Entrées directes dans un tour cumulé : l'entrant ne cumule que ses tours (ADR-0036, ADR-0048)
+  return l.directEntries
+    ? tr(
+        'ranking_origin_direct_entries',
+        '{{text}} ; un tireur entré directement ne cumule que les tours qu’il a joués',
+        { text }
+      )
+    : text;
+}
+
+function poolsSentence(
+  l: Extract<RankingOriginLine, { kind: 'pools' }>,
+  tr: OriginTranslator
+): string {
   const criteria =
     l.criteria === 'quest'
       ? tr('ranking_origin_criteria_quest', 'points Quest, indice, touches données')

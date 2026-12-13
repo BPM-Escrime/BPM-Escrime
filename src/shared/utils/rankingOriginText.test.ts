@@ -38,6 +38,15 @@ const ALL: RankingOriginLine[] = [
   { kind: 'pools', round: 2, rounds: 2, cumulative: true, places: true, criteria: 'standard' },
   { kind: 'pools', round: 2, rounds: 3, cumulative: false, places: false, criteria: 'standard' },
   { kind: 'pools', round: 2, rounds: 3, cumulative: true, places: false, criteria: 'standard' },
+  {
+    kind: 'pools',
+    round: 3,
+    rounds: 3,
+    cumulative: true,
+    places: true,
+    criteria: 'standard',
+    directEntries: true,
+  },
   { kind: 'split' },
   { kind: 'excluded' },
 ];
@@ -53,6 +62,9 @@ describe('rankingOriginTexts', () => {
     const [cumul] = rankingOriginTexts([ALL[11]]);
     expect(cumul).toBe(
       'Éliminés au tour 2 de poules : classement sur le cumul des tours 1 à 2 (victoires / matchs, indice, touches données)'
+    );
+    expect(rankingOriginTexts([ALL[12]])[0]).toBe(
+      'Classement sur le cumul des tours 1 à 3 de poules (victoires / matchs, indice, touches données) ; un tireur entré directement ne cumule que les tours qu’il a joués'
     );
     expect(rankingOriginTexts([ALL[3]])).toEqual([
       "Tableau d'élimination directe, places tirées jusqu'à la 16e",

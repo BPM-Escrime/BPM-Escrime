@@ -37,6 +37,11 @@ export type RankingOriginLine =
       cumulative: boolean;
       places: boolean;
       criteria: PoolCriteria;
+      /**
+       * Cumul avec des entrées directes dans un tour 2 à `round` (ADR-0048) : un entrant ne
+       * cumule que les tours qu'il a joués (ADR-0036)
+       */
+      directEntries?: true;
     }
   /** Scission (ADR-0039) : chaque groupe est classé à part */
   | { kind: 'split' }
@@ -105,14 +110,22 @@ export function rankingOrigin({
       const current = step.round + 1;
       // Un tour qui qualifie tout le monde n'élimine personne
       if (placed && !eliminates(p)) continue;
+      // Classement de clôture du tour (`ranking`) ; la répartition du tour suivant (`seeding`)
+      // ne le change pas. Au premier tour, le cumul est sans effet (ADR-0036)
+      const cumulative = current > 1 && p.ranking === 'cumulative';
+      const entered =
+        cumulative &&
+        Array.from({ length: step.round }, (_, i) => i + 1).some(
+          r => (phaseSettings(formula, { kind: 'pool', round: r }).entries?.length ?? 0) > 0
+        );
       lines.push({
         kind: 'pools',
         round: current,
         rounds,
-        // Au premier tour, le cumul est sans effet (ADR-0036)
-        cumulative: current > 1 && p.ranking === 'cumulative',
+        cumulative,
         places: !placed,
         criteria,
+        ...(entered ? { directEntries: true as const } : {}),
       });
       placed = true;
     } else {

@@ -1418,7 +1418,8 @@
     "ranking_origin_criteria_standard": "Siege / Gefechte, Index, gegebene Treffer",
     "ranking_origin_criteria_quest": "Quest-Punkte, Index, gegebene Treffer",
     "ranking_origin_split": "Geteilter Wettbewerb: jede Gruppe wird getrennt gereiht",
-    "ranking_origin_excluded": "Ausgeschlossene (auch Schwarze Karte): am Ende der Rangliste, ohne Platz"
+    "ranking_origin_excluded": "Ausgeschlossene (auch Schwarze Karte): am Ende der Rangliste, ohne Platz",
+    "ranking_origin_direct_entries": "{{text}}; ein direkt eingestiegener Fechter zählt nur die selbst gefochtenen Runden"
   },
   "rsm": {
     "strip_plan": "Bahnplan",

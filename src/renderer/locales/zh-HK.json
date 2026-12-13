@@ -1418,7 +1418,8 @@
     "ranking_origin_criteria_standard": "勝場 / 場數、指數、得分",
     "ranking_origin_criteria_quest": "Quest 分數、指數、得分",
     "ranking_origin_split": "分拆賽事：每組分開排名",
-    "ranking_origin_excluded": "被取消資格者（包括黑牌）：列於排名末尾，不設名次"
+    "ranking_origin_excluded": "被取消資格者（包括黑牌）：列於排名末尾，不設名次",
+    "ranking_origin_direct_entries": "{{text}}；直接晉級的劍手只累計其實際參與的輪次"
   },
   "rsm": {
     "strip_plan": "劍道圖",

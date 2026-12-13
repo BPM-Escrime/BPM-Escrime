@@ -1418,7 +1418,8 @@
     "ranking_origin_criteria_standard": "victoires / matchs, indice, touches données",
     "ranking_origin_criteria_quest": "points Quest, indice, touches données",
     "ranking_origin_split": "Épreuve scindée : chaque groupe est classé à part",
-    "ranking_origin_excluded": "Exclus (carton noir compris) : au bas du classement, sans rang"
+    "ranking_origin_excluded": "Exclus (carton noir compris) : au bas du classement, sans rang",
+    "ranking_origin_direct_entries": "{{text}} ; un tireur entré directement ne cumule que les tours qu’il a joués"
   },
   "rsm": {
     "strip_plan": "Plan des pistes",

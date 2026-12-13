@@ -1418,7 +1418,8 @@
     "ranking_origin_criteria_standard": "vittorie / assalti, indice, stoccate date",
     "ranking_origin_criteria_quest": "punti Quest, indice, stoccate date",
     "ranking_origin_split": "Gara divisa: ogni gruppo è classificato a parte",
-    "ranking_origin_excluded": "Esclusi (cartellino nero compreso): in fondo alla classifica, senza posto"
+    "ranking_origin_excluded": "Esclusi (cartellino nero compreso): in fondo alla classifica, senza posto",
+    "ranking_origin_direct_entries": "{{text}}; uno schermidore entrato direttamente cumula solo i turni disputati"
   },
   "rsm": {
     "strip_plan": "Piano delle pedane",

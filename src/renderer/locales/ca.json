@@ -1418,7 +1418,8 @@
     "ranking_origin_criteria_standard": "victòries / combats, índex, tocs donats",
     "ranking_origin_criteria_quest": "punts Quest, índex, tocs donats",
     "ranking_origin_split": "Competició dividida: cada grup es classifica per separat",
-    "ranking_origin_excluded": "Exclosos (targeta negra inclosa): al final de la classificació, sense lloc"
+    "ranking_origin_excluded": "Exclosos (targeta negra inclosa): al final de la classificació, sense lloc",
+    "ranking_origin_direct_entries": "{{text}}; un tirador que va entrar directament només acumula les voltes que ha disputat"
   },
   "rsm": {
     "strip_plan": "Pla de pistes",

@@ -196,4 +196,21 @@ describe('rankingOrigin', () => {
       { kind: 'split' },
     ]);
   });
+
+  it('répartition du tour suivant par cumul (`seeding`) : classement de clôture du tour seul (ADR-0036)', () => {
+    const lines = origin(formula(pool(), pool({ seeding: 'cumulative' }), tableau()));
+    expect(lines.filter(l => l.kind === 'pools')).toEqual([
+      { kind: 'pools', round: 2, rounds: 2, cumulative: false, places: false, ...standard },
+      { kind: 'pools', round: 1, rounds: 2, cumulative: false, places: false, ...standard },
+    ]);
+  });
+
+  it('cumul avec entrées directes (ADR-0048) : signalé ; sans cumul, rien', () => {
+    const entries = [{ from: 'initial', ranks: { from: 1, to: 4 } }];
+    const cumul = origin(formula(pool(), pool({ ranking: 'cumulative', entries }), tableau()));
+    expect(cumul[2]).toMatchObject({ round: 2, cumulative: true, directEntries: true });
+    expect(cumul[3]).not.toHaveProperty('directEntries');
+    const seul = origin(formula(pool(), pool({ entries }), tableau()));
+    expect(seul[2]).not.toHaveProperty('directEntries');
+  });
 });

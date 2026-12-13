@@ -1418,7 +1418,8 @@
     "ranking_origin_criteria_standard": "victories / bouts, indicator, touches scored",
     "ranking_origin_criteria_quest": "Quest points, indicator, touches scored",
     "ranking_origin_split": "Split competition: each group is ranked separately",
-    "ranking_origin_excluded": "Excluded (black card included): at the bottom of the ranking, without a rank"
+    "ranking_origin_excluded": "Excluded (black card included): at the bottom of the ranking, without a rank",
+    "ranking_origin_direct_entries": "{{text}}; a fencer who entered directly only combines the rounds they fenced"
   },
   "rsm": {
     "strip_plan": "Strip map",

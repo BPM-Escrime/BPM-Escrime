@@ -1418,7 +1418,8 @@
     "ranking_origin_criteria_standard": "trec'hioù / krogadoù, meneger, tizhioù roet",
     "ranking_origin_criteria_quest": "poentoù Quest, meneger, tizhioù roet",
     "ranking_origin_split": "Kenstrivadeg rannet: pep strollad a vez renket a-part",
-    "ranking_origin_excluded": "Skarzhet (karten zu enlakaet): e traoñ ar renkadur, hep renk"
+    "ranking_origin_excluded": "Skarzhet (karten zu enlakaet): e traoñ ar renkadur, hep renk",
+    "ranking_origin_direct_entries": "{{text}}; ur c'hleze aet war-eeun ne zastum nemet an troioù en deus c'hoariet"
   },
   "rsm": {
     "strip_plan": "Plan ar pistennoù",

@@ -287,4 +287,19 @@ describe('Origine du classement (#2740)', () => {
       (fullPdf.mock.calls[0][0] as { finalResultsOrigin: unknown }).finalResultsOrigin
     ).toEqual(origin);
   });
+
+  it('écran : un exclu au classement ajoute la ligne des exclus (ADR-0043, F4d)', () => {
+    const excluded = { ...D, status: FencerStatus.EXCLUDED };
+    view({
+      competition: {
+        id: 'c',
+        title: 'X',
+        weapon: 'E',
+        category: 6,
+        settings,
+      } as unknown as Competition,
+      fencers: [A, B, C, excluded],
+    });
+    expect(screen.getByTestId('ranking-origin')).toHaveTextContent('pdf.ranking_origin_excluded');
+  });
 });

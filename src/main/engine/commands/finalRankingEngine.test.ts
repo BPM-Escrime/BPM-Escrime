@@ -98,6 +98,8 @@ d('classement final du moteur (docs/adr/0043, F4d)', () => {
     // Origine du classement tirée de la formule, comme à l'écran (#2740)
     expect(text).toContain('class="ranking-origin"');
     expect(text).toContain('Éliminés à un même tour du tableau');
+    // C et F exclus : ligne des exclus (ADR-0043, F4d)
+    expect(text).toContain('Exclus (carton noir compris) : au bas du classement, sans rang');
   });
 
   it('XML (GREG) : mêmes rangs, exclus sans classement', () => {

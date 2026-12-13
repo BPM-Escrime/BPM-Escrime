@@ -1418,7 +1418,8 @@
     "ranking_origin_criteria_standard": "vitórias / combates, índice, toques dados",
     "ranking_origin_criteria_quest": "pontos Quest, índice, toques dados",
     "ranking_origin_split": "Competição dividida: cada grupo é classificado à parte",
-    "ranking_origin_excluded": "Excluídos (cartão preto incluído): no fim da classificação, sem lugar"
+    "ranking_origin_excluded": "Excluídos (cartão preto incluído): no fim da classificação, sem lugar",
+    "ranking_origin_direct_entries": "{{text}}; um atirador que entrou diretamente só acumula as voltas que disputou"
   },
   "rsm": {
     "strip_plan": "Plano das pistas",
