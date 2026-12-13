@@ -25,6 +25,7 @@ import {
   type PlacementStore,
 } from './detachedWindowPlacement';
 import { logger, LogCategory } from '../shared/services/logger';
+import { attachZoomShortcuts } from './zoomShortcuts';
 
 export interface MainWindowContext {
   initialLang?: string;
@@ -93,6 +94,8 @@ export function createMainWindow({
     contents.on('will-navigate', blockNavigation);
     contents.on('will-redirect', blockNavigation);
     contents.on('will-attach-webview', event => event.preventDefault());
+    // Ctrl + / Ctrl - / Ctrl 0 sur tout clavier (AZERTY, pavé numérique)
+    attachZoomShortcuts(contents);
   };
   const openExternalOnly = ({ url }: { url: string }) => {
     if (isAllowedExternalUrl(url)) void shell.openExternal(url);

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { registerPhases, getPhaseTargets, selectPhase } from './phaseRegistry';
+import { registerPhases, getPhaseTargets, selectPhase, selectNextPhase } from './phaseRegistry';
 
 describe('phaseRegistry', () => {
   let off: (() => void) | null = null;
@@ -24,5 +24,26 @@ describe('phaseRegistry', () => {
   it('se vide au retrait', () => {
     registerPhases({ phases: [], currentId: '', select: vi.fn() })();
     expect(getPhaseTargets()).toEqual([]);
+  });
+
+  it('Phase suivante du menu : saute les phases inaccessibles, rien après la dernière', () => {
+    const select = vi.fn();
+    const phases = [
+      { id: 'checkin', label: 'Appel', disabled: false },
+      { id: 'pools', label: 'Poules', disabled: true },
+      { id: 'ranking', label: 'Classement', disabled: false },
+    ];
+    off = registerPhases({ phases, currentId: 'checkin', select });
+    selectNextPhase();
+    expect(select).toHaveBeenCalledWith('ranking');
+    off();
+    select.mockClear();
+    off = registerPhases({ phases, currentId: 'ranking', select });
+    selectNextPhase();
+    expect(select).not.toHaveBeenCalled();
+  });
+
+  it('Phase suivante sans épreuve ouverte : sans effet', () => {
+    expect(() => selectNextPhase()).not.toThrow();
   });
 });

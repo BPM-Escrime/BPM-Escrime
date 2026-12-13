@@ -304,6 +304,8 @@ Sur Mac, **Cmd** remplace **Ctrl**.
 | **Ctrl+P** | Imprimer les feuilles de poule (écran des poules) ou de match (tableau) |
 | **Ctrl+F** ou **/** | Poules : champ **Poule (P3…)** ; tableau : champ **Code (Q3…)** |
 | **Ctrl+,** | Paramètres |
+| **Ctrl++** / **Ctrl+-** / **Ctrl+0** | Zoomer / dézoomer / taille réelle (rangée de chiffres ou pavé numérique, tout clavier) |
+| **F11** | Plein écran |
 | **?** | Aide des raccourcis |
 | **F1** | À propos de BPM - Escrime |
 | **Ctrl+Maj+I** | Signaler un bug / Suggestion |
