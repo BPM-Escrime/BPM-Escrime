@@ -14,6 +14,8 @@ export interface CompetitionEventPayload {
   competitionId?: string;
   /** journal:appended : nouvelle révision du journal de l'épreuve (#1980) */
   revision?: number;
+  /** pool:signatures_reset : poule dont les signatures sont effacées (ADR-0072) */
+  poolId?: string;
 }
 
 const bus = new EventEmitter();

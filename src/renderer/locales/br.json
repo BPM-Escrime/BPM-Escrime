@@ -252,6 +252,7 @@
     "export_csv": "CSV",
     "export_xml_ffe": "XML (FFE)",
     "export_fff": "Disoc'hoù FFF (.fff)",
+    "export_fff_filtered": "Disoc'hoù FFF (.fff) — {{criteria}}",
     "export_pdf_ranking": "PDF renkadur",
     "export_pdf_full_signed": "PDF klok gant ar sinadurioù",
     "book_sections_title": "Endalc'had an teul",
@@ -912,6 +913,8 @@
     "print_title": "Moullañ follenn ar boulenn (Ctrl+P)",
     "print_aria": "Moullañ follenn ar boulenn",
     "signatures_title": "Sinadurioù — poulenn {{n}}",
+    "signatures_reset": "Reizhiñ ar follenn",
+    "signatures_reset_confirm": "Dilemel an holl sinadurioù eus ar poulenn-mañ? Ret vo d'ar tireerien sinañ en-dro war an tablezenn.",
     "signatures": "Gwelout ar sinadurioù",
     "not_signed": "N'eo ket sinet",
     "add_fencer": "Ouzhpennañ ur c'hleizeier d'ar boulenn-mañ",
@@ -5102,6 +5105,9 @@
     "server_only": "Arc’hwel miret evit ar post servijer : grit an dra-se eus ar post a zalc’h ar genstrivadeg"
   },
   "apiError": {
+    "bracket_exists": "Tavolenn dija tennet: poulioù prennet",
+    "pool_not_signed": "Ket eus sinadur ebet war al follenn-mañ",
+    "pool_not_found": "Poulenn ne vez ket kavet",
     "invalid_credentials": "Anv-implijer pe ger-tremen faos",
     "certificate_mismatch": "Cheñchet eo testeni ar servijer : kevreadur nac'het. Gwiriit ar chomlec'h hag ar post servijer.",
     "certificate_not_confirmed": "Kadarnait roudoù-biz an testeni",

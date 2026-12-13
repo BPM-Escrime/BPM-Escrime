@@ -7,10 +7,12 @@
  * Licensed under GPL-3.0
  */
 import { MatchStatus } from '../../../shared/types';
+import { publishCompetitionEvent } from '../api/events';
 import { CommandError, type CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
 import { readSession } from './sessionView';
 import { sessionPools, sessionTableau } from './sport';
+import { allTableauMatches } from '../../../shared/domain/ranking/splitGroups';
 
 interface SheetMatch {
   status?: unknown;
@@ -26,17 +28,24 @@ const sideIds = (m: SheetMatch) =>
 
 const isFinished = (m: SheetMatch) => m.status === MatchStatus.FINISHED || m.status === 'finished';
 
+/** Matchs d'une feuille de poule : base, sinon état de session (poule pas encore enregistrée) */
+function poolSheetMatches(
+  ctx: CommandContext,
+  competitionId: string,
+  poolId: string
+): SheetMatch[] {
+  const fromDb = ctx.db.getMatchesByPool(poolId) as SheetMatch[];
+  if (fromDb.length) return fromDb;
+  return (sessionPools(readSession(ctx, competitionId)).find(p => p.id === poolId)?.matches ??
+    []) as SheetMatch[];
+}
+
 export function signPoolSheet(
   ctx: CommandContext,
   input: { competitionId: string; poolId: string; fencerId: string; signatureData: string }
 ) {
   const comp = getCompetitionOrThrow(ctx, input.competitionId);
-  // Matchs de la poule : base, sinon état de session (poule pas encore enregistrée)
-  const fromDb = ctx.db.getMatchesByPool(input.poolId) as SheetMatch[];
-  const matches: SheetMatch[] = fromDb.length
-    ? fromDb
-    : ((sessionPools(readSession(ctx, comp.id)).find(p => p.id === input.poolId)?.matches ??
-        []) as SheetMatch[]);
+  const matches = poolSheetMatches(ctx, comp.id, input.poolId);
   if (matches.length === 0) {
     throw new CommandError('pool_not_found', `Poule introuvable : ${input.poolId}`);
   }
@@ -80,4 +89,35 @@ export function signMatchSheet(
   }
   ctx.db.saveDEMatchSignature(input.matchId, input.fencerId, input.signatureData);
   return { matchId: input.matchId, fencerId: input.fencerId };
+}
+
+/**
+ * Remise à zéro d'une feuille de poule signée par tous (ADR-0072, variante B) : efface les
+ * signatures de la poule, les tablettes se déverrouillent et doivent re-signer. Hors journal
+ * (image, RGPD) ; le cache distant est vidé par l'avis `pool:signatures_reset` du bus.
+ */
+export function resetPoolSignatures(
+  ctx: CommandContext,
+  input: { competitionId: string; poolId: string }
+) {
+  const comp = getCompetitionOrThrow(ctx, input.competitionId);
+  // Même recherche que signPoolSheet : une feuille signable est une feuille remise à zéro
+  if (poolSheetMatches(ctx, comp.id, input.poolId).length === 0) {
+    throw new CommandError('pool_not_found', `Poule introuvable : ${input.poolId}`);
+  }
+  // Tableau tiré : poules figées (ADR-0072), même garde que les commandes de poule
+  if (allTableauMatches(readSession(ctx, comp.id)).length > 0) {
+    throw new CommandError('bracket_exists', 'Tableau déjà tiré : poules figées');
+  }
+  const cleared = ctx.db.getPoolSignatures(input.poolId).length;
+  if (cleared === 0) {
+    throw new CommandError('pool_not_signed', 'Aucune signature sur cette feuille de poule');
+  }
+  ctx.db.deletePoolSignatures(input.poolId);
+  publishCompetitionEvent({
+    type: 'pool:signatures_reset',
+    competitionId: comp.id,
+    poolId: input.poolId,
+  });
+  return { poolId: input.poolId, cleared };
 }

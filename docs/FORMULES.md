@@ -379,7 +379,8 @@ Mode expert, réglage général : **Filtres du classement final**. Critères au 
 
 - Épreuve mixte : le critère **sexe** est proposé même sans le mode expert, seul (classement Hommes / Dames).
 - L'écran, le PDF du classement, l'impression et l'export CSV proposent ces filtres. Un classement filtré est **renuméroté depuis 1**, égalités gardées.
-- C'est un affichage. Il ne crée pas de compétition fille et ne change pas le classement publié : le livre PDF signé et les exports fédéraux restent complets.
+- C'est un affichage. Il ne crée pas de compétition fille et ne change pas le classement publié : le livre PDF signé, le XML et « Résultats FFF (.fff) » restent complets.
+- Filtre actif, **Exporter ▾** propose aussi « Résultats FFF (.fff) — critères » : le `.fff` du classement filtré (en-tête au sexe et à la catégorie retenus), le même que l'outil MCP `export_results` avec `rankingFilter`.
 - Le classement final compte les non-qualifiés après le tableau. Les éliminés des poules se classent d'après le classement de ce tour (FIE o.82.5).
 - Un tireur exclu (y compris après son entrée au tableau) ou sanctionné d'un carton noir est inscrit au bas, sans rang. Ses résultats sont annulés, comme s'il n'avait pas participé (FIE o.74.3 et o.79.2). Les autres sont renumérotés.
 - Des ex aequo derrière un exclu sont départagés par le classement de composition du tableau, c'est-à-dire leur rang de sortie des poules (FIE o.82.4).

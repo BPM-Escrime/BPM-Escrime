@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 93 | 981 |
+| `src/shared/utils/` | 93 | 984 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 9 |
@@ -123,7 +123,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 220 | 2034 |
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 59 | 320 |
-| `src/renderer/components/` | 199 | 1294 |
+| `src/renderer/components/` | 199 | 1298 |
 | E2E Playwright (`e2e/`) | 28 | 68 |
 | `src/remote/` | 68 | 523 |
 | `src/renderer/api/` | 10 | 47 |
@@ -134,12 +134,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 6 | 29 |
-| `src/shared/domain/` | 121 | 1588 |
+| `src/shared/domain/` | 121 | 1589 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **888** | **7506** |
+| **Total** | **888** | **7514** |
 
-Unitaires : 860 fichiers, 7438 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 860 fichiers, 7446 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -597,7 +597,7 @@ Unitaires : 860 fichiers, 7438 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/fencerExport.test.ts</code> — 28 tests</summary>
+<summary><code>src/shared/utils/fencerExport.test.ts</code> — 31 tests</summary>
 
 - **exportFencersToFFF**
   - commence par l’en-tête FFF;WIN;COMPETITION puis la ligne de compétition
@@ -628,6 +628,10 @@ Unitaires : 860 fichiers, 7438 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - U15 et U17 ne sont plus confondues sous « cadet »
   - relu par l’import BPM : nom, naissance, licence, club conservés
   - trie par rang, met les rangs vides en dernier et omet les exclus
+- **exportFilteredResultsToFFF : FFF d’un classement filtré (docs/adr/0043, F4d, #2734)**
+  - en-tête au sexe et à la catégorie retenus ; lignes identiques au FFF complet hors rang
+  - niveau et HANDI : en-tête inchangé
+  - classement exportable : au moins un tireur non exclu
 - **exportTeamResultsToFFF (#1949)**
   - suit la forme Engarde : en-tête par\_equipes, tireurs, puis ligne d’équipe sans tireur
 - **encodeFFFWin1252**
@@ -8227,7 +8231,7 @@ Unitaires : 860 fichiers, 7438 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/ResultsView.filters.test.tsx</code> — 10 tests</summary>
+<summary><code>src/renderer/components/ResultsView.filters.test.tsx</code> — 14 tests</summary>
 
 - **Résultats : filtres du classement final**
   - aucun filtre réglé : rien n’est proposé, classement complet inchangé
@@ -8238,6 +8242,10 @@ Unitaires : 860 fichiers, 7438 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - CSV : classement filtré
   - PDF du classement et impression : classement filtré, critères dans le titre
   - XML fédéral et FFF : classement complet, jamais filtré
+  - épreuve mixte sans filtres dans la formule : le sexe est proposé, seul (#2734)
+  - épreuve non mixte sans filtres : rien n’est proposé
+  - FFF filtré : entrée distincte, classement filtré, nom suffixé ; FFF complet inchangé (#2734)
+  - FFF filtré : entrée grisée quand le classement filtré est vide
   - livre PDF signé : classement complet, jamais filtré (docs/adr/0043, F4d)
   - champion et podium : toujours ceux du classement complet
 
@@ -13708,7 +13716,7 @@ Unitaires : 860 fichiers, 7438 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/ranking/rankingFilters.test.ts</code> — 13 tests</summary>
+<summary><code>src/shared/domain/ranking/rankingFilters.test.ts</code> — 14 tests</summary>
 
 - **filterRanking : renumération depuis 1, ex aequo gardés**
   - sans critère : classement rendu tel quel, y compris sans valeur connue
@@ -13722,6 +13730,7 @@ Unitaires : 860 fichiers, 7438 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - **critères de la formule**
   - liste valide : critères connus et distincts
   - normalisation : ordre canonique, sans inconnu ni doublon
+  - critères proposés et admis : la formule, plus le sexe d’une épreuve mixte (#2734)
   - un filtre posé hors des critères proposés est ignoré
   - valeurs proposées : catégories dans l’ordre des âges, sexes M F X, niveaux croissants
   - valeurs d’un tireur

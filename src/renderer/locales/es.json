@@ -252,6 +252,7 @@
     "export_csv": "CSV",
     "export_xml_ffe": "XML (FFE)",
     "export_fff": "Resultados FFF (.fff)",
+    "export_fff_filtered": "Resultados FFF (.fff) — {{criteria}}",
     "export_pdf_ranking": "PDF clasificación",
     "export_pdf_full_signed": "PDF completo con firmas",
     "book_sections_title": "Contenido del dossier",
@@ -912,6 +913,8 @@
     "print_title": "Imprimir la hoja de poule (Ctrl+P)",
     "print_aria": "Imprimir la hoja de poule",
     "signatures_title": "Firmas — poule {{n}}",
+    "signatures_reset": "Corregir la hoja",
+    "signatures_reset_confirm": "¿Borrar todas las firmas de esta poule? Los tiradores deberán volver a firmar en la tableta.",
     "signatures": "Consultar las firmas",
     "not_signed": "Sin firmar",
     "add_fencer": "Añadir un tirador a esta poule",
@@ -5102,6 +5105,9 @@
     "server_only": "Función reservada al puesto servidor: hágalo desde el puesto que aloja la competición"
   },
   "apiError": {
+    "bracket_exists": "Tablero ya sorteado: poules bloqueadas",
+    "pool_not_signed": "No hay ninguna firma en esta hoja",
+    "pool_not_found": "Poule no encontrada",
     "invalid_credentials": "Usuario o contraseña incorrectos",
     "certificate_mismatch": "El certificado del servidor ha cambiado: conexión rechazada. Compruebe la dirección y el puesto servidor.",
     "certificate_not_confirmed": "Confirme la huella del certificado",

@@ -252,6 +252,7 @@
     "export_csv": "CSV",
     "export_xml_ffe": "XML (FFE)",
     "export_fff": "Results FFF (.fff)",
+    "export_fff_filtered": "Results FFF (.fff) — {{criteria}}",
     "export_pdf_ranking": "Ranking PDF",
     "export_pdf_full_signed": "Full PDF with signatures",
     "book_sections_title": "Book contents",
@@ -912,6 +913,8 @@
     "print_title": "Print the pool sheet (Ctrl+P)",
     "print_aria": "Print the pool sheet",
     "signatures_title": "Signatures — pool {{n}}",
+    "signatures_reset": "Correct the sheet",
+    "signatures_reset_confirm": "Erase all signatures of this pool? Fencers will have to sign again on the tablet.",
     "signatures": "View signatures",
     "not_signed": "Not signed",
     "add_fencer": "Add a fencer to this pool",
@@ -5102,6 +5105,9 @@
     "server_only": "Server station only: do this from the station that hosts the competition"
   },
   "apiError": {
+    "bracket_exists": "Bracket already drawn: pools frozen",
+    "pool_not_signed": "No signature on this pool sheet",
+    "pool_not_found": "Pool not found",
     "invalid_credentials": "Incorrect login or password",
     "certificate_mismatch": "The server certificate has changed: connection refused. Check the address and the server station.",
     "certificate_not_confirmed": "Confirm the certificate fingerprint",

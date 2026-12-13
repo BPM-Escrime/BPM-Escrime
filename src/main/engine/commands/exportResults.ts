@@ -23,7 +23,12 @@ import {
 import type { TeamResultForFFF } from '../../../shared/utils/fencerExport';
 import { teamsState } from './teams';
 import { fencersWithoutSplit } from '../../../shared/domain/formula/splitPlan';
-import { encodeFFFWin1252, exportResultsToFFF } from '../../../shared/utils/fencerExport';
+import {
+  encodeFFFWin1252,
+  exportFilteredResultsToFFF,
+  exportResultsToFFF,
+  hasFFFResults,
+} from '../../../shared/utils/fencerExport';
 import { generateResultsHTML } from '../../../shared/utils/pdfExport/resultsPdf';
 import {
   fullCompetitionBookItems,
@@ -45,6 +50,7 @@ import {
 } from '../../../shared/domain/formula/formulaV2';
 import {
   RANKING_FILTER_KEYS,
+  allowedRankingFilterKeys,
   filterRanking,
   subjectOfFencer,
   type RankingFilter,
@@ -115,11 +121,14 @@ const fr = (key: string) => FR_LABELS[key] ?? key;
 const filterUnavailable = (message: string) =>
   new CommandError('ranking_filter_unavailable', message);
 
-/** Critères admis à l'export : ceux de la formule, plus le sexe d'une épreuve mixte (ADR-0043) */
+/** Critères admis à l'export : mêmes que l'écran (ADR-0043 F4d, #2734) */
 function allowedFilterKeys(competition: Competition): Set<RankingFilterKey> {
-  const keys = new Set(rankingFiltersOf(readableFormulaOf(competition.settings)));
-  if (competition.gender === Gender.MIXED) keys.add('gender');
-  return keys;
+  return new Set(
+    allowedRankingFilterKeys(
+      rankingFiltersOf(readableFormulaOf(competition.settings)),
+      competition.gender
+    )
+  );
 }
 
 /** Critères retenus : vérifiés contre la formule et les valeurs admises, sinon erreur */
@@ -443,8 +452,7 @@ export async function exportResults(
       r => subjectOfFencer(live.get(r.fencer.id) ?? r.fencer),
       filter
     );
-    if (!ranking.some(r => r.fencer.status !== FencerStatus.EXCLUDED))
-      throw filterUnavailable('Aucun classé pour ce filtre');
+    if (!hasFFFResults(ranking)) throw filterUnavailable('Aucun classé pour ce filtre');
   }
   if (options.format === 'csv' && data.overallRanking.length === 0) {
     throw new CommandError('no_ranking', 'Classement après poules indisponible');
@@ -463,16 +471,11 @@ export async function exportResults(
       content = competitionResultsXml(ctx, competitionId);
       break;
     case 'fff':
-      // En-tête : sexe et catégorie retenus (docs/adr/0043, F4d, amendée le 2026-12-13)
+      // Filtré : même construction que l'écran (docs/adr/0043, F4d, #2734)
       content = encodeFFFWin1252(
-        exportResultsToFFF(
-          {
-            ...competition,
-            ...(filter?.gender ? { gender: filter.gender as Gender } : {}),
-            ...(filter?.category ? { category: filter.category as Category } : {}),
-          },
-          ranking
-        )
+        filter
+          ? exportFilteredResultsToFFF(competition, ranking, filter)
+          : exportResultsToFFF(competition, ranking)
       );
       break;
     case 'csv':

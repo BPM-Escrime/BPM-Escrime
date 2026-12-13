@@ -252,6 +252,7 @@
     "export_csv": "CSV",
     "export_xml_ffe": "XML (FFE)",
     "export_fff": "Результаты FFF (.fff)",
+    "export_fff_filtered": "Результаты FFF (.fff) — {{criteria}}",
     "export_pdf_ranking": "PDF рейтинга",
     "export_pdf_full_signed": "Полный PDF с подписями",
     "book_sections_title": "Содержание книги",
@@ -912,6 +913,8 @@
     "print_title": "Печать протокола пула (Ctrl+P)",
     "print_aria": "Печать протокола пула",
     "signatures_title": "Подписи — пул {{n}}",
+    "signatures_reset": "Исправить лист",
+    "signatures_reset_confirm": "Удалить все подписи этого пула? Фехтовальщикам придётся подписать лист заново на планшете.",
     "signatures": "Просмотр подписей",
     "not_signed": "Не подписано",
     "add_fencer": "Добавить фехтовальщика в этот пул",
@@ -5102,6 +5105,9 @@
     "server_only": "Только на сервере: выполните это на компьютере, где размещено соревнование"
   },
   "apiError": {
+    "bracket_exists": "Сетка уже разыграна: пулы заморожены",
+    "pool_not_signed": "На этом листе нет подписей",
+    "pool_not_found": "Пул не найден",
     "invalid_credentials": "Неверный логин или пароль",
     "certificate_mismatch": "Сертификат сервера изменился: подключение отклонено. Проверьте адрес и серверное место.",
     "certificate_not_confirmed": "Подтвердите отпечаток сертификата",
