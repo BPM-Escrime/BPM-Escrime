@@ -261,6 +261,42 @@ d('classement dérivé filtré à l’export (docs/adr/0043, F4d, amendée le 20
     expect(fs.readFileSync(both.path, 'utf8')).toContain('FM11 — M13 · Masculin');
   });
 
+  it('lignes FFF des tireurs inchangées, rang filtré ; PDF filtré, titre suivi des critères', async () => {
+    const id = await played(oneRoundNoTableau(['category']));
+    const linesOf = (file: string) =>
+      fs
+        .readFileSync(file, 'latin1')
+        .split(/\r?\n/)
+        .filter(l => /^NOM\d\d,/.test(l));
+    const full = linesOf((await exportAs(id, 'fff')).path);
+    const u13 = linesOf((await exportAs(id, 'fff', { category: Category.U13 })).path);
+    // Ligne du tireur : identique au FFF complet, hors rang (dernier champ)
+    const withoutRank = (l: string) => l.split(';').slice(0, 3).join(';');
+    for (const line of u13) {
+      const same = full.find(f => f.slice(0, 5) === line.slice(0, 5))!;
+      expect(withoutRank(line)).toBe(withoutRank(same));
+    }
+    expect(u13.map(l => l.split(';')[3])).toEqual(['1,', '2,', '3,']);
+
+    // PDF : même HTML que l'export html, filtré, rendu par la fenêtre cachée (injectée)
+    let rendered = '';
+    const pdf = await exportResults(ctx, id, {
+      format: 'pdf',
+      outputPath: path.join(dir, 'r-filtre.pdf'),
+      rankingFilter: { gender: Gender.FEMALE, category: Category.U13 },
+      renderPdf: async html => {
+        rendered = html;
+        return Buffer.from('%PDF');
+      },
+    });
+    expect(pdf.format).toBe('pdf');
+    expect(rendered).toContain('FM11 — M13 · Féminin');
+    // U13 et F : NOM04 seulement (U13 : NOM01, NOM04, NOM07 ; F : rangs pairs)
+    expect(rendered).toContain('NOM04');
+    expect(rendered).not.toContain('NOM01');
+    expect(rendered).not.toContain('NOM07');
+  });
+
   it('refus : xml, csv, épreuve non mixte, valeur inconnue, aucun classé', async () => {
     const id = await played(oneRoundNoTableau(['handicap']));
     for (const format of ['xml', 'csv'] as const) {
@@ -271,6 +307,14 @@ d('classement dérivé filtré à l’export (docs/adr/0043, F4d, amendée le 20
     for (const bad of [{ gender: 'Z' }, { level: 0 }, { handicap: 'oui' }, { sexe: 'F' }]) {
       await expect(exportAs(id, 'fff', bad as RankingFilter)).rejects.toMatchObject({
         code: 'ranking_filter_unavailable',
+      });
+    }
+    // Critères proposés par la formule, valeur hors des admises : refus au contrôle de valeur
+    const all = await played(oneRoundNoTableau(['category', 'level', 'handicap']));
+    for (const bad of [{ category: 'U99' }, { level: 0 }, { level: 1.5 }, { level: '2' }]) {
+      await expect(exportAs(all, 'fff', bad as RankingFilter)).rejects.toMatchObject({
+        code: 'ranking_filter_unavailable',
+        message: expect.stringMatching(/^(Catégorie inconnue|Niveau invalide)/),
       });
     }
     // HANDI à faux : aucun filtre, même en xml
