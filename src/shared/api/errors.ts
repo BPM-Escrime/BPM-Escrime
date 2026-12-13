@@ -102,6 +102,10 @@ export const ERRORS = {
   no_ranking: e('rule', 'Aucun classement'),
   no_direct_elimination: e('rule', 'Pas de tableau dans la formule'),
   no_final_results: e('rule', 'Résultats finals pas encore disponibles'),
+  ranking_filter_unavailable: e(
+    'rule',
+    'Filtre du classement non proposé pour cette épreuve ou ce format (docs/adr/0043, F4d)'
+  ),
   no_referees: e('rule', 'Aucun arbitre disponible'),
   not_enough_fencers: e('rule', 'Pas assez de tireurs'),
   not_enough_qualifiers: e('rule', 'Pas assez de qualifiés'),
