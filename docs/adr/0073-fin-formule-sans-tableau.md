@@ -44,7 +44,7 @@
 - Plus de rattrapage pour les épreuves existantes. Les épreuves de la journée CD44 N°2 passent à « Terminée » dès la relecture, sans `rebuildCompetitionState`.
 - `poolsOnlyFormulaDone` (`exportResults.ts`) doit utiliser la règle complète (`isCompetitionDone`, phase `finished` comprise) et non plus seulement `isLastPhaseSettled`. Sinon il deviendrait faux une fois la phase déduite à `finished`.
 - `competitionState` reçoit les réglages de l'épreuve (`comp`, déjà en paramètre) pour connaître la fin de la formule. Sans `comp`, pas de déduction.
-- Lecteurs directs de `session_state` hors `competitionState` : la liste de l'ADR-0017 (résultats publics `remote/routes/resultsRoutes.ts`, `refereeResolver`, `matchCoords`) est à revoir au code. Ceux qui jugent la fin de l'épreuve doivent passer par `competitionState`.
+- Les lecteurs directs de `session_state` hors `competitionState` (résultats publics `remote/routes/resultsRoutes.ts`, `refereeResolver`, `matchCoords`) ne changent pas (ADR-0017 §1) et ne voient pas la phase déduite. Si l'un d'eux doit juger la fin de l'épreuve, on amende d'abord l'ADR-0017 §1. C'est hors de cette ADR.
 - Écran : lecteurs de la phase relue autres que l'onglet (`setRankingValidated`, verrous) à vérifier au code. La phase `results` déverrouille déjà le classement validé.
 - Tests : règle de fin (domaine) ; `competitionState` déduit `results` puis revient à `pools` après effacement d'un score ; avancement `finished` ; `tabToRestore` (poules → classement sur une épreuve terminée) ; export d'une formule sans tableau.
 - L'ADR-0017 §4 est amendée sur place dans la même PR (2026-12-13) : la phase déduite compte aussi le dernier tour réglé d'une formule sans suite.
