@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 93 | 984 |
+| `src/shared/utils/` | 94 | 988 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 9 |
@@ -120,10 +120,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 33 | 325 |
-| `src/main/` | 220 | 2034 |
+| `src/main/` | 222 | 2050 |
 | `src/renderer/services/` | 13 | 58 |
-| `src/renderer/hooks/` | 59 | 320 |
-| `src/renderer/components/` | 199 | 1298 |
+| `src/renderer/hooks/` | 60 | 326 |
+| `src/renderer/components/` | 199 | 1303 |
 | E2E Playwright (`e2e/`) | 28 | 68 |
 | `src/remote/` | 68 | 523 |
 | `src/renderer/api/` | 10 | 47 |
@@ -134,12 +134,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 6 | 29 |
-| `src/shared/domain/` | 121 | 1589 |
+| `src/shared/domain/` | 121 | 1590 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **888** | **7514** |
+| **Total** | **892** | **7546** |
 
-Unitaires : 860 fichiers, 7446 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 864 fichiers, 7478 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1143,7 +1143,16 @@ Unitaires : 860 fichiers, 7446 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/bookPdf.test.ts</code> — 7 tests</summary>
+<summary><code>src/shared/utils/pdfExport/bookCover.test.ts</code> — 2 tests</summary>
+
+- **bookCoverLines (page de garde du dossier)**
+  - date, lieu, organisateur et horaires de l’épreuve
+  - informations absentes omises ; heure héritée lue sur le champ daté
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/pdfExport/bookPdf.test.ts</code> — 8 tests</summary>
 
 - **countSectionPages**
   - sans bureau (navigateur) : undefined
@@ -1151,19 +1160,21 @@ Unitaires : 860 fichiers, 7446 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - une valeur par section, dans l’ordre
   - un échec ou une exception : undefined
 - **exportBookPDF**
-  - avec comptage : numéros de page au sommaire (2 pages de garde + sommaire)
+  - avec comptage : sommaire sur la page de garde, sections à partir de la page 2
+  - sommaire long : page de garde de 2 pages comptée, numéros décalés
   - sans comptage : sommaire sans numéros, PDF produit quand même
   - sans donnée : erreur explicite
 
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/bookToc.test.ts</code> — 5 tests</summary>
+<summary><code>src/shared/utils/pdfExport/bookToc.test.ts</code> — 6 tests</summary>
 
 - **bookToc**
-  - pages de départ après garde + sommaire
+  - pages de départ après la page de garde (sommaire compris)
   - échappe le HTML
   - sommaire avec numéros de page
+  - page de garde : informations de l’épreuve, sommaire sur la même page
   - sans comptage : pas de numéros
   - ordre et inclusion des sections
 
@@ -4260,11 +4271,24 @@ Unitaires : 860 fichiers, 7446 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/signatures.test.ts</code> — 3 tests</summary>
+<summary><code>src/main/engine/commands/signatures.test.ts</code> — 16 tests</summary>
 
 - matchs terminés exigés, puis feuille verrouillée une fois signée par tous
 - tireur hors poule, image non PNG : refus
 - match de poule refusé, match inconnu refusé
+- efface les signatures de la poule : feuille de nouveau signable
+- feuille sans signature : pool\_not\_signed
+- poule en session seule : signée, donc remise à zéro (même recherche que signPoolSheet)
+- poule inconnue : pool\_not\_found
+- pas d’outil MCP (choix 4 de l’ADR)
+- hors journal : la révision de l’épreuve ne bouge pas
+- publie l’avis pool:signatures\_reset avec la poule
+- verrou : après remise à zéro et nouvelle signature complète, la feuille se reverrouille
+- expectedRevision périmée : revision\_conflict, rien d’effacé
+- droit : gestion de l’épreuve (competition:write), pas le score
+- tableau tiré : refus bracket\_exists, signatures conservées
+- docs/API\_CONTRACT.md liste l’opération
+- remise à zéro : aucun avis de feuille mise à jour sur le canal de l’écran (pas de pool\_signature\_updated, ADR-0072)
 
 </details>
 
@@ -5969,6 +5993,14 @@ Unitaires : 860 fichiers, 7446 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/remote/routes/poolRoutes.reset.test.ts</code> — 1 test</summary>
+
+- **registerPoolRoutes : remise à zéro (ADR-0072)**
+  - abonne le cache de signatures de la poule à l’avis de remise à zéro
+
+</details>
+
+<details>
 <summary><code>src/main/remote/routes/publicFinalResults.test.ts</code> — 7 tests</summary>
 
 - **publicFinalResults**
@@ -6050,6 +6082,15 @@ Unitaires : 860 fichiers, 7446 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - sans formule enregistrée : réglages communs, comme avant
 - **applyCompetitionSettings : tableau qui suit un tableau arrêté (ADR-0036, ADR-0048)**
   - chrono et score max du tableau courant : premier, puis celui qui suit
+
+</details>
+
+<details>
+<summary><code>src/main/remote/signatureReset.test.ts</code> — 2 tests</summary>
+
+- **onPoolSignaturesReset (ADR-0072)**
+  - vide le cache de la poule visée, pas celui des autres poules
+  - autres avis : cache intact
 
 </details>
 
@@ -6853,6 +6894,19 @@ Unitaires : 860 fichiers, 7446 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - #2394 : export XML/PDF/CSV sans objet dans la phase → indication, jamais silence
   - #2394 : export XML des résultats finaux routé vers l'export XML
   - #2394 : classement sans données → indication
+
+</details>
+
+<details>
+<summary><code>src/renderer/hooks/poolView/isPoolSheetLocked.test.ts</code> — 6 tests</summary>
+
+- **isPoolSheetLocked (ADR-0072)**
+  - pas de signature : déverrouillée
+  - signatures partielles : déverrouillée
+  - tous signés : verrouillée
+  - après remise à zéro (liste vide) : déverrouillée, puis reverrouillée à la nouvelle signature complète
+  - poule vide : jamais verrouillée
+  - signatures d’un tireur hors poule : ignorées
 
 </details>
 
@@ -8149,7 +8203,7 @@ Unitaires : 860 fichiers, 7446 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/PoolView.test.tsx</code> — 39 tests</summary>
+<summary><code>src/renderer/components/PoolView.test.tsx</code> — 40 tests</summary>
 
 - **PoolView - saisie simplifiée : suppression au survol**
   - survoler une case scorée puis appuyer sur Suppr efface le score du match
@@ -8197,6 +8251,8 @@ Unitaires : 860 fichiers, 7446 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - carte de l’épreuve : le bouton ouvre la boîte commune des poules
   - poule seule : sa boîte ; sortie enregistrée avec la piste imprimée, annulation : rien
   - arbitre changé pendant la boîte ouverte : la feuille de l’aperçu est enregistrée
+- **PoolView - remise à zéro d’une feuille signée (ADR-0072)**
+  - feuille verrouillée, « Corriger la feuille » : le poste déverrouille la poule
 
 </details>
 
@@ -9635,10 +9691,14 @@ Unitaires : 860 fichiers, 7446 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/pool/PoolSignaturesModal.test.tsx</code> — 1 test</summary>
+<summary><code>src/renderer/components/pool/PoolSignaturesModal.test.tsx</code> — 5 tests</summary>
 
 - **PoolSignaturesModal**
   - liste les tireurs, signature affichée ou « non signé », sans édition
+  - remise à zéro refusée à la confirmation : aucune commande
+  - remise à zéro confirmée : commande envoyée, poste notifié
+  - remise à zéro refusée par le moteur : code affiché, onReset non appelé
+  - après erreur du moteur : la liste est relue pour refléter l’état réel
 
 </details>
 
@@ -14008,7 +14068,7 @@ Unitaires : 860 fichiers, 7446 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/stations/stations.test.ts</code> — 15 tests</summary>
+<summary><code>src/shared/domain/stations/stations.test.ts</code> — 16 tests</summary>
 
 - **bail par épreuve**
   - libre, tenu, orphelin après 60 s sans battement
@@ -14027,6 +14087,7 @@ Unitaires : 860 fichiers, 7446 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - sans bail pris (lot 3) : tout poste distant est refusé à l’orchestration
   - DT général : gère les baux, transfère au lieu de passer outre
   - arbitre : saisie limitée à son arène ; public : lecture seule
+  - ADR-0072 : correction de poule (competition:write) exige le bail, poste distant refusé
 
 </details>
 
