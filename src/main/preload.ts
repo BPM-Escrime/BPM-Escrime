@@ -34,7 +34,6 @@ const electronApi = {
   onMenuCompetitionProperties: (callback: () => void) =>
     subscribe('menu:competition-properties', callback),
   onMenuAddFencer: (callback: () => void) => subscribe('menu:add-fencer', callback),
-  onMenuAddReferee: (callback: () => void) => subscribe('menu:add-referee', callback),
   onMenuNextPhase: (callback: () => void) => subscribe('menu:next-phase', callback),
   onMenuExport: (callback: (format: string) => void) => subscribe('menu:export', callback),
   onMenuImport: (callback: (format: string, name: string, content: string) => void) =>

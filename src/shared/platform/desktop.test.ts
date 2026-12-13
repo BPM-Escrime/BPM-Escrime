@@ -165,7 +165,6 @@ function eventPreload() {
     onMenuSave: sub('menu:save'),
     onMenuCompetitionProperties: sub('menu:competition-properties'),
     onMenuAddFencer: sub('menu:add-fencer'),
-    onMenuAddReferee: sub('menu:add-referee'),
     onMenuNextPhase: sub('menu:next-phase'),
     onMenuExport: sub('menu:export'),
     onMenuImport: sub('menu:import'),
@@ -213,18 +212,25 @@ describe('ElectronDesktop : menu, fichiers, fenêtre, langue (lot 3b)', () => {
     expect(about).toHaveBeenCalledOnce();
   });
 
+  it("menu : plus d'action addReferee (ADR-0030, amendement du 2026-12-13)", () => {
+    const { api } = eventPreload();
+    const d = new ElectronDesktop(() => api as never);
+    // @ts-expect-error addReferee n'est plus une action de MenuEvents
+    expect(() => d.onMenu('addReferee', vi.fn())).toThrow();
+  });
+
   it('désabonnement : retire son écouteur seulement', () => {
     const { api, emit, count } = eventPreload();
     const d = new ElectronDesktop(() => api as never);
     const a = vi.fn();
     const b = vi.fn();
-    const offA = d.onMenu('addReferee', a);
-    d.onMenu('addReferee', b);
+    const offA = d.onMenu('addFencer', a);
+    d.onMenu('addFencer', b);
     offA();
-    emit('menu:add-referee');
+    emit('menu:add-fencer');
     expect(a).not.toHaveBeenCalled();
     expect(b).toHaveBeenCalledOnce();
-    expect(count('menu:add-referee')).toBe(1);
+    expect(count('menu:add-fencer')).toBe(1);
   });
 
   it('fichiers ouverts : épreuves fusionnées, archive chiffrée (nom + contenu)', () => {
