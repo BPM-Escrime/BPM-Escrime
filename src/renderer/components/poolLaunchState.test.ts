@@ -14,7 +14,9 @@ import {
   poolsHaveScores,
   poolTabLock,
   poolsMatchFencers,
+  preparedPoolsToRestore,
   scoredMatchesLost,
+  shownPoolRound,
 } from './poolLaunchState';
 
 const pool = (matches: Array<Partial<{ status: MatchStatus; scoreA: number | null }>>): Pool =>
@@ -235,5 +237,28 @@ describe('« Repréparer » (docs/adr/0066 § 3)', () => {
     const launched = [{ id: 'p1', fencers: [], matches: [] }] as unknown as Pool[];
     const s = { poolsLaunched: true, relaunchPending: false, reprepare: false, pools: launched };
     expect(poolPrepFreeze({ ...s, tableauMatchCount: other }).editable).toBe(false);
+  });
+});
+
+describe('tour suivant non tiré (SM11, journée CD44 n°2)', () => {
+  const round1 = [pool([{ status: MatchStatus.FINISHED }])];
+
+  it('preparedPools : tour 1 sans historique seulement', () => {
+    expect(preparedPoolsToRestore(undefined, round1)).toBe(round1);
+    expect(preparedPoolsToRestore({ currentPoolRound: 1, poolHistory: [] }, round1)).toBe(round1);
+    expect(preparedPoolsToRestore({ currentPoolRound: 2, poolHistory: [round1] }, round1)).toEqual(
+      []
+    );
+    // Historique sans tour (état incohérent) : rien non plus
+    expect(preparedPoolsToRestore({ currentPoolRound: 1, poolHistory: [round1] }, round1)).toEqual(
+      []
+    );
+  });
+
+  it('tour affiché : le tour courant s’il est tiré, sinon le précédent', () => {
+    expect(shownPoolRound(2, { pools: [], poolsLaunched: false })).toBe(1);
+    expect(shownPoolRound(2, { pools: round1, poolsLaunched: false })).toBe(2);
+    expect(shownPoolRound(2, { pools: [], poolsLaunched: true })).toBe(2);
+    expect(shownPoolRound(1, { pools: [], poolsLaunched: false })).toBe(1);
   });
 });
