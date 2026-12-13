@@ -3124,6 +3124,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#amendement-2026-12-13" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Amendement (2026-12-13)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3146,7 +3157,7 @@
 
 <h1 id="adr-0030--les-fonctions-de-lapplication-de-bureau-passent-par-platformservicesdesktop">ADR-0030 — Les fonctions de l'application de bureau passent par <code>PlatformServices.desktop</code><a class="headerlink" href="#adr-0030--les-fonctions-de-lapplication-de-bureau-passent-par-platformservicesdesktop" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2026-11-24, lots 3a–3c et 4 de #1981 livrés : #2257, #2258, #2259, #2261 ; amendement #2262) ; amendée le 2026-12-08 par l'<a href="../0060-mode-serveur-application-web/">ADR-0060</a> (opérations de dossier : jamais servies sur le réseau, même en <code>--server</code> ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui le livre)</li>
+<li><strong>Statut</strong> : Acceptée (2026-11-24, lots 3a–3c et 4 de #1981 livrés : #2257, #2258, #2259, #2261 ; amendement #2262) ; amendée le 2026-12-08 par l'<a href="../0060-mode-serveur-application-web/">ADR-0060</a> (opérations de dossier : jamais servies sur le réseau, même en <code>--server</code> ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui le livre) ; amendée le 2026-12-13 (<code>MenuEvents.addReferee</code> retiré, § « Amendement (2026-12-13) » ; validé par le mainteneur le 2026-12-13)</li>
 <li><strong>Date</strong> : 2026-11-24 ; questions tranchées par le mainteneur le 2026-11-24 (PR #2251)</li>
 <li><strong>Tickets</strong> : #1981 (lot 4, suite), épique #1978 ; complète <a href="../0021-services-plateforme/">ADR-0021</a></li>
 </ul>
@@ -3259,7 +3270,7 @@ de <code>src/shared/platform</code> n'est pas compté.</p>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="nx">save</span><span class="o">:</span><span class="w"> </span><span class="kt">void</span><span class="p">;</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="nx">competitionProperties</span><span class="o">:</span><span class="w"> </span><span class="kt">void</span><span class="p">;</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span><span class="nx">addFencer</span><span class="o">:</span><span class="w"> </span><span class="kt">void</span><span class="p">;</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span><span class="nx">addReferee</span><span class="o">:</span><span class="w"> </span><span class="kt">void</span><span class="p">;</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span><span class="c1">// addReferee retiré (Amendé le 2026-12-13 : remplace « addReferee: void; »)</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span><span class="nx">nextPhase</span><span class="o">:</span><span class="w"> </span><span class="kt">void</span><span class="p">;</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span><span class="nx">openSettings</span><span class="o">:</span><span class="w"> </span><span class="kt">void</span><span class="p">;</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span><span class="nx">reportIssue</span><span class="o">:</span><span class="w"> </span><span class="kt">void</span><span class="p">;</span>
@@ -3562,6 +3573,20 @@ depuis l'interface est retiré.</p>
   <code>src/shared/platform</code>, <code>src/shared/types</code> et les tests), casts et <code>globalThis</code> compris ;
   référence à 0. <code>src/shared</code> est propre : la règle ESLint bloquante (« Conséquences ») peut être
   activée.</li>
+</ul>
+<h2 id="amendement-2026-12-13">Amendement (2026-12-13)<a class="headerlink" href="#amendement-2026-12-13" title="Permanent link">&para;</a></h2>
+<p>Décision du mainteneur : l'entrée « Compétition → Ajouter un arbitre » du menu natif est retirée
+(PR #2752). Elle n'a jamais été branchée sur l'écran : aucun abonné à <code>menu:add-referee</code>, clic
+sans effet. Les arbitres s'ajoutent dans la phase Arbitres de l'épreuve ou dans la journée
+multi-épreuves.</p>
+<ul>
+<li><strong><code>MenuEvents</code> perd <code>addReferee</code></strong> : remplace « <code>addReferee: void;</code> » dans la forme de
+  <code>DesktopServices</code> ci-dessus. <code>onMenuAddReferee</code> disparaît du préload et de ses types
+  (<code>src/main/preload.ts</code>, <code>src/shared/types/preload.ts</code>), la table de <code>ElectronDesktop</code>
+  (<code>platforms.ts</code>) aussi.</li>
+<li>Aucun canal <code>ipcMain.handle</code> en jeu : <code>menu:add-referee</code> était un envoi du main vers l'écran.
+  Le cliquet <code>ipcChannels</code> ne bouge pas.</li>
+<li>Les autres actions du menu, et la règle « menu par <code>desktop.onMenu</code> seulement », sont inchangées.</li>
 </ul>
 
 
