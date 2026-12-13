@@ -22,6 +22,8 @@ import {
   wsRefusal,
   WS_API_EVENTS,
   WS_API_NAMESPACE,
+  WS_MAX_ACCOUNT_SUBSCRIPTIONS,
+  WS_MAX_SUBSCRIPTIONS,
 } from './wsAdapter';
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
@@ -240,6 +242,31 @@ d('adaptateur WebSocket : comptes du multi-poste (docs/adr/0029, lot 3)', () => 
     expect(db.getFencersByCompetition(competitionId)).toHaveLength(1);
   });
 
+  it('plafond des abonnements : 20 sans compte, celui d’une application avec compte (#2727)', async () => {
+    const subscribe = (c: ClientSocket, id: string) =>
+      new Promise<ApiEnvelope>(r =>
+        c.emit(WS_API_EVENTS.subscribe, id, 'onCompetitionEvents', { competitionId }, r)
+      );
+    const fill = async (c: ClientSocket, n: number) => {
+      for (let i = 0; i < n; i++) expect((await subscribe(c, `s${i}`)).ok).toBe(true);
+    };
+    // Vue DT : une page, quelques abonnements
+    const dt = await connect();
+    await fill(dt, WS_MAX_SUBSCRIPTIONS);
+    expect(await subscribe(dt, 'plus')).toMatchObject({
+      ok: false,
+      error: { code: 'invalid_input' },
+    });
+    // Compte (poste client) : un écran d'épreuve en ouvre une quinzaine, plus de 20 au total
+    expect(WS_MAX_ACCOUNT_SUBSCRIPTIONS).toBeGreaterThan(WS_MAX_SUBSCRIPTIONS);
+    const station = await assistant();
+    await fill(station, WS_MAX_ACCOUNT_SUBSCRIPTIONS);
+    expect(await subscribe(station, 'plus')).toMatchObject({
+      ok: false,
+      error: { code: 'invalid_input' },
+    });
+  });
+
   it('compte supprimé : appel refusé, socket fermé', async () => {
     const c = await assistant();
     accounts.delete('a1');
@@ -262,5 +289,28 @@ d('adaptateur WebSocket : comptes du multi-poste (docs/adr/0029, lot 3)', () => 
     );
     const admin: StationAccount = { id: 'x', role: 'admin', competitionIds: [] };
     expect(wsAccountRefusal('listStationAccounts', {}, admin, 's')?.code).toBe('permission_denied');
+  });
+
+  it('avis de toutes les épreuves : épreuve créée sur le serveur reçue par le client (#2720)', async () => {
+    const c = await assistant([competitionId]);
+    const events: unknown[] = [];
+    c.on(WS_API_EVENTS.event, (id: string, e: unknown) => events.push([id, e]));
+    const ok = await new Promise<ApiEnvelope>(r =>
+      c.emit(WS_API_EVENTS.subscribe, 'all', 'onCompetitionEvents', {}, r)
+    );
+    expect(ok).toEqual({ ok: true, data: null });
+    publishCompetitionEvent({ type: 'competitions:changed', competitionId: other });
+    await vi.waitFor(() =>
+      expect(events).toEqual([['all', { type: 'competitions:changed', competitionId: other }]])
+    );
+  });
+
+  it('wsAccountRefusal : lecture sans épreuve servie, commande sans épreuve refusée (#2720)', () => {
+    const a: StationAccount = { id: 'a', role: 'assistant', competitionIds: [competitionId] };
+    expect(wsAccountRefusal('onCompetitionEvents', {}, a, 's')).toBeNull();
+    expect(wsAccountRefusal('onCompetitionEvents', { competitionId: 42 }, a, 's')?.code).toBe(
+      'permission_denied'
+    );
+    expect(wsAccountRefusal('recordScore', {}, a, 's')?.code).toBe('permission_denied');
   });
 });

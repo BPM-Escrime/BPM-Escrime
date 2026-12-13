@@ -36,6 +36,7 @@ import {
   type FormulaPhaseV2,
   type FormulaV2,
   type PoolDistribution,
+  type PoolRoundRanking,
   type PoolRoundPhase,
   type QuestPhase,
   type SplitBranch,
@@ -445,6 +446,7 @@ const POOL_FIELDS = [
   'scoring',
   'qualification',
   'seeding',
+  'ranking',
   'boutOrder',
   'stripsPerPool',
   'distribution',
@@ -639,6 +641,8 @@ const isRule = (v: unknown): v is AdvancementRule =>
   typeof v === 'object' && v !== null && typeof (v as { mode?: unknown }).mode === 'string';
 
 const POOL_DISTRIBUTIONS: readonly PoolDistribution[] = ['serpentine', 'byLevel'];
+/** Classement de clôture d'un tour (#2735, ADR-0036) ; « round » : défaut, clé absente */
+const POOL_RANKINGS: readonly PoolRoundRanking[] = ['round', 'cumulative'];
 
 function setPool(
   p: PoolRoundPhase,
@@ -664,6 +668,15 @@ function setPool(
       throw new FormulaOperationError(
         `${where} : « distribution » attend ${POOL_DISTRIBUTIONS.join(' | ')}`
       );
+    }
+  }
+  if ('ranking' in rest) {
+    // null ou « round » : classement du tour seul (défaut, clé absente)
+    if (rest.ranking == null || rest.ranking === 'round') {
+      const { ranking: _r, ...withoutRanking } = next;
+      next = withoutRanking;
+    } else if (!POOL_RANKINGS.includes(rest.ranking as PoolRoundRanking)) {
+      throw new FormulaOperationError(`${where} : « ranking » attend ${POOL_RANKINGS.join(' | ')}`);
     }
   }
   if (qualifiers !== undefined) {
@@ -1114,6 +1127,8 @@ function formulaIssues(
     const strips = stripsPerPoolIssue(p);
     if (strips)
       out.push(remark('invalid_strips_per_pool', `pool-${r}`, `tour ${r + 1} : ${strips}`));
+    if (p.ranking !== undefined && !POOL_RANKINGS.includes(p.ranking))
+      out.push(remark('invalid_ranking', `pool-${r}`, `tour ${r + 1} : classement inconnu`));
   });
   // Chaque tour jugé comme s'il était le premier (mêmes bornes que les réglages plats)
   pools.forEach((p, r) => {

@@ -28,8 +28,11 @@ function writeGregAutoPublish(competitionId: string | undefined, on: boolean) {
   }
 }
 
-/** `publish` est lu via une ref : l'intervalle n'est pas recréé à chaque rendu. */
-export function useGregAutoPublish(publish: () => void, competitionId?: string) {
+/**
+ * `publish` est lu via une ref : l'intervalle n'est pas recréé à chaque rendu. `enabled` faux
+ * (poste client, #2721) : rien n'est publié, l'état mémorisé est gardé.
+ */
+export function useGregAutoPublish(publish: () => void, competitionId?: string, enabled = true) {
   const [on, setOnState] = useState(() => readGregAutoPublish(competitionId));
   useEffect(() => {
     setOnState(readGregAutoPublish(competitionId));
@@ -46,10 +49,10 @@ export function useGregAutoPublish(publish: () => void, competitionId?: string) 
     ref.current = publish;
   });
   useEffect(() => {
-    if (!on) return;
+    if (!on || !enabled) return;
     ref.current();
     const timer = setInterval(() => ref.current(), GREG_AUTO_PUBLISH_INTERVAL_MS);
     return () => clearInterval(timer);
-  }, [on]);
+  }, [on, enabled]);
   return [on, setOn] as const;
 }

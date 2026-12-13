@@ -6,7 +6,7 @@
 
 import { exportFileName } from '../fileNames';
 import { fileLabel } from './fileLabels';
-import { Fencer, PoolRanking, Weapon } from '../../types';
+import { Fencer, Gender, PoolRanking, Weapon } from '../../types';
 import { statusCode } from '../forfeit';
 import type { PdfTemplate } from '../../types/pdfTemplate.types';
 import { templateColumns, templateColumnWidths } from '../../types/pdfTemplate.types';
@@ -24,6 +24,31 @@ import { formatQuestPerMatch } from '../poolCalculations';
 import { isDnf, isDnsRanking } from '../../domain/pools/poolForfeit';
 import { getActiveLocale } from '../localeFormat';
 import { escHtml } from './bookToc';
+import type { RankingOriginLine } from '../../domain/ranking/rankingOrigin';
+import { rankingOriginTexts, rankingOriginTitle } from '../rankingOriginText';
+
+// ─── Origine du classement (#2740) ───────────────────────────────────────────
+
+/** Style de l'élément « Origine du classement » du modèle « Classement » */
+export const RANKING_ORIGIN_CSS = `
+.ranking-origin { margin-top: 5mm; font-size: 8pt; color: var(--gray-dark); break-inside: avoid; }
+.ranking-origin h2 { font-size: 9pt; color: var(--navy); margin-bottom: 1.5mm; }
+.ranking-origin ul { padding-left: 5mm; }
+.ranking-origin li { margin: 0.8mm 0; }
+`;
+
+/** Élément « Origine du classement » (lignes du domaine, langue des PDF) ; rien sans ligne */
+export function rankingOriginSection(origin: readonly RankingOriginLine[] | undefined): string {
+  if (!origin?.length) return '';
+  const items = rankingOriginTexts(origin, pdfT)
+    .map(text => `<li>${escHtml(text)}</li>`)
+    .join('');
+  return `
+  <div class="ranking-origin">
+    <h2>${escHtml(rankingOriginTitle(pdfT))}</h2>
+    <ul>${items}</ul>
+  </div>`;
+}
 
 // ─── Export Classement Général ───────────────────────────────────────────────
 
@@ -52,6 +77,13 @@ export interface RankingPdfColumn<R> {
 
 const cell = (style: string, content: string) => `<td style="${style}">${content}</td>`;
 const head = (label: string, style = '') => `<th style="${style}">${label}</th>`;
+
+/** Sexe en toutes lettres : Homme ou Dame ; mixte ou inconnu → vide. */
+export function genderLabel(gender: Gender | undefined): string {
+  if (gender === Gender.MALE) return pdfT('gender_male', 'Homme');
+  if (gender === Gender.FEMALE) return pdfT('gender_female', 'Dame');
+  return '';
+}
 
 /** Colonnes d'identité, communes au classement général et au classement final (#2475). */
 export function identityColumns<R>(
@@ -98,6 +130,11 @@ export function identityColumns<R>(
       id: 'license',
       th: () => head(pdfT('col_license', 'Licence')),
       td: r => cell('text-align:center', escHtml(fencer(r).license ?? '')),
+    },
+    {
+      id: 'gender',
+      th: () => head(pdfT('col_gender', 'Sexe')),
+      td: r => cell('text-align:center', escHtml(genderLabel(fencer(r).gender))),
     },
   ];
 }
@@ -152,7 +189,9 @@ export function generateRankingHTML(
   visibleColumns: string[],
   logoBase64?: string,
   rawTemplate?: PdfTemplate,
-  nameLabels?: { lastName: string; firstName: string }
+  nameLabels?: { lastName: string; firstName: string },
+  /** Origine du classement tirée de la formule (#2740) ; absente : élément vide */
+  origin?: readonly RankingOriginLine[]
 ): string {
   const template = templateFor(rawTemplate, 'ranking');
   const now = new Date().toLocaleDateString(getActiveLocale(), {
@@ -250,6 +289,7 @@ export function generateRankingHTML(
     <thead><tr>${headers}</tr></thead>
     <tbody>${rows}</tbody>
   </table>`,
+    'ranking-origin': rankingOriginSection(origin),
     footer: `
   <div class="doc-footer">
     <span>BPM - Escrime</span>
@@ -257,7 +297,7 @@ export function generateRankingHTML(
   </div>`,
   };
 
-  const defaultOrder = ['header', 'gold-bar', 'ranking-table', 'footer'];
+  const defaultOrder = ['header', 'gold-bar', 'ranking-table', 'ranking-origin', 'footer'];
   const body = assembleBody(sections, template, defaultOrder);
 
   return `<!DOCTYPE html>
@@ -269,6 +309,7 @@ export function generateRankingHTML(
     ${BASE_CSS}
     ${cssOverrides}
     ${RANKING_TABLE_CSS}
+    ${RANKING_ORIGIN_CSS}
   </style>
 </head>
 <body>
@@ -284,7 +325,9 @@ function buildRankingHTML(
   visibleColumns?: string[],
   logoBase64?: string,
   template?: PdfTemplate,
-  nameLabels?: { lastName: string; firstName: string }
+  nameLabels?: { lastName: string; firstName: string },
+  /** Origine du classement général tirée de la formule (#2746) */
+  origin?: readonly RankingOriginLine[]
 ): string {
   if (ranking.length === 0)
     throw new Error(pdfT('ranking_empty', 'Aucun tireur dans le classement'));
@@ -301,7 +344,16 @@ function buildRankingHTML(
     'quest',
     'index',
   ];
-  return generateRankingHTML(ranking, title, isLaserSabre, cols, logoBase64, template, nameLabels);
+  return generateRankingHTML(
+    ranking,
+    title,
+    isLaserSabre,
+    cols,
+    logoBase64,
+    template,
+    nameLabels,
+    origin
+  );
 }
 
 /** Classement général en PDF, nommé d'après l'épreuve (#2635) */

@@ -9,7 +9,11 @@ import { Pool, Match, MatchStatus, Fencer } from '../../types';
 import { calculateFencerQuestStats } from '../../domain/pools/questPoints';
 import { isSplitPool, stripsLabel } from '../../domain/pools/splitPool';
 import type { PdfTemplate } from '../../types/pdfTemplate.types';
-import { templateColumns, templateColumnWidths } from '../../types/pdfTemplate.types';
+import {
+  templateColumns,
+  templateColumnWidths,
+  touchMarksCount,
+} from '../../types/pdfTemplate.types';
 import {
   savePDF,
   printHTML,
@@ -19,7 +23,9 @@ import {
   BASE_CSS,
   pdfLang,
   pdfT,
+  touchMarksHTML,
 } from './core';
+import { POOL_SHEET_CSS } from './poolPdfStyles';
 import { getActiveLocale } from '../localeFormat';
 import { extractBodyContent, extractStyleContent } from './bookPdf';
 import { escHtml } from './bookToc';
@@ -51,6 +57,10 @@ export interface PoolExportOptions {
   stripQrList?: Array<{ strip: number; dataUrl?: string }>;
   /** Coins OCR (position fixe) ; false dans les dossiers multi-sections, sinon répétés sur chaque page (#1712) */
   ocrMarks?: boolean;
+  /** Score maximum de repli, si les matchs de la poule n'en portent pas : touches à cocher (#2726) */
+  maxScore?: number;
+  /** Tour de poules, sous le nom de l'épreuve dans l'en-tête (#2726) */
+  round?: number;
 }
 
 /** Colonnes calculées masquées par l'option `hideStatColumns`. */
@@ -171,6 +181,22 @@ const statCols = (ctx: ColCtx = {}): StatCol[] => [
   },
 ];
 
+/** Au-delà (poules de 7 et plus), grille et matchs resserrés : feuille sur une page (#2726) */
+const DENSE_BOUTS = 15;
+/** Au-delà (poules de 8 et plus), matchs à jouer sur 3 colonnes en portrait (#2726) */
+const COMPACT_BOUTS = 21;
+
+/**
+ * Côté (mm) des cases carrées de la matrice, à remplir par l'arbitre (#2726) : le plus grand
+ * qui garde la feuille sur une page A4 portrait.
+ */
+export function matrixCellMm(fencerCount: number): number {
+  // Poules de 8 : matchs sur 3 colonnes, place gagnée pour la matrice
+  const byCount: Record<number, number> = { 6: 11, 7: 11, 8: 12, 9: 8.5 };
+  if (fencerCount <= 5) return 13;
+  return byCount[fencerCount] ?? 8;
+}
+
 /** Colonnes hors statistiques : jamais tirées des colonnes de l'écran. */
 const POOL_EXTRA_COLUMN_IDS = ['signature'];
 
@@ -264,24 +290,31 @@ export function generatePoolHTML(
   const isLaserSabre = options.weapon === 'L';
   const allCols = statCols({ signatures: options.signatures });
   const byId = new Map(allCols.map(c => [c.id, c]));
-  const available = (c: StatCol) => c.id !== 'quest' || isLaserSabre;
-  // Colonnes du modèle (#2475) : ordre et choix ; sinon colonnes de l'écran puis signature
+  const available = (id: string) => id !== 'quest' || isLaserSabre;
+  // Colonnes du modèle (#2475) : ordre et choix, tireur et matrice compris (#2726) ; sinon
+  // tireur, matrice, colonnes de l'écran (statistiques à défaut), signature
   const chosen = templateColumns(template, 'pool');
-  const baseCols = chosen
-    ? chosen.map(id => byId.get(id)).filter((c): c is StatCol => !!c)
-    : [
-        ...(options.visibleColumns
-          ? allCols.filter(
-              c => options.visibleColumns!.includes(c.id) && !POOL_EXTRA_COLUMN_IDS.includes(c.id)
-            )
-          : allCols.filter(c => !POOL_EXTRA_COLUMN_IDS.includes(c.id))),
-        byId.get('signature')!,
-      ];
+  // Feuille vierge (aucun match fini, feuille de l'arbitre) : sans choix du modèle, pas de
+  // statistiques ; choisies dans le modèle, cases laissées en blanc, à remplir (#2726)
+  const blankSheet = finishedCount === 0;
+  const order: string[] = chosen ?? [
+    'name',
+    'matrix',
+    ...(options.visibleColumns
+      ? allCols.filter(c => options.visibleColumns!.includes(c.id))
+      : allCols.filter(c => POOL_PDF_STAT_COLUMN_IDS.includes(c.id))
+    )
+      .filter(c => !POOL_EXTRA_COLUMN_IDS.includes(c.id))
+      .filter(c => !blankSheet || !POOL_PDF_STAT_COLUMN_IDS.includes(c.id))
+      .map(c => c.id),
+    'signature',
+  ];
   // Largeurs imposées par le modèle (#2475)
   const widths = templateColumnWidths(template, 'pool');
-  const activeCols = baseCols
+  const activeIds = order
+    .filter(id => id === 'name' || id === 'matrix' || byId.has(id))
     .filter(available)
-    .filter(c => !options.hideStatColumns || !POOL_PDF_STAT_COLUMN_IDS.includes(c.id));
+    .filter(id => !options.hideStatColumns || !POOL_PDF_STAT_COLUMN_IDS.includes(id));
 
   const rankings = fencers.map(f => ({
     fencer: f,
@@ -299,53 +332,75 @@ export function generatePoolHTML(
   });
   const rankMap = new Map(rankings.map(r => [r.fencer.id, r]));
 
-  const colHeaders = fencers.map((_, i) => `<th class="num-header">${i + 1}</th>`).join('');
-  const rows = fencers
-    .map((fencer, row) => {
-      const data = rankMap.get(fencer.id)!;
-      const cells = fencers
-        .map((opponent, col) => {
-          if (row === col) return '<td class="diagonal"></td>';
-          const s = getScoreForCell(fencer, opponent, matches);
-          if (!s) return '<td class="cell-pending"></td>';
-          return `<td class="${s.isVictory ? 'cell-victory' : 'cell-defeat'}">${s.display}</td>`;
-        })
-        .join('');
-      const statCells = activeCols.map(c => `<td class="${c.cls}">${c.render(data)}</td>`).join('');
-      return `
-      <tr>
-        <td class="num-cell">${row + 1}</td>
-        <td class="name-cell">${fencer.lastName.toUpperCase()} ${fencer.firstName ?? ''}</td>
-        ${cells}
-        ${statCells}
-      </tr>`;
-    })
-    .join('');
+  const headerCells = (id: string): string => {
+    if (id === 'name')
+      return `<th class="num-header">#</th><th class="name-header"${widthStyle(widths.name)}>${pdfT('fencer', 'Tireur')}</th>`;
+    if (id === 'matrix')
+      return fencers.map((_, i) => `<th class="num-header mx">${i + 1}</th>`).join('');
+    const c = byId.get(id)!;
+    return `<th class="${headerClass(c)}"${widthStyle(widths[c.id])}>${c.header}</th>`;
+  };
+  const rowCells = (fencer: Fencer, row: number): string => {
+    const data = rankMap.get(fencer.id)!;
+    return activeIds
+      .map(id => {
+        if (id === 'name')
+          return `<td class="num-cell">${row + 1}</td><td class="name-cell">${escHtml(`${fencer.lastName.toUpperCase()} ${fencer.firstName ?? ''}`)}</td>`;
+        if (id === 'matrix')
+          return fencers
+            .map((opponent, col) => {
+              if (row === col) return '<td class="mx diagonal ink-gray"></td>';
+              const s = getScoreForCell(fencer, opponent, matches);
+              if (!s) return '<td class="mx cell-pending"></td>';
+              return `<td class="mx ${s.isVictory ? 'cell-victory' : 'cell-defeat'}">${s.display}</td>`;
+            })
+            .join('');
+        const c = byId.get(id)!;
+        const blank = blankSheet && POOL_PDF_STAT_COLUMN_IDS.includes(id);
+        return `<td class="${c.cls}">${blank ? '' : c.render(data)}</td>`;
+      })
+      .join('');
+  };
+  const rows = fencers.map((fencer, row) => `<tr>${rowCells(fencer, row)}</tr>`).join('\n');
 
-  const matchIndexById = new Map(matches.map((m, i) => [m.id, i + 1]));
+  // Matchs à jouer (#2726) : numéro M1, M2… en gros, un tireur par ligne (numéro dans la poule),
+  // touches à cocher de 1 au score maximum de la poule
+  // Ordre et numéros des matchs : ceux de l'empreinte, triés par numéro (docs/adr/0064) ;
+  // numéro absent : ordre de la liste
+  const boutOrder = matches
+    .map((m, i) => ({ m, key: Number.isFinite(m.number) ? m.number : i }))
+    .sort((a, b) => a.key - b.key)
+    .map(({ m }) => m);
+  const matchIndexById = new Map(boutOrder.map((m, i) => [m.id, i + 1]));
+  const fencerNumber = new Map(fencers.map((f, i) => [f.id, i + 1]));
+  // Cases de touches : score maximum des matchs de la poule d'abord, pour que la feuille seule et
+  // l'impression groupée soient identiques ; aide au remplissage hors empreinte (docs/adr/0064)
+  const marks = touchMarksHTML(touchMarksCount(matches[0]?.maxScore ?? options.maxScore));
+  const boutLine = (f: Fencer | null | undefined) =>
+    `<div class="bout-line"><span class="bout-fencer-num">${f ? (fencerNumber.get(f.id) ?? '?') : '?'}</span><span class="bout-fencer-name">${escHtml(f ? `${f.lastName.toUpperCase()} ${f.firstName ?? ''}` : '?')}</span>${marks}</div>`;
   // Poule dédoublée : piste de chaque match (docs/adr/0074 §7)
   const stripTag = (m: { strip?: number }) =>
     isSplitPool(pool) && m.strip != null
       ? `<span class="match-strip">${pdfT('strip', 'Piste')} ${m.strip}</span> `
       : '';
-  const pending = matches.filter(m => m.status !== MatchStatus.FINISHED);
+  const pending = boutOrder.filter(m => m.status !== MatchStatus.FINISHED);
   const pendingSection =
     pending.length === 0
       ? ''
       : `
     <div class="section-label">${pdfT('matches_to_play', 'Matchs à jouer')} (${pending.length})</div>
-    <div class="match-grid">
+    <div class="bout-grid${options.landscape ? ' bout-grid-landscape' : ''}${pending.length > DENSE_BOUTS ? ' bout-grid-dense' : ''}${pending.length > COMPACT_BOUTS ? ' bout-grid-compact' : ''}">
       ${pending
-        .map(m => {
-          const idx = matchIndexById.get(m.id) ?? 0;
-          const rA = rankMap.get(m.fencerA?.id ?? '')?.rank ?? '?';
-          const rB = rankMap.get(m.fencerB?.id ?? '')?.rank ?? '?';
-          return `<div class="match-item match-pending">${idx}. ${stripTag(m)}(${rA}) ${m.fencerA?.lastName ?? '?'} — (${rB}) ${m.fencerB?.lastName ?? '?'}</div>`;
-        })
-        .join('')}
+        .map(
+          m => `<div class="bout">
+        <div class="bout-num">M${matchIndexById.get(m.id) ?? 0}${stripTag(m)}</div>
+        <div class="bout-lines">${boutLine(m.fencerA)}${boutLine(m.fencerB)}</div>
+      </div>`
+        )
+        .join('\n      ')}
     </div>`;
 
-  const finished = matches.filter(m => m.status === MatchStatus.FINISHED);
+  const finished = boutOrder.filter(m => m.status === MatchStatus.FINISHED);
   const finishedSection =
     finished.length === 0
       ? ''
@@ -357,7 +412,7 @@ export function generatePoolHTML(
           const idx = matchIndexById.get(m.id) ?? 0;
           const sA = m.scoreA?.isVictory ? `V${m.scoreA.value}` : `${m.scoreA?.value ?? 0}`;
           const sB = m.scoreB?.isVictory ? `V${m.scoreB.value}` : `${m.scoreB?.value ?? 0}`;
-          return `<div class="match-item match-done">${idx}. ${stripTag(m)}${m.fencerA?.lastName ?? '?'} <b>${sA}–${sB}</b> ${m.fencerB?.lastName ?? '?'}</div>`;
+          return `<div class="match-item match-done">M${idx} ${stripTag(m)}${escHtml(m.fencerA?.lastName ?? '?')} <b>${sA}–${sB}</b> ${escHtml(m.fencerB?.lastName ?? '?')}</div>`;
         })
         .join('')}
     </div>`;
@@ -369,51 +424,98 @@ export function generatePoolHTML(
     ? `<span class="chip"><strong>${pdfT('category', 'Catégorie')}</strong> ${category}</span>`
     : '';
 
-  const assignedReferees = pool.referees ?? [];
-  const refereeLabel =
-    assignedReferees.length > 0
-      ? `<span style="font-size:0.85em;color:#ffffff;font-weight:600;">🧑‍⚖️ ${assignedReferees.map(r => `${r.lastName} ${r.firstName}`).join(' / ')}</span>`
+  // En-tête (#2726) : épreuve, tour et poule au centre ; poule, piste, date et heure, arbitres
+  // à droite. Information absente : ligne à remplir à la main.
+  const headerShown = template?.elements.find(e => e.id === 'header')?.visible !== false;
+  const customTitle = template?.customTitle?.trim();
+  const centerTitle = customTitle || competitionName || runtimeTitle;
+  const roundLabel = options.round ? pdfT('round_n', 'Tour {{n}}', { n: options.round }) : '';
+  const centerSub = [roundLabel, customTitle || competitionName ? runtimeTitle : '']
+    .filter(Boolean)
+    .join(' — ');
+  const strip = options.stripNumber ?? pool.strip;
+  // Poule dédoublée (docs/adr/0074 §7) : toutes ses pistes en tête, un QR par piste
+  const stripQrList =
+    options.stripQrList && options.stripQrList.length > 1 ? options.stripQrList : undefined;
+  const splitStrips = stripQrList
+    ? stripsLabel(stripQrList.map(q => q.strip))
+    : isSplitPool(pool)
+      ? stripsLabel(pool.strips!)
       : '';
+  const assignedReferees = pool.referees ?? [];
+  // Information non saisie : case blanche, à remplir à la main (#2726)
+  const blankField = (cls = '') => `<span class="pool-info-blank${cls}"></span>`;
+  const infoLine = (label: string, value: string, blank = blankField()) =>
+    `<div class="pool-info-line"><span class="pool-info-label">${escHtml(label)}</span><span class="pool-info-value">${value || blank}</span></div>`;
+  const infoBlock = `
+    <div class="pool-info">
+      <div class="pool-info-lines">
+        <div class="pool-info-big">${escHtml(runtimeTitle)}</div>
+        <div class="pool-info-big pool-info-strip">${
+          // Poule dédoublée : « Pistes 4-5 » (docs/adr/0074 §7)
+          splitStrips
+            ? escHtml(`${pdfT('strips', 'Pistes')} ${splitStrips}`)
+            : `${escHtml(pdfT('strip', 'Piste'))} ${strip != null ? strip : blankField(' pool-info-blank-strip')}`
+        }</div>
+        ${
+          // Date et heure laissées en blanc, à remplir : hors empreinte (docs/adr/0064)
+          infoLine(`${pdfT('col_date', 'Date')} / ${pdfT('time', 'Heure')}`, '')
+        }
+        ${infoLine(
+          assignedReferees.length > 1 ? pdfT('referees', 'Arbitres') : pdfT('referee', 'Arbitre'),
+          assignedReferees
+            .map(
+              r =>
+                `<span class="pool-info-ref">${escHtml(`${r.lastName.toUpperCase()} ${r.firstName ?? ''}`)}</span>`
+            )
+            .join(''),
+          blankField(' pool-info-blank-tall')
+        )}
+      </div>
+      ${
+        // Poule dédoublée : un QR par piste (docs/adr/0074 §7) ; sinon QR de la piste si la
+        // saisie distante est active (#1653)
+        splitStrips && stripQrList
+          ? `<div class="pool-info-qrs" title="${escHtml(`${pdfT('strips', 'Pistes')} ${splitStrips}`)}">${stripQrList
+              .map(
+                q =>
+                  `<div class="pool-info-qr-strip">${q.dataUrl ? `<img class="pool-info-qr" src="${q.dataUrl}" alt="QR" />` : ''}<span>${pdfT('strip', 'Piste')} ${q.strip}</span></div>`
+              )
+              .join('')}</div>`
+          : options.stripQrDataUrl
+            ? `<img class="pool-info-qr" src="${options.stripQrDataUrl}" alt="QR" />`
+            : ''
+      }
+    </div>`;
 
   const sections: Record<string, string> = {
     header: `
-  <div class="doc-header">
+  <div class="doc-header pool-sheet-header">
     ${logoBase64 ? `<img class="doc-header-logo" src="${logoBase64}" alt="Logo" />` : ''}
-    <div class="doc-header-left">
-      <h1>${effectiveTitle}</h1>
-      <div class="subtitle">${pdfT('pool_sheet', 'Grille de poule')} • ${pdfT('matches_played', '{{done}}/{{total}} matchs joués', { done: finishedCount, total: matches.length })}${refereeLabel ? ' &nbsp;' + refereeLabel : ''}</div>
+    <div class="pool-sheet-title">
+      <h1>${escHtml(centerTitle)}</h1>
+      ${centerSub ? `<div class="subtitle">${escHtml(centerSub)}</div>` : ''}
     </div>
-    ${
-      // Poule dédoublée : « Pistes 4-5 », un QR par piste (docs/adr/0074 §7)
-      options.stripQrList && options.stripQrList.length > 1
-        ? `<div class="doc-header-strips" title="${pdfT('strips', 'Pistes')} ${stripsLabel(options.stripQrList.map(s => s.strip))}"><div class="doc-header-strips-label">${pdfT('strips', 'Pistes')} ${stripsLabel(options.stripQrList.map(s => s.strip))}</div>${options.stripQrList.map(s => `<div class="doc-header-strip-qr">${s.dataUrl ? `<img src="${s.dataUrl}" alt="QR" />` : ''}<span>${pdfT('strip', 'Piste')} ${s.strip}</span></div>`).join('')}</div>`
-        : // Numéro de piste affiché dès qu'il est connu ; QR seulement si la saisie distante est active (#1653)
-          options.stripNumber != null
-          ? `<div class="doc-header-strip-qr" title="${pdfT('strip', 'Piste')} ${options.stripNumber}">${options.stripQrDataUrl ? `<img src="${options.stripQrDataUrl}" alt="QR" />` : ''}<span>${pdfT('strip', 'Piste')} ${options.stripNumber}</span></div>`
-          : ''
-    }
-    <div class="doc-header-badge">P${pool.number}</div>
+    ${infoBlock}
   </div>`,
     'gold-bar': `  <div class="gold-bar"></div>`,
-    'competition-name': competitionName
-      ? `  <div class="competition-name-section">${competitionName}</div>`
-      : '',
-    'meta-chips': `
+    // Nom de l'épreuve dans l'en-tête (#2726) : bandeau seulement si l'en-tête est masqué
+    'competition-name':
+      competitionName && !headerShown
+        ? `  <div class="competition-name-section">${escHtml(competitionName)}</div>`
+        : '',
+    // Arme et catégorie seulement (#2726) : le nombre de tireurs se lit sur la grille
+    'meta-chips':
+      weaponLabel || catLabel
+        ? `
   <div class="meta-row">
     ${weaponLabel}${catLabel}
-    <span class="chip"><strong>${pdfT('fencers', 'Tireurs')}</strong> ${fencers.length}</span>
-    <span class="chip"><strong>${pdfT('matches', 'Matchs')}</strong> ${finishedCount}/${matches.length}</span>
-  </div>`,
+  </div>`
+        : '',
     'score-grid': `
-  <div class="section-label">${pdfT('score_grid', 'Grille des scores')}</div>
-  <table class="score-grid">
+  <table class="score-grid${pending.length > DENSE_BOUTS ? ' score-grid-dense' : ''}" style="--mx: ${matrixCellMm(fencers.length)}mm">
     <thead>
-      <tr>
-        <th class="num-header">#</th>
-        <th class="name-header">${pdfT('fencer', 'Tireur')}</th>
-        ${colHeaders}
-        ${activeCols.map(c => `<th class="${headerClass(c)}"${widthStyle(widths[c.id])}>${c.header}</th>`).join('')}
-      </tr>
+      <tr>${activeIds.map(headerCells).join('')}</tr>
     </thead>
     <tbody>${rows}</tbody>
   </table>`,
@@ -426,9 +528,9 @@ export function generatePoolHTML(
     <span>${now}</span>
   </div>`,
     'ocr-marks': `
-  <div class="ocr-corner ocr-tl" aria-hidden="true"></div>
-  <div class="ocr-corner ocr-tr" aria-hidden="true"></div>
-  <div class="ocr-corner ocr-bl" aria-hidden="true"></div>
+  <div class="ocr-corner ocr-tl ink-black" aria-hidden="true"></div>
+  <div class="ocr-corner ocr-tr ink-black" aria-hidden="true"></div>
+  <div class="ocr-corner ocr-bl ink-black" aria-hidden="true"></div>
   <div class="ocr-corner ocr-br" aria-hidden="true">${qrDataUrl ? `<img src="${qrDataUrl}" alt="" style="display:block;width:100%;height:100%;" />` : ''}</div>`,
   };
 
@@ -446,165 +548,23 @@ export function generatePoolHTML(
     'footer',
   ];
   // Cartons toujours imprimés, même avec un modèle antérieur à la section (t.124.3.e)
-  const body =
+  const sheet =
     assembleBody(sections, template, defaultOrder) +
     (template && !template.elements.some(e => e.id === 'cards') ? sections.cards : '');
+  const body = `<div class="pool-sheet${pending.length > DENSE_BOUTS ? ' pool-sheet-dense' : ''}">${sheet}</div>`;
   const cssOverrides = template ? buildCssOverrides(template) : '';
 
   return `<!DOCTYPE html>
 <html lang="${pdfLang()}">
 <head>
   <meta charset="UTF-8">
-  <title>${effectiveTitle}</title>
+  <title>${escHtml(effectiveTitle)}</title>
   <style>
     ${BASE_CSS}
     ${cssOverrides}
     ${options.landscape ? '@page { size: A4 landscape; margin: 10mm 12mm; }' : ''}
 
-    /* Grille scores */
-    .score-grid {
-      border-collapse: collapse;
-      width: 100%;
-      font-size: 8.5pt;
-      margin-bottom: 5mm;
-    }
-    .score-grid thead tr th {
-      background: var(--navy);
-      color: var(--white);
-      font-weight: 600;
-      padding: 2mm 1.5mm;
-      text-align: center;
-      border: 1px solid var(--navy-light);
-      font-size: 8pt;
-    }
-    .score-grid thead .name-header { text-align: left; padding-left: 3mm; min-width: 28mm; }
-    .score-grid thead .num-header { min-width: 8mm; }
-    .score-grid thead .stat-header { min-width: 10mm; background: #243858; }
-    .score-grid thead .rank-header { min-width: 10mm; background: var(--gold); color: var(--navy); }
-    .score-grid tbody tr:nth-child(odd)  td { background: var(--white); }
-    .score-grid tbody tr:nth-child(even) td { background: var(--gray-xlight); }
-    .score-grid tbody td {
-      border: 1px solid var(--border);
-      padding: 1.8mm 1.5mm;
-      text-align: center;
-      vertical-align: middle;
-    }
-    .score-grid .num-cell {
-      font-weight: 700;
-      color: var(--gold);
-      background: var(--navy) !important;
-      font-size: 8pt;
-    }
-    .score-grid .name-cell {
-      text-align: left;
-      padding-left: 3mm;
-      font-weight: 600;
-      white-space: nowrap;
-      font-size: 9pt;
-    }
-    .score-grid .diagonal { background: var(--navy) !important; }
-    .score-grid .cell-victory {
-      background: var(--green-bg) !important;
-      color: var(--green);
-      font-weight: 700;
-    }
-    .score-grid .cell-defeat { color: var(--gray-dark); }
-    .score-grid .cell-pending { background: var(--gold-bg) !important; }
-    .score-grid .stat-cell {
-      background: #f0f4f8 !important;
-      font-weight: 500;
-      font-size: 8.5pt;
-    }
-    .score-grid .rank-cell {
-      background: var(--gold) !important;
-      color: var(--navy);
-      font-weight: 900;
-      font-size: 10pt;
-    }
-    .score-grid .sig-cell {
-      min-width: 32mm;
-      border-left: 2px solid var(--border) !important;
-      text-align: center;
-      vertical-align: middle;
-      padding: 1mm !important;
-    }
-    .score-grid thead .sig-header {
-      min-width: 32mm;
-      background: #1f3a5a;
-      border-left: 2px solid var(--navy-light) !important;
-    }
-
-    /* Paysage (boîte d'impression ou option de la poule) : grille sur toute la largeur,
-       texte et cellules agrandis (#1653) */
-    @media print and (orientation: landscape) {
-      .score-grid { font-size: 10.5pt; }
-      .score-grid thead tr th { font-size: 9.5pt; padding: 2.4mm 2mm; }
-      .score-grid tbody td { padding: 2.6mm 2mm; }
-      .score-grid .num-cell { font-size: 9.5pt; }
-      .score-grid .name-cell { font-size: 11pt; }
-      .score-grid .stat-cell { font-size: 10pt; }
-      .score-grid .rank-cell { font-size: 12pt; }
-    }
-
-    /* Piste : QR et numéro centrés dans la barre d'en-tête (#1653) */
-    .doc-header { position: relative; }
-    .doc-header-strip-qr {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      margin: 0;
-    }
-    .doc-header-strip-qr span { font-size: 12pt; }
-    .doc-header-strips { display: flex; flex-wrap: wrap; gap: 1mm 3mm; justify-content: center; }
-    .doc-header-strips-label { flex-basis: 100%; text-align: center; font-weight: 700; }
-    .match-strip { font-weight: 600; }
-
-    /* Marqueurs OCR (imprimés uniquement) */
-    @media print {
-      .ocr-corner {
-        position: fixed;
-        z-index: 9999;
-        width: 6mm;
-        height: 6mm;
-        background: #000;
-        box-sizing: border-box;
-      }
-      .ocr-corner.ocr-tl { top: 1mm; left: 1mm; }
-      .ocr-corner.ocr-tr { top: 1mm; right: 1mm; }
-      .ocr-corner.ocr-bl { bottom: 1mm; left: 1mm; }
-      .ocr-corner.ocr-br {
-        bottom: 1mm; right: 1mm;
-        width: 18mm; height: 18mm;
-        background: #fff;
-        border: 1.5mm solid #000;
-        padding: 0.5mm;
-      }
-    }
-
-    /* Matchs */
-    .match-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1.5mm 4mm;
-      margin-bottom: 3mm;
-    }
-    .match-grid-2col { grid-template-columns: repeat(2, 1fr); }
-    .match-item {
-      font-size: 7.5pt;
-      padding: 1mm 2.5mm;
-      border-radius: 3px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .match-pending { background: var(--gold-bg); color: #92400e; border-left: 2px solid var(--gold); }
-    .match-done    { background: var(--green-bg); color: var(--green); border-left: 2px solid #4ade80; }
-
-    /* Cartons (#1829) : cartons P en colonne séparée (t.124.3.e) */
-    .pool-cards-table { width: 100%; border-collapse: collapse; font-size: 7.5pt; margin-bottom: 3mm; }
-    .pool-cards-table th, .pool-cards-table td { border: 1px solid #d1d5db; padding: 1mm 2mm; text-align: left; }
-    .pool-cards-table th { background: #f3f4f6; }
+    ${POOL_SHEET_CSS}
   </style>
 </head>
 <body>
@@ -711,7 +671,9 @@ export async function buildCombinedPoolsHTML(
   logoBase64?: string,
   template?: PdfTemplate,
   competitionName?: string,
-  stripQrs?: Record<string, PoolStripQr>
+  stripQrs?: Record<string, PoolStripQr>,
+  /** Tour de poules, dans l'en-tête de chaque feuille (#2726) */
+  round?: number
 ): Promise<string> {
   const pages: string[] = [];
   const styles = new Set<string>();
@@ -725,6 +687,7 @@ export async function buildCombinedPoolsHTML(
         stripQrUrl: stripQrs?.[pool.id]?.url,
         stripNumber: stripQrs?.[pool.id]?.strip,
         stripUrls: stripQrs?.[pool.id]?.strips,
+        round,
       },
       template
     );
@@ -769,7 +732,8 @@ export async function exportMultiplePoolsToPDF(
     logoBase64,
     template,
     competitionName,
-    stripQrs
+    stripQrs,
+    round
   );
   return savePDF(combined, allPoolsFileName(competitionName, round, pools));
 }

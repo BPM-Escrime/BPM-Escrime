@@ -195,6 +195,47 @@ describe('exportResultsXMLFFE', () => {
     expect(xml).toContain('Prenom="Pierre"');
   });
 
+  it('avant les poules : tous les inscrits dans <Tireurs>, comme BellePoule (#2719)', () => {
+    const a = makeFencer('f1', 1, { ref: 1, lastName: 'Martin' });
+    const b = makeFencer('f2', 2, {
+      ref: 2,
+      lastName: 'Durand',
+      status: FencerStatus.NOT_CHECKED_IN,
+    });
+    const xml = exportResultsXMLFFE(makeCompetition(), [], [], [], [], [a, b]);
+    const tireurs = xml.slice(xml.indexOf('<Tireurs>'), xml.indexOf('</Tireurs>'));
+    expect(tireurs).toContain('ID="1"');
+    expect(tireurs).toContain('Nom="Martin"');
+    expect(tireurs).toContain('ID="2"');
+    // Non pointé : absent, sans statut ; pointé : Q (#2719)
+    expect(tireurs).toMatch(/ID="2"[^>]*Presence="0" Points=/);
+    expect(tireurs).toMatch(/ID="1"[^>]*Presence="1" Statut="Q"/);
+    expect(tireurs).toContain('RangPoules=""');
+    expect(tireurs).toContain('Classement=""');
+  });
+
+  it('sans liste d’appel fournie : <Tireurs> vide, jamais les inscrits bruts (ADR-0039)', () => {
+    const a = makeFencer('f1', 1, { ref: 7, lastName: 'Martin' });
+    const xml = exportResultsXMLFFE(makeCompetition({ fencers: [a] }), [], []);
+    expect(xml).toMatch(/<Tireurs>\s*<\/Tireurs>/);
+  });
+
+  it('après les poules : seul le classement des poules, non classés exclus (ADR-0039)', () => {
+    const classe = makeFencer('f1', 1, { ref: 1 });
+    const fille = makeFencer('f2', 2, { ref: 2, lastName: 'PasséDansUneFille' });
+    const xml = exportResultsXMLFFE(
+      makeCompetition(),
+      [makeRanking(classe, { rank: 1 })],
+      [],
+      [],
+      [],
+      [classe, fille]
+    );
+    const tireurs = xml.slice(xml.indexOf('<Tireurs>'), xml.indexOf('</Tireurs>'));
+    expect(tireurs).toContain('RangPoules="1"');
+    expect(tireurs).not.toContain('PasséDansUneFille');
+  });
+
   it('date de naissance : jour enregistré, quel que soit le fuseau', () => {
     // Base : minuit UTC ; saisie ou import : minuit local
     const base = makeFencer('f1', 1, { birthDate: new Date('2001-04-05T00:00:00.000Z') });
@@ -351,28 +392,24 @@ describe('exportResultsXMLFFE', () => {
     expect(xml).toContain('      <Arbitre REF="7" Role="A"/>\n     </Match>');
   });
 
-  it('maps ABANDONED to A', () => {
-    const f = makeFencer('f1', 1, { status: FencerStatus.ABANDONED });
+  // Codes FIE 3.3 / BellePoule lus par GREG (#2719)
+  it.each([
+    [FencerStatus.QUALIFIED, 'Q'],
+    [FencerStatus.CHECKED_IN, 'Q'],
+    [FencerStatus.ELIMINATED, 'N'],
+    [FencerStatus.ABANDONED, 'A'],
+    [FencerStatus.EXCLUDED, 'E'],
+    [FencerStatus.FORFAIT, 'F'],
+  ])('statut %s écrit %s', (status, code) => {
+    const f = makeFencer('f1', 1, { status });
     const xml = exportResultsXMLFFE(makeCompetition(), [makeRanking(f)], []);
-    expect(xml).toContain('Statut="A"');
+    expect(xml).toContain(` Presence="1" Statut="${code}"`);
   });
 
-  it('maps EXCLUDED to X', () => {
-    const f = makeFencer('f1', 1, { status: FencerStatus.EXCLUDED });
+  it('forfait à l’appel (dns) : absent (#2719)', () => {
+    const f = makeFencer('f1', 1, { status: FencerStatus.FORFAIT, exclusionReason: 'dns' });
     const xml = exportResultsXMLFFE(makeCompetition(), [makeRanking(f)], []);
-    expect(xml).toContain('Statut="X"');
-  });
-
-  it('maps FORFAIT to F', () => {
-    const f = makeFencer('f1', 1, { status: FencerStatus.FORFAIT });
-    const xml = exportResultsXMLFFE(makeCompetition(), [makeRanking(f)], []);
-    expect(xml).toContain('Statut="F"');
-  });
-
-  it('maps ELIMINATED to E', () => {
-    const f = makeFencer('f1', 1, { status: FencerStatus.ELIMINATED });
-    const xml = exportResultsXMLFFE(makeCompetition(), [makeRanking(f)], []);
-    expect(xml).toContain('Statut="E"');
+    expect(xml).toContain(' Presence="0" Statut="F"');
   });
 
   describe('carton noir (#1418)', () => {

@@ -21,6 +21,8 @@ export interface MenuActionsContext {
   getBackupDir?: () => string;
   /** Dossier propre d'une épreuve sur ce poste, null sinon (docs/adr/0030) */
   getCompetitionBackupDir?: (competitionId: string) => string | null;
+  /** Poste client connecté à un poste serveur (docs/adr/0029, #2725) */
+  isClientStation?: () => boolean;
 }
 
 export function createMenuActions({
@@ -29,6 +31,7 @@ export function createMenuActions({
   onEncryptedBpm,
   getBackupDir,
   getCompetitionBackupDir,
+  isClientStation,
 }: MenuActionsContext) {
   /** Chemin proposé par « Enregistrer sous » : dossier de sauvegarde + nom */
   const defaultSavePath = (fileName: string, dedicatedDir?: string | null): string =>
@@ -151,6 +154,17 @@ export function createMenuActions({
   async function handleSaveAs(): Promise<void> {
     if (currentCompetitionId && db.getCompetition(currentCompetitionId)) {
       await exportCompetitionDialog(currentCompetitionId);
+      return;
+    }
+    // Poste client (#2725) : l'épreuve affichée est celle du serveur, absente de la base locale ;
+    // l'enregistrer depuis le poste serveur, plutôt qu'enregistrer la base locale à sa place
+    if (currentCompetitionId && isClientStation?.()) {
+      const L = getL();
+      await dialog.showMessageBox(getMainWindow()!, {
+        type: 'info',
+        title: L.saveTitle,
+        message: L.saveServerOnly,
+      });
       return;
     }
     await saveGlobalAs();

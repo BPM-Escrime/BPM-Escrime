@@ -6,6 +6,7 @@
  * Écritures dans la transaction de runCommand : tireurs, état de session, PoolRoundClosed.
  * Licensed under GPL-3.0
  */
+import { overallRankingOf } from './overallRanking';
 import {
   appliedBarragePatch,
   withdrawnFencerOf,
@@ -19,7 +20,6 @@ import {
 import { FencerStatus, type Fencer, type Pool, type TiesAtBar } from '../../../shared/types';
 import { assertTies } from './ties';
 import { selectNextRoundFencers } from '../../../shared/utils/poolRounds';
-import { computeOverallRankingAllRoundsFor } from '../../../shared/utils/poolOrchestration';
 import { isPoolRoundFinished, poolWavesOf } from '../../../shared/domain/pools/waves';
 import { isWavesRound } from '../../../shared/domain/formula/formulaV2';
 import { nextRoundPlan } from '../../../shared/domain/pools/roundSeeding';
@@ -154,7 +154,7 @@ export function closePoolRound(ctx: CommandContext, input: ClosePoolRoundInput) 
       poolPreparation: undefined,
       poolHistory: history,
       appelHistory,
-      overallRanking: computeOverallRankingAllRoundsFor([], history, isLaser(comp)),
+      overallRanking: overallRankingOf(comp, [], history),
       poolsLaunched: false,
       ...appliedBarragePatch(session, phase, withdrawnFencerOf(ctx, comp.id)),
     });

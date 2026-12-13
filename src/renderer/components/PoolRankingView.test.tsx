@@ -5,12 +5,18 @@
  */
 
 import '@testing-library/jest-dom';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import PoolRankingView from './PoolRankingView';
 import { TranslationProvider } from '../contexts/TranslationContext';
-import { FencerStatus, PoolRanking, Weapon } from '../../shared/types';
+import { FencerStatus, Pool, PoolRanking, Weapon } from '../../shared/types';
+import type { RankingOriginLine } from '../../shared/domain/ranking/rankingOrigin';
+
+const printRankingHTML = vi.fn().mockResolvedValue(undefined);
+vi.mock('../../shared/utils/pdfExport', () => ({
+  printRankingHTML: (...args: unknown[]) => printRankingHTML(...args),
+}));
 
 const row = (
   id: string,
@@ -75,5 +81,72 @@ describe('PoolRankingView – indice', () => {
       ...container.querySelectorAll('td.ranking-index--positive, td.ranking-index--negative'),
     ].map(td => td.textContent?.trim());
     expect(cells).toEqual(['+18', '+0', '-21']);
+  });
+});
+
+describe('PoolRankingView – « Recalculer » sur tous les tours (#2735)', () => {
+  it('classement général fourni par computeRanking (cumul, éliminés des tours précédents)', () => {
+    const overall = [row('9', 1, FencerStatus.QUALIFIED), row('8', 2, FencerStatus.ELIMINATED)];
+    const computeRanking = vi.fn(() => overall);
+    const onRankingChange = vi.fn();
+    const pools = [{ id: 'p', fencers: [], matches: [] } as unknown as Pool];
+    const { container } = render(
+      <TranslationProvider>
+        <PoolRankingView
+          pools={pools}
+          weapon={Weapon.EPEE}
+          computeRanking={computeRanking}
+          onRankingChange={onRankingChange}
+        />
+      </TranslationProvider>
+    );
+    // Sans classement fourni : le calcul de l'épreuve, pas les poules affichées seules
+    expect(screen.getByText('NOM8')).toBeInTheDocument();
+    fireEvent.click(container.querySelector('.is-22b62c')!);
+    expect(onRankingChange).toHaveBeenCalledWith(overall);
+  });
+});
+
+describe('PoolRankingView – origine du classement (#2746)', () => {
+  const origin: RankingOriginLine[] = [
+    { kind: 'pools', round: 2, rounds: 2, cumulative: true, places: true, criteria: 'standard' },
+  ];
+
+  it('encadré sous le tableau et origine transmise à l’impression', async () => {
+    render(
+      <TranslationProvider>
+        <PoolRankingView
+          pools={[]}
+          weapon={Weapon.EPEE}
+          ranking={[row('1', 1, FencerStatus.QUALIFIED)]}
+          origin={origin}
+        />
+      </TranslationProvider>
+    );
+    expect(screen.getByTestId('ranking-origin').textContent).toContain(
+      'Classement sur le cumul des tours 1 à 2 de poules'
+    );
+    fireEvent.click(screen.getByLabelText('Imprimer'));
+    await waitFor(() => expect(printRankingHTML).toHaveBeenCalled());
+    expect(printRankingHTML.mock.calls[0][7]).toBe(origin);
+  });
+
+  it('classement initial (sans poules) : ni encadré ni origine imprimée', async () => {
+    printRankingHTML.mockClear();
+    render(
+      <TranslationProvider>
+        <PoolRankingView
+          pools={[]}
+          weapon={Weapon.EPEE}
+          ranking={[row('1', 1, FencerStatus.QUALIFIED)]}
+          origin={origin}
+          isInitialRanking
+        />
+      </TranslationProvider>
+    );
+    expect(screen.queryByTestId('ranking-origin')).toBeNull();
+    fireEvent.click(screen.getByLabelText('Imprimer'));
+    await waitFor(() => expect(printRankingHTML).toHaveBeenCalled());
+    expect(printRankingHTML.mock.calls[0][7]).toBeUndefined();
   });
 });

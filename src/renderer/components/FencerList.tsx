@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import { Funnel, QrCode, ScanLine, Trash2 } from 'lucide-react';
+import { Funnel, Printer, QrCode, ScanLine, Trash2 } from 'lucide-react';
 import { SearchDialogButton } from './common/SearchDialogButton';
 import { Icon } from './common/Icon';
 // qrcode chargé à la demande (génération du QR uniquement à l'affichage)
@@ -14,6 +14,7 @@ import { MENU_ITEM, DROPDOWN_WRAP } from './fencerList.styles';
 import { COLUMNS, FencerListProps } from './fencerListShared';
 import { useFencerListState } from '../hooks/fencerList/useFencerListState';
 import { FencerListTable } from './fencerList/FencerListTable';
+import { useIsClientStation } from './app/ClientConnectionControl';
 
 // Fiche du tireur chargée à l'ouverture (modale rare, budget du bundle)
 const EditFencerModal = React.lazy(() => import('./EditFencerModal'));
@@ -22,6 +23,9 @@ const CardCheckInModal = React.lazy(() => import('./fencerList/CardCheckInModal'
 
 const FencerListComponent: React.FC<FencerListProps> = (props: FencerListProps) => {
   const fencerListState = useFencerListState({ ...props });
+  // Poste client (#2725) : archives et photos sont des fichiers du poste serveur, qui a l'épreuve
+  const serverOnly =
+    useIsClientStation() === true ? fencerListState.t('client.server_only') : undefined;
   const {
     fencers,
     t,
@@ -55,6 +59,7 @@ const FencerListComponent: React.FC<FencerListProps> = (props: FencerListProps) 
     setExportMenuOpen,
     exportMenuOpen,
     handleExportPDF,
+    handlePrintAppel,
     handleExportFencers,
     handleExportFencersArchive,
     handleExportPhotos,
@@ -245,6 +250,7 @@ const FencerListComponent: React.FC<FencerListProps> = (props: FencerListProps) 
                       <Button
                         variant="ghost"
                         style={MENU_ITEM}
+                        disabledReason={serverOnly}
                         onClick={() => {
                           handleImportFencersArchive();
                           setImportMenuOpen(false);
@@ -255,6 +261,7 @@ const FencerListComponent: React.FC<FencerListProps> = (props: FencerListProps) 
                       <Button
                         variant="ghost"
                         style={MENU_ITEM}
+                        disabledReason={serverOnly}
                         title={t('privacy.photo_consent')}
                         onClick={() => {
                           handleImportPhotos();
@@ -271,6 +278,14 @@ const FencerListComponent: React.FC<FencerListProps> = (props: FencerListProps) 
           )}
           {fencers.length > 0 && (
             <>
+              <Button
+                data-testid="print-appel"
+                icon={<Printer size={15} aria-hidden="true" />}
+                onClick={() => void handlePrintAppel()}
+                title={t('fencerList.print_appel_title')}
+              >
+                {t('fencerList.print_appel')}
+              </Button>
               <div ref={exportMenuRef} style={DROPDOWN_WRAP}>
                 <Button onClick={() => setExportMenuOpen(o => !o)} title={t('actions.export')}>
                   {t('fencerList.export_menu')}
@@ -281,7 +296,7 @@ const FencerListComponent: React.FC<FencerListProps> = (props: FencerListProps) 
                       variant="ghost"
                       style={MENU_ITEM}
                       onClick={() => {
-                        handleExportPDF();
+                        void handleExportPDF();
                         setExportMenuOpen(false);
                       }}
                     >
@@ -310,6 +325,7 @@ const FencerListComponent: React.FC<FencerListProps> = (props: FencerListProps) 
                     <Button
                       variant="ghost"
                       style={MENU_ITEM}
+                      disabledReason={serverOnly}
                       onClick={() => {
                         handleExportFencersArchive();
                         setExportMenuOpen(false);
@@ -320,6 +336,7 @@ const FencerListComponent: React.FC<FencerListProps> = (props: FencerListProps) 
                     <Button
                       variant="ghost"
                       style={MENU_ITEM}
+                      disabledReason={serverOnly}
                       onClick={() => {
                         handleExportPhotos();
                         setExportMenuOpen(false);

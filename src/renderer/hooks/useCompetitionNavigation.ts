@@ -64,7 +64,8 @@ interface UseCompetitionNavigationParams {
   setPools: Setter<Pool[]>;
   overallRanking: PoolRanking[];
   setOverallRanking: Setter<PoolRanking[]>;
-  computeOverallRanking: PoolManagement['computeOverallRanking'];
+  /** Classement général des poules, tous les tours (#1051, #2735) */
+  computeOverallRanking: (pools: Pool[]) => PoolRanking[];
   nextPoolRound: PoolManagement['nextPoolRound'];
   currentPoolRound: number;
   currentAppelFencers: Fencer[];

@@ -57,6 +57,7 @@ import QuestSection from './competition/QuestSection';
 import PoolsPhase from './competition/PoolsPhase';
 import { rankingNextRoundAction, rankingTableauNavAction } from './competition/competitionDerived';
 import { useBpmClient } from '../api/BpmClientContext';
+import { useIsClientStation } from './app/ClientConnectionControl';
 import { persistCompetitionUpdate } from '../api/competitionUpdate';
 import { writeEntryOrderDraft, writePoolDraft } from '../hooks/posteUiState';
 import {
@@ -201,7 +202,8 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
     updateWaves,
     confirm,
     setOverallRanking,
-    computeOverallRanking,
+    computeOverallRankingAllRounds,
+    computeRoundRanking,
     handlePrintWaveSheets,
     printWaves,
     poolCardSize,
@@ -350,9 +352,13 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
 
   // Publication GREG auto : minuteur au niveau de la compétition, actif quel que soit
   // l'onglet ouvert ; le bouton ON/OFF reste dans « Saisie distante » (#1328)
+  // Poste client : publication du ressort du poste serveur, rien n'est envoyé (#2721) ;
+  // état de connexion pas encore connu : on attend
+  const clientStation = useIsClientStation();
   const [gregAutoOn, setGregAutoOn] = useGregAutoPublish(
     () => void exportResultsXML(overallRanking, finalResults, pools, 'greg-auto'),
-    competition.id
+    competition.id,
+    clientStation === false
   );
 
   // Formule enregistrée sans tour de poules : le tableau suit l'appel (ADR-0037)
@@ -387,8 +393,11 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
     const pre = formulaSegment(storedFormula, 0)?.poolRounds ?? 0;
     const seeds = entrySeeds(shownStage.matches);
     // Tableau qui suit : le dernier tour reste le tour courant (non archivé)
-    return computeOverallRanking(poolHistory[pre - 1] ?? pools).filter(r => seeds.has(r.fencer.id));
-  }, [shownStage, storedFormula, poolHistory, pools, computeOverallRanking]);
+    // Classement de clôture du tour (tour seul ou cumul, #2735), comme le moteur
+    return computeRoundRanking(pre, poolHistory[pre - 1] ?? pools).filter(r =>
+      seeds.has(r.fencer.id)
+    );
+  }, [shownStage, storedFormula, poolHistory, pools, computeRoundRanking]);
 
   // Classement final : classement complet des poules (comme le moteur), pas la seule coupe du
   // tableau : les non-qualifiés suivent le tableau (docs/adr/0043 amendée, F4d). Tableau arrêté
@@ -539,6 +548,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
         onOpenRemote={() => setCurrentPhase('remote')}
         gregAutoOn={gregAutoOn}
         onGregAutoChange={setGregAutoOn}
+        publishOnServerOnly={clientStation !== false}
       />
       <CompetitionNav
         competition={competition}
@@ -764,7 +774,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
               if (outcome === 'refused') return;
               if (outcome === 'local') {
                 updateWaves({ ended: true });
-                setOverallRanking(computeOverallRanking(pools));
+                setOverallRanking(computeOverallRankingAllRounds(pools));
               }
               setCurrentPhase('ranking');
             }}
@@ -803,8 +813,11 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
             <RankingPhase
               poolRoundSelector={poolRoundSelector}
               viewedPoolRound={viewedPoolRound}
+              currentPoolRound={currentPoolRound}
+              formulaSource={competition}
               viewedRoundPools={viewedRoundPools}
-              computeOverallRanking={computeOverallRanking}
+              computeRoundRanking={computeRoundRanking}
+              computeOverallRankingAllRounds={computeOverallRankingAllRounds}
               pools={pools}
               overallRanking={overallRanking}
               weapon={competition.weapon}

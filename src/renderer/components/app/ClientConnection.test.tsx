@@ -8,7 +8,14 @@ import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { ConnectServerModal } from './ConnectServerModal';
-import { ClientConnectionControl, useClientConnection } from './ClientConnectionControl';
+import {
+  ClientConnectionControl,
+  useClientConnection,
+  useIsClientStation,
+  isClientStation,
+} from './ClientConnectionControl';
+import { BpmClientProvider } from '../../api/BpmClientContext';
+import type { BpmClient } from '../../../shared/api/client';
 import { fakeApiBridge } from '../../testUtils/apiBridge';
 import { ApiError } from '../../../shared/api/client';
 
@@ -156,5 +163,94 @@ describe('bandeau du mode client (docs/adr/0029)', () => {
     expect(screen.getByText('HTTP non chiffré')).toBeInTheDocument();
     expect(screen.getByText('Connexion coupée, reconnexion…')).toBeInTheDocument();
     expect(screen.getByLabelText('Se déconnecter du serveur')).toBeInTheDocument();
+  });
+});
+
+describe('état de connexion suivi (#2721)', () => {
+  /** Client d'API simulé : réponse de getClientConnection, avis onClientConnection à la main */
+  const fakeClient = (answer: Promise<unknown>) => {
+    let push: (s: unknown) => void = () => undefined;
+    const client = {
+      query: vi.fn(() => answer),
+      subscribe: vi.fn((_n: string, _i: unknown, cb: (s: unknown) => void) => {
+        push = cb;
+        return () => undefined;
+      }),
+    } as unknown as BpmClient;
+    return { client, push: (s: unknown) => push(s) };
+  };
+
+  it('session fermée par le serveur : indicateur posé, écran rechargé', async () => {
+    const reload = vi.fn();
+    const location = window.location;
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: { ...location, reload },
+    });
+    try {
+      sessionStorage.clear();
+      const { client, push } = fakeClient(Promise.resolve({ status: 'connected' }));
+      const Probe = () => <span>{useClientConnection().status}</span>;
+      render(
+        <BpmClientProvider client={client}>
+          <Probe />
+        </BpmClientProvider>
+      );
+      await screen.findByText('connected');
+      push({ status: 'disconnected', closedByServer: true });
+      await screen.findByText('disconnected');
+      expect(sessionStorage.getItem('bpm_client_closed_by_server')).toBe('1');
+      expect(reload).toHaveBeenCalledTimes(1);
+    } finally {
+      Object.defineProperty(window, 'location', { configurable: true, value: location });
+    }
+  });
+
+  it('useIsClientStation : inconnu (null) avant la réponse, puis suivi des avis', async () => {
+    let answer: (s: unknown) => void = () => undefined;
+    const { client, push } = fakeClient(new Promise(r => (answer = r)));
+    const Probe = () => <span>{String(useIsClientStation())}</span>;
+    render(
+      <BpmClientProvider client={client}>
+        <Probe />
+      </BpmClientProvider>
+    );
+    expect(screen.getByText('null')).toBeInTheDocument();
+    answer({ status: 'disconnected' });
+    await screen.findByText('false');
+    push({ status: 'connected', url: 'https://srv', login: 'a' });
+    await screen.findByText('true');
+  });
+
+  it('useIsClientStation : poste injoignable (requête refusée) → poste seul', async () => {
+    const { client } = fakeClient(Promise.reject(new Error('indisponible')));
+    const Probe = () => <span>{String(useIsClientStation())}</span>;
+    render(
+      <BpmClientProvider client={client}>
+        <Probe />
+      </BpmClientProvider>
+    );
+    await screen.findByText('false');
+  });
+});
+
+describe('isClientStation : action ponctuelle (#2725)', () => {
+  const clientOf = (query: () => Promise<unknown>) => ({ query }) as unknown as BpmClient;
+
+  it('connecté ou en reconnexion : poste client', async () => {
+    expect(await isClientStation(clientOf(async () => ({ status: 'connected' })))).toBe(true);
+    expect(await isClientStation(clientOf(async () => ({ status: 'reconnecting' })))).toBe(true);
+  });
+
+  it('déconnecté, réponse vide ou requête refusée : poste seul', async () => {
+    expect(await isClientStation(clientOf(async () => ({ status: 'disconnected' })))).toBe(false);
+    expect(await isClientStation(clientOf(async () => null))).toBe(false);
+    expect(
+      await isClientStation(
+        clientOf(async () => {
+          throw new ApiError('unavailable', 'hors Electron');
+        })
+      )
+    ).toBe(false);
   });
 });

@@ -5,7 +5,7 @@
  */
 
 import { describe, it, expect, beforeEach } from 'vitest';
-import { usePdfTemplateStore } from './usePdfTemplateStore';
+import { migrateTemplate, usePdfTemplateStore } from './usePdfTemplateStore';
 import type { PdfTemplate } from '../../../shared/types/pdfTemplate.types';
 
 const get = () => usePdfTemplateStore.getState();
@@ -75,5 +75,50 @@ describe('usePdfTemplateStore', () => {
     get().setTemplate('pool', custom('pool'));
     expect(get().templates.tableau).toBe(before.tableau);
     expect(get().templates.ranking).toBe(before.ranking);
+  });
+});
+
+describe('modèle « Appel » (#2718)', () => {
+  it('existe par défaut', () => {
+    expect(get().templates.appel.docType).toBe('appel');
+    expect(get().templates.appel.elements.map(e => e.id)).toContain('appel-table');
+  });
+
+  it('un enregistrement antérieur sans « Appel » est complété, les autres modèles gardés', async () => {
+    const pool = { ...custom('pool'), elements: [] };
+    localStorage.setItem(
+      'bellepoule-pdf-templates',
+      JSON.stringify({ state: { templates: { pool, tableau: custom('tableau') } }, version: 0 })
+    );
+    await usePdfTemplateStore.persist.rehydrate();
+    expect(get().templates.pool.customTitle).toBe('PERSO');
+    // éléments manquants ajoutés au modèle enregistré
+    expect(get().templates.pool.elements.length).toBeGreaterThan(0);
+    expect(get().templates.ranking.docType).toBe('ranking');
+    expect(get().templates.appel.docType).toBe('appel');
+    expect(get().templates.appel.elements.length).toBeGreaterThan(0);
+    localStorage.removeItem('bellepoule-pdf-templates');
+  });
+
+  it('modèle « Classement » enregistré avant #2740 : origine ajoutée, visible, après la table', () => {
+    const old = {
+      ...custom('ranking'),
+      elements: [
+        { id: 'header', visible: true, order: 0 },
+        { id: 'gold-bar', visible: false, order: 10 },
+        { id: 'ranking-table', visible: true, order: 20 },
+        { id: 'footer', visible: true, order: 30 },
+      ],
+    };
+    const ids = [...migrateTemplate(old, 'ranking').elements]
+      .sort((a, b) => a.order - b.order)
+      .map(e => `${e.id}:${e.visible}`);
+    expect(ids).toEqual([
+      'header:true',
+      'gold-bar:false',
+      'ranking-table:true',
+      'ranking-origin:true',
+      'footer:true',
+    ]);
   });
 });

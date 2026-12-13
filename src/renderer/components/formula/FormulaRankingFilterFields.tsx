@@ -2,6 +2,7 @@
  * BPM - Escrime - Éditeur de formule : filtres du classement final (docs/adr/0043, F4d)
  * Critères proposés à l'écran, aux PDF et au CSV du classement final : catégorie, sexe, niveau,
  * HANDI. Un affichage : pas de compétition fille, la publication reste le classement complet.
+ * `keys` restreint les critères montrés (niveau simple : le sexe seul) ; les autres sont gardés.
  * Licensed under GPL-3.0
  */
 import React from 'react';
@@ -16,12 +17,15 @@ import {
 interface FormulaRankingFilterFieldsProps {
   id: string;
   filters: readonly RankingFilterKey[];
+  /** Critères montrés ; absent : tous */
+  keys?: readonly RankingFilterKey[];
   onChange: (filters: RankingFilterKey[]) => void;
 }
 
 const FormulaRankingFilterFields: React.FC<FormulaRankingFilterFieldsProps> = ({
   id,
   filters,
+  keys = RANKING_FILTER_KEYS,
   onChange,
 }) => {
   const { t } = useTranslation();
@@ -29,7 +33,7 @@ const FormulaRankingFilterFields: React.FC<FormulaRankingFilterFieldsProps> = ({
     <fieldset className="form-group" data-testid={`${id}-ranking-filters`}>
       <legend className="form-label">{t('formulaEditor.ranking_filters')}</legend>
       <FormulaHelpLink topic="ranking-filters" />
-      {RANKING_FILTER_KEYS.map(key => (
+      {keys.map(key => (
         <div key={key}>
           <label>
             <input

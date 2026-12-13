@@ -11,8 +11,10 @@ import {
   DEFAULT_REST_MINUTES,
   estimatedEnds,
   fixedBlocksOf,
+  formulaEndOf,
   formulaFactsOf,
   isCompetitionDone,
+  isLastPhaseSettled,
   isMatchTouched,
   isPhaseSettled,
   latestActivity,
@@ -212,6 +214,14 @@ describe('dayTimeline : pastille (ADR-0067 §4)', () => {
     ]);
   });
 
+  it('dernier tour réglé d’une formule sans suite : pas de « suite non lancée »', () => {
+    const end = { poolRounds: 1, afterPools: false };
+    expect(blockSignals({ ...base, formulaEnd: end }, NOW, threshold)).toEqual([]);
+    expect(
+      blockSignals({ ...base, formulaEnd: { ...end, poolRounds: 2 } }, NOW, threshold)
+    ).toEqual([{ kind: 'phase_settled', since: NOW - 18 * MIN }]);
+  });
+
   it('phase réglée depuis moins que le seuil, ou pas réglée : rien', () => {
     expect(blockSignals({ ...base, lastActivityAt: NOW - 3 * MIN }, NOW, threshold)).toEqual([]);
     expect(blockSignals({ ...base, matchesEntered: 41 }, NOW, threshold)).toEqual([]);
@@ -334,6 +344,39 @@ describe('dayTimeline : faits lus par le moteur', () => {
     expect(isCompetitionDone(p({ kind: 'tableau', size: 2 }, 2, 2))).toBe(true);
     expect(isCompetitionDone(p({ kind: 'tableau', size: 2 }, 1, 2))).toBe(false);
     expect(isCompetitionDone(p({ kind: 'pools', round: 1 }, 21, 21))).toBe(false);
+  });
+
+  it('formule sans tableau : dernier tour de poules réglé = épreuve terminée (amendement du 2026-12-13)', () => {
+    const p = (phase: object, matchesEntered: number | null, matchesTotal: number | null) =>
+      ({ phase, matchesEntered, matchesTotal }) as Parameters<typeof isCompetitionDone>[0];
+    const end = { poolRounds: 2, afterPools: false };
+    expect(isCompetitionDone(p({ kind: 'pools', round: 2 }, 25, 25), end)).toBe(true);
+    // Tour 2 pas fini, tour 1 réglé (le tour 2 suit), formule avec tableau : pas terminée
+    expect(isCompetitionDone(p({ kind: 'pools', round: 2 }, 24, 25), end)).toBe(false);
+    expect(isCompetitionDone(p({ kind: 'pools', round: 1 }, 25, 25), end)).toBe(false);
+    expect(
+      isCompetitionDone(p({ kind: 'pools', round: 2 }, 25, 25), { ...end, afterPools: true })
+    ).toBe(false);
+    // Barrages : la suite reste à décider à l'écran
+    expect(isLastPhaseSettled(p({ kind: 'placement' }, 3, 3), end)).toBe(false);
+  });
+
+  it('fin de la formule : formule v2 prioritaire, sinon réglages plats', () => {
+    expect(formulaEndOf(undefined)).toEqual({ poolRounds: 1, afterPools: true });
+    expect(formulaEndOf({ poolRounds: 2, hasDirectElimination: false })).toEqual({
+      poolRounds: 2,
+      afterPools: false,
+    });
+    expect(
+      formulaEndOf({ poolRounds: 1, hasDirectElimination: false, questEnabled: true })
+    ).toEqual({ poolRounds: 1, afterPools: true });
+    const v2 = (...kinds: string[]) => ({ version: 2, phases: kinds.map(kind => ({ kind })) });
+    expect(formulaEndOf({ hasDirectElimination: true, formula: v2('pool', 'pool') })).toEqual({
+      poolRounds: 2,
+      afterPools: false,
+    });
+    expect(formulaEndOf({ formula: v2('pool', 'split') }).afterPools).toBe(true);
+    expect(formulaEndOf({ formula: v2('pool', 'tableau') }).afterPools).toBe(true);
   });
 
   it('formule : un tour de poules et un tableau par défaut, 5 et 15 touches, poules de 7', () => {

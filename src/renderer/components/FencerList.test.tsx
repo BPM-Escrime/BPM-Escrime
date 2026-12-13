@@ -16,6 +16,8 @@ vi.mock('./fencerList/CardCheckInModal', () => ({
   ),
 }));
 vi.mock('./ConfirmDialog', () => ({ useConfirm: () => ({ confirm: vi.fn(async () => true) }) }));
+const pdf = vi.hoisted(() => ({ printAppelHTML: vi.fn(async () => undefined) }));
+vi.mock('../../shared/utils/pdfExport', () => pdf);
 
 import FencerList from './FencerList';
 import { ToastProvider } from './Toast';
@@ -137,5 +139,55 @@ describe('FencerList', () => {
   it('pas de bouton de scan sans rechargement ni épreuve', () => {
     setup({ competitionId: 'c1' });
     expect(screen.queryByTestId('card-checkin')).not.toBeInTheDocument();
+  });
+
+  it("imprime l'appel affiché avec le titre de l'épreuve et le modèle « Appel » (#2718)", async () => {
+    setup({ competition: { title: 'Épée Dames M20' } });
+    fireEvent.click(screen.getByTestId('print-appel'));
+    await waitFor(() => expect(pdf.printAppelHTML).toHaveBeenCalledTimes(1));
+    const [list, cols, title, , template] = pdf.printAppelHTML.mock.calls[0] as unknown[];
+    expect((list as Fencer[]).map(f => f.lastName)).toEqual(['Dupont', 'Martin']);
+    expect(cols).toContain('lastName');
+    expect(title).toBe('Épée Dames M20');
+    expect((template as { docType: string }).docType).toBe('appel');
+  });
+
+  it("feuille d'appel : niveaux par défaut traduits, libellé saisi tel quel (ADR-0043, #2718)", async () => {
+    pdf.printAppelHTML.mockClear();
+    setup({ teamLevels: ['beginner', 'Confirmé', 'expert'] });
+    fireEvent.click(screen.getByTestId('print-appel'));
+    await waitFor(() => expect(pdf.printAppelHTML).toHaveBeenCalledTimes(1));
+    const levels = (pdf.printAppelHTML.mock.calls[0] as unknown[])[5];
+    expect(levels).toEqual(['teamEntry.level_beginner', 'Confirmé', 'teamEntry.level_expert']);
+  });
+});
+
+describe('FencerList : archives et photos sur un poste client (#2725)', () => {
+  it('poste client : exports .bpf et photos inactifs, réservés au poste serveur', async () => {
+    const { BpmClientProvider } = await import('../api/BpmClientContext');
+    const client = {
+      query: vi.fn(async (name: string) =>
+        name === 'getClientConnection' ? { status: 'connected' } : null
+      ),
+      call: vi.fn(),
+      subscribe: vi.fn(() => () => undefined),
+    };
+    render(
+      <BpmClientProvider client={client as never}>
+        <FencerList
+          competitionId="c1"
+          fencers={[fencer('1', 'Dupont')]}
+          onCheckIn={vi.fn()}
+          onAddFencer={vi.fn()}
+        />
+      </BpmClientProvider>
+    );
+    fireEvent.click(screen.getByText('fencerList.export_menu'));
+    const bpf = screen.getByText('fencerList.export_bpf').closest('button') as HTMLElement;
+    const photos = screen.getByText('fencerList.export_photos').closest('button') as HTMLElement;
+    await waitFor(() => expect(bpf).toHaveAttribute('aria-disabled', 'true'));
+    expect(photos).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(bpf);
+    expect(client.query).not.toHaveBeenCalledWith('getFencersArchive', expect.anything());
   });
 });

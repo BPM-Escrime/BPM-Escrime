@@ -280,10 +280,17 @@ export function useCompetitionCore(ctx: Ctx) {
     nextPoolRound,
     computePoolRanking,
     computeOverallRanking,
+    computeOverallRankingAllRounds,
+    computeRoundRanking,
     areAllPoolsComplete,
     handleFencerForfeit,
     syncFencersToPool,
-  } = usePoolManagement({ isLaserSabre, poolMaxScoreFor, showToast });
+  } = usePoolManagement({
+    isLaserSabre,
+    poolMaxScoreFor,
+    showToast,
+    formula: storedFormula,
+  });
   const poolMaxScore = poolMaxScoreFor(currentPoolRound);
   // Tour en vagues (ordre « waves » de la formule, docs/adr/0043)
   const isWaves = isWavesRound(competition.settings, currentPoolRound);
@@ -427,6 +434,8 @@ export function useCompetitionCore(ctx: Ctx) {
     tableMaxScore,
     fencers,
     referees,
+    // Liste d'appel du XML : sans les tireurs passés dans une branche (ADR-0039, #2719)
+    splitHistory,
   });
   const { buildPoolsPrintHTML, poolsPdfFileName, exportResultsXML } = exports;
 
@@ -553,6 +562,8 @@ export function useCompetitionCore(ctx: Ctx) {
     nextPoolRound,
     computePoolRanking,
     computeOverallRanking,
+    computeOverallRankingAllRounds,
+    computeRoundRanking,
     areAllPoolsComplete,
     handleFencerForfeit,
     syncFencersToPool,

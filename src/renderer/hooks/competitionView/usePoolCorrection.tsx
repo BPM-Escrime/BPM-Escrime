@@ -8,11 +8,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { Pool, PoolRanking } from '../../../shared/types';
-import {
-  applyScoreToPool,
-  buildMatchScores,
-  computeOverallRankingAllRoundsFor,
-} from '../../../shared/utils/poolOrchestration';
+import { applyScoreToPool, buildMatchScores } from '../../../shared/utils/poolOrchestration';
+import { overallPoolRanking } from '../../../shared/domain/pools/roundSeeding';
+import type { FormulaV2 } from '../../../shared/domain/formula/formulaV2';
 import {
   arePoolsFrozenByTableau,
   computePoolCorrectionImpact,
@@ -61,6 +59,8 @@ interface UsePoolCorrectionParams {
   /** Tableaux séparés après les poules : tableaux de tous les groupes (docs/adr/0024) */
   groupTableaux?: Record<string, { tableauMatches: TableauMatch[] } | undefined>;
   isLaserSabre: boolean;
+  /** Formule enregistrée : classement de clôture de chaque tour (#2735) */
+  formula?: FormulaV2;
   setTableauMatches: Dispatch<SetStateAction<TableauMatch[]>>;
   setConsolationBrackets: Dispatch<SetStateAction<ConsolationBracket[]>>;
   setFinalResults: Dispatch<SetStateAction<FinalResult[]>>;
@@ -79,6 +79,7 @@ export function usePoolCorrection({
   consolationBrackets,
   groupTableaux,
   isLaserSabre,
+  formula,
   setTableauMatches,
   setConsolationBrackets,
   setFinalResults,
@@ -166,8 +167,13 @@ export function usePoolCorrection({
       const before =
         overallRanking.length > 0
           ? overallRanking
-          : computeOverallRankingAllRoundsFor(pools, poolHistory, isLaserSabre);
-      const after = computeOverallRankingAllRoundsFor(nextPools, poolHistory, isLaserSabre);
+          : overallPoolRanking({ formula, current: pools, history: poolHistory, isLaserSabre });
+      const after = overallPoolRanking({
+        formula,
+        current: nextPools,
+        history: poolHistory,
+        isLaserSabre,
+      });
       const impact = computePoolCorrectionImpact({
         before,
         after,
@@ -186,6 +192,7 @@ export function usePoolCorrection({
       tableauMatches,
       consolationMatches,
       isLaserSabre,
+      formula,
       showToast,
       t,
     ]

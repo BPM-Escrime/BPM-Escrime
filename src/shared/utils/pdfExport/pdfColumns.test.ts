@@ -57,7 +57,14 @@ const headers = (html: string, table: string) => {
 
 describe('Colonnes du modèle PDF (#2475)', () => {
   it('sans choix de colonnes : poule et tableau inchangés', () => {
-    const pool = generatePoolHTML(makePool(), { visibleColumns: ['victories', 'ratio', 'index'] });
+    const played = makePool();
+    played.matches[0] = {
+      ...played.matches[0],
+      status: MatchStatus.FINISHED,
+      scoreA: { value: 5, isVictory: true },
+      scoreB: { value: 1, isVictory: false },
+    } as Match;
+    const pool = generatePoolHTML(played, { visibleColumns: ['victories', 'ratio', 'index'] });
     expect(headers(pool, 'score-grid')).toEqual([
       '#',
       'Tireur',
@@ -68,14 +75,14 @@ describe('Colonnes du modèle PDF (#2475)', () => {
       'Ind',
       'Signature',
     ]);
-    expect(pool).not.toContain('touch-mark"');
+    expect(pool).not.toContain('<td class="touches-cell"');
     const tab = generateTableauHTML(TABLEAU, 5, 'T', undefined, buildDefaultTemplate('tableau'));
     expect(headers(tab, 'match-table')).toEqual(['', 'Tireur', 'Score', 'Cartons', 'Signature']);
     expect(tab).toContain('<span class="fencer-club">Club Alpha</span>');
   });
 
   it('poule : colonnes choisies dans l’ordre du modèle, colonnes de l’écran ignorées', () => {
-    const t = withColumns('pool', ['signature', 'rank', 'club']);
+    const t = withColumns('pool', ['name', 'matrix', 'signature', 'rank', 'club']);
     const html = generatePoolHTML(makePool(), { visibleColumns: ['victories'] }, t);
     expect(headers(html, 'score-grid')).toEqual([
       '#',
@@ -98,8 +105,27 @@ describe('Colonnes du modèle PDF (#2475)', () => {
     };
     const html = generatePoolHTML(makePool(10), {}, legacy);
     expect(headers(html, 'score-grid')).toEqual(['#', 'Tireur', '1', '2', 'Signature']);
-    expect(html).not.toContain('touch-mark');
-    expect(templateColumns(legacy, 'pool')).toEqual(['signature']);
+    expect(html).not.toContain('<td class="touches-cell"');
+    expect(templateColumns(legacy, 'pool')).toEqual(['name', 'matrix', 'signature']);
+  });
+
+  it('poule : tireur et matrice réordonnables, imprimés même décochés (#2726)', () => {
+    const t = withColumns('pool', ['matrix', 'rank', 'name']);
+    expect(headers(generatePoolHTML(makePool(), {}, t), 'score-grid')).toEqual([
+      '1',
+      '2',
+      'Rg',
+      '#',
+      'Tireur',
+    ]);
+    const unchecked = withColumns('pool', ['rank']);
+    expect(templateColumns(unchecked, 'pool')).toEqual(['rank', 'name', 'matrix']);
+  });
+
+  it('poule : statistiques décochées par défaut, tireur et matrice en tête (#2726)', () => {
+    const cols = buildDefaultColumns('pool');
+    expect(cols.slice(0, 2).map(c => c.id)).toEqual(['name', 'matrix']);
+    expect(cols.filter(c => c.visible).map(c => c.id)).toEqual(['name', 'matrix', 'signature']);
   });
 
   it('poule : éditeur sans colonne touches', () => {
@@ -130,7 +156,8 @@ describe('Colonnes du modèle PDF (#2475)', () => {
       ...buildDefaultTemplate('pool'),
       columns: [{ id: 'rank', visible: true, order: 0 }],
     };
-    expect(templateColumns(t, 'pool')).toEqual(['rank']);
+    // Tireur et matrice (obligatoires, #2726) ajoutés en tête ; le reste masqué à la fin
+    expect(templateColumns(t, 'pool')).toEqual(['name', 'matrix', 'rank']);
     expect(templateColumns(t, 'tableau')).toBeUndefined();
     expect(templateColumns(buildDefaultTemplate('pool'), 'pool')).toBeUndefined();
   });

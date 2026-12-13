@@ -9,7 +9,7 @@
  */
 
 import { rankAfterStages, type TableauStageRecord } from '../tableau/tableauStage';
-import type { PoolRanking, TiesAtBar } from '../../types';
+import type { Fencer, PoolRanking, TiesAtBar } from '../../types';
 import { cutAtBar, getAdvancementCount, type TiedAtBar } from '../ranking/advancement';
 import type { SplitBranch, SplitPhase } from './formulaV2';
 
@@ -144,6 +144,19 @@ export const splitHistoryOf = (raw: unknown): SplitHistoryEntry[] =>
           Array.isArray(e.fencerIds)
       )
     : [];
+
+/**
+ * Inscrits de l'épreuve d'origine après une scission (Q6, ADR-0039) : sans les tireurs passés
+ * dans une branche, publiés par les filles. Liste d'appel des exports (XML, GREG, FTP, #2719).
+ */
+export function fencersWithoutSplit<F extends Pick<Fencer, 'id'>>(
+  fencers: readonly F[],
+  history: readonly SplitHistoryEntry[]
+): F[] {
+  if (history.length === 0) return [...fencers];
+  const gone = new Set(history.flatMap(h => h.fencerIds));
+  return fencers.filter(f => !gone.has(f.id));
+}
 
 /**
  * Classement de l'épreuve d'origine après une scission (Q6, ADR-0039 ; Q5 d'ADR-0037 amendée) :

@@ -22,6 +22,7 @@ import type {
 } from '../../../shared/types/stripDevice';
 import { errorText } from './cyranoSettings';
 import { useDevicesApi } from '../../api/devicesApi';
+import { useIsClientStation } from '../app/ClientConnectionControl';
 
 const POLL_MS = 5000;
 const ACTIONS = ['ack', 'next', 'prev', 'resync'] as const;
@@ -58,6 +59,8 @@ interface Props {
 export const StripDevicesCard: React.FC<Props> = ({ competitionId, start, end }) => {
   const { t } = useTranslation();
   const api = useDevicesApi();
+  // Poste client (#2725) : salle et appareils de l'épreuve réglés sur le poste serveur
+  const clientStation = useIsClientStation() === true;
   const [running, setRunning] = useState(false);
   const [statuses, setStatuses] = useState<CyranoPisteStatus[]>([]);
   const [opp2, setOpp2] = useState<Opp2Status | null>(null);
@@ -98,15 +101,25 @@ export const StripDevicesCard: React.FC<Props> = ({ competitionId, start, end })
   }, [refreshStatus]);
 
   useEffect(() => {
-    if (!anyRunning) return;
+    if (!anyRunning || clientStation) return;
     void refreshDevices();
     api
       .listVenues()
       .then(setVenues)
       .catch(() => {});
-  }, [anyRunning, api, refreshDevices]);
+  }, [anyRunning, clientStation, api, refreshDevices]);
 
   if (!anyRunning) return null;
+  if (clientStation) {
+    return (
+      <div className="cyrano-panel strip-devices-card">
+        <strong>{t('rsm.devices_card')}</strong>
+        <p role="note" className="privacy-note">
+          {t('client.server_only')}
+        </p>
+      </div>
+    );
+  }
 
   /** Action sur une piste : erreur affichée, état relu */
   const act = async (action: () => Promise<unknown>) => {

@@ -9,6 +9,8 @@ import type { TeamRankingStats } from '../../../features/teamEntry/TeamRankingPa
 import type { RankingFilterKey } from '../../../shared/domain/ranking/rankingFilters';
 import { poolNumbersOf } from '../../../shared/domain/pools/poolNumbers';
 import PoolRankingView from '../PoolRankingView';
+import { formulaOf, type FormulaSource } from '../../../shared/domain/formula/formulaV2';
+import { poolRankingOrigin } from '../../../shared/domain/ranking/rankingOrigin';
 
 type RankingViewProps = React.ComponentProps<typeof PoolRankingView>;
 
@@ -16,8 +18,18 @@ interface RankingPhaseProps {
   poolRoundSelector: React.ReactNode;
   /** Tour terminé consulté (lecture seule) ; null = tour courant */
   viewedPoolRound: number | null;
+  /** Tour de poules courant (1 = 1er) */
+  currentPoolRound: number;
+  /**
+   * Épreuve : origine du classement (#2746) tirée de `formulaOf` (formule enregistrée, sinon
+   * décodée des réglages, ADR-0036)
+   */
+  formulaSource: FormulaSource;
   viewedRoundPools: Pool[] | null;
-  computeOverallRanking: (pools: Pool[]) => PoolRanking[];
+  /** Classement de clôture du tour `round` (1 = 1er) : tour seul ou cumul (#2735) */
+  computeRoundRanking: (round: number, pools: Pool[]) => PoolRanking[];
+  /** Classement général des poules, tous les tours (« Recalculer », #1051, #2735) */
+  computeOverallRankingAllRounds: (pools: Pool[]) => PoolRanking[];
   pools: Pool[];
   overallRanking: PoolRanking[];
   weapon: Weapon;
@@ -52,8 +64,11 @@ interface RankingPhaseProps {
 const RankingPhase: React.FC<RankingPhaseProps> = ({
   poolRoundSelector,
   viewedPoolRound,
+  currentPoolRound,
+  formulaSource,
   viewedRoundPools,
-  computeOverallRanking,
+  computeRoundRanking,
+  computeOverallRankingAllRounds,
   pools,
   overallRanking,
   weapon,
@@ -85,7 +100,14 @@ const RankingPhase: React.FC<RankingPhaseProps> = ({
         key={`round-${viewedPoolRound}`}
         competitionTitle={competitionTitle}
         pools={viewedRoundPools}
-        ranking={computeOverallRanking(viewedRoundPools)}
+        ranking={computeRoundRanking(viewedPoolRound ?? 1, viewedRoundPools)}
+        computeRanking={p => computeRoundRanking(viewedPoolRound ?? 1, p)}
+        origin={poolRankingOrigin({
+          formula: formulaOf(formulaSource),
+          isLaserSabre: weapon === 'L',
+          round: viewedPoolRound ?? 1,
+          closingOnly: true,
+        })}
         weapon={weapon}
         hasDirectElimination={hasDirectElimination}
         teamEntry={isTeamEntry}
@@ -96,6 +118,12 @@ const RankingPhase: React.FC<RankingPhaseProps> = ({
         competitionTitle={competitionTitle}
         pools={pools}
         ranking={overallRanking}
+        computeRanking={computeOverallRankingAllRounds}
+        origin={poolRankingOrigin({
+          formula: formulaOf(formulaSource),
+          isLaserSabre: weapon === 'L',
+          round: currentPoolRound,
+        })}
         weapon={weapon}
         hasDirectElimination={hasDirectElimination}
         isInitialRanking={skipPoolPhase}

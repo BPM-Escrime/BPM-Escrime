@@ -221,6 +221,13 @@ d('splitCompetition après un tour de poules (docs/adr/0039)', () => {
     // Publication à part (GREG, FTP, PDF) : chaque fille porte le libellé de sa branche
     expect(resultsXml(resultsData(ctx, a.id))).toContain('Coupe – Tableau A');
     expect(resultsXml(resultsData(ctx, b.id))).toContain('Coupe – Tableau B');
+    // Origine dont tous les tireurs sont partis : aucun dans <Tireurs> (Q6, #2719)
+    const originXml = resultsXml(resultsData(ctx, comp.id));
+    const tireurs = originXml.slice(
+      originXml.indexOf('<Tireurs>'),
+      originXml.indexOf('</Tireurs>')
+    );
+    expect(tireurs).not.toContain('<Tireur ');
     const split = formula.phases[1] as SplitPhase;
     expect(a.settings?.formula?.phases).toEqual(split.branches[0].phases);
     expect(a.settings?.splitFromCompetitionId).toBe(comp.id);

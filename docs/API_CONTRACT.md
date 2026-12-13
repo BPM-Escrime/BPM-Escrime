@@ -123,6 +123,7 @@ journalisée). Données jointes : `revision_conflict` → `{ revision, missing }
 | `no_ranking` | rule | Aucun classement |
 | `no_direct_elimination` | rule | Pas de tableau dans la formule |
 | `no_final_results` | rule | Résultats finals pas encore disponibles |
+| `ranking_filter_unavailable` | rule | Filtre du classement non proposé pour cette épreuve ou ce format (docs/adr/0043, F4d) |
 | `no_referees` | rule | Aucun arbitre disponible |
 | `not_enough_fencers` | rule | Pas assez de tireurs |
 | `not_enough_qualifiers` | rule | Pas assez de qualifiés |

@@ -32,4 +32,21 @@ describe('useGregAutoPublish', () => {
     act(() => again.result.current[1](false));
     expect(readGregAutoPublish('c1')).toBe(false);
   });
+
+  it('poste client (#2721) : rien n’est publié, l’état mémorisé est gardé', () => {
+    vi.useFakeTimers();
+    localStorage.clear();
+    const publish = vi.fn();
+    const { result, rerender } = renderHook(
+      ({ enabled }) => useGregAutoPublish(publish, 'c1', enabled),
+      { initialProps: { enabled: false } }
+    );
+    act(() => result.current[1](true));
+    act(() => vi.advanceTimersByTime(30000));
+    expect(publish).not.toHaveBeenCalled();
+    expect(readGregAutoPublish('c1')).toBe(true);
+    rerender({ enabled: true });
+    expect(publish).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
+  });
 });

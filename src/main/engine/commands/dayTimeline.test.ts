@@ -44,7 +44,12 @@ beforeEach(async () => {
 });
 afterEach(() => db.close());
 
-function competition(dayId: string, fencers = 6, schedule?: Record<string, string>) {
+function competition(
+  dayId: string,
+  fencers = 6,
+  schedule?: Record<string, string>,
+  formula: Record<string, unknown> = {}
+) {
   const comp = db.createCompetition({
     title: 'Épée senior',
     date: new Date('2026-12-12'),
@@ -54,6 +59,7 @@ function competition(dayId: string, fencers = 6, schedule?: Record<string, strin
     settings: {
       ...buildDefaultCompetitionSettings({ weapon: Weapon.EPEE, category: Category.SENIOR }),
       ...(schedule ? { schedule } : {}),
+      ...formula,
     } as never,
   });
   for (let i = 0; i < fencers; i++) {
@@ -130,6 +136,16 @@ d('getDayTimeline', () => {
     const late = getDayTimeline(ctx, day.id, last + 12 * MIN).competitions[0];
     expect(late.status).toBe('blocked');
     expect(late.blocks).toEqual([{ kind: 'phase_settled', since: new Date(last).toISOString() }]);
+  });
+
+  it('formule sans tableau : dernier tour réglé = terminée, pas de « suite non lancée »', () => {
+    const day = db.eventDays.createDay({ name: 'Samedi', date: '2026-12-12', stripCount: 2 });
+    const comp = competition(day.id, 3, undefined, { poolRounds: 1, hasDirectElimination: false });
+    settledPools(comp.id);
+    const last = Date.parse(db.getSessionUpdatedAt(comp.id)!);
+
+    const row = getDayTimeline(ctx, day.id, last + 30 * MIN).competitions[0];
+    expect(row).toMatchObject({ status: 'finished', blocks: [], estimatedEnd: null });
   });
 
   it('dernière activité : événement du journal plus récent que la session', () => {

@@ -302,10 +302,12 @@ Attributs d'identification, restitués tels qu'ils ont été lus à l'import fé
 | `Organisateur`, `TitreLong`, `Lieu`, `Niveau`, `URLorganisateur` | Informations de l'épreuve |
 | `Tireur/@Classement` | Rang final dans la compétition (pas le classement national) |
 | `Tireur/@LicenceNat`, `@IdOrigine` | Licence, zéros initiaux conservés |
+| `Tireur/@Statut` | Codes FIE / BellePoule : `Q` qualifié ou en lice (pointé compris), `N` non qualifié (éliminé), `A` abandon, `E` exclusion, `F` forfait ; absent pour un non pointé |
+| `Tireur/@Presence` | `1` pointé, `0` non pointé ou forfait à l'appel |
 
-Individuel : `<Tireurs>`, `<Equipes/>`, `<Arbitres>`, puis `<Phases>` avec `<Pointage/>`, `<TourDePoules>` (`<Poule>` et ses `<Match>`), `<PhaseDeTableaux>` (`<SuiteDeTableaux>`, `<Tableau>`, `<Match>`) et `<ClassementGeneral/>`. Les matchs portent la piste, la date et l'heure quand elles sont connues, et les arbitres (`P` principal, `A` second). Un exempt n'a ni score ni statut.
+Individuel : `<Tireurs>` (avant tout classement : tous les inscrits, sans les tireurs passés dans une branche ; ensuite : le classement des poules), `<Equipes/>`, `<Arbitres>`, puis `<Phases>` avec `<Pointage/>`, `<TourDePoules>` (`<Poule>` et ses `<Match>`), `<PhaseDeTableaux>` (`<SuiteDeTableaux>`, `<Tableau>`, `<Match>`) et `<ClassementGeneral/>`. Les matchs portent la piste, la date et l'heure quand elles sont connues, et les arbitres (`P` principal, `A` second). Un exempt n'a ni score ni statut.
 
-Équipes : `<Equipes>` (`<Equipe ID Nom Nation Ligue Club Classement>` contenant ses `<Tireur>`), puis `<Arbitres>`. Il est produit depuis la vue des équipes (boutons « XML (FFE) » et « Résultats FFF (.fff) »). Aucun tour de poules n'est écrit dans ce fichier.
+Équipes : `<Equipes>` (`<Equipe ID Nom Nation Ligue Club Classement>` contenant ses `<Tireur>`), puis `<Arbitres>`. Toutes les équipes inscrites y figurent, `Classement` vide tant que le moteur ne les classe pas. Il est produit depuis la vue des équipes (boutons « XML (FFE) » et « Résultats FFF (.fff) ») et par le moteur (export XML, publication GREG et FTP) ; le moteur n'écrit `<Phases>` qu'une fois le tableau tiré. Aucun tour de poules n'est écrit dans ce fichier.
 
 ### CSV et JSON
 

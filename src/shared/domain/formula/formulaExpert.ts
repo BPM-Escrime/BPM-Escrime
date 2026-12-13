@@ -4,8 +4,8 @@
  * scission, Tour Quest, tableau arrêté, ex aequo à la barre, qualification « têtes de poule »
  * (`pool_heads`, docs/adr/0043), répartition par cumul des tours,
  * ordre des matchs libre ou en vagues, répartition par niveau, entrée en équipes (binômes,
- * docs/adr/0043), filtres du classement final, barème à zones, entrées directes et effectif cible
- * (docs/adr/0048). Une formule reste valide quel que soit le mode : il ne
+ * docs/adr/0043), filtres du classement final (hors sexe seul, proposé en simple pour une épreuve
+ * mixte), barème à zones, entrées directes et effectif cible (docs/adr/0048). Une formule reste valide quel que soit le mode : il ne
  * règle que ce que l'éditeur propose. Domaine pur.
  * Licensed under GPL-3.0
  */
@@ -37,6 +37,7 @@ function phaseNeedsExpert(p: FormulaPhaseV2): boolean {
     customTies(p.qualification) ||
     p.qualification.mode === 'pool_heads' ||
     p.seeding === 'cumulative' ||
+    p.ranking === 'cumulative' ||
     p.boutOrder === 'free' ||
     p.distribution === 'byLevel' ||
     isWavesOrder(p.boutOrder) ||
@@ -54,7 +55,7 @@ export function formulaNeedsExpert(f: FormulaV2): boolean {
     !!f.general.postPoolSplitCriteria ||
     // Entrée en équipes (binômes, docs/adr/0043)
     f.general.entry?.kind === 'team' ||
-    // Filtres du classement final (docs/adr/0043, F4d)
-    !!f.general.rankingFilters?.length
+    // Filtres du classement final (docs/adr/0043, F4d) ; le sexe seul reste du niveau simple
+    !!f.general.rankingFilters?.some(k => k !== 'gender')
   );
 }

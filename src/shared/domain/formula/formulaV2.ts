@@ -102,6 +102,9 @@ export interface PhaseEntrySettings {
   target?: number;
 }
 
+/** Classement de clôture d'un tour de poules (#2735) */
+export type PoolRoundRanking = 'round' | 'cumulative';
+
 export interface PoolRoundPhase extends PhaseEntrySettings {
   kind: 'pool';
   id: string;
@@ -116,6 +119,11 @@ export interface PoolRoundPhase extends PhaseEntrySettings {
   qualification: AdvancementRule;
   /** Répartition du tour (Q4) : classement du tour précédent (défaut) ou cumul des tours */
   seeding: 'previous_round' | 'cumulative';
+  /**
+   * Classement de clôture du tour (#2735, ADR-0036) : tour seul (défaut, absent) ou cumul des tours
+   * joués. Il donne la coupe, le classement général, l'entrée au tableau et le classement final.
+   */
+  ranking?: PoolRoundRanking;
   /** Ordre des matchs : FIE, libre, ou en vagues (réglage avancé, docs/adr/0043) */
   boutOrder: PoolBoutOrder;
   /**

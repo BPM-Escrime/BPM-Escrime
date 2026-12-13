@@ -18,6 +18,7 @@ import {
   AdvancementRule,
   Category,
   CustomScoringConfig,
+  Gender,
   PoolBoutOrder,
   Weapon,
 } from '../../../shared/types';
@@ -42,6 +43,10 @@ import { maxStripsForPool } from '../../../shared/domain/pools/splitPool';
 import FormulaEntryFields from './FormulaEntryFields';
 import FormulaDirectEntryFields, { type DirectEntrySource } from './FormulaDirectEntryFields';
 import FormulaRankingFilterFields from './FormulaRankingFilterFields';
+import {
+  RANKING_FILTER_KEYS,
+  type RankingFilterKey,
+} from '../../../shared/domain/ranking/rankingFilters';
 import { bricksForLevel, formulaNeedsExpert } from '../../../shared/domain/formula/formulaExpert';
 import type { FormulaProgress, FormulaRemark } from '../../../shared/domain/formula/formulaRemarks';
 import {
@@ -86,6 +91,8 @@ const POOL_SIZE = { min: 3, max: 64 } as const;
 export interface FormulaEditorProps {
   weapon: Weapon;
   category: Category;
+  /** Sexe de l'épreuve : mixte, filtre du classement par sexe proposé au niveau simple */
+  gender?: Gender;
   formula: FormulaV2;
   onChange: (formula: FormulaV2) => void;
   /** Effectif de départ de la simulation (modifiable dans le panneau) */
@@ -118,6 +125,7 @@ const int = (v: string, fallback: number) => {
 export const FormulaEditor: React.FC<FormulaEditorProps> = ({
   weapon,
   category,
+  gender,
   formula,
   onChange,
   fencerCount = 32,
@@ -555,6 +563,23 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
                 <small className="u-hint">{t('formulaEditor.seeding_hint')}</small>
               </div>
             )}
+            {p.round > 0 && (
+              <div className="form-group">
+                <label htmlFor={`${id}-ranking`}>{t('formulaEditor.round_ranking')}</label>
+                <select
+                  id={`${id}-ranking`}
+                  className="form-input form-select"
+                  value={pool.ranking ?? 'round'}
+                  onChange={e =>
+                    set({ ranking: e.target.value === 'cumulative' ? 'cumulative' : undefined })
+                  }
+                >
+                  <option value="round">{t('formulaEditor.round_ranking_round')}</option>
+                  <option value="cumulative">{t('formulaEditor.round_ranking_cumulative')}</option>
+                </select>
+                <small className="u-hint">{t('formulaEditor.round_ranking_hint')}</small>
+              </div>
+            )}
             <div className="form-group">
               <label htmlFor={`${id}-order`}>{t('properties.bout_order')}</label>
               <select
@@ -853,8 +878,15 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
     // Entrée en équipes (binômes) : réglage expert, toutes armes (docs/adr/0043) ; refusée pour
     // une épreuve par équipes (ADR-0044)
     const showEntry = expert && !teamRelay;
-    // Filtres du classement final : réglage expert, toutes armes (docs/adr/0043, F4d)
-    const showRankingFilters = expert;
+    // Filtres du classement final (docs/adr/0043, F4d) : tous en expert ; au niveau simple, le
+    // sexe seul, pour une épreuve mixte ou s'il est déjà retenu
+    const rankingFilters = formula.general.rankingFilters ?? [];
+    const rankingFilterKeys: readonly RankingFilterKey[] = expert
+      ? RANKING_FILTER_KEYS
+      : gender === Gender.MIXED || rankingFilters.includes('gender')
+        ? ['gender']
+        : [];
+    const showRankingFilters = rankingFilterKeys.length > 0;
     if (!isOther && !showRest && !showCoupled && !showEntry && !showRankingFilters) return null;
     return (
       <details className="properties-expert formula-editor__general">
@@ -876,7 +908,8 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
         {showRankingFilters && (
           <FormulaRankingFilterFields
             id="formula-editor"
-            filters={formula.general.rankingFilters ?? []}
+            filters={rankingFilters}
+            keys={rankingFilterKeys}
             onChange={filters => {
               // Aucun critère : réglage retiré (défaut), comme le serveur
               const { rankingFilters: _filters, ...general } = formula.general;

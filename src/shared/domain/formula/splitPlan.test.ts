@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { Category, Fencer, FencerStatus, Gender, PoolRanking } from '../../types';
 import type { SplitPhase } from './formulaV2';
 import {
+  fencersWithoutSplit,
   originFinalRanking,
   planSplit,
   rankingWithoutSplit,
@@ -248,6 +249,15 @@ describe('classement de l’épreuve d’origine après la scission (Q6, Q5 amen
     expect(origin.map(r => r.rank)).toEqual([1, 2, 3]);
     expect(rankingWithoutSplit(all, [])).toBe(all);
     expect(splitHistoryOf('x')).toEqual([]);
+  });
+});
+
+describe('liste d’appel de l’épreuve d’origine (ADR-0039, #2719)', () => {
+  it('sans les tireurs passés dans une branche ; sans scission, tous', () => {
+    const all = ['f1', 'f2', 'f3'].map(id => fencer(id));
+    const history = splitHistoryOf([{ label: 'A', competitionId: 'c-a', fencerIds: ['f1', 'f3'] }]);
+    expect(fencersWithoutSplit(all, history).map(f => f.id)).toEqual(['f2']);
+    expect(fencersWithoutSplit(all, []).map(f => f.id)).toEqual(['f1', 'f2', 'f3']);
   });
 });
 

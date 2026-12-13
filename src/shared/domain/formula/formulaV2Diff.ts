@@ -42,6 +42,7 @@ const POOL_DIFF = [
   'scoring',
   'qualification',
   'seeding',
+  'ranking',
   'boutOrder',
   'stripsPerPool',
   'distribution',

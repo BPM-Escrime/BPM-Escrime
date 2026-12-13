@@ -14,6 +14,7 @@ import {
   exportFencersToFFF,
 } from '../../shared/utils/fencerExport';
 import type { XmlConsolationBracket } from '../../shared/utils/xmlTableauSuites';
+import { fencersWithoutSplit, type SplitHistoryEntry } from '../../shared/domain/formula/splitPlan';
 import { usePdfTemplateStore } from '../../features/pdfTemplates/hooks/usePdfTemplateStore';
 import { useToast } from '../components/Toast';
 import { usePlatform } from '../platform/PlatformContext';
@@ -108,6 +109,8 @@ interface UseExportProps {
   fencers?: Fencer[];
   /** Arbitres courants : liste + affectations publiées sur GREG (#1328) */
   referees?: Referee[];
+  /** Scission (ADR-0039) : tireurs des filles hors liste d'appel du XML (#2719) */
+  splitHistory?: readonly SplitHistoryEntry[];
 }
 
 export const useExport = ({
@@ -118,6 +121,7 @@ export const useExport = ({
   tableMaxScore,
   fencers,
   referees,
+  splitHistory,
 }: UseExportProps) => {
   const poolTemplate = usePdfTemplateStore(s => s.templates.pool);
   const platform = usePlatform();
@@ -320,7 +324,8 @@ export const useExport = ({
         logo,
         poolTemplate,
         competition.title,
-        buildStripQrs(roundPools, remote)
+        buildStripQrs(roundPools, remote),
+        currentPoolRound
       );
     },
     [competition.title, poolTemplate]
@@ -395,7 +400,8 @@ export const useExport = ({
           finalResults,
           pools,
           withTableauMaxScore(tableauMatches, tableMaxScore),
-          fencers,
+          // Liste d'appel : sans les tireurs passés dans une branche (ADR-0039, #2719)
+          fencers && fencersWithoutSplit(fencers, splitHistory ?? []),
           referees,
           consolationBrackets?.map(b => ({
             ...b,
@@ -429,6 +435,7 @@ export const useExport = ({
       tableMaxScore,
       fencers,
       referees,
+      splitHistory,
     ]
   );
 
