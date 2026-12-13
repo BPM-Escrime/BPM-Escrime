@@ -57,6 +57,11 @@ export interface PoolExportOptions {
   stripQrList?: Array<{ strip: number; dataUrl?: string }>;
   /** Coins OCR (position fixe) ; false dans les dossiers multi-sections, sinon répétés sur chaque page (#1712) */
   ocrMarks?: boolean;
+  /**
+   * Dossier de l'épreuve : sans la liste des résultats, déjà lue dans la grille ; les feuilles
+   * d'un tour tiennent alors à plusieurs par page
+   */
+  omitResultsList?: boolean;
   /** Score maximum de repli, si les matchs de la poule n'en portent pas : touches à cocher (#2726) */
   maxScore?: number;
   /** Tour de poules, sous le nom de l'épreuve dans l'en-tête (#2726) */
@@ -402,7 +407,7 @@ export function generatePoolHTML(
 
   const finished = boutOrder.filter(m => m.status === MatchStatus.FINISHED);
   const finishedSection =
-    finished.length === 0
+    finished.length === 0 || options.omitResultsList
       ? ''
       : `
     <div class="section-label" style="margin-top:4mm">${pdfT('results', 'Résultats')} (${finished.length})</div>

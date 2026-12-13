@@ -102,7 +102,7 @@ export function generateResultsHTML(
     'gold-bar': `  <div class="gold-bar"></div>`,
     // Même id que le modèle « ranking » (sinon la table disparaît, #1214)
     'ranking-table': `
-  <table>
+  <table class="results-list">
     <thead><tr>${active.map(c => c.th()).join('')}</tr></thead>
     <tbody>${rows}</tbody>
   </table>`,
@@ -125,17 +125,17 @@ export function generateResultsHTML(
   <style>
     ${BASE_CSS}
     ${cssOverrides}
-    table { width: 100%; border-collapse: collapse; font-size: 9pt; }
-    th {
+    table.results-list { width: 100%; border-collapse: collapse; font-size: 9pt; }
+    .results-list th {
       background: var(--navy); color: var(--white);
       font-size: 8pt; font-weight: 700; text-transform: uppercase;
       letter-spacing: 0.8px; padding: 2.5mm 3mm; text-align: center;
     }
-    td { padding: 2mm 3mm; border-bottom: 1px solid var(--gray-light); vertical-align: middle; }
-    tr:nth-child(even) td { background: var(--gray-xlight); }
-    tr:nth-child(1) td:first-child { color: #d97706; font-size: 11pt; }
-    tr:nth-child(2) td:first-child { color: #6b7280; font-size: 11pt; }
-    tr:nth-child(3) td:first-child { color: #92400e; font-size: 11pt; }
+    .results-list td { padding: 2mm 3mm; border-bottom: 1px solid var(--gray-light); vertical-align: middle; }
+    .results-list tr:nth-child(even) td { background: var(--gray-xlight); }
+    .results-list tr:nth-child(1) td:first-child { color: #d97706; font-size: 11pt; }
+    .results-list tr:nth-child(2) td:first-child { color: #6b7280; font-size: 11pt; }
+    .results-list tr:nth-child(3) td:first-child { color: #92400e; font-size: 11pt; }
     ${RANKING_ORIGIN_CSS}
   </style>
 </head>

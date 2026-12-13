@@ -34,7 +34,12 @@ import {
   fullCompetitionBookItems,
   fullCompetitionBookTitle,
 } from '../../../shared/utils/pdfExport/fullCompetitionBook';
-import { assembleBookHTML } from '../../../shared/utils/pdfExport/bookAssembly';
+import {
+  assembleBookHTML,
+  bookPartsForCount,
+  type BookAssembly,
+} from '../../../shared/utils/pdfExport/bookAssembly';
+import { bookCoverLines } from '../../../shared/utils/pdfExport/bookCover';
 import type { TableauMatchForPDF } from '../../../shared/utils/pdfExport/tableauPdf';
 import { poolRankingOrigin } from '../../../shared/domain/ranking/rankingOrigin';
 import { epreuveTagOf } from '../../../shared/utils/epreuveTag';
@@ -385,17 +390,28 @@ async function competitionBookPdf(
   );
   if (items.length === 0)
     throw new CommandError('no_ranking', 'Dossier vide : ni tireur, ni poule, ni classement');
-  // Sommaire numéroté (#1325) : pages de chaque section comptées par un rendu, comme l'écran
-  const pageCounts: number[] = [];
-  for (const item of items) pageCounts.push(countPdfPages(await render(item.html)));
-  const html = assembleBookHTML({
+  // Sommaire numéroté (#1325) : chaque partie comptée par un rendu, avec les styles du dossier
+  // entier (mêmes pages qu'une fois assemblée), page de garde comprise (sommaire long)
+  const book: BookAssembly = {
     chosen: items,
     competitionTitle: competition.title,
     bookTitle: fullCompetitionBookTitle(competition.title),
     logo,
-    pageCounts: pageCounts.every(n => n > 0) ? pageCounts : undefined,
-  });
-  return render(html);
+    // Date, lieu, organisateur et horaires de l'épreuve sous le titre
+    cover: bookCoverLines(competition),
+  };
+  const parts = bookPartsForCount(book);
+  const pageCounts: number[] = [];
+  for (const html of parts.sections) pageCounts.push(countPdfPages(await render(html)));
+  const counted = pageCounts.every(n => n > 0);
+  const frontPages = counted ? countPdfPages(await render(parts.front)) : 0;
+  return render(
+    assembleBookHTML({
+      ...book,
+      pageCounts: counted ? pageCounts : undefined,
+      frontPages: frontPages || undefined,
+    })
+  );
 }
 
 /** XML des résultats de l'épreuve (export, GREG, FTP) : individuel ou par équipes (#2719) */
