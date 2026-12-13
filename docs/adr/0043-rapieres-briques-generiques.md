@@ -1,6 +1,6 @@
 # ADR-0043 — Tournoi des rapières en briques génériques de la formule, fin du mode spécial
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-11-26) ; amendée le 2026-11-27 (poules de 2 à 15 en vagues classiques ; ordre d'entrée des têtes de poule ; niveaux de la liste des rapières, du plus faible au plus fort ; exports des membres ; classement final générique (non-qualifiés, exclus et carton noir sans rang) et périmètre des filtres ; validé par le mainteneur) ; amendée le 2026-11-27 (F4e : réglage général `tieBreakByVictory` ajouté ; mode de tableau hérité et règle des demi-finales d'une ancienne épreuve ; ordre classique réglé par `waves_classic` ; alias retirés ; validé par le mainteneur) ; amendée le 2026-12-11 (F4c : catégorie d'équipe sur l'âge atteint l'année de fin de saison, table FFE, #2665 ; validé par le mainteneur) ; amendée le 2026-12-13 (F4d : filtre du classement à l'export du moteur, FFF filtré compris ; validé par le mainteneur) ; amendée le 2026-12-13 (F4d : FFF filtré à l'écran, même construction que le moteur, #2734 ; **à valider par le mainteneur**)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-11-26) ; amendée le 2026-11-27 (poules de 2 à 15 en vagues classiques ; ordre d'entrée des têtes de poule ; niveaux de la liste des rapières, du plus faible au plus fort ; exports des membres ; classement final générique (non-qualifiés, exclus et carton noir sans rang) et périmètre des filtres ; validé par le mainteneur) ; amendée le 2026-11-27 (F4e : réglage général `tieBreakByVictory` ajouté ; mode de tableau hérité et règle des demi-finales d'une ancienne épreuve ; ordre classique réglé par `waves_classic` ; alias retirés ; validé par le mainteneur) ; amendée le 2026-12-11 (F4c : catégorie d'équipe sur l'âge atteint l'année de fin de saison, table FFE, #2665 ; validé par le mainteneur) ; amendée le 2026-12-13 (F4d : filtre du classement à l'export du moteur, FFF filtré compris ; validé par le mainteneur) ; amendée le 2026-12-13 (F4d : FFF filtré à l'écran, même construction que le moteur, #2734 ; validé par le mainteneur le 2026-12-13)
 - **Date** : 2026-11-26
 - **Tickets** : #2013 (étape F, lot F4, décision D8), #1948, #1441, #1118, #2734 ; précise [ADR-0036](0036-formule-v2-arbre-par-phase.md) (phases), [ADR-0040](0040-ex-aequo-a-la-barre.md) (qualification), [ADR-0039](0039-scission-competitions-filles.md) (catégorie du tireur), s'appuie sur [ADR-0007](0007-format-evenement.md), [ADR-0008](0008-nommage-contrat.md), [ADR-0011](0011-migrations-schema-3-0.md), [ADR-0017](0017-projections-etat-epreuve.md)
 
@@ -107,7 +107,7 @@ birthDate? }]`), `fencers.level` (`INTEGER NULL`, indice dans `levels` à partir
   1, égalités gardées (`filterRanking`, déplacé dans le domaine générique). C'est un
   affichage : pas de compétition fille (contrairement à ADR-0039), pas de publication GREG /
   FTP distincte. _(Amendé le 2026-12-13 : remplace « (le livre PDF signé et les exports
-  fédéraux restent complets) ». Amendé le 2026-12-13, #2734, à valider par le mainteneur :
+  fédéraux restent complets) ». Amendé le 2026-12-13, #2734, validé par le mainteneur :
   remplace « l'écran, le PDF du classement, l'impression et l'export CSV du classement final
   proposent ces filtres (le livre PDF signé, le XML et la publication GREG / FTP restent
   complets ; le FFF aussi, sauf filtre demandé à l'export du moteur, ci-dessous) ».)_
@@ -128,7 +128,7 @@ birthDate? }]`), `fencers.level` (`INTEGER NULL`, indice dans `levels` à partir
     ADR-0009).
   - Ni compétition fille, ni publication GREG / FTP distincte. _(Ajouté le 2026-12-13 ; FFF
     ouvert à la catégorie, au niveau et à HANDI ; validé par le mainteneur.)_ _(Amendé le
-    2026-12-13, #2734, à valider par le mainteneur : remplace « Écran inchangé dans ce lot. Ni
+    2026-12-13, #2734, validé par le mainteneur : remplace « Écran inchangé dans ce lot. Ni
     compétition fille, ni publication GREG / FTP distincte. » ; l'écran suit ci-dessous.)_
 - **FFF filtré à l'écran** (#2734) : même fichier que l'export du moteur, par le même code.
   - Un chemin : la construction du FFF filtré (critères admis, en-tête au sexe et à la
@@ -144,7 +144,7 @@ birthDate? }]`), `fencers.level` (`INTEGER NULL`, indice dans `levels` à partir
     « Féminin », « Féminin · M11 ») exporte le classement filtré ; nom de fichier suffixé des
     critères. Classement filtré vide : entrée grisée.
   - Le XML reste complet ; ni compétition fille, ni publication GREG / FTP distincte.
-    _(Ajouté le 2026-12-13, #2734 ; à valider par le mainteneur.)_
+    _(Ajouté le 2026-12-13, #2734 ; validé par le mainteneur.)_
 - Classement final générique, pour toutes les épreuves (écran, PDF, exports, comme le moteur) :
   le tableau, puis les non-qualifiés dans l'ordre des poules ; un tireur exclu (y compris après
   son entrée au tableau) est inscrit au bas sans classement, comme un carton noir (rang « - »),
