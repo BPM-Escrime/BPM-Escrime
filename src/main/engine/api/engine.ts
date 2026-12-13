@@ -250,7 +250,8 @@ export const handlers: { [N in OperationName]: Handler<N> } = {
   addRefereeComment: (ctx, input) => addRefereeComment(ctx, input),
   signPoolSheet: (ctx, input) => signPoolSheet(ctx, input),
   signMatchSheet: (ctx, input) => signMatchSheet(ctx, input),
-  resetPoolSignatures: (ctx, input) => resetPoolSignatures(ctx, input),
+  resetPoolSignatures: (ctx, { expectedRevision: _r, commandId: _c, ...input }) =>
+    resetPoolSignatures(ctx, input),
   getCompetitionStats: (ctx, input) => competitionStats(ctx, input),
   // Remplissage automatique : données d'essai, rien au journal
   replaceSimulatedMatchEvents: (ctx, input) => replaceSimulatedMatchEvents(ctx, input),

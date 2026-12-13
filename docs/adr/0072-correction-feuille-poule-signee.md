@@ -89,3 +89,4 @@ la cohérence entre tablettes et PC.
 2. Droit : gestion de l'épreuve (`competition:write`), tranché par le mainteneur le 2026-12-13.
 3. Pas de contrôle moteur sur `recordScore` dans cette ADR : décision séparée, non prise.
 4. Outil MCP : non exposé dans un premier temps (écriture sur autorisation seulement).
+5. ADR-0008 : `resetPoolSignatures` prend `expectedRevision` et `commandId` pour la forme du contrat. Non contrôlé, hors journal (ADR-0006). Décision du mainteneur le 2026-12-13 : ajout, pas d'amendement d'ADR-0008.
