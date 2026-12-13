@@ -12,6 +12,7 @@ import { CommandError, type CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
 import { readSession } from './sessionView';
 import { sessionPools, sessionTableau } from './sport';
+import { allTableauMatches } from '../../../shared/domain/ranking/splitGroups';
 
 interface SheetMatch {
   status?: unknown;
@@ -96,6 +97,10 @@ export function resetPoolSignatures(
   const matches = ctx.db.getMatchesByPool(input.poolId) as SheetMatch[];
   if (matches.length === 0) {
     throw new CommandError('pool_not_found', `Poule introuvable : ${input.poolId}`);
+  }
+  // Tableau tiré : poules figées (ADR-0072), même garde que les commandes de poule
+  if (allTableauMatches(readSession(ctx, comp.id)).length > 0) {
+    throw new CommandError('bracket_exists', 'Tableau déjà tiré : poules figées');
   }
   const cleared = ctx.db.getPoolSignatures(input.poolId).length;
   if (cleared === 0) {

@@ -1,6 +1,6 @@
 # ADR-0072 — Correction d'une feuille de poule signée par tous : déverrouillage explicite au poste
 
-- **Statut** : Acceptée ; amendée le 2026-12-13 (statut rétabli après fusion de la PR #2742, validé par le mainteneur ; suites non livrées dans ce lot)
+- **Statut** : Acceptée ; amendée le 2026-12-13 (statut rétabli après fusion de la PR #2742 ; garde `bracket_exists` ajoutée et bannière retirée, validé par le mainteneur par « Corrige » ; suite « tour clos » non livrée)
 - **Date** : 2026-12-13
 - **Tickets** : (à créer, cas de Colmar : point marqué en mort subite impossible à rajouter)
 
@@ -71,7 +71,6 @@ la cohérence entre tablettes et PC.
 - Suite, **non livrée dans ce lot** : refus si le tour est clos ou si un tableau est généré (même règle que la préparation,
   [ADR-0066](0066-preparation-poules-figee-au-lancement.md)). Seuls `pool_not_found` et `pool_not_signed` sont contrôlés.
 - Erreur de catalogue si besoin ([ADR-0009](0009-codes-erreur.md)).
-- Suite, **non livrée dans ce lot** : bannière visible sur le PC tant que le déverrouillage est actif.
 - Outil MCP : non exposé dans ce lot (choix 4 ci-dessous).
 
 ## Conséquences

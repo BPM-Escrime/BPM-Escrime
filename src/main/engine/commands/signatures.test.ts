@@ -220,4 +220,16 @@ d('resetPoolSignatures : journal, avis, verrou, droit (ADR-0072)', () => {
       'competition:write'
     );
   });
+
+  it('tableau tiré : refus bracket_exists, signatures conservées', async () => {
+    await finishAll();
+    const poolId = db.getCompetitionPools(competitionId)[0].id;
+    const fencerId = listMatches(ctx, competitionId)[0].fencerA!.id;
+    await call('signPoolSheet', { poolId, fencerId, signatureData: PNG });
+    await call('generateTableau', {});
+    await expect(call('resetPoolSignatures', { poolId })).rejects.toMatchObject({
+      code: 'bracket_exists',
+    });
+    expect(db.getPoolSignatures(poolId)).toHaveLength(1);
+  });
 });
