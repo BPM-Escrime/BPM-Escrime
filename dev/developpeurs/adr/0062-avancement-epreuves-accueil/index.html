@@ -3102,7 +3102,8 @@
 
 <h1 id="adr-0062--avancement-de-chaque-épreuve-sur-sa-carte-daccueil--requête-de-synthèse-du-contrat">ADR-0062 — Avancement de chaque épreuve sur sa carte d'accueil : requête de synthèse du contrat<a class="headerlink" href="#adr-0062--avancement-de-chaque-épreuve-sur-sa-carte-daccueil--requête-de-synthèse-du-contrat" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Proposée. Réponses du mainteneur consignées ci-dessous ; code livré sur la branche de #2533, acceptée au merge de sa PR (revue du mainteneur, sans auto-merge)</li>
+<li><strong>Statut</strong> : Proposée. Réponses du mainteneur consignées ci-dessous ; code livré sur la branche de #2533, acceptée au merge de sa PR (revue du mainteneur, sans auto-merge)
+  <em>(Amendé le 2026-12-13, validé par le mainteneur avant le code : appel d'un tour suivant, <code>phase.round</code> sur <code>check_in</code> à partir du tour 2, libellé « Appel, tour N », §1 et §3 — voir « Amendements ».)</em></li>
 <li><strong>Date</strong> : 2026-12-09</li>
 <li><strong>Tickets</strong> : #2533 ; liens #2479, #2496, #2474, #2534, #2535. Dépend de l'<a href="../0059-appels-dt-multi-poste/">ADR-0059</a> pour le badge « Appel DT » (partie non décidée ici)</li>
 </ul>
@@ -3119,7 +3120,7 @@
 <ul>
 <li>Nouvelle requête du contrat <code>listCompetitionProgress</code> (nommage <a href="../0008-nommage-contrat/">ADR-0008</a> : requête <code>list…</code>), entrée <code>{}</code>, permission <code>competition:read</code>.</li>
 <li>Sortie : une ligne par épreuve du poste, <code>{ competitionId, phase, matchesEntered, matchesTotal }</code> ;</li>
-<li><code>phase</code> : <code>{ kind: 'not_started' | 'check_in' | 'pools' | 'tableau' | 'placement' | 'finished', round?, tableauSize? }</code> (<code>round</code> = tour N des poules, <code>tableauSize</code> = T32, T16…) ;</li>
+<li><code>phase</code> : <code>{ kind: 'not_started' | 'check_in' | 'pools' | 'tableau' | 'placement' | 'finished', round?, tableauSize? }</code> (<code>round</code> = tour N des poules, et pour <code>check_in</code> le tour N ≥ 2 dont c'est l'appel ; <code>tableauSize</code> = T32, T16…) <em>(amendé le 2026-12-13 : remplace « (<code>round</code> = tour N des poules, <code>tableauSize</code> = T32, T16…) »)</em> ;</li>
 <li><code>matchesEntered</code> / <code>matchesTotal</code> : matchs saisis / total de la <strong>phase en cours</strong> ; <code>null</code> si la phase n'a pas de matchs.</li>
 <li><code>listCompetitions</code> et <code>CompetitionSchema</code> ne changent pas.</li>
 <li>Forme : un seul appel pour toutes les épreuves, calculé par le moteur à partir de l'état projeté de chaque épreuve (<code>getCompetitionState</code>, lecture en mémoire quand la révision n'a pas changé). Pas de nouvelle table, pas de migration, pas d'écriture (pas de journal).</li>
@@ -3157,7 +3158,12 @@
 <h2 id="amendements-revue-adr-check-validés-par-le-mainteneur-le-2026-12-10">Amendements (revue /adr-check, validés par le mainteneur le 2026-12-10)<a class="headerlink" href="#amendements-revue-adr-check-validés-par-le-mainteneur-le-2026-12-10" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>§2, compte des poules</strong> : règle de fin de poule (match terminé, ou tireur retiré), et non « FINISHED » strict. Sans cela, une poule close avec un retrait resterait à moins de 100 %.</li>
-<li><strong>§3, rafraîchissement</strong> : interrogation toutes les 5 s et au retour sur la fenêtre, faute de signal global par épreuve sur l'accueil. L'abonnement global au journal (nouvelle souscription du contrat, ADR-0022) reste l'étape suivante.</li>
+<li>
+<p><strong>§3, rafraîchissement</strong> : interrogation toutes les 5 s et au retour sur la fenêtre, faute de signal global par épreuve sur l'accueil. L'abonnement global au journal (nouvelle souscription du contrat, ADR-0022) reste l'étape suivante.</p>
+</li>
+<li>
+<p><strong>2026-12-13, §1 et §3, appel d'un tour suivant</strong> (validé par le mainteneur le 2026-12-13, avant le code) : une épreuve revenue à l'appel pour son tour 2 (SM11 de la journée CD44 n°2) affichait « Appel » sans tour, comme avant le tour 1. <code>phase.round</code> accompagne désormais <code>check_in</code> à partir du tour 2 (épreuves individuelles ; pas les équipes), libellé « Appel, tour N » (<code>competitionList.progress_checkin_round</code>, 10 langues). Champ déjà optionnel du schéma : contrat inchangé.</p>
+</li>
 </ul>
 <h2 id="mise-en-œuvre-2533">Mise en œuvre (#2533)<a class="headerlink" href="#mise-en-œuvre-2533" title="Permanent link">&para;</a></h2>
 <ul>

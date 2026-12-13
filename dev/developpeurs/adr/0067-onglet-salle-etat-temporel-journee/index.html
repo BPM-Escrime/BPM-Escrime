@@ -3070,6 +3070,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#amendements" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Amendements
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#réponses-du-mainteneur-2026-12-11-avant-le-code" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3118,7 +3129,10 @@
   <em>(Amendé le 2026-12-12, validé par le mainteneur après un premier contrôle ADR de #2701,
   avant tout push : nom court d'un tireur
   ou d'un arbitre dans deux alertes du plan, §2 ; une ou deux passes du planificateur par
-  lecture, Conséquences — <a href="../0071-tireur-deux-epreuves-arbitre-qui-tire/">ADR-0071</a>.)</em></li>
+  lecture, Conséquences — <a href="../0071-tireur-deux-epreuves-arbitre-qui-tire/">ADR-0071</a>.)</em>
+  <em>(Amendé le 2026-12-13, validé par le mainteneur avant le code : formule sans tableau, dernier
+  tour de poules réglé = épreuve terminée, pas de <code>phase_settled</code> sans suite, §4 — voir
+  « Amendements ».)</em></li>
 <li><strong>Date</strong> : 2026-12-11</li>
 <li><strong>Tickets</strong> : #2706 (première version) ; suite de #2699 ; réunit #1958, #2474, #2498, #2533 ;
   l'orange dépend de #2702 (plan publié). Amende l'<a href="../0061-fenetres-competition-detachees/">ADR-0061</a></li>
@@ -3190,12 +3204,16 @@
 <h3 id="4-pastilles--rouge--blocage-gris--sans-horaire-réponse-2">4. Pastilles : rouge = blocage, gris = sans horaire (réponse 2)<a class="headerlink" href="#4-pastilles--rouge--blocage-gris--sans-horaire-réponse-2" title="Permanent link">&para;</a></h3>
 <ul>
 <li><code>status</code> : <code>finished</code> (épreuve terminée), <code>blocked</code> (rouge), <code>unscheduled</code> (gris, « Sans
-  horaire » : aucune fin annoncée, pas de jugement). <strong>Jamais de vert par défaut.</strong> <code>late</code>
+  horaire » : aucune fin annoncée, pas de jugement). Épreuve terminée : phase « finished »,
+  tableau entièrement réglé, ou dernier tour de poules entièrement réglé d'une formule sans suite
+  (ni tableau, ni quête, ni scission ; fin de la formule lue dans la formule v2, sinon dans les
+  réglages effectifs). <em>(Amendé le 2026-12-13, voir « Amendements ».)</em> <strong>Jamais de vert par défaut.</strong> <code>late</code>
   (orange, fin estimée − fin annoncée ≥ seuil) est réservé au plan publié (#2702) : non produit ici.</li>
 <li>Rouge quand au moins un signal dure depuis le seuil :</li>
 <li><code>phase_settled</code> : tous les matchs de la phase en cours sont réglés, la phase suivante n'est pas
     lancée ; durée comptée depuis la dernière activité de l'épreuve (dernier événement du journal
-    ou dernière écriture de l'état de session, la plus récente) ;</li>
+    ou dernière écriture de l'état de session, la plus récente). Jamais quand la formule n'a pas
+    de phase suivante (dernier tour de poules sans suite) <em>(amendé le 2026-12-13)</em> ;</li>
 <li><code>strip_idle</code> (saisie distante) : une piste de la journée est libre alors qu'elle peut recevoir
     du travail en attente de l'épreuve (propositions de <code>getDayStripBoard</code>) ;</li>
 <li><code>match_waiting</code> (saisie distante) : un match est chargé sur une piste de l'épreuve (statut
@@ -3259,6 +3277,17 @@
   <code>eventLog.getLastEventAt</code> et <code>getSessionUpdatedAt</code> ; arènes par le port <code>dayStrips.arenas</code>.</li>
 <li>Écran : <code>src/features/dayRoom/</code> (vue, relecture 5 s), <code>useDayRoomTab</code> (onglet, détachement),
   <code>DetachedDayApp</code> (fenêtre détachée), <code>DayAlertSettingsSection</code> (Paramètres → Salles).</li>
+</ul>
+<h2 id="amendements">Amendements<a class="headerlink" href="#amendements" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>2026-12-13, §4 — formule sans tableau</strong> (validé par le mainteneur le 2026-12-13, avant le
+  code) : une épreuve à deux tours de poules sans tableau (FM9 de la journée CD44 n°2) restait
+  « Bloquée — Phase terminée, suite non lancée » une fois son dernier tour joué, faute de phase
+  suivante : le moteur ne passe en Résultats qu'à la fin d'un tableau. Le dernier tour de poules
+  réglé d'une formule sans suite vaut désormais épreuve terminée (<code>isCompetitionDone</code>,
+  <code>formulaEndOf</code>), et <code>phase_settled</code> n'est plus produit quand rien ne suit (<code>blockSignals</code>,
+  <code>isLastPhaseSettled</code>). Les barrages (phase « placement ») gardent le signal : leur suite se
+  décide à l'écran.</li>
 </ul>
 <h2 id="réponses-du-mainteneur-2026-12-11-avant-le-code">Réponses du mainteneur (2026-12-11, avant le code)<a class="headerlink" href="#réponses-du-mainteneur-2026-12-11-avant-le-code" title="Permanent link">&para;</a></h2>
 <ol>
