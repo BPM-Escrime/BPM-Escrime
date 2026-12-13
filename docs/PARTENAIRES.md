@@ -7,8 +7,8 @@ Partenariat désintéressé : aucune rétribution, dans un sens comme dans l'aut
 
 | Logo | Structure | Niveau | Lieu | Depuis |
 |---|---|---|---|---|
-| [![NEC Escrime](partenaires/nec-escrime.png)](https://nec-escrime.fr) | [NEC Escrime](https://nec-escrime.fr) | Club | Nantes (44) | 2025-2026 |
-| [![Comité départemental d'escrime de Loire-Atlantique](partenaires/cd44.png)](https://www.cd44-escrime.fr) | [Comité départemental d'escrime de Loire-Atlantique](https://www.cd44-escrime.fr) | Comité départemental | Loire-Atlantique (44) | 2025-2026 |
+| [![NEC Escrime](partenaires/nec-escrime.png)](https://nec-escrime.fr) | [NEC Escrime](https://nec-escrime.fr) | Club | Nantes (44) | 2026-2027 |
+| [![Comité départemental d'escrime de Loire-Atlantique](partenaires/cd44.png)](https://www.cd44-escrime.fr) | [Comité départemental d'escrime de Loire-Atlantique](https://www.cd44-escrime.fr) | Comité départemental | Loire-Atlantique (44) | 2026-2027 |
 
 ## Ce que fait un partenaire
 
