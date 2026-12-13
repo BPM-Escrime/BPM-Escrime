@@ -3411,7 +3411,9 @@ distantes (tablettes, écrans), formats d'import/export, flux d'arbitrage.</p>
    <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>npm<span class="w"> </span>run<span class="w"> </span>version:bump<span class="w"> </span>--<span class="w"> </span>minor<span class="w">     </span><span class="c1"># ou major | 1.4.0</span>
 </code></pre></div>
    Committer <code>version.json</code>, <code>package.json</code>, <code>package-lock.json</code> (PR vers <code>dev</code>).
-   <em>Au plus tard</em> juste avant la promotion.</li>
+   <em>Au plus tard</em> juste avant la promotion.
+   Revoir la feuille de route : cartes de <code>website/roadmap.json</code> (horizons, version livrée,
+   date <code>updated</code>), puis <code>npm run docs:roadmap -- --sync-projects</code> et committer <code>ROADMAP.md</code>.</li>
 <li>Tester la pré-release <code>vX.Y.Z-dev.N</code>.</li>
 <li>Promouvoir : PR <code>dev</code> → <code>main</code> (merge par le mainteneur uniquement).</li>
 <li>La CI <code>main</code> publie <code>vX.Y.Z</code> en <em>Latest</em>, puis pousse sur <code>dev</code>

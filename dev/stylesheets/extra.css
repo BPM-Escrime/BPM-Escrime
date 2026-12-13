@@ -69,3 +69,175 @@
   height: 4rem;
   width: auto;
 }
+
+/* Feuille de route (ROADMAP.md, généré par npm run docs:roadmap) : cartes colorées par thème. */
+.bpm-rm--architecture {
+  --bpm-rm-color: #5c6bc0;
+}
+.bpm-rm--multiposte {
+  --bpm-rm-color: #1e88e5;
+}
+.bpm-rm--formules {
+  --bpm-rm-color: #00897b;
+}
+.bpm-rm--journee {
+  --bpm-rm-color: #ef6c00;
+}
+.bpm-rm--sabre-laser {
+  --bpm-rm-color: #8e24aa;
+}
+.bpm-rm--artistique {
+  --bpm-rm-color: #d81b60;
+}
+.bpm-rm--impression {
+  --bpm-rm-color: #6d4c41;
+}
+.bpm-rm--accessibilite {
+  --bpm-rm-color: #43a047;
+}
+.bpm-rm--livre {
+  --bpm-rm-color: #2e7d32;
+}
+.bpm-rm--hors {
+  --bpm-rm-color: #78909c;
+}
+
+.bpm-rm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 1rem;
+  margin: 1rem 0 2rem;
+}
+
+.bpm-rm-grid--wide {
+  grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
+}
+
+.bpm-rm-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-top: 4px solid var(--bpm-rm-color);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--bpm-rm-color) 7%, var(--md-default-bg-color));
+  transition:
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+.bpm-rm-card:hover {
+  box-shadow: var(--md-shadow-z2);
+  transform: translateY(-2px);
+}
+
+.bpm-rm-card p,
+.bpm-rm-card ul {
+  margin: 0;
+}
+
+.bpm-rm-card ul {
+  padding-left: 1.1rem;
+  font-size: 0.85em;
+}
+
+.bpm-rm-title {
+  font-size: 1.05em;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.bpm-rm-text {
+  font-size: 0.85em;
+  flex: 1;
+}
+
+.bpm-rm-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.bpm-rm-tag {
+  display: inline-block;
+  padding: 0.1em 0.6em;
+  border-radius: 1em;
+  font-size: 0.7em;
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.bpm-rm-tag--theme {
+  color: #fff;
+  background: var(--bpm-rm-color);
+}
+
+.bpm-rm-tag--kind {
+  color: var(--md-default-fg-color--light);
+  background: var(--md-default-fg-color--lightest);
+}
+
+.bpm-rm-tag--status.is-progress {
+  color: #000;
+  background: #ffca28;
+}
+
+.bpm-rm-tag--status.is-planned {
+  color: var(--md-default-fg-color--light);
+  border: 1px solid var(--md-default-fg-color--lighter);
+}
+
+.bpm-rm-tag--status.is-done {
+  color: #fff;
+  background: #2e7d32;
+}
+
+.bpm-rm-progress {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75em;
+  color: var(--md-default-fg-color--light);
+}
+
+.bpm-rm-progress progress {
+  flex: 1;
+  height: 0.45rem;
+  border: 0;
+  border-radius: 1rem;
+  overflow: hidden;
+  appearance: none;
+  background: var(--md-default-fg-color--lightest);
+  accent-color: var(--bpm-rm-color);
+}
+
+.bpm-rm-progress progress::-webkit-progress-bar {
+  background: var(--md-default-fg-color--lightest);
+}
+
+.bpm-rm-progress progress::-webkit-progress-value {
+  background: var(--bpm-rm-color);
+}
+
+.bpm-rm-progress progress::-moz-progress-bar {
+  background: var(--bpm-rm-color);
+}
+
+.bpm-rm-links {
+  font-size: 0.75em;
+}
+
+.md-typeset a.bpm-rm-ticket {
+  text-decoration: none;
+  display: inline-block;
+  margin: 0 0.15rem 0.15rem 0;
+  padding: 0 0.45em;
+  border-radius: 0.3em;
+  background: var(--md-default-fg-color--lightest);
+}
+
+.md-typeset a.bpm-rm-ticket.is-closed {
+  color: #2e7d32;
+}
