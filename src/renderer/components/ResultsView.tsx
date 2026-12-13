@@ -35,10 +35,13 @@ import type { SplitHistoryEntry } from '../../shared/domain/formula/splitPlan';
 import {
   entryOf,
   rankingFiltersOf,
+  formulaOf,
   readableFormulaOf,
 } from '../../shared/domain/formula/formulaV2';
 import { DEFAULT_TEAM_LEVELS } from '../../shared/domain/fencers/teamEntry';
 import { finalRanking } from '../../shared/domain/ranking/finalRanking';
+import { rankingOrigin } from '../../shared/domain/ranking/rankingOrigin';
+import RankingOriginNote from './results/RankingOriginNote';
 import {
   filterRanking,
   restrictRankingFilter,
@@ -398,6 +401,14 @@ const ResultsView: React.FC<ResultsViewProps> = ({
     refresh: freshFencer,
   });
 
+  // Origine du classement tirée de la formule (#2740) : encadré, PDF, impression et livret
+  const origin = rankingOrigin({
+    // Formule enregistrée, sinon décodée des réglages d'une épreuve plus ancienne
+    formula: formulaOf(competition),
+    isLaserSabre: !!isLaserSabre,
+    hasExcluded: fullResults.some(r => r.fencer.status === FencerStatus.EXCLUDED),
+  });
+
   // Classement filtré (réglage `rankingFilters` de la formule) : affichage, CSV, PDF, impression
   const filterKeys = rankingFiltersOf(readableFormulaOf(competition.settings));
   const subjectOf = (r: { fencer: Fencer }) =>
@@ -463,7 +474,8 @@ const ResultsView: React.FC<ResultsViewProps> = ({
         pdfTitle,
         logo,
         rankingTemplate,
-        competition.title
+        competition.title,
+        origin
       );
     } catch (e) {
       showToast((e as Error).message, 'error');
@@ -475,7 +487,7 @@ const ResultsView: React.FC<ResultsViewProps> = ({
     try {
       const logo = localStorage.getItem('bellepoule-logo') ?? undefined;
       const { printResultsHTML } = await import('../../shared/utils/pdfExport');
-      await printResultsHTML(resultsToDisplay, pdfTitle, logo, rankingTemplate);
+      await printResultsHTML(resultsToDisplay, pdfTitle, logo, rankingTemplate, origin);
     } catch (e) {
       showToast((e as Error).message, 'error');
     }
@@ -576,6 +588,7 @@ const ResultsView: React.FC<ResultsViewProps> = ({
           matches: b.matches as TableauMatchForPDF[],
         })),
         finalResults: fullResults as FinalResultForPDF[],
+        finalResultsOrigin: origin,
         competitionTitle: competition.title,
         epreuveTag: epreuveTagOf(competition.category, competition.gender),
         isLaserSabre,
@@ -767,6 +780,7 @@ const ResultsView: React.FC<ResultsViewProps> = ({
           </table>
         </div>
       )}
+      {!(split && fullResults.length === 0) && <RankingOriginNote lines={origin} />}
 
       {/* Boutons d'export */}
       <div style={RV_STYLES.exportRow}>

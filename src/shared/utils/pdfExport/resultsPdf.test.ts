@@ -45,4 +45,34 @@ describe('generateResultsHTML', () => {
     tpl.elements = tpl.elements.map(e => (e.id === 'ranking-table' ? { ...e, visible: false } : e));
     expect(generateResultsHTML(results, 'Résultats', undefined, tpl)).not.toContain('DUPONT');
   });
+
+  describe('origine du classement (#2740)', () => {
+    const origin = [
+      { kind: 'tableau', third: 'tied' },
+      { kind: 'pools', round: 2, rounds: 2, cumulative: true, places: false, criteria: 'standard' },
+    ] as const;
+
+    it('élément « ranking-origin » après la table, sans modèle comme avec le modèle par défaut', () => {
+      for (const tpl of [undefined, buildDefaultTemplate('ranking')]) {
+        const html = generateResultsHTML(results, 'Résultats', undefined, tpl, [...origin]);
+        expect(html).toContain('Origine du classement');
+        expect(html).toContain('classement sur le cumul des tours 1 à 2');
+        expect(html.indexOf('class="ranking-origin"')).toBeGreaterThan(html.indexOf('<tbody>'));
+        expect(html.indexOf('class="ranking-origin"')).toBeLessThan(
+          html.indexOf('class="doc-footer"')
+        );
+      }
+    });
+
+    it('masqué dans le modèle : absent ; sans ligne : absent', () => {
+      const tpl = buildDefaultTemplate('ranking');
+      tpl.elements = tpl.elements.map(e =>
+        e.id === 'ranking-origin' ? { ...e, visible: false } : e
+      );
+      expect(generateResultsHTML(results, 'R', undefined, tpl, [...origin])).not.toContain(
+        'class="ranking-origin"'
+      );
+      expect(generateResultsHTML(results, 'R')).not.toContain('class="ranking-origin"');
+    });
+  });
 });

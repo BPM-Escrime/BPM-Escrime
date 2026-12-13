@@ -215,3 +215,91 @@ describe('Résultats : tableau préliminaire clos suivi d’un tableau (ADR-0037
     ]);
   });
 });
+
+describe('Origine du classement (#2740)', () => {
+  const settings = {
+    formula: {
+      version: 2,
+      general: {},
+      phases: [
+        {
+          kind: 'pool',
+          id: 'pool-1',
+          sizeMin: 5,
+          sizeMax: 7,
+          maxScore: 5,
+          timerSeconds: 180,
+          qualification: { mode: 'percentage', percentage: 80 },
+          seeding: 'previous_round',
+          boutOrder: 'fie',
+        },
+        {
+          kind: 'pool',
+          id: 'pool-2',
+          sizeMin: 5,
+          sizeMax: 7,
+          maxScore: 5,
+          timerSeconds: 180,
+          qualification: { mode: 'percentage', percentage: 80 },
+          seeding: 'previous_round',
+          boutOrder: 'fie',
+          ranking: 'cumulative',
+        },
+        {
+          kind: 'tableau',
+          id: 'tableau-1',
+          maxScore: 15,
+          timerSeconds: 540,
+          thirdPlace: false,
+          allPlaces: false,
+        },
+      ],
+    },
+  };
+
+  it('écran : encadré tiré de la formule ; PDF, impression et livret : mêmes lignes', async () => {
+    rankingPdf.mockClear();
+    fullPdf.mockClear();
+    view({
+      competition: {
+        id: 'c',
+        title: 'Cumul',
+        weapon: 'E',
+        category: 6,
+        settings,
+      } as unknown as Competition,
+    });
+    const note = screen.getByTestId('ranking-origin');
+    expect(note).toHaveTextContent('pdf.ranking_origin_title');
+    expect(note.querySelectorAll('li')).toHaveLength(4);
+    expect(note).toHaveTextContent('pdf.ranking_origin_round_eliminated_cumul');
+
+    exportMenu('results.export_pdf_ranking');
+    await waitFor(() => expect(rankingPdf).toHaveBeenCalled());
+    const origin = rankingPdf.mock.calls[0][5] as Array<{ kind: string; cumulative?: boolean }>;
+    expect(origin.map(l => l.kind)).toEqual(['tableau', 'tableau_ties', 'pools', 'pools']);
+    expect(origin[2].cumulative).toBe(true);
+
+    exportMenu('results.export_pdf_full_signed');
+    fireEvent.click(screen.getByRole('button', { name: 'results.book_generate' }));
+    await waitFor(() => expect(fullPdf).toHaveBeenCalled());
+    expect(
+      (fullPdf.mock.calls[0][0] as { finalResultsOrigin: unknown }).finalResultsOrigin
+    ).toEqual(origin);
+  });
+
+  it('écran : un exclu au classement ajoute la ligne des exclus (ADR-0043, F4d)', () => {
+    const excluded = { ...D, status: FencerStatus.EXCLUDED };
+    view({
+      competition: {
+        id: 'c',
+        title: 'X',
+        weapon: 'E',
+        category: 6,
+        settings,
+      } as unknown as Competition,
+      fencers: [A, B, C, excluded],
+    });
+    expect(screen.getByTestId('ranking-origin')).toHaveTextContent('pdf.ranking_origin_excluded');
+  });
+});

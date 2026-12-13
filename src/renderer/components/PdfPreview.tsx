@@ -10,6 +10,7 @@ import {
   PREVIEW_POOL,
   PREVIEW_TABLEAU,
   PREVIEW_RANKING,
+  PREVIEW_RANKING_ORIGIN,
   PREVIEW_APPEL,
 } from '../../shared/utils/pdfPreviewData';
 import { translateStatic } from '../contexts/TranslationContext';
@@ -94,7 +95,9 @@ const PdfPreview: React.FC<Props> = ({ template, docType }) => {
           false,
           RANKING_COLS,
           logo,
-          template
+          template,
+          undefined,
+          PREVIEW_RANKING_ORIGIN
         );
       case 'appel':
         return generateAppelHTML(

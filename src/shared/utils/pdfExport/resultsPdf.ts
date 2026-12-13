@@ -21,7 +21,14 @@ import {
 import { getActiveLocale } from '../localeFormat';
 import { statusCode, finalRankLabel } from '../forfeit';
 import { escHtml } from './bookToc';
-import { identityColumns, pickRankingColumns, type RankingPdfColumn } from './rankingPdf';
+import {
+  identityColumns,
+  pickRankingColumns,
+  RANKING_ORIGIN_CSS,
+  rankingOriginSection,
+  type RankingPdfColumn,
+} from './rankingPdf';
+import type { RankingOriginLine } from '../../domain/ranking/rankingOrigin';
 
 // ─── Export Résultats Finaux ───────────────────────────────────────────────────
 
@@ -39,7 +46,9 @@ export function generateResultsHTML(
   results: FinalResultForPDF[],
   title: string,
   logoBase64?: string,
-  rawTemplate?: PdfTemplate
+  rawTemplate?: PdfTemplate,
+  /** Origine du classement tirée de la formule (#2740), élément du modèle « Classement » */
+  origin?: readonly RankingOriginLine[]
 ): string {
   const template = templateFor(rawTemplate, 'ranking');
   const now = new Date().toLocaleDateString(getActiveLocale(), {
@@ -97,6 +106,7 @@ export function generateResultsHTML(
     <thead><tr>${active.map(c => c.th()).join('')}</tr></thead>
     <tbody>${rows}</tbody>
   </table>`,
+    'ranking-origin': rankingOriginSection(origin),
     footer: `
   <div class="doc-footer">
     <span>BPM - Escrime</span>
@@ -104,7 +114,7 @@ export function generateResultsHTML(
   </div>`,
   };
 
-  const defaultOrder = ['header', 'gold-bar', 'ranking-table', 'footer'];
+  const defaultOrder = ['header', 'gold-bar', 'ranking-table', 'ranking-origin', 'footer'];
   const body = assembleBody(sections, template, defaultOrder);
 
   return `<!DOCTYPE html>
@@ -126,6 +136,7 @@ export function generateResultsHTML(
     tr:nth-child(1) td:first-child { color: #d97706; font-size: 11pt; }
     tr:nth-child(2) td:first-child { color: #6b7280; font-size: 11pt; }
     tr:nth-child(3) td:first-child { color: #92400e; font-size: 11pt; }
+    ${RANKING_ORIGIN_CSS}
   </style>
 </head>
 <body>
@@ -139,10 +150,11 @@ export async function exportResultsToPDF(
   title: string = pdfT('results_title', 'Résultats Finaux'),
   logoBase64?: string,
   template?: PdfTemplate,
-  competitionName?: string
+  competitionName?: string,
+  origin?: readonly RankingOriginLine[]
 ): Promise<void> {
   if (results.length === 0) throw new Error(pdfT('results_empty', 'Aucun résultat à exporter'));
-  const html = generateResultsHTML(results, title, logoBase64, template);
+  const html = generateResultsHTML(results, title, logoBase64, template, origin);
   await savePDF(html, exportFileName([fileLabel.finalResults(), competitionName], 'pdf'));
 }
 
@@ -151,8 +163,9 @@ export async function printResultsHTML(
   results: FinalResultForPDF[],
   title: string = pdfT('results_title', 'Résultats Finaux'),
   logoBase64?: string,
-  template?: PdfTemplate
+  template?: PdfTemplate,
+  origin?: readonly RankingOriginLine[]
 ): Promise<void> {
   if (results.length === 0) throw new Error(pdfT('results_empty', 'Aucun résultat à exporter'));
-  await printHTML(generateResultsHTML(results, title, logoBase64, template));
+  await printHTML(generateResultsHTML(results, title, logoBase64, template, origin));
 }
