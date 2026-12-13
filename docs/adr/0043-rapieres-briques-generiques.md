@@ -101,13 +101,16 @@ birthDate? }]`), `fencers.level` (`INTEGER NULL`, indice dans `levels` à partir
 
 - Réglage général `rankingFilters: Array<'category' | 'gender' | 'level' | 'handicap'>` :
   l'écran, le PDF du classement, l'impression et l'export CSV du classement final proposent ces
-  filtres (le livre PDF signé, le XML et la publication GREG / FTP restent complets ; le FFF
-  aussi, sauf export filtré demandé au moteur ou à l'écran, ci-dessous) ; un classement filtré
-  renumérote depuis 1, égalités gardées (`filterRanking`, déplacé dans le domaine générique).
-  C'est un affichage : pas de compétition fille (contrairement à ADR-0039), pas de publication
-  GREG / FTP distincte. _(Amendé le 2026-12-13 : remplace « (le livre PDF signé et les
-  exports fédéraux restent complets) » ; amendé de nouveau le 2026-12-13 : « sauf filtre demandé
-  à l'export du moteur » devient « sauf export filtré demandé au moteur ou à l'écran », #2734.)_
+  filtres, plus le sexe sur une épreuve mixte (« FFF filtré à l'écran », ci-dessous) (le livre
+  PDF signé, le XML et la publication GREG / FTP restent complets ; le FFF aussi, sauf export
+  filtré demandé au moteur ou à l'écran, ci-dessous) ; un classement filtré renumérote depuis
+  1, égalités gardées (`filterRanking`, déplacé dans le domaine générique). C'est un
+  affichage : pas de compétition fille (contrairement à ADR-0039), pas de publication GREG /
+  FTP distincte. _(Amendé le 2026-12-13 : remplace « (le livre PDF signé et les exports
+  fédéraux restent complets) ». Amendé le 2026-12-13, #2734, à valider par le mainteneur :
+  remplace « l'écran, le PDF du classement, l'impression et l'export CSV du classement final
+  proposent ces filtres (le livre PDF signé, le XML et la publication GREG / FTP restent
+  complets ; le FFF aussi, sauf filtre demandé à l'export du moteur, ci-dessous) ».)_
 - Export du moteur filtré (`exportResults`, outil MCP `export_results`) : argument optionnel
   `rankingFilter` (critères de `RankingFilter`), appliqué au classement final par
   `filterRanking`, comme à l'écran (rangs depuis 1, ex aequo gardés, sans rang au bas).
@@ -124,8 +127,9 @@ birthDate? }]`), `fencers.level` (`INTEGER NULL`, indice dans `levels` à partir
     vide : erreur `ranking_filter_unavailable` (catégorie `rule`, ajoutée au catalogue,
     ADR-0009).
   - Ni compétition fille, ni publication GREG / FTP distincte. _(Ajouté le 2026-12-13 ; FFF
-    ouvert à la catégorie, au niveau et à HANDI ; validé par le mainteneur. Amendé le
-    2026-12-13 : « Écran inchangé dans ce lot. » retiré, l'écran suit ci-dessous, #2734.)_
+    ouvert à la catégorie, au niveau et à HANDI ; validé par le mainteneur.)_ _(Amendé le
+    2026-12-13, #2734, à valider par le mainteneur : remplace « Écran inchangé dans ce lot. Ni
+    compétition fille, ni publication GREG / FTP distincte. » ; l'écran suit ci-dessous.)_
 - **FFF filtré à l'écran** (#2734) : même fichier que l'export du moteur, par le même code.
   - Un chemin : la construction du FFF filtré (critères admis, en-tête au sexe et à la
     catégorie retenus, rangs de `filterRanking`) sort de `exportResults` vers une fonction
