@@ -123,7 +123,11 @@ d('resetPoolSignatures (ADR-0072)', () => {
     expect(reset).toEqual({ poolId, cleared: fencerIds.length });
     expect(db.getPoolSignatures(poolId)).toEqual([]);
 
-    const again = await call('signPoolSheet', { poolId, fencerId: fencerIds[0], signatureData: PNG });
+    const again = await call('signPoolSheet', {
+      poolId,
+      fencerId: fencerIds[0],
+      signatureData: PNG,
+    });
     expect(again).toMatchObject({ signed: 1, locked: false });
   });
 
@@ -145,5 +149,75 @@ d('resetPoolSignatures : contrat (ADR-0072)', () => {
   it('pas d’outil MCP (choix 4 de l’ADR)', async () => {
     const { reportOperations } = await import('../../../shared/api/contractReports');
     expect((reportOperations.resetPoolSignatures as { mcp?: unknown }).mcp).toBeUndefined();
+  });
+});
+
+d('resetPoolSignatures : journal, avis, verrou, droit (ADR-0072)', () => {
+  const finishAll = async () => {
+    for (const m of listMatches(ctx, competitionId)) {
+      await call('recordScore', { matchId: m.matchId, scoreA: 5, scoreB: 1, winner: 'A' });
+    }
+  };
+  it('hors journal : la révision de l’épreuve ne bouge pas', async () => {
+    await finishAll();
+    const poolId = db.getCompetitionPools(competitionId)[0].id;
+    const fencerId = listMatches(ctx, competitionId)[0].fencerA!.id;
+    await call('signPoolSheet', { poolId, fencerId, signatureData: PNG });
+    const before = db.eventLog.getRevision(competitionId);
+    await call('resetPoolSignatures', { poolId });
+    expect(db.eventLog.getRevision(competitionId)).toBe(before);
+  });
+
+  it('publie l’avis pool:signatures_reset avec la poule', async () => {
+    const { onCompetitionEvent } = await import('../api/events');
+    await finishAll();
+    const poolId = db.getCompetitionPools(competitionId)[0].id;
+    const fencerId = listMatches(ctx, competitionId)[0].fencerA!.id;
+    await call('signPoolSheet', { poolId, fencerId, signatureData: PNG });
+    const seen: { type: string; poolId?: string }[] = [];
+    const unsubscribe = onCompetitionEvent(e => seen.push(e));
+    await call('resetPoolSignatures', { poolId });
+    unsubscribe();
+    expect(seen).toContainEqual(expect.objectContaining({ type: 'pool:signatures_reset', poolId }));
+  });
+
+  it('verrou : après remise à zéro et nouvelle signature complète, la feuille se reverrouille', async () => {
+    const matches = listMatches(ctx, competitionId);
+    const poolId = db.getCompetitionPools(competitionId)[0].id;
+    const fencerIds = [...new Set(matches.flatMap(m => [m.fencerA!.id, m.fencerB!.id]))];
+    for (const m of matches) {
+      await call('recordScore', { matchId: m.matchId, scoreA: 5, scoreB: 1, winner: 'A' });
+    }
+    for (const fencerId of fencerIds) {
+      await call('signPoolSheet', { poolId, fencerId, signatureData: PNG });
+    }
+    await call('resetPoolSignatures', { poolId });
+    let last: { locked: boolean } | undefined;
+    for (const fencerId of fencerIds) {
+      last = await call('signPoolSheet', { poolId, fencerId, signatureData: PNG });
+    }
+    expect(last).toMatchObject({ locked: true });
+    await expect(
+      call('signPoolSheet', { poolId, fencerId: fencerIds[0], signatureData: PNG })
+    ).rejects.toMatchObject({ code: 'signatures_locked' });
+  });
+
+  it('expectedRevision périmée : revision_conflict, rien d’effacé', async () => {
+    await finishAll();
+    const poolId = db.getCompetitionPools(competitionId)[0].id;
+    const fencerId = listMatches(ctx, competitionId)[0].fencerA!.id;
+    await call('signPoolSheet', { poolId, fencerId, signatureData: PNG });
+    const stale = db.eventLog.getRevision(competitionId) + 99;
+    await expect(
+      call('resetPoolSignatures', { poolId, expectedRevision: stale })
+    ).rejects.toMatchObject({ code: 'revision_conflict' });
+    expect(db.getPoolSignatures(poolId)).toHaveLength(1);
+  });
+
+  it('droit : gestion de l’épreuve (competition:write), pas le score', async () => {
+    const { reportOperations } = await import('../../../shared/api/contractReports');
+    expect((reportOperations.resetPoolSignatures as { permission?: string }).permission).toBe(
+      'competition:write'
+    );
   });
 });
