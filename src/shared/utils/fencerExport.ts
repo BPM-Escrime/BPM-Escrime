@@ -5,6 +5,7 @@
 
 import { Category, Competition, Fencer, FencerStatus, Gender, Weapon } from '../types';
 import { birthYearOf, isoDay } from './birthDate';
+import type { RankingFilter } from '../domain/ranking/rankingFilters';
 
 /** Fin de ligne des fichiers FFF : CRLF, comme les exports Engarde reçus par l'extranet FFE */
 export const FFF_EOL = '\r\n';
@@ -303,6 +304,31 @@ export function exportResultsToFFF(
   }
 
   return lines.join(FFF_EOL);
+}
+
+/** Classement exportable en FFF : au moins un tireur non exclu (les exclus sont omis) */
+export function hasFFFResults(results: ReadonlyArray<{ fencer: Fencer }>): boolean {
+  return results.some(r => r.fencer.status !== FencerStatus.EXCLUDED);
+}
+
+/**
+ * FFF d'un classement filtré (docs/adr/0043, F4d) : en-tête (ligne 2) au sexe et à la catégorie
+ * retenus ; niveau et HANDI ne changent pas l'en-tête ; lignes des tireurs inchangées, rangs du
+ * classement filtré (`filterRanking`). Même fichier à l'écran et à l'export du moteur (#2734).
+ */
+export function exportFilteredResultsToFFF(
+  competition: Competition,
+  filtered: Array<{ rank?: number | null; fencer: Fencer; eliminatedAt?: string }>,
+  filter: RankingFilter
+): string {
+  return exportResultsToFFF(
+    {
+      ...competition,
+      ...(filter.gender ? { gender: filter.gender as Gender } : {}),
+      ...(filter.category ? { category: filter.category as Category } : {}),
+    },
+    filtered
+  );
 }
 
 /** Équipe classée pour l'export des résultats par équipes (#1949) */

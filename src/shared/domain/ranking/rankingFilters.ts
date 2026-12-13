@@ -57,6 +57,19 @@ export const isRankingFilterEmpty = (filter: RankingFilter): boolean =>
   filter.level === undefined &&
   !filter.handicap;
 
+/**
+ * Critères proposés par l'écran et admis à l'export du moteur : ceux de la formule, plus le
+ * sexe d'une épreuve mixte, même sans `rankingFilters` (docs/adr/0043, F4d, #2734)
+ */
+export function allowedRankingFilterKeys(
+  formulaKeys: readonly RankingFilterKey[],
+  competitionGender: string | undefined
+): RankingFilterKey[] {
+  return normalizeRankingFilterKeys(
+    competitionGender === Gender.MIXED ? [...formulaKeys, 'gender'] : formulaKeys
+  );
+}
+
 /** Critères du filtre restreints à ceux proposés par la formule */
 export function restrictRankingFilter(
   filter: RankingFilter,
