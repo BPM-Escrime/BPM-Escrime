@@ -120,10 +120,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 33 | 325 |
-| `src/main/` | 216 | 2014 |
+| `src/main/` | 217 | 2021 |
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 59 | 320 |
-| `src/renderer/components/` | 199 | 1292 |
+| `src/renderer/components/` | 199 | 1294 |
 | E2E Playwright (`e2e/`) | 28 | 68 |
 | `src/remote/` | 68 | 523 |
 | `src/renderer/api/` | 10 | 47 |
@@ -137,9 +137,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 121 | 1588 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **884** | **7483** |
+| **Total** | **885** | **7492** |
 
-Unitaires : 856 fichiers, 7415 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 857 fichiers, 7424 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -4979,12 +4979,14 @@ Unitaires : 856 fichiers, 7415 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/menu.test.ts</code> — 3 tests</summary>
+<summary><code>src/main/menu.test.ts</code> — 5 tests</summary>
 
 - **createMenu (#1341)**
   - construit un menu avec plusieurs sections
   - Ctrl+S force la sauvegarde et notifie le renderer
   - échec de sauvegarde : signale autosave:failed
+  - aucun raccourci en double dans le menu (Ctrl+Maj+I)
+  - Phase suivante : Ctrl+→ affiché, laissé à l’écran (pas de double saut)
 
 </details>
 
@@ -6555,6 +6557,20 @@ Unitaires : 856 fichiers, 7415 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - **xlsxToCsv (#1211)**
   - lit chaînes partagées, chaînes en ligne, nombres et cellules manquantes
   - rowsToCsv protège séparateurs et guillemets
+
+</details>
+
+<details>
+<summary><code>src/main/zoomShortcuts.test.ts</code> — 5 tests</summary>
+
+- **zoomShortcut**
+  - %s _(each)_
+  - ignore : %s _(each)_
+  - macOS : Cmd, pas Ctrl
+- **nextZoomLevel**
+  - cran de 0,5 ; remise à zéro
+- **attachZoomShortcuts**
+  - zoome et retient la touche (ni page ni menu)
 
 </details>
 
@@ -9190,11 +9206,13 @@ Unitaires : 856 fichiers, 7415 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/competition/phaseRegistry.test.ts</code> — 2 tests</summary>
+<summary><code>src/renderer/components/competition/phaseRegistry.test.ts</code> — 4 tests</summary>
 
 - **phaseRegistry**
   - liste les phases accessibles hors phase courante, avec leur position
   - se vide au retrait
+  - Phase suivante du menu : saute les phases inaccessibles, rien après la dernière
+  - Phase suivante sans épreuve ouverte : sans effet
 
 </details>
 
