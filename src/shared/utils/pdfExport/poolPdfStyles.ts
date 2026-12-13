@@ -161,8 +161,19 @@ export const POOL_SHEET_CSS = `
     .pool-info-blank-tall { width: 46mm; height: 8.5mm; }
     .pool-info-qr { width: 18mm; height: 18mm; background: #fff; border-radius: 1mm; }
     /* Poule dédoublée (docs/adr/0074 §7) : un QR par piste, piste de chaque match */
-    .pool-info-qrs { display: flex; gap: 2mm; }
-    .pool-info-qr-strip { display: flex; flex-direction: column; align-items: center; font-size: 7pt; font-weight: 700; }
+    .pool-info-split { max-width: none; }
+    .pool-info-qrs { display: flex; gap: 2mm; flex-shrink: 0; }
+    .pool-info-qrs .pool-info-qr { width: 15mm; height: 15mm; }
+    .pool-info-qr-strip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5mm;
+      font-size: 7pt;
+      font-weight: 700;
+      color: var(--gold-light);
+      white-space: nowrap;
+    }
     .match-strip { font-weight: 600; }
     .bout-num .match-strip { display: block; font-size: 6.5pt; white-space: nowrap; }
 

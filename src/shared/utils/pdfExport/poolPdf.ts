@@ -448,7 +448,7 @@ export function generatePoolHTML(
   const infoLine = (label: string, value: string, blank = blankField()) =>
     `<div class="pool-info-line"><span class="pool-info-label">${escHtml(label)}</span><span class="pool-info-value">${value || blank}</span></div>`;
   const infoBlock = `
-    <div class="pool-info">
+    <div class="pool-info${splitStrips ? ' pool-info-split' : ''}">
       <div class="pool-info-lines">
         <div class="pool-info-big">${escHtml(runtimeTitle)}</div>
         <div class="pool-info-big pool-info-strip">${
