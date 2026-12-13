@@ -28,9 +28,10 @@ module.exports = (env = {}) => ({
     moduleIds: 'deterministic',
     splitChunks: {
       chunks: 'all',
-      // Modules partagés par plusieurs écrans à la demande : extraits dès 4 Kio (20 Kio par
-      // défaut), sinon chaque chunk en embarque sa copie (rankingPdf, bookToc, etc.)
-      minSize: 4096,
+      // Modules partagés par plusieurs écrans à la demande : extraits dès 1 Kio (20 Kio par
+      // défaut), sinon chaque chunk en embarque sa copie (rankingPdf, bookToc ×7,
+      // rankingOriginText ×5…). 4 Kio laissait 78 Kio de copies : 10,41 → 10,30 MiB à 1 Kio
+      minSize: 1024,
       cacheGroups: {
         // Seules les dépendances du chargement initial vont dans vendors.js : avec 'all', jszip,
         // qrcode, etc. (import() à la demande) y étaient aspirés et chargés au démarrage (#2405)
