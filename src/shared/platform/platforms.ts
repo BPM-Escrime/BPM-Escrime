@@ -150,7 +150,6 @@ const MENU_SUBSCRIBERS: Record<
   save: api => api.onMenuSave,
   competitionProperties: api => api.onMenuCompetitionProperties,
   addFencer: api => api.onMenuAddFencer,
-  addReferee: api => api.onMenuAddReferee,
   nextPhase: api => api.onMenuNextPhase,
   openSettings: api => api.onMenuOpenSettings,
   reportIssue: api => api.onMenuReportIssue,

@@ -1,6 +1,6 @@
 # ADR-0030 — Les fonctions de l'application de bureau passent par `PlatformServices.desktop`
 
-- **Statut** : Acceptée (2026-11-24, lots 3a–3c et 4 de #1981 livrés : #2257, #2258, #2259, #2261 ; amendement #2262) ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (opérations de dossier : jamais servies sur le réseau, même en `--server` ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui le livre)
+- **Statut** : Acceptée (2026-11-24, lots 3a–3c et 4 de #1981 livrés : #2257, #2258, #2259, #2261 ; amendement #2262) ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (opérations de dossier : jamais servies sur le réseau, même en `--server` ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui le livre) ; amendée le 2026-12-13 (`MenuEvents.addReferee` retiré, § « Amendement (2026-12-13) » ; validé par le mainteneur le 2026-12-13)
 - **Date** : 2026-11-24 ; questions tranchées par le mainteneur le 2026-11-24 (PR #2251)
 - **Tickets** : #1981 (lot 4, suite), épique #1978 ; complète [ADR-0021](0021-services-plateforme.md)
 
@@ -80,7 +80,7 @@ interface MenuEvents {
   save: void;
   competitionProperties: void;
   addFencer: void;
-  addReferee: void;
+  // addReferee retiré (amendement du 2026-12-13)
   nextPhase: void;
   openSettings: void;
   reportIssue: void;
@@ -351,3 +351,18 @@ depuis l'interface est retiré.
   `src/shared/platform`, `src/shared/types` et les tests), casts et `globalThis` compris ;
   référence à 0. `src/shared` est propre : la règle ESLint bloquante (« Conséquences ») peut être
   activée.
+
+## Amendement (2026-12-13)
+
+Décision du mainteneur : l'entrée « Compétition → Ajouter un arbitre » du menu natif est retirée
+(PR #2752). Elle n'a jamais été branchée sur l'écran : aucun abonné à `menu:add-referee`, clic
+sans effet. Les arbitres s'ajoutent dans la phase Arbitres de l'épreuve ou dans la journée
+multi-épreuves.
+
+- **`MenuEvents` perd `addReferee`** : remplace « `addReferee: void;` » dans la forme de
+  `DesktopServices` ci-dessus. `onMenuAddReferee` disparaît du préload et de ses types
+  (`src/main/preload.ts`, `src/shared/types/preload.ts`), la table de `ElectronDesktop`
+  (`platforms.ts`) aussi.
+- Aucun canal `ipcMain.handle` en jeu : `menu:add-referee` était un envoi du main vers l'écran.
+  Le cliquet `ipcChannels` ne bouge pas.
+- Les autres actions du menu, et la règle « menu par `desktop.onMenu` seulement », sont inchangées.
