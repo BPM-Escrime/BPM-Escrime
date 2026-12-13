@@ -49,7 +49,7 @@ export interface PoolExportOptions {
   stripNumber?: number;
   /** Coins OCR (position fixe) ; false dans les dossiers multi-sections, sinon répétés sur chaque page (#1712) */
   ocrMarks?: boolean;
-  /** Score maximum de la poule : touches à cocher de chaque match à jouer (#2726) ; sinon celui des matchs */
+  /** Score maximum de repli, si les matchs de la poule n'en portent pas : touches à cocher (#2726) */
   maxScore?: number;
   /** Tour de poules, sous le nom de l'épreuve dans l'en-tête (#2726) */
   round?: number;
@@ -365,7 +365,9 @@ export function generatePoolHTML(
     .map(({ m }) => m);
   const matchIndexById = new Map(boutOrder.map((m, i) => [m.id, i + 1]));
   const fencerNumber = new Map(fencers.map((f, i) => [f.id, i + 1]));
-  const marks = touchMarksHTML(touchMarksCount(options.maxScore ?? matches[0]?.maxScore));
+  // Cases de touches : score maximum des matchs de la poule d'abord, pour que la feuille seule et
+  // l'impression groupée soient identiques ; aide au remplissage hors empreinte (docs/adr/0064)
+  const marks = touchMarksHTML(touchMarksCount(matches[0]?.maxScore ?? options.maxScore));
   const boutLine = (f: Fencer | null | undefined) =>
     `<div class="bout-line"><span class="bout-fencer-num">${f ? (fencerNumber.get(f.id) ?? '?') : '?'}</span><span class="bout-fencer-name">${escHtml(f ? `${f.lastName.toUpperCase()} ${f.firstName ?? ''}` : '?')}</span>${marks}</div>`;
   const pending = boutOrder.filter(m => m.status !== MatchStatus.FINISHED);

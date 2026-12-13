@@ -244,6 +244,8 @@ describe('generatePoolHTML – matchs à jouer (#2726)', () => {
     const pool = makePool();
     pool.matches[0] = { ...pool.matches[0], maxScore: 4 } as Match;
     expect(marks(generatePoolHTML(pool, {}))).toBe(8);
+    // Score des matchs prioritaire sur l'option : feuille seule = impression groupée (docs/adr/0064)
+    expect(marks(generatePoolHTML(pool, { maxScore: 5 }))).toBe(8);
     expect(generatePoolHTML(makePool(), { maxScore: 3 })).toContain(
       '<span class="touch-mark">3</span>'
     );
