@@ -429,3 +429,45 @@ describe('generatePoolHTML – cartons (#1829, t.124.3.e)', () => {
     expect(html).toContain('Noir P');
   });
 });
+
+describe('generatePoolHTML – poule dédoublée (docs/adr/0074 §7)', () => {
+  const split = (): Pool => {
+    const p = makePool();
+    return {
+      ...p,
+      strip: 4,
+      strips: [4, 5],
+      matches: p.matches.map(m => ({ ...m, strip: 5 })),
+    } as Pool;
+  };
+
+  it('un bloc par piste en tête, QR de chacune, piste de chaque match', () => {
+    const html = generatePoolHTML(split(), {
+      stripNumber: 4,
+      stripQrList: [
+        { strip: 4, dataUrl: 'data:image/png;base64,Q4' },
+        { strip: 5, dataUrl: 'data:image/png;base64,Q5' },
+      ],
+    });
+    expect(html).toContain('title="Pistes 4-5"');
+    // Libellé imprimé, pas seulement en infobulle (docs/adr/0074 §7)
+    expect(html).toContain('<div class="pool-info-big pool-info-strip">Pistes 4-5</div>');
+    expect(html).toContain('<img class="pool-info-qr" src="data:image/png;base64,Q4" alt="QR" />');
+    expect(html).toContain('<img class="pool-info-qr" src="data:image/png;base64,Q5" alt="QR" />');
+    expect(html).toContain('<span>Piste 5</span>');
+    expect(html).toContain('<span class="match-strip">Piste 5</span>');
+  });
+
+  it('feuille papier sans saisie distante : « Pistes 4-5 » en tête, sans QR', () => {
+    const html = generatePoolHTML(split(), { stripNumber: 4 });
+    expect(html).toContain('<div class="pool-info-big pool-info-strip">Pistes 4-5</div>');
+    expect(html).not.toContain('alt="QR"');
+    expect(html).toContain('<span class="match-strip">Piste 5</span>');
+  });
+
+  it('poule ordinaire : pas de piste par match', () => {
+    expect(generatePoolHTML(makePool(), { stripNumber: 3 })).not.toContain(
+      '<span class="match-strip">'
+    );
+  });
+});

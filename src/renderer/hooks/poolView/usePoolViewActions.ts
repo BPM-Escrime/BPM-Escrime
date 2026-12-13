@@ -291,6 +291,7 @@ export function usePoolViewActions(ctx: Ctx) {
       signatures,
       stripQrUrl: stripQr?.url,
       stripNumber: stripQr?.strip,
+      stripUrls: stripQr?.strips,
     };
   };
 

@@ -15,6 +15,7 @@ import {
   tableauDrawOf,
   tableauPlacesUpToOf,
   poolBoutOrderOfRound,
+  stripsPerPoolOfRound,
   poolDistributionOfRound,
   rankingFiltersOf,
 } from '../../shared/domain/formula/formulaV2';
@@ -674,6 +675,8 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
               minFencersPerPool={minFencersPerPool}
               maxFencersPerPool={maxFencersPerPool}
               boutOrderMode={poolBoutOrderOfRound(competition.settings, currentPoolRound)}
+              // Poule dédoublée : pistes par poule de la formule (docs/adr/0074 §1)
+              stripsPerPool={stripsPerPoolOfRound(competition.settings, currentPoolRound)}
               // Répartition de la formule : « par niveau » pour l'entrée en équipes (docs/adr/0043)
               distribution={poolDistributionOfRound(competition.settings, currentPoolRound)}
               {...(isTeamEntry ? teamPoolPrepProps(teamLevels, t) : {})}
