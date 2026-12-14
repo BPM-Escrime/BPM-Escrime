@@ -551,7 +551,7 @@ Aucun argument.
 
 ### `list_formula_templates` — Lister les modèles de formule
 
-*lecture.* Modèles de formule : fournis par l’application (lecture seule ; modèles fédéraux FIE, FFE, ASL par saison, « validation » : à valider ou validé) puis personnels du poste. Filtres facultatifs : arme, catégorie, épreuve par équipes, texte. « federal » (facultatif) : en-tête fédéral de l’épreuve (championnat, domaine, sexe) ; « title » (facultatif) : titre de l’épreuve, où le motif de championnat est aussi cherché. Arme donnée : modèles compatibles classés du mieux au moins bien adapté, chacun avec « score » et « reasons » (critères satisfaits : championnat, domaine, sexe, effectif, type, catégorie, arme, validé, saison) ; sans en-tête fédéral, le standard en tête. « standardId » : modèle standard du contexte (arme donnée).
+*lecture.* Modèles de formule : fournis par l’application (lecture seule ; modèles fédéraux FIE, FFE, ASL par saison, « validation » : à valider ou validé) puis personnels du poste. Filtres facultatifs : arme, catégorie, épreuve par équipes, texte. « federal » (facultatif) : en-tête fédéral de l’épreuve (championnat, domaine, sexe) ; « title » (facultatif) : titre de l’épreuve, où le motif de championnat est aussi cherché. Arme donnée : modèles compatibles classés du mieux au moins bien adapté, chacun avec « score » et « reasons » (critères satisfaits : championnat, domaine, sexe, effectif, type, catégorie, arme, validé, saison) ; sans en-tête fédéral, le standard en tête. « standardId » : modèle standard du contexte (arme donnée ; sans catégorie, celui de la catégorie Senior).
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|

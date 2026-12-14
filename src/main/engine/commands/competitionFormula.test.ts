@@ -57,6 +57,14 @@ d('modèles de formule (docs/adr/0033)', () => {
     ]);
   });
 
+  it('liste avec une arme sans catégorie : standard Senior en tête, pas celui des M9 (docs/adr/0033, #2684)', async () => {
+    const r = await op('listFormulaTemplates', { weapon: 'E' });
+    expect(r.standardId).toBe('bpm/E/SEN/ind/standard');
+    expect(r.templates[0].id).toBe('bpm/E/SEN/ind/standard');
+    const team = await op('listFormulaTemplates', { weapon: 'F', isTeamEvent: true });
+    expect(team.standardId).toBe('bpm/F/SEN/team/standard');
+  });
+
   it('enregistrer une copie, la retrouver, la supprimer ; un modèle fourni est refusé', async () => {
     const draft = draftFromSettings(Weapon.EPEE, Category.SENIOR, undefined);
     const { template } = await op('saveFormulaTemplate', {

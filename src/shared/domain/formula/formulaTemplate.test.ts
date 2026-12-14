@@ -58,6 +58,23 @@ describe('catalogue fourni (docs/adr/0033)', () => {
         }
   });
 
+  it('sans catégorie : standard Senior, jamais le premier du catalogue (M9) (docs/adr/0033, #2684)', () => {
+    for (const weapon of [Weapon.EPEE, Weapon.FOIL, Weapon.SABRE, Weapon.LASER])
+      for (const isTeamEvent of [false, true]) {
+        const std = standardTemplate(all, { weapon, isTeamEvent });
+        expect(std?.id, `${weapon} ${isTeamEvent}`).toBe(
+          `bpm/${weapon}/${Category.SENIOR}/${isTeamEvent ? 'team' : 'ind'}/standard`
+        );
+      }
+    expect(standardTemplate(all, { weapon: Weapon.EPEE })?.id).not.toContain(Category.U9);
+    // « Autre » : un seul standard, sans catégorie
+    expect(standardTemplate(all, { weapon: Weapon.CUSTOM })?.id).toBe('bpm/C/standard');
+    // Catégorie donnée : inchangé
+    expect(standardTemplate(all, { weapon: Weapon.EPEE, category: Category.U13 })?.id).toBe(
+      'bpm/E/U13/ind/standard'
+    );
+  });
+
   it('épée M13 : standard 4 / 8 touches', () => {
     const std = standardTemplate(all, { weapon: Weapon.EPEE, category: Category.U13 })!;
     expect(std.body.kind).toBe('draft');
