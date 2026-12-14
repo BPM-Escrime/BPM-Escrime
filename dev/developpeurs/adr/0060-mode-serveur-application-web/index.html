@@ -3020,7 +3020,7 @@
 <li><strong>Statut</strong> : Proposée ; principe validé par le mainteneur le 2026-12-08 (réponses aux questions de
   #2578, amendement et non remplacement de l'ADR-0022) ; acceptée au merge de sa PR (revue du
   mainteneur, sans auto-merge). Amendements sur place des ADR 0008, 0020, 0021, 0022, 0023, 0026,
-  0029, 0030, 0035, 0051, 0054 et 0059 écrits dans la même PR ; chacun prend effet avec le lot de cette ADR qui le livre</li>
+  0029, 0030, 0035, 0051, 0054 et 0059 écrits dans la même PR ; chacun prend effet avec le lot de cette ADR qui le livre. Amendée par ADR-0075 le 2026-12-14 (mot de passe <code>admin</code> généré à l'installation sur l'image Raspberry Pi, choix A validé par le mainteneur) ; les phrases contredites sont réécrites à leur place, marquées « Amendé le 2026-12-14 »</li>
 <li><strong>Date</strong> : 2026-12-08</li>
 <li><strong>Tickets</strong> : #2578, #2457 (empaquetage), épique #1978</li>
 <li><strong>Amende</strong> : ADR-0008, 0020, 0021, 0022, 0023, 0026, 0029, 0030, 0035, 0051, 0054 et 0059 ; liste des phrases dans
@@ -3080,9 +3080,9 @@
 <h3 id="compte-admin-initial">Compte <code>admin</code> initial<a class="headerlink" href="#compte-admin-initial" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Au démarrage en <code>--server</code>, si le poste n'a aucun compte (fichier absent ou vide), le moteur crée
-  le compte <code>admin</code> : mot de passe <code>admin</code>, rôle <code>admin</code>, portée <code>station</code>, marqué
+  le compte <code>admin</code> : mot de passe <code>admin</code> <em>(Amendé le 2026-12-14, ADR-0075 : sur l'image Raspberry Pi, le mot de passe est généré par appareil ; remplace « mot de passe <code>admin</code> » pour cette image seulement)</em>, rôle <code>admin</code>, portée <code>station</code>, marqué
   <code>mustChangePassword</code>.</li>
-<li>Ce compte est la seule exception à <code>assertPasswordStrength</code>. Le mot de passe est haché (scrypt)
+<li>Ce compte est la seule exception à <code>assertPasswordStrength</code> <em>(Amendé le 2026-12-14, ADR-0075 : sur l'image Raspberry Pi, cette exception n'existe pas, le mot de passe généré respecte la règle)</em>. Le mot de passe est haché (scrypt)
   comme les autres ; jamais stocké en clair.</li>
 <li>Tant que <code>mustChangePassword</code> est posé :</li>
 <li>la route de connexion refuse de rendre un jeton de session et répond
@@ -3091,9 +3091,9 @@
     mot de passe actuel, nouveau mot de passe. Le nouveau passe <code>assertPasswordStrength</code> et ne
     peut pas valoir <code>admin</code>. Mêmes limites de tentatives (<code>LoginGuard</code>) ;</li>
 <li>à chaque démarrage, un avertissement sur la sortie standard et dans le journal : « compte
-    admin avec le mot de passe par défaut ». Le mot de passe n'est jamais écrit dans un journal.</li>
+    admin avec le mot de passe par défaut ». <em>(Amendé le 2026-12-14, ADR-0075 : sur l'image Raspberry Pi, l'avertissement devient « compte admin : mot de passe à changer », sans indication de mot de passe.)</em> <em>(Amendé le 2026-12-14, <a href="../0075-image-raspberry-pi-mot-de-passe-admin/">ADR-0075</a> : remplace « Le mot de passe n'est jamais écrit dans un journal. » Hors image Raspberry Pi, le mot de passe n'est jamais écrit dans un journal ; sur l'image Raspberry Pi, le mot de passe généré est affiché une fois sur la console locale au premier démarrage, jamais dans <code>journalctl</code>, puis jamais réaffiché.)</em></li>
 <li>Le changement réussi retire la marque. On ne recrée jamais le compte initial tant qu'un compte
-  existe, même si <code>admin</code> a été supprimé.</li>
+  existe, même si <code>admin</code> a été supprimé. <em>(Amendé le 2026-12-14, ADR-0075 : sur l'image Raspberry Pi, <code>admin</code> est recréé seulement si aucun compte actif n'existe ; remplace « tant qu'un compte existe, même si <code>admin</code> a été supprimé ».)</em></li>
 <li>Un poste de bureau (sans <code>--server</code>) ne crée jamais ce compte : « Sans compte, rien ne change »
   (ADR-0029) reste vrai hors <code>--server</code>, et s'y restreint.</li>
 </ul>
@@ -3212,7 +3212,7 @@ opérations refusées ci-dessus :</p>
 remplacement.</p>
 <p>Points de vigilance :</p>
 <ul>
-<li>Le mot de passe par défaut est connu de tous. Entre le premier démarrage et le premier
+<li><em>(Amendé le 2026-12-14, ADR-0075 : remplace « Le mot de passe par défaut est connu de tous. » pour l'image Raspberry Pi : sur cette image, le mot de passe n'est pas le même d'un appareil à l'autre.)</em> Hors image Raspberry Pi, le mot de passe par défaut est connu de tous. Entre le premier démarrage et le premier
   changement, quiconque joint le port peut le changer à la place de l'organisateur et prendre le
   poste. La doc demande de faire ce changement avant de brancher le serveur sur le réseau de la
   salle, ou depuis la boucle locale.</li>
@@ -3220,14 +3220,14 @@ remplacement.</p>
   appareils : la fuite de son mot de passe donne le poste entier. Le journal de sécurité de
   l'ADR-0054 trace ses actions.</li>
 <li>Interdit : créer le compte initial hors <code>--server</code> ; rendre un jeton tant que la marque est
-  posée ; écrire le mot de passe dans un journal ; servir une opération à chemin sur le réseau ;
+  posée ; écrire le mot de passe dans un journal (sauf l'affichage unique sur la console de l'image Raspberry Pi, ADR-0075) ; servir une opération à chemin sur le réseau ;
   exposer le jeton du navigateur au script de la page ; servir l'application web sur le serveur
   distant d'une épreuve.</li>
 </ul>
 <h2 id="alternatives-écartées">Alternatives écartées<a class="headerlink" href="#alternatives-écartées" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Mot de passe aléatoire affiché une fois, ou <code>BPM_ADMIN_PASSWORD</code></strong> : plus sûr, mais le
-  mainteneur veut un compte par défaut connu (<code>admin</code> / <code>admin</code>), avec changement forcé.</li>
+  mainteneur veut un compte par défaut connu (<code>admin</code> / <code>admin</code>), avec changement forcé. <em>(Amendé le 2026-12-14, ADR-0075 : remplace « Mot de passe aléatoire affiché une fois » pour l'image Raspberry Pi, où il est retenu ; <code>BPM_ADMIN_PASSWORD</code> reste écarté.)</em></li>
 <li><strong>Application web sur le serveur distant (8066)</strong> : ce serveur est lancé par épreuve et filtre
   tous ses paquets par <code>publicDto</code> ; il faudrait une exception au filtre RGPD.</li>
 <li><strong>Application web sans fonctions du poste</strong> : la saisie distante, les salles et le Mode Club ne

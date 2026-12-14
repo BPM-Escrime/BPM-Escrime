@@ -3050,7 +3050,7 @@
 
 <h1 id="adr-0001--les-décisions-darchitecture-passent-par-une-adr-et-par-la-revue-du-mainteneur">ADR-0001 — Les décisions d'architecture passent par une ADR et par la revue du mainteneur<a class="headerlink" href="#adr-0001--les-décisions-darchitecture-passent-par-une-adr-et-par-la-revue-du-mainteneur" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée ; amendée le 2026-11-25 (amendement sur place d'une ADR acceptée, validé par le mainteneur, PR #2319)</li>
+<li><strong>Statut</strong> : Acceptée ; amendée le 2026-11-25 (amendement sur place d'une ADR acceptée, validé par le mainteneur, PR #2319) ; amendée le 2026-12-14 (PR d'ADR sans code, validée par le mainteneur, choix 1 de #2776)</li>
 <li><strong>Date</strong> : 2026-11-20</li>
 <li><strong>Tickets</strong> : #1978, #1979</li>
 </ul>
@@ -3094,6 +3094,7 @@ sortir avec des choix que personne n'avait tranchés.</p>
   #1978 (#1979–#1982, #2013) : elle reste en draft jusqu'à la revue du mainteneur.
   Règle inscrite dans <code>CLAUDE.md</code> (PR #2028).</li>
 <li>Une PR qui applique une ADR la cite dans sa description (<code>ADR-00xx</code>).</li>
+<li><em>(Amendé le 2026-12-14 : ajout)</em> Une PR qui ne contient que des ADR en statut « Proposée », sans code, n'a pas de preuve de code à fournir : la matrice de <code>/adr-check</code> porte alors sur les phrases normatives déjà implémentées, et chaque phrase d'une ADR proposée est prouvée par le lot de code qui la livre, avant le push de ce lot. Aucune phrase contredite ne reste en place, même dans une PR doc seule.</li>
 </ul>
 <h2 id="conséquences">Conséquences<a class="headerlink" href="#conséquences" title="Permanent link">&para;</a></h2>
 <ul>
