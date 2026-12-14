@@ -120,7 +120,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 33 | 325 |
-| `src/main/` | 225 | 2102 |
+| `src/main/` | 225 | 2103 |
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 63 | 339 |
 | `src/renderer/components/` | 201 | 1317 |
@@ -137,9 +137,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 129 | 1657 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **910** | **7708** |
+| **Total** | **910** | **7709** |
 
-Unitaires : 882 fichiers, 7640 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 882 fichiers, 7641 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3017,9 +3017,10 @@ Unitaires : 882 fichiers, 7640 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/certManager.test.ts</code> — 3 tests</summary>
+<summary><code>src/main/certManager.test.ts</code> — 4 tests</summary>
 
 - **certManager**
+  - ensureCert : un certificat trop long (ancien 10 ans) est régénéré (iOS, #polling HTTPS)
   - buildAltNames : localhost, loopback et IPv4 externes uniquement
   - ensureCert génère un certificat avec SAN réels, puis le réutilise
   - ensureCert : deux appels simultanés au premier démarrage, un seul certificat (#1982)
