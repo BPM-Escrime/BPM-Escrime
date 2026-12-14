@@ -62,7 +62,8 @@ function countPools(pools: Array<{ matches: PoolMatchLike[] }>): Count {
   let entered = 0;
   let total = 0;
   for (const pool of pools) {
-    for (const m of pool.matches) {
+    // Poule sans matchs (état incomplet ou ancien) : rien à décompter
+    for (const m of pool.matches ?? []) {
       total++;
       if (isPoolMatchSettled(m)) entered++;
     }
