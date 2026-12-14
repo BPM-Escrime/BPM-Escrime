@@ -90,6 +90,17 @@ describe('entrées directes bornées aux présents (docs/adr/0048)', () => {
     expect(sim.phases[1]).toMatchObject({ inputFencers: 10, bracketSize: 16 });
   });
 
+  it("entrée `from: 'initial'` sans `to` : jusqu’au dernier inscrit", () => {
+    const f = formulaV2([
+      pools('t1', ALL),
+      tableau({ maxScore: 15, entries: [{ from: 'initial', ranks: { from: 5 } }] }),
+    ]);
+    // 12 tireurs : rangs 5 à 12 (8) entrent au tableau ; les 4 premiers jouent la poule
+    const sim = simulate(12, f);
+    expect(sim.phases[0].inputFencers).toBe(4);
+    expect(sim.phases[1]).toMatchObject({ inputFencers: 12, bracketSize: 16 });
+  });
+
   it('entrée `from: <phase>` sans `to` : jusqu’au dernier classé de la phase', () => {
     const f = formulaV2([
       pools('t1', { mode: 'percentage', percentage: 50 }),
