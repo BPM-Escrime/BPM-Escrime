@@ -26,6 +26,7 @@ import {
   exportDetailedStatsCSV,
   withTableauMaxScore,
   type TableauMatchForXML,
+  type XmlProfile,
 } from '../../shared/utils/multiFormatExport';
 
 import { computePoolStrips } from '../../shared/utils/poolStrips';
@@ -370,14 +371,16 @@ export const useExport = ({
     [competition.title, downloadFile, showToast]
   );
 
-  // Export XML FFE (fichier) ; publication sur GREG (#1328) ou un serveur distant (#1331) par le
-  // contrat : le moteur construit le XML depuis la base et l'envoie (publishResults, ADR-0022)
+  // Export XML (fichier), profil ffe ou fie (docs/adr/0076) ; publication sur GREG (#1328) ou un
+  // serveur distant (#1331) par le contrat, toujours au profil ffe : le moteur construit le XML
+  // depuis la base et l'envoie (publishResults, ADR-0022)
   const exportResultsXML = useCallback(
     async (
       poolRanking: PoolRanking[],
       finalResults: FinalResult[],
       pools?: Pool[],
-      target: XmlExportTarget = 'file'
+      target: XmlExportTarget = 'file',
+      profile: XmlProfile = 'ffe'
     ) => {
       if (target !== 'file') {
         try {
@@ -406,12 +409,19 @@ export const useExport = ({
           consolationBrackets?.map(b => ({
             ...b,
             matches: withTableauMaxScore(b.matches, tableMaxScore) ?? b.matches,
-          }))
+          })),
+          { profile }
         );
+        const fie = profile === 'fie';
         // Enregistrement par la plateforme : contenu, jamais chemin (ADR-0021)
         const saved = await platform.saveFile({
           title: 'Exporter les résultats (.xml)',
-          suggestedName: exportFileName([fileLabel.results(), competition.title], 'xml'),
+          suggestedName: exportFileName(
+            fie
+              ? [fileLabel.results(), competition.title, 'FIE']
+              : [fileLabel.results(), competition.title],
+            'xml'
+          ),
           filters: [
             { name: 'Fichier XML', extensions: ['xml'] },
             { name: 'Tous les fichiers', extensions: ['*'] },
@@ -419,7 +429,7 @@ export const useExport = ({
           content: xml,
           mimeType: 'application/xml',
         });
-        if (saved) showToast('Export XML FFE réussi', 'success');
+        if (saved) showToast(`Export XML ${fie ? 'FIE' : 'FFE'} réussi`, 'success');
       } catch (error) {
         logger.error(LogCategory.UI, 'Export XML failed', error as Error);
         showToast('Export XML échoué', 'error');

@@ -58,10 +58,7 @@ const clientWith = (status: 'disconnected' | 'connected') =>
     subscribe: vi.fn(() => () => undefined),
   }) as unknown as BpmClient;
 
-const renderResults = (
-  status: 'disconnected' | 'connected',
-  onExportCompetition?: () => void
-) => {
+const renderResults = (status: 'disconnected' | 'connected', onExportCompetition?: () => void) => {
   const exportResultsXML = vi.fn();
   render(
     <BpmClientProvider client={clientWith(status)}>
@@ -101,6 +98,13 @@ describe('centre d’export : poste client (#2721)', () => {
     fireEvent.click(greg);
     expect(exportResultsXML).toHaveBeenCalledWith([], expect.any(Array), [], 'greg');
     expect(screen.queryByText('client.publish_on_server')).toBeNull();
+  });
+
+  it('XML (FIE) : fichier au profil fie (docs/adr/0076)', async () => {
+    const exportResultsXML = renderResults('disconnected');
+    fireEvent.click(screen.getByText('results.export_xml_fie'));
+    expect(exportResultsXML).toHaveBeenCalledWith([], expect.any(Array), [], 'file', 'fie');
+    await waitFor(() => expect(screen.getByText('exportCenter.ftp_publish')).toBeInTheDocument());
   });
 
   it('poste client : GREG inactif avec sa raison, pas de formulaire FTP', async () => {

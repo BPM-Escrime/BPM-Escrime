@@ -160,6 +160,23 @@ describe('exportResultsXML (#2394, ADR-0021)', () => {
     expect(showToast).toHaveBeenCalledWith(expect.stringContaining('XML'), 'success');
   });
 
+  it('profil fie (docs/adr/0076) : XML FIE 3.3, nom suffixé FIE', async () => {
+    const platform = fakePlatform();
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <PlatformProvider platform={platform}>{children}</PlatformProvider>
+    );
+    const { result } = renderHook(
+      () =>
+        useExport({ competition, showToast: showToast as unknown as (m: string, t?: any) => void }),
+      { wrapper }
+    );
+    await result.current.exportResultsXML([], [], undefined, 'file', 'fie');
+    const request = (platform.saveFile as ReturnType<typeof vi.fn>).mock.calls[0][0];
+    expect(request.suggestedName).toBe('Résultats_Open-Test_FIE.xml');
+    expect(request.content).toContain('<CompetitionIndividuelle Version="3.3"');
+    expect(showToast).toHaveBeenCalledWith('Export XML FIE réussi', 'success');
+  });
+
   it('score cible du tableau (ScoreMax) et statut de forfait ; tableaux de classement conservés (#1957)', async () => {
     const platform = fakePlatform();
     const wrapper = ({ children }: { children: React.ReactNode }) => (

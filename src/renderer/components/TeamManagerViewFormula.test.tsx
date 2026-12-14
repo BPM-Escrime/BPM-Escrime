@@ -472,6 +472,19 @@ describe('TeamManagerView — export fédéral lu dans l’état (teams.finalRan
     await waitFor(() => expect(federal.xml).toHaveBeenCalled());
     const [, xmlResults] = federal.xml.mock.calls[0] as [unknown, Results];
     expect(xmlResults.map(r => [r.rank, r.name])).toEqual(expected);
+    expect(federal.xml.mock.calls[0][4]).toEqual({ profile: 'ffe' });
+    // XML (FIE) : même classement, profil fie (docs/adr/0076)
+    fireEvent.click(screen.getByRole('button', { name: frT('results.export_xml_fie') }));
+    await waitFor(() => expect(federal.xml).toHaveBeenCalledTimes(2));
+    const [, fieResults, , , fieOptions] = federal.xml.mock.calls[1] as [
+      unknown,
+      Results,
+      unknown,
+      unknown,
+      unknown,
+    ];
+    expect(fieResults.map(r => [r.rank, r.name])).toEqual(expected);
+    expect(fieOptions).toEqual({ profile: 'fie' });
   });
 });
 

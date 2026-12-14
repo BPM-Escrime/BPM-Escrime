@@ -11,7 +11,11 @@ import type { Pool } from '../../shared/types';
 import { useToast } from './Toast';
 import { exportBlackCardReport, isBlackCardExclusion } from '../services/blackCardReport';
 import { useTranslation } from '../hooks/useTranslation';
-import { exportResultsXMLFFE, withTableauMaxScore } from '../../shared/utils/multiFormatExport';
+import {
+  exportResultsXMLFFE,
+  withTableauMaxScore,
+  type XmlProfile,
+} from '../../shared/utils/multiFormatExport';
 import {
   encodeFFFWin1252,
   exportFilteredResultsToFFF,
@@ -504,8 +508,8 @@ const ResultsView: React.FC<ResultsViewProps> = ({
     }
   };
 
-  // Export XML
-  const exportXML = () => {
+  // Export XML, profil ffe ou fie (docs/adr/0076)
+  const exportXML = (profile: XmlProfile = 'ffe') => {
     const xmlContent = exportResultsXMLFFE(
       competition,
       poolRanking,
@@ -522,13 +526,19 @@ const ResultsView: React.FC<ResultsViewProps> = ({
       consolationBrackets?.map(b => ({
         ...b,
         matches: withTableauMaxScore(b.matches, tableMaxScore) ?? b.matches,
-      }))
+      })),
+      { profile }
     );
 
     const blob = new Blob([xmlContent], { type: 'application/xml' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
-    link.download = exportFileName([fileLabel.results(), competition.title], 'xml');
+    link.download = exportFileName(
+      profile === 'fie'
+        ? [fileLabel.results(), competition.title, 'FIE']
+        : [fileLabel.results(), competition.title],
+      'xml'
+    );
     link.click();
     showToast('Export XML réussi !', 'success');
   };
@@ -891,6 +901,16 @@ const ResultsView: React.FC<ResultsViewProps> = ({
                 }}
               >
                 {t('results.export_xml_ffe')}
+              </button>
+              <button
+                role="menuitem"
+                style={RV_STYLES.dropdownItem}
+                onClick={() => {
+                  setIsExportMenuOpen(false);
+                  exportXML('fie');
+                }}
+              >
+                {t('results.export_xml_fie')}
               </button>
               <button
                 role="menuitem"
