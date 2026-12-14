@@ -120,7 +120,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 33 | 325 |
-| `src/main/` | 225 | 2100 |
+| `src/main/` | 225 | 2101 |
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 63 | 339 |
 | `src/renderer/components/` | 200 | 1312 |
@@ -134,12 +134,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 6 | 29 |
-| `src/shared/domain/` | 128 | 1638 |
+| `src/shared/domain/` | 129 | 1653 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **907** | **7673** |
+| **Total** | **908** | **7689** |
 
-Unitaires : 879 fichiers, 7605 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 880 fichiers, 7621 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3625,7 +3625,7 @@ Unitaires : 879 fichiers, 7605 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/competitionFormula.test.ts</code> — 36 tests</summary>
+<summary><code>src/main/engine/commands/competitionFormula.test.ts</code> — 37 tests</summary>
 
 - liste : fournis puis personnels, standard du contexte
 - enregistrer une copie, la retrouver, la supprimer ; un modèle fourni est refusé
@@ -3634,6 +3634,7 @@ Unitaires : 879 fichiers, 7605 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - liste avec « title » : motif cherché dans le titre (Championnat=FFE) ; sans « federal », standard en tête (docs/adr/0047, G4)
 - liste sans « federal » : standard en tête, score et raisons sur chaque modèle
 - un modèle personnel plus précis reste après les fournis (docs/adr/0033)
+- liste avec « federal.level » (Niveau GREG, sans Domaine) : standard en tête, modèles FFE déclassés (docs/adr/0047, #2677)
 - en-tête fédéral hors schéma refusé à l’entrée
 - enregistrer une copie d’un modèle fédéral : personnel, sans « validation »
 - appliquer un modèle fédéral : formule et origine écrites, état standard (docs/adr/0047)
@@ -12758,6 +12759,29 @@ Unitaires : 879 fichiers, 7605 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - **planReinstatement**
   - sans instantané : withdrawal\_not\_found
   - poules : statut et matchs d’avant
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/formula/competitionLevel.test.ts</code> — 15 tests</summary>
+
+- **competitionLevel : Domaine, puis Niveau, puis titre**
+  - Domaine seul, prioritaire sur Niveau et titre
+  - chaque code GREG de Niveau
+  - Niveau prioritaire sur le titre
+  - Domaine inconnu ou Niveau="X" : le titre est lu
+  - motifs du titre, sans casse ni accents, mot entier
+  - premier groupe trouvé : international, puis national, puis régional
+  - titre du contexte, puis TitreLong ; aucun indice : niveau inconnu
+  - parseCompetitionHeader lit Niveau dans federal.level
+- **suggestTemplates : modèle d’un autre niveau déclassé**
+  - constat des Titans (Niveau="L", Championnat="FFE") : standard en tête, FFE et FIE gardés après
+  - épreuve N : les modèles FIE passent après les modèles non contraires
+  - modèle déclassé : gardé avec son score et ses raisons
+  - épreuve I : les modèles FFE (N) passent après les modèles non contraires
+  - épreuve N avec un modèle FFE : celui-ci garde la tête et le point de domaine
+  - niveau inconnu : classement inchangé (aucun modèle déclassé)
+  - modèles personnels : déclassés dans leur groupe, toujours après les fournis
 
 </details>
 
