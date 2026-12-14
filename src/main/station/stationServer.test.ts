@@ -62,7 +62,8 @@ beforeEach(async () => {
     }) as never,
   }).id;
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bpm-station-'));
-  accounts = createStationAccounts(() => dir);
+  // Poste en --server : le compte admin est utilisable (ADR-0060) ; les tests desktop n'en créent pas
+  accounts = createStationAccounts(() => dir, undefined, { serverMode: true });
   reserve = new Set<number>();
   station = createStationServer({
     db,
@@ -448,7 +449,6 @@ d('mode serveur --server : réglages de l\u2019exécution seulement (docs/adr/00
   });
 
   it('--server : compte initial admin / admin — pas de jeton tant que le mot de passe par défaut est là', async () => {
-    accounts = createStationAccounts(() => dir, undefined, { serverMode: true });
     const port = somePort();
     const serverRun = createStationServer({
       db,
@@ -566,7 +566,6 @@ d('mode serveur --server : réglages de l\u2019exécution seulement (docs/adr/00
 
 d('--server : compte admin de bout en bout sur /api (ADR-0060, lot 3)', () => {
   it('admin ouvre /api : fonctions du poste servies, dossiers et chemins refusés ou retirés', async () => {
-    accounts = createStationAccounts(() => dir, undefined, { serverMode: true });
     const port = somePort();
     const serverRun = createStationServer({
       db,
@@ -656,11 +655,12 @@ d('--server : mots de passe absents du journal (ADR-0060, hors image RPi)', () =
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ login: 'admin', password: OLD_TRY }),
       });
-      await fetch(`${at}${STATION_PASSWORD_PATH}`, {
+      const changed = await fetch(`${at}${STATION_PASSWORD_PATH}`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ login: 'admin', password: 'admin', newPassword: NEW_PASSWORD }),
       });
+      expect(changed.status).toBe(200);
       const all = logged.join('\n');
       expect(all).not.toContain(NEW_PASSWORD);
       expect(all).not.toContain(OLD_TRY);
