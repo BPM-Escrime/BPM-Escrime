@@ -21,6 +21,7 @@ import { STATION_COOKIE, STATION_LOGIN_PATH } from './stationApi';
 import {
   createStationServer,
   readStationServerSettings,
+  serverRunOverride,
   stationStartupReport,
   sanitizeStationServerSettings,
   STATION_SOCKET_LIMITS,
@@ -426,6 +427,46 @@ d('mode serveur --server : réglages de l\u2019exécution seulement (docs/adr/00
       await serverRun.update({ startAtLaunch: true });
       const written = JSON.parse(fs.readFileSync(path.join(dir, 'station-server.json'), 'utf8'));
       expect(written).toEqual({ enabled: false, port: 8065, useHttps: true, startAtLaunch: true });
+    } finally {
+      await serverRun.stop();
+    }
+  });
+
+  it('serverRunOverride : rien sans --server ; port par défaut et HTTPS sinon', () => {
+    expect(
+      serverRunOverride({ server: false, serverPort: 8070, serverHttp: true })
+    ).toBeUndefined();
+    expect(serverRunOverride({ server: true, serverPort: null, serverHttp: false })).toEqual({
+      enabled: true,
+      port: 8065,
+      useHttps: true,
+    });
+    expect(serverRunOverride({ server: true, serverPort: 8070, serverHttp: true })).toEqual({
+      enabled: true,
+      port: 8070,
+      useHttps: false,
+    });
+  });
+
+  it('--server avec startAtLaunch enregistré : le fichier n’est pas réécrit au démarrage', async () => {
+    fs.writeFileSync(
+      path.join(dir, 'station-server.json'),
+      JSON.stringify({ enabled: false, port: 8065, useHttps: true, startAtLaunch: true })
+    );
+    const port = somePort();
+    const serverRun = createStationServer({
+      db,
+      userDataDir: () => dir,
+      accounts: () => accounts,
+      host: '127.0.0.1',
+      reserve,
+      runOverride: { enabled: true, port, useHttps: false },
+    });
+    try {
+      const status = await serverRun.apply();
+      expect(status).toMatchObject({ running: true, actualPort: port });
+      const written = JSON.parse(fs.readFileSync(path.join(dir, 'station-server.json'), 'utf8'));
+      expect(written.enabled).toBe(false);
     } finally {
       await serverRun.stop();
     }

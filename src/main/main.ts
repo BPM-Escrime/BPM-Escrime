@@ -68,7 +68,7 @@ import { createClientConnection } from './client/clientConnection';
 import { announcedEndpoints, createLanAnnouncer } from './mdns/lanAnnouncer';
 import {
   createStationServer,
-  DEFAULT_STATION_PORT,
+  serverRunOverride,
   stationStartupReport,
 } from './station/stationServer';
 import type { StationServerStatus } from '../shared/types/stationServer';
@@ -173,13 +173,7 @@ const stationServer = createStationServer({
   userDataDir: () => app.getPath('userData'),
   reserve: usedPorts,
   // --server (ADR-0060) : serveur du poste allumé pour cette exécution, réglages non écrits
-  runOverride: cli.server
-    ? {
-        enabled: true,
-        port: cli.serverPort ?? DEFAULT_STATION_PORT,
-        useHttps: !cli.serverHttp,
-      }
-    : undefined,
+  runOverride: serverRunOverride(cli),
 });
 // Fermeture du poste serveur avec des postes clients connectés : confirmation (#2483)
 const closeGuard = createCloseGuard({

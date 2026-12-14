@@ -66,6 +66,20 @@ function writeStationServerSettings(dir: string, settings: StationServerSettings
   fs.writeFileSync(path.join(dir, FILE), JSON.stringify(settings, null, 2));
 }
 
+/** Réglages de `--server` pour cette exécution (ADR-0060) ; absent sans l'option */
+export function serverRunOverride(input: {
+  server: boolean;
+  serverPort: number | null;
+  serverHttp: boolean;
+}): Partial<StationServerSettings> | undefined {
+  if (!input.server) return undefined;
+  return {
+    enabled: true,
+    port: input.serverPort ?? DEFAULT_STATION_PORT,
+    useHttps: !input.serverHttp,
+  };
+}
+
 /**
  * Ligne de démarrage de `--server` (ADR-0060) : adresse et empreinte du certificat sur la sortie
  * standard, code de sortie 1 si le serveur n'a pas pu démarrer.
@@ -293,7 +307,8 @@ export function createStationServer(opts: StationServerOptions): StationServer {
       serial(async () => {
         // Option « au démarrage » : le mode serveur est activé à chaque lancement de l'application
         const s = saved();
-        if (s.startAtLaunch && !s.enabled) {
+        // Sous --server (runOverride) le serveur est déjà allumé : rien n'est écrit
+        if (!opts.runOverride && s.startAtLaunch && !s.enabled) {
           writeStationServerSettings(opts.userDataDir(), { ...s, enabled: true });
         }
         return reconcile();
