@@ -1,6 +1,6 @@
 # ADR-0017 — L'état de l'épreuve devient une projection du moteur
 
-- **Statut** : Acceptée (2026-11-23, selon l'index `docs/adr/README.md` ; le fichier disait « Proposée ») ; amendée le 2026-11-27 (vagues d'un tour en vagues, [ADR-0043](0043-rapieres-briques-generiques.md), validé par le mainteneur) ; amendée le 2026-12-13 (§4 : fin d'une formule qui s'arrête aux poules, [ADR-0073](0073-fin-formule-sans-tableau.md), validé par le mainteneur)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-12-14 ; déjà acceptée selon l'index `docs/adr/README.md`, le fichier disait « Proposée ») ; amendée le 2026-11-27 (vagues d'un tour en vagues, [ADR-0043](0043-rapieres-briques-generiques.md), validé par le mainteneur) ; amendée le 2026-12-13 (§4 : fin d'une formule qui s'arrête aux poules, [ADR-0073](0073-fin-formule-sans-tableau.md), validé par le mainteneur)
 - **Date** : 2026-11-21
 - **Tickets** : #1980 (étapes 4 et 5), #1981
 
