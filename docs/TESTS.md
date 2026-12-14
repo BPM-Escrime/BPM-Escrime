@@ -120,7 +120,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 33 | 325 |
-| `src/main/` | 226 | 2113 |
+| `src/main/` | 226 | 2131 |
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 63 | 339 |
 | `src/renderer/components/` | 201 | 1317 |
@@ -137,9 +137,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 129 | 1662 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **912** | **7730** |
+| **Total** | **912** | **7748** |
 
-Unitaires : 884 fichiers, 7662 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 884 fichiers, 7680 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -6534,7 +6534,7 @@ Unitaires : 884 fichiers, 7662 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/station/stationServer.test.ts</code> — 22 tests</summary>
+<summary><code>src/main/station/stationServer.test.ts</code> — 29 tests</summary>
 
 - désactivé par défaut : port 8065, HTTPS, rien n’écoute
 - activé : écoute sur le port demandé, réglages enregistrés, arrêt à la désactivation
@@ -6558,11 +6558,18 @@ Unitaires : 884 fichiers, 7662 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - runOverride jamais écrit : update ne persiste que les réglages enregistrés
 - --server avec startAtLaunch enregistré : le fichier n’est pas réécrit au démarrage
 - --server : update ne déplace pas le serveur de la ligne de commande
+- --server : compte initial admin / admin — pas de jeton tant que le mot de passe par défaut est là
+- hors --server : pas de route de changement du mot de passe initial
+- hors --server : apply ne crée aucun compte initial
+- --server : échecs répétés sur la route de changement → refus (LoginGuard partagé)
+- connexion refusée et changement : ni l’ancien ni le nouveau mot de passe ne sont journalisés
+- texte sans mot de passe : « mot de passe par défaut » seulement
+- --server : avertissement dans le journal au démarrage tant que le mot de passe par défaut est là
 
 </details>
 
 <details>
-<summary><code>src/main/station/stationServerRun.test.ts</code> — 4 tests</summary>
+<summary><code>src/main/station/stationServerRun.test.ts</code> — 6 tests</summary>
 
 - **serverRunOverride**
   - rien sans --server ; port par défaut et HTTPS sinon
@@ -6571,11 +6578,14 @@ Unitaires : 884 fichiers, 7662 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - **startStationForRun**
   - démarrage réussi : ligne sur la sortie standard, code 0
   - échec : erreur sur la sortie d’erreur, rien sur la sortie standard, code 1
+- **startStationForRun : compte initial à changer**
+  - avertissement sur la sortie standard après la ligne de démarrage, seulement si en attente
+  - démarrage en échec : pas d’avertissement sur la sortie standard
 
 </details>
 
 <details>
-<summary><code>src/main/stationAccounts.test.ts</code> — 7 tests</summary>
+<summary><code>src/main/stationAccounts.test.ts</code> — 16 tests</summary>
 
 - **comptes du multi-poste (docs/adr/0029)**
   - sans fichier : aucun compte, mode multi-poste inactif
@@ -6585,6 +6595,17 @@ Unitaires : 884 fichiers, 7662 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - session : 8 h, puis refusée
   - épreuves désignées modifiées sans fermer la session ; mot de passe changé : fermée
   - compte supprimé : sessions fermées, auditeurs prévenus
+- **compte initial du mode --server (docs/adr/0060, lot 2)**
+  - ensureInitialAccount : crée admin / admin, marqué à changer, si le poste n’a aucun compte
+  - ne recrée rien tant qu’un compte existe, même après suppression de admin
+  - fichier vide (\[\]) : le compte initial est créé
+  - le fichier rechargé garde le compte admin (rôle lu)
+  - changement : mot de passe actuel exigé, « admin » refusé, robuste accepté, marque retirée
+  - changement par la voie normale d’un mot de passe lève aussi la marque
+  - sans appel d’ensureInitialAccount : aucun compte initial
+- **compte initial : fichier existant jamais écrasé (docs/adr/0060)**
+  - fichier illisible : rien n’est créé ni écrasé
+  - comptes à rôle non reconnu : fichier conservé tel quel
 
 </details>
 
