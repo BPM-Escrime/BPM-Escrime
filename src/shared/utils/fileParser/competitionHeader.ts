@@ -132,6 +132,7 @@ export function parseCompetitionHeader(content: string): CompetitionHeader | nul
     championship: opt('Championnat'),
     federation: opt('Federation'),
     domain: opt('Domaine'),
+    level: opt('Niveau'),
     weapon: opt('Arme'),
     gender: opt('Sexe'),
     category: opt('Categorie'),
