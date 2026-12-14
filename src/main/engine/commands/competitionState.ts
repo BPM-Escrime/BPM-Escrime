@@ -14,6 +14,13 @@ import { poolWavesOf } from '../../../shared/domain/pools/waves';
 import { groupTableauxView } from './groupTableaux';
 import { tableauDrawStateOf } from '../../../shared/domain/tableau/tableauDraw';
 import { barragesStateOf } from '../../../shared/domain/ranking/barrage';
+import {
+  competitionProgressOf,
+  type ProgressInput,
+} from '../../../shared/domain/progress/competitionProgress';
+import { formulaEndOf, isLastPhaseSettled } from '../../../shared/domain/progress/competitionEnd';
+import { resolveCompetitionSettings } from '../../../shared/utils/customFormulaSettings';
+import { PHASE } from './sport';
 
 const arr = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
 const isString = (v: unknown): v is string => typeof v === 'string';
@@ -29,6 +36,40 @@ function teamPhase(teams: TeamsStateDTO): number {
   if (teams.tableauMatches.length > 0) return TEAM_PHASE.teamtableau;
   if (teams.poolMatches.length > 0) return TEAM_PHASE.teampool;
   return teams.teams.length > 0 ? TEAM_PHASE.teams : TEAM_PHASE.checkin;
+}
+
+/** Entrée de la règle d'avancement tirée de l'état (null : épreuve jamais ouverte) */
+export function progressInputOf(state: CompetitionStateDTO | null): ProgressInput | null {
+  if (!state) return null;
+  const groups = Object.values(state.groupTableaux ?? {});
+  return {
+    currentPhase: state.currentPhase,
+    currentPoolRound: state.currentPoolRound,
+    pools: state.pools,
+    barrages: state.barrages ?? [],
+    tableaux: [
+      ...(state.tableauMatches.length > 0 ? [state.tableauMatches] : []),
+      ...groups.map(g => g.tableauMatches),
+    ],
+    consolations: [
+      ...state.consolationBrackets.map(b => b.matches),
+      ...groups.flatMap(g => g.consolationBrackets.map(b => b.matches)),
+    ],
+    ...(state.teams
+      ? { teams: { pool: state.teams.poolMatches, tableau: state.teams.tableauMatches } }
+      : {}),
+  };
+}
+
+/**
+ * Phase relue d'une épreuve individuelle dont la formule s'arrête aux poules : « résultats » dès
+ * que le dernier tour est réglé, jamais écrite (docs/adr/0073, ADR-0017 §4 amendée). Un score
+ * effacé ou un tireur réintégré la ramène aux poules sans écriture.
+ */
+function deducedPhase(state: CompetitionStateDTO, comp: Competition): number {
+  const end = formulaEndOf(resolveCompetitionSettings(comp.weapon, comp.settings));
+  const progress = competitionProgressOf(progressInputOf(state));
+  return isLastPhaseSettled(progress, end) ? PHASE.results : state.currentPhase;
 }
 
 /**
@@ -54,7 +95,7 @@ export function competitionState(
     Object.values(groups).some(g => g.tableauMatches === session.tableauMatches);
   const ui = (session.uiState ?? {}) as { currentPoolRound?: number };
   const prep = session.poolPrepParams as CompetitionStateDTO['poolPrepParams'];
-  return {
+  const state: CompetitionStateDTO = {
     currentPhase: Math.max(
       typeof session.currentPhase === 'number' ? session.currentPhase : 0,
       teams ? teamPhase(teams) : 0
@@ -107,4 +148,7 @@ export function competitionState(
     // Épreuve par équipes (docs/adr/0024) : équipes, rencontres, relais ; null : individuelle
     ...(teams !== undefined ? { teams } : {}),
   };
+  // Épreuve individuelle : fin d'une formule sans suite (docs/adr/0073) ; équipes : teamPhase
+  if (comp && !teams) state.currentPhase = Math.max(state.currentPhase, deducedPhase(state, comp));
+  return state;
 }

@@ -45,6 +45,19 @@ describe('posteUiState', () => {
     expect(tabToRestore(undefined, 'ranking', order)).toBe('ranking');
   });
 
+  it('épreuve terminée : un onglet antérieur au classement cède la place au classement (ADR-0073)', () => {
+    expect(tabToRestore('pools', 'results', order)).toBe('ranking');
+    expect(tabToRestore('checkin', 'results', order)).toBe('ranking');
+    expect(tabToRestore('poolprep', 'results', order)).toBe('ranking');
+    // Classement ou onglet postérieur, onglet annexe : gardés
+    expect(tabToRestore('ranking', 'results', order)).toBe('ranking');
+    expect(tabToRestore('tableau', 'results', order)).toBe('tableau');
+    expect(tabToRestore('results', 'results', order)).toBe('results');
+    expect(tabToRestore('referees', 'results', order)).toBe('referees');
+    // Épreuve en poules : onglet des poules gardé
+    expect(tabToRestore('pools', 'pools', order)).toBe('pools');
+  });
+
   it('épreuve par équipes : onglets jamais verrouillés, rouverts tels quels (lot N)', () => {
     expect(tabToRestore('teams', 'checkin', order)).toBe('teams');
     expect(tabToRestore('teamranking', 'checkin', order)).toBe('teamranking');

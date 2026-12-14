@@ -336,3 +336,61 @@ d('classement dérivé filtré à l’export (docs/adr/0043, F4d, amendée le 20
     });
   });
 });
+
+d('phase relue d’une formule sans tableau (docs/adr/0073)', () => {
+  const phaseOf = async (id: string) =>
+    (await call('getCompetitionState', { competitionId: id })).state.currentPhase;
+  const progressOf = async (id: string) =>
+    (await call('listCompetitionProgress', {})).find((r: any) => r.competitionId === id);
+
+  it('dernier tour réglé : « résultats » relue, jamais écrite ; un score effacé la ramène aux poules', async () => {
+    const comp = competition(twoRoundsNoTableau(), 10);
+    await call('generatePools', { competitionId: comp.id, poolCount: 2 });
+    await playPools(comp.id);
+    // Tour 1 réglé, un tour suit : toujours en poules
+    expect(await phaseOf(comp.id)).toBe(2);
+
+    await call('closePoolRound', { competitionId: comp.id });
+    await call('generatePools', { competitionId: comp.id });
+    await playPools(comp.id);
+    expect(await phaseOf(comp.id)).toBe(6);
+    expect((await progressOf(comp.id)).phase).toEqual({ kind: 'finished' });
+    // Phase écrite inchangée : aucune commande ne l'écrit
+    expect(session(comp.id).currentPhase).toBe(2);
+    // Export : le classement final reste disponible une fois la phase relue « finie »
+    await expect(exportAs(comp.id, 'fff')).resolves.toMatchObject({ format: 'fff' });
+
+    const last = (session(comp.id).pools as Pool[])[0].matches[0];
+    await call('clearScore', { competitionId: comp.id, matchId: last.id });
+    expect(await phaseOf(comp.id)).toBe(2);
+    expect((await progressOf(comp.id)).phase).toEqual({ kind: 'pools', round: 2 });
+    await expect(exportAs(comp.id, 'fff')).rejects.toMatchObject({ code: 'no_final_results' });
+  });
+
+  it('formule avec tableau : poules réglées, phase relue « poules »', async () => {
+    const comp = competition(formulaOf(fctx), 8);
+    await call('generatePools', { competitionId: comp.id, poolCount: 2 });
+    await playPools(comp.id);
+    expect(await phaseOf(comp.id)).toBe(2);
+    expect((await progressOf(comp.id)).phase).toEqual({ kind: 'pools', round: 1 });
+  });
+});
+
+d('phase relue : retrait et réintégration (docs/adr/0073)', () => {
+  it('dernier match réglé par un retrait : « résultats » ; tireur réintégré : retour aux poules', async () => {
+    const comp = competition(oneRoundNoTableau(), 9);
+    await call('generatePools', { competitionId: comp.id, poolCount: 1 });
+    const matches = (session(comp.id).pools as Pool[])[0].matches;
+    await playPools(comp.id, matches.length - 1);
+    const phaseOf = async () =>
+      (await call('getCompetitionState', { competitionId: comp.id })).state.currentPhase;
+    expect(await phaseOf()).toBe(2);
+
+    const lastMatch = matches[matches.length - 1];
+    const fencerId = lastMatch.fencerA!.id;
+    await call('withdrawFencer', { competitionId: comp.id, fencerId, reason: 'abandon' });
+    expect(await phaseOf()).toBe(6);
+    await call('reinstateFencer', { competitionId: comp.id, fencerId });
+    expect(await phaseOf()).toBe(2);
+  });
+});

@@ -8,36 +8,15 @@ import type { CompetitionProgressDTO } from '../../../shared/api/contractProgres
 import {
   competitionProgressOf,
   type CompetitionProgress,
-  type ProgressInput,
 } from '../../../shared/domain/progress/competitionProgress';
 import type { Competition } from '../../../shared/types';
 import type { CommandContext } from './context';
-import { competitionState } from './competitionState';
+import { competitionState, progressInputOf } from './competitionState';
 import { readSession } from './sessionView';
 import { teamsState } from './teams';
 
-/** Entrée de la règle d'avancement tirée de l'état (null : épreuve jamais ouverte) */
-export function progressInputOf(state: ReturnType<typeof competitionState>): ProgressInput | null {
-  if (!state) return null;
-  const groups = Object.values(state.groupTableaux ?? {});
-  return {
-    currentPhase: state.currentPhase,
-    currentPoolRound: state.currentPoolRound,
-    pools: state.pools,
-    barrages: state.barrages ?? [],
-    tableaux: [
-      ...(state.tableauMatches.length > 0 ? [state.tableauMatches] : []),
-      ...groups.map(g => g.tableauMatches),
-    ],
-    consolations: [
-      ...state.consolationBrackets.map(b => b.matches),
-      ...groups.flatMap(g => g.consolationBrackets.map(b => b.matches)),
-    ],
-    ...(state.teams
-      ? { teams: { pool: state.teams.poolMatches, tableau: state.teams.tableauMatches } }
-      : {}),
-  };
-}
+// Entrée de la règle d'avancement : tirée de l'état, à côté de la phase relue (docs/adr/0073)
+export { progressInputOf };
 
 /**
  * Avancement déjà calculé, par épreuve : relu tant que la révision du journal et celle de l'état

@@ -28,6 +28,7 @@ import {
   type RefereeAbsence,
 } from '../planning/dayPlanner';
 import type { ProgressPhase } from '../progress/competitionProgress';
+import { isLastPhaseSettled, isPhaseSettled, type FormulaEnd } from '../progress/competitionEnd';
 import {
   fencerOverlaps,
   poolFencing,
@@ -462,88 +463,6 @@ export interface BlockSignal {
 }
 
 export type TimelineStatus = 'finished' | 'blocked' | 'unscheduled';
-
-/** Phase dont tous les matchs sont réglés sans que la suivante soit lancée */
-export function isPhaseSettled(
-  phase: ProgressPhase,
-  entered: number | null,
-  total: number | null
-): boolean {
-  if (phase.kind !== 'pools' && phase.kind !== 'placement') return false;
-  return total !== null && total > 0 && entered !== null && entered >= total;
-}
-
-/** Tableau entièrement réglé : l'épreuve est terminée pour la salle (plus rien à jouer) */
-export function isTableauDone(
-  phase: ProgressPhase,
-  entered: number | null,
-  total: number | null
-): boolean {
-  return phase.kind === 'tableau' && total !== null && total > 0 && (entered ?? 0) >= total;
-}
-
-/** Fin de la formule vue par la salle : tours de poules prévus, et une suite après eux ou non */
-export interface FormulaEnd {
-  poolRounds: number;
-  /** Tableau, quête ou scission après les poules */
-  afterPools: boolean;
-}
-
-/** Réglages lus pour la fin de la formule : formule v2 si elle est enregistrée, sinon réglages plats */
-export interface FormulaEndSettings {
-  poolRounds?: number;
-  hasDirectElimination?: boolean;
-  questEnabled?: boolean;
-  formula?: { version?: number; phases?: ReadonlyArray<{ kind: string }> } | null;
-}
-
-/** Fin de la formule ; sans réglage : un tour de poules puis un tableau */
-export function formulaEndOf(settings: FormulaEndSettings | undefined): FormulaEnd {
-  const phases = settings?.formula?.version === 2 ? settings.formula.phases : undefined;
-  if (phases && phases.length > 0) {
-    return {
-      poolRounds: Math.max(1, phases.filter(p => p.kind === 'pool').length),
-      afterPools: phases.some(p => p.kind !== 'pool'),
-    };
-  }
-  return {
-    poolRounds: Math.max(1, settings?.poolRounds ?? 1),
-    afterPools: settings?.hasDirectElimination !== false || settings?.questEnabled === true,
-  };
-}
-
-type ProgressLike = {
-  phase: ProgressPhase;
-  matchesEntered: number | null;
-  matchesTotal: number | null;
-};
-
-/**
- * Dernier tour de poules d'une formule sans suite, entièrement réglé : plus rien à lancer
- * (ADR-0067 §4, amendement du 2026-12-13)
- */
-export function isLastPhaseSettled(progress: ProgressLike, end: FormulaEnd | undefined): boolean {
-  const { phase } = progress;
-  return (
-    !!end &&
-    !end.afterPools &&
-    phase.kind === 'pools' &&
-    (phase.round ?? 1) >= end.poolRounds &&
-    isPhaseSettled(phase, progress.matchesEntered, progress.matchesTotal)
-  );
-}
-
-/**
- * Épreuve terminée pour la salle : phase finie, tableau entièrement réglé, ou dernier tour de
- * poules réglé d'une formule sans tableau (ADR-0067 §4, amendement du 2026-12-13)
- */
-export function isCompetitionDone(progress: ProgressLike, end?: FormulaEnd): boolean {
-  return (
-    progress.phase.kind === 'finished' ||
-    isTableauDone(progress.phase, progress.matchesEntered, progress.matchesTotal) ||
-    isLastPhaseSettled(progress, end)
-  );
-}
 
 /** Réglages de formule lus par le planificateur (forme des réglages d'épreuve) */
 export interface FormulaSettingsLike {

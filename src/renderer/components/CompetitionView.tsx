@@ -56,7 +56,7 @@ import { useOrganizerNotes } from '../hooks/competitionView/useOrganizerNotes';
 import { useBlackCardReportRequest } from '../hooks/competitionView/useBlackCardReportRequest';
 import QuestSection from './competition/QuestSection';
 import PoolsPhase from './competition/PoolsPhase';
-import { rankingNextRoundAction, rankingTableauNavAction } from './competition/competitionDerived';
+import { rankingNextRoundAction, rankingNavAction } from './competition/competitionDerived';
 import { useBpmClient } from '../api/BpmClientContext';
 import { useIsClientStation } from './app/ClientConnectionControl';
 import { persistCompetitionUpdate } from '../api/competitionUpdate';
@@ -339,8 +339,9 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
     onNextRound: handleNextPoolRound,
     onLaunchSplit: () => setShowSplitLaunch(true),
   });
-  // « Voir le tableau » dans la barre du haut, entre « Retour » et « Journal » (#2008)
-  const rankingTableauAction = rankingTableauNavAction({
+  // « Voir le tableau » ou « Voir les résultats » dans la barre du haut, entre « Retour » et
+  // « Journal » (#2008)
+  const rankingTableauAction = rankingNavAction({
     t,
     hasDirectElimination,
     hasNextRound: rankingNextRound != null,
@@ -350,6 +351,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
     poolWinnersOnly,
     pools,
     onGoToTableau: () => handleGoToTableau(),
+    onGoToResults: () => setCurrentPhase('results'),
   });
 
   // Publication GREG auto : minuteur au niveau de la compétition, actif quel que soit
@@ -871,7 +873,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
               rankingFrozen={poolsFrozen}
               onSplitOff={handleSplitOff}
               nextRoundAction={rankingNextRound}
-              tableauActionInNav={rankingTableauAction != null}
+              nextActionInNav={rankingTableauAction != null}
               isTeamEntry={isTeamEntry}
               launchedWave={waves.launched}
               teamFencers={teamFencers}

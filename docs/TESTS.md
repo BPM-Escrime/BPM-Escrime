@@ -120,10 +120,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 33 | 325 |
-| `src/main/` | 223 | 2065 |
+| `src/main/` | 224 | 2073 |
 | `src/renderer/services/` | 13 | 58 |
-| `src/renderer/hooks/` | 62 | 334 |
-| `src/renderer/components/` | 200 | 1311 |
+| `src/renderer/hooks/` | 62 | 336 |
+| `src/renderer/components/` | 200 | 1312 |
 | E2E Playwright (`e2e/`) | 28 | 68 |
 | `src/remote/` | 68 | 523 |
 | `src/renderer/api/` | 10 | 47 |
@@ -134,12 +134,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 6 | 29 |
-| `src/shared/domain/` | 126 | 1630 |
+| `src/shared/domain/` | 127 | 1632 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **901** | **7622** |
+| **Total** | **903** | **7635** |
 
-Unitaires : 873 fichiers, 7554 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 875 fichiers, 7567 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3701,6 +3701,18 @@ Unitaires : 873 fichiers, 7554 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/engine/commands/competitionState.test.ts</code> — 5 tests</summary>
+
+- **competitionState : phase relue (docs/adr/0073)**
+  - formule sans suite, dernier tour réglé : résultats ; un match ouvert : poules
+  - poules retirées : plus de déduction
+  - formule avec tableau : jamais déduite
+  - sans les réglages de l’épreuve : pas de déduction
+  - épreuve par équipes : teamPhase seule
+
+</details>
+
+<details>
 <summary><code>src/main/engine/commands/dataFiles.test.ts</code> — 13 tests</summary>
 
 - getCompetitionFile rend une base SQLite autonome, rouverte par openCompetitionFile
@@ -3835,7 +3847,7 @@ Unitaires : 873 fichiers, 7554 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/exportResultsPoolsOnly.test.ts</code> — 6 tests</summary>
+<summary><code>src/main/engine/commands/exportResultsPoolsOnly.test.ts</code> — 9 tests</summary>
 
 - deux tours de poules : refusé avant la fin du dernier tour, puis fff et html
 - formule avec tableau : poules terminées, tableau non tiré → toujours refusé
@@ -3843,6 +3855,9 @@ Unitaires : 873 fichiers, 7554 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - catégorie, niveau, HANDI : seulement s’ils sont dans rankingFilters de la formule
 - lignes FFF des tireurs inchangées, rang filtré ; PDF filtré, titre suivi des critères
 - refus : xml, csv, épreuve non mixte, valeur inconnue, aucun classé
+- dernier tour réglé : « résultats » relue, jamais écrite ; un score effacé la ramène aux poules
+- formule avec tableau : poules réglées, phase relue « poules »
+- dernier match réglé par un retrait : « résultats » ; tireur réintégré : retour aux poules
 
 </details>
 
@@ -6951,12 +6966,13 @@ Unitaires : 873 fichiers, 7554 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/posteUiState.test.ts</code> — 8 tests</summary>
+<summary><code>src/renderer/hooks/posteUiState.test.ts</code> — 9 tests</summary>
 
 - **posteUiState**
   - écrit et relit par épreuve, fusionne les champs
   - stockage illisible : rien
   - onglet du poste borné par la phase de l’épreuve ; onglets latéraux libres
+  - épreuve terminée : un onglet antérieur au classement cède la place au classement (ADR-0073)
   - épreuve par équipes : onglets jamais verrouillés, rouverts tels quels (lot N)
   - tirage non lancé gardé par le poste, effacé au lancement ; stockage illisible : rien
   - préparation complète par tour : nombre et critères restaurés (docs/adr/0066)
@@ -7187,12 +7203,13 @@ Unitaires : 873 fichiers, 7554 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/useCompetitionRestore.phase.test.tsx</code> — 6 tests</summary>
+<summary><code>src/renderer/hooks/useCompetitionRestore.phase.test.tsx</code> — 7 tests</summary>
 
 - **onglet restauré (docs/adr/0017)**
   - chargement de l’épreuve : onglet de la session
   - relecture après une commande : onglet du poste conservé
   - chargement : onglet du poste s’il ne devance pas la phase de l’épreuve
+  - épreuve terminée (phase relue 6) : poules → classement, classement validé (ADR-0073)
   - second chargement complet (effets rejoués) : réglages du poste appliqués une seule fois
 - **tailles min / max des poules (docs/adr/0066 §4)**
   - gardées par l’état du poste (PosteUiState), hors du brouillon de préparation
@@ -9351,12 +9368,13 @@ Unitaires : 873 fichiers, 7554 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/competition/competitionDerived.test.ts</code> — 10 tests</summary>
+<summary><code>src/renderer/components/competition/competitionDerived.test.ts</code> — 11 tests</summary>
 
-- **rankingTableauNavAction (#2008)**
+- **rankingNavAction (#2008)**
   - libellé « Voir le tableau » quand le classement est figé
   - libellé « Passer au tableau » sinon
   - déclenche le passage au tableau
+  - sans élimination directe : « Voir les résultats », même en séparation par genre
   - aucun bouton : %s _(each)_
 - **rankingNextRoundAction (docs/adr/0039)**
   - compétition couplée (les deux branches restent) : pas de scission proposée
@@ -12459,7 +12477,7 @@ Unitaires : 873 fichiers, 7554 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/dayTimeline/dayTimeline.test.ts</code> — 50 tests</summary>
+<summary><code>src/shared/domain/dayTimeline/dayTimeline.test.ts</code> — 46 tests</summary>
 
 - **dayTimeline : fin estimée (planificateur recalé, ADR-0067 §3)**
   - épreuve à venir : fin après maintenant, poules puis tableau
@@ -12480,7 +12498,6 @@ Unitaires : 873 fichiers, 7554 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - dernier tour réglé d’une formule sans suite : pas de « suite non lancée »
   - phase réglée depuis moins que le seuil, ou pas réglée : rien
   - piste libre et match chargé sans touche : depuis leur première observation
-  - phase réglée : poules et barrages ; le tableau réglé termine l’épreuve
   - statut : terminé, rouge, sinon gris (jamais vert)
   - seuil du poste borné, défaut sinon
   - première observation : gardée tant que présente, oubliée sinon
@@ -12491,9 +12508,6 @@ Unitaires : 873 fichiers, 7554 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - effectif : pointés dès deux, sinon inscrits actifs
   - faits des poules : taille, matchs réglés (fini ou tireur retiré), piste
   - faits du tableau : par tour, petite finale comptée avec la finale, exemptions hors compte
-  - épreuve terminée : phase finie ou tableau entièrement réglé
-  - formule sans tableau : dernier tour de poules réglé = épreuve terminée (amendement du 2026-12-13)
-  - fin de la formule : formule v2 prioritaire, sinon réglages plats
   - formule : un tour de poules et un tableau par défaut, 5 et 15 touches, poules de 7
   - arbitres par arme : un arbitre compté une fois par arme
   - dernière activité : la plus récente du journal et de la session
@@ -13825,12 +13839,25 @@ Unitaires : 873 fichiers, 7554 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/progress/competitionProgress.test.ts</code> — 19 tests</summary>
+<summary><code>src/shared/domain/progress/competitionEnd.test.ts</code> — 5 tests</summary>
+
+- **fin d’une épreuve (docs/adr/0073)**
+  - phase réglée : poules et barrages ; le tableau réglé termine l’épreuve
+  - épreuve terminée : phase finie ou tableau entièrement réglé
+  - formule sans tableau : dernier tour de poules réglé = épreuve terminée (amendement du 2026-12-13)
+  - fin de la formule : formule v2 prioritaire, sinon réglages plats
+  - formule sans suite terminée : dernier tour réglé ou phase relue « finie »
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/progress/competitionProgress.test.ts</code> — 20 tests</summary>
 
 - **competitionProgressOf — épreuve jamais ouverte**
   - sans état : non commencée, pas de compte
 - **competitionProgressOf — poules**
   - compte les matchs réglés sur le tour courant
+  - poule sans matchs (état incomplet) : rien à décompter, pas d’erreur
   - un match avec un tireur retiré est réglé (poule terminée, ADR poolCompletion)
   - tableau préparé mais poules non closes : la phase reste les poules (question 1)
 - **competitionProgressOf — barrages et placement**
