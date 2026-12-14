@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 95 | 1003 |
+| `src/shared/utils/` | 96 | 1008 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 9 |
@@ -120,7 +120,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 33 | 325 |
-| `src/main/` | 225 | 2103 |
+| `src/main/` | 226 | 2113 |
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 63 | 339 |
 | `src/renderer/components/` | 201 | 1317 |
@@ -137,9 +137,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 129 | 1662 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **910** | **7715** |
+| **Total** | **912** | **7730** |
 
-Unitaires : 882 fichiers, 7647 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 884 fichiers, 7662 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -821,6 +821,18 @@ Unitaires : 882 fichiers, 7647 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - affecte le classement par nom + prénom, sans accents ni casse
   - identifie en priorité par numéro de licence
   - ignore les lignes sans classement valide
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/fileParser/veteranGroups.test.ts</code> — 5 tests</summary>
+
+- **catégories vétérans regroupées (#2684)**
+  - codes des Challenges des Titans : V1-V2 → V1, V34 → V3, VET dames → +35
+  - catégorie la plus jeune, sans casse, accents ni espaces
+  - « VET » : +35 pour les dames, V1 sinon
+  - codes simples inchangés, codes inconnus toujours signalés
+  - le libellé du fichier reste dans les données fédérales (restitué à l’export XML)
 
 </details>
 
@@ -3029,10 +3041,12 @@ Unitaires : 882 fichiers, 7647 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/cliArgs.test.ts</code> — 11 tests</summary>
+<summary><code>src/main/cliArgs.test.ts</code> — 13 tests</summary>
 
 - **parseCliArgs**
   - sans option : mode fenêtré
+  - --server : serveur du poste pour cette exécution, implique --headless
+  - BPM\_ESCRIME\_SERVER=1 équivaut à --server
   - --remote : serveur distant au lancement, implique --headless
   - --headless
   - BPM\_ESCRIME\_HEADLESS=1
@@ -6520,7 +6534,7 @@ Unitaires : 882 fichiers, 7647 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/station/stationServer.test.ts</code> — 18 tests</summary>
+<summary><code>src/main/station/stationServer.test.ts</code> — 22 tests</summary>
 
 - désactivé par défaut : port 8065, HTTPS, rien n’écoute
 - activé : écoute sur le port demandé, réglages enregistrés, arrêt à la désactivation
@@ -6540,6 +6554,23 @@ Unitaires : 882 fichiers, 7647 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - seau à jetons par socket : ouverture d’une épreuve servie, rafale démesurée fermée (#2727)
 - sessions connectées (compte, adresse, heure) ; arrêt : postes clients renvoyés au poste seul
 - données complètes pour un compte, sans le masquage des noms du réseau public
+- allume le serveur sans écrire station-server.json
+- runOverride jamais écrit : update ne persiste que les réglages enregistrés
+- --server avec startAtLaunch enregistré : le fichier n’est pas réécrit au démarrage
+- --server : update ne déplace pas le serveur de la ligne de commande
+
+</details>
+
+<details>
+<summary><code>src/main/station/stationServerRun.test.ts</code> — 4 tests</summary>
+
+- **serverRunOverride**
+  - rien sans --server ; port par défaut et HTTPS sinon
+- **stationStartupReport**
+  - adresse et empreinte ; code 1 si le démarrage échoue
+- **startStationForRun**
+  - démarrage réussi : ligne sur la sortie standard, code 0
+  - échec : erreur sur la sortie d’erreur, rien sur la sortie standard, code 1
 
 </details>
 
