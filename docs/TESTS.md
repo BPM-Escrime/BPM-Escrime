@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 95 | 1002 |
+| `src/shared/utils/` | 95 | 1003 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 9 |
@@ -134,12 +134,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 6 | 29 |
-| `src/shared/domain/` | 129 | 1657 |
+| `src/shared/domain/` | 129 | 1662 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **910** | **7709** |
+| **Total** | **910** | **7715** |
 
-Unitaires : 882 fichiers, 7641 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 882 fichiers, 7647 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -489,14 +489,15 @@ Unitaires : 882 fichiers, 7641 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/defaultCompetitionSettings.test.ts</code> — 6 tests</summary>
+<summary><code>src/shared/utils/defaultCompetitionSettings.test.ts</code> — 7 tests</summary>
 
 - **buildDefaultCompetitionSettings**
   - arme olympique individuelle : scores selon la catégorie
   - M9 : 3 touches en poule, 6 au tableau
   - équipe : taille et remplaçants repris
   - Sabre Laser équipe : mode et format
-  - Sabre Laser individuel : score max 25 / 25 (provisoire, #2208)
+  - Sabre Laser individuel : score max 25 / 25 (provisoire, #2208), 3e place tirée (#2370)
+  - Sabre Laser par équipes : pas de 3e place, faute de source (livret 2, XII ; #2370)
   - arme personnalisée : formule et réglages dérivés
 
 </details>
@@ -13175,13 +13176,18 @@ Unitaires : 882 fichiers, 7641 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/formula/formulaTemplate.test.ts</code> — 23 tests</summary>
+<summary><code>src/shared/domain/formula/formulaTemplate.test.ts</code> — 28 tests</summary>
 
 - **catalogue fourni (docs/adr/0033)**
   - identifiants uniques, modèles valides, lecture seule
   - un standard par arme × catégorie × type, égal aux défauts de création
   - sans catégorie : standard Senior, jamais le premier du catalogue (M9) (docs/adr/0033, #2684)
   - épée M13 : standard 4 / 8 touches
+  - Sabre Laser : standard individuel avec 3e place, par équipes sans (docs/adr/0047, #2370)
+  - Sabre Laser : épreuve existante de l’ancien standard sans 3e place = Adaptée (docs/adr/0047, #2370)
+  - Sabre Laser : épreuve de l’ancien standard sans formule v2 (réglages plats) = Adaptée (docs/adr/0047, #2370)
+  - Sabre Laser individuel : 2 tours avec 3e place, poules seules sans (docs/adr/0047, #2370)
+  - Sabre Laser : le standard « bpm » n’est pas un modèle fédéral (docs/adr/0047, #2370)
   - arme « Autre » : standard et Tournoi des rapières, rien d’autre
   - modèles « custom » et « draft » appliqués : formule v2 écrite, jamais customFormula (ADR-0036, 2026-11-30)
   - recherche sans accents ni casse
