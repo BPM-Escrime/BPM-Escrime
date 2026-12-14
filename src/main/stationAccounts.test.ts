@@ -179,3 +179,29 @@ describe('compte initial du mode --server (docs/adr/0060, lot 2)', () => {
     expect(accounts.initialPasswordPending()).toBe(false);
   });
 });
+
+describe('compte initial : fichier existant jamais écrasé (docs/adr/0060)', () => {
+  it('fichier illisible : rien n’est créé ni écrasé', () => {
+    const file = path.join(dir, 'station-accounts.json');
+    fs.writeFileSync(file, '{ pas du json');
+    accounts.ensureInitialAccount();
+    expect(fs.readFileSync(file, 'utf8')).toBe('{ pas du json');
+  });
+
+  it('comptes à rôle non reconnu : fichier conservé tel quel', () => {
+    const file = path.join(dir, 'station-accounts.json');
+    const content = JSON.stringify([
+      {
+        id: 'x',
+        login: 'Juge',
+        role: 'role-futur',
+        passwordHash: 'scrypt$00$00',
+        createdAt: '',
+        updatedAt: '',
+      },
+    ]);
+    fs.writeFileSync(file, content);
+    accounts.ensureInitialAccount();
+    expect(fs.readFileSync(file, 'utf8')).toBe(content);
+  });
+});

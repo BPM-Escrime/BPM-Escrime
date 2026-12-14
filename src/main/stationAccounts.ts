@@ -127,6 +127,20 @@ function readFile(dir: string): StoredAccount[] {
   }
 }
 
+/**
+ * État brut du fichier, sans filtrage des comptes : le compte initial n'est créé que sur un
+ * fichier absent ou égal à [] (ADR-0060). Un fichier illisible ou non tableau n'est jamais écrasé.
+ */
+function fileState(dir: string): 'absent' | 'empty' | 'present' | 'unreadable' {
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(dir, FILE), 'utf8')) as unknown;
+    if (!Array.isArray(raw)) return 'unreadable';
+    return raw.length === 0 ? 'empty' : 'present';
+  } catch (e) {
+    return (e as NodeJS.ErrnoException).code === 'ENOENT' ? 'absent' : 'unreadable';
+  }
+}
+
 /** Écriture atomique (fichier temporaire puis renommage), lisible du seul utilisateur */
 function writeFile(dir: string, accounts: StoredAccount[]): void {
   fs.mkdirSync(dir, { recursive: true });
@@ -287,8 +301,8 @@ export function createStationAccounts(
     },
 
     ensureInitialAccount() {
-      const accounts = load();
-      if (accounts.length > 0) return;
+      const state = fileState(userDataDir());
+      if (state !== 'absent' && state !== 'empty') return;
       const at = new Date(now()).toISOString();
       save([
         {
