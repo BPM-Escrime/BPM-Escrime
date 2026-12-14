@@ -1,6 +1,6 @@
 # ADR-0076 — L'export XML des résultats a deux profils, `ffe` (forme actuelle) et `fie` (conforme au XSD FIE 3.3), produits par le même écrivain
 
-- **Statut** : Proposée
+- **Statut** : Acceptée (validée par le mainteneur le 2026-12-14)
 - **Date** : 2026-12-14
 - **Tickets** : #1957 ; complète l'[ADR-0046](0046-toutes-les-places-equipes-export.md) (export XML à une `SuiteDeTableaux` par tableau), sans la modifier
 
