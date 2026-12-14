@@ -58,6 +58,7 @@ import {
 } from './competitionListGroups';
 import { CompetitionCardSkeleton } from './Skeleton';
 import { ToggleChip } from './common/ToggleChip';
+import { HostingStatus } from './app/ClientConnectionControl';
 import type { EventDay } from '../../shared/types/eventDay';
 import { useConfirm } from './ConfirmDialog';
 import { formatDay } from '../../shared/utils/localeFormat';
@@ -468,7 +469,10 @@ const CompetitionListComponent: React.FC<CompetitionListProps> = ({
   return (
     <div className="content">
       <div className="flex justify-between items-center mb-4">
-        <h1 className="page-title">{t('app.title')}</h1>
+        <div>
+          <h1 className="page-title">{t('app.title')}</h1>
+          <HostingStatus />
+        </div>
         <div className="competition-list-13">
           {onStartDemo && (
             <Button

@@ -5113,7 +5113,9 @@
     "closed_by_server": "Sessão fechada pelo posto servidor: regresso ao posto único",
     "failed": "Não é possível ligar: {{message}}",
     "publish_on_server": "Publicação reservada ao posto servidor: publique a partir do posto que aloja a competição",
-    "server_only": "Função reservada ao posto servidor: faça-o a partir do posto que aloja a prova"
+    "server_only": "Função reservada ao posto servidor: faça-o a partir do posto que aloja a prova",
+    "hosting_local": "Posto local: as provas são guardadas neste computador.",
+    "hosting_remote": "Servidor remoto: as provas estão alojadas em {{server}} (conta {{login}})."
   },
   "apiError": {
     "bracket_exists": "Quadro já sorteado: poules bloqueadas",

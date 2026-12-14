@@ -5113,7 +5113,9 @@
     "closed_by_server": "Dalc'h serret gant ar post servijer : distro d'ar post e-unan",
     "failed": "N'haller ket kevreañ : {{message}}",
     "publish_on_server": "Embann miret evit ar post servijer : embannit eus ar post a zalc’h ar genstrivadeg",
-    "server_only": "Arc’hwel miret evit ar post servijer : grit an dra-se eus ar post a zalc’h ar genstrivadeg"
+    "server_only": "Arc’hwel miret evit ar post servijer : grit an dra-se eus ar post a zalc’h ar genstrivadeg",
+    "hosting_local": "Poste lec'hel: an arventennoù a vez enrollet war an urzhiataer-mañ.",
+    "hosting_remote": "Servijer a-bell: an arventennoù a vez lodenn war {{server}} (kont {{login}})."
   },
   "apiError": {
     "bracket_exists": "Tavolenn dija tennet: poulioù prennet",

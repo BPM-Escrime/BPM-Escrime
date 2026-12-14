@@ -38,6 +38,18 @@
   color: var(--banner-client-alert);
 }
 
+.hosting-status {
+  margin: var(--space-1) 0 0;
+  font-size: var(--fs-sm);
+  opacity: 0.8;
+}
+
+.hosting-status--remote {
+  color: var(--banner-client-text);
+  font-weight: 600;
+  opacity: 1;
+}
+
 .client-connect-form {
   display: flex;
   flex-direction: column;
