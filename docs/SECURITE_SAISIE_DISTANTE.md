@@ -49,12 +49,12 @@ d'un bureau.
 
 ## Protections automatiques
 
-| Risque | Protection |
-|---|---|
-| Quelqu'un essaie des mots de passe | Les essais sont limités, puis le blocage s'allonge (de 30 secondes jusqu'à 15 minutes) ; une alerte apparaît dans le diagnostic |
-| Saisie d'un score sans mot de passe | Toutes les actions de score vérifient l'accès de l'arène |
-| Page web extérieure qui tente d'agir sur le serveur | Les connexions venant d'un autre site sont refusées |
-| Appareil qui sature le serveur | Le nombre de connexions et d'envois par appareil est plafonné |
+| Risque                                              | Protection                                                                                                                      |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Quelqu'un essaie des mots de passe                  | Les essais sont limités, puis le blocage s'allonge (de 30 secondes jusqu'à 15 minutes) ; une alerte apparaît dans le diagnostic |
+| Saisie d'un score sans mot de passe                 | Toutes les actions de score vérifient l'accès de l'arène                                                                        |
+| Page web extérieure qui tente d'agir sur le serveur | Les connexions venant d'un autre site sont refusées                                                                             |
+| Appareil qui sature le serveur                      | Le nombre de connexions et d'envois par appareil est plafonné                                                                   |
 
 ## Vue DT
 
