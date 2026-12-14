@@ -45,6 +45,24 @@ export function buildAltNames(
 }
 
 /**
+ * Durée de validité du certificat auto-signé. Safari / iOS refusent les certificats dont la
+ * validité dépasse 825 jours : le chargement de la page passe avec l'exception, mais le polling
+ * Socket.IO (XHR) échoue avec « xhr poll error » (saisie distante en HTTPS seulement).
+ */
+export const CERT_VALIDITY_DAYS = 397;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Vrai si le certificat existant reste dans la durée acceptée par Safari / iOS. */
+function hasAcceptableValidity(certPem: string): boolean {
+  try {
+    const notAfter = Date.parse(new crypto.X509Certificate(certPem).validTo);
+    return notAfter - Date.now() <= CERT_VALIDITY_DAYS * DAY_MS;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Génération en cours par dossier : deux appels simultanés au premier démarrage (serveur
  * distant et affichage de l'empreinte) produisaient deux certificats, l'un servi, l'autre
  * enregistré ; l'empreinte montrée au poste client ne correspondait plus (#1982).
@@ -68,7 +86,10 @@ async function loadOrCreateCert(userDataPath: string): Promise<CertBundle> {
   try {
     const cert = fs.readFileSync(certPath, 'utf-8');
     const key = fs.readFileSync(keyPath, 'utf-8');
-    return { cert, key, fingerprint: computeFingerprint(cert) };
+    // Ancien certificat (10 ans) : régénéré, sinon iOS refuse le polling HTTPS
+    if (hasAcceptableValidity(cert)) {
+      return { cert, key, fingerprint: computeFingerprint(cert) };
+    }
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e;
   }
@@ -77,7 +98,7 @@ async function loadOrCreateCert(userDataPath: string): Promise<CertBundle> {
 
   const attrs = [{ name: 'commonName', value: 'BPM-Escrime-LAN' }];
   const notAfterDate = new Date();
-  notAfterDate.setDate(notAfterDate.getDate() + 3650);
+  notAfterDate.setDate(notAfterDate.getDate() + CERT_VALIDITY_DAYS);
   const generated = await generate(attrs, {
     notAfterDate,
     keySize: 2048,
