@@ -3,7 +3,9 @@
 - **Statut** : Acceptée (validée par le mainteneur le 2026-12-14, après relecture de la PR #2788).
   Principes validés le 2026-12-14 (réponses ci-dessous). Amendements annoncés de
   l'[ADR-0067](0067-onglet-salle-etat-temporel-journee.md) §2, §4 et §6 et de
-  l'[ADR-0069](0069-vue-plan-salle-journee.md) §2 (§8), écrits sur place avec le code du lot 1
+  l'[ADR-0069](0069-vue-plan-salle-journee.md) §2 (§8), écrits sur place avec le code du lot 1 ;
+  précisions de l'ADR-0069 §1 et de l'[ADR-0070](0070-heure-prevue-par-match.md) §2 validées le
+  2026-12-15 après le contrôle ADR (§8)
 - **Date** : 2026-12-14
 - **Tickets** : #2702 ; s'appuie sur l'ADR-0067 (onglet Salle, planificateur recalé),
   l'[ADR-0068](0068-indisponibilites-datees-journee.md) (données de la journée sans journal),
@@ -168,6 +170,9 @@ la prouve par le code et les tests ([ADR-0001](0001-processus-adr.md)).
   nouvelle opération, pas d'écriture, pas de journal, pas de migration » précisés :
   `getDayTimeline` et son champ `plan` restent sans écriture, journal, table ni migration
   propres, et lisent les tables de la migration 60.
+- Ajoutés au lot 1, validés par le mainteneur le 2026-12-15 après le contrôle ADR : ADR-0070 §2
+  « Pas d'écriture, pas de journal, pas de migration » précisé de même (`getMatchSchedule` lit
+  les épingles) ; ADR-0069 §1 : l'exemple d'alerte prend « ≈ » (heures du brouillon, §7).
 
 ### 9. Réseau, au lot 2 (réponse 10)
 

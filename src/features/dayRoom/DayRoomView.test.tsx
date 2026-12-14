@@ -279,9 +279,11 @@ describe('DayRoomView', () => {
       new RegExp(`^≈ ${hm(timeline.competitions[0].estimatedEnd!)}$`)
     );
     const alerts = within(screen.getByRole('list', { name: 'dayRoom.plan_alerts' }));
-    expect(alerts.getByText(/dayRoom.plan_alert_referees/).textContent).toContain(
-      '"block":"dayRoom.plan_tableau {\\"n\\":16}"'
-    );
+    const referees = alerts.getByText(/dayRoom.plan_alert_referees/).textContent!;
+    expect(referees).toContain('"block":"dayRoom.plan_tableau {\\"n\\":16}"');
+    // Créneau du brouillon : estimé « ≈ HH:MM–HH:MM » (ADR-0079 §7, ADR-0069 §1)
+    expect(referees).toMatch(new RegExp(`"from":"≈ ${hm('2026-12-12T11:00:00.000Z')}"`));
+    expect(referees).toMatch(new RegExp(`"to":"${hm('2026-12-12T12:00:00.000Z')}"`));
     // Bloc non placé : nom lu dans son identifiant
     expect(alerts.getByText(/dayRoom.plan_alert_no_strip/).textContent).toContain(
       'dayRoom.plan_pool {\\"n\\":4}'
@@ -289,12 +291,15 @@ describe('DayRoomView', () => {
     // Tireur commun (certain ou selon la qualification), arbitre qui tire : nom, épreuve, heure
     const fencer = alerts.getByText(/dayRoom.plan_alert_fencer /).textContent!;
     expect(fencer).toContain('"name":"T. Roux"');
-    expect(fencer).toMatch(new RegExp(`"at":"${hm('2026-12-12T09:30:00.000Z')}"`));
+    // Heures du brouillon : estimées « ≈ HH:MM » (ADR-0079 §7)
+    expect(fencer).toMatch(new RegExp(`"at":"≈ ${hm('2026-12-12T09:30:00.000Z')}"`));
     expect(fencer).toContain('"otherBlock":"dayRoom.plan_tableau {\\"n\\":16}"');
-    expect(alerts.getByText(/dayRoom.plan_alert_fencer_maybe/).textContent).toContain('A. Morel');
-    expect(alerts.getByText(/dayRoom.plan_alert_referee_fencing /).textContent).toContain(
-      '"title":"Épée senior H"'
-    );
+    const maybe = alerts.getByText(/dayRoom.plan_alert_fencer_maybe/).textContent!;
+    expect(maybe).toContain('A. Morel');
+    expect(maybe).toMatch(new RegExp(`"at":"≈ ${hm('2026-12-12T11:00:00.000Z')}"`));
+    const refereeFencing = alerts.getByText(/dayRoom.plan_alert_referee_fencing /).textContent!;
+    expect(refereeFencing).toContain('"title":"Épée senior H"');
+    expect(refereeFencing).toMatch(new RegExp(`"at":"≈ ${hm('2026-12-12T09:00:00.000Z')}"`));
   });
 
   it('vue Plan : Gantt par piste, blocs commencés distingués, fenêtres grisées, charge des arbitres', async () => {

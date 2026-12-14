@@ -158,14 +158,15 @@ export const DayPlanView: React.FC<DayPlanViewProps> = ({
         block: blockLabel(a.blockId),
         other: titleOf.get(a.otherCompetitionId) ?? '',
         otherBlock: blockLabel(a.otherBlockId),
-        at: hhmm(a.at),
+        // Heure du brouillon : estimée « ≈ HH:MM » (ADR-0079 §7)
+        at: `≈ ${hhmm(a.at)}`,
       });
     if (a.type === 'referee_fencing')
       return t(
         a.certain
           ? 'dayRoom.plan_alert_referee_fencing'
           : 'dayRoom.plan_alert_referee_fencing_maybe',
-        { name: a.name, title, block: blockLabel(a.blockId), at: hhmm(a.at) }
+        { name: a.name, title, block: blockLabel(a.blockId), at: `≈ ${hhmm(a.at)}` }
       );
     // Bloc déplacé placé plus tard que demandé (docs/adr/0079 §4)
     if (a.type === 'pin_shifted')
@@ -176,8 +177,9 @@ export const DayPlanView: React.FC<DayPlanViewProps> = ({
         // Heure obtenue : celle du brouillon, estimée « ≈ HH:MM » (ADR-0079 §7)
         start: `≈ ${hhmm(a.start)}`,
       });
+    // Créneau du brouillon : « ≈ HH:MM–HH:MM » (ADR-0079 §7, ADR-0069 §1)
     return t('dayRoom.plan_alert_referees', {
-      from: hhmm(a.from),
+      from: `≈ ${hhmm(a.from)}`,
       to: hhmm(a.to),
       title,
       block: blockLabel(a.blockId),

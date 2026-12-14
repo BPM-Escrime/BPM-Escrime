@@ -368,7 +368,7 @@ d('plan publié (docs/adr/0079)', () => {
     );
   });
 
-  it('getDayTimeline et son champ plan lisent le plan publié sans rien écrire (ADR-0067 §2, ADR-0069 §2)', async () => {
+  it('getDayTimeline, son champ plan et getMatchSchedule lisent le plan publié sans rien écrire (ADR-0067 §2, ADR-0069 §2, ADR-0070 §2)', async () => {
     const { day, comp, pool1 } = setup();
     const start = new Date(H9).toISOString();
     await invoke(ctx, 'pinDayPlanBlock', { dayId: day.id, blockId: pool1, strips: [4], start });
@@ -385,6 +385,10 @@ d('plan publié (docs/adr/0079)', () => {
     await invoke(ctx, 'getDayTimeline', { dayId: day.id });
     expect(t.publishedVersion).toBe(1);
     expect(t.plan.blocks.find(b => b.id === pool1)?.pinned).toBe(true);
+    // Heure prévue des matchs : lit l'épingle (migration 60), n'écrit rien (ADR-0070 §2)
+    const schedule = getMatchSchedule(ctx, comp.id, H9 + 40 * MIN);
+    expect(schedule.matches.m01).toBe(t.plan.blocks.find(b => b.id === pool1)?.start);
+    await invoke(ctx, 'getMatchSchedule', { competitionId: comp.id });
     expect(snapshot()).toEqual(before);
   });
 

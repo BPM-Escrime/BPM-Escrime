@@ -10,6 +10,8 @@
   mainteneur, écrit avec le code de #2702 : blocs déplacés et heures annoncées, alerte
   `pin_shifted`, §2 ; origine de ces champs précisée, §2, validé par le mainteneur après le
   contrôle ADR du lot 1.)_
+  _(Amendé le 2026-12-15, validé par le mainteneur après le contrôle ADR du lot 1 de #2702 :
+  heures des alertes estimées « ≈ HH:MM », §1 — [ADR-0079](0079-plan-publie-journee.md) §7.)_
 - **Date** : 2026-12-12
 - **Tickets** : #1958 (lots 2 et 3, partie écran) ; s'appuie sur
   l'[ADR-0067](0067-onglet-salle-etat-temporel-journee.md) (onglet Salle, `getDayTimeline`,
@@ -37,8 +39,12 @@
 - La vue Plan montre :
   - un tableau des épreuves : poules (début–fin), tableau (début–fin), finale (≈ heure), fin
     estimée ; c'est l'équivalent textuel du Gantt (RGAA) ;
-  - les alertes du planificateur en toutes lettres (« 13:05–13:35 : 3 pistes d'épée voulues,
-    2 arbitres libres », « Poule 4 de M15 H : aucune piste autorisée ») ;
+  - les alertes du planificateur en toutes lettres (« ≈ 13:05–13:35 : 3 pistes d'épée voulues,
+    2 arbitres libres », « Poule 4 de M15 H : aucune piste autorisée ») ; leurs heures, celles du
+    brouillon, sont estimées « ≈ HH:MM » ([ADR-0079](0079-plan-publie-journee.md) §7).
+    _(Amendé le 2026-12-15, validé par le mainteneur après le contrôle ADR du lot 1 de #2702 :
+    remplace « (« 13:05–13:35 : 3 pistes d'épée voulues, 2 arbitres libres », « Poule 4 de M15 H :
+    aucune piste autorisée ») ; ».)_
   - un Gantt par piste : une ligne par piste de la journée, un bloc par poule ou tour de tableau
     (épreuve, poule n° ou tableau de N), trait « maintenant », blocs commencés distingués des
     blocs à venir, fenêtres d'indisponibilité des pistes (ADR-0068) grisées ; un bloc commencé
