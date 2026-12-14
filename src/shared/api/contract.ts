@@ -9,27 +9,29 @@
  */
 import { z } from 'zod';
 import {
-  command,
   CommandId,
   CompetitionId,
   DryRun,
   ExpectedRevision,
-  TiesAtBarInput,
-  TiedAtBarSchema,
-  PendingBarrageSchema,
-  Id,
-  query,
-  Revision,
-  subscription,
-  type ApiContract,
-  type OperationKind,
-  FencerSchema,
   FencerCategoryField,
+  FencerSchema,
   FencerTeamEntryShape,
+  GROUPE_SAISIE,
+  GROUPE_STRUCTURE,
+  Id,
+  PendingBarrageSchema,
+  Revision,
   SplitGroup,
   TableauDrawSeed,
   TableauDrawSummary,
   TableauManualOrder,
+  TiedAtBarSchema,
+  TiesAtBarInput,
+  command,
+  query,
+  subscription,
+  type ApiContract,
+  type OperationKind,
 } from './contractDef';
 import { reportOperations } from './contractReports';
 import { dtViewOperations } from './contractDtView';
@@ -325,7 +327,7 @@ export const contract = {
       kind: z.enum(['pool', 'bracket', 'barrage']),
       revision: Revision,
     }),
-    permission: 'score:write',
+    permissions: [GROUPE_SAISIE],
     mcp: { name: 'record_score', title: 'Saisir un score', idempotent: true },
   }),
 
@@ -415,7 +417,7 @@ export const contract = {
         ),
       revision: Revision,
     }),
-    permission: 'structure:write',
+    permissions: ['pools:draw'],
     mcp: { name: 'generate_pools', title: 'Générer les poules', destructive: true },
   }),
 
@@ -438,7 +440,7 @@ export const contract = {
       matchIds: z.array(z.string()),
       revision: Revision,
     }),
-    permission: 'structure:write',
+    permissions: ['pools:edit_order'],
     mcp: { name: 'add_pool_fencer', title: 'Ajouter un tireur à une poule' },
   }),
 
@@ -503,7 +505,7 @@ export const contract = {
       ),
       revision: Revision,
     }),
-    permission: 'structure:write',
+    permissions: ['tableau:generate'],
     // Nom de l'outil publié en 2.0 conservé (docs/adr/0008)
     mcp: { name: 'build_bracket', title: 'Construire le tableau', destructive: true },
   }),
@@ -524,7 +526,7 @@ export const contract = {
       matchId: z.string(),
       revision: Revision,
     }),
-    permission: 'score:write',
+    permissions: [GROUPE_SAISIE],
     mcp: { name: 'clear_score', title: 'Annuler un score', destructive: true },
   }),
 
@@ -564,7 +566,7 @@ export const contract = {
       matches: z.number().int(),
       revision: Revision,
     }),
-    permission: 'referees:write',
+    permissions: ['referees:assign'],
     mcp: {
       name: 'assign_matches',
       title: 'Arbitres et pistes des poules et des matchs',
@@ -592,7 +594,7 @@ export const contract = {
       commandId: CommandId,
     }),
     output: z.object({ dryRun: z.boolean(), fencers: z.number().int(), revision: Revision }),
-    permission: 'structure:write',
+    permissions: ['ranking:adjust'],
     mcp: { name: 'adjust_ranking', title: 'Ajuster le classement après poules', destructive: true },
   }),
 
@@ -612,7 +614,7 @@ export const contract = {
       commandId: CommandId,
     }),
     output: z.object({ dryRun: z.boolean(), fencers: z.number().int(), revision: Revision }),
-    permission: 'structure:write',
+    permissions: ['pools:close'],
     mcp: { name: 'skip_pools', title: 'Passer les poules', destructive: true },
   }),
 
@@ -627,7 +629,7 @@ export const contract = {
       commandId: CommandId,
     }),
     output: z.object({ dryRun: z.boolean(), cleared: z.number().int(), revision: Revision }),
-    permission: 'structure:write',
+    permissions: ['tableau:clear'],
     mcp: { name: 'clear_tableau', title: 'Retirer le tableau', destructive: true },
   }),
 
@@ -652,7 +654,7 @@ export const contract = {
       repaired: z.array(z.object({ kind: z.string(), id: z.string() })),
       remaining: z.array(DivergenceSchema),
     }),
-    permission: 'structure:write',
+    permissions: [GROUPE_STRUCTURE],
     mcp: {
       name: 'rebuild_competition_state',
       title: 'Vérifier et réparer l’état d’une épreuve',
@@ -678,7 +680,7 @@ export const contract = {
       commandId: CommandId,
     }),
     output: z.object({ dryRun: z.boolean(), competitionId: z.string().nullable() }),
-    permission: 'competition:write',
+    permissions: ['competition:create'],
   }),
 
   updateCompetitionDetails: command({
@@ -703,7 +705,7 @@ export const contract = {
       changed: z.array(z.string()),
       revision: Revision,
     }),
-    permission: 'competition:write',
+    permissions: ['competition:rename'],
     mcp: {
       name: 'update_competition_details',
       title: 'Modifier les détails d’une épreuve',
@@ -722,7 +724,7 @@ export const contract = {
       commandId: CommandId,
     }),
     output: z.object({ dryRun: z.boolean(), competitionId: z.string(), revision: Revision }),
-    permission: 'competition:write',
+    permissions: ['competition:rename'],
   }),
 
   updateCompetitionSettings: command({
@@ -748,7 +750,7 @@ export const contract = {
       changed: z.array(z.string()),
       revision: Revision,
     }),
-    permission: 'competition:write',
+    permissions: ['competition:rename'],
   }),
 
   deleteCompetition: command({
@@ -760,7 +762,7 @@ export const contract = {
       commandId: CommandId,
     }),
     output: z.object({ dryRun: z.boolean(), competitionId: z.string() }),
-    permission: 'competition:write',
+    permissions: ['competition:delete'],
   }),
 
   includeInSeason: command({
@@ -772,7 +774,7 @@ export const contract = {
       competitionId: z.string(),
       fencers: z.number().int(),
     }),
-    permission: 'competition:write',
+    permissions: ['competition:rename'],
     mcp: {
       name: 'include_in_season',
       title: 'Verser une épreuve au classement de saison',
@@ -785,7 +787,7 @@ export const contract = {
       'Retire une épreuve du classement de saison (même supprimée depuis). Refus (« not_in_season ») si elle n’y est pas.',
     input: z.object({ competitionId: Id, dryRun: DryRun, commandId: CommandId }),
     output: z.object({ dryRun: z.boolean(), competitionId: z.string() }),
-    permission: 'competition:write',
+    permissions: ['competition:rename'],
     mcp: { name: 'exclude_from_season', title: 'Retirer une épreuve du classement de saison' },
   }),
 
@@ -793,7 +795,7 @@ export const contract = {
     description: 'Vide le classement de saison (toutes les épreuves versées).',
     input: z.object({ dryRun: DryRun, commandId: CommandId }),
     output: z.object({ dryRun: z.boolean(), competitions: z.number().int() }),
-    permission: 'competition:write',
+    permissions: ['competition:rename'],
   }),
 
   registerFencers: command({
@@ -824,7 +826,7 @@ export const contract = {
       duplicates: z.array(z.object({ index: z.number().int(), fencerId: z.string() })),
       revision: Revision,
     }),
-    permission: 'fencers:write',
+    permissions: ['fencers:create'],
   }),
 
   updateFencerDetails: command({
@@ -845,7 +847,7 @@ export const contract = {
       commandId: CommandId,
     }),
     output: z.object({ dryRun: z.boolean(), fencer: FencerSchema, revision: Revision }),
-    permission: 'fencers:write',
+    permissions: ['fencers:update'],
     mcp: {
       name: 'update_fencer_details',
       title: 'Modifier l’identité d’un tireur',
@@ -872,7 +874,7 @@ export const contract = {
       unknown: z.array(z.string()),
       revision: Revision,
     }),
-    permission: 'fencers:write',
+    permissions: ['fencers:update'],
     mcp: {
       name: 'set_fencer_rankings',
       title: 'Classement d’entrée des tireurs',
@@ -897,7 +899,7 @@ export const contract = {
       unknown: z.array(z.string()),
       revision: Revision,
     }),
-    permission: 'fencers:write',
+    permissions: ['fencers:delete'],
     mcp: { name: 'unregister_fencers', title: 'Désinscrire des tireurs', destructive: true },
   }),
 
@@ -920,7 +922,7 @@ export const contract = {
       duplicates: z.array(z.object({ index: z.number().int(), refereeId: z.string() })),
       revision: Revision,
     }),
-    permission: 'referees:write',
+    permissions: ['referees:write'],
   }),
 
   updateRefereeDetails: command({
@@ -935,7 +937,7 @@ export const contract = {
       commandId: CommandId,
     }),
     output: z.object({ dryRun: z.boolean(), referee: RefereeSchema, revision: Revision }),
-    permission: 'referees:write',
+    permissions: ['referees:write'],
     mcp: {
       name: 'update_referee_details',
       title: 'Modifier l’identité d’un arbitre',
@@ -961,7 +963,7 @@ export const contract = {
       unknown: z.array(z.string()),
       revision: Revision,
     }),
-    permission: 'referees:write',
+    permissions: ['referees:write'],
     mcp: { name: 'set_referee_availability', title: 'Pointer des arbitres', idempotent: true },
   }),
 
@@ -975,7 +977,7 @@ export const contract = {
       commandId: CommandId,
     }),
     output: z.object({ dryRun: z.boolean(), refereeId: z.string(), revision: Revision }),
-    permission: 'referees:write',
+    permissions: ['referees:write'],
     mcp: { name: 'unregister_referee', title: 'Désinscrire un arbitre', destructive: true },
   }),
 
@@ -1005,7 +1007,7 @@ export const contract = {
       forfeitedMatchIds: z.array(z.string()),
       revision: Revision,
     }),
-    permission: 'fencers:write',
+    permissions: ['fencers:withdraw'],
     mcp: { name: 'withdraw_fencer', title: 'Retirer un tireur', destructive: true },
   }),
 
@@ -1027,7 +1029,7 @@ export const contract = {
       restoredMatchIds: z.array(z.string()),
       revision: Revision,
     }),
-    permission: 'fencers:write',
+    permissions: ['fencers:reinstate'],
     mcp: { name: 'reinstate_fencer', title: 'Réintégrer un tireur' },
   }),
 
@@ -1045,7 +1047,7 @@ export const contract = {
       commandId: CommandId,
     }),
     output: z.object({ dryRun: z.boolean(), refereeing: ResolvedRefereeing, revision: Revision }),
-    permission: 'referees:write',
+    permissions: ['referees:write'],
     mcp: {
       name: 'set_refereeing_settings',
       title: 'Réglages d’affectation des arbitres',
@@ -1092,7 +1094,7 @@ export const contract = {
       warnings: z.array(z.string()),
       revision: Revision,
     }),
-    permission: 'referees:write',
+    permissions: ['referees:assign'],
     mcp: { name: 'assign_referees', title: 'Arbitres des poules', idempotent: true },
   }),
 
@@ -1122,7 +1124,7 @@ export const contract = {
       warnings: z.array(z.string()),
       revision: Revision,
     }),
-    permission: 'referees:write',
+    permissions: ['referees:assign'],
     mcp: { name: 'assign_referee', title: 'Arbitre à la main (poule ou match)', idempotent: true },
   }),
 
@@ -1130,7 +1132,7 @@ export const contract = {
     description: 'Tireurs inscrits à une épreuve, dans l’ordre des dossards (dates en ISO 8601).',
     input: z.object({ competitionId: CompetitionId }),
     output: z.array(FencerSchema),
-    permission: 'competition:read',
+    permissions: ['competition:read'],
   }),
 
   getSeasonRanking: query({
@@ -1168,7 +1170,7 @@ export const contract = {
         })
       ),
     }),
-    permission: 'competition:read',
+    permissions: ['competition:read'],
     mcp: { name: 'get_season_ranking', title: 'Classement de saison' },
   }),
 
@@ -1177,7 +1179,7 @@ export const contract = {
       'Une épreuve : identité, arme, catégorie, statut et réglages (dates en ISO 8601). Tireurs : listFencers ; arbitres : listReferees.',
     input: z.object({ competitionId: CompetitionId }),
     output: CompetitionSchema,
-    permission: 'competition:read',
+    permissions: ['competition:read'],
   }),
 
   getArenaPlan: query({
@@ -1185,7 +1187,7 @@ export const contract = {
       'Plan de salle du planificateur d’arène enregistré sur l’épreuve ; null si aucun (docs/adr/0025).',
     input: z.object({ competitionId: CompetitionId }),
     output: ArenaPlanSchema.nullable(),
-    permission: 'competition:read',
+    permissions: ['competition:read'],
   }),
 
   listCompetitions: query({
@@ -1193,7 +1195,7 @@ export const contract = {
       'Toutes les épreuves du poste, les plus récentes d’abord, avec leur nombre de tireurs.',
     input: z.object({}),
     output: z.array(CompetitionSchema),
-    permission: 'competition:read',
+    permissions: ['competition:read'],
   }),
 
   listReferees: query({
@@ -1201,7 +1203,7 @@ export const contract = {
       'Arbitres d’une épreuve : identité, club, nationalité, niveau et disponibilité (« unavailable » : non pointé). Écran : choix de l’arbitre d’une poule ou d’un match.',
     input: z.object({ competitionId: CompetitionId }),
     output: z.array(RefereeSchema),
-    permission: 'competition:read',
+    permissions: ['competition:read'],
   }),
 
   listRefereeMatches: query({
@@ -1222,7 +1224,7 @@ export const contract = {
         refereeName: z.string().nullable(),
       })
     ),
-    permission: 'competition:read',
+    permissions: ['competition:read'],
     mcp: { name: 'list_referee_matches', title: 'Matchs de poule et leurs arbitres' },
   }),
 
@@ -1231,7 +1233,7 @@ export const contract = {
       'Journal d’un match en ordre chronologique : changements de score (auteur, motif), touches, cartons, sorties d’arène.',
     input: z.object({ matchId: Id }),
     output: z.array(MatchEventEntrySchema),
-    permission: 'competition:read',
+    permissions: ['competition:read'],
     mcp: { name: 'get_match_timeline', title: 'Journal d’un match' },
   }),
 
@@ -1239,7 +1241,7 @@ export const contract = {
     description: 'Journal de tous les matchs d’une épreuve, en ordre chronologique.',
     input: z.object({ competitionId: CompetitionId }),
     output: z.array(MatchEventEntrySchema),
-    permission: 'competition:read',
+    permissions: ['competition:read'],
     mcp: { name: 'get_competition_timeline', title: 'Journal des matchs d’une épreuve' },
   }),
 
@@ -1247,7 +1249,7 @@ export const contract = {
     description: 'Signatures de la feuille d’une poule (tablette) : une image par tireur.',
     input: z.object({ poolId: Id }),
     output: z.array(z.object({ fencerId: z.string(), signatureData: z.string() })),
-    permission: 'competition:read',
+    permissions: ['competition:read'],
   }),
 
   listFencerStats: query({
@@ -1255,7 +1257,7 @@ export const contract = {
       'Statistiques de chaque tireur d’une épreuve : touches par zone, touches reçues, cartons, sorties d’arène, durée des matchs. Écran : onglet Statistiques, rapport de fin de tournoi.',
     input: z.object({ competitionId: CompetitionId }),
     output: z.array(FencerStatsSchema),
-    permission: 'competition:read',
+    permissions: ['competition:read'],
     mcp: { name: 'list_fencer_stats', title: 'Statistiques des tireurs' },
   }),
 
@@ -1263,7 +1265,7 @@ export const contract = {
     description: 'Statistiques d’un tireur (null si le tireur n’existe pas).',
     input: z.object({ fencerId: Id }),
     output: FencerStatsSchema.nullable(),
-    permission: 'competition:read',
+    permissions: ['competition:read'],
     mcp: { name: 'get_fencer_stats', title: 'Statistiques d’un tireur' },
   }),
 
@@ -1313,7 +1315,7 @@ export const contract = {
         })
       ),
     }),
-    permission: 'competition:read',
+    permissions: ['competition:read'],
     mcp: { name: 'get_fencer_history', title: 'Historique d’un tireur' },
   }),
 
@@ -1334,7 +1336,7 @@ export const contract = {
         averageRestSeconds: z.number(),
       })
     ),
-    permission: 'competition:read',
+    permissions: ['competition:read'],
     mcp: { name: 'list_referee_stats', title: 'Statistiques des arbitres' },
   }),
 
@@ -1357,7 +1359,7 @@ export const contract = {
         duration: z.number().nullable(),
       })
     ),
-    permission: 'competition:read',
+    permissions: ['competition:read'],
     mcp: { name: 'list_match_timings', title: 'Horodatage des matchs' },
   }),
 
@@ -1377,7 +1379,7 @@ export const contract = {
         createdAt: z.string(),
       })
     ),
-    permission: 'competition:read',
+    permissions: ['competition:read'],
     mcp: { name: 'list_remote_events', title: 'Événements des saisies distantes' },
   }),
 
@@ -1385,7 +1387,7 @@ export const contract = {
     description: 'Cartons d’un match, en ordre chronologique.',
     input: z.object({ matchId: Id }),
     output: z.array(MatchCard),
-    permission: 'cards:read',
+    permissions: ['cards:read'],
     mcp: { name: 'get_match_cards', title: 'Cartons d’un match' },
   }),
 
@@ -1393,7 +1395,7 @@ export const contract = {
     description: 'Cartons de plusieurs matchs (feuilles imprimées), en ordre chronologique.',
     input: z.object({ matchIds: z.array(z.string()).max(5000) }),
     output: z.array(z.object({ matchId: z.string(), fencerId: z.string(), cardType: z.string() })),
-    permission: 'cards:read',
+    permissions: ['cards:read'],
     mcp: { name: 'get_cards_by_match_ids', title: 'Cartons de plusieurs matchs' },
   }),
 
@@ -1406,7 +1408,7 @@ export const contract = {
       limit: z.number().int().min(1).max(5000).optional().describe('Nombre maximum (1000)'),
     }),
     output: z.object({ revision: z.number(), events: z.array(JournalEventSchema) }),
-    permission: 'competition:read',
+    permissions: ['competition:read'],
     mcp: { name: 'get_competition_events', title: 'Journal d’une épreuve' },
   }),
 
@@ -1422,7 +1424,7 @@ export const contract = {
       state: CompetitionStateSchema.nullable(),
       preparedPools: z.array(z.custom<Pool>()),
     }),
-    permission: 'competition:read',
+    permissions: ['competition:read'],
     mcp: { name: 'get_competition_state', title: 'État de l’épreuve (moteur)' },
   }),
   getMatchHistory: query({
@@ -1431,7 +1433,7 @@ export const contract = {
       'Retraits et réintégrations de tireurs (abandon, forfait, exclusion, carton noir) compris. Corrections de poule après tirage du tableau comprises. Pas encore journalisés (ADR-0005) : épreuves par équipes, tableaux séparés.',
     input: z.object({ competitionId: CompetitionId, matchId: Id }),
     output: z.array(JournalEventSchema),
-    permission: 'competition:read',
+    permissions: ['competition:read'],
     mcp: { name: 'get_match_history', title: 'Historique des scores d’un match' },
   }),
 
@@ -1444,7 +1446,7 @@ export const contract = {
       /** journal:appended : nouvelle révision du journal (#1980) */
       revision: z.number().optional(),
     }),
-    permission: 'competition:read',
+    permissions: ['competition:read'],
   }),
   // Avancement des épreuves sur la carte d'accueil (docs/adr/0062, #2533)
   ...progressOperations,

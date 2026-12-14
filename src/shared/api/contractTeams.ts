@@ -192,7 +192,7 @@ export const teamSetupOperations = {
       commandId: CommandId,
     }),
     output: z.object({ dryRun: z.boolean(), team: TeamSchema.nullable(), revision: Revision }),
-    permission: 'fencers:write',
+    permissions: ['fencers:create'],
     mcp: { name: 'register_team', title: 'Inscrire une équipe' },
   }),
 
@@ -211,7 +211,7 @@ export const teamSetupOperations = {
       commandId: CommandId,
     }),
     output: z.object({ dryRun: z.boolean(), team: TeamSchema.nullable(), revision: Revision }),
-    permission: 'fencers:write',
+    permissions: ['fencers:update'],
     mcp: { name: 'update_team', title: 'Modifier une équipe' },
   }),
 
@@ -226,7 +226,7 @@ export const teamSetupOperations = {
       commandId: CommandId,
     }),
     output: z.object({ dryRun: z.boolean(), teamId: z.string(), revision: Revision }),
-    permission: 'fencers:write',
+    permissions: ['fencers:delete'],
     mcp: { name: 'unregister_team', title: 'Supprimer une équipe', destructive: true },
   }),
 
@@ -250,7 +250,7 @@ export const teamSetupOperations = {
       fencerId: z.string(),
       revision: Revision,
     }),
-    permission: 'fencers:write',
+    permissions: ['fencers:update'],
     mcp: {
       name: 'assign_team_fencer',
       title: 'Placer un tireur dans une équipe',
@@ -275,7 +275,7 @@ export const teamSetupOperations = {
       fencerId: z.string(),
       revision: Revision,
     }),
-    permission: 'fencers:write',
+    permissions: ['fencers:update'],
     mcp: { name: 'unassign_team_fencer', title: 'Retirer un tireur d’une équipe' },
   }),
 
@@ -311,7 +311,7 @@ export const teamSetupOperations = {
       relayCount: z.number().int(),
       revision: Revision,
     }),
-    permission: 'structure:write',
+    permissions: ['pools:draw'],
     mcp: {
       name: 'generate_team_pools',
       title: 'Tirer les poules d’équipes',
@@ -363,7 +363,7 @@ export const teamRelayOperations = {
       draw: TableauDrawSummary,
       revision: Revision,
     }),
-    permission: 'structure:write',
+    permissions: ['tableau:generate'],
     mcp: {
       name: 'generate_team_tableau',
       title: 'Tirer le tableau d’équipes',
@@ -403,7 +403,7 @@ export const teamRelayOperations = {
       scheduledMatchIds: z.array(z.string()),
       revision: Revision,
     }),
-    permission: 'score:write',
+    permissions: ['score:write_team'],
     mcp: { name: 'record_relay_score', title: 'Saisir le score d’un relais' },
   }),
 
@@ -430,7 +430,7 @@ export const teamRelayOperations = {
       removedMatchIds: z.array(z.string()),
       revision: Revision,
     }),
-    permission: 'score:write',
+    permissions: ['score:write_team'],
     mcp: { name: 'reopen_relay', title: 'Rouvrir le dernier relais', destructive: true },
   }),
 
@@ -469,7 +469,7 @@ export const teamRelayOperations = {
       final: z.boolean().optional(),
       revision: Revision,
     }),
-    permission: 'score:write',
+    permissions: ['score:write_team'],
     mcp: { name: 'substitute_team_fencer', title: 'Faire entrer le remplaçant' },
   }),
 };

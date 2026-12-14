@@ -1,3 +1,4 @@
+import { operationPermissions } from '../../../shared/api/contractDef';
 /**
  * Signatures des feuilles (#2159), base SQLite réelle : règles de la feuille de poule (tireur
  * de la poule, matchs terminés, verrou) et réserve de la feuille de match au tableau.
@@ -236,9 +237,9 @@ d('resetPoolSignatures : journal, avis, verrou, droit (ADR-0072)', () => {
 
   it('droit : gestion de l’épreuve (competition:write), pas le score', async () => {
     const { reportOperations } = await import('../../../shared/api/contractReports');
-    expect((reportOperations.resetPoolSignatures as { permission?: string }).permission).toBe(
-      'competition:write'
-    );
+    expect(operationPermissions(reportOperations.resetPoolSignatures as never)).toEqual([
+      'pools:close',
+    ]);
   });
 
   it('tableau tiré : refus bracket_exists, signatures conservées', async () => {

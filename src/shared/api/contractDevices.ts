@@ -77,28 +77,28 @@ export const devicesOperations = {
       'Déclare l’appareil de piste (Cyrano : adresse, port, version ; OPP2 : identifiant MQTT ; mode, arène) d’une piste de la salle, ou le retire (`device: null`). Piste absente : créée. Toutes les épreuves et journées de la salle le reprennent. Salle inconnue : venue_not_found.',
     input: z.strictObject({ venueId: VenueId, strip: Strip, device: StripDeviceSchema.nullable() }),
     output: z.custom<Venue>(),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   listStripDevices: query({
     description:
       'Pistes de la salle et leur appareil (null : saisie manuelle). Salle inconnue : venue_not_found.',
     input: z.strictObject({ venueId: VenueId }),
     output: z.custom<StripDeviceEntry[]>(),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   getCompetitionStripDevices: query({
     description:
       'Appareils effectifs d’une épreuve : salle résolue (la sienne, sinon celle de sa journée, sinon la salle par défaut), appareils de ses pistes, pistes passées en manuel par l’épreuve (`settings.manualStrips`).',
     input: z.strictObject({ competitionId: CompetitionId }),
     output: z.custom<CompetitionStripDevices>(),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   setCompetitionVenue: command({
     description:
       'Choisit la salle d’une épreuve (docs/adr/0019, décision 2) ; null : celle de sa journée, sinon la salle par défaut. Les pilotes rechargent les appareils. Renvoie les appareils effectifs.',
     input: z.strictObject({ competitionId: CompetitionId, venueId: VenueId.nullable() }),
     output: z.custom<CompetitionStripDevices>(),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
 
   // ── Pilote Cyrano (UDP) ──
@@ -112,27 +112,27 @@ export const devicesOperations = {
       competitionId: CompetitionId.optional(),
     }),
     output: StartedPort,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   stopCyranoServer: command({
     description: 'Arrête le serveur Cyrano (sans effet s’il est arrêté).',
     input: z.strictObject({}),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   getCyranoStatus: query({
     description:
       'Serveur Cyrano : en marche, port, pistes chargées avec leur liaison, protocole détecté et alerte BAD MATCH.',
     input: z.strictObject({}),
     output: z.custom<CyranoStatus>(),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   listCyranoLog: query({
     description:
       'Journal des trames Cyrano reçues et envoyées (les plus récentes en dernier). `limit` : les N dernières seulement (affichage) ; sans limite : tout le journal gardé (export).',
     input: z.strictObject({ limit: z.number().int().positive().optional() }),
     output: z.custom<CyranoFrameLog[]>(),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
 
   // ── Pilote OPP2 (broker MQTT intégré) ──
@@ -141,20 +141,20 @@ export const devicesOperations = {
       'Démarre le broker MQTT intégré et le pilote OPP2 (port 1883 par défaut) ; charge les appareils OPP2 des salles des épreuves suivies. Déjà démarré : renvoie son port. Refus : device_refused.',
     input: z.strictObject({ port: Port.optional(), competitionId: CompetitionId.optional() }),
     output: StartedPort,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   stopOpp2Broker: command({
     description: 'Arrête le pilote OPP2 et le broker MQTT intégré (sans effet s’il est arrêté).',
     input: z.strictObject({}),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   getOpp2Status: query({
     description:
       'Broker OPP2 : en marche, port, clients MQTT, pistes vues mais non déclarées, pistes chargées et leur liaison.',
     input: z.strictObject({}),
     output: z.custom<Opp2Status>(),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
 
   // ── Commun aux pilotes ──
@@ -163,7 +163,7 @@ export const devicesOperations = {
       'Épreuve suivie par chaque piste du pilote (identifiant de compétition, null : aucune) : celle dont la tablette occupe l’arène.',
     input: z.strictObject({}),
     output: z.custom<Record<string, string | null>>(),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   setStripDeviceOptions: command({
     description:
@@ -174,7 +174,7 @@ export const devicesOperations = {
       international: z.boolean().optional(),
     }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   runStripDeviceAction: command({
     description:
@@ -184,7 +184,7 @@ export const devicesOperations = {
       action: z.enum(['ack', 'next', 'prev', 'resync']),
     }),
     output: z.custom<{ done: boolean }>(),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
 
   // ── Pilotage de la salle hors compétition (#2117) ──
@@ -193,7 +193,7 @@ export const devicesOperations = {
       'Grille du pilotage de la salle : pour chaque piste, protocole, liaison (null : pilote arrêté), alerte BAD MATCH (null : aucune), épreuve en cours qui l’occupe, dernier affichage libre envoyé et son accusé (pending, acked, refused, mismatch avec les champs différents, no_response). Charge les appareils de la salle dans les pilotes. Salle inconnue : venue_not_found.',
     input: z.strictObject({ venueId: VenueId }),
     output: z.custom<VenueStripControl>(),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   sendStripDisplay: command({
     description:
@@ -207,14 +207,14 @@ export const devicesOperations = {
       clear: z.boolean().optional(),
     }),
     output: z.custom<StripSendResult[]>(),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   onStripControlChanged: subscription({
     description:
       'Avis du pilotage de la salle : accusé d’un affichage libre ou liaison d’un appareil changés (identifiants seulement). L’écran relit listVenueStripControl.',
     input: z.strictObject({}),
     output: z.custom<StripControlChange>(),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   setStripDevices: command({
     description:
@@ -224,14 +224,14 @@ export const devicesOperations = {
       devices: z.array(StripDeclarationSchema).min(1).max(MAX_VENUE_STRIPS),
     }),
     output: z.custom<Venue>(),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   getStripDevicesFile: query({
     description:
       'Fichier JSON des appareils de la salle (format bellepoule-strip-devices, version 1), à enregistrer par l’écran ; n’écrit rien. Salle inconnue : venue_not_found.',
     input: z.strictObject({ venueId: VenueId }),
     output: z.custom<{ content: string; fileName: string }>(),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   importStripDevices: command({
     description:
@@ -242,6 +242,6 @@ export const devicesOperations = {
       dryRun: z.boolean().optional(),
     }),
     output: z.custom<StripDevicesImportReport>(),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
 };

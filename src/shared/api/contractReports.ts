@@ -7,7 +7,15 @@
  */
 import { z } from 'zod';
 import type { Score } from '../types';
-import { command, CompetitionId, ExpectedRevision, FencerSchema, Id, query } from './contractDef';
+import {
+  CompetitionId,
+  ExpectedRevision,
+  FencerSchema,
+  GROUPE_SAISIE,
+  Id,
+  command,
+  query,
+} from './contractDef';
 
 const ScorePart = z.custom<Partial<Score>>().nullable();
 
@@ -54,7 +62,7 @@ export const reportOperations = {
       'Historique des scores d’une épreuve : ancien et nouveau score, auteur, arbitre, motif de correction, adresse de la tablette (retirée sur le réseau).',
     input: z.object({ competitionId: CompetitionId }),
     output: z.array(ScoreAuditSchema),
-    permission: 'competition:read',
+    permissions: ['competition:read'],
     mcp: { name: 'list_score_audit', title: 'Historique des scores d’une épreuve' },
   }),
 
@@ -63,7 +71,7 @@ export const reportOperations = {
       'Commentaires des formateurs sur les arbitres d’une épreuve (espace formateurs), du plus ancien au plus récent.',
     input: z.object({ competitionId: CompetitionId, refereeId: Id.optional() }),
     output: z.array(RefereeCommentSchema),
-    permission: 'competition:read',
+    permissions: ['competition:read'],
     mcp: { name: 'list_referee_comments', title: 'Commentaires des formateurs sur les arbitres' },
   }),
 
@@ -78,7 +86,7 @@ export const reportOperations = {
       matchLabel: z.string().max(200).nullable().optional(),
     }),
     output: RefereeCommentSchema,
-    permission: 'referees:write',
+    permissions: ['referees:write'],
     mcp: { name: 'add_referee_comment', title: 'Commenter un arbitre (formateur)' },
   }),
 
@@ -98,7 +106,7 @@ export const reportOperations = {
       total: z.number().int(),
       locked: z.boolean(),
     }),
-    permission: 'score:write',
+    permissions: [GROUPE_SAISIE],
   }),
 
   resetPoolSignatures: command({
@@ -110,7 +118,7 @@ export const reportOperations = {
       expectedRevision: ExpectedRevision,
     }),
     output: z.object({ poolId: z.string(), cleared: z.number().int() }),
-    permission: 'competition:write',
+    permissions: ['pools:close'],
   }),
 
   signMatchSheet: command({
@@ -123,7 +131,7 @@ export const reportOperations = {
       signatureData: SignatureImage,
     }),
     output: z.object({ matchId: z.string(), fencerId: z.string() }),
-    permission: 'score:write',
+    permissions: [GROUPE_SAISIE],
   }),
 
   getTableauSignatures: query({
@@ -133,7 +141,7 @@ export const reportOperations = {
     output: z.array(
       z.object({ matchId: z.string(), fencerId: z.string(), signatureData: z.string() })
     ),
-    permission: 'competition:read',
+    permissions: ['competition:read'],
   }),
 
   getCompetitionStats: query({
@@ -154,7 +162,7 @@ export const reportOperations = {
         })
       ),
     }),
-    permission: 'competition:read',
+    permissions: ['competition:read'],
     mcp: { name: 'get_competition_stats', title: 'Chiffres de l’épreuve' },
   }),
 };

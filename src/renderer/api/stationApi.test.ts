@@ -1,3 +1,4 @@
+import { operationPermissions } from '../../shared/api/contractDef';
 /**
  * Poste (#1981 lot 2, docs/adr/0022) : chaque appel de l'écran donne une entrée que le schéma
  * zod de l'opération du contrat accepte (nom d'opération connu, entrée nommée valide).
@@ -228,7 +229,7 @@ describe('createStationApi : entrées du contrat', () => {
     // (ClientConnection.test.tsx, docs/adr/0029)
     const declared = (Object.keys(contract) as OperationName[]).filter(
       n =>
-        contract[n].permission === 'station:admin' &&
+        operationPermissions(contract[n]).every(p => p === 'station:admin') &&
         !(n in fileOperations) &&
         !(n in publicationOperations) &&
         !(n in stationAccountOperations) &&

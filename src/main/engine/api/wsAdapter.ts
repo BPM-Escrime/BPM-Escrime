@@ -10,9 +10,15 @@
  */
 import type { Namespace, Socket } from 'socket.io';
 import { contract, type Permission } from '../../../shared/api/contract';
-import { STATION_PERMISSIONS } from '../../../shared/api/contractDef';
+import { isStationOperation, operationPermissions } from '../../../shared/api/contractDef';
 import { clientOperations } from '../../../shared/api/contractClient';
-import { decideAccess, type StationAccount } from '../../../shared/domain/stations/roles';
+import {
+  canManageLeases,
+  decideGrantAccess,
+  effectiveAccount,
+  type StationAccount,
+} from '../../../shared/domain/stations/roles';
+import { isLeasedPermission } from '../../../shared/domain/stations/permissions';
 import {
   ApiError,
   WS_API_EVENTS,
@@ -26,11 +32,6 @@ import { isOperation, subscribe, toApiError } from './engine';
 export { WS_API_EVENTS, WS_API_NAMESPACE };
 
 /** Droits servis à un socket sans compte (Vue DT, docs/adr/0020) */
-export const WS_READ_PERMISSIONS: ReadonlySet<Permission> = new Set<Permission>([
-  'competition:read',
-  'cards:read',
-]);
-
 /**
  * Fonctions du poste refusées sur le réseau, même au rôle `admin` d'un poste en `--server`
  * (ADR-0060) : dossiers et chemins (ADR-0030), réglage du serveur du poste, poste client.
@@ -111,7 +112,7 @@ export function wsRefusal(
 ): ApiError | null {
   if (!isOperation(name)) return null;
   const def = contract[name];
-  if (def.kind === 'command' || !WS_READ_PERMISSIONS.has(def.permission)) {
+  if (def.kind === 'command' || !isWsReadOperation(def)) {
     return new ApiError('permission_denied', `« ${name} » n'est pas servi sur le réseau`);
   }
   // L'opération doit porter l'épreuve dans son schéma : sinon (ex. getMatchCards par matchId),
@@ -141,7 +142,7 @@ export function wsAccountRefusal(
   const def = contract[name];
   // Fonctions du poste : au seul rôle admin d'un poste en --server (ADR-0060), sauf les refus
   // constants (chemins, poste client, réglage du serveur du poste)
-  const stationOnly = STATION_PERMISSIONS.has(def.permission);
+  const stationOnly = isStationOperation(def);
   const allowedHere = serverMode && account.role === 'admin';
   if (
     STATION_NETWORK_REFUSED.has(name) ||
@@ -158,22 +159,37 @@ export function wsAccountRefusal(
       : undefined;
   // Lecture sans épreuve (liste, avis de toutes les épreuves, #2720) : portée station, toutes
   // les épreuves se lisent (ADR-0029) ; une commande désigne toujours son épreuve
-  const readAll =
-    raw === undefined && def.kind !== 'command' && WS_READ_PERMISSIONS.has(def.permission);
+  const readAll = raw === undefined && def.kind !== 'command' && isWsReadOperation(def);
   if (shape && 'competitionId' in shape && typeof raw !== 'string' && !readAll) {
     return new ApiError('permission_denied', 'Épreuve non désignée');
   }
-  const decision = decideAccess(account, {
-    right: def.permission,
-    ...(typeof raw === 'string' ? { competitionId: raw } : {}),
+  const target = typeof raw === 'string' ? { competitionId: raw } : undefined;
+  const leased = operationPermissions(def).some(isLeasedPermission);
+  // Orchestration hors épreuve (création, épreuves du poste) : DT général ou admin (ADR-0029)
+  if (leased && target === undefined && !canManageLeases(account)) {
+    return new ApiError('permission_denied', `« ${name} » refusé pour ce compte`);
+  }
+  const decision = decideGrantAccess(effectiveAccount(account), {
+    permissions: def.permissions,
+    ...(target ? { target } : {}),
     stationId: sessionId,
+    leased,
     lease: null,
   });
   if (decision.ok) return null;
-  return decision.code === 'lease_required'
-    ? new ApiError('lease_required', 'Seul le poste serveur orchestre cette épreuve')
-    : new ApiError('permission_denied', `« ${name} » refusé pour ce compte`);
+  if (decision.code === 'lease_required') {
+    return new ApiError('lease_required', 'Seul le poste serveur orchestre cette épreuve');
+  }
+  return new ApiError(decision.code, `« ${name} » refusé pour ce compte`);
 }
+
+/** Opération de lecture servie sans compte ou à un compte (épreuves, cartons) */
+export const WS_READ_PERMISSIONS: ReadonlySet<Permission> = new Set<Permission>([
+  'competition:read',
+  'cards:read',
+]);
+const isWsReadOperation = (def: Parameters<typeof operationPermissions>[0]): boolean =>
+  operationPermissions(def).every(p => WS_READ_PERMISSIONS.has(p));
 
 const fail = (e: unknown): ApiEnvelope<never> => ({ ok: false, error: toApiError(e).toJSON() });
 

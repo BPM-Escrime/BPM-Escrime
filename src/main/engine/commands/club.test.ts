@@ -1,3 +1,4 @@
+import { operationPermissions } from '../../../shared/api/contractDef';
 /**
  * Mode Club par le contrat (#1981 lot 2, docs/adr/0022) : opérations sur une base SQLite réelle,
  * même chemin que l'écran (invoke), refus des dépôts rendus en « club_refused ».
@@ -494,7 +495,7 @@ d('Mode Club : tablettes, synchro et sauvegardes (port du poste)', () => {
 
 describe('Mode Club : jamais sur le réseau (docs/adr/0022)', () => {
   const clubOps = (Object.keys(contract) as OperationName[]).filter(n =>
-    contract[n].permission.startsWith('club:')
+    operationPermissions(contract[n]).every(p => p.startsWith('club:'))
   );
 
   it('le contrat déclare les opérations du club', () => {

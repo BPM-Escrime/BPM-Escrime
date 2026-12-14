@@ -4,7 +4,14 @@
  * Licensed under GPL-3.0
  */
 import { z } from 'zod';
-import { command, CommandId, CompetitionId, DryRun, query } from './contractDef';
+import {
+  CommandId,
+  CompetitionId,
+  DryRun,
+  GROUPE_COMPETITION,
+  command,
+  query,
+} from './contractDef';
 
 export const dtViewOperations = {
   configureDtView: command({
@@ -19,7 +26,7 @@ export const dtViewOperations = {
       commandId: CommandId,
     }),
     output: z.object({ dryRun: z.boolean(), enabled: z.boolean(), configured: z.boolean() }),
-    permission: 'competition:write',
+    permissions: [GROUPE_COMPETITION],
   }),
 
   getDtViewStatus: query({
@@ -27,6 +34,6 @@ export const dtViewOperations = {
       'État de l’espace « Vue DT » de l’épreuve : saisie distante démarrée, espace ouvert, mot de passe défini (docs/adr/0020).',
     input: z.object({ competitionId: CompetitionId }),
     output: z.object({ running: z.boolean(), enabled: z.boolean(), configured: z.boolean() }),
-    permission: 'competition:read',
+    permissions: ['competition:read'],
   }),
 };

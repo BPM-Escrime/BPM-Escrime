@@ -6,13 +6,14 @@
  */
 import { z } from 'zod';
 import {
-  command,
   CommandId,
   CompetitionId,
   DryRun,
   ExpectedRevision,
-  query,
+  GROUPE_COMPETITION,
   Revision,
+  command,
+  query,
 } from './contractDef';
 import { PrintedDocumentKindSchema, PrintOutputSchema } from './events';
 
@@ -43,14 +44,14 @@ export const printOperations = {
     }),
     output: z.object({ dryRun: z.boolean(), recorded: z.number().int(), revision: Revision }),
     // Ne change pas la structure : pas dans la liste fermée structure:write (ADR-0029)
-    permission: 'competition:write',
+    permissions: [GROUPE_COMPETITION],
   }),
   listPrints: query({
     description:
       'Impressions enregistrées d’une épreuve (docs/adr/0064) : pour chaque document (feuille de poule, feuille de match, arbre) et chaque empreinte, la dernière impression et le dernier export PDF, avec heure, auteur et source. Une empreinte différente de celle du document courant signale un document modifié depuis l’impression.',
     input: z.object({ competitionId: CompetitionId }),
     output: z.object({ prints: z.array(PrintRecordSchema) }),
-    permission: 'competition:read',
+    permissions: ['competition:read'],
     mcp: { name: 'list_prints', title: 'Impressions de l’épreuve' },
   }),
 };

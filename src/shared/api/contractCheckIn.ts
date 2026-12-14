@@ -39,7 +39,7 @@ export const checkInOperations = {
       unknown: z.array(z.union([z.string(), z.number()])),
       revision: Revision,
     }),
-    permission: 'checkin:write',
+    permissions: ['checkin:write'],
     mcp: { name: 'check_in', title: 'Pointer des tireurs', idempotent: true },
   }),
 
@@ -65,7 +65,7 @@ export const checkInOperations = {
       alreadyPresent: z.boolean(),
       revision: Revision,
     }),
-    permission: 'checkin:write',
+    permissions: ['checkin:write'],
     mcp: {
       name: 'check_in_by_member_card',
       title: 'Pointer un tireur par sa carte de membre',
@@ -82,7 +82,7 @@ export const checkInOperations = {
       firstName: z.string().trim().max(100).optional(),
     }),
     output: z.array(FencerSchema),
-    permission: 'competition:read',
+    permissions: ['competition:read'],
     mcp: { name: 'list_check_in_candidates', title: 'Tireurs à pointer, par nom' },
   }),
 };

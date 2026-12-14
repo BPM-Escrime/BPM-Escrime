@@ -57,7 +57,7 @@ export const formulaOperations = {
         z.object({ field: z.string(), expected: z.unknown(), actual: z.unknown() })
       ),
     }),
-    permission: 'competition:read',
+    permissions: ['competition:read'],
     mcp: { name: 'get_competition_formula', title: 'Lire la formule d’une épreuve' },
   }),
 
@@ -77,7 +77,7 @@ export const formulaOperations = {
       changed: z.array(z.string()),
       revision: Revision,
     }),
-    permission: 'competition:write',
+    permissions: ['formula:edit'],
     mcp: { name: 'apply_formula_template', title: 'Appliquer un modèle de formule' },
   }),
 
@@ -118,7 +118,7 @@ export const formulaOperations = {
       changed: z.array(z.string()),
       revision: Revision,
     }),
-    permission: 'competition:write',
+    permissions: ['formula:edit'],
     mcp: { name: 'update_competition_formula', title: 'Modifier la formule d’une épreuve' },
   }),
 
@@ -138,7 +138,7 @@ export const formulaOperations = {
       eliminated: z.number().int(),
       revision: Revision,
     }),
-    permission: 'structure:write',
+    permissions: ['tableau:close_round'],
     mcp: { name: 'close_tableau_stage', title: 'Clore le tableau arrêté', destructive: true },
   }),
 };

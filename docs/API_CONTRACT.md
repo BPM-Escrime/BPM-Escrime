@@ -184,6 +184,7 @@ journalisée). Données jointes : `revision_conflict` → `{ revision, missing }
 | `publication_failed` | rule | Publication des résultats impossible : serveur ou réseau (message pour l’opérateur) |
 | `station_refused` | rule | Réglages du poste, salles, journée, RGPD ou agent : demande refusée (message pour l’opérateur) |
 | `permission_denied` | permission | Droit manquant pour cette opération |
+| `scope_denied` | permission | Droit accordé sur une autre épreuve, piste ou arène : opération refusée |
 | `certificate_mismatch` | permission | Poste client : certificat du serveur différent de l’empreinte retenue, connexion refusée |
 | `invalid_credentials` | permission | Identifiant ou mot de passe incorrect (connexion d’un compte du multi-poste) |
 | `password_change_required` | permission | Mot de passe par défaut : il faut le changer avant la première connexion (mode serveur) |

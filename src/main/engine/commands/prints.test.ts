@@ -1,3 +1,4 @@
+import { operationPermissions } from '../../../shared/api/contractDef';
 /**
  * Suivi des impressions par le moteur (docs/adr/0064, #2603) sur une base SQLite réelle :
  * recordPrint (journal DocumentPrinted, identifiants et empreintes), listPrints (dernière
@@ -185,8 +186,8 @@ d('recordPrint / listPrints (docs/adr/0064)', () => {
   });
 
   it('droits : recordPrint en competition:write, listPrints en lecture, seul listPrints exposé au MCP', () => {
-    expect(contract.recordPrint.permission).toBe('competition:write');
-    expect(contract.listPrints.permission).toBe('competition:read');
+    expect(contract.recordPrint.permissions).toEqual([expect.any(Array)]);
+    expect(operationPermissions(contract.listPrints)).toEqual(['competition:read']);
     const read = CONTRACT_MCP_TOOLS.read.map(t => t.name);
     const write = CONTRACT_MCP_TOOLS.write.map(t => t.name);
     expect(read).toContain('list_prints');

@@ -5,7 +5,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { contract } from './contract';
-import { STATION_PERMISSIONS } from './contractDef';
+import { operationPermissions, STATION_PERMISSIONS } from './contractDef';
+import { PERMISSION_IDS } from '../domain/stations/permissions';
 
 const CAMEL = /^[a-z][a-zA-Z0-9]*$/;
 const SNAKE = /^[a-z][a-z0-9]*(_[a-z0-9]+)*$/;
@@ -21,7 +22,7 @@ const ops = Object.entries(contract) as [
   string,
   {
     kind: 'command' | 'query' | 'subscription';
-    permission: string;
+    permissions: readonly (string | readonly string[])[];
     input: { shape?: Record<string, unknown> };
     mcp?: { name: string };
   },
@@ -71,20 +72,44 @@ describe('nommage du contrat (ADR-0008)', () => {
   });
 });
 
-/** Droits du multi-poste (docs/adr/0029) : saisie, pointage et structure découpés */
-describe('droits du contrat (ADR-0029)', () => {
-  const byRight = (right: string) =>
+/** Droits du multi-poste (docs/adr/0054 § 1 et § 5) : saisie, pointage et structure */
+describe('droits du contrat (ADR-0054)', () => {
+  const SCORE = [
+    'score:write_pool',
+    'score:write_tableau',
+    'score:write_team',
+    'score:write_sabre_laser',
+  ];
+  const STRUCTURE = [
+    'pools:draw',
+    'pools:edit_order',
+    'pools:close',
+    'tableau:generate',
+    'tableau:edit_seeding',
+    'tableau:close_round',
+    'tableau:clear',
+    'ranking:adjust',
+  ];
+  /** Opérations dont toutes les permissions (groupes OU compris) sont dans l'ensemble */
+  const onlyIn = (set: readonly string[]) =>
     ops
-      .filter(([, d]) => d.permission === right)
+      .filter(([, d]) => operationPermissions(d as never).every(p => set.includes(p)))
       .map(([n]) => n)
       .sort();
 
-  it('pointage : checkin:write', () => {
-    expect(byRight('checkin:write')).toEqual(['checkIn', 'checkInByMemberCard']);
+  it('toute permission déclarée existe dans le catalogue, et aucune liste n’est vide', () => {
+    for (const [, d] of ops) {
+      expect(d.permissions.length).toBeGreaterThan(0);
+      for (const p of operationPermissions(d as never)) expect(PERMISSION_IDS).toContain(p);
+    }
   });
 
-  it('structure de l’épreuve : structure:write, classée consciemment', () => {
-    expect(byRight('structure:write')).toEqual(
+  it('pointage : checkin:write', () => {
+    expect(onlyIn(['checkin:write'])).toEqual(['checkIn', 'checkInByMemberCard']);
+  });
+
+  it('structure de l’épreuve (pools:*, tableau:*, ranking:adjust), classée consciemment', () => {
+    expect(onlyIn(STRUCTURE)).toEqual(
       [
         'addPoolFencer',
         'adjustRanking',
@@ -100,12 +125,13 @@ describe('droits du contrat (ADR-0029)', () => {
         'launchPoolWave',
         'rebuildCompetitionState',
         'skipPools',
+        'resetPoolSignatures',
       ].sort()
     );
   });
 
-  it('score:write ne garde que la saisie de la piste', () => {
-    expect(byRight('score:write')).toEqual(
+  it('saisie des scores : groupe OU des score:write_*, team pour les relais', () => {
+    expect(onlyIn(SCORE)).toEqual(
       [
         'recordScore',
         'clearScore',
@@ -128,7 +154,11 @@ describe('droits du contrat (ADR-0029)', () => {
 
   it('saisie, pointage et structure visent toujours une épreuve (competitionId)', () => {
     const bad = ops
-      .filter(([, d]) => ['score:write', 'checkin:write', 'structure:write'].includes(d.permission))
+      .filter(([, d]) =>
+        operationPermissions(d as never).every(p =>
+          [...SCORE, 'checkin:write', ...STRUCTURE].includes(p)
+        )
+      )
       .filter(([, d]) => !hasCompetitionId(d))
       .map(([n]) => n);
     expect(bad).toEqual([]);
@@ -136,7 +166,7 @@ describe('droits du contrat (ADR-0029)', () => {
 
   it('droit d’épreuve sans competitionId : lecture, ou commande de la journée', () => {
     const bad = ops
-      .filter(([, d]) => !STATION_PERMISSIONS.has(d.permission as never))
+      .filter(([, d]) => !operationPermissions(d as never).every(p => STATION_PERMISSIONS.has(p)))
       .filter(([, d]) => d.kind === 'command' && !hasCompetitionId(d))
       .map(([n]) => n)
       .sort();
@@ -145,6 +175,6 @@ describe('droits du contrat (ADR-0029)', () => {
 
   it('une seule liste de droits du poste, celle des rôles', async () => {
     const { STATION_RIGHTS } = await import('../domain/stations/roles');
-    expect(STATION_PERMISSIONS).toBe(STATION_RIGHTS);
+    expect([...STATION_PERMISSIONS].sort()).toEqual([...STATION_RIGHTS].sort());
   });
 });

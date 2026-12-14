@@ -6,16 +6,68 @@
  */
 import { z } from 'zod';
 import { FENCER_CATEGORIES } from '../domain/fencers/fencerCategory';
-import { STATION_RIGHTS, type AccessRight } from '../domain/stations/roles';
+import type { PermissionId, PermissionRequirement } from '../domain/stations/permissions';
 
-/** Droits d'une opération : une seule liste, celle des rôles du multi-poste (docs/adr/0029) */
-export type Permission = AccessRight;
+/** Permission du catalogue (docs/adr/0054 § 1) */
+export type Permission = PermissionId;
+export type { PermissionRequirement };
+
+/**
+ * Permissions requises d'une opération (docs/adr/0054 § 5) : une liste, combinée par ET ; un
+ * élément en tableau est un groupe OU (au moins une de ses permissions suffit).
+ */
+export function operationPermissions(def: {
+  permissions: readonly PermissionRequirement[];
+}): Permission[] {
+  return def.permissions.flatMap(r => (Array.isArray(r) ? [...r] : [r as Permission]));
+}
 
 /**
  * Droits des fonctions du poste (docs/adr/0022) : jamais servis sur le réseau, jamais journalisés
  * (ce ne sont pas des faits de l'épreuve), hors de la transaction du journal (runCommand).
  */
-export const STATION_PERMISSIONS: ReadonlySet<Permission> = STATION_RIGHTS;
+export const STATION_PERMISSIONS: ReadonlySet<Permission> = new Set<Permission>([
+  'club:read',
+  'club:write',
+  'station:admin',
+  'remote:admin',
+]);
+
+/** Opération d'une fonction du poste : toutes ses permissions sont des fonctions du poste */
+export function isStationOperation(def: {
+  permissions: readonly PermissionRequirement[];
+}): boolean {
+  return operationPermissions(def).every(p => STATION_PERMISSIONS.has(p));
+}
+
+/** Groupes OU réutilisés par le contrat (ADR-0054 § 1 et § 5) */
+export const GROUPE_SAISIE: readonly PermissionId[] = [
+  'score:write_pool',
+  'score:write_tableau',
+  'score:write_sabre_laser',
+];
+export const GROUPE_COMPETITION: readonly PermissionId[] = [
+  'competition:create',
+  'competition:rename',
+  'competition:delete',
+  'formula:edit',
+  'pools:draw',
+  'pools:edit_order',
+  'pools:close',
+  'tableau:generate',
+  'tableau:edit_seeding',
+  'tableau:close_round',
+];
+export const GROUPE_STRUCTURE: readonly PermissionId[] = [
+  'pools:draw',
+  'pools:edit_order',
+  'pools:close',
+  'tableau:generate',
+  'tableau:edit_seeding',
+  'tableau:close_round',
+  'tableau:clear',
+  'ranking:adjust',
+];
 
 export type OperationKind = 'command' | 'query' | 'subscription';
 
@@ -37,7 +89,7 @@ export interface OperationDef<
   description: string;
   input: I;
   output: O;
-  permission: Permission;
+  permissions: readonly PermissionRequirement[];
   mcp?: McpExposure;
 }
 

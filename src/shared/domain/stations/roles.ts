@@ -8,8 +8,10 @@ import { holdsLease, type CompetitionLease } from './lease';
 import {
   acceptsScope,
   PERMISSION_IDS,
+  permissionRisk,
   scopeCovers,
   scopeWithin,
+  type PermissionRequirement,
   type PermissionId,
   type Scope,
   type ScopeTarget,
@@ -260,8 +262,8 @@ export interface EffectiveAccount {
 }
 
 export interface GrantRequest {
-  /** Permissions requises, combinées par ET (ADR-0054 § 5) */
-  permissions: readonly PermissionId[];
+  /** Permissions requises, combinées par ET ; un élément en tableau est un groupe OU */
+  permissions: readonly PermissionRequirement[];
   /** Cible, absente pour une opération du poste */
   target?: ScopeTarget;
   /** Poste appelant */
@@ -275,28 +277,68 @@ export type GrantDecisionCode = 'permission_denied' | 'scope_denied' | 'lease_re
 
 export type GrantDecision = { ok: true } | { ok: false; code: GrantDecisionCode };
 
+/** Décision pour une seule permission : null si accordée, sinon le code de refus */
+function decidePermission(
+  account: EffectiveAccount,
+  permission: PermissionId,
+  target: ScopeTarget | undefined
+): GrantDecisionCode | null {
+  const withdrawn = account.withdrawals.some(
+    w => w.permission === permission && scopeCovers(w.scope, target)
+  );
+  if (withdrawn) return 'permission_denied';
+  const granted = account.grants.filter(g => g.permission === permission);
+  if (granted.length === 0) return 'permission_denied';
+  return granted.some(g => scopeCovers(g.scope, target)) ? null : 'scope_denied';
+}
+
 /**
- * Décision par permissions et portées (ADR-0054 § 5). Ordre : retrait couvrant la cible ;
- * pour chaque permission, une attribution sur une portée qui couvre la cible
- * (`scope_denied` si le droit existe ailleurs seulement) ; puis bail pour l'orchestration.
+ * Décision par permissions et portées (ADR-0054 § 5). Ordre : pour chaque exigence de la liste
+ * (ET), une permission accordée sur une portée qui couvre la cible (un groupe OU suffit d'une
+ * de ses permissions) ; `scope_denied` si le droit existe ailleurs seulement ; puis bail pour
+ * l'orchestration.
  */
 export function decideGrantAccess(account: EffectiveAccount, req: GrantRequest): GrantDecision {
-  for (const permission of req.permissions) {
-    const withdrawn = account.withdrawals.some(
-      w => w.permission === permission && scopeCovers(w.scope, req.target)
-    );
-    if (withdrawn) return { ok: false, code: 'permission_denied' };
-
-    const granted = account.grants.filter(g => g.permission === permission);
-    if (granted.length === 0) return { ok: false, code: 'permission_denied' };
-    if (!granted.some(g => scopeCovers(g.scope, req.target))) {
-      return { ok: false, code: 'scope_denied' };
-    }
+  for (const requirement of req.permissions) {
+    const group: readonly PermissionId[] = Array.isArray(requirement)
+      ? requirement
+      : [requirement as PermissionId];
+    const codes = group.map(p => decidePermission(account, p, req.target));
+    if (codes.includes(null)) continue;
+    return {
+      ok: false,
+      code: codes.includes('scope_denied') ? 'scope_denied' : 'permission_denied',
+    };
   }
   if (req.leased && req.target !== undefined && !holdsLease(req.lease, req.stationId)) {
     return { ok: false, code: 'lease_required' };
   }
   return { ok: true };
+}
+
+/**
+ * Permissions effectives d'un compte (ADR-0054 § 2 et § 3) : celles de son rôle système, sur ses
+ * épreuves désignées (portée `competition`), sa piste d'arbitre (`arena`) ou tout le poste. Les
+ * permissions de lecture valent partout (« lecture : toutes », ADR-0029).
+ */
+export function effectiveAccount(account: StationAccount): EffectiveAccount {
+  const scopes: Scope[] =
+    account.role === 'referee'
+      ? account.arena === undefined
+        ? []
+        : [{ type: 'arena', id: String(account.arena) }]
+      : account.competitionIds.length === 0
+        ? [{ type: 'station' }]
+        : account.competitionIds.map(id => ({ type: 'competition', id }));
+  const grants: Grant[] = [];
+  for (const permission of SYSTEM_ROLE_PERMISSIONS[account.role]) {
+    if (permissionRisk(permission) === 'read') {
+      grants.push({ permission, scope: { type: 'station' } });
+    } else {
+      for (const scope of scopes) grants.push({ permission, scope });
+    }
+  }
+  return { id: account.id, grants, withdrawals: [] };
 }
 
 /** Une attribution est-elle valide : la permission accepte le type de portée ? */

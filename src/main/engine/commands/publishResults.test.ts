@@ -9,7 +9,7 @@ import { DatabaseManager } from '../../../database';
 import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
 import { contract } from '../../../shared/api/contract';
 import { ApiError } from '../../../shared/api/client';
-import { STATION_PERMISSIONS } from '../../../shared/api/contractDef';
+import { STATION_PERMISSIONS, operationPermissions } from '../../../shared/api/contractDef';
 import { Category, Gender, Weapon, type Fencer } from '../../../shared/types';
 import { logger } from '../../../shared/services/logger';
 import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
@@ -242,8 +242,8 @@ d('publishResults : fonction du poste (docs/adr/0022)', () => {
 
   it('droit du poste, pas d’outil MCP, refusé sur le réseau, pas de journal', async () => {
     const def = contract.publishResults;
-    expect(def.permission).toBe('station:admin');
-    expect(STATION_PERMISSIONS.has(def.permission)).toBe(true);
+    expect(operationPermissions(def)).toEqual(['station:admin']);
+    expect(operationPermissions(def).every(p => STATION_PERMISSIONS.has(p))).toBe(true);
     expect((def as { mcp?: unknown }).mcp).toBeUndefined();
     expect(wsRefusal('publishResults', { competitionId }, competitionId)?.code).toBe(
       'permission_denied'

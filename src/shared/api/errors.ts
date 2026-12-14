@@ -198,6 +198,10 @@ export const ERRORS = {
 
   // ── permission ──
   permission_denied: e('permission', 'Droit manquant pour cette opération'),
+  scope_denied: e(
+    'permission',
+    'Droit accordé sur une autre épreuve, piste ou arène : opération refusée'
+  ),
   certificate_mismatch: e(
     'permission',
     'Poste client : certificat du serveur différent de l’empreinte retenue, connexion refusée'
