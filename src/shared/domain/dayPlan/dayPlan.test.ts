@@ -12,6 +12,7 @@ import {
   lateThresholdMinutes,
   nextPublishedBlocks,
   pinError,
+  roundLateMinutes,
   publishSuggested,
   publishedEvents,
   type DraftBlock,
@@ -143,17 +144,39 @@ describe('retard et bandeau', () => {
   });
 });
 
+describe('roundLateMinutes', () => {
+  it('tour : le plus grand retard de ses blocs ; poules d’une épreuve ensemble, tableau par tour', () => {
+    const b = (id: string, kind: 'pool' | 'tableau', lateMinutes: number | null) => ({
+      id,
+      competitionId: 'e',
+      kind,
+      lateMinutes,
+    });
+    const r = roundLateMinutes([
+      b('e:pool:1', 'pool', 5),
+      b('e:pool:2', 'pool', 22),
+      b('e:pool:3', 'pool', null),
+      b('e:T8', 'tableau', -3),
+      b('e:T4', 'tableau', null),
+    ]);
+    expect(r.get('e:pool')).toBe(22);
+    expect(r.get('e:T8')).toBe(-3);
+    expect(r.get('e:T4')).toBeNull();
+  });
+});
+
 describe('pinError', () => {
-  const pool = { kind: 'pool' as const, strips: [1, 2], fixed: false, matches: 28 };
+  const pool = { kind: 'pool' as const, strips: [1, 2], fixed: false };
   it('poule : autant de pistes qu’elle en a, distinctes, dans la salle', () => {
     expect(pinError(pool, [3, 4], 6)).toBeNull();
     expect(pinError(pool, [3], 6)).toBe('strips');
     expect(pinError(pool, [3, 3], 6)).toBe('strips');
     expect(pinError(pool, [6, 7], 6)).toBe('strips');
   });
-  it('tour : au plus une piste par match ; bloc commencé refusé', () => {
-    const t = { kind: 'tableau' as const, strips: [1], fixed: false, matches: 2 };
-    expect(pinError(t, [1, 2], 4)).toBeNull();
+  it('tour : autant de pistes que le bloc ; bloc commencé refusé', () => {
+    const t = { kind: 'tableau' as const, strips: [1, 2], fixed: false };
+    expect(pinError(t, [3, 4], 4)).toBeNull();
+    expect(pinError(t, [3], 4)).toBe('strips');
     expect(pinError(t, [1, 2, 3], 4)).toBe('strips');
     expect(pinError({ ...pool, fixed: true }, [3, 4], 6)).toBe('started');
   });

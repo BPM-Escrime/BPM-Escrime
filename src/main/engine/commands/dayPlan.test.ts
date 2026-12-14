@@ -8,12 +8,27 @@ import { DatabaseManager } from '../../../database';
 import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
 import { Category, FencerStatus, Gender, MatchStatus, Weapon } from '../../../shared/types';
 import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
-import type { CommandContext } from './context';
+import { CommandError, type CommandContext } from './context';
 import { invoke as invokeRaw } from '../api/engine';
 import type { OperationName, Output } from '../../../shared/api/contract';
-import { getDayTimeline } from './dayTimeline';
+import { getDayTimeline, getMatchSchedule } from './dayTimeline';
 import { readSession } from './sessionView';
 import { sessionPools, writeSession } from './sport';
+
+// Refus de assignMatches à la n-ième poule (ADR-0077 §5 : un refus annule toute la publication)
+const refuse = vi.hoisted(() => ({ at: 0, calls: 0 }));
+vi.mock('./assignments', async importOriginal => {
+  const orig = await importOriginal<typeof import('./assignments')>();
+  return {
+    ...orig,
+    assignMatches: (...args: Parameters<typeof orig.assignMatches>) => {
+      refuse.calls++;
+      if (refuse.at > 0 && refuse.calls >= refuse.at)
+        throw new CommandError('invalid_input', 'refus simulé');
+      return orig.assignMatches(...args);
+    },
+  };
+});
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
   default: (await import('../../../database/testing/nodeSqliteDatabase')).NodeSqliteDatabase,
@@ -34,6 +49,7 @@ const invoke = <N extends OperationName>(c: CommandContext, name: N, input: unkn
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(H7);
+  Object.assign(refuse, { at: 0, calls: 0 });
   db = new DatabaseManager(':memory:');
   await db.open(':memory:');
   ctx = { db, emitChange: () => {}, actor: { author: 'DT' } as never };
@@ -95,10 +111,19 @@ function drawnPools(competitionId: string) {
 
 function setup(stripCount = 4) {
   const day = db.eventDays.createDay({ name: 'Samedi', date: '2026-12-12', stripCount });
-  const comp = competition(day.id, 6);
-  drawnPools(comp.id);
-  return { day, comp, pool1: `${comp.id}:pool:1` };
+  return { day, ...addCompetition(day.id) };
 }
+
+function addCompetition(dayId: string) {
+  const comp = competition(dayId, 6);
+  drawnPools(comp.id);
+  return { comp, pool1: `${comp.id}:pool:1` };
+}
+
+const poolStrips = (competitionId: string, i = 0) => {
+  const pool = sessionPools(readSession(ctx, competitionId))[i];
+  return pool.strips?.length ? pool.strips : [pool.strip];
+};
 
 const publish = (dayId: string, expectedVersion: number, confirmMoves = false) =>
   invoke(ctx, 'publishDayPlan', { dayId, expectedVersion, confirmMoves });
@@ -230,6 +255,89 @@ d('plan publié (docs/adr/0077)', () => {
     expect(late.competitions[0].lateMinutes).toBeGreaterThanOrEqual(15);
     db.settings.updateSettings({ dayLateMinutes: 60 });
     expect(getDayTimeline(ctx, day.id, H9 + 20 * MIN).competitions[0].status).toBe('on_time');
+  });
+
+  it('sans journal (ADR-0077 §2, §5) : déplacer, libérer, publier et donner les pistes n’écrivent aucun événement', async () => {
+    const { day, comp, pool1 } = setup();
+    const start = new Date(H9).toISOString();
+    const revision = db.eventLog.getRevision(comp.id);
+    await invoke(ctx, 'pinDayPlanBlock', { dayId: day.id, blockId: pool1, strips: [4], start });
+    await invoke(ctx, 'unpinDayPlanBlock', { dayId: day.id, blockId: pool1 });
+    await invoke(ctx, 'pinDayPlanBlock', { dayId: day.id, blockId: pool1, strips: [4], start });
+    await publish(day.id, 0, true);
+    expect(poolStrips(comp.id)).toEqual([4]);
+    expect(db.eventLog.getRevision(comp.id)).toBe(revision);
+  });
+
+  it('épingle : brouillon, onglet Salle et heure prévue des matchs changent, pas l’heure annoncée', async () => {
+    const { day, comp, pool1 } = setup();
+    await publish(day.id, 0);
+    const before = getDayTimeline(ctx, day.id, H7).plan.blocks.find(b => b.id === pool1)!;
+    const later = H9 + 60 * MIN;
+    await invoke(ctx, 'pinDayPlanBlock', {
+      dayId: day.id,
+      blockId: pool1,
+      strips: [3],
+      start: new Date(later).toISOString(),
+    });
+    const after = getDayTimeline(ctx, day.id, H7);
+    const b = after.plan.blocks.find(x => x.id === pool1)!;
+    expect(b).toMatchObject({
+      pinned: true,
+      strips: [3],
+      start: new Date(later).toISOString(),
+      announcedStart: before.announcedStart,
+      announcedEnd: before.announcedEnd,
+      lateMinutes: 60,
+    });
+    expect(after.publishedVersion).toBe(1);
+    // Heure prévue des matchs de la poule (ADR-0070) : celle du bloc déplacé
+    const schedule = getMatchSchedule(ctx, comp.id, H7);
+    expect(schedule.matches.m01).toBe(b.start);
+  });
+
+  it('getDayTimeline sert l’alerte pin_shifted du bloc décalé', async () => {
+    const { day, comp, pool1 } = setup(1);
+    const start = new Date(H9).toISOString();
+    const pool2 = `${comp.id}:pool:2`;
+    await invoke(ctx, 'pinDayPlanBlock', { dayId: day.id, blockId: pool2, strips: [1], start });
+    await invoke(ctx, 'pinDayPlanBlock', { dayId: day.id, blockId: pool1, strips: [1], start });
+    const { plan } = getDayTimeline(ctx, day.id, H7);
+    expect(plan.alerts).toContainEqual({
+      type: 'pin_shifted',
+      competitionId: comp.id,
+      blockId: pool1,
+      requested: start,
+      start: plan.blocks.find(b => b.id === pool1)!.start,
+      cause: 'strip_busy',
+    });
+  });
+
+  it('refus d’une attribution de pistes : toute la publication est annulée', async () => {
+    const { day, comp: a } = setup();
+    const { comp: b } = addCompetition(day.id);
+    await publish(day.id, 0);
+    const start = new Date(H9 + 120 * MIN).toISOString();
+    // Une poule de chaque épreuve change de piste ; la seconde attribution est refusée
+    await invoke(ctx, 'pinDayPlanBlock', {
+      dayId: day.id,
+      blockId: `${a.id}:pool:1`,
+      strips: [3],
+      start,
+    });
+    await invoke(ctx, 'pinDayPlanBlock', {
+      dayId: day.id,
+      blockId: `${b.id}:pool:1`,
+      strips: [4],
+      start,
+    });
+    const before = [poolStrips(a.id), poolStrips(b.id)];
+    refuse.at = 2;
+    await expect(publish(day.id, 1, true)).rejects.toMatchObject({ code: 'invalid_input' });
+    expect(refuse.calls).toBe(2);
+    expect([poolStrips(a.id), poolStrips(b.id)]).toEqual(before);
+    expect(db.dayPlans.listVersions(day.id)).toHaveLength(1);
+    expect(db.dayPlans.listPins(day.id)).toHaveLength(2);
   });
 
   it('journée supprimée : versions et blocs déplacés partent avec elle', async () => {

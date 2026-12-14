@@ -170,14 +170,39 @@ export function publishSuggested(
   );
 }
 
+/**
+ * Retard d'un tour (ADR-0077 §1) : le plus grand de ses blocs. Tour : les poules d'une épreuve
+ * (`<épreuve>:pool`), chaque tour de tableau (son bloc). Null : aucun bloc publié.
+ */
+export function roundLateMinutes(
+  blocks: ReadonlyArray<{
+    id: string;
+    competitionId: string;
+    kind: 'pool' | 'tableau';
+    lateMinutes: number | null;
+  }>
+): Map<string, number | null> {
+  const out = new Map<string, number | null>();
+  for (const b of blocks) {
+    const key = b.kind === 'pool' ? `${b.competitionId}:pool` : b.id;
+    const prev = out.get(key) ?? null;
+    out.set(
+      key,
+      b.lateMinutes === null ? prev : prev === null ? b.lateMinutes : Math.max(prev, b.lateMinutes)
+    );
+  }
+  return out;
+}
+
 export type PinError = 'started' | 'strips';
 
 /**
  * Déplacement refusé (ADR-0077 §3) : bloc commencé ; pistes hors de la salle, en double, ou en
- * nombre différent d'une poule (ses N pistes, ADR-0074) ou au-delà des matchs d'un tour
+ * nombre différent de celles du bloc (poule : ses N pistes, ADR-0074 ; tour de tableau : les
+ * siennes)
  */
 export function pinError(
-  block: Pick<DraftBlock, 'kind' | 'strips' | 'fixed'> & { matches: number },
+  block: Pick<DraftBlock, 'kind' | 'strips' | 'fixed'>,
   strips: ReadonlyArray<number>,
   stripCount: number
 ): PinError | null {
@@ -187,7 +212,6 @@ export function pinError(
     new Set(strips).size === strips.length &&
     strips.every(n => Number.isInteger(n) && n >= 1 && n <= stripCount);
   if (!valid) return 'strips';
-  if (block.kind === 'pool' && strips.length !== Math.max(1, block.strips.length)) return 'strips';
-  if (block.kind === 'tableau' && strips.length > Math.max(1, block.matches)) return 'strips';
+  if (strips.length !== Math.max(1, block.strips.length)) return 'strips';
   return null;
 }

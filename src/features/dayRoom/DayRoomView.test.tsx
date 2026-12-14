@@ -447,6 +447,40 @@ describe('DayRoomView', () => {
     expect(screen.queryByText('dayRoom.plan_suggest_publish')).toBeNull();
   });
 
+  it('plan publié : bloc absent de la version « non publié » ; retard du tour de poules, le plus grand de ses blocs', async () => {
+    const tl = published({ lateMinutes: 20 });
+    const pool = tl.plan.blocks[0];
+    tl.plan.blocks = [
+      { ...pool, announcedStart: pool.start, announcedEnd: pool.end, lateMinutes: 12 },
+      {
+        ...pool,
+        id: 'c1:pool:2',
+        index: 2,
+        fixed: false,
+        strips: [2],
+        announcedStart: pool.start,
+        announcedEnd: pool.end,
+        lateMinutes: 25,
+      },
+      ...tl.plan.blocks.slice(1),
+    ];
+    getTimeline.mockResolvedValue(tl);
+    const { unmount } = render(<DayRoomView dayId="d1" onOpenCompetition={() => {}} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'dayRoom.view_plan' }));
+    const phases = screen.getByRole('table', { name: /dayRoom.plan_caption/ });
+    expect(within(phases).getByText('dayRoom.plan_block_late {"n":25}')).toBeTruthy();
+    expect(screen.queryByText('dayRoom.plan_block_unpublished')).toBeNull();
+    unmount();
+    getTimeline.mockResolvedValue(
+      published({ announcedStart: null, announcedEnd: null, lateMinutes: null })
+    );
+    render(<DayRoomView dayId="d1" onOpenCompetition={() => {}} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'dayRoom.view_plan' }));
+    expect((await screen.findAllByText('dayRoom.plan_block_unpublished')).length).toBeGreaterThan(
+      0
+    );
+  });
+
   it('plan non publié : « Plan non publié » et publication de la version 1', async () => {
     const publishPlan = vi.fn().mockResolvedValue({ version: 1, publishedAt: NOW, moves: [] });
     (window as unknown as { electronAPI: unknown }).electronAPI = stationElectron({

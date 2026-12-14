@@ -111,9 +111,7 @@ export const dayPlanHandlers: { [N in Ops]: StationHandler<N> } = {
     if (error)
       throw new CommandError(
         'invalid_input',
-        block.kind === 'pool'
-          ? `Poule : ${Math.max(1, block.strips.length)} piste(s) distincte(s) de la salle attendue(s)`
-          : 'Pistes distinctes de la salle attendues, au plus une par match du tour'
+        `${Math.max(1, block.strips.length)} piste(s) distincte(s) de la salle attendue(s), autant que le bloc`
       );
     const pin: DayPlanPin = { blockId, strips: [...strips], start };
     ctx.db.transaction(() => ctx.db.dayPlans.setPin(dayId, pin, iso(now)));

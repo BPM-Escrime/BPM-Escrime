@@ -26,6 +26,7 @@ import {
   lateThresholdMinutes,
   pinError,
   publishSuggested,
+  roundLateMinutes,
 } from '../../../shared/domain/dayPlan/dayPlan';
 import { formatTime } from '../../../shared/utils/localeFormat';
 import { useTranslation } from '../../../renderer/hooks/useTranslation';
@@ -442,12 +443,15 @@ export const DayPlanView: React.FC<DayPlanViewProps> = ({
     (a, b) => Date.parse(a.start) - Date.parse(b.start) || a.id.localeCompare(b.id)
   );
   const pinnedBlocks = sortedBlocks.filter(b => b.pinned);
-  const gapText = (b: DayPlanBlock) => {
-    if (b.lateMinutes === null || b.lateMinutes === 0) return '—';
-    return t(b.lateMinutes > 0 ? 'dayRoom.plan_block_late' : 'dayRoom.plan_block_early', {
-      n: Math.abs(b.lateMinutes),
+  const gapOf = (late: number | null) => {
+    if (late === null || late === 0) return '—';
+    return t(late > 0 ? 'dayRoom.plan_block_late' : 'dayRoom.plan_block_early', {
+      n: Math.abs(late),
     });
   };
+  const gapText = (b: DayPlanBlock) => gapOf(b.lateMinutes);
+  // Retard d'un tour : le plus grand de ses blocs (ADR-0077 §1) ; tour de tableau = son bloc
+  const roundLate = roundLateMinutes(plan.blocks);
 
   const weapons = [...new Set(plan.refereeLoad.map(l => l.weapon))];
   const loadHeight = AXIS + weapons.length * ROW + 4;
@@ -526,7 +530,14 @@ export const DayPlanView: React.FC<DayPlanViewProps> = ({
                   {titleOf.get(e.competitionId) ?? e.competitionId}
                 </button>
               </td>
-              <td>{e.poolsEnd ? `${hhmm(e.start)}–${hhmm(e.poolsEnd)}` : '—'}</td>
+              <td>
+                {e.poolsEnd ? `${hhmm(e.start)}–${hhmm(e.poolsEnd)}` : '—'}
+                {(roundLate.get(`${e.competitionId}:pool`) ?? 0) !== 0 && (
+                  <span className="day-plan-announced-end">
+                    {gapOf(roundLate.get(`${e.competitionId}:pool`) ?? null)}
+                  </span>
+                )}
+              </td>
               <td>{e.tableauStart ? `${hhmm(e.tableauStart)}–${hhmm(e.end)}` : '—'}</td>
               <td>{e.finalAt ? `≈ ${hhmm(e.finalAt)}` : '—'}</td>
               <td>
