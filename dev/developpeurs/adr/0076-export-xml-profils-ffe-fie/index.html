@@ -3050,7 +3050,7 @@
 
 <h1 id="adr-0076--lexport-xml-des-résultats-a-deux-profils-ffe-forme-actuelle-et-fie-conforme-au-xsd-fie-33-produits-par-le-même-écrivain">ADR-0076 — L'export XML des résultats a deux profils, <code>ffe</code> (forme actuelle) et <code>fie</code> (conforme au XSD FIE 3.3), produits par le même écrivain<a class="headerlink" href="#adr-0076--lexport-xml-des-résultats-a-deux-profils-ffe-forme-actuelle-et-fie-conforme-au-xsd-fie-33-produits-par-le-même-écrivain" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (validée par le mainteneur le 2026-12-14)</li>
+<li><strong>Statut</strong> : Acceptée (validée par le mainteneur le 2026-12-14) ; amendée le 2026-12-14 (<code>pool_heads</code> : indice jamais négatif ; listes des phases : <code>Q</code> et <code>N</code> du profil <code>ffe</code>, tireur sorti en <code>N</code> ; exemptés du tour de poules listés par le seul profil <code>fie</code>, statut de <code>&lt;Tireurs&gt;</code> lu sur la liste courante par le profil <code>fie</code> ; coût de la branche de profil en conséquence ; validé par le mainteneur)</li>
 <li><strong>Date</strong> : 2026-12-14</li>
 <li><strong>Tickets</strong> : #1957 ; complète l'<a href="../0046-toutes-les-places-equipes-export/">ADR-0046</a> (export XML à une <code>SuiteDeTableaux</code> par tableau), sans la modifier</li>
 </ul>
@@ -3076,14 +3076,14 @@
 <ol>
 <li>On garde <strong>un seul écrivain</strong>, avec deux <strong>profils</strong>, <code>XmlProfile = 'ffe' | 'fie'</code>. <code>exportResultsXMLFFE</code> et <code>exportTeamResultsXMLFFE</code> reçoivent un nouvel argument facultatif, placé en dernier, <code>options?: { profile?: XmlProfile }</code>. Sans profil, l'écrivain produit le profil <code>ffe</code>.</li>
 <li>Le profil <strong><code>ffe</code></strong> est la sortie d'aujourd'hui, octet pour octet. L'ADR-0046 continue de la régir. Ses tests actuels, plus un instantané complet par cas de référence, la figent.</li>
-<li>Le profil <strong><code>fie</code></strong> produit un fichier valide contre <code>docs/fie/competitionSchema-v20.xsd</code>. Il reprend les mêmes calculs (rangs, poules, suites de tableaux, exempts, rôles, horaires) et n'en change que l'écriture :</li>
+<li>Le profil <strong><code>fie</code></strong> produit un fichier valide contre <code>docs/fie/competitionSchema-v20.xsd</code>. Il reprend les mêmes calculs (rangs, poules, suites de tableaux, exempts, rôles, horaires) et n'en change que l'écriture, hors les exemptés du tour de poules et le statut de <code>&lt;Tireurs&gt;</code> (plus bas) : <em>(Amendé le 2026-12-14 : remplace « et n'en change que l'écriture : »)</em></li>
 <li>il n'écrit que les attributs et les éléments que le schéma autorise, dans l'ordre de ses séquences. Dans <code>&lt;Match&gt;</code> : <code>Arbitre</code>, puis <code>Tireur</code> (ou <code>Equipe</code>, puis <code>Assaut</code>). Dans <code>&lt;Poule&gt;</code> : <code>Tireur</code>, <code>Arbitre</code>, <code>Match</code> ;</li>
 <li>il n'écrit ni <code>ScoreMax</code>, ni <code>PhaseEnCours</code>, ni <code>&lt;Pointage/&gt;</code>, ni <code>&lt;ClassementGeneral&gt;</code>, ni <code>&lt;Equipes/&gt;</code> dans une épreuve individuelle ;</li>
 <li>il écrit les attributs obligatoires :<ul>
 <li><code>Domaine</code> : celui de l'en-tête fédéral (<code>settings.federal.domain</code>), sinon <code>C</code> (entre clubs) ;</li>
 <li><code>NbQualifiesParPoule</code> et <code>NbQualifiesParIndice</code>, d'après la règle de qualification du tour et le nombre de poules :</li>
 <li><code>pool_winner</code> : <code>1</code> par poule, <code>0</code> à l'indice ;</li>
-<li><code>pool_heads</code> : par poule, le nombre de rangs de poule pris en entier (<code>count</code> divisé par le nombre de poules, arrondi en dessous) ; à l'indice, le nombre réel de qualifiés du tour, ex aequo à la barre compris (<a href="../0040-ex-aequo-a-la-barre/">ADR-0040</a>), moins ces qualifiés par poule. Trois poules et <code>count</code> = 4, sans ex aequo : <code>1</code> et <code>1</code> ;</li>
+<li><code>pool_heads</code> : par poule, le nombre de rangs de poule pris en entier (<code>count</code> divisé par le nombre de poules, arrondi en dessous) ; à l'indice, le nombre réel de qualifiés du tour, ex aequo à la barre compris (<a href="../0040-ex-aequo-a-la-barre/">ADR-0040</a>), moins ces qualifiés par poule, jamais moins de <code>0</code>. Trois poules et <code>count</code> = 4, sans ex aequo : <code>1</code> et <code>1</code>. Quatre poules, <code>count</code> = 8 et cinq qualifiés réels seulement (sorties) : <code>2</code> et <code>0</code>. <em>(Amendé le 2026-12-14 : remplace « moins ces qualifiés par poule. Trois poules et <code>count</code> = 4, sans ex aequo : <code>1</code> et <code>1</code> ; », cas des qualifiés réels moins nombreux que la règle.)</em> ;</li>
 <li><code>percentage</code>, <code>fixed_count</code>, <code>fixed_bracket</code>, <code>all</code> : <code>0</code> par poule ; à l'indice, le nombre réel de qualifiés du tour, ex aequo à la barre compris ;</li>
 <li>dernier tour d'une formule sans suite : <code>0</code> et <code>0</code> ;</li>
 <li>les exemptés du tour ne comptent ni dans l'un ni dans l'autre ;</li>
@@ -3100,7 +3100,9 @@
 </ul>
 </li>
 <li>un tireur classé normalement n'a pas de statut dans <code>&lt;Tireurs&gt;</code> ;</li>
-<li>les listes de tireurs des phases gardent <code>Q</code>, <code>N</code> et <code>X</code> (exempté de la phase).</li>
+<li>dans <code>&lt;Tireurs&gt;</code>, le profil <code>fie</code> lit le statut et le motif du tireur sur la liste courante (<code>fencers</code>), comme le classement final ; le profil <code>ffe</code> garde l'instantané du classement des poules, comme aujourd'hui. Un qualifié qui abandonne au tableau y est <code>MED</code> en <code>fie</code> et reste <code>Q</code> en <code>ffe</code>. <em>(Ajouté le 2026-12-14.)</em></li>
+<li>les listes de tireurs des phases gardent les <code>Q</code> et <code>N</code> du profil <code>ffe</code> ; un tireur sorti (<code>A</code>, <code>E</code>, <code>F</code> en <code>ffe</code>) y est <code>N</code>. <em>(Amendé le 2026-12-14 : remplace « les listes de tireurs des phases gardent <code>Q</code>, <code>N</code> et <code>X</code> (exempté de la phase). »)</em></li>
+<li>les exemptés du tour de poules, tireurs du tableau absents des poules (entrées directes d'une phase, <a href="../0036-formule-v2-arbre-par-phase/">ADR-0036</a>), sont listés par le profil <code>fie</code> : dans <code>&lt;Tireurs&gt;</code>, en <code>X</code> (exempté de la phase) dans la liste du tour de poules, et dans la liste du tableau. Le profil <code>ffe</code> ne les liste pas, comme aujourd'hui. <em>(Ajouté le 2026-12-14.)</em></li>
 <li>On valide le profil <code>fie</code> <strong>en test</strong>. Un test Vitest passe la sortie des cas de référence de #1957 au schéma <code>docs/fie/competitionSchema-v20.xsd</code>, avec <code>xmllint-wasm</code> (MIT, version 5.3.0) en devDependency. Le test tourne donc en CI et sur tout poste, sans outil système. Un fichier invalide fait échouer le test, avec la ligne et l'élément en cause.</li>
 <li>Le <strong>choix du profil</strong> :</li>
 <li>l'écran des résultats (menu <strong>Exporter</strong> et centre d'export) et l'écran des équipes proposent « XML (FIE) » à côté de « XML (FFE) » ;</li>
@@ -3113,7 +3115,7 @@
 <li>Un organisateur peut remettre un fichier conforme à la FIE ou à un logiciel qui valide le schéma (Ophardt, FencingTime, Atlas…), sans écrivain parallèle à maintenir.</li>
 <li>Une évolution du calcul (tous les tours de poules, numérotation des phases tirée de la formule, #2366, #2428) sert les deux profils à la fois. Le profil <code>fie</code> reste vérifié par le schéma à chaque changement.</li>
 <li>Coût :</li>
-<li>une branche de profil dans l'écrivain, limitée à l'écriture des attributs et à l'ordre des éléments ;</li>
+<li>une branche de profil dans l'écrivain, limitée à l'écriture des attributs, à l'ordre des éléments, aux exemptés du tour de poules que seul le profil <code>fie</code> liste et au statut de <code>&lt;Tireurs&gt;</code> qu'il lit sur la liste courante (décision 3) ; <em>(Amendé le 2026-12-14 : remplace « une branche de profil dans l'écrivain, limitée à l'écriture des attributs et à l'ordre des éléments ; »)</em></li>
 <li>une devDependency (<code>xmllint-wasm</code>), à déclarer au registre public avec le <code>npmDepsHash</code> de <code>flake.nix</code> à jour ;</li>
 <li>de nouveaux libellés d'interface (« XML (FIE) »), dans les 10 langues, avec <code>docs/I18N.md</code> régénéré ;</li>
 <li><code>docs/FORMATS_TECHNIQUE.md</code> et <code>docs/MCP.md</code> (<code>npm run docs:mcp</code>) à mettre à jour.</li>
@@ -3126,7 +3128,7 @@
 <h2 id="alternatives-écartées">Alternatives écartées<a class="headerlink" href="#alternatives-écartées" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Rendre l'écrivain actuel strictement conforme au XSD</strong> — il retirerait des attributs que les fichiers de la FFE portent eux-mêmes (<code>Region</code>, <code>Departement</code>…), et la publication GREG en dépend peut-être. On ne change pas un format accepté par l'extranet sans fichier réel qui montre l'effet.</li>
-<li><strong>Un écrivain FIE séparé</strong> — il dupliquerait le calcul des rangs, des poules et des suites. Les deux sorties divergeraient à chaque correction. Ce qui distingue le profil <code>fie</code> relève de l'écriture, pas du calcul.</li>
+<li><strong>Un écrivain FIE séparé</strong> — il dupliquerait le calcul des rangs, des poules et des suites. Les deux sorties divergeraient à chaque correction. Ce qui distingue le profil <code>fie</code> relève de l'écriture, pas du calcul, hors les deux lectures de la décision 3 (exemptés du tour de poules, statut de <code>&lt;Tireurs&gt;</code> sur la liste courante). <em>(Amendé le 2026-12-14 : remplace « Ce qui distingue le profil <code>fie</code> relève de l'écriture, pas du calcul. »)</em></li>
 <li><strong>Un modèle d'export neutre et un écrivain par format</strong> (proposition 1 de #1957) — c'est la cible à terme. Il demande de réécrire <code>exportResultsXMLFFE</code>, <code>exportTeamResultsXMLFFE</code> et l'export FFF d'un coup, sans gain pour le profil <code>fie</code>. Les deux profils pourront y migrer plus tard sans changer leur sortie.</li>
 <li><strong>Valider avec <code>xmllint</code> du système</strong> — absent des postes Windows et macOS, et à installer sur le runner de CI. Le test ne tournerait pas partout.</li>
 <li><strong>Écrire <code>DNF</code> pour un abandon</strong> — BPM ne distingue pas l'abandon technique de l'abandon médical. Le statut <code>ABANDONED</code> s'affiche déjà <code>MED</code> (CSV, « Médical »).</li>
