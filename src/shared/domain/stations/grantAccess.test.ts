@@ -119,3 +119,47 @@ describe('permissions effectives d’un compte (ADR-0054 § 2 et § 3)', () => {
     ).toEqual({ ok: false, code: 'permission_denied' });
   });
 });
+
+describe('retrait explicite et groupe OU (ADR-0054 § 4 et § 5)', () => {
+  it('un retrait sur une permission du groupe n’est pas contourné par une autre du groupe', () => {
+    const acc: EffectiveAccount = {
+      id: 'a',
+      grants: [
+        { permission: 'score:write_pool', scope: { type: 'station' } },
+        { permission: 'score:write_tableau', scope: { type: 'station' } },
+      ],
+      withdrawals: [{ permission: 'score:write_pool', scope: { type: 'station' } }],
+      managesLeases: false,
+    };
+    const req = {
+      ...base,
+      permissions: [['score:write_pool', 'score:write_tableau']] as PermissionRequirement[],
+    };
+    expect(decideGrantAccess(acc, { ...req, target: COMP }).ok).toBe(true);
+  });
+
+  it('un retrait sur le seul droit du groupe refuse l’accès', () => {
+    const acc: EffectiveAccount = {
+      id: 'a',
+      grants: [{ permission: 'score:write_pool', scope: { type: 'station' } }],
+      withdrawals: [{ permission: 'score:write_pool', scope: { type: 'station' } }],
+      managesLeases: false,
+    };
+    expect(
+      decideGrantAccess(acc, { ...base, permissions: [['score:write_pool']], target: COMP })
+    ).toEqual({ ok: false, code: 'permission_denied' });
+  });
+});
+
+describe('portées acceptées par le catalogue (ADR-0054 § 3)', () => {
+  it('competition:create n’est jamais accordée sur une portée d’épreuve', () => {
+    const eff = effectiveAccount({
+      id: 'x',
+      role: 'competitionDirector',
+      competitionIds: ['c1'],
+    });
+    expect(
+      eff.grants.some(g => g.permission === 'competition:create' && g.scope.type === 'competition')
+    ).toBe(false);
+  });
+});

@@ -11,7 +11,6 @@ import {
   CompetitionId,
   ExpectedRevision,
   FencerSchema,
-  GROUPE_COMPETITION,
   GROUPE_SAISIE,
   Id,
   command,
@@ -119,7 +118,7 @@ export const reportOperations = {
       expectedRevision: ExpectedRevision,
     }),
     output: z.object({ poolId: z.string(), cleared: z.number().int() }),
-    permissions: [GROUPE_COMPETITION],
+    permissions: ['pools:close'],
   }),
 
   signMatchSheet: command({

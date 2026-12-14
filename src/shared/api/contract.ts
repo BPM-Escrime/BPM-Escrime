@@ -16,7 +16,6 @@ import {
   FencerCategoryField,
   FencerSchema,
   FencerTeamEntryShape,
-  GROUPE_COMPETITION,
   GROUPE_SAISIE,
   GROUPE_STRUCTURE,
   Id,
@@ -725,7 +724,7 @@ export const contract = {
       commandId: CommandId,
     }),
     output: z.object({ dryRun: z.boolean(), competitionId: z.string(), revision: Revision }),
-    permissions: [GROUPE_COMPETITION],
+    permissions: ['competition:rename'],
   }),
 
   updateCompetitionSettings: command({
@@ -751,7 +750,7 @@ export const contract = {
       changed: z.array(z.string()),
       revision: Revision,
     }),
-    permissions: [GROUPE_COMPETITION],
+    permissions: ['competition:rename'],
   }),
 
   deleteCompetition: command({
@@ -775,7 +774,7 @@ export const contract = {
       competitionId: z.string(),
       fencers: z.number().int(),
     }),
-    permissions: [GROUPE_COMPETITION],
+    permissions: ['competition:rename'],
     mcp: {
       name: 'include_in_season',
       title: 'Verser une épreuve au classement de saison',
@@ -788,7 +787,7 @@ export const contract = {
       'Retire une épreuve du classement de saison (même supprimée depuis). Refus (« not_in_season ») si elle n’y est pas.',
     input: z.object({ competitionId: Id, dryRun: DryRun, commandId: CommandId }),
     output: z.object({ dryRun: z.boolean(), competitionId: z.string() }),
-    permissions: [GROUPE_COMPETITION],
+    permissions: ['competition:rename'],
     mcp: { name: 'exclude_from_season', title: 'Retirer une épreuve du classement de saison' },
   }),
 
@@ -796,7 +795,7 @@ export const contract = {
     description: 'Vide le classement de saison (toutes les épreuves versées).',
     input: z.object({ dryRun: DryRun, commandId: CommandId }),
     output: z.object({ dryRun: z.boolean(), competitions: z.number().int() }),
-    permissions: [GROUPE_COMPETITION],
+    permissions: ['competition:rename'],
   }),
 
   registerFencers: command({

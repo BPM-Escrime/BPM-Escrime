@@ -237,7 +237,9 @@ d('resetPoolSignatures : journal, avis, verrou, droit (ADR-0072)', () => {
 
   it('droit : gestion de l’épreuve (groupe OU de competition:*), pas le score', async () => {
     const { reportOperations } = await import('../../../shared/api/contractReports');
-    expect(reportOperations.resetPoolSignatures.permissions).toEqual([GROUPE_COMPETITION]);
+    expect(operationPermissions(reportOperations.resetPoolSignatures as never)).toEqual([
+      'pools:close',
+    ]);
   });
 
   it('tableau tiré : refus bracket_exists, signatures conservées', async () => {

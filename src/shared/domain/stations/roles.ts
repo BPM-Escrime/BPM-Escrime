@@ -341,7 +341,10 @@ export function effectiveAccount(account: StationAccount): EffectiveAccount {
     if (permissionRisk(permission) === 'read') {
       grants.push({ permission, scope: { type: 'station' } });
     } else {
-      for (const scope of scopes) grants.push({ permission, scope });
+      // Une permission n'est accordée que sur les portées que son catalogue accepte (ADR-0054 § 3)
+      for (const scope of scopes) {
+        if (acceptsScope(permission, scope.type)) grants.push({ permission, scope });
+      }
     }
   }
   return { id: account.id, grants, withdrawals: [], managesLeases: canManageLeases(account) };

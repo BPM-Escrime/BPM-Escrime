@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { contract } from './contract';
 import { operationPermissions, STATION_PERMISSIONS } from './contractDef';
 import { PERMISSION_IDS } from '../domain/stations/permissions';
+import { LEGACY_RIGHTS } from './contractLegacy';
 
 const CAMEL = /^[a-z][a-zA-Z0-9]*$/;
 const SNAKE = /^[a-z][a-z0-9]*(_[a-z0-9]+)*$/;
@@ -110,7 +111,12 @@ describe('droits du contrat (ADR-0054)', () => {
   });
 
   it('structure de l’épreuve (pools:*, tableau:*, ranking:adjust), classée consciemment', () => {
-    expect(onlyIn(STRUCTURE)).toEqual(
+    expect(
+      ops
+        .filter(([n]) => LEGACY_RIGHTS[n] === 'structure:write')
+        .map(([n]) => n)
+        .sort()
+    ).toEqual(
       [
         'addPoolFencer',
         'adjustRanking',

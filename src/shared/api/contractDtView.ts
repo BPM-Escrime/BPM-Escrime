@@ -4,14 +4,7 @@
  * Licensed under GPL-3.0
  */
 import { z } from 'zod';
-import {
-  CommandId,
-  CompetitionId,
-  DryRun,
-  GROUPE_COMPETITION,
-  command,
-  query,
-} from './contractDef';
+import { CommandId, CompetitionId, DryRun, command, query } from './contractDef';
 
 export const dtViewOperations = {
   configureDtView: command({
@@ -26,7 +19,7 @@ export const dtViewOperations = {
       commandId: CommandId,
     }),
     output: z.object({ dryRun: z.boolean(), enabled: z.boolean(), configured: z.boolean() }),
-    permissions: [GROUPE_COMPETITION],
+    permissions: ['competition:rename'],
   }),
 
   getDtViewStatus: query({
