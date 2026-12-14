@@ -116,6 +116,11 @@ describe('poule dédoublée sur les arènes (docs/adr/0074 §8)', () => {
     expect(arena(1).currentMatch ?? null).toBeNull();
   });
 
+  it('démarrage : premier match de chaque arène avec l’arbitre de sa série (§5)', () => {
+    expect(arena(4).currentMatch.referee).toEqual({ id: 'r4', name: 'QUATRE' });
+    expect(arena(5).currentMatch.referee).toEqual({ id: 'r5', name: 'CINQ' });
+  });
+
   it('match chargé en séance : arbitre de sa série, pas la liste des arbitres de la poule (§5)', () => {
     finish(4);
     finish(5);

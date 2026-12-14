@@ -28,6 +28,7 @@ export interface SessionStartContext {
   readonly notifyKioskData: S['notifyKioskData'];
   readonly poolFencersCache: S['poolFencersCache'];
   readonly poolSignaturesCache: S['poolSignaturesCache'];
+  readonly resolvePoolReferee: S['resolvePoolReferee'];
   readonly resolveReferee: S['resolveReferee'];
   session: S['session'];
   sessionBlackCardEnabled: S['sessionBlackCardEnabled'];
@@ -441,6 +442,7 @@ export async function startSession(
     `[RemoteScoreServer] Session créée avec ${assignedMatchCount} matchs assignés`
   );
 
+  seriesRefereesAtStart(ctx);
   restoreArenaStates(ctx, competitionId);
 
   return ctx.session;
@@ -502,6 +504,7 @@ export const SESSION_START_CONTEXT_KEYS = {
     'assignMatchToArena',
     'loadSessionReferees',
     'notifyKioskData',
+    'resolvePoolReferee',
     'resolveReferee',
     'setArenaCount',
   ],
@@ -556,5 +559,21 @@ function startSplitPool(
     if (m.fencerA) onStrip.add(m.fencerA.id);
     if (m.fencerB) onStrip.add(m.fencerB.id);
     ctx.assignMatchToArena(arenaId, am);
+  }
+}
+
+/**
+ * Poule dédoublée (docs/adr/0074 §5, §8) : arbitre de la série du premier match de chaque arène,
+ * résolu une fois la séance créée (arbitres de la séance connus).
+ */
+function seriesRefereesAtStart(ctx: SessionStartContext): void {
+  for (const arena of ctx.arenas.values()) {
+    const m = arena.currentMatch;
+    if (!m?.poolId || m.strip === undefined || m.referee) continue;
+    const sm = ctx.sessionMatches.find(s => s.id === m.id);
+    const referee =
+      ctx.resolveReferee(sm?.refereeId ?? sm?.referee?.id) ??
+      ctx.resolvePoolReferee(m.poolId, m.strip);
+    if (referee) ctx.assignMatchToArena(arena.id, { ...m, referee });
   }
 }
