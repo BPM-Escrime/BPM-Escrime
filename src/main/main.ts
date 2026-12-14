@@ -72,6 +72,7 @@ import {
   startStationForRun,
 } from './station/stationServer';
 import type { StationServerStatus } from '../shared/types/stationServer';
+import { stationAccounts } from './stationAccounts';
 import { createCloseGuard, registerCloseGuard } from './station/closeGuard';
 import { createPlacementStore, type PlacementStore } from './detachedWindowPlacement';
 import { emitChangeVia } from './mcp/mcpDomain';
@@ -618,6 +619,13 @@ app.whenReady().then(async () => {
         shutdownDb(db);
         app.exit(1);
         return;
+      }
+      // Compte initial encore à changer (ADR-0060) : avertissement à chaque démarrage
+      if (stationAccounts()?.initialPasswordPending()) {
+        const warning =
+          'Compte admin avec le mot de passe par défaut : à changer à la première connexion.';
+        logger.warn(LogCategory.NETWORK, `[Headless] --server : ${warning}`);
+        process.stdout.write(`${warning}\n`);
       }
     }
     const status = await (mcpReady ?? mcp.apply());

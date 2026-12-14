@@ -102,3 +102,71 @@ describe('comptes du multi-poste (docs/adr/0029)', () => {
     expect(accounts.hasAccounts()).toBe(false);
   });
 });
+
+describe('compte initial du mode --server (docs/adr/0060, lot 2)', () => {
+  it('ensureInitialAccount : crée admin / admin, marqué à changer, si le poste n’a aucun compte', async () => {
+    accounts.ensureInitialAccount();
+    const [admin] = accounts.list();
+    expect(admin).toMatchObject({ login: 'admin', role: 'admin', competitionIds: [] });
+    expect(accounts.initialPasswordPending()).toBe(true);
+    expect(accounts.requiresPasswordChange(admin.id)).toBe(true);
+    expect(await accounts.authenticate('admin', 'admin')).not.toBeNull();
+    // Le fichier garde la marque, jamais le mot de passe en clair
+    const raw = fs.readFileSync(path.join(dir, 'station-accounts.json'), 'utf8');
+    expect(raw).toContain('"mustChangePassword": true');
+    expect(raw).not.toContain('"admin"}');
+  });
+
+  it('ne recrée rien tant qu’un compte existe, même après suppression de admin', () => {
+    accounts.ensureInitialAccount();
+    const assistant = create();
+    accounts.ensureInitialAccount();
+    expect(accounts.list().map(a => a.login)).toEqual(['admin', assistant.login]);
+    accounts.remove(accounts.list()[0].id);
+    accounts.ensureInitialAccount();
+    expect(accounts.list().map(a => a.login)).toEqual([assistant.login]);
+  });
+
+  it('le fichier rechargé garde le compte admin (rôle lu)', () => {
+    accounts.ensureInitialAccount();
+    const reloaded = createStationAccounts(
+      () => dir,
+      () => clock
+    );
+    expect(reloaded.list()).toMatchObject([{ login: 'admin', role: 'admin' }]);
+    expect(reloaded.initialPasswordPending()).toBe(true);
+  });
+
+  it('changement : mot de passe actuel exigé, « admin » refusé, robuste accepté, marque retirée', async () => {
+    accounts.ensureInitialAccount();
+    expect(await accounts.changeInitialPassword('admin', 'mauvais', PASSWORD)).toBeNull();
+    await expect(accounts.changeInitialPassword('admin', 'admin', 'admin')).rejects.toMatchObject({
+      code: 'weak_password',
+    });
+    await expect(accounts.changeInitialPassword('admin', 'admin', 'court')).rejects.toMatchObject({
+      code: 'weak_password',
+    });
+    expect(accounts.initialPasswordPending()).toBe(true);
+    const changed = await accounts.changeInitialPassword('admin', 'admin', PASSWORD);
+    expect(changed).toMatchObject({ login: 'admin', role: 'admin' });
+    expect(accounts.initialPasswordPending()).toBe(false);
+    expect(await accounts.authenticate('admin', 'admin')).toBeNull();
+    expect(await accounts.authenticate('admin', PASSWORD)).not.toBeNull();
+    // Compte changé : plus jamais de changement initial
+    expect(
+      await accounts.changeInitialPassword('admin', PASSWORD, 'autre-mot-de-passe-2')
+    ).toBeNull();
+  });
+
+  it('changement par la voie normale d’un mot de passe lève aussi la marque', async () => {
+    accounts.ensureInitialAccount();
+    const [admin] = accounts.list();
+    accounts.update(admin.id, { password: PASSWORD });
+    expect(accounts.initialPasswordPending()).toBe(false);
+  });
+
+  it('sans --server (aucun appel) : aucun compte initial', () => {
+    expect(accounts.list()).toEqual([]);
+    expect(accounts.initialPasswordPending()).toBe(false);
+  });
+});

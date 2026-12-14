@@ -186,6 +186,7 @@ journalisée). Données jointes : `revision_conflict` → `{ revision, missing }
 | `permission_denied` | permission | Droit manquant pour cette opération |
 | `certificate_mismatch` | permission | Poste client : certificat du serveur différent de l’empreinte retenue, connexion refusée |
 | `invalid_credentials` | permission | Identifiant ou mot de passe incorrect (connexion d’un compte du multi-poste) |
+| `password_change_required` | permission | Mot de passe par défaut : il faut le changer avant la première connexion (mode serveur) |
 | `internal` | internal | Panne interne, journalisée |
 | `write_failed` | internal | Écriture impossible |
 

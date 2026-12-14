@@ -17,7 +17,7 @@ import type { ApiEnvelope } from '../../shared/api/client';
 import { createStationAccounts, type StationAccounts } from '../stationAccounts';
 import { setNameMasking } from '../remote/publicDto';
 import { ensureCert } from '../certManager';
-import { STATION_COOKIE, STATION_LOGIN_PATH } from './stationApi';
+import { STATION_COOKIE, STATION_LOGIN_PATH, STATION_PASSWORD_PATH } from './stationApi';
 import {
   createStationServer,
   readStationServerSettings,
@@ -443,5 +443,67 @@ d('mode serveur --server : réglages de l\u2019exécution seulement (docs/adr/00
     } finally {
       await serverRun.stop();
     }
+  });
+
+  it('--server : compte initial admin / admin — pas de jeton tant que le mot de passe par défaut est là', async () => {
+    const port = somePort();
+    const serverRun = createStationServer({
+      db,
+      userDataDir: () => dir,
+      accounts: () => accounts,
+      host: '127.0.0.1',
+      reserve,
+      runOverride: { enabled: true, port, useHttps: false },
+    });
+    try {
+      await serverRun.apply();
+      const at = `http://127.0.0.1:${port}`;
+      const login = (l: string, p: string) =>
+        fetch(`${at}${STATION_LOGIN_PATH}`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ login: l, password: p }),
+        });
+      const refused = await login('admin', 'admin');
+      expect(refused.status).toBe(403);
+      expect(await refused.json()).toEqual({ success: false, error: 'password_change_required' });
+      expect(refused.headers.get('set-cookie')).toBeNull();
+
+      const change = (body: object) =>
+        fetch(`${at}${STATION_PASSWORD_PATH}`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+      expect(
+        (await change({ login: 'admin', password: 'admin', newPassword: 'admin' })).status
+      ).toBe(400);
+      expect(
+        (await change({ login: 'admin', password: 'faux', newPassword: 'nouveau-mot-2026' })).status
+      ).toBe(401);
+      const ok = await change({
+        login: 'admin',
+        password: 'admin',
+        newPassword: 'nouveau-mot-2026',
+      });
+      expect(ok.status).toBe(200);
+      expect(accounts.initialPasswordPending()).toBe(false);
+      expect((await login('admin', 'admin')).status).toBe(401);
+      const session = await login('admin', 'nouveau-mot-2026');
+      expect(session.status).toBe(200);
+      expect(session.headers.get('set-cookie')).toContain(`${STATION_COOKIE}=`);
+    } finally {
+      await serverRun.stop();
+    }
+  });
+
+  it('hors --server : pas de route de changement du mot de passe initial', async () => {
+    const at = (await station.update({ enabled: true, port: somePort(), useHttps: false })).url!;
+    const res = await fetch(`${at}${STATION_PASSWORD_PATH}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ login: 'x', password: 'y', newPassword: 'z' }),
+    });
+    expect(res.status).toBe(404);
   });
 });

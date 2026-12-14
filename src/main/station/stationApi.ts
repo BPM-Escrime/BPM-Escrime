@@ -15,7 +15,7 @@ import { limitSockets, type DtViewLimits } from '../remote/dtView';
 import { normalizeIp } from '../remote/network';
 import type { ClientSessionInfo } from './closeGuard';
 import { registerWsApi, WS_API_NAMESPACE, type WsPrincipal } from '../engine/api/wsAdapter';
-import type { CommandContext } from '../engine/commands/context';
+import { CommandError, type CommandContext } from '../engine/commands/context';
 import { stationAccounts, type StationAccounts } from '../stationAccounts';
 import { emitChangeVia } from '../mcp/mcpDomain';
 import { emitCompetitionEvent } from '../ipc/dbHandlers';
@@ -23,6 +23,8 @@ import { logger, LogCategory } from '../../shared/services/logger';
 
 export const STATION_COOKIE = 'bp_station_token';
 export const STATION_LOGIN_PATH = '/api/station/login';
+/** Changement du mot de passe du compte initial, servi seulement en mode --server (ADR-0060) */
+export const STATION_PASSWORD_PATH = '/api/station/password';
 const LOGIN_TARGET = 'station';
 
 export class StationApiAccess {
@@ -77,7 +79,12 @@ export class StationApiAccess {
   /** Route de connexion : jeton en réponse (client Electron) et en cookie HttpOnly */
   registerRoutes(
     app: express.Application,
-    deps: { loginGuard: LoginGuard; clientIp: (req: express.Request) => string }
+    deps: {
+      loginGuard: LoginGuard;
+      clientIp: (req: express.Request) => string;
+      /** Mode --server : route de changement du mot de passe initial */
+      initialPasswordChange?: boolean;
+    }
   ): void {
     // Débit par IP, en plus de LoginGuard : 60 requêtes/min
     const limiter = rateLimit({
@@ -102,6 +109,11 @@ export class StationApiAccess {
         await deps.loginGuard.recordFailure(ip, LOGIN_TARGET);
         return res.status(401).json({ success: false, error: 'invalid_credentials' });
       }
+      // Compte initial : aucun jeton tant que le mot de passe par défaut n'est pas changé
+      if (accounts.requiresPasswordChange(account.id)) {
+        deps.loginGuard.recordSuccess(ip);
+        return res.status(403).json({ success: false, error: 'password_change_required' });
+      }
       deps.loginGuard.recordSuccess(ip);
       const session = accounts.openSession(account.id);
       logger.info(LogCategory.NETWORK, `[StationServer] Compte connecté : ${account.id}`);
@@ -122,6 +134,40 @@ export class StationApiAccess {
         },
       });
     });
+
+    if (deps.initialPasswordChange) {
+      app.post(STATION_PASSWORD_PATH, limiter, async (req, res) => {
+        const ip = deps.clientIp(req);
+        const limited = deps.loginGuard.check(ip, LOGIN_TARGET);
+        if (limited) return sendLoginLimited(res, limited);
+        const accounts = this.accounts();
+        if (!accounts) return res.status(403).json({ success: false, closed: true });
+        const body = (req.body ?? {}) as {
+          login?: unknown;
+          password?: unknown;
+          newPassword?: unknown;
+        };
+        try {
+          const changed = await accounts.changeInitialPassword(
+            body.login,
+            body.password,
+            body.newPassword
+          );
+          if (!changed) {
+            await deps.loginGuard.recordFailure(ip, LOGIN_TARGET);
+            return res.status(401).json({ success: false, error: 'invalid_credentials' });
+          }
+          deps.loginGuard.recordSuccess(ip);
+          logger.info(LogCategory.NETWORK, '[StationServer] Mot de passe du compte initial changé');
+          return res.json({ success: true });
+        } catch (e) {
+          if (e instanceof CommandError) {
+            return res.status(400).json({ success: false, error: e.code, message: e.message });
+          }
+          throw e;
+        }
+      });
+    }
   }
 
   /** Espace de noms /api : jeton exigé à la poignée de main, limites des sockets */

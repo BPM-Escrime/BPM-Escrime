@@ -16,7 +16,7 @@ import { LoginGuard } from '../remote/auth';
 import { normalizeIp, localIPv4Address } from '../remote/network';
 import { findFreePort } from '../remote/portProbe';
 import { createHttpListener, isAllowedOrigin } from '../remote/serverSetup';
-import type { StationAccounts } from '../stationAccounts';
+import { stationAccounts, type StationAccounts } from '../stationAccounts';
 import { StationApiAccess } from './stationApi';
 import type { ClientSessionInfo } from './closeGuard';
 import type { StationServerSettings, StationServerStatus } from '../../shared/types/stationServer';
@@ -211,6 +211,8 @@ export function createStationServer(opts: StationServerOptions): StationServer {
     access.registerRoutes(app, {
       loginGuard,
       clientIp: req => normalizeIp(req.socket?.remoteAddress ?? 'unknown'),
+      // Seul --server sert le changement du mot de passe initial (ADR-0060)
+      initialPasswordChange: opts.runOverride !== undefined,
     });
     access.attach(io, { db: opts.db, emitChange: () => undefined }, STATION_SOCKET_LIMITS);
     const purge = setInterval(() => loginGuard.purge(Date.now()), 5 * 60_000);
@@ -321,6 +323,8 @@ export function createStationServer(opts: StationServerOptions): StationServer {
     apply: () =>
       serial(async () => {
         // Option « au démarrage » : le mode serveur est activé à chaque lancement de l'application
+        // --server (ADR-0060) : compte initial admin / admin si le poste n'a aucun compte
+        if (opts.runOverride) (opts.accounts?.() ?? stationAccounts())?.ensureInitialAccount();
         const s = saved();
         // Sous --server (runOverride) le serveur est déjà allumé : rien n'est écrit
         if (!opts.runOverride && s.startAtLaunch && !s.enabled) {
