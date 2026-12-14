@@ -1,0 +1,1149 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`XML, profil ffe : sortie inchangée (ADR-0076) > carton noir et abandon : instantané 1`] = `
+"<?xml version="1.0" encoding="UTF-8"?>
+<CompetitionIndividuelle Version="3.3" Couleur="#3B82F6" Championnat="" ID="" Annee="2025 - 2026" Arme="E" Sexe="M" Categorie="Seniors" Date="15.03.2026" Appel="" Scratch="" Debut="" Organisateur="Cercle d’escrime" Niveau="X" TitreLong="Épreuve de référence" URLorganisateur="" ScoreAleatoire="0" TailleMinimaleEquipe="3" ClassementDefautEquipe="9999" ClassementManuel="0" Lieu="Nantes" Label="Réf">
+ <Tireurs>
+  <Tireur ID="1" Classement="1" Nom="NOM1" Prenom="Prénom1" DateNaissance="11.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 2" Licence="0100001" LicenceNat="0100001" IdOrigine="0100001" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="D" Departement="" RangPoules="1" RangFinal="1"/>
+  <Tireur ID="5" Classement="2" Nom="NOM5" Prenom="Prénom5" DateNaissance="15.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 3" Licence="0100005" LicenceNat="0100005" IdOrigine="0100005" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="D" Departement="" RangPoules="2" RangFinal="2"/>
+  <Tireur ID="2" Classement="3" Nom="NOM2" Prenom="Prénom2" DateNaissance="12.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 3" Licence="0100002" LicenceNat="0100002" IdOrigine="0100002" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="D" Departement="" RangPoules="3" RangFinal="3"/>
+  <Tireur ID="6" Classement="4" Nom="NOM6" Prenom="Prénom6" DateNaissance="16.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 1" Licence="0100006" LicenceNat="0100006" IdOrigine="0100006" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="D" Departement="" RangPoules="4" RangFinal="4"/>
+  <Tireur ID="3" Classement="" Nom="NOM3" Prenom="Prénom3" DateNaissance="13.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 1" Licence="0100003" LicenceNat="0100003" IdOrigine="0100003" Ranking="0" Exporte="0" Presence="1" Statut="E" Points="" Lateralite="D" Departement="" RangPoules="5" RangFinal=""/>
+  <Tireur ID="7" Classement="5" Nom="NOM7" Prenom="Prénom7" DateNaissance="17.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 2" Licence="0100007" LicenceNat="0100007" IdOrigine="0100007" Ranking="0" Exporte="0" Presence="1" Statut="F" Points="" Lateralite="D" Departement="" RangPoules="6" RangFinal="5"/>
+  <Tireur ID="4" Classement="6" Nom="NOM4" Prenom="Prénom4" DateNaissance="14.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 2" Licence="0100004" LicenceNat="0100004" IdOrigine="0100004" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="G" Departement="" RangPoules="7" RangFinal="6"/>
+  <Tireur ID="8" Classement="7" Nom="NOM8" Prenom="Prénom8" DateNaissance="18.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 3" Licence="0100008" LicenceNat="0100008" IdOrigine="0100008" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="G" Departement="" RangPoules="8" RangFinal="7"/>
+ </Tireurs>
+ <Equipes/>
+ <Arbitres>
+  <Arbitre ID="1" Nom="ARBITRE1" Prenom="A1" DateNaissance="" Sexe="F" Arme="E" Nation="FRA" Region="BRETAGNE" Ligue="BRETAGNE" Club="Club arbitres" Licence="R1" Categorie="Régional" Ranking="0" Exporte="0" Statut="F" Departement=""/>
+  <Arbitre ID="2" Nom="ARBITRE2" Prenom="A2" DateNaissance="" Sexe="F" Arme="E" Nation="FRA" Region="BRETAGNE" Ligue="BRETAGNE" Club="Club arbitres" Licence="R2" Categorie="Régional" Ranking="0" Exporte="0" Statut="F" Departement=""/>
+ </Arbitres>
+ <Phases PhaseEnCours="4">
+  <Pointage/>
+  <TourDePoules PhaseID="2" ID="Tour n° 1" ScoreMax="5" NbDePoules="2">
+   <Tireur REF="1" RangInitial="1" RangFinal="1" Presence="1" Statut="Q"/>
+   <Tireur REF="2" RangInitial="2" RangFinal="3" Presence="1" Statut="Q"/>
+   <Tireur REF="3" RangInitial="3" RangFinal="5" Presence="1" Statut="E"/>
+   <Tireur REF="4" RangInitial="4" RangFinal="7" Presence="1" Statut="Q"/>
+   <Tireur REF="5" RangInitial="5" RangFinal="2" Presence="1" Statut="Q"/>
+   <Tireur REF="6" RangInitial="6" RangFinal="4" Presence="1" Statut="Q"/>
+   <Tireur REF="7" RangInitial="7" RangFinal="6" Presence="1" Statut="F"/>
+   <Tireur REF="8" RangInitial="8" RangFinal="8" Presence="1" Statut="Q"/>
+   <Poule ID="1" Piste="1">
+    <Tireur REF="1" NoDansLaPoule="1" NbVictoires="3" NbMatches="3" TD="10" TR="4" RangPoule="1"/>
+    <Tireur REF="2" NoDansLaPoule="2" NbVictoires="2" NbMatches="3" TD="9" TR="5" RangPoule="2"/>
+    <Tireur REF="3" NoDansLaPoule="3" NbVictoires="1" NbMatches="3" TD="8" TR="6" RangPoule="3"/>
+    <Tireur REF="4" NoDansLaPoule="4" NbVictoires="0" NbMatches="3" TD="7" TR="7" RangPoule="4"/>
+    <Arbitre REF="1" Role="P"/>
+    <Match ID="1" Date="15.03.2026" Heure="09:12">
+     <Tireur REF="1" Score="5" Statut="V"/>
+     <Tireur REF="2" Score="2" Statut="D"/>
+     <Arbitre REF="1" Role="P"/>
+    </Match>
+    <Match ID="2" Date="15.03.2026" Heure="09:13">
+     <Tireur REF="1" Score="5" Statut="V"/>
+     <Tireur REF="3" Score="2" Statut="D"/>
+     <Arbitre REF="1" Role="P"/>
+    </Match>
+    <Match ID="3" Date="15.03.2026" Heure="09:14">
+     <Tireur REF="1" Score="5" Statut="V"/>
+     <Tireur REF="4" Score="2" Statut="D"/>
+     <Arbitre REF="1" Role="P"/>
+    </Match>
+    <Match ID="4" Date="15.03.2026" Heure="09:15">
+     <Tireur REF="2" Score="5" Statut="V"/>
+     <Tireur REF="3" Score="2" Statut="D"/>
+     <Arbitre REF="1" Role="P"/>
+    </Match>
+    <Match ID="5" Date="15.03.2026" Heure="09:16">
+     <Tireur REF="2" Score="5" Statut="V"/>
+     <Tireur REF="4" Score="2" Statut="D"/>
+     <Arbitre REF="1" Role="P"/>
+    </Match>
+    <Match ID="6" Date="15.03.2026" Heure="09:17">
+     <Tireur REF="3" Score="5" Statut="V"/>
+     <Tireur REF="4" Score="2" Statut="D"/>
+     <Arbitre REF="1" Role="P"/>
+    </Match>
+   </Poule>
+   <Poule ID="2" Piste="2">
+    <Tireur REF="5" NoDansLaPoule="1" NbVictoires="3" NbMatches="3" TD="10" TR="4" RangPoule="1"/>
+    <Tireur REF="6" NoDansLaPoule="2" NbVictoires="2" NbMatches="3" TD="9" TR="5" RangPoule="2"/>
+    <Tireur REF="7" NoDansLaPoule="3" NbVictoires="1" NbMatches="3" TD="8" TR="6" RangPoule="3"/>
+    <Tireur REF="8" NoDansLaPoule="4" NbVictoires="0" NbMatches="3" TD="7" TR="7" RangPoule="4"/>
+    <Arbitre REF="2" Role="P"/>
+    <Match ID="1" Date="15.03.2026" Heure="09:12">
+     <Tireur REF="5" Score="5" Statut="V"/>
+     <Tireur REF="6" Score="2" Statut="D"/>
+     <Arbitre REF="2" Role="P"/>
+    </Match>
+    <Match ID="2" Date="15.03.2026" Heure="09:13">
+     <Tireur REF="5" Score="5" Statut="V"/>
+     <Tireur REF="7" Score="0" Statut="F"/>
+     <Arbitre REF="2" Role="P"/>
+    </Match>
+    <Match ID="3" Date="15.03.2026" Heure="09:14">
+     <Tireur REF="5" Score="5" Statut="V"/>
+     <Tireur REF="8" Score="2" Statut="D"/>
+     <Arbitre REF="2" Role="P"/>
+    </Match>
+    <Match ID="4" Date="15.03.2026" Heure="09:15">
+     <Tireur REF="6" Score="5" Statut="V"/>
+     <Tireur REF="7" Score="0" Statut="F"/>
+     <Arbitre REF="2" Role="P"/>
+    </Match>
+    <Match ID="5" Date="15.03.2026" Heure="09:16">
+     <Tireur REF="6" Score="5" Statut="V"/>
+     <Tireur REF="8" Score="2" Statut="D"/>
+     <Arbitre REF="2" Role="P"/>
+    </Match>
+    <Match ID="6" Date="15.03.2026" Heure="09:17">
+     <Tireur REF="7" Score="0" Statut="F"/>
+     <Tireur REF="8" Score="5" Statut="V"/>
+     <Arbitre REF="2" Role="P"/>
+    </Match>
+   </Poule>
+  </TourDePoules>
+  <PhaseDeTableaux PhaseID="3" ScoreMax="15">
+   <Tireur REF="1" RangInitial="1" RangFinal="1"/>
+   <Tireur REF="5" RangInitial="2" RangFinal="2"/>
+   <Tireur REF="2" RangInitial="3" RangFinal="3"/>
+   <Tireur REF="6" RangInitial="4" RangFinal="4"/>
+   <Tireur REF="3" RangInitial="5" RangFinal=""/>
+   <Tireur REF="7" RangInitial="6" RangFinal="5"/>
+   <Tireur REF="4" RangInitial="7" RangFinal="6"/>
+   <Tireur REF="8" RangInitial="8" RangFinal="7"/>
+   <SuiteDeTableaux ID="SuiteTab_A" Titre="Tableau principal" NbDeTableaux="3">
+    <Tableau ID="A8" Titre="Tableau de 8" Taille="8">
+     <Match ID="1" Date="15.03.2026" Heure="14:07">
+      <Tireur REF="1" Score="0" Statut="Q"/>
+      <Tireur/>
+     </Match>
+     <Match ID="2" Piste="3" Date="15.03.2026" Heure="15:14">
+      <Tireur REF="4" Score="0" Statut="A"/>
+      <Tireur REF="6" Score="7" Statut="V"/>
+      <Arbitre REF="2" Role="P"/>
+     </Match>
+     <Match ID="3" Piste="4" Date="15.03.2026" Heure="16:21">
+      <Tireur REF="2" Score="4" Statut="V"/>
+      <Tireur REF="8" Score="0" Statut="D"/>
+      <Arbitre REF="2" Role="P"/>
+     </Match>
+     <Match ID="4" Date="15.03.2026" Heure="17:28">
+      <Tireur REF="5" Score="0" Statut="Q"/>
+      <Tireur/>
+     </Match>
+    </Tableau>
+    <Tableau ID="A4" Titre="Demi-finales" Taille="4">
+     <Match ID="1" Piste="2" Date="15.03.2026" Heure="13:35">
+      <Tireur REF="1" Score="13" Statut="V"/>
+      <Tireur REF="6" Score="6" Statut="D"/>
+      <Arbitre REF="2" Role="P"/>
+     </Match>
+     <Match ID="2" Piste="3" Date="15.03.2026" Heure="14:42">
+      <Tireur REF="2" Score="8" Statut="V"/>
+      <Tireur REF="5" Score="7" Statut="D"/>
+      <Arbitre REF="2" Role="P"/>
+     </Match>
+    </Tableau>
+    <Tableau ID="A2" Titre="Finale" Taille="2">
+     <Match ID="1" Piste="4" Date="15.03.2026" Heure="15:49">
+      <Tireur REF="1" Score="7" Statut="V"/>
+      <Tireur REF="2" Score="4" Statut="D"/>
+      <Arbitre REF="2" Role="P"/>
+     </Match>
+    </Tableau>
+   </SuiteDeTableaux>
+  </PhaseDeTableaux>
+  <ClassementGeneral PhaseID="4"/>
+ </Phases>
+</CompetitionIndividuelle>"
+`;
+
+exports[`XML, profil ffe : sortie inchangée (ADR-0076) > exemptés du tour de poules : instantané 1`] = `
+"<?xml version="1.0" encoding="UTF-8"?>
+<CompetitionIndividuelle Version="3.3" Couleur="#3B82F6" Championnat="" ID="" Annee="2025 - 2026" Arme="E" Sexe="M" Categorie="Seniors" Date="15.03.2026" Appel="" Scratch="" Debut="" Organisateur="Cercle d’escrime" Niveau="X" TitreLong="Épreuve de référence" URLorganisateur="" ScoreAleatoire="0" TailleMinimaleEquipe="3" ClassementDefautEquipe="9999" ClassementManuel="0" Lieu="Nantes" Label="Réf">
+ <Tireurs>
+  <Tireur ID="1" Classement="3" Nom="NOM1" Prenom="Prénom1" DateNaissance="11.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 2" Licence="0100001" LicenceNat="0100001" IdOrigine="0100001" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="D" Departement="" RangPoules="1" RangFinal="3"/>
+  <Tireur ID="4" Classement="4" Nom="NOM4" Prenom="Prénom4" DateNaissance="14.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 2" Licence="0100004" LicenceNat="0100004" IdOrigine="0100004" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="G" Departement="" RangPoules="2" RangFinal="4"/>
+  <Tireur ID="2" Classement="5" Nom="NOM2" Prenom="Prénom2" DateNaissance="12.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 3" Licence="0100002" LicenceNat="0100002" IdOrigine="0100002" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="D" Departement="" RangPoules="3" RangFinal="5"/>
+  <Tireur ID="5" Classement="6" Nom="NOM5" Prenom="Prénom5" DateNaissance="15.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 3" Licence="0100005" LicenceNat="0100005" IdOrigine="0100005" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="D" Departement="" RangPoules="4" RangFinal="6"/>
+  <Tireur ID="3" Classement="7" Nom="NOM3" Prenom="Prénom3" DateNaissance="13.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 1" Licence="0100003" LicenceNat="0100003" IdOrigine="0100003" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="D" Departement="" RangPoules="5" RangFinal="7"/>
+  <Tireur ID="6" Classement="8" Nom="NOM6" Prenom="Prénom6" DateNaissance="16.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 1" Licence="0100006" LicenceNat="0100006" IdOrigine="0100006" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="D" Departement="" RangPoules="6" RangFinal="8"/>
+ </Tireurs>
+ <Equipes/>
+ <Arbitres>
+  <Arbitre ID="1" Nom="ARBITRE1" Prenom="A1" DateNaissance="" Sexe="F" Arme="E" Nation="FRA" Region="BRETAGNE" Ligue="BRETAGNE" Club="Club arbitres" Licence="R1" Categorie="Régional" Ranking="0" Exporte="0" Statut="F" Departement=""/>
+  <Arbitre ID="2" Nom="ARBITRE2" Prenom="A2" DateNaissance="" Sexe="F" Arme="E" Nation="FRA" Region="BRETAGNE" Ligue="BRETAGNE" Club="Club arbitres" Licence="R2" Categorie="Régional" Ranking="0" Exporte="0" Statut="F" Departement=""/>
+ </Arbitres>
+ <Phases PhaseEnCours="4">
+  <Pointage/>
+  <TourDePoules PhaseID="2" ID="Tour n° 1" ScoreMax="5" NbDePoules="2">
+   <Tireur REF="1" RangInitial="1" RangFinal="1" Presence="1" Statut="Q"/>
+   <Tireur REF="2" RangInitial="2" RangFinal="3" Presence="1" Statut="Q"/>
+   <Tireur REF="3" RangInitial="3" RangFinal="5" Presence="1" Statut="Q"/>
+   <Tireur REF="4" RangInitial="4" RangFinal="2" Presence="1" Statut="Q"/>
+   <Tireur REF="5" RangInitial="5" RangFinal="4" Presence="1" Statut="Q"/>
+   <Tireur REF="6" RangInitial="6" RangFinal="6" Presence="1" Statut="Q"/>
+   <Poule ID="1" Piste="1">
+    <Tireur REF="1" NoDansLaPoule="1" NbVictoires="2" NbMatches="2" TD="10" TR="4" RangPoule="1"/>
+    <Tireur REF="2" NoDansLaPoule="2" NbVictoires="1" NbMatches="2" TD="9" TR="5" RangPoule="2"/>
+    <Tireur REF="3" NoDansLaPoule="3" NbVictoires="0" NbMatches="2" TD="8" TR="6" RangPoule="3"/>
+    <Arbitre REF="1" Role="P"/>
+    <Match ID="1" Date="15.03.2026" Heure="09:12">
+     <Tireur REF="1" Score="5" Statut="V"/>
+     <Tireur REF="2" Score="2" Statut="D"/>
+     <Arbitre REF="1" Role="P"/>
+    </Match>
+    <Match ID="2" Date="15.03.2026" Heure="09:13">
+     <Tireur REF="1" Score="5" Statut="V"/>
+     <Tireur REF="3" Score="2" Statut="D"/>
+     <Arbitre REF="1" Role="P"/>
+    </Match>
+    <Match ID="3" Date="15.03.2026" Heure="09:14">
+     <Tireur REF="2" Score="5" Statut="V"/>
+     <Tireur REF="3" Score="2" Statut="D"/>
+     <Arbitre REF="1" Role="P"/>
+    </Match>
+   </Poule>
+   <Poule ID="2" Piste="2">
+    <Tireur REF="4" NoDansLaPoule="1" NbVictoires="2" NbMatches="2" TD="10" TR="4" RangPoule="1"/>
+    <Tireur REF="5" NoDansLaPoule="2" NbVictoires="1" NbMatches="2" TD="9" TR="5" RangPoule="2"/>
+    <Tireur REF="6" NoDansLaPoule="3" NbVictoires="0" NbMatches="2" TD="8" TR="6" RangPoule="3"/>
+    <Arbitre REF="2" Role="P"/>
+    <Match ID="1" Date="15.03.2026" Heure="09:12">
+     <Tireur REF="4" Score="5" Statut="V"/>
+     <Tireur REF="5" Score="2" Statut="D"/>
+     <Arbitre REF="2" Role="P"/>
+    </Match>
+    <Match ID="2" Date="15.03.2026" Heure="09:13">
+     <Tireur REF="4" Score="5" Statut="V"/>
+     <Tireur REF="6" Score="2" Statut="D"/>
+     <Arbitre REF="2" Role="P"/>
+    </Match>
+    <Match ID="3" Date="15.03.2026" Heure="09:14">
+     <Tireur REF="5" Score="5" Statut="V"/>
+     <Tireur REF="6" Score="2" Statut="D"/>
+     <Arbitre REF="2" Role="P"/>
+    </Match>
+   </Poule>
+  </TourDePoules>
+  <PhaseDeTableaux PhaseID="3" ScoreMax="15">
+   <Tireur REF="1" RangInitial="1" RangFinal="3"/>
+   <Tireur REF="4" RangInitial="2" RangFinal="4"/>
+   <Tireur REF="2" RangInitial="3" RangFinal="5"/>
+   <Tireur REF="5" RangInitial="4" RangFinal="6"/>
+   <Tireur REF="3" RangInitial="5" RangFinal="7"/>
+   <Tireur REF="6" RangInitial="6" RangFinal="8"/>
+   <SuiteDeTableaux ID="SuiteTab_A" Titre="Tableau principal" NbDeTableaux="3">
+    <Tableau ID="A8" Titre="Tableau de 8" Taille="8">
+     <Match ID="1" Piste="2" Date="15.03.2026" Heure="14:07">
+      <Tireur REF="7" Score="0" Statut="D"/>
+      <Tireur REF="6" Score="7" Statut="V"/>
+      <Arbitre REF="2" Role="P"/>
+     </Match>
+     <Match ID="2" Piste="3" Date="15.03.2026" Heure="15:14">
+      <Tireur REF="2" Score="4" Statut="V"/>
+      <Tireur REF="4" Score="0" Statut="D"/>
+      <Arbitre REF="2" Role="P"/>
+     </Match>
+     <Match ID="3" Piste="4" Date="15.03.2026" Heure="16:21">
+      <Tireur REF="1" Score="13" Statut="V"/>
+      <Tireur REF="5" Score="6" Statut="D"/>
+      <Arbitre REF="2" Role="P"/>
+     </Match>
+     <Match ID="4" Piste="1" Date="15.03.2026" Heure="17:28">
+      <Tireur REF="3" Score="8" Statut="V"/>
+      <Tireur REF="8" Score="7" Statut="D"/>
+      <Arbitre REF="2" Role="P"/>
+     </Match>
+    </Tableau>
+    <Tableau ID="A4" Titre="Demi-finales" Taille="4">
+     <Match ID="1" Piste="2" Date="15.03.2026" Heure="13:35">
+      <Tireur REF="6" Score="7" Statut="V"/>
+      <Tireur REF="2" Score="4" Statut="D"/>
+      <Arbitre REF="2" Role="P"/>
+     </Match>
+     <Match ID="2" Piste="3" Date="15.03.2026" Heure="14:42">
+      <Tireur REF="1" Score="3" Statut="D"/>
+      <Tireur REF="3" Score="11" Statut="V"/>
+      <Arbitre REF="2" Role="P"/>
+     </Match>
+    </Tableau>
+    <Tableau ID="A2" Titre="Finale" Taille="2">
+     <Match ID="1" Piste="4" Date="15.03.2026" Heure="15:49">
+      <Tireur REF="6" Score="2" Statut="D"/>
+      <Tireur REF="3" Score="6" Statut="V"/>
+      <Arbitre REF="2" Role="P"/>
+     </Match>
+    </Tableau>
+   </SuiteDeTableaux>
+  </PhaseDeTableaux>
+  <ClassementGeneral PhaseID="4"/>
+ </Phases>
+</CompetitionIndividuelle>"
+`;
+
+exports[`XML, profil ffe : sortie inchangée (ADR-0076) > poules et tableau avec exempts : instantané 1`] = `
+"<?xml version="1.0" encoding="UTF-8"?>
+<CompetitionIndividuelle Version="3.3" Couleur="#3B82F6" Championnat="" ID="" Annee="2025 - 2026" Arme="F" Sexe="F" Categorie="Seniors" Date="15.03.2026" Appel="" Scratch="" Debut="" Organisateur="Cercle d’escrime" Niveau="X" TitreLong="Épreuve de référence" URLorganisateur="" ScoreAleatoire="0" TailleMinimaleEquipe="3" ClassementDefautEquipe="9999" ClassementManuel="0" Lieu="Nantes" Label="Réf">
+ <Tireurs>
+  <Tireur ID="1" Classement="1" Nom="NOM1" Prenom="Prénom1" DateNaissance="11.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 2" Licence="0100001" LicenceNat="0100001" IdOrigine="0100001" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="D" Departement="" RangPoules="1" RangFinal="1"/>
+  <Tireur ID="4" Classement="2" Nom="NOM4" Prenom="Prénom4" DateNaissance="14.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 2" Licence="0100004" LicenceNat="0100004" IdOrigine="0100004" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="G" Departement="" RangPoules="2" RangFinal="2"/>
+  <Tireur ID="2" Classement="3" Nom="NOM2" Prenom="Prénom2" DateNaissance="12.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 3" Licence="0100002" LicenceNat="0100002" IdOrigine="0100002" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="D" Departement="" RangPoules="3" RangFinal="3"/>
+  <Tireur ID="5" Classement="4" Nom="NOM5" Prenom="Prénom5" DateNaissance="15.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 3" Licence="0100005" LicenceNat="0100005" IdOrigine="0100005" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="D" Departement="" RangPoules="4" RangFinal="4"/>
+  <Tireur ID="3" Classement="5" Nom="NOM3" Prenom="Prénom3" DateNaissance="13.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 1" Licence="0100003" LicenceNat="0100003" IdOrigine="0100003" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="D" Departement="" RangPoules="5" RangFinal="5"/>
+  <Tireur ID="6" Classement="6" Nom="NOM6" Prenom="Prénom6" DateNaissance="16.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 1" Licence="0100006" LicenceNat="0100006" IdOrigine="0100006" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="D" Departement="" RangPoules="6" RangFinal="6"/>
+ </Tireurs>
+ <Equipes/>
+ <Arbitres>
+  <Arbitre ID="1" Nom="ARBITRE1" Prenom="A1" DateNaissance="" Sexe="F" Arme="F" Nation="FRA" Region="BRETAGNE" Ligue="BRETAGNE" Club="Club arbitres" Licence="R1" Categorie="Régional" Ranking="0" Exporte="0" Statut="F" Departement=""/>
+  <Arbitre ID="2" Nom="ARBITRE2" Prenom="A2" DateNaissance="" Sexe="F" Arme="F" Nation="FRA" Region="BRETAGNE" Ligue="BRETAGNE" Club="Club arbitres" Licence="R2" Categorie="Régional" Ranking="0" Exporte="0" Statut="F" Departement=""/>
+ </Arbitres>
+ <Phases PhaseEnCours="4">
+  <Pointage/>
+  <TourDePoules PhaseID="2" ID="Tour n° 1" ScoreMax="5" NbDePoules="2">
+   <Tireur REF="1" RangInitial="1" RangFinal="1" Presence="1" Statut="Q"/>
+   <Tireur REF="2" RangInitial="2" RangFinal="3" Presence="1" Statut="Q"/>
+   <Tireur REF="3" RangInitial="3" RangFinal="5" Presence="1" Statut="Q"/>
+   <Tireur REF="4" RangInitial="4" RangFinal="2" Presence="1" Statut="Q"/>
+   <Tireur REF="5" RangInitial="5" RangFinal="4" Presence="1" Statut="Q"/>
+   <Tireur REF="6" RangInitial="6" RangFinal="6" Presence="1" Statut="Q"/>
+   <Poule ID="1" Piste="1">
+    <Tireur REF="1" NoDansLaPoule="1" NbVictoires="2" NbMatches="2" TD="10" TR="4" RangPoule="1"/>
+    <Tireur REF="2" NoDansLaPoule="2" NbVictoires="1" NbMatches="2" TD="9" TR="5" RangPoule="2"/>
+    <Tireur REF="3" NoDansLaPoule="3" NbVictoires="0" NbMatches="2" TD="8" TR="6" RangPoule="3"/>
+    <Arbitre REF="1" Role="P"/>
+    <Match ID="1" Date="15.03.2026" Heure="09:12">
+     <Tireur REF="1" Score="5" Statut="V"/>
+     <Tireur REF="2" Score="2" Statut="D"/>
+     <Arbitre REF="1" Role="P"/>
+    </Match>
+    <Match ID="2" Date="15.03.2026" Heure="09:13">
+     <Tireur REF="1" Score="5" Statut="V"/>
+     <Tireur REF="3" Score="2" Statut="D"/>
+     <Arbitre REF="1" Role="P"/>
+    </Match>
+    <Match ID="3" Date="15.03.2026" Heure="09:14">
+     <Tireur REF="2" Score="5" Statut="V"/>
+     <Tireur REF="3" Score="2" Statut="D"/>
+     <Arbitre REF="1" Role="P"/>
+    </Match>
+   </Poule>
+   <Poule ID="2" Piste="2">
+    <Tireur REF="4" NoDansLaPoule="1" NbVictoires="2" NbMatches="2" TD="10" TR="4" RangPoule="1"/>
+    <Tireur REF="5" NoDansLaPoule="2" NbVictoires="1" NbMatches="2" TD="9" TR="5" RangPoule="2"/>
+    <Tireur REF="6" NoDansLaPoule="3" NbVictoires="0" NbMatches="2" TD="8" TR="6" RangPoule="3"/>
+    <Arbitre REF="2" Role="P"/>
+    <Match ID="1" Date="15.03.2026" Heure="09:12">
+     <Tireur REF="4" Score="5" Statut="V"/>
+     <Tireur REF="5" Score="2" Statut="D"/>
+     <Arbitre REF="2" Role="P"/>
+    </Match>
+    <Match ID="2" Date="15.03.2026" Heure="09:13">
+     <Tireur REF="4" Score="5" Statut="V"/>
+     <Tireur REF="6" Score="2" Statut="D"/>
+     <Arbitre REF="2" Role="P"/>
+    </Match>
+    <Match ID="3" Date="15.03.2026" Heure="09:14">
+     <Tireur REF="5" Score="5" Statut="V"/>
+     <Tireur REF="6" Score="2" Statut="D"/>
+     <Arbitre REF="2" Role="P"/>
+    </Match>
+   </Poule>
+  </TourDePoules>
+  <PhaseDeTableaux PhaseID="3" ScoreMax="15">
+   <Tireur REF="1" RangInitial="1" RangFinal="1"/>
+   <Tireur REF="4" RangInitial="2" RangFinal="2"/>
+   <Tireur REF="2" RangInitial="3" RangFinal="3"/>
+   <Tireur REF="5" RangInitial="4" RangFinal="4"/>
+   <Tireur REF="3" RangInitial="5" RangFinal="5"/>
+   <Tireur REF="6" RangInitial="6" RangFinal="6"/>
+   <SuiteDeTableaux ID="SuiteTab_A" Titre="Tableau principal" NbDeTableaux="3">
+    <Tableau ID="A8" Titre="Tableau de 8" Taille="8">
+     <Match ID="1" Date="15.03.2026" Heure="14:07">
+      <Tireur REF="1" Score="0" Statut="Q"/>
+      <Tireur/>
+     </Match>
+     <Match ID="2" Piste="3" Date="15.03.2026" Heure="15:14">
+      <Tireur REF="3" Score="0" Statut="D"/>
+      <Tireur REF="5" Score="7" Statut="V"/>
+      <Arbitre REF="2" Role="P"/>
+     </Match>
+     <Match ID="3" Piste="4" Date="15.03.2026" Heure="16:21">
+      <Tireur REF="2" Score="4" Statut="V"/>
+      <Tireur REF="6" Score="0" Statut="D"/>
+      <Arbitre REF="2" Role="P"/>
+     </Match>
+     <Match ID="4" Date="15.03.2026" Heure="17:28">
+      <Tireur REF="4" Score="0" Statut="Q"/>
+      <Tireur/>
+     </Match>
+    </Tableau>
+    <Tableau ID="A4" Titre="Demi-finales" Taille="4">
+     <Match ID="1" Piste="2" Date="15.03.2026" Heure="13:35">
+      <Tireur REF="1" Score="13" Statut="V"/>
+      <Tireur REF="5" Score="6" Statut="D"/>
+      <Arbitre REF="2" Role="P"/>
+     </Match>
+     <Match ID="2" Piste="3" Date="15.03.2026" Heure="14:42">
+      <Tireur REF="2" Score="8" Statut="V"/>
+      <Tireur REF="4" Score="7" Statut="D"/>
+      <Arbitre REF="2" Role="P"/>
+     </Match>
+    </Tableau>
+    <Tableau ID="A2" Titre="Finale" Taille="2">
+     <Match ID="1" Piste="4" Date="15.03.2026" Heure="15:49">
+      <Tireur REF="1" Score="7" Statut="V"/>
+      <Tireur REF="2" Score="4" Statut="D"/>
+      <Arbitre REF="2" Role="P"/>
+     </Match>
+    </Tableau>
+   </SuiteDeTableaux>
+  </PhaseDeTableaux>
+  <ClassementGeneral PhaseID="4"/>
+ </Phases>
+</CompetitionIndividuelle>"
+`;
+
+exports[`XML, profil ffe : sortie inchangée (ADR-0076) > poules seules : instantané 1`] = `
+"<?xml version="1.0" encoding="UTF-8"?>
+<CompetitionIndividuelle Version="3.3" Couleur="#3B82F6" Championnat="" ID="94131" Annee="2025 - 2026" Arme="E" Sexe="M" Domaine="R" Categorie="Seniors" Date="15.03.2026" Appel="" Scratch="" Debut="" Organisateur="Cercle d’escrime" Niveau="X" TitreLong="Épreuve de référence" URLorganisateur="" ScoreAleatoire="0" TailleMinimaleEquipe="3" ClassementDefautEquipe="9999" ClassementManuel="0" Lieu="Nantes" Label="Réf">
+ <Tireurs>
+  <Tireur ID="1" Classement="1" Nom="NOM1" Prenom="Prénom1" DateNaissance="11.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 2" Licence="0100001" LicenceNat="0100001" IdOrigine="0100001" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="D" Departement="" RangPoules="1" RangFinal="1"/>
+  <Tireur ID="5" Classement="2" Nom="NOM5" Prenom="Prénom5" DateNaissance="15.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 3" Licence="0100005" LicenceNat="0100005" IdOrigine="0100005" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="D" Departement="" RangPoules="2" RangFinal="2"/>
+  <Tireur ID="2" Classement="3" Nom="NOM2" Prenom="Prénom2" DateNaissance="12.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 3" Licence="0100002" LicenceNat="0100002" IdOrigine="0100002" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="D" Departement="" RangPoules="3" RangFinal="3"/>
+  <Tireur ID="6" Classement="4" Nom="NOM6" Prenom="Prénom6" DateNaissance="16.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 1" Licence="0100006" LicenceNat="0100006" IdOrigine="0100006" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="D" Departement="" RangPoules="4" RangFinal="4"/>
+  <Tireur ID="3" Classement="5" Nom="NOM3" Prenom="Prénom3" DateNaissance="13.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 1" Licence="0100003" LicenceNat="0100003" IdOrigine="0100003" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="D" Departement="" RangPoules="5" RangFinal="5"/>
+  <Tireur ID="7" Classement="6" Nom="NOM7" Prenom="Prénom7" DateNaissance="17.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 2" Licence="0100007" LicenceNat="0100007" IdOrigine="0100007" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="D" Departement="" RangPoules="6" RangFinal="6"/>
+  <Tireur ID="4" Classement="7" Nom="NOM4" Prenom="Prénom4" DateNaissance="14.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 2" Licence="0100004" LicenceNat="0100004" IdOrigine="0100004" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="G" Departement="" RangPoules="7" RangFinal="7"/>
+  <Tireur ID="8" Classement="8" Nom="NOM8" Prenom="Prénom8" DateNaissance="18.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 3" Licence="0100008" LicenceNat="0100008" IdOrigine="0100008" Ranking="0" Exporte="0" Presence="0" Statut="F" Points="" Lateralite="G" Departement="" RangPoules="8" RangFinal="8"/>
+ </Tireurs>
+ <Equipes/>
+ <Arbitres>
+  <Arbitre ID="1" Nom="ARBITRE1" Prenom="A1" DateNaissance="" Sexe="F" Arme="E" Nation="FRA" Region="BRETAGNE" Ligue="BRETAGNE" Club="Club arbitres" Licence="R1" Categorie="Régional" Ranking="0" Exporte="0" Statut="F" Departement=""/>
+  <Arbitre ID="2" Nom="ARBITRE2" Prenom="A2" DateNaissance="" Sexe="F" Arme="E" Nation="FRA" Region="BRETAGNE" Ligue="BRETAGNE" Club="Club arbitres" Licence="R2" Categorie="Régional" Ranking="0" Exporte="0" Statut="F" Departement=""/>
+ </Arbitres>
+ <Phases PhaseEnCours="2">
+  <Pointage/>
+  <TourDePoules PhaseID="2" ID="Tour n° 1" ScoreMax="5" NbDePoules="2">
+   <Tireur REF="1" RangInitial="1" RangFinal="1" Presence="1" Statut="Q"/>
+   <Tireur REF="2" RangInitial="2" RangFinal="3" Presence="1" Statut="Q"/>
+   <Tireur REF="3" RangInitial="3" RangFinal="5" Presence="1" Statut="Q"/>
+   <Tireur REF="4" RangInitial="4" RangFinal="7" Presence="1" Statut="Q"/>
+   <Tireur REF="5" RangInitial="5" RangFinal="2" Presence="1" Statut="Q"/>
+   <Tireur REF="6" RangInitial="6" RangFinal="4" Presence="1" Statut="Q"/>
+   <Tireur REF="7" RangInitial="7" RangFinal="6" Presence="1" Statut="Q"/>
+   <Tireur REF="8" RangInitial="8" RangFinal="8" Presence="0" Statut="F"/>
+   <Poule ID="1" Piste="1">
+    <Tireur REF="1" NoDansLaPoule="1" NbVictoires="3" NbMatches="3" TD="10" TR="4" RangPoule="1"/>
+    <Tireur REF="2" NoDansLaPoule="2" NbVictoires="2" NbMatches="3" TD="9" TR="5" RangPoule="2"/>
+    <Tireur REF="3" NoDansLaPoule="3" NbVictoires="1" NbMatches="3" TD="8" TR="6" RangPoule="3"/>
+    <Tireur REF="4" NoDansLaPoule="4" NbVictoires="0" NbMatches="3" TD="7" TR="7" RangPoule="4"/>
+    <Arbitre REF="1" Role="P"/>
+    <Match ID="1" Date="15.03.2026" Heure="09:12">
+     <Tireur REF="1" Score="5" Statut="V"/>
+     <Tireur REF="2" Score="2" Statut="D"/>
+     <Arbitre REF="1" Role="P"/>
+    </Match>
+    <Match ID="2" Date="15.03.2026" Heure="09:13">
+     <Tireur REF="1" Score="5" Statut="V"/>
+     <Tireur REF="3" Score="2" Statut="D"/>
+     <Arbitre REF="1" Role="P"/>
+    </Match>
+    <Match ID="3" Date="15.03.2026" Heure="09:14">
+     <Tireur REF="1" Score="5" Statut="V"/>
+     <Tireur REF="4" Score="2" Statut="D"/>
+     <Arbitre REF="1" Role="P"/>
+    </Match>
+    <Match ID="4" Date="15.03.2026" Heure="09:15">
+     <Tireur REF="2" Score="5" Statut="V"/>
+     <Tireur REF="3" Score="2" Statut="D"/>
+     <Arbitre REF="1" Role="P"/>
+    </Match>
+    <Match ID="5" Date="15.03.2026" Heure="09:16">
+     <Tireur REF="2" Score="5" Statut="V"/>
+     <Tireur REF="4" Score="2" Statut="D"/>
+     <Arbitre REF="1" Role="P"/>
+    </Match>
+    <Match ID="6" Date="15.03.2026" Heure="09:17">
+     <Tireur REF="3" Score="5" Statut="V"/>
+     <Tireur REF="4" Score="2" Statut="D"/>
+     <Arbitre REF="1" Role="P"/>
+    </Match>
+   </Poule>
+   <Poule ID="2" Piste="2">
+    <Tireur REF="5" NoDansLaPoule="1" NbVictoires="3" NbMatches="3" TD="10" TR="4" RangPoule="1"/>
+    <Tireur REF="6" NoDansLaPoule="2" NbVictoires="2" NbMatches="3" TD="9" TR="5" RangPoule="2"/>
+    <Tireur REF="7" NoDansLaPoule="3" NbVictoires="1" NbMatches="3" TD="8" TR="6" RangPoule="3"/>
+    <Tireur REF="8" NoDansLaPoule="4" NbVictoires="0" NbMatches="3" TD="7" TR="7" RangPoule="4"/>
+    <Arbitre REF="2" Role="P"/>
+    <Match ID="1" Date="15.03.2026" Heure="09:12">
+     <Tireur REF="5" Score="5" Statut="V"/>
+     <Tireur REF="6" Score="2" Statut="D"/>
+     <Arbitre REF="2" Role="P"/>
+    </Match>
+    <Match ID="2" Date="15.03.2026" Heure="09:13">
+     <Tireur REF="5" Score="5" Statut="V"/>
+     <Tireur REF="7" Score="2" Statut="D"/>
+     <Arbitre REF="2" Role="P"/>
+    </Match>
+    <Match ID="3" Date="15.03.2026" Heure="09:14">
+     <Tireur REF="5" Score="5" Statut="V"/>
+     <Tireur REF="8" Score="0" Statut="F"/>
+     <Arbitre REF="2" Role="P"/>
+    </Match>
+    <Match ID="4" Date="15.03.2026" Heure="09:15">
+     <Tireur REF="6" Score="5" Statut="V"/>
+     <Tireur REF="7" Score="2" Statut="D"/>
+     <Arbitre REF="2" Role="P"/>
+    </Match>
+    <Match ID="5" Date="15.03.2026" Heure="09:16">
+     <Tireur REF="6" Score="5" Statut="V"/>
+     <Tireur REF="8" Score="0" Statut="F"/>
+     <Arbitre REF="2" Role="P"/>
+    </Match>
+    <Match ID="6" Date="15.03.2026" Heure="09:17">
+     <Tireur REF="7" Score="5" Statut="V"/>
+     <Tireur REF="8" Score="0" Statut="F"/>
+     <Arbitre REF="2" Role="P"/>
+    </Match>
+   </Poule>
+  </TourDePoules>
+  <ClassementGeneral PhaseID="4"/>
+ </Phases>
+</CompetitionIndividuelle>"
+`;
+
+exports[`XML, profil ffe : sortie inchangée (ADR-0076) > tableau avec 3e place et places 5 à 8 : instantané 1`] = `
+"<?xml version="1.0" encoding="UTF-8"?>
+<CompetitionIndividuelle Version="3.3" Couleur="#3B82F6" Championnat="" ID="" Annee="2025 - 2026" Arme="S" Sexe="M" Categorie="Seniors" Date="15.03.2026" Appel="" Scratch="" Debut="" Organisateur="Cercle d’escrime" Niveau="X" TitreLong="Épreuve de référence" URLorganisateur="" ScoreAleatoire="0" TailleMinimaleEquipe="3" ClassementDefautEquipe="9999" ClassementManuel="0" Lieu="Nantes" Label="Réf">
+ <Tireurs>
+  <Tireur ID="1" Classement="1" Nom="NOM1" Prenom="Prénom1" DateNaissance="11.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 2" Licence="0100001" LicenceNat="0100001" IdOrigine="0100001" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="D" Departement="" RangPoules="1" RangFinal="1"/>
+  <Tireur ID="5" Classement="2" Nom="NOM5" Prenom="Prénom5" DateNaissance="15.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 3" Licence="0100005" LicenceNat="0100005" IdOrigine="0100005" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="D" Departement="" RangPoules="2" RangFinal="2"/>
+  <Tireur ID="2" Classement="3" Nom="NOM2" Prenom="Prénom2" DateNaissance="12.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 3" Licence="0100002" LicenceNat="0100002" IdOrigine="0100002" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="D" Departement="" RangPoules="3" RangFinal="3"/>
+  <Tireur ID="6" Classement="4" Nom="NOM6" Prenom="Prénom6" DateNaissance="16.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 1" Licence="0100006" LicenceNat="0100006" IdOrigine="0100006" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="D" Departement="" RangPoules="4" RangFinal="4"/>
+  <Tireur ID="3" Classement="5" Nom="NOM3" Prenom="Prénom3" DateNaissance="13.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 1" Licence="0100003" LicenceNat="0100003" IdOrigine="0100003" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="D" Departement="" RangPoules="5" RangFinal="5"/>
+  <Tireur ID="7" Classement="6" Nom="NOM7" Prenom="Prénom7" DateNaissance="17.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 2" Licence="0100007" LicenceNat="0100007" IdOrigine="0100007" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="D" Departement="" RangPoules="6" RangFinal="6"/>
+  <Tireur ID="4" Classement="7" Nom="NOM4" Prenom="Prénom4" DateNaissance="14.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 2" Licence="0100004" LicenceNat="0100004" IdOrigine="0100004" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="G" Departement="" RangPoules="7" RangFinal="7"/>
+  <Tireur ID="8" Classement="8" Nom="NOM8" Prenom="Prénom8" DateNaissance="18.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 3" Licence="0100008" LicenceNat="0100008" IdOrigine="0100008" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="G" Departement="" RangPoules="8" RangFinal="8"/>
+ </Tireurs>
+ <Equipes/>
+ <Arbitres>
+  <Arbitre ID="1" Nom="ARBITRE1" Prenom="A1" DateNaissance="" Sexe="F" Arme="S" Nation="FRA" Region="BRETAGNE" Ligue="BRETAGNE" Club="Club arbitres" Licence="R1" Categorie="Régional" Ranking="0" Exporte="0" Statut="F" Departement=""/>
+ </Arbitres>
+ <Phases PhaseEnCours="4">
+  <Pointage/>
+  <TourDePoules PhaseID="2" ID="Tour n° 1" ScoreMax="5" NbDePoules="2">
+   <Tireur REF="1" RangInitial="1" RangFinal="1" Presence="1" Statut="Q"/>
+   <Tireur REF="2" RangInitial="2" RangFinal="3" Presence="1" Statut="Q"/>
+   <Tireur REF="3" RangInitial="3" RangFinal="5" Presence="1" Statut="Q"/>
+   <Tireur REF="4" RangInitial="4" RangFinal="7" Presence="1" Statut="Q"/>
+   <Tireur REF="5" RangInitial="5" RangFinal="2" Presence="1" Statut="Q"/>
+   <Tireur REF="6" RangInitial="6" RangFinal="4" Presence="1" Statut="Q"/>
+   <Tireur REF="7" RangInitial="7" RangFinal="6" Presence="1" Statut="Q"/>
+   <Tireur REF="8" RangInitial="8" RangFinal="8" Presence="1" Statut="Q"/>
+   <Poule ID="1" Piste="1">
+    <Tireur REF="1" NoDansLaPoule="1" NbVictoires="3" NbMatches="3" TD="10" TR="4" RangPoule="1"/>
+    <Tireur REF="2" NoDansLaPoule="2" NbVictoires="2" NbMatches="3" TD="9" TR="5" RangPoule="2"/>
+    <Tireur REF="3" NoDansLaPoule="3" NbVictoires="1" NbMatches="3" TD="8" TR="6" RangPoule="3"/>
+    <Tireur REF="4" NoDansLaPoule="4" NbVictoires="0" NbMatches="3" TD="7" TR="7" RangPoule="4"/>
+    <Arbitre REF="1" Role="P"/>
+    <Match ID="1" Date="15.03.2026" Heure="09:12">
+     <Tireur REF="1" Score="5" Statut="V"/>
+     <Tireur REF="2" Score="2" Statut="D"/>
+     <Arbitre REF="1" Role="P"/>
+    </Match>
+    <Match ID="2" Date="15.03.2026" Heure="09:13">
+     <Tireur REF="1" Score="5" Statut="V"/>
+     <Tireur REF="3" Score="2" Statut="D"/>
+     <Arbitre REF="1" Role="P"/>
+    </Match>
+    <Match ID="3" Date="15.03.2026" Heure="09:14">
+     <Tireur REF="1" Score="5" Statut="V"/>
+     <Tireur REF="4" Score="2" Statut="D"/>
+     <Arbitre REF="1" Role="P"/>
+    </Match>
+    <Match ID="4" Date="15.03.2026" Heure="09:15">
+     <Tireur REF="2" Score="5" Statut="V"/>
+     <Tireur REF="3" Score="2" Statut="D"/>
+     <Arbitre REF="1" Role="P"/>
+    </Match>
+    <Match ID="5" Date="15.03.2026" Heure="09:16">
+     <Tireur REF="2" Score="5" Statut="V"/>
+     <Tireur REF="4" Score="2" Statut="D"/>
+     <Arbitre REF="1" Role="P"/>
+    </Match>
+    <Match ID="6" Date="15.03.2026" Heure="09:17">
+     <Tireur REF="3" Score="5" Statut="V"/>
+     <Tireur REF="4" Score="2" Statut="D"/>
+     <Arbitre REF="1" Role="P"/>
+    </Match>
+   </Poule>
+   <Poule ID="2" Piste="2">
+    <Tireur REF="5" NoDansLaPoule="1" NbVictoires="3" NbMatches="3" TD="10" TR="4" RangPoule="1"/>
+    <Tireur REF="6" NoDansLaPoule="2" NbVictoires="2" NbMatches="3" TD="9" TR="5" RangPoule="2"/>
+    <Tireur REF="7" NoDansLaPoule="3" NbVictoires="1" NbMatches="3" TD="8" TR="6" RangPoule="3"/>
+    <Tireur REF="8" NoDansLaPoule="4" NbVictoires="0" NbMatches="3" TD="7" TR="7" RangPoule="4"/>
+    <Arbitre REF="1" Role="P"/>
+    <Match ID="1" Date="15.03.2026" Heure="09:12">
+     <Tireur REF="5" Score="5" Statut="V"/>
+     <Tireur REF="6" Score="2" Statut="D"/>
+     <Arbitre REF="1" Role="P"/>
+    </Match>
+    <Match ID="2" Date="15.03.2026" Heure="09:13">
+     <Tireur REF="5" Score="5" Statut="V"/>
+     <Tireur REF="7" Score="2" Statut="D"/>
+     <Arbitre REF="1" Role="P"/>
+    </Match>
+    <Match ID="3" Date="15.03.2026" Heure="09:14">
+     <Tireur REF="5" Score="5" Statut="V"/>
+     <Tireur REF="8" Score="2" Statut="D"/>
+     <Arbitre REF="1" Role="P"/>
+    </Match>
+    <Match ID="4" Date="15.03.2026" Heure="09:15">
+     <Tireur REF="6" Score="5" Statut="V"/>
+     <Tireur REF="7" Score="2" Statut="D"/>
+     <Arbitre REF="1" Role="P"/>
+    </Match>
+    <Match ID="5" Date="15.03.2026" Heure="09:16">
+     <Tireur REF="6" Score="5" Statut="V"/>
+     <Tireur REF="8" Score="2" Statut="D"/>
+     <Arbitre REF="1" Role="P"/>
+    </Match>
+    <Match ID="6" Date="15.03.2026" Heure="09:17">
+     <Tireur REF="7" Score="5" Statut="V"/>
+     <Tireur REF="8" Score="2" Statut="D"/>
+     <Arbitre REF="1" Role="P"/>
+    </Match>
+   </Poule>
+  </TourDePoules>
+  <PhaseDeTableaux PhaseID="3" ScoreMax="15">
+   <Tireur REF="1" RangInitial="1" RangFinal="1"/>
+   <Tireur REF="5" RangInitial="2" RangFinal="2"/>
+   <Tireur REF="2" RangInitial="3" RangFinal="3"/>
+   <Tireur REF="6" RangInitial="4" RangFinal="4"/>
+   <Tireur REF="3" RangInitial="5" RangFinal="5"/>
+   <Tireur REF="7" RangInitial="6" RangFinal="6"/>
+   <Tireur REF="4" RangInitial="7" RangFinal="7"/>
+   <Tireur REF="8" RangInitial="8" RangFinal="8"/>
+   <SuiteDeTableaux ID="SuiteTab_A" Titre="Tableau principal" NbDeTableaux="3">
+    <Tableau ID="A8" Titre="Tableau de 8" Taille="8" DestinationDesElimines="SuiteTab_B">
+     <Match ID="1" Piste="2" Date="15.03.2026" Heure="14:07">
+      <Tireur REF="1" Score="0" Statut="D"/>
+      <Tireur REF="8" Score="7" Statut="V"/>
+      <Arbitre REF="1" Role="P"/>
+     </Match>
+     <Match ID="2" Piste="3" Date="15.03.2026" Heure="15:14">
+      <Tireur REF="3" Score="4" Statut="V"/>
+      <Tireur REF="6" Score="0" Statut="D"/>
+      <Arbitre REF="1" Role="P"/>
+     </Match>
+     <Match ID="3" Piste="4" Date="15.03.2026" Heure="16:21">
+      <Tireur REF="2" Score="13" Statut="V"/>
+      <Tireur REF="7" Score="6" Statut="D"/>
+      <Arbitre REF="1" Role="P"/>
+     </Match>
+     <Match ID="4" Piste="1" Date="15.03.2026" Heure="17:28">
+      <Tireur REF="4" Score="8" Statut="V"/>
+      <Tireur REF="5" Score="7" Statut="D"/>
+      <Arbitre REF="1" Role="P"/>
+     </Match>
+    </Tableau>
+    <Tableau ID="A4" Titre="Demi-finales" Taille="4" DestinationDesElimines="SuiteTab_D">
+     <Match ID="1" Piste="2" Date="15.03.2026" Heure="13:35">
+      <Tireur REF="8" Score="7" Statut="V"/>
+      <Tireur REF="3" Score="4" Statut="D"/>
+      <Arbitre REF="1" Role="P"/>
+     </Match>
+     <Match ID="2" Piste="3" Date="15.03.2026" Heure="14:42">
+      <Tireur REF="2" Score="3" Statut="D"/>
+      <Tireur REF="4" Score="11" Statut="V"/>
+      <Arbitre REF="1" Role="P"/>
+     </Match>
+    </Tableau>
+    <Tableau ID="A2" Titre="Finale" Taille="2">
+     <Match ID="1" Piste="4" Date="15.03.2026" Heure="15:49">
+      <Tireur REF="8" Score="2" Statut="D"/>
+      <Tireur REF="4" Score="6" Statut="V"/>
+      <Arbitre REF="1" Role="P"/>
+     </Match>
+    </Tableau>
+   </SuiteDeTableaux>
+   <SuiteDeTableaux ID="SuiteTab_B" Titre="Tableau pour la 5e place" NbDeTableaux="2">
+    <Tableau ID="B4" Titre="Tableau 5-8 de 4" Taille="4" DestinationDesElimines="SuiteTab_C">
+     <Match ID="1" Piste="2" Date="15.03.2026" Heure="17:03">
+      <Tireur REF="1" Score="6" Statut="V"/>
+      <Tireur REF="7" Score="1" Statut="D"/>
+      <Arbitre REF="1" Role="P"/>
+     </Match>
+     <Match ID="2" Piste="3" Date="15.03.2026" Heure="13:10">
+      <Tireur REF="6" Score="3" Statut="D"/>
+      <Tireur REF="5" Score="11" Statut="V"/>
+      <Arbitre REF="1" Role="P"/>
+     </Match>
+    </Tableau>
+    <Tableau ID="B2" Titre="5e place" Taille="2">
+     <Match ID="1" Piste="4" Date="15.03.2026" Heure="14:17">
+      <Tireur REF="1" Score="9" Statut="V"/>
+      <Tireur REF="5" Score="8" Statut="D"/>
+      <Arbitre REF="1" Role="P"/>
+     </Match>
+    </Tableau>
+   </SuiteDeTableaux>
+   <SuiteDeTableaux ID="SuiteTab_C" Titre="Match pour la 7e place" NbDeTableaux="1">
+    <Tableau ID="C2" Titre="7e place" Taille="2">
+     <Match ID="1" Piste="1" Date="15.03.2026" Heure="15:24">
+      <Tireur REF="7" Score="7" Statut="V"/>
+      <Tireur REF="6" Score="3" Statut="D"/>
+      <Arbitre REF="1" Role="P"/>
+     </Match>
+    </Tableau>
+   </SuiteDeTableaux>
+   <SuiteDeTableaux ID="SuiteTab_D" Titre="Match pour la 3e place" NbDeTableaux="1">
+    <Tableau ID="D2" Titre="Troisième place" Taille="2">
+     <Match ID="1" Piste="1" Date="15.03.2026" Heure="16:56">
+      <Tireur REF="3" Score="9" Statut="D"/>
+      <Tireur REF="2" Score="13" Statut="V"/>
+      <Arbitre REF="1" Role="P"/>
+     </Match>
+    </Tableau>
+   </SuiteDeTableaux>
+  </PhaseDeTableaux>
+  <ClassementGeneral PhaseID="4"/>
+ </Phases>
+</CompetitionIndividuelle>"
+`;
+
+exports[`XML, profil ffe : sortie inchangée (ADR-0076) > tableau direct : instantané 1`] = `
+"<?xml version="1.0" encoding="UTF-8"?>
+<CompetitionIndividuelle Version="3.3" Couleur="#3B82F6" Championnat="" ID="" Annee="2025 - 2026" Arme="S" Sexe="X" Categorie="Seniors" Date="15.03.2026" Appel="" Scratch="" Debut="" Organisateur="Cercle d’escrime" Niveau="X" TitreLong="Épreuve de référence" URLorganisateur="" ScoreAleatoire="0" TailleMinimaleEquipe="3" ClassementDefautEquipe="9999" ClassementManuel="0" Lieu="Nantes" Label="Réf">
+ <Tireurs>
+  <Tireur ID="1" Classement="1" Nom="NOM1" Prenom="Prénom1" DateNaissance="11.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 2" Licence="0100001" LicenceNat="0100001" IdOrigine="0100001" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="D" Departement="" RangPoules="1" RangFinal="1"/>
+  <Tireur ID="2" Classement="2" Nom="NOM2" Prenom="Prénom2" DateNaissance="12.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 3" Licence="0100002" LicenceNat="0100002" IdOrigine="0100002" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="D" Departement="" RangPoules="2" RangFinal="2"/>
+  <Tireur ID="3" Classement="3" Nom="NOM3" Prenom="Prénom3" DateNaissance="13.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 1" Licence="0100003" LicenceNat="0100003" IdOrigine="0100003" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="D" Departement="" RangPoules="3" RangFinal="3"/>
+  <Tireur ID="4" Classement="4" Nom="NOM4" Prenom="Prénom4" DateNaissance="14.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 2" Licence="0100004" LicenceNat="0100004" IdOrigine="0100004" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="G" Departement="" RangPoules="4" RangFinal="4"/>
+  <Tireur ID="5" Classement="5" Nom="NOM5" Prenom="Prénom5" DateNaissance="15.05.2000" Sexe="M" Nation="FRA" Region="PAYS DE LA LOIRE" Ligue="PAYS DE LA LOIRE" Club="Club 3" Licence="0100005" LicenceNat="0100005" IdOrigine="0100005" Ranking="0" Exporte="0" Presence="1" Statut="Q" Points="" Lateralite="D" Departement="" RangPoules="5" RangFinal="5"/>
+ </Tireurs>
+ <Equipes/>
+ <Arbitres>
+  <Arbitre ID="1" Nom="ARBITRE1" Prenom="A1" DateNaissance="" Sexe="F" Arme="S" Nation="FRA" Region="BRETAGNE" Ligue="BRETAGNE" Club="Club arbitres" Licence="R1" Categorie="Régional" Ranking="0" Exporte="0" Statut="F" Departement=""/>
+ </Arbitres>
+ <Phases PhaseEnCours="4">
+  <Pointage/>
+  <PhaseDeTableaux PhaseID="3" ScoreMax="15">
+   <Tireur REF="1" RangInitial="1" RangFinal="1"/>
+   <Tireur REF="2" RangInitial="2" RangFinal="2"/>
+   <Tireur REF="3" RangInitial="3" RangFinal="3"/>
+   <Tireur REF="4" RangInitial="4" RangFinal="4"/>
+   <Tireur REF="5" RangInitial="5" RangFinal="5"/>
+   <SuiteDeTableaux ID="SuiteTab_A" Titre="Tableau principal" NbDeTableaux="3">
+    <Tableau ID="A8" Titre="Tableau de 8" Taille="8">
+     <Match ID="1" Date="15.03.2026" Heure="14:07">
+      <Tireur REF="1" Score="0" Statut="Q"/>
+      <Tireur/>
+     </Match>
+     <Match ID="2" Piste="3" Date="15.03.2026" Heure="15:14">
+      <Tireur REF="5" Score="0" Statut="D"/>
+      <Tireur REF="4" Score="7" Statut="V"/>
+      <Arbitre REF="1" Role="P"/>
+     </Match>
+     <Match ID="3" Date="15.03.2026" Heure="16:21">
+      <Tireur REF="3" Score="0" Statut="Q"/>
+      <Tireur/>
+     </Match>
+     <Match ID="4" Date="15.03.2026" Heure="17:28">
+      <Tireur REF="2" Score="0" Statut="Q"/>
+      <Tireur/>
+     </Match>
+    </Tableau>
+    <Tableau ID="A4" Titre="Demi-finales" Taille="4">
+     <Match ID="1" Piste="2" Date="15.03.2026" Heure="13:35">
+      <Tireur REF="1" Score="4" Statut="V"/>
+      <Tireur REF="4" Score="0" Statut="D"/>
+      <Arbitre REF="1" Role="P"/>
+     </Match>
+     <Match ID="2" Piste="3" Date="15.03.2026" Heure="14:42">
+      <Tireur REF="3" Score="13" Statut="V"/>
+      <Tireur REF="2" Score="6" Statut="D"/>
+      <Arbitre REF="1" Role="P"/>
+     </Match>
+    </Tableau>
+    <Tableau ID="A2" Titre="Finale" Taille="2">
+     <Match ID="1" Piste="4" Date="15.03.2026" Heure="15:49">
+      <Tireur REF="1" Score="8" Statut="V"/>
+      <Tireur REF="3" Score="7" Statut="D"/>
+      <Arbitre REF="1" Role="P"/>
+     </Match>
+    </Tableau>
+   </SuiteDeTableaux>
+  </PhaseDeTableaux>
+  <ClassementGeneral PhaseID="4"/>
+ </Phases>
+</CompetitionIndividuelle>"
+`;
+
+exports[`XML, profil ffe : sortie inchangée (ADR-0076) > équipes : instantané 1`] = `
+"<?xml version="1.0" encoding="UTF-8"?>
+<CompetitionParEquipes Championnat="" ID="" Annee="2025 - 2026" Arme="S" Sexe="M" Categorie="M17" Date="15.03.2026" Appel="" Scratch="" Debut="" Organisateur="Cercle d’escrime" TitreLong="Épreuve de référence" TitreCourt="Réf" Lieu="Nantes" TailleMinimaleEquipe="3">
+ <Equipes>
+  <Equipe ID="1" Nom="Equipe 1" Nation="FRA" Ligue="PAYS DE LA LOIRE" Club="Club 1" Classement="1">
+   <Tireur ID="100" Nom="NOM100" Prenom="Prénom100" DateNaissance="11.05.2000" Sexe="M" Nation="FRA" Ligue="PAYS DE LA LOIRE" Club="Club 2" Licence="0100100" LicenceNat="0100100" IdOrigine="0100100"/>
+   <Tireur ID="101" Nom="NOM101" Prenom="Prénom101" DateNaissance="12.05.2000" Sexe="M" Nation="FRA" Ligue="PAYS DE LA LOIRE" Club="Club 3" Licence="0100101" LicenceNat="0100101" IdOrigine="0100101"/>
+   <Tireur ID="102" Nom="NOM102" Prenom="Prénom102" DateNaissance="13.05.2000" Sexe="M" Nation="FRA" Ligue="PAYS DE LA LOIRE" Club="Club 1" Licence="0100102" LicenceNat="0100102" IdOrigine="0100102"/>
+  </Equipe>
+  <Equipe ID="2" Nom="Equipe 2" Nation="FRA" Ligue="PAYS DE LA LOIRE" Club="Club 2" Classement="2">
+   <Tireur ID="103" Nom="NOM103" Prenom="Prénom103" DateNaissance="14.05.2000" Sexe="M" Nation="FRA" Ligue="PAYS DE LA LOIRE" Club="Club 2" Licence="0100103" LicenceNat="0100103" IdOrigine="0100103"/>
+   <Tireur ID="104" Nom="NOM104" Prenom="Prénom104" DateNaissance="15.05.2000" Sexe="M" Nation="FRA" Ligue="PAYS DE LA LOIRE" Club="Club 3" Licence="0100104" LicenceNat="0100104" IdOrigine="0100104"/>
+   <Tireur ID="105" Nom="NOM105" Prenom="Prénom105" DateNaissance="16.05.2000" Sexe="M" Nation="FRA" Ligue="PAYS DE LA LOIRE" Club="Club 1" Licence="0100105" LicenceNat="0100105" IdOrigine="0100105"/>
+  </Equipe>
+  <Equipe ID="3" Nom="Equipe 3" Nation="FRA" Ligue="PAYS DE LA LOIRE" Club="Club 3" Classement="3">
+   <Tireur ID="106" Nom="NOM106" Prenom="Prénom106" DateNaissance="17.05.2000" Sexe="M" Nation="FRA" Ligue="PAYS DE LA LOIRE" Club="Club 2" Licence="0100106" LicenceNat="0100106" IdOrigine="0100106"/>
+   <Tireur ID="107" Nom="NOM107" Prenom="Prénom107" DateNaissance="18.05.2000" Sexe="M" Nation="FRA" Ligue="PAYS DE LA LOIRE" Club="Club 3" Licence="0100107" LicenceNat="0100107" IdOrigine="0100107"/>
+   <Tireur ID="108" Nom="NOM108" Prenom="Prénom108" DateNaissance="10.05.2000" Sexe="M" Nation="FRA" Ligue="PAYS DE LA LOIRE" Club="Club 1" Licence="0100108" LicenceNat="0100108" IdOrigine="0100108"/>
+  </Equipe>
+  <Equipe ID="4" Nom="Equipe 4" Nation="FRA" Ligue="PAYS DE LA LOIRE" Club="Club 4" Classement="4">
+   <Tireur ID="109" Nom="NOM109" Prenom="Prénom109" DateNaissance="11.05.2000" Sexe="M" Nation="FRA" Ligue="PAYS DE LA LOIRE" Club="Club 2" Licence="0100109" LicenceNat="0100109" IdOrigine="0100109"/>
+   <Tireur ID="110" Nom="NOM110" Prenom="Prénom110" DateNaissance="12.05.2000" Sexe="M" Nation="FRA" Ligue="PAYS DE LA LOIRE" Club="Club 3" Licence="0100110" LicenceNat="0100110" IdOrigine="0100110"/>
+   <Tireur ID="111" Nom="NOM111" Prenom="Prénom111" DateNaissance="13.05.2000" Sexe="M" Nation="FRA" Ligue="PAYS DE LA LOIRE" Club="Club 1" Licence="0100111" LicenceNat="0100111" IdOrigine="0100111"/>
+  </Equipe>
+  <Equipe ID="5" Nom="Equipe 5" Nation="FRA" Ligue="PAYS DE LA LOIRE" Club="Club 5" Classement="5">
+   <Tireur ID="112" Nom="NOM112" Prenom="Prénom112" DateNaissance="14.05.2000" Sexe="M" Nation="FRA" Ligue="PAYS DE LA LOIRE" Club="Club 2" Licence="0100112" LicenceNat="0100112" IdOrigine="0100112"/>
+   <Tireur ID="113" Nom="NOM113" Prenom="Prénom113" DateNaissance="15.05.2000" Sexe="M" Nation="FRA" Ligue="PAYS DE LA LOIRE" Club="Club 3" Licence="0100113" LicenceNat="0100113" IdOrigine="0100113"/>
+   <Tireur ID="114" Nom="NOM114" Prenom="Prénom114" DateNaissance="16.05.2000" Sexe="M" Nation="FRA" Ligue="PAYS DE LA LOIRE" Club="Club 1" Licence="0100114" LicenceNat="0100114" IdOrigine="0100114"/>
+  </Equipe>
+  <Equipe ID="6" Nom="Equipe 6" Nation="FRA" Ligue="PAYS DE LA LOIRE" Club="Club 6" Classement="6">
+   <Tireur ID="115" Nom="NOM115" Prenom="Prénom115" DateNaissance="17.05.2000" Sexe="M" Nation="FRA" Ligue="PAYS DE LA LOIRE" Club="Club 2" Licence="0100115" LicenceNat="0100115" IdOrigine="0100115"/>
+   <Tireur ID="116" Nom="NOM116" Prenom="Prénom116" DateNaissance="18.05.2000" Sexe="M" Nation="FRA" Ligue="PAYS DE LA LOIRE" Club="Club 3" Licence="0100116" LicenceNat="0100116" IdOrigine="0100116"/>
+   <Tireur ID="117" Nom="NOM117" Prenom="Prénom117" DateNaissance="10.05.2000" Sexe="M" Nation="FRA" Ligue="PAYS DE LA LOIRE" Club="Club 1" Licence="0100117" LicenceNat="0100117" IdOrigine="0100117"/>
+  </Equipe>
+ </Equipes>
+ <Arbitres>
+  <Arbitre ID="1" Nom="ARBITRE1" Prenom="A1" Nation="FRA" Ligue="BRETAGNE" Club="Club arbitres" Licence="R1"/>
+ </Arbitres>
+  <Phases>
+   <PhaseDeTableaux PhaseID="PhaseTableaux1" ID="1">
+    <Equipe REF="1" RangInitial="1" RangFinal="1"/>
+    <Equipe REF="2" RangInitial="2" RangFinal="2"/>
+    <Equipe REF="3" RangInitial="3" RangFinal="3"/>
+    <Equipe REF="4" RangInitial="4" RangFinal="4"/>
+    <Equipe REF="5" RangInitial="5" RangFinal="5"/>
+    <Equipe REF="6" RangInitial="6" RangFinal="6"/>
+    <SuiteDeTableaux ID="SuiteTab_A" Titre="Tableau principal" NbDeTableaux="3">
+     <Tableau ID="A8" Titre="Tableau de 8" Taille="8" DestinationDesElimines="SuiteTab_B">
+      <Match ID="1">
+       <Equipe REF="1" Statut="V" Place="1"/>
+       <Equipe/>
+      </Match>
+      <Match ID="2" Piste="1">
+       <Equipe REF="5" Score="40" Statut="D" Place="5" Cote="D"/>
+       <Equipe REF="4" Score="45" Statut="V" Place="4" Cote="G"/>
+       <Assaut ID="1">
+        <Tireur REF="114" Score="4" Cote="D"/>
+        <Tireur REF="111" Score="5" Cote="G"/>
+       </Assaut>
+       <Assaut ID="2">
+        <Tireur REF="112" Score="8" Cote="D"/>
+        <Tireur REF="110" Score="10" Cote="G"/>
+       </Assaut>
+       <Assaut ID="3">
+        <Tireur REF="113" Score="12" Cote="D"/>
+        <Tireur REF="109" Score="15" Cote="G"/>
+       </Assaut>
+       <Assaut ID="4">
+        <Tireur REF="112" Score="16" Cote="D"/>
+        <Tireur REF="111" Score="20" Cote="G"/>
+       </Assaut>
+       <Assaut ID="5">
+        <Tireur REF="114" Score="20" Cote="D"/>
+        <Tireur REF="109" Score="25" Cote="G"/>
+       </Assaut>
+       <Assaut ID="6">
+        <Tireur REF="113" Score="24" Cote="D"/>
+        <Tireur REF="110" Score="30" Cote="G"/>
+       </Assaut>
+       <Assaut ID="7">
+        <Tireur REF="112" Score="28" Cote="D"/>
+        <Tireur REF="109" Score="35" Cote="G"/>
+       </Assaut>
+       <Assaut ID="8">
+        <Tireur REF="113" Score="32" Cote="D"/>
+        <Tireur REF="111" Score="40" Cote="G"/>
+       </Assaut>
+       <Assaut ID="9">
+        <Tireur REF="114" Score="36" Cote="D"/>
+        <Tireur REF="110" Score="45" Cote="G"/>
+       </Assaut>
+      </Match>
+      <Match ID="3" Piste="1">
+       <Equipe REF="3" Score="45" Statut="V" Place="3" Cote="D"/>
+       <Equipe REF="6" Score="40" Statut="D" Place="6" Cote="G"/>
+       <Assaut ID="1">
+        <Tireur REF="108" Score="5" Cote="D"/>
+        <Tireur REF="117" Score="4" Cote="G"/>
+       </Assaut>
+       <Assaut ID="2">
+        <Tireur REF="106" Score="10" Cote="D"/>
+        <Tireur REF="116" Score="8" Cote="G"/>
+       </Assaut>
+       <Assaut ID="3">
+        <Tireur REF="107" Score="15" Cote="D"/>
+        <Tireur REF="115" Score="12" Cote="G"/>
+       </Assaut>
+       <Assaut ID="4">
+        <Tireur REF="106" Score="20" Cote="D"/>
+        <Tireur REF="117" Score="16" Cote="G"/>
+       </Assaut>
+       <Assaut ID="5">
+        <Tireur REF="108" Score="25" Cote="D"/>
+        <Tireur REF="115" Score="20" Cote="G"/>
+       </Assaut>
+       <Assaut ID="6">
+        <Tireur REF="107" Score="30" Cote="D"/>
+        <Tireur REF="116" Score="24" Cote="G"/>
+       </Assaut>
+       <Assaut ID="7">
+        <Tireur REF="106" Score="35" Cote="D"/>
+        <Tireur REF="115" Score="28" Cote="G"/>
+       </Assaut>
+       <Assaut ID="8">
+        <Tireur REF="107" Score="40" Cote="D"/>
+        <Tireur REF="117" Score="32" Cote="G"/>
+       </Assaut>
+       <Assaut ID="9">
+        <Tireur REF="108" Score="45" Cote="D"/>
+        <Tireur REF="116" Score="36" Cote="G"/>
+       </Assaut>
+      </Match>
+      <Match ID="4">
+       <Equipe REF="2" Statut="V" Place="2"/>
+       <Equipe/>
+      </Match>
+     </Tableau>
+     <Tableau ID="A4" Titre="Demi-finales" Taille="4" DestinationDesElimines="SuiteTab_C">
+      <Match ID="1" Piste="1">
+       <Equipe REF="1" Score="45" Statut="V" Place="1" Cote="D"/>
+       <Equipe REF="4" Score="40" Statut="D" Place="4" Cote="G"/>
+       <Assaut ID="1">
+        <Tireur REF="102" Score="5" Cote="D"/>
+        <Tireur REF="111" Score="4" Cote="G"/>
+       </Assaut>
+       <Assaut ID="2">
+        <Tireur REF="100" Score="10" Cote="D"/>
+        <Tireur REF="110" Score="8" Cote="G"/>
+       </Assaut>
+       <Assaut ID="3">
+        <Tireur REF="101" Score="15" Cote="D"/>
+        <Tireur REF="109" Score="12" Cote="G"/>
+       </Assaut>
+       <Assaut ID="4">
+        <Tireur REF="100" Score="20" Cote="D"/>
+        <Tireur REF="111" Score="16" Cote="G"/>
+       </Assaut>
+       <Assaut ID="5">
+        <Tireur REF="102" Score="25" Cote="D"/>
+        <Tireur REF="109" Score="20" Cote="G"/>
+       </Assaut>
+       <Assaut ID="6">
+        <Tireur REF="101" Score="30" Cote="D"/>
+        <Tireur REF="110" Score="24" Cote="G"/>
+       </Assaut>
+       <Assaut ID="7">
+        <Tireur REF="100" Score="35" Cote="D"/>
+        <Tireur REF="109" Score="28" Cote="G"/>
+       </Assaut>
+       <Assaut ID="8">
+        <Tireur REF="101" Score="40" Cote="D"/>
+        <Tireur REF="111" Score="32" Cote="G"/>
+       </Assaut>
+       <Assaut ID="9">
+        <Tireur REF="102" Score="45" Cote="D"/>
+        <Tireur REF="110" Score="36" Cote="G"/>
+       </Assaut>
+      </Match>
+      <Match ID="2" Piste="1">
+       <Equipe REF="3" Score="40" Statut="D" Place="3" Cote="D"/>
+       <Equipe REF="2" Score="45" Statut="V" Place="2" Cote="G"/>
+       <Assaut ID="1">
+        <Tireur REF="108" Score="4" Cote="D"/>
+        <Tireur REF="105" Score="5" Cote="G"/>
+       </Assaut>
+       <Assaut ID="2">
+        <Tireur REF="106" Score="8" Cote="D"/>
+        <Tireur REF="104" Score="10" Cote="G"/>
+       </Assaut>
+       <Assaut ID="3">
+        <Tireur REF="107" Score="12" Cote="D"/>
+        <Tireur REF="103" Score="15" Cote="G"/>
+       </Assaut>
+       <Assaut ID="4">
+        <Tireur REF="106" Score="16" Cote="D"/>
+        <Tireur REF="105" Score="20" Cote="G"/>
+       </Assaut>
+       <Assaut ID="5">
+        <Tireur REF="108" Score="20" Cote="D"/>
+        <Tireur REF="103" Score="25" Cote="G"/>
+       </Assaut>
+       <Assaut ID="6">
+        <Tireur REF="107" Score="24" Cote="D"/>
+        <Tireur REF="104" Score="30" Cote="G"/>
+       </Assaut>
+       <Assaut ID="7">
+        <Tireur REF="106" Score="28" Cote="D"/>
+        <Tireur REF="103" Score="35" Cote="G"/>
+       </Assaut>
+       <Assaut ID="8">
+        <Tireur REF="107" Score="32" Cote="D"/>
+        <Tireur REF="105" Score="40" Cote="G"/>
+       </Assaut>
+       <Assaut ID="9">
+        <Tireur REF="108" Score="36" Cote="D"/>
+        <Tireur REF="104" Score="45" Cote="G"/>
+       </Assaut>
+      </Match>
+     </Tableau>
+     <Tableau ID="A2" Titre="Finale" Taille="2">
+      <Match ID="1" Piste="1">
+       <Equipe REF="1" Score="45" Statut="V" Place="1" Cote="D"/>
+       <Equipe REF="2" Score="40" Statut="D" Place="2" Cote="G"/>
+       <Assaut ID="1">
+        <Tireur REF="102" Score="5" Cote="D"/>
+        <Tireur REF="105" Score="4" Cote="G"/>
+       </Assaut>
+       <Assaut ID="2">
+        <Tireur REF="100" Score="10" Cote="D"/>
+        <Tireur REF="104" Score="8" Cote="G"/>
+       </Assaut>
+       <Assaut ID="3">
+        <Tireur REF="101" Score="15" Cote="D"/>
+        <Tireur REF="103" Score="12" Cote="G"/>
+       </Assaut>
+       <Assaut ID="4">
+        <Tireur REF="100" Score="20" Cote="D"/>
+        <Tireur REF="105" Score="16" Cote="G"/>
+       </Assaut>
+       <Assaut ID="5">
+        <Tireur REF="102" Score="25" Cote="D"/>
+        <Tireur REF="103" Score="20" Cote="G"/>
+       </Assaut>
+       <Assaut ID="6">
+        <Tireur REF="101" Score="30" Cote="D"/>
+        <Tireur REF="104" Score="24" Cote="G"/>
+       </Assaut>
+       <Assaut ID="7">
+        <Tireur REF="100" Score="35" Cote="D"/>
+        <Tireur REF="103" Score="28" Cote="G"/>
+       </Assaut>
+       <Assaut ID="8">
+        <Tireur REF="101" Score="40" Cote="D"/>
+        <Tireur REF="105" Score="32" Cote="G"/>
+       </Assaut>
+       <Assaut ID="9">
+        <Tireur REF="102" Score="45" Cote="D"/>
+        <Tireur REF="104" Score="36" Cote="G"/>
+       </Assaut>
+      </Match>
+     </Tableau>
+    </SuiteDeTableaux>
+    <SuiteDeTableaux ID="SuiteTab_B" Titre="Tableau pour la 5e place" NbDeTableaux="2">
+     <Tableau ID="B4" Titre="Tableau 5-8 de 4" Taille="4">
+      <Match ID="1">
+       <Equipe REF="5" Statut="V" Place="1"/>
+       <Equipe/>
+      </Match>
+      <Match ID="2">
+       <Equipe REF="6" Statut="V" Place="2"/>
+       <Equipe/>
+      </Match>
+     </Tableau>
+     <Tableau ID="B2" Titre="5e place" Taille="2">
+      <Match ID="1" Piste="1">
+       <Equipe REF="5" Score="45" Statut="V" Place="1" Cote="D"/>
+       <Equipe REF="6" Score="40" Statut="D" Place="2" Cote="G"/>
+       <Assaut ID="1">
+        <Tireur REF="114" Score="5" Cote="D"/>
+        <Tireur REF="117" Score="4" Cote="G"/>
+       </Assaut>
+       <Assaut ID="2">
+        <Tireur REF="112" Score="10" Cote="D"/>
+        <Tireur REF="116" Score="8" Cote="G"/>
+       </Assaut>
+       <Assaut ID="3">
+        <Tireur REF="113" Score="15" Cote="D"/>
+        <Tireur REF="115" Score="12" Cote="G"/>
+       </Assaut>
+       <Assaut ID="4">
+        <Tireur REF="112" Score="20" Cote="D"/>
+        <Tireur REF="117" Score="16" Cote="G"/>
+       </Assaut>
+       <Assaut ID="5">
+        <Tireur REF="114" Score="25" Cote="D"/>
+        <Tireur REF="115" Score="20" Cote="G"/>
+       </Assaut>
+       <Assaut ID="6">
+        <Tireur REF="113" Score="30" Cote="D"/>
+        <Tireur REF="116" Score="24" Cote="G"/>
+       </Assaut>
+       <Assaut ID="7">
+        <Tireur REF="112" Score="35" Cote="D"/>
+        <Tireur REF="115" Score="28" Cote="G"/>
+       </Assaut>
+       <Assaut ID="8">
+        <Tireur REF="113" Score="40" Cote="D"/>
+        <Tireur REF="117" Score="32" Cote="G"/>
+       </Assaut>
+       <Assaut ID="9">
+        <Tireur REF="114" Score="45" Cote="D"/>
+        <Tireur REF="116" Score="36" Cote="G"/>
+       </Assaut>
+      </Match>
+     </Tableau>
+    </SuiteDeTableaux>
+    <SuiteDeTableaux ID="SuiteTab_C" Titre="Match pour la 3e place" NbDeTableaux="1">
+     <Tableau ID="C2" Titre="Troisième place" Taille="2">
+      <Match ID="1" Piste="1">
+       <Equipe REF="4" Score="40" Statut="D" Place="1" Cote="D"/>
+       <Equipe REF="3" Score="45" Statut="V" Place="2" Cote="G"/>
+       <Assaut ID="1">
+        <Tireur REF="111" Score="4" Cote="D"/>
+        <Tireur REF="108" Score="5" Cote="G"/>
+       </Assaut>
+       <Assaut ID="2">
+        <Tireur REF="109" Score="8" Cote="D"/>
+        <Tireur REF="107" Score="10" Cote="G"/>
+       </Assaut>
+       <Assaut ID="3">
+        <Tireur REF="110" Score="12" Cote="D"/>
+        <Tireur REF="106" Score="15" Cote="G"/>
+       </Assaut>
+       <Assaut ID="4">
+        <Tireur REF="109" Score="16" Cote="D"/>
+        <Tireur REF="108" Score="20" Cote="G"/>
+       </Assaut>
+       <Assaut ID="5">
+        <Tireur REF="111" Score="20" Cote="D"/>
+        <Tireur REF="106" Score="25" Cote="G"/>
+       </Assaut>
+       <Assaut ID="6">
+        <Tireur REF="110" Score="24" Cote="D"/>
+        <Tireur REF="107" Score="30" Cote="G"/>
+       </Assaut>
+       <Assaut ID="7">
+        <Tireur REF="109" Score="28" Cote="D"/>
+        <Tireur REF="106" Score="35" Cote="G"/>
+       </Assaut>
+       <Assaut ID="8">
+        <Tireur REF="110" Score="32" Cote="D"/>
+        <Tireur REF="108" Score="40" Cote="G"/>
+       </Assaut>
+       <Assaut ID="9">
+        <Tireur REF="111" Score="36" Cote="D"/>
+        <Tireur REF="107" Score="45" Cote="G"/>
+       </Assaut>
+      </Match>
+     </Tableau>
+    </SuiteDeTableaux>
+   </PhaseDeTableaux>
+  </Phases>
+</CompetitionParEquipes>"
+`;
