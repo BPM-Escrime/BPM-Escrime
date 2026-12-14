@@ -7,12 +7,9 @@
  */
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import App from '../App';
 import { ErrorBoundary } from '../components/ErrorBoundary';
-import { BpmClientProvider } from '../api/BpmClientContext';
 import { createWsClient } from '../api/WsClient';
-import { PlatformProvider } from '../platform/PlatformContext';
-import { BrowserPlatform } from '../../shared/platform/platforms';
+import { WebApp } from './WebApp';
 import { applyUiScale, loadUiScale } from '../services/uiScale';
 import { applyUiDensity, loadUiDensity } from '../services/uiDensity';
 import { installResizeGuard } from '../services/resizeGuard';
@@ -57,19 +54,13 @@ applyUiScale(loadUiScale());
 applyUiDensity(loadUiDensity());
 installResizeGuard();
 
-// Même origine : le cookie HttpOnly part avec le handshake, aucun jeton dans la page
-const client = createWsClient();
-
 const container = document.getElementById('root');
 if (container) {
+  // Même origine : le cookie HttpOnly part avec le handshake, aucun jeton dans la page
   createRoot(container).render(
     <React.StrictMode>
       <ErrorBoundary>
-        <PlatformProvider platform={new BrowserPlatform()}>
-          <BpmClientProvider client={client}>
-            <App />
-          </BpmClientProvider>
-        </PlatformProvider>
+        <WebApp client={createWsClient()} />
       </ErrorBoundary>
     </React.StrictMode>
   );

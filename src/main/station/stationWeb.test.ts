@@ -107,3 +107,22 @@ describe('stationWebDir', () => {
     expect(stationWebDir([path.join(dir, 'nope')])).toBeUndefined();
   });
 });
+
+describe('point d’appel unique (ADR-0060 lot 5)', () => {
+  it('registerStationWeb n’est appelé que par le serveur du poste', () => {
+    const root = path.join(__dirname, '..');
+    const files: string[] = [];
+    const walk = (d: string) => {
+      for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+        const f = path.join(d, e.name);
+        if (e.isDirectory()) walk(f);
+        else if (f.endsWith('.ts') && !f.endsWith('.test.ts')) files.push(f);
+      }
+    };
+    walk(root);
+    const callers = files
+      .filter(f => fs.readFileSync(f, 'utf8').includes('registerStationWeb('))
+      .map(f => path.relative(root, f));
+    expect(callers.sort()).toEqual(['station/stationServer.ts', 'station/stationWeb.ts']);
+  });
+});

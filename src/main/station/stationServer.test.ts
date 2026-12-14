@@ -361,6 +361,66 @@ d('mode Client-Serveur : comptes, connexion et /api (docs/adr/0029)', () => {
 });
 
 d('mode serveur --server : réglages de l\u2019exécution seulement (docs/adr/0060)', () => {
+  it('application web : / protégée, /login servi en --server seulement (ADR-0060 lot 5)', async () => {
+    const webDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bpm-web-srv-'));
+    fs.writeFileSync(path.join(webDir, 'index.html'), '<div id="root"></div>');
+    fs.writeFileSync(path.join(webDir, 'login.html'), '<form id="login-form"></form>');
+    const account = accounts.create({
+      login: 'w2',
+      password: 'mot-de-passe-solide-2',
+      role: 'assistant',
+    });
+    const cookie = `${STATION_COOKIE}=${accounts.openSession(account.id).token}`;
+    const port = somePort();
+    const serverRun = createStationServer({
+      db,
+      userDataDir: () => dir,
+      accounts: () => accounts,
+      host: '127.0.0.1',
+      reserve,
+      webDir,
+      runOverride: { enabled: true, port, useHttps: false },
+    });
+    const origin = `http://127.0.0.1:${port}`;
+    try {
+      await serverRun.apply();
+      const noCookie = await fetch(`${origin}/`, { redirect: 'manual' });
+      expect(noCookie.status).toBe(302);
+      expect(noCookie.headers.get('location')).toBe('/login');
+      expect((await fetch(`${origin}/`, { headers: { cookie } })).status).toBe(200);
+      const login = await fetch(`${origin}/login`);
+      expect(login.status).toBe(200);
+      expect(login.headers.get('content-security-policy')).toContain("script-src 'self'");
+    } finally {
+      await serverRun.stop();
+      fs.rmSync(webDir, { recursive: true, force: true });
+    }
+  });
+
+  it('application web absente hors --server : / et /login non servis', async () => {
+    const webDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bpm-web-desk-'));
+    fs.writeFileSync(path.join(webDir, 'index.html'), '<div id="root"></div>');
+    fs.writeFileSync(path.join(webDir, 'login.html'), '<form></form>');
+    const port = somePort();
+    const serverDesk = createStationServer({
+      db,
+      userDataDir: () => dir,
+      accounts: () => accounts,
+      host: '127.0.0.1',
+      reserve,
+      webDir,
+    });
+    try {
+      const status = await serverDesk.update({ enabled: true, port, useHttps: false });
+      const origin = status.url!;
+      expect((await fetch(`${origin}/login`)).status).toBe(404);
+      expect((await fetch(`${origin}/`, { redirect: 'manual' })).status).toBe(404);
+    } finally {
+      await serverDesk.stop();
+      fs.rmSync(webDir, { recursive: true, force: true });
+    }
+  });
+
   it('allume le serveur sans écrire station-server.json', async () => {
     const port = somePort();
     const serverRun = createStationServer({

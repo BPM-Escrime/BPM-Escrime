@@ -133,6 +133,8 @@ export interface StationServerOptions {
   host?: string;
   /** Ports déjà pris par BPM (serveurs distants des épreuves) */
   reserve?: { has(port: number): boolean; add(port: number): void; delete(port: number): void };
+  /** Dossier de l'application web (dist/web par défaut, ADR-0060 lot 5) : tests et installations */
+  webDir?: string;
   /** Adresse du poste montrée au DT (première adresse IPv4 du réseau local) */
   localAddress?: () => string;
   /**
@@ -227,7 +229,7 @@ export function createStationServer(opts: StationServerOptions): StationServer {
     });
     // Application web : seulement en --server (ADR-0060 lot 5) ; absente sans build web
     if (opts.runOverride !== undefined) {
-      const webDir = stationWebDir();
+      const webDir = opts.webDir ?? stationWebDir();
       if (webDir)
         registerStationWeb(app, {
           dir: webDir,
