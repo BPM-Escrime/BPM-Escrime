@@ -375,3 +375,22 @@ d('phase relue d’une formule sans tableau (docs/adr/0073)', () => {
     expect((await progressOf(comp.id)).phase).toEqual({ kind: 'pools', round: 1 });
   });
 });
+
+d('phase relue : retrait et réintégration (docs/adr/0073)', () => {
+  it('dernier match réglé par un retrait : « résultats » ; tireur réintégré : retour aux poules', async () => {
+    const comp = competition(oneRoundNoTableau(), 9);
+    await call('generatePools', { competitionId: comp.id, poolCount: 1 });
+    const matches = (session(comp.id).pools as Pool[])[0].matches;
+    await playPools(comp.id, matches.length - 1);
+    const phaseOf = async () =>
+      (await call('getCompetitionState', { competitionId: comp.id })).state.currentPhase;
+    expect(await phaseOf()).toBe(2);
+
+    const lastMatch = matches[matches.length - 1];
+    const fencerId = lastMatch.fencerA!.id;
+    await call('withdrawFencer', { competitionId: comp.id, fencerId, reason: 'abandon' });
+    expect(await phaseOf()).toBe(6);
+    await call('reinstateFencer', { competitionId: comp.id, fencerId });
+    expect(await phaseOf()).toBe(2);
+  });
+});

@@ -11,8 +11,10 @@ import { readPoolDraft, readPosteUiState } from './posteUiState';
 const { state } = vi.hoisted(() => ({ state: { restored: null as unknown } }));
 vi.mock('./useCompetitionSession', () => ({
   useCompetitionSession: () => ({ isLoaded: true, restoredState: state.restored }),
-  phaseFromNumber: (n: number) => (n === 5 ? 'tableau' : n === 2 ? 'pools' : undefined),
-  phaseNumber: (p: string) => ({ checkin: 0, pools: 2, ranking: 3, tableau: 5 })[p] ?? 0,
+  phaseFromNumber: (n: number) =>
+    ({ 2: 'pools', 5: 'tableau', 6: 'results' })[n as 2 | 5 | 6] ?? undefined,
+  phaseNumber: (p: string) =>
+    ({ checkin: 0, poolprep: 1, pools: 2, ranking: 3, tableau: 5, results: 6 })[p] ?? 0,
 }));
 
 function run(restored: Record<string, unknown>, overrides: Record<string, unknown> = {}) {
@@ -77,6 +79,16 @@ describe('onglet restauré (docs/adr/0017)', () => {
     expect(run({ currentPhase: 5 })).toHaveBeenCalledWith('checkin');
     localStorage.setItem('bellepoule-ui-c1', JSON.stringify({ tab: 'tableau' }));
     expect(run({ currentPhase: 2 })).toHaveBeenCalledWith('pools');
+    localStorage.clear();
+  });
+
+  it('épreuve terminée (phase relue 6) : poules → classement, classement validé (ADR-0073)', () => {
+    localStorage.setItem('bellepoule-ui-c1', JSON.stringify({ tab: 'pools' }));
+    const setRankingValidated = vi.fn();
+    expect(run({ currentPhase: 6 }, { setRankingValidated })).toHaveBeenCalledWith('ranking');
+    expect(setRankingValidated).toHaveBeenCalledWith(true);
+    // Relecture après le dernier score : le DT reste sur les poules
+    expect(run({ currentPhase: 6, reloaded: true })).not.toHaveBeenCalled();
     localStorage.clear();
   });
 
