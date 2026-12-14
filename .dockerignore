@@ -1,0 +1,15 @@
+.git
+.github
+node_modules
+dist
+e2e
+test-results
+coverage
+release
+docs
+wiki
+website
+plugins
+.claude
+.planning
+stats
