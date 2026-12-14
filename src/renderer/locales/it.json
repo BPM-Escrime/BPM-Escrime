@@ -5113,7 +5113,9 @@
     "closed_by_server": "Sessione chiusa dalla postazione server: ritorno alla postazione singola",
     "failed": "Connessione impossibile: {{message}}",
     "publish_on_server": "Pubblicazione riservata alla postazione server: pubblicare dalla postazione che ospita la gara",
-    "server_only": "Funzione riservata alla postazione server: eseguila dalla postazione che ospita la gara"
+    "server_only": "Funzione riservata alla postazione server: eseguila dalla postazione che ospita la gara",
+    "hosting_local": "Postazione locale: le gare sono salvate su questo computer.",
+    "hosting_remote": "Server remoto: le gare sono ospitate su {{server}} (account {{login}})."
   },
   "apiError": {
     "bracket_exists": "Tabellone già sorteggiato: gironi bloccati",
