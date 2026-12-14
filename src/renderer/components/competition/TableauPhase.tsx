@@ -5,6 +5,7 @@
 import { epreuveTagOf } from '../../../shared/utils/epreuveTag';
 import type { PrintTracking } from '../../hooks/usePrintTracking';
 import {
+  plateAssigner,
   tableauAssignmentsDiff,
   tableauScoreOps,
   type AssignmentsInput,
@@ -284,7 +285,7 @@ const TableauPhase: React.FC<TableauPhaseProps> = ({
         consolationBrackets={consolationBrackets}
         onConsolationBracketsChange={handleBracketsChange}
         plate={plate}
-        onPlateAssign={onAssign ? a => void onAssign({ matches: [a] }) : undefined}
+        onPlateAssign={plateAssigner(onAssign)}
         maxScore={tableMaxScore === 0 ? 999 : tableMaxScore}
         thirdPlaceMatch={thirdPlaceMatch}
         playAllPositions={playAllPositions}

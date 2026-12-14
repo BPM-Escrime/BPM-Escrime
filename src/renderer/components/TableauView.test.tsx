@@ -368,6 +368,29 @@ describe('TableauView', () => {
       await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1));
     });
 
+    it('piste d’un match de la consolante : écrite par le moteur (onPlateAssign)', async () => {
+      const onPlateAssign = vi.fn();
+      render(
+        <ToastProvider>
+          <ConfirmProvider>
+            <TableauView
+              ranking={rankingOf(8)}
+              matches={[]}
+              onMatchesChange={vi.fn()}
+              maxScore={15}
+              arenaCount={4}
+              plate={plate}
+              onPlateAssign={onPlateAssign}
+            />
+          </ConfirmProvider>
+        </ToastProvider>
+      );
+      const section = await screen.findByTestId('plate-section');
+      fireEvent.click(section.querySelector('[data-tour="match-arena"]')!);
+      fireEvent.click(await screen.findByRole('button', { name: /2$/ }));
+      expect(onPlateAssign).toHaveBeenCalledWith({ matchId: 'plate-2-0', strip: 2 });
+    });
+
     it('plate sans match : pas de section', async () => {
       renderWith({ ...plate, matches: [] });
       await screen.findByRole('heading', { name: /Classement après poules/ });
