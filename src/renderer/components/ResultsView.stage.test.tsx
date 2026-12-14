@@ -142,6 +142,18 @@ describe('Résultats après un tableau arrêté (ADR-0037)', () => {
     expect(matches).toBe(stage.matches);
   });
 
+  it('XML (FIE) : mêmes données, profil fie (docs/adr/0076)', () => {
+    Object.assign(URL, { createObjectURL: () => 'blob:x' });
+    view();
+    exportMenu('results.export_xml_ffe');
+    exportMenu('results.export_xml_fie');
+    const ffe = xml.mock.calls[0] as unknown[];
+    const fie = xml.mock.calls[1] as unknown[];
+    expect(ffe[8]).toEqual({ profile: 'ffe' });
+    expect(fie[8]).toEqual({ profile: 'fie' });
+    expect(fie.slice(0, 8)).toEqual(ffe.slice(0, 8));
+  });
+
   it('XML FFE : score cible du tableau (ScoreMax) sur le tableau principal et les tableaux de classement (#1957)', () => {
     Object.assign(URL, { createObjectURL: () => 'blob:x' });
     const bracket = {

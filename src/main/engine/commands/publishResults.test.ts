@@ -16,6 +16,8 @@ import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCo
 import type { CommandContext, SendResult, StationPort } from './context';
 import { invoke } from '../api/engine';
 import { wsRefusal } from '../api/wsAdapter';
+import { competitionResultsXml } from './exportResults';
+import { fieXsdErrors } from '../../../shared/utils/__tests__/fieXsd';
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
   default: (await import('../../../database/testing/nodeSqliteDatabase')).NodeSqliteDatabase,
@@ -95,6 +97,12 @@ d('publishResults : GREG', () => {
     expect(kind).toBe('greg');
     expect(request.xml).toContain('<CompetitionIndividuelle');
     expect(request.xml).toContain('TitreLong="Open de Vitré"');
+    // Profil ffe, jamais fie (docs/adr/0076, décision 5) : le XML de l'export xml, à l'octet près
+    expect(request.xml).toBe(competitionResultsXml(ctx, competitionId));
+    expect(request.xml).toBe(competitionResultsXml(ctx, competitionId, { profile: 'ffe' }));
+    expect(request.xml).not.toBe(competitionResultsXml(ctx, competitionId, { profile: 'fie' }));
+    expect(request.xml).toContain('Couleur=');
+    expect((await fieXsdErrors(request.xml as string)).length).toBeGreaterThan(0);
     expect(request.fields).toMatchObject({
       lieu: 'Gymnase',
       arme: 'E',
@@ -181,6 +189,8 @@ d('publishResults : dépôt FTP / HTTP', () => {
       request: { url: FTP.url, user: 'club', password: SECRET },
     });
     expect(sent[0].request.xml).toContain('TitreLong="Open de Vitré"');
+    // Profil ffe (docs/adr/0076, décision 5)
+    expect(sent[0].request.xml).toBe(competitionResultsXml(ctx, competitionId, { profile: 'ffe' }));
   });
 
   it.each([

@@ -15,6 +15,7 @@ import { type FormulaV2, type TeamMatchRule } from '../../../shared/domain/formu
 import type { CommandContext } from './context';
 import { teamStateView } from './teams';
 import { competitionResultsXml } from './exportResults';
+import { fieXsdErrors } from '../../../shared/utils/__tests__/fieXsd';
 import { invoke } from '../api/engine';
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
@@ -258,6 +259,12 @@ d('« toutes les places » en équipes : rencontres de classement par le moteur 
       '<SuiteDeTableaux ID="SuiteTab_D" Titre="Match pour la 3e place"',
     ]);
     for (let rank = 1; rank <= 8; rank++) expect(xml).toContain(`Classement="${rank}">`);
+    // Profil FIE (docs/adr/0076) : valide contre le schéma FIE 3.3, mêmes suites
+    const fie = competitionResultsXml(ctx, comp.id, { profile: 'fie' });
+    expect(await fieXsdErrors(fie)).toEqual([]);
+    expect(fie.match(/<SuiteDeTableaux ID="[^"]+" Titre="[^"]+"/g)).toEqual(
+      xml.match(/<SuiteDeTableaux ID="[^"]+" Titre="[^"]+"/g)
+    );
   });
 
   it('placesUpTo 4 : petite finale seule, perdants des quarts 5e à 8e, rangs distincts par place d’entrée (FIE o.98.3)', async () => {

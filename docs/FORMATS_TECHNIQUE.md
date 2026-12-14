@@ -293,6 +293,8 @@ UTF-8. Racine `CompetitionIndividuelle` ou `CompetitionParEquipes`, structure de
 
 Spécification FIE 3.3 et schéma XSD de référence : [docs/fie](fie/README.md).
 
+Deux profils, produits par le même écrivain ([ADR-0076](adr/0076-export-xml-profils-ffe-fie.md)) : `ffe`, décrit ci-dessous, et `fie` (plus bas).
+
 Attributs d'identification, restitués tels qu'ils ont été lus à l'import fédéral quand l'épreuve en vient :
 
 | Attribut | Valeur |
@@ -309,7 +311,20 @@ Attributs d'identification, restitués tels qu'ils ont été lus à l'import fé
 
 Individuel : `<Tireurs>` (avant tout classement : tous les inscrits, sans les tireurs passés dans une branche ; ensuite : le classement des poules), `<Equipes/>`, `<Arbitres>`, puis `<Phases>` avec `<Pointage/>`, `<TourDePoules>` (`<Poule>` et ses `<Match>`), `<PhaseDeTableaux>` (`<SuiteDeTableaux>`, `<Tableau>`, `<Match>`) et `<ClassementGeneral/>`. Les matchs portent la piste, la date et l'heure quand elles sont connues, et les arbitres (`P` principal, `A` second). Un exempt n'a ni score ni statut.
 
-Équipes : `<Equipes>` (`<Equipe ID Nom Nation Ligue Club Classement>` contenant ses `<Tireur>`), puis `<Arbitres>`. Toutes les équipes inscrites y figurent, `Classement` vide tant que le moteur ne les classe pas. Il est produit depuis la vue des équipes (boutons « XML (FFE) » et « Résultats FFF (.fff) ») et par le moteur (export XML, publication GREG et FTP) ; le moteur n'écrit `<Phases>` qu'une fois le tableau tiré. Aucun tour de poules n'est écrit dans ce fichier.
+Équipes : `<Equipes>` (`<Equipe ID Nom Nation Ligue Club Classement>` contenant ses `<Tireur>`), puis `<Arbitres>`. Toutes les équipes inscrites y figurent, `Classement` vide tant que le moteur ne les classe pas. Il est produit depuis la vue des équipes (boutons « XML (FFE) », « XML (FIE) » et « Résultats FFF (.fff) ») et par le moteur (export XML, publication GREG et FTP) ; le moteur n'écrit `<Phases>` qu'une fois le tableau tiré. Aucun tour de poules n'est écrit dans ce fichier.
+
+#### Profil `fie`
+
+Fichier valide contre `docs/fie/competitionSchema-v20.xsd` (vérifié en test). Mêmes rangs, poules, suites de tableaux, exempts, arbitres et horaires que le profil `ffe` ; seule l'écriture change :
+
+- Où : « XML (FIE) » dans le menu **Exporter** et le centre d'export de l'écran des résultats, et dans la vue des équipes ; format `xml-fie` de l'outil MCP `export_results` (sans `rankingFilter`, comme `xml`). La publication GREG / FTP et le format `xml` restent au profil `ffe`.
+- Racine : `Version="3.3"`, `Domaine` fédéral, sinon `C` ; `Arme` hors FIE (Sabre Laser, Autre) : `X` ; `Sexe` `M`, `F` ou `X`. Ni attribut propre à BellePoule (`Couleur`, `Niveau`, `Appel`…), ni `ScoreMax`, `PhaseEnCours`, `<Pointage/>`, `<ClassementGeneral>`, ni `<Equipes/>` en individuel.
+- Ordre du schéma : dans `<Match>`, `Arbitre` puis `Tireur` (ou `Equipe`).
+- Un attribut entier inconnu (rang d'un tireur exclu par carton noir) est omis, jamais écrit vide.
+- Issues (match et liste `<Tireurs>`), d'après le motif enregistré : motif `dns` (forfait ou sortie avant tout match) → `DNS`, forfait → `DNF`, abandon → `MED`, exclusion → `EXC`. Un tireur classé normalement n'a pas de statut dans `<Tireurs>`, dont le statut est lu sur la liste courante des tireurs.
+- Listes des phases : `Q` et `N` comme en `ffe`, un tireur sorti y est `N`. Les exemptés du tour de poules (tireurs du tableau absents des poules) sont listés dans `<Tireurs>`, en `X` dans la liste du tour et dans la liste du tableau.
+- `<TourDePoules NbQualifiesParPoule NbQualifiesParIndice>` d'après la règle de qualification de la formule : `pool_winner` 1 et 0 ; `pool_heads` ⌊count ÷ poules⌋, le reste des qualifiés réels à l'indice (jamais négatif) ; autres règles 0 et tous les qualifiés réels ; formule sans tableau 0 et 0.
+- Équipes : ni `Place` ni `Cote` sur `<Equipe>`.
 
 ### CSV et JSON
 

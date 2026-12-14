@@ -255,6 +255,7 @@
     "exporting": "A gerar…",
     "export_csv": "CSV",
     "export_xml_ffe": "XML (FFE)",
+    "export_xml_fie": "XML (FIE)",
     "export_fff": "Resultados FFF (.fff)",
     "export_fff_filtered": "Resultados FFF (.fff) — {{criteria}}",
     "export_pdf_ranking": "PDF da classificação",

@@ -381,6 +381,7 @@
     "exporting": "Wird erstellt…",
     "export_csv": "CSV",
     "export_xml_ffe": "XML (FFE)",
+    "export_xml_fie": "XML (FIE)",
     "export_fff": "Ergebnisse FFF (.fff)",
     "export_fff_filtered": "Ergebnisse FFF (.fff) — {{criteria}}",
     "export_pdf_ranking": "Ranglisten-PDF",

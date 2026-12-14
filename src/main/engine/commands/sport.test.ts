@@ -15,7 +15,8 @@ import type { DomainChange, CommandContext } from './context';
 import { buildBracket, effectiveSettings, generatePools, listMatches, recordScore } from './sport';
 import { assignPoolReferees } from './refereeing';
 import { getBracket, getPoolRanking } from './sessionView';
-import { exportResults } from './exportResults';
+import { competitionResultsXml, exportResults } from './exportResults';
+import { fieXsdErrors } from '../../../shared/utils/__tests__/fieXsd';
 import { planTableau } from '../../../shared/domain/tableau/tableauCalculations';
 import { invoke } from '../api/engine';
 import type { Pool, PoolRanking } from '../../../shared/types';
@@ -198,6 +199,26 @@ d('déroulé complet piloté hors écran', () => {
       exportResults(ctx, comp.id, { format: 'pdf', outputPath: path.join(dir, 'r.pdf') })
     ).rejects.toThrow(/PDF indisponible/);
     expect(fs.readFileSync(path.join(dir, 'r.xml'), 'utf-8')).toContain('NOM');
+
+    // Profil FIE (docs/adr/0076) : valide contre le schéma FIE 3.3 ; xml et la publication
+    // GREG / FTP (competitionResultsXml sans profil) restent au profil ffe
+    const fie = path.join(dir, 'r-fie.xml');
+    const rFie = await exportResults(ctx, comp.id, { format: 'xml-fie', outputPath: fie });
+    expect(rFie.format).toBe('xml-fie');
+    const fieXml = fs.readFileSync(fie, 'utf-8');
+    expect(fieXml).toContain('<CompetitionIndividuelle Version="3.3"');
+    expect(await fieXsdErrors(fieXml)).toEqual([]);
+    const ffeXml = fs.readFileSync(path.join(dir, 'r.xml'), 'utf-8');
+    expect(competitionResultsXml(ctx, comp.id)).toBe(ffeXml);
+    expect((await fieXsdErrors(ffeXml)).length).toBeGreaterThan(0);
+    // Filtre du classement refusé, comme pour xml
+    await expect(
+      exportResults(ctx, comp.id, {
+        format: 'xml-fie',
+        outputPath: path.join(dir, 'r-fie2.xml'),
+        rankingFilter: { gender: Gender.MALE },
+      })
+    ).rejects.toThrow(/html, pdf, fff/);
   });
 
   it('régénérer des poules jouées exige replace', async () => {

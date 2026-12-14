@@ -8,6 +8,7 @@
       "teamEntry.indice",
       "results.export_csv",
       "results.export_xml_ffe",
+      "results.export_xml_fie",
       "stats.early_finishes",
       "weapons.foil",
       "xiaomi.client_type_lobby"
@@ -27,6 +28,7 @@
       "teamEntry.victories",
       "results.export_csv",
       "results.export_xml_ffe",
+      "results.export_xml_fie",
       "stats.early_finishes",
       "xiaomi.client_type_lobby"
     ],
@@ -37,6 +39,7 @@
       "teamEntry.level",
       "results.export_csv",
       "results.export_xml_ffe",
+      "results.export_xml_fie",
       "shortcuts.category_navigation",
       "tableau.round_final",
       "xiaomi.client_type_lobby"
@@ -54,6 +57,7 @@
       "replay.title",
       "results.export_csv",
       "results.export_xml_ffe",
+      "results.export_xml_fie",
       "settings.animations_title",
       "settings.tts_m60",
       "shortcuts.category_actions",
@@ -83,10 +87,11 @@
       "teamEntry.victories",
       "results.export_csv",
       "results.export_xml_ffe",
+      "results.export_xml_fie",
       "stats.early_finishes",
       "xiaomi.client_type_lobby"
     ],
-    "zh-HK": ["results.export_csv", "results.export_xml_ffe"]
+    "zh-HK": ["results.export_csv", "results.export_xml_ffe", "results.export_xml_fie"]
   },
   "remote": {
     "en": [
