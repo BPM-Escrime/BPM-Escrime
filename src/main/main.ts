@@ -68,7 +68,6 @@ import { createClientConnection } from './client/clientConnection';
 import { announcedEndpoints, createLanAnnouncer } from './mdns/lanAnnouncer';
 import {
   createStationServer,
-  INITIAL_PASSWORD_WARNING,
   serverRunOverride,
   startStationForRun,
 } from './station/stationServer';
@@ -614,17 +613,13 @@ app.whenReady().then(async () => {
         () => stationServerReady ?? stationServer.apply(),
         line => process.stdout.write(line),
         line =>
-          logger.error(LogCategory.NETWORK, `[Headless] --server : démarrage impossible (${line})`)
+          logger.error(LogCategory.NETWORK, `[Headless] --server : démarrage impossible (${line})`),
+        () => stationAccounts()?.initialPasswordPending() ?? false
       );
       if (code !== 0) {
         shutdownDb(db);
         app.exit(1);
         return;
-      }
-      // Compte initial encore à changer (ADR-0060) : avertissement sur la sortie standard,
-      // le journal est écrit par stationServer.apply
-      if (stationAccounts()?.initialPasswordPending()) {
-        process.stdout.write(`${INITIAL_PASSWORD_WARNING}\n`);
       }
     }
     const status = await (mcpReady ?? mcp.apply());

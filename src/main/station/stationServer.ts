@@ -109,11 +109,17 @@ export const INITIAL_PASSWORD_WARNING =
 export async function startStationForRun(
   apply: () => Promise<StationServerStatus>,
   out: (line: string) => void,
-  err: (line: string) => void
+  err: (line: string) => void,
+  /** Compte initial encore à changer : avertissement sur la sortie standard (ADR-0060) */
+  initialPasswordPending: () => boolean = () => false
 ): Promise<0 | 1> {
   const report = stationStartupReport(await apply());
-  if (report.code === 0) out(`${report.line}\n`);
-  else err(report.line);
+  if (report.code !== 0) {
+    err(report.line);
+    return report.code;
+  }
+  out(`${report.line}\n`);
+  if (initialPasswordPending()) out(`${INITIAL_PASSWORD_WARNING}\n`);
   return report.code;
 }
 

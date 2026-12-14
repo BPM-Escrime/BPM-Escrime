@@ -3,7 +3,12 @@
  * sortie standard, code de sortie. Fonctions pures, sans base ni réseau.
  */
 import { describe, it, expect, vi } from 'vitest';
-import { serverRunOverride, startStationForRun, stationStartupReport } from './stationServer';
+import {
+  INITIAL_PASSWORD_WARNING,
+  serverRunOverride,
+  startStationForRun,
+  stationStartupReport,
+} from './stationServer';
 import type { StationServerStatus } from '../../shared/types/stationServer';
 
 vi.mock('electron', () => ({
@@ -77,5 +82,33 @@ describe('startStationForRun', () => {
     expect(code).toBe(1);
     expect(out).not.toHaveBeenCalled();
     expect(err).toHaveBeenCalledWith('port_in_use');
+  });
+});
+
+describe('startStationForRun : compte initial à changer', () => {
+  it('avertissement sur la sortie standard après la ligne de démarrage, seulement si en attente', async () => {
+    const pending = vi.fn(() => true);
+    const out = vi.fn();
+    await startStationForRun(async () => running, out, vi.fn(), pending);
+    expect(out).toHaveBeenNthCalledWith(2, `${INITIAL_PASSWORD_WARNING}\n`);
+    const quiet = vi.fn();
+    await startStationForRun(
+      async () => running,
+      quiet,
+      vi.fn(),
+      () => false
+    );
+    expect(quiet).toHaveBeenCalledTimes(1);
+  });
+
+  it('démarrage en échec : pas d’avertissement sur la sortie standard', async () => {
+    const out = vi.fn();
+    await startStationForRun(
+      async () => failed,
+      out,
+      vi.fn(),
+      () => true
+    );
+    expect(out).not.toHaveBeenCalled();
   });
 });
