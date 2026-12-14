@@ -89,8 +89,7 @@
 
 ### 4. Pastilles : rouge = blocage, gris = sans horaire (réponse 2)
 
-- `status` : `finished` (épreuve terminée), `blocked` (rouge), `late` (orange) et `on_time`
-  (bleu) d'un plan publié (ci-dessous, _amendé le 2026-12-14_), `unscheduled` (gris, « Sans
+- `status` : `finished` (épreuve terminée), `blocked` (rouge), `unscheduled` (gris, « Sans
   horaire » : aucune fin annoncée, pas de jugement). Épreuve terminée : phase « finished »,
   tableau entièrement réglé, ou dernier tour de poules entièrement réglé d'une formule sans suite
   (ni tableau, ni quête, ni scission ; fin de la formule lue dans la formule v2, sinon dans les

@@ -173,8 +173,9 @@ opérations de la journée (`getDayTimeline`, `addDayUnavailability`), pas de jo
   de `dayBlockedMinutes`. Il sert l'orange et le bandeau « Publier » : écart d'au moins un bloc à
   venir ≥ seuil, ou bloc estimé non publié.
 - **Heures précises, sans arrondi** : « HH:MM » à la minute, ni « vers », ni quart d'heure.
-  L'heure annoncée s'affiche sans signe ; l'heure estimée garde « ≈ HH:MM » (ADR-0070 §3), pour
-  que les deux ne se confondent pas. Saisie et affichage dans le fuseau du poste (`localTimeAt`,
+  L'heure annoncée s'affiche sans signe ; l'heure estimée s'affiche « ≈ HH:MM », comme l'heure
+  prévue d'un match (ADR-0070 §3), pour que les deux ne se confondent pas : la fin estimée de
+  l'onglet Salle, aujourd'hui sans signe, le prend au lot 1. Saisie et affichage dans le fuseau du poste (`localTimeAt`,
   ADR-0068 §1).
 - Gantt : un bloc montre sa place estimée et, en trait fin, sa place annoncée ; un bloc épinglé
   porte une punaise (icône et texte, RGAA).
