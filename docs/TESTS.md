@@ -120,7 +120,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 33 | 325 |
-| `src/main/` | 230 | 2163 |
+| `src/main/` | 231 | 2167 |
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 63 | 340 |
 | `src/renderer/components/` | 201 | 1319 |
@@ -139,9 +139,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **923** | **7826** |
+| **Total** | **924** | **7830** |
 
-Unitaires : 894 fichiers, 7756 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 895 fichiers, 7760 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -6594,6 +6594,17 @@ Unitaires : 894 fichiers, 7756 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - Quitter (menu, raccourci) pendant une question en cours : une seule question
   - sans session, sans fenêtre (--headless), macOS à la croix : pas de confirmation
   - installation d’une mise à jour : arrêt sans confirmation (allowQuit)
+
+</details>
+
+<details>
+<summary><code>src/main/station/dockerImage.test.ts</code> — 4 tests</summary>
+
+- **docker/Dockerfile : image du serveur du poste**
+  - lance le serveur du poste sans écran sur le port 8065, données dans /data
+  - télécharge le binaire Electron pendant la construction et le vérifie
+  - porte le nom d'image documenté (ADR-0029)
+  - s'exécute sous un utilisateur non root
 
 </details>
 
