@@ -11,6 +11,7 @@
 import type { Namespace, Socket } from 'socket.io';
 import { contract, type Permission } from '../../../shared/api/contract';
 import { STATION_PERMISSIONS } from '../../../shared/api/contractDef';
+import { clientOperations } from '../../../shared/api/contractClient';
 import { decideAccess, type StationAccount } from '../../../shared/domain/stations/roles';
 import {
   ApiError,
@@ -29,6 +30,45 @@ export const WS_READ_PERMISSIONS: ReadonlySet<Permission> = new Set<Permission>(
   'competition:read',
   'cards:read',
 ]);
+
+/**
+ * Fonctions du poste refusées sur le réseau, même au rôle `admin` d'un poste en `--server`
+ * (ADR-0060) : dossiers et chemins (ADR-0030), réglage du serveur du poste, poste client.
+ */
+export const STATION_NETWORK_REFUSED: ReadonlySet<string> = new Set<string>([
+  'setBackupDir',
+  'resetBackupDir',
+  'setCompetitionBackupDir',
+  'resetCompetitionBackupDir',
+  'getBackupDir',
+  'getCompetitionBackupDir',
+  'addAgentFolder',
+  'removeAgentFolder',
+  'listAgentFolders',
+  'updateStationServerSettings',
+  ...Object.keys(clientOperations),
+]);
+
+/** Lecture des dossiers de l'agent : getResolvedSetting sur `agentFolders` (ADR-0060) */
+const isAgentFolderRead = (name: string, input: unknown): boolean =>
+  name === 'getResolvedSetting' &&
+  !!input &&
+  typeof input === 'object' &&
+  (input as { key?: unknown }).key === 'agentFolders';
+
+/** Opérations dont la sortie porte les réglages du poste, dossiers de l'agent compris */
+const SETTINGS_OUTPUT_OPERATIONS: ReadonlySet<unknown> = new Set([
+  'getStationSettings',
+  'updateStationSettings',
+]);
+
+/** Champs de chemin retirés des sorties servies sur le réseau (ADR-0060) */
+export function withoutNetworkPaths(name: unknown, envelope: ApiEnvelope): ApiEnvelope {
+  if (!SETTINGS_OUTPUT_OPERATIONS.has(name) || !envelope.ok) return envelope;
+  if (!envelope.data || typeof envelope.data !== 'object') return envelope;
+  const { agentFolders: _folders, ...data } = envelope.data as Record<string, unknown>;
+  return { ok: true, data };
+}
 
 /** Abonnements simultanés par socket sans compte (Vue DT : une page, borne mémoire) */
 export const WS_MAX_SUBSCRIPTIONS = 20;
@@ -56,6 +96,8 @@ export interface WsApiOptions {
   account?: (accountId: string) => StationAccount | null;
   /** Contexte des écritures d'un compte : journal au nom du compte, écran du poste prévenu */
   accountContext?: (author: string) => CommandContext;
+  /** Poste en `--server` (ADR-0060) : le rôle `admin` accède aux fonctions du poste */
+  serverMode?: boolean;
 }
 
 /**
@@ -92,11 +134,20 @@ export function wsAccountRefusal(
   name: unknown,
   input: unknown,
   account: StationAccount,
-  sessionId: string
+  sessionId: string,
+  serverMode = false
 ): ApiError | null {
   if (!isOperation(name)) return null;
   const def = contract[name];
-  if (STATION_PERMISSIONS.has(def.permission)) {
+  // Fonctions du poste : au seul rôle admin d'un poste en --server (ADR-0060), sauf les refus
+  // constants (chemins, poste client, réglage du serveur du poste)
+  const stationOnly = STATION_PERMISSIONS.has(def.permission);
+  const allowedHere = serverMode && account.role === 'admin';
+  if (
+    STATION_NETWORK_REFUSED.has(name) ||
+    isAgentFolderRead(name, input) ||
+    (stationOnly && !allowedHere)
+  ) {
     return new ApiError('permission_denied', `« ${name} » n'est pas servi sur le réseau`);
   }
   // Épreuve visée lue dans l'entrée brute, seulement si le schéma la porte
@@ -164,7 +215,7 @@ export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOp
       }
       const author = `${principal.accountId}@${principal.sessionId}`;
       return {
-        refusal: wsAccountRefusal(name, input, account, principal.sessionId),
+        refusal: wsAccountRefusal(name, input, account, principal.sessionId, opts.serverMode),
         ctx: opts.accountContext?.(author) ?? { ...ctx, actor: { source: 'station', author } },
       };
     };
@@ -190,7 +241,7 @@ export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOp
         return;
       }
       try {
-        reply(await invokeEnvelope(callCtx, name, input));
+        reply(withoutNetworkPaths(name, await invokeEnvelope(callCtx, name, input)));
       } catch (e) {
         reply(fail(e));
       }

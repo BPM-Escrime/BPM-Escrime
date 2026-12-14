@@ -62,7 +62,8 @@ beforeEach(async () => {
     }) as never,
   }).id;
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bpm-station-'));
-  accounts = createStationAccounts(() => dir);
+  // Poste en --server : le compte admin est utilisable (ADR-0060) ; les tests desktop n'en créent pas
+  accounts = createStationAccounts(() => dir, undefined, { serverMode: true });
   reserve = new Set<number>();
   station = createStationServer({
     db,
@@ -563,6 +564,75 @@ d('mode serveur --server : réglages de l\u2019exécution seulement (docs/adr/00
   });
 });
 
+d('--server : compte admin de bout en bout sur /api (ADR-0060, lot 3)', () => {
+  it('admin ouvre /api : fonctions du poste servies, dossiers et chemins refusés ou retirés', async () => {
+    const port = somePort();
+    const serverRun = createStationServer({
+      db,
+      userDataDir: () => dir,
+      accounts: () => accounts,
+      host: '127.0.0.1',
+      reserve,
+      runOverride: { enabled: true, port, useHttps: false },
+    });
+    try {
+      await serverRun.apply();
+      const at = `http://127.0.0.1:${port}`;
+      const post = (path: string, body: object) =>
+        fetch(`${at}${path}`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+      expect(
+        (
+          await post(STATION_PASSWORD_PATH, {
+            login: 'admin',
+            password: 'admin',
+            newPassword: 'nouveau-mot-2026',
+          })
+        ).status
+      ).toBe(200);
+      const login = await post(STATION_LOGIN_PATH, {
+        login: 'admin',
+        password: 'nouveau-mot-2026',
+      });
+      const { token } = (await login.json()) as { token: string };
+      const socket = io(`${at}/api`, {
+        transports: ['websocket'],
+        reconnection: false,
+        auth: { token },
+      });
+      sockets.push(socket);
+      await new Promise<void>((resolve, reject) => {
+        socket.once('connect', () => resolve());
+        socket.once('connect_error', reject);
+      });
+      const call = (name: string, input: object) =>
+        new Promise<{ ok: boolean; data?: Record<string, unknown> }>(resolve =>
+          socket.emit('api:invoke', name, input, resolve)
+        );
+      // Le port du poste n'est pas branché dans ce harnais : on vérifie que le garde laisse passer
+      // (permission_denied absent) et que les refus constants restent refusés
+      const call2 = (name: string, input: object) =>
+        call(name, input) as Promise<{ ok: boolean; error?: { code: string } }>;
+      expect((await call2('listStationAccounts', {})).error?.code).not.toBe('permission_denied');
+      // Dossier de l'agent enregistré : absent de la sortie de getStationSettings sur le socket
+      db.settings.updateSettings({ agentFolders: ['/srv/docs'] });
+      const settings = (await call2('getStationSettings', {})) as { ok: boolean; data?: object };
+      expect(settings.ok).toBe(true);
+      expect(settings.data).toBeDefined();
+      expect(settings.data).not.toHaveProperty('agentFolders');
+      expect((await call2('getBackupDir', {})).error?.code).toBe('permission_denied');
+      expect((await call2('updateStationServerSettings', { enabled: false })).error?.code).toBe(
+        'permission_denied'
+      );
+    } finally {
+      await serverRun.stop();
+    }
+  });
+});
+
 d('--server : mots de passe absents du journal (ADR-0060, hors image RPi)', () => {
   it('connexion refusée et changement : ni l’ancien ni le nouveau mot de passe ne sont journalisés', async () => {
     const NEW_PASSWORD = 'nouveau-mot-2026-secret';
@@ -590,11 +660,12 @@ d('--server : mots de passe absents du journal (ADR-0060, hors image RPi)', () =
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ login: 'admin', password: OLD_TRY }),
       });
-      await fetch(`${at}${STATION_PASSWORD_PATH}`, {
+      const changed = await fetch(`${at}${STATION_PASSWORD_PATH}`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ login: 'admin', password: 'admin', newPassword: NEW_PASSWORD }),
       });
+      expect(changed.status).toBe(200);
       const all = logged.join('\n');
       expect(all).not.toContain(NEW_PASSWORD);
       expect(all).not.toContain(OLD_TRY);

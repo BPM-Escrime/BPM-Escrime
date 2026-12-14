@@ -224,7 +224,12 @@ export function createStationServer(opts: StationServerOptions): StationServer {
       // Seul --server sert le changement du mot de passe initial (ADR-0060)
       initialPasswordChange: opts.runOverride !== undefined,
     });
-    access.attach(io, { db: opts.db, emitChange: () => undefined }, STATION_SOCKET_LIMITS);
+    access.attach(
+      io,
+      { db: opts.db, emitChange: () => undefined },
+      STATION_SOCKET_LIMITS,
+      opts.runOverride !== undefined
+    );
     const purge = setInterval(() => loginGuard.purge(Date.now()), 5 * 60_000);
     purge.unref?.();
     const close = () =>

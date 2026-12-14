@@ -104,6 +104,13 @@ describe('comptes du multi-poste (docs/adr/0029)', () => {
 });
 
 describe('compte initial du mode --server (docs/adr/0060, lot 2)', () => {
+  beforeEach(() => {
+    accounts = createStationAccounts(
+      () => dir,
+      () => clock,
+      { serverMode: true }
+    );
+  });
   it('ensureInitialAccount : crée admin / admin, marqué à changer, si le poste n’a aucun compte', async () => {
     accounts.ensureInitialAccount();
     const [admin] = accounts.list();
@@ -140,7 +147,8 @@ describe('compte initial du mode --server (docs/adr/0060, lot 2)', () => {
     accounts.ensureInitialAccount();
     const reloaded = createStationAccounts(
       () => dir,
-      () => clock
+      () => clock,
+      { serverMode: true }
     );
     expect(reloaded.list()).toMatchObject([{ login: 'admin', role: 'admin' }]);
     expect(reloaded.initialPasswordPending()).toBe(true);
@@ -203,5 +211,63 @@ describe('compte initial : fichier existant jamais écrasé (docs/adr/0060)', ()
     fs.writeFileSync(file, content);
     accounts.ensureInitialAccount();
     expect(fs.readFileSync(file, 'utf8')).toBe(content);
+  });
+});
+
+describe('compte admin : utilisable seulement en --server (ADR-0060)', () => {
+  it('poste de bureau : le compte admin du fichier est invisible, ne se connecte pas, ne se résout pas', async () => {
+    accounts.ensureInitialAccount();
+    const serverAccounts = createStationAccounts(
+      () => dir,
+      () => clock,
+      { serverMode: true }
+    );
+    const [admin] = serverAccounts.list();
+    const session = serverAccounts.openSession(admin.id);
+    const desktop = createStationAccounts(
+      () => dir,
+      () => clock
+    );
+    expect(desktop.list()).toEqual([]);
+    expect(desktop.hasAccounts()).toBe(false);
+    expect(await desktop.authenticate('admin', 'admin')).toBeNull();
+    expect(desktop.resolveSession(session.token)).toBeNull();
+    // Le fichier garde le compte : un assistant créé sur le poste de bureau ne l'écrase pas
+    desktop.create({ login: 'Assistant-2', password: PASSWORD, role: 'assistant' });
+    const reloaded = createStationAccounts(
+      () => dir,
+      () => clock,
+      { serverMode: true }
+    );
+    expect(
+      reloaded
+        .list()
+        .map(a => a.login)
+        .sort()
+    ).toEqual(['Assistant-2', 'admin']);
+  });
+
+  it('changement initial refusé hors --server', async () => {
+    accounts.ensureInitialAccount();
+    const desktop = createStationAccounts(
+      () => dir,
+      () => clock
+    );
+    expect(await desktop.changeInitialPassword('admin', 'admin', PASSWORD)).toBeNull();
+    expect(accounts.initialPasswordPending()).toBe(true);
+  });
+
+  it('révocation : session ouverte puis changement initial → session fermée', async () => {
+    const server = createStationAccounts(
+      () => dir,
+      () => clock,
+      { serverMode: true }
+    );
+    server.ensureInitialAccount();
+    const [admin] = server.list();
+    const session = server.openSession(admin.id);
+    expect(server.resolveSession(session.token)).not.toBeNull();
+    await server.changeInitialPassword('admin', 'admin', PASSWORD);
+    expect(server.resolveSession(session.token)).toBeNull();
   });
 });
