@@ -59,7 +59,7 @@ Réponses du mainteneur (2026-12-08, questions de #2578) :
 - Port pris : le port libre suivant, comme aujourd'hui (`portProbe.ts`). L'adresse retenue et
   l'empreinte SHA-256 du certificat s'écrivent sur la sortie standard au démarrage.
 - Le binaire reste Electron (base `better-sqlite3-multiple-ciphers` reconstruite pour Electron,
-  fenêtre cachée du rendu PDF). Sans écran sous Linux : `--ozone-platform=headless` sur la ligne de commande (_Amendé le 2026-12-14 : remplace « Sans écran sous Linux : `xvfb-run`, comme l'image Docker de #2457. » ; le rendu PDF d'une fenêtre cachée sans GPU est prouvé par le test « rendu PDF » de `e2e/station-server.spec.ts`)._
+  fenêtre cachée du rendu PDF). Sans écran sous Linux : `--ozone-platform=headless` sur la ligne de commande (_Amendé le 2026-12-14 : remplace « Sans écran sous Linux : `xvfb-run`, comme l'image Docker de #2457. » ; le rendu PDF d'une fenêtre cachée sans GPU est prouvé par le test « rendu PDF réel » de `e2e/station-server.spec.ts` (`export_results` au format PDF, serveur en `--server`, chemin `printToPDF` réel))._
 - Sans `--server`, rien ne change : poste de bureau, `--headless` et mode Client-Serveur restent
   ceux de l'ADR-0029.
 

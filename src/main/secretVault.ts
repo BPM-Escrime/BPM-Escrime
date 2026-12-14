@@ -5,6 +5,7 @@
  * Licensed under GPL-3.0
  */
 import * as fsp from 'fs/promises';
+import { randomBytes } from 'crypto';
 
 export interface SecretVault {
   isAsyncEncryptionAvailable(): Promise<boolean>;
@@ -15,7 +16,8 @@ export interface SecretVault {
 
 /** Écriture atomique (fichier temporaire + renommage), lisible par le seul compte courant */
 export async function writeSecretFile(file: string, data: Buffer): Promise<void> {
-  const tmp = `${file}.tmp`;
+  // Nom unique par écriture : deux écritures simultanées du même secret ne se partagent pas le temporaire
+  const tmp = `${file}.${process.pid}.${randomBytes(6).toString('hex')}.tmp`;
   await fsp.writeFile(tmp, data, { mode: 0o600 });
   await fsp.rename(tmp, file);
 }

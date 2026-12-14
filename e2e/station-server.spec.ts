@@ -121,41 +121,154 @@ test('--server : compte initial, changement forcé, arrivée sur l’application
   }
 });
 
-/**
- * Rendu PDF en --server (ADR-0060, « fenêtre cachée du rendu PDF ») : une fenêtre cachée,
- * GPU coupé, sous le même backend headless que le lanceur, produit un PDF valide.
- */
-test('rendu PDF : fenêtre cachée, GPU coupé, backend headless (ADR-0060)', async () => {
-  test.setTimeout(120_000);
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bp-e2e-pdf-'));
-  const script = path.join(dir, 'pdf.js');
-  const out = path.join(dir, 'rendu.pdf');
-  fs.writeFileSync(
-    script,
-    `const { app, BrowserWindow } = require('electron');
-const fs = require('fs');
-app.disableHardwareAcceleration();
-app.commandLine.appendSwitch('disable-gpu');
-app.whenReady().then(async () => {
-  const win = new BrowserWindow({ show: false });
-  await win.loadURL('data:text/html,<h1>Poules</h1>');
-  fs.writeFileSync(${JSON.stringify(out)}, await win.webContents.printToPDF({ printBackground: true }));
-  app.exit(0);
-});`
-  );
+/** Arguments communs : application réelle, profil dédié, backend headless sous Linux */
+const electronArgs = (userData: string, extra: string[]): string[] => [
+  ROOT,
+  `--user-data-dir=${userData}`,
+  ...(process.platform === 'linux' ? ['--ozone-platform=headless'] : []),
+  ...sandboxArgs(),
+  ...extra,
+];
+
+/** Jeton MCP du profil : `--mcp-print-config --mcp-new-token`, sortie standard, puis fin */
+async function readMcpToken(userData: string): Promise<string> {
   const env = { ...process.env } as Record<string, string>;
   delete env.ELECTRON_RUN_AS_NODE;
   const child = spawn(
     ELECTRON,
-    [
-      ...sandboxArgs(),
-      ...(process.platform === 'linux' ? ['--ozone-platform=headless'] : []),
-      script,
-    ],
-    { env, stdio: 'ignore' }
+    electronArgs(userData, ['--headless', '--mcp-print-config', '--mcp-new-token']),
+    {
+      env,
+      stdio: ['ignore', 'pipe', 'inherit'],
+    }
   );
+  let out = '';
+  child.stdout!.on('data', (d: Buffer) => (out += d.toString()));
   const code = await new Promise<number | null>(resolve => child.on('exit', resolve));
   expect(code).toBe(0);
-  expect(fs.readFileSync(out).subarray(0, 5).toString()).toBe('%PDF-');
-  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 });
+  const config = JSON.parse(out) as {
+    mcpServers: Record<string, { headers: { Authorization: string } }>;
+  };
+  return config.mcpServers['bpm-escrime'].headers.Authorization.replace(/^Bearer /, '');
+}
+
+test('rendu PDF réel : export_results depuis le serveur --server (ADR-0060, chemin printToPDF)', async () => {
+  test.setTimeout(300_000);
+  const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'bp-e2e-pdf-'));
+  // Dossiers accessibles à l'agent par défaut : Documents, Téléchargements, Bureau
+  const documents = path.join(os.homedir(), 'Documents');
+  fs.mkdirSync(documents, { recursive: true });
+  const work = fs.mkdtempSync(path.join(documents, 'bp-e2e-pdf-'));
+  const mcpPort = randomPort();
+  const token = await readMcpToken(userData);
+  const env = { ...process.env } as Record<string, string>;
+  delete env.ELECTRON_RUN_AS_NODE;
+  const { child } = await new Promise<{ child: ChildProcess }>((resolve, reject) => {
+    const c = spawn(
+      ELECTRON,
+      electronArgs(userData, [
+        '--server',
+        `--server-port=${randomPort()}`,
+        '--server-http',
+        '--mcp',
+        `--mcp-port=${mcpPort}`,
+        '--mcp-write',
+      ]),
+      { env, stdio: ['ignore', 'pipe', 'inherit'] }
+    );
+    const timer = setTimeout(() => reject(new Error('serveur non démarré')), 120_000);
+    let buf = '';
+    c.stdout!.on('data', (d: Buffer) => {
+      buf += d.toString();
+      const m = buf.match(/\{"url":\s*"([^"]+)"\}/);
+      if (m) {
+        clearTimeout(timer);
+        resolve({ child: c });
+      }
+    });
+    c.on('exit', () => reject(new Error('application arrêtée avant le démarrage')));
+  });
+  let rpcId = 1;
+  const mcp = async (method: string, params: Record<string, unknown> = {}) => {
+    const res = await fetch(`http://127.0.0.1:${mcpPort}/mcp`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        accept: 'application/json, text/event-stream',
+        authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ jsonrpc: '2.0', id: rpcId++, method, params }),
+    });
+    return (await res.json()) as {
+      result?: { isError?: boolean; content: Array<{ text: string }> };
+      error?: { message: string };
+    };
+  };
+  const tool = async (name: string, args: Record<string, unknown> = {}) => {
+    const r = await mcp('tools/call', { name, arguments: args });
+    if (r.error || r.result?.isError)
+      throw new Error(`${name} : ${r.error?.message ?? r.result?.content[0].text}`);
+    return JSON.parse(r.result!.content[0].text);
+  };
+  try {
+    // Le serveur MCP met quelques secondes à écouter : on garde la dernière réponse pour le diagnostic
+    const deadline = Date.now() + 60_000;
+    let last: unknown = null;
+    for (;;) {
+      try {
+        const r = await mcp('ping');
+        last = r;
+        if (r.result !== undefined) break;
+      } catch (e) {
+        last = String(e);
+      }
+      if (Date.now() > deadline)
+        throw new Error(`MCP sans réponse au ping : ${JSON.stringify(last)}`);
+      await new Promise(resolve => setTimeout(resolve, 500));
+    }
+    const { created } = await tool('create_competition', {
+      title: 'E2E PDF',
+      date: '2026-12-06',
+      weapon: 'E',
+      gender: 'M',
+      category: 'SEN',
+      // Poules seules : le classement final est celui des poules (pas de tableau à jouer)
+      templateId: 'bpm/E/SEN/ind/pools_only',
+    });
+    const competitionId = created.id as string;
+    const file = path.join(work, 'tireurs.txt');
+    fs.writeFileSync(
+      file,
+      ['DUPONT;Jean', 'MARTIN;Paul', 'DURAND;Luc', 'PETIT;Marc', 'ROUX;Eric', 'BLANC;Hugo'].join(
+        '\n'
+      )
+    );
+    await tool('import_fencers', { competitionId, path: file });
+    const fencers = (await tool('list_fencers', { competitionId })).map(
+      (f: { id: unknown }) => f.id
+    );
+    await tool('check_in', { competitionId, fencers, present: true });
+    await tool('generate_pools', { competitionId });
+    for (let guard = 0; guard < 50; guard++) {
+      const ready = (await tool('list_matches', { competitionId, state: 'ready' })).filter(
+        (m: { kind: string }) => m.kind === 'pool'
+      );
+      if (ready.length === 0) break;
+      for (const m of ready)
+        await tool('record_score', {
+          competitionId,
+          matchId: m.matchId,
+          scoreA: 5,
+          scoreB: 2,
+        });
+    }
+    const pdfPath = path.join(work, 'resultats.pdf');
+    await tool('export_results', { competitionId, format: 'pdf', path: pdfPath });
+    expect(fs.readFileSync(pdfPath).subarray(0, 5).toString()).toBe('%PDF-');
+  } finally {
+    child.kill();
+    await new Promise(resolve => child.on('exit', resolve));
+    fs.rmSync(work, { recursive: true, force: true, maxRetries: 5 });
+    fs.rmSync(userData, { recursive: true, force: true, maxRetries: 5 });
+  }
 });
