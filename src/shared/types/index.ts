@@ -743,6 +743,7 @@ export interface FederalCompetitionInfo {
   championship?: string; // Championnat (FFE, FIE…)
   federation?: string; // Federation
   domain?: string; // Domaine : I international, N national, R régional, L ligue, C entre clubs
+  level?: string; // Niveau : code GREG brut (IE, A, F, CN, Z, L, X) d'un fichier BellePoule ou BPM (docs/adr/0047)
   weapon?: string; // Arme (E/F/S)
   gender?: string; // Sexe (M/F/X)
   category?: string; // Categorie (SENIOR, M17, V2…)

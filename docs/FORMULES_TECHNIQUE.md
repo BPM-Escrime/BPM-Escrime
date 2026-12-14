@@ -95,7 +95,7 @@ Décision : [ADR-0048](adr/0048-entrees-directes-tableau-preliminaire.md). Usage
 Décision : [ADR-0047](adr/0047-modeles-federaux-selection.md). Usage dans le guide : [Catalogue fédéral](FORMULES.md#catalogue-fédéral).
 
 - Modèles fédéraux par saison, avec le statut « à valider ».
-- Modèle proposé à la création : opération `suggestTemplates` ; `listFormulaTemplates` porte l'indicateur `federal`.
+- Modèle proposé à la création : opération `suggestTemplates` ; `listFormulaTemplates` porte l'indicateur `federal`. Niveau de l'épreuve : `competitionLevel(federal, title)` (`shared/domain/formula/competitionLevel.ts`) lit `Domaine`, puis `federal.level` (attribut `Niveau`, code GREG), puis le titre ; un modèle dont aucun `domains` n'appartient au niveau connu est déclassé (`domainContrary`), et le standard passe en tête si aucun modèle non contraire ne satisfait un critère fédéral (ADR-0047, amendement du 2026-12-11).
 - Mixte A de la FIE : le tableau de 64 en trois blocs utilise `drawUpTo` 16.
 - Motif `championship` : cherché dans le champ `Championnat`, puis dans le titre de l'épreuve (`TitreLong`, ou `title` du contexte et de `listFormulaTemplates`), sans casse ni accents, mot entier ; « ½ » se lit « 1/2 ».
 

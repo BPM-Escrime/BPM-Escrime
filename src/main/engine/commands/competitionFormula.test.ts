@@ -108,8 +108,13 @@ d('modèles de formule (docs/adr/0033)', () => {
       { criterion: 'domain', value: 'N' },
       { criterion: 'gender', value: 'F' },
     ]);
-    // Classement : scores décroissants ; sexe contraire (hommes) écarté
-    const scores = r.templates.map((t: { score: number }) => t.score);
+    // Classement : scores décroissants parmi les modèles du niveau N, puis les modèles FIE (I),
+    // déclassés et non écartés (amendement du 2026-12-11, #2677) ; sexe contraire (hommes) écarté
+    const fie = (t: { id: string }) => t.id.startsWith('fie-');
+    const firstFie = r.templates.findIndex(fie);
+    expect(firstFie).toBeGreaterThan(0);
+    expect(r.templates.slice(firstFie).every(fie)).toBe(true);
+    const scores = r.templates.slice(0, firstFie).map((t: { score: number }) => t.score);
     expect(scores).toEqual([...scores].sort((a, b) => b - a));
     expect(r.templates.some((t: { id: string }) => t.id.endsWith('-hommes'))).toBe(false);
     // standardId inchangé

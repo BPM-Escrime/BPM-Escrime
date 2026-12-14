@@ -49,6 +49,7 @@ export const FederalSchema = z.strictObject({
   championship: Text.optional(),
   federation: Text.optional(),
   domain: Text.optional(),
+  level: Text.optional(),
   weapon: Text.optional(),
   gender: Text.optional(),
   category: Text.optional(),
