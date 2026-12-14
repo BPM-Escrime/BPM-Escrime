@@ -1,7 +1,9 @@
 # ADR-0077 — Plan publié de la journée : versions figées sur le serveur, blocs déplacés à la souris, heure annoncée contre heure estimée
 
-- **Statut** : Proposée. Principes validés par le mainteneur le 2026-12-14 (réponses ci-dessous),
-  avant l'ADR ; points 5 à 10 soumis à sa relecture
+- **Statut** : Proposée. Principes validés par le mainteneur le 2026-12-14 (réponses 1 à 4 avant
+  l'ADR, 5 à 10 à sa relecture) ; acceptée au merge de la PR de l'ADR (revue du mainteneur).
+  Amende l'[ADR-0067](0067-onglet-salle-etat-temporel-journee.md) §4 (statuts `late` et
+  `on_time`), validé par le mainteneur le 2026-12-14
 - **Date** : 2026-12-14
 - **Tickets** : #2702 ; s'appuie sur l'[ADR-0067](0067-onglet-salle-etat-temporel-journee.md)
   (onglet Salle, planificateur recalé, orange réservé), l'[ADR-0068](0068-indisponibilites-datees-journee.md)
@@ -75,7 +77,7 @@ CREATE TABLE event_day_plan_pins (
   Les opérations sont celles de la journée (§3), exécutées par son moteur : un poste client ne
   garde aucune copie.
 
-### 3. Contrat : opérations de la journée, sans journal (point 5)
+### 3. Contrat : opérations de la journée, sans journal (réponses 5 et 6)
 
 Nommage [ADR-0008](0008-nommage-contrat.md), permission `station:admin` comme les autres
 opérations de la journée (`getDayTimeline`, `addDayUnavailability`), pas de journal
@@ -97,19 +99,24 @@ opérations de la journée (`getDayTimeline`, `addDayUnavailability`), pas de jo
 - Pas d'événement du journal : le plan couvre plusieurs épreuves et le journal est par épreuve
   (ADR-0007) ; les versions conservées sont l'historique de la publication. Une décision qui
   touche une épreuve (piste hors service, tirage) reste la commande de l'épreuve, qui journalise.
-- Outil MCP en lecture seule : `get_published_day_plan`. Ni épingle ni publication par l'agent :
-  publier engage le DT devant les tireurs (point 6). Liste des exceptions tenue par
-  `wsLocalRefusal.test.ts`.
+- Outils MCP générés pour les cinq opérations (réponse 6) : `get_published_day_plan`,
+  `list_day_plan_versions` en lecture ; `pin_day_plan_block`, `unpin_day_plan_block`,
+  `publish_day_plan` en écriture, sur autorisation (`--mcp-write`), comme les écritures de la
+  journée de l'ADR-0068 §3. Le DT planifie avec l'agent : l'agent déplace des blocs et publie
+  aux mêmes conditions que l'écran (`expectedVersion`, `confirmMoves`). Liste des exceptions
+  tenue par `wsLocalRefusal.test.ts`.
 
-### 4. Déplacer un bloc à la souris : l'épingle (réponse 1, point 7)
+### 4. Déplacer un bloc de piste et d'heure : l'épingle (réponses 1 et 7)
 
-- Dans la vue Plan, le DT fait glisser un bloc à venir sur une autre heure ou une autre piste.
-  L'écran appelle `pinDayPlanBlock`. Une poule dédoublée garde son nombre de pistes
+- Dans la vue Plan, le DT fait glisser un bloc à venir sur une autre heure ou une autre piste ;
+  l'agent demande le même déplacement (`pin_day_plan_block`). Les deux appellent
+  `pinDayPlanBlock`. Une poule dédoublée garde son nombre de pistes
   ([ADR-0074](0074-poule-dedoublee.md)) : elle glisse sur N pistes contiguës.
 - L'épingle impose les pistes et un **début au plus tôt**. Le planificateur place le bloc épinglé
   avant les autres blocs à venir, à cette heure si ses pistes sont libres, sinon dès qu'elles le
   sont (bloc commencé, fenêtre fermée, autre épingle, repos de l'épreuve, jamais avant
-  maintenant) ; s'il est décalé, alerte `pin_shifted` du plan. Les autres blocs à venir se
+  maintenant). Le déplacement n'échoue jamais ; s'il est décalé, alerte `pin_shifted` du plan
+  (heure demandée, heure obtenue, cause), montrée à l'écran et rendue à l'agent. Les autres blocs à venir se
   replacent autour.
 - Un bloc commencé ne se déplace jamais : son épingle est ignorée, puis effacée à la publication
   suivante. Une épingle dont le bloc n'existe plus (poules retirées) est ignorée de même.
@@ -151,17 +158,18 @@ opérations de la journée (`getDayTimeline`, `addDayUnavailability`), pas de jo
   épingles comprises. Annuler un changement, c'est retirer l'épingle ou la cause (fenêtre
   d'indisponibilité).
 
-### 7. Onglet Salle : orange, bandeau, heures (réponse 4, points 8 et 9)
+### 7. Onglet Salle : orange, bleu, bandeau, heures (réponses 4, 8 et 9)
 
 - `getDayTimeline` gagne, sans rien retirer : `publishedVersion` (numéro ou null) ; par épreuve,
   `announcedEnd` et `lateMinutes` ; par bloc du plan, `pinned`, `announcedStart`,
   `announcedEnd`, `lateMinutes` ; alerte `pin_shifted`. Même appel du planificateur, même
-  permission, même outil MCP en lecture.
+  permission, même outil MCP `get_day_timeline` en lecture.
 - `status` produit enfin `late` (orange, réservé par l'ADR-0067 §4) : fin estimée − fin annoncée
   ≥ seuil. Le rouge (`blocked`) passe avant l'orange. Une épreuve d'un plan publié dans le seuil
-  passe en `on_time` (« À l'heure ») : verte parce qu'une heure a été annoncée et tenue, jamais
-  par défaut. Sans plan publié, rien ne change (`unscheduled`). _Amende l'ADR-0067 §4 (point 8)._
-- Seuil : réglage du poste `dayLateMinutes` (entier 1–120, défaut 10) dans `app_settings`, à côté
+  passe en `on_time` (« À l'heure »), en **bleu** : une couleur d'information, pas le vert, que
+  l'ADR-0067 §4 exclut par défaut. Sans plan publié, rien ne change (`unscheduled`, gris).
+  _Amende l'ADR-0067 §4 (réponse 8)._
+- Seuil : réglage du poste `dayLateMinutes` (entier 1–120, défaut 15) dans `app_settings`, à côté
   de `dayBlockedMinutes`. Il sert l'orange et le bandeau « Publier » : écart d'au moins un bloc à
   venir ≥ seuil, ou bloc estimé non publié.
 - **Heures précises, sans arrondi** : « HH:MM » à la minute, ni « vers », ni quart d'heure.
@@ -171,7 +179,7 @@ opérations de la journée (`getDayTimeline`, `addDayUnavailability`), pas de jo
 - Gantt : un bloc montre sa place estimée et, en trait fin, sa place annoncée ; un bloc épinglé
   porte une punaise (icône et texte, RGAA).
 
-### 8. Réseau : les heures annoncées seulement (point 10)
+### 8. Réseau : les heures annoncées seulement (réponse 10)
 
 - Les écrans publics, le kiosque, la page du tireur (`/tireur/:id`), les tablettes d'arbitre et
   les convocations imprimées montrent l'**heure annoncée** de la dernière version publiée :
@@ -184,7 +192,8 @@ opérations de la journée (`getDayTimeline`, `addDayUnavailability`), pas de jo
 ## Conséquences
 
 - Migration 60, un dépôt (`dayPlanRepo`), cinq opérations, trois codes d'erreur
-  (`npm run docs:mcp`, `docs/API_CONTRACT.md`), un outil MCP en lecture, un réglage du poste.
+  (`npm run docs:mcp`, `docs/API_CONTRACT.md`), cinq outils MCP dont trois en écriture, un
+  réglage du poste ; amendement de l'ADR-0067 §4.
 - Domaine : `PlannerInput.pinned` et l'alerte `pin_shifted` (`dayPlanner.ts`) ; règles du plan
   publié dans `shared/domain/dayPlan` (retard, blocs déplacés, version suivante, heures gardées
   des blocs commencés), heure injectée.
@@ -209,14 +218,15 @@ opérations de la journée (`getDayTimeline`, `addDayUnavailability`), pas de jo
 3. **Multi-poste** : le serveur détient le plan.
 4. **Heures** : précises, sans arrondi.
 
-## Points soumis au mainteneur
+## Réponses du mainteneur (2026-12-14, relecture de l'ADR)
 
-- **Point 5** : Pas d'événement du journal, versions conservées comme historique ; `station:admin`.
-- **Point 6** : MCP en lecture seule : ni épingle ni publication par l'agent.
-- **Point 7** : Épingle = pistes imposées + début au plus tôt, alerte si le bloc est décalé.
-- **Point 8** : Statut `on_time` (vert) quand un plan publié est tenu : amendement de l'ADR-0067 §4.
-- **Point 9** : Un seul seuil `dayLateMinutes` (défaut 10) pour l'orange et le bandeau « Publier ».
-- **Point 10** : Réseau au lot 2 : heures annoncées seulement, jamais l'estimation.
+5. **Journal** : pas d'événement ; versions conservées comme historique ; `station:admin`.
+6. **MCP** : lecture et écriture, non négociable : le DT veut planifier avec l'agent.
+7. **Déplacer un bloc** : de piste et d'heure ; le déplacement n'échoue pas, mais il alerte
+   quand le bloc est décalé.
+8. **Couleur « À l'heure »** : pas le vert ; une autre couleur (bleu retenu).
+9. **Seuil** : `dayLateMinutes`, 15 min par défaut, pour l'orange et le bandeau.
+10. **Réseau** : heure annoncée seulement, au lot 2.
 
 ## Alternatives écartées
 
@@ -229,6 +239,9 @@ opérations de la journée (`getDayTimeline`, `addDayUnavailability`), pas de jo
 - **Limite d'avance des convocations (RG-T04, N min)** : refusée par le mainteneur au profit de
   la confirmation.
 - **Heures arrondies au quart d'heure (« vers 11 h 45 »)** : refusées par le mainteneur.
+- **Outils MCP en lecture seule** : refusé par le mainteneur, qui veut planifier avec l'agent.
+- **« À l'heure » en vert** : refusé par le mainteneur ; le vert reste exclu par défaut
+  (ADR-0067 §4), le bleu dit « annoncé et tenu » sans passer pour un feu vert.
 - **Épingle à heure exacte, refusée si les pistes sont prises** : le glisser-déposer échouerait
   à chaque recalage ; le début au plus tôt garde la main du DT sans bloquer.
 - **Estimation diffusée sur le réseau** : contraire à l'ADR-0070 §3 ; seule l'heure publiée
