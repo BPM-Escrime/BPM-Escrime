@@ -670,6 +670,7 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     consolationBrackets,
     setConsolationBrackets,
     tableMaxScore,
+    plate,
     assign: assignMatches,
   });
 

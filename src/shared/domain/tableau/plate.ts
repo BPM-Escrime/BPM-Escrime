@@ -33,7 +33,7 @@ export interface PlateTableau {
   size: number;
   matches: TableauMatch[];
   isComplete: boolean;
-  /** Entrants dans l'ordre de placement (identifiants), figé à la création */
+  /** Entrants dans l'ordre de placement (identifiants), figés au premier match joué */
   entrants: string[];
 }
 
@@ -167,10 +167,23 @@ export function buildPlate(
   };
 }
 
+/** Match joué (score ou vainqueur hors exemption) */
+const playedMatch = (m: TableauMatch): boolean =>
+  (m.scoreA !== null && m.scoreB !== null) || (!!m.winner && !m.isBye);
+
+/**
+ * Consolante commencée : un de ses matchs est joué (score, forfait, abandon). Ses entrants sont
+ * alors figés (docs/adr/0078)
+ */
+export function plateStarted(plate: PlateTableau | null | undefined): boolean {
+  return !!plate && plate.matches.some(playedMatch);
+}
+
 /**
  * Consolante à jour après une décision : créée dès que ses entrants sont connus (au tirage pour
- * `pool`, à la fin du premier tour pour `firstRound` et `both`), puis marquée terminée. Une
- * consolante créée ne change plus d'entrants. Sans réglage : aucune.
+ * `pool`, à la fin du premier tour pour `firstRound` et `both`), puis marquée terminée. Tant
+ * qu'aucun de ses matchs n'est joué, elle suit ses entrants : reconstruite s'ils changent, retirée
+ * s'ils ne sont plus connus. Commencée, elle ne change plus d'entrants. Sans réglage : aucune.
  */
 export function syncPlate(
   current: PlateTableau | null,
@@ -180,11 +193,18 @@ export function syncPlate(
   group: string | null = null
 ): PlateTableau | null {
   if (!settings) return null;
-  if (current) {
+  if (current && plateStarted(current)) {
     const isComplete = isBracketComplete(current.matches);
     return isComplete === current.isComplete ? current : { ...current, isComplete };
   }
   const entrants = plateEntrants(settings, main, eliminated);
+  if (
+    current &&
+    entrants &&
+    entrants.length === current.entrants.length &&
+    entrants.every((f, i) => f.id === current.entrants[i])
+  )
+    return current;
   return entrants ? buildPlate(entrants, settings.thirdPlace, group) : null;
 }
 

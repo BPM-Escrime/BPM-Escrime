@@ -10,6 +10,7 @@ import { filterSplitGroup } from '../../../shared/domain/ranking/splitGroups';
 import { isWithdrawn } from '../../../shared/domain/fencers/fencerStatus';
 import {
   poolEliminated,
+  plateStarted,
   syncPlate,
   takesFirstRoundLosers,
   type PlateSettings,
@@ -130,17 +131,18 @@ export function plateMatchItems(
 
 /**
  * Correction d'un match du premier tour du tableau principal : refusée une fois la consolante
- * construite depuis ses perdants, ses entrants sont figés (docs/adr/0078)
+ * des perdants commencée, ses entrants sont figés ; avant, elle suit la correction
+ * (docs/adr/0078). Pour corriger : effacer d'abord les scores joués de la consolante.
  */
 export function assertPlateEntrantsOpen(input: PlateInput, firstRoundMainMatch: boolean): void {
   if (
     firstRoundMainMatch &&
-    input.current &&
+    plateStarted(input.current) &&
     input.settings &&
     takesFirstRoundLosers(input.settings)
   )
     throw new CommandError(
       'next_match_played',
-      'Consolante déjà construite depuis le premier tour : ses entrants ne changent plus'
+      'Consolante commencée : effacer d’abord ses scores pour corriger le premier tour'
     );
 }

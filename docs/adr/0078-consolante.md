@@ -1,6 +1,6 @@
 # ADR-0078 — Consolante : tableau à part pour les éliminés des poules ou du premier tour, réglage de la phase tableau, classement officiel inchangé ; double élimination et repêchage écartés
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-12-14). Amendements annoncés de l'[ADR-0041](0041-controles-structure-mode-expert.md) (S6), de l'[ADR-0044](0044-equipes-formule-v2.md) (tableau d'équipes) et de l'[ADR-0046](0046-toutes-les-places-equipes-export.md) (refus en équipes), à écrire dans la PR du lot de code (« Amendements annoncés ») ; amendée le 2026-12-14 (consolante créée par le moteur seul, l'écran la relit ; validé par le mainteneur)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-12-14). Amendements annoncés de l'[ADR-0041](0041-controles-structure-mode-expert.md) (S6), de l'[ADR-0044](0044-equipes-formule-v2.md) (tableau d'équipes) et de l'[ADR-0046](0046-toutes-les-places-equipes-export.md) (refus en équipes), à écrire dans la PR du lot de code (« Amendements annoncés ») ; amendée le 2026-12-14 (consolante créée par le moteur seul, l'écran la relit ; validé par le mainteneur) ; amendée le 2026-12-15 (entrants figés au premier match joué de la consolante, correction du premier tour refusée ensuite ; validé par le mainteneur)
 - **Date** : 2026-12-14
 - **Tickets** : #1948 (lot 4, étape G7 ; formule I10 ; I11 et I12 écartées) ; précise [ADR-0036](0036-formule-v2-arbre-par-phase.md) (phase tableau ; Alternatives écartées : « les cas visés s'expriment comme réglages de phase dans un arbre »), [ADR-0041](0041-controles-structure-mode-expert.md) (S6) et [ADR-0044](0044-equipes-formule-v2.md) (briques refusées en équipes) ; s'appuie sur [ADR-0002](0002-couches-et-dependances.md), [ADR-0005](0005-journal-un-fait-un-chemin.md), [ADR-0007](0007-format-evenement.md), [ADR-0017](0017-projections-etat-epreuve.md), [ADR-0046](0046-toutes-les-places-equipes-export.md)
 
@@ -77,6 +77,14 @@
   relit dans l'état et appelle les mêmes fonctions du domaine pour sa fin et son classement.
   _(Amendé le 2026-12-14 : remplace « Le moteur et l'écran appellent la même fonction, comme
   pour les tableaux de classement. » ; un dérivé créé aussi par l'écran contredit l'ADR-0017.)_
+- **Entrants figés au premier match joué.** Tant qu'aucun match de la consolante n'est joué
+  (score, abandon, forfait ; exemptions exclues), elle suit ses entrants : une correction du
+  premier tour du tableau principal la reconstruit, ou la retire si le tour n'est plus complet.
+  Dès son premier match joué, ses entrants ne changent plus : la correction d'un match du premier
+  tour du tableau principal (`recordScore`, `clearScore`) est refusée (`next_match_played`),
+  comme celle d'un match dont le suivant est joué. Pour corriger, effacer d'abord les scores
+  joués de la consolante. _(Amendé le 2026-12-15 : ajoute ce paragraphe, absent de la première
+  rédaction ; validé par le mainteneur.)_
 - **Identifiants** déterministes (ADR-0017) : matchs `plate-<tour>-<position>`, préfixés par
   le groupe d'un tableau séparé (ADR-0024).
 - **État** : la consolante est un dérivé (ADR-0017), rangée dans l'état de session à côté de

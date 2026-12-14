@@ -11,6 +11,7 @@ import {
   plateEntrants,
   plateRanking,
   plateSettled,
+  plateStarted,
   plateStateOf,
   poolEliminated,
   syncPlate,
@@ -123,8 +124,22 @@ describe('entrants', () => {
     playRound(m, 8, 8);
     const losers = firstRoundLosers(m)!;
     expect(losers).toHaveLength(4);
-    // Le meilleur placé gagne : perdants 5 à 8
-    expect(losers.map(f => f.id).sort()).toEqual(['f5', 'f6', 'f7', 'f8']);
+    // Le meilleur placé gagne : perdants 5 à 8, dans l'ordre d'entrée (pas l'ordre des matchs)
+    expect(losers.map(f => f.id)).toEqual(['f5', 'f6', 'f7', 'f8']);
+  });
+
+  it('perdants du premier tour : rang d’entrée, surprise comprise', () => {
+    const m = main();
+    // f8 bat f1 : f1 (entré 1ᵉʳ) passe devant les perdants 5 à 7
+    const upset = m.find(x => x.round === 8 && [x.fencerA?.id, x.fencerB?.id].includes('f1'))!;
+    const f8 = upset.fencerA!.id === 'f8' ? upset.fencerA! : upset.fencerB!;
+    Object.assign(upset, {
+      scoreA: upset.fencerA === f8 ? 15 : 10,
+      scoreB: upset.fencerB === f8 ? 15 : 10,
+      winner: f8,
+    });
+    playRound(m, 8, 8);
+    expect(firstRoundLosers(m)!.map(f => f.id)).toEqual(['f1', 'f5', 'f6', 'f7']);
   });
 
   it('éliminés des poules : hors tableau, ordre du classement, retirés écartés', () => {
@@ -152,7 +167,7 @@ describe('entrants', () => {
   });
 });
 
-describe('syncPlate : création au bon moment, entrants figés', () => {
+describe('syncPlate : création au bon moment, entrants figés au premier match joué', () => {
   const field = fencers(8);
   const elim = fencers(3, 9);
 
@@ -180,6 +195,39 @@ describe('syncPlate : création au bon moment, entrants figés', () => {
     expect(plate.size).toBe(4);
     const again = syncPlate(plate, s, m, fencers(5, 20));
     expect(again).toBe(plate);
+  });
+
+  it('non commencée : elle suit une correction du premier tour', () => {
+    const s = { entrants: 'firstRound' as const, thirdPlace: false };
+    const m = buildTableauMatches(ranking(field), 8, false, false);
+    playRound(m, 8, 8);
+    const plate = syncPlate(null, s, m, elim)!;
+    expect(plateStarted(plate)).toBe(false);
+    // Correction : f5 bat f4, f4 entre dans la consolante à sa place
+    const fix = m.find(x => x.round === 8 && [x.fencerA?.id, x.fencerB?.id].includes('f4'))!;
+    const f5 = fix.fencerA!.id === 'f5' ? fix.fencerA! : fix.fencerB!;
+    Object.assign(fix, { winner: f5 });
+    const rebuilt = syncPlate(plate, s, m, elim)!;
+    expect(rebuilt).not.toBe(plate);
+    expect(rebuilt.entrants).toEqual(['f4', 'f6', 'f7', 'f8']);
+    // Score effacé : entrants inconnus, la consolante se retire
+    Object.assign(fix, { winner: null, scoreA: null, scoreB: null });
+    expect(syncPlate(rebuilt, s, m, elim)).toBeNull();
+  });
+
+  it('commencée (un match joué) : entrants figés ; les exemptions ne comptent pas', () => {
+    const s = { entrants: 'firstRound' as const, thirdPlace: false };
+    const m = buildTableauMatches(ranking(field), 8, false, false);
+    playRound(m, 8, 8);
+    const plate = syncPlate(null, s, m, elim)!;
+    playRound(plate.matches, plate.size, plate.size);
+    expect(plateStarted(plate)).toBe(true);
+    const fix = m.find(x => x.round === 8 && [x.fencerA?.id, x.fencerB?.id].includes('f4'))!;
+    Object.assign(fix, { winner: fix.fencerA!.id === 'f4' ? fix.fencerB : fix.fencerA });
+    expect(syncPlate(plate, s, m, elim)!.entrants).toEqual(plate.entrants);
+    // 3 entrants : une exemption, rien de joué
+    expect(plateStarted(buildPlate(fencers(3), false))).toBe(false);
+    expect(plateStarted(null)).toBe(false);
   });
 
   it('fin : la consolante terminée termine la phase', () => {

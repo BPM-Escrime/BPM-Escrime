@@ -175,13 +175,52 @@ d('consolante : création, scores, fin de phase (ADR-0078)', () => {
     expect(plate.size).toBe(4);
     expect(plate.matches.some((m: { round: number }) => m.round === 3)).toBe(true);
 
-    // Correction d'un match du premier tour : refusée, les entrants sont figés
+    // Consolante non commencée : la correction du premier tour passe, la consolante suit
+    const loserOf = (scoreA: number) => (scoreA > 3 ? last.fencerB!.id : last.fencerA!.id);
+    expect(plate.entrants).toContain(loserOf(15));
+    await call('recordScore', {
+      competitionId: comp.id,
+      matchId: last.matchId,
+      scoreA: 3,
+      scoreB: 15,
+    });
+    expect(session(comp.id).plate.entrants).toContain(loserOf(3));
+    expect(session(comp.id).plate.entrants).not.toContain(loserOf(15));
+    // Score effacé : premier tour incomplet, la consolante se retire
+    await call('clearScore', { competitionId: comp.id, matchId: last.matchId });
+    expect(session(comp.id).plate ?? null).toBeNull();
+    await call('recordScore', {
+      competitionId: comp.id,
+      matchId: last.matchId,
+      scoreA: 15,
+      scoreB: 3,
+    });
+    expect(session(comp.id).plate.entrants).toEqual(plate.entrants);
+
+    // Commencée (un match joué) : entrants figés, correction du premier tour refusée
+    const [pm] = listMatches(ctx, comp.id, { state: 'ready' }).filter(isPlate);
+    await call('recordScore', {
+      competitionId: comp.id,
+      matchId: pm.matchId,
+      scoreA: 15,
+      scoreB: 1,
+    });
     await expect(
       call('clearScore', { competitionId: comp.id, matchId: last.matchId })
     ).rejects.toMatchObject({ code: 'next_match_played' });
     await expect(
       call('recordScore', { competitionId: comp.id, matchId: last.matchId, scoreA: 3, scoreB: 15 })
     ).rejects.toMatchObject({ code: 'next_match_played' });
+    // Scores de la consolante effacés d'abord : la correction repasse
+    await call('clearScore', { competitionId: comp.id, matchId: pm.matchId });
+    await call('recordScore', {
+      competitionId: comp.id,
+      matchId: last.matchId,
+      scoreA: 3,
+      scoreB: 15,
+    });
+    expect(session(comp.id).plate.entrants).toContain(loserOf(3));
+    expect(divergences(comp.id)).toEqual([]);
   });
 
   it('both : perdants du premier tour puis éliminés des poules', async () => {
@@ -235,6 +274,44 @@ d('consolante : création, scores, fin de phase (ADR-0078)', () => {
     const pb = session(comp.id).plate.matches.find((m: { id: string }) => m.id === b.matchId);
     expect(pb.winner.id).not.toBe(loser);
     expect(divergences(comp.id)).toEqual([]);
+  });
+
+  it('score maximum du tableau ; forfait : l’adversaire passe', async () => {
+    const comp = setup(12);
+    await poolsThen(comp.id, { entrants: 'pool', thirdPlace: false });
+    await call('generateTableau', { competitionId: comp.id });
+    const [a, b] = listMatches(ctx, comp.id, { state: 'ready' }).filter(isPlate);
+    await expect(
+      call('recordScore', { competitionId: comp.id, matchId: a.matchId, scoreA: 16, scoreB: 2 })
+    ).rejects.toMatchObject({ code: 'score_above_max' });
+    const absent = session(comp.id).plate.matches.find((m: { id: string }) => m.id === b.matchId)
+      .fencerB.id;
+    await call('withdrawFencer', {
+      competitionId: comp.id,
+      fencerId: absent,
+      reason: 'forfait',
+      matchId: b.matchId,
+    });
+    const pb = session(comp.id).plate.matches.find((m: { id: string }) => m.id === b.matchId);
+    expect(pb.winner.id).not.toBe(absent);
+    expect(divergences(comp.id)).toEqual([]);
+  });
+
+  it('arbitre et piste d’un match de la consolante (assignMatches)', async () => {
+    const comp = setup(12);
+    await poolsThen(comp.id, { entrants: 'pool', thirdPlace: false });
+    await call('generateTableau', { competitionId: comp.id });
+    const referee = db.createReferee(comp.id, { name: 'ARBITRE Un' });
+    const [a] = listMatches(ctx, comp.id, { state: 'ready' }).filter(isPlate);
+    await call('assignMatches', {
+      competitionId: comp.id,
+      matches: [{ matchId: a.matchId, strip: 3, refereeId: referee.id }],
+    });
+    const pm = session(comp.id).plate.matches.find((m: { id: string }) => m.id === a.matchId);
+    expect(pm.arena).toBe(3);
+    expect(pm.referee?.id).toBe(referee.id);
+    const listed = listMatches(ctx, comp.id, {}).find(m => m.matchId === a.matchId)!;
+    expect(listed).toMatchObject({ bracket: 'Consolante', strip: 3 });
   });
 
   it('rejeu : rebuildCompetitionState retrouve la consolante', async () => {
@@ -359,5 +436,73 @@ d('consolante : contrôles de formule (ADR-0078)', () => {
         settings: { plate: { entrants: 'firstRound', thirdPlace: false } },
       },
     ]);
+  });
+});
+
+d('consolante des tableaux séparés (ADR-0078, ADR-0024)', () => {
+  /** Épreuve mixte, 6 tireuses et 6 tireurs, tableau par sexe après les poules */
+  function mixed() {
+    const weapon = Weapon.EPEE;
+    const comp = db.createCompetition({
+      title: 'Consolante par groupe',
+      date: new Date('2026-12-15'),
+      weapon,
+      gender: Gender.MIXED,
+      category: Category.SENIOR,
+      settings: {
+        ...buildDefaultCompetitionSettings({ weapon, category: Category.SENIOR }),
+        postPoolSplitCriteria: 'gender',
+      } as never,
+    });
+    for (let i = 0; i < 12; i++)
+      db.addFencer(comp.id, {
+        lastName: `NOM${String(i).padStart(2, '0')}`,
+        firstName: `P${i}`,
+        gender: i % 2 === 0 ? Gender.FEMALE : Gender.MALE,
+        club: ['Paris', 'Lyon', 'Nice', 'Lille'][i % 4],
+        ranking: i + 1,
+        status: FencerStatus.CHECKED_IN,
+      });
+    return comp;
+  }
+
+  it('consolante du groupe : identifiants préfixés, entrants du groupe, classement à part', async () => {
+    const comp = mixed();
+    await formula(comp.id, [
+      {
+        op: 'setPhase',
+        phase: 'tableau',
+        settings: { plate: { entrants: 'firstRound', thirdPlace: false } },
+      },
+    ]);
+    await call('generatePools', { competitionId: comp.id, poolCount: 2 });
+    await playAll(comp.id, m => m.kind === 'pool');
+    await call('generateTableau', { competitionId: comp.id, group: 'F' });
+    await playAll(comp.id, m => isMain(m) && m.matchId.startsWith('F:'));
+    const group = session(comp.id).groupTableaux.F;
+    const plate = group.plate;
+    expect(plate.id).toBe('F:plate');
+    expect(plate.matches.every((m: { id: string }) => m.id.startsWith('F:plate-'))).toBe(true);
+    const women = new Set(
+      db
+        .getFencersByCompetition(comp.id)
+        .filter(f => f.gender === Gender.FEMALE)
+        .map(f => f.id)
+    );
+    expect(plate.entrants.length).toBeGreaterThanOrEqual(2);
+    expect(plate.entrants.every((id: string) => women.has(id))).toBe(true);
+    // Pas de consolante à la racine ni dans le groupe des garçons, pas encore tiré
+    expect(session(comp.id).plate ?? null).toBeNull();
+
+    // Phase du groupe terminée seulement avec sa consolante
+    expect(group.finalResults ?? []).toEqual([]);
+    await playAll(comp.id, m => isPlate(m) && m.matchId.startsWith('F:'));
+    const state = competitionState(session(comp.id), db.getCompetition(comp.id)!)!;
+    const f = state.groupTableaux!.F;
+    expect(f.plate?.isComplete).toBe(true);
+    expect(f.plateRanking?.[0].rank).toBe(1);
+    expect(f.finalResults.length).toBeGreaterThan(0);
+    expect(state.plate).toBeUndefined();
+    expect(divergences(comp.id)).toEqual([]);
   });
 });

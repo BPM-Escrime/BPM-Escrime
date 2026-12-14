@@ -303,6 +303,7 @@ Réglage avancé de la phase tableau, liste **Consolante** : un second tableau p
 - Placement strict au classement officiel, exempts aux premiers rangs, sans tirage. Case **Petite finale de la consolante** pour la 3e place.
 - Ses matchs suivent les touches et la durée du tableau. Ils vont aux pistes, aux arbitres et aux tablettes comme ceux du tableau.
 - L'écran du tableau l'affiche sous le tableau principal ; l'arbre imprimé la reprend. La phase Résultats attend la fin de la consolante.
+- Corriger le premier tour du tableau : possible tant qu'aucun match de la consolante n'est joué (elle se reconstruit). Ensuite, effacer d'abord les scores de la consolante.
 - **Le classement officiel ne change pas** : classement final, PDF du classement, `.fff`, XML et publication l'ignorent. Son classement s'affiche sous le classement officiel, avec son PDF.
 - Refusée : en équipes, sur un tableau arrêté ou celui qui le suit, perdants du premier tour avec **tous les classements**, éliminés des poules sans tour de poules juste avant. Une fois le tableau tiré, le réglage ne change plus.
 

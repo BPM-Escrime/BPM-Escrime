@@ -55,6 +55,35 @@ describe('refereeResolver (#1240)', () => {
     });
   });
 
+  it('resolveTableauMatchReferees : consolante (ADR-0078), racine et groupe', () => {
+    const two = [{ id: 'r1' }, { id: 'r2' }];
+    const state = {
+      plate: {
+        id: 'plate',
+        size: 2,
+        isComplete: false,
+        entrants: [],
+        matches: [{ id: 'plate-2-0', referees: two }],
+      },
+      groupTableaux: {
+        F: {
+          tableauMatches: [],
+          consolationBrackets: [],
+          plate: {
+            id: 'F:plate',
+            size: 2,
+            isComplete: false,
+            entrants: [],
+            matches: [{ id: 'F:plate-2-0', referees: two }],
+          },
+        },
+      },
+    };
+    const both = { id: 'r1', name: 'Anne Durand / Paul Martin' };
+    expect(resolveTableauMatchReferees(makeCtx(state), 'plate-2-0')).toEqual(both);
+    expect(resolveTableauMatchReferees(makeCtx(state), 'F:plate-2-0')).toEqual(both);
+  });
+
   it('resolveDeMatchReferee : referees, puis referee, puis refereeId', () => {
     const ctx = makeCtx();
     expect(resolveDeMatchReferee(ctx, { referees: [{ id: 'r2' }] })?.name).toBe('Paul Martin');
