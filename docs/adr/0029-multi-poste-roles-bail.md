@@ -69,7 +69,7 @@ Faits :
 - Les permissions du contrat sont celles du catalogue `src/shared/domain/stations/permissions.ts`
   (identifiant `domaine:action`, catégorie de risque, types de portée acceptés), et chaque
   opération déclare une **liste de permissions requises**, combinées par ET ; un élément peut être un groupe OU, dont une seule permission suffit. Une seule liste,
-  pas de copie. _(Amendé le 2026-12-14, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) § 5 : phrase réécrite ci-dessus. Validation : à confirmer par le mainteneur.)_ Jusqu'au lot 3 de l'ADR-0054 (contrat), `Permission = AccessRight` et
+  pas de copie. _(Amendé le 2026-12-14, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) § 5 : remplace « combinées par ET. » par « combinées par ET ; un élément peut être un groupe OU, dont une seule permission suffit. ». Validation : à confirmer par le mainteneur.)_ Jusqu'au lot 3 de l'ADR-0054 (contrat), `Permission = AccessRight` et
   `STATION_PERMISSIONS` restent en place. _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : remplace « Le type `Permission` du contrat devient le type `AccessRight`
   de `src/shared/domain/stations/roles.ts`, et `STATION_PERMISSIONS` la liste des droits du poste
   de ce module. Une seule liste, pas de copie. »)_

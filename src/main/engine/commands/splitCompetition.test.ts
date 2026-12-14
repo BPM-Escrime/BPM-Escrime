@@ -168,7 +168,7 @@ function replay(competitionId: string) {
 const poolRanking = (id: string) => session(id).overallRanking as PoolRanking[];
 
 d('splitCompetition après un tour de poules (docs/adr/0039)', () => {
-  it('outil MCP split_competition, droit competition:write', () => {
+  it('outil MCP split_competition, droit competition:rename (ADR-0054 amendé, à valider)', () => {
     expect(CONTRACT_MCP_TOOLS.write.some(t => t.name === 'split_competition')).toBe(true);
     expect(operationPermissions(contract.splitCompetition)).toEqual(['competition:rename']);
   });
