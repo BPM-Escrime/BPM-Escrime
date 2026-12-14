@@ -84,6 +84,12 @@ import { setInkSavingProvider } from './printInk';
 
 // --headless : process main sans fenêtre (#1880)
 const cli = parseCliArgs(process.argv, process.env);
+// Mode serveur (ADR-0060) : pas de GPU. Sous Linux, le lanceur passe `--ozone-platform=headless`
+// (ligne de commande : le backend d'affichage est choisi avant ce module, appendSwitch est trop tard)
+if (cli.server) {
+  app.disableHardwareAcceleration();
+  app.commandLine.appendSwitch('disable-gpu');
+}
 // --batch-import : journal sur la sortie d'erreur, la sortie standard ne porte que le rapport JSON
 if (cli.batchImport || cli.mcpPrintConfig) {
   for (const level of ['log', 'info', 'debug', 'warn'] as const) console[level] = console.error;

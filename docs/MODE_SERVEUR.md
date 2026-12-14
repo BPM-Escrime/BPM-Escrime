@@ -1,0 +1,63 @@
+# Mode serveur (`--server`) : application web du poste
+
+Référence : [ADR-0060](adr/0060-mode-serveur-application-web.md), issue #2578, ADR-0029 (Mode Client-Serveur).
+
+Le poste BPM sert son épreuve à un navigateur, sans fenêtre. Le moteur tourne, le serveur du poste
+est allumé pour la durée de l'exécution, et une application web sert l'interface.
+
+## Lancer
+
+```bash
+# Électron, sans fenêtre ; Linux sans écran : backend headless (ligne de commande)
+electron . --server --ozone-platform=headless
+```
+
+| Option                               | Effet                                                                                                         |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `--server` ou `BPM_ESCRIME_SERVER=1` | Allume le serveur du poste pour cette exécution. Implique `--headless`. N'écrit jamais `station-server.json`. |
+| `--server-port=N`                    | Port d'écoute, de 1024 à 65535 (8065 par défaut, port libre suivant si occupé).                               |
+| `--server-http`                      | HTTP au lieu de HTTPS (HTTPS par défaut, certificat auto-signé du poste).                                     |
+| `--ozone-platform=headless`          | Linux uniquement, à passer sur la ligne de commande : sans cette option, Electron exige un écran X.           |
+
+Au démarrage, la sortie standard porte une ligne JSON `{"url": "…"}` (et l'empreinte du certificat en HTTPS).
+Un avertissement est écrit sur la sortie standard et dans le journal tant que le mot de passe initial n'est pas changé.
+
+## Compte initial
+
+- Au premier démarrage sans aucun compte, le moteur crée le compte `admin` (mot de passe `admin`, rôle `admin`).
+- Ce compte est marqué « mot de passe à changer » : la page `/login` exige un nouveau mot de passe avant toute session.
+- Le nouveau mot de passe suit les règles de `assertPasswordStrength` ; `admin` est refusé.
+- Le compte n'est recréé que si le poste n'a aucun compte (fichier absent ou vide). Un `admin` supprimé n'est jamais recréé tant qu'un autre compte existe.
+- Hors `--server`, ce compte n'est jamais créé et le rôle `admin` n'est pas visible dans la liste des comptes du poste de bureau.
+
+## Ce qui est servi
+
+| Chemin                                        | Accès             | Contenu                                                                                           |
+| --------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------- |
+| `/`                                           | cookie de session | application web (même interface que le poste de bureau) ; sans session, redirection vers `/login` |
+| `/login`                                      | public            | identifiant, mot de passe, puis changement obligatoire pour le compte initial                     |
+| `/api`                                        | cookie de session | Socket.IO du contrat d'API, comme un poste client                                                 |
+| `/api/station/login`, `/api/station/password` | public, limité    | connexion, changement du mot de passe initial (`--server` seulement)                              |
+| fichiers du build                             | public            | JS, CSS, polices de `dist/web` (sans données)                                                     |
+
+Hors `--server`, le poste de bureau ne sert que la connexion des comptes et `/api` (ADR-0029) : `/` et `/login` répondent 404.
+
+## Droits
+
+- Le rôle `admin` a les fonctions du poste (`STATION_PERMISSIONS`) en `--server` seulement.
+- Les opérations qui exposent ou modifient des chemins du poste restent refusées, même à `admin` :
+  dossiers de sauvegarde et de l'agent, `agentFolders` (retiré de `getStationSettings` et `updateStationSettings` sur le réseau), réglages du serveur du poste.
+- Les autres rôles gardent leurs permissions habituelles.
+
+## Limites
+
+- Sans build web (`npm run build:web`), l'API reste servie et l'application web est absente : un avertissement l'indique.
+- Le paquet Docker et l'unité systemd viennent au lot 7 (#2457).
+
+## Vérifier
+
+```bash
+npm run build                   # inclut dist/web
+npm run check:bundle-size       # plafonds de l'application web (webEntry, webTotal)
+npx playwright test e2e/station-server.spec.ts --project=chromium   # parcours : connexion, changement, arrivée
+```

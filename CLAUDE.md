@@ -104,6 +104,7 @@ npm run version:bump -- <major|minor|patch|X.Y.Z>  # SemVer bump (docs/VERSIONIN
 npm run build:main      # Webpack main + preload only
 npm run build:renderer  # Webpack renderer (also copies src/remote → dist/remote) + vue DT
 npm run build:dt        # Vue DT dans un navigateur seule (webpack.dt.config.js → dist/remote/dt, servie sous /dt/, ADR-0020)
+npm run build:web     # Application web du poste (--server, ADR-0060) : dist/web, docs/MODE_SERVEUR.md
 npm start               # Build and run with Electron
 npm run package         # Create distributable packages for all platforms
 npm run package:win     # Windows (NSIS installer + portable)
