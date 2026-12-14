@@ -7640,7 +7640,7 @@ compris) reste à faire, de même que le calcul du tableau déplacé de <code>sr
 </tbody>
 </table>
 <h3 id="export_results--exporter-les-résultats"><code>export_results</code> — Exporter les résultats<a class="headerlink" href="#export_results--exporter-les-résultats" title="Permanent link">&para;</a></h3>
-<p><em>écriture, idempotent.</em> Écrit les résultats dans un fichier d’un dossier accessible à l’agent : xml (BPM - Escrime / FFE), fff (classement FFE), csv (classement après poules), html ou pdf (classement final), book (dossier complet en PDF, comme « PDF complet avec signatures » de l’écran : page de garde, sommaire, feuilles d’appel, poules de chaque tour avec signatures, classement provisoire, tableaux, classement final s’il est acquis ; toujours complet, sans filtre ; épreuve individuelle). Classement final : tableau terminé, ou, formule sans tableau, dernier tour de poules entièrement saisi. « overwrite: true » pour remplacer un fichier existant.</p>
+<p><em>écriture, idempotent.</em> Écrit les résultats dans un fichier d’un dossier accessible à l’agent : xml (BPM - Escrime / FFE), xml-fie (XML FIE 3.3, valide contre le schéma de la FIE), fff (classement FFE), csv (classement après poules), html ou pdf (classement final), book (dossier complet en PDF, comme « PDF complet avec signatures » de l’écran : page de garde, sommaire, feuilles d’appel, poules de chaque tour avec signatures, classement provisoire, tableaux, classement final s’il est acquis ; toujours complet, sans filtre ; épreuve individuelle). Classement final : tableau terminé, ou, formule sans tableau, dernier tour de poules entièrement saisi. « overwrite: true » pour remplacer un fichier existant.</p>
 <table>
 <thead>
 <tr>
@@ -7659,7 +7659,7 @@ compris) reste à faire, de même que le calcul du tableau déplacé de <code>sr
 </tr>
 <tr>
 <td><code>format</code></td>
-<td><code>xml</code>, <code>fff</code>, <code>csv</code>, <code>html</code>, <code>pdf</code>, <code>book</code></td>
+<td><code>xml</code>, <code>xml-fie</code>, <code>fff</code>, <code>csv</code>, <code>html</code>, <code>pdf</code>, <code>book</code></td>
 <td>oui</td>
 <td></td>
 </tr>
