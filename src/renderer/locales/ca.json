@@ -2762,7 +2762,8 @@
     "final_ranking": "Classificació final",
     "split": "Divisió",
     "split_branch": "{{label}}: {{n}} tiradors",
-    "split_branch_unknown": "{{label}}: segons els tiradors inscrits"
+    "split_branch_unknown": "{{label}}: segons els tiradors inscrits",
+    "skipped": "Cap tirador: fase no disputada"
   },
   "tableauScore": {
     "quick_entry": "{{round}} - Entrada ràpida",

@@ -642,4 +642,47 @@ describe('entrées directes et tableau préliminaire (docs/adr/0048)', () => {
       matches: 438 + 7 + 294 + 87,
     });
   });
+
+  it('effectif sous le modèle (#2677) : entrées directes bornées aux présents, tableau sans tireur sauté, tour 2 impossible signalé', () => {
+    const id = 'ffe-2025-2026/fleuret-ind-nationale-m17-m20-hommes-1-5-jour';
+    const t = byId(id);
+    const sim = simulateFormula(32, simulationFormulaOf(formulaOfTemplate(t)), 'F');
+    // 32 tireurs : 5 poules (87 matchs) ; les rangs 1 à 34 rejoignent la nationale, aucun
+    // éliminé ; tableau qualificatif sans tireur ; nationale de 32 (et non 34), poules approchées
+    // 7-7-6-6-6 ; tableau de 32
+    expect(phasesOf(id, 32)).toEqual({
+      phases: [
+        ['pool_round', 32, 5, 87, 32],
+        ['direct_elimination', 0, undefined, 0, null],
+        ['pool_round', 32, 5, 87, 32],
+        ['direct_elimination', 32, 32, 31, null],
+      ],
+      matches: 87 + 87 + 31,
+    });
+    expect(sim.phases[1].skipped).toBe(true);
+    expect(sim.warnings).toContain(
+      'Tour 2 : 32 tireurs ne se répartissent pas en poules de 7 à 7 — tour impossible à tirer (poules approchées)'
+    );
+    // Aucun avertissement d'exempts pour le tableau sauté
+    expect(sim.warnings.some(w => w.startsWith('DE : '))).toBe(false);
+  });
+
+  it('effectif sous le modèle (#2677) : entrées du rang d’entrée bornées à l’effectif (FIE mixte A, 20 tireurs)', () => {
+    // 16 exemptés (rangs 1 à 16), 4 en poule unique (1er tour) ; les 4 rejoignent le tableau
+    // principal (rangs 1 à 16 des poules) ; préliminaire sauté ; tableau de 32 pour 20
+    expect(phasesOf('fie-2026-2027/ind-mixte-a-seniors', 20)).toEqual({
+      phases: [
+        ['pool_round', 4, 1, 6, 4],
+        ['direct_elimination', 0, undefined, 0, null],
+        ['direct_elimination', 20, 32, 19, null],
+      ],
+      matches: 6 + 19,
+    });
+  });
+
+  it('effectif du modèle : pas d’avertissement de tour impossible (nationale de 98 en 14 poules de 7)', () => {
+    const t = byId('ffe-2025-2026/fleuret-ind-nationale-m17-m20-hommes-1-5-jour');
+    const sim = simulateFormula(150, simulationFormulaOf(formulaOfTemplate(t)), 'F');
+    expect(sim.warnings.some(w => w.includes('impossible'))).toBe(false);
+  });
 });

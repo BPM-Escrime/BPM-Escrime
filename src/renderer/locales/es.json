@@ -2762,7 +2762,8 @@
     "final_ranking": "Clasificación final",
     "split": "División",
     "split_branch": "{{label}}: {{n}} tiradores",
-    "split_branch_unknown": "{{label}}: según los tiradores inscritos"
+    "split_branch_unknown": "{{label}}: según los tiradores inscritos",
+    "skipped": "Ningún tirador: fase no disputada"
   },
   "tableauScore": {
     "quick_entry": "{{round}} - Entrada rápida",

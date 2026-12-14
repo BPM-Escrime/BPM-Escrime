@@ -2762,7 +2762,8 @@
     "final_ranking": "Classifica finale",
     "split": "Suddivisione",
     "split_branch": "{{label}}: {{n}} schermidori",
-    "split_branch_unknown": "{{label}}: secondo gli schermidori iscritti"
+    "split_branch_unknown": "{{label}}: secondo gli schermidori iscritti",
+    "skipped": "Nessuno schermidore: fase non disputata"
   },
   "tableauScore": {
     "quick_entry": "{{round}} - Inserimento rapido",

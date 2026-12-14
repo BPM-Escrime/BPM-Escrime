@@ -448,6 +448,11 @@ Ne confondez pas avec le réglage « mode expert » de l'épreuve, qui règle le
 
 **Simulation.** À droite de l'éditeur, saisissez un nombre de **tireurs simulés**. L'aperçu montre, phase par phase, les poules, les matchs, les qualifiés, la durée estimée et les avertissements.
 
+- À la création d'une épreuve depuis un fichier de l'extranet (XML, XML d'un zip ou `.fff`), le nombre de tireurs simulés est celui du fichier.
+- Les entrées directes comptent seulement les tireurs présents : avec 32 tireurs, « les 34 premiers de la qualificative » en donnent 32. Ces tireurs ne sont jamais éliminés par la coupe du tour qu'ils quittent.
+- Une phase où il ne reste aucun tireur, parce que tous entrent directement plus loin, s'affiche « non jouée ».
+- Un tour de poules après le premier qui ne se répartit pas en poules de la taille prévue (par exemple 32 tireurs en poules de 7) est signalé « tour impossible à tirer ». L'aperçu montre alors des poules approchées, sans dépasser la taille maximale.
+
 ## Rangs, classements et numéros de série (FFE, FIE)
 
 Cette section garde la règle et ses sources : d'où vient le champ de rang d'un tireur, ce qu'en font les règlements, ce qu'en fait BPM.

@@ -2762,7 +2762,8 @@
     "final_ranking": "Classement final",
     "split": "Scission",
     "split_branch": "{{label}} : {{n}} tireurs",
-    "split_branch_unknown": "{{label}} : selon les tireurs inscrits"
+    "split_branch_unknown": "{{label}} : selon les tireurs inscrits",
+    "skipped": "Aucun tireur : phase non jouée"
   },
   "tableauScore": {
     "quick_entry": "{{round}} - Saisie rapide",

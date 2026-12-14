@@ -2762,7 +2762,8 @@
     "final_ranking": "Итоговый рейтинг",
     "split": "Разделение",
     "split_branch": "{{label}}: {{n}} спортсменов",
-    "split_branch_unknown": "{{label}}: зависит от заявленных спортсменов"
+    "split_branch_unknown": "{{label}}: зависит от заявленных спортсменов",
+    "skipped": "Нет спортсменов: этап не проводится"
   },
   "tableauScore": {
     "quick_entry": "{{round}} - Быстрый ввод",
