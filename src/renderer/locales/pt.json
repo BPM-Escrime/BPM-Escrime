@@ -2747,7 +2747,8 @@
     "all_places_title": "Assaltos da competição: quadro principal e classificação de todos os lugares",
     "organization_formula_desc": "Fases da competição e respetivas definições",
     "organization_notes_desc": "Notas, incidentes e comentários ao longo da prova",
-    "goto_entry_ranking": "Classificação de entrada"
+    "goto_entry_ranking": "Classificação de entrada",
+    "plate": "{{a}}/{{b}} consolação"
   },
   "formulaSim": {
     "title": "Simulação — {{n}} esgrimistas",
@@ -4763,7 +4764,14 @@
     "places_up_to": "Lugares disputados até",
     "places_up_to_all": "Todos",
     "places_up_to_n": "{{n}}.º lugar",
-    "places_up_to_hint": "Além disso, lugares por ronda alcançada e depois posição de entrada; fixado após o sorteio do quadro"
+    "places_up_to_hint": "Além disso, lugares por ronda alcançada e depois posição de entrada; fixado após o sorteio do quadro",
+    "plate": "Consolação",
+    "plate_none": "Nenhuma",
+    "plate_pool": "Eliminados nas poules",
+    "plate_firstRound": "Derrotados da primeira ronda do quadro",
+    "plate_both": "Eliminados nas poules e derrotados da primeira ronda",
+    "plate_hint": "Quadro à parte para os eliminados, com pódio próprio. A classificação oficial não muda.",
+    "plate_third_place": "3.º lugar da consolação"
   },
   "formulaHelp": {
     "open": "Ajuda: {{topic}}",
@@ -5303,5 +5311,12 @@
   "matchSchedule": {
     "planned": "≈ {{time}}",
     "planned_hint": "Hora prevista (estimativa): {{time}}"
+  },
+  "plate": {
+    "title": "Consolação",
+    "hint": "Consolação: quadro à parte para os eliminados. A sua classificação não altera a classificação oficial.",
+    "ranking_title": "Classificação da consolação",
+    "ranking_note": "Classificação à parte: a classificação oficial e as exportações federativas não mudam.",
+    "export_pdf": "PDF Consolação"
   }
 }

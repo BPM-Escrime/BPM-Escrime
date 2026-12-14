@@ -2747,7 +2747,8 @@
     "all_places_title": "Competition bouts: main table and classification of all places",
     "organization_formula_desc": "Competition phases and their settings",
     "organization_notes_desc": "Notes, incidents and feedback throughout the event",
-    "goto_entry_ranking": "Entry ranking"
+    "goto_entry_ranking": "Entry ranking",
+    "plate": "{{a}}/{{b}} plate"
   },
   "formulaSim": {
     "title": "Simulation — {{n}} fencers",
@@ -4763,7 +4764,14 @@
     "places_up_to": "Places fenced up to",
     "places_up_to_all": "All",
     "places_up_to_n": "{{n}}th place",
-    "places_up_to_hint": "Beyond, places by round reached then entry rank; locked once the bracket is drawn"
+    "places_up_to_hint": "Beyond, places by round reached then entry rank; locked once the bracket is drawn",
+    "plate": "Plate",
+    "plate_none": "None",
+    "plate_pool": "Eliminated in the pools",
+    "plate_firstRound": "Losers of the first round of the bracket",
+    "plate_both": "Eliminated in the pools and first-round losers",
+    "plate_hint": "Separate bracket for eliminated fencers, with its own podium. The official ranking does not change.",
+    "plate_third_place": "Plate third-place match"
   },
   "formulaHelp": {
     "open": "Help: {{topic}}",
@@ -5303,5 +5311,12 @@
   "matchSchedule": {
     "planned": "≈ {{time}}",
     "planned_hint": "Planned time (estimate): {{time}}"
+  },
+  "plate": {
+    "title": "Plate",
+    "hint": "Plate: a separate bracket for eliminated fencers. Its ranking does not change the official ranking.",
+    "ranking_title": "Plate ranking",
+    "ranking_note": "Separate ranking: the official ranking and federation exports do not change.",
+    "export_pdf": "Plate PDF"
   }
 }

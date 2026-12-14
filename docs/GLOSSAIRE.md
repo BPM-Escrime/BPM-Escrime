@@ -61,6 +61,9 @@ Le classement de tous les tireurs à la fin de l'épreuve : le champion, le podi
 **Classement initial**
 Le rang que l'on donne à un tireur avant l'épreuve (colonne **Classement** de l'appel, saisie à l'inscription ou importée). Il sert à répartir les tireurs dans les poules, puis à départager certains ex aequo. Voir [Ma première compétition](PREMIERE_COMPETITION.md#le-classement-des-tireurs).
 
+**Consolante**
+Un second tableau pour les tireurs éliminés : éliminés des poules, perdants du premier tour du tableau, ou les deux. Il a son propre podium. Il ne change ni le classement officiel ni les exports fédéraux. Il se règle sur la phase tableau de la formule. Voir [Guide des formules](FORMULES.md#consolante).
+
 **Cyrano**
 Un protocole de communication utilisé par certains appareils de piste, notamment les Saint-George SG31 et SG32. Voir **Appareil de piste** et [Brancher un appareil de piste](APPAREILS_DE_PISTE.md).
 
@@ -189,7 +192,7 @@ Statut d'un tireur qui passe au tour suivant : après les poules, ceux qui entre
 Dans une compétition par équipes, un combat individuel entre un titulaire d'une équipe et un titulaire de l'autre. Dans le format par défaut, chaque titulaire d'une équipe affronte chaque titulaire de l'équipe adverse une fois : une rencontre entre équipes de 3 compte donc 9 relais. Le score de la rencontre est le total des touches marquées depuis le premier relais. Voir [Compétitions par équipes](TEAM_COMPETITIONS.md).
 
 **Repêchage**
-Une seconde chance donnée à des tireurs éliminés. L'application n'en propose pas : un tireur éliminé du tableau ne revient pas. Les tireurs éliminés peuvent seulement jouer des **matchs de classement** pour déterminer leur place. Voir **Match de classement**.
+Une seconde chance donnée à des tireurs éliminés. L'application n'en propose pas : un tireur éliminé du tableau ne revient pas. La double élimination n'est pas proposée non plus. Les tireurs éliminés peuvent jouer des **matchs de classement** pour déterminer leur place, ou une **consolante**, qui ne change pas leur place. Voir **Match de classement** et **Consolante**.
 
 ## S
 

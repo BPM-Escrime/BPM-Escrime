@@ -2747,7 +2747,8 @@
     "all_places_title": "Assalts de la competició: quadre principal i classificació de tots els llocs",
     "organization_formula_desc": "Fases de la competició i la seva configuració",
     "organization_notes_desc": "Notes, incidències i comentaris al llarg de la competició",
-    "goto_entry_ranking": "Classificació d'entrada"
+    "goto_entry_ranking": "Classificació d'entrada",
+    "plate": "{{a}}/{{b}} consolació"
   },
   "formulaSim": {
     "title": "Simulació — {{n}} tiradors",
@@ -4763,7 +4764,14 @@
     "places_up_to": "Llocs disputats fins al",
     "places_up_to_all": "Tots",
     "places_up_to_n": "{{n}}è lloc",
-    "places_up_to_hint": "Més enllà, llocs per ronda assolida i després rang d’entrada; fixat un cop sortejat el quadre"
+    "places_up_to_hint": "Més enllà, llocs per ronda assolida i després rang d’entrada; fixat un cop sortejat el quadre",
+    "plate": "Consolació",
+    "plate_none": "Cap",
+    "plate_pool": "Eliminats a les poules",
+    "plate_firstRound": "Perdedors de la primera ronda del quadre",
+    "plate_both": "Eliminats a les poules i perdedors de la primera ronda",
+    "plate_hint": "Quadre a part per als eliminats, amb el seu propi podi. La classificació oficial no canvia.",
+    "plate_third_place": "Tercer lloc de la consolació"
   },
   "formulaHelp": {
     "open": "Ajuda: {{topic}}",
@@ -5303,5 +5311,12 @@
   "matchSchedule": {
     "planned": "≈ {{time}}",
     "planned_hint": "Hora prevista (estimació): {{time}}"
+  },
+  "plate": {
+    "title": "Consolació",
+    "hint": "Consolació: quadre a part per als eliminats. La seva classificació no canvia la classificació oficial.",
+    "ranking_title": "Classificació de la consolació",
+    "ranking_note": "Classificació a part: la classificació oficial i les exportacions federatives no canvien.",
+    "export_pdf": "PDF Consolació"
   }
 }

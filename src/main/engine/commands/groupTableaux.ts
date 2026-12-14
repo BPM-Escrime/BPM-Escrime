@@ -25,7 +25,11 @@ import {
   type GroupTableau,
 } from '../../../shared/domain/ranking/splitGroups';
 import type { PoolRanking } from '../../../shared/types';
-import { plateRanking, plateStateOf, type PlateTableau } from '../../../shared/domain/tableau/plate';
+import {
+  plateRanking,
+  plateStateOf,
+  type PlateTableau,
+} from '../../../shared/domain/tableau/plate';
 import { CommandError } from './context';
 import {
   tableauDrawStateOf,

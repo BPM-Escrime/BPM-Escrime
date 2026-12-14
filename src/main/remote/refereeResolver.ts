@@ -4,7 +4,11 @@
  * Licensed under GPL-3.0
  */
 import type { RemoteSession } from '../../shared/types/remote';
-import { allConsolationBrackets, allPlates, allTableauMatches } from '../../shared/domain/ranking/splitGroups';
+import {
+  allConsolationBrackets,
+  allPlates,
+  allTableauMatches,
+} from '../../shared/domain/ranking/splitGroups';
 import { seriesRefereeOf } from '../../shared/domain/pools/splitPool';
 
 export interface ResolvedReferee {

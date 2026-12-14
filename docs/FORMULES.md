@@ -290,6 +290,24 @@ Réglage avancé : **tous les classements** (les perdants de chaque tour forment
 
 Pour poursuivre l'épreuve après un tableau, il faut l'[arrêter à N](#tableau-arrêté-à-n). Un tableau complet termine la formule.
 
+#### Consolante
+
+Réglage avancé de la phase tableau, liste **Consolante** : un second tableau pour les éliminés, avec son propre podium. Pratique d'animation (jeunes, club) : aucun règlement FIE ni FFE ne la prévoit.
+
+| Entrants                                            | Qui joue                                                   | Création                 |
+| --------------------------------------------------- | ---------------------------------------------------------- | ------------------------ |
+| **Éliminés des poules**                             | les tireurs non qualifiés au tour de poules juste avant    | au tirage du tableau     |
+| **Perdants du premier tour du tableau**             | les perdants du premier tour joué (exempts exclus)         | à la fin du premier tour |
+| **Éliminés des poules et perdants du premier tour** | les deux : perdants du premier tour d'abord, puis éliminés | à la fin du premier tour |
+
+- Placement strict au classement officiel, exempts aux premiers rangs, sans tirage. Case **Petite finale de la consolante** pour la 3e place.
+- Ses matchs suivent les touches et la durée du tableau. Ils vont aux pistes, aux arbitres et aux tablettes comme ceux du tableau.
+- L'écran du tableau l'affiche sous le tableau principal ; l'arbre imprimé la reprend. La phase Résultats attend la fin de la consolante.
+- **Le classement officiel ne change pas** : classement final, PDF du classement, `.fff`, XML et publication l'ignorent. Son classement s'affiche sous le classement officiel, avec son PDF.
+- Refusée : en équipes, sur un tableau arrêté ou celui qui le suit, perdants du premier tour avec **tous les classements**, éliminés des poules sans tour de poules juste avant. Une fois le tableau tiré, le réglage ne change plus.
+
+Détail technique : [FORMULES_TECHNIQUE.md](FORMULES_TECHNIQUE.md#consolante) et [ADR-0078](adr/0078-consolante.md).
+
 ### Tableau arrêté à N
 
 Mode expert. Le tableau s'arrête quand il reste **N tireurs** (2, 4, 8, 16, 32, 64 ou 128). Les tireurs restants passent à la phase suivante : un **tour de poules**, une [scission](#scission-en-compétitions-filles), ou un **tableau** (tableau préliminaire). Il faut au moins un tour de poules avant ce tableau. Dans la frise, le tableau qui suit s'appelle « Tableau 2 ».

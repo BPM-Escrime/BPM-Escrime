@@ -210,9 +210,16 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
     [consolationBrackets, printPendingOnly]
   );
   // Arbre entier, noms des PDF, état des impressions (#2601, #2602, #2603)
+  const plateTitle = t('plate.title');
+  const platePrint = useMemo(
+    () =>
+      plate && plate.matches.length > 0 ? { title: plateTitle, matches: plate.matches } : null,
+    [plate, plateTitle]
+  );
   const printing = useTableauPrinting({
     matches,
     consolationBrackets,
+    plate: platePrint,
     matchCodes,
     printPendingOnly,
     tableauSize,
@@ -958,7 +965,9 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
         (() => {
           const selectedMatch =
             matches.find(m => m.id === selectedMatchForReferee) ??
-            consolationBrackets.flatMap(b => b.matches).find(m => m.id === selectedMatchForReferee) ??
+            consolationBrackets
+              .flatMap(b => b.matches)
+              .find(m => m.id === selectedMatchForReferee) ??
             plate?.matches.find(m => m.id === selectedMatchForReferee);
           const currentReferees = selectedMatch?.referees?.length
             ? selectedMatch.referees
@@ -984,7 +993,10 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
             closeModal();
             if (inPlate) {
               // Consolante (docs/adr/0078) : arbitre principal écrit par le moteur
-              onPlateAssign?.({ matchId: selectedMatchForReferee!, refereeId: principal?.id ?? null });
+              onPlateAssign?.({
+                matchId: selectedMatchForReferee!,
+                refereeId: principal?.id ?? null,
+              });
               return;
             }
             if (inMain) {

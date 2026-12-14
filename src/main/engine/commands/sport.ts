@@ -121,13 +121,15 @@ import {
 import type { TableauDrawState } from '../../../shared/domain/tableau/tableauDraw';
 import type { ManualDrawBlock } from '../../../shared/domain/tableau/tableauManualDraw';
 import { legacyRapieresRead } from '../../../shared/domain/formula/rapieresFormula';
+import { plateDone, syncPlate, type PlateTableau } from '../../../shared/domain/tableau/plate';
 import {
-  plateDone,
-  syncPlate,
-  takesFirstRoundLosers,
-  type PlateTableau,
-} from '../../../shared/domain/tableau/plate';
-import { plateInput, type PlateInput } from './plate';
+  assertPlateEntrantsOpen,
+  drawnPlate,
+  locateBracketMatch,
+  plateInput,
+  plateMatchItems,
+  type PlateInput,
+} from './plate';
 import { stoppedTableauOf } from '../../../shared/domain/formula/formulaSteps';
 import { drawnEntryRanking, isEntryTableau } from '../../../shared/domain/formula/directEntries';
 import {
@@ -627,6 +629,7 @@ export function listMatches(
         });
       }
     }
+    out.push(...plateMatchItems(slots)); // Consolante (docs/adr/0078)
   }
   return out.filter(m => !filter.state || m.state === filter.state);
 }
@@ -1176,8 +1179,7 @@ export function buildBracket(
     persistTableau(ctx, comp, matches, next?.maxScore);
     // Consolante des éliminés des poules : construite au tirage (docs/adr/0078) ; celle des
     // perdants du premier tour attend la fin de ce tour (settleBracket)
-    const plateIn = plateInput(ctx, comp, session, { group, atRoot: !group, plate: null });
-    const plate = syncPlate(null, plateIn.settings, matches, plateIn.eliminated(matches), plateIn.group);
+    const plate = drawnPlate(ctx, comp, session, group, matches);
     const fresh = {
       tableauMatches: matches,
       finalResults: [],
@@ -1295,22 +1297,6 @@ export function settleBracket(
   return { brackets, plate, done, finalResults };
 }
 
-/**
- * Tableau principal, tableau de classement (« toutes les places ») ou consolante (docs/adr/0078)
- * contenant le match
- */
-function locateBracketMatch(
-  main: TableauMatch[],
-  brackets: ConsolationBracket[],
-  matchId: string,
-  plate: PlateTableau | null
-): { list: TableauMatch[]; bracket: ConsolationBracket | null; inPlate: boolean } {
-  if (main.some(m => m.id === matchId)) return { list: main, bracket: null, inPlate: false };
-  const bracket = brackets.find(b => b.matches.some(m => m.id === matchId));
-  if (bracket) return { list: bracket.matches, bracket, inPlate: false };
-  return { list: plate!.matches, bracket: null, inPlate: true };
-}
-
 function recordBracketScore(
   ctx: CommandContext,
   comp: Competition,
@@ -1347,15 +1333,11 @@ function recordBracketScore(
         'Tableau de classement déjà construit depuis ce tour : correction à l’écran'
       );
     }
-    // Consolante construite depuis les perdants du premier tour : ses entrants sont figés
-    // (docs/adr/0078)
-    if (!bracket && !inPlate && plate && target.round === size && plateIn.settings) {
-      if (takesFirstRoundLosers(plateIn.settings))
-        throw new CommandError(
-          'next_match_played',
-          'Consolante déjà construite depuis le premier tour : ses entrants ne changent plus'
-        );
-    }
+    // Consolante des perdants du premier tour : entrants figés (docs/adr/0078)
+    assertPlateEntrantsOpen(
+      { ...plateIn, current: plate },
+      !bracket && !inPlate && target.round === size
+    );
     // Correction : possible tant que le vainqueur n'a pas tiré le tour suivant
     const reset = resetTableauMatch(list, target.id);
     if (!reset) throw new CommandError('next_match_played', 'Le tour suivant est déjà joué');

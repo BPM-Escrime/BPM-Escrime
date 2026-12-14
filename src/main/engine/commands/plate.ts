@@ -10,11 +10,15 @@ import { filterSplitGroup } from '../../../shared/domain/ranking/splitGroups';
 import { isWithdrawn } from '../../../shared/domain/fencers/fencerStatus';
 import {
   poolEliminated,
+  syncPlate,
+  takesFirstRoundLosers,
   type PlateSettings,
   type PlateTableau,
 } from '../../../shared/domain/tableau/plate';
-import type { TableauMatch } from '../../../shared/domain/tableau/tableauTypes';
-import type { CommandContext } from './context';
+import type { ConsolationBracket, TableauMatch } from '../../../shared/domain/tableau/tableauTypes';
+import { CommandError, type CommandContext } from './context';
+import { bracketMatchView } from './sessionView';
+import type { MatchListItem } from './sport';
 import { closedStagesOf } from './directEntries';
 import { splitCriteria, type TableauSlot } from './groupTableaux';
 
@@ -69,4 +73,74 @@ export function plateInput(
       return poolEliminated(overall, lastRound, main, id => withdrawn().has(id));
     },
   };
+}
+
+/**
+ * Consolante au tirage du tableau : celle des éliminés des poules est construite tout de suite ;
+ * celle des perdants du premier tour attend la fin de ce tour (settleBracket)
+ */
+export function drawnPlate(
+  ctx: CommandContext,
+  comp: Competition,
+  session: Record<string, unknown>,
+  group: string | null,
+  matches: TableauMatch[]
+): PlateTableau | null {
+  const input = plateInput(ctx, comp, session, { group, atRoot: !group, plate: null });
+  return syncPlate(null, input.settings, matches, input.eliminated(matches), input.group);
+}
+
+/** Tableau principal, tableau de classement (« toutes les places ») ou consolante du match */
+export function locateBracketMatch(
+  main: TableauMatch[],
+  brackets: ConsolationBracket[],
+  matchId: string,
+  plate: PlateTableau | null
+): { list: TableauMatch[]; bracket: ConsolationBracket | null; inPlate: boolean } {
+  if (main.some(m => m.id === matchId)) return { list: main, bracket: null, inPlate: false };
+  const bracket = brackets.find(b => b.matches.some(m => m.id === matchId));
+  if (bracket) return { list: bracket.matches, bracket, inPlate: false };
+  return { list: plate!.matches, bracket: null, inPlate: true };
+}
+
+/** Matchs de la consolante pour listMatches : comme ceux du tableau, `bracket` « Consolante » */
+export function plateMatchItems(
+  slots: ReadonlyArray<{ plate: PlateTableau | null }>
+): MatchListItem[] {
+  return slots
+    .flatMap(s => s.plate?.matches ?? [])
+    .filter(m => !m.isBye)
+    .map(m => {
+      const v = bracketMatchView(m);
+      return {
+        matchId: m.id,
+        kind: 'bracket',
+        poolNumber: null,
+        round: m.round,
+        fencerA: v.fencerA,
+        fencerB: v.fencerB,
+        scoreA: v.scoreA,
+        scoreB: v.scoreB,
+        state: v.state,
+        strip: v.strip,
+        bracket: 'Consolante',
+      };
+    });
+}
+
+/**
+ * Correction d'un match du premier tour du tableau principal : refusée une fois la consolante
+ * construite depuis ses perdants, ses entrants sont figés (docs/adr/0078)
+ */
+export function assertPlateEntrantsOpen(input: PlateInput, firstRoundMainMatch: boolean): void {
+  if (
+    firstRoundMainMatch &&
+    input.current &&
+    input.settings &&
+    takesFirstRoundLosers(input.settings)
+  )
+    throw new CommandError(
+      'next_match_played',
+      'Consolante déjà construite depuis le premier tour : ses entrants ne changent plus'
+    );
 }

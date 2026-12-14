@@ -2747,7 +2747,8 @@
     "all_places_title": "比賽場次：主淘汰賽及全部名次排位賽",
     "organization_formula_desc": "賽事階段及其設定",
     "organization_notes_desc": "整場比賽期間的筆記、事故及意見",
-    "goto_entry_ranking": "入場排名"
+    "goto_entry_ranking": "入場排名",
+    "plate": "{{a}}/{{b}} 安慰賽"
   },
   "formulaSim": {
     "title": "模擬 — {{n}} 名劍手",
@@ -4763,7 +4764,14 @@
     "places_up_to": "決定名次至",
     "places_up_to_all": "全部",
     "places_up_to_n": "第 {{n}} 名",
-    "places_up_to_hint": "之後的名次按到達輪次及入場排名；抽籤後鎖定"
+    "places_up_to_hint": "之後的名次按到達輪次及入場排名；抽籤後鎖定",
+    "plate": "安慰賽",
+    "plate_none": "無",
+    "plate_pool": "小組賽淘汰者",
+    "plate_firstRound": "淘汰賽首輪落敗者",
+    "plate_both": "小組賽淘汰者及首輪落敗者",
+    "plate_hint": "為被淘汰劍手另設賽表，設獨立頒獎台。正式排名不變。",
+    "plate_third_place": "安慰賽季軍戰"
   },
   "formulaHelp": {
     "open": "說明：{{topic}}",
@@ -5303,5 +5311,12 @@
   "matchSchedule": {
     "planned": "≈ {{time}}",
     "planned_hint": "預計時間（估算）：{{time}}"
+  },
+  "plate": {
+    "title": "安慰賽",
+    "hint": "安慰賽：為被淘汰劍手另設的淘汰賽表，其排名不影響正式排名。",
+    "ranking_title": "安慰賽排名",
+    "ranking_note": "獨立排名：正式排名及總會匯出資料不變。",
+    "export_pdf": "安慰賽 PDF"
   }
 }

@@ -102,7 +102,11 @@ export interface TableauViewProps {
   /** Consolante créée par le moteur, relue dans l'état (docs/adr/0078) ; absente : aucune */
   plate?: PlateTableau | null;
   /** Piste ou arbitre d'un match de la consolante, par le moteur (assignMatches) */
-  onPlateAssign?: (a: { matchId: string; strip?: number | null; refereeId?: string | null }) => void;
+  onPlateAssign?: (a: {
+    matchId: string;
+    strip?: number | null;
+    refereeId?: string | null;
+  }) => void;
   readOnly?: boolean;
   /** Nombre max d'arbitres par match (mode expert) ; 1 = sélection unique */
   maxRefereesPerMatch?: number;

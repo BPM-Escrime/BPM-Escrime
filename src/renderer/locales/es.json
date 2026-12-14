@@ -2747,7 +2747,8 @@
     "all_places_title": "Asaltos de la competición: cuadro principal y clasificación de todos los puestos",
     "organization_formula_desc": "Fases de la competición y sus ajustes",
     "organization_notes_desc": "Notas, incidencias y comentarios durante toda la competición",
-    "goto_entry_ranking": "Clasificación de entrada"
+    "goto_entry_ranking": "Clasificación de entrada",
+    "plate": "{{a}}/{{b}} consolación"
   },
   "formulaSim": {
     "title": "Simulación — {{n}} tiradores",
@@ -4763,7 +4764,14 @@
     "places_up_to": "Puestos disputados hasta",
     "places_up_to_all": "Todos",
     "places_up_to_n": "{{n}}.º puesto",
-    "places_up_to_hint": "Más allá, puestos por ronda alcanzada y luego rango de entrada; fijado una vez sorteado el cuadro"
+    "places_up_to_hint": "Más allá, puestos por ronda alcanzada y luego rango de entrada; fijado una vez sorteado el cuadro",
+    "plate": "Consolación",
+    "plate_none": "Ninguna",
+    "plate_pool": "Eliminados en poules",
+    "plate_firstRound": "Perdedores de la primera ronda del cuadro",
+    "plate_both": "Eliminados en poules y perdedores de la primera ronda",
+    "plate_hint": "Cuadro aparte para los eliminados, con su propio podio. La clasificación oficial no cambia.",
+    "plate_third_place": "Tercer puesto de la consolación"
   },
   "formulaHelp": {
     "open": "Ayuda: {{topic}}",
@@ -5303,5 +5311,12 @@
   "matchSchedule": {
     "planned": "≈ {{time}}",
     "planned_hint": "Hora prevista (estimación): {{time}}"
+  },
+  "plate": {
+    "title": "Consolación",
+    "hint": "Consolación: cuadro aparte para los eliminados. Su clasificación no cambia la clasificación oficial.",
+    "ranking_title": "Clasificación de la consolación",
+    "ranking_note": "Clasificación aparte: la clasificación oficial y las exportaciones federativas no cambian.",
+    "export_pdf": "PDF Consolación"
   }
 }

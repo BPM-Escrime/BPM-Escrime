@@ -15,8 +15,7 @@ import {
   resetTableauMatch,
 } from '../../../shared/domain/tableau/tableauTypes';
 import { allTableauMatches } from '../../../shared/domain/ranking/splitGroups';
-import { takesFirstRoundLosers } from '../../../shared/domain/tableau/plate';
-import { plateInput } from './plate';
+import { assertPlateEntrantsOpen, plateInput } from './plate';
 import { CommandError, type CommandContext } from './context';
 import { slotOfMatch, slotPatch } from './groupTableaux';
 import { getCompetitionOrThrow } from './competitions';
@@ -125,19 +124,8 @@ export function clearScore(
     );
   }
   const plateIn = plateInput(ctx, comp, session, slot);
-  // Consolante construite depuis les perdants du premier tour : ses entrants sont figés
-  if (
-    inMain &&
-    slot.plate &&
-    target.round === size &&
-    plateIn.settings &&
-    takesFirstRoundLosers(plateIn.settings)
-  ) {
-    throw new CommandError(
-      'next_match_played',
-      'Consolante déjà construite depuis le premier tour : ses entrants ne changent plus'
-    );
-  }
+  // Consolante des perdants du premier tour : entrants figés (docs/adr/0078)
+  assertPlateEntrantsOpen(plateIn, inMain && target.round === size);
   const reset = resetTableauMatch(list, input.matchId);
   if (!reset) throw new CommandError('next_match_played', 'Le tour suivant est déjà joué');
   const report = { dryRun: !!input.dryRun, kind: 'bracket' as const, matchId: input.matchId };

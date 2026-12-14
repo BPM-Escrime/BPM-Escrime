@@ -2747,7 +2747,8 @@
     "all_places_title": "Assalti della gara: tabellone principale e classificazione di tutti i posti",
     "organization_formula_desc": "Fasi della gara e relative impostazioni",
     "organization_notes_desc": "Note, incidenti e riscontri per tutta la gara",
-    "goto_entry_ranking": "Classifica di ingresso"
+    "goto_entry_ranking": "Classifica di ingresso",
+    "plate": "{{a}}/{{b}} consolazione"
   },
   "formulaSim": {
     "title": "Simulazione — {{n}} schermidori",
@@ -4763,7 +4764,14 @@
     "places_up_to": "Posti disputati fino al",
     "places_up_to_all": "Tutti",
     "places_up_to_n": "{{n}}º posto",
-    "places_up_to_hint": "Oltre, posti per turno raggiunto poi rango d’ingresso; bloccato una volta sorteggiato il tabellone"
+    "places_up_to_hint": "Oltre, posti per turno raggiunto poi rango d’ingresso; bloccato una volta sorteggiato il tabellone",
+    "plate": "Consolazione",
+    "plate_none": "Nessuna",
+    "plate_pool": "Eliminati nei gironi",
+    "plate_firstRound": "Perdenti del primo turno del tabellone",
+    "plate_both": "Eliminati nei gironi e perdenti del primo turno",
+    "plate_hint": "Tabellone a parte per gli eliminati, con il proprio podio. La classifica ufficiale non cambia.",
+    "plate_third_place": "Finale per il 3º posto della consolazione"
   },
   "formulaHelp": {
     "open": "Aiuto: {{topic}}",
@@ -5303,5 +5311,12 @@
   "matchSchedule": {
     "planned": "≈ {{time}}",
     "planned_hint": "Orario previsto (stima): {{time}}"
+  },
+  "plate": {
+    "title": "Consolazione",
+    "hint": "Consolazione: tabellone a parte per gli eliminati. La sua classifica non cambia la classifica ufficiale.",
+    "ranking_title": "Classifica della consolazione",
+    "ranking_note": "Classifica a parte: la classifica ufficiale e gli export federali non cambiano.",
+    "export_pdf": "PDF Consolazione"
   }
 }

@@ -144,3 +144,15 @@ describe('avancement d’un tour (#2479)', () => {
     expect(countRoundProgress(table8(), 16)).toEqual({ done: 0, total: 0 });
   });
 });
+
+describe('consolante (docs/adr/0078) : ses matchs comptent comme ceux du tableau', () => {
+  it('ajoutés au total et aux matchs joués, avec ou sans « toutes les places »', () => {
+    const plate = { matches: [m(4, F, F, F), m(4, F, F), m(2, null, null)] };
+    const without = countCompetitionBouts(table8(), [], false);
+    const withPlate = countCompetitionBouts(table8(), [], false, [plate]);
+    expect(withPlate.total).toBe(without.total + 3);
+    expect(withPlate.done).toBe(without.done + 1);
+    expect(withPlate.main).toEqual(without.main);
+    expect(countCompetitionBouts([], [], false, [plate])).toMatchObject({ done: 1, total: 3 });
+  });
+});

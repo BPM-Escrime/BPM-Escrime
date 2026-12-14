@@ -70,17 +70,15 @@ import { MAX_STRIPS_PER_POOL } from '../pools/splitPool';
 import { FENCER_CATEGORIES } from '../fencers/fencerCategory';
 import { TEAM_ENTRY_RANKING_RULES } from '../teams/teamEntryRanking';
 import type { TeamFormat } from '../teams/relay';
+import { TABLEAU_DRAW_MODES, type TableauDrawMode } from '../tableau/tableauDraw';
 import {
-  isTableauDrawBound,
-  TABLEAU_DRAW_MODES,
-  type TableauDrawMode,
-} from '../tableau/tableauDraw';
-import {
-  PLATE_ENTRANTS,
-  isPlateSettings,
-  takesFirstRoundLosers,
-  takesPoolEliminated,
-} from '../tableau/plateSettings';
+  PLATE_PATCH_HINT,
+  drawBoundsIssue,
+  plateIssue,
+  placesUpToIssue,
+  readPlatePatch,
+} from './tableauSettingIssues';
+export { drawBoundsIssue, placesUpToIssue };
 export { tiesIssue };
 
 const isPool = (p: FormulaPhaseV2): p is PoolRoundPhase => p.kind === 'pool';
@@ -478,53 +476,6 @@ const TABLEAU_FIELDS = [
   'target',
 ] as const;
 
-/**
- * Consolante (docs/adr/0078) : forme du réglage, puis place du tableau dans la formule. Éliminés
- * des poules : un tour de poules juste avant le tableau (début d'une branche admis : la scission
- * suit le tour). Perdants du premier tour : sans « toutes les places », qui les fait déjà jouer.
- * Ni sur un tableau arrêté, ni sur le tableau qui le suit. null : réglage admis ou absent.
- */
-export function plateIssue(phases: FormulaPhaseV2[], t: TableauPhase, inBranch: boolean): string | null {
-  if (t.plate === undefined) return null;
-  if (!isPlateSettings(t.plate))
-    return `consolante : entrants ${PLATE_ENTRANTS.join(' | ')} et petite finale (booléen) attendus`;
-  if (t.stopAt) return 'consolante : refusée sur un tableau arrêté';
-  const at = phases.indexOf(t);
-  if (phases.slice(0, at).some(p => isTableau(p) && !!p.stopAt))
-    return 'consolante : refusée sur le tableau qui suit un tableau arrêté';
-  if (takesFirstRoundLosers(t.plate) && t.allPlaces)
-    return 'consolante des perdants du premier tour : sans « toutes les places », qui les fait déjà jouer';
-  const prev = phases[at - 1];
-  if (takesPoolEliminated(t.plate) && !(prev ? isPool(prev) : inBranch))
-    return 'consolante des éliminés des poules : un tour de poules juste avant le tableau';
-  return null;
-}
-
-/**
- * Places tirées (docs/adr/0046) : `placesUpTo` parmi 4, 8… 256, et avec « toutes les places »
- * seulement ; null : réglage admis ou absent
- */
-export function placesUpToIssue(t: TableauPhase): string | null {
-  if (t.placesUpTo === undefined) return null;
-  if (!(TABLEAU_PLACES_UP_TO as readonly number[]).includes(t.placesUpTo))
-    return `places tirées jusqu’à ${t.placesUpTo} : ${TABLEAU_PLACES_UP_TO.join(', ')} attendu`;
-  if (!t.allPlaces) return 'places tirées jusqu’à N : avec « toutes les places » seulement';
-  return null;
-}
-
-/**
- * Bornes du tirage par paires (docs/adr/0045, amendée le 2026-11-28) : `drawHeads` et
- * `drawUpTo` entiers ≥ 0, lus avec `draw: 'pairs'` seulement ; null : réglage admis ou absent
- */
-export function drawBoundsIssue(t: TableauPhase): string | null {
-  const set = (['drawHeads', 'drawUpTo'] as const).filter(k => t[k] !== undefined);
-  if (set.length === 0) return null;
-  const bad = set.find(k => !isTableauDrawBound(t[k]));
-  if (bad) return `« ${bad} » : entier ≥ 0 attendu (${String(t[bad])})`;
-  if (t.draw !== 'pairs') return `« ${set.join(' », « ')} » : avec le tirage par paires seulement`;
-  return null;
-}
-
 /** Arrêt du tableau : puissance de 2, de 2 à 128 tireurs restants (ADR-0037) */
 export const TABLEAU_STOP_AT = [2, 4, 8, 16, 32, 64, 128] as const;
 export const QUEST_FIELDS = [
@@ -769,14 +720,11 @@ function setTableau(p: TableauPhase, raw: Record<string, unknown>, where: string
     else next.placesUpTo = placesUpTo;
   }
   if (plate !== undefined) {
-    // null : pas de consolante (clé absente) ; forme et place jugées par les remarques
-    // (plateIssue, docs/adr/0078)
-    if (plate === null) delete next.plate;
-    else if (!plate || typeof plate !== 'object' || Array.isArray(plate))
-      throw new FormulaOperationError(
-        `${where} : « plate » attend { entrants: ${PLATE_ENTRANTS.join(' | ')}, thirdPlace } (ou null : aucune)`
-      );
-    else next.plate = plate as TableauPhase['plate'];
+    // Consolante (docs/adr/0078) : forme et place jugées par les remarques (plateIssue)
+    const read = readPlatePatch(plate);
+    if (read === 'invalid') throw new FormulaOperationError(`${where} : ${PLATE_PATCH_HINT}`);
+    if (read === null) delete next.plate;
+    else next.plate = read;
   }
   if (stopAt !== undefined) {
     // null ou 0 : tableau jusqu'à la finale

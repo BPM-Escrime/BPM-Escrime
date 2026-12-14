@@ -2747,7 +2747,8 @@
     "all_places_title": "Gefechte des Turniers: Haupttableau und Ausfechten aller Plätze",
     "organization_formula_desc": "Wettbewerbsphasen und ihre Einstellungen",
     "organization_notes_desc": "Notizen, Vorfälle und Rückmeldungen während des Turniers",
-    "goto_entry_ranking": "Startrangliste"
+    "goto_entry_ranking": "Startrangliste",
+    "plate": "{{a}}/{{b}} Trostrunde"
   },
   "formulaSim": {
     "title": "Simulation — {{n}} Fechter",
@@ -4763,7 +4764,14 @@
     "places_up_to": "Plätze ausgefochten bis",
     "places_up_to_all": "Alle",
     "places_up_to_n": "{{n}}. Platz",
-    "places_up_to_hint": "Darüber hinaus Plätze nach erreichter Runde, dann Setzrang; nach der Auslosung des Tableaus gesperrt"
+    "places_up_to_hint": "Darüber hinaus Plätze nach erreichter Runde, dann Setzrang; nach der Auslosung des Tableaus gesperrt",
+    "plate": "Trostrunde",
+    "plate_none": "Keine",
+    "plate_pool": "In den Runden Ausgeschiedene",
+    "plate_firstRound": "Verlierer der ersten Tableau-Runde",
+    "plate_both": "In den Runden Ausgeschiedene und Verlierer der ersten Runde",
+    "plate_hint": "Eigenes Tableau für Ausgeschiedene mit eigenem Podium. Die offizielle Rangliste ändert sich nicht.",
+    "plate_third_place": "Spiel um Platz 3 der Trostrunde"
   },
   "formulaHelp": {
     "open": "Hilfe: {{topic}}",
@@ -5303,5 +5311,12 @@
   "matchSchedule": {
     "planned": "≈ {{time}}",
     "planned_hint": "Geplante Zeit (Schätzung): {{time}}"
+  },
+  "plate": {
+    "title": "Trostrunde",
+    "hint": "Trostrunde: eigenes K.-o.-Tableau für Ausgeschiedene. Ihre Rangliste ändert die offizielle Rangliste nicht.",
+    "ranking_title": "Rangliste der Trostrunde",
+    "ranking_note": "Eigene Rangliste: offizielle Rangliste und Verbandsexporte bleiben unverändert.",
+    "export_pdf": "PDF Trostrunde"
   }
 }
