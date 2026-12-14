@@ -1,0 +1,79 @@
+# ADR-0076 — L'export XML des résultats a deux profils, `ffe` (forme actuelle) et `fie` (conforme au XSD FIE 3.3), produits par le même écrivain
+
+- **Statut** : Proposée
+- **Date** : 2026-12-14
+- **Tickets** : #1957 ; complète l'[ADR-0046](0046-toutes-les-places-equipes-export.md) (export XML à une `SuiteDeTableaux` par tableau), sans la modifier
+
+## Contexte
+
+- Un seul écrivain produit le XML des résultats : `exportResultsXMLFFE` et `exportTeamResultsXMLFFE` (`src/shared/utils/multiFormatExport.ts`), avec `suitesXml` (`xmlTableauSuites.ts`). Il est appelé par :
+  - le moteur (`resultsXml`, `teamResultsXml`, réunis par `competitionResultsXml`, `exportResults.ts`), pour `export_results` (format `xml`) et `publishResults` (GREG, FTP) ;
+  - l'écran des résultats (`ResultsView.tsx`), `useExport.ts` et l'écran des équipes (`TeamManagerView.tsx`, `exportTeamResultsXMLFFE`).
+- Sa forme suit l'export d'Engarde et de BellePoule accepté par l'extranet de la FFE. L'ADR-0046 la fixe et la compare à l'export réel de Tarbes.
+- Le schéma FIE de la grammaire 3.3 et sa spécification sont dans le dépôt depuis #2781 : `docs/fie/competitionSchema-v20.xsd`, `docs/fie/XML_Specifications_FIE_2019.docx`. Un fichier de résultats FIE de mai 2026 porte toujours `Version="3.3"`. Aucune version plus récente n'est publiée. La FFE ne publie aucun schéma.
+- Un export individuel de `dev` passé à `xmllint --schema` est invalide (commentaire de #1957 du 2026-12-14) :
+  - attributs propres à BellePoule refusés : `Couleur`, `Appel`, `Scratch`, `Debut`, `Niveau`, `ScoreAleatoire`, `Label`… sur la racine ; `Region`, `Ranking`, `Exporte`, `Presence`, `Departement`, `RangPoules` sur `Tireur` ; `Arme`, `Statut`… sur `Arbitre` ; `PhaseEnCours` sur `Phases` ;
+  - obligatoires absents : `Domaine` sur la racine ; `NbQualifiesParPoule` et `NbQualifiesParIndice` sur `TourDePoules` ; `ID` sur `PhaseDeTableaux` ;
+  - éléments refusés : `<Equipes/>` dans une épreuve individuelle, `<Pointage/>`, `<ClassementGeneral>` ;
+  - `ScoreMax` refusé sur `TourDePoules` et `PhaseDeTableaux` ;
+  - dans `<Match>`, les `Arbitre` doivent précéder les `Tireur`.
+- Les fichiers de la FFE ne passent pas ce schéma non plus. L'extrait de l'extranet `EH_M17-equipe-extrait.xml` porte `Region`, `Departement` et `Type`, et n'a pas de `Version`. Les attributs que le schéma refuse font donc partie de la forme attendue par la chaîne fédérale.
+- Les codes d'issue diffèrent. Notre export écrit `A`, `F`, `E`, codes de BellePoule. La spécification FIE (§7.2.10) donne `DNS` (n'a pas commencé), `DNF` (n'a pas fini, raison technique), `MED` (n'a pas fini, raison médicale), `EXC` (exclusion).
+- BPM enregistre déjà la distinction DNS / DNF (#1256, [ADR-0016](0016-retrait-reintegration-tireur.md)) : le motif `dns` (`exclusionReason`) est posé par `checkInForfeitReason` quand le tireur n'a commencé aucun match, et `isDns` le lit (`src/shared/utils/forfeit.ts`). Tout autre forfait ou sortie médicale reste un DNF. Le statut `ABANDONED` s'affiche « Médical » (`MED`), comme dans le CSV.
+- La règle de qualification `pool_heads` prend `count` qualifiés au total, rang de poule par rang de poule ([ADR-0043](0043-rapieres-briques-generiques.md), `getAdvancementCount`, `src/shared/domain/ranking/advancement.ts`). Avec trois poules et `count` = 4 : le premier de chaque poule, puis le meilleur deuxième au classement général.
+
+## Décision
+
+1. On garde **un seul écrivain**, avec deux **profils**, `XmlProfile = 'ffe' | 'fie'`. `exportResultsXMLFFE` et `exportTeamResultsXMLFFE` reçoivent un nouvel argument facultatif, placé en dernier, `options?: { profile?: XmlProfile }`. Sans profil, l'écrivain produit le profil `ffe`.
+2. Le profil **`ffe`** est la sortie d'aujourd'hui, octet pour octet. L'ADR-0046 continue de la régir. Ses tests actuels, plus un instantané complet par cas de référence, la figent.
+3. Le profil **`fie`** produit un fichier valide contre `docs/fie/competitionSchema-v20.xsd`. Il reprend les mêmes calculs (rangs, poules, suites de tableaux, exempts, rôles, horaires) et n'en change que l'écriture :
+   - il n'écrit que les attributs et les éléments que le schéma autorise, dans l'ordre de ses séquences. Dans `<Match>` : `Arbitre`, puis `Tireur` (ou `Equipe`, puis `Assaut`). Dans `<Poule>` : `Tireur`, `Arbitre`, `Match` ;
+   - il n'écrit ni `ScoreMax`, ni `PhaseEnCours`, ni `<Pointage/>`, ni `<ClassementGeneral>`, ni `<Equipes/>` dans une épreuve individuelle ;
+   - il écrit les attributs obligatoires :
+     - `Domaine` : celui de l'en-tête fédéral (`settings.federal.domain`), sinon `C` (entre clubs) ;
+     - `NbQualifiesParPoule` et `NbQualifiesParIndice`, d'après la règle de qualification du tour et le nombre de poules :
+       - `pool_winner` : `1` par poule, `0` à l'indice ;
+       - `pool_heads` : par poule, le nombre de rangs de poule pris en entier (`count` divisé par le nombre de poules, arrondi en dessous) ; à l'indice, le nombre réel de qualifiés du tour, ex aequo à la barre compris ([ADR-0040](0040-ex-aequo-a-la-barre.md)), moins ces qualifiés par poule. Trois poules et `count` = 4, sans ex aequo : `1` et `1` ;
+       - `percentage`, `fixed_count`, `fixed_bracket`, `all` : `0` par poule ; à l'indice, le nombre réel de qualifiés du tour, ex aequo à la barre compris ;
+       - dernier tour d'une formule sans suite : `0` et `0` ;
+       - les exemptés du tour ne comptent ni dans l'un ni dans l'autre ;
+       - ce partage est une règle de domaine : une fonction pure de `src/shared/domain/ranking`, à côté de `getAdvancementCount`, que l'écrivain appelle ([ADR-0002](0002-couches-et-dependances.md)) ;
+     - l'`ID` de chaque `PhaseDeTableaux` ;
+   - un attribut entier (`Classement`, `RangFinal`, `RangInitial`…) dont la valeur est inconnue est omis, jamais écrit vide. Exemple : le rang d'un tireur exclu par carton noir (#1418) ;
+   - les issues (d'un match, et du tireur dans la liste `<Tireurs>`) s'écrivent avec les codes de la spécification, d'après le motif déjà enregistré (ADR-0016), sans nouvelle règle :
+     - motif `dns` (`isDns`), forfait ou sortie médicale avant tout match commencé → `DNS` ;
+     - forfait après un match commencé → `DNF` ;
+     - abandon (`ABANDONED`, match clos par abandon) après un match commencé → `MED`, comme le CSV ;
+     - exclusion → `EXC` ;
+   - un tireur classé normalement n'a pas de statut dans `<Tireurs>` ;
+   - les listes de tireurs des phases gardent `Q`, `N` et `X` (exempté de la phase).
+4. On valide le profil `fie` **en test**. Un test Vitest passe la sortie des cas de référence de #1957 au schéma `docs/fie/competitionSchema-v20.xsd`, avec `xmllint-wasm` (MIT, version 5.3.0) en devDependency. Le test tourne donc en CI et sur tout poste, sans outil système. Un fichier invalide fait échouer le test, avec la ligne et l'élément en cause.
+5. Le **choix du profil** :
+   - l'écran des résultats (menu **Exporter** et centre d'export) et l'écran des équipes proposent « XML (FIE) » à côté de « XML (FFE) » ;
+   - l'outil MCP `export_results` gagne le format `xml-fie`. Le format `xml` reste le profil `ffe` ;
+   - `publishResults` (GREG, FTP) publie toujours le profil `ffe`.
+
+## Conséquences
+
+- La chaîne fédérale française ne voit aucun changement. L'export fédéral, GREG et l'import de BPM gardent la forme qu'ils lisent aujourd'hui.
+- Un organisateur peut remettre un fichier conforme à la FIE ou à un logiciel qui valide le schéma (Ophardt, FencingTime, Atlas…), sans écrivain parallèle à maintenir.
+- Une évolution du calcul (tous les tours de poules, numérotation des phases tirée de la formule, #2366, #2428) sert les deux profils à la fois. Le profil `fie` reste vérifié par le schéma à chaque changement.
+- Coût :
+  - une branche de profil dans l'écrivain, limitée à l'écriture des attributs et à l'ordre des éléments ;
+  - une devDependency (`xmllint-wasm`), à déclarer au registre public avec le `npmDepsHash` de `flake.nix` à jour ;
+  - de nouveaux libellés d'interface (« XML (FIE) »), dans les 10 langues, avec `docs/I18N.md` régénéré ;
+  - `docs/FORMATS_TECHNIQUE.md` et `docs/MCP.md` (`npm run docs:mcp`) à mettre à jour.
+- Le renommage de `exportResultsXMLFFE`, devenu trompeur, est hors de cette ADR. Les appelants restent inchangés.
+- Lots :
+  - **A** : option de profil, règles du profil `fie`, instantanés `ffe`, test de validation XSD ;
+  - **B** : entrée « XML (FIE) » de l'écran des résultats et de l'écran des équipes, format `xml-fie` de `export_results` (sans `rankingFilter`, comme `xml`, ADR-0043), documentation.
+- Interdit : écrire dans le profil `ffe` une règle propre au schéma FIE (ordre, codes `DNS`/`MED`/`EXC`, suppression d'attributs) sans nouvelle décision.
+
+## Alternatives écartées
+
+- **Rendre l'écrivain actuel strictement conforme au XSD** — il retirerait des attributs que les fichiers de la FFE portent eux-mêmes (`Region`, `Departement`…), et la publication GREG en dépend peut-être. On ne change pas un format accepté par l'extranet sans fichier réel qui montre l'effet.
+- **Un écrivain FIE séparé** — il dupliquerait le calcul des rangs, des poules et des suites. Les deux sorties divergeraient à chaque correction. Ce qui distingue le profil `fie` relève de l'écriture, pas du calcul.
+- **Un modèle d'export neutre et un écrivain par format** (proposition 1 de #1957) — c'est la cible à terme. Il demande de réécrire `exportResultsXMLFFE`, `exportTeamResultsXMLFFE` et l'export FFF d'un coup, sans gain pour le profil `fie`. Les deux profils pourront y migrer plus tard sans changer leur sortie.
+- **Valider avec `xmllint` du système** — absent des postes Windows et macOS, et à installer sur le runner de CI. Le test ne tournerait pas partout.
+- **Écrire `DNF` pour un abandon** — BPM ne distingue pas l'abandon technique de l'abandon médical. Le statut `ABANDONED` s'affiche déjà `MED` (CSV, « Médical »).
+- **Calculer DNS / DNF dans l'écrivain** — la distinction est déjà enregistrée (motif `dns`, ADR-0016). La recalculer donnerait deux réponses pour un même tireur.
