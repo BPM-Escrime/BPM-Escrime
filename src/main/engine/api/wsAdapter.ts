@@ -56,9 +56,15 @@ const isAgentFolderRead = (name: string, input: unknown): boolean =>
   typeof input === 'object' &&
   (input as { key?: unknown }).key === 'agentFolders';
 
+/** Opérations dont la sortie porte les réglages du poste, dossiers de l'agent compris */
+const SETTINGS_OUTPUT_OPERATIONS: ReadonlySet<unknown> = new Set([
+  'getStationSettings',
+  'updateStationSettings',
+]);
+
 /** Champs de chemin retirés des sorties servies sur le réseau (ADR-0060) */
 export function withoutNetworkPaths(name: unknown, envelope: ApiEnvelope): ApiEnvelope {
-  if (name !== 'getStationSettings' || !envelope.ok) return envelope;
+  if (!SETTINGS_OUTPUT_OPERATIONS.has(name) || !envelope.ok) return envelope;
   if (!envelope.data || typeof envelope.data !== 'object') return envelope;
   const { agentFolders: _folders, ...data } = envelope.data as Record<string, unknown>;
   return { ok: true, data };

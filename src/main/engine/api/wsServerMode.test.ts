@@ -34,18 +34,25 @@ describe('--server : fonctions du poste au rôle admin (ADR-0060)', () => {
     expect(wsAccountRefusal('getStationSettings', {}, admin, 's')?.code).toBe('permission_denied');
   });
 
-  it('chemins, réglage du serveur et poste client refusés même à admin en --server', () => {
+  it.each([...STATION_NETWORK_REFUSED])('%s refusé même à admin en --server', name => {
+    expect(wsAccountRefusal(name, input, admin, 's', true)?.code).toBe('permission_denied');
+  });
+
+  it('chemins, réglage du serveur et poste client : tous dans la liste constante', () => {
     for (const name of [
       'setBackupDir',
-      'getBackupDir',
+      'resetBackupDir',
       'setCompetitionBackupDir',
+      'resetCompetitionBackupDir',
+      'getBackupDir',
+      'getCompetitionBackupDir',
       'addAgentFolder',
       'removeAgentFolder',
       'listAgentFolders',
       'updateStationServerSettings',
       ...Object.keys(clientOperations),
     ]) {
-      expect(wsAccountRefusal(name, input, admin, 's', true)?.code, name).toBe('permission_denied');
+      expect(STATION_NETWORK_REFUSED.has(name), name).toBe(true);
     }
   });
 
@@ -86,9 +93,18 @@ describe('sorties : champs de chemin retirés sur le réseau', () => {
     expect(out).toEqual({ ok: true, data: { language: 'fr' } });
   });
 
+  it('updateStationSettings : agentFolders retiré aussi (réponse de la modification)', () => {
+    const out = withoutNetworkPaths('updateStationSettings', {
+      ok: true,
+      data: { language: 'de', agentFolders: ['/srv'] },
+    });
+    expect(out).toEqual({ ok: true, data: { language: 'de' } });
+  });
+
   it('autres opérations et erreurs : sortie inchangée', () => {
     const ok = { ok: true as const, data: { agentFolders: ['x'] } };
     expect(withoutNetworkPaths('listStationAccounts', ok)).toBe(ok);
+    expect(withoutNetworkPaths('getBackupDir', ok)).toBe(ok);
     const ko = { ok: false as const, error: { code: 'internal', message: 'x' } as never };
     expect(withoutNetworkPaths('getStationSettings', ko)).toBe(ko);
   });
