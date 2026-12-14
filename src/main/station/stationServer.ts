@@ -66,6 +66,53 @@ function writeStationServerSettings(dir: string, settings: StationServerSettings
   fs.writeFileSync(path.join(dir, FILE), JSON.stringify(settings, null, 2));
 }
 
+/** Réglages de `--server` pour cette exécution (ADR-0060) ; absent sans l'option */
+export function serverRunOverride(input: {
+  server: boolean;
+  serverPort: number | null;
+  serverHttp: boolean;
+}): Partial<StationServerSettings> | undefined {
+  if (!input.server) return undefined;
+  return {
+    enabled: true,
+    port: input.serverPort ?? DEFAULT_STATION_PORT,
+    useHttps: !input.serverHttp,
+  };
+}
+
+/**
+ * Ligne de démarrage de `--server` (ADR-0060) : adresse et empreinte du certificat sur la sortie
+ * standard, code de sortie 1 si le serveur n'a pas pu démarrer.
+ */
+export function stationStartupReport(status: StationServerStatus): {
+  code: 0 | 1;
+  line: string;
+} {
+  if (!status.running) return { code: 1, line: status.error ?? 'internal' };
+  return {
+    code: 0,
+    line: JSON.stringify({
+      url: status.url,
+      ...(status.fingerprint ? { fingerprint: status.fingerprint } : {}),
+    }),
+  };
+}
+
+/**
+ * Démarrage de `--server` (ADR-0060) : écrit la ligne sur la sortie standard, ou l'erreur sur la
+ * sortie d'erreur, et rend le code de sortie du process.
+ */
+export async function startStationForRun(
+  apply: () => Promise<StationServerStatus>,
+  out: (line: string) => void,
+  err: (line: string) => void
+): Promise<0 | 1> {
+  const report = stationStartupReport(await apply());
+  if (report.code === 0) out(`${report.line}\n`);
+  else err(report.line);
+  return report.code;
+}
+
 export interface StationServerOptions {
   db: DatabaseManager;
   userDataDir: () => string;
@@ -77,6 +124,11 @@ export interface StationServerOptions {
   reserve?: { has(port: number): boolean; add(port: number): void; delete(port: number): void };
   /** Adresse du poste montrée au DT (première adresse IPv4 du réseau local) */
   localAddress?: () => string;
+  /**
+   * Réglages de cette exécution seulement (`--server`, ADR-0060) : le serveur est allumé, sans
+   * écrire station-server.json. Absent : les réglages enregistrés.
+   */
+  runOverride?: Partial<StationServerSettings>;
 }
 
 export interface StationServer {
@@ -120,7 +172,10 @@ export function createStationServer(opts: StationServerOptions): StationServer {
     return next;
   };
 
-  const settings = () => readStationServerSettings(opts.userDataDir());
+  // Réglages enregistrés (station-server.json) : seuls ceux-ci sont écrits, jamais runOverride
+  const saved = (): StationServerSettings => readStationServerSettings(opts.userDataDir());
+  const settings = (): StationServerSettings =>
+    opts.runOverride ? sanitizeStationServerSettings({ ...saved(), ...opts.runOverride }) : saved();
 
   const status = (): StationServerStatus => {
     const s = settings();
@@ -259,15 +314,16 @@ export function createStationServer(opts: StationServerOptions): StationServer {
     status,
     update: patch =>
       serial(() => {
-        const next = sanitizeStationServerSettings({ ...settings(), ...patch });
+        const next = sanitizeStationServerSettings({ ...saved(), ...patch });
         writeStationServerSettings(opts.userDataDir(), next);
         return reconcile();
       }),
     apply: () =>
       serial(async () => {
         // Option « au démarrage » : le mode serveur est activé à chaque lancement de l'application
-        const s = settings();
-        if (s.startAtLaunch && !s.enabled) {
+        const s = saved();
+        // Sous --server (runOverride) le serveur est déjà allumé : rien n'est écrit
+        if (!opts.runOverride && s.startAtLaunch && !s.enabled) {
           writeStationServerSettings(opts.userDataDir(), { ...s, enabled: true });
         }
         return reconcile();

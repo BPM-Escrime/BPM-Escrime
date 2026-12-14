@@ -15,7 +15,37 @@ describe('parseCliArgs', () => {
       remote: false,
       remoteCompetition: null,
       remotePort: null,
+      server: false,
+      serverPort: null,
+      serverHttp: false,
     });
+  });
+
+  it('--server : serveur du poste pour cette exécution, implique --headless', () => {
+    expect(parseCliArgs(['app', '--server'])).toMatchObject({
+      headless: true,
+      server: true,
+      serverPort: null,
+      serverHttp: false,
+    });
+    expect(parseCliArgs(['app', '--server', '--server-port=8070', '--server-http'])).toMatchObject({
+      server: true,
+      serverPort: 8070,
+      serverHttp: true,
+    });
+    // Port hors bornes : ignoré
+    expect(parseCliArgs(['app', '--server', '--server-port=80']).serverPort).toBeNull();
+    expect(parseCliArgs(['app', '--server', '--server-port=65536']).serverPort).toBeNull();
+    expect(parseCliArgs(['app', '--server', '--server-port=65535']).serverPort).toBe(65535);
+    expect(parseCliArgs(['app', '--server-port=8070']).server).toBe(false);
+  });
+
+  it('BPM_ESCRIME_SERVER=1 équivaut à --server', () => {
+    expect(parseCliArgs(['app'], { BPM_ESCRIME_SERVER: '1' })).toMatchObject({
+      headless: true,
+      server: true,
+    });
+    expect(parseCliArgs(['app'], { BPM_ESCRIME_SERVER: '0' }).server).toBe(false);
   });
 
   it('--remote : serveur distant au lancement, implique --headless', () => {

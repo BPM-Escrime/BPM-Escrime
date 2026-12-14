@@ -31,6 +31,14 @@ export interface CliOptions {
   remoteCompetition: string | null;
   /** Port du serveur distant (défaut : port libre à partir de 8066, comme l'écran) */
   remotePort: number | null;
+  /**
+   * Serveur du poste (ADR-0060) allumé pour cette exécution, sans écrire station-server.json.
+   * Implique --headless. `--server-port=N` (1024 à 65535), `--server-http` (HTTP au lieu de HTTPS).
+   * Variable équivalente : BPM_ESCRIME_SERVER=1.
+   */
+  server: boolean;
+  serverPort: number | null;
+  serverHttp: boolean;
 }
 
 /** Valeur d'une option : `--opt=valeur` ou `--opt valeur` */
@@ -62,13 +70,23 @@ export function parseCliArgs(
     Number.isInteger(remotePortValue) && remotePortValue >= 1024 && remotePortValue <= 65535
       ? remotePortValue
       : null;
+  const server = argv.includes('--server') || env.BPM_ESCRIME_SERVER === '1';
+  const serverPortValue = Number(optionValue(argv, '--server-port'));
+  const serverPort =
+    Number.isInteger(serverPortValue) && serverPortValue >= 1024 && serverPortValue <= 65535
+      ? serverPortValue
+      : null;
   return {
     headless:
       argv.includes('--headless') ||
       env.BPM_ESCRIME_HEADLESS === '1' ||
       !!batchImport ||
       mcpPrintConfig ||
-      remote,
+      remote ||
+      server,
+    server,
+    serverPort,
+    serverHttp: argv.includes('--server-http'),
     remote,
     remoteCompetition: optionValue(argv, '--remote-competition'),
     remotePort,

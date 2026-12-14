@@ -356,3 +356,92 @@ d('mode Client-Serveur : comptes, connexion et /api (docs/adr/0029)', () => {
     expect(r.ok && r.data[0]).toMatchObject({ lastName: 'Dupont', license: 'L1' });
   });
 });
+
+d('mode serveur --server : réglages de l\u2019exécution seulement (docs/adr/0060)', () => {
+  it('allume le serveur sans écrire station-server.json', async () => {
+    const port = somePort();
+    const serverRun = createStationServer({
+      db,
+      userDataDir: () => dir,
+      accounts: () => accounts,
+      host: '127.0.0.1',
+      reserve,
+      runOverride: { enabled: true, port, useHttps: false },
+    });
+    try {
+      const status = await serverRun.apply();
+      expect(status).toMatchObject({
+        enabled: true,
+        running: true,
+        actualPort: port,
+        useHttps: false,
+      });
+      expect(fs.existsSync(path.join(dir, 'station-server.json'))).toBe(false);
+    } finally {
+      await serverRun.stop();
+    }
+  });
+
+  it('runOverride jamais écrit : update ne persiste que les réglages enregistrés', async () => {
+    const port = somePort();
+    const serverRun = createStationServer({
+      db,
+      userDataDir: () => dir,
+      accounts: () => accounts,
+      host: '127.0.0.1',
+      reserve,
+      runOverride: { enabled: true, port, useHttps: false },
+    });
+    try {
+      await serverRun.apply();
+      await serverRun.update({ startAtLaunch: true });
+      const written = JSON.parse(fs.readFileSync(path.join(dir, 'station-server.json'), 'utf8'));
+      expect(written).toEqual({ enabled: false, port: 8065, useHttps: true, startAtLaunch: true });
+    } finally {
+      await serverRun.stop();
+    }
+  });
+
+  it('--server avec startAtLaunch enregistré : le fichier n’est pas réécrit au démarrage', async () => {
+    fs.writeFileSync(
+      path.join(dir, 'station-server.json'),
+      JSON.stringify({ enabled: false, port: 8065, useHttps: true, startAtLaunch: true })
+    );
+    const port = somePort();
+    const serverRun = createStationServer({
+      db,
+      userDataDir: () => dir,
+      accounts: () => accounts,
+      host: '127.0.0.1',
+      reserve,
+      runOverride: { enabled: true, port, useHttps: false },
+    });
+    try {
+      const status = await serverRun.apply();
+      expect(status).toMatchObject({ running: true, actualPort: port });
+      const written = JSON.parse(fs.readFileSync(path.join(dir, 'station-server.json'), 'utf8'));
+      expect(written.enabled).toBe(false);
+    } finally {
+      await serverRun.stop();
+    }
+  });
+
+  it('--server : update ne déplace pas le serveur de la ligne de commande', async () => {
+    const port = somePort();
+    const serverRun = createStationServer({
+      db,
+      userDataDir: () => dir,
+      accounts: () => accounts,
+      host: '127.0.0.1',
+      reserve,
+      runOverride: { enabled: true, port, useHttps: false },
+    });
+    try {
+      await serverRun.apply();
+      const status = await serverRun.update({ port: port + 1, useHttps: true });
+      expect(status).toMatchObject({ running: true, actualPort: port, useHttps: false });
+    } finally {
+      await serverRun.stop();
+    }
+  });
+});
