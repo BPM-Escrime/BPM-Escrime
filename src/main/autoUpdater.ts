@@ -426,6 +426,10 @@ export class AutoUpdater {
       const pending = readPendingUpdate(app.getPath('userData'), this.customDownloadDir());
       if (pending && pending.version === pendingVersionLabel(updateInfo)) {
         if (interactive) {
+          if (process.platform === 'win32') {
+            void this.launchVerifiedInstaller(pending.path, pending.sha256, pending.assetName);
+            return true;
+          }
           this.promptForImmediateInstall(
             updateInfo,
             pending.path,
@@ -506,8 +510,20 @@ export class AutoUpdater {
         });
       }
 
-      // Proposer d'installer immédiatement (sauf en mode silencieux non interactif)
-      if (interactive || !this.config.silent) {
+      // Windows : aucune question. Installation demandée depuis la bannière → lancement
+      // direct (installeur NSIS silencieux pour une mise à jour, build/installer.nsh) ;
+      // sinon la mise à jour attend le prochain démarrage, sans fenêtre.
+      if (process.platform === 'win32') {
+        if (interactive) {
+          void this.launchVerifiedInstaller(downloadPath, expectedSha256, asset.name);
+        } else {
+          logger.info(
+            LogCategory.SYSTEM,
+            '[AutoUpdater] Windows - installation silencieuse au prochain démarrage'
+          );
+        }
+      } else if (interactive || !this.config.silent) {
+        // Proposer d'installer immédiatement (sauf en mode silencieux non interactif)
         this.promptForImmediateInstall(updateInfo, downloadPath, expectedSha256, asset.name);
       } else {
         logger.info(
@@ -881,13 +897,16 @@ export class AutoUpdater {
   private async downloadAndInstall(): Promise<void> {
     if (!this.updateInfo || !this.mainWindow) return;
     const L = getL();
-    void dialog.showMessageBox(this.mainWindow, {
-      type: 'info',
-      title: L.updDownloadTitle,
-      message: L.updDownloadRedirect,
-      detail: L.updDownloadDetail,
-      buttons: ['OK'],
-    });
+    // Windows : téléchargement en arrière-plan, sans fenêtre d'information
+    if (process.platform !== 'win32') {
+      void dialog.showMessageBox(this.mainWindow, {
+        type: 'info',
+        title: L.updDownloadTitle,
+        message: L.updDownloadRedirect,
+        detail: L.updDownloadDetail,
+        buttons: ['OK'],
+      });
+    }
     const handled = await this.autoDownloadUpdate(this.updateInfo, true);
     if (!handled) {
       // Aucun binaire exploitable pour cette plateforme : repli sur la page des versions
