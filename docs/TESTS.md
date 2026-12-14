@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 94 | 993 |
+| `src/shared/utils/` | 95 | 1002 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 9 |
@@ -120,10 +120,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 33 | 325 |
-| `src/main/` | 225 | 2101 |
+| `src/main/` | 225 | 2102 |
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 63 | 339 |
-| `src/renderer/components/` | 200 | 1312 |
+| `src/renderer/components/` | 201 | 1317 |
 | E2E Playwright (`e2e/`) | 28 | 68 |
 | `src/remote/` | 69 | 525 |
 | `src/renderer/api/` | 10 | 47 |
@@ -134,12 +134,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 6 | 29 |
-| `src/shared/domain/` | 129 | 1653 |
+| `src/shared/domain/` | 129 | 1657 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **908** | **7689** |
+| **Total** | **910** | **7708** |
 
-Unitaires : 880 fichiers, 7621 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 882 fichiers, 7640 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1773,6 +1773,23 @@ Unitaires : 880 fichiers, 7621 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - Sabre Laser : touches par zone cohérentes avec le score
   - arme classique : pas de zones, durée et horodatages dans le match
   - cartons générés avec motif (rng forcé)
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/simulationEntries.test.ts</code> — 9 tests</summary>
+
+- **tour de poules impossible à répartir (docs/adr/0041, amendée le 2026-12-14)**
+  - tour 2 sous sizeMin : avertissement, poule unique approchée
+  - matchs et durée plausibles : mêmes que pour une poule de 5 réalisable
+  - avertissement non bloquant : aucune remarque de formule, « Enregistrer » reste actif
+  - la formule n’est pas changée
+  - premier tour sous sizeMin : poule unique, sans avertissement
+  - tour 2 sans tireur (tous entrés directement plus loin) : non joué, avertissement
+- **entrées directes bornées aux présents (docs/adr/0048)**
+  - rang d’entrée au-delà de l’effectif : 1 à 16 avec 10 tireurs donnent 10
+  - entrée \`from: 'initial'\` sans \`to\` : jusqu’au dernier inscrit
+  - entrée \`from: \<phase\>\` sans \`to\` : jusqu’au dernier classé de la phase
 
 </details>
 
@@ -3625,9 +3642,10 @@ Unitaires : 880 fichiers, 7621 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/competitionFormula.test.ts</code> — 37 tests</summary>
+<summary><code>src/main/engine/commands/competitionFormula.test.ts</code> — 38 tests</summary>
 
 - liste : fournis puis personnels, standard du contexte
+- liste avec une arme sans catégorie : standard Senior en tête, pas celui des M9 (docs/adr/0033, #2684)
 - enregistrer une copie, la retrouver, la supprimer ; un modèle fourni est refusé
 - formule hors bornes refusée à l’entrée
 - liste avec « federal » : classement de suggestTemplates, score et raisons (docs/adr/0047)
@@ -8220,10 +8238,12 @@ Unitaires : 880 fichiers, 7621 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/NewCompetitionModal.federal.test.tsx</code> — 4 tests</summary>
+<summary><code>src/renderer/components/NewCompetitionModal.federal.test.tsx</code> — 6 tests</summary>
 
 - **NewCompetitionModal : modèle proposé à l’import fédéral (docs/adr/0047)**
   - le mieux classé est choisi par défaut, avec sa raison et le badge « À valider »
+  - simulation : effectif du fichier importé (8 tireurs), pas 32 (#2677)
+  - simulation : effectif de l’XML d’un zip (#2677)
   - le DT peut en choisir un autre
   - le DT peut choisir une formule libre : épreuve créée sans formulaOrigin
   - contexte changé (sexe) : retour au standard (Q21)
@@ -9693,6 +9713,16 @@ Unitaires : 880 fichiers, 7621 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - **FormulaHelpLink**
   - ouvre l'article du guide sur l'ancre de la brique
   - rien sans fournisseur du wiki
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/formula/FormulaSimulationPreview.test.tsx</code> — 3 tests</summary>
+
+- **FormulaSimulationPreview (#2677)**
+  - numéro du tour de poules : « tour 2 » après un tableau, pas « tour 3 »
+  - phase sans tireur : « non jouée », ni taille de tableau ni matchs
+  - avertissements de la simulation affichés dans l’aperçu (docs/adr/0041)
 
 </details>
 
@@ -13144,11 +13174,12 @@ Unitaires : 880 fichiers, 7621 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/formula/formulaTemplate.test.ts</code> — 22 tests</summary>
+<summary><code>src/shared/domain/formula/formulaTemplate.test.ts</code> — 23 tests</summary>
 
 - **catalogue fourni (docs/adr/0033)**
   - identifiants uniques, modèles valides, lecture seule
   - un standard par arme × catégorie × type, égal aux défauts de création
+  - sans catégorie : standard Senior, jamais le premier du catalogue (M9) (docs/adr/0033, #2684)
   - épée M13 : standard 4 / 8 touches
   - arme « Autre » : standard et Tournoi des rapières, rien d’autre
   - modèles « custom » et « draft » appliqués : formule v2 écrite, jamais customFormula (ADR-0036, 2026-11-30)
@@ -13259,7 +13290,7 @@ Unitaires : 880 fichiers, 7621 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/formula/presets/federalTemplates.test.ts</code> — 32 tests</summary>
+<summary><code>src/shared/domain/formula/presets/federalTemplates.test.ts</code> — 35 tests</summary>
 
 - **catalogue fédéral : fichiers, saison, référence, statut (docs/adr/0047)**
   - un fichier par source et saison, assemblé avec « bpm » dans providedTemplates()
@@ -13301,6 +13332,9 @@ Unitaires : 880 fichiers, 7621 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - FIE, mixte A (o.83-o.88) : exemptés, préliminaire jusqu’à 32, tableau de 64 en trois blocs
   - FFE, nationale M17 dames sur 1,5 jour (RS fleuret 19.1.1) : 17 directes et 32 du tableau en 49
   - FFE, nationale M17 / M20 hommes sur 1,5 jour (RS fleuret 19.2.1) : 34 directs et 64 du tableau en 98
+  - effectif sous le modèle (#2677) : entrées directes bornées aux présents, tableau sans tireur sauté, tour 2 impossible signalé
+  - effectif sous le modèle (#2677) : entrées du rang d’entrée bornées à l’effectif (FIE mixte A, 20 tireurs)
+  - effectif du modèle : pas d’avertissement de tour impossible (nationale de 98 en 14 poules de 7)
 
 </details>
 
