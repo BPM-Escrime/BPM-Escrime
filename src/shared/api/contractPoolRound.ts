@@ -84,7 +84,7 @@ export const poolRoundOperations = {
       timerSeconds: z.number().int(),
       revision: Revision,
     }),
-    permissions: ['pools:draw'],
+    permissions: [['tableau:generate']],
     mcp: { name: 'generate_barrage', title: 'Lancer le barrage', destructive: true },
   }),
 };

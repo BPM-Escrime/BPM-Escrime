@@ -630,7 +630,7 @@ export const contract = {
       repaired: z.array(z.object({ kind: z.string(), id: z.string() })),
       remaining: z.array(DivergenceSchema),
     }),
-    permissions: [GROUPE_STRUCTURE],
+    permissions: [['ranking:adjust']],
     mcp: {
       name: 'rebuild_competition_state',
       title: 'Vérifier et réparer l’état d’une épreuve',
