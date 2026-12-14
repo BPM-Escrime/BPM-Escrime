@@ -114,6 +114,8 @@ describe('suggestTemplates : modèle d’un autre niveau déclassé', () => {
     const ids = list.map(s => s.template.id);
     const ffe = ids.findIndex(id => id.startsWith('ffe-'));
     expect(ffe).toBeGreaterThan(0);
+    const fie = ids.findIndex(id => id.startsWith('fie-'));
+    expect(fie).toBeGreaterThan(0);
     // Les modèles fédéraux (domaine I ou N) restent proposés, tous après les modèles sans domaine
     const firstContrary = list.findIndex(s => domainContrary(s.template, ['R', 'L', 'C']));
     expect(firstContrary).toBeGreaterThan(0);

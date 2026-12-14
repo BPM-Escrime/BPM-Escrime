@@ -111,6 +111,8 @@ describe('catalogue fédéral : fichiers, saison, référence, statut (docs/adr/
       expect(t.applies?.categories?.length, t.id).toBeGreaterThan(0);
       expect(typeof t.applies?.team, t.id).toBe('boolean');
       expect(t.applies?.domains?.length, t.id).toBeGreaterThan(0);
+      // Tous I ou N : une épreuve régionale ou départementale reçoit le standard (docs/adr/0047, amendée le 2026-12-11)
+      for (const d of t.applies?.domains ?? []) expect(['I', 'N'], t.id).toContain(d);
     }
     expect(FFE_2025_2026.every(t => t.applies?.weapons?.join() === Weapon.FOIL)).toBe(true);
     expect(ASL_2026_2027.every(t => t.applies?.team === false)).toBe(true);
