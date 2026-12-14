@@ -6,6 +6,9 @@
   avant tout push : deux alertes de plus,
   §2 ; la charge des arbitres déduit aussi les créneaux de poule des arbitres qui tirent, §3 ;
   seconde passe du planificateur, Conséquences — [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md).)_
+  _(Amendé le 2026-12-14, annoncé par l'[ADR-0077](0077-plan-publie-journee.md) §8 acceptée par le
+  mainteneur, écrit avec le code de #2702 : blocs déplacés et heures annoncées, alerte
+  `pin_shifted`, §2.)_
 - **Date** : 2026-12-12
 - **Tickets** : #1958 (lots 2 et 3, partie écran) ; s'appuie sur
   l'[ADR-0067](0067-onglet-salle-etat-temporel-journee.md) (onglet Salle, `getDayTimeline`,
@@ -59,6 +62,11 @@ from, to }` ou `{ type: 'no_strip', competitionId, blockId }`, ou `{ type: 'fenc
 otherCompetitionId, blockId, otherBlockId, name, certain, at }` et `{ type: 'referee_fencing',
 competitionId, blockId, name, certain, at }` ; _(Amendé le 2026-12-12, [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md) §3-4 :
     remplace « … ou `{ type: 'no_strip', competitionId, blockId }` ; ».)_
+  - _(Amendé le 2026-12-14, [ADR-0077](0077-plan-publie-journee.md) §8 :)_ `blocks[]` gagne
+    `pinned` (bloc déplacé), `announcedStart`, `announcedEnd` (ISO ou null, plan publié) et
+    `lateMinutes` (entier ou null) ; `alerts[]` gagne
+    `{ type: 'pin_shifted', competitionId, blockId, requested, start, cause }`, `cause` parmi
+    `strip_busy`, `strip_closed`, `rest`, `past` ;
   - `refereeLoad[]` (§3).
 - Champ ajouté, rien de retiré ni de renommé : `getDayTimeline` garde son nom, sa permission
   `station:admin` et son outil MCP en lecture `get_day_timeline`, qui sert aussi le plan à

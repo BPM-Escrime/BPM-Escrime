@@ -15,6 +15,7 @@ import { portOf, refuse, type StationHandler } from './stationSupport';
 import { resolveSetting, type ResolvableKey } from './settings';
 import { eventDayHandlers } from './eventDay';
 import { dayUnavailabilityHandlers } from './dayUnavailability';
+import { dayPlanHandlers } from './dayPlan';
 import { privacyHandlers } from './privacy';
 import { matchDurationHandlers } from './matchDurations';
 import { formulaTemplateHandlers } from './formulaTemplates';
@@ -208,6 +209,7 @@ export const stationHandlers = {
   ...settingsHandlers,
   ...eventDayHandlers,
   ...dayUnavailabilityHandlers,
+  ...dayPlanHandlers,
   ...privacyHandlers,
   ...matchDurationHandlers,
   ...formulaTemplateHandlers,

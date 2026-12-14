@@ -90,6 +90,9 @@ export interface AppSettings {
   /** Repos entre deux tours d'une épreuve, en minutes (0 à 60, défaut 10), planificateur de la
    * journée (docs/adr/0069 §4) */
   dayRestMinutes: number;
+  /** Seuil de l'orange et du bandeau « Publier » du plan publié, en minutes (1 à 120, défaut 15,
+   * docs/adr/0077 §7) */
+  dayLateMinutes: number;
   /** Durées de match : réglages du DT, historique du poste, changement de piste (#1965) */
   matchDurations: MatchDurationConfig;
   /**
@@ -121,6 +124,7 @@ export const APP_SETTINGS_DEFAULTS: Readonly<AppSettings> = Object.freeze({
   dayBlockedAlert: true,
   dayBlockedMinutes: 10,
   dayRestMinutes: 10,
+  dayLateMinutes: 15,
   matchDurations: DEFAULT_DURATION_CONFIG,
   formulaTemplates: [],
 });
@@ -187,6 +191,7 @@ export function validateAppSetting<K extends AppSettingKey>(
       if (typeof value !== 'boolean') fail('booléen');
       return value as AppSettings[K];
     case 'dayBlockedMinutes':
+    case 'dayLateMinutes':
       if (!Number.isInteger(value) || (value as number) < 1 || (value as number) > 120)
         fail('entier de 1 à 120');
       return value as AppSettings[K];

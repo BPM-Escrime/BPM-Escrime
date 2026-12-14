@@ -244,11 +244,11 @@ compris) reste à faire, de même que le calcul du tableau déplacé de `src/ren
 
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-## Référence des outils (117)
+## Référence des outils (122)
 
 Générée depuis les schémas des outils (`src/main/mcp/*Tools.ts`).
 
-### En lecture (43)
+### En lecture (45)
 
 ### `list_competitions` — Lister les épreuves
 
@@ -578,6 +578,23 @@ Aucun argument.
 |---|---|---|---|
 | `dayId` | string | oui | Identifiant de la journée (listEventDays) |
 
+### `get_published_day_plan` — Plan publié de la journée
+
+*lecture.* Plan publié de la journée (docs/adr/0077) : version demandée, sinon la dernière ; null si aucune. Par bloc (poule, tour de tableau) : pistes, début et fin annoncés ; par épreuve : début, fin des poules, début du tableau, finale, fin. Une version ne change jamais.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `dayId` | string | oui | Identifiant de la journée (listEventDays) |
+| `version` | integer |  | Version ; absente : la dernière |
+
+### `list_day_plan_versions` — Versions du plan de la journée
+
+*lecture.* Versions publiées du plan de la journée, la première en tête : numéro, instant, auteur, convocations déplacées par rapport à la version précédente.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `dayId` | string | oui | Identifiant de la journée (listEventDays) |
+
 ### `get_strip_plan` — Plan des pistes
 
 *lecture.* Plan des pistes de l’épreuve : première piste et pistes indisponibles (plan par défaut : piste 1, aucune indisponible ; updatedAt null).
@@ -594,7 +611,7 @@ Aucun argument.
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
 
-### En écriture, sur autorisation (74)
+### En écriture, sur autorisation (77)
 
 ### `create_competition` — Créer une épreuve
 
@@ -1216,6 +1233,36 @@ Aucun argument.
 |---|---|---|---|
 | `dayId` | string | oui | Identifiant de la journée (listEventDays) |
 | `id` | string | oui | Fenêtre (listDayUnavailabilities) |
+
+### `pin_day_plan_block` — Déplacer un bloc du plan
+
+*écriture, idempotent.* Déplace un bloc à venir du brouillon (identifiant du plan de getDayTimeline : <épreuve>:pool:<n> ou <épreuve>:T<taille>) sur des pistes et un début au plus tôt (docs/adr/0077 §4). Poule : autant de pistes qu’elle en a. Une piste prise ne fait jamais échouer : le bloc est décalé, « shifted » dit pourquoi (strip_busy, strip_closed, rest, past). L’heure annoncée ne change qu’à la publication. Refus : bloc commencé (day_plan_block_started), pistes invalides (invalid_input).
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `dayId` | string | oui | Identifiant de la journée (listEventDays) |
+| `blockId` | string | oui |  |
+| `strips` | integer[] | oui |  |
+| `start` | string | oui | Instant ISO 8601 (AAAA-MM-JJTHH:MM, avec fuseau) |
+
+### `unpin_day_plan_block` — Rendre un bloc au planificateur
+
+*écriture, idempotent.* Rend un bloc déplacé au planificateur (docs/adr/0077 §4) ; false s’il n’était pas déplacé.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `dayId` | string | oui | Identifiant de la journée (listEventDays) |
+| `blockId` | string | oui |  |
+
+### `publish_day_plan` — Publier le plan de la journée
+
+*écriture.* Publie le brouillon du plan en version suivante (docs/adr/0077 §5) : heures annoncées aux tireurs et aux arbitres. expectedVersion : dernière version lue (0 sans version), sinon day_plan_stale. Convocations déplacées (début ou pistes d’un bloc déjà publié) : confirmMoves exigé, sinon day_plan_moves_unconfirmed avec la liste ; aucune limite en minutes. Les poules tirées et pas commencées reçoivent leurs pistes publiées. Un bloc commencé garde son heure annoncée.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `dayId` | string | oui | Identifiant de la journée (listEventDays) |
+| `expectedVersion` | integer | oui |  |
+| `confirmMoves` | boolean |  |  |
 
 ### `close_pool_round` — Clore le tour de poules
 

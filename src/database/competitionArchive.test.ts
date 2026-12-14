@@ -57,17 +57,28 @@ describe.skipIf(!Database)('competitionArchive (#1117)', () => {
         FOREIGN KEY (event_day_id) REFERENCES event_days(id) ON DELETE CASCADE);
       -- Indisponibilités datées (docs/adr/0068) : élaguées même sans clé étrangère
       CREATE TABLE event_day_unavailability (id TEXT PRIMARY KEY, event_day_id TEXT NOT NULL);
+      -- Plan publié et blocs déplacés (docs/adr/0077) : suivent la journée
+      CREATE TABLE event_day_plan_versions (event_day_id TEXT NOT NULL, version INTEGER);
+      CREATE TABLE event_day_plan_pins (event_day_id TEXT NOT NULL, block_id TEXT);
     `);
     db.exec(`
       INSERT INTO event_days VALUES ('d1', 'NEC'), ('d2', 'Autre');
       INSERT INTO event_day_referees VALUES ('r1', 'd1'), ('r2', 'd2');
       INSERT INTO event_day_unavailability VALUES ('w1', 'd1'), ('w2', 'd2');
+      INSERT INTO event_day_plan_versions VALUES ('d1', 1), ('d2', 1);
+      INSERT INTO event_day_plan_pins VALUES ('d1', 'x'), ('d2', 'y');
       INSERT INTO competitions VALUES ('a', 'A', 'd1'), ('b', 'B', 'd2'), ('c', 'C', NULL);
     `);
     keepOnlyCompetition(db, 'a');
     expect(db.prepare('SELECT id FROM event_days').all()).toEqual([{ id: 'd1' }]);
     expect(db.prepare('SELECT id FROM event_day_referees').all()).toEqual([{ id: 'r1' }]);
     expect(db.prepare('SELECT id FROM event_day_unavailability').all()).toEqual([{ id: 'w1' }]);
+    expect(db.prepare('SELECT event_day_id FROM event_day_plan_versions').all()).toEqual([
+      { event_day_id: 'd1' },
+    ]);
+    expect(db.prepare('SELECT block_id FROM event_day_plan_pins').all()).toEqual([
+      { block_id: 'x' },
+    ]);
     keepOnlyCompetition(db, 'zzz');
     expect(db.prepare('SELECT id FROM event_days').all()).toEqual([]);
   });

@@ -3,7 +3,7 @@
 - **Statut** : Acceptée (validée par le mainteneur le 2026-12-14, après relecture de la PR #2788).
   Principes validés le 2026-12-14 (réponses ci-dessous). Amendements annoncés de
   l'[ADR-0067](0067-onglet-salle-etat-temporel-journee.md) §2, §4 et §6 et de
-  l'[ADR-0069](0069-vue-plan-salle-journee.md) §2 (§8), à écrire dans la PR du lot 1
+  l'[ADR-0069](0069-vue-plan-salle-journee.md) §2 (§8), écrits sur place avec le code du lot 1
 - **Date** : 2026-12-14
 - **Tickets** : #2702 ; s'appuie sur l'ADR-0067 (onglet Salle, planificateur recalé),
   l'[ADR-0068](0068-indisponibilites-datees-journee.md) (données de la journée sans journal),

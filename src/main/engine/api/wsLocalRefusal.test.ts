@@ -50,18 +50,25 @@ describe('opérations du poste : pas d’outil MCP', () => {
     // - getDayTimeline : état temporel de la journée ; seule donnée personnelle, le nom court
     //   d'un tireur commun ou d'un arbitre qui tire dans les alertes du plan (docs/adr/0067, 0071)
     // - listDayUnavailabilities : indisponibilités datées de la journée (docs/adr/0068)
+    // - getPublishedDayPlan, listDayPlanVersions : plan publié et ses versions (docs/adr/0077 §3)
     const READ_EXCEPTIONS = [
       'getMatchDurations',
       'listFormulaTemplates',
       'getDayTimeline',
       'listDayUnavailabilities',
+      'getPublishedDayPlan',
+      'listDayPlanVersions',
     ];
     // En écriture, sur autorisation (--mcp-write) : présences et fenêtres datées, ni secret,
-    // ni donnée personnelle, ni effet externe (docs/adr/0068 §3)
+    // ni donnée personnelle, ni effet externe (docs/adr/0068 §3) ; déplacement d'un bloc et
+    // publication du plan, planification par l'agent (docs/adr/0077 §3)
     const WRITE_EXCEPTIONS = [
       'setDayRefereePresence',
       'addDayUnavailability',
       'removeDayUnavailability',
+      'pinDayPlanBlock',
+      'unpinDayPlanBlock',
+      'publishDayPlan',
     ];
     const exposed = localOps.filter(n => (contract[n] as { mcp?: unknown }).mcp);
     expect([...exposed].sort()).toEqual([...READ_EXCEPTIONS, ...WRITE_EXCEPTIONS].sort());

@@ -11,6 +11,9 @@
   _(Amendé le 2026-12-13, validé par le mainteneur avant le code : formule sans tableau, dernier
   tour de poules réglé = épreuve terminée, pas de `phase_settled` sans suite, §4 — voir
   « Amendements ».)_
+  _(Amendé le 2026-12-14, annoncé par l'[ADR-0077](0077-plan-publie-journee.md) §8 acceptée par le
+  mainteneur, écrit avec le code de #2702 : plan publié dans la sortie, §2 ; pastilles orange et
+  bleue, §4 ; fenêtre détachée, §6 — voir « Amendements ».)_
 - **Date** : 2026-12-11
 - **Tickets** : #2706 (première version) ; suite de #2699 ; réunit #1958, #2474, #2498, #2533 ;
   l'orange dépend de #2702 (plan publié). Amende l'[ADR-0061](0061-fenetres-competition-detachees.md)
@@ -58,6 +61,9 @@
   épreuve : identité (titre, arme, sexe, catégorie), `phase`, `matchesEntered`, `matchesTotal`
   (règle de l'ADR-0062), `announcedStart` (horaire `schedule` : début, sinon scratch, sinon appel ;
   `"HH:MM"` ou null), `estimatedEnd` (horodatage ISO ou null), `status`, `blocks[]`.
+  _(Amendé le 2026-12-14, [ADR-0077](0077-plan-publie-journee.md) §8 :)_ la sortie gagne
+  `publishedVersion` (version du plan publié, null sans plan) ; par épreuve, après
+  `estimatedEnd`, `announcedEnd` (ISO ou null) et `lateMinutes` (entier ou null) du plan publié.
 - Pas d'écriture, pas de journal, pas de table, pas de migration. Lecture relue par l'onglet
   toutes les 5 s et au retour sur la fenêtre, comme l'accueil (ADR-0062, amendement §3).
 
@@ -89,8 +95,12 @@
   horaire » : aucune fin annoncée, pas de jugement). Épreuve terminée : phase « finished »,
   tableau entièrement réglé, ou dernier tour de poules entièrement réglé d'une formule sans suite
   (ni tableau, ni quête, ni scission ; fin de la formule lue dans la formule v2, sinon dans les
-  réglages effectifs). _(Amendé le 2026-12-13, voir « Amendements ».)_ **Jamais de vert par défaut.** `late`
-  (orange, fin estimée − fin annoncée ≥ seuil) est réservé au plan publié (#2702) : non produit ici.
+  réglages effectifs). _(Amendé le 2026-12-13, voir « Amendements ».)_ **Jamais de vert par défaut.** Avec un plan
+  publié (ADR-0077) : `late` (orange, fin estimée − fin annoncée ≥ `dayLateMinutes`, réglage du
+  poste, défaut 15 min) ; `on_time` (bleu, « À l'heure » : écart sous le seuil). Le rouge passe
+  avant l'orange ; sans plan publié, `unscheduled`. _(Amendé le 2026-12-14,
+  [ADR-0077](0077-plan-publie-journee.md) §8 : remplace « `late` (orange, fin estimée − fin
+  annoncée ≥ seuil) est réservé au plan publié (#2702) : non produit ici. ».)_
 - Rouge quand au moins un signal dure depuis le seuil :
   - `phase_settled` : tous les matchs de la phase en cours sont réglés, la phase suivante n'est pas
     lancée ; durée comptée depuis la dernière activité de l'épreuve (dernier événement du journal
@@ -126,7 +136,10 @@
   fenêtre principale ». Ouvrir une épreuve depuis la fenêtre détachée l'ouvre dans la principale
   (`bpm:open-competition`, déjà prévu).
 - Rattacher : message `bpm:attach-day` (émetteur vérifié : la fenêtre ouverte par la principale).
-  Fermer la fenêtre : l'onglet Salle n'est pas rouvert (lecture seule, rien à confirmer).
+  Fermer la fenêtre : l'onglet Salle n'est pas rouvert (déplacements et publications sont
+  enregistrés aussitôt : rien à confirmer). _(Amendé le 2026-12-14,
+  [ADR-0077](0077-plan-publie-journee.md) §8 : remplace « l'onglet Salle n'est pas rouvert
+  (lecture seule, rien à confirmer) ».)_
   Fermetures commandées par la principale (rechargée, fermée) : message `bpm:close-day-window`
   (émetteur vérifié : `window.opener`), pendant de `bpm:close-window` des épreuves.
 - Une fenêtre Salle à la fois ; ouvrir la journée déjà détachée met sa fenêtre au premier plan.
@@ -170,6 +183,11 @@
   `formulaEndOf`), et `phase_settled` n'est plus produit quand rien ne suit (`blockSignals`,
   `isLastPhaseSettled`). Les barrages (phase « placement ») gardent le signal : leur suite se
   décide à l'écran.
+- **2026-12-14, §2, §4, §6 — plan publié** (annoncé par l'[ADR-0077](0077-plan-publie-journee.md)
+  §8, acceptée par le mainteneur le 2026-12-14 ; écrit avec le code de #2702) : la sortie sert la
+  version publiée, la fin annoncée et le retard de chaque épreuve ; l'orange (`late`) et le bleu
+  (`on_time`) ne sont produits qu'avec un plan publié, au seuil `dayLateMinutes` ; la fenêtre
+  détachée n'est plus en lecture seule, mais tout y est enregistré aussitôt.
 
 ## Réponses du mainteneur (2026-12-11, avant le code)
 

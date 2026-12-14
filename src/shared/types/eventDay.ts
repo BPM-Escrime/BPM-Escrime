@@ -211,8 +211,15 @@ export interface DayTimelineRow {
   announcedStart: string | null;
   /** Fin estimée (ISO) par le planificateur de journée ; null : aucune */
   estimatedEnd: string | null;
-  /** finished ; blocked (rouge) ; unscheduled (gris, sans horaire). Jamais vert par défaut */
-  status: 'finished' | 'blocked' | 'unscheduled';
+  /** Fin annoncée (ISO) par le plan publié (docs/adr/0077) ; null : aucun plan, ou épreuve absente */
+  announcedEnd: string | null;
+  /** Fin estimée − fin annoncée, en minutes ; null sans fin annoncée ou estimée */
+  lateMinutes: number | null;
+  /**
+   * finished ; blocked (rouge) ; late (orange) et on_time (bleu) d'un plan publié ; unscheduled
+   * (gris, sans plan publié). Jamais vert
+   */
+  status: 'finished' | 'blocked' | 'late' | 'on_time' | 'unscheduled';
   blocks: DayTimelineBlock[];
 }
 
@@ -232,6 +239,13 @@ export interface DayPlanBlock {
   end: string;
   /** Bloc commencé (figé), sinon à venir */
   fixed: boolean;
+  /** Bloc déplacé par le DT ou l'agent (docs/adr/0077 §4) */
+  pinned: boolean;
+  /** Début et fin annoncés par le plan publié (ISO) ; null : non publié */
+  announcedStart: string | null;
+  announcedEnd: string | null;
+  /** Retard (minutes) : sur le début pour un bloc à venir, sur la fin pour un bloc commencé */
+  lateMinutes: number | null;
 }
 
 /** Heures prévues d'une épreuve (ISO ou null) */
@@ -258,6 +272,16 @@ export type DayPlanAlert =
       to: string;
     }
   | { type: 'no_strip'; competitionId: string; blockId: string }
+  /** Bloc déplacé placé plus tard que demandé (docs/adr/0077 §4) */
+  | {
+      type: 'pin_shifted';
+      competitionId: string;
+      blockId: string;
+      /** Début demandé et début obtenu (ISO) */
+      requested: string;
+      start: string;
+      cause: 'strip_busy' | 'strip_closed' | 'rest' | 'past';
+    }
   /** Tireur commun à deux épreuves, créneaux qui se chevauchent (docs/adr/0071 §3) */
   | {
       type: 'fencer_overlap';
@@ -318,6 +342,56 @@ export interface DayTimelinePlan {
   refereeLoad: DayRefereeLoad[];
 }
 
+/** Bloc d'une version publiée du plan (docs/adr/0077 §1) : instants ISO */
+export interface PublishedDayPlanBlock {
+  id: string;
+  competitionId: string;
+  kind: 'pool' | 'tableau';
+  index: number;
+  strips: number[];
+  start: string;
+  end: string;
+}
+
+/** Version publiée du plan de la journée (docs/adr/0077), jamais modifiée */
+export interface PublishedDayPlan {
+  dayId: string;
+  version: number;
+  publishedAt: string;
+  /** Compte qui a publié ; null : poste local */
+  publishedBy: string | null;
+  blocks: PublishedDayPlanBlock[];
+  events: DayPlanEvent[];
+}
+
+/** Convocation déplacée : bloc de la version précédente dont le début ou les pistes changent */
+export interface DayPlanMove {
+  blockId: string;
+  competitionId: string;
+  kind: 'pool' | 'tableau';
+  index: number;
+  before: { start: string; strips: number[] };
+  after: { start: string; strips: number[] };
+  /** Convocation avancée */
+  advanced: boolean;
+}
+
+/** Version publiée, sans son plan (listDayPlanVersions) */
+export interface DayPlanVersionInfo {
+  version: number;
+  publishedAt: string;
+  publishedBy: string | null;
+  /** Convocations déplacées par rapport à la version précédente */
+  moves: DayPlanMove[];
+}
+
+/** Bloc déplacé du brouillon (docs/adr/0077 §4) : pistes imposées, début au plus tôt (ISO) */
+export interface DayPlanPin {
+  blockId: string;
+  strips: number[];
+  start: string;
+}
+
 /** Heure prévue de chaque match d'une épreuve (getMatchSchedule, docs/adr/0070) */
 export interface MatchSchedule {
   /** Journée de l'épreuve ; null : hors journée, aucune heure */
@@ -336,6 +410,8 @@ export interface DayTimeline {
   /** Réglages du poste : pastille rouge activée, seuil en minutes */
   blockedAlert: boolean;
   blockedMinutes: number;
+  /** Dernière version publiée du plan (docs/adr/0077) ; null : aucune */
+  publishedVersion: number | null;
   competitions: DayTimelineRow[];
   /** Plan de la journée, même appel du planificateur que `estimatedEnd` (docs/adr/0069) */
   plan: DayTimelinePlan;

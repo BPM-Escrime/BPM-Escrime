@@ -20,6 +20,7 @@ import {
   unitMs,
   type DayPlan,
   type FixedBlock,
+  type PinnedBlock,
   type PlannedBlock,
   type PlannedEvent,
   type PlannerAlert,
@@ -122,6 +123,8 @@ export interface DayFacts {
   entries?: DayEntry[];
   /** Arbitres de la journée vus comme personnes (docs/adr/0071 §4) */
   refereePeople?: DayRefereePerson[];
+  /** Blocs déplacés par le DT ou l'agent (docs/adr/0077 §4) */
+  pins?: PinnedBlock[];
   now: number;
 }
 
@@ -242,6 +245,7 @@ export function plannerInputOf(day: DayFacts): PlannerInput {
     durations: day.durations,
     ...(day.restMs !== undefined ? { restMs: day.restMs } : {}),
     fixed,
+    ...(day.pins?.length ? { pinned: day.pins } : {}),
     now: day.now,
   };
 }
@@ -462,7 +466,11 @@ export interface BlockSignal {
   strip?: number;
 }
 
-export type TimelineStatus = 'finished' | 'blocked' | 'unscheduled';
+/**
+ * Pastille (docs/adr/0067 §4, amendée par l'ADR-0077) : `late` (orange) et `on_time` (bleu)
+ * seulement avec un plan publié ; jamais de vert
+ */
+export type TimelineStatus = 'finished' | 'blocked' | 'late' | 'on_time' | 'unscheduled';
 
 /** Réglages de formule lus par le planificateur (forme des réglages d'épreuve) */
 export interface FormulaSettingsLike {
@@ -528,10 +536,20 @@ export function blockSignals(input: SignalInput, now: number, thresholdMs: numbe
   return out.sort((a, b) => a.since - b.since);
 }
 
-/** Statut de la pastille : jamais de vert par défaut, l'orange attend le plan publié (#2702) */
-export function timelineStatus(finished: boolean, blocks: BlockSignal[]): TimelineStatus {
+/**
+ * Statut de la pastille : jamais de vert. Le rouge passe avant l'orange ; avec un plan publié
+ * (retard de l'épreuve connu, docs/adr/0077 §7), orange au seuil, sinon bleu « À l'heure » ;
+ * sans plan publié, gris.
+ */
+export function timelineStatus(
+  finished: boolean,
+  blocks: BlockSignal[],
+  late?: { minutes: number; threshold: number } | null
+): TimelineStatus {
   if (finished) return 'finished';
-  return blocks.length > 0 ? 'blocked' : 'unscheduled';
+  if (blocks.length > 0) return 'blocked';
+  if (!late) return 'unscheduled';
+  return late.minutes >= late.threshold ? 'late' : 'on_time';
 }
 
 /** Seuil valide du réglage du poste (minutes), défaut sinon */
