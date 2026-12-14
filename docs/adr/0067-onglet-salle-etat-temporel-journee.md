@@ -11,10 +11,6 @@
   _(Amendé le 2026-12-13, validé par le mainteneur avant le code : formule sans tableau, dernier
   tour de poules réglé = épreuve terminée, pas de `phase_settled` sans suite, §4 — voir
   « Amendements ».)_
-  _(Amendé le 2026-12-14, validé par le mainteneur avant le code de #2702 : statuts `late`
-  (orange) et `on_time` (bleu) d'un plan publié, seuil `dayLateMinutes`, §4 —
-  [ADR-0077](0077-plan-publie-journee.md) §7. Prend effet avec le lot 1 de #2702 : jusque-là,
-  le code garde la phrase remplacée.)_
 - **Date** : 2026-12-11
 - **Tickets** : #2706 (première version) ; suite de #2699 ; réunit #1958, #2474, #2498, #2533 ;
   l'orange dépend de #2702 (plan publié). Amende l'[ADR-0061](0061-fenetres-competition-detachees.md)
@@ -93,12 +89,8 @@
   horaire » : aucune fin annoncée, pas de jugement). Épreuve terminée : phase « finished »,
   tableau entièrement réglé, ou dernier tour de poules entièrement réglé d'une formule sans suite
   (ni tableau, ni quête, ni scission ; fin de la formule lue dans la formule v2, sinon dans les
-  réglages effectifs). _(Amendé le 2026-12-13, voir « Amendements ».)_ **Jamais de vert par défaut.**
-  Avec un plan publié ([ADR-0077](0077-plan-publie-journee.md)) : `late` (orange, fin estimée −
-  fin annoncée ≥ `dayLateMinutes`, réglage du poste, défaut 15 min) ; `on_time` (bleu, « À
-  l'heure » : écart sous le seuil). Le rouge passe avant l'orange ; sans plan publié, `unscheduled`.
-  _(Amendé le 2026-12-14, voir « Amendements » : remplace « `late` (orange, fin estimée − fin
-  annoncée ≥ seuil) est réservé au plan publié (#2702) : non produit ici. »)_
+  réglages effectifs). _(Amendé le 2026-12-13, voir « Amendements ».)_ **Jamais de vert par défaut.** `late`
+  (orange, fin estimée − fin annoncée ≥ seuil) est réservé au plan publié (#2702) : non produit ici.
 - Rouge quand au moins un signal dure depuis le seuil :
   - `phase_settled` : tous les matchs de la phase en cours sont réglés, la phase suivante n'est pas
     lancée ; durée comptée depuis la dernière activité de l'épreuve (dernier événement du journal
@@ -178,13 +170,6 @@
   `formulaEndOf`), et `phase_settled` n'est plus produit quand rien ne suit (`blockSignals`,
   `isLastPhaseSettled`). Les barrages (phase « placement ») gardent le signal : leur suite se
   décide à l'écran.
-
-- **2026-12-14, §4 — plan publié** (validé par le mainteneur le 2026-12-14, avant le code de
-  #2702) : le plan publié de la journée ([ADR-0077](0077-plan-publie-journee.md)) donne une fin
-  annoncée à chaque épreuve. Le statut `late` (orange), réservé jusque-là, est produit au-delà
-  du seuil `dayLateMinutes` (défaut 15 min) ; dans le seuil, `on_time` en bleu, couleur
-  d'information : le mainteneur a refusé le vert, toujours exclu par défaut. Prend effet avec
-  le lot 1 de #2702.
 
 ## Réponses du mainteneur (2026-12-11, avant le code)
 

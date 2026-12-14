@@ -2,8 +2,9 @@
 
 - **Statut** : Proposée. Principes validés par le mainteneur le 2026-12-14 (réponses 1 à 4 avant
   l'ADR, 5 à 10 à sa relecture) ; acceptée au merge de la PR de l'ADR (revue du mainteneur).
-  Amende l'[ADR-0067](0067-onglet-salle-etat-temporel-journee.md) §4 (statuts `late` et
-  `on_time`), validé par le mainteneur le 2026-12-14
+  Amendement de l'[ADR-0067](0067-onglet-salle-etat-temporel-journee.md) §4 (statuts `late` et
+  `on_time`) validé par le mainteneur le 2026-12-14 ; écrit sur place dans la PR du lot 1, avec
+  le code et les tests qui le prouvent (ADR-0001 : seule une ADR proposée se passe de preuve)
 - **Date** : 2026-12-14
 - **Tickets** : #2702 ; s'appuie sur l'[ADR-0067](0067-onglet-salle-etat-temporel-journee.md)
   (onglet Salle, planificateur recalé, orange réservé), l'[ADR-0068](0068-indisponibilites-datees-journee.md)
@@ -168,7 +169,11 @@ opérations de la journée (`getDayTimeline`, `addDayUnavailability`), pas de jo
   ≥ seuil. Le rouge (`blocked`) passe avant l'orange. Une épreuve d'un plan publié dans le seuil
   passe en `on_time` (« À l'heure »), en **bleu** : une couleur d'information, pas le vert, que
   l'ADR-0067 §4 exclut par défaut. Sans plan publié, rien ne change (`unscheduled`, gris).
-  _Amende l'ADR-0067 §4 (réponse 8)._
+  _Amendement de l'ADR-0067 §4 (réponse 8), écrit avec le lot 1 : la phrase « `late` (orange,
+  fin estimée − fin annoncée ≥ seuil) est réservé au plan publié (#2702) : non produit ici. »
+  devient « Avec un plan publié (ADR-0077) : `late` (orange, fin estimée − fin annoncée ≥
+  `dayLateMinutes`, réglage du poste, défaut 15 min) ; `on_time` (bleu, « À l'heure » : écart
+  sous le seuil). Le rouge passe avant l'orange ; sans plan publié, `unscheduled`. »_
 - Seuil : réglage du poste `dayLateMinutes` (entier 1–120, défaut 15) dans `app_settings`, à côté
   de `dayBlockedMinutes`. Il sert l'orange et le bandeau « Publier » : écart d'au moins un bloc à
   venir ≥ seuil, ou bloc estimé non publié.
