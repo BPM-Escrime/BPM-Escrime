@@ -66,7 +66,8 @@ import { TRAINING_ID } from './trainingServer';
 import { registerApiHandlers } from './engine/api/ipcAdapter';
 import { createClientConnection } from './client/clientConnection';
 import { announcedEndpoints, createLanAnnouncer } from './mdns/lanAnnouncer';
-import { createStationServer } from './station/stationServer';
+import { createStationServer, DEFAULT_STATION_PORT } from './station/stationServer';
+import type { StationServerStatus } from '../shared/types/stationServer';
 import { createCloseGuard, registerCloseGuard } from './station/closeGuard';
 import { createPlacementStore, type PlacementStore } from './detachedWindowPlacement';
 import { emitChangeVia } from './mcp/mcpDomain';
@@ -85,6 +86,8 @@ if (cli.batchImport || cli.mcpPrintConfig) {
 
 // Database instance
 const db = new DatabaseManager();
+// Démarrage du serveur du poste (ADR-0060), attendu en --server pour afficher son adresse
+let stationServerReady: Promise<StationServerStatus> | undefined;
 // Économie d'encre : réglage du poste lu à chaque impression / PDF (Paramètres → Documents)
 setInkSavingProvider(() => db.settings.getSetting('inkSaving'));
 
@@ -165,6 +168,14 @@ const stationServer = createStationServer({
   db,
   userDataDir: () => app.getPath('userData'),
   reserve: usedPorts,
+  // --server (ADR-0060) : serveur du poste allumé pour cette exécution, réglages non écrits
+  runOverride: cli.server
+    ? {
+        enabled: true,
+        port: cli.serverPort ?? DEFAULT_STATION_PORT,
+        useHttps: !cli.serverHttp,
+      }
+    : undefined,
 });
 // Fermeture du poste serveur avec des postes clients connectés : confirmation (#2483)
 const closeGuard = createCloseGuard({
@@ -504,8 +515,8 @@ async function openDatabase(): Promise<void> {
   }
   // MCP : démarré une fois la base ouverte, s'il est activé (#1880)
   mcpReady = mcp.apply();
-  // Mode Client-Serveur : démarré s'il est activé (docs/adr/0029)
-  void stationServer.apply();
+  // Mode Client-Serveur : démarré s'il est activé (docs/adr/0029), ou pour --server (ADR-0060)
+  stationServerReady = stationServer.apply();
   logger.info(LogCategory.SYSTEM, 'Base de données ouverte:', db.getPath());
   // Noms abrégés sur le réseau + purge automatique des données échues (RGPD, #1882)
   applyStoredPrivacySettings(db, userDataPath);
@@ -597,6 +608,22 @@ app.whenReady().then(async () => {
       return;
     }
     startAutosave();
+    if (cli.server) {
+      // --server (ADR-0060) : adresse et empreinte du certificat sur la sortie standard
+      const station = await (stationServerReady ?? stationServer.apply());
+      if (!station.running) {
+        logger.error(
+          LogCategory.NETWORK,
+          `[Headless] --server : démarrage impossible (${station.error ?? 'indisponible'})`
+        );
+        shutdownDb(db);
+        app.exit(1);
+        return;
+      }
+      process.stdout.write(
+        `${JSON.stringify({ url: station.url, ...(station.fingerprint ? { fingerprint: station.fingerprint } : {}) }, null, 2)}\n`
+      );
+    }
     const status = await (mcpReady ?? mcp.apply());
     logger.info(
       LogCategory.SYSTEM,

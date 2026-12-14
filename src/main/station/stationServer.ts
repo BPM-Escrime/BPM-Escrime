@@ -77,6 +77,11 @@ export interface StationServerOptions {
   reserve?: { has(port: number): boolean; add(port: number): void; delete(port: number): void };
   /** Adresse du poste montrée au DT (première adresse IPv4 du réseau local) */
   localAddress?: () => string;
+  /**
+   * Réglages de cette exécution seulement (`--server`, ADR-0060) : le serveur est allumé, sans
+   * écrire station-server.json. Absent : les réglages enregistrés.
+   */
+  runOverride?: Partial<StationServerSettings>;
 }
 
 export interface StationServer {
@@ -120,7 +125,12 @@ export function createStationServer(opts: StationServerOptions): StationServer {
     return next;
   };
 
-  const settings = () => readStationServerSettings(opts.userDataDir());
+  const settings = (): StationServerSettings => {
+    const saved = readStationServerSettings(opts.userDataDir());
+    return opts.runOverride
+      ? sanitizeStationServerSettings({ ...saved, ...opts.runOverride })
+      : saved;
+  };
 
   const status = (): StationServerStatus => {
     const s = settings();

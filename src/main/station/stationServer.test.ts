@@ -356,3 +356,29 @@ d('mode Client-Serveur : comptes, connexion et /api (docs/adr/0029)', () => {
     expect(r.ok && r.data[0]).toMatchObject({ lastName: 'Dupont', license: 'L1' });
   });
 });
+
+d('mode serveur --server : réglages de l\u2019exécution seulement (docs/adr/0060)', () => {
+  it('allume le serveur sans écrire station-server.json', async () => {
+    const port = somePort();
+    const serverRun = createStationServer({
+      db,
+      userDataDir: () => dir,
+      accounts: () => accounts,
+      host: '127.0.0.1',
+      reserve,
+      runOverride: { enabled: true, port, useHttps: false },
+    });
+    try {
+      const status = await serverRun.apply();
+      expect(status).toMatchObject({
+        enabled: true,
+        running: true,
+        actualPort: port,
+        useHttps: false,
+      });
+      expect(fs.existsSync(path.join(dir, 'station-server.json'))).toBe(false);
+    } finally {
+      await serverRun.stop();
+    }
+  });
+});
