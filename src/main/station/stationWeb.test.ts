@@ -3,6 +3,7 @@
  * `/login` sans script en ligne, CSP de page, fichiers statiques du build.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { createRequire } from 'module';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -124,5 +125,18 @@ describe('point d’appel unique (ADR-0060 lot 5)', () => {
       .filter(f => fs.readFileSync(f, 'utf8').includes('registerStationWeb('))
       .map(f => path.relative(root, f));
     expect(callers.sort()).toEqual(['station/stationServer.ts', 'station/stationWeb.ts']);
+  });
+});
+
+describe('configuration Webpack de l’application web (ADR-0060 lot 5)', () => {
+  it('entrées web et login, cible web, sortie dist/web servie sous /', () => {
+    const require = createRequire(__filename);
+    const config = require('../../../webpack.web.config.js');
+    expect(config.target).toBe('web');
+    expect(Object.keys(config.entry).sort()).toEqual(['login', 'web']);
+    expect(config.entry.web).toMatch(/src\/renderer\/web\/index\.tsx$/);
+    expect(config.entry.login).toMatch(/src\/web\/login\/login\.ts$/);
+    expect(config.output.path).toMatch(/dist[\\/]web$/);
+    expect(config.output.publicPath).toBe('/');
   });
 });
