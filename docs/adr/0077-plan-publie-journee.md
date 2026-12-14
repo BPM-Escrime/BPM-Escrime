@@ -2,7 +2,7 @@
 
 - **Statut** : Proposée. Principes validés par le mainteneur le 2026-12-14 (réponses ci-dessous) ;
   acceptée au merge de la PR de l'ADR (revue du mainteneur). Amendements annoncés de
-  l'[ADR-0067](0067-onglet-salle-etat-temporel-journee.md) §2 et §4 et de
+  l'[ADR-0067](0067-onglet-salle-etat-temporel-journee.md) §2, §4 et §6 et de
   l'[ADR-0069](0069-vue-plan-salle-journee.md) §2 (§8), à écrire dans la PR du lot 1
 - **Date** : 2026-12-14
 - **Tickets** : #2702 ; s'appuie sur l'ADR-0067 (onglet Salle, planificateur recalé),
@@ -91,8 +91,8 @@ opérations de la journée, sans journal propre ([ADR-0022](0022-fonctions-du-po
 ### 4. Déplacer un bloc de piste et d'heure (réponses 1 et 7)
 
 - Le DT fait glisser un bloc à venir dans le Gantt de la vue Plan ; l'agent demande le même
-  déplacement. Les deux appellent `pinDayPlanBlock`. Une poule dédoublée garde ses N pistes
-  contiguës ([ADR-0074](0074-poule-dedoublee.md)).
+  déplacement. Les deux appellent `pinDayPlanBlock`. Une poule dédoublée garde exactement N pistes,
+  consécutives quand c'est possible ([ADR-0074](0074-poule-dedoublee.md) §6).
 - L'épingle impose les pistes et un **début au plus tôt**. Le planificateur la place avant les
   autres blocs à venir : à cette heure si les pistes sont libres, sinon dès qu'elles le sont
   (bloc commencé, fenêtre fermée, autre épingle, repos, jamais avant maintenant). Une piste prise
@@ -118,8 +118,8 @@ opérations de la journée, sans journal propre ([ADR-0022](0022-fonctions-du-po
   tête. **Pas de limite en minutes.**
 - **Pistes appliquées** : pour une poule tirée et pas commencée, la publication donne à la poule
   les pistes publiées par la commande de son épreuve (`assignMatches`, `pools[].strips`,
-  ADR-0074 §4), journalisée dans l'épreuve, dans la même transaction et aux mêmes conditions
-  (bail, #2456). Un refus annule toute la publication. La feuille de poule et la convocation
+  ADR-0074 §4 : sans événement, comme à l'écran), dans la même transaction et aux mêmes
+  conditions (bail, #2456). Un refus annule toute la publication. La feuille de poule et la convocation
   donnent toujours la même piste.
 
 ### 6. Quand le brouillon s'écarte (réponse 1)
@@ -157,6 +157,9 @@ la prouve par le code et les tests ([ADR-0001](0001-processus-adr.md)).
   fin estimée − fin annoncée ≥ `dayLateMinutes`, réglage du poste, défaut 15 min) ; `on_time`
   (bleu, « À l'heure » : écart sous le seuil). Le rouge passe avant l'orange ; sans plan publié,
   `unscheduled`. »
+- **ADR-0067 §6** : « l'onglet Salle n'est pas rouvert (lecture seule, rien à confirmer) » devient
+  « l'onglet Salle n'est pas rouvert (déplacements et publications sont enregistrés aussitôt :
+  rien à confirmer) ».
 - **ADR-0069 §2** : `blocks[]` gagne `pinned`, `announcedStart`, `announcedEnd`, `lateMinutes` ;
   `alerts[]` gagne `{ type: 'pin_shifted', competitionId, blockId, requested, start, cause }`,
   `cause` parmi `strip_busy`, `strip_closed`, `rest`, `past`.
@@ -172,7 +175,7 @@ la prouve par le code et les tests ([ADR-0001](0001-processus-adr.md)).
 ## Conséquences
 
 - Migration 60, `dayPlanRepo`, cinq opérations et outils MCP (`npm run docs:mcp`,
-  `docs/API_CONTRACT.md`), trois codes d'erreur, un réglage du poste, trois amendements (§8).
+  `docs/API_CONTRACT.md`), trois codes d'erreur, un réglage du poste, quatre amendements (§8).
 - Domaine : `PlannerInput.pinned`, `pin_shifted` ; `shared/domain/dayPlan` (retard, convocations
   déplacées, version suivante), heure injectée.
 - Lot 1 : stockage, contrat, déplacement, publication et pistes appliquées, onglet Salle. Lot 2 :
