@@ -1,6 +1,6 @@
 # ADR-0001 — Les décisions d'architecture passent par une ADR et par la revue du mainteneur
 
-- **Statut** : Acceptée ; amendée le 2026-11-25 (amendement sur place d'une ADR acceptée, validé par le mainteneur, PR #2319)
+- **Statut** : Acceptée ; amendée le 2026-11-25 (amendement sur place d'une ADR acceptée, validé par le mainteneur, PR #2319) ; amendée le 2026-12-14 (PR d'ADR sans code, validée par le mainteneur, choix 1 de #2776)
 - **Date** : 2026-11-20
 - **Tickets** : #1978, #1979
 
@@ -46,6 +46,7 @@ sortir avec des choix que personne n'avait tranchés.
   #1978 (#1979–#1982, #2013) : elle reste en draft jusqu'à la revue du mainteneur.
   Règle inscrite dans `CLAUDE.md` (PR #2028).
 - Une PR qui applique une ADR la cite dans sa description (`ADR-00xx`).
+- _(Amendé le 2026-12-14 : ajout)_ Une PR qui ne contient que des ADR en statut « Proposée », sans code, n'a pas de preuve de code à fournir : la matrice de `/adr-check` porte alors sur les phrases normatives déjà implémentées, et chaque phrase d'une ADR proposée est prouvée par le lot de code qui la livre, avant le push de ce lot. Aucune phrase contredite ne reste en place, même dans une PR doc seule.
 
 ## Conséquences
 
