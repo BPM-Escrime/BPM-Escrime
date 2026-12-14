@@ -291,6 +291,8 @@ NOM,Prénom,naissance,sexe,nation,;,,;licence,ligue,club,classement,,départemen
 
 UTF-8. Racine `CompetitionIndividuelle` ou `CompetitionParEquipes`, structure de la spécification FIE reprise par BellePoule et Engarde.
 
+Spécification FIE 3.3 et schéma XSD de référence : [docs/fie](fie/README.md).
+
 Attributs d'identification, restitués tels qu'ils ont été lus à l'import fédéral quand l'épreuve en vient :
 
 | Attribut | Valeur |
