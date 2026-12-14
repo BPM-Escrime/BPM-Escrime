@@ -255,6 +255,7 @@
     "exporting": "生成中…",
     "export_csv": "CSV",
     "export_xml_ffe": "XML (FFE)",
+    "export_xml_fie": "XML (FIE)",
     "export_fff": "成績 FFF (.fff)",
     "export_fff_filtered": "成績 FFF (.fff) — {{criteria}}",
     "export_pdf_ranking": "排名 PDF",
@@ -5112,7 +5113,9 @@
     "closed_by_server": "伺服器工作站已關閉工作階段：返回單機工作站",
     "failed": "無法連接：{{message}}",
     "publish_on_server": "只限伺服器工作站發佈：請在存放比賽的工作站發佈",
-    "server_only": "僅限伺服器工作站：請在存放該比賽的工作站上進行"
+    "server_only": "僅限伺服器工作站：請在存放該比賽的工作站上進行",
+    "hosting_local": "本機站：比賽儲存在此電腦。",
+    "hosting_remote": "遠端伺服器：比賽託管於 {{server}}（帳戶 {{login}}）。"
   },
   "apiError": {
     "bracket_exists": "淘汰賽已抽籤：小組已鎖定",

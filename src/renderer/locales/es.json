@@ -255,6 +255,7 @@
     "exporting": "Generando…",
     "export_csv": "CSV",
     "export_xml_ffe": "XML (FFE)",
+    "export_xml_fie": "XML (FIE)",
     "export_fff": "Resultados FFF (.fff)",
     "export_fff_filtered": "Resultados FFF (.fff) — {{criteria}}",
     "export_pdf_ranking": "PDF clasificación",
@@ -5112,7 +5113,9 @@
     "closed_by_server": "Sesión cerrada por el puesto servidor: vuelta al puesto único",
     "failed": "No se puede conectar: {{message}}",
     "publish_on_server": "Publicación reservada al puesto servidor: publique desde el puesto que aloja la competición",
-    "server_only": "Función reservada al puesto servidor: hágalo desde el puesto que aloja la competición"
+    "server_only": "Función reservada al puesto servidor: hágalo desde el puesto que aloja la competición",
+    "hosting_local": "Estación local: las competiciones se guardan en este ordenador.",
+    "hosting_remote": "Servidor remoto: las competiciones están alojadas en {{server}} (cuenta {{login}})."
   },
   "apiError": {
     "bracket_exists": "Tablero ya sorteado: poules bloqueadas",

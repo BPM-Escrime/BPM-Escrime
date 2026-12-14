@@ -19,6 +19,7 @@ import {
   exportTeamResultsXMLFFE,
   type TableauMatchForXML,
   type TeamXmlMatch,
+  type XmlExportOptions,
 } from '../../../shared/utils/multiFormatExport';
 import type { TeamResultForFFF } from '../../../shared/utils/fencerExport';
 import { teamsState } from './teams';
@@ -74,11 +75,15 @@ import {
 } from '../../../shared/domain/progress/competitionEnd';
 import { resolveCompetitionSettings } from '../../../shared/utils/customFormulaSettings';
 
-/** book : dossier complet en PDF (appel, poules, classements, tableaux), comme l'écran */
-export type ResultsFormat = 'xml' | 'fff' | 'csv' | 'html' | 'pdf' | 'book';
+/**
+ * book : dossier complet en PDF (appel, poules, classements, tableaux), comme l'écran ; xml :
+ * profil `ffe`, xml-fie : profil `fie`, valide contre le schéma FIE 3.3 (docs/adr/0076)
+ */
+export type ResultsFormat = 'xml' | 'xml-fie' | 'fff' | 'csv' | 'html' | 'pdf' | 'book';
 
 const EXTENSION: Record<ResultsFormat, string> = {
   xml: '.xml',
+  'xml-fie': '.xml',
   fff: '.fff',
   csv: '.csv',
   html: '.html',
@@ -198,7 +203,9 @@ function filterSuffix(competition: Competition, filter: RankingFilter): string {
 export function resultsXml(
   data: ReturnType<typeof resultsData>,
   /** Score cible et heure de début des matchs de tableau, par identifiant en base (#1957) */
-  meta: ReturnType<CommandContext['db']['getTableauMatchMeta']> = new Map()
+  meta: ReturnType<CommandContext['db']['getTableauMatchMeta']> = new Map(),
+  /** Profil du XML (docs/adr/0076) ; absent : `ffe` */
+  options?: XmlExportOptions
 ): string {
   const competitionId = data.competition.id;
   const forXml = (m: (typeof data.tableauMatches)[number]): TableauMatchForXML => {
@@ -231,7 +238,8 @@ export function resultsXml(
     fencersWithoutSplit(data.fencers, data.splitHistory),
     data.referees,
     // Tableaux de classement : une suite chacun (docs/adr/0046)
-    data.consolationBrackets.map(b => ({ ...b, matches: b.matches.map(forXml) }))
+    data.consolationBrackets.map(b => ({ ...b, matches: b.matches.map(forXml) })),
+    options
   );
 }
 
@@ -248,7 +256,12 @@ const teamXmlMatch = (m: TeamsStateDTO['tableauMatches'][number]): TeamXmlMatch 
  * que la vue des équipes. Classement final du moteur (docs/adr/0044), puis les équipes sans rang
  * (inscription, poules en cours) : toutes les inscrites partent, comme les tireurs en individuel.
  */
-export function teamResultsXml(ctx: CommandContext, competition: Competition): string {
+export function teamResultsXml(
+  ctx: CommandContext,
+  competition: Competition,
+  /** Profil du XML (docs/adr/0076) ; absent : `ffe` */
+  options?: XmlExportOptions
+): string {
   const state = teamsState(ctx, competition);
   if (!state) throw new CommandError('unsupported_format', 'Épreuve individuelle');
   const fencerById = new Map<string, Fencer>(
@@ -281,7 +294,8 @@ export function teamResultsXml(ctx: CommandContext, competition: Competition): s
             ...c,
             matches: c.matches.map(teamXmlMatch),
           })),
-        }
+        },
+    options
   );
 }
 
@@ -417,12 +431,19 @@ async function competitionBookPdf(
   );
 }
 
-/** XML des résultats de l'épreuve (export, GREG, FTP) : individuel ou par équipes (#2719) */
-export function competitionResultsXml(ctx: CommandContext, competitionId: string): string {
+/**
+ * XML des résultats de l'épreuve (export, GREG, FTP) : individuel ou par équipes (#2719). Profil
+ * absent : `ffe`, celui de la publication GREG / FTP (docs/adr/0076)
+ */
+export function competitionResultsXml(
+  ctx: CommandContext,
+  competitionId: string,
+  options?: XmlExportOptions
+): string {
   const data = resultsData(ctx, competitionId);
   const competition = data.competition as Competition;
-  if (competition.isTeamEvent) return teamResultsXml(ctx, competition);
-  return resultsXml(data, ctx.db.getTableauMatchMeta(competitionId));
+  if (competition.isTeamEvent) return teamResultsXml(ctx, competition, options);
+  return resultsXml(data, ctx.db.getTableauMatchMeta(competitionId), options);
 }
 
 export async function exportResults(
@@ -488,6 +509,10 @@ export async function exportResults(
       break;
     case 'xml':
       content = competitionResultsXml(ctx, competitionId);
+      break;
+    case 'xml-fie':
+      // Profil FIE 3.3 (docs/adr/0076), sans filtre du classement, comme xml
+      content = competitionResultsXml(ctx, competitionId, { profile: 'fie' });
       break;
     case 'fff':
       // Filtré : même construction que l'écran (docs/adr/0043, F4d, #2734)

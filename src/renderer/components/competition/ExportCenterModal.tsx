@@ -11,6 +11,7 @@ import Modal from '../common/Modal';
 import { Fencer, Pool, PoolRanking } from '../../../shared/types';
 import { FinalResult } from '../../../shared/domain/tableau/tableauTypes';
 import type { XmlExportTarget } from '../../hooks/useExport';
+import type { XmlProfile } from '../../../shared/utils/multiFormatExport';
 import FtpPublishForm from './FtpPublishForm';
 import { Button } from '../common/Button';
 import { useIsClientStation } from '../app/ClientConnectionControl';
@@ -34,7 +35,9 @@ interface ExportCenterModalProps {
     ranking: PoolRanking[],
     results: FinalResult[],
     pools?: Pool[],
-    target?: XmlExportTarget
+    target?: XmlExportTarget,
+    /** Profil du fichier (docs/adr/0076) ; absent : ffe */
+    profile?: XmlProfile
   ) => void | Promise<void>;
   exportDetailedStats: (pools: Pool[], ranking: PoolRanking[]) => void;
   onGoToTableau: () => void;
@@ -145,6 +148,11 @@ const ExportCenterModal: React.FC<ExportCenterModalProps> = ({
           <Button onClick={() => exportResultsHTML(overallRanking, finalResults)}>HTML</Button>
           <Button onClick={() => exportResultsXML(overallRanking, finalResults, pools)}>
             XML FFE
+          </Button>
+          <Button
+            onClick={() => exportResultsXML(overallRanking, finalResults, pools, 'file', 'fie')}
+          >
+            {t('results.export_xml_fie')}
           </Button>
           <Button
             disabledReason={serverOnly}

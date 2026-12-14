@@ -14,6 +14,7 @@ import type { McpWriteDeps } from './mcpWriteTools';
 import { runBatchImport } from '../batchImport';
 import { rowsToXlsx } from '../xlsxToCsv';
 import { remoteArenaCount } from '../engine/commands/settings';
+import { fieXsdErrors } from '../../shared/utils/__tests__/fieXsd';
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
   default: (await import('../../database/testing/nodeSqliteDatabase')).NodeSqliteDatabase,
@@ -208,6 +209,15 @@ d('orchestration sportive (lot 3)', () => {
       format: 'xml',
     });
     expect(fs.readFileSync(out, 'utf-8')).toContain('DUPONT');
+    // xml-fie : profil FIE 3.3 (docs/adr/0076)
+    const outFie = path.join(allowed, 'resultats-fie.xml');
+    expect(
+      await ok('export_results', { competitionId: id, format: 'xml-fie', path: outFie })
+    ).toMatchObject({ format: 'xml-fie' });
+    const fieXml = fs.readFileSync(outFie, 'utf-8');
+    expect(fieXml).toContain('<CompetitionIndividuelle Version="3.3"');
+    expect(await fieXsdErrors(fieXml)).toEqual([]);
+    expect(fs.readFileSync(out, 'utf-8')).not.toBe(fieXml);
     expect(await ko('export_results', { competitionId: id, format: 'xml', path: out })).toContain(
       'file_exists'
     );

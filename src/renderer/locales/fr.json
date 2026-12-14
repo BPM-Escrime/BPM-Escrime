@@ -255,6 +255,7 @@
     "exporting": "Génération…",
     "export_csv": "CSV",
     "export_xml_ffe": "XML (FFE)",
+    "export_xml_fie": "XML (FIE)",
     "export_fff": "Résultats FFF (.fff)",
     "export_fff_filtered": "Résultats FFF (.fff) — {{criteria}}",
     "export_pdf_ranking": "PDF classement",
@@ -5112,7 +5113,9 @@
     "closed_by_server": "Session fermée par le poste serveur : retour au poste seul",
     "failed": "Connexion impossible : {{message}}",
     "publish_on_server": "Publication réservée au poste serveur : publiez depuis le poste qui héberge l’épreuve",
-    "server_only": "Fonction réservée au poste serveur : à faire depuis le poste qui héberge l’épreuve"
+    "server_only": "Fonction réservée au poste serveur : à faire depuis le poste qui héberge l’épreuve",
+    "hosting_local": "Poste local : les épreuves sont enregistrées sur cet ordinateur.",
+    "hosting_remote": "Serveur distant : les épreuves sont hébergées sur {{server}} (compte {{login}})."
   },
   "apiError": {
     "bracket_exists": "Tableau déjà tiré : poules figées",

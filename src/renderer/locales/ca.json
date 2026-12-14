@@ -255,6 +255,7 @@
     "exporting": "Generant…",
     "export_csv": "CSV",
     "export_xml_ffe": "XML (FFE)",
+    "export_xml_fie": "XML (FIE)",
     "export_fff": "Resultats FFF (.fff)",
     "export_fff_filtered": "Resultats FFF (.fff) — {{criteria}}",
     "export_pdf_ranking": "PDF classificació",
@@ -5112,7 +5113,9 @@
     "closed_by_server": "Sessió tancada pel lloc servidor: tornada al lloc únic",
     "failed": "No es pot connectar: {{message}}",
     "publish_on_server": "Publicació reservada al lloc servidor: publiqueu des del lloc que allotja la competició",
-    "server_only": "Funció reservada al lloc servidor: feu-ho des del lloc que allotja la competició"
+    "server_only": "Funció reservada al lloc servidor: feu-ho des del lloc que allotja la competició",
+    "hosting_local": "Estació local: les proves es guarden en aquest ordinador.",
+    "hosting_remote": "Servidor remot: les proves estan allotjades a {{server}} (compte {{login}})."
   },
   "apiError": {
     "bracket_exists": "Quadre ja sorteig: poules bloquejades",

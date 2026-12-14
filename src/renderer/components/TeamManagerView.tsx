@@ -570,8 +570,9 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
   /** Rencontre de tableau au format du XML : case toujours posée au tableau */
   const xmlMatch = (m: TeamMatchRow) => ({ ...m, round: m.round ?? 0, position: m.position ?? 0 });
 
-  // Résultats pour la fédération (#1949) : classement final, noms d'équipe et licences conservés
-  const handleExportFederal = async (kind: 'fff' | 'xml') => {
+  // Résultats pour la fédération (#1949) : classement final, noms d'équipe et licences conservés ;
+  // XML au profil ffe ou fie (docs/adr/0076)
+  const handleExportFederal = async (kind: 'fff' | 'xml' | 'xml-fie') => {
     try {
       const [fff, xml] = await Promise.all([
         import('../../shared/utils/fencerExport'),
@@ -597,22 +598,31 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
           : new Blob(
               [
                 // Phases : tableau, petite finale et tableaux de classement (docs/adr/0046)
-                xml.exportTeamResultsXMLFFE(competition, results, competition.referees ?? [], {
-                  placement: tableauPlacement,
-                  seeds: tableauSeeds,
-                  matches: tableauMatches.map(xmlMatch),
-                  classificationTables: classificationTables.map(c => ({
-                    ...c,
-                    matches: c.matches.map(xmlMatch),
-                  })),
-                }),
+                xml.exportTeamResultsXMLFFE(
+                  competition,
+                  results,
+                  competition.referees ?? [],
+                  {
+                    placement: tableauPlacement,
+                    seeds: tableauSeeds,
+                    matches: tableauMatches.map(xmlMatch),
+                    classificationTables: classificationTables.map(c => ({
+                      ...c,
+                      matches: c.matches.map(xmlMatch),
+                    })),
+                  },
+                  { profile: kind === 'xml-fie' ? 'fie' : 'ffe' }
+                ),
               ],
               { type: 'application/xml' }
             );
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = exportFileName([fileLabel.results(), competition.title], kind);
+      a.download =
+        kind === 'xml-fie'
+          ? exportFileName([fileLabel.results(), competition.title, 'FIE'], 'xml')
+          : exportFileName([fileLabel.results(), competition.title], kind);
       a.click();
       URL.revokeObjectURL(url);
     } catch (e) {
@@ -1265,6 +1275,12 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
                     onClick={() => void handleExportFederal('xml')}
                   >
                     {t('results.export_xml_ffe')}
+                  </Button>
+                  <Button
+                    className="team-manager-export-btn"
+                    onClick={() => void handleExportFederal('xml-fie')}
+                  >
+                    {t('results.export_xml_fie')}
                   </Button>
                   <Button
                     className="team-manager-export-btn"
