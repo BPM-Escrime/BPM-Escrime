@@ -268,8 +268,9 @@ describe('DayRoomView', () => {
     const row = screen.getByRole('button', { name: 'Épée senior H' }).closest('tr') as HTMLElement;
     const cells = row.querySelectorAll('td');
     const p = timeline.plan.events[0];
-    expect(cells[1].textContent).toMatch(new RegExp(`${hm(p.start!)}–${hm(p.poolsEnd!)}`));
-    expect(cells[2].textContent).toMatch(new RegExp(`${hm(p.tableauStart!)}–${hm(p.end!)}`));
+    // Heures estimées : « ≈ HH:MM » (ADR-0078 §7)
+    expect(cells[1].textContent).toMatch(new RegExp(`^≈ ${hm(p.start!)}–${hm(p.poolsEnd!)}`));
+    expect(cells[2].textContent).toMatch(new RegExp(`^≈ ${hm(p.tableauStart!)}–${hm(p.end!)}`));
     expect(cells[3].textContent).toMatch(new RegExp(`≈ ${hm(p.finalAt!)}`));
     // Fin estimée : la même que la vue simple (une seule estimation, ADR-0069 §2)
     expect(cells[4].textContent).toMatch(
@@ -307,6 +308,8 @@ describe('DayRoomView', () => {
     expect(
       await within(gantt as unknown as HTMLElement).findByText(/dayRoom.plan_strip \{"n":3\}/)
     ).toBeTruthy();
+    // Info-bulle d'un bloc : début estimé « ≈ HH:MM » (ADR-0078 §7)
+    expect(gantt.querySelector('.day-plan-block title')?.textContent).toContain('"from":"≈ ');
     // Tour de tableau sur deux pistes : un rectangle par piste ; la poule commencée est figée
     expect(gantt.querySelectorAll('.day-plan-block')).toHaveLength(3);
     expect(gantt.querySelectorAll('.day-plan-block--fixed')).toHaveLength(1);

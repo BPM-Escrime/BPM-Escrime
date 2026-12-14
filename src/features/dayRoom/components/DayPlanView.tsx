@@ -224,7 +224,8 @@ export const DayPlanView: React.FC<DayPlanViewProps> = ({
     t('dayRoom.plan_block_title', {
       title: titleOf.get(b.competitionId) ?? '',
       block: blockName(b.kind, b.index),
-      from: hhmm(b.start),
+      // Heure estimée « ≈ HH:MM » (ADR-0078 §7)
+      from: `≈ ${hhmm(b.start)}`,
       to: hhmm(b.end),
       matches: b.matches,
     }) +
@@ -531,14 +532,14 @@ export const DayPlanView: React.FC<DayPlanViewProps> = ({
                 </button>
               </td>
               <td>
-                {e.poolsEnd ? `${hhmm(e.start)}–${hhmm(e.poolsEnd)}` : '—'}
+                {e.poolsEnd ? `≈ ${hhmm(e.start)}–${hhmm(e.poolsEnd)}` : '—'}
                 {(roundLate.get(`${e.competitionId}:pool`) ?? 0) !== 0 && (
                   <span className="day-plan-announced-end">
                     {gapOf(roundLate.get(`${e.competitionId}:pool`) ?? null)}
                   </span>
                 )}
               </td>
-              <td>{e.tableauStart ? `${hhmm(e.tableauStart)}–${hhmm(e.end)}` : '—'}</td>
+              <td>{e.tableauStart ? `≈ ${hhmm(e.tableauStart)}–${hhmm(e.end)}` : '—'}</td>
               <td>{e.finalAt ? `≈ ${hhmm(e.finalAt)}` : '—'}</td>
               <td>
                 <span>≈ {hhmm(e.end)}</span>

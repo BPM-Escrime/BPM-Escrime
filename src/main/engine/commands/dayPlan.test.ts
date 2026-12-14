@@ -10,7 +10,8 @@ import { Category, FencerStatus, Gender, MatchStatus, Weapon } from '../../../sh
 import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
 import { CommandError, type CommandContext } from './context';
 import { invoke as invokeRaw } from '../api/engine';
-import type { OperationName, Output } from '../../../shared/api/contract';
+import { contract, type OperationName, type Output } from '../../../shared/api/contract';
+import { assignMatches } from './assignments';
 import { getDayTimeline, getMatchSchedule } from './dayTimeline';
 import { readSession } from './sessionView';
 import { sessionPools, writeSession } from './sport';
@@ -384,6 +385,62 @@ d('plan publié (docs/adr/0078)', () => {
     expect(t.publishedVersion).toBe(1);
     expect(t.plan.blocks.find(b => b.id === pool1)?.pinned).toBe(true);
     expect(snapshot()).toEqual(before);
+  });
+
+  it('poste local : auteur null ; version demandée, sinon la dernière ; null sans version', async () => {
+    const { day } = setup();
+    expect(await invoke(ctx, 'getPublishedDayPlan', { dayId: day.id })).toBeNull();
+    ctx = { db, emitChange: () => {} };
+    await publish(day.id, 0);
+    vi.setSystemTime(H7 + MIN);
+    await publish(day.id, 1);
+    const v1 = await invoke(ctx, 'getPublishedDayPlan', { dayId: day.id, version: 1 });
+    const last = await invoke(ctx, 'getPublishedDayPlan', { dayId: day.id });
+    expect(v1).toMatchObject({ version: 1, publishedBy: null });
+    expect(last).toMatchObject({ version: 2, publishedAt: new Date(H7 + MIN).toISOString() });
+    expect(await invoke(ctx, 'getPublishedDayPlan', { dayId: day.id, version: 9 })).toBeNull();
+  });
+
+  it('le serveur détient le plan : cinq opérations du poste (station:admin), jamais relayées', () => {
+    for (const op of [
+      'getPublishedDayPlan',
+      'listDayPlanVersions',
+      'pinDayPlanBlock',
+      'unpinDayPlanBlock',
+      'publishDayPlan',
+    ] as const)
+      expect((contract[op] as { permission?: string }).permission, op).toBe('station:admin');
+  });
+
+  it('bloc disparu : son épingle est effacée à la publication suivante', async () => {
+    const { day, comp } = setup();
+    const pool2 = `${comp.id}:pool:2`;
+    const start = new Date(H9).toISOString();
+    await invoke(ctx, 'pinDayPlanBlock', { dayId: day.id, blockId: pool2, strips: [3], start });
+    // Les poules sont refaites en une seule : la poule 2 disparaît
+    const session = readSession(ctx, comp.id);
+    const [first] = sessionPools(session);
+    writeSession(ctx, comp.id, { ...session, pools: [first] } as never);
+    await publish(day.id, 0, true);
+    expect(db.dayPlans.listPins(day.id)).toEqual([]);
+  });
+
+  it('poule commencée : garde ses pistes, celles de la version précédente ne lui sont pas redonnées', async () => {
+    const { day, comp, pool1 } = setup();
+    await publish(day.id, 0);
+    const announced = db.dayPlans.getVersion(day.id)!.blocks.find(b => b.id === pool1)!;
+    // Piste changée à l'écran, puis un match saisi : la poule est commencée sur la piste 3
+    const other = announced.strips[0] === 3 ? 4 : 3;
+    assignMatches(ctx, { competitionId: comp.id, pools: [{ poolId: 'p1', strips: [other] }] });
+    const session = readSession(ctx, comp.id);
+    const pools = sessionPools(session);
+    Object.assign(pools[0].matches[0], { status: MatchStatus.FINISHED, scoreA: 5, scoreB: 2 });
+    writeSession(ctx, comp.id, { ...session, pools } as never);
+    vi.setSystemTime(H9 + 20 * MIN);
+    await publish(day.id, 1, true);
+    expect(poolStrips(comp.id)).toEqual([other]);
+    // Heure annoncée gardée (bloc commencé)
+    expect(db.dayPlans.getVersion(day.id)!.blocks.find(b => b.id === pool1)).toEqual(announced);
   });
 
   it('journée supprimée : versions et blocs déplacés partent avec elle', async () => {
