@@ -6,7 +6,9 @@
 FROM node:22-bookworm AS build
 WORKDIR /src
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN npm ci \
+ && node node_modules/electron/install.js \
+ && test -x node_modules/electron/dist/electron
 COPY . .
 RUN npm run build
 
