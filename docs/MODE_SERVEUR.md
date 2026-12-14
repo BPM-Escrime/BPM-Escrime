@@ -29,7 +29,7 @@ Un avertissement est écrit sur la sortie standard et dans le journal tant que l
 - Changer ce mot de passe **avant** de brancher le serveur sur le réseau de la salle, ou le faire depuis la boucle locale du poste.
 - Le nouveau mot de passe suit les règles de `assertPasswordStrength` ; `admin` est refusé.
 - Le compte n'est recréé que si le poste n'a aucun compte (fichier absent ou vide). Un `admin` supprimé n'est jamais recréé tant qu'un autre compte existe.
-- Hors `--server`, ce compte n'est jamais créé et le rôle `admin` n'est pas visible dans la liste des comptes du poste de bureau.
+- Hors `--server`, ce compte n'est jamais créé.
 
 ## Ce qui est servi
 

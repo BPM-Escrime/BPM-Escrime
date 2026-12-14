@@ -3,7 +3,7 @@
 - **Statut** : Acceptée (PR #2594 mergée le 2026-12-08) ; principe validé par le mainteneur le 2026-12-08 (réponses aux questions de
   #2578, amendement et non remplacement de l'ADR-0022) ; acceptée au merge de sa PR (revue du
   mainteneur, sans auto-merge). Amendements sur place des ADR 0008, 0020, 0021, 0022, 0023, 0026,
-  0029, 0030, 0035, 0051, 0054 et 0059 écrits dans la même PR ; chacun prend effet avec le lot de cette ADR qui le livre. Amendée par ADR-0075 le 2026-12-14 (mot de passe `admin` généré à l'installation sur l'image Raspberry Pi, choix A validé par le mainteneur) ; les phrases contredites sont réécrites à leur place, marquées « Amendé le 2026-12-14 »
+  0029, 0030, 0035, 0051, 0054 et 0059 écrits dans la même PR ; chacun prend effet avec le lot de cette ADR qui le livre. Amendée le 2026-12-14 : sans écran sous Linux (`--ozone-platform=headless` à la place de `xvfb-run`) et portée de l'E2E du lot 6 (connexion, changement forcé, arrivée), phrases marquées « Amendé le 2026-12-14 ». Amendée par ADR-0075 le 2026-12-14 (mot de passe `admin` généré à l'installation sur l'image Raspberry Pi, choix A validé par le mainteneur) ; les phrases contredites sont réécrites à leur place, marquées « Amendé le 2026-12-14 »
 - **Date** : 2026-12-08
 - **Tickets** : #2578, #2457 (empaquetage), épique #1978
 - **Amende** : ADR-0008, 0020, 0021, 0022, 0023, 0026, 0029, 0030, 0035, 0051, 0054 et 0059 ; liste des phrases dans
@@ -59,7 +59,7 @@ Réponses du mainteneur (2026-12-08, questions de #2578) :
 - Port pris : le port libre suivant, comme aujourd'hui (`portProbe.ts`). L'adresse retenue et
   l'empreinte SHA-256 du certificat s'écrivent sur la sortie standard au démarrage.
 - Le binaire reste Electron (base `better-sqlite3-multiple-ciphers` reconstruite pour Electron,
-  fenêtre cachée du rendu PDF). Sans écran sous Linux : `xvfb-run`, comme l'image Docker de #2457.
+  fenêtre cachée du rendu PDF). Sans écran sous Linux : `--ozone-platform=headless` sur la ligne de commande (_Amendé le 2026-12-14 : remplace « Sans écran sous Linux : `xvfb-run`, comme l'image Docker de #2457. » ; le rendu PDF cachée sans GPU a été vérifié avec cette option, sans `xvfb-run`)._
 - Sans `--server`, rien ne change : poste de bureau, `--headless` et mode Client-Serveur restent
   ceux de l'ADR-0029.
 
@@ -151,8 +151,8 @@ Lots, une PR chacun, en draft sans auto-merge (épique #1978) :
 4. Test du contrôle d'origine du handshake (cookie valide, autre origine : refusé). Le cookie et
    sa lecture existent déjà.
 5. Entrée `web`, page `/login`, fichiers statiques, CSP, plafond de `check:bundle-size`.
-6. E2E Playwright : parcours complet dans le navigateur contre `--server` (connexion `admin` /
-   `admin`, changement forcé, création d'épreuve, poules, tableau, résultats). Doc :
+6. E2E Playwright : parcours dans le navigateur contre `--server` (connexion `admin` /
+   `admin`, changement forcé, arrivée sur l'application) _(Amendé le 2026-12-14 : remplace « parcours complet […] création d'épreuve, poules, tableau, résultats » ; le parcours d'épreuve (création, poules, tableau, résultats) fera l'objet d'un lot séparé)._ Doc :
    `docs/MODE_SERVEUR.md`, `docs/SECURITE_SAISIE_DISTANTE.md`, `CLAUDE.md` (commandes).
 7. Empaquetage Docker et systemd : #2457, sur `--server`.
 
