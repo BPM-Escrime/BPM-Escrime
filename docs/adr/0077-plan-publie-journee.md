@@ -2,9 +2,10 @@
 
 - **Statut** : Proposée. Principes validés par le mainteneur le 2026-12-14 (réponses 1 à 4 avant
   l'ADR, 5 à 10 à sa relecture) ; acceptée au merge de la PR de l'ADR (revue du mainteneur).
-  Amendement de l'[ADR-0067](0067-onglet-salle-etat-temporel-journee.md) §4 (statuts `late` et
-  `on_time`) validé par le mainteneur le 2026-12-14 ; écrit sur place dans la PR du lot 1, avec
-  le code et les tests qui le prouvent (ADR-0001 : seule une ADR proposée se passe de preuve)
+  Amendements annoncés (§9), écrits sur place dans la PR du lot 1 avec le code et les tests :
+  [ADR-0067](0067-onglet-salle-etat-temporel-journee.md) §4 (statuts `late` et `on_time`),
+  validé par le mainteneur le 2026-12-14 ; ADR-0067 §2 et [ADR-0069](0069-vue-plan-salle-journee.md)
+  §2 (champs et alerte de `getDayTimeline`), validés avec cette ADR
 - **Date** : 2026-12-14
 - **Tickets** : #2702 ; s'appuie sur l'[ADR-0067](0067-onglet-salle-etat-temporel-journee.md)
   (onglet Salle, planificateur recalé, orange réservé), l'[ADR-0068](0068-indisponibilites-datees-journee.md)
@@ -117,7 +118,7 @@ opérations de la journée (`getDayTimeline`, `addDayUnavailability`), pas de jo
   avant les autres blocs à venir, à cette heure si ses pistes sont libres, sinon dès qu'elles le
   sont (bloc commencé, fenêtre fermée, autre épingle, repos de l'épreuve, jamais avant
   maintenant). Le déplacement n'échoue jamais ; s'il est décalé, alerte `pin_shifted` du plan
-  (heure demandée, heure obtenue, cause), montrée à l'écran et rendue à l'agent. Les autres blocs à venir se
+  (heure demandée, heure obtenue, cause, §9), montrée à l'écran et rendue à l'agent. Les autres blocs à venir se
   replacent autour.
 - Un bloc commencé ne se déplace jamais : son épingle est ignorée, puis effacée à la publication
   suivante. Une épingle dont le bloc n'existe plus (poules retirées) est ignorée de même.
@@ -164,16 +165,13 @@ opérations de la journée (`getDayTimeline`, `addDayUnavailability`), pas de jo
 - `getDayTimeline` gagne, sans rien retirer : `publishedVersion` (numéro ou null) ; par épreuve,
   `announcedEnd` et `lateMinutes` ; par bloc du plan, `pinned`, `announcedStart`,
   `announcedEnd`, `lateMinutes` ; alerte `pin_shifted`. Même appel du planificateur, même
-  permission, même outil MCP `get_day_timeline` en lecture.
+  permission, même outil MCP `get_day_timeline` en lecture. Amendements de l'ADR-0067 §2 et de
+  l'ADR-0069 §2 (§9).
 - `status` produit enfin `late` (orange, réservé par l'ADR-0067 §4) : fin estimée − fin annoncée
   ≥ seuil. Le rouge (`blocked`) passe avant l'orange. Une épreuve d'un plan publié dans le seuil
   passe en `on_time` (« À l'heure »), en **bleu** : une couleur d'information, pas le vert, que
   l'ADR-0067 §4 exclut par défaut. Sans plan publié, rien ne change (`unscheduled`, gris).
-  _Amendement de l'ADR-0067 §4 (réponse 8), écrit avec le lot 1 : la phrase « `late` (orange,
-  fin estimée − fin annoncée ≥ seuil) est réservé au plan publié (#2702) : non produit ici. »
-  devient « Avec un plan publié (ADR-0077) : `late` (orange, fin estimée − fin annoncée ≥
-  `dayLateMinutes`, réglage du poste, défaut 15 min) ; `on_time` (bleu, « À l'heure » : écart
-  sous le seuil). Le rouge passe avant l'orange ; sans plan publié, `unscheduled`. »_
+  Amendement de l'ADR-0067 §4 (réponse 8, §9).
 - Seuil : réglage du poste `dayLateMinutes` (entier 1–120, défaut 15) dans `app_settings`, à côté
   de `dayBlockedMinutes`. Il sert l'orange et le bandeau « Publier » : écart d'au moins un bloc à
   venir ≥ seuil, ou bloc estimé non publié.
@@ -195,11 +193,34 @@ opérations de la journée (`getDayTimeline`, `addDayUnavailability`), pas de jo
   sert par ses routes publiques (`publicDto` : identifiants, numéros, pistes, heures).
 - Sans version publiée, rien n'est affiché, comme aujourd'hui.
 
+### 9. Amendements annoncés, écrits avec le lot 1
+
+Les ADR-0067 et 0069 sont acceptées : leurs phrases changées s'écrivent sur place dans la PR du
+lot 1, avec le code et les tests qui les prouvent ([ADR-0001](0001-processus-adr.md) : seule une
+ADR proposée se passe de preuve). Textes validés avec cette ADR :
+
+- **ADR-0067 §2** (sortie de `getDayTimeline`) : « `{ day: { id, name, date }, now, blockedAlert,
+blockedMinutes, competitions[] }` » devient « `{ day: { id, name, date }, now, blockedAlert,
+blockedMinutes, publishedVersion, competitions[] }` » ; « `estimatedEnd` (horodatage ISO ou
+  null), `status`, `blocks[]` » devient « `estimatedEnd` (horodatage ISO ou null),
+  `announcedEnd` (ISO ou null) et `lateMinutes` (entier ou null) du plan publié (ADR-0077),
+  `status`, `blocks[]` ».
+- **ADR-0067 §4** (réponse 8) : « `late` (orange, fin estimée − fin annoncée ≥ seuil) est réservé
+  au plan publié (#2702) : non produit ici. » devient « Avec un plan publié (ADR-0077) : `late`
+  (orange, fin estimée − fin annoncée ≥ `dayLateMinutes`, réglage du poste, défaut 15 min) ;
+  `on_time` (bleu, « À l'heure » : écart sous le seuil). Le rouge passe avant l'orange ; sans
+  plan publié, `unscheduled`. »
+- **ADR-0069 §2** (champ `plan`) : « `blocks[]` : `{ id, competitionId, kind, index, matches,
+strips[], start, end, fixed }` » gagne `pinned` (booléen), `announcedStart`, `announcedEnd`
+  (ISO ou null) et `lateMinutes` (entier ou null) ; `alerts[]` gagne `{ type: 'pin_shifted',
+competitionId, blockId, requested, start, cause }`, `cause` parmi `strip_busy`,
+  `strip_closed`, `rest`, `past` (§4).
+
 ## Conséquences
 
 - Migration 60, un dépôt (`dayPlanRepo`), cinq opérations, trois codes d'erreur
   (`npm run docs:mcp`, `docs/API_CONTRACT.md`), cinq outils MCP dont trois en écriture, un
-  réglage du poste ; amendement de l'ADR-0067 §4.
+  réglage du poste ; amendements de l'ADR-0067 §2 et §4 et de l'ADR-0069 §2, au lot 1 (§9).
 - Domaine : `PlannerInput.pinned` et l'alerte `pin_shifted` (`dayPlanner.ts`) ; règles du plan
   publié dans `shared/domain/dayPlan` (retard, blocs déplacés, version suivante, heures gardées
   des blocs commencés), heure injectée.
