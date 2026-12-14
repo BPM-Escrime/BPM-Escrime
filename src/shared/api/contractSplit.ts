@@ -60,7 +60,7 @@ export const splitOperations = {
       /** Révision du journal de l'épreuve d'origine */
       revision: z.number().int().optional(),
     }),
-    permissions: ['competition:create'],
+    permissions: ['competition:rename'],
     mcp: { name: 'split_off_group', title: 'Extraire un groupe en épreuve séparée' },
   }),
 
@@ -119,7 +119,7 @@ export const splitOperations = {
       ),
       revision: Revision,
     }),
-    permissions: ['competition:create'],
+    permissions: ['competition:rename'],
     mcp: { name: 'split_competition', title: 'Scinder l’épreuve en compétitions filles' },
   }),
 };

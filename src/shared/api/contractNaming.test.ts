@@ -184,3 +184,30 @@ describe('droits du contrat (ADR-0054)', () => {
     expect(STATION_PERMISSIONS).toBe(STATION_RIGHTS);
   });
 });
+
+describe('répartition des commandes de structure (ADR-0029)', () => {
+  it('barrage en tableau:generate, remise à l’échelle du classement en ranking:adjust', () => {
+    expect(operationPermissions(contract.generateBarrage as never)).toEqual(['tableau:generate']);
+    expect(operationPermissions(contract.rebuildCompetitionState as never)).toEqual([
+      'ranking:adjust',
+    ]);
+  });
+
+  it('toute commande de structure déclare seulement des permissions de structure', () => {
+    const STRUCTURE_SET = [
+      'pools:draw',
+      'pools:edit_order',
+      'pools:close',
+      'tableau:generate',
+      'tableau:edit_seeding',
+      'tableau:close_round',
+      'tableau:clear',
+      'ranking:adjust',
+    ];
+    const bad = ops
+      .filter(([n]) => LEGACY_RIGHTS[n] === 'structure:write')
+      .filter(([, d]) => !operationPermissions(d as never).every(p => STRUCTURE_SET.includes(p)))
+      .map(([n]) => n);
+    expect(bad).toEqual([]);
+  });
+});

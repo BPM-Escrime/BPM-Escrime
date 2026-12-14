@@ -121,7 +121,7 @@ describe('permissions effectives d’un compte (ADR-0054 § 2 et § 3)', () => {
 });
 
 describe('retrait explicite et groupe OU (ADR-0054 § 4 et § 5)', () => {
-  it('un retrait sur une permission du groupe n’est pas contourné par une autre du groupe', () => {
+  it('un retrait porte sur une permission : une autre permission du groupe reste accordée (ADR-0054 § 4)', () => {
     const acc: EffectiveAccount = {
       id: 'a',
       grants: [

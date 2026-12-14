@@ -170,7 +170,7 @@ const poolRanking = (id: string) => session(id).overallRanking as PoolRanking[];
 d('splitCompetition après un tour de poules (docs/adr/0039)', () => {
   it('outil MCP split_competition, droit competition:write', () => {
     expect(CONTRACT_MCP_TOOLS.write.some(t => t.name === 'split_competition')).toBe(true);
-    expect(operationPermissions(contract.splitCompetition)).toEqual(['competition:create']);
+    expect(operationPermissions(contract.splitCompetition)).toEqual(['competition:rename']);
   });
 
   it('qualification du tour appliquée : les non-qualifiés restent classés dans l’origine', async () => {
