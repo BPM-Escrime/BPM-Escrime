@@ -61,7 +61,7 @@ describe('nextPublishedBlocks', () => {
       prev,
       H9 + 30 * MIN
     );
-    expect(next.find(b => b.id === 'e:pool:1')).toEqual(prev[0]);
+    expect(next.find(b => b.id === 'e:pool:1')).toEqual({ ...prev[0], strips: [2] });
     expect(next.find(b => b.id === 'e:pool:2')?.start).toBe(iso(H9 + 5 * MIN));
   });
 
@@ -99,6 +99,21 @@ describe('nextPublishedBlocks', () => {
     );
     expect(r.get('e:pool:1')).toBe(H9 + 4 * MIN);
     expect(r.has('e:pool:2')).toBe(false);
+  });
+
+  it('bloc commencé publié : heure annoncée gardée, pistes réelles (feuille = convocation)', () => {
+    const prev = [published('e:pool:1', H9, [1]), published('e:T8', H9 + 90 * MIN)];
+    const next = nextPublishedBlocks(
+      [
+        draft('e:pool:1', H9 + 10 * MIN, { fixed: true, strips: [3] }),
+        draft('e:T8', H9 + 100 * MIN, { fixed: true, strips: [] }),
+      ],
+      prev,
+      H9 + 100 * MIN
+    );
+    expect(next.find(b => b.id === 'e:pool:1')).toEqual({ ...prev[0], strips: [3] });
+    // Tour commencé sans piste connue : pistes annoncées gardées
+    expect(next.find(b => b.id === 'e:T8')).toEqual(prev[1]);
   });
 
   it('bloc passé absent du brouillon : gardé ; bloc à venir disparu : retiré', () => {
@@ -139,6 +154,10 @@ describe('retard et bandeau', () => {
   it('bloc à venir : sur le début ; commencé : sur la fin ; non publié : null', () => {
     const a = published('e:pool:1', H9);
     expect(blockLateMinutes({ start: H9 + 17 * MIN, end: 0, fixed: false }, a)).toBe(17);
+    // Tronqué, jamais arrondi : 14 min 30 s reste sous un seuil de 15 (ADR-0079 §7)
+    expect(blockLateMinutes({ start: H9 + 14.5 * MIN, end: 0, fixed: false }, a)).toBe(14);
+    expect(blockLateMinutes({ start: H9 - 14.5 * MIN, end: 0, fixed: false }, a)).toBe(-14);
+    expect(eventLateMinutes(H9 + 74.5 * MIN, iso(H9 + 60 * MIN))).toBe(14);
     expect(blockLateMinutes({ start: 0, end: H9 + 50 * MIN, fixed: true }, a)).toBe(-10);
     expect(blockLateMinutes({ start: H9, end: H9, fixed: false }, undefined)).toBeNull();
   });

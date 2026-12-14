@@ -12,6 +12,7 @@ import { CommandError, type CommandContext } from './context';
 import { invoke as invokeRaw } from '../api/engine';
 import { contract, type OperationName, type Output } from '../../../shared/api/contract';
 import { assignMatches } from './assignments';
+import { wsAccountRefusal } from '../api/wsAdapter';
 import { getDayTimeline, getMatchSchedule } from './dayTimeline';
 import { readSession } from './sessionView';
 import { sessionPools, writeSession } from './sport';
@@ -425,7 +426,7 @@ d('plan publié (docs/adr/0079)', () => {
     expect(db.dayPlans.listPins(day.id)).toEqual([]);
   });
 
-  it('poule commencée : garde ses pistes, celles de la version précédente ne lui sont pas redonnées', async () => {
+  it('poule commencée : garde ses pistes ; la convocation suit la feuille, heure annoncée gardée', async () => {
     const { day, comp, pool1 } = setup();
     await publish(day.id, 0);
     const announced = db.dayPlans.getVersion(day.id)!.blocks.find(b => b.id === pool1)!;
@@ -439,8 +440,21 @@ d('plan publié (docs/adr/0079)', () => {
     vi.setSystemTime(H9 + 20 * MIN);
     await publish(day.id, 1, true);
     expect(poolStrips(comp.id)).toEqual([other]);
-    // Heure annoncée gardée (bloc commencé)
-    expect(db.dayPlans.getVersion(day.id)!.blocks.find(b => b.id === pool1)).toEqual(announced);
+    // Heure annoncée gardée (bloc commencé) ; pistes publiées = celles de la feuille (ADR-0079 §5)
+    expect(db.dayPlans.getVersion(day.id)!.blocks.find(b => b.id === pool1)).toEqual({
+      ...announced,
+      strips: [other],
+    });
+  });
+
+  it('aux mêmes conditions que la commande de l’épreuve : publier et déplacer seulement depuis le poste serveur (bail, #2456)', () => {
+    // Un compte du multi-poste, même admin, ne publie ni ne déplace : seul le poste serveur, qui
+    // détient tous les baux, donne les pistes par assignMatches (docs/adr/0029)
+    const admin = { id: 'x', role: 'admin', competitionIds: [] } as const;
+    for (const op of ['publishDayPlan', 'pinDayPlanBlock', 'unpinDayPlanBlock'] as const)
+      expect(wsAccountRefusal(op, { dayId: 'd1' }, admin as never, 's1')?.code).toBe(
+        'permission_denied'
+      );
   });
 
   it('journée supprimée : versions et blocs déplacés partent avec elle', async () => {

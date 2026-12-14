@@ -71,7 +71,10 @@ export function nextPublishedBlocks(
   const prev = new Map((previous ?? []).map(b => [b.id, b]));
   const out: PublishedDayPlanBlock[] = draft.map(b => {
     const before = prev.get(b.id);
-    if (b.fixed && before) return { ...before };
+    // Bloc commencé : heure annoncée gardée ; pistes réelles (feuille = convocation, §5), sauf
+    // tour commencé sans piste connue
+    if (b.fixed && before)
+      return { ...before, strips: b.strips.length > 0 ? [...b.strips] : [...before.strips] };
     const real = b.fixed ? startedAt.get(b.id) : undefined;
     return {
       id: b.id,
@@ -144,7 +147,8 @@ export function dayPlanMoves(
   );
 }
 
-const minutes = (diff: number): number => Math.round(diff / MIN);
+/** Minutes entières, tronquées vers zéro : 14 min 30 s reste sous un seuil de 15 (§7) */
+const minutes = (diff: number): number => Math.trunc(diff / MIN) || 0;
 
 /**
  * Retard d'un bloc (ADR-0079 §1), en minutes : sur le début pour un bloc à venir, sur la fin
