@@ -181,6 +181,8 @@ const stationServer = createStationServer({
   reserve: usedPorts,
   // --server (ADR-0060) : serveur du poste allumé pour cette exécution, réglages non écrits
   runOverride: serverRunOverride(cli),
+  // Port du poste créé plus bas (lu à l'appel, pas à la création)
+  stationPort: () => stationServices.port,
 });
 // Fermeture du poste serveur avec des postes clients connectés : confirmation (#2483)
 const closeGuard = createCloseGuard({
