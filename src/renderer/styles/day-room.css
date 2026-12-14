@@ -59,6 +59,17 @@
   box-shadow: inset 4px 0 0 #b91c1c;
 }
 
+.day-room-row--late td:first-child {
+  box-shadow: inset 4px 0 0 #b45309;
+}
+
+.day-room-end-announced,
+.day-plan-announced-end {
+  display: block;
+  color: var(--color-text-light);
+  font-size: var(--fs-sm);
+}
+
 .day-room-open {
   display: block;
   padding: 0;
@@ -97,6 +108,14 @@
 
 .day-room-status--blocked {
   color: #b91c1c;
+}
+
+.day-room-status--late {
+  color: #b45309;
+}
+
+.day-room-status--on-time {
+  color: #1d4ed8;
 }
 
 .day-room-status--unscheduled,
@@ -277,4 +296,116 @@
 .day-plan-c7 {
   fill: #fb923c;
   background: #fb923c;
+}
+
+/* Plan publié (#2702, docs/adr/0077) : publication, déplacement des blocs, position annoncée */
+.day-plan-publish {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.day-plan-version {
+  font-weight: 600;
+}
+
+.day-plan-suggest,
+.day-plan-notice {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 4px solid #b45309;
+  background: var(--color-surface-2);
+  font-size: var(--fs-sm);
+}
+
+.day-plan-notice--info {
+  border-left-color: #1d4ed8;
+}
+
+.day-plan-notice--error {
+  border-left-color: #b91c1c;
+}
+
+.day-plan-block--movable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.day-plan-gantt--dragging .day-plan-block--movable {
+  cursor: grabbing;
+}
+
+.day-plan-block--dragged {
+  opacity: 0.25;
+}
+
+.day-plan-block--pinned {
+  stroke-width: 1.5;
+}
+
+.day-plan-ghost {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.day-plan-announced {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 1;
+  stroke-dasharray: 4 2;
+  pointer-events: none;
+}
+
+.day-plan-pin {
+  color: var(--color-text);
+  pointer-events: none;
+}
+
+.day-plan-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: 0.5rem;
+  padding: 0 0.375rem;
+  border: 1px solid currentcolor;
+  border-radius: 999px;
+  font-size: var(--fs-sm);
+  color: var(--color-text-light);
+}
+
+.day-plan-row--selected td {
+  background: var(--color-surface-2);
+}
+
+.day-plan-actions {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.day-plan-move fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  padding: 0.75rem;
+}
+
+.day-plan-strip-input {
+  width: 5rem;
+}
+
+.day-plan-move-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.day-plan-history summary {
+  cursor: pointer;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--color-text-light);
 }

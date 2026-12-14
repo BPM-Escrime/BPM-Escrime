@@ -9,7 +9,8 @@ import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
 import { Category, FencerStatus, Gender, MatchStatus, Weapon } from '../../../shared/types';
 import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
 import type { CommandContext } from './context';
-import { invoke } from '../api/engine';
+import { invoke as invokeRaw } from '../api/engine';
+import type { OperationName, Output } from '../../../shared/api/contract';
 import { getDayTimeline } from './dayTimeline';
 import { readSession } from './sessionView';
 import { sessionPools, writeSession } from './sport';
@@ -25,6 +26,10 @@ const H9 = new Date(2026, 11, 12, 9, 0).getTime();
 
 let db: DatabaseManager;
 let ctx: CommandContext;
+
+/** Appel du contrat, sortie typée par l'opération */
+const invoke = <N extends OperationName>(c: CommandContext, name: N, input: unknown) =>
+  invokeRaw(c, name, input) as Promise<Output<N>>;
 
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['Date'] });

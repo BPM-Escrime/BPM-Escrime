@@ -4,7 +4,7 @@
  * comme l'avancement de l'accueil (docs/adr/0062).
  * Licensed under GPL-3.0
  */
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { DayTimeline } from '../../../shared/types/eventDay';
 import { useStationApi } from '../../../renderer/api/stationApi';
 
@@ -15,11 +15,18 @@ export interface DayTimelineState {
   timeline: DayTimeline | null;
   /** Journée introuvable ou lecture refusée */
   error: boolean;
+  /** Relit aussitôt (après un déplacement ou une publication, docs/adr/0077) */
+  reload: () => Promise<void>;
 }
 
 export function useDayTimeline(dayId: string): DayTimelineState {
   const api = useStationApi().eventDay;
-  const [state, setState] = useState<DayTimelineState>({ timeline: null, error: false });
+  const [state, setState] = useState<{ timeline: DayTimeline | null; error: boolean }>({
+    timeline: null,
+    error: false,
+  });
+  const loadRef = useRef<() => Promise<void>>(async () => {});
+  const reload = useCallback(() => loadRef.current(), []);
 
   useEffect(() => {
     let cancelled = false;
@@ -33,6 +40,7 @@ export function useDayTimeline(dayId: string): DayTimelineState {
         if (!cancelled) setState(s => ({ timeline: s.timeline, error: true }));
       }
     };
+    loadRef.current = load;
     void load();
     const timer = window.setInterval(load, DAY_TIMELINE_REFRESH_MS);
     document.addEventListener('visibilitychange', load);
@@ -45,5 +53,5 @@ export function useDayTimeline(dayId: string): DayTimelineState {
     };
   }, [api, dayId]);
 
-  return state;
+  return { ...state, reload };
 }

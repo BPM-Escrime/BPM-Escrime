@@ -1,8 +1,9 @@
 /**
  * BPM - Escrime - Paramètres → Salles : pastille rouge de l'onglet Salle (#2706, docs/adr/0067)
  * et repos entre deux tours du planificateur (#1958, docs/adr/0069 §4).
- * Réglages du poste `dayBlockedAlert`, `dayBlockedMinutes` et `dayRestMinutes`, lus par
- * getDayTimeline ; communs à tous les postes de la même base.
+ * Seuil de retard du plan publié (#2702, docs/adr/0077 §7) : orange et bandeau « Publier ».
+ * Réglages du poste `dayBlockedAlert`, `dayBlockedMinutes`, `dayRestMinutes` et `dayLateMinutes`,
+ * lus par getDayTimeline ; communs à tous les postes de la même base.
  * Licensed under GPL-3.0
  */
 
@@ -15,6 +16,7 @@ interface DayAlert {
   enabled: boolean;
   minutes: number;
   rest: number;
+  late: number;
 }
 
 export const DayAlertSettingsSection: React.FC = () => {
@@ -25,16 +27,24 @@ export const DayAlertSettingsSection: React.FC = () => {
   const [value, setValue] = useState<DayAlert | null>(null);
   const [minutesDraft, setMinutesDraft] = useState('');
   const [restDraft, setRestDraft] = useState('');
+  const [lateDraft, setLateDraft] = useState('');
 
   const apply = useCallback(
-    (s: { dayBlockedAlert?: boolean; dayBlockedMinutes: number; dayRestMinutes: number }) => {
+    (s: {
+      dayBlockedAlert?: boolean;
+      dayBlockedMinutes: number;
+      dayRestMinutes: number;
+      dayLateMinutes: number;
+    }) => {
       setValue({
         enabled: s.dayBlockedAlert !== false,
         minutes: s.dayBlockedMinutes,
         rest: s.dayRestMinutes,
+        late: s.dayLateMinutes,
       });
       setMinutesDraft(String(s.dayBlockedMinutes));
       setRestDraft(String(s.dayRestMinutes));
+      setLateDraft(String(s.dayLateMinutes));
     },
     []
   );
@@ -49,9 +59,10 @@ export const DayAlertSettingsSection: React.FC = () => {
       })
       .catch(() => {
         if (!alive) return;
-        setValue({ enabled: true, minutes: 10, rest: 10 });
+        setValue({ enabled: true, minutes: 10, rest: 10, late: 15 });
         setMinutesDraft('10');
         setRestDraft('10');
+        setLateDraft('15');
       });
     return () => {
       alive = false;
@@ -64,6 +75,7 @@ export const DayAlertSettingsSection: React.FC = () => {
     dayBlockedAlert?: boolean;
     dayBlockedMinutes?: number;
     dayRestMinutes?: number;
+    dayLateMinutes?: number;
   }) => {
     try {
       apply(await api.update(patch));
@@ -72,6 +84,7 @@ export const DayAlertSettingsSection: React.FC = () => {
       if (value) {
         setMinutesDraft(String(value.minutes));
         setRestDraft(String(value.rest));
+        setLateDraft(String(value.late));
       }
     }
   };
@@ -97,6 +110,18 @@ export const DayAlertSettingsSection: React.FC = () => {
       return;
     }
     void save({ dayRestMinutes: n });
+  };
+
+  /** Retard à partir duquel l'orange et le bandeau « Publier » apparaissent, 1 à 120 min (ADR-0077 §7) */
+  const commitLate = () => {
+    const n = Number(lateDraft);
+    if (!value || n === value.late) return;
+    if (lateDraft.trim() === '' || !Number.isInteger(n) || n < 1 || n > 120) {
+      setLateDraft(String(value.late));
+      showToast(t('settings.day_alert_error'), 'error');
+      return;
+    }
+    void save({ dayLateMinutes: n });
   };
 
   return (
@@ -145,6 +170,23 @@ export const DayAlertSettingsSection: React.FC = () => {
         />
       </label>
       <p className="day-alert-hint">{t('settings.day_rest_hint')}</p>
+      <label className="u-row">
+        <span>{t('settings.day_late_minutes')}</span>
+        <input
+          type="number"
+          className="form-input day-alert-minutes"
+          min={1}
+          max={120}
+          value={lateDraft}
+          disabled={value === null}
+          onChange={e => setLateDraft(e.target.value)}
+          onBlur={commitLate}
+          onKeyDown={e => {
+            if (e.key === 'Enter') commitLate();
+          }}
+        />
+      </label>
+      <p className="day-alert-hint">{t('settings.day_late_hint')}</p>
     </div>
   );
 };
