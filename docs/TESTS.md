@@ -120,7 +120,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 33 | 325 |
-| `src/main/` | 229 | 2162 |
+| `src/main/` | 230 | 2163 |
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 63 | 340 |
 | `src/renderer/components/` | 201 | 1319 |
@@ -139,9 +139,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **922** | **7825** |
+| **Total** | **923** | **7826** |
 
-Unitaires : 893 fichiers, 7755 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 894 fichiers, 7756 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -6564,6 +6564,14 @@ Unitaires : 893 fichiers, 7755 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/secretVault.test.ts</code> — 1 test</summary>
+
+- **writeSecretFile**
+  - deux écritures simultanées du même fichier réussissent et laissent un contenu complet
+
+</details>
+
+<details>
 <summary><code>src/main/splash.test.ts</code> — 6 tests</summary>
 
 - **splash : langue mémorisée (#1341)**
@@ -10990,7 +10998,7 @@ Unitaires : 893 fichiers, 7755 tests. E2E : 29 fichiers, 70 tests (comptage stat
 <summary><code>e2e/station-server.spec.ts</code> — 2 tests</summary>
 
 - --server : compte initial, changement forcé, arrivée sur l’application
-- rendu PDF : fenêtre cachée, GPU coupé, backend headless (ADR-0060)
+- rendu PDF réel : export\_results depuis le serveur --server (ADR-0060, chemin printToPDF)
 
 </details>
 
