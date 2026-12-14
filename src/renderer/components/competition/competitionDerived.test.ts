@@ -16,9 +16,9 @@ import {
   applyOperationsV2,
   branchPhases,
 } from '../../../shared/domain/formula/formulaV2Operations';
-import { rankingNextRoundAction, rankingTableauNavAction } from './competitionDerived';
+import { rankingNextRoundAction, rankingNavAction } from './competitionDerived';
 
-describe('rankingTableauNavAction (#2008)', () => {
+describe('rankingNavAction (#2008)', () => {
   const t = (key: string) => key;
   const base = {
     t,
@@ -30,31 +30,50 @@ describe('rankingTableauNavAction (#2008)', () => {
     poolWinnersOnly: false,
     pools: [] as Pool[],
     onGoToTableau: () => {},
+    onGoToResults: () => {},
   };
 
   it('libellé « Voir le tableau » quand le classement est figé', () => {
-    expect(rankingTableauNavAction({ ...base, frozen: true })?.label).toBe(
-      'poolRanking.see_tableau'
-    );
+    expect(rankingNavAction({ ...base, frozen: true })?.label).toBe('poolRanking.see_tableau');
   });
 
   it('libellé « Passer au tableau » sinon', () => {
-    expect(rankingTableauNavAction(base)?.label).toBe('poolRanking.go_tableau');
+    expect(rankingNavAction(base)?.label).toBe('poolRanking.go_tableau');
   });
 
   it('déclenche le passage au tableau', () => {
     let called = false;
-    rankingTableauNavAction({ ...base, onGoToTableau: () => (called = true) })?.action();
+    rankingNavAction({ ...base, onGoToTableau: () => (called = true) })?.action();
+    expect(called).toBe(true);
+  });
+
+  it('sans élimination directe : « Voir les résultats », même en séparation par genre', () => {
+    let called = false;
+    const nav = rankingNavAction({
+      ...base,
+      hasDirectElimination: false,
+      splitByGender: true,
+      onGoToResults: () => (called = true),
+    });
+    expect(nav?.label).toBe('poolRanking.see_results');
+    nav?.action();
     expect(called).toBe(true);
   });
 
   it.each([
-    ['sans élimination directe', { hasDirectElimination: false }],
     ['tour suivant à lancer', { hasNextRound: true }],
+    [
+      'tour suivant à lancer, sans élimination directe',
+      { hasNextRound: true, hasDirectElimination: false },
+    ],
     ['tour passé consulté', { viewingPastRound: true }],
+    [
+      'tour passé consulté, sans élimination directe',
+      { viewingPastRound: true, hasDirectElimination: false },
+    ],
     ['séparation par genre', { splitByGender: true }],
   ])('aucun bouton : %s', (_label, over) => {
-    expect(rankingTableauNavAction({ ...base, ...over })).toBeNull();
+    expect(rankingNavAction({ ...base, ...over })).toBeNull();
   });
 });
 
