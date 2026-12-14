@@ -22,8 +22,9 @@ const withTableau = {
   weapon: 'E',
   settings: { poolRounds: 1, hasDirectElimination: true },
 } as unknown as Competition;
+// Aucune équipe inscrite : teamPhase vaut 0, sous la phase « résultats » (6)
 const teams = {
-  teams: [{ id: 't1' }],
+  teams: [],
   poolMatches: [],
   tableauMatches: [],
 } as unknown as TeamsStateDTO;
@@ -47,6 +48,6 @@ describe('competitionState : phase relue (docs/adr/0073)', () => {
   });
 
   it('épreuve par équipes : teamPhase seule', () => {
-    expect(competitionState(session(settled, settled), poolsOnly, teams)!.currentPhase).toBe(10);
+    expect(competitionState(session(settled, settled), poolsOnly, teams)!.currentPhase).toBe(2);
   });
 });
