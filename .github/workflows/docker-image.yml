@@ -1,0 +1,53 @@
+name: Image Docker serveur
+
+# Construit docker/Dockerfile (ADR-0029, ADR-0060 lot 7) et vérifie que le conteneur
+# répond sur le port 8065 (HTTPS, certificat auto-signé). Déclenché par les PR qui
+# touchent le Dockerfile ou le code du serveur du poste.
+on:
+  pull_request:
+    paths:
+      - 'docker/**'
+      - '.dockerignore'
+      - 'src/main/station/**'
+      - 'package.json'
+      - 'package-lock.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Construire l'image
+        run: docker build -f docker/Dockerfile -t bpm-escrime-server .
+
+      - name: Lancer le conteneur
+        run: |
+          docker run -d --name bpm -p 8065:8065 -v bpm-data:/data bpm-escrime-server
+          docker ps --filter name=bpm
+
+      - name: Le serveur répond sur 8065
+        run: |
+          for i in $(seq 1 40); do
+            code=$(curl -sk -o /dev/null -w '%{http_code}' https://127.0.0.1:8065/api/station/login || true)
+            if [ "$code" != "000" ]; then
+              echo "HTTP $code"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "Pas de réponse sur 8065"
+          docker logs bpm
+          exit 1
+
+      - name: Journal du conteneur
+        if: always()
+        run: docker logs bpm || true
