@@ -66,7 +66,11 @@ import { TRAINING_ID } from './trainingServer';
 import { registerApiHandlers } from './engine/api/ipcAdapter';
 import { createClientConnection } from './client/clientConnection';
 import { announcedEndpoints, createLanAnnouncer } from './mdns/lanAnnouncer';
-import { createStationServer, DEFAULT_STATION_PORT } from './station/stationServer';
+import {
+  createStationServer,
+  DEFAULT_STATION_PORT,
+  stationStartupReport,
+} from './station/stationServer';
 import type { StationServerStatus } from '../shared/types/stationServer';
 import { createCloseGuard, registerCloseGuard } from './station/closeGuard';
 import { createPlacementStore, type PlacementStore } from './detachedWindowPlacement';
@@ -610,19 +614,17 @@ app.whenReady().then(async () => {
     startAutosave();
     if (cli.server) {
       // --server (ADR-0060) : adresse et empreinte du certificat sur la sortie standard
-      const station = await (stationServerReady ?? stationServer.apply());
-      if (!station.running) {
+      const station = stationStartupReport(await (stationServerReady ?? stationServer.apply()));
+      if (station.code !== 0) {
         logger.error(
           LogCategory.NETWORK,
-          `[Headless] --server : démarrage impossible (${station.error ?? 'indisponible'})`
+          `[Headless] --server : démarrage impossible (${station.line})`
         );
         shutdownDb(db);
         app.exit(1);
         return;
       }
-      process.stdout.write(
-        `${JSON.stringify({ url: station.url, ...(station.fingerprint ? { fingerprint: station.fingerprint } : {}) }, null, 2)}\n`
-      );
+      process.stdout.write(`${station.line}\n`);
     }
     const status = await (mcpReady ?? mcp.apply());
     logger.info(

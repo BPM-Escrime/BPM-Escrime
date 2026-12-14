@@ -21,6 +21,7 @@ import { STATION_COOKIE, STATION_LOGIN_PATH } from './stationApi';
 import {
   createStationServer,
   readStationServerSettings,
+  stationStartupReport,
   sanitizeStationServerSettings,
   STATION_SOCKET_LIMITS,
   type StationServer,
@@ -377,6 +378,54 @@ d('mode serveur --server : réglages de l\u2019exécution seulement (docs/adr/00
         useHttps: false,
       });
       expect(fs.existsSync(path.join(dir, 'station-server.json'))).toBe(false);
+    } finally {
+      await serverRun.stop();
+    }
+  });
+
+  it('sortie standard : adresse et empreinte ; code 1 si le démarrage échoue', () => {
+    expect(
+      stationStartupReport({
+        enabled: true,
+        port: 8065,
+        useHttps: true,
+        startAtLaunch: false,
+        running: true,
+        actualPort: 8066,
+        url: 'https://192.168.1.2:8066',
+        fingerprint: 'AA:BB',
+      })
+    ).toEqual({
+      code: 0,
+      line: JSON.stringify({ url: 'https://192.168.1.2:8066', fingerprint: 'AA:BB' }),
+    });
+    expect(
+      stationStartupReport({
+        enabled: true,
+        port: 8065,
+        useHttps: false,
+        startAtLaunch: false,
+        running: false,
+        error: 'port_in_use',
+      })
+    ).toEqual({ code: 1, line: 'port_in_use' });
+  });
+
+  it('runOverride jamais écrit : update ne persiste que les réglages enregistrés', async () => {
+    const port = somePort();
+    const serverRun = createStationServer({
+      db,
+      userDataDir: () => dir,
+      accounts: () => accounts,
+      host: '127.0.0.1',
+      reserve,
+      runOverride: { enabled: true, port, useHttps: false },
+    });
+    try {
+      await serverRun.apply();
+      await serverRun.update({ startAtLaunch: true });
+      const written = JSON.parse(fs.readFileSync(path.join(dir, 'station-server.json'), 'utf8'));
+      expect(written).toEqual({ enabled: false, port: 8065, useHttps: true, startAtLaunch: true });
     } finally {
       await serverRun.stop();
     }

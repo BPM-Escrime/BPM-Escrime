@@ -66,6 +66,24 @@ function writeStationServerSettings(dir: string, settings: StationServerSettings
   fs.writeFileSync(path.join(dir, FILE), JSON.stringify(settings, null, 2));
 }
 
+/**
+ * Ligne de démarrage de `--server` (ADR-0060) : adresse et empreinte du certificat sur la sortie
+ * standard, code de sortie 1 si le serveur n'a pas pu démarrer.
+ */
+export function stationStartupReport(status: StationServerStatus): {
+  code: 0 | 1;
+  line: string;
+} {
+  if (!status.running) return { code: 1, line: status.error ?? 'internal' };
+  return {
+    code: 0,
+    line: JSON.stringify({
+      url: status.url,
+      ...(status.fingerprint ? { fingerprint: status.fingerprint } : {}),
+    }),
+  };
+}
+
 export interface StationServerOptions {
   db: DatabaseManager;
   userDataDir: () => string;
@@ -125,12 +143,10 @@ export function createStationServer(opts: StationServerOptions): StationServer {
     return next;
   };
 
-  const settings = (): StationServerSettings => {
-    const saved = readStationServerSettings(opts.userDataDir());
-    return opts.runOverride
-      ? sanitizeStationServerSettings({ ...saved, ...opts.runOverride })
-      : saved;
-  };
+  // Réglages enregistrés (station-server.json) : seuls ceux-ci sont écrits, jamais runOverride
+  const saved = (): StationServerSettings => readStationServerSettings(opts.userDataDir());
+  const settings = (): StationServerSettings =>
+    opts.runOverride ? sanitizeStationServerSettings({ ...saved(), ...opts.runOverride }) : saved();
 
   const status = (): StationServerStatus => {
     const s = settings();
@@ -269,14 +285,14 @@ export function createStationServer(opts: StationServerOptions): StationServer {
     status,
     update: patch =>
       serial(() => {
-        const next = sanitizeStationServerSettings({ ...settings(), ...patch });
+        const next = sanitizeStationServerSettings({ ...saved(), ...patch });
         writeStationServerSettings(opts.userDataDir(), next);
         return reconcile();
       }),
     apply: () =>
       serial(async () => {
         // Option « au démarrage » : le mode serveur est activé à chaque lancement de l'application
-        const s = settings();
+        const s = saved();
         if (s.startAtLaunch && !s.enabled) {
           writeStationServerSettings(opts.userDataDir(), { ...s, enabled: true });
         }

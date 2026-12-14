@@ -35,6 +35,8 @@ describe('parseCliArgs', () => {
     });
     // Port hors bornes : ignoré
     expect(parseCliArgs(['app', '--server', '--server-port=80']).serverPort).toBeNull();
+    expect(parseCliArgs(['app', '--server', '--server-port=65536']).serverPort).toBeNull();
+    expect(parseCliArgs(['app', '--server', '--server-port=65535']).serverPort).toBe(65535);
     expect(parseCliArgs(['app', '--server-port=8070']).server).toBe(false);
   });
 
