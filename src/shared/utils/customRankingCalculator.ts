@@ -245,6 +245,10 @@ function survivorsOf(qualified: number, entrants: number, kept: [number, number]
   return qualified + ranks.size;
 }
 
+/** Avertissement : tour de poules impossible à répartir (docs/adr/0041, amendée le 2026-12-14) */
+const impossibleRound = (round: number, fencers: number, min: number, max: number) =>
+  `Tour ${round} : ${fencers} tireurs ne se répartissent pas en poules de ${min} à ${max} — tour impossible à tirer (poules approchées)`;
+
 /** Seuils des avertissements de la simulation (ADR-0041) */
 const MIN_POOL_SIZE_WARNING = 4;
 const MIN_QUALIFIED_WARNING = 4;
@@ -276,8 +280,16 @@ export function simulateFormula(
       currentFencers = sim.target !== undefined ? Math.min(sim.target, reached) : reached;
     } else if (i > 0) currentFencers = Math.max(0, currentFencers - plan.fromPrev(i));
     ranked.set(node.id, currentFencers);
+    // Numéro du tour de poules (1 = 1er), pas l'index de la phase dans la formule
+    const round = formula.phases.slice(0, i + 1).filter(p => p.type === 'pool_round').length;
     // Aucun tireur : tous les qualifiés rejoignent directement une phase suivante
     if (currentFencers === 0 && i > 0 && node.type !== 'classification') {
+      // Tour de poules après le premier sans tireur : sous sizeMin, impossible à tirer
+      // (docs/adr/0041, amendée le 2026-12-14)
+      if (node.type === 'pool_round' && round > 1) {
+        const cfg = node.config as CustomPoolRoundConfig;
+        warnings.push(impossibleRound(round, 0, cfg.minPoolSize, cfg.maxPoolSize));
+      }
       phases.push({
         phaseIndex: i,
         type: node.type,
@@ -290,8 +302,6 @@ export function simulateFormula(
 
     if (node.type === 'pool_round') {
       const cfg = node.config as CustomPoolRoundConfig;
-      // Numéro du tour de poules (1 = 1er), pas l'index de la phase dans la formule
-      const round = formula.phases.slice(0, i + 1).filter(p => p.type === 'pool_round').length;
       // Tour après le premier impossible à répartir (docs/adr/0041, amendée le 2026-12-14) :
       // tirage bloqué à l'écran ; poules approchées pour des matchs et une durée plausibles.
       // Le premier tour se tire toujours, en poule unique au besoin (o.118.4)
@@ -300,11 +310,8 @@ export function simulateFormula(
       const poolSizes = block
         ? approxPoolSizes(currentFencers, cfg.minPoolSize, cfg.maxPoolSize)
         : calcPoolSizes(currentFencers, cfg.minPoolSize, cfg.maxPoolSize);
-      if (block) {
-        warnings.push(
-          `Tour ${round} : ${currentFencers} tireurs ne se répartissent pas en poules de ${cfg.minPoolSize} à ${cfg.maxPoolSize} — tour impossible à tirer (poules approchées)`
-        );
-      }
+      if (block)
+        warnings.push(impossibleRound(round, currentFencers, cfg.minPoolSize, cfg.maxPoolSize));
       const matchCount = calcPoolMatchCount(poolSizes);
       const minutesPerMatch = estimateMatchDuration(
         weapon,

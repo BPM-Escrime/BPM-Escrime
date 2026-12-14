@@ -59,4 +59,16 @@ describe('FormulaSimulationPreview (#2677)', () => {
     expect(screen.getAllByText('formulaSim.matches(87)')).toHaveLength(2);
     expect(screen.queryByText('formulaSim.matches(0)')).toBeNull();
   });
+
+  it('avertissements de la simulation affichés dans l’aperçu (docs/adr/0041)', () => {
+    const warning =
+      'Tour 2 : 32 tireurs ne se répartissent pas en poules de 7 à 7 — tour impossible à tirer (poules approchées)';
+    render(
+      <FormulaSimulationPreview
+        simulation={{ ...simulation, warnings: [warning] }}
+        fencerCount={32}
+      />
+    );
+    expect(screen.getByText(warning)).toBeInTheDocument();
+  });
 });

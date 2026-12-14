@@ -74,13 +74,14 @@
 - **Avertissements**, non bloquants, rendus par la simulation (`simulateFormula`) et affichés
   dans l'aperçu : plus de la moitié d'exempts au premier tour du tableau, poules de moins de 4,
   moins de 4 qualifiés, plus de 3 tours de poules, tour de poules impossible à répartir.
-  _(Amendé le 2026-12-14, #2677 : ajoute « tour de poules impossible à répartir ».)_
+  _(Amendé le 2026-12-14, #2677 : remplace « moins de 4 qualifiés, plus de 3 tours de poules. ».)_
 - **Tour de poules impossible à répartir** _(ajouté le 2026-12-14, #2677)_ : l'effectif
   simulé d'un tour de poules après le premier est inférieur à `sizeMin`, ou ne se répartit pas
   en poules de `sizeMin` à `sizeMax` (même règle que S4 et que l'écran de l'épreuve,
   `poolRoundBlock`, qui bloque alors le tirage de ce tour). C'est le cas d'un effectif plus
   petit que celui prévu par le modèle (par exemple 32 tireurs, tous entrés directement dans une
-  nationale en poules de 7). Le premier tour n'est pas concerné : il se tire toujours, en poule
+  nationale en poules de 7), ou sans aucun tireur (tous entrés directement plus loin : la phase
+  est montrée non jouée, et l'avertissement est donné). Le premier tour n'est pas concerné : il se tire toujours, en poule
   unique au besoin (FIE o.118.4). La simulation :
   - avertit que ce tour ne pourra pas être tiré ;
   - approche les poules sans dépasser `sizeMax` : le plus petit nombre de poules de
