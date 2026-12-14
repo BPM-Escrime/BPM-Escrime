@@ -120,3 +120,42 @@ test('--server : compte initial, changement forcé, arrivée sur l’application
     fs.rmSync(userData, { recursive: true, force: true, maxRetries: 5 });
   }
 });
+
+/**
+ * Rendu PDF en --server (ADR-0060, « fenêtre cachée du rendu PDF ») : une fenêtre cachée,
+ * GPU coupé, sous le même backend headless que le lanceur, produit un PDF valide.
+ */
+test('rendu PDF : fenêtre cachée, GPU coupé, backend headless (ADR-0060)', async () => {
+  test.setTimeout(120_000);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bp-e2e-pdf-'));
+  const script = path.join(dir, 'pdf.js');
+  const out = path.join(dir, 'rendu.pdf');
+  fs.writeFileSync(
+    script,
+    `const { app, BrowserWindow } = require('electron');
+const fs = require('fs');
+app.disableHardwareAcceleration();
+app.commandLine.appendSwitch('disable-gpu');
+app.whenReady().then(async () => {
+  const win = new BrowserWindow({ show: false });
+  await win.loadURL('data:text/html,<h1>Poules</h1>');
+  fs.writeFileSync(${JSON.stringify(out)}, await win.webContents.printToPDF({ printBackground: true }));
+  app.exit(0);
+});`
+  );
+  const env = { ...process.env } as Record<string, string>;
+  delete env.ELECTRON_RUN_AS_NODE;
+  const child = spawn(
+    ELECTRON,
+    [
+      ...sandboxArgs(),
+      ...(process.platform === 'linux' ? ['--ozone-platform=headless'] : []),
+      script,
+    ],
+    { env, stdio: 'ignore' }
+  );
+  const code = await new Promise<number | null>(resolve => child.on('exit', resolve));
+  expect(code).toBe(0);
+  expect(fs.readFileSync(out).subarray(0, 5).toString()).toBe('%PDF-');
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 });
+});
