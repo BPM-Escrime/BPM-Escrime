@@ -563,6 +563,50 @@ d('mode serveur --server : réglages de l\u2019exécution seulement (docs/adr/00
   });
 });
 
+d('--server : mots de passe absents du journal (ADR-0060, hors image RPi)', () => {
+  it('connexion refusée et changement : ni l’ancien ni le nouveau mot de passe ne sont journalisés', async () => {
+    const NEW_PASSWORD = 'nouveau-mot-2026-secret';
+    const OLD_TRY = 'essai-faux-secret';
+    const logged: string[] = [];
+    const spies = (['debug', 'info', 'warn', 'error'] as const).map(level =>
+      vi.spyOn(logger, level).mockImplementation((...args: unknown[]) => {
+        logged.push(JSON.stringify(args));
+      })
+    );
+    const port = somePort();
+    const serverRun = createStationServer({
+      db,
+      userDataDir: () => dir,
+      accounts: () => accounts,
+      host: '127.0.0.1',
+      reserve,
+      runOverride: { enabled: true, port, useHttps: false },
+    });
+    try {
+      await serverRun.apply();
+      const at = `http://127.0.0.1:${port}`;
+      await fetch(`${at}${STATION_LOGIN_PATH}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ login: 'admin', password: OLD_TRY }),
+      });
+      await fetch(`${at}${STATION_PASSWORD_PATH}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ login: 'admin', password: 'admin', newPassword: NEW_PASSWORD }),
+      });
+      const all = logged.join('\n');
+      expect(all).not.toContain(NEW_PASSWORD);
+      expect(all).not.toContain(OLD_TRY);
+      expect(all).not.toContain('"password"');
+      expect(all).not.toContain('"newPassword"');
+    } finally {
+      spies.forEach(s => s.mockRestore());
+      await serverRun.stop();
+    }
+  });
+});
+
 d('--server : avertissement au démarrage tant que le mot de passe par défaut est là', () => {
   it('texte sans mot de passe : « mot de passe par défaut » seulement', () => {
     expect(INITIAL_PASSWORD_WARNING).toContain('mot de passe par défaut');
