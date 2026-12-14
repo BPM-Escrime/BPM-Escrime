@@ -680,6 +680,11 @@ app.whenReady().then(async () => {
           LogCategory.SYSTEM,
           `[Main] Mise à jour en attente trouvée: v${pendingInfo?.version}`
         );
+        // Windows : installation silencieuse de la mise à jour en attente, sans question
+        if (process.platform === 'win32') {
+          await autoUpdater.checkAndInstallPendingUpdate();
+          return;
+        }
         const L = getL();
         const result = await dialog.showMessageBox(win, {
           type: 'info',
