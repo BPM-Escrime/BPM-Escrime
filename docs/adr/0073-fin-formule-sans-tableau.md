@@ -1,6 +1,6 @@
 # ADR-0073 — Une épreuve dont la formule s'arrête aux poules est terminée quand son dernier tour est réglé : phase déduite par le moteur à la lecture
 
-- **Statut** : Proposée
+- **Statut** : Acceptée (validée par le mainteneur le 2026-12-14)
 - **Date** : 2026-12-13
 - **Tickets** : #2751 ; complète l'[ADR-0017](0017-projections-etat-epreuve.md) §4 (phase déduite des faits), l'[ADR-0062](0062-avancement-epreuves-accueil.md) (avancement sur la carte d'accueil) et l'[ADR-0067](0067-onglet-salle-etat-temporel-journee.md) §4 (amendement du 2026-12-13, formule sans tableau)
 

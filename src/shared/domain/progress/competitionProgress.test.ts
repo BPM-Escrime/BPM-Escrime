@@ -45,6 +45,12 @@ describe('competitionProgressOf — poules', () => {
     expect(r.matchesTotal).toBe(4);
   });
 
+  it('poule sans matchs (état incomplet) : rien à décompter, pas d’erreur', () => {
+    const r = competitionProgressOf(base({ pools: [{} as ProgressInput['pools'][number]] }));
+    expect(r.phase).toEqual({ kind: 'pools', round: 1 });
+    expect(r.matchesTotal).toBeNull();
+  });
+
   it('un match avec un tireur retiré est réglé (poule terminée, ADR poolCompletion)', () => {
     const withdrawn = {
       status: 'not_started',

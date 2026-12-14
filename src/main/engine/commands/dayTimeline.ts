@@ -22,9 +22,7 @@ import {
   blockSignals,
   blockedThresholdMinutes,
   dayPlanOf,
-  formulaEndOf,
   formulaFactsOf,
-  isCompetitionDone,
   latestActivity,
   localTimeAt,
   minutesToMs,
@@ -40,7 +38,6 @@ import {
   type CompetitionFacts,
   type DayFacts,
   type DayPlanView,
-  type FormulaEnd,
   type PoolFact,
   type TableauRoundFact,
 } from '../../../shared/domain/dayTimeline/dayTimeline';
@@ -68,6 +65,11 @@ import {
 import { CommandError, type CommandContext } from './context';
 import { competitionState } from './competitionState';
 import { progressInputOf } from './competitionProgress';
+import {
+  formulaEndOf,
+  isCompetitionDone,
+  type FormulaEnd,
+} from '../../../shared/domain/progress/competitionEnd';
 import { readSession } from './sessionView';
 import { teamsState } from './teams';
 
