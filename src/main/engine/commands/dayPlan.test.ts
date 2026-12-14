@@ -366,6 +366,26 @@ d('plan publié (docs/adr/0077)', () => {
     );
   });
 
+  it('getDayTimeline et son champ plan lisent le plan publié sans rien écrire (ADR-0067 §2, ADR-0069 §2)', async () => {
+    const { day, comp, pool1 } = setup();
+    const start = new Date(H9).toISOString();
+    await invoke(ctx, 'pinDayPlanBlock', { dayId: day.id, blockId: pool1, strips: [4], start });
+    await publish(day.id, 0, true);
+    const snapshot = () => ({
+      revision: db.eventLog.getRevision(comp.id),
+      session: db.getSessionUpdatedAt(comp.id),
+      versions: db.dayPlans.listVersions(day.id),
+      pins: db.dayPlans.listPins(day.id),
+    });
+    const before = snapshot();
+    vi.setSystemTime(H9 + 40 * MIN);
+    const t = getDayTimeline(ctx, day.id, H9 + 40 * MIN);
+    await invoke(ctx, 'getDayTimeline', { dayId: day.id });
+    expect(t.publishedVersion).toBe(1);
+    expect(t.plan.blocks.find(b => b.id === pool1)?.pinned).toBe(true);
+    expect(snapshot()).toEqual(before);
+  });
+
   it('journée supprimée : versions et blocs déplacés partent avec elle', async () => {
     const { day, pool1 } = setup();
     const start = new Date(H9).toISOString();
