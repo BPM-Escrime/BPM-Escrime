@@ -102,3 +102,106 @@ describe('comptes du multi-poste (docs/adr/0029)', () => {
     expect(accounts.hasAccounts()).toBe(false);
   });
 });
+
+describe('compte initial du mode --server (docs/adr/0060, lot 2)', () => {
+  it('ensureInitialAccount : crée admin / admin, marqué à changer, si le poste n’a aucun compte', async () => {
+    accounts.ensureInitialAccount();
+    const [admin] = accounts.list();
+    expect(admin).toMatchObject({ login: 'admin', role: 'admin', competitionIds: [] });
+    expect(accounts.initialPasswordPending()).toBe(true);
+    expect(accounts.requiresPasswordChange(admin.id)).toBe(true);
+    expect(await accounts.authenticate('admin', 'admin')).not.toBeNull();
+    // Le fichier garde la marque, et un haché scrypt : jamais le mot de passe en clair
+    const raw = fs.readFileSync(path.join(dir, 'station-accounts.json'), 'utf8');
+    const stored = JSON.parse(raw)[0];
+    expect(stored.mustChangePassword).toBe(true);
+    expect(stored.passwordHash).toMatch(/^scrypt\$[0-9a-f]{32}\$[0-9a-f]{64}$/);
+    expect(stored.passwordHash).not.toBe('admin');
+    expect(raw).not.toContain('"password"');
+  });
+
+  it('ne recrée rien tant qu’un compte existe, même après suppression de admin', () => {
+    accounts.ensureInitialAccount();
+    const assistant = create();
+    accounts.ensureInitialAccount();
+    expect(accounts.list().map(a => a.login)).toEqual(['admin', assistant.login]);
+    accounts.remove(accounts.list()[0].id);
+    accounts.ensureInitialAccount();
+    expect(accounts.list().map(a => a.login)).toEqual([assistant.login]);
+  });
+
+  it('fichier vide ([]) : le compte initial est créé', () => {
+    fs.writeFileSync(path.join(dir, 'station-accounts.json'), '[]');
+    accounts.ensureInitialAccount();
+    expect(accounts.list()).toMatchObject([{ login: 'admin', role: 'admin' }]);
+  });
+
+  it('le fichier rechargé garde le compte admin (rôle lu)', () => {
+    accounts.ensureInitialAccount();
+    const reloaded = createStationAccounts(
+      () => dir,
+      () => clock
+    );
+    expect(reloaded.list()).toMatchObject([{ login: 'admin', role: 'admin' }]);
+    expect(reloaded.initialPasswordPending()).toBe(true);
+  });
+
+  it('changement : mot de passe actuel exigé, « admin » refusé, robuste accepté, marque retirée', async () => {
+    accounts.ensureInitialAccount();
+    expect(await accounts.changeInitialPassword('admin', 'mauvais', PASSWORD)).toBeNull();
+    await expect(accounts.changeInitialPassword('admin', 'admin', 'admin')).rejects.toMatchObject({
+      code: 'weak_password',
+    });
+    await expect(accounts.changeInitialPassword('admin', 'admin', 'court')).rejects.toMatchObject({
+      code: 'weak_password',
+    });
+    expect(accounts.initialPasswordPending()).toBe(true);
+    const changed = await accounts.changeInitialPassword('admin', 'admin', PASSWORD);
+    expect(changed).toMatchObject({ login: 'admin', role: 'admin' });
+    expect(accounts.initialPasswordPending()).toBe(false);
+    expect(await accounts.authenticate('admin', 'admin')).toBeNull();
+    expect(await accounts.authenticate('admin', PASSWORD)).not.toBeNull();
+    // Compte changé : plus jamais de changement initial
+    expect(
+      await accounts.changeInitialPassword('admin', PASSWORD, 'autre-mot-de-passe-2')
+    ).toBeNull();
+  });
+
+  it('changement par la voie normale d’un mot de passe lève aussi la marque', async () => {
+    accounts.ensureInitialAccount();
+    const [admin] = accounts.list();
+    accounts.update(admin.id, { password: PASSWORD });
+    expect(accounts.initialPasswordPending()).toBe(false);
+  });
+
+  it('sans appel d’ensureInitialAccount : aucun compte initial', () => {
+    expect(accounts.list()).toEqual([]);
+    expect(accounts.initialPasswordPending()).toBe(false);
+  });
+});
+
+describe('compte initial : fichier existant jamais écrasé (docs/adr/0060)', () => {
+  it('fichier illisible : rien n’est créé ni écrasé', () => {
+    const file = path.join(dir, 'station-accounts.json');
+    fs.writeFileSync(file, '{ pas du json');
+    accounts.ensureInitialAccount();
+    expect(fs.readFileSync(file, 'utf8')).toBe('{ pas du json');
+  });
+
+  it('comptes à rôle non reconnu : fichier conservé tel quel', () => {
+    const file = path.join(dir, 'station-accounts.json');
+    const content = JSON.stringify([
+      {
+        id: 'x',
+        login: 'Juge',
+        role: 'role-futur',
+        passwordHash: 'scrypt$00$00',
+        createdAt: '',
+        updatedAt: '',
+      },
+    ]);
+    fs.writeFileSync(file, content);
+    accounts.ensureInitialAccount();
+    expect(fs.readFileSync(file, 'utf8')).toBe(content);
+  });
+});

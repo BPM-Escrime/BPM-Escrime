@@ -72,6 +72,7 @@ import {
   startStationForRun,
 } from './station/stationServer';
 import type { StationServerStatus } from '../shared/types/stationServer';
+import { stationAccounts } from './stationAccounts';
 import { createCloseGuard, registerCloseGuard } from './station/closeGuard';
 import { createPlacementStore, type PlacementStore } from './detachedWindowPlacement';
 import { emitChangeVia } from './mcp/mcpDomain';
@@ -612,7 +613,8 @@ app.whenReady().then(async () => {
         () => stationServerReady ?? stationServer.apply(),
         line => process.stdout.write(line),
         line =>
-          logger.error(LogCategory.NETWORK, `[Headless] --server : démarrage impossible (${line})`)
+          logger.error(LogCategory.NETWORK, `[Headless] --server : démarrage impossible (${line})`),
+        () => stationAccounts()?.initialPasswordPending() ?? false
       );
       if (code !== 0) {
         shutdownDb(db);

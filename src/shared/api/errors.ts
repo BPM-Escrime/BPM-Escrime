@@ -206,6 +206,10 @@ export const ERRORS = {
     'permission',
     'Identifiant ou mot de passe incorrect (connexion d’un compte du multi-poste)'
   ),
+  password_change_required: e(
+    'permission',
+    'Mot de passe par défaut : il faut le changer avant la première connexion (mode serveur)'
+  ),
 
   // ── internal ──
   internal: e('internal', 'Panne interne, journalisée'),

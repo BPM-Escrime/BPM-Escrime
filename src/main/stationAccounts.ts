@@ -25,6 +25,11 @@ import {
 import type { StationRole } from '../shared/domain/stations/roles';
 
 const FILE = 'station-accounts.json';
+/** Compte initial du mode --server (ADR-0060) : identifiant et mot de passe par défaut */
+export const INITIAL_LOGIN = 'admin';
+const INITIAL_PASSWORD = 'admin';
+/** Rôles lisibles dans le fichier : ceux créables, plus le compte initial `admin` */
+const STORED_ROLES: readonly StationRole[] = [...CREATABLE_ROLES, 'admin'];
 /** Sessions ouvertes au plus, tous comptes confondus (borne mémoire) */
 const MAX_SESSIONS = 200;
 /** Haché d'un mot de passe inconnu : même coût de calcul pour un identifiant inexistant */
@@ -32,6 +37,8 @@ const DUMMY_HASH = hashPassword(randomBytes(16).toString('hex'));
 
 interface StoredAccount extends StationAccountView {
   passwordHash: string;
+  /** Compte initial du mode --server : mot de passe à changer avant toute session (ADR-0060) */
+  mustChangePassword?: boolean;
 }
 
 interface Session {
@@ -75,9 +82,32 @@ export interface StationAccounts {
   resolveSession(token: unknown): { account: StationAccountView; sessionId: string } | null;
   /** Prévenu quand les sessions d'un compte sont fermées (sockets à déconnecter) */
   onRevoked(listener: (accountId: string) => void): () => void;
+  /**
+   * Mode --server (ADR-0060) : crée le compte initial `admin` / `admin`, marqué à changer, si le
+   * poste n'a aucun compte. Ne recrée rien tant qu'un compte existe.
+   */
+  ensureInitialAccount(): void;
+  /** Le compte attend encore son changement de mot de passe (compte initial) */
+  requiresPasswordChange(accountId: string): boolean;
+  /** Un compte initial attend encore son changement de mot de passe */
+  initialPasswordPending(): boolean;
+  /**
+   * Changement du mot de passe du compte initial : identifiant et mot de passe actuel vérifiés,
+   * nouveau mot de passe robuste et différent de « admin ». Null si les identifiants ne
+   * concordent pas ou si le compte n'attend pas de changement.
+   */
+  changeInitialPassword(
+    login: unknown,
+    password: unknown,
+    newPassword: unknown
+  ): Promise<StationAccountView | null>;
 }
 
-const view = ({ passwordHash: _h, ...account }: StoredAccount): StationAccountView => account;
+const view = ({
+  passwordHash: _h,
+  mustChangePassword: _m,
+  ...account
+}: StoredAccount): StationAccountView => account;
 
 function readFile(dir: string): StoredAccount[] {
   try {
@@ -90,10 +120,24 @@ function readFile(dir: string): StoredAccount[] {
         typeof (a as StoredAccount).id === 'string' &&
         typeof (a as StoredAccount).login === 'string' &&
         typeof (a as StoredAccount).passwordHash === 'string' &&
-        CREATABLE_ROLES.includes((a as StoredAccount).role)
+        STORED_ROLES.includes((a as StoredAccount).role)
     );
   } catch {
     return [];
+  }
+}
+
+/**
+ * État brut du fichier, sans filtrage des comptes : le compte initial n'est créé que sur un
+ * fichier absent ou égal à [] (ADR-0060). Un fichier illisible ou non tableau n'est jamais écrasé.
+ */
+function fileState(dir: string): 'absent' | 'empty' | 'present' | 'unreadable' {
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(dir, FILE), 'utf8')) as unknown;
+    if (!Array.isArray(raw)) return 'unreadable';
+    return raw.length === 0 ? 'empty' : 'present';
+  } catch (e) {
+    return (e as NodeJS.ErrnoException).code === 'ENOENT' ? 'absent' : 'unreadable';
   }
 }
 
@@ -153,6 +197,13 @@ export function createStationAccounts(
     return account;
   };
 
+  const authenticateAccount = async (login: unknown, password: unknown) => {
+    const key = typeof login === 'string' ? normalizeLogin(login) : '';
+    const account = key ? load().find(a => normalizeLogin(a.login) === key) : undefined;
+    const ok = await verifyPasswordAsync(password, account?.passwordHash ?? DUMMY_HASH);
+    return ok && account ? view(account) : null;
+  };
+
   return {
     list: () => load().map(view),
     hasAccounts: () => load().length > 0,
@@ -187,8 +238,10 @@ export function createStationAccounts(
       const account = find(accounts, id);
       if (patch.login !== undefined) assertLogin(accounts, patch.login, id);
       if (patch.password !== undefined) checkPassword(patch.password);
+      // Un mot de passe changé (ici ou au changement initial) lève la marque du compte initial
+      const { mustChangePassword: _marked, ...kept } = account;
       const next: StoredAccount = {
-        ...account,
+        ...(patch.password !== undefined ? kept : account),
         ...(patch.login !== undefined ? { login: patch.login.trim() } : {}),
         ...(patch.competitionIds !== undefined
           ? { competitionIds: cleanCompetitionIds(patch.competitionIds) }
@@ -208,12 +261,7 @@ export function createStationAccounts(
       revoke(id);
     },
 
-    async authenticate(login, password) {
-      const key = typeof login === 'string' ? normalizeLogin(login) : '';
-      const account = key ? load().find(a => normalizeLogin(a.login) === key) : undefined;
-      const ok = await verifyPasswordAsync(password, account?.passwordHash ?? DUMMY_HASH);
-      return ok && account ? view(account) : null;
-    },
+    authenticate: authenticateAccount,
 
     openSession(accountId) {
       while (sessions.size >= MAX_SESSIONS) {
@@ -250,6 +298,56 @@ export function createStationAccounts(
     onRevoked(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);
+    },
+
+    ensureInitialAccount() {
+      const state = fileState(userDataDir());
+      if (state !== 'absent' && state !== 'empty') return;
+      const at = new Date(now()).toISOString();
+      save([
+        {
+          id: randomUUID(),
+          login: INITIAL_LOGIN,
+          role: 'admin',
+          competitionIds: [],
+          // Seule exception à assertPasswordStrength : compte initial connu, changé à la connexion
+          passwordHash: hashPassword(INITIAL_PASSWORD),
+          mustChangePassword: true,
+          createdAt: at,
+          updatedAt: at,
+        },
+      ]);
+    },
+
+    requiresPasswordChange(accountId) {
+      return load().some(a => a.id === accountId && a.mustChangePassword === true);
+    },
+
+    initialPasswordPending() {
+      return load().some(a => a.mustChangePassword === true);
+    },
+
+    async changeInitialPassword(login, password, newPassword) {
+      const account = await authenticateAccount(login, password);
+      const stored = account ? load().find(a => a.id === account.id) : undefined;
+      if (!account || !stored?.mustChangePassword) return null;
+      if (typeof newPassword !== 'string' || newPassword === INITIAL_PASSWORD) {
+        throw new CommandError(
+          'weak_password',
+          'Mot de passe refusé : il doit être robuste et différent de « admin »'
+        );
+      }
+      checkPassword(newPassword);
+      const accounts = load();
+      const { mustChangePassword: _marked, ...kept } = stored;
+      const next: StoredAccount = {
+        ...kept,
+        passwordHash: hashPassword(newPassword),
+        updatedAt: new Date(now()).toISOString(),
+      };
+      save(accounts.map(a => (a.id === next.id ? next : a)));
+      revoke(next.id);
+      return view(next);
     },
   };
 }

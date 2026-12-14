@@ -16,7 +16,7 @@ import { LoginGuard } from '../remote/auth';
 import { normalizeIp, localIPv4Address } from '../remote/network';
 import { findFreePort } from '../remote/portProbe';
 import { createHttpListener, isAllowedOrigin } from '../remote/serverSetup';
-import type { StationAccounts } from '../stationAccounts';
+import { stationAccounts, type StationAccounts } from '../stationAccounts';
 import { StationApiAccess } from './stationApi';
 import type { ClientSessionInfo } from './closeGuard';
 import type { StationServerSettings, StationServerStatus } from '../../shared/types/stationServer';
@@ -98,6 +98,10 @@ export function stationStartupReport(status: StationServerStatus): {
   };
 }
 
+/** Avertissement du démarrage tant que le compte initial garde son mot de passe (ADR-0060) */
+export const INITIAL_PASSWORD_WARNING =
+  'Compte admin avec le mot de passe par défaut : à changer à la première connexion.';
+
 /**
  * Démarrage de `--server` (ADR-0060) : écrit la ligne sur la sortie standard, ou l'erreur sur la
  * sortie d'erreur, et rend le code de sortie du process.
@@ -105,11 +109,17 @@ export function stationStartupReport(status: StationServerStatus): {
 export async function startStationForRun(
   apply: () => Promise<StationServerStatus>,
   out: (line: string) => void,
-  err: (line: string) => void
+  err: (line: string) => void,
+  /** Compte initial encore à changer : avertissement sur la sortie standard (ADR-0060) */
+  initialPasswordPending: () => boolean = () => false
 ): Promise<0 | 1> {
   const report = stationStartupReport(await apply());
-  if (report.code === 0) out(`${report.line}\n`);
-  else err(report.line);
+  if (report.code !== 0) {
+    err(report.line);
+    return report.code;
+  }
+  out(`${report.line}\n`);
+  if (initialPasswordPending()) out(`${INITIAL_PASSWORD_WARNING}\n`);
   return report.code;
 }
 
@@ -211,6 +221,8 @@ export function createStationServer(opts: StationServerOptions): StationServer {
     access.registerRoutes(app, {
       loginGuard,
       clientIp: req => normalizeIp(req.socket?.remoteAddress ?? 'unknown'),
+      // Seul --server sert le changement du mot de passe initial (ADR-0060)
+      initialPasswordChange: opts.runOverride !== undefined,
     });
     access.attach(io, { db: opts.db, emitChange: () => undefined }, STATION_SOCKET_LIMITS);
     const purge = setInterval(() => loginGuard.purge(Date.now()), 5 * 60_000);
@@ -321,6 +333,14 @@ export function createStationServer(opts: StationServerOptions): StationServer {
     apply: () =>
       serial(async () => {
         // Option « au démarrage » : le mode serveur est activé à chaque lancement de l'application
+        // --server (ADR-0060) : compte initial admin / admin si le poste n'a aucun compte
+        if (opts.runOverride) {
+          const accounts = opts.accounts?.() ?? stationAccounts();
+          accounts?.ensureInitialAccount();
+          if (accounts?.initialPasswordPending()) {
+            logger.warn(LogCategory.NETWORK, `[StationServer] ${INITIAL_PASSWORD_WARNING}`);
+          }
+        }
         const s = saved();
         // Sous --server (runOverride) le serveur est déjà allumé : rien n'est écrit
         if (!opts.runOverride && s.startAtLaunch && !s.enabled) {

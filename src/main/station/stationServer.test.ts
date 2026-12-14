@@ -17,9 +17,11 @@ import type { ApiEnvelope } from '../../shared/api/client';
 import { createStationAccounts, type StationAccounts } from '../stationAccounts';
 import { setNameMasking } from '../remote/publicDto';
 import { ensureCert } from '../certManager';
-import { STATION_COOKIE, STATION_LOGIN_PATH } from './stationApi';
+import { STATION_COOKIE, STATION_LOGIN_PATH, STATION_PASSWORD_PATH } from './stationApi';
+import { logger } from '../../shared/services/logger';
 import {
   createStationServer,
+  INITIAL_PASSWORD_WARNING,
   readStationServerSettings,
   sanitizeStationServerSettings,
   STATION_SOCKET_LIMITS,
@@ -441,6 +443,195 @@ d('mode serveur --server : réglages de l\u2019exécution seulement (docs/adr/00
       const status = await serverRun.update({ port: port + 1, useHttps: true });
       expect(status).toMatchObject({ running: true, actualPort: port, useHttps: false });
     } finally {
+      await serverRun.stop();
+    }
+  });
+
+  it('--server : compte initial admin / admin — pas de jeton tant que le mot de passe par défaut est là', async () => {
+    const port = somePort();
+    const serverRun = createStationServer({
+      db,
+      userDataDir: () => dir,
+      accounts: () => accounts,
+      host: '127.0.0.1',
+      reserve,
+      runOverride: { enabled: true, port, useHttps: false },
+    });
+    try {
+      await serverRun.apply();
+      const at = `http://127.0.0.1:${port}`;
+      const login = (l: string, p: string) =>
+        fetch(`${at}${STATION_LOGIN_PATH}`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ login: l, password: p }),
+        });
+      const refused = await login('admin', 'admin');
+      expect(refused.status).toBe(403);
+      expect(await refused.json()).toEqual({ success: false, error: 'password_change_required' });
+      expect(refused.headers.get('set-cookie')).toBeNull();
+
+      const change = (body: object) =>
+        fetch(`${at}${STATION_PASSWORD_PATH}`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+      expect(
+        (await change({ login: 'admin', password: 'admin', newPassword: 'admin' })).status
+      ).toBe(400);
+      expect(
+        (await change({ login: 'admin', password: 'faux', newPassword: 'nouveau-mot-2026' })).status
+      ).toBe(401);
+      const ok = await change({
+        login: 'admin',
+        password: 'admin',
+        newPassword: 'nouveau-mot-2026',
+      });
+      expect(ok.status).toBe(200);
+      expect(accounts.initialPasswordPending()).toBe(false);
+      expect((await login('admin', 'admin')).status).toBe(401);
+      const session = await login('admin', 'nouveau-mot-2026');
+      expect(session.status).toBe(200);
+      expect(session.headers.get('set-cookie')).toContain(`${STATION_COOKIE}=`);
+    } finally {
+      await serverRun.stop();
+    }
+  });
+
+  it('hors --server : pas de route de changement du mot de passe initial', async () => {
+    const at = (await station.update({ enabled: true, port: somePort(), useHttps: false })).url!;
+    const res = await fetch(`${at}${STATION_PASSWORD_PATH}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ login: 'x', password: 'y', newPassword: 'z' }),
+    });
+    expect(res.status).toBe(404);
+  });
+
+  it('hors --server : apply ne crée aucun compte initial', async () => {
+    const port = somePort();
+    const plain = createStationServer({
+      db,
+      userDataDir: () => dir,
+      accounts: () => accounts,
+      host: '127.0.0.1',
+      reserve,
+    });
+    try {
+      await plain.update({ enabled: true, port, useHttps: false });
+      await plain.apply();
+      expect(accounts.list()).toEqual([]);
+      expect(accounts.initialPasswordPending()).toBe(false);
+    } finally {
+      await plain.stop();
+    }
+  });
+
+  it('--server : échecs répétés sur la route de changement → refus (LoginGuard partagé)', async () => {
+    const port = somePort();
+    const serverRun = createStationServer({
+      db,
+      userDataDir: () => dir,
+      accounts: () => accounts,
+      host: '127.0.0.1',
+      reserve,
+      runOverride: { enabled: true, port, useHttps: false },
+    });
+    try {
+      await serverRun.apply();
+      const at = `http://127.0.0.1:${port}`;
+      const change = () =>
+        fetch(`${at}${STATION_PASSWORD_PATH}`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            login: 'admin',
+            password: 'faux',
+            newPassword: 'nouveau-mot-2026',
+          }),
+        });
+      const statuses: number[] = [];
+      for (let i = 0; i < 6; i++) statuses.push((await change()).status);
+      // Cinq échecs avec identifiants faux (401), puis refus par LoginGuard
+      expect(statuses.slice(0, 5).every(st => st === 401)).toBe(true);
+      expect(statuses[5]).toBe(429);
+      expect(accounts.initialPasswordPending()).toBe(true);
+    } finally {
+      await serverRun.stop();
+    }
+  });
+});
+
+d('--server : mots de passe absents du journal (ADR-0060, hors image RPi)', () => {
+  it('connexion refusée et changement : ni l’ancien ni le nouveau mot de passe ne sont journalisés', async () => {
+    const NEW_PASSWORD = 'nouveau-mot-2026-secret';
+    const OLD_TRY = 'essai-faux-secret';
+    const logged: string[] = [];
+    const spies = (['debug', 'info', 'warn', 'error'] as const).map(level =>
+      vi.spyOn(logger, level).mockImplementation((...args: unknown[]) => {
+        logged.push(JSON.stringify(args));
+      })
+    );
+    const port = somePort();
+    const serverRun = createStationServer({
+      db,
+      userDataDir: () => dir,
+      accounts: () => accounts,
+      host: '127.0.0.1',
+      reserve,
+      runOverride: { enabled: true, port, useHttps: false },
+    });
+    try {
+      await serverRun.apply();
+      const at = `http://127.0.0.1:${port}`;
+      await fetch(`${at}${STATION_LOGIN_PATH}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ login: 'admin', password: OLD_TRY }),
+      });
+      await fetch(`${at}${STATION_PASSWORD_PATH}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ login: 'admin', password: 'admin', newPassword: NEW_PASSWORD }),
+      });
+      const all = logged.join('\n');
+      expect(all).not.toContain(NEW_PASSWORD);
+      expect(all).not.toContain(OLD_TRY);
+      expect(all).not.toContain('"password"');
+      expect(all).not.toContain('"newPassword"');
+    } finally {
+      spies.forEach(s => s.mockRestore());
+      await serverRun.stop();
+    }
+  });
+});
+
+d('--server : avertissement au démarrage tant que le mot de passe par défaut est là', () => {
+  it('texte sans mot de passe : « mot de passe par défaut » seulement', () => {
+    expect(INITIAL_PASSWORD_WARNING).toContain('mot de passe par défaut');
+    expect(INITIAL_PASSWORD_WARNING).not.toMatch(/mot de passe\s*:\s*\S/);
+  });
+
+  it('--server : avertissement dans le journal au démarrage tant que le mot de passe par défaut est là', async () => {
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
+    const port = somePort();
+    const serverRun = createStationServer({
+      db,
+      userDataDir: () => dir,
+      accounts: () => accounts,
+      host: '127.0.0.1',
+      reserve,
+      runOverride: { enabled: true, port, useHttps: false },
+    });
+    try {
+      await serverRun.apply();
+      expect(warn).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.stringContaining(INITIAL_PASSWORD_WARNING)
+      );
+    } finally {
+      warn.mockRestore();
       await serverRun.stop();
     }
   });
