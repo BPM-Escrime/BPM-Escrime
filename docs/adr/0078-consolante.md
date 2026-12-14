@@ -1,6 +1,6 @@
 # ADR-0078 — Consolante : tableau à part pour les éliminés des poules ou du premier tour, réglage de la phase tableau, classement officiel inchangé ; double élimination et repêchage écartés
 
-- **Statut** : Proposée
+- **Statut** : Proposée. Amendements annoncés de l'[ADR-0041](0041-controles-structure-mode-expert.md) (S6), de l'[ADR-0044](0044-equipes-formule-v2.md) (tableau d'équipes) et de l'[ADR-0046](0046-toutes-les-places-equipes-export.md) (refus en équipes), à écrire dans la PR du lot de code (« Amendements annoncés »)
 - **Date** : 2026-12-14
 - **Tickets** : #1948 (lot 4, étape G7 ; formule I10 ; I11 et I12 écartées) ; précise [ADR-0036](0036-formule-v2-arbre-par-phase.md) (phase tableau, « consolante, repêchage : réglages de phase »), [ADR-0041](0041-controles-structure-mode-expert.md) (S6) et [ADR-0044](0044-equipes-formule-v2.md) (briques refusées en équipes) ; s'appuie sur [ADR-0002](0002-couches-et-dependances.md), [ADR-0005](0005-journal-un-fait-un-chemin.md), [ADR-0007](0007-format-evenement.md), [ADR-0017](0017-projections-etat-epreuve.md), [ADR-0046](0046-toutes-les-places-equipes-export.md)
 
@@ -59,8 +59,10 @@
   - `entrants` `firstRound` ou `both` avec `allPlaces` : les perdants du premier tour jouent
     déjà leurs places ;
   - consolante sur un tableau arrêté (`stopAt`) ou sur le tableau qui le suit.
-- En équipes, la consolante est refusée (`team_brick_unsupported`, ADR-0044).
-- Une fois le tableau tiré, `plate` ne change plus (S6, comme « toutes les places »).
+- En équipes, la consolante est refusée (`team_brick_unsupported`) : ADR-0044 et ADR-0046
+  amendées (voir « Amendements annoncés »).
+- Une fois le tableau tiré, `plate` ne change plus (S6, comme « toutes les places ») : ADR-0041
+  amendée (voir « Amendements annoncés »).
 
 **Construction par le moteur, dérivée des faits**
 
@@ -109,6 +111,21 @@
 - **Double élimination** et **tableau à repêchage** ne sont pas proposés. Le glossaire le dit ;
   le tableau des formules de l'épique est mis à jour (I11, I12 écartées).
 
+**Amendements annoncés, écrits avec le lot de code**
+
+ADR acceptées : chaque phrase s'écrit sur place, avec « remplace « … » », dans la PR du lot de
+code qui la prouve par le code et les tests ([ADR-0001](0001-processus-adr.md)).
+
+- **ADR-0041, S6** : la liste des réglages figés d'un tableau tiré gagne la consolante :
+  « le mode d'un tableau tiré (petite finale, « toutes les places » et sa borne `placesUpTo`,
+  mode de tirage, consolante `plate`, [ADR-0078](0078-consolante.md)) non plus ».
+- **ADR-0044, tableau d'équipes** : « seul un tableau arrêté (`stopAt`) reste refusé
+  (`team_brick_unsupported`) » devient « un tableau arrêté (`stopAt`) et la consolante (`plate`,
+  ADR-0078) restent refusés (`team_brick_unsupported`) ».
+- **ADR-0046, toutes les places en équipes** : « le refus `team_brick_unsupported` ne vaut plus
+  que pour un tableau arrêté (`stopAt`) » devient « le refus `team_brick_unsupported` ne vaut
+  plus que pour un tableau arrêté (`stopAt`) et pour la consolante (`plate`, ADR-0078) ».
+
 ## Conséquences
 
 - La formule I10 devient réalisable, pour les éliminés des poules, du premier tour ou des deux.
@@ -116,6 +133,8 @@
   migration de schéma, aucun nouvel événement.
 - Le classement officiel et les exports fédéraux ne bougent pas, même avec une consolante.
 - Une épreuve avec consolante se termine plus tard : la phase Résultats attend la consolante.
+- Le glossaire change : « Les tireurs éliminés peuvent seulement jouer des matchs de
+  classement » devient faux ; il gagne l'entrée « Consolante » (lot de code).
 - Tests attendus :
   - construction : 3, 5, 8, 13 entrants ; ordre ; exempts ; identifiants ; petite finale ;
   - entrants `pool`, `firstRound`, `both` ; création au bon moment ;
