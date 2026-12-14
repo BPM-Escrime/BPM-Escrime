@@ -4,7 +4,7 @@
  * Licensed under GPL-3.0
  */
 import type { RemoteSession } from '../../shared/types/remote';
-import { allConsolationBrackets, allTableauMatches } from '../../shared/domain/ranking/splitGroups';
+import { allConsolationBrackets, allPlates, allTableauMatches } from '../../shared/domain/ranking/splitGroups';
 import { seriesRefereeOf } from '../../shared/domain/pools/splitPool';
 
 export interface ResolvedReferee {
@@ -118,6 +118,8 @@ export function resolveTableauMatchReferees(
     const all = [
       ...(allTableauMatches(raw) as unknown as StateEntry[]),
       ...allConsolationBrackets(raw).flatMap(b => b.matches as unknown as StateEntry[]),
+      // Consolante (docs/adr/0078)
+      ...allPlates(raw).flatMap(p => p.matches as unknown as StateEntry[]),
     ];
     const refs = refsOf(all.find(x => x?.id === matchId));
     return refs.length < 2 ? null : joinReferees(ctx, refs);

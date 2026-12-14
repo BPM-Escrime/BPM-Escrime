@@ -6,6 +6,7 @@
  */
 import { MatchStatus, type Match, type Pool, type PoolRanking } from '../../types';
 import type { ConsolationBracket, TableauMatch } from '../tableau/tableauTypes';
+import { plateStateOf, type PlateTableau } from '../tableau/plate';
 import type {
   CompetitionFacts,
   MatchFact,
@@ -107,6 +108,8 @@ export interface CompetitionStateView {
   skipPoolPhase?: boolean;
   tableauMatches: TableauMatch[];
   consolationBrackets: ConsolationBracket[];
+  /** Consolante du tableau unique (docs/adr/0078) */
+  plate?: PlateTableau | null;
   /** Tirage du tableau unique ou du tableau d'équipes (docs/adr/0045) ; absent : non comparé */
   tableauDraw?: TableauDrawState | null;
   /** Tableaux séparés après les poules : tableau de chaque groupe (docs/adr/0024) */
@@ -115,6 +118,7 @@ export interface CompetitionStateView {
     {
       tableauMatches: TableauMatch[];
       consolationBrackets: ConsolationBracket[];
+      plate?: PlateTableau | null;
       tableauDraw?: TableauDrawState;
     }
   >;
@@ -279,7 +283,12 @@ export function compareWithState(
   const matchesOf = (t: {
     tableauMatches: TableauMatch[];
     consolationBrackets: ConsolationBracket[];
-  }) => [...t.tableauMatches, ...t.consolationBrackets.flatMap(b => b.matches)];
+    plate?: PlateTableau | null;
+  }) => [
+    ...t.tableauMatches,
+    ...t.consolationBrackets.flatMap(b => b.matches),
+    ...(t.plate?.matches ?? []),
+  ];
   // Matchs des tableaux que le journal connaît (tirage journalisé)
   const known = [
     ...(facts.tableau ? matchesOf(state) : []),
@@ -561,6 +570,7 @@ export function stateView(
     skipPoolPhase: session.skipPoolPhase === true,
     tableauMatches: list<TableauMatch>(session.tableauMatches),
     consolationBrackets: list<ConsolationBracket>(session.consolationBrackets),
+    plate: plateStateOf(session.plate),
     // Tirage comparé dès que l'état porte un tableau unique ou un tirage (docs/adr/0045)
     ...('tableauDraw' in session || list(session.tableauMatches).length > 0
       ? { tableauDraw: tableauDrawStateOf(session.tableauDraw) }

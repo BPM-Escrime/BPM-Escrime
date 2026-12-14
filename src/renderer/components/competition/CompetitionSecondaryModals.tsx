@@ -10,6 +10,7 @@ import type {
   FinalResult,
   TableauMatch,
 } from '../../../shared/domain/tableau/tableauTypes';
+import type { PlateTableau } from '../../../shared/domain/tableau/plate';
 import type { usePoolManagement } from '../../hooks/usePoolManagement';
 import { QRCodeShare } from '../QRCodeShare';
 import type { AnalyticsTab } from '../AnalyticsDashboard';
@@ -37,6 +38,8 @@ interface CompetitionSecondaryModalsProps {
   pools: Pool[];
   tableauMatches: TableauMatch[];
   consolationBrackets?: ConsolationBracket[];
+  /** Consolantes créées par le moteur (docs/adr/0078) */
+  plates?: PlateTableau[];
   overallRanking?: PoolRanking[];
   finalResults?: FinalResult[];
   analyticsInitialTab?: AnalyticsTab;
@@ -53,6 +56,7 @@ const CompetitionSecondaryModals: React.FC<CompetitionSecondaryModalsProps> = ({
   pools,
   tableauMatches,
   consolationBrackets,
+  plates,
   overallRanking,
   finalResults,
   analyticsInitialTab,
@@ -84,6 +88,7 @@ const CompetitionSecondaryModals: React.FC<CompetitionSecondaryModalsProps> = ({
             fencers={fencers}
             tableauMatches={tableauMatches}
             consolationBrackets={consolationBrackets}
+            plates={plates}
             overallRanking={overallRanking}
             finalResults={finalResults}
             initialTab={analyticsInitialTab}

@@ -37,6 +37,7 @@ import {
   type TableauDrawBounds,
   type TableauDrawMode,
 } from '../tableau/tableauDraw';
+import { isPlateSettings, type PlateSettings } from '../tableau/plateSettings';
 
 /** Réglages v1 non exécutés, gardés pour l'aller-retour avec `customFormula` (retirés à la 3.0) */
 export type LegacyPoolSettings = Pick<
@@ -181,6 +182,12 @@ export interface TableauPhase extends PhaseEntrySettings {
   drawUpTo?: number;
   /** Épreuve par équipes : surcharge de la règle de rencontre, champ par champ (ADR-0044) */
   teamMatch?: Partial<TeamMatchRule>;
+  /**
+   * Consolante (docs/adr/0078) : tableau à part pour les éliminés des poules, les perdants du
+   * premier tour, ou les deux ; classement à part. Réglage de structure, figé une fois le
+   * tableau tiré (S6). Refusée en équipes, sur un tableau arrêté et sur le tableau qui le suit.
+   */
+  plate?: PlateSettings;
   legacy?: LegacyTableauSettings;
 }
 
@@ -752,6 +759,24 @@ export function tableauPlacesUpToOf(
 ): number | undefined {
   const f = readableFormulaOf(settings);
   return placesUpToOfPhase(f ? phaseSettings(f, currentTableauRef(closedStages)) : undefined);
+}
+
+/** Consolante d'une phase tableau (docs/adr/0078) : réglage valide, sinon aucune */
+export function plateOfPhase(t: TableauPhase | undefined): PlateSettings | undefined {
+  return isPlateSettings(t?.plate) ? t.plate : undefined;
+}
+
+/**
+ * Consolante du tableau joué (docs/adr/0078) : celle de la formule enregistrée ; undefined sans
+ * formule ou sans réglage (aucun réglage plat ne la porte). Même lecture à l'écran et au moteur.
+ */
+export function tableauPlateOf(
+  settings: Partial<CompetitionSettings> | undefined,
+  /** Tableaux arrêtés clos : tableau suivant (ADR-0048) */
+  closedStages = 0
+): PlateSettings | undefined {
+  const f = readableFormulaOf(settings);
+  return plateOfPhase(f ? phaseSettings(f, currentTableauRef(closedStages)) : undefined);
 }
 
 /** Filtres du classement final de l'épreuve : ceux de la formule, aucun par défaut (docs/adr/0043, F4d) */

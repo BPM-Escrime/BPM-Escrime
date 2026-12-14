@@ -61,6 +61,7 @@ const TABLEAU_DIFF = [
   'draw',
   'drawHeads',
   'drawUpTo',
+  'plate',
   'entries',
   'target',
 ] as const;

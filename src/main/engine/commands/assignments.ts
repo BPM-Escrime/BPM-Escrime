@@ -156,11 +156,18 @@ export function assignMatches(ctx: CommandContext, input: AssignMatchesInput) {
     const slot = slots.find(
       s =>
         s.matches.some(m => m.id === a.matchId) ||
-        s.brackets.some(b => b.matches.some(m => m.id === a.matchId))
+        s.brackets.some(b => b.matches.some(m => m.id === a.matchId)) ||
+        !!s.plate?.matches.some(m => m.id === a.matchId)
     );
     if (!slot) throw new CommandError('match_not_found', `Match introuvable : ${a.matchId}`);
     if (slot.matches.some(m => m.id === a.matchId)) {
       slot.matches = slot.matches.map(m => (m.id === a.matchId ? applyToTableau(m, a) : m));
+    } else if (slot.plate?.matches.some(m => m.id === a.matchId)) {
+      // Consolante (docs/adr/0078) : arbitre et piste comme un match du tableau
+      slot.plate = {
+        ...slot.plate,
+        matches: slot.plate.matches.map(m => (m.id === a.matchId ? applyToTableau(m, a) : m)),
+      };
     } else {
       slot.brackets = slot.brackets.map(b =>
         b.matches.some(m => m.id === a.matchId)
@@ -197,6 +204,7 @@ export function assignMatches(ctx: CommandContext, input: AssignMatchesInput) {
         ...slotPatch(view, slot, {
           tableauMatches: slot.matches,
           consolationBrackets: slot.brackets,
+          ...(slot.plate ? { plate: slot.plate } : {}),
         }),
       };
     }

@@ -75,6 +75,12 @@ import {
   TABLEAU_DRAW_MODES,
   type TableauDrawMode,
 } from '../tableau/tableauDraw';
+import {
+  PLATE_ENTRANTS,
+  isPlateSettings,
+  takesFirstRoundLosers,
+  takesPoolEliminated,
+} from '../tableau/plateSettings';
 export { tiesIssue };
 
 const isPool = (p: FormulaPhaseV2): p is PoolRoundPhase => p.kind === 'pool';
@@ -466,10 +472,33 @@ const TABLEAU_FIELDS = [
   'draw',
   'drawHeads',
   'drawUpTo',
+  'plate',
   'teamMatch',
   'entries',
   'target',
 ] as const;
+
+/**
+ * Consolante (docs/adr/0078) : forme du réglage, puis place du tableau dans la formule. Éliminés
+ * des poules : un tour de poules juste avant le tableau (début d'une branche admis : la scission
+ * suit le tour). Perdants du premier tour : sans « toutes les places », qui les fait déjà jouer.
+ * Ni sur un tableau arrêté, ni sur le tableau qui le suit. null : réglage admis ou absent.
+ */
+export function plateIssue(phases: FormulaPhaseV2[], t: TableauPhase, inBranch: boolean): string | null {
+  if (t.plate === undefined) return null;
+  if (!isPlateSettings(t.plate))
+    return `consolante : entrants ${PLATE_ENTRANTS.join(' | ')} et petite finale (booléen) attendus`;
+  if (t.stopAt) return 'consolante : refusée sur un tableau arrêté';
+  const at = phases.indexOf(t);
+  if (phases.slice(0, at).some(p => isTableau(p) && !!p.stopAt))
+    return 'consolante : refusée sur le tableau qui suit un tableau arrêté';
+  if (takesFirstRoundLosers(t.plate) && t.allPlaces)
+    return 'consolante des perdants du premier tour : sans « toutes les places », qui les fait déjà jouer';
+  const prev = phases[at - 1];
+  if (takesPoolEliminated(t.plate) && !(prev ? isPool(prev) : inBranch))
+    return 'consolante des éliminés des poules : un tour de poules juste avant le tableau';
+  return null;
+}
 
 /**
  * Places tirées (docs/adr/0046) : `placesUpTo` parmi 4, 8… 256, et avec « toutes les places »
@@ -703,7 +732,7 @@ function setPool(
 function setTableau(p: TableauPhase, raw: Record<string, unknown>, where: string): TableauPhase {
   const s = renamed(raw, TABLEAU_ALIASES);
   checkFields(s, TABLEAU_FIELDS, where);
-  const { stopAt, draw, placesUpTo, drawHeads, drawUpTo, ...rest } = s;
+  const { stopAt, draw, placesUpTo, drawHeads, drawUpTo, plate, ...rest } = s;
   const next: TableauPhase = withEntrySettings(
     withTeamMatchOverride({ ...p, ...(rest as Partial<TableauPhase>) }, rest, where),
     rest,
@@ -738,6 +767,16 @@ function setTableau(p: TableauPhase, raw: Record<string, unknown>, where: string
         `${where} : « placesUpTo » attend ${TABLEAU_PLACES_UP_TO.join(', ')} (ou null : toutes)`
       );
     else next.placesUpTo = placesUpTo;
+  }
+  if (plate !== undefined) {
+    // null : pas de consolante (clé absente) ; forme et place jugées par les remarques
+    // (plateIssue, docs/adr/0078)
+    if (plate === null) delete next.plate;
+    else if (!plate || typeof plate !== 'object' || Array.isArray(plate))
+      throw new FormulaOperationError(
+        `${where} : « plate » attend { entrants: ${PLATE_ENTRANTS.join(' | ')}, thirdPlace } (ou null : aucune)`
+      );
+    else next.plate = plate as TableauPhase['plate'];
   }
   if (stopAt !== undefined) {
     // null ou 0 : tableau jusqu'à la finale
@@ -1178,6 +1217,9 @@ function formulaIssues(
     // Bornes du tirage par paires (docs/adr/0045, amendée le 2026-11-28)
     const boundsIssue = drawBoundsIssue(tableau);
     if (boundsIssue) out.push(remark('invalid_draw_bounds', key, `tableau : ${boundsIssue}`));
+    // Consolante (docs/adr/0078)
+    const plateProblem = plateIssue(f.phases, tableau, inBranch);
+    if (plateProblem) out.push(remark('invalid_plate', key, `tableau : ${plateProblem}`));
   });
   // Rang calculé des équipes (ADR-0044 amendée le 2026-11-28) : bpm, ffe ou entered
   const entryRule = f.general.teamEntryRanking;

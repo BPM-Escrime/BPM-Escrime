@@ -104,6 +104,7 @@ export function closeTableauStage(
       consolationBrackets: [],
       finalResults: [],
       tableauDraw: undefined,
+      plate: undefined,
     };
     writeSession(
       ctx,

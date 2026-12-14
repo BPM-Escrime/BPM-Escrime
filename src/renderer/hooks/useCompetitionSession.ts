@@ -24,6 +24,7 @@ import type {
   RapieresSession,
 } from '../../shared/domain/rapieres/rapieres.types';
 import type { GroupTableau } from '../../shared/domain/ranking/splitGroups';
+import type { PlateTableau } from '../../shared/domain/tableau/plate';
 import type { PoolWavesState } from '../../shared/domain/pools/waves';
 
 export type Phase =
@@ -85,6 +86,10 @@ export interface SessionState {
   tableauMatches: TableauMatch[];
   finalResults: FinalResult[];
   consolationBrackets: ConsolationBracket[];
+  /** Consolante du tableau unique, créée par le moteur, lue seulement (docs/adr/0078) */
+  plate?: PlateTableau;
+  /** Classement de la consolante, à part du classement officiel (docs/adr/0078) */
+  plateRanking?: FinalResult[];
   currentPoolRound: number;
   skipPoolPhase: boolean;
   /** Poules lancées au moins une fois (#1499) ; absent des anciennes sessions */
@@ -197,6 +202,7 @@ export const useCompetitionSession = (props: UseCompetitionSessionProps) => {
             tableauMatches: state.tableauMatches || [],
             finalResults: state.finalResults || [],
             consolationBrackets: state.consolationBrackets || [],
+            ...(state.plate ? { plate: state.plate, plateRanking: state.plateRanking ?? [] } : {}),
             currentPoolRound: state.currentPoolRound || 1,
             skipPoolPhase: state.skipPoolPhase ?? false,
             poolsLaunched: state.poolsLaunched,

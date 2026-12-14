@@ -10,7 +10,8 @@ import { poolSheetDocument } from '../../../shared/domain/printing/printFingerpr
 import { useState, useCallback, useEffect, useMemo } from 'react';
 import { questStateOf } from './questState';
 import { FencerStatus, type Fencer, type Pool } from '../../../shared/types';
-import type { TableauMatch } from '../../../shared/domain/tableau/tableauTypes';
+import type { FinalResult, TableauMatch } from '../../../shared/domain/tableau/tableauTypes';
+import type { PlateTableau } from '../../../shared/domain/tableau/plate';
 import {
   poolsHaveScores,
   poolsMatchFencers,
@@ -227,6 +228,23 @@ export function useCompetitionSessionSync(ctx: Ctx) {
   });
   // Réglages enregistrés au lancement des poules du tour (docs/adr/0066)
   const poolPreparation = restoredState?.poolPreparation;
+  // Consolante (docs/adr/0078) : créée par le moteur seul, relue dans l'état ; tableaux séparés :
+  // celle du groupe affiché
+  const plate: PlateTableau | null = splitCriteria
+    ? ((activeSplitGroup ? groupTableaux[activeSplitGroup]?.plate : undefined) ?? null)
+    : (restoredState?.plate ?? null);
+  const plateRankingShown: FinalResult[] = splitCriteria
+    ? ((activeSplitGroup ? groupTableaux[activeSplitGroup]?.plateRanking : undefined) ?? [])
+    : (restoredState?.plateRanking ?? []);
+  const plates = useMemo(
+    () =>
+      splitCriteria
+        ? Object.values(groupTableaux).flatMap(g => (g.plate ? [g.plate] : []))
+        : restoredState?.plate
+          ? [restoredState.plate]
+          : [],
+    [splitCriteria, groupTableaux, restoredState?.plate]
+  );
 
   // Préparation non lancée gardée par le poste à chaque modification (docs/adr/0066) ; après le
   // lancement, plus rien : la préparation est un fait de l'épreuve
@@ -678,6 +696,9 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     reprepare,
     setReprepare,
     poolPreparation,
+    plate,
+    plateRanking: plateRankingShown,
+    plates,
     isLoaded,
     fireWebhookNotif,
     handleCheckInFencer,

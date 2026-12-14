@@ -14,6 +14,7 @@ import { poolWavesOf } from '../../../shared/domain/pools/waves';
 import { groupTableauxView } from './groupTableaux';
 import { tableauDrawStateOf } from '../../../shared/domain/tableau/tableauDraw';
 import { barragesStateOf } from '../../../shared/domain/ranking/barrage';
+import { plateRanking, plateStateOf } from '../../../shared/domain/tableau/plate';
 import {
   competitionProgressOf,
   type ProgressInput,
@@ -54,6 +55,9 @@ export function progressInputOf(state: CompetitionStateDTO | null): ProgressInpu
     consolations: [
       ...state.consolationBrackets.map(b => b.matches),
       ...groups.flatMap(g => g.consolationBrackets.map(b => b.matches)),
+      // Consolante (docs/adr/0078) : la phase du tableau reste ouverte jusqu'à sa fin
+      ...(state.plate ? [state.plate.matches] : []),
+      ...groups.flatMap(g => (g.plate ? [g.plate.matches] : [])),
     ],
     ...(state.teams
       ? { teams: { pool: state.teams.poolMatches, tableau: state.teams.tableauMatches } }
@@ -93,6 +97,7 @@ export function competitionState(
     Array.isArray(session.tableauMatches) &&
     session.tableauMatches.length > 0 &&
     Object.values(groups).some(g => g.tableauMatches === session.tableauMatches);
+  const plate = plateStateOf(session.plate);
   const ui = (session.uiState ?? {}) as { currentPoolRound?: number };
   const prep = session.poolPrepParams as CompetitionStateDTO['poolPrepParams'];
   const state: CompetitionStateDTO = {
@@ -107,6 +112,8 @@ export function competitionState(
     tableauMatches: rootMoved ? [] : arr(session.tableauMatches),
     finalResults: rootMoved ? [] : arr(session.finalResults),
     consolationBrackets: rootMoved ? [] : arr(session.consolationBrackets),
+    // Consolante du tableau unique (docs/adr/0078) ; groupes : dans groupTableaux
+    ...(plate && !rootMoved ? { plate, plateRanking: plateRanking(plate) } : {}),
     // Tour courant : l'écran le range dans uiState, le moteur au premier niveau
     currentPoolRound: Number(ui.currentPoolRound ?? session.currentPoolRound ?? 1) || 1,
     skipPoolPhase: session.skipPoolPhase === true,

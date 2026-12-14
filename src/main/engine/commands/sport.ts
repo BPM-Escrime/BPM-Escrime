@@ -121,6 +121,13 @@ import {
 import type { TableauDrawState } from '../../../shared/domain/tableau/tableauDraw';
 import type { ManualDrawBlock } from '../../../shared/domain/tableau/tableauManualDraw';
 import { legacyRapieresRead } from '../../../shared/domain/formula/rapieresFormula';
+import {
+  plateDone,
+  syncPlate,
+  takesFirstRoundLosers,
+  type PlateTableau,
+} from '../../../shared/domain/tableau/plate';
+import { plateInput, type PlateInput } from './plate';
 import { stoppedTableauOf } from '../../../shared/domain/formula/formulaSteps';
 import { drawnEntryRanking, isEntryTableau } from '../../../shared/domain/formula/directEntries';
 import {
@@ -486,8 +493,9 @@ export function generatePools(
       finalResults: [],
       consolationBrackets: [],
       groupTableaux: {},
-      // Tirage effacé avec le tableau (docs/adr/0045)
+      // Tirage effacé avec le tableau (docs/adr/0045), consolante aussi (docs/adr/0078)
       tableauDraw: undefined,
+      plate: undefined,
       skipPoolPhase: false,
       poolsLaunched: true,
       // Barrage ouvert devenu inutile effacé (docs/adr/0049, amendée le 2026-11-30)
@@ -837,6 +845,7 @@ function recordPoolScore(
               finalResults: [],
               groupTableaux: {},
               tableauDraw: undefined,
+              plate: undefined,
             }
           : {}),
       });
@@ -1165,11 +1174,16 @@ export function buildBracket(
       });
     }
     persistTableau(ctx, comp, matches, next?.maxScore);
+    // Consolante des éliminés des poules : construite au tirage (docs/adr/0078) ; celle des
+    // perdants du premier tour attend la fin de ce tour (settleBracket)
+    const plateIn = plateInput(ctx, comp, session, { group, atRoot: !group, plate: null });
+    const plate = syncPlate(null, plateIn.settings, matches, plateIn.eliminated(matches), plateIn.group);
     const fresh = {
       tableauMatches: matches,
       finalResults: [],
       consolationBrackets: [],
       tableauDraw: draw,
+      plate: plate ?? undefined,
     };
     writeSession(ctx, competitionId, {
       ...appliedBarragePatch(
@@ -1189,6 +1203,7 @@ export function buildBracket(
                   consolationBrackets: [],
                   finalResults: [],
                   tableauDraw: undefined,
+                  plate: undefined,
                 }
               : {}),
           }
@@ -1232,9 +1247,13 @@ export function settleBracket(
   brackets: ConsolationBracket[],
   mainChanged: boolean,
   /** Tableau d'un groupe (docs/adr/0024) : classement du groupe, identifiants préfixés */
-  slot: Pick<TableauSlot, 'group' | 'atRoot'> = { group: null, atRoot: true }
+  slot: Pick<TableauSlot, 'group' | 'atRoot'> = { group: null, atRoot: true },
+  /** Consolante du tableau (docs/adr/0078) ; absente : aucune */
+  plateIn?: PlateInput
 ): {
   brackets: ConsolationBracket[];
+  /** Consolante créée dès que ses entrants sont connus, puis tenue à jour (docs/adr/0078) */
+  plate: PlateTableau | null;
   done: boolean;
   finalResults: ReturnType<typeof calculateFinalResults>;
 } {
@@ -1259,26 +1278,37 @@ export function settleBracket(
     // Tableau de groupe : tableaux de classement préfixés, uniques dans l'épreuve
     if (slot.group && !slot.atRoot) brackets = prefixBrackets(brackets, slot.group);
   }
-  const done = playAll
-    ? allPlacesDone(matches, brackets, size, placesUpTo)
-    : isTableauDone(matches);
+  // Consolante (docs/adr/0078) : créée par le moteur seul ; la phase tableau l'attend
+  const eliminated = plateIn ? plateIn.eliminated(matches) : [];
+  const plate = plateIn
+    ? syncPlate(plateIn.current, plateIn.settings, matches, eliminated, plateIn.group)
+    : null;
+  const plateFinished = plateIn ? plateDone(plate, plateIn.settings, matches, eliminated) : true;
+  const done =
+    (playAll ? allPlacesDone(matches, brackets, size, placesUpTo) : isTableauDone(matches)) &&
+    plateFinished;
   const finalResults = done
     ? playAll
       ? buildCombinedResults(matches, brackets, ranking)
       : calculateFinalResults(matches, ranking, size)
     : [];
-  return { brackets, done, finalResults };
+  return { brackets, plate, done, finalResults };
 }
 
-/** Tableau principal ou tableau de classement (« toutes les places ») contenant le match */
+/**
+ * Tableau principal, tableau de classement (« toutes les places ») ou consolante (docs/adr/0078)
+ * contenant le match
+ */
 function locateBracketMatch(
   main: TableauMatch[],
   brackets: ConsolationBracket[],
-  matchId: string
-): { list: TableauMatch[]; bracket: ConsolationBracket | null } {
-  if (main.some(m => m.id === matchId)) return { list: main, bracket: null };
-  const bracket = brackets.find(b => b.matches.some(m => m.id === matchId))!;
-  return { list: bracket.matches, bracket };
+  matchId: string,
+  plate: PlateTableau | null
+): { list: TableauMatch[]; bracket: ConsolationBracket | null; inPlate: boolean } {
+  if (main.some(m => m.id === matchId)) return { list: main, bracket: null, inPlate: false };
+  const bracket = brackets.find(b => b.matches.some(m => m.id === matchId));
+  if (bracket) return { list: bracket.matches, bracket, inPlate: false };
+  return { list: plate!.matches, bracket: null, inPlate: true };
 }
 
 function recordBracketScore(
@@ -1292,8 +1322,10 @@ function recordBracketScore(
   const copy = cloneSlot(slot);
   let matches = copy.matches;
   let brackets = copy.brackets;
+  let plate = copy.plate;
+  const plateIn = plateInput(ctx, comp, session, copy);
   const size = deriveFirstRound(matches);
-  let { list, bracket } = locateBracketMatch(matches, brackets, input.matchId);
+  let { list, bracket, inPlate } = locateBracketMatch(matches, brackets, input.matchId, plate);
   const target = list.find(m => m.id === input.matchId)!;
   if (target.isBye || !target.fencerA || !target.fencerB) {
     throw new CommandError('match_not_ready', 'Match incomplet (tireur attendu) ou exempt');
@@ -1303,8 +1335,10 @@ function recordBracketScore(
     // vainqueur de barrage déjà placé au premier tour : correction à l'écran
     const parentId = bracket?.id ?? 'main';
     const isBarrage = !bracket && target.round === size * 2;
+    // La consolante n'a pas de tableau de classement (docs/adr/0078)
     if (
       playAll &&
+      !inPlate &&
       (isBarrage ||
         brackets.some(b => b.parentBracketId === parentId && b.sourceRound === target.round))
     ) {
@@ -1313,12 +1347,24 @@ function recordBracketScore(
         'Tableau de classement déjà construit depuis ce tour : correction à l’écran'
       );
     }
+    // Consolante construite depuis les perdants du premier tour : ses entrants sont figés
+    // (docs/adr/0078)
+    if (!bracket && !inPlate && plate && target.round === size && plateIn.settings) {
+      if (takesFirstRoundLosers(plateIn.settings))
+        throw new CommandError(
+          'next_match_played',
+          'Consolante déjà construite depuis le premier tour : ses entrants ne changent plus'
+        );
+    }
     // Correction : possible tant que le vainqueur n'a pas tiré le tour suivant
     const reset = resetTableauMatch(list, target.id);
     if (!reset) throw new CommandError('next_match_played', 'Le tour suivant est déjà joué');
     if (bracket) {
       brackets = brackets.map(b => (b.id === bracket!.id ? { ...b, matches: reset } : b));
-      ({ list, bracket } = locateBracketMatch(matches, brackets, input.matchId));
+      ({ list, bracket, inPlate } = locateBracketMatch(matches, brackets, input.matchId, plate));
+    } else if (inPlate) {
+      plate = { ...plate!, matches: reset };
+      ({ list, bracket, inPlate } = locateBracketMatch(matches, brackets, input.matchId, plate));
     } else {
       matches = reset;
       list = matches;
@@ -1371,13 +1417,21 @@ function recordBracketScore(
     // Tableau de classement : propagation interne, comme updateConsolationMatch à l'écran
     propagateWinners(bracket.matches, bracket.size);
     bracket.isComplete = isBracketComplete(bracket.matches);
+  } else if (inPlate) {
+    // Consolante : propagation interne (docs/adr/0078)
+    propagateWinners(plate!.matches, plate!.size);
+    plate!.isComplete = isBracketComplete(plate!.matches);
   }
-  const settled = settleBracket(comp, session, matches, brackets, !bracket, slot);
+  const settled = settleBracket(comp, session, matches, brackets, !bracket && !inPlate, slot, {
+    ...plateIn,
+    current: plate,
+  });
   brackets = settled.brackets;
   const { done, finalResults } = settled;
   const patch = slotPatch(session, slot, {
     tableauMatches: matches,
     ...(playAll ? { consolationBrackets: brackets } : {}),
+    ...(plateIn.settings || plate ? { plate: settled.plate } : {}),
     finalResults,
   });
   const allDone = allTableauxDone(comp, session, patch, done);
@@ -1445,7 +1499,7 @@ function recordBracketScore(
     dryRun: !!input.dryRun,
     kind: 'bracket' as const,
     match: bracketMatchView(m),
-    bracket: bracket?.name ?? null,
+    bracket: bracket?.name ?? (inPlate ? 'Consolante' : null),
     bracketComplete: done,
     podium: finalResults.slice(0, 4).map(r => ({ rank: r.rank, fencer: fencerRef(r.fencer) })),
   };

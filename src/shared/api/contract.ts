@@ -63,6 +63,7 @@ import {
 import { Category, Gender, Weapon, type Fencer, type Pool, type PoolRanking } from '../types';
 import { formulaOperations, TemplateId } from './contractFormula';
 import type { ConsolationBracket, FinalResult, TableauMatch } from '../domain/tableau/tableauTypes';
+import type { PlateTableau } from '../domain/tableau/plate';
 import type { TableauStageRecord } from '../domain/tableau/tableauStage';
 import type { BarrageState } from '../domain/ranking/barrage';
 import type { RapieresLegacyState, RapieresSession } from '../domain/rapieres/rapieres.types';
@@ -224,6 +225,10 @@ const CompetitionStateSchema = z.object({
   tableauMatches: z.array(z.custom<TableauMatch>()),
   finalResults: z.array(z.custom<FinalResult>()),
   consolationBrackets: z.array(z.custom<ConsolationBracket>()),
+  /** Consolante des éliminés (docs/adr/0078), créée par le moteur ; groupes : groupTableaux */
+  plate: z.custom<PlateTableau>().optional(),
+  /** Classement de la consolante, à part du classement officiel (docs/adr/0078) */
+  plateRanking: z.array(z.custom<FinalResult>()).optional(),
   currentPoolRound: z.number().int(),
   skipPoolPhase: z.boolean(),
   poolsLaunched: z.boolean().optional(),

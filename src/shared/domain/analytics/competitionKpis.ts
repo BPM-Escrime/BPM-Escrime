@@ -382,6 +382,8 @@ export function organisationKpis(input: {
   tableauMatches?: KpiTableauMatch[];
   /** Consolantes du mode « toutes les places » */
   consolationMatches?: KpiTableauMatch[][];
+  /** Consolantes (docs/adr/0078) : matchs comptés comme ceux du tableau */
+  plateMatches?: KpiTableauMatch[][];
   playAllPositions?: boolean;
   timings?: MatchTiming[];
   events?: RemoteEvent[];
@@ -397,6 +399,7 @@ export function organisationKpis(input: {
     pools,
     tableauMatches = [],
     consolationMatches = [],
+    plateMatches = [],
     playAllPositions = false,
     timings = [],
     events = [],
@@ -447,7 +450,8 @@ export function organisationKpis(input: {
   const competitionBouts = countCompetitionBouts(
     tableauMatches,
     consolationMatches.map(matches => ({ matches })),
-    playAllPositions
+    playAllPositions,
+    plateMatches.map(matches => ({ matches }))
   );
   const tableauBouts = competitionBouts.main;
   const tableauDone = competitionBouts.done;

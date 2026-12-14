@@ -11,7 +11,12 @@ export {
   ConsolationBracket,
   propagateWinners,
 } from '../../shared/domain/tableau/tableauTypes';
-import { TableauMatch, propagateWinners } from '../../shared/domain/tableau/tableauTypes';
+import {
+  TableauMatch,
+  propagateWinners,
+  type ConsolationBracket,
+} from '../../shared/domain/tableau/tableauTypes';
+import { plateSettled, type PlateTableau } from '../../shared/domain/tableau/plate';
 import Bracket from './Bracket';
 import MatchCard from './tableau/MatchCard';
 import BracketMinimap from './tableau/BracketMinimap';
@@ -55,6 +60,20 @@ import { useTableauViewState } from '../hooks/tableauView/useTableauViewState';
 import { useTableauPrinting } from './tableau/useTableauPrinting';
 
 // ─── Static style constants ───────────────────────────────────────────────────
+
+/** Consolante présentée comme un tableau de la section des tableaux de classement */
+function plateBracketView(plate: PlateTableau, name: string): ConsolationBracket {
+  return {
+    id: plate.id,
+    name,
+    firstPlace: 1,
+    matches: plate.matches,
+    size: plate.size,
+    isComplete: plate.isComplete,
+    sourceRound: 0,
+    parentBracketId: '',
+  };
+}
 
 const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProps) => {
   const tableauViewState = useTableauViewState({ ...props });
@@ -156,6 +175,8 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
     visualBaseRound,
     isRoundExpanded,
     colRefs,
+    plate,
+    onPlateAssign,
     thirdPlaceMatch,
     setCollapsedRounds,
     setExpandedRounds,
@@ -298,7 +319,7 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
     onMatchesChange([...updatedMatches]);
 
     // Vérifier si le tableau est complet après statut spécial
-    if (isTableauDone(updatedMatches) && onComplete) {
+    if (isTableauDone(updatedMatches) && onComplete && plateSettled(plate)) {
       onComplete(calculateFinalResults(updatedMatches, ranking, tableauSize));
     }
 
@@ -737,15 +758,40 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
         />
       )}
 
+      {/* Consolante (docs/adr/0078) : créée par le moteur, à part du classement officiel */}
+      {plate && plate.matches.length > 0 && (
+        <section data-testid="plate-section" aria-label={t('plate.title')}>
+          <p className="u-hint">{t('plate.hint')}</p>
+          <ConsolationBracketsSection
+            consolationBrackets={[plateBracketView(plate, t('plate.title'))]}
+            arenaCount={arenaCount}
+            readOnly={readOnly}
+            onMatchClick={m => openScoreModal(m, plate.id)}
+            onArenaClick={matchId => {
+              setSelectedMatchForArena(matchId);
+              setSelectedMatchConsolationBracketId(plate.id);
+              setShowArenaModal(true);
+            }}
+            onRefereeClick={openRefereeModal}
+            onSignaturesClick={setSignaturesMatch}
+            seedRanks={seedRanks}
+            foundMatchId={foundMatchId}
+          />
+        </section>
+      )}
+
       {/* Score Modal */}
       {showScoreModal &&
         editingMatch &&
         (() => {
-          const match = editingConsolationId
-            ? consolationBrackets
-                .find(b => b.id === editingConsolationId)
-                ?.matches.find(m => m.id === editingMatch)
-            : matches.find(m => m.id === editingMatch);
+          const inPlate = !!plate && editingConsolationId === plate.id;
+          const match = inPlate
+            ? plate.matches.find(m => m.id === editingMatch)
+            : editingConsolationId
+              ? consolationBrackets
+                  .find(b => b.id === editingConsolationId)
+                  ?.matches.find(m => m.id === editingMatch)
+              : matches.find(m => m.id === editingMatch);
           if (!match) return null;
           return (
             <TableauScoreModal
@@ -761,7 +807,9 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
               onClose={() => setShowScoreModal(false)}
               onSubmit={handleScoreSubmit}
               onSpecialStatus={handleSpecialStatus}
-              onMatchCancel={match.round <= tableauSize ? handleMatchCancel : undefined}
+              onMatchCancel={
+                match.round <= (inPlate ? plate.size : tableauSize) ? handleMatchCancel : undefined
+              }
               getRoundName={r => getRoundName(r, t)}
               tieBreakByVictory={tieBreakByVictory}
               victoryA={victoryA}
@@ -829,13 +877,20 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
       {showArenaModal &&
         selectedMatchForArena &&
         (() => {
-          const isConsolation = !!selectedMatchConsolationBracketId;
+          const plateMatch =
+            plate && selectedMatchConsolationBracketId === plate.id
+              ? (plate.matches.find(m => m.id === selectedMatchForArena) ?? null)
+              : null;
+          const isConsolation = !!selectedMatchConsolationBracketId && !plateMatch;
           const consolationBracket = isConsolation
             ? consolationBrackets.find(b => b.id === selectedMatchConsolationBracketId)
             : null;
-          const currentArena = isConsolation
-            ? (consolationBracket?.matches.find(m => m.id === selectedMatchForArena)?.arena ?? null)
-            : (matches.find(m => m.id === selectedMatchForArena)?.arena ?? null);
+          const currentArena = plateMatch
+            ? (plateMatch.arena ?? null)
+            : isConsolation
+              ? (consolationBracket?.matches.find(m => m.id === selectedMatchForArena)?.arena ??
+                null)
+              : (matches.find(m => m.id === selectedMatchForArena)?.arena ?? null);
 
           const closeModal = () => {
             setShowArenaModal(false);
@@ -845,7 +900,17 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
 
           const assignArena = (arenaNum: number | null) => {
             const oldArena = currentArena;
-            if (isConsolation && consolationBracket) {
+            if (plateMatch) {
+              // Consolante (docs/adr/0078) : piste écrite par le moteur
+              onPlateAssign?.({ matchId: plateMatch.id, strip: arenaNum });
+              onMatchArenaChange?.(
+                plateMatch.id,
+                oldArena,
+                arenaNum,
+                plateMatch.fencerA ?? null,
+                plateMatch.fencerB ?? null
+              );
+            } else if (isConsolation && consolationBracket) {
               const updatedBracket = {
                 ...consolationBracket,
                 matches: consolationBracket.matches.map(m =>
@@ -893,7 +958,8 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
         (() => {
           const selectedMatch =
             matches.find(m => m.id === selectedMatchForReferee) ??
-            consolationBrackets.flatMap(b => b.matches).find(m => m.id === selectedMatchForReferee);
+            consolationBrackets.flatMap(b => b.matches).find(m => m.id === selectedMatchForReferee) ??
+            plate?.matches.find(m => m.id === selectedMatchForReferee);
           const currentReferees = selectedMatch?.referees?.length
             ? selectedMatch.referees
             : selectedMatch?.referee
@@ -913,8 +979,14 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
             const apply = (m: TableauMatch) =>
               m.id === selectedMatchForReferee ? { ...m, referee: principal, referees: refs } : m;
             const inMain = matches.some(m => m.id === selectedMatchForReferee);
+            const inPlate = !!plate?.matches.some(m => m.id === selectedMatchForReferee);
             // Fermer d'abord : une erreur de persistance ne doit pas bloquer la modal
             closeModal();
+            if (inPlate) {
+              // Consolante (docs/adr/0078) : arbitre principal écrit par le moteur
+              onPlateAssign?.({ matchId: selectedMatchForReferee!, refereeId: principal?.id ?? null });
+              return;
+            }
             if (inMain) {
               onMatchesChange(matches.map(apply));
             } else {

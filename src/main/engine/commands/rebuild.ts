@@ -30,6 +30,8 @@ import {
   type TableauMatch,
 } from '../../../shared/domain/tableau/tableauTypes';
 import { isPoolComplete } from '../../../shared/domain/pools/poolCompletion';
+import type { PlateTableau } from '../../../shared/domain/tableau/plate';
+import { plateInput } from './plate';
 import {
   projectCompetition,
   type CompetitionFacts,
@@ -155,8 +157,27 @@ function repairBracketMatch(
   main: TableauMatch[],
   brackets: ConsolationBracket[],
   matchId: string,
-  fact: MatchFact
-): 'main' | 'consolation' | null {
+  fact: MatchFact,
+  /** Consolante du tableau (docs/adr/0078) */
+  plate: PlateTableau | null = null
+): 'main' | 'consolation' | 'plate' | null {
+  if (plate?.matches.some(x => x.id === matchId)) {
+    const pm = plate.matches.find(x => x.id === matchId)!;
+    if (!pm.fencerA || !pm.fencerB) return null;
+    const winnerId =
+      fact.winnerId ??
+      (fact.loserId ? (fact.loserId === pm.fencerA.id ? pm.fencerB.id : pm.fencerA.id) : null);
+    const winner = [pm.fencerA, pm.fencerB].find(f => f.id === winnerId);
+    if (!winner) return null;
+    Object.assign(pm, {
+      winner,
+      ...(fact.scoreA !== undefined ? { scoreA: fact.scoreA } : {}),
+      ...(fact.scoreB !== undefined ? { scoreB: fact.scoreB } : {}),
+    });
+    propagateWinners(plate.matches, plate.size);
+    plate.isComplete = isBracketComplete(plate.matches);
+    return 'plate';
+  }
   const bracket = brackets.find(b => b.matches.some(m => m.id === matchId));
   const m = (bracket?.matches ?? main).find(x => x.id === matchId);
   if (!m?.fencerA || !m.fencerB) return null;
@@ -204,7 +225,7 @@ export function rebuildCompetitionState(
     return report(divergences, [], !!input.dryRun);
   }
 
-  const plan = planRepair(comp, session, facts, divergences);
+  const plan = planRepair(ctx, comp, session, facts, divergences);
   // Barrages reconstruits d'après le journal (cache de l'état, docs/adr/0049)
   const barrageGap = divergences.filter(d => d.kind === 'barrage');
   plan.repaired.push(...barrageGap);
@@ -235,6 +256,7 @@ export function rebuildCompetitionState(
         slotPatch({ ...session, ...patch }, t.slot, {
           tableauMatches: t.slot.matches,
           consolationBrackets: t.brackets,
+          ...(t.plate || t.slot.plate ? { plate: t.plate } : {}),
           finalResults: t.finalResults,
         })
       );
@@ -288,6 +310,7 @@ function rebuildImportedRanking(
 
 /** Corrections applicables, sans écriture */
 function planRepair(
+  ctx: CommandContext,
   comp: Competition,
   session: Record<string, unknown>,
   facts: CompetitionFacts,
@@ -324,17 +347,19 @@ function planRepair(
         const slot = slots.find(
           s =>
             s.matches.some(m => m.id === d.id) ||
-            s.brackets.some(b => b.matches.some(m => m.id === d.id))
+            s.brackets.some(b => b.matches.some(m => m.id === d.id)) ||
+            !!s.plate?.matches.some(m => m.id === d.id)
         );
         if (!slot) break;
         const where = repairBracketMatch(
           slot.matches,
           slot.brackets,
           d.id,
-          facts.bracketResults[d.id]
+          facts.bracketResults[d.id],
+          slot.plate
         );
         if (where === 'main') mainChanged.add(slot);
-        if (where === 'consolation') bracketChanged.add(slot);
+        if (where === 'consolation' || where === 'plate') bracketChanged.add(slot);
         if (where) repaired.push(d);
         break;
       }
@@ -368,7 +393,15 @@ function planRepair(
     .filter(s => mainChanged.has(s) || bracketChanged.has(s))
     .map(slot => ({
       slot,
-      ...settleBracket(comp, session, slot.matches, slot.brackets, mainChanged.has(slot), slot),
+      ...settleBracket(
+        comp,
+        session,
+        slot.matches,
+        slot.brackets,
+        mainChanged.has(slot),
+        slot,
+        plateInput(ctx, comp, session, slot)
+      ),
     }));
   return { repaired, statuses, pools, tableaux, waves, splitOff, splitHistory, importRanking };
 }

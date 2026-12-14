@@ -162,6 +162,8 @@ interface CompetitionNavProps {
   tableauMatches: TableauMatchItem[];
   /** Consolantes du mode « toutes les places » (décompte des matchs, #1817) */
   consolationBrackets?: Array<{ matches: TableauMatchItem[] }>;
+  /** Consolantes créées par le moteur (décompte des matchs, docs/adr/0078) */
+  plates?: Array<{ matches: TableauMatchItem[] }>;
   playAllPositions?: boolean;
   /** Raccourci vers le tableau de bord analytique, onglet Organisation (#1817) */
   onOpenPlanning?: () => void;
@@ -198,6 +200,7 @@ const CompetitionNavComponent: React.FC<CompetitionNavProps> = ({
   pools,
   tableauMatches,
   consolationBrackets = [],
+  plates = [],
   playAllPositions = false,
   onOpenPlanning,
   onOpenOrganization,
@@ -236,6 +239,8 @@ const CompetitionNavComponent: React.FC<CompetitionNavProps> = ({
     playAllPositions
   );
   const tableauBouts = competitionBouts.main;
+  // Consolante (docs/adr/0078) : décompte à part du tableau
+  const plateBouts = countCompetitionBouts([], [], false, plates);
   return (
     <>
       {tourReady && !isTeamEvent && (
@@ -516,6 +521,19 @@ const CompetitionNavComponent: React.FC<CompetitionNavProps> = ({
                         a: competitionBouts.done,
                         b: competitionBouts.total,
                       })}
+                    </span>
+                  </div>
+                </>
+              )}
+              {plateBouts.total > 0 && (
+                <>
+                  <div className="comp-stats-bar-sep" />
+                  <div className="comp-stats-bar-item" data-testid="stats-plate">
+                    <span className="comp-stats-bar-icon">
+                      <Swords size={13} />
+                    </span>
+                    <span>
+                      {t('competitionNav.plate', { a: plateBouts.done, b: plateBouts.total })}
                     </span>
                   </div>
                 </>

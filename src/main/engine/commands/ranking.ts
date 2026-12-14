@@ -161,6 +161,8 @@ export function clearTableau(
             finalResults: [],
             // Tirage effacé avec le tableau (docs/adr/0045) : un nouveau tirage tire une graine
             tableauDraw: null,
+            // Consolante effacée avec le tableau (docs/adr/0078)
+            plate: null,
           })
         : {}),
       ...(legacyMode ? { rapieres } : {}),

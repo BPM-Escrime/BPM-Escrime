@@ -183,6 +183,9 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
     reprepare,
     setReprepare,
     poolPreparation,
+    plate,
+    plateRanking,
+    plates,
     handlePoolRefereeAssigned,
     resetPoolWaves,
     setPools,
@@ -576,6 +579,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
         pools={pools}
         tableauMatches={tableauMatches}
         consolationBrackets={consolationBrackets}
+        plates={plates}
         playAllPositions={playAllPositions}
         onOpenPlanning={openPlanning}
         onOpenOrganization={() => setShowOrganization(true)}
@@ -924,6 +928,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
             setTableauMatches={setTableauMatches}
             consolationBrackets={consolationBrackets}
             setConsolationBrackets={setConsolationBrackets}
+            plate={shownStage ? null : plate}
             finalResults={finalResults}
             setFinalResults={setFinalResults}
             tableauEditUnlocked={tableauEditUnlocked}
@@ -985,6 +990,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
               tableauMatches={resultsMatches}
               closedTableaux={resultsClosedTableaux}
               consolationBrackets={consolationBrackets}
+              plateRanking={plateRanking}
               isLaserSabre={isLaserSabre}
               tableMaxScore={tableMaxScore}
               appelFencers={appelFencers.length > 0 ? appelFencers : undefined}
@@ -1001,6 +1007,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
             pools={pools}
             tableauMatches={tableauMatches}
             consolationBrackets={consolationBrackets}
+            plates={plate ? [plate] : []}
             initialStripCount={remoteArenaCount}
             initialStripStart={remoteStripStart}
             onArenaCountChange={setRemoteArenaCount}
@@ -1142,6 +1149,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
         pools={pools}
         tableauMatches={tableauMatches}
         consolationBrackets={consolationBrackets}
+        plates={plates}
         overallRanking={overallRanking}
         finalResults={finalResults}
         analyticsInitialTab={analyticsInitialTab}
