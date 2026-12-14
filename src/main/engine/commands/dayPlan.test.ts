@@ -340,6 +340,32 @@ d('plan publié (docs/adr/0077)', () => {
     expect(db.dayPlans.listPins(day.id)).toHaveLength(2);
   });
 
+  it('bloc commencé jamais publié : annoncé à son début réel, premier score saisi du journal', async () => {
+    const { day, comp, pool1 } = setup();
+    const first = H9 + 5 * MIN;
+    const session = readSession(ctx, comp.id);
+    const pools = sessionPools(session);
+    Object.assign(pools[0].matches[0], { status: MatchStatus.FINISHED, scoreA: 5, scoreB: 2 });
+    writeSession(ctx, comp.id, { ...session, pools } as never);
+    db.eventLog.append(
+      comp.id,
+      [{ type: 'ScoreRecorded', payload: { matchId: pools[0].matches[0].id } }] as never,
+      { source: 'station' } as never,
+      undefined,
+      new Date(first).toISOString()
+    );
+    vi.setSystemTime(H9 + 30 * MIN);
+    await publish(day.id, 0, true);
+    const block = db.dayPlans.getVersion(day.id)!.blocks.find(b => b.id === pool1)!;
+    expect(block.start).toBe(new Date(first).toISOString());
+    // Version suivante : l'heure annoncée de la précédente est gardée
+    vi.setSystemTime(H9 + 50 * MIN);
+    await publish(day.id, 1, true);
+    expect(db.dayPlans.getVersion(day.id)!.blocks.find(b => b.id === pool1)!.start).toBe(
+      block.start
+    );
+  });
+
   it('journée supprimée : versions et blocs déplacés partent avec elle', async () => {
     const { day, pool1 } = setup();
     const start = new Date(H9).toISOString();

@@ -8,7 +8,8 @@
   seconde passe du planificateur, Conséquences — [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md).)_
   _(Amendé le 2026-12-14, annoncé par l'[ADR-0077](0077-plan-publie-journee.md) §8 acceptée par le
   mainteneur, écrit avec le code de #2702 : blocs déplacés et heures annoncées, alerte
-  `pin_shifted`, §2.)_
+  `pin_shifted`, §2 ; origine de ces champs précisée, §2, validé par le mainteneur après le
+  contrôle ADR du lot 1.)_
 - **Date** : 2026-12-12
 - **Tickets** : #1958 (lots 2 et 3, partie écran) ; s'appuie sur
   l'[ADR-0067](0067-onglet-salle-etat-temporel-journee.md) (onglet Salle, `getDayTimeline`,
@@ -70,7 +71,11 @@ competitionId, blockId, name, certain, at }` ; _(Amendé le 2026-12-12, [ADR-007
   - `refereeLoad[]` (§3).
 - Champ ajouté, rien de retiré ni de renommé : `getDayTimeline` garde son nom, sa permission
   `station:admin` et son outil MCP en lecture `get_day_timeline`, qui sert aussi le plan à
-  l'agent. Pas de nouvelle opération, pas d'écriture, pas de journal, pas de migration.
+  l'agent. Le champ `plan` n'ajoute ni opération, ni écriture, ni journal, ni migration ; ses
+  blocs déplacés et ses heures annoncées viennent des opérations et de la migration 60 de
+  l'[ADR-0077](0077-plan-publie-journee.md). _(Amendé le 2026-12-14, validé par le mainteneur
+  après le contrôle ADR du lot 1 de #2702 : remplace « Pas de nouvelle opération, pas
+  d'écriture, pas de journal, pas de migration. ».)_
 - Quand rien n'est planifiable (aucune piste, aucune épreuve en cours ou à venir), comme
   `estimatedEnd` null : `blocks`, `events`, `alerts` et `refereeLoad` vides ; `stripCount` et
   `stripWindows` restent servis (faits de la salle, pas du planificateur).

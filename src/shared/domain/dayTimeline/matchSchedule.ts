@@ -106,6 +106,33 @@ export function matchTimesOf(
 }
 
 /**
+ * Matchs de chaque bloc d'une épreuve, mêmes identifiants que le planificateur : n-ième poule par
+ * numéro → `<épreuve>:pool:<n>` ; tour N du tableau principal (petite finale avec la finale) →
+ * `<épreuve>:T<N>`, exempts exclus. Sert le début réel d'un bloc commencé (ADR-0077 §5).
+ */
+export function blockMatchIdsOf(
+  competitionId: string,
+  matches: ScheduleMatches
+): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  const pools = [...matches.pools].sort((a, b) => (a.number ?? 0) - (b.number ?? 0));
+  pools.forEach((pool, i) =>
+    out.set(
+      `${competitionId}:pool:${i + 1}`,
+      (pool.matches ?? []).map(m => m.id)
+    )
+  );
+  const list = [...matches.tableau];
+  const first = firstTableauRound(list);
+  for (const m of list) {
+    if (m.round == null || m.isBye || !isTableauBout(m, first)) continue;
+    const id = `${competitionId}:T${m.round === 3 ? 2 : m.round}`;
+    out.set(id, [...(out.get(id) ?? []), m.id]);
+  }
+  return out;
+}
+
+/**
  * Plan de la journée et heure prévue des matchs d'une de ses épreuves, par un seul appel du
  * planificateur (ADR-0070 §1-2). Épreuve absente des faits : aucune heure.
  */

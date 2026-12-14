@@ -6,7 +6,12 @@ import { describe, expect, it } from 'vitest';
 import { FencerStatus, MatchStatus } from '../../types';
 import type { PlannedBlock } from '../planning/dayPlanner';
 import { dayPlanOf, type CompetitionFacts, type DayFacts } from './dayTimeline';
-import { matchScheduleOf, matchTimesOf, type ScheduledTableauMatch } from './matchSchedule';
+import {
+  blockMatchIdsOf,
+  matchScheduleOf,
+  matchTimesOf,
+  type ScheduledTableauMatch,
+} from './matchSchedule';
 
 const MIN = 60_000;
 const NOW = Date.UTC(2026, 11, 12, 10, 0);
@@ -150,6 +155,27 @@ describe('matchTimesOf : tableau (ADR-0070 §1)', () => {
     });
     expect(times.get('f')).toBe(t0);
     expect(times.get('p3')).toBe(t0 + UNITS.tableau);
+  });
+});
+
+describe('blockMatchIdsOf (ADR-0077 §5, début réel)', () => {
+  it('poules par numéro, tours du tableau (petite finale avec la finale), exempts exclus', () => {
+    const ids = blockMatchIdsOf('c1', {
+      pools: [
+        { number: 2, matches: [{ id: 'p2a' }] },
+        { number: 1, matches: [{ id: 'p1a' }, { id: 'p1b' }] },
+      ],
+      tableau: [
+        bout('t1', 4, 1),
+        bout('t2', 4, 2, { isBye: true }),
+        bout('f', 2, 1),
+        bout('p3', 3, 1),
+      ],
+    });
+    expect(ids.get('c1:pool:1')).toEqual(['p1a', 'p1b']);
+    expect(ids.get('c1:pool:2')).toEqual(['p2a']);
+    expect(ids.get('c1:T4')).toEqual(['t1']);
+    expect(ids.get('c1:T2')?.sort()).toEqual(['f', 'p3']);
   });
 });
 

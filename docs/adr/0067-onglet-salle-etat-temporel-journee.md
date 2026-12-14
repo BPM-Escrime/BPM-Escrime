@@ -12,7 +12,8 @@
   tour de poules réglé = épreuve terminée, pas de `phase_settled` sans suite, §4 — voir
   « Amendements ».)_
   _(Amendé le 2026-12-14, annoncé par l'[ADR-0077](0077-plan-publie-journee.md) §8 acceptée par le
-  mainteneur, écrit avec le code de #2702 : plan publié dans la sortie, §2 ; pastilles orange et
+  mainteneur, écrit avec le code de #2702 : plan publié dans la sortie et tables lues, §2 ;
+  pastilles orange et
   bleue, §4 ; fenêtre détachée, §6 — voir « Amendements ».)_
 - **Date** : 2026-12-11
 - **Tickets** : #2706 (première version) ; suite de #2699 ; réunit #1958, #2474, #2498, #2533 ;
@@ -64,7 +65,11 @@
   _(Amendé le 2026-12-14, [ADR-0077](0077-plan-publie-journee.md) §8 :)_ la sortie gagne
   `publishedVersion` (version du plan publié, null sans plan) ; par épreuve, après
   `estimatedEnd`, `announcedEnd` (ISO ou null) et `lateMinutes` (entier ou null) du plan publié.
-- Pas d'écriture, pas de journal, pas de table, pas de migration. Lecture relue par l'onglet
+- `getDayTimeline` n'écrit rien et n'a ni journal, ni table, ni migration propres ; il lit le plan
+  publié et les blocs déplacés de l'[ADR-0077](0077-plan-publie-journee.md) (ses opérations et sa
+  migration 60). _(Amendé le 2026-12-14, validé par le mainteneur après le contrôle ADR du lot 1
+  de #2702 : remplace « Pas d'écriture, pas de journal, pas de table, pas de migration. ».)_
+  Lecture relue par l'onglet
   toutes les 5 s et au retour sur la fenêtre, comme l'accueil (ADR-0062, amendement §3).
 
 ### 3. Fin estimée : planificateur de journée recalé (réponse 1)
@@ -187,7 +192,9 @@
   §8, acceptée par le mainteneur le 2026-12-14 ; écrit avec le code de #2702) : la sortie sert la
   version publiée, la fin annoncée et le retard de chaque épreuve ; l'orange (`late`) et le bleu
   (`on_time`) ne sont produits qu'avec un plan publié, au seuil `dayLateMinutes` ; la fenêtre
-  détachée n'est plus en lecture seule, mais tout y est enregistré aussitôt.
+  détachée n'est plus en lecture seule, mais tout y est enregistré aussitôt. Précision du §2
+  validée par le mainteneur après le contrôle ADR du lot 1 : `getDayTimeline` reste sans
+  écriture, journal, table ni migration propres, et lit les tables de l'ADR-0077.
 
 ## Réponses du mainteneur (2026-12-11, avant le code)
 

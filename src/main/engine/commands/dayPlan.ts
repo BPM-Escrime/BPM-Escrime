@@ -16,7 +16,12 @@ import {
   nextPublishedBlocks,
   pinError,
   publishedEvents,
+  startedAtOf,
 } from '../../../shared/domain/dayPlan/dayPlan';
+import {
+  blockMatchIdsOf,
+  type ScheduleMatches,
+} from '../../../shared/domain/dayTimeline/matchSchedule';
 import type { PlannedBlock } from '../../../shared/domain/planning/dayPlanner';
 import { CommandError, type CommandContext } from './context';
 import type { StationHandler } from './stationSupport';
@@ -24,6 +29,8 @@ import { dayDraft } from './dayTimeline';
 import { assignMatches } from './assignments';
 import { readSession } from './sessionView';
 import { sessionPools } from './sport';
+import { competitionState } from './competitionState';
+import { teamsState } from './teams';
 
 type Ops =
   | 'getPublishedDayPlan'
@@ -74,6 +81,36 @@ function applyPoolStrips(ctx: CommandContext, blocks: ReadonlyArray<PublishedDay
     });
     if (changes.length > 0) assignMatches(ctx, { competitionId, pools: changes });
   }
+}
+
+/**
+ * Début réel des blocs commencés jamais publiés (ADR-0077 §5) : premier score saisi de leurs
+ * matchs, lu dans le journal de leur épreuve (ScoreRecorded)
+ */
+function realStarts(
+  ctx: CommandContext,
+  started: ReadonlyArray<PlannedBlock>
+): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const competitionId of new Set(started.map(b => b.eventId))) {
+    const comp = ctx.db.getCompetition(competitionId);
+    if (!comp) continue;
+    const state = competitionState(readSession(ctx, competitionId), comp, teamsState(ctx, comp));
+    const ids = blockMatchIdsOf(competitionId, {
+      pools: (state?.pools ?? []) as ScheduleMatches['pools'],
+      tableau: (state?.tableauMatches ?? []) as ScheduleMatches['tableau'],
+    });
+    const scoreAt = new Map<string, number>();
+    for (const e of ctx.db.eventLog.getByTypes(competitionId, ['ScoreRecorded'])) {
+      const matchId = (e.payload as { matchId?: unknown }).matchId;
+      const at = Date.parse(e.at);
+      if (typeof matchId !== 'string' || !Number.isFinite(at)) continue;
+      scoreAt.set(matchId, Math.min(scoreAt.get(matchId) ?? Infinity, at));
+    }
+    for (const [blockId, t] of startedAtOf(ids, scoreAt))
+      if (started.some(b => b.id === blockId)) out.set(blockId, t);
+  }
+  return out;
 }
 
 export const dayPlanHandlers: { [N in Ops]: StationHandler<N> } = {
@@ -147,6 +184,11 @@ export const dayPlanHandlers: { [N in Ops]: StationHandler<N> } = {
           { version: current }
         );
       const draft = dayDraft(ctx, day, now);
+      const announced = new Set((previous?.blocks ?? []).map(b => b.id));
+      const startedAt = realStarts(
+        ctx,
+        draft.blocks.filter(b => b.fixed && !announced.has(b.id))
+      );
       const blocks = nextPublishedBlocks(
         draft.blocks.map(b => ({
           id: b.id,
@@ -159,7 +201,8 @@ export const dayPlanHandlers: { [N in Ops]: StationHandler<N> } = {
           fixed: b.fixed,
         })),
         previous?.blocks ?? null,
-        now
+        now,
+        startedAt
       );
       const moves = dayPlanMoves(previous?.blocks ?? null, blocks);
       if (moves.length > 0 && !confirmMoves)

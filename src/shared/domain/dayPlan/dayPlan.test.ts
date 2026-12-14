@@ -13,6 +13,7 @@ import {
   nextPublishedBlocks,
   pinError,
   roundLateMinutes,
+  startedAtOf,
   publishSuggested,
   publishedEvents,
   type DraftBlock,
@@ -62,6 +63,42 @@ describe('nextPublishedBlocks', () => {
     );
     expect(next.find(b => b.id === 'e:pool:1')).toEqual(prev[0]);
     expect(next.find(b => b.id === 'e:pool:2')?.start).toBe(iso(H9 + 5 * MIN));
+  });
+
+  it('bloc commencé jamais publié : début réel donné, sinon celui du brouillon', () => {
+    const real = H9 + 3 * MIN;
+    const next = nextPublishedBlocks(
+      [
+        draft('e:pool:1', H9 + 30 * MIN, { fixed: true }),
+        draft('e:pool:2', H9 + 30 * MIN, { fixed: true }),
+        draft('e:pool:3', H9 + 40 * MIN),
+      ],
+      null,
+      H9 + 30 * MIN,
+      new Map([
+        ['e:pool:1', real],
+        ['e:pool:3', H9],
+      ])
+    );
+    expect(next.find(b => b.id === 'e:pool:1')?.start).toBe(iso(real));
+    expect(next.find(b => b.id === 'e:pool:2')?.start).toBe(iso(H9 + 30 * MIN));
+    // Bloc à venir : jamais de début réel
+    expect(next.find(b => b.id === 'e:pool:3')?.start).toBe(iso(H9 + 40 * MIN));
+  });
+
+  it('début réel : premier score saisi des matchs du bloc', () => {
+    const r = startedAtOf(
+      new Map([
+        ['e:pool:1', ['m1', 'm2']],
+        ['e:pool:2', ['m3']],
+      ]),
+      new Map([
+        ['m2', H9 + 9 * MIN],
+        ['m1', H9 + 4 * MIN],
+      ])
+    );
+    expect(r.get('e:pool:1')).toBe(H9 + 4 * MIN);
+    expect(r.has('e:pool:2')).toBe(false);
   });
 
   it('bloc passé absent du brouillon : gardé ; bloc à venir disparu : retiré', () => {

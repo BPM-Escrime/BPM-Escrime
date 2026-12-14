@@ -41,26 +41,45 @@ const sameStrips = (a: ReadonlyArray<number>, b: ReadonlyArray<number>): boolean
   [...a].sort((x, y) => x - y).every((n, i) => n === [...b].sort((x, y) => x - y)[i]);
 
 /**
+ * Début réel d'un bloc commencé (ADR-0077 §5) : premier score saisi de ses matchs (instant de la
+ * saisie, lu dans le journal). Bloc sans score saisi connu : absent.
+ */
+export function startedAtOf(
+  blockMatchIds: ReadonlyMap<string, ReadonlyArray<string>>,
+  scoreAt: ReadonlyMap<string, number>
+): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const [blockId, ids] of blockMatchIds) {
+    const times = ids.map(id => scoreAt.get(id)).filter((t): t is number => t !== undefined);
+    if (times.length > 0) out.set(blockId, Math.min(...times));
+  }
+  return out;
+}
+
+/**
  * Blocs de la version suivante (ADR-0077 §5) : le brouillon, sauf un bloc commencé qui garde
- * l'heure annoncée de la version précédente (jamais publié : son début réel). Un bloc de la
- * version précédente absent du brouillon et déjà commencé (terminé depuis) est gardé tel quel.
+ * l'heure annoncée de la version précédente (jamais publié : son début réel, `startedAt`). Un
+ * bloc de la version précédente absent du brouillon et déjà commencé (terminé depuis) est gardé
+ * tel quel.
  */
 export function nextPublishedBlocks(
   draft: ReadonlyArray<DraftBlock>,
   previous: ReadonlyArray<PublishedDayPlanBlock> | null,
-  now: number
+  now: number,
+  startedAt: ReadonlyMap<string, number> = new Map()
 ): PublishedDayPlanBlock[] {
   const prev = new Map((previous ?? []).map(b => [b.id, b]));
   const out: PublishedDayPlanBlock[] = draft.map(b => {
     const before = prev.get(b.id);
     if (b.fixed && before) return { ...before };
+    const real = b.fixed ? startedAt.get(b.id) : undefined;
     return {
       id: b.id,
       competitionId: b.eventId,
       kind: b.kind,
       index: b.index,
       strips: [...b.strips],
-      start: iso(b.start),
+      start: iso(real !== undefined && real < b.start ? real : b.start),
       end: iso(b.end),
     };
   });

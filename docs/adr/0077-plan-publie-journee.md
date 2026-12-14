@@ -163,6 +163,11 @@ la prouve par le code et les tests ([ADR-0001](0001-processus-adr.md)).
 - **ADR-0069 §2** : `blocks[]` gagne `pinned`, `announcedStart`, `announcedEnd`, `lateMinutes` ;
   `alerts[]` gagne `{ type: 'pin_shifted', competitionId, blockId, requested, start, cause }`,
   `cause` parmi `strip_busy`, `strip_closed`, `rest`, `past`.
+- Ajoutés au lot 1, validés par le mainteneur le 2026-12-14 après le contrôle ADR : ADR-0067 §2
+  « Pas d'écriture, pas de journal, pas de table, pas de migration » et ADR-0069 §2 « Pas de
+  nouvelle opération, pas d'écriture, pas de journal, pas de migration » précisés :
+  `getDayTimeline` et son champ `plan` restent sans écriture, journal, table ni migration
+  propres, et lisent les tables de la migration 60.
 
 ### 9. Réseau, au lot 2 (réponse 10)
 
