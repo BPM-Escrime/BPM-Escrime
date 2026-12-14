@@ -153,13 +153,18 @@ export function filterTemplates(
     .sort((a, b) => (a.source === b.source ? 0 : a.source === 'provided' ? -1 : 1));
 }
 
-/** Modèle standard du contexte : premier modèle fourni « standard » compatible */
+/**
+ * Modèle standard du contexte : premier modèle fourni « standard » compatible ; sans catégorie,
+ * celui de la catégorie Senior, catégorie par défaut d'une nouvelle épreuve (docs/adr/0033,
+ * amendée le 2026-12-14, #2684), jamais le premier du catalogue (M9)
+ */
 export function standardTemplate(
   templates: FormulaTemplate[],
   ctx: TemplateContext
 ): FormulaTemplate | undefined {
+  const context = ctx.category ? ctx : { ...ctx, category: Category.SENIOR };
   return templates.find(
-    t => t.source === 'provided' && t.code === 'standard' && templateMatches(t, ctx)
+    t => t.source === 'provided' && t.code === 'standard' && templateMatches(t, context)
   );
 }
 
