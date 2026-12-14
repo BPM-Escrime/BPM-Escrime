@@ -37,9 +37,11 @@ export const PAGES = {
   'docs/EXERCICES_CLUB.md': 'guides/exercices-club.md',
   'docs/RGPD.md': 'guides/rgpd.md',
   'docs/SECURITE_SAISIE_DISTANTE.md': 'guides/securite-saisie-distante.md',
+  'docs/MODE_SERVEUR.md': 'guides/mode-serveur.md',
   'docs/AGENT_IA.md': 'guides/agent-ia.md',
   // Référence
   'docs/COMMANDES.md': 'reference/commandes.md',
+  'docs/fie/README.md': 'reference/format-xml-fie.md',
   'docs/UPDATE_SYSTEM.md': 'reference/mises-a-jour.md',
   'docs/FORMULES_TECHNIQUE.md': 'reference/formules.md',
   'docs/TEAM_COMPETITIONS_TECHNIQUE.md': 'reference/equipes.md',

@@ -1,6 +1,6 @@
 # Mode serveur (`--server`) : application web du poste
 
-Référence : [ADR-0060](adr/0060-mode-serveur-application-web.md), issue #2578, ADR-0029 (Mode Client-Serveur).
+Ce guide décrit le lancement du poste en serveur sans écran et l'application web qu'il sert.
 
 Le poste BPM sert son épreuve à un navigateur, sans fenêtre. Le moteur tourne, le serveur du poste
 est allumé pour la durée de l'exécution, et une application web sert l'interface.
@@ -26,6 +26,7 @@ Un avertissement est écrit sur la sortie standard et dans le journal tant que l
 
 - Au premier démarrage sans aucun compte, le moteur crée le compte `admin` (mot de passe `admin`, rôle `admin`).
 - Ce compte est marqué « mot de passe à changer » : la page `/login` exige un nouveau mot de passe avant toute session.
+- Changer ce mot de passe **avant** de brancher le serveur sur le réseau de la salle, ou le faire depuis la boucle locale du poste.
 - Le nouveau mot de passe suit les règles de `assertPasswordStrength` ; `admin` est refusé.
 - Le compte n'est recréé que si le poste n'a aucun compte (fichier absent ou vide). Un `admin` supprimé n'est jamais recréé tant qu'un autre compte existe.
 - Hors `--server`, ce compte n'est jamais créé et le rôle `admin` n'est pas visible dans la liste des comptes du poste de bureau.
@@ -40,7 +41,7 @@ Un avertissement est écrit sur la sortie standard et dans le journal tant que l
 | `/api/station/login`, `/api/station/password` | public, limité    | connexion, changement du mot de passe initial (`--server` seulement)                              |
 | fichiers du build                             | public            | JS, CSS, polices de `dist/web` (sans données)                                                     |
 
-Hors `--server`, le poste de bureau ne sert que la connexion des comptes et `/api` (ADR-0029) : `/` et `/login` répondent 404.
+Hors `--server`, le poste de bureau ne sert que la connexion des comptes et `/api` (mode client-serveur) : `/` et `/login` répondent 404.
 
 ## Droits
 
@@ -52,7 +53,7 @@ Hors `--server`, le poste de bureau ne sert que la connexion des comptes et `/ap
 ## Limites
 
 - Sans build web (`npm run build:web`), l'API reste servie et l'application web est absente : un avertissement l'indique.
-- Le paquet Docker et l'unité systemd viennent au lot 7 (#2457).
+- Le paquet Docker et l'unité systemd seront documentés dans une version ultérieure.
 
 ## Vérifier
 
