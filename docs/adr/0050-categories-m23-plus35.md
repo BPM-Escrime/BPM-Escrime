@@ -48,8 +48,8 @@
 - En-tête fédéral `Categorie` (import XML de l'extranet) et nom de fichier : `M23`, `U23` →
   `U23` ; `+35`, `V35` → `V35`. Épreuve vétérans regroupée (en-tête, #2684) : catégorie la
   plus jeune du regroupement (`Vétéran 1 + 2`, `V12`, `V1-V2` → `V1` ; `V34`, `V3+V4` → `V3`) ;
-  `VET` ou V1 à V4 dames → `V35`. Pas de liste de catégories sur l'épreuve ; le libellé
-  d'origine reste dans les données fédérales et l'export XML le restitue.
+  `VET` ou regroupement V1 à V4 (`V1-V4`…) dames → `V35`. Pas de liste de catégories sur
+  l'épreuve ; le libellé d'origine reste dans les données fédérales et l'export XML le restitue.
   _(Amendé le 2026-12-14 : remplace « En-tête fédéral `Categorie` (import XML de l'extranet) et
   nom de fichier : `M23`, `U23` → `U23` ; `+35`, `V35` → `V35`. »)_
 - Export XML (attribut `Categorie` de la compétition, à défaut d'en-tête fédéral) : `M23` et

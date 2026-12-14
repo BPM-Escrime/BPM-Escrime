@@ -87,7 +87,7 @@ const VETERAN_BY_DIGIT: Record<string, Category> = {
 /**
  * Épreuve vétérans regroupée (#2684) : « Vétéran 1 + 2 », « V12 », « V34 », « V1-V2 »,
  * « V3+V4 », « VET ». Catégorie la plus jeune du regroupement (V1 pour V1+2, V3 pour V34) ;
- * dames V1 à V4 (ou « VET » sans chiffre) → +35 (docs/adr/0050). Code déjà sans accents,
+ * dames, regroupement V1 à V4 (ou « VET » sans chiffre) → +35 (docs/adr/0050). Code déjà sans accents,
  * en majuscules et sans espaces.
  */
 function mapVeteranGroup(code: string, gender?: Gender): Category | undefined {

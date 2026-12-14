@@ -183,7 +183,7 @@ Lu sur l'élément racine (`BaseCompetitionIndividuelle`, `BaseCompetitionParEqu
 | `ID`, `Annee`, `Championnat`, `Federation`, `Domaine` | Identification fédérale |
 | `Arme` | `E` épée, `F` fleuret, `S` sabre ; autre valeur : avertissement |
 | `Sexe` | `M` ou `H` homme ; `F` ou `D` femme ; `X` mixte |
-| `Categorie` | `M9` à `M23` ou `U9` à `U23`, `C` (cadet), `J` (junior), `S`, `SEN`, `SENIOR(S)`, `+35` ou `V35`, `V1` à `V4`, sans casse, accents ni espaces. Vétérans regroupés (`Vétéran 1 + 2`, `V12`, `V34`, `V1-V2`, `V3+V4`…) : la catégorie la plus jeune (V1, V3) ; `VET` ou V1 à V4 dames : `+35` ; `VET` hommes : V1 |
+| `Categorie` | `M9` à `M23` ou `U9` à `U23`, `C` (cadet), `J` (junior), `S`, `SEN`, `SENIOR(S)`, `+35` ou `V35`, `V1` à `V4`, sans casse, accents ni espaces. Vétérans regroupés (`Vétéran 1 + 2`, `V12`, `V34`, `V1-V2`, `V3+V4`…) : la catégorie la plus jeune (V1, V3) ; `VET` ou regroupement V1 à V4 (`V1-V4`…) dames : `+35` ; `VET` hommes : V1 |
 | `Date`, `DateDebut`, `DateFin`, `DateFichierXML` | `jj.mm.aaaa` (ou `jj/mm/aaaa`) ; `DateDebut` prime sur `Date` |
 | `Type` | `I` individuel, `E` équipes ; sans `Type`, le nom de la racine décide |
 | `TitreLong`, `TitreCourt` (ou `Titre`), `Lieu`, `Organisateur`, `URLorganisateur` | Titre, lieu, organisateur |
