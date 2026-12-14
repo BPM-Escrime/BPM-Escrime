@@ -1,6 +1,6 @@
 # ADR-0078 — Consolante : tableau à part pour les éliminés des poules ou du premier tour, réglage de la phase tableau, classement officiel inchangé ; double élimination et repêchage écartés
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-12-14). Amendements annoncés de l'[ADR-0041](0041-controles-structure-mode-expert.md) (S6), de l'[ADR-0044](0044-equipes-formule-v2.md) (tableau d'équipes) et de l'[ADR-0046](0046-toutes-les-places-equipes-export.md) (refus en équipes), à écrire dans la PR du lot de code (« Amendements annoncés »)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-12-14). Amendements annoncés de l'[ADR-0041](0041-controles-structure-mode-expert.md) (S6), de l'[ADR-0044](0044-equipes-formule-v2.md) (tableau d'équipes) et de l'[ADR-0046](0046-toutes-les-places-equipes-export.md) (refus en équipes), à écrire dans la PR du lot de code (« Amendements annoncés ») ; amendée le 2026-12-14 (consolante créée par le moteur seul, l'écran la relit ; validé par le mainteneur)
 - **Date** : 2026-12-14
 - **Tickets** : #1948 (lot 4, étape G7 ; formule I10 ; I11 et I12 écartées) ; précise [ADR-0036](0036-formule-v2-arbre-par-phase.md) (phase tableau ; Alternatives écartées : « les cas visés s'expriment comme réglages de phase dans un arbre »), [ADR-0041](0041-controles-structure-mode-expert.md) (S6) et [ADR-0044](0044-equipes-formule-v2.md) (briques refusées en équipes) ; s'appuie sur [ADR-0002](0002-couches-et-dependances.md), [ADR-0005](0005-journal-un-fait-un-chemin.md), [ADR-0007](0007-format-evenement.md), [ADR-0017](0017-projections-etat-epreuve.md), [ADR-0046](0046-toutes-les-places-equipes-export.md)
 
@@ -73,8 +73,10 @@
     (`generateSeedingChart`), exempts aux premiers rangs ; pas de tirage (ADR-0045) ;
   - petite finale si `thirdPlace`.
 - Le moteur la crée dès que tous ses entrants sont connus : au tirage du tableau pour `pool`,
-  à la fin du premier tour pour `firstRound` et `both`. Le moteur et l'écran appellent la même
-  fonction, comme pour les tableaux de classement.
+  à la fin du premier tour pour `firstRound` et `both`. Seul le moteur la crée : l'écran la
+  relit dans l'état et appelle les mêmes fonctions du domaine pour sa fin et son classement.
+  _(Amendé le 2026-12-14 : remplace « Le moteur et l'écran appellent la même fonction, comme
+  pour les tableaux de classement. » ; un dérivé créé aussi par l'écran contredit l'ADR-0017.)_
 - **Identifiants** déterministes (ADR-0017) : matchs `plate-<tour>-<position>`, préfixés par
   le groupe d'un tableau séparé (ADR-0024).
 - **État** : la consolante est un dérivé (ADR-0017), rangée dans l'état de session à côté de
@@ -111,7 +113,7 @@
 - **Double élimination** et **tableau à repêchage** ne sont pas proposés. Le glossaire le dit ;
   le tableau des formules de l'épique est mis à jour (I11, I12 écartées).
 
-**Amendements annoncés, écrits avec le lot de code**
+**Amendements annoncés, écrits avec le lot de code (écrits le 2026-12-14)**
 
 ADR acceptées : chaque phrase s'écrit sur place, avec « remplace « … » », dans la PR du lot de
 code qui la prouve par le code et les tests ([ADR-0001](0001-processus-adr.md)).
