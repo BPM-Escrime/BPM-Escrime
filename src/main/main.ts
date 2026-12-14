@@ -69,7 +69,7 @@ import { announcedEndpoints, createLanAnnouncer } from './mdns/lanAnnouncer';
 import {
   createStationServer,
   serverRunOverride,
-  stationStartupReport,
+  startStationForRun,
 } from './station/stationServer';
 import type { StationServerStatus } from '../shared/types/stationServer';
 import { createCloseGuard, registerCloseGuard } from './station/closeGuard';
@@ -608,17 +608,17 @@ app.whenReady().then(async () => {
     startAutosave();
     if (cli.server) {
       // --server (ADR-0060) : adresse et empreinte du certificat sur la sortie standard
-      const station = stationStartupReport(await (stationServerReady ?? stationServer.apply()));
-      if (station.code !== 0) {
-        logger.error(
-          LogCategory.NETWORK,
-          `[Headless] --server : démarrage impossible (${station.line})`
-        );
+      const code = await startStationForRun(
+        () => stationServerReady ?? stationServer.apply(),
+        line => process.stdout.write(line),
+        line =>
+          logger.error(LogCategory.NETWORK, `[Headless] --server : démarrage impossible (${line})`)
+      );
+      if (code !== 0) {
         shutdownDb(db);
         app.exit(1);
         return;
       }
-      process.stdout.write(`${station.line}\n`);
     }
     const status = await (mcpReady ?? mcp.apply());
     logger.info(

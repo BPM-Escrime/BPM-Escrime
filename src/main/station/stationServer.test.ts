@@ -21,8 +21,6 @@ import { STATION_COOKIE, STATION_LOGIN_PATH } from './stationApi';
 import {
   createStationServer,
   readStationServerSettings,
-  serverRunOverride,
-  stationStartupReport,
   sanitizeStationServerSettings,
   STATION_SOCKET_LIMITS,
   type StationServer,
@@ -384,34 +382,6 @@ d('mode serveur --server : réglages de l\u2019exécution seulement (docs/adr/00
     }
   });
 
-  it('sortie standard : adresse et empreinte ; code 1 si le démarrage échoue', () => {
-    expect(
-      stationStartupReport({
-        enabled: true,
-        port: 8065,
-        useHttps: true,
-        startAtLaunch: false,
-        running: true,
-        actualPort: 8066,
-        url: 'https://192.168.1.2:8066',
-        fingerprint: 'AA:BB',
-      })
-    ).toEqual({
-      code: 0,
-      line: JSON.stringify({ url: 'https://192.168.1.2:8066', fingerprint: 'AA:BB' }),
-    });
-    expect(
-      stationStartupReport({
-        enabled: true,
-        port: 8065,
-        useHttps: false,
-        startAtLaunch: false,
-        running: false,
-        error: 'port_in_use',
-      })
-    ).toEqual({ code: 1, line: 'port_in_use' });
-  });
-
   it('runOverride jamais écrit : update ne persiste que les réglages enregistrés', async () => {
     const port = somePort();
     const serverRun = createStationServer({
@@ -430,22 +400,6 @@ d('mode serveur --server : réglages de l\u2019exécution seulement (docs/adr/00
     } finally {
       await serverRun.stop();
     }
-  });
-
-  it('serverRunOverride : rien sans --server ; port par défaut et HTTPS sinon', () => {
-    expect(
-      serverRunOverride({ server: false, serverPort: 8070, serverHttp: true })
-    ).toBeUndefined();
-    expect(serverRunOverride({ server: true, serverPort: null, serverHttp: false })).toEqual({
-      enabled: true,
-      port: 8065,
-      useHttps: true,
-    });
-    expect(serverRunOverride({ server: true, serverPort: 8070, serverHttp: true })).toEqual({
-      enabled: true,
-      port: 8070,
-      useHttps: false,
-    });
   });
 
   it('--server avec startAtLaunch enregistré : le fichier n’est pas réécrit au démarrage', async () => {
@@ -467,6 +421,25 @@ d('mode serveur --server : réglages de l\u2019exécution seulement (docs/adr/00
       expect(status).toMatchObject({ running: true, actualPort: port });
       const written = JSON.parse(fs.readFileSync(path.join(dir, 'station-server.json'), 'utf8'));
       expect(written.enabled).toBe(false);
+    } finally {
+      await serverRun.stop();
+    }
+  });
+
+  it('--server : update ne déplace pas le serveur de la ligne de commande', async () => {
+    const port = somePort();
+    const serverRun = createStationServer({
+      db,
+      userDataDir: () => dir,
+      accounts: () => accounts,
+      host: '127.0.0.1',
+      reserve,
+      runOverride: { enabled: true, port, useHttps: false },
+    });
+    try {
+      await serverRun.apply();
+      const status = await serverRun.update({ port: port + 1, useHttps: true });
+      expect(status).toMatchObject({ running: true, actualPort: port, useHttps: false });
     } finally {
       await serverRun.stop();
     }

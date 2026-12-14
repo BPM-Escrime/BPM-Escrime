@@ -98,6 +98,21 @@ export function stationStartupReport(status: StationServerStatus): {
   };
 }
 
+/**
+ * Démarrage de `--server` (ADR-0060) : écrit la ligne sur la sortie standard, ou l'erreur sur la
+ * sortie d'erreur, et rend le code de sortie du process.
+ */
+export async function startStationForRun(
+  apply: () => Promise<StationServerStatus>,
+  out: (line: string) => void,
+  err: (line: string) => void
+): Promise<0 | 1> {
+  const report = stationStartupReport(await apply());
+  if (report.code === 0) out(`${report.line}\n`);
+  else err(report.line);
+  return report.code;
+}
+
 export interface StationServerOptions {
   db: DatabaseManager;
   userDataDir: () => string;
