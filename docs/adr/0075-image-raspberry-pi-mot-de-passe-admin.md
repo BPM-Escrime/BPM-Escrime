@@ -21,7 +21,9 @@ Le mainteneur garde le compte `admin` par défaut pour le mode `--server` géné
    - La marque `mustChangePassword` reste posée : le premier changement reste obligatoire.
 3. **Affichage unique** : le mot de passe est affiché une fois sur la console locale et dans `journalctl -u bpm-escrime-server` au premier démarrage. Il n'est plus réaffiché ensuite.
 4. **Réinitialisation** : par un shell root sur le Pi, via une commande du paquet (`bpm-escrime-server --reset-admin-password`), qui régénère le mot de passe et l'affiche une fois. Pas de réinitialisation par le réseau. Cette commande relève d'un lot à ouvrir dans #2457.
-5. **Inchangé** : les droits, les portées et le RBAC (ADR-0054), la route de changement de mot de passe, `assertPasswordStrength` et le refus de `admin` comme nouveau mot de passe (ADR-0060).
+5. **Avertissement de démarrage** : sur l'image Raspberry Pi, l'avertissement « compte admin avec le mot de passe par défaut » de ADR-0060 devient « compte admin : mot de passe à changer », sans indication de mot de passe.
+6. **Réinitialisation et compte supprimé** : la commande de réinitialisation remet la marque `mustChangePassword` et ne crée le compte `admin` que s'il n'existe plus, par la même règle que ADR-0060 (jamais recréé tant qu'un compte existe).
+7. **Inchangé** : les droits, les portées et le RBAC (ADR-0054), la route de changement de mot de passe, `assertPasswordStrength` et le refus de `admin` comme nouveau mot de passe (ADR-0060).
 
 ## Conséquences
 

@@ -155,7 +155,7 @@ _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : r
   servies sur le réseau », à partir du lot 4.)_
 - **Sans compte, rien ne change** hors `--server` : pas de fichier ou fichier vide → le poste
   local est `admin`, `/api` n'accepte aucune commande (ADR-0020). En `--server`, le moteur crée le
-  compte `admin` / `admin` marqué `mustChangePassword`, seule exception à
+  compte `admin` / `admin` marqué `mustChangePassword` (sur l'image Raspberry Pi, mot de passe généré par appareil, [ADR-0075](0075-image-raspberry-pi-mot-de-passe-admin.md) ; _(Amendé le 2026-12-14, ADR-0075 : remplace « compte `admin` / `admin` » sur l'image Raspberry Pi seulement)_), seule exception à
   `assertPasswordStrength` ; pas de jeton avant le changement ([ADR-0060](0060-mode-serveur-application-web.md)). _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace « **Sans compte,
   rien ne change** : pas de fichier ou fichier vide → le poste local est `admin`, `/api` n'accepte
   aucune commande (ADR-0020). ».)_
