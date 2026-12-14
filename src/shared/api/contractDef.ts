@@ -7,6 +7,7 @@
 import { z } from 'zod';
 import { FENCER_CATEGORIES } from '../domain/fencers/fencerCategory';
 import type { PermissionId, PermissionRequirement } from '../domain/stations/permissions';
+import { STATION_RIGHTS } from '../domain/stations/roles';
 
 /** Permission du catalogue (docs/adr/0054 § 1) */
 export type Permission = PermissionId;
@@ -26,12 +27,7 @@ export function operationPermissions(def: {
  * Droits des fonctions du poste (docs/adr/0022) : jamais servis sur le réseau, jamais journalisés
  * (ce ne sont pas des faits de l'épreuve), hors de la transaction du journal (runCommand).
  */
-export const STATION_PERMISSIONS: ReadonlySet<Permission> = new Set<Permission>([
-  'club:read',
-  'club:write',
-  'station:admin',
-  'remote:admin',
-]);
+export const STATION_PERMISSIONS: ReadonlySet<Permission> = STATION_RIGHTS as ReadonlySet<Permission>;
 
 /** Opération d'une fonction du poste : toutes ses permissions sont des fonctions du poste */
 export function isStationOperation(def: {

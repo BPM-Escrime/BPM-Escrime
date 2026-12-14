@@ -1,0 +1,106 @@
+/**
+ * Décision par permissions et portées (ADR-0054 § 2, § 3, § 5) : groupes OU, permissions
+ * effectives dérivées du rôle système.
+ */
+import { describe, expect, it } from 'vitest';
+import type { PermissionRequirement } from './permissions';
+import {
+  decideGrantAccess,
+  effectiveAccount,
+  type EffectiveAccount,
+  type StationAccount,
+} from './roles';
+
+const COMP = { competitionId: 'c1' };
+const OTHER = { competitionId: 'c2' };
+const base = { stationId: 'poste', lease: null };
+
+const account = (grants: EffectiveAccount['grants']): EffectiveAccount => ({
+  id: 'a',
+  grants,
+  withdrawals: [],
+});
+
+describe('groupe OU (ADR-0054 § 5, amendé le 2026-12-14)', () => {
+  const pool = ['score:write_pool', 'score:write_tableau'] as const;
+  const requirements: PermissionRequirement[] = [[...pool]];
+
+  it('suffit de détenir une seule permission du groupe', () => {
+    const acc = account([{ permission: 'score:write_tableau', scope: { type: 'station' } }]);
+    expect(decideGrantAccess(acc, { ...base, permissions: requirements, target: COMP })).toEqual({
+      ok: true,
+    });
+  });
+
+  it('refuse si aucune permission du groupe n’est accordée', () => {
+    const acc = account([{ permission: 'checkin:write', scope: { type: 'station' } }]);
+    expect(decideGrantAccess(acc, { ...base, permissions: requirements, target: COMP })).toEqual({
+      ok: false,
+      code: 'permission_denied',
+    });
+  });
+
+  it('scope_denied quand le droit du groupe existe seulement sur une autre épreuve', () => {
+    const acc = account([
+      { permission: 'score:write_pool', scope: { type: 'competition', id: 'c1' } },
+    ]);
+    expect(decideGrantAccess(acc, { ...base, permissions: requirements, target: OTHER })).toEqual({
+      ok: false,
+      code: 'scope_denied',
+    });
+  });
+
+  it('une liste reste combinée par ET : chaque exigence doit être satisfaite', () => {
+    const acc = account([{ permission: 'score:write_pool', scope: { type: 'station' } }]);
+    const both: PermissionRequirement[] = [[...pool], 'referees:assign'];
+    expect(decideGrantAccess(acc, { ...base, permissions: both, target: COMP }).ok).toBe(false);
+  });
+});
+
+describe('permissions effectives d’un compte (ADR-0054 § 2 et § 3)', () => {
+  const acc = (over: Partial<StationAccount>): StationAccount => ({
+    id: 'x',
+    role: 'assistant',
+    competitionIds: [],
+    ...over,
+  });
+
+  it('lecture accordée sur tout le poste, même si le compte est limité à une épreuve', () => {
+    const eff = effectiveAccount(acc({ competitionIds: ['c1'] }));
+    expect(
+      decideGrantAccess(eff, { ...base, permissions: ['competition:read'], target: OTHER })
+    ).toEqual({ ok: true });
+  });
+
+  it('écriture limitée aux épreuves désignées', () => {
+    const eff = effectiveAccount(acc({ competitionIds: ['c1'] }));
+    expect(
+      decideGrantAccess(eff, { ...base, permissions: ['checkin:write'], target: OTHER })
+    ).toEqual({ ok: false, code: 'scope_denied' });
+    expect(
+      decideGrantAccess(eff, { ...base, permissions: ['checkin:write'], target: COMP })
+    ).toEqual({ ok: true });
+  });
+
+  it('arbitre : saisie sur sa seule arène', () => {
+    const eff = effectiveAccount(acc({ role: 'referee', arena: 2 }));
+    const arena2 = { competitionId: 'c1', arenaId: '2' };
+    const arena3 = { competitionId: 'c1', arenaId: '3' };
+    const req = { ...base, permissions: [['score:write_pool', 'score:write_tableau'] as const] };
+    expect(
+      decideGrantAccess(eff, { ...req, permissions: [...req.permissions] as never, target: arena2 })
+        .ok
+    ).toBe(true);
+    expect(
+      decideGrantAccess(eff, { ...req, permissions: [...req.permissions] as never, target: arena3 })
+        .ok
+    ).toBe(false);
+  });
+
+  it('un rôle sans la permission n’en reçoit aucune', () => {
+    const eff = effectiveAccount(acc({ role: 'checkIn' }));
+    expect(
+      decideGrantAccess(eff, { ...base, permissions: ['referees:assign'], target: COMP })
+    ).toEqual({ ok: false, code: 'permission_denied' });
+  });
+});

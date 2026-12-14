@@ -8,31 +8,7 @@
  * Licensed under GPL-3.0
  */
 import { z } from 'zod';
-import {
-  CommandId,
-  CompetitionId,
-  DryRun,
-  ExpectedRevision,
-  FencerCategoryField,
-  FencerSchema,
-  FencerTeamEntryShape,
-  GROUPE_SAISIE,
-  GROUPE_STRUCTURE,
-  Id,
-  PendingBarrageSchema,
-  Revision,
-  SplitGroup,
-  TableauDrawSeed,
-  TableauDrawSummary,
-  TableauManualOrder,
-  TiedAtBarSchema,
-  TiesAtBarInput,
-  command,
-  query,
-  subscription,
-  type ApiContract,
-  type OperationKind,
-} from './contractDef';
+import { CommandId, CompetitionId, DryRun, ExpectedRevision, FencerCategoryField, FencerSchema, FencerTeamEntryShape, GROUPE_COMPETITION, GROUPE_SAISIE, GROUPE_STRUCTURE, Id, PendingBarrageSchema, Revision, SplitGroup, TableauDrawSeed, TableauDrawSummary, TableauManualOrder, TiedAtBarSchema, TiesAtBarInput, command, query, subscription, type ApiContract, type OperationKind } from './contractDef';
 import { reportOperations } from './contractReports';
 import { dtViewOperations } from './contractDtView';
 import { clubOperations } from './contractClub';
@@ -724,7 +700,7 @@ export const contract = {
       commandId: CommandId,
     }),
     output: z.object({ dryRun: z.boolean(), competitionId: z.string(), revision: Revision }),
-    permissions: ['competition:rename'],
+    permissions: [GROUPE_COMPETITION],
   }),
 
   updateCompetitionSettings: command({
@@ -750,7 +726,7 @@ export const contract = {
       changed: z.array(z.string()),
       revision: Revision,
     }),
-    permissions: ['competition:rename'],
+    permissions: [GROUPE_COMPETITION],
   }),
 
   deleteCompetition: command({
@@ -774,7 +750,7 @@ export const contract = {
       competitionId: z.string(),
       fencers: z.number().int(),
     }),
-    permissions: ['competition:rename'],
+    permissions: [GROUPE_COMPETITION],
     mcp: {
       name: 'include_in_season',
       title: 'Verser une épreuve au classement de saison',
@@ -787,7 +763,7 @@ export const contract = {
       'Retire une épreuve du classement de saison (même supprimée depuis). Refus (« not_in_season ») si elle n’y est pas.',
     input: z.object({ competitionId: Id, dryRun: DryRun, commandId: CommandId }),
     output: z.object({ dryRun: z.boolean(), competitionId: z.string() }),
-    permissions: ['competition:rename'],
+    permissions: [GROUPE_COMPETITION],
     mcp: { name: 'exclude_from_season', title: 'Retirer une épreuve du classement de saison' },
   }),
 
@@ -795,7 +771,7 @@ export const contract = {
     description: 'Vide le classement de saison (toutes les épreuves versées).',
     input: z.object({ dryRun: DryRun, commandId: CommandId }),
     output: z.object({ dryRun: z.boolean(), competitions: z.number().int() }),
-    permissions: ['competition:rename'],
+    permissions: [GROUPE_COMPETITION],
   }),
 
   registerFencers: command({

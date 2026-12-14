@@ -97,9 +97,10 @@ describe('droits du contrat (ADR-0054)', () => {
       .map(([n]) => n)
       .sort();
 
-  it('toute permission déclarée existe dans le catalogue, et aucune liste n’est vide', () => {
+  it('toute permission déclarée existe dans le catalogue, et aucune liste ni aucun groupe OU n’est vide', () => {
     for (const [, d] of ops) {
       expect(d.permissions.length).toBeGreaterThan(0);
+      for (const r of d.permissions) if (Array.isArray(r)) expect(r.length).toBeGreaterThan(0);
       for (const p of operationPermissions(d as never)) expect(PERMISSION_IDS).toContain(p);
     }
   });
@@ -125,7 +126,6 @@ describe('droits du contrat (ADR-0054)', () => {
         'launchPoolWave',
         'rebuildCompetitionState',
         'skipPools',
-        'resetPoolSignatures',
       ].sort()
     );
   });
@@ -175,6 +175,6 @@ describe('droits du contrat (ADR-0054)', () => {
 
   it('une seule liste de droits du poste, celle des rôles', async () => {
     const { STATION_RIGHTS } = await import('../domain/stations/roles');
-    expect([...STATION_PERMISSIONS].sort()).toEqual([...STATION_RIGHTS].sort());
+    expect(STATION_PERMISSIONS).toBe(STATION_RIGHTS);
   });
 });
