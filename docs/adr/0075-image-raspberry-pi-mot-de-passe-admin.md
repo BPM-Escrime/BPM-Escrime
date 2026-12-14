@@ -1,6 +1,6 @@
 # ADR-0075 — Image Raspberry Pi : mot de passe `admin` généré à l'installation
 
-- **Statut** : Proposée ; choix A validé par le mainteneur le 2026-12-14. Amende ADR-0060 sur un seul point (compte `admin` initial), pour l'image Raspberry Pi uniquement. Acceptée au merge de sa PR (revue du mainteneur, sans auto-merge).
+- **Statut** : Proposée ; choix A validé par le mainteneur le 2026-12-14. Amende ADR-0060 et ADR-0029 (compte `admin` initial), pour l'image Raspberry Pi uniquement. Acceptée au merge de sa PR (revue du mainteneur, sans auto-merge).
 - **Date** : 2026-12-14
 - **Tickets** : #2776 (épique Raspberry Pi), #2457 (paquet systemd), #2578 (mode serveur)
 - **Amende** : ADR-0060, section « Compte `admin` initial », pour l'image Raspberry Pi seulement.
@@ -29,7 +29,7 @@ Le mainteneur garde le compte `admin` par défaut pour le mode `--server` géné
 
 - Le mot de passe n'existe qu'une fois, sur la console locale du Pi. L'organisateur doit le lire au premier démarrage, avant de brancher le serveur sur le réseau de la salle ou depuis la boucle locale. Pas d'écran : la réinitialisation par root est le seul recours.
 - Si le mot de passe est perdu avant le premier changement, la récupération exige un accès root sur le Pi. Le réseau ne suffit pas.
-- Interdit : écrire le mot de passe généré dans l'image, dans un fichier lisible hors root, dans un journal système ou dans un journal réseau ; réinitialiser le mot de passe depuis le réseau.
+- Interdit : écrire le mot de passe généré dans l'image, dans un fichier du service, même lisible par root seul (seul le hash y est écrit), dans un journal système ou dans un journal réseau ; réinitialiser le mot de passe depuis le réseau.
 
 ## Alternatives écartées
 
