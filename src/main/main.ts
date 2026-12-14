@@ -207,6 +207,7 @@ const stationServices = createStationPort({
   server: stationServer,
   db,
   userDataDir: () => app.getPath('userData'),
+  serverMode: cli.server,
   documentsDir: () => app.getPath('documents'),
   defaultAgentFolders,
   mcp: () => mcp,

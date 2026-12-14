@@ -6,6 +6,8 @@
 import { describe, expect, it } from 'vitest';
 import { STATION_NETWORK_REFUSED, withoutNetworkPaths, wsAccountRefusal } from './wsAdapter';
 import { clientOperations } from '../../../shared/api/contractClient';
+import { contract, type OperationName } from '../../../shared/api/contract';
+import { STATION_PERMISSIONS } from '../../../shared/api/contractDef';
 import type { StationAccount } from '../../../shared/domain/stations/roles';
 
 const admin: StationAccount = { id: 'a1', role: 'admin', competitionIds: [] };
@@ -81,6 +83,18 @@ describe('--server : fonctions du poste au rôle admin (ADR-0060)', () => {
     expect(STATION_NETWORK_REFUSED.has('setBackupDir')).toBe(true);
     expect(STATION_NETWORK_REFUSED.has('updateStationServerSettings')).toBe(true);
     expect(STATION_NETWORK_REFUSED.has('listStationAccounts')).toBe(false);
+  });
+});
+
+describe('--server : toute fonction du poste non refusée passe au rôle admin', () => {
+  const allowed = (Object.keys(contract) as OperationName[]).filter(
+    n => STATION_PERMISSIONS.has(contract[n].permission) && !STATION_NETWORK_REFUSED.has(n)
+  );
+  it('le contrat compte des fonctions du poste admises', () => {
+    expect(allowed.length).toBeGreaterThan(0);
+  });
+  it.each(allowed)('%s : servie à admin en --server', name => {
+    expect(wsAccountRefusal(name, input, admin, 's', true)).toBeNull();
   });
 });
 

@@ -448,6 +448,7 @@ d('mode serveur --server : réglages de l\u2019exécution seulement (docs/adr/00
   });
 
   it('--server : compte initial admin / admin — pas de jeton tant que le mot de passe par défaut est là', async () => {
+    accounts = createStationAccounts(() => dir, undefined, { serverMode: true });
     const port = somePort();
     const serverRun = createStationServer({
       db,
@@ -565,6 +566,7 @@ d('mode serveur --server : réglages de l\u2019exécution seulement (docs/adr/00
 
 d('--server : compte admin de bout en bout sur /api (ADR-0060, lot 3)', () => {
   it('admin ouvre /api : fonctions du poste servies, dossiers et chemins refusés ou retirés', async () => {
+    accounts = createStationAccounts(() => dir, undefined, { serverMode: true });
     const port = somePort();
     const serverRun = createStationServer({
       db,

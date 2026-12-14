@@ -36,6 +36,8 @@ import { createStationAccounts, registerStationAccounts } from './stationAccount
 export interface StationPortOptions {
   db: DatabaseManager;
   userDataDir: () => string;
+  /** Poste lancé avec --server (ADR-0060) : compte admin utilisable */
+  serverMode?: boolean;
   /** Documents de l'utilisateur : dossier de sauvegarde par défaut */
   documentsDir: () => string;
   defaultAgentFolders: string[];
@@ -61,7 +63,9 @@ export interface StationServices {
 export function createStationPort(opts: StationPortOptions): StationServices {
   const dayStrips = createDayStripService({ db: opts.db, getServer: opts.getServer });
   // Comptes du multi-poste : aussi lus par le serveur du mode Client-Serveur (docs/adr/0029)
-  const accounts = createStationAccounts(opts.userDataDir);
+  const accounts = createStationAccounts(opts.userDataDir, undefined, {
+    serverMode: opts.serverMode,
+  });
   registerStationAccounts(accounts);
   const port: StationPort = {
     accounts,

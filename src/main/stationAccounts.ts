@@ -161,9 +161,16 @@ function checkPassword(password: string): void {
 
 export function createStationAccounts(
   userDataDir: () => string,
-  now: () => number = Date.now
+  now: () => number = Date.now,
+  options: {
+    /** Poste en `--server` (ADR-0060) : seul cas où le compte `admin` est utilisable */
+    serverMode?: boolean;
+  } = {}
 ): StationAccounts {
   const sessions = new Map<string, Session>();
+  // Compte admin : lu et gardé dans le fichier, mais utilisable seulement en --server
+  const visible = (list: StoredAccount[]) =>
+    options.serverMode ? list : list.filter(a => a.role !== 'admin');
   const listeners = new Set<(accountId: string) => void>();
   // Lu une fois puis tenu en mémoire : chaque appel de /api relit le compte (rôle, épreuves)
   let cache: StoredAccount[] | null = null;
@@ -199,16 +206,16 @@ export function createStationAccounts(
 
   const authenticateAccount = async (login: unknown, password: unknown) => {
     const key = typeof login === 'string' ? normalizeLogin(login) : '';
-    const account = key ? load().find(a => normalizeLogin(a.login) === key) : undefined;
+    const account = key ? visible(load()).find(a => normalizeLogin(a.login) === key) : undefined;
     const ok = await verifyPasswordAsync(password, account?.passwordHash ?? DUMMY_HASH);
     return ok && account ? view(account) : null;
   };
 
   return {
-    list: () => load().map(view),
-    hasAccounts: () => load().length > 0,
+    list: () => visible(load()).map(view),
+    hasAccounts: () => visible(load()).length > 0,
     get: id => {
-      const account = load().find(a => a.id === id);
+      const account = visible(load()).find(a => a.id === id);
       return account ? view(account) : null;
     },
 
@@ -287,7 +294,7 @@ export function createStationAccounts(
         sessions.delete(token);
         return null;
       }
-      const account = load().find(a => a.id === session.accountId);
+      const account = visible(load()).find(a => a.id === session.accountId);
       if (!account) {
         sessions.delete(token);
         return null;
@@ -328,6 +335,7 @@ export function createStationAccounts(
     },
 
     async changeInitialPassword(login, password, newPassword) {
+      if (!options.serverMode) return null;
       const account = await authenticateAccount(login, password);
       const stored = account ? load().find(a => a.id === account.id) : undefined;
       if (!account || !stored?.mustChangePassword) return null;
