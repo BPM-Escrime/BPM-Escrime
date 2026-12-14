@@ -8,6 +8,7 @@
 import fs from 'fs';
 import path from 'path';
 import express, { type Express } from 'express';
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 import { applyPageCsp } from '../remote/csp';
 import { readCookie } from '../remote/auth';
 import type { StationAccounts } from '../stationAccounts';
@@ -38,17 +39,27 @@ export interface StationWebOptions {
 
 /** Ajoute `/`, `/login` et les fichiers statiques. À appeler après les routes de l'API. */
 export function registerStationWeb(app: Express, opts: StationWebOptions): void {
+  // Débit par IP (CodeQL js/missing-rate-limiting) : une page charge une centaine de fichiers
+  const limiter = rateLimit({
+    windowMs: 60_000,
+    limit: 600,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    keyGenerator: req => ipKeyGenerator(req.ip ?? 'unknown'),
+    message: 'too_many_requests',
+  });
+  app.use(limiter);
   const hasSession = (cookieHeader: string | undefined): boolean =>
     !!opts.accounts()?.resolveSession(readCookie(cookieHeader, STATION_COOKIE));
 
-  app.get(['/', `/${INDEX_FILE}`], (req, res) => {
+  app.get(['/', `/${INDEX_FILE}`], limiter, (req, res) => {
     if (!hasSession(req.headers.cookie)) return res.redirect(302, WEB_LOGIN_PATH);
     applyPageCsp(res);
     res.setHeader('Cache-Control', 'no-store');
     res.sendFile(path.join(opts.dir, INDEX_FILE));
   });
 
-  app.get([WEB_LOGIN_PATH, `/${LOGIN_FILE}`], (_req, res) => {
+  app.get([WEB_LOGIN_PATH, `/${LOGIN_FILE}`], limiter, (_req, res) => {
     applyPageCsp(res);
     res.setHeader('Cache-Control', 'no-store');
     res.sendFile(path.join(opts.dir, LOGIN_FILE));
