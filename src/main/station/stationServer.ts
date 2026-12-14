@@ -328,7 +328,13 @@ export function createStationServer(opts: StationServerOptions): StationServer {
       serial(async () => {
         // Option « au démarrage » : le mode serveur est activé à chaque lancement de l'application
         // --server (ADR-0060) : compte initial admin / admin si le poste n'a aucun compte
-        if (opts.runOverride) (opts.accounts?.() ?? stationAccounts())?.ensureInitialAccount();
+        if (opts.runOverride) {
+          const accounts = opts.accounts?.() ?? stationAccounts();
+          accounts?.ensureInitialAccount();
+          if (accounts?.initialPasswordPending()) {
+            logger.warn(LogCategory.NETWORK, `[StationServer] ${INITIAL_PASSWORD_WARNING}`);
+          }
+        }
         const s = saved();
         // Sous --server (runOverride) le serveur est déjà allumé : rien n'est écrit
         if (!opts.runOverride && s.startAtLaunch && !s.enabled) {

@@ -621,11 +621,10 @@ app.whenReady().then(async () => {
         app.exit(1);
         return;
       }
-      // Compte initial encore à changer (ADR-0060) : avertissement à chaque démarrage
+      // Compte initial encore à changer (ADR-0060) : avertissement sur la sortie standard,
+      // le journal est écrit par stationServer.apply
       if (stationAccounts()?.initialPasswordPending()) {
-        const warning = INITIAL_PASSWORD_WARNING;
-        logger.warn(LogCategory.NETWORK, `[Headless] --server : ${warning}`);
-        process.stdout.write(`${warning}\n`);
+        process.stdout.write(`${INITIAL_PASSWORD_WARNING}\n`);
       }
     }
     const status = await (mcpReady ?? mcp.apply());

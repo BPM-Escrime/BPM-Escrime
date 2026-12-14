@@ -18,6 +18,7 @@ import { createStationAccounts, type StationAccounts } from '../stationAccounts'
 import { setNameMasking } from '../remote/publicDto';
 import { ensureCert } from '../certManager';
 import { STATION_COOKIE, STATION_LOGIN_PATH, STATION_PASSWORD_PATH } from './stationApi';
+import { logger } from '../../shared/services/logger';
 import {
   createStationServer,
   INITIAL_PASSWORD_WARNING,
@@ -566,5 +567,28 @@ d('--server : avertissement au démarrage tant que le mot de passe par défaut e
   it('texte sans mot de passe : « mot de passe par défaut » seulement', () => {
     expect(INITIAL_PASSWORD_WARNING).toContain('mot de passe par défaut');
     expect(INITIAL_PASSWORD_WARNING).not.toMatch(/mot de passe\s*:\s*\S/);
+  });
+
+  it('--server : avertissement dans le journal au démarrage tant que le mot de passe par défaut est là', async () => {
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
+    const port = somePort();
+    const serverRun = createStationServer({
+      db,
+      userDataDir: () => dir,
+      accounts: () => accounts,
+      host: '127.0.0.1',
+      reserve,
+      runOverride: { enabled: true, port, useHttps: false },
+    });
+    try {
+      await serverRun.apply();
+      expect(warn).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.stringContaining(INITIAL_PASSWORD_WARNING)
+      );
+    } finally {
+      warn.mockRestore();
+      await serverRun.stop();
+    }
   });
 });

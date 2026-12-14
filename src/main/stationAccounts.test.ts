@@ -130,6 +130,12 @@ describe('compte initial du mode --server (docs/adr/0060, lot 2)', () => {
     expect(accounts.list().map(a => a.login)).toEqual([assistant.login]);
   });
 
+  it('fichier vide ([]) : le compte initial est créé', () => {
+    fs.writeFileSync(path.join(dir, 'station-accounts.json'), '[]');
+    accounts.ensureInitialAccount();
+    expect(accounts.list()).toMatchObject([{ login: 'admin', role: 'admin' }]);
+  });
+
   it('le fichier rechargé garde le compte admin (rôle lu)', () => {
     accounts.ensureInitialAccount();
     const reloaded = createStationAccounts(
