@@ -289,8 +289,8 @@ réécrit à sa place.)_
   fleuret et sabre : « 2 tours » et « poules seules », formules refusées par l'ADR-0044) restent
   connus pour l'origine d'une épreuve, sans être proposés ni appliqués. Une épreuve existante
   garde son `formulaOrigin`, et son badge ne change pas. _(Amendé le 2026-11-29 : remplace
-  « Les modèles « bpm » ne changent pas. ».)_ Exception : le standard Sabre Laser individuel
-  tire la 3e place. Une épreuve de l'ancien standard passe « Adaptée » (voir « Standard « bpm »
+  « Les modèles « bpm » ne changent pas. ».)_ Exception, venue de #2370 et non de G3 : le
+  standard Sabre Laser individuel tire la 3e place. Une épreuve de l'ancien standard passe « Adaptée » (voir « Standard « bpm »
   Sabre Laser »). _(Ajouté le 2026-12-14, #2370.)_
 - Une épreuve régionale importée d'un fichier BellePoule ou de l'extranet reçoit le standard en
   tête, et non plus un modèle national ou FIE. _(Ajouté le 2026-12-11.)_

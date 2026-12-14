@@ -130,6 +130,34 @@ describe('catalogue fourni (docs/adr/0033)', () => {
     );
   });
 
+  it('Sabre Laser : épreuve de l’ancien standard sans formule v2 (réglages plats) = Adaptée (docs/adr/0047, #2370)', () => {
+    const std = standardTemplate(all, { weapon: Weapon.LASER, category: Category.SENIOR })!;
+    // Épreuve antérieure à la formule v2 : réglages plats de l'ancien standard, sans `formula`
+    const settings = {
+      ...defaults(Weapon.LASER, Category.SENIOR),
+      thirdPlaceMatch: false,
+      formulaOrigin: { templateId: std.id },
+    };
+    const comp = { weapon: Weapon.LASER, category: Category.SENIOR, settings };
+    const { state, template, deviations } = formulaDeviations(comp, all);
+    expect(state).toBe('adapted');
+    expect(template?.id).toBe(std.id);
+    expect(deviations).toEqual([{ field: 'thirdPlaceMatch', expected: true, actual: false }]);
+    // Formule conservée : la 3e place n'est pas tirée
+    expect(comp.settings.thirdPlaceMatch).toBe(false);
+  });
+
+  it('Sabre Laser : le standard « bpm » n’est pas un modèle fédéral (docs/adr/0047, #2370)', () => {
+    for (const category of Object.values(Category))
+      for (const isTeamEvent of [false, true]) {
+        const std = standardTemplate(all, { weapon: Weapon.LASER, category, isTeamEvent })!;
+        expect(std.id.startsWith('bpm/L/'), std.id).toBe(true);
+        expect(std.validation, std.id).toBeUndefined();
+        expect(std.season, std.id).toBeUndefined();
+        expect(std.reference, std.id).toBeUndefined();
+      }
+  });
+
   it('arme « Autre » : standard et Tournoi des rapières, rien d’autre', () => {
     const other = filterTemplates(all, { weapon: Weapon.CUSTOM, category: Category.SENIOR });
     expect(other.map(t => t.code)).toEqual(['standard', 'rapieres']);
