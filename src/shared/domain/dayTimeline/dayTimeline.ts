@@ -123,7 +123,7 @@ export interface DayFacts {
   entries?: DayEntry[];
   /** Arbitres de la journée vus comme personnes (docs/adr/0071 §4) */
   refereePeople?: DayRefereePerson[];
-  /** Blocs déplacés par le DT ou l'agent (docs/adr/0077 §4) */
+  /** Blocs déplacés par le DT ou l'agent (docs/adr/0078 §4) */
   pins?: PinnedBlock[];
   now: number;
 }
@@ -467,7 +467,7 @@ export interface BlockSignal {
 }
 
 /**
- * Pastille (docs/adr/0067 §4, amendée par l'ADR-0077) : `late` (orange) et `on_time` (bleu)
+ * Pastille (docs/adr/0067 §4, amendée par l'ADR-0078) : `late` (orange) et `on_time` (bleu)
  * seulement avec un plan publié ; jamais de vert
  */
 export type TimelineStatus = 'finished' | 'blocked' | 'late' | 'on_time' | 'unscheduled';
@@ -538,7 +538,7 @@ export function blockSignals(input: SignalInput, now: number, thresholdMs: numbe
 
 /**
  * Statut de la pastille : jamais de vert. Le rouge passe avant l'orange ; avec un plan publié
- * (retard de l'épreuve connu, docs/adr/0077 §7), orange au seuil, sinon bleu « À l'heure » ;
+ * (retard de l'épreuve connu, docs/adr/0078 §7), orange au seuil, sinon bleu « À l'heure » ;
  * sans plan publié, gris.
  */
 export function timelineStatus(

@@ -1,5 +1,5 @@
 /**
- * BPM - Escrime - Onglet Salle, vue Plan : géométrie d'un déplacement de bloc (#2702, docs/adr/0077 §4)
+ * BPM - Escrime - Onglet Salle, vue Plan : géométrie d'un déplacement de bloc (#2702, docs/adr/0078 §4)
  * Fonctions pures : pistes consécutives à partir de la piste visée, heure « HH:MM » du jour du bloc.
  * Licensed under GPL-3.0
  */

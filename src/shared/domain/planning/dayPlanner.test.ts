@@ -334,7 +334,7 @@ describe('planDay : indisponibilités datées (#2700, docs/adr/0068)', () => {
   });
 });
 
-describe('planDay : blocs déplacés (#2702, docs/adr/0077 §4)', () => {
+describe('planDay : blocs déplacés (#2702, docs/adr/0078 §4)', () => {
   const one = (over: Partial<PlannerInput> = {}): PlannerInput => ({
     events: [{ id: 'e', weapon: 'E', fencers: 14, scratchAt: H9, order: 1 }],
     strips: strips(4),

@@ -6,7 +6,7 @@
   avant tout push : deux alertes de plus,
   §2 ; la charge des arbitres déduit aussi les créneaux de poule des arbitres qui tirent, §3 ;
   seconde passe du planificateur, Conséquences — [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md).)_
-  _(Amendé le 2026-12-14, annoncé par l'[ADR-0077](0077-plan-publie-journee.md) §8 acceptée par le
+  _(Amendé le 2026-12-14, annoncé par l'[ADR-0078](0078-plan-publie-journee.md) §8 acceptée par le
   mainteneur, écrit avec le code de #2702 : blocs déplacés et heures annoncées, alerte
   `pin_shifted`, §2 ; origine de ces champs précisée, §2, validé par le mainteneur après le
   contrôle ADR du lot 1.)_
@@ -63,7 +63,7 @@ from, to }` ou `{ type: 'no_strip', competitionId, blockId }`, ou `{ type: 'fenc
 otherCompetitionId, blockId, otherBlockId, name, certain, at }` et `{ type: 'referee_fencing',
 competitionId, blockId, name, certain, at }` ; _(Amendé le 2026-12-12, [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md) §3-4 :
     remplace « … ou `{ type: 'no_strip', competitionId, blockId }` ; ».)_
-  - _(Amendé le 2026-12-14, [ADR-0077](0077-plan-publie-journee.md) §8 :)_ `blocks[]` gagne
+  - _(Amendé le 2026-12-14, [ADR-0078](0078-plan-publie-journee.md) §8 :)_ `blocks[]` gagne
     `pinned` (bloc déplacé), `announcedStart`, `announcedEnd` (ISO ou null, plan publié) et
     `lateMinutes` (entier ou null) ; `alerts[]` gagne
     `{ type: 'pin_shifted', competitionId, blockId, requested, start, cause }`, `cause` parmi
@@ -73,7 +73,7 @@ competitionId, blockId, name, certain, at }` ; _(Amendé le 2026-12-12, [ADR-007
   `station:admin` et son outil MCP en lecture `get_day_timeline`, qui sert aussi le plan à
   l'agent. Le champ `plan` n'ajoute ni opération, ni écriture, ni journal, ni migration ; ses
   blocs déplacés et ses heures annoncées viennent des opérations et de la migration 60 de
-  l'[ADR-0077](0077-plan-publie-journee.md). _(Amendé le 2026-12-14, validé par le mainteneur
+  l'[ADR-0078](0078-plan-publie-journee.md). _(Amendé le 2026-12-14, validé par le mainteneur
   après le contrôle ADR du lot 1 de #2702 : remplace « Pas de nouvelle opération, pas
   d'écriture, pas de journal, pas de migration. ».)_
 - Quand rien n'est planifiable (aucune piste, aucune épreuve en cours ou à venir), comme

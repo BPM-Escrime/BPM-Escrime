@@ -15,7 +15,7 @@
  * Recalage en direct : blocs commencés passés dans `fixed` (figés), durées mesurées dans
  * `measuredMs` ; seuls les blocs à venir bougent, jamais avant `now`.
  *
- * Blocs déplacés par le DT ou l'agent (`pinned`, docs/adr/0077 §4) : pistes imposées, début au
+ * Blocs déplacés par le DT ou l'agent (`pinned`, docs/adr/0078 §4) : pistes imposées, début au
  * plus tôt ; leur créneau demandé est réservé aux autres blocs. Décalés si leurs pistes sont
  * prises : alerte `pin_shifted`, jamais d'échec.
  */
@@ -93,14 +93,14 @@ export interface FixedBlock {
   referees?: number;
 }
 
-/** Bloc déplacé (docs/adr/0077 §4) : pistes imposées, début au plus tôt (ms) */
+/** Bloc déplacé (docs/adr/0078 §4) : pistes imposées, début au plus tôt (ms) */
 export interface PinnedBlock {
   id: string;
   strips: number[];
   start: number;
 }
 
-/** Cause du décalage d'un bloc déplacé (docs/adr/0077 §8) */
+/** Cause du décalage d'un bloc déplacé (docs/adr/0078 §8) */
 export type PinShiftCause = 'strip_busy' | 'strip_closed' | 'rest' | 'past';
 
 export interface PlannerInput {
@@ -113,7 +113,7 @@ export interface PlannerInput {
   restMs?: number;
   durations?: DurationSources;
   fixed?: FixedBlock[];
-  /** Blocs déplacés (docs/adr/0077 §4) ; ignorés pour un bloc figé */
+  /** Blocs déplacés (docs/adr/0078 §4) ; ignorés pour un bloc figé */
   pinned?: PinnedBlock[];
   /** Heure courante (ms) : aucun bloc à venir n'est placé avant */
   now?: number;
@@ -134,7 +134,7 @@ export interface PlannedBlock {
   start: number;
   end: number;
   fixed: boolean;
-  /** Bloc déplacé (docs/adr/0077 §4), placé sur ses pistes imposées */
+  /** Bloc déplacé (docs/adr/0078 §4), placé sur ses pistes imposées */
   pinned?: boolean;
   /** Bloc figé sans piste connue : arbitres qu'il occupe (FixedBlock.referees) */
   referees?: number;
@@ -172,7 +172,7 @@ export type PlannerAlert =
     }
   | { type: 'no_strip'; eventId: string; blockId: string }
   | {
-      /** Bloc déplacé placé plus tard que demandé (docs/adr/0077 §4) */
+      /** Bloc déplacé placé plus tard que demandé (docs/adr/0078 §4) */
       type: 'pin_shifted';
       eventId: string;
       blockId: string;
@@ -320,7 +320,7 @@ export function planDay(input: PlannerInput): DayPlan {
     readyAt: e.scratchAt,
   }));
 
-  // Blocs déplacés (docs/adr/0077 §4) : créneau demandé réservé sur leurs pistes aux autres blocs
+  // Blocs déplacés (docs/adr/0078 §4) : créneau demandé réservé sur leurs pistes aux autres blocs
   const pinById = new Map(
     (input.pinned ?? []).filter(p => !fixedById.has(p.id)).map(p => [p.id, p])
   );

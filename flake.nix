@@ -40,6 +40,7 @@
                     root = ./.;
                     fileset = lib.fileset.unions [
                       ./src
+                      ./scripts/lib
                       ./resources
                       ./package.json
                       ./package-lock.json
@@ -49,6 +50,7 @@
                       ./webpack.main.config.js
                       ./webpack.renderer.config.js
                       ./webpack.dt.config.js
+                      ./webpack.web.config.js
                     ];
                   }
                 } $out

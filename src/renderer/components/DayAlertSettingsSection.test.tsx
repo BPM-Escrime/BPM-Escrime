@@ -3,7 +3,7 @@
  * Paramètres → Salles et pistes → pastille rouge de l'onglet Salle (#2706, docs/adr/0067 §5) :
  * réglages `dayBlockedAlert` et `dayBlockedMinutes` (1–120) enregistrés par updateStationSettings ;
  * repos entre deux tours `dayRestMinutes` (0–60, #1958, docs/adr/0069 §4) ; seuil de retard du plan
- * publié `dayLateMinutes` (1–120, défaut 15, #2702, docs/adr/0077 §7).
+ * publié `dayLateMinutes` (1–120, défaut 15, #2702, docs/adr/0078 §7).
  */
 import '@testing-library/jest-dom';
 import React from 'react';

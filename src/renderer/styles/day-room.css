@@ -298,7 +298,7 @@
   background: #fb923c;
 }
 
-/* Plan publié (#2702, docs/adr/0077) : publication, déplacement des blocs, position annoncée */
+/* Plan publié (#2702, docs/adr/0078) : publication, déplacement des blocs, position annoncée */
 .day-plan-publish {
   display: flex;
   align-items: center;

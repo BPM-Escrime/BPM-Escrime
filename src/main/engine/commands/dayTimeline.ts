@@ -3,7 +3,7 @@
  * Lit les faits (état projeté des épreuves, journal, pistes et arènes de la journée, réglages du
  * poste) et les confie au domaine (shared/domain/dayTimeline) : fin estimée par le planificateur
  * recalé, pastille rouge « blocage » ; heure prévue des matchs d'une épreuve (docs/adr/0070).
- * Plan publié et blocs déplacés (docs/adr/0077) : lus ici, écrits par dayPlan.ts.
+ * Plan publié et blocs déplacés (docs/adr/0078) : lus ici, écrits par dayPlan.ts.
  * Lecture seule : ni journal, ni écriture.
  * Licensed under GPL-3.0
  */
@@ -247,7 +247,7 @@ function readDayFacts(ctx: CommandContext, day: StoredDay, now: number) {
     restMs: minutesToMs(restMinutes),
     entries,
     refereePeople: refereePeopleOf(stored),
-    // Blocs déplacés du brouillon (docs/adr/0077 §4)
+    // Blocs déplacés du brouillon (docs/adr/0078 §4)
     pins: db.dayPlans
       .listPins(day.id)
       .map(p => ({ id: p.blockId, strips: [...p.strips], start: Date.parse(p.start) }))
@@ -290,7 +290,7 @@ export function getDayTimeline(
     now
   );
   const { ends, plan } = dayPlanOf(dayFacts);
-  // Plan publié (docs/adr/0077) : heures annoncées, retard, orange et bleu
+  // Plan publié (docs/adr/0078) : heures annoncées, retard, orange et bleu
   const published = db.dayPlans.getVersion(dayId);
   const lateThreshold = lateThresholdMinutes(db.settings.getSetting('dayLateMinutes'));
   const announcedEnds = new Map(
@@ -363,7 +363,7 @@ export function getDayTimeline(
   };
 }
 
-/** Brouillon du plan d'une journée (docs/adr/0077) : même appel du planificateur que l'onglet */
+/** Brouillon du plan d'une journée (docs/adr/0078) : même appel du planificateur que l'onglet */
 export function dayDraft(ctx: CommandContext, day: StoredDay, now: number) {
   const { dayFacts } = readDayFacts(ctx, day, now);
   return dayPlanOf(dayFacts).plan;

@@ -211,7 +211,7 @@ export interface DayTimelineRow {
   announcedStart: string | null;
   /** Fin estimée (ISO) par le planificateur de journée ; null : aucune */
   estimatedEnd: string | null;
-  /** Fin annoncée (ISO) par le plan publié (docs/adr/0077) ; null : aucun plan, ou épreuve absente */
+  /** Fin annoncée (ISO) par le plan publié (docs/adr/0078) ; null : aucun plan, ou épreuve absente */
   announcedEnd: string | null;
   /** Fin estimée − fin annoncée, en minutes ; null sans fin annoncée ou estimée */
   lateMinutes: number | null;
@@ -239,7 +239,7 @@ export interface DayPlanBlock {
   end: string;
   /** Bloc commencé (figé), sinon à venir */
   fixed: boolean;
-  /** Bloc déplacé par le DT ou l'agent (docs/adr/0077 §4) */
+  /** Bloc déplacé par le DT ou l'agent (docs/adr/0078 §4) */
   pinned: boolean;
   /** Début et fin annoncés par le plan publié (ISO) ; null : non publié */
   announcedStart: string | null;
@@ -272,7 +272,7 @@ export type DayPlanAlert =
       to: string;
     }
   | { type: 'no_strip'; competitionId: string; blockId: string }
-  /** Bloc déplacé placé plus tard que demandé (docs/adr/0077 §4) */
+  /** Bloc déplacé placé plus tard que demandé (docs/adr/0078 §4) */
   | {
       type: 'pin_shifted';
       competitionId: string;
@@ -342,7 +342,7 @@ export interface DayTimelinePlan {
   refereeLoad: DayRefereeLoad[];
 }
 
-/** Bloc d'une version publiée du plan (docs/adr/0077 §1) : instants ISO */
+/** Bloc d'une version publiée du plan (docs/adr/0078 §1) : instants ISO */
 export interface PublishedDayPlanBlock {
   id: string;
   competitionId: string;
@@ -353,7 +353,7 @@ export interface PublishedDayPlanBlock {
   end: string;
 }
 
-/** Version publiée du plan de la journée (docs/adr/0077), jamais modifiée */
+/** Version publiée du plan de la journée (docs/adr/0078), jamais modifiée */
 export interface PublishedDayPlan {
   dayId: string;
   version: number;
@@ -385,7 +385,7 @@ export interface DayPlanVersionInfo {
   moves: DayPlanMove[];
 }
 
-/** Bloc déplacé du brouillon (docs/adr/0077 §4) : pistes imposées, début au plus tôt (ISO) */
+/** Bloc déplacé du brouillon (docs/adr/0078 §4) : pistes imposées, début au plus tôt (ISO) */
 export interface DayPlanPin {
   blockId: string;
   strips: number[];
@@ -410,7 +410,7 @@ export interface DayTimeline {
   /** Réglages du poste : pastille rouge activée, seuil en minutes */
   blockedAlert: boolean;
   blockedMinutes: number;
-  /** Dernière version publiée du plan (docs/adr/0077) ; null : aucune */
+  /** Dernière version publiée du plan (docs/adr/0078) ; null : aucune */
   publishedVersion: number | null;
   competitions: DayTimelineRow[];
   /** Plan de la journée, même appel du planificateur que `estimatedEnd` (docs/adr/0069) */

@@ -53,7 +53,7 @@ Hors `--server`, le poste de bureau ne sert que la connexion des comptes et `/ap
 ## Limites
 
 - Sans build web (`npm run build:web`), l'API reste servie et l'application web est absente : un avertissement l'indique.
-- Le paquet Docker et l'unité systemd seront documentés dans une version ultérieure.
+- Le paquet Raspberry Pi et l'unité systemd ne sont pas couverts par ce guide (voir la section Docker pour l'image).
 
 ## Vérifier
 
@@ -62,3 +62,20 @@ npm run build                   # inclut dist/web
 npm run check:bundle-size       # plafonds de l'application web (webEntry, webTotal)
 npx playwright test e2e/station-server.spec.ts --project=chromium   # parcours : connexion, changement, arrivée
 ```
+
+## Docker
+
+**Avant de lancer le conteneur sur le réseau de la salle :** `-p 8065:8065` publie le port sur toutes les interfaces. Changer le mot de passe du compte `admin` depuis la boucle locale du poste, ou avant de brancher le conteneur sur le réseau (voir « Compte initial »).
+
+Image construite depuis `docker/Dockerfile` (à la racine du dépôt) :
+
+```bash
+docker build -f docker/Dockerfile -t bpm-escrime-server .
+docker run -d --name bpm -p 8065:8065 -v bpm-data:/data bpm-escrime-server
+```
+
+- Le conteneur lance `--server` sans écran (`--ozone-platform=headless`) ; le serveur écoute sur le port 8065 en HTTPS (certificat auto-signé créé dans le volume).
+- `/data` (volume `bpm-data`) porte la base, les comptes et le certificat : il survit aux mises à jour de l'image.
+- Premier démarrage : compte `admin` / `admin` à changer à la première connexion (voir « Compte initial »).
+- `--no-sandbox` est passé à Electron : le bac à sable de Chromium ne fonctionne pas dans un conteneur sans privilèges. L'isolation repose sur le conteneur lui-même.
+- Le paquet Raspberry Pi et le service systemd ne font pas partie de cette image.

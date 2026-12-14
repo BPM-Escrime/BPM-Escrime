@@ -765,10 +765,10 @@ export const stationOperations = {
       idempotent: true,
     },
   }),
-  // ── Plan publié de la journée (#2702, docs/adr/0077) ──
+  // ── Plan publié de la journée (#2702, docs/adr/0078) ──
   getPublishedDayPlan: query({
     description:
-      'Plan publié de la journée (docs/adr/0077) : version demandée, sinon la dernière ; null si aucune. Par bloc (poule, tour de tableau) : pistes, début et fin annoncés ; par épreuve : début, fin des poules, début du tableau, finale, fin. Une version ne change jamais.',
+      'Plan publié de la journée (docs/adr/0078) : version demandée, sinon la dernière ; null si aucune. Par bloc (poule, tour de tableau) : pistes, début et fin annoncés ; par épreuve : début, fin des poules, début du tableau, finale, fin. Une version ne change jamais.',
     input: z.object({
       dayId: DayId,
       version: z.number().int().min(1).optional().describe('Version ; absente : la dernière'),
@@ -787,7 +787,7 @@ export const stationOperations = {
   }),
   pinDayPlanBlock: command({
     description:
-      'Déplace un bloc à venir du brouillon (identifiant du plan de getDayTimeline : <épreuve>:pool:<n> ou <épreuve>:T<taille>) sur des pistes et un début au plus tôt (docs/adr/0077 §4). Poule : autant de pistes qu’elle en a. Une piste prise ne fait jamais échouer : le bloc est décalé, « shifted » dit pourquoi (strip_busy, strip_closed, rest, past). L’heure annoncée ne change qu’à la publication. Refus : bloc commencé (day_plan_block_started), pistes invalides (invalid_input).',
+      'Déplace un bloc à venir du brouillon (identifiant du plan de getDayTimeline : <épreuve>:pool:<n> ou <épreuve>:T<taille>) sur des pistes et un début au plus tôt (docs/adr/0078 §4). Poule : autant de pistes qu’elle en a. Une piste prise ne fait jamais échouer : le bloc est décalé, « shifted » dit pourquoi (strip_busy, strip_closed, rest, past). L’heure annoncée ne change qu’à la publication. Refus : bloc commencé (day_plan_block_started), pistes invalides (invalid_input).',
     input: z.object({
       dayId: DayId,
       blockId: z.string().min(1).max(200),
@@ -804,7 +804,7 @@ export const stationOperations = {
   }),
   unpinDayPlanBlock: command({
     description:
-      'Rend un bloc déplacé au planificateur (docs/adr/0077 §4) ; false s’il n’était pas déplacé.',
+      'Rend un bloc déplacé au planificateur (docs/adr/0078 §4) ; false s’il n’était pas déplacé.',
     input: z.object({ dayId: DayId, blockId: z.string().min(1).max(200) }),
     output: z.boolean(),
     permission: 'station:admin',
@@ -816,7 +816,7 @@ export const stationOperations = {
   }),
   publishDayPlan: command({
     description:
-      'Publie le brouillon du plan en version suivante (docs/adr/0077 §5) : heures annoncées aux tireurs et aux arbitres. expectedVersion : dernière version lue (0 sans version), sinon day_plan_stale. Convocations déplacées (début ou pistes d’un bloc déjà publié) : confirmMoves exigé, sinon day_plan_moves_unconfirmed avec la liste ; aucune limite en minutes. Les poules tirées et pas commencées reçoivent leurs pistes publiées. Un bloc commencé garde son heure annoncée.',
+      'Publie le brouillon du plan en version suivante (docs/adr/0078 §5) : heures annoncées aux tireurs et aux arbitres. expectedVersion : dernière version lue (0 sans version), sinon day_plan_stale. Convocations déplacées (début ou pistes d’un bloc déjà publié) : confirmMoves exigé, sinon day_plan_moves_unconfirmed avec la liste ; aucune limite en minutes. Les poules tirées et pas commencées reçoivent leurs pistes publiées. Un bloc commencé garde son heure annoncée.',
     input: z.object({
       dayId: DayId,
       expectedVersion: z.number().int().min(0),

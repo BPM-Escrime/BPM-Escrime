@@ -190,7 +190,7 @@ export class EventDayRepo {
       this.sql.run('UPDATE competitions SET event_day_id = NULL WHERE event_day_id = ?', [id]);
       // Indisponibilités datées (docs/adr/0068) : aussi sans foreign_keys
       this.sql.run('DELETE FROM event_day_unavailability WHERE event_day_id = ?', [id]);
-      // Plan publié et blocs déplacés (docs/adr/0077)
+      // Plan publié et blocs déplacés (docs/adr/0078)
       this.sql.run('DELETE FROM event_day_plan_versions WHERE event_day_id = ?', [id]);
       this.sql.run('DELETE FROM event_day_plan_pins WHERE event_day_id = ?', [id]);
       this.sql.run('DELETE FROM event_day_referees WHERE event_day_id = ?', [id]);

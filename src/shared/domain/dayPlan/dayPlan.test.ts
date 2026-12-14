@@ -1,5 +1,5 @@
 /**
- * Plan publié de la journée (#2702, docs/adr/0077) : version suivante, convocations déplacées,
+ * Plan publié de la journée (#2702, docs/adr/0078) : version suivante, convocations déplacées,
  * retard, bandeau « Publier », contrôle d'un déplacement.
  */
 import { describe, expect, it } from 'vitest';

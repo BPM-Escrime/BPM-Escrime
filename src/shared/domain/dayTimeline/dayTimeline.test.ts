@@ -245,7 +245,7 @@ describe('dayTimeline : pastille (ADR-0067 §4)', () => {
   it('statut : terminé, rouge, sinon gris (jamais vert)', () => {
     expect(timelineStatus(true, [])).toBe('finished');
     expect(timelineStatus(false, [{ kind: 'phase_settled', since: 0 }])).toBe('blocked');
-    // Plan publié (ADR-0077 §7) : le rouge passe avant l'orange ; seuil atteint = orange
+    // Plan publié (ADR-0078 §7) : le rouge passe avant l'orange ; seuil atteint = orange
     const late = { minutes: 40, threshold: 15 };
     expect(timelineStatus(false, [{ kind: 'phase_settled', since: 0 }], late)).toBe('blocked');
     expect(timelineStatus(false, [], late)).toBe('late');

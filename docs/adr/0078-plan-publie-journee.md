@@ -1,4 +1,4 @@
-# ADR-0077 — Plan publié de la journée : versions figées sur le serveur, blocs déplacés, heure annoncée contre heure estimée
+# ADR-0078 — Plan publié de la journée : versions figées sur le serveur, blocs déplacés, heure annoncée contre heure estimée
 
 - **Statut** : Acceptée (validée par le mainteneur le 2026-12-14, après relecture de la PR #2788).
   Principes validés le 2026-12-14 (réponses ci-dessous). Amendements annoncés de
@@ -153,7 +153,7 @@ la prouve par le code et les tests ([ADR-0001](0001-processus-adr.md)).
 - **ADR-0067 §2** : la sortie gagne `publishedVersion` ; par épreuve, après `estimatedEnd`,
   `announcedEnd` (ISO ou null) et `lateMinutes` (entier ou null) du plan publié.
 - **ADR-0067 §4** : « `late` (orange, fin estimée − fin annoncée ≥ seuil) est réservé au plan
-  publié (#2702) : non produit ici. » devient « Avec un plan publié (ADR-0077) : `late` (orange,
+  publié (#2702) : non produit ici. » devient « Avec un plan publié (ADR-0078) : `late` (orange,
   fin estimée − fin annoncée ≥ `dayLateMinutes`, réglage du poste, défaut 15 min) ; `on_time`
   (bleu, « À l'heure » : écart sous le seuil). Le rouge passe avant l'orange ; sans plan publié,
   `unscheduled`. »

@@ -7,9 +7,7 @@
  * (`docs/fie/competitionSchema-v20.xsd`, xmllint-wasm).
  */
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { validateXML } from 'xmllint-wasm';
+import { fieXsdErrors as xsdErrors } from './__tests__/fieXsd';
 import {
   Category,
   FencerStatus,
@@ -42,17 +40,6 @@ import {
   planTeamBracketMatches,
   teamClassificationTables,
 } from '../domain/teams/teamClassification';
-
-const XSD = readFileSync(join(__dirname, '../../../docs/fie/competitionSchema-v20.xsd'), 'utf8');
-
-/** Erreurs de validation du XML contre le schéma FIE (liste vide : fichier valide) */
-async function xsdErrors(xml: string): Promise<string[]> {
-  const result = await validateXML({
-    xml: [{ fileName: 'resultats.xml', contents: xml }],
-    schema: [{ fileName: 'competitionSchema-v20.xsd', contents: XSD }],
-  });
-  return result.valid ? [] : result.errors.map(e => e.rawMessage);
-}
 
 // ─── Données fictives ───────────────────────────────────────────────────────
 

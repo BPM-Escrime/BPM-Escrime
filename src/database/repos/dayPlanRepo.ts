@@ -1,5 +1,5 @@
 /**
- * BPM - Escrime - Plan publié de la journée (#2702, docs/adr/0077) : versions figées
+ * BPM - Escrime - Plan publié de la journée (#2702, docs/adr/0078) : versions figées
  * (event_day_plan_versions, jamais modifiées) et blocs déplacés du brouillon
  * (event_day_plan_pins). Contrôles dans le moteur ; ici, lecture et écriture seulement.
  * Licensed under GPL-3.0

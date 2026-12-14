@@ -4,7 +4,7 @@
  * tableau des épreuves (équivalent textuel du Gantt), alertes en toutes lettres, Gantt par piste
  * (blocs commencés distingués, fenêtres des pistes grisées, trait « maintenant »), charge des
  * arbitres par arme. Rendu SVG, sans bibliothèque.
- * Plan publié (#2702, docs/adr/0077) : bloc à venir déplacé à la souris (glisser-déposer) ou par
+ * Plan publié (#2702, docs/adr/0078) : bloc à venir déplacé à la souris (glisser-déposer) ou par
  * le formulaire (piste + heure) du tableau des blocs, épingle libérable, position annoncée en
  * contour, publication de la version suivante (convocations déplacées confirmées), bandeau
  * « Publier » quand le brouillon s'écarte.
@@ -106,7 +106,7 @@ export const DayPlanView: React.FC<DayPlanViewProps> = ({
   const [versions, setVersions] = useState<DayPlanVersionInfo[] | null>(null);
   const [viewed, setViewed] = useState<PublishedDayPlan | null>(null);
 
-  // Seuil du bandeau « Publier » : réglage du poste dayLateMinutes (docs/adr/0077 §7)
+  // Seuil du bandeau « Publier » : réglage du poste dayLateMinutes (docs/adr/0078 §7)
   useEffect(() => {
     let alive = true;
     void stationApi.settings
@@ -167,7 +167,7 @@ export const DayPlanView: React.FC<DayPlanViewProps> = ({
           : 'dayRoom.plan_alert_referee_fencing_maybe',
         { name: a.name, title, block: blockLabel(a.blockId), at: hhmm(a.at) }
       );
-    // Bloc déplacé placé plus tard que demandé (docs/adr/0077 §4)
+    // Bloc déplacé placé plus tard que demandé (docs/adr/0078 §4)
     if (a.type === 'pin_shifted')
       return t(`dayRoom.plan_alert_pin_${a.cause}`, {
         title,
@@ -231,7 +231,7 @@ export const DayPlanView: React.FC<DayPlanViewProps> = ({
     (b.fixed ? ` · ${t('dayRoom.plan_started')}` : '') +
     (b.pinned ? ` · ${t('dayRoom.plan_pinned')}` : '');
 
-  // ── Déplacement d'un bloc à venir (docs/adr/0077 §4) ──
+  // ── Déplacement d'un bloc à venir (docs/adr/0078 §4) ──
   const pxToMs = (hi - lo) / (W - LABEL - 8);
   const blockLabelOf = (b: DayPlanBlock) => blockName(b.kind, b.index);
   const stripsText = (list: number[]) => (list.length > 0 ? list.join(', ') : '?');
@@ -399,7 +399,7 @@ export const DayPlanView: React.FC<DayPlanViewProps> = ({
     void requestMove(drag.block, drop.strips, drop.start);
   };
 
-  // ── Publication (docs/adr/0077 §5) ──
+  // ── Publication (docs/adr/0078 §5) ──
   const publish = async (confirmMoves: boolean) => {
     setBusy(true);
     setNotice(null);
@@ -450,7 +450,7 @@ export const DayPlanView: React.FC<DayPlanViewProps> = ({
     });
   };
   const gapText = (b: DayPlanBlock) => gapOf(b.lateMinutes);
-  // Retard d'un tour : le plus grand de ses blocs (ADR-0077 §1) ; tour de tableau = son bloc
+  // Retard d'un tour : le plus grand de ses blocs (ADR-0078 §1) ; tour de tableau = son bloc
   const roundLate = roundLateMinutes(plan.blocks);
 
   const weapons = [...new Set(plan.refereeLoad.map(l => l.weapon))];

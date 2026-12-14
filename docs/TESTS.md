@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 96 | 1008 |
+| `src/shared/utils/` | 97 | 1032 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 9 |
@@ -120,10 +120,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 33 | 325 |
-| `src/main/` | 229 | 2162 |
+| `src/main/` | 231 | 2167 |
 | `src/renderer/services/` | 13 | 58 |
-| `src/renderer/hooks/` | 63 | 339 |
-| `src/renderer/components/` | 201 | 1317 |
+| `src/renderer/hooks/` | 63 | 340 |
+| `src/renderer/components/` | 201 | 1319 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
 | `src/remote/` | 69 | 525 |
 | `src/renderer/api/` | 10 | 47 |
@@ -135,13 +135,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 6 | 29 |
-| `src/shared/domain/` | 129 | 1662 |
+| `src/shared/domain/` | 129 | 1668 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **921** | **7792** |
+| **Total** | **924** | **7830** |
 
-Unitaires : 892 fichiers, 7722 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 895 fichiers, 7760 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1978,6 +1978,39 @@ Unitaires : 892 fichiers, 7722 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - chaque thème hors sombre change kiosk et tablette arbitre
   - Mousquetaires : piste en thème personnalisé
   - carte du match arbitre (#1808) : suit le thème choisi, pas le thème du téléphone
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/xmlProfiles.test.ts</code> — 24 tests</summary>
+
+- **XML, profil ffe : sortie inchangée (ADR-0076)**
+  - ${name} : instantané
+  - équipes : instantané
+- **XML, profil fie : valide contre le XSD FIE 3.3 (ADR-0076)**
+  - ${name} : aucune erreur de schéma
+  - équipes : aucune erreur de schéma
+  - le validateur rejette l’export ffe (preuve que le test valide vraiment)
+- **XML, profil fie : règles de l’ADR-0076**
+  - racine : Version, Domaine fédéral, sinon C ; ni attribut BellePoule ni \<Equipes/\>
+  - arme hors FIE (Sabre Laser) : X
+  - issues : DNS (motif dns), DNF (forfait après un match), MED (abandon), EXC (carton noir)
+  - carton noir : Classement et RangFinal omis, jamais vides
+  - \<Match\> : Arbitre avant Tireur
+  - NbQualifiesParPoule / NbQualifiesParIndice : formule sans suite 0 et 0 ; sans règle, tous à l’indice
+  - NbQualifiesParPoule / NbQualifiesParIndice : tableau pas encore tiré, par poule d’après la règle
+  - NbQualifiesParPoule / NbQualifiesParIndice : d’après la règle de la formule
+  - exemptés du tour : hors des qualifiés, X dans la liste du tour, listés au tableau
+  - listes des phases : Q, N et X seulement
+  - listes des phases : Q et N du profil ffe gardés, sortis en N
+  - abandon au tableau, \<Tireurs\> : MED en fie (liste courante), Q en ffe (instantané)
+  - tireur classé normalement : pas de statut dans \<Tireurs\>
+  - exclusion, issue d’un match : EXC en poule et au tableau
+  - abandon avec motif dns (avant tout match commencé) : DNS
+  - mêmes calculs que le profil ffe, équipes : suites, rencontres, horaires
+  - mêmes calculs que le profil ffe : classements, poules, scores, horaires, rôles, suites
+  - exempt de tableau : deux \<Tireur\>, celui de l’exempt vide
+  - équipes : ni Place ni Cote sur \<Equipe\>, ni TailleMinimaleEquipe
 
 </details>
 
@@ -6531,6 +6564,14 @@ Unitaires : 892 fichiers, 7722 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/secretVault.test.ts</code> — 1 test</summary>
+
+- **writeSecretFile**
+  - deux écritures simultanées du même fichier réussissent et laissent un contenu complet
+
+</details>
+
+<details>
 <summary><code>src/main/splash.test.ts</code> — 6 tests</summary>
 
 - **splash : langue mémorisée (#1341)**
@@ -6553,6 +6594,17 @@ Unitaires : 892 fichiers, 7722 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - Quitter (menu, raccourci) pendant une question en cours : une seule question
   - sans session, sans fenêtre (--headless), macOS à la croix : pas de confirmation
   - installation d’une mise à jour : arrêt sans confirmation (allowQuit)
+
+</details>
+
+<details>
+<summary><code>src/main/station/dockerImage.test.ts</code> — 4 tests</summary>
+
+- **docker/Dockerfile : image du serveur du poste**
+  - lance le serveur du poste sans écran sur le port 8065, données dans /data
+  - télécharge le binaire Electron pendant la construction et le vérifie
+  - porte le nom d'image documenté (ADR-0029)
+  - s'exécute sous un utilisateur non root
 
 </details>
 
@@ -7523,7 +7575,7 @@ Unitaires : 892 fichiers, 7722 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/useExport.test.tsx</code> — 14 tests</summary>
+<summary><code>src/renderer/hooks/useExport.test.tsx</code> — 15 tests</summary>
 
 - **exportFencersList**
   - écrit un contenu FFF et notifie le succès
@@ -7538,6 +7590,7 @@ Unitaires : 892 fichiers, 7722 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - refus du moteur : message pour l’opérateur
 - **exportResultsXML (#2394, ADR-0021)**
   - enregistre le XML par la plateforme (contenu, nom suggéré) et notifie le succès
+  - profil fie (docs/adr/0076) : XML FIE 3.3, nom suffixé FIE
   - score cible du tableau (ScoreMax) et statut de forfait ; tableaux de classement conservés (#1957)
   - avant tout classement : inscrits sans les tireurs passés dans une branche (ADR-0039, #2719)
   - annulation du dialogue (saveFile rend false) : pas de message de succès
@@ -8576,12 +8629,13 @@ Unitaires : 892 fichiers, 7722 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/ResultsView.stage.test.tsx</code> — 8 tests</summary>
+<summary><code>src/renderer/components/ResultsView.stage.test.tsx</code> — 9 tests</summary>
 
 - **Résultats après un tableau arrêté (ADR-0037)**
   - écran : restants, puis éliminés du tableau « Tableau de 4 »
   - CSV : même classement et même libellé
   - XML FFE : classement final et tableau clos
+  - XML (FIE) : mêmes données, profil fie (docs/adr/0076)
   - XML FFE : score cible du tableau (ScoreMax) sur le tableau principal et les tableaux de classement (#1957)
   - PDF du classement et livret : classement final, tableau clos
 - **Résultats : tableau préliminaire clos suivi d’un tableau (ADR-0037 amendée)**
@@ -9434,12 +9488,13 @@ Unitaires : 892 fichiers, 7722 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/competition/ExportCenterModal.test.tsx</code> — 5 tests</summary>
+<summary><code>src/renderer/components/competition/ExportCenterModal.test.tsx</code> — 6 tests</summary>
 
 - **centre d’export : poules (docs/adr/0064)**
   - un seul bouton « Imprimer » ouvre la boîte des feuilles ; aucune entrée PDF
 - **centre d’export : poste client (#2721)**
   - poste seul : GREG publie, formulaire FTP présent
+  - XML (FIE) : fichier au profil fie (docs/adr/0076)
   - poste client : GREG inactif avec sa raison, pas de formulaire FTP
 - **centre d’export : .bpm de l’épreuve sur un poste client (#2725)**
   - poste seul : .bpm enregistré
@@ -10954,7 +11009,7 @@ Unitaires : 892 fichiers, 7722 tests. E2E : 29 fichiers, 70 tests (comptage stat
 <summary><code>e2e/station-server.spec.ts</code> — 2 tests</summary>
 
 - --server : compte initial, changement forcé, arrivée sur l’application
-- rendu PDF : fenêtre cachée, GPU coupé, backend headless (ADR-0060)
+- rendu PDF réel : export\_results depuis le serveur --server (ADR-0060, chemin printToPDF)
 
 </details>
 
@@ -14166,7 +14221,7 @@ Unitaires : 892 fichiers, 7722 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/ranking/advancement.test.ts</code> — 9 tests</summary>
+<summary><code>src/shared/domain/ranking/advancement.test.ts</code> — 15 tests</summary>
 
 - **cutAtBar : ex aequo à la barre (docs/adr/0040)**
   - sans ex aequo à la barre : quota tenu, rien à signaler
@@ -14178,6 +14233,13 @@ Unitaires : 892 fichiers, 7722 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - nombre de qualifiés : règle inchangée
   - « draw » (FIE o.73.2.f) : tirage au sort des ex aequo, hasard injecté, quota tenu
   - « draw » sans hasard (affichage avant la coupe) : tous les ex aequo restent
+- **poolQualifierSplit : qualifiés par poule et à l’indice (docs/adr/0076)**
+  - pool\_winner : 1 par poule, 0 à l’indice
+  - pool\_heads : rangs de poule pris en entier, reste à l’indice (ADR-0043)
+  - percentage, fixed\_count, fixed\_bracket, all, sans règle : tous à l’indice
+  - formule sans suite (pas de règle, aucun qualifié) : 0 et 0
+  - tableau pas encore tiré (aucun qualifié réel) : par poule d’après la règle
+  - pool\_heads, qualifiés réels moins nombreux que la règle : par poule inchangé, 0 à l’indice
 
 </details>
 

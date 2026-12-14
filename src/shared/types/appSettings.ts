@@ -91,7 +91,7 @@ export interface AppSettings {
    * journée (docs/adr/0069 §4) */
   dayRestMinutes: number;
   /** Seuil de l'orange et du bandeau « Publier » du plan publié, en minutes (1 à 120, défaut 15,
-   * docs/adr/0077 §7) */
+   * docs/adr/0078 §7) */
   dayLateMinutes: number;
   /** Durées de match : réglages du DT, historique du poste, changement de piste (#1965) */
   matchDurations: MatchDurationConfig;

@@ -31,7 +31,7 @@ vi.mock('../../renderer/hooks/useTranslation', () => ({
 }));
 
 const NOW = '2026-12-12T10:30:00.000Z';
-/** Bloc sans plan publié (docs/adr/0077) */
+/** Bloc sans plan publié (docs/adr/0078) */
 const UNPUBLISHED = {
   pinned: false,
   announcedStart: null,

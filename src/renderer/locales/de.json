@@ -381,6 +381,7 @@
     "exporting": "Wird erstellt…",
     "export_csv": "CSV",
     "export_xml_ffe": "XML (FFE)",
+    "export_xml_fie": "XML (FIE)",
     "export_fff": "Ergebnisse FFF (.fff)",
     "export_fff_filtered": "Ergebnisse FFF (.fff) — {{criteria}}",
     "export_pdf_ranking": "Ranglisten-PDF",
@@ -5114,7 +5115,9 @@
     "closed_by_server": "Sitzung vom Server-Arbeitsplatz beendet: zurück zum Einzelplatz",
     "failed": "Verbindung nicht möglich: {{message}}",
     "publish_on_server": "Veröffentlichung nur am Server-Arbeitsplatz: vom Arbeitsplatz aus veröffentlichen, der den Wettbewerb hostet",
-    "server_only": "Nur am Server-Arbeitsplatz: am Arbeitsplatz ausführen, der den Wettbewerb hostet"
+    "server_only": "Nur am Server-Arbeitsplatz: am Arbeitsplatz ausführen, der den Wettbewerb hostet",
+    "hosting_local": "Lokaler Rechner: Wettkämpfe werden auf diesem Computer gespeichert.",
+    "hosting_remote": "Fernserver: Wettkämpfe werden auf {{server}} gehostet (Konto {{login}})."
   },
   "apiError": {
     "bracket_exists": "Baum bereits ausgelost: Pools gesperrt",

@@ -3,7 +3,7 @@
  * (#1958, docs/adr/0069) par le sélecteur « Simple · Plan »
  * Une ligne par épreuve : arme, phase et avancement, début annoncé, fin estimée, pastille.
  * Pastille avec icône et texte (RGAA) : rouge « blocage » avec ses motifs, grise « sans
- * horaire », « terminée » ; avec un plan publié (#2702, docs/adr/0077) orange « en retard de N min »
+ * horaire », « terminée » ; avec un plan publié (#2702, docs/adr/0078) orange « en retard de N min »
  * et bleue « à l'heure ». Jamais de vert. Fin annoncée (sans signe) à côté de la fin estimée
  * (« ≈ HH:MM »). Un clic sur le titre ouvre l'épreuve.
  * Licensed under GPL-3.0

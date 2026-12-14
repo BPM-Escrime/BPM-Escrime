@@ -57,7 +57,7 @@ describe.skipIf(!Database)('competitionArchive (#1117)', () => {
         FOREIGN KEY (event_day_id) REFERENCES event_days(id) ON DELETE CASCADE);
       -- Indisponibilités datées (docs/adr/0068) : élaguées même sans clé étrangère
       CREATE TABLE event_day_unavailability (id TEXT PRIMARY KEY, event_day_id TEXT NOT NULL);
-      -- Plan publié et blocs déplacés (docs/adr/0077) : suivent la journée
+      -- Plan publié et blocs déplacés (docs/adr/0078) : suivent la journée
       CREATE TABLE event_day_plan_versions (event_day_id TEXT NOT NULL, version INTEGER);
       CREATE TABLE event_day_plan_pins (event_day_id TEXT NOT NULL, block_id TEXT);
     `);

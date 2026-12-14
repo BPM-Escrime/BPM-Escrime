@@ -1,7 +1,7 @@
 /**
  * BPM - Escrime - Paramètres → Salles : pastille rouge de l'onglet Salle (#2706, docs/adr/0067)
  * et repos entre deux tours du planificateur (#1958, docs/adr/0069 §4).
- * Seuil de retard du plan publié (#2702, docs/adr/0077 §7) : orange et bandeau « Publier ».
+ * Seuil de retard du plan publié (#2702, docs/adr/0078 §7) : orange et bandeau « Publier ».
  * Réglages du poste `dayBlockedAlert`, `dayBlockedMinutes`, `dayRestMinutes` et `dayLateMinutes`,
  * lus par getDayTimeline ; communs à tous les postes de la même base.
  * Licensed under GPL-3.0
@@ -112,7 +112,7 @@ export const DayAlertSettingsSection: React.FC = () => {
     void save({ dayRestMinutes: n });
   };
 
-  /** Retard à partir duquel l'orange et le bandeau « Publier » apparaissent, 1 à 120 min (ADR-0077 §7) */
+  /** Retard à partir duquel l'orange et le bandeau « Publier » apparaissent, 1 à 120 min (ADR-0078 §7) */
   const commitLate = () => {
     const n = Number(lateDraft);
     if (!value || n === value.late) return;

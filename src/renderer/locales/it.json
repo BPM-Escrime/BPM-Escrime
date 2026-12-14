@@ -255,6 +255,7 @@
     "exporting": "Generazione…",
     "export_csv": "CSV",
     "export_xml_ffe": "XML (FFE)",
+    "export_xml_fie": "XML (FIE)",
     "export_fff": "Risultati FFF (.fff)",
     "export_fff_filtered": "Risultati FFF (.fff) — {{criteria}}",
     "export_pdf_ranking": "PDF classifica",
@@ -5114,7 +5115,9 @@
     "closed_by_server": "Sessione chiusa dalla postazione server: ritorno alla postazione singola",
     "failed": "Connessione impossibile: {{message}}",
     "publish_on_server": "Pubblicazione riservata alla postazione server: pubblicare dalla postazione che ospita la gara",
-    "server_only": "Funzione riservata alla postazione server: eseguila dalla postazione che ospita la gara"
+    "server_only": "Funzione riservata alla postazione server: eseguila dalla postazione che ospita la gara",
+    "hosting_local": "Postazione locale: le gare sono salvate su questo computer.",
+    "hosting_remote": "Server remoto: le gare sono ospitate su {{server}} (account {{login}})."
   },
   "apiError": {
     "bracket_exists": "Tabellone già sorteggiato: gironi bloccati",

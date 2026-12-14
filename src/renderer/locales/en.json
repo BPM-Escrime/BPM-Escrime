@@ -255,6 +255,7 @@
     "exporting": "Generating…",
     "export_csv": "CSV",
     "export_xml_ffe": "XML (FFE)",
+    "export_xml_fie": "XML (FIE)",
     "export_fff": "Results FFF (.fff)",
     "export_fff_filtered": "Results FFF (.fff) — {{criteria}}",
     "export_pdf_ranking": "Ranking PDF",
@@ -5114,7 +5115,9 @@
     "closed_by_server": "Session closed by the server station: back to standalone",
     "failed": "Cannot connect: {{message}}",
     "publish_on_server": "Publishing is reserved for the server station: publish from the station hosting the competition",
-    "server_only": "Server station only: do this from the station that hosts the competition"
+    "server_only": "Server station only: do this from the station that hosts the competition",
+    "hosting_local": "Local station: competitions are stored on this computer.",
+    "hosting_remote": "Remote server: competitions are hosted on {{server}} (account {{login}})."
   },
   "apiError": {
     "bracket_exists": "Bracket already drawn: pools frozen",
