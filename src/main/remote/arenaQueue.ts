@@ -10,12 +10,14 @@ import * as slots from './arenaSlots';
 import type { RemoteScoreServer } from '../remoteScoreServer';
 import { logger, LogCategory } from '../../shared/services/logger';
 import { forcedPoolArena } from './stripHandover';
+import { hostStrip, type ArenaSetupContext } from './arenaSetup';
 import { nextFreeStrip } from '../../shared/domain/planning/stripPlan';
 import {
   arenaSeries,
   isSplitSessionPool,
   loadNextSplitBout,
   loadSplitPools,
+  poolCompletedInDb,
   nextSplitBout,
   seriesReferee,
   splitPoolArenaIds,
@@ -289,18 +291,6 @@ export function loadNextMatch(ctx: ArenaQueueContext, arenaId: string): void {
   logger.info(LogCategory.NETWORK, `[RemoteScoreServer] Arène ${arenaId} marquée comme vide`);
 }
 
-/** Poule entièrement terminée en base (tous ses matchs FINISHED) : son id, sinon null */
-function poolCompletedInDb(ctx: ArenaQueueContext, poolId: string): string | null {
-  if (ctx.isTrainingMode) return null;
-  try {
-    const all = ctx.db.getMatchesByPool(poolId);
-    return all.length > 0 && all.every(m => m.status === MatchStatus.FINISHED) ? poolId : null;
-  } catch (e) {
-    logger.warn(LogCategory.NETWORK, '[RemoteScoreServer] pool completion check failed:', e);
-    return null;
-  }
-}
-
 export function updateMatchArena(
   ctx: ArenaQueueContext,
   matchId: string,
@@ -343,8 +333,7 @@ export function updateMatchArena(
       // retirer un match en cours)
       if (arena.currentMatch?.id === matchId && arena.currentMatch.status !== 'in_progress') {
         if (!matchToMove) matchToMove = arena.currentMatch;
-        // Piste de poule : enchaîner sur le match suivant de sa poule (#1037), une fois le match
-        // posé sur sa nouvelle piste (poule dédoublée : ses tireurs y sont en piste, ADR-0074 §8)
+        // Piste de poule : match suivant de sa poule (#1037), après la pose du match (ADR-0074 §8)
         if (arena.currentMatch.poolId) {
           reload.push(arenaId);
           continue;
@@ -464,7 +453,9 @@ export function assignPools(
     strip?: number | null;
     fencers?: Fencer[];
     matches: RendererMatch[];
-  }>
+  }>,
+  /** Arènes manquantes créées pour les pistes d'une poule dédoublée (ADR-0074 §8) */
+  setup?: ArenaSetupContext
 ): void {
   if (!ctx.session) return;
   const poolKey = (m: SessionMatch) => m.poolId || m.pool?.id || `pool-${m.poolNumber || m.number}`;
@@ -485,11 +476,13 @@ export function assignPools(
   const sorted = [...poolsData].sort((a, b) => (a.poolNumber ?? 0) - (b.poolNumber ?? 0));
   const target = new Map<string, string>();
   const used = new Set<number>();
-  // Poule dédoublée (docs/adr/0074 §8) : une arène par série, pistes déduites de ses matchs
+  // Poule dédoublée (ADR-0074 §8) : une arène par série (pistes des matchs), créée au besoin
   const splitTargets = new Map<string, string[]>();
   for (const p of sorted) {
     if (!isSplitSessionPool(ctx, p.poolId)) continue;
-    const ids = splitPoolArenaIds(ctx, p.poolId).filter(id => ctx.arenas.has(id));
+    const ids = splitPoolArenaIds(ctx, p.poolId).filter(
+      id => ctx.arenas.has(id) || (!!setup && hostStrip(setup, Number(id.replace(/^arena/, ''))))
+    );
     splitTargets.set(p.poolId, ids);
     for (const id of ids) used.add(Number(id.replace(/^arena/, '')));
   }

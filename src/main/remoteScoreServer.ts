@@ -1392,8 +1392,8 @@ export class RemoteScoreServer {
    * en préparation. Un match en cours n'est jamais retiré ; une poule envoyée sur
    * une piste déjà occupée par une autre poule est mise en file (pas de remplacement).
    */
-  public assignPools(...args: Tail<Parameters<typeof assignPools>>): void {
-    return assignPools(this.arenaQueueCtx, ...args);
+  public assignPools(pools: Parameters<typeof assignPools>[1]): void {
+    return assignPools(this.arenaQueueCtx, pools, this.arenaSetupCtx);
   }
 
   public refreshDeMatches(...args: Tail<Parameters<typeof refreshDeMatches>>): void {

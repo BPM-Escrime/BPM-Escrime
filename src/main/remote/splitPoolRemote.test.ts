@@ -232,6 +232,22 @@ describe('poule dédoublée sur les arènes (docs/adr/0074 §8)', () => {
     expect(arena(5).currentMatch.id).toBe('m2');
   });
 
+  it('pistes changées en séance (4-6) : la série suit sa nouvelle arène, créée au besoin (§4)', () => {
+    s().assignPools([
+      {
+        poolId: 'p',
+        poolNumber: 1,
+        strip: 4,
+        matches: BOUTS.map(b => ({ ...b, strip: b.strip === 5 ? 6 : 4 })),
+      },
+    ]);
+    expect(s().session.strips).toHaveLength(6);
+    expect(arena(4).currentMatch.id).toBe('m1');
+    expect(arena(6).currentMatch.id).toBe('m2');
+    expect(arena(5).currentMatch).toBeNull();
+    expect(listOf('arena6').map(m => m.id)).toEqual(['m2', 'm4', 'm6']);
+  });
+
   it('créneau OPP2 : la série de l’arène, avec sa piste', () => {
     const slot = getArenaSlot(s().arenaQueueCtx, 'arena5');
     expect(slot?.strip).toBe(5);

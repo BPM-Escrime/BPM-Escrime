@@ -249,3 +249,15 @@ export function loadSplitPools(ctx: ArenaQueueContext, targets: Map<string, stri
     }
   }
 }
+
+/** Poule entièrement terminée en base (tous ses matchs FINISHED) : son id, sinon null */
+export function poolCompletedInDb(ctx: ArenaQueueContext, poolId: string): string | null {
+  if (ctx.isTrainingMode) return null;
+  try {
+    const all = ctx.db.getMatchesByPool(poolId);
+    return all.length > 0 && all.every(m => m.status === MatchStatus.FINISHED) ? poolId : null;
+  } catch (e) {
+    logger.warn(LogCategory.NETWORK, '[RemoteScoreServer] pool completion check failed:', e);
+    return null;
+  }
+}
