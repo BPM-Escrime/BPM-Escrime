@@ -26,7 +26,7 @@ Nix de `flake.nix`. Ce n'est pas une dépendance des builds par plateforme.
 | E2E (PR) | job `e2e` : `npx playwright install --with-deps chromium` puis `xvfb-run -a npm run test:e2e` (build compris) | un test Playwright échoue : interface dans le navigateur (`chromium`) ou application Electron réelle (`electron`) ; rapport `playwright-report` en artefact (#2045) |
 | Build Nix | `nix build .#default` (job `nix-build`) | le paquet `flake.nix` ne build pas : `npmDepsHash` périmé vs `package-lock.json`, dépendance native cassée, etc. |
 | Tests unitaires | `npm run test:run` | un test Vitest échoue |
-| Budget bundle | `npm run build:renderer` + `node scripts/check-bundle-size.js` | JS renderer : initial > 2.75 MiB, un chunk à la demande > 1.25 MiB, total > 8.5 MiB, aucun chunk à la demande, ou vue DT (`dist/remote/dt/dt.js`, ADR-0020) > 2.25 MiB (`scripts/check-bundle-size.js`) |
+| Budget bundle | `npm run build:renderer` + `node scripts/check-bundle-size.js` | JS renderer : initial > 2.75 MiB, un chunk à la demande > 1.25 MiB, total > 8.5 MiB, aucun chunk à la demande, ou vue DT (`dist/remote/dt/dt.js`, ADR-0020) > 2.25 MiB, ou application web (`dist/web/web.js`, absente, entrée > 2.6 MiB ou total > 12.5 MiB, ADR-0060) (`scripts/check-bundle-size.js`) |
 
 Hors CI (manuel) : `npm run lint` (avertissements compris), `npm run format:check`, `npm run test:coverage`. Débordements de libellés dans les dix langues à 1024×768 (#1543) :
 `npm run check:i18n-visual` (`scripts/capture-i18n.js`, Electron, après `npm run build` ;
@@ -120,7 +120,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 33 | 325 |
-| `src/main/` | 227 | 2147 |
+| `src/main/` | 229 | 2162 |
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 63 | 339 |
 | `src/renderer/components/` | 201 | 1317 |
@@ -133,13 +133,15 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/locales/` | 2 | 11 |
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
+| `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 6 | 29 |
 | `src/shared/domain/` | 129 | 1662 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **913** | **7764** |
+| `src/web/` | 2 | 8 |
+| **Total** | **920** | **7790** |
 
-Unitaires : 885 fichiers, 7696 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 892 fichiers, 7722 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -6555,7 +6557,7 @@ Unitaires : 885 fichiers, 7696 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/station/stationServer.test.ts</code> — 30 tests</summary>
+<summary><code>src/main/station/stationServer.test.ts</code> — 33 tests</summary>
 
 - désactivé par défaut : port 8065, HTTPS, rien n’écoute
 - activé : écoute sur le port demandé, réglages enregistrés, arrêt à la désactivation
@@ -6568,6 +6570,7 @@ Unitaires : 885 fichiers, 7696 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - option « au démarrage » : mode serveur activé et démarré à chaque lancement
 - sans compte : connexion fermée
 - identifiants faux refusés ; justes : jeton et cookie, /api servi
+- origine du handshake : cookie valide, autre origine refusée ; même hôte accepté (ADR-0060 lot 4)
 - mot de passe changé ou compte supprimé : sockets fermés, jeton refusé
 - tentatives limitées comme pour les arènes : 429 après plusieurs échecs
 - pointage d’un compte : journal au nom du compte (source station), code d’échec stable
@@ -6575,6 +6578,8 @@ Unitaires : 885 fichiers, 7696 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - seau à jetons par socket : ouverture d’une épreuve servie, rafale démesurée fermée (#2727)
 - sessions connectées (compte, adresse, heure) ; arrêt : postes clients renvoyés au poste seul
 - données complètes pour un compte, sans le masquage des noms du réseau public
+- application web : / protégée, /login servi en --server seulement (ADR-0060 lot 5)
+- application web absente hors --server : / et /login non servis
 - allume le serveur sans écrire station-server.json
 - runOverride jamais écrit : update ne persiste que les réglages enregistrés
 - --server avec startAtLaunch enregistré : le fichier n’est pas réécrit au démarrage
@@ -6603,6 +6608,35 @@ Unitaires : 885 fichiers, 7696 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - **startStationForRun : compte initial à changer**
   - avertissement sur la sortie standard après la ligne de démarrage, seulement si en attente
   - démarrage en échec : pas d’avertissement sur la sortie standard
+
+</details>
+
+<details>
+<summary><code>src/main/station/stationWeb.test.ts</code> — 8 tests</summary>
+
+- **application web du poste (--server, ADR-0060 lot 5)**
+  - / sans session : redirigée vers /login, index non servi
+  - / avec une session valide : coquille servie, sans cache
+  - cookie inconnu : refusé comme une absence de cookie
+  - /login : page sans script en ligne, CSP stricte
+  - fichiers du build servis, index.html jamais par la voie statique
+- **stationWebDir**
+  - dossier retenu : le premier qui contient index.html ; aucun : undefined
+- **point d’appel unique (ADR-0060 lot 5)**
+  - registerStationWeb n’est appelé que par le serveur du poste
+- **configuration Webpack de l’application web (ADR-0060 lot 5)**
+  - entrées web et login, cible web, sortie dist/web servie sous /
+
+</details>
+
+<details>
+<summary><code>src/main/station/webBundleBudget.test.ts</code> — 4 tests</summary>
+
+- **plafonds du bundle web (ADR-0060 lot 5)**
+  - dossier sans web.js : absence signalée (échec du contrôle)
+  - mesure : entrée et total JS (cartes .map exclues)
+  - entrée ou total au-dessus du plafond : dépassement nommé
+  - plafonds connus : entrée 2.6 MiB, total 12.5 MiB
 
 </details>
 
@@ -12283,6 +12317,32 @@ Unitaires : 885 fichiers, 7696 tests. E2E : 28 fichiers, 68 tests (comptage stat
 
 </details>
 
+### `src/renderer/web/`
+
+<details>
+<summary><code>src/renderer/web/WebApp.test.tsx</code> — 1 test</summary>
+
+- **WebApp (entrée web, ADR-0060 lot 5)**
+  - transmet le client d’API fourni et une plateforme navigateur sans fonctions de bureau
+
+</details>
+
+<details>
+<summary><code>src/renderer/web/entry.test.tsx</code> — 1 test</summary>
+
+- **entrée web (ADR-0060 lot 5)**
+  - WebApp reçoit le client de createWsClient()
+
+</details>
+
+<details>
+<summary><code>src/renderer/web/webClient.test.tsx</code> — 1 test</summary>
+
+- **client d’API de l’application web (ADR-0060 lot 5)**
+  - createWsClient : /api de la même origine, cookie inclus, aucun jeton
+
+</details>
+
 ### `src/shared/api/`
 
 <details>
@@ -15320,5 +15380,29 @@ Unitaires : 885 fichiers, 7696 tests. E2E : 28 fichiers, 68 tests (comptage stat
 
 - **formulaPreview : réglage lu par l’écran seulement (ADR-0032)**
   - aucune lecture dans le moteur, le MCP, la base ni le domaine
+
+</details>
+
+### `src/web/`
+
+<details>
+<summary><code>src/web/login/login.test.ts</code> — 6 tests</summary>
+
+- **page /login du poste (--server)**
+  - identifiants justes : connexion puis retour à l’accueil
+  - compte initial : formulaire de changement, pas de session tant que le mot de passe n’est pas changé
+  - changement : nouveau mot de passe envoyé, puis connexion avec lui, puis accueil
+  - confirmation différente : refusé sans appel au serveur
+  - échecs : identifiants faux, trop de tentatives, poste sans compte
+  - le jeton de la réponse n’est ni lu, ni stocké, ni affiché par la page
+
+</details>
+
+<details>
+<summary><code>src/web/web-pages.test.ts</code> — 2 tests</summary>
+
+- **pages sources de l’application web (ADR-0060 lot 5)**
+  - index.html et login.html : aucun \<script\> en ligne
+  - login.ts ne lit que des éléments présents dans login.html
 
 </details>
