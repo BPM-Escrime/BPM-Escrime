@@ -1,6 +1,6 @@
 # ADR-0076 — L'export XML des résultats a deux profils, `ffe` (forme actuelle) et `fie` (conforme au XSD FIE 3.3), produits par le même écrivain
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-12-14)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-12-14) ; amendée le 2026-12-14 (`pool_heads` : indice jamais négatif ; listes des phases : `Q` et `N` du profil `ffe`, tireur sorti en `N` ; exemptés du tour de poules listés par le seul profil `fie`, statut de `<Tireurs>` lu sur la liste courante par le profil `fie` ; coût de la branche de profil en conséquence ; validé par le mainteneur)
 - **Date** : 2026-12-14
 - **Tickets** : #1957 ; complète l'[ADR-0046](0046-toutes-les-places-equipes-export.md) (export XML à une `SuiteDeTableaux` par tableau), sans la modifier
 
@@ -26,14 +26,14 @@
 
 1. On garde **un seul écrivain**, avec deux **profils**, `XmlProfile = 'ffe' | 'fie'`. `exportResultsXMLFFE` et `exportTeamResultsXMLFFE` reçoivent un nouvel argument facultatif, placé en dernier, `options?: { profile?: XmlProfile }`. Sans profil, l'écrivain produit le profil `ffe`.
 2. Le profil **`ffe`** est la sortie d'aujourd'hui, octet pour octet. L'ADR-0046 continue de la régir. Ses tests actuels, plus un instantané complet par cas de référence, la figent.
-3. Le profil **`fie`** produit un fichier valide contre `docs/fie/competitionSchema-v20.xsd`. Il reprend les mêmes calculs (rangs, poules, suites de tableaux, exempts, rôles, horaires) et n'en change que l'écriture :
+3. Le profil **`fie`** produit un fichier valide contre `docs/fie/competitionSchema-v20.xsd`. Il reprend les mêmes calculs (rangs, poules, suites de tableaux, exempts, rôles, horaires) et n'en change que l'écriture, hors les exemptés du tour de poules et le statut de `<Tireurs>` (plus bas) : _(Amendé le 2026-12-14 : remplace « et n'en change que l'écriture : »)_
    - il n'écrit que les attributs et les éléments que le schéma autorise, dans l'ordre de ses séquences. Dans `<Match>` : `Arbitre`, puis `Tireur` (ou `Equipe`, puis `Assaut`). Dans `<Poule>` : `Tireur`, `Arbitre`, `Match` ;
    - il n'écrit ni `ScoreMax`, ni `PhaseEnCours`, ni `<Pointage/>`, ni `<ClassementGeneral>`, ni `<Equipes/>` dans une épreuve individuelle ;
    - il écrit les attributs obligatoires :
      - `Domaine` : celui de l'en-tête fédéral (`settings.federal.domain`), sinon `C` (entre clubs) ;
      - `NbQualifiesParPoule` et `NbQualifiesParIndice`, d'après la règle de qualification du tour et le nombre de poules :
        - `pool_winner` : `1` par poule, `0` à l'indice ;
-       - `pool_heads` : par poule, le nombre de rangs de poule pris en entier (`count` divisé par le nombre de poules, arrondi en dessous) ; à l'indice, le nombre réel de qualifiés du tour, ex aequo à la barre compris ([ADR-0040](0040-ex-aequo-a-la-barre.md)), moins ces qualifiés par poule. Trois poules et `count` = 4, sans ex aequo : `1` et `1` ;
+       - `pool_heads` : par poule, le nombre de rangs de poule pris en entier (`count` divisé par le nombre de poules, arrondi en dessous) ; à l'indice, le nombre réel de qualifiés du tour, ex aequo à la barre compris ([ADR-0040](0040-ex-aequo-a-la-barre.md)), moins ces qualifiés par poule, jamais moins de `0`. Trois poules et `count` = 4, sans ex aequo : `1` et `1`. Quatre poules, `count` = 8 et cinq qualifiés réels seulement (sorties) : `2` et `0`. _(Amendé le 2026-12-14 : remplace « moins ces qualifiés par poule. Trois poules et `count` = 4, sans ex aequo : `1` et `1` ; », cas des qualifiés réels moins nombreux que la règle.)_ ;
        - `percentage`, `fixed_count`, `fixed_bracket`, `all` : `0` par poule ; à l'indice, le nombre réel de qualifiés du tour, ex aequo à la barre compris ;
        - dernier tour d'une formule sans suite : `0` et `0` ;
        - les exemptés du tour ne comptent ni dans l'un ni dans l'autre ;
@@ -46,7 +46,9 @@
      - abandon (`ABANDONED`, match clos par abandon) après un match commencé → `MED`, comme le CSV ;
      - exclusion → `EXC` ;
    - un tireur classé normalement n'a pas de statut dans `<Tireurs>` ;
-   - les listes de tireurs des phases gardent `Q`, `N` et `X` (exempté de la phase).
+   - dans `<Tireurs>`, le profil `fie` lit le statut et le motif du tireur sur la liste courante (`fencers`), comme le classement final ; le profil `ffe` garde l'instantané du classement des poules, comme aujourd'hui. Un qualifié qui abandonne au tableau y est `MED` en `fie` et reste `Q` en `ffe`. _(Ajouté le 2026-12-14.)_
+   - les listes de tireurs des phases gardent les `Q` et `N` du profil `ffe` ; un tireur sorti (`A`, `E`, `F` en `ffe`) y est `N`. _(Amendé le 2026-12-14 : remplace « les listes de tireurs des phases gardent `Q`, `N` et `X` (exempté de la phase). »)_
+   - les exemptés du tour de poules, tireurs du tableau absents des poules (entrées directes d'une phase, [ADR-0036](0036-formule-v2-arbre-par-phase.md)), sont listés par le profil `fie` : dans `<Tireurs>`, en `X` (exempté de la phase) dans la liste du tour de poules, et dans la liste du tableau. Le profil `ffe` ne les liste pas, comme aujourd'hui. _(Ajouté le 2026-12-14.)_
 4. On valide le profil `fie` **en test**. Un test Vitest passe la sortie des cas de référence de #1957 au schéma `docs/fie/competitionSchema-v20.xsd`, avec `xmllint-wasm` (MIT, version 5.3.0) en devDependency. Le test tourne donc en CI et sur tout poste, sans outil système. Un fichier invalide fait échouer le test, avec la ligne et l'élément en cause.
 5. Le **choix du profil** :
    - l'écran des résultats (menu **Exporter** et centre d'export) et l'écran des équipes proposent « XML (FIE) » à côté de « XML (FFE) » ;
@@ -59,7 +61,7 @@
 - Un organisateur peut remettre un fichier conforme à la FIE ou à un logiciel qui valide le schéma (Ophardt, FencingTime, Atlas…), sans écrivain parallèle à maintenir.
 - Une évolution du calcul (tous les tours de poules, numérotation des phases tirée de la formule, #2366, #2428) sert les deux profils à la fois. Le profil `fie` reste vérifié par le schéma à chaque changement.
 - Coût :
-  - une branche de profil dans l'écrivain, limitée à l'écriture des attributs et à l'ordre des éléments ;
+  - une branche de profil dans l'écrivain, limitée à l'écriture des attributs, à l'ordre des éléments, aux exemptés du tour de poules que seul le profil `fie` liste et au statut de `<Tireurs>` qu'il lit sur la liste courante (décision 3) ; _(Amendé le 2026-12-14 : remplace « une branche de profil dans l'écrivain, limitée à l'écriture des attributs et à l'ordre des éléments ; »)_
   - une devDependency (`xmllint-wasm`), à déclarer au registre public avec le `npmDepsHash` de `flake.nix` à jour ;
   - de nouveaux libellés d'interface (« XML (FIE) »), dans les 10 langues, avec `docs/I18N.md` régénéré ;
   - `docs/FORMATS_TECHNIQUE.md` et `docs/MCP.md` (`npm run docs:mcp`) à mettre à jour.
@@ -72,7 +74,7 @@
 ## Alternatives écartées
 
 - **Rendre l'écrivain actuel strictement conforme au XSD** — il retirerait des attributs que les fichiers de la FFE portent eux-mêmes (`Region`, `Departement`…), et la publication GREG en dépend peut-être. On ne change pas un format accepté par l'extranet sans fichier réel qui montre l'effet.
-- **Un écrivain FIE séparé** — il dupliquerait le calcul des rangs, des poules et des suites. Les deux sorties divergeraient à chaque correction. Ce qui distingue le profil `fie` relève de l'écriture, pas du calcul.
+- **Un écrivain FIE séparé** — il dupliquerait le calcul des rangs, des poules et des suites. Les deux sorties divergeraient à chaque correction. Ce qui distingue le profil `fie` relève de l'écriture, pas du calcul, hors les deux lectures de la décision 3 (exemptés du tour de poules, statut de `<Tireurs>` sur la liste courante). _(Amendé le 2026-12-14 : remplace « Ce qui distingue le profil `fie` relève de l'écriture, pas du calcul. »)_
 - **Un modèle d'export neutre et un écrivain par format** (proposition 1 de #1957) — c'est la cible à terme. Il demande de réécrire `exportResultsXMLFFE`, `exportTeamResultsXMLFFE` et l'export FFF d'un coup, sans gain pour le profil `fie`. Les deux profils pourront y migrer plus tard sans changer leur sortie.
 - **Valider avec `xmllint` du système** — absent des postes Windows et macOS, et à installer sur le runner de CI. Le test ne tournerait pas partout.
 - **Écrire `DNF` pour un abandon** — BPM ne distingue pas l'abandon technique de l'abandon médical. Le statut `ABANDONED` s'affiche déjà `MED` (CSV, « Médical »).
