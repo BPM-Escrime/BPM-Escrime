@@ -124,7 +124,7 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 63 | 339 |
 | `src/renderer/components/` | 201 | 1317 |
-| E2E Playwright (`e2e/`) | 29 | 69 |
+| E2E Playwright (`e2e/`) | 29 | 70 |
 | `src/remote/` | 69 | 525 |
 | `src/renderer/api/` | 10 | 47 |
 | `src/renderer/contexts/` | 1 | 9 |
@@ -139,9 +139,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **921** | **7791** |
+| **Total** | **921** | **7792** |
 
-Unitaires : 892 fichiers, 7722 tests. E2E : 29 fichiers, 69 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 892 fichiers, 7722 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -10951,9 +10951,10 @@ Unitaires : 892 fichiers, 7722 tests. E2E : 29 fichiers, 69 tests (comptage stat
 </details>
 
 <details>
-<summary><code>e2e/station-server.spec.ts</code> — 1 test</summary>
+<summary><code>e2e/station-server.spec.ts</code> — 2 tests</summary>
 
 - --server : compte initial, changement forcé, arrivée sur l’application
+- rendu PDF : fenêtre cachée, GPU coupé, backend headless (ADR-0060)
 
 </details>
 
