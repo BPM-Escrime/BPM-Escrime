@@ -18,6 +18,7 @@ import { findFreePort } from '../remote/portProbe';
 import { createHttpListener, isAllowedOrigin } from '../remote/serverSetup';
 import { stationAccounts, type StationAccounts } from '../stationAccounts';
 import { StationApiAccess } from './stationApi';
+import { registerStationWeb, stationWebDir } from './stationWeb';
 import type { ClientSessionInfo } from './closeGuard';
 import type { StationServerSettings, StationServerStatus } from '../../shared/types/stationServer';
 import { logger, LogCategory, toError } from '../../shared/services/logger';
@@ -132,6 +133,8 @@ export interface StationServerOptions {
   host?: string;
   /** Ports déjà pris par BPM (serveurs distants des épreuves) */
   reserve?: { has(port: number): boolean; add(port: number): void; delete(port: number): void };
+  /** Dossier de l'application web (dist/web par défaut, ADR-0060 lot 5) : tests et installations */
+  webDir?: string;
   /** Adresse du poste montrée au DT (première adresse IPv4 du réseau local) */
   localAddress?: () => string;
   /**
@@ -224,6 +227,20 @@ export function createStationServer(opts: StationServerOptions): StationServer {
       // Seul --server sert le changement du mot de passe initial (ADR-0060)
       initialPasswordChange: opts.runOverride !== undefined,
     });
+    // Application web : seulement en --server (ADR-0060 lot 5) ; absente sans build web
+    if (opts.runOverride !== undefined) {
+      const webDir = opts.webDir ?? stationWebDir();
+      if (webDir)
+        registerStationWeb(app, {
+          dir: webDir,
+          accounts: () => (opts.accounts ?? stationAccounts)(),
+        });
+      else
+        logger.warn(
+          LogCategory.NETWORK,
+          '[StationServer] Application web absente (build web manquant) : API seule'
+        );
+    }
     access.attach(
       io,
       { db: opts.db, emitChange: () => undefined },

@@ -16,7 +16,10 @@ const DIST_DIR = path.join(__dirname, '..', 'dist', 'renderer');
 const MiB = 1024 * 1024;
 const INITIAL_CHUNKS = new Set(['runtime.js', 'react.js', 'vendors.js', 'main.js']);
 const DT_DIR = path.join(__dirname, '..', 'dist', 'remote', 'dt');
+const WEB_DIR = path.join(__dirname, '..', 'dist', 'web');
+const { WEB_BUDGETS, measureWeb } = require('./lib/bundleWeb');
 const BUDGETS = {
+  ...WEB_BUDGETS,
   // Vue DT dans un navigateur (ADR-0020, webpack.dt.config.js) : dt.js ≈ 1.65 MiB en build dev (nov. 2026)
   dt: 2.25 * MiB,
   // Relevé de 2.75 à 2.85 MiB (27 nov. 2026, accord du mainteneur) : G0 de #1948, ADR-0044
@@ -85,7 +88,11 @@ for (const { file, bytes } of lazy.slice(0, 10)) console.log(`  ${toMiB(bytes)} 
 
 const results = [
   { name: 'initial', value: sum(initial), label: 'chargement initial' },
-  { name: 'chunk', value: lazy.length ? lazy[0].bytes : 0, label: `plus gros chunk (${lazy[0]?.file ?? '—'})` },
+  {
+    name: 'chunk',
+    value: lazy.length ? lazy[0].bytes : 0,
+    label: `plus gros chunk (${lazy[0]?.file ?? '—'})`,
+  },
   { name: 'total', value: sum(sizes), label: 'total JS' },
 ];
 // Bundle de la vue DT (sans les chunks de langue, chargés à la demande)
@@ -93,7 +100,22 @@ const dtMain = path.join(DT_DIR, 'dt.js');
 if (fs.existsSync(dtMain)) {
   results.push({ name: 'dt', value: fs.statSync(dtMain).size, label: 'vue DT (dt.js)' });
 } else {
-  console.warn(`\n(vue DT absente : ${path.relative(process.cwd(), dtMain)}, lancer npm run build:dt)`);
+  console.warn(
+    `\n(vue DT absente : ${path.relative(process.cwd(), dtMain)}, lancer npm run build:dt)`
+  );
+}
+
+// Application web du poste (--server, ADR-0060) : entrée et total. Absente = échec (la CI
+// construit dist/web avant ce contrôle, build:renderer).
+const web = measureWeb(WEB_DIR);
+const webMissing = !!web.missing;
+if (webMissing) {
+  console.error(
+    `\n✗ Application web absente : ${path.relative(process.cwd(), web.missing)} (npm run build:web)`
+  );
+} else {
+  results.push({ name: 'webEntry', value: web.entry, label: 'application web (web.js)' });
+  results.push({ name: 'webTotal', value: web.total, label: 'application web : total JS' });
 }
 
 console.log('');
@@ -111,7 +133,7 @@ if (lazy.length === 0) {
   console.error('✗ Aucun chunk à la demande : le découpage du code est cassé.');
 }
 
-if (failed) {
+if (failed || webMissing) {
   console.error('\n✗ Bundle hors budget.');
   process.exit(1);
 }

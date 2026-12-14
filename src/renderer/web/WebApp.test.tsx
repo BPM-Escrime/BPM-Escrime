@@ -1,0 +1,41 @@
+// @vitest-environment jsdom
+/**
+ * Composition de l'application web (#2578, ADR-0060 lot 5, ADR-0030) : le client fourni est celui
+ * de l'App, la plateforme est BrowserPlatform (pas de fonctions de bureau).
+ */
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import type { BpmClient } from '../../shared/api/client';
+import { WebApp } from './WebApp';
+import { BrowserPlatform } from '../../shared/platform/platforms';
+
+vi.mock('../App', async () => {
+  const React = await import('react');
+  const { useBpmClient } = await import('../api/BpmClientContext');
+  const { usePlatform } = await import('../platform/PlatformContext');
+  const { BrowserPlatform: Browser } = await import('../../shared/platform/platforms');
+  return {
+    default: function Probe() {
+      const client = useBpmClient() as unknown as { marker?: string };
+      const platform = usePlatform();
+      return React.createElement('div', {
+        'data-testid': 'probe',
+        'data-client': client.marker ?? 'none',
+        'data-browser': String(platform instanceof Browser),
+        'data-desktop': String(platform.desktop === undefined),
+      });
+    },
+  };
+});
+
+describe('WebApp (entrée web, ADR-0060 lot 5)', () => {
+  it('transmet le client d’API fourni et une plateforme navigateur sans fonctions de bureau', () => {
+    const fake = { marker: 'ws-client' } as unknown as BpmClient;
+    render(<WebApp client={fake} />);
+    const probe = screen.getByTestId('probe');
+    expect(probe.getAttribute('data-client')).toBe('ws-client');
+    expect(probe.getAttribute('data-browser')).toBe('true');
+    expect(probe.getAttribute('data-desktop')).toBe('true');
+    expect(new BrowserPlatform().desktop).toBeUndefined();
+  });
+});

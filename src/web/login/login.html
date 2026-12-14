@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BPM - Escrime · Connexion</title>
+  </head>
+  <body>
+    <main class="bp-login">
+      <h1 id="login-title">Connexion au poste</h1>
+      <p id="login-status" role="status" aria-live="polite"></p>
+      <form id="login-form" novalidate>
+        <label for="login-id">Identifiant</label>
+        <input id="login-id" name="login" autocomplete="username" required />
+        <label for="login-pwd">Mot de passe</label>
+        <input
+          id="login-pwd"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          required
+        />
+        <button type="submit" id="login-submit">Se connecter</button>
+      </form>
+      <form id="change-form" hidden novalidate>
+        <p id="change-hint"></p>
+        <label for="change-new">Nouveau mot de passe</label>
+        <input
+          id="change-new"
+          name="newPassword"
+          type="password"
+          autocomplete="new-password"
+          required
+        />
+        <label for="change-confirm">Confirmer le mot de passe</label>
+        <input
+          id="change-confirm"
+          name="confirm"
+          type="password"
+          autocomplete="new-password"
+          required
+        />
+        <button type="submit" id="change-submit">Changer le mot de passe</button>
+      </form>
+    </main>
+  </body>
+</html>
