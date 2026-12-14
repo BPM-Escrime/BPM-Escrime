@@ -254,6 +254,29 @@ d('mode Client-Serveur : comptes, connexion et /api (docs/adr/0029)', () => {
     await expect(connect(undefined, 'jeton-inconnu')).rejects.toThrow('auth_required');
   });
 
+  it('origine du handshake : cookie valide, autre origine refusée ; même hôte accepté (ADR-0060 lot 4)', async () => {
+    accounts.create({ login: 'o1', password: ACCOUNT_PASSWORD, role: 'assistant' });
+    const body = await (await stationLogin('o1', ACCOUNT_PASSWORD)).json();
+    const cookie = `${STATION_COOKIE}=${body.token}`;
+    const host = new URL(base).host;
+    const connectFrom = (origin: string) => {
+      const s = io(`${base}/api`, {
+        transports: ['websocket'],
+        reconnection: false,
+        extraHeaders: { cookie, origin },
+      });
+      sockets.push(s);
+      return new Promise<void>((resolve, reject) => {
+        s.once('connect', () => resolve());
+        s.once('connect_error', reject);
+      });
+    };
+    // Autre origine de site tiers : refusé malgré le cookie valide
+    await expect(connectFrom('https://evil.example')).rejects.toThrow('websocket error');
+    // Même hôte que le serveur : accepté avec le même cookie
+    await expect(connectFrom(`${new URL(base).protocol}//${host}`)).resolves.toBeUndefined();
+  });
+
   it('mot de passe changé ou compte supprimé : sockets fermés, jeton refusé', async () => {
     const account = accounts.create({ login: 'a1', password: ACCOUNT_PASSWORD, role: 'assistant' });
     const { token } = await (await stationLogin('a1', ACCOUNT_PASSWORD)).json();
