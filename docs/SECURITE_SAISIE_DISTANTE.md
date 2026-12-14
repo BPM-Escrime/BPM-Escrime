@@ -1,7 +1,7 @@
 # Sécurité de la saisie distante
 
 Périmètre : les postes qui saisissent une épreuve à distance (serveur du poste en `--server`,
-navigateur, tablettes du serveur distant d'une épreuve). Référence : ADR-0029, ADR-0060, #2578.
+navigateur, tablettes du serveur distant d'une épreuve). Contexte et décisions : voir la référence technique du mode serveur.
 
 ## Authentification
 
@@ -29,4 +29,4 @@ navigateur, tablettes du serveur distant d'une épreuve). Référence : ADR-0029
 
 - L'application web n'est pas protégée par un second facteur ; le réseau doit être local ou derrière un pare-feu.
 - Le certificat HTTPS est auto-signé : l'empreinte est affichée au démarrage pour la vérifier.
-- Le paquet Docker / systemd (#2457) n'est pas encore livré (lot 7).
+- Le paquet Docker / systemd n'est pas encore livré.
