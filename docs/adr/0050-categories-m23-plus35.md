@@ -1,8 +1,8 @@
 # ADR-0050 — Les catégories d'épreuve M23 et +35 entrent dans `Category` (`U23`, `V35`), sans migration
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-11-30) ; amendée le 2026-12-09 (export FFF `U23` → `m23`, code FFE `M23` du règlement sportif et de BellePoule ; validé par le mainteneur)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-11-30) ; amendée le 2026-12-09 (export FFF `U23` → `m23`, code FFE `M23` du règlement sportif et de BellePoule ; validé par le mainteneur) ; amendée le 2026-12-14 (vétérans regroupés à l'import : catégorie la plus jeune, `VET` dames → `V35`, #2684 ; choix a + b validé par le mainteneur)
 - **Date** : 2026-11-29
-- **Tickets** : #2371, #1948 ; complète [ADR-0039](0039-scission-competitions-filles.md) et [ADR-0047](0047-modeles-federaux-selection.md)
+- **Tickets** : #2371, #1948, #2684 ; complète [ADR-0039](0039-scission-competitions-filles.md) et [ADR-0047](0047-modeles-federaux-selection.md)
 
 ## Contexte
 
@@ -46,7 +46,12 @@
 **Correspondances**
 
 - En-tête fédéral `Categorie` (import XML de l'extranet) et nom de fichier : `M23`, `U23` →
-  `U23` ; `+35`, `V35` → `V35`.
+  `U23` ; `+35`, `V35` → `V35`. Épreuve vétérans regroupée (en-tête, #2684) : catégorie la
+  plus jeune du regroupement (`Vétéran 1 + 2`, `V12`, `V1-V2` → `V1` ; `V34`, `V3+V4` → `V3`) ;
+  `VET` ou regroupement V1 à V4 (`V1-V4`…) dames → `V35`. Pas de liste de catégories sur
+  l'épreuve ; le libellé d'origine reste dans les données fédérales et l'export XML le restitue.
+  _(Amendé le 2026-12-14 : remplace « En-tête fédéral `Categorie` (import XML de l'extranet) et
+  nom de fichier : `M23`, `U23` → `U23` ; `+35`, `V35` → `V35`. »)_
 - Export XML (attribut `Categorie` de la compétition, à défaut d'en-tête fédéral) : `M23` et
   `+35`, relus à l'identique par l'import.
 - Libellé court (PDF, liste des tireurs) : `M23`, `+35`. Libellés traduits : clés

@@ -77,8 +77,39 @@ const CATEGORY_CODES: Record<string, Category> = {
   V4: Category.V4,
 };
 
-export function mapFederalCategory(raw: string): Category | undefined {
-  return CATEGORY_CODES[raw.trim().toUpperCase().replace(/\s+/g, '')];
+const VETERAN_BY_DIGIT: Record<string, Category> = {
+  '1': Category.V1,
+  '2': Category.V2,
+  '3': Category.V3,
+  '4': Category.V4,
+};
+
+/**
+ * Épreuve vétérans regroupée (#2684) : « Vétéran 1 + 2 », « V12 », « V34 », « V1-V2 »,
+ * « V3+V4 », « VET ». Catégorie la plus jeune du regroupement (V1 pour V1+2, V3 pour V34) ;
+ * dames, regroupement V1 à V4 (ou « VET » sans chiffre) → +35 (docs/adr/0050). Code déjà sans accents,
+ * en majuscules et sans espaces.
+ */
+function mapVeteranGroup(code: string, gender?: Gender): Category | undefined {
+  const tokens = code.replace(/VETERANE?S?|VETS?/g, 'V');
+  let digits: string[];
+  if (/^(?:VETERANE?S?|VETS?)$/.test(code)) digits = ['1', '4'];
+  else if (/^V[1-4](?:[-+/&]?V?[1-4])*$/.test(tokens)) digits = tokens.match(/[1-4]/g) ?? [];
+  else return undefined;
+  const youngest = digits.reduce((a, b) => (b < a ? b : a));
+  const oldest = digits.reduce((a, b) => (b > a ? b : a));
+  if (gender === Gender.FEMALE && youngest === '1' && oldest === '4') return Category.V35;
+  return VETERAN_BY_DIGIT[youngest];
+}
+
+/** Code `Categorie` d'un fichier fédéral ; le sexe départage « VET » (dames → +35, #2684) */
+export function mapFederalCategory(raw: string, gender?: Gender): Category | undefined {
+  const code = raw
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toUpperCase()
+    .replace(/\s+/g, '');
+  return CATEGORY_CODES[code] ?? mapVeteranGroup(code, gender);
 }
 
 export function mapFederalWeapon(raw: string): Weapon | undefined {
@@ -153,7 +184,7 @@ export function parseCompetitionHeader(content: string): CompetitionHeader | nul
   if (federal.weapon && !weapon) notices.push({ code: 'unknownWeapon', value: federal.weapon });
   const gender = federal.gender ? mapFederalGender(federal.gender) : undefined;
   if (federal.gender && !gender) notices.push({ code: 'unknownGender', value: federal.gender });
-  const category = federal.category ? mapFederalCategory(federal.category) : undefined;
+  const category = federal.category ? mapFederalCategory(federal.category, gender) : undefined;
   if (federal.category && !category)
     notices.push({ code: 'unknownCategory', value: federal.category });
   const rawDate = federal.dateStart ?? federal.date;
