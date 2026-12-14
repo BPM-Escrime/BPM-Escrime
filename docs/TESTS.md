@@ -120,7 +120,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 33 | 325 |
-| `src/main/` | 226 | 2131 |
+| `src/main/` | 227 | 2147 |
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 63 | 339 |
 | `src/renderer/components/` | 201 | 1317 |
@@ -137,9 +137,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 129 | 1662 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **912** | **7748** |
+| **Total** | **913** | **7764** |
 
-Unitaires : 884 fichiers, 7680 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 885 fichiers, 7696 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3579,6 +3579,27 @@ Unitaires : 884 fichiers, 7680 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/engine/api/wsServerMode.test.ts</code> — 12 tests</summary>
+
+- **--server : fonctions du poste au rôle admin (ADR-0060)**
+  - admin accède aux fonctions du poste (listStationAccounts, getStationSettings)
+  - les autres rôles restent refusés (fonctions du poste)
+  - hors --server : admin toujours refusé (ADR-0029)
+  - %s refusé même à admin en --server _(each)_
+  - chemins, réglage du serveur et poste client : tous dans la liste constante
+  - getResolvedSetting sur agentFolders refusé ; sur les autres clés, admin passe
+  - liste constante : tous les refus ci-dessus y figurent
+- **--server : toute fonction du poste non refusée passe au rôle admin**
+  - le contrat compte des fonctions du poste admises
+  - %s : servie à admin en --server _(each)_
+- **sorties : champs de chemin retirés sur le réseau**
+  - getStationSettings : agentFolders retiré, le reste conservé
+  - updateStationSettings : agentFolders retiré aussi (réponse de la modification)
+  - autres opérations et erreurs : sortie inchangée
+
+</details>
+
+<details>
 <summary><code>src/main/engine/commands/arenaPlan.test.ts</code> — 5 tests</summary>
 
 - aucun plan : null
@@ -6534,7 +6555,7 @@ Unitaires : 884 fichiers, 7680 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/station/stationServer.test.ts</code> — 29 tests</summary>
+<summary><code>src/main/station/stationServer.test.ts</code> — 30 tests</summary>
 
 - désactivé par défaut : port 8065, HTTPS, rien n’écoute
 - activé : écoute sur le port demandé, réglages enregistrés, arrêt à la désactivation
@@ -6562,6 +6583,7 @@ Unitaires : 884 fichiers, 7680 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - hors --server : pas de route de changement du mot de passe initial
 - hors --server : apply ne crée aucun compte initial
 - --server : échecs répétés sur la route de changement → refus (LoginGuard partagé)
+- admin ouvre /api : fonctions du poste servies, dossiers et chemins refusés ou retirés
 - connexion refusée et changement : ni l’ancien ni le nouveau mot de passe ne sont journalisés
 - texte sans mot de passe : « mot de passe par défaut » seulement
 - --server : avertissement dans le journal au démarrage tant que le mot de passe par défaut est là
@@ -6585,7 +6607,7 @@ Unitaires : 884 fichiers, 7680 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/stationAccounts.test.ts</code> — 16 tests</summary>
+<summary><code>src/main/stationAccounts.test.ts</code> — 19 tests</summary>
 
 - **comptes du multi-poste (docs/adr/0029)**
   - sans fichier : aucun compte, mode multi-poste inactif
@@ -6606,6 +6628,10 @@ Unitaires : 884 fichiers, 7680 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - **compte initial : fichier existant jamais écrasé (docs/adr/0060)**
   - fichier illisible : rien n’est créé ni écrasé
   - comptes à rôle non reconnu : fichier conservé tel quel
+- **compte admin : utilisable seulement en --server (ADR-0060)**
+  - poste de bureau : le compte admin du fichier est invisible, ne se connecte pas, ne se résout pas
+  - changement initial refusé hors --server
+  - révocation : session ouverte puis changement initial → session fermée
 
 </details>
 
