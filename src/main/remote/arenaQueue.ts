@@ -361,10 +361,12 @@ export function updateMatchArena(
         if (fencerA) sm.fencerA = fencerA;
         if (fencerB) sm.fencerB = fencerB;
         if (sm.poolId) {
-          // Match de poule : conserver poolId, ne pas marquer isTableau
+          // Match de poule : conserver poolId, piste et arbitre de sa série (ADR-0074 §5, §8)
           matchToMove = {
             id: sm.id,
             poolId: sm.poolId,
+            ...(sm.strip ? { strip: sm.strip } : {}),
+            ...(sm.refereeId ? { refereeId: sm.refereeId } : {}),
             fencerA: fencerA ?? sm.fencerA!,
             fencerB: fencerB ?? sm.fencerB!,
             scoreA: 0,

@@ -184,6 +184,14 @@ describe('poule dédoublée sur les arènes (docs/adr/0074 §8)', () => {
     expect(arena(1).currentMatch).toBeNull();
   });
 
+  it('match pas encore chargé réassigné sur une autre piste : arbitre de sa série (§5)', () => {
+    // m6 (b-c, piste 5) n’est dans aucune arène : reconstruit depuis la séance
+    s().updateMatchArena('m6', null, 1);
+    expect(arena(1).currentMatch.id).toBe('m6');
+    expect(arena(1).currentMatch.strip).toBe(5);
+    expect(arena(1).currentMatch.referee).toEqual({ id: 'r5', name: 'CINQ' });
+  });
+
   it('l’ordre « intelligent » du serveur ne s’applique pas : ordre des numéros de la série', () => {
     vi.spyOn(server as any, 'applySmartMatchOrder').mockImplementation((ms: any) =>
       [...ms].reverse()
