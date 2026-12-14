@@ -173,7 +173,8 @@ export const DayPlanView: React.FC<DayPlanViewProps> = ({
         title,
         block: blockLabel(a.blockId),
         requested: hhmm(a.requested),
-        start: hhmm(a.start),
+        // Heure obtenue : celle du brouillon, estimée « ≈ HH:MM » (ADR-0079 §7)
+        start: `≈ ${hhmm(a.start)}`,
       });
     return t('dayRoom.plan_alert_referees', {
       from: hhmm(a.from),
@@ -300,7 +301,7 @@ export const DayPlanView: React.FC<DayPlanViewProps> = ({
                 {
                   ...names,
                   requested: hhmm(r.shifted.requested),
-                  start: hhmm(r.shifted.start),
+                  start: `≈ ${hhmm(r.shifted.start)}`,
                 }
               ),
             }
@@ -308,7 +309,7 @@ export const DayPlanView: React.FC<DayPlanViewProps> = ({
               kind: 'info',
               text: t('dayRoom.plan_moved', {
                 ...names,
-                start: hhmm(new Date(startMs).toISOString()),
+                start: `≈ ${hhmm(new Date(startMs).toISOString())}`,
               }),
             }
       );

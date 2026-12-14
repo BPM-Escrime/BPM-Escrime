@@ -616,6 +616,20 @@ describe('DayRoomView', () => {
     await waitFor(() => expect(pinPlanBlock).toHaveBeenCalledWith('d1', 'c1:T16', [2, 3], start));
     const status = await screen.findByText(/dayRoom.plan_alert_pin_strip_busy/);
     expect(status.textContent).toContain('"block":"dayRoom.plan_tableau {\\"n\\":16}"');
+    // Heure obtenue (brouillon) : « ≈ HH:MM » ; heure demandée sans signe (ADR-0079 §7)
+    expect(status.textContent).toContain('"start":"≈ ');
+    expect(status.textContent).not.toContain('"requested":"≈');
+  });
+
+  it('heures à la minute, sans arrondi : 15 h 10 min 50 s s’affiche 15:10 (ADR-0079 §7)', async () => {
+    const tl = published();
+    tl.competitions[0] = { ...tl.competitions[0], estimatedEnd: '2026-12-12T15:10:50.000Z' };
+    getTimeline.mockResolvedValue(tl);
+    render(<DayRoomView dayId="d1" onOpenCompetition={() => {}} />);
+    const row = (await screen.findByText('Épée senior H')).closest('tr') as HTMLElement;
+    const end = row.querySelectorAll('td')[3].textContent ?? '';
+    expect(end).toMatch(new RegExp(`≈ ${hm('2026-12-12T15:10:00.000Z')}`));
+    expect(end).not.toMatch(new RegExp(hm('2026-12-12T15:11:00.000Z')));
   });
 
   it('bloc déjà annoncé : confirmation dans l’application avant le déplacement ; refus : rien n’est envoyé', async () => {
