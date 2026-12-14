@@ -20,6 +20,7 @@ import { ensureCert } from '../certManager';
 import { STATION_COOKIE, STATION_LOGIN_PATH, STATION_PASSWORD_PATH } from './stationApi';
 import {
   createStationServer,
+  INITIAL_PASSWORD_WARNING,
   readStationServerSettings,
   sanitizeStationServerSettings,
   STATION_SOCKET_LIMITS,
@@ -505,5 +506,65 @@ d('mode serveur --server : réglages de l\u2019exécution seulement (docs/adr/00
       body: JSON.stringify({ login: 'x', password: 'y', newPassword: 'z' }),
     });
     expect(res.status).toBe(404);
+  });
+
+  it('hors --server : apply ne crée aucun compte initial', async () => {
+    const port = somePort();
+    const plain = createStationServer({
+      db,
+      userDataDir: () => dir,
+      accounts: () => accounts,
+      host: '127.0.0.1',
+      reserve,
+    });
+    try {
+      await plain.update({ enabled: true, port, useHttps: false });
+      await plain.apply();
+      expect(accounts.list()).toEqual([]);
+      expect(accounts.initialPasswordPending()).toBe(false);
+    } finally {
+      await plain.stop();
+    }
+  });
+
+  it('--server : échecs répétés sur la route de changement → refus (LoginGuard partagé)', async () => {
+    const port = somePort();
+    const serverRun = createStationServer({
+      db,
+      userDataDir: () => dir,
+      accounts: () => accounts,
+      host: '127.0.0.1',
+      reserve,
+      runOverride: { enabled: true, port, useHttps: false },
+    });
+    try {
+      await serverRun.apply();
+      const at = `http://127.0.0.1:${port}`;
+      const change = () =>
+        fetch(`${at}${STATION_PASSWORD_PATH}`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            login: 'admin',
+            password: 'faux',
+            newPassword: 'nouveau-mot-2026',
+          }),
+        });
+      const statuses: number[] = [];
+      for (let i = 0; i < 6; i++) statuses.push((await change()).status);
+      // Cinq échecs avec identifiants faux (401), puis refus par LoginGuard
+      expect(statuses.slice(0, 5).every(st => st === 401)).toBe(true);
+      expect(statuses[5]).toBe(429);
+      expect(accounts.initialPasswordPending()).toBe(true);
+    } finally {
+      await serverRun.stop();
+    }
+  });
+});
+
+d('--server : avertissement au démarrage tant que le mot de passe par défaut est là', () => {
+  it('texte sans mot de passe : « mot de passe par défaut » seulement', () => {
+    expect(INITIAL_PASSWORD_WARNING).toContain('mot de passe par défaut');
+    expect(INITIAL_PASSWORD_WARNING).not.toMatch(/mot de passe\s*:\s*\S/);
   });
 });

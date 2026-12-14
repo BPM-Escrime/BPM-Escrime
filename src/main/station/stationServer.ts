@@ -98,6 +98,10 @@ export function stationStartupReport(status: StationServerStatus): {
   };
 }
 
+/** Avertissement du démarrage tant que le compte initial garde son mot de passe (ADR-0060) */
+export const INITIAL_PASSWORD_WARNING =
+  'Compte admin avec le mot de passe par défaut : à changer à la première connexion.';
+
 /**
  * Démarrage de `--server` (ADR-0060) : écrit la ligne sur la sortie standard, ou l'erreur sur la
  * sortie d'erreur, et rend le code de sortie du process.

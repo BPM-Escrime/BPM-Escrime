@@ -111,10 +111,13 @@ describe('compte initial du mode --server (docs/adr/0060, lot 2)', () => {
     expect(accounts.initialPasswordPending()).toBe(true);
     expect(accounts.requiresPasswordChange(admin.id)).toBe(true);
     expect(await accounts.authenticate('admin', 'admin')).not.toBeNull();
-    // Le fichier garde la marque, jamais le mot de passe en clair
+    // Le fichier garde la marque, et un haché scrypt : jamais le mot de passe en clair
     const raw = fs.readFileSync(path.join(dir, 'station-accounts.json'), 'utf8');
-    expect(raw).toContain('"mustChangePassword": true');
-    expect(raw).not.toContain('"admin"}');
+    const stored = JSON.parse(raw)[0];
+    expect(stored.mustChangePassword).toBe(true);
+    expect(stored.passwordHash).toMatch(/^scrypt\$[0-9a-f]{32}\$[0-9a-f]{64}$/);
+    expect(stored.passwordHash).not.toBe('admin');
+    expect(raw).not.toContain('"password"');
   });
 
   it('ne recrée rien tant qu’un compte existe, même après suppression de admin', () => {
@@ -165,7 +168,7 @@ describe('compte initial du mode --server (docs/adr/0060, lot 2)', () => {
     expect(accounts.initialPasswordPending()).toBe(false);
   });
 
-  it('sans --server (aucun appel) : aucun compte initial', () => {
+  it('sans appel d’ensureInitialAccount : aucun compte initial', () => {
     expect(accounts.list()).toEqual([]);
     expect(accounts.initialPasswordPending()).toBe(false);
   });

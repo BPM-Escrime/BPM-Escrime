@@ -69,6 +69,7 @@ describe('catalogue des codes d’erreur (ADR-0009)', () => {
     expect(errorCategory('login_taken')).toBe('conflict');
     expect(errorCategory('invalid_credentials')).toBe('permission');
     expect(errorCategory('account_not_found')).toBe('not_found');
+    expect(errorCategory('password_change_required')).toBe('permission');
   });
 
   it('docs/API_CONTRACT.md liste le catalogue', () => {

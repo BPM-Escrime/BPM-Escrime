@@ -68,6 +68,7 @@ import { createClientConnection } from './client/clientConnection';
 import { announcedEndpoints, createLanAnnouncer } from './mdns/lanAnnouncer';
 import {
   createStationServer,
+  INITIAL_PASSWORD_WARNING,
   serverRunOverride,
   startStationForRun,
 } from './station/stationServer';
@@ -622,8 +623,7 @@ app.whenReady().then(async () => {
       }
       // Compte initial encore à changer (ADR-0060) : avertissement à chaque démarrage
       if (stationAccounts()?.initialPasswordPending()) {
-        const warning =
-          'Compte admin avec le mot de passe par défaut : à changer à la première connexion.';
+        const warning = INITIAL_PASSWORD_WARNING;
         logger.warn(LogCategory.NETWORK, `[Headless] --server : ${warning}`);
         process.stdout.write(`${warning}\n`);
       }
