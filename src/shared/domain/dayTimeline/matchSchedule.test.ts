@@ -158,7 +158,7 @@ describe('matchTimesOf : tableau (ADR-0070 §1)', () => {
   });
 });
 
-describe('blockMatchIdsOf (ADR-0078 §5, début réel)', () => {
+describe('blockMatchIdsOf (ADR-0079 §5, début réel)', () => {
   it('poules par numéro, tours du tableau (petite finale avec la finale), exempts exclus', () => {
     const ids = blockMatchIdsOf('c1', {
       pools: [

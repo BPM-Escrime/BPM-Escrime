@@ -125,7 +125,7 @@ export function createStationApi(client: BpmClient) {
       getStripBoard: (dayId: string) => q('getDayStripBoard', { dayId }),
       /** Onglet Salle : état temporel de la journée (docs/adr/0067) */
       getTimeline: (dayId: string) => q('getDayTimeline', { dayId }),
-      /** Plan publié de la journée (docs/adr/0078) : version demandée, sinon la dernière */
+      /** Plan publié de la journée (docs/adr/0079) : version demandée, sinon la dernière */
       getPublishedPlan: (dayId: string, version?: number) =>
         q('getPublishedDayPlan', { dayId, version }),
       listPlanVersions: (dayId: string) => q('listDayPlanVersions', { dayId }),

@@ -1,5 +1,5 @@
 /**
- * BPM - Escrime - Plan publié de la journée (#2702, docs/adr/0078) : règles pures.
+ * BPM - Escrime - Plan publié de la journée (#2702, docs/adr/0079) : règles pures.
  * Version suivante (blocs commencés gardés), convocations déplacées, retard (estimée − annoncée),
  * bandeau « Publier », contrôle d'un déplacement. Heure injectée, ni horloge ni base.
  * Licensed under GPL-3.0
@@ -8,7 +8,7 @@ import type { DayPlanEvent, DayPlanMove, PublishedDayPlanBlock } from '../../typ
 
 const MIN = 60_000;
 
-/** Seuil de l'orange et du bandeau « Publier » (réglage du poste `dayLateMinutes`, ADR-0078 §7) */
+/** Seuil de l'orange et du bandeau « Publier » (réglage du poste `dayLateMinutes`, ADR-0079 §7) */
 export const DEFAULT_LATE_MINUTES = 15;
 export const MIN_LATE_MINUTES = 1;
 export const MAX_LATE_MINUTES = 120;
@@ -41,7 +41,7 @@ const sameStrips = (a: ReadonlyArray<number>, b: ReadonlyArray<number>): boolean
   [...a].sort((x, y) => x - y).every((n, i) => n === [...b].sort((x, y) => x - y)[i]);
 
 /**
- * Début réel d'un bloc commencé (ADR-0078 §5) : premier score saisi de ses matchs (instant de la
+ * Début réel d'un bloc commencé (ADR-0079 §5) : premier score saisi de ses matchs (instant de la
  * saisie, lu dans le journal). Bloc sans score saisi connu : absent.
  */
 export function startedAtOf(
@@ -57,7 +57,7 @@ export function startedAtOf(
 }
 
 /**
- * Blocs de la version suivante (ADR-0078 §5) : le brouillon, sauf un bloc commencé qui garde
+ * Blocs de la version suivante (ADR-0079 §5) : le brouillon, sauf un bloc commencé qui garde
  * l'heure annoncée de la version précédente (jamais publié : son début réel, `startedAt`). Un
  * bloc de la version précédente absent du brouillon et déjà commencé (terminé depuis) est gardé
  * tel quel.
@@ -113,7 +113,7 @@ export function publishedEvents(blocks: ReadonlyArray<PublishedDayPlanBlock>): D
 }
 
 /**
- * Convocations déplacées (ADR-0078 §5) : blocs des deux versions dont le début ou les pistes
+ * Convocations déplacées (ADR-0079 §5) : blocs des deux versions dont le début ou les pistes
  * changent, avancés en tête, puis par début. Aucune limite en minutes.
  */
 export function dayPlanMoves(
@@ -147,7 +147,7 @@ export function dayPlanMoves(
 const minutes = (diff: number): number => Math.round(diff / MIN);
 
 /**
- * Retard d'un bloc (ADR-0078 §1), en minutes : sur le début pour un bloc à venir, sur la fin
+ * Retard d'un bloc (ADR-0079 §1), en minutes : sur le début pour un bloc à venir, sur la fin
  * pour un bloc commencé ; null s'il n'est pas publié
  */
 export function blockLateMinutes(
@@ -171,7 +171,7 @@ export function eventLateMinutes(
 }
 
 /**
- * Bandeau « Publier » (ADR-0078 §6) : un plan est publié et un bloc à venir s'en écarte d'au
+ * Bandeau « Publier » (ADR-0079 §6) : un plan est publié et un bloc à venir s'en écarte d'au
  * moins le seuil (en avance ou en retard), ou n'y figure pas
  */
 export function publishSuggested(
@@ -190,7 +190,7 @@ export function publishSuggested(
 }
 
 /**
- * Retard d'un tour (ADR-0078 §1) : le plus grand de ses blocs. Tour : les poules d'une épreuve
+ * Retard d'un tour (ADR-0079 §1) : le plus grand de ses blocs. Tour : les poules d'une épreuve
  * (`<épreuve>:pool`), chaque tour de tableau (son bloc). Null : aucun bloc publié.
  */
 export function roundLateMinutes(
@@ -216,7 +216,7 @@ export function roundLateMinutes(
 export type PinError = 'started' | 'strips';
 
 /**
- * Déplacement refusé (ADR-0078 §3) : bloc commencé ; pistes hors de la salle, en double, ou en
+ * Déplacement refusé (ADR-0079 §3) : bloc commencé ; pistes hors de la salle, en double, ou en
  * nombre différent de celles du bloc (poule : ses N pistes, ADR-0074 ; tour de tableau : les
  * siennes)
  */

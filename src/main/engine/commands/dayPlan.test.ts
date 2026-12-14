@@ -1,5 +1,5 @@
 /**
- * Plan publié de la journée (#2702, docs/adr/0078) : déplacement d'un bloc, publication versionnée,
+ * Plan publié de la journée (#2702, docs/adr/0079) : déplacement d'un bloc, publication versionnée,
  * confirmation des convocations déplacées, version périmée, pistes des poules tirées, nettoyage
  * des épingles, retard et pastilles de getDayTimeline. Base SQLite réelle.
  */
@@ -16,7 +16,7 @@ import { getDayTimeline, getMatchSchedule } from './dayTimeline';
 import { readSession } from './sessionView';
 import { sessionPools, writeSession } from './sport';
 
-// Refus de assignMatches à la n-ième poule (ADR-0078 §5 : un refus annule toute la publication)
+// Refus de assignMatches à la n-ième poule (ADR-0079 §5 : un refus annule toute la publication)
 const refuse = vi.hoisted(() => ({ at: 0, calls: 0 }));
 vi.mock('./assignments', async importOriginal => {
   const orig = await importOriginal<typeof import('./assignments')>();
@@ -129,7 +129,7 @@ const poolStrips = (competitionId: string, i = 0) => {
 const publish = (dayId: string, expectedVersion: number, confirmMoves = false) =>
   invoke(ctx, 'publishDayPlan', { dayId, expectedVersion, confirmMoves });
 
-d('plan publié (docs/adr/0078)', () => {
+d('plan publié (docs/adr/0079)', () => {
   it('première publication : version 1, auteur, blocs et heures des épreuves ; lue et listée', async () => {
     const { day, comp } = setup();
     expect(getDayTimeline(ctx, day.id, H7).publishedVersion).toBeNull();
@@ -258,7 +258,7 @@ d('plan publié (docs/adr/0078)', () => {
     expect(getDayTimeline(ctx, day.id, H9 + 20 * MIN).competitions[0].status).toBe('on_time');
   });
 
-  it('sans journal (ADR-0078 §2, §5) : déplacer, libérer, publier et donner les pistes n’écrivent aucun événement', async () => {
+  it('sans journal (ADR-0079 §2, §5) : déplacer, libérer, publier et donner les pistes n’écrivent aucun événement', async () => {
     const { day, comp, pool1 } = setup();
     const start = new Date(H9).toISOString();
     const revision = db.eventLog.getRevision(comp.id);

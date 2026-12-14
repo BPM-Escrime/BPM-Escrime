@@ -6,6 +6,8 @@
  * fenêtres des pistes, charge des arbitres par arme.
  */
 import React from 'react';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
   act,
@@ -31,7 +33,7 @@ vi.mock('../../renderer/hooks/useTranslation', () => ({
 }));
 
 const NOW = '2026-12-12T10:30:00.000Z';
-/** Bloc sans plan publié (docs/adr/0078) */
+/** Bloc sans plan publié (docs/adr/0079) */
 const UNPUBLISHED = {
   pinned: false,
   announcedStart: null,
@@ -268,7 +270,7 @@ describe('DayRoomView', () => {
     const row = screen.getByRole('button', { name: 'Épée senior H' }).closest('tr') as HTMLElement;
     const cells = row.querySelectorAll('td');
     const p = timeline.plan.events[0];
-    // Heures estimées : « ≈ HH:MM » (ADR-0078 §7)
+    // Heures estimées : « ≈ HH:MM » (ADR-0079 §7)
     expect(cells[1].textContent).toMatch(new RegExp(`^≈ ${hm(p.start!)}–${hm(p.poolsEnd!)}`));
     expect(cells[2].textContent).toMatch(new RegExp(`^≈ ${hm(p.tableauStart!)}–${hm(p.end!)}`));
     expect(cells[3].textContent).toMatch(new RegExp(`≈ ${hm(p.finalAt!)}`));
@@ -308,7 +310,7 @@ describe('DayRoomView', () => {
     expect(
       await within(gantt as unknown as HTMLElement).findByText(/dayRoom.plan_strip \{"n":3\}/)
     ).toBeTruthy();
-    // Info-bulle d'un bloc : début estimé « ≈ HH:MM » (ADR-0078 §7)
+    // Info-bulle d'un bloc : début estimé « ≈ HH:MM » (ADR-0079 §7)
     expect(gantt.querySelector('.day-plan-block title')?.textContent).toContain('"from":"≈ ');
     // Tour de tableau sur deux pistes : un rectangle par piste ; la poule commencée est figée
     expect(gantt.querySelectorAll('.day-plan-block')).toHaveLength(3);
@@ -429,6 +431,31 @@ describe('DayRoomView', () => {
     );
     // Résumé en tête : une épreuve en retard (rien de vert)
     expect(screen.getByText('dayRoom.summary_late {"n":1}')).toBeTruthy();
+  });
+
+  it('couleurs des pastilles : orange pour le retard, bleu « à l’heure », jamais de vert (ADR-0079 §7, ADR-0067 §4)', () => {
+    const css = readFileSync(join(__dirname, '../../renderer/styles/day-room.css'), 'utf8');
+    const colorOf = (cls: string) =>
+      new RegExp(`\\.${cls}\\s*\\{[^}]*color:\\s*(#[0-9a-f]{6})`, 'i').exec(css)?.[1];
+    const hue = (hex: string) => {
+      const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+      const max = Math.max(r, g, b);
+      const d = max - Math.min(r, g, b);
+      if (d === 0) return 0;
+      const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+      return (h * 60 + 360) % 360;
+    };
+    const onTime = colorOf('day-room-status--on-time')!;
+    const late = colorOf('day-room-status--late')!;
+    // Bleu : teinte 200°–260° ; orange : 20°–45° ; aucun vert (90°–160°)
+    expect(hue(onTime)).toBeGreaterThanOrEqual(200);
+    expect(hue(onTime)).toBeLessThanOrEqual(260);
+    expect(hue(late)).toBeGreaterThanOrEqual(20);
+    expect(hue(late)).toBeLessThanOrEqual(45);
+    for (const m of css.matchAll(/\.day-room-status--[\w-]+\s*\{[^}]*color:\s*(#[0-9a-f]{6})/gi)) {
+      const h = hue(m[1]);
+      expect(h >= 90 && h <= 160, m[0]).toBe(false);
+    }
   });
 
   it('plan publié : bandeau « Publier » quand un bloc à venir s’écarte du seuil, pas en dessous', async () => {

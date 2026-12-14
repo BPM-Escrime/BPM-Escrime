@@ -1,5 +1,5 @@
 /**
- * BPM - Escrime - Plan publié de la journée (#2702, docs/adr/0078) : opérations de la journée
+ * BPM - Escrime - Plan publié de la journée (#2702, docs/adr/0079) : opérations de la journée
  * (docs/adr/0022, sans journal propre). Le domaine (shared/domain/dayPlan, planificateur) décide ;
  * le moteur lit le brouillon par le même appel que getDayTimeline, contrôle et écrit.
  * Licensed under GPL-3.0
@@ -56,7 +56,7 @@ const placedOf = (b: PlannedBlock) => ({
 });
 
 /**
- * Pistes publiées données aux poules tirées et pas commencées (ADR-0078 §5 ; l'appelant ne passe
+ * Pistes publiées données aux poules tirées et pas commencées (ADR-0079 §5 ; l'appelant ne passe
  * que les blocs à venir du brouillon, une poule commencée est figée, ADR-0067 §3) : par
  * `assignMatches` de leur épreuve (ADR-0074 §4, sans événement), dans la transaction appelante
  */
@@ -84,7 +84,7 @@ function applyPoolStrips(ctx: CommandContext, blocks: ReadonlyArray<PublishedDay
 }
 
 /**
- * Début réel des blocs commencés jamais publiés (ADR-0078 §5) : premier score saisi de leurs
+ * Début réel des blocs commencés jamais publiés (ADR-0079 §5) : premier score saisi de leurs
  * matchs, lu dans le journal de leur épreuve (ScoreRecorded)
  */
 function realStarts(
@@ -152,7 +152,7 @@ export const dayPlanHandlers: { [N in Ops]: StationHandler<N> } = {
       );
     const pin: DayPlanPin = { blockId, strips: [...strips], start };
     ctx.db.transaction(() => ctx.db.dayPlans.setPin(dayId, pin, iso(now)));
-    // Placement obtenu et décalage éventuel, rendus à l'écran et à l'agent (ADR-0078 §4)
+    // Placement obtenu et décalage éventuel, rendus à l'écran et à l'agent (ADR-0079 §4)
     const plan = dayDraft(ctx, day, now);
     const placed = plan.blocks.find(b => b.id === blockId);
     const shift = plan.alerts.find(a => a.type === 'pin_shifted' && a.blockId === blockId);
@@ -224,7 +224,7 @@ export const dayPlanHandlers: { [N in Ops]: StationHandler<N> } = {
         events: publishedEvents(blocks),
       };
       ctx.db.dayPlans.addVersion(plan);
-      // Épingles des blocs commencés ou disparus : effacées (ADR-0078 §4)
+      // Épingles des blocs commencés ou disparus : effacées (ADR-0079 §4)
       const open = new Set(draft.blocks.filter(b => !b.fixed).map(b => b.id));
       for (const p of ctx.db.dayPlans.listPins(dayId))
         if (!open.has(p.blockId)) ctx.db.dayPlans.removePin(dayId, p.blockId);

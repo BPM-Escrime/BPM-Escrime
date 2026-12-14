@@ -108,7 +108,7 @@ export function matchTimesOf(
 /**
  * Matchs de chaque bloc d'une épreuve, mêmes identifiants que le planificateur : n-ième poule par
  * numéro → `<épreuve>:pool:<n>` ; tour N du tableau principal (petite finale avec la finale) →
- * `<épreuve>:T<N>`, exempts exclus. Sert le début réel d'un bloc commencé (ADR-0078 §5).
+ * `<épreuve>:T<N>`, exempts exclus. Sert le début réel d'un bloc commencé (ADR-0079 §5).
  */
 export function blockMatchIdsOf(
   competitionId: string,

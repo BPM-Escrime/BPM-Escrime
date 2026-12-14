@@ -89,7 +89,7 @@ const pruneUnownedRows = (db: Db, competitionId: string): void => {
     if (has('event_day_unavailability')) {
       db.exec(`DELETE FROM event_day_unavailability WHERE event_day_id NOT IN (${kept})`);
     }
-    // Plan publié et blocs déplacés (docs/adr/0078) : suivent la journée
+    // Plan publié et blocs déplacés (docs/adr/0079) : suivent la journée
     for (const t of ['event_day_plan_versions', 'event_day_plan_pins']) {
       if (has(t)) db.exec(`DELETE FROM ${t} WHERE event_day_id NOT IN (${kept})`);
     }

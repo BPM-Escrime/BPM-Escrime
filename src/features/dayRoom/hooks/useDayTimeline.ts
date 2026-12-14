@@ -15,7 +15,7 @@ export interface DayTimelineState {
   timeline: DayTimeline | null;
   /** Journée introuvable ou lecture refusée */
   error: boolean;
-  /** Relit aussitôt (après un déplacement ou une publication, docs/adr/0078) */
+  /** Relit aussitôt (après un déplacement ou une publication, docs/adr/0079) */
   reload: () => Promise<void>;
 }
 

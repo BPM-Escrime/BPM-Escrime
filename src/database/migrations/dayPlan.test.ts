@@ -1,5 +1,5 @@
 /**
- * Migration 60 (docs/adr/0078, #2702) sur une base SQLite réelle (node:sqlite) : tables
+ * Migration 60 (docs/adr/0079, #2702) sur une base SQLite réelle (node:sqlite) : tables
  * event_day_plan_versions et event_day_plan_pins, suppression en cascade avec la journée.
  */
 import { beforeEach, describe, expect, it } from 'vitest';

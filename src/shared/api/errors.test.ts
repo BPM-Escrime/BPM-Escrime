@@ -72,7 +72,7 @@ describe('catalogue des codes d’erreur (ADR-0009)', () => {
     expect(errorCategory('password_change_required')).toBe('permission');
   });
 
-  it('plan publié de la journée : catégories de l’ADR-0078 §3', () => {
+  it('plan publié de la journée : catégories de l’ADR-0079 §3', () => {
     expect(errorCategory('day_plan_block_started')).toBe('conflict');
     expect(errorCategory('day_plan_stale')).toBe('conflict');
     expect(errorCategory('day_plan_moves_unconfirmed')).toBe('rule');

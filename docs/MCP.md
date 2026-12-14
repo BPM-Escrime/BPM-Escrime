@@ -580,7 +580,7 @@ Aucun argument.
 
 ### `get_published_day_plan` — Plan publié de la journée
 
-*lecture.* Plan publié de la journée (docs/adr/0078) : version demandée, sinon la dernière ; null si aucune. Par bloc (poule, tour de tableau) : pistes, début et fin annoncés ; par épreuve : début, fin des poules, début du tableau, finale, fin. Une version ne change jamais.
+*lecture.* Plan publié de la journée (docs/adr/0079) : version demandée, sinon la dernière ; null si aucune. Par bloc (poule, tour de tableau) : pistes, début et fin annoncés ; par épreuve : début, fin des poules, début du tableau, finale, fin. Une version ne change jamais.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
@@ -1236,7 +1236,7 @@ Aucun argument.
 
 ### `pin_day_plan_block` — Déplacer un bloc du plan
 
-*écriture, idempotent.* Déplace un bloc à venir du brouillon (identifiant du plan de getDayTimeline : <épreuve>:pool:<n> ou <épreuve>:T<taille>) sur des pistes et un début au plus tôt (docs/adr/0078 §4). Poule : autant de pistes qu’elle en a. Une piste prise ne fait jamais échouer : le bloc est décalé, « shifted » dit pourquoi (strip_busy, strip_closed, rest, past). L’heure annoncée ne change qu’à la publication. Refus : bloc commencé (day_plan_block_started), pistes invalides (invalid_input).
+*écriture, idempotent.* Déplace un bloc à venir du brouillon (identifiant du plan de getDayTimeline : <épreuve>:pool:<n> ou <épreuve>:T<taille>) sur des pistes et un début au plus tôt (docs/adr/0079 §4). Poule : autant de pistes qu’elle en a. Une piste prise ne fait jamais échouer : le bloc est décalé, « shifted » dit pourquoi (strip_busy, strip_closed, rest, past). L’heure annoncée ne change qu’à la publication. Refus : bloc commencé (day_plan_block_started), pistes invalides (invalid_input).
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
@@ -1247,7 +1247,7 @@ Aucun argument.
 
 ### `unpin_day_plan_block` — Rendre un bloc au planificateur
 
-*écriture, idempotent.* Rend un bloc déplacé au planificateur (docs/adr/0078 §4) ; false s’il n’était pas déplacé.
+*écriture, idempotent.* Rend un bloc déplacé au planificateur (docs/adr/0079 §4) ; false s’il n’était pas déplacé.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
@@ -1256,7 +1256,7 @@ Aucun argument.
 
 ### `publish_day_plan` — Publier le plan de la journée
 
-*écriture.* Publie le brouillon du plan en version suivante (docs/adr/0078 §5) : heures annoncées aux tireurs et aux arbitres. expectedVersion : dernière version lue (0 sans version), sinon day_plan_stale. Convocations déplacées (début ou pistes d’un bloc déjà publié) : confirmMoves exigé, sinon day_plan_moves_unconfirmed avec la liste ; aucune limite en minutes. Les poules tirées et pas commencées reçoivent leurs pistes publiées. Un bloc commencé garde son heure annoncée.
+*écriture.* Publie le brouillon du plan en version suivante (docs/adr/0079 §5) : heures annoncées aux tireurs et aux arbitres. expectedVersion : dernière version lue (0 sans version), sinon day_plan_stale. Convocations déplacées (début ou pistes d’un bloc déjà publié) : confirmMoves exigé, sinon day_plan_moves_unconfirmed avec la liste ; aucune limite en minutes. Les poules tirées et pas commencées reçoivent leurs pistes publiées. Un bloc commencé garde son heure annoncée.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
