@@ -18,6 +18,7 @@ import { findFreePort } from '../remote/portProbe';
 import { createHttpListener, isAllowedOrigin } from '../remote/serverSetup';
 import { stationAccounts, type StationAccounts } from '../stationAccounts';
 import { StationApiAccess } from './stationApi';
+import { registerStationWeb, stationWebDir } from './stationWeb';
 import type { ClientSessionInfo } from './closeGuard';
 import type { StationServerSettings, StationServerStatus } from '../../shared/types/stationServer';
 import { logger, LogCategory, toError } from '../../shared/services/logger';
@@ -224,6 +225,20 @@ export function createStationServer(opts: StationServerOptions): StationServer {
       // Seul --server sert le changement du mot de passe initial (ADR-0060)
       initialPasswordChange: opts.runOverride !== undefined,
     });
+    // Application web : seulement en --server (ADR-0060 lot 5) ; absente sans build web
+    if (opts.runOverride !== undefined) {
+      const webDir = stationWebDir();
+      if (webDir)
+        registerStationWeb(app, {
+          dir: webDir,
+          accounts: () => (opts.accounts ?? stationAccounts)(),
+        });
+      else
+        logger.warn(
+          LogCategory.NETWORK,
+          '[StationServer] Application web absente (build web manquant) : API seule'
+        );
+    }
     access.attach(
       io,
       { db: opts.db, emitChange: () => undefined },

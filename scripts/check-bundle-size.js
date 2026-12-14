@@ -16,6 +16,7 @@ const DIST_DIR = path.join(__dirname, '..', 'dist', 'renderer');
 const MiB = 1024 * 1024;
 const INITIAL_CHUNKS = new Set(['runtime.js', 'react.js', 'vendors.js', 'main.js']);
 const DT_DIR = path.join(__dirname, '..', 'dist', 'remote', 'dt');
+const WEB_DIR = path.join(__dirname, '..', 'dist', 'web');
 const BUDGETS = {
   // Vue DT dans un navigateur (ADR-0020, webpack.dt.config.js) : dt.js ≈ 1.65 MiB en build dev (nov. 2026)
   dt: 2.25 * MiB,
@@ -45,6 +46,10 @@ const BUDGETS = {
   // Relevé de 10.35 à 10.45 MiB (13 déc. 2026, accord du mainteneur, demande explicite de
   // l'utilisateur) : correction d'une feuille de poule signée, ADR-0072 (#2749 ; ≈ 10.40 MiB).
   total: 10.45 * MiB,
+  // Application web du poste en --server (ADR-0060 lot 5, webpack.web.config.js) : web.js ≈ 2.33 MiB
+  // et ≈ 11.4 MiB de JS au total en build dev (dont les chunks de langue et de vues).
+  webEntry: 2.6 * MiB,
+  webTotal: 12.5 * MiB,
 };
 
 function walkJsFiles(dir) {
@@ -85,7 +90,11 @@ for (const { file, bytes } of lazy.slice(0, 10)) console.log(`  ${toMiB(bytes)} 
 
 const results = [
   { name: 'initial', value: sum(initial), label: 'chargement initial' },
-  { name: 'chunk', value: lazy.length ? lazy[0].bytes : 0, label: `plus gros chunk (${lazy[0]?.file ?? '—'})` },
+  {
+    name: 'chunk',
+    value: lazy.length ? lazy[0].bytes : 0,
+    label: `plus gros chunk (${lazy[0]?.file ?? '—'})`,
+  },
   { name: 'total', value: sum(sizes), label: 'total JS' },
 ];
 // Bundle de la vue DT (sans les chunks de langue, chargés à la demande)
@@ -93,7 +102,29 @@ const dtMain = path.join(DT_DIR, 'dt.js');
 if (fs.existsSync(dtMain)) {
   results.push({ name: 'dt', value: fs.statSync(dtMain).size, label: 'vue DT (dt.js)' });
 } else {
-  console.warn(`\n(vue DT absente : ${path.relative(process.cwd(), dtMain)}, lancer npm run build:dt)`);
+  console.warn(
+    `\n(vue DT absente : ${path.relative(process.cwd(), dtMain)}, lancer npm run build:dt)`
+  );
+}
+
+// Application web du poste (--server, ADR-0060) : entrée et total, si le build web existe
+const webMain = path.join(WEB_DIR, 'web.js');
+if (fs.existsSync(webMain)) {
+  const webFiles = walkJsFiles(WEB_DIR);
+  results.push({
+    name: 'webEntry',
+    value: fs.statSync(webMain).size,
+    label: 'application web (web.js)',
+  });
+  results.push({
+    name: 'webTotal',
+    value: webFiles.reduce((acc, f) => acc + fs.statSync(f).size, 0),
+    label: 'application web : total JS',
+  });
+} else {
+  console.warn(
+    `\n(application web absente : ${path.relative(process.cwd(), webMain)}, lancer npm run build:web)`
+  );
 }
 
 console.log('');
