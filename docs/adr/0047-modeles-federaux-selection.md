@@ -253,11 +253,16 @@ réécrit à sa place.)_
   place. Source : livret 2 ASL, IX.2.4 et VIII.2.4, « On tire la 3e place ». Le standard suit
   toujours les réglages de création (`buildDefaultCompetitionSettings`, ADR-0033). Ces réglages
   portent donc `thirdPlaceMatch` vrai pour le Sabre Laser individuel.
+- Le modèle « bpm » Sabre Laser individuel « 2 tours de poules + tableau »
+  (`bpm/L/<catégorie>/ind/two_rounds`) suit le standard : il a un tableau, donc il tire la 3e
+  place. Le modèle « poules seules » (`…/ind/pools_only`) n'a pas de tableau : il garde
+  `thirdPlaceMatch` faux, et son badge ne change pas.
 - Le Sabre Laser par équipes ne change pas : pas de 3e place. Le livret 2 (XII) annonce la
   compétition par équipes « à venir » et ne donne pas de règle. Les armes olympiques ne changent
   pas non plus.
 - Le modèle garde son identifiant, et il n'y a pas de modèle retiré pour l'ancien corps. Une
-  épreuve existante créée par l'ancien standard garde sa formule, sans 3e place. Son badge
+  épreuve existante créée par l'ancien standard, ou par l'ancien « 2 tours », garde sa formule,
+  sans 3e place. Son badge
   passe de « Standard » à « Adaptée », avec l'écart « 3e place ». Le badge signale ainsi l'écart
   au règlement. Le DT peut tirer la 3e place ou garder la formule.
 - Ce n'est pas un modèle fédéral : pas de `validation`, ni de `season`, ni de `reference`.
@@ -290,8 +295,9 @@ réécrit à sa place.)_
   connus pour l'origine d'une épreuve, sans être proposés ni appliqués. Une épreuve existante
   garde son `formulaOrigin`, et son badge ne change pas. _(Amendé le 2026-11-29 : remplace
   « Les modèles « bpm » ne changent pas. ».)_ Exception, venue de #2370 et non de G3 : le
-  standard Sabre Laser individuel tire la 3e place. Une épreuve de l'ancien standard passe « Adaptée » (voir « Standard « bpm »
-  Sabre Laser »). _(Ajouté le 2026-12-14, #2370.)_
+  standard Sabre Laser individuel, et son « 2 tours », tirent la 3e place. Une épreuve de
+  l'ancien standard ou de l'ancien « 2 tours » passe « Adaptée » (voir « Standard « bpm » Sabre
+  Laser »). _(Ajouté le 2026-12-14, #2370.)_
 - Une épreuve régionale importée d'un fichier BellePoule ou de l'extranet reçoit le standard en
   tête, et non plus un modèle national ou FIE. _(Ajouté le 2026-12-11.)_
 - Aucune migration de schéma. `federal.level` est facultatif : une épreuve existante n'en a pas
@@ -321,4 +327,6 @@ réécrit à sa place.)_
   - standard Sabre Laser _(ajouté le 2026-12-14, #2370)_ :
     - réglages de création : 3e place en individuel, pas par équipes ;
     - standard individuel avec 3e place, par équipes sans, pour chaque catégorie ;
+    - « 2 tours » individuel avec 3e place, « poules seules » sans ; épreuve « poules seules »
+      existante : badge inchangé ; épreuve « 2 tours » sans 3e place : « Adaptée » ;
     - épreuve de l'ancien standard sans 3e place : « Adaptée », seul écart la 3e place.

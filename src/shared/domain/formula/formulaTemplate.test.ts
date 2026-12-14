@@ -147,6 +147,41 @@ describe('catalogue fourni (docs/adr/0033)', () => {
     expect(comp.settings.thirdPlaceMatch).toBe(false);
   });
 
+  it('Sabre Laser individuel : 2 tours avec 3e place, poules seules sans (docs/adr/0047, #2370)', () => {
+    const draftOf = (id: string) => {
+      const t = all.find(x => x.id === id)!;
+      return t.body.kind === 'draft' ? t.body.draft : undefined;
+    };
+    for (const category of Object.values(Category)) {
+      expect(draftOf(`bpm/L/${category}/ind/two_rounds`)?.thirdPlaceMatch, category).toBe(true);
+      const poolsOnly = draftOf(`bpm/L/${category}/ind/pools_only`)!;
+      expect(poolsOnly.hasDirectElimination, category).toBe(false);
+      expect(poolsOnly.thirdPlaceMatch, category).toBe(false);
+    }
+    // Épreuve existante « poules seules » en réglages plats : badge inchangé
+    const id = `bpm/L/${Category.SENIOR}/ind/pools_only`;
+    const settings = {
+      ...defaults(Weapon.LASER, Category.SENIOR),
+      hasDirectElimination: false,
+      thirdPlaceMatch: false,
+      formulaOrigin: { templateId: id },
+    };
+    const comp = { weapon: Weapon.LASER, category: Category.SENIOR, settings };
+    expect(formulaDeviations(comp, all).state).toBe('standard');
+    // Épreuve existante « 2 tours » sans 3e place : Adaptée, seul écart la 3e place
+    const two = `bpm/L/${Category.SENIOR}/ind/two_rounds`;
+    const oldTwo = {
+      ...defaults(Weapon.LASER, Category.SENIOR),
+      poolRounds: 2,
+      poolRoundQualifiers: [0],
+      thirdPlaceMatch: false,
+      formulaOrigin: { templateId: two },
+    };
+    const r = formulaDeviations({ ...comp, settings: oldTwo }, all);
+    expect(r.state).toBe('adapted');
+    expect(r.deviations.map(d => d.field)).toEqual(['thirdPlaceMatch']);
+  });
+
   it('Sabre Laser : le standard « bpm » n’est pas un modèle fédéral (docs/adr/0047, #2370)', () => {
     for (const category of Object.values(Category))
       for (const isTeamEvent of [false, true]) {
