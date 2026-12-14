@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cutAtBar, getAdvancementCount } from './advancement';
+import { cutAtBar, getAdvancementCount, poolQualifierSplit } from './advancement';
 
 /** Classement : rang du tour et rang d'entrée (`fencer.ranking`) */
 const rows = (spec: Array<[string, number, number?]>) =>
@@ -97,5 +97,69 @@ describe('cutAtBar : ex aequo à la barre (docs/adr/0040)', () => {
 
   it('« draw » sans hasard (affichage avant la coupe) : tous les ex aequo restent', () => {
     expect(ids(cutAtBar(ranking, 4, 'draw').qualified)).toEqual(['a', 'b', 'c', 'd', 'e']);
+  });
+});
+
+describe('poolQualifierSplit : qualifiés par poule et à l’indice (docs/adr/0076)', () => {
+  it('pool_winner : 1 par poule, 0 à l’indice', () => {
+    expect(poolQualifierSplit({ mode: 'pool_winner' }, 4, 4)).toEqual({ perPool: 1, byIndex: 0 });
+    expect(poolQualifierSplit({ mode: 'pool_winner' }, 4, 5)).toEqual({ perPool: 1, byIndex: 0 });
+  });
+
+  it('pool_heads : rangs de poule pris en entier, reste à l’indice (ADR-0043)', () => {
+    // Trois poules, count 4 : les trois premiers et le meilleur deuxième
+    expect(poolQualifierSplit({ mode: 'pool_heads', count: 4 }, 3, 4)).toEqual({
+      perPool: 1,
+      byIndex: 1,
+    });
+    expect(poolQualifierSplit({ mode: 'pool_heads', count: 8 }, 4, 8)).toEqual({
+      perPool: 2,
+      byIndex: 0,
+    });
+    // Ex aequo à la barre sur le dernier rang pris (ADR-0040) : comptés à l'indice
+    expect(poolQualifierSplit({ mode: 'pool_heads', count: 4 }, 3, 6)).toEqual({
+      perPool: 1,
+      byIndex: 3,
+    });
+  });
+
+  it('percentage, fixed_count, fixed_bracket, all, sans règle : tous à l’indice', () => {
+    expect(poolQualifierSplit({ mode: 'percentage', percentage: 80 }, 4, 19)).toEqual({
+      perPool: 0,
+      byIndex: 19,
+    });
+    expect(poolQualifierSplit({ mode: 'fixed_count', count: 16 }, 4, 17)).toEqual({
+      perPool: 0,
+      byIndex: 17,
+    });
+    expect(poolQualifierSplit({ mode: 'fixed_bracket', count: 16 }, 4, 16)).toEqual({
+      perPool: 0,
+      byIndex: 16,
+    });
+    expect(poolQualifierSplit(undefined, 4, 24)).toEqual({ perPool: 0, byIndex: 24 });
+    expect(poolQualifierSplit({ mode: 'all' }, 4, 24)).toEqual({ perPool: 0, byIndex: 24 });
+  });
+
+  it('formule sans suite (pas de règle, aucun qualifié) : 0 et 0', () => {
+    expect(poolQualifierSplit(undefined, 3, 0)).toEqual({ perPool: 0, byIndex: 0 });
+  });
+
+  it('tableau pas encore tiré (aucun qualifié réel) : par poule d’après la règle', () => {
+    expect(poolQualifierSplit({ mode: 'pool_heads', count: 4 }, 3, 0)).toEqual({
+      perPool: 1,
+      byIndex: 0,
+    });
+    expect(poolQualifierSplit({ mode: 'pool_winner' }, 3, 0)).toEqual({ perPool: 1, byIndex: 0 });
+    expect(poolQualifierSplit({ mode: 'percentage', percentage: 80 }, 3, 0)).toEqual({
+      perPool: 0,
+      byIndex: 0,
+    });
+  });
+
+  it('pool_heads, qualifiés réels moins nombreux que la règle : par poule inchangé, 0 à l’indice', () => {
+    expect(poolQualifierSplit({ mode: 'pool_heads', count: 8 }, 4, 5)).toEqual({
+      perPool: 2,
+      byIndex: 0,
+    });
   });
 });
