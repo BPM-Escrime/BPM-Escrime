@@ -307,7 +307,7 @@ Réglage avancé de la phase tableau, liste **Consolante** : un second tableau p
 - **Le classement officiel ne change pas** : classement final, PDF du classement, `.fff`, XML et publication l'ignorent. Son classement s'affiche sous le classement officiel, avec son PDF.
 - Refusée : en équipes, sur un tableau arrêté ou celui qui le suit, perdants du premier tour avec **tous les classements**, éliminés des poules sans tour de poules juste avant. Une fois le tableau tiré, le réglage ne change plus.
 
-Détail technique : [FORMULES_TECHNIQUE.md](FORMULES_TECHNIQUE.md#consolante) et [ADR-0078](adr/0078-consolante.md).
+Détail technique : [FORMULES_TECHNIQUE.md](FORMULES_TECHNIQUE.md#consolante).
 
 ### Tableau arrêté à N
 
