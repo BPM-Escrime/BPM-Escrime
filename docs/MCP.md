@@ -489,7 +489,7 @@ Aucun argument.
 
 ### `get_competition_state` — État de l’épreuve (moteur)
 
-*lecture.* État de l’épreuve tenu par le moteur (docs/adr/0017) : poules, tours, tableau, tableaux de classement, classements, phase. « revision » : révision du journal, à comparer au signal journal:appended pour savoir s’il faut relire. « preparedPools » : poules écrites en base par une version précédente (lecture seule), vide si l’état a des poules.
+*lecture.* État de l’épreuve tenu par le moteur (docs/adr/0017) : poules, tours, tableau, tableaux de classement, classements, phase. « revision » : révision du journal, à comparer au signal journal:appended pour savoir s’il faut relire. « preparedPools » : poules écrites en base par une version précédente (lecture seule), pour le tour 1 seulement ; vide si l’état a des poules ou un tour clos.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|

@@ -442,6 +442,9 @@ export function useCompetitionCore(ctx: Ctx) {
   return {
     confirm,
     showToast,
+    // Taille de poule du tour courant (formule, sinon réglage commun) : tour impossible signalé
+    roundPoolSizeMin: targetMin,
+    roundPoolSizeMax: targetMax,
     t,
     language,
     customFormula,
