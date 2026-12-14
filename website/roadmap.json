@@ -1,6 +1,6 @@
 {
   "$comment": "Données de la feuille de route (ROADMAP.md, page « Projet › Feuille de route » du site). Après modification : npm run docs:roadmap, puis committer ROADMAP.md avec ce fichier. Avancement et état des tickets : lus sur GitHub à chaque génération.",
-  "updated": "2026-12-13",
+  "updated": "2026-12-14",
   "intro": "BPM - Escrime devient un **moteur de compétition unique**, piloté de la même façon par l'écran du DT, les postes clients, les tablettes d'arbitre, les appareils de piste et un agent IA. Après l'épreuve isolée, le logiciel prend en charge **la journée** (plusieurs épreuves, pistes et arbitres partagés), puis **l'événement** sur plusieurs jours. Il couvre les formules FFE et FIE, le Sabre Laser et, demain, l'escrime artistique.",
   "themes": {
     "architecture": "Architecture",
@@ -130,6 +130,13 @@
           "kind": "evolution",
           "text": "En-tête, matrice et cases de touches lisibles, économie d'encre.",
           "tickets": [2726]
+        },
+        {
+          "title": "Appel, publication et résultats",
+          "theme": "impression",
+          "kind": "evolution",
+          "text": "Feuille d'appel imprimée avec un modèle PDF dédié, inscrits publiés sur GREG avant le tirage, résultats .fff par sexe d'une épreuve mixte.",
+          "tickets": [2718, 2719, 2734]
         }
       ]
     },

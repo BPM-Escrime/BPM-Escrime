@@ -1,6 +1,6 @@
 # ADR-0017 — L'état de l'épreuve devient une projection du moteur
 
-- **Statut** : Proposée ; amendée le 2026-11-27 (vagues d'un tour en vagues, [ADR-0043](0043-rapieres-briques-generiques.md), validé par le mainteneur)
+- **Statut** : Proposée ; amendée le 2026-11-27 (vagues d'un tour en vagues, [ADR-0043](0043-rapieres-briques-generiques.md), validé par le mainteneur) ; amendée le 2026-12-13 (§4 : fin d'une formule qui s'arrête aux poules, [ADR-0073](0073-fin-formule-sans-tableau.md), validé par le mainteneur)
 - **Date** : 2026-11-21
 - **Tickets** : #1980 (étapes 4 et 5), #1981
 
@@ -121,7 +121,9 @@ Conséquences actuelles :
 - L'onglet affiché et le tour consulté deviennent des préférences de l'écran, par poste et par
   épreuve. Ils ne quittent pas le poste.
 - La **phase de l'épreuve** (appel, poules, tableau, résultats) se déduit des faits : poules
-  tirées, tableau généré, tableau terminé. Ce n'est plus un champ écrit.
+  tirées, tableau généré, tableau terminé, dernier tour de poules réglé d'une formule sans suite
+  ([ADR-0073](0073-fin-formule-sans-tableau.md)). Ce n'est plus un champ écrit. _(Amendé le
+  2026-12-13 : remplace « poules tirées, tableau généré, tableau terminé. »)_
 - `poolPrepParams` (taille des poules) devient un réglage de l'épreuve, écrit par une commande de
   réglage. `skipPoolPhase` devient un fait : le tableau est généré sans poules.
 - `remoteArenaCount` et `remoteStripStart` rejoignent le plan des pistes
