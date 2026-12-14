@@ -617,7 +617,12 @@ d('--server : compte admin de bout en bout sur /api (ADR-0060, lot 3)', () => {
       const call2 = (name: string, input: object) =>
         call(name, input) as Promise<{ ok: boolean; error?: { code: string } }>;
       expect((await call2('listStationAccounts', {})).error?.code).not.toBe('permission_denied');
-      expect((await call2('getStationSettings', {})).error?.code).not.toBe('permission_denied');
+      // Dossier de l'agent enregistré : absent de la sortie de getStationSettings sur le socket
+      db.settings.updateSettings({ agentFolders: ['/srv/docs'] });
+      const settings = (await call2('getStationSettings', {})) as { ok: boolean; data?: object };
+      expect(settings.ok).toBe(true);
+      expect(settings.data).toBeDefined();
+      expect(settings.data).not.toHaveProperty('agentFolders');
       expect((await call2('getBackupDir', {})).error?.code).toBe('permission_denied');
       expect((await call2('updateStationServerSettings', { enabled: false })).error?.code).toBe(
         'permission_denied'
