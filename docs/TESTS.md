@@ -120,12 +120,12 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 33 | 325 |
-| `src/main/` | 224 | 2073 |
+| `src/main/` | 225 | 2100 |
 | `src/renderer/services/` | 13 | 58 |
-| `src/renderer/hooks/` | 62 | 336 |
+| `src/renderer/hooks/` | 63 | 339 |
 | `src/renderer/components/` | 200 | 1312 |
 | E2E Playwright (`e2e/`) | 28 | 68 |
-| `src/remote/` | 68 | 523 |
+| `src/remote/` | 69 | 525 |
 | `src/renderer/api/` | 10 | 47 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -134,12 +134,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 6 | 29 |
-| `src/shared/domain/` | 127 | 1632 |
+| `src/shared/domain/` | 128 | 1638 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **903** | **7635** |
+| **Total** | **907** | **7673** |
 
-Unitaires : 875 fichiers, 7567 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 879 fichiers, 7605 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -5245,11 +5245,14 @@ Unitaires : 875 fichiers, 7567 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/piste/pisteRecord.test.ts</code> — 2 tests</summary>
+<summary><code>src/main/piste/pisteRecord.test.ts</code> — 4 tests</summary>
 
 - **buildPisteRecord : code court (#2476)**
   - tableau : « Tableau de 8 · Q3 »
   - sans code : libellé inchangé
+- **buildPisteRecord : poule dédoublée (docs/adr/0074 §8)**
+  - un créneau par série : \`pool:\<poule\>:\<piste\>\`
+  - poule ordinaire : créneau inchangé
 
 </details>
 
@@ -5694,7 +5697,7 @@ Unitaires : 875 fichiers, 7567 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/dayStripBoard.test.ts</code> — 5 tests</summary>
+<summary><code>src/main/remote/dayStripBoard.test.ts</code> — 9 tests</summary>
 
 - **dayStripBoard — pistes libérées d’une journée (#1878)**
   - occupation et propositions : une piste libre reçoit le travail en attente
@@ -5702,6 +5705,11 @@ Unitaires : 875 fichiers, 7567 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - piste occupée ou travail inconnu : refus
   - affectation automatique : une proposition par piste libre, jamais deux fois la même
   - aucune saisie distante ouverte : tableau hors ligne, sans proposition
+- **dayStripBoard — poule dédoublée déplacée en entier (docs/adr/0074 §8)**
+  - la piste choisie et la suivante si elle est libre
+  - suivante prise : pistes consécutives avec la précédente
+  - pas assez de pistes libres : refus, rien ne bouge
+  - affectation automatique : la poule prend deux pistes
 
 </details>
 
@@ -6139,6 +6147,32 @@ Unitaires : 875 fichiers, 7567 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/remote/splitPoolRemote.test.ts</code> — 18 tests</summary>
+
+- **poule dédoublée sur les arènes (docs/adr/0074 §8)**
+  - démarrage : arènes étendues aux pistes de la poule, premier match de chaque série
+  - démarrage : premier match de chaque arène avec l’arbitre de sa série (§5)
+  - match chargé en séance : arbitre de sa série, pas la liste des arbitres de la poule (§5)
+  - liste de la tablette : la série de la piste, dans l’ordre des numéros
+  - tireur en piste ailleurs : l’arène attend, puis se relance quand l’autre finit
+  - l’autre arène quitte son match sans le finir : l’arène en attente se relance
+  - l’autre arène libère son match (réassigné ailleurs) : l’arène en attente se relance
+  - match pas encore chargé réassigné sur une autre piste : arbitre de sa série (§5)
+  - l’ordre « intelligent » du serveur ne s’applique pas : ordre des numéros de la série
+  - score de fin de match : par recordScore, comme une poule ordinaire
+  - un match bloqué attend : l’arène prend le suivant de sa série
+  - série jouée : l’arène se libère sans prendre les matchs de l’autre série
+  - répartition des poules en séance : les arènes de la poule ne sont pas libérées
+  - pistes changées en séance (4-6) : la série suit sa nouvelle arène, créée au besoin (§4)
+  - créneau OPP2 : la série de l’arène, avec sa piste
+  - planning du tireur : la piste de chaque match
+  - tableau des pistes : la poule entière se déplace sur ses N nouvelles pistes
+- **poule ordinaire : créneau OPP2 inchangé (docs/adr/0074 §8)**
+  - pas de piste de série dans le créneau
+
+</details>
+
+<details>
 <summary><code>src/main/remote/stripHandover.test.ts</code> — 8 tests</summary>
 
 - **stripHandover — travail en attente et piste libérée (#1878)**
@@ -6316,7 +6350,7 @@ Unitaires : 875 fichiers, 7567 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remoteScoreServer.test.ts</code> — 74 tests</summary>
+<summary><code>src/main/remoteScoreServer.test.ts</code> — 77 tests</summary>
 
 - **RemoteScoreServer**
   - **démarrage du serveur**
@@ -6353,6 +6387,9 @@ Unitaires : 875 fichiers, 7567 tests. E2E : 28 fichiers, 68 tests (comptage stat
     - ne lit pas la base en mode entraînement
   - **ordre des matchs public (#911) et arbitre de poule (#908)**
     - expose uniquement noms, ordre, statut et scores, sans authentification
+    - poule ordinaire : ni piste par match ni pistes de poule
+    - poule dédoublée : piste de chaque match et pistes de la poule (docs/adr/0074 §8)
+    - pool-data : pistes de la poule dédoublée, rien pour une poule ordinaire
     - la liste tablette porte l'arbitre de la poule quand le match n'en a pas
   - **carton noir (paramètre compétition)**
     - désactivé par défaut et exposé via /api/session
@@ -6986,6 +7023,16 @@ Unitaires : 875 fichiers, 7567 tests. E2E : 28 fichiers, 68 tests (comptage stat
 
 - **suivi des impressions : documents hors périmètre (docs/adr/0064)**
   - %s : ni printTracking, ni recordPrint, ni usePrintTracking _(each)_
+
+</details>
+
+<details>
+<summary><code>src/renderer/hooks/remoteScoreManager/sessionFingerprints.test.ts</code> — 3 tests</summary>
+
+- **sessionFingerprints**
+  - pistes d’une poule dédoublée : la seconde piste changée se renvoie
+  - poule ordinaire : empreinte inchangée (n° de piste seul)
+  - piste ou numéro d’un match changé : les matchs se renvoient
 
 </details>
 
@@ -11685,6 +11732,15 @@ Unitaires : 875 fichiers, 7567 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/remote/poolSplitStrips.test.ts</code> — 2 tests</summary>
+
+- **/poule : poule dédoublée (docs/adr/0074 §8)**
+  - « Pistes 4-5 » en tête et piste de chaque match
+  - poule ordinaire : piste de l’arène, pas d’étiquette par match
+
+</details>
+
+<details>
 <summary><code>src/remote/refereeOfflineQueue.test.ts</code> — 10 tests</summary>
 
 - la classe vit dans /js/offlineQueue.js, chargée par referee.html (#1401)
@@ -13719,7 +13775,7 @@ Unitaires : 875 fichiers, 7567 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/pools/splitPool.test.ts</code> — 17 tests</summary>
+<summary><code>src/shared/domain/pools/splitPool.test.ts</code> — 19 tests</summary>
 
 - **pistes au plus (docs/adr/0074 §1)**
   - ⌊n ÷ 2⌋, entre 1 et 4
@@ -13743,6 +13799,20 @@ Unitaires : 875 fichiers, 7567 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - pistes choisies par le DT ; une seule = poule ordinaire
   - poule trop petite : une piste ; à partir de stripStart
   - libellés
+- **pistes déduites des matchs (docs/adr/0074 §8)**
+  - pistes distinctes, ordre des numéros de match
+  - poule ordinaire ou sans piste : aucune
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/pools/splitPoolQueue.test.ts</code> — 4 tests</summary>
+
+- **splitPoolQueue**
+  - série d’une arène : ses matchs, dans l’ordre des numéros
+  - tireurs en piste : ceux des matchs chargés ailleurs
+  - match suivant : le premier restant sans tireur en piste
+  - pistes d’une poule déplacée : suivantes, sinon consécutives, sinon libres quelconques
 
 </details>
 
