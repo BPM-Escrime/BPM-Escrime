@@ -3050,6 +3050,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#docker" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Docker
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3163,13 +3174,26 @@ Un avertissement est écrit sur la sortie standard et dans le journal tant que l
 <h2 id="limites">Limites<a class="headerlink" href="#limites" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Sans build web (<code>npm run build:web</code>), l'API reste servie et l'application web est absente : un avertissement l'indique.</li>
-<li>Le paquet Docker et l'unité systemd seront documentés dans une version ultérieure.</li>
+<li>Le paquet Raspberry Pi et l'unité systemd ne sont pas couverts par ce guide (voir la section Docker pour l'image).</li>
 </ul>
 <h2 id="vérifier">Vérifier<a class="headerlink" href="#vérifier" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>npm<span class="w"> </span>run<span class="w"> </span>build<span class="w">                   </span><span class="c1"># inclut dist/web</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>npm<span class="w"> </span>run<span class="w"> </span>check:bundle-size<span class="w">       </span><span class="c1"># plafonds de l'application web (webEntry, webTotal)</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>npx<span class="w"> </span>playwright<span class="w"> </span><span class="nb">test</span><span class="w"> </span>e2e/station-server.spec.ts<span class="w"> </span>--project<span class="o">=</span>chromium<span class="w">   </span><span class="c1"># parcours : connexion, changement, arrivée</span>
 </code></pre></div>
+<h2 id="docker">Docker<a class="headerlink" href="#docker" title="Permanent link">&para;</a></h2>
+<p><strong>Avant de lancer le conteneur sur le réseau de la salle :</strong> <code>-p 8065:8065</code> publie le port sur toutes les interfaces. Changer le mot de passe du compte <code>admin</code> depuis la boucle locale du poste, ou avant de brancher le conteneur sur le réseau (voir « Compte initial »).</p>
+<p>Image construite depuis <code>docker/Dockerfile</code> (à la racine du dépôt) :</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>docker<span class="w"> </span>build<span class="w"> </span>-f<span class="w"> </span>docker/Dockerfile<span class="w"> </span>-t<span class="w"> </span>bpm-escrime-server<span class="w"> </span>.
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--name<span class="w"> </span>bpm<span class="w"> </span>-p<span class="w"> </span><span class="m">8065</span>:8065<span class="w"> </span>-v<span class="w"> </span>bpm-data:/data<span class="w"> </span>bpm-escrime-server
+</code></pre></div>
+<ul>
+<li>Le conteneur lance <code>--server</code> sans écran (<code>--ozone-platform=headless</code>) ; le serveur écoute sur le port 8065 en HTTPS (certificat auto-signé créé dans le volume).</li>
+<li><code>/data</code> (volume <code>bpm-data</code>) porte la base, les comptes et le certificat : il survit aux mises à jour de l'image.</li>
+<li>Premier démarrage : compte <code>admin</code> / <code>admin</code> à changer à la première connexion (voir « Compte initial »).</li>
+<li><code>--no-sandbox</code> est passé à Electron : le bac à sable de Chromium ne fonctionne pas dans un conteneur sans privilèges. L'isolation repose sur le conteneur lui-même.</li>
+<li>Le paquet Raspberry Pi et le service systemd ne font pas partie de cette image.</li>
+</ul>
 
 
 
