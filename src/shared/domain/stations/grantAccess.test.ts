@@ -19,6 +19,7 @@ const account = (grants: EffectiveAccount['grants']): EffectiveAccount => ({
   id: 'a',
   grants,
   withdrawals: [],
+  managesLeases: false,
 });
 
 describe('groupe OU (ADR-0054 § 5, amendé le 2026-12-14)', () => {
@@ -54,6 +55,20 @@ describe('groupe OU (ADR-0054 § 5, amendé le 2026-12-14)', () => {
     const acc = account([{ permission: 'score:write_pool', scope: { type: 'station' } }]);
     const both: PermissionRequirement[] = [[...pool], 'referees:assign'];
     expect(decideGrantAccess(acc, { ...base, permissions: both, target: COMP }).ok).toBe(false);
+  });
+});
+
+describe('opération de la journée (ADR-0029)', () => {
+  const day = [['competition:create']] as const;
+  it('réservée au DT général ou à l’admin', () => {
+    const sans = account([{ permission: 'competition:create', scope: { type: 'station' } }]);
+    expect(
+      decideGrantAccess(sans, { ...base, permissions: [...day] as never, leased: true })
+    ).toEqual({ ok: false, code: 'permission_denied' });
+    const dt = { ...sans, managesLeases: true };
+    expect(
+      decideGrantAccess(dt, { ...base, permissions: [...day] as never, leased: true })
+    ).toEqual({ ok: true });
   });
 });
 

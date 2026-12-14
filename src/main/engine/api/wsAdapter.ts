@@ -13,7 +13,6 @@ import { contract, type Permission } from '../../../shared/api/contract';
 import { isStationOperation, operationPermissions } from '../../../shared/api/contractDef';
 import { clientOperations } from '../../../shared/api/contractClient';
 import {
-  canManageLeases,
   decideGrantAccess,
   effectiveAccount,
   type StationAccount,
@@ -165,10 +164,6 @@ export function wsAccountRefusal(
   }
   const target = typeof raw === 'string' ? { competitionId: raw } : undefined;
   const leased = operationPermissions(def).some(isLeasedPermission);
-  // Orchestration hors épreuve (création, épreuves du poste) : DT général ou admin (ADR-0029)
-  if (leased && target === undefined && !canManageLeases(account)) {
-    return new ApiError('permission_denied', `« ${name} » refusé pour ce compte`);
-  }
   const decision = decideGrantAccess(effectiveAccount(account), {
     permissions: def.permissions,
     ...(target ? { target } : {}),

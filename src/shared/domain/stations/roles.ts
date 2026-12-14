@@ -259,6 +259,8 @@ export interface EffectiveAccount {
   id: string;
   grants: readonly Grant[];
   withdrawals: readonly Grant[];
+  /** Peut transférer les baux : DT général ou admin (opérations de la journée, ADR-0029) */
+  managesLeases: boolean;
 }
 
 export interface GrantRequest {
@@ -310,6 +312,10 @@ export function decideGrantAccess(account: EffectiveAccount, req: GrantRequest):
       code: codes.includes('scope_denied') ? 'scope_denied' : 'permission_denied',
     };
   }
+  // Orchestration hors épreuve (création, saison) : DT général ou admin seulement (ADR-0029)
+  if (req.leased && req.target === undefined && !account.managesLeases) {
+    return { ok: false, code: 'permission_denied' };
+  }
   if (req.leased && req.target !== undefined && !holdsLease(req.lease, req.stationId)) {
     return { ok: false, code: 'lease_required' };
   }
@@ -338,7 +344,7 @@ export function effectiveAccount(account: StationAccount): EffectiveAccount {
       for (const scope of scopes) grants.push({ permission, scope });
     }
   }
-  return { id: account.id, grants, withdrawals: [] };
+  return { id: account.id, grants, withdrawals: [], managesLeases: canManageLeases(account) };
 }
 
 /** Une attribution est-elle valide : la permission accepte le type de portée ? */

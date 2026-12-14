@@ -6,7 +6,15 @@
  * Licensed under GPL-3.0
  */
 import { z } from 'zod';
-import { CommandId, CompetitionId, DryRun, GROUPE_COMPETITION, Id, command, query } from './contractDef';
+import {
+  CommandId,
+  CompetitionId,
+  DryRun,
+  GROUPE_COMPETITION,
+  Id,
+  command,
+  query,
+} from './contractDef';
 
 const Strip = z.number().int().min(1).max(999);
 const ExpectedRevision = z

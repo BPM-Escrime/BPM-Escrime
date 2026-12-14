@@ -8,7 +8,32 @@
  * Licensed under GPL-3.0
  */
 import { z } from 'zod';
-import { CommandId, CompetitionId, DryRun, ExpectedRevision, FencerCategoryField, FencerSchema, FencerTeamEntryShape, GROUPE_COMPETITION, GROUPE_SAISIE, GROUPE_STRUCTURE, Id, PendingBarrageSchema, Revision, SplitGroup, TableauDrawSeed, TableauDrawSummary, TableauManualOrder, TiedAtBarSchema, TiesAtBarInput, command, query, subscription, type ApiContract, type OperationKind } from './contractDef';
+import {
+  CommandId,
+  CompetitionId,
+  DryRun,
+  ExpectedRevision,
+  FencerCategoryField,
+  FencerSchema,
+  FencerTeamEntryShape,
+  GROUPE_COMPETITION,
+  GROUPE_SAISIE,
+  GROUPE_STRUCTURE,
+  Id,
+  PendingBarrageSchema,
+  Revision,
+  SplitGroup,
+  TableauDrawSeed,
+  TableauDrawSummary,
+  TableauManualOrder,
+  TiedAtBarSchema,
+  TiesAtBarInput,
+  command,
+  query,
+  subscription,
+  type ApiContract,
+  type OperationKind,
+} from './contractDef';
 import { reportOperations } from './contractReports';
 import { dtViewOperations } from './contractDtView';
 import { clubOperations } from './contractClub';

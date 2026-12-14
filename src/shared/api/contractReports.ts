@@ -7,7 +7,16 @@
  */
 import { z } from 'zod';
 import type { Score } from '../types';
-import { CompetitionId, ExpectedRevision, FencerSchema, GROUPE_COMPETITION, GROUPE_SAISIE, Id, command, query } from './contractDef';
+import {
+  CompetitionId,
+  ExpectedRevision,
+  FencerSchema,
+  GROUPE_COMPETITION,
+  GROUPE_SAISIE,
+  Id,
+  command,
+  query,
+} from './contractDef';
 
 const ScorePart = z.custom<Partial<Score>>().nullable();
 

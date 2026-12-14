@@ -157,7 +157,7 @@ Jusqu'à la livraison du lot qui les met en œuvre (2 à 4), le code garde les a
 
 1. Un compte porte **plusieurs rôles** ; ses permissions sont leur union (§ 2).
 2. La correspondance du § 1 est acceptée telle quelle, `competition:create` et `competition:delete` compris.
-3. Le contrat déclare une **liste ET** de permissions par opération (§ 5).
+3. Le contrat déclare une **liste ET** de permissions par opération (§ 5). _(Amendé le 2026-12-14 : la liste reste ET ; un de ses éléments peut être un groupe OU, § 5. Validation : demandée par l'utilisateur de la session (« traite tout »), à confirmer par le mainteneur.)_
 4. Le journal de sécurité est un **fichier du poste** (`station-audit.log`, § 8), pas une table SQL.
 5. Durée de conservation de `station-audit.log` : **12 mois** (§ 8).
 6. `station:manage_accounts` est **accordable à un compte** : la gestion des comptes, rôles et attributions est servie sur `/api` au compte qui la détient, sous la règle anti-escalade (§ 1, § 2, § 7).
