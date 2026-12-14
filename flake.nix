@@ -40,6 +40,7 @@
                     root = ./.;
                     fileset = lib.fileset.unions [
                       ./src
+                      ./scripts/lib
                       ./resources
                       ./package.json
                       ./package-lock.json
