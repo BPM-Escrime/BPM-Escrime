@@ -292,12 +292,6 @@
         <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/versionnage/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/MODE_SERVEUR/</loc>
-      </url>
-      <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/fie/</loc>
-      </url>
-      <url>
         <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/guides/agent-ia/</loc>
       </url>
       <url>
@@ -335,6 +329,9 @@
       </url>
       <url>
         <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/guides/mode-club/</loc>
+      </url>
+      <url>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/guides/mode-serveur/</loc>
       </url>
       <url>
         <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/guides/photos/</loc>
@@ -386,6 +383,9 @@
       </url>
       <url>
         <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/reference/equipes/</loc>
+      </url>
+      <url>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/reference/format-xml-fie/</loc>
       </url>
       <url>
         <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/reference/formats/</loc>
