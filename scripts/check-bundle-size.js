@@ -17,7 +17,9 @@ const MiB = 1024 * 1024;
 const INITIAL_CHUNKS = new Set(['runtime.js', 'react.js', 'vendors.js', 'main.js']);
 const DT_DIR = path.join(__dirname, '..', 'dist', 'remote', 'dt');
 const WEB_DIR = path.join(__dirname, '..', 'dist', 'web');
+const { WEB_BUDGETS, measureWeb } = require('./lib/bundleWeb');
 const BUDGETS = {
+  ...WEB_BUDGETS,
   // Vue DT dans un navigateur (ADR-0020, webpack.dt.config.js) : dt.js ≈ 1.65 MiB en build dev (nov. 2026)
   dt: 2.25 * MiB,
   // Relevé de 2.75 à 2.85 MiB (27 nov. 2026, accord du mainteneur) : G0 de #1948, ADR-0044
@@ -46,10 +48,6 @@ const BUDGETS = {
   // Relevé de 10.35 à 10.45 MiB (13 déc. 2026, accord du mainteneur, demande explicite de
   // l'utilisateur) : correction d'une feuille de poule signée, ADR-0072 (#2749 ; ≈ 10.40 MiB).
   total: 10.45 * MiB,
-  // Application web du poste en --server (ADR-0060 lot 5, webpack.web.config.js) : web.js ≈ 2.33 MiB
-  // et ≈ 11.4 MiB de JS au total en build dev (dont les chunks de langue et de vues).
-  webEntry: 2.6 * MiB,
-  webTotal: 12.5 * MiB,
 };
 
 function walkJsFiles(dir) {
@@ -107,24 +105,17 @@ if (fs.existsSync(dtMain)) {
   );
 }
 
-// Application web du poste (--server, ADR-0060) : entrée et total, si le build web existe
-const webMain = path.join(WEB_DIR, 'web.js');
-if (fs.existsSync(webMain)) {
-  const webFiles = walkJsFiles(WEB_DIR);
-  results.push({
-    name: 'webEntry',
-    value: fs.statSync(webMain).size,
-    label: 'application web (web.js)',
-  });
-  results.push({
-    name: 'webTotal',
-    value: webFiles.reduce((acc, f) => acc + fs.statSync(f).size, 0),
-    label: 'application web : total JS',
-  });
-} else {
-  console.warn(
-    `\n(application web absente : ${path.relative(process.cwd(), webMain)}, lancer npm run build:web)`
+// Application web du poste (--server, ADR-0060) : entrée et total. Absente = échec (la CI
+// construit dist/web avant ce contrôle, build:renderer).
+const web = measureWeb(WEB_DIR);
+const webMissing = !!web.missing;
+if (webMissing) {
+  console.error(
+    `\n✗ Application web absente : ${path.relative(process.cwd(), web.missing)} (npm run build:web)`
   );
+} else {
+  results.push({ name: 'webEntry', value: web.entry, label: 'application web (web.js)' });
+  results.push({ name: 'webTotal', value: web.total, label: 'application web : total JS' });
 }
 
 console.log('');
@@ -142,7 +133,7 @@ if (lazy.length === 0) {
   console.error('✗ Aucun chunk à la demande : le découpage du code est cassé.');
 }
 
-if (failed) {
+if (failed || webMissing) {
   console.error('\n✗ Bundle hors budget.');
   process.exit(1);
 }
