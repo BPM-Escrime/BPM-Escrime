@@ -4,7 +4,9 @@
  */
 import { describe, expect, it } from 'vitest';
 import { simulateFormula } from './customRankingCalculator';
-import { simulationFormulaOf } from '../domain/formula/formulaV2Operations';
+import { formulaV2Issues, simulationFormulaOf } from '../domain/formula/formulaV2Operations';
+import { providedTemplates } from '../domain/formula/presets/bpmTemplates';
+import { Weapon } from '../types';
 import { formulaV2, poolRound, tableau } from '../domain/formula/presets/presetBuilders';
 import type { DirectEntry, FormulaV2 } from '../domain/formula/formulaV2';
 
@@ -37,14 +39,35 @@ describe('tour de poules impossible à répartir (docs/adr/0041, amendée le 202
     );
   });
 
-  it('matchs et durée plausibles : la durée suit le nombre de matchs approché', () => {
-    const sim = simulate(20, twoRounds);
-    const one = simulate(20, formulaV2([pools('t1', ALL)]));
-    const perMatch = one.estimatedDurationMinutes / one.totalMatches;
-    const poolMatches = sim.phases[0].matchCount! + sim.phases[1].matchCount!;
-    const tableauMinutes = sim.estimatedDurationMinutes - poolMatches * perMatch;
-    expect(sim.estimatedDurationMinutes).toBeGreaterThan(one.estimatedDurationMinutes);
-    expect(tableauMinutes).toBeGreaterThan(0);
+  it('matchs et durée plausibles : mêmes que pour une poule de 5 réalisable', () => {
+    // Même formule, tour 2 réglé pour admettre une poule de 5 : même répartition, mêmes durées
+    const feasible = formulaV2([
+      pools('t1', { mode: 'fixed_count', count: 5 }),
+      { ...poolRound({ sizeMin: 2, sizeMax: 7, maxScore: 5, qualification: ALL }), id: 't2' },
+      tableau({ maxScore: 15 }),
+    ]);
+    const approx = simulate(20, twoRounds);
+    const real = simulate(20, feasible);
+    expect(real.warnings.some(impossible)).toBe(false);
+    expect(approx.phases[1].poolSizes).toEqual(real.phases[1].poolSizes);
+    expect(approx.totalMatches).toBe(real.totalMatches);
+    expect(approx.estimatedDurationMinutes).toBe(real.estimatedDurationMinutes);
+    expect(approx.estimatedDurationMinutes).toBeGreaterThan(
+      simulate(20, formulaV2([pools('t1', ALL)])).estimatedDurationMinutes
+    );
+  });
+
+  it('avertissement non bloquant : aucune remarque de formule, « Enregistrer » reste actif', () => {
+    // Modèle FFE nationale 1,5 jour à 32 tireurs : tour 2 impossible signalé par la simulation
+    const t = providedTemplates().find(x =>
+      x.id.endsWith('fleuret-ind-nationale-m17-m20-hommes-1-5-jour')
+    )!;
+    if (t.body.kind !== 'formula') throw new Error('formule v2 attendue');
+    const f = t.body.formula;
+    expect(simulateFormula(32, simulationFormulaOf(f), 'F').warnings.some(impossible)).toBe(true);
+    expect(
+      formulaV2Issues(f, { weapon: Weapon.FOIL, isTeamEvent: false, fencerCount: 32 })
+    ).toEqual([]);
   });
 
   it('la formule n’est pas changée', () => {
