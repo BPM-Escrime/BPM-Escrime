@@ -152,3 +152,32 @@ export function tiesIssue(ties: unknown): string | null {
     return null;
   return 'ex aequo à la barre : all, initial_ranking, draw ou barrage attendu';
 }
+
+/** Qualifiés d'un tour de poules, par poule et au classement général (indice) */
+export interface PoolQualifierSplit {
+  /** Qualifiés pris dans chaque poule (rangs de poule pris en entier) */
+  perPool: number;
+  /** Qualifiés pris au classement général du tour, ex aequo à la barre compris */
+  byIndex: number;
+}
+
+/**
+ * Partage des qualifiés réels d'un tour de poules (`NbQualifiesParPoule`, `NbQualifiesParIndice`
+ * du XML FIE, docs/adr/0076) : `pool_winner`, 1 par poule et 0 à l'indice ; `pool_heads`, les rangs
+ * de poule pris en entier (`count` / nombre de poules, arrondi en dessous) par poule, le reste des
+ * qualifiés réels (ex aequo à la barre compris, docs/adr/0040) à l'indice ; autres règles, aucun
+ * par poule, tous à l'indice. Exemptés du tour non comptés : `qualified` ne les contient pas.
+ * Formule sans suite (pas de règle, aucun qualifié) : 0 et 0. Tableau pas encore tiré (aucun
+ * qualifié réel) : la part par poule suit quand même la règle.
+ */
+export function poolQualifierSplit(
+  rule: AdvancementRule | undefined,
+  poolCount: number,
+  qualified: number
+): PoolQualifierSplit {
+  const pools = Math.max(0, Math.floor(poolCount));
+  if (pools === 0) return { perPool: 0, byIndex: Math.max(0, qualified) };
+  if (rule?.mode === 'pool_winner') return { perPool: 1, byIndex: 0 };
+  const perPool = rule?.mode === 'pool_heads' ? Math.floor((positive(rule.count) ?? 0) / pools) : 0;
+  return { perPool, byIndex: Math.max(0, qualified - perPool * pools) };
+}

@@ -12,6 +12,7 @@ import {
   MatchStatus,
   MatchEventEntry,
   Referee,
+  type Match,
 } from '../types';
 import { formatDay, getActiveLocale } from './localeFormat';
 import { isoDay } from './birthDate';
@@ -32,6 +33,8 @@ import {
   type TeamBracketTable,
 } from '../domain/teams/teamClassification';
 import { generateSeedingChart } from '../domain/tableau/tableSeeding';
+import { formulaOf, tableauQualificationOf } from '../domain/formula/formulaV2';
+import { poolQualifierSplit } from '../domain/ranking/advancement';
 
 /** Ligne du classement final lue par les exports (sous-ensemble de FinalResult) */
 export interface ExportFinalResult {
@@ -314,18 +317,25 @@ export function fencerXmlStatusAttributes(
 /** Statut FIE du tireur qui perd sur abandon (A), forfait (F) ou exclusion (E) — comme les poules */
 const SPECIAL_STATUS_CODE = { abandon: 'A', forfait: 'F', exclusion: 'E' } as const;
 
+/** Motif d'un match perdu sans être fini */
+type ExitKind = keyof typeof SPECIAL_STATUS_CODE;
+
 /**
  * Statuts `V` / `D` (ou `A` / `F` / `E` pour le perdant d'un abandon, forfait ou exclusion) des
- * deux tireurs d'un match de tableau (#1957). Hors statut spécial : le score décide.
+ * deux tireurs d'un match de tableau (#1957). Hors statut spécial : le score décide. `code` :
+ * code du perdant (profil `fie` : DNS, DNF, MED, EXC, docs/adr/0076).
  */
-export function tableauMatchStatuses(m: TableauMatchForXML): [string, string] {
+export function tableauMatchStatuses(
+  m: TableauMatchForXML,
+  code: (kind: ExitKind, fencerId: string) => string = kind => SPECIAL_STATUS_CODE[kind]
+): [string, string] {
   const special = m.specialStatus;
   if (special) {
     const loserIsA = m.fencerA?.id === special.fencerId;
     const loserIsB = m.fencerB?.id === special.fencerId;
     if (loserIsA !== loserIsB) {
-      const code = SPECIAL_STATUS_CODE[special.status];
-      return loserIsA ? [code, 'V'] : ['V', code];
+      const c = code(special.status, special.fencerId);
+      return loserIsA ? [c, 'V'] : ['V', c];
     }
   }
   const stA = (m.scoreA ?? 0) > (m.scoreB ?? 0) ? 'V' : 'D';
@@ -339,6 +349,135 @@ export function withTableauMaxScore<T extends TableauMatchForXML>(
 ): T[] | undefined {
   if (!matches || !maxScore || maxScore <= 0) return matches;
   return matches.map(m => (m.maxScore != null ? m : { ...m, maxScore }));
+}
+
+/**
+ * Profil de l'export XML des résultats (docs/adr/0076) : `ffe`, forme acceptée par l'extranet
+ * fédéral (Engarde, BellePoule, ADR-0046) ; `fie`, fichier valide contre le schéma FIE 3.3
+ * (`docs/fie/competitionSchema-v20.xsd`). Mêmes calculs, seule l'écriture change, sauf deux
+ * lectures propres à `fie` : exemptés du tour de poules listés, statut de `<Tireurs>` lu sur la
+ * liste courante.
+ */
+export type XmlProfile = 'ffe' | 'fie';
+
+export interface XmlExportOptions {
+  /** Absent : `ffe` */
+  profile?: XmlProfile;
+}
+
+/**
+ * Code FIE d'une sortie (spécification §7.2.10), d'après le motif déjà enregistré (ADR-0016) :
+ * motif `dns` → DNS ; sinon abandon → MED, forfait → DNF ; exclusion → EXC
+ */
+function fieExitCode(
+  kind: ExitKind,
+  fencer: Pick<Fencer, 'status' | 'exclusionReason'> | undefined
+): string {
+  if (kind === 'exclusion') return 'EXC';
+  if (fencer && isDns(fencer)) return 'DNS';
+  return kind === 'abandon' ? 'MED' : 'DNF';
+}
+
+/** Statut FIE d'un tireur sorti de l'épreuve (DNS, DNF, MED, EXC) ; null : classé normalement */
+function fieFencerExit(fencer: Pick<Fencer, 'status' | 'exclusionReason'>): string | null {
+  switch (fencer.status) {
+    case FencerStatus.ABANDONED:
+      return fieExitCode('abandon', fencer);
+    case FencerStatus.FORFAIT:
+      return fieExitCode('forfait', fencer);
+    case FencerStatus.EXCLUDED:
+      return 'EXC';
+    default:
+      return null;
+  }
+}
+
+/**
+ * Statut d'un tireur dans la liste d'une phase (profil `fie`) : `Q` et `N` du profil `ffe` gardés,
+ * un tireur sorti n'est pas qualifié (`N`) ; l'exempté de la phase (`X`) est écrit à part
+ */
+function fiePhaseStatus(fencer: Pick<Fencer, 'status'>): string {
+  const code = FENCER_XML_STATUS[fencer.status];
+  return code === null ? '' : ` Statut="${code === 'Q' ? 'Q' : 'N'}"`;
+}
+
+/** Attribut entier du schéma FIE : omis quand la valeur est inconnue, jamais écrit vide */
+function intAttr(name: string, value: number | string | null | undefined): string {
+  return value === '' || value === null || value === undefined ? '' : ` ${name}="${value}"`;
+}
+
+/** Attribut texte facultatif : omis quand vide */
+function optAttr(name: string, value: string | null | undefined): string {
+  return value ? ` ${name}="${escapeXml(value)}"` : '';
+}
+
+const FIE_WEAPONS = new Set(['E', 'F', 'S', 'M', 'X']);
+const FIE_DOMAINS = new Set(['I', 'N', 'R', 'L', 'C', 'Z']);
+
+/**
+ * En-tête de la racine, profil `fie` (docs/adr/0076) : attributs de `attributsCompetition`
+ * seulement ; `Domaine` de l'en-tête fédéral, sinon `C` (entre clubs) ; arme hors FIE (Sabre
+ * Laser, autre) : `X` ; sexe `H` / `D` de la fédération ramené à `M` / `F`
+ */
+function fieHeaderAttributes(competition: Competition): string {
+  const fed = competition.settings?.federal;
+  const weapon = String(fed?.weapon ?? competition.weapon);
+  const sex = String(fed?.gender ?? competition.gender);
+  const fieSex = sex === 'H' ? 'M' : sex === 'D' ? 'F' : ['M', 'F', 'X'].includes(sex) ? sex : 'X';
+  return (
+    ` Version="3.3"` +
+    ` ID="${escapeXml(fed?.id ?? '')}"` +
+    ` Annee="${escapeXml(fed?.season ?? sportSeason(competition.date))}"` +
+    ` Arme="${FIE_WEAPONS.has(weapon) ? weapon : 'X'}"` +
+    ` Sexe="${fieSex}"` +
+    ` Categorie="${escapeXml(
+      fed?.category ?? (CATEGORY_LABELS[competition.category] || competition.category || '')
+    )}"` +
+    ` Domaine="${fed?.domain && FIE_DOMAINS.has(fed.domain) ? fed.domain : 'C'}"` +
+    optAttr('Championnat', fed?.championship ?? competition.championship) +
+    optAttr('Federation', fed?.federation) +
+    optAttr('Date', fed?.date ?? formatDayFR(competition.date)) +
+    optAttr('Organisateur', competition.organizer) +
+    optAttr('TitreLong', competition.title) +
+    optAttr('TitreCourt', competition.shortTitle) +
+    optAttr('Lieu', competition.location) +
+    optAttr('URLorganisateur', competition.organizerUrl)
+  );
+}
+
+/** Tireur d'une liste `<Tireurs>` ou d'une `<Equipe>`, profil `fie` (sans balise de fin) */
+function fieFencerAttributes(f: Fencer): string {
+  return (
+    ` ID="${f.ref}"` +
+    ` Nom="${escapeXml(f.lastName)}"` +
+    ` Prenom="${escapeXml(f.firstName)}"` +
+    optAttr('DateNaissance', formatDayFR(f.birthDate)) +
+    optAttr('Sexe', f.gender) +
+    optAttr('Nation', f.nationality) +
+    optAttr('Ligue', f.region) +
+    optAttr('Club', f.club) +
+    optAttr('Licence', f.license) +
+    optAttr('LicenceNat', f.license)
+  );
+}
+
+/** Arbitre de la liste `<Arbitres>`, profil `fie` : `Sexe` limité à F / M par le schéma */
+function fieRefereeXml(a: Referee): string {
+  const sex = String(a.gender ?? '');
+  return (
+    `  <Arbitre` +
+    ` ID="${a.ref}"` +
+    ` Nom="${escapeXml(a.lastName)}"` +
+    ` Prenom="${escapeXml(a.firstName)}"` +
+    optAttr('DateNaissance', formatDayFR(a.birthDate)) +
+    (sex === 'M' || sex === 'F' ? ` Sexe="${sex}"` : '') +
+    optAttr('Nation', a.nationality) +
+    optAttr('Ligue', a.region) +
+    optAttr('Club', a.club) +
+    optAttr('Licence', a.license) +
+    optAttr('Categorie', a.category ? CATEGORY_LABELS[a.category] || a.category : '') +
+    `/>`
+  );
 }
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -431,6 +570,8 @@ export function federalLicenceAttributes(license?: string): string {
 /**
  * Export results as BPM - Escrime XML format (CompetitionIndividuelle/CompetitionParEquipes spec).
  * Structure : racine → Tireurs → Equipes → Arbitres → Phases (TourDePoules, PhaseDeTableaux, ClassementGeneral).
+ * Profil `fie` (docs/adr/0076) : racine → Tireurs → Arbitres → Phases (TourDePoules,
+ * PhaseDeTableaux), attributs et ordre du schéma FIE 3.3.
  */
 export function exportResultsXMLFFE(
   competition: Competition,
@@ -442,8 +583,11 @@ export function exportResultsXMLFFE(
   fencers?: Fencer[],
   referees?: Referee[],
   /** Tableaux de classement (« toutes les places ») : une suite chacun (docs/adr/0046) */
-  consolationBrackets?: XmlConsolationBracket<TableauMatchForXML>[]
+  consolationBrackets?: XmlConsolationBracket<TableauMatchForXML>[],
+  /** Profil d'écriture (docs/adr/0076) ; absent : `ffe` */
+  options?: XmlExportOptions
 ): string {
+  const fie = options?.profile === 'fie';
   // Carton noir (#1418) : rang NULL (attribut vide), les suivants remontent, ex aequo départagés
   // par le rang de poules. `fencers` (liste courante) rafraîchit statut / motif des instantanés.
   const live = new Map((fencers ?? []).map(f => [f.id, f]));
@@ -490,6 +634,24 @@ export function exportResultsXMLFFE(
   };
 
   const rootTag = competition.isTeamEvent ? 'CompetitionParEquipes' : 'CompetitionIndividuelle';
+  if (fie) {
+    return fieResultsXml({
+      competition,
+      rootTag,
+      poolRanking,
+      finalRankMap,
+      fresh,
+      fencers,
+      finalResults,
+      pools,
+      tableauMatches,
+      consolationBrackets,
+      allReferees: [...allReferees.values()],
+      refereeRefs,
+      lateralite,
+      matchDateAttrs,
+    });
+  }
   const settings = competition.settings;
   const phaseEnCours =
     tableauMatches && tableauMatches.length > 0 ? 4 : pools && pools.length > 0 ? 2 : 1;
@@ -692,6 +854,201 @@ export function exportResultsXMLFFE(
   return lines.join('\n');
 }
 
+/** Données calculées par `exportResultsXMLFFE`, écrites au profil `fie` */
+interface FieIndividualInput {
+  competition: Competition;
+  rootTag: string;
+  poolRanking: PoolRanking[];
+  finalRankMap: Map<string, number | null>;
+  fresh: (f: Fencer) => Fencer;
+  fencers?: Fencer[];
+  finalResults: ExportFinalResult[];
+  pools?: Pool[];
+  tableauMatches?: TableauMatchForXML[];
+  consolationBrackets?: XmlConsolationBracket<TableauMatchForXML>[];
+  allReferees: Referee[];
+  refereeRefs: (list: Array<{ id: string } | null | undefined>) => string[];
+  lateralite: (f: Fencer) => string;
+  matchDateAttrs: (t?: Date | string) => string;
+}
+
+/**
+ * Résultats individuels au profil `fie` (docs/adr/0076) : mêmes rangs, poules et suites que le
+ * profil `ffe`, écrits selon le schéma FIE 3.3 — attributs autorisés seulement, entiers inconnus
+ * omis, `Arbitre` avant `Tireur` dans `<Match>`, codes DNS / DNF / MED / EXC, `NbQualifiesParPoule`
+ * et `NbQualifiesParIndice` (poolQualifierSplit), sans `ScoreMax`, `PhaseEnCours`, `Pointage`,
+ * `ClassementGeneral` ni `<Equipes/>`.
+ */
+function fieResultsXml(input: FieIndividualInput): string {
+  const { competition, poolRanking, finalRankMap, fresh, pools, tableauMatches } = input;
+  const { refereeRefs, matchDateAttrs } = input;
+  const hasPools = !!pools && pools.length > 0;
+  const hasTableau = !!tableauMatches && tableauMatches.length > 0;
+  // Tireurs connus par identifiant, statut et motif à jour (sorties DNS / DNF / MED)
+  const byId = new Map<string, Fencer>();
+  for (const f of [
+    ...poolRanking.map(r => r.fencer),
+    ...input.finalResults.map(r => r.fencer).filter(Boolean),
+    ...(input.fencers ?? []),
+  ]) {
+    if (f?.id) byId.set(f.id, fresh(f));
+  }
+  const exit = (kind: ExitKind, fencerId: string) => fieExitCode(kind, byId.get(fencerId));
+
+  // Tireurs du tableau (consolantes comprises) ; exemptés du tour de poules : au tableau sans poule
+  const inTableau = new Map<string, Fencer>();
+  for (const m of [
+    ...(tableauMatches ?? []),
+    ...(input.consolationBrackets ?? []).flatMap(b => b.matches),
+  ]) {
+    for (const f of [m.fencerA, m.fencerB]) {
+      if (f?.id && !inTableau.has(f.id)) inTableau.set(f.id, byId.get(f.id) ?? fresh(f as Fencer));
+    }
+  }
+  const inPools = new Set(poolRanking.map(r => r.fencer.id));
+  const roundExempts: Fencer[] =
+    hasPools && hasTableau ? [...inTableau.values()].filter(f => !inPools.has(f.id)) : [];
+
+  const lines: string[] = ['<?xml version="1.0" encoding="UTF-8"?>'];
+  lines.push(`<${input.rootTag}${fieHeaderAttributes(competition)}>`);
+
+  const entries: Fencer[] =
+    poolRanking.length === 0 && finalRankMap.size === 0
+      ? (input.fencers ?? []).map(fresh)
+      : [...poolRanking.map(r => fresh(r.fencer)), ...roundExempts];
+  lines.push(' <Tireurs>');
+  for (const f of entries) {
+    const statut = fieFencerExit(f);
+    lines.push(
+      `  <Tireur` +
+        fieFencerAttributes(f) +
+        ` Lateralite="${input.lateralite(f)}"` +
+        intAttr('Classement', finalRankMap.get(f.id)) +
+        (statut ? ` Statut="${statut}"` : '') +
+        `/>`
+    );
+  }
+  lines.push(' </Tireurs>');
+
+  lines.push(' <Arbitres>');
+  for (const a of input.allReferees) lines.push(fieRefereeXml(a));
+  lines.push(' </Arbitres>');
+
+  lines.push(' <Phases>');
+  const poolPhaseId = '1';
+  const tableauPhaseId = hasPools ? '2' : '1';
+
+  if (hasPools && pools) {
+    // Qualifiés réels du tour : tireurs des poules présents au tableau (exemptés du tour exclus)
+    const qualified = hasTableau ? poolRanking.filter(r => inTableau.has(r.fencer.id)).length : 0;
+    // Règle du tour d'après la formule, tableau tiré ou non ; formule sans suite : aucune règle
+    const rule = tableauQualificationOf(formulaOf(competition));
+    const split = poolQualifierSplit(rule, pools.length, qualified);
+    lines.push(
+      `  <TourDePoules PhaseID="${poolPhaseId}" ID="1" NbDePoules="${pools.length}"` +
+        ` NbQualifiesParPoule="${split.perPool}" NbQualifiesParIndice="${split.byIndex}"` +
+        (hasTableau ? ` PhaseSuivanteDesQualifies="${tableauPhaseId}"` : '') +
+        `>`
+    );
+    let seed = 1;
+    for (const pool of pools) {
+      for (const f of pool.fencers) {
+        const overall = poolRanking.find(r => r.fencer.id === f.id);
+        lines.push(
+          `   <Tireur REF="${f.ref}" RangInitial="${seed++}"` +
+            intAttr('RangFinal', overall?.rank) +
+            fiePhaseStatus(f) +
+            `/>`
+        );
+      }
+    }
+    for (const f of roundExempts) {
+      lines.push(`   <Tireur REF="${f.ref}" RangInitial="${seed++}" Statut="X"/>`);
+    }
+    for (const pool of pools) {
+      lines.push(`   <Poule ID="${pool.number}"${optAttr('Piste', pool.strip?.toString())}>`);
+      pool.fencers.forEach((f, idx) => {
+        const pr = pool.ranking.find(r => r.fencer.id === f.id);
+        lines.push(
+          `    <Tireur REF="${f.ref}" NoDansLaPoule="${idx + 1}"` +
+            ` NbVictoires="${pr?.victories ?? 0}" NbMatches="${pr?.matchesPlayed ?? 0}"` +
+            ` TD="${pr?.touchesScored ?? 0}" TR="${pr?.touchesReceived ?? 0}"` +
+            intAttr('RangPoule', pr?.rank) +
+            `/>`
+        );
+      });
+      for (const a of refereeRefs(pool.referees ?? [])) lines.push(`    ${a}`);
+      let matchId = 1;
+      for (const match of pool.matches) {
+        if (!match.fencerA || !match.fencerB || match.status !== MatchStatus.FINISHED) continue;
+        const statut = (sc: Match['scoreA'], fencerId: string) =>
+          sc?.isAbstention
+            ? exit('abandon', fencerId)
+            : sc?.isForfait
+              ? exit('forfait', fencerId)
+              : sc?.isExclusion
+                ? 'EXC'
+                : sc?.isVictory
+                  ? 'V'
+                  : 'D';
+        lines.push(`    <Match ID="${matchId++}"${matchDateAttrs(match.startTime)}>`);
+        for (const a of refereeRefs([match.referee])) lines.push(`     ${a}`);
+        lines.push(
+          `     <Tireur REF="${match.fencerA.ref}" Score="${match.scoreA?.value ?? 0}" Statut="${statut(match.scoreA, match.fencerA.id)}"/>`,
+          `     <Tireur REF="${match.fencerB.ref}" Score="${match.scoreB?.value ?? 0}" Statut="${statut(match.scoreB, match.fencerB.id)}"/>`
+        );
+        lines.push(`    </Match>`);
+      }
+      lines.push(`   </Poule>`);
+    }
+    lines.push(`  </TourDePoules>`);
+  }
+
+  if (hasTableau && tableauMatches) {
+    lines.push(`  <PhaseDeTableaux PhaseID="${tableauPhaseId}" ID="1">`);
+    for (const r of poolRanking) {
+      lines.push(
+        `   <Tireur REF="${r.fencer.ref}"` +
+          intAttr('RangInitial', r.rank) +
+          intAttr('RangFinal', finalRankMap.get(r.fencer.id)) +
+          `/>`
+      );
+    }
+    for (const f of roundExempts) {
+      lines.push(`   <Tireur REF="${f.ref}"${intAttr('RangFinal', finalRankMap.get(f.id))}/>`);
+    }
+    const suites = layoutSuites(individualBracket(tableauMatches, input.consolationBrackets ?? []));
+    lines.push(
+      ...suitesXml(suites, '   ', (m, idx) => {
+        // Exempt (#1957) : deux <Tireur>, celui de l'exempt reste vide (ni score ni statut)
+        if (!m.fencerA || !m.fencerB) {
+          const solo = m.fencerA ?? m.fencerB;
+          if (!solo) return [];
+          return [
+            `<Match ID="${idx}"${matchDateAttrs(m.startTime)}>`,
+            ` <Tireur REF="${solo.ref}" Score="0" Statut="Q"/>`,
+            ` <Tireur/>`,
+            `</Match>`,
+          ];
+        }
+        const [stA, stB] = tableauMatchStatuses(m, exit);
+        return [
+          `<Match ID="${idx}"${optAttr('Piste', m.arena?.toString())}${matchDateAttrs(m.startTime)}>`,
+          ...refereeRefs([m.referee, ...(m.referees ?? [])]).map(a => ` ${a}`),
+          ` <Tireur REF="${m.fencerA.ref}" Score="${m.scoreA ?? 0}" Statut="${stA}"/>`,
+          ` <Tireur REF="${m.fencerB.ref}" Score="${m.scoreB ?? 0}" Statut="${stB}"/>`,
+          `</Match>`,
+        ];
+      })
+    );
+    lines.push(`  </PhaseDeTableaux>`);
+  }
+
+  lines.push(' </Phases>');
+  lines.push(`</${input.rootTag}>`);
+  return lines.join('\n');
+}
+
 /**
  * Résultats d'une épreuve par équipes en XML (#1949), structure des fichiers Engarde acceptés par
  * l'extranet : racine `CompetitionParEquipes`, équipes avec nom (celui de la fédération),
@@ -702,17 +1059,22 @@ export function exportTeamResultsXMLFFE(
   teams: TeamResultForFFF[],
   referees: Referee[] = [],
   /** Tableau d'équipes (docs/adr/0046) : `<Phases>` et une suite par tableau ; absent : sans phases */
-  tableau?: TeamXmlTableauInput
+  tableau?: TeamXmlTableauInput,
+  /** Profil d'écriture (docs/adr/0076) ; absent : `ffe` */
+  options?: XmlExportOptions
 ): string {
+  const fie = options?.profile === 'fie';
   const lines: string[] = ['<?xml version="1.0" encoding="UTF-8"?>'];
   lines.push(
-    `<CompetitionParEquipes` +
-      federalHeaderAttributes(competition) +
-      ` Organisateur="${escapeXml(competition.organizer || '')}"` +
-      ` TitreLong="${escapeXml(competition.title)}"` +
-      ` TitreCourt="${escapeXml(competition.shortTitle || '')}"` +
-      ` Lieu="${escapeXml(competition.location || '')}"` +
-      ` TailleMinimaleEquipe="${competition.settings?.minTeamSize ?? 3}">`
+    fie
+      ? `<CompetitionParEquipes${fieHeaderAttributes(competition)}>`
+      : `<CompetitionParEquipes` +
+          federalHeaderAttributes(competition) +
+          ` Organisateur="${escapeXml(competition.organizer || '')}"` +
+          ` TitreLong="${escapeXml(competition.title)}"` +
+          ` TitreCourt="${escapeXml(competition.shortTitle || '')}"` +
+          ` Lieu="${escapeXml(competition.location || '')}"` +
+          ` TailleMinimaleEquipe="${competition.settings?.minTeamSize ?? 3}">`
   );
   const sorted = [...teams].sort(
     (a, b) => (a.rank ?? Number.MAX_SAFE_INTEGER) - (b.rank ?? Number.MAX_SAFE_INTEGER)
@@ -720,6 +1082,20 @@ export function exportTeamResultsXMLFFE(
   lines.push(' <Equipes>');
   sorted.forEach((team, index) => {
     const first = team.fencers[0];
+    if (fie) {
+      lines.push(
+        `  <Equipe ID="${index + 1}"` +
+          ` Nom="${escapeXml(team.name)}"` +
+          ` Nation="${escapeXml(first?.nationality || 'FRA')}"` +
+          optAttr('Ligue', first?.region) +
+          optAttr('Club', team.club || first?.club) +
+          intAttr('Classement', team.rank) +
+          `>`
+      );
+      for (const f of team.fencers) lines.push(`   <Tireur${fieFencerAttributes(f)}/>`);
+      lines.push('  </Equipe>');
+      return;
+    }
     lines.push(
       `  <Equipe ID="${index + 1}"` +
         ` Nom="${escapeXml(team.name)}"` +
@@ -760,7 +1136,7 @@ export function exportTeamResultsXMLFFE(
     );
   }
   lines.push(' </Arbitres>');
-  if (tableau) lines.push(...teamPhasesXml(competition, sorted, tableau));
+  if (tableau) lines.push(...teamPhasesXml(competition, sorted, tableau, fie));
   lines.push('</CompetitionParEquipes>');
   return lines.join('\n');
 }
@@ -803,7 +1179,9 @@ export interface TeamXmlTableauInput {
 function teamPhasesXml(
   competition: Competition,
   sorted: TeamResultForFFF[],
-  tableau: TeamXmlTableauInput
+  tableau: TeamXmlTableauInput,
+  /** Profil `fie` (docs/adr/0076) : ni `Place` ni `Cote` sur `<Equipe>`, entiers inconnus omis */
+  fie = false
 ): string[] {
   const refOf = new Map<string, number>();
   sorted.forEach((t, i) => {
@@ -838,7 +1216,9 @@ function teamPhasesXml(
     const ref = refOf.get(id);
     if (ref !== undefined)
       out.push(
-        `    <Equipe REF="${ref}" RangInitial="${i + 1}" RangFinal="${rankOf.get(id) ?? ''}"/>`
+        fie
+          ? `    <Equipe REF="${ref}" RangInitial="${i + 1}"${intAttr('RangFinal', rankOf.get(id))}/>`
+          : `    <Equipe REF="${ref}" RangInitial="${i + 1}" RangFinal="${rankOf.get(id) ?? ''}"/>`
       );
   });
   out.push(
@@ -848,7 +1228,9 @@ function teamPhasesXml(
         if (ref === undefined) return [];
         return [
           `<Match ID="${idx}">`,
-          ` <Equipe REF="${ref}" Statut="V" Place="${e.place}"/>`,
+          fie
+            ? ` <Equipe REF="${ref}" Statut="V"/>`
+            : ` <Equipe REF="${ref}" Statut="V" Place="${e.place}"/>`,
           ' <Equipe/>',
           '</Match>',
         ];
@@ -856,11 +1238,17 @@ function teamPhasesXml(
       const m = e.match;
       const piste = m.arena != null ? ` Piste="${m.arena}"` : '';
       const statut = (id: string) => (m.winnerId === id ? 'V' : 'D');
-      const lines = [
-        `<Match ID="${idx}"${piste}>`,
-        ` <Equipe REF="${refOf.get(m.teamAId) ?? ''}" Score="${m.scoreBoutsA}" Statut="${statut(m.teamAId)}" Place="${e.placeA}" Cote="D"/>`,
-        ` <Equipe REF="${refOf.get(m.teamBId) ?? ''}" Score="${m.scoreBoutsB}" Statut="${statut(m.teamBId)}" Place="${e.placeB}" Cote="G"/>`,
-      ];
+      const lines = fie
+        ? [
+            `<Match ID="${idx}"${piste}>`,
+            ` <Equipe REF="${refOf.get(m.teamAId) ?? ''}" Score="${m.scoreBoutsA}" Statut="${statut(m.teamAId)}"/>`,
+            ` <Equipe REF="${refOf.get(m.teamBId) ?? ''}" Score="${m.scoreBoutsB}" Statut="${statut(m.teamBId)}"/>`,
+          ]
+        : [
+            `<Match ID="${idx}"${piste}>`,
+            ` <Equipe REF="${refOf.get(m.teamAId) ?? ''}" Score="${m.scoreBoutsA}" Statut="${statut(m.teamAId)}" Place="${e.placeA}" Cote="D"/>`,
+            ` <Equipe REF="${refOf.get(m.teamBId) ?? ''}" Score="${m.scoreBoutsB}" Statut="${statut(m.teamBId)}" Place="${e.placeB}" Cote="G"/>`,
+          ];
       let cumA = 0;
       let cumB = 0;
       for (const b of [...m.bouts].sort((x, y) => x.boutOrder - y.boutOrder)) {
