@@ -66,9 +66,9 @@ Réponses du mainteneur (2026-12-08, questions de #2578) :
 ### Compte `admin` initial
 
 - Au démarrage en `--server`, si le poste n'a aucun compte (fichier absent ou vide), le moteur crée
-  le compte `admin` : mot de passe `admin`, rôle `admin`, portée `station`, marqué
+  le compte `admin` : mot de passe `admin` _(Amendé le 2026-12-14, ADR-0075 : sur l'image Raspberry Pi, le mot de passe est généré par appareil ; remplace « mot de passe `admin` » pour cette image seulement)_, rôle `admin`, portée `station`, marqué
   `mustChangePassword`.
-- Ce compte est la seule exception à `assertPasswordStrength`. Le mot de passe est haché (scrypt)
+- Ce compte est la seule exception à `assertPasswordStrength` _(Amendé le 2026-12-14, ADR-0075 : sur l'image Raspberry Pi, cette exception n'existe pas, le mot de passe généré respecte la règle)_. Le mot de passe est haché (scrypt)
   comme les autres ; jamais stocké en clair.
 - Tant que `mustChangePassword` est posé :
   - la route de connexion refuse de rendre un jeton de session et répond
@@ -200,7 +200,7 @@ remplacement.
 
 Points de vigilance :
 
-- Le mot de passe par défaut est connu de tous. Entre le premier démarrage et le premier
+- _(Amendé le 2026-12-14, ADR-0075 : remplace « Le mot de passe par défaut est connu de tous » pour l'image Raspberry Pi, où il est généré par appareil.)_ Le mot de passe par défaut est connu de tous. Entre le premier démarrage et le premier
   changement, quiconque joint le port peut le changer à la place de l'organisateur et prendre le
   poste. La doc demande de faire ce changement avant de brancher le serveur sur le réseau de la
   salle, ou depuis la boucle locale.

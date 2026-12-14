@@ -19,17 +19,17 @@ Le mainteneur garde le compte `admin` par défaut pour le mode `--server` géné
    - Généré sur l'appareil, jamais figé dans l'image : deux Pi ne partagent pas de mot de passe.
    - Haché (scrypt) dans le fichier de comptes, comme en ADR-0060. Jamais écrit en clair dans un fichier du service.
    - La marque `mustChangePassword` reste posée : le premier changement reste obligatoire.
-3. **Affichage unique** : le mot de passe est affiché une fois sur la console locale et dans `journalctl -u bpm-escrime-server` au premier démarrage. Il n'est plus réaffiché ensuite.
+3. **Affichage unique, console seulement** : le mot de passe est affiché une fois sur la console locale (tty) au premier démarrage. Il n'est écrit dans aucun journal système (ni `journalctl`, ni fichier de log) et n'est jamais réaffiché. Sans écran, il n'est pas affiché : la réinitialisation par root (point 4) le régénère.
 4. **Réinitialisation** : par un shell root sur le Pi, via une commande du paquet (`bpm-escrime-server --reset-admin-password`), qui régénère le mot de passe et l'affiche une fois. Pas de réinitialisation par le réseau. Cette commande relève d'un lot à ouvrir dans #2457.
 5. **Avertissement de démarrage** : sur l'image Raspberry Pi, l'avertissement « compte admin avec le mot de passe par défaut » de ADR-0060 devient « compte admin : mot de passe à changer », sans indication de mot de passe.
-6. **Réinitialisation et compte supprimé** : la commande de réinitialisation remet la marque `mustChangePassword` et ne crée le compte `admin` que s'il n'existe plus, par la même règle que ADR-0060 (jamais recréé tant qu'un compte existe).
+6. **Réinitialisation et compte supprimé** : la commande de réinitialisation remet la marque `mustChangePassword`. Elle ne recrée le compte `admin` que si aucun compte actif n'existe ; tant qu'un compte actif existe, `admin` n'est pas recréé (règle de ADR-0060).
 7. **Inchangé** : les droits, les portées et le RBAC (ADR-0054), la route de changement de mot de passe, `assertPasswordStrength` et le refus de `admin` comme nouveau mot de passe (ADR-0060).
 
 ## Conséquences
 
-- Le mot de passe n'existe qu'une fois, sur la console ou dans le journal du Pi. L'organisateur doit le lire au premier démarrage, avant de brancher le serveur sur le réseau de la salle ou depuis la boucle locale.
+- Le mot de passe n'existe qu'une fois, sur la console locale du Pi. L'organisateur doit le lire au premier démarrage, avant de brancher le serveur sur le réseau de la salle ou depuis la boucle locale. Pas d'écran : la réinitialisation par root est le seul recours.
 - Si le mot de passe est perdu avant le premier changement, la récupération exige un accès root sur le Pi. Le réseau ne suffit pas.
-- Interdit : écrire le mot de passe généré dans l'image, dans un fichier lisible hors root, ou dans un journal réseau ; réinitialiser le mot de passe depuis le réseau.
+- Interdit : écrire le mot de passe généré dans l'image, dans un fichier lisible hors root, dans un journal système ou dans un journal réseau ; réinitialiser le mot de passe depuis le réseau.
 
 ## Alternatives écartées
 
