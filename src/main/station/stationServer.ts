@@ -20,6 +20,7 @@ import { stationAccounts, type StationAccounts } from '../stationAccounts';
 import { StationApiAccess } from './stationApi';
 import { registerStationWeb, stationWebDir } from './stationWeb';
 import type { ClientSessionInfo } from './closeGuard';
+import type { StationPort } from '../engine/commands/context';
 import type { StationServerSettings, StationServerStatus } from '../../shared/types/stationServer';
 import { logger, LogCategory, toError } from '../../shared/services/logger';
 
@@ -131,6 +132,8 @@ export interface StationServerOptions {
   accounts?: () => StationAccounts | null;
   /** Interface d'écoute (toutes par défaut) */
   host?: string;
+  /** Port du poste (comptes, réglages…) lu à chaque appel : créé après ce serveur */
+  stationPort?: () => StationPort | undefined;
   /** Ports déjà pris par BPM (serveurs distants des épreuves) */
   reserve?: { has(port: number): boolean; add(port: number): void; delete(port: number): void };
   /** Dossier de l'application web (dist/web par défaut, ADR-0060 lot 5) : tests et installations */
@@ -243,7 +246,13 @@ export function createStationServer(opts: StationServerOptions): StationServer {
     }
     access.attach(
       io,
-      { db: opts.db, emitChange: () => undefined },
+      {
+        db: opts.db,
+        emitChange: () => undefined,
+        get station() {
+          return opts.stationPort?.();
+        },
+      },
       STATION_SOCKET_LIMITS,
       opts.runOverride !== undefined
     );
