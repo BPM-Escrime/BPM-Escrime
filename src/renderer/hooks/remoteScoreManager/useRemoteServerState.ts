@@ -3,6 +3,7 @@
  * Licensed under GPL-3.0
  */
 
+import { poolMatchesKey, poolsLayoutKey } from './sessionFingerprints';
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useStateGroup } from '../useStateGroup';
 import { useArenaThemes } from '../../components/remote/useArenaThemes';
@@ -13,7 +14,6 @@ import { useRemoteNetworkSettings } from '../useRemoteNetworkSettings';
 import { useTranslation } from '../useTranslation';
 import { ipcErrorText } from '../../services/ipcError';
 import { computePoolStrips } from '../../../shared/utils/poolStrips';
-import type { Match } from '../../../shared/types';
 import { buildSessionMatches } from '../../components/remote/sessionMatches';
 import { useStripAvailability } from '../useStripAvailability';
 import { normalizeStripRange } from '../../../shared/utils/stripRange';
@@ -248,7 +248,7 @@ export function useRemoteServerState(ctx: Ctx) {
   // réassigner les poules aux pistes côté serveur (#1037)
   const sessionPoolsLayoutRef = useRef<string>('');
   useEffect(() => {
-    const layout = pools.map(p => `${p.id}@${p.strip ?? ''}`).join('|');
+    const layout = poolsLayoutKey(pools);
     if (!isRemoteActive || !session) {
       sessionPoolsLayoutRef.current = layout;
       return;
@@ -298,12 +298,7 @@ export function useRemoteServerState(ctx: Ctx) {
   // Quand les résultats de matchs de poule changent dans le logiciel, synchroniser le serveur distant
   const sessionMatchesFingerprintRef = useRef<string>('');
   useEffect(() => {
-    const fingerprint = pools
-      .map(
-        p =>
-          `${p.id}:${(p.matches ?? []).map((m: Match & { refereeId?: string }) => `${m.id}=${m.status}|${m.scoreA ?? ''}-${m.scoreB ?? ''}|${m.refereeId ?? ''}`).join(',')}`
-      )
-      .join('|');
+    const fingerprint = poolMatchesKey(pools);
     if (!isRemoteActive || !session) {
       sessionMatchesFingerprintRef.current = fingerprint;
       return;

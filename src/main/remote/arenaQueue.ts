@@ -10,7 +10,19 @@ import * as slots from './arenaSlots';
 import type { RemoteScoreServer } from '../remoteScoreServer';
 import { logger, LogCategory } from '../../shared/services/logger';
 import { forcedPoolArena } from './stripHandover';
+import { hostStrip, type ArenaSetupContext } from './arenaSetup';
 import { nextFreeStrip } from '../../shared/domain/planning/stripPlan';
+import {
+  arenaSeries,
+  isSplitSessionPool,
+  loadNextSplitBout,
+  loadSplitPools,
+  poolCompletedInDb,
+  nextSplitBout,
+  seriesReferee,
+  splitPoolArenaIds,
+  toSeriesArenaMatch,
+} from './splitPoolArenas';
 
 type S = RemoteScoreServer;
 
@@ -37,6 +49,7 @@ export interface ArenaQueueContext {
   readonly poolFencersCache: S['poolFencersCache'];
   readonly poolMatchArenaOverrides: S['poolMatchArenaOverrides'];
   readonly resolveDeMatchReferee: S['resolveDeMatchReferee'];
+  readonly resolvePoolReferee: S['resolvePoolReferee'];
   readonly resolveReferee: S['resolveReferee'];
   readonly session: S['session'];
   readonly stripPlan: S['stripPlan'];
@@ -56,7 +69,19 @@ export function peekNextMatch(ctx: ArenaQueueContext, arenaId: string): ArenaMat
   const guest = ctx.guestQueue(arenaId).find(m => m.id !== currentMatchId);
   if (guest) return guest;
 
-  if (currentPoolId && ctx.sessionMatches.length > 0) {
+  // Poule dédoublée : série de la piste ; une arène en attente garde son match à venir (ADR-0074 §8)
+  if (currentPoolId && isSplitSessionPool(ctx, currentPoolId)) {
+    const next = nextSplitBout(ctx, arenaId, currentPoolId, currentMatchId);
+    const upcoming =
+      next.kind === 'match'
+        ? next.match
+        : next.kind === 'waiting'
+          ? arenaSeries(ctx, arenaId, currentPoolId).find(
+              m => m.id !== currentMatchId && m.status !== MatchStatus.FINISHED
+            )
+          : undefined;
+    if (upcoming) return toSeriesArenaMatch(upcoming, currentPoolId, seriesReferee(ctx, upcoming));
+  } else if (currentPoolId && ctx.sessionMatches.length > 0) {
     const rawPoolMatches = ctx.sessionMatches
       .filter((m: SessionMatch) => {
         const matchPoolId = m.poolId || m.pool?.id || `pool-${m.poolNumber || m.number}`;
@@ -155,8 +180,14 @@ export function loadNextMatch(ctx: ArenaQueueContext, arenaId: string): void {
     return;
   }
 
+  // Poule dédoublée : match suivant de la série de la piste, ou attente (docs/adr/0074 §8)
+  if (currentPoolId && isSplitSessionPool(ctx, currentPoolId)) {
+    if (loadNextSplitBout(ctx, arenaId, currentPoolId, currentMatchId) !== 'done') return;
+    completedPoolId = poolCompletedInDb(ctx, currentPoolId);
+  }
+
   // Chercher le prochain match dans le même pool (ordre smart = même ordre que l'affichage)
-  if (currentPoolId) {
+  if (currentPoolId && !isSplitSessionPool(ctx, currentPoolId)) {
     const rawPoolMatches = ctx.sessionMatches
       .filter(m => {
         const matchPoolId = m.poolId || m.pool?.id || `pool-${m.poolNumber || m.number}`;
@@ -224,18 +255,7 @@ export function loadNextMatch(ctx: ArenaQueueContext, arenaId: string): void {
     );
 
     // Vérifier si la poule est entièrement terminée (tous matchs FINISHED en DB)
-    if (!ctx.isTrainingMode)
-      try {
-        const allPoolMatches = ctx.db.getMatchesByPool(currentPoolId);
-        if (
-          allPoolMatches.length > 0 &&
-          allPoolMatches.every(m => m.status === MatchStatus.FINISHED)
-        ) {
-          completedPoolId = currentPoolId;
-        }
-      } catch (e) {
-        logger.warn(LogCategory.NETWORK, '[RemoteScoreServer] pool completion check failed:', e);
-      }
+    completedPoolId = poolCompletedInDb(ctx, currentPoolId);
   }
 
   // Vérifier la file d'attente DE avant de marquer l'arène comme vide.
@@ -264,6 +284,7 @@ export function loadNextMatch(ctx: ArenaQueueContext, arenaId: string): void {
     currentMatch: null,
     status: 'idle',
     startTime: null,
+    ...(arena.waiting ? { waiting: false } : {}),
     ...(completedPoolId ? { poolComplete: true, completedPoolId } : {}),
   });
   ctx.persistArenaState(arenaId);
@@ -278,77 +299,101 @@ export function updateMatchArena(
   fencerA?: Fencer,
   fencerB?: Fencer
 ): void {
-  let matchToMove: ArenaMatch | undefined;
-
-  // Overrides d'abord : la piste d'origine doit ignorer ce match en rechargeant sa poule
-  if (toArena !== null) {
-    ctx.poolMatchArenaOverrides.set(matchId, `arena${toArena}`);
-  } else {
-    ctx.poolMatchArenaOverrides.delete(matchId);
+  const reload: string[] = [];
+  try {
+    placeMatch();
+  } finally {
+    for (const id of reload) ctx.loadNextMatch(id);
   }
 
-  // 1. Retirer le match de TOUTES les arènes (files et currentMatch non démarré).
-  //    startSession distribue les matchs DE en round-robin, donc le match peut se
-  //    trouver dans n'importe quelle arène même si fromArena est null.
-  for (const [arenaId, arena] of ctx.arenas) {
-    // Chercher et supprimer tous les doublons dans les files d'attente
-    const queue = ctx.arenaMatchQueue.get(arenaId) || [];
-    const filtered = queue.filter(m => m.id !== matchId);
-    if (filtered.length < queue.length) {
-      // Au moins une occurrence trouvée dans cette file
-      if (!matchToMove) matchToMove = queue.find(m => m.id === matchId);
-      ctx.arenaMatchQueue.set(arenaId, filtered);
+  function placeMatch(): void {
+    let matchToMove: ArenaMatch | undefined;
+
+    // Overrides d'abord : la piste d'origine doit ignorer ce match en rechargeant sa poule
+    if (toArena !== null) {
+      ctx.poolMatchArenaOverrides.set(matchId, `arena${toArena}`);
+    } else {
+      ctx.poolMatchArenaOverrides.delete(matchId);
     }
 
-    // Chercher dans le currentMatch (seulement si non démarré, on ne peut pas
-    // retirer un match en cours)
-    if (arena.currentMatch?.id === matchId && arena.currentMatch.status !== 'in_progress') {
-      if (!matchToMove) matchToMove = arena.currentMatch;
-      // Piste de poule : enchaîner sur le match suivant de sa poule (#1037)
-      if (arena.currentMatch.poolId) {
-        ctx.loadNextMatch(arenaId);
-        continue;
+    // 1. Retirer le match de TOUTES les arènes (files et currentMatch non démarré).
+    //    startSession distribue les matchs DE en round-robin, donc le match peut se
+    //    trouver dans n'importe quelle arène même si fromArena est null.
+    for (const [arenaId, arena] of ctx.arenas) {
+      // Chercher et supprimer tous les doublons dans les files d'attente
+      const queue = ctx.arenaMatchQueue.get(arenaId) || [];
+      const filtered = queue.filter(m => m.id !== matchId);
+      if (filtered.length < queue.length) {
+        // Au moins une occurrence trouvée dans cette file
+        if (!matchToMove) matchToMove = queue.find(m => m.id === matchId);
+        ctx.arenaMatchQueue.set(arenaId, filtered);
       }
-      // Promouvoir le premier match en file comme nouveau currentMatch
-      const nextInQueue = ctx.arenaMatchQueue.get(arenaId) || [];
-      if (nextInQueue.length > 0) {
-        arena.currentMatch = nextInQueue[0];
-        arena.status = 'ready';
-        ctx.arenaMatchQueue.set(arenaId, nextInQueue.slice(1));
-        ctx.updateArena(arenaId, { status: 'ready', currentMatch: arena.currentMatch });
-      } else {
-        arena.currentMatch = null;
-        arena.status = 'idle';
-        ctx.updateArena(arenaId, { status: 'idle', currentMatch: null });
+
+      // Chercher dans le currentMatch (seulement si non démarré, on ne peut pas
+      // retirer un match en cours)
+      if (arena.currentMatch?.id === matchId && arena.currentMatch.status !== 'in_progress') {
+        if (!matchToMove) matchToMove = arena.currentMatch;
+        // Piste de poule : match suivant de sa poule (#1037), après la pose du match (ADR-0074 §8)
+        if (arena.currentMatch.poolId) {
+          reload.push(arenaId);
+          continue;
+        }
+        // Promouvoir le premier match en file comme nouveau currentMatch
+        const nextInQueue = ctx.arenaMatchQueue.get(arenaId) || [];
+        if (nextInQueue.length > 0) {
+          arena.currentMatch = nextInQueue[0];
+          arena.status = 'ready';
+          ctx.arenaMatchQueue.set(arenaId, nextInQueue.slice(1));
+          ctx.updateArena(arenaId, { status: 'ready', currentMatch: arena.currentMatch });
+        } else {
+          arena.currentMatch = null;
+          arena.status = 'idle';
+          ctx.updateArena(arenaId, { status: 'idle', currentMatch: null });
+        }
       }
     }
-  }
 
-  // Si le match n'est dans aucune arène, le construire depuis sessionMatches ou les données passées
-  if (!matchToMove) {
-    const sm = ctx.sessionMatches.find((m: SessionMatch) => m.id === matchId);
-    if (sm) {
-      // Mettre à jour les données de tireurs si le renderer fournit des données plus récentes
-      if (fencerA) sm.fencerA = fencerA;
-      if (fencerB) sm.fencerB = fencerB;
-      if (sm.poolId) {
-        // Match de poule : conserver poolId, ne pas marquer isTableau
+    // Si le match n'est dans aucune arène, le construire depuis sessionMatches ou les données passées
+    if (!matchToMove) {
+      const sm = ctx.sessionMatches.find((m: SessionMatch) => m.id === matchId);
+      if (sm) {
+        // Mettre à jour les données de tireurs si le renderer fournit des données plus récentes
+        if (fencerA) sm.fencerA = fencerA;
+        if (fencerB) sm.fencerB = fencerB;
+        if (sm.poolId) {
+          // Match de poule : conserver poolId, piste et arbitre de sa série (ADR-0074 §5, §8)
+          matchToMove = {
+            id: sm.id,
+            poolId: sm.poolId,
+            ...(sm.strip ? { strip: sm.strip } : {}),
+            ...(sm.refereeId ? { refereeId: sm.refereeId } : {}),
+            fencerA: fencerA ?? sm.fencerA!,
+            fencerB: fencerB ?? sm.fencerB!,
+            scoreA: 0,
+            scoreB: 0,
+            status: 'not_started',
+            startTime: null,
+            endTime: null,
+          };
+        } else {
+          matchToMove = {
+            id: sm.id,
+            fencerA: fencerA ?? sm.fencerA!,
+            fencerB: fencerB ?? sm.fencerB!,
+            scoreA: 0,
+            scoreB: 0,
+            status: 'not_started',
+            startTime: null,
+            endTime: null,
+            isTableau: true,
+          };
+        }
+      } else if (fencerA && fencerB) {
+        // Match DE non encore en session (ex: session de poule toujours active) → créer depuis les données passées
         matchToMove = {
-          id: sm.id,
-          poolId: sm.poolId,
-          fencerA: fencerA ?? sm.fencerA!,
-          fencerB: fencerB ?? sm.fencerB!,
-          scoreA: 0,
-          scoreB: 0,
-          status: 'not_started',
-          startTime: null,
-          endTime: null,
-        };
-      } else {
-        matchToMove = {
-          id: sm.id,
-          fencerA: fencerA ?? sm.fencerA!,
-          fencerB: fencerB ?? sm.fencerB!,
+          id: matchId,
+          fencerA,
+          fencerB,
           scoreA: 0,
           scoreB: 0,
           status: 'not_started',
@@ -356,57 +401,44 @@ export function updateMatchArena(
           endTime: null,
           isTableau: true,
         };
+        ctx.sessionMatches.push({
+          id: matchId,
+          fencerA,
+          fencerB,
+          isTableau: true,
+          status: 'not_started',
+        });
+        logger.info(
+          LogCategory.NETWORK,
+          `[RemoteScoreServer] Match DE ${matchId} ajouté à sessionMatches depuis updateMatchArena`
+        );
       }
-    } else if (fencerA && fencerB) {
-      // Match DE non encore en session (ex: session de poule toujours active) → créer depuis les données passées
-      matchToMove = {
-        id: matchId,
-        fencerA,
-        fencerB,
-        scoreA: 0,
-        scoreB: 0,
-        status: 'not_started',
-        startTime: null,
-        endTime: null,
-        isTableau: true,
-      };
-      ctx.sessionMatches.push({
-        id: matchId,
-        fencerA,
-        fencerB,
-        isTableau: true,
-        status: 'not_started',
-      });
-      logger.info(
-        LogCategory.NETWORK,
-        `[RemoteScoreServer] Match DE ${matchId} ajouté à sessionMatches depuis updateMatchArena`
-      );
     }
+
+    if (!matchToMove || !toArena) return;
+    if (!matchToMove.fencerA || !matchToMove.fencerB) return;
+
+    // 2. Ajouter à la nouvelle arène
+    const toArenaId = `arena${toArena}`;
+    const toArenaObj = ctx.arenas.get(toArenaId);
+    if (!toArenaObj) return;
+
+    if (!toArenaObj.currentMatch) {
+      // Arène libre → le match devient le currentMatch visible immédiatement
+      ctx.assignMatchToArena(toArenaId, matchToMove);
+    } else {
+      // Arène occupée : un match réassigné manuellement passe en tête de file ;
+      // les suivants se rajoutent par le haut (#1037)
+      const toQueue = ctx.arenaMatchQueue.get(toArenaId) || [];
+      ctx.arenaMatchQueue.set(toArenaId, [matchToMove, ...toQueue]);
+      ctx.updateArena(toArenaId, { status: toArenaObj.status });
+    }
+
+    logger.info(
+      LogCategory.NETWORK,
+      `[RemoteScoreServer] Match ${matchId} assigné à arena${toArena}`
+    );
   }
-
-  if (!matchToMove || !toArena) return;
-  if (!matchToMove.fencerA || !matchToMove.fencerB) return;
-
-  // 2. Ajouter à la nouvelle arène
-  const toArenaId = `arena${toArena}`;
-  const toArenaObj = ctx.arenas.get(toArenaId);
-  if (!toArenaObj) return;
-
-  if (!toArenaObj.currentMatch) {
-    // Arène libre → le match devient le currentMatch visible immédiatement
-    ctx.assignMatchToArena(toArenaId, matchToMove);
-  } else {
-    // Arène occupée : un match réassigné manuellement passe en tête de file ;
-    // les suivants se rajoutent par le haut (#1037)
-    const toQueue = ctx.arenaMatchQueue.get(toArenaId) || [];
-    ctx.arenaMatchQueue.set(toArenaId, [matchToMove, ...toQueue]);
-    ctx.updateArena(toArenaId, { status: toArenaObj.status });
-  }
-
-  logger.info(
-    LogCategory.NETWORK,
-    `[RemoteScoreServer] Match ${matchId} assigné à arena${toArena}`
-  );
 }
 
 /**
@@ -423,7 +455,9 @@ export function assignPools(
     strip?: number | null;
     fencers?: Fencer[];
     matches: RendererMatch[];
-  }>
+  }>,
+  /** Arènes manquantes créées pour les pistes d'une poule dédoublée (ADR-0074 §8) */
+  setup?: ArenaSetupContext
 ): void {
   if (!ctx.session) return;
   const poolKey = (m: SessionMatch) => m.poolId || m.pool?.id || `pool-${m.poolNumber || m.number}`;
@@ -444,7 +478,20 @@ export function assignPools(
   const sorted = [...poolsData].sort((a, b) => (a.poolNumber ?? 0) - (b.poolNumber ?? 0));
   const target = new Map<string, string>();
   const used = new Set<number>();
+  // Poule dédoublée (ADR-0074 §8) : une arène par série (pistes des matchs), créée au besoin
+  const splitTargets = new Map<string, string[]>();
   for (const p of sorted) {
+    if (!isSplitSessionPool(ctx, p.poolId)) continue;
+    const ids = splitPoolArenaIds(ctx, p.poolId).filter(
+      id => ctx.arenas.has(id) || (!!setup && hostStrip(setup, Number(id.replace(/^arena/, ''))))
+    );
+    splitTargets.set(p.poolId, ids);
+    for (const id of ids) used.add(Number(id.replace(/^arena/, '')));
+  }
+  const isTarget = (poolId: string, arenaId: string): boolean =>
+    splitTargets.get(poolId)?.includes(arenaId) ?? target.get(poolId) === arenaId;
+  for (const p of sorted) {
+    if (splitTargets.has(p.poolId)) continue;
     // Poule déplacée vers une piste libérée d'une journée (#1878) : sa piste prime
     const forced = forcedPoolArena(ctx, p.poolId);
     if (forced && ctx.arenas.has(forced)) {
@@ -459,7 +506,7 @@ export function assignPools(
     }
   }
   for (const p of sorted) {
-    if (target.has(p.poolId)) continue;
+    if (target.has(p.poolId) || splitTargets.has(p.poolId)) continue;
     // Dans l'intervalle de l'épreuve seulement : sinon la poule attend une piste (#1878)
     const free = nextFreeStrip(ctx.stripPlan, used, ctx.arenaCount);
     if (free === null) break;
@@ -474,7 +521,7 @@ export function assignPools(
       m =>
         !m.poolId ||
         ctx.isGuestMatch(arenaId, m) ||
-        (poolIds.has(m.poolId) && target.get(m.poolId) === arenaId)
+        (poolIds.has(m.poolId) && isTarget(m.poolId, arenaId))
     );
     if (keptQueue.length !== queue.length) ctx.arenaMatchQueue.set(arenaId, keptQueue);
 
@@ -482,10 +529,10 @@ export function assignPools(
     const currentPool = current ? ctx.arenaHomePoolId(arena) : arena.activePoolId;
     if (!currentPool) continue;
     // Sous-piste (#1118, #2300) : poule de sa piste
-    if (poolIds.has(currentPool) && target.get(currentPool) === slots.baseArenaId(arenaId))
-      continue;
+    if (poolIds.has(currentPool) && isTarget(currentPool, slots.baseArenaId(arenaId))) continue;
     if (current?.status === 'in_progress') continue; // jamais interrompre un match en cours
     arena.activePoolId = undefined;
+    if (arena.waiting) arena.waiting = false;
     if (current) {
       const next = keptQueue[0];
       if (next) {
@@ -501,7 +548,9 @@ export function assignPools(
   }
 
   // 4. Charger chaque poule sur sa piste (ou en file si la piste est occupée)
+  loadSplitPools(ctx, splitTargets);
   for (const p of sorted) {
+    if (splitTargets.has(p.poolId)) continue;
     const arenaId = target.get(p.poolId);
     const arena = arenaId ? ctx.arenas.get(arenaId) : undefined;
     if (!arenaId || !arena) continue;
@@ -736,6 +785,7 @@ export const ARENA_QUEUE_CONTEXT_KEYS = {
     'loadNextMatch',
     'persistArenaState',
     'resolveDeMatchReferee',
+    'resolvePoolReferee',
     'resolveReferee',
     'updateArena',
   ],

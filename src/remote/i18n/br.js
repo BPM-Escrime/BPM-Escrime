@@ -350,6 +350,8 @@
   'pool.to_play': "Da c'hoari",
   'pool.done': 'Echuet',
   'pool.no_matches': 'Emgann ebet er poull-mañ.',
+  'pool.strips': 'Tachennoù',
+  'pool.match_strip': 'T{{n}}',
   'pool.network_error': 'Fazi rouedad.',
   /* kiosk */
   'kiosk.pools': 'Poulloù',

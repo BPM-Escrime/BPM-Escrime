@@ -293,6 +293,16 @@
         text-align: center;
       }
 
+      .match-strip {
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: var(--pool-text);
+        background: var(--pool-border);
+        border-radius: 4px;
+        padding: 0 0.35rem;
+        white-space: nowrap;
+      }
+
       .match-fencers {
         flex: 1;
         display: flex;
@@ -658,6 +668,15 @@
           `<div class="status-message">${escHtml(msg)}</div>`;
       }
 
+      // Poule dédoublée : la feuille montre la piste de chaque match
+      let splitPool = false;
+
+      // Libellé court des pistes : « 4-5 » si consécutives, « 4, 6 » sinon
+      function stripsLabel(strips) {
+        const consecutive = strips.every((s, i) => i === 0 || s === strips[i - 1] + 1);
+        return consecutive ? `${strips[0]}-${strips[strips.length - 1]}` : strips.join(', ');
+      }
+
       // ── Rendu principal ──
       function renderAll(data) {
         const isComplete = !!data.isComplete;
@@ -668,8 +687,13 @@
           finBanner.classList.remove('visible');
         }
 
+        // Poule dédoublée (docs/adr/0074 §8) : « Poule 1 — Pistes 4-5 » ; sinon la piste de l'arène
+        splitPool = Array.isArray(data.strips) && data.strips.length > 1;
+        const stripsText = splitPool
+          ? `${window.T('pool.strips')} ${stripsLabel(data.strips)}`
+          : `${window.getArenaLabel()} ${arenaNumber}`;
         document.getElementById('pool-title').textContent =
-          `${data.poolName || window.T('pool.default_name')} — ${window.getArenaLabel()} ${arenaNumber}`;
+          `${data.poolName || window.T('pool.default_name')} — ${stripsText}`;
 
         const done = data.matches.filter(m => m.status === 'finished').length;
         const total = data.matches.length;
@@ -846,6 +870,13 @@
         num.className = 'match-num';
         num.textContent = '#' + idx;
         item.appendChild(num);
+
+        if (splitPool && typeof match.strip === 'number') {
+          const strip = document.createElement('div');
+          strip.className = 'match-strip';
+          strip.textContent = window.T('pool.match_strip', { n: match.strip });
+          item.appendChild(strip);
+        }
 
         const fencersDiv = document.createElement('div');
         fencersDiv.className = 'match-fencers';

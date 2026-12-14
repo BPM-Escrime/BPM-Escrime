@@ -12,6 +12,7 @@ import { canHostStrip, hostStrip, type ArenaSetupContext } from './arenaSetup';
 import type { RemoteScoreServer } from '../remoteScoreServer';
 import type { DayStripServer } from './dayStripBoard';
 import { isMatchTouched } from '../../shared/domain/dayTimeline/dayTimeline';
+import { loadSplitPools, splitPoolStrips } from './splitPoolArenas';
 
 /** Travail d'une épreuve qui attend une piste. */
 export type WaitingWork =
@@ -21,6 +22,8 @@ export type WaitingWork =
       poolNumber: number | null;
       /** Piste où la poule attend en file ; null = aucune piste */
       fromArena: number | null;
+      /** Poule dédoublée : nombre de pistes, déplacées ensemble (docs/adr/0074 §8) */
+      strips?: number;
     }
   | {
       kind: 'match';
@@ -80,6 +83,7 @@ export function listWaitingWork(ctx: ArenaQueueContext): WaitingWork[] {
           poolId: m.poolId,
           poolNumber: sm?.poolNumber ?? null,
           fromArena: arenaNumber(arenaId),
+          ...splitCount(ctx, m.poolId),
         });
       } else {
         out.push({
@@ -103,9 +107,48 @@ export function listWaitingWork(ctx: ArenaQueueContext): WaitingWork[] {
     if (seenPools.has(poolId) || homed.has(poolId)) continue;
     const queued = [...ctx.arenaMatchQueue.values()].some(q => q.some(m => m.poolId === poolId));
     if (queued || pendingPoolMatches(ctx, poolId).length === 0) continue;
-    out.push({ kind: 'pool', poolId, poolNumber: sm.poolNumber ?? null, fromArena: null });
+    out.push({
+      kind: 'pool',
+      poolId,
+      poolNumber: sm.poolNumber ?? null,
+      fromArena: null,
+      ...splitCount(ctx, poolId),
+    });
   }
   return out;
+}
+
+const splitCount = (ctx: ArenaQueueContext, poolId: string): { strips?: number } => {
+  const n = splitPoolStrips(ctx, poolId).length;
+  return n > 1 ? { strips: n } : {};
+};
+
+/**
+ * Déplace une poule dédoublée sur `arenaIds`, une arène par série dans l'ordre de ses pistes
+ * (docs/adr/0074 §8) : ses matchs restants y sont attachés, ses files ailleurs oubliées.
+ */
+export function moveSplitPoolToArenas(
+  ctx: ArenaQueueContext,
+  poolId: string,
+  arenaIds: string[]
+): boolean {
+  const strips = splitPoolStrips(ctx, poolId);
+  const matches = pendingPoolMatches(ctx, poolId);
+  if (strips.length !== arenaIds.length || matches.length === 0) return false;
+  if (arenaIds.some(id => !ctx.arenas.has(id))) return false;
+  for (const m of matches) {
+    const i = m.strip !== undefined ? strips.indexOf(m.strip) : -1;
+    if (i >= 0) ctx.poolMatchArenaOverrides.set(m.id, arenaIds[i]);
+  }
+  for (const [id, queue] of ctx.arenaMatchQueue) {
+    const kept = queue.filter(m => m.poolId !== poolId);
+    if (kept.length === queue.length) continue;
+    ctx.arenaMatchQueue.set(id, kept);
+    ctx.persistArenaState(id);
+  }
+  loadSplitPools(ctx, new Map([[poolId, arenaIds]]));
+  for (const id of arenaIds) ctx.persistArenaState(id);
+  return true;
 }
 
 /**
@@ -160,8 +203,16 @@ export function moveWorkToStrip(
   setup: ArenaSetupContext,
   ctx: ArenaQueueContext,
   work: WaitingWork,
-  n: number
+  n: number | number[]
 ): boolean {
+  if (Array.isArray(n)) {
+    if (work.kind !== 'pool' || !n.every(s => hostStrip(setup, s))) return false;
+    return moveSplitPoolToArenas(
+      ctx,
+      work.poolId,
+      n.map(s => `arena${s}`)
+    );
+  }
   if (!hostStrip(setup, n)) return false;
   if (work.kind === 'pool') return movePoolToArena(ctx, work.poolId, `arena${n}`);
   updateMatchArena(ctx, work.matchId, work.fromArena, n);

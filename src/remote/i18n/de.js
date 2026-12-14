@@ -354,6 +354,8 @@
   'pool.to_play': 'Ausstehend',
   'pool.done': 'Beendet',
   'pool.no_matches': 'Keine Gefechte in dieser Poule.',
+  'pool.strips': 'Bahnen',
+  'pool.match_strip': 'B{{n}}',
   'pool.network_error': 'Netzwerkfehler.',
   /* kiosk */
   'kiosk.pools': 'Poules',

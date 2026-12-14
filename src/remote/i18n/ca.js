@@ -351,6 +351,8 @@
   'pool.to_play': 'Per disputar',
   'pool.done': 'Acabats',
   'pool.no_matches': 'Cap combat en aquesta poule.',
+  'pool.strips': 'Pistes',
+  'pool.match_strip': 'P{{n}}',
   'pool.network_error': 'Error de xarxa.',
   /* kiosk */
   'kiosk.pools': 'Poules',

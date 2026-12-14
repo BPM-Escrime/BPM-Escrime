@@ -105,6 +105,11 @@ export interface Arena {
   cyrano?: ArenaCyranoLink | null;
   /** Minute de repos sur l'appareil (état P, #1829) */
   resting?: boolean;
+  /**
+   * Poule dédoublée (docs/adr/0074 §8) : la série attend qu'un tireur sorte de piste ; l'arène
+   * n'est ni libre ni au bout de sa poule (`activePoolId` = la poule)
+   */
+  waiting?: boolean;
 }
 
 export type DisplayTheme = 'dark' | 'light' | 'neon' | 'unicorn' | 'custom';
@@ -155,6 +160,8 @@ export interface ArenaMatch {
    */
   clockSeconds?: number;
   referee?: { id: string; name: string }; // Arbitre assigné au match
+  /** Piste du match d'une poule dédoublée (docs/adr/0074 §8) : arène de sa série */
+  strip?: number;
   /**
    * Fin validée sur l'appareil de piste (Cyrano, #1720) : présent si le match a été clos par
    * l'appareil ; `winner` force le vainqueur (égalité avec priorité, abandon, exclusion).

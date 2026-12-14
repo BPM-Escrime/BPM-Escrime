@@ -10,7 +10,7 @@ import type { ArenaMatch } from '../../shared/types/remote';
 
 function fakeEvent(competitionId: string, busy: number[], waiting: WaitingWork[]) {
   const occupied = new Set(busy);
-  const moves: { work: WaitingWork; strip: number }[] = [];
+  const moves: { work: WaitingWork; strip: number | number[] }[] = [];
   let queue = [...waiting];
   const event: DayEvent = {
     competitionId,
@@ -23,7 +23,7 @@ function fakeEvent(competitionId: string, busy: number[], waiting: WaitingWork[]
       getArenas: () => [],
       moveWorkToArena: (work, strip) => {
         moves.push({ work, strip });
-        occupied.add(strip);
+        for (const s of Array.isArray(strip) ? strip : [strip]) occupied.add(s);
         queue = queue.filter(w => w !== work);
         return true;
       },
@@ -107,5 +107,33 @@ describe('dayStripBoard — pistes libérées d’une journée (#1878)', () => {
     const board = buildStripBoard(2, {}, true, [e.event], coords);
     expect(board).toMatchObject({ live: false, autoAssign: true });
     expect(board.strips.every(s => s.candidates.length === 0 && !s.competitionId)).toBe(true);
+  });
+});
+
+describe('dayStripBoard — poule dédoublée déplacée en entier (docs/adr/0074 §8)', () => {
+  const split = (id: string): WaitingWork => ({ ...pool(id, 1, null), strips: 2 }) as WaitingWork;
+
+  it('la piste choisie et la suivante si elle est libre', () => {
+    const ev = fakeEvent('fleuret', [], [split('p1')]);
+    expect(assignStrip(2, 'fleuret|pool:p1', undefined, [ev.event], coords, 4)).toBe(true);
+    expect(ev.moves[0].strip).toEqual([2, 3]);
+  });
+
+  it('suivante prise : pistes consécutives avec la précédente', () => {
+    const ev = fakeEvent('fleuret', [3], [split('p1')]);
+    expect(assignStrip(2, 'fleuret|pool:p1', undefined, [ev.event], coords, 4)).toBe(true);
+    expect(ev.moves[0].strip).toEqual([2, 1]);
+  });
+
+  it('pas assez de pistes libres : refus, rien ne bouge', () => {
+    const ev = fakeEvent('fleuret', [1, 2, 3], [split('p1')]);
+    expect(assignStrip(4, 'fleuret|pool:p1', undefined, [ev.event], coords, 4)).toBe(false);
+    expect(ev.moves).toEqual([]);
+  });
+
+  it('affectation automatique : la poule prend deux pistes', () => {
+    const ev = fakeEvent('fleuret', [1], [split('p1')]);
+    autoAssignStrips(4, {}, [ev.event], coords);
+    expect(ev.moves[0].strip).toEqual([2, 3]);
   });
 });

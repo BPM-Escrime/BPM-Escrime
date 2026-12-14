@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ArenaMatch } from '../../shared/types/remote';
 import type { Fencer } from '../../shared/types';
-import { buildPisteRecord } from './pisteRecord';
+import { buildPisteRecord, pisteSlotId } from './pisteRecord';
 
 const f = (id: string) => ({ id, lastName: id, firstName: 'P' }) as Fencer;
 const match = {
@@ -36,5 +36,30 @@ describe('buildPisteRecord : code court (#2476)', () => {
       options,
     });
     expect(rec.label).toBe('Tableau de 8');
+  });
+});
+
+describe('buildPisteRecord : poule dédoublée (docs/adr/0074 §8)', () => {
+  const poolBout = { ...match, isTableau: false, poolId: 'p1', round: undefined } as ArenaMatch;
+  const record = (strip?: number) =>
+    buildPisteRecord({
+      slot: {
+        poolId: 'p1',
+        ...(strip !== undefined ? { strip } : {}),
+        participants: [f('a'), f('b')],
+        bouts: [{ match: poolBout, result: null }],
+      } as never,
+      competitionId: 'c1',
+      arenaId: 'arena4',
+      options,
+    });
+
+  it('un créneau par série : `pool:<poule>:<piste>`', () => {
+    expect(record(4).slotId).toBe(pisteSlotId('c1', 'pool:p1:4'));
+    expect(record(5).slotId).not.toBe(record(4).slotId);
+  });
+
+  it('poule ordinaire : créneau inchangé', () => {
+    expect(record().slotId).toBe(pisteSlotId('c1', 'pool:p1'));
   });
 });

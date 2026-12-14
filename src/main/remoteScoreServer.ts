@@ -976,7 +976,7 @@ export class RemoteScoreServer {
     // Vagues des rapières (#1118), piste partagée en sous-pistes (#2300) : poule de la piste
     const shared = slots.siblingArenas(this.arenas, arena.id).length > 0;
     if (!cur?.poolId && (this.activeWaveMatchIds !== null || shared)) return this.wavePoolId(arena);
-    if (!cur?.poolId) return undefined;
+    if (!cur?.poolId) return arena.waiting ? arena.activePoolId : undefined; // en attente, ADR-0074 §8
     if (arena.activePoolId && this.poolMatchArenaOverrides.has(cur.id)) return arena.activePoolId;
     return cur.poolId;
   }
@@ -1080,8 +1080,8 @@ export class RemoteScoreServer {
     return resolveReferee(this.refereeResolverCtx, refereeId);
   }
 
-  private resolvePoolReferee(poolId?: string | null): ReturnType<typeof resolveReferee> {
-    return resolvePoolReferee(this.refereeResolverCtx, poolId);
+  private resolvePoolReferee(...args: Tail<Parameters<typeof resolvePoolReferee>>) {
+    return resolvePoolReferee(this.refereeResolverCtx, ...args);
   }
 
   private resolveTableauMatchReferees(matchId?: string | null): ReturnType<typeof resolveReferee> {
@@ -1392,8 +1392,8 @@ export class RemoteScoreServer {
    * en préparation. Un match en cours n'est jamais retiré ; une poule envoyée sur
    * une piste déjà occupée par une autre poule est mise en file (pas de remplacement).
    */
-  public assignPools(...args: Tail<Parameters<typeof assignPools>>): void {
-    return assignPools(this.arenaQueueCtx, ...args);
+  public assignPools(pools: Parameters<typeof assignPools>[1]): void {
+    return assignPools(this.arenaQueueCtx, pools, this.arenaSetupCtx);
   }
 
   public refreshDeMatches(...args: Tail<Parameters<typeof refreshDeMatches>>): void {

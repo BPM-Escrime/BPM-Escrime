@@ -349,6 +349,8 @@
   'pool.to_play': 'Da disputare',
   'pool.done': 'Terminati',
   'pool.no_matches': 'Nessun incontro in questo girone.',
+  'pool.strips': 'Pedane',
+  'pool.match_strip': 'P{{n}}',
   'pool.network_error': 'Errore di rete.',
   'kiosk.pools': 'Gironi',
   'kiosk.ranking': 'Classifica',

@@ -234,6 +234,24 @@ export const poolStripsOf = (pool: {
 }): number[] =>
   pool.strips && pool.strips.length > 1 ? [...pool.strips] : pool.strip ? [pool.strip] : [];
 
+/**
+ * Pistes d'une poule déduites de ses matchs (serveur distant, qui ne reçoit pas `Pool.strips`,
+ * docs/adr/0074 §8) : pistes distinctes, dans l'ordre des numéros de match croissants (ordre de
+ * première apparition). Moins de 2 pistes distinctes : [] (poule ordinaire).
+ */
+export function stripsFromMatches(
+  matches: ReadonlyArray<{ strip?: number | null; number?: number | null }>
+): number[] {
+  const strips: number[] = [];
+  const byNumber = [...matches].sort((a, b) => (a.number ?? 0) - (b.number ?? 0));
+  for (const m of byNumber) {
+    if (typeof m.strip === 'number' && m.strip > 0 && !strips.includes(m.strip)) {
+      strips.push(m.strip);
+    }
+  }
+  return strips.length > 1 ? strips : [];
+}
+
 /** N pistes consécutives à partir de `first` */
 export const consecutiveStrips = (first: number, n: number): number[] =>
   Array.from({ length: Math.max(0, n) }, (_, j) => first + j);

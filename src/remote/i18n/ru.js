@@ -351,6 +351,8 @@
   'pool.to_play': 'Предстоит',
   'pool.done': 'Завершён',
   'pool.no_matches': 'В этом пуле нет боёв.',
+  'pool.strips': 'Дорожки',
+  'pool.match_strip': 'Д{{n}}',
   'pool.network_error': 'Ошибка сети.',
   /* kiosk */
   'kiosk.pools': 'Пулы',

@@ -62,12 +62,13 @@ export function assignMatchToArena(
     const defaultRef =
       ctx.resolveTableauMatchReferees(match.poolId ? null : match.id) ??
       ctx.resolveReferee((match as { refereeId?: string | null }).refereeId) ??
-      ctx.resolvePoolReferee(match.poolId);
+      ctx.resolvePoolReferee(match.poolId, match.strip);
     if (defaultRef) match = { ...match, referee: defaultRef };
   }
 
   arena.currentMatch = match;
   arena.status = 'ready';
+  if (arena.waiting) arena.waiting = false; // poule dédoublée : l'arène n'attend plus (ADR-0074 §8)
   if (match.poolId && !ctx.isGuestMatch(arenaId, match)) arena.activePoolId = match.poolId;
 
   ctx.updateArena(arenaId, {
