@@ -69,6 +69,8 @@ describe('competitionLevel : Domaine, puis Niveau, puis titre', () => {
     expect(levelFromTitle('Circuit national cadets')).toEqual(['N']);
     expect(levelFromTitle('Championnats de France M20')).toEqual(['N']);
     expect(levelFromTitle('Coupe du monde de Paris')).toEqual(['I']);
+    expect(levelFromTitle('Championnats du monde juniors')).toEqual(['I']);
+    expect(levelFromTitle('Championnat du monde vétérans')).toEqual(['I']);
     expect(levelFromTitle("Championnat d'Europe U23")).toEqual(['I']);
     expect(levelFromTitle('Tournoi international de Nantes')).toEqual(['I']);
     expect(levelFromTitle('Interdépartemental 44-85')).toEqual(['R', 'L', 'C']);
@@ -134,6 +136,39 @@ describe('suggestTemplates : modèle d’un autre niveau déclassé', () => {
     expect(fie.length).toBeGreaterThan(0);
     const lastNotContrary = lastIndex(list, s => !domainContrary(s.template, ['N']));
     expect(Math.min(...fie)).toBeGreaterThan(lastNotContrary);
+  });
+
+  it('modèle déclassé : gardé avec son score et ses raisons', () => {
+    const titans = contextOf(TITANS_S01);
+    const unknown = contextOf(
+      TITANS_S01.replace(' Niveau="L"', '').replace(/TitreLong="[^"]*"/, '')
+    );
+    const before = new Map(suggestTemplates(all, unknown).map(s => [s.template.id, s]));
+    const demoted = suggestTemplates(all, titans).filter(s =>
+      domainContrary(s.template, ['R', 'L', 'C'])
+    );
+    expect(demoted.length).toBeGreaterThan(0);
+    expect(demoted.some(s => s.score > 0 && s.reasons.length > 0)).toBe(true);
+    for (const s of demoted) {
+      expect(s.score).toBe(before.get(s.template.id)?.score);
+      expect(s.reasons).toEqual(before.get(s.template.id)?.reasons);
+    }
+  });
+
+  it('épreuve I : les modèles FFE (N) passent après les modèles non contraires', () => {
+    const ctx: SuggestionContext = {
+      weapon: Weapon.FOIL,
+      category: Category.U17,
+      isTeamEvent: false,
+      gender: 'M' as SuggestionContext['gender'],
+      federal: { domain: 'I' },
+    };
+    const list = suggestTemplates(all, ctx);
+    const ffe = list.map((s, i) => (s.template.id.startsWith('ffe-') ? i : -1)).filter(i => i >= 0);
+    expect(ffe.length).toBeGreaterThan(0);
+    const lastNotContrary = lastIndex(list, s => !domainContrary(s.template, ['I']));
+    expect(Math.min(...ffe)).toBeGreaterThan(lastNotContrary);
+    expect(list[0].template.id.startsWith('ffe-')).toBe(false);
   });
 
   it('épreuve N avec un modèle FFE : celui-ci garde la tête et le point de domaine', () => {

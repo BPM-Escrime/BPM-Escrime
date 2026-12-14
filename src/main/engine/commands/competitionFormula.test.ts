@@ -194,6 +194,19 @@ d('modèles de formule (docs/adr/0033)', () => {
     expect(r.standardId).toBe('bpm/F/U17/ind/standard');
   });
 
+  it('liste avec « federal.level » (Niveau GREG, sans Domaine) : standard en tête, modèles FFE déclassés (docs/adr/0047, #2677)', async () => {
+    const r = await op('listFormulaTemplates', {
+      weapon: 'F',
+      category: 'U17',
+      isTeamEvent: false,
+      federal: { championship: 'FFE', level: 'L', gender: 'M', type: 'I' },
+    });
+    expect(r.templates[0].id).toBe('bpm/F/U17/ind/standard');
+    expect(r.standardId).toBe('bpm/F/U17/ind/standard');
+    const ids = r.templates.map((t: { id: string }) => t.id);
+    expect(ids.some((id: string) => id.startsWith('ffe-'))).toBe(true);
+  });
+
   it('en-tête fédéral hors schéma refusé à l’entrée', async () => {
     await expect(
       op('listFormulaTemplates', { weapon: 'F', federal: { inconnu: 'x' } })
