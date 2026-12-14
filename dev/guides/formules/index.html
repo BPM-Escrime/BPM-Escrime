@@ -4545,6 +4545,12 @@
 <h2 id="le-relevé-de-cohérence-et-la-simulation">Le relevé de cohérence et la simulation<a class="headerlink" href="#le-relevé-de-cohérence-et-la-simulation" title="Permanent link">&para;</a></h2>
 <p><strong>Relevé de cohérence.</strong> Pour toutes les armes sauf « Autre », l'éditeur compare les touches de chaque phase à un référentiel par arme et catégorie. Un écart est signalé avec la valeur attendue, et <strong>Appliquer</strong> la met en place. Le relevé ne bloque jamais l'enregistrement.</p>
 <p><strong>Simulation.</strong> À droite de l'éditeur, saisissez un nombre de <strong>tireurs simulés</strong>. L'aperçu montre, phase par phase, les poules, les matchs, les qualifiés, la durée estimée et les avertissements.</p>
+<ul>
+<li>À la création d'une épreuve depuis un fichier de l'extranet (XML, XML d'un zip ou <code>.fff</code>), le nombre de tireurs simulés est celui du fichier.</li>
+<li>Les entrées directes comptent seulement les tireurs présents : avec 32 tireurs, « les 34 premiers de la qualificative » en donnent 32. Ces tireurs ne sont jamais éliminés par la coupe du tour qu'ils quittent.</li>
+<li>Une phase où il ne reste aucun tireur, parce que tous entrent directement plus loin, s'affiche « non jouée ».</li>
+<li>Un tour de poules après le premier qui ne se répartit pas en poules de la taille prévue (par exemple 32 tireurs en poules de 7) est signalé « tour impossible à tirer ». L'aperçu montre alors des poules approchées, sans dépasser la taille maximale.</li>
+</ul>
 <h2 id="rangs-classements-et-numéros-de-série-ffe-fie">Rangs, classements et numéros de série (FFE, FIE)<a class="headerlink" href="#rangs-classements-et-numéros-de-série-ffe-fie" title="Permanent link">&para;</a></h2>
 <p>Cette section garde la règle et ses sources : d'où vient le champ de rang d'un tireur, ce qu'en font les règlements, ce qu'en fait BPM.</p>
 <h3 id="le-numéro-de-série-ffe">Le numéro de série FFE<a class="headerlink" href="#le-numéro-de-série-ffe" title="Permanent link">&para;</a></h3>

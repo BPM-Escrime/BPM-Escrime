@@ -3050,9 +3050,9 @@
 
 <h1 id="adr-0041--contrôles-de-structure-de-la-formule-s1-à-s6-en-direct-mode-expert-de-léditeur">ADR-0041 — Contrôles de structure de la formule (S1 à S6) en direct, mode expert de l'éditeur<a class="headerlink" href="#adr-0041--contrôles-de-structure-de-la-formule-s1-à-s6-en-direct-mode-expert-de-léditeur" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (validée par le mainteneur le 2026-11-26) ; amendée le 2026-11-27 (S6 : qualification menant à une phase commencée verrouillée, validé par le mainteneur) ; amendée le 2026-11-27 (S6 : qualification sortant d'un tour de poules clos verrouillée, validé par le mainteneur) ; amendée le 2026-11-27 (S6 : mode d'un tableau tiré verrouillé, verrou aussi par les réglages plats, validé par le mainteneur) ; amendée le 2026-11-28 (S6 : avancement d'une épreuve par équipes lu dans les rencontres d'équipe, validé par le mainteneur) ; amendée le 2026-11-28 (S6 : mode de tirage d'un tableau tiré verrouillé, ADR-0045 ; validé par le mainteneur) ; amendée le 2026-11-28 (S6 : borne <code>placesUpTo</code> d'un tableau tiré verrouillée, ADR-0046 ; validé par le mainteneur) ; amendée le 2026-11-29 (S2, S3 et S4 avec les entrées directes et l'effectif cible, ADR-0048 ; validé par le mainteneur) ; amendée le 2026-11-29 (S2 réécrit avec le tableau qui suit un tableau arrêté ; validé par le mainteneur) ; amendée le 2026-11-29 (S6 : <code>entries</code> et <code>target</code> d'une phase commencée verrouillés, ADR-0048 ; validé par le mainteneur) ; amendée le 2026-12-12 (S6 : classement de clôture <code>ranking</code> d'un tour de poules clos verrouillé ; mode expert : classement par cumul des tours, <a href="../0036-formule-v2-arbre-par-phase/">ADR-0036</a>, #2735 ; validé par le mainteneur) ; amendée le 2026-12-12 (S6 : <code>stripsPerPool</code> d'un tour de poules tiré verrouillé, ADR-0074 §1 ; validé par le mainteneur avant le code de #2714)</li>
+<li><strong>Statut</strong> : Acceptée (validée par le mainteneur le 2026-11-26) ; amendée le 2026-11-27 (S6 : qualification menant à une phase commencée verrouillée, validé par le mainteneur) ; amendée le 2026-11-27 (S6 : qualification sortant d'un tour de poules clos verrouillée, validé par le mainteneur) ; amendée le 2026-11-27 (S6 : mode d'un tableau tiré verrouillé, verrou aussi par les réglages plats, validé par le mainteneur) ; amendée le 2026-11-28 (S6 : avancement d'une épreuve par équipes lu dans les rencontres d'équipe, validé par le mainteneur) ; amendée le 2026-11-28 (S6 : mode de tirage d'un tableau tiré verrouillé, ADR-0045 ; validé par le mainteneur) ; amendée le 2026-11-28 (S6 : borne <code>placesUpTo</code> d'un tableau tiré verrouillée, ADR-0046 ; validé par le mainteneur) ; amendée le 2026-11-29 (S2, S3 et S4 avec les entrées directes et l'effectif cible, ADR-0048 ; validé par le mainteneur) ; amendée le 2026-11-29 (S2 réécrit avec le tableau qui suit un tableau arrêté ; validé par le mainteneur) ; amendée le 2026-11-29 (S6 : <code>entries</code> et <code>target</code> d'une phase commencée verrouillés, ADR-0048 ; validé par le mainteneur) ; amendée le 2026-12-12 (S6 : classement de clôture <code>ranking</code> d'un tour de poules clos verrouillé ; mode expert : classement par cumul des tours, <a href="../0036-formule-v2-arbre-par-phase/">ADR-0036</a>, #2735 ; validé par le mainteneur) ; amendée le 2026-12-12 (S6 : <code>stripsPerPool</code> d'un tour de poules tiré verrouillé, ADR-0074 §1 ; validé par le mainteneur avant le code de #2714) ; amendée le 2026-12-14 (avertissement de la simulation : tour de poules impossible à répartir, poules approchées ; #2677 ; validé par le mainteneur le 2026-12-14)</li>
 <li><strong>Date</strong> : 2026-11-26</li>
-<li><strong>Tickets</strong> : #2013 (étape F, lot F2 ; questions Q17, S1 à S6), #1948, #2735 (classement par cumul des tours) ; précise <a href="../0036-formule-v2-arbre-par-phase/">ADR-0036</a> (grammaire de la frise), <a href="../0032-formule-interface-unique-apercu/">ADR-0032</a> (éditeur unique, aperçu), <a href="../0012-formule-domaine/">ADR-0012</a> (validation)</li>
+<li><strong>Tickets</strong> : #2013 (étape F, lot F2 ; questions Q17, S1 à S6), #1948, #2735 (classement par cumul des tours), #2677 (tour de poules impossible dans la simulation) ; précise <a href="../0036-formule-v2-arbre-par-phase/">ADR-0036</a> (grammaire de la frise), <a href="../0032-formule-interface-unique-apercu/">ADR-0032</a> (éditeur unique, aperçu), <a href="../0012-formule-domaine/">ADR-0012</a> (validation)</li>
 </ul>
 <h2 id="contexte">Contexte<a class="headerlink" href="#contexte" title="Permanent link">&para;</a></h2>
 <ul>
@@ -3122,7 +3122,21 @@
     « « toutes les places », mode de tirage » ; la borne des places tirées est un mode du tableau.)</em></li>
 <li><strong>Avertissements</strong>, non bloquants, rendus par la simulation (<code>simulateFormula</code>) et affichés
   dans l'aperçu : plus de la moitié d'exempts au premier tour du tableau, poules de moins de 4,
-  moins de 4 qualifiés, plus de 3 tours de poules.</li>
+  moins de 4 qualifiés, plus de 3 tours de poules, tour de poules impossible à répartir.
+  <em>(Amendé le 2026-12-14, #2677 : remplace « moins de 4 qualifiés, plus de 3 tours de poules. ».)</em></li>
+<li><strong>Tour de poules impossible à répartir</strong> <em>(ajouté le 2026-12-14, #2677)</em> : l'effectif
+  simulé d'un tour de poules après le premier est inférieur à <code>sizeMin</code>, ou ne se répartit pas
+  en poules de <code>sizeMin</code> à <code>sizeMax</code> (même règle que S4 et que l'écran de l'épreuve,
+  <code>poolRoundBlock</code>, qui bloque alors le tirage de ce tour). C'est le cas d'un effectif plus
+  petit que celui prévu par le modèle (par exemple 32 tireurs, tous entrés directement dans une
+  nationale en poules de 7), ou sans aucun tireur (tous entrés directement plus loin : la phase
+  est montrée non jouée, et l'avertissement est donné). Le premier tour n'est pas concerné : il se tire toujours, en poule
+  unique au besoin (FIE o.118.4). La simulation :</li>
+<li>avertit que ce tour ne pourra pas être tiré ;</li>
+<li>approche les poules sans dépasser <code>sizeMax</code> : le plus petit nombre de poules de
+    <code>sizeMax</code> au plus, de tailles égales à un près (32 en poules de 7 : 7-7-6-6-6), et une poule
+    unique sous <code>sizeMin</code>. Le nombre de matchs et la durée restent plausibles ; la formule n'est
+    pas changée.</li>
 </ul>
 <p><strong>Écran</strong></p>
 <ul>
