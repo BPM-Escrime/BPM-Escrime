@@ -2762,7 +2762,8 @@
     "final_ranking": "Classificação final",
     "split": "Divisão",
     "split_branch": "{{label}}: {{n}} atiradores",
-    "split_branch_unknown": "{{label}}: conforme os atiradores inscritos"
+    "split_branch_unknown": "{{label}}: conforme os atiradores inscritos",
+    "skipped": "Nenhum atirador: fase não disputada"
   },
   "tableauScore": {
     "quick_entry": "{{round}} - Introdução rápida",

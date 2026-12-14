@@ -152,6 +152,12 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
   const [selectedKey, setSelectedKey] = useState<string>(phases[0]?.key ?? '');
   const [openPlus, setOpenPlus] = useState<number | null>(null);
   const [simCount, setSimCount] = useState(fencerCount);
+  // Effectif connu après coup (fichier d'inscrits importé à la création) : la simulation le reprend
+  const [simFrom, setSimFrom] = useState(fencerCount);
+  if (simFrom !== fencerCount) {
+    setSimFrom(fencerCount);
+    setSimCount(fencerCount);
+  }
   const durationSources = useDurationSources();
   const current = phases.find(p => p.key === selectedKey) ?? phases[0];
   const pools = formula.phases.filter((p): p is PoolRoundPhase => p.kind === 'pool');

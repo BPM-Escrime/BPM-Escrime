@@ -86,6 +86,21 @@ describe('NewCompetitionModal : modèle proposé à l’import fédéral (docs/a
     });
   });
 
+  it('simulation : effectif du fichier importé (8 tireurs), pas 32 (#2677)', async () => {
+    await importXml('Categorie="M17" Domaine="N" Sexe="F" Arme="F" Championnat="N2"');
+    await waitFor(() => expect(screen.getByLabelText('formulaEditor.sim_fencers')).toHaveValue(8));
+  });
+
+  it('simulation : effectif de l’XML d’un zip (#2677)', async () => {
+    mockFederalFiles('CDF.zip', [
+      { name: 'CDF.xml', content: xml('Categorie="M17" Domaine="N" Sexe="F" Arme="F"') },
+    ]);
+    render(<NewCompetitionModal onCreate={vi.fn()} onClose={vi.fn()} />);
+    expect(screen.getByLabelText('formulaEditor.sim_fencers')).toHaveValue(32);
+    fireEvent.click(screen.getByText('federalImport.choose'));
+    await waitFor(() => expect(screen.getByLabelText('formulaEditor.sim_fencers')).toHaveValue(8));
+  });
+
   it('le DT peut en choisir un autre', async () => {
     const { onCreate, container } = await importXml(
       'Categorie="M17" Domaine="N" Sexe="F" Arme="F" Championnat="N2"'

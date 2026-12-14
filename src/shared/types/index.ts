@@ -626,6 +626,8 @@ export interface FormulaPhaseSimulation {
   matchCount?: number;
   advancingFencers?: number;
   bracketSize?: number;
+  /** Phase sans tireur : tous ses entrants rejoignent directement une phase suivante (ADR-0048) */
+  skipped?: boolean;
 }
 
 export interface FormulaSimulation {

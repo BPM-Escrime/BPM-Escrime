@@ -597,6 +597,8 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
                   weapon={weapon}
                   category={category}
                   gender={gender}
+                  // Simulation : effectif du fichier importé (XML, XML du zip, .fff), sinon 32
+                  {...(importedCount > 0 ? { fencerCount: importedCount } : {})}
                   formula={currentFormula()}
                   onChange={setPersonalFormula}
                   picker={{
@@ -624,7 +626,7 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
                   </label>
                   <FormulaBuilder
                     formula={customFormula}
-                    fencerCount={32}
+                    fencerCount={importedCount > 0 ? importedCount : 32}
                     onChange={setCustomFormula}
                   />
                 </div>

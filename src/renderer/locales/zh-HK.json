@@ -2762,7 +2762,8 @@
     "final_ranking": "最終排名",
     "split": "分組",
     "split_branch": "{{label}}：{{n}} 名劍手",
-    "split_branch_unknown": "{{label}}：視乎已報名劍手"
+    "split_branch_unknown": "{{label}}：視乎已報名劍手",
+    "skipped": "沒有劍手：此階段不進行"
   },
   "tableauScore": {
     "quick_entry": "{{round}} - 快速輸入",

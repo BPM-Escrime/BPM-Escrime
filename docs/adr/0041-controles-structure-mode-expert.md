@@ -1,8 +1,8 @@
 # ADR-0041 — Contrôles de structure de la formule (S1 à S6) en direct, mode expert de l'éditeur
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-11-26) ; amendée le 2026-11-27 (S6 : qualification menant à une phase commencée verrouillée, validé par le mainteneur) ; amendée le 2026-11-27 (S6 : qualification sortant d'un tour de poules clos verrouillée, validé par le mainteneur) ; amendée le 2026-11-27 (S6 : mode d'un tableau tiré verrouillé, verrou aussi par les réglages plats, validé par le mainteneur) ; amendée le 2026-11-28 (S6 : avancement d'une épreuve par équipes lu dans les rencontres d'équipe, validé par le mainteneur) ; amendée le 2026-11-28 (S6 : mode de tirage d'un tableau tiré verrouillé, ADR-0045 ; validé par le mainteneur) ; amendée le 2026-11-28 (S6 : borne `placesUpTo` d'un tableau tiré verrouillée, ADR-0046 ; validé par le mainteneur) ; amendée le 2026-11-29 (S2, S3 et S4 avec les entrées directes et l'effectif cible, ADR-0048 ; validé par le mainteneur) ; amendée le 2026-11-29 (S2 réécrit avec le tableau qui suit un tableau arrêté ; validé par le mainteneur) ; amendée le 2026-11-29 (S6 : `entries` et `target` d'une phase commencée verrouillés, ADR-0048 ; validé par le mainteneur) ; amendée le 2026-12-12 (S6 : classement de clôture `ranking` d'un tour de poules clos verrouillé ; mode expert : classement par cumul des tours, [ADR-0036](0036-formule-v2-arbre-par-phase.md), #2735 ; validé par le mainteneur) ; amendée le 2026-12-12 (S6 : `stripsPerPool` d'un tour de poules tiré verrouillé, ADR-0074 §1 ; validé par le mainteneur avant le code de #2714)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-11-26) ; amendée le 2026-11-27 (S6 : qualification menant à une phase commencée verrouillée, validé par le mainteneur) ; amendée le 2026-11-27 (S6 : qualification sortant d'un tour de poules clos verrouillée, validé par le mainteneur) ; amendée le 2026-11-27 (S6 : mode d'un tableau tiré verrouillé, verrou aussi par les réglages plats, validé par le mainteneur) ; amendée le 2026-11-28 (S6 : avancement d'une épreuve par équipes lu dans les rencontres d'équipe, validé par le mainteneur) ; amendée le 2026-11-28 (S6 : mode de tirage d'un tableau tiré verrouillé, ADR-0045 ; validé par le mainteneur) ; amendée le 2026-11-28 (S6 : borne `placesUpTo` d'un tableau tiré verrouillée, ADR-0046 ; validé par le mainteneur) ; amendée le 2026-11-29 (S2, S3 et S4 avec les entrées directes et l'effectif cible, ADR-0048 ; validé par le mainteneur) ; amendée le 2026-11-29 (S2 réécrit avec le tableau qui suit un tableau arrêté ; validé par le mainteneur) ; amendée le 2026-11-29 (S6 : `entries` et `target` d'une phase commencée verrouillés, ADR-0048 ; validé par le mainteneur) ; amendée le 2026-12-12 (S6 : classement de clôture `ranking` d'un tour de poules clos verrouillé ; mode expert : classement par cumul des tours, [ADR-0036](0036-formule-v2-arbre-par-phase.md), #2735 ; validé par le mainteneur) ; amendée le 2026-12-12 (S6 : `stripsPerPool` d'un tour de poules tiré verrouillé, ADR-0074 §1 ; validé par le mainteneur avant le code de #2714) ; amendée le 2026-12-14 (avertissement de la simulation : tour de poules impossible à répartir, poules approchées ; #2677 ; validé par le mainteneur le 2026-12-14)
 - **Date** : 2026-11-26
-- **Tickets** : #2013 (étape F, lot F2 ; questions Q17, S1 à S6), #1948, #2735 (classement par cumul des tours) ; précise [ADR-0036](0036-formule-v2-arbre-par-phase.md) (grammaire de la frise), [ADR-0032](0032-formule-interface-unique-apercu.md) (éditeur unique, aperçu), [ADR-0012](0012-formule-domaine.md) (validation)
+- **Tickets** : #2013 (étape F, lot F2 ; questions Q17, S1 à S6), #1948, #2735 (classement par cumul des tours), #2677 (tour de poules impossible dans la simulation) ; précise [ADR-0036](0036-formule-v2-arbre-par-phase.md) (grammaire de la frise), [ADR-0032](0032-formule-interface-unique-apercu.md) (éditeur unique, aperçu), [ADR-0012](0012-formule-domaine.md) (validation)
 
 ## Contexte
 
@@ -73,7 +73,21 @@
     « « toutes les places », mode de tirage » ; la borne des places tirées est un mode du tableau.)_
 - **Avertissements**, non bloquants, rendus par la simulation (`simulateFormula`) et affichés
   dans l'aperçu : plus de la moitié d'exempts au premier tour du tableau, poules de moins de 4,
-  moins de 4 qualifiés, plus de 3 tours de poules.
+  moins de 4 qualifiés, plus de 3 tours de poules, tour de poules impossible à répartir.
+  _(Amendé le 2026-12-14, #2677 : remplace « moins de 4 qualifiés, plus de 3 tours de poules. ».)_
+- **Tour de poules impossible à répartir** _(ajouté le 2026-12-14, #2677)_ : l'effectif
+  simulé d'un tour de poules après le premier est inférieur à `sizeMin`, ou ne se répartit pas
+  en poules de `sizeMin` à `sizeMax` (même règle que S4 et que l'écran de l'épreuve,
+  `poolRoundBlock`, qui bloque alors le tirage de ce tour). C'est le cas d'un effectif plus
+  petit que celui prévu par le modèle (par exemple 32 tireurs, tous entrés directement dans une
+  nationale en poules de 7), ou sans aucun tireur (tous entrés directement plus loin : la phase
+  est montrée non jouée, et l'avertissement est donné). Le premier tour n'est pas concerné : il se tire toujours, en poule
+  unique au besoin (FIE o.118.4). La simulation :
+  - avertit que ce tour ne pourra pas être tiré ;
+  - approche les poules sans dépasser `sizeMax` : le plus petit nombre de poules de
+    `sizeMax` au plus, de tailles égales à un près (32 en poules de 7 : 7-7-6-6-6), et une poule
+    unique sous `sizeMin`. Le nombre de matchs et la durée restent plausibles ; la formule n'est
+    pas changée.
 
 **Écran**
 

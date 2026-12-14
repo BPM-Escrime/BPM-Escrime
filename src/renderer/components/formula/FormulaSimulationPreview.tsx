@@ -25,8 +25,9 @@ function formatDuration(minutes: number): string {
   return m > 0 ? `${h}h${String(m).padStart(2, '0')}` : `${h}h`;
 }
 
-function phaseLabel(t: TFn, type: string, index: number): string {
-  if (type === 'pool_round') return t('formula.pool_round_n', { n: index + 1 });
+/** `round` : numéro du tour de poules (1 = 1er), pas l'index de la phase dans la formule */
+function phaseLabel(t: TFn, type: string, round: number): string {
+  if (type === 'pool_round') return t('formula.pool_round_n', { n: round });
   if (type === 'direct_elimination') return t('formulaSim.de');
   return t('formulaSim.final_ranking');
 }
@@ -67,7 +68,19 @@ const FormulaSimulationPreview_: React.FC<Props> = ({ simulation, fencerCount, s
             {lastIsRanking && i === simulation.phases.length - 1 && splitNode}
             <div className="sim-arrow">↓</div>
             <div className={`sim-node sim-node-${phase.type}`}>
-              <div className="sim-phase-name">{phaseLabel(t, phase.type, i)}</div>
+              <div className="sim-phase-name">
+                {phaseLabel(
+                  t,
+                  phase.type,
+                  simulation.phases.slice(0, i + 1).filter(p => p.type === 'pool_round').length
+                )}
+              </div>
+
+              {phase.skipped && (
+                <div className="sim-phase-detail" data-testid="sim-phase-skipped">
+                  {t('formulaSim.skipped')}
+                </div>
+              )}
 
               {phase.type === 'pool_round' && phase.poolCount !== undefined && (
                 <div className="sim-phase-detail">
@@ -91,7 +104,7 @@ const FormulaSimulationPreview_: React.FC<Props> = ({ simulation, fencerCount, s
                 </div>
               )}
 
-              {phase.matchCount !== undefined && (
+              {phase.matchCount !== undefined && !phase.skipped && (
                 <div className="sim-match-count">
                   {t('formulaSim.matches', { n: phase.matchCount })}
                 </div>

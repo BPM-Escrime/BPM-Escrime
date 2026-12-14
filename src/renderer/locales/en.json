@@ -2762,7 +2762,8 @@
     "final_ranking": "Final ranking",
     "split": "Split",
     "split_branch": "{{label}}: {{n}} fencers",
-    "split_branch_unknown": "{{label}}: depends on the registered fencers"
+    "split_branch_unknown": "{{label}}: depends on the registered fencers",
+    "skipped": "No fencers: phase not fenced"
   },
   "tableauScore": {
     "quick_entry": "{{round}} - Quick entry",

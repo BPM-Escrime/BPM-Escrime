@@ -2762,7 +2762,8 @@
     "final_ranking": "Renkadur diwezhañ",
     "split": "Rannadur",
     "split_branch": "{{label}} : {{n}} c'hoarier",
-    "split_branch_unknown": "{{label}} : hervez ar c'hoarierien enskrivet"
+    "split_branch_unknown": "{{label}} : hervez ar c'hoarierien enskrivet",
+    "skipped": "C'hoarier ebet : prantad n'eo ket c'hoariet"
   },
   "tableauScore": {
     "quick_entry": "{{round}} - Enankañ buan",

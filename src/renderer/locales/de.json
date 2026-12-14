@@ -2762,7 +2762,8 @@
     "final_ranking": "Endrangliste",
     "split": "Aufteilung",
     "split_branch": "{{label}}: {{n}} Fechter",
-    "split_branch_unknown": "{{label}}: je nach angemeldeten Fechtern"
+    "split_branch_unknown": "{{label}}: je nach angemeldeten Fechtern",
+    "skipped": "Keine Fechter: Phase wird nicht ausgetragen"
   },
   "tableauScore": {
     "quick_entry": "{{round}} - Schnelleingabe",
