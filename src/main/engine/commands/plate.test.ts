@@ -344,6 +344,25 @@ d('consolante : création, scores, fin de phase (ADR-0078)', () => {
     expect(pm.winner).not.toBeNull();
   });
 
+  it('rejeu : consolante jouée jetée du cache, recréée avec ses scores (ADR-0017 §1)', async () => {
+    const comp = setup(12);
+    await poolsThen(comp.id, { entrants: 'pool', thirdPlace: true });
+    await call('generateTableau', { competitionId: comp.id });
+    await playAll(comp.id, isPlate);
+    const played = session(comp.id).plate;
+    expect(played.isComplete).toBe(true);
+    const { plate: _p, ...rest } = session(comp.id);
+    db.saveSessionState(comp.id, rest);
+    expect(divergences(comp.id).map(x => x.kind)).toContain('bracket_result');
+    await call('rebuildCompetitionState', { competitionId: comp.id });
+    const rebuilt = session(comp.id).plate;
+    const winners = (p: { matches: Array<{ id: string; winner: { id: string } | null }> }) =>
+      p.matches.map(m => [m.id, m.winner?.id ?? null]);
+    expect(winners(rebuilt)).toEqual(winners(played));
+    expect(rebuilt.isComplete).toBe(true);
+    expect(divergences(comp.id)).toEqual([]);
+  });
+
   it('classement officiel, XML et .fff identiques avec et sans consolante', async () => {
     const comp = setup(12);
     await poolsThen(comp.id, { entrants: 'pool', thirdPlace: true });

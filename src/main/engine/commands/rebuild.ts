@@ -30,7 +30,7 @@ import {
   type TableauMatch,
 } from '../../../shared/domain/tableau/tableauTypes';
 import { isPoolComplete } from '../../../shared/domain/pools/poolCompletion';
-import type { PlateTableau } from '../../../shared/domain/tableau/plate';
+import { isPlateMatchId, syncPlate, type PlateTableau } from '../../../shared/domain/tableau/plate';
 import { plateInput } from './plate';
 import {
   projectCompetition,
@@ -330,6 +330,7 @@ function planRepair(
   let splitOff: Record<string, string> | null = null;
   let splitHistory = false;
   let importRanking = false;
+  const platePending: Divergence[] = [];
 
   for (const d of divergences) {
     switch (d.kind) {
@@ -350,7 +351,11 @@ function planRepair(
             s.brackets.some(b => b.matches.some(m => m.id === d.id)) ||
             !!s.plate?.matches.some(m => m.id === d.id)
         );
-        if (!slot) break;
+        if (!slot) {
+          // Consolante jetée du cache (docs/adr/0078, ADR-0017 §1) : recréée après la boucle
+          if (isPlateMatchId(d.id)) platePending.push(d);
+          break;
+        }
         const where = repairBracketMatch(
           slot.matches,
           slot.brackets,
@@ -388,6 +393,32 @@ function planRepair(
       default:
         break;
     }
+  }
+  // Consolante absente du cache : reconstruite depuis le tableau réparé, puis ses scores
+  // reportés d'après le journal (docs/adr/0078)
+  for (const slot of slots) {
+    if (slot.plate) continue;
+    const pin = plateInput(ctx, comp, session, slot);
+    const built = syncPlate(
+      null,
+      pin.settings,
+      slot.matches,
+      pin.eliminated(slot.matches),
+      pin.group
+    );
+    if (!built) continue;
+    slot.plate = built;
+    bracketChanged.add(slot);
+  }
+  const roundOf = (id: string) => Number(/plate-(\d+)-\d+$/.exec(id)?.[1] ?? 0);
+  // Premier tour d'abord : les vainqueurs propagés ouvrent les matchs suivants
+  platePending.sort((a, b) => roundOf(b.id) - roundOf(a.id));
+  for (const d of platePending) {
+    const slot = slots.find(s => !!s.plate?.matches.some(m => m.id === d.id));
+    if (!slot) continue;
+    const plate = slot.plate!;
+    if (repairBracketMatch(slot.matches, slot.brackets, d.id, facts.bracketResults[d.id], plate))
+      repaired.push(d);
   }
   const tableaux = slots
     .filter(s => mainChanged.has(s) || bracketChanged.has(s))

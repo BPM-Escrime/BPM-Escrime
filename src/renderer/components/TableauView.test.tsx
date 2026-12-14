@@ -324,6 +324,50 @@ describe('TableauView', () => {
       expect(screen.queryByTestId('plate-section')).toBeNull();
     });
 
+    it('onComplete attend la fin de la consolante (plateSettled)', async () => {
+      const onComplete = vi.fn();
+      const final = (winner: Fencer | null): TableauMatch[] => [
+        {
+          id: 't-2-0',
+          round: 2,
+          position: 0,
+          fencerA: fencer(1),
+          fencerB: fencer(2),
+          scoreA: winner ? 15 : null,
+          scoreB: winner ? 10 : null,
+          winner,
+          isBye: false,
+        },
+      ];
+      const view = (matches: TableauMatch[], withPlate: PlateTableau) => (
+        <ToastProvider>
+          <ConfirmProvider>
+            <TableauView
+              ranking={rankingOf(2)}
+              matches={matches}
+              onMatchesChange={vi.fn()}
+              onComplete={onComplete}
+              maxScore={15}
+              plate={withPlate}
+            />
+          </ConfirmProvider>
+        </ToastProvider>
+      );
+      const { rerender } = render(view(final(null), plate));
+      // Finale du tableau jouée, consolante en cours : pas de classement final
+      rerender(view(final(fencer(1)), plate));
+      await screen.findByTestId('plate-section');
+      expect(onComplete).not.toHaveBeenCalled();
+      // Consolante terminée : le classement final part
+      const done: PlateTableau = {
+        ...plate,
+        isComplete: true,
+        matches: [{ ...plateMatch(0), scoreA: 15, scoreB: 3, winner: fencer(10) }],
+      };
+      rerender(view(final(fencer(1)), done));
+      await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1));
+    });
+
     it('plate sans match : pas de section', async () => {
       renderWith({ ...plate, matches: [] });
       await screen.findByRole('heading', { name: /Classement après poules/ });

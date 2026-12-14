@@ -198,3 +198,70 @@ d('recordFinishedScore', () => {
     expect(reinstateByCommand(db, comp.id, culprit)).toBe(false);
   });
 });
+
+d('consolante (ADR-0078) : fin de match d’un appareil de piste ou d’une tablette', () => {
+  it('cyrano et tablette écrivent le match de la consolante par recordScore', async () => {
+    const { invoke } = await import('../engine/api/engine');
+    const ctx = { db, emitChange: () => {} };
+    const call = (op: string, input: Record<string, unknown>) =>
+      invoke(ctx, op as never, input as never) as Promise<unknown>;
+    const comp = setup(12);
+    await call('updateCompetitionFormula', {
+      competitionId: comp.id,
+      operations: [
+        {
+          op: 'setPhase',
+          phase: 'pool-0',
+          settings: { qualification: { mode: 'fixed_count', count: 8 } },
+        },
+        {
+          op: 'setPhase',
+          phase: 'tableau',
+          settings: { plate: { entrants: 'pool', thirdPlace: false } },
+        },
+      ],
+    });
+    await call('generatePools', { competitionId: comp.id, poolCount: 2 });
+    for (let guard = 0; guard < 50; guard++) {
+      const ready = listMatches(ctx, comp.id, { state: 'ready' }).filter(m => m.kind === 'pool');
+      if (ready.length === 0) break;
+      // Scores variés : pas d'ex aequo à la barre (ADR-0040), 4 éliminés
+      for (const [i, m] of ready.entries())
+        await call('recordScore', {
+          competitionId: comp.id,
+          matchId: m.matchId,
+          scoreA: 5,
+          scoreB: i % 4,
+        });
+    }
+    await call('generateTableau', { competitionId: comp.id });
+    const [a, b] = listMatches(ctx, comp.id, { state: 'ready' }).filter(
+      m => m.bracket === 'Consolante'
+    );
+    // Appareil de piste : identifiant composite en base
+    expect(
+      recordFinishedScore(db, {
+        competitionId: comp.id,
+        matchId: `${comp.id}-${a.matchId}`,
+        scoreA: 15,
+        scoreB: 4,
+        winner: 'A',
+        source: 'cyrano',
+      })
+    ).toEqual({ kind: 'accepted' });
+    expect(
+      recordFinishedScore(db, {
+        competitionId: comp.id,
+        matchId: b.matchId,
+        scoreA: 9,
+        scoreB: 15,
+        winner: 'B',
+        source: 'tablet',
+      })
+    ).toEqual({ kind: 'accepted' });
+    const plate = (db.getSessionState(comp.id) as { plate: { matches: Array<any> } }).plate;
+    const byId = (id: string) => plate.matches.find(m => m.id === id);
+    expect(byId(a.matchId).winner.id).toBe(byId(a.matchId).fencerA.id);
+    expect(byId(b.matchId).winner.id).toBe(byId(b.matchId).fencerB.id);
+  });
+});

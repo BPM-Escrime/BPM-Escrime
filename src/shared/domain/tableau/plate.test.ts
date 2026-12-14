@@ -128,6 +128,14 @@ describe('entrants', () => {
     expect(losers.map(f => f.id)).toEqual(['f5', 'f6', 'f7', 'f8']);
   });
 
+  it('perdants du premier tour : exempts exclus', () => {
+    // 6 tireurs dans un tableau de 8 : les deux premiers sont exempts
+    const m = buildTableauMatches(ranking(field.slice(0, 6)), 8, false, false);
+    expect(m.filter(x => x.round === 8 && x.isBye)).toHaveLength(2);
+    playRound(m, 8, 8);
+    expect(firstRoundLosers(m)!.map(f => f.id)).toEqual(['f5', 'f6']);
+  });
+
   it('perdants du premier tour : rang d’entrée, surprise comprise', () => {
     const m = main();
     // f8 bat f1 : f1 (entré 1ᵉʳ) passe devant les perdants 5 à 7
@@ -225,6 +233,19 @@ describe('syncPlate : création au bon moment, entrants figés au premier match 
     const fix = m.find(x => x.round === 8 && [x.fencerA?.id, x.fencerB?.id].includes('f4'))!;
     Object.assign(fix, { winner: fix.fencerA!.id === 'f4' ? fix.fencerB : fix.fencerA });
     expect(syncPlate(plate, s, m, elim)!.entrants).toEqual(plate.entrants);
+    // Abandon ou forfait (vainqueur sans score) : la consolante est commencée
+    const fresh = syncPlate(null, s, m, elim)!;
+    const forfeit = fresh.matches.find(x => x.fencerA && x.fencerB && !x.isBye)!;
+    const unplayed = { ...fresh, matches: fresh.matches.map(x => ({ ...x })) };
+    expect(plateStarted(unplayed)).toBe(false);
+    Object.assign(
+      unplayed.matches.find(x => x.id === forfeit.id)!,
+      {
+        winner: forfeit.fencerA,
+        specialStatus: { status: 'forfait' },
+      }
+    );
+    expect(plateStarted(unplayed)).toBe(true);
     // 3 entrants : une exemption, rien de joué
     expect(plateStarted(buildPlate(fencers(3), false))).toBe(false);
     expect(plateStarted(null)).toBe(false);
