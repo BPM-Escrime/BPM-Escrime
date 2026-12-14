@@ -48,10 +48,22 @@ describe('buildDefaultCompetitionSettings', () => {
     expect(s).toMatchObject({ laserTeamMode: 'touches', teamFormat: 'laser-arena' });
   });
 
-  it('Sabre Laser individuel : score max 25 / 25 (provisoire, #2208)', () => {
+  it('Sabre Laser individuel : score max 25 / 25 (provisoire, #2208), 3e place tirée (#2370)', () => {
     expect(
       buildDefaultCompetitionSettings({ weapon: Weapon.LASER, category: Category.SENIOR })
-    ).toMatchObject({ defaultPoolMaxScore: 25, defaultTableMaxScore: 25, thirdPlaceMatch: false });
+    ).toMatchObject({ defaultPoolMaxScore: 25, defaultTableMaxScore: 25, thirdPlaceMatch: true });
+  });
+
+  it('Sabre Laser par équipes : pas de 3e place, faute de source (livret 2, XII ; #2370)', () => {
+    for (const teamFormat of ['fie-relay', 'laser-arena'] as const)
+      expect(
+        buildDefaultCompetitionSettings({
+          weapon: Weapon.LASER,
+          category: Category.SENIOR,
+          isTeamEvent: true,
+          teamFormat,
+        })?.thirdPlaceMatch
+      ).toBe(false);
   });
 
   it('arme personnalisée : formule et réglages dérivés', () => {

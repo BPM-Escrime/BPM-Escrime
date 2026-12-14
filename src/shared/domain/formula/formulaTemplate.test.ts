@@ -27,7 +27,13 @@ import {
   templateForOrigin,
   withRetiredTemplates,
 } from './presets/bpmTemplates';
-import { customFormulaOf, flatSettingsOf, formulaFromCustom, formulaOf } from './formulaV2';
+import {
+  customFormulaOf,
+  flatSettingsOf,
+  formulaFromCustom,
+  formulaOf,
+  withFlatSettings,
+} from './formulaV2';
 import { teamFormulaIssues } from '../teams/teamMatchRule';
 
 const defaults = (weapon: Weapon, category: Category, isTeamEvent = false) =>
@@ -82,6 +88,46 @@ describe('catalogue fourni (docs/adr/0033)', () => {
       expect(std.body.draft.poolMaxScore).toBe(4);
       expect(std.body.draft.tableMaxScore).toBe(8);
     }
+  });
+
+  it('Sabre Laser : standard individuel avec 3e place, par équipes sans (docs/adr/0047, #2370)', () => {
+    for (const category of Object.values(Category)) {
+      const ind = standardTemplate(all, { weapon: Weapon.LASER, category })!;
+      const team = standardTemplate(all, { weapon: Weapon.LASER, category, isTeamEvent: true })!;
+      expect(ind.body.kind === 'draft' && ind.body.draft.thirdPlaceMatch, category).toBe(true);
+      expect(team.body.kind === 'draft' && team.body.draft.thirdPlaceMatch, category).toBe(false);
+    }
+    // Armes olympiques : inchangées
+    const epee = standardTemplate(all, { weapon: Weapon.EPEE, category: Category.SENIOR })!;
+    expect(epee.body.kind === 'draft' && epee.body.draft.thirdPlaceMatch).toBe(false);
+  });
+
+  it('Sabre Laser : épreuve existante de l’ancien standard sans 3e place = Adaptée (docs/adr/0047, #2370)', () => {
+    const std = standardTemplate(all, { weapon: Weapon.LASER, category: Category.SENIOR })!;
+    const base = defaults(Weapon.LASER, Category.SENIOR);
+    const settings = {
+      ...base,
+      ...templateToSettings(std, Weapon.LASER, base),
+    } as CompetitionSettings;
+    // Formule enregistrée par l'ancien standard : même origine, 3e place non tirée
+    const old = withFlatSettings(
+      formulaOf({ weapon: Weapon.LASER, category: Category.SENIOR, settings }),
+      {
+        thirdPlaceMatch: false,
+      }
+    )!;
+    const comp = {
+      weapon: Weapon.LASER,
+      category: Category.SENIOR,
+      settings: { ...settings, ...flatSettingsOf(old), formula: old },
+    };
+    const { state, template, deviations } = formulaDeviations(comp, all);
+    expect(state).toBe('adapted');
+    expect(template?.id).toBe(std.id);
+    expect(deviations.map(d => d.field)).toEqual([expect.stringMatching(/thirdPlace$/)]);
+    expect(comp.settings.formula.phases.some(p => p.kind === 'tableau' && p.thirdPlace)).toBe(
+      false
+    );
   });
 
   it('arme « Autre » : standard et Tournoi des rapières, rien d’autre', () => {

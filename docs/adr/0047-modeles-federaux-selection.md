@@ -1,8 +1,8 @@
 # ADR-0047 — Modèles de formule fédéraux (FFE, FIE, ASL) par saison, statut de validation, et modèle proposé à la création selon l'en-tête fédéral
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-11-28) ; amendée le 2026-11-28 (score : `genders` ne compte pas pour un modèle dont le championnat n'est pas reconnu ; validé par le mainteneur) ; amendée le 2026-11-29 (classement par groupe, fournis puis personnels ; modèles bpm retirés en G0 gardés pour l'origine ; validé par le mainteneur) ; amendée le 2026-11-29 (formule mixte A et nationales fleuret sur 1,5 jour livrées en G5 ; validé par le mainteneur) ; amendée le 2026-11-29 (constat des exports réels ; motif `championship` cherché aussi dans le titre de l'épreuve, `title` ; étape G4 ; validé par le mainteneur) ; amendée le 2026-12-11 (niveau de l'épreuve tiré du `Domaine`, du `Niveau` et du titre ; un modèle d'un autre niveau est déclassé ; #2677 ; validé par le mainteneur)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-11-28) ; amendée le 2026-11-28 (score : `genders` ne compte pas pour un modèle dont le championnat n'est pas reconnu ; validé par le mainteneur) ; amendée le 2026-11-29 (classement par groupe, fournis puis personnels ; modèles bpm retirés en G0 gardés pour l'origine ; validé par le mainteneur) ; amendée le 2026-11-29 (formule mixte A et nationales fleuret sur 1,5 jour livrées en G5 ; validé par le mainteneur) ; amendée le 2026-11-29 (constat des exports réels ; motif `championship` cherché aussi dans le titre de l'épreuve, `title` ; étape G4 ; validé par le mainteneur) ; amendée le 2026-12-11 (niveau de l'épreuve tiré du `Domaine`, du `Niveau` et du titre ; un modèle d'un autre niveau est déclassé ; #2677 ; validé par le mainteneur) ; amendée le 2026-12-14 (standard « bpm » Sabre Laser individuel avec 3e place, livret 2 IX.2.4 ; une épreuve existante de l'ancien standard passe « Adaptée » ; #2370 ; validé par le mainteneur le 2026-12-14)
 - **Date** : 2026-11-28
-- **Tickets** : #1948 (lot 5, étape G3) ; #2677 (niveau de l'épreuve, amendement du 2026-12-11) ; précise [ADR-0033](0033-modeles-de-formule.md) (modèles fournis, `listFormulaTemplates`, `applyFormulaTemplate`) et [ADR-0036](0036-formule-v2-arbre-par-phase.md) (corps `formula` en v2) ; s'appuie sur [ADR-0002](0002-couches-et-dependances.md), [ADR-0044](0044-equipes-formule-v2.md), [ADR-0045](0045-tirage-du-tableau.md), [ADR-0046](0046-toutes-les-places-equipes-export.md)
+- **Tickets** : #1948 (lot 5, étape G3) ; #2677 (niveau de l'épreuve, amendement du 2026-12-11) ; #2370 (3e place du standard Sabre Laser, amendement du 2026-12-14) ; précise [ADR-0033](0033-modeles-de-formule.md) (modèles fournis, `listFormulaTemplates`, `applyFormulaTemplate`) et [ADR-0036](0036-formule-v2-arbre-par-phase.md) (corps `formula` en v2) ; s'appuie sur [ADR-0002](0002-couches-et-dependances.md), [ADR-0044](0044-equipes-formule-v2.md), [ADR-0045](0045-tirage-du-tableau.md), [ADR-0046](0046-toutes-les-places-equipes-export.md)
 
 ## Contexte
 
@@ -247,6 +247,21 @@ réécrit à sa place.)_
   - ASL : formule Quest (Quest, Quest à 8, tableau de 4, classement de VIII.5), pré-tournoi
     (barrage), toute épreuve par équipes.
 
+**Standard « bpm » Sabre Laser** _(ajouté le 2026-12-14, #2370)_
+
+- Le standard « bpm » Sabre Laser individuel (`bpm/L/<catégorie>/ind/standard`) tire la 3e
+  place. Source : livret 2 ASL, IX.2.4 et VIII.2.4, « On tire la 3e place ». Le standard suit
+  toujours les réglages de création (`buildDefaultCompetitionSettings`, ADR-0033). Ces réglages
+  portent donc `thirdPlaceMatch` vrai pour le Sabre Laser individuel.
+- Le Sabre Laser par équipes ne change pas : pas de 3e place. Le livret 2 (XII) annonce la
+  compétition par équipes « à venir » et ne donne pas de règle. Les armes olympiques ne changent
+  pas non plus.
+- Le modèle garde son identifiant, et il n'y a pas de modèle retiré pour l'ancien corps. Une
+  épreuve existante créée par l'ancien standard garde sa formule, sans 3e place. Son badge
+  passe de « Standard » à « Adaptée », avec l'écart « 3e place ». Le badge signale ainsi l'écart
+  au règlement. Le DT peut tirer la 3e place ou garder la formule.
+- Ce n'est pas un modèle fédéral : pas de `validation`, ni de `season`, ni de `reference`.
+
 **Écran**
 
 - À l'import d'un XML fédéral dans « Nouvelle compétition », le modèle le mieux classé est
@@ -274,7 +289,9 @@ réécrit à sa place.)_
   fleuret et sabre : « 2 tours » et « poules seules », formules refusées par l'ADR-0044) restent
   connus pour l'origine d'une épreuve, sans être proposés ni appliqués. Une épreuve existante
   garde son `formulaOrigin`, et son badge ne change pas. _(Amendé le 2026-11-29 : remplace
-  « Les modèles « bpm » ne changent pas. ».)_
+  « Les modèles « bpm » ne changent pas. ».)_ Exception : le standard Sabre Laser individuel
+  tire la 3e place. Une épreuve de l'ancien standard passe « Adaptée » (voir « Standard « bpm »
+  Sabre Laser »). _(Ajouté le 2026-12-14, #2370.)_
 - Une épreuve régionale importée d'un fichier BellePoule ou de l'extranet reçoit le standard en
   tête, et non plus un modèle national ou FIE. _(Ajouté le 2026-12-11.)_
 - Aucune migration de schéma. `federal.level` est facultatif : une épreuve existante n'en a pas
@@ -300,4 +317,8 @@ réécrit à sa place.)_
     - niveau inconnu : classement inchangé ;
   - lecture de `Niveau` dans `federal.level` par `parseCompetitionHeader` _(ajouté le
     2026-12-11)_ ;
-  - écran : proposition à l'import, raison et badge « À valider ».
+  - écran : proposition à l'import, raison et badge « À valider » ;
+  - standard Sabre Laser _(ajouté le 2026-12-14, #2370)_ :
+    - réglages de création : 3e place en individuel, pas par équipes ;
+    - standard individuel avec 3e place, par équipes sans, pour chaque catégorie ;
+    - épreuve de l'ancien standard sans 3e place : « Adaptée », seul écart la 3e place.

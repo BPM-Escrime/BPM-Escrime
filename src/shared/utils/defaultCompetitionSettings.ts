@@ -80,7 +80,9 @@ export function buildDefaultCompetitionSettings(
       ...BASE,
       defaultPoolMaxScore: scores.pool,
       defaultTableMaxScore: scores.table,
-      thirdPlaceMatch: false,
+      // Sabre Laser individuel : « On tire la 3e place » (ASL-FFE, livret 2, IX.2.4 et VIII.2.4,
+      // septembre 2026 ; #2370, docs/adr/0047 amendée le 2026-12-14). Équipes : sans source (XII)
+      thirdPlaceMatch: weapon === Weapon.LASER,
       minTeamSize: 3,
     };
   }
