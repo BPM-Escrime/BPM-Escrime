@@ -3179,7 +3179,10 @@
 <ul>
 <li><strong>Statut</strong> : Acceptée (2026-12-13, validée par le mainteneur après relecture ; lot 1 de #2714,
   PR #2717). Principes validés par le mainteneur le 2026-12-12 (réponses ci-dessous), avant le
-  code</li>
+  code
+  <em>(Amendé le 2026-12-14, validé par le mainteneur avant le code du lot 2 : précisions du §8 —
+  tireur « en piste », arène en attente, déplacement sur N pistes, pistes déduites des matchs,
+  créneau OPP2 par série.)</em></li>
 <li><strong>Date</strong> : 2026-12-12</li>
 <li><strong>Tickets</strong> : #2714 ; touche l'<a href="../0014-affectation-arbitres-moteur-unique/">ADR-0014</a>
   (arbitres), l'<a href="../0053-arbitres-preparation-des-poules/">ADR-0053</a> et
@@ -3289,6 +3292,21 @@
 <li>Tableau des pistes de la journée : une poule dédoublée se déplace en entier, sur N pistes.</li>
 <li>Feuille de poule distante (<code>/poule</code>) : la poule entière, piste de chaque match.</li>
 <li>Ces règles sont décidées ici ; le lot 2 les met en œuvre sans nouvelle ADR.</li>
+<li><em>Ajouté le 2026-12-14 (précisions du lot 2, validées par le mainteneur avant le code) :</em></li>
+<li>Un tireur est <strong>en piste</strong> dès que le match courant d'une autre arène de la poule le contient,
+    chargé et pas fini (pas seulement lancé). Rien de jouable dans la série alors qu'il reste des
+    matchs : l'arène reste <strong>en attente</strong> (ni libre, ni poule terminée) et se relance quand une
+    autre arène de la poule finit ou libère son match.</li>
+<li>Série d'une arène : les matchs de la poule dont la piste (<code>Match.strip</code>) est celle de l'arène,
+    dans l'ordre des numéros ; l'ordre « intelligent » du serveur distant ne s'applique pas. Arbitre
+    du match : celui de sa série (§5), pas la liste des arbitres de la poule.</li>
+<li>Tableau des pistes : la piste choisie et les N − 1 suivantes si elles sont libres, sinon N
+    pistes libres quelconques (même règle que le planificateur, §6).</li>
+<li>Le serveur distant <strong>déduit</strong> les pistes d'une poule des pistes de ses matchs : pas de champ
+    nouveau au contrat (<code>pushPoolsToStrips</code> inchangé). Le poste repousse les matchs quand leur
+    piste change.</li>
+<li>OPP2 (<code>software/record</code>) : une poule dédoublée publie un créneau par série,
+    <code>slotId</code> = <code>pool:&lt;poule&gt;:&lt;piste&gt;</code> ; inchangé pour une poule ordinaire.</li>
 </ul>
 <h3 id="9-contrat">9. Contrat<a class="headerlink" href="#9-contrat" title="Permanent link">&para;</a></h3>
 <ul>
