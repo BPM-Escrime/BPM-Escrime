@@ -80,7 +80,9 @@ export function buildDefaultCompetitionSettings(
       ...BASE,
       defaultPoolMaxScore: scores.pool,
       defaultTableMaxScore: scores.table,
-      thirdPlaceMatch: false,
+      // Sabre Laser individuel : « On tire la 3e place » (ASL-FFE, livret 2, IX.2.4 et VIII.2.4,
+      // septembre 2026 ; #2370, docs/adr/0047 amendée le 2026-12-14). Équipes : sans source (XII)
+      thirdPlaceMatch: weapon === Weapon.LASER,
       minTeamSize: 3,
     };
   }
@@ -92,7 +94,8 @@ export function buildDefaultCompetitionSettings(
  * Réglages de repli d'une épreuve sans réglages enregistrés (#2013, étape A).
  * Source unique pour le repli base (rowMappers) et la fenêtre de propriétés :
  * armes olympiques et Sabre Laser → getDefaultMaxScores ; autres armes → 5 / 21.
- * Pas de petite finale par défaut, comme à la création.
+ * Pas de petite finale par défaut : épreuve existante, dont la formule ne change pas. Le Sabre
+ * Laser individuel compris, bien que créé avec 3e place depuis #2370 (docs/adr/0047).
  */
 export function getFallbackCompetitionSettings(
   weapon: Weapon | string | undefined,

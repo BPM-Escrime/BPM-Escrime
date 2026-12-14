@@ -4,9 +4,10 @@
  * Les modèles fédéraux (FIE, FFE, ASL), un fichier par source et saison, sont assemblés ici
  * dans `providedTemplates()` (docs/adr/0047).
  * - standard : réglages de la fenêtre « Nouvelle compétition » pour l'arme, la catégorie et
- *   le type d'épreuve (buildDefaultCompetitionSettings) : aucun changement de comportement ;
- * - two_rounds : 2 tours de poules (tous qualifiés) puis le tableau ;
- * - pools_only : poules seules, classement aux poules ;
+ *   le type d'épreuve (buildDefaultCompetitionSettings), dont la 3e place du Sabre Laser
+ *   individuel (#2370, docs/adr/0047 amendée le 2026-12-14) ;
+ * - two_rounds : 2 tours de poules (tous qualifiés) puis le tableau, 3e place comme le standard ;
+ * - pools_only : poules seules, classement aux poules, sans 3e place ;
  * - other : formule par défaut de l'arme « Autre » ;
  * - rapieres : Tournoi des rapières (#2013 D8), arme « Autre », formule en briques (ADR-0043).
  * Licensed under GPL-3.0
@@ -55,8 +56,8 @@ const CODE_NAMES: Record<string, string> = {
 /**
  * Modèles « bpm » par brouillon : proposés (`offered`) ou retirés de l'offre. Les retirés
  * (équipes en relais FIE, Sabre Laser compris depuis #2370 : ni 2 tours, ni poules seules, G0 #1948,
- * docs/adr/0044) restent connus
- * pour l'origine des épreuves existantes (docs/adr/0047, « Les modèles « bpm » ne changent pas »)
+ * docs/adr/0044) restent connus pour l'origine des épreuves existantes (docs/adr/0047,
+ * Conséquences, amendée le 2026-11-29)
  */
 function draftTemplates(): { offered: FormulaTemplate[]; retired: FormulaTemplate[] } {
   const offered: FormulaTemplate[] = [];
@@ -73,7 +74,9 @@ function draftTemplates(): { offered: FormulaTemplate[]; retired: FormulaTemplat
         const variants = {
           standard,
           two_rounds: { ...standard, poolRounds: 2, poolRoundQualifiers: [0] },
-          pools_only: { ...standard, hasDirectElimination: false },
+          // Sans tableau, pas de 3e place : la 3e place du standard Sabre Laser individuel
+          // ne passe pas aux poules seules (#2370, docs/adr/0047 amendée le 2026-12-14)
+          pools_only: { ...standard, hasDirectElimination: false, thirdPlaceMatch: false },
         };
         // Épreuve par équipes en relais FIE (toutes armes, Sabre Laser compris : format par
         // défaut `fie-relay`, #2370) : un tour de poules puis un tableau, ou un tableau seul

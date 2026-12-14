@@ -27,7 +27,13 @@ import {
   templateForOrigin,
   withRetiredTemplates,
 } from './presets/bpmTemplates';
-import { customFormulaOf, flatSettingsOf, formulaFromCustom, formulaOf } from './formulaV2';
+import {
+  customFormulaOf,
+  flatSettingsOf,
+  formulaFromCustom,
+  formulaOf,
+  withFlatSettings,
+} from './formulaV2';
 import { teamFormulaIssues } from '../teams/teamMatchRule';
 
 const defaults = (weapon: Weapon, category: Category, isTeamEvent = false) =>
@@ -82,6 +88,109 @@ describe('catalogue fourni (docs/adr/0033)', () => {
       expect(std.body.draft.poolMaxScore).toBe(4);
       expect(std.body.draft.tableMaxScore).toBe(8);
     }
+  });
+
+  it('Sabre Laser : standard individuel avec 3e place, par équipes sans (docs/adr/0047, #2370)', () => {
+    for (const category of Object.values(Category)) {
+      const ind = standardTemplate(all, { weapon: Weapon.LASER, category })!;
+      const team = standardTemplate(all, { weapon: Weapon.LASER, category, isTeamEvent: true })!;
+      expect(ind.body.kind === 'draft' && ind.body.draft.thirdPlaceMatch, category).toBe(true);
+      expect(team.body.kind === 'draft' && team.body.draft.thirdPlaceMatch, category).toBe(false);
+    }
+    // Armes olympiques : inchangées
+    const epee = standardTemplate(all, { weapon: Weapon.EPEE, category: Category.SENIOR })!;
+    expect(epee.body.kind === 'draft' && epee.body.draft.thirdPlaceMatch).toBe(false);
+  });
+
+  it('Sabre Laser : épreuve existante de l’ancien standard sans 3e place = Adaptée (docs/adr/0047, #2370)', () => {
+    const std = standardTemplate(all, { weapon: Weapon.LASER, category: Category.SENIOR })!;
+    const base = defaults(Weapon.LASER, Category.SENIOR);
+    const settings = {
+      ...base,
+      ...templateToSettings(std, Weapon.LASER, base),
+    } as CompetitionSettings;
+    // Formule enregistrée par l'ancien standard : même origine, 3e place non tirée
+    const old = withFlatSettings(
+      formulaOf({ weapon: Weapon.LASER, category: Category.SENIOR, settings }),
+      {
+        thirdPlaceMatch: false,
+      }
+    )!;
+    const comp = {
+      weapon: Weapon.LASER,
+      category: Category.SENIOR,
+      settings: { ...settings, ...flatSettingsOf(old), formula: old },
+    };
+    const { state, template, deviations } = formulaDeviations(comp, all);
+    expect(state).toBe('adapted');
+    expect(template?.id).toBe(std.id);
+    expect(deviations.map(d => d.field)).toEqual([expect.stringMatching(/thirdPlace$/)]);
+    expect(comp.settings.formula.phases.some(p => p.kind === 'tableau' && p.thirdPlace)).toBe(
+      false
+    );
+  });
+
+  it('Sabre Laser : épreuve de l’ancien standard sans formule v2 (réglages plats) = Adaptée (docs/adr/0047, #2370)', () => {
+    const std = standardTemplate(all, { weapon: Weapon.LASER, category: Category.SENIOR })!;
+    // Épreuve antérieure à la formule v2 : réglages plats de l'ancien standard, sans `formula`
+    const settings = {
+      ...defaults(Weapon.LASER, Category.SENIOR),
+      thirdPlaceMatch: false,
+      formulaOrigin: { templateId: std.id },
+    };
+    const comp = { weapon: Weapon.LASER, category: Category.SENIOR, settings };
+    const { state, template, deviations } = formulaDeviations(comp, all);
+    expect(state).toBe('adapted');
+    expect(template?.id).toBe(std.id);
+    expect(deviations).toEqual([{ field: 'thirdPlaceMatch', expected: true, actual: false }]);
+    // Formule conservée : la 3e place n'est pas tirée
+    expect(comp.settings.thirdPlaceMatch).toBe(false);
+  });
+
+  it('Sabre Laser individuel : 2 tours avec 3e place, poules seules sans (docs/adr/0047, #2370)', () => {
+    const draftOf = (id: string) => {
+      const t = all.find(x => x.id === id)!;
+      return t.body.kind === 'draft' ? t.body.draft : undefined;
+    };
+    for (const category of Object.values(Category)) {
+      expect(draftOf(`bpm/L/${category}/ind/two_rounds`)?.thirdPlaceMatch, category).toBe(true);
+      const poolsOnly = draftOf(`bpm/L/${category}/ind/pools_only`)!;
+      expect(poolsOnly.hasDirectElimination, category).toBe(false);
+      expect(poolsOnly.thirdPlaceMatch, category).toBe(false);
+    }
+    // Épreuve existante « poules seules » en réglages plats : badge inchangé
+    const id = `bpm/L/${Category.SENIOR}/ind/pools_only`;
+    const settings = {
+      ...defaults(Weapon.LASER, Category.SENIOR),
+      hasDirectElimination: false,
+      thirdPlaceMatch: false,
+      formulaOrigin: { templateId: id },
+    };
+    const comp = { weapon: Weapon.LASER, category: Category.SENIOR, settings };
+    expect(formulaDeviations(comp, all).state).toBe('standard');
+    // Épreuve existante « 2 tours » sans 3e place : Adaptée, seul écart la 3e place
+    const two = `bpm/L/${Category.SENIOR}/ind/two_rounds`;
+    const oldTwo = {
+      ...defaults(Weapon.LASER, Category.SENIOR),
+      poolRounds: 2,
+      poolRoundQualifiers: [0],
+      thirdPlaceMatch: false,
+      formulaOrigin: { templateId: two },
+    };
+    const r = formulaDeviations({ ...comp, settings: oldTwo }, all);
+    expect(r.state).toBe('adapted');
+    expect(r.deviations.map(d => d.field)).toEqual(['thirdPlaceMatch']);
+  });
+
+  it('Sabre Laser : le standard « bpm » n’est pas un modèle fédéral (docs/adr/0047, #2370)', () => {
+    for (const category of Object.values(Category))
+      for (const isTeamEvent of [false, true]) {
+        const std = standardTemplate(all, { weapon: Weapon.LASER, category, isTeamEvent })!;
+        expect(std.id.startsWith('bpm/L/'), std.id).toBe(true);
+        expect(std.validation, std.id).toBeUndefined();
+        expect(std.season, std.id).toBeUndefined();
+        expect(std.reference, std.id).toBeUndefined();
+      }
   });
 
   it('arme « Autre » : standard et Tournoi des rapières, rien d’autre', () => {
