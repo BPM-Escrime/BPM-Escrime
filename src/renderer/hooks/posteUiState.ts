@@ -53,7 +53,9 @@ const SIDE_TABS = new Set<Phase>([
 
 /**
  * Onglet à rouvrir : celui du poste s'il ne devance pas la phase de l'épreuve (un poste ne
- * rouvre pas le tableau d'une épreuve encore en poules), sinon la phase de l'épreuve.
+ * rouvre pas le tableau d'une épreuve encore en poules), sinon la phase de l'épreuve. Épreuve
+ * terminée (phase relue « résultats ») : un onglet antérieur au classement (appel, préparation,
+ * poules) cède la place au classement (docs/adr/0073).
  */
 export function tabToRestore(
   stored: Phase | undefined,
@@ -63,6 +65,7 @@ export function tabToRestore(
   if (!stored) return competitionPhase;
   if (SIDE_TABS.has(stored)) return stored;
   if (!competitionPhase) return stored;
+  if (competitionPhase === 'results' && order(stored) < order('ranking')) return 'ranking';
   return order(stored) <= order(competitionPhase) ? stored : competitionPhase;
 }
 
