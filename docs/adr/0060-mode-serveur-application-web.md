@@ -3,7 +3,7 @@
 - **Statut** : Proposée ; principe validé par le mainteneur le 2026-12-08 (réponses aux questions de
   #2578, amendement et non remplacement de l'ADR-0022) ; acceptée au merge de sa PR (revue du
   mainteneur, sans auto-merge). Amendements sur place des ADR 0008, 0020, 0021, 0022, 0023, 0026,
-  0029, 0030, 0035, 0051, 0054 et 0059 écrits dans la même PR ; chacun prend effet avec le lot de cette ADR qui le livre
+  0029, 0030, 0035, 0051, 0054 et 0059 écrits dans la même PR ; chacun prend effet avec le lot de cette ADR qui le livre. Amendée par ADR-0075 le 2026-12-14 (mot de passe `admin` généré à l'installation sur l'image Raspberry Pi, choix A validé par le mainteneur) ; les phrases contredites sont réécrites à leur place, marquées « Amendé le 2026-12-14 »
 - **Date** : 2026-12-08
 - **Tickets** : #2578, #2457 (empaquetage), épique #1978
 - **Amende** : ADR-0008, 0020, 0021, 0022, 0023, 0026, 0029, 0030, 0035, 0051, 0054 et 0059 ; liste des phrases dans
@@ -66,9 +66,9 @@ Réponses du mainteneur (2026-12-08, questions de #2578) :
 ### Compte `admin` initial
 
 - Au démarrage en `--server`, si le poste n'a aucun compte (fichier absent ou vide), le moteur crée
-  le compte `admin` : mot de passe `admin`, rôle `admin`, portée `station`, marqué
+  le compte `admin` : mot de passe `admin` _(Amendé le 2026-12-14, ADR-0075 : sur l'image Raspberry Pi, le mot de passe est généré par appareil ; remplace « mot de passe `admin` » pour cette image seulement)_, rôle `admin`, portée `station`, marqué
   `mustChangePassword`.
-- Ce compte est la seule exception à `assertPasswordStrength`. Le mot de passe est haché (scrypt)
+- Ce compte est la seule exception à `assertPasswordStrength` _(Amendé le 2026-12-14, ADR-0075 : sur l'image Raspberry Pi, cette exception n'existe pas, le mot de passe généré respecte la règle)_. Le mot de passe est haché (scrypt)
   comme les autres ; jamais stocké en clair.
 - Tant que `mustChangePassword` est posé :
   - la route de connexion refuse de rendre un jeton de session et répond
@@ -77,9 +77,9 @@ Réponses du mainteneur (2026-12-08, questions de #2578) :
     mot de passe actuel, nouveau mot de passe. Le nouveau passe `assertPasswordStrength` et ne
     peut pas valoir `admin`. Mêmes limites de tentatives (`LoginGuard`) ;
   - à chaque démarrage, un avertissement sur la sortie standard et dans le journal : « compte
-    admin avec le mot de passe par défaut ». Le mot de passe n'est jamais écrit dans un journal.
+    admin avec le mot de passe par défaut ». _(Amendé le 2026-12-14, ADR-0075 : sur l'image Raspberry Pi, l'avertissement devient « compte admin : mot de passe à changer », sans indication de mot de passe.)_ _(Amendé le 2026-12-14, [ADR-0075](0075-image-raspberry-pi-mot-de-passe-admin.md) : remplace « Le mot de passe n'est jamais écrit dans un journal. » Hors image Raspberry Pi, le mot de passe n'est jamais écrit dans un journal ; sur l'image Raspberry Pi, le mot de passe généré est affiché une fois sur la console locale au premier démarrage, jamais dans `journalctl`, puis jamais réaffiché.)_
 - Le changement réussi retire la marque. On ne recrée jamais le compte initial tant qu'un compte
-  existe, même si `admin` a été supprimé.
+  existe, même si `admin` a été supprimé. _(Amendé le 2026-12-14, ADR-0075 : sur l'image Raspberry Pi, `admin` est recréé seulement si aucun compte actif n'existe ; remplace « tant qu'un compte existe, même si `admin` a été supprimé ».)_
 - Un poste de bureau (sans `--server`) ne crée jamais ce compte : « Sans compte, rien ne change »
   (ADR-0029) reste vrai hors `--server`, et s'y restreint.
 
@@ -200,7 +200,7 @@ remplacement.
 
 Points de vigilance :
 
-- Le mot de passe par défaut est connu de tous. Entre le premier démarrage et le premier
+- _(Amendé le 2026-12-14, ADR-0075 : remplace « Le mot de passe par défaut est connu de tous. » pour l'image Raspberry Pi : sur cette image, le mot de passe n'est pas le même d'un appareil à l'autre.)_ Hors image Raspberry Pi, le mot de passe par défaut est connu de tous. Entre le premier démarrage et le premier
   changement, quiconque joint le port peut le changer à la place de l'organisateur et prendre le
   poste. La doc demande de faire ce changement avant de brancher le serveur sur le réseau de la
   salle, ou depuis la boucle locale.
@@ -208,14 +208,14 @@ Points de vigilance :
   appareils : la fuite de son mot de passe donne le poste entier. Le journal de sécurité de
   l'ADR-0054 trace ses actions.
 - Interdit : créer le compte initial hors `--server` ; rendre un jeton tant que la marque est
-  posée ; écrire le mot de passe dans un journal ; servir une opération à chemin sur le réseau ;
+  posée ; écrire le mot de passe dans un journal (sauf l'affichage unique sur la console de l'image Raspberry Pi, ADR-0075) ; servir une opération à chemin sur le réseau ;
   exposer le jeton du navigateur au script de la page ; servir l'application web sur le serveur
   distant d'une épreuve.
 
 ## Alternatives écartées
 
 - **Mot de passe aléatoire affiché une fois, ou `BPM_ADMIN_PASSWORD`** : plus sûr, mais le
-  mainteneur veut un compte par défaut connu (`admin` / `admin`), avec changement forcé.
+  mainteneur veut un compte par défaut connu (`admin` / `admin`), avec changement forcé. _(Amendé le 2026-12-14, ADR-0075 : remplace « Mot de passe aléatoire affiché une fois » pour l'image Raspberry Pi, où il est retenu ; `BPM_ADMIN_PASSWORD` reste écarté.)_
 - **Application web sur le serveur distant (8066)** : ce serveur est lancé par épreuve et filtre
   tous ses paquets par `publicDto` ; il faudrait une exception au filtre RGPD.
 - **Application web sans fonctions du poste** : la saisie distante, les salles et le Mode Club ne
