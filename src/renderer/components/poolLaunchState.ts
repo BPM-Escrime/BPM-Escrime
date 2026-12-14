@@ -6,6 +6,7 @@
 import { MatchStatus, Pool } from '../../shared/types';
 import type { Phase } from '../hooks/useCompetitionSession';
 import type { PoolPreparation } from '../../shared/api/events';
+import { preparedPoolsApply } from '../../shared/domain/pools/preparedPools';
 
 /** Au moins un match de poule saisi (score ou statut avancé) : le relancer perdrait les scores */
 export const poolsHaveScores = (pools: Pool[]): boolean =>
@@ -54,6 +55,28 @@ export const inferPoolsLaunched = (
   (phase !== undefined && POST_LAUNCH_PHASES.includes(phase)) ||
   (poolHistory?.length ?? 0) > 0 ||
   poolsHaveScores(pools ?? []);
+
+/**
+ * Tour courant ouvert à l'écran : poules lancées, ou poules présentes (préparées). Sinon le tour
+ * n'est pas tiré (appel d'un tour suivant, après closePoolRound) : il ne se montre pas comme joué.
+ */
+export const poolRoundOpen = (s: { pools: readonly unknown[]; poolsLaunched: boolean }): boolean =>
+  s.poolsLaunched || s.pools.length > 0;
+
+/** Dernier tour tiré, affiché par l'onglet Poules : le tour courant s'il est ouvert, sinon le précédent */
+export const shownPoolRound = (
+  currentPoolRound: number,
+  s: { pools: readonly unknown[]; poolsLaunched: boolean }
+): number => (poolRoundOpen(s) ? currentPoolRound : Math.max(1, currentPoolRound - 1));
+
+/**
+ * Poules en base d'une version précédente (`preparedPools` de getCompetitionState) : reprises au
+ * tour 1 seulement, avant toute clôture (règle du domaine, appliquée aussi par le moteur)
+ */
+export const preparedPoolsToRestore = <P>(
+  state: { currentPoolRound?: number; poolHistory?: readonly unknown[] } | null | undefined,
+  preparedPools: P[]
+): P[] => (preparedPoolsApply(state) ? preparedPools : []);
 
 /**
  * Verrouillage des onglets : Préparation tant que les poules ne sont pas préparées,

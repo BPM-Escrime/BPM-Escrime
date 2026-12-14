@@ -14,6 +14,7 @@ Le même éditeur sert à la création de l'épreuve et plus tard, dans **Organi
   - [Catalogue fédéral](#catalogue-fédéral)
 - [Les briques](#les-briques)
   - [Tour de poules](#tour-de-poules)
+  - [Poule dédoublée](#poule-dédoublée)
   - [Tour Quest](#tour-quest)
   - [Tableau complet](#tableau-complet)
   - [Tableau arrêté à N](#tableau-arrêté-à-n)
@@ -224,6 +225,7 @@ Réglages courants :
 
 - **taille des poules** : minimum et maximum de tireurs ;
 - **touches** et **durée** d'un match ;
+- **pistes par poule** : 1 par défaut ; avec 2 ou plus, chaque poule se tire sur plusieurs pistes à la fois (voir [poule dédoublée](#poule-dédoublée)) ;
 - **qualification** vers la phase suivante : voir [la qualification](#la-qualification-entre-deux-phases).
 
 Réglages avancés (mode expert, dans « Réglages avancés ») :
@@ -234,6 +236,20 @@ Réglages avancés (mode expert, dans « Réglages avancés ») :
 - **répartition dans les poules** : serpentin sur le classement, ou par niveau (voir [entrée en équipes](#entrée-en-équipes-binômes)) ;
 - **barème à zones** (arme « Autre ») ;
 - **ex aequo à la barre** (voir [la qualification](#la-qualification-entre-deux-phases)).
+
+### Poule dédoublée
+
+Une poule dédoublée se tire sur **plusieurs pistes à la fois**, avec un arbitre par piste. Tous les tireurs se rencontrent, comme dans une poule ordinaire, mais la poule dure deux fois moins longtemps sur 2 pistes. Exemple : une poule de 8 (28 matchs) sur les pistes 4 et 5, environ 80 minutes au lieu de 160.
+
+- **Dans la formule**, « Pistes par poule » règle toutes les poules du tour (1 à 4). Il faut au moins 2 tireurs par piste : 2 pistes demandent des poules de 4 tireurs au moins. Un tour en vagues reste sur une piste. Le réglage est figé une fois le tour tiré.
+- **Dans la préparation** (mode expert), chaque poule a son nombre de pistes et sa première piste. Vous dédoublez ainsi une seule poule, ou ramenez une poule à une piste. Sans mode expert, la carte de la poule affiche ses pistes (« Pistes 1-2 »).
+- **L'ordre des matchs** est fait de créneaux : sur 2 pistes, deux matchs sans tireur commun se tirent en même temps. Les matchs de rang impair vont sur la première piste, ceux de rang pair sur la seconde. Les matchs enchaînés d'un tireur sont limités. L'ordre FIE ne s'applique pas à une poule dédoublée.
+- **Après le lancement**, le bouton de piste de la poule la déplace sur d'autres pistes, en gardant le même nombre. Pour changer le nombre de pistes, passez par **Repréparer**.
+- **Les arbitres** : un arbitre principal par piste, dans l'ordre des pistes, chacun sur les matchs de sa piste. L'affectation automatique donne une piste à chaque arbitre.
+- **La feuille de poule** porte les pistes en tête (un QR code par piste avec la saisie distante) et la piste de chaque match.
+- **Le plan de la journée** place la poule sur ses pistes à la fois, avec un arbitre par piste.
+
+Les tablettes et les écrans d'arène des pistes d'une poule dédoublée viendront dans une prochaine version.
 
 ### Tour Quest
 
@@ -363,7 +379,8 @@ Mode expert, réglage général : **Filtres du classement final**. Critères au 
 
 - Épreuve mixte : le critère **sexe** est proposé même sans le mode expert, seul (classement Hommes / Dames).
 - L'écran, le PDF du classement, l'impression et l'export CSV proposent ces filtres. Un classement filtré est **renuméroté depuis 1**, égalités gardées.
-- C'est un affichage. Il ne crée pas de compétition fille et ne change pas le classement publié : le livre PDF signé et les exports fédéraux restent complets.
+- C'est un affichage. Il ne crée pas de compétition fille et ne change pas le classement publié : le livre PDF signé, le XML et « Résultats FFF (.fff) » restent complets.
+- Filtre actif, **Exporter ▾** propose aussi « Résultats FFF (.fff) — critères » : le `.fff` du classement filtré (en-tête au sexe et à la catégorie retenus), le même que l'outil MCP `export_results` avec `rankingFilter`.
 - Le classement final compte les non-qualifiés après le tableau. Les éliminés des poules se classent d'après le classement de ce tour (FIE o.82.5).
 - Un tireur exclu (y compris après son entrée au tableau) ou sanctionné d'un carton noir est inscrit au bas, sans rang. Ses résultats sont annulés, comme s'il n'avait pas participé (FIE o.74.3 et o.79.2). Les autres sont renumérotés.
 - Des ex aequo derrière un exclu sont départagés par le classement de composition du tableau, c'est-à-dire leur rang de sortie des poules (FIE o.82.4).

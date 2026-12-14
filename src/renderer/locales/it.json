@@ -145,6 +145,10 @@
     "round_select_label": "Turno di gironi",
     "round_option": "Turno {{n}}",
     "round_current": "in corso",
+    "round_not_drawn": "non sorteggiato",
+    "round_not_drawn_banner": "Turno {{n}} non ancora sorteggiato: i gironi mostrati sono quelli del turno {{prev}}.",
+    "round_blocked_min": "Turno {{n}} impossibile: {{count}} schermidori presenti per gironi di almeno {{min}} schermidori. Modificate la dimensione dei gironi del turno {{n}} nella formula.",
+    "round_blocked_split": "Turno {{n}} impossibile: {{count}} schermidori presenti non si ripartiscono in gironi da {{min}} a {{max}} schermidori. Modificate la dimensione dei gironi del turno {{n}} nella formula.",
     "round_checkin_banner": "Appello – Turno {{n}}: verifica i qualificati, poi genera i nuovi gironi (sorteggio in base alla classifica del turno precedente).",
     "entry_order_provisional": "Anteprima provvisoria: l’ordine di ingresso (ex aequo, non classificati) viene sorteggiato al lancio, poi il motore sorteggia i gironi secondo tale ordine. Potrai poi modificarli e rilanciarli.",
     "view_ranking_action": "Vedi la classifica →",
@@ -221,7 +225,10 @@
     "prep_referee_conflict": "Conflitto di neutralità: {{reasons}}",
     "prep_referee_proposed": "{{count}} arbitro/i proposto/i",
     "prep_referee_propose_failed": "Impossibile proporre gli arbitri: {{message}}",
-    "prep_referee_after_launch": "Ordine d'ingresso provvisorio: il motore sorteggia i gironi, gli arbitri si assegnano dopo l'avvio."
+    "prep_referee_after_launch": "Ordine d'ingresso provvisorio: il motore sorteggia i gironi, gli arbitri si assegnano dopo l'avvio.",
+    "prep_strips": "Pedane {{list}}",
+    "prep_strips_title": "Girone sdoppiato: su più pedane contemporaneamente, un arbitro per pedana",
+    "prep_strip_count": "N. pedane"
   },
   "ranking": {
     "rank": "Pos",
@@ -249,6 +256,7 @@
     "export_csv": "CSV",
     "export_xml_ffe": "XML (FFE)",
     "export_fff": "Risultati FFF (.fff)",
+    "export_fff_filtered": "Risultati FFF (.fff) — {{criteria}}",
     "export_pdf_ranking": "PDF classifica",
     "export_pdf_full_signed": "PDF completo con firme",
     "book_sections_title": "Contenuto del fascicolo",
@@ -909,6 +917,8 @@
     "print_title": "Stampa il foglio del girone (Ctrl+P)",
     "print_aria": "Stampa il foglio del girone",
     "signatures_title": "Firme — girone {{n}}",
+    "signatures_reset": "Correggi il foglio",
+    "signatures_reset_confirm": "Cancellare tutte le firme di questo girone? I tiratori dovranno firmare di nuovo sul tablet.",
     "signatures": "Consulta le firme",
     "not_signed": "Non firmato",
     "add_fencer": "Aggiungi uno schermidore a questo girone",
@@ -963,7 +973,10 @@
     "tableau_locked": "Tabellone sorteggiato: girone bloccato. Ogni correzione è verificata prima di essere applicata.",
     "tableau_correcting": "Correzione in corso: ogni punteggio modificato mostra il suo impatto su classifica e tabellone.",
     "tableau_correction_start": "Correggi un risultato",
-    "tableau_correction_end": "Termina la correzione"
+    "tableau_correction_end": "Termina la correzione",
+    "strips_n": "Pedane {{list}}",
+    "select_strips": "Scegli la prima pedana del girone {{n}}; le {{count}} pedane sono consecutive (altro numero: «Ripreparare»).",
+    "select_referees_strips": "Un arbitro per pedana per il girone {{n}}, nell'ordine delle pedane ({{list}}):"
   },
   "presentation": {
     "no_club": "Nessun club",
@@ -1157,7 +1170,9 @@
     "coherence_keep": "Mantieni",
     "coherence_show": "Mostra la formula",
     "coherence_category_changed": "Categoria o arma modificata: impostazioni della formula da verificare ({{count}}).",
-    "coherence_source": "Riferimento: stoccate per arma e categoria. Controllo indicativo, non impedisce il salvataggio."
+    "coherence_source": "Riferimento: stoccate per arma e categoria. Controllo indicativo, non impedisce il salvataggio.",
+    "pool_strips_per_pool": "Pedane per girone",
+    "pool_strips_per_pool_hint": "Girone sdoppiato: ogni girone si tira su più pedane contemporaneamente, un arbitro per pedana (almeno 2 tiratori per pedana, non a ondate). Bloccato dopo il sorteggio del turno."
   },
   "plural": {
     "common_password_set_one": "Password comune impostata per {{count}} pedana",
@@ -1279,6 +1294,11 @@
     "full_export": "Esportazione completa",
     "book_contents": "Sommario",
     "book_page": "Pagina",
+    "book_location": "Luogo",
+    "book_organizer": "Organizzatore",
+    "book_checkin_time": "Orario d'appello",
+    "book_scratch_time": "Orario di scratch",
+    "book_start_time": "Orario d'inizio",
     "generation_failed": "Generazione del PDF non riuscita",
     "global_stats": "Statistiche globali",
     "in_progress": "In corso",
@@ -1398,6 +1418,7 @@
     "col_license": "Tessera",
     "col_m": "M",
     "col_relay_target": "Obiettivo",
+    "strips": "Pedane",
     "col_gender": "Sesso",
     "gender_male": "Uomo",
     "gender_female": "Donna",
@@ -5093,6 +5114,9 @@
     "server_only": "Funzione riservata alla postazione server: eseguila dalla postazione che ospita la gara"
   },
   "apiError": {
+    "bracket_exists": "Tabellone già sorteggiato: gironi bloccati",
+    "pool_not_signed": "Nessuna firma su questo foglio",
+    "pool_not_found": "Girone non trovato",
     "invalid_credentials": "Nome utente o password errati",
     "certificate_mismatch": "Il certificato del server è cambiato: connessione rifiutata. Verifica l'indirizzo e la postazione server.",
     "certificate_not_confirmed": "Conferma l'impronta del certificato",

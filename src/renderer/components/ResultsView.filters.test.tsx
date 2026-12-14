@@ -2,7 +2,8 @@
 /**
  * Résultats : filtres du classement final de la formule (docs/adr/0043, F4d). Proposés seulement
  * s'ils sont réglés ; classement filtré renuméroté depuis 1 pour l'écran, le CSV, le PDF et la
- * copie ; XML fédéral, FFF et livre PDF signé gardent le classement complet.
+ * copie ; XML fédéral, « Résultats FFF » et livre PDF signé gardent le classement complet ; le
+ * FFF filtré est une entrée distincte (#2734). Épreuve mixte : le sexe est proposé sans réglage.
  */
 import '@testing-library/jest-dom';
 import React from 'react';
@@ -12,14 +13,20 @@ import type { Competition, Fencer, PoolRanking } from '../../shared/types';
 import { Category, FencerStatus, Gender } from '../../shared/types';
 import type { RankingFilterKey } from '../../shared/domain/ranking/rankingFilters';
 
-const { xml, fff, rankingPdf, printPdf, fullPdf } = vi.hoisted(() => ({
+const { xml, fff, fffFiltered, rankingPdf, printPdf, fullPdf } = vi.hoisted(() => ({
   xml: vi.fn((..._args: unknown[]) => '<xml/>'),
   fff: vi.fn((..._args: unknown[]) => 'fff'),
+  fffFiltered: vi.fn((..._args: unknown[]) => 'fff filtré'),
   rankingPdf: vi.fn(async (..._args: unknown[]) => undefined),
   printPdf: vi.fn(async (..._args: unknown[]) => undefined),
   fullPdf: vi.fn(async (..._args: unknown[]) => undefined),
 }));
-vi.mock('../hooks/useTranslation', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
+// Clé seule ; les critères du FFF filtré sont ajoutés pour vérifier le libellé (#2734)
+vi.mock('../hooks/useTranslation', () => ({
+  useTranslation: () => ({
+    t: (k: string, p?: { criteria?: string }) => (p?.criteria ? `${k} — ${p.criteria}` : k),
+  }),
+}));
 vi.mock('../api/BpmClientContext', () => ({ useBpmClient: () => ({ call: vi.fn() }) }));
 vi.mock('./Toast', () => ({ useToast: () => ({ showToast: vi.fn() }) }));
 vi.mock('../../features/pdfTemplates/hooks/usePdfTemplateStore', () => ({
@@ -31,6 +38,9 @@ vi.mock('../../shared/utils/multiFormatExport', () => ({
 }));
 vi.mock('../../shared/utils/fencerExport', () => ({
   exportResultsToFFF: fff,
+  exportFilteredResultsToFFF: fffFiltered,
+  hasFFFResults: (rows: Array<{ fencer: Fencer }>) =>
+    rows.some(r => r.fencer.status !== FencerStatus.EXCLUDED),
   encodeFFFWin1252: () => new Uint8Array(),
 }));
 vi.mock('../../shared/utils/pdfExport', () => ({
@@ -74,7 +84,7 @@ const results = [
 ];
 const pool = all.map((f, i) => ({ fencer: f, rank: i + 1 }) as PoolRanking);
 
-const view = (filters?: RankingFilterKey[], entryLevels?: string[]) => {
+const view = (filters?: RankingFilterKey[], entryLevels?: string[], gender?: Gender) => {
   const formula = (
     filters || entryLevels
       ? {
@@ -89,7 +99,9 @@ const view = (filters?: RankingFilterKey[], entryLevels?: string[]) => {
   ) as never;
   return render(
     <ResultsView
-      competition={{ id: 'c', title: 'Épreuve', settings: { formula } } as unknown as Competition}
+      competition={
+        { id: 'c', title: 'Épreuve', gender, settings: { formula } } as unknown as Competition
+      }
       poolRanking={pool}
       finalResults={results}
       fencers={all}
@@ -217,6 +229,65 @@ describe('Résultats : filtres du classement final', () => {
     expect(finals.map(r => r.fencer.id)).toEqual(['A', 'B', 'C', 'D']);
     exportMenu('results.export_fff');
     expect((fff.mock.calls[0][1] as unknown[]).length).toBe(4);
+  });
+
+  it('épreuve mixte sans filtres dans la formule : le sexe est proposé, seul (#2734)', () => {
+    view(undefined, undefined, Gender.MIXED);
+    const bar = screen.getByTestId('ranking-filters');
+    expect(within(bar).getByLabelText('rankingFilters.gender')).toBeInTheDocument();
+    expect(within(bar).queryByLabelText('rankingFilters.category')).toBeNull();
+    choose('rankingFilters.gender', 'F');
+    expect(rows().map(r => r!.replace(/\s+/g, ' '))).toEqual([
+      expect.stringMatching(/^1 ?B/),
+      expect.stringMatching(/^2 ?C/),
+    ]);
+  });
+
+  it('épreuve non mixte sans filtres : rien n’est proposé', () => {
+    view(undefined, undefined, Gender.FEMALE);
+    expect(screen.queryByTestId('ranking-filters')).toBeNull();
+  });
+
+  it('FFF filtré : entrée distincte, classement filtré, nom suffixé ; FFF complet inchangé (#2734)', () => {
+    let downloaded = '';
+    Object.assign(URL, { createObjectURL: () => 'blob:x' });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement
+    ) {
+      downloaded = this.download;
+    });
+    view(undefined, undefined, Gender.MIXED);
+    // Sans filtre : pas d'entrée filtrée
+    fireEvent.click(screen.getByRole('button', { name: /menu\.export/ }));
+    expect(screen.queryByTestId('results-export-fff-filtered')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /menu\.export/ }));
+    choose('rankingFilters.gender', 'F');
+    // Libellé : critères retenus
+    exportMenu('results.export_fff_filtered — genders.female');
+    expect(fffFiltered).toHaveBeenCalledTimes(1);
+    const [, filteredRows, filter] = fffFiltered.mock.calls[0] as [
+      unknown,
+      Array<{ rank: number; fencer: Fencer }>,
+      unknown,
+    ];
+    expect(filteredRows.map(r => [r.rank, r.fencer.id])).toEqual([
+      [1, 'B'],
+      [2, 'C'],
+    ]);
+    expect(filter).toEqual({ gender: 'F' });
+    expect(downloaded).toMatch(/genders\.female.*\.fff$/);
+    // « Résultats FFF (.fff) » reste le fichier complet, filtre actif
+    exportMenu('results.export_fff');
+    expect((fff.mock.calls[0][1] as unknown[]).length).toBe(4);
+    click.mockRestore();
+  });
+
+  it('FFF filtré : entrée grisée quand le classement filtré est vide', () => {
+    view(['category', 'handicap']);
+    choose('rankingFilters.category', 'U20');
+    fireEvent.click(screen.getByLabelText('rankingFilters.handicap_only'));
+    fireEvent.click(screen.getByRole('button', { name: /menu\.export/ }));
+    expect(screen.getByTestId('results-export-fff-filtered')).toBeDisabled();
   });
 
   it('livre PDF signé : classement complet, jamais filtré (docs/adr/0043, F4d)', async () => {

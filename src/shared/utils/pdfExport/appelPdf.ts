@@ -40,6 +40,7 @@ const APPEL_COL_HEADERS = (): Record<string, string> => ({
   department: pdfT('col_department', 'Département'),
   handedness: pdfT('col_handedness', 'Latéralité'),
   ranking: pdfT('col_ranking', 'Classement'),
+  license: pdfT('col_license', 'Licence'),
   status: pdfT('col_status', 'Statut'),
 });
 
@@ -84,6 +85,8 @@ function getFencerCellValue(fencer: Fencer, col: string, levels: readonly string
         : pdfT('handedness_right', 'Droitier');
     case 'ranking':
       return fencer.ranking ? `#${fencer.ranking}` : '-';
+    case 'license':
+      return fencer.license?.trim() || '-';
     case 'status':
       return APPEL_STATUS_LABELS()[fencer.status] ?? fencer.status;
     default:
@@ -146,7 +149,7 @@ export function generateAppelHTML(
   </div>`,
     'gold-bar': `  <div class="gold-bar"></div>`,
     'appel-table': `
-  <table>
+  <table class="appel-list">
     <thead><tr>${headers}</tr></thead>
     <tbody>${rows}</tbody>
   </table>`,
@@ -168,14 +171,14 @@ export function generateAppelHTML(
   <style>
     ${BASE_CSS}
     ${cssOverrides}
-    table { width: 100%; border-collapse: collapse; font-size: 9pt; }
-    th {
+    table.appel-list { width: 100%; border-collapse: collapse; font-size: 9pt; }
+    .appel-list th {
       background: var(--navy); color: var(--white);
       font-size: 8pt; font-weight: 700; text-transform: uppercase;
       letter-spacing: 0.8px; padding: 2.5mm 3mm; text-align: left;
     }
-    td { padding: 2mm 3mm; border-bottom: 1px solid var(--gray-light); vertical-align: middle; }
-    tr:nth-child(even) td { background: var(--gray-xlight); }
+    .appel-list td { padding: 2mm 3mm; border-bottom: 1px solid var(--gray-light); vertical-align: middle; }
+    .appel-list tr:nth-child(even) td { background: var(--gray-xlight); }
   </style>
 </head>
 <body>

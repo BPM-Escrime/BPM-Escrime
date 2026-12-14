@@ -31,7 +31,7 @@ const competitionId = {
     description: 'Identifiant de la compétition (list_competitions)',
   },
 };
-const FORMATS = ['xml', 'fff', 'csv', 'html', 'pdf'] as const;
+const FORMATS = ['xml', 'fff', 'csv', 'html', 'pdf', 'book'] as const;
 const GENDERS = Object.values(Gender);
 const CATEGORIES = Object.values(Category);
 
@@ -83,7 +83,7 @@ export const MCP_SPORT_TOOLS: McpWriteTool[] = [
     name: 'export_results',
     title: 'Exporter les résultats',
     description:
-      'Écrit les résultats dans un fichier d’un dossier accessible à l’agent : xml (BPM - Escrime / FFE), fff (classement FFE), csv (classement après poules), html ou pdf (classement final). ' +
+      'Écrit les résultats dans un fichier d’un dossier accessible à l’agent : xml (BPM - Escrime / FFE), fff (classement FFE), csv (classement après poules), html ou pdf (classement final), book (dossier complet en PDF, comme « PDF complet avec signatures » de l’écran : page de garde, sommaire, feuilles d’appel, poules de chaque tour avec signatures, classement provisoire, tableaux, classement final s’il est acquis ; toujours complet, sans filtre ; épreuve individuelle). ' +
       'Classement final : tableau terminé, ou, formule sans tableau, dernier tour de poules entièrement saisi. ' +
       '« overwrite: true » pour remplacer un fichier existant.',
     inputSchema: {

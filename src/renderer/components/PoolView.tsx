@@ -95,6 +95,7 @@ const PoolViewComponent: React.FC<PoolViewProps> = (props: PoolViewProps) => {
     finishedCount,
     totalMatches,
     signedFencerIds,
+    resetSignedFencerIds,
     openRefereeModal,
     assignedReferees,
     isMultiReferee,
@@ -419,6 +420,7 @@ const PoolViewComponent: React.FC<PoolViewProps> = (props: PoolViewProps) => {
               <PoolStripButton
                 poolNumber={pool.number}
                 strip={pool.strip}
+                strips={pool.strips}
                 stripRange={stripRange}
                 onChange={strip => onStripChange(pool.id, strip)}
               />
@@ -575,12 +577,14 @@ const PoolViewComponent: React.FC<PoolViewProps> = (props: PoolViewProps) => {
           {renderScoreModal()}
         </div>
       </div>
-      {showSignatures && (
+      {showSignatures && competitionId && (
         <PoolSignaturesModal
+          competitionId={competitionId}
           poolId={pool.id}
           poolNumber={pool.number}
           fencers={pool.fencers}
           onClose={() => setShowSignatures(false)}
+          onReset={resetSignedFencerIds}
         />
       )}
       {showAddFencerModal && competitionId && (
@@ -607,6 +611,7 @@ const PoolViewComponent: React.FC<PoolViewProps> = (props: PoolViewProps) => {
           poolNumber={pool.number}
           isMultiReferee={isMultiReferee}
           maxRefereesPerPool={maxRefereesPerPool}
+          strips={pool.strips}
           assignedReferee={assignedReferee}
           competitionReferees={competitionReferees}
           isLoadingReferees={isLoadingReferees}

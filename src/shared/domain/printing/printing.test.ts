@@ -63,6 +63,15 @@ describe('empreinte de la feuille de poule', () => {
     expect(poolSheetFingerprint(pool({ strip: 4 }))).not.toBe(base);
   });
 
+  it('poule dédoublée : ses pistes comptent, une poule sur une piste garde son empreinte (ADR-0074)', () => {
+    const base = poolSheetFingerprint(pool());
+    expect(poolSheetFingerprint(pool({ strips: [3] }))).toBe(base);
+    const split = poolSheetFingerprint(pool({ strips: [3, 4] }));
+    expect(split).not.toBe(base);
+    // Mêmes nombre de pistes et piste de tête, autre seconde piste (assignMatches, §4)
+    expect(poolSheetFingerprint(pool({ strips: [3, 5] }))).not.toBe(split);
+  });
+
   it('ignore les scores saisis après coup : la feuille imprimée reste à jour', () => {
     const p = pool();
     const scored = {

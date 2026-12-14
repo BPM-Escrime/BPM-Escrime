@@ -145,6 +145,10 @@
     "round_select_label": "Ronda de poules",
     "round_option": "Ronda {{n}}",
     "round_current": "en curs",
+    "round_not_drawn": "no sortejada",
+    "round_not_drawn_banner": "Ronda {{n}} encara no sortejada: les poules mostrades són les de la ronda {{prev}}.",
+    "round_blocked_min": "Ronda {{n}} impossible: {{count}} tiradors presents per a poules d'almenys {{min}} tiradors. Canvieu la mida de les poules de la ronda {{n}} a la fórmula.",
+    "round_blocked_split": "Ronda {{n}} impossible: {{count}} tiradors presents no es reparteixen en poules de {{min}} a {{max}} tiradors. Canvieu la mida de les poules de la ronda {{n}} a la fórmula.",
     "round_checkin_banner": "Crida – Ronda {{n}}: verifiqueu els classificats i genereu les noves poules (sorteig segons la classificació de la ronda anterior).",
     "entry_order_provisional": "Previsualització provisional: l’ordre d’entrada (empats, sense classificar) se sorteja en llançar, i el motor sorteja les poules segons aquest ordre. Després les podreu ajustar i tornar a llançar.",
     "view_ranking_action": "Veure classificació →",
@@ -221,7 +225,10 @@
     "prep_referee_conflict": "Conflicte de neutralitat: {{reasons}}",
     "prep_referee_proposed": "{{count}} àrbitre(s) proposat(s)",
     "prep_referee_propose_failed": "No s’han pogut proposar àrbitres: {{message}}",
-    "prep_referee_after_launch": "Ordre d'entrada provisional: el motor sorteja les poules; els àrbitres s'assignen després del llançament."
+    "prep_referee_after_launch": "Ordre d'entrada provisional: el motor sorteja les poules; els àrbitres s'assignen després del llançament.",
+    "prep_strips": "Pistes {{list}}",
+    "prep_strips_title": "Poule desdoblada: en diverses pistes alhora, un àrbitre per pista",
+    "prep_strip_count": "Núm. pistes"
   },
   "ranking": {
     "rank": "Pos",
@@ -249,6 +256,7 @@
     "export_csv": "CSV",
     "export_xml_ffe": "XML (FFE)",
     "export_fff": "Resultats FFF (.fff)",
+    "export_fff_filtered": "Resultats FFF (.fff) — {{criteria}}",
     "export_pdf_ranking": "PDF classificació",
     "export_pdf_full_signed": "PDF complet amb signatures",
     "book_sections_title": "Contingut del dossier",
@@ -909,6 +917,8 @@
     "print_title": "Imprimeix el full de poule (Ctrl+P)",
     "print_aria": "Imprimeix el full de poule",
     "signatures_title": "Signatures — poule {{n}}",
+    "signatures_reset": "Corregir la fulla",
+    "signatures_reset_confirm": "Esborrar totes les signatures d'aquesta poule? Els tiradors hauran de tornar a signar a la tauleta.",
     "signatures": "Consulta les signatures",
     "not_signed": "No signat",
     "add_fencer": "Afegeix un tirador a aquesta poule",
@@ -963,7 +973,10 @@
     "tableau_locked": "Quadre sortejat: poule bloquejada. Tota correcció es verifica abans d'aplicar-se.",
     "tableau_correcting": "Correcció en curs: cada resultat modificat mostra el seu impacte en la classificació i el quadre.",
     "tableau_correction_start": "Corregeix un resultat",
-    "tableau_correction_end": "Acaba la correcció"
+    "tableau_correction_end": "Acaba la correcció",
+    "strips_n": "Pistes {{list}}",
+    "select_strips": "Triar la primera pista de la poule {{n}}; les {{count}} pistes són consecutives (un altre nombre: «Tornar a preparar»).",
+    "select_referees_strips": "Un àrbitre per pista per a la poule {{n}}, en l'ordre de les pistes ({{list}}):"
   },
   "presentation": {
     "no_club": "Sense club",
@@ -1157,7 +1170,9 @@
     "coherence_keep": "Mantén",
     "coherence_show": "Mostra la fórmula",
     "coherence_category_changed": "Categoria o arma canviada: cal revisar els ajustos de la fórmula ({{count}}).",
-    "coherence_source": "Referent: tocs per arma i categoria. Verificació orientativa, no impedeix desar."
+    "coherence_source": "Referent: tocs per arma i categoria. Verificació orientativa, no impedeix desar.",
+    "pool_strips_per_pool": "Pistes per poule",
+    "pool_strips_per_pool_hint": "Poule desdoblada: cada poule es disputa en diverses pistes alhora, un àrbitre per pista (almenys 2 tiradors per pista, no en onades). Bloquejat un cop sortejada la ronda."
   },
   "plural": {
     "common_password_set_one": "Contrasenya comuna definida per a {{count}} pista",
@@ -1279,6 +1294,11 @@
     "full_export": "Exportació completa",
     "book_contents": "Sumari",
     "book_page": "Pàgina",
+    "book_location": "Lloc",
+    "book_organizer": "Organitzador",
+    "book_checkin_time": "Hora de crida",
+    "book_scratch_time": "Hora de scratch",
+    "book_start_time": "Hora d'inici",
     "generation_failed": "Error en generar el PDF",
     "global_stats": "Estadístiques generals",
     "in_progress": "En curs",
@@ -1398,6 +1418,7 @@
     "col_license": "Llicència",
     "col_m": "M",
     "col_relay_target": "Objectiu",
+    "strips": "Pistes",
     "col_gender": "Sexe",
     "gender_male": "Home",
     "gender_female": "Dona",
@@ -5093,6 +5114,9 @@
     "server_only": "Funció reservada al lloc servidor: feu-ho des del lloc que allotja la competició"
   },
   "apiError": {
+    "bracket_exists": "Quadre ja sorteig: poules bloquejades",
+    "pool_not_signed": "No hi ha cap signatura en aquesta fulla",
+    "pool_not_found": "Poule no trobada",
     "invalid_credentials": "Usuari o contrasenya incorrectes",
     "certificate_mismatch": "El certificat del servidor ha canviat: connexió rebutjada. Comproveu l'adreça i el lloc servidor.",
     "certificate_not_confirmed": "Confirmeu l'empremta del certificat",

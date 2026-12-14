@@ -19,10 +19,25 @@ import { readInputModes } from '../../components/settingsModal.helpers';
 import { useBpmClient } from '../../api/BpmClientContext';
 import { useRemoteApi } from '../../api/remoteApi';
 import { getPref, setPref, safeStorage } from '../../services/preferences';
+import { isSplitPool } from '../../../shared/domain/pools/splitPool';
 
 type Ctx = PoolViewProps;
 
 /** État de la vue de poule : affichage, colonnes, arbitres, annulation, ordre des matchs (extrait de PoolViewComponent, #1599) */
+/**
+ * Feuille de poule verrouillée au poste : tous les tireurs ont signé (ADR-0072).
+ * Remise à zéro = liste de signatures vide : la poule redevient signable.
+ */
+export function isPoolSheetLocked(
+  fencers: readonly { id: string }[],
+  signedFencerIds: readonly string[]
+): boolean {
+  return (
+    fencers.length > 0 &&
+    signedFencerIds.filter(id => fencers.some(f => f.id === id)).length >= fencers.length
+  );
+}
+
 export function usePoolViewState(ctx: Ctx) {
   const client = useBpmClient();
   const remote = useRemoteApi();
@@ -49,7 +64,7 @@ export function usePoolViewState(ctx: Ctx) {
     cardScale = 1,
     onMatchArenaChange,
     onRefereeAssigned,
-    maxRefereesPerPool = 1,
+    maxRefereesPerPool: refereesSetting = 1,
     autoFillReferees,
     onAutoFillReferees,
     waveMatchIds,
@@ -58,6 +73,8 @@ export function usePoolViewState(ctx: Ctx) {
 
   const { t } = useTranslation();
   const { showToast, showUndoToast } = useToast();
+  // Poule dédoublée : un arbitre par piste, dans l'ordre des pistes (docs/adr/0074 §5)
+  const maxRefereesPerPool = isSplitPool(pool) ? pool.strips!.length : refereesSetting;
   // Paires de la vague en cours, repérées par tireurs (cellules de la matrice)
   const waveHighlightPairs = useMemo(() => {
     if (!waveMatchIds?.size) return undefined;
@@ -238,9 +255,7 @@ export function usePoolViewState(ctx: Ctx) {
 
   const isLaserSabre = weapon === Weapon.LASER;
   const tieByVictory = tieBreakByVictory ?? isLaserSabre;
-  const isSignedLocked =
-    pool.fencers.length > 0 &&
-    signedFencerIds.filter(id => pool.fencers.some(f => f.id === id)).length >= pool.fencers.length;
+  const isSignedLocked = isPoolSheetLocked(pool.fencers, signedFencerIds);
   // Tableau tiré : poule figée hors correction explicite (#1996)
   const isTableauLocked = !!tableauFreeze && !tableauFreeze.correcting;
   const isLocked = isSignedLocked || isTableauLocked;
@@ -294,6 +309,9 @@ export function usePoolViewState(ctx: Ctx) {
     });
     return unsub;
   }, [client, remote, pool.id, competitionId]);
+
+  // Après remise à zéro de la feuille (ADR-0072) : la poule redevient signable, plus verrouillée
+  const resetSignedFencerIds = useCallback(() => setSignedFencerIds([]), []);
 
   // Raccourcis clavier
 
@@ -369,6 +387,7 @@ export function usePoolViewState(ctx: Ctx) {
     togglePdfHideStatColumns,
     togglePdfLandscape,
     signedFencerIds,
+    resetSignedFencerIds,
     matchArenaOverrides,
     showRefereeModal,
     competitionReferees,

@@ -142,10 +142,6 @@ export function createMenu(
           accelerator: 'CmdOrCtrl+T',
           click: () => getMainWindow()?.webContents.send('menu:add-fencer'),
         },
-        {
-          label: L.addReferee,
-          click: () => getMainWindow()?.webContents.send('menu:add-referee'),
-        },
         { type: 'separator' },
         {
           label: L.startRemote,

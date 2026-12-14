@@ -145,6 +145,10 @@
     "round_select_label": "分組輪次",
     "round_option": "第 {{n}} 輪",
     "round_current": "進行中",
+    "round_not_drawn": "未抽籤",
+    "round_not_drawn_banner": "第 {{n}} 輪尚未抽籤：顯示的是第 {{prev}} 輪的分組。",
+    "round_blocked_min": "第 {{n}} 輪無法進行：已報到劍手 {{count}} 名，每組最少需 {{min}} 名劍手。請在賽制中修改第 {{n}} 輪的分組人數。",
+    "round_blocked_split": "第 {{n}} 輪無法進行：已報到劍手 {{count}} 名，無法分成每組 {{min}} 至 {{max}} 名劍手的分組。請在賽制中修改第 {{n}} 輪的分組人數。",
     "round_checkin_banner": "點名 – 第 {{n}} 輪：確認晉級者，然後按上一輪排名產生新分組。",
     "entry_order_provisional": "暫定預覽：開始時抽定入場順序（同名次、未排名者），系統再按此順序編排分組。之後可調整並重新開始。",
     "view_ranking_action": "查看排名 →",
@@ -221,7 +225,10 @@
     "prep_referee_conflict": "中立衝突：{{reasons}}",
     "prep_referee_proposed": "已建議 {{count}} 名裁判",
     "prep_referee_propose_failed": "無法建議裁判：{{message}}",
-    "prep_referee_after_launch": "入場次序未定：由系統抽籤分組，裁判於開始後指派。"
+    "prep_referee_after_launch": "入場次序未定：由系統抽籤分組，裁判於開始後指派。",
+    "prep_strips": "劍道 {{list}}",
+    "prep_strips_title": "分道小組：同時在多條劍道進行，每條劍道一名裁判",
+    "prep_strip_count": "劍道數"
   },
   "ranking": {
     "rank": "排名",
@@ -249,6 +256,7 @@
     "export_csv": "CSV",
     "export_xml_ffe": "XML (FFE)",
     "export_fff": "成績 FFF (.fff)",
+    "export_fff_filtered": "成績 FFF (.fff) — {{criteria}}",
     "export_pdf_ranking": "排名 PDF",
     "export_pdf_full_signed": "完整 PDF（含簽名）",
     "book_sections_title": "文件內容",
@@ -909,6 +917,8 @@
     "print_title": "列印小組表（Ctrl+P）",
     "print_aria": "列印小組表",
     "signatures_title": "簽名 — 第 {{n}} 組",
+    "signatures_reset": "更正記錄表",
+    "signatures_reset_confirm": "清除此小組的所有簽名？選手需在平板上重新簽名。",
     "signatures": "查看簽名",
     "not_signed": "未簽名",
     "add_fencer": "加入劍手至此小組",
@@ -963,7 +973,10 @@
     "tableau_locked": "淘汰賽表已抽籤：分組已鎖定。任何更正均會先核對影響再套用。",
     "tableau_correcting": "正在更正：每個修改的比分會顯示對排名及淘汰賽表的影響。",
     "tableau_correction_start": "更正結果",
-    "tableau_correction_end": "結束更正"
+    "tableau_correction_end": "結束更正",
+    "strips_n": "劍道 {{list}}",
+    "select_strips": "選擇第 {{n}} 組的第一條劍道；{{count}} 條劍道相連（其他數目：「重新準備」）。",
+    "select_referees_strips": "第 {{n}} 組每條劍道一名裁判，按劍道次序（{{list}}）："
   },
   "presentation": {
     "no_club": "沒有所屬會",
@@ -1157,7 +1170,9 @@
     "coherence_keep": "保留",
     "coherence_show": "查看賽制",
     "coherence_category_changed": "組別或武器已更改：請檢查賽制設定（{{count}}）。",
-    "coherence_source": "參考：按武器及組別的擊中次數。僅供參考，不影響儲存。"
+    "coherence_source": "參考：按武器及組別的擊中次數。僅供參考，不影響儲存。",
+    "pool_strips_per_pool": "每組劍道數",
+    "pool_strips_per_pool_hint": "分道小組：每組同時在多條劍道進行，每條劍道一名裁判（每條劍道至少 2 名劍手，不適用於分波）。該輪抽籤後鎖定。"
   },
   "plural": {
     "common_password_set_one": "已為 {{count}} 條劍道設定共用密碼",
@@ -1279,6 +1294,11 @@
     "full_export": "完整匯出",
     "book_contents": "目錄",
     "book_page": "頁",
+    "book_location": "地點",
+    "book_organizer": "主辦單位",
+    "book_checkin_time": "點名時間",
+    "book_scratch_time": "Scratch 時間",
+    "book_start_time": "開始時間",
     "generation_failed": "PDF 產生失敗",
     "global_stats": "整體統計",
     "in_progress": "進行中",
@@ -1398,6 +1418,7 @@
     "col_license": "會員編號",
     "col_m": "場",
     "col_relay_target": "目標",
+    "strips": "劍道",
     "col_gender": "性別",
     "gender_male": "男",
     "gender_female": "女",
@@ -5093,6 +5114,9 @@
     "server_only": "僅限伺服器工作站：請在存放該比賽的工作站上進行"
   },
   "apiError": {
+    "bracket_exists": "淘汰賽已抽籤：小組已鎖定",
+    "pool_not_signed": "此記錄表沒有簽名",
+    "pool_not_found": "找不到小組",
     "invalid_credentials": "登入名稱或密碼錯誤",
     "certificate_mismatch": "伺服器證書已變更：連線被拒。請檢查地址及伺服器工作站。",
     "certificate_not_confirmed": "請確認證書指紋",

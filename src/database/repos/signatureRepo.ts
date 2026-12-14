@@ -18,6 +18,11 @@ export class SignatureRepo {
     );
   }
 
+  /** Remise à zéro d'une feuille de poule (ADR-0072) : efface toutes ses signatures */
+  deletePool(poolId: string): void {
+    this.sql.run(`DELETE FROM pool_signatures WHERE pool_id = ?`, [poolId]);
+  }
+
   getPool(poolId: string): FencerSignature[] {
     return this.sql
       .queryAll<{ fencer_id: string; signature_data: string }>(
