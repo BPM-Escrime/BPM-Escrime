@@ -1,7 +1,7 @@
 # ADR-0077 — Plan publié de la journée : versions figées sur le serveur, blocs déplacés, heure annoncée contre heure estimée
 
-- **Statut** : Proposée. Principes validés par le mainteneur le 2026-12-14 (réponses ci-dessous) ;
-  acceptée au merge de la PR de l'ADR (revue du mainteneur). Amendements annoncés de
+- **Statut** : Acceptée (validée par le mainteneur le 2026-12-14, après relecture de la PR #2788).
+  Principes validés le 2026-12-14 (réponses ci-dessous). Amendements annoncés de
   l'[ADR-0067](0067-onglet-salle-etat-temporel-journee.md) §2, §4 et §6 et de
   l'[ADR-0069](0069-vue-plan-salle-journee.md) §2 (§8), à écrire dans la PR du lot 1
 - **Date** : 2026-12-14
