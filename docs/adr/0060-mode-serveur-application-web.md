@@ -155,6 +155,7 @@ Lots, une PR chacun, en draft sans auto-merge (épique #1978) :
    `admin`, changement forcé, arrivée sur l'application) _(Amendé le 2026-12-14 : remplace « parcours complet […] création d'épreuve, poules, tableau, résultats » ; le parcours d'épreuve (création, poules, tableau, résultats) fera l'objet d'un lot 8, à ouvrir)._ Doc :
    `docs/MODE_SERVEUR.md`, `docs/SECURITE_SAISIE_DISTANTE.md`, `CLAUDE.md` (commandes).
 7. Empaquetage Docker et systemd : #2457, sur `--server`.
+8. Parcours d'épreuve dans le navigateur contre `--server` (création d'épreuve, poules, tableau, résultats), E2E dédié. Ouvert par l'amendement du 2026-12-14.
 
 Amendements sur place (statut daté, phrases « remplace « … » »), écrits dans cette PR,
 comme l'ADR-0054 l'a fait pour la gestion des comptes. Chaque phrase « jamais servie(s) sur le
