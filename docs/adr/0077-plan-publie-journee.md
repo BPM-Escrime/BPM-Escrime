@@ -198,7 +198,7 @@ opérations de la journée (`getDayTimeline`, `addDayUnavailability`), pas de jo
   publié dans `shared/domain/dayPlan` (retard, blocs déplacés, version suivante, heures gardées
   des blocs commencés), heure injectée.
 - Écran : glisser-déposer dans le Gantt de la vue Plan, punaise, bouton « Publier », liste des
-  convocations déplacées, bandeau, versions ; pastilles orange et verte.
+  convocations déplacées, bandeau, versions ; pastilles orange et bleue.
 - Archive `.bpm` : versions et épingles suivent la journée, comme `event_day_unavailability`.
 - Livraison en deux lots : lot 1, stockage, contrat, épingle, publication, retard et pastilles
   dans l'onglet Salle ; lot 2, réseau et convocations imprimées (§8).
@@ -207,7 +207,7 @@ opérations de la journée (`getDayTimeline`, `addDayUnavailability`), pas de jo
 - Tests : domaine (`dayPlanner.test.ts` : épingles, décalage ; `dayPlan.test.ts` : retard,
   blocs déplacés, heures gardées) ; migration ; moteur (`dayPlan.test.ts` : version périmée,
   confirmation exigée, bloc commencé) ; `contractNaming.test.ts`, `wsLocalRefusal.test.ts` ;
-  écran (`DayRoomView.test.tsx` : glisser, confirmation, publier, orange, vert).
+  écran (`DayRoomView.test.tsx` : glisser, confirmation, publier, orange, bleu).
 
 ## Réponses du mainteneur (2026-12-14, avant l'ADR)
 
