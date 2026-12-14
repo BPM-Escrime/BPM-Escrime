@@ -223,6 +223,48 @@ d('consolante : création, scores, fin de phase (ADR-0078)', () => {
     expect(divergences(comp.id)).toEqual([]);
   });
 
+  it('réintégration au premier tour : admise avant le premier match de la consolante, refusée après', async () => {
+    const start = async () => {
+      const comp = setup(12);
+      await poolsThen(comp.id, { entrants: 'firstRound', thirdPlace: false });
+      await call('generateTableau', { competitionId: comp.id });
+      const first = listMatches(ctx, comp.id, { state: 'ready' }).filter(isMain);
+      // Abandon au premier tour : l'adversaire passe
+      const [x, ...rest] = first;
+      await call('withdrawFencer', {
+        competitionId: comp.id,
+        fencerId: x.fencerB!.id,
+        reason: 'abandon',
+        matchId: x.matchId,
+      });
+      for (const [i, m] of rest.entries())
+        await call('recordScore', {
+          competitionId: comp.id,
+          matchId: m.matchId,
+          scoreA: 15,
+          scoreB: i,
+        });
+      expect(session(comp.id).plate.entrants).toContain(x.fencerB!.id);
+      return { comp, retired: x.fencerB!.id };
+    };
+    // Consolante non commencée : la réintégration rouvre le match, la consolante se retire
+    const a = await start();
+    await call('reinstateFencer', { competitionId: a.comp.id, fencerId: a.retired });
+    expect(session(a.comp.id).plate ?? null).toBeNull();
+    // Commencée : entrants figés, réintégration refusée
+    const b = await start();
+    const [pm] = listMatches(ctx, b.comp.id, { state: 'ready' }).filter(isPlate);
+    await call('recordScore', {
+      competitionId: b.comp.id,
+      matchId: pm.matchId,
+      scoreA: 15,
+      scoreB: 2,
+    });
+    await expect(
+      call('reinstateFencer', { competitionId: b.comp.id, fencerId: b.retired })
+    ).rejects.toMatchObject({ code: 'next_match_played' });
+  });
+
   it('both : perdants du premier tour puis éliminés des poules', async () => {
     const comp = setup(12);
     await poolsThen(comp.id, { entrants: 'both', thirdPlace: false });

@@ -6,7 +6,7 @@ import { describe, it, expect, vi } from 'vitest';
 
 vi.mock('../mainWindowRef', () => ({ getSharedMainWindow: () => null }));
 
-import { arenaLeftHanded } from './arenaBroadcast';
+import { arenaLeftHanded, arenaTimerSeconds } from './arenaBroadcast';
 import type { ArenaMatch } from '../../shared/types/remote';
 
 const match = (a: string, b: string) =>
@@ -26,5 +26,14 @@ describe('arenaLeftHanded', () => {
   it('arme non olympique ou pas de match : rien', () => {
     expect(arenaLeftHanded(match('L', 'R'), 'L')).toBe(false);
     expect(arenaLeftHanded(null, 'E')).toBe(false);
+  });
+});
+
+describe('arenaTimerSeconds', () => {
+  it('match de la consolante (ADR-0078) : durée du tableau ; match de poule : durée des poules', () => {
+    expect(arenaTimerSeconds({ poolId: null }, 180, 540)).toBe(540);
+    expect(arenaTimerSeconds({ id: 'plate-4-0' } as { poolId?: string }, 180, 540)).toBe(540);
+    expect(arenaTimerSeconds({ poolId: 'p1' }, 180, 540)).toBe(180);
+    expect(arenaTimerSeconds(null, 180, 540)).toBe(540);
   });
 });

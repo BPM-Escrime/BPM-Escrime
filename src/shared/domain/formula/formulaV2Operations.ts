@@ -74,6 +74,7 @@ import { TABLEAU_DRAW_MODES, type TableauDrawMode } from '../tableau/tableauDraw
 import {
   PLATE_PATCH_HINT,
   drawBoundsIssue,
+  branchPlateIssues,
   plateIssue,
   placesUpToIssue,
   readPlatePatch,
@@ -1249,6 +1250,9 @@ function formulaIssues(
   if (placement) out.push(placement);
   const split = f.phases.find(isSplit);
   if (split) out.push(...splitIssues(split, scope));
+  // Consolante d'un tableau de branche : phases avant la scission comprises (docs/adr/0078)
+  if (split)
+    out.push(...branchPlateIssues(f.phases, split).map(m => remark('invalid_plate', 'split', m)));
   // Branche restée : tableau séparé après les poules (ADR-0024), donc juste après un tour
   const prev = split ? f.phases[f.phases.indexOf(split) - 1] : undefined;
   if (split?.branches.some(b => b.stayInCompetition) && prev && !isPool(prev))

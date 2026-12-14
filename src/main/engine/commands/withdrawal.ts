@@ -25,8 +25,12 @@ import {
   type WithdrawalState,
 } from '../../../shared/domain/fencers/withdrawal';
 import type { PlateTableau } from '../../../shared/domain/tableau/plate';
-import { isBracketComplete, propagateWinners } from '../../../shared/domain/tableau/tableauTypes';
-import { plateInput } from './plate';
+import {
+  deriveFirstRound,
+  isBracketComplete,
+  propagateWinners,
+} from '../../../shared/domain/tableau/tableauTypes';
+import { assertPlateEntrantsOpen, plateInput } from './plate';
 import { isPoolComplete } from '../../../shared/domain/pools/poolCompletion';
 import { CommandError, type CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
@@ -292,6 +296,12 @@ export function reinstateFencer(ctx: CommandContext, input: ReinstateFencerInput
     now: new Date(),
   });
   if (!plan.ok) refuse(plan.code);
+  // Consolante commencée : ses entrants sont figés, le premier tour ne se rouvre pas (docs/adr/0078)
+  const firstRound = deriveFirstRound(state.tableau);
+  assertPlateEntrantsOpen(
+    { ...plateInput(ctx, comp, session, slot), current: state.plate ?? null },
+    plan.restoredMatchIds.some(id => state.tableau.some(m => m.id === id && m.round === firstRound))
+  );
   const report = {
     dryRun: !!input.dryRun,
     fencerId: fencer.id,

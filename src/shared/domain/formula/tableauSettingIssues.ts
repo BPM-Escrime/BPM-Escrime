@@ -4,7 +4,12 @@
  * (docs/adr/0078). Domaine pur.
  * Licensed under GPL-3.0
  */
-import { TABLEAU_PLACES_UP_TO, type FormulaPhaseV2, type TableauPhase } from './formulaV2';
+import {
+  TABLEAU_PLACES_UP_TO,
+  type FormulaPhaseV2,
+  type SplitPhase,
+  type TableauPhase,
+} from './formulaV2';
 import { isTableauDrawBound } from '../tableau/tableauDraw';
 import {
   PLATE_ENTRANTS,
@@ -50,6 +55,26 @@ export function plateIssue(
   if (takesPoolEliminated(t.plate) && !(prev ? prev.kind === 'pool' : inBranch))
     return 'consolante des éliminés des poules : un tour de poules juste avant le tableau';
   return null;
+}
+
+/**
+ * Consolante d'un tableau de branche jugée avec les phases qui précèdent la scission (tour de
+ * poules juste avant, tableau arrêté avant) : ce que la branche seule admet en début de branche.
+ * Messages préfixés par la branche ; une remarque déjà donnée par la branche seule n'est pas
+ * répétée (docs/adr/0078).
+ */
+export function branchPlateIssues(phases: FormulaPhaseV2[], split: SplitPhase): string[] {
+  const before = phases.slice(0, phases.indexOf(split));
+  return split.branches.flatMap((b, i) =>
+    b.phases
+      .filter((p): p is TableauPhase => p.kind === 'tableau')
+      .flatMap(t => {
+        const issue = plateIssue([...before, ...b.phases], t, false);
+        return issue && !plateIssue(b.phases, t, true)
+          ? [`branche « ${(b.label ?? '').trim() || i + 1} » : tableau : ${issue}`]
+          : [];
+      })
+  );
 }
 
 /**

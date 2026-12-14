@@ -74,6 +74,18 @@ export function arenaLeftHanded(
   return !!match && needsLeftHandedSwap(weapon, match.fencerA, match.fencerB);
 }
 
+/**
+ * Durée du chrono d'une arène : celle des poules pour un match de poule, sinon celle du tableau
+ * (tableau, tableaux de classement, consolante : docs/adr/0078)
+ */
+export function arenaTimerSeconds(
+  match: { poolId?: string | null } | null | undefined,
+  poolSeconds: number,
+  tableSeconds: number
+): number {
+  return match?.poolId ? poolSeconds : tableSeconds;
+}
+
 export function broadcastArenaUpdate(
   ctx: ArenaBroadcastContext,
   arenaId: string,
@@ -83,7 +95,6 @@ export function broadcastArenaUpdate(
   if (arena && update.match !== undefined)
     arena.leftHanded = arenaLeftHanded(update.match, ctx.sessionWeapon);
   const override = ctx.arenaThemeOverrides.get(arenaId);
-  const isPoolMatch = !!arena?.currentMatch?.poolId;
   const updateWithPhotos: ArenaUpdate = {
     ...update,
     swapped: arena?.swapped ?? false,
@@ -98,7 +109,11 @@ export function broadcastArenaUpdate(
     refereeFeatureEnabled: ctx.sessionRefereeFeatureEnabled,
     blackCardEnabled: ctx.sessionBlackCardEnabled,
     referees: ctx.getSessionReferees(),
-    timerDuration: isPoolMatch ? ctx.sessionPoolTimerSeconds : ctx.sessionTableTimerSeconds,
+    timerDuration: arenaTimerSeconds(
+      arena?.currentMatch,
+      ctx.sessionPoolTimerSeconds,
+      ctx.sessionTableTimerSeconds
+    ),
     restSeconds: ctx.sessionRestSeconds,
     modernRules: ctx.sessionModernRules,
     refereeSelected: ctx.arenaRefereeSelected.get(arenaId) ?? false,
