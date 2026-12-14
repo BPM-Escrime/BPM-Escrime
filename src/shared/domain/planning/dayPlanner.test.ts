@@ -5,6 +5,7 @@ import {
   splitPools,
   tableauRounds,
   type PlannerInput,
+  unitMs,
 } from './dayPlanner';
 
 const MIN = 60_000;
@@ -405,6 +406,22 @@ describe('planDay : blocs déplacés (#2702, docs/adr/0078 §4)', () => {
     const poolsEnd = Math.max(...plan.blocks.filter(b => b.kind === 'pool').map(b => b.end));
     expect(t16.start).toBe(poolsEnd + DEFAULT_REST_MS);
     expect(plan.alerts.find(a => a.type === 'pin_shifted')).toMatchObject({ cause: 'rest' });
+  });
+
+  it('durée ⌈matchs ÷ N⌉ × durée unitaire sur ses N pistes ; N arbitres de l’arme (ADR-0074 §6)', () => {
+    const input = one({
+      referees: { E: 1 },
+      pinned: [{ id: 'e:pool:1', strips: [3, 4], start: H9 }],
+    });
+    const plan = planDay(input);
+    const b = block(plan, 'e:pool:1');
+    const unit = unitMs(input.events[0], 'pool', input.durations);
+    expect(b.strips).toEqual([3, 4]);
+    expect(b.end - b.start).toBe(Math.ceil(b.matches / 2) * unit);
+    // Un seul arbitre d'épée : le bloc déplacé en demande deux
+    expect(plan.alerts).toContainEqual(
+      expect.objectContaining({ type: 'referees_short', blockId: 'e:pool:1', needed: 2 })
+    );
   });
 
   it('bloc commencé : épingle ignorée', () => {
