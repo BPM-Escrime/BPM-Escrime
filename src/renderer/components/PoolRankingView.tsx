@@ -77,8 +77,8 @@ interface PoolRankingViewProps {
   teamEntry?: boolean;
   /** Tableau tiré : classement figé, ni recalcul ni modification manuelle (#1996) */
   rankingFrozen?: boolean;
-  /** Bouton « tableau » affiché dans la barre du haut : retiré du bas de page (#2008) */
-  tableauActionInNav?: boolean;
+  /** Bouton « tableau » ou « résultats » affiché dans la barre du haut : retiré du bas de page (#2008) */
+  nextActionInNav?: boolean;
   /** Titre de l'épreuve, dans le nom des fichiers exportés (#2635) */
   competitionTitle?: string;
   /** Origine du classement tirée de la formule (#2746) : encadré, PDF et impression */
@@ -106,7 +106,7 @@ const PoolRankingView: React.FC<PoolRankingViewProps> = ({
   onSplitOff,
   nextRoundAction,
   teamEntry = false,
-  tableauActionInNav = false,
+  nextActionInNav = false,
 }) => {
   const { t } = useTranslation();
   const { showToast } = useToast();
@@ -882,7 +882,7 @@ const PoolRankingView: React.FC<PoolRankingViewProps> = ({
                   </Button>
                 )
               )
-            ) : tableauActionInNav ? null : (
+            ) : nextActionInNav ? null : (
               <Button variant="primary" data-tour="go-tableau" onClick={() => onGoToTableau?.()}>
                 {rankingFrozen
                   ? t('poolRanking.see_tableau')
@@ -891,7 +891,7 @@ const PoolRankingView: React.FC<PoolRankingViewProps> = ({
                     : t('poolRanking.go_tableau')}
               </Button>
             )
-          ) : (
+          ) : nextActionInNav ? null : (
             <Button variant="primary" onClick={onGoToResults}>
               {t('poolRanking.see_results')}
             </Button>

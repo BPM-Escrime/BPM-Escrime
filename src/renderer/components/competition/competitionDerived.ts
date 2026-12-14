@@ -10,11 +10,12 @@ import { pendingSplitOf, type FormulaV2 } from '../../../shared/domain/formula/f
 type TranslateFn = (key: string, params?: { [key: string]: string | number }) => string;
 
 /**
- * Action « tableau » de la barre du haut sur l'étape Classement (#2008).
- * null : tour intermédiaire, pas d'élimination directe, tour passé consulté
- * ou séparation par genre (boutons par groupe restés sous le classement).
+ * Action « suite » de la barre du haut sur l'étape Classement : tableau (#2008), ou résultats
+ * sans élimination directe (même place que sur les autres étapes).
+ * null : tour intermédiaire, tour passé consulté, ou séparation par genre avant un tableau
+ * (boutons par groupe restés sous le classement).
  */
-export function rankingTableauNavAction(params: {
+export function rankingNavAction(params: {
   t: TranslateFn;
   hasDirectElimination: boolean;
   hasNextRound: boolean;
@@ -24,16 +25,14 @@ export function rankingTableauNavAction(params: {
   poolWinnersOnly: boolean;
   pools: Pool[];
   onGoToTableau: () => void;
+  onGoToResults: () => void;
 }): { label: string; action: () => void } | null {
   const { t, pools } = params;
-  if (
-    !params.hasDirectElimination ||
-    params.hasNextRound ||
-    params.viewingPastRound ||
-    params.splitByGender
-  ) {
-    return null;
+  if (params.hasNextRound || params.viewingPastRound) return null;
+  if (!params.hasDirectElimination) {
+    return { label: t('poolRanking.see_results'), action: params.onGoToResults };
   }
+  if (params.splitByGender) return null;
   const label = params.frozen
     ? t('poolRanking.see_tableau')
     : params.poolWinnersOnly

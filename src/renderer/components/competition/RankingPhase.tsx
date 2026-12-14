@@ -45,8 +45,8 @@ interface RankingPhaseProps {
   onRankingChange: (ranking: PoolRanking[]) => void;
   onSplitOff: RankingViewProps['onSplitOff'];
   nextRoundAction: RankingViewProps['nextRoundAction'];
-  /** Bouton tableau déplacé dans la barre du haut (#2008) */
-  tableauActionInNav?: boolean;
+  /** Bouton tableau ou résultats déplacé dans la barre du haut (#2008) */
+  nextActionInNav?: boolean;
   /** Tableau tiré : classement figé (#1996) */
   rankingFrozen?: boolean;
   /** Entrée en équipes (binômes) : classement des équipes avec filtres (docs/adr/0043) */
@@ -84,7 +84,7 @@ const RankingPhase: React.FC<RankingPhaseProps> = ({
   onRankingChange,
   onSplitOff,
   nextRoundAction,
-  tableauActionInNav,
+  nextActionInNav,
   rankingFrozen,
   isTeamEntry,
   launchedWave,
@@ -137,7 +137,7 @@ const RankingPhase: React.FC<RankingPhaseProps> = ({
         splitOffGroups={splitOffCompetitionIds}
         onSplitOff={onSplitOff}
         nextRoundAction={nextRoundAction}
-        tableauActionInNav={tableauActionInNav}
+        nextActionInNav={nextActionInNav}
         rankingFrozen={rankingFrozen}
       />
     )}
