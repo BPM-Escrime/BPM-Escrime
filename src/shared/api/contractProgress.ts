@@ -25,7 +25,7 @@ export const progressOperations = {
       'Avancement de chaque épreuve du poste (docs/adr/0062, #2533) : phase en cours (la première non terminée : poules, barrages, tableau…) et matchs saisis / total de cette phase, pour la carte d’accueil. Une ligne par épreuve, une seule requête.',
     input: z.object({}),
     output: z.array(CompetitionProgressSchema),
-    permission: 'competition:read',
+    permissions: ['competition:read'],
     mcp: { name: 'list_competition_progress', title: 'Avancement des épreuves' },
   }),
 } as const;

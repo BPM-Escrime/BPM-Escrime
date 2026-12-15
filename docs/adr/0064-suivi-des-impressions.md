@@ -4,6 +4,8 @@
   amendée le 2026-12-13 (aides au remplissage hors empreinte : cases de touches et cases à remplir
   de la feuille de poule, #2726 ; validé par le mainteneur le 2026-12-13. Le code de #2726, écrit
   avant, est mis en conformité par cet amendement et n'est poussé qu'après sa validation) ;
+  amendée le 2026-12-15 (droit de `recordPrint` : groupe OU de `competition:write`, au lieu de
+  « comme les autres commandes de `competition:write` » ; validé par le mainteneur le 2026-12-15) ;
   amendée le 2026-12-15 (heure annoncée du plan publié imprimée sur la feuille de poule, la
   feuille de match et l'arbre, dans l'empreinte, [ADR-0079](0079-plan-publie-journee.md) §9 ;
   validé par le mainteneur le 2026-12-15, avant le code du lot 2 de #2702)
@@ -79,8 +81,12 @@ pour une étape précise : les poules d'un tour, les matchs d'un tour du tableau
 - Droit : **`competition:write`** (bail du poste, [ADR-0029](0029-multi-poste-roles-bail.md)).
   `recordPrint` ne change pas la structure de l'épreuve : elle n'entre pas dans la liste fermée
   de `structure:write`. Au découpage du lot 3 ([ADR-0054](0054-amendement-0029-rbac-granulaire.md)),
-  elle suit les droits d'orchestration de l'épreuve, comme les autres commandes de
-  `competition:write`.
+  elle déclare le groupe OU de l'ancien droit `competition:write` : `competition:create`,
+  `competition:rename`, `competition:delete`, `formula:edit`, `pools:draw`, `pools:edit_order`,
+  `pools:close`, `tableau:generate`, `tableau:edit_seeding`, `tableau:close_round`. Un retrait
+  porte sur une permission de ce groupe. C'est un élargissement assumé : le droit reste celui de
+  `competition:write` d'avant le lot 3, il n'en ajoute aucun.
+  _(Amendé le 2026-12-15 : phrase réécrite ci-dessus (remplace « elle suit les droits d'orchestration de l'épreuve, comme les autres commandes de `competition:write`. »). Validé par le mainteneur le 2026-12-15.)_
 - On lit les impressions par la requête **`listPrints`** (`competition:read`) : pour chaque
   couple `(kind, key, fingerprint)`, la dernière impression et le dernier export PDF (heure,
   auteur, source).

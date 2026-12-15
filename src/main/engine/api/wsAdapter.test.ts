@@ -226,11 +226,7 @@ d('adaptateur WebSocket : comptes du multi-poste (docs/adr/0029, lot 3)', () => 
     const c = await assistant([competitionId]);
     const [fencer] = db.getFencersByCompetition(competitionId);
     const cases: [string, unknown, string][] = [
-      [
-        'checkIn',
-        { competitionId: other, fencers: [fencer.id], present: true },
-        'permission_denied',
-      ],
+      ['checkIn', { competitionId: other, fencers: [fencer.id], present: true }, 'scope_denied'],
       ['generatePools', { competitionId }, 'permission_denied'],
       ['registerFencers', { competitionId, fencers: [{ lastName: 'X' }] }, 'permission_denied'],
       ['listStationAccounts', {}, 'permission_denied'],

@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { STATION_NETWORK_REFUSED, withoutNetworkPaths, wsAccountRefusal } from './wsAdapter';
 import { clientOperations } from '../../../shared/api/contractClient';
 import { contract, type OperationName } from '../../../shared/api/contract';
-import { STATION_PERMISSIONS } from '../../../shared/api/contractDef';
+import { STATION_PERMISSIONS, operationPermissions } from '../../../shared/api/contractDef';
 import type { StationAccount } from '../../../shared/domain/stations/roles';
 
 const admin: StationAccount = { id: 'a1', role: 'admin', competitionIds: [] };
@@ -88,7 +88,9 @@ describe('--server : fonctions du poste au rôle admin (ADR-0060)', () => {
 
 describe('--server : toute fonction du poste non refusée passe au rôle admin', () => {
   const allowed = (Object.keys(contract) as OperationName[]).filter(
-    n => STATION_PERMISSIONS.has(contract[n].permission) && !STATION_NETWORK_REFUSED.has(n)
+    n =>
+      operationPermissions(contract[n]).every(p => STATION_PERMISSIONS.has(p)) &&
+      !STATION_NETWORK_REFUSED.has(n)
   );
   it('le contrat compte des fonctions du poste admises', () => {
     expect(allowed.length).toBeGreaterThan(0);

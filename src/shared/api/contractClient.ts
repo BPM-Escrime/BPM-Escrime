@@ -30,7 +30,7 @@ export const clientOperations = {
       'Postes serveurs annoncés sur le réseau de la salle (mDNS `_bpm-escrime._tcp`) : nom de la machine, adresse ; à confirmer ensuite par l’empreinte du certificat (docs/adr/0029).',
     input: z.object({}),
     output: z.array(z.object({ name: z.string(), url: z.string(), secure: z.boolean() })),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   getServerCertificate: query({
     description:
@@ -44,7 +44,7 @@ export const clientOperations = {
       pinned: z.enum(['none', 'match', 'mismatch']),
       lastUrl: z.string().optional(),
     }),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   connectServer: command({
     description:
@@ -57,24 +57,24 @@ export const clientOperations = {
       acceptInsecure: z.boolean().optional(),
     }),
     output: ConnectionState,
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   disconnectServer: command({
     description: 'Déconnecte ce poste du poste serveur : il redevient un poste seul.',
     input: z.object({}),
     output: ConnectionState,
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   getClientConnection: query({
     description: 'État de la connexion de ce poste à un poste serveur (bandeau du mode client).',
     input: z.object({}),
     output: ConnectionState,
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   onClientConnection: subscription({
     description: 'Changement d’état de la connexion au poste serveur (connecté, coupé, fermé).',
     input: z.object({}),
     output: ConnectionState,
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
 };

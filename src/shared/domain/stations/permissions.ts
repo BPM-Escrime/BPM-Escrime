@@ -102,6 +102,12 @@ export const PERMISSIONS = {
 
 export type PermissionId = keyof typeof PERMISSIONS;
 
+/**
+ * Exigence d'une opération (ADR-0054 § 5) : une permission, ou un groupe OU (tableau) dont une
+ * seule permission suffit. La liste d'une opération se combine par ET.
+ */
+export type PermissionRequirement = PermissionId | readonly PermissionId[];
+
 export const PERMISSION_IDS = Object.keys(PERMISSIONS) as PermissionId[];
 
 export function permissionRisk(permission: PermissionId): PermissionRisk {
@@ -147,4 +153,22 @@ export function scopeWithin(inner: Scope, outer: Scope): boolean {
   if (outer.type === 'station') return true;
   if (inner.type === 'station') return false;
   return inner.type === outer.type && inner.id === outer.id;
+}
+
+/** Préfixes des permissions d'orchestration : bail exigé en plus de la portée (ADR-0054 § 3) */
+const LEASED_PREFIXES = [
+  'competition:',
+  'formula:',
+  'pools:',
+  'tableau:',
+  'ranking:',
+  'fencers:',
+  'referees:',
+];
+
+/** Permission d'orchestration (bail exigé) : écriture d'une épreuve, hors score et pointage */
+export function isLeasedPermission(permission: PermissionId): boolean {
+  return (
+    permissionRisk(permission) !== 'read' && LEASED_PREFIXES.some(p => permission.startsWith(p))
+  );
 }

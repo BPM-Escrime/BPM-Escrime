@@ -6,7 +6,7 @@
  * Licensed under GPL-3.0
  */
 import { z } from 'zod';
-import { command, CommandId, CompetitionId, DryRun, Id, query } from './contractDef';
+import { CommandId, CompetitionId, DryRun, Id, command, query } from './contractDef';
 
 const Strip = z.number().int().min(1).max(999);
 const ExpectedRevision = z
@@ -43,7 +43,7 @@ export const stripOperations = {
       plan: StripPlanSchema,
       revision: z.number().int().optional(),
     }),
-    permission: 'competition:write',
+    permissions: ['competition:rename'],
     mcp: { name: 'set_strip_start', title: 'Piste de départ de l’épreuve', idempotent: true },
   }),
   setStripAvailability: command({
@@ -75,7 +75,7 @@ export const stripOperations = {
       plans: z.array(StripPlanSchema),
       revision: z.number().int().optional(),
     }),
-    permission: 'competition:write',
+    permissions: ['competition:rename'],
     mcp: { name: 'set_strip_availability', title: 'Piste disponible ou non', idempotent: true },
   }),
   getStripPlan: query({
@@ -83,7 +83,7 @@ export const stripOperations = {
       'Plan des pistes de l’épreuve : première piste et pistes indisponibles (plan par défaut : piste 1, aucune indisponible ; updatedAt null).',
     input: z.object({ competitionId: CompetitionId }),
     output: StripPlanSchema,
-    permission: 'competition:read',
+    permissions: ['competition:read'],
     mcp: { name: 'get_strip_plan', title: 'Plan des pistes' },
   }),
 };
