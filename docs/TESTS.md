@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 97 | 1032 |
+| `src/shared/utils/` | 98 | 1035 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 22 |
@@ -120,10 +120,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 34 | 329 |
-| `src/main/` | 232 | 2187 |
+| `src/main/` | 233 | 2206 |
 | `src/renderer/services/` | 13 | 58 |
-| `src/renderer/hooks/` | 63 | 340 |
-| `src/renderer/components/` | 201 | 1320 |
+| `src/renderer/hooks/` | 65 | 347 |
+| `src/renderer/components/` | 205 | 1339 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
 | `src/remote/` | 69 | 525 |
 | `src/renderer/api/` | 10 | 47 |
@@ -131,17 +131,18 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/dt/` | 2 | 7 |
 | `src/renderer/formulaDraftReaders.test.ts/` | 1 | 1 |
 | `src/renderer/locales/` | 2 | 11 |
+| `src/renderer/plateEngineOnly.test.ts/` | 1 | 3 |
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 6 | 30 |
-| `src/shared/domain/` | 130 | 1692 |
+| `src/shared/domain/` | 132 | 1725 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **927** | **7893** |
+| **Total** | **938** | **7977** |
 
-Unitaires : 898 fichiers, 7823 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 909 fichiers, 7907 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1805,6 +1806,17 @@ Unitaires : 898 fichiers, 7823 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - rang d’entrée au-delà de l’effectif : 1 à 16 avec 10 tireurs donnent 10
   - entrée \`from: 'initial'\` sans \`to\` : jusqu’au dernier inscrit
   - entrée \`from: \<phase\>\` sans \`to\` : jusqu’au dernier classé de la phase
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/simulationPlate.test.ts</code> — 3 tests</summary>
+
+- **plateMatchCount (docs/adr/0078)**
+  - perdants du premier tour effectif : tireurs − moitié du tableau
+  - éliminés des poules, ou les deux ; moins de 2 entrants : aucun match
+- **simulation : la consolante compte (docs/adr/0078)**
+  - décompte et durée du tableau augmentés des matchs de la consolante
 
 </details>
 
@@ -4137,6 +4149,28 @@ Unitaires : 898 fichiers, 7823 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/engine/commands/plate.test.ts</code> — 16 tests</summary>
+
+- pool : créée au tirage avec les 4 éliminés ; la phase Résultats l’attend
+- firstRound : créée à la fin du premier tour, avec petite finale
+- réintégration au premier tour : admise avant le premier match de la consolante, refusée après
+- both : perdants du premier tour puis éliminés des poules
+- score corrigé et annulé dans la consolante ; abandon : l’adversaire passe
+- score maximum du tableau ; forfait : l’adversaire passe
+- arbitre et piste d’un match de la consolante (assignMatches)
+- arbitre changé sur un match de la consolante (assignReferee : tablette, MCP)
+- rejeu : consolante non jouée jetée du cache, signalée puis recréée (ADR-0017 §1)
+- rejeu : rebuildCompetitionState retrouve la consolante
+- rejeu : consolante jouée jetée du cache, recréée avec ses scores (ADR-0017 §1)
+- classement officiel, XML et .fff identiques avec et sans consolante
+- forme, tableau arrêté, toutes les places, poules avant ; S6 une fois tiré
+- tableau arrêté : consolante refusée sur lui et sur le tableau qui le suit
+- tableau direct (sans poule) : entrants pool refusés, firstRound admis
+- consolante du groupe : identifiants préfixés, entrants du groupe, classement à part
+
+</details>
+
+<details>
 <summary><code>src/main/engine/commands/poolHeads.test.ts</code> — 8 tests</summary>
 
 - 2 poules, 4 qualifiés : A1, B1, A2, B2, donc A1–B2 et B1–A2
@@ -5640,12 +5674,14 @@ Unitaires : 898 fichiers, 7823 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/arenaBroadcast.test.ts</code> — 3 tests</summary>
+<summary><code>src/main/remote/arenaBroadcast.test.ts</code> — 4 tests</summary>
 
 - **arenaLeftHanded**
   - gaucher A contre droitier B : A rouge
   - droitier A ou deux gauchers : placement de l’appel (A vert)
   - arme non olympique ou pas de match : rien
+- **arenaTimerSeconds**
+  - match de la consolante (ADR-0078) : durée du tableau ; match de poule : durée des poules
 
 </details>
 
@@ -6143,12 +6179,13 @@ Unitaires : 898 fichiers, 7823 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/refereeResolver.test.ts</code> — 4 tests</summary>
+<summary><code>src/main/remote/refereeResolver.test.ts</code> — 5 tests</summary>
 
 - **refereeResolver (#1240)**
   - resolveReferee : trouve par id, null sinon ou sans session
   - resolvePoolReferee : joint les arbitres de la poule, repli sur les champs du payload
   - resolveTableauMatchReferees : seulement à partir de 2 arbitres, consolantes incluses
+  - resolveTableauMatchReferees : consolante (ADR-0078), racine et groupe
   - resolveDeMatchReferee : referees, puis referee, puis refereeId
 
 </details>
@@ -6244,13 +6281,14 @@ Unitaires : 898 fichiers, 7823 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/scoreCommand.test.ts</code> — 6 tests</summary>
+<summary><code>src/main/remote/scoreCommand.test.ts</code> — 7 tests</summary>
 
 - tablette : session, journal (identifiant de l’arbitre), audit (nom, adresse)
 - appareil de piste : match de tableau par son identifiant composite
 - match inconnu, sans épreuve, règle : refus rendu, rien d’écrit (#2151, étape 3)
 - contrôle sans écriture (appareil de piste) : refus motivé, rien au journal
 - carton noir de la tablette : score et exclusion en une commande, annulation par le moteur
+- cyrano et tablette écrivent le match de la consolante par recordScore
 - **sessionMatchId**
   - retire le préfixe composite des matchs de tableau
 
@@ -7284,6 +7322,16 @@ Unitaires : 898 fichiers, 7823 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/hooks/remoteScoreManager/useRemoteServerState.plates.test.tsx</code> — 3 tests</summary>
+
+- **useRemoteServerState : consolante sur les tablettes (ADR-0078)**
+  - démarrage de session : matchs à jouer de la consolante avec ceux du tableau
+  - matchs de tableau en attente : ceux de la consolante suivent le tableau
+  - sans consolante : seulement le tableau
+
+</details>
+
+<details>
 <summary><code>src/renderer/hooks/remoteScoreManager/useRemoteServerState.test.tsx</code> — 7 tests</summary>
 
 - **fetchVenueStripCount**
@@ -7481,6 +7529,15 @@ Unitaires : 898 fichiers, 7823 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - relit toutes les 5 s
   - relit au retour sur la fenêtre (focus)
   - inactif sans épreuve : aucune requête
+
+</details>
+
+<details>
+<summary><code>src/renderer/hooks/useCompetitionReferees.plate.test.tsx</code> — 2 tests</summary>
+
+- **useCompetitionReferees : consolante (ADR-0078)**
+  - propose les matchs de la consolante, tableId = identifiant de la consolante
+  - sans consolante : seulement le tableau
 
 </details>
 
@@ -7827,7 +7884,7 @@ Unitaires : 898 fichiers, 7823 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/usePoolsLaunch.test.tsx</code> — 16 tests</summary>
+<summary><code>src/renderer/hooks/usePoolsLaunch.test.tsx</code> — 18 tests</summary>
 
 - **usePoolsLaunch**
   - composition : poule dédoublée, ses pistes (docs/adr/0074 §1)
@@ -7850,6 +7907,9 @@ Unitaires : 898 fichiers, 7823 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - remplissage : scores du premier tour vers la finale, vainqueur précisé sur égalité
   - retour arrière : annulations de la finale vers le premier tour
   - statut spécial ou matchs différents : null
+- **plateAssigner (ADR-0078)**
+  - piste ou arbitre d’un match de la consolante : une commande assignMatches
+  - sans moteur : rien
 
 </details>
 
@@ -8667,6 +8727,17 @@ Unitaires : 898 fichiers, 7823 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/components/ResultsView.plate.test.tsx</code> — 4 tests</summary>
+
+- **ResultsView : consolante (ADR-0078)**
+  - panneau « plate-ranking » sous le classement officiel, qui ignore la consolante
+  - sans plateRanking : pas de panneau
+  - PDF du classement officiel : sans les lignes de la consolante
+  - PDF « Consolante » : exportResultsToPDF reçoit les lignes de la consolante
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/ResultsView.split.test.tsx</code> — 6 tests</summary>
 
 - **Résultats de l’épreuve d’origine scindée (ADR-0039)**
@@ -8734,7 +8805,7 @@ Unitaires : 898 fichiers, 7823 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/TableauView.test.tsx</code> — 14 tests</summary>
+<summary><code>src/renderer/components/TableauView.test.tsx</code> — 19 tests</summary>
 
 - **TableauView**
   - génère un tableau de 8 pour 5 à 8 tireurs (7 matchs, byes inclus)
@@ -8752,6 +8823,12 @@ Unitaires : 898 fichiers, 7823 tests. E2E : 29 fichiers, 70 tests (comptage stat
     - disposition pyramide : un clic sur un match à deux tireurs ouvre la saisie
     - un exempt n’ouvre pas la saisie
     - le score validé apparaît dans la vue pyramidale
+  - **consolante**
+    - avec plate : la section « plate-section » est rendue avec ses matchs
+    - sans plate : pas de section
+    - onComplete attend la fin de la consolante (plateSettled)
+    - piste d’un match de la consolante : écrite par le moteur (onPlateAssign)
+    - plate sans match : pas de section
 
 </details>
 
@@ -8964,6 +9041,15 @@ Unitaires : 898 fichiers, 7823 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - filtre par arbitre (saisie ou assignation)
 - **MatchAuditLog — replay (#1074)**
   - rejoue le match sélectionné événement par événement
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/__tests__/PlateRankingPanel.test.tsx</code> — 2 tests</summary>
+
+- **PlateRankingPanel**
+  - rien sans classement
+  - rangs de la consolante et PDF
 
 </details>
 
@@ -9632,6 +9718,15 @@ Unitaires : 898 fichiers, 7823 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/components/competition/RefereesPhase.plate.test.tsx</code> — 2 tests</summary>
+
+- **RefereesPhase : statistiques avec la consolante (docs/adr/0078)**
+  - matchs de la consolante ajoutés aux matchs du tableau
+  - sans consolante : tableau seul
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/competition/SplitLaunchDialog.test.tsx</code> — 6 tests</summary>
 
 - **SplitLaunchDialog (ADR-0039)**
@@ -9870,6 +9965,16 @@ Unitaires : 898 fichiers, 7823 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - tableau seul de 16 : 15 (+ 3e place), toutes les places 32, jusqu’à 8 : 20
 - **S6 à l’écran : borne d’un tableau tiré verrouillée (ADR-0041 amendée le 2026-11-28)**
   - tableau tiré : changer la borne grise Enregistrer ; pas tiré : modifiable
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/formula/FormulaEditorPlate.test.tsx</code> — 3 tests</summary>
+
+- **consolante : réglage de la phase tableau (ADR-0078)**
+  - individuel : choix « aucune / poules / premier tour / les deux » et petite finale
+  - tableau arrêté (stopAt) : réglage masqué
+  - relais d’équipes : réglage masqué
 
 </details>
 
@@ -10739,7 +10844,7 @@ Unitaires : 898 fichiers, 7823 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/tableau/useTableauPrinting.test.tsx</code> — 5 tests</summary>
+<summary><code>src/renderer/components/tableau/useTableauPrinting.test.tsx</code> — 8 tests</summary>
 
 - **useTableauPrinting — arbre entier**
   - clé « main » sans tableau séparé, sinon celle du groupe
@@ -10748,6 +10853,10 @@ Unitaires : 898 fichiers, 7823 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - feuilles sorties enregistrées, sans exempt ni tireur manquant
   - choix par défaut : tour fini écarté, tour imprimé écarté, filtre coché
   - sans suivi : tours ouverts, filtre décoché
+- **useTableauPrinting — consolante**
+  - le document d’arbre imprimé contient la consolante et ses matchs
+  - sans consolante : le document d’arbre ne la contient pas
+  - un score de la consolante modifie l’arbre déjà imprimé
 
 </details>
 
@@ -12351,6 +12460,18 @@ Unitaires : 898 fichiers, 7823 tests. E2E : 29 fichiers, 70 tests (comptage stat
 
 </details>
 
+### `src/renderer/plateEngineOnly.test.ts/`
+
+<details>
+<summary><code>src/renderer/plateEngineOnly.test.ts</code> — 3 tests</summary>
+
+- **consolante : seul le moteur la crée (ADR-0078)**
+  - l’écran lit des fichiers .ts / .tsx
+  - aucun fichier de src/renderer n’importe ni n’appelle buildPlate / syncPlate
+  - le garde-fou détecte une importation
+
+</details>
+
 ### `src/renderer/styles/`
 
 <details>
@@ -12536,7 +12657,7 @@ Unitaires : 898 fichiers, 7823 tests. E2E : 29 fichiers, 70 tests (comptage stat
 ### `src/shared/domain/`
 
 <details>
-<summary><code>src/shared/domain/analytics/competitionKpis.test.ts</code> — 24 tests</summary>
+<summary><code>src/shared/domain/analytics/competitionKpis.test.ts</code> — 25 tests</summary>
 
 - **normalizeFinishedMatches**
   - ordonne les poules par fin puis ajoute le tableau du plus grand tour au plus petit
@@ -12551,6 +12672,7 @@ Unitaires : 898 fichiers, 7823 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - **organisationKpis**
   - avancement, poules en retard, anneau, débit, attente, pistes actives
   - tout terminé → pas d’estimation
+  - consolante (ADR-0078) : ses matchs comptent dans l’avancement et la fin estimée
 - **averageMatchSeconds**
   - temps de combat si connu, sinon début → fin
 - **weaponKpis (#1817)**
@@ -13650,6 +13772,23 @@ Unitaires : 898 fichiers, 7823 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - **simulation de la scission (éditeur de formule)**
   - par rang : nombre, pourcentage, puis le reste
   - sexe, catégorie, manuelle : effectif inconnu avant l’épreuve
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/formula/tableauSettingIssues.test.ts</code> — 9 tests</summary>
+
+- **plateIssue (ADR-0078)**
+  - sans réglage, ou réglage admis : aucune remarque
+  - forme invalide
+  - refusée sur un tableau arrêté
+  - refusée sur le tableau qui suit un tableau arrêté
+  - perdants du premier tour : refusée avec « toutes les places »
+  - éliminés des poules : un tour de poules juste avant ; début de branche : jugé avec la scission (branchPlateIssues)
+- **branchPlateIssues (ADR-0078) : phases avant la scission comprises**
+  - scission juste après un tour de poules : admise
+  - scission après un tableau arrêté : éliminés des poules et tableau qui suit refusés
+  - remarque déjà donnée par la branche seule : pas répétée
 
 </details>
 
@@ -14795,6 +14934,38 @@ Unitaires : 898 fichiers, 7823 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/shared/domain/tableau/plate.test.ts</code> — 21 tests</summary>
+
+- **buildPlate : construction**
+  - %i entrants : tableau de %i, exempts aux premiers rangs _(each)_
+  - identifiants plate-\<tour\>-\<position\>, préfixés par le groupe
+  - petite finale selon le réglage
+  - moins de 2 entrants : pas de consolante
+  - 2 entrants : une finale
+- **entrants**
+  - perdants du premier tour : null tant que le tour est en cours, puis par rang d’entrée
+  - perdants du premier tour : exempts exclus
+  - perdants du premier tour : rang d’entrée, surprise comprise
+  - éliminés des poules : hors tableau, ordre du classement, retirés écartés
+  - pool : connus dès le tirage ; firstRound et both : à la fin du premier tour
+- **syncPlate : création au bon moment, entrants figés au premier match joué**
+  - sans réglage : aucune consolante
+  - pool : créée au tirage
+  - firstRound : créée à la fin du premier tour, puis ne change plus d’entrants
+  - non commencée : elle suit une correction du premier tour
+  - commencée (un match joué) : entrants figés ; les exemptions ne comptent pas
+  - fin : la consolante terminée termine la phase
+  - moins de 2 entrants une fois connus : rien à attendre
+- **plateRanking**
+  - vide tant que la finale n’est pas jouée
+  - vainqueur, finaliste, petite finale, puis par tour
+  - sans petite finale : deux 3es ex aequo
+- **plateStateOf**
+  - forme vérifiée
+
+</details>
+
+<details>
 <summary><code>src/shared/domain/tableau/printableMatches.test.ts</code> — 8 tests</summary>
 
 - **printableTableauMatches (#2493)**
@@ -14810,7 +14981,7 @@ Unitaires : 898 fichiers, 7823 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/tableau/tableauBouts.test.ts</code> — 17 tests</summary>
+<summary><code>src/shared/domain/tableau/tableauBouts.test.ts</code> — 18 tests</summary>
 
 - **tableauBouts (#1817)**
   - premier tour = plus grand numéro de tour
@@ -14832,6 +15003,8 @@ Unitaires : 898 fichiers, 7823 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - tour complet : saisis = total
   - match à venir sans tireurs connus compté dans le total
   - tour vide ou absent : 0/0
+- **consolante (docs/adr/0078) : ses matchs comptent comme ceux du tableau**
+  - ajoutés au total et aux matchs joués, avec ou sans « toutes les places »
 
 </details>
 
@@ -15375,7 +15548,7 @@ Unitaires : 898 fichiers, 7823 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/teams/teamMatchRule.test.ts</code> — 25 tests</summary>
+<summary><code>src/shared/domain/teams/teamMatchRule.test.ts</code> — 26 tests</summary>
 
 - **teamMatchRuleOf : règle générale, surcharge par phase, repli (ADR-0044)**
   - formule absente : réglages d’épreuve, défauts 1 remplaçant, palier 5, ordre de l’arme
@@ -15395,6 +15568,7 @@ Unitaires : 898 fichiers, 7823 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - formule admise : un tour de poules puis un tableau, ou un tableau seul
   - team\_brick\_unsupported : Quest, scission, vagues, têtes de poule, binômes, 2 tours, tableau arrêté
   - ADR-0044 amendée le 2026-11-28 (ADR-0046) : « toutes les places » admis, avec sa borne ; seul stopAt refusé
+  - ADR-0078 : consolante refusée en équipes (ADR-0044 et ADR-0046 amendées)
   - arène Sabre Laser et épreuve individuelle : aucune remarque d’équipe
   - bornes de la règle : titulaires 2-4, remplaçants 0-2, palier ≥ 1, ordre FIE à 3
   - ordre FIE imposé à 3 titulaires en épée, fleuret, sabre : rotation refusée (o.99.3, ADR-0044 amendée)
