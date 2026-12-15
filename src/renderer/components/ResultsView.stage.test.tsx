@@ -161,6 +161,18 @@ describe('Résultats après un tableau arrêté (ADR-0037)', () => {
     });
   });
 
+  it('XML : tableau de l’export à part (xmlTableauMatches), tableau des résultats inchangé (#1957)', () => {
+    Object.assign(URL, { createObjectURL: () => 'blob:x' });
+    const first = view({ xmlTableauMatches: [] });
+    exportMenu('results.export_xml_ffe');
+    expect((xml.mock.calls[0] as unknown[])[4]).toEqual([]);
+    first.unmount();
+    xml.mockClear();
+    view();
+    exportMenu('results.export_xml_ffe');
+    expect((xml.mock.calls[0] as unknown[])[4]).toEqual(stage.matches);
+  });
+
   it('XML (FIE) : mêmes données, profil fie (docs/adr/0076)', () => {
     Object.assign(URL, { createObjectURL: () => 'blob:x' });
     view();

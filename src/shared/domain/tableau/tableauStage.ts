@@ -200,6 +200,26 @@ export const resultsTableauMatches = (
 ): TableauMatch[] => (current.length === 0 && closed ? closed.matches : current);
 
 /**
+ * Tableau de l'export XML de l'écran (ADR-0076 décision 6, #1957) : celui des résultats
+ * (`resultsTableauMatches`), sauf un tableau arrêté clos qui précède le dernier tour de poules
+ * écrit (formule poules → tableau arrêté → poules) : il n'est pas écrit, comme par le moteur.
+ * `lastPoolRound` : index du dernier tour de poules écrit (0 : premier tour)
+ */
+export function xmlTableauMatches(input: {
+  current: TableauMatch[];
+  stages: TableauStageRecord[];
+  formula: FormulaV2 | undefined;
+  lastPoolRound: number;
+}): TableauMatch[] {
+  const stage = input.stages[input.stages.length - 1];
+  if (input.current.length > 0 || !stage) return input.current;
+  const before = input.formula
+    ? formulaSegment(input.formula, input.stages.length - 1)?.poolRounds
+    : undefined;
+  return before != null && before <= input.lastPoolRound ? [] : stage.matches;
+}
+
+/**
  * Tableaux arrêtés clos montrés à côté du tableau des résultats et de leurs exports (PDF,
  * livret ; ADR-0037 amendée le 2026-11-29 : un tableau préliminaire clos suivi d'un tableau reste
  * consultable) : tous quand un tableau est en cours ; sinon tous sauf le dernier, repris comme

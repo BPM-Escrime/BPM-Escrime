@@ -372,7 +372,8 @@ export interface XmlExportOptions {
   previousPoolRounds?: Pool[][];
   /**
    * Tireurs entrés dans un tableau arrêté clos entre deux tours (ADR-0037) : qualifiés du tour qui
-   * le précède (`tableauStageEntrantIds`, #1957). Le tableau arrêté n'est pas écrit
+   * le précède (`tableauStageEntrantIds`, #1957). Le tableau arrêté lui-même n'est écrit que
+   * s'il est passé en `tableauMatches` (écran, `xmlTableauMatches`)
    */
   stageEntrantIds?: readonly string[];
 }

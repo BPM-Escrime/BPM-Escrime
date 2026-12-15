@@ -93,6 +93,11 @@ interface ResultsViewProps {
   /** Entrants des tableaux arrêtés clos : qualifiés du tour qui les précède (XML, #1957) */
   stageEntrantIds?: readonly string[];
   tableauMatches?: TableauMatch[];
+  /**
+   * Tableau de l'export XML (`xmlTableauMatches`, ADR-0076 décision 6) : sans le tableau arrêté
+   * clos qui précède le dernier tour de poules. Absent : `tableauMatches`
+   */
+  xmlTableauMatches?: TableauMatch[];
   consolationBrackets?: ConsolationBracket[];
   /** Classement de la consolante, à part du classement officiel (docs/adr/0078) */
   plateRanking?: FinalResult[];
@@ -369,6 +374,7 @@ const ResultsView: React.FC<ResultsViewProps> = ({
   poolRounds,
   stageEntrantIds,
   tableauMatches,
+  xmlTableauMatches,
   consolationBrackets,
   plateRanking = [],
   closedTableaux,
@@ -562,7 +568,7 @@ const ResultsView: React.FC<ResultsViewProps> = ({
         eliminatedAt: r.eliminatedAt,
       })),
       rounds[rounds.length - 1],
-      withTableauMaxScore(tableauMatches, tableMaxScore),
+      withTableauMaxScore(xmlTableauMatches ?? tableauMatches, tableMaxScore),
       undefined,
       undefined,
       // Tableaux de classement : une suite chacun (docs/adr/0046)
