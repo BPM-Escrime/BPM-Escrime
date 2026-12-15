@@ -1056,6 +1056,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
               setTableauMatches={setTableauMatches}
               consolationBrackets={consolationBrackets}
               setConsolationBrackets={setConsolationBrackets}
+              plateMatches={plate?.matches}
               applyPoolRefereeAssignments={applyPoolRefereeAssignments}
               assign={assignMatches}
             />

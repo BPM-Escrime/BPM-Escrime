@@ -99,6 +99,17 @@ function diagnose(ctx: CommandContext, competitionId: string) {
   if (barragesKey(barrages) !== barragesKey(sessionBarrages(session))) {
     divergences.push({ kind: 'barrage', id: 'barrages', expected: barrages.length });
   }
+  // Consolante attendue mais absente du cache (docs/adr/0078, ADR-0017 §1 : le cache peut
+  // être jeté) : dérivé recalculé d'après le tableau
+  if (comp && !comp.isTeamEvent) {
+    for (const slot of tableauSlots(comp, session)) {
+      if (slot.plate) continue;
+      const pin = plateInput(ctx, comp, session, slot);
+      const main = slot.matches;
+      const built = syncPlate(null, pin.settings, main, pin.eliminated(main), pin.group);
+      if (built) divergences.push({ kind: 'plate', id: built.id });
+    }
+  }
   return { facts, session, divergences, barrages };
 }
 
@@ -409,6 +420,8 @@ function planRepair(
     if (!built) continue;
     slot.plate = built;
     bracketChanged.add(slot);
+    const gap = divergences.find(d => d.kind === 'plate' && d.id === built.id);
+    if (gap) repaired.push(gap);
   }
   const roundOf = (id: string) => Number(/plate-(\d+)-\d+$/.exec(id)?.[1] ?? 0);
   // Premier tour d'abord : les vainqueurs propagés ouvrent les matchs suivants

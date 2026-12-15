@@ -28,6 +28,7 @@ import {
   formulaOf,
   isCoupledSplit,
   playedTableauOf,
+  plateOfPhase,
   ENTRY_FROM_INITIAL,
   TABLEAU_PLACES_UP_TO,
   uncoupledFormula,
@@ -1483,10 +1484,12 @@ export function simulationFormulaOf(f: FormulaV2): CustomFormulaConfig {
             }
           : {};
       const t = node.type === 'direct_elimination' ? tableaux.get(node.id) : undefined;
-      const places: SimulationTableauPlaces = t?.allPlaces
-        ? { allPlaces: true, ...(t.placesUpTo !== undefined ? { placesUpTo: t.placesUpTo } : {}) }
-        : {};
-      if (Object.keys(entrySim).length === 0 && !t?.allPlaces) return node;
+      const places: SimulationTableauPlaces = {
+        ...(t?.allPlaces ? { allPlaces: true } : {}),
+        ...(t?.allPlaces && t.placesUpTo !== undefined ? { placesUpTo: t.placesUpTo } : {}),
+        ...(plateOfPhase(t) ? { plate: plateOfPhase(t) } : {}),
+      };
+      if (Object.keys(entrySim).length === 0 && Object.keys(places).length === 0) return node;
       return { ...node, config: { ...node.config, ...places, ...entrySim } };
     }),
   };

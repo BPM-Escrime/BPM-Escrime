@@ -948,7 +948,7 @@ Aucun argument.
 
 ### `rebuild_competition_state` — Vérifier et réparer l’état d’une épreuve
 
-*⚠️ écriture, destructif.* Maintenance (docs/adr/0017) : rejoue le journal de l’épreuve et le compare à son état. « dryRun: true » (conseillé d’abord) rend les écarts sans rien écrire. Sinon l’état est aligné sur le journal pour les faits rejouables : statuts des tireurs, scores de poule du tour courant, décisions du tableau et des tableaux de classement, vagues d’un tour en vagues ; classements et classement final recalculés. Les écarts de structure (poules, tours, placement du tableau) et les abandons sans touches restent dans « remaining ». Journal incomplet (épreuve antérieure) : statuts seuls.
+*⚠️ écriture, destructif.* Maintenance (docs/adr/0017) : rejoue le journal de l’épreuve et le compare à son état. « dryRun: true » (conseillé d’abord) rend les écarts sans rien écrire. Sinon l’état est aligné sur le journal pour les faits rejouables : statuts des tireurs, scores de poule du tour courant, décisions du tableau, des tableaux de classement et de la consolante, consolante absente recréée, vagues d’un tour en vagues ; classements et classement final recalculés. Les écarts de structure (poules, tours, placement du tableau) et les abandons sans touches restent dans « remaining ». Journal incomplet (épreuve antérieure) : statuts seuls.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
@@ -1123,7 +1123,7 @@ Aucun argument.
 
 ### `assign_referee` — Arbitre à la main (poule ou match)
 
-*écriture, idempotent.* Arbitre choisi à la main (docs/adr/0014), pour une poule (« poolNumber » : il remplace l’arbitre principal et passe sur les matchs de la poule) ou pour un match (« matchId » : poule ou tableau, ce match seulement). Un arbitre non neutre est accepté et signalé (« conflicts »). « refereeId: null » retire l’arbitre.
+*écriture, idempotent.* Arbitre choisi à la main (docs/adr/0014), pour une poule (« poolNumber » : il remplace l’arbitre principal et passe sur les matchs de la poule) ou pour un match (« matchId » : poule, tableau ou consolante, ce match seulement). Un arbitre non neutre est accepté et signalé (« conflicts »). « refereeId: null » retire l’arbitre.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|

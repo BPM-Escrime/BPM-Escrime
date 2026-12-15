@@ -46,7 +46,9 @@ export type DivergenceKind =
   | 'team_cards'
   | 'strip_plan'
   | 'split_history'
-  | 'barrage';
+  | 'barrage'
+  /** Consolante attendue absente de l'état, recalculée par le moteur (docs/adr/0078) */
+  | 'plate';
 
 export interface Divergence {
   kind: DivergenceKind;

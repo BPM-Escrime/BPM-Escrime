@@ -356,6 +356,57 @@ d('consolante : création, scores, fin de phase (ADR-0078)', () => {
     expect(listed).toMatchObject({ bracket: 'Consolante', strip: 3 });
   });
 
+  it('arbitre changé sur un match de la consolante (assignReferee : tablette, MCP)', async () => {
+    const comp = setup(12);
+    await poolsThen(comp.id, { entrants: 'pool', thirdPlace: false });
+    await call('generateTableau', { competitionId: comp.id });
+    const first = db.createReferee(comp.id, { name: 'ARBITRE Un' });
+    const second = db.createReferee(comp.id, { name: 'ARBITRE Deux' });
+    const [a] = listMatches(ctx, comp.id, { state: 'ready' }).filter(isPlate);
+    const pm = () => session(comp.id).plate.matches.find((m: { id: string }) => m.id === a.matchId);
+    const out = await call('assignReferee', {
+      competitionId: comp.id,
+      matchId: a.matchId,
+      refereeId: first.id,
+    });
+    expect(out).toMatchObject({ matchId: a.matchId, poolNumber: null });
+    expect(pm().referee?.id).toBe(first.id);
+    await call('assignReferee', {
+      competitionId: comp.id,
+      matchId: a.matchId,
+      refereeId: second.id,
+    });
+    expect(pm().referee?.id).toBe(second.id);
+    expect(pm().referees.map((r: { id: string }) => r.id)).toEqual([second.id]);
+    await call('assignReferee', { competitionId: comp.id, matchId: a.matchId, refereeId: null });
+    expect(pm().referee).toBeNull();
+  });
+
+  it('rejeu : consolante non jouée jetée du cache, signalée puis recréée (ADR-0017 §1)', async () => {
+    const comp = setup(12);
+    await poolsThen(comp.id, { entrants: 'pool', thirdPlace: false });
+    await call('generateTableau', { competitionId: comp.id });
+    const before = session(comp.id).plate;
+    const { plate: _p, ...rest } = session(comp.id);
+    db.saveSessionState(comp.id, rest);
+    const dry = await call('rebuildCompetitionState', { competitionId: comp.id, dryRun: true });
+    expect(dry.divergences).toEqual([{ kind: 'plate', id: 'plate' }]);
+    expect(session(comp.id).plate).toBeUndefined();
+    const done = await call('rebuildCompetitionState', { competitionId: comp.id });
+    expect(done.repaired).toEqual([{ kind: 'plate', id: 'plate' }]);
+    expect(done.remaining).toEqual([]);
+    expect(session(comp.id).plate.entrants).toEqual(before.entrants);
+    expect(session(comp.id).plate.matches.map((m: { id: string }) => m.id)).toEqual(
+      before.matches.map((m: { id: string }) => m.id)
+    );
+    // Sans réglage, rien n'est attendu
+    const plain = setup(12);
+    await poolsThen(plain.id, null);
+    await call('generateTableau', { competitionId: plain.id });
+    const none = await call('rebuildCompetitionState', { competitionId: plain.id, dryRun: true });
+    expect(none.divergences.filter((x: { kind: string }) => x.kind === 'plate')).toEqual([]);
+  });
+
   it('rejeu : rebuildCompetitionState retrouve la consolante', async () => {
     const comp = setup(12);
     await poolsThen(comp.id, { entrants: 'pool', thirdPlace: false });
