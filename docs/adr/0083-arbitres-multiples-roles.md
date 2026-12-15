@@ -1,6 +1,6 @@
 # ADR-0083 — Arbitres multiples par poule et par match, avec leur rôle (principal, assistant, vidéo)
 
-- **Statut** : Proposée
+- **Statut** : Acceptée (validée par le mainteneur le 2026-12-15)
 - **Date** : 2026-12-15
 - **Tickets** : #2428 (suite de #1959, étape 4), #1957 (rôle `V` du XML FIE) ; amende l'[ADR-0014](0014-affectation-arbitres-moteur-unique.md) (`assignMatches`, `assignReferee`, `assignReferees`) et l'[ADR-0053](0053-arbitres-preparation-des-poules.md) (arbitres de la composition), amendements écrits avec le lot de code ; s'appuie sur [ADR-0002](0002-couches-et-dependances.md), [ADR-0008](0008-nommage-contrat.md), [ADR-0009](0009-codes-erreur.md), [ADR-0011](0011-migrations-schema-3-0.md), [ADR-0076](0076-export-xml-profils-ffe-fie.md)
 
