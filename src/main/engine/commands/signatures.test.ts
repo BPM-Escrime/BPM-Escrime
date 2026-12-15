@@ -1,4 +1,4 @@
-import { GROUPE_COMPETITION, operationPermissions } from '../../../shared/api/contractDef';
+import { GROUPE_COMPETITION } from '../../../shared/api/contractDef';
 /**
  * Signatures des feuilles (#2159), base SQLite réelle : règles de la feuille de poule (tireur
  * de la poule, matchs terminés, verrou) et réserve de la feuille de match au tableau.
