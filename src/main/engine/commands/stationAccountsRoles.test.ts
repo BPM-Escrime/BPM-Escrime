@@ -360,9 +360,28 @@ describe('anti-escalade : mises à jour et rôles partagés (ADR-0054 § 2)', ()
     expect(entries[0]).toMatchObject({
       account: manager,
       command: 'createRole',
-      permission: 'station:manage_accounts',
+      permission: 'competition:create',
+      scope: 'station',
       decision: 'permission_denied',
     });
     expect(JSON.stringify(entries)).not.toContain('Trop');
+  });
+
+  it('refus consigné avec la permission et la portée demandées (ADR-0054 § 8)', () => {
+    const target = (create('Ee', { scopes: c1 }) as any).id;
+    expect(() =>
+      h.grantStationAccount(as(manager), {
+        accountId: target,
+        permission: 'pools:draw',
+        scope: { type: 'competition', id: 'c2' },
+      } as never)
+    ).toThrow(denied);
+    const { entries } = h.listStationAudit(local, {}) as any;
+    expect(entries[0]).toMatchObject({
+      command: 'grantStationAccount',
+      permission: 'pools:draw',
+      scope: 'competition:c2',
+      decision: 'scope_denied',
+    });
   });
 });

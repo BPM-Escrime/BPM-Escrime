@@ -84,17 +84,34 @@ function managerOf(ctx: CommandContext): EffectiveAccount | null {
  * portée (absente, retirée, jamais accordable) ; `scope_denied` si elle est détenue ailleurs
  * (ADR-0054 § 5).
  */
-function escalation(manager: EffectiveAccount, permissions: readonly string[]): CommandError {
-  const absent = permissions.some(
-    p =>
-      !isGrantablePermission(p) ||
-      manager.withdrawals.some(w => w.permission === p) ||
-      !manager.grants.some(g => g.permission === p)
-  );
-  return new CommandError(
+/** Portée pour le journal : identifiants seulement, `station` si aucune */
+function scopeLabel(scope: Scope | undefined): string {
+  return scope && scope.type !== 'station' ? `${scope.type}:${scope.id ?? ''}` : 'station';
+}
+
+function escalation(
+  manager: EffectiveAccount,
+  permissions: readonly string[],
+  scopes: readonly Scope[] = []
+): CommandError {
+  const isAbsent = (p: string) =>
+    !isGrantablePermission(p) ||
+    manager.withdrawals.some(w => w.permission === p) ||
+    !manager.grants.some(g => g.permission === p);
+  const absent = permissions.some(isAbsent);
+  const err = new CommandError(
     absent ? 'permission_denied' : 'scope_denied',
     'Droits supérieurs aux vôtres : attribution refusée'
   );
+  // Journal de sécurité : permission et portée demandées (ADR-0054 § 8)
+  const first = scopes[0];
+  Object.assign(err, {
+    audit: {
+      permission: permissions.find(isAbsent) ?? permissions[0] ?? 'station:manage_accounts',
+      scope: scopeLabel(first),
+    },
+  });
+  return err;
 }
 
 /** Rôles et portées visés : permissions incluses dans celles de l'appelant, portées comprises */
@@ -107,13 +124,13 @@ function assertAssignable(
   if (!manager) return;
   // Gérer les baux : ni attribuable par qui ne les gère pas lui-même
   if (rolesManageLeases(roleIds) && !manager.managesLeases) {
-    throw new CommandError(
-      'permission_denied',
-      'Droits supérieurs aux vôtres : attribution refusée'
+    throw Object.assign(
+      new CommandError('permission_denied', 'Droits supérieurs aux vôtres : attribution refusée'),
+      { audit: { permission: 'station:manage_accounts', scope: scopeLabel(scopes[0]) } }
     );
   }
   const permissions = rolePermissions(roleIds, accountsOf(ctx).roles());
-  if (!canAssign(manager, permissions, scopes)) throw escalation(manager, permissions);
+  if (!canAssign(manager, permissions, scopes)) throw escalation(manager, permissions, scopes);
 }
 
 /** Compte cible : l'appelant ne gère qu'un compte dont les permissions sont incluses dans les siennes */
@@ -213,7 +230,8 @@ const updateRole: Handler<'updateRole'> = (ctx, { roleId, ...patch }) => {
       if (!(a.roleIds ?? []).includes(roleId)) continue;
       const others = (a.roleIds ?? []).filter(id => id !== roleId);
       const permissions = [...rolePermissions(others, accountsOf(ctx).roles()), ...clean];
-      if (!canAssign(manager, permissions, a.scopes ?? [])) throw escalation(manager, permissions);
+      if (!canAssign(manager, permissions, a.scopes ?? []))
+        throw escalation(manager, permissions, a.scopes ?? []);
     }
   }
   return audited(ctx, 'updateRole', `role:${roleId}`, accountsOf(ctx).updateRole(roleId, patch));
@@ -260,7 +278,7 @@ function direct(
       manager &&
       !(isGrantablePermission(permission) && canGrantStrict(manager, { permission, scope }))
     ) {
-      throw escalation(manager, [permission]);
+      throw escalation(manager, [permission], [scope]);
     }
     const by = ctx.actor?.author?.split('@')[0] ?? 'station';
     const result = accountsOf(ctx).addGrant(accountId, { kind, permission, scope }, by);
@@ -287,13 +305,14 @@ function refusalsAudited<A extends unknown[], R>(
         (e.code === 'permission_denied' || e.code === 'scope_denied')
       ) {
         const [account = 'anonymous', session = 'local'] = (ctx.actor?.author ?? '').split('@');
+        const detail = (e as { audit?: { permission: string; scope: string } }).audit;
         ctx.station?.audit?.record({
           at: new Date().toISOString(),
           account: account || 'anonymous',
           session: session || 'local',
           command,
-          permission: 'station:manage_accounts',
-          scope: 'station',
+          permission: detail?.permission ?? 'station:manage_accounts',
+          scope: detail?.scope ?? 'station',
           decision: e.code,
         });
       }
