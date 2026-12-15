@@ -507,8 +507,9 @@ export function createStationAccounts(
       const roleIds = input.roleIds ?? [input.role];
       assertRoleIds(roleIds);
       if (input.scopes) assertScopes(input.scopes);
-      const scopes =
-        input.scopes ?? legacyScopes({ id: '', role: primaryRole(roleIds), competitionIds });
+      // Mêmes portées que celles vérifiées par l'anti-escalade du moteur : jamais perdues selon le rôle
+      const scopes: Scope[] =
+        input.scopes ?? competitionIds.map((cid): Scope => ({ type: 'competition', id: cid }));
       assertAdminScope(roleIds, scopes);
       const account: StoredAccount = {
         id: randomUUID(),

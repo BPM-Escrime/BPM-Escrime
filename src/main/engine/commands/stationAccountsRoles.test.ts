@@ -245,6 +245,16 @@ describe('anti-escalade à l’écriture (ADR-0054 § 2)', () => {
     expect(local2.directGrants.find((g: any) => g.permission === 'pools:close').by).toBe('station');
   });
 
+  it('rôle personnalisé avec un rôle système : les portées demandées sont conservées', () => {
+    const role = h.createRole(local, { name: 'Pointeur2', permissions: ['checkin:write'] }) as any;
+    const made = create(
+      'Ff',
+      { role: 'referee', roleIds: ['referee', role.id], competitionIds: ['c1'] },
+      local
+    ) as any;
+    expect(made.scopes).toEqual([{ type: 'competition', id: 'c1' }]);
+  });
+
   it('appelant inconnu : refus', () => {
     expect(() => h.listRoles(as('inconnu'), {})).not.toThrow();
     expect(() =>
