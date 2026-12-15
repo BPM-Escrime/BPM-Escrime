@@ -8,6 +8,7 @@ import {
   currentTableauRef,
   phaseSettings,
   tableauDrawOf,
+  type DirectEntry,
   type FormulaV2,
   type PoolRoundPhase,
   type TableauPhase,
@@ -22,6 +23,7 @@ import {
 } from './formulaV2Operations';
 import { operationsBetweenV2 } from './formulaV2Diff';
 import { startedProgress } from './formulaRemarks';
+import { entryShapeIssue, normalizedEntry } from './directEntriesIssues';
 import { FormulaOperationError } from './formulaOperations';
 
 const pool = (id: string, patch: Partial<PoolRoundPhase> = {}): PoolRoundPhase => ({
@@ -347,5 +349,337 @@ describe('verrou S6 et épreuves par équipes (ADR-0048)', () => {
     const f = formula(pool('p'), tableau('t', { target: 8 }));
     const issues = formulaV2Issues(f, { weapon: Weapon.EPEE, isTeamEvent: true });
     expect(issues.map(r => `${r.phase}:${r.code}`)).toContain('tableau:team_brick_unsupported');
+  });
+});
+
+describe('entrées par numéros de série et complément de l’effectif : contrôles (ADR-0082)', () => {
+  const serials = (patch: Partial<DirectEntry> = {}): DirectEntry => ({
+    from: 'initial',
+    serials: { to: 1000 },
+    ...patch,
+  });
+  const fillEntry = (patch: Partial<DirectEntry> = {}): DirectEntry => ({
+    from: 'q',
+    ranks: { from: 1, fill: true },
+    ...patch,
+  });
+  /** 23.2 : qualificative, tableau arrêté à 64, nationale de 96 */
+  const nationale = (entries: DirectEntry[], patch: Partial<PoolRoundPhase> = {}) =>
+    formula(
+      pool('q'),
+      tableau('tq', { stopAt: 64 }),
+      pool('n', { sizeMin: 6, sizeMax: 6, target: 96, entries, ...patch }),
+      tableau('t')
+    );
+  const NATIONALE_23_2: DirectEntry[] = [
+    serials({ count: 16 }),
+    { from: 'initial', serials: { from: 1001 }, count: 16 },
+    fillEntry({ ties: 'initial_ranking' }),
+  ];
+  const epee = { weapon: Weapon.EPEE };
+  const epeeCodes = (f: FormulaV2) => formulaV2Issues(f, epee).map(r => `${r.phase}:${r.code}`);
+
+  describe('forme d’une entrée (entryShapeIssue)', () => {
+    it('valides : serials avec bornes facultatives et count, fill d’une phase, ties avec fill', () => {
+      for (const e of [
+        serials(),
+        serials({ serials: {} }),
+        serials({ serials: { from: 1001 }, count: 16 }),
+        serials({ serials: { from: 5, to: 5 } }),
+        fillEntry(),
+        fillEntry({ ties: 'initial_ranking' }),
+        fillEntry({ ties: 'barrage' }),
+      ])
+        expect(entryShapeIssue(e), JSON.stringify(e)).toBeNull();
+    });
+
+    it('ranks et serials ensemble : refusés', () => {
+      expect(
+        entryShapeIssue({ from: 'initial', ranks: { from: 1, to: 4 }, serials: { to: 9 } })
+      ).toMatch(/s'excluent/);
+    });
+
+    it('serials sur une entrée d’une phase : refusé', () => {
+      expect(entryShapeIssue({ from: 'q', serials: { to: 1000 } })).toMatch(
+        /« initial » seulement/
+      );
+    });
+
+    it('bornes de serials : entiers ≥ 1, to ≥ from ; count entier ≥ 1', () => {
+      for (const bad of [
+        serials({ serials: { from: 0 } }),
+        serials({ serials: { to: 0 } }),
+        serials({ serials: { from: 5.5 } }),
+        serials({ serials: { from: 10, to: 9 } }),
+        serials({ count: 0 }),
+        serials({ count: 2.5 }),
+        { from: 'initial', serials: 'x' } as never,
+      ])
+        expect(entryShapeIssue(bad), JSON.stringify(bad)).not.toBeNull();
+    });
+
+    it('count sans serials, ties avec serials : refusés', () => {
+      expect(entryShapeIssue({ from: 'initial', ranks: { from: 1 }, count: 3 })).toMatch(
+        /« count »/
+      );
+      expect(entryShapeIssue(serials({ ties: 'initial_ranking' }))).toMatch(/ex aequo/);
+    });
+
+    it('fill : sur « initial », avec to, ou autre que true : refusé', () => {
+      expect(entryShapeIssue({ from: 'initial', ranks: { from: 1, fill: true } })).toMatch(
+        /entrée d'une phase seulement/
+      );
+      expect(entryShapeIssue({ from: 'q', ranks: { from: 1, to: 9, fill: true } })).toMatch(
+        /s'excluent/
+      );
+      expect(entryShapeIssue({ from: 'q', ranks: { from: 1, fill: false as never } })).toMatch(
+        /true attendu/
+      );
+    });
+
+    it('ties sans to ni fill : refusé ; avec fill : admis', () => {
+      expect(entryShapeIssue({ from: 'q', ranks: { from: 1 }, ties: 'initial_ranking' })).toMatch(
+        /ranks\.to/
+      );
+      expect(entryShapeIssue(fillEntry({ ties: 'draw' as never }))).toMatch(
+        /initial_ranking ou barrage/
+      );
+    });
+
+    it('setPhase refuse ces formes ; formule stockée : remarque invalid_entries', () => {
+      const ctx = { weapon: Weapon.EPEE, category: Category.SENIOR, settings: {} };
+      for (const bad of [
+        { from: 'initial', ranks: { from: 1 }, serials: {} },
+        { from: 'pool-0', serials: { to: 1000 } },
+        { from: 'pool-0', ranks: { from: 1, to: 3, fill: true } },
+      ])
+        expect(() =>
+          applyOperationsV2(
+            ctx,
+            [{ op: 'setPhase', phase: 'tableau', settings: { entries: [bad] } }],
+            () => 'x'
+          )
+        ).toThrow(FormulaOperationError);
+      const f = formula(pool('p'), tableau('t', { entries: [serials({ count: 0 })] }));
+      expect(codes(f)).toContain('tableau:invalid_entries');
+    });
+  });
+
+  describe('entrée qui complète l’effectif : fill (entries_fill)', () => {
+    it('formule 23.2 : aucune remarque', () => {
+      expect(epeeCodes(nationale(NATIONALE_23_2))).toEqual([]);
+    });
+
+    it('deux entrées fill dans une phase : refusé', () => {
+      const f = nationale([...NATIONALE_23_2, fillEntry({ ranks: { from: 40, fill: true } })]);
+      expect(epeeCodes(f)).toContain('pool-1:entries_fill');
+      expect(
+        formulaV2Issues(f, epee)
+          .map(r => r.message)
+          .join()
+      ).toMatch(/une seule entrée/);
+    });
+
+    it('fill sans effectif cible : refusé', () => {
+      const f = nationale(NATIONALE_23_2, { target: undefined });
+      expect(
+        formulaV2Issues(f, epee)
+          .filter(r => r.code === 'entries_fill')
+          .map(r => r.message)
+      ).toEqual([expect.stringMatching(/target/)]);
+    });
+
+    it('fill sans tableau arrêté juste avant la phase : refusé', () => {
+      const afterPool = formula(
+        pool('q'),
+        pool('n', { sizeMin: 6, sizeMax: 6, target: 96, entries: [fillEntry()] }),
+        tableau('t')
+      );
+      const unstopped = nationale(NATIONALE_23_2);
+      (unstopped.phases[1] as TableauPhase).stopAt = undefined;
+      for (const f of [afterPool, unstopped])
+        expect(
+          formulaV2Issues(f, epee).filter(r => r.code === 'entries_fill'),
+          JSON.stringify(f.phases.map(p => p.id))
+        ).not.toEqual([]);
+      // Tableau arrêté éloigné : un tour entre le tableau et la phase ne convient pas non plus
+      const far = formula(
+        pool('q'),
+        tableau('tq', { stopAt: 64 }),
+        pool('m', { sizeMin: 6, sizeMax: 6 }),
+        pool('n', { sizeMin: 6, sizeMax: 6, target: 96, entries: [fillEntry()] }),
+        tableau('t')
+      );
+      expect(codes(far)).toContain('pool-2:entries_fill');
+    });
+
+    it('fill et entrée de plage « to » dans la même phase : l’une et l’autre admises si distinctes', () => {
+      const f = nationale([
+        { from: 'initial', ranks: { from: 1, to: 8 } },
+        fillEntry({ ranks: { from: 1, fill: true } }),
+      ]);
+      expect(epeeCodes(f)).toEqual([]);
+    });
+  });
+
+  describe('chevauchement (entries_overlap)', () => {
+    const overlapping = (a: DirectEntry, b: DirectEntry) =>
+      epeeCodes(nationale([a, b], { target: undefined })).includes('pool-1:entries_overlap');
+
+    it('deux intervalles de numéros disjoints : admis', () => {
+      expect(
+        overlapping(serials({ serials: { to: 1000 } }), serials({ serials: { from: 1001 } }))
+      ).toBe(false);
+      expect(
+        overlapping(
+          serials({ serials: { from: 1, to: 10 } }),
+          serials({ serials: { from: 11, to: 20 } })
+        )
+      ).toBe(false);
+    });
+
+    it('intervalles qui se recoupent : refusé (bornes absentes comprises)', () => {
+      expect(
+        overlapping(serials({ serials: { to: 1000 } }), serials({ serials: { from: 1000 } }))
+      ).toBe(true);
+      expect(overlapping(serials({ serials: {} }), serials({ serials: { from: 5000 } }))).toBe(
+        true
+      );
+      expect(
+        overlapping(
+          serials({ serials: { from: 1, to: 10 } }),
+          serials({ serials: { from: 10, to: 20 } })
+        )
+      ).toBe(true);
+    });
+
+    it('places et numéros de série de la même source : refusé, quel que soit l’ordre', () => {
+      const places: DirectEntry = { from: 'initial', ranks: { from: 1, to: 4 } };
+      expect(overlapping(places, serials())).toBe(true);
+      expect(overlapping(serials(), places)).toBe(true);
+    });
+
+    it('numéros de série et plage d’une phase : sources distinctes, pas de chevauchement', () => {
+      expect(overlapping(serials(), { from: 'q', ranks: { from: 1, to: 4 } })).toBe(false);
+    });
+  });
+
+  describe('S3, S4 avec count (effectif d’une entrée serials inconnu à l’écriture)', () => {
+    const f = (min: number, max: number, entry: DirectEntry) =>
+      formula(
+        pool('p1', { qualification: { mode: 'fixed_count', count: 10 } }),
+        pool('p2', { sizeMin: min, sizeMax: max, entries: [entry] }),
+        tableau('t')
+      );
+
+    it('au plus count entrées : 10 + 3 = 13 ne se répartissent pas en poules de 7', () => {
+      expect(codes(f(7, 7, serials({ count: 3 })))).toContain('pool-1:entrants_not_poolable');
+      expect(codes(f(6, 7, serials({ count: 3 })))).toEqual([]);
+      expect(codes(f(7, 7, serials({ count: 4 })))).toEqual([]);
+    });
+
+    it('sans count : taille de l’intervalle ; intervalle ouvert : effectif inconnu, pas de remarque', () => {
+      expect(codes(f(7, 7, serials({ serials: { from: 10, to: 12 } })))).toContain(
+        'pool-1:entrants_not_poolable'
+      );
+      expect(codes(f(7, 7, serials({ serials: { from: 1001 } })))).toEqual([]);
+    });
+
+    it('effectif cible : 2 × 16 entrées au plus et 64 restants n’atteignent pas 98 ; moins de entrées que cible', () => {
+      const t = (target: number, count: number) =>
+        nationale([serials({ count }), { from: 'initial', serials: { from: 1001 }, count }], {
+          target,
+        });
+      expect(epeeCodes(t(98, 16))).toContain('pool-1:target_unreachable');
+      expect(epeeCodes(t(96, 16))).toEqual([]);
+      expect(epeeCodes(t(30, 16))).toContain('pool-1:target_below_entries');
+    });
+  });
+
+  describe('normalizedEntry (setPhase)', () => {
+    it('garde serials, count, fill et ties ; retire les champs inconnus', () => {
+      expect(normalizedEntry(serials({ serials: { from: 1001 }, count: 16 }))).toEqual({
+        from: 'initial',
+        serials: { from: 1001 },
+        count: 16,
+      });
+      expect(normalizedEntry(serials({ serials: {} }))).toEqual({ from: 'initial', serials: {} });
+      expect(normalizedEntry(fillEntry({ ties: 'initial_ranking' }))).toEqual({
+        from: 'q',
+        ranks: { from: 1, fill: true },
+        ties: 'initial_ranking',
+      });
+      expect(
+        normalizedEntry({
+          from: 'q',
+          ranks: { from: 2, to: 9 },
+          ties: 'barrage',
+          extra: 1,
+        } as never)
+      ).toEqual({ from: 'q', ranks: { from: 2, to: 9 }, ties: 'barrage' });
+    });
+
+    it('setPhase : les entrées enregistrées gardent ties, fill, serials et count', () => {
+      const ctx = { weapon: Weapon.EPEE, category: Category.SENIOR, settings: {} };
+      const out = applyOperationsV2(
+        ctx,
+        [
+          { op: 'setPhase', phase: 'tableau', settings: { stopAt: 64 } },
+          { op: 'insertPhase', brick: 'pool', at: 2 },
+          {
+            op: 'setPhase',
+            phase: 'pool-1',
+            settings: {
+              sizeMin: 6,
+              sizeMax: 6,
+              target: 96,
+              entries: NATIONALE_23_2.map(e => (e.from === 'q' ? { ...e, from: 'pool-0' } : e)),
+            },
+          },
+        ],
+        () => 'n'
+      );
+      expect((out.phases[2] as PoolRoundPhase).entries).toEqual([
+        { from: 'initial', serials: { to: 1000 }, count: 16 },
+        { from: 'initial', serials: { from: 1001 }, count: 16 },
+        { from: out.phases[0].id, ranks: { from: 1, fill: true }, ties: 'initial_ranking' },
+      ]);
+    });
+  });
+
+  describe('verrou S6 : entryKey voit serials, count et fill', () => {
+    const progress = startedProgress(['pool', 'tableau', 'pool'], 2);
+    const s6 = (stored: FormulaV2, changed: FormulaV2) =>
+      formulaV2Issues(changed, epee, progress, stored)
+        .filter(r => r.code === 'started_entries_changed')
+        .map(r => r.phase);
+    const stored = nationale(NATIONALE_23_2);
+    const withEntries = (entries: DirectEntry[]) => nationale(entries);
+
+    it('entrées identiques : aucun refus', () => {
+      expect(s6(stored, nationale(NATIONALE_23_2))).toEqual([]);
+    });
+
+    it('serials, count ou fill changés sur une phase commencée : refusé', () => {
+      const [fie, ffe, fill] = NATIONALE_23_2;
+      expect(
+        s6(stored, withEntries([serials({ serials: { to: 900 }, count: 16 }), ffe, fill]))
+      ).toEqual(['pool-1']);
+      expect(s6(stored, withEntries([serials({ count: 8 }), ffe, fill]))).toEqual(['pool-1']);
+      expect(s6(stored, withEntries([fie, { ...ffe, serials: { from: 1002 } }, fill]))).toEqual([
+        'pool-1',
+      ]);
+      expect(
+        s6(stored, withEntries([fie, ffe, { from: 'q', ranks: { from: 1, to: 11 } }]))
+      ).toEqual(['pool-1']);
+      expect(s6(stored, withEntries([fie, ffe]))).toEqual(['pool-1']);
+    });
+
+    it('ties d’une entrée changé sur une phase commencée : refusé (setPhase le garde)', () => {
+      const [fie, ffe, fill] = NATIONALE_23_2;
+      expect(s6(stored, withEntries([fie, ffe, { ...fill, ties: 'barrage' }]))).toEqual(['pool-1']);
+      const { ties: _ties, ...withoutTies } = fill;
+      expect(s6(stored, withEntries([fie, ffe, withoutTies]))).toEqual(['pool-1']);
+    });
   });
 });

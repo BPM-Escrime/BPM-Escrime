@@ -12,11 +12,13 @@
  * - motifs de championnat : à confirmer sur des XML réels de l'extranet ;
  * - épreuves nationales hommes M17 / M20 (19.2) : qualificative et nationale dans la même épreuve
  *   sur 1,5 jour au-delà de 96 inscrits (entrée directe, effectif cible, docs/adr/0048) ; ex
- *   aequo à la coupe de la nationale : barrage en 5 touches (docs/adr/0049).
+ *   aequo à la coupe de la nationale : barrage en 5 touches (docs/adr/0049) ;
+ * - épreuve nationale épée hommes senior (23.2) : qualificative et nationale dans la même
+ *   épreuve ; entrées par numéro de série (top 64 FIE, 16 premiers du classement FFE) et X
+ *   qualifiés des poules qui complètent les 96 (docs/adr/0082).
  * Non livré : épreuve nationale M17 / M20 hommes de 96 inscrits ou moins (19 : « une journée,
- * sans épreuve qualificative », formule non donnée, docs/adr/0047) ; épée hommes senior (23.2 : entrées par le classement FIE et le classement FFE,
- * non par une plage du rang d'entrée, et nombre X de qualifiés des poules variable, lot B avec
- * ADR) ; M23 (22) et vétérans (27, 29) : catégories livrées depuis #2371 (docs/adr/0050), mais le
+ * sans épreuve qualificative », formule non donnée, docs/adr/0047) ; M23 (22) et vétérans (27,
+ * 29) : catégories livrées depuis #2371 (docs/adr/0050), mais le
  * catalogue fleuret n'a pas encore de modèle équivalent ; Fête des Jeunes M15 par équipes (17.2 :
  * décalage par ligue, tableaux N1, N2, N3 et 16 B), M13 mixte par équipes (16.3 : 8 relais par
  * sexe), vétérans par équipes (28, 29.2, 29.3) ; équipes seniors dames N1 et N2 (24.1 : poule
@@ -96,6 +98,34 @@ const nationaleOnePointFive = () =>
     tableau({ id: 'tableau-national', maxScore: 15 }),
   ]);
 
+/**
+ * Épreuve nationale épée hommes senior (23.2 ; docs/adr/0048, docs/adr/0049, docs/adr/0082) :
+ * qualificative open (tour de poules à 7 ou 6, jusqu'à 30 % d'éliminés), X premiers des poules
+ * qualifiés directement pour compléter les 96 (ex aequo départagés par le classement initial),
+ * tableau qui qualifie 64 tireurs ; nationale de 96 : jusqu'à 16 tireurs du top 64 FIE
+ * (numéro de série ≤ 1000), 16 premiers du classement FFE (numéro > 1000), les X, puis les 64
+ * du tableau ; poules de 6, 64 qualifiés (barrage en 5 touches), tableau sans repêchage
+ */
+const seniorsHommesNationale = () =>
+  formulaV2([
+    {
+      ...poolRound({ ...SIX_SEVEN, maxScore: 5, qualification: UP_TO_30 }),
+      id: 'qualificative',
+    },
+    tableau({ id: 'tableau-qualificatif', maxScore: 15, stopAt: 64 }),
+    {
+      ...poolRound({ ...NATIONALE_POOLS, maxScore: 5, qualification: NATIONALE_QUALIFICATION }),
+      id: 'nationale',
+      entries: [
+        { from: 'initial', serials: { to: 1000 }, count: 16 },
+        { from: 'initial', serials: { from: 1001 }, count: 16 },
+        { from: 'qualificative', ranks: { from: 1, fill: true }, ties: 'initial_ranking' },
+      ],
+      target: 96,
+    },
+    tableau({ id: 'tableau-national', maxScore: 15 }),
+  ]);
+
 /** Équipes : tableau seul, relais FIE (3 titulaires, 1 remplaçant, 45 touches) */
 const teamTableau = (t: Partial<TableauPhase>, teamEntryRanking: TeamEntryRankingRule) =>
   formulaV2([tableau({ maxScore: RELAY_TARGET, ...t })], {
@@ -167,6 +197,13 @@ export const FFE_EPEE_2025_2026: readonly FormulaTemplate[] = [
     },
     '19, 19.2 — au-delà de 96 inscrits, qualificative la veille, sans quota : 1 tour de poules à 7 ou 6, décalage par club, jusqu’à 20 % d’éliminés (20 % par défaut, à régler par le DT), 32 qualifiés pour la nationale à l’issue des poules (en cas d’égalité, départagés par leur classement initial), tableau qui qualifie 64 tireurs ; nationale de 96 : tour de poules à 6, décalage par club, 64 qualifiés, en cas d’égalité départagés par un barrage en 5 touches (ADR-0049), tableau sans repêchage, tireurs placés dans les poules selon la qualificative ; abandon pendant le tour de poules d’un tireur issu de la qualificative classé dernier : non géré',
     nationaleOnePointFive()
+  ),
+  ffe(
+    'ind-nationale-seniors-hommes',
+    'Épreuve nationale seniors hommes (qualificative et nationale)',
+    { categories: [Category.SENIOR], team: false, genders: [Gender.MALE] },
+    '9.1.3, 9.2, 23.2 — qualificative open : 1 tour de poules à 7 ou 6, décalage par club, jusqu’à 30 % d’éliminés (30 % par défaut, à régler par le DT ; au-delà, pour atteindre un T256 quand plus de 256 tireurs sont qualifiés après les poules : à régler par le DT), X premiers des poules qualifiés pour la nationale, X calculé pour atteindre 96 (en cas d’égalité, départagés par leur classement initial), tableau qui qualifie 64 tireurs ; nationale de 96 : jusqu’à 16 tireurs du top 64 FIE (numéro de série 1000 ou moins), les 16 premiers du classement FFE (numéro de série au-delà de 1000 ; un tireur à la fois du top 64 FIE et des 16 premiers FFE entre par le classement FIE, à valider), les X et les 64 ; tour de poules à 6, décalage par club, 64 qualifiés, en cas d’égalité départagés par un barrage en 5 touches (ADR-0049), tableau sans repêchage, tireurs de la qualificative placés dans les poules selon ses résultats (ADR-0082) ; poules en 1 ou 2 vagues : à régler par le DT ; abandon pendant le tour de poules d’un tireur issu de la qualificative classé dernier : non géré (#2816)',
+    seniorsHommesNationale()
   ),
   ffe(
     'ind-m17-m20-n1',

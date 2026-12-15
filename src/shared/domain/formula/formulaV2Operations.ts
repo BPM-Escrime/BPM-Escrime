@@ -53,7 +53,8 @@ import {
   type FormulaProgress,
   type FormulaRemark,
 } from './formulaRemarks';
-import { directEntryIssues, entryShapeIssue } from './directEntriesIssues';
+import { directEntryIssues, entryShapeIssue, normalizedEntry } from './directEntriesIssues';
+import { simulationEntriesOf } from './directEntries';
 import { POOL_DISTRIBUTIONS, poolDistributionIssues } from './poolDistributionIssues';
 import {
   branchEndIssues,
@@ -580,10 +581,7 @@ function withEntrySettings<T extends PhaseEntrySettings>(
     else {
       const issue = raw.entries.map(entryShapeIssue).find(Boolean);
       if (issue) throw new FormulaOperationError(`${where} : ${issue}`);
-      next.entries = (raw.entries as DirectEntry[]).map(e => ({
-        from: e.from,
-        ranks: { from: e.ranks.from, ...(e.ranks.to !== undefined ? { to: e.ranks.to } : {}) },
-      }));
+      next.entries = (raw.entries as DirectEntry[]).map(normalizedEntry);
     }
   }
   if ('target' in raw) {
@@ -1481,7 +1479,9 @@ export function simulationFormulaOf(f: FormulaV2): CustomFormulaConfig {
         phase?.kind === 'pool' || phase?.kind === 'tableau'
           ? {
               ...(phase.kind === 'tableau' && phase.stopAt ? { stopAt: phase.stopAt } : {}),
-              ...(phase.entries?.length ? { entries: phase.entries } : {}),
+              ...(phase.entries?.length
+                ? { entries: simulationEntriesOf(f, f.phases.indexOf(phase)) }
+                : {}),
               ...(phase.target !== undefined ? { target: phase.target } : {}),
             }
           : {};

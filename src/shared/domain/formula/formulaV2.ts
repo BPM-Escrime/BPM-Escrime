@@ -81,12 +81,31 @@ export type FormulaEntry = { kind: 'individual' } | { kind: 'team'; size: 2; lev
 /**
  * Entrée directe à une phase (docs/adr/0048) : tireurs (ou équipes) qui commencent l'épreuve à
  * cette phase. `from: 'initial'` : plage de places dans l'ordre d'entrée de l'épreuve (place 1 =
- * premier de l'ordre d'entrée, non la valeur du classement) ; sinon identifiant d'une phase antérieure, plage
- * de son classement. `ranks.to` absent : jusqu'au dernier.
+ * premier de l'ordre d'entrée, non la valeur du classement), ou intervalle de numéros de série
+ * (`serials`, docs/adr/0082) ; sinon identifiant d'une phase antérieure, plage de son
+ * classement. `ranks.to` absent : jusqu'au dernier ; `ranks.fill` : jusqu'à l'effectif cible
+ * (docs/adr/0082).
  */
 export interface DirectEntry {
   from: string;
-  ranks: { from: number; to?: number };
+  /** Plage de places ; absente avec `serials` */
+  ranks?: {
+    from: number;
+    to?: number;
+    /**
+     * Entrée `from: <phase>` (docs/adr/0082) : autant de places qu'il en manque pour atteindre le
+     * `target` de la phase, après les entrées `initial` présentes et les restants du tableau
+     * arrêté qui la précède ; sans `to`
+     */
+    fill?: boolean;
+  };
+  /**
+   * Entrée `from: 'initial'` (docs/adr/0082) : tireurs dont le numéro de série (`ranking`) est
+   * dans l'intervalle, bornes comprises ; non classés exclus. À la place de `ranks`
+   */
+  serials?: { from?: number; to?: number };
+  /** Avec `serials` : au plus `count` tireurs, les premiers de l'ordre d'entrée de l'épreuve */
+  count?: number;
   /**
    * Entrée `from: <phase>` (docs/adr/0049) : départage des ex aequo à cheval sur la borne de fin
    * (`ranks.to`) ; absent : coupe par position

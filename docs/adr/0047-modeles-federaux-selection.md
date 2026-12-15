@@ -216,10 +216,11 @@ Semaine de l'épée hommes (18.1, 18.3) ; nationale M17 / M20 hommes sur 1,5 jou
 inscrits (19, 19.2 : qualificative, 32 entrées directes + 64 = 96, barrage à la coupe) ; CdF
 M17 / M20 N1, N2 hommes, N2 dames, N3 hommes (21.1-21.4) ; CdF seniors N1, N2, N3 (25.1-25.4) ;
 Challenge M13 et Fête des Jeunes M15 (16.1-16.2, 17.1.3-17.1.4) ; équipes seniors finale N1 et
-N2, N3, M17 / M20 finale N1 et N2, N3 (26.1-26.2, 21.5). Non livré : nationale M17 / M20 hommes
+N2, N3, M17 / M20 finale N1 et N2, N3 (26.1-26.2, 21.5) ; nationale épée hommes senior, qualificative et nationale (9.2, 23.2 : entrées par
+numéro de série et X qui complète les 96, [ADR-0082](0082-entrees-par-numero-de-serie.md)). Non
+livré : nationale M17 / M20 hommes
 de 96 inscrits ou moins (19 : « une journée, sans épreuve qualificative », formule non donnée) ;
-épée hommes senior (23.2 : entrées par les classements FIE et FFE, nombre X variable, lot B de
-#2356) ; M23, vétérans, Fête des Jeunes M15 et M13 par équipes, vétérans par équipes, équipes
+M23, vétérans, Fête des Jeunes M15 et M13 par équipes, vétérans par équipes, équipes
 seniors dames N1 et N2 (24.1), ½ finales seniors hommes (24.2) et M17 / M20 par équipes (20.1).
 
 **Catalogue livré en G3** (tous `'to_validate'`)
@@ -258,7 +259,10 @@ seniors dames N1 et N2 (24.1), ½ finales seniors hommes (24.2) et M17 / M20 par
   - FFE : nationales seniors avec qualificative (23.1 Île-de-France, 23.2 : entrées par les
     classements FIE et FFE, nombre de qualifiés variable) ; _(Amendé le 2026-11-29 : remplace « FFE :
     épreuves sur 1,5 jour avec qualificative (19.1.1, 19.2.1, 23.1 Île-de-France, 23.2) » ; 19.1.1 et 19.2.1 livrés
-    en G5, 23.1 Île-de-France et 23.2 restent non livrés, faute du nombre de qualifiés)_
+    en G5, 23.1 Île-de-France et 23.2 restent non livrés, faute du nombre de qualifiés ;
+    amendé le 2026-12-15 : ces deux nationales s'entendent au **fleuret** ; l'épée 23.2 est
+    livrée avec l'[ADR-0082](0082-entrees-par-numero-de-serie.md), voir « Livré avec le RS
+    épée »)_
     CdF M23 et vétérans (catégories absentes, tableaux par catégorie) ; Fête des Jeunes
     M15 par équipes (décalage par ligue, tableau B) ; M13 mixte par équipes (8 relais par
     sexe) ; vétérans par équipes (formule laissée au DT) ; toutes les épreuves de sabre

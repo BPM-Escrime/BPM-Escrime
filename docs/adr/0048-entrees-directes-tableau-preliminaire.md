@@ -1,6 +1,6 @@
 # ADR-0048 — Entrées directes à une phase de la formule, effectif cible, et tableau qui suit un tableau arrêté (tableau préliminaire, composition en blocs)
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-11-29) ; amendée le 2026-11-29 (ordre d'entrée de l'épreuve figé dans `entryOrder` ; validé par le mainteneur) ; amendée le 2026-11-29 (plages `initial` en places de l'ordre d'entrée, phrases alignées ; validé par le mainteneur) ; amendée le 2026-11-29 (`ties` d'une entrée `from: <phase>` à sa borne de fin, barrage, ADR-0049 ; validé par le mainteneur) ; amendée le 2026-12-11 (ordre d'entrée tiré par l'écran, transmis à `generatePools`, #2663 ; validé par le mainteneur le 2026-12-11) ; amendée le 2026-12-15 (tour de poules réparti par rang : blocs de rangs sur l'ordre d'entrée, [ADR-0081](0081-poules-de-niveau-par-rang.md) ; validé par le mainteneur)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-11-29) ; amendée le 2026-11-29 (ordre d'entrée de l'épreuve figé dans `entryOrder` ; validé par le mainteneur) ; amendée le 2026-11-29 (plages `initial` en places de l'ordre d'entrée, phrases alignées ; validé par le mainteneur) ; amendée le 2026-11-29 (`ties` d'une entrée `from: <phase>` à sa borne de fin, barrage, ADR-0049 ; validé par le mainteneur) ; amendée le 2026-12-11 (ordre d'entrée tiré par l'écran, transmis à `generatePools`, #2663 ; validé par le mainteneur le 2026-12-11) ; amendée le 2026-12-15 (tour de poules réparti par rang : blocs de rangs sur l'ordre d'entrée, [ADR-0081](0081-poules-de-niveau-par-rang.md) ; validé par le mainteneur) ; amendée le 2026-12-15 (entrée `initial` par numéro de série `serials` / `count`, entrée `from: <phase>` qui complète l'effectif `fill`, [ADR-0082](0082-entrees-par-numero-de-serie.md) ; validé par le mainteneur le 2026-12-15)
 - **Date** : 2026-11-29
 - **Tickets** : #1948 (lot 3, étape G5), #2356, #2357 ; précise [ADR-0036](0036-formule-v2-arbre-par-phase.md) (phases), [ADR-0037](0037-deroule-genere-par-la-formule.md) (tableau arrêté, phase qui suit), [ADR-0041](0041-controles-structure-mode-expert.md) (S2, S3, S4), [ADR-0042](0042-moteur-formules-multi-tours.md) (tirage des tours suivants, un seul tableau), [ADR-0045](0045-tirage-du-tableau.md) (tirage) ; s'appuie sur [ADR-0002](0002-couches-et-dependances.md), [ADR-0007](0007-format-evenement.md), [ADR-0017](0017-projections-etat-epreuve.md), [ADR-0040](0040-ex-aequo-a-la-barre.md)
 
@@ -43,12 +43,18 @@
   - `from: 'initial'` : une plage de places dans l'ordre d'entrée de l'épreuve,
     `ranks: { from, to? }` (par exemple les 16 premiers, ou les places 65 à 128) ; `to` absent :
     jusqu'au dernier _(amendé le 2026-11-29 : remplace « une plage du rang d'entrée de l'épreuve
-    … ou les rangs 65 à 128 »)_ ;
+    … ou les rangs 65 à 128 »)_ ; ou, à la place de `ranks`, un intervalle de numéros de série
+    `serials: { from?, to? }` (le `ranking` du tireur, non classés exclus), avec `count`
+    facultatif : au plus `count` tireurs, les premiers de l'ordre d'entrée _(ajout du
+    2026-12-15, ADR-0082)_ ;
   - `from: <identifiant d'une phase antérieure>` : une plage du classement de cette phase
     (par exemple les 16 premiers des poules, ou les 32 premiers du tour 1). Réglage
     facultatif `ties` (`'initial_ranking' | 'barrage'`) : départage des ex aequo à cheval sur
     la borne de fin ; absent, coupe par position (ADR-0049) _(ajout du 2026-11-29, amendé le
-    même jour : remplace « `'initial_ranking' | 'draw' | 'barrage'` »)_.
+    même jour : remplace « `'initial_ranking' | 'draw' | 'barrage'` »)_. Variante
+    `ranks: { from, fill: true }`, sans `to` : autant de tireurs qu'il en manque pour atteindre
+    le `target` de la phase, après les entrées `initial` présentes et le `stopAt` du tableau
+    arrêté qui la précède _(ajout du 2026-12-15, ADR-0082)_.
 
   Les tireurs d'une entrée directe sont retirés des phases qu'ils sautent : une phase
   intermédiaire ne les compte ni dans sa répartition, ni dans sa qualification.
@@ -58,18 +64,23 @@
 **Effectif cible**
 
 - On ajoute à un tour de poules et à un tableau le réglage facultatif `target` : l'effectif
-  que la phase doit réunir (par exemple « tableau de 64 », « nationale de 96 »). Le nombre de
-  qualifiés pris dans la phase précédente vaut alors `target` moins le nombre d'entrées
-  directes réellement présentes. Il remplace la règle de qualification de la phase précédente,
+  que la phase doit réunir (par exemple « tableau de 64 », « nationale de 96 »). Sans entrée
+  `fill`, le nombre de qualifiés pris dans la phase précédente vaut alors `target` moins le
+  nombre d'entrées directes réellement présentes _(amendé le 2026-12-15 : remplace « Le nombre
+  de qualifiés pris dans la phase précédente vaut alors … », ADR-0082)_. Il remplace la règle de qualification de la phase précédente,
   qui doit être « tous » ou absente (`invalid_settings` sinon).
+- Avec une entrée `fill` (ADR-0082), la règle ci-dessus ne s'applique pas : la phase précédente,
+  un tableau arrêté, donne son `stopAt`, et l'entrée `fill` complète _(ajout du 2026-12-15)_.
 - Sans `target`, la phase reçoit les qualifiés selon la règle de qualification, plus les
   entrées directes.
 
 **Ordre d'entrée de l'épreuve** _(ajout du 2026-11-29)_
 
-- Les plages `from: 'initial'` portent sur des places dans l'ordre d'entrée de l'épreuve (rang
-  d'entrée, puis tirage des ex aequo et non classés), pas sur les valeurs du classement (les
-  numéros de série FFE commencent à 1001). Cet ordre est figé au premier tirage dans l'état de
+- Les plages `ranks` d'une entrée `from: 'initial'` portent sur des places dans l'ordre
+  d'entrée de l'épreuve (rang d'entrée, puis tirage des ex aequo et non classés), pas sur les
+  valeurs du classement (les numéros de série FFE commencent à 1001) ; une entrée par les
+  valeurs du classement s'écrit `serials` (ADR-0082) _(amendé le 2026-12-15 : remplace « Les
+  plages `from: 'initial'` portent sur des places … commencent à 1001). »)_. Cet ordre est figé au premier tirage dans l'état de
   session, `entryOrder` (liste d'identifiants), sans migration ni événement ; il est rendu par
   `getCompetitionState`.
 - _(amendement du 2026-12-11, #2663 ; validé par le mainteneur le 2026-12-11)_ Un seul ordre,

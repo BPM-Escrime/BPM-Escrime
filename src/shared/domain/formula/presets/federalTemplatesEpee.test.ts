@@ -169,6 +169,127 @@ describe('FFE épée : nationale M17 / M20 hommes sur 1,5 jour (19.2)', () => {
   });
 });
 
+describe('FFE épée : épreuve nationale seniors hommes, qualificative et nationale (23.2, ADR-0082)', () => {
+  const t = byId('ind-nationale-seniors-hommes');
+  const f = formulaOf(t);
+  const [qualificative, tableauQualificatif, nationale, tableauNational] = f.phases as [
+    PoolRoundPhase,
+    TableauPhase,
+    PoolRoundPhase,
+    TableauPhase,
+  ];
+
+  it('épée hommes senior seulement, à valider, article 23.2 et ADR-0082 cités', () => {
+    expect(t.applies).toMatchObject({
+      weapons: [Weapon.EPEE],
+      categories: [Category.SENIOR],
+      genders: [Gender.MALE],
+      team: false,
+    });
+    expect(t.applies?.entries).toBeUndefined();
+    expect(t.validation).toEqual({ status: 'to_validate' });
+    expect(t.reference).toMatch(/23\.2/);
+    expect(t.reference).toMatch(/ADR-0082/);
+    // Cas non automatisés, dits dans la référence : 30 % dépassables pour un T256, abandon (#2816)
+    expect(t.reference).toMatch(/T256/);
+    expect(t.reference).toMatch(/#2816/);
+  });
+
+  it('sans remarque bloquante, sur des effectifs de 8 à 300', () => {
+    expect(templateIssues(t)).toEqual([]);
+    for (const n of [8, 32, 64, 96, 130, 200, 300])
+      expect(formulaV2Issues(f, scopeOf(t, n)), `× ${n}`).toEqual([]);
+  });
+
+  it('qualificative : poules à 7 ou 6, 70 % qualifiés par défaut (jusqu’à 30 % d’éliminés)', () => {
+    expect(f.phases.map(p => p.kind)).toEqual(['pool', 'tableau', 'pool', 'tableau']);
+    expect(qualificative).toMatchObject({ id: 'qualificative', sizeMin: 6, sizeMax: 7 });
+    expect(qualificative.qualification).toEqual({ mode: 'percentage', percentage: 70 });
+    expect(qualificative.entries).toBeUndefined();
+  });
+
+  it('tableau de la qualificative arrêté à 64 : il qualifie 64 tireurs', () => {
+    expect(tableauQualificatif).toMatchObject({ id: 'tableau-qualificatif', stopAt: 64 });
+  });
+
+  it('nationale : 96, poules à 6, 64 qualifiés avec barrage en 5 touches', () => {
+    expect(nationale).toMatchObject({ id: 'nationale', sizeMin: 6, sizeMax: 6, target: 96 });
+    expect(nationale.qualification).toEqual({ mode: 'fixed_count', count: 64, ties: 'barrage' });
+  });
+
+  it('nationale : top 64 FIE (≤ 1000, au plus 16), 16 premiers FFE (> 1000), puis X qui complète 96', () => {
+    expect(nationale.entries).toEqual([
+      { from: 'initial', serials: { to: 1000 }, count: 16 },
+      { from: 'initial', serials: { from: 1001 }, count: 16 },
+      { from: 'qualificative', ranks: { from: 1, fill: true }, ties: 'initial_ranking' },
+    ]);
+  });
+
+  it('tableau national : sans repêchage, sans entrée ni arrêt', () => {
+    expect(tableauNational).toMatchObject({
+      id: 'tableau-national',
+      thirdPlace: false,
+      allPlaces: false,
+    });
+    expect(tableauNational.stopAt).toBeUndefined();
+    expect(tableauNational.entries).toBeUndefined();
+  });
+
+  it('simulation (150 inscrits) : 96 en 16 poules de 6 dont 32 directs, 64 au tableau de 64', () => {
+    // Numéros de série inconnus en simulation : 16 + 16 directs au plus, X = 96 − 32 − 64 = 0.
+    // Qualificative : 118 tireurs (150 − 32 directs) en 17 poules (351 matchs), 83 qualifiés (70 %) ;
+    // tableau qualificatif de 83 jusqu'à 64 (19 matchs) ; nationale de 96 (16 poules de 6, 240
+    // matchs), 64 au tableau (63)
+    const s = phasesOf('ind-nationale-seniors-hommes', 150);
+    expect(s.phases[0]).toEqual(['pool_round', 118, 17, 351, 83]);
+    expect(s.phases[1]).toEqual(['direct_elimination', 83, 128, 19, 64]);
+    expect(s.phases[2]).toEqual(['pool_round', 96, 16, 240, 64]);
+    expect(s.phases[3]).toEqual(['direct_elimination', 64, 64, 63, null]);
+    expect(s.warnings.some(w => w.includes('impossible'))).toBe(false);
+  });
+
+  it('sélection : épée hommes senior, Championnat « FFE », domaine national', () => {
+    const ranked = suggestTemplates(providedTemplates(), {
+      weapon: Weapon.EPEE,
+      category: Category.SENIOR,
+      isTeamEvent: false,
+      gender: Gender.MALE,
+      federal: header({ championship: 'FFE', domain: 'N' }),
+    });
+    // En tête sans titre : devant la Semaine de l'épée et les CdF seniors, de même socle
+    expect(ranked[0].template.id).toBe(`${P}ind-nationale-seniors-hommes`);
+    const semaine = suggestTemplates(providedTemplates(), {
+      weapon: Weapon.EPEE,
+      category: Category.SENIOR,
+      isTeamEvent: false,
+      gender: Gender.MALE,
+      title: 'Semaine de l’épée',
+      federal: header({ championship: 'FFE', domain: 'N' }),
+    });
+    expect(semaine[0].template.id).toBe(`${P}ind-semaine-de-l-epee-hommes`);
+  });
+
+  it('jamais proposé aux dames seniors, aux M17 hommes, au fleuret ni par équipes', () => {
+    const ids = (ctx: Parameters<typeof suggestTemplates>[1]) =>
+      suggestTemplates(providedTemplates(), ctx).map(s => s.template.id);
+    const federal = header({ championship: 'FFE', domain: 'N' });
+    const seniorsMen = {
+      weapon: Weapon.EPEE,
+      category: Category.SENIOR,
+      isTeamEvent: false,
+      gender: Gender.MALE,
+      federal,
+    };
+    const target = `${P}ind-nationale-seniors-hommes`;
+    expect(ids({ ...seniorsMen, gender: Gender.FEMALE })).not.toContain(target);
+    expect(ids({ ...seniorsMen, category: Category.U17 })).not.toContain(target);
+    expect(ids({ ...seniorsMen, isTeamEvent: true })).not.toContain(target);
+    expect(
+      ids({ ...seniorsMen, weapon: Weapon.FOIL, federal: header({ weapon: 'F', domain: 'N' }) })
+    ).not.toContain(target);
+  });
+});
+
 describe('FFE épée : nationale M17 / M20 hommes, 96 inscrits ou moins (19)', () => {
   it('formule non donnée par le règlement : pas de modèle (ADR-0047, source manquante)', () => {
     expect(FFE_EPEE_2025_2026.map(t => t.id)).not.toContain(

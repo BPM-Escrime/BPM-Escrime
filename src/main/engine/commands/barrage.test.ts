@@ -896,6 +896,111 @@ d('barrage des ex aequo (docs/adr/0049)', () => {
     ).toEqual([]);
   });
 
+  it('borne calculée d’une entrée qui complète l’effectif (fill, docs/adr/0082) : barrage d’entrée reconstruit d’après le journal', async () => {
+    // principal : 2 restants du préliminaire + 1 place complétée (cible 3) = la 1re place des poules
+    const f = formulaV2([
+      pools({ mode: 'all' }),
+      tableau({ id: 'preliminaire', maxScore: 15, stopAt: 2 }),
+      tableau({
+        id: 'principal',
+        maxScore: 15,
+        target: 3,
+        entries: [{ from: 'poules', ranks: { from: 1, fill: true }, ties: 'barrage' }],
+      }),
+    ]);
+    const { comp, ids } = competition(f);
+    const t = twinPools(ids);
+    await play(comp.id, t.groups, t.result);
+    // NOM1 et NOM4 ex aequo à la 1re place, une seule place : barrage d'entrée en attente
+    const sim = await call('generateTableau', { competitionId: comp.id, dryRun: true });
+    expect(sim.barrage).toMatchObject({ phase: 'poules', bar: 1, places: 1, entry: true });
+    await expect(call('generateTableau', { competitionId: comp.id })).rejects.toMatchObject({
+      code: 'barrage_pending',
+    });
+    const g = await call('generateBarrage', {
+      competitionId: comp.id,
+      at: { phase: 'poules', bar: 1 },
+    });
+    const m = g.matches[0];
+    const aIsNom4 = m.fencerAId === ids[3];
+    await call('recordScore', {
+      competitionId: comp.id,
+      matchId: m.matchId,
+      scoreA: aIsNom4 ? 5 : 2,
+      scoreB: aIsNom4 ? 2 : 5,
+    });
+    await call('generateTableau', { competitionId: comp.id });
+    const prelim = events(comp.id).find(e => e.type === 'TableauGenerated')!.payload as any;
+    const inPrelim = new Set(prelim.matches.flatMap((s: any) => [s.fencerAId, s.fencerBId]));
+    // NOM4 gagne le barrage : entrée directe du principal, hors du préliminaire
+    expect(inPrelim.has(ids[3])).toBe(false);
+    expect(inPrelim.has(ids[0])).toBe(true);
+    expect(session(comp.id).barrages[0]).toMatchObject({ entry: true, applied: true });
+    // Cache perdu : le barrage de la borne calculée est gardé comme barrage d'entrée, pas effacé
+    // comme barrage de coupe de qualification appliqué
+    const { barrages: _lost, ...rest } = session(comp.id);
+    db.saveSessionState(comp.id, rest as never);
+    await call('rebuildCompetitionState', { competitionId: comp.id });
+    expect(session(comp.id).barrages).toHaveLength(1);
+    expect(session(comp.id).barrages[0]).toMatchObject({ entry: true, applied: true });
+    expect(session(comp.id).barrages[0].order[0]).toBe(ids[3]);
+    expect(gaps(comp.id)).toEqual([]);
+  });
+
+  it('entrée fill et coupe de la même source en barrage : le barrage de coupe n’est pas pris pour un barrage d’entrée (docs/adr/0082)', async () => {
+    const f = formulaV2([
+      pools({ mode: 'fixed_count', count: 3, ties: 'barrage' }),
+      tableau({ id: 'preliminaire', maxScore: 15, stopAt: 2 }),
+      tableau({
+        id: 'principal',
+        maxScore: 15,
+        target: 3,
+        entries: [{ from: 'poules', ranks: { from: 1, fill: true }, ties: 'barrage' }],
+      }),
+    ]);
+    const { comp, ids } = competition(f);
+    const t = twinPools(ids);
+    await play(comp.id, t.groups, t.result);
+    // Borne fill : 3 − 2 restants du tableau arrêté = 1 place ; NOM1 et NOM4 ex aequo à la 1re
+    const entry = await call('generateBarrage', {
+      competitionId: comp.id,
+      at: { phase: 'poules', bar: 1 },
+    });
+    const em = entry.matches[0];
+    const aIsNom4 = em.fencerAId === ids[3];
+    await call('recordScore', {
+      competitionId: comp.id,
+      matchId: em.matchId,
+      scoreA: aIsNom4 ? 5 : 2,
+      scoreB: aIsNom4 ? 2 : 5,
+    });
+    // Coupe de qualification à 3 : ex aequo au rang 3, au-delà de la borne fill (1)
+    const pending = (await call('generateTableau', { competitionId: comp.id, dryRun: true }))
+      .barrage;
+    expect(pending).toMatchObject({ phase: 'poules', bar: 3 });
+    expect(pending.entry).toBeFalsy();
+    const cut = await call('generateBarrage', {
+      competitionId: comp.id,
+      at: { phase: pending.phase, bar: pending.bar },
+    });
+    for (const [i, x] of cut.matches.entries())
+      await call('recordScore', {
+        competitionId: comp.id,
+        matchId: x.matchId,
+        scoreA: 5,
+        scoreB: i,
+      });
+    await call('generateTableau', { competitionId: comp.id });
+    // Cache perdu : reconstruit d'après le journal, seul le barrage de la borne fill est gardé
+    const { barrages: _lost, ...rest } = session(comp.id);
+    db.saveSessionState(comp.id, rest as never);
+    await call('rebuildCompetitionState', { competitionId: comp.id });
+    const kept = session(comp.id).barrages;
+    expect(kept).toHaveLength(1);
+    expect(kept[0]).toMatchObject({ barrageId: entry.barrageId, entry: true, applied: true });
+    expect(gaps(comp.id)).toEqual([]);
+  });
+
   it('deux barrages : un seul en cours ; la borne d’entrée close reste à côté du barrage de coupe', async () => {
     const f = formulaV2([
       pools({ mode: 'fixed_count', count: 3, ties: 'barrage' }),
