@@ -4742,7 +4742,7 @@
     "distribution_by_level": "Par niveau",
     "distribution_by_rank": "Par rang (poules de niveau)",
     "entry_levels_hint": "Libellés séparés par des virgules, du plus faible au plus fort ; le dernier est le niveau le plus fort.",
-    "distribution_hint": "Par niveau : les équipes de même niveau sont regroupées, du plus faible au plus fort, poule après poule. Par rang : les meilleurs du tour précédent ensemble en poule 1, puis les suivants, sans séparation par club (2ᵉ tour et suivants).",
+    "distribution_hint": "Par niveau : les équipes de même niveau sont regroupées, du plus faible au plus fort, poule après poule. Par rang : les meilleurs du tour précédent ensemble en poule 1, puis les suivants, sans séparation par club (2ᵉ tour et suivants, ou dès le 1er tour d’une épreuve née d’une scission).",
     "ranking_filters": "Filtres du classement final",
     "ranking_filters_hint": "Critères proposés pour filtrer le classement final (écran, PDF, CSV) : un classement filtré est renuméroté depuis 1. Simple affichage : le classement publié reste le classement complet.",
     "team_match": "Règle de rencontre (équipes)",

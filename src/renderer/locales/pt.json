@@ -4742,7 +4742,7 @@
     "distribution_by_level": "Por nível",
     "distribution_by_rank": "Por classificação (poules de nível)",
     "entry_levels_hint": "Etiquetas separadas por vírgulas, da mais fraca à mais forte; a última é o nível mais forte.",
-    "distribution_hint": "Por nível: as equipas do mesmo nível são agrupadas, da mais fraca à mais forte, poule após poule. Por classificação: os melhores da ronda anterior juntos na poule 1, depois os seguintes, sem separação por clube (2.ª ronda em diante).",
+    "distribution_hint": "Por nível: as equipas do mesmo nível são agrupadas, da mais fraca à mais forte, poule após poule. Por classificação: os melhores da ronda anterior juntos na poule 1, depois os seguintes, sem separação por clube (2.ª ronda em diante, ou desde a 1.ª ronda de uma competição nascida de uma divisão).",
     "ranking_filters": "Filtros da classificação final",
     "ranking_filters_hint": "Critérios para filtrar a classificação final (ecrã, PDF, CSV): uma classificação filtrada é renumerada a partir de 1. Apenas visualização: a classificação publicada continua a ser a completa.",
     "team_match": "Regra do encontro (equipas)",

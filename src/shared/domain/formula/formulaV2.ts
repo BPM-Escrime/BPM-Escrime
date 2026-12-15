@@ -52,7 +52,7 @@ export type LegacyTableauSettings = Pick<
 /**
  * Répartition d'un tour de poules : serpentin (défaut), par niveau déclaré (binômes,
  * docs/adr/0043) ou par rang, une poule par bloc de rangs consécutifs (2ᵉ tour et suivants,
- * docs/adr/0081)
+ * ou premier tour d'une branche de scission et de l'épreuve fille, docs/adr/0081)
  */
 export type PoolDistribution = 'serpentine' | 'byLevel' | 'byRank';
 
