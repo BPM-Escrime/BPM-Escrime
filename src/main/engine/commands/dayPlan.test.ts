@@ -12,7 +12,7 @@ import { CommandError, type CommandContext } from './context';
 import { invoke as invokeRaw } from '../api/engine';
 import { contract, type OperationName, type Output } from '../../../shared/api/contract';
 import { assignMatches } from './assignments';
-import { wsAccountRefusal } from '../api/wsAdapter';
+import { wsAccountRefusal, wsRefusal } from '../api/wsAdapter';
 import { getDayTimeline, getMatchSchedule } from './dayTimeline';
 import { readSession } from './sessionView';
 import { sessionPools, writeSession } from './sport';
@@ -521,6 +521,8 @@ d('plan publié (docs/adr/0079)', () => {
       kind: 'query',
       mcp: { name: 'get_announced_schedule' },
     });
+    // Vue DT sans compte (docs/adr/0020) : lecture de l'épreuve servie
+    expect(wsRefusal('getAnnouncedSchedule', { competitionId: 'c1' }, 'c1')).toBeNull();
     const assistant = { id: 'x', role: 'assistant', competitionIds: ['c1'] } as const;
     expect(
       wsAccountRefusal('getAnnouncedSchedule', { competitionId: 'c1' }, assistant as never, 's1')

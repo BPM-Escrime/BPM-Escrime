@@ -716,6 +716,65 @@ d('--server : compte admin de bout en bout sur /api (ADR-0060, lot 3)', () => {
   });
 });
 
+d('--server : plan publié par un compte, réseau rediffusé (docs/adr/0079 §9)', () => {
+  it('admin publie le plan de la journée : kiosque et arènes prévenus, comme depuis l’écran', async () => {
+    const port = somePort();
+    const changed = vi.fn();
+    const serverRun = createStationServer({
+      db,
+      userDataDir: () => dir,
+      accounts: () => accounts,
+      host: '127.0.0.1',
+      reserve,
+      runOverride: { enabled: true, port, useHttps: false },
+      announced: { changed },
+    });
+    try {
+      await serverRun.apply();
+      const at = `http://127.0.0.1:${port}`;
+      const post = (path: string, body: object) =>
+        fetch(`${at}${path}`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+      await post(STATION_PASSWORD_PATH, {
+        login: 'admin',
+        password: 'admin',
+        newPassword: 'nouveau-mot-2026',
+      });
+      const login = await post(STATION_LOGIN_PATH, {
+        login: 'admin',
+        password: 'nouveau-mot-2026',
+      });
+      const { token } = (await login.json()) as { token: string };
+      const socket = io(`${at}/api`, {
+        transports: ['websocket'],
+        reconnection: false,
+        auth: { token },
+      });
+      sockets.push(socket);
+      await new Promise<void>((resolve, reject) => {
+        socket.once('connect', () => resolve());
+        socket.once('connect_error', reject);
+      });
+      const day = db.eventDays.createDay({ name: 'Samedi', date: '2026-12-12', stripCount: 2 });
+      const res = await new Promise<{ ok: boolean; data?: { version: number } }>(resolve =>
+        socket.emit(
+          'api:invoke',
+          'publishDayPlan',
+          { dayId: day.id, expectedVersion: 0, confirmMoves: false },
+          resolve
+        )
+      );
+      expect(res).toMatchObject({ ok: true, data: { version: 1 } });
+      expect(changed).toHaveBeenCalledOnce();
+    } finally {
+      await serverRun.stop();
+    }
+  });
+});
+
 d('--server : mots de passe absents du journal (ADR-0060, hors image RPi)', () => {
   it('connexion refusée et changement : ni l’ancien ni le nouveau mot de passe ne sont journalisés', async () => {
     const NEW_PASSWORD = 'nouveau-mot-2026-secret';

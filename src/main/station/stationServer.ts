@@ -20,7 +20,7 @@ import { stationAccounts, type StationAccounts } from '../stationAccounts';
 import { StationApiAccess } from './stationApi';
 import { registerStationWeb, stationWebDir } from './stationWeb';
 import type { ClientSessionInfo } from './closeGuard';
-import type { StationPort } from '../engine/commands/context';
+import type { CommandContext, StationPort } from '../engine/commands/context';
 import type { StationServerSettings, StationServerStatus } from '../../shared/types/stationServer';
 import { logger, LogCategory, toError } from '../../shared/services/logger';
 
@@ -134,6 +134,11 @@ export interface StationServerOptions {
   host?: string;
   /** Port du poste (comptes, réglages…) lu à chaque appel : créé après ce serveur */
   stationPort?: () => StationPort | undefined;
+  /**
+   * Horaire annoncé republié par un compte (--server, ADR-0060) : kiosque et arènes des serveurs
+   * distants actifs rediffusés, comme depuis l'écran et le MCP (docs/adr/0079 §9)
+   */
+  announced?: CommandContext['announced'];
   /** Ports déjà pris par BPM (serveurs distants des épreuves) */
   reserve?: { has(port: number): boolean; add(port: number): void; delete(port: number): void };
   /** Dossier de l'application web (dist/web par défaut, ADR-0060 lot 5) : tests et installations */
@@ -252,6 +257,7 @@ export function createStationServer(opts: StationServerOptions): StationServer {
         get station() {
           return opts.stationPort?.();
         },
+        announced: opts.announced,
       },
       STATION_SOCKET_LIMITS,
       opts.runOverride !== undefined

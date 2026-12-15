@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
  * Heure annoncée sur les pages distantes (docs/adr/0079 §9) : emplacement de la ligne sur l'écran
- * public d'arène et la tablette d'arbitre, poule du tireur, tableau de bord sans fin estimée.
+ * de l'arène (TV), l'écran public d'arène et la tablette d'arbitre, poule du tireur, tableau de bord sans fin estimée.
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'fs';
@@ -25,7 +25,7 @@ function load(page: string) {
 }
 
 describe('ligne « annoncée » de la piste', () => {
-  it.each(['public', 'referee'])('%s : ligne masquée, puis bloc annoncé, puis masquée', page => {
+  it.each(['arena', 'public', 'referee'])('%s : ligne masquée, puis bloc annoncé, puis masquée', page => {
     const w = load(page);
     const line = [...w.document.querySelectorAll<HTMLElement>('[data-announced]')];
     expect(line.length).toBe(1);
@@ -38,7 +38,8 @@ describe('ligne « annoncée » de la piste', () => {
     expect(line[0].hidden).toBe(true);
   });
 
-  it('les deux écrans appliquent la ligne à chaque mise à jour d’arène', () => {
+  it('les trois écrans appliquent la ligne à chaque mise à jour d’arène', () => {
+    expect(read('js/arenaDisplay.js')).toContain('bpApplyArenaHeader?.(document, data');
     expect(read('js/publicDisplay.js')).toContain('bpApplyArenaHeader?.(document, data');
     expect(read('js/refereeAppBase.js')).toContain('bpApplyArenaHeader?.(document, data');
   });

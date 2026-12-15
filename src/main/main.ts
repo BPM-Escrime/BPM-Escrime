@@ -183,6 +183,8 @@ const stationServer = createStationServer({
   runOverride: serverRunOverride(cli),
   // Port du poste créé plus bas (lu à l'appel, pas à la création)
   stationPort: () => stationServices.port,
+  // Publication du plan par un compte : kiosque et arènes rediffusés (docs/adr/0079 §9)
+  announced: { changed: announcedScheduleChanged },
 });
 // Fermeture du poste serveur avec des postes clients connectés : confirmation (#2483)
 const closeGuard = createCloseGuard({
