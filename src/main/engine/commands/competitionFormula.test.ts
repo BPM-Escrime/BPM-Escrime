@@ -50,11 +50,16 @@ d('modèles de formule (docs/adr/0033)', () => {
   it('liste : fournis puis personnels, standard du contexte', async () => {
     const r = await op('listFormulaTemplates', { weapon: 'E', category: 'U13' });
     expect(r.standardId).toBe('bpm/E/U13/ind/standard');
-    expect(r.templates.map((t: { code: string }) => t.code)).toEqual([
+    const bpm = r.templates.filter((t: { id: string }) => t.id.startsWith('bpm/'));
+    expect(bpm.map((t: { code: string }) => t.code)).toEqual([
       'standard',
       'two_rounds',
       'pools_only',
     ]);
+    // Avec le modèle fédéral de la catégorie : Challenge de France M13 épée (FFE, RS épée 16)
+    expect(r.templates.map((t: { id: string }) => t.id)).toContain(
+      'ffe-2025-2026/epee-ind-challenge-m13'
+    );
   });
 
   it('liste avec une arme sans catégorie : standard Senior en tête, pas celui des M9 (docs/adr/0033, #2684)', async () => {

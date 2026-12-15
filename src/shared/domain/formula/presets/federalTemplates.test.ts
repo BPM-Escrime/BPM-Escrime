@@ -105,7 +105,7 @@ describe('catalogue fédéral : fichiers, saison, référence, statut (docs/adr/
     }
   });
 
-  it('critères : arme, catégories, type, domaine ; FFE au fleuret seulement ; ASL individuel', () => {
+  it('critères : arme, catégories, type, domaine ; FFE_2025_2026 au fleuret seulement (l’épée : federalTemplatesEpee.test.ts) ; ASL individuel', () => {
     for (const t of FEDERAL_TEMPLATES) {
       expect(t.applies?.weapons?.length, t.id).toBeGreaterThan(0);
       expect(t.applies?.categories?.length, t.id).toBeGreaterThan(0);
