@@ -3486,9 +3486,16 @@
 <li>Classement du tour, qualification, tableau et classement final : calcul habituel, sur tous les tireurs du tour.</li>
 </ul>
 <h2 id="entrées-directes-et-effectif-cible">Entrées directes et effectif cible<a class="headerlink" href="#entrées-directes-et-effectif-cible" title="Permanent link">&para;</a></h2>
-<p>Décision : <a href="../../developpeurs/adr/0048-entrees-directes-tableau-preliminaire/">ADR-0048</a>. Usage dans le guide : <a href="../../guides/formules/#entrées-directes-et-effectif-cible">Entrées directes et effectif cible</a>.</p>
+<p>Décision : <a href="../../developpeurs/adr/0048-entrees-directes-tableau-preliminaire/">ADR-0048</a>, <a href="../../developpeurs/adr/0082-entrees-par-numero-de-serie/">ADR-0082</a> (numéros de série, entrée qui complète l'effectif). Usage dans le guide : <a href="../../guides/formules/#entrées-directes-et-effectif-cible">Entrées directes et effectif cible</a>.</p>
 <ul>
-<li>Les entrées directes et l'effectif cible d'une phase commencée ne changent plus (S6).</li>
+<li>Entrée <code>from: 'initial'</code> : <code>ranks: { from, to? }</code> (places de l'ordre d'entrée) ou <code>serials: { from?, to? }</code> (intervalle du <code>ranking</code>, non classés exclus) avec <code>count</code> facultatif (les premiers de l'ordre d'entrée) ; les deux s'excluent (<code>invalid_settings</code>).</li>
+<li>Entrée <code>from: &lt;phase&gt;</code> : <code>ranks: { from, fill: true }</code>, sans <code>to</code> : nombre pris = <code>target</code> − entrées <code>initial</code> présentes − <code>stopAt</code> du tableau arrêté qui précède la phase (<code>fillCount</code>, <code>shared/domain/formula/directEntries.ts</code>), 0 au plus bas ; <code>qualifierCount</code> n'est plus calculé (la phase précédente donne son <code>stopAt</code>). Une seule par phase, <code>target</code> exigé, phase précédente tableau arrêté (<code>entries_fill</code>).</li>
+<li>
+<p>S3, S4 : une entrée <code>serials</code> compte <code>count</code>, sinon la taille de l'intervalle borné ; une entrée <code>fill</code> n'a pas de taille fixe. Simulation : <code>simulationEntriesOf</code> convertit ces entrées en plages de places.</p>
+</li>
+<li>
+<p>Les entrées directes et l'effectif cible d'une phase commencée ne changent plus (S6).</p>
+</li>
 <li>Les contrôles S2, S3, S4 et S6 ci-dessus couvrent ces réglages.</li>
 <li>Le tableau qui suit un tableau arrêté est la base du tableau préliminaire (formule mixte A de la FIE, nationales FFE sur 1,5 jour).</li>
 </ul>

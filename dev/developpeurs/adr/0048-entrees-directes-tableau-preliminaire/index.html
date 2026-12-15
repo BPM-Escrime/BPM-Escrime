@@ -3039,7 +3039,7 @@
 
 <h1 id="adr-0048--entrées-directes-à-une-phase-de-la-formule-effectif-cible-et-tableau-qui-suit-un-tableau-arrêté-tableau-préliminaire-composition-en-blocs">ADR-0048 — Entrées directes à une phase de la formule, effectif cible, et tableau qui suit un tableau arrêté (tableau préliminaire, composition en blocs)<a class="headerlink" href="#adr-0048--entrées-directes-à-une-phase-de-la-formule-effectif-cible-et-tableau-qui-suit-un-tableau-arrêté-tableau-préliminaire-composition-en-blocs" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (validée par le mainteneur le 2026-11-29) ; amendée le 2026-11-29 (ordre d'entrée de l'épreuve figé dans <code>entryOrder</code> ; validé par le mainteneur) ; amendée le 2026-11-29 (plages <code>initial</code> en places de l'ordre d'entrée, phrases alignées ; validé par le mainteneur) ; amendée le 2026-11-29 (<code>ties</code> d'une entrée <code>from: &lt;phase&gt;</code> à sa borne de fin, barrage, ADR-0049 ; validé par le mainteneur) ; amendée le 2026-12-11 (ordre d'entrée tiré par l'écran, transmis à <code>generatePools</code>, #2663 ; validé par le mainteneur le 2026-12-11) ; amendée le 2026-12-15 (tour de poules réparti par rang : blocs de rangs sur l'ordre d'entrée, <a href="../0081-poules-de-niveau-par-rang/">ADR-0081</a> ; validé par le mainteneur)</li>
+<li><strong>Statut</strong> : Acceptée (validée par le mainteneur le 2026-11-29) ; amendée le 2026-11-29 (ordre d'entrée de l'épreuve figé dans <code>entryOrder</code> ; validé par le mainteneur) ; amendée le 2026-11-29 (plages <code>initial</code> en places de l'ordre d'entrée, phrases alignées ; validé par le mainteneur) ; amendée le 2026-11-29 (<code>ties</code> d'une entrée <code>from: &lt;phase&gt;</code> à sa borne de fin, barrage, ADR-0049 ; validé par le mainteneur) ; amendée le 2026-12-11 (ordre d'entrée tiré par l'écran, transmis à <code>generatePools</code>, #2663 ; validé par le mainteneur le 2026-12-11) ; amendée le 2026-12-15 (tour de poules réparti par rang : blocs de rangs sur l'ordre d'entrée, <a href="../0081-poules-de-niveau-par-rang/">ADR-0081</a> ; validé par le mainteneur) ; amendée le 2026-12-15 (entrée <code>initial</code> par numéro de série <code>serials</code> / <code>count</code>, entrée <code>from: &lt;phase&gt;</code> qui complète l'effectif <code>fill</code>, <a href="../0082-entrees-par-numero-de-serie/">ADR-0082</a> ; validé par le mainteneur le 2026-12-15)</li>
 <li><strong>Date</strong> : 2026-11-29</li>
 <li><strong>Tickets</strong> : #1948 (lot 3, étape G5), #2356, #2357 ; précise <a href="../0036-formule-v2-arbre-par-phase/">ADR-0036</a> (phases), <a href="../0037-deroule-genere-par-la-formule/">ADR-0037</a> (tableau arrêté, phase qui suit), <a href="../0041-controles-structure-mode-expert/">ADR-0041</a> (S2, S3, S4), <a href="../0042-moteur-formules-multi-tours/">ADR-0042</a> (tirage des tours suivants, un seul tableau), <a href="../0045-tirage-du-tableau/">ADR-0045</a> (tirage) ; s'appuie sur <a href="../0002-couches-et-dependances/">ADR-0002</a>, <a href="../0007-format-evenement/">ADR-0007</a>, <a href="../0017-projections-etat-epreuve/">ADR-0017</a>, <a href="../0040-ex-aequo-a-la-barre/">ADR-0040</a></li>
 </ul>
@@ -3083,12 +3083,18 @@
 <li><code>from: 'initial'</code> : une plage de places dans l'ordre d'entrée de l'épreuve,
     <code>ranks: { from, to? }</code> (par exemple les 16 premiers, ou les places 65 à 128) ; <code>to</code> absent :
     jusqu'au dernier <em>(amendé le 2026-11-29 : remplace « une plage du rang d'entrée de l'épreuve
-    … ou les rangs 65 à 128 »)</em> ;</li>
+    … ou les rangs 65 à 128 »)</em> ; ou, à la place de <code>ranks</code>, un intervalle de numéros de série
+    <code>serials: { from?, to? }</code> (le <code>ranking</code> du tireur, non classés exclus), avec <code>count</code>
+    facultatif : au plus <code>count</code> tireurs, les premiers de l'ordre d'entrée <em>(ajout du
+    2026-12-15, ADR-0082)</em> ;</li>
 <li><code>from: &lt;identifiant d'une phase antérieure&gt;</code> : une plage du classement de cette phase
     (par exemple les 16 premiers des poules, ou les 32 premiers du tour 1). Réglage
     facultatif <code>ties</code> (<code>'initial_ranking' | 'barrage'</code>) : départage des ex aequo à cheval sur
     la borne de fin ; absent, coupe par position (ADR-0049) <em>(ajout du 2026-11-29, amendé le
-    même jour : remplace « <code>'initial_ranking' | 'draw' | 'barrage'</code> »)</em>.</li>
+    même jour : remplace « <code>'initial_ranking' | 'draw' | 'barrage'</code> »)</em>. Variante
+    <code>ranks: { from, fill: true }</code>, sans <code>to</code> : autant de tireurs qu'il en manque pour atteindre
+    le <code>target</code> de la phase, après les entrées <code>initial</code> présentes et le <code>stopAt</code> du tableau
+    arrêté qui la précède <em>(ajout du 2026-12-15, ADR-0082)</em>.</li>
 </ul>
 <p>Les tireurs d'une entrée directe sont retirés des phases qu'ils sautent : une phase
   intermédiaire ne les compte ni dans sa répartition, ni dans sa qualification.</p>
@@ -3098,18 +3104,23 @@
 <p><strong>Effectif cible</strong></p>
 <ul>
 <li>On ajoute à un tour de poules et à un tableau le réglage facultatif <code>target</code> : l'effectif
-  que la phase doit réunir (par exemple « tableau de 64 », « nationale de 96 »). Le nombre de
-  qualifiés pris dans la phase précédente vaut alors <code>target</code> moins le nombre d'entrées
-  directes réellement présentes. Il remplace la règle de qualification de la phase précédente,
+  que la phase doit réunir (par exemple « tableau de 64 », « nationale de 96 »). Sans entrée
+  <code>fill</code>, le nombre de qualifiés pris dans la phase précédente vaut alors <code>target</code> moins le
+  nombre d'entrées directes réellement présentes <em>(amendé le 2026-12-15 : remplace « Le nombre
+  de qualifiés pris dans la phase précédente vaut alors … », ADR-0082)</em>. Il remplace la règle de qualification de la phase précédente,
   qui doit être « tous » ou absente (<code>invalid_settings</code> sinon).</li>
+<li>Avec une entrée <code>fill</code> (ADR-0082), la règle ci-dessus ne s'applique pas : la phase précédente,
+  un tableau arrêté, donne son <code>stopAt</code>, et l'entrée <code>fill</code> complète <em>(ajout du 2026-12-15)</em>.</li>
 <li>Sans <code>target</code>, la phase reçoit les qualifiés selon la règle de qualification, plus les
   entrées directes.</li>
 </ul>
 <p><strong>Ordre d'entrée de l'épreuve</strong> <em>(ajout du 2026-11-29)</em></p>
 <ul>
-<li>Les plages <code>from: 'initial'</code> portent sur des places dans l'ordre d'entrée de l'épreuve (rang
-  d'entrée, puis tirage des ex aequo et non classés), pas sur les valeurs du classement (les
-  numéros de série FFE commencent à 1001). Cet ordre est figé au premier tirage dans l'état de
+<li>Les plages <code>ranks</code> d'une entrée <code>from: 'initial'</code> portent sur des places dans l'ordre
+  d'entrée de l'épreuve (rang d'entrée, puis tirage des ex aequo et non classés), pas sur les
+  valeurs du classement (les numéros de série FFE commencent à 1001) ; une entrée par les
+  valeurs du classement s'écrit <code>serials</code> (ADR-0082) <em>(amendé le 2026-12-15 : remplace « Les
+  plages <code>from: 'initial'</code> portent sur des places … commencent à 1001). »)</em>. Cet ordre est figé au premier tirage dans l'état de
   session, <code>entryOrder</code> (liste d'identifiants), sans migration ni événement ; il est rendu par
   <code>getCompetitionState</code>.</li>
 <li><em>(amendement du 2026-12-11, #2663 ; validé par le mainteneur le 2026-12-11)</em> Un seul ordre,

@@ -4343,6 +4343,12 @@
 <td>À valider</td>
 </tr>
 <tr>
+<td>Épreuve nationale seniors hommes (qualificative et nationale)</td>
+<td>Qualificative open : poules de 7 ou 6, jusqu'à 30 % d'éliminés, X directs qui complètent les 96 (ex aequo par le classement initial), tableau jusqu'à 64 ; nationale de 96 : jusqu'à 16 du top 64 FIE (numéro de série ≤ 1000), 16 premiers FFE (numéro &gt; 1000), les X et les 64, poules de 6, 64 qualifiés avec barrage, tableau</td>
+<td>9.2, 23.2</td>
+<td>À valider</td>
+</tr>
+<tr>
 <td>CdF M17 / M20 N1 ; N2 hommes</td>
 <td>Poules de 7 ou 6, sans éliminé, tableau</td>
 <td>21.1, 21.2</td>
@@ -4447,7 +4453,7 @@
 </tr>
 </tbody>
 </table>
-<p>Non livrés, faute de brique ou de source : FIE équipes de zone, Jeux olympiques ; FFE fleuret seniors sur 1,5 jour (23.1 Île-de-France, 23.2 : entrées par les classements FIE et FFE, non par une plage du rang d'entrée), M23 et vétérans (catégories absentes), Fête des Jeunes M15 par équipes, M13 mixte par équipes, vétérans par équipes ; FFE épée : nationale M17 / M20 hommes de 96 inscrits ou moins (19 : une journée sans qualificative, formule non donnée), hommes seniors (23.2, mêmes entrées par les classements FIE et FFE, nombre X de qualifiés des poules variable), M23 et vétérans (catégories livrées, modèles pas encore écrits), Fête des Jeunes M15 par équipes, M13 mixte par équipes, vétérans par équipes, équipes seniors dames N1 et N2 (24.1, poule unique de 16 équipes sur 3 épreuves), ½ finale seniors hommes N1 et N2 (24.2) et ½ finale par équipes M17 / M20 (20.1, taille des poules d'équipes non donnée) ; FFE sabre (règlement non fourni) ; ASL formule Quest, pré-tournoi, équipes.</p>
+<p>Non livrés, faute de brique ou de source : FIE équipes de zone, Jeux olympiques ; FFE fleuret seniors sur 1,5 jour (23.1 Île-de-France, 23.2 : entrées par les classements FIE et FFE, non par une plage du rang d'entrée), M23 et vétérans (catégories absentes), Fête des Jeunes M15 par équipes, M13 mixte par équipes, vétérans par équipes ; FFE épée : nationale M17 / M20 hommes de 96 inscrits ou moins (19 : une journée sans qualificative, formule non donnée), M23 et vétérans (catégories livrées, modèles pas encore écrits), Fête des Jeunes M15 par équipes, M13 mixte par équipes, vétérans par équipes, équipes seniors dames N1 et N2 (24.1, poule unique de 16 équipes sur 3 épreuves), ½ finale seniors hommes N1 et N2 (24.2) et ½ finale par équipes M17 / M20 (20.1, taille des poules d'équipes non donnée) ; FFE sabre (règlement non fourni) ; ASL formule Quest, pré-tournoi, équipes.</p>
 <h2 id="les-briques">Les briques<a class="headerlink" href="#les-briques" title="Permanent link">&para;</a></h2>
 <h3 id="tour-de-poules">Tour de poules<a class="headerlink" href="#tour-de-poules" title="Permanent link">&para;</a></h3>
 <p>Chaque tour de poules est une case de la frise. On peut en enchaîner jusqu'à <strong>5</strong>. Au-delà de 3, un avertissement vous invite à vérifier la durée de l'épreuve.</p>
@@ -4593,12 +4599,13 @@
 <ul>
 <li><strong>Entrées directes</strong> : des tireurs commencent l'épreuve à cette phase, sans jouer les phases d'avant. Chaque entrée désigne une <strong>source</strong> et une <strong>plage</strong> :</li>
 <li><strong>ordre d'entrée de l'épreuve</strong> : une plage de places, par exemple les places 1 à 16 (les 16 premiers de l'ordre d'entrée : rang d'entrée, puis tirage des ex aequo et non classés ; pas les numéros de série, qui commencent à 1001). L'ordre d'entrée est figé au tirage du premier tour ;</li>
-<li><strong>une phase antérieure</strong> : par exemple les 16 premiers des poules, ou les 32 premiers du tour 1.</li>
+<li><strong>numéros de série</strong> (source « ordre d'entrée de l'épreuve », choix « numéros de série ») : les tireurs dont le numéro de série est dans l'intervalle, par exemple « jusqu'à 1000 » pour le top 64 FIE (numéros 936 à 999), « à partir de 1001 » pour le classement FFE. « Au plus » limite le nombre : les premiers de l'ordre d'entrée parmi eux (« au plus 16 »). Les non classés n'entrent jamais par cette voie ;</li>
+<li><strong>une phase antérieure</strong> : par exemple les 16 premiers des poules, ou les 32 premiers du tour 1. Case <strong>complète l'effectif</strong> : la plage n'a pas de fin, elle prend autant de tireurs qu'il en manque pour atteindre l'effectif cible, après les entrées par l'ordre d'entrée présentes et les qualifiés du tableau arrêté qui précède la phase (le « X » de l'épreuve nationale épée hommes senior). Une seule par phase ; elle exige un effectif cible et un tableau arrêté juste avant la phase.</li>
 </ul>
-<p>« Au rang » vide : jusqu'au dernier. Deux entrées ne prennent pas les mêmes rangs d'une même source. Une phase intermédiaire ne compte pas ces tireurs : ils ne sont ni répartis, ni qualifiés par elle.</p>
+<p>« Au rang » vide : jusqu'au dernier. Deux entrées ne prennent pas les mêmes tireurs d'une même source (deux intervalles de numéros disjoints ne se chevauchent pas ; une plage de places et des numéros de série, toujours). Une phase intermédiaire ne compte pas ces tireurs : ils ne sont ni répartis, ni qualifiés par elle.</p>
 <ul>
 <li><strong>Ordre d'entrée de la phase</strong> : les entrées directes dans l'ordre de la liste, puis les qualifiés de la phase précédente. Chaque bloc garde son classement : le rang d'entrée, le classement de la phase désignée, ou pour les qualifiés l'ordre habituel (restants d'un tableau arrêté à leur rang d'entrée dans ce tableau). Un tour de poules répartit cet ordre en serpentin. Un tableau le place sur la grille et son placement s'y applique (par paires jusqu'au rang 16, par exemple). Le rang d'entrée des matchs et le classement des éliminés d'un même tour suivent cet ordre.</li>
-<li><strong>Effectif cible</strong> : l'effectif que la phase réunit (« tableau de 64 », « nationale de 96 »). Le nombre de qualifiés pris dans la phase précédente vaut l'effectif cible moins les entrées directes présentes : un forfait parmi les entrées laisse passer un qualifié de plus. La qualification de la phase précédente doit être « tous ».</li>
+<li><strong>Effectif cible</strong> : l'effectif que la phase réunit (« tableau de 64 », « nationale de 96 »). Le nombre de qualifiés pris dans la phase précédente vaut l'effectif cible moins les entrées directes présentes : un forfait parmi les entrées laisse passer un qualifié de plus. La qualification de la phase précédente doit être « tous ». Avec une entrée qui complète l'effectif, c'est l'inverse : la phase précédente (tableau arrêté) donne son nombre fixe, et l'entrée « complète l'effectif » absorbe le forfait.</li>
 <li><strong>Frise</strong> : une flèche par entrée directe sous la phase ; le survol donne la source et la plage.</li>
 <li><strong>Classement final</strong> : par phase atteinte. Un tireur entré directement et éliminé à cette phase est classé avec les éliminés de cette phase, à son rang d'entrée dans la phase, devant les éliminés des phases d'avant.</li>
 <li>Une fois la phase commencée, ses entrées directes et son effectif cible ne changent plus.</li>
