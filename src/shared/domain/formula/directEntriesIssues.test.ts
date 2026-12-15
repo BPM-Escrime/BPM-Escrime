@@ -674,5 +674,12 @@ describe('entrées par numéros de série et complément de l’effectif : contr
       ).toEqual(['pool-1']);
       expect(s6(stored, withEntries([fie, ffe]))).toEqual(['pool-1']);
     });
+
+    it('ties d’une entrée changé sur une phase commencée : refusé (setPhase le garde)', () => {
+      const [fie, ffe, fill] = NATIONALE_23_2;
+      expect(s6(stored, withEntries([fie, ffe, { ...fill, ties: 'barrage' }]))).toEqual(['pool-1']);
+      const { ties: _ties, ...withoutTies } = fill;
+      expect(s6(stored, withEntries([fie, ffe, withoutTies]))).toEqual(['pool-1']);
+    });
   });
 });

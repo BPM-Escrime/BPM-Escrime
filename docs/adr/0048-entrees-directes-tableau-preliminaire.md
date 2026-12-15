@@ -64,9 +64,10 @@
 **Effectif cible**
 
 - On ajoute à un tour de poules et à un tableau le réglage facultatif `target` : l'effectif
-  que la phase doit réunir (par exemple « tableau de 64 », « nationale de 96 »). Le nombre de
-  qualifiés pris dans la phase précédente vaut alors `target` moins le nombre d'entrées
-  directes réellement présentes. Il remplace la règle de qualification de la phase précédente,
+  que la phase doit réunir (par exemple « tableau de 64 », « nationale de 96 »). Sans entrée
+  `fill`, le nombre de qualifiés pris dans la phase précédente vaut alors `target` moins le
+  nombre d'entrées directes réellement présentes _(amendé le 2026-12-15 : remplace « Le nombre
+  de qualifiés pris dans la phase précédente vaut alors … », ADR-0082)_. Il remplace la règle de qualification de la phase précédente,
   qui doit être « tous » ou absente (`invalid_settings` sinon).
 - Avec une entrée `fill` (ADR-0082), la règle ci-dessus ne s'applique pas : la phase précédente,
   un tableau arrêté, donne son `stopAt`, et l'entrée `fill` complète _(ajout du 2026-12-15)_.

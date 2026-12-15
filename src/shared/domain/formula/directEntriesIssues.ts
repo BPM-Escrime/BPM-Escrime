@@ -378,6 +378,7 @@ const entryKey = (p: FormulaPhaseV2 | undefined) =>
       e.serials?.from ?? null,
       e.serials?.to ?? null,
       e.count ?? null,
+      e.ties ?? null,
     ]),
     targetOf(p) ?? null,
   ]);
