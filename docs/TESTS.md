@@ -123,7 +123,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 237 | 2252 |
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 67 | 357 |
-| `src/renderer/components/` | 207 | 1362 |
+| `src/renderer/components/` | 207 | 1363 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
 | `src/remote/` | 71 | 539 |
 | `src/renderer/api/` | 10 | 47 |
@@ -135,14 +135,14 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
-| `src/shared/api/` | 8 | 44 |
+| `src/shared/api/` | 9 | 45 |
 | `src/shared/domain/` | 135 | 1769 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **955** | **8144** |
+| **Total** | **956** | **8146** |
 
-Unitaires : 926 fichiers, 8074 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 927 fichiers, 8076 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -9172,10 +9172,11 @@ Unitaires : 926 fichiers, 8074 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/__tests__/DTCallNotification.test.tsx</code> — 5 tests</summary>
+<summary><code>src/renderer/components/__tests__/DTCallNotification.test.tsx</code> — 6 tests</summary>
 
 - **DTCallNotification — abandon (#2000)**
   - affiche « Abandon — NOM Prénom (à confirmer par le DT) » et le bouton d'enregistrement
+  - appel annulé par la tablette (dt\_call\_cancelled) : retiré (docs/adr/0059 §5, transition)
   - pas de bouton d'abandon pour un carton noir
   - le bouton demande l'abandon du tireur à la compétition puis solde l'appel
   - sans compétition ouverte pour traiter l'abandon, l'appel reste affiché
@@ -12869,6 +12870,14 @@ Unitaires : 926 fichiers, 8074 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - **parité des rôles système avec l’ancienne matrice (ADR-0054 § 2)**
   - chaque opération a une décision identique par rôle
   - chaque permission déclarée appartient à l’ancien droit de l’opération (table § 1)
+
+</details>
+
+<details>
+<summary><code>src/shared/api/dtCallsTransition.test.ts</code> — 1 test</summary>
+
+- **appels du DT : transition avant le lot de #2534 (docs/adr/0059 §5)**
+  - acquittement en fonction du poste, sans registre ni abonnement
 
 </details>
 
