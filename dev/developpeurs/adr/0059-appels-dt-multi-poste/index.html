@@ -3124,10 +3124,12 @@
 <ul>
 <li><strong>Statut</strong> : Acceptée (validée par le mainteneur le 2026-12-15, après les réponses du
   2026-12-11) ; droits écrits en permissions du catalogue de l'<a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a>,
-  acceptée depuis (§2 ci-dessous, réponse 1). Jusqu'au lot de code de #2534, le contrat et
-  l'écran restent tels que le décrit le Contexte (§5, transition). L'amendement de l'ADR-0029 (droits) s'écrit sur place avec
-  ce lot. <em>(Amendé le 2026-12-15 : remplace « Proposée (en attente de la validation du mainteneur
-  avant tout code) ».)</em> Amendée le 2026-12-08 par l'<a href="../0060-mode-serveur-application-web/">ADR-0060</a> (mode serveur : exception <code>--server</code> au rôle <code>admin</code> ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui la livre)</li>
+  acceptée depuis (§2 ci-dessous, réponse 1). Lot de code de #2534 livré : §1 à §3 en vigueur,
+  transition close (§5), ADR-0029 amendée sur place (§ « Droits »). <em>(Amendé le 2026-12-15 :
+  remplace « Proposée (en attente de la validation du mainteneur avant tout code) », puis, avec
+  le lot de #2534, « Jusqu'au lot de code de #2534, le contrat et l'écran restent tels que le
+  décrit le Contexte (§5, transition). L'amendement de l'ADR-0029 (droits) s'écrit sur place avec
+  ce lot. ».)</em> Amendée le 2026-12-08 par l'<a href="../0060-mode-serveur-application-web/">ADR-0060</a> (mode serveur : exception <code>--server</code> au rôle <code>admin</code> ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui la livre)</li>
 <li><strong>Date</strong> : 2026-12-07</li>
 <li><strong>Tickets</strong> : #2534 ; liens #2456, #2526, #2533, #2535. Amende l'<a href="../0029-multi-poste-roles-bail/">ADR-0029</a> (droits) et précise l'<a href="../0022-fonctions-du-poste-contrat/">ADR-0022</a> (fonctions du poste)</li>
 </ul>
@@ -3213,6 +3215,9 @@
   <code>dt_call_cancelled</code>). Ce lot livre les §1 à §3 ensemble, retire le test de transition
   (<code>dtCallsTransition.test.ts</code>) et réécrit les cas <code>onRemoteActivity</code> de
   <code>DTCallNotification.test.tsx</code> sur <code>listDtCalls</code> / <code>onDtCalls</code>.</li>
+<li>Transition close le 2026-12-15 par le lot de #2534 : <code>dtCallsTransition.test.ts</code> retiré,
+  <code>DTCallNotification.test.tsx</code> réécrit sur <code>listDtCalls</code> / <code>onDtCalls</code>. <em>(Ajouté le 2026-12-15,
+  #2534.)</em></li>
 </ul>
 <h2 id="conséquences">Conséquences<a class="headerlink" href="#conséquences" title="Permanent link">&para;</a></h2>
 <ul>
