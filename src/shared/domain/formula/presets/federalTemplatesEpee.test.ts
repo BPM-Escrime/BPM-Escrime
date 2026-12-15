@@ -278,6 +278,50 @@ describe('FFE épée : épreuves sur 1 jour et championnats individuels', () => 
   });
 });
 
+describe('FFE épée : poules, tableau et matchs par modèle individuel (RS épée, ADR-0047)', () => {
+  /**
+   * 84 inscrits : poules à 7 ou 6 → 12 poules de 7 (12 × 21 = 252 matchs). Le pourcentage
+   * d'éliminés du règlement donne les qualifiés (arrondi : 84 × 70 % = 58,8 → 59), le tableau
+   * est le plus petit tableau de 2^k places qui les contient, avec qualifiés − 1 matchs.
+   */
+  const POULES_84 = ['pool_round', 84, 12, 252] as const;
+  const cases: [slug: string, article: string, qualifies: number, tableau: number][] = [
+    // jusqu'à 30 % d'éliminés (70 %) : épreuve nationale dames (19.1, 23.1), Semaine de l'épée (18.3)
+    ['ind-nationale-dames-1-jour', '19.1, 23.1 : 30 %', 59, 64],
+    ['ind-semaine-de-l-epee-hommes', '18.3 : 30 %', 59, 64],
+    // sans éliminé : CdF M17 / M20 N1 et N2 hommes (21.1, 21.2), Challenge M13, Fête des Jeunes M15
+    ['ind-m17-m20-n1', '21.1 : sans éliminé', 84, 128],
+    ['ind-m17-m20-n2-hommes', '21.2 : sans éliminé', 84, 128],
+    ['ind-challenge-m13', '16.1 : sans éliminé', 84, 128],
+    ['ind-fete-des-jeunes-m15', '17.1.3 : sans éliminé', 84, 128],
+    // jusqu'à 20 % d'éliminées (80 %) : N2 dames M17 / M20 (21.3), seniors N3 (25.3, 25.4)
+    ['ind-m17-m20-n2-dames', '21.3 : 20 %', 67, 128],
+    ['ind-seniors-n3', '25.3, 25.4 : 20 %', 67, 128],
+  ];
+
+  it.each(cases)('%s (%s) : 84 inscrits', (slug, _article, qualifies, tableau) => {
+    const s = phasesOf(slug, 84);
+    expect(s.phases).toEqual([
+      [...POULES_84, qualifies],
+      ['direct_elimination', qualifies, tableau, qualifies - 1, null],
+    ]);
+    expect(s.matches).toBe(252 + qualifies - 1);
+    expect(s.warnings.some(w => w.includes('impossible'))).toBe(false);
+  });
+
+  it('seniors N1 et N2 (25.1, 25.2) : tableau seul, 100 inscrits → tableau de 128, 99 matchs', () => {
+    for (const slug of ['ind-seniors-n1', 'ind-seniors-n2']) {
+      const s = phasesOf(slug, 100);
+      expect(s.phases, slug).toEqual([['direct_elimination', 100, 128, 99, null]]);
+      expect(s.matches, slug).toBe(99);
+      expect(
+        s.warnings.some(w => w.includes('impossible')),
+        slug
+      ).toBe(false);
+    }
+  });
+});
+
 describe('FFE épée : équipes (relais FIE, 3 titulaires, 1 remplaçant, 45 touches)', () => {
   it('tous les modèles par équipes : tableau seul en relais FIE', () => {
     const teams = FFE_EPEE_2025_2026.filter(t => t.applies?.team);
@@ -407,6 +451,72 @@ describe('FFE épée : sélection par suggestTemplates (docs/adr/0047)', () => {
         federal: header({ championship: 'N3', domain: 'N' }),
       })
     ).toBe('eq-m17-m20-n3');
+  });
+
+  describe('motif de championnat « Semaine de l’épée » (18.1), cherché dans le titre', () => {
+    const SEMAINE = `${P}ind-semaine-de-l-epee-hommes`;
+    const ctxOf = (category: Category, title?: string, gender = Gender.MALE) => ({
+      weapon: Weapon.EPEE,
+      category,
+      isTeamEvent: false,
+      gender,
+      title,
+      federal: header({ championship: 'FFE', domain: 'N' }),
+    });
+    const semaine = (ranked: ReturnType<typeof suggestTemplates>) =>
+      ranked.find(s => s.template.id === SEMAINE);
+
+    it.each([
+      ['senior', 'Semaine de l’épée seniors', Category.SENIOR],
+      ['M20', 'Semaine de l’épée - M20 hommes', Category.U20],
+      ['M17', 'Semaine de l’épée - M17 hommes', Category.U17],
+    ])('épée hommes %s : le titre « %s » donne le modèle en tête', (_nom, title, category) => {
+      const ranked = suggestTemplates(all, ctxOf(category, title));
+      expect(ranked[0].template.id).toBe(SEMAINE);
+      expect(ranked[0].reasons.map(r => r.criterion)).toContain('championship');
+    });
+
+    it('sans accent, casse différente, apostrophe droite : même modèle', () => {
+      for (const title of [
+        'SEMAINE DE L’ÉPÉE',
+        'semaine de l’epee',
+        "Semaine de l'epee - Dimanche M20",
+        'Coupe : Semaine De L’Épée',
+      ]) {
+        expect(suggestTemplates(all, ctxOf(Category.U20, title))[0].template.id, title).toBe(
+          SEMAINE
+        );
+      }
+    });
+
+    it('titre de l’en-tête fédéral (sans titre du contexte) : même sélection', () => {
+      const ranked = suggestTemplates(all, {
+        ...ctxOf(Category.SENIOR),
+        federal: header({ championship: 'FFE', domain: 'N', title: 'Semaine de l’épée' }),
+      });
+      expect(ranked[0].template.id).toBe(SEMAINE);
+    });
+
+    it('sans ce titre : plus en tête pour les M17 / M20, sans critère de championnat pour les seniors', () => {
+      for (const category of [Category.U17, Category.U20]) {
+        for (const title of [undefined, 'Nationale épée M17 hommes', 'Semaine du fleuret']) {
+          const ranked = suggestTemplates(all, ctxOf(category, title));
+          expect(ranked[0].template.id, `${category} ${title}`).not.toBe(SEMAINE);
+        }
+      }
+      const withTitle = semaine(suggestTemplates(all, ctxOf(Category.SENIOR, 'Semaine de l’épée')));
+      const without = semaine(suggestTemplates(all, ctxOf(Category.SENIOR)));
+      expect(withTitle?.reasons.map(r => r.criterion)).toContain('championship');
+      expect(without?.reasons.map(r => r.criterion)).not.toContain('championship');
+      expect(withTitle!.score - without!.score).toBeGreaterThanOrEqual(64);
+    });
+
+    it('épée dames : le modèle hommes n’est jamais proposé, même avec le titre', () => {
+      for (const category of [Category.SENIOR, Category.U20, Category.U17])
+        expect(
+          semaine(suggestTemplates(all, ctxOf(category, 'Semaine de l’épée', Gender.FEMALE)))
+        ).toBeUndefined();
+    });
   });
 
   it('fleuret : aucun modèle épée proposé', () => {
