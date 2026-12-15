@@ -4,7 +4,7 @@
 - **Date** : 2026-12-15
 - **Tickets** : #2526 (RBAC granulaire, lot 4), #1982, épique #1978
 - **Dépend de** : [ADR-0029](0029-multi-poste-roles-bail.md), [ADR-0054](0054-amendement-0029-rbac-granulaire.md), [ADR-0060](0060-mode-serveur-application-web.md)
-- **Amende** : rien pour l'instant. La décision 4 proposera un amendement de l'ADR-0029 (voir la question Q2).
+- **Amende** : ADR-0029, section « Poste client » et « Journal » : exemption limitée (voir Q2 tranchée).
 
 ## Contexte
 
@@ -19,13 +19,23 @@
 5. **Lecture.** Requête `listStationAudit` (droit `station:admin`), lecture seule. Elle ne sert pas aux clients du réseau tant que Q4 n'est pas tranchée.
 6. **Conservation.** Le journal garde les `N` dernières lignes ou `D` jours (valeurs à fixer, Q3). L'élagage réécrit le fichier entier, une fois par démarrage.
 
-## Questions au mainteneur (à trancher avant le code)
+## Décisions sur les questions (tranchées par le mainteneur à sa demande, le 2026-12-15)
 
-- **Q1 — Format.** Accepter un fichier unique versionné (décision 1), ou un fichier de comptes et un fichier de rôles séparés ?
-- **Q2 — Journal et ADR-0029.** L'ADR-0029 dit que les fonctions du poste ne sont **jamais journalisées**. Le journal de sécurité des comptes en est une. Faut-il un amendement de l'ADR-0029 qui exempte les événements de comptes, ou un autre emplacement (sans journal) ?
-- **Q3 — Conservation.** Quelle taille ou quelle durée pour le journal ? (Proposition : 5 000 lignes ou 365 jours, le premier atteint.)
-- **Q4 — Lecture.** Le journal se lit-il seulement sur le poste serveur (`admin`), ou aussi depuis un poste client avec `station:manage_accounts` ?
-- **Q5 — Limite.** Nombre maximal de rôles personnalisés par poste (proposition : 20) ?
+Le mainteneur a demandé qu'elles soient tranchées. Ce n'est pas une validation écrite de l'ADR ; l'acceptation reste celle de la PR.
+
+- **Q1 — Format : fichier unique versionné** (décision 1).
+- **Q2 — Journal : exemption limitée.** Le journal de sécurité des comptes est une exception à « fonctions du poste jamais journalisées » (ADR-0029). Il reste dans `station-audit.jsonl` sur le poste serveur, n'entre jamais dans le journal de l'épreuve, et n'est pas servi sur le réseau. Texte d'amendement de l'ADR-0029 à rédiger dans cette PR.
+- **Q3 — Conservation : 5 000 lignes ou 365 jours**, le premier atteint.
+- **Q4 — Lecture : poste serveur seulement** (`admin`). Pas de lecture depuis un poste client dans ce lot (ADR-0022).
+- **Q5 — Limite : 20 rôles personnalisés** par poste.
+
+## Questions au mainteneur (tranchées ci-dessus)
+
+- **Q1 — Format (tranchée).** Accepter un fichier unique versionné (décision 1), ou un fichier de comptes et un fichier de rôles séparés ?
+- **Q2 (tranchée)— Journal et ADR-0029.** L'ADR-0029 dit que les fonctions du poste ne sont **jamais journalisées**. Le journal de sécurité des comptes en est une. Faut-il un amendement de l'ADR-0029 qui exempte les événements de comptes, ou un autre emplacement (sans journal) ?
+- **Q3 (tranchée)— Conservation.** Quelle taille ou quelle durée pour le journal ? (Proposition : 5 000 lignes ou 365 jours, le premier atteint.)
+- **Q4 (tranchée)— Lecture.** Le journal se lit-il seulement sur le poste serveur (`admin`), ou aussi depuis un poste client avec `station:manage_accounts` ?
+- **Q5 (tranchée)— Limite.** Nombre maximal de rôles personnalisés par poste (proposition : 20) ?
 
 ## Conséquences
 
