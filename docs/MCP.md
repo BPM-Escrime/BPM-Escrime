@@ -244,11 +244,11 @@ compris) reste à faire, de même que le calcul du tableau déplacé de `src/ren
 
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-## Référence des outils (122)
+## Référence des outils (123)
 
 Générée depuis les schémas des outils (`src/main/mcp/*Tools.ts`).
 
-### En lecture (45)
+### En lecture (46)
 
 ### `list_competitions` — Lister les épreuves
 
@@ -594,6 +594,14 @@ Aucun argument.
 | Argument | Type | Requis | Description |
 |---|---|---|---|
 | `dayId` | string | oui | Identifiant de la journée (listEventDays) |
+
+### `get_announced_schedule` — Horaire annoncé d’une épreuve
+
+*lecture.* Horaire annoncé d’une épreuve par la dernière version publiée du plan de sa journée (docs/adr/0079 §3, §9) : version et instant de publication ; par bloc (poule, tour de tableau) : pistes, début et fin annoncés ; épreuve : début, fin des poules, début du tableau, finale, fin. Ni auteur ni nom. null sans version publiée ou hors journée. Lisible au poste client et aux comptes : c’est l’heure imprimée sur les feuilles et montrée sur le réseau.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
 
 ### `get_strip_plan` — Plan des pistes
 

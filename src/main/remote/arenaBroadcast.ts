@@ -25,6 +25,7 @@ export interface ArenaBroadcastContext extends ArenaRulesContext {
   readonly EVENT_BUFFER_MAX: S['EVENT_BUFFER_MAX'];
   readonly EVENT_BUFFER_TTL_MS: S['EVENT_BUFFER_TTL_MS'];
   readonly getArena: S['getArena'];
+  readonly announced: S['announced'];
   readonly getSessionReferees: S['getSessionReferees'];
   readonly io: S['io'];
   /** Affichage public HTTP (ADR-0065) : reçoit les mêmes mises à jour, projetées */
@@ -102,6 +103,8 @@ export function broadcastArenaUpdate(
     showPhotos: ctx.sessionShowPhotos,
     cyrano: arena?.cyrano ?? null,
     resting: arena?.resting ?? false,
+    // Heure annoncée de la piste, jamais l'estimée (docs/adr/0079 §9)
+    announced: ctx.announced.forArena(arena),
     cardAnnounce: ctx.sessionCardAnnounce,
     theme: override?.theme ?? ctx.sessionTheme,
     customTheme: override?.customTheme,
@@ -193,6 +196,7 @@ export const ARENA_BROADCAST_CONTEXT_KEYS = {
     'io',
     'publicDisplay',
     'session',
+    'announced',
     'sessionBlackCardEnabled',
     'sessionCardAnnounce',
     'sessionModernRules',

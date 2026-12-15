@@ -59,7 +59,7 @@ vi.mock('./remoteScoreServer', async () => {
 import { startRemoteServer, reloadRemoteServer } from './remoteLifecycle';
 import { remoteServers, usedPorts } from './remoteRegistry';
 import { ApiError } from '../shared/api/client';
-import { createRemoteAdminPort } from './remotePort';
+import { announcedScheduleChanged, createRemoteAdminPort } from './remotePort';
 
 const lifecycle = { db: {} as never, getMainWindow: () => null };
 const blockers: net.Server[] = [];
@@ -177,5 +177,29 @@ describe('reloadRemoteServer : port tenu par un autre programme', () => {
     expect(res).toMatchObject({ success: false, error: 'port_in_use', port: busy });
     expect(restart).not.toHaveBeenCalled();
     expect(remoteServers.get('c1')?.port).toBe(43600);
+  });
+});
+
+describe('horaire annoncé republié : announcedScheduleChanged (docs/adr/0079 §9)', () => {
+  it('prévient le serveur de chaque épreuve du plan, ignore celles sans serveur', () => {
+    const changed = vi.fn();
+    const other = vi.fn();
+    remoteServers.set('c1', {
+      server: { announced: { changed } } as never,
+      port: 43700,
+      host: '0.0.0.0',
+      useHttps: false,
+    });
+    remoteServers.set('c3', {
+      server: { announced: { changed: other } } as never,
+      port: 43701,
+      host: '0.0.0.0',
+      useHttps: false,
+    });
+    announcedScheduleChanged(['c1', 'c2']);
+    expect(changed).toHaveBeenCalledOnce();
+    expect(other).not.toHaveBeenCalled();
+    remoteServers.delete('c1');
+    remoteServers.delete('c3');
   });
 });

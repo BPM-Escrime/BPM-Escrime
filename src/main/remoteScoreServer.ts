@@ -234,6 +234,7 @@ import {
   type DashboardContext,
   DASHBOARD_CONTEXT_KEYS,
 } from './remote/dashboard';
+import { createAnnounced } from './remote/announced';
 import { getUiLanguage } from './menuLabels';
 import { isWebhookUrlSafe } from '../shared/services/notificationService';
 import { postWebhook } from './webhook';
@@ -433,6 +434,7 @@ export class RemoteScoreServer {
   /** Contextes des modules remote/* : un seul objet liveContext par liste de clés (#1896) */
   private readonly ctxCache = new Map<object, unknown>();
   public readonly publicDisplay = createPublicDisplay(keys => this.ctx(keys));
+  public readonly announced = createAnnounced(keys => this.ctx(keys)); // adr/0079 §9
   private ctx<C extends object>(keys: {
     readonly state: readonly string[];
     readonly methods: readonly string[];
@@ -1128,10 +1130,9 @@ export class RemoteScoreServer {
   }
 
   /**
-   * Fin estimée de la phase en cours, d'après les durées réelles des matchs (#1077).
-   * Tableau : seul le tour en cours compte (les tours suivants ne sont pas encore
-   * connus, sinon l'estimation reculerait à chaque match terminé). Poules : chaque
-   * poule s'enchaîne sur une piste ; parallélisme = nombre de pistes (public : MCP, #1965).
+   * Fin estimée de la phase en cours, d'après les durées réelles des matchs (#1077), lue en local
+   * par le MCP (#1965) : plus diffusée sur le réseau (docs/adr/0079 §9). Tableau : seul le tour en
+   * cours compte. Poules : chaque poule s'enchaîne sur une piste ; parallélisme = nombre de pistes.
    */
   public computePhaseEta(): PhaseEtaSummary {
     return computePhaseEta(this.dashboardCtx);
@@ -1147,7 +1148,6 @@ export class RemoteScoreServer {
     this.io.to('dashboard').emit('rankings:update', { rankings: snapshot.rankings });
     this.io.to('dashboard').emit('pools:update', { pools: snapshot.pools });
     this.io.to('dashboard').emit('matches:update', { matches: snapshot.liveMatches });
-    if (snapshot.eta) this.io.to('dashboard').emit('eta:update', snapshot.eta);
   }
 
   // matchId pour lequel les photos ont déjà été diffusées, par arène : les updates

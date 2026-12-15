@@ -73,6 +73,7 @@ export function usePoolViewActions(ctx: Ctx) {
     pdfHideStatColumns,
     pdfLandscape,
     stripQr,
+    announcedStart,
     poolTemplate,
     confirm,
     assignedReferees,
@@ -292,6 +293,8 @@ export function usePoolViewActions(ctx: Ctx) {
       stripQrUrl: stripQr?.url,
       stripNumber: stripQr?.strip,
       stripUrls: stripQr?.strips,
+      // Date et heure annoncées par le plan publié (docs/adr/0079 §9) ; sans version, en blanc
+      announcedStart: announcedStart ?? null,
     };
   };
 
@@ -310,7 +313,7 @@ export function usePoolViewActions(ctx: Ctx) {
       const { buildPoolExportHTML } = await import('../../../shared/utils/pdfExport/poolPdf');
       // Cartons de la base sur la feuille, cartons P à part (#1829)
       const [withCards] = await withMatchCards([pool]);
-      const doc = poolSheetDocument(pool, stripQr?.strip);
+      const doc = poolSheetDocument(pool, stripQr?.strip, announcedStart ?? null);
       setPoolPrint({ html: await buildPoolExportHTML(withCards, options, poolTemplate), doc });
     } catch (error) {
       logger.error(LogCategory.UI, "Erreur lors de l'impression de la poule", error as Error);

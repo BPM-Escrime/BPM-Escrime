@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title data-i18n="fencer.page_title">Mon parcours – BPM - Escrime</title>
     <script src="/i18n.js"></script>
+    <script src="/js/announced.js"></script>
     <link rel="stylesheet" href="/tokens.css" />
     <style>
       :root {
@@ -138,6 +139,9 @@
     <h1 id="name">…</h1>
     <div class="club" id="club"></div>
 
+    <!-- Heure annoncée de sa poule (#2702, docs/adr/0079 §9) : masquée sans version publiée -->
+    <div class="muted" id="announced-pool" hidden></div>
+
     <div class="card" id="next-card">
       <div class="label" data-i18n="fencer.next">Prochain match</div>
       <div id="next-body" class="muted" data-i18n="remote.loading">Chargement...</div>
@@ -201,6 +205,15 @@
               text('div', T('fencer.before', { count: data.matchesBeforeNext }), 'muted')
             );
           }
+        }
+
+        // Poule annoncée (dernière version publiée, jamais l'estimée) : tant qu'il lui reste
+        // un match de poule à jouer, sinon l'heure est passée et la ligne disparaît
+        function renderAnnounced(data) {
+          const box = el('announced-pool');
+          const text = window.BPAnnounced ? window.BPAnnounced.fencerScheduleLine(T, data) : '';
+          box.textContent = text;
+          box.hidden = !text;
         }
 
         function roundLabel(round) {
@@ -284,6 +297,7 @@
             el('name').textContent = data.fencer.name;
             el('club').textContent = data.fencer.club;
             document.title = data.fencer.name + ' – BPM - Escrime';
+            renderAnnounced(data);
             renderNext(data);
             renderMatches(data);
             el('updated').textContent = new Date().toLocaleTimeString([], {

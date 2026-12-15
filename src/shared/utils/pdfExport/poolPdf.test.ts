@@ -182,12 +182,48 @@ describe('generatePoolHTML – en-tête de la feuille arbitre (#2726)', () => {
       ],
     } as unknown as Pool;
     const html = generatePoolHTML(pool, {});
-    // Date et heure en blanc, même connues : hors empreinte de la feuille (docs/adr/0064)
+    // Date et heure en blanc sans version publiée, même si la poule en porte une (docs/adr/0079 §9)
     expect(infoValue(html, 'Date / Heure')).toBe('<span class="pool-info-blank"></span>');
     expect(html).not.toContain('09:30');
     expect(html).toContain('<span class="pool-info-label">Arbitres</span>');
     expect(html).toContain('<span class="pool-info-ref">DURAND Ana</span>');
     expect(html).toContain('<span class="pool-info-ref">LEROY Max</span>');
+  });
+
+  // Heure annoncée par le plan publié (docs/adr/0079 §9, docs/adr/0064) : instant bâti en heure
+  // locale, le test ne dépend pas du fuseau
+  it('date et heure annoncées : jj/mm/aaaa HH:MM locales, à la minute, sans « ≈ »', () => {
+    const announcedStart = new Date(2026, 11, 15, 9, 5, 40).toISOString();
+    const html = generatePoolHTML(makePool(), { announcedStart });
+    expect(infoValue(html, 'Date / Heure')).toBe('15/12/2026 09:05');
+    expect(html).not.toContain('≈');
+  });
+
+  it('sans version publiée (null ou absent) : case blanche, comme avant', () => {
+    for (const options of [{ announcedStart: null }, {}]) {
+      expect(infoValue(generatePoolHTML(makePool(), options), 'Date / Heure')).toBe(
+        '<span class="pool-info-blank"></span>'
+      );
+    }
+  });
+
+  it('impression groupée : début annoncé de chaque poule par son identifiant', async () => {
+    const { buildCombinedPoolsHTML } = await import('./poolPdf');
+    const second = { ...makePool(), id: 'p2', number: 2 } as Pool;
+    const html = await buildCombinedPoolsHTML(
+      [makePool(), second],
+      'Tour 1',
+      undefined,
+      undefined,
+      'Open',
+      undefined,
+      1,
+      { p1: new Date(2026, 11, 15, 9, 0).toISOString() }
+    );
+    expect(html).toContain('15/12/2026 09:00');
+    // La seconde poule n'a pas de bloc annoncé : case blanche
+    expect(html.match(/15\/12\/2026 09:00/g)).toHaveLength(1);
+    expect(html).toContain('<span class="pool-info-blank"></span>');
   });
 
   it('sans date ni arbitre : lignes à remplir', () => {

@@ -12,7 +12,7 @@ import { CommandError, type CommandContext } from './context';
 import { invoke as invokeRaw } from '../api/engine';
 import { contract, type OperationName, type Output } from '../../../shared/api/contract';
 import { assignMatches } from './assignments';
-import { wsAccountRefusal } from '../api/wsAdapter';
+import { wsAccountRefusal, wsRefusal } from '../api/wsAdapter';
 import { getDayTimeline, getMatchSchedule } from './dayTimeline';
 import { readSession } from './sessionView';
 import { sessionPools, writeSession } from './sport';
@@ -471,6 +471,95 @@ d('plan publié (docs/adr/0079)', () => {
     db.eventDays.deleteDay(day.id);
     expect(db.dayPlans.listVersions(day.id)).toEqual([]);
     expect(db.dayPlans.listPins(day.id)).toEqual([]);
+  });
+
+  it('horaire annoncé d’une épreuve (ADR-0079 §3, §9) : null sans version, puis blocs et heures de la dernière version, sans auteur', async () => {
+    const { day, comp, pool1 } = setup();
+    // Épreuve d'une autre journée : ses blocs n'apparaissent pas
+    const other = db.eventDays.createDay({ name: 'Dimanche', date: '2026-12-13', stripCount: 2 });
+    addCompetition(other.id);
+    expect(await invoke(ctx, 'getAnnouncedSchedule', { competitionId: comp.id })).toBeNull();
+    ctx = { ...ctx, actor: { author: 'Compte DT' } as never };
+    await publish(day.id, 0);
+    const plan = db.dayPlans.getVersion(day.id)!;
+    const schedule = await invoke(ctx, 'getAnnouncedSchedule', { competitionId: comp.id });
+    expect(schedule).toMatchObject({
+      competitionId: comp.id,
+      version: 1,
+      publishedAt: plan.publishedAt,
+    });
+    const announced = plan.blocks.find(b => b.id === pool1)!;
+    expect(schedule!.blocks.find(b => b.id === pool1)).toEqual({
+      id: pool1,
+      kind: 'pool',
+      index: 1,
+      strips: announced.strips,
+      start: announced.start,
+      end: announced.end,
+    });
+    expect(schedule!.blocks.every(b => b.id.startsWith(`${comp.id}:`))).toBe(true);
+    const { competitionId: _c, ...event } = plan.events.find(e => e.competitionId === comp.id)!;
+    expect(schedule!.event).toEqual(event);
+    // Ni auteur ni nom (servi au réseau)
+    expect(JSON.stringify(schedule)).not.toMatch(/publishedBy|Compte DT|NOM\d/);
+    // Le brouillon bouge, l'horaire annoncé non (heure annoncée seulement)
+    vi.setSystemTime(H9 + 90 * MIN);
+    expect(await invoke(ctx, 'getAnnouncedSchedule', { competitionId: comp.id })).toEqual(schedule);
+    // Épreuve hors journée : null ; épreuve inconnue : competition_not_found
+    db.eventDays.setCompetitionDay(comp.id, null as never);
+    expect(await invoke(ctx, 'getAnnouncedSchedule', { competitionId: comp.id })).toBeNull();
+    await expect(
+      invoke(ctx, 'getAnnouncedSchedule', { competitionId: 'nope' })
+    ).rejects.toMatchObject({ code: 'competition_not_found' });
+  });
+
+  it('horaire annoncé : lecture de l’épreuve (competition:read), servie au poste client et aux comptes', () => {
+    expect(contract.getAnnouncedSchedule.permissions).toEqual(['competition:read']);
+    // Outil MCP en lecture (ADR-0079 §3) : lecture ordinaire de l'épreuve, hors liste des
+    // fonctions du poste de wsLocalRefusal.test.ts
+    expect(contract.getAnnouncedSchedule).toMatchObject({
+      kind: 'query',
+      mcp: { name: 'get_announced_schedule' },
+    });
+    // Vue DT sans compte (docs/adr/0020) : lecture de l'épreuve servie
+    expect(wsRefusal('getAnnouncedSchedule', { competitionId: 'c1' }, 'c1')).toBeNull();
+    const assistant = { id: 'x', role: 'assistant', competitionIds: ['c1'] } as const;
+    expect(
+      wsAccountRefusal('getAnnouncedSchedule', { competitionId: 'c1' }, assistant as never, 's1')
+    ).toBeNull();
+  });
+
+  it('publication : le serveur distant des épreuves du plan est prévenu une fois, après l’écriture (ADR-0079 §9)', async () => {
+    const { day, comp } = setup();
+    const seen: Array<{ ids: string[]; version: number | undefined }> = [];
+    const changed = vi.fn((ids: ReadonlyArray<string>) => {
+      // Appelé après l'écriture : la version est déjà lisible par le serveur distant
+      seen.push({ ids: [...ids], version: db.dayPlans.getVersion(day.id)?.version });
+    });
+    ctx = { ...ctx, announced: { changed } };
+    await publish(day.id, 0);
+    expect(changed).toHaveBeenCalledTimes(1);
+    expect(seen).toEqual([{ ids: [comp.id], version: 1 }]);
+    // Version périmée : rien n'est publié, personne n'est prévenu
+    await expect(publish(day.id, 0)).rejects.toMatchObject({ code: 'day_plan_stale' });
+    expect(changed).toHaveBeenCalledTimes(1);
+  });
+
+  it('publication : sans serveur distant (MCP, tests) ou si la notification échoue, la publication réussit', async () => {
+    const { day } = setup();
+    // Port absent (cas des autres tests), puis notification en échec
+    expect(await publish(day.id, 0)).toMatchObject({ version: 1 });
+    ctx = {
+      ...ctx,
+      announced: {
+        changed: () => {
+          throw new Error('réseau en panne');
+        },
+      },
+    };
+    vi.setSystemTime(H7 + MIN);
+    expect(await publish(day.id, 1)).toMatchObject({ version: 2 });
+    expect(db.dayPlans.getVersion(day.id)?.version).toBe(2);
   });
 
   it('journée inconnue : event_day_not_found', async () => {

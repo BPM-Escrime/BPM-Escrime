@@ -6,6 +6,7 @@
  */
 import type { DatabaseManager } from '../../../database';
 import type {
+  AnnouncedSchedule,
   DayPlanPin,
   DayPlanVersionInfo,
   PublishedDayPlan,
@@ -18,11 +19,13 @@ import {
   publishedEvents,
   startedAtOf,
 } from '../../../shared/domain/dayPlan/dayPlan';
+import { announcedScheduleOf } from '../../../shared/domain/dayPlan/announcedSchedule';
 import {
   blockMatchIdsOf,
   type ScheduleMatches,
 } from '../../../shared/domain/dayTimeline/matchSchedule';
 import type { PlannedBlock } from '../../../shared/domain/planning/dayPlanner';
+import { logger, LogCategory, toError } from '../../../shared/services/logger';
 import { CommandError, type CommandContext } from './context';
 import type { StationHandler } from './stationSupport';
 import { dayDraft } from './dayTimeline';
@@ -37,7 +40,8 @@ type Ops =
   | 'listDayPlanVersions'
   | 'pinDayPlanBlock'
   | 'unpinDayPlanBlock'
-  | 'publishDayPlan';
+  | 'publishDayPlan'
+  | 'getAnnouncedSchedule';
 
 function dayOrThrow(db: DatabaseManager, dayId: string) {
   const day = db.eventDays.getDay(dayId);
@@ -113,7 +117,45 @@ function realStarts(
   return out;
 }
 
+/**
+ * Horaire annoncé d'une épreuve (ADR-0079 §3, §9) : dernière version publiée de sa journée,
+ * sans auteur ni nom ; null sans version ou hors journée. Port du moteur lu aussi par le serveur
+ * distant (§9), qui ne calcule rien.
+ */
+export function readAnnouncedSchedule(
+  db: Pick<DatabaseManager, 'eventDays' | 'dayPlans'>,
+  competitionId: string
+): AnnouncedSchedule | null {
+  const dayId = db.eventDays.getCompetitionDayId(competitionId);
+  if (!dayId) return null;
+  return announcedScheduleOf(db.dayPlans.getVersion(dayId), competitionId);
+}
+
+/**
+ * Rediffusion à la publication (docs/adr/0079 §9) : le serveur distant de chaque épreuve du plan
+ * renvoie l'horaire annoncé au kiosque et aux arènes. Port optionnel (MCP, tests : absent) ; une
+ * panne du réseau ne fait jamais échouer la publication, déjà écrite.
+ */
+function notifyAnnounced(ctx: CommandContext, competitionIds: ReadonlyArray<string>): void {
+  try {
+    ctx.announced?.changed([...new Set(competitionIds)]);
+  } catch (err) {
+    logger.warn(
+      LogCategory.NETWORK,
+      '[dayPlan] Rediffusion de l’horaire annoncé impossible :',
+      undefined,
+      toError(err)
+    );
+  }
+}
+
 export const dayPlanHandlers: { [N in Ops]: StationHandler<N> } = {
+  getAnnouncedSchedule: (ctx, { competitionId }) => {
+    if (!ctx.db.getCompetition(competitionId))
+      throw new CommandError('competition_not_found', 'Épreuve introuvable');
+    return readAnnouncedSchedule(ctx.db, competitionId);
+  },
+
   getPublishedDayPlan: (ctx, { dayId, version }) => {
     dayOrThrow(ctx.db, dayId);
     return ctx.db.dayPlans.getVersion(dayId, version);
@@ -174,7 +216,8 @@ export const dayPlanHandlers: { [N in Ops]: StationHandler<N> } = {
   publishDayPlan: (ctx, { dayId, expectedVersion, confirmMoves }) => {
     const day = dayOrThrow(ctx.db, dayId);
     const now = Date.now();
-    return ctx.db.transaction(() => {
+    let competitionIds: string[] = [];
+    const result = ctx.db.transaction(() => {
       const previous = ctx.db.dayPlans.getVersion(dayId);
       const current = previous?.version ?? 0;
       if (current !== expectedVersion)
@@ -228,7 +271,10 @@ export const dayPlanHandlers: { [N in Ops]: StationHandler<N> } = {
       const open = new Set(draft.blocks.filter(b => !b.fixed).map(b => b.id));
       for (const p of ctx.db.dayPlans.listPins(dayId))
         if (!open.has(p.blockId)) ctx.db.dayPlans.removePin(dayId, p.blockId);
+      competitionIds = plan.events.map(e => e.competitionId);
       return { version: plan.version, publishedAt: plan.publishedAt, moves };
     });
+    notifyAnnounced(ctx, competitionIds);
+    return result;
   },
 };

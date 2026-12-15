@@ -1009,8 +1009,7 @@
     "view_next_matches": "Próximos combates",
     "view_pools": "Poules",
     "view_ranking": "Classificação",
-    "qr_fencers": "Esgrimistas (próximo combate e pista, {{count}})",
-    "view_eta": "Fim estimado (selo)"
+    "qr_fencers": "Esgrimistas (próximo combate e pista, {{count}})"
   },
   "ui": {
     "configure_kiosk": "Configurar o modo quiosque",
@@ -1608,7 +1607,6 @@
     "view_final": "Classificação final",
     "view_next_matches": "Próximos combates",
     "view_bracket": "Quadro ED",
-    "view_eta": "Fim estimado (selo)",
     "rotation": "Rotação (s):",
     "kiosk_sent": "Ecrã passado para o modo quiosque",
     "send_kiosk": "Enviar para o quiosque",

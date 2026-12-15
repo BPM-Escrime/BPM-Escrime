@@ -29,6 +29,7 @@ import { POOL_SHEET_CSS } from './poolPdfStyles';
 import { getActiveLocale } from '../localeFormat';
 import { extractBodyContent, extractStyleContent } from './bookAssembly';
 import { escHtml } from './bookToc';
+import { announcedDateLabel, announcedTimeLabel } from './announcedTime';
 
 export interface PoolExportOptions {
   title?: string;
@@ -66,6 +67,11 @@ export interface PoolExportOptions {
   maxScore?: number;
   /** Tour de poules, sous le nom de l'épreuve dans l'en-tête (#2726) */
   round?: number;
+  /**
+   * Début annoncé de la poule (ISO), dernière version publiée du plan de la journée : imprimé en
+   * date et heure (docs/adr/0079 §9, docs/adr/0064). Absent ou null : case blanche, à remplir
+   */
+  announcedStart?: string | null;
 }
 
 /** Colonnes calculées masquées par l'option `hideStatColumns`. */
@@ -448,6 +454,9 @@ export function generatePoolHTML(
       ? stripsLabel(pool.strips!)
       : '';
   const assignedReferees = pool.referees ?? [];
+  const announcedWhen = options.announcedStart
+    ? `${announcedDateLabel(options.announcedStart)} ${announcedTimeLabel(options.announcedStart)}`.trim()
+    : '';
   // Information non saisie : case blanche, à remplir à la main (#2726)
   const blankField = (cls = '') => `<span class="pool-info-blank${cls}"></span>`;
   const infoLine = (label: string, value: string, blank = blankField()) =>
@@ -463,8 +472,9 @@ export function generatePoolHTML(
             : `${escHtml(pdfT('strip', 'Piste'))} ${strip != null ? strip : blankField(' pool-info-blank-strip')}`
         }</div>
         ${
-          // Date et heure laissées en blanc, à remplir : hors empreinte (docs/adr/0064)
-          infoLine(`${pdfT('col_date', 'Date')} / ${pdfT('time', 'Heure')}`, '')
+          // Date et heure annoncées par le plan publié, dans l'empreinte (docs/adr/0064,
+          // docs/adr/0079 §9) ; sans version publiée, case blanche à remplir
+          infoLine(`${pdfT('col_date', 'Date')} / ${pdfT('time', 'Heure')}`, escHtml(announcedWhen))
         }
         ${infoLine(
           assignedReferees.length > 1 ? pdfT('referees', 'Arbitres') : pdfT('referee', 'Arbitre'),
@@ -678,7 +688,9 @@ export async function buildCombinedPoolsHTML(
   competitionName?: string,
   stripQrs?: Record<string, PoolStripQr>,
   /** Tour de poules, dans l'en-tête de chaque feuille (#2726) */
-  round?: number
+  round?: number,
+  /** Début annoncé de chaque poule (identifiant → ISO, docs/adr/0079 §9) ; absent : cases blanches */
+  announcedStarts?: Readonly<Record<string, string | null | undefined>>
 ): Promise<string> {
   const pages: string[] = [];
   const styles = new Set<string>();
@@ -693,6 +705,7 @@ export async function buildCombinedPoolsHTML(
         stripNumber: stripQrs?.[pool.id]?.strip,
         stripUrls: stripQrs?.[pool.id]?.strips,
         round,
+        announcedStart: announcedStarts?.[pool.id] ?? null,
       },
       template
     );
@@ -727,7 +740,8 @@ export async function exportMultiplePoolsToPDF(
   competitionName?: string,
   stripQrs?: Record<string, PoolStripQr>,
   /** Tour de poules : dans le nom du fichier (#2601) */
-  round?: number
+  round?: number,
+  announcedStarts?: Readonly<Record<string, string | null | undefined>>
 ): Promise<boolean> {
   if (pools.length === 0) throw new Error(pdfT('no_pool_export', 'Aucune poule à exporter'));
   // Un seul PDF pour toutes les poules (#1413)
@@ -738,7 +752,8 @@ export async function exportMultiplePoolsToPDF(
     template,
     competitionName,
     stripQrs,
-    round
+    round,
+    announcedStarts
   );
   return savePDF(combined, allPoolsFileName(competitionName, round, pools));
 }
@@ -766,7 +781,8 @@ export async function printMultiplePoolsHTML(
   logoBase64?: string,
   template?: PdfTemplate,
   competitionName?: string,
-  stripQrs?: Record<string, PoolStripQr>
+  stripQrs?: Record<string, PoolStripQr>,
+  announcedStarts?: Readonly<Record<string, string | null | undefined>>
 ): Promise<void> {
   if (pools.length === 0) throw new Error(pdfT('no_pool_print', 'Aucune poule à imprimer'));
   // Même mécanisme que l'export PDF (#1413) : un seul document, une seule fenêtre d'impression
@@ -776,7 +792,9 @@ export async function printMultiplePoolsHTML(
     logoBase64,
     template,
     competitionName,
-    stripQrs
+    stripQrs,
+    undefined,
+    announcedStarts
   );
   return sendHtmlToPrint(combined);
 }

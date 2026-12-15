@@ -4,6 +4,7 @@
  */
 
 import { buildFencerSchedule, type ScheduleMatchInput } from '../fencerSchedule';
+import { announcedPoolOfFencer } from '../announced';
 import type { RouteContext, SessionMatch } from './context';
 import { logger, LogCategory, toError } from '../../../shared/services/logger';
 import { registerTrainingLobbyRoutes } from './trainingLobbyRoutes';
@@ -281,11 +282,12 @@ export function registerPageRoutes(ctx: RouteContext): void {
     ctx.sendHtmlFromMemory('matchs.html', res);
   });
 
-  // Fin estimée de la phase (kiosque, lecture seule, sans auth, #1077)
-  ctx.app.get('/api/public/eta', (_req, res) => {
+  // Horaire annoncé de l'épreuve (kiosque, lecture seule, sans auth) : dernière version publiée,
+  // jamais l'heure estimée ni l'heure prévue (docs/adr/0079 §9). Remplace /api/public/eta (#1077).
+  ctx.app.get('/api/public/announced-schedule', (_req, res) => {
     res.set('Cache-Control', 'no-store');
-    if (!ctx.session || ctx.isTrainingMode) return res.json({ eta: null });
-    res.json({ eta: ctx.computePhaseEta() });
+    if (!ctx.session || ctx.isTrainingMode) return res.json({ schedule: null });
+    res.json({ schedule: ctx.announced.schedule() });
   });
 
   // Suivi personnel d'un tireur (QR imprimé, lecture seule, sans auth, #1078)
@@ -310,7 +312,9 @@ export function registerPageRoutes(ctx: RouteContext): void {
         fencerId,
         [...source, ...finishedTableauMatches(ctx, source)],
         arenas,
-        ctx.sessionPoolArenas
+        ctx.sessionPoolArenas,
+        // Heure annoncée de sa poule (docs/adr/0079 §9), jamais l'estimée
+        announcedPoolOfFencer(ctx.db, ctx.announced.schedule(), fencerId)
       );
       if (!schedule) return res.status(404).json({ error: 'fencer_not_found' });
       res.set('Cache-Control', 'no-store');

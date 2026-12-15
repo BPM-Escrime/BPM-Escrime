@@ -352,7 +352,7 @@ function resyncAll() {
   fetchData();
   fetchLogo();
   fetchBracket();
-  if (window.kioskRefreshEta) window.kioskRefreshEta();
+  if (window.kioskRefreshAnnounced) window.kioskRefreshAnnounced();
 }
 
 // Événement « données modifiées » du serveur : regroupé pour éviter les rafales
@@ -1073,7 +1073,6 @@ window.addEventListener('DOMContentLoaded', async () => {
         viewKeys.forEach(k => {
           if (k in cfg) cur[k] = cfg[k];
         });
-        if ('eta' in cfg) localStorage.setItem('kioskShowEta', cfg.eta === false ? '0' : '1');
         localStorage.setItem('kioskViewsLocal', JSON.stringify(cur));
         // Recharger pour appliquer la nouvelle config
         location.reload();

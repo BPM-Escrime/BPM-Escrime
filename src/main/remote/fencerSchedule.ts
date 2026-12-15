@@ -56,8 +56,18 @@ export interface FencerScheduleEntry {
   round: number | null;
 }
 
+/** Poule du tireur telle que l'annonce la dernière version publiée (docs/adr/0079 §9) */
+export interface FencerAnnouncedPool {
+  number: number;
+  strips: number[];
+  /** Instant ISO du début annoncé */
+  start: string;
+}
+
 export interface FencerSchedule {
   fencer: { id: string; name: string; club: string };
+  /** Heure annoncée de sa poule, jamais l'estimée ; null sans version publiée */
+  announcedPool: FencerAnnouncedPool | null;
   next: FencerScheduleEntry | null;
   /** Matchs restants avant le sien sur la même piste (null si inconnu). */
   matchesBeforeNext: number | null;
@@ -78,7 +88,8 @@ export function buildFencerSchedule(
   fencerId: string,
   matches: ScheduleMatchInput[],
   arenas: ScheduleArenaInput[],
-  plannedPoolArenas: ReadonlyMap<string, number> = new Map()
+  plannedPoolArenas: ReadonlyMap<string, number> = new Map(),
+  announcedPool: FencerAnnouncedPool | null = null
 ): FencerSchedule | null {
   const mine = matches.filter(m => m.fencerA?.id === fencerId || m.fencerB?.id === fencerId);
   if (mine.length === 0) return null;
@@ -163,6 +174,7 @@ export function buildFencerSchedule(
 
   return {
     fencer: { id: fencerId, name: displayName(sample), club: sample?.club ?? '' },
+    announcedPool,
     next,
     matchesBeforeNext,
     matches: entries,

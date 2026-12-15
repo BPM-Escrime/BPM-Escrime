@@ -3,8 +3,11 @@
  * Une empreinte par document imprimable : feuille de poule, feuille de match du tableau, arbre.
  * Elle porte sur ce que la feuille imprime pour l'arbitre : poule (tireurs et ordre, ordre des
  * matchs, arbitres, piste) ; match (tireurs, piste, code, place dans le tableau). Pas sur les
- * scores saisis ensuite, sauf pour l'arbre qui les affiche. Identifiants et nombres seulement :
- * aucun nom, aucune donnée personnelle.
+ * scores saisis ensuite, sauf pour l'arbre qui les affiche. Heure annoncée par le plan publié
+ * (docs/adr/0064 amendée, docs/adr/0079 §9) : feuille de poule (date et heure de la poule),
+ * feuille de match (heure du tour), arbre (heure de chaque tour) ; absente sans version publiée,
+ * et alors rien n'est ajouté à l'empreinte : celles déjà stockées ne changent pas. Identifiants,
+ * nombres et instants ISO seulement : aucun nom, aucune donnée personnelle.
  * Règle pure : ni React, ni Electron, ni horloge.
  * Licensed under GPL-3.0
  */
@@ -39,6 +42,14 @@ export function hashParts(parts: ReadonlyArray<string | number | null | undefine
 
 const idOf = (x: { id: string } | null | undefined): string => x?.id ?? '';
 
+/**
+ * Heure annoncée dans l'empreinte (docs/adr/0064, docs/adr/0079 §9) : une partie `announced:<ISO>`
+ * seulement quand une version est publiée ; sans elle, rien, et l'empreinte reste celle
+ * d'avant le plan publié.
+ */
+const announcedPart = (start: string | null | undefined): string[] =>
+  start ? [`announced:${start}`] : [];
+
 /** Poule telle que la feuille l'imprime (sous-ensemble structurel de `Pool`) */
 export interface PoolSheetSource {
   id: string;
@@ -53,9 +64,17 @@ export interface PoolSheetSource {
   strip?: number | null;
   /** Poule dédoublée (docs/adr/0074) : ses pistes, imprimées en tête et pour chaque match */
   strips?: ReadonlyArray<number> | null;
+  /**
+   * Début annoncé de la poule (ISO) par la dernière version publiée, imprimé en date et heure
+   * sur la feuille (docs/adr/0079 §9) ; absent ou null sans version : case blanche
+   */
+  announcedStart?: string | null;
 }
 
-/** Empreinte d'une feuille de poule : composition, ordre des matchs, arbitres, piste (pistes d'une poule dédoublée) */
+/**
+ * Empreinte d'une feuille de poule : composition, ordre des matchs, arbitres, piste (pistes d'une
+ * poule dédoublée), début annoncé s'il y en a un (docs/adr/0064, docs/adr/0079 §9)
+ */
 export function poolSheetFingerprint(pool: PoolSheetSource): string {
   const bouts = [...pool.matches]
     .sort((a, b) => a.number - b.number)
@@ -71,21 +90,29 @@ export function poolSheetFingerprint(pool: PoolSheetSource): string {
     // Poule dédoublée : toutes ses pistes (docs/adr/0074 §7). Poule sur une piste : rien
     // d'ajouté, l'empreinte des feuilles déjà imprimées reste la même
     ...(pool.strips && pool.strips.length > 1 ? [`strips:${pool.strips.join(',')}`] : []),
+    // Heure annoncée (docs/adr/0079 §9) : ajoutée seulement si elle existe
+    ...announcedPart(pool.announcedStart),
   ]);
 }
 
 /**
  * Référence de la feuille de poule pour recordPrint / l'état d'impression. `printedStrip` : piste
  * imprimée sur la feuille quand elle diffère de celle de la poule (saisie distante : départ et
- * pistes indisponibles) ; absente, la piste de la poule.
+ * pistes indisponibles) ; absente, la piste de la poule. `announcedStart` : début annoncé de la
+ * poule imprimé sur la feuille (docs/adr/0079 §9) ; absent, celui de `pool`.
  */
 export const poolSheetDocument = (
   pool: PoolSheetSource,
-  printedStrip?: number | null
+  printedStrip?: number | null,
+  announcedStart?: string | null
 ): PrintedDocumentRef => ({
   kind: 'poolSheet',
   key: pool.id,
-  fingerprint: poolSheetFingerprint(printedStrip == null ? pool : { ...pool, strip: printedStrip }),
+  fingerprint: poolSheetFingerprint({
+    ...pool,
+    ...(printedStrip == null ? {} : { strip: printedStrip }),
+    ...(announcedStart === undefined ? {} : { announcedStart }),
+  }),
 });
 
 /** Match du tableau tel que sa feuille l'imprime (sous-ensemble de `TableauMatch`) */
@@ -98,11 +125,18 @@ export interface TableauMatchSheetSource {
   arena?: number | null;
   /** Code du match affiché sur la feuille */
   code?: string | null;
+  /**
+   * Début annoncé du tour du match (ISO) par la dernière version publiée, imprimé en heure sur la
+   * feuille et en en-tête de l'arbre (docs/adr/0079 §9) ; absent ou null sans version : case blanche
+   */
+  announcedStart?: string | null;
 }
 
 /**
- * Empreinte d'une feuille de match du tableau : tireurs, piste, code, place. L'arbitre et l'heure
- * sont laissés en blanc sur la feuille (remplis à la main) : hors empreinte.
+ * Empreinte d'une feuille de match du tableau : tireurs, piste, code, place, heure annoncée du
+ * tour s'il y en a une (docs/adr/0064, docs/adr/0079 §9). L'arbitre est laissé en blanc sur la
+ * feuille (rempli à la main) : hors empreinte. Sans version publiée, l'heure reste en blanc et
+ * l'empreinte est celle d'avant le plan publié.
  */
 export function tableauMatchSheetFingerprint(m: TableauMatchSheetSource): string {
   return hashParts([
@@ -114,6 +148,7 @@ export function tableauMatchSheetFingerprint(m: TableauMatchSheetSource): string
     idOf(m.fencerB),
     m.arena ?? '',
     m.code ?? '',
+    ...announcedPart(m.announcedStart),
   ]);
 }
 
@@ -135,7 +170,9 @@ export interface TableauTreeMatchSource extends TableauMatchSheetSource {
 
 /**
  * Empreinte de l'arbre entier : tableau principal puis tableaux de classement, triés par
- * identifiant (ordre d'affichage indifférent), résultats compris.
+ * identifiant (ordre d'affichage indifférent), résultats compris. L'heure annoncée de chaque tour,
+ * imprimée en en-tête, y est comprise par le début annoncé de ses matchs (docs/adr/0064,
+ * docs/adr/0079 §9) : une republication qui la change signale l'arbre « à réimprimer ».
  */
 export function tableauTreeFingerprint(
   matches: ReadonlyArray<TableauTreeMatchSource>,

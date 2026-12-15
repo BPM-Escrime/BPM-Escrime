@@ -42,6 +42,14 @@ export function writeDomain(deps: McpWriteDeps): CommandContext {
     allowedRoots: deps.allowedRoots,
     emitChange: emitChangeVia(deps.notify),
     actor: { source: 'mcp', author: 'agent' },
+    // L'agent publie le plan aux mêmes conditions que l'écran : kiosque et arènes des serveurs
+    // actifs rediffusés (docs/adr/0079 §3, §9)
+    announced: {
+      changed: ids => {
+        for (const [id, { server }] of deps.remoteServers())
+          if (ids.includes(id)) server.announced.changed();
+      },
+    },
   };
 }
 

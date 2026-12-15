@@ -81,9 +81,12 @@ const PoolViewComponent: React.FC<PoolViewProps> = (props: PoolViewProps) => {
   const printStatus = useMemo(
     () =>
       printIndex
-        ? documentPrintStatus(poolSheetDocument(props.pool, props.stripQr?.strip), printIndex)
+        ? documentPrintStatus(
+            poolSheetDocument(props.pool, props.stripQr?.strip, props.announcedStart ?? null),
+            printIndex
+          )
         : null,
-    [printIndex, props.pool, props.stripQr?.strip]
+    [printIndex, props.pool, props.stripQr?.strip, props.announcedStart]
   );
   const {
     showPoolConfetti,

@@ -6,7 +6,12 @@ import { describe, it, expect, vi } from 'vitest';
 
 vi.mock('../mainWindowRef', () => ({ getSharedMainWindow: () => null }));
 
-import { arenaLeftHanded, arenaTimerSeconds } from './arenaBroadcast';
+import {
+  arenaLeftHanded,
+  arenaTimerSeconds,
+  broadcastArenaUpdate,
+  type ArenaBroadcastContext,
+} from './arenaBroadcast';
 import type { ArenaMatch } from '../../shared/types/remote';
 
 const match = (a: string, b: string) =>
@@ -35,5 +40,67 @@ describe('arenaTimerSeconds', () => {
     expect(arenaTimerSeconds({ id: 'plate-4-0' } as { poolId?: string }, 180, 540)).toBe(540);
     expect(arenaTimerSeconds({ poolId: 'p1' }, 180, 540)).toBe(180);
     expect(arenaTimerSeconds(null, 180, 540)).toBe(540);
+  });
+});
+
+describe('broadcastArenaUpdate : heure annoncée de la piste (docs/adr/0079 §9)', () => {
+  function setup(announced: unknown) {
+    const emitted: Array<{ room: string; event: string; payload: Record<string, unknown> }> = [];
+    const arena = { id: 'arena3', number: 3, currentMatch: null, status: 'idle' };
+    const forArena = vi.fn(() => announced);
+    const ctx = {
+      arenaEventBuffer: new Map(),
+      arenaMatchQueue: new Map(),
+      arenaPhotoSentForMatch: new Map(),
+      arenaRefereeSelected: new Map(),
+      arenaScreenThemes: new Map(),
+      arenaThemeOverrides: new Map(),
+      arenas: new Map([['arena3', arena]]),
+      EVENT_BUFFER_MAX: 50,
+      EVENT_BUFFER_TTL_MS: 60_000,
+      getArena: () => arena,
+      getSessionReferees: () => [],
+      announced: { forArena },
+      io: {
+        to: (room: string) => ({
+          emit: (event: string, payload: Record<string, unknown>) =>
+            emitted.push({ room, event, payload }),
+        }),
+      },
+      notifyKioskData: vi.fn(),
+      session: { competitionId: 'c1' },
+      sessionBlackCardEnabled: false,
+      sessionCardAnnounce: false,
+      sessionMatches: [],
+      sessionModernRules: false,
+      sessionPoolTimerSeconds: 180,
+      sessionRefereeFeatureEnabled: false,
+      sessionRestSeconds: 0,
+      sessionShowPhotos: false,
+      sessionTableTimerSeconds: 540,
+      sessionTheme: 'dark',
+      sessionWeapon: 'E',
+      sessionPoolMaxScore: 5,
+      sessionTableMaxScore: 15,
+      sessionCategory: null,
+      cyranoHook: undefined,
+    } as unknown as ArenaBroadcastContext;
+    return { ctx, emitted, arena, forArena };
+  }
+
+  it('le bloc annoncé de l’arène part dans chaque mise à jour, pour la tablette et l’écran public', () => {
+    const block = { kind: 'pool', index: 3, start: '2026-12-15T09:30:00.000Z' };
+    const { ctx, emitted, arena, forArena } = setup(block);
+    broadcastArenaUpdate(ctx, 'arena3', { arenaId: 'arena3', match: null, status: 'idle' });
+    expect(forArena).toHaveBeenCalledWith(arena);
+    expect(emitted).toHaveLength(1);
+    expect(emitted[0]).toMatchObject({ room: 'arena:arena3', event: 'arena:arena3:update' });
+    expect(emitted[0].payload.announced).toEqual(block);
+  });
+
+  it('sans version publiée : announced vaut null (rien à afficher)', () => {
+    const { ctx, emitted } = setup(null);
+    broadcastArenaUpdate(ctx, 'arena3', { arenaId: 'arena3', match: null, status: 'idle' });
+    expect(emitted[0].payload).toHaveProperty('announced', null);
   });
 });

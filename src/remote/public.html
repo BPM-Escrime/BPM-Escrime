@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title data-i18n="public.title">Vue Publique – BPM - Escrime</title>
-    <script src="/common.js"></script><script src="/js/icons.js"></script>
+    <script src="/common.js"></script><script src="/js/icons.js"></script><script src="/js/announced.js"></script>
     <script src="/js/timerFormat.js"></script><script src="/js/arenaDisplayUtils.js"></script>
     <script src="/js/priorityDraw.js"></script>
     <script src="/i18n.js"></script>
@@ -810,6 +810,9 @@
         </div>
       </div>
     </div>
+
+    <!-- Heure annoncée de la piste (#2702, docs/adr/0079 §9) : masquée sans version publiée -->
+    <div data-announced hidden></div>
 
     <div class="main-content" role="main">
       <!-- Écran d'attente -->

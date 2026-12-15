@@ -7,6 +7,7 @@
 import type express from 'express';
 import type { DatabaseManager } from '../../../database';
 import type { Arena, RemoteSession } from '../../../shared/types/remote';
+import type { AnnouncedSchedule } from '../../../shared/types/eventDay';
 import type { ScheduleMatchInput } from '../fencerSchedule';
 import type { DemoPlayer } from '../demoMode';
 
@@ -58,7 +59,11 @@ export interface RouteContext {
   readonly publicDisplay: { status(): { enabled: boolean; port?: number; error?: string } };
   checkArenaAuth(arenaId: string, cookieHeader: string | undefined): boolean;
   hasAnyValidToken(cookieHeader: string | undefined): boolean;
-  computePhaseEta(): PhaseEtaSummary;
+  /**
+   * Horaire annoncé de l'épreuve de la session (docs/adr/0079 §9) : dernière version publiée,
+   * lue par le port du moteur ; null sans session, en entraînement ou sans version
+   */
+  readonly announced: { schedule(): AnnouncedSchedule | null };
   /** Signale au kiosk que ses données ont changé (occupation du lobby, #1500) */
   notifyKioskData?(): void;
 }

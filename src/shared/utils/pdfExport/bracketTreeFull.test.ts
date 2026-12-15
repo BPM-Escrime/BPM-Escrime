@@ -55,3 +55,36 @@ describe('arbre entier (#2602)', () => {
     expect(() => generateFullBracketTreeHTML([{ title: 'x', matches: [] }], 'Arbre')).toThrow();
   });
 });
+
+// Heure annoncée de chaque tour en en-tête (docs/adr/0079 §9, docs/adr/0064)
+describe('arbre : heure annoncée de chaque tour en en-tête', () => {
+  const at = (h: number, m: number) => new Date(2026, 11, 15, h, m, 40).toISOString();
+  const withTimes = (ms: TableauMatchForPDF[], times: Record<number, string>) =>
+    ms.map(m => ({ ...m, announcedStart: times[m.round] ?? null }));
+  const generate = (ms: TableauMatchForPDF[]) =>
+    generateFullBracketTreeHTML([{ title: 'Tableau de 8', matches: ms }], 'Arbre');
+
+  it('nom du tour suivi de HH:MM locale, à la minute, sans « ≈ »', () => {
+    const html = generate(
+      withTimes(bracket(8, 'm'), { 8: at(10, 5), 4: at(11, 30), 2: at(12, 0) })
+    );
+    expect(html).toContain('Quarts de finale · 10:05');
+    expect(html).toContain('Demi-finales · 11:30');
+    expect(html).toContain('Finale · 12:00');
+    expect(html).not.toContain('≈');
+  });
+
+  it('sans version publiée : en-têtes sans heure, comme avant', () => {
+    const html = generate(bracket(8, 'm'));
+    expect(html).toContain('>Quarts de finale</text>');
+    expect(html).not.toContain(' · ');
+  });
+
+  it('grand tableau découpé en tuiles : même en-tête', () => {
+    const html = generateFullBracketTreeHTML(
+      [{ title: 'Tableau de 32', matches: withTimes(bracket(32, 'm'), { 32: at(9, 0) }) }],
+      'Arbre'
+    );
+    expect(html).toContain('Tableau de 32 · 09:00');
+  });
+});
