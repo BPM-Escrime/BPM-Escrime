@@ -1026,3 +1026,30 @@ describe('PoolPrepView — poules de niveau par rang (docs/adr/0080)', () => {
     ).toEqual(['byRanking']);
   });
 });
+
+describe('PoolPrepView — poules de niveau par rang : déplacement à la main (docs/adr/0080)', () => {
+  it('le DT déplace toujours un tireur d’une poule à l’autre', () => {
+    const p1 = [1, 2, 3].map(fencer);
+    const p2 = [4, 5, 6].map(fencer);
+    const onDraft = vi.fn();
+    render(
+      <TranslationProvider>
+        <PoolPrepView
+          fencers={[...p1, ...p2]}
+          initialPools={[pool(p1), { ...pool(p2), id: 'p2', number: 2 }]}
+          maxScore={5}
+          distribution="byRank"
+          onPoolsConfirm={vi.fn()}
+          onDraftChange={onDraft}
+        />
+      </TranslationProvider>
+    );
+    const cards = document.querySelectorAll('.pool-prep-card');
+    fireEvent.dragStart(cards[0].querySelectorAll('.pool-prep-fencer-row')[0]);
+    fireEvent.drop(cards[1]);
+    const last = onDraft.mock.calls[onDraft.mock.calls.length - 1][0] as { pools: Pool[] };
+    const second = last.pools.find(p => p.number === 2)!;
+    expect(second.fencers.map(f => f.id)).toContain('f1');
+    expect(last.pools.find(p => p.number === 1)!.fencers.map(f => f.id)).not.toContain('f1');
+  });
+});

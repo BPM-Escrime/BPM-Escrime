@@ -5,7 +5,12 @@
 import { describe, expect, it } from 'vitest';
 import { FencerStatus, Gender, Weapon, type Fencer } from '../../types';
 import { distributeFencersByRank } from './poolDistribution';
-import { DEFAULT_POOL_SEPARATION, drawPools, separationOfDistribution } from './poolDraw';
+import {
+  DEFAULT_POOL_SEPARATION,
+  drawPools,
+  planPoolMatches,
+  separationOfDistribution,
+} from './poolDraw';
 import { buildPools } from '../../utils/poolOrchestration';
 import type { FormulaV2, PoolRoundPhase, TableauPhase } from '../formula/formulaV2';
 import { phaseSettings } from '../formula/formulaV2';
@@ -55,6 +60,15 @@ describe('distributeFencersByRank (docs/adr/0080)', () => {
     expect(distributeFencersByRank(fencers(5), 1.5)).toEqual([]);
   });
 
+  it('ex aequo : ordre reçu gardé, même à la frontière de deux poules', () => {
+    // f4 et f3 ex aequo (rang 3), f4 reçu en premier : f4 reste en poule 1, f3 passe en poule 2
+    const tied = [1, 2, 4, 3, 5, 6].map(i => ({ ...fencer(i), ranking: i === 4 ? 3 : i }));
+    expect(ids(distributeFencersByRank(tied, 2))).toEqual([
+      ['f1', 'f2', 'f4'],
+      ['f3', 'f5', 'f6'],
+    ]);
+  });
+
   it('ordre reçu respecté (pas de tri par rang d’entrée)', () => {
     const order = [fencer(9), fencer(2), fencer(7), fencer(1), fencer(5), fencer(3)];
     expect(ids(distributeFencersByRank(order, 2))).toEqual([
@@ -91,6 +105,30 @@ describe('tirage « byRank » (docs/adr/0080)', () => {
       { key: 'byRanking' as const, enabled: true },
     ];
     expect(draw('byRank', club)).toEqual(draw('byRank'));
+  });
+
+  it('positions dans la poule et ordre des matchs : ceux du tirage habituel (planPoolMatches)', () => {
+    const separation = separationOfDistribution('byRank');
+    let n = 0;
+    const pools = drawPools(fencers(12), {
+      poolCount: 3,
+      poolMaxScore: 5,
+      separation,
+      distribution: 'byRank',
+      boutOrder: 'fie',
+      newId: () => `m-${++n}`,
+      now: () => new Date(0),
+      random: () => 0.5,
+    });
+    const blocks = distributeFencersByRank(fencers(12), 3);
+    pools.forEach((p, i) => {
+      const plan = planPoolMatches(blocks[i], { separation, boutOrder: 'fie' });
+      expect(p.fencers.map(f => f.id)).toEqual(plan.positions.map(f => f.id));
+      expect(p.matches.map(m => [m.fencerA!.id, m.fencerB!.id])).toEqual(
+        plan.bouts.map(([a, b]) => [plan.positions[a - 1].id, plan.positions[b - 1].id])
+      );
+      expect(p.matches).toHaveLength((blocks[i].length * (blocks[i].length - 1)) / 2);
+    });
   });
 
   it('separationOfDistribution : classement seul actif, en tête', () => {

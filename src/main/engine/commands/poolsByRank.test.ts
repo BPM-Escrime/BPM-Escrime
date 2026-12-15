@@ -25,6 +25,7 @@ import {
 } from '../../../shared/domain/formula/formulaV2';
 import { cumulativeRanking } from '../../../shared/domain/pools/roundSeeding';
 import { computeOverallRankingFor } from '../../../shared/utils/poolOrchestration';
+import type { TableauMatch } from '../../../shared/domain/tableau/tableauTypes';
 import type { CommandContext } from './context';
 import { invoke } from '../api/engine';
 import { CONTRACT_MCP_TOOLS } from '../api/mcpAdapter';
@@ -67,13 +68,14 @@ const pool = (id: string, patch: Partial<PoolRoundPhase> = {}): PoolRoundPhase =
   boutOrder: 'fie',
   ...patch,
 });
-const tableau = (id: string): TableauPhase => ({
+const tableau = (id: string, patch: Partial<TableauPhase> = {}): TableauPhase => ({
   kind: 'tableau',
   id,
   maxScore: 15,
   timerSeconds: 540,
   thirdPlace: false,
   allPlaces: false,
+  ...patch,
 });
 const formula = (...phases: FormulaV2['phases']): FormulaV2 => ({
   version: 2,
@@ -295,6 +297,89 @@ d('poules de niveau au 2ᵉ tour (docs/adr/0080)', () => {
     const strong = best(byNumber[0]);
     const strongLast = strong[strong.length - 1];
     expect(expected.get(weakWinner)!).toBeLessThan(expected.get(strongLast)!);
+  });
+});
+
+d('lecture au tirage, tableau arrêté, suite de l’épreuve (docs/adr/0080)', () => {
+  it('lu au tirage : un tour tiré ne bouge pas ; « Repréparer » applique le réglage', async () => {
+    const f = twoRounds();
+    const serp = formula(
+      f.phases[0],
+      { ...(f.phases[1] as PoolRoundPhase), distribution: undefined },
+      f.phases[2]
+    );
+    const comp = await closeFirstRound(serp);
+    await call('generatePools', { competitionId: comp.id });
+    const drawn = sessionPools(comp.id);
+    await call('updateCompetitionFormula', {
+      competitionId: comp.id,
+      operations: [{ op: 'setPhase', phase: 'pool-1', settings: { distribution: 'byRank' } }],
+    });
+    // Tour déjà tiré : poules inchangées
+    expect(sessionPools(comp.id)).toEqual(drawn);
+    // Nouveau tirage du tour (Repréparer) : poules de niveau
+    const res = await call('generatePools', { competitionId: comp.id, replace: true });
+    expect(placesByPool(res)).toEqual([range(1, 4), range(5, 7), range(8, 10)]);
+    expect(sessionPools(comp.id)).not.toEqual(drawn);
+  });
+
+  it('après un tableau arrêté : blocs pris sur le rang d’entrée au tableau (ADR-0037 Q5)', async () => {
+    const f = formula(
+      pool('t1', { sizeMin: 4, sizeMax: 4 }),
+      tableau('arr', { stopAt: 8 }),
+      pool('t2', { sizeMin: 4, sizeMax: 4, distribution: 'byRank' })
+    );
+    const comp = competition(f, 16);
+    await call('generatePools', { competitionId: comp.id });
+    await playPools(comp.id);
+    await call('generateTableau', { competitionId: comp.id });
+    const bracket = session(comp.id).tableauMatches as TableauMatch[];
+    const entry = new Map<string, number>();
+    for (const m of bracket.filter(x => x.round === 16)) {
+      if (m.fencerA) entry.set(m.fencerA.id, m.seedA!);
+      if (m.fencerB) entry.set(m.fencerB.id, m.seedB!);
+      // Le moins bien placé gagne : les restants ne suivent pas le classement des poules
+      const aWins = (m.seedA ?? 0) > (m.seedB ?? 0);
+      await call('recordScore', {
+        competitionId: comp.id,
+        matchId: m.id,
+        scoreA: aWins ? 15 : 10,
+        scoreB: aWins ? 10 : 15,
+      });
+    }
+    await call('closeTableauStage', { competitionId: comp.id });
+    const remaining = db
+      .getFencersByCompetition(comp.id)
+      .filter(x => x.status === FencerStatus.CHECKED_IN)
+      .map(x => x.id)
+      .sort((a, b) => entry.get(a)! - entry.get(b)!);
+    expect(remaining).toHaveLength(8);
+    const res = await call('generatePools', { competitionId: comp.id });
+    expect(res).toMatchObject({ round: 2, fencerCount: 8, poolCount: 2 });
+    expect(sessionPools(comp.id)).toEqual([
+      remaining.slice(0, 4).sort(),
+      remaining.slice(4).sort(),
+    ]);
+  });
+
+  it('qualification et tableau : calcul habituel après un tour par rang', async () => {
+    const comp = await closeFirstRound();
+    await call('generatePools', { competitionId: comp.id });
+    await playPools(comp.id);
+    const ranking = session(comp.id).overallRanking as PoolRanking[];
+    const drawn = new Set(sessionPools(comp.id).flat());
+    const rankOf = new Map(ranking.map(r => [r.fencer.id, r.rank] as const));
+    await call('generateTableau', { competitionId: comp.id });
+    const bracket = session(comp.id).tableauMatches as TableauMatch[];
+    const placed: Array<[string, number]> = [];
+    for (const m of bracket.filter(x => x.round === 16)) {
+      if (m.fencerA && m.seedA != null) placed.push([m.fencerA.id, m.seedA]);
+      if (m.fencerB && m.seedB != null) placed.push([m.fencerB.id, m.seedB]);
+    }
+    // Les 10 tireurs du tour, tous qualifiés (formule : tous), placés au rang du classement du
+    // tour (ex aequo au même rang)
+    expect(new Set(placed.map(([id]) => id))).toEqual(drawn);
+    for (const [id, seed] of placed) expect(seed).toBe(rankOf.get(id));
   });
 });
 
