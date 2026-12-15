@@ -42,6 +42,8 @@ function phaseNeedsExpert(p: FormulaPhaseV2): boolean {
     // Répartition par niveau ou par rang (docs/adr/0043, docs/adr/0081)
     p.distribution === 'byLevel' ||
     p.distribution === 'byRank' ||
+    // Abandon d'un tireur issu d'une phase antérieure classé dernier (docs/adr/0083)
+    p.abandonLast === true ||
     isWavesOrder(p.boutOrder) ||
     zonesScoring(p)
   );

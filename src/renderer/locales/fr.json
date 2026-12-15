@@ -4755,6 +4755,8 @@
     "distribution_by_rank": "Par rang (poules de niveau)",
     "entry_levels_hint": "Libellés séparés par des virgules, du plus faible au plus fort ; le dernier est le niveau le plus fort.",
     "distribution_hint": "Par niveau : les équipes de même niveau sont regroupées, du plus faible au plus fort, poule après poule. Par rang : les meilleurs du tour précédent ensemble en poule 1, puis les suivants, sans séparation par club (2ᵉ tour et suivants, ou dès le 1er tour d’une épreuve née d’une scission).",
+    "abandon_last": "Abandon d’un tireur issu d’une phase antérieure : classé dernier de la phase",
+    "abandon_last_hint": "Règlement FFE (épreuve nationale précédée d’une qualificative) : un tireur venu d’une phase précédente qui abandonne pendant ce tour est classé à la dernière place des tireurs de cette phase, devant les éliminés des phases d’avant. Forfait, médical à l’appel et exclusion ne sont pas concernés.",
     "ranking_filters": "Filtres du classement final",
     "ranking_filters_hint": "Critères proposés pour filtrer le classement final (écran, PDF, CSV) : un classement filtré est renuméroté depuis 1. Simple affichage : le classement publié reste le classement complet.",
     "team_match": "Règle de rencontre (équipes)",

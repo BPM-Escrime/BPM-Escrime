@@ -1,6 +1,6 @@
 # ADR-0083 — Abandon pendant un tour de poules d'un tireur issu d'une phase antérieure : classé dernier des tireurs de la phase (réglage `abandonLast`)
 
-- **Statut** : Proposée
+- **Statut** : Acceptée (validée par le mainteneur le 2026-12-15). Amende l'[ADR-0043](0043-rapieres-briques-generiques.md) (F4d) et l'[ADR-0048](0048-entrees-directes-tableau-preliminaire.md) (« Classement final »), amendements écrits avec le lot de code.
 - **Date** : 2026-12-15
 - **Tickets** : #2816, #1948 ; précise [ADR-0043](0043-rapieres-briques-generiques.md) (F4d, classement final générique), [ADR-0048](0048-entrees-directes-tableau-preliminaire.md) (classement final « par phase atteinte ») ; s'appuie sur [ADR-0002](0002-couches-et-dependances.md), [ADR-0016](0016-retrait-reintegration-tireur.md), [ADR-0036](0036-formule-v2-arbre-par-phase.md), [ADR-0037](0037-deroule-genere-par-la-formule.md) (Q5), [ADR-0041](0041-controles-structure-mode-expert.md), [ADR-0047](0047-modeles-federaux-selection.md), [ADR-0082](0082-entrees-par-numero-de-serie.md)
 
@@ -43,18 +43,22 @@
   : un tireur issu d'une phase antérieure qui abandonne pendant ce tour de poules est classé à
   la dernière place des tireurs de cette phase.
 - Absent ou `false` : classement inchangé (épreuves existantes, modèles non fédéraux).
-- Refusé (`invalid_settings`) sur la première phase de la formule, dans une branche de scission
-  et sur une épreuve par équipes : aucun tireur n'y vient d'une phase antérieure de la même
-  formule, ou le classement n'est pas celui de tireurs.
+- Refusé (`invalid_settings`, remarque `invalid_abandon_last`) sur un tour de poules sans
+  phase de combat avant lui dans sa liste de phases (premier tour de la formule, d'une branche
+  de scission ou d'une épreuve fille) : aucun tireur n'y vient d'une phase antérieure de cette
+  liste. Refusé en relais (`team_brick_unsupported`) : le classement n'est pas celui de
+  tireurs.
 
 **Tireurs concernés**
 
-- Issu d'une phase antérieure : tireur de la phase qui n'y entre pas par une entrée
-  `from: 'initial'` (ADR-0048, ADR-0082). Les entrées `from: <phase>` (les 32 directs de 19.2,
-  les X de 23.2) et les qualifiés de la phase précédente sont issus d'une phase antérieure ; les
-  entrées par numéro de série ou par places de l'ordre d'entrée ne le sont pas.
-- Abandon pendant le tour : statut courant `ABANDONED`, motif autre que DNS, tireur placé dans
-  une poule du tour de la phase et absent des résultats d'un tableau qui suit.
+- Issu d'une phase antérieure : tireur des poules du tour qui a joué une phase d'avant (tour de
+  poules ou tableau arrêté clos). Les entrées `from: <phase>` (les 32 directs de 19.2, les X de
+  23.2) et les qualifiés de la phase précédente le sont ; une entrée `from: 'initial'` (numéro
+  de série ou places de l'ordre d'entrée) ne l'est pas : elle ne joue aucune phase avant la
+  sienne (ADR-0048, ADR-0082).
+- Abandon pendant le tour : retrait pour abandon posé dans les poules du tour (statut
+  `ABANDONED` du tireur dans sa poule, écrit par `withdrawFencer` en poule seulement, pas au
+  tableau), statut courant toujours `ABANDONED`, motif autre que DNS.
 - Une réintégration (`reinstateFencer`, ADR-0016) rend le statut : le tireur n'est plus
   concerné, le classement se recalcule.
 
@@ -83,9 +87,9 @@
 
 **Formule, écran, MCP, modèles**
 
-- `validateFormulaSettings` valide le réglage ; l'éditeur de formule le propose sur la carte
-  d'une phase de poules précédée d'une autre phase (mode expert, comme les entrées directes,
-  ADR-0041). Le verrou S6 ne s'applique pas : le réglage ne touche que le classement final, qui
+- Les contrôles de formule (`formulaV2Issues`, `teamFormulaIssues`) valident le réglage ;
+  l'éditeur de formule le propose sur la carte d'une phase de poules précédée d'une phase de
+  combat (mode expert, comme les entrées directes, ADR-0041), pas en relais. Le verrou S6 ne s'applique pas : le réglage ne touche que le classement final, qui
   se recalcule.
 - `updateCompetitionFormula` et `getCompetitionFormula` le portent ; description du contrat et
   `docs/MCP.md` (`npm run docs:mcp`).

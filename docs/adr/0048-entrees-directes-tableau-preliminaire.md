@@ -1,6 +1,6 @@
 # ADR-0048 — Entrées directes à une phase de la formule, effectif cible, et tableau qui suit un tableau arrêté (tableau préliminaire, composition en blocs)
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-11-29) ; amendée le 2026-11-29 (ordre d'entrée de l'épreuve figé dans `entryOrder` ; validé par le mainteneur) ; amendée le 2026-11-29 (plages `initial` en places de l'ordre d'entrée, phrases alignées ; validé par le mainteneur) ; amendée le 2026-11-29 (`ties` d'une entrée `from: <phase>` à sa borne de fin, barrage, ADR-0049 ; validé par le mainteneur) ; amendée le 2026-12-11 (ordre d'entrée tiré par l'écran, transmis à `generatePools`, #2663 ; validé par le mainteneur le 2026-12-11) ; amendée le 2026-12-15 (tour de poules réparti par rang : blocs de rangs sur l'ordre d'entrée, [ADR-0081](0081-poules-de-niveau-par-rang.md) ; validé par le mainteneur) ; amendée le 2026-12-15 (entrée `initial` par numéro de série `serials` / `count`, entrée `from: <phase>` qui complète l'effectif `fill`, [ADR-0082](0082-entrees-par-numero-de-serie.md) ; validé par le mainteneur le 2026-12-15)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-11-29) ; amendée le 2026-11-29 (ordre d'entrée de l'épreuve figé dans `entryOrder` ; validé par le mainteneur) ; amendée le 2026-11-29 (plages `initial` en places de l'ordre d'entrée, phrases alignées ; validé par le mainteneur) ; amendée le 2026-11-29 (`ties` d'une entrée `from: <phase>` à sa borne de fin, barrage, ADR-0049 ; validé par le mainteneur) ; amendée le 2026-12-11 (ordre d'entrée tiré par l'écran, transmis à `generatePools`, #2663 ; validé par le mainteneur le 2026-12-11) ; amendée le 2026-12-15 (tour de poules réparti par rang : blocs de rangs sur l'ordre d'entrée, [ADR-0081](0081-poules-de-niveau-par-rang.md) ; validé par le mainteneur) ; amendée le 2026-12-15 (entrée `initial` par numéro de série `serials` / `count`, entrée `from: <phase>` qui complète l'effectif `fill`, [ADR-0082](0082-entrees-par-numero-de-serie.md) ; validé par le mainteneur le 2026-12-15) ; amendée le 2026-12-15 (classement final : abandon d'un tireur issu d'une phase antérieure sur un tour `abandonLast`, [ADR-0083](0083-abandon-tireur-issu-phase-anterieure.md) ; validé par le mainteneur le 2026-12-15)
 - **Date** : 2026-11-29
 - **Tickets** : #1948 (lot 3, étape G5), #2356, #2357 ; précise [ADR-0036](0036-formule-v2-arbre-par-phase.md) (phases), [ADR-0037](0037-deroule-genere-par-la-formule.md) (tableau arrêté, phase qui suit), [ADR-0041](0041-controles-structure-mode-expert.md) (S2, S3, S4), [ADR-0042](0042-moteur-formules-multi-tours.md) (tirage des tours suivants, un seul tableau), [ADR-0045](0045-tirage-du-tableau.md) (tirage) ; s'appuie sur [ADR-0002](0002-couches-et-dependances.md), [ADR-0007](0007-format-evenement.md), [ADR-0017](0017-projections-etat-epreuve.md), [ADR-0040](0040-ex-aequo-a-la-barre.md)
 
@@ -132,6 +132,10 @@
   directement à une phase et éliminé à cette phase est classé avec les éliminés de cette
   phase, selon son rang d'entrée dans la phase ; il passe devant les éliminés des phases
   d'avant.
+- Exception : un tireur entré par une entrée `from: <phase>` (il a joué cette phase) qui
+  abandonne pendant un tour de poules réglé `abandonLast` est classé à la dernière place des
+  tireurs de ce tour ([ADR-0083](0083-abandon-tireur-issu-phase-anterieure.md)). _(Ajouté le
+  2026-12-15, ADR-0083 ; validé par le mainteneur.)_
 
 **Contrôles de formule** (ADR-0041)
 

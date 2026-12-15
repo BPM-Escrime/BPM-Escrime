@@ -4755,6 +4755,8 @@
     "distribution_by_rank": "Per rànquing (poules de nivell)",
     "entry_levels_hint": "Etiquetes separades per comes, de la més feble a la més forta; l’última és el nivell més fort.",
     "distribution_hint": "Per nivell: els equips del mateix nivell s’agrupen, del més feble al més fort, poule rere poule. Per rànquing: els millors de la ronda anterior junts a la poule 1, després els següents, sense separació per club (2a ronda i següents, o des de la 1a ronda d’una competició nascuda d’una divisió).",
+    "abandon_last": "Abandó d’un tirador d’una fase anterior: classificat últim de la fase",
+    "abandon_last_hint": "Reglament FFE (prova nacional precedida d’una classificatòria): un tirador vingut d’una fase anterior que abandona durant aquesta ronda queda classificat últim dels tiradors d’aquesta fase, davant dels eliminats a les fases anteriors. La incompareixença, la baixa mèdica a la crida i l’exclusió no hi estan afectades.",
     "ranking_filters": "Filtres de la classificació final",
     "ranking_filters_hint": "Criteris per filtrar la classificació final (pantalla, PDF, CSV): una classificació filtrada es renumera des de 1. Només és una vista: la classificació publicada continua sent la completa.",
     "team_match": "Regla de l'encontre (equips)",

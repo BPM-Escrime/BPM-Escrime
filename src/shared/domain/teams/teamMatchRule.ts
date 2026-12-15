@@ -421,6 +421,8 @@ export function teamFormulaIssues(
       if (p.distribution === 'byLevel') brick(key, 'répartition par niveau refusée (serpentin)');
       // Poules de niveau par rang (docs/adr/0081) : refusées en relais
       if (p.distribution === 'byRank') brick(key, 'répartition par rang refusée (serpentin)');
+      // Abandon classé dernier (docs/adr/0083) : classement de tireurs, pas en relais
+      if (p.abandonLast) brick(key, 'abandon classé dernier refusé');
       // Barrage des ex aequo : pas en équipes (docs/adr/0049)
       if (p.qualification.ties === 'barrage') brick(key, 'barrage des ex aequo refusé');
       if (p.qualification.mode === 'pool_heads') brick(key, 'têtes de poule refusées');

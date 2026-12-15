@@ -806,3 +806,47 @@ describe('FormulaEditor : poules de niveau par rang (docs/adr/0081)', () => {
     expect(screen.queryByText(/premier tour/)).toBeNull();
   });
 });
+
+describe('FormulaEditor : abandon d’un tireur issu d’une phase antérieure (docs/adr/0083)', () => {
+  /** Deux tours de poules puis le tableau */
+  const Editor: React.FC = () => {
+    const [formula, setFormula] = useState<FormulaV2>(() => {
+      const f = formulaOf({
+        weapon: Weapon.EPEE,
+        category: Category.SENIOR,
+        settings: buildDefaultCompetitionSettings({
+          weapon: Weapon.EPEE,
+          category: Category.SENIOR,
+        }) as CompetitionSettings,
+      });
+      const first = f.phases[0];
+      return { ...f, phases: [first, { ...first, id: 'second' }, ...f.phases.slice(1)] };
+    });
+    last = formula;
+    return (
+      <FormulaEditor
+        weapon={Weapon.EPEE}
+        category={Category.SENIOR}
+        formula={formula}
+        onChange={setFormula}
+      />
+    );
+  };
+  const box = (key: string) =>
+    screen.queryByTestId(`${key}-abandon-last`) as HTMLInputElement | null;
+
+  it('case au 2ᵉ tour seulement (mode expert) ; cochée : réglage posé ; décochée : retiré', () => {
+    prefs.expert = true;
+    render(<Editor />);
+    fireEvent.click(screen.getByTestId('formula-step-pool-0'));
+    expect(box('pool-0')).toBeNull();
+    fireEvent.click(screen.getByTestId('formula-step-pool-1'));
+    expect(box('pool-1')!.checked).toBe(false);
+    fireEvent.click(box('pool-1')!);
+    expect(phaseSettings(last!, { kind: 'pool', round: 1 }).abandonLast).toBe(true);
+    expect(phaseSettings(last!, { kind: 'pool', round: 0 }).abandonLast).toBeUndefined();
+    expect(formulaNeedsExpert(last!)).toBe(true);
+    fireEvent.click(box('pool-1')!);
+    expect(phaseSettings(last!, { kind: 'pool', round: 1 }).abandonLast).toBeUndefined();
+  });
+});

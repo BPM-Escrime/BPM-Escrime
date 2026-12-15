@@ -4755,6 +4755,8 @@
     "distribution_by_rank": "Dre renk (poulloù live)",
     "entry_levels_hint": "Anvioù dispartiet gant virgulennoù, eus ar gwanañ d’ar c’hreñvañ ; an hini diwezhañ eo al live kreñvañ.",
     "distribution_hint": "Dre live : strollet eo ar skipailhoù eus an hevelep live, eus an hini gwanañ d’an hini kreñvañ, poull goude poull. Dre renk : ar re wellañ eus an dro gent asambles er poull 1, ha goude ar re all, hep dispartiañ ar c’hlubioù (2vet tro ha goude, pe adalek an 1añ tro en ur genstrivadeg ganet eus un dispartiadur).",
+    "abandon_last": "Dilez gant ur c'hlezeour eus ur prantad a-raok : renket diwezhañ er prantad",
+    "abandon_last_hint": "Reolennoù FFE (kenstrivadeg vroadel gant ur c'hevezadeg a-raok) : ur c'hlezeour o tont eus ur prantad a-raok hag a zilez e-pad an dro-mañ a vez renket diwezhañ e-touez klezeidi ar prantad-mañ, a-raok ar re lamet er prantadoù a-raok. N'eo ket tizhet ar forfed, an dilez yec'hed d'ar galv hag an ermaeziadenn.",
     "ranking_filters": "Siloù ar renkadur diwezhañ",
     "ranking_filters_hint": "Dibarzhioù evit silañ ar renkadur diwezhañ (skramm, PDF, CSV) : ur renkadur silet a vez niverennet adalek 1. Diskwel hepken : ar renkadur embannet a chom ar renkadur klok.",
     "team_match": "Reolenn an emgann (skipailhoù)",

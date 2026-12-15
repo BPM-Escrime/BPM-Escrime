@@ -605,6 +605,8 @@ describe('entrées directes et tableau préliminaire (docs/adr/0048)', () => {
       entries: [{ from: f.phases[0].id, ranks: { from: 1, to: 17 } }],
       qualification: { mode: 'fixed_count', count: 42 },
     });
+    // 19.1.1 ne prévoit pas l'abandon classé dernier (docs/adr/0083)
+    expect((f.phases[2] as { abandonLast?: boolean }).abandonLast).toBeUndefined();
     // 80 tireuses : 12 poules (228 matchs), 56 qualifiées ; tableau de 39 (56 − 17) jusqu'à
     // 32 (7 matchs) ; nationale de 49 en 7 poules de 7 (147), 42 au tableau de 64 (41)
     expect(phasesOf(t.id, 80)).toEqual({
@@ -625,9 +627,13 @@ describe('entrées directes et tableau préliminaire (docs/adr/0048)', () => {
       genders: [Gender.MALE],
     });
     expect(t.reference).toMatch(/19\.2\.1/);
+    // Abandon d'un tireur issu de la qualificative classé dernier de la nationale (docs/adr/0083)
+    expect(t.reference).toMatch(/ADR-0083/);
+    expect(t.reference).not.toMatch(/non géré/);
     const f = formulaOfTemplate(t);
     expect(f.phases[1]).toMatchObject({ stopAt: 64 });
     expect(f.phases[2]).toMatchObject({
+      abandonLast: true,
       target: 98,
       entries: [{ from: f.phases[0].id, ranks: { from: 1, to: 34 } }],
       qualification: { mode: 'fixed_count', count: 88 },

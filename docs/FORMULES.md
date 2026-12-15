@@ -20,6 +20,7 @@ Le même éditeur sert à la création de l'épreuve et plus tard, dans **Organi
   - [Tableau complet](#tableau-complet)
   - [Tableau arrêté à N](#tableau-arrêté-à-n)
   - [Entrées directes et effectif cible](#entrées-directes-et-effectif-cible)
+  - [Abandon d'un tireur issu d'une phase antérieure](#abandon-dun-tireur-issu-dune-phase-antérieure)
   - [Scission en compétitions filles](#scission-en-compétitions-filles)
   - [Tour en vagues](#tour-en-vagues)
   - [Têtes de poule](#têtes-de-poule)
@@ -370,8 +371,17 @@ Mode expert, sur la carte d'un tour de poules ou d'un tableau (pas sur la premi�
 - **Ordre d'entrée de la phase** : les entrées directes dans l'ordre de la liste, puis les qualifiés de la phase précédente. Chaque bloc garde son classement : le rang d'entrée, le classement de la phase désignée, ou pour les qualifiés l'ordre habituel (restants d'un tableau arrêté à leur rang d'entrée dans ce tableau). Un tour de poules répartit cet ordre en serpentin. Un tableau le place sur la grille et son placement s'y applique (par paires jusqu'au rang 16, par exemple). Le rang d'entrée des matchs et le classement des éliminés d'un même tour suivent cet ordre.
 - **Effectif cible** : l'effectif que la phase réunit (« tableau de 64 », « nationale de 96 »). Le nombre de qualifiés pris dans la phase précédente vaut l'effectif cible moins les entrées directes présentes : un forfait parmi les entrées laisse passer un qualifié de plus. La qualification de la phase précédente doit être « tous ». Avec une entrée qui complète l'effectif, c'est l'inverse : la phase précédente (tableau arrêté) donne son nombre fixe, et l'entrée « complète l'effectif » absorbe le forfait.
 - **Frise** : une flèche par entrée directe sous la phase ; le survol donne la source et la plage.
-- **Classement final** : par phase atteinte. Un tireur entré directement et éliminé à cette phase est classé avec les éliminés de cette phase, à son rang d'entrée dans la phase, devant les éliminés des phases d'avant.
+- **Classement final** : par phase atteinte. Un tireur entré directement et éliminé à cette phase est classé avec les éliminés de cette phase, à son rang d'entrée dans la phase, devant les éliminés des phases d'avant. Exception : l'abandon d'un tireur issu d'une phase antérieure, sur un tour qui le prévoit ([ci-dessous](#abandon-dun-tireur-issu-dune-phase-antérieure)).
 - Une fois la phase commencée, ses entrées directes et son effectif cible ne changent plus.
+
+### Abandon d'un tireur issu d'une phase antérieure
+
+Règlement FFE des épreuves nationales précédées d'une qualificative (fleuret 19.2.1, épée 19.2 et 23.2) : « un tireur issu de l'épreuve qualificative qui abandonnerait pendant le tour de poules sera classé à la dernière place du classement de l'épreuve nationale ». Les modèles FFE concernés cochent la case. Détail technique : [FORMULES_TECHNIQUE.md](FORMULES_TECHNIQUE.md#abandon-dun-tireur-issu-dune-phase-antérieure).
+
+- **Dans la formule** (mode expert), sur la carte d'un tour de poules précédé d'une autre phase : **Abandon d'un tireur issu d'une phase antérieure : classé dernier de la phase**. Pas sur le premier tour, pas en équipes.
+- **Qui est concerné** : un tireur qui a joué une phase d'avant (la qualificative, le tableau qui la suit) et qui abandonne pendant ce tour, après le début d'un de ses matchs. Un tireur entré par l'ordre d'entrée (numéros de série FIE ou FFE) n'est pas concerné. Le forfait, le médical à l'appel et l'exclusion non plus. Une réintégration annule l'effet.
+- **Où il est classé** : à la dernière place des tireurs de la phase (la nationale), derrière ses éliminés, ses forfaits et les abandons des entrées directes, et devant les éliminés des phases d'avant. S'ils sont plusieurs, dans l'ordre d'entrée du tour. Le classement du tour de poules et la qualification ne changent pas.
+- **Exports** : le classement final de l'écran, le PDF, le CSV, le `.fff`, le XML et la publication suivent la même règle. Le statut d'abandon ne change pas, seul le rang change.
 
 ### Scission en compétitions filles
 
