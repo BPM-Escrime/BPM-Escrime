@@ -40,7 +40,6 @@ type LifecycleOps =
   | 'setTeamArenaMatch'
   | 'clearTeamArenaMatch'
   | 'requestMatchSignature'
-  | 'acknowledgeDtCall'
   | 'pushPoolFencersToStrips'
   | 'pushPoolMatchesToStrips'
   | 'pushPoolsToStrips'
@@ -140,10 +139,6 @@ export const remoteHandlers: { [N in LifecycleOps]: RemoteHandler<N> } = {
     );
     if (!ok) throw new CommandError('strip_not_found', 'Piste introuvable');
   },
-  acknowledgeDtCall: (ctx, { competitionId, arenaId }) =>
-    refuseLogged('Error acknowledging DT call:', () =>
-      serverOf(ctx, competitionId).acknowledgeDTCall(arenaId)
-    ),
 
   // ── Synchro d'affichage : l'écran pousse son état aux tablettes ──
   pushPoolFencersToStrips: (ctx, { competitionId, pools }) =>

@@ -21,7 +21,7 @@ import type { ArenaMatch, ArenaTouchLists } from '../../shared/types/remote';
 import { MatchStatus } from '../../shared/types';
 import { winnerByScore } from '../../shared/domain/match/matchEndValidation';
 import { finishedSalves } from '../../shared/domain/arena/salves';
-import { notifyScreen, notifyTraining } from './remoteActivity';
+import { notifyScreen, notifyTraining, raiseStripDtCall } from './remoteActivity';
 
 type S = RemoteScoreServer;
 
@@ -167,17 +167,13 @@ function applyDeviceExclusion(
     refereeId: match.referee?.id ?? null,
     detail: 'black_card',
   });
-  notifyScreen({
-    kind: 'dt_call',
+  raiseStripDtCall(ctx.session?.competitionId, {
     arenaId,
     arenaNumber: ctx.arenas.get(arenaId)?.number ?? null,
     matchNumber: (match as { number?: number }).number ?? null,
-    competitionId: ctx.session?.competitionId ?? null,
-    timestamp: Date.now(),
     reason: 'black_card',
     // Rapport fédéral proposé depuis l'appel (#2190)
     fencerId: culprit.id,
-    fencerName: `${culprit.lastName ?? ''} ${culprit.firstName ?? ''}`.trim() || null,
   });
 }
 
@@ -199,18 +195,12 @@ export function proposeAbandonToDT(
     refereeId: match.referee?.id ?? null,
     detail: 'abandon',
   });
-  notifyScreen({
-    kind: 'dt_call',
+  raiseStripDtCall(ctx.session?.competitionId, {
     arenaId,
     arenaNumber: ctx.arenas.get(arenaId)?.number ?? null,
     matchNumber: (match as { number?: number }).number ?? null,
-    competitionId: ctx.session?.competitionId ?? null,
-    timestamp: Date.now(),
     reason: 'abandon',
     fencerId: abandoning?.id ?? null,
-    fencerName: abandoning
-      ? `${abandoning.lastName ?? ''} ${abandoning.firstName ?? ''}`.trim()
-      : null,
   });
 }
 

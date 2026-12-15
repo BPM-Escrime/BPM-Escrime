@@ -24,7 +24,7 @@ import {
   isAcceptableScore,
 } from '../../../shared/domain/match/matchEndValidation';
 import { isCyranoMasterOnline } from '../cyranoLock';
-import { notifyScreen } from '../remoteActivity';
+import { notifyScreen, raiseStripDtCall } from '../remoteActivity';
 
 /** État et opérations utilisés par les routes de matchs des arènes. */
 export interface MatchRouteContext extends PoolRouteContext {
@@ -592,35 +592,24 @@ export function registerMatchRoutes(ctx: MatchRouteContext): void {
               LogCategory.NETWORK,
               `[RemoteScoreServer] Carton noir : combattant ${culpritId} exclu`
             );
-            // Notifier le renderer pour mettre à jour le statut dans son store
-            const mainWin = getSharedMainWindow();
-            if (mainWin) {
-              // Carton noir → appel DT automatique (rapport fédéral)
-              const culprit = blackCarded === 'A' ? matchObj?.fencerA : matchObj?.fencerB;
-              const arena = Array.from(ctx.arenas.values()).find(
-                a => a.currentMatch?.id === matchId
-              );
-              recordRemoteEvent(ctx, {
-                type: 'dt_call',
-                arenaId: arena?.id ?? null,
-                matchId,
-                refereeId: arena?.currentMatch?.referee?.id ?? matchObj?.referee?.id ?? null,
-                detail: 'black_card',
-              });
-              notifyScreen({
-                kind: 'dt_call',
-                arenaId: arena?.id ?? `match-${matchId}`,
-                arenaNumber: arena?.number ?? null,
-                matchNumber: matchObj?.number ?? null,
-                competitionId: ctx.session?.competitionId ?? null,
-                timestamp: Date.now(),
-                reason: 'black_card',
-                fencerId: culprit?.id ?? null,
-                fencerName: culprit
-                  ? `${culprit.lastName ?? ''} ${culprit.firstName ?? ''}`.trim()
-                  : null,
-              });
-            }
+            // Carton noir → appel DT automatique (rapport fédéral), avec ou sans fenêtre
+            // principale : les postes clients le voient aussi (docs/adr/0059 §1)
+            const culprit = blackCarded === 'A' ? matchObj?.fencerA : matchObj?.fencerB;
+            const arena = Array.from(ctx.arenas.values()).find(a => a.currentMatch?.id === matchId);
+            recordRemoteEvent(ctx, {
+              type: 'dt_call',
+              arenaId: arena?.id ?? null,
+              matchId,
+              refereeId: arena?.currentMatch?.referee?.id ?? matchObj?.referee?.id ?? null,
+              detail: 'black_card',
+            });
+            raiseStripDtCall(ctx.session?.competitionId, {
+              arenaId: arena?.id ?? `match-${matchId}`,
+              arenaNumber: arena?.number ?? null,
+              matchNumber: matchObj?.number ?? null,
+              reason: 'black_card',
+              fencerId: culprit?.id ?? null,
+            });
           } catch (e) {
             logger.error(
               LogCategory.NETWORK,

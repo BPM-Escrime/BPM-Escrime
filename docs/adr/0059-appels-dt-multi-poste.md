@@ -2,10 +2,12 @@
 
 - **Statut** : Acceptée (validée par le mainteneur le 2026-12-15, après les réponses du
   2026-12-11) ; droits écrits en permissions du catalogue de l'[ADR-0054](0054-amendement-0029-rbac-granulaire.md),
-  acceptée depuis (§2 ci-dessous, réponse 1). Jusqu'au lot de code de #2534, le contrat et
-  l'écran restent tels que le décrit le Contexte (§5, transition). L'amendement de l'ADR-0029 (droits) s'écrit sur place avec
-  ce lot. _(Amendé le 2026-12-15 : remplace « Proposée (en attente de la validation du mainteneur
-  avant tout code) ».)_ Amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (mode serveur : exception `--server` au rôle `admin` ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui la livre)
+  acceptée depuis (§2 ci-dessous, réponse 1). Lot de code de #2534 livré : §1 à §3 en vigueur,
+  transition close (§5), ADR-0029 amendée sur place (§ « Droits »). _(Amendé le 2026-12-15 :
+  remplace « Proposée (en attente de la validation du mainteneur avant tout code) », puis, avec
+  le lot de #2534, « Jusqu'au lot de code de #2534, le contrat et l'écran restent tels que le
+  décrit le Contexte (§5, transition). L'amendement de l'ADR-0029 (droits) s'écrit sur place avec
+  ce lot. ».)_ Amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (mode serveur : exception `--server` au rôle `admin` ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui la livre)
 - **Date** : 2026-12-07
 - **Tickets** : #2534 ; liens #2456, #2526, #2533, #2535. Amende l'[ADR-0029](0029-multi-poste-roles-bail.md) (droits) et précise l'[ADR-0022](0022-fonctions-du-poste-contrat.md) (fonctions du poste)
 
@@ -93,6 +95,9 @@ Faits, à la date de l'ADR :
   `dt_call_cancelled`). Ce lot livre les §1 à §3 ensemble, retire le test de transition
   (`dtCallsTransition.test.ts`) et réécrit les cas `onRemoteActivity` de
   `DTCallNotification.test.tsx` sur `listDtCalls` / `onDtCalls`.
+- Transition close le 2026-12-15 par le lot de #2534 : `dtCallsTransition.test.ts` retiré,
+  `DTCallNotification.test.tsx` réécrit sur `listDtCalls` / `onDtCalls`. _(Ajouté le 2026-12-15,
+  #2534.)_
 
 ## Conséquences
 

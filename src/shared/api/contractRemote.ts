@@ -306,13 +306,6 @@ export const remoteOperations = {
     output: Nothing,
     permissions: ['remote:admin'],
   }),
-  acknowledgeDtCall: command({
-    description:
-      'Acquitte l’appel du DT (carton noir, abandon) affiché sur la tablette de la piste.',
-    input: z.object({ competitionId: CompetitionId, arenaId: ArenaId }),
-    output: Nothing,
-    permissions: ['remote:admin'],
-  }),
 
   // ── Synchro d'affichage : l'écran pousse son état aux tablettes (aucun fait écrit) ──
   pushPoolFencersToStrips: command({
@@ -580,7 +573,7 @@ export const remoteOperations = {
   // ── Avis du serveur distant ──
   onRemoteActivity: subscription({
     description:
-      'Avis du serveur distant à l’écran, union typée par `kind` : arène mise à jour, match fini sur une tablette, tireur exclu ou réintégré, pointage, arbitre changé, signatures de poule et de tableau, conflit d’adresse de score, appel du DT et son annulation, note du kiosque, logo chargé. Porte des identifiants et l’état d’affichage ; sur un changement de données, l’écran relit. Sans `competitionId` : toutes les épreuves.',
+      'Avis du serveur distant à l’écran, union typée par `kind` : arène mise à jour, match fini sur une tablette, tireur exclu ou réintégré, pointage, arbitre changé, signatures de poule et de tableau, conflit d’adresse de score, note du kiosque, logo chargé. Porte des identifiants et l’état d’affichage ; sur un changement de données, l’écran relit. Sans `competitionId` : toutes les épreuves.',
     input: z.object({ competitionId: CompetitionId.optional() }),
     output: z.custom<RemoteActivity>(),
     permissions: ['remote:admin'],

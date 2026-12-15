@@ -57,7 +57,6 @@ const MAPPING: Record<string, [method: string, args: (i: Input) => unknown[], ou
   ],
   clearTeamArenaMatch: ['clearTeamArenaMatch', i => [i.competitionId, i.arenaId]],
   requestMatchSignature: ['requestMatchSignature', i => [i.competitionId, i.arenaId, i.request]],
-  acknowledgeDtCall: ['acknowledgeDTCall', i => [i.competitionId, i.arenaId]],
   pushPoolFencersToStrips: ['updatePoolFencers', i => [i.competitionId, i.pools]],
   pushPoolMatchesToStrips: ['syncPoolMatches', i => [i.competitionId, i.pools]],
   pushPoolsToStrips: ['assignPools', i => [i.competitionId, i.pools]],

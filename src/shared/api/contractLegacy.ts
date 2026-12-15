@@ -22,7 +22,7 @@ export type LegacyRight =
   | 'remote:admin';
 
 export const LEGACY_RIGHTS: Readonly<Record<string, LegacyRight>> = {
-  acknowledgeDtCall: 'remote:admin',
+  acknowledgeDtCall: 'score:write',
   addAgentFolder: 'station:admin',
   addClubItem: 'club:write',
   addClubItemSeries: 'club:write',
@@ -384,6 +384,9 @@ export const LEGACY_RIGHTS: Readonly<Record<string, LegacyRight>> = {
   getAnnouncedSchedule: 'competition:read',
   getPublishedDayPlan: 'station:admin',
   listDayPlanVersions: 'station:admin',
+  // Appels du DT (docs/adr/0059 §2) : saisie de la piste
+  listDtCalls: 'score:write',
+  onDtCalls: 'score:write',
   pinDayPlanBlock: 'station:admin',
   publishDayPlan: 'station:admin',
   unpinDayPlanBlock: 'station:admin',

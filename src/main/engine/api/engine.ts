@@ -94,6 +94,7 @@ import {
   importArchiveFencers,
 } from '../commands/dataFiles';
 import { devicesControlHandlers, onStripControlChanged } from '../commands/devicesControl';
+import { dtCallHandlers, onDtCalls } from '../commands/dtCalls';
 import { competitionStats } from '../commands/competitionStats';
 import { resetPoolSignatures, signMatchSheet, signPoolSheet } from '../commands/signatures';
 import { recordMatchEvents, replaceSimulatedMatchEvents } from '../commands/simulation';
@@ -323,6 +324,9 @@ export const handlers: { [N in OperationName]: Handler<N> } = {
   ...remoteClientsHandlers,
   onRemoteActivity,
   onRemoteClients,
+  // Appels du DT (docs/adr/0059) : registre en mémoire, relayé aux postes clients ; sans journal
+  ...dtCallHandlers,
+  onDtCalls,
   // Serveur d'entraînement (docs/adr/0022) : pilotage et avis ; sans journal
   ...trainingHandlers,
   onTrainingActivity,

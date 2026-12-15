@@ -244,6 +244,10 @@ describe('droits du contrat (ADR-0054)', () => {
         'signMatchSheet',
         'recordMatchEvents',
         'replaceSimulatedMatchEvents',
+        // Appels du DT : saisie de la piste (docs/adr/0059 §2)
+        'listDtCalls',
+        'onDtCalls',
+        'acknowledgeDtCall',
       ].sort()
     );
   });

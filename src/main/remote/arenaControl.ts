@@ -17,7 +17,7 @@ import {
   isCyranoMasterOnline,
   isDeviceSocket,
 } from './cyranoLock';
-import { notifyScreen } from './remoteActivity';
+import { cancelStripDtCall, notifyScreen, raiseStripDtCall } from './remoteActivity';
 import { proposeAbandonToDT } from './matchFinish';
 import { toArenaReferee } from './types';
 import { assignMatchRefereeByCommand } from './scoreCommand';
@@ -305,30 +305,18 @@ export function handleArenaControl(
         refereeId: arena.currentMatch?.referee?.id ?? null,
         detail: motive,
       });
-      const mainWin = getSharedMainWindow();
-      if (mainWin) {
-        notifyScreen({
-          kind: 'dt_call',
-          arenaId: data.arenaId,
-          arenaNumber: arena.number,
-          matchNumber: null,
-          competitionId: ctx.session?.competitionId ?? null,
-          timestamp: Date.now(),
-        });
-      }
+      raiseStripDtCall(ctx.session?.competitionId, {
+        arenaId: data.arenaId,
+        arenaNumber: arena.number,
+        matchNumber: null,
+        reason: null,
+        fencerId: null,
+      });
       break;
     }
-    case 'dt_cancel': {
-      const mainWin = getSharedMainWindow();
-      if (mainWin) {
-        notifyScreen({
-          kind: 'dt_call_cancelled',
-          competitionId: ctx.session?.competitionId ?? null,
-          arenaId: data.arenaId,
-        });
-      }
+    case 'dt_cancel':
+      cancelStripDtCall(ctx.session?.competitionId, data.arenaId);
       break;
-    }
     case 'prev': {
       // Rappel du match précédent pour correction, fenêtre bornée (#1829). Le verdict (succès ou
       // motif du refus) revient à la tablette demandeuse, qui l'affiche (#2001)

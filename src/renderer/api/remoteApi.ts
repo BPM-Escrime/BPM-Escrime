@@ -223,8 +223,6 @@ export function createRemoteApi(client: BpmClient) {
       arenaId: string,
       request: MatchSignatureRequest
     ) => settle(() => c('requestMatchSignature', { competitionId, arenaId, request })),
-    acknowledgeDTCall: (competitionId: string, arenaId: string) =>
-      settle(() => c('acknowledgeDtCall', { competitionId, arenaId })),
 
     // ── Synchro d'affichage : l'écran pousse son état aux tablettes (aucun fait écrit) ──
     updatePoolFencers: (
