@@ -157,7 +157,7 @@ describe('comptes des postes clients (docs/adr/0029)', () => {
     expect(create).toHaveBeenCalledWith(
       expect.objectContaining({ login: 'assistant-1', role: 'assistant', competitionIds: [] })
     );
-    expect(screen.getByText('Toutes les épreuves')).toBeInTheDocument();
+    expect(screen.getByText(/Assistant · Toutes les épreuves/)).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText('Supprimer le compte'));
     await screen.findByText('Aucun compte : poste seul');
     expect(remove).toHaveBeenCalledWith(expect.objectContaining({ accountId: 'a1' }));
@@ -189,7 +189,7 @@ describe('comptes des postes clients (docs/adr/0029)', () => {
       },
     ];
     renderPanel();
-    expect(await screen.findByText('Épreuves désignées : 2')).toBeInTheDocument();
+    expect(await screen.findByText(/Assistant · Épreuves désignées : 2/)).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText('Changer le mot de passe'));
     fireEvent.change(screen.getByLabelText('Nouveau mot de passe · 8 car. min.'), {
       target: { value: 'nouveau-mot-de-passe' },

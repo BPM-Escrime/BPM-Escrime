@@ -53,7 +53,10 @@ const BUDGETS = {
   // Relevé de 10.55 à 10.65 MiB (15 déc. 2026, accord du mainteneur) : poules de niveau au
   // 2ᵉ tour #2798, ADR-0081 (option de l'éditeur, préparation, 10 langues ; total ≈ 10.55 MiB,
   // au-dessus du budget de quelques Ko).
-  total: 10.65 * MiB,
+  // Relevé de 10.65 à 10.75 MiB (15 déc. 2026, accord du mainteneur) : écran « Comptes » RBAC
+  // lot 5 #2526, ADR-0054 (éditeur de rôles, matrice, journal, sélecteur de portée, 10 langues ;
+  // total ≈ 10.66 MiB).
+  total: 10.75 * MiB,
 };
 
 function walkJsFiles(dir) {

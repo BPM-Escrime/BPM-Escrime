@@ -23,8 +23,11 @@ import {
   rolePermissions,
 } from '../../../shared/domain/stations/accountsV2';
 import type { Scope } from '../../../shared/domain/stations/permissions';
-import type { StationAccountView } from '../../../shared/domain/stations/accounts';
-import type { EffectiveAccount } from '../../../shared/domain/stations/roles';
+import { CREATABLE_ROLES, type StationAccountView } from '../../../shared/domain/stations/accounts';
+import {
+  SYSTEM_ROLE_PERMISSIONS,
+  type EffectiveAccount,
+} from '../../../shared/domain/stations/roles';
 
 type Ops = typeof stationAccountOperations;
 type Handler<N extends keyof Ops> = (
@@ -211,7 +214,13 @@ const deleteStationAccount: Handler<'deleteStationAccount'> = (ctx, { accountId 
   return audited(ctx, 'deleteStationAccount', `account:${accountId}`, { deleted: true as const });
 };
 
-const listRoles: Handler<'listRoles'> = ctx => ({ roles: accountsOf(ctx).roles() });
+const listRoles: Handler<'listRoles'> = ctx => ({
+  roles: accountsOf(ctx).roles(),
+  systemRoles: CREATABLE_ROLES.map(id => ({
+    id,
+    permissions: [...SYSTEM_ROLE_PERMISSIONS[id]],
+  })),
+});
 
 const createRole: Handler<'createRole'> = (ctx, input) => {
   const manager = managerOf(ctx);
