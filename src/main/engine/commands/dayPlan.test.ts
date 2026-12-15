@@ -471,6 +471,56 @@ d('plan publié (docs/adr/0079)', () => {
     expect(db.dayPlans.listPins(day.id)).toEqual([]);
   });
 
+  it('horaire annoncé d’une épreuve (ADR-0079 §3, §9) : null sans version, puis blocs et heures de la dernière version, sans auteur', async () => {
+    const { day, comp, pool1 } = setup();
+    // Épreuve d'une autre journée : ses blocs n'apparaissent pas
+    const other = db.eventDays.createDay({ name: 'Dimanche', date: '2026-12-13', stripCount: 2 });
+    addCompetition(other.id);
+    expect(await invoke(ctx, 'getAnnouncedSchedule', { competitionId: comp.id })).toBeNull();
+    ctx = { ...ctx, actor: { author: 'Compte DT' } as never };
+    await publish(day.id, 0);
+    const plan = db.dayPlans.getVersion(day.id)!;
+    const schedule = await invoke(ctx, 'getAnnouncedSchedule', { competitionId: comp.id });
+    expect(schedule).toMatchObject({
+      competitionId: comp.id,
+      version: 1,
+      publishedAt: plan.publishedAt,
+    });
+    const announced = plan.blocks.find(b => b.id === pool1)!;
+    expect(schedule!.blocks.find(b => b.id === pool1)).toEqual({
+      id: pool1,
+      kind: 'pool',
+      index: 1,
+      strips: announced.strips,
+      start: announced.start,
+      end: announced.end,
+    });
+    expect(schedule!.blocks.every(b => b.id.startsWith(`${comp.id}:`))).toBe(true);
+    const { competitionId: _c, ...event } = plan.events.find(e => e.competitionId === comp.id)!;
+    expect(schedule!.event).toEqual(event);
+    // Ni auteur ni nom (servi au réseau)
+    expect(JSON.stringify(schedule)).not.toMatch(/publishedBy|Compte DT|NOM\d/);
+    // Le brouillon bouge, l'horaire annoncé non (heure annoncée seulement)
+    vi.setSystemTime(H9 + 90 * MIN);
+    expect(await invoke(ctx, 'getAnnouncedSchedule', { competitionId: comp.id })).toEqual(schedule);
+    // Épreuve hors journée : null ; épreuve inconnue : competition_not_found
+    db.eventDays.setCompetitionDay(comp.id, null as never);
+    expect(await invoke(ctx, 'getAnnouncedSchedule', { competitionId: comp.id })).toBeNull();
+    await expect(
+      invoke(ctx, 'getAnnouncedSchedule', { competitionId: 'nope' })
+    ).rejects.toMatchObject({ code: 'competition_not_found' });
+  });
+
+  it('horaire annoncé : lecture de l’épreuve (competition:read), servie au poste client et aux comptes', () => {
+    expect((contract.getAnnouncedSchedule as { permission?: string }).permission).toBe(
+      'competition:read'
+    );
+    const assistant = { id: 'x', role: 'assistant', competitionIds: ['c1'] } as const;
+    expect(
+      wsAccountRefusal('getAnnouncedSchedule', { competitionId: 'c1' }, assistant as never, 's1')
+    ).toBeNull();
+  });
+
   it('journée inconnue : event_day_not_found', async () => {
     await expect(publish('nope', 0)).rejects.toMatchObject({ code: 'event_day_not_found' });
     await expect(invoke(ctx, 'getPublishedDayPlan', { dayId: 'nope' })).rejects.toMatchObject({

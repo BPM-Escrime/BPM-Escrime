@@ -46,6 +46,7 @@ import type {
   DayStripStatus,
   DaySyncResult,
   DayUnavailability,
+  AnnouncedSchedule,
   DayPlanMove,
   DayPlanPin,
   DayPlanVersionInfo,
@@ -825,6 +826,14 @@ export const stationOperations = {
     output: z.custom<{ version: number; publishedAt: string; moves: DayPlanMove[] }>(),
     permission: 'station:admin',
     mcp: { name: 'publish_day_plan', title: 'Publier le plan de la journée' },
+  }),
+  getAnnouncedSchedule: query({
+    description:
+      'Horaire annoncé d’une épreuve par la dernière version publiée du plan de sa journée (docs/adr/0079 §3, §9) : version et instant de publication ; par bloc (poule, tour de tableau) : pistes, début et fin annoncés ; épreuve : début, fin des poules, début du tableau, finale, fin. Ni auteur ni nom. null sans version publiée ou hors journée. Lisible au poste client et aux comptes : c’est l’heure imprimée sur les feuilles et montrée sur le réseau.',
+    input: z.object({ competitionId: CompetitionId }),
+    output: z.custom<AnnouncedSchedule | null>(),
+    permission: 'competition:read',
+    mcp: { name: 'get_announced_schedule', title: 'Horaire annoncé d’une épreuve' },
   }),
   listRefereeAbsences: query({
     description:

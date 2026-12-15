@@ -5,7 +5,10 @@
   l'[ADR-0067](0067-onglet-salle-etat-temporel-journee.md) §2, §4 et §6 et de
   l'[ADR-0069](0069-vue-plan-salle-journee.md) §2 (§8), écrits sur place avec le code du lot 1 ;
   précisions de l'ADR-0069 §1 et de l'[ADR-0070](0070-heure-prevue-par-match.md) §2 validées le
-  2026-12-15 après le contrôle ADR (§8)
+  2026-12-15 après le contrôle ADR (§8).
+  _(Amendé le 2026-12-15, validé par le mainteneur avant le code du lot 2 : requête
+  `getAnnouncedSchedule`, §3 ; réseau et feuilles imprimées, §9, avec l'amendement de
+  l'[ADR-0064](0064-suivi-des-impressions.md) ; Conséquences.)_
 - **Date** : 2026-12-14
 - **Tickets** : #2702 ; s'appuie sur l'ADR-0067 (onglet Salle, planificateur recalé),
   l'[ADR-0068](0068-indisponibilites-datees-journee.md) (données de la journée sans journal),
@@ -79,14 +82,22 @@ opérations de la journée, sans journal propre ([ADR-0022](0022-fonctions-du-po
 | `pinDayPlanBlock({ dayId, blockId, strips, start })`       | commande | déplace un bloc du brouillon (§4)                    |
 | `unpinDayPlanBlock({ dayId, blockId })`                    | commande | rend le bloc au planificateur                        |
 | `publishDayPlan({ dayId, expectedVersion, confirmMoves })` | commande | publie la version suivante (§5)                      |
+| `getAnnouncedSchedule({ competitionId })`                  | requête  | horaire annoncé d'une épreuve (§9)                   |
 
 - Refus ([ADR-0009](0009-codes-erreur.md)) : `event_day_not_found` ; `invalid_input` (bloc
   inconnu, pistes hors de la salle ou en nombre différent de celles du bloc) ;
   `day_plan_block_started` (`conflict`, bloc commencé) ; `day_plan_stale` (`conflict`, une autre
   version a été publiée) ; `day_plan_moves_unconfirmed` (`rule`, convocations déplacées sans
   `confirmMoves`, avec leur liste).
-- Outils MCP pour les cinq opérations : `get_published_day_plan`, `list_day_plan_versions` en
-  lecture ; `pin_day_plan_block`, `unpin_day_plan_block`, `publish_day_plan` en écriture, sur
+- `getAnnouncedSchedule` est servie avec la permission `competition:read`, au poste client, aux
+  comptes et à la Vue DT, et non `station:admin` : le poste qui imprime calcule l'empreinte de la
+  feuille (§9), et une même feuille doit avoir la même empreinte sur le serveur et sur un poste
+  client. Sortie : version (numéro, instant) ; blocs de l'épreuve (nature, numéro, pistes, début,
+  fin) ; épreuve (début, fin des poules, début du tableau, finale, fin) ; ni auteur ni nom ; null
+  sans version ou hors journée. _(Amendé le 2026-12-15, lot 2 : ligne ajoutée au tableau et
+  paragraphe ajouté.)_
+- Outils MCP pour les six opérations : `get_published_day_plan`, `list_day_plan_versions`,
+  `get_announced_schedule` en lecture ; `pin_day_plan_block`, `unpin_day_plan_block`, `publish_day_plan` en écriture, sur
   autorisation (`--mcp-write`), comme l'ADR-0068 §3. L'agent planifie aux mêmes conditions que
   l'écran. Liste tenue par `wsLocalRefusal.test.ts`.
 
@@ -174,13 +185,32 @@ la prouve par le code et les tests ([ADR-0001](0001-processus-adr.md)).
   « Pas d'écriture, pas de journal, pas de migration » précisé de même (`getMatchSchedule` lit
   les épingles) ; ADR-0069 §1 : l'exemple d'alerte prend « ≈ » (heures du brouillon, §7).
 
-### 9. Réseau, au lot 2 (réponse 10)
+### 9. Réseau et feuilles imprimées, au lot 2 (réponse 10)
 
-- Écrans publics, kiosque, page du tireur, tablettes d'arbitre et convocations imprimées montrent
-  l'**heure annoncée** de la dernière version : poules et leurs pistes, tours, finale ; pour un
-  tireur, sa poule. Jamais l'heure estimée ni l'heure prévue (ADR-0070 §3 inchangé). Sans
-  version, rien.
-- Le serveur distant lit la version par un port du moteur, sans rien calculer (`publicDto`).
+_(Amendé le 2026-12-15, validé par le mainteneur avant le code du lot 2 : remplace « Écrans
+publics, kiosque, page du tireur, tablettes d'arbitre et convocations imprimées montrent
+l'**heure annoncée** de la dernière version : poules et leurs pistes, tours, finale ; pour un
+tireur, sa poule. Jamais l'heure estimée ni l'heure prévue (ADR-0070 §3 inchangé). Sans version,
+rien. » et « Le serveur distant lit la version par un port du moteur, sans rien calculer
+(`publicDto`). »)_
+
+- Le réseau montre l'**heure annoncée** de la dernière version, jamais l'heure estimée ni
+  l'heure prévue (ADR-0070 §3 inchangé) :
+  - kiosque : horaire annoncé de l'épreuve (poules : numéro, pistes, heure ; tours ; finale ;
+    fin) ;
+  - page du tireur : sa poule (numéro, pistes, heure annoncée) ;
+  - écran public d'arène et tablette d'arbitre : bloc en cours ou suivant de la piste
+    (« Poule 3 · annoncée 10:30 »).
+- La « Fin estimée » (#1077) quitte le réseau : kiosque et tableau de bord. `/api/public/eta`
+  et `eta:update` sont supprimés ; l'outil MCP garde sa lecture locale.
+- À chaque publication, le serveur distant rediffuse (`kiosk:data`, arènes).
+- Le serveur distant lit l'horaire comme `getAnnouncedSchedule` (§3), par un port du moteur,
+  sans rien calculer (`publicDto`).
+- Pas de convocation imprimée à part : la feuille de poule (date et heure), la feuille de match
+  du tableau (heure du tour) et l'arbre (heure de chaque tour) portent l'heure annoncée, dans
+  l'empreinte ([ADR-0064](0064-suivi-des-impressions.md), amendée) : une republication qui change
+  l'heure d'une feuille imprimée la signale « à réimprimer ».
+- Sans version : aucune heure, ni sur le réseau ni sur les feuilles (case blanche).
 
 ## Conséquences
 
@@ -189,7 +219,9 @@ la prouve par le code et les tests ([ADR-0001](0001-processus-adr.md)).
 - Domaine : `PlannerInput.pinned`, `pin_shifted` ; `shared/domain/dayPlan` (retard, convocations
   déplacées, version suivante), heure injectée.
 - Lot 1 : stockage, contrat, déplacement, publication et pistes appliquées, onglet Salle. Lot 2 :
-  réseau et convocations imprimées. Hors version : convocation nominative des arbitres (#2427),
+  requête `getAnnouncedSchedule`, réseau, fin estimée retirée du réseau, heure annoncée sur les
+  feuilles imprimées et dans leur empreinte (ADR-0064 amendée). _(Amendé le 2026-12-15 : remplace
+  « Lot 2 : réseau et convocations imprimées. »)_ Hors version : convocation nominative des arbitres (#2427),
   envoi par courriel.
 - Tests : `dayPlanner.test.ts`, `dayPlan.test.ts` (domaine et moteur : version périmée,
   confirmation, bloc commencé, pistes appliquées), migration, `contractNaming.test.ts`,

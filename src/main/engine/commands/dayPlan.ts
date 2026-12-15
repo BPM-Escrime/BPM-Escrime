@@ -6,6 +6,7 @@
  */
 import type { DatabaseManager } from '../../../database';
 import type {
+  AnnouncedSchedule,
   DayPlanPin,
   DayPlanVersionInfo,
   PublishedDayPlan,
@@ -18,6 +19,7 @@ import {
   publishedEvents,
   startedAtOf,
 } from '../../../shared/domain/dayPlan/dayPlan';
+import { announcedScheduleOf } from '../../../shared/domain/dayPlan/announcedSchedule';
 import {
   blockMatchIdsOf,
   type ScheduleMatches,
@@ -37,7 +39,8 @@ type Ops =
   | 'listDayPlanVersions'
   | 'pinDayPlanBlock'
   | 'unpinDayPlanBlock'
-  | 'publishDayPlan';
+  | 'publishDayPlan'
+  | 'getAnnouncedSchedule';
 
 function dayOrThrow(db: DatabaseManager, dayId: string) {
   const day = db.eventDays.getDay(dayId);
@@ -113,7 +116,27 @@ function realStarts(
   return out;
 }
 
+/**
+ * Horaire annoncé d'une épreuve (ADR-0079 §3, §9) : dernière version publiée de sa journée,
+ * sans auteur ni nom ; null sans version ou hors journée. Port du moteur lu aussi par le serveur
+ * distant (§9), qui ne calcule rien.
+ */
+export function readAnnouncedSchedule(
+  db: Pick<DatabaseManager, 'eventDays' | 'dayPlans'>,
+  competitionId: string
+): AnnouncedSchedule | null {
+  const dayId = db.eventDays.getCompetitionDayId(competitionId);
+  if (!dayId) return null;
+  return announcedScheduleOf(db.dayPlans.getVersion(dayId), competitionId);
+}
+
 export const dayPlanHandlers: { [N in Ops]: StationHandler<N> } = {
+  getAnnouncedSchedule: (ctx, { competitionId }) => {
+    if (!ctx.db.getCompetition(competitionId))
+      throw new CommandError('competition_not_found', 'Épreuve introuvable');
+    return readAnnouncedSchedule(ctx.db, competitionId);
+  },
+
   getPublishedDayPlan: (ctx, { dayId, version }) => {
     dayOrThrow(ctx.db, dayId);
     return ctx.db.dayPlans.getVersion(dayId, version);
