@@ -5202,7 +5202,7 @@
     "audit_lease_required": "需要租約",
     "audit_changed": "變更",
     "accounts_scope": "帳戶範圍",
-    "accounts_scope_arena": "裁判的劍道（數字以逗號分隔；留空：全部）",
+    "accounts_scope_arena": "裁判的劍道編號（必填）",
     "accounts_scope_competitions": "比賽（以逗號分隔的識別碼；留空：全部）",
     "roles_edit": "編輯角色權限",
     "roles_save": "儲存角色",

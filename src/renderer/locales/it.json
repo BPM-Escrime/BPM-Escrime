@@ -5202,7 +5202,7 @@
     "audit_lease_required": "lease richiesto",
     "audit_changed": "modifica",
     "accounts_scope": "Ambito dell'account",
-    "accounts_scope_arena": "Pedana dell'arbitro (numeri separati da virgole; vuoto: tutte)",
+    "accounts_scope_arena": "Numero della pedana dell'arbitro (obbligatorio)",
     "accounts_scope_competitions": "Gare (identificativi separati da virgole; vuoto: tutte)",
     "roles_edit": "Modifica permessi del ruolo",
     "roles_save": "Salva ruolo",

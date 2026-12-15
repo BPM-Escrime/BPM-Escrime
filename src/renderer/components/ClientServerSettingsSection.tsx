@@ -373,7 +373,9 @@ export const StationAccountsSettings: React.FC = () => {
         />
         <Button
           type="button"
-          disabled={!login || !password || (roleChoice === 'referee' && !scopeText.trim())}
+          disabled={
+            !login || !password || (roleChoice === 'referee' && !/^\d+$/.test(scopeText.trim()))
+          }
           onClick={() => void create()}
         >
           {t('clientServer.accounts_add')}

@@ -5202,7 +5202,7 @@
     "audit_lease_required": "concesión requerida",
     "audit_changed": "cambio",
     "accounts_scope": "Alcance de la cuenta",
-    "accounts_scope_arena": "Pista del árbitro (números separados por comas; vacío: todas)",
+    "accounts_scope_arena": "Número de la pista del árbitro (obligatorio)",
     "accounts_scope_competitions": "Competiciones (identificadores separados por comas; vacío: todas)",
     "roles_edit": "Editar permisos del rol",
     "roles_save": "Guardar rol",

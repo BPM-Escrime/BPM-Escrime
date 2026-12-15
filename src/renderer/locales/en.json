@@ -5202,7 +5202,7 @@
     "audit_lease_required": "lease required",
     "audit_changed": "change",
     "accounts_scope": "Account scope",
-    "accounts_scope_arena": "Referee's strip (comma-separated numbers; empty: all)",
+    "accounts_scope_arena": "Referee's arena number (required)",
     "accounts_scope_competitions": "Competitions (comma-separated IDs; empty: all)",
     "roles_edit": "Edit role permissions",
     "roles_save": "Save role",

@@ -5202,7 +5202,7 @@
     "audit_lease_required": "Lease erforderlich",
     "audit_changed": "Änderung",
     "accounts_scope": "Geltungsbereich des Kontos",
-    "accounts_scope_arena": "Bahn des Kampfrichters (Nummern durch Kommas getrennt; leer: alle)",
+    "accounts_scope_arena": "Bahnnummer des Kampfrichters (erforderlich)",
     "accounts_scope_competitions": "Wettbewerbe (IDs durch Kommas getrennt; leer: alle)",
     "roles_edit": "Berechtigungen der Rolle bearbeiten",
     "roles_save": "Rolle speichern",

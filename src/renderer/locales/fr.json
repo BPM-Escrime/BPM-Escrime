@@ -5202,7 +5202,7 @@
     "audit_lease_required": "bail requis",
     "audit_changed": "changement",
     "accounts_scope": "Portée du compte",
-    "accounts_scope_arena": "Piste de l'arbitre (numéros séparés par des virgules ; vide : toutes)",
+    "accounts_scope_arena": "Numéro de l'arène de l'arbitre (obligatoire)",
     "accounts_scope_competitions": "Épreuves (identifiants séparés par des virgules ; vide : toutes)",
     "roles_edit": "Modifier les permissions du rôle",
     "roles_save": "Enregistrer le rôle",

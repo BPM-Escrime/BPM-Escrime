@@ -5202,7 +5202,7 @@
     "audit_lease_required": "concessió requerida",
     "audit_changed": "canvi",
     "accounts_scope": "Abast del compte",
-    "accounts_scope_arena": "Pista de l'àrbitre (números separats per comes; buit: totes)",
+    "accounts_scope_arena": "Número de la pista de l'àrbitre (obligatori)",
     "accounts_scope_competitions": "Competicions (identificadors separats per comes; buit: totes)",
     "roles_edit": "Modifica els permisos del rol",
     "roles_save": "Desa el rol",

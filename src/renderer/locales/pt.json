@@ -5202,7 +5202,7 @@
     "audit_lease_required": "concessão necessária",
     "audit_changed": "alteração",
     "accounts_scope": "Âmbito da conta",
-    "accounts_scope_arena": "Pista do árbitro (números separados por vírgulas; vazio: todas)",
+    "accounts_scope_arena": "Número da pista do árbitro (obrigatório)",
     "accounts_scope_competitions": "Competições (identificadores separados por vírgulas; vazio: todas)",
     "roles_edit": "Editar permissões da função",
     "roles_save": "Guardar função",
