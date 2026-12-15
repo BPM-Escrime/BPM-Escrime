@@ -51,6 +51,7 @@ import { PlatformProvider, usePlatform } from './platform/PlatformContext';
 import { ConfirmProvider, useConfirm } from './components/ConfirmDialog';
 import { TranslationProvider, useTranslation } from './contexts/TranslationContext';
 import { WikiHelpProvider, type WikiTarget } from './contexts/WikiHelpContext';
+import { DtCallsProvider } from './contexts/DtCallsContext';
 import { executeSlashCommand, SHOW_SHORTCUTS_EVENT } from './services/slashCommands';
 import { saveActiveSection } from './components/settingsModal.helpers';
 import { ErrorBoundary, CompetitionErrorBoundary } from './components/ErrorBoundary';
@@ -316,13 +317,13 @@ const AppContent: React.FC<AppContentProps> = ({ detachedId }) => {
     [setActiveClubId, openClub]
   );
 
-  return (
+  const content = (
     <WikiHelpProvider value={openWikiAt}>
       <Suspense fallback={null}>
         <UpdateNotification />
       </Suspense>
       <Suspense fallback={null}>
-        <DTCallNotification competitionIds={dtCallIds} />
+        <DTCallNotification />
       </Suspense>
       <Suspense fallback={null}>
         <PrivacyPrompts />
@@ -632,6 +633,8 @@ const AppContent: React.FC<AppContentProps> = ({ detachedId }) => {
       </div>
     </WikiHelpProvider>
   );
+  // Appels du DT : un état pour le panneau et le badge des cartes d'accueil (docs/adr/0062 §4)
+  return <DtCallsProvider competitionIds={dtCallIds}>{content}</DtCallsProvider>;
 };
 
 const App: React.FC = () => {
