@@ -321,6 +321,15 @@ function toDisk(account: StoredAccount): Record<string, unknown> {
   };
 }
 
+/** Copie créée une seule fois : création exclusive (`wx`), sans test d'existence préalable. */
+function writeOnce(file: string, content: string): void {
+  try {
+    fs.writeFileSync(file, content, { mode: 0o600, flag: 'wx' });
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e;
+  }
+}
+
 /**
  * Écriture atomique (fichier temporaire puis renommage), lisible du seul utilisateur. Un fichier
  * v1 est d'abord copié tel quel (`station-accounts.v1.json`) : première écriture = migration.
@@ -331,14 +340,10 @@ function writeFile(dir: string, accounts: StoredAccount[], roles: CustomRole[]):
   const backup = path.join(dir, 'station-accounts.v1.json');
   try {
     const current = fs.readFileSync(target, 'utf8');
-    if (Array.isArray(JSON.parse(current)) && !fs.existsSync(backup)) {
-      fs.writeFileSync(backup, current, { mode: 0o600 });
-    }
+    if (Array.isArray(JSON.parse(current))) writeOnce(backup, current);
     // Comptes illisibles écartés : le fichier d'origine est gardé avant qu'ils ne disparaissent
     const purged = path.join(dir, 'station-accounts.avant-purge.json');
-    if (!fs.existsSync(purged) && parseFile(dir).dropped > 0) {
-      fs.writeFileSync(purged, current, { mode: 0o600 });
-    }
+    if (parseFile(dir).dropped > 0) writeOnce(purged, current);
   } catch {
     // fichier absent : rien à sauvegarder
   }
