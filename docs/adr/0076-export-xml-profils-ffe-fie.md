@@ -76,7 +76,7 @@
   - une devDependency (`xmllint-wasm`), à déclarer au registre public avec le `npmDepsHash` de `flake.nix` à jour ;
   - de nouveaux libellés d'interface (« XML (FIE) »), dans les 10 langues, avec `docs/I18N.md` régénéré ;
   - `docs/FORMATS_TECHNIQUE.md` et `docs/MCP.md` (`npm run docs:mcp`) à mettre à jour.
-- Le renommage de `exportResultsXMLFFE`, devenu trompeur, est hors de cette ADR. Les appelants restent inchangés.
+- Le renommage de `exportResultsXMLFFE`, devenu trompeur, est hors de cette ADR. Son seul appelant est le moteur (`competitionResultsXml`, décision 5). _(Amendé le 2026-12-15 : remplace « Les appelants restent inchangés. »)_
 - Lots :
   - **A** : option de profil, règles du profil `fie`, instantanés `ffe`, test de validation XSD ;
   - **B** : entrée « XML (FIE) » de l'écran des résultats et de l'écran des équipes, format `xml-fie` de `export_results` (sans `rankingFilter`, comme `xml`, ADR-0043), documentation.
