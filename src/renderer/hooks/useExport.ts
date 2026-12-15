@@ -7,7 +7,6 @@
 import { useCallback } from 'react';
 import { Competition, Fencer, Pool, PoolRanking, FencerStatus } from '../../shared/types';
 import { logger, LogCategory } from '@shared/services/logger';
-import { FinalResult } from '../../shared/domain/tableau/tableauTypes';
 import {
   encodeFFFWin1252,
   exportFencersToTXT,
@@ -91,6 +90,16 @@ export interface FtpPublishConfig {
 /** Destination du XML de résultats : fichier local, GREG, ou serveur FTP */
 /** 'greg-auto' : publication GREG périodique (#1328), sans toast de succès */
 export type XmlExportTarget = 'file' | 'greg' | 'greg-auto' | { ftp: FtpPublishConfig };
+
+/**
+ * Ligne des exports de résultats (CSV, JSON, HTML) : résultat du tableau ou ligne du classement
+ * final complet (`finalRanking`, rang `null` à l'exécution pour un exclu, docs/adr/0043 F4d)
+ */
+export interface ExportResultRow {
+  rank: number;
+  fencer: Fencer;
+  eliminatedAt?: string;
+}
 
 interface UseExportProps {
   competition: Competition;
@@ -232,7 +241,7 @@ export const useExport = ({ competition, showToast }: UseExportProps) => {
 
   // Export résultats finaux (CSV ou JSON)
   const exportResults = useCallback(
-    (finalResults: FinalResult[], format: 'csv' | 'json') => {
+    (finalResults: ExportResultRow[], format: 'csv' | 'json') => {
       try {
         let content = '';
         let filename = '';
@@ -318,7 +327,7 @@ export const useExport = ({ competition, showToast }: UseExportProps) => {
 
   // Export HTML des résultats
   const exportResultsHTMLFormat = useCallback(
-    (poolRanking: PoolRanking[], finalResults: FinalResult[]) => {
+    (poolRanking: PoolRanking[], finalResults: ExportResultRow[]) => {
       try {
         const content = exportResultsHTML(competition, poolRanking, finalResults);
         const filename = exportFileName([fileLabel.results(), competition.title], 'html');
