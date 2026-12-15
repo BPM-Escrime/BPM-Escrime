@@ -4,7 +4,7 @@
  */
 
 import { BarragePanel } from './ties/BarragePanel';
-import { entrySeeds } from '../../shared/domain/tableau/tableauStage';
+import { entrySeeds, tableauStageEntrantIds } from '../../shared/domain/tableau/tableauStage';
 import { closedStageView } from './competition/closedStageView';
 import PoolRoundBlockNotice from './competition/PoolRoundBlockNotice';
 import { engineDrawRequired } from '../../shared/domain/tableau/tableauDraw';
@@ -987,6 +987,8 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
               finalResults={finalResults}
               fencers={teamFencers}
               pools={[...poolHistory.flat(), ...pools]}
+              poolRounds={[...poolHistory, pools]}
+              stageEntrantIds={tableauStageEntrantIds(stageHistory)}
               tableauMatches={resultsMatches}
               closedTableaux={resultsClosedTableaux}
               consolationBrackets={consolationBrackets}

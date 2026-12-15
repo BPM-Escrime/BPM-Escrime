@@ -1,6 +1,6 @@
 # ADR-0076 — L'export XML des résultats a deux profils, `ffe` (forme actuelle) et `fie` (conforme au XSD FIE 3.3), produits par le même écrivain
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-12-14) ; amendée le 2026-12-14 (`pool_heads` : indice jamais négatif ; listes des phases : `Q` et `N` du profil `ffe`, tireur sorti en `N` ; exemptés du tour de poules listés par le seul profil `fie`, statut de `<Tireurs>` lu sur la liste courante par le profil `fie` ; coût de la branche de profil en conséquence ; validé par le mainteneur)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-12-14) ; amendée le 2026-12-14 (`pool_heads` : indice jamais négatif ; listes des phases : `Q` et `N` du profil `ffe`, tireur sorti en `N` ; exemptés du tour de poules listés par le seul profil `fie`, statut de `<Tireurs>` lu sur la liste courante par le profil `fie` ; coût de la branche de profil en conséquence ; validé par le mainteneur) ; amendée le 2026-12-15 (tous les tours de poules : un `TourDePoules` par tour, décision 6 ; à valider par le mainteneur)
 - **Date** : 2026-12-14
 - **Tickets** : #1957 ; complète l'[ADR-0046](0046-toutes-les-places-equipes-export.md) (export XML à une `SuiteDeTableaux` par tableau), sans la modifier
 
@@ -54,12 +54,21 @@
    - l'écran des résultats (menu **Exporter** et centre d'export) et l'écran des équipes proposent « XML (FIE) » à côté de « XML (FFE) » ;
    - l'outil MCP `export_results` gagne le format `xml-fie`. Le format `xml` reste le profil `ffe` ;
    - `publishResults` (GREG, FTP) publie toujours le profil `ffe`.
+6. **Tous les tours de poules** (#1957) _(Ajouté le 2026-12-15.)_ : les deux profils écrivent un `TourDePoules` par tour de poules joué, dans l'ordre des tours. Les tours clos viennent de l'historique des tours de la session (`poolHistory`), le tour courant de ses poules. L'écrivain reçoit les tours clos par `options.previousPoolRounds` ; sans eux, il n'écrit que le tour courant, comme avant.
+   - un seul tour : sortie inchangée, octet pour octet, dans les deux profils (instantanés) ;
+   - profil `ffe` : `PhaseID` 2 pour le premier tour, puis un de plus par tour, `ID="Tour n° N"` ; le tableau et le classement général prennent les deux numéros suivants, et `PhaseEnCours` le numéro de la phase en cours. C'est la forme d'un fichier BellePoule à deux tours de poules (Challenge des Titans 2025, `PhaseID` 2 et 4 pour les tours, `ID="Tour n° 1"` et `"Tour n° 2"`), sans les numéros que BellePoule réserve à ses phases internes ;
+   - profil `fie` : `PhaseID` et `ID` 1 pour le premier tour, puis un de plus par tour, le tableau à la suite ; `PhaseSuivanteDesQualifies` désigne le tour suivant, ou le tableau après le dernier tour ;
+   - liste d'un tour clos : `RangFinal`, le rang de clôture du tour (tour seul ou cumul, `closingRanking`, [ADR-0036](0036-formule-v2-arbre-par-phase.md)) ; statut `Q` pour un tireur présent au tour suivant, sinon `N` (profil `ffe` : sa sortie `A`, `E` ou `F` si le tireur est sorti). Le dernier tour garde les règles d'avant (rang du classement général des poules, statut du tireur) ;
+   - `NbQualifiesParPoule` et `NbQualifiesParIndice` d'un tour clos : règle de qualification de ce tour dans la formule, qualifiés réels = ses tireurs présents au tour suivant (décision 3, même partage `poolQualifierSplit`) ;
+   - les exemptés du tour de poules (profil `fie`) restent listés dans le dernier tour, celui qui précède le tableau ;
+   - tableau arrêté clos entre deux tours ([ADR-0037](0037-deroule-genere-par-la-formule.md)) : il n'est pas écrit, comme avant ; ses entrants comptent comme qualifiés du tour qui le précède (`tableauStageEntrantIds`, domaine), y compris ceux qu'il a éliminés ;
+   - écran (résultats, menu Exporter, centre d'export) et moteur (`export_results`, `publishResults`) passent les mêmes tours à l'écrivain.
 
 ## Conséquences
 
 - La chaîne fédérale française ne voit aucun changement. L'export fédéral, GREG et l'import de BPM gardent la forme qu'ils lisent aujourd'hui.
 - Un organisateur peut remettre un fichier conforme à la FIE ou à un logiciel qui valide le schéma (Ophardt, FencingTime, Atlas…), sans écrivain parallèle à maintenir.
-- Une évolution du calcul (tous les tours de poules, numérotation des phases tirée de la formule, #2366, #2428) sert les deux profils à la fois. Le profil `fie` reste vérifié par le schéma à chaque changement.
+- Une évolution du calcul (tous les tours de poules, numérotation des phases tirée de la formule, #2366, #2428) sert les deux profils à la fois. Tous les tours de poules et leur numérotation : décision 6 _(amendé le 2026-12-15)_. Le profil `fie` reste vérifié par le schéma à chaque changement.
 - Coût :
   - une branche de profil dans l'écrivain, limitée à l'écriture des attributs, à l'ordre des éléments, aux exemptés du tour de poules que seul le profil `fie` liste et au statut de `<Tireurs>` qu'il lit sur la liste courante (décision 3) ; _(Amendé le 2026-12-14 : remplace « une branche de profil dans l'écrivain, limitée à l'écriture des attributs et à l'ordre des éléments ; »)_
   - une devDependency (`xmllint-wasm`), à déclarer au registre public avec le `npmDepsHash` de `flake.nix` à jour ;

@@ -8,7 +8,7 @@ import '@testing-library/jest-dom';
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { Competition, Fencer, PoolRanking } from '../../shared/types';
+import type { Competition, Fencer, Pool, PoolRanking } from '../../shared/types';
 import { FencerStatus } from '../../shared/types';
 import type { TableauMatch } from '../../shared/domain/tableau/tableauTypes';
 import { rankAfterStages, type TableauStageRecord } from '../../shared/domain/tableau/tableauStage';
@@ -142,6 +142,25 @@ describe('Résultats après un tableau arrêté (ADR-0037)', () => {
     expect(matches).toBe(stage.matches);
   });
 
+  it('XML : tour courant en poules, tours clos et entrants du tableau arrêté en options (#1957)', () => {
+    Object.assign(URL, { createObjectURL: () => 'blob:x' });
+    const round1 = [{ id: 'p1', fencers: [A, B, C, D] }] as unknown as Pool[];
+    const round2 = [{ id: 'p2', fencers: [A, B] }] as unknown as Pool[];
+    view({
+      pools: [...round1, ...round2],
+      poolRounds: [round1, round2],
+      stageEntrantIds: [A.id, B.id, C.id, D.id],
+    });
+    exportMenu('results.export_xml_ffe');
+    const call = xml.mock.calls[0] as unknown[];
+    expect(call[3]).toBe(round2);
+    expect(call[8]).toEqual({
+      profile: 'ffe',
+      previousPoolRounds: [round1],
+      stageEntrantIds: [A.id, B.id, C.id, D.id],
+    });
+  });
+
   it('XML (FIE) : mêmes données, profil fie (docs/adr/0076)', () => {
     Object.assign(URL, { createObjectURL: () => 'blob:x' });
     view();
@@ -149,9 +168,13 @@ describe('Résultats après un tableau arrêté (ADR-0037)', () => {
     exportMenu('results.export_xml_fie');
     const ffe = xml.mock.calls[0] as unknown[];
     const fie = xml.mock.calls[1] as unknown[];
-    expect(ffe[8]).toEqual({ profile: 'ffe' });
-    expect(fie[8]).toEqual({ profile: 'fie' });
+    expect(ffe[8]).toMatchObject({ profile: 'ffe' });
+    expect(fie[8]).toMatchObject({ profile: 'fie' });
     expect(fie.slice(0, 8)).toEqual(ffe.slice(0, 8));
+    // Mêmes tours de poules dans les deux profils (#1957)
+    const { profile: _f, ...rounds } = fie[8] as Record<string, unknown>;
+    const { profile: _e, ...roundsFfe } = ffe[8] as Record<string, unknown>;
+    expect(rounds).toEqual(roundsFfe);
   });
 
   it('XML FFE : score cible du tableau (ScoreMax) sur le tableau principal et les tableaux de classement (#1957)', () => {

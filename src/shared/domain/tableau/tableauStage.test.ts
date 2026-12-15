@@ -20,6 +20,7 @@ import {
   resultsTableauMatches,
   seedRankingForNextRound,
   stageMatches,
+  tableauStageEntrantIds,
   type TableauStageRecord,
 } from './tableauStage';
 
@@ -310,5 +311,26 @@ describe('classement final avant le tour suivant (restants renumérotés)', () =
       ['I', 9],
       ['J', 10],
     ]);
+  });
+});
+
+describe('entrants des tableaux arrêtés (#1957, ADR-0076 décision 6)', () => {
+  it('tous les tireurs des matchs, éliminés compris, sans doublon ni case vide', () => {
+    const [a, b, c, d] = ['a', 'b', 'c', 'd'].map(f);
+    const stage = (matches: TableauMatch[]): TableauStageRecord => ({
+      kind: 'tableau',
+      stopAt: 2,
+      matches,
+      eliminated: [],
+    });
+    const first = stage([
+      { id: 's1', round: 4, position: 1, fencerA: a, fencerB: d } as TableauMatch,
+      { id: 's2', round: 4, position: 2, fencerA: b, fencerB: null } as TableauMatch,
+    ]);
+    const second = stage([
+      { id: 's3', round: 2, position: 1, fencerA: a, fencerB: c } as TableauMatch,
+    ]);
+    expect(tableauStageEntrantIds([first, second])).toEqual(['a', 'd', 'b', 'c']);
+    expect(tableauStageEntrantIds([])).toEqual([]);
   });
 });

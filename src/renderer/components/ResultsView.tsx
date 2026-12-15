@@ -85,6 +85,13 @@ interface ResultsViewProps {
   stageEliminatedAt?: Map<string, string>;
   fencers?: Fencer[];
   pools?: Pool[];
+  /**
+   * Tours de poules un par un, le tour courant en dernier : un TourDePoules chacun dans le XML
+   * (#1957). Absent : `pools`, un seul tour
+   */
+  poolRounds?: Pool[][];
+  /** Entrants des tableaux arrêtés clos : qualifiés du tour qui les précède (XML, #1957) */
+  stageEntrantIds?: readonly string[];
   tableauMatches?: TableauMatch[];
   consolationBrackets?: ConsolationBracket[];
   /** Classement de la consolante, à part du classement officiel (docs/adr/0078) */
@@ -359,6 +366,8 @@ const ResultsView: React.FC<ResultsViewProps> = ({
   stageEliminatedAt,
   fencers,
   pools,
+  poolRounds,
+  stageEntrantIds,
   tableauMatches,
   consolationBrackets,
   plateRanking = [],
@@ -542,6 +551,8 @@ const ResultsView: React.FC<ResultsViewProps> = ({
 
   // Export XML, profil ffe ou fie (docs/adr/0076)
   const exportXML = (profile: XmlProfile = 'ffe') => {
+    // Tours de poules (#1957) : le tour courant, et les tours clos avant lui
+    const rounds = poolRounds ?? (pools ? [pools] : []);
     const xmlContent = exportResultsXMLFFE(
       competition,
       poolRanking,
@@ -550,7 +561,7 @@ const ResultsView: React.FC<ResultsViewProps> = ({
         fencer: r.fencer,
         eliminatedAt: r.eliminatedAt,
       })),
-      pools,
+      rounds[rounds.length - 1],
       withTableauMaxScore(tableauMatches, tableMaxScore),
       undefined,
       undefined,
@@ -559,7 +570,7 @@ const ResultsView: React.FC<ResultsViewProps> = ({
         ...b,
         matches: withTableauMaxScore(b.matches, tableMaxScore) ?? b.matches,
       })),
-      { profile }
+      { profile, previousPoolRounds: rounds.slice(0, -1), stageEntrantIds }
     );
 
     const blob = new Blob([xmlContent], { type: 'application/xml' });

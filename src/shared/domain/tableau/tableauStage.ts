@@ -88,6 +88,18 @@ export const tableauStagesOf = (stageHistory: unknown): TableauStageRecord[] =>
       )
     : [];
 
+/**
+ * Tireurs entrés dans un tableau arrêté clos (#1957) : qualifiés du tour de poules qui le précède,
+ * même s'ils y ont été éliminés (export XML, ADR-0076 décision 6)
+ */
+export const tableauStageEntrantIds = (stages: readonly TableauStageRecord[]): string[] => [
+  ...new Set(
+    stages.flatMap(s =>
+      s.matches.flatMap(m => [m.fencerA?.id, m.fencerB?.id]).filter((id): id is string => !!id)
+    )
+  ),
+];
+
 /** Libellé « éliminé à » d'un tireur sorti d'un tableau arrêté */
 export const stageEliminatedAt = (round: number): string => `Tableau de ${round}`;
 
