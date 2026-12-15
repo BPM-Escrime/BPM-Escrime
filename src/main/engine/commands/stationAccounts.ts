@@ -63,8 +63,23 @@ function managerOf(ctx: CommandContext): EffectiveAccount | null {
   return effectiveAccountV2(account);
 }
 
-const escalation = () =>
-  new CommandError('scope_denied', 'Droits supérieurs aux vôtres : attribution refusée');
+/**
+ * Refus de l'anti-escalade : `permission_denied` si l'appelant n'a la permission sur aucune
+ * portée (absente, retirée, jamais accordable) ; `scope_denied` si elle est détenue ailleurs
+ * (ADR-0054 § 5).
+ */
+function escalation(manager: EffectiveAccount, permissions: readonly string[]): CommandError {
+  const absent = permissions.some(
+    p =>
+      !isGrantablePermission(p) ||
+      manager.withdrawals.some(w => w.permission === p) ||
+      !manager.grants.some(g => g.permission === p)
+  );
+  return new CommandError(
+    absent ? 'permission_denied' : 'scope_denied',
+    'Droits supérieurs aux vôtres : attribution refusée'
+  );
+}
 
 /** Rôles et portées visés : permissions incluses dans celles de l'appelant, portées comprises */
 function assertAssignable(
@@ -75,7 +90,7 @@ function assertAssignable(
 ) {
   if (!manager) return;
   const permissions = rolePermissions(roleIds, accountsOf(ctx).roles());
-  if (!canAssign(manager, permissions, scopes)) throw escalation();
+  if (!canAssign(manager, permissions, scopes)) throw escalation(manager, permissions);
 }
 
 /** Compte cible : l'appelant ne gère qu'un compte dont les permissions sont incluses dans les siennes */
@@ -84,7 +99,13 @@ function assertManageable(ctx: CommandContext, manager: EffectiveAccount | null,
   const target = accountsOf(ctx).get(id);
   // Compte masqué (admin hors --server) ou absent : jamais gérable par un compte du réseau
   if (!target) throw new CommandError('account_not_found', 'Compte introuvable');
-  if (!canManageAccount(manager, effectiveAccountV2(target))) throw escalation();
+  const effective = effectiveAccountV2(target);
+  if (!canManageAccount(manager, effective)) {
+    throw escalation(
+      manager,
+      effective.grants.map(g => g.permission)
+    );
+  }
 }
 
 /** Changement de comptes, rôles ou attributions consigné au journal de sécurité (ADR-0054 § 8) */
@@ -149,7 +170,7 @@ const listRoles: Handler<'listRoles'> = ctx => ({ roles: accountsOf(ctx).roles()
 const createRole: Handler<'createRole'> = (ctx, input) => {
   const manager = managerOf(ctx);
   const clean = cleanPermissions(input.permissions);
-  if (clean && manager && !canDefineRole(manager, clean)) throw escalation();
+  if (clean && manager && !canDefineRole(manager, clean)) throw escalation(manager, clean);
   const role = accountsOf(ctx).createRole(input);
   return audited(ctx, 'createRole', `role:${role.id}`, role);
 };
@@ -159,16 +180,17 @@ const updateRole: Handler<'updateRole'> = (ctx, { roleId, ...patch }) => {
   const role = accountsOf(ctx)
     .roles()
     .find(r => r.id === roleId);
-  if (manager && role && !canDefineRole(manager, role.permissions)) throw escalation();
+  if (manager && role && !canDefineRole(manager, role.permissions))
+    throw escalation(manager, role.permissions);
   const clean = patch.permissions ? cleanPermissions(patch.permissions) : [];
-  if (clean && manager && !canDefineRole(manager, clean)) throw escalation();
+  if (clean && manager && !canDefineRole(manager, clean)) throw escalation(manager, clean);
   // Les comptes qui portent déjà le rôle reçoivent les nouvelles permissions sur leurs portées
   if (manager && patch.permissions && clean) {
     for (const a of accountsOf(ctx).list()) {
       if (!(a.roleIds ?? []).includes(roleId)) continue;
       const others = (a.roleIds ?? []).filter(id => id !== roleId);
       const permissions = [...rolePermissions(others, accountsOf(ctx).roles()), ...clean];
-      if (!canAssign(manager, permissions, a.scopes ?? [])) throw escalation();
+      if (!canAssign(manager, permissions, a.scopes ?? [])) throw escalation(manager, permissions);
     }
   }
   return audited(ctx, 'updateRole', `role:${roleId}`, accountsOf(ctx).updateRole(roleId, patch));
@@ -179,7 +201,8 @@ const deleteRole: Handler<'deleteRole'> = (ctx, { roleId }) => {
   const role = accountsOf(ctx)
     .roles()
     .find(r => r.id === roleId);
-  if (manager && role && !canDefineRole(manager, role.permissions)) throw escalation();
+  if (manager && role && !canDefineRole(manager, role.permissions))
+    throw escalation(manager, role.permissions);
   accountsOf(ctx).deleteRole(roleId);
   return audited(ctx, 'deleteRole', `role:${roleId}`, { deleted: true as const });
 };
@@ -214,7 +237,7 @@ function direct(
       manager &&
       !(isGrantablePermission(permission) && canGrantStrict(manager, { permission, scope }))
     ) {
-      throw escalation();
+      throw escalation(manager, [permission]);
     }
     const by = ctx.actor?.author?.split('@')[0] ?? 'station';
     const result = accountsOf(ctx).addGrant(accountId, { kind, permission, scope }, by);

@@ -157,11 +157,13 @@ describe('anti-escalade à l’écriture (ADR-0054 § 2)', () => {
     } as never);
   });
   const denied = expect.objectContaining({ code: 'scope_denied' });
+  // droit absent sur toute portée de l'appelant (ADR-0054 § 5)
+  const absent = expect.objectContaining({ code: 'permission_denied' });
 
   it('rôle personnalisé : seulement des permissions détenues', () => {
     expect(() =>
       h.createRole(as(manager), { name: 'Trop', permissions: ['competition:create'] })
-    ).toThrow(denied);
+    ).toThrow(absent);
     expect(
       h.createRole(as(manager), { name: 'Pointeur', permissions: ['checkin:write'] })
     ).toBeDefined();
@@ -170,7 +172,7 @@ describe('anti-escalade à l’écriture (ADR-0054 § 2)', () => {
   it('création de compte : rôle et portée inclus dans les siens', () => {
     const c1 = [{ type: 'competition', id: 'c1' }];
     expect(() => create('X1', { roleIds: ['dayDirector'], scopes: c1 }, as(manager))).toThrow(
-      denied
+      absent
     );
     expect(() =>
       create(
@@ -221,7 +223,7 @@ describe('anti-escalade à l’écriture (ADR-0054 § 2)', () => {
         permission: 'station:admin',
         scope: { type: 'station' },
       } as never)
-    ).toThrow(denied);
+    ).toThrow(absent);
   });
 
   it('appelant inconnu : refus', () => {
@@ -266,6 +268,8 @@ describe('anti-escalade : mises à jour et rôles partagés (ADR-0054 § 2)', ()
   let manager: string;
   const c1 = [{ type: 'competition', id: 'c1' }];
   const denied = expect.objectContaining({ code: 'scope_denied' });
+  // droit absent sur toute portée de l'appelant (ADR-0054 § 5)
+  const absent = expect.objectContaining({ code: 'permission_denied' });
   beforeEach(() => {
     manager = (create('Mgr', { role: 'competitionDirector', scopes: c1 }) as any).id;
     h.grantStationAccount(local, {
@@ -287,7 +291,10 @@ describe('anti-escalade : mises à jour et rôles partagés (ADR-0054 § 2)', ()
       }) as any
     ).id;
     expect(() =>
-      h.updateStationAccount(as(manager), { accountId: target, roleIds: ['dayDirector'] } as never)
+      h.updateStationAccount(as(manager), {
+        accountId: target,
+        roleIds: ['competitionDirector'],
+      } as never)
     ).toThrow(denied);
   });
 
@@ -311,13 +318,13 @@ describe('anti-escalade : mises à jour et rôles partagés (ADR-0054 § 2)', ()
   it('refus de l’anti-escalade consignés au journal de sécurité, sans nom', () => {
     expect(() =>
       h.createRole(as(manager), { name: 'Trop', permissions: ['competition:create'] })
-    ).toThrow(denied);
+    ).toThrow(absent);
     const { entries } = h.listStationAudit(local, {}) as any;
     expect(entries[0]).toMatchObject({
       account: manager,
       command: 'createRole',
       permission: 'station:manage_accounts',
-      decision: 'scope_denied',
+      decision: 'permission_denied',
     });
     expect(JSON.stringify(entries)).not.toContain('Trop');
   });
