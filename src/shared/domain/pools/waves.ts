@@ -258,6 +258,8 @@ export function waveMatchIds(pools: Pool[], wave: number): Set<string> {
  * Matchs de la vague `wave` au format des feuilles d'arbitrage du tableau (#1118).
  * Triés par poule puis par ordre de rencontre ; la piste de la poule est reprise si elle existe.
  * Les matchs annulés ou avec une équipe retirée sont exclus (rien à arbitrer).
+ * Pas d'heure annoncée : le plan publié n'a pas de bloc par vague, le rythme d'un tour en vagues
+ * n'est pas planifié (docs/adr/0079 §9, #2813) ; la case Heure reste blanche.
  */
 export function waveSheetMatches(pools: Pool[], wave: number): TableauMatchForPDF[] {
   const result: TableauMatchForPDF[] = [];

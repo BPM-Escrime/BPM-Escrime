@@ -68,6 +68,7 @@ import { resolveOutputPath, writeOutputFile } from './files';
 import { competitionState } from './competitionState';
 import { progressInputOf } from './competitionProgress';
 import { readSession } from './sessionView';
+import { readAnnouncedSchedule } from './dayPlan';
 import { competitionProgressOf } from '../../../shared/domain/progress/competitionProgress';
 import {
   formulaEndOf,
@@ -402,6 +403,9 @@ async function competitionBookPdf(
       isLaserSabre: laser,
       poolSignatures: signatures,
       tableauSignatures,
+      // Heure annoncée (docs/adr/0079 §9, #2813) : même lecture que l'écran et le réseau
+      announcedSchedule: readAnnouncedSchedule(ctx.db, competition.id),
+      announcedPools: sessionPools(session),
     },
     logo
   );

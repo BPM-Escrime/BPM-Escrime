@@ -12,6 +12,7 @@ import {
   PREVIEW_RANKING,
   PREVIEW_RANKING_ORIGIN,
   PREVIEW_APPEL,
+  PREVIEW_ANNOUNCED_START,
 } from '../../shared/utils/pdfPreviewData';
 import { translateStatic } from '../contexts/TranslationContext';
 import { writeHtmlWithCssom } from '../utils/writeHtmlWithCssom';
@@ -74,6 +75,8 @@ const PdfPreview: React.FC<Props> = ({ template, docType }) => {
             weapon: 'Épée',
             category: 'Senior',
             logoBase64: logo,
+            // Heure d'exemple du plan publié (docs/adr/0079 §9, #2813)
+            announcedStart: PREVIEW_ANNOUNCED_START,
           },
           template
         );
