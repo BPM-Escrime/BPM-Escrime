@@ -67,7 +67,7 @@ function simulate(id: string, count: number) {
 }
 
 describe('catalogue fédéral : fichiers, saison, référence, statut (docs/adr/0047)', () => {
-  it('un fichier par source et saison, assemblé avec « bpm » dans providedTemplates()', () => {
+  it('un fichier par règlement et saison, assemblé avec « bpm » dans providedTemplates()', () => {
     const ids = providedTemplates().map(t => t.id);
     for (const t of FEDERAL_TEMPLATES) expect(ids).toContain(t.id);
     expect(FIE_2026_2027.every(t => t.id.startsWith('fie-2026-2027/'))).toBe(true);
@@ -105,7 +105,7 @@ describe('catalogue fédéral : fichiers, saison, référence, statut (docs/adr/
     }
   });
 
-  it('critères : arme, catégories, type, domaine ; FFE au fleuret seulement ; ASL individuel', () => {
+  it('critères : arme, catégories, type, domaine ; FFE_2025_2026 au fleuret seulement (l’épée : federalTemplatesEpee.test.ts) ; ASL individuel', () => {
     for (const t of FEDERAL_TEMPLATES) {
       expect(t.applies?.weapons?.length, t.id).toBeGreaterThan(0);
       expect(t.applies?.categories?.length, t.id).toBeGreaterThan(0);

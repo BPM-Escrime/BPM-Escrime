@@ -22,6 +22,7 @@ import { normalizeCustomFormula } from '../formulaFrieze';
 import type { FormulaTemplate } from '../formulaTemplate';
 import { FIE_2026_2027 } from './fie-2026-2027';
 import { FFE_2025_2026 } from './ffe-2025-2026';
+import { FFE_EPEE_2025_2026 } from './ffe-2025-2026-epee';
 import { ASL_2026_2027 } from './asl-2026-2027';
 
 const WEAPON_NAMES: Record<string, string> = {
@@ -136,6 +137,7 @@ let retired: FormulaTemplate[] | null = null;
 export const FEDERAL_TEMPLATES: readonly FormulaTemplate[] = [
   ...FIE_2026_2027,
   ...FFE_2025_2026,
+  ...FFE_EPEE_2025_2026,
   ...ASL_2026_2027,
 ];
 
