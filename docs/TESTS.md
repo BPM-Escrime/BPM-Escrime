@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 98 | 1035 |
+| `src/shared/utils/` | 99 | 1047 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 22 |
@@ -120,12 +120,12 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 34 | 329 |
-| `src/main/` | 234 | 2208 |
+| `src/main/` | 236 | 2236 |
 | `src/renderer/services/` | 13 | 58 |
-| `src/renderer/hooks/` | 65 | 347 |
-| `src/renderer/components/` | 205 | 1339 |
+| `src/renderer/hooks/` | 67 | 357 |
+| `src/renderer/components/` | 206 | 1348 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
-| `src/remote/` | 69 | 525 |
+| `src/remote/` | 71 | 539 |
 | `src/renderer/api/` | 10 | 47 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -136,13 +136,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 8 | 44 |
-| `src/shared/domain/` | 133 | 1737 |
+| `src/shared/domain/` | 134 | 1749 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **942** | **8005** |
+| **Total** | **951** | **8090** |
 
-Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 922 fichiers, 8020 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1133,6 +1133,16 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/shared/utils/pdfExport/announcedTime.test.ts</code> — 3 tests</summary>
+
+- **date et heure annoncées**
+  - jj/mm/aaaa et HH:MM en heure locale
+  - tronquée à la minute, sans « ≈ »
+  - absente ou illisible : vide (case blanche)
+
+</details>
+
+<details>
 <summary><code>src/shared/utils/pdfExport/appelPdf.test.ts</code> — 9 tests</summary>
 
 - **feuille d'appel (#2718)**
@@ -1197,12 +1207,16 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/bracketTreeFull.test.ts</code> — 3 tests</summary>
+<summary><code>src/shared/utils/pdfExport/bracketTreeFull.test.ts</code> — 6 tests</summary>
 
 - **arbre entier (#2602)**
   - tableau principal puis tableaux de classement, une page chacun
   - A4 : tableau de 32 découpé en tuiles ; A3 : une seule page
   - aucun match : erreur
+- **arbre : heure annoncée de chaque tour en en-tête**
+  - nom du tour suivi de HH:MM locale, à la minute, sans « ≈ »
+  - sans version publiée : en-têtes sans heure, comme avant
+  - grand tableau découpé en tuiles : même en-tête
 
 </details>
 
@@ -1303,7 +1317,7 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/poolPdf.test.ts</code> — 36 tests</summary>
+<summary><code>src/shared/utils/pdfExport/poolPdf.test.ts</code> — 39 tests</summary>
 
 - **generatePoolHTML – options export (#932)**
   - feuille vierge sans choix du modèle : tireur, matrice et signature seulement (#2726)
@@ -1323,6 +1337,9 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - sans épreuve : poule en titre
   - bandeau de l’épreuve si le modèle masque l’en-tête
   - date et heure à remplir, arbitres un par ligne
+  - date et heure annoncées : jj/mm/aaaa HH:MM locales, à la minute, sans « ≈ »
+  - sans version publiée (null ou absent) : case blanche, comme avant
+  - impression groupée : début annoncé de chaque poule par son identifiant
   - sans date ni arbitre : lignes à remplir
 - **generatePoolHTML – matchs à jouer (#2726)**
   - M1 en gros, un tireur par ligne avec son numéro dans la poule
@@ -1479,8 +1496,12 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/tableauPdf.test.ts</code> — 6 tests</summary>
+<summary><code>src/shared/utils/pdfExport/tableauPdf.test.ts</code> — 9 tests</summary>
 
+- **generateTableauHTML – heure annoncée du tour (docs/adr/0079 §9, docs/adr/0064)**
+  - heure annoncée du tour : HH:MM locale à la place de la case blanche
+  - sans version publiée (null ou absent) : case blanche à remplir, comme avant
+  - une heure par tour : chaque feuille porte celle de son tour
 - **generateTableauHTML – feuilles d’arbitrage**
   - par défaut : sous-titre et pastille de l’élimination directe
   - options : sous-titre, pastille et libellé de tour personnalisés (feuilles de vague)
@@ -3869,7 +3890,7 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/dayPlan.test.ts</code> — 20 tests</summary>
+<summary><code>src/main/engine/commands/dayPlan.test.ts</code> — 24 tests</summary>
 
 - première publication : version 1, auteur, blocs et heures des épreuves ; lue et listée
 - version attendue périmée : day\_plan\_stale, rien de publié
@@ -3890,6 +3911,10 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - poule commencée : garde ses pistes ; la convocation suit la feuille, heure annoncée gardée
 - aux mêmes conditions que la commande de l’épreuve : publier et déplacer seulement depuis le poste serveur (bail, #2456)
 - journée supprimée : versions et blocs déplacés partent avec elle
+- horaire annoncé d’une épreuve (ADR-0079 §3, §9) : null sans version, puis blocs et heures de la dernière version, sans auteur
+- horaire annoncé : lecture de l’épreuve (competition:read), servie au poste client et aux comptes
+- publication : le serveur distant des épreuves du plan est prévenu une fois, après l’écriture (ADR-0079 §9)
+- publication : sans serveur distant (MCP, tests) ou si la notification échoue, la publication réussit
 - journée inconnue : event\_day\_not\_found
 
 </details>
@@ -5149,6 +5174,14 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/mcp/mcpDomain.test.ts</code> — 1 test</summary>
+
+- **writeDomain : horaire annoncé republié (docs/adr/0079 §9)**
+  - prévient le serveur actif de chaque épreuve du plan, ignore les autres
+
+</details>
+
+<details>
 <summary><code>src/main/mcp/mcpExtraTools.test.ts</code> — 19 tests</summary>
 
 - sans écriture : outils de lecture seulement, écritures refusées
@@ -5684,7 +5717,25 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/arenaBroadcast.test.ts</code> — 4 tests</summary>
+<summary><code>src/main/remote/announced.test.ts</code> — 9 tests</summary>
+
+- **readSessionAnnounced**
+  - lit la dernière version publiée de l’épreuve, sans auteur
+  - null sans version, hors journée, sans session ou en entraînement
+  - une lecture qui échoue ne donne aucune heure plutôt qu’une heure fausse
+- **arenaAnnounced : bloc en cours ou suivant de la piste**
+  - piste 2 : sa poule, puis le tour de 16, puis rien de plus tôt que le bloc suivant
+  - piste 1 : la finale (index 2) quand tout le reste est passé
+  - null : plus de bloc, piste sans bloc, sans horaire, sans numéro
+  - un bloc d’une autre épreuve n’apparaît pas (piste 4 appartient à c2)
+- **announcedPoolOfFencer : poule annoncée du tireur**
+  - numéro, pistes et début du bloc de sa poule
+  - null : sans horaire, tireur hors poule, poule sans bloc publié, lecture en échec
+
+</details>
+
+<details>
+<summary><code>src/main/remote/arenaBroadcast.test.ts</code> — 6 tests</summary>
 
 - **arenaLeftHanded**
   - gaucher A contre droitier B : A rouge
@@ -5692,6 +5743,9 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - arme non olympique ou pas de match : rien
 - **arenaTimerSeconds**
   - match de la consolante (ADR-0078) : durée du tableau ; match de poule : durée des poules
+- **broadcastArenaUpdate : heure annoncée de la piste (docs/adr/0079 §9)**
+  - le bloc annoncé de l’arène part dans chaque mise à jour, pour la tablette et l’écran public
+  - sans version publiée : announced vaut null (rien à afficher)
 
 </details>
 
@@ -5968,8 +6022,11 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/fencerSchedule.test.ts</code> — 9 tests</summary>
+<summary><code>src/main/remote/fencerSchedule.test.ts</code> — 11 tests</summary>
 
+- **buildFencerSchedule : poule annoncée (docs/adr/0079 §9)**
+  - null par défaut : sans version publiée, aucune heure
+  - reprend la poule annoncée telle quelle, sans rien calculer
 - **buildFencerSchedule (#1078)**
   - liste les matchs du tireur avec scores de son point de vue
   - donne le prochain match, sa piste et le nombre de matchs avant
@@ -6041,7 +6098,7 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - /i18n.js = langues puis moteur ; T() traduit dans la langue configurée
   - chaque langue a les mêmes clés que le français
   - modules js/ extraits des pages servis en /js/\<nom\>.js (#1401)
-  - src/remote/js/kioskEta.js est bien servi
+  - src/remote/js/kioskAnnounced.js et announced.js sont bien servis, kioskEta.js a disparu
   - tokens.css servi et styles.css sans couleur hexadécimale en dur (#1538)
   - fichiers communs : absents ignorés, i18n.js concaténé
 
@@ -6219,16 +6276,19 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/routes/pageRoutes.test.ts</code> — 6 tests</summary>
+<summary><code>src/main/remote/routes/pageRoutes.test.ts</code> — 9 tests</summary>
 
 - **page d’accueil du serveur distant**
   - langue de l’application ; français par défaut
 - **registerPageRoutes (#1065)**
   - racine : page explicative au lieu de « Cannot GET / »
   - planning tireur : données de session via le contexte
+  - planning tireur : poule annoncée de la dernière version publiée (docs/adr/0079 §9)
   - planning tireur : matchs de tableau terminés lus en base
   - planning tireur : 404 inconnu, 400 identifiant invalide
-  - ETA publique : null sans session ou en entraînement
+  - horaire annoncé : null sans session ou en entraînement, jamais mis en cache (docs/adr/0079 §9)
+  - horaire annoncé : la version publiée telle quelle, sans auteur
+  - plus de route /api/public/eta : la fin estimée a quitté le réseau (docs/adr/0079 §9)
 
 </details>
 
@@ -6457,7 +6517,7 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remoteLifecyclePort.test.ts</code> — 7 tests</summary>
+<summary><code>src/main/remoteLifecyclePort.test.ts</code> — 8 tests</summary>
 
 - **startRemoteServer : port tenu par un autre programme**
   - webpack serve sur 127.0.0.1:P, écoute demandée sur 0.0.0.0:P : repli sur le port suivant
@@ -6468,6 +6528,8 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - refus rendu au contrat par le code port\_in\_use avec le port
 - **reloadRemoteServer : port tenu par un autre programme**
   - refusé port\_in\_use sans toucher à l’écoute courante
+- **horaire annoncé republié : announcedScheduleChanged (docs/adr/0079 §9)**
+  - prévient le serveur de chaque épreuve du plan, ignore celles sans serveur
 
 </details>
 
@@ -6539,7 +6601,7 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remoteScoreServer.test.ts</code> — 77 tests</summary>
+<summary><code>src/main/remoteScoreServer.test.ts</code> — 82 tests</summary>
 
 - **RemoteScoreServer**
   - **démarrage du serveur**
@@ -6567,8 +6629,14 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
     - diffuse aux dashboards abonnés
   - **horodatage des touches pour le replay (#1074)**
     - conserve la date des événements déjà vus et date les nouveaux
-  - **fin estimée de phase (#1077)**
-    - le snapshot dashboard inclut une ETA basée sur les durées réelles
+  - **horaire annoncé sur le réseau (docs/adr/0079 §9)**
+    - sans session ou en entraînement : aucune heure
+    - bloc annoncé de la piste (le numéro de piste est celui de l’arène)
+    - announcedScheduleChanged : relit la nouvelle version, relance le kiosque et chaque arène
+    - announcedScheduleChanged : rien à rediffuser aux arènes hors session, le kiosque relit
+  - **fin estimée de phase (#1077), lecture locale seulement (docs/adr/0079 §9)**
+    - le snapshot dashboard du réseau ne porte plus de fin estimée
+    - computePhaseEta (outil MCP local) : ETA basée sur les durées réelles
     - tableau : seul le tour en cours est estimé, sur les pistes de la session
     - ajouter des pistes en cours de session crée les arènes
   - **liste des arbitres de session**
@@ -6707,7 +6775,7 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/station/stationServer.test.ts</code> — 33 tests</summary>
+<summary><code>src/main/station/stationServer.test.ts</code> — 34 tests</summary>
 
 - désactivé par défaut : port 8065, HTTPS, rien n’écoute
 - activé : écoute sur le port demandé, réglages enregistrés, arrêt à la désactivation
@@ -6739,6 +6807,7 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - hors --server : apply ne crée aucun compte initial
 - --server : échecs répétés sur la route de changement → refus (LoginGuard partagé)
 - admin ouvre /api : fonctions du poste servies, dossiers et chemins refusés ou retirés
+- admin publie le plan de la journée : kiosque et arènes prévenus, comme depuis l’écran
 - connexion refusée et changement : ni l’ancien ni le nouveau mot de passe ne sont journalisés
 - texte sans mot de passe : « mot de passe par défaut » seulement
 - --server : avertissement dans le journal au démarrage tant que le mot de passe par défaut est là
@@ -7232,6 +7301,16 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/hooks/competitionView/usePoolSheetDocuments.test.tsx</code> — 3 tests</summary>
+
+- **usePoolSheetDocuments (docs/adr/0079 §9, docs/adr/0064)**
+  - début annoncé de chaque poule, le même pour les cartes et dans l’empreinte des feuilles
+  - sans version publiée : aucun début, empreinte de la feuille en blanc
+  - republication qui déplace la poule : empreinte changée, feuille à réimprimer
+
+</details>
+
+<details>
 <summary><code>src/renderer/hooks/competitionView/useScreenTableauRanking.test.ts</code> — 3 tests</summary>
 
 - **useScreenTableauRanking (ADR-0040)**
@@ -7353,6 +7432,18 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - pas de poules ni de salle : une arène
   - garde la valeur mémorisée sans interroger la salle
   - garde la valeur du parent sans interroger la salle
+
+</details>
+
+<details>
+<summary><code>src/renderer/hooks/useAnnouncedSchedule.test.tsx</code> — 5 tests</summary>
+
+- **useAnnouncedSchedule**
+  - lit getAnnouncedSchedule de l’épreuve ; null sans version publiée
+  - sans épreuve : aucune lecture
+  - lecture refusée ou réponse inattendue : pas d’heure, jamais d’exception
+  - relue à intervalle : une republication est prise en compte, la même version garde l’objet
+  - relue au retour sur la fenêtre
 
 </details>
 
@@ -7692,7 +7783,7 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/useExport.test.tsx</code> — 15 tests</summary>
+<summary><code>src/renderer/hooks/useExport.test.tsx</code> — 16 tests</summary>
 
 - **exportFencersList**
   - écrit un contenu FFF et notifie le succès
@@ -7713,6 +7804,7 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - annulation du dialogue (saveFile rend false) : pas de message de succès
 - **feuilles de poule : piste calculée sur tout le tour (docs/adr/0064)**
   - une poule imprimée seule garde la piste qu’elle a parmi les autres
+  - début annoncé de chaque poule transmis aux feuilles imprimées
 
 </details>
 
@@ -7944,10 +8036,11 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/usePrintTracking.test.tsx</code> — 4 tests</summary>
+<summary><code>src/renderer/hooks/usePrintTracking.test.tsx</code> — 5 tests</summary>
 
 - **usePrintTracking**
   - lit les impressions, puis les relit au signal journal:appended (autres postes)
+  - expose l’horaire annoncé de l’épreuve, lu par getAnnouncedSchedule
   - enregistre par paquets de 500 documents (borne du contrat)
   - refus du moteur (droit, bail) : jamais bloquant, avertissement affiché, état relu
   - rien à enregistrer : aucun appel
@@ -8632,7 +8725,7 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/PoolView.test.tsx</code> — 40 tests</summary>
+<summary><code>src/renderer/components/PoolView.test.tsx</code> — 43 tests</summary>
 
 - **PoolView - saisie simplifiée : suppression au survol**
   - survoler une case scorée puis appuyer sur Suppr efface le score du match
@@ -8680,6 +8773,10 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - carte de l’épreuve : le bouton ouvre la boîte commune des poules
   - poule seule : sa boîte ; sortie enregistrée avec la piste imprimée, annulation : rien
   - arbitre changé pendant la boîte ouverte : la feuille de l’aperçu est enregistrée
+- **PoolView - heure annoncée de la poule (docs/adr/0079 §9, docs/adr/0064)**
+  - sortie enregistrée avec l’empreinte de la feuille portant l’heure annoncée
+  - même heure annoncée : imprimée ; republication qui la change : modifiée (à réimprimer)
+  - sans version publiée : empreinte d’avant, feuille imprimée sans heure toujours à jour
 - **PoolView - remise à zéro d’une feuille signée (ADR-0072)**
   - feuille verrouillée, « Corriger la feuille » : le poste déverrouille la poule
 
@@ -9631,6 +9728,14 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - activée : aria-checked vrai, clic la coupe
   - sans gestionnaire : pas d’entrée GREG
   - poste client (#2721) : entrée inactive avec sa raison, OFF, clic sans effet
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/competition/CompetitionPoolCard.test.tsx</code> — 1 test</summary>
+
+- **CompetitionPoolCard**
+  - passe le début annoncé et le suivi d’impression à la feuille de la poule
 
 </details>
 
@@ -10677,7 +10782,7 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/tableau/TableauPrintDialogs.test.tsx</code> — 8 tests</summary>
+<summary><code>src/renderer/components/tableau/TableauPrintDialogs.test.tsx</code> — 9 tests</summary>
 
 - **TableauTreePrintDialog**
   - aperçu au format choisi ; A3 demandé puis rendu
@@ -10686,6 +10791,7 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - enregistre l’arbre de l’aperçu affiché, pas le plus récent
 - **TableauSheetsPrintDialog**
   - aperçu des tours choisis ; changement de tour : aperçu refait
+  - heure annoncée du tour transmise à la feuille de chaque match ; sans version : rien
   - « seulement les nouvelles » : feuilles déjà imprimées retirées de l’aperçu et du rendu
   - tour changé, aperçu pas encore refait : les feuilles affichées sont rendues
   - fermée sans sortie : rien rendu
@@ -10854,7 +10960,7 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/tableau/useTableauPrinting.test.tsx</code> — 8 tests</summary>
+<summary><code>src/renderer/components/tableau/useTableauPrinting.test.tsx</code> — 12 tests</summary>
 
 - **useTableauPrinting — arbre entier**
   - clé « main » sans tableau séparé, sinon celle du groupe
@@ -10867,6 +10973,11 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - le document d’arbre imprimé contient la consolante et ses matchs
   - sans consolante : le document d’arbre ne la contient pas
   - un score de la consolante modifie l’arbre déjà imprimé
+- **useTableauPrinting — heure annoncée du tour**
+  - même heure : feuille et arbre imprimés ; heure republiée : feuille et arbre modifiés
+  - première version publiée après impression : feuille et arbre à réimprimer
+  - sans version publiée : empreinte d’avant le plan publié, feuille imprimée toujours à jour
+  - heure du tour : bloc du tour du match (petite finale avec la finale) ; tableau principal seulement
 
 </details>
 
@@ -11219,6 +11330,19 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/remote/announcedPages.test.ts</code> — 4 tests</summary>
+
+- **ligne « annoncée » de la piste**
+  - %s : ligne masquée, puis bloc annoncé, puis masquée _(each)_
+  - les trois écrans appliquent la ligne à chaque mise à jour d’arène
+- **page du tireur : poule annoncée**
+  - emplacement masqué, script partagé, rendu par le libellé commun
+- **tableau de bord : plus de fin estimée**
+  - ni cadre, ni écoute eta:update, ni libellés de fin estimée
+
+</details>
+
+<details>
 <summary><code>src/remote/arenaSlotClient.test.ts</code> — 3 tests</summary>
 
 - **claimArenaSlot (/common.js)**
@@ -11309,6 +11433,28 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
 
 - **styles inline des pages distantes (#1600)**
   - ${page} : au plus ${max} attribut(s) style
+
+</details>
+
+<details>
+<summary><code>src/remote/js/announced.test.ts</code> — 10 tests</summary>
+
+- **formatTime**
+  - HH:MM locale, tronquée à la minute (pas d’arrondi), sans « ≈ »
+  - instant illisible : chaîne vide
+- **arenaText : bloc annoncé de la piste**
+  - poule, tableau de N, finale
+  - rien sans bloc
+- **fencerPoolText : poule du tireur**
+  - une piste, plusieurs pistes, aucune
+- **fencerScheduleLine : ligne de la page du tireur (docs/adr/0079 §9)**
+  - poule annoncée tant qu’un match de poule reste à jouer
+  - poules jouées, sans version ou sans données : rien
+- **kioskRows : panneau du kiosque**
+  - poules, tours du plus grand à la finale, fin, version
+  - null sans horaire ; pas de fin si l’épreuve est absente de la version
+- **applyArena : \[data-announced\]**
+  - affiche le bloc, le masque sans bloc, ignore un événement sans \`announced\`
 
 </details>
 
@@ -11452,6 +11598,19 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/remote/js/kioskAnnounced.test.ts</code> — 5 tests</summary>
+
+- **kioskAnnounced.js**
+  - affiche poules, finale, fin et version de la dernière version publiée
+  - masqué sans version publiée, sur horaire vide ou sur erreur réseau
+  - les données du serveur ne passent jamais par innerHTML (textContent seulement)
+- **kiosque : plus de fin estimée (docs/adr/0079 §9)**
+  - ni bandeau, ni option, ni script, ni route de fin estimée
+  - panneau « Horaire annoncé » chargé au démarrage, relu aux événements de données
+
+</details>
+
+<details>
 <summary><code>src/remote/js/kioskApp.test.ts</code> — 2 tests</summary>
 
 - **kioskApp.js dans kiosk.html**
@@ -11536,18 +11695,6 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - entraînement : historique au lieu des poules
   - erreur réseau propagée (reprise gérée par l’appelant)
   - kiosk.html charge le module et délègue
-
-</details>
-
-<details>
-<summary><code>src/remote/js/kioskEta.test.ts</code> — 5 tests</summary>
-
-- **kioskEta.js**
-  - libellé de phase : finale, tableau, poules, défaut
-  - affiche le bandeau quand il reste des matchs
-  - masque sans eta, sans match restant, sur erreur ou si désactivé
-  - la case à cocher persiste l’option et rafraîchit
-  - kiosk.html charge le module en script externe (CSP) sans code ETA inline
 
 </details>
 
@@ -12954,6 +13101,19 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - **pickCompetitionColor**
   - tire dans la palette, bornes comprises
   - palette en #RRGGBB valides
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/dayPlan/announcedSchedule.test.ts</code> — 6 tests</summary>
+
+- **horaire annoncé (docs/adr/0079 §3, §9)**
+  - sans version : null
+  - blocs de l’épreuve seulement, dans l’ordre de leur début ; ni auteur ni autre épreuve
+  - épreuve absente de la version : aucun bloc, pas d’heures
+  - poule : bloc par rang de numéro (comme le planificateur) ; tour : taille, petite finale avec la finale
+  - piste : bloc en cours, sinon suivant ; plus rien après le dernier
+  - début de chaque poule du tour (feuilles imprimées, docs/adr/0064) : par identifiant
 
 </details>
 
@@ -14412,7 +14572,7 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/printing/printing.test.ts</code> — 21 tests</summary>
+<summary><code>src/shared/domain/printing/printing.test.ts</code> — 27 tests</summary>
 
 - **empreinte de la feuille de poule**
   - stable pour une même poule, ordre de la liste des matchs indifférent
@@ -14435,6 +14595,13 @@ Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - suit l’arbitre affiché dans l’arbre
   - référence du document : clé = tableau (main ou groupe)
   - ordre des matchs indifférent
+- **empreinte et heure annoncée (docs/adr/0079 §9)**
+  - feuille de poule : sans heure annoncée, empreinte inchangée (stockées intactes)
+  - feuille de poule : l’heure annoncée change l’empreinte, et sa republication aussi
+  - feuille de poule : republication qui déplace la poule = « à réimprimer »
+  - feuille de match : sans heure annoncée inchangée ; avec, suit l’heure du tour
+  - arbre : sans heure annoncée inchangé ; l’heure d’un tour change l’empreinte
+  - empreinte toujours opaque : aucun instant lisible
 - **état d’impression**
   - nouveau, imprimé, modifié
   - revenu au contenu imprimé : de nouveau imprimé, dernière impression rendue
