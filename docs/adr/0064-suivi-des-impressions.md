@@ -3,7 +3,12 @@
 - **Statut** : Acceptée (2026-12-10, merge de #2619 ; validée par le mainteneur le 2026-12-10) ;
   amendée le 2026-12-13 (aides au remplissage hors empreinte : cases de touches et cases à remplir
   de la feuille de poule, #2726 ; validé par le mainteneur le 2026-12-13. Le code de #2726, écrit
-  avant, est mis en conformité par cet amendement et n'est poussé qu'après sa validation)
+  avant, est mis en conformité par cet amendement et n'est poussé qu'après sa validation) ;
+  amendée le 2026-12-15 (droit de `recordPrint` : groupe OU de `competition:write`, au lieu de
+  « comme les autres commandes de `competition:write` » ; validé par le mainteneur le 2026-12-15) ;
+  amendée le 2026-12-15 (heure annoncée du plan publié imprimée sur la feuille de poule, la
+  feuille de match et l'arbre, dans l'empreinte, [ADR-0079](0079-plan-publie-journee.md) §9 ;
+  validé par le mainteneur le 2026-12-15, avant le code du lot 2 de #2702)
 - **Date** : 2026-12-09
 - **Tickets** : #2603 (suivi des impressions), #2602 (bouton d'impression commun)
 
@@ -37,18 +42,31 @@ pour une étape précise : les poules d'un tour, les matchs d'un tour du tableau
     `main`).
 - L'empreinte porte sur ce que la feuille imprime pour l'arbitre :
   - feuille de poule : identifiants des tireurs et leur ordre, ordre des matchs, arbitres,
-    piste ;
-  - feuille de match : identifiants des tireurs, piste, code du match, tour et place. L'arbitre
-    et l'heure sont laissés en blanc sur la feuille : hors empreinte.
+    piste, date et heure annoncées de la poule par le plan publié
+    ([ADR-0079](0079-plan-publie-journee.md) §9 ; en blanc sans version publiée) ; _(Amendé le
+    2026-12-15, ADR-0079 §9 : remplace « piste ; ».)_
+  - feuille de match : identifiants des tireurs, piste, code du match, tour et place, heure
+    annoncée du tour (ADR-0079 §9 ; en blanc sans version publiée). L'arbitre est laissé en blanc
+    sur la feuille : hors empreinte. _(Amendé le 2026-12-15, ADR-0079 §9 : remplace « L'arbitre
+    et l'heure sont laissés en blanc sur la feuille : hors empreinte. »)_
+  - arbre : heure annoncée de chaque tour en en-tête (ADR-0079 §9), dans l'empreinte, avec les
+    scores, les vainqueurs et les arbitres (ci-dessous). _(Ajouté le 2026-12-15, ADR-0079 §9.)_
+  - Une republication qui change l'heure annoncée d'une feuille déjà imprimée la signale « à
+    réimprimer ». _(Ajouté le 2026-12-15, ADR-0079 §9.)_
   - aides au remplissage, hors empreinte (amendement du 2026-12-13, #2726) : cases de touches à
     cocher de 1 au score maximum (feuille de poule et feuille de match) ; cases blanches à
-    remplir à la main. Sur la feuille de poule, la date et l'heure sont toujours laissées en
-    blanc ; le nombre de cases suit le score maximum des matchs de la poule, le même pour la
-    feuille seule et pour l'impression groupée.
+    remplir à la main. Sur la feuille de poule, le nombre de cases suit le score maximum des
+    matchs de la poule, le même pour la feuille seule et pour l'impression groupée. La date et
+    l'heure de la feuille de poule ne sont plus des aides au remplissage : ce sont celles du plan
+    publié, dans l'empreinte (ci-dessus). _(Amendé le 2026-12-15, ADR-0079 §9 : remplace « Sur la
+    feuille de poule, la date et l'heure sont toujours laissées en blanc ; le nombre de cases
+    suit ».)_
 - Elle **ne porte pas** sur les scores saisis après coup. Exception : l'empreinte de l'arbre
   porte sur les scores, les vainqueurs et les arbitres, qu'il affiche.
 - L'empreinte est une chaîne opaque (hachage non cryptographique, base 36), calculée sur des
-  identifiants et des nombres : aucun nom, aucune donnée personnelle.
+  identifiants, des nombres et l'instant de l'heure annoncée : aucun nom, aucune donnée
+  personnelle. _(Amendé le 2026-12-15, ADR-0079 §9 : remplace « calculée sur des identifiants et
+  des nombres ».)_
 
 ### Commande, événement, requête
 
@@ -63,8 +81,12 @@ pour une étape précise : les poules d'un tour, les matchs d'un tour du tableau
 - Droit : **`competition:write`** (bail du poste, [ADR-0029](0029-multi-poste-roles-bail.md)).
   `recordPrint` ne change pas la structure de l'épreuve : elle n'entre pas dans la liste fermée
   de `structure:write`. Au découpage du lot 3 ([ADR-0054](0054-amendement-0029-rbac-granulaire.md)),
-  elle suit les droits d'orchestration de l'épreuve, comme les autres commandes de
-  `competition:write`.
+  elle déclare le groupe OU de l'ancien droit `competition:write` : `competition:create`,
+  `competition:rename`, `competition:delete`, `formula:edit`, `pools:draw`, `pools:edit_order`,
+  `pools:close`, `tableau:generate`, `tableau:edit_seeding`, `tableau:close_round`. Un retrait
+  porte sur une permission de ce groupe. C'est un élargissement assumé : le droit reste celui de
+  `competition:write` d'avant le lot 3, il n'en ajoute aucun.
+  _(Amendé le 2026-12-15 : phrase réécrite ci-dessus (remplace « elle suit les droits d'orchestration de l'épreuve, comme les autres commandes de `competition:write`. »). Validé par le mainteneur le 2026-12-15.)_
 - On lit les impressions par la requête **`listPrints`** (`competition:read`) : pour chaque
   couple `(kind, key, fingerprint)`, la dernière impression et le dernier export PDF (heure,
   auteur, source).

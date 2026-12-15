@@ -1010,8 +1010,7 @@
     "view_next_matches": "Incontri successivi",
     "view_pools": "Gironi",
     "view_ranking": "Classifica",
-    "qr_fencers": "Schermidori (prossimo incontro e pedana, {{count}})",
-    "view_eta": "Fine stimata (badge)"
+    "qr_fencers": "Schermidori (prossimo incontro e pedana, {{count}})"
   },
   "ui": {
     "configure_kiosk": "Configura la modalità kiosk",
@@ -1609,7 +1608,6 @@
     "view_final": "Classifica finale",
     "view_next_matches": "Incontri successivi",
     "view_bracket": "Tabellone ED",
-    "view_eta": "Fine stimata (badge)",
     "rotation": "Rotazione (s):",
     "kiosk_sent": "Schermo passato in modalità kiosk",
     "send_kiosk": "Invia al kiosk",

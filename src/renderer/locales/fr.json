@@ -1010,8 +1010,7 @@
     "view_next_matches": "Matchs suivants",
     "view_pools": "Poules",
     "view_ranking": "Classement",
-    "qr_fencers": "Tireurs (prochain match et piste, {{count}})",
-    "view_eta": "Fin estimée (badge)"
+    "qr_fencers": "Tireurs (prochain match et piste, {{count}})"
   },
   "ui": {
     "configure_kiosk": "Configurer le mode kiosque",
@@ -1609,7 +1608,6 @@
     "view_final": "Classement final",
     "view_next_matches": "Matchs suivants",
     "view_bracket": "Tableau DE",
-    "view_eta": "Fin estimée (badge)",
     "rotation": "Rotation (s) :",
     "kiosk_sent": "Écran basculé en mode kiosk",
     "send_kiosk": "Envoyer en kiosk",

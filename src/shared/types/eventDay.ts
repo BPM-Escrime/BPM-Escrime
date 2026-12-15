@@ -364,6 +364,20 @@ export interface PublishedDayPlan {
   events: DayPlanEvent[];
 }
 
+/**
+ * Horaire annoncé d'une épreuve (docs/adr/0079 §3, §9) : ce que la dernière version publiée
+ * annonce pour elle. Servi au poste client, aux comptes et au réseau : ni auteur ni nom.
+ */
+export interface AnnouncedSchedule {
+  competitionId: string;
+  version: number;
+  publishedAt: string;
+  /** Blocs de l'épreuve (poules, tours du tableau), dans l'ordre de leur début */
+  blocks: Array<Omit<PublishedDayPlanBlock, 'competitionId'>>;
+  /** Début, fin des poules, début du tableau, finale, fin ; null : épreuve absente de la version */
+  event: Omit<DayPlanEvent, 'competitionId'> | null;
+}
+
 /** Convocation déplacée : bloc de la version précédente dont le début ou les pistes changent */
 export interface DayPlanMove {
   blockId: string;

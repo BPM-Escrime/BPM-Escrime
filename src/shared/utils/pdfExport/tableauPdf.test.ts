@@ -14,6 +14,38 @@ const match = (id: string, round: number, label?: string): TableauMatchForPDF =>
   isBye: false,
 });
 
+describe('generateTableauHTML – heure annoncée du tour (docs/adr/0079 §9, docs/adr/0064)', () => {
+  const timeSpan = (html: string) => html.match(/<span>Heure ([^<]*)<\/span>/)?.[1];
+
+  it('heure annoncée du tour : HH:MM locale à la place de la case blanche', () => {
+    const announcedStart = new Date(2026, 11, 15, 14, 5, 30).toISOString();
+    const html = generateTableauHTML([{ ...match('m1', 8), announcedStart }], 4, 'Test');
+    expect(timeSpan(html)).toBe('14:05');
+    expect(html).not.toContain('≈');
+  });
+
+  it('sans version publiée (null ou absent) : case blanche à remplir, comme avant', () => {
+    for (const m of [{ ...match('m1', 8), announcedStart: null }, match('m1', 8)]) {
+      expect(timeSpan(generateTableauHTML([m], 4, 'Test'))).toBe('___:___');
+    }
+  });
+
+  it('une heure par tour : chaque feuille porte celle de son tour', () => {
+    const t8 = new Date(2026, 11, 15, 10, 0).toISOString();
+    const t4 = new Date(2026, 11, 15, 11, 30).toISOString();
+    const html = generateTableauHTML(
+      [
+        { ...match('m1', 8), announcedStart: t8 },
+        { ...match('m2', 4), announcedStart: t4 },
+      ],
+      4,
+      'Test'
+    );
+    expect(html).toContain('<span>Heure 10:00</span>');
+    expect(html).toContain('<span>Heure 11:30</span>');
+  });
+});
+
 describe('generateTableauHTML – feuilles d’arbitrage', () => {
   it('par défaut : sous-titre et pastille de l’élimination directe', () => {
     const html = generateTableauHTML([match('m1', 8)], 4, 'Test');

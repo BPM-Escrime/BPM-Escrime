@@ -33,7 +33,7 @@ import { createClubStation } from './clubPort';
 import { createStationPort } from './stationPort';
 import { applyStoredPrivacySettings, createPrivacyHandlers } from './ipc/privacyHandlers';
 import { startRemoteServer } from './remoteLifecycle';
-import { createRemoteAdminPort } from './remotePort';
+import { announcedScheduleChanged, createRemoteAdminPort } from './remotePort';
 import type { RemoteScoreServer } from './remoteScoreServer';
 import { registerUpdaterHandlers } from './ipc/updaterHandlers';
 import { collectDiagnosticInput } from './diagnosticInput';
@@ -183,6 +183,8 @@ const stationServer = createStationServer({
   runOverride: serverRunOverride(cli),
   // Port du poste créé plus bas (lu à l'appel, pas à la création)
   stationPort: () => stationServices.port,
+  // Publication du plan par un compte : kiosque et arènes rediffusés (docs/adr/0079 §9)
+  announced: { changed: announcedScheduleChanged },
 });
 // Fermeture du poste serveur avec des postes clients connectés : confirmation (#2483)
 const closeGuard = createCloseGuard({
@@ -274,6 +276,8 @@ registerApiHandlers({
       userDataDir: () => app.getPath('userData'),
     }),
   },
+  // Horaire annoncé republié : kiosque et arènes des serveurs actifs (docs/adr/0079 §9)
+  announced: { changed: announcedScheduleChanged },
   club: clubStation.port,
   station: stationServices.port,
   // Serveur d'entraînement : démo autonome, tablettes du Mode Club (docs/adr/0022)

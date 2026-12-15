@@ -28,6 +28,11 @@ export interface TableauSheetsPrintDialogProps {
   placementGroups: PlacementPrintGroup[];
   printPendingOnly: boolean;
   matchCodes: ReadonlyMap<string, string>;
+  /**
+   * Heure annoncée du tour d'un match par le plan publié (docs/adr/0079 §9), imprimée sur sa
+   * feuille ; null sans version ou hors tableau principal. Absent : cases blanches
+   */
+  announcedStartOf?: (m: TableauMatch) => string | null;
   tableauSize: number;
   maxScore?: number;
   /** Catégorie et sexe de l'épreuve dans l'en-tête des feuilles, ex. « M11 F » (#2491) */
@@ -62,6 +67,7 @@ export const TableauSheetsPrintDialog: React.FC<TableauSheetsPrintDialogProps> =
     placementGroups,
     printPendingOnly,
     matchCodes,
+    announcedStartOf,
     tableauSize,
     maxScore,
     epreuveTag,
@@ -92,6 +98,7 @@ export const TableauSheetsPrintDialog: React.FC<TableauSheetsPrintDialogProps> =
         .map(({ match, group }) => ({
           ...match,
           code: matchCodes.get(match.id),
+          announcedStart: announcedStartOf?.(match) ?? null,
           ...(group
             ? {
                 label: t('tableauPdf.placement_label', {
@@ -111,6 +118,7 @@ export const TableauSheetsPrintDialog: React.FC<TableauSheetsPrintDialogProps> =
       skipPrinted,
       isPrinted,
       matchCodes,
+      announcedStartOf,
       t,
     ]
   );

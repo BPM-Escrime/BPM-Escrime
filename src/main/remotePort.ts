@@ -52,6 +52,14 @@ function reloadRefusal(error: string, port?: number): Error {
   return startRefusal(error, port);
 }
 
+/**
+ * Horaire annoncé republié (docs/adr/0079 §9) : le serveur distant actif de chaque épreuve du
+ * plan rediffuse kiosque et arènes ; les épreuves sans serveur sont ignorées.
+ */
+export function announcedScheduleChanged(competitionIds: ReadonlyArray<string>): void {
+  for (const id of competitionIds) remoteServers.get(id)?.server.announced.changed();
+}
+
 export function createRemoteAdminPort(opts: RemotePortOptions): RemoteAdminPort {
   const servers = () => [...remoteServers.values()].map(entry => entry.server);
   return {

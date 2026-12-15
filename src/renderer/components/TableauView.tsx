@@ -837,6 +837,7 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
           placementGroups={placementGroups}
           printPendingOnly={printPendingOnly}
           matchCodes={matchCodes}
+          announcedStartOf={printing.announcedStartOf}
           tableauSize={tableauSize}
           maxScore={maxScore}
           epreuveTag={epreuveTag}

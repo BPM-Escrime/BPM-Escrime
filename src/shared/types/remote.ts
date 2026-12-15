@@ -187,6 +187,17 @@ export interface ArenaMatch {
   recalledOut?: { fencer: 'A' | 'B'; reason: 'abandon' | 'exclusion' };
 }
 
+/**
+ * Bloc annoncé de la piste (docs/adr/0079 §9) : bloc en cours ou suivant de la dernière version
+ * publiée, jamais l'heure estimée ni l'heure prévue. `start` : instant ISO.
+ */
+export interface ArenaAnnounced {
+  kind: 'pool' | 'tableau';
+  /** Poule : rang de la poule ; tableau : taille du tour (2 : finale) */
+  index: number;
+  start: string;
+}
+
 export interface ArenaUpdate {
   arenaId: string;
   match: ArenaMatch | null;
@@ -233,6 +244,8 @@ export interface ArenaUpdate {
   passivityRanks?: { A: number | null; B: number | null } | null;
   /** Code court du match de tableau en cours (#2476) : F, D1, Q3, CD1, 128M1… */
   matchCode?: string;
+  /** Bloc annoncé de la piste (docs/adr/0079 §9) ; null : aucune version publiée ou plus de bloc */
+  announced?: ArenaAnnounced | null;
   poolComplete?: boolean; // vrai quand tous les matchs de la poule sont terminés
   completedPoolId?: string; // id de la poule terminée
   refereeSelected?: boolean; // vrai quand l'arbitre a explicitement sélectionné le match

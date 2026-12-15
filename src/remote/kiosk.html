@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title data-i18n="kiosk.page_title">Kiosk - BPM - Escrime</title>
     <script src="/socket.io.min.js"></script>
-    <script src="/common.js"></script><script src="/js/icons.js"></script><link rel="stylesheet" href="/tokens.css" />
+    <script src="/common.js"></script><script src="/js/icons.js"></script><script src="/js/announced.js"></script><link rel="stylesheet" href="/tokens.css" /><link rel="stylesheet" href="/kioskAnnounced.css" />
     <script src="/i18n.js"></script>
     <script src="/js/kioskBracketUtils.js"></script>
     <script src="/js/kioskConfig.js"></script>
@@ -956,26 +956,6 @@
         display: flex;
       }
 
-      #kiosk-eta {
-        position: fixed;
-        right: 1rem;
-        bottom: 1rem;
-        z-index: 900;
-        background: rgba(15, 23, 42, 0.85);
-        border: 1px solid rgba(255, 255, 255, 0.15);
-        border-radius: 0.75rem;
-        padding: 0.4rem 0.9rem;
-        color: var(--tw-slate-200);
-        font-size: 1rem;
-        pointer-events: none;
-      }
-      #kiosk-eta[hidden] {
-        display: none;
-      }
-      #kiosk-eta strong {
-        color: var(--tw-amber-400);
-        font-variant-numeric: tabular-nums;
-      }
       #bracket-focus-header {
         display: flex;
         align-items: center;
@@ -1349,12 +1329,8 @@
       <div id="progress-bar"></div>
     </div>
 
-    <!-- Fin estimée de la phase (#1077, désactivable : bouton Configuration ou config kiosk) -->
-    <div id="kiosk-eta" hidden>
-      <span id="kiosk-eta-label" data-i18n="dashboard.eta">Fin estimée</span>
-      <strong id="kiosk-eta-time">--:--</strong>
-      <span id="kiosk-eta-detail"></span>
-    </div>
+    <!-- Horaire annoncé de l'épreuve (#2702, docs/adr/0079 §9) : masqué sans version publiée -->
+    <div id="kiosk-announced" hidden role="status"></div>
 
     <!-- Overlay note d'organisation -->
     <div id="org-note-overlay" role="status" aria-live="polite">
@@ -1445,10 +1421,6 @@
             <label class="settings-item">
               <input type="checkbox" id="cb-tableau" checked />
               <span data-i18n="kiosk.de_bracket">Tableau DE</span>
-            </label>
-            <label class="settings-item">
-              <input type="checkbox" id="cb-eta" checked />
-              <span data-i18n="kiosk.show_eta">Fin estimée</span>
             </label>
             <hr
              class="inl-23f265"/>
@@ -1667,6 +1639,6 @@
     </div></main>
 
     <script src="/js/kioskApp.js"></script>
-    <script src="/js/kioskEta.js"></script>
+    <script src="/js/kioskAnnounced.js"></script>
   </body>
 </html>

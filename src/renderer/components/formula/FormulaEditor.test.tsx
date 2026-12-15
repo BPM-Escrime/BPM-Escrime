@@ -751,7 +751,7 @@ describe('FormulaEditor : aide intégrée (#2013 F5)', () => {
   });
 });
 
-describe('FormulaEditor : poules de niveau par rang (docs/adr/0080)', () => {
+describe('FormulaEditor : poules de niveau par rang (docs/adr/0081)', () => {
   /** Deux tours de poules puis le tableau */
   const Editor: React.FC = () => {
     const [formula, setFormula] = useState<FormulaV2>(() => {

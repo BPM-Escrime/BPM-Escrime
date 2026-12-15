@@ -1,5 +1,5 @@
 /**
- * Poules de niveau par rang (docs/adr/0080, #2798) : répartition pure, tirage, contrôles de la
+ * Poules de niveau par rang (docs/adr/0081, #2798) : répartition pure, tirage, contrôles de la
  * formule (premier tour, relais, binômes), mode expert, aller-retour des opérations.
  */
 import { describe, expect, it } from 'vitest';
@@ -36,7 +36,7 @@ const ids = (pools: Fencer[][]) => pools.map(p => p.map(f => f.id));
 const range = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, i) => `f${from + i}`);
 
-describe('distributeFencersByRank (docs/adr/0080)', () => {
+describe('distributeFencersByRank (docs/adr/0081)', () => {
   it('blocs de rangs consécutifs, la poule 1 reçoit les meilleurs', () => {
     expect(ids(distributeFencersByRank(fencers(12), 3))).toEqual([
       range(1, 4),
@@ -78,7 +78,7 @@ describe('distributeFencersByRank (docs/adr/0080)', () => {
   });
 });
 
-describe('tirage « byRank » (docs/adr/0080)', () => {
+describe('tirage « byRank » (docs/adr/0081)', () => {
   const draw = (distribution?: 'byRank', separation = DEFAULT_POOL_SEPARATION) =>
     drawPools(fencers(12), {
       poolCount: 3,
@@ -206,7 +206,7 @@ const remarks = (
   scope: Parameters<typeof formulaV2Issues>[1] = { weapon: Weapon.EPEE }
 ) => formulaV2Issues(f, scope).filter(r => r.code === 'invalid_distribution');
 
-describe('contrôles de formule (docs/adr/0080)', () => {
+describe('contrôles de formule (docs/adr/0081)', () => {
   it('refusé au premier tour de la formule (ordre d’entrée)', () => {
     const out = remarks(formula(pool('a', { distribution: 'byRank' }), tableau('t')));
     expect(out).toHaveLength(1);

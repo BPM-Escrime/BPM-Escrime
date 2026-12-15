@@ -1,3 +1,4 @@
+import { operationPermissions } from '../../../shared/api/contractDef';
 /**
  * Fonctions du poste par le contrat (#1981 lot 2, docs/adr/0022), base SQLite réelle : réglages
  * et salles, thèmes, journée multi-épreuves et arbitres, RGPD, agent MCP ; refus des dépôts
@@ -753,7 +754,8 @@ d('Poste : agent MCP', () => {
 describe('contrat du poste', () => {
   // Fichiers de données (contractFiles.ts) : dataFiles.test.ts
   const ops = (Object.keys(contract) as OperationName[]).filter(
-    n => contract[n].permission === 'station:admin' && !(n in fileOperations)
+    n =>
+      operationPermissions(contract[n]).every(p => p === 'station:admin') && !(n in fileOperations)
   );
 
   it('88 opérations (dont 6 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire', () => {

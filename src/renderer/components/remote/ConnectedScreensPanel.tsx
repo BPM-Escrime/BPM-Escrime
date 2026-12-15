@@ -59,7 +59,6 @@ export const ConnectedScreensPanel: React.FC<ConnectedScreensPanelProps> = React
       suivants: true,
       tableau: true,
       rotationSec: 15,
-      eta: true,
     });
 
     // Abonnement aux mises à jour de la liste des clients connectés
@@ -228,7 +227,6 @@ export const ConnectedScreensPanel: React.FC<ConnectedScreensPanelProps> = React
                           suivants: true,
                           tableau: true,
                           rotationSec: 15,
-                          eta: true,
                         });
                       }}
                     >
@@ -258,7 +256,6 @@ export const ConnectedScreensPanel: React.FC<ConnectedScreensPanelProps> = React
                       { key: 'direct', label: t('rsm.view_live_matches') },
                       { key: 'suivants', label: t('rsm.view_next_matches') },
                       { key: 'tableau', label: t('rsm.view_bracket') },
-                      { key: 'eta', label: t('rsm.view_eta') },
                     ] as const
                   ).map(({ key, label }) => (
                     <label key={key} className="connected-screens-panel-7">

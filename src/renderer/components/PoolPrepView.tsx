@@ -269,7 +269,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
     label: string;
     enabled: boolean;
   }
-  // Poules de niveau par rang (docs/adr/0080) : club, région et nation inactifs, non modifiables
+  // Poules de niveau par rang (docs/adr/0081) : club, région et nation inactifs, non modifiables
   const byRank = distribution === 'byRank';
   const [separationCriteria, setSeparationCriteria] = useState<SeparationCriterion[]>(() => {
     const defaults: SeparationCriterion[] = [
@@ -405,7 +405,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
       poolCount: count,
       poolMaxScore: maxScore,
       separation: criteria,
-      // Poules de niveau par rang (docs/adr/0080)
+      // Poules de niveau par rang (docs/adr/0081)
       distribution,
       levelRankOf,
       customDistribution,

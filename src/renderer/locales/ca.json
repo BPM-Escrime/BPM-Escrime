@@ -1010,8 +1010,7 @@
     "view_next_matches": "Propers combats",
     "view_pools": "Poules",
     "view_ranking": "Classificació",
-    "qr_fencers": "Tiradors (proper combat i pista, {{count}})",
-    "view_eta": "Fi estimada (insígnia)"
+    "qr_fencers": "Tiradors (proper combat i pista, {{count}})"
   },
   "ui": {
     "configure_kiosk": "Configurar el mode quiosc",
@@ -1609,7 +1608,6 @@
     "view_final": "Classificació final",
     "view_next_matches": "Combats següents",
     "view_bracket": "Quadre d'ED",
-    "view_eta": "Fi estimada (distintiu)",
     "rotation": "Rotació (s):",
     "kiosk_sent": "Pantalla canviada a mode quiosc",
     "send_kiosk": "Envia al quiosc",

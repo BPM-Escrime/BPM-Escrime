@@ -1,7 +1,7 @@
 /**
  * BPM - Escrime - Répartition d'un tour de poules dans la formule (extrait de
  * formulaV2Operations) : valeurs admises, répartition inconnue, poules de niveau par rang
- * refusées au premier tour (docs/adr/0043, docs/adr/0080). Domaine pur.
+ * refusées au premier tour (docs/adr/0043, docs/adr/0081). Domaine pur.
  * Licensed under GPL-3.0
  */
 import type { FormulaPhaseV2, PoolDistribution, PoolRoundPhase } from './formulaV2';
@@ -17,7 +17,7 @@ function hasFightBefore(phases: readonly FormulaPhaseV2[], phase: FormulaPhaseV2
 
 /**
  * Remarques de répartition des tours de poules (`pool-<r>`) : valeur inconnue ; « byRank » sur
- * un tour sans phase de combat avant lui, réparti sur l'ordre d'entrée (docs/adr/0080). Dans
+ * un tour sans phase de combat avant lui, réparti sur l'ordre d'entrée (docs/adr/0081). Dans
  * une branche, des phases précèdent toujours la scission.
  */
 export function poolDistributionIssues(

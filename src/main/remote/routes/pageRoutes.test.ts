@@ -32,12 +32,7 @@ function makeCtx(overrides: Partial<RouteContext> = {}) {
     sendHtmlFromMemory: vi.fn(),
     checkArenaAuth: vi.fn(() => true),
     hasAnyValidToken: vi.fn(() => true),
-    computePhaseEta: vi.fn(() => ({
-      finishAt: 'x',
-      basis: 'measured',
-      remainingMatches: 1,
-      perMatchMinutes: 4,
-    })),
+    announced: { schedule: vi.fn(() => null) },
     ...overrides,
   } as unknown as RouteContext;
   registerPageRoutes(ctx);
@@ -100,6 +95,47 @@ describe('registerPageRoutes (#1065)', () => {
     expect((r.body as { next: { arena: number } }).next.arena).toBe(1);
   });
 
+  it('planning tireur : poule annoncée de la dernière version publiée (docs/adr/0079 §9)', () => {
+    const schedule = {
+      competitionId: 'c1',
+      version: 2,
+      publishedAt: '2026-12-15T07:00:00.000Z',
+      blocks: [
+        {
+          id: 'c1:pool:1',
+          kind: 'pool' as const,
+          index: 1,
+          strips: [4],
+          start: '2026-12-15T09:00:00.000Z',
+          end: '2026-12-15T10:00:00.000Z',
+        },
+      ],
+      event: null,
+    };
+    const pools = [{ id: 'p1', number: 1, fencers: [{ id: 'a' }, { id: 'b' }] }];
+    const { routes } = makeCtx({
+      announced: { schedule: () => schedule },
+      db: {
+        getSessionState: vi.fn(() => ({ pools })),
+        getPhasesByCompetition: vi.fn(() => []),
+        getPoolsByPhase: vi.fn(() => []),
+        getTableauMatchesForExport: vi.fn(() => []),
+      } as unknown as RouteContext['db'],
+    } as Partial<RouteContext>);
+    const r = res();
+    routes.get('/api/public/fencers/:fencerId/schedule')!({ params: { fencerId: 'a' } }, r);
+    expect((r.body as { announcedPool: unknown }).announcedPool).toEqual({
+      number: 1,
+      strips: [4],
+      start: '2026-12-15T09:00:00.000Z',
+    });
+    // Sans version publiée : aucune heure
+    const none = makeCtx({ announced: { schedule: () => null } } as Partial<RouteContext>);
+    const r2 = res();
+    none.routes.get('/api/public/fencers/:fencerId/schedule')!({ params: { fencerId: 'a' } }, r2);
+    expect((r2.body as { announcedPool: unknown }).announcedPool).toBeNull();
+  });
+
   it('planning tireur : matchs de tableau terminés lus en base', () => {
     const { routes } = makeCtx({
       db: {
@@ -135,12 +171,48 @@ describe('registerPageRoutes (#1065)', () => {
     expect(r2.statusCode).toBe(400);
   });
 
-  it('ETA publique : null sans session ou en entraînement', () => {
+  const SCHEDULE = {
+    competitionId: 'c1',
+    version: 2,
+    publishedAt: '2026-12-15T08:00:00.000Z',
+    blocks: [
+      {
+        id: 'c1:pool:1',
+        kind: 'pool',
+        index: 1,
+        strips: [1, 2],
+        start: '2026-12-15T09:00:00.000Z',
+        end: '2026-12-15T10:00:00.000Z',
+      },
+    ],
+    event: null,
+  };
+
+  it('horaire annoncé : null sans session ou en entraînement, jamais mis en cache (docs/adr/0079 §9)', () => {
     const r1 = res();
-    makeCtx({ session: null }).routes.get('/api/public/eta')!({}, r1);
-    expect(r1.body).toEqual({ eta: null });
+    makeCtx({ session: null }).routes.get('/api/public/announced-schedule')!({}, r1);
+    expect(r1.body).toEqual({ schedule: null });
+    expect(r1.headers['Cache-Control']).toBe('no-store');
+    const schedule = vi.fn(() => SCHEDULE);
     const r2 = res();
-    makeCtx().routes.get('/api/public/eta')!({}, r2);
-    expect((r2.body as { eta: { remainingMatches: number } }).eta.remainingMatches).toBe(1);
+    makeCtx({ isTrainingMode: true, announced: { schedule } } as Partial<RouteContext>).routes.get(
+      '/api/public/announced-schedule'
+    )!({}, r2);
+    expect(r2.body).toEqual({ schedule: null });
+    expect(schedule).not.toHaveBeenCalled();
+  });
+
+  it('horaire annoncé : la version publiée telle quelle, sans auteur', () => {
+    const r = res();
+    makeCtx({ announced: { schedule: () => SCHEDULE } } as Partial<RouteContext>).routes.get(
+      '/api/public/announced-schedule'
+    )!({}, r);
+    const { schedule } = r.body as { schedule: Record<string, unknown> };
+    expect(schedule).toEqual(SCHEDULE);
+    expect(schedule).not.toHaveProperty('publishedBy');
+  });
+
+  it('plus de route /api/public/eta : la fin estimée a quitté le réseau (docs/adr/0079 §9)', () => {
+    expect(makeCtx().routes.has('/api/public/eta')).toBe(false);
   });
 });

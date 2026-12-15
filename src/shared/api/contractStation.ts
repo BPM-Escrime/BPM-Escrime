@@ -46,6 +46,7 @@ import type {
   DayStripStatus,
   DaySyncResult,
   DayUnavailability,
+  AnnouncedSchedule,
   DayPlanMove,
   DayPlanPin,
   DayPlanVersionInfo,
@@ -221,6 +222,33 @@ const isTheme = (v: unknown): v is CustomTheme => {
     JSON.stringify(v).length <= 10_000_000
   );
 };
+/** Horaire annoncé d'une épreuve (docs/adr/0079 §3) : identifiants, pistes et instants ISO */
+const AnnouncedTime = z.string().nullable();
+const AnnouncedScheduleSchema = z.object({
+  competitionId: z.string(),
+  version: z.number().int(),
+  publishedAt: z.string(),
+  blocks: z.array(
+    z.object({
+      id: z.string(),
+      kind: z.enum(['pool', 'tableau']),
+      index: z.number().int(),
+      strips: z.array(z.number().int()),
+      start: z.string(),
+      end: z.string(),
+    })
+  ),
+  event: z
+    .object({
+      start: AnnouncedTime,
+      poolsEnd: AnnouncedTime,
+      tableauStart: AnnouncedTime,
+      finalAt: AnnouncedTime,
+      end: AnnouncedTime,
+    })
+    .nullable(),
+}) satisfies z.ZodType<AnnouncedSchedule>;
+
 export const ThemeSchema = z.custom<CustomTheme>(isTheme, 'Thème d’écran invalide');
 
 // ─── Journée multi-épreuves ──────────────────────────────────────────────────
@@ -285,14 +313,14 @@ export const stationOperations = {
       'Paramètres du poste enregistrés : langue, thème, logo, serveur distant, économie d’encre.',
     input: z.object({}),
     output: z.custom<AppSettings>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   updateStationSettings: command({
     description:
       'Modifie des paramètres du poste (tout ou rien) ; renvoie les paramètres effectifs. Valeur refusée : station_refused.',
     input: SettingsPatchSchema,
     output: z.custom<AppSettings>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   getResolvedSetting: query({
     description:
@@ -303,14 +331,14 @@ export const stationOperations = {
       eventDayId: DayId.optional(),
     }),
     output: z.unknown(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   importLegacySettings: command({
     description:
       'Reprend les réglages de localStorage (clés historiques) : « missing » seulement les clés absentes de la base, « write » écriture courante. Renvoie les clés écrites.',
     input: z.object({ values: LegacyValuesSchema, mode: z.enum(['missing', 'write']) }),
     output: z.array(z.string()),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   // ── Dossiers du poste (#2134, docs/adr/0030) : chemin choisi par desktop.pickDirectory ──
   getBackupDir: query({
@@ -318,61 +346,61 @@ export const stationOperations = {
       'Dossier des sauvegardes automatiques et de « Enregistrer » ; isDefault : pas de réglage, <Documents>/BPM - Escrime.',
     input: z.object({}),
     output: z.custom<BackupDirDTO>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   setBackupDir: command({
     description:
       'Fixe le dossier de sauvegarde du poste : chemin absolu d’un dossier existant et inscriptible (dir_not_found sinon) ; renvoie le dossier effectif.',
     input: z.object({ path: DirPath }),
     output: z.custom<BackupDirDTO>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   resetBackupDir: command({
     description:
       'Revient au dossier de sauvegarde par défaut ; renvoie le dossier effectif. Dossiers propres des épreuves gardés.',
     input: z.object({}),
     output: z.custom<BackupDirDTO>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   getCompetitionBackupDir: query({
     description:
       'Dossier propre d’une épreuve sur ce poste (sauvegarde automatique, « Enregistrer sous ») ; null : dossier du poste.',
     input: z.object({ competitionId: CompetitionId }),
     output: CompetitionBackupDirSchema,
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   setCompetitionBackupDir: command({
     description:
       'Fixe le dossier propre d’une épreuve sur ce poste : chemin absolu d’un dossier existant et inscriptible (dir_not_found sinon).',
     input: z.object({ competitionId: CompetitionId, path: DirPath }),
     output: CompetitionBackupDirSchema,
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   resetCompetitionBackupDir: command({
     description: 'Retire le dossier propre d’une épreuve : retour au dossier du poste.',
     input: z.object({ competitionId: CompetitionId }),
     output: CompetitionBackupDirSchema,
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   listAgentFolders: query({
     description:
       'Dossiers où l’agent lit des fichiers d’import et écrit des exports ; vide : les dossiers par défaut.',
     input: z.object({}),
     output: z.custom<AgentFolders>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   addAgentFolder: command({
     description:
       'Ajoute un dossier à la liste de l’agent : chemin absolu d’un dossier existant (dir_not_found sinon) ; sans effet s’il y est déjà.',
     input: z.object({ path: DirPath }),
     output: z.custom<AgentFolders>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   removeAgentFolder: command({
     description: 'Retire un dossier de la liste de l’agent.',
     input: z.object({ folder: z.string().max(1024) }),
     output: z.custom<AgentFolders>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   // ── Bibliothèque de logos (<userData>/logos.json) ; logo actif : paramètre `logo` ──
   getLogoLibrary: query({
@@ -380,13 +408,13 @@ export const stationOperations = {
       'Logos enregistrés sur le poste (nom et data URL) ; le logo actif est le paramètre logo de getStationSettings.',
     input: z.object({}),
     output: z.custom<LogoLibraryEntry[]>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   updateLogoLibrary: command({
     description: `Remplace la bibliothèque de logos du poste (${MAX_LOGO_LIBRARY} au plus, doublons d’id ignorés) ; renvoie la bibliothèque enregistrée.`,
     input: z.object({ logos: z.array(LogoEntrySchema).max(MAX_LOGO_LIBRARY) }),
     output: z.custom<LogoLibraryEntry[]>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   // ── Proxy réseau du poste : session Electron (mises à jour, webhooks, recherche de lieu) ──
   getProxySettings: query({
@@ -394,28 +422,28 @@ export const stationOperations = {
       'Proxy réseau du poste : system (celui du système), direct (aucun) ou manual (serveur et exclusions).',
     input: z.object({}),
     output: z.custom<ProxySettingsDTO>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   updateProxySettings: command({
     description:
       'Applique et enregistre le proxy réseau du poste (connexions ouvertes coupées) ; renvoie le réglage normalisé. Serveur invalide (hôte:port, schéma http, https, socks4 ou socks5, sans identifiants) : station_refused.',
     input: ProxySettingsSchema,
     output: z.custom<ProxySettingsDTO>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   testProxy: command({
     description:
       'Essaie le proxy réseau du poste sur GitHub : route résolue (« DIRECT », « PROXY hôte:port »…) et réussite de la requête.',
     input: z.object({}),
     output: z.object({ ok: z.boolean(), resolved: z.string() }),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   onStationSettingsChanged: subscription({
     description:
       'Paramètres du poste modifiés hors de l’écran (agent) : langue et thème sont à relire (getStationSettings).',
     input: z.object({}),
     output: z.object({}),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
 
   // ── Salles ──
@@ -423,26 +451,26 @@ export const stationOperations = {
     description: 'Salles déclarées, avec leurs pistes.',
     input: z.object({}),
     output: z.custom<Venue[]>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   saveVenue: command({
     description:
       'Crée une salle (sans id) ou remplace une salle et ses pistes ; la première salle devient celle par défaut.',
     input: VenueInputSchema,
     output: z.custom<Venue>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   deleteVenue: command({
     description: 'Supprime une salle ; les journées et séances qui l’utilisaient n’en ont plus.',
     input: z.object({ venueId: VenueId }),
     output: Nothing,
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   setDefaultVenue: command({
     description: 'Désigne la salle par défaut.',
     input: z.object({ venueId: VenueId }),
     output: Nothing,
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
 
   // ── Durées de match (#1965) : référence réglage du DT > historique (≥ 30 matchs) > défaut ──
@@ -451,7 +479,7 @@ export const stationOperations = {
       'Durées de match de référence du poste par arme, phase, score, sexe et catégorie : référence effective, historique mesuré, réglage du DT, changement de piste.',
     input: z.object({}),
     output: MatchDurationsView,
-    permission: 'station:admin',
+    permissions: ['station:admin'],
     mcp: { name: 'get_match_durations', title: 'Durées de match de référence' },
   }),
   updateMatchDurationSettings: command({
@@ -467,21 +495,21 @@ export const stationOperations = {
         .optional(),
     }),
     output: MatchDurationsView,
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   recordMatchDurationHistory: command({
     description:
       'Ajoute à l’historique du poste les durées mesurées d’une épreuve (médiane, 80ᵉ centile, nombre de matchs par clé, sans donnée personnelle) ; remplace son apport précédent. Fait aussi à la fin du tableau.',
     input: z.object({ competitionId: CompetitionId }),
     output: z.object({ samples: z.number().int(), keys: z.number().int() }),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   resetMatchDurationHistory: command({
     description:
       'Efface l’historique des durées de match du poste ; les réglages du DT sont gardés.',
     input: z.object({}),
     output: MatchDurationsView,
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
 
   // ── Modèles de formule (docs/adr/0033) : fournis en lecture seule, personnels du poste ──
@@ -508,7 +536,7 @@ export const stationOperations = {
       templates: z.custom<Array<FormulaTemplate & { score: number; reasons: TemplateReason[] }>>(),
       standardId: z.string().nullable(),
     }),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
     mcp: { name: 'list_formula_templates', title: 'Lister les modèles de formule' },
   }),
   saveFormulaTemplate: command({
@@ -529,13 +557,13 @@ export const stationOperations = {
       body: FormulaTemplateBodySchema,
     }),
     output: z.object({ template: z.custom<FormulaTemplate>() }),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   deleteFormulaTemplate: command({
     description: 'Supprime un modèle de formule personnel. Modèle fourni : station_refused.',
     input: z.object({ id: z.string().min(1).max(200) }),
     output: Nothing,
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
 
   // ── Recherche de lieu (docs/adr/0026) ──
@@ -550,7 +578,7 @@ export const stationOperations = {
       suggestions: z.custom<PlaceSuggestion[]>(),
       unavailable: z.boolean(),
     }),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
 
   // ── Thèmes d'écrans ──
@@ -558,19 +586,19 @@ export const stationOperations = {
     description: 'Thèmes d’écrans enregistrés (arène, kiosque, public, arbitre, poule).',
     input: z.object({}),
     output: z.custom<CustomTheme[]>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   saveScreenTheme: command({
     description: 'Enregistre un thème d’écran : remplace celui de même id, sinon l’ajoute.',
     input: z.object({ theme: ThemeSchema }),
     output: Nothing,
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   deleteScreenTheme: command({
     description: 'Supprime un thème d’écran.',
     input: z.object({ themeId: ThemeId }),
     output: Nothing,
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
 
   // ── Journée multi-épreuves ──
@@ -578,93 +606,93 @@ export const stationOperations = {
     description: 'Journées multi-épreuves, avec leurs épreuves rattachées.',
     input: z.object({}),
     output: z.custom<EventDay[]>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   createEventDay: command({
     description:
       'Crée une journée (nom, date, nombre de pistes ; sans pistes, celles de la salle ou de la salle par défaut).',
     input: z.object({ ...DayFields, venueId: VenueId.nullable().optional() }),
     output: z.custom<EventDay>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   updateEventDayDetails: command({
     description:
       'Modifie le nom, la date ou le nombre de pistes d’une journée ; null si elle n’existe pas.',
     input: z.object({ dayId: DayId, details: z.object(DayFields).partial() }),
     output: z.custom<EventDay | null>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   deleteEventDay: command({
     description:
       'Supprime une journée : ses épreuves sont détachées, son groupe d’arbitres est effacé.',
     input: z.object({ dayId: DayId }),
     output: Nothing,
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   assignCompetitionToDay: command({
     description:
       'Rattache une épreuve à une journée (dayId null : la détache). Rattachement : arbitres de l’épreuve importés dans la journée puis reportés dans chaque épreuve.',
     input: z.object({ competitionId: CompetitionId, dayId: DayId.nullable() }),
     output: z.custom<DaySyncResult>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   getEventDayOverview: query({
     description: 'Statut commun des arbitres de la journée (libre, occupé) et conflits.',
     input: z.object({ dayId: DayId }),
     output: z.custom<EventDayOverview>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   listEventDayReferees: query({
     description: 'Arbitres du groupe de la journée, avec leurs armes d’arbitrage.',
     input: z.object({ dayId: DayId }),
     output: z.custom<DayReferee[]>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   registerEventDayReferee: command({
     description: 'Ajoute un arbitre au groupe de la journée.',
     input: z.object({ dayId: DayId, details: z.object(DayRefereeFields) }),
     output: z.custom<DayReferee>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   updateEventDayRefereeDetails: command({
     description: 'Modifie un arbitre du groupe de la journée.',
     input: z.object({ refereeId: DayRefereeId, details: z.object(DayRefereeFields) }),
     output: Nothing,
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   removeEventDayReferee: command({
     description: 'Retire un arbitre du groupe de la journée.',
     input: z.object({ refereeId: DayRefereeId }),
     output: Nothing,
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   syncEventDayReferees: command({
     description:
       'Importe les arbitres des épreuves dans la journée puis reporte le groupe dans chaque épreuve selon son arme.',
     input: z.object({ dayId: DayId }),
     output: z.custom<DaySyncResult>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   listBusyElsewhere: query({
     description:
       'Arbitres de l’épreuve occupés dans une autre épreuve de la même journée, par identifiant d’arbitre de l’épreuve.',
     input: z.object({ competitionId: CompetitionId }),
     output: z.custom<Record<string, DayRefereeAssignment[]>>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   getDayStripBoard: query({
     description:
       'Pistes de la journée en temps réel : occupation par les serveurs distants, réservation, propositions de travail ; null si la journée n’existe pas.',
     input: z.object({ dayId: DayId }),
     output: z.custom<DayStripBoard | null>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   getDayTimeline: query({
     description:
       'Onglet Salle (docs/adr/0067) : par épreuve de la journée, phase, matchs saisis / total, horaire annoncé, fin estimée par le planificateur de journée recalé, pastille (terminée, rouge « blocage » avec ses motifs, grise « sans horaire »). Champ « plan » (docs/adr/0069) : pistes de la journée et leurs fenêtres d’indisponibilité, blocs par piste (poules, tours de tableau, commencés ou à venir), heures prévues des phases par épreuve, alertes (arbitres insuffisants, aucune piste), charge des arbitres par arme, repos entre deux tours.',
     input: z.object({ dayId: DayId }),
     output: z.custom<DayTimeline>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
     mcp: { name: 'get_day_timeline', title: 'Salle : état temporel de la journée' },
   }),
   getMatchSchedule: query({
@@ -672,14 +700,14 @@ export const stationOperations = {
       'Heure prévue de chaque match d’une épreuve (docs/adr/0070) : déduite des blocs du plan de sa journée, même appel du planificateur que getDayTimeline ; poule dans l’ordre des matchs, tableau par vagues sur les pistes du tour. Match réglé ou en cours : absent. Épreuve hors journée : dayId null, aucune heure. Jamais sur le réseau.',
     input: z.object({ competitionId: CompetitionId }),
     output: z.custom<MatchSchedule>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   getDayStripOccupation: query({
     description:
       'Occupation des pistes de la salle sur la journée, lue en base (poule ou match en cours).',
     input: z.object({ dayId: DayId }),
     output: z.custom<DayStripStatus[]>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   assignDayStrip: command({
     description:
@@ -690,7 +718,7 @@ export const stationOperations = {
       key: z.string().max(300),
     }),
     output: z.boolean(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   setDayStripRule: command({
     description:
@@ -701,13 +729,13 @@ export const stationOperations = {
       rule: StripRuleSchema.nullable(),
     }),
     output: z.boolean(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   setDayAutoAssign: command({
     description: 'Active ou coupe l’affectation automatique des pistes libres de la journée.',
     input: z.object({ dayId: DayId, on: z.boolean() }),
     output: z.boolean(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
 
   // ── Indisponibilités datées (#2700, docs/adr/0068) ──
@@ -716,7 +744,7 @@ export const stationOperations = {
       'Indisponibilités datées de la journée (docs/adr/0068) : fenêtres [début, fin[ des arbitres du groupe (arrivée, départ, pause) et des pistes de la salle (échauffement, cérémonie, réservation). Début null : depuis l’ouverture ; fin null : jusqu’à nouvel ordre.',
     input: z.object({ dayId: DayId }),
     output: z.custom<DayUnavailability[]>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
     mcp: { name: 'list_day_unavailabilities', title: 'Indisponibilités datées de la journée' },
   }),
   setDayRefereePresence: command({
@@ -729,7 +757,7 @@ export const stationOperations = {
       departure: IsoInstant.nullable(),
     }),
     output: z.object({ arrival: z.string().nullable(), departure: z.string().nullable() }),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
     mcp: {
       name: 'set_day_referee_presence',
       title: 'Arrivée et départ d’un arbitre',
@@ -750,14 +778,14 @@ export const stationOperations = {
       reason: z.enum(['break', 'warmup', 'ceremony', 'reserved', 'other']),
     }),
     output: z.custom<DayUnavailability>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
     mcp: { name: 'add_day_unavailability', title: 'Ajouter une indisponibilité datée' },
   }),
   removeDayUnavailability: command({
     description: 'Retire une fenêtre d’indisponibilité de la journée ; false si elle n’existe pas.',
     input: z.object({ dayId: DayId, id: Id.describe('Fenêtre (listDayUnavailabilities)') }),
     output: z.boolean(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
     mcp: {
       name: 'remove_day_unavailability',
       title: 'Retirer une indisponibilité datée',
@@ -774,7 +802,7 @@ export const stationOperations = {
       version: z.number().int().min(1).optional().describe('Version ; absente : la dernière'),
     }),
     output: z.custom<PublishedDayPlan | null>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
     mcp: { name: 'get_published_day_plan', title: 'Plan publié de la journée' },
   }),
   listDayPlanVersions: query({
@@ -782,7 +810,7 @@ export const stationOperations = {
       'Versions publiées du plan de la journée, la première en tête : numéro, instant, auteur, convocations déplacées par rapport à la version précédente.',
     input: z.object({ dayId: DayId }),
     output: z.custom<DayPlanVersionInfo[]>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
     mcp: { name: 'list_day_plan_versions', title: 'Versions du plan de la journée' },
   }),
   pinDayPlanBlock: command({
@@ -799,7 +827,7 @@ export const stationOperations = {
       placed: { blockId: string; strips: number[]; start: string; end: string } | null;
       shifted: { requested: string; start: string; cause: string } | null;
     }>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
     mcp: { name: 'pin_day_plan_block', title: 'Déplacer un bloc du plan', idempotent: true },
   }),
   unpinDayPlanBlock: command({
@@ -807,7 +835,7 @@ export const stationOperations = {
       'Rend un bloc déplacé au planificateur (docs/adr/0079 §4) ; false s’il n’était pas déplacé.',
     input: z.object({ dayId: DayId, blockId: z.string().min(1).max(200) }),
     output: z.boolean(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
     mcp: {
       name: 'unpin_day_plan_block',
       title: 'Rendre un bloc au planificateur',
@@ -823,15 +851,24 @@ export const stationOperations = {
       confirmMoves: z.boolean().default(false),
     }),
     output: z.custom<{ version: number; publishedAt: string; moves: DayPlanMove[] }>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
     mcp: { name: 'publish_day_plan', title: 'Publier le plan de la journée' },
+  }),
+  getAnnouncedSchedule: query({
+    description:
+      'Horaire annoncé d’une épreuve par la dernière version publiée du plan de sa journée (docs/adr/0079 §3, §9) : version et instant de publication ; par bloc (poule, tour de tableau) : pistes, début et fin annoncés ; épreuve : début, fin des poules, début du tableau, finale, fin. Ni auteur ni nom. null sans version publiée ou hors journée. Lisible au poste client et aux comptes : c’est l’heure imprimée sur les feuilles et montrée sur le réseau.',
+    input: z.object({ competitionId: CompetitionId }),
+    // Servie hors du poste : sortie décrite, pas z.custom (docs/adr/0008 amendée)
+    output: AnnouncedScheduleSchema.nullable(),
+    permissions: ['competition:read'],
+    mcp: { name: 'get_announced_schedule', title: 'Horaire annoncé d’une épreuve' },
   }),
   listRefereeAbsences: query({
     description:
       'Fenêtres d’indisponibilité de chaque arbitre de l’épreuve (clé : arbitre de l’épreuve, comme listBusyElsewhere), par son lien avec l’arbitre de journée, et créneaux de poule d’un arbitre qui tire (motif fencing, calculé, docs/adr/0071) ; vide hors journée.',
     input: z.object({ competitionId: CompetitionId }),
     output: z.custom<Record<string, DayUnavailability[]>>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
 
   // ── RGPD ──
@@ -840,48 +877,48 @@ export const stationOperations = {
       'Personnes retrouvées par nom, prénom ou licence : leurs fiches tireur et membre du club.',
     input: z.object({ query: z.string().max(1000) }),
     output: z.custom<PrivacyPerson[]>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   getPersonData: query({
     description:
       'Données d’une personne (droit d’accès et de portabilité) : lignes brutes par table.',
     input: z.object(PersonRefFields),
     output: z.custom<PersonalDataExport>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   anonymizePerson: command({
     description:
       'Anonymise une personne dans toutes les épreuves et le club. Refusé par competition_open si une de ses épreuves est ouverte.',
     input: z.object(PersonRefFields),
     output: z.object({ fencers: z.number(), members: z.number(), pseudonym: z.string() }),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   erasePerson: command({
     description:
       'Efface définitivement une personne (droit à l’effacement). Refusé par competition_open si une de ses épreuves est ouverte.',
     input: z.object(PersonRefFields),
     output: z.object({ fencers: z.number(), members: z.number() }),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   getPrivacySettings: query({
     description:
       'Réglages RGPD : noms sur le réseau, durées de conservation, action, purge automatique.',
     input: z.object({}),
     output: z.custom<PrivacySettings>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   updatePrivacySettings: command({
     description:
       'Modifie les réglages RGPD ; l’affichage des noms sur le réseau est appliqué à chaud. Renvoie les réglages effectifs.',
     input: PrivacyPatchSchema,
     output: z.custom<PrivacySettings>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   listRetentionCandidates: query({
     description: 'Épreuves et membres inactifs dont la durée de conservation est dépassée.',
     input: z.object({}),
     output: z.custom<RetentionCandidates>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   applyRetention: command({
     description:
@@ -891,7 +928,7 @@ export const stationOperations = {
       memberIds: z.array(Id).max(5000).optional(),
     }),
     output: z.custom<RetentionPurgeResult>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
 
   // ── Agent MCP ──
@@ -900,26 +937,26 @@ export const stationOperations = {
       'État du serveur MCP intégré : activation, port, adresse, jeton, erreur de démarrage.',
     input: z.object({}),
     output: z.custom<McpStatus>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   updateMcpSettings: command({
     description:
       'Active ou règle le serveur MCP (port, écriture) puis le démarre, le redémarre ou l’arrête.',
     input: McpPatchSchema,
     output: z.custom<McpStatus>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   regenerateMcpToken: command({
     description: 'Nouveau jeton du serveur MCP : l’ancien est refusé, le serveur redémarre.',
     input: z.object({}),
     output: z.custom<McpStatus>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   listMcpLog: query({
     description: 'Derniers appels reçus par le serveur MCP (200 au plus).',
     input: z.object({}),
     output: z.custom<McpLogEntry[]>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
 
   // ── Publication des résultats (GREG, FTP) : XML construit par le moteur ──

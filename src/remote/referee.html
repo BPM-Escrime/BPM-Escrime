@@ -7,7 +7,7 @@
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
     />
     <title data-i18n="referee.title">Arbitrage - Arène BPM - Escrime</title>
-    <script src="/common.js"></script><script src="/js/icons.js"></script><link rel="stylesheet" href="/tokens.css" />
+    <script src="/common.js"></script><script src="/js/icons.js"></script><script src="/js/announced.js"></script><link rel="stylesheet" href="/tokens.css" />
     <script src="/js/timerFormat.js"></script><script src="/js/priorityDraw.js"></script>
     <script src="/js/offlineQueue.js"></script>
     <script src="/js/refereeFaults.js"></script>
@@ -1317,7 +1317,7 @@
       </div>
     </div>
 
-    <button type="button" id="sync-badge" class="sync-badge online" aria-live="polite" data-i18n="referee.sync_online" data-click="refereeApp.retrySync">En ligne</button>
+    <div data-announced hidden></div><button type="button" id="sync-badge" class="sync-badge online" aria-live="polite" data-i18n="referee.sync_online" data-click="refereeApp.retrySync">En ligne</button>
 
     <div class="main-container" role="main">
       <!-- Match actif -->

@@ -1010,8 +1010,7 @@
     "view_next_matches": "Nächste Matches",
     "view_pools": "Gruppen",
     "view_ranking": "Rangliste",
-    "qr_fencers": "Fechter (nächstes Gefecht und Bahn, {{count}})",
-    "view_eta": "Voraussichtliches Ende (Badge)"
+    "qr_fencers": "Fechter (nächstes Gefecht und Bahn, {{count}})"
   },
   "ui": {
     "configure_kiosk": "Kiosk-Modus konfigurieren",
@@ -1609,7 +1608,6 @@
     "view_final": "Endrangliste",
     "view_next_matches": "Nächste Gefechte",
     "view_bracket": "KO-Tableau",
-    "view_eta": "Voraussichtliches Ende (Abzeichen)",
     "rotation": "Rotation (s):",
     "kiosk_sent": "Bildschirm in den Kiosk-Modus umgeschaltet",
     "send_kiosk": "An Kiosk senden",

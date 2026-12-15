@@ -1108,7 +1108,7 @@ function formulaIssues(
     f.general.rankingFilters && !inBranch ? rankingFilterKeysIssue(f.general.rankingFilters) : null;
   if (filters)
     out.push(remark('invalid_ranking_filters', null, `filtres du classement : ${filters}`));
-  // Répartition : inconnue, ou par rang au premier tour (docs/adr/0043, docs/adr/0080)
+  // Répartition : inconnue, ou par rang au premier tour (docs/adr/0043, docs/adr/0081)
   out.push(...poolDistributionIssues(f.phases, inBranch));
   const pools = f.phases.filter(isPool);
   pools.forEach((p, r) => {

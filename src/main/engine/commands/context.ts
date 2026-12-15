@@ -89,6 +89,13 @@ export interface CommandContext {
     admin?: RemoteAdminPort;
   };
   /**
+   * Horaire annoncé (docs/adr/0079 §9) : une version du plan de la journée vient d'être publiée,
+   * les serveurs distants actifs de ces épreuves rediffusent kiosque et arènes. Branché par
+   * l'écran (main.ts) et par le MCP (writeDomain) : l'agent publie aux mêmes conditions (§3).
+   * Absent : tests ; sans effet pour une épreuve sans serveur.
+   */
+  announced?: { changed(competitionIds: ReadonlyArray<string>): void };
+  /**
    * Services du poste du Mode Club (tablettes du serveur d'entraînement, synchronisation,
    * sauvegardes) : dépendent d'Electron, branchés par main.ts (docs/adr/0022). Absent : tests.
    */

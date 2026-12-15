@@ -6,18 +6,22 @@
  */
 import { describe, expect, it } from 'vitest';
 import { contract, type OperationName } from '../../../shared/api/contract';
+import { operationPermissions } from '../../../shared/api/contractDef';
 import { WS_READ_PERMISSIONS, wsAccountRefusal, wsRefusal } from './wsAdapter';
 import type { StationAccount } from '../../../shared/domain/stations/roles';
 
 const LOCAL = ['club:', 'station:', 'remote:'] as const;
-const isLocal = (permission: string) => LOCAL.some(prefix => permission.startsWith(prefix));
+const isLocal = (permissions: readonly string[]) =>
+  permissions.some(p => LOCAL.some(prefix => p.startsWith(prefix)));
 
 const localOps = (Object.keys(contract) as OperationName[]).filter(n =>
-  isLocal(contract[n].permission)
+  isLocal(operationPermissions(contract[n]))
 );
 
 describe.each(LOCAL)('wsRefusal : opérations %s*', prefix => {
-  const ops = localOps.filter(n => contract[n].permission.startsWith(prefix));
+  const ops = localOps.filter(n =>
+    operationPermissions(contract[n]).every(p => p.startsWith(prefix))
+  );
 
   it('le contrat compte des opérations de ce groupe', () => {
     expect(ops.length).toBeGreaterThan(0);
@@ -82,7 +86,7 @@ describe('opérations du poste : pas d’outil MCP', () => {
 describe('STATION_PERMISSIONS (pas de journal, pas de réseau)', () => {
   it('couvre exactement les droits club:, station: et remote: du contrat', async () => {
     const { STATION_PERMISSIONS } = await import('../../../shared/api/contractDef');
-    const local = new Set(localOps.map(n => contract[n].permission));
+    const local = new Set(localOps.flatMap(n => operationPermissions(contract[n])));
     expect([...STATION_PERMISSIONS].sort()).toEqual([...local].sort());
     expect([...STATION_PERMISSIONS].filter(p => WS_READ_PERMISSIONS.has(p))).toEqual([]);
   });

@@ -19,6 +19,7 @@ import {
   type DocumentPrintStatus,
   type PrintSummary,
 } from '../../../shared/domain/printing/printStatus';
+import { announcedRoundBlock } from '../../../shared/domain/dayPlan/announcedSchedule';
 import type { BracketTreePaper } from '../../../shared/utils/pdfExport/bracketTreePdf';
 import { pdfFileName, roundsPart } from '../../../shared/utils/pdfExport/fileNames';
 import { escHtml } from '../../../shared/utils/pdfExport/bookToc';
@@ -88,9 +89,23 @@ export function useTableauPrinting({
     }
   }, []);
 
+  // Heure annoncée du tour par le plan publié (docs/adr/0079 §9) : imprimée sur la feuille de match
+  // et en en-tête de l'arbre, comprise dans leurs empreintes (docs/adr/0064). Tableau principal
+  // seulement : les tours des tableaux de classement et de la consolante n'ont pas de bloc propre
+  const schedule = printTracking?.schedule ?? null;
+  const mainIds = useMemo(() => new Set(matches.map(m => m.id)), [matches]);
+  const announcedStartOf = useCallback(
+    (m: TableauMatch): string | null =>
+      mainIds.has(m.id) ? (announcedRoundBlock(schedule, m.round)?.start ?? null) : null,
+    [schedule, mainIds]
+  );
   const withCode = useCallback(
-    (m: TableauMatch) => ({ ...m, code: matchCodes.get(m.id) }),
-    [matchCodes]
+    (m: TableauMatch) => ({
+      ...m,
+      code: matchCodes.get(m.id),
+      announcedStart: announcedStartOf(m),
+    }),
+    [matchCodes, announcedStartOf]
   );
   const sheetDoc = useCallback(
     (m: TableauMatch): PrintedDocumentRef => tableauMatchSheetDocument(withCode(m)),
@@ -271,6 +286,7 @@ export function useTableauPrinting({
     sheetsFileName,
     recordSheets,
     treeFileName,
+    announcedStartOf,
     buildTreeHTML,
     recordTree,
     treeDoc,

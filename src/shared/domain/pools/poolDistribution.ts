@@ -72,7 +72,7 @@ export function distributeFencersGroupedByLevel(
 }
 
 /**
- * Poules de niveau par rang (docs/adr/0080) : l'ordre reçu (entrées directes, puis classement
+ * Poules de niveau par rang (docs/adr/0081) : l'ordre reçu (entrées directes, puis classement
  * du tour précédent) est coupé en blocs de rangs consécutifs, un par poule ; la poule 1 reçoit
  * les meilleurs. Poules inégales : les plus grandes en tête. Aucune séparation club / nation.
  */

@@ -35,6 +35,12 @@ export interface PoolViewProps {
   competitionId?: string;
   /** Suivi des impressions (docs/adr/0064) : pastille du bouton et feuille enregistrée */
   printTracking?: import('../../hooks/usePrintTracking').PrintTracking;
+  /**
+   * Début annoncé de la poule (ISO, dernière version publiée du plan de la journée) : date et
+   * heure imprimées sur la feuille et comprises dans son empreinte (docs/adr/0079 §9, docs/adr/0064) ;
+   * absent sans version publiée : case blanche
+   */
+  announcedStart?: string | null;
   /** Bouton 🖨️ : boîte commune des feuilles de poule, cette poule choisie (docs/adr/0064) ;
    *  absent = boîte de la seule poule */
   onPrintPool?: () => void;

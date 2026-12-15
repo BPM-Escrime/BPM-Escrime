@@ -98,7 +98,7 @@ Décision : [ADR-0078](adr/0078-consolante.md). Usage dans le guide : [Consolant
 
 ## Poules de niveau
 
-Décision : [ADR-0080](adr/0080-poules-de-niveau-par-rang.md). Usage dans le guide : [Poules de niveau](FORMULES.md#poules-de-niveau).
+Décision : [ADR-0081](adr/0081-poules-de-niveau-par-rang.md). Usage dans le guide : [Poules de niveau](FORMULES.md#poules-de-niveau).
 
 - Valeur `byRank` du réglage `distribution` du tour de poules (`PoolDistribution` : `serpentine` | `byLevel` | `byRank`), par `updateCompetitionFormula` (`setPhase`, écran et MCP) ; `null` la retire. Réglage expert (`formulaExpert.ts`).
 - Contrôles (`poolDistributionIssues`, `shared/domain/formula/poolDistributionIssues.ts`) : `invalid_distribution` (refus `invalid_settings`) sur un tour de poules sans phase de combat avant lui (premier tour de la formule) ; en équipes en relais, `team_brick_unsupported` ; admise avec l'entrée en binômes.

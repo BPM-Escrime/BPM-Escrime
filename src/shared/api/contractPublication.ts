@@ -37,6 +37,6 @@ export const publicationOperations = {
       target: z.union([z.literal('greg'), FtpTarget]),
     }),
     output: z.object({ target: z.enum(['greg', 'ftp']), fileName: z.string() }),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
 } as const;

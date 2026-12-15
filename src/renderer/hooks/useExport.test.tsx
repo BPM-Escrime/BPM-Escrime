@@ -286,4 +286,17 @@ describe('feuilles de poule : piste calculée sur tout le tour (docs/adr/0064)',
     expect(qrs.p3.strip).toBe(3);
     vi.doUnmock('../../shared/utils/pdfExport/poolPdf');
   });
+
+  // Heure annoncée par le plan publié (docs/adr/0079 §9) : date et heure imprimées sur la feuille
+  it('début annoncé de chaque poule transmis aux feuilles imprimées', async () => {
+    const built = vi.fn(async () => '<html></html>');
+    vi.doMock('../../shared/utils/pdfExport/poolPdf', () => ({ buildCombinedPoolsHTML: built }));
+    const { buildPoolsPrintHTML } = renderHook(() =>
+      useExport({ competition, showToast: showToast as unknown as (m: string, t?: any) => void })
+    ).result.current;
+    const pools = [1, 2].map(n => ({ id: `p${n}`, number: n, matches: [] }) as any);
+    await buildPoolsPrintHTML(pools, 1, undefined, pools, { p1: '2026-12-15T09:00:00.000Z' });
+    expect((built.mock.calls[0] as unknown[])[7]).toEqual({ p1: '2026-12-15T09:00:00.000Z' });
+    vi.doUnmock('../../shared/utils/pdfExport/poolPdf');
+  });
 });

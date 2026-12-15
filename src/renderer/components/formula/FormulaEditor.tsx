@@ -636,7 +636,7 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
                 >
                   <option value="serpentine">{t('formulaEditor.distribution_serpentine')}</option>
                   <option value="byLevel">{t('formulaEditor.distribution_by_level')}</option>
-                  {/* Poules de niveau par rang : 2ᵉ tour et suivants (docs/adr/0080) */}
+                  {/* Poules de niveau par rang : 2ᵉ tour et suivants (docs/adr/0081) */}
                   {(formula.phases.indexOf(pool) > 0 || pool.distribution === 'byRank') && (
                     <option value="byRank">{t('formulaEditor.distribution_by_rank')}</option>
                   )}

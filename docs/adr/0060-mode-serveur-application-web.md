@@ -3,7 +3,7 @@
 - **Statut** : Acceptée (PR #2594 mergée le 2026-12-08) ; principe validé par le mainteneur le 2026-12-08 (réponses aux questions de
   #2578, amendement et non remplacement de l'ADR-0022) ; acceptée au merge de sa PR (revue du
   mainteneur, sans auto-merge). Amendements sur place des ADR 0008, 0020, 0021, 0022, 0023, 0026,
-  0029, 0030, 0035, 0051, 0054 et 0059 écrits dans la même PR ; chacun prend effet avec le lot de cette ADR qui le livre. Amendée le 2026-12-14, validée par le mainteneur le même jour : sans écran sous Linux (`--ozone-platform=headless` à la place de `xvfb-run`) et portée de l'E2E du lot 6 (connexion, changement forcé, arrivée). L'amendement suit le code du lot 6 déjà mergé : il en acte l'écart. Phrases marquées « Amendé le 2026-12-14 ». Amendée par ADR-0075 le 2026-12-14 (mot de passe `admin` généré à l'installation sur l'image Raspberry Pi, choix A validé par le mainteneur) ; les phrases contredites sont réécrites à leur place, marquées « Amendé le 2026-12-14 » ; lot 7 (Docker seul) amendé le 2026-12-14, validé par le mainteneur le même jour (découpe du lot 7 : systemd et Raspberry Pi hors de ce lot).
+  0029, 0030, 0035, 0051, 0054 et 0059 écrits dans la même PR ; chacun prend effet avec le lot de cette ADR qui le livre. Amendée le 2026-12-14, validée par le mainteneur le même jour : sans écran sous Linux (`--ozone-platform=headless` à la place de `xvfb-run`) et portée de l'E2E du lot 6 (connexion, changement forcé, arrivée). L'amendement suit le code du lot 6 déjà mergé : il en acte l'écart. Phrases marquées « Amendé le 2026-12-14 ». Amendée par ADR-0075 le 2026-12-14 (mot de passe `admin` généré à l'installation sur l'image Raspberry Pi, choix A validé par le mainteneur) ; les phrases contredites sont réécrites à leur place, marquées « Amendé le 2026-12-14 » ; lot 7 (Docker seul) amendé le 2026-12-14, validé par le mainteneur le même jour (découpe du lot 7 : systemd et Raspberry Pi hors de ce lot). Amendée le 2026-12-15 par [ADR-0080](0080-administration-distante-par-defaut-mode-serveur.md), validée par le mainteneur le même jour (option A, amendements dans la même PR) : `--server-http` ne sert HTTP que sur la boucle locale.
 - **Date** : 2026-12-08
 - **Tickets** : #2578, #2457 (empaquetage), épique #1978
 - **Amende** : ADR-0008, 0020, 0021, 0022, 0023, 0026, 0029, 0030, 0035, 0051, 0054 et 0059 ; liste des phrases dans
@@ -55,7 +55,7 @@ Réponses du mainteneur (2026-12-08, questions de #2578) :
 - On ajoute l'option `--server` à `cliArgs.ts`. Elle implique `--headless`.
 - Elle allume le serveur du poste pour cette exécution, sans écrire `station-server.json`, comme
   `--mcp` pour le MCP. Options de cette exécution : `--server-port=N` (1024 à 65535),
-  `--server-http` (HTTP au lieu de HTTPS). Variable équivalente : `BPM_ESCRIME_SERVER=1`.
+  `--server-http` (HTTP, sur la boucle locale seulement ; hors boucle locale, HTTPS seul ; prend effet avec le lot de code de [ADR-0080](0080-administration-distante-par-defaut-mode-serveur.md)). Variable équivalente : `BPM_ESCRIME_SERVER=1`. _(Amendé le 2026-12-15, [ADR-0080](0080-administration-distante-par-defaut-mode-serveur.md) : remplace « `--server-http` (HTTP au lieu de HTTPS). »)_
 - Port pris : le port libre suivant, comme aujourd'hui (`portProbe.ts`). L'adresse retenue et
   l'empreinte SHA-256 du certificat s'écrivent sur la sortie standard au démarrage.
 - Le binaire reste Electron (base `better-sqlite3-multiple-ciphers` reconstruite pour Electron,

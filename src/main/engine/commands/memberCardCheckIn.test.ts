@@ -1,3 +1,4 @@
+import { operationPermissions } from '../../../shared/api/contractDef';
 /**
  * Pointage par carte de membre (docs/adr/0051) : licence normalisée, refus nommés, repli par nom.
  */
@@ -203,11 +204,11 @@ describe('checkInByMemberCard : journal et transaction (ADR-0006, 0007, 0051)', 
 
 describe('contrat (ADR-0008, 0009, 0051)', () => {
   it('droits, sortie stricte, catégories des codes', () => {
-    expect(contract.checkInByMemberCard.permission).toBe('checkin:write');
+    expect(operationPermissions(contract.checkInByMemberCard)).toEqual(['checkin:write']);
     expect(contract.checkInByMemberCard.kind).toBe('command');
     expect(contract.checkInByMemberCard.output).toBeInstanceOf(z.ZodObject);
     expect(contract.listCheckInCandidates.kind).toBe('query');
-    expect(contract.listCheckInCandidates.permission).toBe('competition:read');
+    expect(operationPermissions(contract.listCheckInCandidates)).toEqual(['competition:read']);
     const shape = (contract.checkInByMemberCard.input as z.ZodObject<z.ZodRawShape>).shape;
     expect(Object.keys(shape)).toEqual(
       expect.arrayContaining(['competitionId', 'dryRun', 'expectedRevision', 'commandId'])

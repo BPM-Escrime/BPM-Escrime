@@ -1,5 +1,5 @@
 /**
- * Poules de niveau au 2ᵉ tour (docs/adr/0080, #2798) : répartition « byRank » du tour de
+ * Poules de niveau au 2ᵉ tour (docs/adr/0081, #2798) : répartition « byRank » du tour de
  * poules, une poule par bloc de rangs consécutifs, sans séparation ; réglage par
  * updateCompetitionFormula (écran, MCP), refus au premier tour, classement du tour inchangé.
  * Par le contrat (invoke), base SQLite réelle.
@@ -169,7 +169,7 @@ async function closeFirstRound(f: FormulaV2 = twoRounds(), count = 12) {
   return comp;
 }
 
-d('poules de niveau au 2ᵉ tour (docs/adr/0080)', () => {
+d('poules de niveau au 2ᵉ tour (docs/adr/0081)', () => {
   it('une poule par bloc de rangs consécutifs, meilleurs en poule 1, plus grandes en tête', async () => {
     const comp = await closeFirstRound();
     const res = await call('generatePools', { competitionId: comp.id });
@@ -301,7 +301,15 @@ d('poules de niveau au 2ᵉ tour (docs/adr/0080)', () => {
   });
 });
 
-d('lecture au tirage, tableau arrêté, suite de l’épreuve (docs/adr/0080)', () => {
+d('lecture au tirage, tableau arrêté, suite de l’épreuve (docs/adr/0081)', () => {
+  it('plus de poules que de tireurs : refusé en amont du tirage (invalid_pool_count)', async () => {
+    const comp = await closeFirstRound();
+    await expect(
+      call('generatePools', { competitionId: comp.id, poolCount: 4 })
+    ).rejects.toMatchObject({ code: 'invalid_pool_count' });
+    expect(session(comp.id).pools ?? []).not.toHaveLength(4);
+  });
+
   it('lu au tirage : un tour tiré ne bouge pas ; « Repréparer » applique le réglage', async () => {
     const f = twoRounds();
     const serp = formula(
@@ -384,7 +392,7 @@ d('lecture au tirage, tableau arrêté, suite de l’épreuve (docs/adr/0080)', 
   });
 });
 
-d('classement final après un tour par rang (docs/adr/0080)', () => {
+d('classement final après un tour par rang (docs/adr/0081)', () => {
   it('par phase atteinte, comme d’habitude : tableau, puis éliminés du tour 1', async () => {
     const comp = await closeFirstRound();
     const out1 = db
@@ -421,7 +429,7 @@ d('classement final après un tour par rang (docs/adr/0080)', () => {
   });
 });
 
-d('réglage par la formule (docs/adr/0080)', () => {
+d('réglage par la formule (docs/adr/0081)', () => {
   it('updateCompetitionFormula : byRank au 2ᵉ tour, null le retire ; refusé au premier tour', async () => {
     const f = formula(
       pool('t1', { qualification: { mode: 'fixed_count', count: 10 } }),
@@ -450,6 +458,6 @@ d('réglage par la formule (docs/adr/0080)', () => {
   it('outil MCP update_competition_formula : byRank décrit', () => {
     const tool = CONTRACT_MCP_TOOLS.write.find(t => t.name === 'update_competition_formula');
     expect(tool?.description).toMatch(/serpentine \| byLevel \| byRank/);
-    expect(tool?.description).toMatch(/docs\/adr\/0080/);
+    expect(tool?.description).toMatch(/docs\/adr\/0081/);
   });
 });

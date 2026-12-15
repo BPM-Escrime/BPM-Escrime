@@ -298,10 +298,100 @@ describe('RemoteScoreServer', () => {
     });
   });
 
-  describe('fin estimée de phase (#1077)', () => {
-    it('le snapshot dashboard inclut une ETA basée sur les durées réelles', () => {
+  describe('horaire annoncé sur le réseau (docs/adr/0079 §9)', () => {
+    const planDb = (plan: unknown) => ({
+      ...mockDb,
+      eventDays: { getCompetitionDayId: () => 'd1' },
+      dayPlans: { getVersion: () => plan },
+    });
+    const PLAN = {
+      dayId: 'd1',
+      version: 2,
+      publishedAt: '2026-12-15T08:00:00.000Z',
+      publishedBy: 'DT',
+      blocks: [
+        {
+          id: 'comp-1:pool:1',
+          competitionId: 'comp-1',
+          kind: 'pool',
+          index: 1,
+          strips: [3],
+          start: '2999-12-15T09:00:00.000Z',
+          end: '2999-12-15T10:00:00.000Z',
+        },
+      ],
+      events: [],
+    };
+
+    it('sans session ou en entraînement : aucune heure', () => {
+      const srv = new RemoteScoreServer(planDb(PLAN) as any, 8068);
+      expect(srv.announced.schedule()).toBeNull();
+      (srv as any).session = { competitionId: 'comp-1', referees: [] };
+      (srv as any).isTrainingMode = true;
+      expect(srv.announced.schedule()).toBeNull();
+      srv.stop();
+    });
+
+    it('bloc annoncé de la piste (le numéro de piste est celui de l’arène)', () => {
+      const srv = new RemoteScoreServer(planDb(PLAN) as any, 8068);
+      (srv as any).session = { competitionId: 'comp-1', referees: [] };
+      expect(srv.announced.schedule()).toMatchObject({ version: 2 });
+      expect(srv.announced.forArena({ number: 3 })).toEqual({
+        kind: 'pool',
+        index: 1,
+        start: '2999-12-15T09:00:00.000Z',
+      });
+      expect(srv.announced.forArena({ number: 4 })).toBeNull();
+      srv.stop();
+    });
+
+    it('announcedScheduleChanged : relit la nouvelle version, relance le kiosque et chaque arène', () => {
+      let plan: unknown = null;
+      const db = {
+        ...mockDb,
+        eventDays: { getCompetitionDayId: () => 'd1' },
+        dayPlans: { getVersion: () => plan },
+      };
+      const srv = new RemoteScoreServer(db as any, 8068);
+      (srv as any).session = { competitionId: 'comp-1', referees: [] };
+      (srv as any).arenas = new Map([
+        ['arena1', { id: 'arena1', number: 1, currentMatch: null, status: 'idle' }],
+        ['arena3', { id: 'arena3', number: 3, currentMatch: null, status: 'idle' }],
+      ]);
+      expect(srv.announced.schedule()).toBeNull(); // mémorisé : version absente
+      plan = PLAN;
+      const kiosk = vi.spyOn(srv, 'notifyKioskData').mockImplementation(() => undefined);
+      const broadcast = vi.spyOn(srv as any, 'broadcastArenaUpdate').mockImplementation(() => {});
+      srv.announced.changed();
+      expect(kiosk).toHaveBeenCalledOnce();
+      expect(broadcast.mock.calls.map(c => c[0])).toEqual(['arena1', 'arena3']);
+      expect(srv.announced.schedule()).toMatchObject({ version: 2 });
+      srv.stop();
+    });
+
+    it('announcedScheduleChanged : rien à rediffuser aux arènes hors session, le kiosque relit', () => {
+      const srv = new RemoteScoreServer(mockDb as any, 8068);
+      const kiosk = vi.spyOn(srv, 'notifyKioskData').mockImplementation(() => undefined);
+      const broadcast = vi.spyOn(srv as any, 'broadcastArenaUpdate').mockImplementation(() => {});
+      srv.announced.changed();
+      expect(kiosk).toHaveBeenCalledOnce();
+      expect(broadcast).not.toHaveBeenCalled();
+      srv.stop();
+    });
+  });
+
+  describe('fin estimée de phase (#1077), lecture locale seulement (docs/adr/0079 §9)', () => {
+    it('le snapshot dashboard du réseau ne porte plus de fin estimée', () => {
       (server as any).session = { competitionId: 'comp-1', referees: [] };
       mockDb.getFencersByCompetition.mockReturnValueOnce([]);
+      (server as any).sessionMatches = [{ id: 'm2', poolId: 'p1', status: 'not_started' }];
+      const snapshot = (server as any).buildDashboardSnapshot();
+      expect(snapshot).not.toHaveProperty('eta');
+      expect(Object.keys(snapshot).sort()).toEqual(['liveMatches', 'pools', 'rankings']);
+    });
+
+    it('computePhaseEta (outil MCP local) : ETA basée sur les durées réelles', () => {
+      (server as any).session = { competitionId: 'comp-1', referees: [] };
       (server as any).sessionMatches = [
         { id: 'm1', poolId: 'p1', status: 'finished' },
         { id: 'm2', poolId: 'p1', status: 'not_started' },
@@ -310,7 +400,7 @@ describe('RemoteScoreServer', () => {
       (server as any).recentMatchDurationsMs = [180_000, 180_000, 180_000];
       (server as any).arenas = new Map(); // → 1 piste
       const before = Date.now();
-      const { eta } = (server as any).buildDashboardSnapshot();
+      const eta = server.computePhaseEta();
       expect(eta.basis).toBe('measured');
       expect(eta.remainingMatches).toBe(2);
       expect(eta.perMatchMinutes).toBe(4); // 3 min + 1 min de changement
@@ -324,7 +414,6 @@ describe('RemoteScoreServer', () => {
         referees: [],
         strips: [{ number: 1 }, { number: 2 }],
       };
-      mockDb.getFencersByCompetition.mockReturnValueOnce([]);
       (server as any).sessionMatches = [
         { id: 'p1', poolId: 'p1', status: 'finished' },
         ...[1, 2, 3, 4].map(i => ({
@@ -337,7 +426,7 @@ describe('RemoteScoreServer', () => {
       ];
       (server as any).recentMatchDurationsMs = [180_000, 180_000, 180_000];
       const before = Date.now();
-      const { eta } = (server as any).buildDashboardSnapshot();
+      const eta = server.computePhaseEta();
       expect(eta.phase).toBe('tableau');
       expect(eta.round).toBe(16);
       expect(eta.remainingMatches).toBe(4);

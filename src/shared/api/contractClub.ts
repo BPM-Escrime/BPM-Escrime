@@ -227,31 +227,31 @@ export const clubOperations = {
     description: 'Clubs du Mode Club, avec effectif et séances ouvertes (accueil).',
     input: z.object({}),
     output: z.custom<ClubSummary[]>(),
-    permission: 'club:read',
+    permissions: ['club:read'],
   }),
   getClub: query({
     description: 'Fiche d’un club ; null s’il n’existe pas.',
     input: z.object({ clubId: ClubId }),
     output: z.custom<Club | null>(),
-    permission: 'club:read',
+    permissions: ['club:read'],
   }),
   createClub: command({
     description: 'Crée un club (nom, nombre de pistes).',
     input: z.object({ name: Short, stripCount: z.number().int().min(1).max(99).optional() }),
     output: z.custom<Club>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   updateClubDetails: command({
     description: 'Modifie l’identité d’un club : nom, logo (null l’efface), pistes, armes.',
     input: z.object({ clubId: ClubId, details: ClubUpdateSchema }),
     output: z.custom<Club | null>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   deleteClub: command({
     description: 'Supprime un club et toutes ses données : membres, séances, combats, matériel.',
     input: z.object({ clubId: ClubId }),
     output: Nothing,
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
 
   simulateClubSeason: command({
@@ -259,7 +259,7 @@ export const clubOperations = {
       'Crée un club de démonstration (#2512) : membres fictifs, séances closes sur les jours d’ouverture de la période, présences et absences, combats, inventaire et prêts tirés au hasard. Les autres clubs ne sont pas touchés ; supprimer le club efface la démo.',
     input: ClubSimulationSchema,
     output: z.custom<ClubSimulationResult>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
 
   // ── Cartes ──
@@ -268,13 +268,13 @@ export const clubOperations = {
       'Membre actif d’après le code lu sur sa carte de club ; null si inconnu. clubId limite à un club.',
     input: z.object({ code: z.string().max(100), clubId: ClubId.optional() }),
     output: z.custom<ClubMember | null>(),
-    permission: 'club:read',
+    permissions: ['club:read'],
   }),
   regenerateClubCardCode: command({
     description: 'Nouveau code de carte d’un membre : l’ancienne carte devient invalide.',
     input: z.object({ memberId: MemberId }),
     output: z.custom<ClubMember | null>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
 
   // ── Membres ──
@@ -282,33 +282,33 @@ export const clubOperations = {
     description: 'Membres d’un club ; archivés inclus si includeInactive.',
     input: z.object({ clubId: ClubId, includeInactive: z.boolean().optional() }),
     output: z.custom<ClubMember[]>(),
-    permission: 'club:read',
+    permissions: ['club:read'],
   }),
   registerClubMember: command({
     description: 'Inscrit un membre au club.',
     input: z.object({ clubId: ClubId, details: ClubMemberInputSchema }),
     output: z.custom<ClubMember>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   updateClubMemberDetails: command({
     description: 'Modifie la fiche d’un membre (photo null : effacée ; active false : archivé).',
     input: z.object({ memberId: MemberId, details: ClubMemberPatchSchema }),
     output: z.custom<ClubMember | null>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   removeClubMember: command({
     description:
       'Efface définitivement un membre (RGPD) : présences et combats compris. Archiver = active false.',
     input: z.object({ memberId: MemberId }),
     output: Nothing,
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   importClubMembers: command({
     description:
       'Import en lot : nouveaux membres créés, existants complétés (licence puis nom), doublons ignorés.',
     input: z.object({ clubId: ClubId, members: z.array(ClubMemberInputSchema).max(5000) }),
     output: z.custom<ClubImportResult>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
 
   // ── Maîtres d'armes ──
@@ -316,25 +316,25 @@ export const clubOperations = {
     description: 'Maîtres d’armes d’un club ; archivés inclus si includeInactive.',
     input: z.object({ clubId: ClubId, includeInactive: z.boolean().optional() }),
     output: z.custom<ClubCoach[]>(),
-    permission: 'club:read',
+    permissions: ['club:read'],
   }),
   registerClubCoach: command({
     description: 'Ajoute un maître d’armes au club.',
     input: z.object({ clubId: ClubId, details: ClubCoachInputSchema }),
     output: z.custom<ClubCoach>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   updateClubCoachDetails: command({
     description: 'Modifie la fiche d’un maître d’armes (active false : archivé).',
     input: z.object({ coachId: CoachId, details: ClubCoachPatchSchema }),
     output: z.custom<ClubCoach | null>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   removeClubCoach: command({
     description: 'Supprime définitivement un maître d’armes : il est retiré des séances.',
     input: z.object({ coachId: CoachId }),
     output: Nothing,
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
 
   // ── Séances ──
@@ -342,19 +342,19 @@ export const clubOperations = {
     description: 'Séances d’un club, éventuellement entre deux dates (AAAA-MM-JJ).',
     input: z.object({ clubId: ClubId, from: IsoDate.optional(), to: IsoDate.optional() }),
     output: z.custom<ClubSession[]>(),
-    permission: 'club:read',
+    permissions: ['club:read'],
   }),
   getClubSession: query({
     description: 'Une séance : plan de cours, présents, bilan ; null si inconnue.',
     input: z.object({ sessionId: SessionId }),
     output: z.custom<ClubSession | null>(),
-    permission: 'club:read',
+    permissions: ['club:read'],
   }),
   planClubSession: command({
     description: 'Crée une séance, ouverte ou préparée à l’avance (planned).',
     input: z.object({ clubId: ClubId, details: ClubSessionInputSchema }),
     output: z.custom<ClubSession>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   planClubSessionSeries: command({
     description:
@@ -369,7 +369,7 @@ export const clubOperations = {
       }),
     }),
     output: z.custom<ClubSession[]>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   generateClubSessions: command({
     description:
@@ -383,75 +383,75 @@ export const clubOperations = {
       }),
     }),
     output: z.custom<ClubScheduleResult>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   cancelPlannedClubSessions: command({
     description:
       'Fermeture du club : supprime les séances préparées (ni ouvertes ni closes) des périodes ; renvoie leur nombre.',
     input: z.object({ clubId: ClubId, periods: z.array(DateRangeSchema).max(100) }),
     output: z.number(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   updateClubSessionDetails: command({
     description: 'Modifie une séance : intitulé, plan, objectifs, notes, bilan, bornes d’âge.',
     input: z.object({ sessionId: SessionId, details: ClubSessionPatchSchema }),
     output: z.custom<ClubSession | null>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   startClubSession: command({
     description: 'Ouvre une séance préparée (une seule séance ouverte par club).',
     input: z.object({ sessionId: SessionId }),
     output: z.custom<ClubSession | null>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   closeClubSession: command({
     description: 'Ferme la séance : combats non terminés annulés, tablettes déliées de la séance.',
     input: z.object({ sessionId: SessionId }),
     output: z.custom<ClubSession | null>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   reopenClubSession: command({
     description: 'Rouvre une séance fermée.',
     input: z.object({ sessionId: SessionId }),
     output: z.custom<ClubSession | null>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   archiveClubSession: command({
     description:
       'Archive une séance fermée ou préparée (rangée à part, toujours comptée dans les statistiques). Une séance ouverte est renvoyée inchangée.',
     input: z.object({ sessionId: SessionId }),
     output: z.custom<ClubSession | null>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   unarchiveClubSession: command({
     description: 'Désarchive une séance : fermée si elle a été tenue, sinon préparée.',
     input: z.object({ sessionId: SessionId }),
     output: z.custom<ClubSession | null>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   deleteClubSession: command({
     description: 'Supprime une séance avec ses présences et ses combats.',
     input: z.object({ sessionId: SessionId }),
     output: Nothing,
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   setClubAttendance: command({
     description: 'Pointe un membre présent ou absent à une séance ; renvoie les présents.',
     input: z.object({ sessionId: SessionId, memberId: MemberId, present: z.boolean() }),
     output: z.array(z.string()),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   setClubMemberFeedback: command({
     description: 'Remarque du maître d’armes pour un membre présent à la séance (vide : effacée).',
     input: z.object({ sessionId: SessionId, memberId: MemberId, text: LongText }),
     output: Nothing,
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   listClubMemberFeedback: query({
     description: 'Remarques reçues par un membre, les plus récentes d’abord.',
     input: z.object({ memberId: MemberId }),
     output: z.custom<ClubMemberFeedback[]>(),
-    permission: 'club:read',
+    permissions: ['club:read'],
   }),
 
   // ── Exercices ──
@@ -459,31 +459,31 @@ export const clubOperations = {
     description: 'Bibliothèque d’exercices, partagée entre les clubs.',
     input: z.object({}),
     output: z.custom<ClubExercise[]>(),
-    permission: 'club:read',
+    permissions: ['club:read'],
   }),
   createClubExercise: command({
     description: 'Ajoute un exercice à la bibliothèque.',
     input: z.object({ details: ClubExerciseInputSchema }),
     output: z.custom<ClubExercise>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   updateClubExerciseDetails: command({
     description: 'Modifie un exercice de la bibliothèque.',
     input: z.object({ exerciseId: ExerciseId, details: ClubExercisePatchSchema }),
     output: z.custom<ClubExercise | null>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   deleteClubExercise: command({
     description: 'Supprime un exercice de la bibliothèque.',
     input: z.object({ exerciseId: ExerciseId }),
     output: Nothing,
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   importClubExercises: command({
     description: 'Import d’un fichier partagé : doublons (même titre et famille) ignorés.',
     input: z.object({ exercises: z.array(ClubExerciseInputSchema).max(1000) }),
     output: z.object({ created: z.number(), skipped: z.number() }),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
 
   // ── Combats libres ──
@@ -492,7 +492,7 @@ export const clubOperations = {
       'Combats libres, filtrés par club, séance, membre, période ou arme ; non terminés seulement si includeUnfinished.',
     input: z.object({ ...BoutFilterFields, includeUnfinished: z.boolean().optional() }),
     output: z.custom<ClubBout[]>(),
-    permission: 'club:read',
+    permissions: ['club:read'],
   }),
   createClubBout: command({
     description: 'Crée un combat libre entre deux membres sur une piste d’une séance ouverte.',
@@ -505,19 +505,19 @@ export const clubOperations = {
       entryMode: EntryMode.optional(),
     }),
     output: z.custom<ClubBout>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   startClubBout: command({
     description: 'Démarre un combat.',
     input: z.object({ boutId: BoutId }),
     output: z.custom<ClubBout | null>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   recordClubBoutScore: command({
     description: 'Met à jour le score d’un combat en cours, sans le terminer.',
     input: z.object({ boutId: BoutId, scoreA: Score, scoreB: Score }),
     output: z.custom<ClubBout | null>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   finishClubBout: command({
     description:
@@ -534,19 +534,19 @@ export const clubOperations = {
       }),
     }),
     output: z.custom<ClubBout | null>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   cancelClubBout: command({
     description: 'Annule un combat.',
     input: z.object({ boutId: BoutId }),
     output: z.custom<ClubBout | null>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   deleteClubBout: command({
     description: 'Supprime un combat.',
     input: z.object({ boutId: BoutId }),
     output: Nothing,
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
 
   // ── Statistiques ──
@@ -555,7 +555,7 @@ export const clubOperations = {
       'Classement des membres sur les combats terminés du filtre : victoires, touches, indice.',
     input: z.object(BoutFilterFields),
     output: z.custom<ClubMemberStats[]>(),
-    permission: 'club:read',
+    permissions: ['club:read'],
   }),
   getClubMemberReport: query({
     description:
@@ -566,7 +566,7 @@ export const clubOperations = {
       groupBy: z.enum(['day', 'month', 'quarter', 'season', 'year']).optional(),
     }),
     output: z.custom<ClubMemberReport>(),
-    permission: 'club:read',
+    permissions: ['club:read'],
   }),
 
   // ── Inventaire ──
@@ -574,13 +574,13 @@ export const clubOperations = {
     description: 'Matériel du club ; réformés inclus sauf includeRetired false.',
     input: z.object({ clubId: ClubId, includeRetired: z.boolean().optional() }),
     output: z.custom<ClubItem[]>(),
-    permission: 'club:read',
+    permissions: ['club:read'],
   }),
   addClubItem: command({
     description: 'Ajoute une fiche de matériel (un modèle, en plusieurs exemplaires possibles).',
     input: z.object({ clubId: ClubId, details: ClubItemInputSchema }),
     output: z.custom<ClubItem>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   addClubItemSeries: command({
     description: 'Ajoute count fiches « Nom-01 … » d’un exemplaire chacune, sans doublon de nom.',
@@ -590,21 +590,21 @@ export const clubOperations = {
       count: z.number().int().min(1).max(1000),
     }),
     output: z.custom<ClubItem[]>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   updateClubItemDetails: command({
     description:
       'Modifie une fiche de matériel ; la quantité ne passe pas sous les exemplaires prêtés.',
     input: z.object({ itemId: ItemId, details: ClubItemPatchSchema }),
     output: z.custom<ClubItem | null>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   removeClubItem: command({
     description:
       'Supprime un matériel (refusé s’il est prêté) et l’historique de ses prêts rendus.',
     input: z.object({ itemId: ItemId }),
     output: Nothing,
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   listClubLoans: query({
     description: 'Prêts de matériel du club, les plus récents d’abord ; open : en cours ou rendus.',
@@ -615,7 +615,7 @@ export const clubOperations = {
       open: z.boolean().optional(),
     }),
     output: z.custom<ClubLoan[]>(),
-    permission: 'club:read',
+    permissions: ['club:read'],
   }),
   lendClubItem: command({
     description: 'Prête des exemplaires d’un matériel à un membre, dans la limite des disponibles.',
@@ -629,7 +629,7 @@ export const clubOperations = {
       notes: Text.optional(),
     }),
     output: z.custom<ClubLoan>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   returnClubLoan: command({
     description: 'Enregistre le retour d’un prêt ; conditionIn devient l’état du matériel.',
@@ -641,80 +641,80 @@ export const clubOperations = {
       notes: Text.optional(),
     }),
     output: z.custom<ClubLoan | null>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   deleteClubLoan: command({
     description:
       'Supprime un prêt rendu (correction de saisie) ; un prêt en cours se rend d’abord.',
     input: z.object({ loanId: LoanId }),
     output: Nothing,
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   listClubCategories: query({
     description: 'Catégories de matériel créées par le club, triées par nom.',
     input: z.object({ clubId: ClubId }),
     output: z.custom<ClubItemCategoryDef[]>(),
-    permission: 'club:read',
+    permissions: ['club:read'],
   }),
   createClubCategory: command({
     description: 'Crée une catégorie de matériel (nom unique dans le club, casse ignorée).',
     input: z.object({ clubId: ClubId, name: Short }),
     output: z.custom<ClubItemCategoryDef>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   renameClubCategory: command({
     description: 'Renomme une catégorie de matériel.',
     input: z.object({ categoryId: CategoryId, name: Short }),
     output: z.custom<ClubItemCategoryDef | null>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   deleteClubCategory: command({
     description: 'Supprime une catégorie de matériel (refusé si des fiches l’utilisent).',
     input: z.object({ categoryId: CategoryId }),
     output: Nothing,
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   listClubBrands: query({
     description: 'Marques du catalogue du club, triées par nom.',
     input: z.object({ clubId: ClubId }),
     output: z.custom<ClubItemBrandDef[]>(),
-    permission: 'club:read',
+    permissions: ['club:read'],
   }),
   createClubBrand: command({
     description: 'Crée une marque du catalogue (nom unique dans le club).',
     input: z.object({ clubId: ClubId, name: Short }),
     output: z.custom<ClubItemBrandDef>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   renameClubBrand: command({
     description: 'Renomme une marque : les fiches qui la portent prennent le nouveau nom.',
     input: z.object({ brandId: BrandId, name: Short }),
     output: z.custom<ClubItemBrandDef | null>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   deleteClubBrand: command({
     description: 'Supprime une marque du catalogue (refusé si des fiches la portent).',
     input: z.object({ brandId: BrandId }),
     output: Nothing,
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   getClubInventoryLock: query({
     description: 'Inventaire verrouillé (consultation seule) ou modifiable.',
     input: z.object({ clubId: ClubId }),
     output: z.boolean(),
-    permission: 'club:read',
+    permissions: ['club:read'],
   }),
   setClubInventoryLock: command({
     description: 'Verrouille l’inventaire (consultation seule) ou le rend modifiable.',
     input: z.object({ clubId: ClubId, locked: z.boolean() }),
     output: z.boolean(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   importClubItems: command({
     description: 'Import CSV ou Excel : fiches ajoutées, doublons de numéro de série ignorés.',
     input: z.object({ clubId: ClubId, items: z.array(ClubItemInputSchema).max(2000) }),
     output: z.object({ created: z.number(), skipped: z.number() }),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
 
   // ── Tablettes (serveur d'entraînement) ──
@@ -722,26 +722,26 @@ export const clubOperations = {
     description: 'Saisie distante des tablettes : serveur d’entraînement actif, adresse, pistes.',
     input: z.object({}),
     output: z.object({ active: z.boolean(), url: z.string().nullable(), strips: z.number() }),
-    permission: 'club:read',
+    permissions: ['club:read'],
   }),
   sendClubBoutToStrip: command({
     description: 'Envoie le combat à la tablette arbitre de sa piste.',
     input: z.object({ boutId: BoutId }),
     output: z.enum(['ok', 'no_server', 'no_arena', 'busy']),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   linkClubSessionToStrips: command({
     description:
       'Séance dont les tablettes lancent des combats par scan des cartes ; null : aucune.',
     input: z.object({ sessionId: SessionId.nullable() }),
     output: Nothing,
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   releaseClubBout: command({
     description: 'Combat annulé : libère l’arène de sa piste.',
     input: z.object({ boutId: BoutId }),
     output: Nothing,
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
 
   // ── Synchronisation et sauvegardes du poste ──
@@ -749,56 +749,56 @@ export const clubOperations = {
     description: 'État de la synchronisation d’un club vers un dossier (Drive, Dropbox…).',
     input: z.object({ clubId: ClubId }),
     output: SyncStatusOut,
-    permission: 'club:read',
+    permissions: ['club:read'],
   }),
   enableClubSync: command({
     description:
       'Active la synchronisation d’un club : sélecteur de dossier du poste puis première passe ; null si annulé.',
     input: z.object({ clubId: ClubId }),
     output: z.custom<ClubSyncStatus | null>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   disableClubSync: command({
     description: 'Désactive la synchronisation d’un club.',
     input: z.object({ clubId: ClubId }),
     output: SyncStatusOut,
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   syncClubNow: command({
     description: 'Lance tout de suite une passe de synchronisation.',
     input: z.object({ clubId: ClubId }),
     output: SyncStatusOut,
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   resolveClubSyncConflict: command({
     description: 'Conflit de synchronisation : « file » garde le fichier, « app » garde ce poste.',
     input: z.object({ clubId: ClubId, keep: z.enum(['file', 'app']) }),
     output: SyncStatusOut,
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   listClubBackups: query({
     description: 'Sauvegardes locales du club (deux au plus), les plus récentes d’abord.',
     input: z.object({ clubId: ClubId }),
     output: z.custom<ClubBackupEntry[]>(),
-    permission: 'club:read',
+    permissions: ['club:read'],
   }),
   createClubBackup: command({
     description: 'Crée une sauvegarde locale du club (la plus ancienne est supprimée).',
     input: z.object({ clubId: ClubId }),
     output: z.custom<ClubBackupEntry[]>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   restoreClubBackup: command({
     description: 'Restaure une sauvegarde locale : remplace les données du club sur ce poste.',
     input: z.object({ clubId: ClubId, backupId: z.string().min(1).max(200) }),
     output: z.object({ clubName: z.string() }),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   onClubSynced: subscription({
     description:
       'Reprise du fichier de synchronisation ou sauvegarde restaurée : les vues du club se rechargent.',
     input: z.object({}),
     output: z.object({ clubId: z.string() }),
-    permission: 'club:read',
+    permissions: ['club:read'],
   }),
 };

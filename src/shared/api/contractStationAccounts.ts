@@ -25,7 +25,7 @@ export const stationAccountOperations = {
       'Mode Client-Serveur du poste : activé, port demandé et écouté, HTTPS, adresse et empreinte du certificat (docs/adr/0029).',
     input: z.object({}),
     output: z.custom<StationServerStatus>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   updateStationServerSettings: command({
     description:
@@ -39,14 +39,14 @@ export const stationAccountOperations = {
       })
       .strict(),
     output: z.custom<StationServerStatus>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   listStationAccounts: query({
     description:
       'Comptes du multi-poste du poste serveur : identifiant, rôle, épreuves désignées (docs/adr/0029).',
     input: z.object({}),
     output: z.object({ accounts: z.array(Account) }),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   createStationAccount: command({
     description:
@@ -58,7 +58,7 @@ export const stationAccountOperations = {
       competitionIds: CompetitionIds.optional(),
     }),
     output: Account,
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   updateStationAccount: command({
     description:
@@ -70,12 +70,12 @@ export const stationAccountOperations = {
       competitionIds: CompetitionIds.optional(),
     }),
     output: Account,
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   deleteStationAccount: command({
     description: 'Supprime un compte et ferme ses sessions ouvertes.',
     input: z.object({ accountId: Id }),
     output: z.object({ deleted: z.literal(true) }),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
 };

@@ -1010,8 +1010,7 @@
     "view_next_matches": "C'hoarioù da zont",
     "view_pools": "Poulennoù",
     "view_ranking": "Renkerezh",
-    "qr_fencers": "Skrimerien (emgann da zont ha leurenn, {{count}})",
-    "view_eta": "Fin diouganet (badj)"
+    "qr_fencers": "Skrimerien (emgann da zont ha leurenn, {{count}})"
   },
   "ui": {
     "configure_kiosk": "Kefluniañ ar mod kiosk",
@@ -1609,7 +1608,6 @@
     "view_final": "Renkadur diwezhañ",
     "view_next_matches": "Emgannoù da-heul",
     "view_bracket": "Taolenn ED",
-    "view_eta": "Fin diouzh an tamm-muiañ (badj)",
     "rotation": "Troidigezh (s) :",
     "kiosk_sent": "Skramm tremenet e mod kiosk",
     "send_kiosk": "Kas d'ar c'hiosk",

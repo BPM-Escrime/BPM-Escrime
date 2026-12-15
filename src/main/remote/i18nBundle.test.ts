@@ -53,9 +53,11 @@ describe('i18n des pages distantes découpé par langue (#1213)', () => {
     ]);
   });
 
-  it('src/remote/js/kioskEta.js est bien servi', () => {
+  it('src/remote/js/kioskAnnounced.js et announced.js sont bien servis, kioskEta.js a disparu', () => {
     const names = readRemoteSharedFiles(path.join(ROOT, 'src/remote')).map(([n]) => n);
-    expect(names).toContain('js/kioskEta.js');
+    expect(names).toContain('js/kioskAnnounced.js');
+    expect(names).toContain('js/announced.js');
+    expect(names).not.toContain('js/kioskEta.js');
   });
 
   it('tokens.css servi et styles.css sans couleur hexadécimale en dur (#1538)', () => {

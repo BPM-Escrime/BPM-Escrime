@@ -953,7 +953,7 @@ describe('PoolPrepView — poule dédoublée (docs/adr/0074 §1)', () => {
   });
 });
 
-describe('PoolPrepView — poules de niveau par rang (docs/adr/0080)', () => {
+describe('PoolPrepView — poules de niveau par rang (docs/adr/0081)', () => {
   const twelve = Array.from({ length: 12 }, (_, i) => fencer(i + 1));
   type Draft = {
     pools: Pool[];
@@ -1027,7 +1027,7 @@ describe('PoolPrepView — poules de niveau par rang (docs/adr/0080)', () => {
   });
 });
 
-describe('PoolPrepView — poules de niveau par rang : déplacement à la main (docs/adr/0080)', () => {
+describe('PoolPrepView — poules de niveau par rang : déplacement à la main (docs/adr/0081)', () => {
   it('le DT déplace toujours un tireur d’une poule à l’autre', () => {
     const p1 = [1, 2, 3].map(fencer);
     const p2 = [4, 5, 6].map(fencer);

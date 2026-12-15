@@ -1010,8 +1010,7 @@
     "view_next_matches": "Próximos combates",
     "view_pools": "Poules",
     "view_ranking": "Clasificación",
-    "qr_fencers": "Tiradores (próximo asalto y pista, {{count}})",
-    "view_eta": "Fin estimada (insignia)"
+    "qr_fencers": "Tiradores (próximo asalto y pista, {{count}})"
   },
   "ui": {
     "configure_kiosk": "Configurar el modo quiosco",
@@ -1609,7 +1608,6 @@
     "view_final": "Clasificación final",
     "view_next_matches": "Combates siguientes",
     "view_bracket": "Cuadro de ED",
-    "view_eta": "Fin estimada (distintivo)",
     "rotation": "Rotación (s):",
     "kiosk_sent": "Pantalla cambiada a modo quiosco",
     "send_kiosk": "Enviar al quiosco",

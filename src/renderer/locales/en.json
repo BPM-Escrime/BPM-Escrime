@@ -1010,8 +1010,7 @@
     "view_next_matches": "Next matches",
     "view_pools": "Pools",
     "view_ranking": "Ranking",
-    "qr_fencers": "Fencers (next bout and strip, {{count}})",
-    "view_eta": "Estimated finish (badge)"
+    "qr_fencers": "Fencers (next bout and strip, {{count}})"
   },
   "ui": {
     "configure_kiosk": "Configure kiosk mode",
@@ -1609,7 +1608,6 @@
     "view_final": "Final ranking",
     "view_next_matches": "Next bouts",
     "view_bracket": "DE bracket",
-    "view_eta": "Estimated end (badge)",
     "rotation": "Rotation (s):",
     "kiosk_sent": "Screen switched to kiosk mode",
     "send_kiosk": "Send to kiosk",

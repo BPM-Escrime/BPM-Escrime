@@ -43,21 +43,21 @@ export const fileOperations = {
       'Sauvegarde .bpm d’une épreuve (base SQLite autonome, état d’avancement compris) : nom proposé et contenu base64.',
     input: z.strictObject({ competitionId: CompetitionId }),
     output: z.custom<DataFile>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   getEncryptedCompetitionFile: query({
     description:
       'Archive .bpm chiffrée par mot de passe (AES-256-GCM, scrypt) d’une épreuve, ou de toute la base si `competitionId` est nul. Mot de passe de moins de 8 caractères : weak_password.',
     input: z.strictObject({ competitionId: CompetitionId.nullable(), password: Password }),
     output: z.custom<DataFile>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   openCompetitionFile: command({
     description:
       'Fusionne une sauvegarde .bpm (chiffrée ou non) dans la base du poste ; renvoie les épreuves importées. Archive chiffrée sans mot de passe : password_required ; mot de passe faux : wrong_password ; fichier illisible : invalid_file.',
     input: z.strictObject({ content: FileContent, password: Password.optional() }),
     output: z.custom<{ competitionIds: string[] }>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
 
   // ── Tireurs d'une épreuve ──
@@ -66,28 +66,28 @@ export const fileOperations = {
       'Archive des tireurs d’une épreuve (.bpf : ZIP de meta.json et fencers.json) : nom proposé, contenu base64, nombre de tireurs.',
     input: z.strictObject({ competitionId: CompetitionId }),
     output: z.custom<DataFile & { count: number }>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   importFencersArchive: command({
     description:
       'Importe une archive .bpf dans l’épreuve : tireur retrouvé par licence (sinon nom et prénom) mis à jour, sinon inscrit. Statut, classement final et scores ne sont jamais importés. Archive invalide : invalid_file.',
     input: z.strictObject({ competitionId: CompetitionId, content: FileContent }),
     output: z.custom<{ added: number; updated: number }>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   getFencerPhotosArchive: query({
     description:
       'Photos des tireurs d’une épreuve en ZIP (un JPEG par licence, sinon nom_prénom) : nom proposé, contenu base64, nombre de photos.',
     input: z.strictObject({ competitionId: CompetitionId }),
     output: z.custom<DataFile & { count: number }>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   importFencerPhotos: command({
     description:
       'Photos d’un ZIP (fichiers .jpg/.jpeg/.png nommés par licence) appliquées aux tireurs de l’épreuve de même licence. ZIP invalide : invalid_file.',
     input: z.strictObject({ competitionId: CompetitionId, content: FileContent }),
     output: z.custom<{ matched: number; total: number }>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
 
   // ── Extranet fédéral (#1938) ──
@@ -102,7 +102,7 @@ export const fileOperations = {
         .max(5),
     }),
     output: z.custom<Array<{ name: string; content: string }>>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
 
   // ── Poste ──
@@ -111,7 +111,7 @@ export const fileOperations = {
       'Rapport de diagnostic du poste (JSON : versions, système, mémoire, serveurs distants actifs ; aucun nom, mot de passe, jeton ni chemin) : nom proposé et contenu base64.',
     input: z.strictObject({}),
     output: z.custom<DataFile>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
   }),
   getSpreadsheetFile: query({
     description: `Tableur Excel (.xlsx) d’une feuille construit depuis une grille de valeurs (${MAX_SPREADSHEET_ROWS} lignes et ${MAX_SPREADSHEET_COLUMNS} colonnes au plus) : contenu base64.`,
@@ -123,7 +123,7 @@ export const fileOperations = {
     }),
     output: z.object({ content: z.string() }),
     // Mise en forme de lignes : compte du Mode Club sans administration du poste
-    permission: 'club:read',
+    permissions: ['club:read'],
   }),
 
   // ── Mode Club ──
@@ -132,20 +132,20 @@ export const fileOperations = {
       'Photos d’un ZIP (nommées par licence) appliquées aux membres du club de même licence. ZIP invalide : invalid_file.',
     input: z.strictObject({ clubId: ClubId, content: FileContent }),
     output: z.custom<{ matched: number; total: number }>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
   getClubBackupFile: query({
     description:
       'Sauvegarde complète d’un club (.bpclub) pour la recharger sur un autre poste : nom du club et contenu base64.',
     input: z.strictObject({ clubId: ClubId }),
     output: z.custom<{ clubName: string; content: string }>(),
-    permission: 'club:read',
+    permissions: ['club:read'],
   }),
   importClubBackup: command({
     description:
       'Recharge une sauvegarde de club (.bpclub). Club déjà présent sur le poste : club_exists, sauf `replace`. Fichier invalide : invalid_file.',
     input: z.strictObject({ content: FileContent, replace: z.boolean().optional() }),
     output: z.custom<{ clubId: string; clubName: string; replaced: boolean; rows: number }>(),
-    permission: 'club:write',
+    permissions: ['club:write'],
   }),
 };

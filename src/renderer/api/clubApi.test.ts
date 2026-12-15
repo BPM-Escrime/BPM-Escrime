@@ -1,3 +1,4 @@
+import { operationPermissions } from '../../shared/api/contractDef';
 /**
  * Mode Club (#1981 lot 2, docs/adr/0022) : chaque appel de l'écran donne une entrée que le
  * schéma zod de l'opération du contrat accepte (nom d'opération connu, entrée nommée valide).
@@ -218,7 +219,9 @@ describe('createClubApi : entrées du contrat', () => {
     used.add('onClubSynced');
     // Fichiers de données : appelés par filesApi (filesApi.test.ts)
     const declared = (Object.keys(contract) as OperationName[]).filter(
-      n => contract[n].permission.startsWith('club:') && !(n in fileOperations)
+      n =>
+        operationPermissions(contract[n]).every(p => p.startsWith('club:')) &&
+        !(n in fileOperations)
     );
     expect(declared.filter(n => !used.has(n))).toEqual([]);
   });

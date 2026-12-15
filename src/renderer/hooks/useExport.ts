@@ -315,7 +315,9 @@ export const useExport = ({
       pools: Pool[],
       currentPoolRound: number,
       remote?: PoolsRemoteInfo,
-      roundPools: Pool[] = pools
+      roundPools: Pool[] = pools,
+      /** Début annoncé de chaque poule (plan publié, docs/adr/0079 §9) : date et heure imprimées */
+      announcedStarts?: Readonly<Record<string, string | null | undefined>>
     ) => {
       const { buildCombinedPoolsHTML } = await import('../../shared/utils/pdfExport/poolPdf');
       const logo = localStorage.getItem('bellepoule-logo') ?? undefined;
@@ -326,7 +328,8 @@ export const useExport = ({
         poolTemplate,
         competition.title,
         buildStripQrs(roundPools, remote),
-        currentPoolRound
+        currentPoolRound,
+        announcedStarts
       );
     },
     [competition.title, poolTemplate]

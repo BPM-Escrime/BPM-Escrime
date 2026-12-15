@@ -84,6 +84,8 @@ export function useCompetitionPhaseFlow(ctx: Ctx) {
     setViewedPoolRound,
     setPools,
     poolsRemoteInfo,
+    // Début annoncé de chaque poule (docs/adr/0079 §9) : celui de l'impression groupée
+    announcedStarts,
     tieBreakByVictory,
     poolMaxScore,
     maxRefereesPerPool,
@@ -376,6 +378,7 @@ export function useCompetitionPhaseFlow(ctx: Ctx) {
       tableauFreeze={freezeFor(pool.id)}
       requestScore={requestScore}
       printTracking={ctx.printTracking}
+      announcedStart={announcedStarts[pool.id]}
     />
   );
 

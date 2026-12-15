@@ -25,6 +25,7 @@ import {
 } from './core';
 import { getActiveLocale } from '../localeFormat';
 import { cardsSummaryHTML, isPCard } from './poolPdf';
+import { announcedTimeLabel } from './announcedTime';
 
 // ─── Export Tableau Élimination Directe ──────────────────────────────────────
 
@@ -43,6 +44,12 @@ export interface TableauMatchForPDF {
   label?: string;
   /** Code court du match (#2476), à la place du numéro d'ordre de la feuille */
   code?: string;
+  /**
+   * Début annoncé du tour du match (ISO), dernière version publiée du plan de la journée :
+   * imprimé en heure sur la feuille et en en-tête de l'arbre (docs/adr/0079 §9, docs/adr/0064).
+   * Absent ou null : case blanche, à remplir
+   */
+  announcedStart?: string | null;
 }
 
 /** Variantes de rendu des feuilles (ex. feuilles de vague du tournoi des rapières, #1118) */
@@ -298,7 +305,7 @@ export function generateTableauHTML(
   <div class="match-card-footer">
     <span>${pisteLabel}</span>
     <span>${pdfT('referee', 'Arbitre')} ________________________________</span>
-    <span>${pdfT('time', 'Heure')} ___:___</span>
+    <span>${pdfT('time', 'Heure')} ${announcedTimeLabel(match.announcedStart) || '___:___'}</span>
   </div>
 </div>`;
   };

@@ -1,3 +1,4 @@
+import { operationPermissions } from '../../shared/api/contractDef';
 /**
  * Serveur distant (#1981 lot 2, docs/adr/0022) : chaque appel de l'écran donne une entrée que le
  * schéma zod de l'opération du contrat accepte ; un refus du contrat revient sous l'ancienne
@@ -183,7 +184,7 @@ describe('remoteApi : entrées du contrat', () => {
     // devicesApi.test.ts
     const ops = (Object.keys(contract) as OperationName[]).filter(
       n =>
-        contract[n].permission.startsWith('remote:') &&
+        operationPermissions(contract[n]).every(p => p.startsWith('remote:')) &&
         !(n in trainingOperations) &&
         !(n in devicesOperations)
     );
