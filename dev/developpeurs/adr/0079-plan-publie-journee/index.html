@@ -3096,10 +3096,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#9-réseau-au-lot-2-réponse-10" class="md-nav__link">
+  <a href="#9-réseau-et-feuilles-imprimées-au-lot-2-réponse-10" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        9. Réseau, au lot 2 (réponse 10)
+        9. Réseau et feuilles imprimées, au lot 2 (réponse 10)
       </span>
     </span>
   </a>
@@ -3171,7 +3171,10 @@
   l'<a href="../0067-onglet-salle-etat-temporel-journee/">ADR-0067</a> §2, §4 et §6 et de
   l'<a href="../0069-vue-plan-salle-journee/">ADR-0069</a> §2 (§8), écrits sur place avec le code du lot 1 ;
   précisions de l'ADR-0069 §1 et de l'<a href="../0070-heure-prevue-par-match/">ADR-0070</a> §2 validées le
-  2026-12-15 après le contrôle ADR (§8)</li>
+  2026-12-15 après le contrôle ADR (§8).
+  <em>(Amendé le 2026-12-15, validé par le mainteneur avant le code du lot 2 : requête
+  <code>getAnnouncedSchedule</code>, §3 ; réseau et feuilles imprimées, §9, avec l'amendement de
+  l'<a href="../0064-suivi-des-impressions/">ADR-0064</a> ; Conséquences.)</em></li>
 <li><strong>Date</strong> : 2026-12-14</li>
 <li><strong>Tickets</strong> : #2702 ; s'appuie sur l'ADR-0067 (onglet Salle, planificateur recalé),
   l'<a href="../0068-indisponibilites-datees-journee/">ADR-0068</a> (données de la journée sans journal),
@@ -3232,7 +3235,10 @@
 </ul>
 <h3 id="3-contrat-réponses-5-et-6">3. Contrat (réponses 5 et 6)<a class="headerlink" href="#3-contrat-réponses-5-et-6" title="Permanent link">&para;</a></h3>
 <p>Nommage <a href="../0008-nommage-contrat/">ADR-0008</a>, permission <code>station:admin</code> comme les autres
-opérations de la journée, sans journal propre (<a href="../0022-fonctions-du-poste-contrat/">ADR-0022</a>) :</p>
+opérations de la journée, sauf <code>getAnnouncedSchedule</code> (<code>competition:read</code>, ci-dessous), sans
+journal propre (<a href="../0022-fonctions-du-poste-contrat/">ADR-0022</a>) <em>(amendé le 2026-12-15, lot 2 :
+remplace « permission <code>station:admin</code> comme les autres opérations de la journée, sans journal
+propre »)</em> :</p>
 <table>
 <thead>
 <tr>
@@ -3267,6 +3273,11 @@ opérations de la journée, sans journal propre (<a href="../0022-fonctions-du-p
 <td>commande</td>
 <td>publie la version suivante (§5)</td>
 </tr>
+<tr>
+<td><code>getAnnouncedSchedule({ competitionId })</code></td>
+<td>requête</td>
+<td>horaire annoncé d'une épreuve (§9)</td>
+</tr>
 </tbody>
 </table>
 <ul>
@@ -3275,10 +3286,23 @@ opérations de la journée, sans journal propre (<a href="../0022-fonctions-du-p
   <code>day_plan_block_started</code> (<code>conflict</code>, bloc commencé) ; <code>day_plan_stale</code> (<code>conflict</code>, une autre
   version a été publiée) ; <code>day_plan_moves_unconfirmed</code> (<code>rule</code>, convocations déplacées sans
   <code>confirmMoves</code>, avec leur liste).</li>
-<li>Outils MCP pour les cinq opérations : <code>get_published_day_plan</code>, <code>list_day_plan_versions</code> en
-  lecture ; <code>pin_day_plan_block</code>, <code>unpin_day_plan_block</code>, <code>publish_day_plan</code> en écriture, sur
-  autorisation (<code>--mcp-write</code>), comme l'ADR-0068 §3. L'agent planifie aux mêmes conditions que
-  l'écran. Liste tenue par <code>wsLocalRefusal.test.ts</code>.</li>
+<li><code>getAnnouncedSchedule</code> est servie avec la permission <code>competition:read</code>, au poste client, aux
+  comptes et à la Vue DT, et non <code>station:admin</code> : le poste qui imprime calcule l'empreinte de la
+  feuille (§9), et une même feuille doit avoir la même empreinte sur le serveur et sur un poste
+  client. Sortie : version (numéro, instant) ; blocs de l'épreuve (nature, numéro, pistes, début,
+  fin) ; épreuve (début, fin des poules, début du tableau, finale, fin) ; ni auteur ni nom ; null
+  sans version ou hors journée. <em>(Amendé le 2026-12-15, lot 2 : ligne ajoutée au tableau et
+  paragraphe ajouté.)</em></li>
+<li>Outils MCP pour les six opérations : <code>get_published_day_plan</code>, <code>list_day_plan_versions</code>,
+  <code>get_announced_schedule</code> en lecture ; <code>pin_day_plan_block</code>, <code>unpin_day_plan_block</code>,
+  <code>publish_day_plan</code> en écriture, sur autorisation (<code>--mcp-write</code>), comme l'ADR-0068 §3. L'agent
+  planifie aux mêmes conditions que l'écran, rediffusion du réseau comprise (§9). Liste des cinq
+  fonctions du poste tenue par <code>wsLocalRefusal.test.ts</code> ; <code>get_announced_schedule</code>, lecture de
+  l'épreuve, n'en fait pas partie. <em>(Amendé le 2026-12-15, lot 2 : remplace « Outils MCP pour les
+  cinq opérations : <code>get_published_day_plan</code>, <code>list_day_plan_versions</code> en lecture ;
+  <code>pin_day_plan_block</code>, <code>unpin_day_plan_block</code>, <code>publish_day_plan</code> en écriture, sur autorisation
+  (<code>--mcp-write</code>), comme l'ADR-0068 §3. L'agent planifie aux mêmes conditions que l'écran. Liste
+  tenue par <code>wsLocalRefusal.test.ts</code>. »)</em></li>
 </ul>
 <h3 id="4-déplacer-un-bloc-de-piste-et-dheure-réponses-1-et-7">4. Déplacer un bloc de piste et d'heure (réponses 1 et 7)<a class="headerlink" href="#4-déplacer-un-bloc-de-piste-et-dheure-réponses-1-et-7" title="Permanent link">&para;</a></h3>
 <ul>
@@ -3363,22 +3387,43 @@ la prouve par le code et les tests (<a href="../0001-processus-adr/">ADR-0001</a
   « Pas d'écriture, pas de journal, pas de migration » précisé de même (<code>getMatchSchedule</code> lit
   les épingles) ; ADR-0069 §1 : l'exemple d'alerte prend « ≈ » (heures du brouillon, §7).</li>
 </ul>
-<h3 id="9-réseau-au-lot-2-réponse-10">9. Réseau, au lot 2 (réponse 10)<a class="headerlink" href="#9-réseau-au-lot-2-réponse-10" title="Permanent link">&para;</a></h3>
+<h3 id="9-réseau-et-feuilles-imprimées-au-lot-2-réponse-10">9. Réseau et feuilles imprimées, au lot 2 (réponse 10)<a class="headerlink" href="#9-réseau-et-feuilles-imprimées-au-lot-2-réponse-10" title="Permanent link">&para;</a></h3>
+<p><em>(Amendé le 2026-12-15, validé par le mainteneur avant le code du lot 2 : remplace « Écrans
+publics, kiosque, page du tireur, tablettes d'arbitre et convocations imprimées montrent
+l'<strong>heure annoncée</strong> de la dernière version : poules et leurs pistes, tours, finale ; pour un
+tireur, sa poule. Jamais l'heure estimée ni l'heure prévue (ADR-0070 §3 inchangé). Sans version,
+rien. » et « Le serveur distant lit la version par un port du moteur, sans rien calculer
+(<code>publicDto</code>). »)</em></p>
 <ul>
-<li>Écrans publics, kiosque, page du tireur, tablettes d'arbitre et convocations imprimées montrent
-  l'<strong>heure annoncée</strong> de la dernière version : poules et leurs pistes, tours, finale ; pour un
-  tireur, sa poule. Jamais l'heure estimée ni l'heure prévue (ADR-0070 §3 inchangé). Sans
-  version, rien.</li>
-<li>Le serveur distant lit la version par un port du moteur, sans rien calculer (<code>publicDto</code>).</li>
+<li>Le réseau montre l'<strong>heure annoncée</strong> de la dernière version, jamais l'heure estimée ni
+  l'heure prévue (ADR-0070 §3 inchangé) :</li>
+<li>kiosque : horaire annoncé de l'épreuve (poules : numéro, pistes, heure ; tours ; finale ;
+    fin) ;</li>
+<li>page du tireur : sa poule (numéro, pistes, heure annoncée) ;</li>
+<li>écran public d'arène et tablette d'arbitre : bloc en cours ou suivant de la piste
+    (« Poule 3 · annoncée 10:30 »).</li>
+<li>La « Fin estimée » (#1077) quitte le réseau : kiosque et tableau de bord. <code>/api/public/eta</code>
+  et <code>eta:update</code> sont supprimés ; l'outil MCP garde sa lecture locale.</li>
+<li>À chaque publication, le serveur distant rediffuse (<code>kiosk:data</code>, arènes).</li>
+<li>Le serveur distant lit l'horaire comme <code>getAnnouncedSchedule</code> (§3), par un port du moteur,
+  sans rien calculer (<code>publicDto</code>).</li>
+<li>Pas de convocation imprimée à part : la feuille de poule (date et heure), la feuille de match
+  du tableau (heure du tour) et l'arbre (heure de chaque tour) portent l'heure annoncée, dans
+  l'empreinte (<a href="../0064-suivi-des-impressions/">ADR-0064</a>, amendée) : une republication qui change
+  l'heure d'une feuille imprimée la signale « à réimprimer ».</li>
+<li>Sans version : aucune heure, ni sur le réseau ni sur les feuilles (case blanche).</li>
 </ul>
 <h2 id="conséquences">Conséquences<a class="headerlink" href="#conséquences" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Migration 60, <code>dayPlanRepo</code>, cinq opérations et outils MCP (<code>npm run docs:mcp</code>,
-  <code>docs/API_CONTRACT.md</code>), trois codes d'erreur, un réglage du poste, quatre amendements (§8).</li>
+<li>Migration 60, <code>dayPlanRepo</code>, six opérations et outils MCP (<code>npm run docs:mcp</code>,
+  <code>docs/API_CONTRACT.md</code>), trois codes d'erreur, un réglage du poste, quatre amendements (§8).
+  <em>(Amendé le 2026-12-15, lot 2 : remplace « cinq opérations ».)</em></li>
 <li>Domaine : <code>PlannerInput.pinned</code>, <code>pin_shifted</code> ; <code>shared/domain/dayPlan</code> (retard, convocations
   déplacées, version suivante), heure injectée.</li>
 <li>Lot 1 : stockage, contrat, déplacement, publication et pistes appliquées, onglet Salle. Lot 2 :
-  réseau et convocations imprimées. Hors version : convocation nominative des arbitres (#2427),
+  requête <code>getAnnouncedSchedule</code>, réseau, fin estimée retirée du réseau, heure annoncée sur les
+  feuilles imprimées et dans leur empreinte (ADR-0064 amendée). <em>(Amendé le 2026-12-15 : remplace
+  « Lot 2 : réseau et convocations imprimées. »)</em> Hors version : convocation nominative des arbitres (#2427),
   envoi par courriel.</li>
 <li>Tests : <code>dayPlanner.test.ts</code>, <code>dayPlan.test.ts</code> (domaine et moteur : version périmée,
   confirmation, bloc commencé, pistes appliquées), migration, <code>contractNaming.test.ts</code>,

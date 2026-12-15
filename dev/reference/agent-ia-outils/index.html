@@ -2554,22 +2554,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#référence-des-outils-122" class="md-nav__link">
+  <a href="#référence-des-outils-123" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Référence des outils (122)
+        Référence des outils (123)
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Référence des outils (122)">
+    <nav class="md-nav" aria-label="Référence des outils (123)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#en-lecture-45" class="md-nav__link">
+  <a href="#en-lecture-46" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        En lecture (45)
+        En lecture (46)
       </span>
     </span>
   </a>
@@ -3043,6 +3043,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code>list_day_plan_versions</code> — Versions du plan de la journée
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get_announced_schedule--horaire-annoncé-dune-épreuve" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>get_announced_schedule</code> — Horaire annoncé d’une épreuve
       </span>
     </span>
   </a>
@@ -4700,22 +4711,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#référence-des-outils-122" class="md-nav__link">
+  <a href="#référence-des-outils-123" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Référence des outils (122)
+        Référence des outils (123)
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Référence des outils (122)">
+    <nav class="md-nav" aria-label="Référence des outils (123)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#en-lecture-45" class="md-nav__link">
+  <a href="#en-lecture-46" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        En lecture (45)
+        En lecture (46)
       </span>
     </span>
   </a>
@@ -5189,6 +5200,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code>list_day_plan_versions</code> — Versions du plan de la journée
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get_announced_schedule--horaire-annoncé-dune-épreuve" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>get_announced_schedule</code> — Horaire annoncé d’une épreuve
       </span>
     </span>
   </a>
@@ -6550,9 +6572,9 @@ compris) reste à faire, de même que le calcul du tableau déplacé de <code>sr
 <code>src/shared</code>, les cartons dans <code>record_score</code> et l'affectation des arbitres par <code>refereeManager</code>.</p>
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-<h2 id="référence-des-outils-122">Référence des outils (122)<a class="headerlink" href="#référence-des-outils-122" title="Permanent link">&para;</a></h2>
+<h2 id="référence-des-outils-123">Référence des outils (123)<a class="headerlink" href="#référence-des-outils-123" title="Permanent link">&para;</a></h2>
 <p>Générée depuis les schémas des outils (<code>src/main/mcp/*Tools.ts</code>).</p>
-<h3 id="en-lecture-45">En lecture (45)<a class="headerlink" href="#en-lecture-45" title="Permanent link">&para;</a></h3>
+<h3 id="en-lecture-46">En lecture (46)<a class="headerlink" href="#en-lecture-46" title="Permanent link">&para;</a></h3>
 <h3 id="list_competitions--lister-les-épreuves"><code>list_competitions</code> — Lister les épreuves<a class="headerlink" href="#list_competitions--lister-les-épreuves" title="Permanent link">&para;</a></h3>
 <p><em>lecture.</em> Épreuves enregistrées : titre, date, arme, sexe, catégorie, journée, phase en cours.</p>
 <p>Aucun argument.</p>
@@ -7371,6 +7393,26 @@ compris) reste à faire, de même que le calcul du tableau déplacé de <code>sr
 <td>string</td>
 <td>oui</td>
 <td>Identifiant de la journée (listEventDays)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="get_announced_schedule--horaire-annoncé-dune-épreuve"><code>get_announced_schedule</code> — Horaire annoncé d’une épreuve<a class="headerlink" href="#get_announced_schedule--horaire-annoncé-dune-épreuve" title="Permanent link">&para;</a></h3>
+<p><em>lecture.</em> Horaire annoncé d’une épreuve par la dernière version publiée du plan de sa journée (docs/adr/0079 §3, §9) : version et instant de publication ; par bloc (poule, tour de tableau) : pistes, début et fin annoncés ; épreuve : début, fin des poules, début du tableau, finale, fin. Ni auteur ni nom. null sans version publiée ou hors journée. Lisible au poste client et aux comptes : c’est l’heure imprimée sur les feuilles et montrée sur le réseau.</p>
+<table>
+<thead>
+<tr>
+<th>Argument</th>
+<th>Type</th>
+<th>Requis</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>competitionId</code></td>
+<td>string</td>
+<td>oui</td>
+<td>Identifiant de la compétition (list_competitions)</td>
 </tr>
 </tbody>
 </table>

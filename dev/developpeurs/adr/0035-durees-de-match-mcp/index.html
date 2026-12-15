@@ -3017,7 +3017,7 @@
 
 <h1 id="adr-0035--les-durées-de-match-de-référence-sont-lisibles-par-lagent-mcp">ADR-0035 — Les durées de match de référence sont lisibles par l'agent MCP<a class="headerlink" href="#adr-0035--les-durées-de-match-de-référence-sont-lisibles-par-lagent-mcp" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Proposée ; amendée le 2026-12-08 par l'<a href="../0060-mode-serveur-application-web/">ADR-0060</a> (exception <code>--server</code> ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui la livre)</li>
+<li><strong>Statut</strong> : Proposée ; amendée le 2026-12-08 par l'<a href="../0060-mode-serveur-application-web/">ADR-0060</a> (exception <code>--server</code> ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui la livre) ; amendée le 2026-12-15 par l'<a href="../0079-plan-publie-journee/">ADR-0079</a> §9 (fin estimée retirée du tableau de bord, validé par le mainteneur le 2026-12-15 : <code>phaseEta</code> de <code>server_status</code> ne renvoie plus au dashboard)</li>
 <li><strong>Date</strong> : 2026-11-25</li>
 <li><strong>Tickets</strong> : #1965 (lot 4), #1958 ; complète <a href="../0022-fonctions-du-poste-contrat/">ADR-0022</a> et <a href="../0033-modeles-de-formule/">ADR-0033</a></li>
 </ul>
@@ -3030,7 +3030,9 @@
 <li>Le lot 4 expose ces durées à l'agent MCP (« outil d'état de la salle ») et au planning #1958.</li>
 <li><code>getMatchDurations</code> porte le droit <code>station:admin</code>. L'ADR-0022 interdit tout outil MCP aux
   opérations du poste ; seule exception à ce jour : <code>list_formula_templates</code> (ADR-0033).</li>
-<li>L'heure de fin de phase est calculée par le serveur distant (<code>computePhaseEta</code>, dashboard).</li>
+<li>L'heure de fin de phase est calculée par le serveur distant (<code>computePhaseEta</code>, dashboard).
+  <em>(Note du 2026-12-15 : le tableau de bord et le kiosque ne montrent plus de fin estimée depuis
+  l'<a href="../0079-plan-publie-journee/">ADR-0079</a> §9 ; <code>computePhaseEta</code> ne sert plus qu'à <code>server_status</code>.)</em></li>
 </ul>
 <h2 id="décision">Décision<a class="headerlink" href="#décision" title="Permanent link">&para;</a></h2>
 <ul>
@@ -3040,8 +3042,10 @@
 <li><code>updateMatchDurationSettings</code>, <code>recordMatchDurationHistory</code> et <code>resetMatchDurationHistory</code>
   restent réservées à l'écran : l'agent ne règle ni n'efface rien.</li>
 <li><strong><code>server_status</code></strong> (outil d'état de la salle, déjà en lecture) ajoute <code>phaseEta</code> par serveur
-  actif : la fin estimée de la phase en cours, <strong>même calcul que le dashboard</strong>
-  (<code>computePhaseEta</code>), <code>null</code> sans séance ouverte.</li>
+  actif : la fin estimée de la phase en cours, calculée par <code>computePhaseEta</code> (lecture locale du
+  serveur distant), <code>null</code> sans séance ouverte. <em>(Amendé le 2026-12-15, <a href="../0079-plan-publie-journee/">ADR-0079</a> §9 : le
+  tableau de bord ne montre plus de fin estimée ; remplace « <strong>même calcul que le dashboard</strong>
+  (<code>computePhaseEta</code>) ».)</em></li>
 <li>Toujours refusé sur le WebSocket hors <code>--server</code> (ADR-0022) : rien ne change pour le réseau ;
   en <code>--server</code>, servi au rôle <code>admin</code>. <em>(Amendé le 2026-12-08, <a href="../0060-mode-serveur-application-web/">ADR-0060</a> : remplace « Toujours refusé sur le WebSocket (ADR-0022) :
   rien ne change pour le réseau. »)</em></li>
