@@ -112,18 +112,18 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/utils/` | 97 | 1032 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
-| Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 9 |
+| Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 22 |
 | Feature `matchAuditLog` (`src/features/matchAuditLog/`) | 1 | 9 |
 | Feature `matchSchedule` (`src/features/matchSchedule/`) | 1 | 9 |
 | Feature `pdfTemplates` (`src/features/pdfTemplates/`) | 1 | 9 |
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
-| `src/database/` | 33 | 325 |
-| `src/main/` | 231 | 2167 |
+| `src/database/` | 34 | 329 |
+| `src/main/` | 232 | 2187 |
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 63 | 340 |
-| `src/renderer/components/` | 201 | 1319 |
+| `src/renderer/components/` | 201 | 1320 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
 | `src/remote/` | 69 | 525 |
 | `src/renderer/api/` | 10 | 47 |
@@ -134,14 +134,14 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
-| `src/shared/api/` | 6 | 29 |
-| `src/shared/domain/` | 129 | 1668 |
+| `src/shared/api/` | 6 | 30 |
+| `src/shared/domain/` | 130 | 1692 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **924** | **7830** |
+| **Total** | **927** | **7893** |
 
-Unitaires : 895 fichiers, 7760 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 898 fichiers, 7823 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -2158,7 +2158,7 @@ Unitaires : 895 fichiers, 7760 tests. E2E : 29 fichiers, 70 tests (comptage stat
 ### Feature `dayRoom` (`src/features/dayRoom/`)
 
 <details>
-<summary><code>src/features/dayRoom/DayRoomView.test.tsx</code> — 9 tests</summary>
+<summary><code>src/features/dayRoom/DayRoomView.test.tsx</code> — 22 tests</summary>
 
 - **DayRoomView**
   - une ligne par épreuve : arme, début annoncé, pastille rouge et ses motifs en texte
@@ -2169,6 +2169,19 @@ Unitaires : 895 fichiers, 7760 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - vue Plan (docs/adr/0069) : sélecteur, heures des phases, alertes en toutes lettres
   - vue Plan : Gantt par piste, blocs commencés distingués, fenêtres grisées, charge des arbitres
   - vue Plan : tours commencés sans piste connue sur des lignes « piste inconnue »
+  - plan publié : pastilles orange « en retard » et bleue « à l’heure », ≈ fin estimée et fin annoncée
+  - couleurs des pastilles : orange pour le retard, bleu « à l’heure », jamais de vert (ADR-0079 §7, ADR-0067 §4)
+  - plan publié : bandeau « Publier » quand un bloc à venir s’écarte du seuil, pas en dessous
+  - plan publié : bloc absent de la version « non publié » ; retard du tour de poules, le plus grand de ses blocs
+  - plan non publié : « Plan non publié » et publication de la version 1
+  - publier : convocations déplacées listées (avancées en tête), confirmation, relance avec confirmMoves
+  - publier : plan publié entre-temps (day\_plan\_stale), message et relecture
+  - déplacer par le formulaire (piste + heure) : pistes consécutives, décalage affiché avec sa cause
+  - heures à la minute, sans arrondi : 15 h 10 min 50 s s’affiche 15:10 (ADR-0079 §7)
+  - bloc déjà annoncé : confirmation dans l’application avant le déplacement ; refus : rien n’est envoyé
+  - bloc déplacé : épingle (icône et texte), position annoncée, « Libérer » rend le bloc au planificateur
+  - glisser-déposer d’un bloc à venir vers une autre piste et heure (pointeur)
+  - moveStrips : pistes consécutives bornées à la salle
   - relue toutes les 5 s et au retour sur la fenêtre
 
 </details>
@@ -2539,6 +2552,17 @@ Unitaires : 895 fichiers, 7760 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - **migration 57 : salves des combats du club**
   - base 56 : combat existant gardé, salves nulles, puis écrites
   - rejouée sans erreur (colonnes déjà présentes)
+
+</details>
+
+<details>
+<summary><code>src/database/migrations/dayPlan.test.ts</code> — 4 tests</summary>
+
+- **migration 60 : plan publié de la journée**
+  - base à la version 59 : journées gardées, versions et blocs déplacés rattachés
+  - version unique par journée ; un bloc déplacé au plus une fois
+  - idempotente : rejouée sans erreur ni perte
+  - journée supprimée : ses versions et ses blocs déplacés partent, ceux des autres restent
 
 </details>
 
@@ -3823,6 +3847,32 @@ Unitaires : 895 fichiers, 7760 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/engine/commands/dayPlan.test.ts</code> — 20 tests</summary>
+
+- première publication : version 1, auteur, blocs et heures des épreuves ; lue et listée
+- version attendue périmée : day\_plan\_stale, rien de publié
+- bloc déplacé après publication : confirmation exigée, puis version 2 et pistes appliquées
+- déplacement : bloc inconnu, pistes hors salle, nombre de pistes d’une poule refusés
+- piste prise : déplacement jamais refusé, décalage rendu avec sa cause
+- retrait d’une épingle ; épingle d’un bloc commencé effacée à la publication
+- getDayTimeline : pastilles orange / bleue au seuil dayLateMinutes, heures annoncées des blocs
+- sans journal (ADR-0079 §2, §5) : déplacer, libérer, publier et donner les pistes n’écrivent aucun événement
+- épingle : brouillon, onglet Salle et heure prévue des matchs changent, pas l’heure annoncée
+- getDayTimeline sert l’alerte pin\_shifted du bloc décalé
+- refus d’une attribution de pistes : toute la publication est annulée
+- bloc commencé jamais publié : annoncé à son début réel, premier score saisi du journal
+- getDayTimeline, son champ plan et getMatchSchedule lisent le plan publié sans rien écrire (ADR-0067 §2, ADR-0069 §2, ADR-0070 §2)
+- poste local : auteur null ; version demandée, sinon la dernière ; null sans version
+- le serveur détient le plan : cinq opérations du poste (station:admin), jamais relayées
+- bloc disparu : son épingle est effacée à la publication suivante
+- poule commencée : garde ses pistes ; la convocation suit la feuille, heure annoncée gardée
+- aux mêmes conditions que la commande de l’épreuve : publier et déplacer seulement depuis le poste serveur (bail, #2456)
+- journée supprimée : versions et blocs déplacés partent avec elle
+- journée inconnue : event\_day\_not\_found
+
+</details>
+
+<details>
 <summary><code>src/main/engine/commands/dayTimeline.test.ts</code> — 16 tests</summary>
 
 - journée inconnue : event\_day\_not\_found
@@ -4568,7 +4618,7 @@ Unitaires : 895 fichiers, 7760 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - adresse invalide ou avec identifiants : station\_refused, réglage inchangé
 - contenu JSON en base64, nom horodaté, liste blanche de champs
 - **contrat du poste**
-  - 83 opérations (dont 6 du mode Client-Serveur et 6 du poste client), chacune avec son gestionnaire
+  - 88 opérations (dont 6 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire
 - **listPlaceSuggestions (docs/adr/0026)**
   - texte nettoyé transmis au port, langue par défaut fr
   - texte trop court : refus du contrat ; poste sans service : indisponible
@@ -8213,10 +8263,11 @@ Unitaires : 895 fichiers, 7760 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/DayAlertSettingsSection.test.tsx</code> — 4 tests</summary>
+<summary><code>src/renderer/components/DayAlertSettingsSection.test.tsx</code> — 5 tests</summary>
 
 - **DayAlertSettingsSection**
   - profil vierge : alerte allumée, seuil 10 min
+  - retard toléré : 1 à 120 enregistré, hors bornes refusé sans écriture
   - repos entre deux tours : 0 à 60 enregistré, hors bornes refusé, actif même alerte éteinte
   - seuil valide enregistré ; hors 1–120 refusé sans écriture
   - décocher éteint l’alerte et grise le seuil
@@ -12456,7 +12507,7 @@ Unitaires : 895 fichiers, 7760 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/api/errors.test.ts</code> — 6 tests</summary>
+<summary><code>src/shared/api/errors.test.ts</code> — 7 tests</summary>
 
 - **catalogue des codes d’erreur (ADR-0009)**
   - codes en snake\_case
@@ -12464,6 +12515,7 @@ Unitaires : 895 fichiers, 7760 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - les levées de src/main et src/shared citent un code du catalogue
   - barrage\_pending : catégorie rule, comme pools\_not\_complete (docs/adr/0049)
   - codes du multi-poste : catégories de l’ADR-0029
+  - plan publié de la journée : catégories de l’ADR-0079 §3
   - docs/API\_CONTRACT.md liste le catalogue
 
 </details>
@@ -12744,6 +12796,33 @@ Unitaires : 895 fichiers, 7760 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/shared/domain/dayPlan/dayPlan.test.ts</code> — 16 tests</summary>
+
+- **nextPublishedBlocks**
+  - première version : le brouillon
+  - bloc commencé : garde l’heure annoncée précédente ; jamais publié : son début réel
+  - bloc commencé jamais publié : début réel donné, sinon celui du brouillon
+  - début réel : premier score saisi des matchs du bloc
+  - bloc commencé publié : heure annoncée gardée, pistes réelles (feuille = convocation)
+  - bloc passé absent du brouillon : gardé ; bloc à venir disparu : retiré
+- **dayPlanMoves**
+  - début ou pistes changés ; avancées en tête ; pas de limite en minutes
+  - aucune version précédente ou rien de changé : aucune
+- **retard et bandeau**
+  - bloc à venir : sur le début ; commencé : sur la fin ; non publié : null
+  - épreuve : fin estimée − fin annoncée
+  - seuil : 15 min par défaut, 1 à 120
+  - « Publier » : plan publié et bloc à venir écarté du seuil, ou non publié
+  - heures des épreuves déduites des blocs publiés
+- **roundLateMinutes**
+  - tour : le plus grand retard de ses blocs ; poules d’une épreuve ensemble, tableau par tour
+- **pinError**
+  - poule : autant de pistes qu’elle en a, distinctes, dans la salle
+  - tour : autant de pistes que le bloc ; bloc commencé refusé
+
+</details>
+
+<details>
 <summary><code>src/shared/domain/dayTimeline/dayPeople.test.ts</code> — 12 tests</summary>
 
 - **créneaux d’un tireur (docs/adr/0071 §2)**
@@ -12828,7 +12907,7 @@ Unitaires : 895 fichiers, 7760 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/dayTimeline/matchSchedule.test.ts</code> — 10 tests</summary>
+<summary><code>src/shared/domain/dayTimeline/matchSchedule.test.ts</code> — 11 tests</summary>
 
 - **matchTimesOf : poules (ADR-0070 §1)**
   - rang parmi les matchs non réglés × durée unitaire, poule n° → bloc n
@@ -12837,6 +12916,8 @@ Unitaires : 895 fichiers, 7760 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - vagues sur les pistes du bloc, ordre du tableau, exempts et matchs joués exclus
   - tour commencé sans piste connue : largeur = arbitres occupés ; match en cours sans heure
   - petite finale avec la finale (bloc T2)
+- **blockMatchIdsOf (ADR-0079 §5, début réel)**
+  - poules par numéro, tours du tableau (petite finale avec la finale), exempts exclus
 - **matchScheduleOf : même plan que la fin estimée (ADR-0070 §2)**
   - premier match de chaque poule au début de son bloc ; jamais avant maintenant
   - arbitre qui tire : heures lues dans la seconde passe, celle de getDayTimeline (ADR-0071 §4)
@@ -13808,7 +13889,7 @@ Unitaires : 895 fichiers, 7760 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/planning/dayPlanner.test.ts</code> — 25 tests</summary>
+<summary><code>src/shared/domain/planning/dayPlanner.test.ts</code> — 32 tests</summary>
 
 - **splitPools / tableauRounds**
   - répartit en poules équilibrées
@@ -13838,6 +13919,14 @@ Unitaires : 895 fichiers, 7760 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - piste mise hors service pendant un bloc (setStripAvailability) : le bloc commencé reste figé
   - absence d’une autre arme : sans effet
   - tous les arbitres partis : les blocs restants sont signalés, pas perdus
+- **planDay : blocs déplacés (#2702, docs/adr/0079 §4)**
+  - pistes imposées et début demandé quand elles sont libres
+  - créneau demandé réservé : aucun autre bloc ne s’y place
+  - piste prise par un bloc commencé : décalé, jamais refusé, alerte strip\_busy
+  - piste fermée : alerte strip\_closed ; heure passée : alerte past
+  - tour de tableau avant la fin des poules : décalé au repos, alerte rest
+  - durée ⌈matchs ÷ N⌉ × durée unitaire sur ses N pistes ; N arbitres de l’arme (ADR-0074 §6)
+  - bloc commencé : épingle ignorée
 
 </details>
 
