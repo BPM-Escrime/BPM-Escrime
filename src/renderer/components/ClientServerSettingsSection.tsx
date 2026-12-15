@@ -8,12 +8,13 @@
  * Licensed under GPL-3.0
  */
 import React, { useCallback, useEffect, useState } from 'react';
-import { KeyRound, Trash2 } from 'lucide-react';
+import { KeyRound, Pencil, Trash2 } from 'lucide-react';
 import { useTranslation } from '../hooks/useTranslation';
 import { useBpmClient } from '../api/BpmClientContext';
 import { toError } from '../../shared/services/logger';
 import { CREATABLE_ROLES, type StationAccountView } from '../../shared/domain/stations/accounts';
 import type { StationRole } from '../../shared/domain/stations/roles';
+import type { Scope } from '../../shared/domain/stations/permissions';
 import type { StationServerStatus } from '../../shared/types/stationServer';
 import { useToast } from './Toast';
 import { Button } from './common/Button';
@@ -152,6 +153,64 @@ export const StationServerSettings: React.FC = () => {
   );
 };
 
+/** Identifiant d'une portée (la portée `station` n'en a pas) */
+const idOf = (scope: Scope): string => ('id' in scope ? (scope.id ?? '') : '');
+
+/** Rôle et portée d'un compte : mêmes choix à la création et à la modification */
+const RoleScopeFields: React.FC<{
+  customRoles: { id: string; name: string }[];
+  role: string;
+  onRole: (v: string) => void;
+  scopeType: 'competition' | 'arena';
+  onScopeType: (v: 'competition' | 'arena') => void;
+  scopeText: string;
+  onScopeText: (v: string) => void;
+}> = ({ customRoles, role, onRole, scopeType, onScopeType, scopeText, onScopeText }) => {
+  const { t } = useTranslation();
+  return (
+    <>
+      <select
+        className="form-input"
+        aria-label={t('clientServer.accounts_role')}
+        value={role}
+        onChange={e => onRole(e.target.value)}
+      >
+        {CREATABLE_ROLES.map(r => (
+          <option key={r} value={r}>
+            {t(ROLE_KEYS[r])}
+          </option>
+        ))}
+        {customRoles.map(r => (
+          <option key={r.id} value={r.id}>
+            {r.name}
+          </option>
+        ))}
+      </select>
+      <select
+        className="form-input"
+        aria-label={t('clientServer.accounts_scope_type')}
+        value={scopeType}
+        onChange={e => onScopeType(e.target.value as 'competition' | 'arena')}
+      >
+        <option value="competition">{t('clientServer.accounts_scope_type_competition')}</option>
+        <option value="arena">{t('clientServer.accounts_scope_type_arena')}</option>
+      </select>
+      <input
+        className="form-input"
+        placeholder={t(
+          scopeType === 'arena'
+            ? 'clientServer.accounts_scope_arena'
+            : 'clientServer.accounts_scope_competitions'
+        )}
+        aria-label={t('clientServer.accounts_scope')}
+        value={scopeText}
+        autoComplete="off"
+        onChange={e => onScopeText(e.target.value)}
+      />
+    </>
+  );
+};
+
 /** Comptes des postes clients (rôle assistant), pour toutes les épreuves du poste */
 export const StationAccountsSettings: React.FC = () => {
   const { t } = useTranslation();
@@ -166,6 +225,11 @@ export const StationAccountsSettings: React.FC = () => {
   const [roleChoice, setRoleChoice] = useState<string>('assistant');
   const [scopeText, setScopeText] = useState('');
   const [scopeType, setScopeType] = useState<'competition' | 'arena'>('competition');
+  // Modification du rôle et de la portée d'un compte existant
+  const [roleEditing, setRoleEditing] = useState<string | null>(null);
+  const [editRole, setEditRole] = useState('assistant');
+  const [editScopeType, setEditScopeType] = useState<'competition' | 'arena'>('competition');
+  const [editScopeText, setEditScopeText] = useState('');
 
   const reload = useCallback(async () => {
     try {
@@ -217,6 +281,43 @@ export const StationAccountsSettings: React.FC = () => {
       setLogin('');
       setPassword('');
       showToast(t('clientServer.accounts_created'), 'success');
+      await reload();
+    } catch (err) {
+      fail(err);
+    }
+  };
+
+  const startRoleEdit = (a: StationAccountView) => {
+    const arenas = (a.scopes ?? []).filter(sc => sc.type === 'arena');
+    const ids =
+      arenas.length > 0
+        ? arenas.map(sc => idOf(sc))
+        : (a.scopes ?? [])
+            .filter(sc => sc.type === 'competition')
+            .map(sc => idOf(sc))
+            .concat(a.scopes === undefined ? a.competitionIds : []);
+    setRoleEditing(roleEditing === a.id ? null : a.id);
+    setEditRole((a.roleIds ?? [a.role])[0] ?? a.role);
+    setEditScopeType(arenas.length > 0 ? 'arena' : 'competition');
+    setEditScopeText(ids.filter(Boolean).join(', '));
+  };
+
+  const saveRole = async (a: StationAccountView) => {
+    try {
+      const ids = editScopeText
+        .split(',')
+        .map(v => v.trim())
+        .filter(Boolean);
+      // Les autres portées (phase, piste…) sont gardées ; arène et épreuve viennent du choix
+      const kept = (a.scopes ?? []).filter(sc => sc.type !== 'arena' && sc.type !== 'competition');
+      const chosen = ids.map(id => ({ type: editScopeType, id }));
+      await client.call('updateStationAccount', {
+        accountId: a.id,
+        roleIds: [editRole],
+        scopes: [...kept, ...chosen],
+      });
+      setRoleEditing(null);
+      showToast(t('clientServer.accounts_updated'), 'success');
       await reload();
     } catch (err) {
       fail(err);
@@ -277,6 +378,15 @@ export const StationAccountsSettings: React.FC = () => {
                 <Button
                   type="button"
                   variant="ghost"
+                  title={t('clientServer.accounts_edit')}
+                  aria-label={t('clientServer.accounts_edit')}
+                  onClick={() => startRoleEdit(a)}
+                >
+                  <Icon icon={Pencil} />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
                   title={t('clientServer.accounts_change_pwd')}
                   aria-label={t('clientServer.accounts_change_pwd')}
                   onClick={() => {
@@ -319,6 +429,22 @@ export const StationAccountsSettings: React.FC = () => {
                   </Button>
                 </span>
               )}
+              {roleEditing === a.id && (
+                <span className="u-row">
+                  <RoleScopeFields
+                    customRoles={customRoles}
+                    role={editRole}
+                    onRole={setEditRole}
+                    scopeType={editScopeType}
+                    onScopeType={setEditScopeType}
+                    scopeText={editScopeText}
+                    onScopeText={setEditScopeText}
+                  />
+                  <Button type="button" onClick={() => void saveRole(a)}>
+                    {t('clientServer.roles_save')}
+                  </Button>
+                </span>
+              )}
             </li>
           ))}
         </ul>
@@ -344,43 +470,14 @@ export const StationAccountsSettings: React.FC = () => {
             if (e.key === 'Enter' && login && password) void create();
           }}
         />
-        <select
-          className="form-input"
-          aria-label={t('clientServer.accounts_role')}
-          value={roleChoice}
-          onChange={e => setRoleChoice(e.target.value)}
-        >
-          {CREATABLE_ROLES.map(r => (
-            <option key={r} value={r}>
-              {t(ROLE_KEYS[r])}
-            </option>
-          ))}
-          {customRoles.map(r => (
-            <option key={r.id} value={r.id}>
-              {r.name}
-            </option>
-          ))}
-        </select>
-        <select
-          className="form-input"
-          aria-label={t('clientServer.accounts_scope_type')}
-          value={scopeType}
-          onChange={e => setScopeType(e.target.value as 'competition' | 'arena')}
-        >
-          <option value="competition">{t('clientServer.accounts_scope_type_competition')}</option>
-          <option value="arena">{t('clientServer.accounts_scope_type_arena')}</option>
-        </select>
-        <input
-          className="form-input"
-          placeholder={t(
-            scopeType === 'arena'
-              ? 'clientServer.accounts_scope_arena'
-              : 'clientServer.accounts_scope_competitions'
-          )}
-          aria-label={t('clientServer.accounts_scope')}
-          value={scopeText}
-          autoComplete="off"
-          onChange={e => setScopeText(e.target.value)}
+        <RoleScopeFields
+          customRoles={customRoles}
+          role={roleChoice}
+          onRole={setRoleChoice}
+          scopeType={scopeType}
+          onScopeType={setScopeType}
+          scopeText={scopeText}
+          onScopeText={setScopeText}
         />
         <Button type="button" disabled={!login || !password} onClick={() => void create()}>
           {t('clientServer.accounts_add')}

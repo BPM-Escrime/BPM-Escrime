@@ -479,3 +479,39 @@ describe('anti-escalade : mises à jour et rôles partagés (ADR-0054 § 2)', ()
     });
   });
 });
+
+describe('compte admin du mode --server sur un poste de bureau (ADR-0060)', () => {
+  const withInitialAdmin = () => {
+    createStationAccounts(
+      () => dir,
+      () => Date.parse('2026-12-15T10:00:00Z'),
+      { serverMode: true }
+    ).ensureInitialAccount();
+  };
+
+  it('le poste local le voit et peut le gérer ; un compte du réseau ne le voit pas', () => {
+    // Compte initial créé par un poste --server, puis fichier relu par le poste de bureau
+    withInitialAdmin();
+    accounts = createStationAccounts(
+      () => dir,
+      () => Date.parse('2026-12-15T10:00:00Z')
+    );
+    local = { station: { accounts } as unknown as StationPort } as CommandContext;
+    const boss = create('boss') as any;
+    expect((h.listStationAccounts(local, {}) as any).accounts.map((a: any) => a.login)).toEqual(
+      expect.arrayContaining(['admin', 'boss'])
+    );
+    expect(
+      (h.listStationAccounts(as(boss.id), {}) as any).accounts.map((a: any) => a.login)
+    ).toEqual(['boss']);
+    const admin = (h.listStationAccounts(local, {}) as any).accounts.find(
+      (a: any) => a.login === 'admin'
+    );
+    const changed = h.updateStationAccount(local, {
+      accountId: admin.id,
+      roleIds: ['dayDirector'],
+      scopes: [],
+    }) as any;
+    expect(changed.roleIds).toEqual(['dayDirector']);
+  });
+});

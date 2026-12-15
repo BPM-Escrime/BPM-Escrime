@@ -123,3 +123,90 @@
 .station-account {
   flex-wrap: wrap;
 }
+
+/* Rôles personnalisés : volet de création et groupes de permissions dépliables (ADR-0054, lot 5) */
+.station-role-create,
+.station-perm-group {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.station-role-create {
+  margin-top: var(--space-2);
+}
+
+.station-role-create > summary,
+.station-perm-group > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+
+.station-role-create > summary::-webkit-details-marker,
+.station-perm-group > summary::-webkit-details-marker {
+  display: none;
+}
+
+.station-role-create > summary::before,
+.station-perm-group > summary::before {
+  content: '▸';
+  color: var(--color-text-muted);
+  transition: transform 0.15s;
+}
+
+.station-role-create[open] > summary::before,
+.station-perm-group[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.station-role-create > summary:focus-visible,
+.station-perm-group > summary:focus-visible {
+  outline: 2px solid var(--color-gold-border);
+  outline-offset: 2px;
+}
+
+.station-role-create-body,
+.station-role-edit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-3);
+}
+
+.station-perm-group {
+  background: var(--color-surface-2);
+}
+
+.station-perm-group-name {
+  flex: 1;
+  text-transform: capitalize;
+}
+
+.station-perm-group-count {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+
+.station-perm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-1) var(--space-3) var(--space-3);
+}
+
+.station-perm {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}

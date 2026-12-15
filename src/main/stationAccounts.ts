@@ -115,7 +115,12 @@ export interface StationSession {
 }
 
 export interface StationAccounts {
-  list(): StationAccountView[];
+  /**
+   * Comptes du poste. `withHidden` : y compris le compte `admin` du mode `--server`, gardé dans le
+   * fichier mais inutilisable hors `--server` ; réservé au poste local (fenêtre), qui l'affiche
+   * pour qu'on puisse le voir et le gérer (ADR-0060 : il reste inutilisable hors `--server`)
+   */
+  list(withHidden?: boolean): StationAccountView[];
   /** Mode multi-poste actif : au moins un compte */
   hasAccounts(): boolean;
   get(id: string): StationAccountView | null;
@@ -513,7 +518,7 @@ export function createStationAccounts(
   };
 
   return {
-    list: () => visible(load()).map(view),
+    list: withHidden => (withHidden ? load() : visible(load())).map(view),
     hasAccounts: () => visible(load()).length > 0,
     get: id => {
       const account = visible(load()).find(a => a.id === id);

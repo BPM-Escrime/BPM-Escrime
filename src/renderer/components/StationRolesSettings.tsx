@@ -131,26 +131,34 @@ export const StationRolesSettings: React.FC = () => {
     }
   };
 
-  /** Cases par groupe : même rendu pour la création et la modification */
+  /** Cases par groupe, en volets dépliables : même rendu pour la création et la modification */
   const boxes = (chosen: Set<string>, onToggle: (id: string) => void) =>
-    groups.map(([group, perms]) => (
-      <fieldset key={group}>
-        <legend style={HINT}>{group}</legend>
-        {perms.map(p => (
-          <div key={p.id}>
-            <label>
-              <input
-                type="checkbox"
-                checked={chosen.has(p.id)}
-                onChange={() => onToggle(p.id)}
-                aria-label={p.id}
-              />{' '}
-              {p.id}
-            </label>
+    groups.map(([group, perms]) => {
+      const count = perms.filter(p => chosen.has(p.id)).length;
+      return (
+        <details key={group} className="station-perm-group">
+          <summary>
+            <span className="station-perm-group-name">{group}</span>
+            <span className="station-perm-group-count">
+              {count}/{perms.length}
+            </span>
+          </summary>
+          <div className="station-perm-grid">
+            {perms.map(p => (
+              <label key={p.id} className="station-perm">
+                <input
+                  type="checkbox"
+                  checked={chosen.has(p.id)}
+                  onChange={() => onToggle(p.id)}
+                  aria-label={p.id}
+                />
+                <span>{p.id}</span>
+              </label>
+            ))}
           </div>
-        ))}
-      </fieldset>
-    ));
+        </details>
+      );
+    });
 
   const create = async () => {
     try {
@@ -210,7 +218,7 @@ export const StationRolesSettings: React.FC = () => {
                 <Icon icon={Trash2} />
               </Button>
               {editing === r.id && (
-                <div>
+                <div className="station-role-edit">
                   {boxes(editPicked, toggleEdit)}
                   <Button
                     type="button"
@@ -225,22 +233,27 @@ export const StationRolesSettings: React.FC = () => {
           ))}
         </ul>
       )}
-      <input
-        className="form-input"
-        placeholder={t('clientServer.roles_name')}
-        aria-label={t('clientServer.roles_name')}
-        value={name}
-        autoComplete="off"
-        onChange={e => setName(e.target.value)}
-      />
-      {boxes(picked, toggle)}
-      <Button
-        type="button"
-        disabled={name.trim().length < 2 || picked.size === 0}
-        onClick={() => void create()}
-      >
-        {t('clientServer.roles_add')}
-      </Button>
+      <details className="station-role-create">
+        <summary>{t('clientServer.roles_create')}</summary>
+        <div className="station-role-create-body">
+          <input
+            className="form-input"
+            placeholder={t('clientServer.roles_name')}
+            aria-label={t('clientServer.roles_name')}
+            value={name}
+            autoComplete="off"
+            onChange={e => setName(e.target.value)}
+          />
+          {boxes(picked, toggle)}
+          <Button
+            type="button"
+            disabled={name.trim().length < 2 || picked.size === 0}
+            onClick={() => void create()}
+          >
+            {t('clientServer.roles_add')}
+          </Button>
+        </div>
+      </details>
     </div>
   );
 };
