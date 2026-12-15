@@ -806,3 +806,64 @@ describe('FormulaEditor : poules de niveau par rang (docs/adr/0081)', () => {
     expect(screen.queryByText(/premier tour/)).toBeNull();
   });
 });
+
+describe('FormulaEditor : abandon d’un tireur issu d’une phase antérieure (docs/adr/0083)', () => {
+  /** Deux tours de poules puis le tableau */
+  const Editor: React.FC<{ team?: boolean }> = ({ team }) => {
+    const [formula, setFormula] = useState<FormulaV2>(() => {
+      const f = formulaOf({
+        weapon: Weapon.EPEE,
+        category: Category.SENIOR,
+        settings: buildDefaultCompetitionSettings({
+          weapon: Weapon.EPEE,
+          category: Category.SENIOR,
+        }) as CompetitionSettings,
+      });
+      const first = f.phases[0];
+      return { ...f, phases: [first, { ...first, id: 'second' }, ...f.phases.slice(1)] };
+    });
+    last = formula;
+    return (
+      <FormulaEditor
+        weapon={Weapon.EPEE}
+        category={Category.SENIOR}
+        formula={formula}
+        onChange={setFormula}
+        {...(team ? { isTeamEvent: true, teamFormat: 'fie-relay' as const } : {})}
+      />
+    );
+  };
+  const box = (key: string) =>
+    screen.queryByTestId(`${key}-abandon-last`) as HTMLInputElement | null;
+
+  it('case au 2ᵉ tour seulement (mode expert) ; cochée : réglage posé ; décochée : retiré', () => {
+    prefs.expert = true;
+    render(<Editor />);
+    fireEvent.click(screen.getByTestId('formula-step-pool-0'));
+    expect(box('pool-0')).toBeNull();
+    fireEvent.click(screen.getByTestId('formula-step-pool-1'));
+    expect(box('pool-1')!.checked).toBe(false);
+    fireEvent.click(box('pool-1')!);
+    expect(phaseSettings(last!, { kind: 'pool', round: 1 }).abandonLast).toBe(true);
+    expect(phaseSettings(last!, { kind: 'pool', round: 0 }).abandonLast).toBeUndefined();
+    expect(formulaNeedsExpert(last!)).toBe(true);
+    fireEvent.click(box('pool-1')!);
+    expect(phaseSettings(last!, { kind: 'pool', round: 1 }).abandonLast).toBeUndefined();
+  });
+
+  it('hors mode expert : pas de case', () => {
+    prefs.expert = false;
+    render(<Editor />);
+    fireEvent.click(screen.getByTestId('formula-step-pool-1'));
+    expect(screen.queryByTestId('pool-1-expert')).toBeNull();
+    expect(box('pool-1')).toBeNull();
+  });
+
+  it('épreuve en relais : pas de case, même en mode expert', () => {
+    prefs.expert = true;
+    render(<Editor team />);
+    fireEvent.click(screen.getByTestId('formula-step-pool-1'));
+    expect(screen.getByTestId('pool-1-expert')).toBeTruthy();
+    expect(box('pool-1')).toBeNull();
+  });
+});

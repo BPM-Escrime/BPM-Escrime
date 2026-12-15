@@ -94,6 +94,8 @@ const nationaleOnePointFive = () =>
       id: 'nationale',
       entries: [{ from: 'qualificative', ranks: { from: 1, to: 32 }, ties: 'initial_ranking' }],
       target: 96,
+      // Abandon pendant ce tour d'un tireur issu de la qualificative : dernier (docs/adr/0083)
+      abandonLast: true,
     },
     tableau({ id: 'tableau-national', maxScore: 15 }),
   ]);
@@ -122,6 +124,8 @@ const seniorsHommesNationale = () =>
         { from: 'qualificative', ranks: { from: 1, fill: true }, ties: 'initial_ranking' },
       ],
       target: 96,
+      // Abandon pendant ce tour d'un tireur issu de la qualificative : dernier (docs/adr/0083)
+      abandonLast: true,
     },
     tableau({ id: 'tableau-national', maxScore: 15 }),
   ]);
@@ -195,14 +199,14 @@ export const FFE_EPEE_2025_2026: readonly FormulaTemplate[] = [
       genders: [Gender.MALE],
       entries: { min: 97 },
     },
-    '19, 19.2 — au-delà de 96 inscrits, qualificative la veille, sans quota : 1 tour de poules à 7 ou 6, décalage par club, jusqu’à 20 % d’éliminés (20 % par défaut, à régler par le DT), 32 qualifiés pour la nationale à l’issue des poules (en cas d’égalité, départagés par leur classement initial), tableau qui qualifie 64 tireurs ; nationale de 96 : tour de poules à 6, décalage par club, 64 qualifiés, en cas d’égalité départagés par un barrage en 5 touches (ADR-0049), tableau sans repêchage, tireurs placés dans les poules selon la qualificative ; abandon pendant le tour de poules d’un tireur issu de la qualificative classé dernier : non géré',
+    '19, 19.2 — au-delà de 96 inscrits, qualificative la veille, sans quota : 1 tour de poules à 7 ou 6, décalage par club, jusqu’à 20 % d’éliminés (20 % par défaut, à régler par le DT), 32 qualifiés pour la nationale à l’issue des poules (en cas d’égalité, départagés par leur classement initial), tableau qui qualifie 64 tireurs ; nationale de 96 : tour de poules à 6, décalage par club, 64 qualifiés, en cas d’égalité départagés par un barrage en 5 touches (ADR-0049), tableau sans repêchage, tireurs placés dans les poules selon la qualificative ; abandon pendant le tour de poules d’un tireur issu de la qualificative classé dernier de la nationale (ADR-0083)',
     nationaleOnePointFive()
   ),
   ffe(
     'ind-nationale-seniors-hommes',
     'Épreuve nationale seniors hommes (qualificative et nationale)',
     { categories: [Category.SENIOR], team: false, genders: [Gender.MALE] },
-    '9.1.3, 9.2, 23.2 — qualificative open : 1 tour de poules à 7 ou 6, décalage par club, jusqu’à 30 % d’éliminés (30 % par défaut, à régler par le DT ; au-delà, pour atteindre un T256 quand plus de 256 tireurs sont qualifiés après les poules : à régler par le DT), X premiers des poules qualifiés pour la nationale, X calculé pour atteindre 96 (en cas d’égalité, départagés par leur classement initial), tableau qui qualifie 64 tireurs ; nationale de 96 : jusqu’à 16 tireurs du top 64 FIE (numéro de série 1000 ou moins), les 16 premiers du classement FFE (numéro de série au-delà de 1000 ; un tireur à la fois du top 64 FIE et des 16 premiers FFE entre par le classement FIE, à valider), les X et les 64 ; tour de poules à 6, décalage par club, 64 qualifiés, en cas d’égalité départagés par un barrage en 5 touches (ADR-0049), tableau sans repêchage, tireurs de la qualificative placés dans les poules selon ses résultats (ADR-0082) ; poules en 1 ou 2 vagues : à régler par le DT ; abandon pendant le tour de poules d’un tireur issu de la qualificative classé dernier : non géré (#2816)',
+    '9.1.3, 9.2, 23.2 — qualificative open : 1 tour de poules à 7 ou 6, décalage par club, jusqu’à 30 % d’éliminés (30 % par défaut, à régler par le DT ; au-delà, pour atteindre un T256 quand plus de 256 tireurs sont qualifiés après les poules : à régler par le DT), X premiers des poules qualifiés pour la nationale, X calculé pour atteindre 96 (en cas d’égalité, départagés par leur classement initial), tableau qui qualifie 64 tireurs ; nationale de 96 : jusqu’à 16 tireurs du top 64 FIE (numéro de série 1000 ou moins), les 16 premiers du classement FFE (numéro de série au-delà de 1000 ; un tireur à la fois du top 64 FIE et des 16 premiers FFE entre par le classement FIE, à valider), les X et les 64 ; tour de poules à 6, décalage par club, 64 qualifiés, en cas d’égalité départagés par un barrage en 5 touches (ADR-0049), tableau sans repêchage, tireurs de la qualificative placés dans les poules selon ses résultats (ADR-0082) ; poules en 1 ou 2 vagues : à régler par le DT ; abandon pendant le tour de poules d’un tireur issu de la qualificative classé dernier de la nationale (ADR-0083)',
     seniorsHommesNationale()
   ),
   ffe(

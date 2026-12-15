@@ -4758,6 +4758,8 @@
     "distribution_by_rank": "Por clasificación (poules de nivel)",
     "entry_levels_hint": "Etiquetas separadas por comas, de la más débil a la más fuerte; la última es el nivel más fuerte.",
     "distribution_hint": "Por nivel: los equipos del mismo nivel se agrupan, del más débil al más fuerte, poule tras poule. Por clasificación: los mejores de la ronda anterior juntos en la poule 1, luego los siguientes, sin separación por club (2.ª ronda en adelante, o desde la 1.ª ronda de una competición nacida de una división).",
+    "abandon_last": "Abandono de un tirador de una fase anterior: clasificado último de la fase",
+    "abandon_last_hint": "Reglamento FFE (prueba nacional precedida de una clasificatoria): un tirador procedente de una fase anterior que abandona durante esta ronda queda clasificado último de los tiradores de esta fase, por delante de los eliminados en fases anteriores. No afecta a la incomparecencia, la baja médica en el llamamiento ni la exclusión.",
     "ranking_filters": "Filtros de la clasificación final",
     "ranking_filters_hint": "Criterios para filtrar la clasificación final (pantalla, PDF, CSV): una clasificación filtrada se renumera desde 1. Solo es una vista: la clasificación publicada sigue siendo la completa.",
     "team_match": "Regla del encuentro (equipos)",

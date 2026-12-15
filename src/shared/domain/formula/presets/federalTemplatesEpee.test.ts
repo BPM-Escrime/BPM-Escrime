@@ -121,7 +121,9 @@ describe('FFE épée : nationale M17 / M20 hommes sur 1,5 jour (19.2)', () => {
       entries: { min: 97 },
     });
     expect(t.reference).toMatch(/19\.2/);
-    expect(t.reference).toMatch(/non géré/);
+    // Abandon d'un tireur issu de la qualificative : réglé sur la nationale (docs/adr/0083)
+    expect(t.reference).toMatch(/ADR-0083/);
+    expect(t.reference).not.toMatch(/non géré/);
   });
 
   it('qualificative : poules à 7 ou 6, jusqu’à 20 % d’éliminés (80 % par défaut)', () => {
@@ -148,6 +150,9 @@ describe('FFE épée : nationale M17 / M20 hommes sur 1,5 jour (19.2)', () => {
     const nationale = pools(f)[1];
     expect(nationale).toMatchObject({ id: 'nationale', sizeMin: 6, sizeMax: 6, target: 96 });
     expect(nationale.qualification).toEqual({ mode: 'fixed_count', count: 64, ties: 'barrage' });
+    // Abandon pendant ce tour d'un tireur issu de la qualificative : dernier (docs/adr/0083)
+    expect(nationale.abandonLast).toBe(true);
+    expect(pools(f)[0].abandonLast).toBeUndefined();
     const final = tabs(f)[1];
     expect(final).toMatchObject({ id: 'tableau-national', thirdPlace: false, allPlaces: false });
     expect(final.stopAt).toBeUndefined();
@@ -190,9 +195,15 @@ describe('FFE épée : épreuve nationale seniors hommes, qualificative et natio
     expect(t.validation).toEqual({ status: 'to_validate' });
     expect(t.reference).toMatch(/23\.2/);
     expect(t.reference).toMatch(/ADR-0082/);
-    // Cas non automatisés, dits dans la référence : 30 % dépassables pour un T256, abandon (#2816)
+    // Cas non automatisé, dit dans la référence : 30 % dépassables pour un T256 ; abandon d'un
+    // tireur issu de la qualificative réglé sur la nationale (docs/adr/0083)
     expect(t.reference).toMatch(/T256/);
-    expect(t.reference).toMatch(/#2816/);
+    expect(t.reference).toMatch(/ADR-0083/);
+    expect(t.reference).not.toMatch(/non géré/);
+    expect(f.phases.find(p => p.id === 'nationale')).toMatchObject({
+      kind: 'pool',
+      abandonLast: true,
+    });
   });
 
   it('sans remarque bloquante, sur des effectifs de 8 à 300', () => {

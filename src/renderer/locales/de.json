@@ -4758,6 +4758,8 @@
     "distribution_by_rank": "Nach Rang (Leistungsgruppen)",
     "entry_levels_hint": "Bezeichnungen durch Kommas getrennt, vom schwächsten zum stärksten; die letzte ist das stärkste Niveau.",
     "distribution_hint": "Nach Niveau: Teams desselben Niveaus werden zusammengefasst, vom schwächsten zum stärksten, Gruppe für Gruppe. Nach Rang: die Besten der vorigen Runde zusammen in Gruppe 1, dann die nächsten, ohne Vereinstrennung (ab der 2. Runde, oder ab der 1. Runde eines aus einer Teilung entstandenen Wettbewerbs).",
+    "abandon_last": "Aufgabe eines Fechters aus einer früheren Phase: Letzter der Phase",
+    "abandon_last_hint": "FFE-Regeln (nationales Turnier mit vorgeschalteter Qualifikation): Ein Fechter aus einer früheren Phase, der in dieser Runde aufgibt, wird als Letzter der Fechter dieser Phase gewertet, vor den in früheren Phasen Ausgeschiedenen. Forfait, medizinische Abmeldung beim Aufruf und Ausschluss sind nicht betroffen.",
     "ranking_filters": "Filter der Endrangliste",
     "ranking_filters_hint": "Kriterien zum Filtern der Endrangliste (Bildschirm, PDF, CSV): Eine gefilterte Rangliste wird ab 1 neu nummeriert. Nur Anzeige: Die veröffentlichte Rangliste bleibt die vollständige Rangliste.",
     "team_match": "Begegnungsregel (Teams)",

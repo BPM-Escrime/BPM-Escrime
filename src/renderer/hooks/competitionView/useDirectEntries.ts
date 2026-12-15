@@ -15,6 +15,7 @@ import {
   isEntryTableau,
   tableauEntriesOf,
 } from '../../../shared/domain/formula/directEntries';
+import { abandonLastPlacements } from '../../../shared/domain/ranking/abandonLast';
 
 export function useDirectEntries(input: {
   formula: FormulaV2 | undefined;
@@ -61,5 +62,16 @@ export function useDirectEntries(input: {
     () => (ctx ? directEntrantsAfterStages(formula, stages, ctx) : new Set<string>()),
     [ctx, formula, stages]
   );
-  return { stages, entryTableau, tableauEntries, laterIds };
+  // Abandon d'un tireur issu d'une phase antérieure classé dernier (docs/adr/0083), comme le moteur
+  const abandonLast = useMemo(
+    () =>
+      abandonLastPlacements({
+        formula,
+        rounds: pools.length > 0 ? [...poolHistory, pools] : poolHistory,
+        stages: stageHistory,
+        fencers,
+      }),
+    [formula, pools, poolHistory, stageHistory, fencers]
+  );
+  return { stages, entryTableau, tableauEntries, laterIds, abandonLast };
 }
