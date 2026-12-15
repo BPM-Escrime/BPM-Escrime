@@ -111,6 +111,57 @@ describe('droits du contrat (ADR-0054)', () => {
     }
   });
 
+  it('relais et cartons d’équipe : score:write_team, liste exacte (ADR-0054 § 5)', () => {
+    const equipe = ops
+      .filter(
+        ([, d]) => JSON.stringify(operationPermissions(d as never)) === '["score:write_team"]'
+      )
+      .map(([n]) => n)
+      .sort();
+    expect(equipe).toEqual(
+      [
+        'cancelRelayCard',
+        'cancelTeamCard',
+        'giveRelayCard',
+        'givePassivityCard',
+        'giveTeamCard',
+        'recordRelayScore',
+        'reopenRelay',
+        'substituteTeamFencer',
+        'withdrawTeam',
+      ].sort()
+    );
+  });
+
+  it('structure : pools:*, tableau:*, ranking:adjust (directs ou dans un groupe), liste exacte (ADR-0029)', () => {
+    const structure = ops
+      .filter(([, d]) =>
+        operationPermissions(d as never).some(p => /^(pools:|tableau:|ranking:adjust$)/.test(p))
+      )
+      .map(([n]) => n)
+      .sort();
+    expect(structure).toEqual(
+      [
+        'addPoolFencer',
+        'adjustRanking',
+        'clearTableau',
+        'closePoolRound',
+        'closeTableauStage',
+        'endPoolWaves',
+        'generateBarrage',
+        'generatePools',
+        'generateTableau',
+        'generateTeamPools',
+        'generateTeamTableau',
+        'launchPoolWave',
+        'rebuildCompetitionState',
+        'recordPrint',
+        'resetPoolSignatures',
+        'skipPools',
+      ].sort()
+    );
+  });
+
   it('groupe OU de competition:write : composition exacte (ADR-0064, amendement du 2026-12-15)', () => {
     expect([...GROUPE_COMPETITION].sort()).toEqual(
       [

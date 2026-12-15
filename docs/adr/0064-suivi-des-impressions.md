@@ -62,7 +62,8 @@ pour une étape précise : les poules d'un tour, les matchs d'un tour du tableau
 - La commande écrit **un** événement du journal **`DocumentPrinted`**
   ([ADR-0007](0007-format-evenement.md)), charge `{ output, documents }` : identifiants et
   empreintes seulement. L'auteur, la source et l'heure sont ceux du journal.
-- Droit : **`competition:write`** (bail du poste, [ADR-0029](0029-multi-poste-roles-bail.md)).
+- Droit : l'ancien droit **`competition:write`**, devenu le groupe OU détaillé plus bas (bail du poste,
+  [ADR-0029](0029-multi-poste-roles-bail.md), [ADR-0054](0054-amendement-0029-rbac-granulaire.md) § 1).
   `recordPrint` ne change pas la structure de l'épreuve : elle n'entre pas dans la liste fermée
   de `structure:write`. Au découpage du lot 3 ([ADR-0054](0054-amendement-0029-rbac-granulaire.md)),
   elle déclare le groupe OU de l'ancien droit `competition:write` : `competition:create`,
@@ -70,7 +71,7 @@ pour une étape précise : les poules d'un tour, les matchs d'un tour du tableau
   `pools:close`, `tableau:generate`, `tableau:edit_seeding`, `tableau:close_round`. Un retrait
   porte sur une permission de ce groupe. C'est un élargissement assumé : le droit reste celui de
   `competition:write` d'avant le lot 3, il n'en ajoute aucun.
-  _(Amendé le 2026-12-15 : phrase réécrite ci-dessus (remplace « comme les autres commandes de `competition:write` »). Validé par le mainteneur le 2026-12-15.)_
+  _(Amendé le 2026-12-15 : phrase réécrite ci-dessus (remplace « elle suit les droits d'orchestration de l'épreuve, comme les autres commandes de `competition:write`. »). Validé par le mainteneur le 2026-12-15.)_
 - On lit les impressions par la requête **`listPrints`** (`competition:read`) : pour chaque
   couple `(kind, key, fingerprint)`, la dernière impression et le dernier export PDF (heure,
   auteur, source).
