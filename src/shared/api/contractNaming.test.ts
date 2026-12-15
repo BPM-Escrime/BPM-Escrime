@@ -111,6 +111,23 @@ describe('droits du contrat (ADR-0054)', () => {
     }
   });
 
+  it('groupe OU de competition:write : composition exacte (ADR-0064, amendement du 2026-12-15)', () => {
+    expect([...GROUPE_COMPETITION].sort()).toEqual(
+      [
+        'competition:create',
+        'competition:rename',
+        'competition:delete',
+        'formula:edit',
+        'pools:draw',
+        'pools:edit_order',
+        'pools:close',
+        'tableau:generate',
+        'tableau:edit_seeding',
+        'tableau:close_round',
+      ].sort()
+    );
+  });
+
   it('pointage : checkin:write', () => {
     expect(onlyIn(['checkin:write'])).toEqual(['checkIn', 'checkInByMemberCard']);
   });

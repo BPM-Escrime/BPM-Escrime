@@ -70,6 +70,7 @@ pour une étape précise : les poules d'un tour, les matchs d'un tour du tableau
   `pools:close`, `tableau:generate`, `tableau:edit_seeding`, `tableau:close_round`. Un retrait
   porte sur une permission de ce groupe. C'est un élargissement assumé : le droit reste celui de
   `competition:write` d'avant le lot 3, il n'en ajoute aucun.
+  _(Amendé le 2026-12-15 : phrase réécrite ci-dessus (remplace « comme les autres commandes de `competition:write` »). Validé par le mainteneur le 2026-12-15.)_
 - On lit les impressions par la requête **`listPrints`** (`competition:read`) : pour chaque
   couple `(kind, key, fingerprint)`, la dernière impression et le dernier export PDF (heure,
   auteur, source).
