@@ -136,13 +136,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 9 | 45 |
-| `src/shared/domain/` | 135 | 1769 |
+| `src/shared/domain/` | 136 | 1801 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **956** | **8146** |
+| **Total** | **957** | **8178** |
 
-Unitaires : 927 fichiers, 8076 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 928 fichiers, 8108 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -13971,11 +13971,11 @@ Unitaires : 927 fichiers, 8076 tests. E2E : 29 fichiers, 70 tests (comptage stat
 <summary><code>src/shared/domain/formula/presets/federalTemplates.test.ts</code> — 35 tests</summary>
 
 - **catalogue fédéral : fichiers, saison, référence, statut (docs/adr/0047)**
-  - un fichier par source et saison, assemblé avec « bpm » dans providedTemplates()
+  - un fichier par règlement et saison, assemblé avec « bpm » dans providedTemplates()
   - saison du document fourni, référence, corps en formule v2, né « à valider »
   - tirage « groups » : aucun modèle fédéral (fie, ffe, asl) ne l’emploie (docs/adr/0045)
   - modèles « bpm » : ni validation ni saison (aucun règlement revendiqué)
-  - critères : arme, catégories, type, domaine ; FFE au fleuret seulement ; ASL individuel
+  - critères : arme, catégories, type, domaine ; FFE\_2025\_2026 au fleuret seulement (l’épée : federalTemplatesEpee.test.ts) ; ASL individuel
   - un modèle par sexe quand la formule d’un championnat diffère (RS fleuret 21.2/21.3, 24.2/24.3, 25.1/25.2)
 - **chaque modèle fourni : aucune remarque bloquante (docs/adr/0047)**
   - templateIssues (formulaV2Issues, teamFormulaIssues compris) : aucune
@@ -14013,6 +14013,52 @@ Unitaires : 927 fichiers, 8076 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - effectif sous le modèle (#2677) : entrées directes bornées aux présents, tableau sans tireur sauté, tour 2 impossible signalé
   - effectif sous le modèle (#2677) : entrées du rang d’entrée bornées à l’effectif (FIE mixte A, 20 tireurs)
   - effectif du modèle : pas d’avertissement de tour impossible (nationale de 98 en 14 poules de 7)
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/formula/presets/federalTemplatesEpee.test.ts</code> — 32 tests</summary>
+
+- **FFE épée 2025-2026 : catalogue (RS épée, 11-09-2025)**
+  - ids ffe-2025-2026/epee-\<slug\>, arme épée seule, source et saison du règlement
+  - catalogue : modèles épée dans providedTemplates(), modèles fleuret inchangés au fleuret
+  - chaque modèle : aucune remarque (formule v2, équipes), sur des effectifs donnés
+  - un modèle par sexe seulement quand la formule diffère (RS 21.2/21.3, 19.1/19.2)
+  - tirage : strict partout (le RS épée ne prévoit ni paires ni groupes)
+- **FFE épée : nationale M17 / M20 hommes sur 1,5 jour (19.2)**
+  - applique à M17 et M20 hommes, au-delà de 96 inscrits
+  - qualificative : poules à 7 ou 6, jusqu’à 20 % d’éliminés (80 % par défaut)
+  - qualificative : 32 directs (rangs 1 à 32, ex aequo par le classement initial), tableau qui qualifie 64
+  - nationale : 96, poules à 6, 64 qualifiés, barrage en 5 touches, tableau sans repêchage
+  - simulation (150 inscrits) : 96 en 16 poules de 6, 64 au tableau de 64
+- **FFE épée : nationale M17 / M20 hommes, 96 inscrits ou moins (19)**
+  - formule non donnée par le règlement : pas de modèle (ADR-0047, source manquante)
+- **FFE épée : épreuves sur 1 jour et championnats individuels**
+  - dames (19.1, 23.1) et Semaine de l’épée hommes (18.3) : poules de 7 ou 6, 30 % d’éliminés (70 % par défaut)
+  - CdF M17 / M20 N1 et N2 hommes (21.1, 21.2) : poules de 7 ou 6, sans éliminé
+  - CdF M17 / M20 N2 dames (21.3) 20 %, N3 hommes (21.4) 25 % d’éliminés
+  - seniors : N1 et N2 sans poule (25.1, 25.2), N3 à 20 % (25.3, 25.4)
+  - Challenge M13 (16.1, 16.2) et Fête des Jeunes M15 (17.1.3, 17.1.4) : poules de 7 ou 6, sans éliminé
+- **FFE épée : poules, tableau et matchs par modèle individuel (RS épée, ADR-0047)**
+  - %s (%s) : 84 inscrits _(each)_
+  - seniors N1 et N2 (25.1, 25.2) : tableau seul, 100 inscrits → tableau de 128, 99 matchs
+- **FFE épée : équipes (relais FIE, 3 titulaires, 1 remplaçant, 45 touches)**
+  - tous les modèles par équipes : tableau seul en relais FIE
+  - finale seniors N1 et N2 (26.1, 9.2.2) : toutes les places, classement national saisi
+  - N3 seniors (26.2, 9.2.1) : 3e place et classement de 5 à 8, numéros de série
+  - M17 / M20 : finale N1 et N2 de 8 équipes (21.5.1), N3 de 32 équipes avec 3e place (21.5.2)
+- **FFE épée : sélection par suggestTemplates (docs/adr/0047)**
+  - épée M17 hommes, Championnat « FFE », 120 inscrits : nationale sur 1,5 jour
+  - épée M20 hommes, 90 inscrits : le modèle sur 1,5 jour est écarté, aucun modèle sur 1 jour
+  - épée M17 dames, Championnat « FFE » : nationale dames sur 1 jour, jamais le 1,5 jour
+  - épée seniors N2 : championnat sans poule ; par équipes M17 N3 : tableau avec 3e place
+  - fleuret : aucun modèle épée proposé
+  - **motif de championnat « Semaine de l’épée » (18.1), cherché dans le titre**
+    - épée hommes %s : le titre « %s » donne le modèle en tête _(each)_
+    - sans accent, casse différente, apostrophe droite : même modèle
+    - titre de l’en-tête fédéral (sans titre du contexte) : même sélection
+    - sans ce titre : plus en tête pour les M17 / M20, sans critère de championnat pour les seniors
+    - épée dames : le modèle hommes n’est jamais proposé, même avec le titre
 
 </details>
 
