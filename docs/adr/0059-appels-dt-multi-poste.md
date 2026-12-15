@@ -2,8 +2,8 @@
 
 - **Statut** : Acceptée (validée par le mainteneur le 2026-12-15, après les réponses du
   2026-12-11) ; droits écrits en permissions du catalogue de l'[ADR-0054](0054-amendement-0029-rbac-granulaire.md),
-  acceptée depuis (§2 ci-dessous, réponse 1). Jusqu'au lot de code de #2534, le code garde l'état
-  décrit au Contexte (§5, transition). L'amendement de l'ADR-0029 (droits) s'écrit sur place avec
+  acceptée depuis (§2 ci-dessous, réponse 1). Jusqu'au lot de code de #2534, le contrat et
+  l'écran restent tels que le décrit le Contexte (§5, transition). L'amendement de l'ADR-0029 (droits) s'écrit sur place avec
   ce lot. _(Amendé le 2026-12-15 : remplace « Proposée (en attente de la validation du mainteneur
   avant tout code) ».)_ Amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (mode serveur : exception `--server` au rôle `admin` ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui la livre)
 - **Date** : 2026-12-07
@@ -54,8 +54,8 @@ Faits, à la date de l'ADR :
   postes.
 - Droits (amendement de l'ADR-0029, § « Droits ») :
   - `listDtCalls`, `onDtCalls` : `score:write` sur l'épreuve, soit le groupe OU
-    `score:write_pool` | `score:write_tableau` | `score:write_sabre_laser` de l'ADR-0054 (§5,
-    `GROUPE_SAISIE`). Ce sont des lectures, mais réservées à qui saisit la piste ;
+    `score:write_pool` | `score:write_tableau` | `score:write_sabre_laser` de l'ADR-0054 (§5 ;
+    `GROUPE_SAISIE` dans le code). Ce sont des lectures, mais réservées à qui saisit la piste ;
     `decideAccess` applique la portée du compte. Pas servies aux sockets sans compte (Vue DT
     publique, `WS_READ_PERMISSIONS` inchangé).
   - `acknowledgeDtCall` : `remote:admin` → `score:write`, même groupe OU (saisie de la piste,
@@ -87,11 +87,12 @@ Faits, à la date de l'ADR :
 
 ### 5. Transition _(Ajouté le 2026-12-15, à l'acceptation)_
 
-- Jusqu'à la livraison du lot de code de #2534, le code garde l'état décrit au Contexte :
-  `acknowledgeDtCall` en `remote:admin`, avis `dt_call` / `dt_call_cancelled` par
-  `onRemoteActivity`, ni `listDtCalls` ni `onDtCalls`. Ce lot livre les §1 à §3 ensemble,
-  retire le test de transition (`dtCallsTransition.test.ts`) et réécrit les cas
-  `onRemoteActivity` de `DTCallNotification.test.tsx` sur `listDtCalls` / `onDtCalls`.
+- Jusqu'à la livraison du lot de code de #2534, le contrat et l'écran restent tels que le
+  décrit le Contexte : `acknowledgeDtCall` en `remote:admin`, ni `listDtCalls` ni `onDtCalls` ;
+  l'écran reçoit l'appel et son annulation par `onRemoteActivity` (`dt_call`,
+  `dt_call_cancelled`). Ce lot livre les §1 à §3 ensemble, retire le test de transition
+  (`dtCallsTransition.test.ts`) et réécrit les cas `onRemoteActivity` de
+  `DTCallNotification.test.tsx` sur `listDtCalls` / `onDtCalls`.
 
 ## Conséquences
 
