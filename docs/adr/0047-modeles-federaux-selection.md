@@ -25,10 +25,11 @@
   - FIE : Règlement d'organisation, août 2026 (chapitre des formules, o.66 à o.104, identique
     à la version de décembre 2025) ;
   - FFE : règlement sportif **fleuret** 2025-2026, mis à jour le 01-09-2025. Il renvoie à la
-    FIE pour tout ce qu'il ne précise pas (art. 1). Les règlements épée et sabre ne sont pas
-    fournis ;
+    FIE pour tout ce qu'il ne précise pas (art. 1) ;
   - FFE : règlement sportif **épée** 2025-2026, version du 11-09-2025, fourni par le mainteneur
-    le 2026-12-15 (#2356). Le règlement sabre n'est pas fourni. _(Ajouté le 2026-12-15.)_
+    le 2026-12-15 (#2356). Le règlement sabre n'est pas fourni. _(Amendé le 2026-12-15 :
+    remplace, à la fin du point fleuret, « Les règlements épée et sabre ne sont pas
+    fournis ».)_
   - ASL (Sabre Laser) : livrets 0, 2 et 3 de septembre 2026, cahier technique v02.7.2. Le
     livret 2 (XII) annonce la compétition par équipes « à venir ».
 - Constats de la vérification :
@@ -203,11 +204,11 @@
 **Livré en G5** (ADR-0048, tous `'to_validate'`) : FIE formule « mixte A » (exemptés, tableau
 préliminaire, tableau de 64 en trois blocs, o.83-o.88) ; FFE fleuret nationales sur 1,5 jour,
 M17 dames (19.1.1 : 17 entrées directes + 32 = 49) et M17/M20 hommes (19.2.1 : 34 entrées
-directes + 64 = 98). Le #2357 décrit l'épée (32 + 64 = 96), dont le règlement n'est pas fourni.
-Le barrage ([ADR-0049](0049-barrage-ex-aequo.md)) entre dans le catalogue quand le règlement
-le demande : FIE « mixte A » (o.86.2), nationales FFE épée (19.2, 23.2). _(Ajouté le
-2026-11-29 ; « Non livré » est réécrit à sa place. Amendé le 2026-12-15 : remplace « Le barrage
-reste hors catalogue. »)_
+directes + 64 = 98). Le #2357 décrit l'épée (32 + 64 = 96) : livrée avec le RS épée (19.2,
+ci-dessous). Le barrage ([ADR-0049](0049-barrage-ex-aequo.md)) entre dans le catalogue quand
+le règlement le demande : FIE « mixte A » (o.86.2), nationale FFE épée M17 / M20 hommes
+(19.2). _(Ajouté le 2026-11-29 ; « Non livré » est réécrit à sa place. Amendé le 2026-12-15 :
+remplace « , dont le règlement n'est pas fourni. Le barrage reste hors catalogue. »)_
 
 **Livré avec le RS épée** (#2356, tous `'to_validate'`) _(ajouté le 2026-12-15)_ :
 `ffe-2025-2026-epee.ts`, arme épée seulement : nationale dames sur 1 jour (18.3, 19.1, 23.1) ;

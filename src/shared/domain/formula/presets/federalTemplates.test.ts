@@ -67,7 +67,7 @@ function simulate(id: string, count: number) {
 }
 
 describe('catalogue fédéral : fichiers, saison, référence, statut (docs/adr/0047)', () => {
-  it('un fichier par source et saison, assemblé avec « bpm » dans providedTemplates()', () => {
+  it('un fichier par règlement et saison, assemblé avec « bpm » dans providedTemplates()', () => {
     const ids = providedTemplates().map(t => t.id);
     for (const t of FEDERAL_TEMPLATES) expect(ids).toContain(t.id);
     expect(FIE_2026_2027.every(t => t.id.startsWith('fie-2026-2027/'))).toBe(true);
