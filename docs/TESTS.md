@@ -120,10 +120,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 34 | 329 |
-| `src/main/` | 239 | 2304 |
+| `src/main/` | 239 | 2316 |
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 67 | 357 |
-| `src/renderer/components/` | 207 | 1363 |
+| `src/renderer/components/` | 207 | 1369 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
 | `src/remote/` | 71 | 539 |
 | `src/renderer/api/` | 10 | 47 |
@@ -136,13 +136,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 9 | 45 |
-| `src/shared/domain/` | 138 | 1828 |
+| `src/shared/domain/` | 138 | 1887 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **961** | **8257** |
+| **Total** | **961** | **8334** |
 
-Unitaires : 932 fichiers, 8187 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 932 fichiers, 8264 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3731,7 +3731,7 @@ Unitaires : 932 fichiers, 8187 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/barrage.test.ts</code> — 19 tests</summary>
+<summary><code>src/main/engine/commands/barrage.test.ts</code> — 21 tests</summary>
 
 - coupe du tour (2 ex aequo) : simulation, barrage\_pending, generateBarrage, score, coupe relancée
 - tableau (3 ex aequo, égalité absolue tirée au sort), réouverture par clearScore
@@ -3751,6 +3751,8 @@ Unitaires : 932 fichiers, 8187 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - « barrage » réglé et coupe nette : ni barrage, ni refus
 - match de barrage : abandon, forfait, exclusion refusés (unsupported\_format)
 - mixte A : l’ordre du barrage sert au tableau principal après le préliminaire et à un nouveau tirage ; plus de réouverture
+- borne calculée d’une entrée qui complète l’effectif (fill, docs/adr/0082) : barrage d’entrée reconstruit d’après le journal
+- entrée fill et coupe de la même source en barrage : le barrage de coupe n’est pas pris pour un barrage d’entrée (docs/adr/0082)
 - deux barrages : un seul en cours ; la borne d’entrée close reste à côté du barrage de coupe
 
 </details>
@@ -4006,7 +4008,7 @@ Unitaires : 932 fichiers, 8187 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/directEntries.test.ts</code> — 20 tests</summary>
+<summary><code>src/main/engine/commands/directEntries.test.ts</code> — 30 tests</summary>
 
 - exemptés, 16 premiers des poules, préliminaire jusqu’à 32, tableau de 64 en trois blocs
 - séries 2 et 1 entrées aux tours 2 et 3, en tête du serpentin
@@ -4014,6 +4016,7 @@ Unitaires : 932 fichiers, 8187 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - tour suivant : qualifiés = cible − entrées directes présentes
 - tableau : entrées directes en tête, puis les meilleurs des poules jusqu’à la cible
 - outils MCP générés : entries et target portés par update\_competition\_formula
+- serials, count et fill : décrits par l’outil MCP, enregistrés par updateCompetitionFormula et par l’outil
 - updateCompetitionFormula : entrées par la clé de la phase, verrou S6, équipes refusées
 - score maximum et petite finale du second tableau ; effectif cible verrouillé (S6)
 - figé au premier tirage, pas recalculé par un nouveau tirage, rendu par getCompetitionState
@@ -4028,6 +4031,17 @@ Unitaires : 932 fichiers, 8187 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - épreuve sans poules : skipPools ne fige rien, le tableau fige son ordre d’entrée
 - épreuve sans poules, ex aequo et non classés : entryOrder suit la graine du tableau, un seul départage
 - épreuve sans poules, tirage manuel : entryOrder = ordre d’entrée issu de la saisie
+- **modèle 23.2 à pleine échelle (nationale de 96)**
+  - 5 du top 64 FIE : X = 96 − 21 − 64 = 11, nationale de 96 = 21 directs + 11 + 64 du tableau
+  - 20 du top 64 FIE : seuls 16 entrent, les 4 autres jouent la qualificative, X = 0
+- **même forme à petite échelle (2 FIE, 2 FFE, X, tableau arrêté à 8, nationale de 20)**
+  - n FIE présents = 2 : X = 20 − 4 − 8 = 8, ex aequo à la borne (rang 7, 2 places sur 6) départagés par le classement initial
+  - moins de FIE que la place prévue : 0 FIE, X = 20 − 2 − 8 = 10 (les 4 premières places de FFE ne comptent pas)
+  - plus de FIE que la place prévue : 5 FIE, 2 entrent ; les 3 autres jouent la qualificative
+  - forfait d’une entrée directe (FIE) : X augmente d’un (9), la nationale reste à 20
+  - forfait d’un FIE après la clôture du tableau qualificatif : X fixé à la coupe, un tireur de moins
+  - classement final : un entrant serials et un entrant fill éliminés à la nationale, devant les éliminés du tableau qualificatif et de la qualificative
+  - forfait d’un des premiers FFE : X augmente d’un aussi
 
 </details>
 
@@ -10179,13 +10193,18 @@ Unitaires : 932 fichiers, 8187 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/formula/FormulaEditorDirectEntries.test.tsx</code> — 6 tests</summary>
+<summary><code>src/renderer/components/formula/FormulaEditorDirectEntries.test.tsx</code> — 10 tests</summary>
 
 - **éditeur : entrées directes et effectif cible (ADR-0048)**
   - tableau qui suit un tableau arrêté : sa carte, ses réglages
   - entrée directe ajoutée, source et plage réglées, puis flèche dans la frise
   - effectif cible saisi puis vidé
   - première phase et épreuve par équipes : pas d’entrées directes
+- **éditeur : numéros de série et complément de l’effectif (ADR-0082)**
+  - « numéros de série » : de, à, au plus ; l’opération envoyée porte serials et count
+  - « complète l’effectif » sur une source phase : champ « au rang » masqué, fill envoyé
+  - changement de source : numéros de série et fill n’y survivent pas
+  - flèche de la frise : numéros de série avec « au plus », complément de l’effectif
 - **éditeur : entrées directes réservées au mode expert (ADR-0048, Écran)**
   - mode normal : ni entrées directes ni effectif cible sur la carte
   - formule qui porte entries ou target : mode expert rallumé, champs affichés
@@ -10353,12 +10372,14 @@ Unitaires : 932 fichiers, 8187 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/formula/formulaTemplateHelp.test.ts</code> — 4 tests</summary>
+<summary><code>src/renderer/components/formula/formulaTemplateHelp.test.ts</code> — 6 tests</summary>
 
 - **formulaHelpSteps : un modèle en clair**
   - FIE mixte A : poules, préliminaire jusqu’à 32, tableau de 64 en trois blocs, paires jusqu’à 16
   - modèle bpm (brouillon) : lu sous l’arme de l’épreuve, finit par le classement final
   - chaque modèle fourni se lit sans clé manquante
+  - 23.2 : numéros de série avec « au plus », complément de l’effectif, effectif réuni (ADR-0082)
+  - numéros de série sans « au plus » ni borne : tout l’intervalle
   - équipes : règle de rencontre et rang des équipes
 
 </details>
@@ -13565,7 +13586,7 @@ Unitaires : 932 fichiers, 8187 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/formula/directEntries.test.ts</code> — 16 tests</summary>
+<summary><code>src/shared/domain/formula/directEntries.test.ts</code> — 36 tests</summary>
 
 - **entrants d’une phase (ADR-0048)**
   - phase intermédiaire : entrées d’une phase ultérieure écartées (ni répartition, ni qualification)
@@ -13589,11 +13610,36 @@ Unitaires : 932 fichiers, 8187 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - ordre figé réutilisé au retirage, graine ignorée ; pointés après le gel à leur rang
   - ordre proposé par l’écran (ADR-0048 amendée le 2026-12-11) : seuls ex aequo et non classés permutés
   - formule à entrées directes, premier tour sans bloc : tireurs libres dans l’ordre d’entrée
+- **entrées par numéros de série et complément de l’effectif (ADR-0082)**
+  - **sélection par numéros de série**
+    - intervalle, bornes comprises ; bornes absentes : depuis le plus petit, jusqu’au plus grand
+    - count : les premiers dans l’ordre d’entrée de l’épreuve, parmi ceux de l’intervalle
+    - non classés : jamais pris, même sans borne ni plafond
+    - un tireur qui a joué une phase antérieure n’entre plus par son numéro : son ranking est devenu un rang d’entrée
+    - phaseEntrants : un bloc par entrée, absents retirés mais comptés dans count
+  - **entrée qui complète l’effectif (fill)**
+    - nombre = cible − entrées initial présentes − restants du tableau arrêté
+    - n FIE présents \< 16 : plus de places complétées ; \> 16 : seuls 16 entrent
+    - 0 au plus bas : jamais négatif, même si la cible est déjà atteinte
+    - forfait d’une entrée initial : X augmente d’un
+    - nombre fixé à la coupe : tableau arrêté clos, un forfait d’une entrée initial ne change plus les X
+    - nombre fixé à la coupe : départage des ex aequo à la borne gardé après la clôture
+    - null : entrée sans fill, entrée initial, phase sans cible ou sans tableau arrêté avant elle
+    - ex aequo à la borne de X : départagés par le classement initial (ties initial\_ranking)
+    - phaseEntrants : sans qualifierCount avec fill (la phase précédente donne son effectif)
+    - phaseEntrants de la phase suivant la source : les X sont écartés des qualifiés
+  - **simulationEntriesOf (simulation sans tireurs)**
+    - serials : count places de l’ordre d’entrée ; sans count, la taille de l’intervalle
+    - fill : borné par cible − entrées initial − restants du tableau arrêté
+    - plage de places : inchangée (to absent gardé)
+  - **classement final : entrées serials et fill (ADR-0048, ADR-0082)**
+    - directEntrantsAfterStages : numéros de série (FIE, FFE) et X qui complète l’effectif
+    - classés avec les restants de la phase atteinte, devant les éliminés du tableau et des poules
 
 </details>
 
 <details>
-<summary><code>src/shared/domain/formula/directEntriesIssues.test.ts</code> — 19 tests</summary>
+<summary><code>src/shared/domain/formula/directEntriesIssues.test.ts</code> — 44 tests</summary>
 
 - **tableau qui suit un tableau arrêté (ADR-0048, S2 amendé)**
   - formule mixte A : valide, frise pool-0, tableau, tableau-1
@@ -13619,6 +13665,38 @@ Unitaires : 932 fichiers, 8187 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - entrées et effectif cible d’une phase commencée ne changent plus
   - effectif cible seul changé sur une phase commencée (pas la première) : refusé par S6
   - formule d’équipe : entrées directes et effectif cible refusés
+- **entrées par numéros de série et complément de l’effectif : contrôles (ADR-0082)**
+  - **forme d’une entrée (entryShapeIssue)**
+    - valides : serials avec bornes facultatives et count, fill d’une phase, ties avec fill
+    - ranks et serials ensemble : refusés
+    - serials sur une entrée d’une phase : refusé
+    - bornes de serials : entiers ≥ 1, to ≥ from ; count entier ≥ 1
+    - count sans serials, ties avec serials : refusés
+    - fill : sur « initial », avec to, ou autre que true : refusé
+    - ties sans to ni fill : refusé ; avec fill : admis
+    - setPhase refuse ces formes ; formule stockée : remarque invalid\_entries
+  - **entrée qui complète l’effectif : fill (entries\_fill)**
+    - formule 23.2 : aucune remarque
+    - deux entrées fill dans une phase : refusé
+    - fill sans effectif cible : refusé
+    - fill sans tableau arrêté juste avant la phase : refusé
+    - fill et entrée de plage « to » dans la même phase : l’une et l’autre admises si distinctes
+  - **chevauchement (entries\_overlap)**
+    - deux intervalles de numéros disjoints : admis
+    - intervalles qui se recoupent : refusé (bornes absentes comprises)
+    - places et numéros de série de la même source : refusé, quel que soit l’ordre
+    - numéros de série et plage d’une phase : sources distinctes, pas de chevauchement
+  - **S3, S4 avec count (effectif d’une entrée serials inconnu à l’écriture)**
+    - au plus count entrées : 10 + 3 = 13 ne se répartissent pas en poules de 7
+    - sans count : taille de l’intervalle ; intervalle ouvert : effectif inconnu, pas de remarque
+    - effectif cible : 2 × 16 entrées au plus et 64 restants n’atteignent pas 98 ; moins de entrées que cible
+  - **normalizedEntry (setPhase)**
+    - garde serials, count, fill et ties ; retire les champs inconnus
+    - setPhase : les entrées enregistrées gardent ties, fill, serials et count
+  - **verrou S6 : entryKey voit serials, count et fill**
+    - entrées identiques : aucun refus
+    - serials, count ou fill changés sur une phase commencée : refusé
+    - ties d’une entrée changé sur une phase commencée : refusé (setPhase le garde)
 
 </details>
 
@@ -14002,7 +14080,7 @@ Unitaires : 932 fichiers, 8187 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/formula/formulaV2Operations.test.ts</code> — 23 tests</summary>
+<summary><code>src/shared/domain/formula/formulaV2Operations.test.ts</code> — 27 tests</summary>
 
 - **frise sur la formule v2 (ADR-0036)**
   - mêmes briques autorisées que la frise de l’écran
@@ -14029,6 +14107,10 @@ Unitaires : 932 fichiers, 8187 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - tieBreakByVictory : une valeur qui n’est pas un booléen est refusée
   - filtres du classement final invalides : refus de l’opération et remarque bloquante
   - réglages plats : vainqueurs de poule lus au tour qui précède le tableau
+  - setPhase : une entrée garde son départage « ties » (docs/adr/0049) à l’enregistrement
+  - setPhase : numéros de série, count et fill enregistrés (docs/adr/0082)
+  - setPhase : « fill » sans effectif cible refusé par les remarques de la formule
+  - simulationFormulaOf : numéros de série et fill ramenés à des plages de places
 
 </details>
 
@@ -14093,7 +14175,7 @@ Unitaires : 932 fichiers, 8187 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/formula/presets/federalTemplatesEpee.test.ts</code> — 32 tests</summary>
+<summary><code>src/shared/domain/formula/presets/federalTemplatesEpee.test.ts</code> — 42 tests</summary>
 
 - **FFE épée 2025-2026 : catalogue (RS épée, 11-09-2025)**
   - ids ffe-2025-2026/epee-\<slug\>, arme épée seule, source et saison du règlement
@@ -14107,6 +14189,17 @@ Unitaires : 932 fichiers, 8187 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - qualificative : 32 directs (rangs 1 à 32, ex aequo par le classement initial), tableau qui qualifie 64
   - nationale : 96, poules à 6, 64 qualifiés, barrage en 5 touches, tableau sans repêchage
   - simulation (150 inscrits) : 96 en 16 poules de 6, 64 au tableau de 64
+- **FFE épée : épreuve nationale seniors hommes, qualificative et nationale (23.2, ADR-0082)**
+  - épée hommes senior seulement, à valider, article 23.2 et ADR-0082 cités
+  - sans remarque bloquante, sur des effectifs de 8 à 300
+  - qualificative : poules à 7 ou 6, 70 % qualifiés par défaut (jusqu’à 30 % d’éliminés)
+  - tableau de la qualificative arrêté à 64 : il qualifie 64 tireurs
+  - nationale : 96, poules à 6, 64 qualifiés avec barrage en 5 touches
+  - nationale : top 64 FIE (≤ 1000, au plus 16), 16 premiers FFE (\> 1000), puis X qui complète 96
+  - tableau national : sans repêchage, sans entrée ni arrêt
+  - simulation (150 inscrits) : 96 en 16 poules de 6 dont 32 directs, 64 au tableau de 64
+  - sélection : épée hommes senior, Championnat « FFE », domaine national
+  - jamais proposé aux dames seniors, aux M17 hommes, au fleuret ni par équipes
 - **FFE épée : nationale M17 / M20 hommes, 96 inscrits ou moins (19)**
   - formule non donnée par le règlement : pas de modèle (ADR-0047, source manquante)
 - **FFE épée : épreuves sur 1 jour et championnats individuels**
