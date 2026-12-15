@@ -339,6 +339,20 @@ d('adaptateur WebSocket : comptes du multi-poste (docs/adr/0029, lot 3)', () => 
     expect(auditLog).toEqual([]);
   });
 
+  it('refus lease_required consigné au journal de sécurité (ADR-0054 § 8)', async () => {
+    accounts.set('d1', { id: 'd1', role: 'competitionDirector', competitionIds: [competitionId] });
+    const c = await connect('acct:d1');
+    const r = await call(c, 'generatePools', { competitionId });
+    expect(r).toMatchObject({ ok: false, error: { code: 'lease_required' } });
+    expect(auditLog).toHaveLength(1);
+    expect(auditLog[0]).toMatchObject({
+      account: 'd1',
+      command: 'generatePools',
+      scope: `competition:${competitionId}`,
+      decision: 'lease_required',
+    });
+  });
+
   it('avis de toutes les épreuves : épreuve créée sur le serveur reçue par le client (#2720)', async () => {
     const c = await assistant([competitionId]);
     const events: unknown[] = [];
