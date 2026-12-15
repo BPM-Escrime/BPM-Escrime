@@ -5144,7 +5144,10 @@
     "fencer_status_locked": "Atirador retirado, excluído ou com falta de comparência: reintegrar, não registar",
     "tls_cert_failed": "não foi possível gerar o certificado TLS",
     "port_in_use": "nenhuma porta livre",
-    "internal": "falha interna, ver o registo"
+    "internal": "falha interna, ver o registo",
+    "role_name_taken": "Nome de função já utilizado",
+    "role_in_use": "Função atribuída a uma conta: remova-a primeiro",
+    "role_not_found": "Função não encontrada"
   },
   "clientServer": {
     "server_title": "Modo servidor",
@@ -5197,7 +5200,16 @@
     "audit_permission_denied": "permissão recusada",
     "audit_scope_denied": "âmbito recusado",
     "audit_lease_required": "concessão necessária",
-    "audit_changed": "alteração"
+    "audit_changed": "alteração",
+    "accounts_scope": "Âmbito da conta",
+    "accounts_scope_arena": "Pista do árbitro (números separados por vírgulas; vazio: todas)",
+    "accounts_scope_competitions": "Competições (identificadores separados por vírgulas; vazio: todas)",
+    "roles_edit": "Editar permissões da função",
+    "roles_save": "Guardar função",
+    "roles_updated": "Função alterada",
+    "matrix_title": "Matriz das funções do sistema",
+    "matrix_hint": "Permissões de cada função do sistema, por grupo (só leitura).",
+    "matrix_group": "Grupo"
   },
   "a11y": {
     "pool_size_min": "Tamanho mínimo da poule",

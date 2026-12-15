@@ -23,7 +23,11 @@ import { FormulaPreviewSettingsSection } from './FormulaPreviewSettingsSection';
 import { DeveloperModeSettingsSection } from './DeveloperModeSettingsSection';
 import { MatchDurationsSettingsSection } from './MatchDurationsSettingsSection';
 import { StationAccountsSettings, StationServerSettings } from './ClientServerSettingsSection';
-import { StationAuditSettings, StationRolesSettings } from './StationRolesSettings';
+import {
+  StationAuditSettings,
+  StationRolesMatrix,
+  StationRolesSettings,
+} from './StationRolesSettings';
 const PdfTemplateModal = React.lazy(() => import('./PdfTemplateModal'));
 import { restartGuidedTour } from './guidedTourFlags';
 import { UI_SCALES, normalizeUiScale } from '../services/uiScale';
@@ -588,6 +592,7 @@ const SettingsModal: React.FC<SettingsModalProps> = (props: SettingsModalProps) 
           <>
             <StationAccountsSettings />
             <StationRolesSettings />
+            <StationRolesMatrix />
             <StationAuditSettings />
           </>
         );

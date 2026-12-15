@@ -5144,7 +5144,10 @@
     "fencer_status_locked": "Hemolc'her tennet, skarzhet pe forfed : adlakaat, na verkañ ket",
     "tls_cert_failed": "n'eus ket bet gallet krouiñ an testeni TLS",
     "port_in_use": "porzh dieub ebet",
-    "internal": "fazi diabarzh, sellit ouzh ar marilh"
+    "internal": "fazi diabarzh, sellit ouzh ar marilh",
+    "role_name_taken": "Anv ar roll zo dija implijet",
+    "role_in_use": "Roll dalc'het gant ur gont : tennit anezhi da gentañ",
+    "role_not_found": "Roll ebet kavet"
   },
   "clientServer": {
     "server_title": "Mod servijer",
@@ -5197,7 +5200,16 @@
     "audit_permission_denied": "aotre nac'het",
     "audit_scope_denied": "tachenn nac'het",
     "audit_lease_required": "prened rekis",
-    "audit_changed": "cheñchamant"
+    "audit_changed": "cheñchamant",
+    "accounts_scope": "Tachenn ar gont",
+    "accounts_scope_arena": "Tachenn an arbitr (niverennoù dispartiet dre skejoù ; goullo : an holl)",
+    "accounts_scope_competitions": "Abadennoù (ID dispartiet dre skejoù ; goullo : an holl)",
+    "roles_edit": "Kemmañ aotreoù ar roll",
+    "roles_save": "Enrollañ ar roll",
+    "roles_updated": "Roll kemmet",
+    "matrix_title": "Matris ar rolloù reizhiad",
+    "matrix_hint": "Aotreoù bep roll reizhiad, dre strollad (lennadur hepken).",
+    "matrix_group": "Strollad"
   },
   "a11y": {
     "pool_size_min": "Ment izelañ ar poull",

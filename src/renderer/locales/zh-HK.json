@@ -5144,7 +5144,10 @@
     "fencer_status_locked": "劍手已退出、被取消資格或棄權：應恢復，不能報到",
     "tls_cert_failed": "無法產生 TLS 證書",
     "port_in_use": "沒有可用的連接埠",
-    "internal": "內部錯誤，請查看日誌"
+    "internal": "內部錯誤，請查看日誌",
+    "role_name_taken": "角色名稱已被使用",
+    "role_in_use": "角色已指派給帳戶：請先移除",
+    "role_not_found": "找不到角色"
   },
   "clientServer": {
     "server_title": "伺服器模式",
@@ -5197,7 +5200,16 @@
     "audit_permission_denied": "權限被拒",
     "audit_scope_denied": "範圍被拒",
     "audit_lease_required": "需要租約",
-    "audit_changed": "變更"
+    "audit_changed": "變更",
+    "accounts_scope": "帳戶範圍",
+    "accounts_scope_arena": "裁判的劍道（數字以逗號分隔；留空：全部）",
+    "accounts_scope_competitions": "比賽（以逗號分隔的識別碼；留空：全部）",
+    "roles_edit": "編輯角色權限",
+    "roles_save": "儲存角色",
+    "roles_updated": "角色已更新",
+    "matrix_title": "系統角色矩陣",
+    "matrix_hint": "各系統角色按群組列出的權限（唯讀）。",
+    "matrix_group": "群組"
   },
   "a11y": {
     "pool_size_min": "分組最少人數",

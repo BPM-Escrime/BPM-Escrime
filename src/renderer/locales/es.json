@@ -5144,7 +5144,10 @@
     "fencer_status_locked": "Tirador retirado, excluido o con forfait: reintegrar, no registrar",
     "tls_cert_failed": "no se pudo generar el certificado TLS",
     "port_in_use": "ningún puerto libre",
-    "internal": "fallo interno, ver el registro"
+    "internal": "fallo interno, ver el registro",
+    "role_name_taken": "Nombre de rol ya en uso",
+    "role_in_use": "Rol asignado a una cuenta: quítelo primero",
+    "role_not_found": "Rol no encontrado"
   },
   "clientServer": {
     "server_title": "Modo servidor",
@@ -5197,7 +5200,16 @@
     "audit_permission_denied": "permiso denegado",
     "audit_scope_denied": "ámbito denegado",
     "audit_lease_required": "concesión requerida",
-    "audit_changed": "cambio"
+    "audit_changed": "cambio",
+    "accounts_scope": "Alcance de la cuenta",
+    "accounts_scope_arena": "Pista del árbitro (números separados por comas; vacío: todas)",
+    "accounts_scope_competitions": "Competiciones (identificadores separados por comas; vacío: todas)",
+    "roles_edit": "Editar permisos del rol",
+    "roles_save": "Guardar rol",
+    "roles_updated": "Rol modificado",
+    "matrix_title": "Matriz de roles del sistema",
+    "matrix_hint": "Permisos de cada rol del sistema, por grupo (solo lectura).",
+    "matrix_group": "Grupo"
   },
   "a11y": {
     "pool_size_min": "Tamaño mínimo de poule",

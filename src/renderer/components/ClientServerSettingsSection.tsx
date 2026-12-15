@@ -164,6 +164,7 @@ export const StationAccountsSettings: React.FC = () => {
   const [newPassword, setNewPassword] = useState('');
   const [customRoles, setCustomRoles] = useState<{ id: string; name: string }[]>([]);
   const [roleChoice, setRoleChoice] = useState<string>('assistant');
+  const [scopeText, setScopeText] = useState('');
 
   const reload = useCallback(async () => {
     try {
@@ -194,13 +195,23 @@ export const StationAccountsSettings: React.FC = () => {
   const create = async () => {
     try {
       const system = (CREATABLE_ROLES as readonly string[]).includes(roleChoice);
+      const ids = scopeText
+        .split(',')
+        .map(v => v.trim())
+        .filter(Boolean);
+      // Arbitre : sa piste (portée `arena`) ; autres rôles : épreuves désignées, vide = tout le poste
+      const arena = roleChoice === 'referee';
       await client.call('createStationAccount', {
         login,
         password,
         role: system ? (roleChoice as StationRole) : 'assistant',
-        competitionIds: [],
+        competitionIds: arena ? [] : ids,
+        ...(arena && ids.length > 0
+          ? { scopes: ids.map(id => ({ type: 'arena' as const, id })) }
+          : {}),
         ...(system ? {} : { roleIds: [roleChoice] }),
       });
+      setScopeText('');
       setLogin('');
       setPassword('');
       showToast(t('clientServer.accounts_created'), 'success');
@@ -348,6 +359,18 @@ export const StationAccountsSettings: React.FC = () => {
             </option>
           ))}
         </select>
+        <input
+          className="form-input"
+          placeholder={t(
+            roleChoice === 'referee'
+              ? 'clientServer.accounts_scope_arena'
+              : 'clientServer.accounts_scope_competitions'
+          )}
+          aria-label={t('clientServer.accounts_scope')}
+          value={scopeText}
+          autoComplete="off"
+          onChange={e => setScopeText(e.target.value)}
+        />
         <Button type="button" disabled={!login || !password} onClick={() => void create()}>
           {t('clientServer.accounts_add')}
         </Button>

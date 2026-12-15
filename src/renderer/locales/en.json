@@ -5144,7 +5144,10 @@
     "fencer_status_locked": "Fencer withdrawn, excluded or forfeited: reinstate, don't check in",
     "tls_cert_failed": "TLS certificate could not be generated",
     "port_in_use": "no free port",
-    "internal": "internal failure, see the log"
+    "internal": "internal failure, see the log",
+    "role_name_taken": "Role name already taken",
+    "role_in_use": "Role held by an account: remove it first",
+    "role_not_found": "Role not found"
   },
   "clientServer": {
     "server_title": "Server mode",
@@ -5197,7 +5200,16 @@
     "audit_permission_denied": "permission denied",
     "audit_scope_denied": "scope denied",
     "audit_lease_required": "lease required",
-    "audit_changed": "change"
+    "audit_changed": "change",
+    "accounts_scope": "Account scope",
+    "accounts_scope_arena": "Referee's strip (comma-separated numbers; empty: all)",
+    "accounts_scope_competitions": "Competitions (comma-separated IDs; empty: all)",
+    "roles_edit": "Edit role permissions",
+    "roles_save": "Save role",
+    "roles_updated": "Role updated",
+    "matrix_title": "System role matrix",
+    "matrix_hint": "Permissions held by each system role, by group (read-only).",
+    "matrix_group": "Group"
   },
   "a11y": {
     "pool_size_min": "Minimum pool size",

@@ -7,7 +7,11 @@ import '@testing-library/jest-dom';
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { StationAuditSettings, StationRolesSettings } from './StationRolesSettings';
+import {
+  StationAuditSettings,
+  StationRolesMatrix,
+  StationRolesSettings,
+} from './StationRolesSettings';
 import { StationAccountsSettings } from './ClientServerSettingsSection';
 import { fakeApiBridge } from '../testUtils/apiBridge';
 import { ApiError } from '../../shared/api/client';
@@ -19,6 +23,7 @@ vi.mock('./Toast', () => ({ useToast: () => ({ showToast }) }));
 let roles: any[];
 let createRole: Mock<(input: any) => Promise<unknown>>;
 let deleteRole: Mock<(input: any) => Promise<unknown>>;
+let updateRole: Mock<(input: any) => Promise<unknown>>;
 let createAccount: Mock<(input: any) => Promise<unknown>>;
 
 beforeEach(() => {
@@ -36,12 +41,17 @@ beforeEach(() => {
     roles = [];
     return { deleted: true };
   });
+  updateRole = vi.fn(async (input: any) => {
+    roles = roles.map(r => (r.id === input.roleId ? { ...r, permissions: input.permissions } : r));
+    return roles[0];
+  });
   createAccount = vi.fn(async (input: any) => ({ id: 'a1', ...input }));
   (window as any).electronAPI = {
     api: fakeApiBridge({
       listRoles: async () => ({ roles: [...roles] }),
       createRole,
       deleteRole,
+      updateRole,
       listPermissions: async () => ({
         permissions: [
           { id: 'checkin:write', risk: 'write', scopes: ['station'], grantable: true },
@@ -123,6 +133,87 @@ describe('rôles personnalisés (ADR-0054 § 2)', () => {
     fireEvent.click(screen.getByText('Créer le compte'));
     await waitFor(() =>
       expect(createAccount).toHaveBeenLastCalledWith(expect.objectContaining({ role: 'referee' }))
+    );
+  });
+});
+
+describe('éditeur de rôle, portée, matrice (ADR-0054 lot 5)', () => {
+  it('permissions d’un rôle modifiées par updateRole', async () => {
+    roles = [{ id: 'r1', name: 'Pointeur', description: '', permissions: ['checkin:write'] }];
+    render(<StationRolesSettings />);
+    fireEvent.click(await screen.findByLabelText('Modifier les permissions du rôle'));
+    const box = (await screen.findAllByLabelText('pools:draw'))[0];
+    fireEvent.click(box);
+    fireEvent.click(screen.getByText('Enregistrer le rôle'));
+    await waitFor(() =>
+      expect(updateRole).toHaveBeenCalledWith({
+        roleId: 'r1',
+        permissions: ['checkin:write', 'pools:draw'],
+      })
+    );
+  });
+
+  it('les 7 rôles système sont proposés à la création', async () => {
+    render(<StationAccountsSettings />);
+    const select = await screen.findByLabelText('Rôle');
+    const labels = Array.from(select.querySelectorAll('option')).map(o => o.textContent);
+    expect(labels).toEqual(
+      expect.arrayContaining([
+        'Administrateur (--server)',
+        'Directeur de journée',
+        "Directeur technique d'épreuve",
+        'Assistant',
+        'Pointage',
+        'Arbitre',
+        'Public',
+      ])
+    );
+  });
+
+  it('arbitre : sa piste devient une portée arena ; autres rôles : épreuves désignées', async () => {
+    render(<StationAccountsSettings />);
+    await screen.findByLabelText('Rôle');
+    const fillAccount = (login: string) => {
+      fireEvent.change(screen.getByLabelText('Identifiant'), { target: { value: login } });
+      fireEvent.change(screen.getByLabelText('Mot de passe · 8 car. min.'), {
+        target: { value: 'mot-de-passe-1' },
+      });
+    };
+    fillAccount('Arb');
+    fireEvent.change(screen.getByLabelText('Rôle'), { target: { value: 'referee' } });
+    fireEvent.change(screen.getByLabelText('Portée du compte'), { target: { value: '3' } });
+    fireEvent.click(screen.getByText('Créer le compte'));
+    await waitFor(() =>
+      expect(createAccount).toHaveBeenCalledWith(
+        expect.objectContaining({ role: 'referee', scopes: [{ type: 'arena', id: '3' }] })
+      )
+    );
+    fillAccount('Dt');
+    fireEvent.change(screen.getByLabelText('Rôle'), { target: { value: 'competitionDirector' } });
+    fireEvent.change(screen.getByLabelText('Portée du compte'), { target: { value: 'c1, c2' } });
+    fireEvent.click(screen.getByText('Créer le compte'));
+    await waitFor(() =>
+      expect(createAccount).toHaveBeenLastCalledWith(
+        expect.objectContaining({ competitionIds: ['c1', 'c2'] })
+      )
+    );
+  });
+
+  it('matrice en lecture : un rôle par colonne', () => {
+    render(<StationRolesMatrix />);
+    expect(screen.getByText('Matrice des rôles système')).toBeInTheDocument();
+    expect(screen.getAllByRole('columnheader')).toHaveLength(8);
+  });
+
+  it('nom de rôle déjà pris : refus du catalogue traduit', async () => {
+    createRole.mockRejectedValueOnce(new ApiError('role_name_taken', 'brut'));
+    render(<StationRolesSettings />);
+    await screen.findByLabelText('checkin:write');
+    fireEvent.change(screen.getByLabelText('Nom du rôle'), { target: { value: 'Pointeur' } });
+    fireEvent.click(screen.getByLabelText('checkin:write'));
+    fireEvent.click(screen.getByText('Créer le rôle'));
+    await waitFor(() =>
+      expect(showToast).toHaveBeenCalledWith(expect.stringContaining('déjà pris'), 'error')
     );
   });
 });

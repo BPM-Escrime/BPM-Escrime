@@ -5144,7 +5144,10 @@
     "fencer_status_locked": "Fechter zurückgezogen, ausgeschlossen oder Forfait: wieder aufnehmen, nicht einchecken",
     "tls_cert_failed": "TLS-Zertifikat konnte nicht erstellt werden",
     "port_in_use": "kein freier Port",
-    "internal": "interner Fehler, siehe Protokoll"
+    "internal": "interner Fehler, siehe Protokoll",
+    "role_name_taken": "Rollenname bereits vergeben",
+    "role_in_use": "Rolle wird von einem Konto verwendet: zuerst entfernen",
+    "role_not_found": "Rolle nicht gefunden"
   },
   "clientServer": {
     "server_title": "Servermodus",
@@ -5197,7 +5200,16 @@
     "audit_permission_denied": "Berechtigung verweigert",
     "audit_scope_denied": "Geltungsbereich verweigert",
     "audit_lease_required": "Lease erforderlich",
-    "audit_changed": "Änderung"
+    "audit_changed": "Änderung",
+    "accounts_scope": "Geltungsbereich des Kontos",
+    "accounts_scope_arena": "Bahn des Kampfrichters (Nummern durch Kommas getrennt; leer: alle)",
+    "accounts_scope_competitions": "Wettbewerbe (IDs durch Kommas getrennt; leer: alle)",
+    "roles_edit": "Berechtigungen der Rolle bearbeiten",
+    "roles_save": "Rolle speichern",
+    "roles_updated": "Rolle geändert",
+    "matrix_title": "Matrix der Systemrollen",
+    "matrix_hint": "Berechtigungen jeder Systemrolle nach Gruppe (nur Lesezugriff).",
+    "matrix_group": "Gruppe"
   },
   "a11y": {
     "pool_size_min": "Minimale Poulegröße",

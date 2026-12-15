@@ -6,10 +6,12 @@
  * Licensed under GPL-3.0
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Trash2 } from 'lucide-react';
+import { Pencil, Trash2 } from 'lucide-react';
 import { useTranslation } from '../hooks/useTranslation';
 import { useBpmClient } from '../api/BpmClientContext';
 import { toError } from '../../shared/services/logger';
+import { SYSTEM_ROLE_PERMISSIONS } from '../../shared/domain/stations/roles';
+import { CREATABLE_ROLES } from '../../shared/domain/stations/accounts';
 import { useToast } from './Toast';
 import { Button } from './common/Button';
 import { Icon } from './common/Icon';
@@ -44,6 +46,24 @@ const DECISION_KEYS = {
   changed: 'clientServer.audit_changed',
 } as const;
 
+/** Refus du catalogue traduits (ADR-0009, clés `apiError.<code>`) */
+const ERROR_KEYS = {
+  role_name_taken: 'apiError.role_name_taken',
+  role_in_use: 'apiError.role_in_use',
+  role_not_found: 'apiError.role_not_found',
+} as const;
+
+/** Libellés des rôles système (clés statiques) */
+const ROLE_LABELS = {
+  admin: 'clientServer.role_admin',
+  dayDirector: 'clientServer.role_dayDirector',
+  competitionDirector: 'clientServer.role_competitionDirector',
+  assistant: 'clientServer.role_assistant',
+  checkIn: 'clientServer.role_checkIn',
+  referee: 'clientServer.role_referee',
+  public: 'clientServer.role_public',
+} as const;
+
 /** Groupe d'une permission : ce qui précède les deux-points (`pools:draw` → `pools`) */
 const groupOf = (id: string): string => id.split(':')[0] ?? id;
 
@@ -56,6 +76,8 @@ export const StationRolesSettings: React.FC = () => {
   const [catalogue, setCatalogue] = useState<PermissionView[]>([]);
   const [name, setName] = useState('');
   const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [editing, setEditing] = useState<string | null>(null);
+  const [editPicked, setEditPicked] = useState<Set<string>>(new Set());
 
   const reload = useCallback(async () => {
     try {
@@ -82,16 +104,55 @@ export const StationRolesSettings: React.FC = () => {
     return [...byGroup.entries()];
   }, [catalogue]);
 
-  const fail = (err: unknown) =>
-    showToast(t('clientServer.roles_failed', { message: toError(err).message }), 'error');
+  const fail = (err: unknown) => {
+    const code = (err as { code?: unknown }).code;
+    const message =
+      typeof code === 'string' && code in ERROR_KEYS
+        ? t(ERROR_KEYS[code as keyof typeof ERROR_KEYS])
+        : toError(err).message;
+    showToast(t('clientServer.roles_failed', { message }), 'error');
+  };
 
-  const toggle = (id: string) =>
-    setPicked(prev => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+  const flip = (set: Set<string>, id: string): Set<string> => {
+    const next = new Set(set);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    return next;
+  };
+  const toggle = (id: string) => setPicked(prev => flip(prev, id));
+  const toggleEdit = (id: string) => setEditPicked(prev => flip(prev, id));
+
+  const saveEdit = async (roleId: string) => {
+    try {
+      await client.call('updateRole', { roleId, permissions: [...editPicked] });
+      setEditing(null);
+      showToast(t('clientServer.roles_updated'), 'success');
+      await reload();
+    } catch (err) {
+      fail(err);
+    }
+  };
+
+  /** Cases par groupe : même rendu pour la création et la modification */
+  const boxes = (chosen: Set<string>, onToggle: (id: string) => void) =>
+    groups.map(([group, perms]) => (
+      <fieldset key={group}>
+        <legend style={HINT}>{group}</legend>
+        {perms.map(p => (
+          <div key={p.id}>
+            <label>
+              <input
+                type="checkbox"
+                checked={chosen.has(p.id)}
+                onChange={() => onToggle(p.id)}
+                aria-label={p.id}
+              />{' '}
+              {p.id}
+            </label>
+          </div>
+        ))}
+      </fieldset>
+    ));
 
   const create = async () => {
     try {
@@ -132,12 +193,36 @@ export const StationRolesSettings: React.FC = () => {
               <Button
                 type="button"
                 variant="ghost"
+                title={t('clientServer.roles_edit')}
+                aria-label={t('clientServer.roles_edit')}
+                onClick={() => {
+                  setEditing(editing === r.id ? null : r.id);
+                  setEditPicked(new Set(r.permissions));
+                }}
+              >
+                <Icon icon={Pencil} />
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
                 title={t('clientServer.roles_delete')}
                 aria-label={t('clientServer.roles_delete')}
                 onClick={() => void remove(r.id)}
               >
                 <Icon icon={Trash2} />
               </Button>
+              {editing === r.id && (
+                <div>
+                  {boxes(editPicked, toggleEdit)}
+                  <Button
+                    type="button"
+                    disabled={editPicked.size === 0}
+                    onClick={() => void saveEdit(r.id)}
+                  >
+                    {t('clientServer.roles_save')}
+                  </Button>
+                </div>
+              )}
             </li>
           ))}
         </ul>
@@ -150,24 +235,7 @@ export const StationRolesSettings: React.FC = () => {
         autoComplete="off"
         onChange={e => setName(e.target.value)}
       />
-      {groups.map(([group, perms]) => (
-        <fieldset key={group}>
-          <legend style={HINT}>{group}</legend>
-          {perms.map(p => (
-            <div key={p.id}>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={picked.has(p.id)}
-                  onChange={() => toggle(p.id)}
-                  aria-label={p.id}
-                />{' '}
-                {p.id}
-              </label>
-            </div>
-          ))}
-        </fieldset>
-      ))}
+      {boxes(picked, toggle)}
       <Button
         type="button"
         disabled={name.trim().length < 2 || picked.size === 0}
@@ -214,6 +282,51 @@ export const StationAuditSettings: React.FC = () => {
           ))}
         </ul>
       )}
+    </div>
+  );
+};
+
+/** Matrice en lecture : permissions de chaque rôle système, par groupe (ADR-0054 § 2) */
+export const StationRolesMatrix: React.FC = () => {
+  const { t } = useTranslation();
+  const rows = useMemo(() => {
+    const totals = new Map<string, string[]>();
+    for (const perms of Object.values(SYSTEM_ROLE_PERMISSIONS)) {
+      for (const id of perms) {
+        const g = groupOf(id);
+        totals.set(g, [...new Set([...(totals.get(g) ?? []), id])]);
+      }
+    }
+    return [...totals.entries()].sort(([a], [b]) => a.localeCompare(b));
+  }, []);
+
+  return (
+    <div className="form-group">
+      <label style={BOLD}>{t('clientServer.matrix_title')}</label>
+      <p style={HINT}>{t('clientServer.matrix_hint')}</p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{t('clientServer.matrix_group')}</th>
+            {CREATABLE_ROLES.map(r => (
+              <th key={r} scope="col">
+                {t(ROLE_LABELS[r])}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([group, all]) => (
+            <tr key={group}>
+              <th scope="row">{group}</th>
+              {CREATABLE_ROLES.map(r => {
+                const held = all.filter(id => SYSTEM_ROLE_PERMISSIONS[r].has(id as never)).length;
+                return <td key={r}>{`${held}/${all.length}`}</td>;
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 };

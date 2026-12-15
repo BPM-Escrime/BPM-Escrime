@@ -5144,7 +5144,10 @@
     "fencer_status_locked": "Tirador retirat, exclòs o forfet: reintegrar, no marcar",
     "tls_cert_failed": "no s'ha pogut generar el certificat TLS",
     "port_in_use": "cap port lliure",
-    "internal": "error intern, vegeu el registre"
+    "internal": "error intern, vegeu el registre",
+    "role_name_taken": "Nom de rol ja en ús",
+    "role_in_use": "Rol assignat a un compte: treu-lo primer",
+    "role_not_found": "Rol no trobat"
   },
   "clientServer": {
     "server_title": "Mode servidor",
@@ -5197,7 +5200,16 @@
     "audit_permission_denied": "permís denegat",
     "audit_scope_denied": "àmbit denegat",
     "audit_lease_required": "concessió requerida",
-    "audit_changed": "canvi"
+    "audit_changed": "canvi",
+    "accounts_scope": "Abast del compte",
+    "accounts_scope_arena": "Pista de l'àrbitre (números separats per comes; buit: totes)",
+    "accounts_scope_competitions": "Competicions (identificadors separats per comes; buit: totes)",
+    "roles_edit": "Modifica els permisos del rol",
+    "roles_save": "Desa el rol",
+    "roles_updated": "Rol modificat",
+    "matrix_title": "Matriu dels rols del sistema",
+    "matrix_hint": "Permisos de cada rol del sistema, per grup (només lectura).",
+    "matrix_group": "Grup"
   },
   "a11y": {
     "pool_size_min": "Mida mínima de poule",
