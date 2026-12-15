@@ -206,7 +206,7 @@ export function effectiveAccountV2(account: StationAccountV2): EffectiveAccount 
     id: account.id,
     grants,
     withdrawals,
-    managesLeases: roleIds.includes('admin') || roleIds.includes('dayDirector'),
+    managesLeases: rolesManageLeases(roleIds),
   };
 }
 
@@ -273,6 +273,11 @@ export function canAssign(
   return true;
 }
 
+/** Ces rôles confèrent-ils la gestion des baux (`admin`, `dayDirector`) ? */
+export function rolesManageLeases(roleIds: readonly string[]): boolean {
+  return roleIds.includes('admin') || roleIds.includes('dayDirector');
+}
+
 /** Permissions d'une liste de rôles (système ou personnalisés), sans doublon */
 export function rolePermissions(
   roleIds: readonly string[],
@@ -291,6 +296,8 @@ export function rolePermissions(
  * permission qu'il détient doit l'être aussi, sur une portée incluse, par le gestionnaire.
  */
 export function canManageAccount(manager: EffectiveAccount, target: EffectiveAccount): boolean {
+  // La gestion des baux n'est pas une permission du catalogue : on ne gère pas qui en a plus que soi
+  if (target.managesLeases && !manager.managesLeases) return false;
   return target.grants.every(
     g =>
       permissionRisk(g.permission) === 'read' ||

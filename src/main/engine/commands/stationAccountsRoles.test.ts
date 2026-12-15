@@ -298,6 +298,24 @@ describe('anti-escalade : mises à jour et rôles partagés (ADR-0054 § 2)', ()
     } as never);
   });
 
+  it('la gestion des baux ne se transmet pas : dayDirector ni attribué ni géré sans les baux (ADR-0029)', () => {
+    const wide = (create('Large2', { role: 'competitionDirector' }) as any).id;
+    // toutes les permissions du dayDirector, mais pas son rôle : pas de gestion des baux
+    for (const permission of ['score:correct_finished', 'station:manage_accounts']) {
+      h.grantStationAccount(local, {
+        accountId: wide,
+        permission,
+        scope: { type: 'station' },
+      } as never);
+    }
+    expect(() => create('Jour', { role: 'dayDirector' }, as(wide))).toThrow(absent);
+    const day = (create('Jour2', { role: 'dayDirector' }) as any).id;
+    expect(() => h.deleteStationAccount(as(wide), { accountId: day })).toThrow();
+    expect(() =>
+      h.updateStationAccount(as(wide), { accountId: day, password: 'autre-mot-de-passe' } as never)
+    ).toThrow();
+  });
+
   it('les portées hors épreuve d’un compte restent contrôlées quand on change ses épreuves', () => {
     // compte déjà porteur d'une portée match, hors de celle du gestionnaire
     const target = (

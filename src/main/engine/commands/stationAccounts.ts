@@ -16,6 +16,7 @@ import {
   canDefineRole,
   canGrantStrict,
   canManageAccount,
+  rolesManageLeases,
   cleanPermissions,
   effectiveAccountV2,
   isGrantablePermission,
@@ -104,6 +105,13 @@ function assertAssignable(
   scopes: readonly Scope[]
 ) {
   if (!manager) return;
+  // Gérer les baux : ni attribuable par qui ne les gère pas lui-même
+  if (rolesManageLeases(roleIds) && !manager.managesLeases) {
+    throw new CommandError(
+      'permission_denied',
+      'Droits supérieurs aux vôtres : attribution refusée'
+    );
+  }
   const permissions = rolePermissions(roleIds, accountsOf(ctx).roles());
   if (!canAssign(manager, permissions, scopes)) throw escalation(manager, permissions);
 }
