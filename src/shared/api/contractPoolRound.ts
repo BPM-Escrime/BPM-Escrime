@@ -46,7 +46,7 @@ export const poolRoundOperations = {
       barrage: PendingBarrageSchema.nullable(),
       revision: Revision,
     }),
-    permission: 'structure:write',
+    permissions: ['pools:close'],
     mcp: { name: 'close_pool_round', title: 'Clore le tour de poules', destructive: true },
   }),
 
@@ -84,7 +84,7 @@ export const poolRoundOperations = {
       timerSeconds: z.number().int(),
       revision: Revision,
     }),
-    permission: 'structure:write',
+    permissions: [['tableau:generate']],
     mcp: { name: 'generate_barrage', title: 'Lancer le barrage', destructive: true },
   }),
 };

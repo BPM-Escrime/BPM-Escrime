@@ -44,7 +44,7 @@ function account(
   grants: EffectiveAccount['grants'],
   withdrawals: EffectiveAccount['withdrawals'] = []
 ): EffectiveAccount {
-  return { id: 'compte', grants, withdrawals };
+  return { id: 'compte', grants, withdrawals, managesLeases: false };
 }
 
 describe('catalogue', () => {

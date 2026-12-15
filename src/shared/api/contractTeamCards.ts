@@ -91,7 +91,7 @@ export const teamCardOperations = {
       card: TeamCardSchema,
       revision: Revision,
     }),
-    permission: 'score:write',
+    permissions: ['score:write_team'],
     mcp: { name: 'give_team_card', title: 'Donner un carton E' },
   }),
 
@@ -117,7 +117,7 @@ export const teamCardOperations = {
       withdrawnTeamId: z.string().nullable(),
       revision: Revision,
     }),
-    permission: 'score:write',
+    permissions: ['score:write_team'],
     mcp: { name: 'give_relay_card', title: 'Donner un carton dans un relais' },
   }),
 
@@ -146,7 +146,7 @@ export const teamCardOperations = {
       scheduledMatchIds: z.array(z.string()),
       revision: Revision,
     }),
-    permission: 'score:write',
+    permissions: ['score:write_team'],
     mcp: { name: 'give_passivity_card', title: 'Donner un carton P (non-combativité)' },
   }),
 
@@ -163,7 +163,7 @@ export const teamCardOperations = {
       cardId: z.string(),
       revision: Revision,
     }),
-    permission: 'score:write',
+    permissions: ['score:write_team'],
     mcp: { name: 'cancel_team_card', title: 'Annuler un carton E', destructive: true },
   }),
 
@@ -178,7 +178,7 @@ export const teamCardOperations = {
       cardId: z.string(),
       revision: Revision,
     }),
-    permission: 'score:write',
+    permissions: ['score:write_team'],
     mcp: { name: 'cancel_relay_card', title: 'Annuler un carton de relais', destructive: true },
   }),
 
@@ -199,7 +199,7 @@ export const teamCardOperations = {
       scheduledMatchIds: z.array(z.string()),
       revision: Revision,
     }),
-    permission: 'score:write',
+    permissions: ['score:write_team'],
     mcp: { name: 'withdraw_team', title: 'Retirer une équipe', destructive: true },
   }),
 };

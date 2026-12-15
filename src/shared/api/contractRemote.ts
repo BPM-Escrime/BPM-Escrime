@@ -145,47 +145,47 @@ export const remoteOperations = {
       'Interfaces réseau d’écoute proposées au serveur distant (« Toutes les interfaces » = 0.0.0.0, puis les IPv4 non locales).',
     input: z.object({}),
     output: z.custom<Array<{ name: string; address: string }>>(),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   startRemoteServer: command({
     description:
       'Démarre le serveur distant de l’épreuve (tablettes, écrans) : prochain port libre à partir de `port` (8066 par défaut), interface 0.0.0.0 par défaut, HTTPS avec certificat auto-signé si demandé. Déjà démarré : remote_already_running.',
     input: z.object({ competitionId: CompetitionId, ...NetworkOptions }),
     output: z.custom<RemoteServerInfo>(),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   stopRemoteServer: command({
     description: 'Arrête le serveur distant de l’épreuve et libère son port.',
     input: z.object({ competitionId: CompetitionId }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   reloadRemoteServer: command({
     description:
       'Recharge à chaud le serveur distant avec un autre port, une autre interface ou HTTPS, sans perdre la session ni les pistes. Port pris par un autre serveur : port_in_use.',
     input: z.object({ competitionId: CompetitionId, ...NetworkOptions }),
     output: z.custom<RemoteServerInfo>(),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   getRemoteServerInfo: query({
     description:
       'Adresse du serveur distant de l’épreuve (URL, IP, port, HTTPS, empreinte du certificat). Non démarré : remote_not_running.',
     input: z.object({ competitionId: CompetitionId }),
     output: z.custom<RemoteServerInfo>(),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   getRemoteCertFingerprint: query({
     description: 'Empreinte SHA-256 du certificat TLS auto-signé du poste (généré au besoin).',
     input: z.object({}),
     output: z.string(),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   getRemoteFirewallDiagnosis: query({
     description:
       'Diagnostic du pare-feu Windows pour le port du serveur distant (lecture seule ; « supported: false » hors Windows).',
     input: z.object({ port: Port }),
     output: z.custom<FirewallDiagnosis>(),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
 
   // ── Session et pistes ──
@@ -201,54 +201,54 @@ export const remoteOperations = {
       cardAnnounce: z.boolean().optional(),
     }),
     output: z.custom<RemoteSession>(),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   stopRemoteSession: command({
     description:
       'Arrête la session de saisie distante (les tablettes sont déconnectées des pistes).',
     input: z.object({ competitionId: CompetitionId }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   launchRemoteCompetition: command({
     description:
       'Lance l’épreuve sur les tablettes : le premier match de chaque piste est proposé.',
     input: z.object({ competitionId: CompetitionId }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   getRemoteSession: query({
     description:
       'Session de saisie distante en cours ; null si le serveur tourne sans session. Serveur non démarré : remote_not_running.',
     input: z.object({ competitionId: CompetitionId }),
     output: z.custom<RemoteSession | null>(),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   listRemoteArenas: query({
     description:
       'Arènes (pistes) du serveur distant avec leur match en cours. Non démarré : remote_not_running.',
     input: z.object({ competitionId: CompetitionId }),
     output: z.custom<Arena[]>(),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   setRemoteStripCount: command({
     description:
       'Change le nombre de pistes de la session en cours ; renvoie la session. Les pistes en trop sont retirées si elles sont libres ; null si aucune session n’est en cours.',
     input: z.object({ competitionId: CompetitionId, count: z.number().int().min(1).max(999) }),
     output: z.custom<RemoteSession | null>(),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   setRemoteShowPhotos: command({
     description: 'Affiche ou masque les photos des tireurs avant le combat sur les écrans.',
     input: z.object({ competitionId: CompetitionId, value: z.boolean() }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   setRemoteCardAnnounce: command({
     description: 'Active ou coupe l’annonce des cartons avec leur motif sur les écrans.',
     input: z.object({ competitionId: CompetitionId, value: z.boolean() }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   setActiveWave: command({
     description:
@@ -259,7 +259,7 @@ export const remoteOperations = {
       poolsClosed: z.boolean().optional(),
     }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   moveMatchToArena: command({
     description:
@@ -273,7 +273,7 @@ export const remoteOperations = {
       fencerB: PushedFencer.nullable().optional(),
     }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   setTeamArenaMatch: command({
     description:
@@ -285,13 +285,13 @@ export const remoteOperations = {
       isLaserPoints: z.boolean(),
     }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   clearTeamArenaMatch: command({
     description: 'Retire la rencontre d’équipe d’une piste (fin de saisie en temps réel).',
     input: z.object({ competitionId: CompetitionId, arenaId: ArenaId }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   requestMatchSignature: command({
     description:
@@ -302,14 +302,14 @@ export const remoteOperations = {
       request: SignatureRequestSchema,
     }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   acknowledgeDtCall: command({
     description:
       'Acquitte l’appel du DT (carton noir, abandon) affiché sur la tablette de la piste.',
     input: z.object({ competitionId: CompetitionId, arenaId: ArenaId }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
 
   // ── Synchro d'affichage : l'écran pousse son état aux tablettes (aucun fait écrit) ──
@@ -321,7 +321,7 @@ export const remoteOperations = {
       pools: z.array(z.object({ poolId: Id, fencers: PushedFencers })).max(1_000),
     }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   pushPoolMatchesToStrips: command({
     description:
@@ -331,7 +331,7 @@ export const remoteOperations = {
       pools: z.array(z.object({ poolId: Id, matches: PushedMatches })).max(1_000),
     }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   pushPoolsToStrips: command({
     description:
@@ -351,14 +351,14 @@ export const remoteOperations = {
         .max(1_000),
     }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   pushTableauToStrips: command({
     description:
       'Pousse aux tablettes les matchs du tableau à jouer (liste vide : plus aucun) sans arrêter la session ; les matchs déjà sur une piste ne sont pas déplacés.',
     input: z.object({ competitionId: CompetitionId, matches: PushedMatches }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   pushMatchFinishToStrips: command({
     description:
@@ -372,14 +372,14 @@ export const remoteOperations = {
       specialStatus: z.enum(['abandon', 'forfait', 'exclusion']).optional(),
     }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   pushMatchResetToStrips: command({
     description:
       'Informe les tablettes qu’un match de poule est remis à zéro à l’écran. Le score est déjà annulé par clearScore.',
     input: z.object({ competitionId: CompetitionId, matchId: MatchId }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
 
   // ── Mots de passe, inscription, pointage, espace formateurs ──
@@ -388,14 +388,14 @@ export const remoteOperations = {
       'Mot de passe de la tablette d’arbitrage d’une piste (stocké haché ; vide : retiré). Trop court : weak_password.',
     input: z.object({ competitionId: CompetitionId, arenaId: ArenaId, password: Password }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   configureRegistration: command({
     description:
       'Ouvre ou ferme l’inscription des tireurs depuis leur téléphone (page /inscription).',
     input: z.object({ competitionId: CompetitionId, enabled: z.boolean() }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   configureCheckin: command({
     description:
@@ -406,7 +406,7 @@ export const remoteOperations = {
       password: Password.optional(),
     }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   configureTrainerSpace: command({
     description:
@@ -417,7 +417,7 @@ export const remoteOperations = {
       password: Password.optional(),
     }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
 
   // ── Thèmes et affichages ──
@@ -425,7 +425,7 @@ export const remoteOperations = {
     description: 'Thème visuel des affichages distants de l’épreuve.',
     input: z.object({ competitionId: CompetitionId, theme: DisplayThemeSchema }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   setArenaTheme: command({
     description:
@@ -437,13 +437,13 @@ export const remoteOperations = {
       customTheme: ThemeSchema.optional(),
     }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   clearArenaThemeOverride: command({
     description: 'Retire le thème propre à une piste : elle reprend celui de l’épreuve.',
     input: z.object({ competitionId: CompetitionId, arenaId: ArenaId }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   setArenaScreenTheme: command({
     description:
@@ -455,20 +455,20 @@ export const remoteOperations = {
       customTheme: ThemeSchema.optional(),
     }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   setKioskViews: command({
     description:
       'Vues affichées en rotation sur les kiosques (poules, classement, direct, suivants…).',
     input: z.object({ competitionId: CompetitionId, views: KioskViewsSchema }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   setKioskTheme: command({
     description: 'Variables CSS du thème du kiosque (ex. « --k-preset »).',
     input: z.object({ competitionId: CompetitionId, variables: CssVariablesSchema }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   setRemoteWallpaper: command({
     description:
@@ -478,19 +478,19 @@ export const remoteOperations = {
       wallpaper: z.string().max(MAX_WALLPAPER_CHARS).nullable(),
     }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   setOrgNote: command({
     description: 'Affiche une note d’organisation sur les kiosques (message libre ou heure cible).',
     input: z.object({ competitionId: CompetitionId, note: OrgNoteSchema }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   clearOrgNote: command({
     description: 'Retire la note d’organisation des kiosques.',
     input: z.object({ competitionId: CompetitionId }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
 
   // ── Réglages valables pour tous les serveurs du poste ──
@@ -499,28 +499,28 @@ export const remoteOperations = {
       'URL du webhook (Discord, Slack) prévenu des fins de match, pour tous les serveurs distants actifs (null : retiré).',
     input: z.object({ url: z.string().max(2_000).nullable() }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   testRemoteWebhook: command({
     description:
       'Envoie un message de test au webhook depuis le poste (la CSP de l’écran bloque les hôtes externes). URL refusée : invalid_url ; échec du service : remote_refused.',
     input: z.object({ url: z.string().max(2_000) }),
     output: z.object({ status: z.number().int().optional() }),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   setRemoteLogo: command({
     description:
       'Logo des affichages distants et des impressions (data URL ; null : retiré) : enregistré dans les paramètres du poste (logo de getStationSettings) et poussé à tous les serveurs actifs.',
     input: z.object({ logo: z.string().max(MAX_LOGO_CHARS).nullable() }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   setTtsConfig: command({
     description:
       'Synthèse vocale du minuteur des tablettes d’arbitrage (voix, vitesse, paliers annoncés) : enregistrée sur le poste et poussée à tous les serveurs actifs.',
     input: z.object({ config: TtsConfigSchema }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
 
   // ── Clients connectés (écrans, tablettes) ──
@@ -529,7 +529,7 @@ export const remoteOperations = {
       'Écrans et tablettes connectés au serveur distant de l’épreuve (vide si le serveur n’est pas démarré).',
     input: z.object({ competitionId: CompetitionId }),
     output: z.custom<ConnectedClient[]>(),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   sendClientCommand: command({
     description: 'Envoie une commande à un écran connecté (rafraîchir, naviguer, message, ping).',
@@ -539,13 +539,13 @@ export const remoteOperations = {
       command: ClientCommandSchema,
     }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   broadcastClientCommand: command({
     description: 'Envoie une commande à tous les écrans connectés.',
     input: z.object({ competitionId: CompetitionId, command: ClientCommandSchema }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   renameRemoteClient: command({
     description:
@@ -556,13 +556,13 @@ export const remoteOperations = {
       label: z.string().max(200),
     }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   identifyRemoteClient: command({
     description: 'Fait afficher son nom un instant par un écran connecté, pour le repérer.',
     input: z.object({ competitionId: CompetitionId, socketId: SocketId }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   setClientKioskMode: command({
     description: 'Passe un écran connecté en kiosque avec la configuration de vues donnée.',
@@ -572,7 +572,7 @@ export const remoteOperations = {
       config: KioskModeSchema,
     }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
 
   // ── Avis du serveur distant ──
@@ -581,13 +581,13 @@ export const remoteOperations = {
       'Avis du serveur distant à l’écran, union typée par `kind` : arène mise à jour, match fini sur une tablette, tireur exclu ou réintégré, pointage, arbitre changé, signatures de poule et de tableau, conflit d’adresse de score, appel du DT et son annulation, note du kiosque, logo chargé. Porte des identifiants et l’état d’affichage ; sur un changement de données, l’écran relit. Sans `competitionId` : toutes les épreuves.',
     input: z.object({ competitionId: CompetitionId.optional() }),
     output: z.custom<RemoteActivity>(),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   onRemoteClients: subscription({
     description:
       'Liste des clients connectés modifiée sur un serveur distant (connexion, déconnexion, nom, batterie). Sans `competitionId` : tous les serveurs.',
     input: z.object({ competitionId: CompetitionId.optional() }),
     output: z.custom<RemoteClientsEvent<ConnectedClient>>(),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
 };

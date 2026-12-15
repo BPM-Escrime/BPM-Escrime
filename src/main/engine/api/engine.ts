@@ -12,7 +12,7 @@ import {
   type Output,
   type ParsedInput,
 } from '../../../shared/api/contract';
-import { STATION_PERMISSIONS } from '../../../shared/api/contractDef';
+import { isStationOperation } from '../../../shared/api/contractDef';
 import { ApiError } from '../../../shared/api/client';
 import { CommandError, type CommandContext } from '../commands/context';
 import { preparedPoolsApply } from '../../../shared/domain/pools/preparedPools';
@@ -399,7 +399,7 @@ export async function invoke(ctx: CommandContext, name: unknown, raw: unknown): 
   const handler = handlers[op] as (c: CommandContext, i: unknown) => unknown;
   // Fonctions du poste (docs/adr/0022) : pas de journal, ni transaction du journal
   const log =
-    contract[op].kind === 'command' && !STATION_PERMISSIONS.has(contract[op].permission)
+    contract[op].kind === 'command' && !isStationOperation(contract[op])
       ? journalOf(ctx, input)
       : null;
   if (!log) {
@@ -477,7 +477,7 @@ export function invokeSync<N extends OperationName>(
   }
   const input = parseInput(name, raw);
   const handler = handlers[name] as (c: CommandContext, i: unknown) => unknown;
-  const log = STATION_PERMISSIONS.has(contract[name].permission) ? null : journalOf(ctx, input);
+  const log = isStationOperation(contract[name]) ? null : journalOf(ctx, input);
   if (log) return runJournaled(ctx, handler, input, log) as Output<N>;
   let result: unknown;
   try {

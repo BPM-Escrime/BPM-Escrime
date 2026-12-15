@@ -39,21 +39,21 @@ export const trainingOperations = {
       'Démarre le serveur d’entraînement (tablettes, écrans, sans épreuve) : prochain port libre à partir de `port` (8066 par défaut), interface 0.0.0.0 par défaut, HTTPS avec certificat auto-signé si demandé. Arrêté automatiquement quand la fenêtre principale se ferme ou se recharge. Déjà démarré : training_already_started.',
     input: z.strictObject(NetworkOptions),
     output: z.custom<TrainingServerInfo>(),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   stopTrainingServer: command({
     description:
       'Arrête le serveur d’entraînement (démo et écrans de démo compris) et libère son port. Non démarré : training_not_started.',
     input: z.strictObject({}),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   getTrainingServerInfo: query({
     description:
       'Adresse du serveur d’entraînement (URL, IP, port, HTTPS, empreinte du certificat). Non démarré : training_not_started.',
     input: z.strictObject({}),
     output: z.custom<TrainingServerInfo>(),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
 
   // ── Session ──
@@ -66,49 +66,49 @@ export const trainingOperations = {
       customRules: CustomRulesSchema.optional(),
     }),
     output: z.custom<RemoteSession>(),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   stopTrainingSession: command({
     description:
       'Arrête la session d’entraînement (les tablettes sont déconnectées des pistes). Serveur non démarré : training_not_started.',
     input: z.strictObject({}),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   getTrainingSession: query({
     description:
       'Session d’entraînement en cours ; null si le serveur tourne sans session ou s’il est arrêté.',
     input: z.strictObject({}),
     output: z.custom<RemoteSession | null>(),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   listTrainingArenas: query({
     description:
       'Arènes (pistes) du serveur d’entraînement avec leur match en cours ; liste vide si le serveur est arrêté.',
     input: z.strictObject({}),
     output: z.custom<Arena[]>(),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   listTrainingHistory: query({
     description:
       'Historique des matchs terminés de la session d’entraînement ; liste vide si le serveur est arrêté.',
     input: z.strictObject({}),
     output: z.custom<TrainingMatchRecord[]>(),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   setTrainingTheme: command({
     description:
       'Thème visuel de tous les écrans d’entraînement (piste, kiosque, tablette d’arbitre, lobby) : dark, light, neon, unicorn ou musketeers. Autre thème : invalid_theme. Serveur non démarré : training_not_started.',
     input: z.strictObject({ theme: TrainingThemeSchema }),
     output: Nothing,
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
   openDemoScreens: command({
     description:
       'Démo autonome : ouvre les écrans arène, tablette d’arbitre et kiosque du serveur d’entraînement dans des fenêtres du poste ; renvoie le nombre de fenêtres ouvertes. Serveur non démarré : training_not_started.',
     input: z.strictObject({ strips: Strips }),
     output: z.custom<{ count: number }>(),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
 
   // ── Avis ──
@@ -117,6 +117,6 @@ export const trainingOperations = {
       'Avis du serveur d’entraînement à l’écran, union typée par `kind` : match fini sur une tablette (dernière ligne de l’historique). Sur un changement de données, l’écran relit.',
     input: z.strictObject({}),
     output: z.custom<TrainingActivity>(),
-    permission: 'remote:admin',
+    permissions: ['remote:admin'],
   }),
 };

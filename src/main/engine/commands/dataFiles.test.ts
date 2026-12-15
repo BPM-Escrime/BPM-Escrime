@@ -16,7 +16,7 @@ import { invoke } from '../api/engine';
 import { ApiError } from '../../../shared/api/client';
 import { xlsxToRows } from '../../xlsxToCsv';
 import { contract } from '../../../shared/api/contract';
-import { STATION_PERMISSIONS } from '../../../shared/api/contractDef';
+import { STATION_PERMISSIONS, operationPermissions } from '../../../shared/api/contractDef';
 import { WS_READ_PERMISSIONS } from '../api/wsAdapter';
 
 // Base native (VACUUM INTO, ATTACH), comme database/bpmSnapshot.test.ts
@@ -280,8 +280,8 @@ d('Tableur .xlsx (ex-canal file:writeSpreadsheet)', () => {
   });
 
   it('droits : club:read pour le tableur, station:admin pour le diagnostic, jamais sur le réseau', () => {
-    expect(contract.getSpreadsheetFile.permission).toBe('club:read');
-    expect(contract.getDiagnosticReport.permission).toBe('station:admin');
+    expect(operationPermissions(contract.getSpreadsheetFile)).toEqual(['club:read']);
+    expect(operationPermissions(contract.getDiagnosticReport)).toEqual(['station:admin']);
     expect(STATION_PERMISSIONS.has('club:read')).toBe(true);
     expect(WS_READ_PERMISSIONS.has('club:read')).toBe(false);
   });

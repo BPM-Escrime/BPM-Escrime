@@ -3,7 +3,7 @@
  * Trois canaux pour toutes les opérations : api:invoke (commande, requête), api:subscribe /
  * api:unsubscribe (abonnements, événements sur api:event). Réponse en enveloppe ApiEnvelope.
  * Poste client (docs/adr/0029, lot 4) : connecté à un poste serveur, les opérations d'épreuve
- * sont relayées à son `/api` ; les fonctions du poste (STATION_PERMISSIONS) restent locales.
+ * sont relayées à son `/api` ; les fonctions du poste (isStationOperation) restent locales.
  * Une fonction du poste qui désigne une épreuve du serveur, absente de la base locale, est
  * refusée avec sa raison (`unavailable`, #2725) plutôt que par « Épreuve introuvable ».
  * Licensed under GPL-3.0
@@ -12,7 +12,7 @@ import { ipcMain, type WebContents } from 'electron';
 import type { ApiEnvelope } from '../../../shared/api/client';
 import type { CommandContext } from '../commands/context';
 import { contract } from '../../../shared/api/contract';
-import { STATION_PERMISSIONS } from '../../../shared/api/contractDef';
+import { isStationOperation } from '../../../shared/api/contractDef';
 import { ApiError } from '../../../shared/api/client';
 import { invoke, isOperation, subscribe, toApiError } from './engine';
 import type { ClientRelay } from '../../client/clientConnection';
@@ -65,7 +65,7 @@ export async function invokeLocal(
 
 /** Opération à relayer au poste serveur : toute opération du contrat hors fonctions du poste */
 export function relayed(name: unknown): name is string {
-  return isOperation(name) && !STATION_PERMISSIONS.has(contract[name].permission);
+  return isOperation(name) && !isStationOperation(contract[name]);
 }
 
 /** Relais actif pour cette opération, sinon null (exécution locale) */

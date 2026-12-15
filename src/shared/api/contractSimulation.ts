@@ -7,7 +7,7 @@
  * Licensed under GPL-3.0
  */
 import { z } from 'zod';
-import { CompetitionId, Id, command } from './contractDef';
+import { CompetitionId, GROUPE_SAISIE, Id, command } from './contractDef';
 
 const Stamp = z.string().max(40);
 
@@ -58,7 +58,7 @@ export const simulationOperations = {
         .describe('Absent : chrono laissé tel quel'),
     }),
     output: z.object({ found: z.boolean() }),
-    permission: 'score:write',
+    permissions: [GROUPE_SAISIE],
   }),
 
   replaceSimulatedMatchEvents: command({
@@ -81,6 +81,6 @@ export const simulationOperations = {
         .nullable(),
     }),
     output: z.object({ found: z.boolean() }),
-    permission: 'score:write',
+    permissions: [GROUPE_SAISIE],
   }),
 };
