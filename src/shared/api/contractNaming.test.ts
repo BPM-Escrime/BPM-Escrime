@@ -133,7 +133,7 @@ describe('droits du contrat (ADR-0054)', () => {
     );
   });
 
-  it('structure : pools:*, tableau:*, ranking:adjust (directs ou dans un groupe), liste exacte (ADR-0029)', () => {
+  it('opérations portant une permission pools:*, tableau:* ou ranking:adjust (directe ou dans un groupe), liste exacte', () => {
     const structure = ops
       .filter(([, d]) =>
         operationPermissions(d as never).some(p => /^(pools:|tableau:|ranking:adjust$)/.test(p))
