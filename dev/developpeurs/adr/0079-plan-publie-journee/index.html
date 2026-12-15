@@ -3174,9 +3174,11 @@
   2026-12-15 après le contrôle ADR (§8).
   <em>(Amendé le 2026-12-15, validé par le mainteneur avant le code du lot 2 : requête
   <code>getAnnouncedSchedule</code>, §3 ; réseau et feuilles imprimées, §9, avec l'amendement de
-  l'<a href="../0064-suivi-des-impressions/">ADR-0064</a> ; Conséquences.)</em></li>
+  l'<a href="../0064-suivi-des-impressions/">ADR-0064</a> ; Conséquences.)</em>
+  <em>(Amendé le 2026-12-15, validé par le mainteneur avant le code de #2813 : §9, PDF complet,
+  documents sans bloc, aperçu des modèles.)</em></li>
 <li><strong>Date</strong> : 2026-12-14</li>
-<li><strong>Tickets</strong> : #2702 ; s'appuie sur l'ADR-0067 (onglet Salle, planificateur recalé),
+<li><strong>Tickets</strong> : #2702, #2813 ; s'appuie sur l'ADR-0067 (onglet Salle, planificateur recalé),
   l'<a href="../0068-indisponibilites-datees-journee/">ADR-0068</a> (données de la journée sans journal),
   l'ADR-0069 (vue Plan) et l'<a href="../0070-heure-prevue-par-match/">ADR-0070</a> (heure prévue d'un
   match) ; lié à #2456, #2473, #1966</li>
@@ -3411,6 +3413,17 @@ rien. » et « Le serveur distant lit la version par un port du moteur, sans rie
   du tableau (heure du tour) et l'arbre (heure de chaque tour) portent l'heure annoncée, dans
   l'empreinte (<a href="../0064-suivi-des-impressions/">ADR-0064</a>, amendée) : une republication qui change
   l'heure d'une feuille imprimée la signale « à réimprimer ».</li>
+<li>Le PDF complet de l'épreuve (écran, et <code>export_results</code> au format book) porte la même heure :
+  feuilles de poule du tour courant (les blocs de poule du plan sont ceux de ce tour), feuilles de
+  match du tableau principal. Il n'est pas suivi (ADR-0064) : pas d'empreinte. <em>(Ajouté le
+  2026-12-15, #2813.)</em></li>
+<li>Sans bloc propre dans le plan, pas d'heure (case blanche) : <em>(Ajouté le 2026-12-15, #2813.)</em></li>
+<li>feuilles des vagues : le rythme d'un tour en vagues n'est pas planifié
+    (<a href="../0043-rapieres-briques-generiques/">ADR-0043</a>) ;</li>
+<li>tableaux de classement et consolante : le plan n'a de blocs que pour les tours du tableau
+    principal (ADR-0069).</li>
+<li>L'aperçu des modèles PDF montre une heure d'exemple sur la feuille de poule et la feuille de
+  match (l'arbre n'a pas d'aperçu). <em>(Ajouté le 2026-12-15, #2813.)</em></li>
 <li>Sans version : aucune heure, ni sur le réseau ni sur les feuilles (case blanche).</li>
 </ul>
 <h2 id="conséquences">Conséquences<a class="headerlink" href="#conséquences" title="Permanent link">&para;</a></h2>
