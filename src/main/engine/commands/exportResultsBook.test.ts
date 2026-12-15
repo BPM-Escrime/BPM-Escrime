@@ -25,6 +25,16 @@ import type { CommandContext } from './context';
 import { invoke } from '../api/engine';
 import { exportResults } from './exportResults';
 
+// Horaire annoncé lu par le moteur (docs/adr/0079 §9, #2813) : null, sauf dans le test qui le règle
+const announced = vi.hoisted(() => ({ schedule: null as unknown, asked: [] as string[] }));
+vi.mock('./dayPlan', async orig => ({
+  ...(await orig<typeof import('./dayPlan')>()),
+  readAnnouncedSchedule: (_db: unknown, competitionId: string) => {
+    announced.asked.push(competitionId);
+    return announced.schedule;
+  },
+}));
+
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
   default: (await import('../../../database/testing/nodeSqliteDatabase')).NodeSqliteDatabase,
 }));
@@ -50,6 +60,8 @@ beforeEach(async () => {
   ctx = { db, emitChange: () => {} };
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bpm-book-'));
   rendered = [];
+  announced.schedule = null;
+  announced.asked = [];
 });
 afterEach(() => {
   db.close();
@@ -177,6 +189,29 @@ d('export du dossier complet (format book)', () => {
     expect(book).toContain('<td>LIC1</td>');
     // L'agent n'imprime pas : aucun DocumentPrinted (ADR-0064)
     expect(db.eventLog.getRevision(comp.id)).toBe(revisionBefore);
+  });
+
+  it('heure annoncée du plan publié : poule 1 du tour courant seulement (ADR-0079 §9, #2813)', async () => {
+    const comp = competition(twoRoundsNoTableau(), 10);
+    await call('generatePools', { competitionId: comp.id, poolCount: 2 });
+    await playPools(comp.id);
+    await call('closePoolRound', { competitionId: comp.id });
+    await call('generatePools', { competitionId: comp.id });
+    const start = new Date(2026, 11, 12, 15, 40).toISOString();
+    announced.schedule = {
+      competitionId: comp.id,
+      version: 1,
+      publishedAt: start,
+      blocks: [{ id: `${comp.id}:pool:1`, kind: 'pool', index: 1, strips: [1], start, end: start }],
+      event: null,
+    };
+
+    await exportBook(comp.id);
+
+    expect(announced.asked).toEqual([comp.id]);
+    const book = rendered[rendered.length - 1];
+    // Poule 1 du tour 2 (tour courant) ; la poule 1 du tour 1, close, n'a pas de bloc
+    expect(book.match(/12\/12\/2026 15:40/g)).toHaveLength(1);
   });
 
   it('tour suivant jamais tiré : ni feuille d’appel ni poule en double', async () => {

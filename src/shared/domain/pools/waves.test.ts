@@ -173,6 +173,13 @@ describe('Tour en vagues (docs/adr/0043)', () => {
       expect(sheets.every(m => !m.isBye && m.scoreA === null && m.winner === null)).toBe(true);
     });
 
+    it('pas d’heure annoncée : le rythme des vagues n’est pas planifié (ADR-0079 §9, #2813)', () => {
+      const pool = makePool(ids(4).map(id => fencer(id)));
+      const sheets = waveSheetMatches([pool], 1);
+      expect(sheets.length).toBeGreaterThan(0);
+      expect(sheets.every(m => m.announcedStart === undefined)).toBe(true);
+    });
+
     it('vague 0 ou inexistante : aucune feuille', () => {
       const pool = makePool(ids(4).map(id => fencer(id)));
       expect(waveSheetMatches([pool], 0)).toEqual([]);

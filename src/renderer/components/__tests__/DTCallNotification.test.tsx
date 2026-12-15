@@ -46,6 +46,19 @@ describe('DTCallNotification — abandon (#2000)', () => {
     expect(screen.getByText("Enregistrer l'abandon")).toBeInTheDocument();
   });
 
+  it('appel annulé par la tablette (dt_call_cancelled) : retiré (docs/adr/0059 §5, transition)', () => {
+    render(<DTCallNotification />);
+    act(() => emitCall(abandonCall));
+    expect(screen.getByText("Enregistrer l'abandon")).toBeInTheDocument();
+    act(() =>
+      (window as unknown as { electronAPI: ReturnType<typeof remoteElectron> }).electronAPI.emit(
+        'onRemoteActivity',
+        { kind: 'dt_call_cancelled', arenaId: 'arena1', competitionId: 'c1' }
+      )
+    );
+    expect(screen.queryByText("Enregistrer l'abandon")).toBeNull();
+  });
+
   it("pas de bouton d'abandon pour un carton noir", () => {
     render(<DTCallNotification />);
     act(() => emitCall({ ...abandonCall, reason: 'black_card' }));
