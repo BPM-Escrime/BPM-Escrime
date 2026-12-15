@@ -540,3 +540,17 @@ describe('doute à la lecture = refus ; mise à jour des épreuves (docs/adr/005
     expect(next.competitionIds).toEqual(['c2']);
   });
 });
+
+describe('rôle admin : tout le poste seulement (docs/adr/0060)', () => {
+  it('admin limité à une portée refusé à la création et à la mise à jour', () => {
+    const scopes = [{ type: 'competition' as const, id: 'c1' }];
+    expect(() =>
+      accounts.create({ login: 'Adm', password: PASSWORD, role: 'admin', scopes })
+    ).toThrow(expect.objectContaining({ code: 'invalid_input' }));
+    const a = create('Aa');
+    expect(() => accounts.update(a.id, { roleIds: ['admin'], scopes })).toThrow(
+      expect.objectContaining({ code: 'invalid_input' })
+    );
+    expect(accounts.update(a.id, { roleIds: ['admin'], scopes: [] }).role).toBe('admin');
+  });
+});

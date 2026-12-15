@@ -216,6 +216,14 @@ export function hasSystemRole(account: StationAccountV2, role: StationRole): boo
 }
 
 /**
+ * Rôle `admin` sur tout le poste : seul cas où les fonctions du poste sont servies (ADR-0060).
+ * Un rôle `admin` limité à une portée ne les ouvre pas.
+ */
+export function isStationAdmin(account: StationAccountV2): boolean {
+  return hasSystemRole(account, 'admin') && (account.scopes ?? legacyScopes(account)).length === 0;
+}
+
+/**
  * Anti-escalade (ADR-0054 § 2) : le compte détient la permission sur une portée qui inclut la
  * cible, sans retrait explicite de cette permission. Conservateur : un doute donne « non ».
  */

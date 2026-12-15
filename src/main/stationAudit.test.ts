@@ -66,6 +66,18 @@ describe('journal de sécurité du poste', () => {
     expect(all).toContain('a7');
   });
 
+  it('défaut : rotation à 5 Mo', () => {
+    const file = path.join(dir, 'station-audit.log');
+    const line = `${auditLine(entry(0))}\n`;
+    fs.writeFileSync(file, line.repeat(Math.ceil((5 * 1024 * 1024) / line.length)));
+    createStationAudit(
+      () => dir,
+      () => clock
+    ).record(entry(1));
+    expect(fs.existsSync(path.join(dir, 'station-audit.1.log'))).toBe(true);
+    expect(fs.statSync(file).size).toBeLessThan(1024);
+  });
+
   it('au démarrage : lignes de plus de 12 mois supprimées', () => {
     fs.writeFileSync(
       path.join(dir, 'station-audit.log'),

@@ -14,7 +14,7 @@ import { isStationOperation, operationPermissions } from '../../../shared/api/co
 import { clientOperations } from '../../../shared/api/contractClient';
 import {
   effectiveAccountV2,
-  hasSystemRole,
+  isStationAdmin,
   type StationAccountV2,
 } from '../../../shared/domain/stations/accountsV2';
 import { decideGrantAccess } from '../../../shared/domain/stations/roles';
@@ -146,7 +146,7 @@ export function wsAccountRefusal(
   // Fonctions du poste : au seul rôle admin d'un poste en --server (ADR-0060), sauf les refus
   // constants (chemins, poste client, réglage du serveur du poste)
   const stationOnly = isStationOperation(def);
-  const allowedHere = serverMode && hasSystemRole(account, 'admin');
+  const allowedHere = serverMode && isStationAdmin(account);
   if (
     STATION_NETWORK_REFUSED.has(name) ||
     isAgentFolderRead(name, input) ||

@@ -410,6 +410,12 @@ export function createStationAccounts(
       }
     }
   };
+  /** Le rôle `admin` vaut pour tout le poste : jamais limité à une portée (ADR-0060) */
+  const assertAdminScope = (roleIds: readonly string[], scopes: readonly unknown[]) => {
+    if (roleIds.includes('admin') && scopes.length > 0) {
+      throw new CommandError('invalid_input', 'Le rôle admin vaut pour tout le poste');
+    }
+  };
   const assertScopes = (scopes: readonly unknown[]) => {
     if (!scopes.every(isScope)) throw new CommandError('invalid_input', 'Portée invalide');
   };
@@ -484,6 +490,7 @@ export function createStationAccounts(
       if (input.scopes) assertScopes(input.scopes);
       const scopes =
         input.scopes ?? legacyScopes({ id: '', role: primaryRole(roleIds), competitionIds });
+      assertAdminScope(roleIds, scopes);
       const account: StoredAccount = {
         id: randomUUID(),
         login: input.login.trim(),
@@ -533,6 +540,7 @@ export function createStationAccounts(
           })),
         ];
       }
+      assertAdminScope(roleIds, scopes);
       if (
         patch.roleIds !== undefined ||
         patch.scopes !== undefined ||
