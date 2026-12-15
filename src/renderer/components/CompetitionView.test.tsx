@@ -9,6 +9,16 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import React from 'react';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import CompetitionView from './CompetitionView';
+
+// Props reçues par l'écran des résultats (heure annoncée du PDF complet, docs/adr/0079 §9, #2813)
+const resultsProps = vi.hoisted(() => ({ last: null as Record<string, unknown> | null }));
+const lastResultsProps = (): Record<string, unknown> | null => resultsProps.last;
+vi.mock('./ResultsView', () => ({
+  default: (props: Record<string, unknown>) => {
+    resultsProps.last = props;
+    return <div data-testid="results-view" />;
+  },
+}));
 import { ToastProvider } from './Toast';
 import { ConfirmProvider } from './ConfirmDialog';
 import { TranslationProvider } from '../contexts/TranslationContext';
@@ -476,6 +486,30 @@ describe('CompetitionView', () => {
     await waitFor(() =>
       expect(document.querySelectorAll('.phase-step')[0]).toHaveClass('phase-step-active')
     );
+  });
+
+  it('résultats : horaire annoncé et poules du tour courant transmis au PDF complet (ADR-0079 §9, #2813)', async () => {
+    const schedule = {
+      competitionId: 'c1',
+      version: 1,
+      publishedAt: '2026-12-15T08:00:00.000Z',
+      blocks: [],
+      event: null,
+    };
+    const pool = { id: 'p1', number: 1, fencers: [], matches: [] };
+    mockElectronAPI(
+      [1, 2, 3, 4].map(n => fencer(n)),
+      { currentPhase: 6, currentPoolRound: 1, pools: [pool] },
+      [],
+      { getAnnouncedSchedule: schedule }
+    );
+    resultsProps.last = null;
+    renderView();
+    await screen.findByTestId('results-view');
+    await waitFor(() => expect(lastResultsProps()?.announcedSchedule).toEqual(schedule));
+    expect((lastResultsProps()?.announcedPools as Array<{ id: string }>).map(p => p.id)).toEqual([
+      'p1',
+    ]);
   });
 
   it('cliquer une phase désactivée ne change pas de phase', async () => {

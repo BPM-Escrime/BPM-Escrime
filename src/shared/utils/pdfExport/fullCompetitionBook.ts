@@ -65,6 +65,25 @@ export interface FullCompetitionExportData {
   announcedPools?: ReadonlyArray<{ id: string; number: number }>;
 }
 
+/**
+ * Heure annoncée des feuilles du PDF complet, avec ou sans signatures (docs/adr/0079 §9, #2813) :
+ * poules du tour courant (identifiant → ISO), tours du tableau principal. Tableaux de classement
+ * et consolante : pas de bloc propre dans le plan, `withRoundStart` ne leur est pas appliqué
+ */
+export function announcedSheetTimes(
+  schedule: AnnouncedSchedule | null | undefined,
+  currentPools: ReadonlyArray<{ id: string; number: number }> | undefined
+): {
+  poolStarts: Record<string, string>;
+  withRoundStart: (m: TableauMatchForPDF) => TableauMatchForPDF;
+} {
+  const s = schedule ?? null;
+  return {
+    poolStarts: announcedPoolStarts(s, currentPools ?? []),
+    withRoundStart: m => ({ ...m, announcedStart: announcedRoundBlock(s, m.round)?.start ?? null }),
+  };
+}
+
 /** Titre du dossier complet (onglet du PDF) */
 export const fullCompetitionBookTitle = (competitionTitle: string): string =>
   `${pdfT('full_export', 'Export complet')} — ${competitionTitle}`;
@@ -100,13 +119,7 @@ export function fullCompetitionBookItems(
     announcedPools = [],
   } = data;
 
-  // Heure annoncée (docs/adr/0079 §9, #2813) : poules du tour courant, tours du tableau principal.
-  // Tableaux de classement et consolante : pas de bloc propre dans le plan, case blanche
-  const poolStarts = announcedPoolStarts(announcedSchedule, announcedPools);
-  const withRoundStart = (m: TableauMatchForPDF): TableauMatchForPDF => ({
-    ...m,
-    announcedStart: announcedRoundBlock(announcedSchedule, m.round)?.start ?? null,
-  });
+  const { poolStarts, withRoundStart } = announcedSheetTimes(announcedSchedule, announcedPools);
 
   const items: BookItem[] = [];
   const add = (kind: BookSectionKind, title: string, html: string) => {

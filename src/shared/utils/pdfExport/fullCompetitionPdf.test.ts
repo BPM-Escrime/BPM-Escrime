@@ -49,6 +49,38 @@ describe('exportPoolsAndTableauxNoSignaturePDF – modèles (#1712)', () => {
     expect(html).not.toContain('ranking-table');
   });
 
+  it('heure annoncée : poule du tour courant et tableau principal, consolante en blanc (ADR-0079 §9, #2813)', async () => {
+    const poolStart = new Date(2026, 11, 15, 10, 30).toISOString();
+    const finalStart = new Date(2026, 11, 15, 16, 45).toISOString();
+    const block = (id: string, kind: 'pool' | 'tableau', index: number, start: string) => ({
+      id,
+      kind,
+      index,
+      strips: [1],
+      start,
+      end: start,
+    });
+    await exportPoolsAndTableauxNoSignaturePDF({
+      pools: [makePool()],
+      tableauMatches: [deMatch],
+      consolationBrackets: [{ id: 'b', name: 'Places 3-4', matches: [{ ...deMatch, id: 'c1' }] }],
+      competitionTitle: 'Test',
+      announcedSchedule: {
+        competitionId: 'c',
+        version: 1,
+        publishedAt: poolStart,
+        blocks: [block('c:pool:1', 'pool', 1, poolStart), block('c:T2', 'tableau', 2, finalStart)],
+        event: null,
+      },
+      announcedPools: [{ id: 'p1', number: 1 }],
+    });
+    const html = savePDF.mock.calls[0][0];
+    expect(html).toContain('15/12/2026 10:30');
+    // Feuille du tableau principal à 16:45, feuille de la consolante en blanc
+    expect(html.match(/16:45/g)).toHaveLength(1);
+    expect(html).toContain('___:___');
+  });
+
   it('aucun repère OCR dans l’export sans signature', async () => {
     await exportPoolsAndTableauxNoSignaturePDF({
       pools: [makePool()],

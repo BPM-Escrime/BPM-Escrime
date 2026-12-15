@@ -714,6 +714,8 @@ const ResultsView: React.FC<ResultsViewProps> = ({
         epreuveTag: epreuveTagOf(competition.category, competition.gender),
         poolTemplate,
         tableauTemplate,
+        announcedSchedule,
+        announcedPools,
       });
     } catch (e) {
       showToast((e as Error).message, 'error');

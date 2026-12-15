@@ -13,13 +13,14 @@ import type { Competition, Fencer, PoolRanking } from '../../shared/types';
 import { Category, FencerStatus, Gender } from '../../shared/types';
 import type { RankingFilterKey } from '../../shared/domain/ranking/rankingFilters';
 
-const { xml, fff, fffFiltered, rankingPdf, printPdf, fullPdf } = vi.hoisted(() => ({
+const { xml, fff, fffFiltered, rankingPdf, printPdf, fullPdf, unsignedPdf } = vi.hoisted(() => ({
   xml: vi.fn((..._args: unknown[]) => '<xml/>'),
   fff: vi.fn((..._args: unknown[]) => 'fff'),
   fffFiltered: vi.fn((..._args: unknown[]) => 'fff filtré'),
   rankingPdf: vi.fn(async (..._args: unknown[]) => undefined),
   printPdf: vi.fn(async (..._args: unknown[]) => undefined),
   fullPdf: vi.fn(async (..._args: unknown[]) => undefined),
+  unsignedPdf: vi.fn(async (..._args: unknown[]) => undefined),
 }));
 // Clé seule ; les critères du FFF filtré sont ajoutés pour vérifier le libellé (#2734)
 vi.mock('../hooks/useTranslation', () => ({
@@ -47,6 +48,7 @@ vi.mock('../../shared/utils/pdfExport', () => ({
   exportResultsToPDF: rankingPdf,
   printResultsHTML: printPdf,
   exportFullCompetitionPDF: fullPdf,
+  exportPoolsAndTableauxNoSignaturePDF: unsignedPdf,
 }));
 vi.mock('./results/resultsExportData', () => ({
   loadExportFencers: async () => [],
@@ -342,6 +344,15 @@ describe('Résultats : filtres du classement final', () => {
     };
     expect(data.announcedSchedule).toBe(schedule);
     expect(data.announcedPools).toBe(current);
+    // PDF complet sans signature : même horaire
+    exportMenu('results.export_pdf_full_unsigned');
+    await waitFor(() => expect(unsignedPdf).toHaveBeenCalled());
+    const unsigned = unsignedPdf.mock.calls[0][0] as {
+      announcedSchedule: unknown;
+      announcedPools: unknown;
+    };
+    expect(unsigned.announcedSchedule).toBe(schedule);
+    expect(unsigned.announcedPools).toBe(current);
   });
 
   it('champion et podium : toujours ceux du classement complet', () => {

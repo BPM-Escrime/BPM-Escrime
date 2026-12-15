@@ -14,11 +14,13 @@ import { generatePoolHTML } from './poolPdf';
 import { TableauMatchForPDF, generateTableauHTML, getTableauRoundName } from './tableauPdf';
 import { exportBookPDF, extractBodyContent, extractStyleContent } from './bookPdf';
 import {
+  announcedSheetTimes,
   fullCompetitionBookItems,
   fullCompetitionBookTitle,
   type FullCompetitionExportData,
 } from './fullCompetitionBook';
 import { bookCoverLines } from './bookCover';
+import type { AnnouncedSchedule } from '../../types/eventDay';
 
 export {
   fullCompetitionBookItems,
@@ -55,6 +57,10 @@ export interface NoSignatureExportData {
   poolTemplate?: PdfTemplate;
   /** Modèle des tableaux (docType `tableau`) — jamais le modèle classement (#1712) */
   tableauTemplate?: PdfTemplate;
+  /** Horaire annoncé, comme le PDF complet avec signatures (docs/adr/0079 §9, #2813) */
+  announcedSchedule?: AnnouncedSchedule | null;
+  /** Poules du tour courant, celles des blocs de poule du plan */
+  announcedPools?: ReadonlyArray<{ id: string; number: number }>;
 }
 
 /**
@@ -74,6 +80,11 @@ export async function exportPoolsAndTableauxNoSignaturePDF(
     poolTemplate,
     tableauTemplate,
   } = data;
+  // Heure annoncée (docs/adr/0079 §9, #2813) : même règle que le PDF complet avec signatures
+  const { poolStarts, withRoundStart } = announcedSheetTimes(
+    data.announcedSchedule,
+    data.announcedPools
+  );
 
   const sections: string[] = [];
 
@@ -86,6 +97,7 @@ export async function exportPoolsAndTableauxNoSignaturePDF(
           logoBase64: logo,
           competitionName: competitionTitle,
           ocrMarks: false,
+          announcedStart: poolStarts[pool.id] ?? null,
         },
         poolTemplate
       )
@@ -94,7 +106,9 @@ export async function exportPoolsAndTableauxNoSignaturePDF(
 
   const rounds = [...new Set(tableauMatches.map(m => m.round))].sort((a, b) => b - a);
   for (const round of rounds) {
-    const roundMatches = tableauMatches.filter(m => m.round === round && !m.isBye);
+    const roundMatches = tableauMatches
+      .filter(m => m.round === round && !m.isBye)
+      .map(withRoundStart);
     if (roundMatches.length === 0) continue;
     sections.push(
       generateTableauHTML(
