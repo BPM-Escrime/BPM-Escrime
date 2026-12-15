@@ -88,7 +88,8 @@
 ## Conséquences
 
 - Contrat : `generatePools.composition[].refereeIds` (et `referees`, ADR-0083), `generatePools` → `refereeConflicts`,
-  `assignReferees.composition` (aperçu seulement). Outils MCP régénérés (`npm run docs:mcp`).
+  `assignReferees.composition` (aperçu seulement). _(Amendé le 2026-12-15 : remplace « Contrat :
+  `generatePools.composition[].refereeIds`, `generatePools` → `refereeConflicts` ».)_ Outils MCP régénérés (`npm run docs:mcp`).
 - Tests à écrire : écriture des arbitres au lancement (poule et matchs), conflit signalé sans
   refus, `referee_not_found`, plafond `maxRefereesPerPool`, relance qui conserve les arbitres,
   `assignReferees` avec `composition` sans `dryRun` refusé, aperçu identique au résultat d'un

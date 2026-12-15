@@ -529,7 +529,7 @@ export class MatchRepo {
     return [];
   }
 
-  public updateMatch(id: string, updates: Partial<Match> & { refereeId?: string | null }): void {
+  public updateMatch(id: string, updates: Partial<Match>): void {
     if (!this.sql.db) throw new Error('Database not open');
     const now = new Date().toISOString();
     const setClauses: string[] = [];
@@ -545,10 +545,6 @@ export class MatchRepo {
     if (updates.status !== undefined) {
       setClauses.push('status = ?');
       params.push(updates.status);
-    }
-    if (updates.refereeId !== undefined) {
-      setClauses.push('referee_id = ?');
-      params.push(updates.refereeId);
     }
     // Piste d'un match de poule dédoublée (docs/adr/0074 §3-4) ; null : poule ordinaire
     if (updates.strip !== undefined) {

@@ -126,14 +126,24 @@ export class RefereeAssignmentRepo {
   public clearTableau(competitionId: string, group: string | null): void {
     if (!this.sql.db) throw new Error('Database not open');
     const prefix = `${competitionId}-${group === null ? '' : `${group}:`}`;
-    this.sql.run(
-      `DELETE FROM referee_assignments
-       WHERE competition_id = ? AND target_kind = 'match'
-         AND substr(target_id, 1, ?) = ?
-         ${group === null ? "AND instr(substr(target_id, ? + 1), ':') = 0" : ''}`,
-      group === null
-        ? [competitionId, prefix.length, prefix, prefix.length]
-        : [competitionId, prefix.length, prefix]
-    );
+    // Identifiants du tableau : préfixe, et sans groupe (« : ») pour le tableau unique
+    const match = (column: string) =>
+      `substr(${column}, 1, ?) = ?` +
+      (group === null ? ` AND instr(substr(${column}, ? + 1), ':') = 0` : '');
+    const params =
+      group === null ? [prefix.length, prefix, prefix.length] : [prefix.length, prefix];
+    this.sql.transaction(() => {
+      this.sql.run(
+        `DELETE FROM referee_assignments
+         WHERE competition_id = ? AND target_kind = 'match' AND ${match('target_id')}`,
+        [competitionId, ...params]
+      );
+      // Principal recopié (docs/adr/0083 §2) : effacé avec la table, jamais d'ancien arbitre
+      this.sql.run(
+        `UPDATE matches SET referee_id = NULL, updated_at = ?
+         WHERE referee_id IS NOT NULL AND ${match('id')}`,
+        [new Date().toISOString(), ...params]
+      );
+    });
   }
 }

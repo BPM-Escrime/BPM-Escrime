@@ -9,13 +9,14 @@
  * 2. poules en base sans état de session : `pools.referee_ids` (liste JSON valide), sinon
  *    `pools.referee_id` ; poule dédoublée (matchs sur plusieurs pistes) : un P par piste ;
  * 3. matchs de poule : `referee` de l'état de session, puis `matches.referee_id`, en P, quand il
- *    diffère du principal de sa poule (de sa piste) : affectation propre au match ; sinon le
- *    match reprend les arbitres de sa poule ;
+ *    diffère du principal de sa poule (de sa piste, même s'il est le principal d'une autre) :
+ *    affectation propre au match ; sinon le match reprend les arbitres de sa poule ;
  * 4. matchs de tableau de l'état de session (tableau unique, tableaux de classement, consolante,
  *    tableaux des groupes) : `referee` en P, les autres de `referees` en A, dans l'ordre. Le
  *    principal d'un match de tableau est repris de l'état de session et non de
  *    `matches.referee_id` : un tableau tiré de nouveau garde en base l'ancien arbitre de la case
- *    (l'enregistrement du tableau ne le remet pas à zéro), l'état de session seul fait foi.
+ *    (l'enregistrement du tableau ne le remet pas à zéro), l'état de session seul fait foi ;
+ * 5. `matches.referee_id` des matchs de tableau repris : recalé sur le P de la table, NULL sinon.
  * Arbitre absent de l'épreuve, ou épreuve absente : ligne ignorée (clés étrangères).
  * Licensed under GPL-3.0
  */
@@ -183,18 +184,27 @@ export const REFEREE_ASSIGNMENTS_SQL: readonly string[] = [
     AND referee_id IS NOT (SELECT a.referee_id FROM referee_assignments a
       WHERE a.target_kind = 'pool' AND a.target_id = ps.pool_id AND a.role = 'P'
         AND a.strip = ps.series)`,
-  // 3b. Matchs de poule en base : même règle, principal de la poule (de l'une de ses pistes)
-  `${INSERT}
-  SELECT ph.competition_id, 'match', m.id, m.referee_id, 'P', 0, 0
-  FROM matches m
-  JOIN pools p ON p.id = m.pool_id
-  JOIN phases ph ON ph.id = p.phase_id
-  WHERE m.referee_id IS NOT NULL AND m.referee_id IN (SELECT id FROM referees)
-    AND ph.competition_id IN (SELECT id FROM competitions)
-    AND NOT EXISTS (SELECT 1 FROM referee_assignments a
-      WHERE a.target_kind = 'match' AND a.target_id = m.id)
-    AND m.referee_id NOT IN (SELECT a.referee_id FROM referee_assignments a
-      WHERE a.target_kind = 'pool' AND a.target_id = m.pool_id AND a.role = 'P')`,
+  // 3b. Matchs de poule en base : même règle, principal de sa piste (rang de la piste du match
+  // parmi celles de la poule, croissantes ; 0 pour une poule ordinaire). Arbitre égal au
+  // principal d'une autre piste : affectation propre, gardée
+  `WITH dm AS (
+    SELECT ph.competition_id, m.id, m.pool_id, m.referee_id,
+      CASE WHEN m.strip IS NULL THEN 0 ELSE (SELECT COUNT(DISTINCT m2.strip) FROM matches m2
+        WHERE m2.pool_id = m.pool_id AND m2.strip < m.strip) END AS series
+    FROM matches m
+    JOIN pools p ON p.id = m.pool_id
+    JOIN phases ph ON ph.id = p.phase_id
+    WHERE m.referee_id IS NOT NULL AND m.referee_id IN (SELECT id FROM referees)
+      AND ph.competition_id IN (SELECT id FROM competitions)
+  )
+  ${INSERT}
+  SELECT competition_id, 'match', id, referee_id, 'P', 0, 0
+  FROM dm
+  WHERE NOT EXISTS (SELECT 1 FROM referee_assignments a
+      WHERE a.target_kind = 'match' AND a.target_id = dm.id)
+    AND referee_id IS NOT (SELECT a.referee_id FROM referee_assignments a
+      WHERE a.target_kind = 'pool' AND a.target_id = dm.pool_id AND a.role = 'P'
+        AND a.strip = dm.series)`,
   // 4a. Matchs de tableau : principal
   `${SESSION_TABLEAU}
   ${INSERT}
@@ -217,6 +227,12 @@ export const REFEREE_ASSIGNMENTS_SQL: readonly string[] = [
   ${INSERT}
   SELECT competition_id, 'match', target_id, referee_id, 'A', 0, position
   FROM ranked ORDER BY target_id, position`,
+  // 5. Colonne recopiée des matchs de tableau repris : le P de la table, NULL sinon (jamais
+  // l'arbitre d'un tableau tiré auparavant, docs/adr/0083 §2)
+  `${SESSION_TABLEAU}
+  UPDATE matches SET referee_id = (SELECT a.referee_id FROM referee_assignments a
+      WHERE a.target_kind = 'match' AND a.target_id = matches.id AND a.role = 'P' AND a.strip = 0)
+  WHERE id IN (SELECT target_id FROM tm)`,
 ];
 
 export const REFEREE_ASSIGNMENTS_MIGRATION: Migration = {

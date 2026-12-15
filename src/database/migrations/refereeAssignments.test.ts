@@ -158,6 +158,8 @@ describe.skipIf(!DatabaseSync)('migration 61 : arbitres avec leur rôle', () => 
     match('mc1', 'pc', 'r1', 4);
     match('mc2', 'pc', 'r2', 6);
     match('mc3', 'pc', 'r3', 6);
+    // Principal de l'autre piste : affectation propre, gardée
+    match('mc4', 'pc', 'r2', 4);
     match('ma1', 'pa', 'r1');
     match('ma2', 'pa', 'r4');
     V61.up({ run });
@@ -174,6 +176,7 @@ describe.skipIf(!DatabaseSync)('migration 61 : arbitres avec leur rôle', () => 
     expect(rows('ma2')).toEqual([['r4', 'P', 0, 0]]);
     expect(rows('mc2')).toEqual([]);
     expect(rows('mc3')).toEqual([['r3', 'P', 0, 0]]);
+    expect(rows('mc4')).toEqual([['r2', 'P', 0, 0]]);
     expect(db.prepare('SELECT DISTINCT competition_id FROM referee_assignments').all()).toEqual([
       { competition_id: 'c1' },
     ]);
@@ -195,7 +198,19 @@ describe.skipIf(!DatabaseSync)('migration 61 : arbitres avec leur rôle', () => 
       },
     });
     match('c1-8-0', null, 'r4');
+    match('c1-8-1', null, 'r2');
+    match('c1-16-0', null, 'r3');
     V61.up({ run });
+    // Colonne recopiée recalée sur le P de la table (NULL sinon) ; hors session : intacte
+    const column = (id: string) =>
+      (
+        db.prepare('SELECT referee_id FROM matches WHERE id = ?').all(id) as {
+          referee_id: string | null;
+        }[]
+      )[0].referee_id;
+    expect(column('c1-8-0')).toBe('r1');
+    expect(column('c1-8-1')).toBeNull();
+    expect(column('c1-16-0')).toBe('r3');
     expect(rows('c1-8-0')).toEqual([
       ['r3', 'A', 0, 0],
       ['r2', 'A', 0, 1],

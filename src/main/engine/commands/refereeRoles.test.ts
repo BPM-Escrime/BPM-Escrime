@@ -64,6 +64,13 @@ async function reload() {
   ctx = { db, emitChange: () => {} };
 }
 
+/** Lecture SQL brute (colonnes que les dépôts ne rendent plus) */
+const rawGet = (sql: string, ...params: unknown[]) =>
+  (db as unknown as { db: { prepare(s: string): { get(...p: unknown[]): unknown } } }).db
+    .prepare(sql)
+    .get(...params) as Record<string, unknown> | undefined;
+const journalSize = (competitionId: string) => db.eventLog.getSince(competitionId).length;
+
 const call = (op: string, input: Record<string, unknown>) =>
   invoke(ctx, op as never, input as never);
 
@@ -161,6 +168,7 @@ d('rôles enregistrés et relus (docs/adr/0083 §2, §5)', () => {
     const [a, b, c, v] = ['RA', 'RB', 'RC', 'RV'].map(k => referee(comp.id, k));
     generatePools(ctx, comp.id, { poolCount: 1 });
     const [pool] = (await state(comp.id)).pools;
+    const journalBefore = journalSize(comp.id);
     await call('assignMatches', {
       competitionId: comp.id,
       pools: [
@@ -173,9 +181,16 @@ d('rôles enregistrés et relus (docs/adr/0083 §2, §5)', () => {
         },
       ],
     });
+    // Arbitres hors du journal (docs/adr/0083 §7) ; pools.referee_ids plus écrit (§2)
+    expect(journalSize(comp.id)).toBe(journalBefore);
+    expect(rawGet('SELECT referee_id, referee_ids FROM pools WHERE id = ?', pool.id)).toEqual({
+      referee_id: a.id,
+      referee_ids: null,
+    });
     playAll(comp.id, 'pool');
     buildBracket(ctx, comp.id, { thirdPlaceMatch: false });
     const semi = listMatches(ctx, comp.id, { state: 'ready' }).find(m => m.kind === 'bracket')!;
+    const journalBracket = journalSize(comp.id);
     await call('assignMatches', {
       competitionId: comp.id,
       matches: [
@@ -189,6 +204,15 @@ d('rôles enregistrés et relus (docs/adr/0083 §2, §5)', () => {
         },
       ],
     });
+    expect(journalSize(comp.id)).toBe(journalBracket);
+    // État de session du match de tableau : le principal seul (§2)
+    const sessionSemi = (
+      db.getSessionState(comp.id) as {
+        tableauMatches: Array<{ id: string; referee?: Lite; referees?: Lite[] }>;
+      }
+    ).tableauMatches.find(x => x.id === semi.matchId)!;
+    expect(sessionSemi.referee?.id).toBe(c.id);
+    expect((sessionSemi.referees ?? []).map(r => r.id)).toEqual([c.id]);
 
     await reload();
     const s = await state(comp.id);
@@ -242,6 +266,7 @@ d('rôles enregistrés et relus (docs/adr/0083 §2, §5)', () => {
     const comp = setup(4);
     const [a, b, c] = ['RA', 'RB', 'RC'].map(k => referee(comp.id, k));
     generatePools(ctx, comp.id, { poolCount: 1 });
+    const journalBefore = journalSize(comp.id);
     await call('assignReferee', { competitionId: comp.id, poolNumber: 1, refereeId: a.id });
     const out = (await call('assignReferee', {
       competitionId: comp.id,
@@ -250,6 +275,7 @@ d('rôles enregistrés et relus (docs/adr/0083 §2, §5)', () => {
       role: 'A',
     })) as { role: string };
     expect(out.role).toBe('A');
+    expect(journalSize(comp.id)).toBe(journalBefore);
     await expect(
       call('assignReferee', { competitionId: comp.id, poolNumber: 1, refereeId: c.id, role: 'V' })
     ).rejects.toMatchObject({ code: 'invalid_input' });
@@ -320,6 +346,13 @@ d('rôles enregistrés et relus (docs/adr/0083 §2, §5)', () => {
         ],
       })
     ).rejects.toMatchObject({ code: 'invalid_input' });
+    // Compatibilité : un doublon dans refereeIds n'est plus ignoré
+    await expect(
+      call('assignMatches', {
+        competitionId: comp.id,
+        pools: [{ poolId: pool.id, refereeIds: [a.id, a.id] }],
+      })
+    ).rejects.toMatchObject({ code: 'referee_already_assigned' });
     expect(db.refereeAssignments.listForTarget('pool', pool.id)).toEqual([]);
 
     playAll(comp.id, 'pool');
@@ -403,6 +436,49 @@ d('rôles enregistrés et relus (docs/adr/0083 §2, §5)', () => {
     expect(db.refereeAssignments.listForTarget('match', `${comp.id}-${semi.matchId}`)).toEqual([]);
     const m = (await state(comp.id)).tableauMatches.find(x => x.id === semi.matchId)!;
     expect(m.refereeRoles ?? []).toEqual([]);
+    // Colonne recopiée effacée avec la table ; l'historique ne la relit pas
+    expect(db.getMatch(`${comp.id}-${semi.matchId}`)?.referee ?? null).toBeNull();
+    const history = (await call('listRefereeMatches', { competitionId: comp.id })) as Array<{
+      matchId: string;
+      refereeId: string | null;
+      referees: unknown[];
+    }>;
+    const row = history.find(h => h.matchId === `${comp.id}-${semi.matchId}`);
+    expect(row?.refereeId ?? null).toBeNull();
+    expect(row?.referees ?? []).toEqual([]);
+  });
+
+  it('matches[].refereeId (compatibilité) : remplace le principal, garde A et V', async () => {
+    const comp = setup(4);
+    const [a, b, c, d2] = ['RA', 'RB', 'RC', 'RD'].map(k => referee(comp.id, k));
+    generatePools(ctx, comp.id, { poolCount: 1 });
+    playAll(comp.id, 'pool');
+    buildBracket(ctx, comp.id, { thirdPlaceMatch: false });
+    const semi = listMatches(ctx, comp.id, { state: 'ready' }).find(m => m.kind === 'bracket')!;
+    await call('assignMatches', {
+      competitionId: comp.id,
+      matches: [
+        {
+          matchId: semi.matchId,
+          referees: [
+            { refereeId: a.id, role: 'P' },
+            { refereeId: b.id, role: 'A' },
+            { refereeId: c.id, role: 'V' },
+          ],
+        },
+      ],
+    });
+    await call('assignMatches', {
+      competitionId: comp.id,
+      matches: [{ matchId: semi.matchId, refereeId: d2.id }],
+    });
+    const m = (await state(comp.id)).tableauMatches.find(x => x.id === semi.matchId)!;
+    expect(roles(m.refereeRoles)).toEqual([
+      [d2.id, 'P'],
+      [b.id, 'A'],
+      [c.id, 'V'],
+    ]);
+    expect(db.getMatch(`${comp.id}-${semi.matchId}`)?.referee?.id).toBe(d2.id);
   });
 });
 
@@ -484,10 +560,31 @@ d('poule dédoublée : un principal par piste (docs/adr/0074 §5, 0083 §3)', ()
           JSON.stringify([[m.strip === 4 ? a.id : b.id, 'P']])
       )
     ).toBe(true);
-    // XML : la poule dédoublée liste ses deux principaux
+    // XML : la poule dédoublée liste ses deux principaux dans l'ordre des pistes ; chaque
+    // match porte le principal de sa piste seul (docs/adr/0083 §8)
+    playAll(comp.id, 'pool');
     const xml = competitionResultsXml(ctx, comp.id);
+    const refOf = (club: string) =>
+      xml.match(new RegExp(`<Arbitre ID="(\\d+)"[^>]*Club="${club}"`))?.[1];
+    const [ra, rb] = ['RA', 'RB'].map(refOf);
+    expect(ra && rb).toBeTruthy();
     const poule = xml.split('<Poule ')[1].split('</Poule>')[0];
-    expect(poule.match(/<Arbitre REF="\d+" Role="P"\/>/g)).toHaveLength(2);
+    const head = poule.split('<Match ')[0];
+    expect(head.match(/<Arbitre REF="\d+" Role="\w"\/>/g)).toEqual([
+      `<Arbitre REF="${ra}" Role="P"/>`,
+      `<Arbitre REF="${rb}" Role="P"/>`,
+    ]);
+    const inMatches = poule
+      .split('<Match ')
+      .slice(1)
+      .map(m => m.match(/<Arbitre REF="\d+" Role="\w"\/>/g));
+    expect(inMatches).toHaveLength(done.matches.length);
+    expect(inMatches.filter(x => x?.length === 1 && x[0].includes(`"${ra}"`))).toHaveLength(
+      done.matches.filter(m => m.strip === 4).length
+    );
+    expect(inMatches.filter(x => x?.length === 1 && x[0].includes(`"${rb}"`))).toHaveLength(
+      done.matches.filter(m => m.strip === 5).length
+    );
   });
 });
 
@@ -541,5 +638,13 @@ d('XML FIE : P, A et V, valide contre le schéma (docs/adr/0076, 0083 §8)', () 
     expect(poule).toMatch(
       new RegExp(`<Arbitre REF="${ra}" Role="P"/>\\s*<Arbitre REF="${rb}" Role="A"/>`)
     );
+    // Chaque match de poule hérite P + A de sa poule
+    const matchesXml = poule.split('<Match ').slice(1);
+    expect(matchesXml.length).toBeGreaterThan(0);
+    for (const m of matchesXml)
+      expect(m.match(/<Arbitre REF="\d+" Role="\w"\/>/g)).toEqual([
+        `<Arbitre REF="${ra}" Role="P"/>`,
+        `<Arbitre REF="${rb}" Role="A"/>`,
+      ]);
   });
 });

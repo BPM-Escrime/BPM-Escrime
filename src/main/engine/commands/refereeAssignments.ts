@@ -285,12 +285,11 @@ export function refereeMatchesWithRoles<R extends { matchId: string; refereeId: 
     const pool = poolOf.get(row.matchId);
     const match = pool?.matches.find(m => m.id === row.matchId);
     const own = book.match(row.matchId);
+    // La table seule fait foi (docs/adr/0083 §2), jamais la colonne recopiée
     const roles =
       pool && match
         ? effectiveMatchRoles(own, book.pool(pool.id), seriesOf(pool, match))
-        : own.length > 0 || !row.refereeId
-          ? normalizeRefereeRoles(own)
-          : [{ refereeId: row.refereeId, role: 'P' as const, strip: 0, position: 0 }];
+        : normalizeRefereeRoles(own);
     return {
       ...row,
       referees: roles.flatMap(a => {

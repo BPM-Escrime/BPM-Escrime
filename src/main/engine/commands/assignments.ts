@@ -160,10 +160,10 @@ export function assignMatches(ctx: CommandContext, input: AssignMatchesInput) {
           'invalid_input',
           `Poule ${pool.number} dédoublée : un arbitre par piste, ${next.strips!.length} au plus`
         );
-      // Compatibilité (`refereeIds`) : premier P, suivants A ; doublon d'une poule ordinaire ignoré
+      // Compatibilité (`refereeIds`) : premier P, suivants A ; doublon : referee_already_assigned
       const roles = a.referees
         ? rolesFromInput(a.referees)
-        : rolesFromRefereeIds(split ? a.refereeIds! : [...new Set(a.refereeIds!)], split);
+        : rolesFromRefereeIds(a.refereeIds!, split);
       for (const r of roles) refereeOf(r.refereeId);
       const checked = assertPoolRoles(roles, next, `Poule ${pool.number}`);
       const { pool: withRefs, changes } = withPoolReferees(
