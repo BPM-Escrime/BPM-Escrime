@@ -162,6 +162,8 @@ interface Parsed {
   state: FileState;
   accounts: StoredAccount[];
   roles: CustomRole[];
+  /** Comptes du fichier écartés à la lecture (illisibles) : signalés, copie avant réécriture */
+  dropped: number;
 }
 
 const isScope = (s: unknown): s is Scope =>
@@ -274,7 +276,7 @@ function parseFile(dir: string): Parsed {
   } catch (e) {
     const absent = (e as NodeJS.ErrnoException).code === 'ENOENT';
     if (!absent) warnUnreadable();
-    return { state: absent ? 'absent' : 'unreadable', accounts: [], roles: [] };
+    return { state: absent ? 'absent' : 'unreadable', accounts: [], roles: [], dropped: 0 };
   }
   let list: unknown[];
   let roles: CustomRole[] = [];
@@ -291,10 +293,17 @@ function parseFile(dir: string): Parsed {
     roles = Array.isArray(r) ? r.filter(isCustomRole) : [];
   } else {
     warnUnreadable();
-    return { state: 'unreadable', accounts: [], roles: [] };
+    return { state: 'unreadable', accounts: [], roles: [], dropped: 0 };
   }
   const accounts = list.map(normalize).filter((a): a is StoredAccount => a !== null);
-  return { state: list.length === 0 ? 'empty' : 'present', accounts, roles };
+  const dropped = list.length - accounts.length;
+  if (dropped > 0) {
+    logger.warn(
+      LogCategory.SYSTEM,
+      `[Comptes] ${dropped} compte(s) illisible(s) écarté(s) de station-accounts.json : aucun droit servi`
+    );
+  }
+  return { state: list.length === 0 ? 'empty' : 'present', accounts, roles, dropped };
 }
 
 /** Compte tel que consigné dans le fichier v2 : sans les champs dérivés */
@@ -324,6 +333,11 @@ function writeFile(dir: string, accounts: StoredAccount[], roles: CustomRole[]):
     const current = fs.readFileSync(target, 'utf8');
     if (Array.isArray(JSON.parse(current)) && !fs.existsSync(backup)) {
       fs.writeFileSync(backup, current, { mode: 0o600 });
+    }
+    // Comptes illisibles écartés : le fichier d'origine est gardé avant qu'ils ne disparaissent
+    const purged = path.join(dir, 'station-accounts.avant-purge.json');
+    if (!fs.existsSync(purged) && parseFile(dir).dropped > 0) {
+      fs.writeFileSync(purged, current, { mode: 0o600 });
     }
   } catch {
     // fichier absent : rien à sauvegarder
@@ -366,7 +380,7 @@ export function createStationAccounts(
       throw new CommandError('write_failed', 'Fichier des comptes illisible : écriture refusée');
     }
     writeFile(userDataDir(), accounts, parsed().roles);
-    cache = { state: 'present', accounts, roles: parsed().roles };
+    cache = { state: 'present', accounts, roles: parsed().roles, dropped: 0 };
   };
   /** Compte sans son mot de passe, avec les permissions de ses rôles personnalisés */
   const view = ({
@@ -433,7 +447,7 @@ export function createStationAccounts(
       throw new CommandError('write_failed', 'Fichier des comptes illisible : écriture refusée');
     }
     writeFile(userDataDir(), load(), roles);
-    cache = { state: 'present', accounts: load(), roles };
+    cache = { state: 'present', accounts: load(), roles, dropped: 0 };
   };
   const checkRoleFields = (name: string, description: string, permissions: string[]) => {
     if (!isValidRoleName(name)) {
@@ -625,7 +639,7 @@ export function createStationAccounts(
       }
       // Une permission n'est accordée que sur les types de portée du catalogue (ADR-0054 § 3)
       if (!acceptsScope(input.permission as never, input.scope.type)) {
-        throw new CommandError('scope_denied', 'Portée refusée par cette permission');
+        throw new CommandError('permission_denied', 'Portée refusée par cette permission');
       }
       const kept = (account.directGrants ?? []).filter(
         g =>

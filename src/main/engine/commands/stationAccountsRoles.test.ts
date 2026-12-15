@@ -121,7 +121,7 @@ describe('comptes : rôles, portées, attributions', () => {
         permission: 'competition:create',
         scope: { type: 'competition', id: 'c1' },
       } as never)
-    ).toThrow(expect.objectContaining({ code: 'scope_denied' }));
+    ).toThrow(expect.objectContaining({ code: 'permission_denied' }));
     // jamais accordable
     expect(() =>
       h.grantStationAccount(local, {

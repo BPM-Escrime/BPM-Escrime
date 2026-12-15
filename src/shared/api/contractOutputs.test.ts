@@ -19,10 +19,7 @@ describe('sorties z.custom (ADR-0008 amendée)', () => {
     const outside = ops.filter(
       n =>
         isCustom(contract[n].output) &&
-        // Comptes et rôles : station:manage_accounts, fonctions du poste servies à qui la détient
-        !operationPermissions(contract[n]).every(
-          p => STATION_PERMISSIONS.has(p) || p === 'station:manage_accounts'
-        )
+        !operationPermissions(contract[n]).every(p => STATION_PERMISSIONS.has(p))
     );
     expect(outside).toEqual([]);
   });

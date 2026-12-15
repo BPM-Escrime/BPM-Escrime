@@ -8,10 +8,9 @@
  */
 import { z } from 'zod';
 import { command, Id, query } from './contractDef';
-import { CREATABLE_ROLES, type StationAccountView } from '../domain/stations/accounts';
+import { CREATABLE_ROLES } from '../domain/stations/accounts';
+import { PERMISSIONS, type PermissionId } from '../domain/stations/permissions';
 import type { StationRole } from '../domain/stations/roles';
-import type { AuditEntry } from '../domain/stations/audit';
-import type { CustomRole } from '../domain/stations/accountsV2';
 import type { StationServerStatus } from '../types/stationServer';
 
 const Login = z.string().trim().min(2).max(40).describe('Identifiant du compte');
@@ -20,7 +19,7 @@ const CompetitionIds = z
   .array(Id)
   .max(200)
   .describe('Épreuves désignées ; vide : toutes les épreuves du poste serveur');
-const Account = z.custom<StationAccountView>();
+
 const RoleId = z
   .string()
   .min(1)
@@ -40,12 +39,60 @@ const Scopes = z
   .array(ScopeSchema)
   .max(200)
   .describe('Portées du compte ; vide : tout le poste (ADR-0054 § 3)');
+const PermissionIdOut = z.enum(Object.keys(PERMISSIONS) as [PermissionId, ...PermissionId[]]);
+const SystemRoleName = z.enum([
+  'admin',
+  'dayDirector',
+  'competitionDirector',
+  'assistant',
+  'checkIn',
+  'referee',
+  'public',
+]);
+const DirectGrantOut = z.object({
+  id: z.string(),
+  kind: z.enum(['grant', 'revoke']),
+  permission: PermissionIdOut,
+  scope: ScopeSchema,
+  at: z.string(),
+  by: z.string(),
+});
+/** Compte sans mot de passe (ADR-0054 § 2-4) ; champs hérités `role`, `competitionIds`, `arena` */
+const Account = z.object({
+  id: z.string(),
+  login: z.string(),
+  role: SystemRoleName,
+  competitionIds: z.array(z.string()),
+  arena: z.number().int().optional(),
+  roleIds: z.array(z.string()).optional(),
+  scopes: z.array(ScopeSchema).optional(),
+  directGrants: z.array(DirectGrantOut).optional(),
+  customPermissions: z.array(PermissionIdOut).optional(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+const Role = z.object({
+  id: z.string(),
+  name: z.string(),
+  description: z.string(),
+  permissions: z.array(PermissionIdOut),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+const AuditEntryOut = z.object({
+  at: z.string(),
+  account: z.string(),
+  session: z.string(),
+  command: z.string(),
+  permission: z.string(),
+  scope: z.string(),
+  decision: z.enum(['permission_denied', 'scope_denied', 'lease_required', 'changed']),
+});
 const PermissionName = z
   .string()
   .min(1)
   .max(80)
   .describe('Permission du catalogue (listPermissions)');
-const Role = z.custom<CustomRole>();
 
 export const stationAccountOperations = {
   getStationServerStatus: query({
@@ -166,7 +213,7 @@ export const stationAccountOperations = {
     description:
       'Journal de sécurité du poste : refus d’accès et changements de comptes, de rôles et d’attributions, les plus récents d’abord ; identifiants seulement (ADR-0054 § 8).',
     input: z.object({ limit: z.number().int().min(1).max(1000).optional() }),
-    output: z.object({ entries: z.array(z.custom<AuditEntry>()) }),
+    output: z.object({ entries: z.array(AuditEntryOut) }),
     permissions: ['station:admin'],
   }),
   grantStationAccount: command({

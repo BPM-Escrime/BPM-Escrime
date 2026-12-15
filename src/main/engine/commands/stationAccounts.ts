@@ -48,8 +48,23 @@ const getStationServerStatus: Handler<'getStationServerStatus'> = ctx => serverO
 const updateStationServerSettings: Handler<'updateStationServerSettings'> = (ctx, patch) =>
   serverOf(ctx).update(patch);
 
+/** Compte rendu par le contrat : tableaux modifiables (sortie zod), jamais le mot de passe */
+const out = (a: StationAccountView) => ({
+  id: a.id,
+  login: a.login,
+  role: a.role,
+  competitionIds: [...a.competitionIds],
+  ...(a.arena === undefined ? {} : { arena: a.arena }),
+  ...(a.roleIds ? { roleIds: [...a.roleIds] } : {}),
+  ...(a.scopes ? { scopes: [...a.scopes] } : {}),
+  ...(a.directGrants ? { directGrants: a.directGrants.map(g => ({ ...g })) } : {}),
+  ...(a.customPermissions ? { customPermissions: [...a.customPermissions] } : {}),
+  createdAt: a.createdAt,
+  updatedAt: a.updatedAt,
+});
+
 const listStationAccounts: Handler<'listStationAccounts'> = ctx => ({
-  accounts: accountsOf(ctx).list(),
+  accounts: accountsOf(ctx).list().map(out),
 });
 
 /**
@@ -129,7 +144,7 @@ const createStationAccount: Handler<'createStationAccount'> = (ctx, input) => {
     input.scopes ?? (input.competitionIds ?? []).map(id => ({ type: 'competition' as const, id }));
   assertAssignable(ctx, managerOf(ctx), roleIds, scopes);
   const created = accountsOf(ctx).create(input);
-  return audited(ctx, 'createStationAccount', `account:${created.id}`, created);
+  return audited(ctx, 'createStationAccount', `account:${created.id}`, out(created));
 };
 
 const updateStationAccount: Handler<'updateStationAccount'> = (ctx, { accountId, ...patch }) => {
@@ -155,7 +170,7 @@ const updateStationAccount: Handler<'updateStationAccount'> = (ctx, { accountId,
     ctx,
     'updateStationAccount',
     `account:${accountId}`,
-    accounts.update(accountId, patch)
+    out(accounts.update(accountId, patch))
   );
 };
 
@@ -228,7 +243,7 @@ function direct(
 ): (
   ctx: CommandContext,
   input: { accountId: string; permission: string; scope: Scope }
-) => StationAccountView {
+) => ReturnType<typeof out> {
   return (ctx, { accountId, permission, scope }) => {
     const manager = managerOf(ctx);
     assertManageable(ctx, manager, accountId);
@@ -245,7 +260,7 @@ function direct(
       ctx,
       kind === 'grant' ? 'grantStationAccount' : 'revokeStationAccount',
       `account:${accountId}`,
-      result
+      out(result)
     );
   };
 }

@@ -554,3 +554,32 @@ describe('rôle admin : tout le poste seulement (docs/adr/0060)', () => {
     expect(accounts.update(a.id, { roleIds: ['admin'], scopes: [] }).role).toBe('admin');
   });
 });
+
+describe('comptes illisibles : signalés et gardés avant réécriture (docs/adr/0054 § 6)', () => {
+  it('un compte v2 écarté est signalé, le fichier d’origine copié à la première écriture', async () => {
+    const { logger } = await import('../shared/services/logger');
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
+    const file = path.join(dir, 'station-accounts.json');
+    const stamp = { passwordHash: 'x', createdAt: 'x', updatedAt: 'x' };
+    const text = JSON.stringify({
+      version: 2,
+      roles: [],
+      accounts: [
+        { id: 'ok', login: 'Okok', roleIds: ['assistant'], scopes: [], ...stamp },
+        {
+          id: 'ko',
+          login: 'Koko',
+          roleIds: ['assistant'],
+          scopes: [{ type: 'inconnu' }],
+          ...stamp,
+        },
+      ],
+    });
+    fs.writeFileSync(file, text);
+    expect(accounts.list().map(a => a.id)).toEqual(['ok']);
+    expect(warn).toHaveBeenCalledWith(expect.anything(), expect.stringContaining('1 compte'));
+    create('Nouveau');
+    expect(fs.readFileSync(path.join(dir, 'station-accounts.avant-purge.json'), 'utf8')).toBe(text);
+    warn.mockRestore();
+  });
+});
