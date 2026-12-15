@@ -3103,7 +3103,9 @@
 <li><strong>Statut</strong> : Acceptée (2026-12-10, merge de #2619 ; validée par le mainteneur le 2026-12-10) ;
   amendée le 2026-12-13 (aides au remplissage hors empreinte : cases de touches et cases à remplir
   de la feuille de poule, #2726 ; validé par le mainteneur le 2026-12-13. Le code de #2726, écrit
-  avant, est mis en conformité par cet amendement et n'est poussé qu'après sa validation)</li>
+  avant, est mis en conformité par cet amendement et n'est poussé qu'après sa validation) ;
+  amendée le 2026-12-15 (droit de <code>recordPrint</code> : groupe OU de <code>competition:write</code>, au lieu de
+  « comme les autres commandes de <code>competition:write</code> » ; validé par le mainteneur le 2026-12-15)</li>
 <li><strong>Date</strong> : 2026-12-09</li>
 <li><strong>Tickets</strong> : #2603 (suivi des impressions), #2602 (bouton d'impression commun)</li>
 </ul>
@@ -3161,8 +3163,12 @@ pour une étape précise : les poules d'un tour, les matchs d'un tour du tableau
 <li>Droit : <strong><code>competition:write</code></strong> (bail du poste, <a href="../0029-multi-poste-roles-bail/">ADR-0029</a>).
   <code>recordPrint</code> ne change pas la structure de l'épreuve : elle n'entre pas dans la liste fermée
   de <code>structure:write</code>. Au découpage du lot 3 (<a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a>),
-  elle suit les droits d'orchestration de l'épreuve, comme les autres commandes de
-  <code>competition:write</code>.</li>
+  elle déclare le groupe OU de l'ancien droit <code>competition:write</code> : <code>competition:create</code>,
+  <code>competition:rename</code>, <code>competition:delete</code>, <code>formula:edit</code>, <code>pools:draw</code>, <code>pools:edit_order</code>,
+  <code>pools:close</code>, <code>tableau:generate</code>, <code>tableau:edit_seeding</code>, <code>tableau:close_round</code>. Un retrait
+  porte sur une permission de ce groupe. C'est un élargissement assumé : le droit reste celui de
+  <code>competition:write</code> d'avant le lot 3, il n'en ajoute aucun.
+  <em>(Amendé le 2026-12-15 : phrase réécrite ci-dessus (remplace « elle suit les droits d'orchestration de l'épreuve, comme les autres commandes de <code>competition:write</code>. »). Validé par le mainteneur le 2026-12-15.)</em></li>
 <li>On lit les impressions par la requête <strong><code>listPrints</code></strong> (<code>competition:read</code>) : pour chaque
   couple <code>(kind, key, fingerprint)</code>, la dernière impression et le dernier export PDF (heure,
   auteur, source).</li>
