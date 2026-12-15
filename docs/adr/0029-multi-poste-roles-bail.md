@@ -264,7 +264,7 @@ _(Ajouté le 2026-11-30, validé par le mainteneur.)_
 - Rendre : le poste qui tient le bail seulement.
 - Les commandes d'orchestration exigent le bail du poste appelant : permissions `pools:*`,
   `tableau:*`, `ranking:adjust`, `competition:create`, `competition:rename`, `competition:delete`, `formula:edit`, `referees:*` sur une
-  épreuve. Sinon `lease_required`. _(Amendé le 2026-12-15 : retire `fencers:*` de cette liste ; l'inscription des tireurs est une saisie, voir ci-dessous.)_ _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : remplace « droits `structure:write`,
+  épreuve. Sinon `lease_required`. _(Amendé le 2026-12-15, validé par le mainteneur le même jour : remplace « `formula:edit`, `fencers:*`, `referees:*` sur une épreuve » par « `formula:edit`, `referees:*` sur une épreuve » ; l'inscription des tireurs est une saisie, voir ci-dessous.)_ _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : remplace « droits `structure:write`,
   `competition:write`, `fencers:write`, `referees:write` » ; anciens noms jusqu'au lot 3.)_
 - Les saisies (`score:write_*`, `score:dry_run`, `checkin:write`, `fencers:*`) ne demandent pas de bail. _(Amendé le 2026-12-15, validé par le mainteneur le même jour : ajoute `fencers:*` ; plusieurs postes inscrivent des tireurs en parallèle sur la même épreuve, le moteur sérialisant chaque commande dans sa transaction, ADR-0005 ; remplace « `fencers:*` » dans la liste des commandes d'orchestration. Le bail reste exigé pour `pools:*`, `tableau:*`, `ranking:adjust`, `competition:*`, `formula:edit`, `referees:*`.)_ _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : remplace
   « (`score:write`, `checkin:write`) ».)_ Plusieurs postes

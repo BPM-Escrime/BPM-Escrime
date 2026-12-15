@@ -304,4 +304,20 @@ describe('modification du rôle d’un compte existant', () => {
       })
     );
   });
+
+  it('refus du moteur à la modification : affiché, jamais décidé par l’écran', async () => {
+    updateAccount.mockRejectedValueOnce(
+      new ApiError('permission_denied', 'Le compte admin ne se modifie qu’en --server')
+    );
+    render(<StationAccountsSettings />);
+    await screen.findByText('Zoe');
+    fireEvent.click(screen.getByLabelText('Modifier le rôle et la portée'));
+    fireEvent.click(screen.getByText('Enregistrer le rôle'));
+    await waitFor(() =>
+      expect(showToast).toHaveBeenCalledWith(
+        expect.stringContaining('ne se modifie qu’en'),
+        'error'
+      )
+    );
+  });
 });
