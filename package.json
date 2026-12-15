@@ -172,7 +172,7 @@
   },
   "dependencies": {
     "better-sqlite3-multiple-ciphers": "^13.2.0",
-    "lucide-react": "^1.90.0",
+    "lucide-react": "^1.91.0",
     "selfsigned": "^5.5.0"
   },
   "devDependencies": {
@@ -186,10 +186,10 @@
     "@types/express": "^5.0.6",
     "@types/node": "^24.19.5",
     "@types/qrcode": "^1.5.6",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@typescript-eslint/eslint-plugin": "^8.75.0",
-    "@typescript-eslint/parser": "^8.75.0",
+    "@typescript-eslint/eslint-plugin": "^8.76.0",
+    "@typescript-eslint/parser": "^8.76.0",
     "@vitest/coverage-v8": "^5.1.2",
     "basic-ftp": "^6.2.6",
     "bonjour-service": "^1.4.4",
@@ -209,7 +209,7 @@
     "globals": "^17.15.0",
     "html-webpack-plugin": "^5.6.8",
     "immer": "^11.2.14",
-    "jsdom": "^31.2.0",
+    "jsdom": "^31.3.0",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.9",
     "jsqr": "1.4.0",
@@ -217,7 +217,7 @@
     "mini-css-extract-plugin": "^2.10.2",
     "pdfjs-dist": "6.5.438",
     "postcss": "^8.5.35",
-    "prettier": "^3.10.2",
+    "prettier": "^3.10.3",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -234,7 +234,7 @@
     "webpack": "^5.113.0",
     "webpack-bundle-analyzer": "^5.4.3",
     "webpack-cli": "^7.3.3",
-    "webpack-dev-server": "^6.2.1",
+    "webpack-dev-server": "^6.3.0",
     "xmllint-wasm": "5.3.0",
     "zod": "^4.6.7",
     "zustand": "^5.1.0"
@@ -252,6 +252,9 @@
     "cross-spawn": "^7.1.0",
     "engine.io": "^6.6.13",
     "minimatch@>=7 <11.0.11": "^11.0.11",
-    "ws": "^8.23.1"
+    "ws": "^8.23.1",
+    "@electron/universal": "^3.0.6",
+    "css-what": "^8.1.0",
+    "@electron/asar": "^4.3.4"
   }
 }
