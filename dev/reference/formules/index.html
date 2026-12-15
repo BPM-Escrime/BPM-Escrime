@@ -2228,6 +2228,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#consolante" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Consolante
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#entrées-directes-et-effectif-cible" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3225,6 +3236,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#consolante" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Consolante
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#entrées-directes-et-effectif-cible" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3369,7 +3391,7 @@
 </tr>
 <tr>
 <td><strong>S6</strong></td>
-<td>Une phase commencée ne se retire pas, ne change pas de nature, et rien ne s'insère avant elle. La règle de qualification qui sort d'un tour de poules clos, ou qui mène à une phase commencée, ne change plus : les éliminés d'un tour clos sont fixés dès la clôture, et le classement final relit la formule, la coupe doit rester celle du tirage. Un tableau arrêté clos n'est pas concerné. Le mode d'un tableau tiré (petite finale, « toutes les places » et ses places tirées, placement) ne change plus. Les entrées directes et l'effectif cible d'une phase commencée non plus.</td>
+<td>Une phase commencée ne se retire pas, ne change pas de nature, et rien ne s'insère avant elle. La règle de qualification qui sort d'un tour de poules clos, ou qui mène à une phase commencée, ne change plus : les éliminés d'un tour clos sont fixés dès la clôture, et le classement final relit la formule, la coupe doit rester celle du tirage. Un tableau arrêté clos n'est pas concerné. Le mode d'un tableau tiré (petite finale, « toutes les places » et ses places tirées, placement, consolante) ne change plus. Les entrées directes et l'effectif cible d'une phase commencée non plus.</td>
 <td>« phase déjà commencée (tableau) : elle ne se retire pas »</td>
 </tr>
 </tbody>
@@ -3417,6 +3439,17 @@
 <li>Une fois le tableau tiré, la borne ne change plus (S6).</li>
 <li>L'export XML écrit une <code>SuiteDeTableaux</code> par tableau.</li>
 <li>Dans un match de tableau, le tireur qui perd sur abandon, forfait ou exclusion porte <code>Statut="A"</code>, <code>"F"</code> ou <code>"E"</code> (comme en poules), son adversaire <code>V</code> ; sinon <code>V</code> / <code>D</code> selon le score. <code>ScoreMax</code> du tableau et <code>Date</code> / <code>Heure</code> des matchs viennent de l'épreuve : score cible enregistré du match (sinon celui de la phase en cours), heure de début enregistrée à l'ouverture sur la piste. L'export en fichier depuis l'écran des résultats écrit <code>ScoreMax</code> mais pas <code>Date</code> / <code>Heure</code> (heures absentes de l'état de l'écran).</li>
+</ul>
+<h2 id="consolante">Consolante<a class="headerlink" href="#consolante" title="Permanent link">&para;</a></h2>
+<p>Décision : <a href="../../developpeurs/adr/0078-consolante/">ADR-0078</a>. Usage dans le guide : <a href="../../guides/formules/#consolante">Consolante</a>.</p>
+<ul>
+<li>Réglage <code>plate: { entrants: 'pool' | 'firstRound' | 'both', thirdPlace }</code> de la phase tableau (<code>TableauPhase.plate</code>). Contrôles (<code>invalid_plate</code>, refus <code>invalid_settings</code>) : <code>pool</code> et <code>both</code> exigent un tour de poules juste avant le tableau (ou le début d'une branche) ; <code>firstRound</code> et <code>both</code> refusés avec <code>allPlaces</code> ; refusée sur un tableau arrêté et sur celui qui le suit. En équipes : <code>team_brick_unsupported</code>. Verrou S6 une fois le tableau tiré.</li>
+<li>Construction pure (<code>shared/domain/tableau/plate.ts</code>) : entrants dans l'ordre du classement officiel (perdants du premier tour par rang d'entrée, puis éliminés des poules), taille à la puissance de 2 supérieure, placement strict (<code>generateBracketMatches</code>), matchs <code>plate-&lt;tour&gt;-&lt;position&gt;</code>, préfixés par le groupe d'un tableau séparé.</li>
+<li>Créée par le moteur seul (<code>settleBracket</code>, <code>syncPlate</code>) dès que ses entrants sont connus : au tirage pour <code>pool</code>, à la fin du premier tour sinon. Champ <code>plate</code> de l'état de session (ou du tableau du groupe), dérivé, rejoué par <code>rebuildCompetitionState</code> : absente du cache alors que ses entrants sont connus, elle est signalée (écart <code>plate</code>, <code>dryRun</code> compris) puis recréée, ses scores reportés d'après le journal. Aucun événement nouveau : <code>recordScore</code>, <code>clearScore</code>, <code>withdrawFencer</code>, <code>assignMatches</code>, <code>assignReferee</code> (tablette, MCP) la traitent comme un tableau de classement.</li>
+<li>Entrants figés au premier match joué (<code>plateStarted</code> : score, abandon, forfait ; exemptions exclues). Avant, <code>syncPlate</code> reconstruit la consolante si ses entrants changent, ou la retire s'ils ne sont plus connus. Ensuite, la correction d'un match du premier tour du tableau principal est refusée (<code>next_match_played</code>, <code>assertPlateEntrantsOpen</code>) : effacer d'abord les scores de la consolante.</li>
+<li>La phase tableau n'est terminée (classement final, phase Résultats) que lorsque la consolante l'est (<code>plateDone</code> au moteur, <code>plateSettled</code> à l'écran).</li>
+<li>Simulation de la formule (<code>simulationFormulaOf</code>, <code>plateMatchCount</code>) : ses matchs s'ajoutent au décompte et à la durée estimée du tableau (perdants du premier tour effectif, éliminés du tour de poules juste avant). Les statistiques des arbitres comptent ses matchs.</li>
+<li><code>getCompetitionState</code> sert <code>plate</code> et <code>plateRanking</code> (classement à part, <code>calculateFinalResults</code>) ; le classement final, le <code>.fff</code>, le XML et la publication ne la lisent pas.</li>
 </ul>
 <h2 id="entrées-directes-et-effectif-cible">Entrées directes et effectif cible<a class="headerlink" href="#entrées-directes-et-effectif-cible" title="Permanent link">&para;</a></h2>
 <p>Décision : <a href="../../developpeurs/adr/0048-entrees-directes-tableau-preliminaire/">ADR-0048</a>. Usage dans le guide : <a href="../../guides/formules/#entrées-directes-et-effectif-cible">Entrées directes et effectif cible</a>.</p>

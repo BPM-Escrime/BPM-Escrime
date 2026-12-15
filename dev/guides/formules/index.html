@@ -1240,6 +1240,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Tableau complet">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#consolante" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Consolante
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -3702,6 +3719,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Tableau complet">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#consolante" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Consolante
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -4376,6 +4410,43 @@
 <p>Le placement vaut aussi pour une branche de scission et pour un tableau d'équipes. Une fois le tableau tiré, il ne change plus, ses bornes non plus. Les bornes ne se règlent qu'avec le tirage par paires. Sans formule enregistrée : strict. Détail technique : <a href="../../reference/formules/#tirage-du-tableau">Formules de compétition : référence technique</a>.</p>
 <p>Réglage avancé : <strong>tous les classements</strong> (les perdants de chaque tour forment un tableau de classement). Cette case reste visible hors mode expert, en individuel comme en équipes. Dessous, la liste <strong>Places tirées jusqu'à</strong> (« toutes » par défaut, sinon 4, 8, 16, 32, 64, 128 ou 256) borne les places tirées : un tableau de classement n'est créé que si sa première place ne dépasse pas la borne ; les places au-delà se classent par tour atteint, puis par rang d'entrée, avec des rangs distincts, en individuel comme en équipes (FIE o.98.3). La taille du tableau, les barrages (individuel) et les exempts (équipes) ne changent pas. Une fois le tableau tiré, la borne ne change plus. Voir <a href="../../reference/formules/#toutes-les-places-et-export-xml">Formules de compétition : référence technique</a>.</p>
 <p>Pour poursuivre l'épreuve après un tableau, il faut l'<a href="#tableau-arrêté-à-n">arrêter à N</a>. Un tableau complet termine la formule.</p>
+<h4 id="consolante">Consolante<a class="headerlink" href="#consolante" title="Permanent link">&para;</a></h4>
+<p>Réglage avancé de la phase tableau, liste <strong>Consolante</strong> : un second tableau pour les éliminés, avec son propre podium. Pratique d'animation (jeunes, club) : aucun règlement FIE ni FFE ne la prévoit.</p>
+<table>
+<thead>
+<tr>
+<th>Entrants</th>
+<th>Qui joue</th>
+<th>Création</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Éliminés des poules</strong></td>
+<td>les tireurs non qualifiés au tour de poules juste avant</td>
+<td>au tirage du tableau</td>
+</tr>
+<tr>
+<td><strong>Perdants du premier tour du tableau</strong></td>
+<td>les perdants du premier tour joué (exempts exclus)</td>
+<td>à la fin du premier tour</td>
+</tr>
+<tr>
+<td><strong>Éliminés des poules et perdants du premier tour</strong></td>
+<td>les deux : perdants du premier tour d'abord, puis éliminés</td>
+<td>à la fin du premier tour</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Placement strict au classement officiel, exempts aux premiers rangs, sans tirage. Case <strong>Petite finale de la consolante</strong> pour la 3e place.</li>
+<li>Ses matchs suivent les touches et la durée du tableau. Ils vont aux pistes, aux arbitres et aux tablettes comme ceux du tableau.</li>
+<li>L'écran du tableau l'affiche sous le tableau principal ; l'arbre imprimé la reprend. La phase Résultats attend la fin de la consolante.</li>
+<li>Corriger le premier tour du tableau : possible tant qu'aucun match de la consolante n'est joué (elle se reconstruit). Ensuite, effacer d'abord les scores de la consolante.</li>
+<li><strong>Le classement officiel ne change pas</strong> : classement final, PDF du classement, <code>.fff</code>, XML et publication l'ignorent. Son classement s'affiche sous le classement officiel, avec son PDF.</li>
+<li>Refusée : en équipes, sur un tableau arrêté ou celui qui le suit, perdants du premier tour avec <strong>tous les classements</strong>, éliminés des poules sans tour de poules juste avant. Une fois le tableau tiré, le réglage ne change plus.</li>
+</ul>
+<p>Détail technique : <a href="../../reference/formules/#consolante">Formules de compétition : référence technique</a>.</p>
 <h3 id="tableau-arrêté-à-n">Tableau arrêté à N<a class="headerlink" href="#tableau-arrêté-à-n" title="Permanent link">&para;</a></h3>
 <p>Mode expert. Le tableau s'arrête quand il reste <strong>N tireurs</strong> (2, 4, 8, 16, 32, 64 ou 128). Les tireurs restants passent à la phase suivante : un <strong>tour de poules</strong>, une <a href="#scission-en-compétitions-filles">scission</a>, ou un <strong>tableau</strong> (tableau préliminaire). Il faut au moins un tour de poules avant ce tableau. Dans la frise, le tableau qui suit s'appelle « Tableau 2 ».</p>
 <p>Pendant l'épreuve :</p>
