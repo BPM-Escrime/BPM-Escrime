@@ -31,6 +31,7 @@ import { PrivacyRepo } from './repos/privacyRepo';
 import { SettingsRepo } from './repos/settingsRepo';
 import { EventLogRepo } from './repos/eventLogRepo';
 import { StripPlanRepo } from './repos/stripPlanRepo';
+import { RefereeAssignmentRepo } from './repos/refereeAssignmentRepo';
 import type { SqlExecutor } from './repos/sqlExecutor';
 import { ALL_MIGRATIONS } from './migrations/migrations';
 
@@ -90,6 +91,8 @@ export class DatabaseManager {
   public readonly eventLog = new EventLogRepo(this.sql);
   /** Plan des pistes par épreuve (docs/adr/0015) */
   public readonly stripPlans = new StripPlanRepo(this.sql);
+  /** Arbitres d'une rencontre avec leur rôle (docs/adr/0083), source unique */
+  public readonly refereeAssignments = new RefereeAssignmentRepo(this.sql);
 
   constructor(dbPath?: string) {
     this.dbPath = dbPath || path.join(process.cwd(), 'bellepoule.db');
@@ -680,18 +683,6 @@ export class DatabaseManager {
     ...args: Parameters<PoolRepo['updatePool']>
   ): ReturnType<PoolRepo['updatePool']> {
     return this.pools.updatePool(...args);
-  }
-
-  public updatePoolReferee(
-    ...args: Parameters<PoolRepo['updatePoolReferee']>
-  ): ReturnType<PoolRepo['updatePoolReferee']> {
-    return this.pools.updatePoolReferee(...args);
-  }
-
-  public updatePoolReferees(
-    ...args: Parameters<PoolRepo['updatePoolReferees']>
-  ): ReturnType<PoolRepo['updatePoolReferees']> {
-    return this.pools.updatePoolReferees(...args);
   }
 
   public clearPoolsForPhase(

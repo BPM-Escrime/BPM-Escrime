@@ -319,6 +319,30 @@ export interface Referee extends BaseEntity {
   restPeriodMinutes?: number; // Temps de repos minimum entre matchs
 }
 
+/**
+ * Rôle d'un arbitre sur une rencontre (docs/adr/0083), codes du schéma FIE : principal,
+ * assistant (deuxième arbitre), vidéo
+ */
+export type RefereeRole = 'P' | 'A' | 'V';
+
+/** Affectation d'un arbitre sur une rencontre, telle que la table referee_assignments la range */
+export interface RefereeAssignment {
+  refereeId: string;
+  role: RefereeRole;
+  /** Rang de la piste dans une poule dédoublée (0 à N − 1, docs/adr/0074 §5) ; 0 sinon */
+  strip: number;
+  /** Ordre des assistants ; 0 sinon */
+  position: number;
+}
+
+/** Arbitre d'une rencontre avec son rôle, en lecture (docs/adr/0083 §5) */
+export interface RefereeRoleEntry {
+  referee: { id: string; firstName: string; lastName: string };
+  role: RefereeRole;
+  /** Rang de la piste dans une poule dédoublée ; 0 sinon */
+  strip: number;
+}
+
 // ============================================================================
 // Score
 // ============================================================================
@@ -345,7 +369,12 @@ export interface Match extends BaseEntity {
   scoreB: Score | null; // Score du tireur B
   maxScore: number; // Score maximum (5 en poule, 10/15 en tableau)
   status: MatchStatus;
-  referee?: Referee; // Arbitre assigné
+  referee?: Referee; // Arbitre assigné (principal)
+  /**
+   * Arbitres avec leur rôle (docs/adr/0083), en lecture : affectation propre au match, sinon
+   * ceux de sa poule (poule dédoublée : le principal de sa piste)
+   */
+  refereeRoles?: RefereeRoleEntry[];
   strip?: number; // Piste
   startTime?: Date; // Heure de début prévue
   endTime?: Date; // Heure de fin
@@ -374,7 +403,9 @@ export interface Pool extends BaseEntity {
   phaseId: string; // ID de la phase de poules
   fencers: Fencer[]; // Tireurs dans la poule
   matches: Match[]; // Matchs de la poule
-  referees: Referee[]; // Arbitres assignés
+  referees: Referee[]; // Arbitres assignés, principal(aux) en tête
+  /** Arbitres avec leur rôle (docs/adr/0083), en lecture ; `referees` reste pour la compatibilité */
+  refereeRoles?: RefereeRoleEntry[];
   strip?: number; // Piste assignée (poule dédoublée : la première de `strips`)
   /** Poule dédoublée (docs/adr/0074) : pistes de la poule dans l'ordre des séries (2 au moins) */
   strips?: number[];

@@ -17,7 +17,6 @@ import {
   splitRefereeName,
 } from '../../shared/utils/eventDay';
 import type { SqlExecutor } from './sqlExecutor';
-import { parsePoolRefereeIds } from './rowMappers';
 
 interface DayRow {
   id: string;
@@ -55,8 +54,6 @@ interface PoolOccupationRow {
   id: string;
   number: number;
   strip: number | null;
-  referee_id: string | null;
-  referee_ids: string | null;
   competition_id: string;
   title: string;
 }
@@ -464,7 +461,7 @@ export class EventDayRepo {
     const links = this.getLinks({ dayId });
     const out: DayRefereeAssignment[] = [];
     const pools = this.sql.queryAll<PoolOccupationRow>(
-      `SELECT p.id, p.number, p.strip, p.referee_id, p.referee_ids, c.id AS competition_id, c.title
+      `SELECT p.id, p.number, p.strip, c.id AS competition_id, c.title
        FROM pools p
        JOIN phases ph ON ph.id = p.phase_id
        JOIN competitions c ON c.id = ph.competition_id
@@ -485,8 +482,17 @@ export class EventDayRepo {
       [dayId]
     ))
       seriesStrip.set(`${row.pool_id}:${row.referee_id}`, row.strip);
+    // Arbitres de la poule, tous rôles (docs/adr/0083 : un arbitre posé occupe le créneau)
+    const poolReferees = (poolId: string) =>
+      this.sql
+        .queryAll<{ referee_id: string }>(
+          `SELECT referee_id FROM referee_assignments WHERE target_kind = 'pool' AND target_id = ?
+           ORDER BY CASE role WHEN 'P' THEN 0 WHEN 'A' THEN 1 ELSE 2 END, strip, position`,
+          [poolId]
+        )
+        .map(r => r.referee_id);
     for (const p of pools) {
-      for (const refereeId of parsePoolRefereeIds(p)) {
+      for (const refereeId of poolReferees(p.id)) {
         const dayRefereeId = links[refereeId];
         if (!dayRefereeId) continue;
         out.push({
@@ -500,14 +506,21 @@ export class EventDayRepo {
         });
       }
     }
+    // Principal (matches.referee_id), puis assistants et vidéo (docs/adr/0083)
+    const inProgress = `FROM matches m
+       JOIN fencers f ON f.id = m.fencer_a_id
+       JOIN competitions c ON c.id = f.competition_id`;
     const matches = this.sql.queryAll<MatchOccupationRow>(
       `SELECT m.number, m.strip, m.referee_id, c.id AS competition_id, c.title
-       FROM matches m
-       JOIN fencers f ON f.id = m.fencer_a_id
-       JOIN competitions c ON c.id = f.competition_id
+       ${inProgress}
        WHERE c.event_day_id = ? AND m.pool_id IS NULL AND m.status = 'in_progress'
-         AND m.referee_id IS NOT NULL`,
-      [dayId]
+         AND m.referee_id IS NOT NULL
+       UNION ALL
+       SELECT m.number, m.strip, a.referee_id, c.id, c.title
+       ${inProgress}
+       JOIN referee_assignments a ON a.target_kind = 'match' AND a.target_id = m.id AND a.role <> 'P'
+       WHERE c.event_day_id = ? AND m.pool_id IS NULL AND m.status = 'in_progress'`,
+      [dayId, dayId]
     );
     for (const m of matches) {
       const dayRefereeId = links[m.referee_id];

@@ -2,10 +2,11 @@ import { v4 as uuidv4 } from 'uuid';
 import { Fencer, Pool, PoolSnapshot, Referee } from '../../shared/types';
 import type { SqlExecutor } from './sqlExecutor';
 import type { DatabaseManager } from '../index';
-import { parseFencerRow, parsePoolRefereeIds, type SqlRow } from './rowMappers';
+import { parseFencerRow, type SqlRow } from './rowMappers';
+import { principalIds } from '../../shared/domain/referees/refereeRoles';
 import { logger, LogCategory } from '../../shared/services/logger';
 
-/** Poules : composition, arbitres, instantanés (#1242) */
+/** Poules : composition, instantanés (#1242) ; arbitres : refereeAssignmentRepo (docs/adr/0083) */
 export class PoolRepo {
   constructor(
     private readonly sql: SqlExecutor,
@@ -87,22 +88,6 @@ export class PoolRepo {
         });
       }
     }
-  }
-
-  public updatePoolReferee(poolId: string, refereeId: string | null): void {
-    this.updatePoolReferees(poolId, refereeId ? [refereeId] : []);
-  }
-
-  // Arbitres multiples (mode expert) : le premier est l'arbitre principal
-  public updatePoolReferees(poolId: string, refereeIds: string[]): void {
-    if (!this.sql.db) throw new Error('Database not open');
-    const ids = Array.from(new Set(refereeIds.filter(Boolean)));
-    this.sql.run('UPDATE pools SET referee_id = ?, referee_ids = ?, updated_at = ? WHERE id = ?', [
-      ids[0] ?? null,
-      ids.length > 0 ? JSON.stringify(ids) : null,
-      new Date().toISOString(),
-      poolId,
-    ]);
   }
 
   // ─── Pool CRUD ──────────────────────────────────────────────────────────────
@@ -205,14 +190,19 @@ export class PoolRepo {
     if (!this.sql.db) throw new Error('Database not open');
     return this.sql
       .queryAll<SqlRow>(
-        'SELECT id, phase_id, number, is_complete, has_error, referee_id, referee_ids, created_at, updated_at FROM pools WHERE phase_id = ? ORDER BY number',
+        'SELECT id, phase_id, number, is_complete, has_error, created_at, updated_at FROM pools WHERE phase_id = ? ORDER BY number',
         [phaseId]
       )
       .map(row => {
         const poolId = row.id as string;
         const fencers = this.getPoolFencers(poolId);
         const matches = this.dm.getMatchesByPool(poolId);
-        const referees: Referee[] = parsePoolRefereeIds(row)
+        // Arbitres de la poule (docs/adr/0083) : principaux par piste, puis assistants
+        const roles = this.dm.refereeAssignments.listForTarget('pool', poolId);
+        const referees: Referee[] = [
+          ...principalIds(roles),
+          ...roles.filter(a => a.role === 'A').map(a => a.refereeId),
+        ]
           .map(id => this.dm.getReferee(id))
           .filter((r): r is Referee => !!r);
         return {

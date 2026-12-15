@@ -60,6 +60,9 @@ import {
   NeutralityCriterion,
   PoolCompositionItem,
   PoolRefereeConflict,
+  PoolRefereeRoleInput,
+  RefereeRoleInput,
+  RefereeRoleSchema,
   StripNumber,
   poolStrips,
 } from './poolCompositionSchema';
@@ -538,7 +541,8 @@ export const contract = {
 
   assignMatches: command({
     description:
-      'Arbitres et pistes : d’une poule (« pools » : piste, arbitres principal en tête, l’arbitre principal passant sur les matchs de la poule ; poule dédoublée : « strips », même nombre de pistes, et un arbitre par piste, chacun sur les matchs de sa piste) ou d’un match (« matches » : arbitre principal ; piste pour un match de tableau). Seuls les champs fournis changent.',
+      'Arbitres et pistes : d’une poule (« pools » : piste, arbitres principal en tête, l’arbitre principal passant sur les matchs de la poule ; poule dédoublée : « strips », même nombre de pistes, et un arbitre par piste, chacun sur les matchs de sa piste) ou d’un match (« matches » : arbitre principal ; piste pour un match de tableau). Seuls les champs fournis changent. ' +
+      'Rôles (docs/adr/0083) : « referees » donne la liste complète de la rencontre avec le rôle de chacun (P principal, A assistant, V vidéo ; poule : P et A ; poule dédoublée : un P par piste, « strip » = rang de la piste ; match de poule : P et A ; match de tableau : P, A, V) et remplace la précédente. « refereeIds » (poule : premier P, suivants A) et « refereeId » (match : principal, les autres restent) restent acceptés. Un match de poule sans arbitre propre reprend ceux de sa poule ; « refereeId: null » l’y ramène. Un arbitre a un seul rôle par rencontre, un seul P par piste, un seul V : sinon referee_already_assigned.',
     input: z.object({
       competitionId: CompetitionId,
       pools: z
@@ -548,6 +552,11 @@ export const contract = {
             strip: z.number().int().min(1).max(999).nullable().optional(),
             strips: poolStrips('Poule dédoublée : ses nouvelles pistes, même nombre (ADR-0074)'),
             refereeIds: z.array(Id).max(10).optional(),
+            referees: z
+              .array(PoolRefereeRoleInput)
+              .max(10)
+              .optional()
+              .describe('Arbitres de la poule avec leur rôle : liste complète (docs/adr/0083)'),
           })
         )
         .max(200)
@@ -558,6 +567,11 @@ export const contract = {
             matchId: Id,
             strip: z.number().int().min(1).max(999).nullable().optional(),
             refereeId: Id.nullable().optional(),
+            referees: z
+              .array(RefereeRoleInput)
+              .max(10)
+              .optional()
+              .describe('Arbitres du match avec leur rôle : liste complète (docs/adr/0083)'),
           })
         )
         .max(2000)
@@ -1106,7 +1120,8 @@ export const contract = {
 
   assignReferee: command({
     description:
-      'Arbitre choisi à la main (docs/adr/0014), pour une poule (« poolNumber » : il remplace l’arbitre principal et passe sur les matchs de la poule) ou pour un match (« matchId » : poule, tableau ou consolante, ce match seulement). Un arbitre non neutre est accepté et signalé (« conflicts »). « refereeId: null » retire l’arbitre.',
+      'Arbitre choisi à la main (docs/adr/0014), pour une poule (« poolNumber » : il remplace l’arbitre principal et passe sur les matchs de la poule) ou pour un match (« matchId » : poule, tableau ou consolante, ce match seulement). Un arbitre non neutre est accepté et signalé (« conflicts »). « refereeId: null » retire l’arbitre. ' +
+      '« role » (docs/adr/0083) : P par défaut (remplace le principal) ; A ou V ajoute l’arbitre dans ce rôle ou l’y déplace (A avec null : retire les assistants, V avec null : l’arbitre vidéo). Poule : jamais V ; poule dédoublée : principal seulement, « strip » désigne la piste. Match de poule sans arbitre propre : il reprend ceux de sa poule (null l’y ramène). Rôle déjà pris (second V, arbitre déjà principal d’une autre piste) : referee_already_assigned.',
     input: z
       .object({
         competitionId: CompetitionId,
@@ -1114,6 +1129,9 @@ export const contract = {
         strip: StripNumber.optional().describe('Poule dédoublée : piste de l’arbitre (ADR-0074)'),
         matchId: Id.optional().describe('Match de poule ou de tableau (list_matches)'),
         refereeId: Id.nullable().describe('Identifiant de l’arbitre (list_referees), ou null'),
+        role: RefereeRoleSchema.optional().describe(
+          'Rôle de l’arbitre : P principal (défaut), A assistant, V vidéo (docs/adr/0083)'
+        ),
         dryRun: DryRun,
         expectedRevision: ExpectedRevision,
         commandId: CommandId,
@@ -1126,6 +1144,7 @@ export const contract = {
       poolNumber: z.number().nullable(),
       matchId: z.string().nullable(),
       referee: z.string().nullable(),
+      role: RefereeRoleSchema,
       conflicts: z.array(NeutralityCriterion),
       warnings: z.array(z.string()),
       revision: Revision,
@@ -1214,7 +1233,7 @@ export const contract = {
 
   listRefereeMatches: query({
     description:
-      'Matchs de poule d’une épreuve avec leur arbitre : historique des arbitrages (numéro, poule, tireurs, score, statut).',
+      'Matchs de poule d’une épreuve avec leur arbitre : historique des arbitrages (numéro, poule, tireurs, score, statut). « referees » : arbitres du match avec leur rôle (P, A, V ; match de poule sans arbitre propre : ceux de sa poule), docs/adr/0083.',
     input: z.object({ competitionId: CompetitionId }),
     output: z.array(
       z.object({
@@ -1228,6 +1247,9 @@ export const contract = {
         status: z.string(),
         refereeId: z.string().nullable(),
         refereeName: z.string().nullable(),
+        referees: z.array(
+          z.object({ refereeId: z.string(), refereeName: z.string(), role: RefereeRoleSchema })
+        ),
       })
     ),
     permissions: ['competition:read'],
@@ -1360,7 +1382,8 @@ export const contract = {
   getCompetitionState: query({
     description:
       'État de l’épreuve tenu par le moteur (docs/adr/0017) : poules, tours, tableau, tableaux de classement, classements, phase. ' +
-      '« revision » : révision du journal, à comparer au signal journal:appended pour savoir s’il faut relire. « preparedPools » : poules écrites en base par une version précédente (lecture seule), pour le tour 1 seulement ; vide si l’état a des poules ou un tour clos.',
+      '« revision » : révision du journal, à comparer au signal journal:appended pour savoir s’il faut relire. « preparedPools » : poules écrites en base par une version précédente (lecture seule), pour le tour 1 seulement ; vide si l’état a des poules ou un tour clos. ' +
+      'Arbitres (docs/adr/0083) : chaque poule, match de poule et match de tableau porte « refereeRoles » ([{ referee, role, strip }], rôle P, A ou V ; match de poule sans arbitre propre : ceux de sa poule) ; « referee » (principal) et « referees » (principaux, puis assistants) restent.',
     input: z.object({ competitionId: CompetitionId }),
     output: z.object({
       revision: z.number().int(),

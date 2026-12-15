@@ -16,6 +16,7 @@ import { readSession } from './sessionView';
 import { tableauSlots } from './groupTableaux';
 import { sessionLaterIds } from './directEntries';
 import { sessionPoolHistory, sessionPools } from './sport';
+import { poolsWithRoles, readRoleBook, refereeIndex, tableauWithRoles } from './refereeAssignments';
 
 /**
  * Données de résultats d'une épreuve (export). Tableaux séparés (docs/adr/0024) : matchs de
@@ -40,17 +41,24 @@ export function resultsData(ctx: CommandContext, competitionId: string) {
     s => s.finalResults as unknown as Array<{ rank: number; fencer: Fencer; eliminatedAt: string }>
   );
   const live = new Map(fencers.map(f => [f.id, f]));
+  // Arbitres avec leur rôle enregistré (docs/adr/0083 §8) : XML, publication
+  const book = readRoleBook(ctx, competitionId);
+  const refs = refereeIndex(ctx, competitionId);
+  const tableau = (ms: (typeof slots)[number]['matches']) =>
+    tableauWithRoles(book, refs, competitionId, ms);
   return {
     competition: { ...comp, fencers, referees: ctx.db.getRefereesByCompetition(competitionId) },
-    pools: sessionPools(session),
+    pools: poolsWithRoles(book, refs, sessionPools(session)),
     // Tours de poules clos avant le tour courant, le plus ancien en premier (XML, #1957)
-    poolHistory: sessionPoolHistory(session),
+    poolHistory: sessionPoolHistory(session).map(round => poolsWithRoles(book, refs, round)),
     // Entrants des tableaux arrêtés clos : qualifiés du tour qui les précède (XML, #1957)
     stageEntrantIds: tableauStageEntrantIds(tableauStagesOf(session.stageHistory)),
     overallRanking: origin.ranking,
-    tableauMatches: slots.flatMap(s => s.matches),
+    tableauMatches: slots.flatMap(s => tableau(s.matches)),
     // Tableaux de classement (« toutes les places ») : suites du XML (docs/adr/0046)
-    consolationBrackets: slots.flatMap(s => s.brackets),
+    consolationBrackets: slots.flatMap(s =>
+      s.brackets.map(b => ({ ...b, matches: tableau(b.matches) }))
+    ),
     finalResults,
     // Classement final complet, règle unique avec l'écran (docs/adr/0043, F4d) : le tableau, puis
     // les non-qualifiés dans l'ordre des poules ; un exclu au bas sans rang, les autres renumérotés

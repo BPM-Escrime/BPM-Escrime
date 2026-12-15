@@ -4,7 +4,9 @@
   2026-12-01 (arbitre occupé ailleurs dans la journée, PR #2506, validé par le mainteneur) ;
   amendée le 2026-12-11 (brouillon gardé par le poste, `preparation` dans `PoolsGenerated`,
   ADR-0066, PR #2680, validé par le mainteneur) ; amendée le 2026-12-12 (poule dédoublée : un
-  arbitre par piste, [ADR-0074](0074-poule-dedoublee.md) §5, validé par le mainteneur, #2714)
+  arbitre par piste, [ADR-0074](0074-poule-dedoublee.md) §5, validé par le mainteneur, #2714) ;
+  amendée le 2026-12-15 (arbitres de la composition avec leur rôle, table `referee_assignments`,
+  [ADR-0083](0083-arbitres-multiples-roles.md), validé par le mainteneur le 2026-12-15)
 - **Date** : 2026-12-01
 - **Tickets** : #2487, #2471, #1958, #1714
 
@@ -27,11 +29,17 @@
 ## Décision
 
 - **La composition porte l'arbitre.** Chaque poule de `composition` (`generatePools`) gagne
-  `refereeIds` (facultatif) : l'arbitre principal d'abord, puis les suivants, au plus
-  `maxRefereesPerPool` (1 par défaut). Poule dédoublée : un arbitre par piste, dans l'ordre des
-  pistes, au plus le nombre de pistes de la poule, chacun propagé aux matchs de sa série
-  ([ADR-0074](0074-poule-dedoublee.md) §5). _(Amendé le 2026-12-12 : remplace « l'arbitre
-  principal d'abord, puis les suivants, au plus `maxRefereesPerPool` (1 par défaut). ».)_
+  `referees` (facultatif) : `[{ refereeId, role, strip? }]`, rôle `P` ou `A`
+  ([ADR-0083](0083-arbitres-multiples-roles.md) §1, §5), ou `refereeIds` en compatibilité
+  (l'arbitre principal d'abord, puis les suivants en `A`), jamais les deux ; au plus
+  `maxRefereesPerPool` (1 par défaut). Poule dédoublée : un principal par piste (`strip` = rang
+  de la piste), dans l'ordre des pistes, au plus le nombre de pistes de la poule, chacun propagé
+  aux matchs de sa série ([ADR-0074](0074-poule-dedoublee.md) §5). Un arbitre deux fois sur la
+  poule : `referee_already_assigned`. _(Amendé le 2026-12-12 : remplace « l'arbitre principal
+  d'abord, puis les suivants, au plus `maxRefereesPerPool` (1 par défaut). ».)_ _(Amendé le
+  2026-12-15 : remplace « `refereeIds` (facultatif) : l'arbitre principal d'abord, puis les
+  suivants, au plus `maxRefereesPerPool` (1 par défaut). Poule dédoublée : un arbitre par
+  piste ».)_
   - On écrit ces arbitres **dans la transaction** des poules (`runCommand`, ADR-0005, 0006,
     0018). La poule et ses matchs reçoivent l'arbitre comme par `assignReferee` (`poolNumber`) :
     même fonction d'écriture, même propagation aux matchs.
@@ -71,12 +79,15 @@
   ([ADR-0066](0066-preparation-poules-figee-au-lancement.md)). _(Amendé le 2026-12-11 : remplace
   « **Journal inchangé.** `PoolsGenerated` garde son format : les arbitres restent hors du
   journal, comme ceux d'`assignReferee`, jusqu'à `RefereeAssigned`. ».)_
-- **Pas de migration.** Les arbitres s'écrivent dans les colonnes existantes des poules et des
-  matchs ([ADR-0011](0011-migrations-schema-3-0.md)).
+- **Table des rôles.** Les arbitres s'écrivent dans la table `referee_assignments` (migration
+  61, [ADR-0083](0083-arbitres-multiples-roles.md) §2, [ADR-0011](0011-migrations-schema-3-0.md)),
+  le principal restant dans les colonnes `referee_id` des poules et des matchs, dans la même
+  transaction. _(Amendé le 2026-12-15 : remplace « **Pas de migration.** Les arbitres s'écrivent
+  dans les colonnes existantes des poules et des matchs (ADR-0011). ».)_
 
 ## Conséquences
 
-- Contrat : `generatePools.composition[].refereeIds`, `generatePools` → `refereeConflicts`,
+- Contrat : `generatePools.composition[].refereeIds` (et `referees`, ADR-0083), `generatePools` → `refereeConflicts`,
   `assignReferees.composition` (aperçu seulement). Outils MCP régénérés (`npm run docs:mcp`).
 - Tests à écrire : écriture des arbitres au lancement (poule et matchs), conflit signalé sans
   refus, `referee_not_found`, plafond `maxRefereesPerPool`, relance qui conserve les arbitres,

@@ -286,9 +286,18 @@ d('generatePools : arbitres de la composition (docs/adr/0053)', () => {
       composition: composition(comp.id, { 1: [a.id, b.id] }),
       replace: true,
     });
+    // État de session : le principal seul ; rôles lus dans la table (docs/adr/0083)
     const p1 = sessionPools(comp.id)[0];
-    expect(p1.referees?.map(x => x.id)).toEqual([a.id, b.id]);
+    expect(p1.referees?.map(x => x.id)).toEqual([a.id]);
     expect(p1.matches.every(m => m.referee?.id === a.id)).toBe(true);
+    const { state } = (await invoke(ctx, 'getCompetitionState', { competitionId: comp.id })) as {
+      state: { pools: Array<{ referees: { id: string }[]; refereeRoles: unknown[] }> };
+    };
+    expect(state.pools[0].referees.map(x => x.id)).toEqual([a.id, b.id]);
+    expect(state.pools[0].refereeRoles).toEqual([
+      expect.objectContaining({ referee: expect.objectContaining({ id: a.id }), role: 'P' }),
+      expect.objectContaining({ referee: expect.objectContaining({ id: b.id }), role: 'A' }),
+    ]);
   });
 });
 

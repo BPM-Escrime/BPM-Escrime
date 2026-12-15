@@ -5,7 +5,7 @@
  * pure en fait des poules complètes, identifiants conservés, après contrôle.
  * Licensed under GPL-3.0
  */
-import { MatchStatus, type Fencer, type Match, type Pool } from '../../types';
+import { MatchStatus, type Fencer, type Match, type Pool, type RefereeRole } from '../../types';
 import { validStripCount, withPoolStrips } from './splitPool';
 
 export interface PoolCompositionInput {
@@ -19,6 +19,11 @@ export interface PoolCompositionInput {
   matches: Array<{ matchId: string; fencerAId: string; fencerBId: string }>;
   /** Arbitres prévus à la préparation, principal d'abord (docs/adr/0053) : écrits par le moteur */
   refereeIds?: string[];
+  /**
+   * Arbitres prévus avec leur rôle (docs/adr/0083 §5, amendement de l'ADR-0053) ; `strip` : rang
+   * de la piste d'une poule dédoublée. Exclut `refereeIds`.
+   */
+  referees?: Array<{ refereeId: string; role: RefereeRole; strip?: number }>;
 }
 
 export type CompositionError =

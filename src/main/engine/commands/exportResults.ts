@@ -46,7 +46,7 @@ import { poolRankingOrigin } from '../../../shared/domain/ranking/rankingOrigin'
 import { epreuveTagOf } from '../../../shared/utils/epreuveTag';
 import { countPdfPages } from '../../pdfPages';
 import { CommandError, type CommandContext } from './context';
-import { effectiveSettings, isLaser, resultsData, sessionPoolHistory, sessionPools } from './sport';
+import { effectiveSettings, isLaser, resultsData, sessionPools } from './sport';
 import { rankingOrigin } from '../../../shared/domain/ranking/rankingOrigin';
 import {
   entryOf,
@@ -225,6 +225,8 @@ export function resultsXml(
       arena: m.arena ?? null,
       referee: m.referee ? { id: m.referee.id } : null,
       referees: m.referees?.map(r => ({ id: r.id })),
+      // Rôles enregistrés (docs/adr/0083 §8)
+      ...(m.refereeRoles ? { refereeRoles: m.refereeRoles } : {}),
       ...(maxScore > 0 ? { maxScore } : {}),
       ...(row?.startTime ? { startTime: row.startTime } : {}),
     };
@@ -344,10 +346,11 @@ async function competitionBookPdf(
   const render = options.renderPdf;
   if (!render) throw new CommandError('pdf_unavailable', 'Rendu PDF indisponible');
   const session = readSession(ctx, competition.id);
-  const history = sessionPoolHistory(session).filter(r => Array.isArray(r) && r.length > 0);
+  // Poules lues avec leurs arbitres (table, docs/adr/0083)
+  const history = data.poolHistory.filter(r => Array.isArray(r) && r.length > 0);
   const closedIds = new Set(history.flat().map(p => p.id));
   // Tour courant : ses poules, sauf celles déjà rangées dans l'historique (dernier tour clos)
-  const current = sessionPools(session).filter(p => !closedIds.has(p.id));
+  const current = data.pools.filter(p => !closedIds.has(p.id));
   const poolRounds: Pool[][] = current.length > 0 ? [...history, current] : history;
   const appelHistory = Array.isArray(session.appelHistory)
     ? (session.appelHistory as Fencer[][])

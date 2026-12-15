@@ -9,6 +9,7 @@ import { calculatePoolRanking } from '../../../shared/domain/pools/poolRanking';
 import type { CommandContext } from './context';
 import { getCompetitionOrThrow, phaseName } from './competitions';
 import { tableauSlots } from './groupTableaux';
+import { poolsWithRoles, readRoleBook, refereeIndex } from './refereeAssignments';
 
 /** Tireur réduit à l'identité utile à un agent */
 export interface FencerRef {
@@ -106,9 +107,12 @@ export function getPoolRanking(
 ): { phase: string | null; pools: PoolSummary[]; overallRanking: RankingRow[] } {
   getCompetitionOrThrow(ctx, competitionId);
   const session = readSession(ctx, competitionId);
-  const pools = readPools(ctx, competitionId)
-    .filter(p => poolNumber === undefined || p.number === poolNumber)
-    .map(summarizePool);
+  // Arbitres de la table (docs/adr/0083) : principaux, puis assistants
+  const pools = poolsWithRoles(
+    readRoleBook(ctx, competitionId),
+    refereeIndex(ctx, competitionId),
+    readPools(ctx, competitionId).filter(p => poolNumber === undefined || p.number === poolNumber)
+  ).map(summarizePool);
   const overall = Array.isArray(session.overallRanking)
     ? (session.overallRanking as PoolRanking[]).map(rankingRow)
     : [];
