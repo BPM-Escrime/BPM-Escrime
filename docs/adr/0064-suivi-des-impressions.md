@@ -62,8 +62,7 @@ pour une étape précise : les poules d'un tour, les matchs d'un tour du tableau
 - La commande écrit **un** événement du journal **`DocumentPrinted`**
   ([ADR-0007](0007-format-evenement.md)), charge `{ output, documents }` : identifiants et
   empreintes seulement. L'auteur, la source et l'heure sont ceux du journal.
-- Droit : l'ancien droit **`competition:write`**, devenu le groupe OU détaillé plus bas (bail du poste,
-  [ADR-0029](0029-multi-poste-roles-bail.md), [ADR-0054](0054-amendement-0029-rbac-granulaire.md) § 1).
+- Droit : **`competition:write`** (bail du poste, [ADR-0029](0029-multi-poste-roles-bail.md)).
   `recordPrint` ne change pas la structure de l'épreuve : elle n'entre pas dans la liste fermée
   de `structure:write`. Au découpage du lot 3 ([ADR-0054](0054-amendement-0029-rbac-granulaire.md)),
   elle déclare le groupe OU de l'ancien droit `competition:write` : `competition:create`,
