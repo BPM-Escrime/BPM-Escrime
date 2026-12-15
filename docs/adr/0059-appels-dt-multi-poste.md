@@ -2,8 +2,9 @@
 
 - **Statut** : Acceptée (validée par le mainteneur le 2026-12-15, après les réponses du
   2026-12-11) ; droits écrits en permissions du catalogue de l'[ADR-0054](0054-amendement-0029-rbac-granulaire.md),
-  acceptée depuis (§2, réponse 1). L'amendement de l'ADR-0029 (droits) s'écrit sur place avec le
-  code. _(Amendé le 2026-12-15 : remplace « Proposée (en attente de la validation du mainteneur
+  acceptée depuis (§2 ci-dessous, réponse 1). Jusqu'au lot de code de #2534, le code garde l'état
+  décrit au Contexte (§5, transition). L'amendement de l'ADR-0029 (droits) s'écrit sur place avec
+  ce lot. _(Amendé le 2026-12-15 : remplace « Proposée (en attente de la validation du mainteneur
   avant tout code) ».)_ Amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (mode serveur : exception `--server` au rôle `admin` ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui la livre)
 - **Date** : 2026-12-07
 - **Tickets** : #2534 ; liens #2456, #2526, #2533, #2535. Amende l'[ADR-0029](0029-multi-poste-roles-bail.md) (droits) et précise l'[ADR-0022](0022-fonctions-du-poste-contrat.md) (fonctions du poste)
@@ -58,11 +59,12 @@ Faits, à la date de l'ADR :
     `decideAccess` applique la portée du compte. Pas servies aux sockets sans compte (Vue DT
     publique, `WS_READ_PERMISSIONS` inchangé).
   - `acknowledgeDtCall` : `remote:admin` → `score:write`, même groupe OU (saisie de la piste,
-    sans bail). Elle rejoint la liste des commandes `score:write` de l'ADR-0029. Les arènes
-    d'équipe n'émettent pas d'appel : `score:write_team` n'est pas requis.
+    sans bail). Elle rejoint la liste des commandes `score:write` de l'ADR-0029.
     _(Amendé le 2026-12-15, ADR-0054 acceptée : `score:write` s'écrit en groupe OU du catalogue ;
     remplace « `score:write` sur l'épreuve. » et « `remote:admin` → `score:write` (saisie de la
     piste, sans bail). ».)_
+  - Les arènes d'équipe n'émettent pas d'appel : `score:write_team` n'est pas requis. _(Ajouté
+    le 2026-12-15.)_
 - Ces trois opérations ne sont plus dans `STATION_PERMISSIONS` : `relayed()` les envoie au
   serveur depuis un poste client, sans code propre au relais. Pas de nouveau canal IPC ni
   d'événement socket parallèle.
@@ -85,6 +87,13 @@ Faits, à la date de l'ADR :
 - Appel médical (#2535), déconnexion de tablette, erreur de synchro : même modèle, ADR ou
   amendement à part quand ils seront traités.
 
+### 5. Transition _(Ajouté le 2026-12-15, à l'acceptation)_
+
+- Jusqu'à la livraison du lot de code de #2534, le code garde l'état décrit au Contexte :
+  `acknowledgeDtCall` en `remote:admin`, avis `dt_call` / `dt_call_cancelled` par
+  `onRemoteActivity`, ni `listDtCalls` ni `onDtCalls`. Ce lot livre les §1 à §3 ensemble et
+  retire le test de transition (`dtCallsTransition.test.ts`).
+
 ## Conséquences
 
 - Un DT sur un poste client voit et acquitte les appels ; l'acquittement retire l'appel partout.
@@ -97,7 +106,7 @@ Faits, à la date de l'ADR :
 ## Réponses du mainteneur (2026-12-11, « valide tout avec vos recommandations »)
 
 1. **Droit** : `score:write` (cette ADR). Pas de droit dédié. _(Amendé le 2026-12-15 : l'ADR-0054,
-   acceptée depuis, écrit `score:write` en groupe OU de permissions du catalogue (§2) ; remplace
+   acceptée depuis, écrit `score:write` en groupe OU de permissions du catalogue (son §5) ; remplace
    « l'[ADR-0054](0054-amendement-0029-rbac-granulaire.md) reste proposée et n'est pas un
    prérequis ».)_
 2. **Pointage** : `checkIn` ne voit pas les appels. Ajouter une lecture plus tard seulement si un besoin apparaît.
