@@ -14,10 +14,13 @@ import {
   verifyPasswordAsync,
   TOKEN_TTL_MS,
 } from './remote/auth';
+import { logger, LogCategory } from '../shared/services/logger';
 import { CommandError } from './engine/commands/context';
 import {
   accountRoleIds,
   isSystemRoleId,
+  isGrantablePermission,
+  cleanPermissions,
   hasSystemRole,
   legacyFields,
   legacyScopes,
@@ -26,7 +29,7 @@ import {
   type CustomRole,
   type DirectGrant,
 } from '../shared/domain/stations/accountsV2';
-import type { Scope } from '../shared/domain/stations/permissions';
+import { SCOPE_TYPES, type Scope } from '../shared/domain/stations/permissions';
 import {
   cleanCompetitionIds,
   CREATABLE_ROLES,
@@ -40,8 +43,6 @@ const FILE = 'station-accounts.json';
 /** Compte initial du mode --server (ADR-0060) : identifiant et mot de passe par défaut */
 export const INITIAL_LOGIN = 'admin';
 const INITIAL_PASSWORD = 'admin';
-/** Rôles lisibles dans le fichier : ceux créables, plus le compte initial `admin` */
-const STORED_ROLES: readonly StationRole[] = [...CREATABLE_ROLES, 'admin'];
 /** Sessions ouvertes au plus, tous comptes confondus (borne mémoire) */
 const MAX_SESSIONS = 200;
 /** Haché d'un mot de passe inconnu : même coût de calcul pour un identifiant inexistant */
@@ -129,8 +130,15 @@ interface Parsed {
 const isScope = (s: unknown): s is Scope =>
   !!s &&
   typeof s === 'object' &&
-  typeof (s as Scope).type === 'string' &&
+  (SCOPE_TYPES as readonly unknown[]).includes((s as Scope).type) &&
   ((s as Scope).type === 'station' || typeof (s as { id?: unknown }).id === 'string');
+
+/** Échec de lecture signalé (ADR-0054 § 6) : le poste ne sert alors aucun compte */
+const warnUnreadable = () =>
+  logger.warn(
+    LogCategory.SYSTEM,
+    '[Comptes] station-accounts.json illisible ou de version inconnue : aucun compte servi'
+  );
 
 /** Compte du fichier (v1 ou v2) mis sous la forme interne ; null si inexploitable */
 function normalize(raw: unknown): StoredAccount | null {
@@ -146,7 +154,7 @@ function normalize(raw: unknown): StoredAccount | null {
     scopes = Array.isArray(a.scopes) ? a.scopes.filter(isScope) : [];
   } else {
     // Version 1 : rôle unique et épreuves désignées, lus tels quels (aucun droit gagné)
-    if (!STORED_ROLES.includes(a.role as StationRole)) return null;
+    if (typeof a.role !== 'string' || !isSystemRoleId(a.role)) return null;
     roleIds = [a.role as string];
     scopes = legacyScopes({
       id: a.id,
@@ -165,6 +173,11 @@ function normalize(raw: unknown): StoredAccount | null {
           typeof (g as DirectGrant).id === 'string' &&
           ((g as DirectGrant).kind === 'grant' || (g as DirectGrant).kind === 'revoke') &&
           typeof (g as DirectGrant).permission === 'string' &&
+          typeof (g as DirectGrant).at === 'string' &&
+          typeof (g as DirectGrant).by === 'string' &&
+          // Un doute à la lecture donne un refus : permission du poste jamais accordable écartée
+          ((g as DirectGrant).kind === 'revoke' ||
+            isGrantablePermission((g as DirectGrant).permission)) &&
           isScope((g as DirectGrant).scope)
       ) as DirectGrant[])
     : [];
@@ -189,7 +202,9 @@ const isCustomRole = (r: unknown): r is CustomRole =>
   typeof r === 'object' &&
   typeof (r as CustomRole).id === 'string' &&
   typeof (r as CustomRole).name === 'string' &&
-  Array.isArray((r as CustomRole).permissions);
+  Array.isArray((r as CustomRole).permissions) &&
+  // Jamais accordables par un rôle personnalisé (ADR-0054 § 1) : le rôle entier est écarté
+  cleanPermissions((r as CustomRole).permissions) !== null;
 
 /**
  * Lecture du fichier. Absent : poste neuf. Illisible, ou version inconnue : aucun compte servi,
@@ -201,6 +216,7 @@ function parseFile(dir: string): Parsed {
     raw = JSON.parse(fs.readFileSync(path.join(dir, FILE), 'utf8'));
   } catch (e) {
     const absent = (e as NodeJS.ErrnoException).code === 'ENOENT';
+    if (!absent) warnUnreadable();
     return { state: absent ? 'absent' : 'unreadable', accounts: [], roles: [] };
   }
   let list: unknown[];
@@ -217,6 +233,7 @@ function parseFile(dir: string): Parsed {
     const r = (raw as { roles?: unknown }).roles;
     roles = Array.isArray(r) ? r.filter(isCustomRole) : [];
   } else {
+    warnUnreadable();
     return { state: 'unreadable', accounts: [], roles: [] };
   }
   const accounts = list.map(normalize).filter((a): a is StoredAccount => a !== null);

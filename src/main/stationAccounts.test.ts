@@ -46,7 +46,7 @@ describe('comptes du multi-poste (docs/adr/0029)', () => {
     expect(createStationAccounts(() => dir).list()).toEqual([account]);
   });
 
-  it('identifiant unique sans casse ni espaces, valide ; mot de passe robuste ; assistant seul', () => {
+  it('identifiant unique sans casse ni espaces, valide ; mot de passe robuste ; rôles système sauf admin', () => {
     create();
     expect(() => create(' assistant-1 ')).toThrow(expect.objectContaining({ code: 'login_taken' }));
     expect(() => create('x')).toThrow(expect.objectContaining({ code: 'invalid_input' }));
@@ -381,5 +381,81 @@ describe('fichier version 2 (docs/adr/0054 § 6)', () => {
     server.ensureInitialAccount();
     expect(server.list()).toHaveLength(1);
     expect(accounts.list()).toEqual([]);
+  });
+});
+
+describe('lecture défensive du fichier v2 (docs/adr/0054 §§ 1, 4, 6)', () => {
+  const file = () => path.join(dir, 'station-accounts.json');
+  const base = {
+    id: 'a1',
+    login: 'Juge',
+    roleIds: ['public'],
+    scopes: [],
+    passwordHash: 'x',
+    createdAt: '2026-12-01T00:00:00.000Z',
+    updatedAt: '2026-12-01T00:00:00.000Z',
+  };
+  const grant = (over: object) => ({
+    id: 'g',
+    kind: 'grant',
+    permission: 'checkin:write',
+    scope: { type: 'station' },
+    at: '2026-12-15T10:00:00.000Z',
+    by: 'a0',
+    ...over,
+  });
+
+  it('attribution sans date ou auteur, ou permission du poste : écartée', () => {
+    const directGrants = [
+      grant({ id: '1' }),
+      grant({ id: '2', at: undefined }),
+      grant({ id: '3', by: undefined }),
+      grant({ id: '4', permission: 'station:admin' }),
+      grant({ id: '5', scope: { type: 'inconnu', id: 'x' } }),
+    ];
+    fs.writeFileSync(
+      file(),
+      JSON.stringify({ version: 2, accounts: [{ ...base, directGrants }], roles: [] })
+    );
+    expect(accounts.list()[0].directGrants?.map(g => g.id)).toEqual(['1']);
+  });
+
+  it('rôle personnalisé portant une permission du poste : écarté', () => {
+    const role = (id: string, permissions: string[]) => ({
+      id,
+      name: id,
+      description: '',
+      permissions,
+      createdAt: 'x',
+      updatedAt: 'x',
+    });
+    fs.writeFileSync(
+      file(),
+      JSON.stringify({
+        version: 2,
+        accounts: [{ ...base, roleIds: ['bon', 'mauvais'] }],
+        roles: [role('bon', ['checkin:write']), role('mauvais', ['station:admin'])],
+      })
+    );
+    expect(accounts.list()[0].customPermissions).toEqual(['checkin:write']);
+  });
+
+  it('comptes v1 de tous les rôles système lus et conservés à la migration', () => {
+    const v1 = ['referee', 'checkIn', 'dayDirector'].map((role, i) => ({
+      id: `a${i}`,
+      login: `Compte ${i}`,
+      role,
+      competitionIds: [],
+      ...(role === 'referee' ? { arena: 2 } : {}),
+      passwordHash: 'x',
+      createdAt: 'x',
+      updatedAt: 'x',
+    }));
+    fs.writeFileSync(file(), JSON.stringify(v1));
+    expect(accounts.list().map(a => a.role)).toEqual(['referee', 'checkIn', 'dayDirector']);
+    create('Nouveau');
+    const written = JSON.parse(fs.readFileSync(file(), 'utf8'));
+    expect(written.accounts).toHaveLength(4);
+    expect(written.accounts[0].scopes).toEqual([{ type: 'arena', id: '2' }]);
   });
 });

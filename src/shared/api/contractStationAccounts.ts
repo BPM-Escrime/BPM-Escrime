@@ -8,7 +8,8 @@
  */
 import { z } from 'zod';
 import { command, Id, query } from './contractDef';
-import type { StationAccountView } from '../domain/stations/accounts';
+import { CREATABLE_ROLES, type StationAccountView } from '../domain/stations/accounts';
+import type { StationRole } from '../domain/stations/roles';
 import type { StationServerStatus } from '../types/stationServer';
 
 const Login = z.string().trim().min(2).max(40).describe('Identifiant du compte');
@@ -54,7 +55,7 @@ export const stationAccountOperations = {
     input: z.object({
       login: Login,
       password: Password,
-      role: z.enum(['assistant']).default('assistant'),
+      role: z.enum(CREATABLE_ROLES as [StationRole, ...StationRole[]]).default('assistant'),
       competitionIds: CompetitionIds.optional(),
     }),
     output: Account,

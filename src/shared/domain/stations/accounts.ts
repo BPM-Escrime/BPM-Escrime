@@ -7,8 +7,15 @@
 import type { StationRole } from './roles';
 import type { StationAccountV2 } from './accountsV2';
 
-/** Rôles qu'on peut créer (première livraison : assistant seul, docs/adr/0029) */
-export const CREATABLE_ROLES: readonly StationRole[] = ['assistant'];
+/** Rôles qu'on peut créer : tous les rôles système sauf `admin`, réservé au compte initial (ADR-0054 § 6, ADR-0060) */
+export const CREATABLE_ROLES: readonly StationRole[] = [
+  'dayDirector',
+  'competitionDirector',
+  'assistant',
+  'checkIn',
+  'referee',
+  'public',
+];
 
 /** Identifiant libre : lettres, chiffres, espace, point, tiret, souligné ; 2 à 40 caractères */
 const LOGIN_PATTERN = /^[\p{L}\p{N}][\p{L}\p{N} ._-]{1,39}$/u;

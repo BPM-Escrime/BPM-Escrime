@@ -287,6 +287,36 @@ d('adaptateur WebSocket : comptes du multi-poste (docs/adr/0029, lot 3)', () => 
     expect(wsAccountRefusal('listStationAccounts', {}, admin, 's')?.code).toBe('permission_denied');
   });
 
+  it('wsAccountRefusal : rôles, portées et retraits du compte v2 pèsent (ADR-0054 §§ 2-4)', () => {
+    const base = { id: 'v', role: 'assistant' as const, competitionIds: [] };
+    // retrait explicite : l'emporte sur le rôle
+    const withdrawn = {
+      ...base,
+      roleIds: ['assistant'],
+      directGrants: [
+        {
+          id: 'r',
+          kind: 'revoke' as const,
+          permission: 'checkin:write' as const,
+          scope: { type: 'station' as const },
+          at: '2026-12-15T10:00:00.000Z',
+          by: 'a0',
+        },
+      ],
+    };
+    expect(wsAccountRefusal('checkIn', { competitionId }, base, 's')).toBeNull();
+    expect(wsAccountRefusal('checkIn', { competitionId }, withdrawn, 's')?.code).toBe(
+      'permission_denied'
+    );
+    // portée d'arène seule : pas d'accès à une épreuve entière
+    const arenaOnly = {
+      ...base,
+      roleIds: ['assistant'],
+      scopes: [{ type: 'arena' as const, id: '1' }],
+    };
+    expect(wsAccountRefusal('checkIn', { competitionId }, arenaOnly, 's')).not.toBeNull();
+  });
+
   it('avis de toutes les épreuves : épreuve créée sur le serveur reçue par le client (#2720)', async () => {
     const c = await assistant([competitionId]);
     const events: unknown[] = [];

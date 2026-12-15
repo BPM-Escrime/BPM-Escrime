@@ -188,11 +188,13 @@ export function effectiveAccountV2(account: StationAccountV2): EffectiveAccount 
       id === 'referee' ? scopes.filter(s => s.type === 'arena' || s.type === 'piste') : wide;
     for (const permission of SYSTEM_ROLE_PERMISSIONS[id]) add(permission, on);
   }
-  for (const permission of account.customPermissions ?? []) add(permission, wide);
+  for (const permission of account.customPermissions ?? []) {
+    if (isGrantablePermission(permission)) add(permission, wide);
+  }
 
   for (const d of account.directGrants ?? []) {
     if (d.kind === 'grant') {
-      if (acceptsScope(d.permission, d.scope.type)) {
+      if (isGrantablePermission(d.permission) && acceptsScope(d.permission, d.scope.type)) {
         pushGrant(grants, { permission: d.permission, scope: d.scope });
       }
     } else {

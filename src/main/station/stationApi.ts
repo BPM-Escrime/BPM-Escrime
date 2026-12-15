@@ -181,9 +181,8 @@ export class StationApiAccess {
       authenticate: handshake => this.authenticate(handshake),
       account: id => {
         const account = this.accounts()?.get(id);
-        return account
-          ? { id: account.id, role: account.role, competitionIds: account.competitionIds }
-          : null;
+        // Compte entier : rôles, portées et attributions comptent (ADR-0054 §§ 2-4)
+        return account ?? null;
       },
       serverMode,
       // Écritures d'un compte : journal à son nom, écran du poste serveur prévenu

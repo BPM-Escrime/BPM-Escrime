@@ -294,3 +294,26 @@ describe('champs hérités et rôle principal', () => {
     expect(primaryRole([])).toBe('public');
   });
 });
+
+describe('permissions jamais accordables (ADR-0054 § 1)', () => {
+  it('ignorées même si le fichier les porte', () => {
+    const e = effectiveAccountV2(
+      account({
+        roleIds: ['public'],
+        customPermissions: ['station:admin', 'club:write'] as never,
+        directGrants: [
+          {
+            id: 'g',
+            kind: 'grant',
+            permission: 'remote:admin' as never,
+            scope: { type: 'station' },
+            at: '2026-12-15T10:00:00.000Z',
+            by: 'a0',
+          },
+        ],
+      })
+    );
+    const ids = e.grants.map(g => g.permission);
+    for (const p of ['station:admin', 'club:write', 'remote:admin']) expect(ids).not.toContain(p);
+  });
+});
