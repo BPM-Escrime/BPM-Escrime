@@ -120,7 +120,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 34 | 329 |
-| `src/main/` | 233 | 2206 |
+| `src/main/` | 234 | 2208 |
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 65 | 347 |
 | `src/renderer/components/` | 205 | 1339 |
@@ -135,14 +135,14 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
-| `src/shared/api/` | 6 | 30 |
-| `src/shared/domain/` | 132 | 1725 |
+| `src/shared/api/` | 8 | 44 |
+| `src/shared/domain/` | 133 | 1737 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **938** | **7977** |
+| **Total** | **942** | **8005** |
 
-Unitaires : 909 fichiers, 7907 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 913 fichiers, 7935 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3650,6 +3650,16 @@ Unitaires : 909 fichiers, 7907 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/engine/api/wsRoleMatrix.test.ts</code> — 2 tests</summary>
+
+- **matrice des rôles système sur le socket d’un compte (ADR-0054 § 2)**
+  - %s _(each)_
+- **bail : permissions d’orchestration (ADR-0054 § 3)**
+  - %s exige le bail : %s _(each)_
+
+</details>
+
+<details>
 <summary><code>src/main/engine/api/wsServerMode.test.ts</code> — 12 tests</summary>
 
 - **--server : fonctions du poste au rôle admin (ADR-0060)**
@@ -4484,7 +4494,7 @@ Unitaires : 909 fichiers, 7907 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - publie l’avis pool:signatures\_reset avec la poule
 - verrou : après remise à zéro et nouvelle signature complète, la feuille se reverrouille
 - expectedRevision périmée : revision\_conflict, rien d’effacé
-- droit : gestion de l’épreuve (competition:write), pas le score
+- droit : gestion de l’épreuve (groupe OU de competition:\*), pas le score
 - tableau tiré : refus bracket\_exists, signatures conservées
 - docs/API\_CONTRACT.md liste l’opération
 - remise à zéro : aucun avis de feuille mise à jour sur le canal de l’écran (pas de pool\_signature\_updated, ADR-0072)
@@ -4507,7 +4517,7 @@ Unitaires : 909 fichiers, 7907 tests. E2E : 29 fichiers, 70 tests (comptage stat
 <details>
 <summary><code>src/main/engine/commands/splitCompetition.test.ts</code> — 20 tests</summary>
 
-- outil MCP split\_competition, droit competition:write
+- outil MCP split\_competition, droit competition:rename (ADR-0054 amendé, validé le 2026-12-15)
 - qualification du tour appliquée : les non-qualifiés restent classés dans l’origine
 - par rang : une fille par branche, tireurs copiés, journaux, historique, rejeu
 - écart d’historique réparé par la reconstruction (projection du journal)
@@ -12598,7 +12608,15 @@ Unitaires : 909 fichiers, 7907 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/api/contractNaming.test.ts</code> — 12 tests</summary>
+<summary><code>src/shared/api/contractLegacy.test.ts</code> — 1 test</summary>
+
+- **correspondance des anciens droits (ADR-0054 § 1)**
+  - chaque opération du contrat a son ancien droit, et seulement celles-là
+
+</details>
+
+<details>
+<summary><code>src/shared/api/contractNaming.test.ts</code> — 23 tests</summary>
 
 - **nommage du contrat (ADR-0008)**
   - %s est en camelCase _(each)_
@@ -12607,13 +12625,26 @@ Unitaires : 909 fichiers, 7907 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - un abonnement commence par on
   - un outil MCP porte le nom de l’opération en snake\_case
   - les noms MCP hérités restent en snake\_case et désignent une opération existante
-- **droits du contrat (ADR-0029)**
+- **droits du contrat (ADR-0054)**
+  - toute permission déclarée existe dans le catalogue, et aucune liste ni aucun groupe OU n’est vide
+  - relais et cartons d’équipe : score:write\_team, liste exacte (ADR-0054 § 5)
+  - opérations portant une permission pools:\*, tableau:\* ou ranking:adjust (directe ou dans un groupe), liste exacte
+  - groupe OU de competition:write : composition exacte (ADR-0064, amendement du 2026-12-15)
   - pointage : checkin:write
-  - structure de l’épreuve : structure:write, classée consciemment
-  - score:write ne garde que la saisie de la piste
+  - structure de l’épreuve (pools:\*, tableau:\*, ranking:adjust), classée consciemment
+  - une nouvelle commande de structure (pools:\*, tableau:\*, ranking:adjust) se classe consciemment
+  - saisie des scores : groupe OU des score:write\_\*, team pour les relais
   - saisie, pointage et structure visent toujours une épreuve (competitionId)
   - droit d’épreuve sans competitionId : lecture, ou commande de la journée
   - une seule liste de droits du poste, celle des rôles
+- **répartition des commandes de structure (ADR-0029)**
+  - barrage en tableau:generate, remise à l’échelle du classement en ranking:adjust
+  - poules et tableaux : chaque commande porte la permission de son domaine
+  - toute commande de structure déclare seulement des permissions de structure
+- **composition des groupes et des opérations de configuration (ADR-0054 § 5 amendé)**
+  - groupe de saisie : exactement pool, tableau et sabre laser ; relais et cartons d’équipe : team
+  - configuration de l’épreuve : competition:rename seul, division comprise
+  - signatures de poule et impression : groupe OU de competition:\*
 
 </details>
 
@@ -12624,6 +12655,15 @@ Unitaires : 909 fichiers, 7907 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - seules les fonctions du poste rendent z.custom\<T\>()
   - archiveClubSession / unarchiveClubSession : commandes club:write (docs/adr/0057)
   - archiveClubSession / unarchiveClubSession : T est un type nommé de src/shared/types
+
+</details>
+
+<details>
+<summary><code>src/shared/api/contractRoleParity.test.ts</code> — 2 tests</summary>
+
+- **parité des rôles système avec l’ancienne matrice (ADR-0054 § 2)**
+  - chaque opération a une décision identique par rôle
+  - chaque permission déclarée appartient à l’ancien droit de l’opération (table § 1)
 
 </details>
 
@@ -14783,6 +14823,29 @@ Unitaires : 909 fichiers, 7907 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - **roadmap : relecture**
   - aller-retour JSON
   - rejette un autre fichier, nettoie les champs
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/stations/grantAccess.test.ts</code> — 12 tests</summary>
+
+- **groupe OU (ADR-0054 § 5, amendé le 2026-12-14)**
+  - suffit de détenir une seule permission du groupe
+  - refuse si aucune permission du groupe n’est accordée
+  - scope\_denied quand le droit du groupe existe seulement sur une autre épreuve
+  - une liste reste combinée par ET : chaque exigence doit être satisfaite
+- **opération de la journée (ADR-0029)**
+  - réservée au DT général ou à l’admin
+- **permissions effectives d’un compte (ADR-0054 § 2 et § 3)**
+  - lecture accordée sur tout le poste, même si le compte est limité à une épreuve
+  - écriture limitée aux épreuves désignées
+  - arbitre : saisie sur sa seule arène
+  - un rôle sans la permission n’en reçoit aucune
+- **retrait explicite et groupe OU (ADR-0054 § 4 et § 5)**
+  - un retrait porte sur une permission : une autre permission du groupe reste accordée (ADR-0054 § 4)
+  - un retrait sur le seul droit du groupe refuse l’accès
+- **portées acceptées par le catalogue (ADR-0054 § 3)**
+  - competition:create n’est jamais accordée sur une portée d’épreuve
 
 </details>
 
