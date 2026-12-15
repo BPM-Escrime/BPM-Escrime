@@ -250,8 +250,9 @@ export const useExport = ({ competition, showToast }: UseExportProps) => {
         switch (format) {
           case 'csv': {
             const headers = ['Rang', 'Nom', 'Prénom', 'Club', 'Éliminé à'];
+            // Exclu sans rang : « - », comme l'écran (docs/adr/0043 F4d)
             const rows = finalResults.map(r => [
-              r.rank,
+              r.rank ?? '-',
               r.fencer.lastName,
               r.fencer.firstName,
               r.fencer.club || '',

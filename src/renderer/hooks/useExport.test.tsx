@@ -228,3 +228,53 @@ describe('feuilles de poule : piste calculée sur tout le tour (docs/adr/0064)',
     vi.doUnmock('../../shared/utils/pdfExport/poolPdf');
   });
 });
+
+describe('exportResults : classement final complet du Centre d’export (docs/adr/0043 F4d, #2823)', () => {
+  const read = async () => {
+    const blobs: Blob[] = [];
+    const create = vi.spyOn(URL, 'createObjectURL').mockImplementation(b => {
+      blobs.push(b as Blob);
+      return 'blob:x';
+    });
+    const revoke = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    return {
+      text: async () => {
+        create.mockRestore();
+        revoke.mockRestore();
+        return blobs[0].text();
+      },
+    };
+  };
+  const rows = [
+    { rank: 1, fencer: fencer('1'), eliminatedAt: 'Finale' },
+    { rank: 2, fencer: { ...fencer('2'), status: FencerStatus.ABANDONED }, eliminatedAt: 'Poules' },
+    {
+      rank: null as unknown as number,
+      fencer: { ...fencer('3'), status: FencerStatus.EXCLUDED },
+      eliminatedAt: 'Poules',
+    },
+  ];
+
+  it('CSV : non-qualifiés listés, exclu au bas avec « - »', async () => {
+    const out = await read();
+    setup().exportResults(rows, 'csv');
+    const lines = (await out.text()).split('\n');
+    expect(lines.slice(1).map(l => l.split(';').slice(0, 2))).toEqual([
+      ['1', 'Nom1'],
+      ['2', 'Nom2'],
+      ['-', 'Nom3'],
+    ]);
+  });
+
+  it('JSON : mêmes lignes, statut du tireur inchangé, exclu sans rang (null)', async () => {
+    const out = await read();
+    setup().exportResults(rows, 'json');
+    const { results } = JSON.parse(await out.text());
+    expect(results.map((r: { rank: number | null }) => r.rank)).toEqual([1, 2, null]);
+    expect(results.map((r: { fencer: Fencer }) => r.fencer.status)).toEqual([
+      FencerStatus.CHECKED_IN,
+      FencerStatus.ABANDONED,
+      FencerStatus.EXCLUDED,
+    ]);
+  });
+});
