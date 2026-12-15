@@ -36,6 +36,18 @@
   }
 
   /** Poule du tireur (`announcedPool` de son planning) : « Poule 3 · piste 2 · annoncée 10:30 » */
+  /**
+   * Ligne de la page du tireur (docs/adr/0079 §9) : sa poule annoncée tant qu'il lui reste un
+   * match de poule à jouer ; ensuite l'heure est passée et la ligne disparaît ('').
+   */
+  function fencerScheduleLine(T, data) {
+    if (!data || !Array.isArray(data.matches)) return '';
+    var poolsLeft = data.matches.some(function (m) {
+      return m.phase !== 'tableau' && m.status !== 'finished';
+    });
+    return poolsLeft ? fencerPoolText(T, data.announcedPool) : '';
+  }
+
   function fencerPoolText(T, p) {
     if (!p || !p.start) return '';
     var time = formatTime(p.start);
@@ -130,6 +142,7 @@
     formatTime: formatTime,
     arenaText: arenaText,
     fencerPoolText: fencerPoolText,
+    fencerScheduleLine: fencerScheduleLine,
     kioskRows: kioskRows,
     applyArena: applyArena,
     applyArenaHeader: applyArenaHeader,

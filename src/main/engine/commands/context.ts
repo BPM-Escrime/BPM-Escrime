@@ -89,6 +89,13 @@ export interface CommandContext {
     admin?: RemoteAdminPort;
   };
   /**
+   * Horaire annoncé (docs/adr/0079 §9) : une version du plan de la journée vient d'être publiée,
+   * les serveurs distants actifs de ces épreuves rediffusent kiosque et arènes. Branché par
+   * l'écran (main.ts) et par le MCP (writeDomain) : l'agent publie aux mêmes conditions (§3).
+   * Absent : tests ; sans effet pour une épreuve sans serveur.
+   */
+  announced?: { changed(competitionIds: ReadonlyArray<string>): void };
+  /**
    * Services du poste du Mode Club (tablettes du serveur d'entraînement, synchronisation,
    * sauvegardes) : dépendent d'Electron, branchés par main.ts (docs/adr/0022). Absent : tests.
    */
@@ -200,12 +207,6 @@ export interface RemoteAdminPort {
   setTtsConfig(config: TtsConfig): Promise<void>;
   /** Vague active des rapières : mémorisée même serveur arrêté, appliquée au serveur s'il tourne */
   setActiveWave(competitionId: string, matchIds: string[] | null, poolsClosed: boolean): void;
-  /**
-   * Une version du plan de la journée vient d'être publiée (docs/adr/0079 §9) : les serveurs
-   * actifs de ces épreuves rediffusent kiosque et arènes avec l'heure annoncée. Sans effet pour
-   * une épreuve sans serveur.
-   */
-  announcedScheduleChanged(competitionIds: ReadonlyArray<string>): void;
   /** Message de test au webhook, envoyé depuis le main (la CSP de l'écran bloque l'hôte) */
   testWebhook(url: string): Promise<{ success: boolean; status?: number; error?: string }>;
 }

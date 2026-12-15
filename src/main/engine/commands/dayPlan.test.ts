@@ -515,6 +515,12 @@ d('plan publié (docs/adr/0079)', () => {
     expect((contract.getAnnouncedSchedule as { permission?: string }).permission).toBe(
       'competition:read'
     );
+    // Outil MCP en lecture (ADR-0079 §3) : lecture ordinaire de l'épreuve, hors liste des
+    // fonctions du poste de wsLocalRefusal.test.ts
+    expect(contract.getAnnouncedSchedule).toMatchObject({
+      kind: 'query',
+      mcp: { name: 'get_announced_schedule' },
+    });
     const assistant = { id: 'x', role: 'assistant', competitionIds: ['c1'] } as const;
     expect(
       wsAccountRefusal('getAnnouncedSchedule', { competitionId: 'c1' }, assistant as never, 's1')
@@ -524,33 +530,30 @@ d('plan publié (docs/adr/0079)', () => {
   it('publication : le serveur distant des épreuves du plan est prévenu une fois, après l’écriture (ADR-0079 §9)', async () => {
     const { day, comp } = setup();
     const seen: Array<{ ids: string[]; version: number | undefined }> = [];
-    const announcedScheduleChanged = vi.fn((ids: ReadonlyArray<string>) => {
+    const changed = vi.fn((ids: ReadonlyArray<string>) => {
       // Appelé après l'écriture : la version est déjà lisible par le serveur distant
       seen.push({ ids: [...ids], version: db.dayPlans.getVersion(day.id)?.version });
     });
-    ctx = { ...ctx, remote: { admin: { announcedScheduleChanged } } as never };
+    ctx = { ...ctx, announced: { changed } };
     await publish(day.id, 0);
-    expect(announcedScheduleChanged).toHaveBeenCalledTimes(1);
+    expect(changed).toHaveBeenCalledTimes(1);
     expect(seen).toEqual([{ ids: [comp.id], version: 1 }]);
     // Version périmée : rien n'est publié, personne n'est prévenu
     await expect(publish(day.id, 0)).rejects.toMatchObject({ code: 'day_plan_stale' });
-    expect(announcedScheduleChanged).toHaveBeenCalledTimes(1);
+    expect(changed).toHaveBeenCalledTimes(1);
   });
 
   it('publication : sans serveur distant (MCP, tests) ou si la notification échoue, la publication réussit', async () => {
     const { day } = setup();
-    // Port absent : ctx.remote undefined (cas des autres tests) ; admin absent
-    ctx = { ...ctx, remote: {} as never };
+    // Port absent (cas des autres tests), puis notification en échec
     expect(await publish(day.id, 0)).toMatchObject({ version: 1 });
     ctx = {
       ...ctx,
-      remote: {
-        admin: {
-          announcedScheduleChanged: () => {
-            throw new Error('réseau en panne');
-          },
+      announced: {
+        changed: () => {
+          throw new Error('réseau en panne');
         },
-      } as never,
+      },
     };
     vi.setSystemTime(H7 + MIN);
     expect(await publish(day.id, 1)).toMatchObject({ version: 2 });

@@ -138,7 +138,7 @@ export function readAnnouncedSchedule(
  */
 function notifyAnnounced(ctx: CommandContext, competitionIds: ReadonlyArray<string>): void {
   try {
-    ctx.remote?.admin?.announcedScheduleChanged([...new Set(competitionIds)]);
+    ctx.announced?.changed([...new Set(competitionIds)]);
   } catch (err) {
     logger.warn(
       LogCategory.NETWORK,

@@ -73,7 +73,10 @@ CREATE TABLE event_day_plan_pins (
 ### 3. Contrat (réponses 5 et 6)
 
 Nommage [ADR-0008](0008-nommage-contrat.md), permission `station:admin` comme les autres
-opérations de la journée, sans journal propre ([ADR-0022](0022-fonctions-du-poste-contrat.md)) :
+opérations de la journée, sauf `getAnnouncedSchedule` (`competition:read`, ci-dessous), sans
+journal propre ([ADR-0022](0022-fonctions-du-poste-contrat.md)) _(amendé le 2026-12-15, lot 2 :
+remplace « permission `station:admin` comme les autres opérations de la journée, sans journal
+propre »)_ :
 
 | Opération                                                  | Nature   | Effet                                                |
 | ---------------------------------------------------------- | -------- | ---------------------------------------------------- |
@@ -97,9 +100,15 @@ opérations de la journée, sans journal propre ([ADR-0022](0022-fonctions-du-po
   sans version ou hors journée. _(Amendé le 2026-12-15, lot 2 : ligne ajoutée au tableau et
   paragraphe ajouté.)_
 - Outils MCP pour les six opérations : `get_published_day_plan`, `list_day_plan_versions`,
-  `get_announced_schedule` en lecture ; `pin_day_plan_block`, `unpin_day_plan_block`, `publish_day_plan` en écriture, sur
-  autorisation (`--mcp-write`), comme l'ADR-0068 §3. L'agent planifie aux mêmes conditions que
-  l'écran. Liste tenue par `wsLocalRefusal.test.ts`.
+  `get_announced_schedule` en lecture ; `pin_day_plan_block`, `unpin_day_plan_block`,
+  `publish_day_plan` en écriture, sur autorisation (`--mcp-write`), comme l'ADR-0068 §3. L'agent
+  planifie aux mêmes conditions que l'écran, rediffusion du réseau comprise (§9). Liste des cinq
+  fonctions du poste tenue par `wsLocalRefusal.test.ts` ; `get_announced_schedule`, lecture de
+  l'épreuve, n'en fait pas partie. _(Amendé le 2026-12-15, lot 2 : remplace « Outils MCP pour les
+  cinq opérations : `get_published_day_plan`, `list_day_plan_versions` en lecture ;
+  `pin_day_plan_block`, `unpin_day_plan_block`, `publish_day_plan` en écriture, sur autorisation
+  (`--mcp-write`), comme l'ADR-0068 §3. L'agent planifie aux mêmes conditions que l'écran. Liste
+  tenue par `wsLocalRefusal.test.ts`. »)_
 
 ### 4. Déplacer un bloc de piste et d'heure (réponses 1 et 7)
 
@@ -214,8 +223,9 @@ rien. » et « Le serveur distant lit la version par un port du moteur, sans rie
 
 ## Conséquences
 
-- Migration 60, `dayPlanRepo`, cinq opérations et outils MCP (`npm run docs:mcp`,
+- Migration 60, `dayPlanRepo`, six opérations et outils MCP (`npm run docs:mcp`,
   `docs/API_CONTRACT.md`), trois codes d'erreur, un réglage du poste, quatre amendements (§8).
+  _(Amendé le 2026-12-15, lot 2 : remplace « cinq opérations ».)_
 - Domaine : `PlannerInput.pinned`, `pin_shifted` ; `shared/domain/dayPlan` (retard, convocations
   déplacées, version suivante), heure injectée.
 - Lot 1 : stockage, contrat, déplacement, publication et pistes appliquées, onglet Salle. Lot 2 :

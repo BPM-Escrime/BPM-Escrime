@@ -7,7 +7,8 @@ import { describe, it, expect } from 'vitest';
 import { createRequire } from 'module';
 
 const req = createRequire(import.meta.url);
-const { formatTime, arenaText, fencerPoolText, kioskRows, applyArena } = req('./announced.js');
+const { formatTime, arenaText, fencerPoolText, fencerScheduleLine, kioskRows, applyArena } =
+  req('./announced.js');
 
 const T = (k: string, p?: Record<string, unknown>) => (p ? `${k}:${JSON.stringify(p)}` : k);
 const iso = (h: number, m: number, s = 0) => new Date(2026, 11, 15, h, m, s, 999).toISOString();
@@ -54,6 +55,35 @@ describe('fencerPoolText : poule du tireur', () => {
       'announced.fencer_pool_nostrip:{"n":2,"time":"09:00"}'
     );
     expect(fencerPoolText(T, null)).toBe('');
+  });
+});
+
+describe('fencerScheduleLine : ligne de la page du tireur (docs/adr/0079 §9)', () => {
+  const announcedPool = { number: 3, strips: [2], start: iso(10, 30) };
+  it('poule annoncée tant qu’un match de poule reste à jouer', () => {
+    const data = {
+      announcedPool,
+      matches: [
+        { phase: 'pool', status: 'finished' },
+        { phase: 'pool', status: 'pending' },
+      ],
+    };
+    expect(fencerScheduleLine(T, data)).toBe(
+      'announced.fencer_pool_one:{"n":3,"strips":"2","time":"10:30"}'
+    );
+  });
+  it('poules jouées, sans version ou sans données : rien', () => {
+    expect(
+      fencerScheduleLine(T, {
+        announcedPool,
+        matches: [
+          { phase: 'pool', status: 'finished' },
+          { phase: 'tableau', status: 'pending' },
+        ],
+      })
+    ).toBe('');
+    expect(fencerScheduleLine(T, { announcedPool: null, matches: [{ phase: 'pool' }] })).toBe('');
+    expect(fencerScheduleLine(T, null)).toBe('');
   });
 });
 

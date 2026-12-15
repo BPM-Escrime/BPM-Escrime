@@ -211,11 +211,7 @@
         // un match de poule à jouer, sinon l'heure est passée et la ligne disparaît
         function renderAnnounced(data) {
           const box = el('announced-pool');
-          const poolsLeft = data.matches.some(m => m.phase !== 'tableau' && m.status !== 'finished');
-          const text =
-            poolsLeft && window.BPAnnounced
-              ? window.BPAnnounced.fencerPoolText(T, data.announcedPool)
-              : '';
+          const text = window.BPAnnounced ? window.BPAnnounced.fencerScheduleLine(T, data) : '';
           box.textContent = text;
           box.hidden = !text;
         }

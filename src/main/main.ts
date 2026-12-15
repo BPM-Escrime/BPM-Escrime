@@ -33,7 +33,7 @@ import { createClubStation } from './clubPort';
 import { createStationPort } from './stationPort';
 import { applyStoredPrivacySettings, createPrivacyHandlers } from './ipc/privacyHandlers';
 import { startRemoteServer } from './remoteLifecycle';
-import { createRemoteAdminPort } from './remotePort';
+import { announcedScheduleChanged, createRemoteAdminPort } from './remotePort';
 import type { RemoteScoreServer } from './remoteScoreServer';
 import { registerUpdaterHandlers } from './ipc/updaterHandlers';
 import { collectDiagnosticInput } from './diagnosticInput';
@@ -274,6 +274,8 @@ registerApiHandlers({
       userDataDir: () => app.getPath('userData'),
     }),
   },
+  // Horaire annoncé republié : kiosque et arènes des serveurs actifs (docs/adr/0079 §9)
+  announced: { changed: announcedScheduleChanged },
   club: clubStation.port,
   station: stationServices.port,
   // Serveur d'entraînement : démo autonome, tablettes du Mode Club (docs/adr/0022)

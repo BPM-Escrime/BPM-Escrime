@@ -48,19 +48,23 @@ pour une étape précise : les poules d'un tour, les matchs d'un tour du tableau
     et l'heure sont laissés en blanc sur la feuille : hors empreinte. » et complète la liste de
     la feuille de poule.)_
   - arbre : heure annoncée de chaque tour en en-tête (ADR-0079 §9), dans l'empreinte, avec les
-    scores, les vainqueurs et les arbitres (ci-dessous).
+    scores, les vainqueurs et les arbitres (ci-dessous). _(Ajouté le 2026-12-15, ADR-0079 §9.)_
   - Une republication qui change l'heure annoncée d'une feuille déjà imprimée la signale « à
-    réimprimer ».
+    réimprimer ». _(Ajouté le 2026-12-15, ADR-0079 §9.)_
   - aides au remplissage, hors empreinte (amendement du 2026-12-13, #2726) : cases de touches à
     cocher de 1 au score maximum (feuille de poule et feuille de match) ; cases blanches à
-    remplir à la main. Sur la feuille de poule, la date et l'heure sont celles du plan publié,
-    en blanc sans version (_amendé le 2026-12-15, ADR-0079 §9 : remplace « Sur la feuille de
-    poule, la date et l'heure sont toujours laissées en blanc »_) ; le nombre de cases suit le score maximum des matchs de la poule, le même pour la
-    feuille seule et pour l'impression groupée.
+    remplir à la main. Sur la feuille de poule, le nombre de cases suit le score maximum des
+    matchs de la poule, le même pour la feuille seule et pour l'impression groupée. La date et
+    l'heure de la feuille de poule ne sont plus des aides au remplissage : ce sont celles du plan
+    publié, dans l'empreinte (ci-dessus). _(Amendé le 2026-12-15, ADR-0079 §9 : remplace « Sur la
+    feuille de poule, la date et l'heure sont toujours laissées en blanc ; le nombre de cases
+    suit ».)_
 - Elle **ne porte pas** sur les scores saisis après coup. Exception : l'empreinte de l'arbre
   porte sur les scores, les vainqueurs et les arbitres, qu'il affiche.
 - L'empreinte est une chaîne opaque (hachage non cryptographique, base 36), calculée sur des
-  identifiants et des nombres : aucun nom, aucune donnée personnelle.
+  identifiants, des nombres et l'instant de l'heure annoncée : aucun nom, aucune donnée
+  personnelle. _(Amendé le 2026-12-15, ADR-0079 §9 : remplace « calculée sur des identifiants et
+  des nombres ».)_
 
 ### Commande, événement, requête
 

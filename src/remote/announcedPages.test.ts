@@ -49,7 +49,7 @@ describe('page du tireur : poule annoncée', () => {
   it('emplacement masqué, script partagé, rendu par le libellé commun', () => {
     expect(html).toContain('<script src="/js/announced.js"></script>');
     expect(html).toMatch(/id="announced-pool" hidden/);
-    expect(html).toContain('BPAnnounced.fencerPoolText(T, data.announcedPool)');
+    expect(html).toContain('BPAnnounced.fencerScheduleLine(T, data)');
   });
 });
 
