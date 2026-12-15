@@ -13,6 +13,7 @@ Cette page réunit les contrôles de structure, le mode expert, les notes d'impl
 - [Consolante](#consolante)
 - [Poules de niveau](#poules-de-niveau)
 - [Entrées directes et effectif cible](#entrées-directes-et-effectif-cible)
+- [Abandon d'un tireur issu d'une phase antérieure](#abandon-dun-tireur-issu-dune-phase-antérieure)
 - [Catalogue fédéral et sélection du modèle](#catalogue-fédéral-et-sélection-du-modèle)
 - [Barrage des ex aequo](#barrage-des-ex-aequo)
 - [Notes d'implémentation](#notes-dimplémentation)
@@ -118,6 +119,17 @@ Décision : [ADR-0048](adr/0048-entrees-directes-tableau-preliminaire.md), [ADR-
 - Les entrées directes et l'effectif cible d'une phase commencée ne changent plus (S6).
 - Les contrôles S2, S3, S4 et S6 ci-dessus couvrent ces réglages.
 - Le tableau qui suit un tableau arrêté est la base du tableau préliminaire (formule mixte A de la FIE, nationales FFE sur 1,5 jour).
+
+## Abandon d'un tireur issu d'une phase antérieure
+
+Décision : [ADR-0083](adr/0083-abandon-tireur-issu-phase-anterieure.md). Usage dans le guide : [Abandon d'un tireur issu d'une phase antérieure](FORMULES.md#abandon-dun-tireur-issu-dune-phase-antérieure).
+
+- Réglage `abandonLast: true` du tour de poules (`PoolRoundPhase`), par `updateCompetitionFormula` (`setPhase`, écran et MCP) ; `false` ou `null` le retire. Réglage expert (`formulaExpert.ts`).
+- Contrôles : `abandonLastIssues` (`shared/domain/formula/poolRoundIssues.ts`), `invalid_abandon_last` (refus `invalid_settings`) sur un tour sans phase de combat avant lui dans sa liste de phases (premier tour de la formule, d'une branche, d'une épreuve fille) ou pour une valeur non booléenne ; en relais, `team_brick_unsupported` (`teamFormulaIssues`).
+- Tireurs concernés : `abandonLastPlacements` (`shared/domain/ranking/abandonLast.ts`) lit les poules du tour (`poolHistory` puis `pools`) et les tableaux arrêtés clos : tireur des poules du tour au statut de poule `ABANDONED` (posé par `withdrawFencer` en poule), au statut courant `ABANDONED`, hors motif `dns`, présent dans un tour de poules ou un tableau arrêté d'avant. Ordre : `ranking` du tireur de la poule (rang d'entrée du tour).
+- Place : `placeAbandonLast`, appliqué par `originFinalRanking` (`shared/domain/formula/splitPlan.ts`) après `rankAfterStages` : juste après le dernier autre tireur des poules du tour, une place chacun, égalités voisines gardées. Moteur : `sessionAbandonLast` (`main/engine/commands/directEntries.ts`) dans `resultsData` (exports, publication, MCP) ; écran : `useDirectEntries` dans `resultsRanking`. Export XML de l'écran : construit par le moteur (`getResultsXml`), suit la règle. Hors règle (écarts antérieurs) : export HTML du Centre d'export, `useExport.exportResultsHTML` sur le classement brut (#2823) ; page publique, `publicFinalResults` (#2824).
+- Sans migration ni événement : la formule est dans les réglages, le retrait garde ses événements (ADR-0016).
+- Hors périmètre : la page publique et le kiosque (`publicFinalResults`) n'appellent pas `originFinalRanking` (écart existant, Q5 d'ADR-0037 compris).
 
 ## Catalogue fédéral et sélection du modèle
 

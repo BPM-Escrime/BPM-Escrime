@@ -15,7 +15,7 @@ import type { CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
 import { readSession } from './sessionView';
 import { tableauSlots } from './groupTableaux';
-import { sessionLaterIds } from './directEntries';
+import { sessionAbandonLast, sessionLaterIds } from './directEntries';
 import { sessionPoolHistory, sessionPools } from './sport';
 
 /**
@@ -30,12 +30,14 @@ export function resultsData(ctx: CommandContext, competitionId: string) {
     (a.group ?? '').localeCompare(b.group ?? '')
   );
   // Classement final de l'origine (ADR-0039 ; Q5 d'ADR-0037) : sans les tireurs partis dans
-  // une branche, éliminés du tableau arrêté avant ceux des poules ; inchangé sinon
+  // une branche, éliminés du tableau arrêté avant ceux des poules ; abandon d'un tireur issu
+  // d'une phase antérieure classé dernier de sa phase (docs/adr/0083) ; inchangé sinon
   const origin = originFinalRanking(
     Array.isArray(session.overallRanking) ? (session.overallRanking as PoolRanking[]) : [],
     tableauStagesOf(session.stageHistory),
     splitHistoryOf(session.splitHistory),
-    sessionLaterIds(comp, session, fencers)
+    sessionLaterIds(comp, session, fencers),
+    sessionAbandonLast(comp, session, fencers)
   );
   const finalResults = slots.flatMap(
     s => s.finalResults as unknown as Array<{ rank: number; fencer: Fencer; eliminatedAt: string }>

@@ -5,6 +5,9 @@
  * Par le contrat (invoke), base SQLite réelle.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { DatabaseManager } from '../../../database';
 import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
 import {
@@ -12,6 +15,7 @@ import {
   CompetitionSettings,
   FencerStatus,
   Gender,
+  MatchStatus,
   Weapon,
   type Pool,
   type PoolRanking,
@@ -42,6 +46,8 @@ import { mulberry32 } from '../../../shared/domain/tableau/tableauDraw';
 import { buildPools } from '../../../shared/utils/poolOrchestration';
 import { CONTRACT_MCP_TOOLS } from '../api/mcpAdapter';
 import { FFE_EPEE_2025_2026 } from '../../../shared/domain/formula/presets/ffe-2025-2026-epee';
+import { competitionResultsXml, exportResults } from './exportResults';
+import { handleMcpMessage } from '../../mcp/mcpServer';
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
   default: (await import('../../../database/testing/nodeSqliteDatabase')).NodeSqliteDatabase,
@@ -804,6 +810,282 @@ d('numéros de série et entrée qui complète l’effectif (23.2, épée hommes
       expect(replayDivergences(id)).toEqual([]);
     }, 60_000);
 
+    describe('abandon pendant les poules de la nationale d’un tireur issu de la qualificative (abandonLast, ADR-0083)', () => {
+      /** Nationale jouée avec des retraits après le premier match de chaque retiré ; classement final */
+      async function withWithdrawals(abandonLast: boolean) {
+        const f = scaled();
+        const nationale = f.phases[2] as PoolRoundPhase;
+        nationale.qualification = { mode: 'fixed_count', count: 8, ties: 'initial_ranking' };
+        if (abandonLast) nationale.abandonLast = true;
+        const r = await run(f, field(2, 4), { byPlace: true });
+        const id = r.id;
+        const fill = new Set(expectedFill(r.ranking, 8));
+        const directs = new Set(named(id, [1, 2, 3, 4]));
+        const drawn = session(id).pools as Pool[];
+        const poolOf = (fid: string) => drawn.findIndex(p => p.fencers.some(y => y.id === fid));
+        // Retraits issus de la qualificative (un X, un restant du tableau qualificatif) dans les
+        // premières poules ; entrées sans phase avant (FIE : abandon, FFE : forfait) dans les
+        // dernières. Le classement générique range les retraits dans l'ordre des poules : sans
+        // la règle, les issus de la qualificative passeraient devant les entrées directes.
+        const byPool = (ids: string[]) => [...ids].sort((a, b) => poolOf(a) - poolOf(b));
+        const x = byPool([...fill])[0];
+        const restant = byPool(r.restants)[0];
+        const fie = byPool(named(id, [1, 2]))[1];
+        const ffe = byPool(named(id, [3, 4]))[1];
+        expect(directs.has(fie) && directs.has(ffe)).toBe(true);
+        expect(Math.max(poolOf(x), poolOf(restant))).toBeLessThan(
+          Math.min(poolOf(fie), poolOf(ffe))
+        );
+        // Ordre d'entrée du tour (rang porté par le tireur de la poule)
+        const seedOf = (fid: string) =>
+          drawn.flatMap(p => p.fencers).find(y => y.id === fid)!.ranking ?? Infinity;
+        const issued = [x, restant].sort((a, b) => seedOf(a) - seedOf(b));
+        const withdrawals: Array<[string, 'abandon' | 'forfait']> = [
+          [x, 'abandon'],
+          [restant, 'abandon'],
+          [fie, 'abandon'],
+          [ffe, 'forfait'],
+        ];
+        const pools = () => session(id).pools as Pool[];
+        const score = async (m: Pool['matches'][number]) => {
+          const aWins = entryRank(m.fencerA!.id) < entryRank(m.fencerB!.id);
+          await call('recordScore', {
+            competitionId: id,
+            matchId: m.id,
+            scoreA: aWins ? m.maxScore : 2,
+            scoreB: aWins ? 2 : m.maxScore,
+          });
+        };
+        // Un match joué par retiré (motif autre que DNS), puis le retrait
+        for (const [fencerId, reason] of withdrawals) {
+          const first = pools()
+            .flatMap(p => p.matches)
+            .find(
+              m =>
+                m.status !== MatchStatus.FINISHED &&
+                (m.fencerA?.id === fencerId || m.fencerB?.id === fencerId) &&
+                !withdrawals.some(
+                  ([w]) => w !== fencerId && (m.fencerA?.id === w || m.fencerB?.id === w)
+                )
+            );
+          if (first) await score(first);
+          await call('withdrawFencer', { competitionId: id, fencerId, reason });
+        }
+        for (const p of pools())
+          for (const m of p.matches) if (m.status !== MatchStatus.FINISHED) await score(m);
+        await call('generateTableau', { competitionId: id });
+        // Classement du tour (enregistré) et qualifiés du tableau final, par nom
+        const nameOf = (fid: string) => db.getFencer(fid)!.lastName;
+        const roundRanking = (session(id).overallRanking as Array<{ fencer: { id: string } }>).map(
+          e => nameOf(e.fencer.id)
+        );
+        const qualified = [
+          ...new Set(
+            (session(id).tableauMatches as TableauMatch[])
+              .flatMap(m => [m.fencerA?.id, m.fencerB?.id])
+              .filter((y): y is string => !!y)
+          ),
+        ]
+          .map(nameOf)
+          .sort();
+        await playBracket(id);
+        return { id, r, x, restant, fie, ffe, issued, roundRanking, qualified };
+      }
+
+      it('classés aux deux dernières places de la nationale (ordre d’entrée), derrière forfait et abandon des entrées directes, devant les éliminés d’avant ; FFF et XML ffe / fie suivent', async () => {
+        const { id, r, x, restant, fie, ffe, issued } = await withWithdrawals(true);
+        expect(db.getFencer(x)!.exclusionReason).not.toBe('dns');
+        const final = resultsData(ctx, id).finalRanking;
+        const order = final.map(e => e.fencer.id);
+        expect(order).toHaveLength(34);
+        expect(new Set(order.slice(0, 20))).toEqual(new Set(r.nationale.ids));
+        // Les deux dernières places de la nationale, dans l'ordre d'entrée du tour
+        expect(order.slice(18, 20)).toEqual(issued);
+        expect(final.slice(18, 20).map(e => e.rank)).toEqual([19, 20]);
+        for (const y of [fie, ffe]) expect(order.indexOf(y)).toBeLessThan(18);
+        const tableauOut = [...r.inTableau].filter(y => !r.restants.includes(y));
+        for (const y of tableauOut) expect(order.indexOf(y)).toBeGreaterThanOrEqual(20);
+        expect(replayDivergences(id)).toEqual([]);
+
+        // Exports : même rang (FFF, XML ffe, XML fie)
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bpm-abandon-last-'));
+        try {
+          const fff = await exportResults(ctx, id, {
+            format: 'fff',
+            outputPath: path.join(dir, 'r.fff'),
+            overwrite: true,
+          });
+          const lines = fs.readFileSync(fff.path, 'latin1').split(/\r?\n/);
+          const fffRank = (fid: string) => {
+            const name = db.getFencer(fid)!.lastName;
+            const line = lines.find(l => l.startsWith(`${name},`));
+            return Number(line!.split(';')[3].replace(/,$/, ''));
+          };
+          expect(issued.map(fffRank)).toEqual([19, 20]);
+          for (const profile of ['ffe', 'fie'] as const) {
+            const xml = competitionResultsXml(ctx, id, { profile });
+            const xmlRank = (fid: string) => {
+              const name = db.getFencer(fid)!.lastName;
+              const line = xml
+                .split('\n')
+                .find(l => /<Tireur\b/.test(l) && l.includes(`"${name}"`));
+              return Number(/Classement="(\d+)"/.exec(line!)![1]);
+            };
+            expect(issued.map(xmlRank), profile).toEqual([19, 20]);
+            // Statut inchangé : abandon (A) au profil ffe, motif médical (MED) au profil fie
+            const statut = profile === 'ffe' ? 'A' : 'MED';
+            for (const fid of issued) {
+              const name = db.getFencer(fid)!.lastName;
+              const line = xml
+                .split('\n')
+                .find(l => /<Tireur\b/.test(l) && l.includes(`"${name}"`));
+              expect(line, profile).toContain(`Statut="${statut}"`);
+            }
+          }
+          // Export XML de l'écran : construit par le moteur (getResultsXml, ADR-0076)
+          for (const profile of ['ffe', 'fie'] as const) {
+            const { content } = (await call('getResultsXml', { competitionId: id, profile })) as {
+              content: string;
+            };
+            const ranks = issued.map(fid => {
+              const name = db.getFencer(fid)!.lastName;
+              const line = content
+                .split('\n')
+                .find(l => /<Tireur\b/.test(l) && l.includes(`"${name}"`))!;
+              return Number(/Classement="(\d+)"/.exec(line)![1]);
+            });
+            expect(ranks, profile).toEqual([19, 20]);
+          }
+          // CSV et HTML (source du PDF) du moteur : les issus de la qualificative après les
+          // retraits des entrées directes
+          for (const format of ['csv', 'html'] as const) {
+            const out = await exportResults(ctx, id, {
+              format,
+              outputPath: path.join(dir, `r.${format}`),
+              overwrite: true,
+            });
+            const text = fs.readFileSync(out.path, 'utf-8');
+            const at = (fid: string) => text.indexOf(db.getFencer(fid)!.lastName);
+            for (const y of [fie, ffe])
+              for (const z of issued) expect(at(z), format).toBeGreaterThan(at(y));
+            expect(at(issued[0]), format).toBeLessThan(at(issued[1]));
+          }
+          // Outil MCP export_results : même rang (FFF, XML FIE)
+          const deps = {
+            db,
+            notify: () => {},
+            remoteServers: () => [],
+            allowedRoots: () => [dir],
+          } as never;
+          const tool = async (format: string, file: string) => {
+            const reply = (await handleMcpMessage(
+              {
+                jsonrpc: '2.0',
+                id: 1,
+                method: 'tools/call',
+                params: {
+                  name: 'export_results',
+                  arguments: { competitionId: id, format, path: path.join(dir, file) },
+                },
+              },
+              deps,
+              '1',
+              undefined,
+              true
+            )) as { result?: { isError?: boolean; content: Array<{ text: string }> } };
+            expect(reply.result?.isError, reply.result?.content[0].text).toBeFalsy();
+            return path.join(dir, file);
+          };
+          const mcpLines = fs.readFileSync(await tool('fff', 'mcp.fff'), 'latin1').split(/\r?\n/);
+          const mcpRank = (fid: string) => {
+            const name = db.getFencer(fid)!.lastName;
+            return Number(
+              mcpLines
+                .find(l => l.startsWith(`${name},`))!
+                .split(';')[3]
+                .replace(/,$/, '')
+            );
+          };
+          expect(issued.map(mcpRank)).toEqual([19, 20]);
+          const mcpFie = fs.readFileSync(await tool('xml-fie', 'mcp-fie.xml'), 'utf-8');
+          for (const [i, fid] of issued.entries()) {
+            const name = db.getFencer(fid)!.lastName;
+            const line = mcpFie
+              .split('\n')
+              .find(l => /<Tireur\b/.test(l) && l.includes(`"${name}"`))!;
+            expect(line).toContain(`Classement="${19 + i}"`);
+            expect(line).toContain('Statut="MED"');
+          }
+        } finally {
+          fs.rmSync(dir, { recursive: true, force: true });
+        }
+      }, 60_000);
+
+      it('classement du tour et qualification inchangés par le réglage : seul le classement final bouge', async () => {
+        for (const setting of [true, false]) {
+          const w = await withWithdrawals(setting);
+          // Qualification : tableau final de 8, sans aucun tireur retiré
+          expect(w.qualified, String(setting)).toHaveLength(8);
+          for (const y of [w.x, w.restant, w.fie, w.ffe])
+            expect(w.qualified, String(setting)).not.toContain(db.getFencer(y)!.lastName);
+          // Classement du tour : les issus de la qualificative restent devant les entrées directes
+          const name = (fid: string) => db.getFencer(fid)!.lastName;
+          for (const y of [w.x, w.restant])
+            expect(w.roundRanking.indexOf(name(y)), String(setting)).toBeLessThan(
+              w.roundRanking.indexOf(name(w.fie))
+            );
+          // Classement final : derrière elles avec le réglage seulement
+          const final = resultsData(ctx, w.id).finalRanking.map(e => e.fencer.id);
+          expect(final.indexOf(w.x) > final.indexOf(w.fie), String(setting)).toBe(setting);
+        }
+      }, 120_000);
+
+      it('réglage posé après les retraits, épreuve terminée : classement final recalculé', async () => {
+        const { id, r, issued } = await withWithdrawals(false);
+        const before = resultsData(ctx, id).finalRanking.map(e => e.fencer.id);
+        expect(before.slice(18, 20)).not.toEqual(issued);
+        await call('updateCompetitionFormula', {
+          competitionId: id,
+          operations: [{ op: 'setPhase', phase: 'pool-1', settings: { abandonLast: true } }],
+        });
+        const after = resultsData(ctx, id).finalRanking;
+        expect(new Set(after.slice(0, 20).map(e => e.fencer.id))).toEqual(new Set(r.nationale.ids));
+        expect(after.slice(18, 20).map(e => e.fencer.id)).toEqual(issued);
+        expect(after.slice(18, 20).map(e => e.rank)).toEqual([19, 20]);
+      }, 60_000);
+
+      it('réglage absent : classement générique (retraits de la nationale ensemble, dans l’ordre des poules)', async () => {
+        const { id, r, x, restant, fie, ffe } = await withWithdrawals(false);
+        const order = resultsData(ctx, id).finalRanking.map(e => e.fencer.id);
+        expect(new Set(order.slice(0, 20))).toEqual(new Set(r.nationale.ids));
+        expect(new Set(order.slice(16, 20))).toEqual(new Set([x, restant, fie, ffe]));
+        // Ordre des poules : les issus de la qualificative devant les entrées directes
+        expect(new Set(order.slice(16, 18))).toEqual(new Set([x, restant]));
+      }, 60_000);
+
+      it('réintégré avant la fin du tour : plus classé dernier', async () => {
+        const f = scaled();
+        const nationale = f.phases[2] as PoolRoundPhase;
+        nationale.qualification = { mode: 'fixed_count', count: 8, ties: 'initial_ranking' };
+        nationale.abandonLast = true;
+        const r = await run(f, field(2, 4), { byPlace: true });
+        const id = r.id;
+        const restant = r.restants[0];
+        const first = (session(id).pools as Pool[])
+          .flatMap(p => p.matches)
+          .find(m => m.fencerA?.id === restant || m.fencerB?.id === restant)!;
+        await call('recordScore', { competitionId: id, matchId: first.id, scoreA: 5, scoreB: 2 });
+        await call('withdrawFencer', { competitionId: id, fencerId: restant, reason: 'abandon' });
+        await call('reinstateFencer', { competitionId: id, fencerId: restant });
+        await playPools(id);
+        await call('generateTableau', { competitionId: id });
+        await playBracket(id);
+        const order = resultsData(ctx, id).finalRanking.map(e => e.fencer.id);
+        expect(db.getFencer(restant)!.status).not.toBe(FencerStatus.ABANDONED);
+        expect(order.indexOf(restant)).toBeLessThan(19);
+      }, 60_000);
+    });
+
     it('forfait d’un des premiers FFE : X augmente d’un aussi', async () => {
       const r = await run(scaled(), field(2, 4), { byPlace: true, forfait: [3] });
       expect(expectedFill(r.ranking, 9)).toHaveLength(9);
@@ -945,6 +1227,45 @@ d('formule et MCP (ADR-0048)', () => {
     ).rejects.toThrow(/entrée qui complète l’effectif/);
     // Refus tout ou rien : la formule de l'épreuve n'a pas bougé
     expect((db.getCompetition(c.id)!.settings!.formula as FormulaV2).phases).toHaveLength(2);
+  });
+
+  it('abandonLast : décrit par l’outil MCP, enregistré par updateCompetitionFormula et par l’outil, refusé au premier tour (ADR-0083)', async () => {
+    const tool = CONTRACT_MCP_TOOLS.write.find(t => t.name === 'update_competition_formula')!;
+    expect(tool.description).toMatch(/abandonLast/);
+    expect(tool.description).toMatch(/docs\/adr\/0083/);
+    const operations = [
+      { op: 'insertPhase', brick: 'pool', at: 1 },
+      { op: 'setPhase', phase: 'pool-1', settings: { abandonLast: true } },
+    ];
+    const stored = (id: string) =>
+      (db.getCompetition(id)!.settings!.formula as FormulaV2).phases.map(p =>
+        p.kind === 'pool' ? (p.abandonLast ?? null) : p.kind
+      );
+    // Par le contrat (écran, IPC), relu par getCompetitionFormula
+    const a = competition(formula(pool('p'), tableau('t')), 10);
+    await call('updateCompetitionFormula', { competitionId: a.id, operations });
+    expect(stored(a.id)).toEqual([null, true, 'tableau']);
+    const read = await call('getCompetitionFormula', { competitionId: a.id });
+    expect(JSON.stringify(read)).toMatch(/"abandonLast":true/);
+    // Par l'outil MCP : même formule
+    const deps = {
+      db,
+      notify: () => {},
+      remoteServers: () => new Map(),
+      allowedRoots: [],
+    } as never;
+    const b = competition(formula(pool('p'), tableau('t')), 10);
+    await tool.run(deps, { competitionId: b.id, operations });
+    expect(stored(b.id)).toEqual([null, true, 'tableau']);
+    // Premier tour : refusé (invalid_settings), formule inchangée
+    const c = competition(formula(pool('p'), tableau('t')), 10);
+    await expect(
+      tool.run(deps, {
+        competitionId: c.id,
+        operations: [{ op: 'setPhase', phase: 'pool-0', settings: { abandonLast: true } }],
+      })
+    ).rejects.toThrow(/invalid_settings/);
+    expect(stored(c.id)).toEqual([null, 'tableau']);
   });
 
   it('updateCompetitionFormula : entrées par la clé de la phase, verrou S6, équipes refusées', async () => {

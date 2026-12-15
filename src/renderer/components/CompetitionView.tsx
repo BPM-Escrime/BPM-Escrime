@@ -421,6 +421,8 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
         splitHistory: competitionCore.splitHistory,
         // Entrées directes d'une phase après le tableau arrêté : phase atteinte (docs/adr/0048)
         laterIds: competitionPhaseFlow.directEntries.laterIds,
+        // Abandon d'un tireur issu d'une phase antérieure classé dernier (docs/adr/0083)
+        abandonLast: competitionPhaseFlow.directEntries.abandonLast,
       }),
     [
       overallRanking,
@@ -430,6 +432,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
       competitionCore.stageHistory,
       competitionCore.splitHistory,
       competitionPhaseFlow.directEntries.laterIds,
+      competitionPhaseFlow.directEntries.abandonLast,
     ]
   );
 

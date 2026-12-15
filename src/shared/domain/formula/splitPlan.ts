@@ -9,6 +9,7 @@
  */
 
 import { rankAfterStages, type TableauStageRecord } from '../tableau/tableauStage';
+import { placeAbandonLast, type AbandonLastPlacement } from '../ranking/abandonLast';
 import type { Fencer, PoolRanking, TiesAtBar } from '../../types';
 import { cutAtBar, getAdvancementCount, type TiedAtBar } from '../ranking/advancement';
 import type { SplitBranch, SplitPhase } from './formulaV2';
@@ -176,16 +177,21 @@ export function rankingWithoutSplit(
 /**
  * Classement final de l'épreuve d'origine (écran, CSV, XML, PDF) : sans les tireurs passés dans
  * une branche (classés dans les filles, ADR-0039), puis éliminés du tableau arrêté avant les
- * éliminés des poules (Q5 d'ADR-0037).
+ * éliminés des poules (Q5 d'ADR-0037) ; abandon d'un tireur issu d'une phase antérieure classé
+ * dernier des tireurs de sa phase (docs/adr/0083).
  */
 export function originFinalRanking(
   ranking: PoolRanking[],
   stages: TableauStageRecord[],
   history: readonly SplitHistoryEntry[],
   /** Entrées directes d'une phase qui suit le dernier tableau arrêté (docs/adr/0048) */
-  laterIds?: ReadonlySet<string>
+  laterIds?: ReadonlySet<string>,
+  /** Tours `abandonLast` et leurs tireurs concernés (`abandonLastPlacements`, docs/adr/0083) */
+  abandonLast: readonly AbandonLastPlacement[] = []
 ): { ranking: PoolRanking[]; eliminatedAt: Map<string, string> } {
-  return rankAfterStages(rankingWithoutSplit(ranking, history), stages, laterIds);
+  const staged = rankAfterStages(rankingWithoutSplit(ranking, history), stages, laterIds);
+  if (abandonLast.length === 0) return staged;
+  return { ...staged, ranking: placeAbandonLast(staged.ranking, abandonLast) };
 }
 
 /** Branche dans la simulation de la formule : effectif connu (rang) ou selon les tireurs */

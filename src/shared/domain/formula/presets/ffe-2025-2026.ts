@@ -63,13 +63,16 @@ const FIVE_SIX = { sizeMin: 5, sizeMax: 6 };
  * Épreuve nationale sur 1,5 jour (19.1.1, 19.2.1 ; docs/adr/0048) : qualificative (tour de poules
  * à 7 ou 6, jusqu'à 30 % d'éliminés), `direct` premiers des poules qualifiés directement, tableau
  * qui qualifie `stopAt` tireurs ; nationale de `target` tireurs (directs puis issus du tableau,
- * placés selon la qualificative) en poules de 7, `qualified` qualifiés, tableau sans repêchage
+ * placés selon la qualificative) en poules de 7, `qualified` qualifiés, tableau sans repêchage ;
+ * `abandonLast` : abandon pendant les poules de la nationale d'un tireur issu de la qualificative
+ * classé dernier de la nationale (19.2.1, docs/adr/0083 ; pas en 19.1.1)
  */
 const nationalOnePointFive = (o: {
   direct: number;
   stopAt: number;
   target: number;
   qualified: number;
+  abandonLast?: boolean;
 }) =>
   formulaV2([
     {
@@ -87,6 +90,7 @@ const nationalOnePointFive = (o: {
       id: 'nationale',
       entries: [{ from: 'qualificative', ranks: { from: 1, to: o.direct } }],
       target: o.target,
+      ...(o.abandonLast ? { abandonLast: true } : {}),
     },
     tableau({ id: 'tableau-national', maxScore: 15 }),
   ]);
@@ -145,8 +149,8 @@ export const FFE_2025_2026: readonly FormulaTemplate[] = [
     'ind-nationale-m17-m20-hommes-1-5-jour',
     'Épreuve nationale M17 / M20 hommes sur 1,5 jour',
     { categories: M17_M20, team: false, genders: [Gender.MALE] },
-    `19.2.1 — qualificative : 1 tour de poules à 7 ou 6, décalage par club, 34 qualifiés pour la nationale à l’issue des poules, tableau qui qualifie 64 tireurs ; nationale de 98 : tour de poules à 7, décalage par club, 88 qualifiés, tableau sans repêchage, tireurs placés dans les poules selon la qualificative ; abandon pendant le tour de poules d’un tireur issu de la qualificative classé dernier : non géré ; ${ONE_POINT_FIVE}`,
-    nationalOnePointFive({ direct: 34, stopAt: 64, target: 98, qualified: 88 })
+    `19.2.1 — qualificative : 1 tour de poules à 7 ou 6, décalage par club, 34 qualifiés pour la nationale à l’issue des poules, tableau qui qualifie 64 tireurs ; nationale de 98 : tour de poules à 7, décalage par club, 88 qualifiés, tableau sans repêchage, tireurs placés dans les poules selon la qualificative ; abandon pendant le tour de poules d’un tireur issu de la qualificative classé dernier de la nationale (ADR-0083) ; ${ONE_POINT_FIVE}`,
+    nationalOnePointFive({ direct: 34, stopAt: 64, target: 98, qualified: 88, abandonLast: true })
   ),
   ffe(
     'ind-m17-m20-n1',

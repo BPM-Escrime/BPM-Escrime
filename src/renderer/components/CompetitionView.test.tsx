@@ -512,6 +512,57 @@ describe('CompetitionView', () => {
     ]);
   });
 
+  it('résultats : abandon d’un tireur issu du tour d’avant sur un tour abandonLast, dernier du tour au classement transmis (ADR-0083)', async () => {
+    const round = {
+      kind: 'pool',
+      sizeMin: 3,
+      sizeMax: 3,
+      maxScore: 5,
+      timerSeconds: 180,
+      qualification: { mode: 'all' },
+      seeding: 'previous_round',
+      boutOrder: 'fie',
+    };
+    const formula = {
+      version: 2,
+      general: {},
+      phases: [
+        { ...round, id: 'p1' },
+        { ...round, id: 'p2', abandonLast: true },
+      ],
+    };
+    const fencers = [fencer(1, FencerStatus.ABANDONED), ...[2, 3, 4, 5, 6].map(n => fencer(n))];
+    const pool = (id: string, xs: Fencer[]) => ({ id, number: 1, fencers: xs, matches: [] });
+    const row = (x: Fencer, rank: number) => ({
+      fencer: x,
+      rank,
+      victories: 0,
+      defeats: 0,
+      matchesPlayed: 0,
+      touchesScored: 0,
+      touchesReceived: 0,
+      index: 0,
+      ratio: 0,
+    });
+    mockElectronAPI(fencers, {
+      currentPhase: 6,
+      currentPoolRound: 2,
+      pools: [pool('b', fencers.slice(0, 3))],
+      poolHistory: [[pool('a', fencers.slice(0, 3)), pool('c', fencers.slice(3, 6))]],
+      overallRanking: fencers.map((x, i) => row(x, i + 1)),
+    });
+    resultsProps.last = null;
+    renderView(competition({ poolRounds: 2, hasDirectElimination: false, formula }));
+    await screen.findByTestId('results-view');
+    await waitFor(() =>
+      expect(
+        (lastResultsProps()?.poolRanking as Array<{ fencer: Fencer }> | undefined)?.map(
+          r => r.fencer.id
+        )
+      ).toEqual(['f2', 'f3', 'f1', 'f4', 'f5', 'f6'])
+    );
+  });
+
   it('cliquer une phase désactivée ne change pas de phase', async () => {
     mockElectronAPI([1, 2, 3, 4].map(n => fencer(n)));
     renderView();

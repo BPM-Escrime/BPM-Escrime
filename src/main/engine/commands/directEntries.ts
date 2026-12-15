@@ -40,6 +40,10 @@ import { sortByEntryRank } from '../../../shared/domain/tableau/tableauDraw';
 import { seedFencersFromRanking } from '../../../shared/utils/poolRounds';
 import { barragesStateOf } from '../../../shared/domain/ranking/barrage';
 import { tableauStagesOf } from '../../../shared/domain/tableau/tableauStage';
+import {
+  abandonLastPlacements,
+  type AbandonLastPlacement,
+} from '../../../shared/domain/ranking/abandonLast';
 import { CommandError, type CommandContext } from './context';
 import { readSession } from './sessionView';
 
@@ -269,6 +273,25 @@ export function sessionLaterIds(
   return ctx
     ? directEntrantsAfterStages(comp.settings?.formula, closedStagesOf(session), ctx)
     : new Set();
+}
+
+/**
+ * Classement final : tireurs issus d'une phase antérieure qui abandonnent pendant un tour
+ * `abandonLast`, classés derniers de ce tour (docs/adr/0083) ; tours joués et tour en cours
+ */
+export function sessionAbandonLast(
+  comp: Competition,
+  session: Session,
+  fencers: readonly Fencer[]
+): AbandonLastPlacement[] {
+  const pools = poolsOf(session.pools);
+  const history = Array.isArray(session.poolHistory) ? (session.poolHistory as Pool[][]) : [];
+  return abandonLastPlacements({
+    formula: comp.settings?.formula,
+    rounds: pools.length > 0 ? [...history, pools] : history,
+    stages: tableauStagesOf(session.stageHistory),
+    fencers,
+  });
 }
 
 /**

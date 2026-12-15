@@ -46,6 +46,7 @@ const POOL_DIFF = [
   'boutOrder',
   'stripsPerPool',
   'distribution',
+  'abandonLast',
   'entries',
   'target',
 ] as const;

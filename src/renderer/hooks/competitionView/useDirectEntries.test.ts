@@ -8,6 +8,7 @@ import { renderHook } from '@testing-library/react';
 import { FencerStatus, type Fencer, type Pool } from '../../../shared/types';
 import type { FormulaV2 } from '../../../shared/domain/formula/formulaV2';
 import type { TableauStageRecord } from '../../../shared/domain/tableau/tableauStage';
+import { resultsRanking } from '../../../shared/domain/ranking/resultsRanking';
 import { useDirectEntries } from './useDirectEntries';
 
 const f = (n: number) =>
@@ -141,5 +142,50 @@ describe('useDirectEntries (ADR-0048)', () => {
     );
     expect(result.current.entryTableau).toBe(false);
     expect(result.current.tableauEntries).toBeUndefined();
+  });
+
+  it('abandon d’un tireur issu du tour d’avant sur un tour abandonLast : placements de l’écran, dernier de la phase au classement final (ADR-0083)', () => {
+    const round1 = formula.phases[0];
+    const twoRounds: FormulaV2 = {
+      ...formula,
+      phases: [round1, { ...round1, id: 'p2', abandonLast: true } as FormulaV2['phases'][number]],
+    };
+    const abandoned = { ...fencers[0], status: FencerStatus.ABANDONED };
+    const live = [abandoned, ...fencers.slice(1)];
+    const pool = (id: string, xs: Fencer[]) =>
+      ({ id, fencers: xs, matches: [] }) as unknown as Pool;
+    const props = {
+      formula: twoRounds,
+      fencers: live,
+      entryOrder: undefined,
+      pools: [pool('b', [abandoned, fencers[1], fencers[2]])],
+      poolHistory: [[pool('a', fencers.slice(0, 3)), pool('c', fencers.slice(3, 6))]],
+      stageHistory: [],
+      overallRanking: [],
+      isLaserSabre: false,
+    };
+    const { result } = renderHook(() => useDirectEntries(props));
+    expect(result.current.abandonLast.map(p => [[...p.phaseIds], p.lastIds])).toEqual([
+      [['f1', 'f2', 'f3'], ['f1']],
+    ]);
+    // Classement final de l'écran (resultsRanking, comme CompetitionView) : f1 après f2 et f3,
+    // devant les éliminés du tour d'avant
+    const ranking = [abandoned, ...fencers.slice(1, 6)].map((x, i) => row(x, i + 1));
+    const shown = resultsRanking({
+      overallRanking: ranking,
+      activeSplitGroup: null,
+      stageHistory: [],
+      splitHistory: [],
+      abandonLast: result.current.abandonLast,
+    });
+    expect(shown.ranking.map(r => r.fencer.id)).toEqual(['f2', 'f3', 'f1', 'f4', 'f5', 'f6']);
+    // Réglage absent : aucun placement
+    const { result: plain } = renderHook(() =>
+      useDirectEntries({
+        ...props,
+        formula: { ...twoRounds, phases: [round1, { ...round1, id: 'p2' }] },
+      })
+    );
+    expect(plain.current.abandonLast).toEqual([]);
   });
 });

@@ -48,6 +48,7 @@ import {
   type RankingFilterKey,
 } from '../../../shared/domain/ranking/rankingFilters';
 import { bricksForLevel, formulaNeedsExpert } from '../../../shared/domain/formula/formulaExpert';
+import { hasFightBefore } from '../../../shared/domain/formula/poolDistributionIssues';
 import type { FormulaProgress, FormulaRemark } from '../../../shared/domain/formula/formulaRemarks';
 import {
   canRemoveV2,
@@ -570,6 +571,23 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
                 sources={entrySources(formula.phases.indexOf(pool))}
                 onChange={patch => set(patch)}
               />
+            )}
+            {/* Abandon d'un tireur issu d'une phase antérieure classé dernier de la phase
+                (RS FFE, docs/adr/0083) : tour précédé d'une phase de combat, pas en équipes */}
+            {!teamRelay && (hasFightBefore(formula.phases, pool) || pool.abandonLast) && (
+              <div className="form-group">
+                <label className="u-row cursor-pointer">
+                  <input
+                    type="checkbox"
+                    data-testid={`${id}-abandon-last`}
+                    checked={pool.abandonLast === true}
+                    // Décoché : réglage retiré (classement générique)
+                    onChange={e => set({ abandonLast: e.target.checked ? true : undefined })}
+                  />
+                  <span>{t('formulaEditor.abandon_last')}</span>
+                </label>
+                <small className="u-hint">{t('formulaEditor.abandon_last_hint')}</small>
+              </div>
             )}
             {p.round > 0 && (
               <div className="form-group">
