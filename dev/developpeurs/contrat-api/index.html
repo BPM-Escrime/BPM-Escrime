@@ -3454,6 +3454,16 @@ journalisée). Données jointes : <code>revision_conflict</code> → <code>{ rev
 <td>Club de la sauvegarde déjà présent sur le poste</td>
 </tr>
 <tr>
+<td><code>day_plan_stale</code></td>
+<td>conflict</td>
+<td>Plan de la journée publié entre-temps : relire puis publier</td>
+</tr>
+<tr>
+<td><code>day_plan_block_started</code></td>
+<td>conflict</td>
+<td>Bloc du plan déjà commencé : il ne se déplace plus</td>
+</tr>
+<tr>
 <td><code>license_ambiguous</code></td>
 <td>conflict</td>
 <td>Plusieurs tireurs de l’épreuve portent cette licence</td>
@@ -3477,6 +3487,11 @@ journalisée). Données jointes : <code>revision_conflict</code> → <code>{ rev
 <td><code>competition_open</code></td>
 <td>conflict</td>
 <td>Épreuve ouverte ou servie aux tablettes : à fermer avant l’anonymisation ou l’effacement</td>
+</tr>
+<tr>
+<td><code>day_plan_moves_unconfirmed</code></td>
+<td>rule</td>
+<td>Publication du plan : convocations déplacées, à confirmer (confirmMoves)</td>
 </tr>
 <tr>
 <td><code>score_invalid</code></td>

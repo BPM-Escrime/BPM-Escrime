@@ -3165,7 +3165,11 @@
   plusieurs pistes, §3 — <a href="../0074-poule-dedoublee/">ADR-0074</a> §6.)</em>
   <em>(Amendé le 2026-12-13, validé par le mainteneur avant le code : formule sans tableau, dernier
   tour de poules réglé = épreuve terminée, pas de <code>phase_settled</code> sans suite, §4 — voir
-  « Amendements ».)</em></li>
+  « Amendements ».)</em>
+  <em>(Amendé le 2026-12-14, annoncé par l'<a href="../0079-plan-publie-journee/">ADR-0079</a> §8 acceptée par le
+  mainteneur, écrit avec le code de #2702 : plan publié dans la sortie et tables lues, §2 ;
+  pastilles orange et
+  bleue, §4 ; fenêtre détachée, §6 — voir « Amendements ».)</em></li>
 <li><strong>Date</strong> : 2026-12-11</li>
 <li><strong>Tickets</strong> : #2706 (première version) ; suite de #2699 ; réunit #1958, #2474, #2498, #2533 ;
   l'orange dépend de #2702 (plan publié). Amende l'<a href="../0061-fenetres-competition-detachees/">ADR-0061</a></li>
@@ -3211,8 +3215,15 @@
 <li>Sortie : <code>{ day: { id, name, date }, now, blockedAlert, blockedMinutes, competitions[] }</code> ; par
   épreuve : identité (titre, arme, sexe, catégorie), <code>phase</code>, <code>matchesEntered</code>, <code>matchesTotal</code>
   (règle de l'ADR-0062), <code>announcedStart</code> (horaire <code>schedule</code> : début, sinon scratch, sinon appel ;
-  <code>"HH:MM"</code> ou null), <code>estimatedEnd</code> (horodatage ISO ou null), <code>status</code>, <code>blocks[]</code>.</li>
-<li>Pas d'écriture, pas de journal, pas de table, pas de migration. Lecture relue par l'onglet
+  <code>"HH:MM"</code> ou null), <code>estimatedEnd</code> (horodatage ISO ou null), <code>status</code>, <code>blocks[]</code>.
+  <em>(Amendé le 2026-12-14, <a href="../0079-plan-publie-journee/">ADR-0079</a> §8 :)</em> la sortie gagne
+  <code>publishedVersion</code> (version du plan publié, null sans plan) ; par épreuve, après
+  <code>estimatedEnd</code>, <code>announcedEnd</code> (ISO ou null) et <code>lateMinutes</code> (entier ou null) du plan publié.</li>
+<li><code>getDayTimeline</code> n'écrit rien et n'a ni journal, ni table, ni migration propres ; il lit le plan
+  publié et les blocs déplacés de l'<a href="../0079-plan-publie-journee/">ADR-0079</a> (ses opérations et sa
+  migration 60). <em>(Amendé le 2026-12-14, validé par le mainteneur après le contrôle ADR du lot 1
+  de #2702 : remplace « Pas d'écriture, pas de journal, pas de table, pas de migration. ».)</em>
+  Lecture relue par l'onglet
   toutes les 5 s et au retour sur la fenêtre, comme l'accueil (ADR-0062, amendement §3).</li>
 </ul>
 <h3 id="3-fin-estimée--planificateur-de-journée-recalé-réponse-1">3. Fin estimée : planificateur de journée recalé (réponse 1)<a class="headerlink" href="#3-fin-estimée--planificateur-de-journée-recalé-réponse-1" title="Permanent link">&para;</a></h3>
@@ -3243,8 +3254,12 @@
   horaire » : aucune fin annoncée, pas de jugement). Épreuve terminée : phase « finished »,
   tableau entièrement réglé, ou dernier tour de poules entièrement réglé d'une formule sans suite
   (ni tableau, ni quête, ni scission ; fin de la formule lue dans la formule v2, sinon dans les
-  réglages effectifs). <em>(Amendé le 2026-12-13, voir « Amendements ».)</em> <strong>Jamais de vert par défaut.</strong> <code>late</code>
-  (orange, fin estimée − fin annoncée ≥ seuil) est réservé au plan publié (#2702) : non produit ici.</li>
+  réglages effectifs). <em>(Amendé le 2026-12-13, voir « Amendements ».)</em> <strong>Jamais de vert par défaut.</strong> Avec un plan
+  publié (ADR-0079) : <code>late</code> (orange, fin estimée − fin annoncée ≥ <code>dayLateMinutes</code>, réglage du
+  poste, défaut 15 min) ; <code>on_time</code> (bleu, « À l'heure » : écart sous le seuil). Le rouge passe
+  avant l'orange ; sans plan publié, <code>unscheduled</code>. <em>(Amendé le 2026-12-14,
+  <a href="../0079-plan-publie-journee/">ADR-0079</a> §8 : remplace « <code>late</code> (orange, fin estimée − fin
+  annoncée ≥ seuil) est réservé au plan publié (#2702) : non produit ici. ».)</em></li>
 <li>Rouge quand au moins un signal dure depuis le seuil :</li>
 <li><code>phase_settled</code> : tous les matchs de la phase en cours sont réglés, la phase suivante n'est pas
     lancée ; durée comptée depuis la dernière activité de l'épreuve (dernier événement du journal
@@ -3280,7 +3295,10 @@
   fenêtre principale ». Ouvrir une épreuve depuis la fenêtre détachée l'ouvre dans la principale
   (<code>bpm:open-competition</code>, déjà prévu).</li>
 <li>Rattacher : message <code>bpm:attach-day</code> (émetteur vérifié : la fenêtre ouverte par la principale).
-  Fermer la fenêtre : l'onglet Salle n'est pas rouvert (lecture seule, rien à confirmer).
+  Fermer la fenêtre : l'onglet Salle n'est pas rouvert (déplacements et publications sont
+  enregistrés aussitôt : rien à confirmer). <em>(Amendé le 2026-12-14,
+  <a href="../0079-plan-publie-journee/">ADR-0079</a> §8 : remplace « l'onglet Salle n'est pas rouvert
+  (lecture seule, rien à confirmer) ».)</em>
   Fermetures commandées par la principale (rechargée, fermée) : message <code>bpm:close-day-window</code>
   (émetteur vérifié : <code>window.opener</code>), pendant de <code>bpm:close-window</code> des épreuves.</li>
 <li>Une fenêtre Salle à la fois ; ouvrir la journée déjà détachée met sa fenêtre au premier plan.</li>
@@ -3324,6 +3342,13 @@
   <code>formulaEndOf</code>), et <code>phase_settled</code> n'est plus produit quand rien ne suit (<code>blockSignals</code>,
   <code>isLastPhaseSettled</code>). Les barrages (phase « placement ») gardent le signal : leur suite se
   décide à l'écran.</li>
+<li><strong>2026-12-14, §2, §4, §6 — plan publié</strong> (annoncé par l'<a href="../0079-plan-publie-journee/">ADR-0079</a>
+  §8, acceptée par le mainteneur le 2026-12-14 ; écrit avec le code de #2702) : la sortie sert la
+  version publiée, la fin annoncée et le retard de chaque épreuve ; l'orange (<code>late</code>) et le bleu
+  (<code>on_time</code>) ne sont produits qu'avec un plan publié, au seuil <code>dayLateMinutes</code> ; la fenêtre
+  détachée n'est plus en lecture seule, mais tout y est enregistré aussitôt. Précision du §2
+  validée par le mainteneur après le contrôle ADR du lot 1 : <code>getDayTimeline</code> reste sans
+  écriture, journal, table ni migration propres, et lit les tables de l'ADR-0079.</li>
 </ul>
 <h2 id="réponses-du-mainteneur-2026-12-11-avant-le-code">Réponses du mainteneur (2026-12-11, avant le code)<a class="headerlink" href="#réponses-du-mainteneur-2026-12-11-avant-le-code" title="Permanent link">&para;</a></h2>
 <ol>
