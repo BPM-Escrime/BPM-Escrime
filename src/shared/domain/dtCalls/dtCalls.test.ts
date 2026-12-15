@@ -3,7 +3,14 @@
  * ou acquittement, retrait idempotent.
  */
 import { describe, expect, it } from 'vitest';
-import { dtCallsOf, raiseDtCall, removeDtCall, type DtCallRequest } from './dtCalls';
+import {
+  dtCallStrips,
+  dtCallsOf,
+  raiseDtCall,
+  removeDtCall,
+  type DtCall,
+  type DtCallRequest,
+} from './dtCalls';
 
 const request = (arenaId: string, competitionId = 'c1'): DtCallRequest => ({
   competitionId,
@@ -49,5 +56,26 @@ describe('appels du DT (ADR-0059 §1)', () => {
     calls = raiseDtCall(calls, request('a1'), 1000, 2).calls;
     calls = raiseDtCall(calls, request('a3', 'c2'), 2000, 3).calls;
     expect(dtCallsOf(calls, 'c1').map(c => c.arenaId)).toEqual(['a1', 'a2']);
+  });
+});
+
+describe('pistes du badge « Appel DT » (ADR-0062 §4)', () => {
+  it('numéros croissants, sans doublon, de l’épreuve seule ; piste inconnue omise', () => {
+    let calls: DtCall[] = [];
+    let seq = 0;
+    const add = (arenaId: string, arenaNumber: number | null, competitionId = 'c1') => {
+      calls = [
+        ...raiseDtCall(calls, { ...request(arenaId, competitionId), arenaNumber }, 1000, ++seq)
+          .calls,
+      ];
+    };
+    add('a5', 5);
+    add('a2', 2);
+    add('a2bis', 2);
+    add('ax', null);
+    add('a1', 1, 'c2');
+    expect(dtCallStrips(calls, 'c1')).toEqual([2, 5]);
+    expect(dtCallStrips(calls, 'c2')).toEqual([1]);
+    expect(dtCallStrips(calls, 'c3')).toEqual([]);
   });
 });
