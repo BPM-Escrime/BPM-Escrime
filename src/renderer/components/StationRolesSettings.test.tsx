@@ -205,6 +205,16 @@ describe('éditeur de rôle, portée, matrice (ADR-0054 lot 5)', () => {
     expect(screen.getAllByRole('columnheader')).toHaveLength(8);
   });
 
+  it('rôle porté par un compte : refus du catalogue traduit', async () => {
+    roles = [{ id: 'r1', name: 'Pointeur', description: '', permissions: ['checkin:write'] }];
+    deleteRole.mockRejectedValueOnce(new ApiError('role_in_use', 'brut'));
+    render(<StationRolesSettings />);
+    fireEvent.click(await screen.findByLabelText('Supprimer le rôle'));
+    await waitFor(() =>
+      expect(showToast).toHaveBeenCalledWith(expect.stringContaining('retirez-le'), 'error')
+    );
+  });
+
   it('nom de rôle déjà pris : refus du catalogue traduit', async () => {
     createRole.mockRejectedValueOnce(new ApiError('role_name_taken', 'brut'));
     render(<StationRolesSettings />);
