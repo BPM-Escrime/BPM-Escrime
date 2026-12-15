@@ -11,7 +11,7 @@ recordScore: command({
   description: '…',
   input: z.object({ competitionId: Id, matchId: Id, scoreA: z.number().int(), … }),
   output: z.looseObject({ dryRun: z.boolean(), kind: z.enum(['pool', 'bracket']) }),
-  permission: 'score:write',
+  permissions: [GROUPE_SAISIE],
   mcp: { name: 'record_score', title: 'Saisir un score', idempotent: true },
 }),
 ```
@@ -20,8 +20,10 @@ recordScore: command({
 - `mcp` (facultatif) : outil MCP généré. Commande → outil d'écriture (si « Autoriser l'écriture »),
   requête → outil de lecture. Schéma JSON tiré de zod ; `npm run docs:mcp` le documente.
 - Implémentation : `handlers` dans `src/main/engine/api/engine.ts` (appel à `src/main/engine/commands`).
-- `permission` : un droit de `AccessRight` (`src/shared/domain/stations/roles.ts`, seule liste,
-  [ADR-0029](adr/0029-multi-poste-roles-bail.md)) :
+- `permissions` : liste de permissions (`PermissionId`, `src/shared/domain/stations/permissions.ts`,
+  [ADR-0029](adr/0029-multi-poste-roles-bail.md), [ADR-0054](adr/0054-amendement-0029-rbac-granulaire.md)) :
+  combinées par ET ; un élément peut être un groupe OU (tableau interne, ex. `GROUPE_SAISIE`).
+  Le tableau ci-dessous regroupe les anciens droits (`LEGACY_RIGHTS`, `src/shared/api/contractLegacy.ts`) :
 
 | Droit                                                  | Opérations                                                                                                                                                                                                                                                          |
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

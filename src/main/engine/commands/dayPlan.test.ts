@@ -414,7 +414,9 @@ d('plan publié (docs/adr/0079)', () => {
       'unpinDayPlanBlock',
       'publishDayPlan',
     ] as const)
-      expect((contract[op] as { permission?: string }).permission, op).toBe('station:admin');
+      expect((contract[op] as { permissions?: unknown }).permissions, op).toEqual([
+        'station:admin',
+      ]);
   });
 
   it('bloc disparu : son épingle est effacée à la publication suivante', async () => {

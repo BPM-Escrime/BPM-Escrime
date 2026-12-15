@@ -774,7 +774,7 @@ export const stationOperations = {
       version: z.number().int().min(1).optional().describe('Version ; absente : la dernière'),
     }),
     output: z.custom<PublishedDayPlan | null>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
     mcp: { name: 'get_published_day_plan', title: 'Plan publié de la journée' },
   }),
   listDayPlanVersions: query({
@@ -782,7 +782,7 @@ export const stationOperations = {
       'Versions publiées du plan de la journée, la première en tête : numéro, instant, auteur, convocations déplacées par rapport à la version précédente.',
     input: z.object({ dayId: DayId }),
     output: z.custom<DayPlanVersionInfo[]>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
     mcp: { name: 'list_day_plan_versions', title: 'Versions du plan de la journée' },
   }),
   pinDayPlanBlock: command({
@@ -799,7 +799,7 @@ export const stationOperations = {
       placed: { blockId: string; strips: number[]; start: string; end: string } | null;
       shifted: { requested: string; start: string; cause: string } | null;
     }>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
     mcp: { name: 'pin_day_plan_block', title: 'Déplacer un bloc du plan', idempotent: true },
   }),
   unpinDayPlanBlock: command({
@@ -807,7 +807,7 @@ export const stationOperations = {
       'Rend un bloc déplacé au planificateur (docs/adr/0079 §4) ; false s’il n’était pas déplacé.',
     input: z.object({ dayId: DayId, blockId: z.string().min(1).max(200) }),
     output: z.boolean(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
     mcp: {
       name: 'unpin_day_plan_block',
       title: 'Rendre un bloc au planificateur',
@@ -823,7 +823,7 @@ export const stationOperations = {
       confirmMoves: z.boolean().default(false),
     }),
     output: z.custom<{ version: number; publishedAt: string; moves: DayPlanMove[] }>(),
-    permission: 'station:admin',
+    permissions: ['station:admin'],
     mcp: { name: 'publish_day_plan', title: 'Publier le plan de la journée' },
   }),
   listRefereeAbsences: query({

@@ -17,7 +17,6 @@ import {
   FencerSchema,
   FencerTeamEntryShape,
   GROUPE_SAISIE,
-  GROUPE_STRUCTURE,
   Id,
   PendingBarrageSchema,
   Revision,
