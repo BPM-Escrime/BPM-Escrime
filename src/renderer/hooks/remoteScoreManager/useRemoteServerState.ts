@@ -57,6 +57,7 @@ export function useRemoteServerState(ctx: Ctx) {
     pools,
     tableauMatches,
     consolationBrackets,
+    plates,
     onArenaCountChange,
     onStripStartChange,
     onStartRemote,
@@ -323,10 +324,14 @@ export function useRemoteServerState(ctx: Ctx) {
   const prevDeMatchesKeyRef = useRef<string>('');
   const pendingDeMatches = useMemo(
     () =>
-      [...(tableauMatches || []), ...(consolationBrackets || []).flatMap(b => b.matches || [])]
+      [
+        ...(tableauMatches || []),
+        ...(consolationBrackets || []).flatMap(b => b.matches || []),
+        ...(plates || []).flatMap(p => p.matches),
+      ]
         .filter(m => m.winner === null && m.fencerA && m.fencerB)
         .map(m => ({ ...m, isTableau: true })),
-    [tableauMatches, consolationBrackets]
+    [tableauMatches, consolationBrackets, plates]
   );
   useEffect(() => {
     if (!isRemoteActive || !session) return;
@@ -412,7 +417,11 @@ export function useRemoteServerState(ctx: Ctx) {
     try {
       const { poolMatches, deMatches, allMatches } = buildSessionMatches(
         pools,
-        [...(tableauMatches || []), ...(consolationBrackets || []).flatMap(b => b.matches || [])],
+        [
+          ...(tableauMatches || []),
+          ...(consolationBrackets || []).flatMap(b => b.matches || []),
+          ...(plates || []).flatMap(p => p.matches),
+        ],
         computePoolStrips(pools, count, effectiveCommittedStart, unavailableStrips)
       );
       logger.debug(LogCategory.UI, '[RemoteScoreManager] Passing matches to server', {

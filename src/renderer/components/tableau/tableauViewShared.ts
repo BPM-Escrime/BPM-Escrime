@@ -9,6 +9,7 @@ import {
   FinalResult,
   ConsolationBracket,
 } from '../../../shared/domain/tableau/tableauTypes';
+import type { PlateTableau } from '../../../shared/domain/tableau/plate';
 
 export interface BracketMatch {
   id: string;
@@ -98,6 +99,14 @@ export interface TableauViewProps {
   weapon?: Weapon;
   consolationBrackets?: ConsolationBracket[];
   onConsolationBracketsChange?: (brackets: ConsolationBracket[]) => void;
+  /** Consolante créée par le moteur, relue dans l'état (docs/adr/0078) ; absente : aucune */
+  plate?: PlateTableau | null;
+  /** Piste ou arbitre d'un match de la consolante, par le moteur (assignMatches) */
+  onPlateAssign?: (a: {
+    matchId: string;
+    strip?: number | null;
+    refereeId?: string | null;
+  }) => void;
   readOnly?: boolean;
   /** Nombre max d'arbitres par match (mode expert) ; 1 = sélection unique */
   maxRefereesPerMatch?: number;

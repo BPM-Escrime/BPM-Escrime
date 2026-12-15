@@ -5,6 +5,7 @@
 import { epreuveTagOf } from '../../../shared/utils/epreuveTag';
 import type { PrintTracking } from '../../hooks/usePrintTracking';
 import {
+  plateAssigner,
   tableauAssignmentsDiff,
   tableauScoreOps,
   type AssignmentsInput,
@@ -36,6 +37,7 @@ import { TableauDrawStart } from '../tableau/TableauDrawStart';
 import { tableauEmplacements } from '../../../shared/domain/tableau/tableauCalculations';
 import { deriveFirstRound } from '../../../shared/domain/tableau/tableauTypes';
 import { entryRankOf } from '../../../shared/domain/fencers/entryRank';
+import type { PlateTableau } from '../../../shared/domain/tableau/plate';
 
 const TableauView = React.lazy(() => import('../TableauView'));
 
@@ -51,6 +53,8 @@ interface TableauPhaseProps {
   setTableauMatches: Dispatch<SetStateAction<TableauMatch[]>>;
   consolationBrackets: ConsolationBracket[];
   setConsolationBrackets: Dispatch<SetStateAction<ConsolationBracket[]>>;
+  /** Consolante créée par le moteur, relue dans l'état (docs/adr/0078) */
+  plate?: PlateTableau | null;
   finalResults: FinalResult[];
   setFinalResults: Dispatch<SetStateAction<FinalResult[]>>;
   /** Résultats déverrouillés pour modifier le tableau : état d'interface du poste (docs/adr/0017) */
@@ -119,6 +123,7 @@ const TableauPhase: React.FC<TableauPhaseProps> = ({
   setTableauMatches,
   consolationBrackets,
   setConsolationBrackets,
+  plate = null,
   finalResults,
   setFinalResults,
   tableauEditUnlocked = false,
@@ -279,6 +284,8 @@ const TableauPhase: React.FC<TableauPhaseProps> = ({
         onMatchesChange={handleMatchesChange}
         consolationBrackets={consolationBrackets}
         onConsolationBracketsChange={handleBracketsChange}
+        plate={plate}
+        onPlateAssign={plateAssigner(onAssign)}
         maxScore={tableMaxScore === 0 ? 999 : tableMaxScore}
         thirdPlaceMatch={thirdPlaceMatch}
         playAllPositions={playAllPositions}

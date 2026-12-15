@@ -19,6 +19,7 @@ import {
 } from '../../types';
 import type { ConsolationBracket, FinalResult, TableauMatch } from '../tableau/tableauTypes';
 import { tableauDrawStateOf, type TableauDrawState } from '../tableau/tableauDraw';
+import { plateStateOf, type PlateTableau } from '../tableau/plate';
 import { maxScoreLimits } from '../formula/laserMaxScores';
 
 /** Critère de séparation des tableaux (réglage postPoolSplitCriteria) */
@@ -108,6 +109,10 @@ export interface GroupTableau {
   finalResults: FinalResult[];
   /** Tirage du tableau du groupe (docs/adr/0045) ; absent : tableau tiré avant, ou pas tiré */
   tableauDraw?: TableauDrawState;
+  /** Consolante du groupe (docs/adr/0078, ADR-0024 amendée le 2026-12-14) ; absente : aucune */
+  plate?: PlateTableau;
+  /** Classement de la consolante du groupe (docs/adr/0078), servi par getCompetitionState */
+  plateRanking?: FinalResult[];
 }
 
 /** Identifiant de match d'un tableau de groupe : préfixé par le groupe (idempotent) */
@@ -152,11 +157,13 @@ export function sessionGroupTableaux(
   for (const [group, t] of Object.entries(raw as Record<string, Record<string, unknown>>)) {
     if (!t || typeof t !== 'object') continue;
     const draw = tableauDrawStateOf(t.tableauDraw);
+    const plate = plateStateOf(t.plate);
     out[group] = {
       tableauMatches: list<TableauMatch>(t.tableauMatches),
       consolationBrackets: list<ConsolationBracket>(t.consolationBrackets),
       finalResults: list<FinalResult>(t.finalResults),
       ...(draw ? { tableauDraw: draw } : {}),
+      ...(plate ? { plate } : {}),
     };
   }
   return out;
@@ -170,6 +177,15 @@ export function allTableauMatches(session: Record<string, unknown>): TableauMatc
   return [
     ...list<TableauMatch>(session.tableauMatches),
     ...Object.values(sessionGroupTableaux(session)).flatMap(t => t.tableauMatches),
+  ];
+}
+
+/** Consolantes de tous les tableaux de l'épreuve (docs/adr/0078) */
+export function allPlates(session: Record<string, unknown>): PlateTableau[] {
+  const root = plateStateOf(session.plate);
+  return [
+    ...(root ? [root] : []),
+    ...Object.values(sessionGroupTableaux(session)).flatMap(t => (t.plate ? [t.plate] : [])),
   ];
 }
 

@@ -60,6 +60,7 @@ import {
   type RankingFilter,
 } from '../../shared/domain/ranking/rankingFilters';
 import RankingFilterBar from './results/RankingFilterBar';
+import PlateRankingPanel from './results/PlateRankingPanel';
 import { rankingFilterLabels, rankingFilterOptions } from './results/rankingFilterOptions';
 import { exportFileName } from '../../shared/utils/fileNames';
 import { fileLabel } from '../../shared/utils/pdfExport/fileLabels';
@@ -85,6 +86,8 @@ interface ResultsViewProps {
   pools?: Pool[];
   tableauMatches?: TableauMatch[];
   consolationBrackets?: ConsolationBracket[];
+  /** Classement de la consolante, à part du classement officiel (docs/adr/0078) */
+  plateRanking?: FinalResult[];
   /**
    * Tableaux arrêtés clos à côté du tableau des résultats (tableau préliminaire suivi d'un
    * tableau, ADR-0037 amendée le 2026-11-29) : repris par le livret et les PDF des tableaux
@@ -350,6 +353,7 @@ const ResultsView: React.FC<ResultsViewProps> = ({
   pools,
   tableauMatches,
   consolationBrackets,
+  plateRanking = [],
   closedTableaux,
   isLaserSabre,
   tableMaxScore,
@@ -491,6 +495,24 @@ const ResultsView: React.FC<ResultsViewProps> = ({
         rankingTemplate,
         competition.title,
         origin
+      );
+    } catch (e) {
+      showToast((e as Error).message, 'error');
+    }
+  };
+
+  // PDF « Consolante » (docs/adr/0078) : son classement, à part du classement officiel
+  const exportPlatePDF = async () => {
+    try {
+      const logo = localStorage.getItem('bellepoule-logo') ?? undefined;
+      const { exportResultsToPDF } = await import('../../shared/utils/pdfExport');
+      const plateTitle = t('plate.ranking_title');
+      await exportResultsToPDF(
+        plateRanking,
+        `${plateTitle} — ${competition.title}`,
+        logo,
+        rankingTemplate,
+        `${competition.title} ${t('plate.title')}`
       );
     } catch (e) {
       showToast((e as Error).message, 'error');
@@ -832,6 +854,8 @@ const ResultsView: React.FC<ResultsViewProps> = ({
         </div>
       )}
       {!(split && fullResults.length === 0) && <RankingOriginNote lines={origin} />}
+      {/* Consolante (docs/adr/0078) : podium à part, sous le classement officiel */}
+      <PlateRankingPanel ranking={plateRanking} onExportPdf={() => void exportPlatePDF()} />
 
       {/* Boutons d'export */}
       <div style={RV_STYLES.exportRow}>

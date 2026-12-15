@@ -10,6 +10,8 @@ export interface RemoteScoreManagerProps {
   pools: Pool[];
   tableauMatches?: TableauMatch[];
   consolationBrackets?: ConsolationBracket[];
+  /** Consolante du tableau affiché (docs/adr/0078) : ses matchs vont aux pistes */
+  plates?: Array<{ matches: TableauMatch[] }>;
   onArenaCountChange?: (count: number) => void;
   /** Piste de départ de l'intervalle (la piste de fin = nombre transmis à onArenaCountChange) */
   onStripStartChange?: (start: number) => void;

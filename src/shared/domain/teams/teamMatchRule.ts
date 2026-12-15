@@ -425,9 +425,10 @@ export function teamFormulaIssues(
       else if (!TEAM_QUALIFICATIONS.includes(p.qualification.mode))
         brick(key, 'qualification : tous, nombre ou pourcentage');
     } else if (p.kind === 'tableau') {
-      // « Toutes les places » admis, avec sa borne placesUpTo (docs/adr/0046) ; seul le
-      // tableau arrêté reste refusé (ADR-0044 amendée le 2026-11-28)
+      // « Toutes les places » admis, avec sa borne placesUpTo (docs/adr/0046) ; le tableau
+      // arrêté et la consolante restent refusés (ADR-0044 amendée le 2026-11-28 et le 2026-12-14)
       if (p.stopAt) brick(key, 'tableau arrêté refusé');
+      if (p.plate !== undefined) brick(key, 'consolante refusée (docs/adr/0078)');
       if (i !== f.phases.length - 1) brick(key, 'le tableau termine la formule');
     }
   });

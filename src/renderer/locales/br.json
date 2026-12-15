@@ -2749,7 +2749,8 @@
     "all_places_title": "Emgannoù ar genstrivadeg : taolenn bennañ ha renkadur an holl lec'hioù",
     "organization_formula_desc": "Derezhioù an dournadeg hag o arventennoù",
     "organization_notes_desc": "Notennoù, darvoudoù hag evezhiadennoù a-hed ar genstrivadeg",
-    "goto_entry_ranking": "Renkadur an deroù"
+    "goto_entry_ranking": "Renkadur an deroù",
+    "plate": "{{a}}/{{b}} taolenn frealz"
   },
   "formulaSim": {
     "title": "Simuladur — {{n}} c'hoarier",
@@ -4765,7 +4766,14 @@
     "places_up_to": "Plasoù c’hoariet betek",
     "places_up_to_all": "An holl",
     "places_up_to_n": "{{n}}vet plas",
-    "places_up_to_hint": "Pelloc’h, plasoù hervez an dro tizhet ha renk an enmont ; prennet goude tennadeg an daolenn"
+    "places_up_to_hint": "Pelloc’h, plasoù hervez an dro tizhet ha renk an enmont ; prennet goude tennadeg an daolenn",
+    "plate": "Taolenn frealz",
+    "plate_none": "Hini ebet",
+    "plate_pool": "Dilamet er poulennoù",
+    "plate_firstRound": "Trec'hidi tro gentañ an daolenn",
+    "plate_both": "Dilamet er poulennoù ha trec'hidi an dro gentañ",
+    "plate_hint": "Taolenn a-ziforc'h evit ar re dilamet, gant he fodium. Ne cheñch ket ar renkadur ofisiel.",
+    "plate_third_place": "Krenn-dibenn an daolenn frealz"
   },
   "formulaHelp": {
     "open": "Skoazell : {{topic}}",
@@ -5360,5 +5368,12 @@
   "matchSchedule": {
     "planned": "≈ {{time}}",
     "planned_hint": "Eur raktreset (istimadur) : {{time}}"
+  },
+  "plate": {
+    "title": "Taolenn frealz",
+    "hint": "Taolenn frealz : taolenn a-ziforc'h evit ar re dilamet. Ne cheñch ket he renkadur ar renkadur ofisiel.",
+    "ranking_title": "Renkadur an daolenn frealz",
+    "ranking_note": "Renkadur a-ziforc'h : ne cheñch ket ar renkadur ofisiel hag an ezporzhiadurioù kevredadel.",
+    "export_pdf": "PDF taolenn frealz"
   }
 }

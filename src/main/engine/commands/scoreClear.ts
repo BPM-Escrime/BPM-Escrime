@@ -15,6 +15,7 @@ import {
   resetTableauMatch,
 } from '../../../shared/domain/tableau/tableauTypes';
 import { allTableauMatches } from '../../../shared/domain/ranking/splitGroups';
+import { assertPlateEntrantsOpen, plateInput } from './plate';
 import { CommandError, type CommandContext } from './context';
 import { slotOfMatch, slotPatch } from './groupTableaux';
 import { getCompetitionOrThrow } from './competitions';
@@ -104,13 +105,16 @@ export function clearScore(
   const brackets = slot.brackets;
   const inMain = tableau.some(m => m.id === input.matchId);
   const bracket = brackets.find(b => b.matches.some(m => m.id === input.matchId));
-  const list = inMain ? tableau : bracket!.matches;
+  // Consolante (docs/adr/0078) : match de la consolante du tableau
+  const inPlate = !inMain && !bracket && !!slot.plate;
+  const list = inMain ? tableau : bracket ? bracket.matches : slot.plate!.matches;
   const target = list.find(m => m.id === input.matchId)!;
   // « Toutes les places » : perdants déjà versés dans un tableau de classement → à l'écran
   const parentId = bracket?.id ?? 'main';
   const size = deriveFirstRound(tableau);
   if (
     comp.settings?.playAllPositions &&
+    !inPlate &&
     ((inMain && target.round === size * 2) ||
       brackets.some(b => b.parentBracketId === parentId && b.sourceRound === target.round))
   ) {
@@ -119,6 +123,9 @@ export function clearScore(
       'Tableau de classement déjà construit depuis ce tour : annulation à l’écran'
     );
   }
+  const plateIn = plateInput(ctx, comp, session, slot);
+  // Consolante des perdants du premier tour : entrants figés (docs/adr/0078)
+  assertPlateEntrantsOpen(plateIn, inMain && target.round === size);
   const reset = resetTableauMatch(list, input.matchId);
   if (!reset) throw new CommandError('next_match_played', 'Le tour suivant est déjà joué');
   const report = { dryRun: !!input.dryRun, kind: 'bracket' as const, matchId: input.matchId };
@@ -129,13 +136,20 @@ export function clearScore(
         b.id === bracket.id ? { ...b, matches: reset, isComplete: isBracketComplete(reset) } : b
       )
     : brackets;
-  const settled = settleBracket(comp, session, matches, nextBrackets, false, slot);
+  const plate = inPlate
+    ? { ...slot.plate!, matches: reset, isComplete: isBracketComplete(reset) }
+    : slot.plate;
+  const settled = settleBracket(comp, session, matches, nextBrackets, false, slot, {
+    ...plateIn,
+    current: plate,
+  });
   ctx.db.transaction(() => {
     persistTableau(ctx, comp, matches);
     writeSession(ctx, comp.id, {
       ...slotPatch(session, slot, {
         tableauMatches: matches,
         consolationBrackets: settled.brackets,
+        ...(plateIn.settings || plate ? { plate: settled.plate } : {}),
         finalResults: settled.finalResults,
       }),
       ...(session.currentPhase === PHASE.results ? { currentPhase: PHASE.tableau } : {}),

@@ -21,6 +21,8 @@ interface RefereesPhaseProps {
   setTableauMatches: Dispatch<SetStateAction<TableauMatch[]>>;
   consolationBrackets: ConsolationBracket[];
   setConsolationBrackets: Dispatch<SetStateAction<ConsolationBracket[]>>;
+  /** Matchs de la consolante (docs/adr/0078) : comptés dans les statistiques des arbitres */
+  plateMatches?: TableauMatch[];
   applyPoolRefereeAssignments: (assignments: Map<string, Referee>) => void;
   /** Arbitres écrits par le moteur (assignMatches, docs/adr/0017) ; absent : écran seul */
   assign?: (input: AssignmentsInput) => Promise<'recorded' | 'local' | 'refused'>;
@@ -37,6 +39,7 @@ const RefereesPhase: React.FC<RefereesPhaseProps> = ({
   setTableauMatches,
   consolationBrackets,
   setConsolationBrackets,
+  plateMatches = [],
   applyPoolRefereeAssignments,
   assign,
 }) => {
@@ -47,7 +50,11 @@ const RefereesPhase: React.FC<RefereesPhaseProps> = ({
       pools={pools}
       matches={assignableMatches}
       statsPoolMatches={[...poolHistory.flat(), ...pools].flatMap(poolMatchesWithReferee)}
-      statsTableauMatches={[...tableauMatches, ...consolationBrackets.flatMap(b => b.matches)]}
+      statsTableauMatches={[
+        ...tableauMatches,
+        ...consolationBrackets.flatMap(b => b.matches),
+        ...plateMatches,
+      ]}
       onRefereesChange={setReferees}
       onAssignmentsChange={async assignments => {
         // Par le moteur : poules, tableau et tableaux de classement ; l'écran relit l'état

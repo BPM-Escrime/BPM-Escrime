@@ -244,6 +244,16 @@ export interface AssignmentsInput {
   matches?: Array<{ matchId: string; strip?: number | null; refereeId?: string | null }>;
 }
 
+/**
+ * Piste ou arbitre d'un match de la consolante (docs/adr/0078) : écrit par le moteur seul
+ * (assignMatches, docs/adr/0017) ; sans moteur, rien
+ */
+export function plateAssigner(
+  assign: ((input: AssignmentsInput) => Promise<unknown>) | undefined
+): ((a: NonNullable<AssignmentsInput['matches']>[number]) => void) | undefined {
+  return assign ? a => void assign({ matches: [a] }) : undefined;
+}
+
 /** Arbitres et pistes écrits par le moteur (assignMatches, docs/adr/0017) */
 export function useAssignMatches(competitionId: string | undefined) {
   const client = useBpmClient();

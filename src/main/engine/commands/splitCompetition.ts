@@ -227,6 +227,7 @@ function daughterSession(branch: SplitBranch, ranking: PoolRanking[]): Record<st
     tableauMatches: [],
     finalResults: [],
     consolationBrackets: [],
+    plate: undefined,
     currentPoolRound: 1,
     skipPoolPhase: false,
     poolsLaunched: false,

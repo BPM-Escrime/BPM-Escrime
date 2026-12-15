@@ -22,6 +22,7 @@ import {
 import { CommandError, type CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
 import { readSession } from './sessionView';
+import { slotPatch, tableauSlots } from './groupTableaux';
 import {
   assertScoreSupported,
   assertSupported,
@@ -250,9 +251,22 @@ function refereeOrNull(ctx: CommandContext, competitionId: string, refereeId: st
 const refereeName = (ref: Referee | null) =>
   ref ? `${ref.firstName} ${ref.lastName}`.trim() : null;
 
+/** Arbitre principal d'un match de tableau remplacé, les autres gardés */
+const withReferee = <M extends { referees?: RefereeBrief[] }>(
+  m: M,
+  brief: RefereeBrief | null
+) => ({
+  ...m,
+  referee: brief,
+  referees: brief ? [brief, ...(m.referees ?? []).slice(1)] : [],
+});
+
+type RefereeBrief = { id: string; firstName: string; lastName: string };
+
 /**
  * Arbitre d'un match choisi à la main (docs/adr/0014 : `assignReferee` sur `matchId`) :
- * match de poule ou du tableau principal, ce match seulement. Tablette (« changer
+ * match de poule, du tableau principal ou de la consolante (docs/adr/0078), ce match
+ * seulement. Tablette (« changer
  * d'arbitre ») et écran passent par ici (#2151). Neutralité signalée sans bloquer.
  */
 function assignMatchReferee(
@@ -268,7 +282,13 @@ function assignMatchReferee(
   const pool = pools.find(p => p.matches.some(m => m.id === input.matchId));
   const tableau = sessionTableau(session);
   const tMatch = pool ? undefined : tableau.find(m => m.id === input.matchId);
-  const match = pool?.matches.find(m => m.id === input.matchId) ?? tMatch;
+  // Consolante (docs/adr/0078) : arbitre comme un match du tableau
+  const plateSlot =
+    pool || tMatch
+      ? undefined
+      : tableauSlots(comp, session).find(s => !!s.plate?.matches.some(m => m.id === input.matchId));
+  const pMatch = plateSlot?.plate?.matches.find(m => m.id === input.matchId);
+  const match = pool?.matches.find(m => m.id === input.matchId) ?? tMatch ?? pMatch;
   if (!match) {
     throw new CommandError(
       'match_not_found',
@@ -327,17 +347,21 @@ function assignMatchReferee(
               }
         ),
       });
+    } else if (plateSlot?.plate) {
+      const plate = plateSlot.plate;
+      writeSession(
+        ctx,
+        competitionId,
+        slotPatch(session, plateSlot, {
+          plate: {
+            ...plate,
+            matches: plate.matches.map(m => (m.id === match.id ? withReferee(m, brief) : m)),
+          },
+        })
+      );
     } else {
       writeSession(ctx, competitionId, {
-        tableauMatches: tableau.map(m =>
-          m.id !== match.id
-            ? m
-            : {
-                ...m,
-                referee: brief,
-                referees: brief ? [brief, ...(m.referees ?? []).slice(1)] : [],
-              }
-        ),
+        tableauMatches: tableau.map(m => (m.id !== match.id ? m : withReferee(m, brief))),
       });
     }
   });

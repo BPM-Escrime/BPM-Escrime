@@ -97,6 +97,8 @@ export interface AnalyticsDashboardProps {
   tableauMatches?: KpiTableauMatch[];
   /** Consolantes du mode « toutes les places » (décompte des matchs, #1817) */
   consolationBrackets?: Array<{ matches: KpiTableauMatch[] }>;
+  /** Consolantes créées par le moteur (décompte des matchs, docs/adr/0078) */
+  plates?: Array<{ matches: KpiTableauMatch[] }>;
   /** Classement général après poules */
   overallRanking?: PoolRanking[];
   /** Classement final après tableaux */
@@ -321,6 +323,7 @@ const AnalyticsDashboard_: React.FC<AnalyticsDashboardProps> = ({
   fencers,
   tableauMatches = [],
   consolationBrackets = [],
+  plates = [],
   overallRanking = [],
   finalResults = [],
   initialTab = 'performance',
@@ -429,6 +432,7 @@ const AnalyticsDashboard_: React.FC<AnalyticsDashboardProps> = ({
         pools,
         tableauMatches,
         consolationMatches: consolationBrackets.map(b => b.matches),
+        plateMatches: plates.map(p => p.matches),
         ...kpiOpts,
         durationSources,
         timings,
@@ -440,6 +444,7 @@ const AnalyticsDashboard_: React.FC<AnalyticsDashboardProps> = ({
       pools,
       tableauMatches,
       consolationBrackets,
+      plates,
       kpiOpts,
       durationSources,
       timings,

@@ -2749,7 +2749,8 @@
     "all_places_title": "Matchs de la compétition : tableau principal et classement de toutes les places",
     "organization_formula_desc": "Phases de l'épreuve et leurs réglages",
     "organization_notes_desc": "Notes, incidents et retours, tout le long de l'épreuve",
-    "goto_entry_ranking": "Classement d'entrée"
+    "goto_entry_ranking": "Classement d'entrée",
+    "plate": "{{a}}/{{b}} consolante"
   },
   "formulaSim": {
     "title": "Simulation — {{n}} tireurs",
@@ -4765,7 +4766,14 @@
     "places_up_to": "Places tirées jusqu’à",
     "places_up_to_all": "Toutes",
     "places_up_to_n": "{{n}}e place",
-    "places_up_to_hint": "Au-delà, places par tour atteint puis rang d’entrée ; figé une fois le tableau tiré"
+    "places_up_to_hint": "Au-delà, places par tour atteint puis rang d’entrée ; figé une fois le tableau tiré",
+    "plate": "Consolante",
+    "plate_none": "Aucune",
+    "plate_pool": "Éliminés des poules",
+    "plate_firstRound": "Perdants du premier tour du tableau",
+    "plate_both": "Éliminés des poules et perdants du premier tour",
+    "plate_hint": "Tableau à part pour les éliminés, avec son propre podium. Le classement officiel ne change pas.",
+    "plate_third_place": "Petite finale de la consolante"
   },
   "formulaHelp": {
     "open": "Aide : {{topic}}",
@@ -5360,5 +5368,12 @@
   "matchSchedule": {
     "planned": "≈ {{time}}",
     "planned_hint": "Heure prévue (estimation) : {{time}}"
+  },
+  "plate": {
+    "title": "Consolante",
+    "hint": "Consolante : tableau à part des éliminés. Son classement ne change pas le classement officiel.",
+    "ranking_title": "Classement de la consolante",
+    "ranking_note": "Classement à part : le classement officiel et les exports fédéraux ne changent pas.",
+    "export_pdf": "PDF Consolante"
   }
 }

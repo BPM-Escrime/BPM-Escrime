@@ -8,6 +8,7 @@
  * rencontres jouent les places « première place + k » et suivantes. Pur : ni heure ni hasard.
  * Licensed under GPL-3.0
  */
+import { takesFirstRoundLosers, takesPoolEliminated, type PlateSettings } from './plateSettings';
 
 /** Places tirées d'un tableau (formule v2) */
 export interface TableauPlacesOptions {
@@ -23,7 +24,10 @@ export interface TableauPlacesOptions {
  * Places tirées d'un tableau portées par la formule de simulation (simulationFormulaOf) en plus
  * de la configuration v1 ; absentes de la formule enregistrée
  */
-export type SimulationTableauPlaces = Pick<TableauPlacesOptions, 'allPlaces' | 'placesUpTo'>;
+export type SimulationTableauPlaces = Pick<TableauPlacesOptions, 'allPlaces' | 'placesUpTo'> & {
+  /** Consolante (docs/adr/0078) : ses matchs comptent dans le décompte et la durée */
+  plate?: PlateSettings;
+};
 
 /** Plus petite puissance de 2 ≥ n (1 pour n ≤ 1) */
 const nextPow2 = (n: number): number => {
@@ -71,4 +75,22 @@ export function tableauMatchCount(entrants: number, options: TableauPlacesOption
   if (options.allPlaces) return bracketMatches(entrants, 1, options.placesUpTo);
   const third = options.thirdPlace && realMatchesAt(entrants, 2) === 2 ? 1 : 0;
   return entrants - 1 + third;
+}
+
+/**
+ * Matchs de la consolante pour la simulation (docs/adr/0078) : perdants du premier tour effectif
+ * (tireurs − moitié du tableau), éliminés de la poule juste avant, ou les deux ; une rencontre
+ * par entrant moins une, petite finale si elle se tire
+ */
+export function plateMatchCount(
+  plate: PlateSettings,
+  fencers: number,
+  bracketSize: number,
+  poolEliminated: number
+): number {
+  const losers = Math.max(0, fencers - bracketSize / 2);
+  const entrants =
+    (takesFirstRoundLosers(plate) ? losers : 0) +
+    (takesPoolEliminated(plate) ? Math.max(0, poolEliminated) : 0);
+  return tableauMatchCount(entrants, { thirdPlace: plate.thirdPlace });
 }

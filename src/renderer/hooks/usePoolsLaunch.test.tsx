@@ -6,6 +6,7 @@ import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import {
+  plateAssigner,
   engineSeparation,
   poolComposition,
   tableauAssignmentsDiff,
@@ -279,5 +280,21 @@ describe('tableauScoreOps (retour arrière, remplissage automatique)', () => {
       empty[2],
     ];
     expect(tableauScoreOps(empty, special)).toBeNull();
+  });
+});
+
+describe('plateAssigner (ADR-0078)', () => {
+  it('piste ou arbitre d’un match de la consolante : une commande assignMatches', () => {
+    const assign = vi.fn().mockResolvedValue('recorded');
+    plateAssigner(assign)!({ matchId: 'plate-2-0', strip: 3 });
+    plateAssigner(assign)!({ matchId: 'F:plate-4-1', refereeId: 'r1' });
+    expect(assign.mock.calls).toEqual([
+      [{ matches: [{ matchId: 'plate-2-0', strip: 3 }] }],
+      [{ matches: [{ matchId: 'F:plate-4-1', refereeId: 'r1' }] }],
+    ]);
+  });
+
+  it('sans moteur : rien', () => {
+    expect(plateAssigner(undefined)).toBeUndefined();
   });
 });

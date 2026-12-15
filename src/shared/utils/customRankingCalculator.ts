@@ -24,6 +24,7 @@ import { referenceDuration, type DurationSources } from '../domain/durations/mat
 import { POOL_ROUNDS_WARNING } from '../domain/formula/formulaDraft';
 import { poolRoundBlock } from '../domain/pools/poolRoundFeasibility';
 import {
+  plateMatchCount,
   tableauMatchCount,
   type SimulationTableauPlaces,
 } from '../domain/tableau/tableauMatchCount';
@@ -376,6 +377,13 @@ export function simulateFormula(
             allPlaces: !!cfg.allPlaces,
             ...(cfg.placesUpTo !== undefined ? { placesUpTo: cfg.placesUpTo } : {}),
           });
+      // Consolante (docs/adr/0078) : éliminés de la poule juste avant, perdants du premier tour
+      const prev = phases[phases.length - 1];
+      const poolOut =
+        prev?.type === 'pool_round' ? prev.inputFencers - (prev.advancingFencers ?? 0) : 0;
+      const plateMatches = cfg.plate
+        ? plateMatchCount(cfg.plate, currentFencers, bracketSize, poolOut)
+        : 0;
       const minutesPerMatch = estimateMatchDuration(
         weapon,
         'tableau',
@@ -389,12 +397,12 @@ export function simulateFormula(
         type: 'direct_elimination',
         inputFencers: currentFencers,
         bracketSize,
-        matchCount: realMatchCount,
+        matchCount: realMatchCount + plateMatches,
         ...(stopAt ? { advancingFencers: Math.min(currentFencers, stopAt) } : {}),
       });
 
-      totalMatches += realMatchCount;
-      totalMinutes += realMatchCount * minutesPerMatch;
+      totalMatches += realMatchCount + plateMatches;
+      totalMinutes += (realMatchCount + plateMatches) * minutesPerMatch;
       if (stopAt) currentFencers = Math.min(currentFencers, stopAt);
     } else if (node.type === 'classification') {
       phases.push({

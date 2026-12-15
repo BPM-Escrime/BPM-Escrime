@@ -10,6 +10,7 @@ import type { Match, Pool, Referee } from '../../shared/types';
 import { poolMatchesWithReferee, propagatePoolReferee } from '../../shared/utils/refereeStats';
 import { isSplitPool, propagateSeriesReferees } from '../../shared/domain/pools/splitPool';
 import type { ConsolationBracket, TableauMatch } from '../../shared/domain/tableau/tableauTypes';
+import type { PlateTableau } from '../../shared/domain/tableau/plate';
 import type { AssignmentsInput } from './usePoolsLaunch';
 import { useRemoteApi } from '../api/remoteApi';
 import { useBpmClient } from '../api/BpmClientContext';
@@ -26,6 +27,8 @@ interface UseCompetitionRefereesParams {
   consolationBrackets: ConsolationBracket[];
   setConsolationBrackets: Dispatch<SetStateAction<ConsolationBracket[]>>;
   tableMaxScore: number;
+  /** Consolante du tableau affiché (docs/adr/0078) : ses matchs reçoivent des arbitres */
+  plate?: PlateTableau | null;
   /** Arbitres écrits par le moteur (assignMatches, docs/adr/0017) ; absent : écran seul */
   assign?: (input: AssignmentsInput) => Promise<'recorded' | 'local' | 'refused'>;
 }
@@ -42,6 +45,7 @@ export function useCompetitionReferees({
   consolationBrackets,
   setConsolationBrackets,
   tableMaxScore,
+  plate,
   assign,
 }: UseCompetitionRefereesParams) {
   const remote = useRemoteApi();
@@ -148,7 +152,7 @@ export function useCompetitionReferees({
     return () => off();
   }, [client, competitionId, applyPoolRefereeAssignments, remote]);
 
-  // Matchs proposés à l'assignation d'arbitres : poules + tableau + consolation
+  // Matchs proposés à l'assignation d'arbitres : poules + tableau + consolation + consolante
   const refereeAssignableMatches = useMemo<Match[]>(() => {
     const now = new Date();
     const toMatch = (m: TableauMatch, tableId: string): Match => ({
@@ -171,8 +175,10 @@ export function useCompetitionReferees({
       ...pools.flatMap(poolMatchesWithReferee),
       ...tableauMatches.map(m => toMatch(m, competitionId)),
       ...consolationBrackets.flatMap(b => b.matches.map(m => toMatch(m, b.id))),
+      // Consolante : comptée comme le tableau (docs/adr/0078)
+      ...(plate ? plate.matches.map(m => toMatch(m, plate.id)) : []),
     ];
-  }, [pools, tableauMatches, consolationBrackets, referees, tableMaxScore, competitionId]);
+  }, [pools, tableauMatches, consolationBrackets, plate, referees, tableMaxScore, competitionId]);
 
   return {
     applyPoolRefereeAssignments,

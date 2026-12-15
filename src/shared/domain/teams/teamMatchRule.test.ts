@@ -256,6 +256,16 @@ describe('Contrôles d’une épreuve par équipes en relais FIE (ADR-0044)', ()
     );
   });
 
+  it('ADR-0078 : consolante refusée en équipes (ADR-0044 et ADR-0046 amendées)', () => {
+    expect(
+      codes(
+        formula([pool(), tableau({ plate: { entrants: 'pool', thirdPlace: false } })], {
+          teamMatch: RULE,
+        })
+      )
+    ).toContain('team_brick_unsupported@tableau');
+  });
+
   it('arène Sabre Laser et épreuve individuelle : aucune remarque d’équipe', () => {
     const f = formula([pool(), pool(), tableau({ allPlaces: true })]);
     expect(codes(f, { ...team, teamFormat: 'laser-arena' })).toEqual([]);

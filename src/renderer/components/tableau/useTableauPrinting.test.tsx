@@ -127,3 +127,58 @@ describe('useTableauPrinting — feuilles de match', () => {
     expect(sel.onlyUnprinted).toBe(false);
   });
 });
+
+// Consolante (docs/adr/0078) : « Le PDF du tableau l'imprime »
+describe('useTableauPrinting — consolante', () => {
+  const plateMatch = match('plate-2-0', 2, 0, {
+    fencerA: f('PLATEA'),
+    fencerB: f('PLATEB'),
+  });
+  const setupPlate = (printTracking?: PrintTracking, plateMatches: TableauMatch[] = [plateMatch]) =>
+    renderHook(() =>
+      useTableauPrinting({
+        matches: [match('m1', 8, 1)],
+        consolationBrackets: [],
+        matchCodes: new Map(),
+        printPendingOnly: true,
+        tableauSize: 8,
+        printTracking,
+        competitionTitle: 'Open',
+        plate: { title: 'Consolante', matches: plateMatches },
+        t: (k: string) => k,
+      })
+    );
+
+  it('le document d’arbre imprimé contient la consolante et ses matchs', async () => {
+    const { result } = setupPlate();
+    const html = await result.current.buildTreeHTML('a4');
+    expect(html).toContain('Consolante — ');
+    expect(html).toContain('PLATEA');
+    expect(html).toContain('PLATEB');
+  });
+
+  it('sans consolante : le document d’arbre ne la contient pas', async () => {
+    const { result } = setup([match('m1', 8, 1)]);
+    const html = await result.current.buildTreeHTML('a4');
+    expect(html).not.toContain('Consolante');
+    expect(html).not.toContain('PLATEA');
+  });
+
+  it('un score de la consolante modifie l’arbre déjà imprimé', async () => {
+    const { t, calls } = tracking();
+    const first = setupPlate(t);
+    await act(async () => {
+      await first.result.current.recordTree('print');
+    });
+    const printed = tracking(calls[0][1] as PrintedDocumentRef[]);
+    expect(setupPlate(printed.t).result.current.treeStatus?.state).toBe('printed');
+    const played = match('plate-2-0', 2, 0, {
+      fencerA: f('PLATEA'),
+      fencerB: f('PLATEB'),
+      scoreA: 15,
+      scoreB: 4,
+      winner: f('PLATEA'),
+    });
+    expect(setupPlate(printed.t, [played]).result.current.treeStatus?.state).toBe('modified');
+  });
+});

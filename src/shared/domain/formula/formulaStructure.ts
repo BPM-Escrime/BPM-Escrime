@@ -19,6 +19,7 @@ import {
   isCoupledSplit,
   drawBoundsOfPhase,
   placesUpToOfPhase,
+  plateOfPhase,
   type FormulaPhaseV2,
   type FormulaV2,
   type SplitPhase,
@@ -283,7 +284,7 @@ function lockedQualificationIssues(
 /**
  * Mode du tableau tiré (docs/adr/0043, F4b ; ADR-0041 S6 amendée le 2026-11-28) : petite
  * finale, « toutes les places » et sa borne `placesUpTo` (docs/adr/0046), mode de tirage
- * (docs/adr/0045) et ses bornes `drawHeads` / `drawUpTo` sont modifiables tant que le tableau n'est pas tiré ; ensuite, ceux de la
+ * (docs/adr/0045) et ses bornes `drawHeads` / `drawUpTo`, consolante `plate` (docs/adr/0078) sont modifiables tant que le tableau n'est pas tiré ; ensuite, ceux de la
  * formule enregistrée.
  */
 const tableauAt = (p: FormulaPhaseV2 | undefined): TableauPhase | undefined => {
@@ -311,14 +312,16 @@ function lockedTableauModeIssues(
       // Bornes du tirage par paires (docs/adr/0045, amendée le 2026-11-28), figées comme draw
       JSON.stringify(drawBoundsOfPhase(was)) === JSON.stringify(drawBoundsOfPhase(now)) &&
       // Borne des places tirées (docs/adr/0046, ADR-0041 S6 amendée le 2026-11-28)
-      placesUpToOfPhase(was) === placesUpToOfPhase(now)
+      placesUpToOfPhase(was) === placesUpToOfPhase(now) &&
+      // Consolante (docs/adr/0078, ADR-0041 S6 amendée le 2026-12-14)
+      JSON.stringify(plateOfPhase(was) ?? null) === JSON.stringify(plateOfPhase(now) ?? null)
     )
       continue;
     out.push(
       remark(
         'started_tableau_mode_changed',
         keys[i],
-        'tableau déjà tiré : la petite finale, « toutes les places » et sa borne, et le mode de tirage ne changent plus'
+        'tableau déjà tiré : la petite finale, « toutes les places » et sa borne, le mode de tirage et la consolante ne changent plus'
       )
     );
   }

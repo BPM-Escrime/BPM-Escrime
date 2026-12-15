@@ -12,6 +12,7 @@ vi.mock('../hooks/useTranslation', () => import('../testUtils/i18nMock'));
 
 import TableauView from './TableauView';
 import { TableauMatch, FinalResult } from '../../shared/domain/tableau/tableauTypes';
+import type { PlateTableau } from '../../shared/domain/tableau/plate';
 import { ToastProvider } from './Toast';
 import { ConfirmProvider } from './ConfirmDialog';
 import { Fencer, Gender, FencerStatus, PoolRanking } from '../../shared/types';
@@ -273,5 +274,127 @@ describe('TableauView', () => {
     expect(
       await screen.findByRole('heading', { name: /Classement après poules/ })
     ).toBeInTheDocument();
+  });
+
+  // Consolante (docs/adr/0078) : section à part, relue dans l'état, jamais créée par l'écran
+  describe('consolante', () => {
+    const plateMatch = (position: number): TableauMatch => ({
+      id: `plate-2-${position}`,
+      round: 2,
+      position,
+      fencerA: fencer(10 + position * 2),
+      fencerB: fencer(11 + position * 2),
+      scoreA: null,
+      scoreB: null,
+      winner: null,
+      isBye: false,
+    });
+    const plate: PlateTableau = {
+      id: 'plate',
+      size: 2,
+      isComplete: false,
+      entrants: ['f10', 'f11'],
+      matches: [plateMatch(0)],
+    };
+    const renderWith = (withPlate: PlateTableau | null) =>
+      render(
+        <ToastProvider>
+          <ConfirmProvider>
+            <TableauView
+              ranking={rankingOf(8)}
+              matches={[]}
+              onMatchesChange={vi.fn()}
+              maxScore={15}
+              plate={withPlate}
+            />
+          </ConfirmProvider>
+        </ToastProvider>
+      );
+
+    it('avec plate : la section « plate-section » est rendue avec ses matchs', async () => {
+      renderWith(plate);
+      const section = await screen.findByTestId('plate-section');
+      expect(section).toHaveTextContent('Consolante');
+      expect(section.querySelector('[data-match-id="plate-2-0"]')).not.toBeNull();
+    });
+
+    it('sans plate : pas de section', async () => {
+      renderWith(null);
+      await screen.findByRole('heading', { name: /Classement après poules/ });
+      expect(screen.queryByTestId('plate-section')).toBeNull();
+    });
+
+    it('onComplete attend la fin de la consolante (plateSettled)', async () => {
+      const onComplete = vi.fn();
+      const final = (winner: Fencer | null): TableauMatch[] => [
+        {
+          id: 't-2-0',
+          round: 2,
+          position: 0,
+          fencerA: fencer(1),
+          fencerB: fencer(2),
+          scoreA: winner ? 15 : null,
+          scoreB: winner ? 10 : null,
+          winner,
+          isBye: false,
+        },
+      ];
+      const view = (matches: TableauMatch[], withPlate: PlateTableau) => (
+        <ToastProvider>
+          <ConfirmProvider>
+            <TableauView
+              ranking={rankingOf(2)}
+              matches={matches}
+              onMatchesChange={vi.fn()}
+              onComplete={onComplete}
+              maxScore={15}
+              plate={withPlate}
+            />
+          </ConfirmProvider>
+        </ToastProvider>
+      );
+      const { rerender } = render(view(final(null), plate));
+      // Finale du tableau jouée, consolante en cours : pas de classement final
+      rerender(view(final(fencer(1)), plate));
+      await screen.findByTestId('plate-section');
+      expect(onComplete).not.toHaveBeenCalled();
+      // Consolante terminée : le classement final part
+      const done: PlateTableau = {
+        ...plate,
+        isComplete: true,
+        matches: [{ ...plateMatch(0), scoreA: 15, scoreB: 3, winner: fencer(10) }],
+      };
+      rerender(view(final(fencer(1)), done));
+      await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1));
+    });
+
+    it('piste d’un match de la consolante : écrite par le moteur (onPlateAssign)', async () => {
+      const onPlateAssign = vi.fn();
+      render(
+        <ToastProvider>
+          <ConfirmProvider>
+            <TableauView
+              ranking={rankingOf(8)}
+              matches={[]}
+              onMatchesChange={vi.fn()}
+              maxScore={15}
+              arenaCount={4}
+              plate={plate}
+              onPlateAssign={onPlateAssign}
+            />
+          </ConfirmProvider>
+        </ToastProvider>
+      );
+      const section = await screen.findByTestId('plate-section');
+      fireEvent.click(section.querySelector('[data-tour="match-arena"]')!);
+      fireEvent.click(await screen.findByRole('button', { name: /2$/ }));
+      expect(onPlateAssign).toHaveBeenCalledWith({ matchId: 'plate-2-0', strip: 2 });
+    });
+
+    it('plate sans match : pas de section', async () => {
+      renderWith({ ...plate, matches: [] });
+      await screen.findByRole('heading', { name: /Classement après poules/ });
+      expect(screen.queryByTestId('plate-section')).toBeNull();
+    });
   });
 });

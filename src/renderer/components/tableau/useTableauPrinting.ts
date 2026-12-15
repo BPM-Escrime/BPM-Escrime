@@ -49,6 +49,8 @@ const isRealSheet: (m: TableauMatch) => boolean = isRealTableauSheet;
 interface Input {
   matches: TableauMatch[];
   consolationBrackets: ConsolationBracket[];
+  /** Consolante (docs/adr/0078) : imprimée après les tableaux de classement dans l'arbre */
+  plate?: { title: string; matches: TableauMatch[] } | null;
   matchCodes: ReadonlyMap<string, string>;
   /** Réglage du poste : matchs au résultat validé retirés (#2493) */
   printPendingOnly: boolean;
@@ -64,6 +66,7 @@ interface Input {
 export function useTableauPrinting({
   matches,
   consolationBrackets,
+  plate = null,
   matchCodes,
   printPendingOnly,
   tableauSize,
@@ -152,12 +155,11 @@ export function useTableauPrinting({
   );
   const treeDoc = useMemo(
     () =>
-      tableauTreeDocument(
-        group ?? 'main',
-        matches.map(withCode),
-        sortedBrackets.map(b => ({ id: b.id, matches: b.matches.map(withCode) }))
-      ),
-    [group, matches, sortedBrackets, withCode]
+      tableauTreeDocument(group ?? 'main', matches.map(withCode), [
+        ...sortedBrackets.map(b => ({ id: b.id, matches: b.matches.map(withCode) })),
+        ...(plate ? [{ id: 'plate', matches: plate.matches }] : []),
+      ]),
+    [group, matches, sortedBrackets, withCode, plate]
   );
   const treeStatus = useMemo(
     () => (index && matches.length > 0 ? documentPrintStatus(treeDoc, index) : null),
@@ -208,12 +210,15 @@ export function useTableauPrinting({
           ),
           matches: b.matches.map(withCode),
         })),
+        ...(plate
+          ? [{ title: escHtml(`${plate.title} — ${treeHead}`), matches: plate.matches }]
+          : []),
       ];
       const docTitle = escHtml(`${t('printTracking.file_tree')} — ${treeHead}`);
       const { generateFullBracketTreeHTML } = await import('../../../shared/utils/pdfExport');
       return generateFullBracketTreeHTML(parts, docTitle, logo, template, treePaper);
     },
-    [treeHead, matches, withCode, sortedBrackets, t, template]
+    [treeHead, matches, withCode, sortedBrackets, plate, t, template]
   );
 
   /** Arbre sorti : enregistré avec son empreinte (docs/adr/0064) */

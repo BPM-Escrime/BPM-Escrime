@@ -24,6 +24,13 @@ import {
   type WithdrawalReason,
   type WithdrawalState,
 } from '../../../shared/domain/fencers/withdrawal';
+import type { PlateTableau } from '../../../shared/domain/tableau/plate';
+import {
+  deriveFirstRound,
+  isBracketComplete,
+  propagateWinners,
+} from '../../../shared/domain/tableau/tableauTypes';
+import { assertPlateEntrantsOpen, plateInput } from './plate';
 import { isPoolComplete } from '../../../shared/domain/pools/poolCompletion';
 import { CommandError, type CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
@@ -105,6 +112,7 @@ function stateOf(
       pools: sessionPools(session),
       tableau: slot.matches,
       consolation: slot.brackets,
+      plate: slot.plate,
       isLaserSabre: isLaser(comp),
     },
     slot,
@@ -172,21 +180,34 @@ export function applyWithdrawal(
     writeSession(ctx, comp.id, { pools: plan.pools, overallRanking });
   } else if (plan.phase === 'tableau' && plan.forfeitedMatchIds.length > 0) {
     const mainChanged = plan.tableau.some(m => plan.forfeitedMatchIds.includes(m.id));
-    const settled = settleBracket(comp, session, plan.tableau, plan.consolation, mainChanged, slot);
+    const plate = propagatedPlate(plan.plate);
+    const plateIn = { ...plateInput(ctx, comp, session, slot), current: plate };
+    const settled = settleBracket(
+      comp,
+      session,
+      plan.tableau,
+      plan.consolation,
+      mainChanged,
+      slot,
+      plateIn
+    );
     done = settled.done;
     persistTableau(ctx, comp, plan.tableau);
     const patch = slotPatch(session, slot, {
       tableauMatches: plan.tableau,
       consolationBrackets: settled.brackets,
+      ...(plateIn.settings || plate ? { plate: settled.plate } : {}),
       finalResults: settled.finalResults,
     });
     writeSession(ctx, comp.id, {
       ...patch,
       ...(allTableauxDone(comp, session, patch, done) ? { currentPhase: PHASE.results } : {}),
     });
-    const decided = [...plan.tableau, ...settled.brackets.flatMap(b => b.matches)].find(
-      m => m.id === plan.forfeitedMatchIds[0]
-    );
+    const decided = [
+      ...plan.tableau,
+      ...settled.brackets.flatMap(b => b.matches),
+      ...(settled.plate?.matches ?? []),
+    ].find(m => m.id === plan.forfeitedMatchIds[0]);
     if (decided?.winner) {
       events.push({
         type: EVENT.tableauMatchDecided,
@@ -196,6 +217,14 @@ export function applyWithdrawal(
     if (done) events.push(tableauCompletedEvent(slot.group));
   }
   return { events, done };
+}
+
+/** Consolante après un forfait : vainqueur propagé au tour suivant (docs/adr/0078) */
+function propagatedPlate(plate: PlateTableau | null): PlateTableau | null {
+  if (!plate) return null;
+  const matches = plate.matches.map(m => ({ ...m }));
+  propagateWinners(matches, plate.size);
+  return { ...plate, matches, isComplete: isBracketComplete(matches) };
 }
 
 /** Retrait d'un tireur : abandon, forfait, exclusion (carton noir) */
@@ -267,6 +296,12 @@ export function reinstateFencer(ctx: CommandContext, input: ReinstateFencerInput
     now: new Date(),
   });
   if (!plan.ok) refuse(plan.code);
+  // Consolante commencée : ses entrants sont figés, le premier tour ne se rouvre pas (docs/adr/0078)
+  const firstRound = deriveFirstRound(state.tableau);
+  assertPlateEntrantsOpen(
+    { ...plateInput(ctx, comp, session, slot), current: state.plate ?? null },
+    plan.restoredMatchIds.some(id => state.tableau.some(m => m.id === id && m.round === firstRound))
+  );
   const report = {
     dryRun: !!input.dryRun,
     fencerId: fencer.id,
@@ -277,14 +312,27 @@ export function reinstateFencer(ctx: CommandContext, input: ReinstateFencerInput
   ctx.db.transaction(() => {
     ctx.db.updateFencer(fencer.id, { status: plan.status, exclusionReason: null });
     ctx.db.deleteAbandonSnapshot(fencer.id);
-    const tableauTouched = plan.tableau !== state.tableau || plan.consolation !== state.consolation;
+    const tableauTouched =
+      plan.tableau !== state.tableau ||
+      plan.consolation !== state.consolation ||
+      plan.plate !== (state.plate ?? null);
     if (tableauTouched) {
-      const settled = settleBracket(comp, session, plan.tableau, plan.consolation, false, slot);
+      const plateIn = { ...plateInput(ctx, comp, session, slot), current: plan.plate };
+      const settled = settleBracket(
+        comp,
+        session,
+        plan.tableau,
+        plan.consolation,
+        false,
+        slot,
+        plateIn
+      );
       persistTableau(ctx, comp, plan.tableau);
       writeSession(ctx, comp.id, {
         ...slotPatch(session, slot, {
           tableauMatches: plan.tableau,
           consolationBrackets: settled.brackets,
+          ...(plateIn.settings || plan.plate ? { plate: settled.plate } : {}),
           finalResults: settled.finalResults,
         }),
         ...(session.currentPhase === PHASE.results ? { currentPhase: PHASE.tableau } : {}),

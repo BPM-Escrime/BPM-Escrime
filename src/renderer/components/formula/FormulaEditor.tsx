@@ -60,6 +60,7 @@ import {
   simulationFormulaOf,
   TABLEAU_STOP_AT,
 } from '../../../shared/domain/formula/formulaV2Operations';
+import { PLATE_ENTRANTS, type PlateEntrants } from '../../../shared/domain/tableau/plateSettings';
 import { isOlympicWeapon } from '../../../shared/utils/defaultMaxScores';
 import { simulateFormula } from '../../../shared/utils/customRankingCalculator';
 import { useTranslation } from '../../hooks/useTranslation';
@@ -802,6 +803,47 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
                 ))}
               </select>
               <small className="u-hint">{t('formulaEditor.places_up_to_hint')}</small>
+            </div>
+          )}
+          {/* Consolante des éliminés (docs/adr/0078) : pas en équipes, ni sur un tableau arrêté */}
+          {!teamRelay && !tableau.stopAt && (
+            <div className="form-group">
+              <label htmlFor={`${key}-plate`} className="form-label">
+                {t('formulaEditor.plate')}
+              </label>
+              <select
+                id={`${key}-plate`}
+                className="form-input form-select"
+                value={tableau.plate?.entrants ?? ''}
+                onChange={e => {
+                  const entrants = e.target.value as PlateEntrants | '';
+                  set({
+                    plate: entrants
+                      ? { entrants, thirdPlace: tableau.plate?.thirdPlace ?? false }
+                      : undefined,
+                  });
+                }}
+              >
+                <option value="">{t('formulaEditor.plate_none')}</option>
+                {PLATE_ENTRANTS.map(entrants => (
+                  <option key={entrants} value={entrants}>
+                    {t(`formulaEditor.plate_${entrants}`)}
+                  </option>
+                ))}
+              </select>
+              <small className="u-hint">{t('formulaEditor.plate_hint')}</small>
+              {tableau.plate && (
+                <label className="u-row cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={tableau.plate.thirdPlace}
+                    onChange={e =>
+                      set({ plate: { ...tableau.plate!, thirdPlace: e.target.checked } })
+                    }
+                  />
+                  <span>{t('formulaEditor.plate_third_place')}</span>
+                </label>
+              )}
             </div>
           )}
           {/* Entrées directes et effectif cible (ADR-0048) : pas en équipes */}

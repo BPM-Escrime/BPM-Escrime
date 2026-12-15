@@ -288,6 +288,27 @@ describe('organisationKpis', () => {
     });
     expect(k).toMatchObject({ done: 1, total: 1, etaAt: null });
   });
+
+  it('consolante (ADR-0078) : ses matchs comptent dans l’avancement et la fin estimée', () => {
+    const tm = (id: string, round: number, done: boolean) => ({
+      id,
+      round,
+      fencerA: { id: `${id}a` },
+      fencerB: { id: `${id}b` },
+      scoreA: done ? 15 : null,
+      scoreB: done ? 3 : null,
+      winner: done ? { id: `${id}a` } : null,
+      isBye: false,
+    });
+    const tableauMatches = [tm('t1', 2, false)];
+    const plate = [tm('plate-4-0', 4, true), tm('plate-4-1', 4, false), tm('plate-2-0', 2, false)];
+    const base = organisationKpis({ pools: [], tableauMatches, now: NOW });
+    const k = organisationKpis({ pools: [], tableauMatches, plateMatches: [plate], now: NOW });
+    expect(k.total).toBe(base.total + 3);
+    expect(k.done).toBe(base.done + 1);
+    expect(k.etaAt).not.toBeNull();
+    expect(k.etaAt!).toBeGreaterThan(base.etaAt!);
+  });
 });
 
 describe('averageMatchSeconds', () => {

@@ -25,6 +25,11 @@ import {
   type GroupTableau,
 } from '../../../shared/domain/ranking/splitGroups';
 import type { PoolRanking } from '../../../shared/types';
+import {
+  plateRanking,
+  plateStateOf,
+  type PlateTableau,
+} from '../../../shared/domain/tableau/plate';
 import { CommandError } from './context';
 import {
   tableauDrawStateOf,
@@ -41,6 +46,8 @@ export interface TableauSlot {
   finalResults: FinalResult[];
   /** Tirage du tableau (docs/adr/0045) ; null : pas de tirage enregistré */
   draw: TableauDrawState | null;
+  /** Consolante (docs/adr/0078) ; null : aucune */
+  plate: PlateTableau | null;
 }
 
 const list = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
@@ -55,6 +62,7 @@ const rootSlot = (session: Record<string, unknown>, group: string | null): Table
   brackets: list<ConsolationBracket>(session.consolationBrackets),
   finalResults: list<FinalResult>(session.finalResults),
   draw: tableauDrawStateOf(session.tableauDraw),
+  plate: plateStateOf(session.plate),
 });
 
 /** Tableaux de l'épreuve : le tableau unique, ou ceux des groupes (tableau repris compris) */
@@ -69,6 +77,7 @@ export function tableauSlots(comp: Competition, session: Record<string, unknown>
     brackets: t.consolationBrackets,
     finalResults: t.finalResults,
     draw: t.tableauDraw ?? null,
+    plate: t.plate ?? null,
   }));
   const root = rootSlot(session, null);
   if (root.matches.length > 0) {
@@ -88,12 +97,21 @@ export function slotOfGroup(
   if (found) return found;
   return group === null
     ? rootSlot({}, null)
-    : { group, atRoot: false, matches: [], brackets: [], finalResults: [], draw: null };
+    : {
+        group,
+        atRoot: false,
+        matches: [],
+        brackets: [],
+        finalResults: [],
+        draw: null,
+        plate: null,
+      };
 }
 
 const hasMatch = (s: TableauSlot, matchId: string) =>
   s.matches.some(m => m.id === matchId) ||
-  s.brackets.some(b => b.matches.some(m => m.id === matchId));
+  s.brackets.some(b => b.matches.some(m => m.id === matchId)) ||
+  !!s.plate?.matches.some(m => m.id === matchId);
 
 /** Tableau qui contient le match (tableau principal ou tableau de classement) */
 export function slotOfMatch(
@@ -121,7 +139,8 @@ export function slotOfFencer(
     slots.find(
       s =>
         s.matches.some(m => touches(m, fencerId)) ||
-        s.brackets.some(b => b.matches.some(m => touches(m, fencerId)))
+        s.brackets.some(b => b.matches.some(m => touches(m, fencerId))) ||
+        !!s.plate?.matches.some(m => touches(m, fencerId))
     ) ??
     slots[0] ??
     rootSlot({}, null)
@@ -134,6 +153,7 @@ export function cloneSlot(slot: TableauSlot): TableauSlot {
     ...slot,
     matches: slot.matches.map(m => ({ ...m })),
     brackets: slot.brackets.map(b => ({ ...b, matches: b.matches.map(m => ({ ...m })) })),
+    plate: slot.plate ? { ...slot.plate, matches: slot.plate.matches.map(m => ({ ...m })) } : null,
   };
 }
 
@@ -144,22 +164,30 @@ export function cloneSlot(slot: TableauSlot): TableauSlot {
 export function slotPatch(
   session: Record<string, unknown>,
   slot: Pick<TableauSlot, 'group' | 'atRoot'>,
-  /** `tableauDraw: null` : tirage effacé avec le tableau (docs/adr/0045) */
-  next: Partial<Omit<GroupTableau, 'tableauDraw'>> & { tableauDraw?: TableauDrawState | null }
+  /**
+   * `tableauDraw: null` : tirage effacé avec le tableau (docs/adr/0045) ; `plate: null` :
+   * consolante effacée (docs/adr/0078)
+   */
+  next: Partial<Omit<GroupTableau, 'tableauDraw' | 'plate'>> & {
+    tableauDraw?: TableauDrawState | null;
+    plate?: PlateTableau | null;
+  }
 ): Record<string, unknown> {
   const root: Record<string, unknown> = {};
   if (next.tableauMatches) root.tableauMatches = next.tableauMatches;
   if (next.consolationBrackets) root.consolationBrackets = next.consolationBrackets;
   if (next.finalResults) root.finalResults = next.finalResults;
   if (next.tableauDraw !== undefined) root.tableauDraw = next.tableauDraw ?? undefined;
+  if (next.plate !== undefined) root.plate = next.plate ?? undefined;
   if (slot.group === null) return root;
   const groups = sessionGroupTableaux(session);
   const withDraw = (t: GroupTableau): GroupTableau => {
-    const { tableauDraw: _drop, ...rest } = t;
-    if (next.tableauDraw === undefined) return t;
-    return next.tableauDraw ? { ...rest, tableauDraw: next.tableauDraw } : rest;
+    const { tableauDraw: _drop, plate: _plate, ...rest } = t;
+    const draw = next.tableauDraw === undefined ? t.tableauDraw : next.tableauDraw;
+    const plate = next.plate === undefined ? t.plate : next.plate;
+    return { ...rest, ...(draw ? { tableauDraw: draw } : {}), ...(plate ? { plate } : {}) };
   };
-  const { tableauDraw: _draw, ...tables } = next;
+  const { tableauDraw: _draw, plate: _nextPlate, ...tables } = next;
   if (slot.atRoot) {
     // Tableau repris (lot A2) : déplacé dans son groupe, identifiants inchangés ; racine vidée
     const legacy = rootSlot(session, slot.group);
@@ -168,6 +196,7 @@ export function slotPatch(
       consolationBrackets: legacy.brackets,
       finalResults: legacy.finalResults,
       ...(legacy.draw ? { tableauDraw: legacy.draw } : {}),
+      ...(legacy.plate ? { plate: legacy.plate } : {}),
       ...tables,
     });
     return {
@@ -175,6 +204,7 @@ export function slotPatch(
       consolationBrackets: [],
       finalResults: [],
       tableauDraw: undefined,
+      plate: undefined,
       groupTableaux: { ...groups, [slot.group]: moved },
     };
   }
@@ -203,6 +233,7 @@ export function groupTableauxView(
       consolationBrackets: s.brackets,
       finalResults: s.finalResults,
       ...(s.draw ? { tableauDraw: s.draw } : {}),
+      ...(s.plate ? { plate: s.plate, plateRanking: plateRanking(s.plate) } : {}),
     };
   }
   return out;

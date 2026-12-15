@@ -28,6 +28,7 @@ import {
   formulaOf,
   isCoupledSplit,
   playedTableauOf,
+  plateOfPhase,
   ENTRY_FROM_INITIAL,
   TABLEAU_PLACES_UP_TO,
   uncoupledFormula,
@@ -70,11 +71,16 @@ import { MAX_STRIPS_PER_POOL } from '../pools/splitPool';
 import { FENCER_CATEGORIES } from '../fencers/fencerCategory';
 import { TEAM_ENTRY_RANKING_RULES } from '../teams/teamEntryRanking';
 import type { TeamFormat } from '../teams/relay';
+import { TABLEAU_DRAW_MODES, type TableauDrawMode } from '../tableau/tableauDraw';
 import {
-  isTableauDrawBound,
-  TABLEAU_DRAW_MODES,
-  type TableauDrawMode,
-} from '../tableau/tableauDraw';
+  PLATE_PATCH_HINT,
+  drawBoundsIssue,
+  branchPlateIssues,
+  plateIssue,
+  placesUpToIssue,
+  readPlatePatch,
+} from './tableauSettingIssues';
+export { drawBoundsIssue, placesUpToIssue };
 export { tiesIssue };
 
 const isPool = (p: FormulaPhaseV2): p is PoolRoundPhase => p.kind === 'pool';
@@ -466,35 +472,11 @@ const TABLEAU_FIELDS = [
   'draw',
   'drawHeads',
   'drawUpTo',
+  'plate',
   'teamMatch',
   'entries',
   'target',
 ] as const;
-
-/**
- * Places tirées (docs/adr/0046) : `placesUpTo` parmi 4, 8… 256, et avec « toutes les places »
- * seulement ; null : réglage admis ou absent
- */
-export function placesUpToIssue(t: TableauPhase): string | null {
-  if (t.placesUpTo === undefined) return null;
-  if (!(TABLEAU_PLACES_UP_TO as readonly number[]).includes(t.placesUpTo))
-    return `places tirées jusqu’à ${t.placesUpTo} : ${TABLEAU_PLACES_UP_TO.join(', ')} attendu`;
-  if (!t.allPlaces) return 'places tirées jusqu’à N : avec « toutes les places » seulement';
-  return null;
-}
-
-/**
- * Bornes du tirage par paires (docs/adr/0045, amendée le 2026-11-28) : `drawHeads` et
- * `drawUpTo` entiers ≥ 0, lus avec `draw: 'pairs'` seulement ; null : réglage admis ou absent
- */
-export function drawBoundsIssue(t: TableauPhase): string | null {
-  const set = (['drawHeads', 'drawUpTo'] as const).filter(k => t[k] !== undefined);
-  if (set.length === 0) return null;
-  const bad = set.find(k => !isTableauDrawBound(t[k]));
-  if (bad) return `« ${bad} » : entier ≥ 0 attendu (${String(t[bad])})`;
-  if (t.draw !== 'pairs') return `« ${set.join(' », « ')} » : avec le tirage par paires seulement`;
-  return null;
-}
 
 /** Arrêt du tableau : puissance de 2, de 2 à 128 tireurs restants (ADR-0037) */
 export const TABLEAU_STOP_AT = [2, 4, 8, 16, 32, 64, 128] as const;
@@ -703,7 +685,7 @@ function setPool(
 function setTableau(p: TableauPhase, raw: Record<string, unknown>, where: string): TableauPhase {
   const s = renamed(raw, TABLEAU_ALIASES);
   checkFields(s, TABLEAU_FIELDS, where);
-  const { stopAt, draw, placesUpTo, drawHeads, drawUpTo, ...rest } = s;
+  const { stopAt, draw, placesUpTo, drawHeads, drawUpTo, plate, ...rest } = s;
   const next: TableauPhase = withEntrySettings(
     withTeamMatchOverride({ ...p, ...(rest as Partial<TableauPhase>) }, rest, where),
     rest,
@@ -738,6 +720,13 @@ function setTableau(p: TableauPhase, raw: Record<string, unknown>, where: string
         `${where} : « placesUpTo » attend ${TABLEAU_PLACES_UP_TO.join(', ')} (ou null : toutes)`
       );
     else next.placesUpTo = placesUpTo;
+  }
+  if (plate !== undefined) {
+    // Consolante (docs/adr/0078) : forme et place jugées par les remarques (plateIssue)
+    const read = readPlatePatch(plate);
+    if (read === 'invalid') throw new FormulaOperationError(`${where} : ${PLATE_PATCH_HINT}`);
+    if (read === null) delete next.plate;
+    else next.plate = read;
   }
   if (stopAt !== undefined) {
     // null ou 0 : tableau jusqu'à la finale
@@ -1178,6 +1167,9 @@ function formulaIssues(
     // Bornes du tirage par paires (docs/adr/0045, amendée le 2026-11-28)
     const boundsIssue = drawBoundsIssue(tableau);
     if (boundsIssue) out.push(remark('invalid_draw_bounds', key, `tableau : ${boundsIssue}`));
+    // Consolante (docs/adr/0078)
+    const plateProblem = plateIssue(f.phases, tableau, inBranch);
+    if (plateProblem) out.push(remark('invalid_plate', key, `tableau : ${plateProblem}`));
   });
   // Rang calculé des équipes (ADR-0044 amendée le 2026-11-28) : bpm, ffe ou entered
   const entryRule = f.general.teamEntryRanking;
@@ -1259,6 +1251,9 @@ function formulaIssues(
   if (placement) out.push(placement);
   const split = f.phases.find(isSplit);
   if (split) out.push(...splitIssues(split, scope));
+  // Consolante d'un tableau de branche : phases avant la scission comprises (docs/adr/0078)
+  if (split)
+    out.push(...branchPlateIssues(f.phases, split).map(m => remark('invalid_plate', 'split', m)));
   // Branche restée : tableau séparé après les poules (ADR-0024), donc juste après un tour
   const prev = split ? f.phases[f.phases.indexOf(split) - 1] : undefined;
   if (split?.branches.some(b => b.stayInCompetition) && prev && !isPool(prev))
@@ -1489,10 +1484,12 @@ export function simulationFormulaOf(f: FormulaV2): CustomFormulaConfig {
             }
           : {};
       const t = node.type === 'direct_elimination' ? tableaux.get(node.id) : undefined;
-      const places: SimulationTableauPlaces = t?.allPlaces
-        ? { allPlaces: true, ...(t.placesUpTo !== undefined ? { placesUpTo: t.placesUpTo } : {}) }
-        : {};
-      if (Object.keys(entrySim).length === 0 && !t?.allPlaces) return node;
+      const places: SimulationTableauPlaces = {
+        ...(t?.allPlaces ? { allPlaces: true } : {}),
+        ...(t?.allPlaces && t.placesUpTo !== undefined ? { placesUpTo: t.placesUpTo } : {}),
+        ...(plateOfPhase(t) ? { plate: plateOfPhase(t) } : {}),
+      };
+      if (Object.keys(entrySim).length === 0 && Object.keys(places).length === 0) return node;
       return { ...node, config: { ...node.config, ...places, ...entrySim } };
     }),
   };

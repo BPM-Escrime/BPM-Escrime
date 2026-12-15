@@ -146,18 +146,31 @@ export interface CompetitionBoutCount {
 export function countCompetitionBouts(
   main: TableauBoutLike[],
   consolations: Array<{ matches: TableauBoutLike[] }> = [],
-  playAllPositions = false
+  playAllPositions = false,
+  /** Consolantes créées (docs/adr/0078) : leurs matchs comptent comme ceux du tableau */
+  plates: Array<{ matches: TableauBoutLike[] }> = []
 ): CompetitionBoutCount {
   const mainCount = countTableauBouts(main);
+  const plateCount = plates
+    .map(p => countTableauBouts(p.matches))
+    .reduce((a, c) => ({ done: a.done + c.done, total: a.total + c.total }), {
+      done: 0,
+      total: 0,
+    });
   if (!playAllPositions || main.length === 0)
-    return { main: mainCount, done: mainCount.done, total: mainCount.total, allPlaces: false };
-  let done = mainCount.done;
-  let known = mainCount.total;
+    return {
+      main: mainCount,
+      done: mainCount.done + plateCount.done,
+      total: mainCount.total + plateCount.total,
+      allPlaces: false,
+    };
+  let done = mainCount.done + plateCount.done;
+  let known = mainCount.total + plateCount.total;
   for (const c of consolations) {
     const cc = countTableauBouts(c.matches);
     done += cc.done;
     known += cc.total;
   }
-  const projected = allPlacesCompetitionBouts(allPlacesFieldSize(main));
+  const projected = allPlacesCompetitionBouts(allPlacesFieldSize(main)) + plateCount.total;
   return { main: mainCount, done, total: Math.max(projected, known), allPlaces: true };
 }

@@ -20,6 +20,7 @@ import {
   type ConsolationBracket,
   type TableauMatch,
 } from '../tableau/tableauTypes';
+import type { PlateTableau } from '../tableau/plate';
 import { isWithdrawnStatus } from './fencerStatus';
 
 export type WithdrawalReason = 'abandon' | 'forfait' | 'exclusion';
@@ -44,6 +45,8 @@ export interface WithdrawalState {
   pools: Pool[];
   tableau: TableauMatch[];
   consolation: ConsolationBracket[];
+  /** Consolante du tableau (docs/adr/0078) ; absente : aucune */
+  plate?: PlateTableau | null;
   isLaserSabre: boolean;
 }
 
@@ -62,6 +65,8 @@ export interface WithdrawalPlan {
   pools: Pool[];
   tableau: TableauMatch[];
   consolation: ConsolationBracket[];
+  /** Consolante, match perdu compris (docs/adr/0078) */
+  plate: PlateTableau | null;
   /** Matchs perdus par le retrait (poules : non disputés ; tableau : match en cours) */
   forfeitedMatchIds: string[];
   /** État d'avant, pour reinstateFencer */
@@ -86,23 +91,30 @@ export function withdrawalExclusionReason(
   return checkInForfeitReason(pools, fencerId);
 }
 
-/** Match du tableau non décidé où figure le tireur (tableau principal puis classement) */
+/**
+ * Match du tableau non décidé où figure le tireur (tableau principal, classement, puis
+ * consolante, docs/adr/0078)
+ */
 function pendingTableauMatch(
   state: WithdrawalState,
   fencerId: string
-): { list: 'main' | string; match: TableauMatch } | null {
-  const main = state.tableau.find(m => !m.isBye && !m.winner && touches(m, fencerId));
+): { list: 'main' | 'plate' | string; match: TableauMatch } | null {
+  const pending = (x: TableauMatch) => !x.isBye && !x.winner && touches(x, fencerId);
+  const main = state.tableau.find(pending);
   if (main) return { list: 'main', match: main };
   for (const b of state.consolation) {
-    const m = b.matches.find(x => !x.isBye && !x.winner && touches(x, fencerId));
+    const m = b.matches.find(pending);
     if (m) return { list: b.id, match: m };
   }
+  const inPlate = state.plate?.matches.find(pending);
+  if (inPlate) return { list: 'plate', match: inPlate };
   return null;
 }
 
 const tableauDone = (state: WithdrawalState): boolean =>
   !!state.tableau.find(m => m.round === 2)?.winner &&
   state.consolation.every(b => b.isComplete) &&
+  (!state.plate || isBracketComplete(state.plate.matches)) &&
   (!state.tableau.find(m => m.round === 3) || !!state.tableau.find(m => m.round === 3)?.winner);
 
 /**
@@ -140,6 +152,7 @@ export function planWithdrawal(
     pools: state.pools,
     tableau: state.tableau,
     consolation: state.consolation,
+    plate: state.plate ?? null,
   };
 
   if (state.tableau.length > 0) {
@@ -161,6 +174,14 @@ export function planWithdrawal(
     const snapshot: WithdrawalMatchSnapshot[] = [
       { matchId: match.id, status: 'tableau', scoreA: match.scoreA, scoreB: match.scoreB },
     ];
+    if (pending.list === 'plate')
+      return {
+        ...base,
+        phase: 'tableau',
+        plate: { ...state.plate!, matches: swap(state.plate!.matches) },
+        forfeitedMatchIds: [match.id],
+        snapshot,
+      };
     return pending.list === 'main'
       ? {
           ...base,
@@ -221,6 +242,8 @@ export interface ReinstatementPlan {
   pools: Pool[];
   tableau: TableauMatch[];
   consolation: ConsolationBracket[];
+  /** Consolante, match rouvert compris (docs/adr/0078) */
+  plate: PlateTableau | null;
   restoredMatchIds: string[];
 }
 
@@ -243,6 +266,7 @@ export function planReinstatement(
   const status = (snapshot.previousStatus as FencerStatus) || FencerStatus.CHECKED_IN;
   let tableau = state.tableau;
   let consolation = state.consolation;
+  let plate = state.plate ?? null;
   const restoredMatchIds: string[] = [];
 
   for (const saved of snapshot.matchSnapshots.filter(s => s.status === 'tableau')) {
@@ -263,6 +287,11 @@ export function planReinstatement(
       const next = restore(tableau);
       if (!next) return { ok: false, code: 'next_match_played' };
       tableau = next;
+    } else if (plate?.matches.some(m => m.id === saved.matchId)) {
+      // Consolante (docs/adr/0078)
+      const next = restore(plate.matches);
+      if (!next) return { ok: false, code: 'next_match_played' };
+      plate = { ...plate, matches: next, isComplete: isBracketComplete(next) };
     } else {
       const bracket = consolation.find(b => b.matches.some(m => m.id === saved.matchId));
       if (!bracket) continue;
@@ -309,5 +338,5 @@ export function planReinstatement(
     return restored;
   });
 
-  return { ok: true, status, pools, tableau, consolation, restoredMatchIds };
+  return { ok: true, status, pools, tableau, consolation, plate, restoredMatchIds };
 }

@@ -63,6 +63,7 @@ import {
 import { Category, Gender, Weapon, type Fencer, type Pool, type PoolRanking } from '../types';
 import { formulaOperations, TemplateId } from './contractFormula';
 import type { ConsolationBracket, FinalResult, TableauMatch } from '../domain/tableau/tableauTypes';
+import type { PlateTableau } from '../domain/tableau/plate';
 import type { TableauStageRecord } from '../domain/tableau/tableauStage';
 import type { BarrageState } from '../domain/ranking/barrage';
 import type { RapieresLegacyState, RapieresSession } from '../domain/rapieres/rapieres.types';
@@ -224,6 +225,10 @@ const CompetitionStateSchema = z.object({
   tableauMatches: z.array(z.custom<TableauMatch>()),
   finalResults: z.array(z.custom<FinalResult>()),
   consolationBrackets: z.array(z.custom<ConsolationBracket>()),
+  /** Consolante des éliminés (docs/adr/0078), créée par le moteur ; groupes : groupTableaux */
+  plate: z.custom<PlateTableau>().optional(),
+  /** Classement de la consolante, à part du classement officiel (docs/adr/0078) */
+  plateRanking: z.array(z.custom<FinalResult>()).optional(),
   currentPoolRound: z.number().int(),
   skipPoolPhase: z.boolean(),
   poolsLaunched: z.boolean().optional(),
@@ -635,7 +640,7 @@ export const contract = {
     description:
       'Maintenance (docs/adr/0017) : rejoue le journal de l’épreuve et le compare à son état. ' +
       '« dryRun: true » (conseillé d’abord) rend les écarts sans rien écrire. Sinon l’état est aligné sur le journal pour les faits rejouables : ' +
-      'statuts des tireurs, scores de poule du tour courant, décisions du tableau et des tableaux de classement, vagues d’un tour en vagues ; classements et classement final recalculés. ' +
+      'statuts des tireurs, scores de poule du tour courant, décisions du tableau, des tableaux de classement et de la consolante, consolante absente recréée, vagues d’un tour en vagues ; classements et classement final recalculés. ' +
       'Les écarts de structure (poules, tours, placement du tableau) et les abandons sans touches restent dans « remaining ». Journal incomplet (épreuve antérieure) : statuts seuls.',
     input: z.object({
       competitionId: CompetitionId,
@@ -1098,7 +1103,7 @@ export const contract = {
 
   assignReferee: command({
     description:
-      'Arbitre choisi à la main (docs/adr/0014), pour une poule (« poolNumber » : il remplace l’arbitre principal et passe sur les matchs de la poule) ou pour un match (« matchId » : poule ou tableau, ce match seulement). Un arbitre non neutre est accepté et signalé (« conflicts »). « refereeId: null » retire l’arbitre.',
+      'Arbitre choisi à la main (docs/adr/0014), pour une poule (« poolNumber » : il remplace l’arbitre principal et passe sur les matchs de la poule) ou pour un match (« matchId » : poule, tableau ou consolante, ce match seulement). Un arbitre non neutre est accepté et signalé (« conflicts »). « refereeId: null » retire l’arbitre.',
     input: z
       .object({
         competitionId: CompetitionId,

@@ -41,6 +41,7 @@ import { useBpmClient } from '../../api/BpmClientContext';
 import { TableauViewProps } from '../../components/tableau/tableauViewShared';
 import { useTableauViewState } from './useTableauViewState';
 import { isTableauEligible } from '../../../shared/domain/fencers/fencerStatus';
+import { plateSettled } from '../../../shared/domain/tableau/plate';
 
 type Ctx = TableauViewProps & ReturnType<typeof useTableauViewState>;
 
@@ -88,7 +89,10 @@ export function useTableauViewScoring(ctx: Ctx) {
     onGenerateTableau,
     onClearScore,
     engineDraw,
+    plate,
   } = ctx;
+  // Consolante (docs/adr/0078) : le classement final attend sa fin, comme au moteur
+  const plateOver = plateSettled(plate);
   const client = useBpmClient();
   // Génération en cours par le moteur : l'effet de montage ne la relance pas
   const generatingRef = useRef(false);
@@ -142,12 +146,12 @@ export function useTableauViewScoring(ctx: Ctx) {
     if (!champion) return;
     const thirdPlaceEntry = matches.find(m => m.round === 3);
     const thirdPlaceDone = !thirdPlaceEntry || !!thirdPlaceEntry.winner;
-    if (thirdPlaceDone && !playAllPositions) {
+    if (thirdPlaceDone && !playAllPositions && plateOver) {
       onComplete(calculateFinalResults(matches, ranking, tableauSize));
     }
     // calculateFinalResults et onComplete sont stables pendant la phase tableau
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- déclenché par les matchs ; ranking, tableauSize, playAllPositions et onComplete lus à jour à ce moment
-  }, [matches, readOnly]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- déclenché par les matchs et la fin de la consolante ; ranking, tableauSize, playAllPositions et onComplete lus à jour à ce moment
+  }, [matches, readOnly, plateOver]);
 
   // NB : la synchronisation tablette → tableau (event match:finished) est gérée
   // de façon centralisée par applyRemoteScore dans CompetitionView, qui fonctionne
@@ -166,10 +170,10 @@ export function useTableauViewScoring(ctx: Ctx) {
     // le garde readOnly (finalResults.length > 0 ⇒ readOnly) en amont.
     // Même règle que le moteur (settleBracket) : tableaux de classement attendus créés et
     // terminés, bornés par les places tirées (docs/adr/0046)
-    if (!allPlacesDone(matches, consolationBrackets, tableauSize, placesUpTo)) return;
+    if (!allPlacesDone(matches, consolationBrackets, tableauSize, placesUpTo) || !plateOver) return;
     onComplete(buildCombinedResults(matches, consolationBrackets, ranking));
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- déclenché par les matchs et consolations ; ranking, tableauSize et onComplete lus à jour à ce moment
-  }, [matches, consolationBrackets, playAllPositions]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- déclenché par les matchs, consolations et la consolante ; ranking, tableauSize et onComplete lus à jour à ce moment
+  }, [matches, consolationBrackets, playAllPositions, plateOver]);
 
   // Mode playAllPositions : créer les brackets de consolation quand un round du tableau principal se complète
   useEffect(() => {
@@ -326,7 +330,7 @@ export function useTableauViewScoring(ctx: Ctx) {
     showToast(t('plural.scores_generated', { count: filledCount }), 'success');
 
     // Vérifier si le tableau est complet
-    if (isTableauDone(updatedMatches) && onComplete) {
+    if (isTableauDone(updatedMatches) && onComplete && plateOver) {
       const finalResults = calculateFinalResults(updatedMatches, ranking, tableauSize);
       onComplete(finalResults);
     }
@@ -442,7 +446,7 @@ export function useTableauViewScoring(ctx: Ctx) {
     onMatchesChange(matchesCopy);
 
     // Vérifier si le tableau est complet (finale + petite finale si elle existe)
-    if (isTableauDone(updatedMatches) && onComplete && !playAllPositions) {
+    if (isTableauDone(updatedMatches) && onComplete && !playAllPositions && plateOver) {
       const finalResults = calculateFinalResults(updatedMatches, ranking, tableauSize);
       onComplete(finalResults);
     }
