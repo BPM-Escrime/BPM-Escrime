@@ -130,12 +130,12 @@
 
 - Le classement final reste « par phase atteinte » (ADR-0037, Q5) : un tireur entré
   directement à une phase et éliminé à cette phase est classé avec les éliminés de cette
-  phase, selon son rang d'entrée dans la phase ; il passe devant les éliminés des phases
-  d'avant ; sauf un tireur entré par une entrée `from: <phase>` (il a joué cette phase) qui
-  abandonne pendant un tour de poules réglé `abandonLast` : il est classé à la dernière place
-  des tireurs de ce tour ([ADR-0083](0083-abandon-tireur-issu-phase-anterieure.md)). _(Amendé
-  le 2026-12-15, ADR-0083 ; validé par le mainteneur : remplace « il passe devant les éliminés
-  des phases d'avant. »)_
+  phase, selon son rang d'entrée dans la phase, sauf un tireur entré par une entrée
+  `from: <phase>` (il a joué cette phase) qui abandonne pendant un tour de poules réglé
+  `abandonLast` : il est classé à la dernière place des tireurs de ce tour
+  ([ADR-0083](0083-abandon-tireur-issu-phase-anterieure.md)) ; il passe devant les éliminés des
+  phases d'avant. _(Amendé le 2026-12-15, ADR-0083 ; validé par le mainteneur : remplace « selon
+  son rang d'entrée dans la phase ; il passe devant les éliminés des phases d'avant. »)_
 
 **Contrôles de formule** (ADR-0041)
 

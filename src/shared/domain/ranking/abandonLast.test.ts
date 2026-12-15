@@ -145,6 +145,39 @@ describe('tireurs concernés (docs/adr/0083)', () => {
     expect(nationale({ q1: ABANDON }, false)).toEqual([]);
   });
 
+  it('réglage à false : aucun, comme absent', () => {
+    const f = formula(poolPhase('q'), poolPhase('n', { abandonLast: false }));
+    const placements = abandonLastPlacements({
+      formula: f,
+      rounds: [[pool([fencer('a'), fencer('b')])], [pool([fencer('a', ABANDON), fencer('b')])]],
+      stages: [],
+      fencers: [fencer('a', ABANDON), fencer('b')],
+    });
+    expect(placements).toEqual([]);
+  });
+
+  it('issu du seul tableau arrêté clos (pas des poules d’avant) : concerné', () => {
+    // s entre directement au tableau arrêté, sans jouer le tour 1, puis joue la nationale
+    const f = formula(
+      poolPhase('qualificative'),
+      tableauPhase('tableau-qualificatif', { stopAt: 2 }),
+      poolPhase('nationale', { abandonLast: true })
+    );
+    const input = (stages: TableauStageRecord[]) =>
+      abandonLastPlacements({
+        formula: f,
+        rounds: [
+          [pool([fencer('a'), fencer('b')])],
+          [pool([fencer('s', ABANDON), fencer('a'), fencer('n')])],
+        ],
+        stages,
+        fencers: [fencer('s', ABANDON), fencer('a'), fencer('b'), fencer('n')],
+      });
+    expect(input([stage(['s', 'a'])]).map(p => p.lastIds)).toEqual([['s']]);
+    // Sans le tableau arrêté : s n'a joué aucune phase avant
+    expect(input([])).toEqual([]);
+  });
+
   it('tour pas encore tiré : aucun', () => {
     const f = formula(poolPhase('q'), poolPhase('n', { abandonLast: true }));
     expect(
