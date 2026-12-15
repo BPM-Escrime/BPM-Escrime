@@ -351,6 +351,29 @@ describe('Organisation ▸ Formule : Enregistrer grisé tant qu’une remarque b
     edit(startedProgress(['pool']));
     expect(screen.getByTestId('formula-modal-save')).not.toBeDisabled();
   });
+
+  // Poules de niveau au premier tour (docs/adr/0081, amendée le 2026-12-15)
+  it('répartition par rang au premier tour : refusée, sauf dans l’épreuve fille d’une scission', () => {
+    const f = withPools([{ distribution: 'byRank' }]);
+    const { unmount } = render(
+      <CompetitionFormulaModal competition={competition(f)} onApplied={vi.fn()} onClose={vi.fn()} />
+    );
+    expect(screen.getByTestId('formula-modal-save')).toBeDisabled();
+    expect(screen.getByTestId('formula-remark-pool-0')).toBeInTheDocument();
+    unmount();
+    // Fille : `splitFromCompetitionId` lu par la fenêtre, jugement et option « par rang »
+    const daughter = competition(f);
+    daughter.settings = { ...daughter.settings!, splitFromCompetitionId: 'mere' };
+    render(
+      <CompetitionFormulaModal competition={daughter} onApplied={vi.fn()} onClose={vi.fn()} />
+    );
+    expect(screen.getByTestId('formula-modal-save')).not.toBeDisabled();
+    expect(screen.queryByTestId('formula-remark-pool-0')).toBeNull();
+    fireEvent.click(screen.getByTestId('formula-step-pool-0'));
+    const select = document.getElementById('pool-0-distribution') as HTMLSelectElement;
+    expect([...select.options].map(o => o.value)).toContain('byRank');
+    expect(select.value).toBe('byRank');
+  });
 });
 
 describe('avertissements dans l’aperçu (ADR-0041)', () => {

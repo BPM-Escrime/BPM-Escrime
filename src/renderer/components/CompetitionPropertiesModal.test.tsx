@@ -103,6 +103,38 @@ describe('CompetitionPropertiesModal', () => {
     expect(screen.getByTestId('formula-step-tableau')).toBeInTheDocument();
   });
 
+  it('épreuve fille d’une scission : répartition par rang admise au premier tour (docs/adr/0081)', () => {
+    const settings = buildDefaultCompetitionSettings({
+      weapon: Weapon.EPEE,
+      category: Category.SENIOR,
+    });
+    const f = legacyFormulaOf({ weapon: Weapon.EPEE, category: Category.SENIOR, settings });
+    const formula = {
+      ...f,
+      phases: f.phases.map((p, i) => (i === 0 ? { ...p, distribution: 'byRank' as const } : p)),
+    };
+    const of = (extra: object) =>
+      ({ ...competition, settings: { ...settings, formula, ...extra } }) as unknown as Competition;
+    const { unmount } = render(
+      <CompetitionPropertiesModal competition={of({})} onSave={vi.fn()} onClose={vi.fn()} />
+    );
+    formulaTab();
+    expect(screen.getByTestId('formula-remark-pool-0')).toBeInTheDocument();
+    unmount();
+    render(
+      <CompetitionPropertiesModal
+        competition={of({ splitFromCompetitionId: 'mere' })}
+        onSave={vi.fn()}
+        onClose={vi.fn()}
+      />
+    );
+    formulaTab();
+    expect(screen.queryByTestId('formula-remark-pool-0')).toBeNull();
+    fireEvent.click(screen.getByTestId('formula-step-pool-0'));
+    const select = document.getElementById('pool-0-distribution') as HTMLSelectElement;
+    expect([...select.options].map(o => o.value)).toContain('byRank');
+  });
+
   it('formule modifiée : commande de formule, puis réglages relus enregistrés (ADR-0036, PR 3)', async () => {
     const call = vi.fn().mockResolvedValue({});
     const onSave = vi.fn();
