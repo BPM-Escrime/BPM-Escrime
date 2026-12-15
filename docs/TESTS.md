@@ -120,10 +120,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 34 | 329 |
-| `src/main/` | 245 | 2334 |
+| `src/main/` | 245 | 2336 |
 | `src/renderer/services/` | 14 | 59 |
 | `src/renderer/hooks/` | 67 | 357 |
-| `src/renderer/components/` | 208 | 1378 |
+| `src/renderer/components/` | 209 | 1388 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
 | `src/remote/` | 71 | 539 |
 | `src/renderer/api/` | 10 | 47 |
@@ -140,9 +140,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **969** | **8367** |
+| **Total** | **970** | **8379** |
 
-Unitaires : 940 fichiers, 8297 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 941 fichiers, 8309 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -4786,10 +4786,11 @@ Unitaires : 940 fichiers, 8297 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/stationAccountsRoles.test.ts</code> — 24 tests</summary>
+<summary><code>src/main/engine/commands/stationAccountsRoles.test.ts</code> — 26 tests</summary>
 
 - **rôles personnalisés (ADR-0054 § 2)**
   - créer, lister, modifier, supprimer ; stockés avec les comptes
+  - listRoles : les 7 rôles système et leurs permissions, en lecture (matrice de l’écran)
   - une écriture de compte conserve les rôles du fichier
   - refus : permission du poste, inconnue, nom pris, rôle porté
   - listPermissions : catalogue, accordable ou non
@@ -4806,6 +4807,7 @@ Unitaires : 940 fichiers, 8297 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - ligne \`changed\` : permission et portée de l’attribution demandée
   - portée sans effet pour les rôles : refusée à l’écriture (ADR-0054 § 3)
   - compte initial et mot de passe initial consignés (ADR-0054 § 8)
+  - mise à jour : le moteur impose aussi l’arène à un compte arbitre (ADR-0029)
   - appelant inconnu : refus
 - **journal de sécurité (ADR-0054 § 8)**
   - changements consignés, sans nom ni identifiant de connexion ; lecture par listStationAudit
@@ -9123,6 +9125,25 @@ Unitaires : 940 fichiers, 8297 tests. E2E : 29 fichiers, 70 tests (comptage stat
 
 - **TableSkeleton**
   - annonce le chargement et rend le nombre de lignes demandé
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/StationRolesSettings.test.tsx</code> — 10 tests</summary>
+
+- **rôles personnalisés (ADR-0054 § 2)**
+  - cases des seules permissions accordables ; rôle créé puis supprimé par le contrat
+  - refus du moteur affiché, jamais décidé par l’écran
+  - création de compte : rôle système ou rôle personnalisé choisi
+- **éditeur de rôle, portée, matrice (ADR-0054 lot 5)**
+  - permissions d’un rôle modifiées par updateRole
+  - les 7 rôles système sont proposés à la création
+  - arbitre : sa piste devient une portée arena ; autres rôles : épreuves désignées
+  - matrice en lecture : rôles et permissions fournis par le moteur
+  - rôle porté par un compte : refus du catalogue traduit
+  - nom de rôle déjà pris : refus du catalogue traduit
+- **journal de sécurité (ADR-0054 § 8)**
+  - refus et changements affichés, identifiants seulement
 
 </details>
 
