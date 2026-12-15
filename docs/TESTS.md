@@ -120,10 +120,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 34 | 329 |
-| `src/main/` | 245 | 2338 |
+| `src/main/` | 245 | 2339 |
 | `src/renderer/services/` | 14 | 59 |
-| `src/renderer/hooks/` | 67 | 359 |
-| `src/renderer/components/` | 209 | 1392 |
+| `src/renderer/hooks/` | 67 | 356 |
+| `src/renderer/components/` | 209 | 1386 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
 | `src/remote/` | 71 | 539 |
 | `src/renderer/api/` | 10 | 47 |
@@ -132,6 +132,7 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/formulaDraftReaders.test.ts/` | 1 | 1 |
 | `src/renderer/locales/` | 2 | 11 |
 | `src/renderer/plateEngineOnly.test.ts/` | 1 | 3 |
+| `src/renderer/resultsXmlEngineOnly.test.ts/` | 1 | 3 |
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
@@ -140,9 +141,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **970** | **8400** |
+| **Total** | **971** | **8395** |
 
-Unitaires : 941 fichiers, 8330 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 942 fichiers, 8325 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -4210,7 +4211,7 @@ Unitaires : 941 fichiers, 8330 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/multiRound.test.ts</code> — 23 tests</summary>
+<summary><code>src/main/engine/commands/multiRound.test.ts</code> — 24 tests</summary>
 
 - tour clos : la préparation figée du tour s’efface (docs/adr/0066)
 - tour 2 : tireurs pointés, serpentin sur la place au tour 1, réglages du tour 2
@@ -4230,6 +4231,7 @@ Unitaires : 941 fichiers, 8330 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - rejeu (rebuildCompetitionState) : score faussé hors commande, classement cumulé recalculé
 - scission par rang après un tour 2 classé par cumul : les premiers du cumul
 - export XML : les entrants du tableau arrêté sont qualifiés du tour 1, éliminés compris (#1957)
+- export XML : tableau arrêté clos, tour suivant pas encore tiré : écrit par le moteur (ADR-0076 décision 6)
 - étape close : plus de préparation figée, tour suivant à préparer (docs/adr/0066)
 - tour suivant tiré par le moteur sur le rang d’entrée au tableau
 - plus de tableau après le tableau arrêté : les tours de poules terminent l’épreuve
@@ -7989,7 +7991,7 @@ Unitaires : 941 fichiers, 8330 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/useExport.test.tsx</code> — 18 tests</summary>
+<summary><code>src/renderer/hooks/useExport.test.tsx</code> — 15 tests</summary>
 
 - **exportFencersList**
   - écrit un contenu FFF et notifie le succès
@@ -8002,13 +8004,10 @@ Unitaires : 941 fichiers, 8330 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - GREG périodique : aucun toast de succès
   - FTP : coordonnées du dépôt transmises au moteur
   - refus du moteur : message pour l’opérateur
-- **exportResultsXML (#2394, ADR-0021)**
-  - enregistre le XML par la plateforme (contenu, nom suggéré) et notifie le succès
-  - profil fie (docs/adr/0076) : XML FIE 3.3, nom suffixé FIE
-  - score cible du tableau (ScoreMax) et statut de forfait ; tableaux de classement conservés (#1957)
-  - avant tout classement : inscrits sans les tireurs passés dans une branche (ADR-0039, #2719)
-  - tous les tours de poules (#1957) : export du menu sans poules données, tours clos compris
-  - tableau arrêté entre deux tours (#1957) : ses entrants sont qualifiés du tour 1
+- **exportResultsXML (#2394, ADR-0021) : XML du moteur (getResultsXml, ADR-0076 décision 5)**
+  - enregistre le XML du moteur par la plateforme (contenu, nom suggéré) et notifie le succès
+  - profil fie (docs/adr/0076) : demandé au moteur, nom suffixé FIE
+  - refus du moteur : rien n’est enregistré, échec signalé
   - annulation du dialogue (saveFile rend false) : pas de message de succès
 - **feuilles de poule : piste calculée sur tout le tour (docs/adr/0064)**
   - une poule imprimée seule garde la piste qu’elle a parmi les autres
@@ -8565,7 +8564,7 @@ Unitaires : 941 fichiers, 8330 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/CompetitionView.test.tsx</code> — 22 tests</summary>
+<summary><code>src/renderer/components/CompetitionView.test.tsx</code> — 20 tests</summary>
 
 - **CompetitionView**
   - affiche la navigation des phases, appel actif et poules verrouillées
@@ -8581,8 +8580,6 @@ Unitaires : 941 fichiers, 8330 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - préparation écrite en base par une version précédente : relue (lecture seule)
   - restaure la phase sauvegardée (session) et permet de revenir en arrière
   - résultats : horaire annoncé et poules du tour courant transmis au PDF complet (ADR-0079 §9, #2813)
-  - résultats : tours clos, tour courant et entrants du tableau arrêté transmis à l’export XML (#1957, ADR-0076 décision 6)
-  - résultats, formule poules → tableau arrêté → poules : tableau arrêté hors de l’export XML de l’écran (#1957, ADR-0076 décision 6)
   - cliquer une phase désactivée ne change pas de phase
   - plusieurs tours de poules : libellé « tour 1/2 »
   - l'appel se stabilise : plus aucun rendu une fois chargé
@@ -9101,16 +9098,12 @@ Unitaires : 941 fichiers, 8330 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/ResultsView.stage.test.tsx</code> — 11 tests</summary>
+<summary><code>src/renderer/components/ResultsView.stage.test.tsx</code> — 7 tests</summary>
 
 - **Résultats après un tableau arrêté (ADR-0037)**
   - écran : restants, puis éliminés du tableau « Tableau de 4 »
   - CSV : même classement et même libellé
-  - XML FFE : classement final et tableau clos
-  - XML : tour courant en poules, tours clos et entrants du tableau arrêté en options (#1957)
-  - XML : tableau de l’export à part (xmlTableauMatches), tableau des résultats inchangé (#1957)
-  - XML (FIE) : mêmes données, profil fie (docs/adr/0076)
-  - XML FFE : score cible du tableau (ScoreMax) sur le tableau principal et les tableaux de classement (#1957)
+  - XML FFE et FIE : fichier du moteur (getResultsXml, docs/adr/0076 décision 5)
   - PDF du classement et livret : classement final, tableau clos
 - **Résultats : tableau préliminaire clos suivi d’un tableau (ADR-0037 amendée)**
   - livret : tableau en cours, puis le préliminaire clos
@@ -9225,7 +9218,7 @@ Unitaires : 941 fichiers, 8330 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - **TeamManagerView — PDF du classement lu dans l’état (teams.finalRanking, docs/adr/0044)**
   - PDF du classement : classement final du moteur, équipe coupée comprise
 - **TeamManagerView — export fédéral lu dans l’état (teams.finalRanking, docs/adr/0044)**
-  - FFF et XML FFE : classement final du moteur, équipe coupée comprise, sans poule
+  - FFF : classement final du moteur, équipe coupée comprise ; XML FFE et FIE : fichier du moteur
 - **TeamManagerView — remplaçant choisi (inFencerId, docs/adr/0044)**
   - deux remplaçants : celui qui entre se choisit
   - case « Remplacement définitif » : final envoyé (o.99.6.b) ; remplaçant sortant : retour sans entrant choisi
@@ -12906,6 +12899,18 @@ Unitaires : 941 fichiers, 8330 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - l’écran lit des fichiers .ts / .tsx
   - aucun fichier de src/renderer n’importe ni n’appelle buildPlate / syncPlate
   - le garde-fou détecte une importation
+
+</details>
+
+### `src/renderer/resultsXmlEngineOnly.test.ts/`
+
+<details>
+<summary><code>src/renderer/resultsXmlEngineOnly.test.ts</code> — 3 tests</summary>
+
+- **XML des résultats : construit par le moteur seul (ADR-0076 décision 5)**
+  - l’écran lit des fichiers .ts / .tsx
+  - aucun fichier de src/renderer ni de src/features n’appelle l’écrivain XML
+  - le garde-fou détecte un appel
 
 </details>
 
