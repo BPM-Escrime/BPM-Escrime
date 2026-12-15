@@ -130,9 +130,14 @@ describe('rôles personnalisés (ADR-0054 § 2)', () => {
       target: { value: 'mot-de-passe-2' },
     });
     fireEvent.change(screen.getByLabelText('Rôle'), { target: { value: 'referee' } });
+    // arbitre : portée `arena` obligatoire (ADR-0029, tableau « Rôles »)
+    expect(screen.getByText('Créer le compte')).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Portée du compte'), { target: { value: '2' } });
     fireEvent.click(screen.getByText('Créer le compte'));
     await waitFor(() =>
-      expect(createAccount).toHaveBeenLastCalledWith(expect.objectContaining({ role: 'referee' }))
+      expect(createAccount).toHaveBeenLastCalledWith(
+        expect.objectContaining({ role: 'referee', scopes: [{ type: 'arena', id: '2' }] })
+      )
     );
   });
 });
