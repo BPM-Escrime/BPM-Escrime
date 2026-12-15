@@ -31,7 +31,11 @@ import {
   type BarrageState,
   type PendingBarrage,
 } from '../../../shared/domain/ranking/barrage';
-import { cutPhaseKey, pendingEntryBarrage } from '../../../shared/domain/formula/directEntries';
+import {
+  cutPhaseKey,
+  fillBound,
+  pendingEntryBarrage,
+} from '../../../shared/domain/formula/directEntries';
 import {
   applyScoreToPool,
   buildMatchScores,
@@ -623,16 +627,20 @@ export function barrageMatchItems(session: Session) {
  */
 function isEntryBarrage(comp: Competition, fact: BarrageFact): boolean {
   const n = fact.fencerIds.length;
-  return (comp.settings?.formula?.phases ?? []).some(
+  const formula = comp.settings?.formula;
+  return (formula?.phases ?? []).some(
     p =>
       (p.kind === 'pool' || p.kind === 'tableau') &&
       (p.entries ?? []).some(
         e =>
           e.from === fact.phase &&
           e.ties === 'barrage' &&
-          e.ranks.to !== undefined &&
-          fact.bar <= e.ranks.to &&
-          e.ranks.to < fact.bar + n - 1
+          // Entrée qui complète l'effectif (docs/adr/0082) : borne calculée, au plus
+          // from − 1 + target − stopAt du tableau arrêté qui précède ; la coupe de la source
+          // (qualifiés : plus que stopAt + X) est au-delà
+          (e.ranks?.fill === true
+            ? fact.bar <= fillBound(formula!, e)
+            : e.ranks?.to !== undefined && fact.bar <= e.ranks.to && e.ranks.to < fact.bar + n - 1)
       )
   );
 }

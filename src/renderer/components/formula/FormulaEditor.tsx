@@ -357,8 +357,21 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
       .map(e => {
         const k = formula.phases.findIndex(x => x.id === e.from);
         const source = k >= 0 ? titleAt(k) : t('formulaEditor.entries_initial');
-        const to = e.ranks.to ?? t('formulaEditor.entries_to_last');
-        return t('formulaEditor.entries_arrow', { source, from: e.ranks.from, to });
+        // Numéros de série, au plus N ; plage qui complète l'effectif (docs/adr/0082)
+        if (e.serials) {
+          const line = t('formulaEditor.entries_arrow_serials', {
+            source,
+            from: e.serials.from ?? t('formulaEditor.entries_first'),
+            to: e.serials.to ?? t('formulaEditor.entries_to_last'),
+          });
+          return e.count === undefined
+            ? line
+            : `${line} ${t('formulaEditor.entries_arrow_count', { count: e.count })}`;
+        }
+        const from = e.ranks?.from ?? 1;
+        if (e.ranks?.fill) return t('formulaEditor.entries_arrow_fill', { source, from });
+        const to = e.ranks?.to ?? t('formulaEditor.entries_to_last');
+        return t('formulaEditor.entries_arrow', { source, from, to });
       })
       .join('\n');
     return (

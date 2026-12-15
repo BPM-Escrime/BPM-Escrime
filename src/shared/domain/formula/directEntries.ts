@@ -5,7 +5,9 @@
  * d'avant : une phase intermédiaire ne les compte ni dans sa répartition, ni dans sa
  * qualification. Ordre d'entrée de la phase en blocs : entrées directes dans l'ordre de la liste,
  * puis qualifiés de la phase précédente, chaque bloc à son classement. Effectif cible (`target`) :
- * qualifiés pris dans la phase précédente = `target` − entrées directes présentes.
+ * qualifiés pris dans la phase précédente = `target` − entrées directes présentes. Entrée par
+ * numéros de série (`serials`, `count`) et entrée qui complète l'effectif (`ranks.fill`) :
+ * docs/adr/0082.
  * Même lecture pour l'écran et le moteur. Domaine pur.
  * Licensed under GPL-3.0
  */
@@ -266,31 +268,145 @@ function stageRanking(stage: TableauStageRecord, byId: ReadonlyMap<string, Fence
 const sourceIndex = (f: FormulaV2, entry: DirectEntry): number =>
   entry.from === ENTRY_FROM_INITIAL ? -1 : f.phases.findIndex(p => p.id === entry.from);
 
-/** Lignes d'une entrée directe, dans l'ordre de sa source (plage `ranks`) */
+/** Le numéro de série d'un tireur est-il dans l'intervalle `serials` ? Non classé : jamais */
+const inSerials = (f: Pick<Fencer, 'ranking'>, serials: NonNullable<DirectEntry['serials']>) => {
+  const n = entryRankOf(f);
+  return (
+    Number.isFinite(n) &&
+    (serials.from === undefined || n >= serials.from) &&
+    (serials.to === undefined || n <= serials.to)
+  );
+};
+
+/** Index dans `f.phases` de la phase qui porte l'entrée `entry` (même objet, ou même contenu) */
+function holderIndex(f: FormulaV2, entry: DirectEntry): number {
+  const same = f.phases.findIndex(p => entriesOf(p).includes(entry));
+  if (same >= 0) return same;
+  const key = JSON.stringify(entry);
+  return f.phases.findIndex(p => entriesOf(p).some(e => JSON.stringify(e) === key));
+}
+
+/** Tireurs classés par une phase antérieure à `index` (poules jouées, tableau arrêté clos) */
+function engagedBefore(f: FormulaV2, index: number, ctx: EntryContext): Set<string> {
+  const out = new Set<string>();
+  for (let k = 0; k < index; k++)
+    for (const row of ctx.phaseRanking(k) ?? []) out.add(row.fencer.id);
+  return out;
+}
+
+/**
+ * Nombre de places d'une entrée qui complète l'effectif (`ranks.fill`, docs/adr/0082) :
+ * `target` de la phase qui la porte − entrées `initial` présentes − restants du tableau arrêté
+ * qui précède cette phase ; 0 au moins. null : entrée sans `fill`, ou phase sans `target` ou sans
+ * tableau arrêté avant elle (refusé par les contrôles de formule)
+ */
+export function fillCount(f: FormulaV2, entry: DirectEntry, ctx: EntryContext): number | null {
+  if (!entry.ranks?.fill || entry.from === ENTRY_FROM_INITIAL) return null;
+  const j = holderIndex(f, entry);
+  const target = targetOf(f.phases[j]);
+  const prev = f.phases[j - 1];
+  if (j < 0 || target === undefined || prev?.kind !== 'tableau' || !prev.stopAt) return null;
+  const frozen = frozenFillRows(f, entry, ctx);
+  if (frozen) return frozen.length;
+  const initial = new Set<string>();
+  for (const e of entriesOf(f.phases[j])) {
+    if (e.from !== ENTRY_FROM_INITIAL) continue;
+    for (const row of entryRows(f, e, ctx))
+      if (ctx.present(row.fencer.id)) initial.add(row.fencer.id);
+  }
+  return Math.max(0, target - initial.size - prev.stopAt);
+}
+
+/**
+ * Plus grande borne de fin possible d'une entrée `fill` (docs/adr/0082) : `ranks.from` − 1 +
+ * `target` − `stopAt` du tableau arrêté qui précède (aucune entrée `initial` présente). La coupe
+ * de la phase source est au-delà : elle qualifie plus que `stopAt` + X tireurs. 0 : pas de `fill`
+ */
+export function fillBound(f: FormulaV2, entry: DirectEntry): number {
+  if (!entry.ranks?.fill || entry.from === ENTRY_FROM_INITIAL) return 0;
+  const j = holderIndex(f, entry);
+  const target = targetOf(f.phases[j]);
+  const prev = f.phases[j - 1];
+  if (j < 0 || target === undefined || prev?.kind !== 'tableau' || !prev.stopAt) return 0;
+  return entry.ranks.from - 1 + Math.max(0, target - prev.stopAt);
+}
+
+/**
+ * Tireurs d'une entrée `fill` une fois clos le tableau arrêté qui précède sa phase : le nombre
+ * est fixé à la coupe de la phase source (docs/adr/0082). Ce sont les tireurs de la source, à
+ * partir de `ranks.from`, qui ne sont pas entrés dans ce tableau, placés avant le dernier de ses
+ * entrants (au-delà : éliminés de la coupe). Un forfait d'une entrée `initial` après la coupe
+ * ne change plus ces tireurs. null : tableau pas encore clos (nombre calculé)
+ */
+function frozenFillRows(f: FormulaV2, entry: DirectEntry, ctx: EntryContext): PoolRanking[] | null {
+  const j = holderIndex(f, entry);
+  const k = sourceIndex(f, entry);
+  const stage = j > 0 && f.phases[j - 1]?.kind === 'tableau' ? ctx.phaseRanking(j - 1) : null;
+  const source = k >= 0 ? ctx.phaseRanking(k) : null;
+  if (!stage || !source) return null;
+  const entered = new Set(stage.map(r => r.fencer.id));
+  let last = -1;
+  source.forEach((r, i) => {
+    if (entered.has(r.fencer.id)) last = i;
+  });
+  const from = Math.max(0, (entry.ranks?.from ?? 1) - 1);
+  return source.slice(from, Math.max(from, last)).filter(r => !entered.has(r.fencer.id));
+}
+
+/**
+ * Dernière place d'une entrée `ranks` : `ranks.to`, ou celle que donne `fill` ; undefined :
+ * jusqu'au dernier
+ */
+function entryEnd(f: FormulaV2, entry: DirectEntry, ctx: EntryContext): number | undefined {
+  const fill = fillCount(f, entry, ctx);
+  if (fill !== null) return (entry.ranks?.from ?? 1) - 1 + fill;
+  return entry.ranks?.to;
+}
+
+/**
+ * Lignes d'une entrée directe, dans l'ordre de sa source : plage `ranks` (bornée par `to` ou par
+ * `fill`), ou numéros de série `serials` dans l'ordre d'entrée de l'épreuve, au plus `count`
+ * (docs/adr/0082)
+ */
 export function entryRows(f: FormulaV2, entry: DirectEntry, ctx: EntryContext): PoolRanking[] {
+  if (entry.from === ENTRY_FROM_INITIAL && entry.serials) {
+    // Un tireur qui a joué une phase antérieure n'entre plus par son numéro de série : son
+    // `ranking` est devenu un rang d'entrée de tour (docs/adr/0048, closePoolRound et clôture du
+    // tableau arrêté), plus le numéro de série de l'épreuve
+    const played = engagedBefore(f, holderIndex(f, entry), ctx);
+    const rows = ctx.initial.filter(
+      r => !played.has(r.fencer.id) && inSerials(r.fencer, entry.serials!)
+    );
+    return entry.count === undefined ? rows : rows.slice(0, Math.max(0, entry.count));
+  }
   const source =
     entry.from === ENTRY_FROM_INITIAL
       ? ctx.initial
       : sourceIndex(f, entry) >= 0
         ? ctx.phaseRanking(sourceIndex(f, entry))
         : null;
-  if (!source) return [];
+  if (!source || !entry.ranks) return [];
+  const frozen = entry.ranks.fill ? frozenFillRows(f, entry, ctx) : null;
+  if (frozen) return frozen;
   const from = Math.max(0, entry.ranks.from - 1);
-  const bounded = boundaryCut(entry, source, ctx);
+  const to = entryEnd(f, entry, ctx);
+  if (to !== undefined && to <= from) return [];
+  const bounded = boundaryCut(entry, to, source, ctx);
   if (bounded) return bounded.qualified.slice(from);
-  return source.slice(
-    from,
-    entry.ranks.to === undefined ? undefined : Math.max(from, entry.ranks.to)
-  );
+  return source.slice(from, to === undefined ? undefined : Math.max(from, to));
 }
 
 /**
- * Coupe à la borne de fin d'une entrée `from: <phase>` réglée par `ties` (docs/adr/0049) :
+ * Coupe à la borne de fin `to` d'une entrée `from: <phase>` réglée par `ties` (docs/adr/0049) :
  * 'initial_ranking' (rang d'entrée), 'barrage' (ordre du barrage clos ; sans lui, tous les ex
  * aequo restent et le barrage est en attente). null : coupe par position.
  */
-function boundaryCut(entry: DirectEntry, source: PoolRanking[], ctx: EntryContext) {
-  const to = entry.ranks.to;
+function boundaryCut(
+  entry: DirectEntry,
+  to: number | undefined,
+  source: PoolRanking[],
+  ctx: EntryContext
+) {
   if (entry.from === ENTRY_FROM_INITIAL || to === undefined) return null;
   if (entry.ties !== 'initial_ranking' && entry.ties !== 'barrage') return null;
   const order = closedBarrageOrder(ctx.barrages ?? [], entry.from);
@@ -309,7 +425,8 @@ export function entryBarrage(
   if (entry.ties !== 'barrage') return null;
   const k = sourceIndex(f, entry);
   const source = k >= 0 ? ctx.phaseRanking(k) : null;
-  const cut = source ? boundaryCut(entry, source, ctx) : null;
+  const to = entryEnd(f, entry, ctx);
+  const cut = source && (to === undefined || to > 0) ? boundaryCut(entry, to, source, ctx) : null;
   const tied = cut?.tiedAtBar;
   if (!tied) return null;
   return barrageResolves(ctx.barrages ?? [], entry.from, tied)
@@ -377,10 +494,12 @@ export function phaseEntrants(f: FormulaV2, index: number, ctx: EntryContext): P
   }
   const target = targetOf(f.phases[index]);
   const direct = blocks.reduce((n, b) => n + b.length, 0);
+  // Entrée qui complète l'effectif (docs/adr/0082) : la phase précédente donne son effectif fixe
+  const fills = entriesOf(f.phases[index]).some(e => !!e.ranks?.fill);
   return {
     blocks,
     excluded,
-    ...(target !== undefined ? { qualifierCount: Math.max(0, target - direct) } : {}),
+    ...(target !== undefined && !fills ? { qualifierCount: Math.max(0, target - direct) } : {}),
   };
 }
 
@@ -566,4 +685,49 @@ export function directEntrantsAfterStages(
     for (const entry of entriesOf(f.phases[j]))
       for (const row of entryRows(f, entry, ctx)) out.add(row.fencer.id);
   return out;
+}
+
+/** Taille approchée d'une entrée par numéros de série, sans tireurs (simulation) : au plus `count` */
+const serialsSize = (e: DirectEntry): number =>
+  e.count ??
+  (e.serials?.to !== undefined ? Math.max(0, e.serials.to - (e.serials.from ?? 1) + 1) : 0);
+
+/**
+ * Entrées de la phase d'index `index` en plages de places, pour la simulation de la formule (sans
+ * tireurs, docs/adr/0082) : numéros de série comptés comme `count` places de l'ordre d'entrée ;
+ * complément de l'effectif borné par `target` − entrées `initial` − restants du tableau arrêté
+ * qui précède
+ */
+export function simulationEntriesOf(
+  f: FormulaV2,
+  index: number
+): Array<{ from: string; ranks: { from: number; to?: number } }> {
+  const entries = entriesOf(f.phases[index]);
+  const initialSize = entries
+    .filter(e => e.from === ENTRY_FROM_INITIAL)
+    .reduce(
+      (n, e) =>
+        n +
+        (e.serials
+          ? serialsSize(e)
+          : e.ranks?.to !== undefined
+            ? e.ranks.to - e.ranks.from + 1
+            : 0),
+      0
+    );
+  const prev = f.phases[index - 1];
+  const target = targetOf(f.phases[index]);
+  return entries.map(e => {
+    if (e.serials) return { from: e.from, ranks: { from: 1, to: serialsSize(e) } };
+    const from = e.ranks?.from ?? 1;
+    if (e.ranks?.fill) {
+      const fixed = prev?.kind === 'tableau' && prev.stopAt ? prev.stopAt : 0;
+      const n = Math.max(0, (target ?? 0) - initialSize - fixed);
+      return { from: e.from, ranks: { from, to: from - 1 + n } };
+    }
+    return {
+      from: e.from,
+      ranks: { from, ...(e.ranks?.to !== undefined ? { to: e.ranks.to } : {}) },
+    };
+  });
 }
