@@ -371,13 +371,7 @@ export const StationAccountsSettings: React.FC = () => {
           autoComplete="off"
           onChange={e => setScopeText(e.target.value)}
         />
-        <Button
-          type="button"
-          disabled={
-            !login || !password || (roleChoice === 'referee' && !/^\d+$/.test(scopeText.trim()))
-          }
-          onClick={() => void create()}
-        >
+        <Button type="button" disabled={!login || !password} onClick={() => void create()}>
           {t('clientServer.accounts_add')}
         </Button>
       </div>

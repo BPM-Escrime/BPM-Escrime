@@ -307,6 +307,22 @@ describe('anti-escalade à l’écriture (ADR-0054 § 2)', () => {
     fs.rmSync(dir2, { recursive: true, force: true });
   });
 
+  it('mise à jour : le moteur impose aussi l’arène à un compte arbitre (ADR-0029)', () => {
+    const id = (create('Arb2', { role: 'referee', scopes: [{ type: 'arena', id: '1' }] }) as any)
+      .id;
+    expect(() =>
+      h.updateStationAccount(local, {
+        accountId: id,
+        scopes: [{ type: 'competition', id: 'c1' }],
+      } as never)
+    ).toThrow(expect.objectContaining({ code: 'invalid_input' }));
+    const ok = h.updateStationAccount(local, {
+      accountId: id,
+      scopes: [{ type: 'arena', id: '2' }],
+    } as never) as any;
+    expect(ok.arena).toBe(2);
+  });
+
   it('appelant inconnu : refus', () => {
     expect(() => h.listRoles(as('inconnu'), {})).not.toThrow();
     expect(() =>

@@ -10,8 +10,6 @@ import { Pencil, Trash2 } from 'lucide-react';
 import { useTranslation } from '../hooks/useTranslation';
 import { useBpmClient } from '../api/BpmClientContext';
 import { toError } from '../../shared/services/logger';
-import { SYSTEM_ROLE_PERMISSIONS } from '../../shared/domain/stations/roles';
-import { CREATABLE_ROLES } from '../../shared/domain/stations/accounts';
 import { useToast } from './Toast';
 import { Button } from './common/Button';
 import { Icon } from './common/Icon';
@@ -286,19 +284,29 @@ export const StationAuditSettings: React.FC = () => {
   );
 };
 
-/** Matrice en lecture : permissions de chaque rôle système, par groupe (ADR-0054 § 2) */
+/** Matrice en lecture : permissions de chaque rôle système, fournies par le moteur (listRoles) */
 export const StationRolesMatrix: React.FC = () => {
   const { t } = useTranslation();
+  const client = useBpmClient();
+  const [systemRoles, setSystemRoles] = useState<{ id: string; permissions: string[] }[]>([]);
+
+  useEffect(() => {
+    client
+      .query('listRoles', {})
+      .then(r => setSystemRoles(r.systemRoles))
+      .catch(() => setSystemRoles([]));
+  }, [client]);
+
   const rows = useMemo(() => {
-    const totals = new Map<string, string[]>();
-    for (const perms of Object.values(SYSTEM_ROLE_PERMISSIONS)) {
-      for (const id of perms) {
+    const totals = new Map<string, Set<string>>();
+    for (const role of systemRoles) {
+      for (const id of role.permissions) {
         const g = groupOf(id);
-        totals.set(g, [...new Set([...(totals.get(g) ?? []), id])]);
+        totals.set(g, new Set([...(totals.get(g) ?? []), id]));
       }
     }
     return [...totals.entries()].sort(([a], [b]) => a.localeCompare(b));
-  }, []);
+  }, [systemRoles]);
 
   return (
     <div className="form-group">
@@ -308,9 +316,9 @@ export const StationRolesMatrix: React.FC = () => {
         <thead>
           <tr>
             <th scope="col">{t('clientServer.matrix_group')}</th>
-            {CREATABLE_ROLES.map(r => (
-              <th key={r} scope="col">
-                {t(ROLE_LABELS[r])}
+            {systemRoles.map(r => (
+              <th key={r.id} scope="col">
+                {t(ROLE_LABELS[r.id as keyof typeof ROLE_LABELS] ?? 'clientServer.role_public')}
               </th>
             ))}
           </tr>
@@ -319,10 +327,11 @@ export const StationRolesMatrix: React.FC = () => {
           {rows.map(([group, all]) => (
             <tr key={group}>
               <th scope="row">{group}</th>
-              {CREATABLE_ROLES.map(r => {
-                const held = all.filter(id => SYSTEM_ROLE_PERMISSIONS[r].has(id as never)).length;
-                return <td key={r}>{`${held}/${all.length}`}</td>;
-              })}
+              {systemRoles.map(r => (
+                <td key={r.id}>
+                  {`${r.permissions.filter(id => all.has(id)).length}/${all.size}`}
+                </td>
+              ))}
             </tr>
           ))}
         </tbody>

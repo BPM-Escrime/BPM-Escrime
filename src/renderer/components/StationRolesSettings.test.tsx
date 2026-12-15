@@ -45,10 +45,22 @@ beforeEach(() => {
     roles = roles.map(r => (r.id === input.roleId ? { ...r, permissions: input.permissions } : r));
     return roles[0];
   });
-  createAccount = vi.fn(async (input: any) => ({ id: 'a1', ...input }));
+  createAccount = vi.fn(async (input: any) => {
+    // Le moteur seul impose l'arène de l'arbitre (ADR-0029)
+    if (input.role === 'referee' && !input.scopes) {
+      throw new ApiError('invalid_input', 'Le rôle arbitre exige une arène');
+    }
+    return { id: 'a1', ...input };
+  });
   (window as any).electronAPI = {
     api: fakeApiBridge({
-      listRoles: async () => ({ roles: [...roles] }),
+      listRoles: async () => ({
+        roles: [...roles],
+        systemRoles: [
+          { id: 'assistant', permissions: ['checkin:write', 'pools:draw'] },
+          { id: 'public', permissions: ['pools:draw'] },
+        ],
+      }),
       createRole,
       deleteRole,
       updateRole,
@@ -130,8 +142,11 @@ describe('rôles personnalisés (ADR-0054 § 2)', () => {
       target: { value: 'mot-de-passe-2' },
     });
     fireEvent.change(screen.getByLabelText('Rôle'), { target: { value: 'referee' } });
-    // arbitre : portée `arena` obligatoire (ADR-0029, tableau « Rôles »)
-    expect(screen.getByText('Créer le compte')).toBeDisabled();
+    // arbitre sans arène : refus du moteur affiché, l'écran ne décide pas
+    fireEvent.click(screen.getByText('Créer le compte'));
+    await waitFor(() =>
+      expect(showToast).toHaveBeenCalledWith(expect.stringContaining('exige une arène'), 'error')
+    );
     fireEvent.change(screen.getByLabelText('Portée du compte'), { target: { value: '2' } });
     fireEvent.click(screen.getByText('Créer le compte'));
     await waitFor(() =>
@@ -204,10 +219,13 @@ describe('éditeur de rôle, portée, matrice (ADR-0054 lot 5)', () => {
     );
   });
 
-  it('matrice en lecture : un rôle par colonne', () => {
+  it('matrice en lecture : rôles et permissions fournis par le moteur', async () => {
     render(<StationRolesMatrix />);
     expect(screen.getByText('Matrice des rôles système')).toBeInTheDocument();
-    expect(screen.getAllByRole('columnheader')).toHaveLength(8);
+    await waitFor(() => expect(screen.getAllByRole('columnheader')).toHaveLength(3));
+    // groupe pools : 1 permission sur 1 pour les deux rôles ; groupe checkin : assistant seul
+    expect(screen.getAllByText('1/1').length).toBeGreaterThanOrEqual(3);
+    expect(screen.getByText('0/1')).toBeInTheDocument();
   });
 
   it('rôle porté par un compte : refus du catalogue traduit', async () => {
