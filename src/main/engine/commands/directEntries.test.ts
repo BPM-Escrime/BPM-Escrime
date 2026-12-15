@@ -942,6 +942,20 @@ d('numéros de série et entrée qui complète l’effectif (23.2, épée hommes
               expect(line, profile).toContain(`Statut="${statut}"`);
             }
           }
+          // CSV et HTML (source du PDF) du moteur : les issus de la qualificative après les
+          // retraits des entrées directes
+          for (const format of ['csv', 'html'] as const) {
+            const out = await exportResults(ctx, id, {
+              format,
+              outputPath: path.join(dir, `r.${format}`),
+              overwrite: true,
+            });
+            const text = fs.readFileSync(out.path, 'utf-8');
+            const at = (fid: string) => text.indexOf(db.getFencer(fid)!.lastName);
+            for (const y of [fie, ffe])
+              for (const z of issued) expect(at(z), format).toBeGreaterThan(at(y));
+            expect(at(issued[0]), format).toBeLessThan(at(issued[1]));
+          }
           // Outil MCP export_results : même rang (FFF, XML FIE)
           const deps = {
             db,
@@ -1011,6 +1025,20 @@ d('numéros de série et entrée qui complète l’effectif (23.2, épée hommes
           expect(final.indexOf(w.x) > final.indexOf(w.fie), String(setting)).toBe(setting);
         }
       }, 120_000);
+
+      it('réglage posé après les retraits, épreuve terminée : classement final recalculé', async () => {
+        const { id, r, issued } = await withWithdrawals(false);
+        const before = resultsData(ctx, id).finalRanking.map(e => e.fencer.id);
+        expect(before.slice(18, 20)).not.toEqual(issued);
+        await call('updateCompetitionFormula', {
+          competitionId: id,
+          operations: [{ op: 'setPhase', phase: 'pool-1', settings: { abandonLast: true } }],
+        });
+        const after = resultsData(ctx, id).finalRanking;
+        expect(new Set(after.slice(0, 20).map(e => e.fencer.id))).toEqual(new Set(r.nationale.ids));
+        expect(after.slice(18, 20).map(e => e.fencer.id)).toEqual(issued);
+        expect(after.slice(18, 20).map(e => e.rank)).toEqual([19, 20]);
+      }, 60_000);
 
       it('réglage absent : classement générique (retraits de la nationale ensemble, dans l’ordre des poules)', async () => {
         const { id, r, x, restant, fie, ffe } = await withWithdrawals(false);
