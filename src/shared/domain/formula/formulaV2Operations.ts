@@ -1076,6 +1076,8 @@ export interface FormulaScope {
   teamFormat?: TeamFormat;
   /** Épreuve par équipes : équipes inscrites (S3, S4 sur l'effectif d'équipes, ADR-0044) */
   teamCount?: number;
+  /** Épreuve fille d'une scission (`splitFromCompetitionId`) : ordre d'entrée hérité de la mère */
+  fromSplit?: boolean;
 }
 
 /**
@@ -1108,8 +1110,8 @@ function formulaIssues(
     f.general.rankingFilters && !inBranch ? rankingFilterKeysIssue(f.general.rankingFilters) : null;
   if (filters)
     out.push(remark('invalid_ranking_filters', null, `filtres du classement : ${filters}`));
-  // Répartition : inconnue, ou par rang au premier tour (docs/adr/0043, docs/adr/0081)
-  out.push(...poolDistributionIssues(f.phases, inBranch));
+  // Répartition : inconnue, ou par rang au premier tour hors scission (docs/adr/0043, 0081)
+  out.push(...poolDistributionIssues(f.phases, inBranch || !!scope.fromSplit));
   const pools = f.phases.filter(isPool);
   pools.forEach((p, r) => {
     // Poule dédoublée (docs/adr/0074 §1) : 1 à 4 pistes, 2 tireurs par piste, pas en vagues

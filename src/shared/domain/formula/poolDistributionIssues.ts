@@ -17,19 +17,20 @@ function hasFightBefore(phases: readonly FormulaPhaseV2[], phase: FormulaPhaseV2
 
 /**
  * Remarques de répartition des tours de poules (`pool-<r>`) : valeur inconnue ; « byRank » sur
- * un tour sans phase de combat avant lui, réparti sur l'ordre d'entrée (docs/adr/0081). Dans
- * une branche, des phases précèdent toujours la scission.
+ * un tour sans phase de combat avant lui, réparti sur l'ordre d'entrée (docs/adr/0081).
+ * `inherited` : branche de scission ou épreuve fille, dont l'ordre d'entrée est le rang hérité
+ * du classement de la mère (des phases précèdent toujours la scission) ; admis.
  */
 export function poolDistributionIssues(
   phases: readonly FormulaPhaseV2[],
-  inBranch: boolean
+  inherited: boolean
 ): FormulaRemark[] {
   const pools = phases.filter((p): p is PoolRoundPhase => p.kind === 'pool');
   return pools.flatMap((p, r) => {
     if (p.distribution === undefined) return [];
     if (!POOL_DISTRIBUTIONS.includes(p.distribution))
       return [remark('invalid_distribution', `pool-${r}`, `tour ${r + 1} : répartition inconnue`)];
-    if (p.distribution !== 'byRank' || inBranch || hasFightBefore(phases, p)) return [];
+    if (p.distribution !== 'byRank' || inherited || hasFightBefore(phases, p)) return [];
     const message = `tour ${r + 1} : répartition par rang refusée au premier tour (ordre d'entrée)`;
     return [remark('invalid_distribution', `pool-${r}`, message)];
   });

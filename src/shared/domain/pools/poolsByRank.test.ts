@@ -225,6 +225,31 @@ describe('contrôles de formule (docs/adr/0081)', () => {
     ).toEqual([]);
   });
 
+  it('scission : admis au premier tour d’une branche et de l’épreuve fille (rang hérité)', () => {
+    const branchFirst = pool('b1', { distribution: 'byRank' });
+    const mother = formula(pool('a'), {
+      kind: 'split',
+      id: 's',
+      criterion: 'rank',
+      branches: [
+        {
+          label: 'A',
+          phases: [branchFirst, tableau('ta')],
+          take: { mode: 'fixed_count', count: 8 },
+        },
+        { label: 'B', phases: [tableau('tb')] },
+      ],
+    });
+    expect(remarks(mother)).toEqual([]);
+    // Fille : sa formule est celle de la branche, jugée avec `fromSplit`
+    const daughter = formula(branchFirst, tableau('ta'));
+    expect(remarks(daughter, { weapon: Weapon.EPEE, fromSplit: true })).toEqual([]);
+    // Hors scission, la même formule reste refusée ; valeur inconnue refusée même en fille
+    expect(remarks(daughter)).toHaveLength(1);
+    const bogus = formula(pool('b1', { distribution: 'bogus' as never }), tableau('ta'));
+    expect(remarks(bogus, { weapon: Weapon.EPEE, fromSplit: true })).toHaveLength(1);
+  });
+
   it('valeur inconnue : refusée', () => {
     const f = formula(pool('a'), pool('b', { distribution: 'bogus' as never }), tableau('t'));
     expect(remarks(f).map(r => r.message)).toEqual(['tour 2 : répartition inconnue']);

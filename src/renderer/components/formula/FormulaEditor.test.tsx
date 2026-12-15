@@ -752,8 +752,8 @@ describe('FormulaEditor : aide intégrée (#2013 F5)', () => {
 });
 
 describe('FormulaEditor : poules de niveau par rang (docs/adr/0081)', () => {
-  /** Deux tours de poules puis le tableau */
-  const Editor: React.FC = () => {
+  /** Deux tours de poules puis le tableau ; `fromSplit` : épreuve fille d'une scission */
+  const Editor: React.FC<{ fromSplit?: boolean }> = ({ fromSplit }) => {
     const [formula, setFormula] = useState<FormulaV2>(() => {
       const f = formulaOf({
         weapon: Weapon.EPEE,
@@ -773,6 +773,7 @@ describe('FormulaEditor : poules de niveau par rang (docs/adr/0081)', () => {
         category={Category.SENIOR}
         formula={formula}
         onChange={setFormula}
+        fromSplit={fromSplit}
       />
     );
   };
@@ -793,5 +794,15 @@ describe('FormulaEditor : poules de niveau par rang (docs/adr/0081)', () => {
     expect(formulaNeedsExpert(last!)).toBe(true);
     fireEvent.change(select('pool-1'), { target: { value: 'serpentine' } });
     expect(phaseSettings(last!, { kind: 'pool', round: 1 }).distribution).toBeUndefined();
+  });
+
+  it('épreuve fille d’une scission : « par rang » au premier tour, sans remarque', () => {
+    prefs.expert = true;
+    render(<Editor fromSplit />);
+    fireEvent.click(screen.getByTestId('formula-step-pool-0'));
+    expect(values(select('pool-0'))).toEqual(['serpentine', 'byLevel', 'byRank']);
+    fireEvent.change(select('pool-0'), { target: { value: 'byRank' } });
+    expect(phaseSettings(last!, { kind: 'pool', round: 0 }).distribution).toBe('byRank');
+    expect(screen.queryByText(/premier tour/)).toBeNull();
   });
 });

@@ -461,3 +461,67 @@ d('réglage par la formule (docs/adr/0081)', () => {
     expect(tool?.description).toMatch(/docs\/adr\/0081/);
   });
 });
+
+d('scission : branche et épreuve fille (docs/adr/0081, amendée le 2026-12-15)', () => {
+  /**
+   * Tour 1 de 12, puis scission par rang : « A » (9 premiers) en poules de 3 réparties par rang
+   * dès son premier tour, puis tableau ; « B » (le reste) en tableau
+   */
+  const splitByRank = (): FormulaV2 =>
+    formula(pool('t1', { sizeMin: 6, sizeMax: 6 }), {
+      kind: 'split',
+      id: 's',
+      criterion: 'rank',
+      branches: [
+        {
+          label: 'A',
+          phases: [pool('a1', { sizeMin: 3, sizeMax: 3, distribution: 'byRank' }), tableau('ta')],
+          take: { mode: 'fixed_count', count: 9 },
+        },
+        { label: 'B', phases: [tableau('tb')] },
+      ],
+    });
+
+  /** Tour 1 joué (le meilleur rang d'entrée gagne), puis scission : épreuve fille « A » */
+  async function daughterA() {
+    const comp = competition(splitByRank(), 12);
+    await call('generatePools', { competitionId: comp.id, poolCount: 2 });
+    await playPools(comp.id);
+    // Formule de la mère jugée à la scission : byRank admis au premier tour de la branche
+    const out = await call('splitCompetition', { competitionId: comp.id });
+    return db.getCompetition(out.branches[0].competitionId)!;
+  }
+
+  it('premier tour de la branche admis ; fille tirée en blocs sur le rang hérité', async () => {
+    const a = await daughterA();
+    expect(a.settings?.splitFromCompetitionId).toBeTruthy();
+    expect((a.settings!.formula!.phases[0] as PoolRoundPhase).distribution).toBe('byRank');
+    const res = await call('generatePools', { competitionId: a.id, poolCount: 3 });
+    expect(res).toMatchObject({ round: 1, fencerCount: 9, poolCount: 3 });
+    // Ordre d'entrée de la fille : rang dans la branche (classement de la mère), croissant
+    const order = session(a.id).entryOrder as string[];
+    const inherited = order.map(id => db.getFencer(id)!.ranking!);
+    expect(inherited).toEqual([...inherited].sort((x, y) => x - y));
+    // Une poule par bloc de 3 rangs hérités consécutifs, meilleurs en poule 1
+    expect(sessionPools(a.id)).toEqual([
+      order.slice(0, 3).sort(),
+      order.slice(3, 6).sort(),
+      order.slice(6, 9).sort(),
+    ]);
+  });
+
+  it('fille : sa propre formule garde byRank au premier tour (updateCompetitionFormula)', async () => {
+    const a = await daughterA();
+    const set = (distribution: unknown) =>
+      call('updateCompetitionFormula', {
+        competitionId: a.id,
+        operations: [{ op: 'setPhase', phase: 'pool-0', settings: { distribution } }],
+      });
+    const first = () =>
+      (db.getCompetition(a.id)!.settings!.formula!.phases[0] as PoolRoundPhase).distribution;
+    await set(null);
+    expect(first()).toBeUndefined();
+    await set('byRank');
+    expect(first()).toBe('byRank');
+  });
+});

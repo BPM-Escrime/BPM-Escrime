@@ -126,6 +126,8 @@ export const CompetitionFormulaModal: React.FC<Props> = ({
 
   // Jugement en direct (ADR-0041) : mêmes fonctions que le moteur, qui reste le dernier rempart
   const knownFencerCount = competition.fencerCount || undefined;
+  // Épreuve fille d'une scission : premier tour sur le rang hérité de la mère (docs/adr/0081)
+  const fromSplit = !!competition.settings?.splitFromCompetitionId;
   // Formule enregistrée : la qualification des phases commencées ne change plus (S6)
   const [stored] = useState<FormulaV2>(() => formulaOf(competition));
   // Épreuve par équipes : phases commencées lues dans ses rencontres, même fonction que le
@@ -140,6 +142,7 @@ export const CompetitionFormulaModal: React.FC<Props> = ({
       fencerCount: knownFencerCount,
       teamFormat,
       teamCount,
+      fromSplit,
     },
     started,
     stored
@@ -258,6 +261,7 @@ export const CompetitionFormulaModal: React.FC<Props> = ({
         isTeamEvent={!!competition.isTeamEvent}
         teamFormat={teamFormat}
         teamCount={teamCount}
+        fromSplit={fromSplit}
         readOnly={readOnly}
         knownFencerCount={knownFencerCount}
         progress={started}

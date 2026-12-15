@@ -1,6 +1,6 @@
 # ADR-0081 — Poules de niveau au 2ᵉ tour : répartition `byRank` du tour de poules, une poule par bloc de rangs consécutifs, sans séparation club / nation
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-12-15 sous le n° 0080, renumérotée 0081 le même jour : 0080 pris sur `dev`). Amendements de l'[ADR-0043](0043-rapieres-briques-generiques.md) (valeurs de `distribution`), de l'[ADR-0044](0044-equipes-formule-v2.md) (refus en équipes), de l'[ADR-0041](0041-controles-structure-mode-expert.md) (réglages experts), de l'[ADR-0066](0066-preparation-poules-figee-au-lancement.md) (§1, séparation enregistrée) et de l'[ADR-0048](0048-entrees-directes-tableau-preliminaire.md) (ordre d'entrée réparti par rang), écrits avec le lot de code ; amendée le 2026-12-15 (amendements des ADR-0066 §1 et ADR-0048 ajoutés, relevés par `/adr-check` ; validé par le mainteneur) ; voir « Amendements annoncés »
+- **Statut** : Acceptée (validée par le mainteneur le 2026-12-15 sous le n° 0080, renumérotée 0081 le même jour : 0080 pris sur `dev`). Amendements de l'[ADR-0043](0043-rapieres-briques-generiques.md) (valeurs de `distribution`), de l'[ADR-0044](0044-equipes-formule-v2.md) (refus en équipes), de l'[ADR-0041](0041-controles-structure-mode-expert.md) (réglages experts), de l'[ADR-0066](0066-preparation-poules-figee-au-lancement.md) (§1, séparation enregistrée) et de l'[ADR-0048](0048-entrees-directes-tableau-preliminaire.md) (ordre d'entrée réparti par rang), écrits avec le lot de code ; amendée le 2026-12-15 (amendements des ADR-0066 §1 et ADR-0048 ajoutés, relevés par `/adr-check` ; validé par le mainteneur) ; amendée le 2026-12-15 (premier tour d'une branche de scission et de l'épreuve fille admis, relevé par `/adr-check` ; validé par le mainteneur) ; voir « Amendements annoncés »
 - **Date** : 2026-12-15
 - **Tickets** : #2798 (#1948, formule I9) ; précise [ADR-0036](0036-formule-v2-arbre-par-phase.md) (Q4 : répartition du tour suivant) et [ADR-0043](0043-rapieres-briques-generiques.md) (réglage `distribution`) ; s'appuie sur [ADR-0002](0002-couches-et-dependances.md), [ADR-0037](0037-deroule-genere-par-la-formule.md), [ADR-0042](0042-moteur-formules-multi-tours.md), [ADR-0048](0048-entrees-directes-tableau-preliminaire.md), [ADR-0066](0066-preparation-poules-figee-au-lancement.md)
 
@@ -72,6 +72,13 @@
 - `byRank` sur le premier tour de poules de la formule, sans phase de combat avant lui :
   refusé. Ce tour se répartit sur l'ordre d'entrée, où les ex aequo et les non classés sont
   tirés au sort.
+- Exceptions, admises : le premier tour de poules d'une branche de scission (ADR-0039), et le
+  premier tour de l'épreuve fille née de cette branche (`splitFromCompetitionId`, sa formule
+  jugée avec `fromSplit`). Leur ordre d'entrée n'est pas tiré au sort : c'est le rang du tireur
+  dans la branche, hérité du classement de la mère (`ranking` de la copie, ordre d'entrée figé
+  au premier tirage, ADR-0048). La répartition par rang coupe ce classement en blocs ; seuls
+  les ex aequo de ce classement restent départagés au tirage, comme dans tout ordre d'entrée.
+  _(Ajouté le 2026-12-15, validé par le mainteneur.)_
 - Épreuve par équipes en relais : refusé (`team_brick_unsupported`), comme `byLevel`. Un seul
   tour de poules y est admis (ADR-0044) ; le refus reste explicite.
 - Entrée en binômes (ADR-0043) : admis.
@@ -118,6 +125,8 @@
     préparation enregistrée ;
   - contrôles de formule : refus au premier tour, refus en relais, admis en binômes, valeur
     inconnue, `null` ; mode expert ;
+  - scission : admis au premier tour d'une branche et de l'épreuve fille ; tirage de la fille
+    en blocs sur le rang hérité ;
   - classement du tour inchangé (même résultats, même classement qu'en serpentin) ;
   - écran de préparation : critères inactifs ; éditeur : option et aller-retour ; MCP.
 
@@ -130,7 +139,7 @@
   entame l'homogénéité qui fait l'objet du format ; écarté par le mainteneur.
 - **Admettre `byRank` au premier tour** (ordre d'entrée) : l'ordre d'entrée tire au sort les ex
   aequo et les non classés ; des poules « de niveau » n'y auraient pas de sens. Écarté par le
-  mainteneur.
+  mainteneur, hors scission (voir « Contrôles de formule »).
 - **Réutiliser `byLevel` avec le rang comme niveau** : `byLevel` range du plus faible au plus
   fort et lit le niveau déclaré des binômes ; un même nom pour deux règles prêterait à
   confusion.
