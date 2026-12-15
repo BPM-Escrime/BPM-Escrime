@@ -64,6 +64,7 @@ import PlateRankingPanel from './results/PlateRankingPanel';
 import { rankingFilterLabels, rankingFilterOptions } from './results/rankingFilterOptions';
 import { exportFileName } from '../../shared/utils/fileNames';
 import { fileLabel } from '../../shared/utils/pdfExport/fileLabels';
+import type { AnnouncedSchedule } from '../../shared/types/eventDay';
 
 // Bloc « Branches » chargé à la demande (épreuve scindée seulement, budget du bundle)
 const SplitBranchesPanel = React.lazy(() =>
@@ -106,6 +107,13 @@ interface ResultsViewProps {
   splitBranches?: readonly SplitHistoryEntry[];
   /** Ouvre une compétition fille */
   onOpenCompetition?: (competitionId: string) => void;
+  /**
+   * Horaire annoncé (dernière version publiée du plan, docs/adr/0079 §9, #2813) : heure imprimée
+   * dans le PDF complet ; null ou absent : case blanche
+   */
+  announcedSchedule?: AnnouncedSchedule | null;
+  /** Poules du tour courant, celles des blocs de poule du plan (docs/adr/0079 §9) */
+  announcedPools?: ReadonlyArray<{ id: string; number: number }>;
 }
 
 // ─── Static style constants ───────────────────────────────────────────────────
@@ -362,6 +370,8 @@ const ResultsView: React.FC<ResultsViewProps> = ({
   appelVisibleColumns,
   splitBranches,
   onOpenCompetition,
+  announcedSchedule = null,
+  announcedPools,
 }) => {
   const { showToast } = useToast();
   const client = useBpmClient();
@@ -669,6 +679,8 @@ const ResultsView: React.FC<ResultsViewProps> = ({
         poolSignatures,
         tableauSignatures,
         sectionOrder,
+        announcedSchedule,
+        announcedPools,
       });
     } catch (e) {
       showToast((e as Error).message, 'error');

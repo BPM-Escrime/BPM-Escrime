@@ -998,6 +998,8 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
               appelVisibleColumns={appelVisibleColumns.length > 0 ? appelVisibleColumns : undefined}
               splitBranches={competitionCore.splitHistory}
               onOpenCompetition={props.onOpenCompetition}
+              announcedSchedule={competitionCore.printTracking?.schedule ?? null}
+              announcedPools={pools}
             />
           </Suspense>
         )}

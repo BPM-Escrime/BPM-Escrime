@@ -310,6 +310,40 @@ describe('Résultats : filtres du classement final', () => {
     expect(data.overallRanking).toBe(pool);
   });
 
+  it('livre PDF signé : horaire annoncé et poules du tour courant transmis (ADR-0079 §9, #2813)', async () => {
+    const schedule = {
+      competitionId: 'c',
+      version: 1,
+      publishedAt: '2026-12-15T08:00:00.000Z',
+      blocks: [],
+      event: null,
+    };
+    const current = [{ id: 'p2', number: 1 }];
+    render(
+      <ResultsView
+        competition={{ id: 'c', title: 'Épreuve' } as unknown as Competition}
+        poolRanking={pool}
+        finalResults={results}
+        fencers={all}
+        pools={[]}
+        tableauMatches={[]}
+        consolationBrackets={[]}
+        isLaserSabre={false}
+        announcedSchedule={schedule}
+        announcedPools={current}
+      />
+    );
+    exportMenu('results.export_pdf_full_signed');
+    fireEvent.click(screen.getByRole('button', { name: 'results.book_generate' }));
+    await waitFor(() => expect(fullPdf).toHaveBeenCalled());
+    const data = fullPdf.mock.calls[0][0] as {
+      announcedSchedule: unknown;
+      announcedPools: unknown;
+    };
+    expect(data.announcedSchedule).toBe(schedule);
+    expect(data.announcedPools).toBe(current);
+  });
+
   it('champion et podium : toujours ceux du classement complet', () => {
     view(['handicap']);
     fireEvent.click(screen.getByLabelText('rankingFilters.handicap_only'));

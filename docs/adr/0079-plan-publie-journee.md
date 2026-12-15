@@ -9,8 +9,10 @@
   _(Amendé le 2026-12-15, validé par le mainteneur avant le code du lot 2 : requête
   `getAnnouncedSchedule`, §3 ; réseau et feuilles imprimées, §9, avec l'amendement de
   l'[ADR-0064](0064-suivi-des-impressions.md) ; Conséquences.)_
+  _(Amendé le 2026-12-15, validé par le mainteneur avant le code de #2813 : §9, PDF complet,
+  documents sans bloc, aperçu des modèles.)_
 - **Date** : 2026-12-14
-- **Tickets** : #2702 ; s'appuie sur l'ADR-0067 (onglet Salle, planificateur recalé),
+- **Tickets** : #2702, #2813 ; s'appuie sur l'ADR-0067 (onglet Salle, planificateur recalé),
   l'[ADR-0068](0068-indisponibilites-datees-journee.md) (données de la journée sans journal),
   l'ADR-0069 (vue Plan) et l'[ADR-0070](0070-heure-prevue-par-match.md) (heure prévue d'un
   match) ; lié à #2456, #2473, #1966
@@ -219,6 +221,17 @@ rien. » et « Le serveur distant lit la version par un port du moteur, sans rie
   du tableau (heure du tour) et l'arbre (heure de chaque tour) portent l'heure annoncée, dans
   l'empreinte ([ADR-0064](0064-suivi-des-impressions.md), amendée) : une republication qui change
   l'heure d'une feuille imprimée la signale « à réimprimer ».
+- Le PDF complet de l'épreuve (écran, et `export_results` au format book) porte la même heure :
+  feuilles de poule du tour courant (les blocs de poule du plan sont ceux de ce tour), feuilles de
+  match du tableau principal. Il n'est pas suivi (ADR-0064) : pas d'empreinte. _(Ajouté le
+  2026-12-15, #2813.)_
+- Sans bloc propre dans le plan, pas d'heure (case blanche) : _(Ajouté le 2026-12-15, #2813.)_
+  - feuilles des vagues : le rythme d'un tour en vagues n'est pas planifié
+    ([ADR-0043](0043-rapieres-briques-generiques.md)) ;
+  - tableaux de classement et consolante : le plan n'a de blocs que pour les tours du tableau
+    principal (ADR-0069).
+- L'aperçu des modèles PDF montre une heure d'exemple sur la feuille de poule et la feuille de
+  match (l'arbre n'a pas d'aperçu). _(Ajouté le 2026-12-15, #2813.)_
 - Sans version : aucune heure, ni sur le réseau ni sur les feuilles (case blanche).
 
 ## Conséquences

@@ -101,7 +101,19 @@ export const PREVIEW_POOL: Pool = {
   updatedAt: NOW,
 };
 
-export const PREVIEW_TABLEAU: TableauMatchForPDF[] = [
+/**
+ * Heure annoncée d'exemple, 10:30 du jour en heure locale : l'aperçu des modèles montre où tombe
+ * l'heure du plan publié sur la feuille de poule et la feuille de match (docs/adr/0079 §9, #2813)
+ */
+export const PREVIEW_ANNOUNCED_START = new Date(
+  NOW.getFullYear(),
+  NOW.getMonth(),
+  NOW.getDate(),
+  10,
+  30
+).toISOString();
+
+const PREVIEW_TABLEAU_MATCHES: TableauMatchForPDF[] = [
   {
     id: 't1',
     round: 4,
@@ -147,6 +159,11 @@ export const PREVIEW_TABLEAU: TableauMatchForPDF[] = [
     isBye: false,
   },
 ];
+
+export const PREVIEW_TABLEAU: TableauMatchForPDF[] = PREVIEW_TABLEAU_MATCHES.map(m => ({
+  ...m,
+  announcedStart: PREVIEW_ANNOUNCED_START,
+}));
 
 export const PREVIEW_RANKING: PoolRanking[] = [
   {

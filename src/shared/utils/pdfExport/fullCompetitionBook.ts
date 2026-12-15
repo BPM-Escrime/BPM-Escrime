@@ -19,6 +19,8 @@ import { generateAppelHTML } from './appelPdf';
 import { escHtml, type BookSectionKind } from './bookToc';
 import { extractBodyContent, extractStyleContent, type BookItem } from './bookAssembly';
 import type { BookCoverSource } from './bookCover';
+import type { AnnouncedSchedule } from '../../types/eventDay';
+import { announcedPoolStarts, announcedRoundBlock } from '../../domain/dayPlan/announcedSchedule';
 
 export interface FullCompetitionExportData {
   fencers: Fencer[];
@@ -53,6 +55,14 @@ export interface FullCompetitionExportData {
   tableauSignatures?: Record<string, { A?: string; B?: string }>;
   /** Types de sections inclus, dans l'ordre d'impression (#1325) ; défaut : tout, ordre d'origine */
   sectionOrder?: BookSectionKind[];
+  /**
+   * Horaire annoncé de l'épreuve (dernière version publiée du plan, docs/adr/0079 §9) : heure
+   * imprimée sur les feuilles de poule du tour courant et les feuilles de match du tableau
+   * principal ; absent ou null : case blanche. Pas d'empreinte, le dossier n'est pas suivi
+   */
+  announcedSchedule?: AnnouncedSchedule | null;
+  /** Poules du tour courant, celles des blocs de poule du plan (docs/adr/0079 §9) */
+  announcedPools?: ReadonlyArray<{ id: string; number: number }>;
 }
 
 /** Titre du dossier complet (onglet du PDF) */
@@ -86,7 +96,17 @@ export function fullCompetitionBookItems(
     template,
     poolSignatures,
     tableauSignatures,
+    announcedSchedule = null,
+    announcedPools = [],
   } = data;
+
+  // Heure annoncée (docs/adr/0079 §9, #2813) : poules du tour courant, tours du tableau principal.
+  // Tableaux de classement et consolante : pas de bloc propre dans le plan, case blanche
+  const poolStarts = announcedPoolStarts(announcedSchedule, announcedPools);
+  const withRoundStart = (m: TableauMatchForPDF): TableauMatchForPDF => ({
+    ...m,
+    announcedStart: announcedRoundBlock(announcedSchedule, m.round)?.start ?? null,
+  });
 
   const items: BookItem[] = [];
   const add = (kind: BookSectionKind, title: string, html: string) => {
@@ -169,6 +189,7 @@ export function fullCompetitionBookItems(
           signatures: poolSignatures?.[pool.id],
           ocrMarks: false,
           omitResultsList: true,
+          announcedStart: poolStarts[pool.id] ?? null,
         },
         undefined
       );
@@ -209,7 +230,9 @@ export function fullCompetitionBookItems(
 
   const rounds = [...new Set(tableauMatches.map(m => m.round))].sort((a, b) => b - a);
   for (const round of rounds) {
-    const roundMatches = tableauMatches.filter(m => m.round === round && !m.isBye);
+    const roundMatches = tableauMatches
+      .filter(m => m.round === round && !m.isBye)
+      .map(withRoundStart);
     if (roundMatches.length === 0) continue;
     add(
       'tableau',
