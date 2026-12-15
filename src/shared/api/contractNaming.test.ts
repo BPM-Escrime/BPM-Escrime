@@ -141,6 +141,23 @@ describe('droits du contrat (ADR-0054)', () => {
     );
   });
 
+  it('une nouvelle commande de structure (pools:*, tableau:*, ranking:adjust) se classe consciemment', () => {
+    const STRUCTURE = /^(pools:|tableau:|ranking:adjust$)/;
+    const attendues = new Set(
+      ops.filter(([n]) => LEGACY_RIGHTS[n] === 'structure:write').map(([n]) => n)
+    );
+    // Permission de structure déclarée directement (hors groupe OU, ex. recordPrint)
+    const decouvertes = ops
+      .filter(([, d]) =>
+        ((d as { permissions: readonly unknown[] }).permissions ?? []).some(
+          p => typeof p === 'string' && STRUCTURE.test(p)
+        )
+      )
+      .map(([n]) => n)
+      .filter(n => !attendues.has(n));
+    expect(decouvertes).toEqual([]);
+  });
+
   it('saisie des scores : groupe OU des score:write_*, team pour les relais', () => {
     expect(onlyIn(SCORE)).toEqual(
       [
