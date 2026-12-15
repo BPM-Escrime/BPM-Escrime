@@ -1,6 +1,6 @@
 # ADR-0080 — Poules de niveau au 2ᵉ tour : répartition `byRank` du tour de poules, une poule par bloc de rangs consécutifs, sans séparation club / nation
 
-- **Statut** : Proposée. Amendements annoncés de l'[ADR-0043](0043-rapieres-briques-generiques.md) (valeurs de `distribution`), de l'[ADR-0044](0044-equipes-formule-v2.md) (refus en équipes) et de l'[ADR-0041](0041-controles-structure-mode-expert.md) (réglages experts), à écrire dans la PR du lot de code (« Amendements annoncés »)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-12-15). Amendements de l'[ADR-0043](0043-rapieres-briques-generiques.md) (valeurs de `distribution`), de l'[ADR-0044](0044-equipes-formule-v2.md) (refus en équipes) et de l'[ADR-0041](0041-controles-structure-mode-expert.md) (réglages experts), écrits avec le lot de code (« Amendements annoncés »)
 - **Date** : 2026-12-15
 - **Tickets** : #2798 (#1948, formule I9) ; précise [ADR-0036](0036-formule-v2-arbre-par-phase.md) (Q4 : répartition du tour suivant) et [ADR-0043](0043-rapieres-briques-generiques.md) (réglage `distribution`) ; s'appuie sur [ADR-0002](0002-couches-et-dependances.md), [ADR-0037](0037-deroule-genere-par-la-formule.md), [ADR-0042](0042-moteur-formules-multi-tours.md), [ADR-0048](0048-entrees-directes-tableau-preliminaire.md), [ADR-0066](0066-preparation-poules-figee-au-lancement.md)
 
@@ -84,7 +84,7 @@
 - Conséquence assumée : un tireur qui gagne tous ses matchs dans une poule faible peut finir le
   tour devant un tireur d'une poule forte.
 
-**Amendements annoncés, écrits avec le lot de code**
+**Amendements annoncés, écrits avec le lot de code (écrits le 2026-12-15)**
 
 - [ADR-0043](0043-rapieres-briques-generiques.md), F4c : la phrase sur le réglage
   `distribution: 'serpentine' | 'byLevel'` mentionne la valeur `byRank` (ADR-0080).

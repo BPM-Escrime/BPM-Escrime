@@ -1,6 +1,6 @@
 # ADR-0043 — Tournoi des rapières en briques génériques de la formule, fin du mode spécial
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-11-26) ; amendée le 2026-11-27 (poules de 2 à 15 en vagues classiques ; ordre d'entrée des têtes de poule ; niveaux de la liste des rapières, du plus faible au plus fort ; exports des membres ; classement final générique (non-qualifiés, exclus et carton noir sans rang) et périmètre des filtres ; validé par le mainteneur) ; amendée le 2026-11-27 (F4e : réglage général `tieBreakByVictory` ajouté ; mode de tableau hérité et règle des demi-finales d'une ancienne épreuve ; ordre classique réglé par `waves_classic` ; alias retirés ; validé par le mainteneur) ; amendée le 2026-12-11 (F4c : catégorie d'équipe sur l'âge atteint l'année de fin de saison, table FFE, #2665 ; validé par le mainteneur) ; amendée le 2026-12-13 (F4d : filtre du classement à l'export du moteur, FFF filtré compris ; validé par le mainteneur) ; amendée le 2026-12-13 (F4d : FFF filtré à l'écran, même construction que le moteur, #2734 ; validé par le mainteneur le 2026-12-13)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-11-26) ; amendée le 2026-11-27 (poules de 2 à 15 en vagues classiques ; ordre d'entrée des têtes de poule ; niveaux de la liste des rapières, du plus faible au plus fort ; exports des membres ; classement final générique (non-qualifiés, exclus et carton noir sans rang) et périmètre des filtres ; validé par le mainteneur) ; amendée le 2026-11-27 (F4e : réglage général `tieBreakByVictory` ajouté ; mode de tableau hérité et règle des demi-finales d'une ancienne épreuve ; ordre classique réglé par `waves_classic` ; alias retirés ; validé par le mainteneur) ; amendée le 2026-12-11 (F4c : catégorie d'équipe sur l'âge atteint l'année de fin de saison, table FFE, #2665 ; validé par le mainteneur) ; amendée le 2026-12-13 (F4d : filtre du classement à l'export du moteur, FFF filtré compris ; validé par le mainteneur) ; amendée le 2026-12-13 (F4d : FFF filtré à l'écran, même construction que le moteur, #2734 ; validé par le mainteneur le 2026-12-13) ; amendée le 2026-12-15 (F4c : valeur `byRank` du réglage `distribution`, poules de niveau par rang, [ADR-0080](0080-poules-de-niveau-par-rang.md) ; validé par le mainteneur)
 - **Date** : 2026-11-26
 - **Tickets** : #2013 (étape F, lot F4, décision D8), #1948, #1441, #1118, #2734 ; précise [ADR-0036](0036-formule-v2-arbre-par-phase.md) (phases), [ADR-0040](0040-ex-aequo-a-la-barre.md) (qualification), [ADR-0039](0039-scission-competitions-filles.md) (catégorie du tireur), s'appuie sur [ADR-0007](0007-format-evenement.md), [ADR-0008](0008-nommage-contrat.md), [ADR-0011](0011-migrations-schema-3-0.md), [ADR-0017](0017-projections-etat-epreuve.md)
 
@@ -92,9 +92,12 @@ birthDate? }]`), `fencers.level` (`INTEGER NULL`, indice dans `levels` à partir
   _(Amendé le 2026-12-11 : remplace « saison au 1ᵉʳ septembre (règle actuelle, domaine pur, date
   injectée) » ; vétérans sur l'année de fin de saison, table FFE, #2665 ; une épreuve rapières
   enregistrée garde l'ancienne règle à la lecture, F4e ; validé par le mainteneur)_
-- Tour de poules ▸ réglage `distribution: 'serpentine' | 'byLevel'` (défaut serpentin) :
-  `'byLevel'` passe `levelRankOf` au tirage (`drawPools`, existant). `distributeByLevel` (sans
-  appelant) est supprimé.
+- Tour de poules ▸ réglage `distribution: 'serpentine' | 'byLevel' | 'byRank'` (défaut
+  serpentin) : `'byLevel'` passe `levelRankOf` au tirage (`drawPools`, existant) ; `'byRank'`,
+  poules de niveau par rang, relève de l'[ADR-0080](0080-poules-de-niveau-par-rang.md).
+  `distributeByLevel` (sans appelant) est supprimé. _(Amendé le 2026-12-15 : remplace
+  « réglage `distribution: 'serpentine' | 'byLevel'` (défaut serpentin) : `'byLevel'` passe
+  `levelRankOf` au tirage (`drawPools`, existant). », ADR-0080.)_
 - Import : le format actuel (CSV / XLSX à colonnes fixes) écrit `members` et `level`.
 
 **F4d — Classements dérivés filtrés**

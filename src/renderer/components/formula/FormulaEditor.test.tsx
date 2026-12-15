@@ -750,3 +750,48 @@ describe('FormulaEditor : aide intégrée (#2013 F5)', () => {
     expect(document.querySelector('.formula-help-link')).toBeNull();
   });
 });
+
+describe('FormulaEditor : poules de niveau par rang (docs/adr/0080)', () => {
+  /** Deux tours de poules puis le tableau */
+  const Editor: React.FC = () => {
+    const [formula, setFormula] = useState<FormulaV2>(() => {
+      const f = formulaOf({
+        weapon: Weapon.EPEE,
+        category: Category.SENIOR,
+        settings: buildDefaultCompetitionSettings({
+          weapon: Weapon.EPEE,
+          category: Category.SENIOR,
+        }) as CompetitionSettings,
+      });
+      const first = f.phases[0];
+      return { ...f, phases: [first, { ...first, id: 'second' }, ...f.phases.slice(1)] };
+    });
+    last = formula;
+    return (
+      <FormulaEditor
+        weapon={Weapon.EPEE}
+        category={Category.SENIOR}
+        formula={formula}
+        onChange={setFormula}
+      />
+    );
+  };
+  const select = (key: string) =>
+    document.getElementById(`${key}-distribution`) as HTMLSelectElement;
+  const values = (s: HTMLSelectElement) => [...s.options].map(o => o.value);
+
+  it('option « par rang » au 2ᵉ tour seulement ; réglage expert ; retour au serpentin', () => {
+    prefs.expert = true;
+    render(<Editor />);
+    fireEvent.click(screen.getByTestId('formula-step-pool-0'));
+    expect(values(select('pool-0'))).toEqual(['serpentine', 'byLevel']);
+    fireEvent.click(screen.getByTestId('formula-step-pool-1'));
+    expect(values(select('pool-1'))).toEqual(['serpentine', 'byLevel', 'byRank']);
+    fireEvent.change(select('pool-1'), { target: { value: 'byRank' } });
+    expect(phaseSettings(last!, { kind: 'pool', round: 1 }).distribution).toBe('byRank');
+    expect(phaseSettings(last!, { kind: 'pool', round: 0 }).distribution).toBeUndefined();
+    expect(formulaNeedsExpert(last!)).toBe(true);
+    fireEvent.change(select('pool-1'), { target: { value: 'serpentine' } });
+    expect(phaseSettings(last!, { kind: 'pool', round: 1 }).distribution).toBeUndefined();
+  });
+});

@@ -626,11 +626,20 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
                   value={pool.distribution ?? 'serpentine'}
                   onChange={e =>
                     // Serpentin : réglage retiré (défaut)
-                    set({ distribution: e.target.value === 'byLevel' ? 'byLevel' : undefined })
+                    set({
+                      distribution:
+                        e.target.value === 'byLevel' || e.target.value === 'byRank'
+                          ? e.target.value
+                          : undefined,
+                    })
                   }
                 >
                   <option value="serpentine">{t('formulaEditor.distribution_serpentine')}</option>
                   <option value="byLevel">{t('formulaEditor.distribution_by_level')}</option>
+                  {/* Poules de niveau par rang : 2ᵉ tour et suivants (docs/adr/0080) */}
+                  {(formula.phases.indexOf(pool) > 0 || pool.distribution === 'byRank') && (
+                    <option value="byRank">{t('formulaEditor.distribution_by_rank')}</option>
+                  )}
                 </select>
                 <small className="u-hint">{t('formulaEditor.distribution_hint')}</small>
               </div>

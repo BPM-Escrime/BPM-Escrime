@@ -39,7 +39,9 @@ function phaseNeedsExpert(p: FormulaPhaseV2): boolean {
     p.seeding === 'cumulative' ||
     p.ranking === 'cumulative' ||
     p.boutOrder === 'free' ||
+    // Répartition par niveau ou par rang (docs/adr/0043, docs/adr/0080)
     p.distribution === 'byLevel' ||
+    p.distribution === 'byRank' ||
     isWavesOrder(p.boutOrder) ||
     zonesScoring(p)
   );

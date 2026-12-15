@@ -49,8 +49,12 @@ export type LegacyTableauSettings = Pick<
   'placesToFence' | 'bracketSizeOverride' | 'fifthPlaceMatch'
 >;
 
-/** Répartition d'un tour de poules : serpentin (défaut) ou par niveau (équipes, docs/adr/0043) */
-export type PoolDistribution = 'serpentine' | 'byLevel';
+/**
+ * Répartition d'un tour de poules : serpentin (défaut), par niveau déclaré (binômes,
+ * docs/adr/0043) ou par rang, une poule par bloc de rangs consécutifs (2ᵉ tour et suivants,
+ * docs/adr/0080)
+ */
+export type PoolDistribution = 'serpentine' | 'byLevel' | 'byRank';
 
 /** Ordre des relais d'une rencontre par équipes : FIE o.99.3 (3 titulaires) ou rotation (ADR-0044) */
 export type TeamRelayOrder = 'fie' | 'rotation';
@@ -132,7 +136,7 @@ export interface PoolRoundPhase extends PhaseEntrySettings {
    * Défaut du tour ; la préparation peut le changer poule par poule. Exclu avec l'ordre en vagues.
    */
   stripsPerPool?: number;
-  /** Répartition (réglage expert, ADR-0043) : serpentin (défaut, absent) ou par niveau */
+  /** Répartition (réglage expert, ADR-0043, ADR-0080) : serpentin (défaut, absent), par niveau ou par rang */
   distribution?: PoolDistribution;
   /** Épreuve par équipes : surcharge de la règle de rencontre, champ par champ (ADR-0044) */
   teamMatch?: Partial<TeamMatchRule>;

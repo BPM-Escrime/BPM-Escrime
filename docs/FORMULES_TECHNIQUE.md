@@ -10,6 +10,8 @@ Cette page réunit les contrôles de structure, le mode expert, les notes d'impl
 - [Le mode expert](#le-mode-expert)
 - [Tirage du tableau](#tirage-du-tableau)
 - [Toutes les places et export XML](#toutes-les-places-et-export-xml)
+- [Consolante](#consolante)
+- [Poules de niveau](#poules-de-niveau)
 - [Entrées directes et effectif cible](#entrées-directes-et-effectif-cible)
 - [Catalogue fédéral et sélection du modèle](#catalogue-fédéral-et-sélection-du-modèle)
 - [Barrage des ex aequo](#barrage-des-ex-aequo)
@@ -53,7 +55,7 @@ Le mode expert se règle par la case **Mode expert**, en haut de l'éditeur. C'e
 - les **entrées directes** et l'**effectif cible** d'un tour de poules ou d'un tableau ;
 - la qualification **têtes de poule** ;
 - **ex aequo à la barre** ;
-- dans un tour de poules : répartition ou classement de clôture (`ranking`, #2735) par cumul des tours, ordre des matchs libre ou en vagues, répartition par niveau, barème à zones ;
+- dans un tour de poules : répartition ou classement de clôture (`ranking`, #2735) par cumul des tours, ordre des matchs libre ou en vagues, répartition par niveau ou par rang, barème à zones ;
 - dans le tableau : barème à zones (arme « Autre ») ;
 - dans les réglages généraux : **compétition couplée**, **entrée en équipes**, **filtres du classement final** (sauf le sexe seul : proposé sans le mode expert pour une épreuve mixte, il ne rallume pas le mode).
 
@@ -93,6 +95,17 @@ Décision : [ADR-0078](adr/0078-consolante.md). Usage dans le guide : [Consolant
 - La phase tableau n'est terminée (classement final, phase Résultats) que lorsque la consolante l'est (`plateDone` au moteur, `plateSettled` à l'écran).
 - Simulation de la formule (`simulationFormulaOf`, `plateMatchCount`) : ses matchs s'ajoutent au décompte et à la durée estimée du tableau (perdants du premier tour effectif, éliminés du tour de poules juste avant). Les statistiques des arbitres comptent ses matchs.
 - `getCompetitionState` sert `plate` et `plateRanking` (classement à part, `calculateFinalResults`) ; le classement final, le `.fff`, le XML et la publication ne la lisent pas.
+
+## Poules de niveau
+
+Décision : [ADR-0080](adr/0080-poules-de-niveau-par-rang.md). Usage dans le guide : [Poules de niveau](FORMULES.md#poules-de-niveau).
+
+- Valeur `byRank` du réglage `distribution` du tour de poules (`PoolDistribution` : `serpentine` | `byLevel` | `byRank`), par `updateCompetitionFormula` (`setPhase`, écran et MCP) ; `null` la retire. Réglage expert (`formulaExpert.ts`).
+- Contrôles (`poolDistributionIssues`, `shared/domain/formula/poolDistributionIssues.ts`) : `invalid_distribution` (refus `invalid_settings`) sur un tour de poules sans phase de combat avant lui (premier tour de la formule) ; en équipes en relais, `team_brick_unsupported` ; admise avec l'entrée en binômes.
+- Répartition pure `distributeFencersByRank(fencers, poolCount)` (`shared/domain/pools/poolDistribution.ts`) : blocs de rangs consécutifs de l'ordre reçu, poule 1 en tête, plus grandes poules en tête. `drawPools` l'appelle avec `distribution: 'byRank'` (écran `PoolPrepView`, moteur `buildPools`, lu par `poolDistributionOfRound`).
+- Ordre reçu : celui du tour suivant, inchangé (`sessionPoolOrder` : entrées directes, puis `seedRankingForNextRound` selon `seeding`, ou rang d'entrée au tableau après un tableau arrêté).
+- Sans séparation : `separationOfDistribution('byRank')` rend `byRanking` seul actif, les autres critères inactifs. La séparation reçue par `generatePools` est ignorée. La préparation enregistrée (`PoolsGenerated.preparation`) garde les clés existantes : format d'événement inchangé, sans migration.
+- Classement du tour, qualification, tableau et classement final : calcul habituel, sur tous les tireurs du tour.
 
 ## Entrées directes et effectif cible
 

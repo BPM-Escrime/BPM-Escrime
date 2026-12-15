@@ -15,6 +15,7 @@ Le même éditeur sert à la création de l'épreuve et plus tard, dans **Organi
 - [Les briques](#les-briques)
   - [Tour de poules](#tour-de-poules)
   - [Poule dédoublée](#poule-dédoublée)
+  - [Poules de niveau](#poules-de-niveau)
   - [Tour Quest](#tour-quest)
   - [Tableau complet](#tableau-complet)
   - [Tableau arrêté à N](#tableau-arrêté-à-n)
@@ -233,7 +234,7 @@ Réglages avancés (mode expert, dans « Réglages avancés ») :
 - **répartition de ce tour** (à partir du tour 2) : d'après le classement du tour précédent, ou d'après le cumul des tours joués ;
 - **classement de ce tour** (à partir du tour 2) : le tour seul, ou le cumul des tours joués (victoires, matchs et touches additionnés). Ce classement fait la coupe, l'entrée au tableau et le classement final des éliminés des poules. Les éliminés d'un tour précédent restent derrière. Changer ce réglage recalcule aussitôt le classement. L'encadré **Origine du classement** des onglets Classement et Résultats, et les PDF du classement général et du classement final, rappellent ce choix pour chaque tour. Il ne change plus une fois le tour clos, ou une fois le tableau tiré pour le dernier tour ;
 - **ordre des matchs** : ordre FIE, ordre libre (rondes), vagues, vagues classiques (voir [tour en vagues](#tour-en-vagues)). L'ordre libre n'est pas proposé pour l'arme « Autre » ;
-- **répartition dans les poules** : serpentin sur le classement, ou par niveau (voir [entrée en équipes](#entrée-en-équipes-binômes)) ;
+- **répartition dans les poules** : serpentin sur le classement, par niveau (voir [entrée en équipes](#entrée-en-équipes-binômes)), ou **par rang** à partir du tour 2 (voir [poules de niveau](#poules-de-niveau)) ;
 - **barème à zones** (arme « Autre ») ;
 - **ex aequo à la barre** (voir [la qualification](#la-qualification-entre-deux-phases)).
 
@@ -252,6 +253,16 @@ Une poule dédoublée se tire sur **plusieurs pistes à la fois**, avec un arbit
 - **Les tablettes et les écrans d'arène** : chaque piste de la poule a son arène, qui joue les matchs de sa piste dans l'ordre. Un match dont un tireur est encore sur l'autre piste attend : l'arène prend le suivant de sa piste. Si tous ses matchs restants attendent, l'arène reste en attente et repart dès que l'autre piste finit son match. La tablette propose les seuls matchs de sa piste, avec l'arbitre de la piste.
 - **La feuille de poule distante** (`/poule`) montre la poule entière, avec « Pistes 4-5 » en tête et la piste de chaque match.
 - **Le tableau des pistes de la journée** déplace la poule en entier : la piste choisie et la suivante si elle est libre, sinon des pistes libres voisines, consécutives quand c’est possible.
+
+### Poules de niveau
+
+À partir du 2ᵉ tour de poules, la répartition **par rang** réunit les tireurs de même niveau : les meilleurs du tour précédent ensemble en poule 1, les suivants en poule 2, et ainsi de suite. Usage : jeunes, animation, où chacun tire contre des tireurs de son niveau.
+
+- **Dans la formule** (mode expert), « Répartition dans les poules » du tour 2 ou suivant : **Par rang (poules de niveau)**. L'option n'est pas proposée au premier tour, réparti sur l'ordre d'entrée.
+- **Chaque poule prend un bloc de rangs qui se suivent**, dans l'ordre du tour : entrants directs en tête, puis classement du tour précédent (ou cumul des tours, selon « répartition de ce tour »). Exemple : 20 tireurs en 3 poules donnent les rangs 1 à 7, 8 à 14 et 15 à 20. Si les poules sont inégales, les plus grandes sont en tête.
+- **Pas de séparation par club, région ou nation** : le rang prime. À la préparation, ces critères sont grisés. Vous pouvez toujours déplacer un tireur à la main.
+- **Le classement du tour ne change pas** : il se calcule sur tous les tireurs du tour, comme d'habitude. Un tireur qui gagne tous ses matchs dans une poule de rangs moins bons peut finir devant un tireur d'une poule de meilleurs rangs.
+- Refusée pour une épreuve par équipes en relais ; admise avec l'entrée en binômes.
 
 ### Tour Quest
 
@@ -455,7 +466,7 @@ Des **avertissements** ne bloquent pas l'enregistrement. Ils apparaissent dans l
 
 La case **Mode expert**, en haut de l'éditeur, affiche des briques et des réglages avancés. C'est une préférence du poste, éteinte par défaut. Elle ne change que ce que l'éditeur propose : une formule reste valide quel que soit le mode.
 
-Sans mode expert : tours de poules, tableau complet et réglages courants (taille des poules, touches, durées, qualification, petite finale, tous les classements, filtre du classement par sexe d'une épreuve mixte ; en équipes : règle de rencontre et **rang calculé des équipes**, voir [TEAM_COMPETITIONS.md](TEAM_COMPETITIONS.md)). Avec le mode expert : Scission, Tour Quest, tableau arrêté à N et tableau qui le suit, entrées directes et effectif cible, têtes de poule, ex aequo à la barre, ordre des matchs en vagues, répartition par niveau, compétition couplée, entrée en équipes et filtres du classement final.
+Sans mode expert : tours de poules, tableau complet et réglages courants (taille des poules, touches, durées, qualification, petite finale, tous les classements, filtre du classement par sexe d'une épreuve mixte ; en équipes : règle de rencontre et **rang calculé des équipes**, voir [TEAM_COMPETITIONS.md](TEAM_COMPETITIONS.md)). Avec le mode expert : Scission, Tour Quest, tableau arrêté à N et tableau qui le suit, entrées directes et effectif cible, têtes de poule, ex aequo à la barre, ordre des matchs en vagues, répartition par niveau ou par rang, compétition couplée, entrée en équipes et filtres du classement final.
 
 Une formule qui contient déjà une brique ou un réglage expert rallume le mode expert le temps de l'édition. La case est alors grisée.
 
