@@ -293,7 +293,7 @@ UTF-8. Racine `CompetitionIndividuelle` ou `CompetitionParEquipes`, structure de
 
 Spécification FIE 3.3 et schéma XSD de référence : [docs/fie](fie/README.md).
 
-Deux profils, produits par le même écrivain ([ADR-0076](adr/0076-export-xml-profils-ffe-fie.md)) : `ffe`, décrit ci-dessous, et `fie` (plus bas).
+Deux profils, produits par le même écrivain ([ADR-0076](adr/0076-export-xml-profils-ffe-fie.md)) : `ffe`, décrit ci-dessous, et `fie` (plus bas). Le fichier est toujours construit par le moteur depuis la base : l'écran le demande par la requête `getResultsXml`, l'outil MCP `export_results` l'écrit, `publishResults` l'envoie (décision 5).
 
 Attributs d'identification, restitués tels qu'ils ont été lus à l'import fédéral quand l'épreuve en vient :
 
@@ -309,9 +309,9 @@ Attributs d'identification, restitués tels qu'ils ont été lus à l'import fé
 | `Tireur/@Statut` | Codes FIE / BellePoule : `Q` qualifié ou en lice (pointé compris), `N` non qualifié (éliminé), `A` abandon, `E` exclusion, `F` forfait ; absent pour un non pointé |
 | `Tireur/@Presence` | `1` pointé, `0` non pointé ou forfait à l'appel |
 
-Individuel : `<Tireurs>` (avant tout classement : tous les inscrits, sans les tireurs passés dans une branche ; ensuite : le classement des poules), `<Equipes/>`, `<Arbitres>`, puis `<Phases>` avec `<Pointage/>`, un `<TourDePoules>` par tour de poules joué (`<Poule>` et ses `<Match>` ; `PhaseID` 2, 3… et `ID="Tour n° N"` ; dans un tour clos, `Q` pour un tireur passé au tour suivant, sinon `N` (`A`, `E` ou `F` s'il est sorti), et son rang de clôture du tour, ADR-0076 décision 6), `<PhaseDeTableaux>` (`<SuiteDeTableaux>`, `<Tableau>`, `<Match>`) et `<ClassementGeneral/>`. Les matchs portent la piste, la date et l'heure quand elles sont connues, et les arbitres (`P` principal, `A` second). Un exempt n'a ni score ni statut.
+Individuel : `<Tireurs>` (avant tout classement : tous les inscrits, sans les tireurs passés dans une branche ; ensuite : le classement des poules), `<Equipes/>`, `<Arbitres>`, puis `<Phases>` avec `<Pointage/>`, un `<TourDePoules>` par tour de poules joué (`<Poule>` et ses `<Match>` ; `PhaseID` 2, 3… et `ID="Tour n° N"` ; dans un tour clos, `Q` pour un tireur passé au tour suivant, sinon `N` (`A`, `E` ou `F` s'il est sorti), et son rang de clôture du tour, ADR-0076 décision 6), `<PhaseDeTableaux>` (`<SuiteDeTableaux>`, `<Tableau>`, `<Match>` ; tableau en cours, sinon tableau arrêté clos qu'aucun tour de poules ne suit) et `<ClassementGeneral/>`. Les matchs portent la piste, la date et l'heure quand elles sont connues, et les arbitres (`P` principal, `A` second). Un exempt n'a ni score ni statut.
 
-Équipes : `<Equipes>` (`<Equipe ID Nom Nation Ligue Club Classement>` contenant ses `<Tireur>`), puis `<Arbitres>`. Toutes les équipes inscrites y figurent, `Classement` vide tant que le moteur ne les classe pas. Il est produit depuis la vue des équipes (boutons « XML (FFE) », « XML (FIE) » et « Résultats FFF (.fff) ») et par le moteur (export XML, publication GREG et FTP) ; le moteur n'écrit `<Phases>` qu'une fois le tableau tiré. Aucun tour de poules n'est écrit dans ce fichier.
+Équipes : `<Equipes>` (`<Equipe ID Nom Nation Ligue Club Classement>` contenant ses `<Tireur>`), puis `<Arbitres>`. Toutes les équipes inscrites y figurent, `Classement` vide tant que le moteur ne les classe pas. Il est produit par le moteur, pour la vue des équipes (boutons « XML (FFE) » et « XML (FIE) », requête `getResultsXml`), l'export XML et la publication GREG et FTP ; le moteur n'écrit `<Phases>` qu'une fois le tableau tiré. Aucun tour de poules n'est écrit dans ce fichier.
 
 #### Profil `fie`
 
