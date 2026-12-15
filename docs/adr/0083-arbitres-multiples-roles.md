@@ -17,20 +17,22 @@
 ## Décision
 
 1. **Rôle** : `RefereeRole = 'P' | 'A' | 'V'` (principal, assistant ou deuxième arbitre, vidéo), les codes du schéma FIE.
-   - une rencontre (poule ou match) a au plus un `P`, au plus un `V`, des `A` dans l'ordre ;
+   - une rencontre (poule ou match) a au plus un `P` par piste, au plus un `V`, des `A` dans l'ordre ;
    - un arbitre n'a qu'un rôle sur une rencontre ;
    - une poule porte `P` et `A`, jamais `V` ; un match de tableau porte `P`, `A` et `V` ;
-   - un match de poule reprend les arbitres de sa poule, sauf affectation propre au match (tablette « changer d'arbitre », poule dédoublée).
+   - un match de poule reprend les arbitres de sa poule, sauf affectation propre au match (tablette « changer d'arbitre ») ;
+   - **poule dédoublée** ([ADR-0074](0074-poule-dedoublee.md) §5, inchangée) : N principaux, un par piste, chacun `P` de sa piste (`strip` = rang de la piste dans la poule, 0 à N − 1), propagé aux matchs de sa série ; ni `A` ni `V`. Un match de la série i reprend le `P` de la piste i. Ce n'est donc pas « deux `P` pour une rencontre » : la rencontre arbitrée est le couple poule et piste.
 2. **Table dédiée** `referee_assignments` (migration 61, citant cette ADR, ADR-0011) :
-   - colonnes : `competition_id`, `target_kind` (`pool` | `match`), `target_id` (`pools.id`, ou `matches.id`, de la forme `${competitionId}-${matchId}` pour un match de tableau), `referee_id`, `role` (`P` | `A` | `V`, `CHECK`), `position` (ordre des `A`) ;
-   - clé primaire (`target_kind`, `target_id`, `referee_id`) : jamais deux rôles pour un arbitre sur une rencontre ;
-   - index uniques partiels : un seul `P` et un seul `V` par rencontre ;
-   - la migration reprend `pools.referee_ids` (premier `P`, suivants `A`), `matches.referee_id` (`P`) et les arbitres secondaires des matchs de tableau de l'état de session (`A`, dans l'ordre) ;
+   - colonnes : `competition_id`, `target_kind` (`pool` | `match`), `target_id` (`pools.id`, ou `matches.id`, de la forme `${competitionId}-${matchId}` pour un match de tableau), `referee_id`, `role` (`P` | `A` | `V`, `CHECK`), `strip` (rang de la piste dans une poule dédoublée, 0 sinon), `position` (ordre des `A`) ;
+   - clé primaire (`target_kind`, `target_id`, `referee_id`) : jamais deux rôles pour un arbitre sur une rencontre, ni deux pistes d'une même poule dédoublée (elles jouent en même temps) ;
+   - index uniques partiels : un seul `P` par rencontre et par piste (`target_kind`, `target_id`, `strip`), un seul `V` par rencontre ;
+   - la migration reprend `pools.referee_ids` (premier `P`, suivants `A` ; poule dédoublée : un `P` par piste, dans l'ordre des pistes, ADR-0074 §5), `matches.referee_id` (`P`) et les arbitres secondaires des matchs de tableau de l'état de session (`A`, dans l'ordre) ;
    - la table est la **source unique** des arbitres d'une rencontre. `pools.referee_id` et `matches.referee_id` restent le principal, écrits dans la même transaction par le même dépôt, pour les requêtes existantes (statistiques, matchs d'un arbitre) ; `pools.referee_ids` n'est plus écrit ; l'état de session ne porte plus d'arbitres secondaires.
 3. **Domaine** (`src/shared/domain/referees`, pur, ADR-0002) :
    - `refereeRoles` : règles du point 1, contrôle d'une liste d'arbitres d'une rencontre ;
    - seconde passe du moteur unique (ADR-0014) : après les principaux, une passe par rôle (`A`, puis `V`) avec les arbitres restants, mêmes règles (arme, disponibilité, neutralité, plafond `maxMatchesPerDay`, équilibrage) ;
-   - simultanéité : un arbitre posé sur un créneau, dans n'importe quel rôle, est occupé pour toutes les passes de ce créneau.
+   - simultanéité : un arbitre posé sur un créneau, dans n'importe quel rôle, est occupé pour toutes les passes de ce créneau ;
+   - poule dédoublée : N créneaux principaux (ADR-0014, ADR-0074 §5), pas de passe `A` ni `V`, même si le réglage du point 4 demande un assistant en poules.
 4. **Réglage par épreuve** `settings.refereeing.roles` (JSON existant, sans migration, ADR-0014) :
    - `assistant: { pools: boolean, fromRound: number | null }` : assistant en poules, et dans le tableau à partir du tour `fromRound` (taille du tableau : 64, 32… ; 8 = quarts ; `null` : jamais) ;
    - `video: { fromRound: number | null }` : arbitre vidéo à partir du tour `fromRound` ;
@@ -38,14 +40,14 @@
    - il remplace `maxRefereesPerPool` et `maxRefereesPerMatch` : relus en compatibilité (`≥ 2` : assistant en poules, ou dans tout le tableau), plus écrits, retirés de l'écran.
 5. **Contrat** (ADR-0008) :
    - `assignMatches` : `pools[].referees` et `matches[].referees` : `[{ refereeId, role }]`, liste complète de la rencontre, qui remplace la précédente ; `pools[].refereeIds` et `matches[].refereeId` restent acceptés (principal en tête, suivants `A`) ;
-   - `assignReferee` gagne `role` (`P` par défaut : remplace le principal ; `A` ou `V` : ajoute l'arbitre dans ce rôle, ou l'y déplace) ;
+   - `assignReferee` gagne `role` (`P` par défaut : remplace le principal ; `A` ou `V` : ajoute l'arbitre dans ce rôle, ou l'y déplace) ; poule dédoublée : `strip` (ADR-0074 §5) désigne la piste, `role` autre que `P` refusé (`invalid_input`) ;
    - `assignReferees` gagne `scope: 'tableauRound'` et `round` (prévus par l'ADR-0014, livrés ici) et pose les rôles selon le réglage du point 4 ;
    - les lectures (état de l'épreuve, `listRefereeMatches`) rendent `referees: [{ referee, role }]` par rencontre, `referee` (principal) restant présent.
 6. **Conflits** :
-   - deux rôles pour un arbitre sur une même rencontre, deux `P` ou deux `V` : refusés partout, nouveau code `referee_already_assigned` (catalogue, ADR-0009 ; distinct de `referee_busy`, qui désigne un autre créneau) ;
+   - deux rôles pour un arbitre sur une même rencontre, deux `P` sur une même piste ou deux `V` : refusés partout, nouveau code `referee_already_assigned` (catalogue, ADR-0009 ; distinct de `referee_busy`, qui désigne un autre créneau) ;
    - matchs simultanés : jamais posés par l'affectation automatique ; à la main (écran, tablette), avertissement non bloquant (`conflicts`), comme aujourd'hui.
 7. **Journal** : inchangé, les arbitres restent hors du journal ([ADR-0053](0053-arbitres-preparation-des-poules.md)) jusqu'à `RefereeAssigned`.
-8. **Export XML** (ADR-0076) : le rôle écrit est le rôle enregistré (`P`, `A`, `V`), dans l'ordre `P`, `A`…, `V` ; un match de poule sans arbitre propre reprend ceux de sa poule.
+8. **Export XML** (ADR-0076) : le rôle écrit est le rôle enregistré (`P`, `A`, `V`), dans l'ordre `P`, `A`…, `V` ; un match de poule sans arbitre propre reprend ceux de sa poule (poule dédoublée : le `P` de sa piste) ; la `<Poule>` d'une poule dédoublée liste ses N arbitres en `P`, dans l'ordre des pistes (le schéma FIE ne limite pas le nombre de `P`).
 9. **Écran** : modales d'arbitres de poule et de tableau, `RefereeManager` : un choix de rôle par arbitre ; réglage des rôles dans les propriétés de l'épreuve. Tablettes et écran d'arène affichent le principal, comme aujourd'hui.
 
 ## Conséquences
