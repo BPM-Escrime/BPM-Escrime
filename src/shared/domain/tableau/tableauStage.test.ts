@@ -20,6 +20,8 @@ import {
   resultsTableauMatches,
   seedRankingForNextRound,
   stageMatches,
+  tableauStageEntrantIds,
+  xmlTableauMatches,
   type TableauStageRecord,
 } from './tableauStage';
 
@@ -310,5 +312,89 @@ describe('classement final avant le tour suivant (restants renumérotés)', () =
       ['I', 9],
       ['J', 10],
     ]);
+  });
+});
+
+describe('entrants des tableaux arrêtés (#1957, ADR-0076 décision 6)', () => {
+  it('tous les tireurs des matchs, éliminés compris, sans doublon ni case vide', () => {
+    const [a, b, c, d] = ['a', 'b', 'c', 'd'].map(f);
+    const stage = (matches: TableauMatch[]): TableauStageRecord => ({
+      kind: 'tableau',
+      stopAt: 2,
+      matches,
+      eliminated: [],
+    });
+    const first = stage([
+      { id: 's1', round: 4, position: 1, fencerA: a, fencerB: d } as TableauMatch,
+      { id: 's2', round: 4, position: 2, fencerA: b, fencerB: null } as TableauMatch,
+    ]);
+    const second = stage([
+      { id: 's3', round: 2, position: 1, fencerA: a, fencerB: c } as TableauMatch,
+    ]);
+    expect(tableauStageEntrantIds([first, second])).toEqual(['a', 'd', 'b', 'c']);
+    expect(tableauStageEntrantIds([])).toEqual([]);
+  });
+});
+
+describe('tableau de l’export XML de l’écran (#1957, ADR-0076 décision 6)', () => {
+  const settings = buildDefaultCompetitionSettings({
+    weapon: Weapon.EPEE,
+    category: Category.SENIOR,
+  }) as CompetitionSettings;
+  const ctx = { weapon: Weapon.EPEE, category: Category.SENIOR, settings };
+  // poules → tableau arrêté → poules
+  const poolsAfter = applyOperationsV2(
+    ctx,
+    [
+      { op: 'setPhase', phase: 'tableau', settings: { stopAt: 2 } },
+      { op: 'insertPhase', brick: 'pool', at: 2 },
+    ],
+    () => 'x'
+  );
+  // poules → tableau arrêté → tableau
+  const tableauAfter = applyOperationsV2(
+    ctx,
+    [
+      { op: 'setPhase', phase: 'tableau', settings: { stopAt: 2 } },
+      { op: 'insertPhase', brick: 'tableau', at: 2 },
+    ],
+    () => 'x'
+  );
+  const stageMatch = { id: 's1', round: 4, position: 1 } as TableauMatch;
+  const stage: TableauStageRecord = {
+    kind: 'tableau',
+    stopAt: 2,
+    matches: [stageMatch],
+    eliminated: [],
+  };
+  const live = { id: 't1', round: 2, position: 1 } as TableauMatch;
+
+  it('tableau arrêté qui précède le dernier tour écrit : pas écrit, comme par le moteur', () => {
+    expect(
+      xmlTableauMatches({ current: [], stages: [stage], formula: poolsAfter, lastPoolRound: 1 })
+    ).toEqual([]);
+  });
+
+  it('tableau arrêté qui suit le dernier tour écrit : écrit (resultsTableauMatches)', () => {
+    // Tour d’après pas encore tiré : le dernier tour écrit est celui d’avant le tableau arrêté
+    expect(
+      xmlTableauMatches({ current: [], stages: [stage], formula: poolsAfter, lastPoolRound: 0 })
+    ).toEqual([stageMatch]);
+    expect(
+      xmlTableauMatches({ current: [], stages: [stage], formula: tableauAfter, lastPoolRound: 0 })
+    ).toEqual([stageMatch]);
+    // État sans formule : comme avant
+    expect(
+      xmlTableauMatches({ current: [], stages: [stage], formula: undefined, lastPoolRound: 1 })
+    ).toEqual([stageMatch]);
+  });
+
+  it('tableau en cours : toujours lui', () => {
+    expect(
+      xmlTableauMatches({ current: [live], stages: [stage], formula: poolsAfter, lastPoolRound: 1 })
+    ).toEqual([live]);
+    expect(
+      xmlTableauMatches({ current: [], stages: [], formula: poolsAfter, lastPoolRound: 0 })
+    ).toEqual([]);
   });
 });

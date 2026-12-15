@@ -31,6 +31,10 @@ import {
 
 import { computePoolStrips } from '../../shared/utils/poolStrips';
 import { isSplitPool } from '../../shared/domain/pools/splitPool';
+import {
+  tableauStageEntrantIds,
+  type TableauStageRecord,
+} from '../../shared/domain/tableau/tableauStage';
 import { useStripAvailability } from './useStripAvailability';
 import { useBpmClient } from '../api/BpmClientContext';
 import type { PoolStripQr } from '../../shared/utils/pdfExport';
@@ -112,6 +116,12 @@ interface UseExportProps {
   referees?: Referee[];
   /** Scission (ADR-0039) : tireurs des filles hors liste d'appel du XML (#2719) */
   splitHistory?: readonly SplitHistoryEntry[];
+  /** Poules du tour courant : celles du XML quand l'appelant n'en donne pas (#1957) */
+  currentPools?: Pool[];
+  /** Tours de poules clos, le plus ancien en premier : un TourDePoules chacun (#1957) */
+  poolHistory?: Pool[][];
+  /** Tableaux arrêtés clos (ADR-0037) : leurs entrants, qualifiés du tour qui les précède (#1957) */
+  stageHistory?: readonly TableauStageRecord[];
 }
 
 export const useExport = ({
@@ -123,6 +133,9 @@ export const useExport = ({
   fencers,
   referees,
   splitHistory,
+  currentPools,
+  poolHistory,
+  stageHistory,
 }: UseExportProps) => {
   const poolTemplate = usePdfTemplateStore(s => s.templates.pool);
   const platform = usePlatform();
@@ -404,7 +417,7 @@ export const useExport = ({
           competition,
           poolRanking,
           finalResults,
-          pools,
+          pools ?? currentPools,
           withTableauMaxScore(tableauMatches, tableMaxScore),
           // Liste d'appel : sans les tireurs passés dans une branche (ADR-0039, #2719)
           fencers && fencersWithoutSplit(fencers, splitHistory ?? []),
@@ -413,7 +426,12 @@ export const useExport = ({
             ...b,
             matches: withTableauMaxScore(b.matches, tableMaxScore) ?? b.matches,
           })),
-          { profile }
+          // Tous les tours de poules : tours clos avant le tour courant (#1957)
+          {
+            profile,
+            previousPoolRounds: poolHistory,
+            stageEntrantIds: tableauStageEntrantIds(stageHistory ?? []),
+          }
         );
         const fie = profile === 'fie';
         // Enregistrement par la plateforme : contenu, jamais chemin (ADR-0021)
@@ -449,6 +467,9 @@ export const useExport = ({
       fencers,
       referees,
       splitHistory,
+      currentPools,
+      poolHistory,
+      stageHistory,
     ]
   );
 

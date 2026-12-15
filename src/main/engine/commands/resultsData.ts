@@ -6,13 +6,16 @@
 import type { Fencer, PoolRanking } from '../../../shared/types';
 import { originFinalRanking, splitHistoryOf } from '../../../shared/domain/formula/splitPlan';
 import { finalRanking } from '../../../shared/domain/ranking/finalRanking';
-import { tableauStagesOf } from '../../../shared/domain/tableau/tableauStage';
+import {
+  tableauStageEntrantIds,
+  tableauStagesOf,
+} from '../../../shared/domain/tableau/tableauStage';
 import type { CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
 import { readSession } from './sessionView';
 import { tableauSlots } from './groupTableaux';
 import { sessionAbandonLast, sessionLaterIds } from './directEntries';
-import { sessionPools } from './sport';
+import { sessionPoolHistory, sessionPools } from './sport';
 
 /**
  * Données de résultats d'une épreuve (export). Tableaux séparés (docs/adr/0024) : matchs de
@@ -42,6 +45,10 @@ export function resultsData(ctx: CommandContext, competitionId: string) {
   return {
     competition: { ...comp, fencers, referees: ctx.db.getRefereesByCompetition(competitionId) },
     pools: sessionPools(session),
+    // Tours de poules clos avant le tour courant, le plus ancien en premier (XML, #1957)
+    poolHistory: sessionPoolHistory(session),
+    // Entrants des tableaux arrêtés clos : qualifiés du tour qui les précède (XML, #1957)
+    stageEntrantIds: tableauStageEntrantIds(tableauStagesOf(session.stageHistory)),
     overallRanking: origin.ranking,
     tableauMatches: slots.flatMap(s => s.matches),
     // Tableaux de classement (« toutes les places ») : suites du XML (docs/adr/0046)

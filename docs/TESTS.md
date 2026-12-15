@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 100 | 1051 |
+| `src/shared/utils/` | 100 | 1060 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 22 |
@@ -120,10 +120,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 34 | 329 |
-| `src/main/` | 245 | 2336 |
+| `src/main/` | 245 | 2338 |
 | `src/renderer/services/` | 14 | 59 |
-| `src/renderer/hooks/` | 67 | 357 |
-| `src/renderer/components/` | 209 | 1388 |
+| `src/renderer/hooks/` | 67 | 359 |
+| `src/renderer/components/` | 209 | 1392 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
 | `src/remote/` | 71 | 539 |
 | `src/renderer/api/` | 10 | 47 |
@@ -136,13 +136,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 8 | 44 |
-| `src/shared/domain/` | 139 | 1893 |
+| `src/shared/domain/` | 139 | 1897 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **970** | **8379** |
+| **Total** | **970** | **8400** |
 
-Unitaires : 941 fichiers, 8309 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 941 fichiers, 8330 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -2026,7 +2026,7 @@ Unitaires : 941 fichiers, 8309 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/xmlProfiles.test.ts</code> — 24 tests</summary>
+<summary><code>src/shared/utils/xmlProfiles.test.ts</code> — 33 tests</summary>
 
 - **XML, profil ffe : sortie inchangée (ADR-0076)**
   - ${name} : instantané
@@ -2055,6 +2055,16 @@ Unitaires : 941 fichiers, 8309 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - mêmes calculs que le profil ffe : classements, poules, scores, horaires, rôles, suites
   - exempt de tableau : deux \<Tireur\>, celui de l’exempt vide
   - équipes : ni Place ni Cote sur \<Equipe\>, ni TailleMinimaleEquipe
+- **XML : un TourDePoules par tour de poules (#1957)**
+  - profil ffe : tours numérotés, tableau et classement général à la suite
+  - tour clos : qualifiés au tour suivant en Q, les autres en N ; rang de clôture du tour
+  - profil fie : phases 1, 2 puis tableau 3 ; qualifiés du tour 1 d’après sa règle
+  - tableau arrêté entre deux tours : ses entrants sont qualifiés du tour qui le précède
+  - profil ffe, tours sans tableau : PhaseEnCours au dernier tour
+  - tour clos classé par cumul (ADR-0036) : RangFinal du cumul, pas du tour seul
+  - profil ffe, tour clos : un tireur sorti garde sa sortie (A, E, F), pas N
+  - profil fie, plusieurs tours : exemptés du tour listés au dernier tour seulement
+  - un seul tour : sortie inchangée sans tours clos ou avec une liste vide
 
 </details>
 
@@ -4200,13 +4210,14 @@ Unitaires : 941 fichiers, 8309 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/multiRound.test.ts</code> — 21 tests</summary>
+<summary><code>src/main/engine/commands/multiRound.test.ts</code> — 23 tests</summary>
 
 - tour clos : la préparation figée du tour s’efface (docs/adr/0066)
 - tour 2 : tireurs pointés, serpentin sur la place au tour 1, réglages du tour 2
 - tour 2 : réparti sur le classement du tour 1, pas sur le rang relu en base
 - tour 2 : tireurs non pointés écartés, poules lancées, replace refusé sans lui
 - tableau après deux tours : les survivants du tour 2, sur son classement
+- export XML après deux tours : un TourDePoules par tour, qualifiés du tour 1 en Q (#1957)
 - scission après deux tours : poules du tour 2 tirées par le moteur, puis scission
 - arbitres du tour courant : poules du tour 2
 - 3e tour « cumulative » : serpentin sur le classement cumulé, pas sur le tour 2 seul
@@ -4218,6 +4229,7 @@ Unitaires : 941 fichiers, 8309 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - classement final (export) : éliminés des poules dans l’ordre du cumul
 - rejeu (rebuildCompetitionState) : score faussé hors commande, classement cumulé recalculé
 - scission par rang après un tour 2 classé par cumul : les premiers du cumul
+- export XML : les entrants du tableau arrêté sont qualifiés du tour 1, éliminés compris (#1957)
 - étape close : plus de préparation figée, tour suivant à préparer (docs/adr/0066)
 - tour suivant tiré par le moteur sur le rang d’entrée au tableau
 - plus de tableau après le tableau arrêté : les tours de poules terminent l’épreuve
@@ -7977,7 +7989,7 @@ Unitaires : 941 fichiers, 8309 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/useExport.test.tsx</code> — 16 tests</summary>
+<summary><code>src/renderer/hooks/useExport.test.tsx</code> — 18 tests</summary>
 
 - **exportFencersList**
   - écrit un contenu FFF et notifie le succès
@@ -7995,6 +8007,8 @@ Unitaires : 941 fichiers, 8309 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - profil fie (docs/adr/0076) : XML FIE 3.3, nom suffixé FIE
   - score cible du tableau (ScoreMax) et statut de forfait ; tableaux de classement conservés (#1957)
   - avant tout classement : inscrits sans les tireurs passés dans une branche (ADR-0039, #2719)
+  - tous les tours de poules (#1957) : export du menu sans poules données, tours clos compris
+  - tableau arrêté entre deux tours (#1957) : ses entrants sont qualifiés du tour 1
   - annulation du dialogue (saveFile rend false) : pas de message de succès
 - **feuilles de poule : piste calculée sur tout le tour (docs/adr/0064)**
   - une poule imprimée seule garde la piste qu’elle a parmi les autres
@@ -8551,7 +8565,7 @@ Unitaires : 941 fichiers, 8309 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/CompetitionView.test.tsx</code> — 20 tests</summary>
+<summary><code>src/renderer/components/CompetitionView.test.tsx</code> — 22 tests</summary>
 
 - **CompetitionView**
   - affiche la navigation des phases, appel actif et poules verrouillées
@@ -8567,6 +8581,8 @@ Unitaires : 941 fichiers, 8309 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - préparation écrite en base par une version précédente : relue (lecture seule)
   - restaure la phase sauvegardée (session) et permet de revenir en arrière
   - résultats : horaire annoncé et poules du tour courant transmis au PDF complet (ADR-0079 §9, #2813)
+  - résultats : tours clos, tour courant et entrants du tableau arrêté transmis à l’export XML (#1957, ADR-0076 décision 6)
+  - résultats, formule poules → tableau arrêté → poules : tableau arrêté hors de l’export XML de l’écran (#1957, ADR-0076 décision 6)
   - cliquer une phase désactivée ne change pas de phase
   - plusieurs tours de poules : libellé « tour 1/2 »
   - l'appel se stabilise : plus aucun rendu une fois chargé
@@ -9085,12 +9101,14 @@ Unitaires : 941 fichiers, 8309 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/ResultsView.stage.test.tsx</code> — 9 tests</summary>
+<summary><code>src/renderer/components/ResultsView.stage.test.tsx</code> — 11 tests</summary>
 
 - **Résultats après un tableau arrêté (ADR-0037)**
   - écran : restants, puis éliminés du tableau « Tableau de 4 »
   - CSV : même classement et même libellé
   - XML FFE : classement final et tableau clos
+  - XML : tour courant en poules, tours clos et entrants du tableau arrêté en options (#1957)
+  - XML : tableau de l’export à part (xmlTableauMatches), tableau des résultats inchangé (#1957)
   - XML (FIE) : mêmes données, profil fie (docs/adr/0076)
   - XML FFE : score cible du tableau (ScoreMax) sur le tableau principal et les tableaux de classement (#1957)
   - PDF du classement et livret : classement final, tableau clos
@@ -15901,7 +15919,7 @@ Unitaires : 941 fichiers, 8309 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/tableau/tableauStage.test.ts</code> — 15 tests</summary>
+<summary><code>src/shared/domain/tableau/tableauStage.test.ts</code> — 19 tests</summary>
 
 - **tableau arrêté à N (ADR-0037)**
   - seuls les tours où il reste plus de N tireurs se jouent
@@ -15925,6 +15943,12 @@ Unitaires : 941 fichiers, 8309 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - le réglage lu est celui du tour à tirer, pas celui du tour terminé
 - **classement final avant le tour suivant (restants renumérotés)**
   - restants rangés depuis 1 même si le classement reçu est celui d’avant le tableau
+- **entrants des tableaux arrêtés (#1957, ADR-0076 décision 6)**
+  - tous les tireurs des matchs, éliminés compris, sans doublon ni case vide
+- **tableau de l’export XML de l’écran (#1957, ADR-0076 décision 6)**
+  - tableau arrêté qui précède le dernier tour écrit : pas écrit, comme par le moteur
+  - tableau arrêté qui suit le dernier tour écrit : écrit (resultsTableauMatches)
+  - tableau en cours : toujours lui
 
 </details>
 
