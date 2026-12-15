@@ -2,6 +2,8 @@
 
 - **Statut** : Proposée. Principes validés par le mainteneur le 2026-12-12 (réponses ci-dessous),
   avant le code ; acceptée au merge de la PR de #2473 (revue du mainteneur)
+  _(Amendé le 2026-12-15, validé par le mainteneur après le contrôle ADR du lot 1 de #2702 : les
+  épingles du plan publié lues par `getMatchSchedule`, §2 — [ADR-0079](0079-plan-publie-journee.md).)_
 - **Date** : 2026-12-12
 - **Tickets** : #2473 ; s'appuie sur l'[ADR-0067](0067-onglet-salle-etat-temporel-journee.md)
   (planificateur recalé, `getDayTimeline`) et l'[ADR-0069](0069-vue-plan-salle-journee.md) (plan
@@ -50,7 +52,11 @@
   de la journée tire, [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md) §4 : la seconde, seule servie, est la même que celle de
   `getDayTimeline`), puis la règle du §1 pour l'épreuve demandée.
 - Droit `station:admin` : **jamais sur le réseau** (`WS_READ_PERMISSIONS`), pas d'outil MCP
-  (ADR-0022 : aucune exception nouvelle). Pas d'écriture, pas de journal, pas de migration.
+  (ADR-0022 : aucune exception nouvelle). `getMatchSchedule` n'écrit rien et n'a ni journal, ni
+  table, ni migration propres ; il lit les épingles du plan publié (migration 60,
+  [ADR-0079](0079-plan-publie-journee.md) §4). _(Amendé le 2026-12-15, validé par le mainteneur
+  après le contrôle ADR du lot 1 de #2702 : remplace « Pas d'écriture, pas de journal, pas de
+  migration. ».)_
 - Épreuve inconnue : `competition_not_found`. Épreuve hors journée : `dayId` null, `matches` vide
   (réponse 2).
 

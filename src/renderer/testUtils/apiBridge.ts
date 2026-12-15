@@ -24,7 +24,14 @@ export function fakeApiBridge(handlers: ApiHandlers): ApiBridge {
       } catch (e) {
         if (e instanceof Error) {
           const code = e instanceof ApiError ? e.code : 'internal';
-          return { ok: false, error: { code, message: e.message } };
+          const data = e instanceof ApiError ? e.data : undefined;
+          return {
+            ok: false,
+            error:
+              data === undefined
+                ? { code, message: e.message }
+                : { code, message: e.message, data },
+          };
         }
         throw e;
       }
