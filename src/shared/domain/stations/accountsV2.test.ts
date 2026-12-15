@@ -241,6 +241,30 @@ describe('anti-escalade (ADR-0054 § 2)', () => {
     expect(canDefineRole(limited, ['pools:draw'])).toBe(false);
   });
 
+  it('une lecture retirée au gestionnaire ne s’attribue ni ne se gère (ADR-0054 § 2)', () => {
+    const noCards = effectiveAccountV2(
+      account({
+        roleIds: ['dayDirector'],
+        scopes: [],
+        directGrants: [
+          {
+            id: 'r2',
+            kind: 'revoke',
+            permission: 'cards:read',
+            scope: { type: 'station' },
+            at: '2026-12-15T10:00:00.000Z',
+            by: 'a0',
+          },
+        ],
+      })
+    );
+    const readers = effectiveAccountV2(account({ roleIds: ['assistant'], scopes: [] }));
+    expect(canAssign(noCards, ['cards:read'], [])).toBe(false);
+    expect(canAssign(dt, ['cards:read'], [])).toBe(true);
+    expect(canManageAccount(noCards, readers)).toBe(false);
+    expect(canManageAccount(dt, readers)).toBe(true);
+  });
+
   it('on ne gère pas un compte plus puissant que soi', () => {
     const assistant = effectiveAccountV2(account({ roleIds: ['assistant'], scopes: [] }));
     expect(canManageAccount(dt, assistant)).toBe(true);

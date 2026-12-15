@@ -248,6 +248,11 @@ export function canDefineRole(
   );
 }
 
+/** Le gestionnaire s'est-il vu retirer cette permission, sur n'importe quelle portée ? (doute = refus) */
+function withdrawnBy(manager: EffectiveAccount, permission: PermissionId): boolean {
+  return manager.withdrawals.some(w => w.permission === permission);
+}
+
 /** Portées d'une attribution de rôle : celles du compte, ou tout le poste si la liste est vide */
 function assignmentScopes(scopes: readonly Scope[]): readonly Scope[] {
   return scopes.length === 0 ? [{ type: 'station' }] : scopes;
@@ -264,7 +269,11 @@ export function canAssign(
   scopes: readonly Scope[]
 ): boolean {
   for (const permission of permissions) {
-    if (permissionRisk(permission) === 'read') continue;
+    if (permissionRisk(permission) === 'read') {
+      // Les lectures valent sur le poste et ne limitent pas, sauf retrait explicite du gestionnaire
+      if (withdrawnBy(manager, permission)) return false;
+      continue;
+    }
     for (const scope of assignmentScopes(scopes)) {
       if (!acceptsScope(permission, scope.type)) continue;
       if (!canGrantStrict(manager, { permission, scope })) return false;
@@ -298,9 +307,9 @@ export function rolePermissions(
 export function canManageAccount(manager: EffectiveAccount, target: EffectiveAccount): boolean {
   // La gestion des baux n'est pas une permission du catalogue : on ne gère pas qui en a plus que soi
   if (target.managesLeases && !manager.managesLeases) return false;
-  return target.grants.every(
-    g =>
-      permissionRisk(g.permission) === 'read' ||
-      canGrantStrict(manager, { permission: g.permission, scope: g.scope })
+  return target.grants.every(g =>
+    permissionRisk(g.permission) === 'read'
+      ? !withdrawnBy(manager, g.permission)
+      : canGrantStrict(manager, { permission: g.permission, scope: g.scope })
   );
 }
