@@ -1,263 +1,263 @@
 {
-  "date": "2026-12-13T21:10:41Z",
+  "date": "2026-12-15T01:10:18Z",
   "releases": [
     {
-      "tag": "v3.1.0-dev.2346",
-      "name": "🧪 BPM - Escrime 3.1.0-dev.2346 (Build #2346)",
-      "published_at": "2026-12-13T02:41:48Z",
-      "total_downloads": 52,
+      "tag": "v3.1.0-dev.2385",
+      "name": "🧪 BPM - Escrime 3.1.0-dev.2385 (Build #2385)",
+      "published_at": "2026-12-15T00:47:14Z",
+      "total_downloads": 11,
       "assets": [
         {
-          "name": "BPM-Escrime-3.1.0-dev.2346-linux-amd64.deb",
+          "name": "BPM-Escrime-3.1.0-dev.2385-linux-amd64.deb",
           "downloads": 1
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2346-linux-arm64.AppImage",
+          "name": "BPM-Escrime-3.1.0-dev.2385-linux-arm64.AppImage",
           "downloads": 1
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2346-linux-arm64.deb",
+          "name": "BPM-Escrime-3.1.0-dev.2385-linux-arm64.deb",
           "downloads": 1
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2346-linux-x86_64.AppImage",
-          "downloads": 42
-        },
-        {
-          "name": "BPM-Escrime-3.1.0-dev.2346-linux-x86_64.rpm",
+          "name": "BPM-Escrime-3.1.0-dev.2385-linux-x86_64.AppImage",
           "downloads": 1
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2346-mac-arm64.dmg",
+          "name": "BPM-Escrime-3.1.0-dev.2385-linux-x86_64.rpm",
           "downloads": 1
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2346-mac-arm64.zip",
+          "name": "BPM-Escrime-3.1.0-dev.2385-mac-arm64.dmg",
           "downloads": 1
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2346-mac-x64.dmg",
+          "name": "BPM-Escrime-3.1.0-dev.2385-mac-arm64.zip",
           "downloads": 1
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2346-mac-x64.zip",
+          "name": "BPM-Escrime-3.1.0-dev.2385-mac-x64.dmg",
           "downloads": 1
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2346-win-x64-portable.exe",
+          "name": "BPM-Escrime-3.1.0-dev.2385-mac-x64.zip",
           "downloads": 1
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2346-win-x64-setup.exe",
+          "name": "BPM-Escrime-3.1.0-dev.2385-win-x64-portable.exe",
+          "downloads": 1
+        },
+        {
+          "name": "BPM-Escrime-3.1.0-dev.2385-win-x64-setup.exe",
           "downloads": 1
         }
       ]
     },
     {
-      "tag": "v3.1.0-dev.2345",
-      "name": "🧪 BPM - Escrime 3.1.0-dev.2345 (Build #2345)",
-      "published_at": "2026-12-13T02:14:08Z",
-      "total_downloads": 12,
+      "tag": "v3.1.0-dev.2384",
+      "name": "🧪 BPM - Escrime 3.1.0-dev.2384 (Build #2384)",
+      "published_at": "2026-12-14T22:14:57Z",
+      "total_downloads": 19,
       "assets": [
         {
-          "name": "BPM-Escrime-3.1.0-dev.2345-linux-amd64.deb",
-          "downloads": 1
-        },
-        {
-          "name": "BPM-Escrime-3.1.0-dev.2345-linux-arm64.AppImage",
-          "downloads": 1
-        },
-        {
-          "name": "BPM-Escrime-3.1.0-dev.2345-linux-arm64.deb",
-          "downloads": 1
-        },
-        {
-          "name": "BPM-Escrime-3.1.0-dev.2345-linux-x86_64.AppImage",
+          "name": "BPM-Escrime-3.1.0-dev.2384-linux-amd64.deb",
           "downloads": 2
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2345-linux-x86_64.rpm",
+          "name": "BPM-Escrime-3.1.0-dev.2384-linux-arm64.AppImage",
           "downloads": 1
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2345-mac-arm64.dmg",
+          "name": "BPM-Escrime-3.1.0-dev.2384-linux-arm64.deb",
           "downloads": 1
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2345-mac-arm64.zip",
+          "name": "BPM-Escrime-3.1.0-dev.2384-linux-x86_64.AppImage",
+          "downloads": 7
+        },
+        {
+          "name": "BPM-Escrime-3.1.0-dev.2384-linux-x86_64.rpm",
           "downloads": 1
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2345-mac-x64.dmg",
+          "name": "BPM-Escrime-3.1.0-dev.2384-mac-arm64.dmg",
           "downloads": 1
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2345-mac-x64.zip",
+          "name": "BPM-Escrime-3.1.0-dev.2384-mac-arm64.zip",
           "downloads": 1
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2345-win-x64-portable.exe",
+          "name": "BPM-Escrime-3.1.0-dev.2384-mac-x64.dmg",
           "downloads": 1
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2345-win-x64-setup.exe",
+          "name": "BPM-Escrime-3.1.0-dev.2384-mac-x64.zip",
           "downloads": 1
+        },
+        {
+          "name": "BPM-Escrime-3.1.0-dev.2384-win-x64-portable.exe",
+          "downloads": 1
+        },
+        {
+          "name": "BPM-Escrime-3.1.0-dev.2384-win-x64-setup.exe",
+          "downloads": 2
         }
       ]
     },
     {
-      "tag": "v3.1.0-dev.2344",
-      "name": "🧪 BPM - Escrime 3.1.0-dev.2344 (Build #2344)",
-      "published_at": "2026-12-13T01:29:11Z",
-      "total_downloads": 12,
+      "tag": "v3.1.0-dev.2383",
+      "name": "🧪 BPM - Escrime 3.1.0-dev.2383 (Build #2383)",
+      "published_at": "2026-12-14T21:40:53Z",
+      "total_downloads": 13,
       "assets": [
         {
-          "name": "BPM-Escrime-3.1.0-dev.2344-linux-amd64.deb",
+          "name": "BPM-Escrime-3.1.0-dev.2383-linux-amd64.deb",
           "downloads": 1
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2344-linux-arm64.AppImage",
+          "name": "BPM-Escrime-3.1.0-dev.2383-linux-arm64.AppImage",
           "downloads": 1
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2344-linux-arm64.deb",
+          "name": "BPM-Escrime-3.1.0-dev.2383-linux-arm64.deb",
           "downloads": 1
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2344-linux-x86_64.AppImage",
+          "name": "BPM-Escrime-3.1.0-dev.2383-linux-x86_64.AppImage",
           "downloads": 2
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2344-linux-x86_64.rpm",
+          "name": "BPM-Escrime-3.1.0-dev.2383-linux-x86_64.rpm",
           "downloads": 1
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2344-mac-arm64.dmg",
+          "name": "BPM-Escrime-3.1.0-dev.2383-mac-arm64.dmg",
           "downloads": 1
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2344-mac-arm64.zip",
+          "name": "BPM-Escrime-3.1.0-dev.2383-mac-arm64.zip",
           "downloads": 1
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2344-mac-x64.dmg",
+          "name": "BPM-Escrime-3.1.0-dev.2383-mac-x64.dmg",
           "downloads": 1
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2344-mac-x64.zip",
+          "name": "BPM-Escrime-3.1.0-dev.2383-mac-x64.zip",
           "downloads": 1
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2344-win-x64-portable.exe",
+          "name": "BPM-Escrime-3.1.0-dev.2383-win-x64-portable.exe",
           "downloads": 1
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2344-win-x64-setup.exe",
-          "downloads": 1
+          "name": "BPM-Escrime-3.1.0-dev.2383-win-x64-setup.exe",
+          "downloads": 2
         }
       ]
     },
     {
-      "tag": "v3.1.0-dev.2343",
-      "name": "🧪 BPM - Escrime 3.1.0-dev.2343 (Build #2343)",
-      "published_at": "2026-12-12T17:24:41Z",
-      "total_downloads": 27,
+      "tag": "v3.1.0-dev.2382",
+      "name": "🧪 BPM - Escrime 3.1.0-dev.2382 (Build #2382)",
+      "published_at": "2026-12-14T20:45:06Z",
+      "total_downloads": 16,
       "assets": [
         {
-          "name": "BPM-Escrime-3.1.0-dev.2343-linux-amd64.deb",
-          "downloads": 1
-        },
-        {
-          "name": "BPM-Escrime-3.1.0-dev.2343-linux-arm64.AppImage",
-          "downloads": 1
-        },
-        {
-          "name": "BPM-Escrime-3.1.0-dev.2343-linux-arm64.deb",
-          "downloads": 1
-        },
-        {
-          "name": "BPM-Escrime-3.1.0-dev.2343-linux-x86_64.AppImage",
-          "downloads": 16
-        },
-        {
-          "name": "BPM-Escrime-3.1.0-dev.2343-linux-x86_64.rpm",
-          "downloads": 1
-        },
-        {
-          "name": "BPM-Escrime-3.1.0-dev.2343-mac-arm64.dmg",
+          "name": "BPM-Escrime-3.1.0-dev.2382-linux-amd64.deb",
           "downloads": 2
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2343-mac-arm64.zip",
+          "name": "BPM-Escrime-3.1.0-dev.2382-linux-arm64.AppImage",
           "downloads": 1
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2343-mac-x64.dmg",
+          "name": "BPM-Escrime-3.1.0-dev.2382-linux-arm64.deb",
           "downloads": 1
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2343-mac-x64.zip",
+          "name": "BPM-Escrime-3.1.0-dev.2382-linux-x86_64.AppImage",
+          "downloads": 4
+        },
+        {
+          "name": "BPM-Escrime-3.1.0-dev.2382-linux-x86_64.rpm",
           "downloads": 1
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2343-win-x64-portable.exe",
+          "name": "BPM-Escrime-3.1.0-dev.2382-mac-arm64.dmg",
           "downloads": 1
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2343-win-x64-setup.exe",
+          "name": "BPM-Escrime-3.1.0-dev.2382-mac-arm64.zip",
           "downloads": 1
+        },
+        {
+          "name": "BPM-Escrime-3.1.0-dev.2382-mac-x64.dmg",
+          "downloads": 1
+        },
+        {
+          "name": "BPM-Escrime-3.1.0-dev.2382-mac-x64.zip",
+          "downloads": 1
+        },
+        {
+          "name": "BPM-Escrime-3.1.0-dev.2382-win-x64-portable.exe",
+          "downloads": 1
+        },
+        {
+          "name": "BPM-Escrime-3.1.0-dev.2382-win-x64-setup.exe",
+          "downloads": 2
         }
       ]
     },
     {
-      "tag": "v3.1.0-dev.2342",
-      "name": "🧪 BPM - Escrime 3.1.0-dev.2342 (Build #2342)",
-      "published_at": "2026-12-12T16:57:13Z",
-      "total_downloads": 12,
+      "tag": "v3.1.0-dev.2376",
+      "name": "🧪 BPM - Escrime 3.1.0-dev.2376 (Build #2376)",
+      "published_at": "2026-12-14T17:07:50Z",
+      "total_downloads": 20,
       "assets": [
         {
-          "name": "BPM-Escrime-3.1.0-dev.2342-linux-amd64.deb",
-          "downloads": 1
-        },
-        {
-          "name": "BPM-Escrime-3.1.0-dev.2342-linux-arm64.AppImage",
-          "downloads": 1
-        },
-        {
-          "name": "BPM-Escrime-3.1.0-dev.2342-linux-arm64.deb",
-          "downloads": 1
-        },
-        {
-          "name": "BPM-Escrime-3.1.0-dev.2342-linux-x86_64.AppImage",
+          "name": "BPM-Escrime-3.1.0-dev.2376-linux-amd64.deb",
           "downloads": 2
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2342-linux-x86_64.rpm",
+          "name": "BPM-Escrime-3.1.0-dev.2376-linux-arm64.AppImage",
           "downloads": 1
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2342-mac-arm64.dmg",
+          "name": "BPM-Escrime-3.1.0-dev.2376-linux-arm64.deb",
           "downloads": 1
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2342-mac-arm64.zip",
+          "name": "BPM-Escrime-3.1.0-dev.2376-linux-x86_64.AppImage",
+          "downloads": 8
+        },
+        {
+          "name": "BPM-Escrime-3.1.0-dev.2376-linux-x86_64.rpm",
           "downloads": 1
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2342-mac-x64.dmg",
+          "name": "BPM-Escrime-3.1.0-dev.2376-mac-arm64.dmg",
           "downloads": 1
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2342-mac-x64.zip",
+          "name": "BPM-Escrime-3.1.0-dev.2376-mac-arm64.zip",
           "downloads": 1
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2342-win-x64-portable.exe",
+          "name": "BPM-Escrime-3.1.0-dev.2376-mac-x64.dmg",
           "downloads": 1
         },
         {
-          "name": "BPM-Escrime-3.1.0-dev.2342-win-x64-setup.exe",
+          "name": "BPM-Escrime-3.1.0-dev.2376-mac-x64.zip",
           "downloads": 1
+        },
+        {
+          "name": "BPM-Escrime-3.1.0-dev.2376-win-x64-portable.exe",
+          "downloads": 1
+        },
+        {
+          "name": "BPM-Escrime-3.1.0-dev.2376-win-x64-setup.exe",
+          "downloads": 2
         }
       ]
     },
@@ -265,51 +265,51 @@
       "tag": "v3.0.0",
       "name": "🚀 BPM - Escrime 3.0.0 (Build #2254)",
       "published_at": "2026-12-02T20:42:41Z",
-      "total_downloads": 200,
+      "total_downloads": 217,
       "assets": [
         {
           "name": "BPM-Escrime-3.0.0-linux-amd64.deb",
-          "downloads": 15
+          "downloads": 16
         },
         {
           "name": "BPM-Escrime-3.0.0-linux-arm64.AppImage",
-          "downloads": 8
-        },
-        {
-          "name": "BPM-Escrime-3.0.0-linux-arm64.deb",
-          "downloads": 8
-        },
-        {
-          "name": "BPM-Escrime-3.0.0-linux-x86_64.AppImage",
-          "downloads": 39
-        },
-        {
-          "name": "BPM-Escrime-3.0.0-linux-x86_64.rpm",
           "downloads": 9
         },
         {
+          "name": "BPM-Escrime-3.0.0-linux-arm64.deb",
+          "downloads": 9
+        },
+        {
+          "name": "BPM-Escrime-3.0.0-linux-x86_64.AppImage",
+          "downloads": 40
+        },
+        {
+          "name": "BPM-Escrime-3.0.0-linux-x86_64.rpm",
+          "downloads": 10
+        },
+        {
           "name": "BPM-Escrime-3.0.0-mac-arm64.dmg",
-          "downloads": 18
+          "downloads": 19
         },
         {
           "name": "BPM-Escrime-3.0.0-mac-arm64.zip",
-          "downloads": 8
+          "downloads": 9
         },
         {
           "name": "BPM-Escrime-3.0.0-mac-x64.dmg",
-          "downloads": 18
+          "downloads": 19
         },
         {
           "name": "BPM-Escrime-3.0.0-mac-x64.zip",
-          "downloads": 8
+          "downloads": 9
         },
         {
           "name": "BPM-Escrime-3.0.0-win-x64-portable.exe",
-          "downloads": 29
+          "downloads": 34
         },
         {
           "name": "BPM-Escrime-3.0.0-win-x64-setup.exe",
-          "downloads": 40
+          "downloads": 43
         }
       ]
     },
