@@ -5202,14 +5202,17 @@
     "audit_lease_required": "lease required",
     "audit_changed": "change",
     "accounts_scope": "Account scope",
-    "accounts_scope_arena": "Referee's arena number (required)",
+    "accounts_scope_arena": "Referee arena numbers, comma-separated; empty: all",
     "accounts_scope_competitions": "Competitions (comma-separated IDs; empty: all)",
     "roles_edit": "Edit role permissions",
     "roles_save": "Save role",
     "roles_updated": "Role updated",
     "matrix_title": "System role matrix",
     "matrix_hint": "Permissions held by each system role, by group (read-only).",
-    "matrix_group": "Group"
+    "matrix_group": "Group",
+    "accounts_scope_type": "Scope type",
+    "accounts_scope_type_competition": "Competitions",
+    "accounts_scope_type_arena": "Arenas"
   },
   "a11y": {
     "pool_size_min": "Minimum pool size",

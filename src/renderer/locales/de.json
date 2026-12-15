@@ -5202,14 +5202,17 @@
     "audit_lease_required": "Lease erforderlich",
     "audit_changed": "Änderung",
     "accounts_scope": "Geltungsbereich des Kontos",
-    "accounts_scope_arena": "Bahnnummer des Kampfrichters (erforderlich)",
+    "accounts_scope_arena": "Bahnnummern, durch Kommas getrennt; leer: alle",
     "accounts_scope_competitions": "Wettbewerbe (IDs durch Kommas getrennt; leer: alle)",
     "roles_edit": "Berechtigungen der Rolle bearbeiten",
     "roles_save": "Rolle speichern",
     "roles_updated": "Rolle geändert",
     "matrix_title": "Matrix der Systemrollen",
     "matrix_hint": "Berechtigungen jeder Systemrolle nach Gruppe (nur Lesezugriff).",
-    "matrix_group": "Gruppe"
+    "matrix_group": "Gruppe",
+    "accounts_scope_type": "Art des Geltungsbereichs",
+    "accounts_scope_type_competition": "Wettbewerbe",
+    "accounts_scope_type_arena": "Bahnen"
   },
   "a11y": {
     "pool_size_min": "Minimale Poulegröße",

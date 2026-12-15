@@ -5202,14 +5202,17 @@
     "audit_lease_required": "требуется аренда",
     "audit_changed": "изменение",
     "accounts_scope": "Область действия учётной записи",
-    "accounts_scope_arena": "Номер дорожки судьи (обязательно)",
+    "accounts_scope_arena": "Номера дорожек, через запятую; пусто: все",
     "accounts_scope_competitions": "Соревнования (идентификаторы через запятую; пусто: все)",
     "roles_edit": "Изменить права роли",
     "roles_save": "Сохранить роль",
     "roles_updated": "Роль изменена",
     "matrix_title": "Матрица системных ролей",
     "matrix_hint": "Права каждой системной роли по группам (только чтение).",
-    "matrix_group": "Группа"
+    "matrix_group": "Группа",
+    "accounts_scope_type": "Тип области действия",
+    "accounts_scope_type_competition": "Соревнования",
+    "accounts_scope_type_arena": "Дорожки"
   },
   "a11y": {
     "pool_size_min": "Минимальный размер пула",

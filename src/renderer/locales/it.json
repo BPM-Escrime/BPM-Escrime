@@ -5202,14 +5202,17 @@
     "audit_lease_required": "lease richiesto",
     "audit_changed": "modifica",
     "accounts_scope": "Ambito dell'account",
-    "accounts_scope_arena": "Numero della pedana dell'arbitro (obbligatorio)",
+    "accounts_scope_arena": "Numeri di pedana, separati da virgole; vuoto: tutte",
     "accounts_scope_competitions": "Gare (identificativi separati da virgole; vuoto: tutte)",
     "roles_edit": "Modifica permessi del ruolo",
     "roles_save": "Salva ruolo",
     "roles_updated": "Ruolo modificato",
     "matrix_title": "Matrice dei ruoli di sistema",
     "matrix_hint": "Permessi di ogni ruolo di sistema, per gruppo (sola lettura).",
-    "matrix_group": "Gruppo"
+    "matrix_group": "Gruppo",
+    "accounts_scope_type": "Tipo di ambito",
+    "accounts_scope_type_competition": "Gare",
+    "accounts_scope_type_arena": "Pedane"
   },
   "a11y": {
     "pool_size_min": "Dimensione minima del girone",

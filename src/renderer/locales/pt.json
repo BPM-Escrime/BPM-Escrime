@@ -5202,14 +5202,17 @@
     "audit_lease_required": "concessão necessária",
     "audit_changed": "alteração",
     "accounts_scope": "Âmbito da conta",
-    "accounts_scope_arena": "Número da pista do árbitro (obrigatório)",
+    "accounts_scope_arena": "Números de pista, separados por vírgulas; vazio: todas",
     "accounts_scope_competitions": "Competições (identificadores separados por vírgulas; vazio: todas)",
     "roles_edit": "Editar permissões da função",
     "roles_save": "Guardar função",
     "roles_updated": "Função alterada",
     "matrix_title": "Matriz das funções do sistema",
     "matrix_hint": "Permissões de cada função do sistema, por grupo (só leitura).",
-    "matrix_group": "Grupo"
+    "matrix_group": "Grupo",
+    "accounts_scope_type": "Tipo de âmbito",
+    "accounts_scope_type_competition": "Competições",
+    "accounts_scope_type_arena": "Pistas"
   },
   "a11y": {
     "pool_size_min": "Tamanho mínimo da poule",

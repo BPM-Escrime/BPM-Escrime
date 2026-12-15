@@ -147,6 +147,7 @@ describe('rôles personnalisés (ADR-0054 § 2)', () => {
     await waitFor(() =>
       expect(showToast).toHaveBeenCalledWith(expect.stringContaining('exige une arène'), 'error')
     );
+    fireEvent.change(screen.getByLabelText('Type de portée'), { target: { value: 'arena' } });
     fireEvent.change(screen.getByLabelText('Portée du compte'), { target: { value: '2' } });
     fireEvent.click(screen.getByText('Créer le compte'));
     await waitFor(() =>
@@ -201,6 +202,7 @@ describe('éditeur de rôle, portée, matrice (ADR-0054 lot 5)', () => {
     };
     fillAccount('Arb');
     fireEvent.change(screen.getByLabelText('Rôle'), { target: { value: 'referee' } });
+    fireEvent.change(screen.getByLabelText('Type de portée'), { target: { value: 'arena' } });
     fireEvent.change(screen.getByLabelText('Portée du compte'), { target: { value: '3' } });
     fireEvent.click(screen.getByText('Créer le compte'));
     await waitFor(() =>
@@ -210,6 +212,9 @@ describe('éditeur de rôle, portée, matrice (ADR-0054 lot 5)', () => {
     );
     fillAccount('Dt');
     fireEvent.change(screen.getByLabelText('Rôle'), { target: { value: 'competitionDirector' } });
+    fireEvent.change(screen.getByLabelText('Type de portée'), {
+      target: { value: 'competition' },
+    });
     fireEvent.change(screen.getByLabelText('Portée du compte'), { target: { value: 'c1, c2' } });
     fireEvent.click(screen.getByText('Créer le compte'));
     await waitFor(() =>

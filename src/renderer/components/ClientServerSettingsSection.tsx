@@ -165,6 +165,7 @@ export const StationAccountsSettings: React.FC = () => {
   const [customRoles, setCustomRoles] = useState<{ id: string; name: string }[]>([]);
   const [roleChoice, setRoleChoice] = useState<string>('assistant');
   const [scopeText, setScopeText] = useState('');
+  const [scopeType, setScopeType] = useState<'competition' | 'arena'>('competition');
 
   const reload = useCallback(async () => {
     try {
@@ -199,8 +200,9 @@ export const StationAccountsSettings: React.FC = () => {
         .split(',')
         .map(v => v.trim())
         .filter(Boolean);
-      // Arbitre : sa piste (portée `arena`) ; autres rôles : épreuves désignées, vide = tout le poste
-      const arena = roleChoice === 'referee';
+      // Portée choisie par l'utilisateur, indépendante du rôle (le moteur impose l'arène à un arbitre) ;
+      // vide = tout le poste
+      const arena = scopeType === 'arena';
       await client.call('createStationAccount', {
         login,
         password,
@@ -359,10 +361,19 @@ export const StationAccountsSettings: React.FC = () => {
             </option>
           ))}
         </select>
+        <select
+          className="form-input"
+          aria-label={t('clientServer.accounts_scope_type')}
+          value={scopeType}
+          onChange={e => setScopeType(e.target.value as 'competition' | 'arena')}
+        >
+          <option value="competition">{t('clientServer.accounts_scope_type_competition')}</option>
+          <option value="arena">{t('clientServer.accounts_scope_type_arena')}</option>
+        </select>
         <input
           className="form-input"
           placeholder={t(
-            roleChoice === 'referee'
+            scopeType === 'arena'
               ? 'clientServer.accounts_scope_arena'
               : 'clientServer.accounts_scope_competitions'
           )}

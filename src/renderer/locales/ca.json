@@ -5202,14 +5202,17 @@
     "audit_lease_required": "concessió requerida",
     "audit_changed": "canvi",
     "accounts_scope": "Abast del compte",
-    "accounts_scope_arena": "Número de la pista de l'àrbitre (obligatori)",
+    "accounts_scope_arena": "Números de pista, separats per comes; buit: totes",
     "accounts_scope_competitions": "Competicions (identificadors separats per comes; buit: totes)",
     "roles_edit": "Modifica els permisos del rol",
     "roles_save": "Desa el rol",
     "roles_updated": "Rol modificat",
     "matrix_title": "Matriu dels rols del sistema",
     "matrix_hint": "Permisos de cada rol del sistema, per grup (només lectura).",
-    "matrix_group": "Grup"
+    "matrix_group": "Grup",
+    "accounts_scope_type": "Tipus d'abast",
+    "accounts_scope_type_competition": "Competicions",
+    "accounts_scope_type_arena": "Pistes"
   },
   "a11y": {
     "pool_size_min": "Mida mínima de poule",

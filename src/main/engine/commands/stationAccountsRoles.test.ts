@@ -51,6 +51,22 @@ describe('rôles personnalisés (ADR-0054 § 2)', () => {
     expect(accounts.roles()).toEqual([]);
   });
 
+  it('listRoles : les 7 rôles système et leurs permissions, en lecture (matrice de l’écran)', () => {
+    const { systemRoles } = h.listRoles(local, {}) as any;
+    expect(systemRoles.map((r: any) => r.id)).toEqual([
+      'admin',
+      'dayDirector',
+      'competitionDirector',
+      'assistant',
+      'checkIn',
+      'referee',
+      'public',
+    ]);
+    expect(systemRoles.find((r: any) => r.id === 'assistant').permissions).toContain(
+      'checkin:write'
+    );
+  });
+
   it('une écriture de compte conserve les rôles du fichier', () => {
     h.createRole(local, { name: 'Pointeur', permissions: ['checkin:write'] });
     create('Aa');
