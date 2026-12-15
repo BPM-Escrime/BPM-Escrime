@@ -594,6 +594,20 @@ export function createStationAccounts(
       }
       assertAdminScope(roleIds, scopes);
       if (
+        !options.serverMode &&
+        hasSystemRole(account, 'admin') &&
+        (patch.roleIds !== undefined ||
+          patch.scopes !== undefined ||
+          patch.competitionIds !== undefined)
+      ) {
+        // Masqué hors --server : lui retirer le rôle l'exposerait au réseau avec son mot de passe
+        // initial (ADR-0060)
+        throw new CommandError(
+          'permission_denied',
+          'Le compte admin du mode --server ne se modifie qu’en --server'
+        );
+      }
+      if (
         patch.roleIds !== undefined ||
         patch.scopes !== undefined ||
         patch.competitionIds !== undefined

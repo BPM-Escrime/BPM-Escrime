@@ -94,7 +94,7 @@ beforeEach(() => {
             login: 'Zoe',
             role: 'assistant',
             competitionIds: ['c1'],
-            roleIds: ['assistant'],
+            roleIds: ['assistant', 'r9'],
             scopes: [{ type: 'competition', id: 'c1' }],
           },
         ],
@@ -279,7 +279,7 @@ describe('journal de sécurité (ADR-0054 § 8)', () => {
 });
 
 describe('modification du rôle d’un compte existant', () => {
-  it('rôle et portée remplacés par le contrat ; refus du moteur affiché', async () => {
+  it('rôle et portée remplacés par le contrat ; les autres rôles du compte sont gardés', async () => {
     render(<StationAccountsSettings />);
     await screen.findByText('Zoe');
     fireEvent.click(screen.getByLabelText('Modifier le rôle et la portée'));
@@ -288,7 +288,7 @@ describe('modification du rôle d’un compte existant', () => {
     await waitFor(() =>
       expect(updateAccount).toHaveBeenCalledWith({
         accountId: 'a7',
-        roleIds: ['checkIn'],
+        roleIds: ['checkIn', 'r9'],
         scopes: [{ type: 'competition', id: 'c1' }],
       })
     );
@@ -299,7 +299,7 @@ describe('modification du rôle d’un compte existant', () => {
     await waitFor(() =>
       expect(updateAccount).toHaveBeenLastCalledWith({
         accountId: 'a7',
-        roleIds: ['assistant'],
+        roleIds: ['assistant', 'r9'],
         scopes: [{ type: 'arena', id: '3' }],
       })
     );

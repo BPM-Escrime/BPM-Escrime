@@ -57,7 +57,7 @@ La décision principale de l'ADR-0029 tient : la règle est pure, dans `src/shar
 - `StationAccount.competitionIds` et `StationAccount.arena` sont remplacés par une liste de **portées** : `{ type, id }` avec `type` ∈ `station`, `competition`, `phase`, `pool`, `tableau_round`, `piste`, `arena`, `match`. La liste vide désigne `station`, comme aujourd'hui.
 - Une portée large couvre les plus étroites : `station` ⊃ `competition` ⊃ `phase` ⊃ `pool` / `tableau_round` ; `piste` et `arena` ne sont couvertes que par `station` ou par elles-mêmes.
 - Chaque permission n'est accordée que sur les types de portée déclarés dans le catalogue. Une permission accordée sur une portée qu'elle n'accepte pas est refusée à l'écriture de la configuration.
-- Le bail (`holdsLease`) reste une condition **en plus** de la portée, pour les permissions d'orchestration (`pools:*`, `tableau:*`, `competition:create`, `referees:write`, `fencers:create`…). Il n'est pas remplacé par une portée.
+- Le bail (`holdsLease`) reste une condition **en plus** de la portée, pour les permissions d'orchestration (`pools:*`, `tableau:*`, `competition:create`, `referees:write`…) _(Amendé le 2026-12-15 par l'[ADR-0029](0029-multi-poste-roles-bail.md) : `fencers:*` sort des permissions d'orchestration, l'inscription des tireurs est une saisie sans bail)_. Il n'est pas remplacé par une portée.
 
 ### 4. Attributions directes
 

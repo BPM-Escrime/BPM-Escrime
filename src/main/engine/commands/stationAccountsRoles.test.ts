@@ -507,11 +507,14 @@ describe('compte admin du mode --server sur un poste de bureau (ADR-0060)', () =
     const admin = (h.listStationAccounts(local, {}) as any).accounts.find(
       (a: any) => a.login === 'admin'
     );
-    const changed = h.updateStationAccount(local, {
-      accountId: admin.id,
-      roleIds: ['dayDirector'],
-      scopes: [],
-    }) as any;
-    expect(changed.roleIds).toEqual(['dayDirector']);
+    // Hors --server, lui retirer le rôle l'exposerait au réseau avec son mot de passe initial
+    expect(() =>
+      h.updateStationAccount(local, { accountId: admin.id, roleIds: ['dayDirector'], scopes: [] })
+    ).toThrow(/ne se modifie qu/);
+    expect(accounts.hasAccounts()).toBe(true); // boss seul : l'admin n'allume pas le multi-poste
+    expect(accounts.list().map(a => a.login)).toEqual(['boss']);
+    // Mot de passe et suppression restent possibles depuis le poste local
+    h.updateStationAccount(local, { accountId: admin.id, password: 'nouveau-mot-de-passe-9' });
+    expect(h.deleteStationAccount(local, { accountId: admin.id })).toEqual({ deleted: true });
   });
 });

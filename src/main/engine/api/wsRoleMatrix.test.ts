@@ -44,6 +44,12 @@ const CASES: [string, unknown, Outcome[]][] = [
     { competitionId: 'c1' },
     ['lease_required', 'lease_required', 'lease_required', 'denied', 'denied', 'denied', 'denied'],
   ],
+  // Inscription des tireurs : une saisie, sans bail (ADR-0029 amendée le 2026-12-15)
+  [
+    'registerFencers',
+    { competitionId: 'c1' },
+    ['ok', 'ok', 'ok', 'denied', 'denied', 'denied', 'denied'],
+  ],
   ['createCompetition', {}, ['ok', 'ok', 'denied', 'denied', 'denied', 'denied', 'denied']],
 ];
 
@@ -60,7 +66,9 @@ describe('bail : permissions d’orchestration (ADR-0054 § 3)', () => {
     ['ranking:adjust', true],
     ['competition:rename', true],
     ['formula:edit', true],
-    ['fencers:create', true],
+    ['fencers:create', false],
+    ['fencers:update', false],
+    ['fencers:withdraw', false],
     ['referees:assign', true],
     ['score:write_pool', false],
     ['checkin:write', false],

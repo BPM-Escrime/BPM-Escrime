@@ -313,7 +313,8 @@ export const StationAccountsSettings: React.FC = () => {
       const chosen = ids.map(id => ({ type: editScopeType, id }));
       await client.call('updateStationAccount', {
         accountId: a.id,
-        roleIds: [editRole],
+        // Le rôle choisi remplace le premier ; les autres rôles du compte sont gardés
+        roleIds: [editRole, ...(a.roleIds ?? [a.role]).slice(1).filter(id => id !== editRole)],
         scopes: [...kept, ...chosen],
       });
       setRoleEditing(null);
