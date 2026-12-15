@@ -261,3 +261,64 @@ describe('journal de sécurité (ADR-0054 § 8)', () => {
     );
   });
 });
+
+describe('anti-escalade : mises à jour et rôles partagés (ADR-0054 § 2)', () => {
+  let manager: string;
+  const c1 = [{ type: 'competition', id: 'c1' }];
+  const denied = expect.objectContaining({ code: 'scope_denied' });
+  beforeEach(() => {
+    manager = (create('Mgr', { role: 'competitionDirector', scopes: c1 }) as any).id;
+    h.grantStationAccount(local, {
+      accountId: manager,
+      permission: 'station:manage_accounts',
+      scope: { type: 'station' },
+    } as never);
+  });
+
+  it('les portées hors épreuve d’un compte restent contrôlées quand on change ses épreuves', () => {
+    // compte déjà porteur d'une portée match, hors de celle du gestionnaire
+    const target = (
+      create('Cc', {
+        role: 'assistant',
+        scopes: [
+          { type: 'competition', id: 'c1' },
+          { type: 'match', id: 'm1' },
+        ],
+      }) as any
+    ).id;
+    expect(() =>
+      h.updateStationAccount(as(manager), { accountId: target, roleIds: ['dayDirector'] } as never)
+    ).toThrow(denied);
+  });
+
+  it('modifier un rôle ne l’étend pas à des comptes plus larges que le gestionnaire', () => {
+    const role = h.createRole(local, { name: 'Pointeur', permissions: ['checkin:write'] }) as any;
+    create('Large', { roleIds: [role.id], scopes: [] });
+    expect(() =>
+      h.updateRole(as(manager), { roleId: role.id, permissions: ['checkin:write', 'pools:draw'] })
+    ).toThrow(denied);
+  });
+
+  it('les rôles système ne se modifient ni ne se suppriment', () => {
+    expect(() => h.updateRole(local, { roleId: 'assistant', name: 'Autre' } as never)).toThrow(
+      expect.objectContaining({ code: 'role_not_found' })
+    );
+    expect(() => h.deleteRole(local, { roleId: 'admin' })).toThrow(
+      expect.objectContaining({ code: 'role_not_found' })
+    );
+  });
+
+  it('refus de l’anti-escalade consignés au journal de sécurité, sans nom', () => {
+    expect(() =>
+      h.createRole(as(manager), { name: 'Trop', permissions: ['competition:create'] })
+    ).toThrow(denied);
+    const { entries } = h.listStationAudit(local, {}) as any;
+    expect(entries[0]).toMatchObject({
+      account: manager,
+      command: 'createRole',
+      permission: 'station:manage_accounts',
+      decision: 'scope_denied',
+    });
+    expect(JSON.stringify(entries)).not.toContain('Trop');
+  });
+});

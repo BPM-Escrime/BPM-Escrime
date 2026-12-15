@@ -118,11 +118,16 @@ const updateStationAccount: Handler<'updateStationAccount'> = (ctx, { accountId,
   const current = accounts.get(accountId);
   if (current && (patch.roleIds || patch.scopes || patch.competitionIds)) {
     const roleIds = patch.roleIds ?? current.roleIds ?? [current.role];
-    const scopes =
+    // Mêmes portées que celles que l'écriture produira : seules celles d'épreuve sont remplacées
+    const kept = current.scopes ?? [];
+    const scopes: readonly Scope[] =
       patch.scopes ??
       (patch.competitionIds
-        ? patch.competitionIds.map(id => ({ type: 'competition' as const, id }))
-        : (current.scopes ?? []));
+        ? [
+            ...kept.filter(s => s.type !== 'competition'),
+            ...patch.competitionIds.map(id => ({ type: 'competition' as const, id })),
+          ]
+        : kept);
     assertAssignable(ctx, manager, roleIds, scopes);
   }
   return audited(
@@ -157,6 +162,15 @@ const updateRole: Handler<'updateRole'> = (ctx, { roleId, ...patch }) => {
   if (manager && role && !canDefineRole(manager, role.permissions)) throw escalation();
   const clean = patch.permissions ? cleanPermissions(patch.permissions) : [];
   if (clean && manager && !canDefineRole(manager, clean)) throw escalation();
+  // Les comptes qui portent déjà le rôle reçoivent les nouvelles permissions sur leurs portées
+  if (manager && patch.permissions && clean) {
+    for (const a of accountsOf(ctx).list()) {
+      if (!(a.roleIds ?? []).includes(roleId)) continue;
+      const others = (a.roleIds ?? []).filter(id => id !== roleId);
+      const permissions = [...rolePermissions(others, accountsOf(ctx).roles()), ...clean];
+      if (!canAssign(manager, permissions, a.scopes ?? [])) throw escalation();
+    }
+  }
   return audited(ctx, 'updateRole', `role:${roleId}`, accountsOf(ctx).updateRole(roleId, patch));
 };
 
@@ -213,19 +227,48 @@ function direct(
   };
 }
 
+/** Refus d'accès levés ici (anti-escalade, appelant inconnu) : une ligne au journal (ADR-0054 § 8) */
+function refusalsAudited<A extends unknown[], R>(
+  command: string,
+  fn: (ctx: CommandContext, ...args: A) => R
+): (ctx: CommandContext, ...args: A) => R {
+  return (ctx, ...args) => {
+    try {
+      return fn(ctx, ...args);
+    } catch (e) {
+      if (
+        e instanceof CommandError &&
+        (e.code === 'permission_denied' || e.code === 'scope_denied')
+      ) {
+        const [account = 'anonymous', session = 'local'] = (ctx.actor?.author ?? '').split('@');
+        ctx.station?.audit?.record({
+          at: new Date().toISOString(),
+          account: account || 'anonymous',
+          session: session || 'local',
+          command,
+          permission: 'station:manage_accounts',
+          scope: 'station',
+          decision: e.code,
+        });
+      }
+      throw e;
+    }
+  };
+}
+
 export const stationAccountHandlers = {
   getStationServerStatus,
   updateStationServerSettings,
   listStationAccounts,
-  createStationAccount,
-  updateStationAccount,
-  deleteStationAccount,
+  createStationAccount: refusalsAudited('createStationAccount', createStationAccount),
+  updateStationAccount: refusalsAudited('updateStationAccount', updateStationAccount),
+  deleteStationAccount: refusalsAudited('deleteStationAccount', deleteStationAccount),
   listRoles,
-  createRole,
-  updateRole,
-  deleteRole,
+  createRole: refusalsAudited('createRole', createRole),
+  updateRole: refusalsAudited('updateRole', updateRole),
+  deleteRole: refusalsAudited('deleteRole', deleteRole),
   listPermissions,
   listStationAudit,
-  grantStationAccount: direct('grant'),
-  revokeStationAccount: direct('revoke'),
+  grantStationAccount: refusalsAudited('grantStationAccount', direct('grant')),
+  revokeStationAccount: refusalsAudited('revokeStationAccount', direct('revoke')),
 };

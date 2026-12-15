@@ -55,6 +55,17 @@ describe('journal de sécurité du poste', () => {
     expect(a.list(1000).length).toBeGreaterThan(2);
   });
 
+  it('à la rotation : lignes de plus de 12 mois supprimées de l’ancien fichier', () => {
+    const a = audit(300);
+    a.record(entry(1));
+    // le temps passe : la première ligne a plus de 12 mois quand la rotation survient
+    clock = Date.parse('2027-12-16T10:00:00Z');
+    for (let i = 2; i < 8; i++) a.record(entry(i, '2027-12-16T09:00:00.000Z'));
+    const all = a.list(1000).map(e => e.account);
+    expect(all).not.toContain('a1');
+    expect(all).toContain('a7');
+  });
+
   it('au démarrage : lignes de plus de 12 mois supprimées', () => {
     fs.writeFileSync(
       path.join(dir, 'station-audit.log'),
