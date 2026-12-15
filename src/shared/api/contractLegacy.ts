@@ -148,6 +148,7 @@ export const LEGACY_RIGHTS: Readonly<Record<string, LegacyRight>> = {
   getRemoteServerInfo: 'remote:admin',
   getRemoteSession: 'remote:admin',
   getResolvedSetting: 'station:admin',
+  getResultsXml: 'competition:read',
   getSeasonRanking: 'competition:read',
   getServerCertificate: 'station:admin',
   getSpreadsheetFile: 'club:read',

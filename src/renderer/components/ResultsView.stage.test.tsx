@@ -8,27 +8,21 @@ import '@testing-library/jest-dom';
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { Competition, Fencer, Pool, PoolRanking } from '../../shared/types';
+import type { Competition, Fencer, PoolRanking } from '../../shared/types';
 import { FencerStatus } from '../../shared/types';
 import type { TableauMatch } from '../../shared/domain/tableau/tableauTypes';
 import { rankAfterStages, type TableauStageRecord } from '../../shared/domain/tableau/tableauStage';
 
-const { xml, rankingPdf, fullPdf } = vi.hoisted(() => ({
-  xml: vi.fn((..._args: unknown[]) => '<xml/>'),
+const { query, rankingPdf, fullPdf } = vi.hoisted(() => ({
+  query: vi.fn(async (..._args: unknown[]) => ({ content: '<xml/>' })),
   rankingPdf: vi.fn(async (..._args: unknown[]) => undefined),
   fullPdf: vi.fn(async (..._args: unknown[]) => undefined),
 }));
 vi.mock('../hooks/useTranslation', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
-vi.mock('../api/BpmClientContext', () => ({ useBpmClient: () => ({ call: vi.fn() }) }));
+vi.mock('../api/BpmClientContext', () => ({ useBpmClient: () => ({ call: vi.fn(), query }) }));
 vi.mock('./Toast', () => ({ useToast: () => ({ showToast: vi.fn() }) }));
 vi.mock('../../features/pdfTemplates/hooks/usePdfTemplateStore', () => ({
   usePdfTemplateStore: (sel: (s: unknown) => unknown) => sel({ templates: {} }),
-}));
-vi.mock('../../shared/utils/multiFormatExport', async importOriginal => ({
-  exportResultsXMLFFE: xml,
-  withTableauMaxScore: (
-    await importOriginal<typeof import('../../shared/utils/multiFormatExport')>()
-  ).withTableauMaxScore,
 }));
 vi.mock('../../shared/utils/pdfExport', () => ({
   exportResultsToPDF: rankingPdf,
@@ -121,100 +115,17 @@ describe('Résultats après un tableau arrêté (ADR-0037)', () => {
     expect(lines[2]).toContain('Tableau de 4');
   });
 
-  it('XML FFE : classement final et tableau clos', () => {
+  it('XML FFE et FIE : fichier du moteur (getResultsXml, docs/adr/0076 décision 5)', async () => {
     Object.assign(URL, { createObjectURL: () => 'blob:x' });
-    view();
+    view({ competition: { id: 'c', title: 'Arrêt' } as Competition });
     exportMenu('results.export_xml_ffe');
-    const [, ranking, finals, , matches] = xml.mock.calls[0] as [
-      unknown,
-      PoolRanking[],
-      Array<{ fencer: Fencer; eliminatedAt: string }>,
-      unknown,
-      TableauMatch[],
-    ];
-    expect(ranking).toBe(staged.ranking);
-    expect(finals.map(r => [r.fencer.id, r.eliminatedAt])).toEqual([
-      ['B', 'Poules'],
-      ['A', 'Poules'],
-      ['C', 'Tableau de 4'],
-      ['D', 'Tableau de 4'],
-    ]);
-    expect(matches).toBe(stage.matches);
-  });
-
-  it('XML : tour courant en poules, tours clos et entrants du tableau arrêté en options (#1957)', () => {
-    Object.assign(URL, { createObjectURL: () => 'blob:x' });
-    const round1 = [{ id: 'p1', fencers: [A, B, C, D] }] as unknown as Pool[];
-    const round2 = [{ id: 'p2', fencers: [A, B] }] as unknown as Pool[];
-    view({
-      pools: [...round1, ...round2],
-      poolRounds: [round1, round2],
-      stageEntrantIds: [A.id, B.id, C.id, D.id],
-    });
-    exportMenu('results.export_xml_ffe');
-    const call = xml.mock.calls[0] as unknown[];
-    expect(call[3]).toBe(round2);
-    expect(call[8]).toEqual({
-      profile: 'ffe',
-      previousPoolRounds: [round1],
-      stageEntrantIds: [A.id, B.id, C.id, D.id],
-    });
-  });
-
-  it('XML : tableau de l’export à part (xmlTableauMatches), tableau des résultats inchangé (#1957)', () => {
-    Object.assign(URL, { createObjectURL: () => 'blob:x' });
-    const first = view({ xmlTableauMatches: [] });
-    exportMenu('results.export_xml_ffe');
-    expect((xml.mock.calls[0] as unknown[])[4]).toEqual([]);
-    first.unmount();
-    xml.mockClear();
-    view();
-    exportMenu('results.export_xml_ffe');
-    expect((xml.mock.calls[0] as unknown[])[4]).toEqual(stage.matches);
-  });
-
-  it('XML (FIE) : mêmes données, profil fie (docs/adr/0076)', () => {
-    Object.assign(URL, { createObjectURL: () => 'blob:x' });
-    view();
-    exportMenu('results.export_xml_ffe');
+    await waitFor(() =>
+      expect(query).toHaveBeenCalledWith('getResultsXml', { competitionId: 'c', profile: 'ffe' })
+    );
     exportMenu('results.export_xml_fie');
-    const ffe = xml.mock.calls[0] as unknown[];
-    const fie = xml.mock.calls[1] as unknown[];
-    expect(ffe[8]).toMatchObject({ profile: 'ffe' });
-    expect(fie[8]).toMatchObject({ profile: 'fie' });
-    expect(fie.slice(0, 8)).toEqual(ffe.slice(0, 8));
-    // Mêmes tours de poules dans les deux profils (#1957)
-    const { profile: _f, ...rounds } = fie[8] as Record<string, unknown>;
-    const { profile: _e, ...roundsFfe } = ffe[8] as Record<string, unknown>;
-    expect(rounds).toEqual(roundsFfe);
-  });
-
-  it('XML FFE : score cible du tableau (ScoreMax) sur le tableau principal et les tableaux de classement (#1957)', () => {
-    Object.assign(URL, { createObjectURL: () => 'blob:x' });
-    const bracket = {
-      id: 'c5',
-      name: 'Tableau 5-8',
-      firstPlace: 5,
-      matches: [match(C, D, C, [3, 4])],
-      size: 2,
-      isComplete: true,
-      sourceRound: 4,
-      parentBracketId: 'main',
-    };
-    view({ tableMaxScore: 10, consolationBrackets: [bracket] });
-    exportMenu('results.export_xml_ffe');
-    const call = xml.mock.calls[0] as unknown as [
-      unknown,
-      unknown,
-      unknown,
-      unknown,
-      TableauMatch[],
-      unknown,
-      unknown,
-      Array<{ id: string; matches: Array<TableauMatch & { maxScore?: number }> }>,
-    ];
-    expect(call[4].map((m: TableauMatch & { maxScore?: number }) => m.maxScore)).toEqual([10, 10]);
-    expect(call[7].map(b => [b.id, b.matches[0].maxScore])).toEqual([['c5', 10]]);
+    await waitFor(() =>
+      expect(query).toHaveBeenCalledWith('getResultsXml', { competitionId: 'c', profile: 'fie' })
+    );
   });
 
   it('PDF du classement et livret : classement final, tableau clos', async () => {

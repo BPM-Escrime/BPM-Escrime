@@ -942,6 +942,20 @@ d('numéros de série et entrée qui complète l’effectif (23.2, épée hommes
               expect(line, profile).toContain(`Statut="${statut}"`);
             }
           }
+          // Export XML de l'écran : construit par le moteur (getResultsXml, ADR-0076)
+          for (const profile of ['ffe', 'fie'] as const) {
+            const { content } = (await call('getResultsXml', { competitionId: id, profile })) as {
+              content: string;
+            };
+            const ranks = issued.map(fid => {
+              const name = db.getFencer(fid)!.lastName;
+              const line = content
+                .split('\n')
+                .find(l => /<Tireur\b/.test(l) && l.includes(`"${name}"`))!;
+              return Number(/Classement="(\d+)"/.exec(line)![1]);
+            });
+            expect(ranks, profile).toEqual([19, 20]);
+          }
           // CSV et HTML (source du PDF) du moteur : les issus de la qualificative après les
           // retraits des entrées directes
           for (const format of ['csv', 'html'] as const) {
