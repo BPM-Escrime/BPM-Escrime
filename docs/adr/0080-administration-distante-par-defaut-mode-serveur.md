@@ -29,13 +29,14 @@ Ce qui manque pour l'image Raspberry Pi n'est donc pas l'activation, déjà acqu
 3. **HTTPS obligatoire en `--server` hors boucle locale**. HTTP n'est servi que sur `127.0.0.1`, avec le lot de code (amendements ADR-0029 et ADR-0060, validés). Le certificat est propre à l'appareil (`certManager.ts`).
 4. **Limitation des tentatives de connexion** : après N échecs (valeur proposée : 5), verrouillage temporaire du compte ou de l'adresse (durée proposée : 15 min). Les limites de `remote/auth.ts` sont réutilisées, à vérifier au lot de code.
 5. **Droits inchangés** : les opérations `remote:admin` restent accessibles au seul rôle `admin` en `--server` (ADR-0060). Aucune permission ne devient accordable à un rôle personnalisé ou par attribution (ADR-0054). Le contrôle se fait par `decideAccess`.
-6. **Journal** : chaque démarrage `--server` écrit une ligne dans le journal de sécurité (ADR-0054) avec le réseau d'écoute retenu.
+6. **Journal** : chaque démarrage `--server` écrit une ligne dans le journal ordinaire de l'application (logger, `src/shared/services/logger.ts`), avec le réseau d'écoute retenu. Le journal de sécurité de ADR-0054 § 8 (refus et changements de comptes) n'est pas étendu : ADR-0054 reste inchangée.
 
 ## Conséquences
 
 - Amendements écrits dans cette PR, prenant effet avec le lot de code :
   - ADR-0060, Statut et § « `--server` » : `--server-http` ne sert HTTP que sur la boucle locale.
   - ADR-0029, Statut et § « Sécurité du lien » : HTTP reste permis hors `--server` ; en `--server`, seulement sur la boucle locale.
+  - Aucun amendement d'ADR-0054 : le démarrage `--server` va au logger, pas au journal de sécurité (point 6).
 - Aucune phrase d'ADR-0029 ou d'ADR-0060 sur « Désactivé par défaut » ou « Paramètres → Mode Client-Serveur » n'est modifiée : elle reste vraie hors `--server`.
 - Le défaut est une exposition sur le réseau de la salle dès le branchement. Le risque est borné par les points 2 à 4 ; la fenêtre entre le premier démarrage et le changement de mot de passe reste couverte par ADR-0075 (image Pi).
 - Les tests qui prouvent chaque point (écoute, refus hors réseau, refus HTTP hors boucle locale, verrou après N échecs, absence d'`remote:admin` pour un rôle non `admin`) sont écrits avec le lot de code, avant le push de ce lot.
