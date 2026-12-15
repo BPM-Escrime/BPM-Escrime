@@ -70,6 +70,7 @@ import { Button } from './common/Button';
 import { Icon } from './common/Icon';
 import { stationAvailable, useStationApi } from '../api/stationApi';
 import { useCompetitionProgress } from '../hooks/useCompetitionProgress';
+import { CompetitionDtCallBadge } from './CompetitionDtCallBadge';
 import { CompetitionProgressLine } from './CompetitionProgressLine';
 
 /** Couleur de l'arme sur la carte (#2699) : classe CSS, pas de style en ligne */
@@ -451,6 +452,7 @@ const CompetitionListComponent: React.FC<CompetitionListProps> = ({
           )}
         </div>
 
+        <CompetitionDtCallBadge competitionId={competition.id} />
         <CompetitionProgressLine progress={progressById.get(competition.id) ?? null} />
 
         <div className="comp-card-footer">

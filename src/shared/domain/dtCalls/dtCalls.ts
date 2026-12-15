@@ -64,3 +64,15 @@ export function dtCallsOf(calls: readonly DtCall[], competitionId: string): DtCa
     .filter(c => c.competitionId === competitionId)
     .sort((a, b) => a.timestamp - b.timestamp);
 }
+
+/**
+ * Numéros des pistes qui appellent le DT dans une épreuve, croissants et sans doublon ; un appel
+ * sans numéro de piste n'en ajoute pas (badge « Appel DT » de la carte, docs/adr/0062 §4)
+ */
+export function dtCallStrips(calls: readonly DtCall[], competitionId: string): number[] {
+  const strips = new Set<number>();
+  for (const c of calls) {
+    if (c.competitionId === competitionId && c.arenaNumber != null) strips.add(c.arenaNumber);
+  }
+  return [...strips].sort((a, b) => a - b);
+}

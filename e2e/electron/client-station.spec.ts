@@ -70,7 +70,7 @@ test('poste client : connexion au poste serveur, bandeau, saisie d’une poule',
   await server.getByLabel('Identifiant').fill(LOGIN);
   await server.getByLabel('Mot de passe · 8 car. min.').fill(PASSWORD);
   await server.getByRole('button', { name: 'Créer le compte' }).click();
-  await expect(server.getByText('Toutes les épreuves', { exact: true })).toBeVisible();
+  await expect(server.getByText(/Assistant · Toutes les épreuves/)).toBeVisible();
   // Réglages appliqués aussitôt : fermer les paramètres ne les annule pas
   await server.getByRole('button', { name: 'Annuler', exact: true }).click();
   await expect(server.locator('.modal-overlay')).toHaveCount(0);

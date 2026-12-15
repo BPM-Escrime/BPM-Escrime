@@ -454,6 +454,12 @@ export function createStationAccounts(
       }
     }
   };
+  /** Un arbitre est limité à son arène : portée `arena` obligatoire (ADR-0029, tableau « Rôles ») */
+  const assertRefereeArena = (roleIds: readonly string[], scopes: readonly Scope[]) => {
+    if (roleIds.includes('referee') && !scopes.some(s => s.type === 'arena')) {
+      throw new CommandError('invalid_input', 'Le rôle arbitre exige une arène (portée « arena »)');
+    }
+  };
   const assertScopes = (scopes: readonly unknown[]) => {
     if (!scopes.every(isScope)) throw new CommandError('invalid_input', 'Portée invalide');
   };
@@ -530,6 +536,7 @@ export function createStationAccounts(
       const scopes: Scope[] =
         input.scopes ?? competitionIds.map((cid): Scope => ({ type: 'competition', id: cid }));
       assertAdminScope(roleIds, scopes);
+      assertRefereeArena(roleIds, scopes);
       assertScopesUseful(roleIds, scopes);
       const account: StoredAccount = {
         id: randomUUID(),
@@ -586,6 +593,7 @@ export function createStationAccounts(
         patch.scopes !== undefined ||
         patch.competitionIds !== undefined
       ) {
+        assertRefereeArena(roleIds, scopes);
         assertScopesUseful(roleIds, scopes);
       }
       if (

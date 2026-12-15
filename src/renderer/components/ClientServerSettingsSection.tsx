@@ -12,7 +12,8 @@ import { KeyRound, Trash2 } from 'lucide-react';
 import { useTranslation } from '../hooks/useTranslation';
 import { useBpmClient } from '../api/BpmClientContext';
 import { toError } from '../../shared/services/logger';
-import type { StationAccountView } from '../../shared/domain/stations/accounts';
+import { CREATABLE_ROLES, type StationAccountView } from '../../shared/domain/stations/accounts';
+import type { StationRole } from '../../shared/domain/stations/roles';
 import type { StationServerStatus } from '../../shared/types/stationServer';
 import { useToast } from './Toast';
 import { Button } from './common/Button';
@@ -30,6 +31,17 @@ const START_ERROR_KEYS = {
   tls_cert_failed: 'apiError.tls_cert_failed',
   internal: 'apiError.internal',
 } as const;
+
+/** Libellés des rôles système (clés statiques, ADR-0029 « Rôles ») */
+const ROLE_KEYS: Record<StationRole, string> = {
+  admin: 'clientServer.role_admin',
+  dayDirector: 'clientServer.role_dayDirector',
+  competitionDirector: 'clientServer.role_competitionDirector',
+  assistant: 'clientServer.role_assistant',
+  checkIn: 'clientServer.role_checkIn',
+  referee: 'clientServer.role_referee',
+  public: 'clientServer.role_public',
+};
 
 /** Mode serveur : activation, port, HTTPS, adresse (empreinte en infobulle) */
 export const StationServerSettings: React.FC = () => {
@@ -150,6 +162,10 @@ export const StationAccountsSettings: React.FC = () => {
   const [password, setPassword] = useState('');
   const [editing, setEditing] = useState<string | null>(null);
   const [newPassword, setNewPassword] = useState('');
+  const [customRoles, setCustomRoles] = useState<{ id: string; name: string }[]>([]);
+  const [roleChoice, setRoleChoice] = useState<string>('assistant');
+  const [scopeText, setScopeText] = useState('');
+  const [scopeType, setScopeType] = useState<'competition' | 'arena'>('competition');
 
   const reload = useCallback(async () => {
     try {
@@ -161,7 +177,11 @@ export const StationAccountsSettings: React.FC = () => {
 
   useEffect(() => {
     void reload();
-  }, [reload]);
+    client
+      .query('listRoles', {})
+      .then(r => setCustomRoles(r.roles))
+      .catch(() => setCustomRoles([]));
+  }, [client, reload]);
 
   // Refus connus traduits (clés `apiError.<code>`, ADR-0009) ; sinon le message du moteur
   const fail = (err: unknown) => {
@@ -175,12 +195,25 @@ export const StationAccountsSettings: React.FC = () => {
 
   const create = async () => {
     try {
+      const system = (CREATABLE_ROLES as readonly string[]).includes(roleChoice);
+      const ids = scopeText
+        .split(',')
+        .map(v => v.trim())
+        .filter(Boolean);
+      // Portée choisie par l'utilisateur, indépendante du rôle (le moteur impose l'arène à un arbitre) ;
+      // vide = tout le poste
+      const arena = scopeType === 'arena';
       await client.call('createStationAccount', {
         login,
         password,
-        role: 'assistant',
-        competitionIds: [],
+        role: system ? (roleChoice as StationRole) : 'assistant',
+        competitionIds: arena ? [] : ids,
+        ...(arena && ids.length > 0
+          ? { scopes: ids.map(id => ({ type: 'arena' as const, id })) }
+          : {}),
+        ...(system ? {} : { roleIds: [roleChoice] }),
       });
+      setScopeText('');
       setLogin('');
       setPassword('');
       showToast(t('clientServer.accounts_created'), 'success');
@@ -212,6 +245,15 @@ export const StationAccountsSettings: React.FC = () => {
   };
 
   // Comptes d'avant le mode Client-Serveur : épreuves désignées gardées
+  const rolesOf = (a: StationAccountView) =>
+    (a.roleIds ?? [a.role])
+      .map(id =>
+        id in ROLE_KEYS
+          ? t(ROLE_KEYS[id as StationRole])
+          : (customRoles.find(r => r.id === id)?.name ?? id)
+      )
+      .join(', ');
+
   const scopeOf = (a: StationAccountView) =>
     a.competitionIds.length === 0
       ? t('clientServer.accounts_scope_all')
@@ -228,7 +270,9 @@ export const StationAccountsSettings: React.FC = () => {
           {accounts.map(a => (
             <li key={a.id} className="mcp-folder station-account">
               <strong>{a.login}</strong>
-              <span className="mcp-folder-default">{scopeOf(a)}</span>
+              <span className="mcp-folder-default">
+                {rolesOf(a)} · {scopeOf(a)}
+              </span>
               <span className="u-row">
                 <Button
                   type="button"
@@ -299,6 +343,44 @@ export const StationAccountsSettings: React.FC = () => {
           onKeyDown={e => {
             if (e.key === 'Enter' && login && password) void create();
           }}
+        />
+        <select
+          className="form-input"
+          aria-label={t('clientServer.accounts_role')}
+          value={roleChoice}
+          onChange={e => setRoleChoice(e.target.value)}
+        >
+          {CREATABLE_ROLES.map(r => (
+            <option key={r} value={r}>
+              {t(ROLE_KEYS[r])}
+            </option>
+          ))}
+          {customRoles.map(r => (
+            <option key={r.id} value={r.id}>
+              {r.name}
+            </option>
+          ))}
+        </select>
+        <select
+          className="form-input"
+          aria-label={t('clientServer.accounts_scope_type')}
+          value={scopeType}
+          onChange={e => setScopeType(e.target.value as 'competition' | 'arena')}
+        >
+          <option value="competition">{t('clientServer.accounts_scope_type_competition')}</option>
+          <option value="arena">{t('clientServer.accounts_scope_type_arena')}</option>
+        </select>
+        <input
+          className="form-input"
+          placeholder={t(
+            scopeType === 'arena'
+              ? 'clientServer.accounts_scope_arena'
+              : 'clientServer.accounts_scope_competitions'
+          )}
+          aria-label={t('clientServer.accounts_scope')}
+          value={scopeText}
+          autoComplete="off"
+          onChange={e => setScopeText(e.target.value)}
         />
         <Button type="button" disabled={!login || !password} onClick={() => void create()}>
           {t('clientServer.accounts_add')}

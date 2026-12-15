@@ -51,6 +51,22 @@ describe('rôles personnalisés (ADR-0054 § 2)', () => {
     expect(accounts.roles()).toEqual([]);
   });
 
+  it('listRoles : les 7 rôles système et leurs permissions, en lecture (matrice de l’écran)', () => {
+    const { systemRoles } = h.listRoles(local, {}) as any;
+    expect(systemRoles.map((r: any) => r.id)).toEqual([
+      'admin',
+      'dayDirector',
+      'competitionDirector',
+      'assistant',
+      'checkIn',
+      'referee',
+      'public',
+    ]);
+    expect(systemRoles.find((r: any) => r.id === 'assistant').permissions).toContain(
+      'checkin:write'
+    );
+  });
+
   it('une écriture de compte conserve les rôles du fichier', () => {
     h.createRole(local, { name: 'Pointeur', permissions: ['checkin:write'] });
     create('Aa');
@@ -249,7 +265,11 @@ describe('anti-escalade à l’écriture (ADR-0054 § 2)', () => {
     const role = h.createRole(local, { name: 'Pointeur2', permissions: ['checkin:write'] }) as any;
     const made = create(
       'Ff',
-      { role: 'referee', roleIds: ['referee', role.id], competitionIds: ['c1'] },
+      {
+        role: 'competitionDirector',
+        roleIds: ['competitionDirector', role.id],
+        competitionIds: ['c1'],
+      },
       local
     ) as any;
     expect(made.scopes).toEqual([{ type: 'competition', id: 'c1' }]);
@@ -301,6 +321,22 @@ describe('anti-escalade à l’écriture (ADR-0054 § 2)', () => {
     expect(lines[1]).toMatchObject({ command: 'changeInitialPassword', decision: 'changed' });
     expect(JSON.stringify(lines)).not.toContain('un-mot-de-passe');
     fs.rmSync(dir2, { recursive: true, force: true });
+  });
+
+  it('mise à jour : le moteur impose aussi l’arène à un compte arbitre (ADR-0029)', () => {
+    const id = (create('Arb2', { role: 'referee', scopes: [{ type: 'arena', id: '1' }] }) as any)
+      .id;
+    expect(() =>
+      h.updateStationAccount(local, {
+        accountId: id,
+        scopes: [{ type: 'competition', id: 'c1' }],
+      } as never)
+    ).toThrow(expect.objectContaining({ code: 'invalid_input' }));
+    const ok = h.updateStationAccount(local, {
+      accountId: id,
+      scopes: [{ type: 'arena', id: '2' }],
+    } as never) as any;
+    expect(ok.arena).toBe(2);
   });
 
   it('appelant inconnu : refus', () => {

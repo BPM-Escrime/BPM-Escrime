@@ -23,6 +23,11 @@ import { FormulaPreviewSettingsSection } from './FormulaPreviewSettingsSection';
 import { DeveloperModeSettingsSection } from './DeveloperModeSettingsSection';
 import { MatchDurationsSettingsSection } from './MatchDurationsSettingsSection';
 import { StationAccountsSettings, StationServerSettings } from './ClientServerSettingsSection';
+import {
+  StationAuditSettings,
+  StationRolesMatrix,
+  StationRolesSettings,
+} from './StationRolesSettings';
 const PdfTemplateModal = React.lazy(() => import('./PdfTemplateModal'));
 import { restartGuidedTour } from './guidedTourFlags';
 import { UI_SCALES, normalizeUiScale } from '../services/uiScale';
@@ -583,7 +588,14 @@ const SettingsModal: React.FC<SettingsModalProps> = (props: SettingsModalProps) 
       case 'station_server':
         return <StationServerSettings />;
       case 'station_accounts':
-        return <StationAccountsSettings />;
+        return (
+          <>
+            <StationAccountsSettings />
+            <StationRolesSettings />
+            <StationRolesMatrix />
+            <StationAuditSettings />
+          </>
+        );
       case 'backup_dir':
         return <BackupDirSettingsSection />;
       case 'backup':
