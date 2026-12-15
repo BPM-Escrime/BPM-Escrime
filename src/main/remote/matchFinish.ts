@@ -152,7 +152,7 @@ export function recallPrevMatchResult(
  * (docs/adr/0016) : appel DT, comme le carton noir de la tablette
  * (remote/routes/matchRoutes.ts). Annulable depuis la tablette (motif `black_card`).
  */
-function applyDeviceExclusion(
+export function applyDeviceExclusion(
   ctx: MatchFinishContext,
   arenaId: string,
   match: ArenaMatch,

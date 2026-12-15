@@ -82,7 +82,10 @@ validation et leurs propres formes d'erreur. Le CLAUDE.md interdit déjà d'en a
 
 - Les avis `on…` du préload deviennent des abonnements du contrat, selon l'[ADR-0010](0010-bus-evenements.md) :
   - `onRemoteActivity({ competitionId })` : match fini, tireur exclu ou réintégré, arbitre
-    changé, pointage, signatures, appel du DT ;
+    changé, pointage, signatures ; l'appel du DT est une donnée de l'épreuve, lue par
+    `listDtCalls` / `onDtCalls` ([ADR-0059](0059-appels-dt-multi-poste.md)) _(Amendé le
+    2026-12-15, ADR-0059 validée par le mainteneur, lot de #2534 : remplace « signatures, appel du
+    DT ; »)_ ;
   - `onRemoteClients({ competitionId })` : clients connectés ;
   - `onTrainingActivity()`.
 - Chaque avis est une union typée par `kind`. Il porte des identifiants et l'état strictement
