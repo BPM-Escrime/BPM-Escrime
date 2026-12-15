@@ -22,7 +22,6 @@ type S = RemoteScoreServer;
 /** État et services du serveur utilisés par ce module (accesseurs : valeurs toujours à jour). */
 export interface DashboardContext {
   readonly arenas: S['arenas'];
-  readonly computePhaseEta: S['computePhaseEta'];
   readonly db: S['db'];
   readonly isTrainingMode: S['isTrainingMode'];
   readonly recentMatchDurationsMs: S['recentMatchDurationsMs'];
@@ -70,7 +69,6 @@ export function buildDashboardSnapshot(ctx: DashboardContext): {
   rankings: DashboardRanking[];
   pools: DashboardPool[];
   liveMatches: DashboardLiveMatch[];
-  eta?: { finishAt: string; basis: string; remainingMatches: number; perMatchMinutes: number };
 } | null {
   if (!ctx.session) return null;
   if (ctx.isTrainingMode) return { rankings: [], pools: [], liveMatches: [] };
@@ -139,9 +137,8 @@ export function buildDashboardSnapshot(ctx: DashboardContext): {
     }
   }
 
-  const eta = ctx.computePhaseEta();
-
-  return { rankings, pools, liveMatches, eta };
+  // Plus de fin estimée sur le réseau (docs/adr/0079 §9) : l'estimation reste locale (outil MCP)
+  return { rankings, pools, liveMatches };
 }
 
 /**
@@ -227,5 +224,5 @@ export const DASHBOARD_CONTEXT_KEYS = {
     'sessionMatches',
     'stripPlan',
   ],
-  methods: ['computePhaseEta'],
+  methods: [],
 } as const;

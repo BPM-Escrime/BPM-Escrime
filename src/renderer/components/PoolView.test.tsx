@@ -13,6 +13,7 @@ import { Pool, Fencer, Match, MatchStatus, Gender, FencerStatus } from '../../sh
 import { fakeApiBridge } from '../testUtils/apiBridge';
 import { APP_SETTINGS_DEFAULTS } from '../../shared/types/appSettings';
 import { poolSheetDocument } from '../../shared/domain/printing/printFingerprint';
+import { indexPrints } from '../../shared/domain/printing/printStatus';
 
 vi.mock('../hooks/useTranslation', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
 // Confirmation de la remise à zéro (ADR-0072) : acceptée par défaut dans ces tests
@@ -614,6 +615,78 @@ describe('PoolView - impression de la feuille (docs/adr/0064)', () => {
     fireEvent.click(screen.getByText('out-pdf'));
     expect(record).toHaveBeenCalledWith('pdf', [poolSheetDocument(testPool)]);
     expect(poolSheetDocument(changed)).not.toEqual(poolSheetDocument(testPool));
+  });
+});
+
+// Heure annoncée par le plan publié (docs/adr/0079 §9) : dans l'empreinte de la feuille
+describe('PoolView - heure annoncée de la poule (docs/adr/0079 §9, docs/adr/0064)', () => {
+  beforeEach(() => {
+    (window as any).electronAPI = {
+      api: fakeApiBridge({ getPoolSignatures: vi.fn().mockResolvedValue([]) }),
+    };
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  const at9 = new Date(2026, 11, 15, 9, 0).toISOString();
+  const at930 = new Date(2026, 11, 15, 9, 30).toISOString();
+  const printedAt = (announcedStart: string | null) =>
+    indexPrints([
+      {
+        ...poolSheetDocument(testPool, null, announcedStart),
+        output: 'print',
+        at: '2026-12-15T07:00:00Z',
+      },
+    ]);
+  const stateOf = (container: HTMLElement) =>
+    container.querySelector('[data-print-state]')?.getAttribute('data-print-state');
+
+  it('sortie enregistrée avec l’empreinte de la feuille portant l’heure annoncée', async () => {
+    const record = vi.fn(async () => undefined);
+    render(
+      <PoolView
+        pool={testPool}
+        onScoreUpdate={vi.fn()}
+        printTracking={{ index: new Map(), record }}
+        announcedStart={at9}
+      />
+    );
+    fireEvent.click(screen.getByLabelText('poolView.print_aria'));
+    await waitFor(() => expect(screen.getByTestId('pool-print-dialog')).toBeInTheDocument());
+    fireEvent.click(screen.getByText('out-pdf'));
+    expect(record).toHaveBeenCalledWith('pdf', [poolSheetDocument(testPool, null, at9)]);
+    expect(poolSheetDocument(testPool, null, at9)).not.toEqual(poolSheetDocument(testPool));
+  });
+
+  it('même heure annoncée : imprimée ; republication qui la change : modifiée (à réimprimer)', () => {
+    const record = vi.fn(async () => undefined);
+    const tracking = { index: printedAt(at9), record };
+    const { container, rerender } = render(
+      <PoolView
+        pool={testPool}
+        onScoreUpdate={vi.fn()}
+        printTracking={tracking}
+        announcedStart={at9}
+      />
+    );
+    expect(stateOf(container)).toBe('printed');
+    rerender(
+      <PoolView
+        pool={testPool}
+        onScoreUpdate={vi.fn()}
+        printTracking={tracking}
+        announcedStart={at930}
+      />
+    );
+    expect(stateOf(container)).toBe('modified');
+  });
+
+  it('sans version publiée : empreinte d’avant, feuille imprimée sans heure toujours à jour', () => {
+    const tracking = { index: printedAt(null), record: vi.fn(async () => undefined) };
+    const { container } = render(
+      <PoolView pool={testPool} onScoreUpdate={vi.fn()} printTracking={tracking} />
+    );
+    expect(stateOf(container)).toBe('printed');
+    expect(poolSheetDocument(testPool, null, null)).toEqual(poolSheetDocument(testPool));
   });
 });
 

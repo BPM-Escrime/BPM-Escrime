@@ -179,3 +179,28 @@ describe('reloadRemoteServer : port tenu par un autre programme', () => {
     expect(remoteServers.get('c1')?.port).toBe(43600);
   });
 });
+
+describe('port du serveur distant : announcedScheduleChanged (docs/adr/0079 §9)', () => {
+  it('prévient le serveur de chaque épreuve du plan, ignore celles sans serveur', () => {
+    const changed = vi.fn();
+    const other = vi.fn();
+    remoteServers.set('c1', {
+      server: { announced: { changed } } as never,
+      port: 43700,
+      host: '0.0.0.0',
+      useHttps: false,
+    });
+    remoteServers.set('c3', {
+      server: { announced: { changed: other } } as never,
+      port: 43701,
+      host: '0.0.0.0',
+      useHttps: false,
+    });
+    const port = createRemoteAdminPort({ lifecycle, userDataDir: () => '/tmp' });
+    port.announcedScheduleChanged(['c1', 'c2']);
+    expect(changed).toHaveBeenCalledOnce();
+    expect(other).not.toHaveBeenCalled();
+    remoteServers.delete('c1');
+    remoteServers.delete('c3');
+  });
+});

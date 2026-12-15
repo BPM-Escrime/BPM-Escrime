@@ -4,7 +4,7 @@
  * Licensed under GPL-3.0
  */
 
-const CACHE_NAME = 'bellepoule-referee-v15';
+const CACHE_NAME = 'bellepoule-referee-v16';
 // Seuls les fichiers réellement servis (pas de /styles.css ni /app.js qui sont inline)
 // Modules /js/* des pages arbitre et arène (#1600) : cache granulaire, une modification n'invalide qu'un fichier
 const ASSETS = [
@@ -12,6 +12,7 @@ const ASSETS = [
   '/referee.html',
   '/arena.html',
   '/common.js',
+  '/js/announced.js',
   '/js/arenaClient.js',
   '/js/arenaDisplay.js',
   '/js/arenaDisplayUtils.js',

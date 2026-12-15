@@ -71,6 +71,29 @@ describe('usePrintTracking', () => {
     expect(client.query.mock.calls.length).toBe(reads);
   });
 
+  // Horaire annoncé (docs/adr/0079 §9) : même source pour imprimer et pour l'état affiché
+  it('expose l’horaire annoncé de l’épreuve, lu par getAnnouncedSchedule', async () => {
+    const schedule = {
+      competitionId: 'c1',
+      version: 2,
+      publishedAt: '2026-12-15T06:00:00.000Z',
+      blocks: [],
+      event: null,
+    };
+    const { client, hook } = setup();
+    client.query.mockImplementation(async (op: string) =>
+      op === 'getAnnouncedSchedule' ? schedule : { prints: [record('a')] }
+    );
+    const again = renderHook(() => usePrintTracking('c1'), {
+      wrapper: ({ children }: { children: React.ReactNode }) => (
+        <BpmClientProvider client={client}>{children}</BpmClientProvider>
+      ),
+    });
+    await waitFor(() => expect(again.result.current.schedule).toEqual(schedule));
+    expect(client.query).toHaveBeenCalledWith('getAnnouncedSchedule', { competitionId: 'c1' });
+    expect(hook.result.current.index).toBeDefined();
+  });
+
   it('enregistre par paquets de 500 documents (borne du contrat)', async () => {
     const { client, hook } = setup();
     const docs = Array.from({ length: 1201 }, (_, i) => ({
@@ -91,13 +114,14 @@ describe('usePrintTracking', () => {
     const { client, hook } = setup(async () => {
       throw new Error('lease_required');
     });
-    await waitFor(() => expect(client.query).toHaveBeenCalledTimes(1));
+    // Lectures des impressions seulement : l'horaire annoncé est lu à part (docs/adr/0079 §9)
+    const reads = () => client.query.mock.calls.filter(([op]) => op === 'listPrints');
+    await waitFor(() => expect(reads()).toHaveLength(1));
     await act(async () =>
       hook.result.current.record('print', [{ kind: 'poolSheet', key: 'p1', fingerprint: 'a' }])
     );
     expect(showToast).toHaveBeenCalledWith('printTracking.record_failed', 'warning');
-    expect(client.query).toHaveBeenCalledTimes(2);
-    expect(client.query.mock.calls[1][0]).toBe('listPrints');
+    expect(reads()).toHaveLength(2);
   });
 
   it('rien à enregistrer : aucun appel', async () => {

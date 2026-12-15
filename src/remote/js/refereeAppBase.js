@@ -581,7 +581,7 @@ class RefereeAppBase {
     });
 
     this.socket.on(`arena:${this.arenaId}:update`, data => {
-      window.bpApplyMatchCode?.(document, data); // code court du match de tableau (#2476)
+      window.bpApplyArenaHeader?.(document, data, window.T); // code du match (#2476), heure annoncée (adr/0079 §9)
       this.handleArenaUpdate(data);
     });
 

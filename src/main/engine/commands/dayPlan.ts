@@ -25,6 +25,7 @@ import {
   type ScheduleMatches,
 } from '../../../shared/domain/dayTimeline/matchSchedule';
 import type { PlannedBlock } from '../../../shared/domain/planning/dayPlanner';
+import { logger, LogCategory, toError } from '../../../shared/services/logger';
 import { CommandError, type CommandContext } from './context';
 import type { StationHandler } from './stationSupport';
 import { dayDraft } from './dayTimeline';
@@ -130,6 +131,24 @@ export function readAnnouncedSchedule(
   return announcedScheduleOf(db.dayPlans.getVersion(dayId), competitionId);
 }
 
+/**
+ * Rediffusion à la publication (docs/adr/0079 §9) : le serveur distant de chaque épreuve du plan
+ * renvoie l'horaire annoncé au kiosque et aux arènes. Port optionnel (MCP, tests : absent) ; une
+ * panne du réseau ne fait jamais échouer la publication, déjà écrite.
+ */
+function notifyAnnounced(ctx: CommandContext, competitionIds: ReadonlyArray<string>): void {
+  try {
+    ctx.remote?.admin?.announcedScheduleChanged([...new Set(competitionIds)]);
+  } catch (err) {
+    logger.warn(
+      LogCategory.NETWORK,
+      '[dayPlan] Rediffusion de l’horaire annoncé impossible :',
+      undefined,
+      toError(err)
+    );
+  }
+}
+
 export const dayPlanHandlers: { [N in Ops]: StationHandler<N> } = {
   getAnnouncedSchedule: (ctx, { competitionId }) => {
     if (!ctx.db.getCompetition(competitionId))
@@ -197,7 +216,8 @@ export const dayPlanHandlers: { [N in Ops]: StationHandler<N> } = {
   publishDayPlan: (ctx, { dayId, expectedVersion, confirmMoves }) => {
     const day = dayOrThrow(ctx.db, dayId);
     const now = Date.now();
-    return ctx.db.transaction(() => {
+    let competitionIds: string[] = [];
+    const result = ctx.db.transaction(() => {
       const previous = ctx.db.dayPlans.getVersion(dayId);
       const current = previous?.version ?? 0;
       if (current !== expectedVersion)
@@ -251,7 +271,10 @@ export const dayPlanHandlers: { [N in Ops]: StationHandler<N> } = {
       const open = new Set(draft.blocks.filter(b => !b.fixed).map(b => b.id));
       for (const p of ctx.db.dayPlans.listPins(dayId))
         if (!open.has(p.blockId)) ctx.db.dayPlans.removePin(dayId, p.blockId);
+      competitionIds = plan.events.map(e => e.competitionId);
       return { version: plan.version, publishedAt: plan.publishedAt, moves };
     });
+    notifyAnnounced(ctx, competitionIds);
+    return result;
   },
 };

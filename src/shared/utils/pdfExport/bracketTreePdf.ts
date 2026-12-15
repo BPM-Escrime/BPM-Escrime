@@ -10,8 +10,22 @@ import { TableauMatchForPDF, getTableauRoundName } from './tableauPdf';
 import { getActiveLocale } from '../localeFormat';
 import { extractBodyContent, extractStyleContent } from './bookAssembly';
 import { pdfFileName } from './fileNames';
+import { announcedTimeLabel } from './announcedTime';
 
 // ─── Export Arbre (Bracket Tree) ─────────────────────────────────────────────
+
+/**
+ * En-tête d'un tour : son nom, suivi de l'heure annoncée du tour (dernière version publiée du
+ * plan de la journée, docs/adr/0079 §9, docs/adr/0064) quand un match du tour la porte ; sans
+ * version publiée, le nom seul.
+ */
+function roundHeaderLabel(matches: readonly TableauMatchForPDF[], round: number): string {
+  const time = announcedTimeLabel(
+    matches.find(m => m.round === round && m.announcedStart)?.announcedStart
+  );
+  const name = getTableauRoundName(round);
+  return time ? `${name} · ${time}` : name;
+}
 
 export function generateBracketTreeHTML(
   matches: TableauMatchForPDF[],
@@ -100,7 +114,7 @@ export function generateBracketTreeHTML(
     .map(r => {
       const cx = colX(r) + MATCH_W / 2;
       return `<text x="${cx}" y="${labelY}" font-family="'Segoe UI',Arial,sans-serif"
-        font-size="9" font-weight="600" fill="${navy}" text-anchor="middle">${getTableauRoundName(r)}</text>`;
+        font-size="9" font-weight="600" fill="${navy}" text-anchor="middle">${roundHeaderLabel(mainMatches, r)}</text>`;
     })
     .join('\n  ');
 
@@ -374,7 +388,7 @@ export function generateBracketTreeMultiPageHTML(
       .map(r => {
         const cx = colX(r) + MATCH_W / 2;
         return `<text x="${cx}" y="${baseY}" font-family="'Segoe UI',Arial,sans-serif"
-        font-size="11" font-weight="600" fill="${navy}" text-anchor="middle">${getTableauRoundName(r)}</text>`;
+        font-size="11" font-weight="600" fill="${navy}" text-anchor="middle">${roundHeaderLabel(mainMatches, r)}</text>`;
       })
       .join('\n  ');
 

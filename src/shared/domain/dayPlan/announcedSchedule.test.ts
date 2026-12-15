@@ -6,6 +6,7 @@ import { describe, it, expect } from 'vitest';
 import type { PublishedDayPlan } from '../../types/eventDay';
 import {
   announcedPoolBlock,
+  announcedPoolStarts,
   announcedRoundBlock,
   announcedScheduleOf,
   announcedStripBlock,
@@ -108,5 +109,23 @@ describe('horaire annoncé (docs/adr/0079 §3, §9)', () => {
     expect(announcedStripBlock(s, 1, t(12))).toBeNull();
     expect(announcedStripBlock(s, 3, t(8))).toBeNull();
     expect(announcedStripBlock(null, 1, t(8))).toBeNull();
+  });
+
+  it('début de chaque poule du tour (feuilles imprimées, docs/adr/0064) : par identifiant', () => {
+    const s = announcedScheduleOf(plan, 'c1');
+    const pools = [
+      { id: 'pB', number: 7 },
+      { id: 'pA', number: 3 },
+    ];
+    expect(announcedPoolStarts(s, pools)).toEqual({ pA: at(9), pB: at(9) });
+    // Plus de poules que de blocs annoncés : la poule sans bloc n'a pas d'entrée
+    expect(
+      announcedPoolStarts(s, [
+        { id: 'p1', number: 1 },
+        { id: 'p2', number: 2 },
+        { id: 'p3', number: 3 },
+      ])
+    ).toEqual({ p1: at(9), p2: at(9) });
+    expect(announcedPoolStarts(null, pools)).toEqual({});
   });
 });

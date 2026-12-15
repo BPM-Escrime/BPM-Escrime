@@ -15,6 +15,7 @@ import {
 } from '../../../shared/domain/printing/printFingerprint';
 import { indexPrints } from '../../../shared/domain/printing/printStatus';
 import type { PrintTracking } from '../../hooks/usePrintTracking';
+import type { AnnouncedSchedule } from '../../../shared/types/eventDay';
 import { useTableauPrinting } from './useTableauPrinting';
 
 const f = (id: string) => ({ id, lastName: id, firstName: '' }) as unknown as Fencer;
@@ -33,9 +34,13 @@ const match = (id: string, round: number, position: number, over: Partial<Tablea
   }) as TableauMatch;
 
 type Recorded = Array<[PrintOutput, readonly PrintedDocumentRef[]]>;
-const tracking = (printed: PrintedDocumentRef[] = []) => {
+const tracking = (
+  printed: PrintedDocumentRef[] = [],
+  schedule: AnnouncedSchedule | null = null
+) => {
   const calls: Recorded = [];
   const t: PrintTracking = {
+    schedule,
     index: indexPrints(printed.map(d => ({ ...d, output: 'print', at: '2026-12-09T08:00:00Z' }))),
     record: vi.fn(async (o: PrintOutput, docs: readonly PrintedDocumentRef[]) => {
       calls.push([o, docs]);
@@ -180,5 +185,79 @@ describe('useTableauPrinting — consolante', () => {
       winner: f('PLATEA'),
     });
     expect(setupPlate(printed.t, [played]).result.current.treeStatus?.state).toBe('modified');
+  });
+});
+
+// Heure annoncée du tour par le plan publié (docs/adr/0079 §9, docs/adr/0064) : imprimée sur la
+// feuille et l'arbre, comprise dans l'empreinte ; une republication qui la change = « à réimprimer »
+describe('useTableauPrinting — heure annoncée du tour', () => {
+  const schedule = (start: string | null): AnnouncedSchedule | null =>
+    start
+      ? {
+          competitionId: 'c1',
+          version: 1,
+          publishedAt: '2026-12-15T06:00:00.000Z',
+          blocks: [
+            { id: 'c1:T8', kind: 'tableau', index: 8, strips: [1], start, end: start },
+            { id: 'c1:T2', kind: 'tableau', index: 2, strips: [1], start, end: start },
+          ],
+          event: null,
+        }
+      : null;
+  const at = (h: number, m: number) => new Date(2026, 11, 15, h, m).toISOString();
+  const ms = [match('m1', 8, 1)];
+
+  /** Feuille et arbre imprimés avec l'horaire donné, puis relus avec un autre */
+  const printedWith = async (first: AnnouncedSchedule | null) => {
+    const { t, calls } = tracking([], first);
+    const { result } = setup(ms, t);
+    await act(async () => {
+      await result.current.recordSheets('print', ms);
+      await result.current.recordTree('print');
+    });
+    return calls.flatMap(c => c[1]) as PrintedDocumentRef[];
+  };
+
+  it('même heure : feuille et arbre imprimés ; heure republiée : feuille et arbre modifiés', async () => {
+    const docs = await printedWith(schedule(at(10, 0)));
+    const same = tracking(docs, schedule(at(10, 0)));
+    expect(setup(ms, same.t).result.current.sheetsSummary?.state).toBe('printed');
+    expect(setup(ms, same.t).result.current.treeStatus?.state).toBe('printed');
+    const moved = tracking(docs, schedule(at(10, 30)));
+    expect(setup(ms, moved.t).result.current.sheetsSummary?.state).toBe('modified');
+    expect(setup(ms, moved.t).result.current.treeStatus?.state).toBe('modified');
+    expect(setup(ms, moved.t).result.current.isSheetPrinted(ms[0])).toBe(false);
+  });
+
+  it('première version publiée après impression : feuille et arbre à réimprimer', async () => {
+    const docs = await printedWith(null);
+    const published = tracking(docs, schedule(at(10, 0)));
+    expect(setup(ms, published.t).result.current.sheetsSummary?.state).toBe('modified');
+    expect(setup(ms, published.t).result.current.treeStatus?.state).toBe('modified');
+  });
+
+  it('sans version publiée : empreinte d’avant le plan publié, feuille imprimée toujours à jour', async () => {
+    const docs = await printedWith(null);
+    expect(docs).toEqual([
+      tableauMatchSheetDocument({ ...ms[0], code: undefined }),
+      expect.objectContaining({ kind: 'tableauTree', key: 'main' }),
+    ]);
+    const none = tracking(docs, null);
+    expect(setup(ms, none.t).result.current.sheetsSummary?.state).toBe('printed');
+    expect(setup(ms, none.t).result.current.treeStatus?.state).toBe('printed');
+  });
+
+  it('heure du tour : bloc du tour du match (petite finale avec la finale) ; tableau principal seulement', () => {
+    const { t } = tracking([], schedule(at(10, 0)));
+    const third = match('third', 3, 1);
+    const { result } = setup([...ms, third], t);
+    expect(result.current.announcedStartOf(ms[0])).toBe(at(10, 0));
+    expect(result.current.announcedStartOf(third)).toBe(at(10, 0));
+    // Match hors tableau principal (tableau de classement) : pas de bloc propre, pas d'heure
+    expect(result.current.announcedStartOf(match('placement', 8, 1))).toBeNull();
+    // Tour sans bloc annoncé : pas d'heure
+    expect(result.current.announcedStartOf(match('m1', 16, 1))).toBeNull();
+    // Sans suivi : rien
+    expect(setup(ms).result.current.announcedStartOf(ms[0])).toBeNull();
   });
 });

@@ -202,6 +202,77 @@ describe('empreinte de l’arbre', () => {
   });
 });
 
+// Heure annoncée par le plan publié (docs/adr/0064 amendée, docs/adr/0079 §9) : dans l'empreinte
+// seulement quand une version est publiée ; sans elle, les empreintes déjà stockées ne bougent pas
+describe('empreinte et heure annoncée (docs/adr/0079 §9)', () => {
+  const at = (hhmm: string) => `2026-12-15T${hhmm}:00.000Z`;
+
+  it('feuille de poule : sans heure annoncée, empreinte inchangée (stockées intactes)', () => {
+    const base = poolSheetFingerprint(pool());
+    expect(poolSheetFingerprint(pool({ announcedStart: null }))).toBe(base);
+    expect(poolSheetFingerprint(pool({ announcedStart: undefined }))).toBe(base);
+    expect(poolSheetDocument(pool(), undefined, null).fingerprint).toBe(base);
+  });
+
+  it('feuille de poule : l’heure annoncée change l’empreinte, et sa republication aussi', () => {
+    const base = poolSheetFingerprint(pool());
+    const first = poolSheetFingerprint(pool({ announcedStart: at('09:00') }));
+    expect(first).not.toBe(base);
+    expect(poolSheetFingerprint(pool({ announcedStart: at('09:00') }))).toBe(first);
+    expect(poolSheetFingerprint(pool({ announcedStart: at('09:30') }))).not.toBe(first);
+    // Troisième paramètre du document = champ de la source
+    expect(poolSheetDocument(pool(), null, at('09:00')).fingerprint).toBe(first);
+  });
+
+  it('feuille de poule : republication qui déplace la poule = « à réimprimer »', () => {
+    const printed: PrintRecord[] = [
+      {
+        ...poolSheetDocument(pool(), null, at('09:00')),
+        output: 'print',
+        at: '2026-12-15T07:00:00Z',
+        author: null,
+        source: 'local',
+      },
+    ];
+    const index = indexPrints(printed);
+    expect(documentPrintStatus(poolSheetDocument(pool(), null, at('09:00')), index).state).toBe(
+      'printed'
+    );
+    expect(documentPrintStatus(poolSheetDocument(pool(), null, at('09:30')), index).state).toBe(
+      'modified'
+    );
+  });
+
+  it('feuille de match : sans heure annoncée inchangée ; avec, suit l’heure du tour', () => {
+    const base = tableauMatchSheetFingerprint(match());
+    expect(tableauMatchSheetFingerprint(match({ announcedStart: null }))).toBe(base);
+    const first = tableauMatchSheetFingerprint(match({ announcedStart: at('14:00') }));
+    expect(first).not.toBe(base);
+    expect(tableauMatchSheetFingerprint(match({ announcedStart: at('14:15') }))).not.toBe(first);
+    expect(tableauMatchSheetDocument(match({ announcedStart: at('14:00') })).fingerprint).toBe(
+      first
+    );
+  });
+
+  it('arbre : sans heure annoncée inchangé ; l’heure d’un tour change l’empreinte', () => {
+    const base = tableauTreeFingerprint([match()]);
+    expect(tableauTreeFingerprint([match({ announcedStart: null })])).toBe(base);
+    const first = tableauTreeFingerprint([match({ announcedStart: at('14:00') })]);
+    expect(first).not.toBe(base);
+    expect(tableauTreeFingerprint([match({ announcedStart: at('14:30') })])).not.toBe(first);
+    expect(tableauTreeDocument('main', [match({ announcedStart: at('14:00') })]).fingerprint).toBe(
+      first
+    );
+  });
+
+  it('empreinte toujours opaque : aucun instant lisible', () => {
+    expect(poolSheetFingerprint(pool({ announcedStart: at('09:00') }))).toMatch(/^[0-9a-z]+$/);
+    expect(tableauMatchSheetFingerprint(match({ announcedStart: at('09:00') }))).toMatch(
+      /^[0-9a-z]+$/
+    );
+  });
+});
+
 describe('état d’impression', () => {
   const doc = { kind: 'poolSheet' as const, key: 'p1', fingerprint: 'v2' };
   const rec = (

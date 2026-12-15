@@ -32,6 +32,17 @@ const matches: ScheduleMatchInput[] = [
   },
 ];
 
+describe('buildFencerSchedule : poule annoncée (docs/adr/0079 §9)', () => {
+  it('null par défaut : sans version publiée, aucune heure', () => {
+    expect(buildFencerSchedule('a', matches, [])!.announcedPool).toBeNull();
+  });
+  it('reprend la poule annoncée telle quelle, sans rien calculer', () => {
+    const pool = { number: 2, strips: [3, 4], start: '2026-12-15T09:30:00.000Z' };
+    const s = buildFencerSchedule('a', matches, [], new Map(), pool)!;
+    expect(s.announcedPool).toEqual(pool);
+  });
+});
+
 describe('buildFencerSchedule (#1078)', () => {
   it('liste les matchs du tireur avec scores de son point de vue', () => {
     const s = buildFencerSchedule('a', matches, [{ number: 3, activePoolId: 'p1' }])!;

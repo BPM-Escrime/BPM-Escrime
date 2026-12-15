@@ -222,6 +222,33 @@ const isTheme = (v: unknown): v is CustomTheme => {
     JSON.stringify(v).length <= 10_000_000
   );
 };
+/** Horaire annoncé d'une épreuve (docs/adr/0079 §3) : identifiants, pistes et instants ISO */
+const AnnouncedTime = z.string().nullable();
+const AnnouncedScheduleSchema = z.object({
+  competitionId: z.string(),
+  version: z.number().int(),
+  publishedAt: z.string(),
+  blocks: z.array(
+    z.object({
+      id: z.string(),
+      kind: z.enum(['pool', 'tableau']),
+      index: z.number().int(),
+      strips: z.array(z.number().int()),
+      start: z.string(),
+      end: z.string(),
+    })
+  ),
+  event: z
+    .object({
+      start: AnnouncedTime,
+      poolsEnd: AnnouncedTime,
+      tableauStart: AnnouncedTime,
+      finalAt: AnnouncedTime,
+      end: AnnouncedTime,
+    })
+    .nullable(),
+}) satisfies z.ZodType<AnnouncedSchedule>;
+
 export const ThemeSchema = z.custom<CustomTheme>(isTheme, 'Thème d’écran invalide');
 
 // ─── Journée multi-épreuves ──────────────────────────────────────────────────
@@ -831,7 +858,8 @@ export const stationOperations = {
     description:
       'Horaire annoncé d’une épreuve par la dernière version publiée du plan de sa journée (docs/adr/0079 §3, §9) : version et instant de publication ; par bloc (poule, tour de tableau) : pistes, début et fin annoncés ; épreuve : début, fin des poules, début du tableau, finale, fin. Ni auteur ni nom. null sans version publiée ou hors journée. Lisible au poste client et aux comptes : c’est l’heure imprimée sur les feuilles et montrée sur le réseau.',
     input: z.object({ competitionId: CompetitionId }),
-    output: z.custom<AnnouncedSchedule | null>(),
+    // Servie hors du poste : sortie décrite, pas z.custom (docs/adr/0008 amendée)
+    output: AnnouncedScheduleSchema.nullable(),
     permission: 'competition:read',
     mcp: { name: 'get_announced_schedule', title: 'Horaire annoncé d’une épreuve' },
   }),

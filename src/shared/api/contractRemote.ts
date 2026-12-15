@@ -103,6 +103,7 @@ const ClientCommandSchema = z.strictObject({
       suivants: z.boolean(),
       tableau: z.boolean(),
       rotationSec: z.number().min(0).max(3_600),
+      // Fin estimée retirée du réseau (docs/adr/0079 §9) : ignorée, acceptée pour les réglages enregistrés
       eta: z.boolean(),
     })
     .partial()
@@ -118,6 +119,7 @@ const KioskModeSchema = z.strictObject({
   suivants: z.boolean(),
   tableau: z.boolean(),
   rotationSec: z.number().min(0).max(3_600),
+  // Fin estimée retirée du réseau (docs/adr/0079 §9) : ignorée, acceptée pour les réglages enregistrés
   eta: z.boolean().optional(),
 });
 

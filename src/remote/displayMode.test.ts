@@ -64,11 +64,13 @@ describe('mode display (#1303)', () => {
       '/arena:arenaId/public',
       '/arene:arenaId/overlay',
       '/arena:arenaId/overlay',
-      '/api/public/eta',
+      '/api/public/announced-schedule',
     ];
     for (const p of DISPLAY) {
       expect(reads).toContain(p);
       expect(writes).not.toContain(p);
     }
+    // La fin estimée a quitté le réseau (docs/adr/0079 §9)
+    expect(reads).not.toContain('/api/public/eta');
   });
 });

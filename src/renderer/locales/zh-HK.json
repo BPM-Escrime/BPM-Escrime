@@ -1009,8 +1009,7 @@
     "view_next_matches": "下一場比賽",
     "view_pools": "小組賽",
     "view_ranking": "排名",
-    "qr_fencers": "選手（下一場比賽及劍道，{{count}}）",
-    "view_eta": "預計結束（標記）"
+    "qr_fencers": "選手（下一場比賽及劍道，{{count}}）"
   },
   "ui": {
     "configure_kiosk": "設定資訊站模式",
@@ -1608,7 +1607,6 @@
     "view_final": "最終排名",
     "view_next_matches": "下一批比賽",
     "view_bracket": "淘汰賽表",
-    "view_eta": "預計完結（徽章）",
     "rotation": "輪播（秒）：",
     "kiosk_sent": "螢幕已切換為資訊站模式",
     "send_kiosk": "傳送至資訊站",

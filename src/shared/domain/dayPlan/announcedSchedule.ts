@@ -59,6 +59,24 @@ export function announcedPoolBlock(
   return schedule.blocks.find(b => b.kind === 'pool' && b.index === rank) ?? null;
 }
 
+/**
+ * Début annoncé de chaque poule du tour (identifiant de la poule → ISO) : celui du bloc que le
+ * plan publié lui donne (§9), pour la feuille imprimée et son empreinte (docs/adr/0064). Une
+ * poule sans bloc annoncé n'a pas d'entrée ; sans version publiée, objet vide.
+ */
+export function announcedPoolStarts(
+  schedule: AnnouncedSchedule | null,
+  pools: ReadonlyArray<{ id: string; number: number }>
+): Record<string, string> {
+  const numbers = pools.map(p => p.number);
+  const out: Record<string, string> = {};
+  for (const p of pools) {
+    const block = announcedPoolBlock(schedule, p.number, numbers);
+    if (block) out[p.id] = block.start;
+  }
+  return out;
+}
+
 /** Bloc annoncé d'un tour du tableau (taille ; la petite finale, tour 3, va avec la finale) */
 export function announcedRoundBlock(
   schedule: AnnouncedSchedule | null,

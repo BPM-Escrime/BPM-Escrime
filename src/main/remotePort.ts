@@ -89,6 +89,9 @@ export function createRemoteAdminPort(opts: RemotePortOptions): RemoteAdminPort 
     },
     setActiveWave: (competitionId, matchIds, poolsClosed) =>
       setActiveWave(competitionId, matchIds, poolsClosed),
+    announcedScheduleChanged: competitionIds => {
+      for (const id of competitionIds) remoteServers.get(id)?.server.announced.changed();
+    },
     testWebhook: url =>
       postWebhook(url, { text: '✅ BPM - Escrime — test de notification webhook' }),
   };

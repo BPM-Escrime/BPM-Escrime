@@ -15,12 +15,20 @@ import { indexPrints, type PrintRecord } from '../../shared/domain/printing/prin
 import { logger, LogCategory } from '../../shared/services/logger';
 import { useToast } from '../components/Toast';
 import { useTranslation } from './useTranslation';
+import { useAnnouncedSchedule } from './useAnnouncedSchedule';
+import type { AnnouncedSchedule } from '../../shared/types/eventDay';
 
 export interface PrintTracking {
   /** Impressions par document (indexPrints) */
   index: ReadonlyMap<string, readonly PrintRecord[]>;
   /** Enregistre une impression ; un refus est journalisé, jamais bloquant */
   record: (output: PrintOutput, documents: readonly PrintedDocumentRef[]) => Promise<void>;
+  /**
+   * Horaire annoncé de l'épreuve (dernière version publiée, docs/adr/0079 §9) : heure imprimée
+   * sur les feuilles et comprise dans leur empreinte (docs/adr/0064) ; même source à l'impression
+   * et dans l'état affiché. Absent ou null sans version : feuilles en blanc, empreintes d'avant
+   */
+  schedule?: AnnouncedSchedule | null;
 }
 
 const EMPTY: ReadonlyMap<string, readonly PrintRecord[]> = new Map();
@@ -32,6 +40,7 @@ export function usePrintTracking(competitionId: string | undefined): PrintTracki
   const { showToast } = useToast();
   const { t } = useTranslation();
   const [records, setRecords] = useState<PrintRecord[]>([]);
+  const schedule = useAnnouncedSchedule(competitionId);
   const alive = useRef(true);
 
   const refresh = useCallback(async () => {
@@ -89,5 +98,5 @@ export function usePrintTracking(competitionId: string | undefined): PrintTracki
   );
 
   const index = useMemo(() => (records.length ? indexPrints(records) : EMPTY), [records]);
-  return useMemo(() => ({ index, record }), [index, record]);
+  return useMemo(() => ({ index, record, schedule }), [index, record, schedule]);
 }

@@ -289,7 +289,7 @@ class PublicDisplay {
   }
 
   handleArenaUpdate(data) {
-    window.bpApplyMatchCode?.(document, data); // code court du match de tableau (#2476)
+    window.bpApplyArenaHeader?.(document, data, window.T); // code du match (#2476), heure annoncée (adr/0079 §9)
     // Tireur prioritaire : cadre doré effacé dès que le match change (#1442)
     if (this._prioFencerId && data.match !== undefined) {
       const m = data.match;

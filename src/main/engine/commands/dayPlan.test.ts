@@ -521,6 +521,42 @@ d('plan publié (docs/adr/0079)', () => {
     ).toBeNull();
   });
 
+  it('publication : le serveur distant des épreuves du plan est prévenu une fois, après l’écriture (ADR-0079 §9)', async () => {
+    const { day, comp } = setup();
+    const seen: Array<{ ids: string[]; version: number | undefined }> = [];
+    const announcedScheduleChanged = vi.fn((ids: ReadonlyArray<string>) => {
+      // Appelé après l'écriture : la version est déjà lisible par le serveur distant
+      seen.push({ ids: [...ids], version: db.dayPlans.getVersion(day.id)?.version });
+    });
+    ctx = { ...ctx, remote: { admin: { announcedScheduleChanged } } as never };
+    await publish(day.id, 0);
+    expect(announcedScheduleChanged).toHaveBeenCalledTimes(1);
+    expect(seen).toEqual([{ ids: [comp.id], version: 1 }]);
+    // Version périmée : rien n'est publié, personne n'est prévenu
+    await expect(publish(day.id, 0)).rejects.toMatchObject({ code: 'day_plan_stale' });
+    expect(announcedScheduleChanged).toHaveBeenCalledTimes(1);
+  });
+
+  it('publication : sans serveur distant (MCP, tests) ou si la notification échoue, la publication réussit', async () => {
+    const { day } = setup();
+    // Port absent : ctx.remote undefined (cas des autres tests) ; admin absent
+    ctx = { ...ctx, remote: {} as never };
+    expect(await publish(day.id, 0)).toMatchObject({ version: 1 });
+    ctx = {
+      ...ctx,
+      remote: {
+        admin: {
+          announcedScheduleChanged: () => {
+            throw new Error('réseau en panne');
+          },
+        },
+      } as never,
+    };
+    vi.setSystemTime(H7 + MIN);
+    expect(await publish(day.id, 1)).toMatchObject({ version: 2 });
+    expect(db.dayPlans.getVersion(day.id)?.version).toBe(2);
+  });
+
   it('journée inconnue : event_day_not_found', async () => {
     await expect(publish('nope', 0)).rejects.toMatchObject({ code: 'event_day_not_found' });
     await expect(invoke(ctx, 'getPublishedDayPlan', { dayId: 'nope' })).rejects.toMatchObject({

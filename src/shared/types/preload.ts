@@ -329,7 +329,7 @@ export interface KioskScreenConfig {
   suivants: boolean;
   tableau: boolean;
   rotationSec: number;
-  /** Badge « fin estimée » de la phase en cours (défaut : affiché, #1077) */
+  /** Ancien badge « fin estimée » (#1077) : ignoré, la fin estimée a quitté le réseau (docs/adr/0079 §9) */
   eta?: boolean;
 }
 

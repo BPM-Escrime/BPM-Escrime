@@ -42,8 +42,11 @@ vi.mock('./tableauDialogState', () => ({
 }));
 
 vi.mock('../../../shared/utils/pdfExport', () => ({
-  generateTableauHTML: (ms: TableauMatch[], perPage: number) =>
-    `${ms.map(m => m.id).join('|')} /${perPage}`,
+  generateTableauHTML: (
+    ms: Array<TableauMatch & { announcedStart?: string | null }>,
+    perPage: number
+  ) =>
+    `${ms.map(m => m.id + (m.announcedStart ? `@${m.announcedStart}` : '')).join('|')} /${perPage}`,
   buildTableauStripQrs: async () => ({}),
 }));
 
@@ -176,6 +179,21 @@ describe('TableauSheetsPrintDialog', () => {
     rerender(<TableauSheetsPrintDialog {...p} selectedRounds={new Set([4])} />);
     await waitFor(() => expect(screen.getByTestId('html')).toHaveTextContent('d1 /2'));
     expect(screen.getByTestId('doc')).toHaveAttribute('data-file', 'Feuilles_4.pdf');
+  });
+
+  // Heure annoncée du tour par le plan publié (docs/adr/0079 §9) : portée par chaque feuille
+  it('heure annoncée du tour transmise à la feuille de chaque match ; sans version : rien', async () => {
+    const withTime = props({
+      announcedStartOf: m => (m.round === 8 ? '2026-12-15T09:00:00Z' : null),
+    });
+    const { rerender } = render(<TableauSheetsPrintDialog {...withTime} />);
+    await waitFor(() =>
+      expect(screen.getByTestId('html')).toHaveTextContent(
+        'q1@2026-12-15T09:00:00Z|q2@2026-12-15T09:00:00Z /2'
+      )
+    );
+    rerender(<TableauSheetsPrintDialog {...props({ announcedStartOf: () => null })} />);
+    await waitFor(() => expect(screen.getByTestId('html')).toHaveTextContent('q1|q2 /2'));
   });
 
   it('« seulement les nouvelles » : feuilles déjà imprimées retirées de l’aperçu et du rendu', async () => {

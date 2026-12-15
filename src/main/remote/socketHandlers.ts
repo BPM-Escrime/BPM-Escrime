@@ -40,6 +40,7 @@ export interface SocketHandlersContext extends ArenaRulesContext {
   readonly cyranoTeamHook: S['cyranoTeamHook'];
   readonly db: S['db'];
   readonly getArena: S['getArena'];
+  readonly announced: S['announced'];
   readonly getPublicTeamArenaState: S['getPublicTeamArenaState'];
   readonly getSessionReferees: S['getSessionReferees'];
   readonly handleArenaControl: S['handleArenaControl'];
@@ -192,6 +193,8 @@ export function setupSocketHandlers(ctx: SocketHandlersContext): void {
           blackCardEnabled: ctx.sessionBlackCardEnabled,
           referees: ctx.getSessionReferees(),
           refereeSelected: ctx.arenaRefereeSelected.get(data.arenaId) ?? false,
+          // Heure annoncée de la piste, jamais l'estimée (docs/adr/0079 §9)
+          announced: ctx.announced.forArena(arena),
           timerDuration: isPoolMatch ? ctx.sessionPoolTimerSeconds : ctx.sessionTableTimerSeconds,
           restSeconds: ctx.sessionRestSeconds,
           // Score limite et rangs du tableau : cartons P de la tablette (#2214)
@@ -223,7 +226,6 @@ export function setupSocketHandlers(ctx: SocketHandlersContext): void {
         socket.emit('rankings:update', { rankings: snapshot.rankings });
         socket.emit('pools:update', { pools: snapshot.pools });
         socket.emit('matches:update', { matches: snapshot.liveMatches });
-        if (snapshot.eta) socket.emit('eta:update', snapshot.eta);
       }
     });
 
@@ -477,6 +479,7 @@ export const SOCKET_HANDLERS_CONTEXT_KEYS = {
     'MAX_SOCKETS_PER_IP',
     'SOCKET_EVENTS_PER_SEC',
     'SOCKET_EVENT_BURST',
+    'announced',
     'arenaEventBuffer',
     'arenaRefereeSelected',
     'arenaScreenThemes',

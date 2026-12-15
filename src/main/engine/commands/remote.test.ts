@@ -119,6 +119,7 @@ function adminPort(): RemoteAdminPort {
     setActiveWave: (competitionId, matchIds, poolsClosed) => {
       waves.push([competitionId, matchIds, poolsClosed]);
     },
+    announcedScheduleChanged: () => undefined,
     testWebhook: async () => webhookResult,
   };
 }
