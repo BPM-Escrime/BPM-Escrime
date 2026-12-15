@@ -94,7 +94,7 @@ d('comptes du multi-poste par le moteur (docs/adr/0029)', () => {
       code: 'account_not_found',
     });
     await expect(
-      run(ctx, 'createStationAccount', { login: 'c1', password: PASSWORD, role: 'admin' })
+      run(ctx, 'createStationAccount', { login: 'c1', password: PASSWORD, role: 'inconnu' })
     ).rejects.toMatchObject({ code: 'invalid_input' });
   });
 

@@ -7,8 +7,9 @@
 import type { StationRole } from './roles';
 import type { StationAccountV2 } from './accountsV2';
 
-/** Rôles qu'on peut créer : tous les rôles système sauf `admin`, réservé au compte initial (ADR-0054 § 6, ADR-0060) */
+/** Rôles qu'on peut créer : tous les rôles système (ADR-0054 § 6, ADR-0029 « Comptes ») */
 export const CREATABLE_ROLES: readonly StationRole[] = [
+  'admin',
   'dayDirector',
   'competitionDirector',
   'assistant',

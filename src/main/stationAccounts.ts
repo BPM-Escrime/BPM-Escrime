@@ -151,17 +151,21 @@ function normalize(raw: unknown): StoredAccount | null {
   if (Array.isArray(a.roleIds)) {
     roleIds = a.roleIds.filter((r): r is string => typeof r === 'string');
     if (roleIds.length === 0) return null;
-    scopes = Array.isArray(a.scopes) ? a.scopes.filter(isScope) : [];
+    // Un doute donne un refus : portées absentes ou invalides → compte écarté, pas tout le poste
+    if (!Array.isArray(a.scopes) || !a.scopes.every(isScope)) return null;
+    scopes = a.scopes;
   } else {
     // Version 1 : rôle unique et épreuves désignées, lus tels quels (aucun droit gagné)
     if (typeof a.role !== 'string' || !isSystemRoleId(a.role)) return null;
+    // Un doute donne un refus : épreuves illisibles → compte écarté, pas tout le poste
+    if (!Array.isArray(a.competitionIds) || !a.competitionIds.every(c => typeof c === 'string')) {
+      return null;
+    }
     roleIds = [a.role as string];
     scopes = legacyScopes({
       id: a.id,
       role: a.role as StationRole,
-      competitionIds: Array.isArray(a.competitionIds)
-        ? a.competitionIds.filter((c): c is string => typeof c === 'string')
-        : [],
+      competitionIds: a.competitionIds as string[],
       ...(typeof a.arena === 'number' ? { arena: a.arena } : {}),
     });
   }
@@ -401,11 +405,15 @@ export function createStationAccounts(
         ...(patch.login !== undefined ? { login: patch.login.trim() } : {}),
         ...(patch.competitionIds !== undefined
           ? (() => {
-              const competitionIds = cleanCompetitionIds(patch.competitionIds);
-              return {
-                competitionIds,
-                scopes: legacyScopes({ id, role: account.role, competitionIds }),
-              };
+              // Seules les portées d'épreuve sont remplacées : arène, piste, phase… restent
+              const scopes: Scope[] = [
+                ...(account.scopes ?? []).filter(s => s.type !== 'competition'),
+                ...cleanCompetitionIds(patch.competitionIds).map((id): Scope => ({
+                  type: 'competition',
+                  id,
+                })),
+              ];
+              return { scopes, ...legacyFields(scopes) };
             })()
           : {}),
         ...(patch.password !== undefined ? { passwordHash: hashPassword(patch.password) } : {}),

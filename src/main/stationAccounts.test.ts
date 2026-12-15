@@ -2,7 +2,7 @@
  * Comptes du multi-poste (docs/adr/0029, lot 3) : fichier du poste, mot de passe haché,
  * identifiant unique, rôle assistant seul, sessions de 8 h, révocation.
  */
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -53,9 +53,19 @@ describe('comptes du multi-poste (docs/adr/0029)', () => {
     expect(() => create('b<script>')).toThrow(expect.objectContaining({ code: 'invalid_input' }));
     expect(() => create('b2', 'court')).toThrow(expect.objectContaining({ code: 'weak_password' }));
     expect(() => create('b2', '')).toThrow(expect.objectContaining({ code: 'weak_password' }));
-    expect(() => accounts.create({ login: 'dt', password: PASSWORD, role: 'admin' })).toThrow(
-      expect.objectContaining({ code: 'permission_denied' })
-    );
+    for (const role of [
+      'admin',
+      'dayDirector',
+      'competitionDirector',
+      'checkIn',
+      'referee',
+      'public',
+    ] as const) {
+      expect(accounts.create({ login: `r-${role}`, password: PASSWORD, role }).role).toBe(role);
+    }
+    expect(() =>
+      accounts.create({ login: 'x1', password: PASSWORD, role: 'inconnu' as never })
+    ).toThrow(expect.objectContaining({ code: 'permission_denied' }));
     expect(() => accounts.remove('absent')).toThrow(
       expect.objectContaining({ code: 'account_not_found' })
     );
@@ -457,5 +467,76 @@ describe('lecture défensive du fichier v2 (docs/adr/0054 §§ 1, 4, 6)', () => 
     const written = JSON.parse(fs.readFileSync(file(), 'utf8'));
     expect(written.accounts).toHaveLength(4);
     expect(written.accounts[0].scopes).toEqual([{ type: 'arena', id: '2' }]);
+  });
+});
+
+describe('doute à la lecture = refus ; mise à jour des épreuves (docs/adr/0054 § 6, § 3)', () => {
+  const file = () => path.join(dir, 'station-accounts.json');
+  const stamp = { passwordHash: 'x', createdAt: 'x', updatedAt: 'x' };
+
+  it('épreuves v1 illisibles ou portées v2 invalides : compte écarté, pas tout le poste', () => {
+    fs.writeFileSync(
+      file(),
+      JSON.stringify([
+        { id: 'a', login: 'Aa', role: 'assistant', competitionIds: 'c1', ...stamp },
+        { id: 'b', login: 'Bb', role: 'assistant', ...stamp },
+        { id: 'c', login: 'Cc', role: 'assistant', competitionIds: ['c1'], ...stamp },
+      ])
+    );
+    expect(accounts.list().map(a => a.id)).toEqual(['c']);
+    fs.writeFileSync(
+      file(),
+      JSON.stringify({
+        version: 2,
+        roles: [],
+        accounts: [
+          { id: 'd', login: 'Dd', roleIds: ['assistant'], ...stamp },
+          { id: 'e', login: 'Ee', roleIds: ['assistant'], scopes: [{ type: 'inconnu' }], ...stamp },
+          { id: 'f', login: 'Ff', roleIds: ['assistant'], scopes: [], ...stamp },
+        ],
+      })
+    );
+    const fresh = createStationAccounts(
+      () => dir,
+      () => clock
+    );
+    expect(fresh.list().map(a => a.id)).toEqual(['f']);
+  });
+
+  it('le signalement : fichier illisible journalisé', async () => {
+    const { logger } = await import('../shared/services/logger');
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
+    fs.writeFileSync(file(), '{ pas du json');
+    accounts.list();
+    expect(warn).toHaveBeenCalledOnce();
+    warn.mockRestore();
+  });
+
+  it('update des épreuves conserve les autres portées (piste, arène)', () => {
+    fs.writeFileSync(
+      file(),
+      JSON.stringify({
+        version: 2,
+        roles: [],
+        accounts: [
+          {
+            id: 'g',
+            login: 'Gg',
+            roleIds: ['assistant'],
+            scopes: [
+              { type: 'piste', id: '3' },
+              { type: 'competition', id: 'c1' },
+            ],
+            ...stamp,
+          },
+        ],
+      })
+    );
+    const next = accounts.update('g', { competitionIds: ['c2'] });
+    expect(next.scopes).toEqual([
+      { type: 'piste', id: '3' },
+      { type: 'competition', id: 'c2' },
+    ]);
+    expect(next.competitionIds).toEqual(['c2']);
   });
 });
