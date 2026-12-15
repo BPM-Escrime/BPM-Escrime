@@ -11,11 +11,7 @@ import type { Pool } from '../../shared/types';
 import { useToast } from './Toast';
 import { exportBlackCardReport, isBlackCardExclusion } from '../services/blackCardReport';
 import { useTranslation } from '../hooks/useTranslation';
-import {
-  exportResultsXMLFFE,
-  withTableauMaxScore,
-  type XmlProfile,
-} from '../../shared/utils/multiFormatExport';
+import type { XmlProfile } from '../../shared/utils/multiFormatExport';
 import {
   encodeFFFWin1252,
   exportFilteredResultsToFFF,
@@ -85,19 +81,7 @@ interface ResultsViewProps {
   stageEliminatedAt?: Map<string, string>;
   fencers?: Fencer[];
   pools?: Pool[];
-  /**
-   * Tours de poules un par un, le tour courant en dernier : un TourDePoules chacun dans le XML
-   * (#1957). Absent : `pools`, un seul tour
-   */
-  poolRounds?: Pool[][];
-  /** Entrants des tableaux arrêtés clos : qualifiés du tour qui les précède (XML, #1957) */
-  stageEntrantIds?: readonly string[];
   tableauMatches?: TableauMatch[];
-  /**
-   * Tableau de l'export XML (`xmlTableauMatches`, ADR-0076 décision 6) : sans le tableau arrêté
-   * clos qui précède le dernier tour de poules. Absent : `tableauMatches`
-   */
-  xmlTableauMatches?: TableauMatch[];
   consolationBrackets?: ConsolationBracket[];
   /** Classement de la consolante, à part du classement officiel (docs/adr/0078) */
   plateRanking?: FinalResult[];
@@ -107,8 +91,6 @@ interface ResultsViewProps {
    */
   closedTableaux?: Array<{ id: string; name: string; matches: TableauMatch[] }>;
   isLaserSabre?: boolean;
-  /** Score cible du tableau en cours (`ScoreMax` du XML, #1957) ; 0 ou absent : valeur par défaut */
-  tableMaxScore?: number;
   /** Tireurs triés/filtrés tels qu'affichés dans l'appel */
   appelFencers?: Fencer[];
   /** Appel figé de chaque tour de poules terminé (#1051) */
@@ -371,15 +353,11 @@ const ResultsView: React.FC<ResultsViewProps> = ({
   stageEliminatedAt,
   fencers,
   pools,
-  poolRounds,
-  stageEntrantIds,
   tableauMatches,
-  xmlTableauMatches,
   consolationBrackets,
   plateRanking = [],
   closedTableaux,
   isLaserSabre,
-  tableMaxScore,
   appelFencers,
   appelHistory,
   appelVisibleColumns,
@@ -555,41 +533,28 @@ const ResultsView: React.FC<ResultsViewProps> = ({
     }
   };
 
-  // Export XML, profil ffe ou fie (docs/adr/0076)
-  const exportXML = (profile: XmlProfile = 'ffe') => {
-    // Tours de poules (#1957) : le tour courant, et les tours clos avant lui
-    const rounds = poolRounds ?? (pools ? [pools] : []);
-    const xmlContent = exportResultsXMLFFE(
-      competition,
-      poolRanking,
-      fullResults.map(r => ({
-        rank: r.rank,
-        fencer: r.fencer,
-        eliminatedAt: r.eliminatedAt,
-      })),
-      rounds[rounds.length - 1],
-      withTableauMaxScore(xmlTableauMatches ?? tableauMatches, tableMaxScore),
-      undefined,
-      undefined,
-      // Tableaux de classement : une suite chacun (docs/adr/0046)
-      consolationBrackets?.map(b => ({
-        ...b,
-        matches: withTableauMaxScore(b.matches, tableMaxScore) ?? b.matches,
-      })),
-      { profile, previousPoolRounds: rounds.slice(0, -1), stageEntrantIds }
-    );
-
-    const blob = new Blob([xmlContent], { type: 'application/xml' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = exportFileName(
-      profile === 'fie'
-        ? [fileLabel.results(), competition.title, 'FIE']
-        : [fileLabel.results(), competition.title],
-      'xml'
-    );
-    link.click();
-    showToast('Export XML réussi !', 'success');
+  // Export XML, profil ffe ou fie (docs/adr/0076) : fichier construit par le moteur depuis la
+  // base (getResultsXml, décision 5) : tous les tours, horaires et arbitres des matchs
+  const exportXML = async (profile: XmlProfile = 'ffe') => {
+    try {
+      const { content } = await client.query('getResultsXml', {
+        competitionId: competition.id,
+        profile,
+      });
+      const blob = new Blob([content], { type: 'application/xml' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = exportFileName(
+        profile === 'fie'
+          ? [fileLabel.results(), competition.title, 'FIE']
+          : [fileLabel.results(), competition.title],
+        'xml'
+      );
+      link.click();
+      showToast('Export XML réussi !', 'success');
+    } catch (e) {
+      showToast((e as Error).message, 'error');
+    }
   };
 
   // Export FFF des résultats finaux (fin de compétition, forme de l'export Engarde)

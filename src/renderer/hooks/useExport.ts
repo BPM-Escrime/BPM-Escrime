@@ -5,7 +5,7 @@
  */
 
 import { useCallback } from 'react';
-import { Competition, Fencer, Pool, PoolRanking, FencerStatus, Referee } from '../../shared/types';
+import { Competition, Fencer, Pool, PoolRanking, FencerStatus } from '../../shared/types';
 import { logger, LogCategory } from '@shared/services/logger';
 import { FinalResult } from '../../shared/domain/tableau/tableauTypes';
 import {
@@ -13,8 +13,6 @@ import {
   exportFencersToTXT,
   exportFencersToFFF,
 } from '../../shared/utils/fencerExport';
-import type { XmlConsolationBracket } from '../../shared/utils/xmlTableauSuites';
-import { fencersWithoutSplit, type SplitHistoryEntry } from '../../shared/domain/formula/splitPlan';
 import { usePdfTemplateStore } from '../../features/pdfTemplates/hooks/usePdfTemplateStore';
 import { useToast } from '../components/Toast';
 import { usePlatform } from '../platform/PlatformContext';
@@ -22,19 +20,12 @@ import { formatQuestPerMatch } from '../../shared/utils/poolCalculations';
 import {
   exportResultsHTML,
   exportRankingCSV,
-  exportResultsXMLFFE,
   exportDetailedStatsCSV,
-  withTableauMaxScore,
-  type TableauMatchForXML,
   type XmlProfile,
 } from '../../shared/utils/multiFormatExport';
 
 import { computePoolStrips } from '../../shared/utils/poolStrips';
 import { isSplitPool } from '../../shared/domain/pools/splitPool';
-import {
-  tableauStageEntrantIds,
-  type TableauStageRecord,
-} from '../../shared/domain/tableau/tableauStage';
 import { useStripAvailability } from './useStripAvailability';
 import { useBpmClient } from '../api/BpmClientContext';
 import type { PoolStripQr } from '../../shared/utils/pdfExport';
@@ -104,39 +95,9 @@ export type XmlExportTarget = 'file' | 'greg' | 'greg-auto' | { ftp: FtpPublishC
 interface UseExportProps {
   competition: Competition;
   showToast: ReturnType<typeof useToast>['showToast'];
-  /** Matchs du tableau, joints au XML (phase de tableaux, #1328) */
-  tableauMatches?: TableauMatchForXML[];
-  /** Tableaux de classement (« toutes les places ») : une suite chacun (docs/adr/0046) */
-  consolationBrackets?: XmlConsolationBracket<TableauMatchForXML>[];
-  /** Score cible du tableau en cours (`ScoreMax` du XML, #1957) ; 0 ou absent : valeur par défaut */
-  tableMaxScore?: number;
-  /** Tireurs courants : statut / carton noir à jour pour le classement du XML (#1418) */
-  fencers?: Fencer[];
-  /** Arbitres courants : liste + affectations publiées sur GREG (#1328) */
-  referees?: Referee[];
-  /** Scission (ADR-0039) : tireurs des filles hors liste d'appel du XML (#2719) */
-  splitHistory?: readonly SplitHistoryEntry[];
-  /** Poules du tour courant : celles du XML quand l'appelant n'en donne pas (#1957) */
-  currentPools?: Pool[];
-  /** Tours de poules clos, le plus ancien en premier : un TourDePoules chacun (#1957) */
-  poolHistory?: Pool[][];
-  /** Tableaux arrêtés clos (ADR-0037) : leurs entrants, qualifiés du tour qui les précède (#1957) */
-  stageHistory?: readonly TableauStageRecord[];
 }
 
-export const useExport = ({
-  competition,
-  showToast,
-  tableauMatches,
-  consolationBrackets,
-  tableMaxScore,
-  fencers,
-  referees,
-  splitHistory,
-  currentPools,
-  poolHistory,
-  stageHistory,
-}: UseExportProps) => {
+export const useExport = ({ competition, showToast }: UseExportProps) => {
   const poolTemplate = usePdfTemplateStore(s => s.templates.pool);
   const platform = usePlatform();
   const client = useBpmClient();
@@ -387,17 +348,11 @@ export const useExport = ({
     [competition.title, downloadFile, showToast]
   );
 
-  // Export XML (fichier), profil ffe ou fie (docs/adr/0076) ; publication sur GREG (#1328) ou un
-  // serveur distant (#1331) par le contrat, toujours au profil ffe : le moteur construit le XML
-  // depuis la base et l'envoie (publishResults, ADR-0022)
+  // Export XML (fichier), profil ffe ou fie (docs/adr/0076), et publication sur GREG (#1328) ou un
+  // serveur distant (#1331), toujours au profil ffe : le moteur construit le XML depuis la base
+  // (getResultsXml, publishResults ; ADR-0022, ADR-0076 décision 5)
   const exportResultsXML = useCallback(
-    async (
-      poolRanking: PoolRanking[],
-      finalResults: FinalResult[],
-      pools?: Pool[],
-      target: XmlExportTarget = 'file',
-      profile: XmlProfile = 'ffe'
-    ) => {
+    async (target: XmlExportTarget = 'file', profile: XmlProfile = 'ffe') => {
       if (target !== 'file') {
         try {
           const result = await client.call('publishResults', {
@@ -413,26 +368,10 @@ export const useExport = ({
         return;
       }
       try {
-        const xml = exportResultsXMLFFE(
-          competition,
-          poolRanking,
-          finalResults,
-          pools ?? currentPools,
-          withTableauMaxScore(tableauMatches, tableMaxScore),
-          // Liste d'appel : sans les tireurs passés dans une branche (ADR-0039, #2719)
-          fencers && fencersWithoutSplit(fencers, splitHistory ?? []),
-          referees,
-          consolationBrackets?.map(b => ({
-            ...b,
-            matches: withTableauMaxScore(b.matches, tableMaxScore) ?? b.matches,
-          })),
-          // Tous les tours de poules : tours clos avant le tour courant (#1957)
-          {
-            profile,
-            previousPoolRounds: poolHistory,
-            stageEntrantIds: tableauStageEntrantIds(stageHistory ?? []),
-          }
-        );
+        const { content } = await client.query('getResultsXml', {
+          competitionId: competition.id,
+          profile,
+        });
         const fie = profile === 'fie';
         // Enregistrement par la plateforme : contenu, jamais chemin (ADR-0021)
         const saved = await platform.saveFile({
@@ -447,7 +386,7 @@ export const useExport = ({
             { name: 'Fichier XML', extensions: ['xml'] },
             { name: 'Tous les fichiers', extensions: ['*'] },
           ],
-          content: xml,
+          content,
           mimeType: 'application/xml',
         });
         if (saved) showToast(`Export XML ${fie ? 'FIE' : 'FFE'} réussi`, 'success');
@@ -456,21 +395,7 @@ export const useExport = ({
         showToast('Export XML échoué', 'error');
       }
     },
-    [
-      client,
-      competition,
-      platform,
-      showToast,
-      tableauMatches,
-      consolationBrackets,
-      tableMaxScore,
-      fencers,
-      referees,
-      splitHistory,
-      currentPools,
-      poolHistory,
-      stageHistory,
-    ]
+    [client, competition, platform, showToast]
   );
 
   // Export statistiques détaillées CSV

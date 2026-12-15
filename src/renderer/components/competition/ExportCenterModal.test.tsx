@@ -96,14 +96,14 @@ describe('centre d’export : poste client (#2721)', () => {
     await waitFor(() => expect(greg).not.toHaveAttribute('aria-disabled'));
     expect(screen.getByText('exportCenter.ftp_publish')).toBeInTheDocument();
     fireEvent.click(greg);
-    expect(exportResultsXML).toHaveBeenCalledWith([], expect.any(Array), [], 'greg');
+    expect(exportResultsXML).toHaveBeenCalledWith('greg');
     expect(screen.queryByText('client.publish_on_server')).toBeNull();
   });
 
   it('XML (FIE) : fichier au profil fie (docs/adr/0076)', async () => {
     const exportResultsXML = renderResults('disconnected');
     fireEvent.click(screen.getByText('results.export_xml_fie'));
-    expect(exportResultsXML).toHaveBeenCalledWith([], expect.any(Array), [], 'file', 'fie');
+    expect(exportResultsXML).toHaveBeenCalledWith('file', 'fie');
     await waitFor(() => expect(screen.getByText('exportCenter.ftp_publish')).toBeInTheDocument());
   });
 

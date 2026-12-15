@@ -52,7 +52,7 @@ const pdf = vi.hoisted(() => ({
 }));
 vi.mock('../../shared/utils/pdfExport/teamPdf', () => pdf);
 // Exports fédéraux (#1949) : résultats transmis espionnés
-const federal = vi.hoisted(() => ({ fff: vi.fn(), xml: vi.fn() }));
+const federal = vi.hoisted(() => ({ fff: vi.fn() }));
 vi.mock('../../shared/utils/fencerExport', async importOriginal => {
   const actual = await importOriginal<typeof import('../../shared/utils/fencerExport')>();
   return {
@@ -60,14 +60,6 @@ vi.mock('../../shared/utils/fencerExport', async importOriginal => {
     exportTeamResultsToFFF: federal.fff.mockImplementation(actual.exportTeamResultsToFFF),
   };
 });
-vi.mock('../../shared/utils/multiFormatExport', async importOriginal => {
-  const actual = await importOriginal<typeof import('../../shared/utils/multiFormatExport')>();
-  return {
-    ...actual,
-    exportTeamResultsXMLFFE: federal.xml.mockImplementation(actual.exportTeamResultsXMLFFE),
-  };
-});
-
 import { TeamManagerView, type TeamViewMode } from './TeamManagerView';
 import { ConfirmProvider } from './ConfirmDialog';
 import { ToastProvider } from './Toast';
@@ -440,7 +432,7 @@ describe('TeamManagerView — PDF du classement lu dans l’état (teams.finalRa
 });
 
 describe('TeamManagerView — export fédéral lu dans l’état (teams.finalRanking, docs/adr/0044)', () => {
-  it('FFF et XML FFE : classement final du moteur, équipe coupée comprise, sans poule', async () => {
+  it('FFF : classement final du moteur, équipe coupée comprise ; XML FFE et FIE : fichier du moteur', async () => {
     URL.createObjectURL = vi.fn(() => 'blob:x');
     URL.revokeObjectURL = vi.fn();
     data.teams = [team('ta', 'Alpha'), team('tb', 'Bravo'), team('tc', 'Charlie')];
@@ -457,7 +449,22 @@ describe('TeamManagerView — export fédéral lu dans l’état (teams.finalRan
       ],
       provisional: false,
     };
-    show('ranking', { formula: tableauOnly });
+    // XML : fichier construit par le moteur (getResultsXml, docs/adr/0076 décision 5)
+    const query = vi.fn(async () => ({ content: '<CompetitionParEquipes/>' }));
+    render(
+      <BpmClientProvider client={{ query } as unknown as BpmClient}>
+        <ToastProvider>
+          <ConfirmProvider>
+            <TeamManagerView
+              competition={competition({ formula: tableauOnly })}
+              fencers={[]}
+              view="ranking"
+              onNavigate={vi.fn()}
+            />
+          </ConfirmProvider>
+        </ToastProvider>
+      </BpmClientProvider>
+    );
     const expected = [
       [1, 'Bravo'],
       [2, 'Alpha'],
@@ -469,22 +476,13 @@ describe('TeamManagerView — export fédéral lu dans l’état (teams.finalRan
     const [, fffResults] = federal.fff.mock.calls[0] as [unknown, Results];
     expect(fffResults.map(r => [r.rank, r.name])).toEqual(expected);
     fireEvent.click(screen.getByRole('button', { name: frT('results.export_xml_ffe') }));
-    await waitFor(() => expect(federal.xml).toHaveBeenCalled());
-    const [, xmlResults] = federal.xml.mock.calls[0] as [unknown, Results];
-    expect(xmlResults.map(r => [r.rank, r.name])).toEqual(expected);
-    expect(federal.xml.mock.calls[0][4]).toEqual({ profile: 'ffe' });
-    // XML (FIE) : même classement, profil fie (docs/adr/0076)
+    await waitFor(() =>
+      expect(query).toHaveBeenCalledWith('getResultsXml', { competitionId: 'c1', profile: 'ffe' })
+    );
     fireEvent.click(screen.getByRole('button', { name: frT('results.export_xml_fie') }));
-    await waitFor(() => expect(federal.xml).toHaveBeenCalledTimes(2));
-    const [, fieResults, , , fieOptions] = federal.xml.mock.calls[1] as [
-      unknown,
-      Results,
-      unknown,
-      unknown,
-      unknown,
-    ];
-    expect(fieResults.map(r => [r.rank, r.name])).toEqual(expected);
-    expect(fieOptions).toEqual({ profile: 'fie' });
+    await waitFor(() =>
+      expect(query).toHaveBeenCalledWith('getResultsXml', { competitionId: 'c1', profile: 'fie' })
+    );
   });
 });
 

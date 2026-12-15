@@ -31,10 +31,8 @@ interface ExportCenterModalProps {
   exportRankingExcelCSV: (ranking: PoolRanking[]) => void;
   exportResults: (results: FinalResult[], format: 'csv' | 'json') => void;
   exportResultsHTML: (ranking: PoolRanking[], results: FinalResult[]) => void;
+  /** XML des résultats construit par le moteur (getResultsXml, publishResults ; docs/adr/0076) */
   exportResultsXML: (
-    ranking: PoolRanking[],
-    results: FinalResult[],
-    pools?: Pool[],
     target?: XmlExportTarget,
     /** Profil du fichier (docs/adr/0076) ; absent : ffe */
     profile?: XmlProfile
@@ -146,18 +144,11 @@ const ExportCenterModal: React.FC<ExportCenterModalProps> = ({
           <Button onClick={() => exportResults(finalResults, 'csv')}>CSV</Button>
           <Button onClick={() => exportResults(finalResults, 'json')}>JSON</Button>
           <Button onClick={() => exportResultsHTML(overallRanking, finalResults)}>HTML</Button>
-          <Button onClick={() => exportResultsXML(overallRanking, finalResults, pools)}>
-            XML FFE
-          </Button>
-          <Button
-            onClick={() => exportResultsXML(overallRanking, finalResults, pools, 'file', 'fie')}
-          >
+          <Button onClick={() => exportResultsXML()}>XML FFE</Button>
+          <Button onClick={() => exportResultsXML('file', 'fie')}>
             {t('results.export_xml_fie')}
           </Button>
-          <Button
-            disabledReason={serverOnly}
-            onClick={() => exportResultsXML(overallRanking, finalResults, pools, 'greg')}
-          >
+          <Button disabledReason={serverOnly} onClick={() => exportResultsXML('greg')}>
             {t('exportCenter.publish_greg')}
           </Button>
         </Section>
@@ -170,11 +161,7 @@ const ExportCenterModal: React.FC<ExportCenterModalProps> = ({
               {serverOnly}
             </p>
           ) : (
-            <FtpPublishForm
-              onPublish={config =>
-                exportResultsXML(overallRanking, finalResults, pools, { ftp: config })
-              }
-            />
+            <FtpPublishForm onPublish={config => exportResultsXML({ ftp: config })} />
           )}
         </Section>
       )}
