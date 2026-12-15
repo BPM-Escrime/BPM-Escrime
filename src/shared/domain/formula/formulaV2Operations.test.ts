@@ -12,7 +12,9 @@ import {
   friezeOfV2,
   insertOptionsV2,
   removeV2,
+  simulationFormulaOf,
 } from './formulaV2Operations';
+import type { PoolRoundPhase } from './formulaV2';
 import { operationsBetweenV2 } from './formulaV2Diff';
 
 /** Messages des remarques (les codes et les phases ont leurs propres tests) */
@@ -460,5 +462,109 @@ describe('tableau arrêté à N (ADR-0037, D2)', () => {
       id
     );
     expect(flatSettingsOf(f).poolWinnersOnly).toBe(true);
+  });
+
+  it('setPhase : une entrée garde son départage « ties » (docs/adr/0049) à l’enregistrement', () => {
+    const f = applyOperationsV2(
+      epee(),
+      [
+        { op: 'setPhase', phase: 'tableau', settings: { stopAt: 16 } },
+        { op: 'insertPhase', brick: 'tableau', at: 2 },
+        {
+          op: 'setPhase',
+          phase: 'tableau-1',
+          settings: {
+            entries: [
+              { from: 'pool-0', ranks: { from: 1, to: 8 }, ties: 'initial_ranking' },
+              { from: 'pool-0', ranks: { from: 9, to: 12 }, ties: 'barrage' },
+            ],
+          },
+        },
+      ],
+      id
+    );
+    const entries = (f.phases[2] as { entries?: unknown[] }).entries;
+    const source = f.phases[0].id;
+    expect(entries).toEqual([
+      { from: source, ranks: { from: 1, to: 8 }, ties: 'initial_ranking' },
+      { from: source, ranks: { from: 9, to: 12 }, ties: 'barrage' },
+    ]);
+  });
+
+  it('setPhase : numéros de série, count et fill enregistrés (docs/adr/0082)', () => {
+    const f = applyOperationsV2(
+      epee(),
+      [
+        { op: 'setPhase', phase: 'tableau', settings: { stopAt: 64 } },
+        { op: 'insertPhase', brick: 'pool', at: 2 },
+        {
+          op: 'setPhase',
+          phase: 'pool-1',
+          settings: {
+            sizeMin: 6,
+            sizeMax: 6,
+            target: 96,
+            entries: [
+              { from: 'initial', serials: { to: 1000 }, count: 16 },
+              { from: 'pool-0', ranks: { from: 1, fill: true }, ties: 'initial_ranking' },
+            ],
+          },
+        },
+      ],
+      id
+    );
+    expect((f.phases[2] as PoolRoundPhase).entries).toEqual([
+      { from: 'initial', serials: { to: 1000 }, count: 16 },
+      { from: f.phases[0].id, ranks: { from: 1, fill: true }, ties: 'initial_ranking' },
+    ]);
+  });
+
+  it('setPhase : « fill » sans effectif cible refusé par les remarques de la formule', () => {
+    const f = applyOperationsV2(
+      epee(),
+      [
+        { op: 'setPhase', phase: 'tableau', settings: { stopAt: 64 } },
+        { op: 'insertPhase', brick: 'pool', at: 2 },
+        {
+          op: 'setPhase',
+          phase: 'pool-1',
+          settings: { entries: [{ from: 'pool-0', ranks: { from: 1, fill: true } }] },
+        },
+      ],
+      id
+    );
+    expect(formulaV2Issues(f, { weapon: Weapon.EPEE }).join()).toMatch(/target/);
+  });
+
+  it('simulationFormulaOf : numéros de série et fill ramenés à des plages de places', () => {
+    const f = applyOperationsV2(
+      epee(),
+      [
+        { op: 'setPhase', phase: 'tableau', settings: { stopAt: 64 } },
+        { op: 'insertPhase', brick: 'pool', at: 2 },
+        {
+          op: 'setPhase',
+          phase: 'pool-1',
+          settings: {
+            sizeMin: 6,
+            sizeMax: 6,
+            target: 100,
+            entries: [
+              { from: 'initial', serials: { to: 1000 }, count: 16 },
+              { from: 'initial', serials: { from: 1001 }, count: 16 },
+              { from: 'pool-0', ranks: { from: 1, fill: true } },
+            ],
+          },
+        },
+      ],
+      id
+    );
+    const sim = simulationFormulaOf(f);
+    const entries = (sim.phases[2].config as { entries?: unknown[] }).entries;
+    expect(entries).toEqual([
+      { from: 'initial', ranks: { from: 1, to: 16 } },
+      { from: 'initial', ranks: { from: 1, to: 16 } },
+      { from: f.phases[0].id, ranks: { from: 1, to: 4 } },
+    ]);
   });
 });

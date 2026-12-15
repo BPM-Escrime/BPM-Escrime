@@ -2,7 +2,8 @@
  * BPM - Escrime - Modèles fédéraux FFE, fleuret, saison 2025-2026 (docs/adr/0047), lecture seule
  * Source : FFE, Règlement sportif fleuret 2025-2026, mis à jour le 01-09-2025. Il renvoie à la FIE
  * pour ce qu'il ne précise pas (art. 1) : relais FIE (o.97, o.99), 3e place, tableau strict.
- * Tous « à valider ». Arme fleuret seulement : les règlements épée et sabre ne sont pas fournis.
+ * Tous « à valider ». Arme fleuret seulement : l'épée est dans ffe-2025-2026-epee.ts, le règlement
+ * du sabre n'est pas fourni.
  * - « jusqu'à N % d'éliminés » : N % par défaut, **à régler par le DT** ;
  * - décalage par club : séparation par club du tirage des poules (défaut de BPM) ;
  * - touches et chronos : valeurs par défaut de BPM (règles du jeu, non fournies) ;

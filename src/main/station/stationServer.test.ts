@@ -15,6 +15,7 @@ import { Category, Gender, Weapon } from '../../shared/types';
 import { buildDefaultCompetitionSettings } from '../../shared/utils/defaultCompetitionSettings';
 import type { ApiEnvelope } from '../../shared/api/client';
 import { createStationAccounts, type StationAccounts } from '../stationAccounts';
+import { createStationAudit } from '../stationAudit';
 import { setNameMasking } from '../remote/publicDto';
 import { ensureCert } from '../certManager';
 import { STATION_COOKIE, STATION_LOGIN_PATH, STATION_PASSWORD_PATH } from './stationApi';
@@ -326,6 +327,34 @@ d('mode Client-Serveur : comptes, connexion et /api (docs/adr/0029)', () => {
       source: 'station',
       author: `${account.id}@${session}`,
     });
+  });
+
+  it('refus d’un compte sur le vrai /api : une ligne dans station-audit.log (ADR-0054 § 8)', async () => {
+    await station.stop();
+    station = createStationServer({
+      db,
+      userDataDir: () => dir,
+      accounts: () => accounts,
+      host: '127.0.0.1',
+      reserve,
+      stationPort: () => ({ accounts, audit: createStationAudit(() => dir) }) as never,
+    });
+    const account = accounts.create({ login: 'a1', password: ACCOUNT_PASSWORD, role: 'assistant' });
+    base = (await station.update({ enabled: true, port: somePort(), useHttps: false })).url!;
+    const { token, sessionId } = await (await stationLogin('a1', ACCOUNT_PASSWORD)).json();
+    const s = await connect(undefined, token);
+    const r = await new Promise<ApiEnvelope<any>>(res =>
+      s.emit('api:invoke', 'createCompetition', { title: 'Interdite' }, res)
+    );
+    expect(r.ok).toBe(false);
+    const lines = fs.readFileSync(path.join(dir, 'station-audit.log'), 'utf8').trim().split('\n');
+    expect(JSON.parse(lines[lines.length - 1])).toMatchObject({
+      account: account.id,
+      session: sessionId,
+      command: 'createCompetition',
+      decision: 'permission_denied',
+    });
+    expect(lines.join('')).not.toContain('Interdite');
   });
 
   it('désactiver le mode serveur ferme les connexions des postes clients', async () => {

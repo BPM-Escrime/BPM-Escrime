@@ -267,6 +267,10 @@ describe('droits du contrat (ADR-0054)', () => {
   it('droit d’épreuve sans competitionId : lecture, ou commande de la journée', () => {
     const bad = ops
       .filter(([, d]) => !operationPermissions(d as never).every(p => STATION_PERMISSIONS.has(p)))
+      // Comptes et rôles : droit station:manage_accounts, hors épreuve (ADR-0054 § 7)
+      .filter(
+        ([, d]) => !operationPermissions(d as never).every(p => p === 'station:manage_accounts')
+      )
       .filter(([, d]) => d.kind === 'command' && !hasCompetitionId(d))
       .map(([n]) => n)
       .sort();

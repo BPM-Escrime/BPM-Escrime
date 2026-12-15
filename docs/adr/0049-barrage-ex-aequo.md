@@ -1,6 +1,6 @@
 # ADR-0049 — Barrage des ex aequo à une barre : poule de barrage en 5 touches, à la coupe de qualification et à la borne d'une entrée directe
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-11-29) ; amendée le 2026-11-29 (catégorie `rule` de `barrage_pending` ; `'draw'` retiré de `entries[].ties` ; barrage d'une borne d'entrée gardé dans l'état ; statut spécial refusé en barrage ; validé par le mainteneur) ; amendée le 2026-11-29 (un barrage par coupe dans l'état, `barrages` ; un seul en cours ; validé par le mainteneur) ; amendée le 2026-11-29 (barrage d'entrée figé dès le premier tirage qui suit sa clôture ; relance d'un barrage ouvert par `replace` ; validé par le mainteneur) ; amendée le 2026-11-30 (barrage ouvert effacé par la coupe ou le tirage qui passe sans lui ; validé par le mainteneur) ; amendée le 2026-12-09 (o.73.2.f appliqué par analogie ; décision inchangée ; validé par le mainteneur)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-11-29) ; amendée le 2026-11-29 (catégorie `rule` de `barrage_pending` ; `'draw'` retiré de `entries[].ties` ; barrage d'une borne d'entrée gardé dans l'état ; statut spécial refusé en barrage ; validé par le mainteneur) ; amendée le 2026-11-29 (un barrage par coupe dans l'état, `barrages` ; un seul en cours ; validé par le mainteneur) ; amendée le 2026-11-29 (barrage d'entrée figé dès le premier tirage qui suit sa clôture ; relance d'un barrage ouvert par `replace` ; validé par le mainteneur) ; amendée le 2026-11-30 (barrage ouvert effacé par la coupe ou le tirage qui passe sans lui ; validé par le mainteneur) ; amendée le 2026-12-09 (o.73.2.f appliqué par analogie ; décision inchangée ; validé par le mainteneur) ; amendée le 2026-12-15 (borne de fin calculée d'une entrée `fill`, [ADR-0082](0082-entrees-par-numero-de-serie.md) ; validé par le mainteneur le 2026-12-15)
 - **Date** : 2026-11-29
 - **Tickets** : #1948 (barrage, après G5), #2356, #2357 ; précise [ADR-0040](0040-ex-aequo-a-la-barre.md) (réglage `ties`, valeur `'barrage'`) et [ADR-0048](0048-entrees-directes-tableau-preliminaire.md) (plage d'une entrée directe) ; s'appuie sur [ADR-0002](0002-couches-et-dependances.md), [ADR-0005](0005-journal-un-fait-un-chemin.md), [ADR-0007](0007-format-evenement.md), [ADR-0008](0008-nommage-contrat.md), [ADR-0009](0009-codes-erreur.md), [ADR-0017](0017-projections-etat-epreuve.md)
 
@@ -36,7 +36,9 @@
   des commandes de coupe (`closePoolRound`, `generateTableau`, `splitCompetition`).
 - Borne d'une entrée directe : une entrée `from: <phase>` gagne le réglage facultatif
   `ties` (`'initial_ranking' | 'barrage'`), appliqué aux ex aequo à cheval sur sa borne de fin
-  (`ranks.to`). Absent : la coupe par position d'aujourd'hui, inchangée. `'all'` n'y a pas de
+  (`ranks.to`, ou pour une entrée qui complète l'effectif, `ranks.fill`, la borne calculée
+  `ranks.from` − 1 + X, ADR-0082) _(amendé le 2026-12-15 : remplace « sa borne de fin
+  (`ranks.to`) »)_. Absent : la coupe par position d'aujourd'hui, inchangée. `'all'` n'y a pas de
   sens (la plage a une taille fixe) ; `'draw'` n'y serait figé nulle part (la plage est relue à
   chaque tirage) : tous deux sont refusés (`invalid_settings`) _(amendé le 2026-11-29 :
   remplace « `'initial_ranking' | 'draw' | 'barrage'` … `'all'` n'y a pas de sens (la plage a

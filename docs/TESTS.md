@@ -120,10 +120,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 34 | 329 |
-| `src/main/` | 237 | 2252 |
+| `src/main/` | 239 | 2316 |
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 67 | 357 |
-| `src/renderer/components/` | 207 | 1363 |
+| `src/renderer/components/` | 207 | 1369 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
 | `src/remote/` | 71 | 539 |
 | `src/renderer/api/` | 10 | 47 |
@@ -136,13 +136,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 9 | 45 |
-| `src/shared/domain/` | 135 | 1769 |
+| `src/shared/domain/` | 138 | 1887 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **956** | **8146** |
+| **Total** | **961** | **8334** |
 
-Unitaires : 927 fichiers, 8076 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 932 fichiers, 8264 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3646,7 +3646,7 @@ Unitaires : 927 fichiers, 8076 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/api/wsAdapter.test.ts</code> — 15 tests</summary>
+<summary><code>src/main/engine/api/wsAdapter.test.ts</code> — 18 tests</summary>
 
 - refuse une poignée de main sans jeton valide
 - sert une requête de lecture de l’épreuve du serveur
@@ -3661,19 +3661,25 @@ Unitaires : 927 fichiers, 8076 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - plafond des abonnements : 20 sans compte, celui d’une application avec compte (#2727)
 - compte supprimé : appel refusé, socket fermé
 - wsAccountRefusal : bail exigé pour la structure (DT d’épreuve), poste jamais servi
+- wsAccountRefusal : rôles, portées et retraits du compte v2 pèsent (ADR-0054 §§ 2-4)
+- refus d’un compte consigné au journal de sécurité, sans entrée ni nom (ADR-0054 § 8)
+- refus lease\_required consigné au journal de sécurité (ADR-0054 § 8)
 - avis de toutes les épreuves : épreuve créée sur le serveur reçue par le client (#2720)
 - wsAccountRefusal : lecture sans épreuve servie, commande sans épreuve refusée (#2720)
 
 </details>
 
 <details>
-<summary><code>src/main/engine/api/wsLocalRefusal.test.ts</code> — 6 tests</summary>
+<summary><code>src/main/engine/api/wsLocalRefusal.test.ts</code> — 8 tests</summary>
 
 - **wsRefusal : opérations %s\*** _(each)_
   - le contrat compte des opérations de ce groupe
   - aucun droit du groupe n’est servi sur le réseau
   - %s est refusé (permission\_denied) _(each)_
   - %s est refusé à un compte, même admin (permission\_denied) _(each)_
+- **comptes et rôles : servis à qui détient station:manage\_accounts (ADR-0054 § 7)**
+  - le contrat compte ces opérations, jamais en outil MCP
+  - %s : refusé sans le droit, servi avec lui _(each)_
 - **opérations du poste : pas d’outil MCP**
   - aucune opération club:\*, station:\* ou remote:\* n’est exposée à l’agent, sauf exception d’ADR
 - **STATION\_PERMISSIONS (pas de journal, pas de réseau)**
@@ -3692,10 +3698,11 @@ Unitaires : 927 fichiers, 8076 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/api/wsServerMode.test.ts</code> — 12 tests</summary>
+<summary><code>src/main/engine/api/wsServerMode.test.ts</code> — 13 tests</summary>
 
 - **--server : fonctions du poste au rôle admin (ADR-0060)**
   - admin accède aux fonctions du poste (listStationAccounts, getStationSettings)
+  - admin limité à une portée : fonctions du poste refusées même en --server
   - les autres rôles restent refusés (fonctions du poste)
   - hors --server : admin toujours refusé (ADR-0029)
   - %s refusé même à admin en --server _(each)_
@@ -3724,7 +3731,7 @@ Unitaires : 927 fichiers, 8076 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/barrage.test.ts</code> — 19 tests</summary>
+<summary><code>src/main/engine/commands/barrage.test.ts</code> — 21 tests</summary>
 
 - coupe du tour (2 ex aequo) : simulation, barrage\_pending, generateBarrage, score, coupe relancée
 - tableau (3 ex aequo, égalité absolue tirée au sort), réouverture par clearScore
@@ -3744,6 +3751,8 @@ Unitaires : 927 fichiers, 8076 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - « barrage » réglé et coupe nette : ni barrage, ni refus
 - match de barrage : abandon, forfait, exclusion refusés (unsupported\_format)
 - mixte A : l’ordre du barrage sert au tableau principal après le préliminaire et à un nouveau tirage ; plus de réouverture
+- borne calculée d’une entrée qui complète l’effectif (fill, docs/adr/0082) : barrage d’entrée reconstruit d’après le journal
+- entrée fill et coupe de la même source en barrage : le barrage de coupe n’est pas pris pour un barrage d’entrée (docs/adr/0082)
 - deux barrages : un seul en cours ; la borne d’entrée close reste à côté du barrage de coupe
 
 </details>
@@ -3999,7 +4008,7 @@ Unitaires : 927 fichiers, 8076 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/directEntries.test.ts</code> — 20 tests</summary>
+<summary><code>src/main/engine/commands/directEntries.test.ts</code> — 30 tests</summary>
 
 - exemptés, 16 premiers des poules, préliminaire jusqu’à 32, tableau de 64 en trois blocs
 - séries 2 et 1 entrées aux tours 2 et 3, en tête du serpentin
@@ -4007,6 +4016,7 @@ Unitaires : 927 fichiers, 8076 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - tour suivant : qualifiés = cible − entrées directes présentes
 - tableau : entrées directes en tête, puis les meilleurs des poules jusqu’à la cible
 - outils MCP générés : entries et target portés par update\_competition\_formula
+- serials, count et fill : décrits par l’outil MCP, enregistrés par updateCompetitionFormula et par l’outil
 - updateCompetitionFormula : entrées par la clé de la phase, verrou S6, équipes refusées
 - score maximum et petite finale du second tableau ; effectif cible verrouillé (S6)
 - figé au premier tirage, pas recalculé par un nouveau tirage, rendu par getCompetitionState
@@ -4021,6 +4031,17 @@ Unitaires : 927 fichiers, 8076 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - épreuve sans poules : skipPools ne fige rien, le tableau fige son ordre d’entrée
 - épreuve sans poules, ex aequo et non classés : entryOrder suit la graine du tableau, un seul départage
 - épreuve sans poules, tirage manuel : entryOrder = ordre d’entrée issu de la saisie
+- **modèle 23.2 à pleine échelle (nationale de 96)**
+  - 5 du top 64 FIE : X = 96 − 21 − 64 = 11, nationale de 96 = 21 directs + 11 + 64 du tableau
+  - 20 du top 64 FIE : seuls 16 entrent, les 4 autres jouent la qualificative, X = 0
+- **même forme à petite échelle (2 FIE, 2 FFE, X, tableau arrêté à 8, nationale de 20)**
+  - n FIE présents = 2 : X = 20 − 4 − 8 = 8, ex aequo à la borne (rang 7, 2 places sur 6) départagés par le classement initial
+  - moins de FIE que la place prévue : 0 FIE, X = 20 − 2 − 8 = 10 (les 4 premières places de FFE ne comptent pas)
+  - plus de FIE que la place prévue : 5 FIE, 2 entrent ; les 3 autres jouent la qualificative
+  - forfait d’une entrée directe (FIE) : X augmente d’un (9), la nationale reste à 20
+  - forfait d’un FIE après la clôture du tableau qualificatif : X fixé à la coupe, un tireur de moins
+  - classement final : un entrant serials et un entrant fill éliminés à la nationale, devant les éliminés du tableau qualificatif et de la qualificative
+  - forfait d’un des premiers FFE : X augmente d’un aussi
 
 </details>
 
@@ -4720,7 +4741,7 @@ Unitaires : 927 fichiers, 8076 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - adresse invalide ou avec identifiants : station\_refused, réglage inchangé
 - contenu JSON en base64, nom horodaté, liste blanche de champs
 - **contrat du poste**
-  - 88 opérations (dont 6 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire
+  - 86 opérations (dont 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage\_accounts, tous avec un gestionnaire
 - **listPlaceSuggestions (docs/adr/0026)**
   - texte nettoyé transmis au port, langue par défaut fr
   - texte trop court : refus du contrat ; poste sans service : indisponible
@@ -4728,13 +4749,49 @@ Unitaires : 927 fichiers, 8076 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/stationAccounts.test.ts</code> — 5 tests</summary>
+<summary><code>src/main/engine/commands/stationAccounts.test.ts</code> — 6 tests</summary>
 
 - créer, lister, modifier, supprimer : jamais le mot de passe, rien au journal
 - refus du moteur : login\_taken, weak\_password, account\_not\_found, rôle hors contrat
 - sans port du poste (MCP, tests) : unavailable
+- rôles, attributions et refus : rien au journal de l’épreuve (ADR-0054 § 7)
 - état et réglages par le port \`ctx.station.server\`, rien au journal
 - entrée hors contrat refusée ; sans port du poste : unavailable
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/stationAccountsRoles.test.ts</code> — 24 tests</summary>
+
+- **rôles personnalisés (ADR-0054 § 2)**
+  - créer, lister, modifier, supprimer ; stockés avec les comptes
+  - une écriture de compte conserve les rôles du fichier
+  - refus : permission du poste, inconnue, nom pris, rôle porté
+  - listPermissions : catalogue, accordable ou non
+- **comptes : rôles, portées, attributions**
+  - liste de rôles : permissions du rôle personnalisé, portée du compte
+  - attribution : datée, signée, remplacée par la suivante ; refus de portée et de permission du poste
+- **anti-escalade à l’écriture (ADR-0054 § 2)**
+  - rôle personnalisé : seulement des permissions détenues
+  - création de compte : rôle et portée inclus dans les siens
+  - modifier, supprimer, changer le mot de passe : jamais un compte plus puissant
+  - attribution : permission détenue sur la portée, pas au-delà
+  - attribution faite par un compte du réseau : \`by\` = identifiant de l'appelant, \`at\` daté
+  - rôle personnalisé avec un rôle système : les portées demandées sont conservées
+  - ligne \`changed\` : permission et portée de l’attribution demandée
+  - portée sans effet pour les rôles : refusée à l’écriture (ADR-0054 § 3)
+  - compte initial et mot de passe initial consignés (ADR-0054 § 8)
+  - appelant inconnu : refus
+- **journal de sécurité (ADR-0054 § 8)**
+  - changements consignés, sans nom ni identifiant de connexion ; lecture par listStationAudit
+  - sans journal : indisponible
+- **anti-escalade : mises à jour et rôles partagés (ADR-0054 § 2)**
+  - la gestion des baux ne se transmet pas : dayDirector ni attribué ni géré sans les baux (ADR-0029)
+  - les portées hors épreuve d’un compte restent contrôlées quand on change ses épreuves
+  - modifier un rôle ne l’étend pas à des comptes plus larges que le gestionnaire
+  - les rôles système ne se modifient ni ne se suppriment
+  - refus de l’anti-escalade consignés au journal de sécurité, sans nom
+  - refus consigné avec la permission et la portée demandées (ADR-0054 § 8)
 
 </details>
 
@@ -6808,7 +6865,7 @@ Unitaires : 927 fichiers, 8076 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/station/stationServer.test.ts</code> — 34 tests</summary>
+<summary><code>src/main/station/stationServer.test.ts</code> — 35 tests</summary>
 
 - désactivé par défaut : port 8065, HTTPS, rien n’écoute
 - activé : écoute sur le port demandé, réglages enregistrés, arrêt à la désactivation
@@ -6825,6 +6882,7 @@ Unitaires : 927 fichiers, 8076 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - mot de passe changé ou compte supprimé : sockets fermés, jeton refusé
 - tentatives limitées comme pour les arènes : 429 après plusieurs échecs
 - pointage d’un compte : journal au nom du compte (source station), code d’échec stable
+- refus d’un compte sur le vrai /api : une ligne dans station-audit.log (ADR-0054 § 8)
 - désactiver le mode serveur ferme les connexions des postes clients
 - seau à jetons par socket : ouverture d’une épreuve servie, rafale démesurée fermée (#2727)
 - sessions connectées (compte, adresse, heure) ; arrêt : postes clients renvoyés au poste seul
@@ -6893,12 +6951,12 @@ Unitaires : 927 fichiers, 8076 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/stationAccounts.test.ts</code> — 19 tests</summary>
+<summary><code>src/main/stationAccounts.test.ts</code> — 33 tests</summary>
 
 - **comptes du multi-poste (docs/adr/0029)**
   - sans fichier : aucun compte, mode multi-poste inactif
   - mot de passe haché dans le fichier, jamais renvoyé ni en clair
-  - identifiant unique sans casse ni espaces, valide ; mot de passe robuste ; assistant seul
+  - identifiant unique sans casse ni espaces, valide ; mot de passe robuste ; tous les rôles système créables
   - connexion : identifiant sans casse, mot de passe exact
   - session : 8 h, puis refusée
   - épreuves désignées modifiées sans fermer la session ; mot de passe changé : fermée
@@ -6918,6 +6976,38 @@ Unitaires : 927 fichiers, 8076 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - poste de bureau : le compte admin du fichier est invisible, ne se connecte pas, ne se résout pas
   - changement initial refusé hors --server
   - révocation : session ouverte puis changement initial → session fermée
+- **fichier version 2 (docs/adr/0054 § 6)**
+  - un fichier v1 est lu tel quel : même rôle, mêmes épreuves, portées dérivées
+  - une lecture seule ne réécrit pas le fichier v1
+  - la première écriture migre en v2 et conserve une copie v1
+  - un fichier v2 se relit : rôles, portées, attributions
+  - version inconnue ou fichier illisible : aucun compte, jamais d’admin, jamais écrasé
+  - le compte initial en v2 reste masqué hors --server
+- **lecture défensive du fichier v2 (docs/adr/0054 §§ 1, 4, 6)**
+  - attribution sans date ou auteur, ou permission du poste : écartée
+  - rôle personnalisé portant une permission du poste : écarté
+  - comptes v1 de tous les rôles système lus et conservés à la migration
+- **doute à la lecture = refus ; mise à jour des épreuves (docs/adr/0054 § 6, § 3)**
+  - épreuves v1 illisibles ou portées v2 invalides : compte écarté, pas tout le poste
+  - le signalement : fichier illisible journalisé
+  - update des épreuves conserve les autres portées (piste, arène)
+- **rôle admin : tout le poste seulement (docs/adr/0060)**
+  - admin limité à une portée refusé à la création et à la mise à jour
+- **comptes illisibles : signalés et gardés avant réécriture (docs/adr/0054 § 6)**
+  - un compte v2 écarté est signalé, le fichier d’origine copié à la première écriture
+
+</details>
+
+<details>
+<summary><code>src/main/stationAudit.test.ts</code> — 6 tests</summary>
+
+- **journal de sécurité du poste**
+  - écrit une ligne JSON par entrée, lisible du seul utilisateur, relue récent d’abord
+  - rotation : deux fichiers au plus, l’ancien remplacé
+  - à la rotation : lignes de plus de 12 mois supprimées de l’ancien fichier
+  - défaut : rotation à 5 Mo
+  - au démarrage : lignes de plus de 12 mois supprimées
+  - une erreur d’écriture ne bloque jamais l’appelant
 
 </details>
 
@@ -10103,13 +10193,18 @@ Unitaires : 927 fichiers, 8076 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/formula/FormulaEditorDirectEntries.test.tsx</code> — 6 tests</summary>
+<summary><code>src/renderer/components/formula/FormulaEditorDirectEntries.test.tsx</code> — 10 tests</summary>
 
 - **éditeur : entrées directes et effectif cible (ADR-0048)**
   - tableau qui suit un tableau arrêté : sa carte, ses réglages
   - entrée directe ajoutée, source et plage réglées, puis flèche dans la frise
   - effectif cible saisi puis vidé
   - première phase et épreuve par équipes : pas d’entrées directes
+- **éditeur : numéros de série et complément de l’effectif (ADR-0082)**
+  - « numéros de série » : de, à, au plus ; l’opération envoyée porte serials et count
+  - « complète l’effectif » sur une source phase : champ « au rang » masqué, fill envoyé
+  - changement de source : numéros de série et fill n’y survivent pas
+  - flèche de la frise : numéros de série avec « au plus », complément de l’effectif
 - **éditeur : entrées directes réservées au mode expert (ADR-0048, Écran)**
   - mode normal : ni entrées directes ni effectif cible sur la carte
   - formule qui porte entries ou target : mode expert rallumé, champs affichés
@@ -10277,12 +10372,14 @@ Unitaires : 927 fichiers, 8076 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/formula/formulaTemplateHelp.test.ts</code> — 4 tests</summary>
+<summary><code>src/renderer/components/formula/formulaTemplateHelp.test.ts</code> — 6 tests</summary>
 
 - **formulaHelpSteps : un modèle en clair**
   - FIE mixte A : poules, préliminaire jusqu’à 32, tableau de 64 en trois blocs, paires jusqu’à 16
   - modèle bpm (brouillon) : lu sous l’arme de l’épreuve, finit par le classement final
   - chaque modèle fourni se lit sans clé manquante
+  - 23.2 : numéros de série avec « au plus », complément de l’effectif, effectif réuni (ADR-0082)
+  - numéros de série sans « au plus » ni borne : tout l’intervalle
   - équipes : règle de rencontre et rang des équipes
 
 </details>
@@ -13489,7 +13586,7 @@ Unitaires : 927 fichiers, 8076 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/formula/directEntries.test.ts</code> — 16 tests</summary>
+<summary><code>src/shared/domain/formula/directEntries.test.ts</code> — 36 tests</summary>
 
 - **entrants d’une phase (ADR-0048)**
   - phase intermédiaire : entrées d’une phase ultérieure écartées (ni répartition, ni qualification)
@@ -13513,11 +13610,36 @@ Unitaires : 927 fichiers, 8076 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - ordre figé réutilisé au retirage, graine ignorée ; pointés après le gel à leur rang
   - ordre proposé par l’écran (ADR-0048 amendée le 2026-12-11) : seuls ex aequo et non classés permutés
   - formule à entrées directes, premier tour sans bloc : tireurs libres dans l’ordre d’entrée
+- **entrées par numéros de série et complément de l’effectif (ADR-0082)**
+  - **sélection par numéros de série**
+    - intervalle, bornes comprises ; bornes absentes : depuis le plus petit, jusqu’au plus grand
+    - count : les premiers dans l’ordre d’entrée de l’épreuve, parmi ceux de l’intervalle
+    - non classés : jamais pris, même sans borne ni plafond
+    - un tireur qui a joué une phase antérieure n’entre plus par son numéro : son ranking est devenu un rang d’entrée
+    - phaseEntrants : un bloc par entrée, absents retirés mais comptés dans count
+  - **entrée qui complète l’effectif (fill)**
+    - nombre = cible − entrées initial présentes − restants du tableau arrêté
+    - n FIE présents \< 16 : plus de places complétées ; \> 16 : seuls 16 entrent
+    - 0 au plus bas : jamais négatif, même si la cible est déjà atteinte
+    - forfait d’une entrée initial : X augmente d’un
+    - nombre fixé à la coupe : tableau arrêté clos, un forfait d’une entrée initial ne change plus les X
+    - nombre fixé à la coupe : départage des ex aequo à la borne gardé après la clôture
+    - null : entrée sans fill, entrée initial, phase sans cible ou sans tableau arrêté avant elle
+    - ex aequo à la borne de X : départagés par le classement initial (ties initial\_ranking)
+    - phaseEntrants : sans qualifierCount avec fill (la phase précédente donne son effectif)
+    - phaseEntrants de la phase suivant la source : les X sont écartés des qualifiés
+  - **simulationEntriesOf (simulation sans tireurs)**
+    - serials : count places de l’ordre d’entrée ; sans count, la taille de l’intervalle
+    - fill : borné par cible − entrées initial − restants du tableau arrêté
+    - plage de places : inchangée (to absent gardé)
+  - **classement final : entrées serials et fill (ADR-0048, ADR-0082)**
+    - directEntrantsAfterStages : numéros de série (FIE, FFE) et X qui complète l’effectif
+    - classés avec les restants de la phase atteinte, devant les éliminés du tableau et des poules
 
 </details>
 
 <details>
-<summary><code>src/shared/domain/formula/directEntriesIssues.test.ts</code> — 19 tests</summary>
+<summary><code>src/shared/domain/formula/directEntriesIssues.test.ts</code> — 44 tests</summary>
 
 - **tableau qui suit un tableau arrêté (ADR-0048, S2 amendé)**
   - formule mixte A : valide, frise pool-0, tableau, tableau-1
@@ -13543,6 +13665,38 @@ Unitaires : 927 fichiers, 8076 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - entrées et effectif cible d’une phase commencée ne changent plus
   - effectif cible seul changé sur une phase commencée (pas la première) : refusé par S6
   - formule d’équipe : entrées directes et effectif cible refusés
+- **entrées par numéros de série et complément de l’effectif : contrôles (ADR-0082)**
+  - **forme d’une entrée (entryShapeIssue)**
+    - valides : serials avec bornes facultatives et count, fill d’une phase, ties avec fill
+    - ranks et serials ensemble : refusés
+    - serials sur une entrée d’une phase : refusé
+    - bornes de serials : entiers ≥ 1, to ≥ from ; count entier ≥ 1
+    - count sans serials, ties avec serials : refusés
+    - fill : sur « initial », avec to, ou autre que true : refusé
+    - ties sans to ni fill : refusé ; avec fill : admis
+    - setPhase refuse ces formes ; formule stockée : remarque invalid\_entries
+  - **entrée qui complète l’effectif : fill (entries\_fill)**
+    - formule 23.2 : aucune remarque
+    - deux entrées fill dans une phase : refusé
+    - fill sans effectif cible : refusé
+    - fill sans tableau arrêté juste avant la phase : refusé
+    - fill et entrée de plage « to » dans la même phase : l’une et l’autre admises si distinctes
+  - **chevauchement (entries\_overlap)**
+    - deux intervalles de numéros disjoints : admis
+    - intervalles qui se recoupent : refusé (bornes absentes comprises)
+    - places et numéros de série de la même source : refusé, quel que soit l’ordre
+    - numéros de série et plage d’une phase : sources distinctes, pas de chevauchement
+  - **S3, S4 avec count (effectif d’une entrée serials inconnu à l’écriture)**
+    - au plus count entrées : 10 + 3 = 13 ne se répartissent pas en poules de 7
+    - sans count : taille de l’intervalle ; intervalle ouvert : effectif inconnu, pas de remarque
+    - effectif cible : 2 × 16 entrées au plus et 64 restants n’atteignent pas 98 ; moins de entrées que cible
+  - **normalizedEntry (setPhase)**
+    - garde serials, count, fill et ties ; retire les champs inconnus
+    - setPhase : les entrées enregistrées gardent ties, fill, serials et count
+  - **verrou S6 : entryKey voit serials, count et fill**
+    - entrées identiques : aucun refus
+    - serials, count ou fill changés sur une phase commencée : refusé
+    - ties d’une entrée changé sur une phase commencée : refusé (setPhase le garde)
 
 </details>
 
@@ -13926,7 +14080,7 @@ Unitaires : 927 fichiers, 8076 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/formula/formulaV2Operations.test.ts</code> — 23 tests</summary>
+<summary><code>src/shared/domain/formula/formulaV2Operations.test.ts</code> — 27 tests</summary>
 
 - **frise sur la formule v2 (ADR-0036)**
   - mêmes briques autorisées que la frise de l’écran
@@ -13953,6 +14107,10 @@ Unitaires : 927 fichiers, 8076 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - tieBreakByVictory : une valeur qui n’est pas un booléen est refusée
   - filtres du classement final invalides : refus de l’opération et remarque bloquante
   - réglages plats : vainqueurs de poule lus au tour qui précède le tableau
+  - setPhase : une entrée garde son départage « ties » (docs/adr/0049) à l’enregistrement
+  - setPhase : numéros de série, count et fill enregistrés (docs/adr/0082)
+  - setPhase : « fill » sans effectif cible refusé par les remarques de la formule
+  - simulationFormulaOf : numéros de série et fill ramenés à des plages de places
 
 </details>
 
@@ -13971,11 +14129,11 @@ Unitaires : 927 fichiers, 8076 tests. E2E : 29 fichiers, 70 tests (comptage stat
 <summary><code>src/shared/domain/formula/presets/federalTemplates.test.ts</code> — 35 tests</summary>
 
 - **catalogue fédéral : fichiers, saison, référence, statut (docs/adr/0047)**
-  - un fichier par source et saison, assemblé avec « bpm » dans providedTemplates()
+  - un fichier par règlement et saison, assemblé avec « bpm » dans providedTemplates()
   - saison du document fourni, référence, corps en formule v2, né « à valider »
   - tirage « groups » : aucun modèle fédéral (fie, ffe, asl) ne l’emploie (docs/adr/0045)
   - modèles « bpm » : ni validation ni saison (aucun règlement revendiqué)
-  - critères : arme, catégories, type, domaine ; FFE au fleuret seulement ; ASL individuel
+  - critères : arme, catégories, type, domaine ; FFE\_2025\_2026 au fleuret seulement (l’épée : federalTemplatesEpee.test.ts) ; ASL individuel
   - un modèle par sexe quand la formule d’un championnat diffère (RS fleuret 21.2/21.3, 24.2/24.3, 25.1/25.2)
 - **chaque modèle fourni : aucune remarque bloquante (docs/adr/0047)**
   - templateIssues (formulaV2Issues, teamFormulaIssues compris) : aucune
@@ -14013,6 +14171,63 @@ Unitaires : 927 fichiers, 8076 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - effectif sous le modèle (#2677) : entrées directes bornées aux présents, tableau sans tireur sauté, tour 2 impossible signalé
   - effectif sous le modèle (#2677) : entrées du rang d’entrée bornées à l’effectif (FIE mixte A, 20 tireurs)
   - effectif du modèle : pas d’avertissement de tour impossible (nationale de 98 en 14 poules de 7)
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/formula/presets/federalTemplatesEpee.test.ts</code> — 42 tests</summary>
+
+- **FFE épée 2025-2026 : catalogue (RS épée, 11-09-2025)**
+  - ids ffe-2025-2026/epee-\<slug\>, arme épée seule, source et saison du règlement
+  - catalogue : modèles épée dans providedTemplates(), modèles fleuret inchangés au fleuret
+  - chaque modèle : aucune remarque (formule v2, équipes), sur des effectifs donnés
+  - un modèle par sexe seulement quand la formule diffère (RS 21.2/21.3, 19.1/19.2)
+  - tirage : strict partout (le RS épée ne prévoit ni paires ni groupes)
+- **FFE épée : nationale M17 / M20 hommes sur 1,5 jour (19.2)**
+  - applique à M17 et M20 hommes, au-delà de 96 inscrits
+  - qualificative : poules à 7 ou 6, jusqu’à 20 % d’éliminés (80 % par défaut)
+  - qualificative : 32 directs (rangs 1 à 32, ex aequo par le classement initial), tableau qui qualifie 64
+  - nationale : 96, poules à 6, 64 qualifiés, barrage en 5 touches, tableau sans repêchage
+  - simulation (150 inscrits) : 96 en 16 poules de 6, 64 au tableau de 64
+- **FFE épée : épreuve nationale seniors hommes, qualificative et nationale (23.2, ADR-0082)**
+  - épée hommes senior seulement, à valider, article 23.2 et ADR-0082 cités
+  - sans remarque bloquante, sur des effectifs de 8 à 300
+  - qualificative : poules à 7 ou 6, 70 % qualifiés par défaut (jusqu’à 30 % d’éliminés)
+  - tableau de la qualificative arrêté à 64 : il qualifie 64 tireurs
+  - nationale : 96, poules à 6, 64 qualifiés avec barrage en 5 touches
+  - nationale : top 64 FIE (≤ 1000, au plus 16), 16 premiers FFE (\> 1000), puis X qui complète 96
+  - tableau national : sans repêchage, sans entrée ni arrêt
+  - simulation (150 inscrits) : 96 en 16 poules de 6 dont 32 directs, 64 au tableau de 64
+  - sélection : épée hommes senior, Championnat « FFE », domaine national
+  - jamais proposé aux dames seniors, aux M17 hommes, au fleuret ni par équipes
+- **FFE épée : nationale M17 / M20 hommes, 96 inscrits ou moins (19)**
+  - formule non donnée par le règlement : pas de modèle (ADR-0047, source manquante)
+- **FFE épée : épreuves sur 1 jour et championnats individuels**
+  - dames (19.1, 23.1) et Semaine de l’épée hommes (18.3) : poules de 7 ou 6, 30 % d’éliminés (70 % par défaut)
+  - CdF M17 / M20 N1 et N2 hommes (21.1, 21.2) : poules de 7 ou 6, sans éliminé
+  - CdF M17 / M20 N2 dames (21.3) 20 %, N3 hommes (21.4) 25 % d’éliminés
+  - seniors : N1 et N2 sans poule (25.1, 25.2), N3 à 20 % (25.3, 25.4)
+  - Challenge M13 (16.1, 16.2) et Fête des Jeunes M15 (17.1.3, 17.1.4) : poules de 7 ou 6, sans éliminé
+- **FFE épée : poules, tableau et matchs par modèle individuel (RS épée, ADR-0047)**
+  - %s (%s) : 84 inscrits _(each)_
+  - seniors N1 et N2 (25.1, 25.2) : tableau seul, 100 inscrits → tableau de 128, 99 matchs
+- **FFE épée : équipes (relais FIE, 3 titulaires, 1 remplaçant, 45 touches)**
+  - tous les modèles par équipes : tableau seul en relais FIE
+  - finale seniors N1 et N2 (26.1, 9.2.2) : toutes les places, classement national saisi
+  - N3 seniors (26.2, 9.2.1) : 3e place et classement de 5 à 8, numéros de série
+  - M17 / M20 : finale N1 et N2 de 8 équipes (21.5.1), N3 de 32 équipes avec 3e place (21.5.2)
+- **FFE épée : sélection par suggestTemplates (docs/adr/0047)**
+  - épée M17 hommes, Championnat « FFE », 120 inscrits : nationale sur 1,5 jour
+  - épée M20 hommes, 90 inscrits : le modèle sur 1,5 jour est écarté, aucun modèle sur 1 jour
+  - épée M17 dames, Championnat « FFE » : nationale dames sur 1 jour, jamais le 1,5 jour
+  - épée seniors N2 : championnat sans poule ; par équipes M17 N3 : tableau avec 3e place
+  - fleuret : aucun modèle épée proposé
+  - **motif de championnat « Semaine de l’épée » (18.1), cherché dans le titre**
+    - épée hommes %s : le titre « %s » donne le modèle en tête _(each)_
+    - sans accent, casse différente, apostrophe droite : même modèle
+    - titre de l’en-tête fédéral (sans titre du contexte) : même sélection
+    - sans ce titre : plus en tête pour les M17 / M20, sans critère de championnat pour les seniors
+    - épée dames : le modèle hommes n’est jamais proposé, même avec le titre
 
 </details>
 
@@ -15086,6 +15301,53 @@ Unitaires : 927 fichiers, 8076 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - **roadmap : relecture**
   - aller-retour JSON
   - rejette un autre fichier, nettoie les champs
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/stations/accountsV2.test.ts</code> — 23 tests</summary>
+
+- **parité avec les comptes de la version 1 (ADR-0054 § 6 : aucun droit gagné ni perdu)**
+  - ${role}, ${label}
+  - un compte converti (rôles et portées explicites) donne les mêmes droits
+- **liste de rôles et portées**
+  - l’union des rôles : un assistant et un pointage ont les droits des deux
+  - le rôle arbitre ne vaut que sur une arène, même avec une portée d’épreuve
+  - une portée vide vaut tout le poste, sauf pour l’arbitre
+  - une permission n’est accordée que sur les portées que le catalogue accepte
+  - un rôle supprimé (identifiant inconnu) n’accorde rien
+  - les permissions des rôles personnalisés s’ajoutent sur les portées du compte
+  - DT général et admin gèrent les baux
+- **attributions directes (ADR-0054 § 4)**
+  - une permission en plus s’ajoute sur sa portée
+  - une permission sur une portée refusée par le catalogue est ignorée
+  - un retrait explicite est rendu comme retrait
+- **anti-escalade (ADR-0054 § 2)**
+  - on ne définit qu’un rôle dont on détient toutes les permissions
+  - les fonctions du poste ne sont jamais accordables, station:manage\_accounts l’est
+  - une portée plus large que la sienne est refusée
+  - un retrait explicite chez le gestionnaire interdit de l’accorder
+  - une lecture retirée au gestionnaire ne s’attribue ni ne se gère (ADR-0054 § 2)
+  - on ne gère pas un compte plus puissant que soi
+- **rôles personnalisés**
+  - les permissions d’une liste de rôles se réunissent
+  - nom de rôle
+- **champs hérités et rôle principal**
+  - competitionIds et arena viennent des portées
+  - le rôle principal est le plus large, et public sans rôle système
+- **permissions jamais accordables (ADR-0054 § 1)**
+  - ignorées même si le fichier les porte
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/stations/audit.test.ts</code> — 4 tests</summary>
+
+- **journal de sécurité (ADR-0054 § 8)**
+  - une ligne : horodatage, compte, session, commande, permission, portée, décision
+  - identifiants seulement : un nom libre est assaini, jamais de donnée de tireur
+  - ligne invalide ou décision inconnue : refusée à la lecture
+  - conservation de 12 mois : plus ancien supprimé, heure injectée
 
 </details>
 

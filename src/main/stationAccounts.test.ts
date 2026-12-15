@@ -2,7 +2,7 @@
  * Comptes du multi-poste (docs/adr/0029, lot 3) : fichier du poste, mot de passe haché,
  * identifiant unique, rôle assistant seul, sessions de 8 h, révocation.
  */
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -46,16 +46,26 @@ describe('comptes du multi-poste (docs/adr/0029)', () => {
     expect(createStationAccounts(() => dir).list()).toEqual([account]);
   });
 
-  it('identifiant unique sans casse ni espaces, valide ; mot de passe robuste ; assistant seul', () => {
+  it('identifiant unique sans casse ni espaces, valide ; mot de passe robuste ; tous les rôles système créables', () => {
     create();
     expect(() => create(' assistant-1 ')).toThrow(expect.objectContaining({ code: 'login_taken' }));
     expect(() => create('x')).toThrow(expect.objectContaining({ code: 'invalid_input' }));
     expect(() => create('b<script>')).toThrow(expect.objectContaining({ code: 'invalid_input' }));
     expect(() => create('b2', 'court')).toThrow(expect.objectContaining({ code: 'weak_password' }));
     expect(() => create('b2', '')).toThrow(expect.objectContaining({ code: 'weak_password' }));
-    expect(() => accounts.create({ login: 'dt', password: PASSWORD, role: 'admin' })).toThrow(
-      expect.objectContaining({ code: 'permission_denied' })
-    );
+    for (const role of [
+      'admin',
+      'dayDirector',
+      'competitionDirector',
+      'checkIn',
+      'referee',
+      'public',
+    ] as const) {
+      expect(accounts.create({ login: `r-${role}`, password: PASSWORD, role }).role).toBe(role);
+    }
+    expect(() =>
+      accounts.create({ login: 'x1', password: PASSWORD, role: 'inconnu' as never })
+    ).toThrow(expect.objectContaining({ code: 'permission_denied' }));
     expect(() => accounts.remove('absent')).toThrow(
       expect.objectContaining({ code: 'account_not_found' })
     );
@@ -120,7 +130,7 @@ describe('compte initial du mode --server (docs/adr/0060, lot 2)', () => {
     expect(await accounts.authenticate('admin', 'admin')).not.toBeNull();
     // Le fichier garde la marque, et un haché scrypt : jamais le mot de passe en clair
     const raw = fs.readFileSync(path.join(dir, 'station-accounts.json'), 'utf8');
-    const stored = JSON.parse(raw)[0];
+    const stored = JSON.parse(raw).accounts[0];
     expect(stored.mustChangePassword).toBe(true);
     expect(stored.passwordHash).toMatch(/^scrypt\$[0-9a-f]{32}\$[0-9a-f]{64}$/);
     expect(stored.passwordHash).not.toBe('admin');
@@ -269,5 +279,307 @@ describe('compte admin : utilisable seulement en --server (ADR-0060)', () => {
     expect(server.resolveSession(session.token)).not.toBeNull();
     await server.changeInitialPassword('admin', 'admin', PASSWORD);
     expect(server.resolveSession(session.token)).toBeNull();
+  });
+});
+
+describe('fichier version 2 (docs/adr/0054 § 6)', () => {
+  const file = () => path.join(dir, 'station-accounts.json');
+  const v1 = [
+    {
+      id: 'a1',
+      login: 'Juge',
+      role: 'assistant',
+      competitionIds: ['c1'],
+      passwordHash: 'x',
+      createdAt: '2026-12-01T00:00:00.000Z',
+      updatedAt: '2026-12-01T00:00:00.000Z',
+    },
+  ];
+
+  it('un fichier v1 est lu tel quel : même rôle, mêmes épreuves, portées dérivées', () => {
+    fs.writeFileSync(file(), JSON.stringify(v1));
+    const [a] = accounts.list();
+    expect(a.role).toBe('assistant');
+    expect(a.competitionIds).toEqual(['c1']);
+    expect(a.roleIds).toEqual(['assistant']);
+    expect(a.scopes).toEqual([{ type: 'competition', id: 'c1' }]);
+  });
+
+  it('une lecture seule ne réécrit pas le fichier v1', () => {
+    const text = JSON.stringify(v1);
+    fs.writeFileSync(file(), text);
+    accounts.list();
+    expect(fs.readFileSync(file(), 'utf8')).toBe(text);
+  });
+
+  it('la première écriture migre en v2 et conserve une copie v1', () => {
+    const text = JSON.stringify(v1);
+    fs.writeFileSync(file(), text);
+    create('Nouveau');
+    const written = JSON.parse(fs.readFileSync(file(), 'utf8'));
+    expect(written.version).toBe(2);
+    expect(written.accounts).toHaveLength(2);
+    expect(written.accounts[0]).not.toHaveProperty('role');
+    expect(written.accounts[0].roleIds).toEqual(['assistant']);
+    expect(fs.readFileSync(path.join(dir, 'station-accounts.v1.json'), 'utf8')).toBe(text);
+  });
+
+  it('un fichier v2 se relit : rôles, portées, attributions', () => {
+    const grant = {
+      id: 'g1',
+      kind: 'grant',
+      permission: 'checkin:write',
+      scope: { type: 'station' },
+      at: '2026-12-15T10:00:00.000Z',
+      by: 'a0',
+    };
+    fs.writeFileSync(
+      file(),
+      JSON.stringify({
+        version: 2,
+        accounts: [
+          {
+            ...v1[0],
+            role: undefined,
+            roleIds: ['r-1', 'assistant'],
+            scopes: [],
+            directGrants: [grant],
+          },
+        ],
+        roles: [
+          {
+            id: 'r-1',
+            name: 'Pointeur',
+            description: '',
+            permissions: ['checkin:write'],
+            createdAt: '2026-12-15T10:00:00.000Z',
+            updatedAt: '2026-12-15T10:00:00.000Z',
+          },
+        ],
+      })
+    );
+    const [a] = accounts.list();
+    expect(a.roleIds).toEqual(['r-1', 'assistant']);
+    expect(a.role).toBe('assistant');
+    expect(a.directGrants).toEqual([grant]);
+    expect(a.customPermissions).toEqual(['checkin:write']);
+  });
+
+  it('version inconnue ou fichier illisible : aucun compte, jamais d’admin, jamais écrasé', () => {
+    const server = createStationAccounts(
+      () => dir,
+      () => clock,
+      { serverMode: true }
+    );
+    for (const text of ['{ pas du json', JSON.stringify({ version: 3, accounts: [] })]) {
+      fs.writeFileSync(file(), text);
+      server.ensureInitialAccount();
+      expect(server.list()).toEqual([]);
+      expect(() =>
+        server.create({ login: 'Zoe', password: PASSWORD, role: 'assistant' })
+      ).toThrow();
+      expect(fs.readFileSync(file(), 'utf8')).toBe(text);
+    }
+  });
+
+  it('le compte initial en v2 reste masqué hors --server', () => {
+    const server = createStationAccounts(
+      () => dir,
+      () => clock,
+      { serverMode: true }
+    );
+    server.ensureInitialAccount();
+    expect(server.list()).toHaveLength(1);
+    expect(accounts.list()).toEqual([]);
+  });
+});
+
+describe('lecture défensive du fichier v2 (docs/adr/0054 §§ 1, 4, 6)', () => {
+  const file = () => path.join(dir, 'station-accounts.json');
+  const base = {
+    id: 'a1',
+    login: 'Juge',
+    roleIds: ['public'],
+    scopes: [],
+    passwordHash: 'x',
+    createdAt: '2026-12-01T00:00:00.000Z',
+    updatedAt: '2026-12-01T00:00:00.000Z',
+  };
+  const grant = (over: object) => ({
+    id: 'g',
+    kind: 'grant',
+    permission: 'checkin:write',
+    scope: { type: 'station' },
+    at: '2026-12-15T10:00:00.000Z',
+    by: 'a0',
+    ...over,
+  });
+
+  it('attribution sans date ou auteur, ou permission du poste : écartée', () => {
+    const directGrants = [
+      grant({ id: '1' }),
+      grant({ id: '2', at: undefined }),
+      grant({ id: '3', by: undefined }),
+      grant({ id: '4', permission: 'station:admin' }),
+      grant({ id: '5', scope: { type: 'inconnu', id: 'x' } }),
+    ];
+    fs.writeFileSync(
+      file(),
+      JSON.stringify({ version: 2, accounts: [{ ...base, directGrants }], roles: [] })
+    );
+    expect(accounts.list()[0].directGrants?.map(g => g.id)).toEqual(['1']);
+  });
+
+  it('rôle personnalisé portant une permission du poste : écarté', () => {
+    const role = (id: string, permissions: string[]) => ({
+      id,
+      name: id,
+      description: '',
+      permissions,
+      createdAt: 'x',
+      updatedAt: 'x',
+    });
+    fs.writeFileSync(
+      file(),
+      JSON.stringify({
+        version: 2,
+        accounts: [{ ...base, roleIds: ['bon', 'mauvais'] }],
+        roles: [role('bon', ['checkin:write']), role('mauvais', ['station:admin'])],
+      })
+    );
+    expect(accounts.list()[0].customPermissions).toEqual(['checkin:write']);
+  });
+
+  it('comptes v1 de tous les rôles système lus et conservés à la migration', () => {
+    const v1 = ['referee', 'checkIn', 'dayDirector'].map((role, i) => ({
+      id: `a${i}`,
+      login: `Compte ${i}`,
+      role,
+      competitionIds: [],
+      ...(role === 'referee' ? { arena: 2 } : {}),
+      passwordHash: 'x',
+      createdAt: 'x',
+      updatedAt: 'x',
+    }));
+    fs.writeFileSync(file(), JSON.stringify(v1));
+    expect(accounts.list().map(a => a.role)).toEqual(['referee', 'checkIn', 'dayDirector']);
+    create('Nouveau');
+    const written = JSON.parse(fs.readFileSync(file(), 'utf8'));
+    expect(written.accounts).toHaveLength(4);
+    expect(written.accounts[0].scopes).toEqual([{ type: 'arena', id: '2' }]);
+  });
+});
+
+describe('doute à la lecture = refus ; mise à jour des épreuves (docs/adr/0054 § 6, § 3)', () => {
+  const file = () => path.join(dir, 'station-accounts.json');
+  const stamp = { passwordHash: 'x', createdAt: 'x', updatedAt: 'x' };
+
+  it('épreuves v1 illisibles ou portées v2 invalides : compte écarté, pas tout le poste', () => {
+    fs.writeFileSync(
+      file(),
+      JSON.stringify([
+        { id: 'a', login: 'Aa', role: 'assistant', competitionIds: 'c1', ...stamp },
+        { id: 'b', login: 'Bb', role: 'assistant', ...stamp },
+        { id: 'c', login: 'Cc', role: 'assistant', competitionIds: ['c1'], ...stamp },
+      ])
+    );
+    expect(accounts.list().map(a => a.id)).toEqual(['c']);
+    fs.writeFileSync(
+      file(),
+      JSON.stringify({
+        version: 2,
+        roles: [],
+        accounts: [
+          { id: 'd', login: 'Dd', roleIds: ['assistant'], ...stamp },
+          { id: 'e', login: 'Ee', roleIds: ['assistant'], scopes: [{ type: 'inconnu' }], ...stamp },
+          { id: 'f', login: 'Ff', roleIds: ['assistant'], scopes: [], ...stamp },
+        ],
+      })
+    );
+    const fresh = createStationAccounts(
+      () => dir,
+      () => clock
+    );
+    expect(fresh.list().map(a => a.id)).toEqual(['f']);
+  });
+
+  it('le signalement : fichier illisible journalisé', async () => {
+    const { logger } = await import('../shared/services/logger');
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
+    fs.writeFileSync(file(), '{ pas du json');
+    accounts.list();
+    expect(warn).toHaveBeenCalledOnce();
+    warn.mockRestore();
+  });
+
+  it('update des épreuves conserve les autres portées (piste, arène)', () => {
+    fs.writeFileSync(
+      file(),
+      JSON.stringify({
+        version: 2,
+        roles: [],
+        accounts: [
+          {
+            id: 'g',
+            login: 'Gg',
+            roleIds: ['assistant'],
+            scopes: [
+              { type: 'piste', id: '3' },
+              { type: 'competition', id: 'c1' },
+            ],
+            ...stamp,
+          },
+        ],
+      })
+    );
+    const next = accounts.update('g', { competitionIds: ['c2'] });
+    expect(next.scopes).toEqual([
+      { type: 'piste', id: '3' },
+      { type: 'competition', id: 'c2' },
+    ]);
+    expect(next.competitionIds).toEqual(['c2']);
+  });
+});
+
+describe('rôle admin : tout le poste seulement (docs/adr/0060)', () => {
+  it('admin limité à une portée refusé à la création et à la mise à jour', () => {
+    const scopes = [{ type: 'competition' as const, id: 'c1' }];
+    expect(() =>
+      accounts.create({ login: 'Adm', password: PASSWORD, role: 'admin', scopes })
+    ).toThrow(expect.objectContaining({ code: 'invalid_input' }));
+    const a = create('Aa');
+    expect(() => accounts.update(a.id, { roleIds: ['admin'], scopes })).toThrow(
+      expect.objectContaining({ code: 'invalid_input' })
+    );
+    expect(accounts.update(a.id, { roleIds: ['admin'], scopes: [] }).role).toBe('admin');
+  });
+});
+
+describe('comptes illisibles : signalés et gardés avant réécriture (docs/adr/0054 § 6)', () => {
+  it('un compte v2 écarté est signalé, le fichier d’origine copié à la première écriture', async () => {
+    const { logger } = await import('../shared/services/logger');
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
+    const file = path.join(dir, 'station-accounts.json');
+    const stamp = { passwordHash: 'x', createdAt: 'x', updatedAt: 'x' };
+    const text = JSON.stringify({
+      version: 2,
+      roles: [],
+      accounts: [
+        { id: 'ok', login: 'Okok', roleIds: ['assistant'], scopes: [], ...stamp },
+        {
+          id: 'ko',
+          login: 'Koko',
+          roleIds: ['assistant'],
+          scopes: [{ type: 'inconnu' }],
+          ...stamp,
+        },
+      ],
+    });
+    fs.writeFileSync(file, text);
+    expect(accounts.list().map(a => a.id)).toEqual(['ok']);
+    expect(warn).toHaveBeenCalledWith(expect.anything(), expect.stringContaining('1 compte'));
+    create('Nouveau');
+    expect(fs.readFileSync(path.join(dir, 'station-accounts.avant-purge.json'), 'utf8')).toBe(text);
+    warn.mockRestore();
   });
 });

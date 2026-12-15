@@ -94,7 +94,7 @@ d('comptes du multi-poste par le moteur (docs/adr/0029)', () => {
       code: 'account_not_found',
     });
     await expect(
-      run(ctx, 'createStationAccount', { login: 'c1', password: PASSWORD, role: 'admin' })
+      run(ctx, 'createStationAccount', { login: 'c1', password: PASSWORD, role: 'inconnu' })
     ).rejects.toMatchObject({ code: 'invalid_input' });
   });
 
@@ -120,6 +120,35 @@ d('mode Client-Serveur par le moteur (docs/adr/0029)', () => {
   const withServer = (): CommandContext => ({
     db,
     station: { server } as unknown as StationPort,
+  });
+
+  it('rôles, attributions et refus : rien au journal de l’épreuve (ADR-0054 § 7)', async () => {
+    const role = await run(ctx, 'createRole', { name: 'Pointeur', permissions: ['checkin:write'] });
+    const a = await run(ctx, 'createStationAccount', {
+      login: 'Aa',
+      password: PASSWORD,
+      roleIds: ['assistant', role.id],
+    });
+    await run(ctx, 'grantStationAccount', {
+      accountId: a.id,
+      permission: 'pools:draw',
+      scope: { type: 'competition', id: competitionId },
+    });
+    await run(ctx, 'revokeStationAccount', {
+      accountId: a.id,
+      permission: 'checkin:write',
+      scope: { type: 'station' },
+    });
+    await expect(
+      run(ctx, 'grantStationAccount', {
+        accountId: a.id,
+        permission: 'station:admin',
+        scope: { type: 'station' },
+      })
+    ).rejects.toMatchObject({ code: 'permission_denied' });
+    await run(ctx, 'deleteStationAccount', { accountId: a.id });
+    await run(ctx, 'deleteRole', { roleId: role.id });
+    expect(db.eventLog.getSince(competitionId)).toEqual([]);
   });
 
   it('état et réglages par le port `ctx.station.server`, rien au journal', async () => {

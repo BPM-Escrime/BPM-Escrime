@@ -25,6 +25,7 @@ import { FormulaEditor } from './FormulaEditor';
 import { Category, Weapon } from '../../../shared/types';
 import type { FormulaV2, TableauPhase } from '../../../shared/domain/formula/formulaV2';
 import { formulaNeedsExpert } from '../../../shared/domain/formula/formulaExpert';
+import { operationsBetweenV2 } from '../../../shared/domain/formula/formulaV2Diff';
 
 const fie = (): FormulaV2 => ({
   version: 2,
@@ -136,6 +137,132 @@ describe('éditeur : entrées directes et effectif cible (ADR-0048)', () => {
     render(<Harness initial={team} team />);
     fireEvent.click(screen.getByTestId('formula-step-tableau'));
     expect(screen.queryByTestId('tableau-entries')).toBeNull();
+  });
+});
+
+/** Entrées que porte l'opération envoyée au moteur pour passer de `from` à `to` */
+const sentEntries = (from: FormulaV2, to: FormulaV2, phase: string) =>
+  operationsBetweenV2(from, to).flatMap(op =>
+    op.op === 'setPhase' && op.phase === phase && 'entries' in op.settings
+      ? [op.settings.entries]
+      : []
+  );
+
+describe('éditeur : numéros de série et complément de l’effectif (ADR-0082)', () => {
+  it('« numéros de série » : de, à, au plus ; l’opération envoyée porte serials et count', () => {
+    render(<Harness initial={fie()} />);
+    fireEvent.click(screen.getByTestId('formula-step-tableau-1'));
+    fireEvent.click(screen.getByTestId('tableau-1-entries-add'));
+    const row = () => screen.getByTestId('tableau-1-entry-0');
+    // Plage de places par défaut : ni champs de numéros ni « au plus »
+    expect(within(row()).getByLabelText('formulaEditor.entries_to')).toBeInTheDocument();
+    expect(screen.queryByTestId('tableau-1-entry-0-serials-from')).toBeNull();
+    fireEvent.change(screen.getByTestId('tableau-1-entry-0-kind'), {
+      target: { value: 'serials' },
+    });
+    // Top 64 FIE, au plus 16 : numéros jusqu'à 1000
+    expect(main().entries).toEqual([{ from: 'initial', serials: { to: 1000 }, count: 16 }]);
+    expect(within(row()).queryByLabelText('formulaEditor.entries_to')).toBeNull();
+    expect(screen.getByTestId('tableau-1-entry-0-serials-to')).toHaveValue(1000);
+    expect(screen.getByTestId('tableau-1-entry-0-count')).toHaveValue(16);
+    // « de » saisi, « à » vidé, « au plus » changé
+    fireEvent.change(screen.getByTestId('tableau-1-entry-0-serials-from'), {
+      target: { value: '1001' },
+    });
+    fireEvent.change(screen.getByTestId('tableau-1-entry-0-serials-to'), {
+      target: { value: '' },
+    });
+    fireEvent.change(screen.getByTestId('tableau-1-entry-0-count'), { target: { value: '8' } });
+    expect(main().entries).toEqual([{ from: 'initial', serials: { from: 1001 }, count: 8 }]);
+    expect(sentEntries(fie(), last!, 'tableau-1')).toEqual([
+      [{ from: 'initial', serials: { from: 1001 }, count: 8 }],
+    ]);
+    // « au plus » vidé : tout l'intervalle
+    fireEvent.change(screen.getByTestId('tableau-1-entry-0-count'), { target: { value: '' } });
+    expect(main().entries).toEqual([{ from: 'initial', serials: { from: 1001 } }]);
+    // « de » vidé aussi : intervalle sans borne
+    fireEvent.change(screen.getByTestId('tableau-1-entry-0-serials-from'), {
+      target: { value: '' },
+    });
+    expect(main().entries).toEqual([{ from: 'initial', serials: {} }]);
+    // Retour aux places : plage par défaut, plus de numéros
+    fireEvent.change(screen.getByTestId('tableau-1-entry-0-kind'), { target: { value: 'places' } });
+    expect(main().entries).toEqual([{ from: 'initial', ranks: { from: 1, to: 16 } }]);
+    expect(screen.queryByTestId('tableau-1-entry-0-serials-from')).toBeNull();
+  });
+
+  it('« complète l’effectif » sur une source phase : champ « au rang » masqué, fill envoyé', () => {
+    render(<Harness initial={fie()} />);
+    fireEvent.click(screen.getByTestId('formula-step-tableau-1'));
+    fireEvent.click(screen.getByTestId('tableau-1-entries-add'));
+    const row = () => screen.getByTestId('tableau-1-entry-0');
+    // Rang d'entrée : ni case, ni complément
+    expect(screen.queryByTestId('tableau-1-entry-0-fill')).toBeNull();
+    fireEvent.change(within(row()).getByLabelText('formulaEditor.entries_source'), {
+      target: { value: 'poules' },
+    });
+    // Source phase : pas de choix places / numéros, une case à cocher
+    expect(screen.queryByTestId('tableau-1-entry-0-kind')).toBeNull();
+    expect(screen.getByTestId('tableau-1-entry-0-fill')).not.toBeChecked();
+    expect(within(row()).getByLabelText('formulaEditor.entries_to')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('tableau-1-entry-0-fill'));
+    expect(main().entries).toEqual([{ from: 'poules', ranks: { from: 1, fill: true } }]);
+    expect(within(row()).queryByLabelText('formulaEditor.entries_to')).toBeNull();
+    expect(screen.getByTestId('tableau-1-entry-0-fill')).toBeChecked();
+    expect(sentEntries(fie(), last!, 'tableau-1')).toEqual([
+      [{ from: 'poules', ranks: { from: 1, fill: true } }],
+    ]);
+    // « du rang » reste réglable avec fill
+    fireEvent.change(within(row()).getByLabelText('formulaEditor.entries_from'), {
+      target: { value: '3' },
+    });
+    expect(main().entries).toEqual([{ from: 'poules', ranks: { from: 3, fill: true } }]);
+    // Décochée : plage bornée par défaut, champ « au rang » de retour
+    fireEvent.click(screen.getByTestId('tableau-1-entry-0-fill'));
+    expect(main().entries).toEqual([{ from: 'poules', ranks: { from: 3, to: 16 } }]);
+    expect(within(row()).getByLabelText('formulaEditor.entries_to')).toBeInTheDocument();
+  });
+
+  it('changement de source : numéros de série et fill n’y survivent pas', () => {
+    render(<Harness initial={fie()} />);
+    fireEvent.click(screen.getByTestId('formula-step-tableau-1'));
+    fireEvent.click(screen.getByTestId('tableau-1-entries-add'));
+    fireEvent.change(screen.getByTestId('tableau-1-entry-0-kind'), {
+      target: { value: 'serials' },
+    });
+    const source = () =>
+      within(screen.getByTestId('tableau-1-entry-0')).getByLabelText(
+        'formulaEditor.entries_source'
+      );
+    // Numéros de série propres au rang d'entrée : une phase redonne une plage de places
+    fireEvent.change(source(), { target: { value: 'prelim' } });
+    expect(main().entries).toEqual([{ from: 'prelim', ranks: { from: 1, to: 16 } }]);
+    fireEvent.click(screen.getByTestId('tableau-1-entry-0-fill'));
+    // fill propre à une source phase : le rang d'entrée redonne une plage de places
+    fireEvent.change(source(), { target: { value: 'initial' } });
+    expect(main().entries).toEqual([{ from: 'initial', ranks: { from: 1, to: 16 } }]);
+    expect(screen.queryByTestId('tableau-1-entry-0-fill')).toBeNull();
+  });
+
+  it('flèche de la frise : numéros de série avec « au plus », complément de l’effectif', () => {
+    const f = fie();
+    (f.phases[2] as TableauPhase).entries = [
+      { from: 'initial', serials: { to: 1000 }, count: 16 },
+      { from: 'initial', serials: { from: 1001 } },
+      { from: 'poules', ranks: { from: 1, fill: true } },
+    ];
+    render(<Harness initial={f} />);
+    const arrows = screen.getByTestId('formula-entries-tableau-1');
+    const [serials, noCount, fill] = (arrows.getAttribute('title') ?? '').split('\n');
+    expect(serials).toContain('formulaEditor.entries_arrow_serials');
+    expect(serials).toContain('"to":1000');
+    expect(serials).toContain('formulaEditor.entries_arrow_count {"count":16}');
+    expect(noCount).toContain('formulaEditor.entries_arrow_serials');
+    expect(noCount).toContain('"from":1001');
+    expect(noCount).not.toContain('entries_arrow_count');
+    expect(fill).toContain('formulaEditor.entries_arrow_fill');
+    expect(fill).toContain('"from":1');
+    expect(arrows.querySelectorAll('svg')).toHaveLength(3);
   });
 });
 

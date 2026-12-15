@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import fr from '../../locales/fr.json';
 import { providedTemplates } from '../../../shared/domain/formula/presets/bpmTemplates';
 import { Weapon } from '../../../shared/types';
+import type { FormulaV2, PoolRoundPhase } from '../../../shared/domain/formula/formulaV2';
 import { formulaHelpSteps, templateAppliesLines, templateFormula } from './formulaTemplateHelp';
 
 const tr = (key: string, p?: Record<string, string | number>) => {
@@ -64,6 +65,38 @@ describe('formulaHelpSteps : un modèle en clair', () => {
         .join('\n');
       expect(text, t.id).not.toMatch(/formulaCatalog\.|\{\{/);
     }
+  });
+
+  it('23.2 : numéros de série avec « au plus », complément de l’effectif, effectif réuni (ADR-0082)', () => {
+    const t = byId('ffe-2025-2026/epee-ind-nationale-seniors-hommes');
+    const steps = formulaHelpSteps(templateFormula(t, Weapon.EPEE), tr);
+    const nationale = steps.find(s => s.title === 'Tour de poules 2')!;
+    expect(nationale.details).toEqual(
+      expect.arrayContaining([
+        "Entrée directe : au plus 16 tireurs aux numéros de série 1 à 1000 de l'ordre d'entrée de l'épreuve.",
+        "Entrée directe : au plus 16 tireurs aux numéros de série 1001 à dernier de l'ordre d'entrée de l'épreuve.",
+        "Entrée directe : à partir de la place 1 du classement : Tour de poules 1, autant qu'il en faut pour atteindre l'effectif cible.",
+        'Effectif réuni : 96.',
+      ])
+    );
+    // Plus de plage de places pour ces entrées
+    expect(nationale.details.join('\n')).not.toMatch(/places \d+ à \d+/);
+  });
+
+  it('numéros de série sans « au plus » ni borne : tout l’intervalle', () => {
+    const t = byId('ffe-2025-2026/epee-ind-nationale-seniors-hommes');
+    const f = structuredClone(templateFormula(t, Weapon.EPEE)) as FormulaV2;
+    (f.phases[2] as PoolRoundPhase).entries = [
+      { from: 'initial', serials: { from: 10, to: 20 } },
+      { from: 'initial', serials: {} },
+    ];
+    const lines = formulaHelpSteps(f, tr).find(s => s.title === 'Tour de poules 2')!.details;
+    expect(lines).toEqual(
+      expect.arrayContaining([
+        "Entrée directe : numéros de série 10 à 20 de l'ordre d'entrée de l'épreuve.",
+        "Entrée directe : numéros de série 1 à dernier de l'ordre d'entrée de l'épreuve.",
+      ])
+    );
   });
 
   it('équipes : règle de rencontre et rang des équipes', () => {

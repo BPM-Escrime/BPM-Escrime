@@ -41,6 +41,7 @@ import type {
 import type { RemoteScoreServer } from '../../remoteScoreServer';
 import type { StripControlTarget } from '../../piste/stripControl';
 import type { StationAccounts } from '../../stationAccounts';
+import type { StationAudit } from '../../stationAudit';
 import type {
   StationServerSettings,
   StationServerStatus,
@@ -359,6 +360,8 @@ export interface StationPort {
    * MCP ; les opérations refusent alors par « unavailable ».
    */
   accounts?: StationAccounts;
+  /** Journal de sécurité du poste (<userData>/station-audit.log, docs/adr/0054 § 8) */
+  audit?: StationAudit;
   /**
    * Serveur du mode Client-Serveur (<userData>/station-server.json, docs/adr/0029). Absent :
    * tests, MCP ; les opérations refusent alors par « unavailable ».

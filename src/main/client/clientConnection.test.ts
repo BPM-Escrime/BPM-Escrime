@@ -348,17 +348,15 @@ describe('poste client : adresses et routage (docs/adr/0029, lot 4)', () => {
     expect(relayed('recordScore')).toBe(true);
     expect(relayed('listCompetitions')).toBe(true);
     expect(relayed('onCompetitionEvents')).toBe(true);
-    // comptes du poste : locaux jusqu'au lot 4 de l'ADR-0054 (docs/adr/0029, Poste client)
-    for (const op of [
-      'getStationSettings',
-      'connectServer',
-      'getClientConnection',
-      'listVenues',
-      'listStationAccounts',
-      'createStationAccount',
-    ]) {
+    for (const op of ['getStationSettings', 'connectServer', 'getClientConnection', 'listVenues']) {
       expect(relayed(op)).toBe(false);
     }
+    // comptes, rôles et attributions : station:manage_accounts, servis par le serveur à qui le
+    // détient, sous la règle anti-escalade (ADR-0054 § 7) ; journal et catalogue restent locaux
+    for (const op of ['listStationAccounts', 'createStationAccount', 'grantStationAccount']) {
+      expect(relayed(op)).toBe(true);
+    }
+    for (const op of ['listPermissions', 'listStationAudit']) expect(relayed(op)).toBe(false);
     expect(relayed('inconnue')).toBe(false);
   });
 });
