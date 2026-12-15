@@ -120,10 +120,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 34 | 329 |
-| `src/main/` | 239 | 2316 |
-| `src/renderer/services/` | 13 | 58 |
+| `src/main/` | 245 | 2334 |
+| `src/renderer/services/` | 14 | 59 |
 | `src/renderer/hooks/` | 67 | 357 |
-| `src/renderer/components/` | 207 | 1369 |
+| `src/renderer/components/` | 207 | 1373 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
 | `src/remote/` | 71 | 539 |
 | `src/renderer/api/` | 10 | 47 |
@@ -135,14 +135,14 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
-| `src/shared/api/` | 9 | 45 |
-| `src/shared/domain/` | 138 | 1887 |
+| `src/shared/api/` | 8 | 44 |
+| `src/shared/domain/` | 139 | 1892 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **961** | **8334** |
+| **Total** | **968** | **8361** |
 
-Unitaires : 932 fichiers, 8264 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 939 fichiers, 8291 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3600,6 +3600,18 @@ Unitaires : 932 fichiers, 8264 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/engine/api/dtCallsAccess.test.ts</code> — 5 tests</summary>
+
+- **appels du DT : droits et relais (ADR-0059 §2)**
+  - %s : groupe OU de saisie, hors des fonctions du poste, relayé _(each)_
+  - outils MCP générés pour la lecture et l’acquittement
+  - %s : refusé à un socket sans compte (vue DT publique) _(each)_
+  - compte : DT d’épreuve et assistant sur leur épreuve, sans bail ; pointage refusé
+  - portée du compte : épreuve non désignée refusée, abonnement sans épreuve refusé
+
+</details>
+
+<details>
 <summary><code>src/main/engine/api/invokeSync.test.ts</code> — 4 tests</summary>
 
 - commande d’épreuve : réglages par défaut du moteur, puis inscription journalisée
@@ -4042,6 +4054,19 @@ Unitaires : 932 fichiers, 8264 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - forfait d’un FIE après la clôture du tableau qualificatif : X fixé à la coupe, un tireur de moins
   - classement final : un entrant serials et un entrant fill éliminés à la nationale, devant les éliminés du tableau qualificatif et de la qualificative
   - forfait d’un des premiers FFE : X augmente d’un aussi
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/dtCalls.test.ts</code> — 6 tests</summary>
+
+- **appels du DT par le contrat (ADR-0059)**
+  - un appel levé par la tablette se relit par listDtCalls, identifiants seulement
+  - onDtCalls : levé, annulé, acquitté ; filtré par épreuve
+  - acquitter deux fois, ou un appel absent : rien ne change, un seul avis
+  - un nouvel appel sur la même arène remplace le précédent
+  - serveur d’entraînement ou sans épreuve : pas d’appel
+  - acquitter n’écrit rien au journal : révision inchangée, aucune diffusion (ADR-0005)
 
 </details>
 
@@ -5867,6 +5892,22 @@ Unitaires : 932 fichiers, 8264 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/remote/arenaControl.dtCall.test.ts</code> — 1 test</summary>
+
+- **arena\_control : appel du DT (ADR-0059 §1)**
+  - dt\_call lève l’appel sans fenêtre principale ; dt\_cancel le retire
+
+</details>
+
+<details>
+<summary><code>src/main/remote/arenaControl.dtCallWindow.test.ts</code> — 1 test</summary>
+
+- **appel du DT hors de onRemoteActivity (ADR-0059 §2)**
+  - levé, annulé, abandon de l’appareil, acquitté : onDtCalls seul
+
+</details>
+
+<details>
 <summary><code>src/main/remote/arenaControl.prev.test.ts</code> — 2 tests</summary>
 
 - **arena\_control prev (#2001)**
@@ -6200,6 +6241,15 @@ Unitaires : 932 fichiers, 8264 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - **restartServer (rechargement à chaud)**
   - bascule sur le nouveau port et libère l’ancien
   - port occupé : rejette et rétablit l’ancienne écoute
+
+</details>
+
+<details>
+<summary><code>src/main/remote/matchFinish.dtCall.test.ts</code> — 2 tests</summary>
+
+- **appareil de piste : appel du DT (ADR-0059 §1)**
+  - exclusion : appel carton noir sur le tireur fautif
+  - abandon : appel à confirmer par le DT
 
 </details>
 
@@ -6624,6 +6674,14 @@ Unitaires : 932 fichiers, 8264 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/remoteRegistry.dtCallAck.test.ts</code> — 1 test</summary>
+
+- **appel du DT acquitté : tablette prévenue (ADR-0059 §2)**
+  - serveur de l’épreuve seulement, à l’acquittement seulement
+
+</details>
+
+<details>
 <summary><code>src/main/remoteScoreServer.restart.test.ts</code> — 2 tests</summary>
 
 - **RemoteScoreServer.restart**
@@ -6691,7 +6749,7 @@ Unitaires : 932 fichiers, 8264 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remoteScoreServer.test.ts</code> — 82 tests</summary>
+<summary><code>src/main/remoteScoreServer.test.ts</code> — 84 tests</summary>
 
 - **RemoteScoreServer**
   - **démarrage du serveur**
@@ -6773,6 +6831,7 @@ Unitaires : 932 fichiers, 8264 tests. E2E : 29 fichiers, 70 tests (comptage stat
     - mode expert : tous les arbitres affichés
     - match en file d'attente : arbitre porté
   - **annulation carton noir depuis la tablette**
+    - carton noir : appel du DT levé dans le registre du moteur, identifiants seulement (ADR-0059 §1)
     - égalité finale : le tireur prioritaire tiré (coin\_flip) gagne (#1442)
     - score refusé par le moteur : 409, rien d’écrit ni terminé (#2151)
     - feuille de poule : score refusé → 409, égalité sans vainqueur comprise (#2151)
@@ -6799,6 +6858,8 @@ Unitaires : 932 fichiers, 8264 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - simule l’arme choisie : Laser restreint à la zone C → scores par tranches de 5
 - **salves dans l’historique d’entraînement (docs/adr/0056)**
   - combat fini : salves de la tablette gardées dans l’historique, seulement si comptées
+- **acquittement de l’appel du DT vers la tablette (docs/adr/0059 §2)**
+  - acknowledgeDTCall émet arena:{id}:dt\_call\_ack à la tablette de la piste
 
 </details>
 
@@ -7239,6 +7300,14 @@ Unitaires : 932 fichiers, 8264 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - valeur par défaut : locale du système
   - jour/mois et mois/jour imposent une langue au champ date
   - persiste et relit le réglage
+
+</details>
+
+<details>
+<summary><code>src/renderer/services/dtCallScope.test.ts</code> — 1 test</summary>
+
+- **épreuves suivies pour les appels du DT**
+  - onglets ouverts et épreuves du jour, triées, sans doublon
 
 </details>
 
@@ -9262,11 +9331,15 @@ Unitaires : 932 fichiers, 8264 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/__tests__/DTCallNotification.test.tsx</code> — 6 tests</summary>
+<summary><code>src/renderer/components/__tests__/DTCallNotification.test.tsx</code> — 10 tests</summary>
 
-- **DTCallNotification — abandon (#2000)**
-  - affiche « Abandon — NOM Prénom (à confirmer par le DT) » et le bouton d'enregistrement
-  - appel annulé par la tablette (dt\_call\_cancelled) : retiré (docs/adr/0059 §5, transition)
+- **DTCallNotification (ADR-0059 §3)**
+  - relit au montage les appels en cours (poste arrivé après l’appel), nom résolu dans l’épreuve
+  - appel levé (onDtCalls) : affiché, une seule alerte sonore par appel
+  - relecture à la reconnexion : pas de nouvelle alerte pour un appel déjà connu
+  - annulé par la tablette ou acquitté ailleurs : retiré
+  - épreuve hors de la portée du compte : refus ignoré, les autres épreuves restent suivies
+  - acquitter : acknowledgeDtCall, appel retiré ; refus : l’appel reste affiché
   - pas de bouton d'abandon pour un carton noir
   - le bouton demande l'abandon du tireur à la compétition puis solde l'appel
   - sans compétition ouverte pour traiter l'abandon, l'appel reste affiché
@@ -12971,14 +13044,6 @@ Unitaires : 932 fichiers, 8264 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/api/dtCallsTransition.test.ts</code> — 1 test</summary>
-
-- **appels du DT : transition avant le lot de #2534 (docs/adr/0059 §5)**
-  - acquittement en fonction du poste, sans registre ni abonnement
-
-</details>
-
-<details>
 <summary><code>src/shared/api/errors.test.ts</code> — 7 tests</summary>
 
 - **catalogue des codes d’erreur (ADR-0009)**
@@ -13425,6 +13490,18 @@ Unitaires : 932 fichiers, 8264 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - poule commencée : maintenant + ⌈restants ÷ pistes⌉ × durée unitaire, sur ses pistes
 - **heure prévue : le k-ième de sa série (ADR-0070 §1 amendée, ADR-0074 §6)**
   - deux séries : rangs comptés par piste
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/dtCalls/dtCalls.test.ts</code> — 5 tests</summary>
+
+- **appels du DT (ADR-0059 §1)**
+  - un appel porte un identifiant et l’heure injectée
+  - un nouvel appel sur la même arène remplace le précédent ; une autre épreuve non
+  - annulation ou acquittement : retire l’appel de l’arène
+  - retirer un appel absent ne fait rien (idempotent)
+  - appels d’une épreuve, du plus ancien au plus récent
 
 </details>
 

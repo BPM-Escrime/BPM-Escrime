@@ -2,8 +2,9 @@
 
 - **Statut** : Acceptée (2026-12-13, validée par le mainteneur ; code livré par la PR #2654 de #2533, mergée le 2026-12-11). Réponses du mainteneur consignées ci-dessous
   _(Amendé le 2026-12-13, validé par le mainteneur avant le code : appel d'un tour suivant, `phase.round` sur `check_in` à partir du tour 2, libellé « Appel, tour N », §1 et §3 — voir « Amendements ».)_
+  _(Amendé le 2026-12-15, validé par le mainteneur avant le code : badge « Appel DT » lu par l'écran dans `listDtCalls` / `onDtCalls` (droits de l'ADR-0059), pas dans `listCompetitionProgress` ; pistes affichées — §4 et réponse 4, voir « Amendements ».)_
 - **Date** : 2026-12-09
-- **Tickets** : #2533 ; liens #2479, #2496, #2474, #2534, #2535. Dépend de l'[ADR-0059](0059-appels-dt-multi-poste.md) pour le badge « Appel DT » (partie non décidée ici)
+- **Tickets** : #2533 ; liens #2479, #2496, #2474, #2534, #2535. S'appuie sur l'[ADR-0059](0059-appels-dt-multi-poste.md) pour le badge « Appel DT » (§4) _(Amendé le 2026-12-15 : remplace « Dépend de … (partie non décidée ici) »)_
 
 ## Contexte
 
@@ -38,7 +39,7 @@
 
 ### 4. Hors périmètre de cette ADR
 
-- **Badge « Appel DT »** : il dépend du registre des appels ([ADR-0059](0059-appels-dt-multi-poste.md), `listDtCalls`), encore **Proposée**. Il sera ajouté par la même requête (`dtCalls: number` par épreuve) une fois l'ADR-0059 acceptée et livrée. Rien n'est codé ici pour le badge.
+- **Badge « Appel DT »** : il ne passe pas par `listCompetitionProgress`. L'écran le tire des appels qu'il suit déjà pour le panneau du DT (`listDtCalls` / `onDtCalls`, [ADR-0059](0059-appels-dt-multi-poste.md) §3), état partagé entre le panneau et les cartes : même droit de saisie (un compte de pointage ou public ne voit pas le badge, ADR-0059 réponse 2), mise à jour en direct, épreuves suivies par l'écran seulement (onglets ouverts, épreuves du jour). La carte affiche « Appel DT » et les numéros de piste concernés, en texte. `listCompetitionProgress` est inchangée. _(Amendé le 2026-12-15, validé par le mainteneur avant le code : remplace « il dépend du registre des appels ([ADR-0059](0059-appels-dt-multi-poste.md), `listDtCalls`), encore **Proposée**. Il sera ajouté par la même requête (`dtCalls: number` par épreuve) une fois l'ADR-0059 acceptée et livrée. Rien n'est codé ici pour le badge. » : un compte dans une requête `competition:read` aurait montré les appels à tout compte, contre l'ADR-0059 §2.)_
 - Appel médical (#2535).
 
 ## Conséquences
@@ -52,7 +53,7 @@
 1. **Phase en cours** : la première non terminée (poules, puis barrages, puis tableau). Une épreuve en poules avec un tableau déjà préparé affiche les poules.
 2. **Barrages et classement inclus** dans le compte « matchs » : les matchs de barrage forment la phase « Classement » ; les matchs des tableaux de classement (consolante) sont décomptés avec la phase « Tableau ».
 3. **Requête dédiée** `listCompetitionProgress` : `CompetitionSchema` inchangé.
-4. **Badge « Appel DT » : attend l'ADR-0059**. Aucun compte provisoire.
+4. **Badge « Appel DT »** : tiré par l'écran de `listDtCalls` / `onDtCalls`, avec les numéros de piste (§4). _(Amendé le 2026-12-15, réponse du mainteneur : « Écran, droits 0059 » et « Appel DT + pistes » ; remplace « attend l'ADR-0059. Aucun compte provisoire. »)_
 
 ## Amendements (revue /adr-check, validés par le mainteneur le 2026-12-10)
 
@@ -60,6 +61,7 @@
 - **§3, rafraîchissement** : interrogation toutes les 5 s et au retour sur la fenêtre, faute de signal global par épreuve sur l'accueil. L'abonnement global au journal (nouvelle souscription du contrat, ADR-0022) reste l'étape suivante.
 
 - **2026-12-13, §1 et §3, appel d'un tour suivant** (validé par le mainteneur le 2026-12-13, avant le code) : une épreuve revenue à l'appel pour son tour 2 (SM11 de la journée CD44 n°2) affichait « Appel » sans tour, comme avant le tour 1. `phase.round` accompagne désormais `check_in` à partir du tour 2 (épreuves individuelles ; pas les équipes), libellé « Appel, tour N » (`competitionList.progress_checkin_round`, 10 langues). Champ déjà optionnel du schéma : contrat inchangé.
+- **2026-12-15, §4 et réponse 4, badge « Appel DT »** (validé par le mainteneur le 2026-12-15, avant le code) : l'ADR-0059, livrée (#2534), réserve la lecture des appels au droit de saisie. Le badge vient donc de l'état des appels que l'écran suit déjà, partagé avec le panneau du DT, et non d'un compte ajouté à `listCompetitionProgress`. Il montre les pistes concernées.
 
 ## Mise en œuvre (#2533)
 

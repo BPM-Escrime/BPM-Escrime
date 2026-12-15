@@ -9,6 +9,7 @@ import { describe, it, expect, beforeEach, afterEach, vi, type Mock } from 'vite
 import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import DTCallNotification from '../DTCallNotification';
+import { DtCallsProvider } from '../../contexts/DtCallsContext';
 import { DT_BLACK_CARD_REPORT_EVENT, DT_CONFIRM_ABANDON_EVENT } from '../../services/dtCallEvents';
 import type { DtBlackCardReportDetail, DtConfirmAbandonDetail } from '../../services/dtCallEvents';
 import type { DtCall } from '../../../shared/domain/dtCalls/dtCalls';
@@ -39,7 +40,11 @@ describe('DTCallNotification (ADR-0059 §3)', () => {
 
   const raise = (call: DtCall) => act(() => emit('onDtCalls', { change: 'raised', call }));
   const show = async (ids: string[] = ['c1']) => {
-    render(<DTCallNotification competitionIds={ids} />);
+    render(
+      <DtCallsProvider competitionIds={ids}>
+        <DTCallNotification />
+      </DtCallsProvider>
+    );
     await act(async () => undefined);
   };
 
