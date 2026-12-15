@@ -75,9 +75,11 @@
 
 **Ordre d'entrée de l'épreuve** _(ajout du 2026-11-29)_
 
-- Les plages `from: 'initial'` portent sur des places dans l'ordre d'entrée de l'épreuve (rang
-  d'entrée, puis tirage des ex aequo et non classés), pas sur les valeurs du classement (les
-  numéros de série FFE commencent à 1001). Cet ordre est figé au premier tirage dans l'état de
+- Les plages `ranks` d'une entrée `from: 'initial'` portent sur des places dans l'ordre
+  d'entrée de l'épreuve (rang d'entrée, puis tirage des ex aequo et non classés), pas sur les
+  valeurs du classement (les numéros de série FFE commencent à 1001) ; une entrée par les
+  valeurs du classement s'écrit `serials` (ADR-0082) _(amendé le 2026-12-15 : remplace « Les
+  plages `from: 'initial'` portent sur des places … commencent à 1001). »)_. Cet ordre est figé au premier tirage dans l'état de
   session, `entryOrder` (liste d'identifiants), sans migration ni événement ; il est rendu par
   `getCompetitionState`.
 - _(amendement du 2026-12-11, #2663 ; validé par le mainteneur le 2026-12-11)_ Un seul ordre,
