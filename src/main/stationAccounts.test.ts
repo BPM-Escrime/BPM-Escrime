@@ -120,7 +120,7 @@ describe('compte initial du mode --server (docs/adr/0060, lot 2)', () => {
     expect(await accounts.authenticate('admin', 'admin')).not.toBeNull();
     // Le fichier garde la marque, et un haché scrypt : jamais le mot de passe en clair
     const raw = fs.readFileSync(path.join(dir, 'station-accounts.json'), 'utf8');
-    const stored = JSON.parse(raw)[0];
+    const stored = JSON.parse(raw).accounts[0];
     expect(stored.mustChangePassword).toBe(true);
     expect(stored.passwordHash).toMatch(/^scrypt\$[0-9a-f]{32}\$[0-9a-f]{64}$/);
     expect(stored.passwordHash).not.toBe('admin');
@@ -269,5 +269,117 @@ describe('compte admin : utilisable seulement en --server (ADR-0060)', () => {
     expect(server.resolveSession(session.token)).not.toBeNull();
     await server.changeInitialPassword('admin', 'admin', PASSWORD);
     expect(server.resolveSession(session.token)).toBeNull();
+  });
+});
+
+describe('fichier version 2 (docs/adr/0054 § 6)', () => {
+  const file = () => path.join(dir, 'station-accounts.json');
+  const v1 = [
+    {
+      id: 'a1',
+      login: 'Juge',
+      role: 'assistant',
+      competitionIds: ['c1'],
+      passwordHash: 'x',
+      createdAt: '2026-12-01T00:00:00.000Z',
+      updatedAt: '2026-12-01T00:00:00.000Z',
+    },
+  ];
+
+  it('un fichier v1 est lu tel quel : même rôle, mêmes épreuves, portées dérivées', () => {
+    fs.writeFileSync(file(), JSON.stringify(v1));
+    const [a] = accounts.list();
+    expect(a.role).toBe('assistant');
+    expect(a.competitionIds).toEqual(['c1']);
+    expect(a.roleIds).toEqual(['assistant']);
+    expect(a.scopes).toEqual([{ type: 'competition', id: 'c1' }]);
+  });
+
+  it('une lecture seule ne réécrit pas le fichier v1', () => {
+    const text = JSON.stringify(v1);
+    fs.writeFileSync(file(), text);
+    accounts.list();
+    expect(fs.readFileSync(file(), 'utf8')).toBe(text);
+  });
+
+  it('la première écriture migre en v2 et conserve une copie v1', () => {
+    const text = JSON.stringify(v1);
+    fs.writeFileSync(file(), text);
+    create('Nouveau');
+    const written = JSON.parse(fs.readFileSync(file(), 'utf8'));
+    expect(written.version).toBe(2);
+    expect(written.accounts).toHaveLength(2);
+    expect(written.accounts[0]).not.toHaveProperty('role');
+    expect(written.accounts[0].roleIds).toEqual(['assistant']);
+    expect(fs.readFileSync(path.join(dir, 'station-accounts.v1.json'), 'utf8')).toBe(text);
+  });
+
+  it('un fichier v2 se relit : rôles, portées, attributions', () => {
+    const grant = {
+      id: 'g1',
+      kind: 'grant',
+      permission: 'checkin:write',
+      scope: { type: 'station' },
+      at: '2026-12-15T10:00:00.000Z',
+      by: 'a0',
+    };
+    fs.writeFileSync(
+      file(),
+      JSON.stringify({
+        version: 2,
+        accounts: [
+          {
+            ...v1[0],
+            role: undefined,
+            roleIds: ['r-1', 'assistant'],
+            scopes: [],
+            directGrants: [grant],
+          },
+        ],
+        roles: [
+          {
+            id: 'r-1',
+            name: 'Pointeur',
+            description: '',
+            permissions: ['checkin:write'],
+            createdAt: '2026-12-15T10:00:00.000Z',
+            updatedAt: '2026-12-15T10:00:00.000Z',
+          },
+        ],
+      })
+    );
+    const [a] = accounts.list();
+    expect(a.roleIds).toEqual(['r-1', 'assistant']);
+    expect(a.role).toBe('assistant');
+    expect(a.directGrants).toEqual([grant]);
+    expect(a.customPermissions).toEqual(['checkin:write']);
+  });
+
+  it('version inconnue ou fichier illisible : aucun compte, jamais d’admin, jamais écrasé', () => {
+    const server = createStationAccounts(
+      () => dir,
+      () => clock,
+      { serverMode: true }
+    );
+    for (const text of ['{ pas du json', JSON.stringify({ version: 3, accounts: [] })]) {
+      fs.writeFileSync(file(), text);
+      server.ensureInitialAccount();
+      expect(server.list()).toEqual([]);
+      expect(() =>
+        server.create({ login: 'Zoe', password: PASSWORD, role: 'assistant' })
+      ).toThrow();
+      expect(fs.readFileSync(file(), 'utf8')).toBe(text);
+    }
+  });
+
+  it('le compte initial en v2 reste masqué hors --server', () => {
+    const server = createStationAccounts(
+      () => dir,
+      () => clock,
+      { serverMode: true }
+    );
+    server.ensureInitialAccount();
+    expect(server.list()).toHaveLength(1);
+    expect(accounts.list()).toEqual([]);
   });
 });

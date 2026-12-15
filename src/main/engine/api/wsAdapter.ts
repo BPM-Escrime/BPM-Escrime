@@ -13,10 +13,11 @@ import { contract, type Permission } from '../../../shared/api/contract';
 import { isStationOperation, operationPermissions } from '../../../shared/api/contractDef';
 import { clientOperations } from '../../../shared/api/contractClient';
 import {
-  decideGrantAccess,
-  effectiveAccount,
-  type StationAccount,
-} from '../../../shared/domain/stations/roles';
+  effectiveAccountV2,
+  hasSystemRole,
+  type StationAccountV2,
+} from '../../../shared/domain/stations/accountsV2';
+import { decideGrantAccess } from '../../../shared/domain/stations/roles';
 import { isLeasedPermission } from '../../../shared/domain/stations/permissions';
 import {
   ApiError,
@@ -93,7 +94,7 @@ export interface WsApiOptions {
   /** Poignée de main : appelant reconnu, sinon null (refus `auth_required`) */
   authenticate: (handshake: Socket['handshake']) => WsPrincipal | null;
   /** Compte encore valide (rôle, épreuves désignées) ; null : supprimé, socket fermé */
-  account?: (accountId: string) => StationAccount | null;
+  account?: (accountId: string) => StationAccountV2 | null;
   /** Contexte des écritures d'un compte : journal au nom du compte, écran du poste prévenu */
   accountContext?: (author: string) => CommandContext;
   /** Poste en `--server` (ADR-0060) : le rôle `admin` accède aux fonctions du poste */
@@ -133,7 +134,7 @@ export function wsRefusal(
 export function wsAccountRefusal(
   name: unknown,
   input: unknown,
-  account: StationAccount,
+  account: StationAccountV2,
   sessionId: string,
   serverMode = false
 ): ApiError | null {
@@ -142,7 +143,7 @@ export function wsAccountRefusal(
   // Fonctions du poste : au seul rôle admin d'un poste en --server (ADR-0060), sauf les refus
   // constants (chemins, poste client, réglage du serveur du poste)
   const stationOnly = isStationOperation(def);
-  const allowedHere = serverMode && account.role === 'admin';
+  const allowedHere = serverMode && hasSystemRole(account, 'admin');
   if (
     STATION_NETWORK_REFUSED.has(name) ||
     isAgentFolderRead(name, input) ||
@@ -164,7 +165,7 @@ export function wsAccountRefusal(
   }
   const target = typeof raw === 'string' ? { competitionId: raw } : undefined;
   const leased = operationPermissions(def).some(isLeasedPermission);
-  const decision = decideGrantAccess(effectiveAccount(account), {
+  const decision = decideGrantAccess(effectiveAccountV2(account), {
     permissions: def.permissions,
     ...(target ? { target } : {}),
     stationId: sessionId,

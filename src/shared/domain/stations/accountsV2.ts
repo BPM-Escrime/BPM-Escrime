@@ -1,0 +1,289 @@
+/**
+ * BPM - Escrime - Comptes du multi-poste, version 2 (#2526, docs/adr/0054 §§ 2, 3, 4 et 6)
+ * Liste de rôles (système ou personnalisés), portées, attributions directes (permission en plus
+ * ou retrait explicite), règle anti-escalade. Règle pure : ni React, ni Electron, ni Node, ni base ;
+ * l'heure et les identifiants sont fournis par l'appelant. Le fichier du poste est dans
+ * src/main/stationAccounts.ts.
+ * Licensed under GPL-3.0
+ */
+import {
+  acceptsScope,
+  PERMISSIONS,
+  permissionRisk,
+  scopeWithin,
+  type PermissionId,
+  type Scope,
+} from './permissions';
+import {
+  SYSTEM_ROLE_PERMISSIONS,
+  type EffectiveAccount,
+  type Grant,
+  type StationAccount,
+  type StationRole,
+} from './roles';
+
+/** Rôle personnalisé (ADR-0054 § 2) : nom, description, permissions du catalogue */
+export interface CustomRole {
+  id: string;
+  name: string;
+  description: string;
+  permissions: PermissionId[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+/**
+ * Attribution directe (ADR-0054 § 4) : une permission en plus, ou un retrait explicite, sur
+ * une portée ; porte la date et le compte qui l'a faite.
+ */
+export interface DirectGrant {
+  id: string;
+  kind: 'grant' | 'revoke';
+  permission: PermissionId;
+  scope: Scope;
+  at: string;
+  by: string;
+}
+
+/** Accès d'un compte de version 2 ; tout est facultatif pour lire un compte de version 1 */
+export interface AccountAccess {
+  /** Rôles système (leur nom) ou personnalisés (leur identifiant) ; absent : [role] */
+  roleIds?: readonly string[];
+  /** Portées du compte ; absent : dérivées de competitionIds et arena ; vide : tout le poste */
+  scopes?: readonly Scope[];
+  directGrants?: readonly DirectGrant[];
+  /** Permissions des rôles personnalisés du compte, résolues à la lecture du fichier */
+  customPermissions?: readonly PermissionId[];
+}
+
+export interface StationAccountV2 extends StationAccount, AccountAccess {}
+
+/** Bornes techniques du fichier du poste (pas des règles métier) */
+export const ROLE_NAME_MAX = 60;
+export const ROLE_DESCRIPTION_MAX = 200;
+export const MAX_CUSTOM_ROLES = 100;
+export const MAX_DIRECT_GRANTS = 200;
+
+/**
+ * Permissions jamais accordables à un rôle personnalisé ni par attribution : les fonctions du
+ * poste. Seule `station:manage_accounts` l'est (ADR-0054 § 1).
+ */
+const NEVER_GRANTABLE: ReadonlySet<PermissionId> = new Set<PermissionId>([
+  'station:admin',
+  'remote:admin',
+  'club:read',
+  'club:write',
+]);
+
+export function isGrantablePermission(permission: string): permission is PermissionId {
+  return (
+    Object.prototype.hasOwnProperty.call(PERMISSIONS, permission) &&
+    !NEVER_GRANTABLE.has(permission as PermissionId)
+  );
+}
+
+export function isSystemRoleId(id: string): id is StationRole {
+  return Object.prototype.hasOwnProperty.call(SYSTEM_ROLE_PERMISSIONS, id);
+}
+
+/** Permissions d'une liste, sans doublon ni inconnue ; null si l'une n'est pas accordable */
+export function cleanPermissions(input: readonly string[]): PermissionId[] | null {
+  const seen = new Set<PermissionId>();
+  for (const p of input) {
+    if (!isGrantablePermission(p)) return null;
+    seen.add(p);
+  }
+  return [...seen];
+}
+
+const ROLE_NAME_PATTERN = /^[\p{L}\p{N}][\p{L}\p{N} ._'’()-]{0,59}$/u;
+
+export function isValidRoleName(name: string): boolean {
+  const n = name.trim().normalize('NFC');
+  return n.length >= 2 && n.length <= ROLE_NAME_MAX && ROLE_NAME_PATTERN.test(n);
+}
+
+/** Forme comparée des noms de rôle : sans espaces de bord, casse ignorée */
+export function normalizeRoleName(name: string): string {
+  return name.trim().normalize('NFC').toLocaleLowerCase('fr');
+}
+
+/** Rôles d'un compte : sa liste, sinon son seul rôle de la version 1 */
+export function accountRoleIds(account: StationAccountV2): readonly string[] {
+  return account.roleIds ?? [account.role];
+}
+
+/** Rôle système le plus large d'une liste (champ `role` hérité) ; sans rôle système : `public` */
+const ROLE_ORDER: readonly StationRole[] = [
+  'admin',
+  'dayDirector',
+  'competitionDirector',
+  'assistant',
+  'checkIn',
+  'referee',
+  'public',
+];
+export function primaryRole(roleIds: readonly string[]): StationRole {
+  return ROLE_ORDER.find(r => roleIds.includes(r)) ?? 'public';
+}
+
+/** Portées d'un compte de la version 1 : épreuves désignées, ou l'arène de l'arbitre */
+export function legacyScopes(account: StationAccount): Scope[] {
+  if (account.role === 'referee') {
+    return account.arena === undefined ? [] : [{ type: 'arena', id: String(account.arena) }];
+  }
+  return account.competitionIds.map(id => ({ type: 'competition', id }));
+}
+
+/** Champs hérités (competitionIds, arena) d'une liste de portées, pour l'affichage et le jeton */
+export function legacyFields(scopes: readonly Scope[]): {
+  competitionIds: string[];
+  arena?: number;
+} {
+  const competitionIds: string[] = [];
+  let arena: number | undefined;
+  for (const s of scopes) {
+    if (s.type === 'competition') competitionIds.push(s.id);
+    else if (s.type === 'arena' && arena === undefined && /^\d+$/.test(s.id)) arena = Number(s.id);
+  }
+  return { competitionIds, ...(arena === undefined ? {} : { arena }) };
+}
+
+const sameScope = (a: Scope, b: Scope) =>
+  a.type === b.type && (a.type === 'station' || (b.type !== 'station' && a.id === b.id));
+
+function pushGrant(grants: Grant[], grant: Grant): void {
+  if (!grants.some(g => g.permission === grant.permission && sameScope(g.scope, grant.scope))) {
+    grants.push(grant);
+  }
+}
+
+/**
+ * Permissions effectives d'un compte (ADR-0054 §§ 2 à 4) : l'union des permissions de ses
+ * rôles sur ses portées (vide : tout le poste), plus ses attributions, moins ses retraits. Le
+ * rôle arbitre ne vaut que sur une arène ou une piste. Une permission n'est accordée que sur les
+ * types de portée que le catalogue accepte ; les lectures valent partout (ADR-0029).
+ * Un compte de version 1 donne les mêmes décisions que `effectiveAccount` (test de parité).
+ */
+export function effectiveAccountV2(account: StationAccountV2): EffectiveAccount {
+  const roleIds = accountRoleIds(account);
+  const scopes = account.scopes ?? legacyScopes(account);
+  const wide: readonly Scope[] = scopes.length === 0 ? [{ type: 'station' }] : scopes;
+  const grants: Grant[] = [];
+  const withdrawals: Grant[] = [];
+
+  const add = (permission: PermissionId, on: readonly Scope[]) => {
+    if (permissionRisk(permission) === 'read') {
+      pushGrant(grants, { permission, scope: { type: 'station' } });
+      return;
+    }
+    for (const scope of on) {
+      if (acceptsScope(permission, scope.type)) pushGrant(grants, { permission, scope });
+    }
+  };
+
+  for (const id of roleIds) {
+    if (!isSystemRoleId(id)) continue;
+    const on =
+      id === 'referee' ? scopes.filter(s => s.type === 'arena' || s.type === 'piste') : wide;
+    for (const permission of SYSTEM_ROLE_PERMISSIONS[id]) add(permission, on);
+  }
+  for (const permission of account.customPermissions ?? []) add(permission, wide);
+
+  for (const d of account.directGrants ?? []) {
+    if (d.kind === 'grant') {
+      if (acceptsScope(d.permission, d.scope.type)) {
+        pushGrant(grants, { permission: d.permission, scope: d.scope });
+      }
+    } else {
+      withdrawals.push({ permission: d.permission, scope: d.scope });
+    }
+  }
+
+  return {
+    id: account.id,
+    grants,
+    withdrawals,
+    managesLeases: roleIds.includes('admin') || roleIds.includes('dayDirector'),
+  };
+}
+
+/** Le compte porte-t-il ce rôle système ? */
+export function hasSystemRole(account: StationAccountV2, role: StationRole): boolean {
+  return accountRoleIds(account).includes(role);
+}
+
+/**
+ * Anti-escalade (ADR-0054 § 2) : le compte détient la permission sur une portée qui inclut la
+ * cible, sans retrait explicite de cette permission. Conservateur : un doute donne « non ».
+ */
+export function canGrantStrict(manager: EffectiveAccount, grant: Grant): boolean {
+  if (!acceptsScope(grant.permission, grant.scope.type)) return false;
+  if (manager.withdrawals.some(w => w.permission === grant.permission)) return false;
+  return manager.grants.some(
+    g => g.permission === grant.permission && scopeWithin(grant.scope, g.scope)
+  );
+}
+
+/** Peut-on définir un rôle avec ces permissions ? Chacune est détenue, sur une portée quelconque */
+export function canDefineRole(
+  manager: EffectiveAccount,
+  permissions: readonly PermissionId[]
+): boolean {
+  return permissions.every(
+    p =>
+      isGrantablePermission(p) &&
+      !manager.withdrawals.some(w => w.permission === p) &&
+      manager.grants.some(g => g.permission === p)
+  );
+}
+
+/** Portées d'une attribution de rôle : celles du compte, ou tout le poste si la liste est vide */
+function assignmentScopes(scopes: readonly Scope[]): readonly Scope[] {
+  return scopes.length === 0 ? [{ type: 'station' }] : scopes;
+}
+
+/**
+ * Peut-on attribuer ces permissions sur ces portées ? Chaque couple permission × portée que le
+ * catalogue accepte doit être inclus dans ce que le gestionnaire détient ; les lectures valent
+ * sur le poste (ADR-0029) et ne limitent pas.
+ */
+export function canAssign(
+  manager: EffectiveAccount,
+  permissions: readonly PermissionId[],
+  scopes: readonly Scope[]
+): boolean {
+  for (const permission of permissions) {
+    if (permissionRisk(permission) === 'read') continue;
+    for (const scope of assignmentScopes(scopes)) {
+      if (!acceptsScope(permission, scope.type)) continue;
+      if (!canGrantStrict(manager, { permission, scope })) return false;
+    }
+  }
+  return true;
+}
+
+/** Permissions d'une liste de rôles (système ou personnalisés), sans doublon */
+export function rolePermissions(
+  roleIds: readonly string[],
+  customRoles: readonly CustomRole[]
+): PermissionId[] {
+  const out = new Set<PermissionId>();
+  for (const id of roleIds) {
+    if (isSystemRoleId(id)) for (const p of SYSTEM_ROLE_PERMISSIONS[id]) out.add(p);
+    else for (const p of customRoles.find(r => r.id === id)?.permissions ?? []) out.add(p);
+  }
+  return [...out];
+}
+
+/**
+ * Peut-on gérer ce compte (le modifier, le supprimer, changer son mot de passe) ? Chaque
+ * permission qu'il détient doit l'être aussi, sur une portée incluse, par le gestionnaire.
+ */
+export function canManageAccount(manager: EffectiveAccount, target: EffectiveAccount): boolean {
+  return target.grants.every(
+    g =>
+      permissionRisk(g.permission) === 'read' ||
+      canGrantStrict(manager, { permission: g.permission, scope: g.scope })
+  );
+}

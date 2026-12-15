@@ -4,7 +4,8 @@
  * de passe et le fichier du poste sont dans src/main/stationAccounts.ts.
  * Licensed under GPL-3.0
  */
-import type { StationAccount, StationRole } from './roles';
+import type { StationRole } from './roles';
+import type { StationAccountV2 } from './accountsV2';
 
 /** Rôles qu'on peut créer (première livraison : assistant seul, docs/adr/0029) */
 export const CREATABLE_ROLES: readonly StationRole[] = ['assistant'];
@@ -22,7 +23,7 @@ export function isValidLogin(login: string): boolean {
 }
 
 /** Compte du poste, sans son mot de passe (ce qui sort du moteur) */
-export interface StationAccountView extends StationAccount {
+export interface StationAccountView extends StationAccountV2 {
   login: string;
   createdAt: string;
   updatedAt: string;

@@ -16,6 +16,18 @@ import {
 } from './remote/auth';
 import { CommandError } from './engine/commands/context';
 import {
+  accountRoleIds,
+  isSystemRoleId,
+  hasSystemRole,
+  legacyFields,
+  legacyScopes,
+  primaryRole,
+  rolePermissions,
+  type CustomRole,
+  type DirectGrant,
+} from '../shared/domain/stations/accountsV2';
+import type { Scope } from '../shared/domain/stations/permissions';
+import {
   cleanCompetitionIds,
   CREATABLE_ROLES,
   isValidLogin,
@@ -34,6 +46,9 @@ const STORED_ROLES: readonly StationRole[] = [...CREATABLE_ROLES, 'admin'];
 const MAX_SESSIONS = 200;
 /** Haché d'un mot de passe inconnu : même coût de calcul pour un identifiant inexistant */
 const DUMMY_HASH = hashPassword(randomBytes(16).toString('hex'));
+
+/** Fichier version 2 (ADR-0054 § 6) ; la version 1 est un tableau de comptes */
+const FILE_VERSION = 2;
 
 interface StoredAccount extends StationAccountView {
   passwordHash: string;
@@ -103,50 +118,145 @@ export interface StationAccounts {
   ): Promise<StationAccountView | null>;
 }
 
-const view = ({
-  passwordHash: _h,
-  mustChangePassword: _m,
-  ...account
-}: StoredAccount): StationAccountView => account;
+type FileState = 'absent' | 'empty' | 'present' | 'unreadable';
 
-function readFile(dir: string): StoredAccount[] {
-  try {
-    const raw = JSON.parse(fs.readFileSync(path.join(dir, FILE), 'utf8')) as unknown;
-    if (!Array.isArray(raw)) return [];
-    return raw.filter(
-      (a): a is StoredAccount =>
-        !!a &&
-        typeof a === 'object' &&
-        typeof (a as StoredAccount).id === 'string' &&
-        typeof (a as StoredAccount).login === 'string' &&
-        typeof (a as StoredAccount).passwordHash === 'string' &&
-        STORED_ROLES.includes((a as StoredAccount).role)
-    );
-  } catch {
-    return [];
+interface Parsed {
+  state: FileState;
+  accounts: StoredAccount[];
+  roles: CustomRole[];
+}
+
+const isScope = (s: unknown): s is Scope =>
+  !!s &&
+  typeof s === 'object' &&
+  typeof (s as Scope).type === 'string' &&
+  ((s as Scope).type === 'station' || typeof (s as { id?: unknown }).id === 'string');
+
+/** Compte du fichier (v1 ou v2) mis sous la forme interne ; null si inexploitable */
+function normalize(raw: unknown): StoredAccount | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const a = raw as Record<string, unknown>;
+  if (typeof a.id !== 'string' || typeof a.login !== 'string') return null;
+  if (typeof a.passwordHash !== 'string') return null;
+  let roleIds: string[];
+  let scopes: Scope[];
+  if (Array.isArray(a.roleIds)) {
+    roleIds = a.roleIds.filter((r): r is string => typeof r === 'string');
+    if (roleIds.length === 0) return null;
+    scopes = Array.isArray(a.scopes) ? a.scopes.filter(isScope) : [];
+  } else {
+    // Version 1 : rôle unique et épreuves désignées, lus tels quels (aucun droit gagné)
+    if (!STORED_ROLES.includes(a.role as StationRole)) return null;
+    roleIds = [a.role as string];
+    scopes = legacyScopes({
+      id: a.id,
+      role: a.role as StationRole,
+      competitionIds: Array.isArray(a.competitionIds)
+        ? a.competitionIds.filter((c): c is string => typeof c === 'string')
+        : [],
+      ...(typeof a.arena === 'number' ? { arena: a.arena } : {}),
+    });
   }
+  const directGrants = Array.isArray(a.directGrants)
+    ? (a.directGrants.filter(
+        g =>
+          !!g &&
+          typeof g === 'object' &&
+          typeof (g as DirectGrant).id === 'string' &&
+          ((g as DirectGrant).kind === 'grant' || (g as DirectGrant).kind === 'revoke') &&
+          typeof (g as DirectGrant).permission === 'string' &&
+          isScope((g as DirectGrant).scope)
+      ) as DirectGrant[])
+    : [];
+  const str = (v: unknown) => (typeof v === 'string' ? v : new Date(0).toISOString());
+  return {
+    id: a.id,
+    login: a.login,
+    passwordHash: a.passwordHash,
+    ...(a.mustChangePassword === true ? { mustChangePassword: true } : {}),
+    createdAt: str(a.createdAt),
+    updatedAt: str(a.updatedAt),
+    roleIds,
+    scopes,
+    directGrants,
+    role: primaryRole(roleIds),
+    ...legacyFields(scopes),
+  };
+}
+
+const isCustomRole = (r: unknown): r is CustomRole =>
+  !!r &&
+  typeof r === 'object' &&
+  typeof (r as CustomRole).id === 'string' &&
+  typeof (r as CustomRole).name === 'string' &&
+  Array.isArray((r as CustomRole).permissions);
+
+/**
+ * Lecture du fichier. Absent : poste neuf. Illisible, ou version inconnue : aucun compte servi,
+ * jamais de repli sur `admin` et fichier jamais écrasé (ADR-0054 § 6).
+ */
+function parseFile(dir: string): Parsed {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(fs.readFileSync(path.join(dir, FILE), 'utf8'));
+  } catch (e) {
+    const absent = (e as NodeJS.ErrnoException).code === 'ENOENT';
+    return { state: absent ? 'absent' : 'unreadable', accounts: [], roles: [] };
+  }
+  let list: unknown[];
+  let roles: CustomRole[] = [];
+  if (Array.isArray(raw)) {
+    list = raw;
+  } else if (
+    raw &&
+    typeof raw === 'object' &&
+    (raw as { version?: unknown }).version === FILE_VERSION &&
+    Array.isArray((raw as { accounts?: unknown }).accounts)
+  ) {
+    list = (raw as { accounts: unknown[] }).accounts;
+    const r = (raw as { roles?: unknown }).roles;
+    roles = Array.isArray(r) ? r.filter(isCustomRole) : [];
+  } else {
+    return { state: 'unreadable', accounts: [], roles: [] };
+  }
+  const accounts = list.map(normalize).filter((a): a is StoredAccount => a !== null);
+  return { state: list.length === 0 ? 'empty' : 'present', accounts, roles };
+}
+
+/** Compte tel que consigné dans le fichier v2 : sans les champs dérivés */
+function toDisk(account: StoredAccount): Record<string, unknown> {
+  return {
+    id: account.id,
+    login: account.login,
+    roleIds: account.roleIds,
+    scopes: account.scopes,
+    directGrants: account.directGrants,
+    passwordHash: account.passwordHash,
+    ...(account.mustChangePassword ? { mustChangePassword: true } : {}),
+    createdAt: account.createdAt,
+    updatedAt: account.updatedAt,
+  };
 }
 
 /**
- * État brut du fichier, sans filtrage des comptes : le compte initial n'est créé que sur un
- * fichier absent ou égal à [] (ADR-0060). Un fichier illisible ou non tableau n'est jamais écrasé.
+ * Écriture atomique (fichier temporaire puis renommage), lisible du seul utilisateur. Un fichier
+ * v1 est d'abord copié tel quel (`station-accounts.v1.json`) : première écriture = migration.
  */
-function fileState(dir: string): 'absent' | 'empty' | 'present' | 'unreadable' {
-  try {
-    const raw = JSON.parse(fs.readFileSync(path.join(dir, FILE), 'utf8')) as unknown;
-    if (!Array.isArray(raw)) return 'unreadable';
-    return raw.length === 0 ? 'empty' : 'present';
-  } catch (e) {
-    return (e as NodeJS.ErrnoException).code === 'ENOENT' ? 'absent' : 'unreadable';
-  }
-}
-
-/** Écriture atomique (fichier temporaire puis renommage), lisible du seul utilisateur */
-function writeFile(dir: string, accounts: StoredAccount[]): void {
+function writeFile(dir: string, accounts: StoredAccount[], roles: CustomRole[]): void {
   fs.mkdirSync(dir, { recursive: true });
   const target = path.join(dir, FILE);
+  const backup = path.join(dir, 'station-accounts.v1.json');
+  try {
+    const current = fs.readFileSync(target, 'utf8');
+    if (Array.isArray(JSON.parse(current)) && !fs.existsSync(backup)) {
+      fs.writeFileSync(backup, current, { mode: 0o600 });
+    }
+  } catch {
+    // fichier absent : rien à sauvegarder
+  }
   const tmp = `${target}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(accounts, null, 2), { mode: 0o600 });
+  const body = { version: FILE_VERSION, accounts: accounts.map(toDisk), roles };
+  fs.writeFileSync(tmp, JSON.stringify(body, null, 2), { mode: 0o600 });
   fs.renameSync(tmp, target);
 }
 
@@ -170,14 +280,31 @@ export function createStationAccounts(
   const sessions = new Map<string, Session>();
   // Compte admin : lu et gardé dans le fichier, mais utilisable seulement en --server
   const visible = (list: StoredAccount[]) =>
-    options.serverMode ? list : list.filter(a => a.role !== 'admin');
+    options.serverMode ? list : list.filter(a => !hasSystemRole(a, 'admin'));
   const listeners = new Set<(accountId: string) => void>();
   // Lu une fois puis tenu en mémoire : chaque appel de /api relit le compte (rôle, épreuves)
-  let cache: StoredAccount[] | null = null;
-  const load = () => (cache ??= readFile(userDataDir()));
+  let cache: Parsed | null = null;
+  const parsed = () => (cache ??= parseFile(userDataDir()));
+  const load = () => parsed().accounts;
   const save = (accounts: StoredAccount[]) => {
-    writeFile(userDataDir(), accounts);
-    cache = accounts;
+    // Fichier illisible ou d'une version inconnue : jamais écrasé (ADR-0054 § 6)
+    if (parseFile(userDataDir()).state === 'unreadable') {
+      throw new CommandError('write_failed', 'Fichier des comptes illisible : écriture refusée');
+    }
+    writeFile(userDataDir(), accounts, parsed().roles);
+    cache = { state: 'present', accounts, roles: parsed().roles };
+  };
+  /** Compte sans son mot de passe, avec les permissions de ses rôles personnalisés */
+  const view = ({
+    passwordHash: _h,
+    mustChangePassword: _m,
+    ...account
+  }: StoredAccount): StationAccountView => {
+    const custom = rolePermissions(
+      accountRoleIds(account).filter(id => !isSystemRoleId(id)),
+      parsed().roles
+    );
+    return custom.length > 0 ? { ...account, customPermissions: custom } : account;
   };
 
   const revoke = (accountId: string) => {
@@ -227,11 +354,16 @@ export function createStationAccounts(
       assertLogin(accounts, input.login);
       checkPassword(input.password);
       const at = new Date(now()).toISOString();
+      const competitionIds = cleanCompetitionIds(input.competitionIds);
+      const scopes = legacyScopes({ id: '', role: input.role, competitionIds });
       const account: StoredAccount = {
         id: randomUUID(),
         login: input.login.trim(),
         role: input.role,
-        competitionIds: cleanCompetitionIds(input.competitionIds),
+        competitionIds,
+        roleIds: [input.role],
+        scopes,
+        directGrants: [],
         passwordHash: hashPassword(input.password),
         createdAt: at,
         updatedAt: at,
@@ -251,7 +383,13 @@ export function createStationAccounts(
         ...(patch.password !== undefined ? kept : account),
         ...(patch.login !== undefined ? { login: patch.login.trim() } : {}),
         ...(patch.competitionIds !== undefined
-          ? { competitionIds: cleanCompetitionIds(patch.competitionIds) }
+          ? (() => {
+              const competitionIds = cleanCompetitionIds(patch.competitionIds);
+              return {
+                competitionIds,
+                scopes: legacyScopes({ id, role: account.role, competitionIds }),
+              };
+            })()
           : {}),
         ...(patch.password !== undefined ? { passwordHash: hashPassword(patch.password) } : {}),
         updatedAt: new Date(now()).toISOString(),
@@ -308,7 +446,7 @@ export function createStationAccounts(
     },
 
     ensureInitialAccount() {
-      const state = fileState(userDataDir());
+      const state = parseFile(userDataDir()).state;
       if (state !== 'absent' && state !== 'empty') return;
       const at = new Date(now()).toISOString();
       save([
@@ -317,6 +455,9 @@ export function createStationAccounts(
           login: INITIAL_LOGIN,
           role: 'admin',
           competitionIds: [],
+          roleIds: ['admin'],
+          scopes: [],
+          directGrants: [],
           // Seule exception à assertPasswordStrength : compte initial connu, changé à la connexion
           passwordHash: hashPassword(INITIAL_PASSWORD),
           mustChangePassword: true,
