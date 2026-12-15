@@ -84,8 +84,11 @@ externe n'a été mené.
 
 Un écran inutilisable au clavier, un texte illisible, un libellé absent pour votre lecteur d'écran ?
 
-1. Ouvrir une issue : https://github.com/BPM-Escrime/BPM-Escrime/issues/new
-2. Commencer le titre par **« Accessibilité : »**.
+1. Ouvrir une issue :
+   [nouvelle issue « Accessibilité »](https://github.com/BPM-Escrime/BPM-Escrime/issues/new?labels=accessibility&title=Accessibilit%C3%A9%20%3A%20)
+   (titre et libellé `accessibility` préremplis).
+2. Garder le début du titre **« Accessibilité : »** : sans droit de tri sur le dépôt, GitHub ignore
+   le libellé de l'adresse ; un mainteneur l'ajoutera.
 3. Indiquer :
    - l'écran ou la page (ex. « tablette d'arbitre, `/arene1/arbitre` ») ;
    - ce que vous faisiez et ce qui bloque ;
@@ -102,6 +105,7 @@ comme une anomalie bloquante.
 
 - Lancer l'audit : `xvfb-run -a npx playwright test --project=electron a11y` (Linux sans écran).
 - `A11Y_DEBUG=1` liste les nœuds en violation.
+- Issues ouvertes : [libellé `accessibility`](https://github.com/BPM-Escrime/BPM-Escrime/labels/accessibility).
 - Une correction fait baisser un compteur : la verrouiller avec `A11Y_BASELINE_UPDATE=1` et committer
   la référence mise à jour.
 - Détails des contrôles : [docs/TESTS.md](docs/TESTS.md).
