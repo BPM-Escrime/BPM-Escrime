@@ -4,13 +4,17 @@
  */
 import { describe, expect, it } from 'vitest';
 import { FencerStatus, Gender, type Fencer, type PoolRanking } from '../../types';
-import type { FormulaV2, PoolRoundPhase, TableauPhase } from './formulaV2';
+import type { DirectEntry, FormulaV2, PoolRoundPhase, TableauPhase } from './formulaV2';
 import {
   composeEntryRanking,
   initialEntryOrder,
   isEntryOrderProvisional,
   directFromPhase,
+  directEntrantsAfterStages,
   phaseEntrants,
+  entryRows,
+  fillCount,
+  simulationEntriesOf,
   entryOrderIssue,
   poolEntryOrder,
   poolRoundEntrants,
@@ -392,5 +396,460 @@ describe('serpentin du premier tour : ordre d’entrée, non classés et ex aequ
       qualifiers: null,
     })!;
     expect(ids(out)).toEqual(ids(order));
+  });
+});
+
+describe('entrées par numéros de série et complément de l’effectif (ADR-0082)', () => {
+  /** Tireur de numéro de série `ranking` (undefined : non classé) */
+  const serial = (id: string, ranking?: number): Fencer => ({ ...fencer(0), id, ranking });
+  /** Top 64 FIE (936 à 999), classés FFE (1001…), puis non classés : ordre d'entrée de l'épreuve */
+  const field = (fie: number, ffe: number, unranked: number) => [
+    ...Array.from({ length: fie }, (_, i) => serial(`fie${i + 1}`, 936 + i)),
+    ...Array.from({ length: ffe }, (_, i) => serial(`ffe${i + 1}`, 1001 + i)),
+    ...Array.from({ length: unranked }, (_, i) => serial(`nr${i + 1}`)),
+  ];
+  const ids = (rows: readonly PoolRanking[]) => rows.map(r => r.fencer.id);
+  /** Classement de la qualificative : q1…qN, rang = place */
+  const qualificative = (n: number) =>
+    Array.from({ length: n }, (_, i) => row(serial(`q${i + 1}`, 5000 + i), i + 1));
+  const serialCtx = (
+    list: Fencer[],
+    opts: {
+      absent?: string[];
+      qualif?: PoolRanking[] | null;
+      /** Classement du tableau arrêté clos (phase d'index 1) */
+      stage?: PoolRanking[] | null;
+    } = {}
+  ): EntryContext => ({
+    initial: list.map((f, i) => row(f, i + 1)),
+    phaseRanking: index =>
+      index === 0 ? (opts.qualif ?? null) : index === 1 ? (opts.stage ?? null) : null,
+    present: id => !(opts.absent ?? []).includes(id),
+  });
+  const entry = (patch: Partial<DirectEntry>): DirectEntry => ({ from: 'initial', ...patch });
+
+  describe('sélection par numéros de série', () => {
+    const f = formula(pool('p'), tableau('t'));
+    const c = serialCtx(field(4, 5, 3));
+
+    it('intervalle, bornes comprises ; bornes absentes : depuis le plus petit, jusqu’au plus grand', () => {
+      expect(ids(entryRows(f, entry({ serials: { to: 1000 } }), c))).toEqual([
+        'fie1',
+        'fie2',
+        'fie3',
+        'fie4',
+      ]);
+      expect(ids(entryRows(f, entry({ serials: { from: 1001 } }), c))).toEqual([
+        'ffe1',
+        'ffe2',
+        'ffe3',
+        'ffe4',
+        'ffe5',
+      ]);
+      // Bornes comprises : 939 (fie4) à 1002 (ffe2)
+      expect(ids(entryRows(f, entry({ serials: { from: 939, to: 1002 } }), c))).toEqual([
+        'fie4',
+        'ffe1',
+        'ffe2',
+      ]);
+      expect(ids(entryRows(f, entry({ serials: { from: 937, to: 937 } }), c))).toEqual(['fie2']);
+      // Sans borne : tous les classés
+      expect(entryRows(f, entry({ serials: {} }), c)).toHaveLength(9);
+    });
+
+    it('count : les premiers dans l’ordre d’entrée de l’épreuve, parmi ceux de l’intervalle', () => {
+      expect(ids(entryRows(f, entry({ serials: { to: 1000 }, count: 2 }), c))).toEqual([
+        'fie1',
+        'fie2',
+      ]);
+      expect(ids(entryRows(f, entry({ serials: { from: 1001 }, count: 3 }), c))).toEqual([
+        'ffe1',
+        'ffe2',
+        'ffe3',
+      ]);
+      // count au-delà de l'intervalle : tout l'intervalle
+      expect(entryRows(f, entry({ serials: { to: 1000 }, count: 16 }), c)).toHaveLength(4);
+      // L'ordre d'entrée prime sur l'ordre des numéros : épreuve dont l'ordre est inversé
+      const reversed = serialCtx([...field(4, 5, 3)].reverse());
+      expect(ids(entryRows(f, entry({ serials: { to: 1000 }, count: 2 }), reversed))).toEqual([
+        'fie4',
+        'fie3',
+      ]);
+    });
+
+    it('non classés : jamais pris, même sans borne ni plafond', () => {
+      for (const e of [
+        entry({ serials: {} }),
+        entry({ serials: { from: 1 } }),
+        entry({ serials: { to: 99999 }, count: 100 }),
+      ]) {
+        expect(ids(entryRows(f, e, c)).some(id => id.startsWith('nr'))).toBe(false);
+      }
+      // Un numéro 0 ou négatif n'est pas un numéro de série (même règle que l'ordre d'entrée)
+      const odd = serialCtx([serial('zero', 0), serial('neg', -3), serial('ok', 7)]);
+      expect(ids(entryRows(f, entry({ serials: {} }), odd))).toEqual(['ok']);
+    });
+
+    it('un tireur qui a joué une phase antérieure n’entre plus par son numéro : son ranking est devenu un rang d’entrée', () => {
+      const g = formula(
+        pool('q'),
+        tableau('tq', { stopAt: 8 }),
+        pool('n', { target: 12, entries: [entry({ serials: { to: 1000 }, count: 3 })] }),
+        tableau('t')
+      );
+      // « jou » a joué la qualificative, puis le tableau arrêté a écrit son rang d'entrée (5) dans
+      // son ranking : sans cette règle il prendrait la place du FIE suivant
+      const jou = serial('jou', 5);
+      const list = [
+        serial('fie1', 936),
+        jou,
+        serial('fie2', 937),
+        serial('fie3', 938),
+        ...field(0, 2, 0),
+      ];
+      const before = serialCtx(list);
+      expect(ids(entryRows(g, (g.phases[2] as PoolRoundPhase).entries![0], before))).toEqual([
+        'fie1',
+        'jou',
+        'fie2',
+      ]);
+      const after = serialCtx(list, { qualif: [row(jou, 1)] });
+      expect(ids(entryRows(g, (g.phases[2] as PoolRoundPhase).entries![0], after))).toEqual([
+        'fie1',
+        'fie2',
+        'fie3',
+      ]);
+    });
+
+    it('phaseEntrants : un bloc par entrée, absents retirés mais comptés dans count', () => {
+      const g = formula(
+        pool('q'),
+        pool('n', {
+          entries: [
+            entry({ serials: { to: 1000 }, count: 3 }),
+            entry({ serials: { from: 1001 }, count: 2 }),
+          ],
+        }),
+        tableau('t')
+      );
+      const out = phaseEntrants(g, 1, serialCtx(field(4, 5, 3), { absent: ['fie2', 'ffe1'] }));
+      expect(out.blocks.map(ids)).toEqual([['fie1', 'fie3'], ['ffe2']]);
+      expect(out.excluded.has('fie4')).toBe(false);
+      expect(out.excluded.has('fie2') && out.excluded.has('ffe1')).toBe(true);
+    });
+  });
+
+  describe('entrée qui complète l’effectif (fill)', () => {
+    /** 23.2 : qualificative, tableau arrêté à 64, nationale de 96 */
+    const nationale = (patch: Partial<PoolRoundPhase> = {}, stopAt = 64) =>
+      formula(
+        pool('q'),
+        tableau('tq', { stopAt }),
+        pool('n', {
+          target: 96,
+          entries: [
+            entry({ serials: { to: 1000 }, count: 16 }),
+            entry({ serials: { from: 1001 }, count: 16 }),
+            { from: 'q', ranks: { from: 1, fill: true }, ties: 'initial_ranking' },
+          ],
+          ...patch,
+        }),
+        tableau('t')
+      );
+    const fillEntry = (f: FormulaV2) => entriesOfPhase(f, 2)[2];
+    const entriesOfPhase = (f: FormulaV2, i: number) => (f.phases[i] as PoolRoundPhase).entries!;
+
+    it('nombre = cible − entrées initial présentes − restants du tableau arrêté', () => {
+      const f = nationale();
+      // 5 du top 64 FIE, 20 classés FFE (16 entrent) : 96 − 21 − 64 = 11
+      const c = serialCtx(field(5, 20, 50), { qualif: qualificative(100) });
+      expect(fillCount(f, fillEntry(f), c)).toBe(11);
+      expect(ids(entryRows(f, fillEntry(f), c))).toEqual(
+        Array.from({ length: 11 }, (_, i) => `q${i + 1}`)
+      );
+      // Tableau arrêté à 60 : 4 de plus
+      const g = nationale({}, 60);
+      expect(fillCount(g, fillEntry(g), c)).toBe(15);
+    });
+
+    it('n FIE présents < 16 : plus de places complétées ; > 16 : seuls 16 entrent', () => {
+      const f = nationale();
+      // 2 du top 64 FIE, 16 FFE : 96 − 18 − 64 = 14
+      expect(
+        fillCount(f, fillEntry(f), serialCtx(field(2, 20, 50), { qualif: qualificative(100) }))
+      ).toBe(14);
+      // 20 du top 64 FIE : 16 entrent (les 4 autres jouent la qualificative), 96 − 32 − 64 = 0
+      const many = serialCtx(field(20, 20, 50), { qualif: qualificative(100) });
+      expect(ids(entryRows(f, entriesOfPhase(f, 2)[0], many))).toEqual(
+        Array.from({ length: 16 }, (_, i) => `fie${i + 1}`)
+      );
+      expect(fillCount(f, fillEntry(f), many)).toBe(0);
+      expect(entryRows(f, fillEntry(f), many)).toEqual([]);
+    });
+
+    it('0 au plus bas : jamais négatif, même si la cible est déjà atteinte', () => {
+      const f = nationale({ target: 70 });
+      const c = serialCtx(field(20, 20, 50), { qualif: qualificative(100) });
+      expect(fillCount(f, fillEntry(f), c)).toBe(0);
+      expect(entryRows(f, fillEntry(f), c)).toEqual([]);
+    });
+
+    it('forfait d’une entrée initial : X augmente d’un', () => {
+      const f = nationale();
+      const all = serialCtx(field(5, 20, 50), { qualif: qualificative(100) });
+      const forfait = serialCtx(field(5, 20, 50), {
+        qualif: qualificative(100),
+        absent: ['fie3'],
+      });
+      expect(fillCount(f, fillEntry(f), all)).toBe(11);
+      expect(fillCount(f, fillEntry(f), forfait)).toBe(12);
+      expect(ids(entryRows(f, fillEntry(f), forfait))).toHaveLength(12);
+      // Un forfait parmi les 16 FFE : de même
+      const ffeOut = serialCtx(field(5, 20, 50), { qualif: qualificative(100), absent: ['ffe2'] });
+      expect(fillCount(f, fillEntry(f), ffeOut)).toBe(12);
+    });
+
+    it('nombre fixé à la coupe : tableau arrêté clos, un forfait d’une entrée initial ne change plus les X', () => {
+      const f = nationale();
+      const qualif = qualificative(100);
+      // Tableau qualificatif clos : les 69 tireurs des poules au-delà des 11 premiers y sont entrés
+      const stage = qualif.slice(11, 80);
+      const open = { qualif, absent: ['fie3'] };
+      // Avant la clôture : le nombre se calcule, le forfait ajoute un X (12) qui est un futur entrant
+      const before = serialCtx(field(5, 20, 50), open);
+      expect(fillCount(f, fillEntry(f), before)).toBe(12);
+      // Après la clôture : les mêmes X (q1 à q11), avec ou sans forfait, aucun doublon avec le tableau
+      const after = serialCtx(field(5, 20, 50), { ...open, stage });
+      const noForfait = serialCtx(field(5, 20, 50), { qualif, stage });
+      const expected = Array.from({ length: 11 }, (_, i) => `q${i + 1}`);
+      expect(ids(entryRows(f, fillEntry(f), after))).toEqual(expected);
+      expect(ids(entryRows(f, fillEntry(f), noForfait))).toEqual(expected);
+      expect(fillCount(f, fillEntry(f), after)).toBe(11);
+      const entered = new Set(ids(stage));
+      for (const x of ids(entryRows(f, fillEntry(f), after))) expect(entered.has(x)).toBe(false);
+      // phaseEntrants : un tireur de moins dans la nationale (forfait), pas un entrant du tableau repris
+      const out = phaseEntrants(f, 2, after);
+      expect(out.blocks.map(b => b.length)).toEqual([4, 16, 11]);
+    });
+
+    it('nombre fixé à la coupe : départage des ex aequo à la borne gardé après la clôture', () => {
+      const f = nationale();
+      // Rang 10 partagé par q10 à q13 (ranking 4000, 3000, 2000, 1000) : X = 11 prend q13 et q12
+      const q = qualificative(100).map((r, i) => ({
+        ...r,
+        rank: i < 9 ? i + 1 : i < 13 ? 10 : i + 1 - 3,
+        fencer: {
+          ...r.fencer,
+          ranking: i >= 9 && i <= 12 ? [4000, 3000, 2000, 1000][i - 9] : r.fencer.ranking,
+        },
+      }));
+      // Les non retenus du groupe (q10, q11) jouent le tableau, avec le reste jusqu'à q80
+      const stage = q.slice(9, 80).filter(r => !['q12', 'q13'].includes(r.fencer.id));
+      const c = serialCtx(field(5, 20, 50), { qualif: q, stage });
+      expect(ids(entryRows(f, fillEntry(f), c))).toEqual([
+        ...Array.from({ length: 9 }, (_, i) => `q${i + 1}`),
+        'q12',
+        'q13',
+      ]);
+    });
+
+    it('null : entrée sans fill, entrée initial, phase sans cible ou sans tableau arrêté avant elle', () => {
+      const f = nationale();
+      const c = serialCtx(field(5, 20, 50), { qualif: qualificative(100) });
+      expect(fillCount(f, entriesOfPhase(f, 2)[0], c)).toBeNull();
+      expect(fillCount(f, { from: 'initial', ranks: { from: 1, fill: true } }, c)).toBeNull();
+      const noTarget = nationale({ target: undefined });
+      expect(fillCount(noTarget, fillEntry(noTarget), c)).toBeNull();
+      const noStop = nationale({}, 0);
+      (noStop.phases[1] as TableauPhase).stopAt = undefined;
+      expect(fillCount(noStop, fillEntry(noStop), c)).toBeNull();
+    });
+
+    it('ex aequo à la borne de X : départagés par le classement initial (ties initial_ranking)', () => {
+      const f = nationale();
+      // 5 FIE, 20 FFE : X = 11. Qualificative : rangs 1 à 9, puis quatre ex aequo au rang 10
+      const q = qualificative(30).map((r, i) => ({
+        ...r,
+        rank: i < 9 ? i + 1 : i < 13 ? 10 : i + 1 - 3,
+        fencer: {
+          ...r.fencer,
+          ranking:
+            i === 9 ? 4000 : i === 10 ? 3000 : i === 11 ? 2000 : i === 12 ? 1000 : r.fencer.ranking,
+        },
+      }));
+      const c = serialCtx(field(5, 20, 50), { qualif: q });
+      // 2 places pour q10 à q13 (ranking 4000, 3000, 2000, 1000) : les deux mieux classés
+      expect(ids(entryRows(f, fillEntry(f), c))).toEqual([
+        ...Array.from({ length: 9 }, (_, i) => `q${i + 1}`),
+        'q13',
+        'q12',
+      ]);
+      // Sans « ties » : coupe par position
+      const g = nationale();
+      delete (entriesOfPhase(g, 2)[2] as DirectEntry).ties;
+      expect(ids(entryRows(g, fillEntry(g), c)).slice(9)).toEqual(['q10', 'q11']);
+    });
+
+    it('phaseEntrants : sans qualifierCount avec fill (la phase précédente donne son effectif)', () => {
+      const f = nationale();
+      const c = serialCtx(field(5, 20, 50), { qualif: qualificative(100) });
+      const out = phaseEntrants(f, 2, c);
+      expect(out.blocks.map(b => b.length)).toEqual([5, 16, 11]);
+      expect(out.qualifierCount).toBeUndefined();
+      // Même formule avec une plage fixe : l'effectif cible s'applique comme avant
+      const fixed = nationale({
+        entries: [
+          entry({ serials: { to: 1000 }, count: 16 }),
+          entry({ serials: { from: 1001 }, count: 16 }),
+          { from: 'q', ranks: { from: 1, to: 11 } },
+        ],
+      });
+      expect(phaseEntrants(fixed, 2, c).qualifierCount).toBe(96 - 32);
+    });
+
+    it('phaseEntrants de la phase suivant la source : les X sont écartés des qualifiés', () => {
+      const f = nationale();
+      const c = serialCtx(field(5, 20, 50), { qualif: qualificative(100) });
+      // Tableau qualificatif (index 1) : les 21 initial et les 11 X n'y jouent pas
+      const excluded = phaseEntrants(f, 1, c).excluded;
+      expect(excluded.size).toBe(21 + 11);
+      expect(excluded.has('q11') && !excluded.has('q12')).toBe(true);
+    });
+  });
+
+  describe('simulationEntriesOf (simulation sans tireurs)', () => {
+    it('serials : count places de l’ordre d’entrée ; sans count, la taille de l’intervalle', () => {
+      const f = formula(
+        pool('q'),
+        pool('n', {
+          entries: [
+            entry({ serials: { to: 1000 }, count: 16 }),
+            entry({ serials: { from: 10, to: 14 } }),
+            entry({ serials: { from: 1001 } }),
+          ],
+        }),
+        tableau('t')
+      );
+      expect(simulationEntriesOf(f, 1)).toEqual([
+        { from: 'initial', ranks: { from: 1, to: 16 } },
+        { from: 'initial', ranks: { from: 1, to: 5 } },
+        { from: 'initial', ranks: { from: 1, to: 0 } },
+      ]);
+    });
+
+    it('fill : borné par cible − entrées initial − restants du tableau arrêté', () => {
+      const f = formula(
+        pool('q'),
+        tableau('tq', { stopAt: 64 }),
+        pool('n', {
+          target: 100,
+          entries: [
+            entry({ serials: { to: 1000 }, count: 16 }),
+            entry({ serials: { from: 1001 }, count: 16 }),
+            { from: 'q', ranks: { from: 1, fill: true } },
+          ],
+        }),
+        tableau('t')
+      );
+      // 100 − 32 − 64 = 4
+      expect(simulationEntriesOf(f, 2)[2]).toEqual({ from: 'q', ranks: { from: 1, to: 4 } });
+      // Cible déjà atteinte : plage vide
+      const full = {
+        ...f,
+        phases: f.phases.map(p => (p.id === 'n' ? { ...p, target: 90 } : p)),
+      } as FormulaV2;
+      expect(simulationEntriesOf(full, 2)[2]).toEqual({ from: 'q', ranks: { from: 1, to: 0 } });
+    });
+
+    it('plage de places : inchangée (to absent gardé)', () => {
+      const f = formula(
+        pool('q'),
+        pool('n', {
+          entries: [entry({ ranks: { from: 1, to: 4 } }), { from: 'q', ranks: { from: 3 } }],
+        }),
+        tableau('t')
+      );
+      expect(simulationEntriesOf(f, 1)).toEqual([
+        { from: 'initial', ranks: { from: 1, to: 4 } },
+        { from: 'q', ranks: { from: 3 } },
+      ]);
+    });
+  });
+
+  describe('classement final : entrées serials et fill (ADR-0048, ADR-0082)', () => {
+    const f = formula(
+      pool('q'),
+      tableau('tq', { stopAt: 2 }),
+      pool('n', {
+        target: 6,
+        entries: [
+          entry({ serials: { to: 1000 }, count: 1 }),
+          entry({ serials: { from: 1001 }, count: 1 }),
+          { from: 'q', ranks: { from: 1, fill: true } },
+        ],
+      }),
+      tableau('t')
+    );
+    const field6 = [serial('fie1', 936), serial('ffe1', 1001), ...field(0, 0, 0)];
+    const q = [
+      row(serial('x1', 2000), 1),
+      row(serial('x2', 2001), 2),
+      row(serial('tA', 2002), 3),
+      row(serial('tB', 2003), 4),
+      row(serial('tC', 2004), 5),
+      row(serial('tD', 2005), 6),
+      row(serial('nr1', 2006), 7),
+    ];
+    const byId = (id: string) => q.find(r => r.fencer.id === id)!;
+    const stageRows = ['tA', 'tB', 'tC', 'tD'].map(byId);
+    const c = serialCtx([...field6, ...q.map(r => r.fencer)], { qualif: q, stage: stageRows });
+
+    it('directEntrantsAfterStages : numéros de série (FIE, FFE) et X qui complète l’effectif', () => {
+      // X = 6 − 2 − 2 = 2 : x1 et x2
+      expect([...directEntrantsAfterStages(f, 1, c)].sort()).toEqual(
+        ['ffe1', 'fie1', 'x1', 'x2'].sort()
+      );
+      // Sans étape close : rien
+      expect(directEntrantsAfterStages(f, 0, c).size).toBe(0);
+    });
+
+    it('classés avec les restants de la phase atteinte, devant les éliminés du tableau et des poules', () => {
+      const stage: TableauStageRecord = {
+        kind: 'tableau',
+        stopAt: 2,
+        matches: [
+          { a: 'tA', b: 'tD', w: 'tA' },
+          { a: 'tB', b: 'tC', w: 'tB' },
+        ].map((m, i) => ({
+          id: `m${i}`,
+          round: 4,
+          position: i,
+          fencerA: byId(m.a).fencer,
+          fencerB: byId(m.b).fencer,
+          scoreA: m.w === m.a ? 15 : 3,
+          scoreB: m.w === m.a ? 3 : 15,
+          winner: byId(m.w).fencer,
+          isBye: false,
+          seedA: 1,
+          seedB: 2,
+        })),
+        eliminated: [
+          { fencerId: 'tC', round: 4, seed: 3 },
+          { fencerId: 'tD', round: 4, seed: 4 },
+        ],
+      };
+      // Classement reçu (nationale éliminés compris) : directs mêlés aux autres
+      const received = [...q, row(serial('fie1', 936), 8), row(serial('ffe1', 1001), 9)].map(
+        (r, i) => ({ ...r, rank: i + 1 })
+      );
+      const later = directEntrantsAfterStages(f, 1, c);
+      const without = rankAfterStages(received, [stage]).ranking.map(r => r.fencer.id);
+      const withLater = rankAfterStages(received, [stage], later).ranking.map(r => r.fencer.id);
+      // Sans les entrées directes, fie1 et ffe1 passeraient après les éliminés du tableau
+      expect(without.indexOf('fie1')).toBeGreaterThan(without.indexOf('tC'));
+      // Avec : devant eux, avec les restants du tableau, les éliminés du tableau (tC, tD) ensuite
+      expect(withLater.slice(0, 6).sort()).toEqual(['ffe1', 'fie1', 'tA', 'tB', 'x1', 'x2'].sort());
+      expect(withLater.slice(6)).toEqual(['tC', 'tD', 'nr1']);
+    });
   });
 });

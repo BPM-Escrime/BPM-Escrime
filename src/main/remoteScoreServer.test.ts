@@ -69,6 +69,7 @@ import { RemoteScoreServer } from './remoteScoreServer';
 import type { Fencer } from '../shared/types';
 import { setUiLanguage } from './menuLabels';
 import { mockDb, makeReq, makeRes } from './__tests__/remoteServerTestkit';
+import { dtCallHandlers, resetDtCalls } from './engine/commands/dtCalls';
 
 describe('RemoteScoreServer', () => {
   let server: RemoteScoreServer;
@@ -1179,6 +1180,24 @@ describe('RemoteScoreServer', () => {
       }));
     }
 
+    it('carton noir : appel du DT levé dans le registre du moteur, identifiants seulement (ADR-0059 §1)', async () => {
+      resetDtCalls();
+      await giveBlackCard();
+      const calls = dtCallHandlers.listDtCalls({} as never, { competitionId: 'comp-1' });
+      expect(calls).toEqual([
+        expect.objectContaining({
+          competitionId: 'comp-1',
+          arenaId: 'arena1',
+          arenaNumber: 1,
+          matchNumber: 1,
+          reason: 'black_card',
+          fencerId: 'a',
+        }),
+      ]);
+      expect(calls[0]).not.toHaveProperty('fencerName');
+      resetDtCalls();
+    });
+
     it('égalité finale : le tireur prioritaire tiré (coin_flip) gagne (#1442)', async () => {
       (server as any).sessionMatchScores.set('m1', {
         scoreA: { value: 0, isVictory: false, isPriority: false },
@@ -1631,5 +1650,15 @@ describe('salves dans l’historique d’entraînement (docs/adr/0056)', () => {
     expect(plain).toMatchObject({ arenaId: 'arena2' });
     expect(plain).not.toHaveProperty('salvesA');
     srv.stopSession();
+  });
+});
+
+describe('acquittement de l’appel du DT vers la tablette (docs/adr/0059 §2)', () => {
+  it('acknowledgeDTCall émet arena:{id}:dt_call_ack à la tablette de la piste', () => {
+    const srv = new RemoteScoreServer(mockDb as any, 8066);
+    const io = (srv as any).io;
+    srv.acknowledgeDTCall('arena2');
+    expect(io.to).toHaveBeenCalledWith('arena:arena2');
+    expect(io.emit).toHaveBeenCalledWith('arena:arena2:dt_call_ack');
   });
 });

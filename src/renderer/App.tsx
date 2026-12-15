@@ -3,7 +3,8 @@
  * Licensed under GPL-3.0
  */
 
-import React, { useCallback, useState, Suspense } from 'react';
+import React, { useCallback, useMemo, useState, Suspense } from 'react';
+import { dtCallCompetitionIds } from './services/dtCallScope';
 import { Shield } from 'lucide-react';
 import CompetitionList from './components/CompetitionList';
 
@@ -293,6 +294,13 @@ const AppContent: React.FC<AppContentProps> = ({ detachedId }) => {
     [view, activeTabId, competitions, t, trainingActive, openCompetitionById]
   );
 
+  // Appels du DT suivis : onglets ouverts et épreuves du jour (docs/adr/0059 §3)
+  const openIdsKey = openCompetitions.map(o => o.competition.id).join('\n');
+  const dtCallIds = useMemo(
+    () => dtCallCompetitionIds(competitions, openIdsKey ? openIdsKey.split('\n') : [], new Date()),
+    [competitions, openIdsKey]
+  );
+
   const openClub = useCallback(() => {
     setClubTabOpen(true);
     setActiveTabId(null);
@@ -314,7 +322,7 @@ const AppContent: React.FC<AppContentProps> = ({ detachedId }) => {
         <UpdateNotification />
       </Suspense>
       <Suspense fallback={null}>
-        <DTCallNotification />
+        <DTCallNotification competitionIds={dtCallIds} />
       </Suspense>
       <Suspense fallback={null}>
         <PrivacyPrompts />

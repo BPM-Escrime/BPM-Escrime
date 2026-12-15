@@ -1232,11 +1232,25 @@ button.formula-frieze__step {
   color: var(--color-primary);
 }
 .formula-entries__row {
-  display: grid;
-  grid-template-columns: minmax(8rem, 2fr) minmax(4rem, 1fr) minmax(4rem, 1fr) auto;
+  /* Nombre de champs variable : source, désignation, bornes, au plus, complément (ADR-0082) */
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   align-items: center;
   margin-bottom: 0.5rem;
+}
+.formula-entries__row > select {
+  flex: 2 1 8rem;
+}
+.formula-entries__row > input {
+  flex: 1 1 4rem;
+  min-width: 4rem;
+}
+.formula-entries__fill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  white-space: nowrap;
 }
 
 /* Fenêtre d'aide des modèles de formule (#1948) */

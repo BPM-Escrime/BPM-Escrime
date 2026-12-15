@@ -298,18 +298,6 @@ export interface FirewallDiagnosis {
   detail?: string;
 }
 
-/** Appel DT remonté au renderer (avis `dt_call` de onRemoteActivity) : carton noir ou abandon signalé par l'appareil (#2000). */
-export interface DTCallEvent {
-  arenaId: string;
-  arenaNumber: number | null;
-  matchNumber: number | null;
-  competitionId: string | null;
-  timestamp: number;
-  reason?: 'black_card' | 'abandon';
-  fencerId?: string | null;
-  fencerName?: string | null;
-}
-
 /**
  * Élément de liste poussé par l'écran au serveur distant (match de poule ou de tableau, marqueur
  * de tireurs d'une poule) : forme libre, filtrée par le serveur (docs/adr/0022).
@@ -357,8 +345,6 @@ export type RemoteActivity = RemoteActivityBase &
         attemptReferee: string;
         timestamp: string;
       }
-    | ({ kind: 'dt_call' } & DTCallEvent)
-    | { kind: 'dt_call_cancelled'; arenaId: string }
     | { kind: 'org_note_changed'; note: OrgNote | null }
   );
 

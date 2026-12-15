@@ -8,6 +8,7 @@ import type { RemoteActivity, RemoteClientsEvent } from '../../../shared/types/r
 import type { ConnectedClient } from '../../../shared/types/preload';
 import type { TrainingActivity } from '../../../shared/types/training';
 import type { StripControlChange } from '../../../shared/types/stripDevice';
+import type { DtCallChange } from '../../../shared/domain/dtCalls/dtCalls';
 
 export interface CompetitionEventPayload {
   type: string;
@@ -96,5 +97,20 @@ export function onStripControlChangeEvent(cb: (event: StripControlChange) => voi
   bus.on('strip:control', cb);
   return () => {
     bus.off('strip:control', cb);
+  };
+}
+
+/**
+ * Appels du DT (onDtCalls, docs/adr/0059 §2) : levé, annulé ou acquitté. Identifiants seulement ;
+ * lu aussi par le serveur distant de l'épreuve, qui prévient la tablette de l'acquittement.
+ */
+export function publishDtCallChange(event: DtCallChange): void {
+  bus.emit('dt:call', event);
+}
+
+export function onDtCallChangeEvent(cb: (event: DtCallChange) => void): () => void {
+  bus.on('dt:call', cb);
+  return () => {
+    bus.off('dt:call', cb);
   };
 }

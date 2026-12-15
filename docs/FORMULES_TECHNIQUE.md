@@ -109,7 +109,11 @@ Décision : [ADR-0081](adr/0081-poules-de-niveau-par-rang.md). Usage dans le gui
 
 ## Entrées directes et effectif cible
 
-Décision : [ADR-0048](adr/0048-entrees-directes-tableau-preliminaire.md). Usage dans le guide : [Entrées directes et effectif cible](FORMULES.md#entrées-directes-et-effectif-cible).
+Décision : [ADR-0048](adr/0048-entrees-directes-tableau-preliminaire.md), [ADR-0082](adr/0082-entrees-par-numero-de-serie.md) (numéros de série, entrée qui complète l'effectif). Usage dans le guide : [Entrées directes et effectif cible](FORMULES.md#entrées-directes-et-effectif-cible).
+
+- Entrée `from: 'initial'` : `ranks: { from, to? }` (places de l'ordre d'entrée) ou `serials: { from?, to? }` (intervalle du `ranking`, non classés exclus) avec `count` facultatif (les premiers de l'ordre d'entrée) ; les deux s'excluent (`invalid_settings`).
+- Entrée `from: <phase>` : `ranks: { from, fill: true }`, sans `to` : nombre pris = `target` − entrées `initial` présentes − `stopAt` du tableau arrêté qui précède la phase (`fillCount`, `shared/domain/formula/directEntries.ts`), 0 au plus bas ; `qualifierCount` n'est plus calculé (la phase précédente donne son `stopAt`). Une seule par phase, `target` exigé, phase précédente tableau arrêté (`entries_fill`).
+- S3, S4 : une entrée `serials` compte `count`, sinon la taille de l'intervalle borné ; une entrée `fill` n'a pas de taille fixe. Simulation : `simulationEntriesOf` convertit ces entrées en plages de places.
 
 - Les entrées directes et l'effectif cible d'une phase commencée ne changent plus (S6).
 - Les contrôles S2, S3, S4 et S6 ci-dessus couvrent ces réglages.

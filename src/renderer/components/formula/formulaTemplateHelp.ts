@@ -82,9 +82,22 @@ function entryLine(f: FormulaV2, e: DirectEntry, tr: Translate): string {
           const p = f.phases.find(x => x.id === e.from);
           return p ? tr(`${K}source_phase`, { phase: phaseName(f, p, tr) }) : e.from;
         })();
-  return e.ranks.to !== undefined
-    ? tr(`${K}entry_range`, { from: e.ranks.from, to: e.ranks.to, source })
-    : tr(`${K}entry_from`, { from: e.ranks.from, source });
+  // Numéros de série, au plus N ; plage qui complète l'effectif (docs/adr/0082)
+  if (e.serials) {
+    const bounds = {
+      from: e.serials.from ?? 1,
+      to: e.serials.to ?? tr(`${K}entry_serials_last`),
+      source,
+    };
+    return e.count === undefined
+      ? tr(`${K}entry_serials`, bounds)
+      : tr(`${K}entry_serials_count`, { ...bounds, count: e.count });
+  }
+  const from = e.ranks?.from ?? 1;
+  if (e.ranks?.fill) return tr(`${K}entry_fill`, { from, source });
+  return e.ranks?.to !== undefined
+    ? tr(`${K}entry_range`, { from, to: e.ranks.to, source })
+    : tr(`${K}entry_from`, { from, source });
 }
 
 function entrySettingsLines(f: FormulaV2, p: PhaseEntrySettings, tr: Translate): string[] {
