@@ -55,7 +55,7 @@ Réponses du mainteneur (2026-12-08, questions de #2578) :
 - On ajoute l'option `--server` à `cliArgs.ts`. Elle implique `--headless`.
 - Elle allume le serveur du poste pour cette exécution, sans écrire `station-server.json`, comme
   `--mcp` pour le MCP. Options de cette exécution : `--server-port=N` (1024 à 65535),
-  `--server-http` (HTTP, sur la boucle locale seulement ; hors boucle locale, HTTPS seul). Variable équivalente : `BPM_ESCRIME_SERVER=1`. _(Amendé le 2026-12-15, [ADR-0080](0080-administration-distante-par-defaut-mode-serveur.md) : remplace « `--server-http` (HTTP au lieu de HTTPS). »)_
+  `--server-http` (HTTP, sur la boucle locale seulement ; hors boucle locale, HTTPS seul ; prend effet avec le lot de code de [ADR-0080](0080-administration-distante-par-defaut-mode-serveur.md)). Variable équivalente : `BPM_ESCRIME_SERVER=1`. _(Amendé le 2026-12-15, [ADR-0080](0080-administration-distante-par-defaut-mode-serveur.md) : remplace « `--server-http` (HTTP au lieu de HTTPS). »)_
 - Port pris : le port libre suivant, comme aujourd'hui (`portProbe.ts`). L'adresse retenue et
   l'empreinte SHA-256 du certificat s'écrivent sur la sortie standard au démarrage.
 - Le binaire reste Electron (base `better-sqlite3-multiple-ciphers` reconstruite pour Electron,

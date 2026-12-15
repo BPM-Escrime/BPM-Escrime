@@ -184,8 +184,8 @@ _(Ajouté le 2026-11-30, validé par le mainteneur.)_
   postes clients. Le volet ».)_
 - Un seul port pour toutes les épreuves : 8065 par défaut, ou le premier port libre suivant
   s'il est pris (sondage de `portProbe.ts`, ports des serveurs distants réservés). HTTPS par
-  défaut, avec le certificat du poste (`certManager.ts`) ; HTTP reste permis avec l'avertissement
-  du poste client, hors `--server` (en `--server`, HTTP seulement sur la boucle locale). _(Amendé le 2026-12-15, [ADR-0080](0080-administration-distante-par-defaut-mode-serveur.md) : ajoute « hors `--server` (en `--server`, HTTP seulement sur la boucle locale) » ; phrase précédente inchangée hors `--server`.)_
+  défaut, avec le certificat du poste (`certManager.ts`) ; HTTP reste permis hors `--server` avec
+  l'avertissement du poste client ; en `--server`, HTTP seulement sur la boucle locale, avec le lot de code de [ADR-0080](0080-administration-distante-par-defaut-mode-serveur.md). _(Amendé le 2026-12-15, [ADR-0080](0080-administration-distante-par-defaut-mode-serveur.md) : remplace « HTTP reste permis avec l'avertissement du poste client »)_
 - Réglages du poste (`<userData>/station-server.json` : activé, port, HTTPS), appliqués au
   démarrage de l'application, sauf en `--server`, qui suit la ligne de commande sans écrire le
   fichier. Opérations du contrat en `station:admin` : `getStationServerStatus`, servie au rôle
@@ -230,7 +230,7 @@ _(Ajouté le 2026-11-30, validé par le mainteneur.)_
   - HTTPS par défaut. Le certificat du serveur est celui de `certManager.ts`, auto-signé.
   - HTTP reste permis hors `--server` pour un réseau de salle de confiance, après un avertissement explicite à
     chaque connexion : mot de passe et données de l'épreuve circulent en clair. Le bandeau du mode
-    client le signale tant que la connexion dure. Pas d'avertissement sur la boucle locale. _(Amendé le 2026-12-15, [ADR-0080](0080-administration-distante-par-defaut-mode-serveur.md) : ajoute « hors `--server` » à la phrase précédente ; en `--server`, HTTP n'est servi que sur la boucle locale, sans écran de confiance.)_
+    client le signale tant que la connexion dure. Pas d'avertissement sur la boucle locale. _(Amendé le 2026-12-15, [ADR-0080](0080-administration-distante-par-defaut-mode-serveur.md) : remplace « HTTP reste permis pour un réseau de salle de confiance » par « HTTP reste permis hors `--server` pour un réseau de salle de confiance » ; en `--server`, HTTP seulement sur la boucle locale, avec le lot de code de ADR-0080.)_
   - Le poste serveur affiche l'empreinte SHA-256 de son certificat (infobulle de l'adresse du
     mode serveur, dans les paramètres). À la première connexion, le client la montre et demande
     de la confirmer, puis la retient pour cette URL. Une empreinte différente ensuite → connexion
