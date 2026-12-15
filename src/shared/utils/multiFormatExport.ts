@@ -12,6 +12,7 @@ import {
   MatchStatus,
   MatchEventEntry,
   Referee,
+  Weapon,
   type Match,
 } from '../types';
 import { formatDay, getActiveLocale } from './localeFormat';
@@ -33,8 +34,9 @@ import {
   type TeamBracketTable,
 } from '../domain/teams/teamClassification';
 import { generateSeedingChart } from '../domain/tableau/tableSeeding';
-import { formulaOf, tableauQualificationOf } from '../domain/formula/formulaV2';
+import { formulaOf, phaseSettings, tableauQualificationOf } from '../domain/formula/formulaV2';
 import { poolQualifierSplit } from '../domain/ranking/advancement';
+import { closingRanking } from '../domain/pools/roundSeeding';
 
 /** Ligne du classement final lue par les exports (sous-ensemble de FinalResult) */
 export interface ExportFinalResult {
@@ -363,6 +365,76 @@ export type XmlProfile = 'ffe' | 'fie';
 export interface XmlExportOptions {
   /** Absent : `ffe` */
   profile?: XmlProfile;
+  /**
+   * Tours de poules clos avant le tour courant (`pools`), le plus ancien en premier (#1957) :
+   * un `TourDePoules` chacun, avant celui du tour courant. Absent : le tour courant seul
+   */
+  previousPoolRounds?: Pool[][];
+  /**
+   * Tireurs entrés dans un tableau arrêté clos entre deux tours (ADR-0037) : qualifiés du tour qui
+   * le précède (`tableauStageEntrantIds`, #1957). Le tableau arrêté lui-même n'est écrit que
+   * s'il est passé en `tableauMatches` (écran, `xmlTableauMatches`)
+   */
+  stageEntrantIds?: readonly string[];
+}
+
+/** Tour de poules écrit dans `<Phases>` (#1957) : poules, rang de clôture et statut d'un tireur */
+interface XmlPoolRound {
+  pools: Pool[];
+  /** Rang de clôture du tour ; undefined : inconnu */
+  rankOf: (fencerId: string) => number | null | undefined;
+  /** Tour suivant : identifiants de ses tireurs (qualifiés de ce tour) ; null : dernier tour */
+  nextIds: Set<string> | null;
+}
+
+/**
+ * Tours de poules de l'épreuve (#1957) : tours clos (`previous`), puis le tour courant. Rang d'un
+ * tour clos : son classement de clôture (tour seul ou cumul, `closingRanking`, ADR-0036) ; tour
+ * courant : le classement des poules transmis, comme avant les tours multiples.
+ */
+function xmlPoolRounds(
+  competition: Competition,
+  current: Pool[] | undefined,
+  options: XmlExportOptions | undefined,
+  poolRanking: PoolRanking[]
+): XmlPoolRound[] {
+  // Poule relue d'un état ancien ou incomplet : listes vides plutôt qu'absentes
+  const complete = (p: Pool): Pool =>
+    p.fencers && p.matches && p.ranking
+      ? p
+      : { ...p, fencers: p.fencers ?? [], matches: p.matches ?? [], ranking: p.ranking ?? [] };
+  // Tour clos écrit s'il a été joué (au moins un tireur) ; tour courant dès qu'il a des poules
+  const rounds = [
+    ...(options?.previousPoolRounds ?? [])
+      .map(r => r.map(complete))
+      .filter(r => r.some(p => p.fencers.length > 0)),
+    ...(current && current.length > 0 ? [current.map(complete)] : []),
+  ];
+  const stage = options?.stageEntrantIds ?? [];
+  const idsOf = (pools: Pool[]) =>
+    new Set([...pools.flatMap(p => p.fencers.map(f => f.id)), ...stage]);
+  // Premier rang d'un tireur, comme la recherche dans le classement d'avant les tours multiples
+  const overall = new Map<string, number>();
+  for (const r of poolRanking) if (!overall.has(r.fencer.id)) overall.set(r.fencer.id, r.rank);
+  return rounds.map((pools, round) => {
+    const last = round === rounds.length - 1;
+    const closing = last
+      ? null
+      : new Map(
+          closingRanking({
+            formula: competition.settings?.formula,
+            round,
+            pools,
+            before: rounds.slice(0, round),
+            isLaserSabre: competition.weapon === Weapon.LASER,
+          }).map(r => [r.fencer.id, r.rank])
+        );
+    return {
+      pools,
+      rankOf: id => (closing ?? overall).get(id),
+      nextIds: last ? null : idsOf(rounds[round + 1]),
+    };
+  });
 }
 
 /**
@@ -634,16 +706,18 @@ export function exportResultsXMLFFE(
   };
 
   const rootTag = competition.isTeamEvent ? 'CompetitionParEquipes' : 'CompetitionIndividuelle';
+  // Tous les tours de poules (#1957) : tours clos, puis le tour courant
+  const poolRounds = xmlPoolRounds(competition, pools, options, poolRanking);
   if (fie) {
     return fieResultsXml({
       competition,
       rootTag,
+      poolRounds,
       poolRanking,
       finalRankMap,
       fresh,
       fencers,
       finalResults,
-      pools,
       tableauMatches,
       consolationBrackets,
       allReferees: [...allReferees.values()],
@@ -653,8 +727,16 @@ export function exportResultsXMLFFE(
     });
   }
   const settings = competition.settings;
+  // Numéros des phases (#1957) : pointage 1, un par tour de poules à partir de 2, puis le tableau
+  // et le classement général ; un seul tour : 2, 3 et 4 comme avant les tours multiples
+  const tableauPhaseId = Math.max(poolRounds.length, 1) + 2;
+  const generalPhaseId = tableauPhaseId + 1;
   const phaseEnCours =
-    tableauMatches && tableauMatches.length > 0 ? 4 : pools && pools.length > 0 ? 2 : 1;
+    tableauMatches && tableauMatches.length > 0
+      ? generalPhaseId
+      : poolRounds.length > 0
+        ? poolRounds.length + 1
+        : 1;
 
   const lines: string[] = [];
   lines.push('<?xml version="1.0" encoding="UTF-8"?>');
@@ -742,17 +824,25 @@ export function exportResultsXMLFFE(
   lines.push(` <Phases PhaseEnCours="${phaseEnCours}">`);
   lines.push('  <Pointage/>');
 
-  if (pools && pools.length > 0) {
+  poolRounds.forEach(({ pools, rankOf, nextIds }, round) => {
     const poolScoreMax = pools[0]?.matches[0]?.maxScore ?? 5;
     lines.push(
-      `  <TourDePoules PhaseID="2" ID="Tour n° 1" ScoreMax="${poolScoreMax}" NbDePoules="${pools.length}">`
+      `  <TourDePoules PhaseID="${round + 2}" ID="Tour n° ${round + 1}" ScoreMax="${poolScoreMax}" NbDePoules="${pools.length}">`
     );
+    // Statut dans un tour clos : Q s'il est au tour suivant, sinon N (ou sa sortie A, E, F)
+    const roundStatus = (f: Fencer): string => {
+      if (!nextIds) return fencerXmlStatusAttributes(f);
+      if (nextIds.has(f.id))
+        return fencerXmlStatusAttributes({ ...f, status: FencerStatus.QUALIFIED });
+      return fencerXmlStatusAttributes(
+        FENCER_XML_STATUS[f.status] === 'Q' ? { ...f, status: FencerStatus.ELIMINATED } : f
+      );
+    };
     let seed = 1;
     for (const pool of pools) {
       for (const f of pool.fencers) {
-        const overall = poolRanking.find(r => r.fencer.id === f.id);
         lines.push(
-          `   <Tireur REF="${f.ref}" RangInitial="${seed++}" RangFinal="${overall?.rank ?? ''}"${fencerXmlStatusAttributes(f)}/>`
+          `   <Tireur REF="${f.ref}" RangInitial="${seed++}" RangFinal="${rankOf(f.id) ?? ''}"${roundStatus(f)}/>`
         );
       }
     }
@@ -805,11 +895,11 @@ export function exportResultsXMLFFE(
       lines.push(`   </Poule>`);
     }
     lines.push(`  </TourDePoules>`);
-  }
+  });
 
   if (tableauMatches && tableauMatches.length > 0) {
     const tableScoreMax = tableauMatches.find(m => m.maxScore != null)?.maxScore ?? 15;
-    lines.push(`  <PhaseDeTableaux PhaseID="3" ScoreMax="${tableScoreMax}">`);
+    lines.push(`  <PhaseDeTableaux PhaseID="${tableauPhaseId}" ScoreMax="${tableScoreMax}">`);
     for (const r of poolRanking) {
       const finalRank = finalRankMap.get(r.fencer.id) ?? '';
       lines.push(
@@ -848,7 +938,7 @@ export function exportResultsXMLFFE(
     lines.push(`  </PhaseDeTableaux>`);
   }
 
-  lines.push(`  <ClassementGeneral PhaseID="4"/>`);
+  lines.push(`  <ClassementGeneral PhaseID="${generalPhaseId}"/>`);
   lines.push(' </Phases>');
   lines.push(`</${rootTag}>`);
   return lines.join('\n');
@@ -858,12 +948,13 @@ export function exportResultsXMLFFE(
 interface FieIndividualInput {
   competition: Competition;
   rootTag: string;
+  /** Tous les tours de poules, le tour courant en dernier (#1957) */
+  poolRounds: XmlPoolRound[];
   poolRanking: PoolRanking[];
   finalRankMap: Map<string, number | null>;
   fresh: (f: Fencer) => Fencer;
   fencers?: Fencer[];
   finalResults: ExportFinalResult[];
-  pools?: Pool[];
   tableauMatches?: TableauMatchForXML[];
   consolationBrackets?: XmlConsolationBracket<TableauMatchForXML>[];
   allReferees: Referee[];
@@ -880,9 +971,9 @@ interface FieIndividualInput {
  * `ClassementGeneral` ni `<Equipes/>`.
  */
 function fieResultsXml(input: FieIndividualInput): string {
-  const { competition, poolRanking, finalRankMap, fresh, pools, tableauMatches } = input;
+  const { competition, poolRanking, finalRankMap, fresh, poolRounds, tableauMatches } = input;
   const { refereeRefs, matchDateAttrs } = input;
-  const hasPools = !!pools && pools.length > 0;
+  const hasPools = poolRounds.length > 0;
   const hasTableau = !!tableauMatches && tableauMatches.length > 0;
   // Tireurs connus par identifiant, statut et motif à jour (sorties DNS / DNF / MED)
   const byId = new Map<string, Fencer>();
@@ -935,34 +1026,48 @@ function fieResultsXml(input: FieIndividualInput): string {
   lines.push(' </Arbitres>');
 
   lines.push(' <Phases>');
-  const poolPhaseId = '1';
-  const tableauPhaseId = hasPools ? '2' : '1';
+  // Numéros des phases (#1957) : un par tour de poules à partir de 1, puis le tableau
+  const tableauPhaseId = String(poolRounds.length + 1);
+  const formula = formulaOf(competition);
 
-  if (hasPools && pools) {
-    // Qualifiés réels du tour : tireurs des poules présents au tableau (exemptés du tour exclus)
-    const qualified = hasTableau ? poolRanking.filter(r => inTableau.has(r.fencer.id)).length : 0;
-    // Règle du tour d'après la formule, tableau tiré ou non ; formule sans suite : aucune règle
-    const rule = tableauQualificationOf(formulaOf(competition));
+  poolRounds.forEach(({ pools, rankOf, nextIds }, round) => {
+    const poolPhaseId = String(round + 1);
+    // Qualifiés réels du tour : tireurs présents au tour suivant, sinon au tableau (exemptés du
+    // tour exclus) ; règle du tour d'après la formule, tableau tiré ou non ; formule sans suite :
+    // aucune règle
+    const roundIds = pools.flatMap(p => p.fencers.map(f => f.id));
+    const qualified = nextIds
+      ? roundIds.filter(id => nextIds.has(id)).length
+      : hasTableau
+        ? poolRanking.filter(r => inTableau.has(r.fencer.id)).length
+        : 0;
+    const rule = nextIds
+      ? phaseSettings(formula, { kind: 'pool', round })?.qualification
+      : tableauQualificationOf(formula);
     const split = poolQualifierSplit(rule, pools.length, qualified);
+    const nextPhaseId = nextIds ? String(round + 2) : hasTableau ? tableauPhaseId : '';
     lines.push(
-      `  <TourDePoules PhaseID="${poolPhaseId}" ID="1" NbDePoules="${pools.length}"` +
+      `  <TourDePoules PhaseID="${poolPhaseId}" ID="${poolPhaseId}" NbDePoules="${pools.length}"` +
         ` NbQualifiesParPoule="${split.perPool}" NbQualifiesParIndice="${split.byIndex}"` +
-        (hasTableau ? ` PhaseSuivanteDesQualifies="${tableauPhaseId}"` : '') +
+        (nextPhaseId ? ` PhaseSuivanteDesQualifies="${nextPhaseId}"` : '') +
         `>`
     );
+    // Statut dans un tour clos : Q s'il est au tour suivant, sinon N
+    const roundStatus = (f: Fencer): string =>
+      nextIds ? ` Statut="${nextIds.has(f.id) ? 'Q' : 'N'}"` : fiePhaseStatus(f);
     let seed = 1;
     for (const pool of pools) {
       for (const f of pool.fencers) {
-        const overall = poolRanking.find(r => r.fencer.id === f.id);
         lines.push(
           `   <Tireur REF="${f.ref}" RangInitial="${seed++}"` +
-            intAttr('RangFinal', overall?.rank) +
-            fiePhaseStatus(f) +
+            intAttr('RangFinal', rankOf(f.id)) +
+            roundStatus(f) +
             `/>`
         );
       }
     }
-    for (const f of roundExempts) {
+    // Exemptés du tour de poules : listés au dernier tour, celui qui précède le tableau
+    for (const f of nextIds ? [] : roundExempts) {
       lines.push(`   <Tireur REF="${f.ref}" RangInitial="${seed++}" Statut="X"/>`);
     }
     for (const pool of pools) {
@@ -1002,7 +1107,7 @@ function fieResultsXml(input: FieIndividualInput): string {
       lines.push(`   </Poule>`);
     }
     lines.push(`  </TourDePoules>`);
-  }
+  });
 
   if (hasTableau && tableauMatches) {
     lines.push(`  <PhaseDeTableaux PhaseID="${tableauPhaseId}" ID="1">`);

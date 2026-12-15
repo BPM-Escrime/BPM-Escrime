@@ -19,18 +19,31 @@ vi.mock('./ResultsView', () => ({
     return <div data-testid="results-view" />;
   },
 }));
+// Props reçues par useExport (export du menu, #1957) : appel réel, props gardées
+const exportProps = vi.hoisted(() => ({ last: null as Record<string, unknown> | null }));
+vi.mock('../hooks/useExport', async importOriginal => {
+  const real = await importOriginal<typeof import('../hooks/useExport')>();
+  const useExport = (props: Parameters<typeof real.useExport>[0]) => {
+    exportProps.last = props as unknown as Record<string, unknown>;
+    return real.useExport(props);
+  };
+  return { ...real, useExport, default: useExport };
+});
 import { ToastProvider } from './Toast';
 import { ConfirmProvider } from './ConfirmDialog';
 import { TranslationProvider } from '../contexts/TranslationContext';
 import {
   Category,
   Competition,
+  CompetitionSettings,
   Fencer,
   FencerStatus,
   Gender,
   Pool,
   Weapon,
 } from '../../shared/types';
+import { buildDefaultCompetitionSettings } from '../../shared/utils/defaultCompetitionSettings';
+import { applyOperationsV2 } from '../../shared/domain/formula/formulaV2Operations';
 
 const fencer = (n: number, status = FencerStatus.CHECKED_IN): Fencer => ({
   id: `f${n}`,
@@ -510,6 +523,79 @@ describe('CompetitionView', () => {
     expect((lastResultsProps()?.announcedPools as Array<{ id: string }>).map(p => p.id)).toEqual([
       'p1',
     ]);
+  });
+
+  it('résultats : tours clos, tour courant et entrants du tableau arrêté transmis à l’export XML (#1957, ADR-0076 décision 6)', async () => {
+    const [f1, f2, f3] = [1, 2, 3].map(n => fencer(n));
+    const closed = { id: 'h1', number: 1, fencers: [f1, f2, f3], matches: [] };
+    const current = { id: 'p2', number: 1, fencers: [f1, f2], matches: [] };
+    const stageMatch = { id: 's1', round: 4, position: 1, fencerA: f1, fencerB: f3 };
+    mockElectronAPI([f1, f2, f3], {
+      currentPhase: 6,
+      currentPoolRound: 2,
+      pools: [current],
+      poolHistory: [[closed]],
+      stageHistory: [{ kind: 'tableau', stopAt: 2, matches: [stageMatch], eliminated: [] }],
+    });
+    resultsProps.last = null;
+    renderView(competition({ poolRounds: 2 }));
+    await screen.findByTestId('results-view');
+    await waitFor(() =>
+      expect(
+        (lastResultsProps()?.poolRounds as Array<Array<{ id: string }>>).map(r => r.map(p => p.id))
+      ).toEqual([['h1'], ['p2']])
+    );
+    expect(lastResultsProps()?.stageEntrantIds).toEqual([f1.id, f3.id]);
+    // Sans formule : tableau arrêté écrit comme avant (xmlTableauMatches)
+    expect(lastResultsProps()?.xmlTableauMatches).toEqual([stageMatch]);
+    // Export du menu : mêmes tours et tableau arrêté (useCompetitionCore → useExport)
+    const menu = exportProps.last as Record<string, unknown>;
+    expect((menu.currentPools as Array<{ id: string }>).map(p => p.id)).toEqual(['p2']);
+    expect((menu.poolHistory as Array<Array<{ id: string }>>).map(r => r.map(p => p.id))).toEqual([
+      ['h1'],
+    ]);
+    expect((menu.stageHistory as Array<{ matches: unknown[] }>)[0].matches).toEqual([stageMatch]);
+  });
+
+  it('résultats, formule poules → tableau arrêté → poules : tableau arrêté hors de l’export XML de l’écran (#1957, ADR-0076 décision 6)', async () => {
+    const settings = buildDefaultCompetitionSettings({
+      weapon: Weapon.EPEE,
+      category: Category.SENIOR,
+    }) as CompetitionSettings;
+    const formula = applyOperationsV2(
+      { weapon: Weapon.EPEE, category: Category.SENIOR, settings },
+      [
+        { op: 'setPhase', phase: 'tableau', settings: { stopAt: 2 } },
+        { op: 'insertPhase', brick: 'pool', at: 2 },
+      ],
+      () => 'x'
+    );
+    const [f1, f2, f3] = [1, 2, 3].map(n => fencer(n));
+    const closed = { id: 'h1', number: 1, fencers: [f1, f2, f3], matches: [] };
+    const current = { id: 'p2', number: 1, fencers: [f1, f2], matches: [] };
+    const stageMatch = { id: 's1', round: 4, position: 1, fencerA: f1, fencerB: f3 };
+    const session = (pools: unknown[], poolHistory: unknown[][]) => ({
+      currentPhase: 6,
+      currentPoolRound: poolHistory.length + 1,
+      pools,
+      poolHistory,
+      stageHistory: [{ kind: 'tableau', stopAt: 2, matches: [stageMatch], eliminated: [] }],
+    });
+    // Tour d’après le tableau arrêté tiré : le tableau arrêté le précède, pas écrit
+    mockElectronAPI([f1, f2, f3], session([current], [[closed]]));
+    resultsProps.last = null;
+    const first = renderView(competition({ poolRounds: 2, formula }));
+    await screen.findByTestId('results-view');
+    await waitFor(() => expect(lastResultsProps()?.poolRounds).toHaveLength(2));
+    expect(lastResultsProps()?.xmlTableauMatches).toEqual([]);
+    first.unmount();
+    // Tour d’après pas encore tiré : le tableau arrêté suit le dernier tour écrit, écrit
+    mockElectronAPI([f1, f2, f3], session([], [[closed]]));
+    resultsProps.last = null;
+    renderView(competition({ poolRounds: 2, formula }));
+    await screen.findByTestId('results-view');
+    await waitFor(() => expect(lastResultsProps()?.poolRounds).toHaveLength(2));
+    expect(lastResultsProps()?.xmlTableauMatches).toEqual([stageMatch]);
   });
 
   it('cliquer une phase désactivée ne change pas de phase', async () => {

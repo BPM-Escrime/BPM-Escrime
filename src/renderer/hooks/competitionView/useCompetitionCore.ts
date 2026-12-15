@@ -436,6 +436,10 @@ export function useCompetitionCore(ctx: Ctx) {
     referees,
     // Liste d'appel du XML : sans les tireurs passés dans une branche (ADR-0039, #2719)
     splitHistory,
+    // Tous les tours de poules du XML, export du menu compris (#1957)
+    currentPools: pools,
+    poolHistory,
+    stageHistory,
   });
   const { buildPoolsPrintHTML, poolsPdfFileName, exportResultsXML } = exports;
 

@@ -88,6 +88,18 @@ export const tableauStagesOf = (stageHistory: unknown): TableauStageRecord[] =>
       )
     : [];
 
+/**
+ * Tireurs entrés dans un tableau arrêté clos (#1957) : qualifiés du tour de poules qui le précède,
+ * même s'ils y ont été éliminés (export XML, ADR-0076 décision 6)
+ */
+export const tableauStageEntrantIds = (stages: readonly TableauStageRecord[]): string[] => [
+  ...new Set(
+    stages.flatMap(s =>
+      s.matches.flatMap(m => [m.fencerA?.id, m.fencerB?.id]).filter((id): id is string => !!id)
+    )
+  ),
+];
+
 /** Libellé « éliminé à » d'un tireur sorti d'un tableau arrêté */
 export const stageEliminatedAt = (round: number): string => `Tableau de ${round}`;
 
@@ -186,6 +198,26 @@ export const resultsTableauMatches = (
   current: TableauMatch[],
   closed: TableauStageRecord | undefined
 ): TableauMatch[] => (current.length === 0 && closed ? closed.matches : current);
+
+/**
+ * Tableau de l'export XML de l'écran (ADR-0076 décision 6, #1957) : celui des résultats
+ * (`resultsTableauMatches`), sauf un tableau arrêté clos qui précède le dernier tour de poules
+ * écrit (formule poules → tableau arrêté → poules) : il n'est pas écrit, comme par le moteur.
+ * `lastPoolRound` : index du dernier tour de poules écrit (0 : premier tour)
+ */
+export function xmlTableauMatches(input: {
+  current: TableauMatch[];
+  stages: TableauStageRecord[];
+  formula: FormulaV2 | undefined;
+  lastPoolRound: number;
+}): TableauMatch[] {
+  const stage = input.stages[input.stages.length - 1];
+  if (input.current.length > 0 || !stage) return input.current;
+  const before = input.formula
+    ? formulaSegment(input.formula, input.stages.length - 1)?.poolRounds
+    : undefined;
+  return before != null && before <= input.lastPoolRound ? [] : stage.matches;
+}
 
 /**
  * Tableaux arrêtés clos montrés à côté du tableau des résultats et de leurs exports (PDF,

@@ -31,6 +31,8 @@ import { invoke } from '../api/engine';
 import { resultsData } from './sport';
 import { CONTRACT_MCP_TOOLS } from '../api/mcpAdapter';
 import { contract } from '../../../shared/api/contract';
+import { competitionResultsXml } from './exportResults';
+import { fieXsdErrors } from '../../../shared/utils/__tests__/fieXsd';
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
   default: (await import('../../../database/testing/nodeSqliteDatabase')).NodeSqliteDatabase,
@@ -259,6 +261,48 @@ d('tour suivant tiré par le moteur (docs/adr/0042)', () => {
     const seedOne = tableau.find(m => m.seedA === 1 || m.seedB === 1)!;
     expect((seedOne.seedA === 1 ? seedOne.fencerA : seedOne.fencerB)?.id).toBe(best);
     expect(events(comp.id).filter(e => e.type === 'TableauGenerated')).toHaveLength(1);
+  });
+
+  it('export XML après deux tours : un TourDePoules par tour, qualifiés du tour 1 en Q (#1957)', async () => {
+    const { comp, places } = await closeFirstRound();
+    await call('generatePools', { competitionId: comp.id });
+    await playPools(comp.id);
+    await call('generateTableau', { competitionId: comp.id });
+    const ref = new Map(db.getFencersByCompetition(comp.id).map(f => [f.id, f.ref]));
+    const tours = (xml: string) => xml.split('<TourDePoules').slice(1);
+    // Liste du tour (avant la première poule) : statut d'un tireur
+    const statusIn = (tour: string, id: string) =>
+      tour
+        .split('<Poule ')[0]
+        .match(new RegExp(`<Tireur REF="${ref.get(id)}"[^>]*Statut="(\\w+)"`))?.[1];
+
+    const ffe = competitionResultsXml(ctx, comp.id);
+    const [t1, t2] = tours(ffe);
+    expect(tours(ffe)).toHaveLength(2);
+    expect(t1).toMatch(/^ PhaseID="2" ID="Tour n° 1"/);
+    expect(t2).toMatch(/^ PhaseID="3" ID="Tour n° 2" ScoreMax="8"/);
+    expect(ffe).toContain('<PhaseDeTableaux PhaseID="4"');
+    expect(ffe).toContain('<ClassementGeneral PhaseID="5"/>');
+    expect(ffe).toContain('<Phases PhaseEnCours="5">');
+    // Tour 1 : 12 tireurs, les 6 qualifiés en Q, les autres en N ; tour 2 : les 6 qualifiés
+    for (const id of places.slice(0, 6)) expect(statusIn(t1, id)).toBe('Q');
+    for (const id of places.slice(6)) expect(statusIn(t1, id)).toBe('N');
+    expect(t2.split('<Poule ')[0].match(/<Tireur REF/g)).toHaveLength(6);
+    // Rang de clôture du tour 1 : la place au tour 1
+    expect(t1).toMatch(
+      new RegExp(`<Tireur REF="${ref.get(places[0])}" RangInitial="\\d+" RangFinal="1"`)
+    );
+
+    const fie = competitionResultsXml(ctx, comp.id, { profile: 'fie' });
+    const [f1, f2] = tours(fie);
+    expect(tours(fie)).toHaveLength(2);
+    // Règle du tour 1 : 6 qualifiés au classement général (fixed_count), aucun par poule
+    expect(f1).toMatch(
+      /^ PhaseID="1" ID="1" NbDePoules="2" NbQualifiesParPoule="0" NbQualifiesParIndice="6" PhaseSuivanteDesQualifies="2">/
+    );
+    expect(f2).toMatch(/^ PhaseID="2" ID="2" NbDePoules="2"[^>]* PhaseSuivanteDesQualifies="3">/);
+    expect(fie).toContain('<PhaseDeTableaux PhaseID="3" ID="1">');
+    expect(await fieXsdErrors(fie)).toEqual([]);
   });
 
   it('scission après deux tours : poules du tour 2 tirées par le moteur, puis scission', async () => {
@@ -564,6 +608,26 @@ d('tableau arrêté puis tour de poules (docs/adr/0037, 0042)', () => {
     const closed = await call('closeTableauStage', { competitionId: comp.id });
     return { comp, tableau, closed };
   }
+
+  it('export XML : les entrants du tableau arrêté sont qualifiés du tour 1, éliminés compris (#1957)', async () => {
+    const { comp } = await stopped();
+    await call('generatePools', { competitionId: comp.id });
+    await playPools(comp.id, false, false);
+    const fencers = db.getFencersByCompetition(comp.id);
+    const xml = competitionResultsXml(ctx, comp.id);
+    const tours = xml.split('<TourDePoules').slice(1);
+    expect(tours).toHaveLength(2);
+    const list = tours[0].split('<Poule ')[0];
+    // 16 au tableau arrêté : tous Q au tour 1, y compris les 8 qu'il a éliminés
+    expect(fencers.filter(f => f.status === FencerStatus.ELIMINATED)).toHaveLength(8);
+    for (const f of fencers)
+      expect(list).toMatch(new RegExp(`<Tireur REF="${f.ref}"[^>]*Statut="Q"`));
+    // Le moteur n'écrit pas le tableau arrêté (ADR-0076 décision 6)
+    expect(xml).not.toContain('<PhaseDeTableaux');
+    const fie = competitionResultsXml(ctx, comp.id, { profile: 'fie' });
+    expect(fie.split('<TourDePoules')[1]).toMatch(/NbQualifiesParIndice="16"/);
+    expect(await fieXsdErrors(fie)).toEqual([]);
+  });
 
   it('étape close : plus de préparation figée, tour suivant à préparer (docs/adr/0066)', async () => {
     const { comp } = await stopped();

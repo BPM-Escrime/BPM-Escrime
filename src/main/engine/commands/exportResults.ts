@@ -240,7 +240,12 @@ export function resultsXml(
     data.referees,
     // Tableaux de classement : une suite chacun (docs/adr/0046)
     data.consolationBrackets.map(b => ({ ...b, matches: b.matches.map(forXml) })),
-    options
+    // Tous les tours de poules : tours clos avant le tour courant (#1957)
+    {
+      ...options,
+      previousPoolRounds: data.poolHistory,
+      stageEntrantIds: data.stageEntrantIds,
+    }
   );
 }
 
