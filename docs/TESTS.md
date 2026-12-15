@@ -120,10 +120,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 34 | 329 |
-| `src/main/` | 236 | 2236 |
+| `src/main/` | 237 | 2251 |
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 67 | 357 |
-| `src/renderer/components/` | 206 | 1348 |
+| `src/renderer/components/` | 206 | 1357 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
 | `src/remote/` | 71 | 539 |
 | `src/renderer/api/` | 10 | 47 |
@@ -136,13 +136,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 8 | 44 |
-| `src/shared/domain/` | 134 | 1749 |
+| `src/shared/domain/` | 135 | 1768 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **951** | **8090** |
+| **Total** | **953** | **8133** |
 
-Unitaires : 922 fichiers, 8020 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 924 fichiers, 8063 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -4270,6 +4270,27 @@ Unitaires : 922 fichiers, 8020 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/engine/commands/poolsByRank.test.ts</code> — 15 tests</summary>
+
+- une poule par bloc de rangs consécutifs, meilleurs en poule 1, plus grandes en tête
+- serpentin (sans réglage) : poules mêlées, pas de blocs
+- séparation reçue ignorée ; préparation enregistrée : classement seul (ADR-0066)
+- entrées directes en tête : la poule 1 réunit les entrants directs (ADR-0048)
+- 3ᵉ tour « cumulative » : blocs pris dans le classement cumulé (ADR-0036 Q4)
+- classement du tour : calcul habituel sur tous les tireurs du tour
+- plus de poules que de tireurs : refusé en amont du tirage (invalid\_pool\_count)
+- lu au tirage : un tour tiré ne bouge pas ; « Repréparer » applique le réglage
+- après un tableau arrêté : blocs pris sur le rang d’entrée au tableau (ADR-0037 Q5)
+- qualification et tableau : calcul habituel après un tour par rang
+- par phase atteinte, comme d’habitude : tableau, puis éliminés du tour 1
+- updateCompetitionFormula : byRank au 2ᵉ tour, null le retire ; refusé au premier tour
+- outil MCP update\_competition\_formula : byRank décrit
+- premier tour de la branche admis ; fille tirée en blocs sur le rang hérité
+- fille : sa propre formule garde byRank au premier tour (updateCompetitionFormula)
+
+</details>
+
+<details>
 <summary><code>src/main/engine/commands/prints.test.ts</code> — 11 tests</summary>
 
 - un événement DocumentPrinted par impression, identifiants et empreintes seulement
@@ -8314,13 +8335,14 @@ Unitaires : 922 fichiers, 8020 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/CompetitionPropertiesModal.test.tsx</code> — 21 tests</summary>
+<summary><code>src/renderer/components/CompetitionPropertiesModal.test.tsx</code> — 22 tests</summary>
 
 - **CompetitionPropertiesModal**
   - affiche 3 onglets verticaux, sans « Configuration » (#2013)
   - initialTab %s : ouverte sur l’onglet « %s » (menu Actions, #2541) _(each)_
   - initialTab formula en aperçu de formule : Informations générales (#2541)
   - onglet Formule (aperçu désactivé) : éditeur de la formule v2, quelle que soit l’arme (ADR-0036, PR 3)
+  - épreuve fille d’une scission : répartition par rang admise au premier tour (docs/adr/0081)
   - formule modifiée : commande de formule, puis réglages relus enregistrés (ADR-0036, PR 3)
   - formule inchangée : aucune commande de formule
   - passer de seniors à M13 ouvre le relevé : « Mettre à jour » applique 4 / 8 dans la formule
@@ -8656,7 +8678,7 @@ Unitaires : 922 fichiers, 8020 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/PoolPrepView.test.tsx</code> — 40 tests</summary>
+<summary><code>src/renderer/components/PoolPrepView.test.tsx</code> — 45 tests</summary>
 
 - **PoolPrepView (#1499)**
   - titres Min / Max séparés au-dessus des deux champs
@@ -8706,6 +8728,14 @@ Unitaires : 922 fichiers, 8020 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - **PoolPrepView — poule dédoublée (docs/adr/0074 §1)**
   - formule à 2 pistes : « Pistes 1-2 », pistes envoyées au lancement
   - mode expert : nombre de pistes de la poule, retour à une piste
+- **PoolPrepView — poules de niveau par rang (docs/adr/0081)**
+  - poules tirées en blocs de rangs consécutifs, meilleurs en poule 1
+  - club, région, nation inactifs et non modifiables, avec la raison
+  - brouillon avec le club actif : rendu inactif
+- **PoolPrepView — poules de niveau par rang : déplacement à la main (docs/adr/0081)**
+  - le DT déplace toujours un tireur d’une poule à l’autre
+- **PoolPrepView — poules de niveau par rang : lancement (docs/adr/0081, ADR-0066 §1)**
+  - préparation envoyée au lancement : classement seul actif, même avec le club actif au brouillon
 
 </details>
 
@@ -9994,7 +10024,7 @@ Unitaires : 922 fichiers, 8020 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/formula/FormulaEditor.test.tsx</code> — 38 tests</summary>
+<summary><code>src/renderer/components/formula/FormulaEditor.test.tsx</code> — 40 tests</summary>
 
 - **FormulaEditor (formule v2)**
   - frise : appel, poules, tableau, classement ; pas de « + Classement »
@@ -10041,6 +10071,9 @@ Unitaires : 922 fichiers, 8020 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - un « ? » par phase affichée, vers la section de sa brique
   - tableau arrêté : la section du tableau arrêté
   - mode expert : lien vers sa section ; sans fournisseur du wiki, aucun lien
+- **FormulaEditor : poules de niveau par rang (docs/adr/0081)**
+  - option « par rang » au 2ᵉ tour seulement ; réglage expert ; retour au serpentin
+  - épreuve fille d’une scission : « par rang » au premier tour, sans remarque
 
 </details>
 
@@ -10094,7 +10127,7 @@ Unitaires : 922 fichiers, 8020 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/formula/FormulaEditorRemarks.test.tsx</code> — 21 tests</summary>
+<summary><code>src/renderer/components/formula/FormulaEditorRemarks.test.tsx</code> — 22 tests</summary>
 
 - **remarques en direct sur la carte de la phase (ADR-0041)**
   - formule valide : aucune remarque
@@ -10119,6 +10152,7 @@ Unitaires : 922 fichiers, 8020 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - tableau tiré : changer la qualification du tour grise Enregistrer (S6, ADR-0041)
   - tour clos, tableau pas tiré : changer la qualification grise Enregistrer
   - tour lancé, non clos : la qualification reste modifiable
+  - répartition par rang au premier tour : refusée, sauf dans l’épreuve fille d’une scission
 - **avertissements dans l’aperçu (ADR-0041)**
   - poules de moins de 4 tireurs, moins de 4 qualifiés, plus de 3 tours
 
@@ -14397,6 +14431,34 @@ Unitaires : 922 fichiers, 8020 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - assez de tireurs mais aucune répartition entre min et max
   - réalisable : une poule ou plusieurs
   - tailles inconnues ou incohérentes : pas de verdict
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/pools/poolsByRank.test.ts</code> — 19 tests</summary>
+
+- **distributeFencersByRank (docs/adr/0081)**
+  - blocs de rangs consécutifs, la poule 1 reçoit les meilleurs
+  - poules inégales : les plus grandes en tête (20 en 3 : 7, 7, 6)
+  - une poule : tout le monde, dans l’ordre
+  - nombre de poules invalide : aucune poule
+  - ex aequo : ordre reçu gardé, même à la frontière de deux poules
+  - ordre reçu respecté (pas de tri par rang d’entrée)
+- **tirage « byRank » (docs/adr/0081)**
+  - drawPools : blocs, sans séparation par club (deux clubs alternés)
+  - séparation demandée ignorée
+  - positions dans la poule et ordre des matchs : ceux du tirage habituel (planPoolMatches)
+  - separationOfDistribution : classement seul actif, en tête
+  - buildPools (moteur) : répartition de la formule transmise
+- **contrôles de formule (docs/adr/0081)**
+  - refusé au premier tour de la formule (ordre d’entrée)
+  - admis au 2ᵉ tour et après un tableau arrêté
+  - scission : admis au premier tour d’une branche et de l’épreuve fille (rang hérité)
+  - valeur inconnue : refusée
+  - équipes en relais : refusé (team\_brick\_unsupported)
+  - entrée en binômes : admis
+  - réglage expert
+  - opérations : setPhase byRank, null le retire, aller-retour
 
 </details>
 
