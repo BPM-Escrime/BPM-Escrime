@@ -243,7 +243,7 @@
     "app-builder-lib": {
       "tar": "^8.1.5",
       "@electron/rebuild": {
-        "tar": "^8.1.8"
+        "tar": "^7.5.23"
       }
     },
     "eslint-plugin-react": {
