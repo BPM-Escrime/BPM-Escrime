@@ -84,7 +84,7 @@ Capture en épée, chrono en pause. Les boutons de touche sont décrits au § 3.
 | 📴 N      | Hors-ligne : N actions en attente de synchronisation.                                                                          |
 | ⟳ Sync... | Synchronisation des actions en attente en cours.                                                                               |
 | 🔋 N%     | Batterie faible (badge rouge) ; niveau remonté à l'organisateur.                                                               |
-| 📣        | **Appel DT** (Directoire Technique). Tap court = appel, appui long = annulation. Notification dans l'application organisateur, sur le poste serveur et sur les postes clients connectés ; acquittée depuis n'importe quel poste (ADR-0059). |
+| 📣        | **Appel DT** (Directoire Technique). Tap court = appel, appui long = annulation. Notification dans l'application organisateur, sur le poste serveur et sur les postes clients connectés ; acquittée depuis n'importe quel poste. |
 | 📋        | Journal du match (`/arene{N}/journal`) : chronologie touches / cartons / sorties.                                              |
 
 ### 3.2 Côtés et couleurs
