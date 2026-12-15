@@ -13,8 +13,8 @@ import type { Competition, Fencer, PoolRanking } from '../../shared/types';
 import { Category, FencerStatus, Gender } from '../../shared/types';
 import type { RankingFilterKey } from '../../shared/domain/ranking/rankingFilters';
 
-const { xml, fff, fffFiltered, rankingPdf, printPdf, fullPdf, unsignedPdf } = vi.hoisted(() => ({
-  xml: vi.fn((..._args: unknown[]) => '<xml/>'),
+const { query, fff, fffFiltered, rankingPdf, printPdf, fullPdf, unsignedPdf } = vi.hoisted(() => ({
+  query: vi.fn(async (..._args: unknown[]) => ({ content: '<xml/>' })),
   fff: vi.fn((..._args: unknown[]) => 'fff'),
   fffFiltered: vi.fn((..._args: unknown[]) => 'fff filtré'),
   rankingPdf: vi.fn(async (..._args: unknown[]) => undefined),
@@ -28,14 +28,10 @@ vi.mock('../hooks/useTranslation', () => ({
     t: (k: string, p?: { criteria?: string }) => (p?.criteria ? `${k} — ${p.criteria}` : k),
   }),
 }));
-vi.mock('../api/BpmClientContext', () => ({ useBpmClient: () => ({ call: vi.fn() }) }));
+vi.mock('../api/BpmClientContext', () => ({ useBpmClient: () => ({ call: vi.fn(), query }) }));
 vi.mock('./Toast', () => ({ useToast: () => ({ showToast: vi.fn() }) }));
 vi.mock('../../features/pdfTemplates/hooks/usePdfTemplateStore', () => ({
   usePdfTemplateStore: (sel: (s: unknown) => unknown) => sel({ templates: {} }),
-}));
-vi.mock('../../shared/utils/multiFormatExport', () => ({
-  exportResultsXMLFFE: xml,
-  withTableauMaxScore: (m: unknown) => m,
 }));
 vi.mock('../../shared/utils/fencerExport', () => ({
   exportResultsToFFF: fff,
@@ -222,13 +218,15 @@ describe('Résultats : filtres du classement final', () => {
     expect((printPdf.mock.calls[0][0] as unknown[]).length).toBe(2);
   });
 
-  it('XML fédéral et FFF : classement complet, jamais filtré', () => {
+  it('XML fédéral et FFF : classement complet, jamais filtré', async () => {
     Object.assign(URL, { createObjectURL: () => 'blob:x' });
     view(['handicap']);
     fireEvent.click(screen.getByLabelText('rankingFilters.handicap_only'));
     exportMenu('results.export_xml_ffe');
-    const finals = xml.mock.calls[0][2] as Array<{ fencer: Fencer }>;
-    expect(finals.map(r => r.fencer.id)).toEqual(['A', 'B', 'C', 'D']);
+    // XML du moteur (getResultsXml, docs/adr/0076 décision 5) : aucun filtre transmis
+    await waitFor(() =>
+      expect(query).toHaveBeenCalledWith('getResultsXml', { competitionId: 'c', profile: 'ffe' })
+    );
     exportMenu('results.export_fff');
     expect((fff.mock.calls[0][1] as unknown[]).length).toBe(4);
   });
