@@ -120,7 +120,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 34 | 329 |
-| `src/main/` | 237 | 2252 |
+| `src/main/` | 239 | 2304 |
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 67 | 357 |
 | `src/renderer/components/` | 207 | 1363 |
@@ -136,13 +136,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 9 | 45 |
-| `src/shared/domain/` | 136 | 1801 |
+| `src/shared/domain/` | 138 | 1828 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **957** | **8178** |
+| **Total** | **961** | **8257** |
 
-Unitaires : 928 fichiers, 8108 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 932 fichiers, 8187 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3646,7 +3646,7 @@ Unitaires : 928 fichiers, 8108 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/api/wsAdapter.test.ts</code> — 15 tests</summary>
+<summary><code>src/main/engine/api/wsAdapter.test.ts</code> — 18 tests</summary>
 
 - refuse une poignée de main sans jeton valide
 - sert une requête de lecture de l’épreuve du serveur
@@ -3661,19 +3661,25 @@ Unitaires : 928 fichiers, 8108 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - plafond des abonnements : 20 sans compte, celui d’une application avec compte (#2727)
 - compte supprimé : appel refusé, socket fermé
 - wsAccountRefusal : bail exigé pour la structure (DT d’épreuve), poste jamais servi
+- wsAccountRefusal : rôles, portées et retraits du compte v2 pèsent (ADR-0054 §§ 2-4)
+- refus d’un compte consigné au journal de sécurité, sans entrée ni nom (ADR-0054 § 8)
+- refus lease\_required consigné au journal de sécurité (ADR-0054 § 8)
 - avis de toutes les épreuves : épreuve créée sur le serveur reçue par le client (#2720)
 - wsAccountRefusal : lecture sans épreuve servie, commande sans épreuve refusée (#2720)
 
 </details>
 
 <details>
-<summary><code>src/main/engine/api/wsLocalRefusal.test.ts</code> — 6 tests</summary>
+<summary><code>src/main/engine/api/wsLocalRefusal.test.ts</code> — 8 tests</summary>
 
 - **wsRefusal : opérations %s\*** _(each)_
   - le contrat compte des opérations de ce groupe
   - aucun droit du groupe n’est servi sur le réseau
   - %s est refusé (permission\_denied) _(each)_
   - %s est refusé à un compte, même admin (permission\_denied) _(each)_
+- **comptes et rôles : servis à qui détient station:manage\_accounts (ADR-0054 § 7)**
+  - le contrat compte ces opérations, jamais en outil MCP
+  - %s : refusé sans le droit, servi avec lui _(each)_
 - **opérations du poste : pas d’outil MCP**
   - aucune opération club:\*, station:\* ou remote:\* n’est exposée à l’agent, sauf exception d’ADR
 - **STATION\_PERMISSIONS (pas de journal, pas de réseau)**
@@ -3692,10 +3698,11 @@ Unitaires : 928 fichiers, 8108 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/api/wsServerMode.test.ts</code> — 12 tests</summary>
+<summary><code>src/main/engine/api/wsServerMode.test.ts</code> — 13 tests</summary>
 
 - **--server : fonctions du poste au rôle admin (ADR-0060)**
   - admin accède aux fonctions du poste (listStationAccounts, getStationSettings)
+  - admin limité à une portée : fonctions du poste refusées même en --server
   - les autres rôles restent refusés (fonctions du poste)
   - hors --server : admin toujours refusé (ADR-0029)
   - %s refusé même à admin en --server _(each)_
@@ -4720,7 +4727,7 @@ Unitaires : 928 fichiers, 8108 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - adresse invalide ou avec identifiants : station\_refused, réglage inchangé
 - contenu JSON en base64, nom horodaté, liste blanche de champs
 - **contrat du poste**
-  - 88 opérations (dont 6 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire
+  - 86 opérations (dont 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage\_accounts, tous avec un gestionnaire
 - **listPlaceSuggestions (docs/adr/0026)**
   - texte nettoyé transmis au port, langue par défaut fr
   - texte trop court : refus du contrat ; poste sans service : indisponible
@@ -4728,13 +4735,49 @@ Unitaires : 928 fichiers, 8108 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/stationAccounts.test.ts</code> — 5 tests</summary>
+<summary><code>src/main/engine/commands/stationAccounts.test.ts</code> — 6 tests</summary>
 
 - créer, lister, modifier, supprimer : jamais le mot de passe, rien au journal
 - refus du moteur : login\_taken, weak\_password, account\_not\_found, rôle hors contrat
 - sans port du poste (MCP, tests) : unavailable
+- rôles, attributions et refus : rien au journal de l’épreuve (ADR-0054 § 7)
 - état et réglages par le port \`ctx.station.server\`, rien au journal
 - entrée hors contrat refusée ; sans port du poste : unavailable
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/stationAccountsRoles.test.ts</code> — 24 tests</summary>
+
+- **rôles personnalisés (ADR-0054 § 2)**
+  - créer, lister, modifier, supprimer ; stockés avec les comptes
+  - une écriture de compte conserve les rôles du fichier
+  - refus : permission du poste, inconnue, nom pris, rôle porté
+  - listPermissions : catalogue, accordable ou non
+- **comptes : rôles, portées, attributions**
+  - liste de rôles : permissions du rôle personnalisé, portée du compte
+  - attribution : datée, signée, remplacée par la suivante ; refus de portée et de permission du poste
+- **anti-escalade à l’écriture (ADR-0054 § 2)**
+  - rôle personnalisé : seulement des permissions détenues
+  - création de compte : rôle et portée inclus dans les siens
+  - modifier, supprimer, changer le mot de passe : jamais un compte plus puissant
+  - attribution : permission détenue sur la portée, pas au-delà
+  - attribution faite par un compte du réseau : \`by\` = identifiant de l'appelant, \`at\` daté
+  - rôle personnalisé avec un rôle système : les portées demandées sont conservées
+  - ligne \`changed\` : permission et portée de l’attribution demandée
+  - portée sans effet pour les rôles : refusée à l’écriture (ADR-0054 § 3)
+  - compte initial et mot de passe initial consignés (ADR-0054 § 8)
+  - appelant inconnu : refus
+- **journal de sécurité (ADR-0054 § 8)**
+  - changements consignés, sans nom ni identifiant de connexion ; lecture par listStationAudit
+  - sans journal : indisponible
+- **anti-escalade : mises à jour et rôles partagés (ADR-0054 § 2)**
+  - la gestion des baux ne se transmet pas : dayDirector ni attribué ni géré sans les baux (ADR-0029)
+  - les portées hors épreuve d’un compte restent contrôlées quand on change ses épreuves
+  - modifier un rôle ne l’étend pas à des comptes plus larges que le gestionnaire
+  - les rôles système ne se modifient ni ne se suppriment
+  - refus de l’anti-escalade consignés au journal de sécurité, sans nom
+  - refus consigné avec la permission et la portée demandées (ADR-0054 § 8)
 
 </details>
 
@@ -6808,7 +6851,7 @@ Unitaires : 928 fichiers, 8108 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/station/stationServer.test.ts</code> — 34 tests</summary>
+<summary><code>src/main/station/stationServer.test.ts</code> — 35 tests</summary>
 
 - désactivé par défaut : port 8065, HTTPS, rien n’écoute
 - activé : écoute sur le port demandé, réglages enregistrés, arrêt à la désactivation
@@ -6825,6 +6868,7 @@ Unitaires : 928 fichiers, 8108 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - mot de passe changé ou compte supprimé : sockets fermés, jeton refusé
 - tentatives limitées comme pour les arènes : 429 après plusieurs échecs
 - pointage d’un compte : journal au nom du compte (source station), code d’échec stable
+- refus d’un compte sur le vrai /api : une ligne dans station-audit.log (ADR-0054 § 8)
 - désactiver le mode serveur ferme les connexions des postes clients
 - seau à jetons par socket : ouverture d’une épreuve servie, rafale démesurée fermée (#2727)
 - sessions connectées (compte, adresse, heure) ; arrêt : postes clients renvoyés au poste seul
@@ -6893,12 +6937,12 @@ Unitaires : 928 fichiers, 8108 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/stationAccounts.test.ts</code> — 19 tests</summary>
+<summary><code>src/main/stationAccounts.test.ts</code> — 33 tests</summary>
 
 - **comptes du multi-poste (docs/adr/0029)**
   - sans fichier : aucun compte, mode multi-poste inactif
   - mot de passe haché dans le fichier, jamais renvoyé ni en clair
-  - identifiant unique sans casse ni espaces, valide ; mot de passe robuste ; assistant seul
+  - identifiant unique sans casse ni espaces, valide ; mot de passe robuste ; tous les rôles système créables
   - connexion : identifiant sans casse, mot de passe exact
   - session : 8 h, puis refusée
   - épreuves désignées modifiées sans fermer la session ; mot de passe changé : fermée
@@ -6918,6 +6962,38 @@ Unitaires : 928 fichiers, 8108 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - poste de bureau : le compte admin du fichier est invisible, ne se connecte pas, ne se résout pas
   - changement initial refusé hors --server
   - révocation : session ouverte puis changement initial → session fermée
+- **fichier version 2 (docs/adr/0054 § 6)**
+  - un fichier v1 est lu tel quel : même rôle, mêmes épreuves, portées dérivées
+  - une lecture seule ne réécrit pas le fichier v1
+  - la première écriture migre en v2 et conserve une copie v1
+  - un fichier v2 se relit : rôles, portées, attributions
+  - version inconnue ou fichier illisible : aucun compte, jamais d’admin, jamais écrasé
+  - le compte initial en v2 reste masqué hors --server
+- **lecture défensive du fichier v2 (docs/adr/0054 §§ 1, 4, 6)**
+  - attribution sans date ou auteur, ou permission du poste : écartée
+  - rôle personnalisé portant une permission du poste : écarté
+  - comptes v1 de tous les rôles système lus et conservés à la migration
+- **doute à la lecture = refus ; mise à jour des épreuves (docs/adr/0054 § 6, § 3)**
+  - épreuves v1 illisibles ou portées v2 invalides : compte écarté, pas tout le poste
+  - le signalement : fichier illisible journalisé
+  - update des épreuves conserve les autres portées (piste, arène)
+- **rôle admin : tout le poste seulement (docs/adr/0060)**
+  - admin limité à une portée refusé à la création et à la mise à jour
+- **comptes illisibles : signalés et gardés avant réécriture (docs/adr/0054 § 6)**
+  - un compte v2 écarté est signalé, le fichier d’origine copié à la première écriture
+
+</details>
+
+<details>
+<summary><code>src/main/stationAudit.test.ts</code> — 6 tests</summary>
+
+- **journal de sécurité du poste**
+  - écrit une ligne JSON par entrée, lisible du seul utilisateur, relue récent d’abord
+  - rotation : deux fichiers au plus, l’ancien remplacé
+  - à la rotation : lignes de plus de 12 mois supprimées de l’ancien fichier
+  - défaut : rotation à 5 Mo
+  - au démarrage : lignes de plus de 12 mois supprimées
+  - une erreur d’écriture ne bloque jamais l’appelant
 
 </details>
 
@@ -15132,6 +15208,53 @@ Unitaires : 928 fichiers, 8108 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - **roadmap : relecture**
   - aller-retour JSON
   - rejette un autre fichier, nettoie les champs
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/stations/accountsV2.test.ts</code> — 23 tests</summary>
+
+- **parité avec les comptes de la version 1 (ADR-0054 § 6 : aucun droit gagné ni perdu)**
+  - ${role}, ${label}
+  - un compte converti (rôles et portées explicites) donne les mêmes droits
+- **liste de rôles et portées**
+  - l’union des rôles : un assistant et un pointage ont les droits des deux
+  - le rôle arbitre ne vaut que sur une arène, même avec une portée d’épreuve
+  - une portée vide vaut tout le poste, sauf pour l’arbitre
+  - une permission n’est accordée que sur les portées que le catalogue accepte
+  - un rôle supprimé (identifiant inconnu) n’accorde rien
+  - les permissions des rôles personnalisés s’ajoutent sur les portées du compte
+  - DT général et admin gèrent les baux
+- **attributions directes (ADR-0054 § 4)**
+  - une permission en plus s’ajoute sur sa portée
+  - une permission sur une portée refusée par le catalogue est ignorée
+  - un retrait explicite est rendu comme retrait
+- **anti-escalade (ADR-0054 § 2)**
+  - on ne définit qu’un rôle dont on détient toutes les permissions
+  - les fonctions du poste ne sont jamais accordables, station:manage\_accounts l’est
+  - une portée plus large que la sienne est refusée
+  - un retrait explicite chez le gestionnaire interdit de l’accorder
+  - une lecture retirée au gestionnaire ne s’attribue ni ne se gère (ADR-0054 § 2)
+  - on ne gère pas un compte plus puissant que soi
+- **rôles personnalisés**
+  - les permissions d’une liste de rôles se réunissent
+  - nom de rôle
+- **champs hérités et rôle principal**
+  - competitionIds et arena viennent des portées
+  - le rôle principal est le plus large, et public sans rôle système
+- **permissions jamais accordables (ADR-0054 § 1)**
+  - ignorées même si le fichier les porte
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/stations/audit.test.ts</code> — 4 tests</summary>
+
+- **journal de sécurité (ADR-0054 § 8)**
+  - une ligne : horodatage, compte, session, commande, permission, portée, décision
+  - identifiants seulement : un nom libre est assaini, jamais de donnée de tireur
+  - ligne invalide ou décision inconnue : refusée à la lecture
+  - conservation de 12 mois : plus ancien supprimé, heure injectée
 
 </details>
 
