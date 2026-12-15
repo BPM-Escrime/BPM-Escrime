@@ -63,8 +63,6 @@ Faits, à la date de l'ADR :
     _(Amendé le 2026-12-15, ADR-0054 acceptée : `score:write` s'écrit en groupe OU du catalogue ;
     remplace « `score:write` sur l'épreuve. » et « `remote:admin` → `score:write` (saisie de la
     piste, sans bail). ».)_
-  - Les arènes d'équipe n'émettent pas d'appel : `score:write_team` n'est pas requis. _(Ajouté
-    le 2026-12-15.)_
 - Ces trois opérations ne sont plus dans `STATION_PERMISSIONS` : `relayed()` les envoie au
   serveur depuis un poste client, sans code propre au relais. Pas de nouveau canal IPC ni
   d'événement socket parallèle.
@@ -91,8 +89,9 @@ Faits, à la date de l'ADR :
 
 - Jusqu'à la livraison du lot de code de #2534, le code garde l'état décrit au Contexte :
   `acknowledgeDtCall` en `remote:admin`, avis `dt_call` / `dt_call_cancelled` par
-  `onRemoteActivity`, ni `listDtCalls` ni `onDtCalls`. Ce lot livre les §1 à §3 ensemble et
-  retire le test de transition (`dtCallsTransition.test.ts`).
+  `onRemoteActivity`, ni `listDtCalls` ni `onDtCalls`. Ce lot livre les §1 à §3 ensemble,
+  retire le test de transition (`dtCallsTransition.test.ts`) et réécrit les cas
+  `onRemoteActivity` de `DTCallNotification.test.tsx` sur `listDtCalls` / `onDtCalls`.
 
 ## Conséquences
 
