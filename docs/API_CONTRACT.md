@@ -100,11 +100,14 @@ journalisée). Données jointes : `revision_conflict` → `{ revision, missing }
 | `referee_busy` | conflict | Arbitre déjà occupé sur ce créneau |
 | `file_exists` | conflict | Fichier déjà présent |
 | `club_exists` | conflict | Club de la sauvegarde déjà présent sur le poste |
+| `day_plan_stale` | conflict | Plan de la journée publié entre-temps : relire puis publier |
+| `day_plan_block_started` | conflict | Bloc du plan déjà commencé : il ne se déplace plus |
 | `license_ambiguous` | conflict | Plusieurs tireurs de l’épreuve portent cette licence |
 | `fencer_status_locked` | conflict | Tireur retiré, exclu ou forfait : se réintègre, ne se pointe pas |
 | `signatures_locked` | conflict | Feuille déjà signée par tous les tireurs |
 | `pool_not_signed` | conflict | Aucune signature sur cette feuille de poule |
 | `competition_open` | conflict | Épreuve ouverte ou servie aux tablettes : à fermer avant l’anonymisation ou l’effacement |
+| `day_plan_moves_unconfirmed` | rule | Publication du plan : convocations déplacées, à confirmer (confirmMoves) |
 | `score_invalid` | rule | Score non entier ou négatif |
 | `score_above_max` | rule | Score au-delà du score maximal |
 | `tie_at_max` | rule | Égalité au score maximal (t.38.1, t.40) |

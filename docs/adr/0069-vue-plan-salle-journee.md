@@ -6,6 +6,12 @@
   avant tout push : deux alertes de plus,
   §2 ; la charge des arbitres déduit aussi les créneaux de poule des arbitres qui tirent, §3 ;
   seconde passe du planificateur, Conséquences — [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md).)_
+  _(Amendé le 2026-12-14, annoncé par l'[ADR-0079](0079-plan-publie-journee.md) §8 acceptée par le
+  mainteneur, écrit avec le code de #2702 : blocs déplacés et heures annoncées, alerte
+  `pin_shifted`, §2 ; origine de ces champs précisée, §2, validé par le mainteneur après le
+  contrôle ADR du lot 1.)_
+  _(Amendé le 2026-12-15, validé par le mainteneur après le contrôle ADR du lot 1 de #2702 :
+  heures des alertes estimées « ≈ HH:MM », §1 — [ADR-0079](0079-plan-publie-journee.md) §7.)_
 - **Date** : 2026-12-12
 - **Tickets** : #1958 (lots 2 et 3, partie écran) ; s'appuie sur
   l'[ADR-0067](0067-onglet-salle-etat-temporel-journee.md) (onglet Salle, `getDayTimeline`,
@@ -33,8 +39,12 @@
 - La vue Plan montre :
   - un tableau des épreuves : poules (début–fin), tableau (début–fin), finale (≈ heure), fin
     estimée ; c'est l'équivalent textuel du Gantt (RGAA) ;
-  - les alertes du planificateur en toutes lettres (« 13:05–13:35 : 3 pistes d'épée voulues,
-    2 arbitres libres », « Poule 4 de M15 H : aucune piste autorisée ») ;
+  - les alertes du planificateur en toutes lettres (« ≈ 13:05–13:35 : 3 pistes d'épée voulues,
+    2 arbitres libres », « Poule 4 de M15 H : aucune piste autorisée ») ; leurs heures, celles du
+    brouillon, sont estimées « ≈ HH:MM » ([ADR-0079](0079-plan-publie-journee.md) §7).
+    _(Amendé le 2026-12-15, validé par le mainteneur après le contrôle ADR du lot 1 de #2702 :
+    remplace « (« 13:05–13:35 : 3 pistes d'épée voulues, 2 arbitres libres », « Poule 4 de M15 H :
+    aucune piste autorisée ») ; ».)_
   - un Gantt par piste : une ligne par piste de la journée, un bloc par poule ou tour de tableau
     (épreuve, poule n° ou tableau de N), trait « maintenant », blocs commencés distingués des
     blocs à venir, fenêtres d'indisponibilité des pistes (ADR-0068) grisées ; un bloc commencé
@@ -59,10 +69,19 @@ from, to }` ou `{ type: 'no_strip', competitionId, blockId }`, ou `{ type: 'fenc
 otherCompetitionId, blockId, otherBlockId, name, certain, at }` et `{ type: 'referee_fencing',
 competitionId, blockId, name, certain, at }` ; _(Amendé le 2026-12-12, [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md) §3-4 :
     remplace « … ou `{ type: 'no_strip', competitionId, blockId }` ; ».)_
+  - _(Amendé le 2026-12-14, [ADR-0079](0079-plan-publie-journee.md) §8 :)_ `blocks[]` gagne
+    `pinned` (bloc déplacé), `announcedStart`, `announcedEnd` (ISO ou null, plan publié) et
+    `lateMinutes` (entier ou null) ; `alerts[]` gagne
+    `{ type: 'pin_shifted', competitionId, blockId, requested, start, cause }`, `cause` parmi
+    `strip_busy`, `strip_closed`, `rest`, `past` ;
   - `refereeLoad[]` (§3).
 - Champ ajouté, rien de retiré ni de renommé : `getDayTimeline` garde son nom, sa permission
   `station:admin` et son outil MCP en lecture `get_day_timeline`, qui sert aussi le plan à
-  l'agent. Pas de nouvelle opération, pas d'écriture, pas de journal, pas de migration.
+  l'agent. Le champ `plan` n'ajoute ni opération, ni écriture, ni journal, ni migration ; ses
+  blocs déplacés et ses heures annoncées viennent des opérations et de la migration 60 de
+  l'[ADR-0079](0079-plan-publie-journee.md). _(Amendé le 2026-12-14, validé par le mainteneur
+  après le contrôle ADR du lot 1 de #2702 : remplace « Pas de nouvelle opération, pas
+  d'écriture, pas de journal, pas de migration. ».)_
 - Quand rien n'est planifiable (aucune piste, aucune épreuve en cours ou à venir), comme
   `estimatedEnd` null : `blocks`, `events`, `alerts` et `refereeLoad` vides ; `stripCount` et
   `stripWindows` restent servis (faits de la salle, pas du planificateur).

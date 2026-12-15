@@ -6,6 +6,7 @@
 import { Migration } from './index';
 import { STRIP_DEVICES_MIGRATION, stripDeviceDiagnostics } from './stripDevices';
 import { DAY_UNAVAILABILITY_MIGRATION } from './dayUnavailabilityMigration';
+import { DAY_PLAN_MIGRATION } from './dayPlanMigration';
 
 export const ALL_MIGRATIONS: Migration[] = [
   {
@@ -1491,4 +1492,5 @@ export const ALL_MIGRATIONS: Migration[] = [
     },
   },
   DAY_UNAVAILABILITY_MIGRATION,
+  DAY_PLAN_MIGRATION,
 ];

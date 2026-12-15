@@ -46,8 +46,12 @@ import type {
   DayStripStatus,
   DaySyncResult,
   DayUnavailability,
+  DayPlanMove,
+  DayPlanPin,
+  DayPlanVersionInfo,
   EventDay,
   EventDayOverview,
+  PublishedDayPlan,
 } from '../types/eventDay';
 import type {
   PersonalDataExport,
@@ -119,6 +123,7 @@ const SettingsPatchSchema = z
     dayBlockedAlert: z.boolean(),
     dayBlockedMinutes: z.number().int().min(1).max(120),
     dayRestMinutes: z.number().int().min(0).max(60),
+    dayLateMinutes: z.number().int().min(1).max(120),
   })
   .partial();
 
@@ -142,6 +147,7 @@ const ResolvableKeySchema = z.enum([
   'dayBlockedAlert',
   'dayBlockedMinutes',
   'dayRestMinutes',
+  'dayLateMinutes',
   'stripCount',
 ]);
 
@@ -758,6 +764,67 @@ export const stationOperations = {
       destructive: true,
       idempotent: true,
     },
+  }),
+  // ── Plan publié de la journée (#2702, docs/adr/0079) ──
+  getPublishedDayPlan: query({
+    description:
+      'Plan publié de la journée (docs/adr/0079) : version demandée, sinon la dernière ; null si aucune. Par bloc (poule, tour de tableau) : pistes, début et fin annoncés ; par épreuve : début, fin des poules, début du tableau, finale, fin. Une version ne change jamais.',
+    input: z.object({
+      dayId: DayId,
+      version: z.number().int().min(1).optional().describe('Version ; absente : la dernière'),
+    }),
+    output: z.custom<PublishedDayPlan | null>(),
+    permission: 'station:admin',
+    mcp: { name: 'get_published_day_plan', title: 'Plan publié de la journée' },
+  }),
+  listDayPlanVersions: query({
+    description:
+      'Versions publiées du plan de la journée, la première en tête : numéro, instant, auteur, convocations déplacées par rapport à la version précédente.',
+    input: z.object({ dayId: DayId }),
+    output: z.custom<DayPlanVersionInfo[]>(),
+    permission: 'station:admin',
+    mcp: { name: 'list_day_plan_versions', title: 'Versions du plan de la journée' },
+  }),
+  pinDayPlanBlock: command({
+    description:
+      'Déplace un bloc à venir du brouillon (identifiant du plan de getDayTimeline : <épreuve>:pool:<n> ou <épreuve>:T<taille>) sur des pistes et un début au plus tôt (docs/adr/0079 §4). Poule : autant de pistes qu’elle en a. Une piste prise ne fait jamais échouer : le bloc est décalé, « shifted » dit pourquoi (strip_busy, strip_closed, rest, past). L’heure annoncée ne change qu’à la publication. Refus : bloc commencé (day_plan_block_started), pistes invalides (invalid_input).',
+    input: z.object({
+      dayId: DayId,
+      blockId: z.string().min(1).max(200),
+      strips: z.array(z.number().int().min(1).max(999)).min(1).max(64),
+      start: IsoInstant,
+    }),
+    output: z.custom<{
+      pin: DayPlanPin;
+      placed: { blockId: string; strips: number[]; start: string; end: string } | null;
+      shifted: { requested: string; start: string; cause: string } | null;
+    }>(),
+    permission: 'station:admin',
+    mcp: { name: 'pin_day_plan_block', title: 'Déplacer un bloc du plan', idempotent: true },
+  }),
+  unpinDayPlanBlock: command({
+    description:
+      'Rend un bloc déplacé au planificateur (docs/adr/0079 §4) ; false s’il n’était pas déplacé.',
+    input: z.object({ dayId: DayId, blockId: z.string().min(1).max(200) }),
+    output: z.boolean(),
+    permission: 'station:admin',
+    mcp: {
+      name: 'unpin_day_plan_block',
+      title: 'Rendre un bloc au planificateur',
+      idempotent: true,
+    },
+  }),
+  publishDayPlan: command({
+    description:
+      'Publie le brouillon du plan en version suivante (docs/adr/0079 §5) : heures annoncées aux tireurs et aux arbitres. expectedVersion : dernière version lue (0 sans version), sinon day_plan_stale. Convocations déplacées (début ou pistes d’un bloc déjà publié) : confirmMoves exigé, sinon day_plan_moves_unconfirmed avec la liste ; aucune limite en minutes. Les poules tirées et pas commencées reçoivent leurs pistes publiées. Un bloc commencé garde son heure annoncée.',
+    input: z.object({
+      dayId: DayId,
+      expectedVersion: z.number().int().min(0),
+      confirmMoves: z.boolean().default(false),
+    }),
+    output: z.custom<{ version: number; publishedAt: string; moves: DayPlanMove[] }>(),
+    permission: 'station:admin',
+    mcp: { name: 'publish_day_plan', title: 'Publier le plan de la journée' },
   }),
   listRefereeAbsences: query({
     description:

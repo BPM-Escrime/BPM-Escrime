@@ -3,12 +3,13 @@
  * (#1958, docs/adr/0069) par le sélecteur « Simple · Plan »
  * Une ligne par épreuve : arme, phase et avancement, début annoncé, fin estimée, pastille.
  * Pastille avec icône et texte (RGAA) : rouge « blocage » avec ses motifs, grise « sans
- * horaire », « terminée ». Jamais de vert par défaut ; l'orange viendra avec le plan publié.
- * Lecture seule : un clic sur le titre ouvre l'épreuve.
+ * horaire », « terminée » ; avec un plan publié (#2702, docs/adr/0079) orange « en retard de N min »
+ * et bleue « à l'heure ». Jamais de vert. Fin annoncée (sans signe) à côté de la fin estimée
+ * (« ≈ HH:MM »). Un clic sur le titre ouvre l'épreuve.
  * Licensed under GPL-3.0
  */
 import React, { useState } from 'react';
-import { CircleAlert, CircleCheck, Clock } from 'lucide-react';
+import { CalendarCheck, CircleAlert, CircleCheck, Clock, Hourglass } from 'lucide-react';
 import type { DayTimelineBlock, DayTimelineRow } from '../../../shared/types/eventDay';
 import { categoryLabel } from '../../../shared/utils/categoryLabel';
 import { formatDay, formatTime } from '../../../shared/utils/localeFormat';
@@ -38,7 +39,7 @@ interface DayRoomViewProps {
 
 export const DayRoomView: React.FC<DayRoomViewProps> = ({ dayId, onOpenCompetition }) => {
   const { t } = useTranslation();
-  const { timeline, error } = useDayTimeline(dayId);
+  const { timeline, error, reload } = useDayTimeline(dayId);
   const [view, setView] = useState<'simple' | 'plan'>('simple');
 
   if (!timeline) {
@@ -82,6 +83,22 @@ export const DayRoomView: React.FC<DayRoomViewProps> = ({ dayId, onOpenCompetiti
         </div>
       );
     }
+    if (row.status === 'late') {
+      return (
+        <span className="day-room-badge day-room-status--late">
+          <Hourglass size={14} aria-hidden="true" />
+          {t('dayRoom.status_late', { n: row.lateMinutes ?? 0 })}
+        </span>
+      );
+    }
+    if (row.status === 'on_time') {
+      return (
+        <span className="day-room-badge day-room-status--on-time">
+          <CalendarCheck size={14} aria-hidden="true" />
+          {t('dayRoom.status_on_time')}
+        </span>
+      );
+    }
     if (row.status === 'finished') {
       return (
         <span className="day-room-badge day-room-status--finished">
@@ -99,6 +116,11 @@ export const DayRoomView: React.FC<DayRoomViewProps> = ({ dayId, onOpenCompetiti
   };
 
   const blocked = timeline.competitions.filter(c => c.status === 'blocked').length;
+  const late = timeline.competitions.filter(c => c.status === 'late').length;
+  const summary = [
+    blocked > 0 ? t('dayRoom.summary_blocked', { n: blocked }) : null,
+    late > 0 ? t('dayRoom.summary_late', { n: late }) : null,
+  ].filter((x): x is string => x !== null);
 
   return (
     <div className="day-room">
@@ -106,8 +128,8 @@ export const DayRoomView: React.FC<DayRoomViewProps> = ({ dayId, onOpenCompetiti
         <h2 className="day-room-title">{t('dayRoom.title', { name: timeline.day.name })}</h2>
         <span className="day-room-date">{formatDay(timeline.day.date)}</span>
         <span className="day-room-updated" role="status">
-          {blocked > 0
-            ? t('dayRoom.summary_blocked', { n: blocked })
+          {summary.length > 0
+            ? summary.join(' · ')
             : t('dayRoom.updated', { time: hhmm(timeline.now) })}
         </span>
       </header>
@@ -126,7 +148,7 @@ export const DayRoomView: React.FC<DayRoomViewProps> = ({ dayId, onOpenCompetiti
       </div>
       {!timeline.blockedAlert && <p className="day-room-hint">{t('dayRoom.alert_off')}</p>}
       {view === 'plan' && timeline.competitions.length > 0 ? (
-        <DayPlanView timeline={timeline} onOpenCompetition={onOpenCompetition} />
+        <DayPlanView timeline={timeline} onOpenCompetition={onOpenCompetition} onChanged={reload} />
       ) : timeline.competitions.length === 0 ? (
         <p className="day-room-empty">{t('dayRoom.no_competition')}</p>
       ) : (
@@ -168,9 +190,14 @@ export const DayRoomView: React.FC<DayRoomViewProps> = ({ dayId, onOpenCompetiti
                 <td>{row.announcedStart ?? '—'}</td>
                 <td>
                   {row.estimatedEnd ? (
-                    <span title={t('dayRoom.end_hint')}>{hhmm(row.estimatedEnd)}</span>
+                    <span title={t('dayRoom.end_hint')}>≈ {hhmm(row.estimatedEnd)}</span>
                   ) : (
                     '—'
+                  )}
+                  {row.announcedEnd && (
+                    <span className="day-room-end-announced">
+                      {t('dayRoom.end_announced', { time: hhmm(row.announcedEnd) })}
+                    </span>
                   )}
                 </td>
                 <td>{status(row)}</td>

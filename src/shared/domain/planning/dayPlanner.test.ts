@@ -5,6 +5,7 @@ import {
   splitPools,
   tableauRounds,
   type PlannerInput,
+  unitMs,
 } from './dayPlanner';
 
 const MIN = 60_000;
@@ -331,5 +332,104 @@ describe('planDay : indisponibilités datées (#2700, docs/adr/0068)', () => {
     expect(
       after.every(b => plan.alerts.some(a => a.type === 'referees_short' && a.blockId === b.id))
     ).toBe(true);
+  });
+});
+
+describe('planDay : blocs déplacés (#2702, docs/adr/0079 §4)', () => {
+  const one = (over: Partial<PlannerInput> = {}): PlannerInput => ({
+    events: [{ id: 'e', weapon: 'E', fencers: 14, scratchAt: H9, order: 1 }],
+    strips: strips(4),
+    now: H9,
+    ...over,
+  });
+  const block = (plan: ReturnType<typeof planDay>, id: string) =>
+    plan.blocks.find(b => b.id === id)!;
+
+  it('pistes imposées et début demandé quand elles sont libres', () => {
+    const at = H9 + 30 * MIN;
+    const plan = planDay(one({ pinned: [{ id: 'e:pool:2', strips: [4], start: at }] }));
+    const b = block(plan, 'e:pool:2');
+    expect(b).toMatchObject({ strips: [4], start: at, pinned: true });
+    expect(plan.alerts.filter(a => a.type === 'pin_shifted')).toEqual([]);
+  });
+
+  it('créneau demandé réservé : aucun autre bloc ne s’y place', () => {
+    const at = H9;
+    const plan = planDay(one({ pinned: [{ id: 'e:pool:2', strips: [1], start: at }] }));
+    const pinned = block(plan, 'e:pool:2');
+    for (const b of plan.blocks.filter(x => x.id !== pinned.id && x.strips.includes(1)))
+      expect(overlaps(b, pinned)).toBe(false);
+  });
+
+  it('piste prise par un bloc commencé : décalé, jamais refusé, alerte strip_busy', () => {
+    const plan = planDay(
+      one({
+        fixed: [{ id: 'e:pool:1', strips: [1], start: H9, end: H9 + 60 * MIN }],
+        now: H9 + 10 * MIN,
+        pinned: [{ id: 'e:pool:2', strips: [1], start: H9 + 10 * MIN }],
+      })
+    );
+    expect(block(plan, 'e:pool:2').start).toBe(H9 + 60 * MIN);
+    expect(plan.alerts).toContainEqual({
+      type: 'pin_shifted',
+      eventId: 'e',
+      blockId: 'e:pool:2',
+      requested: H9 + 10 * MIN,
+      start: H9 + 60 * MIN,
+      cause: 'strip_busy',
+    });
+  });
+
+  it('piste fermée : alerte strip_closed ; heure passée : alerte past', () => {
+    const closed = planDay(
+      one({
+        strips: [{ number: 1, closed: [{ start: H9, end: H9 + 45 * MIN }] }, ...strips(4).slice(1)],
+        pinned: [{ id: 'e:pool:1', strips: [1], start: H9 }],
+      })
+    );
+    expect(closed.alerts.find(a => a.type === 'pin_shifted')).toMatchObject({
+      cause: 'strip_closed',
+      start: H9 + 45 * MIN,
+    });
+    const past = planDay(
+      one({ now: H9 + 20 * MIN, pinned: [{ id: 'e:pool:1', strips: [2], start: H9 }] })
+    );
+    expect(past.alerts.find(a => a.type === 'pin_shifted')).toMatchObject({
+      cause: 'past',
+      start: H9 + 20 * MIN,
+    });
+  });
+
+  it('tour de tableau avant la fin des poules : décalé au repos, alerte rest', () => {
+    const plan = planDay(one({ pinned: [{ id: 'e:T16', strips: [1, 2], start: H9 }] }));
+    const t16 = block(plan, 'e:T16');
+    const poolsEnd = Math.max(...plan.blocks.filter(b => b.kind === 'pool').map(b => b.end));
+    expect(t16.start).toBe(poolsEnd + DEFAULT_REST_MS);
+    expect(plan.alerts.find(a => a.type === 'pin_shifted')).toMatchObject({ cause: 'rest' });
+  });
+
+  it('durée ⌈matchs ÷ N⌉ × durée unitaire sur ses N pistes ; N arbitres de l’arme (ADR-0074 §6)', () => {
+    const input = one({
+      referees: { E: 1 },
+      pinned: [{ id: 'e:pool:1', strips: [3, 4], start: H9 }],
+    });
+    const plan = planDay(input);
+    const b = block(plan, 'e:pool:1');
+    const unit = unitMs(input.events[0], 'pool', input.durations);
+    expect(b.strips).toEqual([3, 4]);
+    expect(b.end - b.start).toBe(Math.ceil(b.matches / 2) * unit);
+    // Un seul arbitre d'épée : le bloc déplacé en demande deux
+    expect(plan.alerts).toContainEqual(
+      expect.objectContaining({ type: 'referees_short', blockId: 'e:pool:1', needed: 2 })
+    );
+  });
+
+  it('bloc commencé : épingle ignorée', () => {
+    const fixed = { id: 'e:pool:1', strips: [3], start: H9, end: H9 + 60 * MIN };
+    const plan = planDay(
+      one({ fixed: [fixed], pinned: [{ id: 'e:pool:1', strips: [1], start: H9 + 90 * MIN }] })
+    );
+    expect(block(plan, 'e:pool:1')).toMatchObject({ strips: [3], fixed: true });
+    expect(block(plan, 'e:pool:1').pinned).toBeUndefined();
   });
 });

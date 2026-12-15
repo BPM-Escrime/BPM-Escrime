@@ -47,7 +47,10 @@ const BUDGETS = {
   // Salle #1958, ADR-0069 (Gantt des pistes, charge des arbitres, 10 langues ; ≈ 10.28 MiB).
   // Relevé de 10.35 à 10.45 MiB (13 déc. 2026, accord du mainteneur, demande explicite de
   // l'utilisateur) : correction d'une feuille de poule signée, ADR-0072 (#2749 ; ≈ 10.40 MiB).
-  total: 10.45 * MiB,
+  // Relevé de 10.45 à 10.55 MiB (15 déc. 2026, accord du mainteneur) : plan publié de la
+  // journée #2702, ADR-0079 (blocs déplacés, publication, retard, 10 langues ; ≈ 10.49 MiB, dev à
+  // 10.41 MiB).
+  total: 10.55 * MiB,
 };
 
 function walkJsFiles(dir) {
