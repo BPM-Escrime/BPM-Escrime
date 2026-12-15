@@ -48,6 +48,7 @@ import {
   type StationAccountView,
 } from '../shared/domain/stations/accounts';
 import type { StationRole } from '../shared/domain/stations/roles';
+import type { AuditEntry } from '../shared/domain/stations/audit';
 
 const FILE = 'station-accounts.json';
 /** Compte initial du mode --server (ADR-0060) : identifiant et mot de passe par défaut */
@@ -368,6 +369,8 @@ export function createStationAccounts(
   options: {
     /** Poste en `--server` (ADR-0060) : seul cas où le compte `admin` est utilisable */
     serverMode?: boolean;
+    /** Journal de sécurité (ADR-0054 § 8) : compte initial et son mot de passe, hors contrat */
+    audit?: (entry: AuditEntry) => void;
   } = {}
 ): StationAccounts {
   const sessions = new Map<string, Session>();
@@ -433,6 +436,22 @@ export function createStationAccounts(
   const assertAdminScope = (roleIds: readonly string[], scopes: readonly unknown[]) => {
     if (roleIds.includes('admin') && scopes.length > 0) {
       throw new CommandError('invalid_input', 'Le rôle admin vaut pour tout le poste');
+    }
+  };
+  /**
+   * Une portée que nulle permission des rôles n'accepte est refusée à l'écriture (ADR-0054 § 3),
+   * au lieu d'être ignorée en silence à la lecture
+   */
+  const assertScopesUseful = (roleIds: readonly string[], scopes: readonly Scope[]) => {
+    const permissions = rolePermissions(roleIds, parsed().roles);
+    for (const scope of scopes) {
+      if (scope.type === 'station') continue;
+      if (!permissions.some(p => acceptsScope(p, scope.type))) {
+        throw new CommandError(
+          'permission_denied',
+          'Portée refusée : aucune permission de ces rôles ne vaut sur elle'
+        );
+      }
     }
   };
   const assertScopes = (scopes: readonly unknown[]) => {
@@ -511,6 +530,7 @@ export function createStationAccounts(
       const scopes: Scope[] =
         input.scopes ?? competitionIds.map((cid): Scope => ({ type: 'competition', id: cid }));
       assertAdminScope(roleIds, scopes);
+      assertScopesUseful(roleIds, scopes);
       const account: StoredAccount = {
         id: randomUUID(),
         login: input.login.trim(),
@@ -561,6 +581,13 @@ export function createStationAccounts(
         ];
       }
       assertAdminScope(roleIds, scopes);
+      if (
+        patch.roleIds !== undefined ||
+        patch.scopes !== undefined ||
+        patch.competitionIds !== undefined
+      ) {
+        assertScopesUseful(roleIds, scopes);
+      }
       if (
         patch.roleIds !== undefined ||
         patch.scopes !== undefined ||
@@ -718,9 +745,10 @@ export function createStationAccounts(
       const state = parseFile(userDataDir()).state;
       if (state !== 'absent' && state !== 'empty') return;
       const at = new Date(now()).toISOString();
+      const initialId = randomUUID();
       save([
         {
-          id: randomUUID(),
+          id: initialId,
           login: INITIAL_LOGIN,
           role: 'admin',
           competitionIds: [],
@@ -734,6 +762,15 @@ export function createStationAccounts(
           updatedAt: at,
         },
       ]);
+      options.audit?.({
+        at,
+        account: 'anonymous',
+        session: 'local',
+        command: 'createInitialAccount',
+        permission: 'station:manage_accounts',
+        scope: `account:${initialId}`,
+        decision: 'changed',
+      });
     },
 
     requiresPasswordChange(accountId) {
@@ -765,6 +802,15 @@ export function createStationAccounts(
       };
       save(accounts.map(a => (a.id === next.id ? next : a)));
       revoke(next.id);
+      options.audit?.({
+        at: next.updatedAt,
+        account: next.id,
+        session: 'local',
+        command: 'changeInitialPassword',
+        permission: 'station:manage_accounts',
+        scope: `account:${next.id}`,
+        decision: 'changed',
+      });
       return view(next);
     },
   };

@@ -149,14 +149,20 @@ function assertManageable(ctx: CommandContext, manager: EffectiveAccount | null,
 }
 
 /** Changement de comptes, rôles ou attributions consigné au journal de sécurité (ADR-0054 § 8) */
-function audited<T>(ctx: CommandContext, command: string, scope: string, result: T): T {
+function audited<T>(
+  ctx: CommandContext,
+  command: string,
+  scope: string,
+  result: T,
+  permission = 'station:manage_accounts'
+): T {
   const [account = 'anonymous', session = 'local'] = (ctx.actor?.author ?? '').split('@');
   ctx.station?.audit?.record({
     at: new Date().toISOString(),
     account: account || 'anonymous',
     session: session || 'local',
     command,
-    permission: 'station:manage_accounts',
+    permission,
     scope,
     decision: 'changed',
   });
@@ -285,8 +291,9 @@ function direct(
     return audited(
       ctx,
       kind === 'grant' ? 'grantStationAccount' : 'revokeStationAccount',
-      `account:${accountId}`,
-      out(result)
+      scopeLabel(scope),
+      out(result),
+      permission
     );
   };
 }

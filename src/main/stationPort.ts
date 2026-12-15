@@ -64,11 +64,12 @@ export interface StationServices {
 export function createStationPort(opts: StationPortOptions): StationServices {
   const dayStrips = createDayStripService({ db: opts.db, getServer: opts.getServer });
   // Comptes du multi-poste : aussi lus par le serveur du mode Client-Serveur (docs/adr/0029)
+  const audit = createStationAudit(opts.userDataDir);
   const accounts = createStationAccounts(opts.userDataDir, undefined, {
     serverMode: opts.serverMode,
+    audit: entry => audit.record(entry),
   });
   registerStationAccounts(accounts);
-  const audit = createStationAudit(opts.userDataDir);
   const port: StationPort = {
     accounts,
     audit,

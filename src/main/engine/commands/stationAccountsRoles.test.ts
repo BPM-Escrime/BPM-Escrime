@@ -255,6 +255,54 @@ describe('anti-escalade à l’écriture (ADR-0054 § 2)', () => {
     expect(made.scopes).toEqual([{ type: 'competition', id: 'c1' }]);
   });
 
+  it('ligne `changed` : permission et portée de l’attribution demandée', () => {
+    const c1 = [{ type: 'competition', id: 'c1' }];
+    const target = (create('Gg', { scopes: c1 }) as any).id;
+    h.grantStationAccount(as(manager), {
+      accountId: target,
+      permission: 'pools:draw',
+      scope: { type: 'competition', id: 'c1' },
+    } as never);
+    const { entries } = h.listStationAudit(local, {}) as any;
+    expect(entries[0]).toMatchObject({
+      command: 'grantStationAccount',
+      permission: 'pools:draw',
+      scope: 'competition:c1',
+      decision: 'changed',
+    });
+  });
+
+  it('portée sans effet pour les rôles : refusée à l’écriture (ADR-0054 § 3)', () => {
+    expect(() => create('Hh', { role: 'checkIn', scopes: [{ type: 'match', id: 'm1' }] })).toThrow(
+      absent
+    );
+    const ok = create('Ii', {
+      role: 'checkIn',
+      scopes: [{ type: 'competition', id: 'c1' }],
+    }) as any;
+    expect(() =>
+      h.updateStationAccount(local, {
+        accountId: ok.id,
+        scopes: [{ type: 'match', id: 'm1' }],
+      } as never)
+    ).toThrow(absent);
+  });
+
+  it('compte initial et mot de passe initial consignés (ADR-0054 § 8)', async () => {
+    const dir2 = fs.mkdtempSync(path.join(os.tmpdir(), 'bpm-init-'));
+    const lines: any[] = [];
+    const store = createStationAccounts(() => dir2, undefined, {
+      serverMode: true,
+      audit: e => lines.push(e),
+    });
+    store.ensureInitialAccount();
+    expect(lines[0]).toMatchObject({ command: 'createInitialAccount', decision: 'changed' });
+    await store.changeInitialPassword('admin', 'admin', 'un-mot-de-passe-solide-1');
+    expect(lines[1]).toMatchObject({ command: 'changeInitialPassword', decision: 'changed' });
+    expect(JSON.stringify(lines)).not.toContain('un-mot-de-passe');
+    fs.rmSync(dir2, { recursive: true, force: true });
+  });
+
   it('appelant inconnu : refus', () => {
     expect(() => h.listRoles(as('inconnu'), {})).not.toThrow();
     expect(() =>
