@@ -104,6 +104,8 @@ export interface FormulaEditorProps {
   teamFormat?: TeamFormat;
   /** Épreuve par équipes : équipes inscrites (S3, S4 sur l'effectif d'équipes, ADR-0044) */
   teamCount?: number;
+  /** Épreuve fille d'une scission : ordre d'entrée hérité de la mère (docs/adr/0081) */
+  fromSplit?: boolean;
   /** Consultation seule (arène Sabre Laser : formule d'un modèle fixe, ADR-0044) */
   readOnly?: boolean;
   /** Effectif connu de l'épreuve (S4, somme des parts d'une scission) ; absent : inconnu */
@@ -133,6 +135,7 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
   isTeamEvent,
   teamFormat,
   teamCount,
+  fromSplit,
   readOnly = false,
   knownFencerCount,
   progress,
@@ -168,7 +171,7 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
     judged ??
     formulaV2Issues(
       formula,
-      { weapon, isTeamEvent, fencerCount: knownFencerCount, teamFormat, teamCount },
+      { weapon, isTeamEvent, fencerCount: knownFencerCount, teamFormat, teamCount, fromSplit },
       progress,
       stored
     );
@@ -626,11 +629,23 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
                   value={pool.distribution ?? 'serpentine'}
                   onChange={e =>
                     // Serpentin : réglage retiré (défaut)
-                    set({ distribution: e.target.value === 'byLevel' ? 'byLevel' : undefined })
+                    set({
+                      distribution:
+                        e.target.value === 'byLevel' || e.target.value === 'byRank'
+                          ? e.target.value
+                          : undefined,
+                    })
                   }
                 >
                   <option value="serpentine">{t('formulaEditor.distribution_serpentine')}</option>
                   <option value="byLevel">{t('formulaEditor.distribution_by_level')}</option>
+                  {/* Poules de niveau par rang : 2ᵉ tour et suivants, ou épreuve fille d'une
+                      scission sur le rang hérité (docs/adr/0081) */}
+                  {(fromSplit ||
+                    formula.phases.indexOf(pool) > 0 ||
+                    pool.distribution === 'byRank') && (
+                    <option value="byRank">{t('formulaEditor.distribution_by_rank')}</option>
+                  )}
                 </select>
                 <small className="u-hint">{t('formulaEditor.distribution_hint')}</small>
               </div>

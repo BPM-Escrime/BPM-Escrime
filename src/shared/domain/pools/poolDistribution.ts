@@ -72,6 +72,25 @@ export function distributeFencersGroupedByLevel(
 }
 
 /**
+ * Poules de niveau par rang (docs/adr/0081) : l'ordre reçu (entrées directes, puis classement
+ * du tour précédent) est coupé en blocs de rangs consécutifs, un par poule ; la poule 1 reçoit
+ * les meilleurs. Poules inégales : les plus grandes en tête. Aucune séparation club / nation.
+ */
+export function distributeFencersByRank(fencers: Fencer[], poolCount: number): Fencer[][] {
+  if (!Number.isInteger(poolCount) || poolCount < 1) return [];
+  const base = Math.floor(fencers.length / poolCount);
+  const extra = fencers.length % poolCount;
+  const pools: Fencer[][] = [];
+  let cursor = 0;
+  for (let i = 0; i < poolCount; i++) {
+    const size = base + (i < extra ? 1 : 0);
+    pools.push(fencers.slice(cursor, cursor + size));
+    cursor += size;
+  }
+  return pools;
+}
+
+/**
  * Les critères sont résolus dans l'ordre : `separation`, puis `belowRanking`. Un critère n'est
  * jamais amélioré au prix d'un critère plus prioritaire.
  * @param separation critères placés avant le classement

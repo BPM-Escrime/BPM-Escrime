@@ -399,6 +399,7 @@ const CompetitionPropertiesModal: React.FC<CompetitionPropertiesModalProps> = ({
         onChange={setFormula}
         fencerCount={competition.fencerCount || 32}
         isTeamEvent={!!competition.isTeamEvent}
+        fromSplit={!!competition.settings?.splitFromCompetitionId}
         stored={competition.id ? storedFormula : undefined}
       />
     );

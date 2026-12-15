@@ -212,6 +212,8 @@ function formulaScope(ctx: CommandContext, competitionId: string, next: NextComp
     teamCount: next.isTeamEvent
       ? ctx.db.teams.getTeamsByCompetition(competitionId).length
       : undefined,
+    // Épreuve fille d'une scission : premier tour sur le rang hérité (docs/adr/0081)
+    fromSplit: !!next.settings?.splitFromCompetitionId,
   };
   return scope;
 }

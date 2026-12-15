@@ -7,6 +7,7 @@
  */
 import { MatchStatus, type Fencer, type Match, type Pool } from '../../types';
 import {
+  distributeFencersByRank,
   distributeFencersGroupedByLevel,
   distributeFencersToPoolsSerpentine,
   type SeparationCriterionKey,
@@ -32,15 +33,31 @@ export const DEFAULT_POOL_SEPARATION: readonly PoolSeparation[] = [
   { key: 'byNation', enabled: false },
 ];
 
-export type PoolDistributionMode = 'serpentine' | 'byLevel';
+export type PoolDistributionMode = 'serpentine' | 'byLevel' | 'byRank';
 
-/** Critères du tirage pour la répartition de la formule (écran et moteur) : « par niveau » active « Niveau » */
+/**
+ * Critères du tirage pour la répartition de la formule (écran et moteur) : « par niveau » active
+ * « Niveau » ; « par rang » garde le classement seul, club, région et nation inactifs (docs/adr/0081)
+ */
 export function separationOfDistribution(
   distribution: PoolDistributionMode | undefined,
   base: readonly PoolSeparation[] = DEFAULT_POOL_SEPARATION
 ): PoolSeparation[] {
+  if (distribution === 'byRank') return rankOnlySeparation(base);
   const rest = base.filter(c => c.key !== 'byLevel');
   return distribution === 'byLevel' ? [...rest, { key: 'byLevel', enabled: true }] : [...base];
+}
+
+/** Classement seul actif, en tête ; les autres critères gardés inactifs (docs/adr/0081) */
+function rankOnlySeparation(base: readonly PoolSeparation[]): PoolSeparation[] {
+  const others = [...base, ...DEFAULT_POOL_SEPARATION].filter(
+    (c, i, all) =>
+      c.key !== 'byRanking' && c.key !== 'byLevel' && all.findIndex(x => x.key === c.key) === i
+  );
+  return [
+    { key: 'byRanking', enabled: true },
+    ...others.map(c => ({ key: c.key, enabled: false })),
+  ];
 }
 
 const SEPARATION_KEYS: ReadonlySet<string> = new Set(['byClub', 'byRegion', 'byNation']);
@@ -70,6 +87,8 @@ export interface DrawPoolsOptions {
   poolMaxScore: number;
   /** Critères ordonnés ; défaut DEFAULT_POOL_SEPARATION */
   separation?: readonly PoolSeparation[];
+  /** Répartition de la formule : « byRank », poules de niveau par rang (docs/adr/0081) */
+  distribution?: PoolDistributionMode;
   /** Rang de niveau (« byLevel » actif) ; défaut : niveau du tireur, du plus faible au plus fort */
   levelRankOf?: (fencer: Fencer) => number;
   /** Répartition imposée (mode spécial) */
@@ -91,13 +110,15 @@ export function distributePools(
   fencers: Fencer[],
   options: Pick<
     DrawPoolsOptions,
-    'poolCount' | 'separation' | 'levelRankOf' | 'customDistribution' | 'random'
+    'poolCount' | 'separation' | 'distribution' | 'levelRankOf' | 'customDistribution' | 'random'
   >
 ): Fencer[][] {
   const separation = options.separation ?? DEFAULT_POOL_SEPARATION;
   const { poolCount } = options;
   const levelRankOf = options.levelRankOf ?? fencerLevelRank;
   if (options.customDistribution) return options.customDistribution(fencers, poolCount);
+  // Poules de niveau par rang (docs/adr/0081) : blocs de rangs consécutifs, sans séparation
+  if (options.distribution === 'byRank') return distributeFencersByRank(fencers, poolCount);
   if (separation.some(c => c.key === 'byLevel' && c.enabled)) {
     return distributeFencersGroupedByLevel(
       fencers,

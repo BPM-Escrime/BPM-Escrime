@@ -419,6 +419,8 @@ export function teamFormulaIssues(
       if (pools > 1) brick(key, 'un seul tour de poules');
       if (isWavesOrder(p.boutOrder)) brick(key, 'tour en vagues refusé');
       if (p.distribution === 'byLevel') brick(key, 'répartition par niveau refusée (serpentin)');
+      // Poules de niveau par rang (docs/adr/0081) : refusées en relais
+      if (p.distribution === 'byRank') brick(key, 'répartition par rang refusée (serpentin)');
       // Barrage des ex aequo : pas en équipes (docs/adr/0049)
       if (p.qualification.ties === 'barrage') brick(key, 'barrage des ex aequo refusé');
       if (p.qualification.mode === 'pool_heads') brick(key, 'têtes de poule refusées');

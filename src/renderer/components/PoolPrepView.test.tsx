@@ -952,3 +952,143 @@ describe('PoolPrepView — poule dédoublée (docs/adr/0074 §1)', () => {
     expect(launched.strip).toBe(1);
   });
 });
+
+describe('PoolPrepView — poules de niveau par rang (docs/adr/0081)', () => {
+  const twelve = Array.from({ length: 12 }, (_, i) => fencer(i + 1));
+  type Draft = {
+    pools: Pool[];
+    criteria: Array<{ key: string; enabled: boolean }>;
+  };
+  const renderByRank = (draft?: Parameters<typeof PoolPrepView>[0]['draft']) => {
+    const onDraft = vi.fn();
+    const utils = render(
+      <TranslationProvider>
+        <PoolPrepView
+          fencers={twelve}
+          initialPools={[]}
+          maxScore={5}
+          distribution="byRank"
+          onPoolsConfirm={vi.fn()}
+          onDraftChange={onDraft}
+          draft={draft}
+        />
+      </TranslationProvider>
+    );
+    const last = () => onDraft.mock.calls[onDraft.mock.calls.length - 1][0] as Draft;
+    return { ...utils, last };
+  };
+
+  it('poules tirées en blocs de rangs consécutifs, meilleurs en poule 1', async () => {
+    const { last } = renderByRank();
+    await waitFor(() => expect(last().pools.length).toBeGreaterThan(1));
+    const pools = [...last().pools].sort((a, b) => a.number - b.number);
+    const ranks = pools.map(p => p.fencers.map(f => f.ranking!).sort((a, b) => a - b));
+    let next = 1;
+    for (const block of ranks) {
+      expect(block).toEqual(Array.from({ length: block.length }, (_, i) => next + i));
+      next += block.length;
+    }
+    expect(next).toBe(13);
+  });
+
+  it('club, région, nation inactifs et non modifiables, avec la raison', async () => {
+    const { last } = renderByRank();
+    await waitFor(() => expect(last().pools.length).toBeGreaterThan(1));
+    expect(
+      last()
+        .criteria.filter(c => c.enabled)
+        .map(c => c.key)
+    ).toEqual(['byRanking']);
+    const club = screen.getByRole('button', { name: /Club/ });
+    expect(club).toBeDisabled();
+    expect(club).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(club);
+    expect(last().criteria.find(c => c.key === 'byClub')!.enabled).toBe(false);
+    expect(screen.getByText(/Répartition par rang \(poules de niveau\)/)).toBeInTheDocument();
+  });
+
+  it('brouillon avec le club actif : rendu inactif', () => {
+    const pools = [pool(twelve.slice(0, 6)), { ...pool(twelve.slice(6)), id: 'p2', number: 2 }];
+    const { last } = renderByRank({
+      pools,
+      poolCount: 2,
+      criteria: [
+        { key: 'byRanking', enabled: true },
+        { key: 'byClub', enabled: true },
+        { key: 'byRegion', enabled: true },
+        { key: 'byNation', enabled: false },
+      ],
+    } as never);
+    expect(
+      last()
+        .criteria.filter(c => c.enabled)
+        .map(c => c.key)
+    ).toEqual(['byRanking']);
+  });
+});
+
+describe('PoolPrepView — poules de niveau par rang : déplacement à la main (docs/adr/0081)', () => {
+  it('le DT déplace toujours un tireur d’une poule à l’autre', () => {
+    const p1 = [1, 2, 3].map(fencer);
+    const p2 = [4, 5, 6].map(fencer);
+    const onDraft = vi.fn();
+    render(
+      <TranslationProvider>
+        <PoolPrepView
+          fencers={[...p1, ...p2]}
+          initialPools={[pool(p1), { ...pool(p2), id: 'p2', number: 2 }]}
+          maxScore={5}
+          distribution="byRank"
+          onPoolsConfirm={vi.fn()}
+          onDraftChange={onDraft}
+        />
+      </TranslationProvider>
+    );
+    const cards = document.querySelectorAll('.pool-prep-card');
+    fireEvent.dragStart(cards[0].querySelectorAll('.pool-prep-fencer-row')[0]);
+    fireEvent.drop(cards[1]);
+    const last = onDraft.mock.calls[onDraft.mock.calls.length - 1][0] as { pools: Pool[] };
+    const second = last.pools.find(p => p.number === 2)!;
+    expect(second.fencers.map(f => f.id)).toContain('f1');
+    expect(last.pools.find(p => p.number === 1)!.fencers.map(f => f.id)).not.toContain('f1');
+  });
+});
+
+describe('PoolPrepView — poules de niveau par rang : lancement (docs/adr/0081, ADR-0066 §1)', () => {
+  it('préparation envoyée au lancement : classement seul actif, même avec le club actif au brouillon', () => {
+    const p1 = [1, 2, 3].map(fencer);
+    const p2 = [4, 5, 6].map(fencer);
+    const onPoolsConfirm = vi.fn();
+    const onLaunch = vi.fn();
+    render(
+      <TranslationProvider>
+        <PoolPrepView
+          fencers={[...p1, ...p2]}
+          initialPools={[]}
+          maxScore={5}
+          distribution="byRank"
+          draft={{
+            pools: [pool(p1), { ...pool(p2), id: 'p2', number: 2 }],
+            poolCount: 2,
+            criteria: [
+              { key: 'byClub', enabled: true },
+              { key: 'byRanking', enabled: true },
+              { key: 'byRegion', enabled: true },
+              { key: 'byNation', enabled: true },
+            ],
+          }}
+          onPoolsConfirm={onPoolsConfirm}
+          onLaunchActionChange={onLaunch}
+        />
+      </TranslationProvider>
+    );
+    onLaunch.mock.lastCall?.[0].action();
+    const preparation = onPoolsConfirm.mock.lastCall?.[1] as {
+      separation: Array<{ key: string; enabled: boolean }>;
+    };
+    expect(preparation.separation.filter(c => c.enabled).map(c => c.key)).toEqual(['byRanking']);
+    expect(preparation.separation.map(c => c.key).sort()).toEqual(
+      ['byClub', 'byNation', 'byRanking', 'byRegion'].sort()
+    );
+  });
+});

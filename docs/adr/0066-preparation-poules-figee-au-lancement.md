@@ -3,7 +3,7 @@
 - **Statut** : Acceptée (2026-12-11, validée par le mainteneur, PR #2680) ; amendée le 2026-12-12
   (§2 : pistes d'une poule dédoublée, même nombre, [ADR-0074](0074-poule-dedoublee.md) §4,
   validé par le mainteneur avant le code de #2714) ; amendée le 2026-12-12 (§2 : arbitres d'une
-  poule dédoublée, un par piste, ADR-0074 §5, validé par le mainteneur)
+  poule dédoublée, un par piste, ADR-0074 §5, validé par le mainteneur) ; amendée le 2026-12-15 (§1 : avec la répartition par rang, séparation enregistrée au classement seul, [ADR-0081](0081-poules-de-niveau-par-rang.md) ; validé par le mainteneur)
 - **Date** : 2026-12-11
 - **Tickets** : #2679
 
@@ -35,7 +35,9 @@
   - Avec `composition` : l'écran envoie les réglages qui l'ont produite. Le moteur les enregistre
     tels quels, sans retirer.
   - Sans `composition` : le moteur enregistre les réglages de son propre tirage (`poolCount`
-    retenu, tailles, `separation` reçue ou par défaut).
+    retenu, tailles, `separation` reçue ou par défaut ; avec la répartition par rang du tour,
+    classement seul actif, les autres critères inactifs, [ADR-0081](0081-poules-de-niveau-par-rang.md)).
+    _(Amendé le 2026-12-15 : remplace « `separation` reçue ou par défaut) », ADR-0081.)_
 - `PoolsGenerated` gagne `preparation`, **champ facultatif rétrocompatible** en `schemaVersion` 1
   ([ADR-0007](0007-format-evenement.md)). **Absence** : réglages inconnus (poules lancées avant
   cette ADR). Le rejeu d'un ancien événement ne change rien d'autre.

@@ -54,6 +54,7 @@ import {
   type FormulaRemark,
 } from './formulaRemarks';
 import { directEntryIssues, entryShapeIssue } from './directEntriesIssues';
+import { POOL_DISTRIBUTIONS, poolDistributionIssues } from './poolDistributionIssues';
 import {
   branchEndIssues,
   fightPhaseIssues,
@@ -622,7 +623,6 @@ function withEntryIds(f: FormulaV2): FormulaV2 {
 const isRule = (v: unknown): v is AdvancementRule =>
   typeof v === 'object' && v !== null && typeof (v as { mode?: unknown }).mode === 'string';
 
-const POOL_DISTRIBUTIONS: readonly PoolDistribution[] = ['serpentine', 'byLevel'];
 /** Classement de clôture d'un tour (#2735, ADR-0036) ; « round » : défaut, clé absente */
 const POOL_RANKINGS: readonly PoolRoundRanking[] = ['round', 'cumulative'];
 
@@ -1076,6 +1076,8 @@ export interface FormulaScope {
   teamFormat?: TeamFormat;
   /** Épreuve par équipes : équipes inscrites (S3, S4 sur l'effectif d'équipes, ADR-0044) */
   teamCount?: number;
+  /** Épreuve fille d'une scission (`splitFromCompetitionId`) : ordre d'entrée hérité de la mère */
+  fromSplit?: boolean;
 }
 
 /**
@@ -1108,10 +1110,10 @@ function formulaIssues(
     f.general.rankingFilters && !inBranch ? rankingFilterKeysIssue(f.general.rankingFilters) : null;
   if (filters)
     out.push(remark('invalid_ranking_filters', null, `filtres du classement : ${filters}`));
+  // Répartition : inconnue, ou par rang au premier tour hors scission (docs/adr/0043, 0081)
+  out.push(...poolDistributionIssues(f.phases, inBranch || !!scope.fromSplit));
   const pools = f.phases.filter(isPool);
   pools.forEach((p, r) => {
-    if (p.distribution !== undefined && !POOL_DISTRIBUTIONS.includes(p.distribution))
-      out.push(remark('invalid_distribution', `pool-${r}`, `tour ${r + 1} : répartition inconnue`));
     // Poule dédoublée (docs/adr/0074 §1) : 1 à 4 pistes, 2 tireurs par piste, pas en vagues
     const strips = stripsPerPoolIssue(p);
     if (strips)

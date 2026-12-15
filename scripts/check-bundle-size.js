@@ -50,7 +50,10 @@ const BUDGETS = {
   // Relevé de 10.45 à 10.55 MiB (15 déc. 2026, accord du mainteneur) : plan publié de la
   // journée #2702, ADR-0079 (blocs déplacés, publication, retard, 10 langues ; ≈ 10.49 MiB, dev à
   // 10.41 MiB).
-  total: 10.55 * MiB,
+  // Relevé de 10.55 à 10.65 MiB (15 déc. 2026, accord du mainteneur) : poules de niveau au
+  // 2ᵉ tour #2798, ADR-0081 (option de l'éditeur, préparation, 10 langues ; total ≈ 10.55 MiB,
+  // au-dessus du budget de quelques Ko).
+  total: 10.65 * MiB,
 };
 
 function walkJsFiles(dir) {

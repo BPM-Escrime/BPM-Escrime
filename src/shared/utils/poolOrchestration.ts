@@ -76,6 +76,8 @@ export function buildPools(fencers: Fencer[], options: BuildPoolsOptions): Pool[
     poolCount,
     poolMaxScore: options.poolMaxScore,
     separation: separationOfDistribution(options.distribution, options.separation),
+    // Poules de niveau par rang (docs/adr/0081)
+    distribution: options.distribution,
     boutOrder: options.boutOrder,
     round,
     newId: options.newId,

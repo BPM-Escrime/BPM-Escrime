@@ -269,13 +269,15 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
     label: string;
     enabled: boolean;
   }
+  // Poules de niveau par rang (docs/adr/0081) : club, région et nation inactifs, non modifiables
+  const byRank = distribution === 'byRank';
   const [separationCriteria, setSeparationCriteria] = useState<SeparationCriterion[]>(() => {
     const defaults: SeparationCriterion[] = [
       // Classement : rang 1 par défaut (serpentin puis échanges entre rangs voisins, o.68.2),
       // toujours actif, déplaçable ; l'ordre des critères fixe leur priorité
       { key: 'byRanking' as const, label: 'Classement', enabled: true },
-      { key: 'byClub' as const, label: 'Club', enabled: !customDistribution },
-      { key: 'byRegion' as const, label: 'Région', enabled: !customDistribution },
+      { key: 'byClub' as const, label: 'Club', enabled: !customDistribution && !byRank },
+      { key: 'byRegion' as const, label: 'Région', enabled: !customDistribution && !byRank },
       { key: 'byNation' as const, label: 'Nation', enabled: false },
       ...(levelRankOf
         ? [{ key: 'byLevel' as const, label: 'Niveau', enabled: distribution === 'byLevel' }]
@@ -285,7 +287,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
     // Ordre et activation repris du brouillon (#1649)
     const restored = initialDraft.criteria.flatMap(d => {
       const c = defaults.find(x => x.key === d.key);
-      return c ? [{ ...c, enabled: c.key === 'byRanking' || d.enabled }] : [];
+      return c ? [{ ...c, enabled: c.key === 'byRanking' || (d.enabled && !byRank) }] : [];
     });
     return [...restored, ...defaults.filter(c => !restored.some(r => r.key === c.key))];
   });
@@ -403,6 +405,8 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
       poolCount: count,
       poolMaxScore: maxScore,
       separation: criteria,
+      // Poules de niveau par rang (docs/adr/0081)
+      distribution,
       levelRankOf,
       customDistribution,
       customMatchOrder,
@@ -987,14 +991,16 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
             <div>
               <label className="is-4a41e7">
                 {t('pools.prep_separation')}{' '}
-                {!locked && <span className="is-a1a583">{t('pools.prep_drag_priority')}</span>}
+                {!locked && !byRank && (
+                  <span className="is-a1a583">{t('pools.prep_drag_priority')}</span>
+                )}
               </label>
               <div className="is-d105ea">
                 {separationCriteria.map((criterion, idx) => (
                   <button
                     key={criterion.key}
-                    draggable={!locked}
-                    disabled={locked}
+                    draggable={!locked && !byRank}
+                    disabled={locked || byRank}
                     onDragStart={() => setDragCriterionIdx(idx)}
                     onDragOver={e => {
                       e.preventDefault();
@@ -1021,11 +1027,13 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
                     className={`pool-prep-pill-toggle${criterion.enabled ? ' active' : ''} is-4b8e01`}
                     aria-pressed={criterion.enabled}
                     title={t(
-                      criterion.key === 'byRanking'
-                        ? 'pools.prep_sep_title_ranking'
-                        : criterion.enabled
-                          ? 'pools.prep_sep_title_on'
-                          : 'pools.prep_sep_title_off',
+                      byRank
+                        ? 'pools.prep_sep_by_rank'
+                        : criterion.key === 'byRanking'
+                          ? 'pools.prep_sep_title_ranking'
+                          : criterion.enabled
+                            ? 'pools.prep_sep_title_on'
+                            : 'pools.prep_sep_title_off',
                       { n: String(idx + 1) }
                     )}
                   >
@@ -1043,6 +1051,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
                   </button>
                 ))}
               </div>
+              {byRank && <small className="u-hint">{t('pools.prep_sep_by_rank')}</small>}
             </div>
           )}
 
