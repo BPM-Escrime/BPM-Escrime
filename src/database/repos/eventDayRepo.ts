@@ -482,7 +482,7 @@ export class EventDayRepo {
       [dayId]
     ))
       seriesStrip.set(`${row.pool_id}:${row.referee_id}`, row.strip);
-    // Arbitres de la poule, tous rôles (docs/adr/0083 : un arbitre posé occupe le créneau)
+    // Arbitres de la poule, tous rôles (docs/adr/0084 : un arbitre posé occupe le créneau)
     const poolReferees = (poolId: string) =>
       this.sql
         .queryAll<{ referee_id: string }>(
@@ -506,7 +506,7 @@ export class EventDayRepo {
         });
       }
     }
-    // Principal (matches.referee_id), puis assistants et vidéo (docs/adr/0083)
+    // Principal (matches.referee_id), puis assistants et vidéo (docs/adr/0084)
     const inProgress = `FROM matches m
        JOIN fencers f ON f.id = m.fencer_a_id
        JOIN competitions c ON c.id = f.competition_id`;

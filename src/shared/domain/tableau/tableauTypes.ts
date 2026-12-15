@@ -20,7 +20,7 @@ export interface TableauMatch {
   referee?: { id: string; firstName: string; lastName: string } | null;
   /** Arbitres multiples (mode expert, #908) : referees[0] = arbitre principal = referee */
   referees?: Array<{ id: string; firstName: string; lastName: string }>;
-  /** Arbitres avec leur rôle (docs/adr/0083), en lecture ; jamais rangés dans l'état de session */
+  /** Arbitres avec leur rôle (docs/adr/0084), en lecture ; jamais rangés dans l'état de session */
   refereeRoles?: RefereeRoleEntry[];
   /** Match perdu sur abandon / forfait / exclusion (#1012) : tireur concerné */
   specialStatus?: TableauSpecialStatus | null;

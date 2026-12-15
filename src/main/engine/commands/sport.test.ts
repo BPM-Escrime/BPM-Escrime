@@ -933,7 +933,7 @@ d('assignMatches (docs/adr/0017, arbitres et pistes)', () => {
     });
     const after = (db.getSessionState(comp.id) as any).pools[0];
     expect(after.strip).toBe(7);
-    // État de session : le principal ; table : principal et assistant (docs/adr/0083)
+    // État de session : le principal ; table : principal et assistant (docs/adr/0084)
     expect(after.referees.map((r: any) => r.id)).toEqual([ref1.id]);
     expect(db.refereeAssignments.listForTarget('pool', pool.id)).toEqual([
       { refereeId: ref1.id, role: 'P', strip: 0, position: 0 },

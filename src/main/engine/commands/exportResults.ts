@@ -225,7 +225,7 @@ export function resultsXml(
       arena: m.arena ?? null,
       referee: m.referee ? { id: m.referee.id } : null,
       referees: m.referees?.map(r => ({ id: r.id })),
-      // Rôles enregistrés (docs/adr/0083 §8)
+      // Rôles enregistrés (docs/adr/0084 §8)
       ...(m.refereeRoles ? { refereeRoles: m.refereeRoles } : {}),
       ...(maxScore > 0 ? { maxScore } : {}),
       ...(row?.startTime ? { startTime: row.startTime } : {}),
@@ -346,7 +346,7 @@ async function competitionBookPdf(
   const render = options.renderPdf;
   if (!render) throw new CommandError('pdf_unavailable', 'Rendu PDF indisponible');
   const session = readSession(ctx, competition.id);
-  // Poules lues avec leurs arbitres (table, docs/adr/0083)
+  // Poules lues avec leurs arbitres (table, docs/adr/0084)
   const history = data.poolHistory.filter(r => Array.isArray(r) && r.length > 0);
   const closedIds = new Set(history.flat().map(p => p.id));
   // Tour courant : ses poules, sauf celles déjà rangées dans l'historique (dernier tour clos)

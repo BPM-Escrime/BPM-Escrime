@@ -198,7 +198,7 @@ export function assignPoolReferees(
 
   const assignments: Array<{ poolNumber: number; referee: string; refereeId: string }> = [];
   const warnings: string[] = [];
-  // Arbitres écrits par poule : principaux trouvés, assistants gardés (docs/adr/0083)
+  // Arbitres écrits par poule : principaux trouvés, assistants gardés (docs/adr/0084)
   const book = options.dryRun ? null : readRoleBook(ctx, competitionId);
   const written = new Map<
     string,
@@ -287,7 +287,7 @@ function refereeOrNull(ctx: CommandContext, competitionId: string, refereeId: st
 const refereeName = (ref: Referee | null) =>
   ref ? `${ref.firstName} ${ref.lastName}`.trim() : null;
 
-/** Principal d'un match de tableau dans l'état de session : lui seul (docs/adr/0083 §2) */
+/** Principal d'un match de tableau dans l'état de session : lui seul (docs/adr/0084 §2) */
 const withReferee = <M extends { referees?: RefereeBrief[] }>(
   m: M,
   brief: RefereeBrief | null
@@ -316,7 +316,7 @@ type RefereeBrief = { id: string; firstName: string; lastName: string };
  * Arbitre d'un match choisi à la main (docs/adr/0014 : `assignReferee` sur `matchId`) :
  * match de poule, du tableau principal ou de la consolante (docs/adr/0078), ce match
  * seulement. Tablette (« changer d'arbitre ») et écran passent par ici (#2151). Neutralité
- * signalée sans bloquer. Rôle (docs/adr/0083 §5) : P remplace le principal, A ou V ajoute
+ * signalée sans bloquer. Rôle (docs/adr/0084 §5) : P remplace le principal, A ou V ajoute
  * l'arbitre dans ce rôle ou l'y déplace ; match de poule : ni V, ni rôle autre que P en poule
  * dédoublée ; un match de poule sans arbitre propre reprend ceux de sa poule.
  */
@@ -347,7 +347,7 @@ function assignMatchReferee(
       `Match introuvable : ${input.matchId} (list_matches)`
     );
   }
-  // Arbitres du match (table, docs/adr/0083) après ce choix, contrôlés par le domaine
+  // Arbitres du match (table, docs/adr/0084) après ce choix, contrôlés par le domaine
   const book = readRoleBook(ctx, competitionId);
   const label = `Match ${match.id}`;
   const poolMatch = pool ? (match as Pool['matches'][number]) : undefined;
@@ -445,7 +445,7 @@ function assignMatchReferee(
 
 /**
  * Arbitre choisi à la main (docs/adr/0014) : pour un match (`matchId`, voir
- * assignMatchReferee) ou pour une poule (`poolNumber`). Rôle (docs/adr/0083 §5) : P (défaut)
+ * assignMatchReferee) ou pour une poule (`poolNumber`). Rôle (docs/adr/0084 §5) : P (défaut)
  * remplace le principal, qui passe sur les matchs de la poule ; A ajoute un assistant ou y
  * déplace l'arbitre ; une poule n'a jamais de V ; poule dédoublée : `strip` désigne la piste,
  * principal seulement. La neutralité est contrôlée et signalée sans bloquer : le DT tranche.
@@ -527,7 +527,7 @@ export function assignPoolReferee(
     warnings,
   };
   if (input.dryRun) return out;
-  // État de session : les principaux, alignés sur les pistes (docs/adr/0074 §5, 0083 §2)
+  // État de session : les principaux, alignés sur les pistes (docs/adr/0074 §5, 0084 §2)
   const index = new Map(ctx.db.getRefereesByCompetition(competitionId).map(r => [r.id, r]));
   const { pool: updated, changes } = withPoolReferees(pool, principalReferees(roles, index));
   const nextPools = pools.map(p => (p.id === pool.id ? updated : p));

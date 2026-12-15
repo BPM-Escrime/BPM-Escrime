@@ -6,7 +6,7 @@ import { parseFencerRow, type SqlRow } from './rowMappers';
 import { principalIds } from '../../shared/domain/referees/refereeRoles';
 import { logger, LogCategory } from '../../shared/services/logger';
 
-/** Poules : composition, instantanés (#1242) ; arbitres : refereeAssignmentRepo (docs/adr/0083) */
+/** Poules : composition, instantanés (#1242) ; arbitres : refereeAssignmentRepo (docs/adr/0084) */
 export class PoolRepo {
   constructor(
     private readonly sql: SqlExecutor,
@@ -197,7 +197,7 @@ export class PoolRepo {
         const poolId = row.id as string;
         const fencers = this.getPoolFencers(poolId);
         const matches = this.dm.getMatchesByPool(poolId);
-        // Arbitres de la poule (docs/adr/0083) : principaux par piste, puis assistants
+        // Arbitres de la poule (docs/adr/0084) : principaux par piste, puis assistants
         const roles = this.dm.refereeAssignments.listForTarget('pool', poolId);
         const referees: Referee[] = [
           ...principalIds(roles),

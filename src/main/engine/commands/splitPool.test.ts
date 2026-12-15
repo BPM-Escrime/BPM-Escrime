@@ -274,7 +274,7 @@ d('assignMatches : autres pistes, même nombre (docs/adr/0074 §4)', () => {
       })
     ).rejects.toMatchObject({ code: 'invalid_input' });
     // Le même arbitre sur deux pistes : refusé, comme par la composition et assignReferee
-    // (un seul rôle par rencontre, docs/adr/0083 §6)
+    // (un seul rôle par rencontre, docs/adr/0084 §6)
     await expect(
       call('assignMatches', {
         competitionId: comp.id,

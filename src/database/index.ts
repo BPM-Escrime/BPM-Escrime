@@ -91,7 +91,7 @@ export class DatabaseManager {
   public readonly eventLog = new EventLogRepo(this.sql);
   /** Plan des pistes par épreuve (docs/adr/0015) */
   public readonly stripPlans = new StripPlanRepo(this.sql);
-  /** Arbitres d'une rencontre avec leur rôle (docs/adr/0083), source unique */
+  /** Arbitres d'une rencontre avec leur rôle (docs/adr/0084), source unique */
   public readonly refereeAssignments = new RefereeAssignmentRepo(this.sql);
 
   constructor(dbPath?: string) {

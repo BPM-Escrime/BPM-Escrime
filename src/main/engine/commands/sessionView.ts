@@ -107,7 +107,7 @@ export function getPoolRanking(
 ): { phase: string | null; pools: PoolSummary[]; overallRanking: RankingRow[] } {
   getCompetitionOrThrow(ctx, competitionId);
   const session = readSession(ctx, competitionId);
-  // Arbitres de la table (docs/adr/0083) : principaux, puis assistants
+  // Arbitres de la table (docs/adr/0084) : principaux, puis assistants
   const pools = poolsWithRoles(
     readRoleBook(ctx, competitionId),
     refereeIndex(ctx, competitionId),

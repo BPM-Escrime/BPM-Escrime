@@ -124,7 +124,7 @@ export function withPoolReferees(pool: Pool, referees: Referee[]) {
 }
 
 /**
- * Écriture en base des arbitres d'une poule (table referee_assignments, docs/adr/0083) et de ses
+ * Écriture en base des arbitres d'une poule (table referee_assignments, docs/adr/0084) et de ses
  * matchs, dans la transaction appelante : les matchs dont le principal a suivi celui de la poule
  * (`changes`) n'ont plus d'arbitre propre, ils reprennent ceux de leur poule.
  */
@@ -146,7 +146,7 @@ export const principalReferees = (
 ): Referee[] => principalIds(roles).flatMap(id => referees.get(id) ?? []);
 
 /**
- * Arbitres prévus par la composition (docs/adr/0053, 0083) : arbitres de l'épreuve, au plus
+ * Arbitres prévus par la composition (docs/adr/0053, 0084) : arbitres de l'épreuve, au plus
  * maxRefereesPerPool par poule (poule dédoublée : un principal par piste) ; `refereeIds` :
  * principal d'abord, suivants assistants ; `referees` : avec leur rôle. Un arbitre non neutre
  * ou occupé sur une autre épreuve de la journée est accepté et signalé.

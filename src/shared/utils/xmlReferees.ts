@@ -1,5 +1,5 @@
 /**
- * BPM - Escrime - Arbitres d'une rencontre au XML des résultats (docs/adr/0076, 0083 §8) : le
+ * BPM - Escrime - Arbitres d'une rencontre au XML des résultats (docs/adr/0076, 0084 §8) : le
  * rôle écrit est le rôle enregistré (P, A, V), dans l'ordre P, A…, V. Un match de poule lu par le
  * moteur porte déjà ceux de sa poule quand il n'a pas d'arbitre propre (poule dédoublée : le P de
  * sa piste) ; une poule dédoublée liste ses N principaux. Sans rôles (données d'avant la

@@ -41,7 +41,7 @@ export function resultsData(ctx: CommandContext, competitionId: string) {
     s => s.finalResults as unknown as Array<{ rank: number; fencer: Fencer; eliminatedAt: string }>
   );
   const live = new Map(fencers.map(f => [f.id, f]));
-  // Arbitres avec leur rôle enregistré (docs/adr/0083 §8) : XML, publication
+  // Arbitres avec leur rôle enregistré (docs/adr/0084 §8) : XML, publication
   const book = readRoleBook(ctx, competitionId);
   const refs = refereeIndex(ctx, competitionId);
   const tableau = (ms: (typeof slots)[number]['matches']) =>

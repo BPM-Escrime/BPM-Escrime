@@ -1,5 +1,5 @@
 /**
- * BPM - Escrime - Arbitres d'une rencontre avec leur rôle (docs/adr/0083 §2, migration 61),
+ * BPM - Escrime - Arbitres d'une rencontre avec leur rôle (docs/adr/0084 §2, migration 61),
  * table referee_assignments : source unique des arbitres d'une poule ou d'un match.
  * `pools.referee_id` et `matches.referee_id` restent le principal, écrits ici dans la même
  * transaction pour les requêtes existantes (statistiques, matchs d'un arbitre) ;
@@ -138,7 +138,7 @@ export class RefereeAssignmentRepo {
          WHERE competition_id = ? AND target_kind = 'match' AND ${match('target_id')}`,
         [competitionId, ...params]
       );
-      // Principal recopié (docs/adr/0083 §2) : effacé avec la table, jamais d'ancien arbitre
+      // Principal recopié (docs/adr/0084 §2) : effacé avec la table, jamais d'ancien arbitre
       this.sql.run(
         `UPDATE matches SET referee_id = NULL, updated_at = ?
          WHERE referee_id IS NOT NULL AND ${match('id')}`,

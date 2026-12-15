@@ -372,7 +372,7 @@ describe('exportResultsXMLFFE', () => {
         arena: 2,
         referee: { id: 'r2' },
         referees: [{ id: 'r2' }, { id: 'r1' }],
-        // Rôles enregistrés (docs/adr/0083 §8), jamais déduits de la position
+        // Rôles enregistrés (docs/adr/0084 §8), jamais déduits de la position
         refereeRoles: [
           { referee: { id: 'r1' }, role: 'A' as const },
           { referee: { id: 'r2' }, role: 'P' as const },

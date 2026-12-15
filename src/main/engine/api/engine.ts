@@ -233,7 +233,7 @@ export const handlers: { [N in OperationName]: Handler<N> } = {
   },
   listRefereeMatches: (ctx, { competitionId }) => {
     getCompetitionOrThrow(ctx, competitionId);
-    // Arbitres et rôles de chaque match (docs/adr/0083 §5)
+    // Arbitres et rôles de chaque match (docs/adr/0084 §5)
     return refereeMatchesWithRoles(
       ctx,
       competitionId,
@@ -296,7 +296,7 @@ export const handlers: { [N in OperationName]: Handler<N> } = {
     const comp = getCompetitionOrThrow(ctx, competitionId);
     const session = readSession(ctx, competitionId);
     const raw = competitionState(session, comp, teamsState(ctx, comp));
-    // Arbitres avec leur rôle, lus dans la table (docs/adr/0083 §5)
+    // Arbitres avec leur rôle, lus dans la table (docs/adr/0084 §5)
     const state = raw && !comp.isTeamEvent ? stateWithRoles(ctx, competitionId, raw) : raw;
     return {
       revision: ctx.db.eventLog.getRevision(competitionId),

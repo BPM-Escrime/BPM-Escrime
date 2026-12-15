@@ -320,7 +320,7 @@ export interface Referee extends BaseEntity {
 }
 
 /**
- * Rôle d'un arbitre sur une rencontre (docs/adr/0083), codes du schéma FIE : principal,
+ * Rôle d'un arbitre sur une rencontre (docs/adr/0084), codes du schéma FIE : principal,
  * assistant (deuxième arbitre), vidéo
  */
 export type RefereeRole = 'P' | 'A' | 'V';
@@ -335,7 +335,7 @@ export interface RefereeAssignment {
   position: number;
 }
 
-/** Arbitre d'une rencontre avec son rôle, en lecture (docs/adr/0083 §5) */
+/** Arbitre d'une rencontre avec son rôle, en lecture (docs/adr/0084 §5) */
 export interface RefereeRoleEntry {
   referee: { id: string; firstName: string; lastName: string };
   role: RefereeRole;
@@ -371,7 +371,7 @@ export interface Match extends BaseEntity {
   status: MatchStatus;
   referee?: Referee; // Arbitre assigné (principal)
   /**
-   * Arbitres avec leur rôle (docs/adr/0083), en lecture : affectation propre au match, sinon
+   * Arbitres avec leur rôle (docs/adr/0084), en lecture : affectation propre au match, sinon
    * ceux de sa poule (poule dédoublée : le principal de sa piste)
    */
   refereeRoles?: RefereeRoleEntry[];
@@ -404,7 +404,7 @@ export interface Pool extends BaseEntity {
   fencers: Fencer[]; // Tireurs dans la poule
   matches: Match[]; // Matchs de la poule
   referees: Referee[]; // Arbitres assignés, principal(aux) en tête
-  /** Arbitres avec leur rôle (docs/adr/0083), en lecture ; `referees` reste pour la compatibilité */
+  /** Arbitres avec leur rôle (docs/adr/0084), en lecture ; `referees` reste pour la compatibilité */
   refereeRoles?: RefereeRoleEntry[];
   strip?: number; // Piste assignée (poule dédoublée : la première de `strips`)
   /** Poule dédoublée (docs/adr/0074) : pistes de la poule dans l'ordre des séries (2 au moins) */

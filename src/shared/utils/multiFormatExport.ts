@@ -293,7 +293,7 @@ export interface TableauMatchForXML {
   /** Arbitre principal + arbitres multiples (#1328 : publiés sur GREG) */
   referee?: { id: string } | null;
   referees?: Array<{ id: string }>;
-  /** Arbitres avec leur rôle enregistré (docs/adr/0083 §8) ; absent : le principal seul */
+  /** Arbitres avec leur rôle enregistré (docs/adr/0084 §8) ; absent : le principal seul */
   refereeRoles?: Array<{ referee: { id: string }; role: RefereeRole; strip?: number }>;
   /** Score cible du tour (#1957) : 10, 15… ; 15 si absent */
   maxScore?: number;
@@ -691,7 +691,7 @@ export function exportResultsXMLFFE(
   // Arbitres (#1328) : liste courante prioritaire sur l'instantané de la compétition
   const allReferees = new Map<string, Referee>();
   for (const a of [...(competition.referees ?? []), ...(referees ?? [])]) allReferees.set(a.id, a);
-  // Rôle FIE 3.3 enregistré : P principal, A assistant, V vidéo (docs/adr/0083 §8)
+  // Rôle FIE 3.3 enregistré : P principal, A assistant, V vidéo (docs/adr/0084 §8)
   const refereeRefs = (list: XmlRefereeRole[]): string[] =>
     refereeElements(list, id => allReferees.get(id)?.ref);
   // Latéralité FIE : G = gaucher, D = droitier

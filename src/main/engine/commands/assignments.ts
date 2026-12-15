@@ -4,7 +4,7 @@
  * plus par l'écran. Pas d'événement : l'affectation des arbitres a aussi d'autres chemins
  * (tablettes, moteur ADR-0014) ; elle sera journalisée quand ils passeront tous par ici
  * (ADR-0005). Même règle que l'écran pour l'arbitre principal d'une poule
- * (propagatePoolReferee). Arbitres avec leur rôle (docs/adr/0083) : table referee_assignments,
+ * (propagatePoolReferee). Arbitres avec leur rôle (docs/adr/0084) : table referee_assignments,
  * l'état de session ne garde que les principaux.
  * Licensed under GPL-3.0
  */
@@ -37,7 +37,7 @@ import { readSession } from './sessionView';
 import { emitSession, sessionPools, writeSession } from './sport';
 import { cloneSlot, slotPatch, tableauSlots, type TableauSlot } from './groupTableaux';
 
-/** Arbitre d'une rencontre avec son rôle (docs/adr/0083 §5) */
+/** Arbitre d'une rencontre avec son rôle (docs/adr/0084 §5) */
 export interface RefereeRoleInput {
   refereeId: string;
   role: RefereeRole;
@@ -53,7 +53,7 @@ export interface PoolAssignment {
   strips?: number[];
   /**
    * Arbitres de la poule, principal en tête, suivants assistants ([] : aucun) ; poule dédoublée :
-   * un par piste. Compatibilité : `referees` porte le rôle (docs/adr/0083 §5)
+   * un par piste. Compatibilité : `referees` porte le rôle (docs/adr/0084 §5)
    */
   refereeIds?: string[];
   /** Arbitres de la poule avec leur rôle : liste complète, qui remplace la précédente */
@@ -66,7 +66,7 @@ export interface MatchAssignment {
   strip?: number | null;
   /**
    * Arbitre principal ; les autres restent. null : aucun principal (match de poule : il reprend
-   * les arbitres de sa poule). Compatibilité : `referees` porte le rôle (docs/adr/0083 §5)
+   * les arbitres de sa poule). Compatibilité : `referees` porte le rôle (docs/adr/0084 §5)
    */
   refereeId?: string | null;
   /** Arbitres du match avec leur rôle : liste complète, qui remplace la précédente */
@@ -105,7 +105,7 @@ export function assignMatches(ctx: CommandContext, input: AssignMatchesInput) {
     if (!r) throw new CommandError('referee_not_found', `Arbitre introuvable : ${id}`);
     return r;
   };
-  // Arbitres de la table (docs/adr/0083) ; les écritures de cet appel les remplacent
+  // Arbitres de la table (docs/adr/0084) ; les écritures de cet appel les remplacent
   const book = readRoleBook(ctx, comp.id);
   const poolRoles = new Map<string, RefereeAssignment[]>();
   const matchRoles = new Map<string, { list: RefereeAssignment[]; principal?: string | null }>();
@@ -194,7 +194,7 @@ export function assignMatches(ctx: CommandContext, input: AssignMatchesInput) {
       );
       for (const r of roles) refereeOf(r.refereeId);
       const principal = principalOf(roles);
-      // État de session : le principal seul (docs/adr/0083 §2)
+      // État de session : le principal seul (docs/adr/0084 §2)
       const p = principal ? lite(refereeOf(principal)) : null;
       next = { ...next, referee: p, referees: p ? [p] : [] };
       matchRoles.set(target, { list: roles });
@@ -278,7 +278,7 @@ export function assignMatches(ctx: CommandContext, input: AssignMatchesInput) {
   ctx.db.transaction(() => {
     for (const p of pools) if (poolWrites.has(p.id)) ctx.db.updatePool(p);
     for (const w of stripWrites) ctx.db.updateMatch(w.dbId, { strip: w.strip ?? undefined });
-    // Arbitres (docs/adr/0083) : table, et principal dans pools / matches.referee_id
+    // Arbitres (docs/adr/0084) : table, et principal dans pools / matches.referee_id
     for (const [poolId, roles] of poolRoles) writePoolRoles(ctx, comp.id, poolId, roles);
     for (const [targetId, w] of matchRoles)
       writeMatchRoles(ctx, comp.id, targetId, w.list, w.principal);

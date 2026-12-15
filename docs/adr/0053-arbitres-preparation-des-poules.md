@@ -6,7 +6,7 @@
   ADR-0066, PR #2680, validé par le mainteneur) ; amendée le 2026-12-12 (poule dédoublée : un
   arbitre par piste, [ADR-0074](0074-poule-dedoublee.md) §5, validé par le mainteneur, #2714) ;
   amendée le 2026-12-15 (arbitres de la composition avec leur rôle, table `referee_assignments`,
-  [ADR-0083](0083-arbitres-multiples-roles.md), validé par le mainteneur le 2026-12-15)
+  [ADR-0084](0084-arbitres-multiples-roles.md), validé par le mainteneur le 2026-12-15)
 - **Date** : 2026-12-01
 - **Tickets** : #2487, #2471, #1958, #1714
 
@@ -30,7 +30,7 @@
 
 - **La composition porte l'arbitre.** Chaque poule de `composition` (`generatePools`) gagne
   `referees` (facultatif) : `[{ refereeId, role, strip? }]`, rôle `P` ou `A`
-  ([ADR-0083](0083-arbitres-multiples-roles.md) §1, §5), ou `refereeIds` en compatibilité
+  ([ADR-0084](0084-arbitres-multiples-roles.md) §1, §5), ou `refereeIds` en compatibilité
   (l'arbitre principal d'abord, puis les suivants en `A`), jamais les deux ; au plus
   `maxRefereesPerPool` (1 par défaut). Poule dédoublée : un principal par piste (`strip` = rang
   de la piste), dans l'ordre des pistes, au plus le nombre de pistes de la poule, chacun propagé
@@ -80,14 +80,14 @@
   « **Journal inchangé.** `PoolsGenerated` garde son format : les arbitres restent hors du
   journal, comme ceux d'`assignReferee`, jusqu'à `RefereeAssigned`. ».)_
 - **Table des rôles.** Les arbitres s'écrivent dans la table `referee_assignments` (migration
-  61, [ADR-0083](0083-arbitres-multiples-roles.md) §2, [ADR-0011](0011-migrations-schema-3-0.md)),
+  61, [ADR-0084](0084-arbitres-multiples-roles.md) §2, [ADR-0011](0011-migrations-schema-3-0.md)),
   le principal restant dans les colonnes `referee_id` des poules et des matchs, dans la même
   transaction. _(Amendé le 2026-12-15 : remplace « **Pas de migration.** Les arbitres s'écrivent
   dans les colonnes existantes des poules et des matchs (ADR-0011). ».)_
 
 ## Conséquences
 
-- Contrat : `generatePools.composition[].refereeIds` (et `referees`, ADR-0083), `generatePools` → `refereeConflicts`,
+- Contrat : `generatePools.composition[].refereeIds` (et `referees`, ADR-0084), `generatePools` → `refereeConflicts`,
   `assignReferees.composition` (aperçu seulement). _(Amendé le 2026-12-15 : remplace « Contrat :
   `generatePools.composition[].refereeIds`, `generatePools` → `refereeConflicts` ».)_ Outils MCP régénérés (`npm run docs:mcp`).
 - Tests à écrire : écriture des arbitres au lancement (poule et matchs), conflit signalé sans

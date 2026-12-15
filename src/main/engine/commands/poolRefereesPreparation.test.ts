@@ -286,7 +286,7 @@ d('generatePools : arbitres de la composition (docs/adr/0053)', () => {
       composition: composition(comp.id, { 1: [a.id, b.id] }),
       replace: true,
     });
-    // État de session : le principal seul ; rôles lus dans la table (docs/adr/0083)
+    // État de session : le principal seul ; rôles lus dans la table (docs/adr/0084)
     const p1 = sessionPools(comp.id)[0];
     expect(p1.referees?.map(x => x.id)).toEqual([a.id]);
     expect(p1.matches.every(m => m.referee?.id === a.id)).toBe(true);
@@ -300,7 +300,7 @@ d('generatePools : arbitres de la composition (docs/adr/0053)', () => {
     ]);
   });
 
-  it('composition « referees » avec rôle ; les deux formes refusées ; doublon : referee_already_assigned (docs/adr/0083 §5-6)', async () => {
+  it('composition « referees » avec rôle ; les deux formes refusées ; doublon : referee_already_assigned (docs/adr/0084 §5-6)', async () => {
     const comp = setup({ maxRefereesPerPool: 2 });
     const a = referee(comp.id, 'Jean UN', 'Y');
     const b = referee(comp.id, 'Paul DEUX', 'Z');

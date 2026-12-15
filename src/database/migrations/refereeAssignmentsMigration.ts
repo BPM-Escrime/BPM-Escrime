@@ -1,5 +1,5 @@
 /**
- * BPM - Escrime - Migration 61 : arbitres d'une rencontre avec leur rôle (docs/adr/0083 §2,
+ * BPM - Escrime - Migration 61 : arbitres d'une rencontre avec leur rôle (docs/adr/0084 §2,
  * #2428), table referee_assignments. SQL seul (le moteur de migration n'exécute que du SQL) ;
  * fichier à part : migrations.ts est plafonné (check:quality).
  *
@@ -228,7 +228,7 @@ export const REFEREE_ASSIGNMENTS_SQL: readonly string[] = [
   SELECT competition_id, 'match', target_id, referee_id, 'A', 0, position
   FROM ranked ORDER BY target_id, position`,
   // 5. Colonne recopiée des matchs de tableau repris : le P de la table, NULL sinon (jamais
-  // l'arbitre d'un tableau tiré auparavant, docs/adr/0083 §2)
+  // l'arbitre d'un tableau tiré auparavant, docs/adr/0084 §2)
   `${SESSION_TABLEAU}
   UPDATE matches SET referee_id = (SELECT a.referee_id FROM referee_assignments a
       WHERE a.target_kind = 'match' AND a.target_id = matches.id AND a.role = 'P' AND a.strip = 0)
@@ -238,7 +238,7 @@ export const REFEREE_ASSIGNMENTS_SQL: readonly string[] = [
 export const REFEREE_ASSIGNMENTS_MIGRATION: Migration = {
   version: 61,
   description:
-    'Arbitres d’une rencontre avec leur rôle (P, A, V) : table referee_assignments, reprise des poules, des matchs et de l’état de session (docs/adr/0083, #2428)',
+    'Arbitres d’une rencontre avec leur rôle (P, A, V) : table referee_assignments, reprise des poules, des matchs et de l’état de session (docs/adr/0084, #2428)',
   up(db) {
     for (const sql of REFEREE_ASSIGNMENTS_SQL) db.run(sql);
   },

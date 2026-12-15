@@ -1,5 +1,5 @@
 /**
- * BPM - Escrime - Rôles des arbitres d'une rencontre (docs/adr/0083 §1, §3) : principal (P),
+ * BPM - Escrime - Rôles des arbitres d'une rencontre (docs/adr/0084 §1, §3) : principal (P),
  * assistant (A), vidéo (V), codes du schéma FIE.
  * - au plus un P par piste, au plus un V, des A dans l'ordre ; un arbitre, un seul rôle ;
  * - une poule porte P et A, jamais V ; un match de tableau porte P, A et V ;
@@ -58,7 +58,7 @@ const allowedRoles = (target: RefereeTarget): readonly RefereeRole[] => {
 
 const ROLE_LABEL: Record<RefereeRole, string> = { P: 'principal', A: 'assistant', V: 'vidéo' };
 
-/** Contrôle d'une liste d'arbitres d'une rencontre (docs/adr/0083 §1, §6) ; null : conforme */
+/** Contrôle d'une liste d'arbitres d'une rencontre (docs/adr/0084 §1, §6) ; null : conforme */
 export function checkRefereeRoles(
   list: readonly RefereeAssignment[],
   target: RefereeTarget
@@ -125,7 +125,7 @@ export function checkRefereeRoles(
 }
 
 /**
- * Compatibilité d'entrée (`refereeIds`, docs/adr/0083 §5) : premier P, suivants A ; poule
+ * Compatibilité d'entrée (`refereeIds`, docs/adr/0084 §5) : premier P, suivants A ; poule
  * dédoublée : un P par piste, dans l'ordre des pistes.
  */
 export function rolesFromRefereeIds(ids: readonly string[], split: boolean): RefereeAssignment[] {
@@ -201,7 +201,7 @@ export function sameRefereeRoles(
 }
 
 /**
- * Un arbitre posé dans un rôle (`assignReferee`, docs/adr/0083 §5) :
+ * Un arbitre posé dans un rôle (`assignReferee`, docs/adr/0084 §5) :
  * - P : remplace le principal de la piste ; A : ajouté en dernier ; V : ajouté (un seul V) ;
  * - déjà sur la rencontre dans un autre rôle de la même piste : il y est déplacé ;
  * - principal d'une autre piste (poule dédoublée) : refus, les pistes jouent en même temps ;

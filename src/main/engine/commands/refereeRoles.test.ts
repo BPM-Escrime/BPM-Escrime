@@ -1,5 +1,5 @@
 /**
- * Arbitres multiples avec leur rôle (#2428, docs/adr/0083), base SQLite réelle : rôles écrits
+ * Arbitres multiples avec leur rôle (#2428, docs/adr/0084), base SQLite réelle : rôles écrits
  * par assignMatches et assignReferee, relus après rechargement de la base, un seul rôle par
  * arbitre sur une rencontre, poule dédoublée (un P par piste), XML FIE avec P, A et V.
  */
@@ -162,7 +162,7 @@ function playAll(competitionId: string, kind: 'pool' | 'bracket') {
   }
 }
 
-d('rôles enregistrés et relus (docs/adr/0083 §2, §5)', () => {
+d('rôles enregistrés et relus (docs/adr/0084 §2, §5)', () => {
   it('assignMatches : poule P + A, match de tableau P + A + V ; relus après rechargement', async () => {
     const comp = setup(4);
     const [a, b, c, v] = ['RA', 'RB', 'RC', 'RV'].map(k => referee(comp.id, k));
@@ -181,7 +181,7 @@ d('rôles enregistrés et relus (docs/adr/0083 §2, §5)', () => {
         },
       ],
     });
-    // Arbitres hors du journal (docs/adr/0083 §7) ; pools.referee_ids plus écrit (§2)
+    // Arbitres hors du journal (docs/adr/0084 §7) ; pools.referee_ids plus écrit (§2)
     expect(journalSize(comp.id)).toBe(journalBefore);
     expect(rawGet('SELECT referee_id, referee_ids FROM pools WHERE id = ?', pool.id)).toEqual({
       referee_id: a.id,
@@ -482,7 +482,7 @@ d('rôles enregistrés et relus (docs/adr/0083 §2, §5)', () => {
   });
 });
 
-d('poule dédoublée : un principal par piste (docs/adr/0074 §5, 0083 §3)', () => {
+d('poule dédoublée : un principal par piste (docs/adr/0074 §5, 0084 §3)', () => {
   async function splitPool() {
     const comp = setup(8);
     generatePools(ctx, comp.id, { poolCount: 1 } as never);
@@ -561,7 +561,7 @@ d('poule dédoublée : un principal par piste (docs/adr/0074 §5, 0083 §3)', ()
       )
     ).toBe(true);
     // XML : la poule dédoublée liste ses deux principaux dans l'ordre des pistes ; chaque
-    // match porte le principal de sa piste seul (docs/adr/0083 §8)
+    // match porte le principal de sa piste seul (docs/adr/0084 §8)
     playAll(comp.id, 'pool');
     const xml = competitionResultsXml(ctx, comp.id);
     const refOf = (club: string) =>
@@ -588,7 +588,7 @@ d('poule dédoublée : un principal par piste (docs/adr/0074 §5, 0083 §3)', ()
   });
 });
 
-d('XML FIE : P, A et V, valide contre le schéma (docs/adr/0076, 0083 §8)', () => {
+d('XML FIE : P, A et V, valide contre le schéma (docs/adr/0076, 0084 §8)', () => {
   it('rôles enregistrés dans l’ordre P, A, V ; match de poule hérité de sa poule', async () => {
     const comp = setup(8);
     const [a, b, c, v] = ['RA', 'RB', 'RC', 'RV'].map(k => referee(comp.id, k));

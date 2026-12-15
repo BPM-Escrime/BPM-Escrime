@@ -1,4 +1,4 @@
-# ADR-0083 — Arbitres multiples par poule et par match, avec leur rôle (principal, assistant, vidéo)
+# ADR-0084 — Arbitres multiples par poule et par match, avec leur rôle (principal, assistant, vidéo)
 
 - **Statut** : Acceptée (validée par le mainteneur le 2026-12-15) ; amendée le 2026-12-16 (§2 : ordre des sources de la reprise et colonne `matches.referee_id` des matchs de tableau recalée ; §5 : champ de lecture `refereeRoles` ; amende aussi l'ADR-0076 ; validé par le mainteneur le 2026-12-16)
 - **Date** : 2026-12-15

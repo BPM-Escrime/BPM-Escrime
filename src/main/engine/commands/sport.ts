@@ -470,7 +470,7 @@ export function generatePools(
         );
       }
       if (pool.strip) ctx.db.updatePool(pool);
-      ctx.db.refereeAssignments.clearMatches(pool.matches.map(m => m.id)); // docs/adr/0053, 0083
+      ctx.db.refereeAssignments.clearMatches(pool.matches.map(m => m.id)); // docs/adr/0053, 0084
       const planned = refereeWrites?.byPool.get(pool.id);
       writePoolReferees(ctx, competitionId, pool.id, planned?.roles ?? [], planned?.changes ?? []);
     }
@@ -1177,7 +1177,7 @@ export function buildBracket(
       });
     }
     persistTableau(ctx, comp, matches, next?.maxScore);
-    // Tableau tiré de nouveau : mêmes identifiants de cases, sans leurs arbitres (docs/adr/0083)
+    // Tableau tiré de nouveau : mêmes identifiants de cases, sans leurs arbitres (docs/adr/0084)
     ctx.db.refereeAssignments.clearTableau(comp.id, group ?? null);
     // Consolante des éliminés des poules : construite au tirage (docs/adr/0078) ; celle des
     // perdants du premier tour attend la fin de ce tour (settleBracket)

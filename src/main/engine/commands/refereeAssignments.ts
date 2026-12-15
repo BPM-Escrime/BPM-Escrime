@@ -1,5 +1,5 @@
 /**
- * BPM - Escrime - Arbitres d'une rencontre avec leur rôle (docs/adr/0083) côté moteur : lecture
+ * BPM - Escrime - Arbitres d'une rencontre avec leur rôle (docs/adr/0084) côté moteur : lecture
  * de la table referee_assignments, écriture dans la transaction de la commande, et superposition
  * des rôles sur les poules et les matchs lus (état de l'épreuve, export XML). Les règles sont
  * celles du domaine (shared/domain/referees/refereeRoles) ; l'état de session ne garde que les
@@ -226,7 +226,7 @@ const plateWithRoles = (
   matches: tableauWithRoles(book, refs, competitionId, plate.matches),
 });
 
-/** État de l'épreuve lu avec les arbitres de la table (getCompetitionState, docs/adr/0083 §5) */
+/** État de l'épreuve lu avec les arbitres de la table (getCompetitionState, docs/adr/0084 §5) */
 export function stateWithRoles(
   ctx: CommandContext,
   competitionId: string,
@@ -264,7 +264,7 @@ export function stateWithRoles(
 }
 
 /**
- * Matchs arbitrés d'une épreuve (listRefereeMatches) avec leurs arbitres et rôles (docs/adr/0083
+ * Matchs arbitrés d'une épreuve (listRefereeMatches) avec leurs arbitres et rôles (docs/adr/0084
  * §5) : match de poule, arbitres propres sinon ceux de sa poule ; match de tableau, ceux de sa case.
  */
 export function refereeMatchesWithRoles<R extends { matchId: string; refereeId: string | null }>(
@@ -285,7 +285,7 @@ export function refereeMatchesWithRoles<R extends { matchId: string; refereeId: 
     const pool = poolOf.get(row.matchId);
     const match = pool?.matches.find(m => m.id === row.matchId);
     const own = book.match(row.matchId);
-    // La table seule fait foi (docs/adr/0083 §2), jamais la colonne recopiée
+    // La table seule fait foi (docs/adr/0084 §2), jamais la colonne recopiée
     const roles =
       pool && match
         ? effectiveMatchRoles(own, book.pool(pool.id), seriesOf(pool, match))

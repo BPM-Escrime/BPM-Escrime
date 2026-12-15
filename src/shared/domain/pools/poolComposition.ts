@@ -20,7 +20,7 @@ export interface PoolCompositionInput {
   /** Arbitres prévus à la préparation, principal d'abord (docs/adr/0053) : écrits par le moteur */
   refereeIds?: string[];
   /**
-   * Arbitres prévus avec leur rôle (docs/adr/0083 §5, amendement de l'ADR-0053) ; `strip` : rang
+   * Arbitres prévus avec leur rôle (docs/adr/0084 §5, amendement de l'ADR-0053) ; `strip` : rang
    * de la piste d'une poule dédoublée. Exclut `refereeIds`.
    */
   referees?: Array<{ refereeId: string; role: RefereeRole; strip?: number }>;

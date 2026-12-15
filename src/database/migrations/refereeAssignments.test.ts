@@ -1,5 +1,5 @@
 /**
- * Migration 61 (docs/adr/0083 §2, #2428) sur une base SQLite réelle (node:sqlite) : table
+ * Migration 61 (docs/adr/0084 §2, #2428) sur une base SQLite réelle (node:sqlite) : table
  * referee_assignments et ses contraintes, reprise des poules (état de session, puis base), des
  * matchs de poule (affectation propre seulement) et des matchs de tableau de l'état de session ;
  * JSON invalide ignoré, reprise rejouable.
@@ -104,8 +104,8 @@ describe.skipIf(!DatabaseSync)('migration 61 : arbitres avec leur rôle', () => 
     for (const id of ['r1', 'r2', 'r3', 'r4']) referee(id);
   });
 
-  it('cite l’ADR-0083 et le ticket', () => {
-    expect(V61.description).toContain('docs/adr/0083');
+  it('cite l’ADR-0084 et le ticket', () => {
+    expect(V61.description).toContain('docs/adr/0084');
     expect(V61.description).toContain('#2428');
   });
 

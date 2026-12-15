@@ -1,5 +1,5 @@
 /**
- * Rôles des arbitres d'une rencontre (docs/adr/0083 §1, §3, §6) : contrôle, compatibilité
+ * Rôles des arbitres d'une rencontre (docs/adr/0084 §1, §3, §6) : contrôle, compatibilité
  * d'entrée, héritage d'un match de poule, ajout et déplacement d'un rôle.
  */
 import { describe, it, expect } from 'vitest';

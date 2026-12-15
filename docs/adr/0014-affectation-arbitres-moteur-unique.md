@@ -7,7 +7,7 @@
   amendée le 2026-12-12 (`assignMatches` d'une poule dédoublée : un arbitre par piste, ADR-0074
   §5, validé par le mainteneur) ; amendée le 2026-12-15 (arbitres avec leur rôle `P`, `A`, `V`
   par `assignMatches` et `assignReferee`, table `referee_assignments`,
-  [ADR-0083](0083-arbitres-multiples-roles.md), validé par le mainteneur le 2026-12-15)
+  [ADR-0084](0084-arbitres-multiples-roles.md), validé par le mainteneur le 2026-12-15)
 - **Date** : 2026-11-20
 - **Tickets** : #1959, #1958, #1714, #1979
 
@@ -66,7 +66,7 @@ un arbitre différent.
     (`{ matchId | poolId, refereeId, role? }` : `P` par défaut, remplace le principal ; `A` ou
     `V` ajoute l'arbitre dans ce rôle ou l'y déplace ; poule dédoublée : `P` seul, `strip`
     désigne la piste ; rôle déjà pris : `referee_already_assigned`,
-    [ADR-0083](0083-arbitres-multiples-roles.md) §5-6). _(Amendé le 2026-12-15 : remplace
+    [ADR-0084](0084-arbitres-multiples-roles.md) §5-6). _(Amendé le 2026-12-15 : remplace
     « (`{ matchId | poolId, refereeId }`) ».)_ Elle passe le même contrôle de neutralité, qui
     avertit sans bloquer.
   - Les arbitres d'une poule lancée, choisis à la main à l'écran (onglet Poules, préparation
@@ -76,7 +76,7 @@ un arbitre différent.
     `pools[].refereeIds` et `matches[].refereeId` acceptés en compatibilité, principal en tête,
     suivants `A` ; poule dédoublée : un principal par piste, dans l'ordre des pistes, chacun
     propagé aux matchs de sa série, [ADR-0074](0074-poule-dedoublee.md) §5 ; rôles rangés dans
-    `referee_assignments`, [ADR-0083](0083-arbitres-multiples-roles.md) §2, §5), qui porte
+    `referee_assignments`, [ADR-0084](0084-arbitres-multiples-roles.md) §2, §5), qui porte
     plusieurs arbitres par poule (mode expert). _(Amendé le 2026-12-12 : remplace
     « (`pools[].refereeIds` : liste, principal en tête, principal propagé aux matchs) ».)_
     _(Amendé le 2026-12-15 : remplace « (`pools[].refereeIds` : liste, principal en tête,
