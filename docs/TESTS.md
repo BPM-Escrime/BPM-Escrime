@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 99 | 1047 |
+| `src/shared/utils/` | 100 | 1051 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 22 |
@@ -120,10 +120,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 34 | 329 |
-| `src/main/` | 237 | 2251 |
+| `src/main/` | 237 | 2252 |
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 67 | 357 |
-| `src/renderer/components/` | 206 | 1357 |
+| `src/renderer/components/` | 207 | 1362 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
 | `src/remote/` | 71 | 539 |
 | `src/renderer/api/` | 10 | 47 |
@@ -136,13 +136,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 8 | 44 |
-| `src/shared/domain/` | 135 | 1768 |
+| `src/shared/domain/` | 135 | 1769 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **953** | **8133** |
+| **Total** | **955** | **8144** |
 
-Unitaires : 924 fichiers, 8063 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 926 fichiers, 8074 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1258,10 +1258,21 @@ Unitaires : 924 fichiers, 8063 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/fullCompetitionPdf.test.ts</code> — 7 tests</summary>
+<summary><code>src/shared/utils/pdfExport/fullCompetitionBook.announced.test.ts</code> — 3 tests</summary>
+
+- **dossier complet : heure annoncée (ADR-0079 §9, #2813)**
+  - feuille de poule du tour courant : date et heure du bloc de sa poule
+  - feuille de match du tableau principal : heure du tour ; consolante : case blanche
+  - sans version publiée : aucune heure
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/pdfExport/fullCompetitionPdf.test.ts</code> — 8 tests</summary>
 
 - **exportPoolsAndTableauxNoSignaturePDF – modèles (#1712)**
   - les feuilles de poule gardent leur contenu avec le modèle poule
+  - heure annoncée : poule du tour courant et tableau principal, consolante en blanc (ADR-0079 §9, #2813)
   - aucun repère OCR dans l’export sans signature
 - **modèle PDF d’un autre type ignoré (#1712)**
   - poule : un modèle « classement » ne vide pas la grille
@@ -4026,9 +4037,10 @@ Unitaires : 924 fichiers, 8063 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/exportResultsBook.test.ts</code> — 3 tests</summary>
+<summary><code>src/main/engine/commands/exportResultsBook.test.ts</code> — 4 tests</summary>
 
 - deux tours joués : appel et poules par tour, classement provisoire et final
+- heure annoncée du plan publié : poule 1 du tour courant seulement (ADR-0079 §9, #2813)
 - tour suivant jamais tiré : ni feuille d’appel ni poule en double
 - refuse le filtre du classement, et sans rendu PDF
 
@@ -8366,7 +8378,7 @@ Unitaires : 924 fichiers, 8063 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/CompetitionView.test.tsx</code> — 19 tests</summary>
+<summary><code>src/renderer/components/CompetitionView.test.tsx</code> — 20 tests</summary>
 
 - **CompetitionView**
   - affiche la navigation des phases, appel actif et poules verrouillées
@@ -8381,6 +8393,7 @@ Unitaires : 924 fichiers, 8063 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - repréparation : rien n’est écrit avant « Relancer » (ni commande, ni brouillon du poste)
   - préparation écrite en base par une version précédente : relue (lecture seule)
   - restaure la phase sauvegardée (session) et permet de revenir en arrière
+  - résultats : horaire annoncé et poules du tour courant transmis au PDF complet (ADR-0079 §9, #2813)
   - cliquer une phase désactivée ne change pas de phase
   - plusieurs tours de poules : libellé « tour 1/2 »
   - l'appel se stabilise : plus aucun rendu une fois chargé
@@ -8668,6 +8681,16 @@ Unitaires : 924 fichiers, 8063 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/components/PdfPreview.announced.test.tsx</code> — 3 tests</summary>
+
+- **aperçu des modèles PDF : heure annoncée d’exemple (#2813)**
+  - heure d’exemple : 10:30
+  - feuille de poule
+  - feuille de match du tableau
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/PdfTemplateEditor.width.test.tsx</code> — 3 tests</summary>
 
 - **PdfTemplateEditor : largeur des colonnes**
@@ -8843,7 +8866,7 @@ Unitaires : 924 fichiers, 8063 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/ResultsView.filters.test.tsx</code> — 14 tests</summary>
+<summary><code>src/renderer/components/ResultsView.filters.test.tsx</code> — 15 tests</summary>
 
 - **Résultats : filtres du classement final**
   - aucun filtre réglé : rien n’est proposé, classement complet inchangé
@@ -8859,6 +8882,7 @@ Unitaires : 924 fichiers, 8063 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - FFF filtré : entrée distincte, classement filtré, nom suffixé ; FFF complet inchangé (#2734)
   - FFF filtré : entrée grisée quand le classement filtré est vide
   - livre PDF signé : classement complet, jamais filtré (docs/adr/0043, F4d)
+  - livre PDF signé : horaire annoncé et poules du tour courant transmis (ADR-0079 §9, #2813)
   - champion et podium : toujours ceux du classement complet
 
 </details>
@@ -14573,7 +14597,7 @@ Unitaires : 924 fichiers, 8063 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/pools/waves.test.ts</code> — 14 tests</summary>
+<summary><code>src/shared/domain/pools/waves.test.ts</code> — 15 tests</summary>
 
 - **Tour en vagues (docs/adr/0043)**
   - **vagues**
@@ -14584,6 +14608,7 @@ Unitaires : 924 fichiers, 8063 tests. E2E : 29 fichiers, 70 tests (comptage stat
     - équipe retirée : ses matchs ne bloquent pas la vague
   - **feuilles de la vague active**
     - ne contient que les matchs de la vague, triés par poule
+    - pas d’heure annoncée : le rythme des vagues n’est pas planifié (ADR-0079 §9, #2813)
     - vague 0 ou inexistante : aucune feuille
     - exclut les matchs annulés et ceux d’une équipe retirée
     - reprend la piste de la poule
