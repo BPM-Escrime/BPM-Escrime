@@ -28,6 +28,7 @@ import { computeOverallRankingFor } from '../../../shared/utils/poolOrchestratio
 import type { TableauMatch } from '../../../shared/domain/tableau/tableauTypes';
 import type { CommandContext } from './context';
 import { invoke } from '../api/engine';
+import { resultsData } from './sport';
 import { CONTRACT_MCP_TOOLS } from '../api/mcpAdapter';
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
@@ -380,6 +381,43 @@ d('lecture au tirage, tableau arrêté, suite de l’épreuve (docs/adr/0080)', 
     // tour (ex aequo au même rang)
     expect(new Set(placed.map(([id]) => id))).toEqual(drawn);
     for (const [id, seed] of placed) expect(seed).toBe(rankOf.get(id));
+  });
+});
+
+d('classement final après un tour par rang (docs/adr/0080)', () => {
+  it('par phase atteinte, comme d’habitude : tableau, puis éliminés du tour 1', async () => {
+    const comp = await closeFirstRound();
+    const out1 = db
+      .getFencersByCompetition(comp.id)
+      .filter(x => x.status === FencerStatus.ELIMINATED)
+      .map(x => x.id);
+    expect(out1).toHaveLength(2);
+    await call('generatePools', { competitionId: comp.id });
+    await playPools(comp.id);
+    await call('generateTableau', { competitionId: comp.id });
+    // Tableau joué : le meilleur rang d'entrée gagne
+    for (let guard = 0; guard < 10; guard++) {
+      const ready = (session(comp.id).tableauMatches as TableauMatch[]).filter(
+        m => m.fencerA && m.fencerB && !m.winner && !m.isBye
+      );
+      if (ready.length === 0) break;
+      for (const m of ready) {
+        const a = entryRank(m.fencerA!.id) < entryRank(m.fencerB!.id);
+        await call('recordScore', {
+          competitionId: comp.id,
+          matchId: m.id,
+          scoreA: a ? 15 : 9,
+          scoreB: a ? 9 : 15,
+        });
+      }
+    }
+    const final = resultsData(ctx, comp.id).finalRanking;
+    expect(final).toHaveLength(12);
+    // Vainqueur du tableau premier ; éliminés du tour 1 derniers
+    expect(entryRank(final[0].fencer.id)).toBe(1);
+    expect(new Set(final.slice(-2).map(r => r.fencer.id))).toEqual(new Set(out1));
+    const ranks = final.map(r => r.rank);
+    for (let i = 1; i < ranks.length; i++) expect(ranks[i]).toBeGreaterThanOrEqual(ranks[i - 1]);
   });
 });
 

@@ -106,7 +106,7 @@
   barre, répartition et classement par cumul des tours, ordre des matchs, répartition par
   niveau et par rang, barème à zones).
   _(Amendé le 2026-12-12 : remplace « répartition par cumul des tours », #2735.)_ _(Amendé le
-  2026-12-15 : ajoute « répartition par niveau et par rang », [ADR-0080](0080-poules-de-niveau-par-rang.md).)_
+  2026-12-15 : remplace « ordre des matchs, barème à zones) » par « ordre des matchs, répartition par niveau et par rang, barème à zones) », [ADR-0080](0080-poules-de-niveau-par-rang.md).)_
 - Une formule ouverte qui contient une brique ou un réglage expert rallume le mode expert pour
   cette édition, sans changer la préférence.
 - Le réglage d'épreuve `expertMode` (pistes, arbitres) reste distinct.

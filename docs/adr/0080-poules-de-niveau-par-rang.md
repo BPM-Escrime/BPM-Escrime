@@ -1,6 +1,6 @@
 # ADR-0080 — Poules de niveau au 2ᵉ tour : répartition `byRank` du tour de poules, une poule par bloc de rangs consécutifs, sans séparation club / nation
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-12-15). Amendements de l'[ADR-0043](0043-rapieres-briques-generiques.md) (valeurs de `distribution`), de l'[ADR-0044](0044-equipes-formule-v2.md) (refus en équipes), de l'[ADR-0041](0041-controles-structure-mode-expert.md) (réglages experts) et de l'[ADR-0066](0066-preparation-poules-figee-au-lancement.md) (§1, séparation enregistrée), écrits avec le lot de code ; amendée le 2026-12-15 (amendement de l'ADR-0066 §1 ajouté, relevé par `/adr-check` ; validé par le mainteneur) (« Amendements annoncés »)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-12-15). Amendements de l'[ADR-0043](0043-rapieres-briques-generiques.md) (valeurs de `distribution`), de l'[ADR-0044](0044-equipes-formule-v2.md) (refus en équipes), de l'[ADR-0041](0041-controles-structure-mode-expert.md) (réglages experts) de l'[ADR-0066](0066-preparation-poules-figee-au-lancement.md) (§1, séparation enregistrée) et de l'[ADR-0048](0048-entrees-directes-tableau-preliminaire.md) (ordre d'entrée réparti par rang), écrits avec le lot de code ; amendée le 2026-12-15 (amendements des ADR-0066 §1 et ADR-0048 ajoutés, relevés par `/adr-check` ; validé par le mainteneur) (« Amendements annoncés »)
 - **Date** : 2026-12-15
 - **Tickets** : #2798 (#1948, formule I9) ; précise [ADR-0036](0036-formule-v2-arbre-par-phase.md) (Q4 : répartition du tour suivant) et [ADR-0043](0043-rapieres-briques-generiques.md) (réglage `distribution`) ; s'appuie sur [ADR-0002](0002-couches-et-dependances.md), [ADR-0037](0037-deroule-genere-par-la-formule.md), [ADR-0042](0042-moteur-formules-multi-tours.md), [ADR-0048](0048-entrees-directes-tableau-preliminaire.md), [ADR-0066](0066-preparation-poules-figee-au-lancement.md)
 
@@ -95,6 +95,9 @@
 - [ADR-0066](0066-preparation-poules-figee-au-lancement.md) §1 : sans composition, la
   séparation enregistrée d'un tour réparti par rang est le classement seul, pas la séparation
   reçue. _(Ajouté le 2026-12-15, validé par le mainteneur.)_
+- [ADR-0048](0048-entrees-directes-tableau-preliminaire.md) : un tour de poules réparti par
+  rang coupe l'ordre d'entrée (entrants directs en tête) en blocs de rangs, au lieu du
+  serpentin. _(Ajouté le 2026-12-15, validé par le mainteneur.)_
 
 ## Conséquences
 
