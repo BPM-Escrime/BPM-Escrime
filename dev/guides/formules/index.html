@@ -1221,6 +1221,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#poules-de-niveau" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Poules de niveau
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#tour-quest" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3700,6 +3711,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#poules-de-niveau" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Poules de niveau
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#tour-quest" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3986,6 +4008,7 @@
 <li><a href="#les-briques">Les briques</a></li>
 <li><a href="#tour-de-poules">Tour de poules</a></li>
 <li><a href="#poule-dédoublée">Poule dédoublée</a></li>
+<li><a href="#poules-de-niveau">Poules de niveau</a></li>
 <li><a href="#tour-quest">Tour Quest</a></li>
 <li><a href="#tableau-complet">Tableau complet</a></li>
 <li><a href="#tableau-arrêté-à-n">Tableau arrêté à N</a></li>
@@ -4344,7 +4367,7 @@
 <li><strong>répartition de ce tour</strong> (à partir du tour 2) : d'après le classement du tour précédent, ou d'après le cumul des tours joués ;</li>
 <li><strong>classement de ce tour</strong> (à partir du tour 2) : le tour seul, ou le cumul des tours joués (victoires, matchs et touches additionnés). Ce classement fait la coupe, l'entrée au tableau et le classement final des éliminés des poules. Les éliminés d'un tour précédent restent derrière. Changer ce réglage recalcule aussitôt le classement. L'encadré <strong>Origine du classement</strong> des onglets Classement et Résultats, et les PDF du classement général et du classement final, rappellent ce choix pour chaque tour. Il ne change plus une fois le tour clos, ou une fois le tableau tiré pour le dernier tour ;</li>
 <li><strong>ordre des matchs</strong> : ordre FIE, ordre libre (rondes), vagues, vagues classiques (voir <a href="#tour-en-vagues">tour en vagues</a>). L'ordre libre n'est pas proposé pour l'arme « Autre » ;</li>
-<li><strong>répartition dans les poules</strong> : serpentin sur le classement, ou par niveau (voir <a href="#entrée-en-équipes-binômes">entrée en équipes</a>) ;</li>
+<li><strong>répartition dans les poules</strong> : serpentin sur le classement, par niveau (voir <a href="#entrée-en-équipes-binômes">entrée en équipes</a>), ou <strong>par rang</strong> à partir du tour 2 (voir <a href="#poules-de-niveau">poules de niveau</a>) ;</li>
 <li><strong>barème à zones</strong> (arme « Autre ») ;</li>
 <li><strong>ex aequo à la barre</strong> (voir <a href="#la-qualification-entre-deux-phases">la qualification</a>).</li>
 </ul>
@@ -4365,6 +4388,16 @@
 </li>
 <li><strong>La feuille de poule distante</strong> (<code>/poule</code>) montre la poule entière, avec « Pistes 4-5 » en tête et la piste de chaque match.</li>
 <li><strong>Le tableau des pistes de la journée</strong> déplace la poule en entier : la piste choisie et la suivante si elle est libre, sinon des pistes libres voisines, consécutives quand c’est possible.</li>
+</ul>
+<h3 id="poules-de-niveau">Poules de niveau<a class="headerlink" href="#poules-de-niveau" title="Permanent link">&para;</a></h3>
+<p>À partir du 2ᵉ tour de poules, la répartition <strong>par rang</strong> réunit les tireurs de même niveau : les meilleurs du tour précédent ensemble en poule 1, les suivants en poule 2, et ainsi de suite. Usage : jeunes, animation, où chacun tire contre des tireurs de son niveau.</p>
+<ul>
+<li><strong>Dans la formule</strong> (mode expert), « Répartition dans les poules » du tour 2 ou suivant : <strong>Par rang (poules de niveau)</strong>. L'option n'est pas proposée au premier tour, réparti sur l'ordre d'entrée.</li>
+<li><strong>Après une scission</strong> : le premier tour de poules d'une branche peut être réparti par rang. L'épreuve fille née de la scission l'est sur le classement hérité de l'épreuve d'origine (rang de chaque tireur dans sa branche) ; dans sa propre formule, l'option est proposée dès le premier tour.</li>
+<li><strong>Chaque poule prend un bloc de rangs qui se suivent</strong>, dans l'ordre du tour : entrants directs en tête, puis classement du tour précédent (ou cumul des tours, selon « répartition de ce tour »). Exemple : 20 tireurs en 3 poules donnent les rangs 1 à 7, 8 à 14 et 15 à 20. Si les poules sont inégales, les plus grandes sont en tête.</li>
+<li><strong>Pas de séparation par club, région ou nation</strong> : le rang prime. À la préparation, ces critères sont grisés. Vous pouvez toujours déplacer un tireur à la main.</li>
+<li><strong>Le classement du tour ne change pas</strong> : il se calcule sur tous les tireurs du tour, comme d'habitude. Un tireur qui gagne tous ses matchs dans une poule de rangs moins bons peut finir devant un tireur d'une poule de meilleurs rangs.</li>
+<li>Refusée pour une épreuve par équipes en relais ; admise avec l'entrée en binômes.</li>
 </ul>
 <h3 id="tour-quest">Tour Quest<a class="headerlink" href="#tour-quest" title="Permanent link">&para;</a></h3>
 <p>Réservé au <strong>Sabre Laser</strong>, en mode expert.</p>
@@ -4610,7 +4643,7 @@
 </ul>
 <h2 id="le-mode-expert">Le mode expert<a class="headerlink" href="#le-mode-expert" title="Permanent link">&para;</a></h2>
 <p>La case <strong>Mode expert</strong>, en haut de l'éditeur, affiche des briques et des réglages avancés. C'est une préférence du poste, éteinte par défaut. Elle ne change que ce que l'éditeur propose : une formule reste valide quel que soit le mode.</p>
-<p>Sans mode expert : tours de poules, tableau complet et réglages courants (taille des poules, touches, durées, qualification, petite finale, tous les classements, filtre du classement par sexe d'une épreuve mixte ; en équipes : règle de rencontre et <strong>rang calculé des équipes</strong>, voir <a href="../equipes/">Compétitions par équipes</a>). Avec le mode expert : Scission, Tour Quest, tableau arrêté à N et tableau qui le suit, entrées directes et effectif cible, têtes de poule, ex aequo à la barre, ordre des matchs en vagues, répartition par niveau, compétition couplée, entrée en équipes et filtres du classement final.</p>
+<p>Sans mode expert : tours de poules, tableau complet et réglages courants (taille des poules, touches, durées, qualification, petite finale, tous les classements, filtre du classement par sexe d'une épreuve mixte ; en équipes : règle de rencontre et <strong>rang calculé des équipes</strong>, voir <a href="../equipes/">Compétitions par équipes</a>). Avec le mode expert : Scission, Tour Quest, tableau arrêté à N et tableau qui le suit, entrées directes et effectif cible, têtes de poule, ex aequo à la barre, ordre des matchs en vagues, répartition par niveau ou par rang, compétition couplée, entrée en équipes et filtres du classement final.</p>
 <p>Une formule qui contient déjà une brique ou un réglage expert rallume le mode expert le temps de l'édition. La case est alors grisée.</p>
 <p>Ne confondez pas avec le réglage « mode expert » de l'épreuve, qui règle les pistes et les arbitres. Liste complète : <a href="../../reference/formules/#le-mode-expert">Formules de compétition : référence technique</a>.</p>
 <h2 id="le-relevé-de-cohérence-et-la-simulation">Le relevé de cohérence et la simulation<a class="headerlink" href="#le-relevé-de-cohérence-et-la-simulation" title="Permanent link">&para;</a></h2>

@@ -2239,6 +2239,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#poules-de-niveau" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Poules de niveau
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#entrées-directes-et-effectif-cible" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3247,6 +3258,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#poules-de-niveau" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Poules de niveau
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#entrées-directes-et-effectif-cible" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3347,6 +3369,8 @@
 <li><a href="#le-mode-expert">Le mode expert</a></li>
 <li><a href="#tirage-du-tableau">Tirage du tableau</a></li>
 <li><a href="#toutes-les-places-et-export-xml">Toutes les places et export XML</a></li>
+<li><a href="#consolante">Consolante</a></li>
+<li><a href="#poules-de-niveau">Poules de niveau</a></li>
 <li><a href="#entrées-directes-et-effectif-cible">Entrées directes et effectif cible</a></li>
 <li><a href="#catalogue-fédéral-et-sélection-du-modèle">Catalogue fédéral et sélection du modèle</a></li>
 <li><a href="#barrage-des-ex-aequo">Barrage des ex aequo</a></li>
@@ -3415,7 +3439,7 @@
 <li>les <strong>entrées directes</strong> et l'<strong>effectif cible</strong> d'un tour de poules ou d'un tableau ;</li>
 <li>la qualification <strong>têtes de poule</strong> ;</li>
 <li><strong>ex aequo à la barre</strong> ;</li>
-<li>dans un tour de poules : répartition ou classement de clôture (<code>ranking</code>, #2735) par cumul des tours, ordre des matchs libre ou en vagues, répartition par niveau, barème à zones ;</li>
+<li>dans un tour de poules : répartition ou classement de clôture (<code>ranking</code>, #2735) par cumul des tours, ordre des matchs libre ou en vagues, répartition par niveau ou par rang, barème à zones ;</li>
 <li>dans le tableau : barème à zones (arme « Autre ») ;</li>
 <li>dans les réglages généraux : <strong>compétition couplée</strong>, <strong>entrée en équipes</strong>, <strong>filtres du classement final</strong> (sauf le sexe seul : proposé sans le mode expert pour une épreuve mixte, il ne rallume pas le mode).</li>
 </ul>
@@ -3450,6 +3474,16 @@
 <li>La phase tableau n'est terminée (classement final, phase Résultats) que lorsque la consolante l'est (<code>plateDone</code> au moteur, <code>plateSettled</code> à l'écran).</li>
 <li>Simulation de la formule (<code>simulationFormulaOf</code>, <code>plateMatchCount</code>) : ses matchs s'ajoutent au décompte et à la durée estimée du tableau (perdants du premier tour effectif, éliminés du tour de poules juste avant). Les statistiques des arbitres comptent ses matchs.</li>
 <li><code>getCompetitionState</code> sert <code>plate</code> et <code>plateRanking</code> (classement à part, <code>calculateFinalResults</code>) ; le classement final, le <code>.fff</code>, le XML et la publication ne la lisent pas.</li>
+</ul>
+<h2 id="poules-de-niveau">Poules de niveau<a class="headerlink" href="#poules-de-niveau" title="Permanent link">&para;</a></h2>
+<p>Décision : <a href="../../developpeurs/adr/0081-poules-de-niveau-par-rang/">ADR-0081</a>. Usage dans le guide : <a href="../../guides/formules/#poules-de-niveau">Poules de niveau</a>.</p>
+<ul>
+<li>Valeur <code>byRank</code> du réglage <code>distribution</code> du tour de poules (<code>PoolDistribution</code> : <code>serpentine</code> | <code>byLevel</code> | <code>byRank</code>), par <code>updateCompetitionFormula</code> (<code>setPhase</code>, écran et MCP) ; <code>null</code> la retire. Réglage expert (<code>formulaExpert.ts</code>).</li>
+<li>Contrôles (<code>poolDistributionIssues</code>, <code>shared/domain/formula/poolDistributionIssues.ts</code>) : <code>invalid_distribution</code> (refus <code>invalid_settings</code>) sur un tour de poules sans phase de combat avant lui (premier tour de la formule) ; admis au premier tour d'une branche de scission (<code>inBranch</code>) et de l'épreuve fille (<code>FormulaScope.fromSplit</code>, lu dans <code>splitFromCompetitionId</code> par le moteur et l'éditeur), dont l'ordre d'entrée est le rang hérité de la mère (<code>ranking</code> des copies, ordre d'entrée figé au premier tirage) ; en équipes en relais, <code>team_brick_unsupported</code> ; admise avec l'entrée en binômes.</li>
+<li>Répartition pure <code>distributeFencersByRank(fencers, poolCount)</code> (<code>shared/domain/pools/poolDistribution.ts</code>) : blocs de rangs consécutifs de l'ordre reçu, poule 1 en tête, plus grandes poules en tête. <code>drawPools</code> l'appelle avec <code>distribution: 'byRank'</code> (écran <code>PoolPrepView</code>, moteur <code>buildPools</code>, lu par <code>poolDistributionOfRound</code>).</li>
+<li>Ordre reçu : celui du tour suivant, inchangé (<code>sessionPoolOrder</code> : entrées directes, puis <code>seedRankingForNextRound</code> selon <code>seeding</code>, ou rang d'entrée au tableau après un tableau arrêté).</li>
+<li>Sans séparation : <code>separationOfDistribution('byRank')</code> rend <code>byRanking</code> seul actif, les autres critères inactifs. La séparation reçue par <code>generatePools</code> est ignorée. La préparation enregistrée (<code>PoolsGenerated.preparation</code>) garde les clés existantes : format d'événement inchangé, sans migration.</li>
+<li>Classement du tour, qualification, tableau et classement final : calcul habituel, sur tous les tireurs du tour.</li>
 </ul>
 <h2 id="entrées-directes-et-effectif-cible">Entrées directes et effectif cible<a class="headerlink" href="#entrées-directes-et-effectif-cible" title="Permanent link">&para;</a></h2>
 <p>Décision : <a href="../../developpeurs/adr/0048-entrees-directes-tableau-preliminaire/">ADR-0048</a>. Usage dans le guide : <a href="../../guides/formules/#entrées-directes-et-effectif-cible">Entrées directes et effectif cible</a>.</p>
