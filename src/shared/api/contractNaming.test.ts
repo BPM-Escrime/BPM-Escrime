@@ -5,7 +5,12 @@
  */
 import { describe, expect, it } from 'vitest';
 import { contract } from './contract';
-import { operationPermissions, STATION_PERMISSIONS } from './contractDef';
+import {
+  GROUPE_COMPETITION,
+  GROUPE_SAISIE,
+  operationPermissions,
+  STATION_PERMISSIONS,
+} from './contractDef';
 import { PERMISSION_IDS } from '../domain/stations/permissions';
 import { LEGACY_RIGHTS } from './contractLegacy';
 
@@ -216,5 +221,44 @@ describe('répartition des commandes de structure (ADR-0029)', () => {
       .filter(([, d]) => !operationPermissions(d as never).every(p => STRUCTURE_SET.includes(p)))
       .map(([n]) => n);
     expect(bad).toEqual([]);
+  });
+});
+
+describe('composition des groupes et des opérations de configuration (ADR-0054 § 5 amendé)', () => {
+  it('groupe de saisie : exactement pool, tableau et sabre laser ; relais et cartons d’équipe : team', () => {
+    expect(GROUPE_SAISIE).toEqual([
+      'score:write_pool',
+      'score:write_tableau',
+      'score:write_sabre_laser',
+    ]);
+    for (const n of ['giveTeamCard', 'giveRelayCard', 'recordRelayScore', 'withdrawTeam']) {
+      expect(operationPermissions(contract[n as 'giveTeamCard'] as never)).toEqual([
+        'score:write_team',
+      ]);
+    }
+  });
+
+  it('configuration de l’épreuve : competition:rename seul, division comprise', () => {
+    for (const n of [
+      'saveArenaPlan',
+      'updateCompetitionSettings',
+      'includeInSeason',
+      'excludeFromSeason',
+      'resetSeason',
+      'setStripStart',
+      'setStripAvailability',
+      'configureDtView',
+      'splitCompetition',
+      'splitOffGroup',
+    ]) {
+      expect(operationPermissions(contract[n as 'saveArenaPlan'] as never)).toEqual([
+        'competition:rename',
+      ]);
+    }
+  });
+
+  it('signatures de poule et impression : groupe OU de competition:*', () => {
+    expect(contract.resetPoolSignatures.permissions).toEqual([GROUPE_COMPETITION]);
+    expect(contract.recordPrint.permissions).toEqual([GROUPE_COMPETITION]);
   });
 });
