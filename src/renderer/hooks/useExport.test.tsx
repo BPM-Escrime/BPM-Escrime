@@ -10,6 +10,7 @@ import { renderHook } from '@testing-library/react';
 import { PlatformProvider } from '../platform/PlatformContext';
 import { fakePlatform } from '../../shared/platform/testing';
 import { useExport } from './useExport';
+import type { TableauStageRecord } from '../../shared/domain/tableau/tableauStage';
 import { Fencer, Gender, FencerStatus, Competition, type Pool } from '../../shared/types';
 import { ApiError, type BpmClient } from '../../shared/api/client';
 import { BpmClientProvider } from '../api/BpmClientContext';
@@ -283,6 +284,39 @@ describe('exportResultsXML (#2394, ADR-0021)', () => {
     expect(content).toMatch(
       /<Tireur REF="3" RangInitial="3" RangFinal="[^"]*" Presence="1" Statut="N"\/>/
     );
+  });
+
+  it('tableau arrêté entre deux tours (#1957) : ses entrants sont qualifiés du tour 1', async () => {
+    const platform = fakePlatform();
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <PlatformProvider platform={platform}>{children}</PlatformProvider>
+    );
+    const pool = (id: string, fencers: Fencer[]) =>
+      ({ id, number: 1, fencers, matches: [], ranking: [] }) as unknown as Pool;
+    const [a, b, c] = [fencer('1'), fencer('2'), fencer('3')];
+    const stage = {
+      kind: 'tableau' as const,
+      stopAt: 1,
+      matches: [{ id: 's1', round: 2, position: 1, fencerA: a, fencerB: b }],
+      eliminated: [{ fencerId: b.id, round: 2, seed: 2 }],
+    } as unknown as TableauStageRecord;
+    const { result } = renderHook(
+      () =>
+        useExport({
+          competition,
+          showToast: showToast as unknown as (m: string, t?: any) => void,
+          currentPools: [pool('p2', [a])],
+          poolHistory: [[pool('p1', [a, b, c])]],
+          stageHistory: [stage],
+        }),
+      { wrapper }
+    );
+    await result.current.exportResultsXML([], [], undefined, 'file');
+    const { content } = (platform.saveFile as ReturnType<typeof vi.fn>).mock.calls[0][0];
+    const tour1 = content.split('<TourDePoules')[1].split('<Poule ')[0];
+    // b : éliminé par le tableau arrêté, mais qualifié du tour 1 ; c : éliminé au tour 1
+    expect(tour1).toMatch(/<Tireur REF="2"[^>]*Statut="Q"/);
+    expect(tour1).toMatch(/<Tireur REF="3"[^>]*Statut="N"/);
   });
 
   it('annulation du dialogue (saveFile rend false) : pas de message de succès', async () => {

@@ -33,6 +33,7 @@ import {
 } from './multiFormatExport';
 import type { XmlConsolationBracket } from './xmlTableauSuites';
 import { formulaOf, tableauQualificationOf } from '../domain/formula/formulaV2';
+import { closingRanking, roundRanking } from '../domain/pools/roundSeeding';
 import { autoFillAllPositions, planTableau } from '../domain/tableau/tableauCalculations';
 import type { TeamRow } from '../domain/teams/team.types';
 import { planTeamTableau } from '../domain/teams/teamTableau';
@@ -953,6 +954,105 @@ describe('XML : un TourDePoules par tour de poules (#1957)', () => {
       expect(statusIn(t1, ranking1[7].fencer.ref!)).toBe('N');
       if (profile === 'fie') expect(t1).toContain('NbQualifiesParIndice="7"');
     }
+  });
+
+  it('profil ffe, tours sans tableau : PhaseEnCours au dernier tour', () => {
+    const c = twoPoolRounds();
+    const xml = individualXml({ ...c, tableauMatches: undefined, finalResults: [] });
+    expect(xml).toContain('<Phases PhaseEnCours="3">');
+    expect(xml).not.toContain('<PhaseDeTableaux');
+    expect(xml).toContain('<ClassementGeneral PhaseID="5"/>');
+  });
+
+  it('tour clos classé par cumul (ADR-0036) : RangFinal du cumul, pas du tour seul', () => {
+    const c = twoPoolRounds();
+    const [round1] = c.previousPoolRounds!;
+    // Tour 2 joué à l'envers du tour 1 : le dernier de chaque poule gagne tout
+    const round2 = c.pools!.map(p =>
+      playedPool(p.number, [...p.fencers].reverse(), p.referees![0])
+    );
+    // Trois tours : le tour 2, clos, est classé par cumul des tours 1 et 2
+    const f = c.competition.settings!.formula!;
+    let k = 0;
+    const formula = {
+      ...f,
+      phases: [
+        ...f.phases.map(p =>
+          p.kind === 'pool' && k++ === 1 ? { ...p, ranking: 'cumulative' } : p
+        ),
+      ],
+    };
+    const pools = f.phases.filter(p => p.kind === 'pool');
+    formula.phases.splice(2, 0, { ...pools[1], id: 'tour-3' });
+    const competition = {
+      ...c.competition,
+      settings: { ...c.competition.settings, formula },
+    } as Competition;
+    const round3 = [playedPool(1, round2[0].fencers.slice(0, 2), mkReferee(1))];
+    const cumul = closingRanking({
+      formula: formula as never,
+      round: 1,
+      pools: round2,
+      before: [round1],
+      isLaserSabre: false,
+    });
+    const alone = roundRanking(round2, false);
+    const rankIn = (rows: PoolRanking[], id: string) => rows.find(r => r.fencer.id === id)?.rank;
+    // Le cas discrimine : au moins un tireur n'a pas le même rang
+    const differs = round2
+      .flatMap(p => p.fencers)
+      .find(x => rankIn(cumul, x.id) !== rankIn(alone, x.id))!;
+    expect(differs).toBeDefined();
+    const xml = individualXml({
+      ...c,
+      competition,
+      pools: round3,
+      previousPoolRounds: [round1, round2],
+      tableauMatches: undefined,
+    });
+    const t2 = tours(xml)[1];
+    expect(t2).toMatch(
+      new RegExp(
+        `<Tireur REF="${differs.ref}" RangInitial="\\d+" RangFinal="${rankIn(cumul, differs.id)}"`
+      )
+    );
+  });
+
+  it('profil ffe, tour clos : un tireur sorti garde sa sortie (A, E, F), pas N', () => {
+    const c = twoPoolRounds();
+    const ranking1 = overallRanking(c.previousPoolRounds![0]);
+    const out = ranking1[7].fencer;
+    const round1 = c.previousPoolRounds![0].map(p => ({
+      ...p,
+      fencers: p.fencers.map(x => (x.id === out.id ? { ...x, status: FencerStatus.ABANDONED } : x)),
+    }));
+    const [t1] = tours(individualXml({ ...c, previousPoolRounds: [round1] }));
+    expect(statusIn(t1, out.ref!)).toBe('A');
+    expect(statusIn(t1, ranking1[6].fencer.ref!)).toBe('N');
+  });
+
+  it('profil fie, plusieurs tours : exemptés du tour listés au dernier tour seulement', () => {
+    const c = twoPoolRounds();
+    // Entrée directe au tableau : absente des poules
+    const exempt = mkFencer(9);
+    const ranking2 = overallRanking(c.pools!);
+    const seeding = [{ ...ranking2[0], fencer: exempt }, ...ranking2].map((r, i) => ({
+      ...r,
+      rank: i + 1,
+    }));
+    const { matches } = playedTableau(seeding, { referee: mkReferee(1) });
+    const xml = individualXml(
+      {
+        ...c,
+        tableauMatches: matches,
+        finalResults: finalFrom(seeding),
+        fencers: [...c.fencers!, exempt],
+      },
+      'fie'
+    );
+    const [t1, t2] = tours(xml);
+    expect(t1).not.toContain(`<Tireur REF="${exempt.ref}"`);
+    expect(t2).toContain(`<Tireur REF="${exempt.ref}" RangInitial="7" Statut="X"/>`);
   });
 
   it('un seul tour : sortie inchangée sans tours clos ou avec une liste vide', () => {

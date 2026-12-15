@@ -609,6 +609,26 @@ d('tableau arrêté puis tour de poules (docs/adr/0037, 0042)', () => {
     return { comp, tableau, closed };
   }
 
+  it('export XML : les entrants du tableau arrêté sont qualifiés du tour 1, éliminés compris (#1957)', async () => {
+    const { comp } = await stopped();
+    await call('generatePools', { competitionId: comp.id });
+    await playPools(comp.id, false, false);
+    const fencers = db.getFencersByCompetition(comp.id);
+    const xml = competitionResultsXml(ctx, comp.id);
+    const tours = xml.split('<TourDePoules').slice(1);
+    expect(tours).toHaveLength(2);
+    const list = tours[0].split('<Poule ')[0];
+    // 16 au tableau arrêté : tous Q au tour 1, y compris les 8 qu'il a éliminés
+    expect(fencers.filter(f => f.status === FencerStatus.ELIMINATED)).toHaveLength(8);
+    for (const f of fencers)
+      expect(list).toMatch(new RegExp(`<Tireur REF="${f.ref}"[^>]*Statut="Q"`));
+    // Le moteur n'écrit pas le tableau arrêté (ADR-0076 décision 6)
+    expect(xml).not.toContain('<PhaseDeTableaux');
+    const fie = competitionResultsXml(ctx, comp.id, { profile: 'fie' });
+    expect(fie.split('<TourDePoules')[1]).toMatch(/NbQualifiesParIndice="16"/);
+    expect(await fieXsdErrors(fie)).toEqual([]);
+  });
+
   it('étape close : plus de préparation figée, tour suivant à préparer (docs/adr/0066)', async () => {
     const { comp } = await stopped();
     expect(session(comp.id).poolPreparation).toBeUndefined();
