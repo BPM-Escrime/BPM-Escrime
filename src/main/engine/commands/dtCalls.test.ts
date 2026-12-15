@@ -3,8 +3,9 @@
  * serveur distant, relu par listDtCalls, suivi par onDtCalls, acquitté par acknowledgeDtCall
  * (idempotent). Sans base : un appel n'est pas un fait de l'épreuve.
  */
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { invoke, subscribe } from '../api/engine';
+import { onCompetitionEvent, type CompetitionEventPayload } from '../api/events';
 import type { CommandContext } from './context';
 import type { DtCallChange } from '../../../shared/domain/dtCalls/dtCalls';
 import { resetDtCalls } from './dtCalls';
@@ -98,5 +99,24 @@ describe('appels du DT par le contrat (ADR-0059)', () => {
     raiseStripDtCall(null, abandon('arena1'));
     off();
     expect(seen).toEqual([]);
+  });
+
+  it('acquitter n’écrit rien au journal : révision inchangée, aucune diffusion (ADR-0005)', async () => {
+    // Journal simulé en lecture seule : toute écriture échouerait (méthode absente)
+    const getRevision = vi.fn(() => 3);
+    const journaled = {
+      db: {
+        eventLog: { getRevision, hasCommand: () => false },
+        transaction: (fn: () => unknown) => fn(),
+      },
+    } as unknown as CommandContext;
+    const published: CompetitionEventPayload[] = [];
+    const off = onCompetitionEvent(e => published.push(e));
+    raiseStripDtCall('c1', abandon('arena1'));
+    await invoke(journaled, 'acknowledgeDtCall', { competitionId: 'c1', arenaId: 'arena1' });
+    off();
+    expect(getRevision).toHaveBeenCalled();
+    expect(published).toEqual([]);
+    expect(await invoke(ctx, 'listDtCalls', { competitionId: 'c1' })).toEqual([]);
   });
 });
