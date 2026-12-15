@@ -144,7 +144,6 @@ export type RemoteServerHandle = Pick<
   | 'setArenaPassword'
   | 'setOrgNote'
   | 'clearOrgNote'
-  | 'acknowledgeDTCall'
   | 'requestMatchSignature'
   | 'updateMatchArena'
   | 'updatePoolFencers'

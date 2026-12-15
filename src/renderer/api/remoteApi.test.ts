@@ -96,7 +96,6 @@ const CALLS: Array<[string, () => Promise<unknown>]> = [
         scoreB: 9,
       }),
   ],
-  ['acknowledgeDTCall', () => api.acknowledgeDTCall('c1', 'arena1')],
   ['updatePoolFencers', () => api.updatePoolFencers('c1', [{ poolId: 'p1', fencers: [fencer] }])],
   ['syncPoolMatches', () => api.syncPoolMatches('c1', [{ poolId: 'p1', matches: [{ id: 'm1' }] }])],
   [
@@ -277,9 +276,9 @@ describe('remoteApi : avis', () => {
       scoreB: 3,
     });
     events.emit('onRemoteActivity', {
-      kind: 'dt_call_cancelled',
+      kind: 'org_note_changed',
       competitionId: 'c1',
-      arenaId: 'a',
+      note: null,
     });
     events.emit('onRemoteActivity', {
       kind: 'match_finished',

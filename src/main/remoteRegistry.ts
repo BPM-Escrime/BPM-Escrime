@@ -5,7 +5,7 @@
  */
 import type { RemoteScoreServer } from './remoteScoreServer';
 import { getSharedMainWindow } from './mainWindowRef';
-import { publishRemoteClients } from './engine/api/events';
+import { onDtCallChangeEvent, publishRemoteClients } from './engine/api/events';
 import type { ConnectedClient } from '../shared/types/preload';
 
 // Remote score servers — one per competition (key = competitionId)
@@ -46,3 +46,14 @@ export function sendClientListToWindow(
   const owner = [...remoteServers].find(([, e]) => e.server === server)?.[0] ?? null;
   publishRemoteClients({ competitionId: owner, clients });
 }
+
+/**
+ * Appel du DT acquitté depuis n'importe quel poste (écran, poste client, agent) : la tablette de
+ * la piste est prévenue (`dt_call_ack`) par le serveur de l'épreuve, s'il tourne (docs/adr/0059
+ * §2). Un seul abonnement pour le processus, posé au chargement du registre.
+ */
+export const stopDtCallAckForwarding = onDtCallChangeEvent(({ change, call }) => {
+  if (change === 'acknowledged') {
+    remoteServers.get(call.competitionId)?.server.acknowledgeDTCall(call.arenaId);
+  }
+});

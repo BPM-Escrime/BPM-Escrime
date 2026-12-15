@@ -55,7 +55,6 @@ function fakeServer() {
       }),
       setOrgNote: spy('setOrgNote'),
       clearOrgNote: spy('clearOrgNote'),
-      acknowledgeDTCall: spy('acknowledgeDTCall'),
       requestMatchSignature: vi.fn((arenaId: string) => arenaId === 'arena1'),
       updateMatchArena: spy('updateMatchArena'),
       updatePoolFencers: spy('updatePoolFencers'),
@@ -437,7 +436,6 @@ describe('mots de passe, inscription, pointage, espace formateurs', () => {
       ['setRemoteStripCount', { ...input, count: 2 }],
       ['pushPoolsToStrips', { ...input, pools: [] }],
       ['sendClientCommand', { ...input, socketId: 's1', command: { type: 'ping' } }],
-      ['acknowledgeDtCall', { ...input, arenaId: 'arena1' }],
     ];
     for (const [name, payload] of cases) {
       expect(await refusal(name, payload), name).toBe('remote_not_running');

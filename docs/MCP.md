@@ -244,11 +244,11 @@ compris) reste à faire, de même que le calcul du tableau déplacé de `src/ren
 
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-## Référence des outils (123)
+## Référence des outils (125)
 
 Générée depuis les schémas des outils (`src/main/mcp/*Tools.ts`).
 
-### En lecture (46)
+### En lecture (47)
 
 ### `list_competitions` — Lister les épreuves
 
@@ -603,6 +603,14 @@ Aucun argument.
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
 
+### `list_dt_calls` — Appels du DT en cours
+
+*lecture.* Appels du DT en cours dans l’épreuve (carton noir, abandon, interruption signalés par la tablette ou l’appareil de piste), du plus ancien au plus récent : arène, numéro de piste et de match, motif, tireur (identifiant), heure. Identifiants seulement.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+
 ### `get_strip_plan` — Plan des pistes
 
 *lecture.* Plan des pistes de l’épreuve : première piste et pistes indisponibles (plan par défaut : piste 1, aucune indisponible ; updatedAt null).
@@ -619,7 +627,7 @@ Aucun argument.
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
 
-### En écriture, sur autorisation (77)
+### En écriture, sur autorisation (78)
 
 ### `create_competition` — Créer une épreuve
 
@@ -1271,6 +1279,15 @@ Aucun argument.
 | `dayId` | string | oui | Identifiant de la journée (listEventDays) |
 | `expectedVersion` | integer | oui |  |
 | `confirmMoves` | boolean |  |  |
+
+### `acknowledge_dt_call` — Acquitter un appel du DT
+
+*écriture, idempotent.* Acquitte l’appel du DT d’une arène : retiré des appels en cours sur tous les postes, la tablette de la piste est prévenue. Aucun appel en cours sur l’arène : rien ne change.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `arenaId` | string | oui | Identifiant de l’arène (« arena1 », listRemoteArenas) |
 
 ### `close_pool_round` — Clore le tour de poules
 

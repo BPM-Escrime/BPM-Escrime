@@ -4,88 +4,169 @@
  * Licensed under GPL-3.0
  */
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useTranslation } from '../hooks/useTranslation';
 import { formatTime } from '../../shared/utils/localeFormat';
 import { requestBlackCardReport, requestConfirmAbandon } from '../services/dtCallEvents';
-import { useRemoteApi } from '../api/remoteApi';
+import { useBpmClient } from '../api/BpmClientContext';
+import type { DtCall, DtCallChange } from '../../shared/domain/dtCalls/dtCalls';
 
-interface DTCallEntry {
-  id: string;
-  arenaId: string;
-  arenaNumber: number | null;
-  matchNumber: number | null;
-  competitionId: string | null;
-  timestamp: number;
+interface DTCallEntry extends DtCall {
   acknowledging: boolean;
-  reason?: 'black_card' | 'abandon';
-  fencerId?: string | null;
-  fencerName?: string | null;
 }
 
-const DTCallNotification: React.FC = () => {
+/** Alerte sonore de l'appel */
+function playAlert(): void {
+  try {
+    const ctx = new AudioContext();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.frequency.setValueAtTime(880, ctx.currentTime);
+    osc.frequency.setValueAtTime(660, ctx.currentTime + 0.15);
+    osc.frequency.setValueAtTime(880, ctx.currentTime + 0.3);
+    gain.gain.setValueAtTime(0.3, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.5);
+  } catch {
+    // AudioContext non disponible
+  }
+}
+
+const sameArena = (a: DtCall, b: DtCall): boolean =>
+  a.competitionId === b.competitionId && a.arenaId === b.arenaId;
+
+interface Props {
+  /** Épreuves suivies (onglets ouverts, épreuves du jour : services/dtCallScope) */
+  competitionIds: readonly string[];
+}
+
+/**
+ * Appels du DT en cours (docs/adr/0059 §3) : relus par listDtCalls au montage et à la
+ * reconnexion au poste serveur, puis tenus à jour par onDtCalls. Même composant sur le poste
+ * serveur et sur un poste client (opérations relayées). Une seule alerte sonore par appel.
+ */
+const DTCallNotification: React.FC<Props> = ({ competitionIds }) => {
   const { t } = useTranslation();
-  const remote = useRemoteApi();
+  const client = useBpmClient();
   const [calls, setCalls] = useState<DTCallEntry[]>([]);
+  /** Noms des tireurs par épreuve, résolus dans l'épreuve (l'appel ne porte que l'identifiant) */
+  const [names, setNames] = useState<Record<string, Record<string, string>>>({});
+  const sounded = useRef(new Set<string>());
+  const namesAsked = useRef(new Set<string>());
+  const key = competitionIds.join('\n');
+  const ids = useMemo(() => (key ? key.split('\n') : []), [key]);
+
+  /** Alerte pour les appels encore jamais sonnés sur cet écran */
+  const announce = useCallback((list: readonly DtCall[]) => {
+    const fresh = list.filter(c => !sounded.current.has(c.id));
+    for (const c of fresh) sounded.current.add(c.id);
+    if (fresh.length > 0) playAlert();
+  }, []);
+
+  const load = useCallback(async () => {
+    const read = await Promise.all(
+      ids.map(competitionId =>
+        client.query('listDtCalls', { competitionId }).then(
+          list => ({ competitionId, list }),
+          // Épreuve hors de la portée du compte, poste sans droit de saisie : rien à suivre
+          () => null
+        )
+      )
+    );
+    const fresh = read.filter((r): r is { competitionId: string; list: DtCall[] } => !!r?.list);
+    const relu = new Set(fresh.map(r => r.competitionId));
+    setCalls(prev => {
+      const pending = new Set(prev.filter(c => c.acknowledging).map(c => c.id));
+      const kept = prev.filter(c => ids.includes(c.competitionId) && !relu.has(c.competitionId));
+      const reread = fresh.flatMap(r =>
+        r.list.map(c => ({ ...c, acknowledging: pending.has(c.id) }))
+      );
+      return [...kept, ...reread];
+    });
+    announce(fresh.flatMap(r => r.list));
+  }, [client, ids, announce]);
+
+  const apply = useCallback(
+    ({ change, call }: DtCallChange) => {
+      if (change === 'raised') {
+        setCalls(prev => [
+          ...prev.filter(c => !sameArena(c, call)),
+          { ...call, acknowledging: false },
+        ]);
+        announce([call]);
+      } else {
+        setCalls(prev => prev.filter(c => c.id !== call.id));
+      }
+    },
+    [announce]
+  );
 
   useEffect(() => {
-    const unsub = remote.onActivity('dt_call', undefined, data => {
-      setCalls(prev => {
-        // remplacer un appel existant pour la même arène
-        const filtered = prev.filter(c => c.arenaId !== data.arenaId);
-        return [
-          ...filtered,
-          {
-            id: `${data.arenaId}-${data.timestamp}`,
-            arenaId: data.arenaId,
-            arenaNumber: data.arenaNumber,
-            matchNumber: data.matchNumber,
-            competitionId: data.competitionId,
-            timestamp: data.timestamp,
-            acknowledging: false,
-            reason: data.reason,
-            fencerId: data.fencerId,
-            fencerName: data.fencerName,
-          },
-        ];
-      });
-      // Alerte sonore
+    setCalls(prev => prev.filter(c => ids.includes(c.competitionId)));
+    void load();
+    const offs = ids.map(competitionId => {
       try {
-        const ctx = new AudioContext();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.frequency.setValueAtTime(880, ctx.currentTime);
-        osc.frequency.setValueAtTime(660, ctx.currentTime + 0.15);
-        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.3);
-        gain.gain.setValueAtTime(0.3, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
-        osc.start(ctx.currentTime);
-        osc.stop(ctx.currentTime + 0.5);
+        return client.subscribe('onDtCalls', { competitionId }, e => {
+          if (e.call.competitionId === competitionId) apply(e);
+        });
       } catch {
-        // AudioContext non disponible
+        return () => undefined;
       }
     });
-    return unsub;
-  }, [remote]);
+    return () => offs.forEach(off => off());
+  }, [client, ids, load, apply]);
 
+  // Reconnexion au poste serveur : les avis manqués pendant la coupure sont relus
   useEffect(() => {
-    const unsub = remote.onActivity('dt_call_cancelled', undefined, data => {
-      setCalls(prev => prev.filter(c => c.arenaId !== data.arenaId));
-    });
-    return unsub;
-  }, [remote]);
+    let off: () => void = () => undefined;
+    try {
+      off = client.subscribe('onClientConnection', {}, s => {
+        if (s.status === 'connected') void load();
+      });
+    } catch {
+      /* hors Electron : pas de poste client */
+    }
+    return off;
+  }, [client, load]);
+
+  // Nom du tireur : lu dans l'épreuve, une fois par appel qui le demande
+  useEffect(() => {
+    for (const call of calls) {
+      if (!call.fencerId || names[call.competitionId]?.[call.fencerId]) continue;
+      if (namesAsked.current.has(call.id)) continue;
+      namesAsked.current.add(call.id);
+      const competitionId = call.competitionId;
+      client.query('listFencers', { competitionId }).then(
+        fencers =>
+          setNames(prev => ({
+            ...prev,
+            [competitionId]: Object.fromEntries(
+              fencers.map(f => [f.id, `${f.lastName ?? ''} ${f.firstName ?? ''}`.trim()])
+            ),
+          })),
+        () => undefined
+      );
+    }
+  }, [calls, names, client]);
 
   const acknowledge = useCallback(
     async (call: DTCallEntry) => {
       setCalls(prev => prev.map(c => (c.id === call.id ? { ...c, acknowledging: true } : c)));
-      if (call.competitionId) {
-        await remote.acknowledgeDTCall(call.competitionId, call.arenaId);
+      try {
+        await client.call('acknowledgeDtCall', {
+          competitionId: call.competitionId,
+          arenaId: call.arenaId,
+        });
+        setCalls(prev => prev.filter(c => c.id !== call.id));
+      } catch {
+        // Refus (droit, poste serveur injoignable) : l'appel reste affiché
+        setCalls(prev => prev.map(c => (c.id === call.id ? { ...c, acknowledging: false } : c)));
       }
-      setCalls(prev => prev.filter(c => c.id !== call.id));
     },
-    [remote]
+    [client]
   );
 
   // Abandon signalé par l'appareil : le DT confirme, puis l'appel est soldé (#2000)
@@ -96,6 +177,9 @@ const DTCallNotification: React.FC = () => {
     },
     [acknowledge]
   );
+
+  const nameOf = (call: DTCallEntry): string | null =>
+    (call.fencerId && names[call.competitionId]?.[call.fencerId]) || null;
 
   if (calls.length === 0) return null;
 
@@ -121,13 +205,13 @@ const DTCallNotification: React.FC = () => {
           {call.reason === 'black_card' && (
             <div className="dt-call-notification-3">
               {t('dtCall.black_card')}
-              {call.fencerName ? ` — ${call.fencerName}` : ''} {t('dtCall.black_card_note')}
+              {nameOf(call) ? ` — ${nameOf(call)}` : ''} {t('dtCall.black_card_note')}
             </div>
           )}
           {call.reason === 'abandon' && (
             <div className="dt-call-notification-3">
               {t('dtCall.abandon')}
-              {call.fencerName ? ` — ${call.fencerName}` : ''} {t('dtCall.abandon_note')}
+              {nameOf(call) ? ` — ${nameOf(call)}` : ''} {t('dtCall.abandon_note')}
             </div>
           )}
           {call.matchNumber != null && (
