@@ -58,11 +58,33 @@ describe('comptes du multi-poste (docs/adr/0029)', () => {
       'dayDirector',
       'competitionDirector',
       'checkIn',
-      'referee',
       'public',
     ] as const) {
       expect(accounts.create({ login: `r-${role}`, password: PASSWORD, role }).role).toBe(role);
     }
+    // Arbitre : portée `arena` obligatoire, imposée par le moteur et non par l'écran (ADR-0029)
+    expect(() =>
+      accounts.create({ login: 'r-referee', password: PASSWORD, role: 'referee' })
+    ).toThrow(expect.objectContaining({ code: 'invalid_input' }));
+    const referee = accounts.create({
+      login: 'r-referee',
+      password: PASSWORD,
+      role: 'referee',
+      scopes: [{ type: 'arena', id: '3' }],
+    });
+    expect(referee.role).toBe('referee');
+    expect(referee.arena).toBe(3);
+    // Les épreuves désignées à la création deviennent des portées `competition`
+    const dt = accounts.create({
+      login: 'r-dt',
+      password: PASSWORD,
+      role: 'competitionDirector',
+      competitionIds: ['c1', 'c2'],
+    });
+    expect(dt.scopes).toEqual([
+      { type: 'competition', id: 'c1' },
+      { type: 'competition', id: 'c2' },
+    ]);
     expect(() =>
       accounts.create({ login: 'x1', password: PASSWORD, role: 'inconnu' as never })
     ).toThrow(expect.objectContaining({ code: 'permission_denied' }));

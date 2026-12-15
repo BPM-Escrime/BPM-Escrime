@@ -249,7 +249,11 @@ describe('anti-escalade à l’écriture (ADR-0054 § 2)', () => {
     const role = h.createRole(local, { name: 'Pointeur2', permissions: ['checkin:write'] }) as any;
     const made = create(
       'Ff',
-      { role: 'referee', roleIds: ['referee', role.id], competitionIds: ['c1'] },
+      {
+        role: 'competitionDirector',
+        roleIds: ['competitionDirector', role.id],
+        competitionIds: ['c1'],
+      },
       local
     ) as any;
     expect(made.scopes).toEqual([{ type: 'competition', id: 'c1' }]);
