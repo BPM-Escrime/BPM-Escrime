@@ -9,6 +9,7 @@ import type { TableauStageRecord } from '../tableau/tableauStage';
 import { originFinalRanking } from '../formula/splitPlan';
 import { abandonLastPlacements, placeAbandonLast } from './abandonLast';
 import { resultsRanking } from './resultsRanking';
+import { finalRanking } from './finalRanking';
 
 const fencer = (id: string, patch: Partial<Fencer> = {}): Fencer =>
   ({ id, firstName: id, lastName: id, status: FencerStatus.CHECKED_IN, ...patch }) as Fencer;
@@ -215,5 +216,33 @@ describe('place au classement final (docs/adr/0083)', () => {
       abandonLast: [placement],
     });
     expect(out.ranking.map(r => r.fencer.id).slice(3, 7)).toEqual(['f1', 'a2', 'a1', 't1']);
+  });
+
+  it('un exclu de la phase reste au bas sans rang, derrière les abandons concernés ; les autres renumérotés (F4d)', () => {
+    const excluded = fencer('n2', { status: FencerStatus.EXCLUDED });
+    const withExcluded = ranking.map(r => (r.fencer.id === 'n2' ? row(excluded, r.rank) : r));
+    const out = finalRanking({
+      finalResults: [],
+      poolRanking: originFinalRanking(withExcluded, [], [], undefined, [placement]).ranking,
+    });
+    expect(out.map(e => e.fencer.id)).toEqual([
+      'n1',
+      'n3',
+      'f1',
+      'a2',
+      'a1',
+      't1',
+      'p1',
+      'p2',
+      'n2',
+    ]);
+    expect(out.map(e => e.rank)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, null]);
+  });
+
+  it('classement du tour inchangé : le classement reçu n’est pas modifié', () => {
+    const before = ranking.map(r => ({ ...r }));
+    placeAbandonLast(ranking, [placement]);
+    originFinalRanking(ranking, [], [], undefined, [placement]);
+    expect(ranking).toEqual(before);
   });
 });

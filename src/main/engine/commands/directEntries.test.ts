@@ -47,6 +47,7 @@ import { buildPools } from '../../../shared/utils/poolOrchestration';
 import { CONTRACT_MCP_TOOLS } from '../api/mcpAdapter';
 import { FFE_EPEE_2025_2026 } from '../../../shared/domain/formula/presets/ffe-2025-2026-epee';
 import { competitionResultsXml, exportResults } from './exportResults';
+import { handleMcpMessage } from '../../mcp/mcpServer';
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
   default: (await import('../../../database/testing/nodeSqliteDatabase')).NodeSqliteDatabase,
@@ -873,8 +874,22 @@ d('numéros de série et entrée qui complète l’effectif (23.2, épée hommes
         for (const p of pools())
           for (const m of p.matches) if (m.status !== MatchStatus.FINISHED) await score(m);
         await call('generateTableau', { competitionId: id });
+        // Classement du tour (enregistré) et qualifiés du tableau final, par nom
+        const nameOf = (fid: string) => db.getFencer(fid)!.lastName;
+        const roundRanking = (session(id).overallRanking as Array<{ fencer: { id: string } }>).map(
+          e => nameOf(e.fencer.id)
+        );
+        const qualified = [
+          ...new Set(
+            (session(id).tableauMatches as TableauMatch[])
+              .flatMap(m => [m.fencerA?.id, m.fencerB?.id])
+              .filter((y): y is string => !!y)
+          ),
+        ]
+          .map(nameOf)
+          .sort();
         await playBracket(id);
-        return { id, r, x, restant, fie, ffe, issued };
+        return { id, r, x, restant, fie, ffe, issued, roundRanking, qualified };
       }
 
       it('classés aux deux dernières places de la nationale (ordre d’entrée), derrière forfait et abandon des entrées directes, devant les éliminés d’avant ; FFF et XML ffe / fie suivent', async () => {
@@ -917,11 +932,85 @@ d('numéros de série et entrée qui complète l’effectif (23.2, épée hommes
               return Number(/Classement="(\d+)"/.exec(line!)![1]);
             };
             expect(issued.map(xmlRank), profile).toEqual([19, 20]);
+            // Statut inchangé : abandon (A) au profil ffe, motif médical (MED) au profil fie
+            const statut = profile === 'ffe' ? 'A' : 'MED';
+            for (const fid of issued) {
+              const name = db.getFencer(fid)!.lastName;
+              const line = xml
+                .split('\n')
+                .find(l => /<Tireur\b/.test(l) && l.includes(`"${name}"`));
+              expect(line, profile).toContain(`Statut="${statut}"`);
+            }
+          }
+          // Outil MCP export_results : même rang (FFF, XML FIE)
+          const deps = {
+            db,
+            notify: () => {},
+            remoteServers: () => [],
+            allowedRoots: () => [dir],
+          } as never;
+          const tool = async (format: string, file: string) => {
+            const reply = (await handleMcpMessage(
+              {
+                jsonrpc: '2.0',
+                id: 1,
+                method: 'tools/call',
+                params: {
+                  name: 'export_results',
+                  arguments: { competitionId: id, format, path: path.join(dir, file) },
+                },
+              },
+              deps,
+              '1',
+              undefined,
+              true
+            )) as { result?: { isError?: boolean; content: Array<{ text: string }> } };
+            expect(reply.result?.isError, reply.result?.content[0].text).toBeFalsy();
+            return path.join(dir, file);
+          };
+          const mcpLines = fs.readFileSync(await tool('fff', 'mcp.fff'), 'latin1').split(/\r?\n/);
+          const mcpRank = (fid: string) => {
+            const name = db.getFencer(fid)!.lastName;
+            return Number(
+              mcpLines
+                .find(l => l.startsWith(`${name},`))!
+                .split(';')[3]
+                .replace(/,$/, '')
+            );
+          };
+          expect(issued.map(mcpRank)).toEqual([19, 20]);
+          const mcpFie = fs.readFileSync(await tool('xml-fie', 'mcp-fie.xml'), 'utf-8');
+          for (const [i, fid] of issued.entries()) {
+            const name = db.getFencer(fid)!.lastName;
+            const line = mcpFie
+              .split('\n')
+              .find(l => /<Tireur\b/.test(l) && l.includes(`"${name}"`))!;
+            expect(line).toContain(`Classement="${19 + i}"`);
+            expect(line).toContain('Statut="MED"');
           }
         } finally {
           fs.rmSync(dir, { recursive: true, force: true });
         }
       }, 60_000);
+
+      it('classement du tour et qualification inchangés par le réglage : seul le classement final bouge', async () => {
+        for (const setting of [true, false]) {
+          const w = await withWithdrawals(setting);
+          // Qualification : tableau final de 8, sans aucun tireur retiré
+          expect(w.qualified, String(setting)).toHaveLength(8);
+          for (const y of [w.x, w.restant, w.fie, w.ffe])
+            expect(w.qualified, String(setting)).not.toContain(db.getFencer(y)!.lastName);
+          // Classement du tour : les issus de la qualificative restent devant les entrées directes
+          const name = (fid: string) => db.getFencer(fid)!.lastName;
+          for (const y of [w.x, w.restant])
+            expect(w.roundRanking.indexOf(name(y)), String(setting)).toBeLessThan(
+              w.roundRanking.indexOf(name(w.fie))
+            );
+          // Classement final : derrière elles avec le réglage seulement
+          const final = resultsData(ctx, w.id).finalRanking.map(e => e.fencer.id);
+          expect(final.indexOf(w.x) > final.indexOf(w.fie), String(setting)).toBe(setting);
+        }
+      }, 120_000);
 
       it('réglage absent : classement générique (retraits de la nationale ensemble, dans l’ordre des poules)', async () => {
         const { id, r, x, restant, fie, ffe } = await withWithdrawals(false);
