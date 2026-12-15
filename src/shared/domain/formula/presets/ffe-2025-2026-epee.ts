@@ -11,9 +11,10 @@
  *   un modèle par sexe ; quand elle est la même (25.3 et 25.4, 26.1), un seul modèle ;
  * - motifs de championnat : à confirmer sur des XML réels de l'extranet ;
  * - épreuves nationales hommes M17 / M20 (19.2) : qualificative et nationale dans la même épreuve
- *   sur 1,5 jour au-delà de 96 inscrits (entrée directe, effectif cible, docs/adr/0048), sur une
- *   journée sinon ; ex aequo à la coupe de la nationale : barrage en 5 touches (docs/adr/0049).
- * Non livré : épée hommes senior (23.2 : entrées par le classement FIE et le classement FFE,
+ *   sur 1,5 jour au-delà de 96 inscrits (entrée directe, effectif cible, docs/adr/0048) ; ex
+ *   aequo à la coupe de la nationale : barrage en 5 touches (docs/adr/0049).
+ * Non livré : épreuve nationale M17 / M20 hommes de 96 inscrits ou moins (19 : « une journée,
+ * sans épreuve qualificative », formule non donnée, docs/adr/0047) ; épée hommes senior (23.2 : entrées par le classement FIE et le classement FFE,
  * non par une plage du rang d'entrée, et nombre X de qualifiés des poules variable, lot B avec
  * ADR) ; M23 (22) et vétérans (27, 29) : catégories livrées depuis #2371 (docs/adr/0050), mais le
  * catalogue fleuret n'a pas encore de modèle équivalent ; Fête des Jeunes M15 par équipes (17.2 :
@@ -166,23 +167,6 @@ export const FFE_EPEE_2025_2026: readonly FormulaTemplate[] = [
     },
     '19, 19.2 — au-delà de 96 inscrits, qualificative la veille, sans quota : 1 tour de poules à 7 ou 6, décalage par club, jusqu’à 20 % d’éliminés (20 % par défaut, à régler par le DT), 32 qualifiés pour la nationale à l’issue des poules (en cas d’égalité, départagés par leur classement initial), tableau qui qualifie 64 tireurs ; nationale de 96 : tour de poules à 6, décalage par club, 64 qualifiés, en cas d’égalité départagés par un barrage en 5 touches (ADR-0049), tableau sans repêchage, tireurs placés dans les poules selon la qualificative ; abandon pendant le tour de poules d’un tireur issu de la qualificative classé dernier : non géré',
     nationaleOnePointFive()
-  ),
-  ffe(
-    'ind-nationale-m17-m20-hommes-1-jour',
-    'Épreuve nationale M17 / M20 hommes sur 1 jour, 96 inscrits ou moins',
-    {
-      categories: M17_M20,
-      team: false,
-      genders: [Gender.MALE],
-      entries: { max: 96 },
-    },
-    '19 — 96 inscrits ou moins à la clôture des engagements : une journée, sans épreuve qualificative. Le règlement ne donne pas la formule de ce cas (à valider) : formule de la nationale de 19.2 reprise, tour de poules à 6, ou à 5 si l’effectif n’est pas un multiple de 6, décalage par club, 64 qualifiés, en cas d’égalité départagés par un barrage en 5 touches (ADR-0049), tableau sans repêchage',
-    formulaV2([
-      // Poules de 6, ou de 5 quand l'effectif n'est pas un multiple de 6 (« à 6 » seul n'en
-      // tirerait aucune : le règlement ne donne pas la formule de ce cas)
-      poolRound({ sizeMin: 5, sizeMax: 6, maxScore: 5, qualification: NATIONALE_QUALIFICATION }),
-      tableau({ maxScore: 15 }),
-    ])
   ),
   ffe(
     'ind-m17-m20-n1',

@@ -1,6 +1,6 @@
 # ADR-0047 — Modèles de formule fédéraux (FFE, FIE, ASL) par saison, statut de validation, et modèle proposé à la création selon l'en-tête fédéral
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-11-28) ; amendée le 2026-11-28 (score : `genders` ne compte pas pour un modèle dont le championnat n'est pas reconnu ; validé par le mainteneur) ; amendée le 2026-11-29 (classement par groupe, fournis puis personnels ; modèles bpm retirés en G0 gardés pour l'origine ; validé par le mainteneur) ; amendée le 2026-11-29 (formule mixte A et nationales fleuret sur 1,5 jour livrées en G5 ; validé par le mainteneur) ; amendée le 2026-11-29 (constat des exports réels ; motif `championship` cherché aussi dans le titre de l'épreuve, `title` ; étape G4 ; validé par le mainteneur) ; amendée le 2026-12-11 (niveau de l'épreuve tiré du `Domaine`, du `Niveau` et du titre ; un modèle d'un autre niveau est déclassé ; #2677 ; validé par le mainteneur) ; amendée le 2026-12-14 (standard « bpm » Sabre Laser individuel avec 3e place, livret 2 IX.2.4 ; une épreuve existante de l'ancien standard passe « Adaptée » ; #2370 ; validé par le mainteneur le 2026-12-14)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-11-28) ; amendée le 2026-11-28 (score : `genders` ne compte pas pour un modèle dont le championnat n'est pas reconnu ; validé par le mainteneur) ; amendée le 2026-11-29 (classement par groupe, fournis puis personnels ; modèles bpm retirés en G0 gardés pour l'origine ; validé par le mainteneur) ; amendée le 2026-11-29 (formule mixte A et nationales fleuret sur 1,5 jour livrées en G5 ; validé par le mainteneur) ; amendée le 2026-11-29 (constat des exports réels ; motif `championship` cherché aussi dans le titre de l'épreuve, `title` ; étape G4 ; validé par le mainteneur) ; amendée le 2026-12-11 (niveau de l'épreuve tiré du `Domaine`, du `Niveau` et du titre ; un modèle d'un autre niveau est déclassé ; #2677 ; validé par le mainteneur) ; amendée le 2026-12-14 (standard « bpm » Sabre Laser individuel avec 3e place, livret 2 IX.2.4 ; une épreuve existante de l'ancien standard passe « Adaptée » ; #2370 ; validé par le mainteneur le 2026-12-14) ; amendée le 2026-12-15 (RS épée 2025-2026 fourni : modèles FFE épée dans `ffe-2025-2026-epee.ts`, un fichier par règlement et saison ; barrage admis dans le catalogue ; #2356 ; validé par le mainteneur le 2026-12-15)
 - **Date** : 2026-11-28
 - **Tickets** : #1948 (lot 5, étape G3) ; #2677 (niveau de l'épreuve, amendement du 2026-12-11) ; #2370 (3e place du standard Sabre Laser, amendement du 2026-12-14) ; précise [ADR-0033](0033-modeles-de-formule.md) (modèles fournis, `listFormulaTemplates`, `applyFormulaTemplate`) et [ADR-0036](0036-formule-v2-arbre-par-phase.md) (corps `formula` en v2) ; s'appuie sur [ADR-0002](0002-couches-et-dependances.md), [ADR-0044](0044-equipes-formule-v2.md), [ADR-0045](0045-tirage-du-tableau.md), [ADR-0046](0046-toutes-les-places-equipes-export.md)
 
@@ -27,6 +27,8 @@
   - FFE : règlement sportif **fleuret** 2025-2026, mis à jour le 01-09-2025. Il renvoie à la
     FIE pour tout ce qu'il ne précise pas (art. 1). Les règlements épée et sabre ne sont pas
     fournis ;
+  - FFE : règlement sportif **épée** 2025-2026, version du 11-09-2025, fourni par le mainteneur
+    le 2026-12-15 (#2356). Le règlement sabre n'est pas fourni. _(Ajouté le 2026-12-15.)_
   - ASL (Sabre Laser) : livrets 0, 2 et 3 de septembre 2026, cahier technique v02.7.2. Le
     livret 2 (XII) annonce la compétition par équipes « à venir ».
 - Constats de la vérification :
@@ -74,9 +76,11 @@
 **Fichiers du catalogue**
 
 - On range les modèles fédéraux dans `src/shared/domain/formula/presets/`, **un fichier par
-  source et saison**, la saison étant celle du document fourni : `fie-2026-2027.ts`,
-  `ffe-2025-2026.ts` (fleuret), `asl-2026-2027.ts`. Le domaine les assemble avec
-  `bpmTemplates.ts` dans `providedTemplates()`.
+  règlement et saison**, la saison étant celle du document fourni : `fie-2026-2027.ts`,
+  `ffe-2025-2026.ts` (fleuret), `ffe-2025-2026-epee.ts` (épée), `asl-2026-2027.ts`. Le domaine
+  les assemble avec `bpmTemplates.ts` dans `providedTemplates()`. _(Amendé le 2026-12-15 :
+  remplace « un fichier par source et saison » et la liste sans `ffe-2025-2026-epee.ts` ; la
+  FFE publie un règlement par arme.)_
 - Chaque modèle fédéral porte un corps `formula` en v2 (ADR-0036). Il porte aussi sa `season`
   et sa `reference` : article, page ou lien du règlement fourni.
 - On n'écrit aucune valeur fédérale sans document source fourni par le mainteneur. Un format
@@ -200,8 +204,22 @@
 préliminaire, tableau de 64 en trois blocs, o.83-o.88) ; FFE fleuret nationales sur 1,5 jour,
 M17 dames (19.1.1 : 17 entrées directes + 32 = 49) et M17/M20 hommes (19.2.1 : 34 entrées
 directes + 64 = 98). Le #2357 décrit l'épée (32 + 64 = 96), dont le règlement n'est pas fourni.
-Le barrage reste hors catalogue. _(Ajouté le 2026-11-29 ; « Non livré » est
-réécrit à sa place.)_
+Le barrage ([ADR-0049](0049-barrage-ex-aequo.md)) entre dans le catalogue quand le règlement
+le demande : FIE « mixte A » (o.86.2), nationales FFE épée (19.2, 23.2). _(Ajouté le
+2026-11-29 ; « Non livré » est réécrit à sa place. Amendé le 2026-12-15 : remplace « Le barrage
+reste hors catalogue. »)_
+
+**Livré avec le RS épée** (#2356, tous `'to_validate'`) _(ajouté le 2026-12-15)_ :
+`ffe-2025-2026-epee.ts`, arme épée seulement : nationale dames sur 1 jour (18.3, 19.1, 23.1) ;
+Semaine de l'épée hommes (18.1, 18.3) ; nationale M17 / M20 hommes sur 1,5 jour, au-delà de 96
+inscrits (19, 19.2 : qualificative, 32 entrées directes + 64 = 96, barrage à la coupe) ; CdF
+M17 / M20 N1, N2 hommes, N2 dames, N3 hommes (21.1-21.4) ; CdF seniors N1, N2, N3 (25.1-25.4) ;
+Challenge M13 et Fête des Jeunes M15 (16.1-16.2, 17.1.3-17.1.4) ; équipes seniors finale N1 et
+N2, N3, M17 / M20 finale N1 et N2, N3 (26.1-26.2, 21.5). Non livré : nationale M17 / M20 hommes
+de 96 inscrits ou moins (19 : « une journée, sans épreuve qualificative », formule non donnée) ;
+épée hommes senior (23.2 : entrées par les classements FIE et FFE, nombre X variable, lot B de
+#2356) ; M23, vétérans, Fête des Jeunes M15 et M13 par équipes, vétérans par équipes, équipes
+seniors dames N1 et N2 (24.1), ½ finales seniors hommes (24.2) et M17 / M20 par équipes (20.1).
 
 **Catalogue livré en G3** (tous `'to_validate'`)
 
@@ -242,8 +260,9 @@ réécrit à sa place.)_
     en G5, 23.1 Île-de-France et 23.2 restent non livrés, faute du nombre de qualifiés)_
     CdF M23 et vétérans (catégories absentes, tableaux par catégorie) ; Fête des Jeunes
     M15 par équipes (décalage par ligue, tableau B) ; M13 mixte par équipes (8 relais par
-    sexe) ; vétérans par équipes (formule laissée au DT) ; toutes les épreuves d'épée et de
-    sabre (règlements non fournis) ;
+    sexe) ; vétérans par équipes (formule laissée au DT) ; toutes les épreuves de sabre
+    (règlement non fourni) ; épée : voir « Livré avec le RS épée » _(amendé le 2026-12-15 :
+    remplace « toutes les épreuves d'épée et de sabre (règlements non fournis) »)_ ;
   - ASL : formule Quest (Quest, Quest à 8, tableau de 4, classement de VIII.5), pré-tournoi
     (barrage), toute épreuve par équipes.
 

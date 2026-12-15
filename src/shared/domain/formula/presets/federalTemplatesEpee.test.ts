@@ -169,47 +169,19 @@ describe('FFE épée : nationale M17 / M20 hommes sur 1,5 jour (19.2)', () => {
   });
 });
 
-describe('FFE épée : nationale M17 / M20 hommes sur 1 jour, 96 inscrits ou moins (19)', () => {
-  const t = byId('ind-nationale-m17-m20-hommes-1-jour');
-  const f = formulaOf(t);
-
-  it('limitée à 96 tireurs, sans qualificative, formule de la nationale', () => {
-    expect(t.applies).toMatchObject({
-      categories: [Category.U17, Category.U20],
-      genders: [Gender.MALE],
-      entries: { max: 96 },
-    });
-    expect(f.phases.map(p => p.kind)).toEqual(['pool', 'tableau']);
-    expect(pools(f)[0]).toMatchObject({ sizeMin: 5, sizeMax: 6 });
-    expect(pools(f)[0].qualification).toEqual({ mode: 'fixed_count', count: 64, ties: 'barrage' });
-    expect(pools(f)[0].entries).toBeUndefined();
-    expect(pools(f)[0].target).toBeUndefined();
-    expect(tabs(f)[0]).toMatchObject({ thirdPlace: false, allPlaces: false });
-  });
-
-  it('formule absente du règlement : dite « à valider » dans la référence', () => {
-    expect(t.reference).toMatch(/ne donne pas la formule/);
-    expect(t.reference).toMatch(/à valider/);
-  });
-
-  it('simulation (80 inscrits) : poules de 6 ou 5 réparties, 64 qualifiés ; sans avertissement', () => {
-    const s = phasesOf('ind-nationale-m17-m20-hommes-1-jour', 80);
-    // 80 = 10 poules de 6 et 4 de 5 : 14 poules, 10 × 15 + 4 × 10 = 190 matchs
-    expect(s.phases).toEqual([
-      ['pool_round', 80, 14, 190, 64],
-      ['direct_elimination', 64, 64, 63, null],
-    ]);
-    expect(s.warnings).toEqual([]);
-  });
-
-  it('simulation (96 inscrits) : 16 poules de 6 (240 matchs), 64 au tableau de 64 (63)', () => {
-    expect(phasesOf('ind-nationale-m17-m20-hommes-1-jour', 96)).toMatchObject({
-      phases: [
-        ['pool_round', 96, 16, 240, 64],
-        ['direct_elimination', 64, 64, 63, null],
-      ],
-      matches: 240 + 63,
-    });
+describe('FFE épée : nationale M17 / M20 hommes, 96 inscrits ou moins (19)', () => {
+  it('formule non donnée par le règlement : pas de modèle (ADR-0047, source manquante)', () => {
+    expect(FFE_EPEE_2025_2026.map(t => t.id)).not.toContain(
+      'ffe-2025-2026/epee-ind-nationale-m17-m20-hommes-1-jour'
+    );
+    expect(
+      FFE_EPEE_2025_2026.filter(
+        t =>
+          t.applies?.genders?.includes(Gender.MALE) &&
+          t.applies?.categories?.includes(Category.U20) &&
+          t.applies?.entries?.max !== undefined
+      )
+    ).toEqual([]);
   });
 });
 
@@ -403,7 +375,7 @@ describe('FFE épée : sélection par suggestTemplates (docs/adr/0047)', () => {
     ).toBe('ind-nationale-m17-m20-hommes-1-5-jour');
   });
 
-  it('épée M20 hommes, 90 inscrits : nationale sur 1 jour ; le modèle sur 1,5 jour est écarté', () => {
+  it('épée M20 hommes, 90 inscrits : le modèle sur 1,5 jour est écarté, aucun modèle sur 1 jour', () => {
     const ranked = suggestTemplates(all, {
       weapon: Weapon.EPEE,
       category: Category.U20,
@@ -412,11 +384,9 @@ describe('FFE épée : sélection par suggestTemplates (docs/adr/0047)', () => {
       fencerCount: 90,
       federal: header({ championship: 'FFE', domain: 'N' }),
     });
-    expect(ranked[0].template.id).toBe(`${P}ind-nationale-m17-m20-hommes-1-jour`);
-    expect(ranked.map(s => s.template.id)).not.toContain(
-      `${P}ind-nationale-m17-m20-hommes-1-5-jour`
-    );
-    expect(ranked[0].reasons.map(r => r.criterion)).toContain('entries');
+    const ids = ranked.map(s => s.template.id);
+    expect(ids).not.toContain(`${P}ind-nationale-m17-m20-hommes-1-5-jour`);
+    expect(ids).not.toContain(`${P}ind-nationale-m17-m20-hommes-1-jour`);
   });
 
   it('épée M17 dames, Championnat « FFE » : nationale dames sur 1 jour, jamais le 1,5 jour', () => {
