@@ -123,7 +123,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 245 | 2334 |
 | `src/renderer/services/` | 14 | 59 |
 | `src/renderer/hooks/` | 67 | 357 |
-| `src/renderer/components/` | 207 | 1373 |
+| `src/renderer/components/` | 208 | 1378 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
 | `src/remote/` | 71 | 539 |
 | `src/renderer/api/` | 10 | 47 |
@@ -136,13 +136,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 8 | 44 |
-| `src/shared/domain/` | 139 | 1892 |
+| `src/shared/domain/` | 139 | 1893 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **968** | **8361** |
+| **Total** | **969** | **8367** |
 
-Unitaires : 939 fichiers, 8291 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 940 fichiers, 8297 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -8455,6 +8455,18 @@ Unitaires : 939 fichiers, 8291 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/components/CompetitionList.dtCall.test.tsx</code> — 5 tests</summary>
+
+- **CompetitionList : badge « Appel DT » (ADR-0062 §4)**
+  - pistes en texte, croissantes, sur la seule carte de l’épreuve appelante ; annoncé
+  - une piste : son numéro ; piste inconnue : « Appel DT » seul
+  - en direct : levé, puis acquitté ailleurs (onDtCalls)
+  - état partagé avec le panneau : une lecture par épreuve, acquitter retire le badge
+  - sans fournisseur des appels : aucun badge
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/CompetitionList.progress.test.tsx</code> — 1 test</summary>
 
 - **CompetitionList (avancement, ADR-0062 §3)**
@@ -13494,7 +13506,7 @@ Unitaires : 939 fichiers, 8291 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/dtCalls/dtCalls.test.ts</code> — 5 tests</summary>
+<summary><code>src/shared/domain/dtCalls/dtCalls.test.ts</code> — 6 tests</summary>
 
 - **appels du DT (ADR-0059 §1)**
   - un appel porte un identifiant et l’heure injectée
@@ -13502,6 +13514,8 @@ Unitaires : 939 fichiers, 8291 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - annulation ou acquittement : retire l’appel de l’arène
   - retirer un appel absent ne fait rien (idempotent)
   - appels d’une épreuve, du plus ancien au plus récent
+- **pistes du badge « Appel DT » (ADR-0062 §4)**
+  - numéros croissants, sans doublon, de l’épreuve seule ; piste inconnue omise
 
 </details>
 
