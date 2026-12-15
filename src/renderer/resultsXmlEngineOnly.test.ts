@@ -1,13 +1,15 @@
 /**
  * Cliquet (ADR-0076 décision 5, amendée le 2026-12-15) : l'écran n'écrit plus le XML des
- * résultats ; il le demande au moteur (requête `getResultsXml`). Aucun fichier de l'écran, hors
- * tests, n'appelle `exportResultsXMLFFE` ni `exportTeamResultsXMLFFE`.
+ * résultats ; il le demande au moteur (requête `getResultsXml`). Aucun fichier de l'interface
+ * (src/renderer, src/features, ADR-0004), hors tests, n'appelle `exportResultsXMLFFE` ni
+ * `exportTeamResultsXMLFFE`.
  */
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const ROOT = __dirname;
+const FEATURES = join(__dirname, '..', 'features');
 // Noms construits : ce fichier ne se désigne pas lui-même
 const WRITERS = new RegExp(`\\b(export(Team)?ResultsXML${'FFE'})\\b`);
 
@@ -24,10 +26,10 @@ describe('XML des résultats : construit par le moteur seul (ADR-0076 décision 
     expect(files(ROOT).length).toBeGreaterThan(100);
   });
 
-  it('aucun fichier de src/renderer n’appelle l’écrivain XML', () => {
-    const writers = files(ROOT)
+  it('aucun fichier de src/renderer ni de src/features n’appelle l’écrivain XML', () => {
+    const writers = [...files(ROOT), ...files(FEATURES)]
       .filter(f => WRITERS.test(readFileSync(f, 'utf8')))
-      .map(f => relative(ROOT, f).replace(/\\/g, '/'))
+      .map(f => relative(join(ROOT, '..'), f).replace(/\\/g, '/'))
       .sort();
     expect(writers).toEqual([]);
   });
