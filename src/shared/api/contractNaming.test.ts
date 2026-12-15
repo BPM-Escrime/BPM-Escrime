@@ -193,6 +193,13 @@ describe('répartition des commandes de structure (ADR-0029)', () => {
     ]);
   });
 
+  it('poules et tableaux : chaque commande porte la permission de son domaine', () => {
+    expect(operationPermissions(contract.generatePools as never)).toEqual(['pools:draw']);
+    expect(operationPermissions(contract.generateTableau as never)).toEqual(['tableau:generate']);
+    expect(operationPermissions(contract.skipPools as never)).toEqual(['pools:close']);
+    expect(operationPermissions(contract.clearTableau as never)).toEqual(['tableau:clear']);
+  });
+
   it('toute commande de structure déclare seulement des permissions de structure', () => {
     const STRUCTURE_SET = [
       'pools:draw',

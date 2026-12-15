@@ -7,7 +7,7 @@
 import { z } from 'zod';
 import { FENCER_CATEGORIES } from '../domain/fencers/fencerCategory';
 import type { PermissionId, PermissionRequirement } from '../domain/stations/permissions';
-import { STATION_RIGHTS } from '../domain/stations/roles';
+import { LEGACY_RIGHT_PERMISSIONS, STATION_RIGHTS } from '../domain/stations/roles';
 
 /** Permission du catalogue (docs/adr/0054 § 1) */
 export type Permission = PermissionId;
@@ -43,28 +43,10 @@ export const GROUPE_SAISIE: readonly PermissionId[] = [
   'score:write_tableau',
   'score:write_sabre_laser',
 ];
-export const GROUPE_COMPETITION: readonly PermissionId[] = [
-  'competition:create',
-  'competition:rename',
-  'competition:delete',
-  'formula:edit',
-  'pools:draw',
-  'pools:edit_order',
-  'pools:close',
-  'tableau:generate',
-  'tableau:edit_seeding',
-  'tableau:close_round',
-];
-export const GROUPE_STRUCTURE: readonly PermissionId[] = [
-  'pools:draw',
-  'pools:edit_order',
-  'pools:close',
-  'tableau:generate',
-  'tableau:edit_seeding',
-  'tableau:close_round',
-  'tableau:clear',
-  'ranking:adjust',
-];
+export const GROUPE_COMPETITION: readonly PermissionId[] =
+  LEGACY_RIGHT_PERMISSIONS['competition:write'];
+export const GROUPE_STRUCTURE: readonly PermissionId[] =
+  LEGACY_RIGHT_PERMISSIONS['structure:write'];
 
 export type OperationKind = 'command' | 'query' | 'subscription';
 
