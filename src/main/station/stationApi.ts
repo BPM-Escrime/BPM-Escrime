@@ -185,6 +185,7 @@ export class StationApiAccess {
         return account ?? null;
       },
       serverMode,
+      audit: entry => ctx.station?.audit?.record(entry),
       // Écritures d'un compte : journal à son nom, écran du poste serveur prévenu
       // Garde le port du poste (ctx.station) : sans lui, les fonctions du poste (comptes…) refusent
       accountContext: author => ({

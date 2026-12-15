@@ -14,6 +14,7 @@ import type { ApiEnvelope } from '../../../shared/api/client';
 import { createPublicParser, setNameMasking } from '../../remote/publicDto';
 import type { StationAccount } from '../../../shared/domain/stations/roles';
 import type { CommandContext } from '../commands/context';
+import type { AuditEntry } from '../../../shared/domain/stations/audit';
 import { invokeEnvelope } from './ipcAdapter';
 import { publishCompetitionEvent } from './events';
 import {
@@ -40,6 +41,7 @@ let http: HttpServer;
 let server: Server;
 let url: string;
 const clients: ClientSocket[] = [];
+const auditLog: AuditEntry[] = [];
 /** Comptes du multi-poste connus du serveur de test (jeton `acct:<id>`) */
 const accounts = new Map<string, StationAccount>();
 
@@ -80,6 +82,7 @@ beforeEach(async () => {
         : null;
     },
     account: id => accounts.get(id) ?? null,
+    audit: entry => auditLog.push(entry),
   });
   await new Promise<void>(r => http.listen(0, '127.0.0.1', r));
   url = `http://127.0.0.1:${(http.address() as { port: number }).port}${WS_API_NAMESPACE}`;
@@ -88,6 +91,7 @@ beforeEach(async () => {
 afterEach(async () => {
   setNameMasking('full');
   accounts.clear();
+  auditLog.length = 0;
   for (const c of clients.splice(0)) c.close();
   await new Promise<void>(r => server.close(() => r()));
   db.close();
@@ -284,7 +288,7 @@ d('adaptateur WebSocket : comptes du multi-poste (docs/adr/0029, lot 3)', () => 
       'permission_denied'
     );
     const admin: StationAccount = { id: 'x', role: 'admin', competitionIds: [] };
-    expect(wsAccountRefusal('listStationAccounts', {}, admin, 's')?.code).toBe('permission_denied');
+    expect(wsAccountRefusal('getStationSettings', {}, admin, 's')?.code).toBe('permission_denied');
   });
 
   it('wsAccountRefusal : rôles, portées et retraits du compte v2 pèsent (ADR-0054 §§ 2-4)', () => {
@@ -315,6 +319,24 @@ d('adaptateur WebSocket : comptes du multi-poste (docs/adr/0029, lot 3)', () => 
       scopes: [{ type: 'arena' as const, id: '1' }],
     };
     expect(wsAccountRefusal('checkIn', { competitionId }, arenaOnly, 's')).not.toBeNull();
+  });
+
+  it('refus d’un compte consigné au journal de sécurité, sans entrée ni nom (ADR-0054 § 8)', async () => {
+    const c = await assistant([competitionId]);
+    await call(c, 'checkIn', { competitionId: other, fencers: ['Jean Dupont'], present: true });
+    expect(auditLog).toHaveLength(1);
+    expect(auditLog[0]).toMatchObject({
+      session: 's1',
+      command: 'checkIn',
+      permission: 'checkin:write',
+      scope: `competition:${other}`,
+      decision: 'scope_denied',
+    });
+    expect(JSON.stringify(auditLog)).not.toContain('Dupont');
+    // un appel autorisé ne laisse aucune ligne
+    auditLog.length = 0;
+    await call(c, 'checkIn', { competitionId, fencers: [], present: true });
+    expect(auditLog).toEqual([]);
   });
 
   it('avis de toutes les épreuves : épreuve créée sur le serveur reçue par le client (#2720)', async () => {

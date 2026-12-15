@@ -32,6 +32,7 @@ import { createLogoLibraryStore } from './logoLibraryStore';
 import { parseGregRequest, publishToGreg } from './publication/gregUpload';
 import { parseFtpRequest, publishRemote } from './publication/ftpUpload';
 import { createStationAccounts, registerStationAccounts } from './stationAccounts';
+import { createStationAudit } from './stationAudit';
 
 export interface StationPortOptions {
   db: DatabaseManager;
@@ -67,8 +68,10 @@ export function createStationPort(opts: StationPortOptions): StationServices {
     serverMode: opts.serverMode,
   });
   registerStationAccounts(accounts);
+  const audit = createStationAudit(opts.userDataDir);
   const port: StationPort = {
     accounts,
+    audit,
     server: opts.server,
     defaultAgentFolders: () => opts.defaultAgentFolders,
     themes: createThemesStore(opts.userDataDir),

@@ -10,6 +10,8 @@ import { z } from 'zod';
 import { command, Id, query } from './contractDef';
 import { CREATABLE_ROLES, type StationAccountView } from '../domain/stations/accounts';
 import type { StationRole } from '../domain/stations/roles';
+import type { AuditEntry } from '../domain/stations/audit';
+import type { CustomRole } from '../domain/stations/accountsV2';
 import type { StationServerStatus } from '../types/stationServer';
 
 const Login = z.string().trim().min(2).max(40).describe('Identifiant du compte');
@@ -19,6 +21,31 @@ const CompetitionIds = z
   .max(200)
   .describe('Épreuves désignées ; vide : toutes les épreuves du poste serveur');
 const Account = z.custom<StationAccountView>();
+const RoleId = z
+  .string()
+  .min(1)
+  .max(80)
+  .describe('Rôle système ou identifiant de rôle personnalisé');
+const RoleIds = z.array(RoleId).min(1).max(20).describe('Liste de rôles du compte (ADR-0054 § 2)');
+const ScopeSchema = z.union([
+  z.object({ type: z.literal('station') }).strict(),
+  z
+    .object({
+      type: z.enum(['competition', 'phase', 'pool', 'tableau_round', 'piste', 'arena', 'match']),
+      id: z.string().min(1).max(80),
+    })
+    .strict(),
+]);
+const Scopes = z
+  .array(ScopeSchema)
+  .max(200)
+  .describe('Portées du compte ; vide : tout le poste (ADR-0054 § 3)');
+const PermissionName = z
+  .string()
+  .min(1)
+  .max(80)
+  .describe('Permission du catalogue (listPermissions)');
+const Role = z.custom<CustomRole>();
 
 export const stationAccountOperations = {
   getStationServerStatus: query({
@@ -47,36 +74,113 @@ export const stationAccountOperations = {
       'Comptes du multi-poste du poste serveur : identifiant, rôle, épreuves désignées (docs/adr/0029).',
     input: z.object({}),
     output: z.object({ accounts: z.array(Account) }),
-    permissions: ['station:admin'],
+    permissions: ['station:manage_accounts'],
   }),
   createStationAccount: command({
     description:
-      'Crée un compte du multi-poste (rôle assistant) : identifiant unique, mot de passe robuste, épreuves désignées.',
+      'Crée un compte du multi-poste : identifiant unique, mot de passe robuste, rôle système ou liste de rôles, portées (ADR-0054).',
     input: z.object({
       login: Login,
       password: Password,
       role: z.enum(CREATABLE_ROLES as [StationRole, ...StationRole[]]).default('assistant'),
       competitionIds: CompetitionIds.optional(),
+      roleIds: RoleIds.optional(),
+      scopes: Scopes.optional(),
     }),
     output: Account,
-    permissions: ['station:admin'],
+    permissions: ['station:manage_accounts'],
   }),
   updateStationAccount: command({
     description:
-      'Modifie un compte : identifiant, épreuves désignées, mot de passe (ferme ses sessions ouvertes).',
+      'Modifie un compte : identifiant, rôles, portées, attributions annulées, mot de passe (ferme ses sessions ouvertes).',
     input: z.object({
       accountId: Id,
       login: Login.optional(),
       password: Password.optional(),
       competitionIds: CompetitionIds.optional(),
+      roleIds: RoleIds.optional(),
+      scopes: Scopes.optional(),
+      cancelGrantIds: z.array(Id).max(200).optional().describe('Attributions directes à annuler'),
     }),
     output: Account,
-    permissions: ['station:admin'],
+    permissions: ['station:manage_accounts'],
   }),
   deleteStationAccount: command({
     description: 'Supprime un compte et ferme ses sessions ouvertes.',
     input: z.object({ accountId: Id }),
     output: z.object({ deleted: z.literal(true) }),
+    permissions: ['station:manage_accounts'],
+  }),
+  listRoles: query({
+    description:
+      'Rôles du multi-poste : les 7 rôles système (non modifiables) et les rôles personnalisés (ADR-0054 § 2).',
+    input: z.object({}),
+    output: z.object({ roles: z.array(Role) }),
+    permissions: ['station:manage_accounts'],
+  }),
+  createRole: command({
+    description:
+      'Crée un rôle personnalisé : nom, description, permissions du catalogue incluses dans celles de l’appelant (anti-escalade).',
+    input: z.object({
+      name: z.string().trim().min(2).max(60),
+      description: z.string().max(200).optional(),
+      permissions: z.array(PermissionName).min(1).max(200),
+    }),
+    output: Role,
+    permissions: ['station:manage_accounts'],
+  }),
+  updateRole: command({
+    description: 'Modifie un rôle personnalisé (nom, description, permissions).',
+    input: z.object({
+      roleId: Id,
+      name: z.string().trim().min(2).max(60).optional(),
+      description: z.string().max(200).optional(),
+      permissions: z.array(PermissionName).min(1).max(200).optional(),
+    }),
+    output: Role,
+    permissions: ['station:manage_accounts'],
+  }),
+  deleteRole: command({
+    description: 'Supprime un rôle personnalisé qu’aucun compte ne porte.',
+    input: z.object({ roleId: Id }),
+    output: z.object({ deleted: z.literal(true) }),
+    permissions: ['station:manage_accounts'],
+  }),
+  listPermissions: query({
+    description:
+      'Catalogue des permissions : identifiant, risque, types de portée acceptés, accordable à un rôle personnalisé ou non (ADR-0054 § 1).',
+    input: z.object({}),
+    output: z.object({
+      permissions: z.array(
+        z.object({
+          id: z.string(),
+          risk: z.string(),
+          scopes: z.array(z.string()),
+          grantable: z.boolean(),
+        })
+      ),
+    }),
     permissions: ['station:admin'],
+  }),
+  listStationAudit: query({
+    description:
+      'Journal de sécurité du poste : refus d’accès et changements de comptes, de rôles et d’attributions, les plus récents d’abord ; identifiants seulement (ADR-0054 § 8).',
+    input: z.object({ limit: z.number().int().min(1).max(1000).optional() }),
+    output: z.object({ entries: z.array(z.custom<AuditEntry>()) }),
+    permissions: ['station:admin'],
+  }),
+  grantStationAccount: command({
+    description:
+      'Accorde à un compte une permission en plus de ses rôles, sur une portée (attribution directe datée, ADR-0054 § 4).',
+    input: z.object({ accountId: Id, permission: PermissionName, scope: ScopeSchema }),
+    output: Account,
+    permissions: ['station:manage_accounts'],
+  }),
+  revokeStationAccount: command({
+    description:
+      'Retire à un compte une permission sur une portée : le retrait explicite l’emporte sur ses rôles (ADR-0054 § 4).',
+    input: z.object({ accountId: Id, permission: PermissionName, scope: ScopeSchema }),
+    output: Account,
+    permissions: ['station:manage_accounts'],
   }),
 };

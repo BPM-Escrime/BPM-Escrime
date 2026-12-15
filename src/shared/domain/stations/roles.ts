@@ -155,7 +155,7 @@ export const LEGACY_RIGHT_PERMISSIONS: Readonly<Record<AccessRight, readonly Per
   'referees:write': ['referees:write', 'referees:assign'],
   'club:read': ['club:read'],
   'club:write': ['club:write'],
-  'station:admin': ['station:admin'],
+  'station:admin': ['station:admin', 'station:manage_accounts'],
   'remote:admin': ['remote:admin'],
 };
 

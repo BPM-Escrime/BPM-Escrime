@@ -46,7 +46,7 @@ describe('comptes du multi-poste (docs/adr/0029)', () => {
     expect(createStationAccounts(() => dir).list()).toEqual([account]);
   });
 
-  it('identifiant unique sans casse ni espaces, valide ; mot de passe robuste ; rôles système sauf admin', () => {
+  it('identifiant unique sans casse ni espaces, valide ; mot de passe robuste ; tous les rôles système créables', () => {
     create();
     expect(() => create(' assistant-1 ')).toThrow(expect.objectContaining({ code: 'login_taken' }));
     expect(() => create('x')).toThrow(expect.objectContaining({ code: 'invalid_input' }));

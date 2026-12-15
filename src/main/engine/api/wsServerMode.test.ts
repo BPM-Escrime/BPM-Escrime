@@ -30,9 +30,6 @@ describe('--server : fonctions du poste au rôle admin (ADR-0060)', () => {
   });
 
   it('hors --server : admin toujours refusé (ADR-0029)', () => {
-    expect(wsAccountRefusal('listStationAccounts', {}, admin, 's', false)?.code).toBe(
-      'permission_denied'
-    );
     expect(wsAccountRefusal('getStationSettings', {}, admin, 's')?.code).toBe('permission_denied');
   });
 

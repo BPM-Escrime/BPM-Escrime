@@ -9,13 +9,22 @@ import { contract, type OperationName } from '../../../shared/api/contract';
 import { operationPermissions } from '../../../shared/api/contractDef';
 import { WS_READ_PERMISSIONS, wsAccountRefusal, wsRefusal } from './wsAdapter';
 import type { StationAccount } from '../../../shared/domain/stations/roles';
+import type { StationAccountV2 } from '../../../shared/domain/stations/accountsV2';
 
 const LOCAL = ['club:', 'station:', 'remote:'] as const;
 const isLocal = (permissions: readonly string[]) =>
   permissions.some(p => LOCAL.some(prefix => p.startsWith(prefix)));
 
-const localOps = (Object.keys(contract) as OperationName[]).filter(n =>
-  isLocal(operationPermissions(contract[n]))
+/**
+ * Comptes, rôles et attributions : droit `station:manage_accounts`, servis sur /api à un compte
+ * qui le détient, sous la règle anti-escalade (ADR-0054 § 7). Les autres opérations `station:`
+ * restent locales.
+ */
+const isAccountOp = (n: OperationName) =>
+  operationPermissions(contract[n]).every(p => p === 'station:manage_accounts');
+
+const localOps = (Object.keys(contract) as OperationName[]).filter(
+  n => isLocal(operationPermissions(contract[n])) && !isAccountOp(n)
 );
 
 describe.each(LOCAL)('wsRefusal : opérations %s*', prefix => {
@@ -43,6 +52,37 @@ describe.each(LOCAL)('wsRefusal : opérations %s*', prefix => {
     const admin: StationAccount = { id: 'x', role: 'admin', competitionIds: [] };
     const input = { competitionId: 'c1', clubId: 'club1', dayId: 'd1' };
     expect(wsAccountRefusal(name, input, admin, 's1')?.code).toBe('permission_denied');
+  });
+});
+
+describe('comptes et rôles : servis à qui détient station:manage_accounts (ADR-0054 § 7)', () => {
+  const accountOps = (Object.keys(contract) as OperationName[]).filter(isAccountOp);
+  const custom: StationAccountV2 = {
+    id: 'g',
+    role: 'public',
+    competitionIds: [],
+    roleIds: ['public'],
+    directGrants: [
+      {
+        id: 'd',
+        kind: 'grant',
+        permission: 'station:manage_accounts',
+        scope: { type: 'station' },
+        at: '2026-12-15T10:00:00.000Z',
+        by: 'a0',
+      },
+    ],
+  };
+  const assistant: StationAccount = { id: 'a', role: 'assistant', competitionIds: [] };
+
+  it('le contrat compte ces opérations, jamais en outil MCP', () => {
+    expect(accountOps.length).toBeGreaterThan(0);
+    for (const n of accountOps) expect((contract[n] as { mcp?: unknown }).mcp).toBeFalsy();
+  });
+
+  it.each(accountOps)('%s : refusé sans le droit, servi avec lui', name => {
+    expect(wsAccountRefusal(name, {}, assistant, 's1')?.code).toBe('permission_denied');
+    expect(wsAccountRefusal(name, {}, custom, 's1')).toBeNull();
   });
 });
 

@@ -10,6 +10,20 @@ import type { z } from 'zod';
 import type { stationAccountOperations } from '../../../shared/api/contractStationAccounts';
 import { CommandError, type CommandContext } from './context';
 import { portOf } from './stationSupport';
+import { PERMISSIONS } from '../../../shared/domain/stations/permissions';
+import {
+  canAssign,
+  canDefineRole,
+  canGrantStrict,
+  canManageAccount,
+  cleanPermissions,
+  effectiveAccountV2,
+  isGrantablePermission,
+  rolePermissions,
+} from '../../../shared/domain/stations/accountsV2';
+import type { Scope } from '../../../shared/domain/stations/permissions';
+import type { StationAccountView } from '../../../shared/domain/stations/accounts';
+import type { EffectiveAccount } from '../../../shared/domain/stations/roles';
 
 type Ops = typeof stationAccountOperations;
 type Handler<N extends keyof Ops> = (
@@ -38,16 +52,166 @@ const listStationAccounts: Handler<'listStationAccounts'> = ctx => ({
   accounts: accountsOf(ctx).list(),
 });
 
-const createStationAccount: Handler<'createStationAccount'> = (ctx, input) =>
-  accountsOf(ctx).create(input);
+/**
+ * Compte qui agit, droits effectifs (ADR-0054 § 2) : le poste local (fenêtre, sans compte) n'a
+ * pas de limite ; un compte du réseau est relu, introuvable = refus.
+ */
+function managerOf(ctx: CommandContext): EffectiveAccount | null {
+  if (ctx.actor?.source !== 'station' || !ctx.actor.author) return null;
+  const account = accountsOf(ctx).get(ctx.actor.author.split('@')[0]);
+  if (!account) throw new CommandError('permission_denied', 'Compte appelant introuvable');
+  return effectiveAccountV2(account);
+}
 
-const updateStationAccount: Handler<'updateStationAccount'> = (ctx, { accountId, ...patch }) =>
-  accountsOf(ctx).update(accountId, patch);
+const escalation = () =>
+  new CommandError('scope_denied', 'Droits supérieurs aux vôtres : attribution refusée');
+
+/** Rôles et portées visés : permissions incluses dans celles de l'appelant, portées comprises */
+function assertAssignable(
+  ctx: CommandContext,
+  manager: EffectiveAccount | null,
+  roleIds: readonly string[],
+  scopes: readonly Scope[]
+) {
+  if (!manager) return;
+  const permissions = rolePermissions(roleIds, accountsOf(ctx).roles());
+  if (!canAssign(manager, permissions, scopes)) throw escalation();
+}
+
+/** Compte cible : l'appelant ne gère qu'un compte dont les permissions sont incluses dans les siennes */
+function assertManageable(ctx: CommandContext, manager: EffectiveAccount | null, id: string) {
+  if (!manager) return;
+  const target = accountsOf(ctx).get(id);
+  // Compte masqué (admin hors --server) ou absent : jamais gérable par un compte du réseau
+  if (!target) throw new CommandError('account_not_found', 'Compte introuvable');
+  if (!canManageAccount(manager, effectiveAccountV2(target))) throw escalation();
+}
+
+/** Changement de comptes, rôles ou attributions consigné au journal de sécurité (ADR-0054 § 8) */
+function audited<T>(ctx: CommandContext, command: string, scope: string, result: T): T {
+  const [account = 'anonymous', session = 'local'] = (ctx.actor?.author ?? '').split('@');
+  ctx.station?.audit?.record({
+    at: new Date().toISOString(),
+    account: account || 'anonymous',
+    session: session || 'local',
+    command,
+    permission: 'station:manage_accounts',
+    scope,
+    decision: 'changed',
+  });
+  return result;
+}
+
+const createStationAccount: Handler<'createStationAccount'> = (ctx, input) => {
+  const roleIds = input.roleIds ?? [input.role];
+  const scopes =
+    input.scopes ?? (input.competitionIds ?? []).map(id => ({ type: 'competition' as const, id }));
+  assertAssignable(ctx, managerOf(ctx), roleIds, scopes);
+  const created = accountsOf(ctx).create(input);
+  return audited(ctx, 'createStationAccount', `account:${created.id}`, created);
+};
+
+const updateStationAccount: Handler<'updateStationAccount'> = (ctx, { accountId, ...patch }) => {
+  const manager = managerOf(ctx);
+  const accounts = accountsOf(ctx);
+  assertManageable(ctx, manager, accountId);
+  const current = accounts.get(accountId);
+  if (current && (patch.roleIds || patch.scopes || patch.competitionIds)) {
+    const roleIds = patch.roleIds ?? current.roleIds ?? [current.role];
+    const scopes =
+      patch.scopes ??
+      (patch.competitionIds
+        ? patch.competitionIds.map(id => ({ type: 'competition' as const, id }))
+        : (current.scopes ?? []));
+    assertAssignable(ctx, manager, roleIds, scopes);
+  }
+  return audited(
+    ctx,
+    'updateStationAccount',
+    `account:${accountId}`,
+    accounts.update(accountId, patch)
+  );
+};
 
 const deleteStationAccount: Handler<'deleteStationAccount'> = (ctx, { accountId }) => {
+  assertManageable(ctx, managerOf(ctx), accountId);
   accountsOf(ctx).remove(accountId);
-  return { deleted: true };
+  return audited(ctx, 'deleteStationAccount', `account:${accountId}`, { deleted: true as const });
 };
+
+const listRoles: Handler<'listRoles'> = ctx => ({ roles: accountsOf(ctx).roles() });
+
+const createRole: Handler<'createRole'> = (ctx, input) => {
+  const manager = managerOf(ctx);
+  const clean = cleanPermissions(input.permissions);
+  if (clean && manager && !canDefineRole(manager, clean)) throw escalation();
+  const role = accountsOf(ctx).createRole(input);
+  return audited(ctx, 'createRole', `role:${role.id}`, role);
+};
+
+const updateRole: Handler<'updateRole'> = (ctx, { roleId, ...patch }) => {
+  const manager = managerOf(ctx);
+  const role = accountsOf(ctx)
+    .roles()
+    .find(r => r.id === roleId);
+  if (manager && role && !canDefineRole(manager, role.permissions)) throw escalation();
+  const clean = patch.permissions ? cleanPermissions(patch.permissions) : [];
+  if (clean && manager && !canDefineRole(manager, clean)) throw escalation();
+  return audited(ctx, 'updateRole', `role:${roleId}`, accountsOf(ctx).updateRole(roleId, patch));
+};
+
+const deleteRole: Handler<'deleteRole'> = (ctx, { roleId }) => {
+  const manager = managerOf(ctx);
+  const role = accountsOf(ctx)
+    .roles()
+    .find(r => r.id === roleId);
+  if (manager && role && !canDefineRole(manager, role.permissions)) throw escalation();
+  accountsOf(ctx).deleteRole(roleId);
+  return audited(ctx, 'deleteRole', `role:${roleId}`, { deleted: true as const });
+};
+
+const listStationAudit: Handler<'listStationAudit'> = (ctx, { limit }) => {
+  const audit = ctx.station?.audit;
+  if (!audit) throw new CommandError('unavailable', 'Journal de sécurité indisponible');
+  return { entries: audit.list(limit) };
+};
+
+const listPermissions: Handler<'listPermissions'> = () => ({
+  permissions: Object.entries(PERMISSIONS).map(([id, p]) => ({
+    id,
+    risk: p.risk,
+    scopes: [...p.scopes],
+    grantable: isGrantablePermission(id),
+  })),
+});
+
+/** Attribution directe : l'appelant détient la permission sur la portée (retrait : cible gérable) */
+function direct(
+  kind: 'grant' | 'revoke'
+): (
+  ctx: CommandContext,
+  input: { accountId: string; permission: string; scope: Scope }
+) => StationAccountView {
+  return (ctx, { accountId, permission, scope }) => {
+    const manager = managerOf(ctx);
+    assertManageable(ctx, manager, accountId);
+    if (
+      kind === 'grant' &&
+      manager &&
+      !(isGrantablePermission(permission) && canGrantStrict(manager, { permission, scope }))
+    ) {
+      throw escalation();
+    }
+    const by = ctx.actor?.author?.split('@')[0] ?? 'station';
+    const result = accountsOf(ctx).addGrant(accountId, { kind, permission, scope }, by);
+    return audited(
+      ctx,
+      kind === 'grant' ? 'grantStationAccount' : 'revokeStationAccount',
+      `account:${accountId}`,
+      result
+    );
+  };
+}
 
 export const stationAccountHandlers = {
   getStationServerStatus,
@@ -56,4 +220,12 @@ export const stationAccountHandlers = {
   createStationAccount,
   updateStationAccount,
   deleteStationAccount,
+  listRoles,
+  createRole,
+  updateRole,
+  deleteRole,
+  listPermissions,
+  listStationAudit,
+  grantStationAccount: direct('grant'),
+  revokeStationAccount: direct('revoke'),
 };

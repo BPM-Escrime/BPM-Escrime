@@ -1,0 +1,263 @@
+/**
+ * Rôles personnalisés, attributions et anti-escalade (docs/adr/0054 §§ 2, 3, 4, 7) : le moteur
+ * vérifie à l'écriture ; le poste local n'a pas de limite, un compte du réseau est borné par ses
+ * propres permissions, portées comprises.
+ */
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import { createStationAccounts, type StationAccounts } from '../../stationAccounts';
+import { createStationAudit } from '../../stationAudit';
+import { stationAccountHandlers as h } from './stationAccounts';
+import type { CommandContext, StationPort } from './context';
+
+const PASSWORD = 'mot-de-passe-1';
+let dir: string;
+let accounts: StationAccounts;
+let local: CommandContext;
+
+const as = (accountId: string): CommandContext => ({
+  ...local,
+  actor: { source: 'station', author: `${accountId}@s1` },
+});
+
+beforeEach(() => {
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bpm-roles-'));
+  accounts = createStationAccounts(
+    () => dir,
+    () => Date.parse('2026-12-15T10:00:00Z')
+  );
+  const audit = createStationAudit(
+    () => dir,
+    () => Date.parse('2026-12-15T10:00:00Z')
+  );
+  local = { station: { accounts, audit } as unknown as StationPort } as CommandContext;
+});
+afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
+
+const create = (login: string, extra: Record<string, unknown> = {}, ctx = local) =>
+  h.createStationAccount(ctx, { login, password: PASSWORD, role: 'assistant', ...extra } as never);
+
+describe('rôles personnalisés (ADR-0054 § 2)', () => {
+  it('créer, lister, modifier, supprimer ; stockés avec les comptes', () => {
+    const role = h.createRole(local, { name: 'Pointeur', permissions: ['checkin:write'] }) as any;
+    expect((h.listRoles(local, {}) as any).roles).toHaveLength(1);
+    const file = JSON.parse(fs.readFileSync(path.join(dir, 'station-accounts.json'), 'utf8'));
+    expect(file.roles[0].id).toBe(role.id);
+    h.updateRole(local, { roleId: role.id, description: 'Pointage seul' });
+    expect(accounts.roles()[0].description).toBe('Pointage seul');
+    expect(h.deleteRole(local, { roleId: role.id })).toEqual({ deleted: true });
+    expect(accounts.roles()).toEqual([]);
+  });
+
+  it('une écriture de compte conserve les rôles du fichier', () => {
+    h.createRole(local, { name: 'Pointeur', permissions: ['checkin:write'] });
+    create('Aa');
+    expect(
+      JSON.parse(fs.readFileSync(path.join(dir, 'station-accounts.json'), 'utf8')).roles
+    ).toHaveLength(1);
+  });
+
+  it('refus : permission du poste, inconnue, nom pris, rôle porté', () => {
+    for (const permissions of [['station:admin'], ['club:write'], ['inconnue:x']]) {
+      expect(() => h.createRole(local, { name: 'Mauvais', permissions })).toThrow(
+        expect.objectContaining({ code: 'permission_denied' })
+      );
+    }
+    const role = h.createRole(local, { name: 'Pointeur', permissions: ['checkin:write'] }) as any;
+    expect(() =>
+      h.createRole(local, { name: ' pointeur ', permissions: ['checkin:write'] })
+    ).toThrow(expect.objectContaining({ code: 'role_name_taken' }));
+    create('Aa', { roleIds: [role.id] });
+    expect(() => h.deleteRole(local, { roleId: role.id })).toThrow(
+      expect.objectContaining({ code: 'role_in_use' })
+    );
+    expect(() => h.updateRole(local, { roleId: 'absent' })).toThrow(
+      expect.objectContaining({ code: 'role_not_found' })
+    );
+  });
+
+  it('listPermissions : catalogue, accordable ou non', () => {
+    const list = (h.listPermissions(local, {}) as any).permissions;
+    expect(list.find((p: any) => p.id === 'station:admin').grantable).toBe(false);
+    expect(list.find((p: any) => p.id === 'station:manage_accounts').grantable).toBe(true);
+    expect(list.find((p: any) => p.id === 'checkin:write').grantable).toBe(true);
+  });
+});
+
+describe('comptes : rôles, portées, attributions', () => {
+  it('liste de rôles : permissions du rôle personnalisé, portée du compte', () => {
+    const role = h.createRole(local, { name: 'Pointeur', permissions: ['checkin:write'] }) as any;
+    const a = create('Aa', {
+      roleIds: ['public', role.id],
+      scopes: [{ type: 'competition', id: 'c1' }],
+    }) as any;
+    expect(a.roleIds).toEqual(['public', role.id]);
+    expect(a.competitionIds).toEqual(['c1']);
+    expect(a.customPermissions).toEqual(['checkin:write']);
+    expect(() => create('Bb', { roleIds: ['inconnu'] })).toThrow(
+      expect.objectContaining({ code: 'role_not_found' })
+    );
+  });
+
+  it('attribution : datée, signée, remplacée par la suivante ; refus de portée et de permission du poste', () => {
+    const a = create('Aa') as any;
+    const grant = {
+      accountId: a.id,
+      permission: 'score:correct_finished',
+      scope: { type: 'competition', id: 'c1' },
+    };
+    const g = h.grantStationAccount(local, grant as never) as any;
+    expect(g.directGrants).toHaveLength(1);
+    expect(g.directGrants[0]).toMatchObject({ kind: 'grant', by: 'station' });
+    expect(Date.parse(g.directGrants[0].at)).toBe(Date.parse('2026-12-15T10:00:00Z'));
+    const r = h.revokeStationAccount(local, grant as never) as any;
+    expect(r.directGrants.map((d: any) => d.kind)).toEqual(['revoke']);
+    // permission sur une portée que le catalogue n'accepte pas
+    expect(() =>
+      h.grantStationAccount(local, {
+        accountId: a.id,
+        permission: 'competition:create',
+        scope: { type: 'competition', id: 'c1' },
+      } as never)
+    ).toThrow(expect.objectContaining({ code: 'scope_denied' }));
+    // jamais accordable
+    expect(() =>
+      h.grantStationAccount(local, {
+        accountId: a.id,
+        permission: 'station:admin',
+        scope: { type: 'station' },
+      } as never)
+    ).toThrow(expect.objectContaining({ code: 'permission_denied' }));
+    // annulation par identifiant
+    const cancelled = h.updateStationAccount(local, {
+      accountId: a.id,
+      cancelGrantIds: [r.directGrants[0].id],
+    } as never) as any;
+    expect(cancelled.directGrants).toEqual([]);
+  });
+});
+
+describe('anti-escalade à l’écriture (ADR-0054 § 2)', () => {
+  let manager: string;
+  let admin: string;
+  beforeEach(() => {
+    admin = (create('Boss', { role: 'admin' }) as any).id;
+    manager = (
+      create('Mgr', {
+        role: 'competitionDirector',
+        scopes: [{ type: 'competition', id: 'c1' }],
+      }) as any
+    ).id;
+    h.grantStationAccount(local, {
+      accountId: manager,
+      permission: 'station:manage_accounts',
+      scope: { type: 'station' },
+    } as never);
+  });
+  const denied = expect.objectContaining({ code: 'scope_denied' });
+
+  it('rôle personnalisé : seulement des permissions détenues', () => {
+    expect(() =>
+      h.createRole(as(manager), { name: 'Trop', permissions: ['competition:create'] })
+    ).toThrow(denied);
+    expect(
+      h.createRole(as(manager), { name: 'Pointeur', permissions: ['checkin:write'] })
+    ).toBeDefined();
+  });
+
+  it('création de compte : rôle et portée inclus dans les siens', () => {
+    const c1 = [{ type: 'competition', id: 'c1' }];
+    expect(() => create('X1', { roleIds: ['dayDirector'], scopes: c1 }, as(manager))).toThrow(
+      denied
+    );
+    expect(() =>
+      create(
+        'X2',
+        { roleIds: ['assistant'], scopes: [{ type: 'competition', id: 'c2' }] },
+        as(manager)
+      )
+    ).toThrow(denied);
+    expect(() => create('X3', { roleIds: ['assistant'], scopes: [] }, as(manager))).toThrow(denied);
+    expect(create('X4', { roleIds: ['assistant'], scopes: c1 }, as(manager))).toBeDefined();
+  });
+
+  it('modifier, supprimer, changer le mot de passe : jamais un compte plus puissant', () => {
+    // admin : compte masqué hors --server, introuvable pour un compte du réseau
+    expect(() =>
+      h.updateStationAccount(as(manager), {
+        accountId: admin,
+        password: 'N0uveau-mdp-fort',
+      } as never)
+    ).toThrow(expect.objectContaining({ code: 'account_not_found' }));
+    expect(() => h.deleteStationAccount(as(manager), { accountId: admin })).toThrow(
+      expect.objectContaining({ code: 'account_not_found' })
+    );
+    // compte de tout le poste : permissions détenues sur une portée plus large que la sienne
+    const wide = (create('Large') as any).id;
+    expect(() => h.deleteStationAccount(as(manager), { accountId: wide })).toThrow(denied);
+    const own = (create('Propre', { scopes: [{ type: 'competition', id: 'c1' }] }) as any).id;
+    expect(h.deleteStationAccount(as(manager), { accountId: own })).toEqual({ deleted: true });
+  });
+
+  it('attribution : permission détenue sur la portée, pas au-delà', () => {
+    const target = (create('Cc', { scopes: [{ type: 'competition', id: 'c1' }] }) as any).id;
+    const ok = {
+      accountId: target,
+      permission: 'pools:draw',
+      scope: { type: 'competition', id: 'c1' },
+    };
+    expect(h.grantStationAccount(as(manager), ok as never)).toBeDefined();
+    expect(() =>
+      h.grantStationAccount(as(manager), {
+        ...ok,
+        scope: { type: 'competition', id: 'c2' },
+      } as never)
+    ).toThrow(denied);
+    expect(() =>
+      h.grantStationAccount(as(manager), {
+        ...ok,
+        permission: 'station:admin',
+        scope: { type: 'station' },
+      } as never)
+    ).toThrow(denied);
+  });
+
+  it('appelant inconnu : refus', () => {
+    expect(() => h.listRoles(as('inconnu'), {})).not.toThrow();
+    expect(() =>
+      h.createRole(as('inconnu'), { name: 'Aa', permissions: ['checkin:write'] })
+    ).toThrow(expect.objectContaining({ code: 'permission_denied' }));
+  });
+});
+
+describe('journal de sécurité (ADR-0054 § 8)', () => {
+  it('changements consignés, sans nom ni identifiant de connexion ; lecture par listStationAudit', () => {
+    const a = create('Dupont-Jean') as any;
+    h.createRole(local, { name: 'Pointeur', permissions: ['checkin:write'] });
+    h.grantStationAccount(local, {
+      accountId: a.id,
+      permission: 'checkin:write',
+      scope: { type: 'station' },
+    } as never);
+    h.deleteStationAccount(local, { accountId: a.id });
+    const { entries } = h.listStationAudit(local, {}) as any;
+    expect(entries.map((e: any) => e.command)).toEqual([
+      'deleteStationAccount',
+      'grantStationAccount',
+      'createRole',
+      'createStationAccount',
+    ]);
+    expect(entries.every((e: any) => e.decision === 'changed' && e.account === 'anonymous')).toBe(
+      true
+    );
+    expect(JSON.stringify(entries)).not.toContain('Dupont');
+  });
+
+  it('sans journal : indisponible', () => {
+    expect(() => h.listStationAudit({ station: { accounts } } as never, {})).toThrow(
+      expect.objectContaining({ code: 'unavailable' })
+    );
+  });
+});

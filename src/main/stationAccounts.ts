@@ -27,9 +27,19 @@ import {
   primaryRole,
   rolePermissions,
   type CustomRole,
+  ROLE_DESCRIPTION_MAX,
+  MAX_CUSTOM_ROLES,
+  MAX_DIRECT_GRANTS,
+  isValidRoleName,
+  normalizeRoleName,
   type DirectGrant,
 } from '../shared/domain/stations/accountsV2';
-import { SCOPE_TYPES, type Scope } from '../shared/domain/stations/permissions';
+import {
+  acceptsScope,
+  PERMISSIONS,
+  SCOPE_TYPES,
+  type Scope,
+} from '../shared/domain/stations/permissions';
 import {
   cleanCompetitionIds,
   CREATABLE_ROLES,
@@ -68,6 +78,22 @@ export interface AccountInput {
   password: string;
   role: StationRole;
   competitionIds?: string[];
+  /** Liste de rôles (système ou personnalisés) ; défaut : [role] (ADR-0054 § 2) */
+  roleIds?: string[];
+  /** Portées ; liste vide : tout le poste (ADR-0054 § 3) */
+  scopes?: Scope[];
+}
+
+export interface RoleInput {
+  name: string;
+  description?: string;
+  permissions: string[];
+}
+
+export interface GrantInput {
+  kind: 'grant' | 'revoke';
+  permission: string;
+  scope: Scope;
 }
 
 export interface AccountPatch {
@@ -75,6 +101,10 @@ export interface AccountPatch {
   /** Nouveau mot de passe : ferme les sessions du compte */
   password?: string;
   competitionIds?: string[];
+  roleIds?: string[];
+  scopes?: Scope[];
+  /** Attributions directes à annuler (identifiants) */
+  cancelGrantIds?: string[];
 }
 
 export interface StationSession {
@@ -91,6 +121,13 @@ export interface StationAccounts {
   create(input: AccountInput): StationAccountView;
   update(id: string, patch: AccountPatch): StationAccountView;
   remove(id: string): void;
+  /** Rôles personnalisés (ADR-0054 § 2) */
+  roles(): CustomRole[];
+  createRole(input: RoleInput): CustomRole;
+  updateRole(id: string, patch: Partial<RoleInput>): CustomRole;
+  deleteRole(id: string): void;
+  /** Attribution directe : permission en plus ou retrait explicite, sur une portée (ADR-0054 § 4) */
+  addGrant(accountId: string, input: GrantInput, by: string): StationAccountView;
   /** Compte dont l'identifiant et le mot de passe concordent, sinon null */
   authenticate(login: unknown, password: unknown): Promise<StationAccountView | null>;
   openSession(accountId: string): StationSession;
@@ -168,6 +205,22 @@ function normalize(raw: unknown): StoredAccount | null {
       competitionIds: a.competitionIds as string[],
       ...(typeof a.arena === 'number' ? { arena: a.arena } : {}),
     });
+  }
+  const formed = (g: unknown) =>
+    !!g &&
+    typeof g === 'object' &&
+    typeof (g as DirectGrant).id === 'string' &&
+    ((g as DirectGrant).kind === 'grant' || (g as DirectGrant).kind === 'revoke') &&
+    typeof (g as DirectGrant).permission === 'string' &&
+    typeof (g as DirectGrant).at === 'string' &&
+    typeof (g as DirectGrant).by === 'string' &&
+    isScope((g as DirectGrant).scope);
+  // Un retrait illisible ferait revenir la permission retirée : doute = compte écarté
+  if (
+    Array.isArray(a.directGrants) &&
+    a.directGrants.some(g => !formed(g) && (g as { kind?: unknown } | null)?.kind === 'revoke')
+  ) {
+    return null;
   }
   const directGrants = Array.isArray(a.directGrants)
     ? (a.directGrants.filter(
@@ -346,6 +399,56 @@ export function createStationAccounts(
     }
   };
 
+  /** Rôles de la liste : système ou personnalisés existants, sans doublon */
+  const assertRoleIds = (ids: readonly string[]) => {
+    if (ids.length === 0 || new Set(ids).size !== ids.length) {
+      throw new CommandError('invalid_input', 'Liste de rôles vide ou en double');
+    }
+    for (const id of ids) {
+      if (!isSystemRoleId(id) && !parsed().roles.some(r => r.id === id)) {
+        throw new CommandError('role_not_found', `Rôle « ${id} » introuvable`);
+      }
+    }
+  };
+  const assertScopes = (scopes: readonly unknown[]) => {
+    if (!scopes.every(isScope)) throw new CommandError('invalid_input', 'Portée invalide');
+  };
+  /** Compte aux rôles et portées donnés, champs hérités recalculés */
+  const withAccess = (
+    account: StoredAccount,
+    roleIds: string[],
+    scopes: Scope[]
+  ): StoredAccount => {
+    const { arena: _arena, ...rest } = account;
+    return { ...rest, roleIds, scopes, role: primaryRole(roleIds), ...legacyFields(scopes) };
+  };
+  const saveRoles = (roles: CustomRole[]) => {
+    if (parseFile(userDataDir()).state === 'unreadable') {
+      throw new CommandError('write_failed', 'Fichier des comptes illisible : écriture refusée');
+    }
+    writeFile(userDataDir(), load(), roles);
+    cache = { state: 'present', accounts: load(), roles };
+  };
+  const checkRoleFields = (name: string, description: string, permissions: string[]) => {
+    if (!isValidRoleName(name)) {
+      throw new CommandError('invalid_input', 'Nom de rôle de 2 à 60 caractères');
+    }
+    if (description.length > ROLE_DESCRIPTION_MAX) {
+      throw new CommandError('invalid_input', 'Description trop longue');
+    }
+    const clean = cleanPermissions(permissions);
+    if (!clean || clean.length === 0) {
+      throw new CommandError('permission_denied', 'Permission inconnue ou jamais accordable');
+    }
+    return clean;
+  };
+  const assertRoleName = (name: string, selfId?: string) => {
+    const key = normalizeRoleName(name);
+    if (parsed().roles.some(r => r.id !== selfId && normalizeRoleName(r.name) === key)) {
+      throw new CommandError('role_name_taken', `Nom de rôle « ${name.trim()} » déjà pris`);
+    }
+  };
+
   const find = (accounts: StoredAccount[], id: string) => {
     const account = accounts.find(a => a.id === id);
     if (!account) throw new CommandError('account_not_found', 'Compte introuvable');
@@ -376,13 +479,17 @@ export function createStationAccounts(
       checkPassword(input.password);
       const at = new Date(now()).toISOString();
       const competitionIds = cleanCompetitionIds(input.competitionIds);
-      const scopes = legacyScopes({ id: '', role: input.role, competitionIds });
+      const roleIds = input.roleIds ?? [input.role];
+      assertRoleIds(roleIds);
+      if (input.scopes) assertScopes(input.scopes);
+      const scopes =
+        input.scopes ?? legacyScopes({ id: '', role: primaryRole(roleIds), competitionIds });
       const account: StoredAccount = {
         id: randomUUID(),
         login: input.login.trim(),
-        role: input.role,
-        competitionIds,
-        roleIds: [input.role],
+        role: primaryRole(roleIds),
+        ...legacyFields(scopes),
+        roleIds,
         scopes,
         directGrants: [],
         passwordHash: hashPassword(input.password),
@@ -400,25 +507,43 @@ export function createStationAccounts(
       if (patch.password !== undefined) checkPassword(patch.password);
       // Un mot de passe changé (ici ou au changement initial) lève la marque du compte initial
       const { mustChangePassword: _marked, ...kept } = account;
-      const next: StoredAccount = {
+      let next: StoredAccount = {
         ...(patch.password !== undefined ? kept : account),
         ...(patch.login !== undefined ? { login: patch.login.trim() } : {}),
-        ...(patch.competitionIds !== undefined
-          ? (() => {
-              // Seules les portées d'épreuve sont remplacées : arène, piste, phase… restent
-              const scopes: Scope[] = [
-                ...(account.scopes ?? []).filter(s => s.type !== 'competition'),
-                ...cleanCompetitionIds(patch.competitionIds).map((id): Scope => ({
-                  type: 'competition',
-                  id,
-                })),
-              ];
-              return { scopes, ...legacyFields(scopes) };
-            })()
-          : {}),
         ...(patch.password !== undefined ? { passwordHash: hashPassword(patch.password) } : {}),
         updatedAt: new Date(now()).toISOString(),
       };
+      // Rôles et portées : la liste explicite l'emporte ; `competitionIds` (ancien champ) ne
+      // remplace que les portées d'épreuve, arène, piste, phase… restent (ADR-0054 § 6)
+      let roleIds: string[] = [...(account.roleIds ?? [account.role])];
+      let scopes: Scope[] = [...(account.scopes ?? [])];
+      if (patch.roleIds !== undefined) {
+        assertRoleIds(patch.roleIds);
+        roleIds = patch.roleIds;
+      }
+      if (patch.scopes !== undefined) {
+        assertScopes(patch.scopes);
+        scopes = patch.scopes;
+      } else if (patch.competitionIds !== undefined) {
+        scopes = [
+          ...scopes.filter(s => s.type !== 'competition'),
+          ...cleanCompetitionIds(patch.competitionIds).map((cid): Scope => ({
+            type: 'competition',
+            id: cid,
+          })),
+        ];
+      }
+      if (
+        patch.roleIds !== undefined ||
+        patch.scopes !== undefined ||
+        patch.competitionIds !== undefined
+      ) {
+        next = withAccess(next, roleIds, scopes);
+      }
+      if (patch.cancelGrantIds?.length) {
+        const ids = new Set(patch.cancelGrantIds);
+        next = { ...next, directGrants: (next.directGrants ?? []).filter(g => !ids.has(g.id)) };
+      }
       save(accounts.map(a => (a.id === id ? next : a)));
       if (patch.password !== undefined) revoke(id);
       return view(next);
@@ -429,6 +554,97 @@ export function createStationAccounts(
       find(accounts, id);
       save(accounts.filter(a => a.id !== id));
       revoke(id);
+    },
+
+    roles: () => parsed().roles.map(r => ({ ...r })),
+
+    createRole(input) {
+      const description = (input.description ?? '').trim();
+      const permissions = checkRoleFields(input.name, description, input.permissions);
+      if (parsed().roles.length >= MAX_CUSTOM_ROLES) {
+        throw new CommandError('invalid_input', 'Trop de rôles personnalisés');
+      }
+      assertRoleName(input.name);
+      const at = new Date(now()).toISOString();
+      const role: CustomRole = {
+        id: randomUUID(),
+        name: input.name.trim().normalize('NFC'),
+        description,
+        permissions,
+        createdAt: at,
+        updatedAt: at,
+      };
+      saveRoles([...parsed().roles, role]);
+      return { ...role };
+    },
+
+    updateRole(id, patch) {
+      const roles = parsed().roles;
+      const role = roles.find(r => r.id === id);
+      if (!role) throw new CommandError('role_not_found', 'Rôle introuvable');
+      const name = patch.name ?? role.name;
+      const description = (patch.description ?? role.description).trim();
+      const permissions = checkRoleFields(name, description, patch.permissions ?? role.permissions);
+      assertRoleName(name, id);
+      const next: CustomRole = {
+        ...role,
+        name: name.trim().normalize('NFC'),
+        description,
+        permissions,
+        updatedAt: new Date(now()).toISOString(),
+      };
+      saveRoles(roles.map(r => (r.id === id ? next : r)));
+      return { ...next };
+    },
+
+    deleteRole(id) {
+      const roles = parsed().roles;
+      if (!roles.some(r => r.id === id))
+        throw new CommandError('role_not_found', 'Rôle introuvable');
+      if (load().some(a => (a.roleIds ?? []).includes(id))) {
+        throw new CommandError('role_in_use', 'Rôle encore porté par au moins un compte');
+      }
+      saveRoles(roles.filter(r => r.id !== id));
+    },
+
+    addGrant(accountId, input, by) {
+      const accounts = load();
+      const account = find(accounts, accountId);
+      if (!isScope(input.scope)) throw new CommandError('invalid_input', 'Portée invalide');
+      const known = Object.prototype.hasOwnProperty.call(PERMISSIONS, input.permission);
+      if (!known || (input.kind === 'grant' && !isGrantablePermission(input.permission))) {
+        throw new CommandError('permission_denied', 'Permission inconnue ou jamais accordable');
+      }
+      // Une permission n'est accordée que sur les types de portée du catalogue (ADR-0054 § 3)
+      if (!acceptsScope(input.permission as never, input.scope.type)) {
+        throw new CommandError('scope_denied', 'Portée refusée par cette permission');
+      }
+      const kept = (account.directGrants ?? []).filter(
+        g =>
+          !(
+            g.permission === input.permission &&
+            g.scope.type === input.scope.type &&
+            (g.scope.type === 'station' || g.scope.id === (input.scope as { id: string }).id)
+          )
+      );
+      if (kept.length >= MAX_DIRECT_GRANTS) {
+        throw new CommandError('invalid_input', 'Trop d’attributions sur ce compte');
+      }
+      const grant: DirectGrant = {
+        id: randomUUID(),
+        kind: input.kind,
+        permission: input.permission as DirectGrant['permission'],
+        scope: input.scope,
+        at: new Date(now()).toISOString(),
+        by,
+      };
+      const next: StoredAccount = {
+        ...account,
+        directGrants: [...kept, grant],
+        updatedAt: grant.at,
+      };
+      save(accounts.map(a => (a.id === accountId ? next : a)));
+      return view(next);
     },
 
     authenticate: authenticateAccount,

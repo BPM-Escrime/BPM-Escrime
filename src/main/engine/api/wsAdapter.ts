@@ -18,6 +18,7 @@ import {
   type StationAccountV2,
 } from '../../../shared/domain/stations/accountsV2';
 import { decideGrantAccess } from '../../../shared/domain/stations/roles';
+import type { AuditEntry } from '../../../shared/domain/stations/audit';
 import { isLeasedPermission } from '../../../shared/domain/stations/permissions';
 import {
   ApiError,
@@ -99,6 +100,8 @@ export interface WsApiOptions {
   accountContext?: (author: string) => CommandContext;
   /** Poste en `--server` (ADR-0060) : le rôle `admin` accède aux fonctions du poste */
   serverMode?: boolean;
+  /** Journal de sécurité (ADR-0054 § 8) : refus permission_denied, scope_denied, lease_required */
+  audit?: (entry: AuditEntry) => void;
 }
 
 /**
@@ -218,6 +221,7 @@ export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOp
       }
       const account = opts.account?.(principal.accountId) ?? null;
       if (!account) {
+        auditRefusal('permission_denied', 'anonymous', principal.sessionId, name, input);
         // Refus rendu, puis socket fermé
         return {
           refusal: new ApiError('permission_denied', 'Session fermée'),
@@ -226,10 +230,42 @@ export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOp
         };
       }
       const author = `${principal.accountId}@${principal.sessionId}`;
+      const refusal = wsAccountRefusal(name, input, account, principal.sessionId, opts.serverMode);
+      if (refusal) {
+        auditRefusal(refusal.code, principal.accountId, principal.sessionId, name, input);
+      }
       return {
-        refusal: wsAccountRefusal(name, input, account, principal.sessionId, opts.serverMode),
+        refusal,
         ctx: opts.accountContext?.(author) ?? { ...ctx, actor: { source: 'station', author } },
       };
+    };
+
+    /** Une ligne au journal de sécurité : identifiants seulement, jamais l'entrée (ADR-0054 § 8) */
+    const auditRefusal = (
+      code: string,
+      account: string,
+      session: string,
+      name: unknown,
+      input: unknown
+    ) => {
+      if (!opts.audit) return;
+      if (code !== 'permission_denied' && code !== 'scope_denied' && code !== 'lease_required') {
+        return;
+      }
+      const def = typeof name === 'string' && isOperation(name) ? contract[name] : null;
+      const competition =
+        input && typeof input === 'object'
+          ? (input as { competitionId?: unknown }).competitionId
+          : undefined;
+      opts.audit({
+        at: new Date().toISOString(),
+        account,
+        session,
+        command: typeof name === 'string' ? name : 'unknown',
+        permission: def ? (operationPermissions(def)[0] ?? 'unknown') : 'unknown',
+        scope: typeof competition === 'string' ? `competition:${competition}` : 'station',
+        decision: code,
+      });
     };
 
     const subs = new Map<string, () => void>();

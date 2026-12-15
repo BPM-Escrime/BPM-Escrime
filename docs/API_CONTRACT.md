@@ -88,9 +88,12 @@ journalisée). Données jointes : `revision_conflict` → `{ revision, missing }
 | `formula_template_not_found` | not_found | Modèle de formule introuvable |
 | `event_day_not_found` | not_found | Journée multi-épreuves introuvable |
 | `account_not_found` | not_found | Compte du multi-poste introuvable |
+| `role_not_found` | not_found | Rôle du multi-poste introuvable |
 | `revision_conflict` | conflict | Révision attendue périmée : relire le journal puis renvoyer |
 | `command_already_applied` | conflict | Commande déjà appliquée (même commandId) |
 | `login_taken` | conflict | Identifiant de compte déjà pris |
+| `role_name_taken` | conflict | Nom de rôle déjà pris |
+| `role_in_use` | conflict | Rôle encore porté par au moins un compte |
 | `lease_required` | conflict | Bail de l’épreuve requis : seul le poste qui le tient orchestre (docs/adr/0029) |
 | `bracket_exists` | conflict | Tableau déjà construit |
 | `bracket_has_scores` | conflict | Tableau déjà commencé : scores saisis |
