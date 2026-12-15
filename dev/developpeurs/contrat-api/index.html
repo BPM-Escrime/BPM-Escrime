@@ -3386,6 +3386,11 @@ journalisée). Données jointes : <code>revision_conflict</code> → <code>{ rev
 <td>Compte du multi-poste introuvable</td>
 </tr>
 <tr>
+<td><code>role_not_found</code></td>
+<td>not_found</td>
+<td>Rôle du multi-poste introuvable</td>
+</tr>
+<tr>
 <td><code>revision_conflict</code></td>
 <td>conflict</td>
 <td>Révision attendue périmée : relire le journal puis renvoyer</td>
@@ -3399,6 +3404,16 @@ journalisée). Données jointes : <code>revision_conflict</code> → <code>{ rev
 <td><code>login_taken</code></td>
 <td>conflict</td>
 <td>Identifiant de compte déjà pris</td>
+</tr>
+<tr>
+<td><code>role_name_taken</code></td>
+<td>conflict</td>
+<td>Nom de rôle déjà pris</td>
+</tr>
+<tr>
+<td><code>role_in_use</code></td>
+<td>conflict</td>
+<td>Rôle encore porté par au moins un compte</td>
 </tr>
 <tr>
 <td><code>lease_required</code></td>
@@ -4021,6 +4036,11 @@ Ne plus ajouter d'appel direct à <code>window.electronAPI</code> pour une opér
 <tr>
 <td>Serveur distant : <code>listNetworkInterfaces</code> … <code>onRemoteClients</code> (<code>src/shared/api/contractRemote.ts</code>)</td>
 <td>52 opérations — cycle de vie (<code>startRemoteServer</code>, <code>stopRemoteServer</code>, <code>reloadRemoteServer</code>, <code>getRemoteServerInfo</code>, <code>getRemoteCertFingerprint</code>, <code>getRemoteFirewallDiagnosis</code>, <code>listNetworkInterfaces</code>), session et pistes (<code>startRemoteSession</code>, <code>stopRemoteSession</code>, <code>launchRemoteCompetition</code>, <code>getRemoteSession</code>, <code>listRemoteArenas</code>, <code>setRemoteStripCount</code>, <code>setActiveWave</code>, <code>moveMatchToArena</code>, <code>setTeamArenaMatch</code>, <code>clearTeamArenaMatch</code>, <code>requestMatchSignature</code>, <code>acknowledgeDtCall</code>), <strong>synchro d'affichage</strong> (<code>pushPoolFencersToStrips</code>, <code>pushPoolMatchesToStrips</code>, <code>pushPoolsToStrips</code>, <code>pushTableauToStrips</code>, <code>pushMatchFinishToStrips</code>, <code>pushMatchResetToStrips</code> : l'écran pousse son état aux tablettes, en mémoire du serveur ; aucun fait écrit, scores et statuts restent à <code>recordScore</code>, <code>clearScore</code>… — ADR-0005), mots de passe et accès (<code>setArenaPassword</code>, <code>configureRegistration</code>, <code>configureCheckin</code>, <code>configureTrainerSpace</code>), thèmes et affichages (<code>setRemoteTheme</code>, <code>setArenaTheme</code>, <code>clearArenaThemeOverride</code>, <code>setArenaScreenTheme</code>, <code>setKioskViews</code>, <code>setKioskTheme</code>, <code>setRemoteWallpaper</code>, <code>setOrgNote</code>, <code>clearOrgNote</code>, <code>setRemoteShowPhotos</code>, <code>setRemoteCardAnnounce</code>), réglages de tous les serveurs (<code>setRemoteWebhook</code>, <code>testRemoteWebhook</code>, <code>setRemoteLogo</code>, <code>setTtsConfig</code>), clients connectés (<code>listRemoteClients</code>, <code>sendClientCommand</code>, <code>broadcastClientCommand</code>, <code>renameRemoteClient</code>, <code>identifyRemoteClient</code>, <code>setClientKioskMode</code>) et deux abonnements : <code>onRemoteActivity({ competitionId? })</code> (union typée par <code>kind</code> : <code>arena_updated</code>, <code>match_finished</code>, <code>checkin_updated</code>, <code>referee_changed</code>, <code>pool_signature_updated</code>, <code>tableau_signature_updated</code>, <code>score_ip_conflict</code>, <code>dt_call</code>, <code>dt_call_cancelled</code>, <code>org_note_changed</code>) et <code>onRemoteClients({ competitionId? })</code>. Droit <code>remote:admin</code>, <strong>jamais sur le réseau</strong> (<code>WS_READ_PERMISSIONS</code>, test <code>wsLocalRefusal.test.ts</code>), pas de journal (commandes non transactionnelles : le moteur ne les enveloppe pas dans <code>runCommand</code>), pas d'outil MCP (aucun mot de passe ne sort du poste). Refus : <code>remote_not_running</code>, <code>remote_already_running</code>, <code>port_in_use</code> (donnée <code>{ port }</code>), <code>tls_cert_failed</code>, <code>strip_not_found</code>, <code>match_not_found</code>, <code>weak_password</code>, <code>invalid_url</code>, <code>remote_refused</code> (message du serveur pour l'opérateur). <code>setRemoteLogo</code> enregistre le logo actif dans les paramètres du poste (<code>getStationSettings</code>). Écran : <code>useRemoteApi</code> / <code>remoteApi</code> (<code>src/renderer/api/remoteApi.ts</code>, enveloppe <code>{ success, error }</code> des anciens canaux). <a href="../adr/0022-fonctions-du-poste-contrat/">ADR-0022</a></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Comptes du multi-poste : <code>listStationAccounts</code> … <code>revokeStationAccount</code> (<code>src/shared/api/contractStationAccounts.ts</code>)</td>
+<td>12 opérations — comptes (<code>listStationAccounts</code>, <code>createStationAccount</code>, <code>updateStationAccount</code>, <code>deleteStationAccount</code> : rôle ou liste de rôles <code>roleIds</code>, portées <code>scopes</code>, annulation d'attributions <code>cancelGrantIds</code>), rôles personnalisés (<code>listRoles</code>, <code>createRole</code>, <code>updateRole</code>, <code>deleteRole</code> : permissions du catalogue, jamais <code>station:admin</code>, <code>remote:admin</code>, <code>club:*</code> ; <code>role_not_found</code>, <code>role_name_taken</code>, <code>role_in_use</code>), attributions directes datées et signées (<code>grantStationAccount</code> : permission en plus ; <code>revokeStationAccount</code> : retrait explicite qui l'emporte), catalogue (<code>listPermissions</code>) et journal de sécurité (<code>listStationAudit</code>, <code>&lt;userData&gt;/station-audit.log</code>, refus et changements, identifiants seulement, 5 Mo × 2 fichiers, 12 mois). Droit <code>station:manage_accounts</code> pour les comptes, rôles et attributions : servis sur <code>/api</code> à un compte qui le détient et relayés par le poste client, sous la règle anti-escalade (permissions détenues, portées comprises : <code>permission_denied</code> droit absent, <code>scope_denied</code> droit détenu sur une autre portée) ; <code>listPermissions</code> et <code>listStationAudit</code> : <code>station:admin</code>, jamais sur le réseau sauf rôle <code>admin</code> d'un poste en <code>--server</code>. Fichier <code>station-accounts.json</code> en version 2 (la version 1 est lue et réécrite à la première écriture), pas de journal d'épreuve, pas d'outil MCP. <a href="../adr/0054-amendement-0029-rbac-granulaire/">ADR-0054</a>, <a href="../adr/0029-multi-poste-roles-bail/">ADR-0029</a></td>
 <td>—</td>
 </tr>
 <tr>
