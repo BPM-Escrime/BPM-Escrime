@@ -32,6 +32,7 @@ import { createLogoLibraryStore } from './logoLibraryStore';
 import { parseGregRequest, publishToGreg } from './publication/gregUpload';
 import { parseFtpRequest, publishRemote } from './publication/ftpUpload';
 import { createStationAccounts, registerStationAccounts } from './stationAccounts';
+import { createStationAudit } from './stationAudit';
 
 export interface StationPortOptions {
   db: DatabaseManager;
@@ -63,12 +64,15 @@ export interface StationServices {
 export function createStationPort(opts: StationPortOptions): StationServices {
   const dayStrips = createDayStripService({ db: opts.db, getServer: opts.getServer });
   // Comptes du multi-poste : aussi lus par le serveur du mode Client-Serveur (docs/adr/0029)
+  const audit = createStationAudit(opts.userDataDir);
   const accounts = createStationAccounts(opts.userDataDir, undefined, {
     serverMode: opts.serverMode,
+    audit: entry => audit.record(entry),
   });
   registerStationAccounts(accounts);
   const port: StationPort = {
     accounts,
+    audit,
     server: opts.server,
     defaultAgentFolders: () => opts.defaultAgentFolders,
     themes: createThemesStore(opts.userDataDir),

@@ -14,7 +14,32 @@ import {
   verifyPasswordAsync,
   TOKEN_TTL_MS,
 } from './remote/auth';
+import { logger, LogCategory } from '../shared/services/logger';
 import { CommandError } from './engine/commands/context';
+import {
+  accountRoleIds,
+  isSystemRoleId,
+  isGrantablePermission,
+  cleanPermissions,
+  hasSystemRole,
+  legacyFields,
+  legacyScopes,
+  primaryRole,
+  rolePermissions,
+  type CustomRole,
+  ROLE_DESCRIPTION_MAX,
+  MAX_CUSTOM_ROLES,
+  MAX_DIRECT_GRANTS,
+  isValidRoleName,
+  normalizeRoleName,
+  type DirectGrant,
+} from '../shared/domain/stations/accountsV2';
+import {
+  acceptsScope,
+  PERMISSIONS,
+  SCOPE_TYPES,
+  type Scope,
+} from '../shared/domain/stations/permissions';
 import {
   cleanCompetitionIds,
   CREATABLE_ROLES,
@@ -23,17 +48,19 @@ import {
   type StationAccountView,
 } from '../shared/domain/stations/accounts';
 import type { StationRole } from '../shared/domain/stations/roles';
+import type { AuditEntry } from '../shared/domain/stations/audit';
 
 const FILE = 'station-accounts.json';
 /** Compte initial du mode --server (ADR-0060) : identifiant et mot de passe par défaut */
 export const INITIAL_LOGIN = 'admin';
 const INITIAL_PASSWORD = 'admin';
-/** Rôles lisibles dans le fichier : ceux créables, plus le compte initial `admin` */
-const STORED_ROLES: readonly StationRole[] = [...CREATABLE_ROLES, 'admin'];
 /** Sessions ouvertes au plus, tous comptes confondus (borne mémoire) */
 const MAX_SESSIONS = 200;
 /** Haché d'un mot de passe inconnu : même coût de calcul pour un identifiant inexistant */
 const DUMMY_HASH = hashPassword(randomBytes(16).toString('hex'));
+
+/** Fichier version 2 (ADR-0054 § 6) ; la version 1 est un tableau de comptes */
+const FILE_VERSION = 2;
 
 interface StoredAccount extends StationAccountView {
   passwordHash: string;
@@ -52,6 +79,22 @@ export interface AccountInput {
   password: string;
   role: StationRole;
   competitionIds?: string[];
+  /** Liste de rôles (système ou personnalisés) ; défaut : [role] (ADR-0054 § 2) */
+  roleIds?: string[];
+  /** Portées ; liste vide : tout le poste (ADR-0054 § 3) */
+  scopes?: Scope[];
+}
+
+export interface RoleInput {
+  name: string;
+  description?: string;
+  permissions: string[];
+}
+
+export interface GrantInput {
+  kind: 'grant' | 'revoke';
+  permission: string;
+  scope: Scope;
 }
 
 export interface AccountPatch {
@@ -59,6 +102,10 @@ export interface AccountPatch {
   /** Nouveau mot de passe : ferme les sessions du compte */
   password?: string;
   competitionIds?: string[];
+  roleIds?: string[];
+  scopes?: Scope[];
+  /** Attributions directes à annuler (identifiants) */
+  cancelGrantIds?: string[];
 }
 
 export interface StationSession {
@@ -75,6 +122,13 @@ export interface StationAccounts {
   create(input: AccountInput): StationAccountView;
   update(id: string, patch: AccountPatch): StationAccountView;
   remove(id: string): void;
+  /** Rôles personnalisés (ADR-0054 § 2) */
+  roles(): CustomRole[];
+  createRole(input: RoleInput): CustomRole;
+  updateRole(id: string, patch: Partial<RoleInput>): CustomRole;
+  deleteRole(id: string): void;
+  /** Attribution directe : permission en plus ou retrait explicite, sur une portée (ADR-0054 § 4) */
+  addGrant(accountId: string, input: GrantInput, by: string): StationAccountView;
   /** Compte dont l'identifiant et le mot de passe concordent, sinon null */
   authenticate(login: unknown, password: unknown): Promise<StationAccountView | null>;
   openSession(accountId: string): StationSession;
@@ -103,50 +157,200 @@ export interface StationAccounts {
   ): Promise<StationAccountView | null>;
 }
 
-const view = ({
-  passwordHash: _h,
-  mustChangePassword: _m,
-  ...account
-}: StoredAccount): StationAccountView => account;
+type FileState = 'absent' | 'empty' | 'present' | 'unreadable';
 
-function readFile(dir: string): StoredAccount[] {
+interface Parsed {
+  state: FileState;
+  accounts: StoredAccount[];
+  roles: CustomRole[];
+  /** Comptes du fichier écartés à la lecture (illisibles) : signalés, copie avant réécriture */
+  dropped: number;
+}
+
+const isScope = (s: unknown): s is Scope =>
+  !!s &&
+  typeof s === 'object' &&
+  (SCOPE_TYPES as readonly unknown[]).includes((s as Scope).type) &&
+  ((s as Scope).type === 'station' || typeof (s as { id?: unknown }).id === 'string');
+
+/** Échec de lecture signalé (ADR-0054 § 6) : le poste ne sert alors aucun compte */
+const warnUnreadable = () =>
+  logger.warn(
+    LogCategory.SYSTEM,
+    '[Comptes] station-accounts.json illisible ou de version inconnue : aucun compte servi'
+  );
+
+/** Compte du fichier (v1 ou v2) mis sous la forme interne ; null si inexploitable */
+function normalize(raw: unknown): StoredAccount | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const a = raw as Record<string, unknown>;
+  if (typeof a.id !== 'string' || typeof a.login !== 'string') return null;
+  if (typeof a.passwordHash !== 'string') return null;
+  let roleIds: string[];
+  let scopes: Scope[];
+  if (Array.isArray(a.roleIds)) {
+    roleIds = a.roleIds.filter((r): r is string => typeof r === 'string');
+    if (roleIds.length === 0) return null;
+    // Un doute donne un refus : portées absentes ou invalides → compte écarté, pas tout le poste
+    if (!Array.isArray(a.scopes) || !a.scopes.every(isScope)) return null;
+    scopes = a.scopes;
+  } else {
+    // Version 1 : rôle unique et épreuves désignées, lus tels quels (aucun droit gagné)
+    if (typeof a.role !== 'string' || !isSystemRoleId(a.role)) return null;
+    // Un doute donne un refus : épreuves illisibles → compte écarté, pas tout le poste
+    if (!Array.isArray(a.competitionIds) || !a.competitionIds.every(c => typeof c === 'string')) {
+      return null;
+    }
+    roleIds = [a.role as string];
+    scopes = legacyScopes({
+      id: a.id,
+      role: a.role as StationRole,
+      competitionIds: a.competitionIds as string[],
+      ...(typeof a.arena === 'number' ? { arena: a.arena } : {}),
+    });
+  }
+  const formed = (g: unknown) =>
+    !!g &&
+    typeof g === 'object' &&
+    typeof (g as DirectGrant).id === 'string' &&
+    ((g as DirectGrant).kind === 'grant' || (g as DirectGrant).kind === 'revoke') &&
+    typeof (g as DirectGrant).permission === 'string' &&
+    typeof (g as DirectGrant).at === 'string' &&
+    typeof (g as DirectGrant).by === 'string' &&
+    isScope((g as DirectGrant).scope);
+  // Un retrait illisible ferait revenir la permission retirée : doute = compte écarté
+  if (
+    Array.isArray(a.directGrants) &&
+    a.directGrants.some(g => !formed(g) && (g as { kind?: unknown } | null)?.kind === 'revoke')
+  ) {
+    return null;
+  }
+  const directGrants = Array.isArray(a.directGrants)
+    ? (a.directGrants.filter(
+        g =>
+          !!g &&
+          typeof g === 'object' &&
+          typeof (g as DirectGrant).id === 'string' &&
+          ((g as DirectGrant).kind === 'grant' || (g as DirectGrant).kind === 'revoke') &&
+          typeof (g as DirectGrant).permission === 'string' &&
+          typeof (g as DirectGrant).at === 'string' &&
+          typeof (g as DirectGrant).by === 'string' &&
+          // Un doute à la lecture donne un refus : permission du poste jamais accordable écartée
+          ((g as DirectGrant).kind === 'revoke' ||
+            isGrantablePermission((g as DirectGrant).permission)) &&
+          isScope((g as DirectGrant).scope)
+      ) as DirectGrant[])
+    : [];
+  const str = (v: unknown) => (typeof v === 'string' ? v : new Date(0).toISOString());
+  return {
+    id: a.id,
+    login: a.login,
+    passwordHash: a.passwordHash,
+    ...(a.mustChangePassword === true ? { mustChangePassword: true } : {}),
+    createdAt: str(a.createdAt),
+    updatedAt: str(a.updatedAt),
+    roleIds,
+    scopes,
+    directGrants,
+    role: primaryRole(roleIds),
+    ...legacyFields(scopes),
+  };
+}
+
+const isCustomRole = (r: unknown): r is CustomRole =>
+  !!r &&
+  typeof r === 'object' &&
+  typeof (r as CustomRole).id === 'string' &&
+  typeof (r as CustomRole).name === 'string' &&
+  Array.isArray((r as CustomRole).permissions) &&
+  // Jamais accordables par un rôle personnalisé (ADR-0054 § 1) : le rôle entier est écarté
+  cleanPermissions((r as CustomRole).permissions) !== null;
+
+/**
+ * Lecture du fichier. Absent : poste neuf. Illisible, ou version inconnue : aucun compte servi,
+ * jamais de repli sur `admin` et fichier jamais écrasé (ADR-0054 § 6).
+ */
+function parseFile(dir: string): Parsed {
+  let raw: unknown;
   try {
-    const raw = JSON.parse(fs.readFileSync(path.join(dir, FILE), 'utf8')) as unknown;
-    if (!Array.isArray(raw)) return [];
-    return raw.filter(
-      (a): a is StoredAccount =>
-        !!a &&
-        typeof a === 'object' &&
-        typeof (a as StoredAccount).id === 'string' &&
-        typeof (a as StoredAccount).login === 'string' &&
-        typeof (a as StoredAccount).passwordHash === 'string' &&
-        STORED_ROLES.includes((a as StoredAccount).role)
+    raw = JSON.parse(fs.readFileSync(path.join(dir, FILE), 'utf8'));
+  } catch (e) {
+    const absent = (e as NodeJS.ErrnoException).code === 'ENOENT';
+    if (!absent) warnUnreadable();
+    return { state: absent ? 'absent' : 'unreadable', accounts: [], roles: [], dropped: 0 };
+  }
+  let list: unknown[];
+  let roles: CustomRole[] = [];
+  if (Array.isArray(raw)) {
+    list = raw;
+  } else if (
+    raw &&
+    typeof raw === 'object' &&
+    (raw as { version?: unknown }).version === FILE_VERSION &&
+    Array.isArray((raw as { accounts?: unknown }).accounts)
+  ) {
+    list = (raw as { accounts: unknown[] }).accounts;
+    const r = (raw as { roles?: unknown }).roles;
+    roles = Array.isArray(r) ? r.filter(isCustomRole) : [];
+  } else {
+    warnUnreadable();
+    return { state: 'unreadable', accounts: [], roles: [], dropped: 0 };
+  }
+  const accounts = list.map(normalize).filter((a): a is StoredAccount => a !== null);
+  const dropped = list.length - accounts.length;
+  if (dropped > 0) {
+    logger.warn(
+      LogCategory.SYSTEM,
+      `[Comptes] ${dropped} compte(s) illisible(s) écarté(s) de station-accounts.json : aucun droit servi`
     );
-  } catch {
-    return [];
+  }
+  return { state: list.length === 0 ? 'empty' : 'present', accounts, roles, dropped };
+}
+
+/** Compte tel que consigné dans le fichier v2 : sans les champs dérivés */
+function toDisk(account: StoredAccount): Record<string, unknown> {
+  return {
+    id: account.id,
+    login: account.login,
+    roleIds: account.roleIds,
+    scopes: account.scopes,
+    directGrants: account.directGrants,
+    passwordHash: account.passwordHash,
+    ...(account.mustChangePassword ? { mustChangePassword: true } : {}),
+    createdAt: account.createdAt,
+    updatedAt: account.updatedAt,
+  };
+}
+
+/** Copie créée une seule fois : création exclusive (`wx`), sans test d'existence préalable. */
+function writeOnce(file: string, content: string): void {
+  try {
+    fs.writeFileSync(file, content, { mode: 0o600, flag: 'wx' });
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e;
   }
 }
 
 /**
- * État brut du fichier, sans filtrage des comptes : le compte initial n'est créé que sur un
- * fichier absent ou égal à [] (ADR-0060). Un fichier illisible ou non tableau n'est jamais écrasé.
+ * Écriture atomique (fichier temporaire puis renommage), lisible du seul utilisateur. Un fichier
+ * v1 est d'abord copié tel quel (`station-accounts.v1.json`) : première écriture = migration.
  */
-function fileState(dir: string): 'absent' | 'empty' | 'present' | 'unreadable' {
-  try {
-    const raw = JSON.parse(fs.readFileSync(path.join(dir, FILE), 'utf8')) as unknown;
-    if (!Array.isArray(raw)) return 'unreadable';
-    return raw.length === 0 ? 'empty' : 'present';
-  } catch (e) {
-    return (e as NodeJS.ErrnoException).code === 'ENOENT' ? 'absent' : 'unreadable';
-  }
-}
-
-/** Écriture atomique (fichier temporaire puis renommage), lisible du seul utilisateur */
-function writeFile(dir: string, accounts: StoredAccount[]): void {
+function writeFile(dir: string, accounts: StoredAccount[], roles: CustomRole[]): void {
   fs.mkdirSync(dir, { recursive: true });
   const target = path.join(dir, FILE);
+  const backup = path.join(dir, 'station-accounts.v1.json');
+  try {
+    const current = fs.readFileSync(target, 'utf8');
+    if (Array.isArray(JSON.parse(current))) writeOnce(backup, current);
+    // Comptes illisibles écartés : le fichier d'origine est gardé avant qu'ils ne disparaissent
+    const purged = path.join(dir, 'station-accounts.avant-purge.json');
+    if (parseFile(dir).dropped > 0) writeOnce(purged, current);
+  } catch {
+    // fichier absent : rien à sauvegarder
+  }
   const tmp = `${target}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(accounts, null, 2), { mode: 0o600 });
+  const body = { version: FILE_VERSION, accounts: accounts.map(toDisk), roles };
+  fs.writeFileSync(tmp, JSON.stringify(body, null, 2), { mode: 0o600 });
   fs.renameSync(tmp, target);
 }
 
@@ -165,19 +369,38 @@ export function createStationAccounts(
   options: {
     /** Poste en `--server` (ADR-0060) : seul cas où le compte `admin` est utilisable */
     serverMode?: boolean;
+    /** Journal de sécurité (ADR-0054 § 8) : compte initial et son mot de passe, hors contrat */
+    audit?: (entry: AuditEntry) => void;
   } = {}
 ): StationAccounts {
   const sessions = new Map<string, Session>();
   // Compte admin : lu et gardé dans le fichier, mais utilisable seulement en --server
   const visible = (list: StoredAccount[]) =>
-    options.serverMode ? list : list.filter(a => a.role !== 'admin');
+    options.serverMode ? list : list.filter(a => !hasSystemRole(a, 'admin'));
   const listeners = new Set<(accountId: string) => void>();
   // Lu une fois puis tenu en mémoire : chaque appel de /api relit le compte (rôle, épreuves)
-  let cache: StoredAccount[] | null = null;
-  const load = () => (cache ??= readFile(userDataDir()));
+  let cache: Parsed | null = null;
+  const parsed = () => (cache ??= parseFile(userDataDir()));
+  const load = () => parsed().accounts;
   const save = (accounts: StoredAccount[]) => {
-    writeFile(userDataDir(), accounts);
-    cache = accounts;
+    // Fichier illisible ou d'une version inconnue : jamais écrasé (ADR-0054 § 6)
+    if (parseFile(userDataDir()).state === 'unreadable') {
+      throw new CommandError('write_failed', 'Fichier des comptes illisible : écriture refusée');
+    }
+    writeFile(userDataDir(), accounts, parsed().roles);
+    cache = { state: 'present', accounts, roles: parsed().roles, dropped: 0 };
+  };
+  /** Compte sans son mot de passe, avec les permissions de ses rôles personnalisés */
+  const view = ({
+    passwordHash: _h,
+    mustChangePassword: _m,
+    ...account
+  }: StoredAccount): StationAccountView => {
+    const custom = rolePermissions(
+      accountRoleIds(account).filter(id => !isSystemRoleId(id)),
+      parsed().roles
+    );
+    return custom.length > 0 ? { ...account, customPermissions: custom } : account;
   };
 
   const revoke = (accountId: string) => {
@@ -195,6 +418,78 @@ export function createStationAccounts(
     const key = normalizeLogin(login);
     if (accounts.some(a => a.id !== selfId && normalizeLogin(a.login) === key)) {
       throw new CommandError('login_taken', `Identifiant « ${login.trim()} » déjà pris`);
+    }
+  };
+
+  /** Rôles de la liste : système ou personnalisés existants, sans doublon */
+  const assertRoleIds = (ids: readonly string[]) => {
+    if (ids.length === 0 || new Set(ids).size !== ids.length) {
+      throw new CommandError('invalid_input', 'Liste de rôles vide ou en double');
+    }
+    for (const id of ids) {
+      if (!isSystemRoleId(id) && !parsed().roles.some(r => r.id === id)) {
+        throw new CommandError('role_not_found', `Rôle « ${id} » introuvable`);
+      }
+    }
+  };
+  /** Le rôle `admin` vaut pour tout le poste : jamais limité à une portée (ADR-0060) */
+  const assertAdminScope = (roleIds: readonly string[], scopes: readonly unknown[]) => {
+    if (roleIds.includes('admin') && scopes.length > 0) {
+      throw new CommandError('invalid_input', 'Le rôle admin vaut pour tout le poste');
+    }
+  };
+  /**
+   * Une portée que nulle permission des rôles n'accepte est refusée à l'écriture (ADR-0054 § 3),
+   * au lieu d'être ignorée en silence à la lecture
+   */
+  const assertScopesUseful = (roleIds: readonly string[], scopes: readonly Scope[]) => {
+    const permissions = rolePermissions(roleIds, parsed().roles);
+    for (const scope of scopes) {
+      if (scope.type === 'station') continue;
+      if (!permissions.some(p => acceptsScope(p, scope.type))) {
+        throw new CommandError(
+          'permission_denied',
+          'Portée refusée : aucune permission de ces rôles ne vaut sur elle'
+        );
+      }
+    }
+  };
+  const assertScopes = (scopes: readonly unknown[]) => {
+    if (!scopes.every(isScope)) throw new CommandError('invalid_input', 'Portée invalide');
+  };
+  /** Compte aux rôles et portées donnés, champs hérités recalculés */
+  const withAccess = (
+    account: StoredAccount,
+    roleIds: string[],
+    scopes: Scope[]
+  ): StoredAccount => {
+    const { arena: _arena, ...rest } = account;
+    return { ...rest, roleIds, scopes, role: primaryRole(roleIds), ...legacyFields(scopes) };
+  };
+  const saveRoles = (roles: CustomRole[]) => {
+    if (parseFile(userDataDir()).state === 'unreadable') {
+      throw new CommandError('write_failed', 'Fichier des comptes illisible : écriture refusée');
+    }
+    writeFile(userDataDir(), load(), roles);
+    cache = { state: 'present', accounts: load(), roles, dropped: 0 };
+  };
+  const checkRoleFields = (name: string, description: string, permissions: string[]) => {
+    if (!isValidRoleName(name)) {
+      throw new CommandError('invalid_input', 'Nom de rôle de 2 à 60 caractères');
+    }
+    if (description.length > ROLE_DESCRIPTION_MAX) {
+      throw new CommandError('invalid_input', 'Description trop longue');
+    }
+    const clean = cleanPermissions(permissions);
+    if (!clean || clean.length === 0) {
+      throw new CommandError('permission_denied', 'Permission inconnue ou jamais accordable');
+    }
+    return clean;
+  };
+  const assertRoleName = (name: string, selfId?: string) => {
+    const key = normalizeRoleName(name);
+    if (parsed().roles.some(r => r.id !== selfId && normalizeRoleName(r.name) === key)) {
+      throw new CommandError('role_name_taken', `Nom de rôle « ${name.trim()} » déjà pris`);
     }
   };
 
@@ -227,11 +522,23 @@ export function createStationAccounts(
       assertLogin(accounts, input.login);
       checkPassword(input.password);
       const at = new Date(now()).toISOString();
+      const competitionIds = cleanCompetitionIds(input.competitionIds);
+      const roleIds = input.roleIds ?? [input.role];
+      assertRoleIds(roleIds);
+      if (input.scopes) assertScopes(input.scopes);
+      // Mêmes portées que celles vérifiées par l'anti-escalade du moteur : jamais perdues selon le rôle
+      const scopes: Scope[] =
+        input.scopes ?? competitionIds.map((cid): Scope => ({ type: 'competition', id: cid }));
+      assertAdminScope(roleIds, scopes);
+      assertScopesUseful(roleIds, scopes);
       const account: StoredAccount = {
         id: randomUUID(),
         login: input.login.trim(),
-        role: input.role,
-        competitionIds: cleanCompetitionIds(input.competitionIds),
+        role: primaryRole(roleIds),
+        ...legacyFields(scopes),
+        roleIds,
+        scopes,
+        directGrants: [],
         passwordHash: hashPassword(input.password),
         createdAt: at,
         updatedAt: at,
@@ -247,15 +554,51 @@ export function createStationAccounts(
       if (patch.password !== undefined) checkPassword(patch.password);
       // Un mot de passe changé (ici ou au changement initial) lève la marque du compte initial
       const { mustChangePassword: _marked, ...kept } = account;
-      const next: StoredAccount = {
+      let next: StoredAccount = {
         ...(patch.password !== undefined ? kept : account),
         ...(patch.login !== undefined ? { login: patch.login.trim() } : {}),
-        ...(patch.competitionIds !== undefined
-          ? { competitionIds: cleanCompetitionIds(patch.competitionIds) }
-          : {}),
         ...(patch.password !== undefined ? { passwordHash: hashPassword(patch.password) } : {}),
         updatedAt: new Date(now()).toISOString(),
       };
+      // Rôles et portées : la liste explicite l'emporte ; `competitionIds` (ancien champ) ne
+      // remplace que les portées d'épreuve, arène, piste, phase… restent (ADR-0054 § 6)
+      let roleIds: string[] = [...(account.roleIds ?? [account.role])];
+      let scopes: Scope[] = [...(account.scopes ?? [])];
+      if (patch.roleIds !== undefined) {
+        assertRoleIds(patch.roleIds);
+        roleIds = patch.roleIds;
+      }
+      if (patch.scopes !== undefined) {
+        assertScopes(patch.scopes);
+        scopes = patch.scopes;
+      } else if (patch.competitionIds !== undefined) {
+        scopes = [
+          ...scopes.filter(s => s.type !== 'competition'),
+          ...cleanCompetitionIds(patch.competitionIds).map((cid): Scope => ({
+            type: 'competition',
+            id: cid,
+          })),
+        ];
+      }
+      assertAdminScope(roleIds, scopes);
+      if (
+        patch.roleIds !== undefined ||
+        patch.scopes !== undefined ||
+        patch.competitionIds !== undefined
+      ) {
+        assertScopesUseful(roleIds, scopes);
+      }
+      if (
+        patch.roleIds !== undefined ||
+        patch.scopes !== undefined ||
+        patch.competitionIds !== undefined
+      ) {
+        next = withAccess(next, roleIds, scopes);
+      }
+      if (patch.cancelGrantIds?.length) {
+        const ids = new Set(patch.cancelGrantIds);
+        next = { ...next, directGrants: (next.directGrants ?? []).filter(g => !ids.has(g.id)) };
+      }
       save(accounts.map(a => (a.id === id ? next : a)));
       if (patch.password !== undefined) revoke(id);
       return view(next);
@@ -266,6 +609,97 @@ export function createStationAccounts(
       find(accounts, id);
       save(accounts.filter(a => a.id !== id));
       revoke(id);
+    },
+
+    roles: () => parsed().roles.map(r => ({ ...r })),
+
+    createRole(input) {
+      const description = (input.description ?? '').trim();
+      const permissions = checkRoleFields(input.name, description, input.permissions);
+      if (parsed().roles.length >= MAX_CUSTOM_ROLES) {
+        throw new CommandError('invalid_input', 'Trop de rôles personnalisés');
+      }
+      assertRoleName(input.name);
+      const at = new Date(now()).toISOString();
+      const role: CustomRole = {
+        id: randomUUID(),
+        name: input.name.trim().normalize('NFC'),
+        description,
+        permissions,
+        createdAt: at,
+        updatedAt: at,
+      };
+      saveRoles([...parsed().roles, role]);
+      return { ...role };
+    },
+
+    updateRole(id, patch) {
+      const roles = parsed().roles;
+      const role = roles.find(r => r.id === id);
+      if (!role) throw new CommandError('role_not_found', 'Rôle introuvable');
+      const name = patch.name ?? role.name;
+      const description = (patch.description ?? role.description).trim();
+      const permissions = checkRoleFields(name, description, patch.permissions ?? role.permissions);
+      assertRoleName(name, id);
+      const next: CustomRole = {
+        ...role,
+        name: name.trim().normalize('NFC'),
+        description,
+        permissions,
+        updatedAt: new Date(now()).toISOString(),
+      };
+      saveRoles(roles.map(r => (r.id === id ? next : r)));
+      return { ...next };
+    },
+
+    deleteRole(id) {
+      const roles = parsed().roles;
+      if (!roles.some(r => r.id === id))
+        throw new CommandError('role_not_found', 'Rôle introuvable');
+      if (load().some(a => (a.roleIds ?? []).includes(id))) {
+        throw new CommandError('role_in_use', 'Rôle encore porté par au moins un compte');
+      }
+      saveRoles(roles.filter(r => r.id !== id));
+    },
+
+    addGrant(accountId, input, by) {
+      const accounts = load();
+      const account = find(accounts, accountId);
+      if (!isScope(input.scope)) throw new CommandError('invalid_input', 'Portée invalide');
+      const known = Object.prototype.hasOwnProperty.call(PERMISSIONS, input.permission);
+      if (!known || (input.kind === 'grant' && !isGrantablePermission(input.permission))) {
+        throw new CommandError('permission_denied', 'Permission inconnue ou jamais accordable');
+      }
+      // Une permission n'est accordée que sur les types de portée du catalogue (ADR-0054 § 3)
+      if (!acceptsScope(input.permission as never, input.scope.type)) {
+        throw new CommandError('permission_denied', 'Portée refusée par cette permission');
+      }
+      const kept = (account.directGrants ?? []).filter(
+        g =>
+          !(
+            g.permission === input.permission &&
+            g.scope.type === input.scope.type &&
+            (g.scope.type === 'station' || g.scope.id === (input.scope as { id: string }).id)
+          )
+      );
+      if (kept.length >= MAX_DIRECT_GRANTS) {
+        throw new CommandError('invalid_input', 'Trop d’attributions sur ce compte');
+      }
+      const grant: DirectGrant = {
+        id: randomUUID(),
+        kind: input.kind,
+        permission: input.permission as DirectGrant['permission'],
+        scope: input.scope,
+        at: new Date(now()).toISOString(),
+        by,
+      };
+      const next: StoredAccount = {
+        ...account,
+        directGrants: [...kept, grant],
+        updatedAt: grant.at,
+      };
+      save(accounts.map(a => (a.id === accountId ? next : a)));
+      return view(next);
     },
 
     authenticate: authenticateAccount,
@@ -308,15 +742,19 @@ export function createStationAccounts(
     },
 
     ensureInitialAccount() {
-      const state = fileState(userDataDir());
+      const state = parseFile(userDataDir()).state;
       if (state !== 'absent' && state !== 'empty') return;
       const at = new Date(now()).toISOString();
+      const initialId = randomUUID();
       save([
         {
-          id: randomUUID(),
+          id: initialId,
           login: INITIAL_LOGIN,
           role: 'admin',
           competitionIds: [],
+          roleIds: ['admin'],
+          scopes: [],
+          directGrants: [],
           // Seule exception à assertPasswordStrength : compte initial connu, changé à la connexion
           passwordHash: hashPassword(INITIAL_PASSWORD),
           mustChangePassword: true,
@@ -324,6 +762,15 @@ export function createStationAccounts(
           updatedAt: at,
         },
       ]);
+      options.audit?.({
+        at,
+        account: 'anonymous',
+        session: 'local',
+        command: 'createInitialAccount',
+        permission: 'station:manage_accounts',
+        scope: `account:${initialId}`,
+        decision: 'changed',
+      });
     },
 
     requiresPasswordChange(accountId) {
@@ -355,6 +802,15 @@ export function createStationAccounts(
       };
       save(accounts.map(a => (a.id === next.id ? next : a)));
       revoke(next.id);
+      options.audit?.({
+        at: next.updatedAt,
+        account: next.id,
+        session: 'local',
+        command: 'changeInitialPassword',
+        permission: 'station:manage_accounts',
+        scope: `account:${next.id}`,
+        decision: 'changed',
+      });
       return view(next);
     },
   };

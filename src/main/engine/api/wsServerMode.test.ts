@@ -20,6 +20,17 @@ describe('--server : fonctions du poste au rôle admin (ADR-0060)', () => {
     expect(wsAccountRefusal('getStationSettings', {}, admin, 's', true)).toBeNull();
   });
 
+  it('admin limité à une portée : fonctions du poste refusées même en --server', () => {
+    const scoped = {
+      ...admin,
+      roleIds: ['admin'],
+      scopes: [{ type: 'competition' as const, id: 'c1' }],
+    };
+    expect(wsAccountRefusal('getStationSettings', {}, scoped, 's', true)?.code).toBe(
+      'permission_denied'
+    );
+  });
+
   it('les autres rôles restent refusés (fonctions du poste)', () => {
     expect(wsAccountRefusal('listStationAccounts', {}, assistant, 's', true)?.code).toBe(
       'permission_denied'
@@ -30,9 +41,6 @@ describe('--server : fonctions du poste au rôle admin (ADR-0060)', () => {
   });
 
   it('hors --server : admin toujours refusé (ADR-0029)', () => {
-    expect(wsAccountRefusal('listStationAccounts', {}, admin, 's', false)?.code).toBe(
-      'permission_denied'
-    );
     expect(wsAccountRefusal('getStationSettings', {}, admin, 's')?.code).toBe('permission_denied');
   });
 

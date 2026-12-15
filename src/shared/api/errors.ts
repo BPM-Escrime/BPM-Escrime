@@ -53,11 +53,14 @@ export const ERRORS = {
   formula_template_not_found: e('not_found', 'Modèle de formule introuvable'),
   event_day_not_found: e('not_found', 'Journée multi-épreuves introuvable'),
   account_not_found: e('not_found', 'Compte du multi-poste introuvable'),
+  role_not_found: e('not_found', 'Rôle du multi-poste introuvable'),
 
   // ── conflict ──
   revision_conflict: e('conflict', 'Révision attendue périmée : relire le journal puis renvoyer'),
   command_already_applied: e('conflict', 'Commande déjà appliquée (même commandId)'),
   login_taken: e('conflict', 'Identifiant de compte déjà pris'),
+  role_name_taken: e('conflict', 'Nom de rôle déjà pris'),
+  role_in_use: e('conflict', 'Rôle encore porté par au moins un compte'),
   lease_required: e(
     'conflict',
     'Bail de l’épreuve requis : seul le poste qui le tient orchestre (docs/adr/0029)'
