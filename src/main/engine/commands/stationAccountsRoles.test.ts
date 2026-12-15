@@ -226,6 +226,25 @@ describe('anti-escalade à l’écriture (ADR-0054 § 2)', () => {
     ).toThrow(absent);
   });
 
+  it("attribution faite par un compte du réseau : `by` = identifiant de l'appelant, `at` daté", () => {
+    const target = (create('Dd', { scopes: [{ type: 'competition', id: 'c1' }] }) as any).id;
+    const done = h.grantStationAccount(as(manager), {
+      accountId: target,
+      permission: 'pools:draw',
+      scope: { type: 'competition', id: 'c1' },
+    } as never) as any;
+    const grant = done.directGrants.find((g: any) => g.permission === 'pools:draw');
+    expect(grant.by).toBe(manager);
+    expect(grant.at).toBe('2026-12-15T10:00:00.000Z');
+    // poste local : `station`
+    const local2 = h.grantStationAccount(local, {
+      accountId: target,
+      permission: 'pools:close',
+      scope: { type: 'competition', id: 'c1' },
+    } as never) as any;
+    expect(local2.directGrants.find((g: any) => g.permission === 'pools:close').by).toBe('station');
+  });
+
   it('appelant inconnu : refus', () => {
     expect(() => h.listRoles(as('inconnu'), {})).not.toThrow();
     expect(() =>
