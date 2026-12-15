@@ -3,7 +3,8 @@
  * Lit les faits (état projeté des épreuves, journal, pistes et arènes de la journée, réglages du
  * poste) et les confie au domaine (shared/domain/dayTimeline) : fin estimée par le planificateur
  * recalé, pastille rouge « blocage » ; heure prévue des matchs d'une épreuve (docs/adr/0070).
- * Lecture seule : ni journal, ni table.
+ * Plan publié et blocs déplacés (docs/adr/0079) : lus ici, écrits par dayPlan.ts.
+ * Lecture seule : ni journal, ni écriture.
  * Licensed under GPL-3.0
  */
 import type { DatabaseManager } from '../../../database';
@@ -57,6 +58,12 @@ import {
   type TableauResultLike,
 } from '../../../shared/domain/dayTimeline/dayPeople';
 import { isoDay } from '../../../shared/utils/birthDate';
+import {
+  blockLateMinutes,
+  eventLateMinutes,
+  lateThresholdMinutes,
+} from '../../../shared/domain/dayPlan/dayPlan';
+import type { PublishedDayPlan } from '../../../shared/types/eventDay';
 import { resolveCompetitionSettings } from '../../../shared/utils/customFormulaSettings';
 import {
   competitionProgressOf,
@@ -156,7 +163,9 @@ function readDayFacts(ctx: CommandContext, day: StoredDay, now: number) {
     durations = undefined;
   }
 
-  const rows: Array<Omit<DayTimelineRow, 'estimatedEnd' | 'status' | 'blocks'>> = [];
+  const rows: Array<
+    Omit<DayTimelineRow, 'estimatedEnd' | 'announcedEnd' | 'lateMinutes' | 'status' | 'blocks'>
+  > = [];
   const facts: CompetitionFacts[] = [];
   const entries: DayEntry[] = [];
   const activity = new Map<string, number | null>();
@@ -238,6 +247,11 @@ function readDayFacts(ctx: CommandContext, day: StoredDay, now: number) {
     restMs: minutesToMs(restMinutes),
     entries,
     refereePeople: refereePeopleOf(stored),
+    // Blocs déplacés du brouillon (docs/adr/0079 §4)
+    pins: db.dayPlans
+      .listPins(day.id)
+      .map(p => ({ id: p.blockId, strips: [...p.strips], start: Date.parse(p.start) }))
+      .filter(p => Number.isFinite(p.start)),
     now,
   };
   return { rows, facts, activity, formulaEnds, windows, restMinutes, dayFacts };
@@ -276,6 +290,12 @@ export function getDayTimeline(
     now
   );
   const { ends, plan } = dayPlanOf(dayFacts);
+  // Plan publié (docs/adr/0079) : heures annoncées, retard, orange et bleu
+  const published = db.dayPlans.getVersion(dayId);
+  const lateThreshold = lateThresholdMinutes(db.settings.getSetting('dayLateMinutes'));
+  const announcedEnds = new Map(
+    (published?.events ?? []).map(e => [e.competitionId, e.end] as const)
+  );
 
   // Saisie distante : pistes libres avec travail en attente, matchs chargés sans touche
   const keys =
@@ -310,10 +330,20 @@ export function getDayTimeline(
           )
         : [];
     const end = f.finished ? null : (ends.get(row.competitionId) ?? null);
+    const announcedEnd = announcedEnds.get(row.competitionId) ?? null;
+    const lateMinutes = eventLateMinutes(end, announcedEnd);
     return {
       ...row,
       estimatedEnd: end === null ? null : iso(end),
-      status: timelineStatus(f.finished, blocks),
+      announcedEnd,
+      lateMinutes,
+      status: timelineStatus(
+        f.finished,
+        blocks,
+        published && lateMinutes !== null
+          ? { minutes: lateMinutes, threshold: lateThreshold }
+          : null
+      ),
       blocks: blocks.map(b => ({
         kind: b.kind,
         since: iso(b.since),
@@ -327,9 +357,16 @@ export function getDayTimeline(
     now: iso(now),
     blockedAlert,
     blockedMinutes,
+    publishedVersion: published?.version ?? null,
     competitions,
-    plan: planView(plan, restMinutes, day.stripCount ?? 0, windows),
+    plan: planView(plan, restMinutes, day.stripCount ?? 0, windows, published),
   };
+}
+
+/** Brouillon du plan d'une journée (docs/adr/0079) : même appel du planificateur que l'onglet */
+export function dayDraft(ctx: CommandContext, day: StoredDay, now: number) {
+  const { dayFacts } = readDayFacts(ctx, day, now);
+  return dayPlanOf(dayFacts).plan;
 }
 
 /** Plan servi par la requête : instants ISO, pistes et leurs fenêtres (docs/adr/0069 §2) */
@@ -337,8 +374,10 @@ function planView(
   plan: DayPlanView,
   restMinutes: number,
   stripCount: number,
-  windows: ReadonlyArray<DayUnavailability>
+  windows: ReadonlyArray<DayUnavailability>,
+  published: PublishedDayPlan | null
 ): DayTimelinePlan {
+  const announced = new Map((published?.blocks ?? []).map(b => [b.id, b]));
   const at = (t: number | null) => (t === null || !Number.isFinite(t) ? null : iso(t));
   return {
     restMinutes,
@@ -362,6 +401,10 @@ function planView(
       start: iso(b.start),
       end: iso(b.end),
       fixed: b.fixed,
+      pinned: !!b.pinned,
+      announcedStart: announced.get(b.id)?.start ?? null,
+      announcedEnd: announced.get(b.id)?.end ?? null,
+      lateMinutes: blockLateMinutes(b, announced.get(b.id)),
     })),
     events: plan.events.map(e => ({
       competitionId: e.eventId,
@@ -403,7 +446,16 @@ function planView(
                 certain: a.certain,
                 at: iso(a.at),
               }
-            : { type: a.type, competitionId: a.eventId, blockId: a.blockId }
+            : a.type === 'pin_shifted'
+              ? {
+                  type: a.type,
+                  competitionId: a.eventId,
+                  blockId: a.blockId,
+                  requested: iso(a.requested),
+                  start: iso(a.start),
+                  cause: a.cause,
+                }
+              : { type: a.type, competitionId: a.eventId, blockId: a.blockId }
     ),
     refereeLoad: plan.refereeLoad.map(l => ({ ...l, from: iso(l.from), to: iso(l.to) })),
   };

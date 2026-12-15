@@ -5,6 +5,7 @@
  * stables, en anglais ; le message reste en français. Retirer ou renommer un code est un
  * changement cassant : le noter dans les notes de version et docs/API_CONTRACT.md.
  */
+import type { DayPlanMove } from '../types/eventDay';
 
 /** Sens d'un code pour le client (écran, agent MCP) */
 export type ErrorCategory =
@@ -71,6 +72,8 @@ export const ERRORS = {
   referee_busy: e('conflict', 'Arbitre déjà occupé sur ce créneau'),
   file_exists: e('conflict', 'Fichier déjà présent'),
   club_exists: e('conflict', 'Club de la sauvegarde déjà présent sur le poste'),
+  day_plan_stale: e('conflict', 'Plan de la journée publié entre-temps : relire puis publier'),
+  day_plan_block_started: e('conflict', 'Bloc du plan déjà commencé : il ne se déplace plus'),
   license_ambiguous: e('conflict', 'Plusieurs tireurs de l’épreuve portent cette licence'),
   fencer_status_locked: e(
     'conflict',
@@ -84,6 +87,10 @@ export const ERRORS = {
   ),
 
   // ── rule ──
+  day_plan_moves_unconfirmed: e(
+    'rule',
+    'Publication du plan : convocations déplacées, à confirmer (confirmMoves)'
+  ),
   score_invalid: e('rule', 'Score non entier ou négatif'),
   score_above_max: e('rule', 'Score au-delà du score maximal'),
   tie_at_max: e('rule', 'Égalité au score maximal (t.38.1, t.40)'),
@@ -228,6 +235,8 @@ export interface ApiErrorDataByCode {
   command_already_applied: { revision: number; commandId: string };
   port_in_use: { port: number };
   certificate_not_confirmed: { fingerprint: string };
+  day_plan_stale: { version: number };
+  day_plan_moves_unconfirmed: { moves: DayPlanMove[] };
 }
 
 export const isApiErrorCode = (code: unknown): code is ApiErrorCode =>

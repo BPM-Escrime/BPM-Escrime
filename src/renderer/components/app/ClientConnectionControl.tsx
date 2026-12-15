@@ -115,6 +115,30 @@ const hostOf = (url: string) => {
   }
 };
 
+/**
+ * Où sont hébergées les épreuves, lu sur la page d'accueil : ce poste (poste seul) ou le poste
+ * serveur distant (mode client). Rien tant que l'état n'est pas connu, pour ne pas annoncer
+ * « local » à tort au premier affichage.
+ */
+export const HostingStatus: React.FC = () => {
+  const { t } = useTranslation();
+  const { state, known } = useTrackedClientState();
+  if (!known) return null;
+  if (state.status === 'disconnected') {
+    return (
+      <p className="hosting-status" role="status">
+        {t('client.hosting_local')}
+      </p>
+    );
+  }
+  return (
+    <p className="hosting-status hosting-status--remote" role="status">
+      {t('client.hosting_remote', { server: hostOf(state.url ?? ''), login: state.login ?? '' })}
+      {state.status === 'reconnecting' && ` · ${t('client.reconnecting')}`}
+    </p>
+  );
+};
+
 export const ClientConnectionControl: React.FC<{ state: ClientState }> = ({ state }) => {
   const { t } = useTranslation();
   const client = useBpmClient();

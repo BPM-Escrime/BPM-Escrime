@@ -14,6 +14,10 @@
  * Pur : heures en millisecondes fournies par l'appelant (`now`, `scratchAt`), aucune horloge.
  * Recalage en direct : blocs commencés passés dans `fixed` (figés), durées mesurées dans
  * `measuredMs` ; seuls les blocs à venir bougent, jamais avant `now`.
+ *
+ * Blocs déplacés par le DT ou l'agent (`pinned`, docs/adr/0079 §4) : pistes imposées, début au
+ * plus tôt ; leur créneau demandé est réservé aux autres blocs. Décalés si leurs pistes sont
+ * prises : alerte `pin_shifted`, jamais d'échec.
  */
 import type { StripRule } from '../../types/eventDay';
 import { weaponCode, type DurationSources } from '../durations/matchDurations';
@@ -89,6 +93,16 @@ export interface FixedBlock {
   referees?: number;
 }
 
+/** Bloc déplacé (docs/adr/0079 §4) : pistes imposées, début au plus tôt (ms) */
+export interface PinnedBlock {
+  id: string;
+  strips: number[];
+  start: number;
+}
+
+/** Cause du décalage d'un bloc déplacé (docs/adr/0079 §8) */
+export type PinShiftCause = 'strip_busy' | 'strip_closed' | 'rest' | 'past';
+
 export interface PlannerInput {
   events: PlannerEvent[];
   strips: PlannerStrip[];
@@ -99,6 +113,8 @@ export interface PlannerInput {
   restMs?: number;
   durations?: DurationSources;
   fixed?: FixedBlock[];
+  /** Blocs déplacés (docs/adr/0079 §4) ; ignorés pour un bloc figé */
+  pinned?: PinnedBlock[];
   /** Heure courante (ms) : aucun bloc à venir n'est placé avant */
   now?: number;
 }
@@ -118,6 +134,8 @@ export interface PlannedBlock {
   start: number;
   end: number;
   fixed: boolean;
+  /** Bloc déplacé (docs/adr/0079 §4), placé sur ses pistes imposées */
+  pinned?: boolean;
   /** Bloc figé sans piste connue : arbitres qu'il occupe (FixedBlock.referees) */
   referees?: number;
 }
@@ -152,7 +170,16 @@ export type PlannerAlert =
       from: number;
       to: number;
     }
-  | { type: 'no_strip'; eventId: string; blockId: string };
+  | { type: 'no_strip'; eventId: string; blockId: string }
+  | {
+      /** Bloc déplacé placé plus tard que demandé (docs/adr/0079 §4) */
+      type: 'pin_shifted';
+      eventId: string;
+      blockId: string;
+      requested: number;
+      start: number;
+      cause: PinShiftCause;
+    };
 
 export interface DayPlan {
   blocks: PlannedBlock[];
@@ -293,6 +320,38 @@ export function planDay(input: PlannerInput): DayPlan {
     readyAt: e.scratchAt,
   }));
 
+  // Blocs déplacés (docs/adr/0079 §4) : créneau demandé réservé sur leurs pistes aux autres blocs
+  const pinById = new Map(
+    (input.pinned ?? []).filter(p => !fixedById.has(p.id)).map(p => [p.id, p])
+  );
+  const reserved = new Map<number, Array<Interval & { id: string }>>();
+  for (const st of state) {
+    for (const r of st.rounds) {
+      for (const p of r.parts) {
+        const pin = pinById.get(p.id);
+        if (!pin || pin.strips.length === 0) continue;
+        const start = Math.max(pin.start, now);
+        const end =
+          start + Math.ceil(p.matches / pin.strips.length) * unitMs(st.e, r.kind, input.durations);
+        for (const n of pin.strips)
+          reserved.set(n, [...(reserved.get(n) ?? []), { start, end, id: p.id }]);
+      }
+    }
+  }
+  /** Fenêtres fermées d'une piste, plus les créneaux réservés aux autres blocs déplacés */
+  const closedFor = (n: number, self: string): Interval[] => {
+    const own = reserved.get(n)?.filter(x => x.id !== self) ?? [];
+    const closed = closedOf.get(n) ?? [];
+    return own.length ? [...closed, ...own].sort((a, b) => a.start - b.start) : closed;
+  };
+
+  // Occupation réelle de chaque piste : un bloc déplacé se place dans un trou libre, avant les
+  // blocs placés plus tôt dans la liste mais plus tard dans le temps (son créneau leur est réservé)
+  const occupied = new Map<number, Interval[]>();
+  const occupy = (strips: readonly number[], start: number, end: number) => {
+    for (const n of strips) occupied.set(n, [...(occupied.get(n) ?? []), { start, end }]);
+  };
+
   // Blocs figés d'abord : ils occupent leurs pistes et leurs arbitres.
   for (const st of state) {
     for (const r of st.rounds) {
@@ -300,6 +359,7 @@ export function planDay(input: PlannerInput): DayPlan {
         const f = fixedById.get(p.id);
         if (!f) continue;
         for (const s of f.strips) stripFree.set(s, Math.max(stripFree.get(s) ?? -Infinity, f.end));
+        occupy(f.strips, f.start, f.end);
         busy.push({ weapon: st.weapon, start: f.start, end: f.end, count: occupiedBy(f) });
       }
     }
@@ -312,6 +372,7 @@ export function planDay(input: PlannerInput): DayPlan {
     b: Omit<PlannedBlock, 'id' | 'eventId' | 'kind' | 'index' | 'matches'>
   ) => {
     blocks.push({ id: p.id, eventId: st.e.id, kind, index: p.index, matches: p.matches, ...b });
+    if (!b.fixed) occupy(b.strips, b.start, b.end);
     if (!b.fixed)
       busy.push({ weapon: st.weapon, start: b.start, end: b.end, count: b.strips.length });
   };
@@ -337,9 +398,11 @@ export function planDay(input: PlannerInput): DayPlan {
           tableauSize: round.tableauSize,
         })
     );
-    // Piste libre pendant `d` à partir de `from` : après son dernier bloc, hors de ses fenêtres
+    // Piste libre pendant `d` à partir de `from` : après son dernier bloc, hors de ses fenêtres et
+    // des créneaux réservés aux blocs déplacés (sauf le sien)
+    let self = '';
     const stripReady = (n: number, from: number, d: number) =>
-      nextAvailableStart(closedOf.get(n) ?? [], Math.max(from, stripFree.get(n) ?? -Infinity), d);
+      nextAvailableStart(closedFor(n, self), Math.max(from, stripFree.get(n) ?? -Infinity), d);
     // `count` pistes libres ensemble pendant `d`, au plus tôt à partir de `from`
     const pickStrips = (count: number, d: number, from: number) => {
       const ready = eligible
@@ -374,6 +437,40 @@ export function planDay(input: PlannerInput): DayPlan {
       }
       return found;
     };
+    // Bloc déplacé : ses pistes, au plus tôt à l'heure demandée ; cause du décalage éventuel
+    const placePinned = (
+      pin: PinnedBlock,
+      matches: number,
+      unitDuration: number,
+      readyAt: number
+    ): { start: number; end: number; cause: PinShiftCause | null } | null => {
+      const d = Math.ceil(matches / pin.strips.length) * unitDuration;
+      let t = pin.start;
+      let cause: PinShiftCause | null = null;
+      if (now > t) [t, cause] = [now, 'past'];
+      if (readyAt > t) [t, cause] = [readyAt, 'rest'];
+      // Trou libre de chaque piste : fenêtres, créneaux des autres blocs déplacés, blocs placés
+      const holeFrom = (n: number, from: number) =>
+        nextAvailableStart(
+          [...closedFor(n, self), ...(occupied.get(n) ?? [])].sort((a, b) => a.start - b.start),
+          from,
+          d
+        );
+      let start = t;
+      for (let i = 0; i < 100 && Number.isFinite(start); i++) {
+        const next = Math.max(...pin.strips.map(n => holeFrom(n, start)));
+        if (next === start) break;
+        start = next;
+      }
+      if (!Number.isFinite(start)) return null;
+      if (start > t) {
+        const closedOnly = Math.max(
+          ...pin.strips.map(n => nextAvailableStart(closedOf.get(n) ?? [], t, d))
+        );
+        cause = closedOnly >= start ? 'strip_closed' : 'strip_busy';
+      }
+      return { start, end: start + d, cause };
+    };
     let roundEnd = -Infinity;
 
     for (const p of round.parts) {
@@ -387,6 +484,48 @@ export function planDay(input: PlannerInput): DayPlan {
           ...(f.referees !== undefined ? { referees: f.referees } : {}),
         });
         roundEnd = Math.max(roundEnd, f.end);
+        continue;
+      }
+      self = p.id;
+      const pin = pinById.get(p.id);
+      if (pin && pin.strips.length > 0) {
+        const placed = placePinned(pin, p.matches, unit, earliest);
+        if (!placed) {
+          alerts.push({ type: 'no_strip', eventId: st.e.id, blockId: p.id });
+          continue;
+        }
+        const n = pin.strips.length;
+        if (cap !== undefined && peakLoad(busy, st.weapon, placed.start, placed.end) + n > cap) {
+          alerts.push({
+            type: 'referees_short',
+            weapon: st.weapon,
+            eventId: st.e.id,
+            blockId: p.id,
+            needed: n,
+            available: Math.max(0, cap - peakLoad(busy, st.weapon, placed.start, placed.end)),
+            from: placed.start,
+            to: placed.end,
+          });
+        }
+        if (placed.cause)
+          alerts.push({
+            type: 'pin_shifted',
+            eventId: st.e.id,
+            blockId: p.id,
+            requested: pin.start,
+            start: placed.start,
+            cause: placed.cause,
+          });
+        for (const s of pin.strips)
+          stripFree.set(s, Math.max(stripFree.get(s) ?? -Infinity, placed.end));
+        push(st, p, round.kind, {
+          strips: [...pin.strips],
+          start: placed.start,
+          end: placed.end,
+          fixed: false,
+          pinned: true,
+        });
+        roundEnd = Math.max(roundEnd, placed.end);
         continue;
       }
       // Poule : ses pistes (une, ou N pour une poule dédoublée, docs/adr/0074 §6). Tableau : de 1
