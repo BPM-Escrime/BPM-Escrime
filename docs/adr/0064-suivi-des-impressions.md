@@ -43,12 +43,12 @@ pour une étape précise : les poules d'un tour, les matchs d'un tour du tableau
 - L'empreinte porte sur ce que la feuille imprime pour l'arbitre :
   - feuille de poule : identifiants des tireurs et leur ordre, ordre des matchs, arbitres,
     piste, date et heure annoncées de la poule par le plan publié
-    ([ADR-0079](0079-plan-publie-journee.md) §9 ; en blanc sans version publiée) ;
+    ([ADR-0079](0079-plan-publie-journee.md) §9 ; en blanc sans version publiée) ; _(Amendé le
+    2026-12-15, ADR-0079 §9 : remplace « piste ; ».)_
   - feuille de match : identifiants des tireurs, piste, code du match, tour et place, heure
     annoncée du tour (ADR-0079 §9 ; en blanc sans version publiée). L'arbitre est laissé en blanc
     sur la feuille : hors empreinte. _(Amendé le 2026-12-15, ADR-0079 §9 : remplace « L'arbitre
-    et l'heure sont laissés en blanc sur la feuille : hors empreinte. » et complète la liste de
-    la feuille de poule.)_
+    et l'heure sont laissés en blanc sur la feuille : hors empreinte. »)_
   - arbre : heure annoncée de chaque tour en en-tête (ADR-0079 §9), dans l'empreinte, avec les
     scores, les vainqueurs et les arbitres (ci-dessous). _(Ajouté le 2026-12-15, ADR-0079 §9.)_
   - Une republication qui change l'heure annoncée d'une feuille déjà imprimée la signale « à

@@ -381,6 +381,7 @@ export const LEGACY_RIGHTS: Readonly<Record<string, LegacyRight>> = {
   updateTeam: 'fencers:write',
   withdrawFencer: 'fencers:write',
   withdrawTeam: 'score:write',
+  getAnnouncedSchedule: 'competition:read',
   getPublishedDayPlan: 'station:admin',
   listDayPlanVersions: 'station:admin',
   pinDayPlanBlock: 'station:admin',

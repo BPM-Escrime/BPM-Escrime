@@ -25,18 +25,21 @@ function load(page: string) {
 }
 
 describe('ligne « annoncée » de la piste', () => {
-  it.each(['arena', 'public', 'referee'])('%s : ligne masquée, puis bloc annoncé, puis masquée', page => {
-    const w = load(page);
-    const line = [...w.document.querySelectorAll<HTMLElement>('[data-announced]')];
-    expect(line.length).toBe(1);
-    expect(line[0].hidden).toBe(true);
-    const T = (k: string) => k;
-    const start = new Date(2026, 11, 15, 10, 30).toISOString();
-    w.bpApplyAnnounced(w.document, { announced: { kind: 'pool', index: 3, start } }, T);
-    expect(line[0].hidden).toBe(false);
-    w.bpApplyAnnounced(w.document, { announced: null }, T);
-    expect(line[0].hidden).toBe(true);
-  });
+  it.each(['arena', 'public', 'referee'])(
+    '%s : ligne masquée, puis bloc annoncé, puis masquée',
+    page => {
+      const w = load(page);
+      const line = [...w.document.querySelectorAll<HTMLElement>('[data-announced]')];
+      expect(line.length).toBe(1);
+      expect(line[0].hidden).toBe(true);
+      const T = (k: string) => k;
+      const start = new Date(2026, 11, 15, 10, 30).toISOString();
+      w.bpApplyAnnounced(w.document, { announced: { kind: 'pool', index: 3, start } }, T);
+      expect(line[0].hidden).toBe(false);
+      w.bpApplyAnnounced(w.document, { announced: null }, T);
+      expect(line[0].hidden).toBe(true);
+    }
+  );
 
   it('les trois écrans appliquent la ligne à chaque mise à jour d’arène', () => {
     expect(read('js/arenaDisplay.js')).toContain('bpApplyArenaHeader?.(document, data');

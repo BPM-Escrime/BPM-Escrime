@@ -4,10 +4,7 @@
  */
 
 import { usePrintShortcut } from '../usePrintShortcut';
-import { buildStripQrs } from '../useExport';
-import { useStripAvailability } from '../useStripAvailability';
-import { poolSheetDocument } from '../../../shared/domain/printing/printFingerprint';
-import { announcedPoolStarts } from '../../../shared/domain/dayPlan/announcedSchedule';
+import { usePoolSheetDocuments } from './usePoolSheetDocuments';
 import { useState, useCallback, useEffect, useMemo } from 'react';
 import { questStateOf } from './questState';
 import { FencerStatus, type Fencer, type Pool } from '../../../shared/types';
@@ -553,26 +550,13 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     []
   );
   const closePoolsPrint = useCallback(() => setPoolsPrint(null), []);
-  // Piste imprimée de chaque poule (saisie distante : départ, pistes indisponibles) : empreinte
-  // de la feuille telle qu'elle sort (docs/adr/0064)
-  const unavailableStrips = useStripAvailability(s => s.unavailable);
-  const printedStrips = useMemo(() => {
-    void unavailableStrips; // buildStripQrs lit les pistes indisponibles du magasin
-    const qrs = buildStripQrs(pools, poolsRemoteInfo) ?? {};
-    return new Map(Object.entries(qrs).map(([id, qr]) => [id, qr.strip]));
-  }, [pools, poolsRemoteInfo, unavailableStrips]);
-  // Début annoncé de chaque poule par le plan publié (docs/adr/0079 §9) : imprimé sur la feuille
-  // et compris dans son empreinte (docs/adr/0064), la même à l'impression et dans l'état affiché
-  const announcedSchedule = ctx.printTracking?.schedule ?? null;
-  const announcedStarts = useMemo(
-    () => announcedPoolStarts(announcedSchedule, pools),
-    [announcedSchedule, pools]
-  );
-  const poolSheetDoc = useCallback(
-    (pool: Pool) =>
-      poolSheetDocument(pool, printedStrips.get(pool.id), announcedStarts[pool.id] ?? null),
-    [printedStrips, announcedStarts]
-  );
+  // Feuille de chaque poule telle qu'elle sort : piste imprimée et début annoncé par le plan
+  // publié (docs/adr/0079 §9), dans l'empreinte (docs/adr/0064) ; mêmes débuts pour les cartes
+  const {
+    printedStrips,
+    announcedStarts,
+    sheetDocument: poolSheetDoc,
+  } = usePoolSheetDocuments(pools, poolsRemoteInfo, ctx.printTracking?.schedule ?? null);
   // Aperçu refait quand les pistes imprimées changent (pistes indisponibles comprises)
   const buildPoolsSheetsHTML = useCallback(
     (selected: Pool[]) => {
@@ -728,6 +712,7 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     printWaves,
     handlePrintWaveSheets,
     poolsRemoteInfo,
+    announcedStarts,
     poolsPrint,
     handleQuestConfigUpdate,
     handleGoToRanking,

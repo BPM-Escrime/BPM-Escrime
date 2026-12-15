@@ -13,7 +13,6 @@ import { usePoolStripChange } from '../usePoolStripChange';
 import { useCompetitionPhases } from '../useCompetitionPhases';
 import { useRemoteCheckinSync } from '../useRemoteCheckinSync';
 import { buildMatchAuditOptions } from '../../components/competition/matchAuditOptions';
-import { announcedPoolStarts } from '../../../shared/domain/dayPlan/announcedSchedule';
 import CompetitionPoolCard from '../../components/competition/CompetitionPoolCard';
 import type { PoolOpenNext } from '../../components/pool/poolViewTypes';
 import PoolRoundSelector from '../../components/competition/PoolRoundSelector';
@@ -85,6 +84,8 @@ export function useCompetitionPhaseFlow(ctx: Ctx) {
     setViewedPoolRound,
     setPools,
     poolsRemoteInfo,
+    // Début annoncé de chaque poule (docs/adr/0079 §9) : celui de l'impression groupée
+    announcedStarts,
     tieBreakByVictory,
     poolMaxScore,
     maxRefereesPerPool,
@@ -329,8 +330,6 @@ export function useCompetitionPhaseFlow(ctx: Ctx) {
   const handlePoolStripChange = usePoolStripChange(pools, setPools, ctx.assignMatches);
 
   const stripQrs = buildStripQrs(pools, poolsRemoteInfo);
-  // Début annoncé de chaque poule par le plan publié (docs/adr/0079 §9) : feuille et état d'impression
-  const announcedStarts = announcedPoolStarts(ctx.printTracking?.schedule ?? null, pools);
   // Équipes (binômes) : colonne « Cat. » des poules (#1864), catégorie d'équipe portée par le tireur
   const poolCategoryOf = useMemo(
     () => (isTeamEntry ? (f: Fencer) => teamCategoryAbbr(withTeams([f])[0] ?? f) : undefined),

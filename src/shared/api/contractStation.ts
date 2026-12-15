@@ -860,7 +860,7 @@ export const stationOperations = {
     input: z.object({ competitionId: CompetitionId }),
     // Servie hors du poste : sortie décrite, pas z.custom (docs/adr/0008 amendée)
     output: AnnouncedScheduleSchema.nullable(),
-    permission: 'competition:read',
+    permissions: ['competition:read'],
     mcp: { name: 'get_announced_schedule', title: 'Horaire annoncé d’une épreuve' },
   }),
   listRefereeAbsences: query({

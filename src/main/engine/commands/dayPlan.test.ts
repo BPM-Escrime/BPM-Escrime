@@ -514,9 +514,7 @@ d('plan publié (docs/adr/0079)', () => {
   });
 
   it('horaire annoncé : lecture de l’épreuve (competition:read), servie au poste client et aux comptes', () => {
-    expect((contract.getAnnouncedSchedule as { permission?: string }).permission).toBe(
-      'competition:read'
-    );
+    expect(contract.getAnnouncedSchedule.permissions).toEqual(['competition:read']);
     // Outil MCP en lecture (ADR-0079 §3) : lecture ordinaire de l'épreuve, hors liste des
     // fonctions du poste de wsLocalRefusal.test.ts
     expect(contract.getAnnouncedSchedule).toMatchObject({
