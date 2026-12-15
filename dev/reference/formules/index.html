@@ -3497,6 +3497,7 @@
 <ul>
 <li>Modèles fédéraux par saison, avec le statut « à valider ».</li>
 <li>Modèle proposé à la création : opération <code>suggestTemplates</code> ; <code>listFormulaTemplates</code> porte l'indicateur <code>federal</code>. Niveau de l'épreuve : <code>competitionLevel(federal, title)</code> (<code>shared/domain/formula/competitionLevel.ts</code>) lit <code>Domaine</code>, puis <code>federal.level</code> (attribut <code>Niveau</code>, code GREG), puis le titre ; un modèle dont aucun <code>domains</code> n'appartient au niveau connu est déclassé (<code>domainContrary</code>), et le standard passe en tête si aucun modèle non contraire ne satisfait un critère fédéral (ADR-0047, amendement du 2026-12-11).</li>
+<li>FFE épée : un fichier à part, <code>ffe-2025-2026-epee.ts</code> (<code>FFE_EPEE_2025_2026</code>, ids <code>ffe-2025-2026/epee-…</code>), assemblé comme le fleuret dans <code>bpmTemplates.ts</code>.</li>
 <li>Mixte A de la FIE : le tableau de 64 en trois blocs utilise <code>drawUpTo</code> 16.</li>
 <li>Motif <code>championship</code> : cherché dans le champ <code>Championnat</code>, puis dans le titre de l'épreuve (<code>TitreLong</code>, ou <code>title</code> du contexte et de <code>listFormulaTemplates</code>), sans casse ni accents, mot entier ; « ½ » se lit « 1/2 ».</li>
 </ul>
