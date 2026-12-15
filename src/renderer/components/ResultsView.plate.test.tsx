@@ -77,6 +77,16 @@ describe('ResultsView : consolante (ADR-0078)', () => {
     expect(screen.queryByTestId('plate-ranking')).toBeNull();
   });
 
+  it('PDF du classement officiel : sans les lignes de la consolante', async () => {
+    rankingPdf.mockClear();
+    view({ plateRanking });
+    fireEvent.click(screen.getByRole('button', { name: /menu\.export/ }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'results.export_pdf_ranking' }));
+    await waitFor(() => expect(rankingPdf).toHaveBeenCalledOnce());
+    const [rows] = rankingPdf.mock.calls[0] as [Array<{ fencer: Fencer }>, ...unknown[]];
+    expect(rows.map(r => r.fencer.id)).toEqual(['OFFA', 'OFFB']);
+  });
+
   it('PDF « Consolante » : exportResultsToPDF reçoit les lignes de la consolante', async () => {
     rankingPdf.mockClear();
     view({ plateRanking });

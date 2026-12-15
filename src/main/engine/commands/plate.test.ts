@@ -12,7 +12,10 @@ import { projectCompetition } from '../../../shared/domain/journal/projectCompet
 import { compareWithState, stateView } from '../../../shared/domain/journal/compareWithState';
 import type { CommandContext } from './context';
 import { listMatches, resultsData } from './sport';
-import { competitionResultsXml } from './exportResults';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { competitionResultsXml, exportResults } from './exportResults';
 import { competitionState } from './competitionState';
 import { exportResultsToFFF } from '../../../shared/utils/fencerExport';
 import type { Competition } from '../../../shared/types';
@@ -461,15 +464,34 @@ d('consolante : création, scores, fin de phase (ADR-0078)', () => {
     await poolsThen(comp.id, { entrants: 'pool', thirdPlace: true });
     await call('generateTableau', { competitionId: comp.id });
     await playAll(comp.id, m => m.kind === 'bracket');
-    const read = () => {
+    // Exports du moteur (export_results) : xml, xml-fie, fff, csv, html, pdf (source HTML)
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bpm-plate-'));
+    const exported = async (format: string) => {
+      let pdfSource = '';
+      const out = await exportResults(ctx, comp.id, {
+        format,
+        outputPath: path.join(dir, `r-${format}.${format === 'xml-fie' ? 'xml' : format}`),
+        overwrite: true,
+        renderPdf: async (html: string) => {
+          pdfSource = html;
+          return new Uint8Array([1]);
+        },
+      } as never);
+      return format === 'pdf' ? pdfSource : fs.readFileSync(out.path, 'latin1');
+    };
+    const read = async () => {
       const data = resultsData(ctx, comp.id);
+      const files: Record<string, string> = {};
+      for (const f of ['xml', 'xml-fie', 'fff', 'csv', 'html', 'pdf']) files[f] = await exported(f);
       return {
         ranking: data.finalRanking.map(r => [r.rank, r.fencer.id]),
         xml: competitionResultsXml(ctx, comp.id),
+        xmlFie: competitionResultsXml(ctx, comp.id, { profile: 'fie' }),
         fff: exportResultsToFFF(data.competition as Competition, data.finalRanking),
+        files,
       };
     };
-    const withPlate = read();
+    const withPlate = await read();
     expect(session(comp.id).plate.isComplete).toBe(true);
     expect(withPlate.ranking).toHaveLength(12);
     // Les éliminés des poules gardent leurs places officielles (9 à 12), pas celles de la consolante
@@ -480,9 +502,12 @@ d('consolante : création, scores, fin de phase (ADR-0078)', () => {
     // Même épreuve, consolante retirée de l'état : exports inchangés
     const { plate: _plate, ...rest } = session(comp.id);
     db.saveSessionState(comp.id, rest);
-    const without = read();
+    const without = await read();
     expect(withPlate).toEqual(without);
     expect(withPlate.xml).not.toContain('plate-');
+    expect(withPlate.xmlFie).not.toContain('plate-');
+    expect(withPlate.files.pdf).toContain('<html');
+    fs.rmSync(dir, { recursive: true, force: true });
   });
 });
 
