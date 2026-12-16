@@ -452,13 +452,13 @@ describe('épreuves visibles (ADR-0029, amendée le 2026-12-15)', () => {
     expect(vis).toBe('all');
   });
 
-  it('clubManager à portée d’épreuve : ni club:*, ni limitation de lecture (comme public)', () => {
+  it('clubManager à portée d’épreuve : pas de club:write, lecture de toutes les épreuves (comme public)', () => {
     const a = account({
       roleIds: ['clubManager'],
       scopes: [{ type: 'competition', id: 'c1' }],
     });
     const e = effectiveAccountV2(a);
-    expect(e.grants.some(g => g.permission.startsWith('club:'))).toBe(false);
+    expect(e.grants.some(g => g.permission === 'club:write')).toBe(false);
     expect(visibleCompetitions(a)).toBe('all');
   });
 
