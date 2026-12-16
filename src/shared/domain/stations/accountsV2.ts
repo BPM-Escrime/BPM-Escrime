@@ -66,13 +66,12 @@ export const MAX_DIRECT_GRANTS = 200;
 
 /**
  * Permissions jamais accordables à un rôle personnalisé ni par attribution : les fonctions du
- * poste. Seule `station:manage_accounts` l'est (ADR-0054 § 1).
+ * poste (`station:admin`, `remote:admin`). `club:*` l'est depuis l'amendement du 2026-12-15
+ * (ADR-0054 § 1) ; `station:manage_accounts` aussi.
  */
 const NEVER_GRANTABLE: ReadonlySet<PermissionId> = new Set<PermissionId>([
   'station:admin',
   'remote:admin',
-  'club:read',
-  'club:write',
 ]);
 
 export function isGrantablePermission(permission: string): permission is PermissionId {
@@ -209,6 +208,26 @@ export function effectiveAccountV2(account: StationAccountV2): EffectiveAccount 
     managesLeases: rolesManageLeases(roleIds),
   };
 }
+
+/** Épreuves qu'un compte voit : toutes, ou l'ensemble de ses portées d'épreuve */
+export type CompetitionVisibility = 'all' | ReadonlySet<string>;
+
+/**
+ * Visibilité du compte (ADR-0029, amendée le 2026-12-15) : les épreuves de ses portées ; toutes
+ * si l'une de ses permissions d'écriture porte sur la portée `station`, si l'une de ses portées
+ * n'est ni `station` ni `competition` (arène), ou s'il n'a aucune portée d'épreuve (lecture seule).
+ */
+export function visibleCompetitions(account: StationAccountV2): CompetitionVisibility {
+  const ids = new Set<string>();
+  for (const { permission, scope } of effectiveAccountV2(account).grants) {
+    if (scope.type === 'competition') ids.add(scope.id);
+    else if (scope.type !== 'station' || permissionRisk(permission) !== 'read') return 'all';
+  }
+  return ids.size === 0 ? 'all' : ids;
+}
+
+export const canSeeCompetition = (visibility: CompetitionVisibility, id: string): boolean =>
+  visibility === 'all' || visibility.has(id);
 
 /** Le compte porte-t-il ce rôle système ? */
 export function hasSystemRole(account: StationAccountV2, role: StationRole): boolean {

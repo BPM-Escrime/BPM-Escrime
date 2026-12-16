@@ -30,7 +30,7 @@ Faits, à la date de l'ADR :
   est le seul usage dans un navigateur.
 - Sans compte, `/api` n'accepte aucune commande (ADR-0020). Avec un compte, `wsAccountRefusal`
   (`wsAdapter.ts`) refuse toute opération des fonctions du poste (`STATION_PERMISSIONS` :
-  `station:admin`, `remote:admin`, `club:*`), même au rôle `admin` (ADR-0029, table des rôles).
+  `station:admin`, `remote:admin`), même au rôle `admin` (ADR-0029, table des rôles). _(Amendé le 2026-12-15 par l'[ADR-0054](0054-amendement-0029-rbac-granulaire.md), validé par le mainteneur le même jour, avant le code : remplace « `station:admin`, `remote:admin`, `club:*` » par « `station:admin`, `remote:admin` » ; `club:*` est servi au compte qui le détient.)_
 - Le jeton d'un poste client reste dans le processus principal, jamais dans l'écran (ADR-0029).
   Un navigateur n'a pas de processus principal.
 - La route de connexion (`/api/station/login`, `stationApi.ts`) pose déjà le jeton dans un cookie

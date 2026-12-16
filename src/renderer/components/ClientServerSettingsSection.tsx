@@ -159,14 +159,31 @@ const idOf = (scope: Scope): string => ('id' in scope ? (scope.id ?? '') : '');
 /** Rôle et portée d'un compte : mêmes choix à la création et à la modification */
 const RoleScopeFields: React.FC<{
   customRoles: { id: string; name: string }[];
+  /** Épreuves proposées : liste déroulante à choix multiple (ids séparés par des virgules) */
+  competitions: { id: string; title: string }[];
   role: string;
   onRole: (v: string) => void;
   scopeType: 'competition' | 'arena';
   onScopeType: (v: 'competition' | 'arena') => void;
   scopeText: string;
   onScopeText: (v: string) => void;
-}> = ({ customRoles, role, onRole, scopeType, onScopeType, scopeText, onScopeText }) => {
+}> = ({
+  customRoles,
+  competitions,
+  role,
+  onRole,
+  scopeType,
+  onScopeType,
+  scopeText,
+  onScopeText,
+}) => {
   const { t } = useTranslation();
+  const chosen = scopeText
+    .split(',')
+    .map(v => v.trim())
+    .filter(Boolean);
+  const flip = (id: string) =>
+    onScopeText((chosen.includes(id) ? chosen.filter(c => c !== id) : [...chosen, id]).join(', '));
   return (
     <>
       <select
@@ -195,18 +212,43 @@ const RoleScopeFields: React.FC<{
         <option value="competition">{t('clientServer.accounts_scope_type_competition')}</option>
         <option value="arena">{t('clientServer.accounts_scope_type_arena')}</option>
       </select>
-      <input
-        className="form-input"
-        placeholder={t(
-          scopeType === 'arena'
-            ? 'clientServer.accounts_scope_arena'
-            : 'clientServer.accounts_scope_competitions'
-        )}
-        aria-label={t('clientServer.accounts_scope')}
-        value={scopeText}
-        autoComplete="off"
-        onChange={e => onScopeText(e.target.value)}
-      />
+      {scopeType === 'competition' && competitions.length > 0 ? (
+        <details className="station-perm-group station-scope-picker">
+          <summary aria-label={t('clientServer.accounts_scope')}>
+            <span className="station-perm-group-name">
+              {chosen.length === 0
+                ? t('clientServer.accounts_scope_all')
+                : t('clientServer.accounts_scope_n', { count: chosen.length })}
+            </span>
+          </summary>
+          <div className="station-perm-grid">
+            {competitions.map(c => (
+              <label key={c.id} className="station-perm">
+                <input
+                  type="checkbox"
+                  checked={chosen.includes(c.id)}
+                  onChange={() => flip(c.id)}
+                  aria-label={c.title}
+                />
+                <span>{c.title}</span>
+              </label>
+            ))}
+          </div>
+        </details>
+      ) : (
+        <input
+          className="form-input"
+          placeholder={t(
+            scopeType === 'arena'
+              ? 'clientServer.accounts_scope_arena'
+              : 'clientServer.accounts_scope_competitions'
+          )}
+          aria-label={t('clientServer.accounts_scope')}
+          value={scopeText}
+          autoComplete="off"
+          onChange={e => onScopeText(e.target.value)}
+        />
+      )}
     </>
   );
 };
@@ -222,6 +264,7 @@ export const StationAccountsSettings: React.FC = () => {
   const [editing, setEditing] = useState<string | null>(null);
   const [newPassword, setNewPassword] = useState('');
   const [customRoles, setCustomRoles] = useState<{ id: string; name: string }[]>([]);
+  const [competitions, setCompetitions] = useState<{ id: string; title: string }[]>([]);
   const [roleChoice, setRoleChoice] = useState<string>('assistant');
   const [scopeText, setScopeText] = useState('');
   const [scopeType, setScopeType] = useState<'competition' | 'arena'>('competition');
@@ -245,6 +288,10 @@ export const StationAccountsSettings: React.FC = () => {
       .query('listRoles', {})
       .then(r => setCustomRoles(r.roles))
       .catch(() => setCustomRoles([]));
+    client
+      .query('listCompetitions', {})
+      .then(list => setCompetitions(list.map(c => ({ id: c.id, title: c.title }))))
+      .catch(() => setCompetitions([]));
   }, [client, reload]);
 
   // Refus connus traduits (clés `apiError.<code>`, ADR-0009) ; sinon le message du moteur
@@ -434,6 +481,7 @@ export const StationAccountsSettings: React.FC = () => {
                 <span className="u-row">
                   <RoleScopeFields
                     customRoles={customRoles}
+                    competitions={competitions}
                     role={editRole}
                     onRole={setEditRole}
                     scopeType={editScopeType}
@@ -473,6 +521,7 @@ export const StationAccountsSettings: React.FC = () => {
         />
         <RoleScopeFields
           customRoles={customRoles}
+          competitions={competitions}
           role={roleChoice}
           onRole={setRoleChoice}
           scopeType={scopeType}

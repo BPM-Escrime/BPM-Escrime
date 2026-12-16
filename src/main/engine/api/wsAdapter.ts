@@ -15,6 +15,9 @@ import { clientOperations } from '../../../shared/api/contractClient';
 import {
   effectiveAccountV2,
   isStationAdmin,
+  canSeeCompetition,
+  visibleCompetitions,
+  type CompetitionVisibility,
   type StationAccountV2,
 } from '../../../shared/domain/stations/accountsV2';
 import { decideGrantAccess } from '../../../shared/domain/stations/roles';
@@ -48,6 +51,10 @@ export const STATION_NETWORK_REFUSED: ReadonlySet<string> = new Set<string>([
   'removeAgentFolder',
   'listAgentFolders',
   'updateStationServerSettings',
+  // Mode Club : photos et sauvegardes `.bpclub` (données personnelles) restent au poste local
+  'importClubPhotos',
+  'getClubBackupFile',
+  'importClubBackup',
   ...Object.keys(clientOperations),
 ]);
 
@@ -145,7 +152,9 @@ export function wsAccountRefusal(
   const def = contract[name];
   // Fonctions du poste : au seul rôle admin d'un poste en --server (ADR-0060), sauf les refus
   // constants (chemins, poste client, réglage du serveur du poste)
-  const stationOnly = isStationOperation(def);
+  // Mode Club : permissions de la journée, servies au compte qui les détient (ADR-0054 § 1)
+  const clubOnly = operationPermissions(def).every(p => p.startsWith('club:'));
+  const stationOnly = isStationOperation(def) && !clubOnly;
   const allowedHere = serverMode && isStationAdmin(account);
   if (
     STATION_NETWORK_REFUSED.has(name) ||
@@ -165,6 +174,10 @@ export function wsAccountRefusal(
   const readAll = raw === undefined && def.kind !== 'command' && isWsReadOperation(def);
   if (shape && 'competitionId' in shape && typeof raw !== 'string' && !readAll) {
     return new ApiError('permission_denied', 'Épreuve non désignée');
+  }
+  // Épreuve hors des portées du compte : ni lue ni écrite (ADR-0029, amendée le 2026-12-15)
+  if (typeof raw === 'string' && !canSeeCompetition(visibleCompetitions(account), raw)) {
+    return new ApiError('scope_denied', `« ${name} » refusé pour ce compte`);
   }
   const target = typeof raw === 'string' ? { competitionId: raw } : undefined;
   const leased = operationPermissions(def).some(isLeasedPermission);
@@ -196,6 +209,28 @@ const fail = (e: unknown): ApiEnvelope<never> => ({ ok: false, error: toApiError
 type Ack = (envelope: ApiEnvelope) => void;
 const ackOf = (v: unknown): Ack => (typeof v === 'function' ? (v as Ack) : () => undefined);
 
+/** Liste des épreuves rendue à un compte : seulement celles de ses portées (ADR-0029) */
+function onlyVisible(
+  name: unknown,
+  envelope: ApiEnvelope,
+  visibility: CompetitionVisibility | undefined
+): ApiEnvelope {
+  if (name !== 'listCompetitions' || !visibility || visibility === 'all' || !envelope.ok) {
+    return envelope;
+  }
+  const data = envelope.data;
+  if (!Array.isArray(data)) return envelope;
+  return {
+    ...envelope,
+    data: data.filter(
+      c =>
+        !!c &&
+        typeof c === 'object' &&
+        canSeeCompetition(visibility, String((c as { id?: unknown }).id))
+    ),
+  };
+}
+
 export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOptions): void {
   const served = () =>
     typeof opts.competitionId === 'function' ? opts.competitionId() : opts.competitionId;
@@ -215,7 +250,12 @@ export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOp
     const gate = (
       name: unknown,
       input: unknown
-    ): { refusal: ApiError | null; ctx: CommandContext; close?: true } => {
+    ): {
+      refusal: ApiError | null;
+      ctx: CommandContext;
+      close?: true;
+      visibility?: CompetitionVisibility;
+    } => {
       if (principal.kind === 'dtView') {
         return { refusal: wsRefusal(name, input, served()), ctx };
       }
@@ -237,6 +277,7 @@ export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOp
       return {
         refusal,
         ctx: opts.accountContext?.(author) ?? { ...ctx, actor: { source: 'station', author } },
+        visibility: visibleCompetitions(account),
       };
     };
 
@@ -282,14 +323,20 @@ export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOp
 
     socket.on(WS_API_EVENTS.invoke, async (name: unknown, input: unknown, ack: unknown) => {
       const reply = ackOf(ack);
-      const { refusal, ctx: callCtx, close } = gate(name, input);
+      const { refusal, ctx: callCtx, close, visibility } = gate(name, input);
       if (refusal) {
         reply(fail(refusal));
         if (close) socket.disconnect(true);
         return;
       }
       try {
-        reply(withoutNetworkPaths(name, await invokeEnvelope(callCtx, name, input)));
+        reply(
+          onlyVisible(
+            name,
+            withoutNetworkPaths(name, await invokeEnvelope(callCtx, name, input)),
+            visibility
+          )
+        );
       } catch (e) {
         reply(fail(e));
       }
@@ -303,13 +350,25 @@ export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOp
           if (typeof id !== 'string' || !id || id.length > 100) {
             throw new ApiError('invalid_input', 'Identifiant d’abonnement invalide');
           }
-          const { refusal, ctx: callCtx, close } = gate(name, input);
+          const { refusal, ctx: callCtx, close, visibility } = gate(name, input);
           if (close) setImmediate(() => socket.disconnect(true));
           if (refusal) throw refusal;
           if (!subs.has(id) && subs.size >= maxSubscriptions) {
             throw new ApiError('invalid_input', 'Trop d’abonnements sur cette connexion');
           }
           const off = subscribe(callCtx, name, input, event => {
+            // Avis d'une épreuve hors des portées du compte : jamais relayé
+            const target =
+              event && typeof event === 'object'
+                ? (event as { competitionId?: unknown }).competitionId
+                : undefined;
+            if (
+              visibility &&
+              typeof target === 'string' &&
+              !canSeeCompetition(visibility, target)
+            ) {
+              return;
+            }
             socket.emit(WS_API_EVENTS.event, id, event);
           });
           subs.get(id)?.();
