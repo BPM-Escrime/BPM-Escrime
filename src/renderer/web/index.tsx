@@ -12,6 +12,12 @@ import { createWsClient } from '../api/WsClient';
 import { WebApp } from './WebApp';
 import { applyUiScale, loadUiScale } from '../services/uiScale';
 import { applyUiDensity, loadUiDensity } from '../services/uiDensity';
+import {
+  applyColorVision,
+  applyContrast,
+  loadColorVision,
+  loadContrast,
+} from '../services/displayVision';
 import { installResizeGuard } from '../services/resizeGuard';
 import '../styles/main.css';
 import '../styles/formula.css';
@@ -49,9 +55,12 @@ import '../styles/extracted.css';
 import '../styles/extracted-2.css';
 import '../styles/resize-guard.css';
 import '../styles/screens.css';
+import '../styles/vision.css';
 
 applyUiScale(loadUiScale());
 applyUiDensity(loadUiDensity());
+applyColorVision(loadColorVision());
+applyContrast(loadContrast());
 installResizeGuard();
 
 const container = document.getElementById('root');

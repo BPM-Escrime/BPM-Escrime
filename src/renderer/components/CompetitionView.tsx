@@ -10,6 +10,7 @@ import PoolRoundBlockNotice from './competition/PoolRoundBlockNotice';
 import { engineDrawRequired } from '../../shared/domain/tableau/tableauDraw';
 import { formulaSegment } from '../../shared/domain/formula/formulaSteps';
 import { resultsRanking } from '../../shared/domain/ranking/resultsRanking';
+import { finalRanking } from '../../shared/domain/ranking/finalRanking';
 import {
   formulaOf,
   pendingSplitOf,
@@ -435,6 +436,25 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
       competitionPhaseFlow.directEntries.abandonLast,
     ]
   );
+  // Classement final complet, comme l'écran des résultats (ResultsView) : exports du Centre
+  // d'export (CSV, JSON, HTML), même règle que le moteur (docs/adr/0043 F4d, docs/adr/0083, #2823)
+  const resultsFinalRanking = React.useMemo(() => {
+    const live = new Map(teamFencers.map(f => [f.id, f]));
+    return finalRanking({
+      finalResults,
+      poolRanking: stagedRanking.ranking,
+      stageEliminatedAt: stagedRanking.eliminatedAt,
+      refresh: f => {
+        const l = live.get(f.id);
+        return l ? { ...f, status: l.status, exclusionReason: l.exclusionReason } : f;
+      },
+    });
+  }, [finalResults, stagedRanking, teamFencers]);
+  // Menu natif (Exporter les résultats CSV / JSON) : même classement (#2823)
+  const resultsRankingRef = competitionCore.resultsRankingRef;
+  React.useEffect(() => {
+    resultsRankingRef.current = resultsFinalRanking;
+  }, [resultsRankingRef, resultsFinalRanking]);
 
   // Préparation figée après le lancement, « Repréparer » pour la modifier (docs/adr/0066)
   const { frozen: prepFrozen, editable: prepEditable } = poolPrepFreeze({
@@ -1077,6 +1097,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
         pools={pools}
         overallRanking={overallRanking}
         finalResults={finalResults}
+        resultsRanking={resultsFinalRanking}
         tableauMatches={tableauMatches}
         isLaserSabre={isLaserSabre}
         exports={exports}

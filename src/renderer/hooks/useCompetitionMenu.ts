@@ -9,7 +9,7 @@ import { useOperation } from '../components/common/OperationProgress';
 import { useToast } from '../components/Toast';
 import type { ImportData } from './useCompetitionImport';
 import type { Phase } from './useCompetitionSession';
-import type { useExport } from './useExport';
+import type { ExportResultRow, useExport } from './useExport';
 import { useMenuEvents } from './useMenuEvents';
 import { useTranslation } from './useTranslation';
 import { DATA_FILE_FILTERS, openDataFile, saveDataFile, useFilesApi } from '../api/filesApi';
@@ -24,6 +24,8 @@ interface UseCompetitionMenuParams {
   hasPools: boolean;
   overallRanking: PoolRanking[];
   finalResults: FinalResult[];
+  /** Classement final complet de l'écran (docs/adr/0043 F4d, #2823) ; absent : tableau seul */
+  resultsRankingRef?: { readonly current: ExportResultRow[] | null };
   isLaserSabre: boolean;
   exports: ReturnType<typeof useExport>;
   loadFencers: () => void;
@@ -40,6 +42,7 @@ export function useCompetitionMenu({
   hasPools,
   overallRanking,
   finalResults,
+  resultsRankingRef,
   isLaserSabre,
   exports,
   loadFencers,
@@ -104,7 +107,8 @@ export function useCompetitionMenu({
       }
     },
     onExportRanking: format => exportRanking(overallRanking, format, isLaserSabre),
-    onExportResults: format => exportResults(finalResults, format),
+    // Classement final complet, comme le Centre d'export (#2823)
+    onExportResults: format => exportResults(resultsRankingRef?.current ?? finalResults, format),
     onExportResultsXML: () => {
       void exports.exportResultsXML();
     },

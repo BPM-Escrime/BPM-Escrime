@@ -33,7 +33,7 @@ import { useTranslation } from '../useTranslation';
 import { Phase } from '../useCompetitionSession';
 import { useFencerManagement } from '../useFencerManagement';
 import { usePoolManagement } from '../usePoolManagement';
-import { useExport } from '../useExport';
+import { useExport, type ExportResultRow } from '../useExport';
 import { useStripPlan } from '../useStripAvailability';
 import { useCompetitionImport } from '../useCompetitionImport';
 import { usePoolsWindowSize } from '../usePoolsWindowSize';
@@ -431,8 +431,12 @@ export function useCompetitionCore(ctx: Ctx) {
     showToast,
   });
   const { buildPoolsPrintHTML, poolsPdfFileName, exportResultsXML } = exports;
+  // Classement final complet de l'écran des résultats, posé par CompetitionView : exports CSV et
+  // JSON des résultats du menu natif, comme le Centre d'export (docs/adr/0043 F4d, #2823)
+  const resultsRankingRef = useRef<ExportResultRow[] | null>(null);
 
   return {
+    resultsRankingRef,
     confirm,
     showToast,
     // Taille de poule du tour courant (formule, sinon réglage commun) : tour impossible signalé

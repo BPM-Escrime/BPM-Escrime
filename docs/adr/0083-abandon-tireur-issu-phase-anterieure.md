@@ -1,6 +1,6 @@
 # ADR-0083 — Abandon pendant un tour de poules d'un tireur issu d'une phase antérieure : classé dernier des tireurs de la phase (réglage `abandonLast`)
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-12-15). Amende l'[ADR-0043](0043-rapieres-briques-generiques.md) (F4d) et l'[ADR-0048](0048-entrees-directes-tableau-preliminaire.md) (« Classement final »), amendements écrits avec le lot de code ; amendée le 2026-12-15 (export HTML du Centre d'export hors de la règle, écart antérieur, #2823 ; page publique, #2824 ; validé par le mainteneur le 2026-12-15).
+- **Statut** : Acceptée (validée par le mainteneur le 2026-12-15). Amende l'[ADR-0043](0043-rapieres-briques-generiques.md) (F4d) et l'[ADR-0048](0048-entrees-directes-tableau-preliminaire.md) (« Classement final »), amendements écrits avec le lot de code ; amendée le 2026-12-15 (export HTML du Centre d'export hors de la règle, écart antérieur, #2823 ; page publique, #2824 ; validé par le mainteneur le 2026-12-15) ; amendée le 2026-12-16 (écart du Centre d'export fermé : CSV, JSON et HTML des résultats sur le classement final de l'écran, #2823 ; validé par le mainteneur le 2026-12-16).
 - **Date** : 2026-12-15
 - **Tickets** : #2816, #1948 ; précise [ADR-0043](0043-rapieres-briques-generiques.md) (F4d, classement final générique), [ADR-0048](0048-entrees-directes-tableau-preliminaire.md) (classement final « par phase atteinte ») ; s'appuie sur [ADR-0002](0002-couches-et-dependances.md), [ADR-0016](0016-retrait-reintegration-tireur.md), [ADR-0036](0036-formule-v2-arbre-par-phase.md), [ADR-0037](0037-deroule-genere-par-la-formule.md) (Q5), [ADR-0041](0041-controles-structure-mode-expert.md), [ADR-0047](0047-modeles-federaux-selection.md), [ADR-0082](0082-entrees-par-numero-de-serie.md)
 
@@ -81,10 +81,13 @@
   l'écran, PDF, CSV et FFF de l'écran des résultats ; FFF, XML (profils `ffe` et `fie`,
   ADR-0076), PDF et CSV du moteur, publication GREG / FTP et outils MCP qui lisent les résultats
   suivent la même règle ; l'export XML de l'écran aussi, construit par le moteur (`getResultsXml`,
-  ADR-0076). L'export HTML du Centre d'export part du classement brut des poules et ne la suit
-  pas : écart antérieur (il ne suit déjà ni Q5 ni l'ADR-0039), hors de cette ADR, #2823. _(Amendé le 2026-12-15 ; validé par le mainteneur :
+  ADR-0076) ; le Centre d'export aussi (CSV, JSON et HTML des résultats), sur le classement final
+  de l'écran des résultats (#2823). _(Amendé le 2026-12-15 ; validé par le mainteneur :
   remplace « classement à l'écran, PDF, CSV, FFF, XML (profils `ffe` et `fie`, ADR-0076),
-  publication GREG / FTP et outils MCP qui lisent les résultats suivent la même règle. »)_
+  publication GREG / FTP et outils MCP qui lisent les résultats suivent la même règle. » ;
+  amendé le 2026-12-16, validé par le mainteneur : remplace « L'export HTML du Centre d'export
+  part du classement brut des poules et ne la suit pas : écart antérieur (il ne suit déjà ni Q5
+  ni l'ADR-0039), hors de cette ADR, #2823. »)_
 - Le statut écrit dans les exports ne change pas (abandon : `A` dans le XML `ffe`, motif
   médical dans le profil `fie`) ; seul le rang change.
 - Le classement du tour de poules (qualification, affichage du tour) ne change pas : la règle
@@ -120,8 +123,8 @@
 - Écart existant, hors de cette ADR : la page publique et le kiosque (`publicFinalResults`,
   `src/main/remote/routes/resultsRoutes.ts`) appellent `finalRanking` sur le classement de
   l'état sans `originFinalRanking` ; ils ne suivent déjà pas Q5 (ADR-0037). Ticket #2824.
-  _(Amendé le 2026-12-15 : remplace « Ticket à ouvrir. »)_ Même écart pour l'export HTML du
-  Centre d'export : #2823.
+  _(Amendé le 2026-12-15 : remplace « Ticket à ouvrir. » ; amendé le 2026-12-16 : remplace « Même
+  écart pour l'export HTML du Centre d'export : #2823. » par rien, écart fermé par #2823.)_
 - Tests attendus : domaine (tireurs concernés : entrée `initial` exclue, entrée `from: <phase>`
   et qualifiés inclus, forfait, DNS, exclusion et abandon au tableau exclus ; placement après
   les forfaits et abandons d'entrées directes, devant les éliminés d'avant ; plusieurs abandons

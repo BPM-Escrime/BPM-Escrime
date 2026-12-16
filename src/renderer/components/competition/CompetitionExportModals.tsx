@@ -6,6 +6,7 @@
 import React, { Suspense } from 'react';
 import type { Competition, Fencer, Pool, PoolRanking } from '../../../shared/types';
 import type { FinalResult, TableauMatch } from '../../../shared/domain/tableau/tableauTypes';
+import type { FinalRankingEntry } from '../../../shared/domain/ranking/finalRanking';
 import type { Phase } from '../../hooks/useCompetitionSession';
 import type { useExport } from '../../hooks/useExport';
 import { useOperation } from '../common/OperationProgress';
@@ -27,6 +28,8 @@ interface CompetitionExportModalsProps {
   pools: Pool[];
   overallRanking: PoolRanking[];
   finalResults: FinalResult[];
+  /** Classement final complet, comme l'écran des résultats (docs/adr/0043 F4d, #2823) */
+  resultsRanking: FinalRankingEntry[];
   tableauMatches: TableauMatch[];
   isLaserSabre: boolean;
   exports: ReturnType<typeof useExport>;
@@ -51,6 +54,7 @@ const CompetitionExportModals: React.FC<CompetitionExportModalsProps> = ({
   pools,
   overallRanking,
   finalResults,
+  resultsRanking,
   tableauMatches,
   isLaserSabre,
   exports,
@@ -91,6 +95,7 @@ const CompetitionExportModals: React.FC<CompetitionExportModalsProps> = ({
             pools={pools}
             overallRanking={overallRanking}
             finalResults={finalResults}
+            resultsRanking={resultsRanking}
             tableauMatchesCount={tableauMatches.length}
             isLaserSabre={isLaserSabre}
             onClose={() => modals.setShowExportCenter(false)}
