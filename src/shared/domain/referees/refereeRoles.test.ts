@@ -168,3 +168,31 @@ describe('aides de l’écran (docs/adr/0084 §9)', () => {
     expect(principalEntry(list, 2)).toBeUndefined();
   });
 });
+
+describe('poule dédoublée : principaux sans trou (docs/adr/0074 §5)', () => {
+  const a = (refereeId: string, role: 'P' | 'A', strip: number): RefereeAssignment => ({
+    refereeId,
+    role,
+    strip,
+    position: 0,
+  });
+  const split = { kind: 'pool' as const, strips: 3 };
+
+  it('un principal par piste à partir de la piste 0 : conforme', () => {
+    expect(checkRefereeRoles([a('x', 'P', 0), a('y', 'P', 1)], split)).toBeNull();
+    expect(checkRefereeRoles([a('x', 'P', 0), a('z', 'A', 0)], split)).toBeNull();
+  });
+
+  it('pas de principal sur la piste 0, ou un trou entre deux pistes : refusé', () => {
+    expect(checkRefereeRoles([a('y', 'P', 1)], split)?.code).toBe('invalid_input');
+    expect(checkRefereeRoles([a('x', 'P', 0), a('z', 'P', 2)], split)?.code).toBe('invalid_input');
+  });
+
+  it('un assistant sur une piste sans principal : refusé', () => {
+    expect(checkRefereeRoles([a('x', 'P', 0), a('y', 'A', 1)], split)?.code).toBe('invalid_input');
+  });
+
+  it('poule ordinaire : un assistant sans principal reste admis (pas de piste)', () => {
+    expect(checkRefereeRoles([a('x', 'A', 0)], { kind: 'pool', strips: 1 })).toBeNull();
+  });
+});

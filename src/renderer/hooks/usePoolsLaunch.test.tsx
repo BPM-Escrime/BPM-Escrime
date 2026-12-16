@@ -88,11 +88,13 @@ describe('usePoolsLaunch', () => {
     expect('referees' in second).toBe(false);
   });
 
-  it('composition : sans refereeRoles, seul le principal connu part (aucun rôle déduit de la position)', () => {
+  it('composition : brouillon sans refereeRoles, la liste complète part en refereeIds (le moteur donne les rôles)', () => {
     const [first] = poolComposition([
-      { ...pools[0], referees: [{ id: 'r1' }, { id: 'r2' }] },
+      { ...pools[0], referees: [{ id: 'r1' }, { id: 'r2' }, { id: 'r3' }] },
     ] as unknown as Pool[]);
-    expect(first.referees).toEqual([{ refereeId: 'r1', role: 'P', strip: 0 }]);
+    expect(first.refereeIds).toEqual(['r1', 'r2', 'r3']);
+    // Aucun rôle posé par l'écran
+    expect('referees' in first).toBe(false);
   });
 
   it('composition : poule dédoublée, sur chaque piste son P puis ses A (jamais P0, P1, A0, A1)', () => {

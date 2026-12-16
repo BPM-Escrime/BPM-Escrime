@@ -5358,7 +5358,8 @@
     "title_required": "Inserisci prima un titolo",
     "scores_required": "Inserisci prima entrambi i punteggi",
     "referee_other_strip": "Arbitro già sulla pedana {{n}}: un arbitro sta su una sola pedana",
-    "referee_strip_needs_previous": "Scegliere prima l'arbitro principale della pedana precedente"
+    "referee_strip_needs_previous": "Scegliere prima l'arbitro principale della pedana precedente",
+    "referee_strip_holds_next": "Questo arbitro è l'ultimo della sua pedana: rimuovere prima gli arbitri delle pedane successive"
   },
   "dayRoom": {
     "tab": "Sala",

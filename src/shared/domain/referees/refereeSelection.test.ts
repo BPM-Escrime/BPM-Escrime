@@ -6,6 +6,7 @@ import {
   resizeSelection,
   roleLabels,
   rolesOfSelection,
+  selectionBlock,
   selectionOfRoles,
   stripOfReferee,
   toggleInSelection,
@@ -110,5 +111,20 @@ describe('refereeSelection (docs/adr/0084 §1)', () => {
     expect(nextRoleOnAdd(['P'])).toBe('A');
     expect(nextRoleOnAdd(['A', 'V'])).toBe('P');
     expect(nextRoleOnAdd(['P', 'A', 'V'])).toBe('A');
+  });
+
+  it('retrait sans trou : le dernier arbitre d’une piste ne part pas tant qu’une piste suivante en a (ADR-0074 §5)', () => {
+    // [['a'],['b']] : cliquer « a » sur la piste 0 donnerait [[],['b']] : refusé
+    expect(toggleInSelection([['a'], ['b']], 0, 'a')).toEqual([['a'], ['b']]);
+    expect(selectionBlock([['a'], ['b']], 0, 'a')).toBe('holds_next');
+    // Un autre arbitre de la piste : le suivant devient principal, pas de trou
+    expect(toggleInSelection([['a', 'x'], ['b']], 0, 'a')).toEqual([['x'], ['b']]);
+    // Dernière piste garnie : on peut la vider, puis la précédente
+    expect(toggleInSelection([['a'], ['b']], 1, 'b')).toEqual([['a'], []]);
+    expect(toggleInSelection([['a'], []], 0, 'a')).toEqual([[], []]);
+    // Autres raisons
+    expect(selectionBlock([['a'], ['b']], 1, 'a')).toBe('other_strip');
+    expect(selectionBlock([[], []], 1, 'c')).toBe('needs_previous');
+    expect(selectionBlock([['a'], []], 1, 'c')).toBeNull();
   });
 });

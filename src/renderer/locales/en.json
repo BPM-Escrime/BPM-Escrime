@@ -5358,7 +5358,8 @@
     "title_required": "Enter a title first",
     "scores_required": "Enter both scores first",
     "referee_other_strip": "Referee already on strip {{n}}: a referee is on one strip only",
-    "referee_strip_needs_previous": "Pick the principal referee of the previous strip first"
+    "referee_strip_needs_previous": "Pick the principal referee of the previous strip first",
+    "referee_strip_holds_next": "This referee is the last one on their strip: remove the referees of the following strips first"
   },
   "dayRoom": {
     "tab": "Hall",

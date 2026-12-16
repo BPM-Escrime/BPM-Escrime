@@ -69,26 +69,17 @@ export function assertRefereeRoles(
 }
 
 /**
- * Arbitres d'une poule contrôlés : règles du domaine ; poule dédoublée, principaux alignés sur
- * les pistes sans trou (l'état de session les range par piste, docs/adr/0074 §5), assistants
- * rattachés à leur piste (docs/adr/0084 §1)
+ * Arbitres d'une poule contrôlés par le domaine ; poule dédoublée : principaux sans trou, un par
+ * piste (l'état de session les range par piste, docs/adr/0074 §5), assistants rattachés à leur
+ * piste (docs/adr/0084 §1)
  */
 export function assertPoolRoles(
   list: readonly RefereeAssignment[],
   pool: Pick<Pool, 'number' | 'strips'>,
   label: string
 ): RefereeAssignment[] {
-  const roles = assertRefereeRoles(list, poolTarget(pool), label);
-  if (isSplitPool(pool)) {
-    // Principaux d'abord (liste rangée) : le i-ème tient la piste de rang i
-    const hole = roles.filter(a => a.role === 'P').findIndex((a, i) => a.strip !== i);
-    if (hole >= 0)
-      throw new CommandError(
-        'invalid_input',
-        `${label} : choisir d’abord l’arbitre de la piste ${pool.strips![hole]} (un par piste, sans trou)`
-      );
-  }
-  return roles;
+  // Règles du domaine : principaux sans trou sur une poule dédoublée (docs/adr/0074 §5)
+  return assertRefereeRoles(list, poolTarget(pool), label);
 }
 
 /**

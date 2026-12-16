@@ -260,7 +260,8 @@ liste des arbitres pointés ; le changement est répercuté dans l'application o
 
 Une poule ou un match peut avoir plusieurs arbitres, chacun avec son rôle (codes du schéma FIE) :
 **P** principal, **A** assistant (deuxième arbitre), **V** vidéo (tableau seulement). Les tablettes
-et l'écran d'arène affichent le principal.
+et l'écran d'arène affichent tous les arbitres du match, joints par « / » : le principal d'abord,
+puis les assistants dans l'ordre, puis la vidéo ; aucun rôle n'est affiché.
 
 - **Poule** (préparation des poules, onglet Poules) : bouton arbitre de la poule → cliquer les
   arbitres dans l'ordre ; le premier est **P**, les suivants **A1**, **A2**… Aucun plafond. Poule

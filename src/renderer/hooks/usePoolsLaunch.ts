@@ -23,12 +23,24 @@ import type {
 /** Pas de moteur (hors Electron) : lancement en mémoire seulement */
 const LOCAL_CODES = new Set(['unavailable']);
 
+export interface PoolCompositionEntry {
+  poolId: string;
+  number: number;
+  strip: number | null;
+  strips?: number[];
+  fencerIds: string[];
+  matches: Array<{ matchId: string; fencerAId: string; fencerBId: string }>;
+  referees?: ReturnType<typeof refereeInputsOfPicks>;
+  refereeIds?: string[];
+}
+
 /**
  * Composition envoyée au moteur : identifiants, pistes et ordre des matchs tels que préparés,
  * plus les arbitres prévus à la préparation avec leur rôle et leur piste (`referees`, P puis A ;
- * poule dédoublée : sur chaque piste son P puis ses A, docs/adr/0053, 0084 §5)
+ * poule dédoublée : sur chaque piste son P puis ses A, docs/adr/0053, 0084 §5) ; sans rôles lus,
+ * leur liste en `refereeIds`
  */
-export function poolComposition(pools: Pool[]) {
+export function poolComposition(pools: Pool[]): PoolCompositionEntry[] {
   return pools.map(p => ({
     poolId: p.id,
     number: p.number,
@@ -39,14 +51,18 @@ export function poolComposition(pools: Pool[]) {
     matches: p.matches
       .filter(m => m.fencerA && m.fencerB)
       .map(m => ({ matchId: m.id, fencerAId: m.fencerA!.id, fencerBId: m.fencerB!.id })),
-    // Sans arbitre : pas de clé (la poule reste à affecter par assignReferees)
-    ...(p.referees?.length
+    // Sans arbitre : pas de clé (la poule reste à affecter par assignReferees). Brouillon sans
+    // `refereeRoles` (préparé avant les rôles) : liste complète en `refereeIds`, forme de
+    // compatibilité du contrat (le moteur donne P au premier, A aux suivants), sans rien perdre
+    ...(p.refereeRoles?.length
       ? {
           referees: refereeInputsOfPicks(
             picksOfPool(p, p.strips && p.strips.length > 1 ? p.strips.length : 1)
           ),
         }
-      : {}),
+      : p.referees?.length
+        ? { refereeIds: p.referees.map(r => r.id) }
+        : {}),
   }));
 }
 

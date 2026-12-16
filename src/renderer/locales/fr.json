@@ -5358,7 +5358,8 @@
     "title_required": "Saisissez d'abord un titre",
     "scores_required": "Saisissez d'abord les deux scores",
     "referee_other_strip": "Arbitre déjà sur la piste {{n}} : un arbitre n'est que sur une piste",
-    "referee_strip_needs_previous": "Choisissez d'abord l'arbitre principal de la piste précédente"
+    "referee_strip_needs_previous": "Choisissez d'abord l'arbitre principal de la piste précédente",
+    "referee_strip_holds_next": "Cet arbitre est le dernier de sa piste : retirez d'abord les arbitres des pistes suivantes"
   },
   "dayRoom": {
     "tab": "Salle",

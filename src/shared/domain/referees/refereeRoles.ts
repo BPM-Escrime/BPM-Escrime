@@ -136,6 +136,18 @@ export function checkRefereeRoles(
       video = true;
     }
   }
+  // Poule dédoublée : la liste des principaux est sans trou (docs/adr/0074 §5), et un assistant
+  // n'a de piste que si elle a son principal
+  if (target.kind === 'pool' && strips > 1) {
+    for (let i = 0; i < strips; i++) {
+      if (principals.has(i)) continue;
+      if (list.some(a => a.strip >= i && a.role !== 'V'))
+        return {
+          code: 'invalid_input',
+          message: `Piste de rang ${i} sans principal : choisir d’abord le principal de chaque piste, sans trou`,
+        };
+    }
+  }
   return null;
 }
 

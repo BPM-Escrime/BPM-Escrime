@@ -80,4 +80,12 @@ describe('PoolRefereeModal', () => {
     fireEvent.click(third);
     expect(p.onActiveStripChange).not.toHaveBeenCalled();
   });
+
+  it('retrait sans trou : le dernier arbitre de la piste 3 est grisé tant que la piste 4 a un arbitre', () => {
+    const p = modal({ strips: [3, 4], selection: [['Ra'], ['Rb']], activeStrip: 0 });
+    const last = screen.getByRole('button', { name: /Ra Prenom/ });
+    expect(last).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(last);
+    expect(p.onToggle).not.toHaveBeenCalled();
+  });
 });

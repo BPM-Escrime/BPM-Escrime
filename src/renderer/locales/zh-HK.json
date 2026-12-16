@@ -5358,7 +5358,8 @@
     "title_required": "請先輸入標題",
     "scores_required": "請先輸入雙方比分",
     "referee_other_strip": "裁判已在劍道 {{n}}：一名裁判只可在一條劍道",
-    "referee_strip_needs_previous": "請先選擇上一條劍道的主裁判"
+    "referee_strip_needs_previous": "請先選擇上一條劍道的主裁判",
+    "referee_strip_holds_next": "此裁判是其劍道的最後一位：請先移除後面劍道的裁判"
   },
   "dayRoom": {
     "tab": "場館",

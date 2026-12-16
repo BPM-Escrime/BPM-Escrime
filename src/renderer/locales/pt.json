@@ -5358,7 +5358,8 @@
     "title_required": "Introduza primeiro um título",
     "scores_required": "Introduza primeiro as duas pontuações",
     "referee_other_strip": "Árbitro já na pista {{n}}: um árbitro está apenas numa pista",
-    "referee_strip_needs_previous": "Escolha primeiro o árbitro principal da pista anterior"
+    "referee_strip_needs_previous": "Escolha primeiro o árbitro principal da pista anterior",
+    "referee_strip_holds_next": "Este árbitro é o último da sua pista: retire primeiro os árbitros das pistas seguintes"
   },
   "dayRoom": {
     "tab": "Sala",

@@ -5358,7 +5358,8 @@
     "title_required": "Merkit un titl da gentañ",
     "scores_required": "Merkit an daou skor da gentañ",
     "referee_other_strip": "Den-barn war ar piste {{n}} dija : un den-barn n'emañ nemet war ur piste",
-    "referee_strip_needs_previous": "Dibabit da gentañ penn-barner ar piste kent"
+    "referee_strip_needs_previous": "Dibabit da gentañ penn-barner ar piste kent",
+    "referee_strip_holds_next": "An den-barn-mañ eo an hini diwezhañ war e biste : lamit da gentañ an dud-barn war ar pistoù war-lerc'h"
   },
   "dayRoom": {
     "tab": "Sal",

@@ -5358,7 +5358,8 @@
     "title_required": "Introduïu primer un títol",
     "scores_required": "Introduïu primer les dues puntuacions",
     "referee_other_strip": "Àrbitre ja a la pista {{n}}: un àrbitre només és en una pista",
-    "referee_strip_needs_previous": "Trieu primer l'àrbitre principal de la pista anterior"
+    "referee_strip_needs_previous": "Trieu primer l'àrbitre principal de la pista anterior",
+    "referee_strip_holds_next": "Aquest àrbitre és l'últim de la seva pista: traieu primer els àrbitres de les pistes següents"
   },
   "dayRoom": {
     "tab": "Sala",

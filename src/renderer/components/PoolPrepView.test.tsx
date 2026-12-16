@@ -630,9 +630,10 @@ describe('PoolPrepView — arbitres de la préparation (docs/adr/0053)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Proposer les arbitres' }));
     await waitFor(() => expect(call).toHaveBeenCalled());
     const sent = call.mock.calls[0][1] as {
-      composition: Array<{ referees?: Array<{ refereeId: string; role: string }> }>;
+      composition: Array<{ refereeIds?: string[] }>;
     };
-    expect(sent.composition[0].referees).toEqual([{ refereeId: 'rb', role: 'P', strip: 0 }]);
+    // Brouillon sans refereeRoles : la liste part en refereeIds, le moteur donne les rôles
+    expect(sent.composition[0].refereeIds).toEqual(['rb']);
   });
 
   it('les arbitres suivent le numéro de poule à un nouveau tirage', async () => {

@@ -13,6 +13,7 @@ import {
   roleLabels,
   rolesOfSelection,
   canSelectOnStrip,
+  selectionBlock,
   stripOfReferee,
   type RefereeSelection,
 } from '../../../shared/domain/referees/refereeSelection';
@@ -111,14 +112,19 @@ export const PoolRefereeModal: React.FC<PoolRefereeModalProps> = ({
             const strip = stripOfReferee(selection, ref.id);
             const selected = strip !== null;
             const index = chosen.findIndex(c => c.refereeId === ref.id);
-            const onOtherStrip = selected && strip !== activeStrip;
+            const block = selectionBlock(selection, activeStrip, ref.id);
             return (
               <Button
                 key={ref.id}
                 onClick={() => onToggle(ref.id)}
                 disabledReason={
-                  onOtherStrip &&
-                  t('disabledReason.referee_other_strip', { n: strips?.[strip!] ?? strip! + 1 })
+                  (block === 'other_strip' &&
+                    t('disabledReason.referee_other_strip', {
+                      n: strips?.[strip!] ?? strip! + 1,
+                    })) ||
+                  (block === 'needs_previous' &&
+                    t('disabledReason.referee_strip_needs_previous')) ||
+                  (block === 'holds_next' && t('disabledReason.referee_strip_holds_next'))
                 }
                 aria-pressed={selected}
                 variant={selected ? 'primary' : 'secondary'}

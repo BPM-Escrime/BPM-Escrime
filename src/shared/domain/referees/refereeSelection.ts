@@ -56,24 +56,42 @@ export function canSelectOnStrip(selection: RefereeSelection, strip: number): bo
   return selection.slice(0, strip).every(ids => ids.length > 0);
 }
 
+/** Raison pour laquelle un clic sur un arbitre est sans effet ; null : le clic s'applique */
+export type SelectionBlock =
+  /** Choisi sur une autre piste : les pistes jouent en même temps, il n'est pas déplacé */
+  | 'other_strip'
+  /** Ajout d'un principal sur une piste dont une précédente n'a pas le sien */
+  | 'needs_previous'
+  /** Retrait du dernier arbitre d'une piste alors qu'une piste suivante en a encore */
+  | 'holds_next';
+
+/** Ce qui empêche un clic sur `refereeId` pour la piste `strip` (docs/adr/0074 §5, 0084 §1) */
+export function selectionBlock(
+  selection: RefereeSelection,
+  strip: number,
+  refereeId: string
+): SelectionBlock | null {
+  const at = stripOfReferee(selection, refereeId);
+  if (at === null) return canSelectOnStrip(selection, strip) ? null : 'needs_previous';
+  if (at !== strip) return 'other_strip';
+  // Retrait : la liste des principaux reste sans trou
+  if (selection[strip].length === 1 && selection.slice(strip + 1).some(ids => ids.length > 0))
+    return 'holds_next';
+  return null;
+}
+
 /**
  * Sélection après un clic sur un arbitre : retiré s'il est déjà choisi sur cette piste, ajouté en
- * dernier sinon. Un arbitre choisi sur une autre piste n'est pas déplacé (les pistes jouent en
- * même temps), et un principal ne se pose pas sur une piste dont une piste précédente n'a pas le
- * sien (`canSelectOnStrip`) : la sélection est rendue telle quelle.
+ * dernier sinon. Sans effet (sélection rendue telle quelle) quand `selectionBlock` le refuse : arbitre
+ * d'une autre piste, principal d'une piste dont une précédente n'a pas le sien, dernier arbitre d'une
+ * piste alors qu'une suivante en a encore (liste des principaux sans trou).
  */
 export function toggleInSelection(
   selection: RefereeSelection,
   strip: number,
   refereeId: string
 ): RefereeSelection {
-  if (
-    stripOfReferee(selection, refereeId) !== null &&
-    stripOfReferee(selection, refereeId) !== strip
-  )
-    return selection;
-  if (stripOfReferee(selection, refereeId) === null && !canSelectOnStrip(selection, strip))
-    return selection;
+  if (selectionBlock(selection, strip, refereeId) !== null) return selection;
   return selection.map((ids, i) =>
     i !== strip
       ? ids

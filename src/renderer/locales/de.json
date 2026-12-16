@@ -5358,7 +5358,8 @@
     "title_required": "Geben Sie zuerst einen Titel ein",
     "scores_required": "Geben Sie zuerst beide Ergebnisse ein",
     "referee_other_strip": "Kampfrichter bereits auf Bahn {{n}}: ein Kampfrichter ist nur auf einer Bahn",
-    "referee_strip_needs_previous": "Zuerst den Hauptkampfrichter der vorherigen Bahn wählen"
+    "referee_strip_needs_previous": "Zuerst den Hauptkampfrichter der vorherigen Bahn wählen",
+    "referee_strip_holds_next": "Dieser Kampfrichter ist der letzte seiner Bahn: zuerst die Kampfrichter der folgenden Bahnen entfernen"
   },
   "dayRoom": {
     "tab": "Halle",
