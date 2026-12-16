@@ -119,8 +119,8 @@ npm run e2e:debug                                 # mode debug
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
-| `src/database/` | 34 | 329 |
-| `src/main/` | 245 | 2355 |
+| `src/database/` | 35 | 331 |
+| `src/main/` | 246 | 2366 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 67 | 360 |
 | `src/renderer/components/` | 210 | 1395 |
@@ -137,13 +137,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 8 | 44 |
-| `src/shared/domain/` | 141 | 1929 |
+| `src/shared/domain/` | 142 | 1937 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **976** | **8472** |
+| **Total** | **979** | **8493** |
 
-Unitaires : 947 fichiers, 8402 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 950 fichiers, 8423 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -2492,7 +2492,7 @@ Unitaires : 947 fichiers, 8402 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/database/database.test.ts</code> — 39 tests</summary>
+<summary><code>src/database/database.test.ts</code> — 35 tests</summary>
 
 - **DatabaseManager**
   - **initialize (open)**
@@ -2521,11 +2521,6 @@ Unitaires : 947 fichiers, 8402 tests. E2E : 29 fichiers, 70 tests (comptage stat
     - retourne un tableau de poules si des poules existent
   - **cartons des relais par équipes (#1086)**
     - createTeamBoutCard stocke le carton sérialisé, getTeamBoutCards le restitue
-  - **arbitres multiples par poule (#908)**
-    - updatePoolReferees stocke principal + liste JSON dédupliquée
-    - updatePoolReferees(\[\]) efface les arbitres
-    - getPoolsByPhase restitue tous les arbitres de referee\_ids dans l'ordre
-    - getPoolsByPhase se replie sur referee\_id sans referee\_ids
   - **syncPoolSnapshot (#905)**
     - recrée phase et poule absentes de la base puis insère tireurs et matchs
     - ne recrée pas une poule déjà présente
@@ -2659,6 +2654,20 @@ Unitaires : 947 fichiers, 8402 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - **migrations et ADR (ADR-0011)**
   - les versions se suivent sans trou ni doublon
   - la migration %i cite une ADR acceptée _(each)_
+
+</details>
+
+<details>
+<summary><code>src/database/migrations/refereeAssignments.test.ts</code> — 7 tests</summary>
+
+- **migration 61 : arbitres avec leur rôle**
+  - cite l’ADR-0084 et le ticket
+  - poules de l’état de session : premier P, suivants A ; poule dédoublée : un P par piste
+  - poules en base : referee\_ids (JSON valide), sinon referee\_id ; dédoublée par ses matchs
+  - matchs de tableau de l’état de session : principal en P, secondaires en A dans l’ordre
+  - tableaux arrêtés clos (stageHistory) : P et A repris ; identifiant partagé : tableau en cours, puis étape la plus récente
+  - JSON invalide, arbitre ou épreuve inconnus : ignorés ; reprise rejouable
+  - contraintes : un rôle par arbitre, un P par piste, un V, rôle P / A / V
 
 </details>
 
@@ -2926,12 +2935,11 @@ Unitaires : 947 fichiers, 8402 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/database/repos/rowMappers.test.ts</code> — 4 tests</summary>
+<summary><code>src/database/repos/rowMappers.test.ts</code> — 3 tests</summary>
 
 - **rowMappers**
   - healMatchStatus : scores complets → terminé
   - healMatchStatus : en cours sans score → non commencé
-  - parsePoolRefereeIds : liste JSON, sinon repli sur referee\_id
   - rowToReferee : découpe nom / prénom
 
 </details>
@@ -4229,7 +4237,7 @@ Unitaires : 947 fichiers, 8402 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/multiRound.test.ts</code> — 24 tests</summary>
+<summary><code>src/main/engine/commands/multiRound.test.ts</code> — 26 tests</summary>
 
 - tour clos : la préparation figée du tour s’efface (docs/adr/0066)
 - tour 2 : tireurs pointés, serpentin sur la place au tour 1, réglages du tour 2
@@ -4250,6 +4258,8 @@ Unitaires : 947 fichiers, 8402 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - scission par rang après un tour 2 classé par cumul : les premiers du cumul
 - export XML : les entrants du tableau arrêté sont qualifiés du tour 1, éliminés compris (#1957)
 - export XML : tableau arrêté clos, tour suivant pas encore tiré : écrit par le moteur (ADR-0076 décision 6)
+- export XML : tableau arrêté clos, arbitres P, A et V relus dans la table (docs/adr/0084 §8)
+- export XML : tableau arrêté clos d’une épreuve migrée, arbitres de la session repris par la migration 61 (docs/adr/0084 §2, §8)
 - étape close : plus de préparation figée, tour suivant à préparer (docs/adr/0066)
 - tour suivant tiré par le moteur sur le rang d’entrée au tableau
 - plus de tableau après le tableau arrêté : les tours de poules terminent l’épreuve
@@ -4324,7 +4334,7 @@ Unitaires : 947 fichiers, 8402 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/poolRefereesPreparation.test.ts</code> — 14 tests</summary>
+<summary><code>src/main/engine/commands/poolRefereesPreparation.test.ts</code> — 15 tests</summary>
 
 - écrits au lancement sur la poule et ses matchs, en session et en base
 - relance avec la composition : les arbitres sont conservés
@@ -4336,6 +4346,7 @@ Unitaires : 947 fichiers, 8402 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - onze arbitres sur une poule : invalid\_composition (pas de refus de schéma)
 - journal inchangé : PoolsGenerated ne porte pas les arbitres
 - maxRefereesPerPool = 2 : deux arbitres, le principal passe sur les matchs
+- composition « referees » avec rôle ; les deux formes refusées ; doublon : referee\_already\_assigned (docs/adr/0084 §5-6)
 - composition sans dryRun : invalid\_composition, rien d’écrit
 - aperçu identique au résultat sur les mêmes poules lancées, sans écriture
 - poule à arbitre prévu gardée (sauf replace), les autres proposées
@@ -4486,6 +4497,20 @@ Unitaires : 947 fichiers, 8402 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - tireur retiré ou épreuve par équipes : pas considéré
 - motif fencing : servi en lecture, refusé à l’écriture (addDayUnavailability)
 - battu au tableau, tour pas encore clos : plus d’alerte de tableau (docs/adr/0071 §2)
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/refereeRoles.test.ts</code> — 8 tests</summary>
+
+- assignMatches : poule P + A, match de tableau P + A + V ; relus après rechargement
+- assignReferee : rôle A et V, déplacement, vidéo déjà posée refusée, poule sans V
+- un arbitre jamais deux rôles sur une rencontre : refus, rien d’écrit
+- match de poule : affectation propre, puis null le ramène aux arbitres de sa poule
+- nouveau tableau tiré : les arbitres de l’ancien ne restent pas en base
+- matches\[\].refereeId (compatibilité) : remplace le principal, garde A et V
+- un P par piste, relu après rechargement ; A refusé ; chaque match a le P de sa piste
+- rôles enregistrés dans l’ordre P, A, V ; match de poule hérité de sa poule
 
 </details>
 
@@ -15515,6 +15540,23 @@ Unitaires : 947 fichiers, 8402 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - plus de poules que d’arbitres
 - **refereeLevelFromCategory**
   - ordonne international \> national \> régional \> autre
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/referees/refereeRoles.test.ts</code> — 8 tests</summary>
+
+- **checkRefereeRoles**
+  - match de tableau : P, A et V admis
+  - un arbitre, un seul rôle ; deux P ou deux V : referee\_already\_assigned
+  - poule : jamais V ; poule dédoublée : un P par piste, ni A ni V
+- **compatibilité et lecture**
+  - refereeIds : premier P, suivants A ; poule dédoublée : un P par piste
+  - ordre P (par piste), A, V ; principaux et principal d’une piste
+  - match de poule : hérite de sa poule (poule dédoublée : le P de sa piste) sauf affectation propre
+- **withRefereeRole**
+  - P remplace, A s’ajoute, V unique ; déplacement d’un arbitre entre rôles
+  - null retire le P de la piste, les A ou le V ; P d’une autre piste refusé
 
 </details>
 
