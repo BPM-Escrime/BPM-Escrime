@@ -29,7 +29,7 @@ import { openTextFile, saveTextFile } from './clubFiles';
 
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
-export const ClubExercisesPanel: React.FC = () => {
+export const ClubExercisesPanel: React.FC<{ clubId: string }> = ({ clubId }) => {
   const { t } = useTranslation();
   const { showToast } = useToast();
   const { confirm } = useConfirm();
@@ -42,8 +42,8 @@ export const ClubExercisesPanel: React.FC = () => {
   const [editing, setEditing] = useState<{ exercise: ClubExercise | null } | null>(null);
 
   const load = useCallback(async () => {
-    setList(await api.listExercises());
-  }, [api]);
+    setList(await api.listExercises(clubId));
+  }, [api, clubId]);
 
   useEffect(() => {
     void load();
@@ -92,7 +92,7 @@ export const ClubExercisesPanel: React.FC = () => {
     try {
       const text = await openTextFile(t('clubExercises.import'));
       if (text === null) return;
-      const r = await api.importExercises(parseExercisesFile(text));
+      const r = await api.importExercises(clubId, parseExercisesFile(text));
       showToast(t('clubExercises.imported', { ...r }), 'success');
       await load();
     } catch (e) {
@@ -226,7 +226,7 @@ export const ClubExercisesPanel: React.FC = () => {
             const target = editing.exercise;
             setEditing(null);
             void run(() =>
-              target ? api.updateExercise(target.id, data) : api.createExercise(data)
+              target ? api.updateExercise(target.id, data) : api.createExercise(clubId, data)
             );
           }}
         />

@@ -8,6 +8,7 @@ const session = (extra: Partial<ClubSession> = {}): ClubSession => ({
   clubId: 'c1',
   date: '2026-11-20',
   label: 'Parades',
+  weapons: [],
   stripCount: 2,
   status: 'planned',
   openedAt: '',

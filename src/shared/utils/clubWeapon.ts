@@ -54,6 +54,30 @@ export function parseClubWeapons(raw: string | null | undefined): ClubWeaponCode
   return out;
 }
 
+/**
+ * Armes d'une séance (ADR-0086) : liste en ordre canonique F, E, S, L, A, sans doublon ni code
+ * inconnu. Accepte une liste ou une chaîne « F,E ».
+ */
+export function normalizeSessionWeapons(v: unknown): ClubWeaponCode[] {
+  const list = typeof v === 'string' ? v.split(',').map(x => x.trim()) : v;
+  return parseClubWeapons(normalizeExerciseWeapons(list).join(','));
+}
+
+/**
+ * Arme principale d'une séance : la première arme de compétition de la liste, sinon « A » (escrime
+ * artistique seule), sinon aucune. Elle fixe les règles de la saisie distante et l'arme par défaut
+ * d'un combat (ADR-0086).
+ */
+export const primarySessionWeapon = (
+  weapons: readonly ClubWeaponCode[]
+): ClubWeaponCode | undefined => weapons.find(w => w !== ARTISTIC_CODE) ?? weapons[0];
+
+/** La séance (liste d'armes vide = toutes) couvre-t-elle l'arme `weapon` ? */
+export const sessionCoversWeapon = (
+  weapons: readonly ClubWeaponCode[],
+  weapon: string | undefined | null
+): boolean => !weapon || weapons.length === 0 || weapons.some(w => w === weapon);
+
 export function serializeClubWeapons(weapons: readonly ClubWeaponCode[] | undefined): string {
   return parseClubWeapons((weapons ?? []).join(',')).join(',');
 }

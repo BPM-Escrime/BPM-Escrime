@@ -4,6 +4,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ClubRepo } from './clubRepo';
 import { ClubInventoryRepo } from './clubInventoryRepo';
+import { ClubExerciseRepo } from './clubExerciseRepo';
 import { ClubBackupRepo, CLUB_EXISTS_ERROR } from './clubBackupRepo';
 import type { SqlExecutor } from './sqlExecutor';
 import { ALL_MIGRATIONS } from '../migrations/migrations';
@@ -55,6 +56,7 @@ function station() {
   return {
     club: new ClubRepo(sql),
     inv: new ClubInventoryRepo(sql),
+    exo: new ClubExerciseRepo(sql),
     backup: new ClubBackupRepo(sql),
   };
 }
@@ -78,7 +80,7 @@ describe.skipIf(!DatabaseSync)('ClubBackupRepo (sauvegarde / chargement d’un c
     a.inv.createBrand(cid, 'Allstar');
     const item = a.inv.createItem(cid, { name: 'Lame', category: cat.key, quantity: 4 });
     a.inv.lendItem({ itemId: item.id, memberId: m2.id, quantity: 1 });
-    a.club.createExercise({ title: 'Footing', category: 'warmup', minutes: 10 });
+    a.exo.createExercise(cid, { title: 'Footing', category: 'warmup', minutes: 10 });
     // Autre club, absent de la sauvegarde
     a.club.createMember(a.club.createClub({ name: 'Autre' }).id, {
       firstName: 'X',
@@ -102,7 +104,7 @@ describe.skipIf(!DatabaseSync)('ClubBackupRepo (sauvegarde / chargement d’un c
     expect(b.inv.listBrands(cid).map(x => x.name)).toEqual(['Allstar']);
     const [item] = b.inv.listItems(cid);
     expect(item).toMatchObject({ name: 'Lame', quantity: 4, lentQuantity: 1 });
-    expect(b.club.listExercises().map(e => e.title)).toEqual(['Footing']);
+    expect(b.exo.listExercises(cid).map(e => e.title)).toEqual(['Footing']);
     expect(b.club.listClubs()).toHaveLength(1);
   });
 
@@ -136,7 +138,7 @@ describe.skipIf(!DatabaseSync)('ClubBackupRepo (sauvegarde / chargement d’un c
     expect(b.club.listCoaches(cid, true)).toHaveLength(1);
     expect(b.club.listSessions(cid)[0].coachIds).toHaveLength(1);
     expect(b.inv.listItems(cid)).toHaveLength(1);
-    expect(b.club.listExercises()).toHaveLength(1);
+    expect(b.exo.listExercises(cid)).toHaveLength(1);
   });
 
   it('refuse un fichier qui n’est pas une sauvegarde de club', async () => {

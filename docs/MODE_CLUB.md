@@ -36,7 +36,7 @@ découvrir les statistiques ou faire une démonstration sans saisir des mois de 
 | **Maîtres d'armes** | Encadrement du club : fonction / diplôme, contact, armes enseignées, notes, archivage.                                                                       |
 | **Séances**         | Ouverture du jour, séances préparées (plan de cours, récurrence), séance en cours (pistes, pointage, saisie distante, notes, bilan).                         |
 | **Statistiques**    | Classement du club et fiche membre par période et par catégories d'âge.                                                                                      |
-| **Exercices**       | Bibliothèque d'exercices partagée entre clubs, exportable / importable.                                                                                      |
+| **Exercices**       | Bibliothèque d'exercices **propre à chaque club**, exportable / importable.                                                                                  |
 | **Inventaire**      | Matériel du club (masques, armes, vestes…), achats, garanties, états, prêts aux tireurs.                                                                     |
 
 ## 2. Membres
@@ -86,7 +86,9 @@ découvrir les statistiques ou faire une démonstration sans saisir des mois de 
 | Ouverte | En cours ; plusieurs possibles, fermée sur décision explicite. |
 | Passée  | Terminée ; combats non terminés annulés. Réouverture possible. |
 
-- Ouverture : date (mini-calendrier), intitulé, arme (règles de la saisie distante),
+- Ouverture : date (mini-calendrier), intitulé, **armes** (cartes activables, plusieurs possibles ;
+  la 1re arme de compétition est l'**arme principale** : règles de la saisie distante, arme par
+  défaut d'un combat),
   **catégories d'âge du cours** (de … à …, bornes incluses), **maîtres d'armes** de la séance
   (cartes activables, plusieurs possibles ; modifiables ensuite dans l'éditeur de séance, copiés
   sur chaque séance d'une série). Affichés avec l'intitulé (« Encadrement : … »).
@@ -139,7 +141,8 @@ cours (plage début → fin modifiable, retenue pour la séance), recherche, car
 
 - **Activer la saisie distante** démarre le serveur du mode entraînement sur l'**interface
   réseau** choisie (mémorisée, partagée avec le mode entraînement), une arène par piste, aux
-  règles de l'arme de la séance.
+  règles de l'arme principale de la séance. Séance multi-armes : l'**arme des combats** se choisit
+  parmi les armes de la séance (au-dessus des pistes) ; la saisie distante garde l'arme principale.
 - **Lobby des pistes** : lien et QR à scanner par les tablettes, qui choisissent une piste
   libre (même lobby que le mode entraînement).
 - Les combats lancés depuis le poste sont envoyés à la tablette de leur piste ; le score
@@ -184,7 +187,9 @@ durée, consignes, images, **catégories d'âge visées** (aucune = commun à to
 toutes ; filtre dans la bibliothèque et le sélecteur d'exercices). Filtre par famille et par
 catégorie (une catégorie montre aussi les exercices communs). Dans le plan d'une séance,
 **Depuis la bibliothèque** propose les exercices des catégories du cours et les exercices
-communs. Export / import de fichier (doublons titre + famille ignorés).
+communs. Export / import de fichier (doublons titre + famille ignorés, dans le club).
+**La bibliothèque est propre au club** (ADR-0085) : un exercice créé ou importé n'est visible que dans
+son club. À la mise à jour, chaque club a reçu une copie des exercices existants.
 
 Huit exemples d'exercices complets, à recopier ou adapter, sont réunis dans
 [EXERCICES_CLUB.md](EXERCICES_CLUB.md).
@@ -248,10 +253,10 @@ Matériel possédé par le club, suivi par **fiche** (un modèle, plusieurs exem
 
 - **Sauvegarder le club** (en-tête du club) : fichier `.bpclub` avec tout le club :
   fiche, membres (photos comprises), maîtres d'armes, séances (encadrement compris), présences,
-  combats, inventaire, prêts, catégories, marques, et la bibliothèque d'exercices du poste.
+  combats, inventaire, prêts, catégories, marques, et la bibliothèque d'exercices du club.
 - **Charger une sauvegarde** (écran de choix du club) : recrée le club à l'identique sur l'autre
   poste. Club déjà présent (même club, déjà chargé) : confirmation, puis ses données sont
-  **remplacées** par celles du fichier. Exercices : ajoutés s'ils manquent, jamais écrasés.
+  **remplacées** par celles du fichier. Exercices du club : remplacés avec le reste ; une sauvegarde antérieure (bibliothèque du poste) les rattache au club restauré.
   Salle d'une séance inconnue sur ce poste : retirée de la séance. Tout ou rien : en cas de
   problème, rien n'est modifié.
 - Fichier refusé s'il n'est pas une sauvegarde de club ou s'il vient d'une version plus récente.

@@ -3,6 +3,7 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ClubRepo } from './clubRepo';
+import { ClubExerciseRepo } from './clubExerciseRepo';
 import type { SqlExecutor } from './sqlExecutor';
 import { ALL_MIGRATIONS } from '../migrations/migrations';
 import { Weapon } from '../../shared/types';
@@ -38,12 +39,16 @@ function makeSql(db: SqliteDb): SqlExecutor {
 
 describe.skipIf(!DatabaseSync)('ClubRepo (#1872)', () => {
   let repo: ClubRepo;
+  let exo: ClubExerciseRepo;
   let cid: string;
+  let rawDb: SqliteDb;
 
   beforeEach(() => {
     const db = new DatabaseSync!(':memory:');
+    rawDb = db;
     for (const m of ALL_MIGRATIONS) m.up({ run: (s: string) => db.exec(s) });
     repo = new ClubRepo(makeSql(db));
+    exo = new ClubExerciseRepo(makeSql(db));
     cid = repo.createClub({ name: 'Club' }).id;
   });
 
@@ -318,29 +323,52 @@ describe.skipIf(!DatabaseSync)('ClubRepo (#1872)', () => {
   describe('bibliothèque d’exercices', () => {
     it('CRUD, tri par famille, import sans doublon', () => {
       const png = 'data:image/png;base64,iVBORw0KGgo=';
-      const a = repo.createExercise({
+      const a = exo.createExercise(cid, {
         title: 'Footing',
         category: 'warmup',
         minutes: 10,
         images: [png],
       });
       expect(a).toMatchObject({ title: 'Footing', category: 'warmup', images: [png] });
-      repo.createExercise({ title: 'Fentes', category: 'physical', minutes: 5 });
-      expect(repo.listExercises().map(e => e.title)).toEqual(['Fentes', 'Footing']);
-      expect(repo.updateExercise(a.id, { minutes: 12, images: [] })).toMatchObject({
+      exo.createExercise(cid, { title: 'Fentes', category: 'physical', minutes: 5 });
+      expect(exo.listExercises(cid).map(e => e.title)).toEqual(['Fentes', 'Footing']);
+      expect(exo.updateExercise(a.id, { minutes: 12, images: [] })).toMatchObject({
         minutes: 12,
         images: [],
       });
-      expect(() => repo.createExercise({ title: ' ' })).toThrow();
+      expect(() => exo.createExercise(cid, { title: ' ' })).toThrow();
       expect(
-        repo.importExercises([
+        exo.importExercises(cid, [
           { title: 'footing', category: 'warmup' },
           { title: 'Footing', category: 'cooldown' },
           { title: '' },
         ])
       ).toEqual({ created: 1, skipped: 2 });
-      repo.deleteExercise(a.id);
-      expect(repo.getExercise(a.id)).toBeNull();
+      exo.deleteExercise(a.id);
+      expect(exo.getExercise(a.id)).toBeNull();
+    });
+
+    it('propre au club : un autre club ne la voit pas, import et doublons par club (ADR-0085)', () => {
+      const other = repo.createClub({ name: 'Autre' }).id;
+      exo.createExercise(cid, { title: 'Footing', category: 'warmup' });
+      expect(exo.listExercises(other)).toEqual([]);
+      expect(exo.importExercises(other, [{ title: 'Footing', category: 'warmup' }])).toEqual({
+        created: 1,
+        skipped: 0,
+      });
+      expect(exo.listExercises(cid)).toHaveLength(1);
+      expect(exo.listExercises(other)[0].clubId).toBe(other);
+      expect(() => exo.createExercise('inconnu', { title: 'X' })).toThrow('Club inconnu');
+      expect(() => exo.importExercises('inconnu', [{ title: 'X' }])).toThrow('Club inconnu');
+    });
+
+    it('supprimer le club supprime ses exercices seulement', () => {
+      const other = repo.createClub({ name: 'Autre' }).id;
+      const mine = exo.createExercise(cid, { title: 'Footing' });
+      const theirs = exo.createExercise(other, { title: 'Fentes' });
+      repo.deleteClub(cid);
+      expect(exo.getExercise(mine.id)).toBeNull();
+      expect(exo.getExercise(theirs.id)?.clubId).toBe(other);
     });
 
     it('plan de séance : images et famille conservées', () => {
@@ -708,6 +736,78 @@ describe.skipIf(!DatabaseSync)('ClubRepo (#1872)', () => {
     });
   });
 
+  describe('séances multi-armes (ADR-0086)', () => {
+    it('liste canonique, arme principale = 1re arme de compétition', () => {
+      const s = repo.createSession(cid, {
+        date: '2026-12-01',
+        weapons: [Weapon.SABRE, 'A', Weapon.FOIL, Weapon.SABRE, 'Z' as never],
+      });
+      expect(s.weapons).toEqual(['F', 'S', 'A']);
+      expect(s.weapon).toBe(Weapon.FOIL);
+      expect(repo.updateSession(s.id, { weapons: ['A'] })).toMatchObject({
+        weapons: ['A'],
+        weapon: 'A',
+      });
+      expect(repo.updateSession(s.id, { weapons: [] })).toMatchObject({ weapons: [] });
+      expect(repo.getSession(s.id)?.weapon).toBeUndefined();
+    });
+
+    it('`weapon` seule équivaut à une liste d’un élément ; `weapons` l’emporte', () => {
+      const one = repo.createSession(cid, { date: '2026-12-02', weapon: Weapon.EPEE });
+      expect(one).toMatchObject({ weapon: Weapon.EPEE, weapons: [Weapon.EPEE] });
+      const both = repo.createSession(cid, {
+        date: '2026-12-03',
+        weapon: Weapon.EPEE,
+        weapons: [Weapon.SABRE],
+      });
+      expect(both).toMatchObject({ weapon: Weapon.SABRE, weapons: [Weapon.SABRE] });
+      expect(repo.updateSession(one.id, { weapon: Weapon.FOIL })).toMatchObject({
+        weapon: Weapon.FOIL,
+        weapons: [Weapon.FOIL],
+      });
+    });
+
+    it('sans arme donnée : l’arme par défaut du club', () => {
+      repo.updateClub(cid, { weapons: ['E', 'S'] });
+      const s = repo.createSession(cid, { date: '2026-12-04' });
+      expect(s).toMatchObject({ weapon: Weapon.EPEE, weapons: [Weapon.EPEE] });
+    });
+
+    it('séance antérieure à la migration 63 : liste reprise de `weapon`', () => {
+      const s = repo.createSession(cid, { date: '2026-12-05', weapon: Weapon.SABRE });
+      rawDb.prepare('UPDATE club_sessions SET weapons = NULL WHERE id = ?').run(s.id);
+      expect(repo.getSession(s.id)).toMatchObject({
+        weapon: Weapon.SABRE,
+        weapons: [Weapon.SABRE],
+      });
+    });
+
+    it('le combat porte une arme de la séance, par défaut la principale', () => {
+      const a = member('A').id;
+      const b = member('B').id;
+      const s = repo.createSession(cid, {
+        date: '2026-12-06',
+        weapons: [Weapon.FOIL, Weapon.EPEE],
+      });
+      expect(repo.createBout({ sessionId: s.id, memberAId: a, memberBId: b }).weapon).toBe(
+        Weapon.FOIL
+      );
+      const bt = repo.createBout({
+        sessionId: s.id,
+        memberAId: a,
+        memberBId: b,
+        weapon: Weapon.EPEE,
+      });
+      expect(bt.weapon).toBe(Weapon.EPEE);
+      expect(() =>
+        repo.createBout({ sessionId: s.id, memberAId: a, memberBId: b, weapon: Weapon.SABRE })
+      ).toThrow('Arme absente de la séance');
+      expect(
+        repo.listBouts({ sessionId: s.id, weapon: Weapon.EPEE, includeUnfinished: true })
+      ).toHaveLength(1);
+    });
+  });
+
   describe('catégories d’âge et séances récurrentes', () => {
     it('date de naissance : année déduite, date invalide ignorée', () => {
       const m = member('Ader', { birthDate: '2014-05-06' });
@@ -750,10 +850,10 @@ describe.skipIf(!DatabaseSync)('ClubRepo (#1872)', () => {
     });
 
     it('exercice : catégories visées (vide = commun à tous)', () => {
-      const e = repo.createExercise({ title: 'Jeu', ageCategories: ['U9', 'bad', 'U11'] });
+      const e = exo.createExercise(cid, { title: 'Jeu', ageCategories: ['U9', 'bad', 'U11'] });
       expect(e.ageCategories).toEqual(['U9', 'U11']);
-      expect(repo.createExercise({ title: 'Footing' }).ageCategories).toEqual([]);
-      expect(repo.updateExercise(e.id, { ageCategories: [] })?.ageCategories).toEqual([]);
+      expect(exo.createExercise(cid, { title: 'Footing' }).ageCategories).toEqual([]);
+      expect(exo.updateExercise(e.id, { ageCategories: [] })?.ageCategories).toEqual([]);
     });
 
     it('jours d’ouverture : séances préparées, dates occupées ignorées, fermeture', () => {

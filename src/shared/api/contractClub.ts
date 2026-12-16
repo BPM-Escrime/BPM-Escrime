@@ -140,7 +140,10 @@ const SessionFields = {
   /** HH:MM ; null ou vide efface l'heure */
   startTime: z.string().max(5).nullable().optional(),
   coachIds: z.array(Id).max(50).optional(),
+  /** Équivaut à `weapons: [weapon]` ; ignorée si `weapons` est donné (ADR-0086) */
   weapon: ClubWeapon.optional(),
+  /** Armes de la séance (ADR-0086) ; l'arme principale est déduite */
+  weapons: z.array(ClubWeapon).max(5).optional(),
   stripCount: z.number().int().min(1).max(99).optional(),
   objectives: LongText.optional(),
   plan: z.array(PlanItemSchema).max(50).optional(),
@@ -456,14 +459,14 @@ export const clubOperations = {
 
   // ── Exercices ──
   listClubExercises: query({
-    description: 'Bibliothèque d’exercices, partagée entre les clubs.',
-    input: z.object({}),
+    description: 'Bibliothèque d’exercices d’un club (propre à chaque club, ADR-0085).',
+    input: z.object({ clubId: ClubId }),
     output: z.custom<ClubExercise[]>(),
     permissions: ['club:read'],
   }),
   createClubExercise: command({
-    description: 'Ajoute un exercice à la bibliothèque.',
-    input: z.object({ details: ClubExerciseInputSchema }),
+    description: 'Ajoute un exercice à la bibliothèque du club.',
+    input: z.object({ clubId: ClubId, details: ClubExerciseInputSchema }),
     output: z.custom<ClubExercise>(),
     permissions: ['club:write'],
   }),
@@ -480,8 +483,9 @@ export const clubOperations = {
     permissions: ['club:write'],
   }),
   importClubExercises: command({
-    description: 'Import d’un fichier partagé : doublons (même titre et famille) ignorés.',
-    input: z.object({ exercises: z.array(ClubExerciseInputSchema).max(1000) }),
+    description:
+      'Import d’un fichier partagé dans la bibliothèque du club : doublons (même titre et famille, dans ce club) ignorés.',
+    input: z.object({ clubId: ClubId, exercises: z.array(ClubExerciseInputSchema).max(1000) }),
     output: z.object({ created: z.number(), skipped: z.number() }),
     permissions: ['club:write'],
   }),
@@ -503,6 +507,8 @@ export const clubOperations = {
       strip: z.number().int().min(1).max(99).optional(),
       maxScore: z.number().int().min(1).max(99).optional(),
       entryMode: EntryMode.optional(),
+      /** Arme du combat, parmi celles de la séance (défaut : arme principale, ADR-0086) */
+      weapon: WeaponEnum.optional(),
     }),
     output: z.custom<ClubBout>(),
     permissions: ['club:write'],

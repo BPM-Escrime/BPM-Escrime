@@ -13,6 +13,7 @@ import { normalizePlan } from './clubPlan';
 const PNG = 'data:image/png;base64,iVBORw0KGgo=';
 const ex = (title: string, extra: Partial<ClubExercise> = {}): ClubExercise => ({
   id: title,
+  clubId: 'c',
   title,
   category: 'warmup',
   minutes: 10,
@@ -87,6 +88,7 @@ describe('partage Mode Club (#1872)', () => {
       date: '2001-02-03', // jamais la date du jour (exportedAt)
       label: 'Parades',
       weapon: 'F',
+      weapons: ['F', 'E'],
       stripCount: 2,
       status: 'closed',
       openedAt: '',
@@ -115,6 +117,7 @@ describe('partage Mode Club (#1872)', () => {
     expect(parsePlanFile(text)).toEqual({
       label: 'Parades',
       weapon: 'F',
+      weapons: ['F', 'E'],
       objectives: 'Quarte',
       notes: 'Rappel',
       plan: [{ id: 'e1', title: 'Échauffement', minutes: 15, category: 'warmup', images: [PNG] }],

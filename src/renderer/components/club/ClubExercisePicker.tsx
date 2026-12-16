@@ -15,6 +15,8 @@ import { Button } from '../common/Button';
 import { Modal } from '../common/Modal';
 
 interface ClubExercisePickerProps {
+  /** Club dont la bibliothèque est proposée (ADR-0085) */
+  clubId: string;
   /** Famille affichée à l'ouverture (ex. échauffement) */
   initialCategory?: ClubExerciseCategory | 'all';
   /** Catégories d'âge du cours : exercices de ces catégories et communs à tous */
@@ -24,6 +26,7 @@ interface ClubExercisePickerProps {
 }
 
 export const ClubExercisePicker: React.FC<ClubExercisePickerProps> = ({
+  clubId,
   initialCategory = 'all',
   ageRange,
   onPick,
@@ -40,10 +43,10 @@ export const ClubExercisePicker: React.FC<ClubExercisePickerProps> = ({
 
   useEffect(() => {
     api
-      .listExercises()
+      .listExercises(clubId)
       .then(setAll)
       .catch(() => undefined);
-  }, [api]);
+  }, [api, clubId]);
 
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();

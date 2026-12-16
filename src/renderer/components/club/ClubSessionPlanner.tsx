@@ -38,7 +38,7 @@ import { ToggleChip } from '../common/ToggleChip';
 import { TimeInput } from '../common/TimeInput';
 import { Button } from '../common/Button';
 import { Modal } from '../common/Modal';
-import { ClubWeaponSelect } from './ClubWeaponSelect';
+import { ClubWeaponChips } from './ClubWeaponSelect';
 import { ClubImagesField } from './ClubImagesField';
 import { ClubExercisePicker } from './ClubExercisePicker';
 import { CategorySelect } from './ClubExerciseEditor';
@@ -47,6 +47,8 @@ import { MiniCalendar, type DayMark } from './MiniCalendar';
 import type { ClubWeaponCode } from '../../../shared/utils/clubWeapon';
 
 interface ClubSessionPlannerProps {
+  /** Club de la séance : bibliothèque d'exercices proposée et enrichie (ADR-0085) */
+  clubId: string;
   /** Séance à modifier ; absente = nouvelle séance préparée */
   session?: ClubSession | null;
   /** Nouvelle séance pré-remplie (plan importé d'un fichier partagé) */
@@ -72,6 +74,7 @@ const newItem = (): ClubPlanItem => ({
 });
 
 export const ClubSessionPlanner: React.FC<ClubSessionPlannerProps> = ({
+  clubId,
   session,
   prefill,
   defaultDate,
@@ -86,7 +89,16 @@ export const ClubSessionPlanner: React.FC<ClubSessionPlannerProps> = ({
   const [date, setDate] = useState(session?.date ?? defaultDate);
   const src = session ?? prefill ?? null;
   const [label, setLabel] = useState(src?.label ?? '');
-  const [weapon, setWeapon] = useState<ClubWeaponCode | undefined>(src?.weapon ?? defaultWeapon);
+  // Armes de la séance (ADR-0086) : liste, sinon arme seule d'une séance ancienne, sinon celle du club
+  const [weapons, setWeapons] = useState<ClubWeaponCode[]>(
+    src?.weapons?.length
+      ? src.weapons
+      : src?.weapon
+        ? [src.weapon]
+        : defaultWeapon
+          ? [defaultWeapon]
+          : []
+  );
   const [startTime, setStartTime] = useState(src?.startTime ?? '');
   const [objectives, setObjectives] = useState(src?.objectives ?? '');
   const [notes, setNotes] = useState(src?.notes ?? '');
@@ -139,7 +151,7 @@ export const ClubSessionPlanner: React.FC<ClubSessionPlannerProps> = ({
 
   const saveToLibrary = async (it: ClubPlanItem) => {
     try {
-      await api.createExercise({
+      await api.createExercise(clubId, {
         title: it.title,
         category: it.category ?? 'other',
         minutes: it.minutes,
@@ -191,7 +203,7 @@ export const ClubSessionPlanner: React.FC<ClubSessionPlannerProps> = ({
                 {
                   date,
                   label,
-                  weapon,
+                  weapons,
                   objectives,
                   notes,
                   ageFrom: range.ageFrom ?? null,
@@ -221,7 +233,7 @@ export const ClubSessionPlanner: React.FC<ClubSessionPlannerProps> = ({
         </div>
         <div className="club-open-fields">
           <div className="club-row">
-            <ClubWeaponSelect value={weapon} onChange={setWeapon} />
+            <ClubWeaponChips value={weapons} onChange={setWeapons} />
             <div className="form-label">
               <label>
                 {t('clubSession.start_time')}
@@ -493,6 +505,7 @@ export const ClubSessionPlanner: React.FC<ClubSessionPlannerProps> = ({
       </div>
       {picker && (
         <ClubExercisePicker
+          clubId={clubId}
           initialCategory={plan.some(it => it.title.trim()) ? 'all' : 'warmup'}
           ageRange={range}
           onPick={addFromLibrary}

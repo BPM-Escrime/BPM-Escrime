@@ -11,8 +11,6 @@ import type {
   ClubCoach,
   ClubCoachInput,
   ClubMember,
-  ClubExercise,
-  ClubExerciseInput,
   ClubMemberFeedback,
   ClubMemberInput,
   ClubSession,
@@ -35,7 +33,6 @@ import { salveCount } from '../../shared/domain/arena/salves';
 export { bodyZonesString, salveCount };
 import {
   birthYearOfDate,
-  normalizeAgeCategories,
   normalizeAgeCategory,
   MAX_SCHEDULE_DATES,
   MAX_SCHEDULE_DAYS,
@@ -43,41 +40,24 @@ import {
   recurrenceDates,
   weekdayDates,
 } from '../../shared/utils/clubAge';
-import {
-  cleanLongText,
-  normalizeCategory,
-  normalizeExerciseInput,
-  normalizeFeedback,
-  normalizeImages,
-  normalizePlan,
-} from '../../shared/utils/clubPlan';
+import { cleanLongText, normalizeFeedback, normalizePlan } from '../../shared/utils/clubPlan';
 import { safeJsonParse } from './dbUtils';
 import { planClubImport, type ClubImportResult } from '../../shared/utils/clubImport';
 import { isIsoDate, winnerFromScore } from '../../shared/utils/clubStats';
 import {
   isRemoteScorable,
+  normalizeExerciseWeapons,
+  normalizeSessionWeapons,
   parseClubWeapons,
+  primarySessionWeapon,
   serializeClubWeapons,
+  sessionCoversWeapon,
   type ClubWeaponCode,
 } from '../../shared/utils/clubWeapon';
-import { normalizeExerciseWeapons } from '../../shared/utils/clubWeapon';
 import { countLoanAlerts, localIsoDate } from '../../shared/utils/clubInventory';
 import { birthdaysSoonFromRows } from '../../shared/domain/club/birthdays';
 import { sanitizeText } from '../validation';
 import type { SqlExecutor } from './sqlExecutor';
-
-interface ExerciseRow {
-  id: string;
-  title: string;
-  category: string;
-  minutes: number | null;
-  details: string | null;
-  images: string | null;
-  age_categories: string | null;
-  weapons: string | null;
-  created_at: string;
-  updated_at: string;
-}
 
 interface ClubRow {
   id: string;
@@ -128,6 +108,7 @@ interface CoachRow {
 
 interface SessionRow {
   id: string;
+  weapons: string | null;
   objectives: string | null;
   plan: string | null;
   notes: string | null;
@@ -453,7 +434,7 @@ export class ClubRepo {
     return this.getClub(id);
   }
 
-  /** Suppression définitive : club, membres, séances, présences, combats */
+  /** Suppression définitive : club, membres, séances, présences, combats, exercices */
   public deleteClub(id: string): void {
     this.ensureOpen();
     this.sql.transaction(() => {
@@ -465,6 +446,7 @@ export class ClubRepo {
         'DELETE FROM club_session_coaches WHERE session_id IN (SELECT id FROM club_sessions WHERE club_id = ?)',
         [id]
       );
+      this.sql.run('DELETE FROM club_exercises WHERE club_id = ?', [id]);
       this.sql.run('DELETE FROM club_coaches WHERE club_id = ?', [id]);
       this.sql.run('DELETE FROM club_bouts WHERE club_id = ?', [id]);
       this.sql.run('DELETE FROM club_sessions WHERE club_id = ?', [id]);
@@ -770,116 +752,6 @@ export class ClubRepo {
     return out;
   }
 
-  // ─── Bibliothèque d'exercices (partagée entre clubs) ─────────────────────────
-
-  private rowToExercise(r: ExerciseRow): ClubExercise {
-    return {
-      id: r.id,
-      title: r.title,
-      category: normalizeCategory(r.category) ?? 'other',
-      minutes: r.minutes ?? 0,
-      details: opt(r.details),
-      images: normalizeImages(safeJsonParse(r.images, [], 'club_exercises.images')),
-      ageCategories: normalizeAgeCategories(
-        safeJsonParse(r.age_categories, [], 'club_exercises.age_categories')
-      ),
-      weapons: normalizeExerciseWeapons(safeJsonParse(r.weapons, [], 'club_exercises.weapons')),
-      createdAt: r.created_at,
-      updatedAt: r.updated_at,
-    };
-  }
-
-  public listExercises(): ClubExercise[] {
-    if (!this.sql.db) return [];
-    return this.sql
-      .queryAll<ExerciseRow>('SELECT * FROM club_exercises ORDER BY category, title COLLATE NOCASE')
-      .map(r => this.rowToExercise(r));
-  }
-
-  public getExercise(id: string): ClubExercise | null {
-    if (!this.sql.db) return null;
-    const r = this.sql.queryOne<ExerciseRow>('SELECT * FROM club_exercises WHERE id = ?', [id]);
-    return r ? this.rowToExercise(r) : null;
-  }
-
-  public createExercise(data: ClubExerciseInput): ClubExercise {
-    this.ensureOpen();
-    const e = normalizeExerciseInput(data);
-    if (!e) throw new Error("Titre de l'exercice requis");
-    const id = uuidv4();
-    const now = new Date().toISOString();
-    this.sql.run(
-      `INSERT INTO club_exercises (id, title, category, minutes, details, images, age_categories,
-         weapons, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        id,
-        e.title,
-        e.category,
-        e.minutes,
-        e.details ?? null,
-        JSON.stringify(e.images),
-        JSON.stringify(e.ageCategories),
-        JSON.stringify(e.weapons),
-        now,
-        now,
-      ]
-    );
-    return this.getExercise(id)!;
-  }
-
-  public updateExercise(id: string, data: Partial<ClubExerciseInput>): ClubExercise | null {
-    this.ensureOpen();
-    const cur = this.getExercise(id);
-    if (!cur) return null;
-    const e = normalizeExerciseInput({ ...cur, ...data });
-    if (!e) throw new Error("Titre de l'exercice requis");
-    this.sql.run(
-      `UPDATE club_exercises SET title = ?, category = ?, minutes = ?, details = ?, images = ?,
-         age_categories = ?, weapons = ?, updated_at = ?
-       WHERE id = ?`,
-      [
-        e.title,
-        e.category,
-        e.minutes,
-        e.details ?? null,
-        JSON.stringify(e.images),
-        JSON.stringify(e.ageCategories),
-        JSON.stringify(e.weapons),
-        new Date().toISOString(),
-        id,
-      ]
-    );
-    return this.getExercise(id);
-  }
-
-  public deleteExercise(id: string): void {
-    this.ensureOpen();
-    this.sql.run('DELETE FROM club_exercises WHERE id = ?', [id]);
-  }
-
-  /** Import partagé : même titre (casse ignorée) et même famille = doublon ignoré */
-  public importExercises(list: ClubExerciseInput[]): { created: number; skipped: number } {
-    this.ensureOpen();
-    const key = (title: string, cat: string) => `${cat}|${title.trim().toLowerCase()}`;
-    const seen = new Set(this.listExercises().map(e => key(e.title, e.category)));
-    let created = 0;
-    let skipped = 0;
-    this.sql.transaction(() => {
-      for (const raw of (Array.isArray(list) ? list : []).slice(0, 1000)) {
-        const e = normalizeExerciseInput(raw);
-        if (!e || seen.has(key(e.title, e.category))) {
-          skipped++;
-          continue;
-        }
-        this.createExercise(e);
-        seen.add(key(e.title, e.category));
-        created++;
-      }
-    });
-    return { created, skipped };
-  }
-
   /** Remarque pour un tireur présent à la séance ; texte vide = effacée */
   public setMemberFeedback(sessionId: string, memberId: string, text: string): void {
     this.ensureOpen();
@@ -920,6 +792,28 @@ export class ClubRepo {
       .map(r => r.member_id);
   }
 
+  private sessionWeapons(r: SessionRow): ClubWeaponCode[] {
+    const list = normalizeSessionWeapons(r.weapons ?? '');
+    const single = oneWeapon(r.weapon);
+    return list.length === 0 && single ? [single] : list;
+  }
+
+  /**
+   * Armes à écrire pour une entrée de séance : `weapons` l'emporte, sinon `weapon` seule ; arme
+   * principale dérivée (ADR-0086). undefined = rien à changer.
+   */
+  private weaponColumns(
+    input: Pick<ClubSessionInput, 'weapon' | 'weapons'>
+  ): { weapons: string; weapon: ClubWeaponCode | null } | undefined {
+    let list: ClubWeaponCode[];
+    if (input.weapons !== undefined) list = normalizeSessionWeapons(input.weapons);
+    else if (input.weapon !== undefined) {
+      const one = oneWeapon(input.weapon);
+      list = one ? [one] : [];
+    } else return undefined;
+    return { weapons: list.join(','), weapon: primarySessionWeapon(list) ?? null };
+  }
+
   private rowToSession(r: SessionRow): ClubSession {
     return {
       id: r.id,
@@ -927,6 +821,8 @@ export class ClubRepo {
       date: r.date,
       label: opt(r.label),
       weapon: opt(oneWeapon(r.weapon)),
+      // Séance antérieure à la migration 63 : la liste reprend l'arme seule (ADR-0086)
+      weapons: this.sessionWeapons(r),
       stripCount: r.strip_count ?? 1,
       status: (['planned', 'closed', 'archived'].includes(r.status)
         ? r.status
@@ -983,16 +879,22 @@ export class ClubRepo {
     if (!isIsoDate(data.date)) throw new Error(`Date de séance invalide : ${data.date}`);
     const id = uuidv4();
     const now = new Date().toISOString();
+    // Armes : celles données, sinon l'arme par défaut du club (ADR-0086)
+    const weaponCols = this.weaponColumns(data) ?? {
+      weapons: club.weapon ?? '',
+      weapon: club.weapon ?? null,
+    };
     this.sql.run(
-      `INSERT INTO club_sessions (id, club_id, date, label, weapon, strip_count, status,
+      `INSERT INTO club_sessions (id, club_id, date, label, weapon, weapons, strip_count, status,
          objectives, plan, notes, age_from, age_to, start_time, series_id, opened_at, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         id,
         clubId,
         data.date,
         str(data.label),
-        oneWeapon(data.weapon) ?? club.weapon ?? null,
+        weaponCols.weapon,
+        weaponCols.weapons || null,
         clampInt(data.stripCount ?? club.stripCount, 1, MAX_STRIPS, 1),
         data.planned ? 'planned' : 'open',
         cleanLongText(data.objectives) ?? null,
@@ -1151,9 +1053,10 @@ export class ClubRepo {
       sets.push('label = ?');
       values.push(str(updates.label));
     }
-    if (updates.weapon !== undefined) {
-      sets.push('weapon = ?');
-      values.push(oneWeapon(updates.weapon));
+    const weaponCols = this.weaponColumns(updates);
+    if (weaponCols) {
+      sets.push('weapon = ?', 'weapons = ?');
+      values.push(weaponCols.weapon, weaponCols.weapons || null);
     }
     if (updates.stripCount !== undefined) {
       sets.push('strip_count = ?');
@@ -1362,6 +1265,12 @@ export class ClubRepo {
     if (!session) throw new Error('Séance inconnue');
     if (session.status !== 'open') throw new Error('Séance fermée');
     if (data.memberAId === data.memberBId) throw new Error('Un membre ne peut pas se combattre');
+    // Arme du combat : une arme de la séance (ADR-0086), par défaut l'arme principale
+    const boutWeapon = data.weapon === undefined ? undefined : oneBoutWeapon(data.weapon);
+    if (data.weapon !== undefined && !boutWeapon) throw new Error('Arme invalide');
+    if (boutWeapon && !sessionCoversWeapon(session.weapons, boutWeapon)) {
+      throw new Error('Arme absente de la séance');
+    }
     const ma = this.getMember(data.memberAId);
     const mb = this.getMember(data.memberBId);
     if (!ma || !mb || ma.clubId !== session.clubId || mb.clubId !== session.clubId) {
@@ -1393,7 +1302,7 @@ export class ClubRepo {
         data.memberBId,
         clampInt(data.maxScore ?? 5, 1, MAX_SCORE, 5),
         entryMode(data.entryMode),
-        session.weapon ?? null,
+        boutWeapon ?? session.weapon ?? null,
         now,
         now,
       ]

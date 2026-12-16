@@ -45,7 +45,7 @@ beforeEach(() => {
 
 describe('ClubExercisesPanel (#1872)', () => {
   it('liste, filtre par famille, création', async () => {
-    render(<ClubExercisesPanel />);
+    render(<ClubExercisesPanel clubId="c" />);
     expect(await screen.findByText('Footing')).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Famille'), { target: { value: 'bouts' } });
     expect(screen.queryByText('Footing')).toBeNull();
@@ -54,13 +54,14 @@ describe('ClubExercisesPanel (#1872)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sauvegarder' }));
     await waitFor(() =>
       expect(api.createExercise).toHaveBeenCalledWith(
+        'c',
         expect.objectContaining({ title: 'Jeux de jambes', category: 'bouts' })
       )
     );
   });
 
   it('export des exercices affichés et import d’un fichier partagé', async () => {
-    render(<ClubExercisesPanel />);
+    render(<ClubExercisesPanel clubId="c" />);
     await screen.findByText('Footing');
     fireEvent.click(screen.getByRole('button', { name: 'Exporter' }));
     await waitFor(() => expect(file.writeContent).toHaveBeenCalled());
@@ -72,7 +73,7 @@ describe('ClubExercisesPanel (#1872)', () => {
     ]);
     fireEvent.click(screen.getByRole('button', { name: 'Importer' }));
     await waitFor(() =>
-      expect(api.importExercises).toHaveBeenCalledWith([
+      expect(api.importExercises).toHaveBeenCalledWith('c', [
         expect.objectContaining({ title: 'Corde à sauter' }),
       ])
     );

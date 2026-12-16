@@ -63,7 +63,7 @@ import {
   type ClubRemoteSettings,
 } from './clubRemoteSettings';
 import { ClubSessionFeedbackModal } from './ClubSessionFeedback';
-import { ClubWeaponSelect } from './ClubWeaponSelect';
+import { ClubWeaponChips, clubWeaponLabel, sessionWeaponsLabel } from './ClubWeaponSelect';
 import { MiniCalendar, type DayMark } from './MiniCalendar';
 import { openTextFile, saveTextFile } from './clubFiles';
 import {
@@ -79,7 +79,6 @@ import {
   isRemoteScorable,
   type ClubWeaponCode,
 } from '../../../shared/utils/clubWeapon';
-import { weaponLabel } from '../../../shared/utils/categoryLabel';
 import { formatMinutes, planDuration } from '../../../shared/utils/clubPlan';
 import { ClubSessionPlanner } from './ClubSessionPlanner';
 import { ClubScheduleModal } from './ClubScheduleModal';
@@ -291,9 +290,10 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
   const [openDate, setOpenDate] = useState(today);
   const [scheduleOpen, setScheduleOpen] = useState(false);
   // Arme de la séance à ouvrir : celle du club par défaut
-  const [weaponChoice, setWeaponChoice] = useState<ClubWeaponCode | undefined>(undefined);
-  const openWeapon = weaponChoice ?? settings.weapon;
-  const setOpenWeapon = (w: ClubWeaponCode) => setWeaponChoice(w);
+  const [weaponChoice, setWeaponChoice] = useState<ClubWeaponCode[] | undefined>(undefined);
+  const openWeapons = weaponChoice ?? (settings.weapon ? [settings.weapon] : []);
+  // Arme des combats lancés : choix parmi celles de la séance quand elle en a plusieurs (ADR-0086)
+  const [boutWeaponChoice, setBoutWeaponChoice] = useState<Weapon | ''>('');
 
   const current = activeSession(sessions, activeSessionId);
   const opened = openSessions(sessions);
@@ -482,7 +482,7 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
     const opts = {
       clubName: settings.name,
       logo: settings.logo,
-      weaponLabel: s.weapon ? weaponLabel(s.weapon, t) : undefined,
+      weaponLabel: sessionWeaponsLabel(s, t) || undefined,
     };
     try {
       if (mode === 'pdf') await exportClubPlanToPDF(s, opts);
@@ -539,6 +539,7 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
   );
   const plannerModal = planner && (
     <ClubSessionPlanner
+      clubId={clubId}
       session={planner.session}
       series={
         planner.session?.seriesId
@@ -615,7 +616,7 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
                 />
               </label>
               <div className="club-row">
-                <ClubWeaponSelect value={openWeapon} onChange={setOpenWeapon} />
+                <ClubWeaponChips value={openWeapons} onChange={setWeaponChoice} />
                 <AgeRangeSelect value={openRange} onChange={setOpenRange} />
               </div>
               <ClubCoachPicker coaches={coaches} value={openCoachIds} onChange={setOpenCoachIds} />
@@ -629,7 +630,7 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
                       const created = await api.createSession(clubId, {
                         date: openDate,
                         label,
-                        weapon: openWeapon,
+                        weapons: openWeapons,
                         stripCount: settings.stripCount,
                         ageFrom: openRange.ageFrom,
                         ageTo: openRange.ageTo,
@@ -978,6 +979,12 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
     await load();
   };
 
+  // Armes de compétition de la séance ; l'arme principale est celle d'un combat par défaut
+  const boutWeapons = current.weapons.filter(isRemoteScorable);
+  const boutWeapon: Weapon | undefined =
+    boutWeapons.length > 1
+      ? (boutWeapons.find(w => w === boutWeaponChoice) ?? boutWeapons[0])
+      : undefined;
   const present = new Set(current.attendeeIds);
   const candidates = members.filter(m => present.has(m.id));
   const live = bouts.filter(isLive);
@@ -1025,7 +1032,7 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
             {current.label ? ` · ${current.label}` : ''}
             {ageRangeText(current, t) ? ` · ${ageRangeText(current, t)}` : ''}
             {coachText(current) ? ` · ${coachText(current)}` : ''}
-            {current.weapon ? ` · ${weaponLabel(current.weapon, t)}` : ''}
+            {sessionWeaponsLabel(current, t) ? ` · ${sessionWeaponsLabel(current, t)}` : ''}
           </h2>
           <Button
             variant="primary"
@@ -1181,6 +1188,22 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
       </ClubFoldSection>
 
       <ClubFoldSection id="club-strips" tone="orange" title={t('clubSession.strips')}>
+        {boutWeapons.length > 1 && (
+          <label className="form-label club-bout-weapon">
+            {t('clubSession.bout_weapon')}
+            <select
+              className="form-input"
+              value={boutWeapon ?? ''}
+              onChange={e => setBoutWeaponChoice(e.target.value as Weapon | '')}
+            >
+              {boutWeapons.map(w => (
+                <option key={w} value={w}>
+                  {clubWeaponLabel(w, t)}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         {candidates.length < 2 && live.length === 0 && (
           <p className="club-muted">
             {members.length === 0 ? t('club.no_members_desc') : t('clubSession.need_two')}
@@ -1227,6 +1250,7 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
                           memberAId: a,
                           memberBId: b,
                           strip: n,
+                          ...(boutWeapon ? { weapon: boutWeapon } : {}),
                         });
                         await api.startBout(created.id);
                         await pushToTablet(created.id);

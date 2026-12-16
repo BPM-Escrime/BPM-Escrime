@@ -33,6 +33,7 @@ const session = {
   id: 's1',
   clubId: 'c1',
   date: '2026-11-16',
+  weapons: [],
   stripCount: 3,
   status: 'open' as const,
   openedAt: '',
