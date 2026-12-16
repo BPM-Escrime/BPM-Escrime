@@ -97,7 +97,9 @@ Réponses du mainteneur (2026-12-08, questions de #2578) :
   - `updateStationServerSettings` : en `--server`, le serveur du poste suit la ligne de commande,
     pas `station-server.json` ; le compte ne coupe pas le serveur qui le sert ;
   - ces refus forment une liste constante de l'adaptateur, testée ;
-  - les opérations du poste client (`contractClient.ts`) : un navigateur n'est pas un poste client.
+  - les opérations du poste client (`contractClient.ts`) : un navigateur n'est pas un poste client ;
+  - `getUpdateAutoOnStart` et `setUpdateAutoOnStart` : réglage de l'application installée sur le poste
+    serveur (ADR-0077). _(Amendé le 2026-12-16 par l'[ADR-0077](0077-mise-a-jour-au-demarrage-windows.md) : ajoute cette puce.)_
 - Hors `--server`, la règle de l'ADR-0029 ne change pas : aucune fonction du poste pour un compte
   du réseau, quel que soit son rôle, sauf la gestion des comptes (`station:manage_accounts`,
   ADR-0054) et le Mode Club (`club:read`, `club:write`, au compte qui les détient). _(Amendé le 2026-12-15 par l'[ADR-0054](0054-amendement-0029-rbac-granulaire.md), validé par le mainteneur le même jour, avant le code (choix « Club accordable, granulaire ») : remplace « sauf la gestion des comptes (`station:manage_accounts`, ADR-0054) » par « sauf la gestion des comptes (`station:manage_accounts`, ADR-0054) et le Mode Club (`club:read`, `club:write`, au compte qui les détient) ».)_ Un poste avec écran garde la main sur ses réglages.

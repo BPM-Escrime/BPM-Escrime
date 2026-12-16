@@ -1,10 +1,10 @@
 # ADR-0022 — Les fonctions du poste entrent dans le contrat, sans journal et hors réseau (sauf la gestion des comptes, le Mode Club et le mode serveur)
 
-_(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace le titre « Les fonctions du poste entrent dans le contrat, sans journal et hors réseau (sauf la gestion des comptes) ».)_ _(Amendé le 2026-12-15 par l'[ADR-0054](0054-amendement-0029-rbac-granulaire.md), validé par le mainteneur le même jour, avant le code (choix « Club accordable, granulaire ») : remplace « (sauf la gestion des comptes et le mode serveur) » par « (sauf la gestion des comptes, le Mode Club et le mode serveur) ».)_ _(Amendé le 2026-12-16 par l'[ADR-0077](0077-mise-a-jour-au-demarrage-windows.md) : Conséquences, « La mise à jour automatique […] restent propres à Electron » ne vaut plus pour le réglage de mise à jour au démarrage.)_
+_(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace le titre « Les fonctions du poste entrent dans le contrat, sans journal et hors réseau (sauf la gestion des comptes) ».)_ _(Amendé le 2026-12-15 par l'[ADR-0054](0054-amendement-0029-rbac-granulaire.md), validé par le mainteneur le même jour, avant le code (choix « Club accordable, granulaire ») : remplace « (sauf la gestion des comptes et le mode serveur) » par « (sauf la gestion des comptes, le Mode Club et le mode serveur) ».)_
 
 _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : remplace le titre « Les fonctions du poste entrent dans le contrat, sans journal et jamais sur le réseau ».)_
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-12-07 ; amendée le 2026-12-15 par l'[ADR-0054](0054-amendement-0029-rbac-granulaire.md) (Mode Club accordable, servi sur `/api` au compte qui détient `club:*` ; validé par le mainteneur le même jour, avant le code (choix « Club accordable, granulaire »)) ; déjà acceptée selon l'index `docs/adr/README.md`, le fichier disait « Proposée ») ; amendée le 2026-12-15 par l'[ADR-0059](0059-appels-dt-multi-poste.md) (l'appel du DT quitte `onRemoteActivity` pour `listDtCalls` / `onDtCalls`, donnée de l'épreuve ; ADR-0059 validée par le mainteneur le 2026-12-15, amendement écrit avec le lot de #2534) ; amendée le 2026-12-07 par l'[ADR-0054](0054-amendement-0029-rbac-granulaire.md) (la gestion des comptes, `station:manage_accounts`, est servie sur `/api` au compte qui la détient ; titre amendé ; validé par le mainteneur le 2026-12-07) ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (fonctions du poste servies au rôle `admin` d'un poste en `--server`, sauf les opérations de dossier ; titre amendé ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui le livre) ; amendée le 2026-12-13 (« Poules préparées » : `preparedPools` au tour 1 seulement, vide après un tour clos ; validé par le mainteneur)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-12-07 ; amendée le 2026-12-15 par l'[ADR-0054](0054-amendement-0029-rbac-granulaire.md) (Mode Club accordable, servi sur `/api` au compte qui détient `club:*` ; validé par le mainteneur le même jour, avant le code (choix « Club accordable, granulaire »)) ; déjà acceptée selon l'index `docs/adr/README.md`, le fichier disait « Proposée ») ; amendée le 2026-12-15 par l'[ADR-0059](0059-appels-dt-multi-poste.md) (l'appel du DT quitte `onRemoteActivity` pour `listDtCalls` / `onDtCalls`, donnée de l'épreuve ; ADR-0059 validée par le mainteneur le 2026-12-15, amendement écrit avec le lot de #2534) ; amendée le 2026-12-07 par l'[ADR-0054](0054-amendement-0029-rbac-granulaire.md) (la gestion des comptes, `station:manage_accounts`, est servie sur `/api` au compte qui la détient ; titre amendé ; validé par le mainteneur le 2026-12-07) ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (fonctions du poste servies au rôle `admin` d'un poste en `--server`, sauf les opérations de dossier ; titre amendé ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui le livre) ; amendée le 2026-12-13 (« Poules préparées » : `preparedPools` au tour 1 seulement, vide après un tour clos ; validé par le mainteneur) ; amendée le 2026-12-16 par l'[ADR-0077](0077-mise-a-jour-au-demarrage-windows.md) (Conséquences : le réglage de mise à jour automatique au démarrage entre dans le contrat ; validé par le mainteneur le 2026-12-16)
 - **Date** : 2026-11-22
 - **Tickets** : #1981 (lot 2, suite), épique #1978
 
@@ -109,11 +109,12 @@ Une PR par groupe, chacune avec la baisse des cliquets `electronApiCalls` et `ip
 - Le serveur headless (#1982) peut piloter un poste par le même contrat.
 - Les validations de `ipc/validation.ts` passent dans les schémas zod.
 - `docs/API_CONTRACT.md` liste les opérations du poste dans une section à part.
-- Coût : plusieurs PR moyennes. La mise à jour automatique et la boîte d'impression intégrée
-  restent propres à Electron (ADR-0021). _(Amendé le 2026-12-16 par l'[ADR-0077](0077-mise-a-jour-au-demarrage-windows.md),
-  validé par le mainteneur le même jour : seul le réglage « mise à jour automatique au démarrage »
-  entre dans le contrat (`getUpdateAutoOnStart`, `setUpdateAutoOnStart`) ; téléchargement,
-  installation et autres préférences restent propres à Electron.)_
+- Coût : plusieurs PR moyennes. La mise à jour automatique (téléchargement, installation et
+  préférences, sauf le réglage « mise à jour automatique au démarrage », qui entre dans le contrat :
+  `getUpdateAutoOnStart`, `setUpdateAutoOnStart`) et la boîte d'impression intégrée restent propres
+  à Electron (ADR-0021). _(Amendé le 2026-12-16 par l'[ADR-0077](0077-mise-a-jour-au-demarrage-windows.md),
+  validé par le mainteneur le même jour : remplace « La mise à jour automatique et la boîte
+  d'impression intégrée restent propres à Electron ».)_
 
 ## Alternatives écartées
 
