@@ -69,3 +69,54 @@ describe('mode contraste projecteur (#1540)', () => {
     expect(block).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
   });
 });
+
+describe('mode daltonien des pages distantes (#2472)', () => {
+  const store: Record<string, string> = {};
+  const storage = {
+    getItem: (k: string) => store[k] ?? null,
+    setItem: (k: string, v: string) => {
+      store[k] = v;
+    },
+  };
+  const on = () =>
+    document.documentElement.classList.contains('colorblind') &&
+    document.body.classList.contains('colorblind');
+
+  beforeEach(() => {
+    for (const k of Object.keys(store)) delete store[k];
+    document.documentElement.className = '';
+    document.body.className = '';
+  });
+
+  it('?cb=1 active (html et body) et mémorise ; sans paramètre, relu ; ?cb=0 retire', () => {
+    expect(common.applyColorVision(document, '?arena=1&cb=1', storage)).toBe(true);
+    expect(on()).toBe(true);
+    expect(store.bp_colorblind).toBe('1');
+    document.documentElement.className = '';
+    document.body.className = '';
+    expect(common.applyColorVision(document, '', storage)).toBe(true);
+    expect(on()).toBe(true);
+    expect(common.applyColorVision(document, '?cb=0', storage)).toBe(false);
+    expect(document.documentElement.classList.contains('colorblind')).toBe(false);
+    expect(document.body.classList.contains('colorblind')).toBe(false);
+  });
+
+  it('bouton de la tablette : état imposé et mémorisé, même avec ?cb=1 dans l’adresse', () => {
+    expect(common.applyColorVision(document, '?cb=1', storage, false)).toBe(false);
+    expect(store.bp_colorblind).toBe('0');
+    expect(common.applyColorVision(document, '', storage, true)).toBe(true);
+    expect(store.bp_colorblind).toBe('1');
+  });
+
+  it('stockage indisponible : le paramètre reste appliqué', () => {
+    const broken = {
+      getItem: () => {
+        throw new Error('x');
+      },
+      setItem: () => {
+        throw new Error('x');
+      },
+    };
+    expect(common.applyColorVision(document, '?cb=1', broken)).toBe(true);
+  });
+});

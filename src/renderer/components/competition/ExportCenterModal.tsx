@@ -10,6 +10,8 @@ import { useTranslation } from '../../hooks/useTranslation';
 import Modal from '../common/Modal';
 import { Fencer, Pool, PoolRanking } from '../../../shared/types';
 import { FinalResult } from '../../../shared/domain/tableau/tableauTypes';
+import type { FinalRankingEntry } from '../../../shared/domain/ranking/finalRanking';
+import type { ExportResultRow } from '../../hooks/useExport';
 import type { XmlExportTarget } from '../../hooks/useExport';
 import type { XmlProfile } from '../../../shared/utils/multiFormatExport';
 import FtpPublishForm from './FtpPublishForm';
@@ -21,6 +23,12 @@ interface ExportCenterModalProps {
   pools: Pool[];
   overallRanking: PoolRanking[];
   finalResults: FinalResult[];
+  /**
+   * Classement final complet (tableau, puis non-qualifiés, exclus au bas sans rang), comme
+   * l'écran des résultats et le moteur : CSV, JSON et HTML des résultats (docs/adr/0043 F4d,
+   * docs/adr/0083, #2823)
+   */
+  resultsRanking: FinalRankingEntry[];
   tableauMatchesCount: number;
   isLaserSabre: boolean;
   onClose: () => void;
@@ -29,8 +37,8 @@ interface ExportCenterModalProps {
   printPoolsPDF: () => void;
   exportRanking: (ranking: PoolRanking[], format: 'csv' | 'json', isLaserSabre: boolean) => void;
   exportRankingExcelCSV: (ranking: PoolRanking[]) => void;
-  exportResults: (results: FinalResult[], format: 'csv' | 'json') => void;
-  exportResultsHTML: (ranking: PoolRanking[], results: FinalResult[]) => void;
+  exportResults: (results: ExportResultRow[], format: 'csv' | 'json') => void;
+  exportResultsHTML: (ranking: PoolRanking[], results: ExportResultRow[]) => void;
   /** XML des résultats construit par le moteur (getResultsXml, publishResults ; docs/adr/0076) */
   exportResultsXML: (
     target?: XmlExportTarget,
@@ -56,6 +64,7 @@ const ExportCenterModal: React.FC<ExportCenterModalProps> = ({
   pools,
   overallRanking,
   finalResults,
+  resultsRanking,
   tableauMatchesCount,
   isLaserSabre,
   onClose,
@@ -141,9 +150,9 @@ const ExportCenterModal: React.FC<ExportCenterModalProps> = ({
 
       {finalResults.length > 0 && (
         <Section title={t('exportCenter.final_results')}>
-          <Button onClick={() => exportResults(finalResults, 'csv')}>CSV</Button>
-          <Button onClick={() => exportResults(finalResults, 'json')}>JSON</Button>
-          <Button onClick={() => exportResultsHTML(overallRanking, finalResults)}>HTML</Button>
+          <Button onClick={() => exportResults(resultsRanking, 'csv')}>CSV</Button>
+          <Button onClick={() => exportResults(resultsRanking, 'json')}>JSON</Button>
+          <Button onClick={() => exportResultsHTML(overallRanking, resultsRanking)}>HTML</Button>
           <Button onClick={() => exportResultsXML()}>XML FFE</Button>
           <Button onClick={() => exportResultsXML('file', 'fie')}>
             {t('results.export_xml_fie')}

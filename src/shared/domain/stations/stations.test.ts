@@ -101,8 +101,8 @@ describe('rôles et droits', () => {
     ];
     expect(rights).toEqual({
       admin: [...ALL_ACCESS_RIGHTS].sort(),
-      // dayDirector : ni club:*, ni station:admin, ni remote:admin (fonctions du poste)
-      dayDirector: day,
+      // dayDirector : club:* (amendement du 2026-12-15), ni station:admin ni remote:admin
+      dayDirector: [...day, 'club:read', 'club:write'].sort(),
       competitionDirector: day,
       assistant: ['cards:read', 'checkin:write', 'competition:read', 'score:write'],
       checkIn: ['cards:read', 'checkin:write', 'competition:read'],

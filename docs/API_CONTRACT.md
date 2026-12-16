@@ -32,7 +32,8 @@ recordScore: command({
 | `checkin:write`                                        | pointage : `checkIn`, `checkInByMemberCard`                                                                                                                                                                                                                         |
 | `structure:write`                                      | structure de l'épreuve : `generatePools`, `addPoolFencer`, `closePoolRound`, `skipPools`, `generateBarrage`, `generateTableau`, `clearTableau`, `closeTableauStage`, `adjustRanking`, `rebuildCompetitionState`, vagues, `generateTeamPools`, `generateTeamTableau` |
 | `competition:write`, `fencers:write`, `referees:write` | réglages de l'épreuve, inscriptions, arbitres                                                                                                                                                                                                                       |
-| `station:admin`, `remote:admin`, `club:*`              | fonctions du poste (`STATION_PERMISSIONS`) : jamais sur le réseau, pas de journal                                                                                                                                                                                   |
+| `station:admin`, `remote:admin`                        | fonctions du poste (`STATION_PERMISSIONS`) : jamais sur le réseau (sauf `admin` en `--server`), pas de journal |
+| `club:read`, `club:write`                              | Mode Club, hors journal : servi sur `/api` au compte qui les détient (`admin`, `dayDirector`, rôle personnalisé), portée `station` ; photos et sauvegardes `.bpclub` au poste local |
 
 Contrôle : `contractNaming.test.ts` (liste `checkin:write` et `structure:write`, `competitionId`
 obligatoire pour la saisie, le pointage et la structure).

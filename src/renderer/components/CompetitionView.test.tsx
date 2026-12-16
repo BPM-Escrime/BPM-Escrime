@@ -19,6 +19,14 @@ vi.mock('./ResultsView', () => ({
     return <div data-testid="results-view" />;
   },
 }));
+// Props des modales d'export (classement final complet du Centre d'export, #2823)
+const exportModalsProps = vi.hoisted(() => ({ last: null as Record<string, unknown> | null }));
+vi.mock('./competition/CompetitionExportModals', () => ({
+  default: (props: Record<string, unknown>) => {
+    exportModalsProps.last = props;
+    return null;
+  },
+}));
 import { ToastProvider } from './Toast';
 import { ConfirmProvider } from './ConfirmDialog';
 import { TranslationProvider } from '../contexts/TranslationContext';
@@ -561,6 +569,10 @@ describe('CompetitionView', () => {
         )
       ).toEqual(['f2', 'f3', 'f1', 'f4', 'f5', 'f6'])
     );
+    // Centre d'export (CSV, JSON, HTML des résultats) : même classement final (#2823)
+    expect(
+      (exportModalsProps.last?.resultsRanking as Array<{ fencer: Fencer }>).map(r => r.fencer.id)
+    ).toEqual(['f2', 'f3', 'f1', 'f4', 'f5', 'f6']);
   });
 
   it('cliquer une phase désactivée ne change pas de phase', async () => {

@@ -10,8 +10,6 @@ const applyScreenTheme = variables => window.BPArenaUtils.applyScreenTheme(docum
 
 class PublicDisplay {
   constructor() {
-    if (new URLSearchParams(window.location.search).get('cb') === '1')
-      document.body.classList.add('colorblind');
     this.socket = bpSocket();
     this.arenaId = this.getArenaId();
     this.arenaNumber = this.arenaNumberFromId();

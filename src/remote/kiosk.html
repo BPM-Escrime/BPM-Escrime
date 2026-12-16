@@ -1321,6 +1321,13 @@
         gap: 0.5rem;
         flex: 1;
       }
+      /* Mode daltonien (?cb=1, mémorisé, #2472) : vert → bleu, rouge → orange */
+      .colorblind .score-red { color: var(--tw-orange-400); }
+      .colorblind .score-green { color: var(--tw-blue-400); }
+      .colorblind .fencer-red { --fencer-color: var(--tw-orange-400); }
+      .colorblind .fencer-green { --fencer-color: var(--tw-blue-400); }
+      .colorblind .status-dot { background: var(--tw-orange-500); }
+      .colorblind .status-dot.ok { background: var(--tw-blue-400); }
     </style>
   </head>
   <body>

@@ -25,6 +25,7 @@ let createRole: Mock<(input: any) => Promise<unknown>>;
 let deleteRole: Mock<(input: any) => Promise<unknown>>;
 let updateRole: Mock<(input: any) => Promise<unknown>>;
 let createAccount: Mock<(input: any) => Promise<unknown>>;
+let updateAccount: Mock<(input: any) => Promise<unknown>>;
 
 beforeEach(() => {
   showToast.mockReset();
@@ -52,6 +53,7 @@ beforeEach(() => {
     }
     return { id: 'a1', ...input };
   });
+  updateAccount = vi.fn(async (input: any) => ({ id: input.accountId, ...input }));
   (window as any).electronAPI = {
     api: fakeApiBridge({
       listRoles: async () => ({
@@ -85,8 +87,24 @@ beforeEach(() => {
           },
         ],
       }),
-      listStationAccounts: async () => ({ accounts: [] }),
+      listCompetitions: async () => [
+        { id: 'c1', title: 'Sabre M15' },
+        { id: 'c2', title: 'Fleuret F13' },
+      ],
+      listStationAccounts: async () => ({
+        accounts: [
+          {
+            id: 'a7',
+            login: 'Zoe',
+            role: 'assistant',
+            competitionIds: ['c1'],
+            roleIds: ['assistant', 'r9'],
+            scopes: [{ type: 'competition', id: 'c1' }],
+          },
+        ],
+      }),
       createStationAccount: createAccount,
+      updateStationAccount: updateAccount,
     }),
   };
 });
@@ -215,7 +233,8 @@ describe('éditeur de rôle, portée, matrice (ADR-0054 lot 5)', () => {
     fireEvent.change(screen.getByLabelText('Type de portée'), {
       target: { value: 'competition' },
     });
-    fireEvent.change(screen.getByLabelText('Portée du compte'), { target: { value: 'c1, c2' } });
+    fireEvent.click(screen.getByLabelText('Sabre M15'));
+    fireEvent.click(screen.getByLabelText('Fleuret F13'));
     fireEvent.click(screen.getByText('Créer le compte'));
     await waitFor(() =>
       expect(createAccount).toHaveBeenLastCalledWith(
@@ -261,5 +280,71 @@ describe('journal de sécurité (ADR-0054 § 8)', () => {
     render(<StationAuditSettings />);
     expect(await screen.findByText('grantStationAccount')).toBeInTheDocument();
     expect(screen.getByText(/pools:draw · competition:c1 · portée refusée/)).toBeInTheDocument();
+  });
+});
+
+describe('modification du rôle d’un compte existant', () => {
+  it('rôle et portée remplacés par le contrat ; les autres rôles du compte sont gardés', async () => {
+    render(<StationAccountsSettings />);
+    await screen.findByText('Zoe');
+    fireEvent.click(screen.getByLabelText('Modifier le rôle et la portée'));
+    fireEvent.change(screen.getAllByLabelText('Rôle')[0], { target: { value: 'checkIn' } });
+    fireEvent.click(screen.getByText('Enregistrer le rôle'));
+    await waitFor(() =>
+      expect(updateAccount).toHaveBeenCalledWith({
+        accountId: 'a7',
+        roleIds: ['checkIn', 'r9'],
+        scopes: [{ type: 'competition', id: 'c1' }],
+      })
+    );
+    fireEvent.click(screen.getByLabelText('Modifier le rôle et la portée'));
+    fireEvent.change(screen.getAllByLabelText('Type de portée')[0], { target: { value: 'arena' } });
+    fireEvent.change(screen.getAllByLabelText('Portée du compte')[0], { target: { value: '3' } });
+    fireEvent.click(screen.getByText('Enregistrer le rôle'));
+    await waitFor(() =>
+      expect(updateAccount).toHaveBeenLastCalledWith({
+        accountId: 'a7',
+        roleIds: ['assistant', 'r9'],
+        scopes: [{ type: 'arena', id: '3' }],
+      })
+    );
+  });
+
+  it('refus du moteur à la modification : affiché, jamais décidé par l’écran', async () => {
+    updateAccount.mockRejectedValueOnce(
+      new ApiError('permission_denied', 'Le compte admin ne se modifie qu’en --server')
+    );
+    render(<StationAccountsSettings />);
+    await screen.findByText('Zoe');
+    fireEvent.click(screen.getByLabelText('Modifier le rôle et la portée'));
+    fireEvent.click(screen.getByText('Enregistrer le rôle'));
+    await waitFor(() =>
+      expect(showToast).toHaveBeenCalledWith(
+        expect.stringContaining('ne se modifie qu’en'),
+        'error'
+      )
+    );
+  });
+});
+
+describe('sélecteur d’épreuves du compte', () => {
+  it('liste déroulante à choix multiple : les épreuves cochées deviennent ses portées', async () => {
+    render(<StationAccountsSettings />);
+    await screen.findByText('Zoe');
+    fireEvent.change(screen.getByLabelText('Identifiant'), { target: { value: 'Max' } });
+    fireEvent.change(screen.getByLabelText('Mot de passe · 8 car. min.'), {
+      target: { value: 'mot-de-passe-3' },
+    });
+    // Un seul sélecteur de création (celui de la ligne de Zoe n'est pas ouvert) : par épreuve
+    const boxes = screen.getAllByLabelText('Fleuret F13');
+    fireEvent.click(boxes[boxes.length - 1]);
+    const sabre = screen.getAllByLabelText('Sabre M15');
+    fireEvent.click(sabre[sabre.length - 1]);
+    fireEvent.click(screen.getByText('Créer le compte'));
+    await waitFor(() =>
+      expect(createAccount).toHaveBeenCalledWith(
+        expect.objectContaining({ login: 'Max', competitionIds: ['c2', 'c1'] })
+      )
+    );
   });
 });

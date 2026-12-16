@@ -10,6 +10,14 @@ import { logger, LogCategory } from '@shared/services/logger';
 import { isWebhookUrlSafe } from '@shared/services/notificationService';
 import { loadUiScale, saveUiScale, type UiScale } from '../../services/uiScale';
 import { loadUiDensity, saveUiDensity, type UiDensity } from '../../services/uiDensity';
+import {
+  loadColorVision,
+  loadContrast,
+  saveColorVision,
+  saveContrast,
+  type ColorVision,
+  type Contrast,
+} from '../../services/displayVision';
 import { reloadTimeFormat } from '../../services/timeFormat';
 import { reloadDateFormat } from '../../services/dateFormat';
 import {
@@ -72,6 +80,8 @@ export function useSettingsHandlers(ctx: Ctx) {
     setUpdateChannel,
     setUiScale,
     setUiDensity,
+    setColorVision,
+    setContrast,
     setSimplifiedInputMode,
     setChainedInputMode,
     persistTtsConfig,
@@ -272,6 +282,17 @@ export function useSettingsHandlers(ctx: Ctx) {
     saveUiDensity(density);
   };
 
+  // Vision des couleurs et contraste : appliqués et enregistrés immédiatement (#2472)
+  const handleColorVisionChange = (value: ColorVision) => {
+    setColorVision(value);
+    saveColorVision(value);
+  };
+
+  const handleContrastChange = (value: Contrast) => {
+    setContrast(value);
+    saveContrast(value);
+  };
+
   // Saisie simplifiée et enchaînée s'excluent : activer l'une désactive l'autre
   const handleSimplifiedInputModeChange = (enabled: boolean) => {
     setSimplifiedInputMode(enabled);
@@ -328,6 +349,8 @@ export function useSettingsHandlers(ctx: Ctx) {
       setConfettiDisabled(isConfettiDisabled());
       handleUiScaleChange(loadUiScale());
       handleUiDensityChange(loadUiDensity());
+      handleColorVisionChange(loadColorVision());
+      handleContrastChange(loadContrast());
       reloadTimeFormat();
       reloadDateFormat();
       if (values['bellepoule-pdf-templates'] !== undefined)
@@ -379,6 +402,8 @@ export function useSettingsHandlers(ctx: Ctx) {
     handleUpdateChannelChange,
     handleUiScaleChange,
     handleUiDensityChange,
+    handleColorVisionChange,
+    handleContrastChange,
     handleSimplifiedInputModeChange,
     handleChainedInputModeChange,
     importInputRef,

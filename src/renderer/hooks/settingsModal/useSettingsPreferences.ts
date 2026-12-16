@@ -11,6 +11,12 @@ import { isConfettiDisabled } from '../../components/Confetti';
 import { loadUiScale, type UiScale } from '../../services/uiScale';
 import { loadUiDensity, type UiDensity } from '../../services/uiDensity';
 import {
+  loadColorVision,
+  loadContrast,
+  type ColorVision,
+  type Contrast,
+} from '../../services/displayVision';
+import {
   type LogoEntry,
   loadLogoLibrary,
   saveLogoLibraryLocal,
@@ -70,6 +76,8 @@ export function useSettingsPreferences(ctx: Ctx) {
 
   const [uiScale, setUiScale] = useState<UiScale>(() => loadUiScale());
   const [uiDensity, setUiDensity] = useState<UiDensity>(() => loadUiDensity());
+  const [colorVision, setColorVision] = useState<ColorVision>(() => loadColorVision());
+  const [contrast, setContrast] = useState<Contrast>(() => loadContrast());
   const [confettiDisabled, setConfettiDisabled] = useState<boolean>(() => isConfettiDisabled());
   // Vérification auto des mises à jour : préférence stockée côté main (lue avant le 1er check)
   const [updateAutoCheck, setUpdateAutoCheck] = useState<boolean>(true);
@@ -246,6 +254,10 @@ export function useSettingsPreferences(ctx: Ctx) {
     setUiScale,
     uiDensity,
     setUiDensity,
+    colorVision,
+    setColorVision,
+    contrast,
+    setContrast,
     confettiDisabled,
     setConfettiDisabled,
     updateAutoCheck,

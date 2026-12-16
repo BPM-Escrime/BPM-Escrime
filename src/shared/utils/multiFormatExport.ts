@@ -23,6 +23,7 @@ import {
   refereeElements,
   type XmlRefereeRole,
 } from './xmlReferees';
+import { escapeHtml } from './escapeHtml';
 import { isoDay } from './birthDate';
 import { finalRanking, type TableauResult } from '../domain/ranking/finalRanking';
 import { GREG_DEFAULT_LEVEL } from './gregPublication';
@@ -52,7 +53,9 @@ export interface ExportFinalResult {
 }
 
 /**
- * Export results as HTML web page
+ * Page HTML des résultats (Centre d'export) : classement final complet reçu tel quel (tableau,
+ * puis non-qualifiés, exclu au bas sans rang « - » ; docs/adr/0043 F4d), puis classement des
+ * poules. Textes échappés (`escapeHtml`).
  */
 export function exportResultsHTML(
   competition: Competition,
@@ -64,7 +67,7 @@ export function exportResultsHTML(
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${competition.title} - Résultats</title>
+  <title>${escapeHtml(competition.title)} - Résultats</title>
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -137,11 +140,11 @@ export function exportResultsHTML(
 </head>
 <body>
   <div class="header">
-    <h1>🏆 ${competition.title}</h1>
+    <h1>🏆 ${escapeHtml(competition.title)}</h1>
     <div class="meta">
       📅 ${formatDay(competition.date)} | 
-      📍 ${competition.location || 'Lieu non défini'} |
-      ⚔️ ${competition.weapon}
+      📍 ${escapeHtml(competition.location || 'Lieu non défini')} |
+      ⚔️ ${escapeHtml(competition.weapon)}
     </div>
   </div>
 
@@ -160,11 +163,11 @@ export function exportResultsHTML(
         ${finalResults
           .map(
             (result, index) => `
-          <tr class="rank-${result.rank}">
-            <td>${result.rank}</td>
-            <td><strong>${result.fencer.lastName} ${result.fencer.firstName}</strong></td>
-            <td>${result.fencer.club || '-'}</td>
-            <td>${result.fencer.nationality || '-'}</td>
+          <tr class="rank-${result.rank ?? 'none'}">
+            <td>${result.rank ?? '-'}</td>
+            <td><strong>${escapeHtml(result.fencer.lastName)} ${escapeHtml(result.fencer.firstName)}</strong></td>
+            <td>${escapeHtml(result.fencer.club || '-')}</td>
+            <td>${escapeHtml(result.fencer.nationality || '-')}</td>
           </tr>
         `
           )
@@ -194,8 +197,8 @@ export function exportResultsHTML(
             (r, i) => `
           <tr>
             <td>${i + 1}</td>
-            <td><strong>${r.fencer.lastName} ${r.fencer.firstName}</strong></td>
-            <td>${r.fencer.club || '-'}</td>
+            <td><strong>${escapeHtml(r.fencer.lastName)} ${escapeHtml(r.fencer.firstName)}</strong></td>
+            <td>${escapeHtml(r.fencer.club || '-')}</td>
             <td>${r.victories || 0}</td>
             <td>${r.defeats || 0}</td>
             <td>${r.touchesScored || 0}</td>

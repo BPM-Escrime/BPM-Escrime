@@ -702,6 +702,42 @@ describe('exportResultsHTML', () => {
     const html = exportResultsHTML(makeCompetition(), [makeRanking(f)], []);
     expect(html).toContain('Bernard');
   });
+
+  it('classement final complet : non-qualifié listé, exclu sans rang « - » (docs/adr/0043 F4d, #2823)', () => {
+    const a = makeFencer('a', 1, { lastName: 'Alpha' });
+    const b = makeFencer('b', 2, { lastName: 'Bravo' });
+    const x = makeFencer('x', 3, { lastName: 'Xray' });
+    const html = exportResultsHTML(
+      makeCompetition(),
+      [],
+      [
+        { rank: 1, fencer: a },
+        { rank: 2, fencer: b },
+        { rank: null as unknown as number, fencer: x },
+      ]
+    );
+    const final = html.slice(
+      html.indexOf('Classement Final'),
+      html.indexOf('Classement des Poules')
+    );
+    expect(final.indexOf('Alpha')).toBeLessThan(final.indexOf('Bravo'));
+    expect(final.indexOf('Bravo')).toBeLessThan(final.indexOf('Xray'));
+    expect(final).toMatch(/<td>-<\/td>\s*<td><strong>Xray/);
+    expect(final).not.toContain('null');
+  });
+
+  it('textes échappés : balise dans un nom ou un titre écrite comme du texte', () => {
+    const f = makeFencer('f1', 1, { lastName: '<img src=x onerror=alert(1)>', club: 'A&B' });
+    const html = exportResultsHTML(
+      makeCompetition({ title: '<script>x</script>' }),
+      [makeRanking(f)],
+      [{ rank: 1, fencer: f }]
+    );
+    expect(html).not.toContain('<img src=x');
+    expect(html).not.toContain('<script>x</script>');
+    expect(html).toContain('&lt;img src=x onerror=alert(1)&gt;');
+    expect(html).toContain('A&amp;B');
+  });
 });
 
 // ============================================================================

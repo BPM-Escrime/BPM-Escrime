@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 100 | 1060 |
+| `src/shared/utils/` | 100 | 1062 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 22 |
@@ -120,12 +120,12 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 34 | 329 |
-| `src/main/` | 245 | 2345 |
-| `src/renderer/services/` | 14 | 59 |
-| `src/renderer/hooks/` | 67 | 357 |
-| `src/renderer/components/` | 209 | 1390 |
+| `src/main/` | 245 | 2355 |
+| `src/renderer/services/` | 15 | 62 |
+| `src/renderer/hooks/` | 67 | 360 |
+| `src/renderer/components/` | 210 | 1395 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
-| `src/remote/` | 71 | 539 |
+| `src/remote/` | 71 | 542 |
 | `src/renderer/api/` | 10 | 47 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -133,17 +133,17 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/locales/` | 2 | 11 |
 | `src/renderer/plateEngineOnly.test.ts/` | 1 | 3 |
 | `src/renderer/resultsXmlEngineOnly.test.ts/` | 1 | 3 |
-| `src/renderer/styles/` | 5 | 21 |
+| `src/renderer/styles/` | 6 | 29 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 8 | 44 |
-| `src/shared/domain/` | 141 | 1921 |
+| `src/shared/domain/` | 141 | 1929 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **973** | **8430** |
+| **Total** | **976** | **8472** |
 
-Unitaires : 944 fichiers, 8360 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 947 fichiers, 8402 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1050,7 +1050,7 @@ Unitaires : 944 fichiers, 8360 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/multiFormatExport.test.ts</code> — 67 tests</summary>
+<summary><code>src/shared/utils/multiFormatExport.test.ts</code> — 69 tests</summary>
 
 - **exportRankingCSV**
   - includes header row
@@ -1110,6 +1110,8 @@ Unitaires : 944 fichiers, 8360 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - includes ranking table headers
   - renders fencer row in final results
   - renders pool ranking row
+  - classement final complet : non-qualifié listé, exclu sans rang « - » (docs/adr/0043 F4d, #2823)
+  - textes échappés : balise dans un nom ou un titre écrite comme du texte
 - **export pour la fédération (#1949)**
   - calcule la saison sportive septembre → août
   - saison et date de l’épreuve : jour enregistré, quel que soit le fuseau
@@ -3669,7 +3671,7 @@ Unitaires : 944 fichiers, 8360 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/api/wsAdapter.test.ts</code> — 18 tests</summary>
+<summary><code>src/main/engine/api/wsAdapter.test.ts</code> — 22 tests</summary>
 
 - refuse une poignée de main sans jeton valide
 - sert une requête de lecture de l’épreuve du serveur
@@ -3678,7 +3680,10 @@ Unitaires : 944 fichiers, 8360 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - retire licence et date de naissance, masque les noms selon le réglage RGPD
 - abonnement : événements de l’épreuve, désabonnement, libération à la déconnexion
 - wsRefusal : seuls les droits de lecture passent
-- lit toutes les épreuves de la journée, pas seulement celle du serveur
+- ne voit que les épreuves de ses portées (ADR-0029, amendée le 2026-12-15)
+- l'avancement des épreuves est filtré comme la liste
+- %s est refusé à un compte à portée limitée (lecture sans épreuve) _(each)_
+- sans épreuve désignée (portée station), voit toutes les épreuves de la journée
 - pointe dans ses épreuves, au journal au nom du compte (source station)
 - refuse hors portée, l’orchestration sans bail et les fonctions du poste
 - plafond des abonnements : 20 sans compte, celui d’une application avec compte (#2727)
@@ -3688,18 +3693,21 @@ Unitaires : 944 fichiers, 8360 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - refus d’un compte consigné au journal de sécurité, sans entrée ni nom (ADR-0054 § 8)
 - refus lease\_required consigné au journal de sécurité (ADR-0054 § 8)
 - avis de toutes les épreuves : épreuve créée sur le serveur reçue par le client (#2720)
+- avis d’une épreuve hors des portées du compte : jamais relayé
 - wsAccountRefusal : lecture sans épreuve servie, commande sans épreuve refusée (#2720)
 
 </details>
 
 <details>
-<summary><code>src/main/engine/api/wsLocalRefusal.test.ts</code> — 8 tests</summary>
+<summary><code>src/main/engine/api/wsLocalRefusal.test.ts</code> — 10 tests</summary>
 
 - **wsRefusal : opérations %s\*** _(each)_
   - le contrat compte des opérations de ce groupe
   - aucun droit du groupe n’est servi sur le réseau
   - %s est refusé (permission\_denied) _(each)_
   - %s est refusé à un compte, même admin (permission\_denied) _(each)_
+  - %s est servi à un compte qui détient club:\* _(each)_
+  - %s est refusé à un compte sans club:\* _(each)_
 - **comptes et rôles : servis à qui détient station:manage\_accounts (ADR-0054 § 7)**
   - le contrat compte ces opérations, jamais en outil MCP
   - %s : refusé sans le droit, servi avec lui _(each)_
@@ -3721,7 +3729,7 @@ Unitaires : 944 fichiers, 8360 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/api/wsServerMode.test.ts</code> — 13 tests</summary>
+<summary><code>src/main/engine/api/wsServerMode.test.ts</code> — 15 tests</summary>
 
 - **--server : fonctions du poste au rôle admin (ADR-0060)**
   - admin accède aux fonctions du poste (listStationAccounts, getStationSettings)
@@ -3739,6 +3747,9 @@ Unitaires : 944 fichiers, 8360 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - getStationSettings : agentFolders retiré, le reste conservé
   - updateStationSettings : agentFolders retiré aussi (réponse de la modification)
   - autres opérations et erreurs : sortie inchangée
+- **Mode Club en --server : fichiers de données au seul rôle admin (ADR-0054 § 1)**
+  - %s : refusé à dayDirector, servi à admin _(each)_
+  - getClub : servi à dayDirector, même en --server
 
 </details>
 
@@ -4807,7 +4818,7 @@ Unitaires : 944 fichiers, 8360 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/stationAccountsRoles.test.ts</code> — 26 tests</summary>
+<summary><code>src/main/engine/commands/stationAccountsRoles.test.ts</code> — 27 tests</summary>
 
 - **rôles personnalisés (ADR-0054 § 2)**
   - créer, lister, modifier, supprimer ; stockés avec les comptes
@@ -4840,6 +4851,8 @@ Unitaires : 944 fichiers, 8360 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - les rôles système ne se modifient ni ne se suppriment
   - refus de l’anti-escalade consignés au journal de sécurité, sans nom
   - refus consigné avec la permission et la portée demandées (ADR-0054 § 8)
+- **compte admin du mode --server sur un poste de bureau (ADR-0060)**
+  - le poste local le voit et peut le gérer ; un compte du réseau ne le voit pas
 
 </details>
 
@@ -7035,7 +7048,7 @@ Unitaires : 944 fichiers, 8360 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/stationAccounts.test.ts</code> — 33 tests</summary>
+<summary><code>src/main/stationAccounts.test.ts</code> — 34 tests</summary>
 
 - **comptes du multi-poste (docs/adr/0029)**
   - sans fichier : aucun compte, mode multi-poste inactif
@@ -7067,6 +7080,7 @@ Unitaires : 944 fichiers, 8360 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - un fichier v2 se relit : rôles, portées, attributions
   - version inconnue ou fichier illisible : aucun compte, jamais d’admin, jamais écrasé
   - le compte initial en v2 reste masqué hors --server
+  - le poste local peut afficher le compte admin masqué, sans le rendre utilisable
 - **lecture défensive du fichier v2 (docs/adr/0054 §§ 1, 4, 6)**
   - attribution sans date ou auteur, ou permission du poste : écartée
   - rôle personnalisé portant une permission du poste : écarté
@@ -7323,6 +7337,16 @@ Unitaires : 944 fichiers, 8360 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - valeur par défaut : locale du système
   - jour/mois et mois/jour imposent une langue au champ date
   - persiste et relit le réglage
+
+</details>
+
+<details>
+<summary><code>src/renderer/services/displayVision.test.ts</code> — 3 tests</summary>
+
+- **affichage adapté : vision des couleurs et contraste (#2472)**
+  - valeurs admises uniquement ; standard et système par défaut
+  - enregistrement : attributs appliqués et relus au démarrage
+  - export des paramètres : réglages transférés, valeur inconnue refusée
 
 </details>
 
@@ -7770,11 +7794,13 @@ Unitaires : 944 fichiers, 8360 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/useCompetitionMenu.test.tsx</code> — 2 tests</summary>
+<summary><code>src/renderer/hooks/useCompetitionMenu.test.tsx</code> — 3 tests</summary>
 
 - **menu natif : archives .bpf et photos (#2725)**
   - poste client : indication « poste serveur », aucun appel au contrat
   - poste seul : refus du contrat affiché, plus d’échec silencieux
+- **menu natif : exporter les résultats CSV / JSON (docs/adr/0043 F4d, #2823)**
+  - classement final complet de l’écran, pas les seuls résultats du tableau
 
 </details>
 
@@ -7999,7 +8025,7 @@ Unitaires : 944 fichiers, 8360 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/useExport.test.tsx</code> — 15 tests</summary>
+<summary><code>src/renderer/hooks/useExport.test.tsx</code> — 17 tests</summary>
 
 - **exportFencersList**
   - écrit un contenu FFF et notifie le succès
@@ -8020,6 +8046,9 @@ Unitaires : 944 fichiers, 8360 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - **feuilles de poule : piste calculée sur tout le tour (docs/adr/0064)**
   - une poule imprimée seule garde la piste qu’elle a parmi les autres
   - début annoncé de chaque poule transmis aux feuilles imprimées
+- **exportResults : classement final complet du Centre d’export (docs/adr/0043 F4d, #2823)**
+  - CSV : non-qualifiés listés, exclu au bas avec « - »
+  - JSON : mêmes lignes, statut du tireur inchangé, exclu sans rang (null)
 
 </details>
 
@@ -9149,7 +9178,7 @@ Unitaires : 944 fichiers, 8360 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/StationRolesSettings.test.tsx</code> — 10 tests</summary>
+<summary><code>src/renderer/components/StationRolesSettings.test.tsx</code> — 13 tests</summary>
 
 - **rôles personnalisés (ADR-0054 § 2)**
   - cases des seules permissions accordables ; rôle créé puis supprimé par le contrat
@@ -9164,6 +9193,11 @@ Unitaires : 944 fichiers, 8360 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - nom de rôle déjà pris : refus du catalogue traduit
 - **journal de sécurité (ADR-0054 § 8)**
   - refus et changements affichés, identifiants seulement
+- **modification du rôle d’un compte existant**
+  - rôle et portée remplacés par le contrat ; les autres rôles du compte sont gardés
+  - refus du moteur à la modification : affiché, jamais décidé par l’écran
+- **sélecteur d’épreuves du compte**
+  - liste déroulante à choix multiple : les épreuves cochées deviennent ses portées
 
 </details>
 
@@ -9351,6 +9385,14 @@ Unitaires : 944 fichiers, 8360 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - définit la salle par défaut
   - supprime après confirmation seulement
   - affiche une erreur en toast si l’enregistrement échoue
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/VisionSettingsSection.test.tsx</code> — 1 test</summary>
+
+- **VisionSettingsSection (#2472)**
+  - choix daltonien et contraste élevé remontés ; aide décrite
 
 </details>
 
@@ -10011,7 +10053,7 @@ Unitaires : 944 fichiers, 8360 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/competition/ExportCenterModal.test.tsx</code> — 6 tests</summary>
+<summary><code>src/renderer/components/competition/ExportCenterModal.test.tsx</code> — 7 tests</summary>
 
 - **centre d’export : poules (docs/adr/0064)**
   - un seul bouton « Imprimer » ouvre la boîte des feuilles ; aucune entrée PDF
@@ -10022,6 +10064,8 @@ Unitaires : 944 fichiers, 8360 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - **centre d’export : .bpm de l’épreuve sur un poste client (#2725)**
   - poste seul : .bpm enregistré
   - poste client : .bpm inactif, réservé au poste serveur
+- **centre d’export : résultats finaux sur le classement final complet (docs/adr/0043 F4d, #2823)**
+  - CSV, JSON et HTML reçoivent le classement final complet, pas les seuls résultats du tableau
 
 </details>
 
@@ -11669,7 +11713,7 @@ Unitaires : 944 fichiers, 8360 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/remote/displayScale.test.ts</code> — 6 tests</summary>
+<summary><code>src/remote/displayScale.test.ts</code> — 9 tests</summary>
 
 - **échelle typographique fluide (#1540)**
   - tokens.css définit les tailles en clamp()
@@ -11679,6 +11723,10 @@ Unitaires : 944 fichiers, 8360 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - ?contrast=1 active la classe et mémorise
   - stockage indisponible : le paramètre reste appliqué
   - tokens.css : .theme-contrast sans couleur en dur
+- **mode daltonien des pages distantes (#2472)**
+  - ?cb=1 active (html et body) et mémorise ; sans paramètre, relu ; ?cb=0 retire
+  - bouton de la tablette : état imposé et mémorisé, même avec ?cb=1 dans l’adresse
+  - stockage indisponible : le paramètre reste appliqué
 
 </details>
 
@@ -12930,7 +12978,21 @@ Unitaires : 944 fichiers, 8360 tests. E2E : 29 fichiers, 70 tests (comptage stat
 ### `src/renderer/styles/`
 
 <details>
-<summary><code>src/renderer/styles/contrast.test.ts</code> — 6 tests</summary>
+<summary><code>src/renderer/styles/colorVision.test.ts</code> — 6 tests</summary>
+
+- **mode daltonien du poste (#2472)**
+  - réussite / erreur, avertissement, côtés des tireurs : distincts dans les trois déficiences
+  - texte blanc lisible sur les fonds réussite et erreur (AA, 4,5:1)
+  - feuilles importées par les deux points d’entrée
+- **mode daltonien des pages distantes (#2472)**
+  - rouge / vert des côtés : confondus sans le mode (deutéranopie)
+  - bleu / orange du mode : distincts dans les trois déficiences
+  - chaque page à côtés rouge / vert déclare son mode daltonien
+
+</details>
+
+<details>
+<summary><code>src/renderer/styles/contrast.test.ts</code> — 8 tests</summary>
 
 - **contraste AA des teintes sémantiques (#1531)**
   - thème clair
@@ -12940,6 +13002,9 @@ Unitaires : 944 fichiers, 8360 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - écran, thème sombre
   - pages distantes, clair et sombre
   - bandeau du champion : texte lisible sur les deux teintes du dégradé
+- **contraste AA des teintes du mode daltonien (#2472)**
+  - thème clair
+  - thème sombre
 
 </details>
 
@@ -15492,7 +15557,7 @@ Unitaires : 944 fichiers, 8360 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/stations/accountsV2.test.ts</code> — 23 tests</summary>
+<summary><code>src/shared/domain/stations/accountsV2.test.ts</code> — 31 tests</summary>
 
 - **parité avec les comptes de la version 1 (ADR-0054 § 6 : aucun droit gagné ni perdu)**
   - ${role}, ${label}
@@ -15511,7 +15576,7 @@ Unitaires : 944 fichiers, 8360 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - un retrait explicite est rendu comme retrait
 - **anti-escalade (ADR-0054 § 2)**
   - on ne définit qu’un rôle dont on détient toutes les permissions
-  - les fonctions du poste ne sont jamais accordables, station:manage\_accounts l’est
+  - les fonctions du poste ne sont jamais accordables, station:manage\_accounts et club:\* le sont
   - une portée plus large que la sienne est refusée
   - un retrait explicite chez le gestionnaire interdit de l’accorder
   - une lecture retirée au gestionnaire ne s’attribue ni ne se gère (ADR-0054 § 2)
@@ -15524,6 +15589,16 @@ Unitaires : 944 fichiers, 8360 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - le rôle principal est le plus large, et public sans rôle système
 - **permissions jamais accordables (ADR-0054 § 1)**
   - ignorées même si le fichier les porte
+- **Mode Club accordable (ADR-0054 § 1, amendée le 2026-12-15)**
+  - un rôle personnalisé ou l’attribution directe porte club:\*, à la portée station
+  - club:\* n’est accordé qu’à la portée station, jamais sur une épreuve
+  - l’attribution directe accorde club:write à la portée station
+  - seuls admin et dayDirector portent club:\* parmi les rôles système
+- **épreuves visibles (ADR-0029, amendée le 2026-12-15)**
+  - portées d’épreuve : seulement celles-là ; station ou aucune portée : toutes
+  - competitionDirector et checkIn à portées d’épreuve : seulement celles-là
+  - une écriture accordée sur la portée station donne toutes les épreuves
+  - lecture seule (public) et arbitre d’une arène : toutes les épreuves
 
 </details>
 

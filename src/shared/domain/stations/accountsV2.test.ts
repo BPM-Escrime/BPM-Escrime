@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   canAssign,
+  canSeeCompetition,
+  visibleCompetitions,
   canDefineRole,
   canGrantStrict,
   canManageAccount,
@@ -199,10 +201,12 @@ describe('anti-escalade (ADR-0054 § 2)', () => {
     expect(canDefineRole(compDt, ['competition:create'])).toBe(false);
   });
 
-  it('les fonctions du poste ne sont jamais accordables, station:manage_accounts l’est', () => {
-    for (const p of ['station:admin', 'remote:admin', 'club:read', 'club:write']) {
+  it('les fonctions du poste ne sont jamais accordables, station:manage_accounts et club:* le sont', () => {
+    for (const p of ['station:admin', 'remote:admin']) {
       expect(isGrantablePermission(p)).toBe(false);
     }
+    // Mode Club accordable (ADR-0054 § 1, amendée le 2026-12-15)
+    for (const p of ['club:read', 'club:write']) expect(isGrantablePermission(p)).toBe(true);
     expect(isGrantablePermission('station:manage_accounts')).toBe(true);
     expect(isGrantablePermission('nimporte:quoi')).toBe(false);
     expect(cleanPermissions(['checkin:write', 'checkin:write'])).toEqual(['checkin:write']);
@@ -324,7 +328,7 @@ describe('permissions jamais accordables (ADR-0054 § 1)', () => {
     const e = effectiveAccountV2(
       account({
         roleIds: ['public'],
-        customPermissions: ['station:admin', 'club:write'] as never,
+        customPermissions: ['station:admin'] as never,
         directGrants: [
           {
             id: 'g',
@@ -338,6 +342,113 @@ describe('permissions jamais accordables (ADR-0054 § 1)', () => {
       })
     );
     const ids = e.grants.map(g => g.permission);
-    for (const p of ['station:admin', 'club:write', 'remote:admin']) expect(ids).not.toContain(p);
+    for (const p of ['station:admin', 'remote:admin']) expect(ids).not.toContain(p);
+  });
+});
+
+describe('Mode Club accordable (ADR-0054 § 1, amendée le 2026-12-15)', () => {
+  it('un rôle personnalisé ou l’attribution directe porte club:*, à la portée station', () => {
+    const e = effectiveAccountV2(
+      account({ roleIds: ['public'], customPermissions: ['club:read', 'club:write'] })
+    );
+    const club = e.grants.filter(g => g.permission.startsWith('club:'));
+    expect(club.map(g => g.permission).sort()).toEqual(['club:read', 'club:write']);
+    expect(club.every(g => g.scope.type === 'station')).toBe(true);
+  });
+
+  it('club:* n’est accordé qu’à la portée station, jamais sur une épreuve', () => {
+    const e = effectiveAccountV2(
+      account({
+        roleIds: ['public'],
+        customPermissions: ['club:read', 'club:write'],
+        scopes: [{ type: 'competition', id: 'c1' }],
+      })
+    );
+    expect(
+      e.grants.filter(g => g.permission.startsWith('club:') && g.scope.type !== 'station')
+    ).toEqual([]);
+  });
+
+  it('l’attribution directe accorde club:write à la portée station', () => {
+    const e = effectiveAccountV2(
+      account({
+        roleIds: ['public'],
+        directGrants: [
+          {
+            id: 'g2',
+            kind: 'grant',
+            permission: 'club:write',
+            scope: { type: 'station' },
+            at: '2026-12-15T10:00:00.000Z',
+            by: 'a0',
+          },
+        ],
+      })
+    );
+    expect(e.grants).toContainEqual({ permission: 'club:write', scope: { type: 'station' } });
+  });
+
+  it('seuls admin et dayDirector portent club:* parmi les rôles système', () => {
+    const holders = (['admin', 'dayDirector', 'competitionDirector', 'assistant'] as const).filter(
+      role =>
+        effectiveAccountV2(account({ roleIds: [role] })).grants.some(
+          g => g.permission === 'club:write'
+        )
+    );
+    expect(holders).toEqual(['admin', 'dayDirector']);
+  });
+});
+
+describe('épreuves visibles (ADR-0029, amendée le 2026-12-15)', () => {
+  it('portées d’épreuve : seulement celles-là ; station ou aucune portée : toutes', () => {
+    const scoped = account({
+      roleIds: ['assistant'],
+      scopes: [
+        { type: 'competition', id: 'c1' },
+        { type: 'competition', id: 'c2' },
+      ],
+    });
+    const vis = visibleCompetitions(scoped);
+    expect(vis).toEqual(new Set(['c1', 'c2']));
+    expect(canSeeCompetition(vis, 'c1')).toBe(true);
+    expect(canSeeCompetition(vis, 'c3')).toBe(false);
+    expect(visibleCompetitions(account({ roleIds: ['assistant'], scopes: [] }))).toBe('all');
+    expect(visibleCompetitions(account({ roleIds: ['admin'] }))).toBe('all');
+  });
+
+  it('competitionDirector et checkIn à portées d’épreuve : seulement celles-là', () => {
+    for (const r of ['competitionDirector', 'checkIn'] as const) {
+      const vis = visibleCompetitions(
+        account({ roleIds: [r], scopes: [{ type: 'competition', id: 'c1' }] })
+      );
+      expect(vis).toEqual(new Set(['c1']));
+    }
+  });
+
+  it('une écriture accordée sur la portée station donne toutes les épreuves', () => {
+    const vis = visibleCompetitions(
+      account({
+        roleIds: ['assistant'],
+        scopes: [{ type: 'competition', id: 'c1' }],
+        directGrants: [
+          {
+            id: 'g3',
+            kind: 'grant',
+            permission: 'club:write',
+            scope: { type: 'station' },
+            at: '2026-12-15T10:00:00.000Z',
+            by: 'a0',
+          },
+        ],
+      })
+    );
+    expect(vis).toBe('all');
+  });
+
+  it('lecture seule (public) et arbitre d’une arène : toutes les épreuves', () => {
+    expect(visibleCompetitions(account({ roleIds: ['public'] }))).toBe('all');
+    expect(
+      visibleCompetitions(account({ roleIds: ['referee'], scopes: [{ type: 'arena', id: '2' }] }))
+    ).toBe('all');
   });
 });

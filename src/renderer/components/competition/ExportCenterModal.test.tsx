@@ -7,7 +7,8 @@ import '@testing-library/jest-dom';
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import type { Pool } from '../../../shared/types';
+import type { Fencer, Pool, PoolRanking } from '../../../shared/types';
+import type { FinalRankingEntry } from '../../../shared/domain/ranking/finalRanking';
 import type { FinalResult } from '../../../shared/domain/tableau/tableauTypes';
 import { BpmClientProvider } from '../../api/BpmClientContext';
 import type { BpmClient } from '../../../shared/api/client';
@@ -27,6 +28,7 @@ describe('centre d’export : poules (docs/adr/0064)', () => {
         pools={[{ id: 'p1', number: 1 } as Pool]}
         overallRanking={[]}
         finalResults={[]}
+        resultsRanking={[]}
         tableauMatchesCount={0}
         isLaserSabre={false}
         onClose={vi.fn()}
@@ -67,6 +69,7 @@ const renderResults = (status: 'disconnected' | 'connected', onExportCompetition
         pools={[]}
         overallRanking={[]}
         finalResults={[{ rank: 1 } as unknown as FinalResult]}
+        resultsRanking={[]}
         tableauMatchesCount={0}
         isLaserSabre={false}
         onClose={vi.fn()}
@@ -137,5 +140,49 @@ describe('centre d’export : .bpm de l’épreuve sur un poste client (#2725)',
     fireEvent.click(bpmButton());
     expect(save).not.toHaveBeenCalled();
     expect(screen.getAllByText('client.server_only').length).toBeGreaterThan(0);
+  });
+});
+
+describe('centre d’export : résultats finaux sur le classement final complet (docs/adr/0043 F4d, #2823)', () => {
+  it('CSV, JSON et HTML reçoivent le classement final complet, pas les seuls résultats du tableau', () => {
+    const f = (id: string) => ({ id, lastName: id }) as Fencer;
+    const tableau = [{ rank: 1, fencer: f('a') } as unknown as FinalResult];
+    const full: FinalRankingEntry[] = [
+      { rank: 1, fencer: f('a') },
+      { rank: 2, fencer: f('b'), eliminatedAt: 'Poules' },
+    ];
+    const pools = [{ fencer: f('a'), rank: 1 }] as unknown as PoolRanking[];
+    const exportResults = vi.fn();
+    const exportResultsHTML = vi.fn();
+    render(
+      <ExportCenterModal
+        fencers={[]}
+        pools={[]}
+        overallRanking={pools}
+        finalResults={tableau}
+        resultsRanking={full}
+        tableauMatchesCount={0}
+        isLaserSabre={false}
+        onClose={vi.fn()}
+        exportFencersList={vi.fn()}
+        printPoolsPDF={vi.fn()}
+        exportRanking={vi.fn()}
+        exportRankingExcelCSV={vi.fn()}
+        exportResults={exportResults}
+        exportResultsHTML={exportResultsHTML}
+        exportResultsXML={vi.fn()}
+        exportDetailedStats={vi.fn()}
+        onGoToTableau={vi.fn()}
+        onGoToResults={vi.fn()}
+      />
+    );
+    const section = screen.getByText('exportCenter.final_results').parentElement as HTMLElement;
+    fireEvent.click(within(section).getByText('CSV'));
+    fireEvent.click(within(section).getByText('JSON'));
+    fireEvent.click(within(section).getByText('HTML'));
+    expect(exportResults).toHaveBeenNthCalledWith(1, full, 'csv');
+    expect(exportResults).toHaveBeenNthCalledWith(2, full, 'json');
+    // Classement des poules : celui du tour, inchangé (docs/adr/0083)
+    expect(exportResultsHTML).toHaveBeenCalledWith(pools, full);
   });
 });

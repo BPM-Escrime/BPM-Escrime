@@ -12,9 +12,13 @@ import type { Namespace, Socket } from 'socket.io';
 import { contract, type Permission } from '../../../shared/api/contract';
 import { isStationOperation, operationPermissions } from '../../../shared/api/contractDef';
 import { clientOperations } from '../../../shared/api/contractClient';
+import { clubOperations } from '../../../shared/api/contractClub';
 import {
   effectiveAccountV2,
   isStationAdmin,
+  canSeeCompetition,
+  visibleCompetitions,
+  type CompetitionVisibility,
   type StationAccountV2,
 } from '../../../shared/domain/stations/accountsV2';
 import { decideGrantAccess } from '../../../shared/domain/stations/roles';
@@ -49,6 +53,35 @@ export const STATION_NETWORK_REFUSED: ReadonlySet<string> = new Set<string>([
   'listAgentFolders',
   'updateStationServerSettings',
   ...Object.keys(clientOperations),
+]);
+
+/** Fichiers de données du Mode Club : fonctions du poste (ADR-0021), jamais au compte du réseau */
+export const CLUB_FILE_OPERATIONS: ReadonlySet<string> = new Set([
+  'importClubPhotos',
+  'getClubBackupFile',
+  'importClubBackup',
+  // Dossiers du poste (synchronisation, sauvegardes) : chemins et sélecteur, ADR-0060
+  'getClubSyncStatus',
+  'enableClubSync',
+  'disableClubSync',
+  'syncClubNow',
+  'resolveClubSyncConflict',
+  'listClubBackups',
+  'createClubBackup',
+  'restoreClubBackup',
+]);
+
+/** Lectures par identifiant d'entité (match, poule, tireur) dont l'entrée ne porte pas l'épreuve */
+const ENTITY_READS: ReadonlySet<string> = new Set([
+  'getMatchTimeline',
+  'getPoolSignatures',
+  'getFencerStats',
+  'getFencerHistory',
+  'getMatchCards',
+  'getCardsByMatchIds',
+  'getTableauSignatures',
+  // Classement de la saison : épreuves versées, sans épreuve dans l'entrée
+  'getSeasonRanking',
 ]);
 
 /** Lecture des dossiers de l'agent : getResolvedSetting sur `agentFolders` (ADR-0060) */
@@ -131,7 +164,7 @@ export function wsRefusal(
 
 /**
  * Socket d'un compte du multi-poste (docs/adr/0029). Refus avant toute validation de l'entrée :
- * fonction du poste (jamais sur le réseau), puis droits du rôle et portée du compte
+ * fonction du poste (jamais sur le réseau, hors `club:*` et `--server`), puis droits du rôle et portée du compte
  * (decideAccess). Aucun bail ne se prend encore : l'orchestration est refusée (lease_required).
  */
 export function wsAccountRefusal(
@@ -145,7 +178,13 @@ export function wsAccountRefusal(
   const def = contract[name];
   // Fonctions du poste : au seul rôle admin d'un poste en --server (ADR-0060), sauf les refus
   // constants (chemins, poste client, réglage du serveur du poste)
-  const stationOnly = isStationOperation(def);
+  // Mode Club : permissions de la journée, servies au compte qui les détient (ADR-0054 § 1)
+  // (hors fichiers de données : photos, `.bpclub`, restent des fonctions du poste, ADR-0021)
+  const clubOnly =
+    name in clubOperations &&
+    !CLUB_FILE_OPERATIONS.has(name) &&
+    operationPermissions(def).every(p => p.startsWith('club:'));
+  const stationOnly = isStationOperation(def) && !clubOnly;
   const allowedHere = serverMode && isStationAdmin(account);
   if (
     STATION_NETWORK_REFUSED.has(name) ||
@@ -160,11 +199,20 @@ export function wsAccountRefusal(
     shape && 'competitionId' in shape && input && typeof input === 'object'
       ? (input as { competitionId?: unknown }).competitionId
       : undefined;
-  // Lecture sans épreuve (liste, avis de toutes les épreuves, #2720) : portée station, toutes
-  // les épreuves se lisent (ADR-0029) ; une commande désigne toujours son épreuve
+  // Lecture sans épreuve (liste, avis de toutes les épreuves, #2720) : portée station ou sans portée
+  // d'épreuve : toutes les épreuves se lisent ; sinon filtré par `onlyVisible` (ADR-0029) ; une commande désigne toujours son épreuve
   const readAll = raw === undefined && def.kind !== 'command' && isWsReadOperation(def);
   if (shape && 'competitionId' in shape && typeof raw !== 'string' && !readAll) {
     return new ApiError('permission_denied', 'Épreuve non désignée');
+  }
+  // Épreuve hors des portées du compte : ni lue ni écrite (ADR-0029, amendée le 2026-12-15)
+  if (typeof raw === 'string' && !canSeeCompetition(visibleCompetitions(account), raw)) {
+    return new ApiError('scope_denied', `« ${name} » refusé pour ce compte`);
+  }
+  // Lectures par identifiant d'entité, sans épreuve dans l'entrée : l'épreuve n'est pas connue ici,
+  // refusées à un compte dont la lecture est limitée à ses portées (ADR-0029, amendée le 2026-12-15)
+  if (ENTITY_READS.has(name) && visibleCompetitions(account) !== 'all') {
+    return new ApiError('scope_denied', `« ${name} » refusé pour ce compte`);
   }
   const target = typeof raw === 'string' ? { competitionId: raw } : undefined;
   const leased = operationPermissions(def).some(isLeasedPermission);
@@ -196,6 +244,39 @@ const fail = (e: unknown): ApiEnvelope<never> => ({ ok: false, error: toApiError
 type Ack = (envelope: ApiEnvelope) => void;
 const ackOf = (v: unknown): Ack => (typeof v === 'function' ? (v as Ack) : () => undefined);
 
+/** Liste des épreuves rendue à un compte : seulement celles de ses portées (ADR-0029) */
+function onlyVisible(
+  name: unknown,
+  envelope: ApiEnvelope,
+  visibility: CompetitionVisibility | undefined
+): ApiEnvelope {
+  if (
+    (name !== 'listCompetitions' && name !== 'listCompetitionProgress') ||
+    !visibility ||
+    visibility === 'all' ||
+    !envelope.ok
+  ) {
+    return envelope;
+  }
+  const data = envelope.data;
+  if (!Array.isArray(data)) return envelope;
+  return {
+    ...envelope,
+    data: data.filter(
+      c =>
+        !!c &&
+        typeof c === 'object' &&
+        canSeeCompetition(
+          visibility,
+          String(
+            (c as { id?: unknown; competitionId?: unknown }).id ??
+              (c as { competitionId?: unknown }).competitionId
+          )
+        )
+    ),
+  };
+}
+
 export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOptions): void {
   const served = () =>
     typeof opts.competitionId === 'function' ? opts.competitionId() : opts.competitionId;
@@ -215,7 +296,12 @@ export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOp
     const gate = (
       name: unknown,
       input: unknown
-    ): { refusal: ApiError | null; ctx: CommandContext; close?: true } => {
+    ): {
+      refusal: ApiError | null;
+      ctx: CommandContext;
+      close?: true;
+      visibility?: CompetitionVisibility;
+    } => {
       if (principal.kind === 'dtView') {
         return { refusal: wsRefusal(name, input, served()), ctx };
       }
@@ -237,6 +323,7 @@ export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOp
       return {
         refusal,
         ctx: opts.accountContext?.(author) ?? { ...ctx, actor: { source: 'station', author } },
+        visibility: visibleCompetitions(account),
       };
     };
 
@@ -282,14 +369,20 @@ export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOp
 
     socket.on(WS_API_EVENTS.invoke, async (name: unknown, input: unknown, ack: unknown) => {
       const reply = ackOf(ack);
-      const { refusal, ctx: callCtx, close } = gate(name, input);
+      const { refusal, ctx: callCtx, close, visibility } = gate(name, input);
       if (refusal) {
         reply(fail(refusal));
         if (close) socket.disconnect(true);
         return;
       }
       try {
-        reply(withoutNetworkPaths(name, await invokeEnvelope(callCtx, name, input)));
+        reply(
+          onlyVisible(
+            name,
+            withoutNetworkPaths(name, await invokeEnvelope(callCtx, name, input)),
+            visibility
+          )
+        );
       } catch (e) {
         reply(fail(e));
       }
@@ -303,13 +396,25 @@ export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOp
           if (typeof id !== 'string' || !id || id.length > 100) {
             throw new ApiError('invalid_input', 'Identifiant d’abonnement invalide');
           }
-          const { refusal, ctx: callCtx, close } = gate(name, input);
+          const { refusal, ctx: callCtx, close, visibility } = gate(name, input);
           if (close) setImmediate(() => socket.disconnect(true));
           if (refusal) throw refusal;
           if (!subs.has(id) && subs.size >= maxSubscriptions) {
             throw new ApiError('invalid_input', 'Trop d’abonnements sur cette connexion');
           }
           const off = subscribe(callCtx, name, input, event => {
+            // Avis d'une épreuve hors des portées du compte : jamais relayé
+            const target =
+              event && typeof event === 'object'
+                ? (event as { competitionId?: unknown }).competitionId
+                : undefined;
+            if (
+              visibility &&
+              typeof target === 'string' &&
+              !canSeeCompetition(visibility, target)
+            ) {
+              return;
+            }
             socket.emit(WS_API_EVENTS.event, id, event);
           });
           subs.get(id)?.();

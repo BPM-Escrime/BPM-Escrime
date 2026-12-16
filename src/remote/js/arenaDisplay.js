@@ -25,8 +25,6 @@ class ArenaDisplay {
     this.showPhotos = false;
     this.refereeFeatureEnabled = false;
     this.theme = localStorage.getItem('displayTheme') || 'dark';
-    if (new URLSearchParams(window.location.search).get('cb') === '1')
-      document.body.classList.add('colorblind');
     this.currentCustomTheme = null;
 
     this.init();

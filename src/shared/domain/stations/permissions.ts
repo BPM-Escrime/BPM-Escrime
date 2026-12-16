@@ -155,18 +155,14 @@ export function scopeWithin(inner: Scope, outer: Scope): boolean {
   return inner.type === outer.type && inner.id === outer.id;
 }
 
-/** Préfixes des permissions d'orchestration : bail exigé en plus de la portée (ADR-0054 § 3) */
-const LEASED_PREFIXES = [
-  'competition:',
-  'formula:',
-  'pools:',
-  'tableau:',
-  'ranking:',
-  'fencers:',
-  'referees:',
-];
+/**
+ * Préfixes des permissions d'orchestration : bail exigé en plus de la portée (ADR-0054 § 3).
+ * Pas `fencers:` : l'inscription des tireurs est une saisie, sans bail, plusieurs postes
+ * inscrivent en parallèle (ADR-0029, amendée le 2026-12-15)
+ */
+const LEASED_PREFIXES = ['competition:', 'formula:', 'pools:', 'tableau:', 'ranking:', 'referees:'];
 
-/** Permission d'orchestration (bail exigé) : écriture d'une épreuve, hors score et pointage */
+/** Permission d'orchestration (bail exigé) : écriture d'une épreuve, hors score, pointage et tireurs */
 export function isLeasedPermission(permission: PermissionId): boolean {
   return (
     permissionRisk(permission) !== 'read' && LEASED_PREFIXES.some(p => permission.startsWith(p))

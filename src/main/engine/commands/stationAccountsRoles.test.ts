@@ -76,11 +76,16 @@ describe('rôles personnalisés (ADR-0054 § 2)', () => {
   });
 
   it('refus : permission du poste, inconnue, nom pris, rôle porté', () => {
-    for (const permissions of [['station:admin'], ['club:write'], ['inconnue:x']]) {
+    for (const permissions of [['station:admin'], ['remote:admin'], ['inconnue:x']]) {
       expect(() => h.createRole(local, { name: 'Mauvais', permissions })).toThrow(
         expect.objectContaining({ code: 'permission_denied' })
       );
     }
+    // Mode Club accordable à un rôle personnalisé (ADR-0054 § 1, amendée le 2026-12-15)
+    expect(
+      (h.createRole(local, { name: 'Club', permissions: ['club:read', 'club:write'] }) as any)
+        .permissions
+    ).toEqual(['club:read', 'club:write']);
     const role = h.createRole(local, { name: 'Pointeur', permissions: ['checkin:write'] }) as any;
     expect(() =>
       h.createRole(local, { name: ' pointeur ', permissions: ['checkin:write'] })
@@ -477,5 +482,44 @@ describe('anti-escalade : mises à jour et rôles partagés (ADR-0054 § 2)', ()
       scope: 'competition:c2',
       decision: 'scope_denied',
     });
+  });
+});
+
+describe('compte admin du mode --server sur un poste de bureau (ADR-0060)', () => {
+  const withInitialAdmin = () => {
+    createStationAccounts(
+      () => dir,
+      () => Date.parse('2026-12-15T10:00:00Z'),
+      { serverMode: true }
+    ).ensureInitialAccount();
+  };
+
+  it('le poste local le voit et peut le gérer ; un compte du réseau ne le voit pas', () => {
+    // Compte initial créé par un poste --server, puis fichier relu par le poste de bureau
+    withInitialAdmin();
+    accounts = createStationAccounts(
+      () => dir,
+      () => Date.parse('2026-12-15T10:00:00Z')
+    );
+    local = { station: { accounts } as unknown as StationPort } as CommandContext;
+    const boss = create('boss') as any;
+    expect((h.listStationAccounts(local, {}) as any).accounts.map((a: any) => a.login)).toEqual(
+      expect.arrayContaining(['admin', 'boss'])
+    );
+    expect(
+      (h.listStationAccounts(as(boss.id), {}) as any).accounts.map((a: any) => a.login)
+    ).toEqual(['boss']);
+    const admin = (h.listStationAccounts(local, {}) as any).accounts.find(
+      (a: any) => a.login === 'admin'
+    );
+    // Hors --server, lui retirer le rôle l'exposerait au réseau avec son mot de passe initial
+    expect(() =>
+      h.updateStationAccount(local, { accountId: admin.id, roleIds: ['dayDirector'], scopes: [] })
+    ).toThrow(/ne se modifie qu/);
+    expect(accounts.hasAccounts()).toBe(true); // boss seul : l'admin n'allume pas le multi-poste
+    expect(accounts.list().map(a => a.login)).toEqual(['boss']);
+    // Mot de passe et suppression restent possibles depuis le poste local
+    h.updateStationAccount(local, { accountId: admin.id, password: 'nouveau-mot-de-passe-9' });
+    expect(h.deleteStationAccount(local, { accountId: admin.id })).toEqual({ deleted: true });
   });
 });

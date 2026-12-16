@@ -140,3 +140,39 @@ describe('contraste des jetons de texte et de bordure (#2471)', () => {
     }
   });
 });
+
+// Mode daltonien (#2472) : teintes douces redéfinies dans vision.css, mêmes exigences AA
+describe('contraste AA des teintes du mode daltonien (#2472)', () => {
+  const vision = read('vision.css');
+  const CB = ":root[data-color-vision='colorblind'] body";
+
+  function soft(from: number, surfaces: string[]) {
+    const rows: string[] = [];
+    for (const t of ['success', 'danger']) {
+      const bg = parse(decl(vision, `--${t}-soft`, from));
+      const text = parse(decl(vision, `--${t}-on-soft`, from)).rgb;
+      for (const s of surfaces) {
+        const base = parse(s).rgb;
+        const mixed = base.map((c, i) => bg.rgb[i] * bg.a + c * (1 - bg.a)) as RGB;
+        const r = ratio(text, mixed);
+        if (r < 4.5) rows.push(`${t} sur ${s} : ${r.toFixed(2)}`);
+      }
+    }
+    return rows;
+  }
+
+  it('thème clair', () => {
+    const surfaces = ['--color-bg', '--color-surface', '--color-surface-2'].map(s =>
+      decl(design, s)
+    );
+    expect(soft(vision.indexOf(`${CB} {`), surfaces)).toEqual([]);
+  });
+
+  it('thème sombre', () => {
+    const from = tokens.indexOf('.theme-dark {');
+    const surfaces = ['--color-bg', '--color-surface', '--color-surface-2'].map(s =>
+      decl(tokens, s, from)
+    );
+    expect(soft(vision.indexOf(`${CB}.theme-dark {`), surfaces)).toEqual([]);
+  });
+});

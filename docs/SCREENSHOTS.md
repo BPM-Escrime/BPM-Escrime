@@ -122,7 +122,7 @@ Barre supérieure : **QR Code WiFi** ([guide de saisie distante](REMOTE_SCORE_GU
 
 ## Paramètres
 
-Sections Affichage (langue, thème, taille du texte, densité), Saisie des scores, Documents & PDF, Arbitrage, Notifications, Confidentialité (RGPD), Salles et pistes, Système ; recherche dans les paramètres.
+Sections Affichage (langue, thème, taille du texte, vision des couleurs et contraste, densité), Saisie des scores, Documents & PDF, Arbitrage, Notifications, Confidentialité (RGPD), Salles et pistes, Système ; recherche dans les paramètres.
 
 ![Paramètres](screenshots/14-parametres.png)
 
