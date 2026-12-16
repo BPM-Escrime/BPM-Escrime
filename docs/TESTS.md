@@ -120,10 +120,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 37 | 351 |
-| `src/main/` | 249 | 2412 |
+| `src/main/` | 249 | 2417 |
 | `src/renderer/services/` | 15 | 62 |
-| `src/renderer/hooks/` | 67 | 360 |
-| `src/renderer/components/` | 213 | 1412 |
+| `src/renderer/hooks/` | 67 | 363 |
+| `src/renderer/components/` | 218 | 1444 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
 | `src/remote/` | 71 | 542 |
 | `src/renderer/api/` | 10 | 47 |
@@ -137,13 +137,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 8 | 44 |
-| `src/shared/domain/` | 144 | 1973 |
+| `src/shared/domain/` | 145 | 1994 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **990** | **8617** |
+| **Total** | **996** | **8678** |
 
-Unitaires : 961 fichiers, 8547 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 967 fichiers, 8608 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -6552,7 +6552,7 @@ Unitaires : 961 fichiers, 8547 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/refereeResolver.test.ts</code> — 5 tests</summary>
+<summary><code>src/main/remote/refereeResolver.test.ts</code> — 10 tests</summary>
 
 - **refereeResolver (#1240)**
   - resolveReferee : trouve par id, null sinon ou sans session
@@ -6560,6 +6560,12 @@ Unitaires : 961 fichiers, 8547 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - resolveTableauMatchReferees : seulement à partir de 2 arbitres, consolantes incluses
   - resolveTableauMatchReferees : consolante (ADR-0078), racine et groupe
   - resolveDeMatchReferee : referees, puis referee, puis refereeId
+  - **arbitres de la table, avec leurs rôles (docs/adr/0084 §9)**
+    - match de tableau : principal, assistants dans l’ordre, puis vidéo, joints par « / »
+    - match de tableau : un seul arbitre en table → le refereeId du match suffit
+    - poule : principal puis assistants de la table (l’état de session ne porte que le principal)
+    - poule dédoublée : le principal et les assistants de la piste demandée
+    - match de poule : arbitres propres, sinon ceux de la poule ou de sa piste
 
 </details>
 
@@ -8372,12 +8378,14 @@ Unitaires : 961 fichiers, 8547 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/usePoolsLaunch.test.tsx</code> — 18 tests</summary>
+<summary><code>src/renderer/hooks/usePoolsLaunch.test.tsx</code> — 21 tests</summary>
 
 - **usePoolsLaunch**
   - composition : poule dédoublée, ses pistes (docs/adr/0074 §1)
   - composition : identifiants, piste, ordre des matchs
-  - composition : arbitres prévus (principal d’abord), sans clé quand la poule n’en a pas
+  - composition : arbitres prévus avec rôle (P puis A), sans clé quand la poule n’en a pas
+  - composition : brouillon sans refereeRoles, la liste complète part en refereeIds (le moteur donne les rôles)
+  - composition : poule dédoublée, sur chaque piste son P puis ses A (jamais P0, P1, A0, A1)
   - generatePools avec la composition, remplacement admis
   - ordre d’entrée provisoire (ADR-0048) : tirage du moteur, sans composition
   - ordre d’entrée de la préparation transmis (ADR-0048 amendée le 2026-12-11) : composition et tirage du moteur
@@ -8390,6 +8398,7 @@ Unitaires : 961 fichiers, 8547 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - annulation par le moteur ; tour suivant joué : message traduit
 - **tableauAssignmentsDiff**
   - piste ou arbitre changés seuls : affectations
+  - rôles changés (assistant, vidéo) : liste complète du match avec leurs rôles (ADR-0084)
   - autre changement (score, tireur) : null, écriture de l’écran
 - **tableauScoreOps (retour arrière, remplissage automatique)**
   - remplissage : scores du premier tour vers la finale, vainqueur précisé sur égalité
@@ -8713,7 +8722,7 @@ Unitaires : 961 fichiers, 8547 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/CompetitionPropertiesModal.test.tsx</code> — 22 tests</summary>
+<summary><code>src/renderer/components/CompetitionPropertiesModal.test.tsx</code> — 27 tests</summary>
 
 - **CompetitionPropertiesModal**
   - affiche 3 onglets verticaux, sans « Configuration » (#2013)
@@ -8733,6 +8742,12 @@ Unitaires : 961 fichiers, 8547 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - arme « Autre » : onglet Formule sur l’éditeur v2, commande de formule, jamais l’ancien format (ADR-0036, PR 3)
   - à la création (épreuve sans identifiant) : formule modifiée envoyée avec ses réglages, sans commande
   - arme changée en même temps que la formule : pas de commande de formule (le changement d’arme la retire)
+  - **rôles des arbitres (docs/adr/0084 §4, §9)**
+    - plus de plafond d’arbitres à l’écran, même en mode expert
+    - assistant en poules et tours de départ : écrits par setRefereeingSettings, champs modifiés seulement
+    - rien changé : aucune commande de réglage, et jamais de maxReferees écrit
+    - maxRefereesPerMatch de l’ancien réglage relu : « Tout le tableau » proposé pour l’assistant
+    - à la création (sans identifiant) : les rôles partent avec les réglages de l’épreuve
   - **dossier propre de l’épreuve sur ce poste (docs/adr/0030)**
     - lu sur le poste, choisi puis enregistré par la commande, retiré ; pas dans l’épreuve
     - succès : pas de toast d'erreur
@@ -8755,7 +8770,7 @@ Unitaires : 961 fichiers, 8547 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - préparation non lancée : le tirage du poste est relu au rechargement, pas de nouveau tirage
   - préparation non lancée : nombre et critères gardés par le poste, repris au rechargement (docs/adr/0066)
   - lancement : réglages envoyés avec la composition, brouillon du poste effacé, préparation figée (docs/adr/0066)
-  - vue figée : arbitre choisi écrit par assignMatches (pools\[\].refereeIds, ADR-0014 amendée)
+  - vue figée : arbitre choisi écrit par assignMatches (pools\[\].referees avec rôle, ADR-0084)
   - repréparation : rien n’est écrit avant « Relancer » (ni commande, ni brouillon du poste)
   - préparation écrite en base par une version précédente : relue (lecture seule)
   - restaure la phase sauvegardée (session) et permet de revenir en arrière
@@ -9005,6 +9020,18 @@ Unitaires : 961 fichiers, 8547 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/components/MatchRefereeRoles.test.tsx</code> — 5 tests</summary>
+
+- **MatchRefereeRoles**
+  - ajoute un arbitre dans le rôle choisi par assignReferee (match de tableau : V proposé)
+  - match de poule : pas de vidéo ; changement de rôle d’un assistant et retrait
+  - referee\_already\_assigned : refus affiché traduit
+  - arbitre non neutre et avertissements du moteur : avis traduits, jamais ignorés
+  - sans conflit ni avertissement : aucun avis
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/McpSettingsSection.test.tsx</code> — 9 tests</summary>
 
 - **McpSettingsSection**
@@ -9090,7 +9117,7 @@ Unitaires : 961 fichiers, 8547 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - ordre libre : pas de placement, pastille « Ordre libre »
 - **PoolPrepView — arbitres de la préparation (docs/adr/0053)**
   - choix à la main par la modale de la poule lancée : non pointés masqués, arbitre stocké
-  - mode expert : plusieurs arbitres, plafond par poule, validation
+  - plusieurs arbitres sans plafond, dans l’ordre : P puis A1, A2, rôles dans le brouillon (ADR-0084)
   - arbitre qui arrive plus tard (présence, #2700) : heure signalée sans refus
   - arbitre occupé sur une autre épreuve de la journée : avertissement sans refus (#1714)
   - retrait de l’arbitre
@@ -9098,7 +9125,7 @@ Unitaires : 961 fichiers, 8547 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - conflit recalculé à la permutation d’un tireur entre poules (docs/adr/0053)
   - conflit de neutralité (club d’un tireur) : texte et icône
   - proposition du moteur en aperçu, appliquée par numéro de poule
-  - poule dédoublée : pistes envoyées, un arbitre par piste dans l’ordre (docs/adr/0074 §5)
+  - poule dédoublée : sur chaque piste son P puis ses A, renvoyés avec leur piste (ADR-0084 §1, §5)
   - les arbitres déjà choisis partent dans la composition de la proposition
   - les arbitres suivent le numéro de poule à un nouveau tirage
   - sans épreuve (hors moteur) : ni proposition ni choix
@@ -9356,7 +9383,7 @@ Unitaires : 961 fichiers, 8547 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/TableauView.test.tsx</code> — 19 tests</summary>
+<summary><code>src/renderer/components/TableauView.test.tsx</code> — 25 tests</summary>
 
 - **TableauView**
   - génère un tableau de 8 pour 5 à 8 tireurs (7 matchs, byes inclus)
@@ -9369,6 +9396,11 @@ Unitaires : 961 fichiers, 8547 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - playAllPositions : notifie les brackets de consolation sans erreur
   - tableau à tirer par le moteur, sans poule : taille prévue et « Classement d’entrée »
   - après des poules : titre « Classement après poules » inchangé
+  - **affectation automatique des arbitres d’un tour (docs/adr/0084 §9)**
+    - bouton frère de l’en-tête du tour, jamais dans le bouton replier / déplier
+    - clic : assignReferees du tour, puis « Remplacer » coché : replace vrai
+    - manques rendus par le moteur : affichés traduits
+    - sans identifiant d’épreuve ou en lecture seule : pas de bouton
   - **vue pyramidale (#2480)**
     - disposition horizontale : un clic sur un match à deux tireurs ouvre la saisie
     - disposition pyramide : un clic sur un match à deux tireurs ouvre la saisie
@@ -9380,6 +9412,9 @@ Unitaires : 961 fichiers, 8547 tests. E2E : 29 fichiers, 70 tests (comptage stat
     - onComplete attend la fin de la consolante (plateSettled)
     - piste d’un match de la consolante : écrite par le moteur (onPlateAssign)
     - plate sans match : pas de section
+  - **arbitres d’un match de classement**
+    - la liste complète avec ses rôles passe par le moteur, non par l’état de session
+    - sans refereeRoles : seul le principal connu est P, aucun rôle déduit de la position
 
 </details>
 
@@ -10773,6 +10808,18 @@ Unitaires : 961 fichiers, 8547 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/components/pool/PoolRefereeModal.test.tsx</code> — 5 tests</summary>
+
+- **PoolRefereeModal**
+  - affiche le rôle de chaque arbitre choisi : P, A1, A2 dans l’ordre, sans plafond
+  - un clic bascule l’arbitre, « Valider » confirme, « Aucun arbitre » vide
+  - poule dédoublée : une piste active à la fois, arbitre d’une autre piste inactif
+  - liste des principaux sans trou : une piste vide est grisée tant que la précédente n’a pas son principal
+  - retrait sans trou : le dernier arbitre de la piste 3 est grisé tant que la piste 4 a un arbitre
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/pool/PoolScoreMatrix.test.tsx</code> — 12 tests</summary>
 
 - **PoolScoreMatrix**
@@ -10852,11 +10899,26 @@ Unitaires : 961 fichiers, 8547 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/pool/usePoolReferees.test.tsx</code> — 2 tests</summary>
+<summary><code>src/renderer/components/pool/refereePicks.test.ts</code> — 5 tests</summary>
 
-- **usePoolReferees**
-  - bascule la sélection sans dépasser maxRefereesPerPool
-  - notifie le parent, qui l’écrit par le moteur, sans écriture directe en base
+- **refereePicks (docs/adr/0084)**
+  - relit rôle et piste des refereeRoles du moteur
+  - sans refereeRoles : aucun rôle déduit de la position, seul le principal connu est P
+  - withPicks : principaux d’abord dans referees, rôles et pistes dans refereeRoles
+  - nombre de pistes changé : à une piste tous restent (P puis A), à plusieurs les pistes en trop partent
+- **refereeErrorMessage**
+  - referee\_already\_assigned traduit, autre refus : message du moteur
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/pool/usePoolReferees.test.tsx</code> — 4 tests</summary>
+
+- **usePoolReferees (docs/adr/0084 §9)**
+  - garde l’ordre de sélection sans plafond : P puis A1, A2, A3
+  - envoie les arbitres avec leur rôle et leur piste, sans écriture directe en base
+  - poule dédoublée : sélection par piste, son P puis ses A, un arbitre sur une seule piste
+  - relit les rôles du moteur (refereeRoles) et « Aucun arbitre » vide la poule
 
 </details>
 
@@ -11307,6 +11369,24 @@ Unitaires : 961 fichiers, 8547 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - tour changé, aperçu pas encore refait : les feuilles affichées sont rendues
   - fermée sans sortie : rien rendu
   - aucun tour choisi : sortie impossible
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/tableau/TableauRefereeModal.test.tsx</code> — 3 tests</summary>
+
+- **TableauRefereeModal**
+  - le premier arbitre choisi est P, les suivants A ; rôles envoyés dans l’ordre, sans plafond
+  - un choix de rôle par arbitre : vidéo (V) pour le troisième
+  - reprend les rôles existants ; deux principaux : validation refusée
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/tableau/TableauRoundReferees.test.tsx</code> — 1 test</summary>
+
+- **TableauRoundReferees**
+  - tour entièrement joué : bouton inactif, aucune requête
 
 </details>
 
@@ -15719,7 +15799,7 @@ Unitaires : 961 fichiers, 8547 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/referees/refereeRoles.test.ts</code> — 9 tests</summary>
+<summary><code>src/shared/domain/referees/refereeRoles.test.ts</code> — 16 tests</summary>
 
 - **checkRefereeRoles**
   - match de tableau : P, A et V admis
@@ -15733,11 +15813,38 @@ Unitaires : 961 fichiers, 8547 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - P remplace, A s’ajoute, V unique ; déplacement d’un arbitre entre rôles
   - poule dédoublée : A posé sur sa piste, après les A de cette piste ; retrait par piste
   - null retire le P de la piste, les A ou le V ; P d’une autre piste refusé
+- **aides de l’écran (docs/adr/0084 §9)**
+  - rôles admis : P et A en poule et en match de poule, P, A et V au tableau
+  - rangement P, A…, V en gardant l’ordre de saisie dans un même rôle
+  - principal d’une liste, par piste
+- **poule dédoublée : principaux sans trou (docs/adr/0074 §5)**
+  - un principal par piste à partir de la piste 0 : conforme
+  - pas de principal sur la piste 0, ou un trou entre deux pistes : refusé
+  - un assistant sur une piste sans principal : refusé
+  - poule ordinaire : un assistant sans principal reste admis (pas de piste)
 
 </details>
 
 <details>
-<summary><code>src/shared/domain/referees/refereeingSettings.test.ts</code> — 10 tests</summary>
+<summary><code>src/shared/domain/referees/refereeSelection.test.ts</code> — 11 tests</summary>
+
+- **refereeSelection (docs/adr/0084 §1)**
+  - le premier choisi est P, les suivants A, dans l’ordre
+  - poule dédoublée : sur chaque piste, son P puis ses A
+  - un clic ajoute en dernier, un second clic retire
+  - un arbitre déjà sur une autre piste n’est pas déplacé
+  - sélection relue depuis des rôles, par piste
+  - changement du nombre de pistes : à une piste tous restent, à plusieurs les pistes en trop partent
+  - libellés : P, A1, A2 ; assistants numérotés par piste
+  - liste des principaux sans trou : pas de P sur la piste i si une piste précédente n’en a pas (ADR-0074 §5)
+  - pistes accessibles : une piste vide ne l’est qu’après le principal de chaque piste précédente
+  - rôle du prochain arbitre ajouté : P tant qu’il n’y en a pas, A ensuite
+  - retrait sans trou : le dernier arbitre d’une piste ne part pas tant qu’une piste suivante en a (ADR-0074 §5)
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/referees/refereeingSettings.test.ts</code> — 13 tests</summary>
 
 - **réglages d’affectation des arbitres (ADR-0014)**
   - sans réglage : neutralité de club seule, charge équilibrée
@@ -15751,6 +15858,10 @@ Unitaires : 961 fichiers, 8547 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - le réglage enregistré l’emporte : fromRound null (jamais) ou une taille
   - à partir du tour fromRound : ce tour et les suivants (plus petits)
   - fusion : rôles champ par champ, jamais de valeur de compatibilité écrite
+- **choix de l’écran pour « à partir du tour » (ADR-0084 §4, §9)**
+  - jamais, tout le tableau et un tour ; « tout le tableau » s’écrit par un entier
+  - relit le réglage enregistré, y compris « all » de la compatibilité
+  - « tout le tableau » écrit demande bien le rôle à tous les tours
 
 </details>
 
