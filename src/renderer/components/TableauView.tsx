@@ -29,7 +29,7 @@ import TableauSheetsPrintDialog from './tableau/TableauSheetsPrintDialog';
 import TableauTreePrintDialog from './tableau/TableauTreePrintDialog';
 import { usePrintShortcut } from '../hooks/usePrintShortcut';
 import TableauArenaModal from './tableau/TableauArenaModal';
-import TableauRefereeModal from './tableau/TableauRefereeModal';
+import TableauRefereeModal, { type RefereeWithRole } from './tableau/TableauRefereeModal';
 import TableauSignaturesModal from './tableau/TableauSignaturesModal';
 import ConsolationBracketsSection from './tableau/ConsolationBracketsSection';
 import MatchCodeSearch from './tableau/MatchCodeSearch';
@@ -159,7 +159,6 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
     setSelectedMatchForReferee,
     onConsolationBracketsChange,
     onMatchRefereeChange,
-    maxRefereesPerMatch,
     competitionReferees,
     signaturesMatch,
     competitionId,
@@ -970,24 +969,42 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
               .flatMap(b => b.matches)
               .find(m => m.id === selectedMatchForReferee) ??
             plate?.matches.find(m => m.id === selectedMatchForReferee);
-          const currentReferees = selectedMatch?.referees?.length
-            ? selectedMatch.referees
-            : selectedMatch?.referee
-              ? [selectedMatch.referee]
-              : [];
+          // Arbitres avec leur rôle (docs/adr/0084) ; sans lecture du moteur : le premier est P
+          const currentReferees = selectedMatch?.refereeRoles?.length
+            ? selectedMatch.refereeRoles.map(e => ({ ...e.referee, role: e.role }))
+            : selectedMatch?.referees?.length
+              ? selectedMatch.referees
+              : selectedMatch?.referee
+                ? [selectedMatch.referee]
+                : [];
 
           const closeModal = () => {
             setShowRefereeModal(false);
             setSelectedMatchForReferee(null);
           };
 
-          // referees[0] = arbitre principal (persisté en DB via refereeId)
-          const assignReferees = (
-            refs: Array<{ id: string; firstName: string; lastName: string }>
-          ) => {
-            const principal = refs[0] ?? null;
+          // Liste complète du match avec les rôles, écrite par le moteur (assignMatches) ;
+          // referees[0] = arbitre principal (P)
+          const assignReferees = (refs: RefereeWithRole[]) => {
+            const ordered = [
+              ...refs.filter(r => r.role === 'P'),
+              ...refs.filter(r => r.role !== 'P'),
+            ];
+            const people = ordered.map(({ id, firstName, lastName }) => ({
+              id,
+              firstName,
+              lastName,
+            }));
+            const principal = refs.find(r => r.role === 'P') ? people[0] : null;
+            const roles = ordered.map(r => ({
+              referee: { id: r.id, firstName: r.firstName, lastName: r.lastName },
+              role: r.role,
+              strip: 0,
+            }));
             const apply = (m: TableauMatch) =>
-              m.id === selectedMatchForReferee ? { ...m, referee: principal, referees: refs } : m;
+              m.id === selectedMatchForReferee
+                ? { ...m, referee: principal, referees: people, refereeRoles: roles }
+                : m;
             const inMain = matches.some(m => m.id === selectedMatchForReferee);
             const inPlate = !!plate?.matches.some(m => m.id === selectedMatchForReferee);
             // Fermer d'abord : une erreur de persistance ne doit pas bloquer la modal
@@ -996,7 +1013,7 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
               // Consolante (docs/adr/0078) : arbitre principal écrit par le moteur
               onPlateAssign?.({
                 matchId: selectedMatchForReferee!,
-                refereeId: principal?.id ?? null,
+                referees: ordered.map(r => ({ refereeId: r.id, role: r.role })),
               });
               return;
             }
@@ -1013,7 +1030,6 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
           return (
             <TableauRefereeModal
               currentReferees={currentReferees}
-              maxReferees={Math.max(1, maxRefereesPerMatch)}
               referees={competitionReferees}
               onAssign={assignReferees}
               onClose={closeModal}

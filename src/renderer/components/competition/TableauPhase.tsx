@@ -71,7 +71,6 @@ interface TableauPhaseProps {
   isRemoteActive: boolean;
   /** URL du serveur distant (saisie active seulement) : QR de piste sur les feuilles (#2537) */
   remoteServerUrl?: string | null;
-  maxRefereesPerMatch: number;
   autoFillReferees: Referee[] | undefined;
   tieBreakByVictory: boolean;
   updateFencer: ReturnType<typeof useFencerManagement>['updateFencer'];
@@ -137,7 +136,6 @@ const TableauPhase: React.FC<TableauPhaseProps> = ({
   remoteStripStart,
   isRemoteActive,
   remoteServerUrl,
-  maxRefereesPerMatch,
   autoFillReferees,
   tieBreakByVictory,
   updateFencer,
@@ -297,7 +295,6 @@ const TableauPhase: React.FC<TableauPhaseProps> = ({
         readOnly={closedStage || (finalResults.length > 0 && !tableauEditUnlocked)}
         competitionId={competitionId}
         weapon={weapon}
-        maxRefereesPerMatch={maxRefereesPerMatch}
         autoFillReferees={autoFillReferees}
         tieBreakByVictory={tieBreakByVictory}
         onRecordScore={onRecordScore}

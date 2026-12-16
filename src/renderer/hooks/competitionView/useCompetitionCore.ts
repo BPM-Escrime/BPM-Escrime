@@ -108,13 +108,6 @@ export function useCompetitionCore(ctx: Ctx) {
     stageTableau?.maxScore ?? effectiveSettings?.defaultTableMaxScore ?? defaultScores.table;
   const isLaserSabre = competition.weapon === Weapon.LASER;
   const expertMode = competition.settings?.expertMode ?? true; // actif par défaut (#1501)
-  // Arbitres simultanés par poule (principal + assistant/vidéo) : mode expert uniquement
-  const maxRefereesPerPool = expertMode
-    ? Math.max(1, competition.settings?.maxRefereesPerPool ?? 1)
-    : 1;
-  const maxRefereesPerMatch = expertMode
-    ? Math.max(1, competition.settings?.maxRefereesPerMatch ?? 1)
-    : 1;
   const poolWinnersOnly = effectiveSettings?.poolWinnersOnly ?? false;
   const postPoolSplitCriteria = competition.settings?.postPoolSplitCriteria;
   // Groupes déjà extraits dans une compétition séparée (genre → id compétition)
@@ -462,8 +455,6 @@ export function useCompetitionCore(ctx: Ctx) {
     tableMaxScore,
     isLaserSabre,
     expertMode,
-    maxRefereesPerPool,
-    maxRefereesPerMatch,
     poolWinnersOnly,
     isTeamEntry,
     entry,

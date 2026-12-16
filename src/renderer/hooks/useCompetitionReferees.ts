@@ -15,6 +15,13 @@ import type { AssignmentsInput } from './usePoolsLaunch';
 import { useRemoteApi } from '../api/remoteApi';
 import { useBpmClient } from '../api/BpmClientContext';
 import { loadCompetitionReferees } from '../api/refereeMapping';
+import {
+  picksOfPool,
+  principalsByStrip,
+  refereeInputsOfPicks,
+  withPicks,
+  type PoolRefereePick,
+} from '../components/pool/refereePicks';
 
 interface UseCompetitionRefereesParams {
   competitionId: string;
@@ -85,27 +92,32 @@ export function useCompetitionReferees({
   // Arbitre(s) assigné(s) à une poule entière : l'arbitre principal est répercuté
   // sur les matchs de la poule (onglet Assignations + statistiques) (#977)
   const handlePoolRefereeAssigned = useCallback(
-    async (poolId: string, poolReferees: Referee[]) => {
+    async (poolId: string, picks: PoolRefereePick[]) => {
       const pool = pools.find(p => p.id === poolId);
       if (!pool) return;
-      // Par le moteur : arbitres de la poule, principal propagé aux matchs ; l'écran relit
+      // Par le moteur : arbitres de la poule avec leur rôle (P puis A, par piste d'une poule
+      // dédoublée, docs/adr/0084), principal propagé aux matchs ; l'écran relit
       const outcome = assign
-        ? await assign({ pools: [{ poolId, refereeIds: poolReferees.map(r => r.id) }] })
+        ? await assign({ pools: [{ poolId, referees: refereeInputsOfPicks(picks) }] })
         : 'local';
       if (outcome !== 'local') return;
-      // Poule dédoublée : un arbitre par piste, chacun sur sa série (docs/adr/0074 §5)
+      const strips = isSplitPool(pool) ? pool.strips!.length : 1;
+      const before = picksOfPool(pool, strips);
+      // Poule dédoublée : le principal de chaque piste sur sa série (docs/adr/0074 §5)
       const { matches } = isSplitPool(pool)
         ? propagateSeriesReferees(
             pool.matches ?? [],
             pool.strips ?? [],
-            pool.referees ?? [],
-            poolReferees
+            principalsByStrip(before, strips),
+            principalsByStrip(picks, strips)
           )
-        : propagatePoolReferee(pool.matches ?? [], pool.referees?.[0]?.id, poolReferees[0]);
+        : propagatePoolReferee(
+            pool.matches ?? [],
+            principalsByStrip(before, 1)[0]?.id,
+            principalsByStrip(picks, 1)[0]
+          );
       // Hors moteur (hors Electron) : état local seulement, pas de base
-      setPools(prev =>
-        prev.map(p => (p.id === poolId ? { ...p, referees: poolReferees, matches } : p))
-      );
+      setPools(prev => prev.map(p => (p.id === poolId ? { ...withPicks(p, picks), matches } : p)));
     },
     [pools, setPools, assign]
   );
@@ -165,6 +177,7 @@ export function useCompetitionReferees({
       maxScore: tableMaxScore === 0 ? 999 : tableMaxScore,
       status: m.winner || m.isBye ? MatchStatus.FINISHED : MatchStatus.NOT_STARTED,
       referee: m.referee ? referees.find(r => r.id === m.referee!.id) : undefined,
+      refereeRoles: m.refereeRoles,
       tableId,
       round: m.round,
       position: m.position,

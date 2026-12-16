@@ -46,5 +46,4 @@ export const POOL_REFEREE_INIT = {
   showRefereeModal: false,
   competitionReferees: [] as Referee[],
   isLoadingReferees: false,
-  pendingRefereeIds: [] as string[],
 };

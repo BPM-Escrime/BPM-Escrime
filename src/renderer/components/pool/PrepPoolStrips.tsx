@@ -13,6 +13,7 @@ import {
   stripsLabel,
 } from '../../../shared/domain/pools/splitPool';
 import { stripNumbers } from '../../../shared/utils/stripRange';
+import { resizePoolReferees } from './refereePicks';
 import { useTranslation } from '../../hooks/useTranslation';
 
 interface PrepStripsOptions {
@@ -23,7 +24,6 @@ interface PrepStripsOptions {
   stripsPerPool: number;
   stripStart: number;
   arenaCount: number;
-  maxRefereesPerPool: number;
   onStripChange?: (poolId: string, strip: number | undefined) => void;
 }
 
@@ -65,9 +65,11 @@ export function usePrepStrips(o: PrepStripsOptions) {
       count > 1
         ? { strip: first, strips: consecutiveStrips(first!, count) }
         : { strip: first, strips: first ? [first] : [] };
-    // Arbitres : un par piste au plus (docs/adr/0074 §5)
-    const keep = count > 1 ? count : o.maxRefereesPerPool;
-    if ((pool.referees?.length ?? 0) > keep) patch.referees = pool.referees!.slice(0, keep);
+    // Arbitres : sur chaque piste son P puis ses A (docs/adr/0074 §5, 0084 §1) ; à une piste,
+    // tous gardés dans l'ordre, à plusieurs les pistes en trop sont retirées
+    const before = prepared[index]?.length ?? 1;
+    if (pool.referees?.length && before !== count)
+      Object.assign(patch, resizePoolReferees(pool, before, count));
     patchPool(index, patch);
   };
 

@@ -370,6 +370,7 @@ describe('PoolPrepView — arbitres de la préparation (docs/adr/0053)', () => {
     fireEvent.click(
       await screen.findByRole('button', { name: new RegExp(`Arb${id} Prenom${id}`) })
     );
+    fireEvent.click(screen.getByRole('button', { name: /Valider \(\d+\)/ }));
   };
 
   it('choix à la main par la modale de la poule lancée : non pointés masqués, arbitre stocké', async () => {
@@ -384,13 +385,14 @@ describe('PoolPrepView — arbitres de la préparation (docs/adr/0053)', () => {
       /Conflit de neutralité : club/
     );
     fireEvent.click(screen.getByRole('button', { name: /Arbrb Prenomrb/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Valider \(1\)/ }));
     expect(lastReferees()).toEqual(['rb']);
     expect(pill()).toHaveTextContent('Arbrb');
     expect(pill()).toHaveClass('is-assigned');
     expect(screen.queryByText(/Conflit de neutralité/)).toBeNull();
   });
 
-  it('mode expert : plusieurs arbitres, plafond par poule, validation', async () => {
+  it('plusieurs arbitres sans plafond, dans l’ordre : P puis A1, A2, rôles dans le brouillon (ADR-0084)', async () => {
     const onDraft = vi.fn();
     const call = vi.fn();
     render(
@@ -406,7 +408,6 @@ describe('PoolPrepView — arbitres de la préparation (docs/adr/0053)', () => {
           <PoolPrepView
             fencers={base}
             competitionId="c1"
-            maxRefereesPerPool={2}
             initialPools={[pool(base)]}
             maxScore={5}
             onPoolsConfirm={vi.fn()}
@@ -418,16 +419,25 @@ describe('PoolPrepView — arbitres de la préparation (docs/adr/0053)', () => {
     fireEvent.click(pill());
     fireEvent.click(await screen.findByRole('button', { name: /Arbrb Prenomrb/ }));
     fireEvent.click(screen.getByRole('button', { name: /Arbra Prenomra/ }));
-    // Plafond atteint : le troisième arbitre ne se choisit plus
+    // Aucun plafond : le troisième arbitre se choisit encore
     const third = screen.getByRole('button', { name: /Arbrd Prenomrd/ });
-    expect(third).toHaveAttribute('aria-disabled', 'true');
+    expect(third).not.toHaveAttribute('aria-disabled', 'true');
     fireEvent.click(third);
-    fireEvent.click(screen.getByRole('button', { name: /Valider \(2\/2\)/ }));
-    const ids = (onDraft.mock.lastCall?.[0].pools[0].referees as Array<{ id: string }>).map(
-      r => r.id
-    );
-    expect(ids).toEqual(['rb', 'ra']);
-    expect(pill()).toHaveTextContent('Arbrb / Arbra');
+    expect(screen.getByRole('button', { name: /Arbrb Prenomrb/ })).toHaveTextContent('P');
+    expect(screen.getByRole('button', { name: /Arbra Prenomra/ })).toHaveTextContent('A1');
+    expect(screen.getByRole('button', { name: /Arbrd Prenomrd/ })).toHaveTextContent('A2');
+    fireEvent.click(screen.getByRole('button', { name: /Valider \(3\)/ }));
+    const draft = onDraft.mock.lastCall?.[0].pools[0] as {
+      referees: Array<{ id: string }>;
+      refereeRoles: Array<{ referee: { id: string }; role: string; strip: number }>;
+    };
+    expect(draft.referees.map(r => r.id)).toEqual(['rb', 'ra', 'rd']);
+    expect(draft.refereeRoles.map(e => [e.referee.id, e.role, e.strip])).toEqual([
+      ['rb', 'P', 0],
+      ['ra', 'A', 0],
+      ['rd', 'A', 0],
+    ]);
+    expect(pill()).toHaveTextContent('Arbrb / Arbra / Arbrd');
     // Brouillon seulement : rien n'est écrit (ADR-0053)
     expect(call).not.toHaveBeenCalled();
   });
@@ -557,7 +567,9 @@ describe('PoolPrepView — arbitres de la préparation (docs/adr/0053)', () => {
   it('proposition du moteur en aperçu, appliquée par numéro de poule', async () => {
     const call = vi.fn(async (..._args: unknown[]) => ({
       dryRun: true,
-      assignments: [{ poolNumber: 1, referee: 'Prenomrb Arbrb', refereeId: 'rb' }],
+      assignments: [
+        { poolNumber: 1, referee: 'Prenomrb Arbrb', refereeId: 'rb', role: 'P', strip: 0 },
+      ],
       unassigned: [],
       warnings: [],
     }));
@@ -573,12 +585,14 @@ describe('PoolPrepView — arbitres de la préparation (docs/adr/0053)', () => {
     expect(sent.composition[0].number).toBe(1);
   });
 
-  it('poule dédoublée : pistes envoyées, un arbitre par piste dans l’ordre (docs/adr/0074 §5)', async () => {
+  it('poule dédoublée : sur chaque piste son P puis ses A, renvoyés avec leur piste (ADR-0084 §1, §5)', async () => {
     const call = vi.fn(async (..._args: unknown[]) => ({
       dryRun: true,
+      // Ordre du moteur : les principaux par piste, puis les assistants
       assignments: [
-        { poolNumber: 1, referee: 'Prenomrb Arbrb', refereeId: 'rb' },
-        { poolNumber: 1, referee: 'Prenomra Arbra', refereeId: 'ra' },
+        { poolNumber: 1, referee: 'Prenomrb Arbrb', refereeId: 'rb', role: 'P', strip: 0 },
+        { poolNumber: 1, referee: 'Prenomra Arbra', refereeId: 'ra', role: 'P', strip: 1 },
+        { poolNumber: 1, referee: 'Prenomrc Arbrc', refereeId: 'rc', role: 'A', strip: 0 },
       ],
       unassigned: [],
       warnings: [],
@@ -586,9 +600,21 @@ describe('PoolPrepView — arbitres de la préparation (docs/adr/0053)', () => {
     const { lastReferees, query } = setup({ call, stripsPerPool: 2 });
     await waitFor(() => expect(query).toHaveBeenCalled());
     fireEvent.click(screen.getByRole('button', { name: 'Proposer les arbitres' }));
-    await waitFor(() => expect(lastReferees()).toEqual(['rb', 'ra']));
+    await waitFor(() => expect(lastReferees()).toEqual(['rb', 'ra', 'rc']));
     const sent = call.mock.calls[0][1] as { composition: Array<{ strips?: number[] }> };
     expect(sent.composition[0].strips).toEqual([1, 2]);
+    // Aperçu suivant : la composition renvoie rôles et pistes (jamais « P0, P1, A0 » en refereeIds)
+    fireEvent.click(screen.getByRole('button', { name: 'Proposer les arbitres' }));
+    await waitFor(() => expect(call).toHaveBeenCalledTimes(2));
+    const again = call.mock.calls[1][1] as {
+      composition: Array<{ refereeIds?: string[]; referees?: unknown[] }>;
+    };
+    expect(again.composition[0].refereeIds).toBeUndefined();
+    expect(again.composition[0].referees).toEqual([
+      { refereeId: 'rb', role: 'P', strip: 0 },
+      { refereeId: 'rc', role: 'A', strip: 0 },
+      { refereeId: 'ra', role: 'P', strip: 1 },
+    ]);
   });
 
   it('les arbitres déjà choisis partent dans la composition de la proposition', async () => {
@@ -603,8 +629,10 @@ describe('PoolPrepView — arbitres de la préparation (docs/adr/0053)', () => {
     await screen.findByText('Proposer les arbitres');
     fireEvent.click(screen.getByRole('button', { name: 'Proposer les arbitres' }));
     await waitFor(() => expect(call).toHaveBeenCalled());
-    const sent = call.mock.calls[0][1] as { composition: Array<{ refereeIds?: string[] }> };
-    expect(sent.composition[0].refereeIds).toEqual(['rb']);
+    const sent = call.mock.calls[0][1] as {
+      composition: Array<{ referees?: Array<{ refereeId: string; role: string }> }>;
+    };
+    expect(sent.composition[0].referees).toEqual([{ refereeId: 'rb', role: 'P', strip: 0 }]);
   });
 
   it('les arbitres suivent le numéro de poule à un nouveau tirage', async () => {
@@ -744,7 +772,14 @@ describe('PoolPrepView — préparation figée après le lancement (docs/adr/006
     expect(pill).not.toBeDisabled();
     fireEvent.click(pill);
     fireEvent.click(await screen.findByRole('button', { name: /Arbrb Prenomrb/ }));
-    expect(onRefereesChange).toHaveBeenCalledWith('p1', [expect.objectContaining({ id: 'rb' })]);
+    fireEvent.click(screen.getByRole('button', { name: /Valider \(1\)/ }));
+    expect(onRefereesChange).toHaveBeenCalledWith('p1', [
+      expect.objectContaining({
+        referee: expect.objectContaining({ id: 'rb' }),
+        role: 'P',
+        strip: 0,
+      }),
+    ]);
     // Pas d'affichage anticipé : l'arbitre apparaît avec l'état relu (initialPools)
     expect(pill).toHaveTextContent('+Arbitre');
   });
@@ -756,7 +791,10 @@ describe('PoolPrepView — préparation figée après le lancement (docs/adr/006
     const ra = await screen.findByRole('button', { name: /Arbra Prenomra/ });
     expect(ra).toHaveTextContent(/Conflit de neutralité : club/);
     fireEvent.click(ra);
-    expect(onRefereesChange).toHaveBeenCalledWith('p1', [expect.objectContaining({ id: 'ra' })]);
+    fireEvent.click(screen.getByRole('button', { name: /Valider \(1\)/ }));
+    expect(onRefereesChange).toHaveBeenCalledWith('p1', [
+      expect.objectContaining({ referee: expect.objectContaining({ id: 'ra' }), role: 'P' }),
+    ]);
   });
 
   it('arbitre occupé ailleurs dans la journée, vue figée : avertissement sans refus (ADR-0053, 0066 §2)', async () => {
@@ -780,7 +818,10 @@ describe('PoolPrepView — préparation figée après le lancement (docs/adr/006
       const rb = await screen.findByRole('button', { name: /Arbrb Prenomrb/ });
       expect(rb).toHaveTextContent(/Occupé ailleurs : .*Sabre U15/);
       fireEvent.click(rb);
-      expect(onRefereesChange).toHaveBeenCalledWith('p1', [expect.objectContaining({ id: 'rb' })]);
+      fireEvent.click(screen.getByRole('button', { name: /Valider \(1\)/ }));
+      expect(onRefereesChange).toHaveBeenCalledWith('p1', [
+        expect.objectContaining({ referee: expect.objectContaining({ id: 'rb' }) }),
+      ]);
     } finally {
       busy.value = {};
     }

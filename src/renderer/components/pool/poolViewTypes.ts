@@ -3,6 +3,7 @@
  * Licensed under GPL-3.0
  */
 import type { Fencer, Pool, Referee, Weapon } from '../../../shared/types';
+import type { PoolRefereePick } from './refereePicks';
 import type { Arena } from '../../../shared/types/remote';
 
 /** Poules figées par le tirage du tableau (#1996) */
@@ -82,9 +83,8 @@ export interface PoolViewProps {
     fencerA?: Fencer | null,
     fencerB?: Fencer | null
   ) => void;
-  onRefereeAssigned?: (poolId: string, referees: Referee[]) => void;
-  /** Nombre max d'arbitres assignables simultanément (mode expert) ; 1 = sélection unique */
-  maxRefereesPerPool?: number;
+  /** Arbitres choisis avec leur rôle et leur piste (docs/adr/0084) : liste complète de la poule */
+  onRefereeAssigned?: (poolId: string, picks: PoolRefereePick[]) => void;
   /** Arbitres de la compétition utilisés par le remplissage automatique (gestion des arbitres active) */
   autoFillReferees?: Referee[];
   /** Arbitres assignés par le remplissage automatique (matchId → arbitre) */

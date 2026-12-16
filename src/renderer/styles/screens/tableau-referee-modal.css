@@ -10,3 +10,18 @@
   font-size: 0.875rem;
   text-align: center;
 }
+
+/* Un arbitre et son rôle P / A / V (docs/adr/0084 §9) */
+.tableau-referee-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: stretch;
+}
+
+.tableau-referee-row > .btn {
+  flex: 1;
+}
+
+.tableau-referee-role {
+  min-width: 9rem;
+}

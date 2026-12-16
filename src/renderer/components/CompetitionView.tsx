@@ -249,8 +249,6 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
     tableMaxScore,
     thirdPlaceMatch,
     playAllPositions,
-    maxRefereesPerPool,
-    maxRefereesPerMatch,
     autoFillReferees,
     poolHistory,
     appelFencers,
@@ -702,7 +700,6 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
               fencers={seededTeamFencers}
               competitionId={competition.id}
               refereePlanning={!entryOrderProvisional}
-              maxRefereesPerPool={maxRefereesPerPool}
               refereeingSettings={competition.settings?.refereeing}
               initialPools={pools.length > 0 ? pools : undefined}
               maxScore={poolMaxScore}
@@ -964,7 +961,6 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
             remoteStripStart={remoteStripStart}
             isRemoteActive={isRemoteActive}
             remoteServerUrl={remoteServerUrl}
-            maxRefereesPerMatch={maxRefereesPerMatch}
             autoFillReferees={autoFillReferees}
             tieBreakByVictory={tieBreakByVictory}
             updateFencer={updateFencer}

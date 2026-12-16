@@ -57,7 +57,6 @@ export function useTableauViewState(ctx: Ctx) {
     consolationBrackets: consolationBracketsprop = [],
     onConsolationBracketsChange,
     readOnly = false,
-    maxRefereesPerMatch = 1,
     autoFillReferees,
     tieBreakByVictory = false,
   } = ctx;
@@ -398,7 +397,6 @@ export function useTableauViewState(ctx: Ctx) {
     competitionId,
     onConsolationBracketsChange,
     readOnly,
-    maxRefereesPerMatch,
     autoFillReferees,
     tieBreakByVictory,
     t,

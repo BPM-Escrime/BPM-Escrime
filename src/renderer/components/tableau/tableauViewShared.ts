@@ -3,7 +3,7 @@
  * Licensed under GPL-3.0
  */
 import React from 'react';
-import { Fencer, PoolRanking, Weapon } from '../../../shared/types';
+import { Fencer, PoolRanking, RefereeRole, Weapon } from '../../../shared/types';
 import {
   TableauMatch,
   FinalResult,
@@ -106,10 +106,10 @@ export interface TableauViewProps {
     matchId: string;
     strip?: number | null;
     refereeId?: string | null;
+    /** Liste complète des arbitres du match avec leur rôle (docs/adr/0084) */
+    referees?: Array<{ refereeId: string; role: RefereeRole }>;
   }) => void;
   readOnly?: boolean;
-  /** Nombre max d'arbitres par match (mode expert) ; 1 = sélection unique */
-  maxRefereesPerMatch?: number;
   /** Arbitres utilisés par le remplissage automatique (gestion des arbitres active) */
   autoFillReferees?: Array<{
     id: string;

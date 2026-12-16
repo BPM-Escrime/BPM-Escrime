@@ -64,7 +64,6 @@ export function usePoolViewState(ctx: Ctx) {
     cardScale = 1,
     onMatchArenaChange,
     onRefereeAssigned,
-    maxRefereesPerPool: refereesSetting = 1,
     autoFillReferees,
     onAutoFillReferees,
     waveMatchIds,
@@ -73,8 +72,8 @@ export function usePoolViewState(ctx: Ctx) {
 
   const { t } = useTranslation();
   const { showToast, showUndoToast } = useToast();
-  // Poule dédoublée : un arbitre par piste, dans l'ordre des pistes (docs/adr/0074 §5)
-  const maxRefereesPerPool = isSplitPool(pool) ? pool.strips!.length : refereesSetting;
+  // Poule dédoublée : P puis A sur chaque piste (docs/adr/0074 §5, 0084 §1) ; aucun plafond
+  const refereeStrips = isSplitPool(pool) ? pool.strips : undefined;
   // Paires de la vague en cours, repérées par tireurs (cellules de la matrice)
   const waveHighlightPairs = useMemo(() => {
     if (!waveMatchIds?.size) return undefined;
@@ -153,22 +152,23 @@ export function usePoolViewState(ctx: Ctx) {
     showRefereeModal,
     competitionReferees,
     isLoadingReferees,
-    pendingRefereeIds,
+    selection: refereeSelection,
+    activeStrip: refereeActiveStrip,
+    setActiveStrip: setRefereeActiveStrip,
+    assignedPicks,
     assignedReferees,
     openRefereeModal,
     closeRefereeModal,
-    handleAssignReferee,
+    clearReferees,
     togglePendingReferee,
     confirmPendingReferees,
   } = usePoolReferees({
     poolId: pool.id,
-    initialReferees: pool.referees ?? [],
+    pool,
+    stripCount: refereeStrips?.length ?? 1,
     competitionId,
-    maxRefereesPerPool,
     onRefereeAssigned,
   });
-  const isMultiReferee = maxRefereesPerPool > 1;
-  const assignedReferee = assignedReferees[0] ?? null;
   const [hoveredFencerIds, setHoveredFencerIds] = useState<Set<string>>(new Set());
   const quickMouseScoring = getPref('quickMouseScoring');
   const { simplified: simplifiedInputMode, chained: chainedInputMode } =
@@ -337,7 +337,6 @@ export function usePoolViewState(ctx: Ctx) {
     remoteServerUrl,
     stripQr,
     cardScale,
-    maxRefereesPerPool,
     autoFillReferees,
     onAutoFillReferees,
     waveMatchIds,
@@ -392,15 +391,17 @@ export function usePoolViewState(ctx: Ctx) {
     showRefereeModal,
     competitionReferees,
     isLoadingReferees,
-    pendingRefereeIds,
+    refereeStrips,
+    refereeSelection,
+    refereeActiveStrip,
+    setRefereeActiveStrip,
+    assignedPicks,
     assignedReferees,
     openRefereeModal,
     closeRefereeModal,
-    handleAssignReferee,
+    clearReferees,
     togglePendingReferee,
     confirmPendingReferees,
-    isMultiReferee,
-    assignedReferee,
     hoveredFencerIds,
     setHoveredFencerIds,
     quickMouseScoring,

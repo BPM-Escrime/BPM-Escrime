@@ -88,7 +88,6 @@ export function useCompetitionPhaseFlow(ctx: Ctx) {
     announcedStarts,
     tieBreakByVictory,
     poolMaxScore,
-    maxRefereesPerPool,
     updateScore,
     resetMatch,
     cancelMatch,
@@ -352,7 +351,6 @@ export function useCompetitionPhaseFlow(ctx: Ctx) {
       competitionTitle={competition.title}
       tieBreakByVictory={tieBreakByVictory}
       poolMaxScore={poolMaxScore}
-      maxRefereesPerPool={maxRefereesPerPool}
       updateScore={updateScore}
       resetMatch={resetMatch}
       cancelMatch={cancelMatch}
