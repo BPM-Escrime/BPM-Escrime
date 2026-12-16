@@ -188,7 +188,7 @@ toutes ; filtre dans la bibliothèque et le sélecteur d'exercices). Filtre par 
 catégorie (une catégorie montre aussi les exercices communs). Dans le plan d'une séance,
 **Depuis la bibliothèque** propose les exercices des catégories du cours et les exercices
 communs. Export / import de fichier (doublons titre + famille ignorés, dans le club).
-**La bibliothèque est propre au club** (ADR-0085) : un exercice créé ou importé n'est visible que dans
+**La bibliothèque est propre au club** : un exercice créé ou importé n'est visible que dans
 son club. À la mise à jour, chaque club a reçu une copie des exercices existants.
 
 Huit exemples d'exercices complets, à recopier ou adapter, sont réunis dans
