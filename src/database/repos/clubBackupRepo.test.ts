@@ -2,6 +2,7 @@
  * Mode Club : sauvegarde d'un club et rechargement sur un autre poste. SQLite réel.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
+import { Weapon } from '../../shared/types';
 import { ClubRepo } from './clubRepo';
 import { ClubInventoryRepo } from './clubInventoryRepo';
 import { ClubExerciseRepo } from './clubExerciseRepo';
@@ -121,31 +122,34 @@ describe.skipIf(!DatabaseSync)('ClubBackupRepo (sauvegarde / chargement d’un c
     const m = a.club.listMembers(cid, true);
     const multi = a.club.createSession(cid, {
       date: '2026-11-17',
-      weapons: ['F', 'E'],
+      weapons: [Weapon.FOIL, Weapon.EPEE],
     });
     a.club.createBout({
       sessionId: multi.id,
       memberAId: m[0].id,
       memberBId: m[1].id,
-      weapon: 'E' as never,
+      weapon: Weapon.EPEE,
     });
     const file = await encodeClubBackup(a.backup.exportClub(cid));
     b.backup.importClub(await decodeClubBackup(file));
     const copy = b.club.listSessions(cid).find(x => x.id === multi.id)!;
-    expect(copy.weapons).toEqual(['F', 'E']);
-    expect(copy.weapon).toBe('F');
+    expect(copy.weapons).toEqual([Weapon.FOIL, Weapon.EPEE]);
+    expect(copy.weapon).toBe(Weapon.FOIL);
     const bouts = b.club.listBouts({ clubId: cid, includeUnfinished: true });
-    expect(bouts.some(x => x.sessionId === multi.id && x.weapon === 'E')).toBe(true);
+    expect(bouts.some(x => x.sessionId === multi.id && x.weapon === Weapon.EPEE)).toBe(true);
   });
 
   it('sauvegarde antérieure sans colonne weapons : liste reconstruite de weapon (docs/adr/0086)', () => {
     const data = a.backup.exportClub(cid);
     data.tables.club_sessions = (data.tables.club_sessions ?? []).map(r => {
       const { weapons: _drop, ...rest } = r as Record<string, unknown>;
-      return { ...rest, weapon: 'S' } as never;
+      return { ...rest, weapon: Weapon.SABRE } as never;
     });
     b.backup.importClub(data);
-    expect(b.club.listSessions(cid)[0]).toMatchObject({ weapon: 'S', weapons: ['S'] });
+    expect(b.club.listSessions(cid)[0]).toMatchObject({
+      weapon: Weapon.SABRE,
+      weapons: [Weapon.SABRE],
+    });
   });
 
   it('séance archivée : statut conservé par le fichier .bpclub (docs/adr/0057)', async () => {
