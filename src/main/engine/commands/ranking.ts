@@ -167,8 +167,12 @@ export function clearTableau(
         : {}),
       ...(legacyMode ? { rapieres } : {}),
     });
-    if (had > 0)
+    if (had > 0) {
+      // Arbitres des cases retirées (docs/adr/0084 §2) : jamais relus par une étape close qui
+      // partage leurs identifiants
+      ctx.db.refereeAssignments.clearTableau(comp.id, group ?? null);
       recordEvents(ctx, comp.id, [{ type: EVENT.tableauCleared, payload: group ? { group } : {} }]);
+    }
   });
   emitSession(ctx, comp.id);
   return report;

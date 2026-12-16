@@ -12,9 +12,11 @@
  *    diffère du principal de sa poule (de sa piste, même s'il est le principal d'une autre) :
  *    affectation propre au match ; sinon le match reprend les arbitres de sa poule ;
  * 4. matchs de tableau de l'état de session (tableau unique, tableaux de classement, consolante,
- *    tableaux des groupes) : `referee` en P, les autres de `referees` en A, dans l'ordre. Le
- *    principal d'un match de tableau est repris de l'état de session et non de
- *    `matches.referee_id` : un tableau tiré de nouveau garde en base l'ancien arbitre de la case
+ *    tableaux des groupes, tableaux arrêtés clos de `stageHistory`) : `referee` en P, les autres
+ *    de `referees` en A, dans l'ordre. Un identifiant présent à la fois dans le tableau en cours
+ *    et dans une étape close (identifiants déterministes) : le tableau en cours d'abord, puis
+ *    l'étape la plus récente. Le principal d'un match de tableau est repris de l'état de
+ *    session et non de `matches.referee_id` : un tableau tiré de nouveau garde en base l'ancien arbitre de la case
  *    (l'enregistrement du tableau ne le remet pas à zéro), l'état de session seul fait foi ;
  * 5. `matches.referee_id` des matchs de tableau repris : recalé sur le P de la table, NULL sinon.
  * Arbitre absent de l'épreuve, ou épreuve absente : ligne ignorée (clés étrangères).
@@ -74,22 +76,34 @@ slot AS (
   WHERE g.type = 'object'
 ),
 list AS (
-  SELECT competition_id, json_extract(t, '$.tableauMatches') AS ms FROM slot
+  SELECT competition_id, json_extract(t, '$.tableauMatches') AS ms, 0 AS prio FROM slot
   UNION ALL
-  SELECT slot.competition_id, json_extract(b.value, '$.matches')
+  SELECT slot.competition_id, json_extract(b.value, '$.matches'), 0
   FROM slot, json_each(${jsonOr(`json_extract(slot.t, '$.consolationBrackets')`, 'array', '[]')}) b
   WHERE b.type = 'object'
   UNION ALL
-  SELECT competition_id, json_extract(t, '$.plate.matches') FROM slot
+  SELECT competition_id, json_extract(t, '$.plate.matches'), 0 FROM slot
   WHERE json_type(t, '$.plate') = 'object'
+  UNION ALL
+  -- Tableaux arrêtés clos (ADR-0037) : après le tableau en cours, le plus récent d'abord
+  SELECT slot.competition_id, json_extract(st.value, '$.matches'),
+    json_array_length(${jsonOr(`json_extract(slot.t, '$.stageHistory')`, 'array', '[]')}) - st.key
+  FROM slot, json_each(${jsonOr(`json_extract(slot.t, '$.stageHistory')`, 'array', '[]')}) st
+  WHERE st.type = 'object' AND json_extract(st.value, '$.kind') = 'tableau'
 ),
-tm AS (
-  SELECT list.competition_id, m.value AS match,
+cand AS (
+  SELECT list.competition_id, m.value AS match, list.prio,
     list.competition_id || '-' || json_extract(m.value, '$.id') AS target_id,
     CASE json_type(m.value, '$.referee') WHEN 'object' THEN json_extract(m.value, '$.referee.id')
       WHEN 'text' THEN json_extract(m.value, '$.referee') END AS principal
   FROM list, json_each(${jsonOr('list.ms', 'array', '[]')}) m
   WHERE m.type = 'object' AND json_type(m.value, '$.id') IN ('text', 'integer')
+),
+-- Identifiant présent plusieurs fois (identifiants déterministes) : une seule source retenue
+tm AS (
+  SELECT competition_id, match, target_id, principal FROM (
+    SELECT cand.*, ROW_NUMBER() OVER (PARTITION BY target_id ORDER BY prio) AS rn FROM cand
+  ) WHERE rn = 1
 )`;
 
 /** Instructions de la migration 61, dans l'ordre */

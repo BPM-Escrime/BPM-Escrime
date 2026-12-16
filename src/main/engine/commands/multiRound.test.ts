@@ -33,6 +33,7 @@ import { CONTRACT_MCP_TOOLS } from '../api/mcpAdapter';
 import { contract } from '../../../shared/api/contract';
 import { competitionResultsXml } from './exportResults';
 import { fieXsdErrors } from '../../../shared/utils/__tests__/fieXsd';
+import { REFEREE_ASSIGNMENTS_SQL } from '../../../database/migrations/refereeAssignmentsMigration';
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
   default: (await import('../../../database/testing/nodeSqliteDatabase')).NodeSqliteDatabase,
@@ -701,6 +702,43 @@ d('tableau arrêté puis tour de poules (docs/adr/0037, 0042)', () => {
       expect(phase).toMatch(
         new RegExp(
           `<Arbitre REF="${rp}" Role="P"/>\\s*<Arbitre REF="${ra}" Role="A"/>\\s*<Arbitre REF="${rv}" Role="V"/>`
+        )
+      );
+      if (profile === 'fie') expect(await fieXsdErrors(xml)).toEqual([]);
+    }
+  });
+
+  it('export XML : tableau arrêté clos d’une épreuve migrée, arbitres de la session repris par la migration 61 (docs/adr/0084 §2, §8)', async () => {
+    const { comp } = await stopped();
+    for (const club of ['RP', 'RA'])
+      db.createReferee(comp.id, { name: `Arbitre ${club}`, club, nationality: 'FRA' } as never);
+    const byClub = new Map(db.getRefereesByCompetition(comp.id).map(r => [r.club, r]));
+    const lite = (club: string) => {
+      const r = byClub.get(club)!;
+      return { id: r.id, firstName: r.firstName, lastName: r.lastName };
+    };
+    // Données d'avant la table : arbitres rangés dans l'étape close de l'état de session
+    const state = session(comp.id);
+    const stage = state.stageHistory.findLast((x: any) => x.kind === 'tableau');
+    const target = stage.matches.find((m: any) => m.round === 16 && m.fencerA && m.fencerB);
+    target.referee = lite('RP');
+    target.referees = [lite('RP'), lite('RA')];
+    db.saveSessionState(comp.id, state);
+    expect(db.refereeAssignments.listForTarget('match', `${comp.id}-${target.id}`)).toEqual([]);
+    const raw = (db as unknown as { db: { exec(sql: string): void } }).db;
+    for (const sql of REFEREE_ASSIGNMENTS_SQL) raw.exec(sql);
+    expect(db.refereeAssignments.listForTarget('match', `${comp.id}-${target.id}`)).toEqual([
+      { refereeId: byClub.get('RP')!.id, role: 'P', strip: 0, position: 0 },
+      { refereeId: byClub.get('RA')!.id, role: 'A', strip: 0, position: 0 },
+    ]);
+    for (const profile of ['ffe', 'fie'] as const) {
+      const xml = competitionResultsXml(ctx, comp.id, { profile });
+      const ref = (club: string) =>
+        xml.match(new RegExp(`<Arbitre ID="(\\d+)"[^>]*Club="${club}"`))?.[1];
+      const phase = xml.slice(xml.indexOf('<PhaseDeTableaux'));
+      expect(phase).toMatch(
+        new RegExp(
+          `<Arbitre REF="${ref('RP')}" Role="P"/>\\s*<Arbitre REF="${ref('RA')}" Role="A"/>`
         )
       );
       if (profile === 'fie') expect(await fieXsdErrors(xml)).toEqual([]);

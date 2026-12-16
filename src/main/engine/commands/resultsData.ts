@@ -64,7 +64,9 @@ export function resultsData(ctx: CommandContext, competitionId: string) {
     tableauMatches,
     // Tableau du XML (ADR-0076 décision 6) : le tableau en cours, sinon le dernier tableau
     // arrêté clos, sauf s'il précède le dernier tour de poules écrit ; tableau arrêté clos : rôles
-    // relus dans la table aussi (docs/adr/0084 §8)
+    // relus dans la table aussi (docs/adr/0084 §8). Limite : un tableau tiré après l'étape
+    // reprend ses identifiants et efface leurs arbitres (buildBracket, clearTableau), l'étape
+    // reste alors sans arbitre au XML, jamais avec ceux d'un autre tableau
     xmlTableauMatches: tableau(
       xmlTableauMatches({
         current: tableauMatches,

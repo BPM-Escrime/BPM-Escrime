@@ -226,6 +226,51 @@ describe.skipIf(!DatabaseSync)('migration 61 : arbitres avec leur rôle', () => 
     expect(rows('c1-G1:plate-4-0')).toEqual([['r1', 'P', 0, 0]]);
   });
 
+  it('tableaux arrêtés clos (stageHistory) : P et A repris ; identifiant partagé : tableau en cours, puis étape la plus récente', () => {
+    session('c1', {
+      // Tableau en cours : la case 16-0 existe aussi dans les deux étapes closes
+      tableauMatches: [{ id: '16-0', referee: r('r4'), referees: [r('r4')] }],
+      stageHistory: [
+        { kind: 'pools', round: 1 },
+        {
+          kind: 'tableau',
+          matches: [
+            { id: '16-0', referee: r('r1'), referees: [r('r1'), r('r2')] },
+            { id: '16-1', referee: r('r1'), referees: [r('r1'), r('r2'), r('r3')] },
+            { id: '16-2', referee: r('r2'), referees: [r('r2')] },
+          ],
+        },
+        {
+          kind: 'tableau',
+          matches: [
+            { id: '16-0', referee: r('r3'), referees: [r('r3'), r('r1')] },
+            { id: '16-1', referee: r('r2'), referees: [r('r2'), r('r4')] },
+          ],
+        },
+      ],
+    });
+    match('c1-16-1', null, 'r3');
+    match('c1-16-2', null, null);
+    expect(() => V61.up({ run })).not.toThrow();
+    // Tableau en cours d'abord
+    expect(rows('c1-16-0')).toEqual([['r4', 'P', 0, 0]]);
+    // Puis l'étape la plus récente, avec ses assistants dans l'ordre
+    expect(rows('c1-16-1')).toEqual([
+      ['r4', 'A', 0, 0],
+      ['r2', 'P', 0, 0],
+    ]);
+    // Case de l'étape la plus ancienne seule : reprise
+    expect(rows('c1-16-2')).toEqual([['r2', 'P', 0, 0]]);
+    const column = (id: string) =>
+      (
+        db.prepare('SELECT referee_id FROM matches WHERE id = ?').all(id) as {
+          referee_id: string | null;
+        }[]
+      )[0].referee_id;
+    expect(column('c1-16-1')).toBe('r2');
+    expect(column('c1-16-2')).toBe('r2');
+  });
+
   it('JSON invalide, arbitre ou épreuve inconnus : ignorés ; reprise rejouable', () => {
     competition('c2');
     session('c2', '{pas du json');

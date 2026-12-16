@@ -432,6 +432,10 @@ d('rôles enregistrés et relus (docs/adr/0084 §2, §5)', () => {
       2
     );
     await call('clearTableau', { competitionId: comp.id });
+    // Tableau retiré : ses arbitres aussi, jamais relus par une étape close qui partagerait
+    // ses identifiants (docs/adr/0084 §8)
+    expect(db.refereeAssignments.listForTarget('match', `${comp.id}-${semi.matchId}`)).toEqual([]);
+    expect(db.getMatch(`${comp.id}-${semi.matchId}`)?.referee ?? null).toBeNull();
     buildBracket(ctx, comp.id, { thirdPlaceMatch: false });
     expect(db.refereeAssignments.listForTarget('match', `${comp.id}-${semi.matchId}`)).toEqual([]);
     const m = (await state(comp.id)).tableauMatches.find(x => x.id === semi.matchId)!;
