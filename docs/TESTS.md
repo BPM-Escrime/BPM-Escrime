@@ -120,10 +120,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 34 | 329 |
-| `src/main/` | 245 | 2347 |
+| `src/main/` | 245 | 2355 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 67 | 360 |
-| `src/renderer/components/` | 210 | 1394 |
+| `src/renderer/components/` | 210 | 1395 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
 | `src/remote/` | 71 | 542 |
 | `src/renderer/api/` | 10 | 47 |
@@ -137,13 +137,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 8 | 44 |
-| `src/shared/domain/` | 141 | 1921 |
+| `src/shared/domain/` | 141 | 1929 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **976** | **8455** |
+| **Total** | **976** | **8472** |
 
-Unitaires : 947 fichiers, 8385 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 947 fichiers, 8402 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3671,7 +3671,7 @@ Unitaires : 947 fichiers, 8385 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/api/wsAdapter.test.ts</code> — 18 tests</summary>
+<summary><code>src/main/engine/api/wsAdapter.test.ts</code> — 22 tests</summary>
 
 - refuse une poignée de main sans jeton valide
 - sert une requête de lecture de l’épreuve du serveur
@@ -3680,7 +3680,10 @@ Unitaires : 947 fichiers, 8385 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - retire licence et date de naissance, masque les noms selon le réglage RGPD
 - abonnement : événements de l’épreuve, désabonnement, libération à la déconnexion
 - wsRefusal : seuls les droits de lecture passent
-- lit toutes les épreuves de la journée, pas seulement celle du serveur
+- ne voit que les épreuves de ses portées (ADR-0029, amendée le 2026-12-15)
+- l'avancement des épreuves est filtré comme la liste
+- %s est refusé à un compte à portée limitée (lecture sans épreuve) _(each)_
+- sans épreuve désignée (portée station), voit toutes les épreuves de la journée
 - pointe dans ses épreuves, au journal au nom du compte (source station)
 - refuse hors portée, l’orchestration sans bail et les fonctions du poste
 - plafond des abonnements : 20 sans compte, celui d’une application avec compte (#2727)
@@ -3690,18 +3693,21 @@ Unitaires : 947 fichiers, 8385 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - refus d’un compte consigné au journal de sécurité, sans entrée ni nom (ADR-0054 § 8)
 - refus lease\_required consigné au journal de sécurité (ADR-0054 § 8)
 - avis de toutes les épreuves : épreuve créée sur le serveur reçue par le client (#2720)
+- avis d’une épreuve hors des portées du compte : jamais relayé
 - wsAccountRefusal : lecture sans épreuve servie, commande sans épreuve refusée (#2720)
 
 </details>
 
 <details>
-<summary><code>src/main/engine/api/wsLocalRefusal.test.ts</code> — 8 tests</summary>
+<summary><code>src/main/engine/api/wsLocalRefusal.test.ts</code> — 10 tests</summary>
 
 - **wsRefusal : opérations %s\*** _(each)_
   - le contrat compte des opérations de ce groupe
   - aucun droit du groupe n’est servi sur le réseau
   - %s est refusé (permission\_denied) _(each)_
   - %s est refusé à un compte, même admin (permission\_denied) _(each)_
+  - %s est servi à un compte qui détient club:\* _(each)_
+  - %s est refusé à un compte sans club:\* _(each)_
 - **comptes et rôles : servis à qui détient station:manage\_accounts (ADR-0054 § 7)**
   - le contrat compte ces opérations, jamais en outil MCP
   - %s : refusé sans le droit, servi avec lui _(each)_
@@ -3723,7 +3729,7 @@ Unitaires : 947 fichiers, 8385 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/api/wsServerMode.test.ts</code> — 13 tests</summary>
+<summary><code>src/main/engine/api/wsServerMode.test.ts</code> — 15 tests</summary>
 
 - **--server : fonctions du poste au rôle admin (ADR-0060)**
   - admin accède aux fonctions du poste (listStationAccounts, getStationSettings)
@@ -3741,6 +3747,9 @@ Unitaires : 947 fichiers, 8385 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - getStationSettings : agentFolders retiré, le reste conservé
   - updateStationSettings : agentFolders retiré aussi (réponse de la modification)
   - autres opérations et erreurs : sortie inchangée
+- **Mode Club en --server : fichiers de données au seul rôle admin (ADR-0054 § 1)**
+  - %s : refusé à dayDirector, servi à admin _(each)_
+  - getClub : servi à dayDirector, même en --server
 
 </details>
 
@@ -9169,7 +9178,7 @@ Unitaires : 947 fichiers, 8385 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/StationRolesSettings.test.tsx</code> — 12 tests</summary>
+<summary><code>src/renderer/components/StationRolesSettings.test.tsx</code> — 13 tests</summary>
 
 - **rôles personnalisés (ADR-0054 § 2)**
   - cases des seules permissions accordables ; rôle créé puis supprimé par le contrat
@@ -9187,6 +9196,8 @@ Unitaires : 947 fichiers, 8385 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - **modification du rôle d’un compte existant**
   - rôle et portée remplacés par le contrat ; les autres rôles du compte sont gardés
   - refus du moteur à la modification : affiché, jamais décidé par l’écran
+- **sélecteur d’épreuves du compte**
+  - liste déroulante à choix multiple : les épreuves cochées deviennent ses portées
 
 </details>
 
@@ -15546,7 +15557,7 @@ Unitaires : 947 fichiers, 8385 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/stations/accountsV2.test.ts</code> — 23 tests</summary>
+<summary><code>src/shared/domain/stations/accountsV2.test.ts</code> — 31 tests</summary>
 
 - **parité avec les comptes de la version 1 (ADR-0054 § 6 : aucun droit gagné ni perdu)**
   - ${role}, ${label}
@@ -15565,7 +15576,7 @@ Unitaires : 947 fichiers, 8385 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - un retrait explicite est rendu comme retrait
 - **anti-escalade (ADR-0054 § 2)**
   - on ne définit qu’un rôle dont on détient toutes les permissions
-  - les fonctions du poste ne sont jamais accordables, station:manage\_accounts l’est
+  - les fonctions du poste ne sont jamais accordables, station:manage\_accounts et club:\* le sont
   - une portée plus large que la sienne est refusée
   - un retrait explicite chez le gestionnaire interdit de l’accorder
   - une lecture retirée au gestionnaire ne s’attribue ni ne se gère (ADR-0054 § 2)
@@ -15578,6 +15589,16 @@ Unitaires : 947 fichiers, 8385 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - le rôle principal est le plus large, et public sans rôle système
 - **permissions jamais accordables (ADR-0054 § 1)**
   - ignorées même si le fichier les porte
+- **Mode Club accordable (ADR-0054 § 1, amendée le 2026-12-15)**
+  - un rôle personnalisé ou l’attribution directe porte club:\*, à la portée station
+  - club:\* n’est accordé qu’à la portée station, jamais sur une épreuve
+  - l’attribution directe accorde club:write à la portée station
+  - seuls admin et dayDirector portent club:\* parmi les rôles système
+- **épreuves visibles (ADR-0029, amendée le 2026-12-15)**
+  - portées d’épreuve : seulement celles-là ; station ou aucune portée : toutes
+  - competitionDirector et checkIn à portées d’épreuve : seulement celles-là
+  - une écriture accordée sur la portée station donne toutes les épreuves
+  - lecture seule (public) et arbitre d’une arène : toutes les épreuves
 
 </details>
 
