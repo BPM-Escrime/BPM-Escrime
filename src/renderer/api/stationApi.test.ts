@@ -84,6 +84,8 @@ const CALLS: Array<[string, () => Promise<unknown>]> = [
   ],
   ['proxy.update (système)', () => api.proxy.update({ mode: 'system' })],
   ['proxy.test', () => api.proxy.test()],
+  ['updater.getAutoOnStart', () => api.updater.getAutoOnStart()],
+  ['updater.setAutoOnStart', () => api.updater.setAutoOnStart(true)],
   ['themes.list', () => api.themes.list()],
   ['themes.save', () => api.themes.save(theme)],
   ['themes.delete', () => api.themes.delete('custom-1')],

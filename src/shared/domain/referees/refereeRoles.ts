@@ -3,9 +3,10 @@
  * assistant (A), vidéo (V), codes du schéma FIE.
  * - au plus un P par piste, au plus un V, des A dans l'ordre ; un arbitre, un seul rôle ;
  * - une poule porte P et A, jamais V ; un match de tableau porte P, A et V ;
- * - poule dédoublée (docs/adr/0074 §5) : un P par piste (`strip` = rang de la piste), ni A ni V ;
- * - un match de poule reprend les arbitres de sa poule (poule dédoublée : le P de sa piste), sauf
- *   affectation propre au match.
+ * - poule dédoublée (docs/adr/0074 §5, 0084 §1 amendé le 2026-12-16) : sur chaque piste (`strip` =
+ *   rang de la piste) son P puis ses A dans l'ordre ; un arbitre sur une seule piste ; jamais V ;
+ * - un match de poule reprend les arbitres de sa poule (poule dédoublée : le P et les A de sa
+ *   piste), sauf affectation propre au match.
  * Le rôle ne se déduit de la position qu'en compatibilité d'entrée (`rolesFromRefereeIds`).
  * Pur : ni base, ni horloge.
  * Licensed under GPL-3.0
@@ -18,7 +19,7 @@ export const REFEREE_ROLES: readonly RefereeRole[] = ['P', 'A', 'V'];
 export type RefereeTarget =
   /** Poule : `strips` pistes (2 ou plus : poule dédoublée) */
   | { kind: 'pool'; strips: number }
-  /** Match de poule ; `split` : poule dédoublée (le P de sa piste seulement) */
+  /** Match de poule ; `split` : poule dédoublée (arbitres de sa piste) */
   | { kind: 'poolMatch'; split: boolean }
   | { kind: 'tableauMatch' };
 
@@ -39,22 +40,19 @@ export function sortRefereeRoles<T extends Pick<RefereeAssignment, 'role' | 'str
   );
 }
 
-/** Liste rangée : P par piste, A numérotés 0, 1… dans leur ordre, V ; piste 0 hors P */
+/** Liste rangée : P par piste, A de chaque piste numérotés 0, 1… dans leur ordre, V (piste 0) */
 export function normalizeRefereeRoles(list: readonly RefereeAssignment[]): RefereeAssignment[] {
-  let assistant = 0;
-  return sortRefereeRoles(list).map(a => ({
-    refereeId: a.refereeId,
-    role: a.role,
-    strip: a.role === 'P' ? a.strip : 0,
-    position: a.role === 'A' ? assistant++ : 0,
-  }));
+  const assistants = new Map<number, number>();
+  return sortRefereeRoles(list).map(a => {
+    const strip = a.role === 'V' ? 0 : a.strip;
+    const position = a.role === 'A' ? (assistants.get(strip) ?? 0) : 0;
+    if (a.role === 'A') assistants.set(strip, position + 1);
+    return { refereeId: a.refereeId, role: a.role, strip, position };
+  });
 }
 
-const allowedRoles = (target: RefereeTarget): readonly RefereeRole[] => {
-  if (target.kind === 'tableauMatch') return REFEREE_ROLES;
-  const split = target.kind === 'pool' ? target.strips > 1 : target.split;
-  return split ? ['P'] : ['P', 'A'];
-};
+const allowedRoles = (target: RefereeTarget): readonly RefereeRole[] =>
+  target.kind === 'tableauMatch' ? REFEREE_ROLES : ['P', 'A'];
 
 const ROLE_LABEL: Record<RefereeRole, string> = { P: 'principal', A: 'assistant', V: 'vidéo' };
 
@@ -75,30 +73,31 @@ export function checkRefereeRoles(
       const where =
         target.kind === 'tableauMatch'
           ? 'ce match'
-          : allowed.length === 1
-            ? 'une poule dédoublée (un principal par piste, docs/adr/0074 §5)'
-            : target.kind === 'pool'
-              ? 'une poule (principal et assistants seulement)'
-              : 'un match de poule (principal et assistants seulement)';
+          : target.kind === 'pool'
+            ? 'une poule (principal et assistants seulement)'
+            : 'un match de poule (principal et assistants seulement)';
       return { code: 'invalid_input', message: `Rôle ${ROLE_LABEL[a.role]} refusé pour ${where}` };
     }
     if (
       !Number.isInteger(a.strip) ||
       a.strip < 0 ||
       a.strip >= strips ||
-      (a.role !== 'P' && a.strip !== 0)
+      (a.role === 'V' && a.strip !== 0)
     )
       return {
         code: 'invalid_input',
         message:
           strips > 1
             ? `Piste ${a.strip} hors de la poule dédoublée (rang 0 à ${strips - 1})`
-            : 'Piste réservée aux principaux d’une poule dédoublée',
+            : 'Piste réservée aux arbitres d’une poule dédoublée',
       };
     if (seen.has(a.refereeId))
       return {
         code: 'referee_already_assigned',
-        message: `Arbitre ${a.refereeId} : un seul rôle sur une rencontre`,
+        message:
+          strips > 1
+            ? `Arbitre ${a.refereeId} : une seule piste et un seul rôle dans la poule`
+            : `Arbitre ${a.refereeId} : un seul rôle sur une rencontre`,
       };
     seen.add(a.refereeId);
     if (a.role === 'P') {
@@ -138,17 +137,17 @@ export function rolesFromRefereeIds(ids: readonly string[], split: boolean): Ref
   );
 }
 
-/** Liste fournie avec les rôles (`referees`) : assistants dans l'ordre donné */
+/** Liste fournie avec les rôles (`referees`) : assistants de chaque piste dans l'ordre donné */
 export function rolesFromInput(
   entries: ReadonlyArray<{ refereeId: string; role: RefereeRole; strip?: number }>
 ): RefereeAssignment[] {
-  let assistant = 0;
-  return entries.map(e => ({
-    refereeId: e.refereeId,
-    role: e.role,
-    strip: e.strip ?? 0,
-    position: e.role === 'A' ? assistant++ : 0,
-  }));
+  const assistants = new Map<number, number>();
+  return entries.map(e => {
+    const strip = e.strip ?? 0;
+    const position = e.role === 'A' ? (assistants.get(strip) ?? 0) : 0;
+    if (e.role === 'A') assistants.set(strip, position + 1);
+    return { refereeId: e.refereeId, role: e.role, strip, position };
+  });
 }
 
 /** Principaux, dans l'ordre des pistes */
@@ -161,15 +160,16 @@ export const principalOf = (list: readonly RefereeAssignment[], strip = 0): stri
 
 /**
  * Arbitres hérités par un match de poule : ceux de sa poule ; poule dédoublée (`series` = rang de
- * la piste du match) : le principal de sa piste seul.
+ * la piste du match) : le principal et les assistants de sa piste (docs/adr/0084 §1).
  */
 export function inheritedMatchRoles(
   poolRoles: readonly RefereeAssignment[],
   series: number | null
 ): RefereeAssignment[] {
   if (series === null) return normalizeRefereeRoles(poolRoles);
-  const p = principalOf(poolRoles, series);
-  return p ? [{ refereeId: p, role: 'P', strip: 0, position: 0 }] : [];
+  return normalizeRefereeRoles(
+    poolRoles.filter(a => a.role !== 'V' && a.strip === series).map(a => ({ ...a, strip: 0 }))
+  );
 }
 
 /** Arbitres d'un match de poule : affectation propre, sinon ceux de sa poule */
@@ -202,10 +202,12 @@ export function sameRefereeRoles(
 
 /**
  * Un arbitre posé dans un rôle (`assignReferee`, docs/adr/0084 §5) :
- * - P : remplace le principal de la piste ; A : ajouté en dernier ; V : ajouté (un seul V) ;
+ * - P : remplace le principal de la piste ; A : ajouté en dernier sur la piste ; V : ajouté (un
+ *   seul V) ;
  * - déjà sur la rencontre dans un autre rôle de la même piste : il y est déplacé ;
- * - principal d'une autre piste (poule dédoublée) : refus, les pistes jouent en même temps ;
- * - `refereeId` null : retire le principal de la piste, les assistants, ou l'arbitre vidéo.
+ * - arbitre d'une autre piste (poule dédoublée) : refus, les pistes jouent en même temps ;
+ * - `refereeId` null : retire le principal de la piste, les assistants de la piste, ou l'arbitre
+ *   vidéo.
  */
 export function withRefereeRole(
   list: readonly RefereeAssignment[],
@@ -215,16 +217,17 @@ export function withRefereeRole(
 ): RefereeAssignment[] | RoleViolation {
   if (refereeId === null) {
     return normalizeRefereeRoles(
-      list.filter(a => (role === 'P' ? !(a.role === 'P' && a.strip === strip) : a.role !== role))
+      list.filter(a => !(a.role === role && (role === 'V' || a.strip === strip)))
     );
   }
+  const at = role === 'V' ? 0 : strip;
   const current = list.find(a => a.refereeId === refereeId);
-  if (current && current.role === 'P' && current.strip !== strip)
+  if (current && current.role !== 'V' && role !== 'V' && current.strip !== at)
     return {
       code: 'referee_already_assigned',
-      message: `Arbitre ${refereeId} : déjà principal d’une autre piste de la rencontre`,
+      message: `Arbitre ${refereeId} : déjà sur une autre piste de la rencontre`,
     };
-  if (current && current.role === role && (role !== 'P' || current.strip === strip))
+  if (current && current.role === role && (role === 'V' || current.strip === at))
     return normalizeRefereeRoles(list);
   const rest = list.filter(a => a.refereeId !== refereeId);
   if (role === 'V' && rest.some(a => a.role === 'V'))
@@ -232,12 +235,9 @@ export function withRefereeRole(
       code: 'referee_already_assigned',
       message: 'Un arbitre vidéo est déjà posé : le retirer d’abord',
     };
-  const kept = role === 'P' ? rest.filter(a => !(a.role === 'P' && a.strip === strip)) : rest;
-  const position = role === 'A' ? kept.filter(a => a.role === 'A').length : 0;
-  return normalizeRefereeRoles([
-    ...kept,
-    { refereeId, role, strip: role === 'P' ? strip : 0, position },
-  ]);
+  const kept = role === 'P' ? rest.filter(a => !(a.role === 'P' && a.strip === at)) : rest;
+  const position = role === 'A' ? kept.filter(a => a.role === 'A' && a.strip === at).length : 0;
+  return normalizeRefereeRoles([...kept, { refereeId, role, strip: at, position }]);
 }
 
 export const isRoleViolation = (

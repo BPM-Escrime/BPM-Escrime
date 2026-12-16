@@ -388,14 +388,21 @@ describe('Mode Club accordable (ADR-0054 § 1, amendée le 2026-12-15)', () => {
     expect(e.grants).toContainEqual({ permission: 'club:write', scope: { type: 'station' } });
   });
 
-  it('seuls admin et dayDirector portent club:* parmi les rôles système', () => {
-    const holders = (['admin', 'dayDirector', 'competitionDirector', 'assistant'] as const).filter(
-      role =>
-        effectiveAccountV2(account({ roleIds: [role] })).grants.some(
-          g => g.permission === 'club:write'
-        )
+  it('seuls admin, dayDirector et clubManager portent club:* parmi les rôles système', () => {
+    const holders = (
+      ['admin', 'dayDirector', 'competitionDirector', 'assistant', 'clubManager'] as const
+    ).filter(role =>
+      effectiveAccountV2(account({ roleIds: [role] })).grants.some(
+        g => g.permission === 'club:write'
+      )
     );
-    expect(holders).toEqual(['admin', 'dayDirector']);
+    expect(holders).toEqual(['admin', 'dayDirector', 'clubManager']);
+    // Gestionnaire de club : lecture des épreuves, aucune écriture d'épreuve
+    const perms = effectiveAccountV2(account({ roleIds: ['clubManager'] })).grants.map(
+      g => g.permission
+    );
+    expect(perms).toEqual(expect.arrayContaining(['competition:read', 'club:read', 'club:write']));
+    expect(perms.some(p => p.startsWith('score:') || p.startsWith('pools:'))).toBe(false);
   });
 });
 
@@ -443,6 +450,17 @@ describe('épreuves visibles (ADR-0029, amendée le 2026-12-15)', () => {
       })
     );
     expect(vis).toBe('all');
+  });
+
+  it('clubManager à portée d’épreuve : pas de club:write, lecture de toutes les épreuves (comme public)', () => {
+    const a = account({
+      roleIds: ['clubManager'],
+      scopes: [{ type: 'competition', id: 'c1' }],
+    });
+    const e = effectiveAccountV2(a);
+    expect(e.grants.some(g => g.permission === 'club:write')).toBe(false);
+    expect(e.grants).toContainEqual({ permission: 'club:read', scope: { type: 'station' } });
+    expect(visibleCompetitions(a)).toBe('all');
   });
 
   it('lecture seule (public) et arbitre d’une arène : toutes les épreuves', () => {

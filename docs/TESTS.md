@@ -120,10 +120,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 35 | 331 |
-| `src/main/` | 246 | 2366 |
+| `src/main/` | 249 | 2400 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 67 | 360 |
-| `src/renderer/components/` | 210 | 1395 |
+| `src/renderer/components/` | 212 | 1405 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
 | `src/remote/` | 71 | 542 |
 | `src/renderer/api/` | 10 | 47 |
@@ -137,13 +137,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 8 | 44 |
-| `src/shared/domain/` | 142 | 1937 |
+| `src/shared/domain/` | 143 | 1956 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **979** | **8493** |
+| **Total** | **985** | **8556** |
 
-Unitaires : 950 fichiers, 8423 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 956 fichiers, 8486 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3105,6 +3105,26 @@ Unitaires : 950 fichiers, 8423 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/autoUpdater.test.ts</code> — 12 tests</summary>
+
+- **AutoUpdater : mise à jour automatique au démarrage (ADR-0077)**
+  - Windows, réglage actif : le contrôle de démarrage télécharge et installe, sans fenêtre
+  - réglage désactivé : bannière seule, aucun téléchargement
+  - réglage relu à chaque contrôle : activé après la construction, appliqué au démarrage
+  - contrôle périodique : jamais d’installation
+  - sans « Vérifier automatiquement » : aucun contrôle de démarrage
+  - réactiver « Vérifier automatiquement » en cours de session : pas un démarrage
+  - retour de canal (dev → stable) : jamais installé sans question
+  - hors Windows : réglage sans effet
+  - empreinte invalide ou installeur refusé : aucune boîte, rien envoyé à la fenêtre
+  - téléchargement en échec : aucune boîte ni erreur envoyée à la fenêtre, trace au journal
+  - **mise à jour déjà téléchargée**
+    - réglage désactivé : elle s’installe quand même (comportement de #2773)
+    - installeur déjà lancé : le contrôle de démarrage n’en lance pas un second
+
+</details>
+
+<details>
 <summary><code>src/main/autosaveBackup.test.ts</code> — 7 tests</summary>
 
 - **runBackupAutosave**
@@ -3737,7 +3757,7 @@ Unitaires : 950 fichiers, 8423 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/api/wsServerMode.test.ts</code> — 15 tests</summary>
+<summary><code>src/main/engine/api/wsServerMode.test.ts</code> — 16 tests</summary>
 
 - **--server : fonctions du poste au rôle admin (ADR-0060)**
   - admin accède aux fonctions du poste (listStationAccounts, getStationSettings)
@@ -3748,6 +3768,7 @@ Unitaires : 950 fichiers, 8423 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - chemins, réglage du serveur et poste client : tous dans la liste constante
   - getResolvedSetting sur agentFolders refusé ; sur les autres clés, admin passe
   - liste constante : tous les refus ci-dessus y figurent
+  - mise à jour automatique au démarrage : refusée sur le réseau (ADR-0077)
 - **--server : toute fonction du poste non refusée passe au rôle admin**
   - le contrat compte des fonctions du poste admises
   - %s : servie à admin en --server _(each)_
@@ -4342,10 +4363,10 @@ Unitaires : 950 fichiers, 8423 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - arbitre pas encore arrivé (docs/adr/0068) : motifs de refereeConflicts inchangés, écrit sans refus
 - arbitre occupé sur une autre épreuve de la journée : écrit et signalé busy\_elsewhere (amendement)
 - arbitre inconnu : referee\_not\_found, rien d’écrit
-- plus d’arbitres que maxRefereesPerPool : invalid\_composition
-- onze arbitres sur une poule : invalid\_composition (pas de refus de schéma)
+- sans plafond : trois arbitres acceptés, ordre conservé (P, A, A) (ADR-0053, 0084 §4 amendées)
+- onze arbitres sur une poule : acceptés, sans plafond
 - journal inchangé : PoolsGenerated ne porte pas les arbitres
-- maxRefereesPerPool = 2 : deux arbitres, le principal passe sur les matchs
+- deux arbitres, le principal passe sur les matchs
 - composition « referees » avec rôle ; les deux formes refusées ; doublon : referee\_already\_assigned (docs/adr/0084 §5-6)
 - composition sans dryRun : invalid\_composition, rien d’écrit
 - aperçu identique au résultat sur les mêmes poules lancées, sans écriture
@@ -4486,6 +4507,26 @@ Unitaires : 950 fichiers, 8423 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/engine/commands/refereeAutoRoles.test.ts</code> — 14 tests</summary>
+
+- P puis A et V selon le réglage, écrits dans la table, principal en session et en base
+- jamais deux rencontres simultanées : arbitres en nombre insuffisant, rôles manquants signalés
+- sans replace : matchs déjà arbitrés gardés, leurs arbitres occupés sur le tour
+- dryRun : rien d’écrit ; tour inconnu : match\_not\_found
+- contrat : round exigé avec tableauRound, et seulement avec lui
+- réglage assistant.pools : P et A par poule, quatre arbitres distincts
+- sans réglage : principaux seulement
+- maxRefereesPerPool ignoré ; maxRefereesPerMatch ≥ 2 : assistant dans tout le tableau, jamais écrit
+- replace : un match sans principal trouvé perd ses anciens arbitres ; chaque arbitre sur un quart au plus
+- sans replace : un match qui a déjà son principal n’est pas complété d’un assistant
+- arbitre occupé sur une autre épreuve de la journée, ou absent : dans aucun rôle
+- tableaux des groupes : le tour de chaque groupe, un seul créneau
+- un principal et un assistant par piste, écrits avec leur piste
+- onze arbitres acceptés, dans l’ordre : P puis dix A
+
+</details>
+
+<details>
 <summary><code>src/main/engine/commands/refereeFencing.test.ts</code> — 9 tests</summary>
 
 - plan (contrat) : alerte tireur commun et alerte arbitre qui tire, nom court
@@ -4501,7 +4542,7 @@ Unitaires : 950 fichiers, 8423 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/refereeRoles.test.ts</code> — 8 tests</summary>
+<summary><code>src/main/engine/commands/refereeRoles.test.ts</code> — 9 tests</summary>
 
 - assignMatches : poule P + A, match de tableau P + A + V ; relus après rechargement
 - assignReferee : rôle A et V, déplacement, vidéo déjà posée refusée, poule sans V
@@ -4509,7 +4550,8 @@ Unitaires : 950 fichiers, 8423 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - match de poule : affectation propre, puis null le ramène aux arbitres de sa poule
 - nouveau tableau tiré : les arbitres de l’ancien ne restent pas en base
 - matches\[\].refereeId (compatibilité) : remplace le principal, garde A et V
-- un P par piste, relu après rechargement ; A refusé ; chaque match a le P de sa piste
+- sur chaque piste son P puis ses A, relus après rechargement ; chaque match a ceux de sa piste ; XML (ADR-0084 §1, §8 amendés)
+- referees \[P s0, A s0, P s1, A s1\] relus par piste ; un arbitre sur deux pistes refusé
 - rôles enregistrés dans l’ordre P, A, V ; match de poule hérité de sa poule
 
 </details>
@@ -4779,7 +4821,7 @@ Unitaires : 950 fichiers, 8423 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/station.test.ts</code> — 44 tests</summary>
+<summary><code>src/main/engine/commands/station.test.ts</code> — 46 tests</summary>
 
 - lit les valeurs par défaut, modifie puis relit
 - feuilles de match : matchs déjà saisis exclus par défaut, réglage du poste (#2493)
@@ -4819,11 +4861,13 @@ Unitaires : 950 fichiers, 8423 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - bibliothèque : vide, puis enregistrée dans logos.json sans doublon d’id
 - logo qui n’est pas une image, ou plus de 20 logos : invalid\_input
 - logo actif : ancien logo.dat repris en base une fois, puis supprimé
+- désactivée par défaut, activée puis désactivée
+- entrée invalide : invalid\_input ; hors poste : unavailable
 - système par défaut, manuel normalisé et enregistré, essai par le port
 - adresse invalide ou avec identifiants : station\_refused, réglage inchangé
 - contenu JSON en base64, nom horodaté, liste blanche de champs
 - **contrat du poste**
-  - 86 opérations (dont 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage\_accounts, tous avec un gestionnaire
+  - 88 opérations (dont 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage\_accounts, tous avec un gestionnaire
 - **listPlaceSuggestions (docs/adr/0026)**
   - texte nettoyé transmis au port, langue par défaut fr
   - texte trop court : refus du contrat ; poste sans service : indisponible
@@ -7254,7 +7298,16 @@ Unitaires : 950 fichiers, 8423 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/updaterSettings.test.ts</code> — 8 tests</summary>
+<summary><code>src/main/updaterPort.test.ts</code> — 2 tests</summary>
+
+- **updaterPort (ADR-0077)**
+  - Windows : désactivé par défaut, activé puis désactivé, autres réglages gardés
+  - hors Windows : non pris en charge, écriture refusée, fichier intact
+
+</details>
+
+<details>
+<summary><code>src/main/updaterSettings.test.ts</code> — 10 tests</summary>
 
 - **updaterSettings**
   - vérification auto activée par défaut
@@ -7265,6 +7318,8 @@ Unitaires : 950 fichiers, 8423 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - conserve cleanupExe (ancien exe portable à supprimer)
   - répertoire de téléchargement : persisté, absent par défaut
   - isUsableDownloadDir : dossier absolu existant uniquement
+  - mise à jour au démarrage : désactivée par défaut, persistée, valeur invalide ignorée
+  - mise à jour au démarrage : Windows seulement
 
 </details>
 
@@ -9177,7 +9232,7 @@ Unitaires : 950 fichiers, 8423 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/SettingsModal.test.tsx</code> — 10 tests</summary>
+<summary><code>src/renderer/components/SettingsModal.test.tsx</code> — 11 tests</summary>
 
 - **SettingsModal**
   - affiche un onglet par section et seulement le contenu de l'onglet actif
@@ -9186,6 +9241,7 @@ Unitaires : 950 fichiers, 8423 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - la recherche filtre toutes les sections (insensible aux accents)
   - écran de démarrage : réglage présent avec le bureau
   - sans bureau : ni réglage de mise à jour ni écran de démarrage
+  - mises à jour : installation au démarrage sous « Vérifier automatiquement » (ADR-0077)
   - affiche un message si aucun résultat
 - **SettingsModal – export / import des paramètres**
   - importe un fichier JSON (logo inclus) et met à jour le stockage
@@ -9573,6 +9629,18 @@ Unitaires : 950 fichiers, 8423 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/components/__tests__/UpdateAutoStartSetting.test.tsx</code> — 5 tests</summary>
+
+- **UpdateAutoStartSetting (ADR-0077)**
+  - Windows : case décochée, le clic envoie la commande
+  - l'aide dit que l'application peut se fermer et se relancer au démarrage
+  - commande refusée : la case revient à son état
+  - sans « Vérifier automatiquement » : case inactive
+  - hors Windows ou hors poste : réglage masqué
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/__tests__/UpdateMenuButton.test.tsx</code> — 7 tests</summary>
 
 - **UpdateMenuButton — bouton clignotant de l’en-tête**
@@ -9731,11 +9799,12 @@ Unitaires : 950 fichiers, 8423 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ClubInventoryPanel.test.tsx</code> — 7 tests</summary>
+<summary><code>src/renderer/components/club/ClubInventoryPanel.test.tsx</code> — 8 tests</summary>
 
 - **ClubInventoryPanel (inventaire du club)**
   - affiche le matériel actif, la synthèse et le prêt en retard ; les réformés sont masqués
   - colonnes : affiche ou masque, choix mémorisé
+  - facture PDF : bouton dans la colonne Facture, il ouvre l’aperçu d’impression
   - prête un exemplaire à un tireur
   - refuse de supprimer du matériel prêté (bouton désactivé)
   - enregistre le retour avec l’état constaté
@@ -10809,6 +10878,17 @@ Unitaires : 950 fichiers, 8423 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - **plages de pages côté renderer (#1214)**
   - isValidPageRanges(%j) = %s _(each)_
   - pageRangesBeyond
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/print/pdfToPrintHtml.test.ts</code> — 3 tests</summary>
+
+- **pdfDataUrlToBytes**
+  - décode une URL de données PDF
+  - refuse ce qui n’est pas un PDF ou un base64 invalide
+- **buildPdfPagesHtml**
+  - place une page par feuille et échappe le titre
 
 </details>
 
@@ -15518,6 +15598,25 @@ Unitaires : 950 fichiers, 8423 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/shared/domain/referees/refereeAutoAssignRoles.test.ts</code> — 11 tests</summary>
+
+- **seconde passe : assistant en poules (ADR-0084 §3, §4)**
+  - après les principaux, un assistant par poule parmi les arbitres restants
+  - réglage absent : principaux seulement
+  - simultanéité : un arbitre posé sur le tour, même en réutilisation, n’est pas assistant
+  - arbitres d’une rencontre gardée du tour (busyInRound) : jamais assistants
+  - mêmes règles : neutralité, disponibilité, plafond maxMatchesPerDay
+  - équilibrage : l’assistant est le moins chargé des arbitres restants
+  - poule dédoublée : un principal et au plus un assistant par piste, jamais de vidéo
+  - poule dédoublée sans réglage d’assistant : principaux seulement
+- **seconde passe : tableau, assistant puis vidéo selon le tour (ADR-0084 §3, §4)**
+  - tour de 16 : principal seul ; quarts : principal et assistant ; demies : P, A, V
+  - un tour = un créneau : tous les arbitres du tour distincts, d’un tour à l’autre réutilisables
+  - vidéo après l’assistant, avec les arbitres restants ; sans principal, ni A ni V
+
+</details>
+
+<details>
 <summary><code>src/shared/domain/referees/refereeMatching.test.ts</code> — 16 tests</summary>
 
 - **hungarian**
@@ -15544,29 +15643,38 @@ Unitaires : 950 fichiers, 8423 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/referees/refereeRoles.test.ts</code> — 8 tests</summary>
+<summary><code>src/shared/domain/referees/refereeRoles.test.ts</code> — 9 tests</summary>
 
 - **checkRefereeRoles**
   - match de tableau : P, A et V admis
   - un arbitre, un seul rôle ; deux P ou deux V : referee\_already\_assigned
-  - poule : jamais V ; poule dédoublée : un P par piste, ni A ni V
+  - poule : jamais V ; poule dédoublée : sur chaque piste un P et des A, un arbitre sur une seule piste
 - **compatibilité et lecture**
   - refereeIds : premier P, suivants A ; poule dédoublée : un P par piste
   - ordre P (par piste), A, V ; principaux et principal d’une piste
   - match de poule : hérite de sa poule (poule dédoublée : le P de sa piste) sauf affectation propre
 - **withRefereeRole**
   - P remplace, A s’ajoute, V unique ; déplacement d’un arbitre entre rôles
+  - poule dédoublée : A posé sur sa piste, après les A de cette piste ; retrait par piste
   - null retire le P de la piste, les A ou le V ; P d’une autre piste refusé
 
 </details>
 
 <details>
-<summary><code>src/shared/domain/referees/refereeingSettings.test.ts</code> — 3 tests</summary>
+<summary><code>src/shared/domain/referees/refereeingSettings.test.ts</code> — 10 tests</summary>
 
 - **réglages d’affectation des arbitres (ADR-0014)**
   - sans réglage : neutralité de club seule, charge équilibrée
   - réglage partiel : complété par les défauts
   - fusion : la neutralité se modifie champ par champ, le reste est conservé
+- **réglage des rôles (ADR-0084 §4)**
+  - absent : ni assistant ni vidéo
+  - enregistré : complété champ par champ (absent : jamais)
+  - compatibilité : maxRefereesPerMatch ≥ 2 relu (tout le tableau), jamais de vidéo
+  - maxRefereesPerPool n’est plus lu (amendement du 2026-12-16)
+  - le réglage enregistré l’emporte : fromRound null (jamais) ou une taille
+  - à partir du tour fromRound : ce tour et les suivants (plus petits)
+  - fusion : rôles champ par champ, jamais de valeur de compatibilité écrite
 
 </details>
 

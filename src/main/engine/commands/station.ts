@@ -70,6 +70,8 @@ type SettingsOps =
   | 'getProxySettings'
   | 'updateProxySettings'
   | 'testProxy'
+  | 'getUpdateAutoOnStart'
+  | 'setUpdateAutoOnStart'
   | 'listVenues'
   | 'saveVenue'
   | 'deleteVenue'
@@ -166,6 +168,10 @@ const settingsHandlers: { [N in SettingsOps]: StationHandler<N> } = {
     return applied;
   },
   testProxy: ctx => portOf(ctx).proxy.test(),
+  // ── Mise à jour automatique au démarrage (docs/adr/0077) ──
+  getUpdateAutoOnStart: ctx => refuse(() => portOf(ctx).updater.getAutoOnStart()),
+  setUpdateAutoOnStart: (ctx, { enabled }) =>
+    refuse(() => portOf(ctx).updater.setAutoOnStart(enabled)),
   // ── Salles ──
   listVenues: ctx => refuse(() => ctx.db.settings.listVenues()),
   // Appareils de piste déclarés sur la salle (docs/adr/0023) : pilotes rechargés

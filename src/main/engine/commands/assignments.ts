@@ -154,7 +154,7 @@ export function assignMatches(ctx: CommandContext, input: AssignMatchesInput) {
     if (a.refereeIds !== undefined && a.referees !== undefined)
       throw bothForms(`Poule ${pool.number}`);
     if (a.refereeIds !== undefined || a.referees !== undefined) {
-      // Poule dédoublée : un arbitre par piste, sans assistant (docs/adr/0074 §5)
+      // Poule dédoublée, forme refereeIds : un principal par piste (docs/adr/0074 §5, 0084 §1)
       if (split && a.refereeIds && a.refereeIds.length > next.strips!.length)
         throw new CommandError(
           'invalid_input',

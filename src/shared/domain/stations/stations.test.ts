@@ -106,6 +106,7 @@ describe('rôles et droits', () => {
       competitionDirector: day,
       assistant: ['cards:read', 'checkin:write', 'competition:read', 'score:write'],
       checkIn: ['cards:read', 'checkin:write', 'competition:read'],
+      clubManager: ['cards:read', 'club:read', 'club:write', 'competition:read'],
       referee: ['cards:read', 'competition:read', 'score:write'],
       public: read,
     });
