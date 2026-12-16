@@ -4,6 +4,12 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import React from 'react';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 vi.mock('../../hooks/useTranslation', () => import('../../testUtils/i18nMock'));
+import { PlatformProvider } from '../../platform/PlatformContext';
+import { fakePlatform } from '../../../shared/platform/testing';
+const pdfToHtml = vi.fn();
+vi.mock('../print/pdfToPrintHtml', () => ({
+  pdfDataUrlToPrintHtml: (...args: unknown[]) => pdfToHtml(...args),
+}));
 import { ClubInventoryPanel } from './ClubInventoryPanel';
 import { clubElectron } from '../../testUtils/clubBridge';
 
@@ -128,6 +134,33 @@ describe('ClubInventoryPanel (inventaire du club)', () => {
     unmount();
     render(<ClubInventoryPanel clubId="c" />);
     expect(await screen.findByRole('columnheader', { name: 'Fournisseur' })).toBeInTheDocument();
+  });
+
+  it('facture PDF : bouton dans la colonne Facture, il ouvre l’aperçu d’impression', async () => {
+    api.listItems.mockResolvedValue([
+      item({ invoicePdf: 'data:application/pdf;base64,AAAA' }),
+      item({ id: 'i3', name: 'Gant', invoiceRef: 'F-12' }),
+    ]);
+    pdfToHtml.mockResolvedValue('<html>facture</html>');
+    const platform = fakePlatform();
+    const print = vi.spyOn(platform, 'print').mockResolvedValue(undefined);
+    render(
+      <PlatformProvider platform={platform}>
+        <ClubInventoryPanel clubId="c" />
+      </PlatformProvider>
+    );
+    await screen.findByText('Masque');
+    fireEvent.click(screen.getByRole('button', { name: 'Colonnes' }));
+    fireEvent.click(
+      within(screen.getByRole('group', { name: /colonnes/i })).getByRole('button', {
+        name: 'Facture',
+      })
+    );
+    // Sans PDF, la référence texte reste un simple texte
+    expect(screen.getByRole('cell', { name: 'F-12' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Facture.pdf' }));
+    await waitFor(() => expect(print).toHaveBeenCalledWith('<html>facture</html>'));
+    expect(pdfToHtml).toHaveBeenCalledWith('data:application/pdf;base64,AAAA', expect.any(String));
   });
 
   it('prête un exemplaire à un tireur', async () => {
