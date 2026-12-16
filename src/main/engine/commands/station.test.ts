@@ -33,6 +33,7 @@ import {
   writeBackupSettings,
 } from '../../backupSettings';
 import { createLogoLibraryStore, importLegacyLogoFile } from '../../logoLibraryStore';
+import { createUpdaterPort } from '../../updaterPort';
 import { readProxySettings, sanitizeProxySettings, writeProxySettings } from '../../proxySettings';
 import type { CommandContext, StationPort } from './context';
 import { handlers, invoke, subscribe } from '../api/engine';
@@ -117,6 +118,7 @@ function stationPort(): StationPort {
       },
       test: async () => ({ ok: true, resolved: 'PROXY proxy.club.fr:3128' }),
     },
+    updater: createUpdaterPort(() => dir, 'win32'),
     diagnostics: () => ({
       appVersion: '3.0.0',
       build: 2096,
@@ -758,8 +760,8 @@ describe('contrat du poste', () => {
       operationPermissions(contract[n]).every(p => p === 'station:admin') && !(n in fileOperations)
   );
 
-  it('86 opérations (dont 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage_accounts, tous avec un gestionnaire', () => {
-    expect(ops).toHaveLength(86);
+  it('88 opérations (dont 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage_accounts, tous avec un gestionnaire', () => {
+    expect(ops).toHaveLength(88);
     for (const name of Object.keys(contract) as OperationName[]) {
       if (operationPermissions(contract[name]).every(p => p === 'station:manage_accounts')) {
         expect(typeof handlers[name], name).toBe('function');
@@ -820,6 +822,26 @@ d('Poste : logos (docs/adr/0022)', () => {
     fs.writeFileSync(path.join(dir, 'logo.dat'), PNG, 'utf-8');
     importLegacyLogoFile(db, dir);
     expect((await op('getStationSettings')).logo).toBeNull();
+  });
+});
+
+d('Poste : mise à jour automatique au démarrage (ADR-0077)', () => {
+  it('désactivée par défaut, activée puis désactivée', async () => {
+    expect(await op('getUpdateAutoOnStart')).toEqual({ enabled: false, supported: true });
+    expect(await op('setUpdateAutoOnStart', { enabled: true })).toEqual({ enabled: true });
+    expect(await op('getUpdateAutoOnStart')).toEqual({ enabled: true, supported: true });
+    expect(await op('setUpdateAutoOnStart', { enabled: false })).toEqual({ enabled: false });
+    expect((await op('getUpdateAutoOnStart')).enabled).toBe(false);
+  });
+
+  it('entrée invalide : invalid_input ; hors poste : unavailable', async () => {
+    expect((await refusal(op('setUpdateAutoOnStart', { enabled: 'oui' }))).code).toBe(
+      'invalid_input'
+    );
+    expect((await refusal(op('getUpdateAutoOnStart', {}, { db }))).code).toBe('unavailable');
+    expect((await refusal(op('setUpdateAutoOnStart', { enabled: true }, { db }))).code).toBe(
+      'unavailable'
+    );
   });
 });
 

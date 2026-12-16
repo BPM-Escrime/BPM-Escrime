@@ -438,6 +438,21 @@ export const stationOperations = {
     output: z.object({ ok: z.boolean(), resolved: z.string() }),
     permissions: ['station:admin'],
   }),
+  // ── Mise à jour automatique au démarrage (Windows, docs/adr/0077) : <userData>/updater-settings.json ──
+  getUpdateAutoOnStart: query({
+    description:
+      'Mise à jour automatique au démarrage : enabled (réglage actif) et supported (Windows seulement ; ailleurs le réglage reste sans effet).',
+    input: z.object({}),
+    output: z.object({ enabled: z.boolean(), supported: z.boolean() }),
+    permissions: ['station:admin'],
+  }),
+  setUpdateAutoOnStart: command({
+    description:
+      'Active ou désactive la mise à jour automatique au démarrage : une mise à jour trouvée au contrôle de démarrage se télécharge et s’installe sans fenêtre (jamais aux contrôles périodiques). Hors Windows : station_refused.',
+    input: z.object({ enabled: z.boolean() }),
+    output: z.object({ enabled: z.boolean() }),
+    permissions: ['station:admin'],
+  }),
   onStationSettingsChanged: subscription({
     description:
       'Paramètres du poste modifiés hors de l’écran (agent) : langue et thème sont à relire (getStationSettings).',
