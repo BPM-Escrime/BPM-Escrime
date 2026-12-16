@@ -813,6 +813,20 @@ export interface RefereeingSettings {
   maxConsecutiveMatches?: number;
   /** Rapport de rotation : repos minimal en minutes (défaut 15) */
   minRestTimeMinutes?: number;
+  /**
+   * Rôles posés par l'affectation automatique (docs/adr/0084 §4) ; absent : ni assistant ni
+   * vidéo (compatibilité : maxRefereesPerPool / maxRefereesPerMatch relus)
+   */
+  roles?: RefereeRolesSettings;
+}
+
+/**
+ * Arbitres en plus du principal (docs/adr/0084 §4). `fromRound` : taille du tour de tableau à
+ * partir duquel le rôle est posé (64, 32… ; 8 = quarts) ; null : jamais.
+ */
+export interface RefereeRolesSettings {
+  assistant?: { pools?: boolean; fromRound?: number | null };
+  video?: { fromRound?: number | null };
 }
 
 export interface CompetitionSettings {
@@ -863,7 +877,9 @@ export interface CompetitionSettings {
   formula?: import('../domain/formula/formulaV2').FormulaV2;
   playAllPositions?: boolean; // Jouer toutes les places (tableaux de classement)
   expertMode?: boolean; // Mode expert : édition avancée des pistes et arbitres (actif par défaut)
+  /** Remplacé par refereeing.roles (docs/adr/0084 §4) : relu en compatibilité */
   maxRefereesPerPool?: number; // Nombre max d'arbitres par poule (mode expert)
+  /** Remplacé par refereeing.roles (docs/adr/0084 §4) : relu en compatibilité */
   maxRefereesPerMatch?: number; // Nombre max d'arbitres par match DE (mode expert)
   // Modes spéciaux post-poules
   poolWinnersOnly?: boolean; // Seuls les 1ers de chaque poule accèdent au tableau

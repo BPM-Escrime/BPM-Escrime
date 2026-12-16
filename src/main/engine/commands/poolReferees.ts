@@ -169,8 +169,14 @@ export function composedReferees(
   if (!composition.some(c => c.refereeIds?.length || c.referees?.length))
     return { pools, conflicts, byPool };
   const referees = new Map(ctx.db.getRefereesByCompetition(comp.id).map(r => [r.id, r]));
-  const max = Math.max(1, comp.settings?.maxRefereesPerPool ?? 1);
-  const neutrality = resolveRefereeing(comp.settings?.refereeing).neutrality;
+  const rules = resolveRefereeing(comp.settings?.refereeing, comp.settings);
+  // Réglage des rôles (docs/adr/0084 §4) : un assistant en poules admis ; ancien plafond relu
+  const max = Math.max(
+    1,
+    comp.settings?.maxRefereesPerPool ?? 1,
+    rules.roles.assistant.pools ? 2 : 1
+  );
+  const neutrality = rules.neutrality;
   const busy = refereesBusyElsewhere(ctx, comp.id);
   const next = pools.map(pool => {
     const input = composition.find(c => c.poolId === pool.id);

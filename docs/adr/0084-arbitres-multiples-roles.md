@@ -66,6 +66,9 @@
   - **B** : réglage des rôles, seconde passe du moteur, `assignReferees` sur le tableau ;
   - **C** : écrans.
 - Interdit : déduire un rôle de la position hors de la migration et de la compatibilité d'entrée du contrat.
+- Limites connues _(ajouté le 2026-12-16)_ :
+  - un tableau tiré après une étape close reprend ses identifiants de match : son retrait laisse cette étape sans arbitre au XML (jamais ceux d'un autre tableau) ;
+  - la reprise de la migration 61 donne priorité au tableau en cours, puis à l'étape la plus récente.
 
 ## Alternatives écartées
 

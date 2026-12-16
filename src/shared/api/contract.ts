@@ -52,18 +52,17 @@ import { teamOperations, TeamsStateSchema } from './contractTeams';
 import { progressOperations } from './contractProgress';
 import { checkInOperations } from './contractCheckIn';
 import { stripOperations } from './contractStrips';
+import { refereeingOperations } from './contractRefereeing';
 import { printOperations } from './contractPrints';
 import { JournalEventSchema, PoolPreparationPayload } from './events';
 import { CompetitionSchema, CompetitionSettingsPatchSchema } from './competitionSchema';
 import { ArenaPlanSchema } from './arenaPlanSchema';
 import {
-  NeutralityCriterion,
   PoolCompositionItem,
   PoolRefereeConflict,
   PoolRefereeRoleInput,
   RefereeRoleInput,
   RefereeRoleSchema,
-  StripNumber,
   poolStrips,
 } from './poolCompositionSchema';
 import { Category, Gender, Weapon, type Fencer, type Pool, type PoolRanking } from '../types';
@@ -89,18 +88,6 @@ export { command, query, subscription } from './contractDef';
 
 const Side = z.enum(['A', 'B']);
 const FencerKey = z.union([Id, z.number().int().min(0)]);
-
-const Neutrality = z.object({
-  club: z.boolean().optional().describe('Pas d’arbitre du club d’un tireur'),
-  nationality: z.boolean().optional().describe('Pas d’arbitre de la nation d’un tireur'),
-  region: z.boolean().optional().describe('Pas d’arbitre de la ligue d’un tireur'),
-});
-const ResolvedRefereeing = z.object({
-  neutrality: z.object({ club: z.boolean(), nationality: z.boolean(), region: z.boolean() }),
-  balance: z.boolean(),
-  maxConsecutiveMatches: z.number(),
-  minRestTimeMinutes: z.number(),
-});
 
 /**
  * État de l'épreuve (projection du moteur, docs/adr/0017). Les objets du domaine (poules,
@@ -1053,105 +1040,7 @@ export const contract = {
     mcp: { name: 'reinstate_fencer', title: 'Réintégrer un tireur' },
   }),
 
-  setRefereeingSettings: command({
-    description:
-      'Réglages d’affectation des arbitres de l’épreuve (neutralité club / nation / ligue, équilibrage de la charge, rotation). Seuls les champs fournis changent ; les autres réglages de l’épreuve sont conservés.',
-    input: z.object({
-      competitionId: CompetitionId,
-      neutrality: Neutrality.optional(),
-      balance: z.boolean().optional().describe('Équilibrer la charge entre arbitres'),
-      maxConsecutiveMatches: z.number().int().min(1).max(20).optional(),
-      minRestTimeMinutes: z.number().int().min(0).max(240).optional(),
-      dryRun: DryRun,
-      expectedRevision: ExpectedRevision,
-      commandId: CommandId,
-    }),
-    output: z.object({ dryRun: z.boolean(), refereeing: ResolvedRefereeing, revision: Revision }),
-    permissions: ['referees:write'],
-    mcp: {
-      name: 'set_refereeing_settings',
-      title: 'Réglages d’affectation des arbitres',
-      idempotent: true,
-    },
-  }),
-
-  assignReferees: command({
-    description:
-      'Un arbitre principal par poule sans arbitre, parmi les arbitres pointés, par le même moteur que l’écran (affectation optimale, neutralité selon les réglages de l’épreuve ; un arbitre peut enchaîner plusieurs poules). Une poule sans arbitre neutre reste sans arbitre : « unassigned » donne les arbitres écartés et leurs raisons, « warnings » le résumé. « replace: true » réaffecte toutes les poules. Arbitres occupés sur une autre épreuve de la journée écartés. « composition » : poules provisoires de la préparation (aperçu, dryRun: true obligatoire ; poules à « refereeIds » gardées sauf replace), docs/adr/0053.',
-    input: z.object({
-      competitionId: CompetitionId,
-      replace: z.boolean().optional().describe('Réaffecter toutes les poules'),
-      includeUnchecked: z.boolean().optional().describe('Accepter les arbitres non pointés'),
-      composition: z
-        .array(PoolCompositionItem)
-        .min(1)
-        .max(200)
-        .optional()
-        .describe(
-          'Poules provisoires de la préparation, à la place des poules lancées : aperçu seulement (dryRun: true), docs/adr/0053'
-        ),
-      dryRun: DryRun,
-      expectedRevision: ExpectedRevision,
-      commandId: CommandId,
-    }),
-    output: z.object({
-      dryRun: z.boolean(),
-      assignments: z.array(
-        z.object({ poolNumber: z.number(), referee: z.string(), refereeId: z.string() })
-      ),
-      unassigned: z.array(
-        z.object({
-          poolNumber: z.number(),
-          conflicts: z.array(
-            z.object({
-              referee: z.string(),
-              refereeId: z.string(),
-              reasons: z.array(NeutralityCriterion),
-            })
-          ),
-        })
-      ),
-      warnings: z.array(z.string()),
-      revision: Revision,
-    }),
-    permissions: ['referees:assign'],
-    mcp: { name: 'assign_referees', title: 'Arbitres des poules', idempotent: true },
-  }),
-
-  assignReferee: command({
-    description:
-      'Arbitre choisi à la main (docs/adr/0014), pour une poule (« poolNumber » : il remplace l’arbitre principal et passe sur les matchs de la poule) ou pour un match (« matchId » : poule, tableau ou consolante, ce match seulement). Un arbitre non neutre est accepté et signalé (« conflicts »). « refereeId: null » retire l’arbitre. ' +
-      '« role » (docs/adr/0084) : P par défaut (remplace le principal) ; A ou V ajoute l’arbitre dans ce rôle ou l’y déplace (A avec null : retire les assistants, V avec null : l’arbitre vidéo). Poule : jamais V ; poule dédoublée : principal seulement, « strip » désigne la piste. Match de poule sans arbitre propre : il reprend ceux de sa poule (null l’y ramène). Rôle déjà pris (second V, arbitre déjà principal d’une autre piste) : referee_already_assigned.',
-    input: z
-      .object({
-        competitionId: CompetitionId,
-        poolNumber: z.number().int().min(1).optional().describe('Numéro de la poule'),
-        strip: StripNumber.optional().describe('Poule dédoublée : piste de l’arbitre (ADR-0074)'),
-        matchId: Id.optional().describe('Match de poule ou de tableau (list_matches)'),
-        refereeId: Id.nullable().describe('Identifiant de l’arbitre (list_referees), ou null'),
-        role: RefereeRoleSchema.optional().describe(
-          'Rôle de l’arbitre : P principal (défaut), A assistant, V vidéo (docs/adr/0084)'
-        ),
-        dryRun: DryRun,
-        expectedRevision: ExpectedRevision,
-        commandId: CommandId,
-      })
-      .refine(i => (i.poolNumber === undefined) !== (i.matchId === undefined), {
-        message: 'poolNumber ou matchId, l’un des deux exactement',
-      }),
-    output: z.object({
-      dryRun: z.boolean(),
-      poolNumber: z.number().nullable(),
-      matchId: z.string().nullable(),
-      referee: z.string().nullable(),
-      role: RefereeRoleSchema,
-      conflicts: z.array(NeutralityCriterion),
-      warnings: z.array(z.string()),
-      revision: Revision,
-    }),
-    permissions: ['referees:assign'],
-    mcp: { name: 'assign_referee', title: 'Arbitre à la main (poule ou match)', idempotent: true },
-  }),
+  ...refereeingOperations, // Arbitres : réglages, affectation automatique et à la main (docs/adr/0014, 0084)
 
   listFencers: query({
     description: 'Tireurs inscrits à une épreuve, dans l’ordre des dossards (dates en ISO 8601).',

@@ -1127,7 +1127,7 @@ Aucun argument.
 
 ### `set_refereeing_settings` — Réglages d’affectation des arbitres
 
-*écriture, idempotent.* Réglages d’affectation des arbitres de l’épreuve (neutralité club / nation / ligue, équilibrage de la charge, rotation). Seuls les champs fournis changent ; les autres réglages de l’épreuve sont conservés.
+*écriture, idempotent.* Réglages d’affectation des arbitres de l’épreuve (neutralité club / nation / ligue, équilibrage de la charge, rotation, rôles posés par l’affectation automatique). Seuls les champs fournis changent ; les autres réglages de l’épreuve sont conservés. « roles » (docs/adr/0084 §4) : assistant en poules et dans le tableau à partir d’un tour, arbitre vidéo à partir d’un tour ; absent : ni assistant ni vidéo (anciens réglages maxRefereesPerPool / maxRefereesPerMatch relus en compatibilité : 2 ou plus, assistant en poules ou dans tout le tableau).
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
@@ -1136,18 +1136,21 @@ Aucun argument.
 | `balance` | boolean |  | Équilibrer la charge entre arbitres |
 | `maxConsecutiveMatches` | integer |  |  |
 | `minRestTimeMinutes` | integer |  |  |
+| `roles` | object |  | Rôles posés par assign_referees en plus du principal (docs/adr/0084 §4) |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
 
-### `assign_referees` — Arbitres des poules
+### `assign_referees` — Arbitres des poules ou d’un tour de tableau
 
-*écriture, idempotent.* Un arbitre principal par poule sans arbitre, parmi les arbitres pointés, par le même moteur que l’écran (affectation optimale, neutralité selon les réglages de l’épreuve ; un arbitre peut enchaîner plusieurs poules). Une poule sans arbitre neutre reste sans arbitre : « unassigned » donne les arbitres écartés et leurs raisons, « warnings » le résumé. « replace: true » réaffecte toutes les poules. Arbitres occupés sur une autre épreuve de la journée écartés. « composition » : poules provisoires de la préparation (aperçu, dryRun: true obligatoire ; poules à « refereeIds » gardées sauf replace), docs/adr/0053.
+*écriture, idempotent.* Un arbitre principal par poule sans arbitre, parmi les arbitres pointés, par le même moteur que l’écran (affectation optimale, neutralité selon les réglages de l’épreuve ; un arbitre peut enchaîner plusieurs poules). Une poule sans arbitre neutre reste sans arbitre : « unassigned » donne les arbitres écartés et leurs raisons, « warnings » le résumé. « replace: true » réaffecte toutes les poules. Arbitres occupés sur une autre épreuve de la journée écartés. « composition » : poules provisoires de la préparation (aperçu, dryRun: true obligatoire ; poules à « refereeIds » gardées sauf replace), docs/adr/0053. Rôles (docs/adr/0084) : après les principaux, un assistant par poule si le réglage « roles » le demande (poule dédoublée : jamais), pris parmi les arbitres restants. « scope: tableauRound » et « round » (taille du tour : 64, 32… ; 8 = quarts) : un principal par match à arbitrer du tour (tableau unique ou tableaux des groupes), puis assistant et vidéo selon le réglage ; « matchAssignments » et « unassignedMatches » en rendent compte. Un arbitre n’est jamais posé sur deux rencontres simultanées.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
-| `replace` | boolean |  | Réaffecter toutes les poules |
+| `scope` | `pools`, `tableauRound` |  | Poules (défaut) ou un tour de tableau (« round ») |
+| `round` | integer |  | scope tableauRound : taille du tour (64, 32… ; 8 = quarts, 2 = finale) |
+| `replace` | boolean |  | Réaffecter toutes les poules, ou tous les matchs du tour |
 | `includeUnchecked` | boolean |  | Accepter les arbitres non pointés |
 | `composition` | object[] |  | Poules provisoires de la préparation, à la place des poules lancées : aperçu seulement (dryRun: true), docs/adr/0053 |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |

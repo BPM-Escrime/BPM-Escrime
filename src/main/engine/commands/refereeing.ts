@@ -16,12 +16,16 @@ import type {
 } from '../../../shared/types';
 import { isSplitPool } from '../../../shared/domain/pools/splitPool';
 import { autoAssignReferees } from '../../../shared/domain/referees/refereeAutoAssign';
-import { neutralityConflicts } from '../../../shared/domain/referees/refereeMatching';
+import {
+  neutralityConflicts,
+  type NeutralityCriterion,
+} from '../../../shared/domain/referees/refereeMatching';
 import {
   composePools,
   type PoolCompositionInput,
 } from '../../../shared/domain/pools/poolComposition';
 import {
+  extraRolesForRound,
   mergeRefereeing,
   resolveRefereeing,
   type ResolvedRefereeing,
@@ -29,7 +33,8 @@ import {
 import { CommandError, type CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
 import { readSession } from './sessionView';
-import { slotPatch, tableauSlots } from './groupTableaux';
+import { cloneSlot, slotPatch, tableauSlots, type TableauSlot } from './groupTableaux';
+import type { TableauMatch } from '../../../shared/domain/tableau/tableauTypes';
 import {
   assertScoreSupported,
   assertSupported,
@@ -51,6 +56,7 @@ import {
   effectiveMatchRoles,
   inheritedMatchRoles,
   isRoleViolation,
+  normalizeRefereeRoles,
   principalOf,
   sameRefereeRoles,
   withRefereeRole,
@@ -97,8 +103,9 @@ export function setRefereeingSettings(
   const { dryRun, ...change } = patch;
   // Relu en base : jamais d'écriture depuis un état d'écran périmé
   const comp = getCompetitionOrThrow(ctx, competitionId);
-  const refereeing = mergeRefereeing(comp.settings?.refereeing, change);
-  const out = { dryRun: !!dryRun, refereeing: resolveRefereeing(refereeing) };
+  // Premiers rôles enregistrés : partis des anciens réglages d'expert (docs/adr/0084 §4)
+  const refereeing = mergeRefereeing(comp.settings?.refereeing, change, comp.settings);
+  const out = { dryRun: !!dryRun, refereeing: resolveRefereeing(refereeing, comp.settings) };
   if (dryRun) return out;
   ctx.db.updateCompetition(competitionId, {
     settings: { ...comp.settings, refereeing } as Competition['settings'],
@@ -159,7 +166,18 @@ export function assignPoolReferees(
     // Poule dédoublée : chaque arbitre de piste compte une poule (docs/adr/0074 §5)
     for (const r of p.referees ?? []) load.set(r.id, (load.get(r.id) ?? 0) + 1);
   }
-  const rules = resolveRefereeing(comp.settings?.refereeing);
+  // Rôles (docs/adr/0084 §4) : réglage, sinon anciens réglages d'expert relus en compatibilité
+  const rules = resolveRefereeing(comp.settings?.refereeing, comp.settings);
+  const book = options.composition ? null : readRoleBook(ctx, competitionId);
+  // Arbitres des poules gardées, tous rôles : pas d'assistant pris parmi eux (simultanéité)
+  const keptReferees = new Set(
+    pools
+      .filter(p => !targets.includes(p))
+      .flatMap(p => [
+        ...(p.referees ?? []).map(r => r.id),
+        ...(book?.pool(p.id) ?? []).map(a => a.refereeId),
+      ])
+  );
   const result = autoAssignReferees(
     targets.flatMap(p => p.matches.map(m => ({ ...m, poolId: p.id }))),
     targets,
@@ -169,6 +187,8 @@ export function assignPoolReferees(
       balance: rules.balance,
       matchesToday: load,
       reuseReferees: true,
+      roles: rules.roles,
+      busyInRound: keptReferees,
       // Occupés ailleurs dans la journée, ou absents sur le créneau (docs/adr/0068, RG-A04)
       busyElsewhere: new Set([
         ...refereesBusyElsewhere(ctx, competitionId),
@@ -196,10 +216,19 @@ export function assignPoolReferees(
     return out;
   };
 
-  const assignments: Array<{ poolNumber: number; referee: string; refereeId: string }> = [];
+  const assignments: Array<{
+    poolNumber: number;
+    referee: string;
+    refereeId: string;
+    role: RefereeRole;
+  }> = [];
   const warnings: string[] = [];
-  // Arbitres écrits par poule : principaux trouvés, assistants gardés (docs/adr/0084)
-  const book = options.dryRun ? null : readRoleBook(ctx, competitionId);
+  /** Assistant trouvé par la seconde passe (docs/adr/0084 §3) ; poule dédoublée : aucun */
+  const assistantOf = (pool: Pool): Referee | undefined =>
+    pool.matches.flatMap(m => result.roleAssignments.get(m.id) ?? []).find(a => a.role === 'A')
+      ?.referee;
+  // Arbitres écrits par poule : principaux trouvés ; assistants de la seconde passe si le
+  // réglage en demande, sinon gardés (docs/adr/0084)
   const written = new Map<
     string,
     { roles: RefereeAssignment[]; changes: Array<{ matchId: string; refereeId: string | null }> }
@@ -210,18 +239,32 @@ export function assignPoolReferees(
     // Poule sans match (rare) : pas de créneau, l'arbitre n'est pas choisi
     if (found.length === 0) return pool;
     const refs = found.map(f => referees.find(r => r.id === f.id) ?? f);
-    for (const ref of refs) {
+    const split = isSplitPool(pool);
+    const assistantFound = split ? undefined : assistantOf(pool);
+    const assistant = assistantFound
+      ? (referees.find(r => r.id === assistantFound.id) ?? assistantFound)
+      : undefined;
+    for (const [ref, role] of [
+      ...refs.map(r => [r, 'P'] as const),
+      ...(assistant ? [[assistant, 'A'] as const] : []),
+    ]) {
       const name = `${ref.firstName} ${ref.lastName}`.trim();
-      assignments.push({ poolNumber: pool.number, referee: name, refereeId: ref.id });
+      assignments.push({ poolNumber: pool.number, referee: name, refereeId: ref.id, role });
     }
+    if (!split && rules.roles.assistant.pools && !assistant)
+      warnings.push(`Poule ${pool.number} : aucun assistant disponible`);
     if (isSplitPool(pool) && refs.length < pool.strips!.length)
       warnings.push(
         `Poule ${pool.number} : piste ${pool.strips![refs.length]} sans arbitre (un par piste)`
       );
-    const split = isSplitPool(pool);
-    const assistants = (book?.pool(pool.id) ?? []).filter(
-      a => a.role === 'A' && !refs.some(r => r.id === a.refereeId)
-    );
+    const assistants: RefereeAssignment[] =
+      !split && rules.roles.assistant.pools
+        ? assistant
+          ? [{ refereeId: assistant.id, role: 'A', strip: 0, position: 0 }]
+          : []
+        : (book?.pool(pool.id) ?? []).filter(
+            a => a.role === 'A' && !refs.some(r => r.id === a.refereeId)
+          );
     const { pool: next, changes } = withPoolReferees(pool, refs);
     written.set(pool.id, {
       roles: [
@@ -265,12 +308,212 @@ export function assignPoolReferees(
         : `Poule ${u.poolNumber} : aucun arbitre disponible`
     );
   }
-  const out = { dryRun: !!options.dryRun, assignments, unassigned, warnings };
+  const out = {
+    dryRun: !!options.dryRun,
+    assignments,
+    matchAssignments: [] as TableauRoundAssignment[],
+    unassigned,
+    unassignedMatches: [] as TableauRoundUnassigned[],
+    warnings,
+  };
   if (options.dryRun || assignments.length === 0) return out;
   ctx.db.transaction(() => {
     for (const [poolId, w] of written)
       writePoolReferees(ctx, competitionId, poolId, w.roles, w.changes);
     writeSession(ctx, competitionId, { pools: nextPools });
+  });
+  emitSession(ctx, competitionId);
+  return out;
+}
+
+/** Arbitre posé sur un match d'un tour de tableau (assignReferees, scope tableauRound) */
+export interface TableauRoundAssignment {
+  matchId: string;
+  round: number;
+  referee: string;
+  refereeId: string;
+  role: RefereeRole;
+}
+
+/** Match d'un tour de tableau resté sans arbitre dans un rôle, et pourquoi */
+export interface TableauRoundUnassigned {
+  matchId: string;
+  role: RefereeRole;
+  conflicts: Array<{ referee: string; refereeId: string; reasons: NeutralityCriterion[] }>;
+}
+
+/**
+ * Arbitres d'un tour de tableau (docs/adr/0014 `scope: 'tableauRound'`, livré par
+ * docs/adr/0084 §5) : un principal par match à arbitrer du tour (tableau unique ou tableaux des
+ * groupes, ni exempt ni match joué), puis assistant et vidéo selon le réglage des rôles, par le
+ * moteur unique. Un tour est un créneau : un arbitre déjà posé sur un match gardé du tour, ou
+ * posé par cette commande dans un rôle, n'est pris dans aucun autre rôle du tour (docs/adr/0084
+ * §3, §6). Sans `replace`, seuls les matchs sans arbitre sont affectés ; un match sans principal
+ * trouvé garde ses arbitres. Écriture : table des rôles et principal en session, une transaction.
+ */
+export function assignTableauRoundReferees(
+  ctx: CommandContext,
+  competitionId: string,
+  options: { round: number; replace?: boolean; includeUnchecked?: boolean; dryRun?: boolean }
+) {
+  const comp = getCompetitionOrThrow(ctx, competitionId);
+  assertScoreSupported(comp);
+  const session = readSession(ctx, competitionId);
+  const slots = tableauSlots(comp, session).map(cloneSlot);
+  const inRound = slots.flatMap(slot =>
+    slot.matches.filter(m => m.round === options.round).map(m => ({ slot, m }))
+  );
+  if (inRound.length === 0)
+    throw new CommandError(
+      'match_not_found',
+      `Aucun match au tour de ${options.round} du tableau (get_competition_state)`
+    );
+  const referees = ctx.db.getRefereesByCompetition(competitionId);
+  const candidates = options.includeUnchecked
+    ? referees.map(r => ({ ...r, status: 'available' as const }))
+    : referees.filter(r => r.status !== 'unavailable');
+  if (candidates.length === 0) {
+    throw new CommandError(
+      'no_referees',
+      options.includeUnchecked ? 'Aucun arbitre dans l’épreuve' : 'Aucun arbitre pointé'
+    );
+  }
+  const book = readRoleBook(ctx, competitionId);
+  const rolesOf = (m: TableauMatch) => book.match(tableauTargetId(competitionId, m.id));
+  // À arbitrer : ni exempt ni joué
+  const live = inRound.filter(({ m }) => !m.isBye && !m.winner);
+  const targets = live.filter(({ m }) => options.replace || rolesOf(m).length === 0);
+  const targetIds = new Set(targets.map(({ m }) => tableauTargetId(competitionId, m.id)));
+  // Matchs gardés du tour : leurs arbitres, tous rôles, sont occupés sur ce créneau
+  const keptReferees = live
+    .filter(x => !targets.includes(x))
+    .flatMap(({ m }) => rolesOf(m).map(a => a.refereeId));
+  // Charge : rencontres déjà arbitrées dans l'épreuve, hors matchs réaffectés
+  const load = new Map<string, number>();
+  for (const a of ctx.db.refereeAssignments?.listByCompetition(competitionId) ?? []) {
+    if (a.targetKind === 'match' && targetIds.has(a.targetId)) continue;
+    load.set(a.refereeId, (load.get(a.refereeId) ?? 0) + 1);
+  }
+  const rules = resolveRefereeing(comp.settings?.refereeing, comp.settings);
+  const result = autoAssignReferees(
+    targets.map(({ m }) => ({ ...m, poolId: null })),
+    [],
+    candidates,
+    {
+      neutrality: rules.neutrality,
+      balance: rules.balance,
+      matchesToday: load,
+      roles: rules.roles,
+      busyElsewhere: new Set([
+        ...refereesBusyElsewhere(ctx, competitionId),
+        ...refereesAbsent(ctx, comp, { matches: 1, kind: 'tableau' }).keys(),
+        ...keptReferees,
+      ]),
+    }
+  );
+
+  const byId = new Map(referees.map(r => [r.id, r]));
+  const nameOf = (r: Referee) => `${r.firstName} ${r.lastName}`.trim();
+  const matchAssignments: TableauRoundAssignment[] = [];
+  const writes: Array<{ target: string; roles: RefereeAssignment[] }> = [];
+  const touched = new Set<TableauSlot>();
+  for (const { slot, m } of targets) {
+    const found = result.assignments.get(m.id);
+    if (!found) continue;
+    const principal = byId.get(found.id) ?? found;
+    const extra = (result.roleAssignments.get(m.id) ?? []).map(e => ({
+      role: e.role,
+      referee: byId.get(e.referee.id) ?? e.referee,
+    }));
+    const roles = normalizeRefereeRoles([
+      { refereeId: principal.id, role: 'P', strip: 0, position: 0 },
+      ...extra.map(e => ({ refereeId: e.referee.id, role: e.role, strip: 0, position: 0 })),
+    ]);
+    for (const e of [{ role: 'P' as const, referee: principal }, ...extra])
+      matchAssignments.push({
+        matchId: m.id,
+        round: options.round,
+        referee: nameOf(e.referee),
+        refereeId: e.referee.id,
+        role: e.role,
+      });
+    writes.push({
+      target: tableauTargetId(competitionId, m.id),
+      roles: assertRefereeRoles(roles, { kind: 'tableauMatch' }, `Match ${m.id}`),
+    });
+    // État de session : le principal seul (docs/adr/0084 §2)
+    const brief = {
+      id: principal.id,
+      firstName: principal.firstName,
+      lastName: principal.lastName,
+    };
+    slot.matches = slot.matches.map(x => (x.id === m.id ? withReferee(x, brief) : x));
+    touched.add(slot);
+  }
+
+  // Rôles restés vides, par match : raisons (neutralité) tirées du diagnostic du moteur
+  const conflictsOf = (shs: typeof result.shortages, matchId: string) =>
+    shs
+      .flatMap(sh => sh.conflicts)
+      .filter(c => c.slot.matchId === matchId)
+      .map(c => ({ referee: nameOf(c.referee), refereeId: c.referee.id, reasons: c.reasons }));
+  const wanted = extraRolesForRound(rules.roles, options.round);
+  const unassignedMatches = targets.flatMap(({ m }): TableauRoundUnassigned[] => {
+    if (!result.assignments.has(m.id))
+      return [
+        { matchId: m.id, role: 'P' as const, conflicts: conflictsOf(result.shortages, m.id) },
+      ];
+    const got = (result.roleAssignments.get(m.id) ?? []).map(e => e.role);
+    return wanted
+      .filter(role => !got.includes(role))
+      .map(role => ({
+        matchId: m.id,
+        role,
+        conflicts: conflictsOf(
+          result.roleShortages.filter(sh => sh.role === role),
+          m.id
+        ),
+      }));
+  });
+  const ROLE_NAME: Record<RefereeRole, string> = {
+    P: 'arbitre',
+    A: 'assistant',
+    V: 'arbitre vidéo',
+  };
+  const warnings = unassignedMatches.map(u =>
+    u.conflicts.length > 0
+      ? `Match ${u.matchId} : aucun ${ROLE_NAME[u.role]} neutre (${u.conflicts
+          .map(c => `${c.referee} : ${c.reasons.join(', ')}`)
+          .join(' ; ')})`
+      : `Match ${u.matchId} : aucun ${ROLE_NAME[u.role]} disponible`
+  );
+  const out = {
+    dryRun: !!options.dryRun,
+    assignments: [] as Array<{
+      poolNumber: number;
+      referee: string;
+      refereeId: string;
+      role: RefereeRole;
+    }>,
+    matchAssignments,
+    unassigned: [] as Array<{
+      poolNumber: number;
+      conflicts: TableauRoundUnassigned['conflicts'];
+    }>,
+    unassignedMatches,
+    warnings,
+  };
+  if (options.dryRun || writes.length === 0) return out;
+  ctx.db.transaction(() => {
+    for (const w of writes) writeMatchRoles(ctx, competitionId, w.target, w.roles);
+    let patch: Record<string, unknown> = {};
+    for (const slot of touched) {
+      patch = {
+        ...patch,
+        ...slotPatch({ ...session, ...patch }, slot, { tableauMatches: slot.matches }),
+      };
+    }
+    writeSession(ctx, competitionId, patch);
   });
   emitSession(ctx, competitionId);
   return out;
