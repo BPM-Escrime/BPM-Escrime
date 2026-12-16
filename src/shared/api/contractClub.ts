@@ -3,7 +3,7 @@
  * Clubs, membres, maîtres d'armes, séances, exercices, combats libres, statistiques, inventaire,
  * tablettes du serveur d'entraînement, synchronisation et sauvegardes du poste.
  * Ce ne sont pas des faits de l'épreuve : aucun journal. Droits `club:read` / `club:write`,
- * jamais servis sur le réseau (WS_READ_PERMISSIONS) et pas d'outil MCP (docs/adr/0022).
+ * servis sur le réseau au seul compte qui les détient (fichiers et dossiers du poste exceptés, ADR-0054), pas d'outil MCP (docs/adr/0022).
  * Sorties typées par les interfaces de shared/types/club.ts (z.custom, sans contrôle à l'exécution).
  * Licensed under GPL-3.0
  */

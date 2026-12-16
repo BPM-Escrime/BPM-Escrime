@@ -207,13 +207,51 @@ d('adaptateur WebSocket : comptes du multi-poste (docs/adr/0029, lot 3)', () => 
     return connect('acct:a1');
   };
 
-  it('lit toutes les épreuves de la journée, pas seulement celle du serveur', async () => {
+  it('ne voit que les épreuves de ses portées (ADR-0029, amendée le 2026-12-15)', async () => {
     const c = await assistant([competitionId]);
+    expect(await call(c, 'getCompetition', { competitionId })).toMatchObject({ ok: true });
+    expect(await call(c, 'getCompetition', { competitionId: other })).toMatchObject({
+      ok: false,
+      error: { code: 'scope_denied' },
+    });
+    const list = await call(c, 'listCompetitions', {});
+    expect(list.ok).toBe(true);
+    expect((list as { data: { id: string }[] }).data.map(x => x.id)).toEqual([competitionId]);
+  });
+
+  it("l'avancement des épreuves est filtré comme la liste", async () => {
+    const c = await assistant([competitionId]);
+    const r = await call(c, 'listCompetitionProgress', {});
+    expect(r.ok).toBe(true);
+    expect((r as { data: { competitionId: string }[] }).data.map(x => x.competitionId)).toEqual([
+      competitionId,
+    ]);
+  });
+
+  it.each([
+    'getMatchTimeline',
+    'getPoolSignatures',
+    'getFencerStats',
+    'getFencerHistory',
+    'getMatchCards',
+    'getCardsByMatchIds',
+    'getTableauSignatures',
+    'getSeasonRanking',
+  ])('%s est refusé à un compte à portée limitée (lecture sans épreuve)', async name => {
+    const c = await assistant([competitionId]);
+    expect(await call(c, name, {})).toMatchObject({ ok: false, error: { code: 'scope_denied' } });
+  });
+
+  it('sans épreuve désignée (portée station), voit toutes les épreuves de la journée', async () => {
+    const c = await assistant([]);
     expect(await call(c, 'getCompetition', { competitionId: other })).toMatchObject({
       ok: true,
       data: { id: other },
     });
-    expect((await call(c, 'listCompetitions', {})).ok).toBe(true);
+    const list = await call(c, 'listCompetitions', {});
+    expect((list as { data: { id: string }[] }).data.map(x => x.id)).toEqual(
+      expect.arrayContaining([competitionId, other])
+    );
   });
 
   it('pointe dans ses épreuves, au journal au nom du compte (source station)', async () => {
@@ -354,7 +392,7 @@ d('adaptateur WebSocket : comptes du multi-poste (docs/adr/0029, lot 3)', () => 
   });
 
   it('avis de toutes les épreuves : épreuve créée sur le serveur reçue par le client (#2720)', async () => {
-    const c = await assistant([competitionId]);
+    const c = await assistant([]);
     const events: unknown[] = [];
     c.on(WS_API_EVENTS.event, (id: string, e: unknown) => events.push([id, e]));
     const ok = await new Promise<ApiEnvelope>(r =>
@@ -364,6 +402,20 @@ d('adaptateur WebSocket : comptes du multi-poste (docs/adr/0029, lot 3)', () => 
     publishCompetitionEvent({ type: 'competitions:changed', competitionId: other });
     await vi.waitFor(() =>
       expect(events).toEqual([['all', { type: 'competitions:changed', competitionId: other }]])
+    );
+  });
+
+  it('avis d’une épreuve hors des portées du compte : jamais relayé', async () => {
+    const c = await assistant([competitionId]);
+    const events: unknown[] = [];
+    c.on(WS_API_EVENTS.event, (id: string, e: unknown) => events.push([id, e]));
+    await new Promise<ApiEnvelope>(r =>
+      c.emit(WS_API_EVENTS.subscribe, 'all', 'onCompetitionEvents', {}, r)
+    );
+    publishCompetitionEvent({ type: 'competitions:changed', competitionId: other });
+    publishCompetitionEvent({ type: 'competitions:changed', competitionId });
+    await vi.waitFor(() =>
+      expect(events).toEqual([['all', { type: 'competitions:changed', competitionId }]])
     );
   });
 

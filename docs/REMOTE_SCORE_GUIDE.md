@@ -146,6 +146,17 @@ Menu **Actions** de l'en-tête de la compétition, groupe **Épreuve** (**Inform
 **thèmes** (global et par écran), logo, fond d'écran, **note d'organisation** affichée sur le
 kiosque, minuteur vocal (voix, paliers), webhook de notification.
 
+### Affichage adapté (par appareil)
+
+Paramètres ajoutés à l'adresse d'une page, mémorisés sur l'appareil :
+
+| Paramètre | Effet |
+|---|---|
+| `?cb=1` | Mode daltonien : vert → bleu, rouge → orange (tablette, arène, public, kiosque, feuille de poule). `?cb=0` le retire. Bouton 👁 sur la tablette d'arbitre. |
+| `?contrast=1` | Contraste projecteur : fond noir, texte blanc. `?contrast=0` le retire. |
+
+Sur le poste : Paramètres → Affichage → **Vision des couleurs** et **Contraste**.
+
 ## 5. Pendant la compétition
 
 - **Écrans connectés** : liste des appareils (type, arène, adresse, batterie),

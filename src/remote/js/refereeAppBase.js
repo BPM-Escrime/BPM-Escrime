@@ -38,16 +38,12 @@ class RefereeAppBase {
     this.baseArenaId = this.getArenaId();
     this.arenaId = slotArenaId || this.baseArenaId;
     this.arenaNumber = this.arenaNumberFromId();
+    // Mode daltonien (?cb=1, mémorisé) : appliqué par common.js ; ici l'état du bouton (#2472)
     {
-      const cbParam = new URLSearchParams(window.location.search).get('cb');
-      let cbStored = null;
-      try {
-        cbStored = localStorage.getItem('bp_colorblind');
-      } catch (_) {
-        /* stockage indisponible */
-      }
-      const cbOn = cbParam !== null ? cbParam === '1' : cbStored === '1';
-      if (cbOn) this.toggleColorblind(true);
+      const cbOn = document.documentElement.classList.contains('colorblind');
+      const cbBtn = document.getElementById('btn-colorblind');
+      cbBtn?.classList.toggle('active', cbOn);
+      cbBtn?.setAttribute('aria-pressed', String(cbOn));
     }
     this.poolId = null;
     this.matches = [];

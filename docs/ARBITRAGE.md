@@ -79,7 +79,7 @@ Capture en épée, chrono en pause. Les boutons de touche sont décrits au § 3.
 | Icône     | Fonction                                                                                                                       |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | ⇄         | Inverse rouge/vert à l'écran (tireurs changés de côté). Mémorisé pour le match.                                                |
-| 👁         | Mode daltonien : vert → bleu. Mémorisé sur la tablette (ou `?cb=1` ajouté à l'adresse).                                        |
+| 👁         | Mode daltonien : vert → bleu, rouge → orange. Mémorisé sur la tablette (ou `?cb=1` ajouté à l'adresse, `?cb=0` le retire).     |
 | ● / texte | État de la connexion (Connecté / Déconnecté).                                                                                  |
 | 📴 N      | Hors-ligne : N actions en attente de synchronisation.                                                                          |
 | ⟳ Sync... | Synchronisation des actions en attente en cours.                                                                               |

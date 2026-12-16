@@ -378,6 +378,7 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     hasPools: pools.length > 0,
     overallRanking,
     finalResults,
+    resultsRankingRef: ctx.resultsRankingRef,
     isLaserSabre,
     exports,
     loadFencers,
