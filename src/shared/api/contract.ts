@@ -528,7 +528,7 @@ export const contract = {
 
   assignMatches: command({
     description:
-      'Arbitres et pistes : d’une poule (« pools » : piste, arbitres principal en tête, l’arbitre principal passant sur les matchs de la poule ; poule dédoublée : « strips », même nombre de pistes, et un arbitre par piste, chacun sur les matchs de sa piste) ou d’un match (« matches » : arbitre principal ; piste pour un match de tableau). Seuls les champs fournis changent. ' +
+      'Arbitres et pistes : d’une poule (« pools » : piste, arbitres principal en tête, l’arbitre principal passant sur les matchs de la poule ; poule dédoublée : « strips », même nombre de pistes, et, sur chaque piste, son P puis ses A, chacun sur les matchs de sa piste) ou d’un match (« matches » : arbitre principal ; piste pour un match de tableau). Seuls les champs fournis changent. ' +
       'Rôles (docs/adr/0084) : « referees » donne la liste complète de la rencontre avec le rôle de chacun (P principal, A assistant, V vidéo ; poule : P et A ; poule dédoublée : sur chaque piste (« strip » = rang de la piste) son P puis ses A, un arbitre sur une seule piste ; match de poule : P et A ; match de tableau : P, A, V) et remplace la précédente. « refereeIds » (poule : premier P, suivants A ; poule dédoublée : un P par piste) et « refereeId » (match : principal, les autres restent) restent acceptés. Un match de poule sans arbitre propre reprend ceux de sa poule ; « refereeId: null » l’y ramène. Un arbitre a un seul rôle par rencontre, un seul P par piste, un seul V : sinon referee_already_assigned.',
     input: z.object({
       competitionId: CompetitionId,
@@ -538,10 +538,10 @@ export const contract = {
             poolId: Id,
             strip: z.number().int().min(1).max(999).nullable().optional(),
             strips: poolStrips('Poule dédoublée : ses nouvelles pistes, même nombre (ADR-0074)'),
-            refereeIds: z.array(Id).max(10).optional(),
+            // Sans plafond d'arbitres par poule (docs/adr/0053, 0084 §1 amendées)
+            refereeIds: z.array(Id).optional(),
             referees: z
               .array(PoolRefereeRoleInput)
-              .max(10)
               .optional()
               .describe('Arbitres de la poule avec leur rôle : liste complète (docs/adr/0084)'),
           })

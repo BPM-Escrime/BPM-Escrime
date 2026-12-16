@@ -815,7 +815,7 @@ export interface RefereeingSettings {
   minRestTimeMinutes?: number;
   /**
    * Rôles posés par l'affectation automatique (docs/adr/0084 §4) ; absent : ni assistant ni
-   * vidéo (compatibilité : maxRefereesPerPool / maxRefereesPerMatch relus)
+   * vidéo (compatibilité : maxRefereesPerMatch relu ; maxRefereesPerPool n'est plus lu)
    */
   roles?: RefereeRolesSettings;
 }
@@ -877,7 +877,7 @@ export interface CompetitionSettings {
   formula?: import('../domain/formula/formulaV2').FormulaV2;
   playAllPositions?: boolean; // Jouer toutes les places (tableaux de classement)
   expertMode?: boolean; // Mode expert : édition avancée des pistes et arbitres (actif par défaut)
-  /** Remplacé par refereeing.roles (docs/adr/0084 §4) : relu en compatibilité */
+  /** Plus lu (docs/adr/0084 §4, amendement du 2026-12-16) : plus de plafond par poule */
   maxRefereesPerPool?: number; // Nombre max d'arbitres par poule (mode expert)
   /** Remplacé par refereeing.roles (docs/adr/0084 §4) : relu en compatibilité */
   maxRefereesPerMatch?: number; // Nombre max d'arbitres par match DE (mode expert)

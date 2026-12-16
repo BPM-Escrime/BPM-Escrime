@@ -36,7 +36,10 @@ const FromRound = z
 const RefereeRolesPatch = z.object({
   assistant: z
     .object({
-      pools: z.boolean().optional().describe('Assistant en poules (poule dédoublée : jamais)'),
+      pools: z
+        .boolean()
+        .optional()
+        .describe('Assistant en poules (poule dédoublée : un par piste)'),
       fromRound: FromRound.optional(),
     })
     .optional()
@@ -94,7 +97,7 @@ export const refereeingOperations = {
   assignReferees: command({
     description:
       'Un arbitre principal par poule sans arbitre, parmi les arbitres pointés, par le même moteur que l’écran (affectation optimale, neutralité selon les réglages de l’épreuve ; un arbitre peut enchaîner plusieurs poules). Une poule sans arbitre neutre reste sans arbitre : « unassigned » donne les arbitres écartés et leurs raisons, « warnings » le résumé. « replace: true » réaffecte toutes les poules. Arbitres occupés sur une autre épreuve de la journée écartés. « composition » : poules provisoires de la préparation (aperçu, dryRun: true obligatoire ; poules à « refereeIds » gardées sauf replace), docs/adr/0053. ' +
-      'Rôles (docs/adr/0084) : après les principaux, un assistant par poule si le réglage « roles » le demande (poule dédoublée : jamais), pris parmi les arbitres restants. « scope: tableauRound » et « round » (taille du tour : 64, 32… ; 8 = quarts) : un principal par match à arbitrer du tour (tableau unique ou tableaux des groupes), puis assistant et vidéo selon le réglage ; « matchAssignments » et « unassignedMatches » en rendent compte. Un arbitre n’est jamais posé sur deux rencontres simultanées.',
+      'Rôles (docs/adr/0084) : après les principaux, un assistant par poule si le réglage « roles » le demande (poule dédoublée : un par piste), pris parmi les arbitres restants. « scope: tableauRound » et « round » (taille du tour : 64, 32… ; 8 = quarts) : un principal par match à arbitrer du tour (tableau unique ou tableaux des groupes), puis assistant et vidéo selon le réglage ; « matchAssignments » et « unassignedMatches » en rendent compte. Un arbitre n’est jamais posé sur deux rencontres simultanées.',
     input: z
       .object({
         competitionId: CompetitionId,

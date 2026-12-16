@@ -5,7 +5,8 @@
   code
   _(Amendé le 2026-12-14, validé par le mainteneur avant le code du lot 2 : précisions du §8 —
   tireur « en piste », arène en attente, déplacement sur N pistes, pistes déduites des matchs,
-  créneau OPP2 par série.)_
+  créneau OPP2 par série.)_ ; amendée le 2026-12-16 (§5 : `P` puis `A` par piste, sans plafond,
+  ADR-0084 §1, validé par le mainteneur le 2026-12-16)
 - **Date** : 2026-12-12
 - **Tickets** : #2714 ; touche l'[ADR-0014](0014-affectation-arbitres-moteur-unique.md)
   (arbitres), l'[ADR-0053](0053-arbitres-preparation-des-poules.md) et
@@ -81,17 +82,26 @@
 - Un autre nombre change l'ordre des matchs : `invalid_input`, le DT passe par « Repréparer » et
   relance ([ADR-0066](0066-preparation-poules-figee-au-lancement.md) §3).
 
-### 5. Arbitres : un par piste
+### 5. Arbitres : un principal par piste, puis ses assistants
+
+_(Amendé le 2026-12-16 : remplace le titre « Arbitres : un par piste ».)_
 
 - Une poule dédoublée a N arbitres principaux : `Pool.referees[i]` arbitre la série i (piste
   `strips[i]`), propagé aux matchs de sa série. La liste suit l'ordre des pistes, sans trou : l'arbitre
-  de la piste i suppose ceux des pistes d'avant ; on retire en partant de la dernière. Pas d'assistant ni d'arbitre vidéo (mode expert)
-  sur une poule dédoublée.
+  de la piste i suppose ceux des pistes d'avant ; on retire en partant de la dernière. Sur chaque
+  piste son `P` puis ses `A`, sans plafond, propagés aux matchs de sa série ; un arbitre sur une
+  seule piste ; jamais de `V` ([ADR-0084](0084-arbitres-multiples-roles.md) §1). _(Amendé le
+  2026-12-16 : remplace « Pas d'assistant ni d'arbitre vidéo (mode expert) sur une poule
+  dédoublée. ».)_
 - Moteur unique ([ADR-0014](0014-affectation-arbitres-moteur-unique.md)) : une poule dédoublée
   vaut **N créneaux**, N arbitres distincts, neutralité sur tous les tireurs de la poule.
-- À la main : `assignReferee` gagne `strip` (piste de la poule) pour une poule dédoublée ; absent
-  sur une poule dédoublée : `invalid_input`. `assignMatches` (`pools[].refereeIds`) : un arbitre
-  par piste, dans l'ordre des pistes.
+- À la main : `assignReferee` gagne `strip` (piste de la poule) pour une poule dédoublée, `P` ou
+  `A` sur cette piste ; absent sur une poule dédoublée : `invalid_input`. `assignMatches`
+  (`pools[].refereeIds`) : un principal par piste, dans l'ordre des pistes ; `pools[].referees`
+  (`strip` = rang de la piste) : sur chaque piste son `P` puis ses `A` (ADR-0084 §1, §5).
+  _(Amendé le 2026-12-16 : remplace « `assignReferee` gagne `strip` (piste de la poule) pour une
+  poule dédoublée ; absent sur une poule dédoublée : `invalid_input`. `assignMatches`
+  (`pools[].refereeIds`) : un arbitre par piste, dans l'ordre des pistes. ».)_
 
 ### 6. Planificateur, plan de la journée, heure prévue
 
@@ -122,8 +132,9 @@
     matchs : l'arène reste **en attente** (ni libre, ni poule terminée) et se relance quand une
     autre arène de la poule finit ou libère son match.
   - Série d'une arène : les matchs de la poule dont la piste (`Match.strip`) est celle de l'arène,
-    dans l'ordre des numéros ; l'ordre « intelligent » du serveur distant ne s'applique pas. Arbitre
-    du match : celui de sa série (§5), pas la liste des arbitres de la poule.
+    dans l'ordre des numéros ; l'ordre « intelligent » du serveur distant ne s'applique pas. Arbitres
+    du match : ceux de sa série, son `P` puis ses `A` (§5), pas la liste des arbitres de la poule.
+    _(Amendé le 2026-12-16 : remplace « Arbitre du match : celui de sa série (§5) ».)_
   - Tableau des pistes : la piste choisie et les N − 1 suivantes si elles sont libres, sinon N
     pistes libres quelconques (même règle que le planificateur, §6).
   - Le serveur distant **déduit** les pistes d'une poule des pistes de ses matchs : pas de champ
@@ -141,7 +152,9 @@
 
 ## Amendements des ADR acceptées (validés par le mainteneur le 2026-12-12)
 
-Le principe « un arbitre par piste, sans assistant » a été validé avant le code. Le texte de
+Le principe « un arbitre par piste, sans assistant » a été validé avant le code. _(Amendé le
+2026-12-16 : principe remplacé par « sur chaque piste son `P` puis ses `A`, jamais de `V` », §5,
+ADR-0084 §1.)_ Le texte de
 l'ADR-0053 et celui des phrases `assignMatches` de l'ADR-0014 et de l'ADR-0066 §2 ont été
 rédigés et validés après la première revue `/adr-check`, le code étant déjà écrit.
 
@@ -185,7 +198,9 @@ rédigés et validés après la première revue `/adr-check`, le code étant dé
    Gantt, arbitres, PDF) ; lot 2 (tablettes, arènes, appareils, tableau des pistes).
 5. Ordre en créneaux de N matchs sans tireur commun ; ni ordre FIE ni coéquipiers en tête ; vagues
    incompatibles.
-6. Un arbitre principal par piste, sans assistant ni vidéo ; `assignReferee` gagne `strip`.
+6. Un arbitre principal par piste, puis ses assistants, jamais de vidéo ; `assignReferee` gagne
+   `strip`. _(Amendé le 2026-12-16 : remplace « Un arbitre principal par piste, sans assistant ni
+   vidéo ; », ADR-0084 §1.)_
 7. Amendements des ADR-0014, 0041, 0066, 0067 et 0070 validés avant le code ; ADR-0053 et
    phrases `assignMatches` de l'ADR-0014 et de l'ADR-0066 §2 validées après la première revue,
    le code déjà écrit (même jour, 2026-12-12).

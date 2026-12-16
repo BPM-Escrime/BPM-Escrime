@@ -639,6 +639,67 @@ d('poule dédoublée : un principal par piste (docs/adr/0074 §5, 0084 §3)', ()
   });
 });
 
+d('generatePools : poule dédoublée, P puis A sur chaque piste (ADR-0053, 0084 §1 amendées)', () => {
+  it('referees [P s0, A s0, P s1, A s1] relus par piste ; un arbitre sur deux pistes refusé', async () => {
+    const comp = setup(8);
+    const [a, b, c, e] = ['RA', 'RB', 'RC', 'RE'].map(k => referee(comp.id, k));
+    generatePools(ctx, comp.id, { poolCount: 1 } as never);
+    const [p] = (await state(comp.id)).pools;
+    const compose = (referees: unknown[]) =>
+      call('generatePools', {
+        competitionId: comp.id,
+        composition: [
+          {
+            poolId: p.id,
+            number: p.number,
+            fencerIds: p.fencers.map(f => f.id),
+            matches: p.matches.map(m => ({
+              matchId: m.id,
+              fencerAId: m.fencerA.id,
+              fencerBId: m.fencerB.id,
+            })),
+            strips: [4, 5],
+            referees,
+          },
+        ],
+        replace: true,
+      });
+    await expect(
+      compose([
+        { refereeId: a.id, role: 'P', strip: 0 },
+        { refereeId: b.id, role: 'P', strip: 1 },
+        { refereeId: a.id, role: 'A', strip: 1 },
+      ])
+    ).rejects.toMatchObject({ code: 'referee_already_assigned' });
+    await compose([
+      { refereeId: a.id, role: 'P', strip: 0 },
+      { refereeId: c.id, role: 'A', strip: 0 },
+      { refereeId: b.id, role: 'P', strip: 1 },
+      { refereeId: e.id, role: 'A', strip: 1 },
+    ]);
+    await reload();
+    const [done] = (await state(comp.id)).pools;
+    expect(done.refereeRoles?.map(r => [r.referee.id, r.role, r.strip])).toEqual([
+      [a.id, 'P', 0],
+      [b.id, 'P', 1],
+      [c.id, 'A', 0],
+      [e.id, 'A', 1],
+    ]);
+    for (const m of done.matches)
+      expect(roles(m.refereeRoles)).toEqual(
+        m.strip === 4
+          ? [
+              [a.id, 'P'],
+              [c.id, 'A'],
+            ]
+          : [
+              [b.id, 'P'],
+              [e.id, 'A'],
+            ]
+      );
+  });
+});
+
 d('XML FIE : P, A et V, valide contre le schéma (docs/adr/0076, 0084 §8)', () => {
   it('rôles enregistrés dans l’ordre P, A, V ; match de poule hérité de sa poule', async () => {
     const comp = setup(8);

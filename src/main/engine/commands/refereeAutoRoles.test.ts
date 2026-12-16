@@ -139,6 +139,14 @@ d('assignReferees scope tableauRound (ADR-0014, ADR-0084 §5)', () => {
       );
       expect(m.referee?.id).toBe(m.refereeRoles[0].referee.id);
     }
+    // État de session : le principal seul, ni assistant ni vidéo (docs/adr/0084 §2)
+    const session = db.getSessionState(comp.id) as {
+      tableauMatches: Array<{ id: string; referees?: Array<{ id: string }> }>;
+    };
+    for (const id of quarters) {
+      const m = session.tableauMatches.find(x => x.id === id)!;
+      expect(m.referees?.map(r => r.id)).toEqual([rows.get(`match:${comp.id}-${id}`)![0][0]]);
+    }
   });
 
   it('jamais deux rencontres simultanées : arbitres en nombre insuffisant, rôles manquants signalés', async () => {
@@ -467,6 +475,13 @@ d('assignReferees scope pools : poule dédoublée (ADR-0084 §1, §3 amendés)',
     });
     const out = await call('assignReferees', { competitionId: comp.id });
     expect(out.assignments).toHaveLength(8);
+    // Rang de la piste de chaque arbitre posé : P puis A sur chaque piste
+    for (const n of [1, 2])
+      expect(
+        out.assignments
+          .filter((a: { poolNumber: number }) => a.poolNumber === n)
+          .map((a: { role: string; strip: number }) => `${a.role}${a.strip}`)
+      ).toEqual(['P0', 'P1', 'A0', 'A1']);
     for (const [key, list] of table(comp.id)) {
       if (!key.startsWith('pool:')) continue;
       expect(list.map(([, role]) => role)).toEqual(['P', 'P', 'A', 'A']);
@@ -478,5 +493,30 @@ d('assignReferees scope pools : poule dédoublée (ADR-0084 §1, §3 amendés)',
     expect(
       new Set(db.refereeAssignments.listByCompetition(comp.id).map(a => a.refereeId)).size
     ).toBe(8);
+  });
+});
+
+d('assignMatches : sans plafond d’arbitres par poule (ADR-0053, 0084 §1 amendées)', () => {
+  it('onze arbitres acceptés, dans l’ordre : P puis dix A', async () => {
+    const comp = setup();
+    const refs = referees(comp.id, 11);
+    const pool = (db.getSessionState(comp.id) as { pools: Array<{ id: string }> }).pools[0];
+    await call('assignMatches', {
+      competitionId: comp.id,
+      pools: [{ poolId: pool.id, refereeIds: refs.map(r => r.id) }],
+    });
+    const list = table(comp.id).get(`pool:${pool.id}`)!;
+    expect(list.map(([ref]) => ref)).toEqual(refs.map(r => r.id));
+    expect(list.map(([, role]) => role)).toEqual(['P', ...Array(10).fill('A')]);
+    await call('assignMatches', {
+      competitionId: comp.id,
+      pools: [
+        {
+          poolId: pool.id,
+          referees: refs.map((r, i) => ({ refereeId: r.id, role: i === 0 ? 'P' : 'A' })),
+        },
+      ],
+    });
+    expect(table(comp.id).get(`pool:${pool.id}`)).toHaveLength(11);
   });
 });
