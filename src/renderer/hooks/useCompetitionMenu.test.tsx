@@ -107,3 +107,43 @@ describe('menu natif : archives .bpf et photos (#2725)', () => {
     );
   });
 });
+
+describe('menu natif : exporter les résultats CSV / JSON (docs/adr/0043 F4d, #2823)', () => {
+  it('classement final complet de l’écran, pas les seuls résultats du tableau', () => {
+    const exportResults = vi.fn();
+    const tableau = [{ rank: 1, fencer: { id: 'a' } }] as never[];
+    const full = [
+      { rank: 1, fencer: { id: 'a' } },
+      { rank: 2, fencer: { id: 'b' }, eliminatedAt: 'Poules' },
+    ] as never[];
+    const { client } = clientWith('disconnected');
+    renderHook(
+      () =>
+        useCompetitionMenu({
+          competitionId: 'c1',
+          currentPhase: 'results' as never,
+          fencers: [],
+          hasPools: false,
+          overallRanking: [],
+          finalResults: tableau,
+          resultsRankingRef: { current: full },
+          isLaserSabre: false,
+          exports: { exportResults } as never,
+          loadFencers: vi.fn(),
+          setImportData: vi.fn(),
+          setShowPropertiesModal: vi.fn(),
+          setShowAddFencerModal: vi.fn(),
+        }),
+      {
+        wrapper: ({ children }: { children: React.ReactNode }) => (
+          <BpmClientProvider client={client}>{children}</BpmClientProvider>
+        ),
+      }
+    );
+    const h = menu.handlers as Record<string, (f: string) => void>;
+    h.onExportResults('csv');
+    h.onExportResults('json');
+    expect(exportResults).toHaveBeenNthCalledWith(1, full, 'csv');
+    expect(exportResults).toHaveBeenNthCalledWith(2, full, 'json');
+  });
+});

@@ -450,6 +450,11 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
       },
     });
   }, [finalResults, stagedRanking, teamFencers]);
+  // Menu natif (Exporter les résultats CSV / JSON) : même classement (#2823)
+  const resultsRankingRef = competitionCore.resultsRankingRef;
+  React.useEffect(() => {
+    resultsRankingRef.current = resultsFinalRanking;
+  }, [resultsRankingRef, resultsFinalRanking]);
 
   // Préparation figée après le lancement, « Repréparer » pour la modifier (docs/adr/0066)
   const { frozen: prepFrozen, editable: prepEditable } = poolPrepFreeze({
