@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { MatchStatus } from '../../shared/types';
-import { healMatchStatus, parsePoolRefereeIds, rowToReferee } from './rowMappers';
+import { healMatchStatus, rowToReferee } from './rowMappers';
 
 describe('rowMappers', () => {
   it('healMatchStatus : scores complets → terminé', () => {
@@ -9,12 +9,6 @@ describe('rowMappers', () => {
 
   it('healMatchStatus : en cours sans score → non commencé', () => {
     expect(healMatchStatus(MatchStatus.IN_PROGRESS, null, null)).toBe(MatchStatus.NOT_STARTED);
-  });
-
-  it('parsePoolRefereeIds : liste JSON, sinon repli sur referee_id', () => {
-    expect(parsePoolRefereeIds({ referee_ids: '["r1","r2",3]' })).toEqual(['r1', 'r2']);
-    expect(parsePoolRefereeIds({ referee_ids: '{oops', referee_id: 'r9' })).toEqual(['r9']);
-    expect(parsePoolRefereeIds({})).toEqual([]);
   });
 
   it('rowToReferee : découpe nom / prénom', () => {

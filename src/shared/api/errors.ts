@@ -73,6 +73,10 @@ export const ERRORS = {
   draw_done: e('conflict', 'Tirage déjà fait'),
   already_withdrawn: e('conflict', 'Tireur déjà retiré'),
   referee_busy: e('conflict', 'Arbitre déjà occupé sur ce créneau'),
+  referee_already_assigned: e(
+    'conflict',
+    'Arbitre déjà posé sur cette rencontre, ou rôle déjà pris (principal de la piste, vidéo)'
+  ),
   file_exists: e('conflict', 'Fichier déjà présent'),
   club_exists: e('conflict', 'Club de la sauvegarde déjà présent sur le poste'),
   day_plan_stale: e('conflict', 'Plan de la journée publié entre-temps : relire puis publier'),

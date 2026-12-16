@@ -163,21 +163,6 @@ export function rowToReferee(row: SqlRow): Referee {
   } as Referee;
 }
 
-export function parsePoolRefereeIds(row: {
-  referee_id?: unknown;
-  referee_ids?: unknown;
-}): string[] {
-  if (typeof row.referee_ids === 'string' && row.referee_ids) {
-    try {
-      const parsed = JSON.parse(row.referee_ids);
-      if (Array.isArray(parsed)) return parsed.filter((x): x is string => typeof x === 'string');
-    } catch {
-      /* JSON invalide : repli sur referee_id */
-    }
-  }
-  return row.referee_id ? [row.referee_id as string] : [];
-}
-
 export function parseAuditRow(r: SqlRow) {
   return {
     id: r.id as string,

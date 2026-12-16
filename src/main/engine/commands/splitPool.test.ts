@@ -274,12 +274,13 @@ d('assignMatches : autres pistes, même nombre (docs/adr/0074 §4)', () => {
       })
     ).rejects.toMatchObject({ code: 'invalid_input' });
     // Le même arbitre sur deux pistes : refusé, comme par la composition et assignReferee
+    // (un seul rôle par rencontre, docs/adr/0084 §6)
     await expect(
       call('assignMatches', {
         competitionId: comp.id,
         pools: [{ poolId: p.id, refereeIds: [a.id, a.id] }],
       })
-    ).rejects.toMatchObject({ code: 'invalid_input' });
+    ).rejects.toMatchObject({ code: 'referee_already_assigned' });
   });
 });
 
@@ -303,7 +304,7 @@ d('assignReferee : arbitre d’une piste (docs/adr/0074 §5)', () => {
     });
     await expect(
       call('assignReferee', { competitionId: comp.id, poolNumber: 1, strip: 5, refereeId: a.id })
-    ).rejects.toMatchObject({ code: 'invalid_input' });
+    ).rejects.toMatchObject({ code: 'referee_already_assigned' });
     await call('assignReferee', {
       competitionId: comp.id,
       poolNumber: 1,

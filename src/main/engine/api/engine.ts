@@ -34,6 +34,7 @@ import { endPoolWaves, launchPoolWave } from '../commands/poolWaves';
 import { getArenaPlan, saveArenaPlan } from '../commands/arenaPlan';
 import { clearScore } from '../commands/scoreClear';
 import { assignMatches } from '../commands/assignments';
+import { refereeMatchesWithRoles, stateWithRoles } from '../commands/refereeAssignments';
 import { adjustRanking, clearTableau, skipPools } from '../commands/ranking';
 import { splitOffGroup } from '../commands/splitOff';
 import { splitCompetition } from '../commands/splitCompetition';
@@ -233,7 +234,13 @@ export const handlers: { [N in OperationName]: Handler<N> } = {
   },
   listRefereeMatches: (ctx, { competitionId }) => {
     getCompetitionOrThrow(ctx, competitionId);
-    return ctx.db.getMatchesWithReferees(competitionId);
+    // Arbitres et rôles de chaque match (docs/adr/0084 §5)
+    return refereeMatchesWithRoles(
+      ctx,
+      competitionId,
+      ctx.db.getMatchesWithReferees(competitionId),
+      readPools(ctx, competitionId)
+    );
   },
   getMatchTimeline: (ctx, { matchId }) => ctx.db.getMatchTimeline(matchId),
   getCompetitionTimeline: (ctx, { competitionId }) => {
@@ -293,7 +300,9 @@ export const handlers: { [N in OperationName]: Handler<N> } = {
   getCompetitionState: (ctx, { competitionId }) => {
     const comp = getCompetitionOrThrow(ctx, competitionId);
     const session = readSession(ctx, competitionId);
-    const state = competitionState(session, comp, teamsState(ctx, comp));
+    const raw = competitionState(session, comp, teamsState(ctx, comp));
+    // Arbitres avec leur rôle, lus dans la table (docs/adr/0084 §5)
+    const state = raw && !comp.isTeamEvent ? stateWithRoles(ctx, competitionId, raw) : raw;
     return {
       revision: ctx.db.eventLog.getRevision(competitionId),
       sessionRevision: typeof session.revision === 'number' ? session.revision : 0,

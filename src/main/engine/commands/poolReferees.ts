@@ -4,7 +4,7 @@
  * des poules avec arbitres prévus (`generatePools`, composition, docs/adr/0053).
  * Licensed under GPL-3.0
  */
-import type { Competition, Pool, Referee } from '../../../shared/types';
+import type { Competition, Pool, Referee, RefereeAssignment } from '../../../shared/types';
 import type { NeutralityCriterion } from '../../../shared/domain/referees/refereeMatching';
 import { neutralityConflicts } from '../../../shared/domain/referees/refereeMatching';
 import { propagatePoolReferee } from '../../../shared/utils/refereeStats';
@@ -18,8 +18,14 @@ import {
   type AbsenceCause,
   type RefereeSlot,
 } from '../../../shared/domain/availability/refereeSlots';
+import {
+  principalIds,
+  rolesFromInput,
+  rolesFromRefereeIds,
+} from '../../../shared/domain/referees/refereeRoles';
 import { CommandError, type CommandContext } from './context';
 import { refereeAbsencesWithFencing } from './refereeFencing';
+import { assertPoolRoles, writeMatchRoles, writePoolRoles } from './refereeAssignments';
 
 type Neutrality = Parameters<typeof neutralityConflicts>[2];
 
@@ -117,21 +123,33 @@ export function withPoolReferees(pool: Pool, referees: Referee[]) {
   return { pool: { ...pool, referees, matches }, changes };
 }
 
-/** Écriture en base des arbitres d'une poule et de ses matchs (dans la transaction appelante) */
+/**
+ * Écriture en base des arbitres d'une poule (table referee_assignments, docs/adr/0084) et de ses
+ * matchs, dans la transaction appelante : les matchs dont le principal a suivi celui de la poule
+ * (`changes`) n'ont plus d'arbitre propre, ils reprennent ceux de leur poule.
+ */
 export function writePoolReferees(
   ctx: CommandContext,
+  competitionId: string,
   poolId: string,
-  refereeIds: string[],
+  roles: readonly RefereeAssignment[],
   changes: Array<{ matchId: string; refereeId: string | null }>
 ): void {
-  ctx.db.updatePoolReferees(poolId, refereeIds);
-  for (const c of changes) ctx.db.updateMatch(c.matchId, { refereeId: c.refereeId });
+  writePoolRoles(ctx, competitionId, poolId, roles);
+  for (const c of changes) writeMatchRoles(ctx, competitionId, c.matchId, [], c.refereeId);
 }
 
+/** Principaux d'une liste, arbitres de l'épreuve (projection de l'état de session) */
+export const principalReferees = (
+  roles: readonly RefereeAssignment[],
+  referees: ReadonlyMap<string, Referee>
+): Referee[] => principalIds(roles).flatMap(id => referees.get(id) ?? []);
+
 /**
- * Arbitres prévus par la composition (docs/adr/0053) : arbitres de l'épreuve, au plus
- * maxRefereesPerPool par poule ; un arbitre non neutre ou occupé sur une autre épreuve de la
- * journée est accepté et signalé.
+ * Arbitres prévus par la composition (docs/adr/0053, 0084) : arbitres de l'épreuve, au plus
+ * maxRefereesPerPool par poule (poule dédoublée : un principal par piste) ; `refereeIds` :
+ * principal d'abord, suivants assistants ; `referees` : avec leur rôle. Un arbitre non neutre
+ * ou occupé sur une autre épreuve de la journée est accepté et signalé.
  */
 export function composedReferees(
   ctx: CommandContext,
@@ -146,27 +164,42 @@ export function composedReferees(
   }> = [];
   const byPool = new Map<
     string,
-    { refereeIds: string[]; changes: Array<{ matchId: string; refereeId: string | null }> }
+    { roles: RefereeAssignment[]; changes: Array<{ matchId: string; refereeId: string | null }> }
   >();
-  if (!composition.some(c => c.refereeIds?.length)) return { pools, conflicts, byPool };
+  if (!composition.some(c => c.refereeIds?.length || c.referees?.length))
+    return { pools, conflicts, byPool };
   const referees = new Map(ctx.db.getRefereesByCompetition(comp.id).map(r => [r.id, r]));
   const max = Math.max(1, comp.settings?.maxRefereesPerPool ?? 1);
   const neutrality = resolveRefereeing(comp.settings?.refereeing).neutrality;
   const busy = refereesBusyElsewhere(ctx, comp.id);
   const next = pools.map(pool => {
-    const ids = composition.find(c => c.poolId === pool.id)?.refereeIds ?? [];
-    if (ids.length === 0) return pool;
-    // Poule dédoublée : un arbitre par piste, sans assistant (docs/adr/0074 §5)
-    const cap = isSplitPool(pool) ? pool.strips!.length : max;
-    if (new Set(ids).size !== ids.length || ids.length > cap) {
+    const input = composition.find(c => c.poolId === pool.id);
+    const ids = input?.refereeIds ?? [];
+    const given = input?.referees ?? [];
+    if (ids.length === 0 && given.length === 0) return pool;
+    if (ids.length > 0 && given.length > 0)
       throw new CommandError(
         'invalid_composition',
-        `Poule ${pool.number} : ${ids.length} arbitres pour ${cap} au plus (${isSplitPool(pool) ? 'un par piste' : 'maxRefereesPerPool'}), sans doublon`
+        `Poule ${pool.number} : « refereeIds » ou « referees », pas les deux`
+      );
+    const split = isSplitPool(pool);
+    // Poule dédoublée : un arbitre par piste, sans assistant (docs/adr/0074 §5)
+    const cap = split ? pool.strips!.length : max;
+    const count = ids.length || given.length;
+    if (count > cap) {
+      throw new CommandError(
+        'invalid_composition',
+        `Poule ${pool.number} : ${count} arbitres pour ${cap} au plus (${split ? 'un par piste' : 'maxRefereesPerPool'})`
       );
     }
-    const refs: Referee[] = ids.map(id => {
-      const ref = referees.get(id);
-      if (!ref) throw new CommandError('referee_not_found', `Arbitre ${id} introuvable`);
+    const roles = assertPoolRoles(
+      ids.length ? rolesFromRefereeIds(ids, split) : rolesFromInput(given),
+      pool,
+      `Poule ${pool.number}`
+    );
+    const refs: Referee[] = roles.map(a => {
+      const ref = referees.get(a.refereeId);
+      if (!ref) throw new CommandError('referee_not_found', `Arbitre ${a.refereeId} introuvable`);
       return ref;
     });
     for (const ref of refs) {
@@ -174,8 +207,8 @@ export function composedReferees(
       if (busy.has(ref.id)) reasons.push('busy_elsewhere');
       if (reasons.length) conflicts.push({ poolNumber: pool.number, refereeId: ref.id, reasons });
     }
-    const { pool: withRefs, changes } = withPoolReferees(pool, refs);
-    byPool.set(pool.id, { refereeIds: ids, changes });
+    const { pool: withRefs, changes } = withPoolReferees(pool, principalReferees(roles, referees));
+    byPool.set(pool.id, { roles, changes });
     return withRefs;
   });
   return { pools: next, conflicts, byPool };

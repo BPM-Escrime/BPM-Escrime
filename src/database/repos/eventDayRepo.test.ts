@@ -196,6 +196,12 @@ describe.skipIf(!DatabaseSync)('EventDayRepo (#1714)', () => {
        VALUES ('p1', 'ph1', 2, 3, 0, ?, ?, ?), ('p2', 'ph1', 3, 4, 1, ?, ?, ?)`,
       [refM15, NOW, NOW, refM15, NOW, NOW]
     );
+    // Arbitres des poules : table referee_assignments (docs/adr/0084)
+    sql.run(
+      `INSERT INTO referee_assignments (competition_id, target_kind, target_id, referee_id, role)
+       VALUES ('foilM15', 'pool', 'p1', ?, 'P'), ('foilM15', 'pool', 'p2', ?, 'P')`,
+      [refM15, refM15]
+    );
     sql.run(
       `INSERT INTO fencers (id, competition_id, ref, last_name, first_name, gender, created_at, updated_at)
        VALUES ('f1', 'foilF17', 1, 'A', 'a', 'F', ?, ?)`,

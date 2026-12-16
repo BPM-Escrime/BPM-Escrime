@@ -4,6 +4,7 @@
  * Licensed under GPL-3.0
  */
 import type { Fencer, PoolRanking } from '../../../shared/types';
+import type { TableauMatch } from '../../../shared/domain/tableau/tableauTypes';
 import { originFinalRanking, splitHistoryOf } from '../../../shared/domain/formula/splitPlan';
 import { finalRanking } from '../../../shared/domain/ranking/finalRanking';
 import {
@@ -17,6 +18,7 @@ import { readSession } from './sessionView';
 import { tableauSlots } from './groupTableaux';
 import { sessionAbandonLast, sessionLaterIds } from './directEntries';
 import { sessionPoolHistory, sessionPools } from './sport';
+import { poolsWithRoles, readRoleBook, refereeIndex, tableauWithRoles } from './refereeAssignments';
 
 /**
  * Données de résultats d'une épreuve (export). Tableaux séparés (docs/adr/0024) : matchs de
@@ -43,10 +45,14 @@ export function resultsData(ctx: CommandContext, competitionId: string) {
     s => s.finalResults as unknown as Array<{ rank: number; fencer: Fencer; eliminatedAt: string }>
   );
   const live = new Map(fencers.map(f => [f.id, f]));
+  // Arbitres avec leur rôle enregistré (docs/adr/0084 §8) : XML, publication
+  const book = readRoleBook(ctx, competitionId);
+  const refs = refereeIndex(ctx, competitionId);
+  const tableau = (ms: TableauMatch[]) => tableauWithRoles(book, refs, competitionId, ms);
   const stages = tableauStagesOf(session.stageHistory);
-  const pools = sessionPools(session);
-  const poolHistory = sessionPoolHistory(session);
-  const tableauMatches = slots.flatMap(s => s.matches);
+  const pools = poolsWithRoles(book, refs, sessionPools(session));
+  const poolHistory = sessionPoolHistory(session).map(round => poolsWithRoles(book, refs, round));
+  const tableauMatches = slots.flatMap(s => tableau(s.matches));
   return {
     competition: { ...comp, fencers, referees: ctx.db.getRefereesByCompetition(competitionId) },
     pools,
@@ -57,15 +63,22 @@ export function resultsData(ctx: CommandContext, competitionId: string) {
     overallRanking: origin.ranking,
     tableauMatches,
     // Tableau du XML (ADR-0076 décision 6) : le tableau en cours, sinon le dernier tableau
-    // arrêté clos, sauf s'il précède le dernier tour de poules écrit
-    xmlTableauMatches: xmlTableauMatches({
-      current: tableauMatches,
-      stages,
-      formula: comp.settings?.formula,
-      lastPoolRound: pools.length > 0 ? poolHistory.length : poolHistory.length - 1,
-    }),
+    // arrêté clos, sauf s'il précède le dernier tour de poules écrit ; tableau arrêté clos : rôles
+    // relus dans la table aussi (docs/adr/0084 §8). Limite : un tableau tiré après l'étape
+    // reprend ses identifiants et efface leurs arbitres (buildBracket, clearTableau), l'étape
+    // reste alors sans arbitre au XML, jamais avec ceux d'un autre tableau
+    xmlTableauMatches: tableau(
+      xmlTableauMatches({
+        current: tableauMatches,
+        stages,
+        formula: comp.settings?.formula,
+        lastPoolRound: pools.length > 0 ? poolHistory.length : poolHistory.length - 1,
+      })
+    ),
     // Tableaux de classement (« toutes les places ») : suites du XML (docs/adr/0046)
-    consolationBrackets: slots.flatMap(s => s.brackets),
+    consolationBrackets: slots.flatMap(s =>
+      s.brackets.map(b => ({ ...b, matches: tableau(b.matches) }))
+    ),
     finalResults,
     // Classement final complet, règle unique avec l'écran (docs/adr/0043, F4d) : le tableau, puis
     // les non-qualifiés dans l'ordre des poules ; un exclu au bas sans rang, les autres renumérotés

@@ -14,8 +14,15 @@ import {
   Referee,
   Weapon,
   type Match,
+  type RefereeRole,
 } from '../types';
 import { formatDay, getActiveLocale } from './localeFormat';
+import {
+  matchXmlReferees,
+  poolXmlReferees,
+  refereeElements,
+  type XmlRefereeRole,
+} from './xmlReferees';
 import { escapeHtml } from './escapeHtml';
 import { isoDay } from './birthDate';
 import { finalRanking, type TableauResult } from '../domain/ranking/finalRanking';
@@ -289,6 +296,8 @@ export interface TableauMatchForXML {
   /** Arbitre principal + arbitres multiples (#1328 : publiés sur GREG) */
   referee?: { id: string } | null;
   referees?: Array<{ id: string }>;
+  /** Arbitres avec leur rôle enregistré (docs/adr/0084 §8) ; absent : le principal seul */
+  refereeRoles?: Array<{ referee: { id: string }; role: RefereeRole; strip?: number }>;
   /** Score cible du tour (#1957) : 10, 15… ; 15 si absent */
   maxScore?: number;
   /** Heure de début prévue du match (#1957) → attributs Date / Heure */
@@ -685,20 +694,9 @@ export function exportResultsXMLFFE(
   // Arbitres (#1328) : liste courante prioritaire sur l'instantané de la compétition
   const allReferees = new Map<string, Referee>();
   for (const a of [...(competition.referees ?? []), ...(referees ?? [])]) allReferees.set(a.id, a);
-  // Rôle FIE 3.3 : P = principal, A = deuxième arbitre (le premier de la liste est P)
-  const refereeRefs = (list: Array<{ id: string } | null | undefined>): string[] => {
-    const seen = new Set<string>();
-    const out: string[] = [];
-    for (const r of list) {
-      const ref = r ? allReferees.get(r.id)?.ref : undefined;
-      if (r && ref != null && !seen.has(r.id)) {
-        seen.add(r.id);
-        const role = out.length === 0 ? 'P' : 'A';
-        out.push(`<Arbitre REF="${ref}" Role="${role}"/>`);
-      }
-    }
-    return out;
-  };
+  // Rôle FIE 3.3 enregistré : P principal, A assistant, V vidéo (docs/adr/0084 §8)
+  const refereeRefs = (list: XmlRefereeRole[]): string[] =>
+    refereeElements(list, id => allReferees.get(id)?.ref);
   // Latéralité FIE : G = gaucher, D = droitier
   const lateralite = (f: Fencer): string => (f.handedness === 'L' ? 'G' : 'D');
   // Date / Heure du match (#1957) : jj.mm.aaaa / HH:MM
@@ -861,7 +859,7 @@ export function exportResultsXMLFFE(
             ` TD="${pr?.touchesScored ?? 0}" TR="${pr?.touchesReceived ?? 0}" RangPoule="${pr?.rank ?? ''}"/>`
         );
       });
-      for (const a of refereeRefs(pool.referees ?? [])) lines.push(`    ${a}`);
+      for (const a of refereeRefs(poolXmlReferees(pool))) lines.push(`    ${a}`);
       let matchId = 1;
       for (const match of pool.matches) {
         if (!match.fencerA || !match.fencerB || match.status !== MatchStatus.FINISHED) continue;
@@ -892,7 +890,7 @@ export function exportResultsXMLFFE(
         lines.push(
           `     <Tireur REF="${match.fencerB.ref}" Score="${sB?.value ?? 0}" Statut="${stB}"/>`
         );
-        for (const a of refereeRefs([match.referee])) lines.push(`     ${a}`);
+        for (const a of refereeRefs(matchXmlReferees(match))) lines.push(`     ${a}`);
         lines.push(`    </Match>`);
       }
       lines.push(`   </Poule>`);
@@ -933,7 +931,7 @@ export function exportResultsXMLFFE(
           `<Match ID="${idx}"${piste}${matchDateAttrs(m.startTime)}>`,
           ` <Tireur REF="${m.fencerA.ref}" Score="${m.scoreA ?? 0}" Statut="${stA}"/>`,
           ` <Tireur REF="${m.fencerB.ref}" Score="${m.scoreB ?? 0}" Statut="${stB}"/>`,
-          ...refereeRefs([m.referee, ...(m.referees ?? [])]).map(a => ` ${a}`),
+          ...refereeRefs(matchXmlReferees(m)).map(a => ` ${a}`),
           `</Match>`,
         ];
       })
@@ -961,7 +959,7 @@ interface FieIndividualInput {
   tableauMatches?: TableauMatchForXML[];
   consolationBrackets?: XmlConsolationBracket<TableauMatchForXML>[];
   allReferees: Referee[];
-  refereeRefs: (list: Array<{ id: string } | null | undefined>) => string[];
+  refereeRefs: (list: XmlRefereeRole[]) => string[];
   lateralite: (f: Fencer) => string;
   matchDateAttrs: (t?: Date | string) => string;
 }
@@ -1085,7 +1083,7 @@ function fieResultsXml(input: FieIndividualInput): string {
             `/>`
         );
       });
-      for (const a of refereeRefs(pool.referees ?? [])) lines.push(`    ${a}`);
+      for (const a of refereeRefs(poolXmlReferees(pool))) lines.push(`    ${a}`);
       let matchId = 1;
       for (const match of pool.matches) {
         if (!match.fencerA || !match.fencerB || match.status !== MatchStatus.FINISHED) continue;
@@ -1100,7 +1098,7 @@ function fieResultsXml(input: FieIndividualInput): string {
                   ? 'V'
                   : 'D';
         lines.push(`    <Match ID="${matchId++}"${matchDateAttrs(match.startTime)}>`);
-        for (const a of refereeRefs([match.referee])) lines.push(`     ${a}`);
+        for (const a of refereeRefs(matchXmlReferees(match))) lines.push(`     ${a}`);
         lines.push(
           `     <Tireur REF="${match.fencerA.ref}" Score="${match.scoreA?.value ?? 0}" Statut="${statut(match.scoreA, match.fencerA.id)}"/>`,
           `     <Tireur REF="${match.fencerB.ref}" Score="${match.scoreB?.value ?? 0}" Statut="${statut(match.scoreB, match.fencerB.id)}"/>`
@@ -1142,7 +1140,7 @@ function fieResultsXml(input: FieIndividualInput): string {
         const [stA, stB] = tableauMatchStatuses(m, exit);
         return [
           `<Match ID="${idx}"${optAttr('Piste', m.arena?.toString())}${matchDateAttrs(m.startTime)}>`,
-          ...refereeRefs([m.referee, ...(m.referees ?? [])]).map(a => ` ${a}`),
+          ...refereeRefs(matchXmlReferees(m)).map(a => ` ${a}`),
           ` <Tireur REF="${m.fencerA.ref}" Score="${m.scoreA ?? 0}" Statut="${stA}"/>`,
           ` <Tireur REF="${m.fencerB.ref}" Score="${m.scoreB ?? 0}" Statut="${stB}"/>`,
           `</Match>`,

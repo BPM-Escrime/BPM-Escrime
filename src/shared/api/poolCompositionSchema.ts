@@ -13,6 +13,26 @@ export const poolStrips = (describe: string) =>
   z.array(StripNumber).min(1).max(4).optional().describe(describe);
 
 export const NeutralityCriterion = z.enum(['club', 'nationality', 'region']);
+
+/** Rôle d'un arbitre sur une rencontre (docs/adr/0084), codes FIE */
+export const RefereeRoleSchema = z
+  .enum(['P', 'A', 'V'])
+  .describe('Rôle : P principal, A assistant (deuxième arbitre), V vidéo (docs/adr/0084)');
+/** Arbitre d'une rencontre avec son rôle (assignMatches, composition de generatePools) */
+export const RefereeRoleInput = z.object({
+  refereeId: Id,
+  role: RefereeRoleSchema,
+});
+/** Arbitre d'une poule avec son rôle ; `strip` : rang de la piste d'une poule dédoublée */
+export const PoolRefereeRoleInput = RefereeRoleInput.extend({
+  strip: z
+    .number()
+    .int()
+    .min(0)
+    .max(3)
+    .optional()
+    .describe('Poule dédoublée : rang de la piste (0 à N − 1) de ce principal ; absent : 0'),
+});
 /**
  * Raison d'avertir sur un arbitre prévu : neutralité (ADR-0014) ou arbitre occupé sur une autre
  * épreuve de la journée (#1714, amendement de l'ADR-0053)
@@ -34,7 +54,13 @@ export const PoolCompositionItem = z.object({
     .array(Id)
     .optional()
     .describe(
-      'Arbitres prévus à la préparation, principal d’abord (au plus maxRefereesPerPool), docs/adr/0053'
+      'Arbitres prévus à la préparation, principal d’abord, suivants assistants (au plus maxRefereesPerPool), docs/adr/0053'
+    ),
+  referees: z
+    .array(PoolRefereeRoleInput)
+    .optional()
+    .describe(
+      'Arbitres prévus avec leur rôle (P, A ; poule dédoublée : un P par piste), à la place de « refereeIds », docs/adr/0084'
     ),
 });
 /** Arbitre non neutre ou occupé ailleurs dans la journée : signalé sans refus (docs/adr/0014, 0053) */

@@ -105,7 +105,9 @@ function seedCompetition(db: DatabaseManager, label: string) {
     matchId: m1.id,
   } as never);
   const ref = db.createReferee(c.id, { name: 'Ref R' }) as unknown as { id: string };
-  db.updatePoolReferees(p.id, [ref.id]);
+  db.refereeAssignments.replace(c.id, 'pool', p.id, [
+    { refereeId: ref.id, role: 'P', strip: 0, position: 0 },
+  ]);
   db.saveAbandonSnapshot(f[2].id, c.id, 'qualified', 'withdraw', [
     { matchId: m2.id, status: 'not_started', scoreA: null, scoreB: null },
   ]);

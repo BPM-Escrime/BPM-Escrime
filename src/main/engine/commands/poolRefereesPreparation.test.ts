@@ -286,9 +286,64 @@ d('generatePools : arbitres de la composition (docs/adr/0053)', () => {
       composition: composition(comp.id, { 1: [a.id, b.id] }),
       replace: true,
     });
+    // État de session : le principal seul ; rôles lus dans la table (docs/adr/0084)
     const p1 = sessionPools(comp.id)[0];
-    expect(p1.referees?.map(x => x.id)).toEqual([a.id, b.id]);
+    expect(p1.referees?.map(x => x.id)).toEqual([a.id]);
     expect(p1.matches.every(m => m.referee?.id === a.id)).toBe(true);
+    const { state } = (await invoke(ctx, 'getCompetitionState', { competitionId: comp.id })) as {
+      state: { pools: Array<{ referees: { id: string }[]; refereeRoles: unknown[] }> };
+    };
+    expect(state.pools[0].referees.map(x => x.id)).toEqual([a.id, b.id]);
+    expect(state.pools[0].refereeRoles).toEqual([
+      expect.objectContaining({ referee: expect.objectContaining({ id: a.id }), role: 'P' }),
+      expect.objectContaining({ referee: expect.objectContaining({ id: b.id }), role: 'A' }),
+    ]);
+  });
+
+  it('composition « referees » avec rôle ; les deux formes refusées ; doublon : referee_already_assigned (docs/adr/0084 §5-6)', async () => {
+    const comp = setup({ maxRefereesPerPool: 2 });
+    const a = referee(comp.id, 'Jean UN', 'Y');
+    const b = referee(comp.id, 'Paul DEUX', 'Z');
+    const withRoles = (referees: unknown[], extra: Record<string, unknown> = {}) =>
+      composition(comp.id).map(p => (p.number === 1 ? { ...p, referees, ...extra } : p));
+    await expect(
+      invoke(ctx, 'generatePools', {
+        competitionId: comp.id,
+        composition: withRoles([{ refereeId: a.id, role: 'P' }], { refereeIds: [a.id] }),
+        replace: true,
+      })
+    ).rejects.toMatchObject({ code: 'invalid_composition' });
+    await expect(
+      invoke(ctx, 'generatePools', {
+        competitionId: comp.id,
+        composition: withRoles([
+          { refereeId: a.id, role: 'P' },
+          { refereeId: a.id, role: 'A' },
+        ]),
+        replace: true,
+      })
+    ).rejects.toMatchObject({ code: 'referee_already_assigned' });
+    await expect(
+      invoke(ctx, 'generatePools', {
+        competitionId: comp.id,
+        composition: composition(comp.id, { 1: [a.id, a.id] }),
+        replace: true,
+      })
+    ).rejects.toMatchObject({ code: 'referee_already_assigned' });
+    await invoke(ctx, 'generatePools', {
+      competitionId: comp.id,
+      composition: withRoles([
+        { refereeId: b.id, role: 'A' },
+        { refereeId: a.id, role: 'P' },
+      ]),
+      replace: true,
+    });
+    const p1 = sessionPools(comp.id)[0];
+    expect(p1.matches.every(m => m.referee?.id === a.id)).toBe(true);
+    expect(db.refereeAssignments.listForTarget('pool', p1.id)).toEqual([
+      { refereeId: a.id, role: 'P', strip: 0, position: 0 },
+      { refereeId: b.id, role: 'A', strip: 0, position: 0 },
+    ]);
   });
 });
 
