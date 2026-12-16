@@ -13,6 +13,7 @@ vi.mock('../hooks/useTranslation', () => import('../testUtils/i18nMock'));
 import TableauView from './TableauView';
 import { TableauMatch, FinalResult } from '../../shared/domain/tableau/tableauTypes';
 import type { PlateTableau } from '../../shared/domain/tableau/plate';
+import type { ConsolationBracket } from '../../shared/domain/tableau/tableauTypes';
 import { ToastProvider } from './Toast';
 import { BpmClientProvider } from '../api/BpmClientContext';
 import type { BpmClient } from '../../shared/api/client';
@@ -489,6 +490,127 @@ describe('TableauView', () => {
       renderWith({ ...plate, matches: [] });
       await screen.findByRole('heading', { name: /Classement après poules/ });
       expect(screen.queryByTestId('plate-section')).toBeNull();
+    });
+  });
+
+  // Arbitres d'un match d'un tableau de classement (docs/adr/0084 §5, §9)
+  describe('arbitres d’un match de classement', () => {
+    const bout = (position: number): TableauMatch => ({
+      id: `cons-2-${position}`,
+      round: 2,
+      position,
+      fencerA: fencer(5),
+      fencerB: fencer(6),
+      scoreA: null,
+      scoreB: null,
+      winner: null,
+      isBye: false,
+    });
+    const bracket: ConsolationBracket = {
+      id: 'cons',
+      name: 'Places 5 à 6',
+      firstPlace: 5,
+      matches: [bout(0)],
+      size: 2,
+      isComplete: false,
+      sourceRound: 4,
+      parentBracketId: 'main',
+    };
+    const refereesList = [
+      { id: 'r1', firstName: 'Anne', lastName: 'Durand', club: 'C', status: 'available' },
+      { id: 'r2', firstName: 'Paul', lastName: 'Martin', club: 'C', status: 'available' },
+    ];
+    const setup = (withBracketAssign: boolean, withRoles: boolean) => {
+      const onBracketAssign = vi.fn();
+      const onBracketsChange = vi.fn();
+      const withRef = {
+        ...bracket,
+        matches: [
+          {
+            ...bout(0),
+            referee: { id: 'r1', firstName: 'Anne', lastName: 'Durand' },
+            // Liste de compatibilité : la position n'en fait pas un assistant
+            referees: [
+              { id: 'r1', firstName: 'Anne', lastName: 'Durand' },
+              { id: 'r2', firstName: 'Paul', lastName: 'Martin' },
+            ],
+            ...(withRoles
+              ? {
+                  refereeRoles: [
+                    {
+                      referee: { id: 'r1', firstName: 'Anne', lastName: 'Durand' },
+                      role: 'P',
+                      strip: 0,
+                    },
+                    {
+                      referee: { id: 'r2', firstName: 'Paul', lastName: 'Martin' },
+                      role: 'V',
+                      strip: 0,
+                    },
+                  ],
+                }
+              : {}),
+          } as TableauMatch,
+        ],
+      };
+      const client = {
+        call: vi.fn(),
+        query: vi.fn(async () => refereesList),
+      } as unknown as BpmClient;
+      render(
+        <BpmClientProvider client={client}>
+          <ToastProvider>
+            <ConfirmProvider>
+              <TableauView
+                competitionId="c1"
+                ranking={rankingOf(8)}
+                matches={[]}
+                onMatchesChange={vi.fn()}
+                maxScore={15}
+                playAllPositions
+                consolationBrackets={[withRef]}
+                onConsolationBracketsChange={onBracketsChange}
+                onBracketAssign={withBracketAssign ? onBracketAssign : undefined}
+              />
+            </ConfirmProvider>
+          </ToastProvider>
+        </BpmClientProvider>
+      );
+      return { onBracketAssign, onBracketsChange };
+    };
+    const openModal = async () => {
+      const btn = await waitFor(() => {
+        const b = document.querySelector('[data-match-id="cons-2-0"] [data-tour="match-referee"]');
+        expect(b).not.toBeNull();
+        return b as HTMLElement;
+      });
+      fireEvent.click(btn);
+      await screen.findByRole('button', { name: /Durand Anne/ });
+    };
+
+    it('la liste complète avec ses rôles passe par le moteur, non par l’état de session', async () => {
+      const { onBracketAssign, onBracketsChange } = setup(true, true);
+      await openModal();
+      // Rôles lus du moteur : P (Anne) et V (Paul) ; on garde les deux et on valide
+      expect(screen.getByLabelText('Rôle de Martin Paul')).toHaveValue('V');
+      // (la vue notifie d'elle-même ses tableaux de classement à l'ouverture)
+      const before = onBracketsChange.mock.calls.length;
+      fireEvent.click(screen.getByRole('button', { name: /Valider \(2\)/ }));
+      expect(onBracketAssign).toHaveBeenCalledWith({
+        matchId: 'cons-2-0',
+        referees: [
+          { refereeId: 'r1', role: 'P' },
+          { refereeId: 'r2', role: 'V' },
+        ],
+      });
+      expect(onBracketsChange).toHaveBeenCalledTimes(before);
+    });
+
+    it('sans refereeRoles : seul le principal connu est P, aucun rôle déduit de la position', async () => {
+      setup(true, false);
+      await openModal();
+      expect(screen.getByLabelText('Rôle de Durand Anne')).toHaveValue('P');
+      expect(screen.queryByLabelText('Rôle de Martin Paul')).toBeNull();
     });
   });
 });

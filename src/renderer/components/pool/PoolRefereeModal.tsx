@@ -12,6 +12,7 @@ import type { Referee } from '../../../shared/types';
 import {
   roleLabels,
   rolesOfSelection,
+  canSelectOnStrip,
   stripOfReferee,
   type RefereeSelection,
 } from '../../../shared/domain/referees/refereeSelection';
@@ -82,6 +83,10 @@ export const PoolRefereeModal: React.FC<PoolRefereeModalProps> = ({
               size="sm"
               variant={rank === activeStrip ? 'primary' : 'secondary'}
               aria-pressed={rank === activeStrip}
+              disabledReason={
+                !canSelectOnStrip(selection, rank) &&
+                t('disabledReason.referee_strip_needs_previous')
+              }
               onClick={() => onActiveStripChange(rank)}
             >
               {t('poolView.referee_strip_n', { n: strip, count: selection[rank]?.length ?? 0 })}

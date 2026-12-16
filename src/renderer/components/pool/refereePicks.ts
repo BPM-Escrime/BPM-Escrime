@@ -2,10 +2,11 @@
  * BPM - Escrime - Arbitres d'une poule avec leur rôle, côté écran (docs/adr/0084 §1, §9)
  * Le rôle vient de l'ordre de sélection (shared/domain/referees/refereeSelection) ; le moteur
  * contrôle et enregistre. `refereeRoles` (lecture du moteur) donne rôle et piste d'une poule
- * lancée ; sans lui (hors moteur, brouillon de préparation), la position fait foi comme avant.
+ * lancée ; sans lui, seul le principal connu est P : la position ne donne jamais un rôle.
  * Licensed under GPL-3.0
  */
 import type { Pool, Referee } from '../../../shared/types';
+import { orderByRole, principalEntry } from '../../../shared/domain/referees/refereeRoles';
 import {
   resizeSelection,
   roleLabels,
@@ -23,7 +24,11 @@ export interface PoolRefereePick {
 
 type PoolRefereeFields = Pick<Pool, 'referees' | 'refereeRoles'>;
 
-/** Sélection de la poule, par piste : rôles du moteur, sinon la position (poule dédoublée : un P par piste) */
+/**
+ * Sélection de la poule, par piste : les rôles du moteur (`refereeRoles`, présents dans toute
+ * lecture de l'état). Sans eux, aucun rôle n'est déduit de la position : seul le principal connu
+ * (`referees[0]`) est P, sur la première piste.
+ */
 export function selectionOfPool(pool: PoolRefereeFields, strips: number): RefereeSelection {
   const count = Math.max(1, strips);
   const roles = pool.refereeRoles?.filter(e => e.role !== 'V');
@@ -32,10 +37,8 @@ export function selectionOfPool(pool: PoolRefereeFields, strips: number): Refere
       roles.map(e => ({ refereeId: e.referee.id, strip: e.strip })),
       count
     );
-  const referees = pool.referees ?? [];
-  return count > 1
-    ? Array.from({ length: count }, (_, i) => (referees[i] ? [referees[i].id] : []))
-    : [referees.map(r => r.id)];
+  const principal = pool.referees?.[0];
+  return selectionOfRoles(principal ? [{ refereeId: principal.id, strip: 0 }] : [], count);
 }
 
 /** Sélection des arbitres déjà choisis, par piste */
@@ -72,7 +75,7 @@ export function withPicks<T extends PoolRefereeFields>(
   pool: T,
   picks: PoolRefereePick[]
 ): Omit<T, 'referees' | 'refereeRoles'> & Pick<Pool, 'referees' | 'refereeRoles'> {
-  const ordered = [...picks.filter(p => p.role === 'P'), ...picks.filter(p => p.role === 'A')];
+  const ordered = orderByRole(picks);
   return {
     ...pool,
     referees: ordered.map(p => p.referee),
@@ -89,10 +92,7 @@ export const principalsByStrip = (
   picks: readonly PoolRefereePick[],
   count: number
 ): Array<Referee | undefined> =>
-  Array.from(
-    { length: Math.max(1, count) },
-    (_, strip) => picks.find(p => p.role === 'P' && p.strip === strip)?.referee
-  );
+  Array.from({ length: Math.max(1, count) }, (_, strip) => principalEntry(picks, strip)?.referee);
 
 /** Arbitres de la poule tels que le contrat les reçoit (`referees` de assignMatches) */
 export const refereeInputsOfPicks = (

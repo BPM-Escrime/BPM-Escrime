@@ -19,7 +19,7 @@ const info = (id: string) => ({
 const all = ['Ra', 'Rb', 'Rc'].map(info);
 
 const open = (
-  current: Array<{ id: string; firstName: string; lastName: string; role?: 'P' | 'A' | 'V' }> = []
+  current: Array<{ id: string; firstName: string; lastName: string; role: 'P' | 'A' | 'V' }> = []
 ) => {
   const onAssign = vi.fn();
   render(

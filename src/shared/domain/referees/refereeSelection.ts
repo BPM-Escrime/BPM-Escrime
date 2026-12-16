@@ -5,6 +5,7 @@
  * une seule piste. Règles pures de l'écran ; le moteur contrôle et enregistre (assignMatches).
  * Licensed under GPL-3.0
  */
+import type { RefereeRole } from '../../types';
 
 /** Arbitre choisi pour une poule, avec le rôle que son rang lui donne */
 export interface SelectedRefereeRole {
@@ -46,9 +47,20 @@ export function selectionOfRoles(
 }
 
 /**
+ * Une piste accepte un arbitre de plus : toujours si elle en a déjà un ; sinon l'arbitre ajouté y
+ * serait son principal, et le principal d'une piste ne se pose qu'après celui de chaque piste
+ * précédente (docs/adr/0074 §5 : la liste des principaux est sans trou).
+ */
+export function canSelectOnStrip(selection: RefereeSelection, strip: number): boolean {
+  if ((selection[strip]?.length ?? 0) > 0) return true;
+  return selection.slice(0, strip).every(ids => ids.length > 0);
+}
+
+/**
  * Sélection après un clic sur un arbitre : retiré s'il est déjà choisi sur cette piste, ajouté en
  * dernier sinon. Un arbitre choisi sur une autre piste n'est pas déplacé (les pistes jouent en
- * même temps) : la sélection est rendue telle quelle.
+ * même temps), et un principal ne se pose pas sur une piste dont une piste précédente n'a pas le
+ * sien (`canSelectOnStrip`) : la sélection est rendue telle quelle.
  */
 export function toggleInSelection(
   selection: RefereeSelection,
@@ -59,6 +71,8 @@ export function toggleInSelection(
     stripOfReferee(selection, refereeId) !== null &&
     stripOfReferee(selection, refereeId) !== strip
   )
+    return selection;
+  if (stripOfReferee(selection, refereeId) === null && !canSelectOnStrip(selection, strip))
     return selection;
   return selection.map((ids, i) =>
     i !== strip
@@ -99,3 +113,10 @@ export function roleLabels(
     return `A${n}`;
   });
 }
+
+/**
+ * Rôle donné à un arbitre ajouté d'un clic à un match dont `roles` sont déjà posés : principal
+ * tant qu'il n'y en a pas, assistant ensuite ; le rôle se change après coup (docs/adr/0084 §1).
+ */
+export const nextRoleOnAdd = (roles: readonly RefereeRole[]): RefereeRole =>
+  roles.includes('P') ? 'A' : 'P';

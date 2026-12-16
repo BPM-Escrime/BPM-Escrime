@@ -2014,7 +2014,9 @@
     "role_add_referee": "Add a referee",
     "role_new": "Role of the new referee",
     "role_pick_referee": "Pick a referee first",
-    "role_add": "Add"
+    "role_add": "Add",
+    "role_conflicts": "Referee not neutral: {{list}}",
+    "role_warnings": "Warning: {{list}}"
   },
   "season": {
     "title": "Quest season ranking",
@@ -5355,7 +5357,8 @@
     "name_required": "Enter a name first",
     "title_required": "Enter a title first",
     "scores_required": "Enter both scores first",
-    "referee_other_strip": "Referee already on strip {{n}}: a referee is on one strip only"
+    "referee_other_strip": "Referee already on strip {{n}}: a referee is on one strip only",
+    "referee_strip_needs_previous": "Pick the principal referee of the previous strip first"
   },
   "dayRoom": {
     "tab": "Hall",

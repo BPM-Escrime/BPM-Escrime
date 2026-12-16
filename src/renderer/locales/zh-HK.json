@@ -2014,7 +2014,9 @@
     "role_add_referee": "新增裁判",
     "role_new": "新裁判的角色",
     "role_pick_referee": "請先選擇裁判",
-    "role_add": "新增"
+    "role_add": "新增",
+    "role_conflicts": "裁判並非中立：{{list}}",
+    "role_warnings": "注意：{{list}}"
   },
   "season": {
     "title": "Quest 賽季排名",
@@ -5355,7 +5357,8 @@
     "name_required": "請先輸入名稱",
     "title_required": "請先輸入標題",
     "scores_required": "請先輸入雙方比分",
-    "referee_other_strip": "裁判已在劍道 {{n}}：一名裁判只可在一條劍道"
+    "referee_other_strip": "裁判已在劍道 {{n}}：一名裁判只可在一條劍道",
+    "referee_strip_needs_previous": "請先選擇上一條劍道的主裁判"
   },
   "dayRoom": {
     "tab": "場館",

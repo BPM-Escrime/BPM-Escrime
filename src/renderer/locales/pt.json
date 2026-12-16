@@ -2014,7 +2014,9 @@
     "role_add_referee": "Adicionar um árbitro",
     "role_new": "Papel do novo árbitro",
     "role_pick_referee": "Escolha primeiro um árbitro",
-    "role_add": "Adicionar"
+    "role_add": "Adicionar",
+    "role_conflicts": "Árbitro não neutro: {{list}}",
+    "role_warnings": "Atenção: {{list}}"
   },
   "season": {
     "title": "Classificação da época Quest",
@@ -5355,7 +5357,8 @@
     "name_required": "Introduza primeiro um nome",
     "title_required": "Introduza primeiro um título",
     "scores_required": "Introduza primeiro as duas pontuações",
-    "referee_other_strip": "Árbitro já na pista {{n}}: um árbitro está apenas numa pista"
+    "referee_other_strip": "Árbitro já na pista {{n}}: um árbitro está apenas numa pista",
+    "referee_strip_needs_previous": "Escolha primeiro o árbitro principal da pista anterior"
   },
   "dayRoom": {
     "tab": "Sala",

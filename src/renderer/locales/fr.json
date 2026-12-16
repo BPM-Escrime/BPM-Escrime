@@ -2014,7 +2014,9 @@
     "role_add_referee": "Ajouter un arbitre",
     "role_new": "Rôle du nouvel arbitre",
     "role_pick_referee": "Choisissez d'abord un arbitre",
-    "role_add": "Ajouter"
+    "role_add": "Ajouter",
+    "role_conflicts": "Arbitre non neutre : {{list}}",
+    "role_warnings": "Attention : {{list}}"
   },
   "season": {
     "title": "Classement saisonnier Quest",
@@ -5355,7 +5357,8 @@
     "name_required": "Saisissez d'abord un nom",
     "title_required": "Saisissez d'abord un titre",
     "scores_required": "Saisissez d'abord les deux scores",
-    "referee_other_strip": "Arbitre déjà sur la piste {{n}} : un arbitre n'est que sur une piste"
+    "referee_other_strip": "Arbitre déjà sur la piste {{n}} : un arbitre n'est que sur une piste",
+    "referee_strip_needs_previous": "Choisissez d'abord l'arbitre principal de la piste précédente"
   },
   "dayRoom": {
     "tab": "Salle",

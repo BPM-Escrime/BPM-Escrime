@@ -49,10 +49,6 @@ export interface MatchRouteContext extends PoolRouteContext {
   claimArenaSlot(arenaId: string, deviceKey: string, current?: string): string;
   isMatchPlayable(match: Match | ArenaMatch): boolean;
   isPendingMatch(match: ArenaMatch): boolean;
-  resolvePoolReferee(
-    poolId?: string | null,
-    strip?: number | null
-  ): { id: string; name: string } | null;
   resolvePoolMatchReferees(m: {
     id?: string;
     poolId?: string | null;

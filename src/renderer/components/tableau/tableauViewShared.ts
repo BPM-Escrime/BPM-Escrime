@@ -101,6 +101,15 @@ export interface TableauViewProps {
   onConsolationBracketsChange?: (brackets: ConsolationBracket[]) => void;
   /** Consolante créée par le moteur, relue dans l'état (docs/adr/0078) ; absente : aucune */
   plate?: PlateTableau | null;
+  /**
+   * Arbitres d'un match d'un tableau de classement (« toutes les places »), par le moteur
+   * (assignMatches `matches[].referees`, docs/adr/0084 §5) : liste complète avec les rôles,
+   * jamais l'état de session
+   */
+  onBracketAssign?: (a: {
+    matchId: string;
+    referees: Array<{ refereeId: string; role: RefereeRole }>;
+  }) => void;
   /** Piste ou arbitre d'un match de la consolante, par le moteur (assignMatches) */
   onPlateAssign?: (a: {
     matchId: string;

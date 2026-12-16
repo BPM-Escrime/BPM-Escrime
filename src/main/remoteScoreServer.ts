@@ -60,7 +60,6 @@ import { applyPageCsp, sendHtmlPage } from './remote/csp';
 import { loadRemoteHtmlFiles, loadSocketIoClient } from './remote/htmlLoader';
 import {
   resolveReferee,
-  resolvePoolReferee,
   resolveTableauMatchReferees,
   resolveDeMatchReferee,
   resolvePoolMatchReferees,
@@ -1084,20 +1083,13 @@ export class RemoteScoreServer {
     return resolveReferee(this.refereeResolverCtx, refereeId);
   }
 
-  private resolvePoolReferee(...args: Tail<Parameters<typeof resolvePoolReferee>>) {
-    return resolvePoolReferee(this.refereeResolverCtx, ...args);
-  }
-
-  private resolvePoolMatchReferees(
-    m: Parameters<typeof resolvePoolMatchReferees>[1]
-  ): ReturnType<typeof resolveReferee> {
-    return resolvePoolMatchReferees(this.refereeResolverCtx, m);
+  private resolvePoolMatchReferees(...args: Tail<Parameters<typeof resolvePoolMatchReferees>>) {
+    return resolvePoolMatchReferees(this.refereeResolverCtx, ...args);
   }
 
   private resolveTableauMatchReferees(matchId?: string | null): ReturnType<typeof resolveReferee> {
     return resolveTableauMatchReferees(this.refereeResolverCtx, matchId);
   }
-
   private resolveDeMatchReferee(m: StateEntry | null): ReturnType<typeof resolveReferee> {
     return resolveDeMatchReferee(this.refereeResolverCtx, m);
   }

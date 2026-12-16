@@ -66,8 +66,17 @@ describe('usePoolsLaunch', () => {
   });
 
   it('composition : arbitres prévus avec rôle (P puis A), sans clé quand la poule n’en a pas', () => {
+    const entry = (id: string, role: 'P' | 'A') => ({
+      referee: { id, firstName: 'F', lastName: id },
+      role,
+      strip: 0,
+    });
     const withReferees = [
-      { ...pools[0], referees: [{ id: 'r1' }, { id: 'r2' }] },
+      {
+        ...pools[0],
+        referees: [{ id: 'r1' }, { id: 'r2' }],
+        refereeRoles: [entry('r1', 'P'), entry('r2', 'A')],
+      },
       { ...pools[0], id: 'p2', number: 2, referees: [] },
     ] as unknown as Pool[];
     const [first, second] = poolComposition(withReferees);
@@ -77,6 +86,13 @@ describe('usePoolsLaunch', () => {
     ]);
     expect('refereeIds' in first).toBe(false);
     expect('referees' in second).toBe(false);
+  });
+
+  it('composition : sans refereeRoles, seul le principal connu part (aucun rôle déduit de la position)', () => {
+    const [first] = poolComposition([
+      { ...pools[0], referees: [{ id: 'r1' }, { id: 'r2' }] },
+    ] as unknown as Pool[]);
+    expect(first.referees).toEqual([{ refereeId: 'r1', role: 'P', strip: 0 }]);
   });
 
   it('composition : poule dédoublée, sur chaque piste son P puis ses A (jamais P0, P1, A0, A1)', () => {

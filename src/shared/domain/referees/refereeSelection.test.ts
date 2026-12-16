@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import {
+  canSelectOnStrip,
   emptySelection,
+  nextRoleOnAdd,
   resizeSelection,
   roleLabels,
   rolesOfSelection,
@@ -78,5 +80,35 @@ describe('refereeSelection (docs/adr/0084 §1)', () => {
         { role: 'V' },
       ])
     ).toEqual(['P', 'A1', 'A2', 'P', 'A1', 'V']);
+  });
+
+  it('liste des principaux sans trou : pas de P sur la piste i si une piste précédente n’en a pas (ADR-0074 §5)', () => {
+    // Piste 0 vide : on ne pose pas de principal sur la piste 1 ni sur la piste 2
+    expect(toggleInSelection(emptySelection(3), 1, 'b')).toEqual([[], [], []]);
+    expect(toggleInSelection([['a'], [], []], 2, 'c')).toEqual([['a'], [], []]);
+    // Dans l'ordre : piste 0, puis piste 1
+    expect(toggleInSelection([['a'], [], []], 1, 'b')).toEqual([['a'], ['b'], []]);
+    // Un assistant s'ajoute sur une piste qui a déjà son principal
+    expect(toggleInSelection([['a'], ['b']], 1, 'c')).toEqual([['a'], ['b', 'c']]);
+    // Retirer reste possible
+    expect(toggleInSelection([[], ['b']], 1, 'b')).toEqual([[], []]);
+  });
+
+  it('pistes accessibles : une piste vide ne l’est qu’après le principal de chaque piste précédente', () => {
+    expect([0, 1, 2].map(i => canSelectOnStrip([['a'], [], []], i))).toEqual([true, true, false]);
+    expect([0, 1, 2].map(i => canSelectOnStrip(emptySelection(3), i))).toEqual([
+      true,
+      false,
+      false,
+    ]);
+    // Piste déjà garnie : toujours accessible (pour la corriger)
+    expect(canSelectOnStrip([[], ['b']], 1)).toBe(true);
+  });
+
+  it('rôle du prochain arbitre ajouté : P tant qu’il n’y en a pas, A ensuite', () => {
+    expect(nextRoleOnAdd([])).toBe('P');
+    expect(nextRoleOnAdd(['P'])).toBe('A');
+    expect(nextRoleOnAdd(['A', 'V'])).toBe('P');
+    expect(nextRoleOnAdd(['P', 'A', 'V'])).toBe('A');
   });
 });

@@ -2014,7 +2014,9 @@
     "role_add_referee": "Afegeix un àrbitre",
     "role_new": "Rol del nou àrbitre",
     "role_pick_referee": "Trieu primer un àrbitre",
-    "role_add": "Afegeix"
+    "role_add": "Afegeix",
+    "role_conflicts": "Àrbitre no neutral: {{list}}",
+    "role_warnings": "Atenció: {{list}}"
   },
   "season": {
     "title": "Classificació de temporada Quest",
@@ -5355,7 +5357,8 @@
     "name_required": "Introduïu primer un nom",
     "title_required": "Introduïu primer un títol",
     "scores_required": "Introduïu primer les dues puntuacions",
-    "referee_other_strip": "Àrbitre ja a la pista {{n}}: un àrbitre només és en una pista"
+    "referee_other_strip": "Àrbitre ja a la pista {{n}}: un àrbitre només és en una pista",
+    "referee_strip_needs_previous": "Trieu primer l'àrbitre principal de la pista anterior"
   },
   "dayRoom": {
     "tab": "Sala",

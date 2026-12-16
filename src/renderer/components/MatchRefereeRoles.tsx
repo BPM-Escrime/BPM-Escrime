@@ -2,14 +2,16 @@
  * BPM - Escrime - Arbitres d'un match avec leur rôle, onglet Arbitres (docs/adr/0084 §9)
  * Le principal se choisit dans le sélecteur du match ; ici, les autres arbitres : un choix de rôle
  * par arbitre (P, A ou V, V au tableau seulement), ajout et retrait. Écrit par assignReferee ;
- * l'écran relit l'état. Refus du moteur affichés traduits (referee_already_assigned).
+ * l'écran relit l'état. Refus du moteur affichés traduits (referee_already_assigned) ; arbitre non
+ * neutre (`conflicts`) et avertissements (`warnings`) rendus en avis traduit, comme au tour.
  * Licensed under GPL-3.0
  */
 import React, { useState } from 'react';
 import type { Match, Referee, RefereeRole } from '../../shared/types';
 import { useBpmClient } from '../api/BpmClientContext';
 import { useTranslation } from '../hooks/useTranslation';
-import { refereeErrorMessage } from './pool/refereeErrors';
+import { allowedRoles } from '../../shared/domain/referees/refereeRoles';
+import { REASON_KEYS, refereeErrorMessage } from './pool/refereeErrors';
 import { useToast } from './Toast';
 import { Button } from './common/Button';
 
@@ -34,8 +36,10 @@ export const MatchRefereeRoles: React.FC<MatchRefereeRolesProps> = ({
   const { t } = useTranslation();
   const client = useBpmClient();
   const { showToast } = useToast();
-  // Vidéo : match de tableau seulement (docs/adr/0084 §1)
-  const roles: RefereeRole[] = match.poolId ? ['P', 'A'] : ['P', 'A', 'V'];
+  // Rôles admis par la rencontre (vidéo : match de tableau seulement, docs/adr/0084 §1)
+  const roles = allowedRoles(
+    match.poolId ? { kind: 'poolMatch', split: false } : { kind: 'tableauMatch' }
+  );
   const [newId, setNewId] = useState('');
   const [newRole, setNewRole] = useState<RefereeRole>('A');
   const others = (match.refereeRoles ?? []).filter(e => e.referee.id !== match.referee?.id);
@@ -43,7 +47,21 @@ export const MatchRefereeRoles: React.FC<MatchRefereeRolesProps> = ({
 
   const assign = async (refereeId: string | null, role: RefereeRole) => {
     try {
-      await client.call('assignReferee', { competitionId, matchId: match.id, refereeId, role });
+      const out = await client.call('assignReferee', {
+        competitionId,
+        matchId: match.id,
+        refereeId,
+        role,
+      });
+      if (out?.conflicts?.length)
+        showToast(
+          t('refereeManager.role_conflicts', {
+            list: out.conflicts.map(c => t(REASON_KEYS[c])).join(', '),
+          }),
+          'warning'
+        );
+      if (out?.warnings?.length)
+        showToast(t('refereeManager.role_warnings', { list: out.warnings.join(' ; ') }), 'warning');
     } catch (e) {
       showToast(refereeErrorMessage(e, t), 'error');
     }

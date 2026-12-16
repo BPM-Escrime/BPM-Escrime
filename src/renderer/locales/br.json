@@ -2014,7 +2014,9 @@
     "role_add_referee": "Ouzhpennañ un den-barn",
     "role_new": "Perzh an den-barn nevez",
     "role_pick_referee": "Dibabit un den-barn da gentañ",
-    "role_add": "Ouzhpennañ"
+    "role_add": "Ouzhpennañ",
+    "role_conflicts": "Den-barn n'eo ket neptu : {{list}}",
+    "role_warnings": "Diwallit : {{list}}"
   },
   "season": {
     "title": "Renkadur koulzad Quest",
@@ -5355,7 +5357,8 @@
     "name_required": "Merkit un anv da gentañ",
     "title_required": "Merkit un titl da gentañ",
     "scores_required": "Merkit an daou skor da gentañ",
-    "referee_other_strip": "Den-barn war ar piste {{n}} dija : un den-barn n'emañ nemet war ur piste"
+    "referee_other_strip": "Den-barn war ar piste {{n}} dija : un den-barn n'emañ nemet war ur piste",
+    "referee_strip_needs_previous": "Dibabit da gentañ penn-barner ar piste kent"
   },
   "dayRoom": {
     "tab": "Sal",

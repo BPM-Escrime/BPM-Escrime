@@ -29,7 +29,13 @@ describe('usePoolReferees (docs/adr/0084 §9)', () => {
     const withKnown = renderHook(() =>
       usePoolReferees({
         poolId: 'p1',
-        pool: { referees: [ref('x'), ref('y')] },
+        pool: {
+          referees: [ref('x'), ref('y')],
+          refereeRoles: [
+            { referee: ref('x'), role: 'P', strip: 0 },
+            { referee: ref('y'), role: 'A', strip: 0 },
+          ],
+        },
         onRefereeAssigned,
       })
     );
@@ -48,13 +54,19 @@ describe('usePoolReferees (docs/adr/0084 §9)', () => {
     const { result } = renderHook(() =>
       usePoolReferees({
         poolId: 'p1',
-        pool: { referees: [ref('a'), ref('b'), ref('c'), ref('d')] },
+        pool: {
+          referees: [ref('a'), ref('b'), ref('c'), ref('d')],
+          refereeRoles: [
+            { referee: ref('a'), role: 'P', strip: 0 },
+            { referee: ref('b'), role: 'P', strip: 1 },
+          ],
+        },
         stripCount: 2,
         onRefereeAssigned,
       })
     );
     act(() => result.current.openRefereeModal());
-    // Sans rôles du moteur : un principal par piste (position), comme avant
+    // Rôles donnés par le moteur : un principal par piste
     expect(result.current.selection).toEqual([['a'], ['b']]);
     act(() => result.current.togglePendingReferee('c'));
     act(() => result.current.setActiveStrip(1));

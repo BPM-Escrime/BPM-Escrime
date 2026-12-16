@@ -30,6 +30,7 @@ import TableauTreePrintDialog from './tableau/TableauTreePrintDialog';
 import { usePrintShortcut } from '../hooks/usePrintShortcut';
 import TableauArenaModal from './tableau/TableauArenaModal';
 import TableauRoundReferees from './tableau/TableauRoundReferees';
+import { orderByRole, principalEntry } from '../../shared/domain/referees/refereeRoles';
 import TableauRefereeModal, { type RefereeWithRole } from './tableau/TableauRefereeModal';
 import TableauSignaturesModal from './tableau/TableauSignaturesModal';
 import ConsolationBracketsSection from './tableau/ConsolationBracketsSection';
@@ -177,6 +178,7 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
     colRefs,
     plate,
     onPlateAssign,
+    onBracketAssign,
     thirdPlaceMatch,
     setCollapsedRounds,
     setExpandedRounds,
@@ -982,14 +984,13 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
               .flatMap(b => b.matches)
               .find(m => m.id === selectedMatchForReferee) ??
             plate?.matches.find(m => m.id === selectedMatchForReferee);
-          // Arbitres avec leur rôle (docs/adr/0084) ; sans lecture du moteur : le premier est P
-          const currentReferees = selectedMatch?.refereeRoles?.length
+          // Arbitres avec leur rôle, lus du moteur (docs/adr/0084 §5) ; sans refereeRoles, aucun rôle
+          // n'est déduit de la position : seul le principal connu (`referee`) est P
+          const currentReferees: RefereeWithRole[] = selectedMatch?.refereeRoles?.length
             ? selectedMatch.refereeRoles.map(e => ({ ...e.referee, role: e.role }))
-            : selectedMatch?.referees?.length
-              ? selectedMatch.referees
-              : selectedMatch?.referee
-                ? [selectedMatch.referee]
-                : [];
+            : selectedMatch?.referee
+              ? [{ ...selectedMatch.referee, role: 'P' as const }]
+              : [];
 
           const closeModal = () => {
             setShowRefereeModal(false);
@@ -999,16 +1000,13 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
           // Liste complète du match avec les rôles, écrite par le moteur (assignMatches) ;
           // referees[0] = arbitre principal (P)
           const assignReferees = (refs: RefereeWithRole[]) => {
-            const ordered = [
-              ...refs.filter(r => r.role === 'P'),
-              ...refs.filter(r => r.role !== 'P'),
-            ];
+            const ordered = orderByRole(refs);
             const people = ordered.map(({ id, firstName, lastName }) => ({
               id,
               firstName,
               lastName,
             }));
-            const principal = refs.find(r => r.role === 'P') ? people[0] : null;
+            const principal = principalEntry(ordered) ? people[0] : null;
             const roles = ordered.map(r => ({
               referee: { id: r.id, firstName: r.firstName, lastName: r.lastName },
               role: r.role,
@@ -1032,6 +1030,14 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
             }
             if (inMain) {
               onMatchesChange(matches.map(apply));
+            } else if (onBracketAssign) {
+              // Tableau de classement : la liste complète avec ses rôles par le moteur, comme le
+              // tableau principal ; l'écran relit l'état (jamais l'état de session écrit ici)
+              onBracketAssign({
+                matchId: selectedMatchForReferee!,
+                referees: ordered.map(r => ({ refereeId: r.id, role: r.role })),
+              });
+              return;
             } else {
               onConsolationBracketsChange?.(
                 consolationBrackets.map(b => ({ ...b, matches: b.matches.map(apply) }))

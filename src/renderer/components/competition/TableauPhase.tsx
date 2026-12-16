@@ -284,6 +284,7 @@ const TableauPhase: React.FC<TableauPhaseProps> = ({
         onConsolationBracketsChange={handleBracketsChange}
         plate={plate}
         onPlateAssign={plateAssigner(onAssign)}
+        onBracketAssign={plateAssigner(onAssign)}
         maxScore={tableMaxScore === 0 ? 999 : tableMaxScore}
         thirdPlaceMatch={thirdPlaceMatch}
         playAllPositions={playAllPositions}

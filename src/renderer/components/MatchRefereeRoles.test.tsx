@@ -86,4 +86,27 @@ describe('MatchRefereeRoles', () => {
     expect(await screen.findByText(/Arbitre déjà posé sur cette rencontre/)).toBeInTheDocument();
     expect(screen.queryByText('brut')).toBeNull();
   });
+
+  it('arbitre non neutre et avertissements du moteur : avis traduits, jamais ignorés', async () => {
+    const call = vi.fn().mockResolvedValue({
+      conflicts: ['club', 'region'],
+      warnings: ['Arbitre déjà sur un match simultané'],
+    });
+    setup({ referee: ref('Ra'), refereeRoles: [entry('Ra', 'P')] }, call);
+    fireEvent.change(screen.getByLabelText('Ajouter un arbitre'), { target: { value: 'Rb' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter' }));
+    expect(await screen.findByText(/Arbitre non neutre : /)).toBeInTheDocument();
+    expect(screen.getByText(/Arbitre non neutre : club, ligue/)).toBeInTheDocument();
+    expect(screen.getByText(/Attention : Arbitre déjà sur un match simultané/)).toBeInTheDocument();
+  });
+
+  it('sans conflit ni avertissement : aucun avis', async () => {
+    const call = vi.fn().mockResolvedValue({ conflicts: [], warnings: [] });
+    setup({ referee: ref('Ra'), refereeRoles: [entry('Ra', 'P')] }, call);
+    fireEvent.change(screen.getByLabelText('Ajouter un arbitre'), { target: { value: 'Rb' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter' }));
+    await waitFor(() => expect(call).toHaveBeenCalled());
+    expect(screen.queryByText(/Arbitre non neutre/)).toBeNull();
+    expect(screen.queryByText(/Attention :/)).toBeNull();
+  });
 });

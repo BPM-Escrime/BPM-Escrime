@@ -10,7 +10,7 @@ import { useBpmClient } from '../../api/BpmClientContext';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useToast } from '../Toast';
 import { Button } from '../common/Button';
-import { refereeErrorMessage } from '../pool/refereeErrors';
+import { REASON_KEYS, refereeErrorMessage } from '../pool/refereeErrors';
 
 interface TableauRoundRefereesProps {
   competitionId: string;
@@ -25,11 +25,6 @@ const ROLE_KEYS = {
   P: 'tableauReferee.role_P',
   A: 'tableauReferee.role_A',
   V: 'tableauReferee.role_V',
-} as const;
-const REASON_KEYS = {
-  club: 'refereeManager.reason_club',
-  nationality: 'refereeManager.reason_nationality',
-  region: 'refereeManager.reason_region',
 } as const;
 /** Manques détaillés dans le message : les premiers seulement */
 const MAX_LISTED = 5;

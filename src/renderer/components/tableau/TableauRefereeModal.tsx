@@ -1,8 +1,8 @@
 /**
  * BPM - Escrime - TableauRefereeModal
  * Modal d'assignation des arbitres d'un match du tableau avec leur rôle (docs/adr/0084 §9) :
- * principal (P), assistant (A), vidéo (V). Aucun plafond : le premier choisi est P, les suivants
- * A ; le rôle de chacun se change ensuite (un seul P, un seul V).
+ * principal (P), assistant (A), vidéo (V). Aucun plafond ; les règles (rôle du prochain arbitre
+ * choisi, un seul P, un seul V) sont celles du domaine (shared/domain/referees).
  * Licensed under GPL-3.0
  */
 
@@ -14,14 +14,20 @@ import { Button } from '../common/Button';
 import { Modal } from '../common/Modal';
 import { Gavel, Square, SquareCheck } from 'lucide-react';
 import { Icon } from '../common/Icon';
+import {
+  allowedRoles,
+  checkRefereeRoles,
+  type RefereeTarget,
+} from '../../../shared/domain/referees/refereeRoles';
+import { nextRoleOnAdd } from '../../../shared/domain/referees/refereeSelection';
 
 type RefereeInfo = { id: string; firstName: string; lastName: string };
 /** Arbitre d'un match avec son rôle */
 export type RefereeWithRole = RefereeInfo & { role: RefereeRole };
 
 interface TableauRefereeModalProps {
-  /** Arbitres actuels avec leur rôle (sans rôle connu : le premier est P, les suivants A) */
-  currentReferees: Array<RefereeInfo & { role?: RefereeRole }>;
+  /** Arbitres actuels avec leur rôle, tels que le moteur les a lus */
+  currentReferees: RefereeWithRole[];
   referees: Array<RefereeInfo & { club?: string; status?: string }>;
   onAssign: (referees: RefereeWithRole[]) => void;
   onClose: () => void;
@@ -36,14 +42,13 @@ const ROLE_KEYS = {
   A: 'tableauReferee.role_A',
   V: 'tableauReferee.role_V',
 } as const;
-const ROLES: RefereeRole[] = ['P', 'A', 'V'];
+const TARGET: RefereeTarget = { kind: 'tableauMatch' };
+const ROLES = allowedRoles(TARGET);
 
-/** Arbitres de départ : rôles connus, sinon le premier P et les suivants A */
-function initialPending(
+/** Arbitres de départ avec leur rôle */
+const initialPending = (
   current: TableauRefereeModalProps['currentReferees']
-): Array<{ id: string; role: RefereeRole }> {
-  return current.map((r, i) => ({ id: r.id, role: r.role ?? (i === 0 ? 'P' : 'A') }));
-}
+): Array<{ id: string; role: RefereeRole }> => current.map(r => ({ id: r.id, role: r.role }));
 
 const TableauRefereeModal: React.FC<TableauRefereeModalProps> = ({
   currentReferees,
@@ -62,14 +67,17 @@ const TableauRefereeModal: React.FC<TableauRefereeModalProps> = ({
   const toggle = (id: string) =>
     setPending(prev => {
       if (prev.some(p => p.id === id)) return prev.filter(p => p.id !== id);
-      // Premier choisi : principal ; les suivants : assistants (le rôle se change ensuite)
-      return [...prev, { id, role: prev.some(p => p.role === 'P') ? 'A' : 'P' }];
+      return [...prev, { id, role: nextRoleOnAdd(prev.map(p => p.role)) }];
     });
   const setRole = (id: string, role: RefereeRole) =>
     setPending(prev => prev.map(p => (p.id === id ? { ...p, role } : p)));
 
-  // Un seul principal, un seul arbitre vidéo (docs/adr/0084 §1)
-  const duplicate = (['P', 'V'] as const).some(r => pending.filter(p => p.role === r).length > 1);
+  // Un seul principal, un seul arbitre vidéo (docs/adr/0084 §1) : contrôle du domaine
+  const duplicate =
+    checkRefereeRoles(
+      pending.map(p => ({ refereeId: p.id, role: p.role, strip: 0, position: 0 })),
+      TARGET
+    ) !== null;
 
   const confirm = () => {
     const byId = new Map([...referees, ...currentReferees].map(r => [r.id, r] as const));

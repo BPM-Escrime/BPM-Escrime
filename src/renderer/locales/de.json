@@ -2014,7 +2014,9 @@
     "role_add_referee": "Kampfrichter hinzufügen",
     "role_new": "Rolle des neuen Kampfrichters",
     "role_pick_referee": "Zuerst einen Kampfrichter wählen",
-    "role_add": "Hinzufügen"
+    "role_add": "Hinzufügen",
+    "role_conflicts": "Kampfrichter nicht neutral: {{list}}",
+    "role_warnings": "Achtung: {{list}}"
   },
   "season": {
     "title": "Quest-Saisonrangliste",
@@ -5355,7 +5357,8 @@
     "name_required": "Geben Sie zuerst einen Namen ein",
     "title_required": "Geben Sie zuerst einen Titel ein",
     "scores_required": "Geben Sie zuerst beide Ergebnisse ein",
-    "referee_other_strip": "Kampfrichter bereits auf Bahn {{n}}: ein Kampfrichter ist nur auf einer Bahn"
+    "referee_other_strip": "Kampfrichter bereits auf Bahn {{n}}: ein Kampfrichter ist nur auf einer Bahn",
+    "referee_strip_needs_previous": "Zuerst den Hauptkampfrichter der vorherigen Bahn wählen"
   },
   "dayRoom": {
     "tab": "Halle",

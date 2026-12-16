@@ -67,4 +67,17 @@ describe('PoolRefereeModal', () => {
     // « Rb » est sur la piste active : principal de la piste
     expect(screen.getByRole('button', { name: /Rb Prenom/ })).toHaveTextContent('P');
   });
+
+  it('liste des principaux sans trou : une piste vide est grisée tant que la précédente n’a pas son principal', () => {
+    const p = modal({ strips: [3, 4, 5], selection: [['Ra'], [], []], activeStrip: 0 });
+    // Piste 4 (rang 1) : la précédente a son principal ; piste 5 (rang 2) : la piste 4 n'en a pas
+    expect(screen.getByRole('button', { name: /Piste 4/ })).not.toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
+    const third = screen.getByRole('button', { name: /Piste 5/ });
+    expect(third).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(third);
+    expect(p.onActiveStripChange).not.toHaveBeenCalled();
+  });
 });

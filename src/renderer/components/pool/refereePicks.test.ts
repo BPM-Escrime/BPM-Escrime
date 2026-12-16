@@ -24,12 +24,16 @@ describe('refereePicks (docs/adr/0084)', () => {
     expect(principalsByStrip(picksOfPool(pool, 2), 2).map(r => r?.id)).toEqual(['a', 'c']);
   });
 
-  it('sans refereeRoles : le premier est P, les suivants A ; poule dédoublée : un P par piste', () => {
-    expect(picksOfPool({ referees: [ref('a'), ref('b')] }, 1).map(p => p.role)).toEqual(['P', 'A']);
+  it('sans refereeRoles : aucun rôle déduit de la position, seul le principal connu est P', () => {
+    // Le second (« b ») n'est pas A : sans refereeRoles son rôle est inconnu, il n'est pas posé
+    expect(
+      picksOfPool({ referees: [ref('a'), ref('b')] }, 1).map(p => [p.referee.id, p.role])
+    ).toEqual([['a', 'P']]);
+    // Poule dédoublée : « b » n'est pas P de la piste 1
     expect(picksOfPool({ referees: [ref('a'), ref('b')] }, 2).map(p => [p.role, p.strip])).toEqual([
       ['P', 0],
-      ['P', 1],
     ]);
+    expect(picksOfPool({ referees: [] }, 1)).toEqual([]);
   });
 
   it('withPicks : principaux d’abord dans referees, rôles et pistes dans refereeRoles', () => {

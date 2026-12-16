@@ -5,7 +5,10 @@
 import { describe, it, expect } from 'vitest';
 import type { RefereeAssignment } from '../../types';
 import {
+  allowedRoles,
   checkRefereeRoles,
+  orderByRole,
+  principalEntry,
   effectiveMatchRoles,
   inheritedMatchRoles,
   isRoleViolation,
@@ -133,5 +136,35 @@ describe('withRefereeRole', () => {
     expect(withRefereeRole([P('a'), V('v')], null, 'V')).toEqual([P('a')]);
     const v = withRefereeRole(list, 'a', 'P', 1);
     expect(isRoleViolation(v) && v.code).toBe('referee_already_assigned');
+  });
+});
+
+describe('aides de l’écran (docs/adr/0084 §9)', () => {
+  it('rôles admis : P et A en poule et en match de poule, P, A et V au tableau', () => {
+    expect(allowedRoles({ kind: 'pool', strips: 1 })).toEqual(['P', 'A']);
+    expect(allowedRoles({ kind: 'poolMatch', split: false })).toEqual(['P', 'A']);
+    expect(allowedRoles({ kind: 'tableauMatch' })).toEqual(['P', 'A', 'V']);
+  });
+
+  it('rangement P, A…, V en gardant l’ordre de saisie dans un même rôle', () => {
+    const list = [
+      { id: 'v', role: 'V' as const },
+      { id: 'a2', role: 'A' as const },
+      { id: 'p', role: 'P' as const },
+      { id: 'a1', role: 'A' as const },
+    ];
+    expect(orderByRole(list).map(e => e.id)).toEqual(['p', 'a2', 'a1', 'v']);
+    expect(list.map(e => e.id)).toEqual(['v', 'a2', 'p', 'a1']);
+  });
+
+  it('principal d’une liste, par piste', () => {
+    const list = [
+      { id: 'a', role: 'A' as const, strip: 1 },
+      { id: 'p1', role: 'P' as const, strip: 1 },
+      { id: 'p0', role: 'P' as const, strip: 0 },
+    ];
+    expect(principalEntry(list)?.id).toBe('p1');
+    expect(principalEntry(list, 0)?.id).toBe('p0');
+    expect(principalEntry(list, 2)).toBeUndefined();
   });
 });
