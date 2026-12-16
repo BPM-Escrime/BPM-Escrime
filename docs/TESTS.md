@@ -120,10 +120,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 37 | 351 |
-| `src/main/` | 249 | 2403 |
+| `src/main/` | 249 | 2412 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 67 | 360 |
-| `src/renderer/components/` | 213 | 1411 |
+| `src/renderer/components/` | 213 | 1412 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
 | `src/remote/` | 71 | 542 |
 | `src/renderer/api/` | 10 | 47 |
@@ -137,13 +137,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 8 | 44 |
-| `src/shared/domain/` | 143 | 1957 |
+| `src/shared/domain/` | 144 | 1973 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **989** | **8591** |
+| **Total** | **990** | **8617** |
 
-Unitaires : 960 fichiers, 8521 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 961 fichiers, 8547 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3776,7 +3776,7 @@ Unitaires : 960 fichiers, 8521 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/api/wsLocalRefusal.test.ts</code> — 10 tests</summary>
+<summary><code>src/main/engine/api/wsLocalRefusal.test.ts</code> — 18 tests</summary>
 
 - **wsRefusal : opérations %s\*** _(each)_
   - le contrat compte des opérations de ce groupe
@@ -3792,6 +3792,15 @@ Unitaires : 960 fichiers, 8521 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - aucune opération club:\*, station:\* ou remote:\* n’est exposée à l’agent, sauf exception d’ADR
 - **STATION\_PERMISSIONS (pas de journal, pas de réseau)**
   - couvre exactement les droits club:, station: et remote: du contrat
+- **Mode Club limité à des armes (ADR-0054 § 3)**
+  - lit les listes de ses armes : le droit est accordé
+  - refuse une écriture dans une autre arme
+  - refuse un élève sans arme (= toutes) et une opération sur tout le club
+  - classement : une arme visible exigée
+  - sans portée d’arme : toutes les armes
+  - filtre les lectures
+  - toutes ses armes retirées : plus aucune opération du Club, par identifiant comprise
+  - portées d’épreuve et d’arme : les armes ne limitent pas les épreuves
 
 </details>
 
@@ -7169,12 +7178,13 @@ Unitaires : 960 fichiers, 8521 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/stationAccounts.test.ts</code> — 34 tests</summary>
+<summary><code>src/main/stationAccounts.test.ts</code> — 35 tests</summary>
 
 - **comptes du multi-poste (docs/adr/0029)**
   - sans fichier : aucun compte, mode multi-poste inactif
   - mot de passe haché dans le fichier, jamais renvoyé ni en clair
   - identifiant unique sans casse ni espaces, valide ; mot de passe robuste ; tous les rôles système créables
+  - retrait d’une arme : réservé à un compte limité à des armes (ADR-0054 § 3)
   - connexion : identifiant sans casse, mot de passe exact
   - session : 8 h, puis refusée
   - épreuves désignées modifiées sans fermer la session ; mot de passe changé : fermée
@@ -8595,7 +8605,7 @@ Unitaires : 960 fichiers, 8521 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/ClientServerSettingsSection.test.tsx</code> — 8 tests</summary>
+<summary><code>src/renderer/components/ClientServerSettingsSection.test.tsx</code> — 9 tests</summary>
 
 - **mode serveur (docs/adr/0029)**
   - désactivé par défaut, port 8065 ; activé : adresse, empreinte en infobulle
@@ -8604,6 +8614,7 @@ Unitaires : 960 fichiers, 8521 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - démarrage impossible : motif affiché
 - **comptes des postes clients (docs/adr/0029)**
   - sans compte : poste seul ; compte créé pour toutes les épreuves
+  - portée d’arme du Mode Club : armes choisies, envoyées en portées weapon
   - refus du moteur traduit (ADR-0009), saisie gardée
   - compte créé avant le mode Client-Serveur : épreuves désignées gardées
   - mot de passe changé par updateStationAccount
@@ -15772,7 +15783,7 @@ Unitaires : 960 fichiers, 8521 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/stations/accountsV2.test.ts</code> — 32 tests</summary>
+<summary><code>src/shared/domain/stations/accountsV2.test.ts</code> — 34 tests</summary>
 
 - **parité avec les comptes de la version 1 (ADR-0054 § 6 : aucun droit gagné ni perdu)**
   - ${role}, ${label}
@@ -15814,6 +15825,8 @@ Unitaires : 960 fichiers, 8521 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - competitionDirector et checkIn à portées d’épreuve : seulement celles-là
   - une écriture accordée sur la portée station donne toutes les épreuves
   - clubManager à portée d’épreuve : pas de club:write, lecture de toutes les épreuves (comme public)
+  - clubManager sans portée : toutes les armes ; portée d’arme : ses armes seulement
+  - élève, séance : visibles si l’arme est celle du compte ou si aucune arme n’est précisée
   - lecture seule (public) et arbitre d’une arène : toutes les épreuves
 
 </details>
@@ -15826,6 +15839,31 @@ Unitaires : 960 fichiers, 8521 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - identifiants seulement : un nom libre est assaini, jamais de donnée de tireur
   - ligne invalide ou décision inconnue : refusée à la lecture
   - conservation de 12 mois : plus ancien supprimé, heure injectée
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/stations/clubWeapons.test.ts</code> — 14 tests</summary>
+
+- **portée « weapon » (ADR-0054 § 3)**
+  - seules club:read et club:write l’acceptent
+  - la portée station couvre toute arme
+  - l’identifiant est un code d’arme du Club
+  - station + weapon : toutes les armes
+  - un retrait explicite l’emporte (arme, puis poste)
+- **clubWeaponRefusal**
+  - écritures dans ses armes seulement ; arme obligatoire à la création
+  - opérations sur tout le club, catalogues, prêts et retours refusés
+- **filterClubData**
+  - combats et matériels : arme du compte et sans arme
+  - opérations non filtrées et compte « all » : inchangées
+- **portées d’arme et épreuves (ADR-0029)**
+  - épreuve + arme : la portée d’arme ne limite pas la visibilité des épreuves
+  - créer un maître d’armes ou un exercice exige une arme visible
+- **retrait par permission et anti-escalade**
+  - retirer club:write sur une arme garde la lecture de cette arme
+  - un gestionnaire limité à une arme n’attribue pas club:read sur tout le poste
+  - un rôle personnalisé reçoit club:write sur une arme
 
 </details>
 
