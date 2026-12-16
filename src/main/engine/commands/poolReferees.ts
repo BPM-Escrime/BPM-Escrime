@@ -146,10 +146,11 @@ export const principalReferees = (
 ): Referee[] => principalIds(roles).flatMap(id => referees.get(id) ?? []);
 
 /**
- * Arbitres prévus par la composition (docs/adr/0053, 0084) : arbitres de l'épreuve, au plus
- * maxRefereesPerPool par poule (poule dédoublée : un principal par piste) ; `refereeIds` :
- * principal d'abord, suivants assistants ; `referees` : avec leur rôle. Un arbitre non neutre
- * ou occupé sur une autre épreuve de la journée est accepté et signalé.
+ * Arbitres prévus par la composition (docs/adr/0053, 0084) : arbitres de l'épreuve, sans
+ * plafond (amendements du 2026-12-16) ; `refereeIds` : principal d'abord, suivants assistants
+ * dans l'ordre (poule dédoublée : un principal par piste) ; `referees` : avec leur rôle et leur
+ * piste. Un arbitre non neutre ou occupé sur une autre épreuve de la journée est accepté et
+ * signalé.
  */
 export function composedReferees(
   ctx: CommandContext,
@@ -169,7 +170,6 @@ export function composedReferees(
   if (!composition.some(c => c.refereeIds?.length || c.referees?.length))
     return { pools, conflicts, byPool };
   const referees = new Map(ctx.db.getRefereesByCompetition(comp.id).map(r => [r.id, r]));
-  const max = Math.max(1, comp.settings?.maxRefereesPerPool ?? 1);
   const neutrality = resolveRefereeing(comp.settings?.refereeing).neutrality;
   const busy = refereesBusyElsewhere(ctx, comp.id);
   const next = pools.map(pool => {
@@ -183,13 +183,12 @@ export function composedReferees(
         `Poule ${pool.number} : « refereeIds » ou « referees », pas les deux`
       );
     const split = isSplitPool(pool);
-    // Poule dédoublée : un arbitre par piste, sans assistant (docs/adr/0074 §5)
-    const cap = split ? pool.strips!.length : max;
-    const count = ids.length || given.length;
-    if (count > cap) {
+    // Compatibilité « refereeIds » d'une poule dédoublée : un principal par piste (docs/adr/0074
+    // §5) ; ses assistants passent par « referees » (docs/adr/0084 §1)
+    if (split && ids.length > pool.strips!.length) {
       throw new CommandError(
         'invalid_composition',
-        `Poule ${pool.number} : ${count} arbitres pour ${cap} au plus (${split ? 'un par piste' : 'maxRefereesPerPool'})`
+        `Poule ${pool.number} : ${ids.length} arbitres pour ${pool.strips!.length} pistes (« refereeIds » : un principal par piste ; assistants par « referees »)`
       );
     }
     const roles = assertPoolRoles(

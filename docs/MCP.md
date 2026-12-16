@@ -932,7 +932,7 @@ Aucun argument.
 
 ### `assign_matches` — Arbitres et pistes des poules et des matchs
 
-*écriture, idempotent.* Arbitres et pistes : d’une poule (« pools » : piste, arbitres principal en tête, l’arbitre principal passant sur les matchs de la poule ; poule dédoublée : « strips », même nombre de pistes, et un arbitre par piste, chacun sur les matchs de sa piste) ou d’un match (« matches » : arbitre principal ; piste pour un match de tableau). Seuls les champs fournis changent. Rôles (docs/adr/0084) : « referees » donne la liste complète de la rencontre avec le rôle de chacun (P principal, A assistant, V vidéo ; poule : P et A ; poule dédoublée : un P par piste, « strip » = rang de la piste ; match de poule : P et A ; match de tableau : P, A, V) et remplace la précédente. « refereeIds » (poule : premier P, suivants A) et « refereeId » (match : principal, les autres restent) restent acceptés. Un match de poule sans arbitre propre reprend ceux de sa poule ; « refereeId: null » l’y ramène. Un arbitre a un seul rôle par rencontre, un seul P par piste, un seul V : sinon referee_already_assigned.
+*écriture, idempotent.* Arbitres et pistes : d’une poule (« pools » : piste, arbitres principal en tête, l’arbitre principal passant sur les matchs de la poule ; poule dédoublée : « strips », même nombre de pistes, et, sur chaque piste, son P puis ses A, chacun sur les matchs de sa piste) ou d’un match (« matches » : arbitre principal ; piste pour un match de tableau). Seuls les champs fournis changent. Rôles (docs/adr/0084) : « referees » donne la liste complète de la rencontre avec le rôle de chacun (P principal, A assistant, V vidéo ; poule : P et A ; poule dédoublée : sur chaque piste (« strip » = rang de la piste) son P puis ses A, un arbitre sur une seule piste ; match de poule : P et A ; match de tableau : P, A, V) et remplace la précédente. « refereeIds » (poule : premier P, suivants A ; poule dédoublée : un P par piste) et « refereeId » (match : principal, les autres restent) restent acceptés. Un match de poule sans arbitre propre reprend ceux de sa poule ; « refereeId: null » l’y ramène. Un arbitre a un seul rôle par rencontre, un seul P par piste, un seul V : sinon referee_already_assigned.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
@@ -1127,7 +1127,7 @@ Aucun argument.
 
 ### `set_refereeing_settings` — Réglages d’affectation des arbitres
 
-*écriture, idempotent.* Réglages d’affectation des arbitres de l’épreuve (neutralité club / nation / ligue, équilibrage de la charge, rotation). Seuls les champs fournis changent ; les autres réglages de l’épreuve sont conservés.
+*écriture, idempotent.* Réglages d’affectation des arbitres de l’épreuve (neutralité club / nation / ligue, équilibrage de la charge, rotation, rôles posés par l’affectation automatique). Seuls les champs fournis changent ; les autres réglages de l’épreuve sont conservés. « roles » (docs/adr/0084 §4) : assistant en poules et dans le tableau à partir d’un tour, arbitre vidéo à partir d’un tour ; absent : ni assistant ni vidéo ; « assistant.fromRound » absent : maxRefereesPerMatch relu en compatibilité (2 ou plus : assistant dans tout le tableau, rendu « all »). maxRefereesPerPool n’est plus lu. L’affectation automatique pose au plus un assistant par poule (par piste d’une poule dédoublée) ; au-delà, à la main.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
@@ -1136,18 +1136,21 @@ Aucun argument.
 | `balance` | boolean |  | Équilibrer la charge entre arbitres |
 | `maxConsecutiveMatches` | integer |  |  |
 | `minRestTimeMinutes` | integer |  |  |
+| `roles` | object |  | Rôles posés par assign_referees en plus du principal (docs/adr/0084 §4) |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
 
-### `assign_referees` — Arbitres des poules
+### `assign_referees` — Arbitres des poules ou d’un tour de tableau
 
-*écriture, idempotent.* Un arbitre principal par poule sans arbitre, parmi les arbitres pointés, par le même moteur que l’écran (affectation optimale, neutralité selon les réglages de l’épreuve ; un arbitre peut enchaîner plusieurs poules). Une poule sans arbitre neutre reste sans arbitre : « unassigned » donne les arbitres écartés et leurs raisons, « warnings » le résumé. « replace: true » réaffecte toutes les poules. Arbitres occupés sur une autre épreuve de la journée écartés. « composition » : poules provisoires de la préparation (aperçu, dryRun: true obligatoire ; poules à « refereeIds » gardées sauf replace), docs/adr/0053.
+*écriture, idempotent.* Un arbitre principal par poule sans arbitre, parmi les arbitres pointés, par le même moteur que l’écran (affectation optimale, neutralité selon les réglages de l’épreuve ; un arbitre peut enchaîner plusieurs poules). Une poule sans arbitre neutre reste sans arbitre : « unassigned » donne les arbitres écartés et leurs raisons, « warnings » le résumé. « replace: true » réaffecte toutes les poules. Arbitres occupés sur une autre épreuve de la journée écartés. « composition » : poules provisoires de la préparation (aperçu, dryRun: true obligatoire ; poules à « refereeIds » gardées sauf replace), docs/adr/0053. Rôles (docs/adr/0084) : après les principaux, un assistant par poule si le réglage « roles » le demande (poule dédoublée : un par piste), pris parmi les arbitres restants. « scope: tableauRound » et « round » (taille du tour : 64, 32… ; 8 = quarts) : un principal par match à arbitrer du tour (tableau unique ou tableaux des groupes), puis assistant et vidéo selon le réglage ; « matchAssignments » et « unassignedMatches » en rendent compte. Un arbitre n’est jamais posé sur deux rencontres simultanées.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
-| `replace` | boolean |  | Réaffecter toutes les poules |
+| `scope` | `pools`, `tableauRound` |  | Poules (défaut) ou un tour de tableau (« round ») |
+| `round` | integer |  | scope tableauRound : taille du tour (64, 32… ; 8 = quarts, 2 = finale) |
+| `replace` | boolean |  | Réaffecter toutes les poules, ou tous les matchs du tour |
 | `includeUnchecked` | boolean |  | Accepter les arbitres non pointés |
 | `composition` | object[] |  | Poules provisoires de la préparation, à la place des poules lancées : aperçu seulement (dryRun: true), docs/adr/0053 |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
@@ -1156,7 +1159,7 @@ Aucun argument.
 
 ### `assign_referee` — Arbitre à la main (poule ou match)
 
-*écriture, idempotent.* Arbitre choisi à la main (docs/adr/0014), pour une poule (« poolNumber » : il remplace l’arbitre principal et passe sur les matchs de la poule) ou pour un match (« matchId » : poule, tableau ou consolante, ce match seulement). Un arbitre non neutre est accepté et signalé (« conflicts »). « refereeId: null » retire l’arbitre. « role » (docs/adr/0084) : P par défaut (remplace le principal) ; A ou V ajoute l’arbitre dans ce rôle ou l’y déplace (A avec null : retire les assistants, V avec null : l’arbitre vidéo). Poule : jamais V ; poule dédoublée : principal seulement, « strip » désigne la piste. Match de poule sans arbitre propre : il reprend ceux de sa poule (null l’y ramène). Rôle déjà pris (second V, arbitre déjà principal d’une autre piste) : referee_already_assigned.
+*écriture, idempotent.* Arbitre choisi à la main (docs/adr/0014), pour une poule (« poolNumber » : il remplace l’arbitre principal et passe sur les matchs de la poule) ou pour un match (« matchId » : poule, tableau ou consolante, ce match seulement). Un arbitre non neutre est accepté et signalé (« conflicts »). « refereeId: null » retire l’arbitre. « role » (docs/adr/0084) : P par défaut (remplace le principal) ; A ou V ajoute l’arbitre dans ce rôle ou l’y déplace (A avec null : retire les assistants, de la piste en poule dédoublée ; V avec null : l’arbitre vidéo). Poule : jamais V ; poule dédoublée : « strip » désigne la piste, qui a son P et ses A (un arbitre sur une seule piste). Match de poule sans arbitre propre : il reprend ceux de sa poule (null l’y ramène). Rôle déjà pris (second V, arbitre déjà sur une autre piste) : referee_already_assigned.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
