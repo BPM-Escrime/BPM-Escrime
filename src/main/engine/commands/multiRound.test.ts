@@ -588,12 +588,15 @@ d('classement de clôture du tour 2 par cumul des tours (#2735, ADR-0036)', () =
 
 d('tableau arrêté puis tour de poules (docs/adr/0037, 0042)', () => {
   /** 16 tireurs, tableau de 16 joué à l'envers (les 8 moins bien classés passent) */
-  async function stopped() {
+  async function stopped(
+    beforeScores?: (competitionId: string, tableau: TableauMatch[]) => Promise<void>
+  ) {
     const comp = competition(stoppedAt8(), 16);
     await call('generatePools', { competitionId: comp.id });
     await playPools(comp.id);
     await call('generateTableau', { competitionId: comp.id });
     const tableau = session(comp.id).tableauMatches as TableauMatch[];
+    if (beforeScores) await beforeScores(comp.id, tableau);
     for (const m of tableau.filter(x => x.round === 16)) {
       const aSeed = m.seedA ?? 0;
       const bSeed = m.seedB ?? 0;
@@ -657,6 +660,51 @@ d('tableau arrêté puis tour de poules (docs/adr/0037, 0042)', () => {
     // Même fichier par la requête du contrat (écran, docs/adr/0076 décision 5)
     const viaQuery = await call('getResultsXml', { competitionId: comp.id, profile: 'fie' });
     expect(viaQuery.content).toBe(fie);
+  });
+
+  it('export XML : tableau arrêté clos, arbitres P, A et V relus dans la table (docs/adr/0084 §8)', async () => {
+    let target = '';
+    const clubs = ['RP', 'RA', 'RV'];
+    const { comp } = await stopped(async (competitionId, tableau) => {
+      for (const club of clubs)
+        db.createReferee(competitionId, {
+          name: `Arbitre ${club}`,
+          club,
+          nationality: 'FRA',
+        } as never);
+      const byClub = new Map(db.getRefereesByCompetition(competitionId).map(r => [r.club, r.id]));
+      target = tableau.find(m => m.round === 16 && m.fencerA && m.fencerB)!.id;
+      await call('assignMatches', {
+        competitionId,
+        matches: [
+          {
+            matchId: target,
+            referees: [
+              { refereeId: byClub.get('RV'), role: 'V' },
+              { refereeId: byClub.get('RA'), role: 'A' },
+              { refereeId: byClub.get('RP'), role: 'P' },
+            ],
+          },
+        ],
+      });
+    });
+    // Tableau clos : plus de tableau en cours, rôles toujours en base
+    expect(session(comp.id).tableauMatches ?? []).toEqual([]);
+    expect(db.refereeAssignments.listForTarget('match', `${comp.id}-${target}`)).toHaveLength(3);
+    for (const profile of ['ffe', 'fie'] as const) {
+      const xml = competitionResultsXml(ctx, comp.id, { profile });
+      const ref = (club: string) =>
+        xml.match(new RegExp(`<Arbitre ID="(\\d+)"[^>]*Club="${club}"`))?.[1];
+      const [rp, ra, rv] = clubs.map(ref);
+      expect(rp && ra && rv).toBeTruthy();
+      const phase = xml.slice(xml.indexOf('<PhaseDeTableaux'));
+      expect(phase).toMatch(
+        new RegExp(
+          `<Arbitre REF="${rp}" Role="P"/>\\s*<Arbitre REF="${ra}" Role="A"/>\\s*<Arbitre REF="${rv}" Role="V"/>`
+        )
+      );
+      if (profile === 'fie') expect(await fieXsdErrors(xml)).toEqual([]);
+    }
   });
 
   it('étape close : plus de préparation figée, tour suivant à préparer (docs/adr/0066)', async () => {

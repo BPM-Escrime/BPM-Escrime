@@ -4,6 +4,7 @@
  * Licensed under GPL-3.0
  */
 import type { Fencer, PoolRanking } from '../../../shared/types';
+import type { TableauMatch } from '../../../shared/domain/tableau/tableauTypes';
 import { originFinalRanking, splitHistoryOf } from '../../../shared/domain/formula/splitPlan';
 import { finalRanking } from '../../../shared/domain/ranking/finalRanking';
 import {
@@ -47,8 +48,7 @@ export function resultsData(ctx: CommandContext, competitionId: string) {
   // Arbitres avec leur rôle enregistré (docs/adr/0084 §8) : XML, publication
   const book = readRoleBook(ctx, competitionId);
   const refs = refereeIndex(ctx, competitionId);
-  const tableau = (ms: (typeof slots)[number]['matches']) =>
-    tableauWithRoles(book, refs, competitionId, ms);
+  const tableau = (ms: TableauMatch[]) => tableauWithRoles(book, refs, competitionId, ms);
   const stages = tableauStagesOf(session.stageHistory);
   const pools = poolsWithRoles(book, refs, sessionPools(session));
   const poolHistory = sessionPoolHistory(session).map(round => poolsWithRoles(book, refs, round));
@@ -63,13 +63,16 @@ export function resultsData(ctx: CommandContext, competitionId: string) {
     overallRanking: origin.ranking,
     tableauMatches,
     // Tableau du XML (ADR-0076 décision 6) : le tableau en cours, sinon le dernier tableau
-    // arrêté clos, sauf s'il précède le dernier tour de poules écrit
-    xmlTableauMatches: xmlTableauMatches({
-      current: tableauMatches,
-      stages,
-      formula: comp.settings?.formula,
-      lastPoolRound: pools.length > 0 ? poolHistory.length : poolHistory.length - 1,
-    }),
+    // arrêté clos, sauf s'il précède le dernier tour de poules écrit ; tableau arrêté clos : rôles
+    // relus dans la table aussi (docs/adr/0084 §8)
+    xmlTableauMatches: tableau(
+      xmlTableauMatches({
+        current: tableauMatches,
+        stages,
+        formula: comp.settings?.formula,
+        lastPoolRound: pools.length > 0 ? poolHistory.length : poolHistory.length - 1,
+      })
+    ),
     // Tableaux de classement (« toutes les places ») : suites du XML (docs/adr/0046)
     consolationBrackets: slots.flatMap(s =>
       s.brackets.map(b => ({ ...b, matches: tableau(b.matches) }))
