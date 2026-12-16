@@ -161,13 +161,13 @@ export const stationAccountOperations = {
   }),
   listRoles: query({
     description:
-      'Rôles personnalisés du multi-poste ; les 7 rôles système, non modifiables, sont fixés par le catalogue (ADR-0054 § 2).',
+      'Rôles personnalisés du multi-poste ; les 8 rôles système, non modifiables, sont fixés par le catalogue (ADR-0054 § 2).',
     input: z.object({}),
     output: z.object({
       roles: z.array(Role),
       systemRoles: z
         .array(z.object({ id: SystemRoleName, permissions: z.array(PermissionIdOut) }))
-        .describe('Les 7 rôles système et leurs permissions, en lecture seule'),
+        .describe('Les 8 rôles système et leurs permissions, en lecture seule'),
     }),
     permissions: ['station:manage_accounts'],
   }),
