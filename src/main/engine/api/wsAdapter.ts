@@ -19,11 +19,11 @@ import {
   canSeeCompetition,
   visibleCompetitions,
   visibleClubWeapons,
-  canSeeClubMember,
   type ClubWeaponVisibility,
   type CompetitionVisibility,
   type StationAccountV2,
 } from '../../../shared/domain/stations/accountsV2';
+import { clubWeaponRefusal, filterClubData } from '../../../shared/domain/stations/clubWeapons';
 import { decideGrantAccess } from '../../../shared/domain/stations/roles';
 import type { AuditEntry } from '../../../shared/domain/stations/audit';
 import { isLeasedPermission } from '../../../shared/domain/stations/permissions';
@@ -230,7 +230,7 @@ export function wsAccountRefusal(
     clubOnly &&
     clubVisibility !== 'all' &&
     clubVisibility.size > 0 &&
-    clubWeaponRefusal(name as string, input, clubVisibility)
+    clubWeaponRefusal(name, input, clubVisibility)
   ) {
     return new ApiError('scope_denied', `« ${name} » refusé pour ce compte`);
   }
@@ -256,99 +256,14 @@ export function wsAccountRefusal(
   return new ApiError(decision.code, `« ${name} » refusé pour ce compte`);
 }
 
-/** Opérations du Club qui touchent tout le club ou ses catalogues : refusées à un compte limité à des armes */
-const CLUB_WIDE_OPERATIONS: ReadonlySet<string> = new Set([
-  'createClub',
-  'updateClubDetails',
-  'deleteClub',
-  'simulateClubSeason',
-  'generateClubSessions',
-  'cancelPlannedClubSessions',
-  'importClubMembers',
-  'createClubCategory',
-  'renameClubCategory',
-  'deleteClubCategory',
-  'createClubBrand',
-  'renameClubBrand',
-]);
-/** Lectures agrégées sur le club entier : exigent une arme visible dans l'entrée */
-const CLUB_AGGREGATE_READS: ReadonlySet<string> = new Set([
-  'getClubLeaderboard',
-  'getClubMemberReport',
-]);
-/** Créations d'une fiche dont l'arme est obligatoire (vide = toutes les armes) */
-const CLUB_WEAPON_REQUIRED: ReadonlySet<string> = new Set([
-  'registerClubMember',
-  'planClubSession',
-]);
-
-/**
- * Compte limité à des armes (ADR-0054 § 3, amendée le 2026-12-16) : vrai si l'entrée vise une arme
- * hors de ses portées. Les opérations par identifiant sans arme dans l'entrée ne se vérifient pas ici
- * (les identifiants ne se découvrent que par les lectures filtrées).
- */
-export function clubWeaponRefusal(
-  name: string,
-  input: unknown,
-  visibility: ClubWeaponVisibility
-): boolean {
-  if (visibility === 'all') return false;
-  if (CLUB_WIDE_OPERATIONS.has(name)) return true;
-  const root = input && typeof input === 'object' ? (input as Record<string, unknown>) : {};
-  const details =
-    root.details && typeof root.details === 'object'
-      ? (root.details as Record<string, unknown>)
-      : {};
-  const weapons: string[] = [];
-  for (const src of [root, details]) {
-    if (typeof src.weapon === 'string') weapons.push(src.weapon);
-    if (Array.isArray(src.weapons)) {
-      for (const w of src.weapons) if (typeof w === 'string') weapons.push(w);
-    }
-  }
-  if (CLUB_AGGREGATE_READS.has(name) && weapons.length === 0) return true;
-  if (CLUB_WEAPON_REQUIRED.has(name) && weapons.length === 0) return true;
-  return weapons.some(w => !visibility.has(w));
-}
-
-const CLUB_FILTERED: ReadonlySet<string> = new Set([
-  'listClubMembers',
-  'getClubMemberByCard',
-  'listClubSessions',
-  'getClubSession',
-  'listClubBouts',
-  'listClubItems',
-]);
-const weaponsOf = (row: unknown): string[] => {
-  if (!row || typeof row !== 'object') return [];
-  const r = row as { weapon?: unknown; weapons?: unknown };
-  const out: string[] = Array.isArray(r.weapons)
-    ? r.weapons.filter((w): w is string => typeof w === 'string')
-    : [];
-  if (typeof r.weapon === 'string') out.push(r.weapon);
-  return out;
-};
-
-/** Données du Club rendues à un compte limité à des armes : celles de ses armes, et celles sans arme */
+/** Données du Club rendues à un compte limité à des armes (règle : domaine, ADR-0054 § 3) */
 export function onlyClubWeapons(
   name: unknown,
   envelope: ApiEnvelope,
   visibility: ClubWeaponVisibility | undefined
 ): ApiEnvelope {
-  if (
-    typeof name !== 'string' ||
-    !CLUB_FILTERED.has(name) ||
-    !visibility ||
-    visibility === 'all' ||
-    !envelope.ok
-  ) {
-    return envelope;
-  }
-  const visible = (row: unknown) => canSeeClubMember(visibility, weaponsOf(row));
-  const data = envelope.data;
-  if (Array.isArray(data)) return { ...envelope, data: data.filter(visible) };
-  if (data && typeof data === 'object' && !visible(data)) return { ...envelope, data: null };
-  return envelope;
+  if (typeof name !== 'string' || !visibility || !envelope.ok) return envelope;
+  return { ...envelope, data: filterClubData(name, envelope.data, visibility) };
 }
 
 /** Opération de lecture servie sans compte ou à un compte (épreuves, cartons) */

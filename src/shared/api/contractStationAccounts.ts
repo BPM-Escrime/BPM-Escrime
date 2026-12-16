@@ -9,6 +9,7 @@
 import { z } from 'zod';
 import { command, Id, query } from './contractDef';
 import { CREATABLE_ROLES } from '../domain/stations/accounts';
+import { CLUB_WEAPON_IDS } from '../domain/stations/clubWeapons';
 import { PERMISSIONS, type PermissionId } from '../domain/stations/permissions';
 import type { StationRole } from '../domain/stations/roles';
 import type { StationServerStatus } from '../types/stationServer';
@@ -26,7 +27,7 @@ const RoleId = z
   .max(80)
   .describe('Rôle système ou identifiant de rôle personnalisé');
 const RoleIds = z.array(RoleId).min(1).max(20).describe('Liste de rôles du compte (ADR-0054 § 2)');
-const ScopeSchema = z.union([
+export const ScopeSchema = z.union([
   z.object({ type: z.literal('station') }).strict(),
   z
     .object({
@@ -42,7 +43,10 @@ const ScopeSchema = z.union([
       ]),
       id: z.string().min(1).max(80),
     })
-    .strict(),
+    .strict()
+    .refine(s => s.type !== 'weapon' || (CLUB_WEAPON_IDS as readonly string[]).includes(s.id), {
+      message: 'Arme inconnue (E, F, S, L, C ou A)',
+    }),
 ]);
 const Scopes = z
   .array(ScopeSchema)

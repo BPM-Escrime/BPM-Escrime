@@ -14,6 +14,7 @@ import {
   verifyPasswordAsync,
   TOKEN_TTL_MS,
 } from './remote/auth';
+import { CLUB_WEAPON_IDS } from '../shared/domain/stations/clubWeapons';
 import { logger, LogCategory } from '../shared/services/logger';
 import { CommandError } from './engine/commands/context';
 import {
@@ -176,7 +177,10 @@ const isScope = (s: unknown): s is Scope =>
   !!s &&
   typeof s === 'object' &&
   (SCOPE_TYPES as readonly unknown[]).includes((s as Scope).type) &&
-  ((s as Scope).type === 'station' || typeof (s as { id?: unknown }).id === 'string');
+  ((s as Scope).type === 'station' || typeof (s as { id?: unknown }).id === 'string') &&
+  // Une arme inconnue serait une portée qui ne couvre rien : doute = refus
+  ((s as Scope).type !== 'weapon' ||
+    (CLUB_WEAPON_IDS as readonly unknown[]).includes((s as { id?: unknown }).id));
 
 /** Échec de lecture signalé (ADR-0054 § 6) : le poste ne sert alors aucun compte */
 const warnUnreadable = () =>

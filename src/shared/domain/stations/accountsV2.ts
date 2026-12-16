@@ -231,6 +231,7 @@ export function visibleCompetitions(account: StationAccountV2): CompetitionVisib
   return ids.size === 0 ? 'all' : ids;
 }
 
+const idOfScope = (scope: Scope): string => ('id' in scope ? scope.id : '');
 const isClubPermission = (permission: PermissionId): boolean => permission.startsWith('club:');
 
 /** Armes du Mode Club qu'un compte voit : toutes, ou l'ensemble de ses portées d'arme */
@@ -243,10 +244,17 @@ export type ClubWeaponVisibility = 'all' | ReadonlySet<string>;
  */
 export function visibleClubWeapons(account: StationAccountV2): ClubWeaponVisibility {
   const weapons = new Set<string>();
-  for (const { permission, scope } of effectiveAccountV2(account).grants) {
+  const effective = effectiveAccountV2(account);
+  // Un retrait explicite l'emporte (ADR-0054 § 4) : sur le poste, toutes les armes ; sur une arme, celle-ci
+  const withdrawn = effective.withdrawals.filter(w => isClubPermission(w.permission));
+  if (withdrawn.some(w => w.scope.type === 'station')) return new Set();
+  const gone = new Set(
+    withdrawn.filter(w => w.scope.type === 'weapon').map(w => idOfScope(w.scope))
+  );
+  for (const { permission, scope } of effective.grants) {
     if (!isClubPermission(permission)) continue;
     if (scope.type === 'station') return 'all';
-    if (scope.type === 'weapon') weapons.add(scope.id);
+    if (scope.type === 'weapon' && !gone.has(scope.id)) weapons.add(scope.id);
   }
   return weapons;
 }

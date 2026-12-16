@@ -1,0 +1,105 @@
+/**
+ * BPM - Escrime - Mode Club par arme (docs/adr/0054 § 3, amendée le 2026-12-16)
+ * Règle pure : un compte limité à des armes (portée `weapon`) ne voit que les élèves, séances,
+ * combats et matériels de ses armes et ceux sans arme précisée ; il n'écrit que dans ses armes.
+ * L'adaptateur réseau appelle ces fonctions ; il ne porte aucune règle.
+ */
+import { canSeeClubMember, type ClubWeaponVisibility } from './accountsV2';
+
+/** Armes du Mode Club : armes de compétition et escrime artistique (« A ») */
+export const CLUB_WEAPON_IDS = ['E', 'F', 'S', 'L', 'C', 'A'] as const;
+
+/** Opérations qui touchent tout le club ou ses catalogues : refusées à un compte limité à des armes */
+const CLUB_WIDE_OPERATIONS: ReadonlySet<string> = new Set([
+  'createClub',
+  'updateClubDetails',
+  'deleteClub',
+  'simulateClubSeason',
+  'generateClubSessions',
+  'cancelPlannedClubSessions',
+  'importClubMembers',
+  'importClubItems',
+  'importClubExercises',
+  'setClubInventoryLock',
+  'createClubCategory',
+  'renameClubCategory',
+  'deleteClubCategory',
+  'createClubBrand',
+  'renameClubBrand',
+  'deleteClubBrand',
+  // Lectures dont les lignes ne portent pas d'arme (prêts, retours d'élèves) : non filtrables
+  'listClubLoans',
+  'listClubMemberFeedback',
+]);
+/** Lectures agrégées sur le club entier : exigent une arme visible dans l'entrée */
+const CLUB_AGGREGATE_READS: ReadonlySet<string> = new Set([
+  'getClubLeaderboard',
+  'getClubMemberReport',
+]);
+/** Créations dont l'arme est obligatoire (vide = toutes les armes) */
+const CLUB_WEAPON_REQUIRED: ReadonlySet<string> = new Set([
+  'registerClubMember',
+  'planClubSession',
+  'planClubSessionSeries',
+  'createClubBout',
+]);
+const CLUB_FILTERED: ReadonlySet<string> = new Set([
+  'listClubMembers',
+  'getClubMemberByCard',
+  'listClubSessions',
+  'getClubSession',
+  'listClubBouts',
+  'listClubItems',
+]);
+
+/**
+ * Vrai si l'entrée vise une arme hors des portées du compte. Les opérations par identifiant sans
+ * arme dans l'entrée ne se recontrôlent pas : l'identifiant ne se découvre que par les lectures filtrées.
+ */
+export function clubWeaponRefusal(
+  name: string,
+  input: unknown,
+  visibility: ClubWeaponVisibility
+): boolean {
+  if (visibility === 'all') return false;
+  if (CLUB_WIDE_OPERATIONS.has(name)) return true;
+  const root = input && typeof input === 'object' ? (input as Record<string, unknown>) : {};
+  const details =
+    root.details && typeof root.details === 'object'
+      ? (root.details as Record<string, unknown>)
+      : {};
+  const weapons: string[] = [];
+  for (const src of [root, details]) {
+    if (typeof src.weapon === 'string') weapons.push(src.weapon);
+    if (Array.isArray(src.weapons)) {
+      for (const w of src.weapons) if (typeof w === 'string') weapons.push(w);
+    }
+  }
+  if ((CLUB_AGGREGATE_READS.has(name) || CLUB_WEAPON_REQUIRED.has(name)) && weapons.length === 0) {
+    return true;
+  }
+  return weapons.some(w => !visibility.has(w));
+}
+
+const weaponsOf = (row: unknown): string[] => {
+  if (!row || typeof row !== 'object') return [];
+  const r = row as { weapon?: unknown; weapons?: unknown };
+  const out: string[] = Array.isArray(r.weapons)
+    ? r.weapons.filter((w): w is string => typeof w === 'string')
+    : [];
+  if (typeof r.weapon === 'string') out.push(r.weapon);
+  return out;
+};
+
+/** Sortie d'une lecture du Club filtrée aux armes du compte (liste : lignes visibles ; fiche : null) */
+export function filterClubData(
+  name: string,
+  data: unknown,
+  visibility: ClubWeaponVisibility
+): unknown {
+  if (visibility === 'all' || !CLUB_FILTERED.has(name)) return data;
+  const visible = (row: unknown) => canSeeClubMember(visibility, weaponsOf(row));
+  if (Array.isArray(data)) return data.filter(visible);
+  if (data && typeof data === 'object' && !visible(data)) return null;
+  return data;
+}
