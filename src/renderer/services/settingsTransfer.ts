@@ -6,6 +6,12 @@
 
 import { UI_SCALES } from './uiScale';
 import { UI_DENSITIES } from './uiDensity';
+import {
+  COLOR_VISIONS,
+  COLOR_VISION_STORAGE_KEY,
+  CONTRASTS,
+  CONTRAST_STORAGE_KEY,
+} from './displayVision';
 import { TIME_FORMATS } from './timeFormat';
 import { DATE_FORMATS, DATE_FORMAT_STORAGE_KEY } from './dateFormat';
 import { LOGO_STORAGE_KEY, LOGO_LIBRARY_KEY, sanitizeLogoLibrary } from './logoLibrary';
@@ -20,6 +26,8 @@ export const SETTINGS_TRANSFER_KEYS = [
   'bellepoule-theme',
   'bellepoule-ui-scale',
   'bellepoule-ui-density',
+  COLOR_VISION_STORAGE_KEY,
+  CONTRAST_STORAGE_KEY,
   'bellepoule-time-format',
   'bellepoule-confetti-disabled',
   'bellepoule-audit-log-enabled',
@@ -60,6 +68,8 @@ const ENUM_VALUES: Readonly<Record<string, readonly string[]>> = {
   'bellepoule-theme': ['default', 'light', 'dark'],
   'bellepoule-ui-scale': UI_SCALES.map(String),
   'bellepoule-ui-density': [...UI_DENSITIES],
+  [COLOR_VISION_STORAGE_KEY]: [...COLOR_VISIONS],
+  [CONTRAST_STORAGE_KEY]: [...CONTRASTS],
   'bellepoule-time-format': [...TIME_FORMATS],
   [DATE_FORMAT_STORAGE_KEY]: [...DATE_FORMATS],
 };

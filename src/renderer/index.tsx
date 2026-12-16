@@ -10,6 +10,12 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { BpmClientProvider } from './api/BpmClientContext';
 import { applyUiScale, loadUiScale } from './services/uiScale';
 import { applyUiDensity, loadUiDensity } from './services/uiDensity';
+import {
+  applyColorVision,
+  applyContrast,
+  loadColorVision,
+  loadContrast,
+} from './services/displayVision';
 import { installResizeGuard } from './services/resizeGuard';
 import './styles/main.css';
 import './styles/formula.css';
@@ -47,6 +53,7 @@ import './styles/extracted.css';
 import './styles/extracted-2.css';
 import './styles/resize-guard.css';
 import './styles/screens.css';
+import './styles/vision.css';
 import { logger, LogCategory, toError } from '../shared/services/logger';
 /// <reference path="./types.d.ts" />
 
@@ -63,6 +70,8 @@ window.addEventListener('error', event => {
 // Taille du texte choisie dans les paramètres (#1156), avant le premier rendu
 applyUiScale(loadUiScale());
 applyUiDensity(loadUiDensity());
+applyColorVision(loadColorVision());
+applyContrast(loadContrast());
 // Redimensionnement manuel : flou et animations coupés pendant le geste (#1652)
 installResizeGuard();
 

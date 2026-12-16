@@ -1,0 +1,175 @@
+/* ============================================================
+   AFFICHAGE ADAPTÉ (#2472) — Paramètres → Affichage → « Vision des couleurs » et « Contraste »
+   Attributs data-color-vision / data-contrast sur <html> (services/displayVision.ts).
+
+   Mode daltonien : réussite en bleu, erreur en rouge framboise ; côtés des tireurs
+   vert → bleu, rouge → orange, comme les pages distantes (`?cb=1`). Une seule palette,
+   lisible en protanopie, deutéranopie et tritanopie : paires vérifiées par simulation
+   (colorVision.test.ts). Le thème (body.theme-dark) porte ses variables : on les redéfinit
+   sur body pour passer devant.
+   ============================================================ */
+
+:root[data-color-vision='colorblind'] body {
+  --cvd-positive: #0369a1;
+  --cvd-negative: #be123c;
+  --cvd-side-green: #2563eb;
+  --cvd-side-red: #ea580c;
+
+  --color-success: var(--cvd-positive);
+  --color-danger: var(--cvd-negative);
+  --success: var(--cvd-positive);
+  --danger: var(--cvd-negative);
+  --success-soft: rgba(3, 105, 161, 0.12);
+  --success-on-soft: #075985;
+  --danger-soft: rgba(190, 18, 60, 0.1);
+  --danger-on-soft: #9f1239;
+  --color-win-text: #075985;
+}
+
+:root[data-color-vision='colorblind'] body.theme-dark {
+  --success-soft: rgba(3, 105, 161, 0.2);
+  --success-on-soft: #7dd3fc;
+  --danger-soft: rgba(190, 18, 60, 0.2);
+  --danger-on-soft: #fb7185;
+  --color-win-text: #7dd3fc;
+}
+
+/* Boutons : dégradés recalés sur la nouvelle teinte */
+:root[data-color-vision='colorblind'] .btn-success {
+  background: linear-gradient(180deg, #0ea5e9 0%, var(--color-success) 60%, #075985 100%);
+}
+:root[data-color-vision='colorblind'] .btn-success:hover:not(:disabled) {
+  background: linear-gradient(180deg, #0ea5e9 0%, #075985 70%, #075985 100%);
+}
+:root[data-color-vision='colorblind'] .btn-danger {
+  background: linear-gradient(180deg, #fb7185 0%, var(--color-danger) 60%, #9f1239 100%);
+}
+:root[data-color-vision='colorblind'] .btn-danger:hover:not(:disabled) {
+  background: linear-gradient(180deg, #fb7185 0%, #9f1239 70%, #9f1239 100%);
+}
+
+/* Poules : matchs gagnés / perdus, avancement, cases V / D */
+:root[data-color-vision='colorblind'] .pml-row {
+  border-left-color: var(--cvd-negative);
+}
+:root[data-color-vision='colorblind'] .pml-row.is-win-a {
+  border-left-color: var(--cvd-positive);
+}
+:root[data-color-vision='colorblind'] .pv-progress-bar.is-high,
+:root[data-color-vision='colorblind'] .pv-icon-btn.is-green,
+:root[data-color-vision='colorblind'] .score-victory-btn.is-active,
+:root[data-color-vision='colorblind'] .match-status-dot--done,
+:root[data-color-vision='colorblind'] .rsm-status-dot--on {
+  background: var(--cvd-positive);
+}
+:root[data-color-vision='colorblind'] .pv-pill.is-done,
+:root[data-color-vision='colorblind'] .tv-arena-chip.is-busy {
+  background: #e0f2fe;
+  color: #075985;
+  border-color: #7dd3fc;
+}
+:root[data-color-vision='colorblind'] .pool-cell-victory {
+  background: var(--success-soft);
+  color: var(--success-on-soft);
+}
+:root[data-color-vision='colorblind'] .pool-cell-defeat {
+  background: var(--danger-soft);
+  color: var(--danger-on-soft);
+}
+
+/* Série de victoires / défaites à côté du nom (barre haute = victoire) */
+:root[data-color-vision='colorblind'] .pool-spark-win {
+  fill: var(--cvd-positive);
+}
+:root[data-color-vision='colorblind'] .pool-spark-loss {
+  fill: var(--cvd-negative);
+}
+
+/* Tableau : vainqueur, rencontres décidées */
+:root[data-color-vision='colorblind'] .match-fencer-winner {
+  background: var(--success-soft);
+  border-left-color: var(--cvd-positive);
+}
+:root[data-color-vision='colorblind'] .match-fencer-winner .match-fencer-name,
+:root[data-color-vision='colorblind'] .match-score-winner,
+:root[data-color-vision='colorblind'] .team-tree-progress.is-complete {
+  color: var(--success-on-soft);
+}
+:root[data-color-vision='colorblind'] .match-winner-mark {
+  color: var(--cvd-positive);
+  background: var(--success-soft);
+}
+:root[data-color-vision='colorblind'] .theme-dark .match-card .match-score-winner {
+  color: #075985;
+}
+:root[data-color-vision='colorblind'] .theme-dark .match-card .match-fencer-winner {
+  background: rgba(3, 105, 161, 0.18);
+}
+:root[data-color-vision='colorblind'] .team-tree-line.is-decided {
+  stroke: var(--cvd-positive);
+}
+
+/* États : piste indisponible, serveur distant, pare-feu, indice */
+:root[data-color-vision='colorblind'] .strip-plan-cell.is-unavailable,
+:root[data-color-vision='colorblind'] .match-badge-btn.is-unavailable,
+:root[data-color-vision='colorblind'] .pv-pill.is-unavailable,
+:root[data-color-vision='colorblind'] .btn.is-unavailable {
+  background: var(--cvd-negative);
+  border-color: var(--cvd-negative);
+}
+:root[data-color-vision='colorblind'] .rsm-status-dot--off {
+  background: var(--cvd-negative);
+  box-shadow: 0 0 0 0 rgba(190, 18, 60, 0.4);
+}
+:root[data-color-vision='colorblind'] .remote-status.active,
+:root[data-color-vision='colorblind'] .theme-dark .remote-status.active {
+  border-left-color: var(--cvd-positive);
+}
+:root[data-color-vision='colorblind'] .fw-ok {
+  color: var(--success-on-soft);
+}
+:root[data-color-vision='colorblind'] .fw-error {
+  color: var(--danger-on-soft);
+}
+:root[data-color-vision='colorblind'] .idx-bar__pos::-webkit-progress-value {
+  background: var(--cvd-positive);
+}
+:root[data-color-vision='colorblind'] .idx-bar__neg::-webkit-progress-value {
+  background: var(--cvd-negative);
+}
+
+/* Côtés des tireurs (tirage au sort) : vert → bleu, rouge → orange */
+:root[data-color-vision='colorblind'] .coin-green {
+  background: radial-gradient(circle at 35% 35%, #60a5fa, var(--cvd-side-green) 60%, #1e3a8a);
+}
+:root[data-color-vision='colorblind'] .coin-red {
+  background: radial-gradient(circle at 35% 35%, #fdba74, var(--cvd-side-red) 60%, #7c2d12);
+}
+:root[data-color-vision='colorblind'] .tiebreaker-result.result-green {
+  color: var(--cvd-side-green);
+  background: rgba(37, 99, 235, 0.12);
+  border-color: var(--cvd-side-green);
+}
+:root[data-color-vision='colorblind'] .tiebreaker-result.result-red {
+  color: var(--cvd-side-red);
+  background: rgba(234, 88, 12, 0.12);
+  border-color: var(--cvd-side-red);
+}
+
+/* Contraste élevé choisi dans les paramètres : même rendu que prefers-contrast: more (tokens.css).
+   Sur body : les thèmes clair et sombre y portent leurs variables */
+:root[data-contrast='more'] body {
+  --color-border: #6b6458;
+  --color-border-dark: #4a443b;
+  --color-border-input: #4a443b;
+  --color-text-light: #3d382f;
+  --color-text-muted: #4a443b;
+}
+
+:root[data-contrast='more'] body.theme-dark {
+  --color-border: #a39e93;
+  --color-border-dark: #c9c4b9;
+  --color-border-input: #c9c4b9;
+  --color-text-light: #e2ded6;
+  --color-text-muted: #cfc9bc;
+}

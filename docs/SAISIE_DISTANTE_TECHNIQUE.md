@@ -209,7 +209,7 @@ suivent la piste seule.
 
 ### § 3.1 et § 3.2. Mémorisations de la tablette
 
-- Mode daltonien (👁) : persistant par `localStorage bp_colorblind`, ou `?cb=1` dans l'URL.
+- Mode daltonien (👁, #2472) : `bpApplyColorVision` (`common.js`), classe `colorblind` sur `<html>` et `<body>`, persistant par `localStorage bp_colorblind` ; `?cb=1` / `?cb=0` dans l'URL de toute page distante.
 - Côtés : l'écran d'arène peut aussi inverser son affichage (`toggle_swap`).
 
 ### § 3.4. Cartons

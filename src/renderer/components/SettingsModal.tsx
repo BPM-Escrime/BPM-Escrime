@@ -32,6 +32,7 @@ const PdfTemplateModal = React.lazy(() => import('./PdfTemplateModal'));
 import { restartGuidedTour } from './guidedTourFlags';
 import { UI_SCALES, normalizeUiScale } from '../services/uiScale';
 import { UI_DENSITIES, normalizeUiDensity } from '../services/uiDensity';
+import { VisionSettingsSection } from './VisionSettingsSection';
 import {
   TIME_FORMATS,
   normalizeTimeFormat,
@@ -85,6 +86,10 @@ const SettingsModal: React.FC<SettingsModalProps> = (props: SettingsModalProps) 
     handleUiScaleChange,
     uiDensity,
     handleUiDensityChange,
+    colorVision,
+    handleColorVisionChange,
+    contrast,
+    handleContrastChange,
     setIsDragging,
     handleDrop,
     fileInputRef,
@@ -239,6 +244,15 @@ const SettingsModal: React.FC<SettingsModalProps> = (props: SettingsModalProps) 
               </select>
             </div>
           </>
+        );
+      case 'vision':
+        return (
+          <VisionSettingsSection
+            colorVision={colorVision}
+            contrast={contrast}
+            onColorVisionChange={handleColorVisionChange}
+            onContrastChange={handleContrastChange}
+          />
         );
       case 'density':
         return (

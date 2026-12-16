@@ -335,6 +335,47 @@
   }
 
   /**
+   * Mode daltonien (#2472) : vert → bleu, rouge → orange. `?cb=1` l'active, `?cb=0` le retire,
+   * mémorisé sur l'appareil (`bp_colorblind`, partagé avec le bouton de la tablette d'arbitre).
+   * Classe `colorblind` sur <html> et sur <body> (posée dès qu'il existe). `force` (booléen)
+   * impose l'état et le mémorise. Retourne l'état actif.
+   */
+  function applyColorVision(doc, search, storage, force) {
+    var on = false;
+    var m = /[?&]cb=([01])(?:&|$)/.exec(search || '');
+    var want = typeof force === 'boolean' ? (force ? '1' : '0') : m ? m[1] : null;
+    try {
+      if (want !== null) {
+        if (storage) storage.setItem('bp_colorblind', want);
+        on = want === '1';
+      } else if (storage) {
+        on = storage.getItem('bp_colorblind') === '1';
+      }
+    } catch (e) {
+      on = want === '1';
+    }
+    doc.documentElement.classList.toggle('colorblind', on);
+    var sync = function () {
+      if (doc.body) doc.body.classList.toggle('colorblind', on);
+    };
+    if (doc.body) sync();
+    else doc.addEventListener('DOMContentLoaded', sync, { once: true });
+    return on;
+  }
+  root.bpApplyColorVision = function (force) {
+    var s = null;
+    try {
+      s = root.localStorage;
+    } catch (e) {
+      s = null;
+    }
+    return applyColorVision(document, location.search, s, force);
+  };
+  if (typeof document !== 'undefined' && typeof location !== 'undefined') {
+    root.bpApplyColorVision();
+  }
+
+  /**
    * Mode écran public `?display=1` (#1303) : masque tout contrôle marqué `data-display-hide`
    * (menus, réglages, bascules). Lecture seule : aucune action n'est exposée. Retourne l'état.
    */
@@ -386,6 +427,7 @@
       html: html,
       claimArenaSlot: claimArenaSlot,
       applyContrast: applyContrast,
+      applyColorVision: applyColorVision,
       applyDisplayMode: applyDisplayMode,
       applyMatchCode: applyMatchCode,
       bpSocket: bpSocket,

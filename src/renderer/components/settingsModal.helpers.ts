@@ -38,6 +38,7 @@ export type SettingsItemId =
   | 'pseudo'
   | 'theme'
   | 'text_size'
+  | 'vision'
   | 'density'
   | 'date_format'
   | 'animations'
@@ -87,6 +88,7 @@ export const SETTINGS_SECTIONS: SettingsSectionDef[] = [
       { id: 'language', keys: ['settings.language'] },
       { id: 'theme', keys: ['settings.theme'] },
       { id: 'text_size', keys: ['settings.text_size'] },
+      { id: 'vision', keys: ['settings.color_vision', 'settings.contrast'] },
       { id: 'density', keys: ['settings.density', 'settings.time_format'] },
       { id: 'date_format', keys: ['settings.date_format'] },
       { id: 'animations', keys: ['settings.animations_title', 'settings.animations_hint'] },

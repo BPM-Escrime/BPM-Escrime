@@ -46,8 +46,12 @@ externe n'a été mené.
 
 - Taille du texte réglable (90 %, 100 %, 115 %, 130 %) : Réglages → Affichage → Taille du texte.
 - Thèmes clair et sombre ; contraste AA des couleurs vérifié par des tests (`src/renderer/styles/contrast.test.ts`).
-- Préférence système « contraste élevé » (`prefers-contrast: more`) : bordures et textes secondaires renforcés.
-- Pages distantes : mode contraste pour projecteur, `?contrast=1` dans l'adresse.
+- Mode daltonien : Réglages → Affichage → Vision des couleurs. Réussite en bleu, erreur en rouge
+  framboise, côtés des tireurs vert → bleu et rouge → orange. Une palette lisible en protanopie,
+  deutéranopie et tritanopie, vérifiée par simulation (`src/renderer/styles/colorVision.test.ts`).
+  Pages distantes : bouton 👁 de la tablette d'arbitre ou `?cb=1` dans l'adresse, mémorisé sur l'appareil.
+- Contraste élevé : préférence système (`prefers-contrast: more`) ou Réglages → Affichage → Contraste.
+  Pages distantes : mode contraste pour projecteur, `?contrast=1` dans l'adresse.
 - Texte jamais sous 12 px.
 
 **Mouvement**
@@ -69,7 +73,10 @@ externe n'a été mené.
 
 ## Limites connues
 
-- **Mode daltonien** : pas encore d'affichage dédié aux déficiences de la vision des couleurs (#2472).
+- **Mode daltonien** : couvre les poules, le tableau, les états et les côtés des tireurs ; quelques
+  écrans secondaires gardent leurs couleurs (zones de touche des statistiques, plan de salle). Sur
+  les pages distantes, il se règle appareil par appareil (pas depuis le poste). Les PDF restent en
+  couleurs standard.
 - **Violations restantes** : le cliquet tolère encore des violations axe déjà présentes ; leur nombre
   écran par écran est dans `e2e/a11y-baseline.json` et `e2e/a11y-remote-baseline.json`.
 - **Tailles en pixels** : une partie des tailles reste en `px` et ne suit pas le réglage de taille
