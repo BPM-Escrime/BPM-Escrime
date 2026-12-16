@@ -101,6 +101,25 @@ describe('comptes du multi-poste (docs/adr/0029)', () => {
     );
   });
 
+  it('retrait d’une arme : réservé à un compte limité à des armes (ADR-0054 § 3)', () => {
+    const plain = accounts.create({ login: 'w-plain', password: PASSWORD, role: 'admin' });
+    const input = {
+      kind: 'revoke' as const,
+      permission: 'club:write',
+      scope: { type: 'weapon' as const, id: 'F' },
+    };
+    expect(() => accounts.addGrant(plain.id, input, 'x')).toThrow(
+      expect.objectContaining({ code: 'invalid_input' })
+    );
+    const limited = accounts.create({
+      login: 'w-lim',
+      password: PASSWORD,
+      role: 'clubManager',
+      scopes: [{ type: 'weapon', id: 'F' }],
+    });
+    expect(() => accounts.addGrant(limited.id, input, 'x')).not.toThrow();
+  });
+
   it('connexion : identifiant sans casse, mot de passe exact', async () => {
     const account = create();
     expect(await accounts.authenticate('ASSISTANT-1', PASSWORD)).toEqual(account);
@@ -535,6 +554,13 @@ describe('doute à la lecture = refus ; mise à jour des épreuves (docs/adr/005
         accounts: [
           { id: 'd', login: 'Dd', roleIds: ['assistant'], ...stamp },
           { id: 'e', login: 'Ee', roleIds: ['assistant'], scopes: [{ type: 'inconnu' }], ...stamp },
+          {
+            id: 'w',
+            login: 'Ww',
+            roleIds: ['clubManager'],
+            scopes: [{ type: 'weapon', id: 'X' }],
+            ...stamp,
+          },
           { id: 'f', login: 'Ff', roleIds: ['assistant'], scopes: [], ...stamp },
         ],
       })

@@ -705,6 +705,17 @@ export function createStationAccounts(
       if (!acceptsScope(input.permission as never, input.scope.type)) {
         throw new CommandError('permission_denied', 'Portée refusée par cette permission');
       }
+      // Un retrait sur une arme n'a de sens que pour un compte limité à des armes (ADR-0054 § 3)
+      if (
+        input.kind === 'revoke' &&
+        input.scope.type === 'weapon' &&
+        !(account.scopes ?? []).some(s => s.type === 'weapon')
+      ) {
+        throw new CommandError(
+          'invalid_input',
+          'Retrait d’arme : le compte n’est pas limité à des armes'
+        );
+      }
       const kept = (account.directGrants ?? []).filter(
         g =>
           !(

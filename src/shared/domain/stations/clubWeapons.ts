@@ -118,10 +118,11 @@ export function clubWeaponDenied(
   account: StationAccountV2,
   effective: EffectiveAccount,
   name: string,
-  input: unknown
+  input: unknown,
+  write: boolean
 ): boolean {
   if (!effective.grants.some(g => g.scope.type === 'weapon')) return false;
-  const visibility = visibleClubWeapons(account);
+  const visibility = visibleClubWeapons(account, write ? 'club:write' : 'club:read');
   // Toutes les armes retirées : le compte limité ne sert aucune arme
   if (visibility !== 'all' && visibility.size === 0) return true;
   return clubWeaponRefusal(name, input, visibility);

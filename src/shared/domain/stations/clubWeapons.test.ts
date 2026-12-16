@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { clubWeaponRefusal, filterClubData, CLUB_WEAPON_IDS } from './clubWeapons';
-import { visibleClubWeapons, type StationAccountV2 } from './accountsV2';
+import {
+  canAssign,
+  effectiveAccountV2,
+  visibleClubWeapons,
+  type StationAccountV2,
+} from './accountsV2';
 import { acceptsScope, PERMISSIONS, scopeCovers, type PermissionId } from './permissions';
 import { ScopeSchema } from '../../api/contractStationAccounts';
 
@@ -118,5 +123,45 @@ describe('filterClubData', () => {
   it('opérations non filtrées et compte « all » : inchangées', () => {
     expect(filterClubData('listClubCoaches', rows, E)).toBe(rows);
     expect(filterClubData('listClubBouts', rows, 'all')).toBe(rows);
+  });
+});
+
+describe('retrait par permission et anti-escalade', () => {
+  const rev = (permission: 'club:read' | 'club:write', id: string) => ({
+    id: `d-${permission}-${id}`,
+    at: '2026-12-16',
+    by: 'x',
+    kind: 'revoke' as const,
+    permission,
+    scope: { type: 'weapon' as const, id },
+  });
+  it('retirer club:write sur une arme garde la lecture de cette arme', () => {
+    const a = account({
+      scopes: [
+        { type: 'weapon', id: 'E' },
+        { type: 'weapon', id: 'F' },
+      ],
+      directGrants: [rev('club:write', 'F')],
+    });
+    expect(visibleClubWeapons(a)).toEqual(new Set(['E', 'F']));
+    expect(visibleClubWeapons(a, 'club:write')).toEqual(new Set(['E']));
+  });
+  it('un gestionnaire limité à une arme n’attribue pas club:read sur tout le poste', () => {
+    const manager = effectiveAccountV2(account({ scopes: [{ type: 'weapon', id: 'E' }] }));
+    expect(canAssign(manager, ['club:read'], [{ type: 'station' }])).toBe(false);
+    const all = effectiveAccountV2(account({}));
+    expect(canAssign(all, ['club:read'], [{ type: 'station' }])).toBe(true);
+  });
+  it('un rôle personnalisé reçoit club:write sur une arme', () => {
+    const a = account({
+      role: 'assistant',
+      roleIds: ['assistant'],
+      customPermissions: ['club:write'],
+      scopes: [{ type: 'weapon', id: 'S' }],
+    });
+    expect(effectiveAccountV2(a).grants).toContainEqual({
+      permission: 'club:write',
+      scope: { type: 'weapon', id: 'S' },
+    });
   });
 });

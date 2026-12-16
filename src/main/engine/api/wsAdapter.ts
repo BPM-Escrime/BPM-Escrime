@@ -228,7 +228,7 @@ export function wsAccountRefusal(
   const leased = operationPermissions(def).some(isLeasedPermission);
   // Portée d'arme : règle du domaine (clubWeapons) ; l'adaptateur n'en porte aucune
   const effective = effectiveAccountV2(account);
-  if (clubOnly && clubWeaponDenied(account, effective, name, input)) {
+  if (clubOnly && clubWeaponDenied(account, effective, name, input, def.kind === 'command')) {
     return new ApiError('scope_denied', `« ${name} » refusé pour ce compte`);
   }
   const decision = decideGrantAccess(clubDecisionAccount(effective), {
