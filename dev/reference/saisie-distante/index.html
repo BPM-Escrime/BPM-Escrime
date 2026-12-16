@@ -4271,7 +4271,7 @@ piste, comme avant). L'écran d'arène <code>/arene{N}</code> et l'appareil de p
 suivent la piste seule.</p>
 <h3 id="-31-et--32-mémorisations-de-la-tablette">§ 3.1 et § 3.2. Mémorisations de la tablette<a class="headerlink" href="#-31-et--32-mémorisations-de-la-tablette" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Mode daltonien (👁) : persistant par <code>localStorage bp_colorblind</code>, ou <code>?cb=1</code> dans l'URL.</li>
+<li>Mode daltonien (👁, #2472) : <code>bpApplyColorVision</code> (<code>common.js</code>), classe <code>colorblind</code> sur <code>&lt;html&gt;</code> et <code>&lt;body&gt;</code>, persistant par <code>localStorage bp_colorblind</code> ; <code>?cb=1</code> / <code>?cb=0</code> dans l'URL de toute page distante.</li>
 <li>Côtés : l'écran d'arène peut aussi inverser son affichage (<code>toggle_swap</code>).</li>
 </ul>
 <h3 id="-34-cartons">§ 3.4. Cartons<a class="headerlink" href="#-34-cartons" title="Permanent link">&para;</a></h3>
