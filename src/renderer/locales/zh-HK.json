@@ -5253,7 +5253,14 @@
     "matrix_group": "群組",
     "accounts_scope_type": "範圍類型",
     "accounts_scope_type_competition": "比賽",
-    "accounts_scope_type_arena": "劍道"
+    "accounts_scope_type_arena": "劍道",
+    "accounts_scope_type_weapon": "武器（會所）",
+    "accounts_weapon_E": "重劍",
+    "accounts_weapon_F": "花劍",
+    "accounts_weapon_S": "佩劍",
+    "accounts_weapon_L": "激光佩劍",
+    "accounts_weapon_C": "其他",
+    "accounts_weapon_A": "藝術劍擊"
   },
   "a11y": {
     "pool_size_min": "分組最少人數",

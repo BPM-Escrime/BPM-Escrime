@@ -18,6 +18,9 @@ import {
   isStationAdmin,
   canSeeCompetition,
   visibleCompetitions,
+  visibleClubWeapons,
+  canSeeClubMember,
+  type ClubWeaponVisibility,
   type CompetitionVisibility,
   type StationAccountV2,
 } from '../../../shared/domain/stations/accountsV2';
@@ -219,18 +222,133 @@ export function wsAccountRefusal(
   }
   const target = typeof raw === 'string' ? { competitionId: raw } : undefined;
   const leased = operationPermissions(def).some(isLeasedPermission);
-  const decision = decideGrantAccess(effectiveAccountV2(account), {
-    permissions: def.permissions,
-    ...(target ? { target } : {}),
-    stationId: sessionId,
-    leased,
-    lease: null,
-  });
+  // Portée d'arme : l'adaptateur filtre lui-même les données du Club (clubWeaponRefusal, onlyClubWeapons) ;
+  // pour la décision de droit, une permission du Club d'arme vaut sur le poste
+  const effective = effectiveAccountV2(account);
+  const clubVisibility = visibleClubWeapons(account);
+  if (
+    clubOnly &&
+    clubVisibility !== 'all' &&
+    clubVisibility.size > 0 &&
+    clubWeaponRefusal(name as string, input, clubVisibility)
+  ) {
+    return new ApiError('scope_denied', `« ${name} » refusé pour ce compte`);
+  }
+  const decision = decideGrantAccess(
+    {
+      ...effective,
+      grants: effective.grants.map(g =>
+        g.scope.type === 'weapon' ? { ...g, scope: { type: 'station' as const } } : g
+      ),
+    },
+    {
+      permissions: def.permissions,
+      ...(target ? { target } : {}),
+      stationId: sessionId,
+      leased,
+      lease: null,
+    }
+  );
   if (decision.ok) return null;
   if (decision.code === 'lease_required') {
     return new ApiError('lease_required', 'Seul le poste serveur orchestre cette épreuve');
   }
   return new ApiError(decision.code, `« ${name} » refusé pour ce compte`);
+}
+
+/** Opérations du Club qui touchent tout le club ou ses catalogues : refusées à un compte limité à des armes */
+const CLUB_WIDE_OPERATIONS: ReadonlySet<string> = new Set([
+  'createClub',
+  'updateClubDetails',
+  'deleteClub',
+  'simulateClubSeason',
+  'generateClubSessions',
+  'cancelPlannedClubSessions',
+  'importClubMembers',
+  'createClubCategory',
+  'renameClubCategory',
+  'deleteClubCategory',
+  'createClubBrand',
+  'renameClubBrand',
+]);
+/** Lectures agrégées sur le club entier : exigent une arme visible dans l'entrée */
+const CLUB_AGGREGATE_READS: ReadonlySet<string> = new Set([
+  'getClubLeaderboard',
+  'getClubMemberReport',
+]);
+/** Créations d'une fiche dont l'arme est obligatoire (vide = toutes les armes) */
+const CLUB_WEAPON_REQUIRED: ReadonlySet<string> = new Set([
+  'registerClubMember',
+  'planClubSession',
+]);
+
+/**
+ * Compte limité à des armes (ADR-0054 § 3, amendée le 2026-12-16) : vrai si l'entrée vise une arme
+ * hors de ses portées. Les opérations par identifiant sans arme dans l'entrée ne se vérifient pas ici
+ * (les identifiants ne se découvrent que par les lectures filtrées).
+ */
+export function clubWeaponRefusal(
+  name: string,
+  input: unknown,
+  visibility: ClubWeaponVisibility
+): boolean {
+  if (visibility === 'all') return false;
+  if (CLUB_WIDE_OPERATIONS.has(name)) return true;
+  const root = input && typeof input === 'object' ? (input as Record<string, unknown>) : {};
+  const details =
+    root.details && typeof root.details === 'object'
+      ? (root.details as Record<string, unknown>)
+      : {};
+  const weapons: string[] = [];
+  for (const src of [root, details]) {
+    if (typeof src.weapon === 'string') weapons.push(src.weapon);
+    if (Array.isArray(src.weapons)) {
+      for (const w of src.weapons) if (typeof w === 'string') weapons.push(w);
+    }
+  }
+  if (CLUB_AGGREGATE_READS.has(name) && weapons.length === 0) return true;
+  if (CLUB_WEAPON_REQUIRED.has(name) && weapons.length === 0) return true;
+  return weapons.some(w => !visibility.has(w));
+}
+
+const CLUB_FILTERED: ReadonlySet<string> = new Set([
+  'listClubMembers',
+  'getClubMemberByCard',
+  'listClubSessions',
+  'getClubSession',
+  'listClubBouts',
+  'listClubItems',
+]);
+const weaponsOf = (row: unknown): string[] => {
+  if (!row || typeof row !== 'object') return [];
+  const r = row as { weapon?: unknown; weapons?: unknown };
+  const out: string[] = Array.isArray(r.weapons)
+    ? r.weapons.filter((w): w is string => typeof w === 'string')
+    : [];
+  if (typeof r.weapon === 'string') out.push(r.weapon);
+  return out;
+};
+
+/** Données du Club rendues à un compte limité à des armes : celles de ses armes, et celles sans arme */
+export function onlyClubWeapons(
+  name: unknown,
+  envelope: ApiEnvelope,
+  visibility: ClubWeaponVisibility | undefined
+): ApiEnvelope {
+  if (
+    typeof name !== 'string' ||
+    !CLUB_FILTERED.has(name) ||
+    !visibility ||
+    visibility === 'all' ||
+    !envelope.ok
+  ) {
+    return envelope;
+  }
+  const visible = (row: unknown) => canSeeClubMember(visibility, weaponsOf(row));
+  const data = envelope.data;
+  if (Array.isArray(data)) return { ...envelope, data: data.filter(visible) };
+  if (data && typeof data === 'object' && !visible(data)) return { ...envelope, data: null };
+  return envelope;
 }
 
 /** Opération de lecture servie sans compte ou à un compte (épreuves, cartons) */
@@ -304,6 +422,7 @@ export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOp
       ctx: CommandContext;
       close?: true;
       visibility?: CompetitionVisibility;
+      clubWeapons?: ClubWeaponVisibility;
     } => {
       if (principal.kind === 'dtView') {
         return { refusal: wsRefusal(name, input, served()), ctx };
@@ -327,6 +446,7 @@ export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOp
         refusal,
         ctx: opts.accountContext?.(author) ?? { ...ctx, actor: { source: 'station', author } },
         visibility: visibleCompetitions(account),
+        clubWeapons: visibleClubWeapons(account),
       };
     };
 
@@ -372,7 +492,7 @@ export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOp
 
     socket.on(WS_API_EVENTS.invoke, async (name: unknown, input: unknown, ack: unknown) => {
       const reply = ackOf(ack);
-      const { refusal, ctx: callCtx, close, visibility } = gate(name, input);
+      const { refusal, ctx: callCtx, close, visibility, clubWeapons } = gate(name, input);
       if (refusal) {
         reply(fail(refusal));
         if (close) socket.disconnect(true);
@@ -380,10 +500,14 @@ export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOp
       }
       try {
         reply(
-          onlyVisible(
+          onlyClubWeapons(
             name,
-            withoutNetworkPaths(name, await invokeEnvelope(callCtx, name, input)),
-            visibility
+            onlyVisible(
+              name,
+              withoutNetworkPaths(name, await invokeEnvelope(callCtx, name, input)),
+              visibility
+            ),
+            clubWeapons
           )
         );
       } catch (e) {

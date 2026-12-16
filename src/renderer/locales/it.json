@@ -5253,7 +5253,14 @@
     "matrix_group": "Gruppo",
     "accounts_scope_type": "Tipo di ambito",
     "accounts_scope_type_competition": "Gare",
-    "accounts_scope_type_arena": "Pedane"
+    "accounts_scope_type_arena": "Pedane",
+    "accounts_scope_type_weapon": "Armi (Club)",
+    "accounts_weapon_E": "Spada",
+    "accounts_weapon_F": "Fioretto",
+    "accounts_weapon_S": "Sciabola",
+    "accounts_weapon_L": "Sciabola laser",
+    "accounts_weapon_C": "Altra",
+    "accounts_weapon_A": "Scherma artistica"
   },
   "a11y": {
     "pool_size_min": "Dimensione minima del girone",

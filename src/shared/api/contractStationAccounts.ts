@@ -30,7 +30,16 @@ const ScopeSchema = z.union([
   z.object({ type: z.literal('station') }).strict(),
   z
     .object({
-      type: z.enum(['competition', 'phase', 'pool', 'tableau_round', 'piste', 'arena', 'match']),
+      type: z.enum([
+        'competition',
+        'phase',
+        'pool',
+        'tableau_round',
+        'piste',
+        'arena',
+        'match',
+        'weapon',
+      ]),
       id: z.string().min(1).max(80),
     })
     .strict(),

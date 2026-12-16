@@ -5253,7 +5253,14 @@
     "matrix_group": "Strollad",
     "accounts_scope_type": "Seurt a stern",
     "accounts_scope_type_competition": "Abadennoù",
-    "accounts_scope_type_arena": "Tachennoù"
+    "accounts_scope_type_arena": "Tachennoù",
+    "accounts_scope_type_weapon": "Armoù (Klub)",
+    "accounts_weapon_E": "Spaz",
+    "accounts_weapon_F": "Fleuret",
+    "accounts_weapon_S": "Sabr",
+    "accounts_weapon_L": "Sabr laser",
+    "accounts_weapon_C": "All",
+    "accounts_weapon_A": "Skrimañ arzel"
   },
   "a11y": {
     "pool_size_min": "Ment izelañ ar poull",

@@ -5253,7 +5253,14 @@
     "matrix_group": "Gruppe",
     "accounts_scope_type": "Art des Geltungsbereichs",
     "accounts_scope_type_competition": "Wettbewerbe",
-    "accounts_scope_type_arena": "Bahnen"
+    "accounts_scope_type_arena": "Bahnen",
+    "accounts_scope_type_weapon": "Waffen (Verein)",
+    "accounts_weapon_E": "Degen",
+    "accounts_weapon_F": "Florett",
+    "accounts_weapon_S": "Säbel",
+    "accounts_weapon_L": "Lasersäbel",
+    "accounts_weapon_C": "Andere",
+    "accounts_weapon_A": "Showfechten"
   },
   "a11y": {
     "pool_size_min": "Minimale Poulegröße",

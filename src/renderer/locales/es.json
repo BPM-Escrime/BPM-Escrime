@@ -5253,7 +5253,14 @@
     "matrix_group": "Grupo",
     "accounts_scope_type": "Tipo de alcance",
     "accounts_scope_type_competition": "Competiciones",
-    "accounts_scope_type_arena": "Pistas"
+    "accounts_scope_type_arena": "Pistas",
+    "accounts_scope_type_weapon": "Armas (Club)",
+    "accounts_weapon_E": "Espada",
+    "accounts_weapon_F": "Florete",
+    "accounts_weapon_S": "Sable",
+    "accounts_weapon_L": "Sable láser",
+    "accounts_weapon_C": "Otra",
+    "accounts_weapon_A": "Esgrima artística"
   },
   "a11y": {
     "pool_size_min": "Tamaño mínimo de poule",
