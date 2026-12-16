@@ -4174,12 +4174,12 @@ Ne plus ajouter d'appel direct à <code>window.electronAPI</code> pour une opér
 </tr>
 <tr>
 <td><code>setRefereeingSettings</code></td>
-<td>commande (<code>referees:write</code>) — réglages d'affectation, fusion côté moteur (<a href="../adr/0014-affectation-arbitres-moteur-unique/">ADR-0014</a>)</td>
+<td>commande (<code>referees:write</code>) — réglages d'affectation, fusion côté moteur (<a href="../adr/0014-affectation-arbitres-moteur-unique/">ADR-0014</a>) ; <code>roles</code> : assistant en poules et à partir d'un tour de tableau, vidéo à partir d'un tour (remplace <code>maxRefereesPerPool</code>, plus lu, et <code>maxRefereesPerMatch</code>, relu en compatibilité, <a href="../adr/0084-arbitres-multiples-roles/">ADR-0084</a> §4)</td>
 <td><code>set_refereeing_settings</code></td>
 </tr>
 <tr>
 <td><code>assignReferees</code></td>
-<td>commande (<code>referees:write</code>) — arbitres des poules par le moteur unique</td>
+<td>commande (<code>referees:write</code>) — arbitres des poules, ou d'un tour de tableau (<code>scope: 'tableauRound'</code>, <code>round</code>), par le moteur unique : principaux, puis assistant et vidéo selon <code>roles</code>, jamais sur deux rencontres simultanées (<a href="../adr/0084-arbitres-multiples-roles/">ADR-0084</a> §3-5)</td>
 <td><code>assign_referees</code></td>
 </tr>
 <tr>

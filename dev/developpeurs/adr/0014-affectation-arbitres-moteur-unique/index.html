@@ -3057,7 +3057,10 @@
   amendée le 2026-12-12 (<code>assignMatches</code> d'une poule dédoublée : un arbitre par piste, ADR-0074
   §5, validé par le mainteneur) ; amendée le 2026-12-15 (arbitres avec leur rôle <code>P</code>, <code>A</code>, <code>V</code>
   par <code>assignMatches</code> et <code>assignReferee</code>, table <code>referee_assignments</code>,
-  <a href="../0084-arbitres-multiples-roles/">ADR-0084</a>, validé par le mainteneur le 2026-12-15)</li>
+  <a href="../0084-arbitres-multiples-roles/">ADR-0084</a>, validé par le mainteneur le 2026-12-15) ;
+  amendée le 2026-12-16 (<code>assignReferees</code> <code>scope: 'tableauRound'</code> livré, ADR-0084 §5 ;
+  <code>assignReferee</code> sur une poule dédoublée : <code>P</code> ou <code>A</code> sur la piste désignée, ADR-0084 §1, §5 ;
+  validé par le mainteneur le 2026-12-16)</li>
 <li><strong>Date</strong> : 2026-11-20</li>
 <li><strong>Tickets</strong> : #1959, #1958, #1714, #1979</li>
 </ul>
@@ -3133,17 +3136,21 @@ un arbitre différent.</p>
 <li>Ce n'est pas un réglage de formule (<a href="../0012-formule-domaine/">ADR-0012</a> ne s'applique pas).</li>
 <li>Défaut : <code>DEFAULT_NEUTRALITY</code> et <code>DEFAULT_MATCHING_WEIGHTS</code>.</li>
 <li><strong>Une commande</strong> <code>assignReferees</code> dans le contrat (<a href="../0008-nommage-contrat/">ADR-0008</a>).</li>
-<li>Entrée : <code>{ competitionId, scope: 'pools' | 'tableauRound', round?, replace?, dryRun, expectedRevision }</code>.</li>
+<li>Entrée : <code>{ competitionId, scope: 'pools' | 'tableauRound', round?, replace?, dryRun, expectedRevision }</code>.
+    <em>(Ajouté le 2026-12-16 : <code>scope: 'tableauRound'</code> livré, <code>round</code> = taille du tour ; principaux,
+    puis assistant et vidéo selon le réglage des rôles, <a href="../0084-arbitres-multiples-roles/">ADR-0084</a>
+    §3-5.)</em></li>
 <li>Sortie : affectations, manques expliqués (condition de Hall), conflits.</li>
 <li>Elle écrit toutes les affectations <strong>dans une transaction</strong>.</li>
 <li>Les verrous manuels et les arbitres occupés ailleurs dans la journée (#1714) sont lus par le
     moteur, pas fournis par l'écran.</li>
 <li>L'affectation manuelle d'un arbitre est une seconde commande, <code>assignReferee</code>
     (<code>{ matchId | poolId, refereeId, role? }</code> : <code>P</code> par défaut, remplace le principal ; <code>A</code> ou
-    <code>V</code> ajoute l'arbitre dans ce rôle ou l'y déplace ; poule dédoublée : <code>P</code> seul, <code>strip</code>
-    désigne la piste ; rôle déjà pris : <code>referee_already_assigned</code>,
+    <code>V</code> ajoute l'arbitre dans ce rôle ou l'y déplace ; poule dédoublée : <code>strip</code> désigne la
+    piste, <code>P</code> ou <code>A</code> sur cette piste, <code>V</code> refusé ; rôle déjà pris : <code>referee_already_assigned</code>,
     <a href="../0084-arbitres-multiples-roles/">ADR-0084</a> §5-6). <em>(Amendé le 2026-12-15 : remplace
-    « (<code>{ matchId | poolId, refereeId }</code>) ».)</em> Elle passe le même contrôle de neutralité, qui
+    « (<code>{ matchId | poolId, refereeId }</code>) ».)</em> <em>(Amendé le 2026-12-16 : remplace « poule
+    dédoublée : <code>P</code> seul, <code>strip</code> désigne la piste ».)</em> Elle passe le même contrôle de neutralité, qui
     avertit sans bloquer.</li>
 <li>Les arbitres d'une poule lancée, choisis à la main à l'écran (onglet Poules, préparation
     figée de l'<a href="../0066-preparation-poules-figee-au-lancement/">ADR-0066</a>), s'écrivent aussi par

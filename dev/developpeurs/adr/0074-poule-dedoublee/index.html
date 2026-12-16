@@ -3052,10 +3052,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#5-arbitres--un-par-piste" class="md-nav__link">
+  <a href="#5-arbitres--un-principal-par-piste-puis-ses-assistants" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        5. Arbitres : un par piste
+        5. Arbitres : un principal par piste, puis ses assistants
       </span>
     </span>
   </a>
@@ -3182,7 +3182,8 @@
   code
   <em>(Amendé le 2026-12-14, validé par le mainteneur avant le code du lot 2 : précisions du §8 —
   tireur « en piste », arène en attente, déplacement sur N pistes, pistes déduites des matchs,
-  créneau OPP2 par série.)</em></li>
+  créneau OPP2 par série.)</em> ; amendée le 2026-12-16 (§5 : <code>P</code> puis <code>A</code> par piste, sans plafond,
+  ADR-0084 §1, validé par le mainteneur le 2026-12-16)</li>
 <li><strong>Date</strong> : 2026-12-12</li>
 <li><strong>Tickets</strong> : #2714 ; touche l'<a href="../0014-affectation-arbitres-moteur-unique/">ADR-0014</a>
   (arbitres), l'<a href="../0053-arbitres-preparation-des-poules/">ADR-0053</a> et
@@ -3257,17 +3258,25 @@
 <li>Un autre nombre change l'ordre des matchs : <code>invalid_input</code>, le DT passe par « Repréparer » et
   relance (<a href="../0066-preparation-poules-figee-au-lancement/">ADR-0066</a> §3).</li>
 </ul>
-<h3 id="5-arbitres--un-par-piste">5. Arbitres : un par piste<a class="headerlink" href="#5-arbitres--un-par-piste" title="Permanent link">&para;</a></h3>
+<h3 id="5-arbitres--un-principal-par-piste-puis-ses-assistants">5. Arbitres : un principal par piste, puis ses assistants<a class="headerlink" href="#5-arbitres--un-principal-par-piste-puis-ses-assistants" title="Permanent link">&para;</a></h3>
+<p><em>(Amendé le 2026-12-16 : remplace le titre « Arbitres : un par piste ».)</em></p>
 <ul>
 <li>Une poule dédoublée a N arbitres principaux : <code>Pool.referees[i]</code> arbitre la série i (piste
   <code>strips[i]</code>), propagé aux matchs de sa série. La liste suit l'ordre des pistes, sans trou : l'arbitre
-  de la piste i suppose ceux des pistes d'avant ; on retire en partant de la dernière. Pas d'assistant ni d'arbitre vidéo (mode expert)
-  sur une poule dédoublée.</li>
+  de la piste i suppose ceux des pistes d'avant ; on retire en partant de la dernière. Sur chaque
+  piste son <code>P</code> puis ses <code>A</code>, sans plafond, propagés aux matchs de sa série ; un arbitre sur une
+  seule piste ; jamais de <code>V</code> (<a href="../0084-arbitres-multiples-roles/">ADR-0084</a> §1). <em>(Amendé le
+  2026-12-16 : remplace « Pas d'assistant ni d'arbitre vidéo (mode expert) sur une poule
+  dédoublée. ».)</em></li>
 <li>Moteur unique (<a href="../0014-affectation-arbitres-moteur-unique/">ADR-0014</a>) : une poule dédoublée
   vaut <strong>N créneaux</strong>, N arbitres distincts, neutralité sur tous les tireurs de la poule.</li>
-<li>À la main : <code>assignReferee</code> gagne <code>strip</code> (piste de la poule) pour une poule dédoublée ; absent
-  sur une poule dédoublée : <code>invalid_input</code>. <code>assignMatches</code> (<code>pools[].refereeIds</code>) : un arbitre
-  par piste, dans l'ordre des pistes.</li>
+<li>À la main : <code>assignReferee</code> gagne <code>strip</code> (piste de la poule) pour une poule dédoublée, <code>P</code> ou
+  <code>A</code> sur cette piste ; absent sur une poule dédoublée : <code>invalid_input</code>. <code>assignMatches</code>
+  (<code>pools[].refereeIds</code>) : un principal par piste, dans l'ordre des pistes ; <code>pools[].referees</code>
+  (<code>strip</code> = rang de la piste) : sur chaque piste son <code>P</code> puis ses <code>A</code> (ADR-0084 §1, §5).
+  <em>(Amendé le 2026-12-16 : remplace « <code>assignReferee</code> gagne <code>strip</code> (piste de la poule) pour une
+  poule dédoublée ; absent sur une poule dédoublée : <code>invalid_input</code>. <code>assignMatches</code>
+  (<code>pools[].refereeIds</code>) : un arbitre par piste, dans l'ordre des pistes. ».)</em></li>
 </ul>
 <h3 id="6-planificateur-plan-de-la-journée-heure-prévue">6. Planificateur, plan de la journée, heure prévue<a class="headerlink" href="#6-planificateur-plan-de-la-journée-heure-prévue" title="Permanent link">&para;</a></h3>
 <ul>
@@ -3298,8 +3307,9 @@
     matchs : l'arène reste <strong>en attente</strong> (ni libre, ni poule terminée) et se relance quand une
     autre arène de la poule finit ou libère son match.</li>
 <li>Série d'une arène : les matchs de la poule dont la piste (<code>Match.strip</code>) est celle de l'arène,
-    dans l'ordre des numéros ; l'ordre « intelligent » du serveur distant ne s'applique pas. Arbitre
-    du match : celui de sa série (§5), pas la liste des arbitres de la poule.</li>
+    dans l'ordre des numéros ; l'ordre « intelligent » du serveur distant ne s'applique pas. Arbitres
+    du match : ceux de sa série, son <code>P</code> puis ses <code>A</code> (§5), pas la liste des arbitres de la poule.
+    <em>(Amendé le 2026-12-16 : remplace « Arbitre du match : celui de sa série (§5) ».)</em></li>
 <li>Tableau des pistes : la piste choisie et les N − 1 suivantes si elles sont libres, sinon N
     pistes libres quelconques (même règle que le planificateur, §6).</li>
 <li>Le serveur distant <strong>déduit</strong> les pistes d'une poule des pistes de ses matchs : pas de champ
@@ -3316,7 +3326,9 @@
 <li>Outils MCP régénérés (<code>npm run docs:mcp</code>).</li>
 </ul>
 <h2 id="amendements-des-adr-acceptées-validés-par-le-mainteneur-le-2026-12-12">Amendements des ADR acceptées (validés par le mainteneur le 2026-12-12)<a class="headerlink" href="#amendements-des-adr-acceptées-validés-par-le-mainteneur-le-2026-12-12" title="Permanent link">&para;</a></h2>
-<p>Le principe « un arbitre par piste, sans assistant » a été validé avant le code. Le texte de
+<p>Le principe « un arbitre par piste, sans assistant » a été validé avant le code. <em>(Amendé le
+2026-12-16 : principe remplacé par « sur chaque piste son <code>P</code> puis ses <code>A</code>, jamais de <code>V</code> », §5,
+ADR-0084 §1.)</em> Le texte de
 l'ADR-0053 et celui des phrases <code>assignMatches</code> de l'ADR-0014 et de l'ADR-0066 §2 ont été
 rédigés et validés après la première revue <code>/adr-check</code>, le code étant déjà écrit.</p>
 <ul>
@@ -3360,7 +3372,9 @@ rédigés et validés après la première revue <code>/adr-check</code>, le code
    Gantt, arbitres, PDF) ; lot 2 (tablettes, arènes, appareils, tableau des pistes).</li>
 <li>Ordre en créneaux de N matchs sans tireur commun ; ni ordre FIE ni coéquipiers en tête ; vagues
    incompatibles.</li>
-<li>Un arbitre principal par piste, sans assistant ni vidéo ; <code>assignReferee</code> gagne <code>strip</code>.</li>
+<li>Un arbitre principal par piste, puis ses assistants, jamais de vidéo ; <code>assignReferee</code> gagne
+   <code>strip</code>. <em>(Amendé le 2026-12-16 : remplace « Un arbitre principal par piste, sans assistant ni
+   vidéo ; », ADR-0084 §1.)</em></li>
 <li>Amendements des ADR-0014, 0041, 0066, 0067 et 0070 validés avant le code ; ADR-0053 et
    phrases <code>assignMatches</code> de l'ADR-0014 et de l'ADR-0066 §2 validées après la première revue,
    le code déjà écrit (même jour, 2026-12-12).</li>
