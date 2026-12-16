@@ -1,6 +1,6 @@
 # ADR-0086 — Une séance du Mode Club peut porter plusieurs armes (`club_sessions.weapons`, migration 63)
 
-- **Statut** : Acceptée (2026-12-16, validation déléguée par le mainteneur : « je t'autorise à valider les ADR », message du 2026-12-16 qui lance le traitement de #1872 ; à confirmer à la relecture de la PR)
+- **Statut** : Acceptée (2026-12-16, validation déléguée par le mainteneur : « je t'autorise à valider les ADR », message du 2026-12-16 qui lance le traitement de #1872)
 - **Date** : 2026-12-16
 - **Tickets** : Mode Club #1872 (retours du 20/11, point 6) ; complète [ADR-0022](0022-fonctions-du-poste-contrat.md), soumise à [ADR-0011](0011-migrations-schema-3-0.md)
 
@@ -17,7 +17,7 @@ par des virgules ou JSON).
 - **Migration 63** : colonne `club_sessions.weapons TEXT` (codes `F,E,S,L,A` séparés par des
   virgules, comme `clubs.weapons`). Reprise : `weapons = weapon` quand `weapon` est renseignée.
 - **`weapon` reste, comme arme principale** : `ClubSession.weapon` est dérivée de `weapons` à
-  l'écriture, jamais fixée seule. C'est la première arme de compétition de la liste ; la liste
+  l'écriture, jamais fixée seule. La liste est normalisée dans l'ordre F, E, S, L, A (doublons retirés, l'ordre saisi n'est pas gardé). C'est la première arme de compétition de la liste ; la liste
   réduite à « A » donne `A` ; liste vide, pas d'arme. Tout ce qui lit une arme unique (règles de
   la saisie distante, arme par défaut d'un combat, tablettes, étiquettes) continue de lire
   `weapon`.

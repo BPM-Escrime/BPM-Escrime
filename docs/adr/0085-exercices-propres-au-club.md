@@ -1,6 +1,6 @@
 # ADR-0085 — Les exercices du Mode Club appartiennent à un club (`club_exercises.club_id`, migration 62)
 
-- **Statut** : Acceptée (2026-12-16, validation déléguée par le mainteneur : « je t'autorise à valider les ADR », message du 2026-12-16 qui lance le traitement de #1872 ; à confirmer à la relecture de la PR)
+- **Statut** : Acceptée (2026-12-16, validation déléguée par le mainteneur : « je t'autorise à valider les ADR », message du 2026-12-16 qui lance le traitement de #1872)
 - **Date** : 2026-12-16
 - **Tickets** : Mode Club #1872 (retours du 20/11, point 4) ; complète [ADR-0022](0022-fonctions-du-poste-contrat.md), soumise à [ADR-0011](0011-migrations-schema-3-0.md)
 
