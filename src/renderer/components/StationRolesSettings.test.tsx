@@ -203,6 +203,7 @@ describe('éditeur de rôle, portée, matrice (ADR-0054 lot 5)', () => {
         "Directeur technique d'épreuve",
         'Assistant',
         'Pointage',
+        'Gestionnaire de club',
         'Arbitre',
         'Public',
       ])

@@ -459,6 +459,7 @@ describe('épreuves visibles (ADR-0029, amendée le 2026-12-15)', () => {
     });
     const e = effectiveAccountV2(a);
     expect(e.grants.some(g => g.permission === 'club:write')).toBe(false);
+    expect(e.grants).toContainEqual({ permission: 'club:read', scope: { type: 'station' } });
     expect(visibleCompetitions(a)).toBe('all');
   });
 
