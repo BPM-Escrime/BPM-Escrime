@@ -44,6 +44,7 @@ const sessionSummary = (deps: McpDeps, s: ClubSession) => ({
   label: s.label ?? null,
   status: s.status,
   weapon: s.weapon ?? null,
+  weapons: s.weapons,
   stripCount: s.stripCount,
   attendeeCount: s.attendeeIds.length,
   coachCount: s.coachIds.length,

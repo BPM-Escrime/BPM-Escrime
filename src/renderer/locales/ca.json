@@ -3613,6 +3613,7 @@
     "current": "Sessió del {{date}}",
     "scan": "Escanejar",
     "strips": "Pistes",
+    "bout_weapon": "Arma dels combats",
     "need_two": "Registreu almenys dos presents, o escanegeu els seus carnets.",
     "results": "Resultats ({{count}})",
     "col_strip": "Pista",
@@ -3892,7 +3893,8 @@
   },
   "clubWeapon": {
     "label": "Arma",
-    "choose": "Triar l'arma"
+    "choose": "Triar l'arma",
+    "session_weapons": "Armes de la sessió"
   },
   "miniCalendar": {
     "label": "Calendari",
@@ -5249,6 +5251,7 @@
     "role_competitionDirector": "Director tècnic de la prova",
     "role_assistant": "Assistent",
     "role_checkIn": "Acreditació",
+    "role_clubManager": "Gestor del club",
     "role_referee": "Àrbitre",
     "role_public": "Públic",
     "roles_title": "Rols personalitzats",
@@ -5280,7 +5283,14 @@
     "matrix_group": "Grup",
     "accounts_scope_type": "Tipus d'abast",
     "accounts_scope_type_competition": "Competicions",
-    "accounts_scope_type_arena": "Pistes"
+    "accounts_scope_type_arena": "Pistes",
+    "accounts_scope_type_weapon": "Armes (Club)",
+    "accounts_weapon_E": "Espasa",
+    "accounts_weapon_F": "Floret",
+    "accounts_weapon_S": "Sabre",
+    "accounts_weapon_L": "Sabre làser",
+    "accounts_weapon_C": "Altra",
+    "accounts_weapon_A": "Esgrima artística"
   },
   "a11y": {
     "pool_size_min": "Mida mínima de poule",

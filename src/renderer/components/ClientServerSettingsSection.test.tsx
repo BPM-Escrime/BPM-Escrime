@@ -163,6 +163,26 @@ describe('comptes des postes clients (docs/adr/0029)', () => {
     expect(remove).toHaveBeenCalledWith(expect.objectContaining({ accountId: 'a1' }));
   });
 
+  it('portée d’arme du Mode Club : armes choisies, envoyées en portées weapon', async () => {
+    renderPanel();
+    await screen.findByText('Aucun compte : poste seul');
+    fireEvent.change(screen.getByLabelText('Type de portée'), { target: { value: 'weapon' } });
+    fireEvent.click(screen.getByLabelText('Épée'));
+    fireEvent.click(screen.getByLabelText('Sabre'));
+    fill('club-1', 'mot-de-passe-1');
+    fireEvent.click(screen.getByText('Créer le compte'));
+    await waitFor(() => expect(create).toHaveBeenCalled());
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        competitionIds: [],
+        scopes: [
+          { type: 'weapon', id: 'E' },
+          { type: 'weapon', id: 'S' },
+        ],
+      })
+    );
+  });
+
   it('refus du moteur traduit (ADR-0009), saisie gardée', async () => {
     renderPanel();
     await screen.findByText('Aucun compte : poste seul');

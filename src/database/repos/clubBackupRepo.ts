@@ -5,6 +5,7 @@
  * catégories, marques et bibliothèque d'exercices.
  * Licensed under GPL-3.0
  */
+import { randomUUID } from 'crypto';
 import type { SqlExecutor } from './sqlExecutor';
 
 export const CLUB_BACKUP_FORMAT = 'bellepoule-club';
@@ -22,7 +23,7 @@ const CLUB_TABLES = [
   'club_loans',
 ] as const;
 
-/** Toutes les tables d'une sauvegarde : le club, ses tables, les présences, les exercices */
+/** Toutes les tables d'une sauvegarde : le club, ses tables, les présences, ses exercices (adr/0085) */
 export const CLUB_BACKUP_TABLES = [
   'clubs',
   ...CLUB_TABLES,
@@ -105,7 +106,11 @@ export class ClubBackupRepo {
       );
     }
     if (this.hasTable('club_exercises')) {
-      tables.club_exercises = this.sql.queryAll<ClubBackupRow>('SELECT * FROM club_exercises');
+      // Exercices du club seulement (docs/adr/0085)
+      tables.club_exercises = this.sql.queryAll<ClubBackupRow>(
+        'SELECT * FROM club_exercises WHERE club_id = ?',
+        [clubId]
+      );
     }
     return {
       format: CLUB_BACKUP_FORMAT,
@@ -158,7 +163,7 @@ export class ClubBackupRepo {
     return d as ClubBackup;
   }
 
-  /** Efface toutes les données du club (mêmes tables que la sauvegarde, sauf les exercices) */
+  /** Efface toutes les données du club (mêmes tables que la sauvegarde, exercices compris) */
   private deleteClubData(clubId: string): void {
     if (this.hasTable('club_attendance')) {
       this.sql.run(
@@ -171,6 +176,9 @@ export class ClubBackupRepo {
         'DELETE FROM club_session_coaches WHERE session_id IN (SELECT id FROM club_sessions WHERE club_id = ?)',
         [clubId]
       );
+    }
+    if (this.hasTable('club_exercises')) {
+      this.sql.run('DELETE FROM club_exercises WHERE club_id = ?', [clubId]);
     }
     for (const table of [...CLUB_TABLES].reverse()) {
       if (this.hasTable(table)) this.sql.run(`DELETE FROM ${table} WHERE club_id = ?`, [clubId]);
@@ -246,7 +254,24 @@ export class ClubBackupRepo {
         'INSERT OR IGNORE',
         row => sessionIds.has(String(row.session_id)) && coachIds.has(String(row.coach_id))
       );
-      rows += this.insertRows('club_exercises', b.tables.club_exercises ?? [], 'INSERT OR IGNORE');
+      // Exercices rattachés au club restauré, y compris ceux d'une sauvegarde antérieure (sans club_id)
+      rows += this.insertRows(
+        'club_exercises',
+        b.tables.club_exercises ?? [],
+        'INSERT OR IGNORE',
+        row => {
+          row.club_id = clubId;
+          // Identifiant déjà pris (sauvegarde antérieure : la migration 62 a laissé l'identifiant
+          // d'origine au premier club) : le club restauré reçoit une copie, rien n'est perdu
+          if (
+            row.id !== undefined &&
+            this.sql.queryOne('SELECT 1 FROM club_exercises WHERE id = ?', [row.id])
+          ) {
+            row.id = randomUUID();
+          }
+          return true;
+        }
+      );
     });
     return { clubId, clubName: b.clubName ?? '', replaced: exists, rows };
   }

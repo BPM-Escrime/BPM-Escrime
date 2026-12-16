@@ -51,7 +51,14 @@ export const ALL_ACCESS_RIGHTS: readonly AccessRight[] = [
 ];
 
 export type StationRole =
-  'admin' | 'dayDirector' | 'competitionDirector' | 'assistant' | 'checkIn' | 'referee' | 'public';
+  | 'admin'
+  | 'dayDirector'
+  | 'competitionDirector'
+  | 'assistant'
+  | 'checkIn'
+  | 'clubManager'
+  | 'referee'
+  | 'public';
 
 const READ: readonly AccessRight[] = ['competition:read', 'cards:read'];
 
@@ -104,7 +111,7 @@ const DAY_PERMISSIONS: readonly PermissionId[] = [
   'referees:write',
   'referees:assign',
 ];
-/** Mode Club : accordé au DT général, au rôle `admin` et aux rôles personnalisés (ADR-0054 § 1) */
+/** Mode Club : accordé au DT général, à `admin`, au gestionnaire de club et aux rôles personnalisés (ADR-0054 § 1) */
 const CLUB_PERMISSIONS: readonly PermissionId[] = ['club:read', 'club:write'];
 
 export const SYSTEM_ROLE_PERMISSIONS: Readonly<Record<StationRole, ReadonlySet<PermissionId>>> = {
@@ -113,6 +120,8 @@ export const SYSTEM_ROLE_PERMISSIONS: Readonly<Record<StationRole, ReadonlySet<P
   competitionDirector: new Set(DAY_PERMISSIONS.filter(p => p !== 'score:correct_finished')),
   assistant: new Set<PermissionId>([...READ_PERMISSIONS, ...SCORE_PERMISSIONS, 'checkin:write']),
   checkIn: new Set<PermissionId>([...READ_PERMISSIONS, 'checkin:write']),
+  // Gestionnaire de club : Mode Club seul, sans saisie d'épreuve (ADR-0054 § 1, amendée le 2026-12-16)
+  clubManager: new Set<PermissionId>([...READ_PERMISSIONS, ...CLUB_PERMISSIONS]),
   referee: new Set<PermissionId>([...READ_PERMISSIONS, ...SCORE_PERMISSIONS]),
   public: new Set<PermissionId>(READ_PERMISSIONS),
 };
@@ -176,6 +185,7 @@ export const ROLE_RIGHTS: Readonly<Record<StationRole, ReadonlySet<AccessRight>>
   competitionDirector: legacyRights('competitionDirector'),
   assistant: legacyRights('assistant'),
   checkIn: legacyRights('checkIn'),
+  clubManager: legacyRights('clubManager'),
   referee: legacyRights('referee'),
   public: legacyRights('public'),
 };

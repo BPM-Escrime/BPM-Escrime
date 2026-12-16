@@ -3613,6 +3613,7 @@
     "current": "Seduta del {{date}}",
     "scan": "Scansiona",
     "strips": "Pedane",
+    "bout_weapon": "Arma degli assalti",
     "need_two": "Registra almeno due presenti, o scansiona le loro tessere.",
     "results": "Risultati ({{count}})",
     "col_strip": "Pedana",
@@ -3892,7 +3893,8 @@
   },
   "clubWeapon": {
     "label": "Arma",
-    "choose": "Scegli l'arma"
+    "choose": "Scegli l'arma",
+    "session_weapons": "Armi della sessione"
   },
   "miniCalendar": {
     "label": "Calendario",
@@ -5249,6 +5251,7 @@
     "role_competitionDirector": "Direttore tecnico della gara",
     "role_assistant": "Assistente",
     "role_checkIn": "Accredito",
+    "role_clubManager": "Gestore del club",
     "role_referee": "Arbitro",
     "role_public": "Pubblico",
     "roles_title": "Ruoli personalizzati",
@@ -5280,7 +5283,14 @@
     "matrix_group": "Gruppo",
     "accounts_scope_type": "Tipo di ambito",
     "accounts_scope_type_competition": "Gare",
-    "accounts_scope_type_arena": "Pedane"
+    "accounts_scope_type_arena": "Pedane",
+    "accounts_scope_type_weapon": "Armi (Club)",
+    "accounts_weapon_E": "Spada",
+    "accounts_weapon_F": "Fioretto",
+    "accounts_weapon_S": "Sciabola",
+    "accounts_weapon_L": "Sciabola laser",
+    "accounts_weapon_C": "Altra",
+    "accounts_weapon_A": "Scherma artistica"
   },
   "a11y": {
     "pool_size_min": "Dimensione minima del girone",

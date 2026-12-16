@@ -94,12 +94,14 @@ export function createClubApi(client: BpmClient) {
       c('setClubMemberFeedback', { sessionId, memberId, text }),
     getMemberFeedback: (memberId: string) => q('listClubMemberFeedback', { memberId }),
     // Exercices
-    listExercises: () => q('listClubExercises', {}),
-    createExercise: (details: ClubExerciseInput) => c('createClubExercise', { details }),
+    listExercises: (clubId: string) => q('listClubExercises', { clubId }),
+    createExercise: (clubId: string, details: ClubExerciseInput) =>
+      c('createClubExercise', { clubId, details }),
     updateExercise: (exerciseId: string, details: Partial<ClubExerciseInput>) =>
       c('updateClubExerciseDetails', { exerciseId, details }),
     deleteExercise: (exerciseId: string) => c('deleteClubExercise', { exerciseId }),
-    importExercises: (exercises: ClubExerciseInput[]) => c('importClubExercises', { exercises }),
+    importExercises: (clubId: string, exercises: ClubExerciseInput[]) =>
+      c('importClubExercises', { clubId, exercises }),
     // Combats
     listBouts: (filter: ClubBoutFilter = {}) => q('listClubBouts', filter),
     createBout: (data: ClubBoutInput) => c('createClubBout', data),

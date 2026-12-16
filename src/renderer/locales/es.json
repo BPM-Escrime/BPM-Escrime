@@ -3613,6 +3613,7 @@
     "current": "Sesión del {{date}}",
     "scan": "Escanear",
     "strips": "Pistas",
+    "bout_weapon": "Arma de los combates",
     "need_two": "Registre al menos dos presentes, o escanee sus carnés.",
     "results": "Resultados ({{count}})",
     "col_strip": "Pista",
@@ -3892,7 +3893,8 @@
   },
   "clubWeapon": {
     "label": "Arma",
-    "choose": "Elegir el arma"
+    "choose": "Elegir el arma",
+    "session_weapons": "Armas de la sesión"
   },
   "miniCalendar": {
     "label": "Calendario",
@@ -5249,6 +5251,7 @@
     "role_competitionDirector": "Director técnico de la prueba",
     "role_assistant": "Asistente",
     "role_checkIn": "Control de entrada",
+    "role_clubManager": "Gestor de club",
     "role_referee": "Árbitro",
     "role_public": "Público",
     "roles_title": "Roles personalizados",
@@ -5280,7 +5283,14 @@
     "matrix_group": "Grupo",
     "accounts_scope_type": "Tipo de alcance",
     "accounts_scope_type_competition": "Competiciones",
-    "accounts_scope_type_arena": "Pistas"
+    "accounts_scope_type_arena": "Pistas",
+    "accounts_scope_type_weapon": "Armas (Club)",
+    "accounts_weapon_E": "Espada",
+    "accounts_weapon_F": "Florete",
+    "accounts_weapon_S": "Sable",
+    "accounts_weapon_L": "Sable láser",
+    "accounts_weapon_C": "Otra",
+    "accounts_weapon_A": "Esgrima artística"
   },
   "a11y": {
     "pool_size_min": "Tamaño mínimo de poule",

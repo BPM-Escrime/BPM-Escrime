@@ -5,7 +5,7 @@
 La bibliothèque se trouve dans l'onglet **Exercices** du Mode Club. Chaque fiche comporte un
 titre, une famille (échauffement, technique, tactique, assauts, physique, retour au calme,
 autre), une durée, des consignes, des images, les **catégories d'âge visées** (aucune = commun à
-tous) et les armes.
+tous) et les armes. La bibliothèque est **propre au club** : un exercice n'est visible que dans le club où il a été créé ou importé.
 
 Les huit exemples ci-dessous suivent les champs de la fiche. Les consignes se recopient telles
 quelles dans le champ « consignes ». Ils servent de modèle pour écrire les exercices de votre
@@ -13,12 +13,12 @@ club.
 
 ## Exemple 1 : Déplacements et rythme (échauffement)
 
-| Champ      | Valeur                                       |
-| ---------- | -------------------------------------------- |
-| Famille    | Échauffement                                 |
-| Durée      | 10 min                                       |
-| Âges       | Aucune (commun à tous)                       |
-| Armes      | Toutes                                       |
+| Champ   | Valeur                 |
+| ------- | ---------------------- |
+| Famille | Échauffement           |
+| Durée   | 10 min                 |
+| Âges    | Aucune (commun à tous) |
+| Armes   | Toutes                 |
 
 Consignes :
 
@@ -35,12 +35,12 @@ couloir de 10 m.
 
 ## Exemple 2 : Attaque simple et retour en garde (technique, fleuret)
 
-| Champ      | Valeur                                       |
-| ---------- | -------------------------------------------- |
-| Famille    | Technique                                    |
-| Durée      | 15 min                                       |
-| Âges       | U13, U15, U17                                |
-| Armes      | Fleuret (F)                                  |
+| Champ   | Valeur        |
+| ------- | ------------- |
+| Famille | Technique     |
+| Durée   | 15 min        |
+| Âges    | U13, U15, U17 |
+| Armes   | Fleuret (F)   |
 
 Consignes :
 
@@ -57,12 +57,12 @@ baissé sur la pointe.
 
 ## Exemple 3 : Parade et riposte (technique, épée)
 
-| Champ      | Valeur                                       |
-| ---------- | -------------------------------------------- |
-| Famille    | Technique                                    |
-| Durée      | 15 min                                       |
-| Âges       | U15, U17, SENIOR                             |
-| Armes      | Épée (E)                                     |
+| Champ   | Valeur           |
+| ------- | ---------------- |
+| Famille | Technique        |
+| Durée   | 15 min           |
+| Âges    | U15, U17, SENIOR |
+| Armes   | Épée (E)         |
 
 Consignes :
 
@@ -78,12 +78,12 @@ avec la coquille.
 
 ## Exemple 4 : Lecture de la distance (tactique)
 
-| Champ      | Valeur                                       |
-| ---------- | -------------------------------------------- |
-| Famille    | Tactique                                     |
-| Durée      | 15 min                                       |
-| Âges       | U17, SENIOR, V1, V2                          |
-| Armes      | Épée (E), fleuret (F), sabre (S)             |
+| Champ   | Valeur                           |
+| ------- | -------------------------------- |
+| Famille | Tactique                         |
+| Durée   | 15 min                           |
+| Âges    | U17, SENIOR, V1, V2              |
+| Armes   | Épée (E), fleuret (F), sabre (S) |
 
 Consignes :
 
@@ -99,12 +99,12 @@ en début de séance.
 
 ## Exemple 5 : Assaut à thème, 3 touches (assauts)
 
-| Champ      | Valeur                                       |
-| ---------- | -------------------------------------------- |
-| Famille    | Assauts                                      |
-| Durée      | 20 min                                       |
-| Âges       | U11 et plus                                  |
-| Armes      | Toutes                                       |
+| Champ   | Valeur      |
+| ------- | ----------- |
+| Famille | Assauts     |
+| Durée   | 20 min      |
+| Âges    | U11 et plus |
+| Armes   | Toutes      |
 
 Consignes :
 
@@ -119,12 +119,12 @@ Adaptation : les tireurs qui débutent jouent un assaut à 2 touches, sans thèm
 
 ## Exemple 6 : Frappes par zones (technique, sabre laser)
 
-| Champ      | Valeur                                       |
-| ---------- | -------------------------------------------- |
-| Famille    | Technique                                    |
-| Durée      | 12 min                                       |
-| Âges       | U13, U15, U17, SENIOR                        |
-| Armes      | Sabre laser (L)                              |
+| Champ   | Valeur                |
+| ------- | --------------------- |
+| Famille | Technique             |
+| Durée   | 12 min                |
+| Âges    | U13, U15, U17, SENIOR |
+| Armes   | Sabre laser (L)       |
 
 Consignes :
 
@@ -139,12 +139,12 @@ Critère de réussite : 8 frappes justes sur 10 dans la zone demandée.
 
 ## Exemple 7 : Circuit jambes et gainage (physique)
 
-| Champ      | Valeur                                       |
-| ---------- | -------------------------------------------- |
-| Famille    | Physique                                     |
-| Durée      | 15 min                                       |
-| Âges       | U13 et plus                                  |
-| Armes      | Toutes                                       |
+| Champ   | Valeur      |
+| ------- | ----------- |
+| Famille | Physique    |
+| Durée   | 15 min      |
+| Âges    | U13 et plus |
+| Armes   | Toutes      |
 
 Consignes :
 
@@ -163,12 +163,12 @@ sauts par de la marche rapide.
 
 ## Exemple 8 : Étirements (retour au calme)
 
-| Champ      | Valeur                                       |
-| ---------- | -------------------------------------------- |
-| Famille    | Retour au calme                              |
-| Durée      | 5 min                                        |
-| Âges       | Aucune (commun à tous)                       |
-| Armes      | Toutes                                       |
+| Champ   | Valeur                 |
+| ------- | ---------------------- |
+| Famille | Retour au calme        |
+| Durée   | 5 min                  |
+| Âges    | Aucune (commun à tous) |
+| Armes   | Toutes                 |
 
 Consignes :
 

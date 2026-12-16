@@ -21,6 +21,7 @@ import {
   statsByPeriod,
 } from '../../../shared/utils/clubStats';
 import { inAgeRange, memberAgeCategory } from '../../../shared/utils/clubAge';
+import { sessionCoversWeapon } from '../../../shared/utils/clubWeapon';
 import { buildMemberTimeline } from '../../../shared/domain/club/memberTimeline';
 import type { CommandContext } from './context';
 import { refusing, refusingAsync } from './refusal';
@@ -68,7 +69,8 @@ function memberTimeline(
     sessions = db.club.listSessions(clubId, { from: filter.from, to: filter.to });
   }
   if (filter.weapon) {
-    sessions = sessions.filter(s => !s.weapon || String(s.weapon) === String(filter.weapon));
+    // Séance sans arme : toujours retenue ; multi-armes : retenue si elle couvre l'arme (ADR-0086)
+    sessions = sessions.filter(s => sessionCoversWeapon(s.weapons, String(filter.weapon)));
   }
   return buildMemberTimeline(memberId, sessions, bouts, {
     concerns: s =>
@@ -88,6 +90,7 @@ export const refuseAsync = <T>(fn: () => Promise<T>): Promise<T> =>
 
 const repo = (ctx: CommandContext) => ctx.db.club;
 const inv = (ctx: CommandContext) => ctx.db.clubInventory;
+const exerciseRepo = (ctx: CommandContext) => ctx.db.clubExercises;
 
 /** Les opérations du Mode Club servies par la base (tablettes et synchro : clubStation.ts) */
 type DbOps =
@@ -221,12 +224,15 @@ export const clubHandlers: { [N in DbOps]: ClubHandler<N> } = {
   listClubMemberFeedback: (ctx, { memberId }) =>
     refuse(() => repo(ctx).getMemberFeedback(memberId)),
   // ── Exercices ──
-  listClubExercises: ctx => refuse(() => repo(ctx).listExercises()),
-  createClubExercise: (ctx, { details }) => refuse(() => repo(ctx).createExercise(details)),
+  listClubExercises: (ctx, { clubId }) => refuse(() => exerciseRepo(ctx).listExercises(clubId)),
+  createClubExercise: (ctx, { clubId, details }) =>
+    refuse(() => exerciseRepo(ctx).createExercise(clubId, details)),
   updateClubExerciseDetails: (ctx, { exerciseId, details }) =>
-    refuse(() => repo(ctx).updateExercise(exerciseId, details)),
-  deleteClubExercise: (ctx, { exerciseId }) => refuse(() => repo(ctx).deleteExercise(exerciseId)),
-  importClubExercises: (ctx, { exercises }) => refuse(() => repo(ctx).importExercises(exercises)),
+    refuse(() => exerciseRepo(ctx).updateExercise(exerciseId, details)),
+  deleteClubExercise: (ctx, { exerciseId }) =>
+    refuse(() => exerciseRepo(ctx).deleteExercise(exerciseId)),
+  importClubExercises: (ctx, { clubId, exercises }) =>
+    refuse(() => exerciseRepo(ctx).importExercises(clubId, exercises)),
   // ── Combats libres ──
   listClubBouts: (ctx, filter) => refuse(() => repo(ctx).listBouts(filter)),
   createClubBout: (ctx, input) => refuse(() => repo(ctx).createBout(input)),

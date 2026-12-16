@@ -3613,6 +3613,7 @@
     "current": "Session of {{date}}",
     "scan": "Scan",
     "strips": "Strips",
+    "bout_weapon": "Bout weapon",
     "need_two": "Check in at least two people, or scan their cards.",
     "results": "Results ({{count}})",
     "col_strip": "Strip",
@@ -3892,7 +3893,8 @@
   },
   "clubWeapon": {
     "label": "Weapon",
-    "choose": "Choose the weapon"
+    "choose": "Choose the weapon",
+    "session_weapons": "Session weapons"
   },
   "miniCalendar": {
     "label": "Calendar",
@@ -5249,6 +5251,7 @@
     "role_competitionDirector": "Competition technical director",
     "role_assistant": "Assistant",
     "role_checkIn": "Check-in",
+    "role_clubManager": "Club manager",
     "role_referee": "Referee",
     "role_public": "Public",
     "roles_title": "Custom roles",
@@ -5280,7 +5283,14 @@
     "matrix_group": "Group",
     "accounts_scope_type": "Scope type",
     "accounts_scope_type_competition": "Competitions",
-    "accounts_scope_type_arena": "Arenas"
+    "accounts_scope_type_arena": "Arenas",
+    "accounts_scope_type_weapon": "Weapons (Club)",
+    "accounts_weapon_E": "Épée",
+    "accounts_weapon_F": "Foil",
+    "accounts_weapon_S": "Sabre",
+    "accounts_weapon_L": "Laser sabre",
+    "accounts_weapon_C": "Other",
+    "accounts_weapon_A": "Artistic fencing"
   },
   "a11y": {
     "pool_size_min": "Minimum pool size",

@@ -9,6 +9,7 @@
 import { z } from 'zod';
 import { command, Id, query } from './contractDef';
 import { CREATABLE_ROLES } from '../domain/stations/accounts';
+import { CLUB_WEAPON_IDS } from '../domain/stations/clubWeapons';
 import { PERMISSIONS, type PermissionId } from '../domain/stations/permissions';
 import type { StationRole } from '../domain/stations/roles';
 import type { StationServerStatus } from '../types/stationServer';
@@ -26,14 +27,26 @@ const RoleId = z
   .max(80)
   .describe('Rôle système ou identifiant de rôle personnalisé');
 const RoleIds = z.array(RoleId).min(1).max(20).describe('Liste de rôles du compte (ADR-0054 § 2)');
-const ScopeSchema = z.union([
+export const ScopeSchema = z.union([
   z.object({ type: z.literal('station') }).strict(),
   z
     .object({
-      type: z.enum(['competition', 'phase', 'pool', 'tableau_round', 'piste', 'arena', 'match']),
+      type: z.enum([
+        'competition',
+        'phase',
+        'pool',
+        'tableau_round',
+        'piste',
+        'arena',
+        'match',
+        'weapon',
+      ]),
       id: z.string().min(1).max(80),
     })
-    .strict(),
+    .strict()
+    .refine(s => s.type !== 'weapon' || (CLUB_WEAPON_IDS as readonly string[]).includes(s.id), {
+      message: 'Arme inconnue (E, F, S, L, C ou A)',
+    }),
 ]);
 const Scopes = z
   .array(ScopeSchema)
@@ -46,6 +59,7 @@ const SystemRoleName = z.enum([
   'competitionDirector',
   'assistant',
   'checkIn',
+  'clubManager',
   'referee',
   'public',
 ]);
@@ -160,13 +174,13 @@ export const stationAccountOperations = {
   }),
   listRoles: query({
     description:
-      'Rôles personnalisés du multi-poste ; les 7 rôles système, non modifiables, sont fixés par le catalogue (ADR-0054 § 2).',
+      'Rôles personnalisés du multi-poste ; les 8 rôles système, non modifiables, sont fixés par le catalogue (ADR-0054 § 2).',
     input: z.object({}),
     output: z.object({
       roles: z.array(Role),
       systemRoles: z
         .array(z.object({ id: SystemRoleName, permissions: z.array(PermissionIdOut) }))
-        .describe('Les 7 rôles système et leurs permissions, en lecture seule'),
+        .describe('Les 8 rôles système et leurs permissions, en lecture seule'),
     }),
     permissions: ['station:manage_accounts'],
   }),

@@ -25,6 +25,7 @@ import { TeamRepo } from './repos/teamRepo';
 import { OrganisationRepo } from './repos/organisationRepo';
 import { ClubRepo } from './repos/clubRepo';
 import { ClubInventoryRepo } from './repos/clubInventoryRepo';
+import { ClubExerciseRepo } from './repos/clubExerciseRepo';
 import { ClubSimulationRepo } from './repos/clubSimulationRepo';
 import { ClubBackupRepo } from './repos/clubBackupRepo';
 import { PrivacyRepo } from './repos/privacyRepo';
@@ -78,6 +79,8 @@ export class DatabaseManager {
   public readonly dayPlans = new DayPlanRepo(this.sql);
   /** Mode Club : membres, séances, combats libres (#1872) */
   public readonly club = new ClubRepo(this.sql);
+  /** Mode Club : bibliothèque d'exercices, propre à chaque club (docs/adr/0085) */
+  public readonly clubExercises = new ClubExerciseRepo(this.sql);
   /** Mode Club : inventaire du matériel et prêts aux tireurs */
   public readonly clubInventory = new ClubInventoryRepo(this.sql);
   /** Club de démonstration simulé (#2512) */

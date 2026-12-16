@@ -9,6 +9,7 @@ const session = (id: string, date: string, extra: Partial<ClubSession> = {}): Cl
   id,
   clubId: 'c',
   date,
+  weapons: [],
   stripCount: 2,
   status: 'closed',
   openedAt: `${date}T18:00:00Z`,

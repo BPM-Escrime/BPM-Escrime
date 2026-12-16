@@ -3613,6 +3613,7 @@
     "current": "Séance du {{date}}",
     "scan": "Scanner",
     "strips": "Pistes",
+    "bout_weapon": "Arme des combats",
     "need_two": "Pointez au moins deux présents, ou scannez leurs cartes.",
     "results": "Résultats ({{count}})",
     "col_strip": "Piste",
@@ -3892,7 +3893,8 @@
   },
   "clubWeapon": {
     "label": "Arme",
-    "choose": "Choisir l'arme"
+    "choose": "Choisir l'arme",
+    "session_weapons": "Armes de la séance"
   },
   "miniCalendar": {
     "label": "Calendrier",
@@ -5249,6 +5251,7 @@
     "role_competitionDirector": "Directeur technique d'épreuve",
     "role_assistant": "Assistant",
     "role_checkIn": "Pointage",
+    "role_clubManager": "Gestionnaire de club",
     "role_referee": "Arbitre",
     "role_public": "Public",
     "roles_title": "Rôles personnalisés",
@@ -5280,7 +5283,14 @@
     "matrix_group": "Groupe",
     "accounts_scope_type": "Type de portée",
     "accounts_scope_type_competition": "Épreuves",
-    "accounts_scope_type_arena": "Arènes"
+    "accounts_scope_type_arena": "Arènes",
+    "accounts_scope_type_weapon": "Armes (Club)",
+    "accounts_weapon_E": "Épée",
+    "accounts_weapon_F": "Fleuret",
+    "accounts_weapon_S": "Sabre",
+    "accounts_weapon_L": "Sabre laser",
+    "accounts_weapon_C": "Autre",
+    "accounts_weapon_A": "Escrime artistique"
   },
   "a11y": {
     "pool_size_min": "Taille minimale de poule",

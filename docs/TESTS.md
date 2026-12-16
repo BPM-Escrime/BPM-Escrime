@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 100 | 1062 |
+| `src/shared/utils/` | 101 | 1067 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 22 |
@@ -119,11 +119,11 @@ npm run e2e:debug                                 # mode debug
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
-| `src/database/` | 35 | 331 |
-| `src/main/` | 249 | 2400 |
+| `src/database/` | 37 | 351 |
+| `src/main/` | 249 | 2412 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 67 | 360 |
-| `src/renderer/components/` | 212 | 1405 |
+| `src/renderer/components/` | 213 | 1412 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
 | `src/remote/` | 71 | 542 |
 | `src/renderer/api/` | 10 | 47 |
@@ -137,13 +137,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 8 | 44 |
-| `src/shared/domain/` | 143 | 1956 |
+| `src/shared/domain/` | 144 | 1973 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **985** | **8556** |
+| **Total** | **990** | **8617** |
 
-Unitaires : 956 fichiers, 8486 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 961 fichiers, 8547 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -424,6 +424,20 @@ Unitaires : 956 fichiers, 8486 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - victoires, défaites, indice et touches identiques avec ou sans salves
 - **localIsoDate (docs/adr/0057)**
   - jour local, quel que soit le fuseau du poste
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/clubWeapon.test.ts</code> — 5 tests</summary>
+
+- **normalizeSessionWeapons**
+  - ordre canonique, sans doublon ni code inconnu
+  - accepte une chaîne « F,E » et refuse le reste
+- **primarySessionWeapon**
+  - 1re arme de compétition, sinon « A », sinon rien
+- **sessionCoversWeapon**
+  - séance sans arme ou sans filtre : toujours retenue
+  - séance multi-armes : retenue si elle contient l’arme
 
 </details>
 
@@ -2599,11 +2613,32 @@ Unitaires : 956 fichiers, 8486 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/database/migrations/clubExercisesClub.test.ts</code> — 5 tests</summary>
+
+- **migration 62 : exercices propres au club**
+  - deux clubs : chacun reçoit tous les exercices, le premier garde les identifiants
+  - index par club créé, migration rejouable
+  - un seul club : exercices rattachés tels quels
+  - exercices sans aucun club : le club par défaut est créé et les reçoit
+  - ni exercice ni club : rien n’est créé
+
+</details>
+
+<details>
 <summary><code>src/database/migrations/clubSalves.test.ts</code> — 2 tests</summary>
 
 - **migration 57 : salves des combats du club**
   - base 56 : combat existant gardé, salves nulles, puis écrites
   - rejouée sans erreur (colonnes déjà présentes)
+
+</details>
+
+<details>
+<summary><code>src/database/migrations/clubSessionWeapons.test.ts</code> — 2 tests</summary>
+
+- **migration 63 : séances multi-armes**
+  - séance existante : la liste reprend l’arme, sans arme reste vide
+  - rejouable : colonne déjà présente, liste déjà écrite gardée
 
 </details>
 
@@ -2725,13 +2760,18 @@ Unitaires : 956 fichiers, 8486 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/database/repos/clubBackupRepo.test.ts</code> — 5 tests</summary>
+<summary><code>src/database/repos/clubBackupRepo.test.ts</code> — 10 tests</summary>
 
 - **ClubBackupRepo (sauvegarde / chargement d’un club)**
   - recharge tout le club sur un autre poste (via le fichier .bpclub)
   - salves des combats gardées au rechargement (docs/adr/0056)
+  - séance multi-armes : aller-retour .bpclub sans perte (docs/adr/0086)
+  - sauvegarde antérieure sans colonne weapons : liste reconstruite de weapon (docs/adr/0086)
+  - club simulé : séance écrite avec weapon et weapons \[weapon\] (docs/adr/0086)
   - séance archivée : statut conservé par le fichier .bpclub (docs/adr/0057)
   - club déjà présent : refus sans remplacement, remplacement sans doublon
+  - exercices : seuls ceux du club sont exportés (docs/adr/0085)
+  - ancienne sauvegarde (exercices sans club\_id) : rattachés au club, identifiant pris = copie
   - refuse un fichier qui n’est pas une sauvegarde de club
 
 </details>
@@ -2773,7 +2813,7 @@ Unitaires : 956 fichiers, 8486 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/database/repos/clubRepo.test.ts</code> — 51 tests</summary>
+<summary><code>src/database/repos/clubRepo.test.ts</code> — 59 tests</summary>
 
 - **ClubRepo (#1872)**
   - **membres**
@@ -2798,6 +2838,8 @@ Unitaires : 956 fichiers, 8486 tests. E2E : 29 fichiers, 70 tests (comptage stat
     - CRUD, archivage, encadrement des séances
   - **bibliothèque d’exercices**
     - CRUD, tri par famille, import sans doublon
+    - propre au club : un autre club ne la voit pas, import et doublons par club (ADR-0085)
+    - supprimer le club supprime ses exercices seulement
     - plan de séance : images et famille conservées
   - **plusieurs clubs**
     - membres, séances et combats cloisonnés par club ; résumé pour l’accueil
@@ -2830,6 +2872,13 @@ Unitaires : 956 fichiers, 8486 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - **armes du club (#1872)**
     - garde la liste (ordre canonique, artistique inclus) ; arme par défaut = 1re arme de compétition
     - sans arme de compétition : pas d’arme par défaut
+  - **séances multi-armes (ADR-0086)**
+    - liste canonique, arme principale = 1re arme de compétition
+    - \`weapon\` seule équivaut à une liste d’un élément ; \`weapons\` l’emporte
+    - sans arme donnée : l’arme par défaut du club
+    - séance antérieure à la migration 63 : liste reprise de \`weapon\`
+    - séance sans arme : le combat accepte toute arme (docs/adr/0086)
+    - le combat porte une arme de la séance, par défaut la principale
   - **catégories d’âge et séances récurrentes**
     - date de naissance : année déduite, date invalide ignorée
     - séance : catégories du cours (codes reconnus), effaçables
@@ -3727,7 +3776,7 @@ Unitaires : 956 fichiers, 8486 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/api/wsLocalRefusal.test.ts</code> — 10 tests</summary>
+<summary><code>src/main/engine/api/wsLocalRefusal.test.ts</code> — 18 tests</summary>
 
 - **wsRefusal : opérations %s\*** _(each)_
   - le contrat compte des opérations de ce groupe
@@ -3743,6 +3792,15 @@ Unitaires : 956 fichiers, 8486 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - aucune opération club:\*, station:\* ou remote:\* n’est exposée à l’agent, sauf exception d’ADR
 - **STATION\_PERMISSIONS (pas de journal, pas de réseau)**
   - couvre exactement les droits club:, station: et remote: du contrat
+- **Mode Club limité à des armes (ADR-0054 § 3)**
+  - lit les listes de ses armes : le droit est accordé
+  - refuse une écriture dans une autre arme
+  - refuse un élève sans arme (= toutes) et une opération sur tout le club
+  - classement : une arme visible exigée
+  - sans portée d’arme : toutes les armes
+  - filtre les lectures
+  - toutes ses armes retirées : plus aucune opération du Club, par identifiant comprise
+  - portées d’épreuve et d’arme : les armes ne limitent pas les épreuves
 
 </details>
 
@@ -3821,7 +3879,7 @@ Unitaires : 956 fichiers, 8486 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/club.test.ts</code> — 23 tests</summary>
+<summary><code>src/main/engine/commands/club.test.ts</code> — 26 tests</summary>
 
 - crée, relit, modifie et supprime un club
 - inscrit, modifie, archive et efface un membre
@@ -3833,9 +3891,12 @@ Unitaires : 956 fichiers, 8486 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - archivage d’une séance préparée : désarchivée, elle redevient préparée
 - archivage : rien au journal (ADR-0022, docs/adr/0057)
 - séries, jours d’ouverture et fermeture du club
+- séances multi-armes : séries et jours d’ouverture copient la liste, 5 armes au plus (ADR-0086)
+- fil d’un membre filtré par arme : séance multi-armes retenue si elle couvre l’arme (ADR-0086)
 - séance fermée : un combat y est refusé (club\_refused)
 - combat : création, score, fin, classement et fiche du membre
-- exercices : création, import sans doublon, suppression
+- exercices : propres au club — création, import sans doublon, suppression (ADR-0085)
+- séance multi-armes : arme principale, combat par arme, filtre (ADR-0086)
 - matériel : fiche, série, prêt, retour, suppression
 - catégories, marques, verrou et import
 - sans port : état inactif, autres opérations « unavailable »
@@ -4891,7 +4952,7 @@ Unitaires : 956 fichiers, 8486 tests. E2E : 29 fichiers, 70 tests (comptage stat
 
 - **rôles personnalisés (ADR-0054 § 2)**
   - créer, lister, modifier, supprimer ; stockés avec les comptes
-  - listRoles : les 7 rôles système et leurs permissions, en lecture (matrice de l’écran)
+  - listRoles : les 8 rôles système et leurs permissions, en lecture (matrice de l’écran)
   - une écriture de compte conserve les rôles du fichier
   - refus : permission du poste, inconnue, nom pris, rôle porté
   - listPermissions : catalogue, accordable ou non
@@ -7117,12 +7178,13 @@ Unitaires : 956 fichiers, 8486 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/stationAccounts.test.ts</code> — 34 tests</summary>
+<summary><code>src/main/stationAccounts.test.ts</code> — 35 tests</summary>
 
 - **comptes du multi-poste (docs/adr/0029)**
   - sans fichier : aucun compte, mode multi-poste inactif
   - mot de passe haché dans le fichier, jamais renvoyé ni en clair
   - identifiant unique sans casse ni espaces, valide ; mot de passe robuste ; tous les rôles système créables
+  - retrait d’une arme : réservé à un compte limité à des armes (ADR-0054 § 3)
   - connexion : identifiant sans casse, mot de passe exact
   - session : 8 h, puis refusée
   - épreuves désignées modifiées sans fermer la session ; mot de passe changé : fermée
@@ -8543,7 +8605,7 @@ Unitaires : 956 fichiers, 8486 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/ClientServerSettingsSection.test.tsx</code> — 8 tests</summary>
+<summary><code>src/renderer/components/ClientServerSettingsSection.test.tsx</code> — 9 tests</summary>
 
 - **mode serveur (docs/adr/0029)**
   - désactivé par défaut, port 8065 ; activé : adresse, empreinte en infobulle
@@ -8552,6 +8614,7 @@ Unitaires : 956 fichiers, 8486 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - démarrage impossible : motif affiché
 - **comptes des postes clients (docs/adr/0029)**
   - sans compte : poste seul ; compte créé pour toutes les épreuves
+  - portée d’arme du Mode Club : armes choisies, envoyées en portées weapon
   - refus du moteur traduit (ADR-0009), saisie gardée
   - compte créé avant le mode Client-Serveur : épreuves désignées gardées
   - mot de passe changé par updateStationAccount
@@ -9267,7 +9330,7 @@ Unitaires : 956 fichiers, 8486 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - création de compte : rôle système ou rôle personnalisé choisi
 - **éditeur de rôle, portée, matrice (ADR-0054 lot 5)**
   - permissions d’un rôle modifiées par updateRole
-  - les 7 rôles système sont proposés à la création
+  - les rôles système sont proposés à la création
   - arbitre : sa piste devient une portée arena ; autres rôles : épreuves désignées
   - matrice en lecture : rôles et permissions fournis par le moteur
   - rôle porté par un compte : refus du catalogue traduit
@@ -9868,12 +9931,15 @@ Unitaires : 956 fichiers, 8486 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ClubSessionsPanel.test.tsx</code> — 21 tests</summary>
+<summary><code>src/renderer/components/club/ClubSessionsPanel.test.tsx</code> — 24 tests</summary>
 
 - **ClubSessionsPanel**
   - sans séance ouverte : ouvre la séance du jour avec les pistes et l’arme du club
   - combat en cours sur la piste 1 : saisie du score et fin
   - piste 2 libre : appariement manuel parmi les présents
+  - saisie distante d’une séance multi-armes : règles de l’arme principale (ADR-0086)
+  - séance multi-armes : l’arme du combat se choisit parmi celles de la séance (ADR-0086)
+  - séance à une seule arme : pas de choix d’arme du combat
   - pointage (fenêtre, catégories du cours) et fermeture
   - saisie distante : démarre le serveur, envoie les combats en cours aux tablettes
   - paramètres de la saisie distante : réseau mémorisé, thème et mot de passe appliqués
@@ -9931,6 +9997,16 @@ Unitaires : 956 fichiers, 8486 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - importe un fichier FFE .fff
   - importe un tableau CSV du club (colonne Nom)
   - nombre de pistes enregistré, import des photos ZIP (contenu par le contrat)
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/club/ClubWeaponSelect.test.ts</code> — 3 tests</summary>
+
+- **sessionWeaponsLabel (docs/adr/0086)**
+  - liste entière jointe par « + »
+  - séance sans liste : repli sur l’arme seule
+  - séance sans arme : libellé vide
 
 </details>
 
@@ -15707,7 +15783,7 @@ Unitaires : 956 fichiers, 8486 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/stations/accountsV2.test.ts</code> — 31 tests</summary>
+<summary><code>src/shared/domain/stations/accountsV2.test.ts</code> — 34 tests</summary>
 
 - **parité avec les comptes de la version 1 (ADR-0054 § 6 : aucun droit gagné ni perdu)**
   - ${role}, ${label}
@@ -15743,11 +15819,14 @@ Unitaires : 956 fichiers, 8486 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - un rôle personnalisé ou l’attribution directe porte club:\*, à la portée station
   - club:\* n’est accordé qu’à la portée station, jamais sur une épreuve
   - l’attribution directe accorde club:write à la portée station
-  - seuls admin et dayDirector portent club:\* parmi les rôles système
+  - seuls admin, dayDirector et clubManager portent club:\* parmi les rôles système
 - **épreuves visibles (ADR-0029, amendée le 2026-12-15)**
   - portées d’épreuve : seulement celles-là ; station ou aucune portée : toutes
   - competitionDirector et checkIn à portées d’épreuve : seulement celles-là
   - une écriture accordée sur la portée station donne toutes les épreuves
+  - clubManager à portée d’épreuve : pas de club:write, lecture de toutes les épreuves (comme public)
+  - clubManager sans portée : toutes les armes ; portée d’arme : ses armes seulement
+  - élève, séance : visibles si l’arme est celle du compte ou si aucune arme n’est précisée
   - lecture seule (public) et arbitre d’une arène : toutes les épreuves
 
 </details>
@@ -15760,6 +15839,31 @@ Unitaires : 956 fichiers, 8486 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - identifiants seulement : un nom libre est assaini, jamais de donnée de tireur
   - ligne invalide ou décision inconnue : refusée à la lecture
   - conservation de 12 mois : plus ancien supprimé, heure injectée
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/stations/clubWeapons.test.ts</code> — 14 tests</summary>
+
+- **portée « weapon » (ADR-0054 § 3)**
+  - seules club:read et club:write l’acceptent
+  - la portée station couvre toute arme
+  - l’identifiant est un code d’arme du Club
+  - station + weapon : toutes les armes
+  - un retrait explicite l’emporte (arme, puis poste)
+- **clubWeaponRefusal**
+  - écritures dans ses armes seulement ; arme obligatoire à la création
+  - opérations sur tout le club, catalogues, prêts et retours refusés
+- **filterClubData**
+  - combats et matériels : arme du compte et sans arme
+  - opérations non filtrées et compte « all » : inchangées
+- **portées d’arme et épreuves (ADR-0029)**
+  - épreuve + arme : la portée d’arme ne limite pas la visibilité des épreuves
+  - créer un maître d’armes ou un exercice exige une arme visible
+- **retrait par permission et anti-escalade**
+  - retirer club:write sur une arme garde la lecture de cette arme
+  - un gestionnaire limité à une arme n’attribue pas club:read sur tout le poste
+  - un rôle personnalisé reçoit club:write sur une arme
 
 </details>
 

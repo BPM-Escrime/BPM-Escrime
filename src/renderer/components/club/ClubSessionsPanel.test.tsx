@@ -30,6 +30,7 @@ const session = {
   id: 's1',
   clubId: 'c1',
   date: '2026-11-16',
+  weapons: [],
   stripCount: 2,
   status: 'open',
   openedAt: '',
@@ -112,13 +113,18 @@ describe('ClubSessionsPanel', () => {
   it('sans séance ouverte : ouvre la séance du jour avec les pistes et l’arme du club', async () => {
     api.listSessions.mockResolvedValue([]);
     render(<ClubSessionsPanel clubId="c1" settings={{ ...settings, weapon: Weapon.SABRE }} />);
-    expect(await screen.findByLabelText('Arme')).toHaveValue('S');
-    fireEvent.change(screen.getByLabelText('Arme'), { target: { value: 'F' } });
+    // Armes de la séance : cartes activables, l'arme du club est cochée d'office
+    const chips = await screen.findByRole('group', { name: 'Armes de la séance' });
+    expect(within(chips).getByRole('button', { name: 'Sabre' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    fireEvent.click(within(chips).getByRole('button', { name: 'Fleuret' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Ouvrir la séance' }));
     await waitFor(() =>
       expect(api.createSession).toHaveBeenCalledWith(
         'c1',
-        expect.objectContaining({ stripCount: 2, label: '', weapon: 'F' })
+        expect.objectContaining({ stripCount: 2, label: '', weapons: ['F', 'S'] })
       )
     );
   });
@@ -152,6 +158,40 @@ describe('ClubSessionsPanel', () => {
       })
     );
     await waitFor(() => expect(api.startBout).toHaveBeenCalledWith('bt2'));
+  });
+
+  it('saisie distante d’une séance multi-armes : règles de l’arme principale (ADR-0086)', async () => {
+    api.listSessions.mockResolvedValue([{ ...session, weapon: 'S', weapons: ['A', 'S'] }]);
+    render(<ClubSessionsPanel clubId="c1" settings={settings} />);
+    const start = await screen.findByRole('button', { name: 'Activer la saisie distante' });
+    api.remoteStatus.mockResolvedValue({ active: true, url: 'https://10.0.0.2:8066', strips: 2 });
+    fireEvent.click(start);
+    await waitFor(() => expect(training.startSession).toHaveBeenCalledWith(2, 'S'));
+  });
+
+  it('séance multi-armes : l’arme du combat se choisit parmi celles de la séance (ADR-0086)', async () => {
+    api.listSessions.mockResolvedValue([{ ...session, weapon: 'F', weapons: ['F', 'E'] }]);
+    render(<ClubSessionsPanel clubId="c1" settings={settings} />);
+    const weapon = await screen.findByLabelText('Arme des combats');
+    expect(weapon).toHaveValue('F');
+    fireEvent.change(weapon, { target: { value: 'E' } });
+    fireEvent.change(await screen.findByLabelText('Tireur 1 — piste 2'), {
+      target: { value: 'a' },
+    });
+    fireEvent.change(screen.getByLabelText('Tireur 2 — piste 2'), { target: { value: 'b' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Lancer' }));
+    await waitFor(() =>
+      expect(api.createBout).toHaveBeenCalledWith(
+        expect.objectContaining({ strip: 2, weapon: 'E' })
+      )
+    );
+  });
+
+  it('séance à une seule arme : pas de choix d’arme du combat', async () => {
+    api.listSessions.mockResolvedValue([{ ...session, weapon: 'F', weapons: ['F'] }]);
+    render(<ClubSessionsPanel clubId="c1" settings={settings} />);
+    await screen.findByLabelText('Tireur 1 — piste 2');
+    expect(screen.queryByLabelText('Arme des combats')).toBeNull();
   });
 
   it('pointage (fenêtre, catégories du cours) et fermeture', async () => {

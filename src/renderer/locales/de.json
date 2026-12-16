@@ -3613,6 +3613,7 @@
     "current": "Training vom {{date}}",
     "scan": "Scannen",
     "strips": "Bahnen",
+    "bout_weapon": "Waffe der Gefechte",
     "need_two": "Erfassen Sie mindestens zwei Anwesende oder scannen Sie ihre Ausweise.",
     "results": "Ergebnisse ({{count}})",
     "col_strip": "Bahn",
@@ -3892,7 +3893,8 @@
   },
   "clubWeapon": {
     "label": "Waffe",
-    "choose": "Waffe wählen"
+    "choose": "Waffe wählen",
+    "session_weapons": "Waffen der Trainingseinheit"
   },
   "miniCalendar": {
     "label": "Kalender",
@@ -5249,6 +5251,7 @@
     "role_competitionDirector": "Technische Turnierleitung",
     "role_assistant": "Assistent",
     "role_checkIn": "Anmeldung",
+    "role_clubManager": "Vereinsverwalter",
     "role_referee": "Kampfrichter",
     "role_public": "Öffentlichkeit",
     "roles_title": "Benutzerdefinierte Rollen",
@@ -5280,7 +5283,14 @@
     "matrix_group": "Gruppe",
     "accounts_scope_type": "Art des Geltungsbereichs",
     "accounts_scope_type_competition": "Wettbewerbe",
-    "accounts_scope_type_arena": "Bahnen"
+    "accounts_scope_type_arena": "Bahnen",
+    "accounts_scope_type_weapon": "Waffen (Verein)",
+    "accounts_weapon_E": "Degen",
+    "accounts_weapon_F": "Florett",
+    "accounts_weapon_S": "Säbel",
+    "accounts_weapon_L": "Lasersäbel",
+    "accounts_weapon_C": "Andere",
+    "accounts_weapon_A": "Showfechten"
   },
   "a11y": {
     "pool_size_min": "Minimale Poulegröße",

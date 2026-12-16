@@ -1064,6 +1064,20 @@ d('numéros de série et entrée qui complète l’effectif (23.2, épée hommes
       }, 60_000);
 
       it('réintégré avant la fin du tour : plus classé dernier', async () => {
+        // Tirage des poules figé : le rang du réintégré en dépend (sans quoi 1 essai sur 10 échoue)
+        let state = 3;
+        const spy = vi.spyOn(Math, 'random').mockImplementation(() => {
+          state = (state * 1664525 + 1013904223) % 2 ** 32;
+          return state / 2 ** 32;
+        });
+        try {
+          await reinstatedBeforeEndOfRound();
+        } finally {
+          spy.mockRestore();
+        }
+      }, 60_000);
+
+      async function reinstatedBeforeEndOfRound() {
         const f = scaled();
         const nationale = f.phases[2] as PoolRoundPhase;
         nationale.qualification = { mode: 'fixed_count', count: 8, ties: 'initial_ranking' };
@@ -1083,7 +1097,7 @@ d('numéros de série et entrée qui complète l’effectif (23.2, épée hommes
         const order = resultsData(ctx, id).finalRanking.map(e => e.fencer.id);
         expect(db.getFencer(restant)!.status).not.toBe(FencerStatus.ABANDONED);
         expect(order.indexOf(restant)).toBeLessThan(19);
-      }, 60_000);
+      }
     });
 
     it('forfait d’un des premiers FFE : X augmente d’un aussi', async () => {

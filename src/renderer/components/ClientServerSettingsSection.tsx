@@ -40,6 +40,7 @@ const ROLE_KEYS: Record<StationRole, string> = {
   competitionDirector: 'clientServer.role_competitionDirector',
   assistant: 'clientServer.role_assistant',
   checkIn: 'clientServer.role_checkIn',
+  clubManager: 'clientServer.role_clubManager',
   referee: 'clientServer.role_referee',
   public: 'clientServer.role_public',
 };
@@ -156,6 +157,18 @@ export const StationServerSettings: React.FC = () => {
 /** Identifiant d'une portée (la portée `station` n'en a pas) */
 const idOf = (scope: Scope): string => ('id' in scope ? (scope.id ?? '') : '');
 
+type ScopeKind = 'competition' | 'arena' | 'weapon';
+
+/** Armes du Mode Club proposées en portée (code → clé de libellé) */
+const CLUB_WEAPON_CHOICES: readonly { id: string; label: string }[] = [
+  { id: 'E', label: 'clientServer.accounts_weapon_E' },
+  { id: 'F', label: 'clientServer.accounts_weapon_F' },
+  { id: 'S', label: 'clientServer.accounts_weapon_S' },
+  { id: 'L', label: 'clientServer.accounts_weapon_L' },
+  { id: 'C', label: 'clientServer.accounts_weapon_C' },
+  { id: 'A', label: 'clientServer.accounts_weapon_A' },
+];
+
 /** Rôle et portée d'un compte : mêmes choix à la création et à la modification */
 const RoleScopeFields: React.FC<{
   customRoles: { id: string; name: string }[];
@@ -163,8 +176,8 @@ const RoleScopeFields: React.FC<{
   competitions: { id: string; title: string }[];
   role: string;
   onRole: (v: string) => void;
-  scopeType: 'competition' | 'arena';
-  onScopeType: (v: 'competition' | 'arena') => void;
+  scopeType: ScopeKind;
+  onScopeType: (v: ScopeKind) => void;
   scopeText: string;
   onScopeText: (v: string) => void;
 }> = ({
@@ -182,6 +195,12 @@ const RoleScopeFields: React.FC<{
     .split(',')
     .map(v => v.trim())
     .filter(Boolean);
+  const pickable =
+    scopeType === 'weapon'
+      ? CLUB_WEAPON_CHOICES.map(w => ({ id: w.id, title: t(w.label) }))
+      : scopeType === 'competition'
+        ? competitions
+        : [];
   const flip = (id: string) =>
     onScopeText((chosen.includes(id) ? chosen.filter(c => c !== id) : [...chosen, id]).join(', '));
   return (
@@ -207,12 +226,13 @@ const RoleScopeFields: React.FC<{
         className="form-input"
         aria-label={t('clientServer.accounts_scope_type')}
         value={scopeType}
-        onChange={e => onScopeType(e.target.value as 'competition' | 'arena')}
+        onChange={e => onScopeType(e.target.value as ScopeKind)}
       >
         <option value="competition">{t('clientServer.accounts_scope_type_competition')}</option>
         <option value="arena">{t('clientServer.accounts_scope_type_arena')}</option>
+        <option value="weapon">{t('clientServer.accounts_scope_type_weapon')}</option>
       </select>
-      {scopeType === 'competition' && competitions.length > 0 ? (
+      {pickable.length > 0 ? (
         <details className="station-perm-group station-scope-picker">
           <summary aria-label={t('clientServer.accounts_scope')}>
             <span className="station-perm-group-name">
@@ -222,7 +242,7 @@ const RoleScopeFields: React.FC<{
             </span>
           </summary>
           <div className="station-perm-grid">
-            {competitions.map(c => (
+            {pickable.map(c => (
               <label key={c.id} className="station-perm">
                 <input
                   type="checkbox"
@@ -267,11 +287,11 @@ export const StationAccountsSettings: React.FC = () => {
   const [competitions, setCompetitions] = useState<{ id: string; title: string }[]>([]);
   const [roleChoice, setRoleChoice] = useState<string>('assistant');
   const [scopeText, setScopeText] = useState('');
-  const [scopeType, setScopeType] = useState<'competition' | 'arena'>('competition');
+  const [scopeType, setScopeType] = useState<ScopeKind>('competition');
   // Modification du rôle et de la portée d'un compte existant
   const [roleEditing, setRoleEditing] = useState<string | null>(null);
   const [editRole, setEditRole] = useState('assistant');
-  const [editScopeType, setEditScopeType] = useState<'competition' | 'arena'>('competition');
+  const [editScopeType, setEditScopeType] = useState<ScopeKind>('competition');
   const [editScopeText, setEditScopeText] = useState('');
 
   const reload = useCallback(async () => {
@@ -313,14 +333,14 @@ export const StationAccountsSettings: React.FC = () => {
         .filter(Boolean);
       // Portée choisie par l'utilisateur, indépendante du rôle (le moteur impose l'arène à un arbitre) ;
       // vide = tout le poste
-      const arena = scopeType === 'arena';
+      const typed = scopeType !== 'competition';
       await client.call('createStationAccount', {
         login,
         password,
         role: system ? (roleChoice as StationRole) : 'assistant',
-        competitionIds: arena ? [] : ids,
-        ...(arena && ids.length > 0
-          ? { scopes: ids.map(id => ({ type: 'arena' as const, id })) }
+        competitionIds: typed ? [] : ids,
+        ...(typed && ids.length > 0
+          ? { scopes: ids.map(id => ({ type: scopeType as 'arena' | 'weapon', id })) }
           : {}),
         ...(system ? {} : { roleIds: [roleChoice] }),
       });
@@ -336,16 +356,18 @@ export const StationAccountsSettings: React.FC = () => {
 
   const startRoleEdit = (a: StationAccountView) => {
     const arenas = (a.scopes ?? []).filter(sc => sc.type === 'arena');
+    const weapons = (a.scopes ?? []).filter(sc => sc.type === 'weapon');
+    const typedScopes = arenas.length > 0 ? arenas : weapons;
     const ids =
-      arenas.length > 0
-        ? arenas.map(sc => idOf(sc))
+      typedScopes.length > 0
+        ? typedScopes.map(sc => idOf(sc))
         : (a.scopes ?? [])
             .filter(sc => sc.type === 'competition')
             .map(sc => idOf(sc))
             .concat(a.scopes === undefined ? a.competitionIds : []);
     setRoleEditing(roleEditing === a.id ? null : a.id);
     setEditRole((a.roleIds ?? [a.role])[0] ?? a.role);
-    setEditScopeType(arenas.length > 0 ? 'arena' : 'competition');
+    setEditScopeType(arenas.length > 0 ? 'arena' : weapons.length > 0 ? 'weapon' : 'competition');
     setEditScopeText(ids.filter(Boolean).join(', '));
   };
 
@@ -355,8 +377,10 @@ export const StationAccountsSettings: React.FC = () => {
         .split(',')
         .map(v => v.trim())
         .filter(Boolean);
-      // Les autres portées (phase, piste…) sont gardées ; arène et épreuve viennent du choix
-      const kept = (a.scopes ?? []).filter(sc => sc.type !== 'arena' && sc.type !== 'competition');
+      // Les autres portées (phase, piste…) sont gardées ; arène, épreuve et arme viennent du choix
+      const kept = (a.scopes ?? []).filter(
+        sc => sc.type !== 'arena' && sc.type !== 'competition' && sc.type !== 'weapon'
+      );
       const chosen = ids.map(id => ({ type: editScopeType, id }));
       await client.call('updateStationAccount', {
         accountId: a.id,
