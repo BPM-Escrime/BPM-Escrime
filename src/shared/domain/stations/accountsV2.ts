@@ -119,6 +119,7 @@ const ROLE_ORDER: readonly StationRole[] = [
   'competitionDirector',
   'assistant',
   'checkIn',
+  'clubManager',
   'referee',
   'public',
 ];
@@ -215,7 +216,7 @@ export type CompetitionVisibility = 'all' | ReadonlySet<string>;
 /**
  * Visibilité du compte (ADR-0029, amendée le 2026-12-15) : les épreuves de ses portées ; toutes
  * si l'une de ses permissions d'écriture porte sur la portée `station`, si l'une de ses portées
- * n'est ni `station` ni `competition` (arène), ou s'il n'a aucune portée d'épreuve (lecture seule).
+ * n'est ni `station` ni `competition` (arène), ou si aucune de ses permissions ne s'accorde à une épreuve (lecture seule, gestionnaire de club).
  */
 export function visibleCompetitions(account: StationAccountV2): CompetitionVisibility {
   const ids = new Set<string>();
