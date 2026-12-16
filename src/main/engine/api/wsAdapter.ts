@@ -56,7 +56,7 @@ export const STATION_NETWORK_REFUSED: ReadonlySet<string> = new Set<string>([
 ]);
 
 /** Fichiers de données du Mode Club : fonctions du poste (ADR-0021), jamais au compte du réseau */
-const CLUB_FILE_OPERATIONS: ReadonlySet<string> = new Set([
+export const CLUB_FILE_OPERATIONS: ReadonlySet<string> = new Set([
   'importClubPhotos',
   'getClubBackupFile',
   'importClubBackup',
