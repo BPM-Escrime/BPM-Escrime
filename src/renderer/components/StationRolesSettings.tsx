@@ -58,6 +58,7 @@ const ROLE_LABELS = {
   competitionDirector: 'clientServer.role_competitionDirector',
   assistant: 'clientServer.role_assistant',
   checkIn: 'clientServer.role_checkIn',
+  clubManager: 'clientServer.role_clubManager',
   referee: 'clientServer.role_referee',
   public: 'clientServer.role_public',
 } as const;

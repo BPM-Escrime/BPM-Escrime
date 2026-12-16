@@ -119,6 +119,7 @@ const ROLE_ORDER: readonly StationRole[] = [
   'competitionDirector',
   'assistant',
   'checkIn',
+  'clubManager',
   'referee',
   'public',
 ];

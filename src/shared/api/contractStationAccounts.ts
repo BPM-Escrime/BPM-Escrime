@@ -46,6 +46,7 @@ const SystemRoleName = z.enum([
   'competitionDirector',
   'assistant',
   'checkIn',
+  'clubManager',
   'referee',
   'public',
 ]);

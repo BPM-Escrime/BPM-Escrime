@@ -5212,6 +5212,7 @@
     "role_competitionDirector": "Технический руководитель соревнования",
     "role_assistant": "Помощник",
     "role_checkIn": "Регистрация",
+    "role_clubManager": "Менеджер клуба",
     "role_referee": "Судья",
     "role_public": "Публика",
     "roles_title": "Пользовательские роли",

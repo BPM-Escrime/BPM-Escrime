@@ -5212,6 +5212,7 @@
     "role_competitionDirector": "賽事技術總監",
     "role_assistant": "助理",
     "role_checkIn": "報到",
+    "role_clubManager": "會所管理員",
     "role_referee": "裁判",
     "role_public": "公眾",
     "roles_title": "自訂角色",

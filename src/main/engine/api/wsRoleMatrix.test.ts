@@ -19,6 +19,7 @@ const ROLES: StationRole[] = [
   'competitionDirector',
   'assistant',
   'checkIn',
+  'clubManager',
   'referee',
   'public',
 ];
@@ -36,25 +37,50 @@ const outcome = (name: string, input: unknown, role: StationRole): Outcome => {
   return err.code === 'lease_required' ? 'lease_required' : 'denied';
 };
 
-/** Attendu par rôle, dans l'ordre ROLES : admin, dayDirector, competitionDirector, assistant, checkIn, referee, public */
+/** Attendu par rôle, dans l'ordre ROLES : admin, dayDirector, competitionDirector, assistant, checkIn, clubManager, referee, public */
 const CASES: [string, unknown, Outcome[]][] = [
-  ['listFencers', { competitionId: 'c1' }, ['ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok']],
-  ['checkIn', { competitionId: 'c1' }, ['ok', 'ok', 'ok', 'ok', 'ok', 'denied', 'denied']],
-  ['recordScore', { competitionId: 'c1' }, ['ok', 'ok', 'ok', 'ok', 'denied', 'denied', 'denied']],
+  ['listFencers', { competitionId: 'c1' }, ['ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok']],
+  [
+    'checkIn',
+    { competitionId: 'c1' },
+    ['ok', 'ok', 'ok', 'ok', 'ok', 'denied', 'denied', 'denied'],
+  ],
+  [
+    'recordScore',
+    { competitionId: 'c1' },
+    ['ok', 'ok', 'ok', 'ok', 'denied', 'denied', 'denied', 'denied'],
+  ],
   [
     'generatePools',
     { competitionId: 'c1' },
-    ['lease_required', 'lease_required', 'lease_required', 'denied', 'denied', 'denied', 'denied'],
+    [
+      'lease_required',
+      'lease_required',
+      'lease_required',
+      'denied',
+      'denied',
+      'denied',
+      'denied',
+      'denied',
+    ],
   ],
   // Inscription des tireurs : une saisie, sans bail (ADR-0029 amendée le 2026-12-15)
   [
     'registerFencers',
     { competitionId: 'c1' },
-    ['ok', 'ok', 'ok', 'denied', 'denied', 'denied', 'denied'],
+    ['ok', 'ok', 'ok', 'denied', 'denied', 'denied', 'denied', 'denied'],
   ],
   // Mode Club : permissions de la journée (ADR-0054 § 1)
-  ['getClub', { clubId: 'club1' }, ['ok', 'ok', 'denied', 'denied', 'denied', 'denied', 'denied']],
-  ['createCompetition', {}, ['ok', 'ok', 'denied', 'denied', 'denied', 'denied', 'denied']],
+  [
+    'getClub',
+    { clubId: 'club1' },
+    ['ok', 'ok', 'denied', 'denied', 'denied', 'ok', 'denied', 'denied'],
+  ],
+  [
+    'createCompetition',
+    {},
+    ['ok', 'ok', 'denied', 'denied', 'denied', 'denied', 'denied', 'denied'],
+  ],
 ];
 
 describe('matrice des rôles système sur le socket d’un compte (ADR-0054 § 2)', () => {

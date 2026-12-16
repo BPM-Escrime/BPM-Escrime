@@ -388,14 +388,21 @@ describe('Mode Club accordable (ADR-0054 § 1, amendée le 2026-12-15)', () => {
     expect(e.grants).toContainEqual({ permission: 'club:write', scope: { type: 'station' } });
   });
 
-  it('seuls admin et dayDirector portent club:* parmi les rôles système', () => {
-    const holders = (['admin', 'dayDirector', 'competitionDirector', 'assistant'] as const).filter(
-      role =>
-        effectiveAccountV2(account({ roleIds: [role] })).grants.some(
-          g => g.permission === 'club:write'
-        )
+  it('seuls admin, dayDirector et clubManager portent club:* parmi les rôles système', () => {
+    const holders = (
+      ['admin', 'dayDirector', 'competitionDirector', 'assistant', 'clubManager'] as const
+    ).filter(role =>
+      effectiveAccountV2(account({ roleIds: [role] })).grants.some(
+        g => g.permission === 'club:write'
+      )
     );
-    expect(holders).toEqual(['admin', 'dayDirector']);
+    expect(holders).toEqual(['admin', 'dayDirector', 'clubManager']);
+    // Gestionnaire de club : lecture des épreuves, aucune écriture d'épreuve
+    const perms = effectiveAccountV2(account({ roleIds: ['clubManager'] })).grants.map(
+      g => g.permission
+    );
+    expect(perms).toEqual(expect.arrayContaining(['competition:read', 'club:read', 'club:write']));
+    expect(perms.some(p => p.startsWith('score:') || p.startsWith('pools:'))).toBe(false);
   });
 });
 
