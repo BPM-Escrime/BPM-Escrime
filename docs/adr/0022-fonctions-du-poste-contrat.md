@@ -1,6 +1,6 @@
 # ADR-0022 — Les fonctions du poste entrent dans le contrat, sans journal et hors réseau (sauf la gestion des comptes, le Mode Club et le mode serveur)
 
-_(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace le titre « Les fonctions du poste entrent dans le contrat, sans journal et hors réseau (sauf la gestion des comptes) ».)_ _(Amendé le 2026-12-15 par l'[ADR-0054](0054-amendement-0029-rbac-granulaire.md), validé par le mainteneur le même jour, avant le code (choix « Club accordable, granulaire ») : remplace « (sauf la gestion des comptes et le mode serveur) » par « (sauf la gestion des comptes, le Mode Club et le mode serveur) ».)_
+_(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace le titre « Les fonctions du poste entrent dans le contrat, sans journal et hors réseau (sauf la gestion des comptes) ».)_ _(Amendé le 2026-12-15 par l'[ADR-0054](0054-amendement-0029-rbac-granulaire.md), validé par le mainteneur le même jour, avant le code (choix « Club accordable, granulaire ») : remplace « (sauf la gestion des comptes et le mode serveur) » par « (sauf la gestion des comptes, le Mode Club et le mode serveur) ».)_ _(Amendé le 2026-12-16 par l'[ADR-0077](0077-mise-a-jour-au-demarrage-windows.md) : Conséquences, « La mise à jour automatique […] restent propres à Electron » ne vaut plus pour le réglage de mise à jour au démarrage.)_
 
 _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : remplace le titre « Les fonctions du poste entrent dans le contrat, sans journal et jamais sur le réseau ».)_
 
@@ -110,7 +110,10 @@ Une PR par groupe, chacune avec la baisse des cliquets `electronApiCalls` et `ip
 - Les validations de `ipc/validation.ts` passent dans les schémas zod.
 - `docs/API_CONTRACT.md` liste les opérations du poste dans une section à part.
 - Coût : plusieurs PR moyennes. La mise à jour automatique et la boîte d'impression intégrée
-  restent propres à Electron (ADR-0021).
+  restent propres à Electron (ADR-0021). _(Amendé le 2026-12-16 par l'[ADR-0077](0077-mise-a-jour-au-demarrage-windows.md),
+  validé par le mainteneur le même jour : seul le réglage « mise à jour automatique au démarrage »
+  entre dans le contrat (`getUpdateAutoOnStart`, `setUpdateAutoOnStart`) ; téléchargement,
+  installation et autres préférences restent propres à Electron.)_
 
 ## Alternatives écartées
 

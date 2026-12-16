@@ -2,7 +2,7 @@
 
 - **Statut** : Acceptée (validée par le mainteneur le 2026-12-16 ; questions ouvertes tranchées le même jour)
 - **Date** : 2026-12-14
-- **Tickets** : demande de l'utilisateur (mise à jour Windows trop bruyante) ; complète [ADR-0022](0022-fonctions-du-poste-contrat.md) et [ADR-0030](0030-services-de-bureau.md)
+- **Tickets** : demande de l'utilisateur (mise à jour Windows trop bruyante) ; complète [ADR-0022](0022-fonctions-du-poste-contrat.md) et [ADR-0030](0030-services-de-bureau.md) ; amende ADR-0030 (§ Mise à jour, trois phrases) et ADR-0022 (Conséquences, mise à jour propre à Electron), en place, le 2026-12-16
 
 ## Contexte
 
@@ -37,6 +37,10 @@
 
 - Droit de la commande d'écriture : `station:admin`.
 - Réglage désactivé : une mise à jour déjà téléchargée s'installe quand même silencieusement au démarrage sous Windows (comportement de #2773 inchangé).
+
+## Amendements des ADR acceptées (2026-12-16)
+
+ADR-0030 posait les préférences de mise à jour « hors du contrat, dans `desktop.updater` » et ADR-0022 laissait la mise à jour automatique « propre à Electron ». Ce réglage, venu après, ne peut pas rester là : un nouveau canal `updater:*` est refusé par `ipcChannelAllowlist`. Les deux ADR sont amendées en place (phrase d'origine citée, nouvelle portée) : seul ce réglage entre dans le contrat ; vérification automatique, canal, dossier de téléchargement, téléchargement et installation restent dans `desktop.updater`.
 
 ## Alternatives écartées
 

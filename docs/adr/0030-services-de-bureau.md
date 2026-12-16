@@ -1,6 +1,6 @@
 # ADR-0030 — Les fonctions de l'application de bureau passent par `PlatformServices.desktop`
 
-- **Statut** : Acceptée (2026-11-24, lots 3a–3c et 4 de #1981 livrés : #2257, #2258, #2259, #2261 ; amendement #2262) ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (opérations de dossier : jamais servies sur le réseau, même en `--server` ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui le livre) ; amendée le 2026-12-13 (`MenuEvents.addReferee` retiré, § « Amendement (2026-12-13) » ; validé par le mainteneur le 2026-12-13) ; amendée le 2026-12-13 (imports indirects de `src/shared/platform`, #2755 ; validé par le mainteneur le 2026-12-13. Le code du format `book` de `export_results`, écrit avant, est mis en conformité par cet amendement et n'est poussé qu'après sa validation)
+- **Statut** : Acceptée (2026-11-24, lots 3a–3c et 4 de #1981 livrés : #2257, #2258, #2259, #2261 ; amendement #2262) ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (opérations de dossier : jamais servies sur le réseau, même en `--server` ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui le livre) ; amendée le 2026-12-13 (`MenuEvents.addReferee` retiré, § « Amendement (2026-12-13) » ; validé par le mainteneur le 2026-12-13) ; amendée le 2026-12-13 (imports indirects de `src/shared/platform`, #2755 ; validé par le mainteneur le 2026-12-13. Le code du format `book` de `export_results`, écrit avant, est mis en conformité par cet amendement et n'est poussé qu'après sa validation) ; amendée le 2026-12-16 (§ Mise à jour : la mise à jour automatique au démarrage passe par le contrat, [ADR-0077](0077-mise-a-jour-au-demarrage-windows.md) ; validé par le mainteneur le 2026-12-16)
 - **Date** : 2026-11-24 ; questions tranchées par le mainteneur le 2026-11-24 (PR #2251)
 - **Tickets** : #1981 (lot 4, suite), épique #1978 ; complète [ADR-0021](0021-services-plateforme.md)
 
@@ -139,7 +139,11 @@ interface DesktopServices {
   seulement (#1894) ; jamais `removeAllListeners`. Un `useEffect` la rend telle quelle.
 - **Mise à jour** : ses préférences (vérification automatique, canal, dossier de téléchargement)
   restent **hors du contrat**, dans `desktop.updater`. Elles ne concernent que l'application
-  installée sur ce poste : ni réseau, ni vue DT, ni outil MCP.
+  installée sur ce poste : ni réseau, ni vue DT, ni outil MCP. _(Amendé le 2026-12-16 par
+  l'[ADR-0077](0077-mise-a-jour-au-demarrage-windows.md) : « restent **hors du contrat** » vaut
+  pour ces trois préférences seulement ; la mise à jour automatique au démarrage, ajoutée après,
+  passe par le contrat (`getUpdateAutoOnStart`, `setUpdateAutoOnStart`), car un nouveau canal
+  `updater:*` est refusé par le garde-fou `ipcChannelAllowlist`.)_
 - **Démarrage** : `whenReady()` remplace `onDbReady` et son délai de secours d'une seconde. Le
   préload retient que `db:ready` est passé, pour qu'un appel tardif soit résolu tout de suite.
   Aucun nouveau canal.
@@ -172,7 +176,10 @@ interface DesktopServices {
 - Côté main, un seul canal générique `dialog:pickDirectory` remplace `backup:chooseDir`,
   `backup:pickCompetitionDir` et `settings:addAgentFolder` : trois canaux en moins, un en plus.
 - Exception : `updater.chooseDownloadDir` garde choix et écriture dans le main. La mise à jour
-  reste entièrement hors du contrat ; aucun autre chemin n'écrit ce réglage.
+  reste entièrement hors du contrat ; aucun autre chemin n'écrit ce réglage. _(Amendé le
+  2026-12-16 par l'[ADR-0077](0077-mise-a-jour-au-demarrage-windows.md) : « La mise à jour reste
+  entièrement hors du contrat » devient « La mise à jour reste hors du contrat, sauf le réglage de
+  mise à jour automatique au démarrage ». Le dossier de téléchargement reste écrit dans le main.)_
 
 ### Dossier de sauvegarde d'une épreuve : un réglage du poste
 
@@ -324,7 +331,10 @@ mainteneur (ADR-0001).
 Le mainteneur a tranché les quatre questions de la PR #2251 :
 
 1. **Préférences de mise à jour** (vérification automatique, canal, dossier de téléchargement) :
-   **hors du contrat**, dans `desktop.updater`. Poste local seulement, ni réseau ni MCP.
+   **hors du contrat**, dans `desktop.updater`. Poste local seulement, ni réseau ni MCP. _(Amendé
+   le 2026-12-16 par l'[ADR-0077](0077-mise-a-jour-au-demarrage-windows.md) : la mise à jour
+   automatique au démarrage, réglage ajouté depuis, passe par le contrat, droit `station:admin`,
+   toujours ni réseau ni MCP.)_
 2. **Dossier de sauvegarde d'une épreuve** : **réglage du poste, par épreuve**, écrit par
    `setCompetitionBackupDir`, et non plus un champ de l'épreuve écrit par
    `updateCompetitionSettings` (§ « Dossier de sauvegarde d'une épreuve : un réglage du poste »).
