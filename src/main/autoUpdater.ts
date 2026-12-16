@@ -41,6 +41,7 @@ import {
   isUsableDownloadDir,
   readUpdaterSettings,
   writeUpdaterSettings,
+  isAutoUpdateOnStartSupported,
   type UpdateChannel,
 } from './updaterSettings';
 import { logger, LogCategory, toError } from '../shared/services/logger';
@@ -111,6 +112,8 @@ export class AutoUpdater {
   private lastCheck: Date | null = null;
   private updateInfo: UpdateInfo | null = null;
   private downloading = false;
+  /** Installeur lancé : plus de téléchargement ni d'installation automatique (ADR-0077) */
+  private installing = false;
   private autoCheck = true;
   private startupTimer: NodeJS.Timeout | null = null;
   private intervalTimer: NodeJS.Timeout | null = null;
@@ -148,7 +151,7 @@ export class AutoUpdater {
     // Le lanceur de l'ancien exe peut mettre quelques secondes à se fermer
     setTimeout(() => this.cleanupPreviousPortable(), 15000);
     this.autoCheck = readUpdaterSettings(app.getPath('userData')).autoCheck;
-    if (this.autoCheck) this.setupAutoCheck();
+    if (this.autoCheck) this.setupAutoCheck(true);
     else logger.info(LogCategory.SYSTEM, '[AutoUpdater] Vérification automatique désactivée');
   }
 
@@ -178,17 +181,21 @@ export class AutoUpdater {
     writeUpdaterSettings(userData, rest);
   }
 
-  private setupAutoCheck(): void {
+  /**
+   * @param atStartup démarrage de l'application : seul contrôle qui peut installer sans
+   *   fenêtre (ADR-0077). Réactiver « Vérifier automatiquement » en cours de session ne le peut pas.
+   */
+  private setupAutoCheck(atStartup = false): void {
     this.clearAutoCheck();
     // Vérifier les mises à jour au démarrage
     this.startupTimer = setTimeout(() => {
-      this.checkAndNotify();
+      void this.checkAndNotify(atStartup);
     }, 5000); // 5 secondes après démarrage
 
     // Vérifier périodiquement
     this.intervalTimer = setInterval(
       () => {
-        this.checkAndNotify();
+        void this.checkAndNotify();
       },
       this.config.checkInterval * 60 * 60 * 1000
     );
@@ -262,10 +269,33 @@ export class AutoUpdater {
     return this.config.betaChannel ? 'dev' : 'stable';
   }
 
-  private async checkAndNotify(): Promise<void> {
+  /**
+   * Mise à jour automatique au démarrage (ADR-0077) : Windows seul, réglage lu à chaque
+   * contrôle (<userData>/updater-settings.json). Jamais pour un retour de canal (downgrade),
+   * ni quand un installeur est déjà lancé.
+   */
+  private shouldAutoInstallAtStart(updateInfo: UpdateInfo): boolean {
+    return (
+      isAutoUpdateOnStartSupported(process.platform) &&
+      !updateInfo.isDowngrade &&
+      !this.installing &&
+      readUpdaterSettings(app.getPath('userData')).autoUpdateOnStart === true
+    );
+  }
+
+  private async checkAndNotify(atStartup = false): Promise<void> {
     try {
       const updateInfo = await this.checkForUpdates();
       if (updateInfo?.hasUpdate) {
+        if (atStartup && this.shouldAutoInstallAtStart(updateInfo)) {
+          logger.info(
+            LogCategory.SYSTEM,
+            `[AutoUpdater] Mise à jour automatique au démarrage : ${pendingVersionLabel(updateInfo)}`
+          );
+          // Sans fenêtre : ni bannière, ni boîte d'erreur (l'échec reste dans le journal)
+          await this.autoDownloadUpdate(updateInfo, false, true);
+          return;
+        }
         this.showUpdateNotification(updateInfo);
       }
     } catch (error) {
@@ -404,8 +434,14 @@ export class AutoUpdater {
   /**
    * Télécharge l'asset adapté, vérifie le SHA-256, puis propose l'installation.
    * Retourne false si aucun asset exploitable (l'appelant peut alors ouvrir la page des versions).
+   * `interactive` : demande de l'utilisateur (boîte d'erreur si échec). `installNow` : lance
+   * l'installation sans attendre le prochain démarrage (par défaut avec `interactive`).
    */
-  private async autoDownloadUpdate(updateInfo: UpdateInfo, interactive = false): Promise<boolean> {
+  private async autoDownloadUpdate(
+    updateInfo: UpdateInfo,
+    interactive = false,
+    installNow = interactive
+  ): Promise<boolean> {
     if (this.downloading) return true;
     this.downloading = true;
     try {
@@ -425,7 +461,7 @@ export class AutoUpdater {
       // En fond, pas de nouvelle question (déjà posée au téléchargement / au démarrage).
       const pending = readPendingUpdate(app.getPath('userData'), this.customDownloadDir());
       if (pending && pending.version === pendingVersionLabel(updateInfo)) {
-        if (interactive) {
+        if (installNow) {
           if (process.platform === 'win32') {
             void this.launchVerifiedInstaller(pending.path, pending.sha256, pending.assetName);
             return true;
@@ -514,7 +550,7 @@ export class AutoUpdater {
       // direct (installeur NSIS silencieux pour une mise à jour, build/installer.nsh) ;
       // sinon la mise à jour attend le prochain démarrage, sans fenêtre.
       if (process.platform === 'win32') {
-        if (interactive) {
+        if (installNow) {
           void this.launchVerifiedInstaller(downloadPath, expectedSha256, asset.name);
         } else {
           logger.info(
@@ -522,7 +558,7 @@ export class AutoUpdater {
             '[AutoUpdater] Windows - installation silencieuse au prochain démarrage'
           );
         }
-      } else if (interactive || !this.config.silent) {
+      } else if (installNow || !this.config.silent) {
         // Proposer d'installer immédiatement (sauf en mode silencieux non interactif)
         this.promptForImmediateInstall(updateInfo, downloadPath, expectedSha256, asset.name);
       } else {
@@ -647,11 +683,13 @@ export class AutoUpdater {
     sha256: unknown,
     assetName?: string
   ): Promise<void> {
+    this.installing = true;
     const valid =
       typeof sha256 === 'string' &&
       (await verifyFileSha256(installerPath, sha256).catch(() => false));
 
     if (!valid) {
+      this.installing = false;
       logger.error(
         LogCategory.SYSTEM,
         `[AutoUpdater] Installeur rejeté (intégrité non vérifiée): ${installerPath}`

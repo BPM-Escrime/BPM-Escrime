@@ -96,6 +96,11 @@ export function createStationApi(client: BpmClient) {
       update: (settings: ProxySettingsDTO) => c('updateProxySettings', settings),
       test: () => c('testProxy', {}),
     },
+    /** Mise à jour automatique au démarrage, Windows seul (docs/adr/0077) ; hors Windows : station_refused */
+    updater: {
+      getAutoOnStart: () => q('getUpdateAutoOnStart', {}),
+      setAutoOnStart: (enabled: boolean) => c('setUpdateAutoOnStart', { enabled }),
+    },
     /** Bibliothèque de thèmes d'écrans */
     themes: {
       list: () => q('listScreenThemes', {}),

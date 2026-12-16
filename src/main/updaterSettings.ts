@@ -19,6 +19,16 @@ export interface UpdaterSettings {
   cleanupExe?: string;
   /** Répertoire de téléchargement choisi ; absent = <userData>/pending-update (défaut) */
   downloadDir?: string;
+  /**
+   * Mise à jour automatique au démarrage (Windows, ADR-0077) : une mise à jour trouvée au
+   * contrôle de démarrage se télécharge et s'installe sans fenêtre. Absent = désactivé.
+   */
+  autoUpdateOnStart?: boolean;
+}
+
+/** L'installation silencieuse au démarrage n'existe que sous Windows (ADR-0077, § 4). */
+export function isAutoUpdateOnStartSupported(platform: string): boolean {
+  return platform === 'win32';
 }
 
 const isChannel = (v: unknown): v is UpdateChannel => v === 'stable' || v === 'dev';
@@ -59,6 +69,7 @@ export function readUpdaterSettings(userDataDir: string): UpdaterSettings {
       ...(typeof raw?.downloadDir === 'string' && raw.downloadDir
         ? { downloadDir: raw.downloadDir }
         : {}),
+      ...(raw?.autoUpdateOnStart === true ? { autoUpdateOnStart: true } : {}),
     };
   } catch {
     return { ...DEFAULTS };
@@ -77,6 +88,7 @@ export function writeUpdaterSettings(userDataDir: string, settings: UpdaterSetti
         ...(typeof settings.downloadDir === 'string' && settings.downloadDir
           ? { downloadDir: settings.downloadDir }
           : {}),
+        ...(settings.autoUpdateOnStart === true ? { autoUpdateOnStart: true } : {}),
       },
       null,
       2
