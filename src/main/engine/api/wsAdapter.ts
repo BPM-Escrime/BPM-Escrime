@@ -164,7 +164,7 @@ export function wsRefusal(
 
 /**
  * Socket d'un compte du multi-poste (docs/adr/0029). Refus avant toute validation de l'entrée :
- * fonction du poste (jamais sur le réseau), puis droits du rôle et portée du compte
+ * fonction du poste (jamais sur le réseau, hors `club:*` et `--server`), puis droits du rôle et portée du compte
  * (decideAccess). Aucun bail ne se prend encore : l'orchestration est refusée (lease_required).
  */
 export function wsAccountRefusal(
@@ -199,8 +199,8 @@ export function wsAccountRefusal(
     shape && 'competitionId' in shape && input && typeof input === 'object'
       ? (input as { competitionId?: unknown }).competitionId
       : undefined;
-  // Lecture sans épreuve (liste, avis de toutes les épreuves, #2720) : portée station, toutes
-  // les épreuves se lisent (ADR-0029) ; une commande désigne toujours son épreuve
+  // Lecture sans épreuve (liste, avis de toutes les épreuves, #2720) : portée station ou sans portée
+  // d'épreuve : toutes les épreuves se lisent ; sinon filtré par `onlyVisible` (ADR-0029) ; une commande désigne toujours son épreuve
   const readAll = raw === undefined && def.kind !== 'command' && isWsReadOperation(def);
   if (shape && 'competitionId' in shape && typeof raw !== 'string' && !readAll) {
     return new ApiError('permission_denied', 'Épreuve non désignée');
