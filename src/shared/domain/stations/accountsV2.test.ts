@@ -452,6 +452,16 @@ describe('épreuves visibles (ADR-0029, amendée le 2026-12-15)', () => {
     expect(vis).toBe('all');
   });
 
+  it('clubManager à portée d’épreuve : ni club:*, ni limitation de lecture (comme public)', () => {
+    const a = account({
+      roleIds: ['clubManager'],
+      scopes: [{ type: 'competition', id: 'c1' }],
+    });
+    const e = effectiveAccountV2(a);
+    expect(e.grants.some(g => g.permission.startsWith('club:'))).toBe(false);
+    expect(visibleCompetitions(a)).toBe('all');
+  });
+
   it('lecture seule (public) et arbitre d’une arène : toutes les épreuves', () => {
     expect(visibleCompetitions(account({ roleIds: ['public'] }))).toBe('all');
     expect(

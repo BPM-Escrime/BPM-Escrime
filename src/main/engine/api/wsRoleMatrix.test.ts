@@ -3,7 +3,7 @@
  * d'un compte décide comme avant la bascule vers les permissions (ROLE_RIGHTS, ADR-0029).
  * Trois exceptions à l'ancienne matrice, écrites dans l'ADR-0054 § 2 : `score:correct_finished` (§ 1),
  * l'inscription des tireurs, sans bail (ADR-0029 amendée le 2026-12-15) et le Mode Club (`club:*`,
- * porté par `admin` et `dayDirector`). Résultats attendus : ok, lease_required (bail exigé, lease null), denied (refus).
+ * porté par `admin`, `dayDirector` et `clubManager`, ce dernier sans « avant »). Résultats attendus : ok, lease_required (bail exigé, lease null), denied (refus).
  */
 import { describe, expect, it } from 'vitest';
 import { wsAccountRefusal } from './wsAdapter';
