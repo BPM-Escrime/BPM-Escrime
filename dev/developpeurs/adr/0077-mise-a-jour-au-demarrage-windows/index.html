@@ -3018,10 +3018,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#questions-ouvertes-à-trancher-par-le-mainteneur" class="md-nav__link">
+  <a href="#questions-tranchées-par-le-mainteneur-2026-12-16" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Questions ouvertes (à trancher par le mainteneur)
+        Questions tranchées par le mainteneur (2026-12-16)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#amendements-des-adr-acceptées-2026-12-16" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Amendements des ADR acceptées (2026-12-16)
       </span>
     </span>
   </a>
@@ -3061,9 +3072,9 @@
 
 <h1 id="adr-0077--mise-à-jour-automatique-au-démarrage-windows--réglage-du-poste-par-le-contrat">ADR-0077 — Mise à jour automatique au démarrage (Windows) : réglage du poste par le contrat<a class="headerlink" href="#adr-0077--mise-à-jour-automatique-au-démarrage-windows--réglage-du-poste-par-le-contrat" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Proposée (en attente de validation du mainteneur)</li>
+<li><strong>Statut</strong> : Acceptée (validée par le mainteneur le 2026-12-16 ; questions ouvertes tranchées le même jour)</li>
 <li><strong>Date</strong> : 2026-12-14</li>
-<li><strong>Tickets</strong> : demande de l'utilisateur (mise à jour Windows trop bruyante) ; complète <a href="../0022-fonctions-du-poste-contrat/">ADR-0022</a> et <a href="../0030-services-de-bureau/">ADR-0030</a></li>
+<li><strong>Tickets</strong> : demande de l'utilisateur (mise à jour Windows trop bruyante) ; complète <a href="../0022-fonctions-du-poste-contrat/">ADR-0022</a> et <a href="../0030-services-de-bureau/">ADR-0030</a> ; amende, en place, ADR-0030 (§ Mise à jour, trois phrases), ADR-0021 (§ Décision, mise à jour propre à Electron), ADR-0022 (Conséquences ; énumération des refus), ADR-0029 (énumération des refus) et ADR-0060 (liste des refus sur le réseau), le 2026-12-16</li>
 </ul>
 <h2 id="contexte">Contexte<a class="headerlink" href="#contexte" title="Permanent link">&para;</a></h2>
 <ul>
@@ -3077,8 +3088,13 @@
 <li>Deux opérations du contrat, nommées selon <a href="../0008-nommage-contrat/">ADR-0008</a> :</li>
 <li><code>getUpdateAutoOnStart</code> (lecture) → <code>{ enabled: boolean, supported: boolean }</code>, <code>supported</code> vrai seulement sous Windows ;</li>
 <li><code>setUpdateAutoOnStart</code> (écriture) → <code>{ enabled: boolean }</code>, persiste le champ <code>autoUpdateOnStart</code> de <code>updater-settings.json</code>, puis applique au prochain contrôle.
-     Elles vivent avec les fonctions du poste (<code>contractStation.ts</code>, <a href="../0022-fonctions-du-poste-contrat/">ADR-0022</a>). Droit : <code>station:admin</code> (à confirmer).</li>
-<li>Effet, Windows seul : si le réglage est actif, le contrôle de démarrage (5 s après le lancement) télécharge une mise à jour trouvée puis l'installe sans fenêtre (<code>autoDownloadUpdate</code> avec installation immédiate). Les contrôles périodiques ne lancent jamais l'installation, pour ne pas fermer l'application en cours d'épreuve.</li>
+     Elles vivent avec les fonctions du poste (<code>contractStation.ts</code>, <a href="../0022-fonctions-du-poste-contrat/">ADR-0022</a>). Droit : <code>station:admin</code> (confirmé le 2026-12-16).</li>
+<li>Effet, Windows seul : si le réglage est actif, le contrôle de démarrage (5 s après le lancement) télécharge une mise à jour trouvée puis l'installe sans fenêtre (<code>autoDownloadUpdate</code> avec installation immédiate, sans bannière ni boîte d'erreur : un échec reste dans le journal). Les contrôles périodiques ne lancent jamais l'installation, pour ne pas fermer l'application en cours d'épreuve.</li>
+<li>Le réglage est relu dans <code>updater-settings.json</code> à chaque contrôle : pas d'état en mémoire, effet au prochain contrôle.</li>
+<li>Il suppose « Vérifier automatiquement » : sans lui, aucun contrôle de démarrage n'a lieu et la case est inactive.</li>
+<li>Un retour de canal (dev → stable, <code>isDowngrade</code>) n'est jamais installé sans question.</li>
+<li>Réactiver « Vérifier automatiquement » en cours de session ne compte pas comme un démarrage.</li>
+<li>Aucun second installeur n'est lancé quand un installeur l'est déjà (mise à jour en attente installée à l'affichage de la fenêtre).</li>
 <li>Le réglage s'affiche dans Système → Mises à jour, sous « Vérifier automatiquement », uniquement quand <code>supported</code> est vrai. Libellés dans les dix langues (<code>check:i18n</code>, <code>docs/I18N.md</code>).</li>
 <li>Hors Windows : aucun effet, la case n'apparaît pas.</li>
 </ol>
@@ -3089,11 +3105,13 @@
 <li>Une mise à jour peut fermer l'application au démarrage : c'est l'effet voulu du réglage, documenté dans son aide.</li>
 <li>Coût : une commande de lecture, une d'écriture, une case, dix libellés.</li>
 </ul>
-<h2 id="questions-ouvertes-à-trancher-par-le-mainteneur">Questions ouvertes (à trancher par le mainteneur)<a class="headerlink" href="#questions-ouvertes-à-trancher-par-le-mainteneur" title="Permanent link">&para;</a></h2>
+<h2 id="questions-tranchées-par-le-mainteneur-2026-12-16">Questions tranchées par le mainteneur (2026-12-16)<a class="headerlink" href="#questions-tranchées-par-le-mainteneur-2026-12-16" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Droit de la commande d'écriture : <code>station:admin</code> ou <code>remote:admin</code> ?</li>
-<li>Quand le réglage est désactivé, une mise à jour déjà téléchargée s'installe-t-elle quand même silencieusement au démarrage (comportement actuel de #2773), ou ouvre-t-elle la question d'avant ?</li>
+<li>Droit de la commande d'écriture : <code>station:admin</code>.</li>
+<li>Réglage désactivé : une mise à jour déjà téléchargée s'installe quand même silencieusement au démarrage sous Windows (comportement de #2773 inchangé).</li>
 </ul>
+<h2 id="amendements-des-adr-acceptées-2026-12-16">Amendements des ADR acceptées (2026-12-16)<a class="headerlink" href="#amendements-des-adr-acceptées-2026-12-16" title="Permanent link">&para;</a></h2>
+<p>ADR-0030 posait les préférences de mise à jour « hors du contrat, dans <code>desktop.updater</code> » et ADR-0022 laissait la mise à jour automatique « propre à Electron ». Ce réglage, venu après, ne peut pas rester là : un nouveau canal <code>updater:*</code> est refusé par <code>ipcChannelAllowlist</code>. Les deux ADR sont amendées en place (phrase réécrite, phrase d'origine citée dans la note), et la liste des refus réseau d'ADR-0060 reçoit les deux opérations : seul ce réglage entre dans le contrat ; vérification automatique, canal, dossier de téléchargement, téléchargement et installation restent dans <code>desktop.updater</code>.</p>
 <h2 id="alternatives-écartées">Alternatives écartées<a class="headerlink" href="#alternatives-écartées" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Ajouter les deux canaux à <code>scripts/quality-baseline.json</code> : contourne un garde-fou CI, refusé.</li>
