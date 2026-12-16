@@ -19,8 +19,9 @@ par des virgules ou JSON).
 - **`weapon` reste, comme arme principale** : `ClubSession.weapon` est dérivée de `weapons` à
   l'écriture, jamais fixée seule. La liste est normalisée dans l'ordre F, E, S, L, A (doublons retirés, l'ordre saisi n'est pas gardé). C'est la première arme de compétition de la liste ; la liste
   réduite à « A » donne `A` ; liste vide, pas d'arme. Tout ce qui lit une arme unique (règles de
-  la saisie distante, arme par défaut d'un combat, tablettes, étiquettes) continue de lire
-  `weapon`.
+  la saisie distante, arme par défaut d'un combat, tablettes) continue de lire `weapon`. Les
+  libellés d'affichage de la séance (menu, en-tête, plan PDF) montrent la liste entière,
+  « Fleuret + Épée » (`sessionWeaponsLabel`, repli sur `weapon` pour une séance sans liste).
 - **Contrat** (ADR-0008) : `weapons` (au plus 5 codes valides, sans doublon) s'ajoute à l'entrée des
   séances (`planClubSession`, `planClubSessionSeries`, `generateClubSessions`,
   `updateClubSessionDetails`) et à `ClubSession`. `weapon` reste accepté en entrée : il équivaut

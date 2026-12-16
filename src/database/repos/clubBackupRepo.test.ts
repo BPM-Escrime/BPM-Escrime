@@ -6,6 +6,7 @@ import { Weapon } from '../../shared/types';
 import { ClubRepo } from './clubRepo';
 import { ClubInventoryRepo } from './clubInventoryRepo';
 import { ClubExerciseRepo } from './clubExerciseRepo';
+import { ClubSimulationRepo } from './clubSimulationRepo';
 import { ClubBackupRepo, CLUB_EXISTS_ERROR } from './clubBackupRepo';
 import type { SqlExecutor } from './sqlExecutor';
 import { ALL_MIGRATIONS } from '../migrations/migrations';
@@ -58,6 +59,7 @@ function station() {
     club: new ClubRepo(sql),
     inv: new ClubInventoryRepo(sql),
     exo: new ClubExerciseRepo(sql),
+    sim: new ClubSimulationRepo(sql),
     backup: new ClubBackupRepo(sql),
   };
 }
@@ -150,6 +152,28 @@ describe.skipIf(!DatabaseSync)('ClubBackupRepo (sauvegarde / chargement d’un c
       weapon: Weapon.SABRE,
       weapons: [Weapon.SABRE],
     });
+  });
+
+  it('club simulé : séance écrite avec weapon et weapons [weapon] (docs/adr/0086)', () => {
+    const m = a.club.listMembers(cid, true).map(x => x.id);
+    a.sim.insertSessions(
+      { id: cid, weapon: Weapon.SABRE, stripCount: 2 },
+      m,
+      [
+        {
+          date: '2026-10-01',
+          startTime: '18:00',
+          attendees: [0, 1],
+          arrivalMinutes: [0, 5],
+          endMinute: 90,
+          bouts: [],
+          memberFeedback: [],
+        },
+      ],
+      '2026-12-16T00:00:00.000Z'
+    );
+    const sim = a.club.listSessions(cid).find(x => x.date === '2026-10-01')!;
+    expect(sim).toMatchObject({ weapon: Weapon.SABRE, weapons: [Weapon.SABRE] });
   });
 
   it('séance archivée : statut conservé par le fichier .bpclub (docs/adr/0057)', async () => {
