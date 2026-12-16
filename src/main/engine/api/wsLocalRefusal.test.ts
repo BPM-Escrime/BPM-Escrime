@@ -47,11 +47,49 @@ describe.each(LOCAL)('wsRefusal : opérations %s*', prefix => {
     expect(refusal?.code).toBe('permission_denied');
   });
 
-  // Compte du multi-poste (docs/adr/0029), même le rôle admin : jamais sur le réseau
-  it.each(ops)('%s est refusé à un compte, même admin (permission_denied)', name => {
-    const admin: StationAccount = { id: 'x', role: 'admin', competitionIds: [] };
-    const input = { competitionId: 'c1', clubId: 'club1', dayId: 'd1' };
-    expect(wsAccountRefusal(name, input, admin, 's1')?.code).toBe('permission_denied');
+  // Compte du multi-poste (docs/adr/0029), même le rôle admin : jamais sur le réseau, sauf `club:*`
+  // au compte qui le détient (ADR-0054 § 1, amendée le 2026-12-15) ; photos et sauvegardes du Club
+  // restent au poste local
+  const NETWORK_CLUB_FILES = [
+    'importClubPhotos',
+    'getClubBackupFile',
+    'importClubBackup',
+    'getSpreadsheetFile',
+    'getClubSyncStatus',
+    'enableClubSync',
+    'disableClubSync',
+    'syncClubNow',
+    'resolveClubSyncConflict',
+    'listClubBackups',
+    'createClubBackup',
+    'restoreClubBackup',
+  ];
+  const clubServed = (name: OperationName) =>
+    prefix === 'club:' && !NETWORK_CLUB_FILES.includes(name);
+  const input = { competitionId: 'c1', clubId: 'club1', dayId: 'd1' };
+
+  it.each(ops.filter(n => !clubServed(n)))(
+    '%s est refusé à un compte, même admin (permission_denied)',
+    name => {
+      const admin: StationAccount = { id: 'x', role: 'admin', competitionIds: [] };
+      expect(wsAccountRefusal(name, input, admin, 's1')?.code).toBe('permission_denied');
+    }
+  );
+
+  it.each(ops.filter(clubServed))('%s est servi à un compte qui détient club:*', name => {
+    const day: StationAccountV2 = {
+      id: 'x',
+      login: 'dt',
+      role: 'dayDirector',
+      competitionIds: [],
+      roleIds: ['dayDirector'],
+    } as StationAccountV2;
+    expect(wsAccountRefusal(name, input, day, 's1')).toBeNull();
+  });
+
+  it.each(ops.filter(clubServed))('%s est refusé à un compte sans club:*', name => {
+    const assistant: StationAccount = { id: 'y', role: 'assistant', competitionIds: [] };
+    expect(wsAccountRefusal(name, input, assistant, 's1')?.code).toBe('permission_denied');
   });
 });
 

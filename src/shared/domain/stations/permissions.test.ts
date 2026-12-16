@@ -85,7 +85,12 @@ describe('rôles système', () => {
   it('le DT d’épreuve a tout le DT général sauf la correction', () => {
     const dt = SYSTEM_ROLE_PERMISSIONS.dayDirector;
     const cd = SYSTEM_ROLE_PERMISSIONS.competitionDirector;
-    expect([...dt].filter(p => !cd.has(p))).toEqual(['score:correct_finished']);
+    // Le DT d'épreuve n'a pas non plus le Mode Club (ADR-0029, table des rôles)
+    expect([...dt].filter(p => !cd.has(p)).sort()).toEqual([
+      'club:read',
+      'club:write',
+      'score:correct_finished',
+    ]);
   });
 
   it('matrice historique dérivée : le pointage ne saisit pas, l’arbitre ne pointe pas', () => {

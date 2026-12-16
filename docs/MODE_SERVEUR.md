@@ -45,7 +45,8 @@ Hors `--server`, le poste de bureau ne sert que la connexion des comptes et `/ap
 
 ## Droits
 
-- Le rôle `admin` a les fonctions du poste (`STATION_PERMISSIONS`) en `--server` seulement.
+- Le rôle `admin` a les fonctions du poste (`station:admin`, `remote:admin`) en `--server` seulement. Le Mode Club (`club:read`, `club:write`) est servi au compte qui le détient (`admin`, `dayDirector`, rôle personnalisé), hors photos et sauvegardes `.bpclub`.
+- Un compte ne voit que les épreuves de ses portées (liste, lectures, avis) ; la portée `station` les voit toutes.
 - Les opérations qui exposent ou modifient des chemins du poste restent refusées, même à `admin` :
   dossiers de sauvegarde et de l'agent, `agentFolders` (retiré de `getStationSettings` et `updateStationSettings` sur le réseau), réglages du serveur du poste.
 - Les autres rôles gardent leurs permissions habituelles.

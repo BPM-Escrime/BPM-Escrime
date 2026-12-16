@@ -76,11 +76,16 @@ describe('rôles personnalisés (ADR-0054 § 2)', () => {
   });
 
   it('refus : permission du poste, inconnue, nom pris, rôle porté', () => {
-    for (const permissions of [['station:admin'], ['club:write'], ['inconnue:x']]) {
+    for (const permissions of [['station:admin'], ['remote:admin'], ['inconnue:x']]) {
       expect(() => h.createRole(local, { name: 'Mauvais', permissions })).toThrow(
         expect.objectContaining({ code: 'permission_denied' })
       );
     }
+    // Mode Club accordable à un rôle personnalisé (ADR-0054 § 1, amendée le 2026-12-15)
+    expect(
+      (h.createRole(local, { name: 'Club', permissions: ['club:read', 'club:write'] }) as any)
+        .permissions
+    ).toEqual(['club:read', 'club:write']);
     const role = h.createRole(local, { name: 'Pointeur', permissions: ['checkin:write'] }) as any;
     expect(() =>
       h.createRole(local, { name: ' pointeur ', permissions: ['checkin:write'] })

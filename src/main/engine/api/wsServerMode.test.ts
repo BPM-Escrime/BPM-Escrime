@@ -4,7 +4,12 @@
  * sont retirés des sorties. Hors `--server`, rien ne change (docs/adr/0029).
  */
 import { describe, expect, it } from 'vitest';
-import { STATION_NETWORK_REFUSED, withoutNetworkPaths, wsAccountRefusal } from './wsAdapter';
+import {
+  CLUB_FILE_OPERATIONS,
+  STATION_NETWORK_REFUSED,
+  withoutNetworkPaths,
+  wsAccountRefusal,
+} from './wsAdapter';
 import { clientOperations } from '../../../shared/api/contractClient';
 import { contract, type OperationName } from '../../../shared/api/contract';
 import { STATION_PERMISSIONS, operationPermissions } from '../../../shared/api/contractDef';
@@ -131,5 +136,19 @@ describe('sorties : champs de chemin retirés sur le réseau', () => {
     expect(withoutNetworkPaths('getBackupDir', ok)).toBe(ok);
     const ko = { ok: false as const, error: { code: 'internal', message: 'x' } as never };
     expect(withoutNetworkPaths('getStationSettings', ko)).toBe(ko);
+  });
+});
+
+describe('Mode Club en --server : fichiers de données au seul rôle admin (ADR-0054 § 1)', () => {
+  const dayDirector: StationAccount = { id: 'd', role: 'dayDirector', competitionIds: [] };
+  const admin: StationAccount = { id: 'a', role: 'admin', competitionIds: [] };
+  const files = [...CLUB_FILE_OPERATIONS, 'getSpreadsheetFile'];
+  it.each(files)('%s : refusé à dayDirector, servi à admin', name => {
+    const input = { clubId: 'club1' };
+    expect(wsAccountRefusal(name, input, dayDirector, 's', true)?.code).toBe('permission_denied');
+    expect(wsAccountRefusal(name, input, admin, 's', true)).toBeNull();
+  });
+  it('getClub : servi à dayDirector, même en --server', () => {
+    expect(wsAccountRefusal('getClub', { clubId: 'club1' }, dayDirector, 's', true)).toBeNull();
   });
 });

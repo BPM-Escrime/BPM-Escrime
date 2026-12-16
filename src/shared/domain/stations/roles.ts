@@ -56,8 +56,9 @@ export type StationRole =
 const READ: readonly AccessRight[] = ['competition:read', 'cards:read'];
 
 /**
- * Fonctions du poste (docs/adr/0022) : jamais à un rôle de la journée, jamais servies sur le
- * réseau, jamais journalisées. Seule liste : le contrat la reprend (STATION_PERMISSIONS).
+ * Fonctions du poste (docs/adr/0022) : hors transaction du journal, jamais journalisées. Seule
+ * liste : le contrat la reprend (STATION_PERMISSIONS). Jamais servies sur le réseau, sauf `club:*`
+ * au compte qui le détient (ADR-0054 § 1, amendée le 2026-12-15).
  */
 export const STATION_RIGHTS: ReadonlySet<AccessRight> = new Set<AccessRight>([
   'club:read',
@@ -103,10 +104,12 @@ const DAY_PERMISSIONS: readonly PermissionId[] = [
   'referees:write',
   'referees:assign',
 ];
+/** Mode Club : accordé au DT général, au rôle `admin` et aux rôles personnalisés (ADR-0054 § 1) */
+const CLUB_PERMISSIONS: readonly PermissionId[] = ['club:read', 'club:write'];
 
 export const SYSTEM_ROLE_PERMISSIONS: Readonly<Record<StationRole, ReadonlySet<PermissionId>>> = {
   admin: new Set<PermissionId>(PERMISSION_IDS),
-  dayDirector: new Set(DAY_PERMISSIONS),
+  dayDirector: new Set([...DAY_PERMISSIONS, ...CLUB_PERMISSIONS]),
   competitionDirector: new Set(DAY_PERMISSIONS.filter(p => p !== 'score:correct_finished')),
   assistant: new Set<PermissionId>([...READ_PERMISSIONS, ...SCORE_PERMISSIONS, 'checkin:write']),
   checkIn: new Set<PermissionId>([...READ_PERMISSIONS, 'checkin:write']),
