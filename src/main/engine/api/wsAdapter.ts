@@ -23,7 +23,11 @@ import {
   type CompetitionVisibility,
   type StationAccountV2,
 } from '../../../shared/domain/stations/accountsV2';
-import { clubWeaponRefusal, filterClubData } from '../../../shared/domain/stations/clubWeapons';
+import {
+  clubDecisionAccount,
+  clubWeaponDenied,
+  filterClubData,
+} from '../../../shared/domain/stations/clubWeapons';
 import { decideGrantAccess } from '../../../shared/domain/stations/roles';
 import type { AuditEntry } from '../../../shared/domain/stations/audit';
 import { isLeasedPermission } from '../../../shared/domain/stations/permissions';
@@ -222,33 +226,18 @@ export function wsAccountRefusal(
   }
   const target = typeof raw === 'string' ? { competitionId: raw } : undefined;
   const leased = operationPermissions(def).some(isLeasedPermission);
-  // Portée d'arme : l'adaptateur filtre lui-même les données du Club (clubWeaponRefusal, onlyClubWeapons) ;
-  // pour la décision de droit, une permission du Club d'arme vaut sur le poste
+  // Portée d'arme : règle du domaine (clubWeapons) ; l'adaptateur n'en porte aucune
   const effective = effectiveAccountV2(account);
-  const clubVisibility = visibleClubWeapons(account);
-  if (
-    clubOnly &&
-    clubVisibility !== 'all' &&
-    clubVisibility.size > 0 &&
-    clubWeaponRefusal(name, input, clubVisibility)
-  ) {
+  if (clubOnly && clubWeaponDenied(account, effective, name, input)) {
     return new ApiError('scope_denied', `« ${name} » refusé pour ce compte`);
   }
-  const decision = decideGrantAccess(
-    {
-      ...effective,
-      grants: effective.grants.map(g =>
-        g.scope.type === 'weapon' ? { ...g, scope: { type: 'station' as const } } : g
-      ),
-    },
-    {
-      permissions: def.permissions,
-      ...(target ? { target } : {}),
-      stationId: sessionId,
-      leased,
-      lease: null,
-    }
-  );
+  const decision = decideGrantAccess(clubDecisionAccount(effective), {
+    permissions: def.permissions,
+    ...(target ? { target } : {}),
+    stationId: sessionId,
+    leased,
+    lease: null,
+  });
   if (decision.ok) return null;
   if (decision.code === 'lease_required') {
     return new ApiError('lease_required', 'Seul le poste serveur orchestre cette épreuve');

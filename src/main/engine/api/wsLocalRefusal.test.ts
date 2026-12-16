@@ -228,4 +228,44 @@ describe('Mode Club limité à des armes (ADR-0054 § 3)', () => {
     );
     expect((one as { data: unknown }).data).toBeNull();
   });
+
+  it('toutes ses armes retirées : plus aucune opération du Club, par identifiant comprise', () => {
+    const a = {
+      ...account(['E']),
+      directGrants: [
+        {
+          id: 'd1',
+          at: '2026-12-16',
+          by: 'x',
+          kind: 'revoke',
+          permission: 'club:write',
+          scope: { type: 'weapon', id: 'E' },
+        },
+        {
+          id: 'd2',
+          at: '2026-12-16',
+          by: 'x',
+          kind: 'revoke',
+          permission: 'club:read',
+          scope: { type: 'weapon', id: 'E' },
+        },
+      ],
+    } as unknown as StationAccountV2;
+    for (const n of ['deleteClub', 'removeClubMember', 'listClubMembers']) {
+      expect(wsAccountRefusal(n, { clubId: 'c1', memberId: 'm1' }, a, 's1')?.code).toBe(
+        'scope_denied'
+      );
+    }
+  });
+  it('portées d’épreuve et d’arme : les armes ne limitent pas les épreuves', () => {
+    const a = {
+      ...account(['E']),
+      scopes: [
+        { type: 'weapon', id: 'E' },
+        { type: 'competition', id: 'c1' },
+      ],
+    } as unknown as StationAccountV2;
+    expect(wsAccountRefusal('getCompetition', { competitionId: 'c2' }, a, 's1')).toBeNull();
+    expect(wsAccountRefusal('deleteClub', { clubId: 'c1' }, a, 's1')?.code).toBe('scope_denied');
+  });
 });

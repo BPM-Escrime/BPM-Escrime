@@ -85,6 +85,14 @@ describe('comptes du multi-poste (docs/adr/0029)', () => {
       { type: 'competition', id: 'c1' },
       { type: 'competition', id: 'c2' },
     ]);
+    // Portée d'arme du Mode Club (ADR-0054 § 3)
+    const club = accounts.create({
+      login: 'r-club',
+      password: PASSWORD,
+      role: 'clubManager',
+      scopes: [{ type: 'weapon', id: 'E' }],
+    });
+    expect(club.scopes).toEqual([{ type: 'weapon', id: 'E' }]);
     expect(() =>
       accounts.create({ login: 'x1', password: PASSWORD, role: 'inconnu' as never })
     ).toThrow(expect.objectContaining({ code: 'permission_denied' }));

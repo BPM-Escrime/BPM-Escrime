@@ -4,7 +4,13 @@
  * combats et matériels de ses armes et ceux sans arme précisée ; il n'écrit que dans ses armes.
  * L'adaptateur réseau appelle ces fonctions ; il ne porte aucune règle.
  */
-import { canSeeClubMember, type ClubWeaponVisibility } from './accountsV2';
+import {
+  canSeeClubMember,
+  visibleClubWeapons,
+  type ClubWeaponVisibility,
+  type StationAccountV2,
+} from './accountsV2';
+import type { EffectiveAccount } from './roles';
 
 /** Armes du Mode Club : armes de compétition et escrime artistique (« A ») */
 export const CLUB_WEAPON_IDS = ['E', 'F', 'S', 'L', 'C', 'A'] as const;
@@ -102,4 +108,31 @@ export function filterClubData(
   if (Array.isArray(data)) return data.filter(visible);
   if (data && typeof data === 'object' && !visible(data)) return null;
   return data;
+}
+
+/**
+ * Refus d'un compte limité à des armes pour une opération du Club : toutes ses armes retirées
+ * (§ 4), ou entrée hors de ses armes. Faux pour un compte sans portée d'arme.
+ */
+export function clubWeaponDenied(
+  account: StationAccountV2,
+  effective: EffectiveAccount,
+  name: string,
+  input: unknown
+): boolean {
+  if (!effective.grants.some(g => g.scope.type === 'weapon')) return false;
+  const visibility = visibleClubWeapons(account);
+  // Toutes les armes retirées : le compte limité ne sert aucune arme
+  if (visibility !== 'all' && visibility.size === 0) return true;
+  return clubWeaponRefusal(name, input, visibility);
+}
+
+/** Compte pour la décision de droit : une permission du Club sur une arme vaut sur le poste (les armes sont contrôlées par clubWeaponDenied) */
+export function clubDecisionAccount(effective: EffectiveAccount): EffectiveAccount {
+  return {
+    ...effective,
+    grants: effective.grants.map(g =>
+      g.scope.type === 'weapon' ? { ...g, scope: { type: 'station' as const } } : g
+    ),
+  };
 }
