@@ -39,6 +39,11 @@ describe('UpdateAutoStartSetting (ADR-0077)', () => {
     expect(box).toBeChecked();
   });
 
+  it("l'aide dit que l'application peut se fermer et se relancer au démarrage", async () => {
+    await mount({ enabled: false, supported: true });
+    expect(screen.getByText(/sans fenêtre/)).toHaveTextContent(/relance l'application/);
+  });
+
   it('commande refusée : la case revient à son état', async () => {
     await mount({ enabled: false, supported: true });
     set.mockRejectedValueOnce(new Error('refusé'));
