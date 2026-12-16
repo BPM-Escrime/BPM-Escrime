@@ -141,6 +141,32 @@ describe.skipIf(!DatabaseSync)('ClubBackupRepo (sauvegarde / chargement d’un c
     expect(b.exo.listExercises(cid)).toHaveLength(1);
   });
 
+  it('exercices : seuls ceux du club sont exportés (docs/adr/0085)', () => {
+    const other = a.club.listClubs().find(c => c.id !== cid)!.id;
+    a.exo.createExercise(other, { title: 'Exercice de l’autre club' });
+    const rows = a.backup.exportClub(cid).tables.club_exercises ?? [];
+    expect(rows.map(r => r.title)).toEqual(['Footing']);
+    expect(rows.every(r => r.club_id === cid)).toBe(true);
+  });
+
+  it('ancienne sauvegarde (exercices sans club_id) : rattachés au club, identifiant pris = copie', () => {
+    // Poste B : un autre club détient déjà l'identifiant d'origine (migration 62)
+    const owner = b.club.createClub({ name: 'Premier' }).id;
+    const taken = b.exo.createExercise(owner, { title: 'Footing' });
+    const data = a.backup.exportClub(cid);
+    const original = data.tables.club_exercises![0];
+    data.tables.club_exercises = [
+      { ...original, id: taken.id, club_id: undefined } as never,
+      { ...original, id: 'libre', title: 'Autre', club_id: undefined } as never,
+    ];
+    b.backup.importClub(data);
+    expect(b.exo.listExercises(owner).map(e => e.id)).toEqual([taken.id]);
+    const restored = b.exo.listExercises(cid);
+    expect(restored.map(e => e.title).sort()).toEqual(['Autre', 'Footing']);
+    expect(restored.every(e => e.clubId === cid)).toBe(true);
+    expect(restored.find(e => e.title === 'Footing')!.id).not.toBe(taken.id);
+  });
+
   it('refuse un fichier qui n’est pas une sauvegarde de club', async () => {
     expect(() => b.backup.importClub({ format: 'autre' })).toThrow(/sauvegarde de club/);
     expect(() => b.backup.importClub({ ...a.backup.exportClub(cid), version: 999 })).toThrow(

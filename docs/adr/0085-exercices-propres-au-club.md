@@ -27,10 +27,12 @@ que dans le club où les exercices ont été créés ou importés.
   `deleteClubExercise` restent par `exerciseId` : l'exercice sait son club. Pas de nouvelle
   opération, pas de nouveau canal ; droits `club:read` / `club:write` inchangés.
 - **Doublons** à l'import : même titre (casse ignorée) et même famille **dans le même club**.
-- **Sauvegardes `.bpclub`** : `club_exercises` rejoint les tables du club (`CLUB_TABLES`). Exportée
-  avec son club, rechargée sous son club, supprimée avec lui (`deleteClub`). Une sauvegarde
-  antérieure (lignes sans `club_id`, bibliothèque entière) se recharge en rattachant ses
-  exercices au club restauré.
+- **Sauvegardes `.bpclub`** : `club_exercises` est traitée avec les tables du club (hors
+  `CLUB_TABLES`, qui ne couvre que les tables à insertion stricte). Exportée avec son club
+  seulement (`WHERE club_id = ?`), rechargée sous son club, supprimée avec lui (`deleteClub`,
+  remplacement d'une sauvegarde). Une sauvegarde antérieure (lignes sans `club_id`, bibliothèque
+  entière) se recharge en rattachant ses exercices au club restauré ; un identifiant déjà pris
+  par un autre club reçoit un nouvel identifiant (copie, aucune perte).
 - **Partage par fichier** (`clubShare`, export / import d'exercices et de plans) : l'import écrit
   dans le club courant ; format du fichier inchangé.
 - Les exercices copiés dans le plan d'une séance (`ClubPlanItem`) ne portent pas d'identifiant de

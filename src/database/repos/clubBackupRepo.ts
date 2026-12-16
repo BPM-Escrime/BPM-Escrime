@@ -5,6 +5,7 @@
  * catégories, marques et bibliothèque d'exercices.
  * Licensed under GPL-3.0
  */
+import { randomUUID } from 'crypto';
 import type { SqlExecutor } from './sqlExecutor';
 
 export const CLUB_BACKUP_FORMAT = 'bellepoule-club';
@@ -260,6 +261,14 @@ export class ClubBackupRepo {
         'INSERT OR IGNORE',
         row => {
           row.club_id = clubId;
+          // Identifiant déjà pris (sauvegarde antérieure : la migration 62 a laissé l'identifiant
+          // d'origine au premier club) : le club restauré reçoit une copie, rien n'est perdu
+          if (
+            row.id !== undefined &&
+            this.sql.queryOne('SELECT 1 FROM club_exercises WHERE id = ?', [row.id])
+          ) {
+            row.id = randomUUID();
+          }
           return true;
         }
       );

@@ -62,6 +62,14 @@ describe.skipIf(!DatabaseSync)('migration 62 : exercices propres au club', () =>
     expect(all('SELECT 1 FROM club_exercises WHERE club_id IS NULL')).toEqual([]);
   });
 
+  it('index par club créé, migration rejouable', () => {
+    V62.up({ run });
+    V62.up({ run });
+    expect(all<{ name: string }>('PRAGMA index_list(club_exercises)').map(i => i.name)).toContain(
+      'idx_club_exercises_club'
+    );
+  });
+
   it('un seul club : exercices rattachés tels quels', () => {
     addClub('club-default', '2026-01-01');
     addExercise('e1', 'Footing');

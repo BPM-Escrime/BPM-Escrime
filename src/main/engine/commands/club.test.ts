@@ -211,6 +211,54 @@ d('Mode Club : séances, présence et combats', () => {
     expect(removed).toBe(3 + generated.created.length);
   });
 
+  it('séances multi-armes : séries et jours d’ouverture copient la liste, 5 armes au plus (ADR-0086)', async () => {
+    const c = await club();
+    const series = await op('planClubSessionSeries', {
+      clubId: c.id,
+      details: { date: '2026-11-16', planned: true, weapons: ['E', 'F'] },
+      recurrence: { everyDays: 7, count: 2 },
+    });
+    expect(series.map((s: { weapons: string[] }) => s.weapons)).toEqual([
+      ['F', 'E'],
+      ['F', 'E'],
+    ]);
+    const generated = await op('generateClubSessions', {
+      clubId: c.id,
+      details: { planned: true, date: '2026-12-01', weapons: ['S', 'A'] },
+      schedule: { weekdays: [3], periods: [{ from: '2026-12-01', until: '2026-12-31' }] },
+    });
+    expect(
+      generated.created.every(
+        (s: { weapon: string; weapons: string[] }) => s.weapon === 'S' && s.weapons.join() === 'S,A'
+      )
+    ).toBe(true);
+    await expect(
+      op('planClubSession', {
+        clubId: c.id,
+        details: { date: '2027-01-05', weapons: ['F', 'E', 'S', 'L', 'A', 'F'] },
+      })
+    ).rejects.toThrow();
+  });
+
+  it('fil d’un membre filtré par arme : séance multi-armes retenue si elle couvre l’arme (ADR-0086)', async () => {
+    const c = await club();
+    const a = await member(c.id, 'A');
+    const b = await member(c.id, 'B');
+    const s = await op('planClubSession', {
+      clubId: c.id,
+      details: { date: '2026-11-16', weapons: ['F', 'E'] },
+    });
+    await op('startClubSession', { sessionId: s.id });
+    await op('setClubAttendance', { sessionId: s.id, memberId: a.id, present: true });
+    const bout = await op('createClubBout', { sessionId: s.id, memberAId: a.id, memberBId: b.id });
+    await op('finishClubBout', { boutId: bout.id, result: { scoreA: 5, scoreB: 1 } });
+    const sessionsOf = async (weapon?: string) =>
+      (await op('getClubMemberReport', { memberId: a.id, clubId: c.id, weapon })).timeline.sessions;
+    expect(await sessionsOf()).toHaveLength(1);
+    expect(await sessionsOf('E')).toHaveLength(1); // couverte par la liste, pas seulement l'arme principale
+    expect(await sessionsOf('S')).toHaveLength(0);
+  });
+
   it('séance fermée : un combat y est refusé (club_refused)', async () => {
     const c = await club();
     const a = await member(c.id, 'A');

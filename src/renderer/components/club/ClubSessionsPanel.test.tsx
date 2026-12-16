@@ -160,6 +160,15 @@ describe('ClubSessionsPanel', () => {
     await waitFor(() => expect(api.startBout).toHaveBeenCalledWith('bt2'));
   });
 
+  it('saisie distante d’une séance multi-armes : règles de l’arme principale (ADR-0086)', async () => {
+    api.listSessions.mockResolvedValue([{ ...session, weapon: 'S', weapons: ['A', 'S', 'E'] }]);
+    render(<ClubSessionsPanel clubId="c1" settings={settings} />);
+    const start = await screen.findByRole('button', { name: 'Activer la saisie distante' });
+    api.remoteStatus.mockResolvedValue({ active: true, url: 'https://10.0.0.2:8066', strips: 2 });
+    fireEvent.click(start);
+    await waitFor(() => expect(training.startSession).toHaveBeenCalledWith(2, 'S'));
+  });
+
   it('séance multi-armes : l’arme du combat se choisit parmi celles de la séance (ADR-0086)', async () => {
     api.listSessions.mockResolvedValue([{ ...session, weapon: 'F', weapons: ['F', 'E'] }]);
     render(<ClubSessionsPanel clubId="c1" settings={settings} />);
