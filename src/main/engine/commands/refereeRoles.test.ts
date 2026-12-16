@@ -511,84 +511,192 @@ d('poule dédoublée : un principal par piste (docs/adr/0074 §5, 0084 §3)', ()
     return comp;
   }
 
-  it('un P par piste, relu après rechargement ; A refusé ; chaque match a le P de sa piste', async () => {
+  it('sur chaque piste son P puis ses A, relus après rechargement ; chaque match a ceux de sa piste ; XML (ADR-0084 §1, §8 amendés)', async () => {
     const comp = await splitPool();
-    const [a, b, c] = ['RA', 'RB', 'RC'].map(k => referee(comp.id, k));
+    const [a, b, c, e, f] = ['RA', 'RB', 'RC', 'RE', 'RF'].map(k => referee(comp.id, k));
     const [p] = (await state(comp.id)).pools;
-    await expect(
+    const pool = (referees: unknown[]) =>
       call('assignMatches', {
         competitionId: comp.id,
-        pools: [
-          {
-            poolId: p.id,
-            referees: [
-              { refereeId: a.id, role: 'P', strip: 0 },
-              { refereeId: c.id, role: 'A' },
-            ],
-          },
-        ],
-      })
+        pools: [{ poolId: p.id, referees }],
+      });
+    // Deux P sur une piste, un arbitre sur deux pistes, V en poule : refusés
+    await expect(
+      pool([
+        { refereeId: a.id, role: 'P', strip: 0 },
+        { refereeId: b.id, role: 'P', strip: 0 },
+      ])
+    ).rejects.toMatchObject({ code: 'referee_already_assigned' });
+    await expect(
+      pool([
+        { refereeId: a.id, role: 'P', strip: 0 },
+        { refereeId: b.id, role: 'P', strip: 1 },
+        { refereeId: a.id, role: 'A', strip: 1 },
+      ])
+    ).rejects.toMatchObject({ code: 'referee_already_assigned' });
+    await expect(
+      pool([
+        { refereeId: a.id, role: 'P', strip: 0 },
+        { refereeId: c.id, role: 'V' },
+      ])
     ).rejects.toMatchObject({ code: 'invalid_input' });
     await expect(
       call('assignReferee', {
         competitionId: comp.id,
         poolNumber: 1,
-        strip: 4,
+        strip: 6,
         refereeId: c.id,
         role: 'A',
       })
     ).rejects.toMatchObject({ code: 'invalid_input' });
-    await call('assignMatches', {
+    await pool([
+      { refereeId: b.id, role: 'P', strip: 1 },
+      { refereeId: a.id, role: 'P', strip: 0 },
+      { refereeId: c.id, role: 'A', strip: 0 },
+    ]);
+    // assignReferee : assistant posé sur la piste désignée (5 = rang 1)
+    await call('assignReferee', {
       competitionId: comp.id,
-      pools: [
-        {
-          poolId: p.id,
-          referees: [
-            { refereeId: b.id, role: 'P', strip: 1 },
-            { refereeId: a.id, role: 'P', strip: 0 },
-          ],
-        },
-      ],
+      poolNumber: 1,
+      strip: 5,
+      refereeId: e.id,
+      role: 'A',
+    });
+    // Un arbitre de la piste 4 ne passe pas sur la piste 5
+    await expect(
+      call('assignReferee', {
+        competitionId: comp.id,
+        poolNumber: 1,
+        strip: 5,
+        refereeId: c.id,
+        role: 'A',
+      })
+    ).rejects.toMatchObject({ code: 'referee_already_assigned' });
+    await call('assignReferee', {
+      competitionId: comp.id,
+      poolNumber: 1,
+      strip: 5,
+      refereeId: f.id,
+      role: 'A',
     });
     await reload();
     const [done] = (await state(comp.id)).pools;
     expect(done.refereeRoles?.map(r => [r.referee.id, r.role, r.strip])).toEqual([
       [a.id, 'P', 0],
       [b.id, 'P', 1],
+      [c.id, 'A', 0],
+      [e.id, 'A', 1],
+      [f.id, 'A', 1],
     ]);
     expect(done.matches.every(m => m.referee?.id === (m.strip === 4 ? a.id : b.id))).toBe(true);
-    expect(
-      done.matches.every(
-        m =>
-          JSON.stringify(roles(m.refereeRoles)) ===
-          JSON.stringify([[m.strip === 4 ? a.id : b.id, 'P']])
-      )
-    ).toBe(true);
-    // XML : la poule dédoublée liste ses deux principaux dans l'ordre des pistes ; chaque
-    // match porte le principal de sa piste seul (docs/adr/0084 §8)
+    for (const m of done.matches)
+      expect(roles(m.refereeRoles)).toEqual(
+        m.strip === 4
+          ? [
+              [a.id, 'P'],
+              [c.id, 'A'],
+            ]
+          : [
+              [b.id, 'P'],
+              [e.id, 'A'],
+              [f.id, 'A'],
+            ]
+      );
+    // XML : la poule liste ses P (ordre des pistes) puis ses A ; chaque match, ceux de sa piste
     playAll(comp.id, 'pool');
     const xml = competitionResultsXml(ctx, comp.id);
     const refOf = (club: string) =>
       xml.match(new RegExp(`<Arbitre ID="(\\d+)"[^>]*Club="${club}"`))?.[1];
-    const [ra, rb] = ['RA', 'RB'].map(refOf);
-    expect(ra && rb).toBeTruthy();
+    const [ra, rb, rc, re, rf] = ['RA', 'RB', 'RC', 'RE', 'RF'].map(refOf);
+    expect(ra && rb && rc && re && rf).toBeTruthy();
+    const tag = (ref: string | undefined, role: string) => `<Arbitre REF="${ref}" Role="${role}"/>`;
     const poule = xml.split('<Poule ')[1].split('</Poule>')[0];
     const head = poule.split('<Match ')[0];
     expect(head.match(/<Arbitre REF="\d+" Role="\w"\/>/g)).toEqual([
-      `<Arbitre REF="${ra}" Role="P"/>`,
-      `<Arbitre REF="${rb}" Role="P"/>`,
+      tag(ra, 'P'),
+      tag(rb, 'P'),
+      tag(rc, 'A'),
+      tag(re, 'A'),
+      tag(rf, 'A'),
     ]);
     const inMatches = poule
       .split('<Match ')
       .slice(1)
-      .map(m => m.match(/<Arbitre REF="\d+" Role="\w"\/>/g));
+      .map(m => (m.match(/<Arbitre REF="\d+" Role="\w"\/>/g) ?? []).join(''));
     expect(inMatches).toHaveLength(done.matches.length);
-    expect(inMatches.filter(x => x?.length === 1 && x[0].includes(`"${ra}"`))).toHaveLength(
+    expect(inMatches.filter(x => x === tag(ra, 'P') + tag(rc, 'A'))).toHaveLength(
       done.matches.filter(m => m.strip === 4).length
     );
-    expect(inMatches.filter(x => x?.length === 1 && x[0].includes(`"${rb}"`))).toHaveLength(
+    expect(inMatches.filter(x => x === tag(rb, 'P') + tag(re, 'A') + tag(rf, 'A'))).toHaveLength(
       done.matches.filter(m => m.strip === 5).length
     );
+    // Profil FIE valide contre le schéma : plusieurs P et A dans une <Poule>
+    buildBracket(ctx, comp.id, { thirdPlaceMatch: false });
+    playAll(comp.id, 'bracket');
+    const fie = competitionResultsXml(ctx, comp.id, { profile: 'fie' });
+    expect(await fieXsdErrors(fie)).toEqual([]);
+    expect(fie).toContain(tag(rc, 'A'));
+  });
+});
+
+d('generatePools : poule dédoublée, P puis A sur chaque piste (ADR-0053, 0084 §1 amendées)', () => {
+  it('referees [P s0, A s0, P s1, A s1] relus par piste ; un arbitre sur deux pistes refusé', async () => {
+    const comp = setup(8);
+    const [a, b, c, e] = ['RA', 'RB', 'RC', 'RE'].map(k => referee(comp.id, k));
+    generatePools(ctx, comp.id, { poolCount: 1 } as never);
+    const [p] = (await state(comp.id)).pools;
+    const compose = (referees: unknown[]) =>
+      call('generatePools', {
+        competitionId: comp.id,
+        composition: [
+          {
+            poolId: p.id,
+            number: p.number,
+            fencerIds: p.fencers.map(f => f.id),
+            matches: p.matches.map(m => ({
+              matchId: m.id,
+              fencerAId: m.fencerA.id,
+              fencerBId: m.fencerB.id,
+            })),
+            strips: [4, 5],
+            referees,
+          },
+        ],
+        replace: true,
+      });
+    await expect(
+      compose([
+        { refereeId: a.id, role: 'P', strip: 0 },
+        { refereeId: b.id, role: 'P', strip: 1 },
+        { refereeId: a.id, role: 'A', strip: 1 },
+      ])
+    ).rejects.toMatchObject({ code: 'referee_already_assigned' });
+    await compose([
+      { refereeId: a.id, role: 'P', strip: 0 },
+      { refereeId: c.id, role: 'A', strip: 0 },
+      { refereeId: b.id, role: 'P', strip: 1 },
+      { refereeId: e.id, role: 'A', strip: 1 },
+    ]);
+    await reload();
+    const [done] = (await state(comp.id)).pools;
+    expect(done.refereeRoles?.map(r => [r.referee.id, r.role, r.strip])).toEqual([
+      [a.id, 'P', 0],
+      [b.id, 'P', 1],
+      [c.id, 'A', 0],
+      [e.id, 'A', 1],
+    ]);
+    for (const m of done.matches)
+      expect(roles(m.refereeRoles)).toEqual(
+        m.strip === 4
+          ? [
+              [a.id, 'P'],
+              [c.id, 'A'],
+            ]
+          : [
+              [b.id, 'P'],
+              [e.id, 'A'],
+            ]
+      );
   });
 });
 

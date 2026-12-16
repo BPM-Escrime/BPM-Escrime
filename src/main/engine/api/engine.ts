@@ -21,6 +21,7 @@ import { separationFromKeys } from '../commands/poolSeparation';
 import {
   assignPoolReferee,
   assignPoolReferees,
+  assignTableauRoundReferees,
   setRefereeingSettings,
 } from '../commands/refereeing';
 import { checkInFencers } from '../commands/checkIn';
@@ -208,8 +209,10 @@ export const handlers: { [N in OperationName]: Handler<N> } = {
     reinstateFencer(ctx, input),
   setRefereeingSettings: (ctx, { competitionId, expectedRevision: _r, ...patch }) =>
     setRefereeingSettings(ctx, competitionId, patch),
-  assignReferees: (ctx, { competitionId, expectedRevision: _r, ...options }) =>
-    assignPoolReferees(ctx, competitionId, options),
+  assignReferees: (ctx, { competitionId, expectedRevision: _r, scope, round, ...options }) =>
+    scope === 'tableauRound'
+      ? assignTableauRoundReferees(ctx, competitionId, { ...options, round: round! })
+      : assignPoolReferees(ctx, competitionId, options),
   assignReferee: (ctx, { competitionId, expectedRevision: _r, ...input }) =>
     assignPoolReferee(ctx, competitionId, input),
   listFencers: (ctx, { competitionId }) => {

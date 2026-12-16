@@ -70,7 +70,8 @@ export function assertRefereeRoles(
 
 /**
  * Arbitres d'une poule contrôlés : règles du domaine ; poule dédoublée, principaux alignés sur
- * les pistes sans trou (l'état de session les range par piste, docs/adr/0074 §5)
+ * les pistes sans trou (l'état de session les range par piste, docs/adr/0074 §5), assistants
+ * rattachés à leur piste (docs/adr/0084 §1)
  */
 export function assertPoolRoles(
   list: readonly RefereeAssignment[],
@@ -79,7 +80,8 @@ export function assertPoolRoles(
 ): RefereeAssignment[] {
   const roles = assertRefereeRoles(list, poolTarget(pool), label);
   if (isSplitPool(pool)) {
-    const hole = roles.findIndex((a, i) => a.strip !== i);
+    // Principaux d'abord (liste rangée) : le i-ème tient la piste de rang i
+    const hole = roles.filter(a => a.role === 'P').findIndex((a, i) => a.strip !== i);
     if (hole >= 0)
       throw new CommandError(
         'invalid_input',
@@ -156,7 +158,7 @@ const compatIds = (list: readonly RefereeAssignment[]): string[] => [
 /**
  * Poules lues avec leurs arbitres de la table : `refereeRoles`, `referees` (principaux, puis
  * assistants) ; chaque match : ses arbitres propres, sinon ceux de sa poule (poule dédoublée :
- * le principal de sa piste), et son principal en `referee`.
+ * le principal et les assistants de sa piste), et son principal en `referee`.
  */
 export function poolsWithRoles(
   book: RoleBook,
