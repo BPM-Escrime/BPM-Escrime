@@ -1,6 +1,6 @@
 /**
  * Seconde passe du moteur unique (docs/adr/0084 §3) : assistant puis vidéo avec les arbitres
- * restants, mêmes règles, simultanéité d'un tour, poule dédoublée sans assistant.
+ * restants, mêmes règles, simultanéité d'un tour, poule dédoublée : un assistant par piste.
  */
 import { describe, it, expect } from 'vitest';
 import { autoAssignReferees } from './refereeAutoAssign';
