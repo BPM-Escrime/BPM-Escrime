@@ -1,6 +1,6 @@
 # ADR-0020 — Le contrat passe aussi par Socket.IO : `WsClient`, en lecture seule d'abord
 
-- **Statut** : Acceptée ; amendée le 2026-11-30 (compte du multi-poste : données complètes, lecture de toutes les épreuves du poste serveur et écriture sur la portée du compte décidées par `decideAccess`, [ADR-0029](0029-multi-poste-roles-bail.md), validé par le mainteneur) ; amendée le 2026-11-30 (mode Client-Serveur : les comptes passent par le serveur unique du poste, plus par le serveur distant de l'épreuve, [ADR-0029](0029-multi-poste-roles-bail.md), validé par le mainteneur) ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (mode serveur : l'application entière dans un navigateur, entrée `web` ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui le livre)
+- **Statut** : Acceptée ; amendée le 2026-11-30 (compte du multi-poste : données complètes, lecture de toutes les épreuves du poste serveur et écriture sur la portée du compte décidées par `decideAccess`, [ADR-0029](0029-multi-poste-roles-bail.md), validé par le mainteneur) ; amendée le 2026-11-30 (mode Client-Serveur : les comptes passent par le serveur unique du poste, plus par le serveur distant de l'épreuve, [ADR-0029](0029-multi-poste-roles-bail.md), validé par le mainteneur) ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (mode serveur : l'application entière dans un navigateur, entrée `web` ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui le livre) ; amendée le 2026-12-15 par l'[ADR-0029](0029-multi-poste-roles-bail.md) (lecture limitée aux épreuves de la portée du compte ; validé par le mainteneur le 2026-12-15, avant le code (choix « Lecture limitée aux portées »))
 - **Date** : 2026-11-22
 - **Tickets** : #1981 (lot 3), #1982, épique #1978
 
@@ -74,7 +74,7 @@ sans compte.)_
   la Vue DT : une entrée sans `competitionId`, ou avec celui d'une autre épreuve, est refusée avec
   `permission_denied`. Un compte du multi-poste n'y entre pas : il passe par le serveur du mode
   Client-Serveur ([ADR-0029](0029-multi-poste-roles-bail.md)), même adaptateur `/api`, lecture
-  de toutes les épreuves du poste serveur, écriture sur la portée du compte. _(Amendé le
+  des épreuves de la portée du compte, écriture sur la portée du compte. _(Amendé le 2026-12-15 par l'[ADR-0029](0029-multi-poste-roles-bail.md), validé par le mainteneur le 2026-12-15, avant le code (choix « Lecture limitée aux portées ») : remplace « lecture de toutes les épreuves du poste serveur, écriture sur la portée du compte » par « lecture des épreuves de la portée du compte, écriture sur la portée du compte ».)_ _(Amendé le
   2026-11-30, mode Client-Serveur : remplace « Le serveur distant est lancé par épreuve. Sans
   compte, son `/api` ne sert que cette épreuve : une entrée sans `competitionId`, ou avec celui
   d'une autre épreuve, est refusée avec `permission_denied`. Un socket ouvert avec le jeton d'un
