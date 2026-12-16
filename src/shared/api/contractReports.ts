@@ -1,7 +1,7 @@
 /**
  * BPM - Escrime - Relevés de l'épreuve (#1981 lot 2)
  * Historique des scores, commentaires des formateurs, signatures du tableau, chiffres de
- * l'épreuve : lectures, à la place des appels window.electronAPI.db de l'écran ; ajout d'un
+ * l'épreuve, XML des résultats (docs/adr/0076) : lectures, à la place des appels window.electronAPI.db de l'écran ; ajout d'un
  * commentaire de formateur (espace formateurs, #2159).
  * Licensed under GPL-3.0
  */
@@ -65,6 +65,14 @@ export const reportOperations = {
     output: z.array(ScoreAuditSchema),
     permissions: ['competition:read'],
     mcp: { name: 'list_score_audit', title: 'Historique des scores d’une épreuve' },
+  }),
+
+  getResultsXml: query({
+    description:
+      'XML des résultats de l’épreuve, individuelle ou par équipes, construit par le moteur depuis la base : profil `ffe` (BellePoule / FFE, celui de la publication GREG) ou `fie` (FIE 3.3, valide contre le schéma de la FIE), docs/adr/0076. Même fichier que export_results et publishResults. Contenu texte, jamais de chemin.',
+    input: z.object({ competitionId: CompetitionId, profile: z.enum(['ffe', 'fie']) }),
+    output: z.object({ content: z.string() }),
+    permissions: ['competition:read'],
   }),
 
   listRefereeComments: query({

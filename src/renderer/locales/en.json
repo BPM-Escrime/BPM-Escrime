@@ -4758,6 +4758,8 @@
     "distribution_by_rank": "By rank (level pools)",
     "entry_levels_hint": "Labels separated by commas, weakest to strongest; the last is the strongest level.",
     "distribution_hint": "By level: teams of the same level are grouped together, from weakest to strongest, pool after pool. By rank: the best of the previous round together in pool 1, then the next ones, without club separation (2nd round onwards, or from the 1st round of a competition created by a split).",
+    "abandon_last": "Withdrawal of a fencer from an earlier phase: ranked last of the phase",
+    "abandon_last_hint": "FFE rules (national event preceded by a qualifier): a fencer coming from an earlier phase who withdraws during this round is ranked last among the fencers of this phase, ahead of those eliminated in earlier phases. Forfeits, medical withdrawals at roll call and exclusions are not affected.",
     "ranking_filters": "Final ranking filters",
     "ranking_filters_hint": "Criteria offered to filter the final ranking (screen, PDF, CSV): a filtered ranking is renumbered from 1. Display only: the published ranking remains the full ranking.",
     "team_match": "Team match rule",

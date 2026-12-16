@@ -9,12 +9,13 @@ import { finalRanking } from '../../../shared/domain/ranking/finalRanking';
 import {
   tableauStageEntrantIds,
   tableauStagesOf,
+  xmlTableauMatches,
 } from '../../../shared/domain/tableau/tableauStage';
 import type { CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
 import { readSession } from './sessionView';
 import { tableauSlots } from './groupTableaux';
-import { sessionLaterIds } from './directEntries';
+import { sessionAbandonLast, sessionLaterIds } from './directEntries';
 import { sessionPoolHistory, sessionPools } from './sport';
 import { poolsWithRoles, readRoleBook, refereeIndex, tableauWithRoles } from './refereeAssignments';
 
@@ -30,12 +31,14 @@ export function resultsData(ctx: CommandContext, competitionId: string) {
     (a.group ?? '').localeCompare(b.group ?? '')
   );
   // Classement final de l'origine (ADR-0039 ; Q5 d'ADR-0037) : sans les tireurs partis dans
-  // une branche, éliminés du tableau arrêté avant ceux des poules ; inchangé sinon
+  // une branche, éliminés du tableau arrêté avant ceux des poules ; abandon d'un tireur issu
+  // d'une phase antérieure classé dernier de sa phase (docs/adr/0083) ; inchangé sinon
   const origin = originFinalRanking(
     Array.isArray(session.overallRanking) ? (session.overallRanking as PoolRanking[]) : [],
     tableauStagesOf(session.stageHistory),
     splitHistoryOf(session.splitHistory),
-    sessionLaterIds(comp, session, fencers)
+    sessionLaterIds(comp, session, fencers),
+    sessionAbandonLast(comp, session, fencers)
   );
   const finalResults = slots.flatMap(
     s => s.finalResults as unknown as Array<{ rank: number; fencer: Fencer; eliminatedAt: string }>
@@ -46,15 +49,27 @@ export function resultsData(ctx: CommandContext, competitionId: string) {
   const refs = refereeIndex(ctx, competitionId);
   const tableau = (ms: (typeof slots)[number]['matches']) =>
     tableauWithRoles(book, refs, competitionId, ms);
+  const stages = tableauStagesOf(session.stageHistory);
+  const pools = poolsWithRoles(book, refs, sessionPools(session));
+  const poolHistory = sessionPoolHistory(session).map(round => poolsWithRoles(book, refs, round));
+  const tableauMatches = slots.flatMap(s => tableau(s.matches));
   return {
     competition: { ...comp, fencers, referees: ctx.db.getRefereesByCompetition(competitionId) },
-    pools: poolsWithRoles(book, refs, sessionPools(session)),
+    pools,
     // Tours de poules clos avant le tour courant, le plus ancien en premier (XML, #1957)
-    poolHistory: sessionPoolHistory(session).map(round => poolsWithRoles(book, refs, round)),
+    poolHistory,
     // Entrants des tableaux arrêtés clos : qualifiés du tour qui les précède (XML, #1957)
-    stageEntrantIds: tableauStageEntrantIds(tableauStagesOf(session.stageHistory)),
+    stageEntrantIds: tableauStageEntrantIds(stages),
     overallRanking: origin.ranking,
-    tableauMatches: slots.flatMap(s => tableau(s.matches)),
+    tableauMatches,
+    // Tableau du XML (ADR-0076 décision 6) : le tableau en cours, sinon le dernier tableau
+    // arrêté clos, sauf s'il précède le dernier tour de poules écrit
+    xmlTableauMatches: xmlTableauMatches({
+      current: tableauMatches,
+      stages,
+      formula: comp.settings?.formula,
+      lastPoolRound: pools.length > 0 ? poolHistory.length : poolHistory.length - 1,
+    }),
     // Tableaux de classement (« toutes les places ») : suites du XML (docs/adr/0046)
     consolationBrackets: slots.flatMap(s =>
       s.brackets.map(b => ({ ...b, matches: tableau(b.matches) }))

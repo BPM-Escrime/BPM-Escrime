@@ -10,6 +10,7 @@ import type { PoolRanking } from '../../types';
 import { originFinalRanking, type SplitHistoryEntry } from '../formula/splitPlan';
 import type { TableauStageRecord } from '../tableau/tableauStage';
 import { filterSplitGroup } from './splitGroups';
+import type { AbandonLastPlacement } from './abandonLast';
 
 export interface ResultsRankingInput {
   /** Classement général des poules, complet */
@@ -22,6 +23,8 @@ export interface ResultsRankingInput {
   splitHistory: readonly SplitHistoryEntry[];
   /** Entrées directes d'une phase qui suit le dernier tableau arrêté (docs/adr/0048) */
   laterIds?: ReadonlySet<string>;
+  /** Abandon d'un tireur issu d'une phase antérieure classé dernier (docs/adr/0083) */
+  abandonLast?: readonly AbandonLastPlacement[];
 }
 
 /** Classement des poules du classement final et libellés « Tableau de N » des éliminés d'un tableau arrêté */
@@ -38,6 +41,7 @@ export function resultsRanking(input: ResultsRankingInput): {
     ),
     input.stageHistory,
     input.splitHistory,
-    input.laterIds
+    input.laterIds,
+    input.abandonLast
   );
 }

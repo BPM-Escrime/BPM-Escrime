@@ -29,6 +29,7 @@ import { reinstateFencer, withdrawFencer } from '../commands/withdrawal';
 import { addPoolFencer } from '../commands/poolComposition';
 import { closePoolRound } from '../commands/poolRound';
 import { closeTableauStage } from '../commands/tableauStage';
+import { competitionResultsXml } from '../commands/exportResults';
 import { endPoolWaves, launchPoolWave } from '../commands/poolWaves';
 import { getArenaPlan, saveArenaPlan } from '../commands/arenaPlan';
 import { clearScore } from '../commands/scoreClear';
@@ -252,6 +253,10 @@ export const handlers: { [N in OperationName]: Handler<N> } = {
     getCompetitionOrThrow(ctx, competitionId);
     return ctx.db.getScoreAuditLogByCompetition(competitionId);
   },
+  // XML des résultats : même fichier que export_results et publishResults (docs/adr/0076)
+  getResultsXml: (ctx, { competitionId, profile }) => ({
+    content: competitionResultsXml(ctx, competitionId, { profile }),
+  }),
   listRefereeComments: (ctx, { competitionId, refereeId }) => {
     getCompetitionOrThrow(ctx, competitionId);
     return ctx.db.getRefereeComments(competitionId, refereeId);

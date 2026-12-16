@@ -157,6 +157,13 @@ export interface PoolRoundPhase extends PhaseEntrySettings {
   stripsPerPool?: number;
   /** Répartition (réglage expert, ADR-0043, ADR-0081) : serpentin (défaut, absent), par niveau ou par rang */
   distribution?: PoolDistribution;
+  /**
+   * Abandon pendant ce tour d'un tireur issu d'une phase antérieure (RS FFE : tireur issu de la
+   * qualificative) : classé à la dernière place des tireurs de la phase, au classement final
+   * (docs/adr/0083). Réglage expert ; absent : classement générique. Refusé sur un tour sans
+   * phase de combat avant lui et en équipes.
+   */
+  abandonLast?: boolean;
   /** Épreuve par équipes : surcharge de la règle de rencontre, champ par champ (ADR-0044) */
   teamMatch?: Partial<TeamMatchRule>;
   legacy?: LegacyPoolSettings;

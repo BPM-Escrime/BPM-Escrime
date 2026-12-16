@@ -10,7 +10,7 @@ import { remark, type FormulaRemark } from './formulaRemarks';
 export const POOL_DISTRIBUTIONS: readonly PoolDistribution[] = ['serpentine', 'byLevel', 'byRank'];
 
 /** Une phase de combat (poules, Tour Quest, tableau) précède-t-elle `phase` ? */
-function hasFightBefore(phases: readonly FormulaPhaseV2[], phase: FormulaPhaseV2): boolean {
+export function hasFightBefore(phases: readonly FormulaPhaseV2[], phase: FormulaPhaseV2): boolean {
   const before = phases.slice(0, phases.indexOf(phase));
   return before.some(q => q.kind === 'pool' || q.kind === 'quest' || q.kind === 'tableau');
 }

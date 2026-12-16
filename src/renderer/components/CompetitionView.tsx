@@ -4,11 +4,7 @@
  */
 
 import { BarragePanel } from './ties/BarragePanel';
-import {
-  entrySeeds,
-  tableauStageEntrantIds,
-  xmlTableauMatches,
-} from '../../shared/domain/tableau/tableauStage';
+import { entrySeeds } from '../../shared/domain/tableau/tableauStage';
 import { closedStageView } from './competition/closedStageView';
 import PoolRoundBlockNotice from './competition/PoolRoundBlockNotice';
 import { engineDrawRequired } from '../../shared/domain/tableau/tableauDraw';
@@ -367,7 +363,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
   // état de connexion pas encore connu : on attend
   const clientStation = useIsClientStation();
   const [gregAutoOn, setGregAutoOn] = useGregAutoPublish(
-    () => void exportResultsXML(overallRanking, finalResults, pools, 'greg-auto'),
+    () => void exportResultsXML('greg-auto'),
     competition.id,
     clientStation === false
   );
@@ -425,6 +421,8 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
         splitHistory: competitionCore.splitHistory,
         // Entrées directes d'une phase après le tableau arrêté : phase atteinte (docs/adr/0048)
         laterIds: competitionPhaseFlow.directEntries.laterIds,
+        // Abandon d'un tireur issu d'une phase antérieure classé dernier (docs/adr/0083)
+        abandonLast: competitionPhaseFlow.directEntries.abandonLast,
       }),
     [
       overallRanking,
@@ -434,6 +432,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
       competitionCore.stageHistory,
       competitionCore.splitHistory,
       competitionPhaseFlow.directEntries.laterIds,
+      competitionPhaseFlow.directEntries.abandonLast,
     ]
   );
 
@@ -991,20 +990,11 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
               finalResults={finalResults}
               fencers={teamFencers}
               pools={[...poolHistory.flat(), ...pools]}
-              poolRounds={[...poolHistory, pools]}
-              stageEntrantIds={tableauStageEntrantIds(stageHistory)}
               tableauMatches={resultsMatches}
-              xmlTableauMatches={xmlTableauMatches({
-                current: tableauMatches,
-                stages: stageHistory,
-                formula: storedFormula,
-                lastPoolRound: pools.length > 0 ? poolHistory.length : poolHistory.length - 1,
-              })}
               closedTableaux={resultsClosedTableaux}
               consolationBrackets={consolationBrackets}
               plateRanking={plateRanking}
               isLaserSabre={isLaserSabre}
-              tableMaxScore={tableMaxScore}
               appelFencers={appelFencers.length > 0 ? appelFencers : undefined}
               appelHistory={appelHistory}
               appelVisibleColumns={appelVisibleColumns.length > 0 ? appelVisibleColumns : undefined}

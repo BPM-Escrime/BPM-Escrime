@@ -56,6 +56,7 @@ import {
 import { directEntryIssues, entryShapeIssue, normalizedEntry } from './directEntriesIssues';
 import { simulationEntriesOf } from './directEntries';
 import { POOL_DISTRIBUTIONS, poolDistributionIssues } from './poolDistributionIssues';
+import { abandonLastIssues, stripsPerPoolIssue, withAbandonLast } from './poolRoundIssues';
 import {
   branchEndIssues,
   fightPhaseIssues,
@@ -68,8 +69,6 @@ import type { SimulationTableauPlaces } from '../tableau/tableauMatchCount';
 import type { SimulationPhaseEntries } from '../../utils/customRankingCalculator';
 import { normalizeRankingFilterKeys, rankingFilterKeysIssue } from '../ranking/rankingFilters';
 import { teamFormulaIssues } from '../teams/teamMatchRule';
-import { isWavesOrder } from '../pools/waves';
-import { MAX_STRIPS_PER_POOL } from '../pools/splitPool';
 import { FENCER_CATEGORIES } from '../fencers/fencerCategory';
 import { TEAM_ENTRY_RANKING_RULES } from '../teams/teamEntryRanking';
 import type { TeamFormat } from '../teams/relay';
@@ -458,6 +457,7 @@ const POOL_FIELDS = [
   'boutOrder',
   'stripsPerPool',
   'distribution',
+  'abandonLast',
   'teamMatch',
   'entries',
   'target',
@@ -650,6 +650,8 @@ function setPool(
       );
     }
   }
+  // Abandon classé dernier (docs/adr/0083) : true ; false ou null le retire
+  if ('abandonLast' in rest) next = withAbandonLast(next, rest.abandonLast, where);
   if ('ranking' in rest) {
     // null ou « round » : classement du tour seul (défaut, clé absente)
     if (rest.ranking == null || rest.ranking === 'round') {
@@ -1052,19 +1054,6 @@ export function entryIssue(entry: unknown): string | null {
   return null;
 }
 
-/** Pistes par poule d'un tour (docs/adr/0074 §1) ; null : réglage valable */
-export function stripsPerPoolIssue(p: PoolRoundPhase): string | null {
-  const n = p.stripsPerPool;
-  if (n === undefined || n === 1) return null;
-  if (!Number.isInteger(n) || n < 1 || n > MAX_STRIPS_PER_POOL)
-    return `pistes par poule : de 1 à ${MAX_STRIPS_PER_POOL}`;
-  if (2 * n > p.sizeMin)
-    return `pistes par poule : ${n} pistes demandent des poules de ${2 * n} tireurs au moins`;
-  if (isWavesOrder(p.boutOrder))
-    return 'pistes par poule : une poule en vagues reste sur une piste';
-  return null;
-}
-
 /** Contexte du jugement : arme, type d'épreuve, effectif connu (S4, somme des parts d'une scission) */
 export interface FormulaScope {
   weapon: Weapon;
@@ -1108,8 +1097,9 @@ function formulaIssues(
     f.general.rankingFilters && !inBranch ? rankingFilterKeysIssue(f.general.rankingFilters) : null;
   if (filters)
     out.push(remark('invalid_ranking_filters', null, `filtres du classement : ${filters}`));
-  // Répartition : inconnue, ou par rang au premier tour hors scission (docs/adr/0043, 0081)
+  // Répartition (docs/adr/0043, 0081) ; abandon d'un tireur issu d'une phase antérieure (0083)
   out.push(...poolDistributionIssues(f.phases, inBranch || !!scope.fromSplit));
+  out.push(...abandonLastIssues(f.phases));
   const pools = f.phases.filter(isPool);
   pools.forEach((p, r) => {
     // Poule dédoublée (docs/adr/0074 §1) : 1 à 4 pistes, 2 tireurs par piste, pas en vagues

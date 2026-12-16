@@ -57,6 +57,7 @@ import {
 import { useConfirm } from './ConfirmDialog';
 import { useToast } from './Toast';
 import { useTranslation } from '../hooks/useTranslation';
+import { useBpmClient } from '../api/BpmClientContext';
 import { useTeamCompetition, type TeamClassificationTableView } from '../hooks/useTeamCompetition';
 import { ipcErrorText } from '../services/ipcError';
 import { Button } from './common/Button';
@@ -125,6 +126,7 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
   const { showToast, showUndoToast } = useToast();
   const { t } = useTranslation();
   const remote = useRemoteApi();
+  const client = useBpmClient();
   const {
     teams,
     poolMatches: matches,
@@ -567,55 +569,36 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
     }
   };
 
-  /** Rencontre de tableau au format du XML : case toujours posée au tableau */
-  const xmlMatch = (m: TeamMatchRow) => ({ ...m, round: m.round ?? 0, position: m.position ?? 0 });
-
   // Résultats pour la fédération (#1949) : classement final, noms d'équipe et licences conservés ;
-  // XML au profil ffe ou fie (docs/adr/0076)
+  // XML au profil ffe ou fie construit par le moteur depuis la base (getResultsXml, docs/adr/0076
+  // décision 5)
   const handleExportFederal = async (kind: 'fff' | 'xml' | 'xml-fie') => {
     try {
-      const [fff, xml] = await Promise.all([
-        import('../../shared/utils/fencerExport'),
-        import('../../shared/utils/multiFormatExport'),
-      ]);
-      // Classement final lu dans l'état (teamFinalRanking du moteur, docs/adr/0044)
-      const results = finalRows.map(r => ({
-        id: r.team.id,
-        rank: r.rank,
-        name: r.team.name,
-        club: r.team.club,
-        fencers: [...r.team.fencers]
-          .sort((a, b) => Number(a.isReserve) - Number(b.isReserve) || a.teamOrder - b.teamOrder)
-          .map(tf => fencerById.get(tf.fencerId))
-          .filter((f): f is Fencer => !!f),
-      }));
-      const blob =
-        kind === 'fff'
-          ? new Blob(
-              [fff.encodeFFFWin1252(fff.exportTeamResultsToFFF(competition, results)) as BlobPart],
-              { type: 'text/plain;charset=windows-1252' }
-            )
-          : new Blob(
-              [
-                // Phases : tableau, petite finale et tableaux de classement (docs/adr/0046)
-                xml.exportTeamResultsXMLFFE(
-                  competition,
-                  results,
-                  competition.referees ?? [],
-                  {
-                    placement: tableauPlacement,
-                    seeds: tableauSeeds,
-                    matches: tableauMatches.map(xmlMatch),
-                    classificationTables: classificationTables.map(c => ({
-                      ...c,
-                      matches: c.matches.map(xmlMatch),
-                    })),
-                  },
-                  { profile: kind === 'xml-fie' ? 'fie' : 'ffe' }
-                ),
-              ],
-              { type: 'application/xml' }
-            );
+      let blob: Blob;
+      if (kind === 'fff') {
+        const fff = await import('../../shared/utils/fencerExport');
+        // Classement final lu dans l'état (teamFinalRanking du moteur, docs/adr/0044)
+        const results = finalRows.map(r => ({
+          id: r.team.id,
+          rank: r.rank,
+          name: r.team.name,
+          club: r.team.club,
+          fencers: [...r.team.fencers]
+            .sort((a, b) => Number(a.isReserve) - Number(b.isReserve) || a.teamOrder - b.teamOrder)
+            .map(tf => fencerById.get(tf.fencerId))
+            .filter((f): f is Fencer => !!f),
+        }));
+        blob = new Blob(
+          [fff.encodeFFFWin1252(fff.exportTeamResultsToFFF(competition, results)) as BlobPart],
+          { type: 'text/plain;charset=windows-1252' }
+        );
+      } else {
+        const { content } = await client.query('getResultsXml', {
+          competitionId: competition.id,
+          profile: kind === 'xml-fie' ? 'fie' : 'ffe',
+        });
+        blob = new Blob([content], { type: 'application/xml' });
+      }
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;

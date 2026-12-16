@@ -622,11 +622,41 @@ d('tableau arrêté puis tour de poules (docs/adr/0037, 0042)', () => {
     expect(fencers.filter(f => f.status === FencerStatus.ELIMINATED)).toHaveLength(8);
     for (const f of fencers)
       expect(list).toMatch(new RegExp(`<Tireur REF="${f.ref}"[^>]*Statut="Q"`));
-    // Le moteur n'écrit pas le tableau arrêté (ADR-0076 décision 6)
+    // Tableau arrêté suivi d'un tour de poules écrit : pas écrit (ADR-0076 décision 6)
     expect(xml).not.toContain('<PhaseDeTableaux');
     const fie = competitionResultsXml(ctx, comp.id, { profile: 'fie' });
     expect(fie.split('<TourDePoules')[1]).toMatch(/NbQualifiesParIndice="16"/);
     expect(await fieXsdErrors(fie)).toEqual([]);
+  });
+
+  it('export XML : tableau arrêté clos, tour suivant pas encore tiré : écrit par le moteur (ADR-0076 décision 6)', async () => {
+    const { comp, tableau } = await stopped();
+    const xml = competitionResultsXml(ctx, comp.id);
+    // Classement : les 8 restants, puis les 8 éliminés du tableau arrêté (Q5, ADR-0037), comme
+    // l'écran (originFinalRanking)
+    const out = new Set(
+      db
+        .getFencersByCompetition(comp.id)
+        .filter(f => f.status === FencerStatus.ELIMINATED)
+        .map(f => String(f.ref))
+    );
+    const tireurs = xml.slice(xml.indexOf('<Tireurs>'), xml.indexOf('</Tireurs>'));
+    for (const [, ref, rank] of tireurs.matchAll(/<Tireur ID="(\d+)" Classement="(\d+)"/g))
+      expect(Number(rank) > 8).toBe(out.has(ref));
+    expect(out.size).toBe(8);
+    expect(xml.split('<TourDePoules')).toHaveLength(2);
+    expect(xml).toContain('<PhaseDeTableaux');
+    // Les matchs joués du tableau arrêté y figurent
+    expect(xml.split('<Match ').length - 1).toBeGreaterThanOrEqual(
+      tableau.filter(m => m.round === 16).length
+    );
+    const fie = competitionResultsXml(ctx, comp.id, { profile: 'fie' });
+    expect(fie).toMatch(/<TourDePoules PhaseID="1"[^>]*PhaseSuivanteDesQualifies="2"/);
+    expect(fie).toContain('<PhaseDeTableaux PhaseID="2"');
+    expect(await fieXsdErrors(fie)).toEqual([]);
+    // Même fichier par la requête du contrat (écran, docs/adr/0076 décision 5)
+    const viaQuery = await call('getResultsXml', { competitionId: comp.id, profile: 'fie' });
+    expect(viaQuery.content).toBe(fie);
   });
 
   it('étape close : plus de préparation figée, tour suivant à préparer (docs/adr/0066)', async () => {

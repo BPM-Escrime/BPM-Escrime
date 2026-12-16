@@ -236,7 +236,8 @@ export function resultsXml(
     data.overallRanking,
     data.finalResults,
     data.pools,
-    data.tableauMatches.map(forXml),
+    // Tableau en cours, sinon tableau arrêté clos (ADR-0076 décision 6)
+    data.xmlTableauMatches.map(forXml),
     // Liste d'appel : sans les tireurs passés dans une branche (ADR-0039, #2719)
     fencersWithoutSplit(data.fencers, data.splitHistory),
     data.referees,

@@ -106,7 +106,7 @@ export function useCompetitionMenu({
     onExportRanking: format => exportRanking(overallRanking, format, isLaserSabre),
     onExportResults: format => exportResults(finalResults, format),
     onExportResultsXML: () => {
-      void exports.exportResultsXML(overallRanking, finalResults);
+      void exports.exportResultsXML();
     },
     // Export sans objet dans cette phase (#2394) : indication, pas d'échec silencieux
     onExportUnavailable: (format, phase) =>
