@@ -4,10 +4,14 @@
  * Construit les créneaux (une poule = un créneau par piste : un, ou N pour une poule dédoublée,
  * docs/adr/0074 §5 ; un match de tableau = un créneau, tour par tour) et résout chaque tour par
  * appariement optimal (refereeMatching). Les matchs d'un créneau reçoivent son arbitre.
+ * Seconde passe (docs/adr/0084 §3) : après les principaux, une passe par rôle (A, puis V) avec
+ * les arbitres restants du tour, mêmes règles ; un arbitre posé sur un tour, dans n'importe quel
+ * rôle, n'est plus candidat pour ce tour. Au plus un A par poule, et par piste d'une poule
+ * dédoublée (amendement du 2026-12-16) ; jamais de V en poule.
  * Licensed under GPL-3.0
  */
 
-import type { Pool, Referee } from '../../types';
+import type { Pool, Referee, RefereeRole } from '../../types';
 import { entryRankOf } from '../fencers/entryRank';
 import {
   MatchingReferee,
@@ -18,6 +22,10 @@ import {
   refereeLevelFromCategory,
   solveRefereeMatching,
 } from './refereeMatching';
+import { extraRolesForRound, type ResolvedRefereeRoles } from './refereeingSettings';
+
+/** Rôle posé par la seconde passe */
+export type ExtraRefereeRole = Exclude<RefereeRole, 'P'>;
 
 /** Tireur vu par l'affectation : seuls club, nation et ligue comptent */
 export interface AssignableFencer {
@@ -62,6 +70,16 @@ export interface AutoAssignOptions {
    * poules). Faux par défaut : une passe, créneaux simultanés.
    */
   reuseReferees?: boolean;
+  /**
+   * Seconde passe (docs/adr/0084 §3-4) : assistant en poules, assistant et vidéo dans le tableau
+   * selon le tour ; absent : principaux seulement
+   */
+  roles?: ResolvedRefereeRoles;
+  /**
+   * Arbitres déjà posés sur une rencontre du même tour, gardée telle quelle : ni assistant ni
+   * vidéo dans ce tour (simultanéité, docs/adr/0084 §6)
+   */
+  busyInRound?: ReadonlySet<string>;
 }
 
 /** Créneau décrit pour l'affichage du diagnostic */
@@ -70,6 +88,8 @@ export interface SlotRef {
   /** Numéro de poule, ou numéro de match de tableau */
   number: number;
   round?: number;
+  /** Match de tableau : son identifiant */
+  matchId?: string;
 }
 
 export interface AutoAssignShortage {
@@ -82,6 +102,10 @@ export interface AutoAssignShortage {
 export interface AutoAssignResult {
   assignments: Map<string, Referee>;
   shortages: AutoAssignShortage[];
+  /** Seconde passe : arbitres en plus du principal, par match, dans l'ordre A, V */
+  roleAssignments: Map<string, Array<{ role: ExtraRefereeRole; referee: Referee }>>;
+  /** Créneaux restés sans assistant ou sans vidéo */
+  roleShortages: Array<AutoAssignShortage & { role: ExtraRefereeRole }>;
 }
 
 const STRONG_ROUND = 4; // quarts de finale et au-delà
@@ -137,17 +161,70 @@ export function autoAssignReferees<M extends AssignableMatch>(
 
   const assignments = new Map<string, Referee>();
   const shortages: AutoAssignShortage[] = [];
+  const roleAssignments: AutoAssignResult['roleAssignments'] = new Map();
+  const roleShortages: AutoAssignResult['roleShortages'] = [];
+
+  const toShortage = (
+    sh: ReturnType<typeof solveRefereeMatching>['shortages'][number],
+    slotRefs: Map<string, SlotRef>
+  ): AutoAssignShortage => ({
+    slots: sh.slotIds.map(id => slotRefs.get(id) as SlotRef),
+    missing: sh.missing,
+    compatible: sh.compatibleRefereeIds.map(id => refById.get(id) as Referee),
+    conflicts: sh.conflicts.map(c => ({
+      referee: refById.get(c.refereeId) as Referee,
+      slot: slotRefs.get(c.slotId) as SlotRef,
+      reasons: c.reasons,
+    })),
+  });
 
   const refOf = new Map(matchingRefs.map(r => [r.id, r]));
+  /**
+   * Un tour (créneaux simultanés) : principaux, puis une passe par rôle demandé (`extra`), avec
+   * les arbitres que le tour n'a pas encore posés
+   */
   const solve = (
     allSlots: MatchingSlot[],
     slotMatches: Map<string, M[]>,
-    slotRefs: Map<string, SlotRef>
+    slotRefs: Map<string, SlotRef>,
+    extra: Map<string, ExtraRefereeRole[]> = new Map()
   ) => {
+    // Arbitres posés sur ce tour, tous rôles : plus candidats pour ce tour (docs/adr/0084 §3)
+    const used = new Set<string>(options.busyInRound ?? []);
+    const covered = solvePrincipals(allSlots, slotMatches, slotRefs, used);
+    for (const role of ['A', 'V'] as const) {
+      // Créneaux pourvus d'un principal seulement : jamais d'assistant sans principal
+      const slots = allSlots
+        .filter(sl => covered.has(sl.id) && extra.get(sl.id)?.includes(role))
+        .map(sl => ({ ...sl, lockedRefereeId: null }));
+      if (slots.length === 0) continue;
+      const res = solveRefereeMatching(
+        slots,
+        matchingRefs.filter(r => !used.has(r.id)),
+        { neutrality: options.neutrality, weights }
+      );
+      for (const [slotId, refId] of res.assignments) {
+        const ref = refById.get(refId);
+        if (!ref) continue;
+        used.add(refId);
+        for (const m of slotMatches.get(slotId) ?? [])
+          roleAssignments.set(m.id, [...(roleAssignments.get(m.id) ?? []), { role, referee: ref }]);
+      }
+      for (const sh of res.shortages) roleShortages.push({ ...toShortage(sh, slotRefs), role });
+    }
+  };
+
+  const solvePrincipals = (
+    allSlots: MatchingSlot[],
+    slotMatches: Map<string, M[]>,
+    slotRefs: Map<string, SlotRef>,
+    used: Set<string>
+  ): Set<string> => {
+    const covered = new Set<string>();
     let slots = allSlots;
     let res: ReturnType<typeof solveRefereeMatching> | null = null;
     for (;;) {
-      if (slots.length === 0) return;
+      if (slots.length === 0) return covered;
       res = solveRefereeMatching(slots, matchingRefs, {
         neutrality: options.neutrality,
         weights,
@@ -155,6 +232,8 @@ export function autoAssignReferees<M extends AssignableMatch>(
       for (const [slotId, refId] of res.assignments) {
         const ref = refById.get(refId);
         if (!ref) continue;
+        used.add(refId);
+        covered.add(slotId);
         for (const m of slotMatches.get(slotId) ?? []) assignments.set(m.id, ref);
         // Charge à jour pour la passe suivante (réutilisation seulement)
         const mr = options.reuseReferees ? refOf.get(refId) : undefined;
@@ -164,18 +243,8 @@ export function autoAssignReferees<M extends AssignableMatch>(
       if (!options.reuseReferees || left.length === 0 || left.length === slots.length) break;
       slots = left;
     }
-    for (const sh of res.shortages) {
-      shortages.push({
-        slots: sh.slotIds.map(id => slotRefs.get(id) as SlotRef),
-        missing: sh.missing,
-        compatible: sh.compatibleRefereeIds.map(id => refById.get(id) as Referee),
-        conflicts: sh.conflicts.map(c => ({
-          referee: refById.get(c.refereeId) as Referee,
-          slot: slotRefs.get(c.slotId) as SlotRef,
-          reasons: c.reasons,
-        })),
-      });
-    }
+    for (const sh of res.shortages) shortages.push(toShortage(sh, slotRefs));
+    return covered;
   };
 
   const lockOf = (ms: M[]): string | null => {
@@ -208,6 +277,7 @@ export function autoAssignReferees<M extends AssignableMatch>(
   const poolSlots: MatchingSlot[] = [];
   const poolSlotMatches = new Map<string, M[]>();
   const poolSlotRefs = new Map<string, SlotRef>();
+  const poolExtra = new Map<string, ExtraRefereeRole[]>();
   for (const pool of [...pools].sort((a, b) => a.number - b.number)) {
     const ms = byPool.get(pool.id);
     if (!ms) continue;
@@ -228,15 +298,19 @@ export function autoAssignReferees<M extends AssignableMatch>(
       });
       poolSlotMatches.set(id, own);
       poolSlotRefs.set(id, { kind: 'pool', number: pool.number });
+      // Assistant en poules, un par piste d'une poule dédoublée ; jamais de V (docs/adr/0084 §3)
+      if (options.roles?.assistant.pools) poolExtra.set(id, ['A']);
     }
   }
-  solve(poolSlots, poolSlotMatches, poolSlotRefs);
+  solve(poolSlots, poolSlotMatches, poolSlotRefs, poolExtra);
 
   // Tableau : tour par tour, neutralité sur les deux tireurs du match
   for (const [round, ms] of [...tableau.entries()].sort((a, b) => b[0] - a[0])) {
     const slots: MatchingSlot[] = [];
     const slotMatches = new Map<string, M[]>();
     const slotRefs = new Map<string, SlotRef>();
+    const extra = new Map<string, ExtraRefereeRole[]>();
+    const roles = options.roles ? extraRolesForRound(options.roles, round) : [];
     for (const m of ms) {
       const id = `match:${m.id}`;
       const fencers = [m.fencerA, m.fencerB];
@@ -254,10 +328,12 @@ export function autoAssignReferees<M extends AssignableMatch>(
         kind: 'tableau',
         number: m.number ?? (m.position ?? 0) + 1,
         round: round || undefined,
+        matchId: m.id,
       });
+      if (roles.length) extra.set(id, roles);
     }
-    solve(slots, slotMatches, slotRefs);
+    solve(slots, slotMatches, slotRefs, extra);
   }
 
-  return { assignments, shortages };
+  return { assignments, shortages, roleAssignments, roleShortages };
 }

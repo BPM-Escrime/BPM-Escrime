@@ -23,10 +23,10 @@ const P = (refereeId: string, strip = 0): RefereeAssignment => ({
   strip,
   position: 0,
 });
-const A = (refereeId: string, position = 0): RefereeAssignment => ({
+const A = (refereeId: string, position = 0, strip = 0): RefereeAssignment => ({
   refereeId,
   role: 'A',
-  strip: 0,
+  strip,
   position,
 });
 const V = (refereeId: string): RefereeAssignment => ({
@@ -48,14 +48,20 @@ describe('checkRefereeRoles', () => {
     expect(checkRefereeRoles([V('a'), V('b')], t)?.code).toBe('referee_already_assigned');
   });
 
-  it('poule : jamais V ; poule dédoublée : un P par piste, ni A ni V', () => {
+  it('poule : jamais V ; poule dédoublée : sur chaque piste un P et des A, un arbitre sur une seule piste', () => {
     expect(checkRefereeRoles([P('a'), A('b')], { kind: 'pool', strips: 1 })).toBeNull();
     expect(checkRefereeRoles([P('a'), V('b')], { kind: 'pool', strips: 1 })?.code).toBe(
       'invalid_input'
     );
     const split = { kind: 'pool', strips: 2 } as const;
     expect(checkRefereeRoles([P('a', 0), P('b', 1)], split)).toBeNull();
-    expect(checkRefereeRoles([P('a', 0), A('b')], split)?.code).toBe('invalid_input');
+    expect(checkRefereeRoles([P('a', 0), A('b', 0, 0), P('c', 1), A('d', 0, 1)], split)).toBeNull();
+    expect(checkRefereeRoles([P('a', 0), P('b', 0)], split)?.code).toBe('referee_already_assigned');
+    expect(checkRefereeRoles([P('a', 0), A('a', 0, 1)], split)?.code).toBe(
+      'referee_already_assigned'
+    );
+    expect(checkRefereeRoles([P('a', 0), A('b', 0, 2)], split)?.code).toBe('invalid_input');
+    expect(checkRefereeRoles([P('a', 0), V('b')], split)?.code).toBe('invalid_input');
     expect(checkRefereeRoles([P('a', 0), P('b', 2)], split)?.code).toBe('invalid_input');
     expect(checkRefereeRoles([P('a', 0), P('a', 1)], split)?.code).toBe('referee_already_assigned');
     expect(checkRefereeRoles([V('a')], { kind: 'poolMatch', split: false })?.code).toBe(
@@ -81,6 +87,10 @@ describe('compatibilité et lecture', () => {
   it('match de poule : hérite de sa poule (poule dédoublée : le P de sa piste) sauf affectation propre', () => {
     expect(inheritedMatchRoles([P('a'), A('b')], null)).toEqual([P('a'), A('b')]);
     expect(inheritedMatchRoles([P('a', 0), P('b', 1)], 1)).toEqual([P('b')]);
+    // Poule dédoublée : le P et les A de sa piste, dans l'ordre
+    const split = [P('a', 0), P('b', 1), A('c', 0, 0), A('d', 0, 1), A('e', 1, 1)];
+    expect(inheritedMatchRoles(split, 1)).toEqual([P('b'), A('d', 0), A('e', 1)]);
+    expect(inheritedMatchRoles(split, 0)).toEqual([P('a'), A('c', 0)]);
     expect(effectiveMatchRoles([P('x')], [P('a'), A('b')], null)).toEqual([P('x')]);
     expect(effectiveMatchRoles([], [P('a'), A('b')], null)).toEqual([P('a'), A('b')]);
     expect(sameRefereeRoles([A('b'), P('a')], [P('a'), A('b')])).toBe(true);
@@ -103,6 +113,17 @@ describe('withRefereeRole', () => {
     // b devient principal : a quitte la rencontre
     list = withRefereeRole(list as RefereeAssignment[], 'b', 'P');
     expect(list).toEqual([P('b'), A('c', 0)]);
+  });
+
+  it('poule dédoublée : A posé sur sa piste, après les A de cette piste ; retrait par piste', () => {
+    let list = withRefereeRole([P('a', 0), P('b', 1)], 'c', 'A', 1) as RefereeAssignment[];
+    list = withRefereeRole(list, 'd', 'A', 0) as RefereeAssignment[];
+    list = withRefereeRole(list, 'e', 'A', 1) as RefereeAssignment[];
+    expect(list).toEqual([P('a', 0), P('b', 1), A('d', 0, 0), A('c', 0, 1), A('e', 1, 1)]);
+    // Un arbitre d'une piste ne passe pas sur l'autre
+    const moved = withRefereeRole(list, 'c', 'A', 0);
+    expect(isRoleViolation(moved) && moved.code).toBe('referee_already_assigned');
+    expect(withRefereeRole(list, null, 'A', 1)).toEqual([P('a', 0), P('b', 1), A('d', 0, 0)]);
   });
 
   it('null retire le P de la piste, les A ou le V ; P d’une autre piste refusé', () => {

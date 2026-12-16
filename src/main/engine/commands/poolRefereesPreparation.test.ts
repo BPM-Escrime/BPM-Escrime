@@ -234,29 +234,34 @@ d('generatePools : arbitres de la composition (docs/adr/0053)', () => {
     expect(sessionPools(comp.id).map(p => p.id)).toEqual(before);
   });
 
-  it('plus d’arbitres que maxRefereesPerPool : invalid_composition', async () => {
-    const comp = setup();
-    const a = referee(comp.id, 'Jean UN', 'Y');
-    const b = referee(comp.id, 'Paul DEUX', 'Z');
-    await expect(
-      invoke(ctx, 'generatePools', {
-        competitionId: comp.id,
-        composition: composition(comp.id, { 1: [a.id, b.id] }),
-        replace: true,
-      })
-    ).rejects.toMatchObject({ code: 'invalid_composition' });
+  it('sans plafond : trois arbitres acceptés, ordre conservé (P, A, A) (ADR-0053, 0084 §4 amendées)', async () => {
+    // maxRefereesPerPool n'est plus lu : 1 ne limite rien
+    const comp = setup({ maxRefereesPerPool: 1 });
+    const [a, b, c] = ['Y', 'Z', 'W'].map((club, i) => referee(comp.id, `Arb ${i}`, club));
+    await invoke(ctx, 'generatePools', {
+      competitionId: comp.id,
+      composition: composition(comp.id, { 1: [c.id, a.id, b.id] }),
+      replace: true,
+    });
+    const { state } = (await invoke(ctx, 'getCompetitionState', { competitionId: comp.id })) as {
+      state: { pools: Array<{ refereeRoles: Array<{ referee: { id: string }; role: string }> }> };
+    };
+    expect(state.pools[0].refereeRoles.map(r => [r.referee.id, r.role])).toEqual([
+      [c.id, 'P'],
+      [a.id, 'A'],
+      [b.id, 'A'],
+    ]);
   });
 
-  it('onze arbitres sur une poule : invalid_composition (pas de refus de schéma)', async () => {
+  it('onze arbitres sur une poule : acceptés, sans plafond', async () => {
     const comp = setup();
     const ids = Array.from({ length: 11 }, (_, i) => referee(comp.id, `Arb ${i}`, `K${i}`).id);
-    await expect(
-      invoke(ctx, 'generatePools', {
-        competitionId: comp.id,
-        composition: composition(comp.id, { 1: ids }),
-        replace: true,
-      })
-    ).rejects.toMatchObject({ code: 'invalid_composition' });
+    await invoke(ctx, 'generatePools', {
+      competitionId: comp.id,
+      composition: composition(comp.id, { 1: ids }),
+      replace: true,
+    });
+    expect(db.refereeAssignments.listByCompetition(comp.id)).toHaveLength(11);
   });
 
   it('journal inchangé : PoolsGenerated ne porte pas les arbitres', async () => {
@@ -277,8 +282,8 @@ d('generatePools : arbitres de la composition (docs/adr/0053)', () => {
     expect(JSON.stringify(last.payload)).not.toContain(r.id);
   });
 
-  it('maxRefereesPerPool = 2 : deux arbitres, le principal passe sur les matchs', async () => {
-    const comp = setup({ maxRefereesPerPool: 2 });
+  it('deux arbitres, le principal passe sur les matchs', async () => {
+    const comp = setup();
     const a = referee(comp.id, 'Jean UN', 'Y');
     const b = referee(comp.id, 'Paul DEUX', 'Z');
     await invoke(ctx, 'generatePools', {

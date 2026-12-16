@@ -30,6 +30,20 @@ const RefereeingSchema = z.strictObject({
   balance: z.boolean().optional(),
   maxConsecutiveMatches: Count.optional(),
   minRestTimeMinutes: Count.optional(),
+  /** Rôles posés par l'affectation automatique (docs/adr/0084 §4) */
+  roles: z
+    .strictObject({
+      assistant: z
+        .strictObject({
+          pools: z.boolean().optional(),
+          fromRound: z.number().int().min(2).nullable().optional(),
+        })
+        .optional(),
+      video: z
+        .strictObject({ fromRound: z.number().int().min(2).nullable().optional() })
+        .optional(),
+    })
+    .optional(),
 });
 
 const QuestConfigSchema = z.strictObject({

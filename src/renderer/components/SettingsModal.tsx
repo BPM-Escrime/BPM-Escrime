@@ -7,6 +7,7 @@ import React, { useState, useMemo, useId } from 'react';
 import { HINT, BOLD, SMALL_BTN, TOGGLE_LABEL } from './settingsModal.styles';
 import LanguageSelector from './LanguageSelector';
 import ProxySettingsSection from './ProxySettingsSection';
+import UpdateAutoStartSetting from './UpdateAutoStartSetting';
 import BackupDirSettingsSection from './BackupDirSettingsSection';
 import PrivacySettingsSection from './PrivacySettingsSection';
 import McpSettingsSection from './McpSettingsSection';
@@ -530,6 +531,7 @@ const SettingsModal: React.FC<SettingsModalProps> = (props: SettingsModalProps) 
                 <span style={TOGGLE_LABEL}>{t('settings.updates_enable')}</span>
               </label>
             </div>
+            <UpdateAutoStartSetting autoCheckEnabled={updateAutoCheck} />
             {updateDir && (
               <div className="form-group">
                 <label style={BOLD}>{t('settings.updates_dir')}</label>

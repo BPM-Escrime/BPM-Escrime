@@ -7,7 +7,10 @@
   amendée le 2026-12-12 (`assignMatches` d'une poule dédoublée : un arbitre par piste, ADR-0074
   §5, validé par le mainteneur) ; amendée le 2026-12-15 (arbitres avec leur rôle `P`, `A`, `V`
   par `assignMatches` et `assignReferee`, table `referee_assignments`,
-  [ADR-0084](0084-arbitres-multiples-roles.md), validé par le mainteneur le 2026-12-15)
+  [ADR-0084](0084-arbitres-multiples-roles.md), validé par le mainteneur le 2026-12-15) ;
+  amendée le 2026-12-16 (`assignReferees` `scope: 'tableauRound'` livré, ADR-0084 §5 ;
+  `assignReferee` sur une poule dédoublée : `P` ou `A` sur la piste désignée, ADR-0084 §1, §5 ;
+  validé par le mainteneur le 2026-12-16)
 - **Date** : 2026-11-20
 - **Tickets** : #1959, #1958, #1714, #1979
 
@@ -58,16 +61,20 @@ un arbitre différent.
   - Défaut : `DEFAULT_NEUTRALITY` et `DEFAULT_MATCHING_WEIGHTS`.
 - **Une commande** `assignReferees` dans le contrat ([ADR-0008](0008-nommage-contrat.md)).
   - Entrée : `{ competitionId, scope: 'pools' | 'tableauRound', round?, replace?, dryRun, expectedRevision }`.
+    _(Ajouté le 2026-12-16 : `scope: 'tableauRound'` livré, `round` = taille du tour ; principaux,
+    puis assistant et vidéo selon le réglage des rôles, [ADR-0084](0084-arbitres-multiples-roles.md)
+    §3-5.)_
   - Sortie : affectations, manques expliqués (condition de Hall), conflits.
   - Elle écrit toutes les affectations **dans une transaction**.
   - Les verrous manuels et les arbitres occupés ailleurs dans la journée (#1714) sont lus par le
     moteur, pas fournis par l'écran.
   - L'affectation manuelle d'un arbitre est une seconde commande, `assignReferee`
     (`{ matchId | poolId, refereeId, role? }` : `P` par défaut, remplace le principal ; `A` ou
-    `V` ajoute l'arbitre dans ce rôle ou l'y déplace ; poule dédoublée : `P` seul, `strip`
-    désigne la piste ; rôle déjà pris : `referee_already_assigned`,
+    `V` ajoute l'arbitre dans ce rôle ou l'y déplace ; poule dédoublée : `strip` désigne la
+    piste, `P` ou `A` sur cette piste, `V` refusé ; rôle déjà pris : `referee_already_assigned`,
     [ADR-0084](0084-arbitres-multiples-roles.md) §5-6). _(Amendé le 2026-12-15 : remplace
-    « (`{ matchId | poolId, refereeId }`) ».)_ Elle passe le même contrôle de neutralité, qui
+    « (`{ matchId | poolId, refereeId }`) ».)_ _(Amendé le 2026-12-16 : remplace « poule
+    dédoublée : `P` seul, `strip` désigne la piste ».)_ Elle passe le même contrôle de neutralité, qui
     avertit sans bloquer.
   - Les arbitres d'une poule lancée, choisis à la main à l'écran (onglet Poules, préparation
     figée de l'[ADR-0066](0066-preparation-poules-figee-au-lancement.md)), s'écrivent aussi par
