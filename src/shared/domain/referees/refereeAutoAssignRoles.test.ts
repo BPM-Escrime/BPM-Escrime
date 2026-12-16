@@ -144,16 +144,28 @@ describe('seconde passe : assistant en poules (ADR-0084 §3, §4)', () => {
     expect(extraOf(res, p1.matches[0].id)).toEqual(['A:LEGER']);
   });
 
-  it('poule dédoublée : N principaux, ni assistant ni vidéo, même si le réglage en demande', () => {
+  it('poule dédoublée : un principal et au plus un assistant par piste, jamais de vidéo', () => {
     const split = pool('p1', 1, ['A', 'B'], [1, 2]);
-    const refs = ['R1', 'R2', 'R3', 'R4'].map(id => referee(id, `Z${id}`));
+    const refs = ['R1', 'R2', 'R3', 'R4', 'R5'].map(id => referee(id, `Z${id}`));
     const res = autoAssignReferees(split.matches, [split], refs, {
       neutrality: NEUTRAL,
       roles: roles({ assistant: { pools: true, fromRound: 64 }, video: { fromRound: 64 } }),
     });
-    expect(new Set(split.matches.map(m => res.assignments.get(m.id)?.id)).size).toBe(2);
+    const principals = split.matches.map(m => res.assignments.get(m.id)!.id);
+    const extras = split.matches.map(m => res.roleAssignments.get(m.id) ?? []);
+    expect(extras.map(e => e.map(x => x.role))).toEqual([['A'], ['A']]);
+    // Quatre arbitres distincts : deux pistes jouent en même temps
+    expect(new Set([...principals, ...extras.flat().map(x => x.referee.id)]).size).toBe(4);
+  });
+
+  it('poule dédoublée sans réglage d’assistant : principaux seulement', () => {
+    const split = pool('p1', 1, ['A', 'B'], [1, 2]);
+    const refs = ['R1', 'R2', 'R3', 'R4'].map(id => referee(id, `Z${id}`));
+    const res = autoAssignReferees(split.matches, [split], refs, {
+      neutrality: NEUTRAL,
+      roles: roles({ video: { fromRound: 64 } }),
+    });
     expect(res.roleAssignments.size).toBe(0);
-    expect(res.roleShortages).toEqual([]);
   });
 });
 

@@ -103,8 +103,8 @@ export function setRefereeingSettings(
   const { dryRun, ...change } = patch;
   // Relu en base : jamais d'écriture depuis un état d'écran périmé
   const comp = getCompetitionOrThrow(ctx, competitionId);
-  // Premiers rôles enregistrés : partis des anciens réglages d'expert (docs/adr/0084 §4)
-  const refereeing = mergeRefereeing(comp.settings?.refereeing, change, comp.settings);
+  // Rôles champ par champ ; maxRefereesPerMatch relu, jamais écrit (docs/adr/0084 §4)
+  const refereeing = mergeRefereeing(comp.settings?.refereeing, change);
   const out = { dryRun: !!dryRun, refereeing: resolveRefereeing(refereeing, comp.settings) };
   if (dryRun) return out;
   ctx.db.updateCompetition(competitionId, {
@@ -221,12 +221,18 @@ export function assignPoolReferees(
     referee: string;
     refereeId: string;
     role: RefereeRole;
+    strip: number;
   }> = [];
   const warnings: string[] = [];
-  /** Assistant trouvé par la seconde passe (docs/adr/0084 §3) ; poule dédoublée : aucun */
-  const assistantOf = (pool: Pool): Referee | undefined =>
-    pool.matches.flatMap(m => result.roleAssignments.get(m.id) ?? []).find(a => a.role === 'A')
-      ?.referee;
+  const named = (r: Referee): Referee => referees.find(x => x.id === r.id) ?? r;
+  /**
+   * Assistant trouvé par la seconde passe (docs/adr/0084 §3) sur les matchs d'une piste : un par
+   * poule, ou un par piste d'une poule dédoublée
+   */
+  const assistantOf = (ms: Pool['matches']): Referee | undefined => {
+    const a = ms.flatMap(m => result.roleAssignments.get(m.id) ?? []).find(e => e.role === 'A');
+    return a ? named(a.referee) : undefined;
+  };
   // Arbitres écrits par poule : principaux trouvés ; assistants de la seconde passe si le
   // réglage en demande, sinon gardés (docs/adr/0084)
   const written = new Map<
@@ -238,33 +244,59 @@ export function assignPoolReferees(
     const found = refsOfPool(pool);
     // Poule sans match (rare) : pas de créneau, l'arbitre n'est pas choisi
     if (found.length === 0) return pool;
-    const refs = found.map(f => referees.find(r => r.id === f.id) ?? f);
+    const refs = found.map(named);
     const split = isSplitPool(pool);
-    const assistantFound = split ? undefined : assistantOf(pool);
-    const assistant = assistantFound
-      ? (referees.find(r => r.id === assistantFound.id) ?? assistantFound)
-      : undefined;
-    for (const [ref, role] of [
-      ...refs.map(r => [r, 'P'] as const),
-      ...(assistant ? [[assistant, 'A'] as const] : []),
-    ]) {
+    // Matchs de la piste de rang i (poule ordinaire : tous)
+    const seriesMatches = (i: number) =>
+      split ? pool.matches.filter(m => m.strip === pool.strips![i]) : pool.matches;
+    const assistantsFound = rules.roles.assistant.pools
+      ? refs.flatMap((_, i) => {
+          const a = assistantOf(seriesMatches(i));
+          return a ? [{ referee: a, strip: i }] : [];
+        })
+      : [];
+    for (const [i, ref] of refs.entries()) {
       const name = `${ref.firstName} ${ref.lastName}`.trim();
-      assignments.push({ poolNumber: pool.number, referee: name, refereeId: ref.id, role });
+      assignments.push({
+        poolNumber: pool.number,
+        referee: name,
+        refereeId: ref.id,
+        role: 'P',
+        strip: i,
+      });
     }
-    if (!split && rules.roles.assistant.pools && !assistant)
-      warnings.push(`Poule ${pool.number} : aucun assistant disponible`);
-    if (isSplitPool(pool) && refs.length < pool.strips!.length)
+    for (const a of assistantsFound) {
+      const name = `${a.referee.firstName} ${a.referee.lastName}`.trim();
+      assignments.push({
+        poolNumber: pool.number,
+        referee: name,
+        refereeId: a.referee.id,
+        role: 'A',
+        strip: a.strip,
+      });
+    }
+    if (rules.roles.assistant.pools)
+      for (const i of refs.keys())
+        if (!assistantsFound.some(a => a.strip === i))
+          warnings.push(
+            split
+              ? `Poule ${pool.number} : aucun assistant disponible sur la piste ${pool.strips![i]}`
+              : `Poule ${pool.number} : aucun assistant disponible`
+          );
+    if (split && refs.length < pool.strips!.length)
       warnings.push(
         `Poule ${pool.number} : piste ${pool.strips![refs.length]} sans arbitre (un par piste)`
       );
-    const assistants: RefereeAssignment[] =
-      !split && rules.roles.assistant.pools
-        ? assistant
-          ? [{ refereeId: assistant.id, role: 'A', strip: 0, position: 0 }]
-          : []
-        : (book?.pool(pool.id) ?? []).filter(
-            a => a.role === 'A' && !refs.some(r => r.id === a.refereeId)
-          );
+    const assistants: RefereeAssignment[] = rules.roles.assistant.pools
+      ? assistantsFound.map(a => ({
+          refereeId: a.referee.id,
+          role: 'A',
+          strip: a.strip,
+          position: 0,
+        }))
+      : (book?.pool(pool.id) ?? []).filter(
+          a => a.role === 'A' && !refs.some(r => r.id === a.refereeId) && a.strip < refs.length
+        );
     const { pool: next, changes } = withPoolReferees(pool, refs);
     written.set(pool.id, {
       roles: [
@@ -348,8 +380,9 @@ export interface TableauRoundUnassigned {
  * groupes, ni exempt ni match joué), puis assistant et vidéo selon le réglage des rôles, par le
  * moteur unique. Un tour est un créneau : un arbitre déjà posé sur un match gardé du tour, ou
  * posé par cette commande dans un rôle, n'est pris dans aucun autre rôle du tour (docs/adr/0084
- * §3, §6). Sans `replace`, seuls les matchs sans arbitre sont affectés ; un match sans principal
- * trouvé garde ses arbitres. Écriture : table des rôles et principal en session, une transaction.
+ * §3, §6). Sans `replace`, seuls les matchs sans arbitre sont affectés (un match qui a déjà son
+ * principal n'est pas complété d'un assistant ou d'une vidéo) ; avec `replace`, un match sans
+ * principal trouvé perd ses anciens arbitres. Écriture : table des rôles et principal en session, une transaction.
  */
 export function assignTableauRoundReferees(
   ctx: CommandContext,
@@ -419,7 +452,16 @@ export function assignTableauRoundReferees(
   const touched = new Set<TableauSlot>();
   for (const { slot, m } of targets) {
     const found = result.assignments.get(m.id);
-    if (!found) continue;
+    if (!found) {
+      // replace : le match perd ses anciens arbitres (candidats ailleurs dans le tour, ils ne
+      // peuvent pas y rester : jamais deux rencontres simultanées, docs/adr/0084 §6)
+      if (options.replace && rolesOf(m).length > 0) {
+        writes.push({ target: tableauTargetId(competitionId, m.id), roles: [] });
+        slot.matches = slot.matches.map(x => (x.id === m.id ? withReferee(x, null) : x));
+        touched.add(slot);
+      }
+      continue;
+    }
     const principal = byId.get(found.id) ?? found;
     const extra = (result.roleAssignments.get(m.id) ?? []).map(e => ({
       role: e.role,
@@ -494,6 +536,7 @@ export function assignTableauRoundReferees(
       referee: string;
       refereeId: string;
       role: RefereeRole;
+      strip: number;
     }>,
     matchAssignments,
     unassigned: [] as Array<{
@@ -691,7 +734,7 @@ function assignMatchReferee(
  * assignMatchReferee) ou pour une poule (`poolNumber`). Rôle (docs/adr/0084 §5) : P (défaut)
  * remplace le principal, qui passe sur les matchs de la poule ; A ajoute un assistant ou y
  * déplace l'arbitre ; une poule n'a jamais de V ; poule dédoublée : `strip` désigne la piste,
- * principal seulement. La neutralité est contrôlée et signalée sans bloquer : le DT tranche.
+ * qui a son principal et ses assistants (docs/adr/0084 §1). La neutralité est contrôlée et signalée sans bloquer : le DT tranche.
  * refereeId null : retire le principal (ou les assistants avec le rôle A).
  */
 export function assignPoolReferee(
@@ -717,14 +760,9 @@ export function assignPoolReferee(
   const pool = pools.find(p => p.number === input.poolNumber);
   if (!pool) throw new CommandError('pool_not_found', `Poule ${input.poolNumber} introuvable`);
   const role = input.role ?? 'P';
-  // Poule dédoublée : un arbitre par piste, la piste est exigée (docs/adr/0074 §5)
+  // Poule dédoublée : la piste est exigée ; son principal et ses assistants (docs/adr/0084 §1)
   const split = isSplitPool(pool);
   const series = split ? pool.strips!.indexOf(input.strip ?? -1) : 0;
-  if (split && role !== 'P')
-    throw new CommandError(
-      'invalid_input',
-      `Poule ${pool.number} dédoublée : un principal par piste, ni assistant ni vidéo (docs/adr/0074 §5)`
-    );
   if (split && series < 0)
     throw new CommandError(
       'invalid_input',

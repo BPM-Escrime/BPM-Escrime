@@ -6,7 +6,8 @@
  * appariement optimal (refereeMatching). Les matchs d'un créneau reçoivent son arbitre.
  * Seconde passe (docs/adr/0084 §3) : après les principaux, une passe par rôle (A, puis V) avec
  * les arbitres restants du tour, mêmes règles ; un arbitre posé sur un tour, dans n'importe quel
- * rôle, n'est plus candidat pour ce tour. Poule dédoublée : ni A ni V.
+ * rôle, n'est plus candidat pour ce tour. Au plus un A par poule, et par piste d'une poule
+ * dédoublée (amendement du 2026-12-16) ; jamais de V en poule.
  * Licensed under GPL-3.0
  */
 
@@ -297,8 +298,8 @@ export function autoAssignReferees<M extends AssignableMatch>(
       });
       poolSlotMatches.set(id, own);
       poolSlotRefs.set(id, { kind: 'pool', number: pool.number });
-      // Assistant en poules ; poule dédoublée : ni A ni V (docs/adr/0084 §3)
-      if (strip === null && options.roles?.assistant.pools) poolExtra.set(id, ['A']);
+      // Assistant en poules, un par piste d'une poule dédoublée ; jamais de V (docs/adr/0084 §3)
+      if (options.roles?.assistant.pools) poolExtra.set(id, ['A']);
     }
   }
   solve(poolSlots, poolSlotMatches, poolSlotRefs, poolExtra);

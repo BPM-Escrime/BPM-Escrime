@@ -7,7 +7,9 @@
   amendée le 2026-12-12 (`assignMatches` d'une poule dédoublée : un arbitre par piste, ADR-0074
   §5, validé par le mainteneur) ; amendée le 2026-12-15 (arbitres avec leur rôle `P`, `A`, `V`
   par `assignMatches` et `assignReferee`, table `referee_assignments`,
-  [ADR-0084](0084-arbitres-multiples-roles.md), validé par le mainteneur le 2026-12-15)
+  [ADR-0084](0084-arbitres-multiples-roles.md), validé par le mainteneur le 2026-12-15) ;
+  amendée le 2026-12-16 (`assignReferees` `scope: 'tableauRound'` livré, ADR-0084 §5, validé
+  par le mainteneur le 2026-12-16)
 - **Date** : 2026-11-20
 - **Tickets** : #1959, #1958, #1714, #1979
 

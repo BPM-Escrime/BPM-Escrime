@@ -52,7 +52,15 @@ const ResolvedRefereeing = z.object({
   maxConsecutiveMatches: z.number(),
   minRestTimeMinutes: z.number(),
   roles: z.object({
-    assistant: z.object({ pools: z.boolean(), fromRound: z.number().int().nullable() }),
+    assistant: z.object({
+      pools: z.boolean(),
+      fromRound: z
+        .union([z.number().int(), z.literal('all')])
+        .nullable()
+        .describe(
+          '« all » : tout le tableau (compatibilité de maxRefereesPerMatch, jamais écrite)'
+        ),
+    }),
     video: z.object({ fromRound: z.number().int().nullable() }),
   }),
 });
@@ -60,7 +68,7 @@ const ResolvedRefereeing = z.object({
 export const refereeingOperations = {
   setRefereeingSettings: command({
     description:
-      'Réglages d’affectation des arbitres de l’épreuve (neutralité club / nation / ligue, équilibrage de la charge, rotation, rôles posés par l’affectation automatique). Seuls les champs fournis changent ; les autres réglages de l’épreuve sont conservés. « roles » (docs/adr/0084 §4) : assistant en poules et dans le tableau à partir d’un tour, arbitre vidéo à partir d’un tour ; absent : ni assistant ni vidéo (anciens réglages maxRefereesPerPool / maxRefereesPerMatch relus en compatibilité : 2 ou plus, assistant en poules ou dans tout le tableau).',
+      'Réglages d’affectation des arbitres de l’épreuve (neutralité club / nation / ligue, équilibrage de la charge, rotation, rôles posés par l’affectation automatique). Seuls les champs fournis changent ; les autres réglages de l’épreuve sont conservés. « roles » (docs/adr/0084 §4) : assistant en poules et dans le tableau à partir d’un tour, arbitre vidéo à partir d’un tour ; absent : ni assistant ni vidéo ; « assistant.fromRound » absent : maxRefereesPerMatch relu en compatibilité (2 ou plus : assistant dans tout le tableau, rendu « all »). maxRefereesPerPool n’est plus lu. L’affectation automatique pose au plus un assistant par poule (par piste d’une poule dédoublée) ; au-delà, à la main.',
     input: z.object({
       competitionId: CompetitionId,
       neutrality: Neutrality.optional(),
@@ -131,6 +139,10 @@ export const refereeingOperations = {
           referee: z.string(),
           refereeId: z.string(),
           role: RefereeRoleSchema,
+          strip: z
+            .number()
+            .int()
+            .describe('Rang de la piste (poule dédoublée : 0 à N − 1 ; sinon 0)'),
         })
       ),
       matchAssignments: z.array(
@@ -181,7 +193,7 @@ export const refereeingOperations = {
   assignReferee: command({
     description:
       'Arbitre choisi à la main (docs/adr/0014), pour une poule (« poolNumber » : il remplace l’arbitre principal et passe sur les matchs de la poule) ou pour un match (« matchId » : poule, tableau ou consolante, ce match seulement). Un arbitre non neutre est accepté et signalé (« conflicts »). « refereeId: null » retire l’arbitre. ' +
-      '« role » (docs/adr/0084) : P par défaut (remplace le principal) ; A ou V ajoute l’arbitre dans ce rôle ou l’y déplace (A avec null : retire les assistants, V avec null : l’arbitre vidéo). Poule : jamais V ; poule dédoublée : principal seulement, « strip » désigne la piste. Match de poule sans arbitre propre : il reprend ceux de sa poule (null l’y ramène). Rôle déjà pris (second V, arbitre déjà principal d’une autre piste) : referee_already_assigned.',
+      '« role » (docs/adr/0084) : P par défaut (remplace le principal) ; A ou V ajoute l’arbitre dans ce rôle ou l’y déplace (A avec null : retire les assistants, de la piste en poule dédoublée ; V avec null : l’arbitre vidéo). Poule : jamais V ; poule dédoublée : « strip » désigne la piste, qui a son P et ses A (un arbitre sur une seule piste). Match de poule sans arbitre propre : il reprend ceux de sa poule (null l’y ramène). Rôle déjà pris (second V, arbitre déjà sur une autre piste) : referee_already_assigned.',
     input: z
       .object({
         competitionId: CompetitionId,

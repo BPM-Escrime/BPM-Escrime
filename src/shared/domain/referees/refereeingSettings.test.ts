@@ -55,28 +55,36 @@ describe('réglage des rôles (ADR-0084 §4)', () => {
     });
   });
 
-  it('compatibilité : maxRefereesPerPool / maxRefereesPerMatch ≥ 2 relus, jamais de vidéo', () => {
-    expect(resolveRefereeRoles(undefined, { maxRefereesPerPool: 2 })).toEqual({
-      assistant: { pools: true, fromRound: null },
+  it('compatibilité : maxRefereesPerMatch ≥ 2 relu (tout le tableau), jamais de vidéo', () => {
+    const match = resolveRefereeRoles(undefined, { maxRefereesPerMatch: 3 });
+    expect(match).toEqual({
+      assistant: { pools: false, fromRound: WHOLE_TABLEAU },
       video: { fromRound: null },
     });
-    const match = resolveRefereeRoles(undefined, { maxRefereesPerMatch: 3 });
-    expect(match.assistant).toEqual({ pools: false, fromRound: WHOLE_TABLEAU });
+    expect(WHOLE_TABLEAU).toBe('all');
     // Tout le tableau : de la finale au plus grand tour
     expect(extraRolesForRound(match, 2)).toEqual(['A']);
-    expect(extraRolesForRound(match, 512)).toEqual(['A']);
-    expect(
-      resolveRefereeRoles(undefined, { maxRefereesPerPool: 1, maxRefereesPerMatch: 1 })
-    ).toEqual(NO_EXTRA_ROLES);
+    expect(extraRolesForRound(match, 1024)).toEqual(['A']);
+    expect(resolveRefereeRoles(undefined, { maxRefereesPerMatch: 1 })).toEqual(NO_EXTRA_ROLES);
   });
 
-  it('le réglage des rôles remplace les anciens réglages', () => {
-    expect(
-      resolveRefereeing(
-        { roles: { assistant: { pools: false } } },
-        { maxRefereesPerPool: 3, maxRefereesPerMatch: 3 }
-      ).roles
-    ).toEqual(NO_EXTRA_ROLES);
+  it('maxRefereesPerPool n’est plus lu (amendement du 2026-12-16)', () => {
+    const settings = { maxRefereesPerPool: 3, maxRefereesPerMatch: 1 };
+    expect(resolveRefereeing(undefined, settings).roles).toEqual(NO_EXTRA_ROLES);
+  });
+
+  it('le réglage enregistré l’emporte : fromRound null (jamais) ou une taille', () => {
+    const legacy = { maxRefereesPerMatch: 3 };
+    expect(resolveRefereeing({ roles: { assistant: { fromRound: null } } }, legacy).roles).toEqual(
+      NO_EXTRA_ROLES
+    );
+    expect(resolveRefereeRoles({ assistant: { fromRound: 8 } }, legacy).assistant.fromRound).toBe(
+      8
+    );
+    // fromRound absent : l'ancien réglage reste relu
+    expect(resolveRefereeRoles({ video: { fromRound: 4 } }, legacy).assistant.fromRound).toBe(
+      WHOLE_TABLEAU
+    );
   });
 
   it('à partir du tour fromRound : ce tour et les suivants (plus petits)', () => {
@@ -87,17 +95,15 @@ describe('réglage des rôles (ADR-0084 §4)', () => {
     expect(extraRolesForRound(r, 2)).toEqual(['A', 'V']);
   });
 
-  it('fusion : rôles champ par champ ; premiers rôles partis de la compatibilité', () => {
-    expect(
-      mergeRefereeing(undefined, { roles: { video: { fromRound: 4 } } }, { maxRefereesPerPool: 2 })
-    ).toEqual({
-      roles: { assistant: { pools: true, fromRound: null }, video: { fromRound: 4 } },
+  it('fusion : rôles champ par champ, jamais de valeur de compatibilité écrite', () => {
+    expect(mergeRefereeing(undefined, { roles: { video: { fromRound: 4 } } })).toEqual({
+      roles: { video: { fromRound: 4 } },
     });
     expect(
       mergeRefereeing(
         { roles: { assistant: { pools: true, fromRound: 8 } } },
         { roles: { assistant: { fromRound: null } } }
       )
-    ).toEqual({ roles: { assistant: { pools: true, fromRound: null }, video: {} } });
+    ).toEqual({ roles: { assistant: { pools: true, fromRound: null } } });
   });
 });

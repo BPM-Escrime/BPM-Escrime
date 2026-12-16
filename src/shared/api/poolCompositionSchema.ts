@@ -31,7 +31,9 @@ export const PoolRefereeRoleInput = RefereeRoleInput.extend({
     .min(0)
     .max(3)
     .optional()
-    .describe('Poule dédoublée : rang de la piste (0 à N − 1) de ce principal ; absent : 0'),
+    .describe(
+      'Poule dédoublée : rang de la piste (0 à N − 1) de cet arbitre (principal ou assistant) ; absent : 0'
+    ),
 });
 /**
  * Raison d'avertir sur un arbitre prévu : neutralité (ADR-0014) ou arbitre occupé sur une autre
@@ -50,17 +52,17 @@ export const PoolCompositionItem = z.object({
   fencerIds: z.array(Id).min(2).max(30),
   matches: z.array(z.object({ matchId: Id, fencerAId: Id, fencerBId: Id })).max(500),
   refereeIds: z
-    // Plafond contrôlé par le moteur (maxRefereesPerPool) : refus invalid_composition (ADR-0053)
+    // Sans plafond (docs/adr/0053, 0084 §4 amendées) ; poule dédoublée : un principal par piste
     .array(Id)
     .optional()
     .describe(
-      'Arbitres prévus à la préparation, principal d’abord, suivants assistants (au plus maxRefereesPerPool), docs/adr/0053'
+      'Arbitres prévus à la préparation, principal d’abord, suivants assistants dans l’ordre (poule dédoublée : un principal par piste), docs/adr/0053, 0084'
     ),
   referees: z
     .array(PoolRefereeRoleInput)
     .optional()
     .describe(
-      'Arbitres prévus avec leur rôle (P, A ; poule dédoublée : un P par piste), à la place de « refereeIds », docs/adr/0084'
+      'Arbitres prévus avec leur rôle (P, A ; poule dédoublée : sur chaque piste, « strip », son P puis ses A), à la place de « refereeIds », docs/adr/0084'
     ),
 });
 /** Arbitre non neutre ou occupé ailleurs dans la journée : signalé sans refus (docs/adr/0014, 0053) */

@@ -249,12 +249,12 @@ d('assignReferees scope pools : seconde passe assistant (ADR-0084 §3, §4)', ()
   });
 });
 
-d('compatibilité maxRefereesPerPool / maxRefereesPerMatch (ADR-0084 §4)', () => {
-  it('maxRefereesPerPool ≥ 2 : assistant en poules ; maxRefereesPerMatch ≥ 2 : dans tout le tableau', async () => {
+d('compatibilité maxRefereesPerMatch ; maxRefereesPerPool plus lu (ADR-0084 §4 amendé)', () => {
+  it('maxRefereesPerPool ignoré ; maxRefereesPerMatch ≥ 2 : assistant dans tout le tableau, jamais écrit', async () => {
     const comp = setup({ maxRefereesPerPool: 2, maxRefereesPerMatch: 2 });
     referees(comp.id, 8);
     const pools = await call('assignReferees', { competitionId: comp.id });
-    expect(pools.assignments.filter((a: { role: string }) => a.role === 'A')).toHaveLength(2);
+    expect(pools.assignments.map((a: { role: string }) => a.role)).toEqual(['P', 'P']);
     toTableau(comp.id);
     const quarters = await call('assignReferees', {
       competitionId: comp.id,
@@ -266,13 +266,217 @@ d('compatibilité maxRefereesPerPool / maxRefereesPerMatch (ADR-0084 §4)', () =
       4
     );
     expect(quarters.matchAssignments.some((a: { role: string }) => a.role === 'V')).toBe(false);
-    // Le réglage des rôles enregistré l'emporte, et part des anciens réglages
+    // Réglage des rôles enregistré champ par champ : la compatibilité reste relue, jamais écrite
     const set = await call('setRefereeingSettings', {
       competitionId: comp.id,
       roles: { video: { fromRound: 2 } },
     });
-    expect(set.refereeing.roles.assistant.pools).toBe(true);
+    expect(set.refereeing.roles.assistant).toEqual({ pools: false, fromRound: 'all' });
     expect(set.refereeing.roles.video.fromRound).toBe(2);
-    expect(db.getCompetition(comp.id)!.settings.refereeing?.roles?.video).toEqual({ fromRound: 2 });
+    expect(db.getCompetition(comp.id)!.settings.refereeing?.roles).toEqual({
+      video: { fromRound: 2 },
+    });
+    // null enregistré : jamais, l'ancien réglage n'est plus relu
+    const off = await call('setRefereeingSettings', {
+      competitionId: comp.id,
+      roles: { assistant: { fromRound: null } },
+    });
+    expect(off.refereeing.roles.assistant.fromRound).toBeNull();
+  });
+});
+
+d('tableauRound : replace, occupés, groupes (ADR-0084 §5, §6)', () => {
+  it('replace : un match sans principal trouvé perd ses anciens arbitres ; chaque arbitre sur un quart au plus', async () => {
+    const comp = setup();
+    toTableau(comp.id);
+    const quarters = quarterIds(comp.id);
+    const tableau = (
+      db.getSessionState(comp.id) as {
+        tableauMatches: Array<{ id: string; fencerA: { club: string } | null; referee: unknown }>;
+      }
+    ).tableauMatches;
+    // Trois arbitres du club d'un tireur du premier quart : aucun n'y est neutre
+    const club = tableau.find(m => m.id === quarters[0])!.fencerA!.club;
+    for (let i = 0; i < 3; i++) db.createReferee(comp.id, { name: `Arbitre R${i}`, club } as never);
+    const refs = db.getRefereesByCompetition(comp.id);
+    for (const r of refs) db.updateReferee(r.id, { status: 'available' } as never);
+    // Premier quart arbitré à la main (non neutre, accepté)
+    await call('assignMatches', {
+      competitionId: comp.id,
+      matches: [{ matchId: quarters[0], referees: [{ refereeId: refs[0].id, role: 'P' }] }],
+    });
+    const out = await call('assignReferees', {
+      competitionId: comp.id,
+      scope: 'tableauRound',
+      round: 8,
+      replace: true,
+    });
+    expect(out.matchAssignments).toHaveLength(3);
+    const posted = [...table(comp.id).values()].flat().map(([ref]) => ref);
+    expect(posted).toHaveLength(3);
+    expect(new Set(posted).size).toBe(3);
+    // Le premier quart : ni table, ni colonne, ni principal en session
+    expect(table(comp.id).has(`match:${comp.id}-${quarters[0]}`)).toBe(false);
+    expect(db.getMatch(`${comp.id}-${quarters[0]}`)?.referee ?? null).toBeNull();
+    const inSession = (
+      db.getSessionState(comp.id) as { tableauMatches: Array<{ id: string; referee: unknown }> }
+    ).tableauMatches.find(m => m.id === quarters[0])!;
+    expect(inSession.referee).toBeNull();
+  });
+
+  it('sans replace : un match qui a déjà son principal n’est pas complété d’un assistant', async () => {
+    const comp = setup();
+    const refs = referees(comp.id, 6);
+    toTableau(comp.id);
+    await call('setRefereeingSettings', {
+      competitionId: comp.id,
+      roles: { assistant: { fromRound: 8 } },
+    });
+    const [first] = quarterIds(comp.id);
+    await call('assignMatches', {
+      competitionId: comp.id,
+      matches: [{ matchId: first, referees: [{ refereeId: refs[0].id, role: 'P' }] }],
+    });
+    await call('assignReferees', { competitionId: comp.id, scope: 'tableauRound', round: 8 });
+    expect(table(comp.id).get(`match:${comp.id}-${first}`)).toEqual([[refs[0].id, 'P']]);
+  });
+
+  it('arbitre occupé sur une autre épreuve de la journée, ou absent : dans aucun rôle', async () => {
+    const comp = setup();
+    const refs = referees(comp.id, 12);
+    toTableau(comp.id);
+    await call('setRefereeingSettings', {
+      competitionId: comp.id,
+      roles: { assistant: { fromRound: 8 }, video: { fromRound: 8 } },
+    });
+    const [busy, late] = refs;
+    vi.spyOn(db.eventDays, 'getCompetitionDayId').mockReturnValue('d1');
+    vi.spyOn(db.eventDays, 'getLinks').mockReturnValue({ [busy.id]: 'dr1', [late.id]: 'dr2' });
+    vi.spyOn(db.eventDays, 'getAssignments').mockReturnValue([
+      {
+        dayRefereeId: 'dr1',
+        competitionId: 'autre',
+        competitionTitle: 'Autre épreuve',
+        refereeId: 'x',
+        kind: 'pool',
+        number: 1,
+        strip: 1,
+      },
+    ] as never);
+    vi.spyOn(db.dayUnavailability, 'list').mockReturnValue([
+      {
+        id: 'w1',
+        eventDayId: 'd1',
+        resource: 'referee',
+        dayRefereeId: 'dr2',
+        strip: null,
+        start: null,
+        end: new Date(Date.now() + 3 * 3_600_000).toISOString(),
+        reason: 'arrival',
+        createdAt: '',
+        updatedAt: '',
+      },
+    ] as never);
+    const out = await call('assignReferees', {
+      competitionId: comp.id,
+      scope: 'tableauRound',
+      round: 8,
+    });
+    // 10 arbitres libres pour 12 places : aucun rôle pour les deux écartés
+    expect(out.matchAssignments).toHaveLength(10);
+    const posted = [...table(comp.id).values()].flat().map(([ref]) => ref);
+    expect(posted).not.toContain(busy.id);
+    expect(posted).not.toContain(late.id);
+  });
+
+  it('tableaux des groupes : le tour de chaque groupe, un seul créneau', async () => {
+    const comp = db.createCompetition({
+      title: 'Groupes',
+      date: new Date('2026-12-16'),
+      weapon: Weapon.EPEE,
+      gender: Gender.MIXED,
+      category: Category.SENIOR,
+      settings: {
+        ...buildDefaultCompetitionSettings({ weapon: Weapon.EPEE, category: Category.SENIOR }),
+        postPoolSplitCriteria: 'gender',
+      } as never,
+    });
+    for (let i = 0; i < 8; i++)
+      db.addFencer(comp.id, {
+        lastName: `NOM${i}`,
+        firstName: `P${i}`,
+        gender: i % 2 === 0 ? Gender.FEMALE : Gender.MALE,
+        club: `C${i}`,
+        ranking: i + 1,
+        status: FencerStatus.CHECKED_IN,
+      });
+    generatePools(ctx, comp.id, { poolCount: 2 });
+    for (let guard = 0; guard < 50; guard++) {
+      const ready = listMatches(ctx, comp.id, { state: 'ready' }).filter(m => m.kind === 'pool');
+      if (ready.length === 0) break;
+      for (const m of ready)
+        recordScore(ctx, comp.id, { matchId: m.matchId, scoreA: 5, scoreB: 2 });
+    }
+    await call('generateTableau', { competitionId: comp.id, group: 'F' });
+    await call('generateTableau', { competitionId: comp.id, group: 'M' });
+    referees(comp.id, 4);
+    const out = await call('assignReferees', {
+      competitionId: comp.id,
+      scope: 'tableauRound',
+      round: 4,
+    });
+    const groups = (
+      db.getSessionState(comp.id) as {
+        groupTableaux: Record<
+          string,
+          { tableauMatches: Array<{ id: string; round: number; referee: { id: string } | null }> }
+        >;
+      }
+    ).groupTableaux;
+    const semis = Object.values(groups).flatMap(g => g.tableauMatches.filter(m => m.round === 4));
+    expect(semis).toHaveLength(4);
+    expect(out.matchAssignments).toHaveLength(4);
+    // Chaque demie de chaque groupe a son principal en session, quatre arbitres distincts
+    expect(new Set(semis.map(m => m.referee?.id)).size).toBe(4);
+  });
+});
+
+d('assignReferees scope pools : poule dédoublée (ADR-0084 §1, §3 amendés)', () => {
+  it('un principal et un assistant par piste, écrits avec leur piste', async () => {
+    const comp = setup();
+    referees(comp.id, 8);
+    const pools = (db.getSessionState(comp.id) as { pools: Array<Record<string, any>> }).pools;
+    await call('generatePools', {
+      competitionId: comp.id,
+      composition: pools.map((p, i) => ({
+        poolId: p.id,
+        number: p.number,
+        fencerIds: p.fencers.map((f: { id: string }) => f.id),
+        matches: p.matches.map((m: Record<string, any>) => ({
+          matchId: m.id,
+          fencerAId: m.fencerA.id,
+          fencerBId: m.fencerB.id,
+        })),
+        strips: [i * 2 + 1, i * 2 + 2],
+      })),
+      replace: true,
+    });
+    await call('setRefereeingSettings', {
+      competitionId: comp.id,
+      roles: { assistant: { pools: true } },
+    });
+    const out = await call('assignReferees', { competitionId: comp.id });
+    expect(out.assignments).toHaveLength(8);
+    for (const [key, list] of table(comp.id)) {
+      if (!key.startsWith('pool:')) continue;
+      expect(list.map(([, role]) => role)).toEqual(['P', 'P', 'A', 'A']);
+    }
+    const rows = db.refereeAssignments
+      .listByCompetition(comp.id)
+      .filter(a => a.targetKind === 'pool' && a.role === 'A');
+    expect(rows.map(a => a.strip).sort()).toEqual([0, 0, 1, 1]);
+    expect(
+      new Set(db.refereeAssignments.listByCompetition(comp.id).map(a => a.refereeId)).size
+    ).toBe(8);
   });
 });
