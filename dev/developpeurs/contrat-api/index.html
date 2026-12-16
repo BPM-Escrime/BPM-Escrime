@@ -3224,8 +3224,12 @@ L'IPC Electron et les outils MCP en sont dérivés ; le WebSocket suivra (lot 3)
 <td>réglages de l'épreuve, inscriptions, arbitres</td>
 </tr>
 <tr>
-<td><code>station:admin</code>, <code>remote:admin</code>, <code>club:*</code></td>
-<td>fonctions du poste (<code>STATION_PERMISSIONS</code>) : jamais sur le réseau, pas de journal</td>
+<td><code>station:admin</code>, <code>remote:admin</code></td>
+<td>fonctions du poste (<code>STATION_PERMISSIONS</code>) : jamais sur le réseau (sauf <code>admin</code> en <code>--server</code>), pas de journal</td>
+</tr>
+<tr>
+<td><code>club:read</code>, <code>club:write</code></td>
+<td>Mode Club, hors journal : servi sur <code>/api</code> au compte qui les détient (<code>admin</code>, <code>dayDirector</code>, rôle personnalisé), portée <code>station</code> ; photos et sauvegardes <code>.bpclub</code> au poste local</td>
 </tr>
 </tbody>
 </table>

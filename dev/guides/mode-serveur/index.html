@@ -3166,7 +3166,8 @@ Un avertissement est écrit sur la sortie standard et dans le journal tant que l
 <p>Hors <code>--server</code>, le poste de bureau ne sert que la connexion des comptes et <code>/api</code> (mode client-serveur) : <code>/</code> et <code>/login</code> répondent 404.</p>
 <h2 id="droits">Droits<a class="headerlink" href="#droits" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Le rôle <code>admin</code> a les fonctions du poste (<code>STATION_PERMISSIONS</code>) en <code>--server</code> seulement.</li>
+<li>Le rôle <code>admin</code> a les fonctions du poste (<code>station:admin</code>, <code>remote:admin</code>) en <code>--server</code> seulement. Le Mode Club (<code>club:read</code>, <code>club:write</code>) est servi au compte qui le détient (<code>admin</code>, <code>dayDirector</code>, rôle personnalisé), hors photos et sauvegardes <code>.bpclub</code>.</li>
+<li>Un compte ne voit que les épreuves de ses portées (liste, lectures, avis) ; la portée <code>station</code> les voit toutes.</li>
 <li>Les opérations qui exposent ou modifient des chemins du poste restent refusées, même à <code>admin</code> :
   dossiers de sauvegarde et de l'agent, <code>agentFolders</code> (retiré de <code>getStationSettings</code> et <code>updateStationSettings</code> sur le réseau), réglages du serveur du poste.</li>
 <li>Les autres rôles gardent leurs permissions habituelles.</li>
