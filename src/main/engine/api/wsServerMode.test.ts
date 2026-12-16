@@ -97,6 +97,11 @@ describe('--server : fonctions du poste au rôle admin (ADR-0060)', () => {
     expect(STATION_NETWORK_REFUSED.has('updateStationServerSettings')).toBe(true);
     expect(STATION_NETWORK_REFUSED.has('listStationAccounts')).toBe(false);
   });
+  it('mise à jour automatique au démarrage : refusée sur le réseau (ADR-0077)', () => {
+    for (const name of ['getUpdateAutoOnStart', 'setUpdateAutoOnStart']) {
+      expect(STATION_NETWORK_REFUSED.has(name), name).toBe(true);
+    }
+  });
 });
 
 describe('--server : toute fonction du poste non refusée passe au rôle admin', () => {

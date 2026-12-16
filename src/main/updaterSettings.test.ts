@@ -3,6 +3,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import {
+  isAutoUpdateOnStartSupported,
   isUsableDownloadDir,
   readUpdaterSettings,
   resolveChannel,
@@ -74,5 +75,22 @@ describe('updaterSettings', () => {
     const f = path.join(dir, 'f.txt');
     fs.writeFileSync(f, 'x');
     expect(isUsableDownloadDir(f)).toBe(false);
+  });
+
+  it('mise à jour au démarrage : désactivée par défaut, persistée, valeur invalide ignorée', () => {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bp-upds-'));
+    expect(readUpdaterSettings(dir).autoUpdateOnStart).toBeUndefined();
+    writeUpdaterSettings(dir, { autoCheck: true, autoUpdateOnStart: true });
+    expect(readUpdaterSettings(dir)).toEqual({ autoCheck: true, autoUpdateOnStart: true });
+    writeUpdaterSettings(dir, { autoCheck: true, autoUpdateOnStart: false });
+    expect(readUpdaterSettings(dir)).toEqual({ autoCheck: true });
+    fs.writeFileSync(path.join(dir, 'updater-settings.json'), '{"autoUpdateOnStart":"yes"}');
+    expect(readUpdaterSettings(dir)).toEqual({ autoCheck: true });
+  });
+
+  it('mise à jour au démarrage : Windows seulement', () => {
+    expect(isAutoUpdateOnStartSupported('win32')).toBe(true);
+    expect(isAutoUpdateOnStartSupported('darwin')).toBe(false);
+    expect(isAutoUpdateOnStartSupported('linux')).toBe(false);
   });
 });
