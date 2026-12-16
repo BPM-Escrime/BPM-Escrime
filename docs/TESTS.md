@@ -123,7 +123,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 246 | 2366 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 67 | 360 |
-| `src/renderer/components/` | 210 | 1395 |
+| `src/renderer/components/` | 211 | 1399 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
 | `src/remote/` | 71 | 542 |
 | `src/renderer/api/` | 10 | 47 |
@@ -141,9 +141,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **979** | **8493** |
+| **Total** | **980** | **8497** |
 
-Unitaires : 950 fichiers, 8423 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 951 fichiers, 8427 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -9731,11 +9731,12 @@ Unitaires : 950 fichiers, 8423 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ClubInventoryPanel.test.tsx</code> — 7 tests</summary>
+<summary><code>src/renderer/components/club/ClubInventoryPanel.test.tsx</code> — 8 tests</summary>
 
 - **ClubInventoryPanel (inventaire du club)**
   - affiche le matériel actif, la synthèse et le prêt en retard ; les réformés sont masqués
   - colonnes : affiche ou masque, choix mémorisé
+  - facture PDF : bouton dans la colonne Facture, il ouvre l’aperçu d’impression
   - prête un exemplaire à un tireur
   - refuse de supprimer du matériel prêté (bouton désactivé)
   - enregistre le retour avec l’état constaté
@@ -10809,6 +10810,17 @@ Unitaires : 950 fichiers, 8423 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - **plages de pages côté renderer (#1214)**
   - isValidPageRanges(%j) = %s _(each)_
   - pageRangesBeyond
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/print/pdfToPrintHtml.test.ts</code> — 3 tests</summary>
+
+- **pdfDataUrlToBytes**
+  - décode une URL de données PDF
+  - refuse ce qui n’est pas un PDF ou un base64 invalide
+- **buildPdfPagesHtml**
+  - place une page par feuille et échappe le titre
 
 </details>
 
