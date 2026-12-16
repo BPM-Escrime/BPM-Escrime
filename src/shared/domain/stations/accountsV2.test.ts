@@ -416,6 +416,35 @@ describe('épreuves visibles (ADR-0029, amendée le 2026-12-15)', () => {
     expect(visibleCompetitions(account({ roleIds: ['admin'] }))).toBe('all');
   });
 
+  it('competitionDirector et checkIn à portées d’épreuve : seulement celles-là', () => {
+    for (const r of ['competitionDirector', 'checkIn'] as const) {
+      const vis = visibleCompetitions(
+        account({ roleIds: [r], scopes: [{ type: 'competition', id: 'c1' }] })
+      );
+      expect(vis).toEqual(new Set(['c1']));
+    }
+  });
+
+  it('une écriture accordée sur la portée station donne toutes les épreuves', () => {
+    const vis = visibleCompetitions(
+      account({
+        roleIds: ['assistant'],
+        scopes: [{ type: 'competition', id: 'c1' }],
+        directGrants: [
+          {
+            id: 'g3',
+            kind: 'grant',
+            permission: 'club:write',
+            scope: { type: 'station' },
+            at: '2026-12-15T10:00:00.000Z',
+            by: 'a0',
+          },
+        ],
+      })
+    );
+    expect(vis).toBe('all');
+  });
+
   it('lecture seule (public) et arbitre d’une arène : toutes les épreuves', () => {
     expect(visibleCompetitions(account({ roleIds: ['public'] }))).toBe('all');
     expect(
