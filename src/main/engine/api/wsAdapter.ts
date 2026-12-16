@@ -60,6 +60,15 @@ const CLUB_FILE_OPERATIONS: ReadonlySet<string> = new Set([
   'importClubPhotos',
   'getClubBackupFile',
   'importClubBackup',
+  // Dossiers du poste (synchronisation, sauvegardes) : chemins et sélecteur, ADR-0060
+  'getClubSyncStatus',
+  'enableClubSync',
+  'disableClubSync',
+  'syncClubNow',
+  'resolveClubSyncConflict',
+  'listClubBackups',
+  'createClubBackup',
+  'restoreClubBackup',
 ]);
 
 /** Lectures par identifiant d'entité (match, poule, tireur) dont l'entrée ne porte pas l'épreuve */
@@ -71,6 +80,8 @@ const ENTITY_READS: ReadonlySet<string> = new Set([
   'getMatchCards',
   'getCardsByMatchIds',
   'getTableauSignatures',
+  // Classement de la saison : épreuves versées, sans épreuve dans l'entrée
+  'getSeasonRanking',
 ]);
 
 /** Lecture des dossiers de l'agent : getResolvedSetting sur `agentFolders` (ADR-0060) */

@@ -180,9 +180,9 @@ opérations refusées ci-dessus :
   `setCompetitionBackupDir`, `resetCompetitionBackupDir`, `getBackupDir`,
   `getCompetitionBackupDir`, `addAgentFolder`, `removeAgentFolder`, `listAgentFolders`, `getResolvedSetting` sur `agentFolders`, champ `agentFolders` de `getStationSettings`) restent hors réseau, sans
   exception : phrases inchangées, une phrase datée ajoutée qui le dit ;
-- ADR-0054 : table des permissions, `club:*`, `station:admin`, `remote:admin` « jamais
+- ADR-0054 : table des permissions, `station:admin`, `remote:admin` « jamais
   accordables à un compte du réseau » (le rôle système `admin` les porte en `--server`, elles
-  restent non accordables à un rôle personnalisé ou par attribution, `club:*` excepté, accordable depuis l'amendement du 2026-12-15) ; _(Amendé le 2026-12-15 par l'[ADR-0054](0054-amendement-0029-rbac-granulaire.md), validé par le mainteneur le même jour, avant le code (choix « Club accordable, granulaire ») : remplace « `club:*`, `station:admin`, `remote:admin` « jamais accordables à un compte du réseau » (le rôle système `admin` les porte en `--server`, elles restent non accordables à un rôle personnalisé ou par attribution) » par « `station:admin`, `remote:admin` « jamais accordables à un compte du réseau » ; `club:*` est accordable à un rôle personnalisé et par attribution ».)_ « Opérations »,
+  restent non accordables à un rôle personnalisé ou par attribution) ; `club:*` est accordable à un rôle personnalisé et par attribution ; _(Amendé le 2026-12-15 par l'[ADR-0054](0054-amendement-0029-rbac-granulaire.md), validé par le mainteneur le même jour, avant le code (choix « Club accordable, granulaire ») : remplace « `club:*`, `station:admin`, `remote:admin` « jamais accordables à un compte du réseau » (le rôle système `admin` les porte en `--server`, elles restent non accordables à un rôle personnalisé ou par attribution) » par « `station:admin`, `remote:admin` « jamais accordables à un compte du réseau » (le rôle système `admin` les porte en `--server`, elles restent non accordables à un rôle personnalisé ou par attribution) ; `club:*` est accordable à un rôle personnalisé et par attribution ».)_ « Opérations »,
   `listPermissions` et `listStationAudit` ;
 - ADR-0021 : fichiers de données « jamais servies sur le réseau » (en `--server`, servis au rôle
   `admin`, en contenu, jamais en chemin) ;

@@ -137,7 +137,14 @@ describe('sorties : champs de chemin retirés sur le réseau', () => {
 describe('Mode Club en --server : fichiers de données au seul rôle admin (ADR-0054 § 1)', () => {
   const dayDirector: StationAccount = { id: 'd', role: 'dayDirector', competitionIds: [] };
   const admin: StationAccount = { id: 'a', role: 'admin', competitionIds: [] };
-  const files = ['importClubPhotos', 'getClubBackupFile', 'importClubBackup'];
+  const files = [
+    'importClubPhotos',
+    'getClubBackupFile',
+    'importClubBackup',
+    'getClubSyncStatus',
+    'enableClubSync',
+    'listClubBackups',
+  ];
   it.each(files)('%s : refusé à dayDirector, servi à admin', name => {
     const input = { clubId: 'club1' };
     expect(wsAccountRefusal(name, input, dayDirector, 's', true)?.code).toBe('permission_denied');

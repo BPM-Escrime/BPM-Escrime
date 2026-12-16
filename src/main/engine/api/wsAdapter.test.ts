@@ -228,14 +228,18 @@ d('adaptateur WebSocket : comptes du multi-poste (docs/adr/0029, lot 3)', () => 
     ]);
   });
 
-  it("refuse à un compte à portée limitée les lectures par identifiant d'entité", async () => {
+  it.each([
+    'getMatchTimeline',
+    'getPoolSignatures',
+    'getFencerStats',
+    'getFencerHistory',
+    'getMatchCards',
+    'getCardsByMatchIds',
+    'getTableauSignatures',
+    'getSeasonRanking',
+  ])('%s est refusé à un compte à portée limitée (lecture sans épreuve)', async name => {
     const c = await assistant([competitionId]);
-    expect(await call(c, 'getMatchTimeline', { matchId: 'm1' })).toMatchObject({
-      ok: false,
-      error: { code: 'scope_denied' },
-    });
-    const all = await assistant([]);
-    expect((await call(all, 'getMatchTimeline', { matchId: 'm1' })).ok === false).toBe(false);
+    expect(await call(c, name, {})).toMatchObject({ ok: false, error: { code: 'scope_denied' } });
   });
 
   it('sans épreuve désignée (portée station), voit toutes les épreuves de la journée', async () => {

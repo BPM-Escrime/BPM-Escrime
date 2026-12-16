@@ -55,6 +55,14 @@ describe.each(LOCAL)('wsRefusal : opérations %s*', prefix => {
     'getClubBackupFile',
     'importClubBackup',
     'getSpreadsheetFile',
+    'getClubSyncStatus',
+    'enableClubSync',
+    'disableClubSync',
+    'syncClubNow',
+    'resolveClubSyncConflict',
+    'listClubBackups',
+    'createClubBackup',
+    'restoreClubBackup',
   ];
   const clubServed = (name: OperationName) =>
     prefix === 'club:' && !NETWORK_CLUB_FILES.includes(name);
