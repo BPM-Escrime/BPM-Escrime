@@ -414,6 +414,19 @@ describe('fichier version 2 (docs/adr/0054 § 6)', () => {
     expect(server.list()).toHaveLength(1);
     expect(accounts.list()).toEqual([]);
   });
+
+  it('le poste local peut afficher le compte admin masqué, sans le rendre utilisable', async () => {
+    const server = createStationAccounts(
+      () => dir,
+      () => clock,
+      { serverMode: true }
+    );
+    server.ensureInitialAccount();
+    expect(accounts.list(true).map(a => a.login)).toEqual(['admin']);
+    expect(accounts.list()).toEqual([]);
+    expect(accounts.hasAccounts()).toBe(false);
+    expect(await accounts.authenticate('admin', 'admin')).toBeNull();
+  });
 });
 
 describe('lecture défensive du fichier v2 (docs/adr/0054 §§ 1, 4, 6)', () => {

@@ -68,7 +68,10 @@ const out = (a: StationAccountView) => ({
 });
 
 const listStationAccounts: Handler<'listStationAccounts'> = ctx => ({
-  accounts: accountsOf(ctx).list().map(out),
+  // Poste local (fenêtre) : voit aussi le compte `admin` du mode --server, que le réseau ne voit pas
+  accounts: accountsOf(ctx)
+    .list(managerOf(ctx) === null)
+    .map(out),
 });
 
 /**

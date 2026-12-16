@@ -1,7 +1,8 @@
 /**
  * Non-régression de la matrice des rôles système (ADR-0054 § 2) : pour chaque rôle, le socket
  * d'un compte décide comme avant la bascule vers les permissions (ROLE_RIGHTS, ADR-0029).
- * Résultats attendus : ok, lease_required (bail exigé, lease null), denied (refus).
+ * Deux exceptions à l'ancienne matrice, écrites dans l'ADR-0054 § 2 : `score:correct_finished` (§ 1)
+ * et l'inscription des tireurs, sans bail (ADR-0029 amendée le 2026-12-15). Résultats attendus : ok, lease_required (bail exigé, lease null), denied (refus).
  */
 import { describe, expect, it } from 'vitest';
 import { wsAccountRefusal } from './wsAdapter';
@@ -44,6 +45,12 @@ const CASES: [string, unknown, Outcome[]][] = [
     { competitionId: 'c1' },
     ['lease_required', 'lease_required', 'lease_required', 'denied', 'denied', 'denied', 'denied'],
   ],
+  // Inscription des tireurs : une saisie, sans bail (ADR-0029 amendée le 2026-12-15)
+  [
+    'registerFencers',
+    { competitionId: 'c1' },
+    ['ok', 'ok', 'ok', 'denied', 'denied', 'denied', 'denied'],
+  ],
   ['createCompetition', {}, ['ok', 'ok', 'denied', 'denied', 'denied', 'denied', 'denied']],
 ];
 
@@ -60,7 +67,9 @@ describe('bail : permissions d’orchestration (ADR-0054 § 3)', () => {
     ['ranking:adjust', true],
     ['competition:rename', true],
     ['formula:edit', true],
-    ['fencers:create', true],
+    ['fencers:create', false],
+    ['fencers:update', false],
+    ['fencers:withdraw', false],
     ['referees:assign', true],
     ['score:write_pool', false],
     ['checkin:write', false],

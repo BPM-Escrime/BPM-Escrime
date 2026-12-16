@@ -25,6 +25,7 @@ let createRole: Mock<(input: any) => Promise<unknown>>;
 let deleteRole: Mock<(input: any) => Promise<unknown>>;
 let updateRole: Mock<(input: any) => Promise<unknown>>;
 let createAccount: Mock<(input: any) => Promise<unknown>>;
+let updateAccount: Mock<(input: any) => Promise<unknown>>;
 
 beforeEach(() => {
   showToast.mockReset();
@@ -52,6 +53,7 @@ beforeEach(() => {
     }
     return { id: 'a1', ...input };
   });
+  updateAccount = vi.fn(async (input: any) => ({ id: input.accountId, ...input }));
   (window as any).electronAPI = {
     api: fakeApiBridge({
       listRoles: async () => ({
@@ -85,8 +87,20 @@ beforeEach(() => {
           },
         ],
       }),
-      listStationAccounts: async () => ({ accounts: [] }),
+      listStationAccounts: async () => ({
+        accounts: [
+          {
+            id: 'a7',
+            login: 'Zoe',
+            role: 'assistant',
+            competitionIds: ['c1'],
+            roleIds: ['assistant', 'r9'],
+            scopes: [{ type: 'competition', id: 'c1' }],
+          },
+        ],
+      }),
       createStationAccount: createAccount,
+      updateStationAccount: updateAccount,
     }),
   };
 });
@@ -261,5 +275,49 @@ describe('journal de sécurité (ADR-0054 § 8)', () => {
     render(<StationAuditSettings />);
     expect(await screen.findByText('grantStationAccount')).toBeInTheDocument();
     expect(screen.getByText(/pools:draw · competition:c1 · portée refusée/)).toBeInTheDocument();
+  });
+});
+
+describe('modification du rôle d’un compte existant', () => {
+  it('rôle et portée remplacés par le contrat ; les autres rôles du compte sont gardés', async () => {
+    render(<StationAccountsSettings />);
+    await screen.findByText('Zoe');
+    fireEvent.click(screen.getByLabelText('Modifier le rôle et la portée'));
+    fireEvent.change(screen.getAllByLabelText('Rôle')[0], { target: { value: 'checkIn' } });
+    fireEvent.click(screen.getByText('Enregistrer le rôle'));
+    await waitFor(() =>
+      expect(updateAccount).toHaveBeenCalledWith({
+        accountId: 'a7',
+        roleIds: ['checkIn', 'r9'],
+        scopes: [{ type: 'competition', id: 'c1' }],
+      })
+    );
+    fireEvent.click(screen.getByLabelText('Modifier le rôle et la portée'));
+    fireEvent.change(screen.getAllByLabelText('Type de portée')[0], { target: { value: 'arena' } });
+    fireEvent.change(screen.getAllByLabelText('Portée du compte')[0], { target: { value: '3' } });
+    fireEvent.click(screen.getByText('Enregistrer le rôle'));
+    await waitFor(() =>
+      expect(updateAccount).toHaveBeenLastCalledWith({
+        accountId: 'a7',
+        roleIds: ['assistant', 'r9'],
+        scopes: [{ type: 'arena', id: '3' }],
+      })
+    );
+  });
+
+  it('refus du moteur à la modification : affiché, jamais décidé par l’écran', async () => {
+    updateAccount.mockRejectedValueOnce(
+      new ApiError('permission_denied', 'Le compte admin ne se modifie qu’en --server')
+    );
+    render(<StationAccountsSettings />);
+    await screen.findByText('Zoe');
+    fireEvent.click(screen.getByLabelText('Modifier le rôle et la portée'));
+    fireEvent.click(screen.getByText('Enregistrer le rôle'));
+    await waitFor(() =>
+      expect(showToast).toHaveBeenCalledWith(
+        expect.stringContaining('ne se modifie qu’en'),
+        'error'
+      )
+    );
   });
 });
