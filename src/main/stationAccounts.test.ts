@@ -85,12 +85,39 @@ describe('comptes du multi-poste (docs/adr/0029)', () => {
       { type: 'competition', id: 'c1' },
       { type: 'competition', id: 'c2' },
     ]);
+    // Portée d'arme du Mode Club (ADR-0054 § 3)
+    const club = accounts.create({
+      login: 'r-club',
+      password: PASSWORD,
+      role: 'clubManager',
+      scopes: [{ type: 'weapon', id: 'E' }],
+    });
+    expect(club.scopes).toEqual([{ type: 'weapon', id: 'E' }]);
     expect(() =>
       accounts.create({ login: 'x1', password: PASSWORD, role: 'inconnu' as never })
     ).toThrow(expect.objectContaining({ code: 'permission_denied' }));
     expect(() => accounts.remove('absent')).toThrow(
       expect.objectContaining({ code: 'account_not_found' })
     );
+  });
+
+  it('retrait d’une arme : réservé à un compte limité à des armes (ADR-0054 § 3)', () => {
+    const plain = accounts.create({ login: 'w-plain', password: PASSWORD, role: 'admin' });
+    const input = {
+      kind: 'revoke' as const,
+      permission: 'club:write',
+      scope: { type: 'weapon' as const, id: 'F' },
+    };
+    expect(() => accounts.addGrant(plain.id, input, 'x')).toThrow(
+      expect.objectContaining({ code: 'invalid_input' })
+    );
+    const limited = accounts.create({
+      login: 'w-lim',
+      password: PASSWORD,
+      role: 'clubManager',
+      scopes: [{ type: 'weapon', id: 'F' }],
+    });
+    expect(() => accounts.addGrant(limited.id, input, 'x')).not.toThrow();
   });
 
   it('connexion : identifiant sans casse, mot de passe exact', async () => {
@@ -527,6 +554,13 @@ describe('doute à la lecture = refus ; mise à jour des épreuves (docs/adr/005
         accounts: [
           { id: 'd', login: 'Dd', roleIds: ['assistant'], ...stamp },
           { id: 'e', login: 'Ee', roleIds: ['assistant'], scopes: [{ type: 'inconnu' }], ...stamp },
+          {
+            id: 'w',
+            login: 'Ww',
+            roleIds: ['clubManager'],
+            scopes: [{ type: 'weapon', id: 'X' }],
+            ...stamp,
+          },
           { id: 'f', login: 'Ff', roleIds: ['assistant'], scopes: [], ...stamp },
         ],
       })

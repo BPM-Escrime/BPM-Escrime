@@ -18,9 +18,16 @@ import {
   isStationAdmin,
   canSeeCompetition,
   visibleCompetitions,
+  visibleClubWeapons,
+  type ClubWeaponVisibility,
   type CompetitionVisibility,
   type StationAccountV2,
 } from '../../../shared/domain/stations/accountsV2';
+import {
+  clubDecisionAccount,
+  clubWeaponDenied,
+  filterClubData,
+} from '../../../shared/domain/stations/clubWeapons';
 import { decideGrantAccess } from '../../../shared/domain/stations/roles';
 import type { AuditEntry } from '../../../shared/domain/stations/audit';
 import { isLeasedPermission } from '../../../shared/domain/stations/permissions';
@@ -219,7 +226,12 @@ export function wsAccountRefusal(
   }
   const target = typeof raw === 'string' ? { competitionId: raw } : undefined;
   const leased = operationPermissions(def).some(isLeasedPermission);
-  const decision = decideGrantAccess(effectiveAccountV2(account), {
+  // Portée d'arme : règle du domaine (clubWeapons) ; l'adaptateur n'en porte aucune
+  const effective = effectiveAccountV2(account);
+  if (clubOnly && clubWeaponDenied(account, effective, name, input, def.kind === 'command')) {
+    return new ApiError('scope_denied', `« ${name} » refusé pour ce compte`);
+  }
+  const decision = decideGrantAccess(clubDecisionAccount(effective), {
     permissions: def.permissions,
     ...(target ? { target } : {}),
     stationId: sessionId,
@@ -231,6 +243,16 @@ export function wsAccountRefusal(
     return new ApiError('lease_required', 'Seul le poste serveur orchestre cette épreuve');
   }
   return new ApiError(decision.code, `« ${name} » refusé pour ce compte`);
+}
+
+/** Données du Club rendues à un compte limité à des armes (règle : domaine, ADR-0054 § 3) */
+export function onlyClubWeapons(
+  name: unknown,
+  envelope: ApiEnvelope,
+  visibility: ClubWeaponVisibility | undefined
+): ApiEnvelope {
+  if (typeof name !== 'string' || !visibility || !envelope.ok) return envelope;
+  return { ...envelope, data: filterClubData(name, envelope.data, visibility) };
 }
 
 /** Opération de lecture servie sans compte ou à un compte (épreuves, cartons) */
@@ -304,6 +326,7 @@ export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOp
       ctx: CommandContext;
       close?: true;
       visibility?: CompetitionVisibility;
+      clubWeapons?: ClubWeaponVisibility;
     } => {
       if (principal.kind === 'dtView') {
         return { refusal: wsRefusal(name, input, served()), ctx };
@@ -327,6 +350,7 @@ export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOp
         refusal,
         ctx: opts.accountContext?.(author) ?? { ...ctx, actor: { source: 'station', author } },
         visibility: visibleCompetitions(account),
+        clubWeapons: visibleClubWeapons(account),
       };
     };
 
@@ -372,7 +396,7 @@ export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOp
 
     socket.on(WS_API_EVENTS.invoke, async (name: unknown, input: unknown, ack: unknown) => {
       const reply = ackOf(ack);
-      const { refusal, ctx: callCtx, close, visibility } = gate(name, input);
+      const { refusal, ctx: callCtx, close, visibility, clubWeapons } = gate(name, input);
       if (refusal) {
         reply(fail(refusal));
         if (close) socket.disconnect(true);
@@ -380,10 +404,14 @@ export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOp
       }
       try {
         reply(
-          onlyVisible(
+          onlyClubWeapons(
             name,
-            withoutNetworkPaths(name, await invokeEnvelope(callCtx, name, input)),
-            visibility
+            onlyVisible(
+              name,
+              withoutNetworkPaths(name, await invokeEnvelope(callCtx, name, input)),
+              visibility
+            ),
+            clubWeapons
           )
         );
       } catch (e) {

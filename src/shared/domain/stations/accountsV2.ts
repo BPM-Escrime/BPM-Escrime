@@ -172,8 +172,10 @@ export function effectiveAccountV2(account: StationAccountV2): EffectiveAccount 
   const grants: Grant[] = [];
   const withdrawals: Grant[] = [];
 
+  // Compte limité à des armes : `club:read` suit la portée d'arme au lieu de valoir sur le poste
+  const weaponLimited = scopes.some(s => s.type === 'weapon');
   const add = (permission: PermissionId, on: readonly Scope[]) => {
-    if (permissionRisk(permission) === 'read') {
+    if (permissionRisk(permission) === 'read' && !(weaponLimited && isClubPermission(permission))) {
       pushGrant(grants, { permission, scope: { type: 'station' } });
       return;
     }
@@ -221,11 +223,57 @@ export type CompetitionVisibility = 'all' | ReadonlySet<string>;
 export function visibleCompetitions(account: StationAccountV2): CompetitionVisibility {
   const ids = new Set<string>();
   for (const { permission, scope } of effectiveAccountV2(account).grants) {
+    // Une portée d'arme limite les données du Club, pas les épreuves
+    if (scope.type === 'weapon') continue;
     if (scope.type === 'competition') ids.add(scope.id);
     else if (scope.type !== 'station' || permissionRisk(permission) !== 'read') return 'all';
   }
   return ids.size === 0 ? 'all' : ids;
 }
+
+const idOfScope = (scope: Scope): string => ('id' in scope ? scope.id : '');
+const isClubPermission = (permission: PermissionId): boolean => permission.startsWith('club:');
+
+/** Armes du Mode Club qu'un compte voit : toutes, ou l'ensemble de ses portées d'arme */
+export type ClubWeaponVisibility = 'all' | ReadonlySet<string>;
+
+/**
+ * Visibilité du Mode Club par arme (ADR-0054 § 3, amendée le 2026-12-16) : toutes les armes si
+ * une permission `club:*` porte sur la portée `station` ; sinon les armes de ses portées
+ * `weapon`. Sans permission du Club, aucune arme.
+ */
+export function visibleClubWeapons(
+  account: StationAccountV2,
+  permission: 'club:read' | 'club:write' = 'club:read'
+): ClubWeaponVisibility {
+  const weapons = new Set<string>();
+  const effective = effectiveAccountV2(account);
+  // Un retrait explicite l'emporte (ADR-0054 § 4) : sur le poste, toutes les armes ; sur une arme, celle-ci
+  const withdrawn = effective.withdrawals.filter(w => w.permission === permission);
+  if (withdrawn.some(w => w.scope.type === 'station')) return new Set();
+  const gone = new Set(
+    withdrawn.filter(w => w.scope.type === 'weapon').map(w => idOfScope(w.scope))
+  );
+  for (const { permission: granted, scope } of effective.grants) {
+    if (granted !== permission) continue;
+    if (scope.type === 'station') return 'all';
+    if (scope.type === 'weapon' && !gone.has(scope.id)) weapons.add(scope.id);
+  }
+  return weapons;
+}
+
+/** Donnée d'une arme : visible si l'arme est celle du compte, ou si aucune arme n'est précisée */
+export const canSeeClubWeapon = (
+  visibility: ClubWeaponVisibility,
+  weapon: string | null | undefined
+): boolean => visibility === 'all' || !weapon || visibility.has(weapon);
+
+/** Élève : visible si sa liste d'armes est vide (toutes) ou en contient une du compte */
+export const canSeeClubMember = (
+  visibility: ClubWeaponVisibility,
+  weapons: readonly string[] | null | undefined
+): boolean =>
+  visibility === 'all' || !weapons || weapons.length === 0 || weapons.some(w => visibility.has(w));
 
 export const canSeeCompetition = (visibility: CompetitionVisibility, id: string): boolean =>
   visibility === 'all' || visibility.has(id);
@@ -289,8 +337,9 @@ export function canAssign(
   scopes: readonly Scope[]
 ): boolean {
   for (const permission of permissions) {
-    if (permissionRisk(permission) === 'read') {
+    if (permissionRisk(permission) === 'read' && !isClubPermission(permission)) {
       // Les lectures valent sur le poste et ne limitent pas, sauf retrait explicite du gestionnaire
+      // (`club:read` suit l'arme : un gestionnaire limité à des armes ne l'étend pas au poste)
       if (withdrawnBy(manager, permission)) return false;
       continue;
     }

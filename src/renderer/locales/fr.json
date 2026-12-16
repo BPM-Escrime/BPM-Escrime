@@ -5253,7 +5253,14 @@
     "matrix_group": "Groupe",
     "accounts_scope_type": "Type de portée",
     "accounts_scope_type_competition": "Épreuves",
-    "accounts_scope_type_arena": "Arènes"
+    "accounts_scope_type_arena": "Arènes",
+    "accounts_scope_type_weapon": "Armes (Club)",
+    "accounts_weapon_E": "Épée",
+    "accounts_weapon_F": "Fleuret",
+    "accounts_weapon_S": "Sabre",
+    "accounts_weapon_L": "Sabre laser",
+    "accounts_weapon_C": "Autre",
+    "accounts_weapon_A": "Escrime artistique"
   },
   "a11y": {
     "pool_size_min": "Taille minimale de poule",

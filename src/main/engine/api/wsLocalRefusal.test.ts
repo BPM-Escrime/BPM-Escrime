@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import { contract, type OperationName } from '../../../shared/api/contract';
 import { operationPermissions } from '../../../shared/api/contractDef';
-import { WS_READ_PERMISSIONS, wsAccountRefusal, wsRefusal } from './wsAdapter';
+import { WS_READ_PERMISSIONS, onlyClubWeapons, wsAccountRefusal, wsRefusal } from './wsAdapter';
 import type { StationAccount } from '../../../shared/domain/stations/roles';
 import type { StationAccountV2 } from '../../../shared/domain/stations/accountsV2';
 
@@ -167,5 +167,105 @@ describe('STATION_PERMISSIONS (pas de journal, pas de réseau)', () => {
     const local = new Set(localOps.flatMap(n => operationPermissions(contract[n])));
     expect([...STATION_PERMISSIONS].sort()).toEqual([...local].sort());
     expect([...STATION_PERMISSIONS].filter(p => WS_READ_PERMISSIONS.has(p))).toEqual([]);
+  });
+});
+
+describe('Mode Club limité à des armes (ADR-0054 § 3)', () => {
+  const account = (weapons: string[]): StationAccountV2 =>
+    ({
+      id: 'a1',
+      login: 'club',
+      role: 'clubManager',
+      roleIds: ['clubManager'],
+      scopes: weapons.map(id => ({ type: 'weapon', id })),
+      competitionIds: [],
+    }) as unknown as StationAccountV2;
+  const refusal = (name: string, input: unknown, w = ['E']) =>
+    wsAccountRefusal(name, input, account(w), 's1')?.code ?? null;
+
+  it('lit les listes de ses armes : le droit est accordé', () => {
+    expect(refusal('listClubMembers', { clubId: 'c1' })).toBeNull();
+  });
+  it('refuse une écriture dans une autre arme', () => {
+    expect(
+      refusal('planClubSession', { clubId: 'c1', details: { date: '2026-01-01', weapon: 'F' } })
+    ).toBe('scope_denied');
+    expect(
+      refusal('planClubSession', { clubId: 'c1', details: { date: '2026-01-01', weapon: 'E' } })
+    ).toBeNull();
+  });
+  it('refuse un élève sans arme (= toutes) et une opération sur tout le club', () => {
+    expect(
+      refusal('registerClubMember', { clubId: 'c1', details: { firstName: 'a', lastName: 'b' } })
+    ).toBe('scope_denied');
+    expect(
+      refusal('registerClubMember', {
+        clubId: 'c1',
+        details: { firstName: 'a', lastName: 'b', weapons: ['E'] },
+      })
+    ).toBeNull();
+    expect(refusal('deleteClub', { clubId: 'c1' })).toBe('scope_denied');
+  });
+  it('classement : une arme visible exigée', () => {
+    expect(refusal('getClubLeaderboard', { clubId: 'c1' })).toBe('scope_denied');
+    expect(refusal('getClubLeaderboard', { clubId: 'c1', weapon: 'E' })).toBeNull();
+    expect(refusal('getClubLeaderboard', { clubId: 'c1', weapon: 'S' })).toBe('scope_denied');
+  });
+  it('sans portée d’arme : toutes les armes', () => {
+    expect(refusal('deleteClub', { clubId: 'c1' }, [])).toBeNull();
+  });
+  it('filtre les lectures', () => {
+    const env = {
+      ok: true as const,
+      data: [{ weapons: ['E'] }, { weapons: ['F'] }, { weapons: [] }, { weapon: 'S' }],
+    };
+    const out = onlyClubWeapons('listClubMembers', env as never, new Set(['E']));
+    expect((out as { data: unknown[] }).data).toHaveLength(2);
+    const one = onlyClubWeapons(
+      'getClubSession',
+      { ok: true, data: { weapons: ['F'] } } as never,
+      new Set(['E'])
+    );
+    expect((one as { data: unknown }).data).toBeNull();
+  });
+
+  it('toutes ses armes retirées : plus aucune opération du Club, par identifiant comprise', () => {
+    const a = {
+      ...account(['E']),
+      directGrants: [
+        {
+          id: 'd1',
+          at: '2026-12-16',
+          by: 'x',
+          kind: 'revoke',
+          permission: 'club:write',
+          scope: { type: 'weapon', id: 'E' },
+        },
+        {
+          id: 'd2',
+          at: '2026-12-16',
+          by: 'x',
+          kind: 'revoke',
+          permission: 'club:read',
+          scope: { type: 'weapon', id: 'E' },
+        },
+      ],
+    } as unknown as StationAccountV2;
+    for (const n of ['deleteClub', 'removeClubMember', 'listClubMembers']) {
+      expect(wsAccountRefusal(n, { clubId: 'c1', memberId: 'm1' }, a, 's1')?.code).toBe(
+        'scope_denied'
+      );
+    }
+  });
+  it('portées d’épreuve et d’arme : les armes ne limitent pas les épreuves', () => {
+    const a = {
+      ...account(['E']),
+      scopes: [
+        { type: 'weapon', id: 'E' },
+        { type: 'competition', id: 'c1' },
+      ],
+    } as unknown as StationAccountV2;
+    expect(wsAccountRefusal('getCompetition', { competitionId: 'c2' }, a, 's1')).toBeNull();
+    expect(wsAccountRefusal('deleteClub', { clubId: 'c1' }, a, 's1')?.code).toBe('scope_denied');
   });
 });

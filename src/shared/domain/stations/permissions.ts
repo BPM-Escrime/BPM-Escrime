@@ -18,6 +18,7 @@ export const SCOPE_TYPES = [
   'piste',
   'arena',
   'match',
+  'weapon',
 ] as const;
 export type ScopeType = (typeof SCOPE_TYPES)[number];
 
@@ -33,6 +34,8 @@ export interface ScopeTarget {
   pisteId?: string;
   arenaId?: string;
   matchId?: string;
+  /** Code d'arme d'une donnée du Mode Club (portée `weapon`, ADR-0054 § 3) */
+  weaponCode?: string;
 }
 
 interface PermissionDef {
@@ -56,6 +59,8 @@ const STRUCTURE: readonly ScopeType[] = ['station', 'competition', 'phase'];
 const POULE: readonly ScopeType[] = ['station', 'competition', 'phase', 'pool'];
 const TABLEAU: readonly ScopeType[] = ['station', 'competition', 'phase', 'tableau_round'];
 const POSTE: readonly ScopeType[] = ['station'];
+/** Mode Club : tout le poste, ou une arme (ADR-0054 § 3, amendée le 2026-12-16) */
+const CLUB: readonly ScopeType[] = ['station', 'weapon'];
 
 /**
  * Catalogue. Les portées acceptées sont une proposition de cette livraison (l'ADR-0054 renvoie
@@ -93,8 +98,8 @@ export const PERMISSIONS = {
   },
   'referees:write': { risk: 'write', scopes: EPREUVE },
   'referees:assign': { risk: 'write', scopes: EPREUVE },
-  'club:read': { risk: 'read', scopes: POSTE },
-  'club:write': { risk: 'write', scopes: POSTE },
+  'club:read': { risk: 'read', scopes: CLUB },
+  'club:write': { risk: 'write', scopes: CLUB },
   'station:admin': { risk: 'admin', scopes: POSTE },
   'remote:admin': { risk: 'admin', scopes: POSTE },
   'station:manage_accounts': { risk: 'admin', scopes: POSTE },
@@ -142,6 +147,8 @@ export function scopeCovers(scope: Scope, target: ScopeTarget | undefined): bool
       return target.arenaId === scope.id;
     case 'match':
       return target.matchId === scope.id;
+    case 'weapon':
+      return target.weaponCode === scope.id;
   }
 }
 

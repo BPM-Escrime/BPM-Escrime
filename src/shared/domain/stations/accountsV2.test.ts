@@ -3,6 +3,9 @@ import {
   canAssign,
   canSeeCompetition,
   visibleCompetitions,
+  visibleClubWeapons,
+  canSeeClubWeapon,
+  canSeeClubMember,
   canDefineRole,
   canGrantStrict,
   canManageAccount,
@@ -461,6 +464,33 @@ describe('épreuves visibles (ADR-0029, amendée le 2026-12-15)', () => {
     expect(e.grants.some(g => g.permission === 'club:write')).toBe(false);
     expect(e.grants).toContainEqual({ permission: 'club:read', scope: { type: 'station' } });
     expect(visibleCompetitions(a)).toBe('all');
+  });
+
+  it('clubManager sans portée : toutes les armes ; portée d’arme : ses armes seulement', () => {
+    expect(visibleClubWeapons(account({ roleIds: ['clubManager'] }))).toBe('all');
+    const a = account({
+      roleIds: ['clubManager'],
+      scopes: [
+        { type: 'weapon', id: 'E' },
+        { type: 'weapon', id: 'F' },
+      ],
+    });
+    expect(visibleClubWeapons(a)).toEqual(new Set(['E', 'F']));
+    expect(visibleCompetitions(a)).toBe('all');
+    const perms = effectiveAccountV2(a).grants.map(g => g.permission);
+    expect(perms).toContain('club:read');
+    expect(perms).toContain('club:write');
+  });
+
+  it('élève, séance : visibles si l’arme est celle du compte ou si aucune arme n’est précisée', () => {
+    const vis = new Set(['E']);
+    expect(canSeeClubWeapon(vis, 'E')).toBe(true);
+    expect(canSeeClubWeapon(vis, 'F')).toBe(false);
+    expect(canSeeClubWeapon(vis, undefined)).toBe(true);
+    expect(canSeeClubMember(vis, [])).toBe(true);
+    expect(canSeeClubMember(vis, ['F', 'E'])).toBe(true);
+    expect(canSeeClubMember(vis, ['F'])).toBe(false);
+    expect(canSeeClubMember('all', ['F'])).toBe(true);
   });
 
   it('lecture seule (public) et arbitre d’une arène : toutes les épreuves', () => {

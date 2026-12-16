@@ -5253,7 +5253,14 @@
     "matrix_group": "Группа",
     "accounts_scope_type": "Тип области действия",
     "accounts_scope_type_competition": "Соревнования",
-    "accounts_scope_type_arena": "Дорожки"
+    "accounts_scope_type_arena": "Дорожки",
+    "accounts_scope_type_weapon": "Оружие (клуб)",
+    "accounts_weapon_E": "Шпага",
+    "accounts_weapon_F": "Рапира",
+    "accounts_weapon_S": "Сабля",
+    "accounts_weapon_L": "Лазерная сабля",
+    "accounts_weapon_C": "Другое",
+    "accounts_weapon_A": "Сценическое фехтование"
   },
   "a11y": {
     "pool_size_min": "Минимальный размер пула",

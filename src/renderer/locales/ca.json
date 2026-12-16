@@ -5253,7 +5253,14 @@
     "matrix_group": "Grup",
     "accounts_scope_type": "Tipus d'abast",
     "accounts_scope_type_competition": "Competicions",
-    "accounts_scope_type_arena": "Pistes"
+    "accounts_scope_type_arena": "Pistes",
+    "accounts_scope_type_weapon": "Armes (Club)",
+    "accounts_weapon_E": "Espasa",
+    "accounts_weapon_F": "Floret",
+    "accounts_weapon_S": "Sabre",
+    "accounts_weapon_L": "Sabre làser",
+    "accounts_weapon_C": "Altra",
+    "accounts_weapon_A": "Esgrima artística"
   },
   "a11y": {
     "pool_size_min": "Mida mínima de poule",
