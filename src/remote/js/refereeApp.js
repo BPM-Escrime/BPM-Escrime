@@ -152,15 +152,14 @@ class RefereeApp extends RefereeAppBase {
     this.showNotification(window.T(undoKey));
   }
 
-  toggleColorblind(force) {
-    const on = typeof force === 'boolean' ? force : !document.body.classList.contains('colorblind');
-    document.body.classList.toggle('colorblind', on);
-    document.getElementById('btn-colorblind')?.classList.toggle('active', on);
-    try {
-      localStorage.setItem('bp_colorblind', on ? '1' : '0');
-    } catch (_) {
-      /* stockage indisponible */
-    }
+  /** Mode daltonien : common.js pose la classe (<html>, <body>) et la mémorise (#2472) */
+  toggleColorblind() {
+    const on = window.bpApplyColorVision(
+      !document.documentElement.classList.contains('colorblind')
+    );
+    const btn = document.getElementById('btn-colorblind');
+    btn?.classList.toggle('active', on);
+    btn?.setAttribute('aria-pressed', String(on));
   }
 
   toggleSwap() {

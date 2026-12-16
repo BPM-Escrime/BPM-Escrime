@@ -663,6 +663,7 @@ const PoolScoreMatrix: React.FC<PoolScoreMatrixProps> = ({
                       height={won ? 14 : 8}
                       rx="1"
                       fill={won ? '#22c55e' : '#ef4444'}
+                      className={won ? 'pool-spark-win' : 'pool-spark-loss'}
                     />
                   ))}
                 </svg>

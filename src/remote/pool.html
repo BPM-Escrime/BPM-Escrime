@@ -542,6 +542,16 @@
         table.pool-grid .fencer-header { min-width: 80px; max-width: 120px; }
         table.pool-grid .score-cell { width: 42px; min-width: 42px; height: 40px; }
       }
+
+      /* Mode daltonien (?cb=1, mémorisé, #2472) : victoire en bleu, défaite en orange */
+      .colorblind table.pool-grid .score-cell.victory {
+        background: rgba(37, 99, 235, 0.45);
+        color: var(--tw-blue-50);
+      }
+      .colorblind table.pool-grid .score-cell.defeat {
+        background: rgba(234, 88, 12, 0.4);
+        color: var(--tw-amber-100);
+      }
     </style>
   </head>
   <body>
