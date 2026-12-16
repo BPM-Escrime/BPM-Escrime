@@ -5221,6 +5221,7 @@
     "role_competitionDirector": "Competition technical director",
     "role_assistant": "Assistant",
     "role_checkIn": "Check-in",
+    "role_clubManager": "Club manager",
     "role_referee": "Referee",
     "role_public": "Public",
     "roles_title": "Custom roles",

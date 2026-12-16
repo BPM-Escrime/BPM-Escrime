@@ -5221,6 +5221,7 @@
     "role_competitionDirector": "Technische Turnierleitung",
     "role_assistant": "Assistent",
     "role_checkIn": "Anmeldung",
+    "role_clubManager": "Vereinsverwalter",
     "role_referee": "Kampfrichter",
     "role_public": "Öffentlichkeit",
     "roles_title": "Benutzerdefinierte Rollen",

@@ -14,6 +14,7 @@ export const CREATABLE_ROLES: readonly StationRole[] = [
   'competitionDirector',
   'assistant',
   'checkIn',
+  'clubManager',
   'referee',
   'public',
 ];

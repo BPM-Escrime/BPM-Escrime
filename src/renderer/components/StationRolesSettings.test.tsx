@@ -192,7 +192,7 @@ describe('éditeur de rôle, portée, matrice (ADR-0054 lot 5)', () => {
     );
   });
 
-  it('les 7 rôles système sont proposés à la création', async () => {
+  it('les rôles système sont proposés à la création', async () => {
     render(<StationAccountsSettings />);
     const select = await screen.findByLabelText('Rôle');
     const labels = Array.from(select.querySelectorAll('option')).map(o => o.textContent);
@@ -203,6 +203,7 @@ describe('éditeur de rôle, portée, matrice (ADR-0054 lot 5)', () => {
         "Directeur technique d'épreuve",
         'Assistant',
         'Pointage',
+        'Gestionnaire de club',
         'Arbitre',
         'Public',
       ])
