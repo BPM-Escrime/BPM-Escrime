@@ -2,8 +2,11 @@
  * Mode Club : sauvegarde d'un club et rechargement sur un autre poste. SQLite réel.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
+import { Weapon } from '../../shared/types';
 import { ClubRepo } from './clubRepo';
 import { ClubInventoryRepo } from './clubInventoryRepo';
+import { ClubExerciseRepo } from './clubExerciseRepo';
+import { ClubSimulationRepo } from './clubSimulationRepo';
 import { ClubBackupRepo, CLUB_EXISTS_ERROR } from './clubBackupRepo';
 import type { SqlExecutor } from './sqlExecutor';
 import { ALL_MIGRATIONS } from '../migrations/migrations';
@@ -55,6 +58,8 @@ function station() {
   return {
     club: new ClubRepo(sql),
     inv: new ClubInventoryRepo(sql),
+    exo: new ClubExerciseRepo(sql),
+    sim: new ClubSimulationRepo(sql),
     backup: new ClubBackupRepo(sql),
   };
 }
@@ -78,7 +83,7 @@ describe.skipIf(!DatabaseSync)('ClubBackupRepo (sauvegarde / chargement d’un c
     a.inv.createBrand(cid, 'Allstar');
     const item = a.inv.createItem(cid, { name: 'Lame', category: cat.key, quantity: 4 });
     a.inv.lendItem({ itemId: item.id, memberId: m2.id, quantity: 1 });
-    a.club.createExercise({ title: 'Footing', category: 'warmup', minutes: 10 });
+    a.exo.createExercise(cid, { title: 'Footing', category: 'warmup', minutes: 10 });
     // Autre club, absent de la sauvegarde
     a.club.createMember(a.club.createClub({ name: 'Autre' }).id, {
       firstName: 'X',
@@ -102,7 +107,7 @@ describe.skipIf(!DatabaseSync)('ClubBackupRepo (sauvegarde / chargement d’un c
     expect(b.inv.listBrands(cid).map(x => x.name)).toEqual(['Allstar']);
     const [item] = b.inv.listItems(cid);
     expect(item).toMatchObject({ name: 'Lame', quantity: 4, lentQuantity: 1 });
-    expect(b.club.listExercises().map(e => e.title)).toEqual(['Footing']);
+    expect(b.exo.listExercises(cid).map(e => e.title)).toEqual(['Footing']);
     expect(b.club.listClubs()).toHaveLength(1);
   });
 
@@ -113,6 +118,62 @@ describe.skipIf(!DatabaseSync)('ClubBackupRepo (sauvegarde / chargement d’un c
     b.backup.importClub(await decodeClubBackup(file));
     const [copy] = b.club.listBouts({ clubId: cid, includeUnfinished: true });
     expect(copy).toMatchObject({ id: bout.id, scoreA: 5, salvesA: 3, salvesB: 1 });
+  });
+
+  it('séance multi-armes : aller-retour .bpclub sans perte (docs/adr/0086)', async () => {
+    const m = a.club.listMembers(cid, true);
+    const multi = a.club.createSession(cid, {
+      date: '2026-11-17',
+      weapons: [Weapon.FOIL, Weapon.EPEE],
+    });
+    a.club.createBout({
+      sessionId: multi.id,
+      memberAId: m[0].id,
+      memberBId: m[1].id,
+      weapon: Weapon.EPEE,
+    });
+    const file = await encodeClubBackup(a.backup.exportClub(cid));
+    b.backup.importClub(await decodeClubBackup(file));
+    const copy = b.club.listSessions(cid).find(x => x.id === multi.id)!;
+    expect(copy.weapons).toEqual([Weapon.FOIL, Weapon.EPEE]);
+    expect(copy.weapon).toBe(Weapon.FOIL);
+    const bouts = b.club.listBouts({ clubId: cid, includeUnfinished: true });
+    expect(bouts.some(x => x.sessionId === multi.id && x.weapon === Weapon.EPEE)).toBe(true);
+  });
+
+  it('sauvegarde antérieure sans colonne weapons : liste reconstruite de weapon (docs/adr/0086)', () => {
+    const data = a.backup.exportClub(cid);
+    data.tables.club_sessions = (data.tables.club_sessions ?? []).map(r => {
+      const { weapons: _drop, ...rest } = r as Record<string, unknown>;
+      return { ...rest, weapon: Weapon.SABRE } as never;
+    });
+    b.backup.importClub(data);
+    expect(b.club.listSessions(cid)[0]).toMatchObject({
+      weapon: Weapon.SABRE,
+      weapons: [Weapon.SABRE],
+    });
+  });
+
+  it('club simulé : séance écrite avec weapon et weapons [weapon] (docs/adr/0086)', () => {
+    const m = a.club.listMembers(cid, true).map(x => x.id);
+    a.sim.insertSessions(
+      { id: cid, weapon: Weapon.SABRE, stripCount: 2 },
+      m,
+      [
+        {
+          date: '2026-10-01',
+          startTime: '18:00',
+          attendees: [0, 1],
+          arrivalMinutes: [0, 5],
+          endMinute: 90,
+          bouts: [],
+          memberFeedback: [],
+        },
+      ],
+      '2026-12-16T00:00:00.000Z'
+    );
+    const sim = a.club.listSessions(cid).find(x => x.date === '2026-10-01')!;
+    expect(sim).toMatchObject({ weapon: Weapon.SABRE, weapons: [Weapon.SABRE] });
   });
 
   it('séance archivée : statut conservé par le fichier .bpclub (docs/adr/0057)', async () => {
@@ -136,7 +197,33 @@ describe.skipIf(!DatabaseSync)('ClubBackupRepo (sauvegarde / chargement d’un c
     expect(b.club.listCoaches(cid, true)).toHaveLength(1);
     expect(b.club.listSessions(cid)[0].coachIds).toHaveLength(1);
     expect(b.inv.listItems(cid)).toHaveLength(1);
-    expect(b.club.listExercises()).toHaveLength(1);
+    expect(b.exo.listExercises(cid)).toHaveLength(1);
+  });
+
+  it('exercices : seuls ceux du club sont exportés (docs/adr/0085)', () => {
+    const other = a.club.listClubs().find(c => c.id !== cid)!.id;
+    a.exo.createExercise(other, { title: 'Exercice de l’autre club' });
+    const rows = a.backup.exportClub(cid).tables.club_exercises ?? [];
+    expect(rows.map(r => r.title)).toEqual(['Footing']);
+    expect(rows.every(r => r.club_id === cid)).toBe(true);
+  });
+
+  it('ancienne sauvegarde (exercices sans club_id) : rattachés au club, identifiant pris = copie', () => {
+    // Poste B : un autre club détient déjà l'identifiant d'origine (migration 62)
+    const owner = b.club.createClub({ name: 'Premier' }).id;
+    const taken = b.exo.createExercise(owner, { title: 'Footing' });
+    const data = a.backup.exportClub(cid);
+    const original = data.tables.club_exercises![0];
+    data.tables.club_exercises = [
+      { ...original, id: taken.id, club_id: undefined } as never,
+      { ...original, id: 'libre', title: 'Autre', club_id: undefined } as never,
+    ];
+    b.backup.importClub(data);
+    expect(b.exo.listExercises(owner).map(e => e.id)).toEqual([taken.id]);
+    const restored = b.exo.listExercises(cid);
+    expect(restored.map(e => e.title).sort()).toEqual(['Autre', 'Footing']);
+    expect(restored.every(e => e.clubId === cid)).toBe(true);
+    expect(restored.find(e => e.title === 'Footing')!.id).not.toBe(taken.id);
   });
 
   it('refuse un fichier qui n’est pas une sauvegarde de club', async () => {

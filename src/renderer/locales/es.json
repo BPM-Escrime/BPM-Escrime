@@ -3584,6 +3584,7 @@
     "current": "Sesión del {{date}}",
     "scan": "Escanear",
     "strips": "Pistas",
+    "bout_weapon": "Arma de los combates",
     "need_two": "Registre al menos dos presentes, o escanee sus carnés.",
     "results": "Resultados ({{count}})",
     "col_strip": "Pista",
@@ -3863,7 +3864,8 @@
   },
   "clubWeapon": {
     "label": "Arma",
-    "choose": "Elegir el arma"
+    "choose": "Elegir el arma",
+    "session_weapons": "Armas de la sesión"
   },
   "miniCalendar": {
     "label": "Calendario",

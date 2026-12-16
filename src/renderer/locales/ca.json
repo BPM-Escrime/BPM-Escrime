@@ -3584,6 +3584,7 @@
     "current": "Sessió del {{date}}",
     "scan": "Escanejar",
     "strips": "Pistes",
+    "bout_weapon": "Arma dels combats",
     "need_two": "Registreu almenys dos presents, o escanegeu els seus carnets.",
     "results": "Resultats ({{count}})",
     "col_strip": "Pista",
@@ -3863,7 +3864,8 @@
   },
   "clubWeapon": {
     "label": "Arma",
-    "choose": "Triar l'arma"
+    "choose": "Triar l'arma",
+    "session_weapons": "Armes de la sessió"
   },
   "miniCalendar": {
     "label": "Calendari",

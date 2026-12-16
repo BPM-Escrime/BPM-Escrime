@@ -38,14 +38,15 @@ export class ClubSimulationRepo {
     for (const s of sessions) {
       const id = uuidv4();
       this.sql.run(
-        `INSERT INTO club_sessions (id, club_id, date, label, weapon, strip_count, status, plan,
+        `INSERT INTO club_sessions (id, club_id, date, label, weapon, weapons, strip_count, status, plan,
            feedback, start_time, opened_at, closed_at, created_at, updated_at)
-         VALUES (?, ?, ?, NULL, ?, ?, 'closed', '[]', ?, ?, ?, ?, ?, ?)`,
+         VALUES (?, ?, ?, NULL, ?, ?, ?, 'closed', '[]', ?, ?, ?, ?, ?, ?)`,
         [
           id,
           club.id,
           s.date,
           club.weapon ?? null,
+          club.weapon ?? null, // weapons = [weapon] (docs/adr/0086)
           club.stripCount,
           s.feedback ? JSON.stringify(s.feedback) : null,
           s.startTime,

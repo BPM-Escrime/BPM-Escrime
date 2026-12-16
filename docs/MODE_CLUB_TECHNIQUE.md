@@ -45,6 +45,7 @@ Statuts d'une séance (`club_sessions`) :
 - Séances ouvertes en parallèle : la saisie distante suit la séance affichée
   (`clubSessionSwitch.ts`).
 - Menu des séances : `ClubSessionMenu.tsx`.
+- **Séances multi-armes** (ADR-0086) : `club_sessions.weapons` (migration 63, codes `F,E,S,L,A`), `ClubSession.weapons` ; `weapon` reste l'arme principale, dérivée de la liste à l'écriture (`primarySessionWeapon`, `clubWeapon.ts`). Entrée `weapons` (ou `weapon` seule, équivalente à `weapons: [weapon]`) ; `createClubBout` accepte `weapon`, refusée si absente de la séance. Filtres par arme : `sessionCoversWeapon`.
 
 ## 4. Pistes et combats
 
@@ -145,6 +146,7 @@ Interface : `src/renderer/components/club/ClubInventoryPanel.tsx`, `ClubItemEdit
 
 ## Compléments (#1872, retours de séance)
 
+- **Exercices propres au club** : `club_exercises.club_id` (migration 62, ADR-0085). `listClubExercises`, `createClubExercise` et `importClubExercises` reçoivent `clubId` ; mise à jour et suppression par `exerciseId`. Copie par club à la migration ; exercices dans la sauvegarde `.bpclub` du club (`deleteClub` les supprime).
 - **Armes des exercices** : `club_exercises.weapons` (migration 40). Liste de codes `E` épée, `F` fleuret, `S` sabre, `L` sabre laser, `A` escrime artistique ; vide = toutes armes. Filtre dans la bibliothèque et le sélecteur d'exercices.
 - **Nouveau membre** : fenêtre de création (nom, prénom, licence, date de naissance, latéralité, catégorie d'âge saisie seulement sans date de naissance).
 - **Séances passées** : suppression possible (efface aussi les combats de la séance, après confirmation).

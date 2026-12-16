@@ -9,7 +9,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { CalendarClock, ClipboardList, Eye, Lock, Play, Unlock } from 'lucide-react';
 import type { ClubSession } from '../../../shared/types/club';
-import { weaponLabel } from '../../../shared/utils/categoryLabel';
+import { sessionWeaponsLabel } from './ClubWeaponSelect';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useClubApi } from '../../api/clubApi';
 import { Button } from '../common/Button';
@@ -68,9 +68,7 @@ export const ClubSessionMenu: React.FC<ClubSessionMenuProps> = ({
     .slice(0, 5);
 
   const describe = (s: ClubSession) =>
-    [s.label ?? '', ageRangeText(s, t), s.weapon ? weaponLabel(s.weapon, t) : '']
-      .filter(Boolean)
-      .join(' · ');
+    [s.label ?? '', ageRangeText(s, t), sessionWeaponsLabel(s, t)].filter(Boolean).join(' · ');
 
   const act = async (fn: () => Promise<unknown>) => {
     setBusy(true);

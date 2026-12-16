@@ -3584,6 +3584,7 @@
     "current": "{{date}} 訓練",
     "scan": "掃描",
     "strips": "劍道",
+    "bout_weapon": "對戰兵器",
     "need_two": "請至少為兩人點名，或掃描他們的會員證。",
     "results": "結果（{{count}}）",
     "col_strip": "劍道",
@@ -3863,7 +3864,8 @@
   },
   "clubWeapon": {
     "label": "劍種",
-    "choose": "選擇劍種"
+    "choose": "選擇劍種",
+    "session_weapons": "課堂兵器"
   },
   "miniCalendar": {
     "label": "日曆",

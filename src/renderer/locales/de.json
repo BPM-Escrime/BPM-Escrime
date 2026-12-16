@@ -3584,6 +3584,7 @@
     "current": "Training vom {{date}}",
     "scan": "Scannen",
     "strips": "Bahnen",
+    "bout_weapon": "Waffe der Gefechte",
     "need_two": "Erfassen Sie mindestens zwei Anwesende oder scannen Sie ihre Ausweise.",
     "results": "Ergebnisse ({{count}})",
     "col_strip": "Bahn",
@@ -3863,7 +3864,8 @@
   },
   "clubWeapon": {
     "label": "Waffe",
-    "choose": "Waffe wählen"
+    "choose": "Waffe wählen",
+    "session_weapons": "Waffen der Trainingseinheit"
   },
   "miniCalendar": {
     "label": "Kalender",

@@ -3584,6 +3584,7 @@
     "current": "Seduta del {{date}}",
     "scan": "Scansiona",
     "strips": "Pedane",
+    "bout_weapon": "Arma degli assalti",
     "need_two": "Registra almeno due presenti, o scansiona le loro tessere.",
     "results": "Risultati ({{count}})",
     "col_strip": "Pedana",
@@ -3863,7 +3864,8 @@
   },
   "clubWeapon": {
     "label": "Arma",
-    "choose": "Scegli l'arma"
+    "choose": "Scegli l'arma",
+    "session_weapons": "Armi della sessione"
   },
   "miniCalendar": {
     "label": "Calendario",

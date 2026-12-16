@@ -3584,6 +3584,7 @@
     "current": "Session of {{date}}",
     "scan": "Scan",
     "strips": "Strips",
+    "bout_weapon": "Bout weapon",
     "need_two": "Check in at least two people, or scan their cards.",
     "results": "Results ({{count}})",
     "col_strip": "Strip",
@@ -3863,7 +3864,8 @@
   },
   "clubWeapon": {
     "label": "Weapon",
-    "choose": "Choose the weapon"
+    "choose": "Choose the weapon",
+    "session_weapons": "Session weapons"
   },
   "miniCalendar": {
     "label": "Calendar",

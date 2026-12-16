@@ -132,14 +132,14 @@ const CALLS: Array<[string, () => Promise<unknown>]> = [
   ['setAttendance', () => api.setAttendance('s1', 'm1', true)],
   ['setMemberFeedback', () => api.setMemberFeedback('s1', 'm1', 'Bien')],
   ['getMemberFeedback', () => api.getMemberFeedback('m1')],
-  ['listExercises', () => api.listExercises()],
+  ['listExercises', () => api.listExercises('c1')],
   [
     'createExercise',
-    () => api.createExercise({ title: 'Fente', category: 'technique', images: [] }),
+    () => api.createExercise('c1', { title: 'Fente', category: 'technique', images: [] }),
   ],
   ['updateExercise', () => api.updateExercise('e1', { minutes: 15, weapons: ['E'] })],
   ['deleteExercise', () => api.deleteExercise('e1')],
-  ['importExercises', () => api.importExercises([{ title: 'Fente' }])],
+  ['importExercises', () => api.importExercises('c1', [{ title: 'Fente' }])],
   ['listBouts', () => api.listBouts({ sessionId: 's1', includeUnfinished: true })],
   [
     'createBout',

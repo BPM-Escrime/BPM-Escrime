@@ -3584,6 +3584,7 @@
     "current": "Abadenn an {{date}}",
     "scan": "Skanañ",
     "strips": "Leurennoù",
+    "bout_weapon": "Armoù ar stourmoù",
     "need_two": "Gwiriit da nebeutañ daou zen, pe skanit o c'hartennoù.",
     "results": "Disoc'hoù ({{count}})",
     "col_strip": "Leurenn",
@@ -3863,7 +3864,8 @@
   },
   "clubWeapon": {
     "label": "Arm",
-    "choose": "Dibab an arm"
+    "choose": "Dibab an arm",
+    "session_weapons": "Armoù an deiz"
   },
   "miniCalendar": {
     "label": "Deiziadur",

@@ -42,7 +42,13 @@ export const ClubAttendanceModal: React.FC<ClubAttendanceModalProps> = ({
   const [range, setRange] = useState<AgeRange>({ ageFrom: session.ageFrom, ageTo: session.ageTo });
   const [search, setSearch] = useState('');
   /** Arme pratiquée ; '' = toutes. Défaut : arme de la séance */
-  const [weapon, setWeapon] = useState<ClubWeaponCode | ''>(session.weapon ?? '');
+  const [weapon, setWeapon] = useState<ClubWeaponCode | ''>(
+    session.weapons?.length === 1
+      ? session.weapons[0]
+      : session.weapons?.length
+        ? ''
+        : (session.weapon ?? '')
+  );
   const present = useMemo(() => new Set(session.attendeeIds), [session.attendeeIds]);
 
   const rows = useMemo(() => {

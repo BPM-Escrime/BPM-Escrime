@@ -8,6 +8,7 @@ import { STRIP_DEVICES_MIGRATION, stripDeviceDiagnostics } from './stripDevices'
 import { DAY_UNAVAILABILITY_MIGRATION } from './dayUnavailabilityMigration';
 import { DAY_PLAN_MIGRATION } from './dayPlanMigration';
 import { REFEREE_ASSIGNMENTS_MIGRATION } from './refereeAssignmentsMigration';
+import { CLUB_MIGRATIONS } from './clubMigrations';
 
 export const ALL_MIGRATIONS: Migration[] = [
   {
@@ -1495,4 +1496,5 @@ export const ALL_MIGRATIONS: Migration[] = [
   DAY_UNAVAILABILITY_MIGRATION,
   DAY_PLAN_MIGRATION,
   REFEREE_ASSIGNMENTS_MIGRATION,
+  ...CLUB_MIGRATIONS,
 ];

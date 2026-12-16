@@ -4,7 +4,7 @@
  * Licensed under GPL-3.0
  */
 import type { ClubExercise, ClubExerciseInput, ClubSession, ClubSessionInput } from '../types/club';
-import { oneWeaponCode } from './clubWeapon';
+import { normalizeSessionWeapons, oneWeaponCode } from './clubWeapon';
 import { normalizeAgeCategory } from './clubAge';
 import { cleanLongText, normalizeExerciseInput, normalizePlan } from './clubPlan';
 import { fileNamePart } from './fileNames';
@@ -76,6 +76,7 @@ export function buildPlanFile(s: ClubSession): string {
       plan: {
         label: s.label,
         weapon: s.weapon,
+        weapons: s.weapons,
         objectives: s.objectives,
         notes: s.notes,
         ...(s.ageFrom ? { ageFrom: s.ageFrom } : {}),
@@ -93,12 +94,14 @@ export function parsePlanFile(text: string): Omit<ClubSessionInput, 'date'> {
   const data = parse(text, PLAN_FORMAT);
   const p = (data.plan ?? {}) as Record<string, unknown>;
   const items = normalizePlan(p.items).map(({ done: _done, ...it }) => it);
+  const weapons = normalizeSessionWeapons(p.weapons);
   const label = cleanLongText(p.label, 100);
   const objectives = cleanLongText(p.objectives);
   if (items.length === 0 && !label && !objectives) throw new ClubShareError('empty');
   return {
     label: label?.replace(/\n/g, ' '),
     weapon: oneWeaponCode(p.weapon),
+    ...(weapons.length > 0 ? { weapons } : {}),
     objectives,
     notes: cleanLongText(p.notes),
     ...(normalizeAgeCategory(p.ageFrom) ? { ageFrom: normalizeAgeCategory(p.ageFrom) } : {}),

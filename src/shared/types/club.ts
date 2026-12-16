@@ -158,9 +158,11 @@ export interface ClubPlanItem {
 export type ClubExerciseCategory =
   'warmup' | 'technique' | 'tactics' | 'bouts' | 'physical' | 'cooldown' | 'other';
 
-/** Exercice de la bibliothèque (partagée entre clubs, exportable / importable) */
+/** Exercice de la bibliothèque d'un club (propre au club, exportable / importable ; ADR-0085) */
 export interface ClubExercise {
   id: string;
+  /** Club propriétaire : la bibliothèque n'est plus partagée entre clubs */
+  clubId: string;
   title: string;
   category: ClubExerciseCategory;
   minutes: number;
@@ -188,7 +190,10 @@ export interface ClubSession {
   label?: string;
   /** Heure de début (HH:MM, optionnelle, ex. 20:30) */
   startTime?: string;
+  /** Arme principale : première arme de compétition de `weapons` (règles de la saisie distante) */
   weapon?: ClubWeaponCode;
+  /** Armes de la séance (ADR-0086) ; vide = aucune précisée */
+  weapons: ClubWeaponCode[];
   stripCount: number;
   status: ClubSessionStatus;
   openedAt: string;
@@ -223,7 +228,10 @@ export interface ClubSessionInput {
   startTime?: string | null;
   /** Maîtres d'armes de la séance (ids du club) */
   coachIds?: string[];
+  /** Équivaut à `weapons: [weapon]` ; ignorée si `weapons` est donné */
   weapon?: ClubWeaponCode;
+  /** Armes de la séance (ADR-0086) ; l'arme principale en est déduite */
+  weapons?: ClubWeaponCode[];
   stripCount?: number;
   objectives?: string;
   plan?: ClubPlanItem[];
@@ -319,6 +327,8 @@ export interface ClubBoutInput {
   strip?: number;
   maxScore?: number;
   entryMode?: ClubEntryMode;
+  /** Arme du combat, parmi celles de la séance (défaut : arme principale, ADR-0086) */
+  weapon?: Weapon;
 }
 
 export interface ClubBoutResult {
