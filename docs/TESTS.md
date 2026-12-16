@@ -137,13 +137,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 8 | 44 |
-| `src/shared/domain/` | 143 | 1956 |
+| `src/shared/domain/` | 143 | 1957 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **985** | **8556** |
+| **Total** | **985** | **8557** |
 
-Unitaires : 956 fichiers, 8486 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 956 fichiers, 8487 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -4891,7 +4891,7 @@ Unitaires : 956 fichiers, 8486 tests. E2E : 29 fichiers, 70 tests (comptage stat
 
 - **rôles personnalisés (ADR-0054 § 2)**
   - créer, lister, modifier, supprimer ; stockés avec les comptes
-  - listRoles : les 7 rôles système et leurs permissions, en lecture (matrice de l’écran)
+  - listRoles : les 8 rôles système et leurs permissions, en lecture (matrice de l’écran)
   - une écriture de compte conserve les rôles du fichier
   - refus : permission du poste, inconnue, nom pris, rôle porté
   - listPermissions : catalogue, accordable ou non
@@ -9267,7 +9267,7 @@ Unitaires : 956 fichiers, 8486 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - création de compte : rôle système ou rôle personnalisé choisi
 - **éditeur de rôle, portée, matrice (ADR-0054 lot 5)**
   - permissions d’un rôle modifiées par updateRole
-  - les 7 rôles système sont proposés à la création
+  - les rôles système sont proposés à la création
   - arbitre : sa piste devient une portée arena ; autres rôles : épreuves désignées
   - matrice en lecture : rôles et permissions fournis par le moteur
   - rôle porté par un compte : refus du catalogue traduit
@@ -15707,7 +15707,7 @@ Unitaires : 956 fichiers, 8486 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/stations/accountsV2.test.ts</code> — 31 tests</summary>
+<summary><code>src/shared/domain/stations/accountsV2.test.ts</code> — 32 tests</summary>
 
 - **parité avec les comptes de la version 1 (ADR-0054 § 6 : aucun droit gagné ni perdu)**
   - ${role}, ${label}
@@ -15743,11 +15743,12 @@ Unitaires : 956 fichiers, 8486 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - un rôle personnalisé ou l’attribution directe porte club:\*, à la portée station
   - club:\* n’est accordé qu’à la portée station, jamais sur une épreuve
   - l’attribution directe accorde club:write à la portée station
-  - seuls admin et dayDirector portent club:\* parmi les rôles système
+  - seuls admin, dayDirector et clubManager portent club:\* parmi les rôles système
 - **épreuves visibles (ADR-0029, amendée le 2026-12-15)**
   - portées d’épreuve : seulement celles-là ; station ou aucune portée : toutes
   - competitionDirector et checkIn à portées d’épreuve : seulement celles-là
   - une écriture accordée sur la portée station donne toutes les épreuves
+  - clubManager à portée d’épreuve : pas de club:write, lecture de toutes les épreuves (comme public)
   - lecture seule (public) et arbitre d’une arène : toutes les épreuves
 
 </details>
