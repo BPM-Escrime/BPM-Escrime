@@ -384,6 +384,13 @@ export interface StationPort {
     /** Route résolue pour GitHub et requête réelle */
     test(): Promise<{ ok: boolean; resolved: string }>;
   };
+  /** Mise à jour automatique au démarrage (<userData>/updater-settings.json, docs/adr/0077) */
+  updater: {
+    /** `supported` : Windows seul ; hors Windows le réglage reste sans effet */
+    getAutoOnStart(): { enabled: boolean; supported: boolean };
+    /** Enregistre le réglage ; refuse hors Windows. Appliqué au prochain contrôle de démarrage */
+    setAutoOnStart(enabled: boolean): { enabled: boolean };
+  };
   /** Données techniques du rapport de diagnostic (versions, système, mémoire) */
   diagnostics(): DiagnosticInput;
   /** Pistes de la journée en temps réel (serveurs distants des épreuves) */

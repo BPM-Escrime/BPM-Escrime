@@ -39,7 +39,8 @@ export { WS_API_EVENTS, WS_API_NAMESPACE };
 /** Droits servis à un socket sans compte (Vue DT, docs/adr/0020) */
 /**
  * Fonctions du poste refusées sur le réseau, même au rôle `admin` d'un poste en `--server`
- * (ADR-0060) : dossiers et chemins (ADR-0030), réglage du serveur du poste, poste client.
+ * (ADR-0060) : dossiers et chemins (ADR-0030), réglage du serveur du poste, poste client,
+ * mise à jour automatique au démarrage (ADR-0077 : réglage de l'application installée sur ce poste).
  */
 export const STATION_NETWORK_REFUSED: ReadonlySet<string> = new Set<string>([
   'setBackupDir',
@@ -52,6 +53,8 @@ export const STATION_NETWORK_REFUSED: ReadonlySet<string> = new Set<string>([
   'removeAgentFolder',
   'listAgentFolders',
   'updateStationServerSettings',
+  'getUpdateAutoOnStart',
+  'setUpdateAutoOnStart',
   ...Object.keys(clientOperations),
 ]);
 

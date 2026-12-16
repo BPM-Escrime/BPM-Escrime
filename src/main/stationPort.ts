@@ -29,6 +29,7 @@ import {
 } from './backupSettings';
 import { createPlaceSearch } from './placeSearch';
 import { createLogoLibraryStore } from './logoLibraryStore';
+import { createUpdaterPort } from './updaterPort';
 import { parseGregRequest, publishToGreg } from './publication/gregUpload';
 import { parseFtpRequest, publishRemote } from './publication/ftpUpload';
 import { createStationAccounts, registerStationAccounts } from './stationAccounts';
@@ -124,6 +125,7 @@ export function createStationPort(opts: StationPortOptions): StationServices {
     },
     logos: createLogoLibraryStore(opts.userDataDir),
     proxy: opts.proxy,
+    updater: createUpdaterPort(opts.userDataDir),
     diagnostics: opts.diagnostics,
     dayStrips,
   };

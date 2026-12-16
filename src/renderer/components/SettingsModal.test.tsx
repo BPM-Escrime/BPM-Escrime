@@ -7,12 +7,13 @@
 import '@testing-library/jest-dom';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 vi.mock('../hooks/useTranslation', () => import('../testUtils/i18nMock'));
 vi.mock('./LanguageSelector', () => ({ default: () => <label>Langue</label> }));
 import SettingsModal from './SettingsModal';
 import { PlatformProvider } from '../platform/PlatformContext';
 import { fakePlatform } from '../../shared/platform/testing';
+import { fakeApiBridge } from '../testUtils/apiBridge';
 
 // Application de bureau par défaut ; `{ desktop: false }` : navigateur ou vue DT (ADR-0030)
 const renderModal = ({ desktop = true } = {}) =>
@@ -76,6 +77,28 @@ describe('SettingsModal', () => {
       target: { value: 'mises a jour' },
     });
     expect(screen.queryByText('Vérifier automatiquement les mises à jour')).not.toBeInTheDocument();
+  });
+
+  it('mises à jour : installation au démarrage sous « Vérifier automatiquement » (ADR-0077)', async () => {
+    Object.assign(window, {
+      electronAPI: {
+        api: fakeApiBridge({
+          getUpdateAutoOnStart: async () => ({ enabled: false, supported: true }),
+        }),
+      },
+    });
+    await act(async () => {
+      renderModal();
+    });
+    fireEvent.change(screen.getByPlaceholderText('Rechercher un paramètre…'), {
+      target: { value: 'mises a jour' },
+    });
+    const check = screen.getByText('Vérifier automatiquement les mises à jour');
+    const start = await screen.findByText(
+      'Installer automatiquement les mises à jour au démarrage'
+    );
+    expect(check.compareDocumentPosition(start) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    Object.assign(window, { electronAPI: undefined });
   });
 
   it('affiche un message si aucun résultat', () => {
