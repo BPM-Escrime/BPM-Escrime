@@ -3411,6 +3411,7 @@ conservées d'une saison à l'autre.</p>
 <li>Séances ouvertes en parallèle : la saisie distante suit la séance affichée
   (<code>clubSessionSwitch.ts</code>).</li>
 <li>Menu des séances : <code>ClubSessionMenu.tsx</code>.</li>
+<li><strong>Séances multi-armes</strong> (ADR-0086) : <code>club_sessions.weapons</code> (migration 63, codes <code>F,E,S,L,A</code>), <code>ClubSession.weapons</code> ; <code>weapon</code> reste l'arme principale, dérivée de la liste à l'écriture (<code>primarySessionWeapon</code>, <code>clubWeapon.ts</code>). Entrée <code>weapons</code> (ou <code>weapon</code> seule, équivalente à <code>weapons: [weapon]</code>) ; <code>createClubBout</code> accepte <code>weapon</code>, refusée si absente de la séance. Filtres par arme : <code>sessionCoversWeapon</code>.</li>
 </ul>
 <h2 id="4-pistes-et-combats">4. Pistes et combats<a class="headerlink" href="#4-pistes-et-combats" title="Permanent link">&para;</a></h2>
 <ul>
@@ -3538,6 +3539,7 @@ Interface : <code>src/renderer/components/club/ClubInventoryPanel.tsx</code>, <c
 </table>
 <h2 id="compléments-1872-retours-de-séance">Compléments (#1872, retours de séance)<a class="headerlink" href="#compléments-1872-retours-de-séance" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>Exercices propres au club</strong> : <code>club_exercises.club_id</code> (migration 62, ADR-0085). <code>listClubExercises</code>, <code>createClubExercise</code> et <code>importClubExercises</code> reçoivent <code>clubId</code> ; mise à jour et suppression par <code>exerciseId</code>. Copie par club à la migration ; exercices dans la sauvegarde <code>.bpclub</code> du club (<code>deleteClub</code> les supprime).</li>
 <li><strong>Armes des exercices</strong> : <code>club_exercises.weapons</code> (migration 40). Liste de codes <code>E</code> épée, <code>F</code> fleuret, <code>S</code> sabre, <code>L</code> sabre laser, <code>A</code> escrime artistique ; vide = toutes armes. Filtre dans la bibliothèque et le sélecteur d'exercices.</li>
 <li><strong>Nouveau membre</strong> : fenêtre de création (nom, prénom, licence, date de naissance, latéralité, catégorie d'âge saisie seulement sans date de naissance).</li>
 <li><strong>Séances passées</strong> : suppression possible (efface aussi les combats de la séance, après confirmation).</li>

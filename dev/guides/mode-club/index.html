@@ -3488,7 +3488,7 @@ découvrir les statistiques ou faire une démonstration sans saisir des mois de 
 </tr>
 <tr>
 <td><strong>Exercices</strong></td>
-<td>Bibliothèque d'exercices partagée entre clubs, exportable / importable.</td>
+<td>Bibliothèque d'exercices <strong>propre à chaque club</strong>, exportable / importable.</td>
 </tr>
 <tr>
 <td><strong>Inventaire</strong></td>
@@ -3559,7 +3559,9 @@ découvrir les statistiques ou faire une démonstration sans saisir des mois de 
 </tbody>
 </table>
 <ul>
-<li>Ouverture : date (mini-calendrier), intitulé, arme (règles de la saisie distante),
+<li>Ouverture : date (mini-calendrier), intitulé, <strong>armes</strong> (cartes activables, plusieurs possibles ;
+  la 1re arme de compétition est l'<strong>arme principale</strong> : règles de la saisie distante, arme par
+  défaut d'un combat),
   <strong>catégories d'âge du cours</strong> (de … à …, bornes incluses), <strong>maîtres d'armes</strong> de la séance
   (cartes activables, plusieurs possibles ; modifiables ensuite dans l'éditeur de séance, copiés
   sur chaque séance d'une série). Affichés avec l'intitulé (« Encadrement : … »).</li>
@@ -3610,7 +3612,8 @@ cours (plage début → fin modifiable, retenue pour la séance), recherche, car
 <ul>
 <li><strong>Activer la saisie distante</strong> démarre le serveur du mode entraînement sur l'<strong>interface
   réseau</strong> choisie (mémorisée, partagée avec le mode entraînement), une arène par piste, aux
-  règles de l'arme de la séance.</li>
+  règles de l'arme principale de la séance. Séance multi-armes : l'<strong>arme des combats</strong> se choisit
+  parmi les armes de la séance (au-dessus des pistes) ; la saisie distante garde l'arme principale.</li>
 <li><strong>Lobby des pistes</strong> : lien et QR à scanner par les tablettes, qui choisissent une piste
   libre (même lobby que le mode entraînement).</li>
 <li>Les combats lancés depuis le poste sont envoyés à la tablette de leur piste ; le score
@@ -3654,7 +3657,9 @@ durée, consignes, images, <strong>catégories d'âge visées</strong> (aucune =
 toutes ; filtre dans la bibliothèque et le sélecteur d'exercices). Filtre par famille et par
 catégorie (une catégorie montre aussi les exercices communs). Dans le plan d'une séance,
 <strong>Depuis la bibliothèque</strong> propose les exercices des catégories du cours et les exercices
-communs. Export / import de fichier (doublons titre + famille ignorés).</p>
+communs. Export / import de fichier (doublons titre + famille ignorés, dans le club).
+<strong>La bibliothèque est propre au club</strong> : un exercice créé ou importé n'est visible que dans
+son club. À la mise à jour, chaque club a reçu une copie des exercices existants.</p>
 <p>Huit exemples d'exercices complets, à recopier ou adapter, sont réunis dans
 <a href="../exercices-club/">Bibliothèque d'exercices du club</a>.</p>
 <h2 id="7-inventaire">7. Inventaire<a class="headerlink" href="#7-inventaire" title="Permanent link">&para;</a></h2>
@@ -3715,10 +3720,10 @@ communs. Export / import de fichier (doublons titre + famille ignorés).</p>
 <ul>
 <li><strong>Sauvegarder le club</strong> (en-tête du club) : fichier <code>.bpclub</code> avec tout le club :
   fiche, membres (photos comprises), maîtres d'armes, séances (encadrement compris), présences,
-  combats, inventaire, prêts, catégories, marques, et la bibliothèque d'exercices du poste.</li>
+  combats, inventaire, prêts, catégories, marques, et la bibliothèque d'exercices du club.</li>
 <li><strong>Charger une sauvegarde</strong> (écran de choix du club) : recrée le club à l'identique sur l'autre
   poste. Club déjà présent (même club, déjà chargé) : confirmation, puis ses données sont
-  <strong>remplacées</strong> par celles du fichier. Exercices : ajoutés s'ils manquent, jamais écrasés.
+  <strong>remplacées</strong> par celles du fichier. Exercices du club : remplacés avec le reste ; une sauvegarde antérieure (bibliothèque du poste) les rattache au club restauré.
   Salle d'une séance inconnue sur ce poste : retirée de la séance. Tout ou rien : en cas de
   problème, rien n'est modifié.</li>
 <li>Fichier refusé s'il n'est pas une sauvegarde de club ou s'il vient d'une version plus récente.</li>

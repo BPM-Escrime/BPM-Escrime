@@ -3474,6 +3474,16 @@ l'objet d'une nouvelle ADR, qui <strong>remplace</strong> l'ancienne (statut « 
 <td>Arbitres multiples par poule et par match avec leur rôle (<code>P</code>, <code>A</code>, <code>V</code> ; poule dédoublée : un <code>P</code> par piste) : table <code>referee_assignments</code> (migration 61), seconde passe du moteur, réglage <code>refereeing.roles</code> à la place des <code>max…</code>, rôle écrit au XML ; amende les ADR-0014, 0053 et 0076</td>
 <td>Acceptée (amendée)</td>
 </tr>
+<tr>
+<td><a href="0085-exercices-propres-au-club/">0085</a></td>
+<td>Les exercices du Mode Club appartiennent à un club (<code>club_exercises.club_id</code>, migration 62) ; copie par club à la migration, <code>clubId</code> dans le contrat, exercices dans les sauvegardes <code>.bpclub</code></td>
+<td>Acceptée</td>
+</tr>
+<tr>
+<td><a href="0086-seances-multi-armes/">0086</a></td>
+<td>Une séance du Mode Club peut porter plusieurs armes (<code>club_sessions.weapons</code>, migration 63) ; <code>weapon</code> devient l'arme principale dérivée</td>
+<td>Acceptée</td>
+</tr>
 </tbody>
 </table>
 <p><strong>Acceptée</strong> : tranchée par le mainteneur le 2026-11-20 (revue de #2020, #2022 et #2023, commentaire sur #1979 ; arbitrages de la PR #2029).
