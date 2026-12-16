@@ -1,6 +1,6 @@
 # ADR-0086 — Une séance du Mode Club peut porter plusieurs armes (`club_sessions.weapons`, migration 63)
 
-- **Statut** : Acceptée (2026-12-16, validation déléguée par le mainteneur dans la session #1872)
+- **Statut** : Acceptée (2026-12-16, validation déléguée par le mainteneur : « je t'autorise à valider les ADR », message du 2026-12-16 qui lance le traitement de #1872 ; à confirmer à la relecture de la PR)
 - **Date** : 2026-12-16
 - **Tickets** : Mode Club #1872 (retours du 20/11, point 6) ; complète [ADR-0022](0022-fonctions-du-poste-contrat.md), soumise à [ADR-0011](0011-migrations-schema-3-0.md)
 
@@ -26,12 +26,14 @@ par des virgules ou JSON).
   `updateClubSessionDetails`) et à `ClubSession`. `weapon` reste accepté en entrée : il équivaut
   à `weapons: [weapon]` ; si les deux sont donnés, `weapons` l'emporte. Pas de nouvelle opération.
 - **Combat** : `createClubBout` accepte `weapon` (arme de compétition) ; refusée si absente des
-  `weapons` de la séance, par défaut l'arme principale. La saisie distante garde **l'arme
+  `weapons` de la séance, par défaut l'arme principale. Une séance sans arme n'impose aucune
+  restriction : toute arme de compétition y est acceptée (même règle que les filtres). La saisie distante garde **l'arme
   principale** de la séance (une session de tablettes n'a qu'une arme).
 - **Filtres et statistiques par arme** : une séance est retenue pour l'arme X si ses `weapons`
   contiennent X ; une séance sans arme l'est toujours (comportement actuel).
 - **Sauvegardes `.bpclub`, synchronisation, partage** : copie générique des colonnes ; une
-  sauvegarde antérieure se recharge avec `weapon` seule (liste reconstruite à la lecture).
+  sauvegarde antérieure (sans colonne `weapons`) se recharge avec `weapon` seule (liste
+  reconstruite à la lecture). Une séance multi-armes fait l'aller-retour sans perte.
 
 ## Conséquences
 

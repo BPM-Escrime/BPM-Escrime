@@ -1,6 +1,6 @@
 # ADR-0085 — Les exercices du Mode Club appartiennent à un club (`club_exercises.club_id`, migration 62)
 
-- **Statut** : Acceptée (2026-12-16, validation déléguée par le mainteneur dans la session #1872)
+- **Statut** : Acceptée (2026-12-16, validation déléguée par le mainteneur : « je t'autorise à valider les ADR », message du 2026-12-16 qui lance le traitement de #1872 ; à confirmer à la relecture de la PR)
 - **Date** : 2026-12-16
 - **Tickets** : Mode Club #1872 (retours du 20/11, point 4) ; complète [ADR-0022](0022-fonctions-du-poste-contrat.md), soumise à [ADR-0011](0011-migrations-schema-3-0.md)
 
@@ -34,7 +34,8 @@ que dans le club où les exercices ont été créés ou importés.
   entière) se recharge en rattachant ses exercices au club restauré ; un identifiant déjà pris
   par un autre club reçoit un nouvel identifiant (copie, aucune perte).
 - **Partage par fichier** (`clubShare`, export / import d'exercices et de plans) : l'import écrit
-  dans le club courant ; format du fichier inchangé.
+  dans le club courant ; format du fichier d'exercices inchangé (le fichier de plan gagne la clé
+  `weapons`, [ADR-0086](0086-seances-multi-armes.md)).
 - Les exercices copiés dans le plan d'une séance (`ClubPlanItem`) ne portent pas d'identifiant de
   bibliothèque : aucun lien à rompre.
 

@@ -782,6 +782,20 @@ describe.skipIf(!DatabaseSync)('ClubRepo (#1872)', () => {
       });
     });
 
+    it('séance sans arme : le combat accepte toute arme (docs/adr/0086)', () => {
+      const a = member('A').id;
+      const b = member('B').id;
+      const s = repo.createSession(cid, { date: '2026-12-07', weapons: [] });
+      expect(s.weapons).toEqual([]);
+      const bt = repo.createBout({
+        sessionId: s.id,
+        memberAId: a,
+        memberBId: b,
+        weapon: Weapon.SABRE,
+      });
+      expect(bt.weapon).toBe(Weapon.SABRE);
+    });
+
     it('le combat porte une arme de la séance, par défaut la principale', () => {
       const a = member('A').id;
       const b = member('B').id;
