@@ -4,6 +4,7 @@ import {
   canAssign,
   effectiveAccountV2,
   visibleClubWeapons,
+  visibleCompetitions,
   type StationAccountV2,
 } from './accountsV2';
 import { acceptsScope, PERMISSIONS, scopeCovers, type PermissionId } from './permissions';
@@ -116,13 +117,40 @@ describe('clubWeaponRefusal', () => {
 describe('filterClubData', () => {
   const rows = [{ weapon: 'E' }, { weapon: 'F' }, {}, { weapons: ['S', 'E'] }];
   it('combats et matériels : arme du compte et sans arme', () => {
-    for (const n of ['listClubBouts', 'listClubItems', 'listClubSessions']) {
+    for (const n of [
+      'listClubBouts',
+      'listClubItems',
+      'listClubSessions',
+      'listClubCoaches',
+      'listClubExercises',
+    ]) {
       expect(filterClubData(n, rows, E)).toEqual([{ weapon: 'E' }, {}, { weapons: ['S', 'E'] }]);
     }
   });
   it('opérations non filtrées et compte « all » : inchangées', () => {
-    expect(filterClubData('listClubCoaches', rows, E)).toBe(rows);
+    expect(filterClubData('listClubLoans', rows, E)).toBe(rows);
     expect(filterClubData('listClubBouts', rows, 'all')).toBe(rows);
+  });
+});
+
+describe('portées d’arme et épreuves (ADR-0029)', () => {
+  it('épreuve + arme : la portée d’arme ne limite pas la visibilité des épreuves', () => {
+    const a = account({
+      role: 'assistant',
+      roleIds: ['assistant'],
+      customPermissions: ['club:write'],
+      scopes: [
+        { type: 'competition', id: 'c1' },
+        { type: 'weapon', id: 'E' },
+      ],
+    });
+    expect(visibleCompetitions(a)).toEqual(new Set(['c1']));
+    expect(visibleClubWeapons(a, 'club:write')).toEqual(new Set(['E']));
+  });
+  it('créer un maître d’armes ou un exercice exige une arme visible', () => {
+    expect(clubWeaponRefusal('registerClubCoach', { details: {} }, E)).toBe(true);
+    expect(clubWeaponRefusal('createClubExercise', { details: { weapons: ['F'] } }, E)).toBe(true);
+    expect(clubWeaponRefusal('createClubExercise', { details: { weapons: ['E'] } }, E)).toBe(false);
   });
 });
 
