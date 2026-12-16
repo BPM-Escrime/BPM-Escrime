@@ -43,6 +43,7 @@ vi.mock('./station/closeGuard', () => ({ allowQuit: vi.fn() }));
 import { dialog, shell } from 'electron';
 import { AutoUpdater } from './autoUpdater';
 import { downloadToFile } from './updateHttp';
+import { logger } from '../shared/services/logger';
 import { writePendingUpdate, ensurePrivateDir } from './pendingUpdate';
 import { readUpdaterSettings, writeUpdaterSettings } from './updaterSettings';
 
@@ -204,6 +205,18 @@ describe('AutoUpdater : mise à jour automatique au démarrage (ADR-0077)', () =
     expect(shell.openPath).toHaveBeenCalled();
     expect(dialog.showMessageBoxSync).not.toHaveBeenCalled();
     expect(dialog.showErrorBox).not.toHaveBeenCalled();
+  });
+
+  it('téléchargement en échec : aucune boîte ni erreur envoyée à la fenêtre, trace au journal', async () => {
+    vi.mocked(downloadToFile).mockRejectedValueOnce(new Error('réseau coupé'));
+    const logged = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+    make();
+    await pastStartup();
+    expect(shell.openPath).not.toHaveBeenCalled();
+    expect(win.webContents.send).not.toHaveBeenCalled();
+    expect(dialog.showErrorBox).not.toHaveBeenCalled();
+    expect(logged).toHaveBeenCalled();
+    logged.mockRestore();
   });
 
   describe('mise à jour déjà téléchargée', () => {
