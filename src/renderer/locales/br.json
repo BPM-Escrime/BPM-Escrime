@@ -3117,7 +3117,13 @@
     "role_A": "Skoazeller (A)",
     "role_V": "Video (V)",
     "role_of": "Perzh {{name}}",
-    "validate_count": "✓ Kadarnaat ({{n}})"
+    "validate_count": "✓ Kadarnaat ({{n}})",
+    "round_assign": "Lakaat an dud-barn",
+    "round_replace": "Ilizañ",
+    "round_played": "Tro c'hoariet penn-da-benn",
+    "round_assigned": "Tud-barn lakaet evit an tro-mañ : {{count}}",
+    "round_shortage": "Plasoù hep den-barn hegerz : {{count}}. {{list}}",
+    "round_nothing": "Den-barn ebet da lakaat evit an tro-mañ (kefluniadur ar perzhioù, pe matchoù dija gant den-barn : askit Ilizañ)"
   },
   "fencerPhoto": {
     "invalid_select": "Diuzit ur skeudenn reizh, mar plij",

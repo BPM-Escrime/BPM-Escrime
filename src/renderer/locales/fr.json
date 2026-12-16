@@ -3117,7 +3117,13 @@
     "role_A": "Assistant (A)",
     "role_V": "Vidéo (V)",
     "role_of": "Rôle de {{name}}",
-    "validate_count": "✓ Valider ({{n}})"
+    "validate_count": "✓ Valider ({{n}})",
+    "round_assign": "Affecter les arbitres",
+    "round_replace": "Remplacer",
+    "round_played": "Tour entièrement joué",
+    "round_assigned": "Arbitres posés pour ce tour : {{count}}",
+    "round_shortage": "Postes sans arbitre disponible : {{count}}. {{list}}",
+    "round_nothing": "Aucun arbitre à poser pour ce tour (réglage des rôles, ou matchs déjà arbitrés : cocher Remplacer)"
   },
   "fencerPhoto": {
     "invalid_select": "Veuillez sélectionner une image valide",

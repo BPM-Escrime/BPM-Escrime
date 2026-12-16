@@ -3117,7 +3117,13 @@
     "role_A": "助理裁判（A）",
     "role_V": "視像裁判（V）",
     "role_of": "{{name}} 的角色",
-    "validate_count": "✓ 確認（{{n}}）"
+    "validate_count": "✓ 確認（{{n}}）",
+    "round_assign": "分配裁判",
+    "round_replace": "取代",
+    "round_played": "本輪已全部完成",
+    "round_assigned": "本輪已安排裁判：{{count}}",
+    "round_shortage": "沒有可用裁判的崗位：{{count}}。{{list}}",
+    "round_nothing": "本輪沒有需要安排的裁判（角色設定，或比賽已有裁判：請剔選「取代」）"
   },
   "fencerPhoto": {
     "invalid_select": "請選擇有效的圖片",

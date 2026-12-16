@@ -3117,7 +3117,13 @@
     "role_A": "Assistent (A)",
     "role_V": "Video (V)",
     "role_of": "Rolle von {{name}}",
-    "validate_count": "✓ Bestätigen ({{n}})"
+    "validate_count": "✓ Bestätigen ({{n}})",
+    "round_assign": "Kampfrichter zuteilen",
+    "round_replace": "Ersetzen",
+    "round_played": "Runde vollständig gespielt",
+    "round_assigned": "Für diese Runde gesetzte Kampfrichter: {{count}}",
+    "round_shortage": "Posten ohne verfügbaren Kampfrichter: {{count}}. {{list}}",
+    "round_nothing": "Kein Kampfrichter für diese Runde zu setzen (Rollen-Einstellung oder Gefechte bereits besetzt: „Ersetzen“ ankreuzen)"
   },
   "fencerPhoto": {
     "invalid_select": "Bitte wählen Sie ein gültiges Bild",

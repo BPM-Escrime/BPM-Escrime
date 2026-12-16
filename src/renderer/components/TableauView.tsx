@@ -29,6 +29,7 @@ import TableauSheetsPrintDialog from './tableau/TableauSheetsPrintDialog';
 import TableauTreePrintDialog from './tableau/TableauTreePrintDialog';
 import { usePrintShortcut } from '../hooks/usePrintShortcut';
 import TableauArenaModal from './tableau/TableauArenaModal';
+import TableauRoundReferees from './tableau/TableauRoundReferees';
 import TableauRefereeModal, { type RefereeWithRole } from './tableau/TableauRefereeModal';
 import TableauSignaturesModal from './tableau/TableauSignaturesModal';
 import ConsolationBracketsSection from './tableau/ConsolationBracketsSection';
@@ -441,6 +442,11 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
     return calculateMatchVerticalPosition(match.round, match.position, visualBaseRound);
   };
 
+  // Affectation automatique des arbitres d'un tour (docs/adr/0084) : tours du tableau principal
+  // (hors petite finale et barrages), épreuve connue du moteur, écran non en lecture seule
+  const canAssignRound = (round: number) =>
+    !!competitionId && !readOnly && round >= 2 && round !== 3 && round <= (tableauSize || round);
+
   const renderRound = (round: number) => {
     const roundMatches =
       viewMode === 'pending'
@@ -479,6 +485,13 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
             </span>
           )}
         </button>
+        {canAssignRound(round) && (
+          <TableauRoundReferees
+            competitionId={competitionId!}
+            round={round}
+            played={progress.total > 0 && progress.done === progress.total}
+          />
+        )}
         {isExpanded && (
           <div
             style={
