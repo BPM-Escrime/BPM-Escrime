@@ -12,6 +12,7 @@ import type { Namespace, Socket } from 'socket.io';
 import { contract, type Permission } from '../../../shared/api/contract';
 import { isStationOperation, operationPermissions } from '../../../shared/api/contractDef';
 import { clientOperations } from '../../../shared/api/contractClient';
+import { clubOperations } from '../../../shared/api/contractClub';
 import {
   effectiveAccountV2,
   isStationAdmin,
@@ -51,11 +52,14 @@ export const STATION_NETWORK_REFUSED: ReadonlySet<string> = new Set<string>([
   'removeAgentFolder',
   'listAgentFolders',
   'updateStationServerSettings',
-  // Mode Club : photos et sauvegardes `.bpclub` (données personnelles) restent au poste local
+  ...Object.keys(clientOperations),
+]);
+
+/** Fichiers de données du Mode Club : fonctions du poste (ADR-0021), jamais au compte du réseau */
+const CLUB_FILE_OPERATIONS: ReadonlySet<string> = new Set([
   'importClubPhotos',
   'getClubBackupFile',
   'importClubBackup',
-  ...Object.keys(clientOperations),
 ]);
 
 /** Lecture des dossiers de l'agent : getResolvedSetting sur `agentFolders` (ADR-0060) */
@@ -153,7 +157,11 @@ export function wsAccountRefusal(
   // Fonctions du poste : au seul rôle admin d'un poste en --server (ADR-0060), sauf les refus
   // constants (chemins, poste client, réglage du serveur du poste)
   // Mode Club : permissions de la journée, servies au compte qui les détient (ADR-0054 § 1)
-  const clubOnly = operationPermissions(def).every(p => p.startsWith('club:'));
+  // (hors fichiers de données : photos, `.bpclub`, restent des fonctions du poste, ADR-0021)
+  const clubOnly =
+    name in clubOperations &&
+    !CLUB_FILE_OPERATIONS.has(name) &&
+    operationPermissions(def).every(p => p.startsWith('club:'));
   const stationOnly = isStationOperation(def) && !clubOnly;
   const allowedHere = serverMode && isStationAdmin(account);
   if (
@@ -215,7 +223,12 @@ function onlyVisible(
   envelope: ApiEnvelope,
   visibility: CompetitionVisibility | undefined
 ): ApiEnvelope {
-  if (name !== 'listCompetitions' || !visibility || visibility === 'all' || !envelope.ok) {
+  if (
+    (name !== 'listCompetitions' && name !== 'listCompetitionProgress') ||
+    !visibility ||
+    visibility === 'all' ||
+    !envelope.ok
+  ) {
     return envelope;
   }
   const data = envelope.data;
@@ -226,7 +239,13 @@ function onlyVisible(
       c =>
         !!c &&
         typeof c === 'object' &&
-        canSeeCompetition(visibility, String((c as { id?: unknown }).id))
+        canSeeCompetition(
+          visibility,
+          String(
+            (c as { id?: unknown; competitionId?: unknown }).id ??
+              (c as { competitionId?: unknown }).competitionId
+          )
+        )
     ),
   };
 }

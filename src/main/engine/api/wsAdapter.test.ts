@@ -219,6 +219,15 @@ d('adaptateur WebSocket : comptes du multi-poste (docs/adr/0029, lot 3)', () => 
     expect((list as { data: { id: string }[] }).data.map(x => x.id)).toEqual([competitionId]);
   });
 
+  it("l'avancement des épreuves est filtré comme la liste", async () => {
+    const c = await assistant([competitionId]);
+    const r = await call(c, 'listCompetitionProgress', {});
+    expect(r.ok).toBe(true);
+    expect((r as { data: { competitionId: string }[] }).data.map(x => x.competitionId)).toEqual([
+      competitionId,
+    ]);
+  });
+
   it('sans épreuve désignée (portée station), voit toutes les épreuves de la journée', async () => {
     const c = await assistant([]);
     expect(await call(c, 'getCompetition', { competitionId: other })).toMatchObject({

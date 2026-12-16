@@ -50,7 +50,12 @@ describe.each(LOCAL)('wsRefusal : opérations %s*', prefix => {
   // Compte du multi-poste (docs/adr/0029), même le rôle admin : jamais sur le réseau, sauf `club:*`
   // au compte qui le détient (ADR-0054 § 1, amendée le 2026-12-15) ; photos et sauvegardes du Club
   // restent au poste local
-  const NETWORK_CLUB_FILES = ['importClubPhotos', 'getClubBackupFile', 'importClubBackup'];
+  const NETWORK_CLUB_FILES = [
+    'importClubPhotos',
+    'getClubBackupFile',
+    'importClubBackup',
+    'getSpreadsheetFile',
+  ];
   const clubServed = (name: OperationName) =>
     prefix === 'club:' && !NETWORK_CLUB_FILES.includes(name);
   const input = { competitionId: 'c1', clubId: 'club1', dayId: 'd1' };

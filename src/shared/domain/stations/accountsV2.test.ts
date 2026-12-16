@@ -356,6 +356,25 @@ describe('Mode Club accordable (ADR-0054 § 1, amendée le 2026-12-15)', () => {
     expect(club.every(g => g.scope.type === 'station')).toBe(true);
   });
 
+  it('l’attribution directe accorde club:write à la portée station', () => {
+    const e = effectiveAccountV2(
+      account({
+        roleIds: ['public'],
+        directGrants: [
+          {
+            id: 'g2',
+            kind: 'grant',
+            permission: 'club:write',
+            scope: { type: 'station' },
+            at: '2026-12-15T10:00:00.000Z',
+            by: 'a0',
+          },
+        ],
+      })
+    );
+    expect(e.grants).toContainEqual({ permission: 'club:write', scope: { type: 'station' } });
+  });
+
   it('seuls admin et dayDirector portent club:* parmi les rôles système', () => {
     const holders = (['admin', 'dayDirector', 'competitionDirector', 'assistant'] as const).filter(
       role =>

@@ -1,6 +1,6 @@
 # ADR-0060 — Mode serveur : l'application entière dans un navigateur, servie par le serveur du poste, compte `admin` initial
 
-- **Statut** : Acceptée (PR #2594 mergée le 2026-12-08) ; principe validé par le mainteneur le 2026-12-08 (réponses aux questions de
+- **Statut** : Acceptée (PR #2594 mergée le 2026-12-08) ; principe validé par le mainteneur le 2026-12-08 (réponses aux questions de Amendée le 2026-12-15 par l'[ADR-0054](0054-amendement-0029-rbac-granulaire.md) (Mode Club servi au compte qui détient `club:*`, accordable ; validé par le mainteneur le même jour, avant le code (choix « Club accordable, granulaire »)).
   #2578, amendement et non remplacement de l'ADR-0022) ; acceptée au merge de sa PR (revue du
   mainteneur, sans auto-merge). Amendements sur place des ADR 0008, 0020, 0021, 0022, 0023, 0026,
   0029, 0030, 0035, 0051, 0054 et 0059 écrits dans la même PR ; chacun prend effet avec le lot de cette ADR qui le livre. Amendée le 2026-12-14, validée par le mainteneur le même jour : sans écran sous Linux (`--ozone-platform=headless` à la place de `xvfb-run`) et portée de l'E2E du lot 6 (connexion, changement forcé, arrivée). L'amendement suit le code du lot 6 déjà mergé : il en acte l'écart. Phrases marquées « Amendé le 2026-12-14 ». Amendée par ADR-0075 le 2026-12-14 (mot de passe `admin` généré à l'installation sur l'image Raspberry Pi, choix A validé par le mainteneur) ; les phrases contredites sont réécrites à leur place, marquées « Amendé le 2026-12-14 » ; lot 7 (Docker seul) amendé le 2026-12-14, validé par le mainteneur le même jour (découpe du lot 7 : systemd et Raspberry Pi hors de ce lot). Amendée le 2026-12-15 par [ADR-0080](0080-administration-distante-par-defaut-mode-serveur.md), validée par le mainteneur le même jour (option A, amendements dans la même PR) : `--server-http` ne sert HTTP que sur la boucle locale.
@@ -100,7 +100,7 @@ Réponses du mainteneur (2026-12-08, questions de #2578) :
   - les opérations du poste client (`contractClient.ts`) : un navigateur n'est pas un poste client.
 - Hors `--server`, la règle de l'ADR-0029 ne change pas : aucune fonction du poste pour un compte
   du réseau, quel que soit son rôle, sauf la gestion des comptes (`station:manage_accounts`,
-  ADR-0054). Un poste avec écran garde la main sur ses réglages.
+  ADR-0054) et le Mode Club (`club:read`, `club:write`, au compte qui les détient). _(Amendé le 2026-12-15 par l'[ADR-0054](0054-amendement-0029-rbac-granulaire.md), validé par le mainteneur le même jour, avant le code (choix « Club accordable, granulaire ») : remplace « sauf la gestion des comptes (`station:manage_accounts`, ADR-0054) » par « sauf la gestion des comptes (`station:manage_accounts`, ADR-0054) et le Mode Club (`club:read`, `club:write`, au compte qui les détient) ».)_ Un poste avec écran garde la main sur ses réglages.
 - Les fonctions de bureau (menu natif, choix de dossier, mise à jour, taille de fenêtre) restent
   absentes dans le navigateur (`desktop` absent, ADR-0030). L'interface les masque déjà.
 
@@ -182,7 +182,7 @@ opérations refusées ci-dessus :
   exception : phrases inchangées, une phrase datée ajoutée qui le dit ;
 - ADR-0054 : table des permissions, `club:*`, `station:admin`, `remote:admin` « jamais
   accordables à un compte du réseau » (le rôle système `admin` les porte en `--server`, elles
-  restent non accordables à un rôle personnalisé ou par attribution) ; « Opérations »,
+  restent non accordables à un rôle personnalisé ou par attribution, `club:*` excepté, accordable depuis l'amendement du 2026-12-15) ; _(Amendé le 2026-12-15 par l'[ADR-0054](0054-amendement-0029-rbac-granulaire.md), validé par le mainteneur le même jour, avant le code (choix « Club accordable, granulaire ») : remplace « `club:*`, `station:admin`, `remote:admin` « jamais accordables à un compte du réseau » (le rôle système `admin` les porte en `--server`, elles restent non accordables à un rôle personnalisé ou par attribution) » par « `station:admin`, `remote:admin` « jamais accordables à un compte du réseau » ; `club:*` est accordable à un rôle personnalisé et par attribution ».)_ « Opérations »,
   `listPermissions` et `listStationAudit` ;
 - ADR-0021 : fichiers de données « jamais servies sur le réseau » (en `--server`, servis au rôle
   `admin`, en contenu, jamais en chemin) ;
