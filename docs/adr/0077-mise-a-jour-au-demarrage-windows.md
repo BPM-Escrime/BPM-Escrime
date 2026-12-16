@@ -2,7 +2,7 @@
 
 - **Statut** : Acceptée (validée par le mainteneur le 2026-12-16 ; questions ouvertes tranchées le même jour)
 - **Date** : 2026-12-14
-- **Tickets** : demande de l'utilisateur (mise à jour Windows trop bruyante) ; complète [ADR-0022](0022-fonctions-du-poste-contrat.md) et [ADR-0030](0030-services-de-bureau.md) ; amende, en place, ADR-0030 (§ Mise à jour, trois phrases), ADR-0022 (Conséquences, mise à jour propre à Electron) et ADR-0060 (liste des refus sur le réseau), le 2026-12-16
+- **Tickets** : demande de l'utilisateur (mise à jour Windows trop bruyante) ; complète [ADR-0022](0022-fonctions-du-poste-contrat.md) et [ADR-0030](0030-services-de-bureau.md) ; amende, en place, ADR-0030 (§ Mise à jour, trois phrases), ADR-0021 (§ Décision, mise à jour propre à Electron), ADR-0022 (Conséquences ; énumération des refus), ADR-0029 (énumération des refus) et ADR-0060 (liste des refus sur le réseau), le 2026-12-16
 
 ## Contexte
 
