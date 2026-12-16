@@ -54,6 +54,7 @@ import {
 } from './refereeManager.styles';
 import { useTranslation } from '../hooks/useTranslation';
 import { Button } from './common/Button';
+import MatchRefereeRoles from './MatchRefereeRoles';
 import NationalityPicker from './common/NationalityPicker';
 import { useBusyElsewhere } from '../hooks/useBusyElsewhere';
 import { useRefereeAbsences } from '../hooks/useRefereeAbsences';
@@ -1220,6 +1221,13 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
                               : `T${match.round}`}
                         </div>
                       ) : null}
+                      {assignedReferee && (
+                        <MatchRefereeRoles
+                          competitionId={competition.id}
+                          match={match}
+                          referees={referees}
+                        />
+                      )}
                     </div>
 
                     <div className="referee-manager-8">

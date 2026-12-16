@@ -65,14 +65,63 @@ describe('usePoolsLaunch', () => {
     ]);
   });
 
-  it('composition : arbitres prévus (principal d’abord), sans clé quand la poule n’en a pas', () => {
+  it('composition : arbitres prévus avec rôle (P puis A), sans clé quand la poule n’en a pas', () => {
+    const entry = (id: string, role: 'P' | 'A') => ({
+      referee: { id, firstName: 'F', lastName: id },
+      role,
+      strip: 0,
+    });
     const withReferees = [
-      { ...pools[0], referees: [{ id: 'r1' }, { id: 'r2' }] },
+      {
+        ...pools[0],
+        referees: [{ id: 'r1' }, { id: 'r2' }],
+        refereeRoles: [entry('r1', 'P'), entry('r2', 'A')],
+      },
       { ...pools[0], id: 'p2', number: 2, referees: [] },
     ] as unknown as Pool[];
     const [first, second] = poolComposition(withReferees);
-    expect(first.refereeIds).toEqual(['r1', 'r2']);
-    expect('refereeIds' in second).toBe(false);
+    expect(first.referees).toEqual([
+      { refereeId: 'r1', role: 'P', strip: 0 },
+      { refereeId: 'r2', role: 'A', strip: 0 },
+    ]);
+    expect('refereeIds' in first).toBe(false);
+    expect('referees' in second).toBe(false);
+  });
+
+  it('composition : brouillon sans refereeRoles, la liste complète part en refereeIds (le moteur donne les rôles)', () => {
+    const [first] = poolComposition([
+      { ...pools[0], referees: [{ id: 'r1' }, { id: 'r2' }, { id: 'r3' }] },
+    ] as unknown as Pool[]);
+    expect(first.refereeIds).toEqual(['r1', 'r2', 'r3']);
+    // Aucun rôle posé par l'écran
+    expect('referees' in first).toBe(false);
+  });
+
+  it('composition : poule dédoublée, sur chaque piste son P puis ses A (jamais P0, P1, A0, A1)', () => {
+    const entry = (id: string, role: 'P' | 'A', strip: number) => ({
+      referee: { id, firstName: 'F', lastName: id },
+      role,
+      strip,
+    });
+    const split = [
+      {
+        ...pools[0],
+        strips: [3, 4],
+        referees: [{ id: 'p0' }, { id: 'p1' }, { id: 'a0' }, { id: 'a1' }],
+        refereeRoles: [
+          entry('p0', 'P', 0),
+          entry('p1', 'P', 1),
+          entry('a0', 'A', 0),
+          entry('a1', 'A', 1),
+        ],
+      },
+    ] as unknown as Pool[];
+    expect(poolComposition(split)[0].referees).toEqual([
+      { refereeId: 'p0', role: 'P', strip: 0 },
+      { refereeId: 'a0', role: 'A', strip: 0 },
+      { refereeId: 'p1', role: 'P', strip: 1 },
+      { refereeId: 'a1', role: 'A', strip: 1 },
+    ]);
   });
 
   it('generatePools avec la composition, remplacement admis', async () => {
@@ -218,6 +267,29 @@ describe('tableauAssignmentsDiff', () => {
       { matchId: '8-0', refereeId: 'r1' },
     ]);
     expect(tableauAssignmentsDiff([m()], [m()])).toEqual([]);
+  });
+
+  it('rôles changés (assistant, vidéo) : liste complète du match avec leurs rôles (ADR-0084)', () => {
+    const entry = (id: string, role: 'P' | 'A' | 'V') => ({
+      referee: { id, firstName: 'F', lastName: id },
+      role,
+      strip: 0,
+    });
+    const before = m({ referee: { id: 'r1' }, refereeRoles: [entry('r1', 'P')] });
+    const after = m({
+      referee: { id: 'r1' },
+      refereeRoles: [entry('r1', 'P'), entry('r2', 'A'), entry('r3', 'V')],
+    });
+    expect(tableauAssignmentsDiff([before], [after])).toEqual([
+      {
+        matchId: '8-0',
+        referees: [
+          { refereeId: 'r1', role: 'P' },
+          { refereeId: 'r2', role: 'A' },
+          { refereeId: 'r3', role: 'V' },
+        ],
+      },
+    ]);
   });
 
   it('autre changement (score, tireur) : null, écriture de l’écran', () => {

@@ -671,6 +671,22 @@ d('generatePools : poule dédoublée, P puis A sur chaque piste (ADR-0053, 0084 
         { refereeId: a.id, role: 'A', strip: 1 },
       ])
     ).rejects.toMatchObject({ code: 'referee_already_assigned' });
+    // Trou de principaux (ADR-0074 §5) : pas de P sur la piste 0, ou un A sur une piste sans P
+    await expect(compose([{ refereeId: b.id, role: 'P', strip: 1 }])).rejects.toMatchObject({
+      code: 'invalid_input',
+    });
+    await expect(
+      compose([
+        { refereeId: a.id, role: 'P', strip: 0 },
+        { refereeId: e.id, role: 'A', strip: 1 },
+      ])
+    ).rejects.toMatchObject({ code: 'invalid_input' });
+    await expect(
+      call('assignMatches', {
+        competitionId: comp.id,
+        pools: [{ poolId: p.id, referees: [{ refereeId: b.id, role: 'P', strip: 1 }] }],
+      })
+    ).rejects.toMatchObject({ code: 'invalid_input' });
     await compose([
       { refereeId: a.id, role: 'P', strip: 0 },
       { refereeId: c.id, role: 'A', strip: 0 },

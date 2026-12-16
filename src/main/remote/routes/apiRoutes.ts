@@ -532,7 +532,7 @@ export const API_ROUTE_CONTEXT_KEYS = {
     'claimArenaSlot',
     'isMatchPlayable',
     'isPendingMatch',
-    'resolvePoolReferee',
+    'resolvePoolMatchReferees',
     'restorableStatus',
     'logDiag',
     'updateMatchScore',

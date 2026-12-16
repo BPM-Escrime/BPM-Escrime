@@ -31,6 +31,7 @@ import Confetti from './Confetti';
 import AddFencerToPoolModal from './AddFencerToPoolModal';
 import { PoolStripButton } from './pool/PoolStripButton';
 import { PoolRefereeModal } from './pool/PoolRefereeModal';
+import { refereeRoleList } from './pool/refereePicks';
 import { PoolSignaturesModal } from './pool/PoolSignaturesModal';
 import { MatchAuditLog } from './MatchAuditLog';
 import type { PoolViewProps } from './pool/poolViewTypes';
@@ -100,9 +101,8 @@ const PoolViewComponent: React.FC<PoolViewProps> = (props: PoolViewProps) => {
     signedFencerIds,
     resetSignedFencerIds,
     openRefereeModal,
+    assignedPicks,
     assignedReferees,
-    isMultiReferee,
-    assignedReferee,
     stripRange,
     onStripChange,
     undo,
@@ -148,12 +148,14 @@ const PoolViewComponent: React.FC<PoolViewProps> = (props: PoolViewProps) => {
     onFencerAdded,
     auditMatchId,
     showRefereeModal,
-    maxRefereesPerPool,
     competitionReferees,
     isLoadingReferees,
-    pendingRefereeIds,
+    refereeStrips,
+    refereeSelection,
+    refereeActiveStrip,
+    setRefereeActiveStrip,
     closeRefereeModal,
-    handleAssignReferee,
+    clearReferees,
     togglePendingReferee,
     confirmPendingReferees,
     handleCellClick,
@@ -406,13 +408,11 @@ const PoolViewComponent: React.FC<PoolViewProps> = (props: PoolViewProps) => {
                 assignedReferees.length > 0
                   ? t('poolView.referees_title', {
                       count: assignedReferees.length,
-                      list: assignedReferees.map(r => `${r.lastName} ${r.firstName}`).join(', '),
+                      list: refereeRoleList(assignedPicks),
                     })
-                  : isMultiReferee
-                    ? t('poolView.assign_referees')
-                    : t('poolView.assign_referee')
+                  : t('poolView.assign_referees')
               }
-              className={`pv-pill${assignedReferee ? ' is-assigned' : ''}`}
+              className={`pv-pill${assignedReferees.length > 0 ? ' is-assigned' : ''}`}
             >
               <Icon icon={Gavel} />{' '}
               {assignedReferees.length > 0
@@ -612,15 +612,14 @@ const PoolViewComponent: React.FC<PoolViewProps> = (props: PoolViewProps) => {
       {showRefereeModal && (
         <PoolRefereeModal
           poolNumber={pool.number}
-          isMultiReferee={isMultiReferee}
-          maxRefereesPerPool={maxRefereesPerPool}
-          strips={pool.strips}
-          assignedReferee={assignedReferee}
+          strips={refereeStrips}
           competitionReferees={competitionReferees}
           isLoadingReferees={isLoadingReferees}
-          pendingRefereeIds={pendingRefereeIds}
+          selection={refereeSelection}
+          activeStrip={refereeActiveStrip}
+          onActiveStripChange={setRefereeActiveStrip}
           onClose={closeRefereeModal}
-          onAssign={handleAssignReferee}
+          onClear={clearReferees}
           onToggle={togglePendingReferee}
           onConfirm={confirmPendingReferees}
         />

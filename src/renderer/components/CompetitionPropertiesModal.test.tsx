@@ -254,6 +254,99 @@ describe('CompetitionPropertiesModal', () => {
     expect(onSave.mock.calls[0][0].settings.signTableauMatches).toBe(true);
   });
 
+  describe('rôles des arbitres (docs/adr/0084 §4, §9)', () => {
+    const withClient = (
+      comp: Competition,
+      call = vi.fn().mockResolvedValue({}),
+      onSave = vi.fn()
+    ) => {
+      render(
+        <BpmClientProvider
+          client={
+            {
+              call,
+              query: vi.fn(async () => ({})),
+              subscribe: vi.fn(() => () => {}),
+            } as unknown as BpmClient
+          }
+        >
+          <CompetitionPropertiesModal competition={comp} onSave={onSave} onClose={vi.fn()} />
+        </BpmClientProvider>
+      );
+      fireEvent.click(screen.getByRole('tab', { name: 'Arbitrage' }));
+      return { call, onSave };
+    };
+
+    it('plus de plafond d’arbitres à l’écran, même en mode expert', () => {
+      withClient({
+        ...competition,
+        settings: { hasDirectElimination: true, expertMode: true },
+      } as unknown as Competition);
+      expect(document.querySelector('#maxRefereesPerPool')).toBeNull();
+      expect(document.querySelector('#maxRefereesPerMatch')).toBeNull();
+    });
+
+    it('assistant en poules et tours de départ : écrits par setRefereeingSettings, champs modifiés seulement', async () => {
+      const { call, onSave } = withClient(competition);
+      fireEvent.click(screen.getByLabelText('Assistant en poules'));
+      fireEvent.change(screen.getByLabelText('Assistant au tableau, à partir du tour'), {
+        target: { value: '16' },
+      });
+      fireEvent.change(screen.getByLabelText('Arbitre vidéo au tableau, à partir du tour'), {
+        target: { value: 'all' },
+      });
+      save();
+      await waitFor(() => expect(onSave).toHaveBeenCalled());
+      const roleCalls = call.mock.calls.filter(c => c[0] === 'setRefereeingSettings');
+      expect(roleCalls).toHaveLength(1);
+      expect(roleCalls[0][1]).toEqual({
+        competitionId: 'c1',
+        roles: {
+          assistant: { pools: true, fromRound: 16 },
+          video: { fromRound: 1024 },
+        },
+      });
+    });
+
+    it('rien changé : aucune commande de réglage, et jamais de maxReferees écrit', async () => {
+      const legacy = {
+        ...competition,
+        settings: { hasDirectElimination: true, expertMode: true, maxRefereesPerPool: 3 },
+      } as unknown as Competition;
+      const { call, onSave } = withClient(legacy);
+      save();
+      await waitFor(() => expect(onSave).toHaveBeenCalled());
+      expect(call.mock.calls.filter(c => c[0] === 'setRefereeingSettings')).toHaveLength(0);
+      const saved = onSave.mock.calls[0][0].settings;
+      expect(saved.maxRefereesPerMatch).toBeUndefined();
+      expect(saved.maxRefereesPerPool).toBe(3);
+    });
+
+    it('maxRefereesPerMatch de l’ancien réglage relu : « Tout le tableau » proposé pour l’assistant', () => {
+      withClient({
+        ...competition,
+        settings: { hasDirectElimination: true, maxRefereesPerMatch: 2 },
+      } as unknown as Competition);
+      expect(screen.getByLabelText('Assistant au tableau, à partir du tour')).toHaveValue('all');
+      expect(screen.getByLabelText('Arbitre vidéo au tableau, à partir du tour')).toHaveValue(
+        'never'
+      );
+    });
+
+    it('à la création (sans identifiant) : les rôles partent avec les réglages de l’épreuve', async () => {
+      const { call, onSave } = withClient({ ...competition, id: '' } as Competition);
+      fireEvent.change(screen.getByLabelText('Assistant au tableau, à partir du tour'), {
+        target: { value: '8' },
+      });
+      save();
+      await waitFor(() => expect(onSave).toHaveBeenCalled());
+      expect(call.mock.calls.filter(c => c[0] === 'setRefereeingSettings')).toHaveLength(0);
+      expect(onSave.mock.calls[0][0].settings.refereeing).toEqual({
+        roles: { assistant: { fromRound: 8 } },
+      });
+    });
+  });
+
   it('enregistre les valeurs saisies dans les autres onglets', async () => {
     const onSave = vi.fn();
     renderModal(onSave);

@@ -13,7 +13,21 @@ import {
   SM,
   GRID2,
 } from './competitionPropertiesModal.styles';
-import { Competition, Weapon, Gender, Category, CompetitionSettings } from '../../shared/types';
+import {
+  Competition,
+  Weapon,
+  Gender,
+  Category,
+  CompetitionSettings,
+  type RefereeRolesSettings,
+} from '../../shared/types';
+import {
+  fromRoundChoice,
+  fromRoundOfChoice,
+  mergeRefereeing,
+  resolveRefereeRoles,
+  ROLE_ROUND_CHOICES,
+} from '../../shared/domain/referees/refereeingSettings';
 import { useTranslation } from '../hooks/useTranslation';
 import { useStationApi } from '../api/stationApi';
 import { usePlatform } from '../platform/PlatformContext';
@@ -33,6 +47,16 @@ import { isoDay, localToday } from '../../shared/utils/birthDate';
 import { CompetitionColorField } from './competition/CompetitionColorField';
 import { DEFAULT_COMPETITION_COLOR } from '../../shared/domain/competition/competitionColor';
 import { useIsClientStation } from './app/ClientConnectionControl';
+
+/** Libellés des tours de départ des rôles (clés statiques) */
+const ROUND_KEYS = {
+  64: 'properties.roles_round_64',
+  32: 'properties.roles_round_32',
+  16: 'properties.roles_round_16',
+  8: 'properties.roles_round_8',
+  4: 'properties.roles_round_4',
+  2: 'properties.roles_round_2',
+} as const;
 
 /** Onglet de la fenêtre, ouvert directement depuis le menu Actions du bandeau (#2541) */
 export type PropertiesTab = 'general' | 'formula' | 'refereeing';
@@ -129,12 +153,33 @@ const CompetitionPropertiesModal: React.FC<CompetitionPropertiesModalProps> = ({
       refuseDir(e);
     }
   };
-  const [maxRefereesPerPool, setMaxRefereesPerPool] = useState(
-    competition.settings?.maxRefereesPerPool ?? 1
+  // Rôles posés par l'affectation automatique (docs/adr/0084 §4, §9) : écrits par
+  // setRefereeingSettings, champs modifiés seulement. maxRefereesPerMatch, relu en
+  // compatibilité par le moteur, se lit « tout le tableau » ; il n'est plus écrit.
+  const [storedRoles] = useState(() =>
+    resolveRefereeRoles(competition.settings?.refereeing?.roles, competition.settings)
   );
-  const [maxRefereesPerMatch, setMaxRefereesPerMatch] = useState(
-    competition.settings?.maxRefereesPerMatch ?? 1
+  const [assistantPools, setAssistantPools] = useState(storedRoles.assistant.pools);
+  const [assistantFrom, setAssistantFrom] = useState(
+    fromRoundChoice(storedRoles.assistant.fromRound)
   );
+  const [videoFrom, setVideoFrom] = useState(fromRoundChoice(storedRoles.video.fromRound));
+
+  /** Rôles modifiés depuis l'ouverture (champs changés seulement) ; null : rien à écrire */
+  const rolesChanges = (): RefereeRolesSettings | null => {
+    const assistant: NonNullable<RefereeRolesSettings['assistant']> = {};
+    if (assistantPools !== storedRoles.assistant.pools) assistant.pools = assistantPools;
+    if (assistantFrom !== fromRoundChoice(storedRoles.assistant.fromRound))
+      assistant.fromRound = fromRoundOfChoice(assistantFrom);
+    const video: NonNullable<RefereeRolesSettings['video']> = {};
+    if (videoFrom !== fromRoundChoice(storedRoles.video.fromRound))
+      video.fromRound = fromRoundOfChoice(videoFrom);
+    const patch: RefereeRolesSettings = {
+      ...(Object.keys(assistant).length ? { assistant } : {}),
+      ...(Object.keys(video).length ? { video } : {}),
+    };
+    return Object.keys(patch).length ? patch : null;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -164,6 +209,30 @@ const CompetitionPropertiesModal: React.FC<CompetitionPropertiesModalProps> = ({
       base = { ...base, ...flatSettingsOf(formula), formula };
     }
 
+    // Rôles des arbitres : par la commande des réglages d'arbitrage, champs modifiés seulement ;
+    // à la création (épreuve sans identifiant), ils partent avec les réglages
+    const rolesPatch = rolesChanges();
+    if (rolesPatch && competition.id) {
+      setSaving(true);
+      try {
+        await client.call('setRefereeingSettings', {
+          competitionId: competition.id,
+          roles: rolesPatch,
+        });
+        base = (await loadCompetition(client, competition.id))?.settings ?? base;
+      } catch (err) {
+        showToast(err instanceof ApiError ? err.message : String(err), 'error');
+        setSaving(false);
+        return;
+      }
+      setSaving(false);
+    } else if (rolesPatch) {
+      base = {
+        ...base,
+        refereeing: mergeRefereeing(base.refereeing, { roles: rolesPatch }),
+      };
+    }
+
     const settings: CompetitionSettings = {
       ...base,
       signTableauMatches,
@@ -176,7 +245,6 @@ const CompetitionPropertiesModal: React.FC<CompetitionPropertiesModalProps> = ({
       trainerCommentsEnabled,
       expertMode,
       gregLevel,
-      ...(expertMode ? { maxRefereesPerPool, maxRefereesPerMatch } : {}),
     } as CompetitionSettings;
 
     onSave({
@@ -405,6 +473,21 @@ const CompetitionPropertiesModal: React.FC<CompetitionPropertiesModalProps> = ({
     );
   }
 
+  /** Choix d'un tour de départ : jamais, tout le tableau, ou un tour (docs/adr/0084 §4) */
+  function renderRoundOptions() {
+    return (
+      <>
+        <option value="never">{t('properties.roles_never')}</option>
+        <option value="all">{t('properties.roles_whole_tableau')}</option>
+        {ROLE_ROUND_CHOICES.map(n => (
+          <option key={n} value={String(n)}>
+            {t(ROUND_KEYS[n])}
+          </option>
+        ))}
+      </>
+    );
+  }
+
   function renderRefereeing() {
     return (
       <div>
@@ -464,38 +547,47 @@ const CompetitionPropertiesModal: React.FC<CompetitionPropertiesModalProps> = ({
           </label>
           <small style={HINT_INDENT}>{t('properties.expert_mode_hint')}</small>
         </div>
-        {expertMode && (
-          <div className="is-70cddd">
-            <div className="form-group">
-              <label htmlFor="maxRefereesPerPool" style={{ ...SM, color: 'var(--color-text)' }}>
-                {t('properties.max_referees_pool')}
-              </label>
-              <input
-                type="number"
-                id="maxRefereesPerPool"
-                className="form-input"
-                value={maxRefereesPerPool}
-                min={1}
-                max={10}
-                onChange={e => setMaxRefereesPerPool(Math.max(1, parseInt(e.target.value) || 1))}
-              />
-            </div>
-            <div className="form-group">
-              <label htmlFor="maxRefereesPerMatch" style={{ ...SM, color: 'var(--color-text)' }}>
-                {t('properties.max_referees_match')}
-              </label>
-              <input
-                type="number"
-                id="maxRefereesPerMatch"
-                className="form-input"
-                value={maxRefereesPerMatch}
-                min={1}
-                max={10}
-                onChange={e => setMaxRefereesPerMatch(Math.max(1, parseInt(e.target.value) || 1))}
-              />
-            </div>
-          </div>
-        )}
+        <div className="form-group">
+          <label>{t('properties.roles_title')}</label>
+          <p style={HINT}>{t('properties.roles_hint')}</p>
+        </div>
+        <div className="form-group">
+          <label style={CHECK_LABEL_SM}>
+            <input
+              type="checkbox"
+              checked={assistantPools}
+              onChange={e => setAssistantPools(e.target.checked)}
+            />
+            {t('properties.roles_assistant_pools')}
+          </label>
+          <small style={HINT_INDENT}>{t('properties.roles_assistant_pools_hint')}</small>
+        </div>
+        <div className="form-group">
+          <label htmlFor="rolesAssistantFrom" style={{ ...SM, color: 'var(--color-text)' }}>
+            {t('properties.roles_assistant_from')}
+          </label>
+          <select
+            id="rolesAssistantFrom"
+            className="form-input"
+            value={assistantFrom}
+            onChange={e => setAssistantFrom(e.target.value)}
+          >
+            {renderRoundOptions()}
+          </select>
+        </div>
+        <div className="form-group">
+          <label htmlFor="rolesVideoFrom" style={{ ...SM, color: 'var(--color-text)' }}>
+            {t('properties.roles_video_from')}
+          </label>
+          <select
+            id="rolesVideoFrom"
+            className="form-input"
+            value={videoFrom}
+            onChange={e => setVideoFrom(e.target.value)}
+          >
+            {renderRoundOptions()}
+          </select>
+        </div>
       </div>
     );
   }

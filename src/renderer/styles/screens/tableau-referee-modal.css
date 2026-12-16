@@ -10,3 +10,36 @@
   font-size: 0.875rem;
   text-align: center;
 }
+
+/* Un arbitre et son rôle P / A / V (docs/adr/0084 §9) */
+.tableau-referee-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: stretch;
+}
+
+.tableau-referee-row > .btn {
+  flex: 1;
+}
+
+.tableau-referee-role {
+  min-width: 9rem;
+}
+
+/* Affectation automatique des arbitres d'un tour, sous l'en-tête du tour (docs/adr/0084 §9) */
+.tableau-round-referees {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.8rem;
+}
+
+.tableau-round-referees-replace {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  cursor: pointer;
+}

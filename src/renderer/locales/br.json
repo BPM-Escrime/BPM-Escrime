@@ -948,11 +948,8 @@
     "no_referee": "✕ Arbitr ebet",
     "loading_referees": "O kargañ an arbitred…",
     "no_checked_referee": "Arbitr merket ebet evit ar c'hevezadeg-mañ",
-    "validate_n": "✓ Kadarnaat ({{n}}/{{max}})",
     "assign_referees": "Deverkañ an arbitred",
     "assign_referee": "Deverkañ un arbitr",
-    "select_referees": "Dibabit betek {{max}} arbitr evit ar boulenn {{n}} (an hini kentañ dibabet eo an arbitr pennañ) :",
-    "select_referee": "Dibabit an arbitr evit ar boulenn {{n}} :",
     "max_score": "Skor uhelañ : {{max}}",
     "draw_impossible": "Emgann par dibosupl !",
     "tie_at_max": "Kevatalded dibosupl da {{max}} taol : {{max}} en deus an trec'h, nebeutoc'h ar c'holler",
@@ -991,7 +988,11 @@
     "tableau_correction_end": "Echuiñ ar reizhadenn",
     "strips_n": "Pistennoù {{list}}",
     "select_strips": "Dibab pistenn gentañ ar poull {{n}} ; an {{count}} fistenn a zeu an eil war-lerc'h eben (niver all : « Adprientiñ »).",
-    "select_referees_strips": "Un arbitr dre bistenn evit ar poull {{n}}, hervez urzh ar pistennoù ({{list}}) :"
+    "select_referees_roles": "Poull {{n}} : klikit war anten-barnerien en urzh. An hini kentañ a zo pennañ (P), ar re all skoazellerien (A1, A2…).",
+    "select_referees_split": "Poull daouzeg {{n}} : dilennit ar piste, goude e dud-barn en urzh : ar penn (P), goude ar skoazellerien (A1, A2…). Un den-barn n'emañ nemet war ur piste.",
+    "referee_strip_choice": "Piste ar poull",
+    "referee_strip_n": "Piste {{n}} ({{count}})",
+    "validate_count": "✓ Kadarnaat ({{n}})"
   },
   "presentation": {
     "no_club": "Klub ebet",
@@ -1138,8 +1139,6 @@
     "trainers_hint": "Digeriñ a ra al lec'h /formateur eus an enmont a-bell (ger-tremen dibar) evit evezhiañ ar vreutaerien ; danevell da ezporzhiañ e PDF",
     "expert_mode": "Mod arbennigour",
     "expert_mode_hint": "Gweredekaat a ra an aozañ araokaet eus an tachennoù hag an niver a vreutaerien dre boull / genstrivadenn",
-    "max_referees_pool": "Breutaerien d'ar muiañ dre boull",
-    "max_referees_match": "Breutaerien d'ar muiañ dre genstrivadenn (taolenn)",
     "save": "Enrollañ",
     "greg_level_label": "Live GREG",
     "greg_level_hint": "Live kaset da GREG (escrime-info.com) pa vez embannet an disoc'hoù.",
@@ -1186,7 +1185,21 @@
     "coherence_category_changed": "Rummad pe arme kemmet : arventennoù ar formulenn da wiriañ ({{count}}).",
     "coherence_source": "Referans : touchoù dre arme ha rummad. Relevadenn just, n'harzo ket ar enrollañ.",
     "pool_strips_per_pool": "Pistennoù dre boull",
-    "pool_strips_per_pool_hint": "Poull daoubleget : pep poull a vez c'hoariet war meur a bistenn war un dro, un arbitr dre bistenn (2 emganner dre bistenn d'an nebeutañ, n'eo ket dre wagennoù). Prennet pa vez tennet an dro."
+    "pool_strips_per_pool_hint": "Poull daoubleget : pep poull a vez c'hoariet war meur a bistenn war un dro, un arbitr dre bistenn (2 emganner dre bistenn d'an nebeutañ, n'eo ket dre wagennoù). Prennet pa vez tennet an dro.",
+    "roles_title": "Perzhioù an dud-barn",
+    "roles_hint": "Tud-barn lakaet gant an dibab emgefreek e-kichen ar penn. N'eus harz ebet d'an dibab dre zorn.",
+    "roles_assistant_pools": "Skoazeller er poulloù",
+    "roles_assistant_pools_hint": "Ur skoazeller (A) dre boull, ha dre biste ur poull daouzeg.",
+    "roles_assistant_from": "Skoazeller er stern, adalek an tro",
+    "roles_video_from": "Den-barn video er stern, adalek an tro",
+    "roles_never": "Morse",
+    "roles_whole_tableau": "Ar stern a-bezh",
+    "roles_round_64": "Stern 64",
+    "roles_round_32": "Stern 32",
+    "roles_round_16": "Stern 16",
+    "roles_round_8": "Kard-finaloù (8)",
+    "roles_round_4": "Hanter-finaloù (4)",
+    "roles_round_2": "Final (2)"
   },
   "plural": {
     "common_password_set_one": "Ger-tremen boutin termenet evit {{count}} leurenn",
@@ -1995,7 +2008,15 @@
     "all_covered": "Un arbitr neptu en deus an holl c’hrogadoù o c’hortoz.",
     "match_n": "Krogad {{n}}",
     "locked": "gant an dorn",
-    "unlock": "Lakadur gant an dorn miret gant al lakadur emgefre. Klikit evit dibrennañ."
+    "unlock": "Lakadur gant an dorn miret gant al lakadur emgefre. Klikit evit dibrennañ.",
+    "role_of": "Perzh {{name}}",
+    "role_remove": "Lemel {{name}}",
+    "role_add_referee": "Ouzhpennañ un den-barn",
+    "role_new": "Perzh an den-barn nevez",
+    "role_pick_referee": "Dibabit un den-barn da gentañ",
+    "role_add": "Ouzhpennañ",
+    "role_conflicts": "Den-barn n'eo ket neptu : {{list}}",
+    "role_warnings": "Diwallit : {{list}}"
   },
   "season": {
     "title": "Renkadur koulzad Quest",
@@ -3091,12 +3112,20 @@
   },
   "tableauReferee": {
     "title_multi": "Lakaat ar vreutaerien",
-    "title_one": "Lakaat ur breutaer",
-    "hint_multi": "Diuzit betek {{n}} breutaer evit an emgann-mañ (an hini kentañ eo ar penn-breutaer) :",
-    "hint_one": "Diuzit ar breutaer evit an emgann-mañ :",
+    "hint_multi": "Klikit war an dud-barn ar match : an hini kentañ a zo pennañ (P), ar re all skoazellerien (A). Cheñchit perzh pep hini : P, A pe V (video). Ur P hag ur V d'ar muiañ.",
     "none": "✕ Breutaer ebet",
     "none_checked": "Breutaer enrollet ebet evit ar genstrivadeg-mañ",
-    "validate": "✓ Kadarnaat ({{n}}/{{max}})"
+    "role_P": "Pennañ (P)",
+    "role_A": "Skoazeller (A)",
+    "role_V": "Video (V)",
+    "role_of": "Perzh {{name}}",
+    "validate_count": "✓ Kadarnaat ({{n}})",
+    "round_assign": "Lakaat an dud-barn",
+    "round_replace": "Ilizañ",
+    "round_played": "Tro c'hoariet penn-da-benn",
+    "round_assigned": "Tud-barn lakaet evit an tro-mañ : {{count}}",
+    "round_shortage": "Plasoù hep den-barn hegerz : {{count}}. {{list}}",
+    "round_nothing": "Den-barn ebet da lakaat evit an tro-mañ (kefluniadur ar perzhioù, pe matchoù dija gant den-barn : askit Ilizañ)"
   },
   "fencerPhoto": {
     "invalid_select": "Diuzit ur skeudenn reizh, mar plij",
@@ -5184,7 +5213,8 @@
     "internal": "fazi diabarzh, sellit ouzh ar marilh",
     "role_name_taken": "Anv ar roll zo dija implijet",
     "role_in_use": "Roll dalc'het gant ur gont : tennit anezhi da gentañ",
-    "role_not_found": "Roll ebet kavet"
+    "role_not_found": "Roll ebet kavet",
+    "referee_already_assigned": "Den-barn dija er match-mañ, pe perzh kemeret dija (penn ar piste, video)"
   },
   "clientServer": {
     "server_title": "Mod servijer",
@@ -5324,7 +5354,6 @@
     "last_page": "Dija war ar bajenn diwezhañ",
     "incomplete": "Leunit ar choazioù rekis da gentañ",
     "no_fencer": "Glezeour ebet eus an tu-mañ",
-    "max_referees": "Niver uhelañ a arbitred kaset bet ({{n}})",
     "no_strip": "Dibabit ur pistenn da gentañ",
     "url_required": "Merkit ar chomlec'h da gentañ",
     "no_match": "Disoc'h ebet en rann-mañ",
@@ -5337,7 +5366,10 @@
     "confirm_word": "Skrivit « {{word}} » evit kadarnaat",
     "name_required": "Merkit un anv da gentañ",
     "title_required": "Merkit un titl da gentañ",
-    "scores_required": "Merkit an daou skor da gentañ"
+    "scores_required": "Merkit an daou skor da gentañ",
+    "referee_other_strip": "Den-barn war ar piste {{n}} dija : un den-barn n'emañ nemet war ur piste",
+    "referee_strip_needs_previous": "Dibabit da gentañ penn-barner ar piste kent",
+    "referee_strip_holds_next": "An den-barn-mañ eo an hini diwezhañ war e biste : lamit da gentañ an dud-barn war ar pistoù war-lerc'h"
   },
   "dayRoom": {
     "tab": "Sal",

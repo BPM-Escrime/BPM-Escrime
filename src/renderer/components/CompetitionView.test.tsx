@@ -369,7 +369,7 @@ describe('CompetitionView', () => {
     return calls;
   };
 
-  it('vue figée : arbitre choisi écrit par assignMatches (pools[].refereeIds, ADR-0014 amendée)', async () => {
+  it('vue figée : arbitre choisi écrit par assignMatches (pools[].referees avec rôle, ADR-0084)', async () => {
     const calls = await launchAndOpenFrozen({
       listReferees: [
         {
@@ -390,10 +390,13 @@ describe('CompetitionView', () => {
     const pill = document.querySelector<HTMLButtonElement>('.pool-prep-referees .pv-pill')!;
     fireEvent.click(pill);
     fireEvent.click(await screen.findByRole('button', { name: /ARBITRE Jean/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Valider \(1\)/ }));
     await waitFor(() => expect(calls['api:assignMatches']).toBeDefined());
     const assigned = calls['api:assignMatches'];
     const input = assigned[assigned.length - 1][0];
-    expect(input.pools).toEqual([{ poolId: expect.any(String), refereeIds: ['r1'] }]);
+    expect(input.pools).toEqual([
+      { poolId: expect.any(String), referees: [{ refereeId: 'r1', role: 'P', strip: 0 }] },
+    ]);
   });
 
   it('repréparation : rien n’est écrit avant « Relancer » (ni commande, ni brouillon du poste)', async () => {

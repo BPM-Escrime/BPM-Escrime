@@ -10,6 +10,11 @@ import {
   allTableauMatches,
 } from '../../shared/domain/ranking/splitGroups';
 import { seriesRefereeOf } from '../../shared/domain/pools/splitPool';
+import type { RefereeAssignment } from '../../shared/types';
+import {
+  inheritedMatchRoles,
+  normalizeRefereeRoles,
+} from '../../shared/domain/referees/refereeRoles';
 
 export interface ResolvedReferee {
   id: string;
@@ -51,6 +56,35 @@ export interface RefereeResolverContext {
   getSessionReferees(): RemoteSession['referees'];
   /** État de session JSON brut (lu en SessionStateLike) */
   getSessionState(competitionId: string): unknown;
+  /**
+   * Arbitres de l'épreuve avec leur rôle (table referee_assignments, docs/adr/0084 §2) : l'état
+   * de session ne porte plus que le principal, la table est la source des arbitres d'une rencontre.
+   */
+  getRefereeAssignments(competitionId: string): StoredRoleLike[];
+}
+
+/** Ligne de la table des arbitres d'une rencontre (poule ou match) */
+export interface StoredRoleLike extends RefereeAssignment {
+  targetKind: 'pool' | 'match';
+  targetId: string;
+}
+
+/** Arbitres d'une rencontre dans la table, rangés P, A…, V (docs/adr/0084 §8, §9) */
+function tableRoles(
+  ctx: RefereeResolverContext,
+  competitionId: string,
+  kind: StoredRoleLike['targetKind'],
+  targetId: string
+): RefereeAssignment[] {
+  try {
+    return normalizeRefereeRoles(
+      ctx
+        .getRefereeAssignments(competitionId)
+        .filter(a => a.targetKind === kind && a.targetId === targetId)
+    );
+  } catch {
+    return [];
+  }
 }
 
 /** Nom d'un arbitre : session d'abord, sinon les champs du payload. */
@@ -65,6 +99,14 @@ function refereeName(ctx: RefereeResolverContext, r: RefLike): string {
 function joinReferees(ctx: RefereeResolverContext, refs: RefLike[]): ResolvedReferee {
   const names = refs.map(r => refereeName(ctx, r));
   return { id: refs[0].id as string, name: names.filter(Boolean).join(' / ') };
+}
+
+/** Arbitres de la table joints par « / » : principal, puis assistants dans l'ordre, puis vidéo */
+function joinRoles(ctx: RefereeResolverContext, list: RefereeAssignment[]): ResolvedReferee | null {
+  const refs = list.map(a => ({ id: a.refereeId }));
+  if (refs.length === 0) return null;
+  const principal = list.find(a => a.role === 'P')?.refereeId ?? refs[0].id;
+  return { id: principal, name: joinReferees(ctx, refs).name };
 }
 
 export function resolveReferee(
@@ -94,6 +136,12 @@ export function resolvePoolReferee(
     const state = ctx.getSessionState(session.competitionId) as SessionStateLike | null;
     const pool = asList<StateEntry>(state?.pools).find(p => p?.id === poolId);
     const strips = asList<number>(pool?.strips);
+    // Table : le principal et les assistants (poule dédoublée : ceux de la piste)
+    const roles = tableRoles(ctx, session.competitionId, 'pool', poolId);
+    if (roles.length > 0) {
+      const series = strips.length > 1 && strip != null ? strips.indexOf(strip) : null;
+      return joinRoles(ctx, inheritedMatchRoles(roles, series === -1 ? null : series));
+    }
     if (strips.length > 1 && strip != null) {
       const ref = seriesRefereeOf({ strips, referees: refsOf(pool) }, { strip });
       return ref ? joinReferees(ctx, [ref]) : null;
@@ -118,6 +166,13 @@ export function resolveTableauMatchReferees(
   try {
     const state = ctx.getSessionState(session.competitionId) as SessionStateLike | null;
     // Tableau unique ou tableaux des groupes (docs/adr/0024)
+    const roles = tableRoles(
+      ctx,
+      session.competitionId,
+      'match',
+      `${session.competitionId}-${matchId}`
+    );
+    if (roles.length > 0) return roles.length < 2 ? null : joinRoles(ctx, roles);
     const raw = (state ?? {}) as Record<string, unknown>;
     const all = [
       ...(allTableauMatches(raw) as unknown as StateEntry[]),
@@ -132,11 +187,45 @@ export function resolveTableauMatchReferees(
   }
 }
 
-/** Arbitre(s) d'un match de tableau envoyé par l'appli (referees mode expert, sinon referee) (#977). */
+/**
+ * Arbitres d'un match de poule : les siens dans la table, sinon ceux de sa poule (poule dédoublée :
+ * ceux de sa piste), joints par « / » (docs/adr/0084 §9). Un arbitre posé sur le match en mémoire
+ * seulement (séance d'entraînement) et différent du principal de la table l'emporte seul.
+ */
+export function resolvePoolMatchReferees(
+  ctx: RefereeResolverContext,
+  m: { id?: string; poolId?: string | null; strip?: number | null } & StateEntry
+): ResolvedReferee | null {
+  const explicitId = m.refereeId ?? m.referee?.id;
+  const session = ctx.getSession();
+  let eff: ResolvedReferee | null = null;
+  if (session && m.id) {
+    const own = tableRoles(ctx, session.competitionId, 'match', m.id);
+    eff = own.length > 0 ? joinRoles(ctx, own) : resolvePoolReferee(ctx, m.poolId, m.strip);
+  }
+  if (explicitId && eff?.id !== explicitId) return resolveReferee(ctx, explicitId) ?? eff;
+  return eff ?? resolveReferee(ctx, explicitId);
+}
+
+/**
+ * Arbitre(s) d'un match de tableau envoyé par l'appli : ceux de la table (principal, assistants,
+ * vidéo, docs/adr/0084 §9), sinon referees (mode expert), sinon referee (#977).
+ */
 export function resolveDeMatchReferee(
   ctx: RefereeResolverContext,
   m: StateEntry | null | undefined
 ): ResolvedReferee | null {
+  const session = ctx.getSession();
+  if (session && m?.id) {
+    const roles = tableRoles(
+      ctx,
+      session.competitionId,
+      'match',
+      `${session.competitionId}-${m.id}`
+    );
+    const joined = joinRoles(ctx, roles);
+    if (joined) return joined;
+  }
   const refs = refsOf(m ?? undefined);
   if (refs.length === 0 && m?.referee?.id) refs.push(m.referee);
   if (refs.length === 0) return resolveReferee(ctx, m?.refereeId);

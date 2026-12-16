@@ -19,6 +19,7 @@ import {
 } from '../../shared/utils/poolOptimizer';
 import PoolMatchOrderModal from './pool/PoolMatchOrderModal';
 import { PrepRefereeModal } from './pool/PrepRefereeModal';
+import { picksOfPool, refereeRoleList, withPicks, type PoolRefereePick } from './pool/refereePicks';
 import { poolPreparationOf, poolsLayoutKey } from './poolLaunchState';
 import type { PoolPreparation } from '../../shared/api/events';
 import {
@@ -71,11 +72,13 @@ const CRITERION_LABEL: Record<SeparationCriterionKey, string> = {
 /** Arbitres gardés par numéro de poule quand les poules sont retirées (docs/adr/0053) */
 function keepRefereesByNumber(previous: Pool[], next: Pool[]): Pool[] {
   const byNumber = new Map(
-    previous.filter(p => p.referees?.length).map(p => [p.number, p.referees])
+    previous
+      .filter(p => p.referees?.length)
+      .map(p => [p.number, { referees: p.referees, refereeRoles: p.refereeRoles }] as const)
   );
   return next.map(p => {
-    const referees = byNumber.get(p.number);
-    return referees ? { ...p, referees } : p;
+    const kept = byNumber.get(p.number);
+    return kept ? { ...p, ...kept } : p;
   });
 }
 
@@ -88,8 +91,6 @@ interface PoolPrepViewProps {
    * (ordre d'entrée provisoire, ADR-0048) : la composition n'est pas envoyée (ADR-0053)
    */
   refereePlanning?: boolean;
-  /** Arbitres au plus par poule (1 par défaut ; plus en mode expert) */
-  maxRefereesPerPool?: number;
   /** Réglages d'arbitrage de l'épreuve : neutralité des arbitres choisis (ADR-0014) */
   refereeingSettings?: RefereeingSettings;
   initialPools?: Pool[];
@@ -163,8 +164,8 @@ export interface PoolPrepFrozen {
   /** Piste et arbitres modifiables (aucun tableau généré) */
   editable: boolean;
   onReprepare?: () => void;
-  /** Arbitres d'une poule lancée, écrits par le moteur comme dans l'onglet Poules */
-  onRefereesChange?: (poolId: string, referees: Referee[]) => void;
+  /** Arbitres d'une poule lancée avec leur rôle, écrits par le moteur comme dans l'onglet Poules */
+  onRefereesChange?: (poolId: string, picks: PoolRefereePick[]) => void;
 }
 
 export interface PoolPrepLaunchAction {
@@ -186,7 +187,6 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
   fencers,
   competitionId: launchCompetitionId,
   refereePlanning = true,
-  maxRefereesPerPool = 1,
   refereeingSettings,
   initialPools,
   maxScore,
@@ -605,9 +605,9 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
     );
   };
 
-  const setPoolReferees = (poolIndex: number, referees: Referee[]) => {
+  const setPoolReferees = (poolIndex: number, picks: PoolRefereePick[]) => {
     saveToHistory();
-    setPools(pools.map((p, i) => (i === poolIndex ? { ...p, referees } : p)));
+    setPools(pools.map((p, i) => (i === poolIndex ? withPicks(p, picks) : p)));
   };
 
   // Arbitres occupés sur une autre épreuve de la journée (#1714) : avertissement, comme le moteur
@@ -665,18 +665,23 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
         composition: poolComposition(prepStrips.launched()),
         dryRun: true,
       });
-      // Un arbitre par poule, ou un par piste d'une poule dédoublée, dans l'ordre des pistes
-      const byNumber = new Map<number, string[]>();
-      for (const a of out.assignments)
-        byNumber.set(a.poolNumber, [...(byNumber.get(a.poolNumber) ?? []), a.refereeId]);
+      // Un principal par poule, ou par piste d'une poule dédoublée, et ses assistants si le
+      // réglage des rôles le demande : chacun garde son rôle et sa piste (docs/adr/0084 §3, §5)
+      const byNumber = new Map<number, PoolRefereePick[]>();
+      for (const a of out.assignments) {
+        const referee = competitionReferees.find(r => r.id === a.refereeId);
+        if (!referee || a.role === 'V') continue;
+        byNumber.set(a.poolNumber, [
+          ...(byNumber.get(a.poolNumber) ?? []),
+          { referee, role: a.role, strip: a.strip },
+        ]);
+      }
       let applied = 0;
       const next = pools.map(p => {
-        const chosen = (byNumber.get(p.number) ?? []).flatMap(id =>
-          competitionReferees.filter(r => r.id === id)
-        );
+        const chosen = byNumber.get(p.number) ?? [];
         if (chosen.length === 0 || p.referees?.length) return p;
         applied++;
-        return { ...p, referees: chosen };
+        return withPicks(p, chosen);
       });
       if (applied > 0) {
         saveToHistory();
@@ -704,7 +709,6 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
     stripsPerPool,
     stripStart,
     arenaCount,
-    maxRefereesPerPool,
     onStripChange,
   });
   const preparedStrips = prepStrips.prepared;
@@ -1260,13 +1264,11 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
                         (pool.referees?.length ?? 0) > 0
                           ? t('poolView.referees_title', {
                               count: pool.referees!.length,
-                              list: pool
-                                .referees!.map(r => `${r.lastName} ${r.firstName}`)
-                                .join(', '),
+                              list: refereeRoleList(
+                                picksOfPool(pool, preparedStrips[poolIndex]?.length ?? 1)
+                              ),
                             })
-                          : maxRefereesPerPool > 1
-                            ? t('poolView.assign_referees')
-                            : t('poolView.assign_referee')
+                          : t('poolView.assign_referees')
                       }
                       className={`pv-pill${pool.referees?.length ? ' is-assigned' : ''}`}
                     >
@@ -1458,17 +1460,16 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
         <PrepRefereeModal
           pool={refereeModalPool}
           competitionReferees={competitionReferees}
-          // Poule dédoublée : un arbitre par piste (docs/adr/0074 §5)
-          maxRefereesPerPool={preparedStrips[refereeModalIndex]?.length ?? maxRefereesPerPool}
+          // Poule dédoublée : sur chaque piste son P puis ses A (docs/adr/0074 §5)
           strips={preparedStrips[refereeModalIndex]}
           refereeWarning={referee => refereeWarning(refereeModalPool, referee)}
-          onApply={referees => {
+          onApply={picks => {
             if (frozen) {
               // Poule lancée : écrite par le moteur, comme dans l'onglet Poules (ADR-0066) ;
               // affichée d'après l'état relu (initialPools), jamais avant la réponse
               const pool = pools[refereeModalIndex];
-              if (pool) frozen.onRefereesChange?.(pool.id, referees);
-            } else setPoolReferees(refereeModalIndex, referees);
+              if (pool) frozen.onRefereesChange?.(pool.id, picks);
+            } else setPoolReferees(refereeModalIndex, picks);
             setRefereeModalIndex(null);
           }}
           onClose={() => setRefereeModalIndex(null)}

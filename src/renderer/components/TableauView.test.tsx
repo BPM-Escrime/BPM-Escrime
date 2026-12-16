@@ -13,7 +13,10 @@ vi.mock('../hooks/useTranslation', () => import('../testUtils/i18nMock'));
 import TableauView from './TableauView';
 import { TableauMatch, FinalResult } from '../../shared/domain/tableau/tableauTypes';
 import type { PlateTableau } from '../../shared/domain/tableau/plate';
+import type { ConsolationBracket } from '../../shared/domain/tableau/tableauTypes';
 import { ToastProvider } from './Toast';
+import { BpmClientProvider } from '../api/BpmClientContext';
+import type { BpmClient } from '../../shared/api/client';
 import { ConfirmProvider } from './ConfirmDialog';
 import { Fencer, Gender, FencerStatus, PoolRanking } from '../../shared/types';
 
@@ -51,6 +54,8 @@ const Host: React.FC<{
   thirdPlaceMatch?: boolean;
   playAllPositions?: boolean;
   onBracketsSpy?: (b: unknown[]) => void;
+  competitionId?: string;
+  client?: BpmClient;
 }> = ({
   ranking,
   onMatchesSpy,
@@ -60,27 +65,32 @@ const Host: React.FC<{
   thirdPlaceMatch,
   playAllPositions,
   onBracketsSpy,
+  competitionId,
+  client,
 }) => {
   const [matches, setMatches] = useState<TableauMatch[]>(initial);
   return (
-    <ToastProvider>
-      <ConfirmProvider>
-        <TableauView
-          ranking={ranking}
-          matches={matches}
-          onMatchesChange={m => {
-            onMatchesSpy?.(m);
-            setMatches(m);
-          }}
-          onComplete={onComplete}
-          readOnly={readOnly}
-          thirdPlaceMatch={thirdPlaceMatch}
-          playAllPositions={playAllPositions}
-          onConsolationBracketsChange={onBracketsSpy}
-          maxScore={15}
-        />
-      </ConfirmProvider>
-    </ToastProvider>
+    <BpmClientProvider client={client}>
+      <ToastProvider>
+        <ConfirmProvider>
+          <TableauView
+            competitionId={competitionId}
+            ranking={ranking}
+            matches={matches}
+            onMatchesChange={m => {
+              onMatchesSpy?.(m);
+              setMatches(m);
+            }}
+            onComplete={onComplete}
+            readOnly={readOnly}
+            thirdPlaceMatch={thirdPlaceMatch}
+            playAllPositions={playAllPositions}
+            onConsolationBracketsChange={onBracketsSpy}
+            maxScore={15}
+          />
+        </ConfirmProvider>
+      </ToastProvider>
+    </BpmClientProvider>
   );
 };
 
@@ -132,6 +142,91 @@ describe('TableauView', () => {
     expect(ids).not.toContain('f6');
     expect(ids).not.toContain('f7');
     expect(ids).not.toContain('f8');
+  });
+
+  describe('affectation automatique des arbitres d\u2019un tour (docs/adr/0084 §9)', () => {
+    const out = {
+      dryRun: false,
+      assignments: [],
+      matchAssignments: [
+        { matchId: 'c1-8-0', round: 8, referee: 'A B', refereeId: 'r1', role: 'P' },
+      ],
+      unassignedMatches: [],
+      unassigned: [],
+      warnings: [],
+      revision: 3,
+    };
+    const open = async (call = vi.fn().mockResolvedValue(out)) => {
+      const spy = vi.fn();
+      render(
+        <Host
+          ranking={rankingOf(8)}
+          onMatchesSpy={spy}
+          competitionId="c1"
+          client={{ call, query: vi.fn(async () => []) } as unknown as BpmClient}
+        />
+      );
+      await waitFor(() => expect(spy).toHaveBeenCalled());
+      return call;
+    };
+
+    it('bouton frère de l\u2019en-tête du tour, jamais dans le bouton replier / déplier', async () => {
+      await open();
+      const buttons = await screen.findAllByRole('button', { name: 'Affecter les arbitres' });
+      // Un bouton par tour : quarts (8), demi-finales (4), finale (2)
+      expect(buttons).toHaveLength(3);
+      for (const b of buttons) expect(b.closest('button[aria-expanded]')).toBeNull();
+    });
+
+    it('clic : assignReferees du tour, puis « Remplacer » coché : replace vrai', async () => {
+      const call = await open();
+      const buttons = await screen.findAllByRole('button', { name: 'Affecter les arbitres' });
+      fireEvent.click(buttons[0]);
+      await waitFor(() =>
+        expect(call).toHaveBeenCalledWith('assignReferees', {
+          competitionId: 'c1',
+          scope: 'tableauRound',
+          round: 8,
+          replace: false,
+        })
+      );
+      fireEvent.click(screen.getAllByLabelText('Remplacer')[0]);
+      fireEvent.click(screen.getAllByRole('button', { name: 'Affecter les arbitres' })[0]);
+      await waitFor(() =>
+        expect(call).toHaveBeenLastCalledWith('assignReferees', {
+          competitionId: 'c1',
+          scope: 'tableauRound',
+          round: 8,
+          replace: true,
+        })
+      );
+    });
+
+    it('manques rendus par le moteur : affichés traduits', async () => {
+      const call = await open(
+        vi.fn().mockResolvedValue({
+          ...out,
+          matchAssignments: [],
+          unassignedMatches: [
+            {
+              matchId: 'c1-4-0',
+              role: 'V',
+              conflicts: [{ referee: 'Jean A', refereeId: 'r2', reasons: ['club'] }],
+            },
+          ],
+        })
+      );
+      fireEvent.click((await screen.findAllByRole('button', { name: 'Affecter les arbitres' }))[1]);
+      await waitFor(() => expect(call).toHaveBeenCalled());
+      expect(await screen.findByText(/Postes sans arbitre disponible : 1/)).toBeInTheDocument();
+      expect(screen.getByText(/Vidéo \(V\) : Jean A \(club\)/)).toBeInTheDocument();
+    });
+
+    it('sans identifiant d\u2019épreuve ou en lecture seule : pas de bouton', async () => {
+      render(<Host ranking={rankingOf(8)} />);
+      await screen.findAllByText(/Nom1/);
+      expect(screen.queryByRole('button', { name: 'Affecter les arbitres' })).toBeNull();
+    });
   });
 
   it('ajoute une petite finale (round 3) avec thirdPlaceMatch', async () => {
@@ -395,6 +490,127 @@ describe('TableauView', () => {
       renderWith({ ...plate, matches: [] });
       await screen.findByRole('heading', { name: /Classement après poules/ });
       expect(screen.queryByTestId('plate-section')).toBeNull();
+    });
+  });
+
+  // Arbitres d'un match d'un tableau de classement (docs/adr/0084 §5, §9)
+  describe('arbitres d’un match de classement', () => {
+    const bout = (position: number): TableauMatch => ({
+      id: `cons-2-${position}`,
+      round: 2,
+      position,
+      fencerA: fencer(5),
+      fencerB: fencer(6),
+      scoreA: null,
+      scoreB: null,
+      winner: null,
+      isBye: false,
+    });
+    const bracket: ConsolationBracket = {
+      id: 'cons',
+      name: 'Places 5 à 6',
+      firstPlace: 5,
+      matches: [bout(0)],
+      size: 2,
+      isComplete: false,
+      sourceRound: 4,
+      parentBracketId: 'main',
+    };
+    const refereesList = [
+      { id: 'r1', firstName: 'Anne', lastName: 'Durand', club: 'C', status: 'available' },
+      { id: 'r2', firstName: 'Paul', lastName: 'Martin', club: 'C', status: 'available' },
+    ];
+    const setup = (withBracketAssign: boolean, withRoles: boolean) => {
+      const onBracketAssign = vi.fn();
+      const onBracketsChange = vi.fn();
+      const withRef = {
+        ...bracket,
+        matches: [
+          {
+            ...bout(0),
+            referee: { id: 'r1', firstName: 'Anne', lastName: 'Durand' },
+            // Liste de compatibilité : la position n'en fait pas un assistant
+            referees: [
+              { id: 'r1', firstName: 'Anne', lastName: 'Durand' },
+              { id: 'r2', firstName: 'Paul', lastName: 'Martin' },
+            ],
+            ...(withRoles
+              ? {
+                  refereeRoles: [
+                    {
+                      referee: { id: 'r1', firstName: 'Anne', lastName: 'Durand' },
+                      role: 'P',
+                      strip: 0,
+                    },
+                    {
+                      referee: { id: 'r2', firstName: 'Paul', lastName: 'Martin' },
+                      role: 'V',
+                      strip: 0,
+                    },
+                  ],
+                }
+              : {}),
+          } as TableauMatch,
+        ],
+      };
+      const client = {
+        call: vi.fn(),
+        query: vi.fn(async () => refereesList),
+      } as unknown as BpmClient;
+      render(
+        <BpmClientProvider client={client}>
+          <ToastProvider>
+            <ConfirmProvider>
+              <TableauView
+                competitionId="c1"
+                ranking={rankingOf(8)}
+                matches={[]}
+                onMatchesChange={vi.fn()}
+                maxScore={15}
+                playAllPositions
+                consolationBrackets={[withRef]}
+                onConsolationBracketsChange={onBracketsChange}
+                onBracketAssign={withBracketAssign ? onBracketAssign : undefined}
+              />
+            </ConfirmProvider>
+          </ToastProvider>
+        </BpmClientProvider>
+      );
+      return { onBracketAssign, onBracketsChange };
+    };
+    const openModal = async () => {
+      const btn = await waitFor(() => {
+        const b = document.querySelector('[data-match-id="cons-2-0"] [data-tour="match-referee"]');
+        expect(b).not.toBeNull();
+        return b as HTMLElement;
+      });
+      fireEvent.click(btn);
+      await screen.findByRole('button', { name: /Durand Anne/ });
+    };
+
+    it('la liste complète avec ses rôles passe par le moteur, non par l’état de session', async () => {
+      const { onBracketAssign, onBracketsChange } = setup(true, true);
+      await openModal();
+      // Rôles lus du moteur : P (Anne) et V (Paul) ; on garde les deux et on valide
+      expect(screen.getByLabelText('Rôle de Martin Paul')).toHaveValue('V');
+      // (la vue notifie d'elle-même ses tableaux de classement à l'ouverture)
+      const before = onBracketsChange.mock.calls.length;
+      fireEvent.click(screen.getByRole('button', { name: /Valider \(2\)/ }));
+      expect(onBracketAssign).toHaveBeenCalledWith({
+        matchId: 'cons-2-0',
+        referees: [
+          { refereeId: 'r1', role: 'P' },
+          { refereeId: 'r2', role: 'V' },
+        ],
+      });
+      expect(onBracketsChange).toHaveBeenCalledTimes(before);
+    });
+
+    it('sans refereeRoles : seul le principal connu est P, aucun rôle déduit de la position', async () => {
+      setup(true, false);
+      await openModal();
+      expect(screen.getByLabelText('Rôle de Durand Anne')).toHaveValue('P');
+      expect(screen.queryByLabelText('Rôle de Martin Paul')).toBeNull();
     });
   });
 });

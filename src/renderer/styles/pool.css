@@ -706,6 +706,20 @@ button.pv-pill {
   font-weight: 600;
 }
 
+/* Rôle d'un arbitre choisi (P, A1, A2… : texte, jamais la couleur seule) et pistes d'une poule dédoublée (docs/adr/0084 §9) */
+.pv-ref-role {
+  display: inline-block;
+  min-width: 1.75rem;
+  font-weight: 700;
+  text-align: center;
+}
+.pv-ref-strips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
 /* Bouton « Colonnes » des classements (#1279) */
 .ranking-col-wrap {
   position: relative;
@@ -1094,4 +1108,22 @@ button.pv-pill {
 /* Emplacement role="cell" d'une case de score (#2471) : sans boîte, la case reste enfant de la ligne */
 .pool-cell-slot {
   display: contents;
+}
+
+/* Arbitres d'un match avec leur rôle, onglet Arbitres (docs/adr/0084 §9) */
+.referee-roles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+.referee-roles-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+}
+.referee-role-select {
+  min-width: 8rem;
 }

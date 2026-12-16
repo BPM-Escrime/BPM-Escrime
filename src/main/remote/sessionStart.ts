@@ -28,8 +28,7 @@ export interface SessionStartContext {
   readonly notifyKioskData: S['notifyKioskData'];
   readonly poolFencersCache: S['poolFencersCache'];
   readonly poolSignaturesCache: S['poolSignaturesCache'];
-  readonly resolvePoolReferee: S['resolvePoolReferee'];
-  readonly resolveReferee: S['resolveReferee'];
+  readonly resolvePoolMatchReferees: S['resolvePoolMatchReferees'];
   session: S['session'];
   sessionBlackCardEnabled: S['sessionBlackCardEnabled'];
   sessionCardAnnounce: S['sessionCardAnnounce'];
@@ -504,8 +503,7 @@ export const SESSION_START_CONTEXT_KEYS = {
     'assignMatchToArena',
     'loadSessionReferees',
     'notifyKioskData',
-    'resolvePoolReferee',
-    'resolveReferee',
+    'resolvePoolMatchReferees',
     'setArenaCount',
   ],
 } as const;
@@ -551,7 +549,7 @@ function startSplitPool(
       continue;
     }
     const m = next.match;
-    const am = toSeriesArenaMatch(m, poolId, ctx.resolveReferee(m.refereeId ?? m.referee?.id));
+    const am = toSeriesArenaMatch(m, poolId, ctx.resolvePoolMatchReferees(m));
     if (arena.currentMatch) {
       ctx.arenaMatchQueue.set(arenaId, [...(ctx.arenaMatchQueue.get(arenaId) || []), am]);
       continue;
@@ -571,9 +569,13 @@ function seriesRefereesAtStart(ctx: SessionStartContext): void {
     const m = arena.currentMatch;
     if (!m?.poolId || m.strip === undefined || m.referee) continue;
     const sm = ctx.sessionMatches.find(s => s.id === m.id);
-    const referee =
-      ctx.resolveReferee(sm?.refereeId ?? sm?.referee?.id) ??
-      ctx.resolvePoolReferee(m.poolId, m.strip);
+    const referee = ctx.resolvePoolMatchReferees({
+      id: m.id,
+      poolId: m.poolId,
+      strip: m.strip,
+      refereeId: sm?.refereeId,
+      referee: sm?.referee,
+    });
     if (referee) ctx.assignMatchToArena(arena.id, { ...m, referee });
   }
 }

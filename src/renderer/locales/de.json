@@ -948,11 +948,8 @@
     "no_referee": "✕ Kein Kampfrichter",
     "loading_referees": "Kampfrichter werden geladen…",
     "no_checked_referee": "Kein Kampfrichter für diesen Wettkampf anwesend",
-    "validate_n": "✓ Bestätigen ({{n}}/{{max}})",
     "assign_referees": "Kampfrichter zuweisen",
     "assign_referee": "Kampfrichter zuweisen",
-    "select_referees": "Wählen Sie bis zu {{max}} Kampfrichter für Pool {{n}} (der zuerst gewählte ist Hauptkampfrichter):",
-    "select_referee": "Wählen Sie den Kampfrichter für Pool {{n}}:",
     "max_score": "Höchstpunktzahl: {{max}}",
     "draw_impossible": "Unentschieden nicht möglich!",
     "tie_at_max": "Gleichstand bei {{max}} Treffern nicht möglich: Sieger {{max}}, Verlierer weniger",
@@ -991,7 +988,11 @@
     "tableau_correction_end": "Korrektur beenden",
     "strips_n": "Bahnen {{list}}",
     "select_strips": "Erste Bahn der Gruppe {{n}} wählen; die {{count}} Bahnen folgen aufeinander (andere Anzahl: „Neu vorbereiten“).",
-    "select_referees_strips": "Ein Kampfrichter pro Bahn für Gruppe {{n}}, in der Reihenfolge der Bahnen ({{list}}):"
+    "select_referees_roles": "Gruppe {{n}}: Kampfrichter der Reihe nach anklicken. Der erste ist Hauptkampfrichter (P), die folgenden Assistenten (A1, A2…).",
+    "select_referees_split": "Geteilte Gruppe {{n}}: Bahn wählen, dann deren Kampfrichter der Reihe nach: Hauptkampfrichter (P), dann Assistenten (A1, A2…). Ein Kampfrichter ist nur auf einer Bahn.",
+    "referee_strip_choice": "Bahn der Gruppe",
+    "referee_strip_n": "Bahn {{n}} ({{count}})",
+    "validate_count": "✓ Bestätigen ({{n}})"
   },
   "presentation": {
     "no_club": "Kein Verein",
@@ -1138,8 +1139,6 @@
     "trainers_hint": "Öffnet den Bereich /formateur der Fernerfassung (eigenes Passwort), um Kampfrichter zu kommentieren; Bericht als PDF exportierbar",
     "expert_mode": "Expertenmodus",
     "expert_mode_hint": "Aktiviert die erweiterte Bearbeitung der Bahnen und der Kampfrichterzahl pro Pool / Gefecht",
-    "max_referees_pool": "Max. Kampfrichter pro Pool",
-    "max_referees_match": "Max. Kampfrichter pro Gefecht (Tableau)",
     "save": "Speichern",
     "greg_level_label": "GREG-Niveau",
     "greg_level_hint": "Niveau, das beim Veröffentlichen der Ergebnisse an GREG (escrime-info.com) übermittelt wird.",
@@ -1186,7 +1185,21 @@
     "coherence_category_changed": "Kategorie oder Waffe geändert: Formeleinstellungen prüfen ({{count}}).",
     "coherence_source": "Vorgabe: Treffer nach Waffe und Kategorie. Hinweisprüfung, verhindert das Speichern nicht.",
     "pool_strips_per_pool": "Bahnen pro Gruppe",
-    "pool_strips_per_pool_hint": "Geteilte Gruppe: jede Gruppe ficht gleichzeitig auf mehreren Bahnen, ein Kampfrichter pro Bahn (mindestens 2 Fechter pro Bahn, nicht in Wellen). Nach der Auslosung der Runde gesperrt."
+    "pool_strips_per_pool_hint": "Geteilte Gruppe: jede Gruppe ficht gleichzeitig auf mehreren Bahnen, ein Kampfrichter pro Bahn (mindestens 2 Fechter pro Bahn, nicht in Wellen). Nach der Auslosung der Runde gesperrt.",
+    "roles_title": "Rollen der Kampfrichter",
+    "roles_hint": "Zusätzlich zum Hauptkampfrichter von der automatischen Zuteilung gesetzt. Die manuelle Wahl ist unbegrenzt.",
+    "roles_assistant_pools": "Assistent in den Gruppen",
+    "roles_assistant_pools_hint": "Ein Assistent (A) pro Gruppe und pro Bahn einer geteilten Gruppe.",
+    "roles_assistant_from": "Assistent im Tableau, ab Runde",
+    "roles_video_from": "Videoschiedsrichter im Tableau, ab Runde",
+    "roles_never": "Nie",
+    "roles_whole_tableau": "Ganzes Tableau",
+    "roles_round_64": "Tableau von 64",
+    "roles_round_32": "Tableau von 32",
+    "roles_round_16": "Tableau von 16",
+    "roles_round_8": "Viertelfinale (8)",
+    "roles_round_4": "Halbfinale (4)",
+    "roles_round_2": "Finale (2)"
   },
   "plural": {
     "common_password_set_one": "Gemeinsames Passwort für {{count}} Bahn festgelegt",
@@ -1995,7 +2008,15 @@
     "all_covered": "Alle offenen Gefechte haben einen neutralen Kampfrichter.",
     "match_n": "Gefecht {{n}}",
     "locked": "manuell",
-    "unlock": "Manuelle Zuweisung bleibt bei automatischer Zuweisung erhalten. Klicken zum Entsperren."
+    "unlock": "Manuelle Zuweisung bleibt bei automatischer Zuweisung erhalten. Klicken zum Entsperren.",
+    "role_of": "Rolle von {{name}}",
+    "role_remove": "{{name}} entfernen",
+    "role_add_referee": "Kampfrichter hinzufügen",
+    "role_new": "Rolle des neuen Kampfrichters",
+    "role_pick_referee": "Zuerst einen Kampfrichter wählen",
+    "role_add": "Hinzufügen",
+    "role_conflicts": "Kampfrichter nicht neutral: {{list}}",
+    "role_warnings": "Achtung: {{list}}"
   },
   "season": {
     "title": "Quest-Saisonrangliste",
@@ -3091,12 +3112,20 @@
   },
   "tableauReferee": {
     "title_multi": "Kampfrichter zuweisen",
-    "title_one": "Kampfrichter zuweisen",
-    "hint_multi": "Wählen Sie bis zu {{n}} Kampfrichter für dieses Gefecht (der erste ist der Hauptkampfrichter):",
-    "hint_one": "Wählen Sie den Kampfrichter für dieses Gefecht:",
+    "hint_multi": "Kampfrichter des Gefechts anklicken: der erste ist Hauptkampfrichter (P), die folgenden Assistenten (A). Rolle jeweils ändern: P, A oder V (Video). Höchstens ein P und ein V.",
     "none": "✕ Kein Kampfrichter",
     "none_checked": "Kein Kampfrichter für diesen Wettkampf eingecheckt",
-    "validate": "✓ Bestätigen ({{n}}/{{max}})"
+    "role_P": "Haupt (P)",
+    "role_A": "Assistent (A)",
+    "role_V": "Video (V)",
+    "role_of": "Rolle von {{name}}",
+    "validate_count": "✓ Bestätigen ({{n}})",
+    "round_assign": "Kampfrichter zuteilen",
+    "round_replace": "Ersetzen",
+    "round_played": "Runde vollständig gespielt",
+    "round_assigned": "Für diese Runde gesetzte Kampfrichter: {{count}}",
+    "round_shortage": "Posten ohne verfügbaren Kampfrichter: {{count}}. {{list}}",
+    "round_nothing": "Kein Kampfrichter für diese Runde zu setzen (Rollen-Einstellung oder Gefechte bereits besetzt: „Ersetzen“ ankreuzen)"
   },
   "fencerPhoto": {
     "invalid_select": "Bitte wählen Sie ein gültiges Bild",
@@ -5184,7 +5213,8 @@
     "internal": "interner Fehler, siehe Protokoll",
     "role_name_taken": "Rollenname bereits vergeben",
     "role_in_use": "Rolle wird von einem Konto verwendet: zuerst entfernen",
-    "role_not_found": "Rolle nicht gefunden"
+    "role_not_found": "Rolle nicht gefunden",
+    "referee_already_assigned": "Kampfrichter bereits bei diesem Gefecht, oder Rolle schon vergeben (Hauptkampfrichter der Bahn, Video)"
   },
   "clientServer": {
     "server_title": "Servermodus",
@@ -5324,7 +5354,6 @@
     "last_page": "Bereits auf der letzten Seite",
     "incomplete": "Zuerst die erforderlichen Auswahlen treffen",
     "no_fencer": "Kein Fechter auf dieser Seite",
-    "max_referees": "Maximale Anzahl Kampfrichter erreicht ({{n}})",
     "no_strip": "Wählen Sie zuerst eine Bahn",
     "url_required": "Geben Sie zuerst die Adresse ein",
     "no_match": "Keine Ergebnisse in diesem Abschnitt",
@@ -5337,7 +5366,10 @@
     "confirm_word": "Zur Bestätigung „{{word}}“ eingeben",
     "name_required": "Geben Sie zuerst einen Namen ein",
     "title_required": "Geben Sie zuerst einen Titel ein",
-    "scores_required": "Geben Sie zuerst beide Ergebnisse ein"
+    "scores_required": "Geben Sie zuerst beide Ergebnisse ein",
+    "referee_other_strip": "Kampfrichter bereits auf Bahn {{n}}: ein Kampfrichter ist nur auf einer Bahn",
+    "referee_strip_needs_previous": "Zuerst den Hauptkampfrichter der vorherigen Bahn wählen",
+    "referee_strip_holds_next": "Dieser Kampfrichter ist der letzte seiner Bahn: zuerst die Kampfrichter der folgenden Bahnen entfernen"
   },
   "dayRoom": {
     "tab": "Halle",

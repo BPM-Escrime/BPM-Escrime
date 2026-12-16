@@ -40,6 +40,21 @@ export function sortRefereeRoles<T extends Pick<RefereeAssignment, 'role' | 'str
   );
 }
 
+/** Arbitres d'une rencontre rangés P, A…, V (ordre de saisie gardé dans un même rôle) */
+export function orderByRole<T extends { role: RefereeRole }>(list: readonly T[]): T[] {
+  return list
+    .map((entry, i) => ({ entry, i }))
+    .sort((a, b) => RANK[a.entry.role] - RANK[b.entry.role] || a.i - b.i)
+    .map(({ entry }) => entry);
+}
+
+/** Principal d'une liste d'arbitres avec rôle (de la piste `strip` si donnée) ; undefined : aucun */
+export const principalEntry = <T extends { role: RefereeRole; strip?: number }>(
+  list: readonly T[],
+  strip?: number
+): T | undefined =>
+  list.find(a => a.role === 'P' && (strip === undefined || (a.strip ?? 0) === strip));
+
 /** Liste rangée : P par piste, A de chaque piste numérotés 0, 1… dans leur ordre, V (piste 0) */
 export function normalizeRefereeRoles(list: readonly RefereeAssignment[]): RefereeAssignment[] {
   const assistants = new Map<number, number>();
@@ -51,7 +66,8 @@ export function normalizeRefereeRoles(list: readonly RefereeAssignment[]): Refer
   });
 }
 
-const allowedRoles = (target: RefereeTarget): readonly RefereeRole[] =>
+/** Rôles qu'une rencontre admet : P et A en poule, P, A et V en tableau (docs/adr/0084 §1) */
+export const allowedRoles = (target: RefereeTarget): readonly RefereeRole[] =>
   target.kind === 'tableauMatch' ? REFEREE_ROLES : ['P', 'A'];
 
 const ROLE_LABEL: Record<RefereeRole, string> = { P: 'principal', A: 'assistant', V: 'vidéo' };
@@ -118,6 +134,18 @@ export function checkRefereeRoles(
           message: 'Deux arbitres vidéo sur une rencontre',
         };
       video = true;
+    }
+  }
+  // Poule dédoublée : la liste des principaux est sans trou (docs/adr/0074 §5), et un assistant
+  // n'a de piste que si elle a son principal
+  if (target.kind === 'pool' && strips > 1) {
+    for (let i = 0; i < strips; i++) {
+      if (principals.has(i)) continue;
+      if (list.some(a => a.strip >= i && a.role !== 'V'))
+        return {
+          code: 'invalid_input',
+          message: `Piste de rang ${i} sans principal : choisir d’abord le principal de chaque piste, sans trou`,
+        };
     }
   }
   return null;

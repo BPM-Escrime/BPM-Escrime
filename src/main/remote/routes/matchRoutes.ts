@@ -49,10 +49,13 @@ export interface MatchRouteContext extends PoolRouteContext {
   claimArenaSlot(arenaId: string, deviceKey: string, current?: string): string;
   isMatchPlayable(match: Match | ArenaMatch): boolean;
   isPendingMatch(match: ArenaMatch): boolean;
-  resolvePoolReferee(
-    poolId?: string | null,
-    strip?: number | null
-  ): { id: string; name: string } | null;
+  resolvePoolMatchReferees(m: {
+    id?: string;
+    poolId?: string | null;
+    strip?: number | null;
+    refereeId?: string | null;
+    referee?: { id?: string };
+  }): { id: string; name: string } | null;
   restorableStatus(status: FencerStatus | undefined): FencerStatus;
   logDiag(message: string): void;
   updateMatchScore(matchId: string, update: RemoteScoreUpdate): Promise<void>;
@@ -141,17 +144,19 @@ export function registerMatchRoutes(ctx: MatchRouteContext): void {
             return scoreUpdate ? { ...m, ...scoreUpdate } : m;
           });
         // Arbitre affiché sur la tablette : celui du match, sinon celui/ceux de la poule (#908)
-        const poolReferee = split ? null : ctx.resolvePoolReferee(currentPoolId);
         const domainMatches = rawPoolMatches.map(asDomainMatch);
         const poolMatches = (
           split
             ? domainMatches.sort((a, b) => (a.number ?? 0) - (b.number ?? 0))
             : ctx.applySmartMatchOrder(domainMatches)
         ).map((m: Match & { refereeId?: string }) => {
-          const referee =
-            ctx.resolveReferee(m.refereeId ?? m.referee?.id) ??
-            poolReferee ??
-            (split ? ctx.resolvePoolReferee(currentPoolId, m.strip) : null);
+          const referee = ctx.resolvePoolMatchReferees({
+            id: m.id,
+            poolId: currentPoolId,
+            strip: m.strip,
+            refereeId: m.refereeId,
+            referee: m.referee,
+          });
           return referee ? { ...m, referee } : m;
         });
         // Matchs d'autres poules réassignés sur cette piste : en tête de liste (#1037)
@@ -161,7 +166,7 @@ export function registerMatchRoutes(ctx: MatchRouteContext): void {
           ...ctx.guestQueue(arenaId),
         ].map((m: ArenaMatch) => {
           const scoreUpdate = ctx.sessionMatchScores.get(m.id);
-          const referee = m.referee ?? ctx.resolvePoolReferee(m.poolId);
+          const referee = m.referee ?? ctx.resolvePoolMatchReferees(m);
           return {
             ...m,
             ...(scoreUpdate ?? {}),

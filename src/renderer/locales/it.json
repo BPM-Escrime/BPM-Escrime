@@ -948,11 +948,8 @@
     "no_referee": "✕ Nessun arbitro",
     "loading_referees": "Caricamento degli arbitri…",
     "no_checked_referee": "Nessun arbitro presente per questa competizione",
-    "validate_n": "✓ Convalida ({{n}}/{{max}})",
     "assign_referees": "Assegna gli arbitri",
     "assign_referee": "Assegna un arbitro",
-    "select_referees": "Seleziona fino a {{max}} arbitri per il girone {{n}} (il primo selezionato è l'arbitro principale):",
-    "select_referee": "Seleziona l'arbitro per il girone {{n}}:",
     "max_score": "Punteggio massimo: {{max}}",
     "draw_impossible": "Pareggio impossibile!",
     "tie_at_max": "Parità impossibile a {{max}} stoccate: il vincitore ha {{max}}, il perdente meno",
@@ -991,7 +988,11 @@
     "tableau_correction_end": "Termina la correzione",
     "strips_n": "Pedane {{list}}",
     "select_strips": "Scegli la prima pedana del girone {{n}}; le {{count}} pedane sono consecutive (altro numero: «Ripreparare»).",
-    "select_referees_strips": "Un arbitro per pedana per il girone {{n}}, nell'ordine delle pedane ({{list}}):"
+    "select_referees_roles": "Girone {{n}}: clicca gli arbitri in ordine. Il primo è principale (P), i seguenti assistenti (A1, A2…).",
+    "select_referees_split": "Girone sdoppiato {{n}}: scegli la pedana, poi i suoi arbitri in ordine: il principale (P), poi gli assistenti (A1, A2…). Un arbitro sta su una sola pedana.",
+    "referee_strip_choice": "Pedana del girone",
+    "referee_strip_n": "Pedana {{n}} ({{count}})",
+    "validate_count": "✓ Conferma ({{n}})"
   },
   "presentation": {
     "no_club": "Nessun club",
@@ -1138,8 +1139,6 @@
     "trainers_hint": "Apre lo spazio /formateur dell'inserimento remoto (password dedicata) per commentare gli arbitri; resoconto esportabile in PDF",
     "expert_mode": "Modalità esperto",
     "expert_mode_hint": "Attiva la modifica avanzata delle pedane e del numero di arbitri per girone / incontro",
-    "max_referees_pool": "Arbitri max per girone",
-    "max_referees_match": "Arbitri max per incontro (tabellone)",
     "save": "Salva",
     "greg_level_label": "Livello GREG",
     "greg_level_hint": "Livello inviato a GREG (escrime-info.com) alla pubblicazione dei risultati.",
@@ -1186,7 +1185,21 @@
     "coherence_category_changed": "Categoria o arma modificata: impostazioni della formula da verificare ({{count}}).",
     "coherence_source": "Riferimento: stoccate per arma e categoria. Controllo indicativo, non impedisce il salvataggio.",
     "pool_strips_per_pool": "Pedane per girone",
-    "pool_strips_per_pool_hint": "Girone sdoppiato: ogni girone si tira su più pedane contemporaneamente, un arbitro per pedana (almeno 2 tiratori per pedana, non a ondate). Bloccato dopo il sorteggio del turno."
+    "pool_strips_per_pool_hint": "Girone sdoppiato: ogni girone si tira su più pedane contemporaneamente, un arbitro per pedana (almeno 2 tiratori per pedana, non a ondate). Bloccato dopo il sorteggio del turno.",
+    "roles_title": "Ruoli degli arbitri",
+    "roles_hint": "Arbitri posti dall'assegnazione automatica oltre al principale. La scelta manuale non ha limiti.",
+    "roles_assistant_pools": "Assistente nei gironi",
+    "roles_assistant_pools_hint": "Un assistente (A) per girone, e per pedana di un girone sdoppiato.",
+    "roles_assistant_from": "Assistente nel tabellone, dal turno",
+    "roles_video_from": "Arbitro video nel tabellone, dal turno",
+    "roles_never": "Mai",
+    "roles_whole_tableau": "Tutto il tabellone",
+    "roles_round_64": "Tabellone di 64",
+    "roles_round_32": "Tabellone di 32",
+    "roles_round_16": "Tabellone di 16",
+    "roles_round_8": "Quarti di finale (8)",
+    "roles_round_4": "Semifinali (4)",
+    "roles_round_2": "Finale (2)"
   },
   "plural": {
     "common_password_set_one": "Password comune impostata per {{count}} pedana",
@@ -1995,7 +2008,15 @@
     "all_covered": "Tutti gli assalti in attesa hanno un arbitro neutrale.",
     "match_n": "Assalto {{n}}",
     "locked": "manuale",
-    "unlock": "Assegnazione manuale mantenuta dall’assegnazione automatica. Clic per sbloccare."
+    "unlock": "Assegnazione manuale mantenuta dall’assegnazione automatica. Clic per sbloccare.",
+    "role_of": "Ruolo di {{name}}",
+    "role_remove": "Rimuovi {{name}}",
+    "role_add_referee": "Aggiungi un arbitro",
+    "role_new": "Ruolo del nuovo arbitro",
+    "role_pick_referee": "Scegli prima un arbitro",
+    "role_add": "Aggiungi",
+    "role_conflicts": "Arbitro non neutrale: {{list}}",
+    "role_warnings": "Attenzione: {{list}}"
   },
   "season": {
     "title": "Classifica stagionale Quest",
@@ -3091,12 +3112,20 @@
   },
   "tableauReferee": {
     "title_multi": "Assegna gli arbitri",
-    "title_one": "Assegna un arbitro",
-    "hint_multi": "Seleziona fino a {{n}} arbitri per questo incontro (il primo selezionato è l'arbitro principale):",
-    "hint_one": "Seleziona l'arbitro per questo incontro:",
+    "hint_multi": "Clicca gli arbitri dell'incontro: il primo è principale (P), i seguenti assistenti (A). Cambia il ruolo di ciascuno: P, A o V (video). Un solo P e un solo V.",
     "none": "✕ Nessun arbitro",
     "none_checked": "Nessun arbitro presente per questa competizione",
-    "validate": "✓ Convalida ({{n}}/{{max}})"
+    "role_P": "Principale (P)",
+    "role_A": "Assistente (A)",
+    "role_V": "Video (V)",
+    "role_of": "Ruolo di {{name}}",
+    "validate_count": "✓ Conferma ({{n}})",
+    "round_assign": "Assegna gli arbitri",
+    "round_replace": "Sostituisci",
+    "round_played": "Turno interamente giocato",
+    "round_assigned": "Arbitri assegnati in questo turno: {{count}}",
+    "round_shortage": "Posti senza arbitro disponibile: {{count}}. {{list}}",
+    "round_nothing": "Nessun arbitro da assegnare in questo turno (impostazione dei ruoli, o incontri già arbitrati: spunta Sostituisci)"
   },
   "fencerPhoto": {
     "invalid_select": "Seleziona un'immagine valida",
@@ -5184,7 +5213,8 @@
     "internal": "errore interno, vedere il registro",
     "role_name_taken": "Nome del ruolo già in uso",
     "role_in_use": "Ruolo assegnato a un account: rimuoverlo prima",
-    "role_not_found": "Ruolo non trovato"
+    "role_not_found": "Ruolo non trovato",
+    "referee_already_assigned": "Arbitro già in questo incontro, o ruolo già preso (principale della pedana, video)"
   },
   "clientServer": {
     "server_title": "Modalità server",
@@ -5324,7 +5354,6 @@
     "last_page": "Già all'ultima pagina",
     "incomplete": "Completa prima le scelte richieste",
     "no_fencer": "Nessuno schermidore da questo lato",
-    "max_referees": "Numero massimo di arbitri raggiunto ({{n}})",
     "no_strip": "Scegli prima una pedana",
     "url_required": "Inserisci prima l'indirizzo",
     "no_match": "Nessun risultato in questa sezione",
@@ -5337,7 +5366,10 @@
     "confirm_word": "Scrivi « {{word}} » per confermare",
     "name_required": "Inserisci prima un nome",
     "title_required": "Inserisci prima un titolo",
-    "scores_required": "Inserisci prima entrambi i punteggi"
+    "scores_required": "Inserisci prima entrambi i punteggi",
+    "referee_other_strip": "Arbitro già sulla pedana {{n}}: un arbitro sta su una sola pedana",
+    "referee_strip_needs_previous": "Scegliere prima l'arbitro principale della pedana precedente",
+    "referee_strip_holds_next": "Questo arbitro è l'ultimo della sua pedana: rimuovere prima gli arbitri delle pedane successive"
   },
   "dayRoom": {
     "tab": "Sala",

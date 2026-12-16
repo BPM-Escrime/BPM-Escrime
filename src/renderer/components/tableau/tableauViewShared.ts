@@ -3,7 +3,7 @@
  * Licensed under GPL-3.0
  */
 import React from 'react';
-import { Fencer, PoolRanking, Weapon } from '../../../shared/types';
+import { Fencer, PoolRanking, RefereeRole, Weapon } from '../../../shared/types';
 import {
   TableauMatch,
   FinalResult,
@@ -101,15 +101,24 @@ export interface TableauViewProps {
   onConsolationBracketsChange?: (brackets: ConsolationBracket[]) => void;
   /** Consolante créée par le moteur, relue dans l'état (docs/adr/0078) ; absente : aucune */
   plate?: PlateTableau | null;
+  /**
+   * Arbitres d'un match d'un tableau de classement (« toutes les places »), par le moteur
+   * (assignMatches `matches[].referees`, docs/adr/0084 §5) : liste complète avec les rôles,
+   * jamais l'état de session
+   */
+  onBracketAssign?: (a: {
+    matchId: string;
+    referees: Array<{ refereeId: string; role: RefereeRole }>;
+  }) => void;
   /** Piste ou arbitre d'un match de la consolante, par le moteur (assignMatches) */
   onPlateAssign?: (a: {
     matchId: string;
     strip?: number | null;
     refereeId?: string | null;
+    /** Liste complète des arbitres du match avec leur rôle (docs/adr/0084) */
+    referees?: Array<{ refereeId: string; role: RefereeRole }>;
   }) => void;
   readOnly?: boolean;
-  /** Nombre max d'arbitres par match (mode expert) ; 1 = sélection unique */
-  maxRefereesPerMatch?: number;
   /** Arbitres utilisés par le remplissage automatique (gestion des arbitres active) */
   autoFillReferees?: Array<{
     id: string;

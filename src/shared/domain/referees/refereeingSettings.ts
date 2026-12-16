@@ -80,6 +80,33 @@ export function resolveRefereeRoles(
   };
 }
 
+/**
+ * Tours proposés par l'écran pour « à partir du tour » (taille du tableau, 8 = quarts), du plus
+ * grand au plus petit
+ */
+export const ROLE_ROUND_CHOICES = [64, 32, 16, 8, 4, 2] as const;
+
+/**
+ * Valeur écrite par l'écran pour « tout le tableau » : une taille au-dessus de tout tableau, donc
+ * un entier (le réglage enregistré n'écrit jamais `'all'`, docs/adr/0084 §4)
+ */
+export const WHOLE_TABLEAU_ROUND = 1024;
+
+/** Choix de l'écran pour un tour de départ : `never`, `all` ou la taille du tour (« 8 ») */
+export function fromRoundChoice(fromRound: FromRound | undefined): string {
+  if (fromRound === null || fromRound === undefined) return 'never';
+  if (fromRound === WHOLE_TABLEAU || fromRound > ROLE_ROUND_CHOICES[0]) return 'all';
+  return String(fromRound);
+}
+
+/** Tour de départ enregistré pour un choix de l'écran (null : jamais) */
+export function fromRoundOfChoice(choice: string): number | null {
+  if (choice === 'never') return null;
+  if (choice === 'all') return WHOLE_TABLEAU_ROUND;
+  const n = Number(choice);
+  return Number.isInteger(n) && n >= 2 ? n : null;
+}
+
 /** Un rôle demandé à partir du tour `fromRound` l'est-il pour ce tour (taille du tableau) ? */
 const fromRoundReached = (fromRound: FromRound, round: number): boolean =>
   fromRound === WHOLE_TABLEAU || (fromRound !== null && round > 0 && round <= fromRound);

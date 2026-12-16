@@ -2,11 +2,14 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_REFEREEING,
   extraRolesForRound,
+  fromRoundChoice,
+  fromRoundOfChoice,
   mergeRefereeing,
   NO_EXTRA_ROLES,
   resolveRefereeing,
   resolveRefereeRoles,
   WHOLE_TABLEAU,
+  WHOLE_TABLEAU_ROUND,
 } from './refereeingSettings';
 
 describe('réglages d’affectation des arbitres (ADR-0014)', () => {
@@ -105,5 +108,28 @@ describe('réglage des rôles (ADR-0084 §4)', () => {
         { roles: { assistant: { fromRound: null } } }
       )
     ).toEqual({ roles: { assistant: { pools: true, fromRound: null } } });
+  });
+});
+
+describe('choix de l’écran pour « à partir du tour » (ADR-0084 §4, §9)', () => {
+  it('jamais, tout le tableau et un tour ; « tout le tableau » s’écrit par un entier', () => {
+    expect(fromRoundOfChoice('never')).toBeNull();
+    expect(fromRoundOfChoice('8')).toBe(8);
+    expect(fromRoundOfChoice('all')).toBe(WHOLE_TABLEAU_ROUND);
+    expect(Number.isInteger(fromRoundOfChoice('all'))).toBe(true);
+  });
+
+  it('relit le réglage enregistré, y compris « all » de la compatibilité', () => {
+    expect(fromRoundChoice(null)).toBe('never');
+    expect(fromRoundChoice(undefined)).toBe('never');
+    expect(fromRoundChoice(WHOLE_TABLEAU)).toBe('all');
+    expect(fromRoundChoice(WHOLE_TABLEAU_ROUND)).toBe('all');
+    expect(fromRoundChoice(16)).toBe('16');
+  });
+
+  it('« tout le tableau » écrit demande bien le rôle à tous les tours', () => {
+    const roles = resolveRefereeRoles({ assistant: { fromRound: WHOLE_TABLEAU_ROUND } });
+    expect(extraRolesForRound(roles, 128)).toEqual(['A']);
+    expect(extraRolesForRound(roles, 2)).toEqual(['A']);
   });
 });

@@ -948,11 +948,8 @@
     "no_referee": "✕ Sem árbitro",
     "loading_referees": "A carregar árbitros…",
     "no_checked_referee": "Nenhum árbitro com presença registada nesta competição",
-    "validate_n": "✓ Confirmar ({{n}}/{{max}})",
     "assign_referees": "Atribuir árbitros",
     "assign_referee": "Atribuir um árbitro",
-    "select_referees": "Selecione até {{max}} árbitros para a poule {{n}} (o primeiro selecionado é o árbitro principal):",
-    "select_referee": "Selecione o árbitro para a poule {{n}}:",
     "max_score": "Pontuação máxima: {{max}}",
     "draw_impossible": "Não são permitidos empates!",
     "tie_at_max": "Empate impossível a {{max}} toques: o vencedor tem {{max}}, o perdedor menos",
@@ -991,7 +988,11 @@
     "tableau_correction_end": "Terminar a correção",
     "strips_n": "Pistas {{list}}",
     "select_strips": "Escolher a primeira pista da poule {{n}}; as {{count}} pistas são seguidas (outro número: «Preparar de novo»).",
-    "select_referees_strips": "Um árbitro por pista para a poule {{n}}, pela ordem das pistas ({{list}}):"
+    "select_referees_roles": "Poule {{n}}: clique nos árbitros por ordem. O primeiro é principal (P), os seguintes assistentes (A1, A2…).",
+    "select_referees_split": "Poule desdobrada {{n}}: escolha a pista e depois os seus árbitros por ordem: o principal (P), depois os assistentes (A1, A2…). Um árbitro está apenas numa pista.",
+    "referee_strip_choice": "Pista da poule",
+    "referee_strip_n": "Pista {{n}} ({{count}})",
+    "validate_count": "✓ Validar ({{n}})"
   },
   "presentation": {
     "no_club": "Sem clube",
@@ -1138,8 +1139,6 @@
     "trainers_hint": "Abre a área /formateur da pontuação remota (palavra-passe dedicada) para comentar os árbitros; relatório exportável em PDF",
     "expert_mode": "Modo avançado",
     "expert_mode_hint": "Ativa a edição avançada das pistas e do número de árbitros por poule / combate",
-    "max_referees_pool": "Máx. de árbitros por poule",
-    "max_referees_match": "Máx. de árbitros por combate (quadro)",
     "save": "Guardar",
     "greg_level_label": "Nível GREG",
     "greg_level_hint": "Nível enviado ao GREG (escrime-info.com) ao publicar os resultados.",
@@ -1186,7 +1185,21 @@
     "coherence_category_changed": "Categoria ou arma alterada: definições da fórmula a verificar ({{count}}).",
     "coherence_source": "Referência: toques por arma e categoria. Verificação indicativa, não impede gravar.",
     "pool_strips_per_pool": "Pistas por poule",
-    "pool_strips_per_pool_hint": "Poule desdobrada: cada poule disputa-se em várias pistas ao mesmo tempo, um árbitro por pista (pelo menos 2 atiradores por pista, não em vagas). Bloqueado depois do sorteio da ronda."
+    "pool_strips_per_pool_hint": "Poule desdobrada: cada poule disputa-se em várias pistas ao mesmo tempo, um árbitro por pista (pelo menos 2 atiradores por pista, não em vagas). Bloqueado depois do sorteio da ronda.",
+    "roles_title": "Papéis dos árbitros",
+    "roles_hint": "Árbitros colocados pela atribuição automática além do principal. A escolha manual não tem limite.",
+    "roles_assistant_pools": "Assistente nas poules",
+    "roles_assistant_pools_hint": "Um assistente (A) por poule, e por pista de uma poule desdobrada.",
+    "roles_assistant_from": "Assistente no quadro, a partir da ronda",
+    "roles_video_from": "Árbitro de vídeo no quadro, a partir da ronda",
+    "roles_never": "Nunca",
+    "roles_whole_tableau": "Todo o quadro",
+    "roles_round_64": "Quadro de 64",
+    "roles_round_32": "Quadro de 32",
+    "roles_round_16": "Quadro de 16",
+    "roles_round_8": "Quartos de final (8)",
+    "roles_round_4": "Meias-finais (4)",
+    "roles_round_2": "Final (2)"
   },
   "plural": {
     "common_password_set_one": "Palavra-passe partilhada definida para {{count}} pista",
@@ -1995,7 +2008,15 @@
     "all_covered": "Todos os assaltos pendentes têm um árbitro neutro.",
     "match_n": "Assalto {{n}}",
     "locked": "manual",
-    "unlock": "Atribuição manual mantida pela atribuição automática. Clique para desbloquear."
+    "unlock": "Atribuição manual mantida pela atribuição automática. Clique para desbloquear.",
+    "role_of": "Papel de {{name}}",
+    "role_remove": "Remover {{name}}",
+    "role_add_referee": "Adicionar um árbitro",
+    "role_new": "Papel do novo árbitro",
+    "role_pick_referee": "Escolha primeiro um árbitro",
+    "role_add": "Adicionar",
+    "role_conflicts": "Árbitro não neutro: {{list}}",
+    "role_warnings": "Atenção: {{list}}"
   },
   "season": {
     "title": "Classificação da época Quest",
@@ -3091,12 +3112,20 @@
   },
   "tableauReferee": {
     "title_multi": "Atribuir árbitros",
-    "title_one": "Atribuir um árbitro",
-    "hint_multi": "Selecione até {{n}} árbitros para este combate (o primeiro selecionado é o árbitro principal):",
-    "hint_one": "Selecione o árbitro para este combate:",
+    "hint_multi": "Clique nos árbitros do combate: o primeiro é principal (P), os seguintes assistentes (A). Mude o papel de cada um: P, A ou V (vídeo). Apenas um P e um V.",
     "none": "✕ Sem árbitro",
     "none_checked": "Nenhum árbitro com presença registada nesta competição",
-    "validate": "✓ Confirmar ({{n}}/{{max}})"
+    "role_P": "Principal (P)",
+    "role_A": "Assistente (A)",
+    "role_V": "Vídeo (V)",
+    "role_of": "Papel de {{name}}",
+    "validate_count": "✓ Validar ({{n}})",
+    "round_assign": "Atribuir árbitros",
+    "round_replace": "Substituir",
+    "round_played": "Ronda totalmente jogada",
+    "round_assigned": "Árbitros colocados nesta ronda: {{count}}",
+    "round_shortage": "Postos sem árbitro disponível: {{count}}. {{list}}",
+    "round_nothing": "Nenhum árbitro a colocar nesta ronda (definição de papéis, ou combates já arbitrados: marque Substituir)"
   },
   "fencerPhoto": {
     "invalid_select": "Selecione uma imagem válida",
@@ -5184,7 +5213,8 @@
     "internal": "falha interna, ver o registo",
     "role_name_taken": "Nome de função já utilizado",
     "role_in_use": "Função atribuída a uma conta: remova-a primeiro",
-    "role_not_found": "Função não encontrada"
+    "role_not_found": "Função não encontrada",
+    "referee_already_assigned": "Árbitro já neste encontro, ou papel já ocupado (principal da pista, vídeo)"
   },
   "clientServer": {
     "server_title": "Modo servidor",
@@ -5324,7 +5354,6 @@
     "last_page": "Já está na última página",
     "incomplete": "Preencha primeiro as opções obrigatórias",
     "no_fencer": "Nenhum esgrimista deste lado",
-    "max_referees": "Número máximo de árbitros atingido ({{n}})",
     "no_strip": "Escolha primeiro uma pista",
     "url_required": "Introduza primeiro o endereço",
     "no_match": "Nenhum resultado nesta secção",
@@ -5337,7 +5366,10 @@
     "confirm_word": "Escreva « {{word}} » para confirmar",
     "name_required": "Introduza primeiro um nome",
     "title_required": "Introduza primeiro um título",
-    "scores_required": "Introduza primeiro as duas pontuações"
+    "scores_required": "Introduza primeiro as duas pontuações",
+    "referee_other_strip": "Árbitro já na pista {{n}}: um árbitro está apenas numa pista",
+    "referee_strip_needs_previous": "Escolha primeiro o árbitro principal da pista anterior",
+    "referee_strip_holds_next": "Este árbitro é o último da sua pista: retire primeiro os árbitros das pistas seguintes"
   },
   "dayRoom": {
     "tab": "Sala",

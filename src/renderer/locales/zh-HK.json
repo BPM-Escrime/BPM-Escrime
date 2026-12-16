@@ -948,11 +948,8 @@
     "no_referee": "✕ 無裁判",
     "loading_referees": "正在載入裁判…",
     "no_checked_referee": "本賽事未有已報到的裁判",
-    "validate_n": "✓ 確認（{{n}}/{{max}}）",
     "assign_referees": "指派裁判",
     "assign_referee": "指派裁判",
-    "select_referees": "為小組 {{n}} 選擇最多 {{max}} 名裁判（首位為主裁判）：",
-    "select_referee": "為小組 {{n}} 選擇裁判：",
     "max_score": "最高分數：{{max}}",
     "draw_impossible": "不可打和！",
     "tie_at_max": "{{max}} 劍不可打和：勝方 {{max}} 劍，負方較少",
@@ -991,7 +988,11 @@
     "tableau_correction_end": "結束更正",
     "strips_n": "劍道 {{list}}",
     "select_strips": "選擇第 {{n}} 組的第一條劍道；{{count}} 條劍道相連（其他數目：「重新準備」）。",
-    "select_referees_strips": "第 {{n}} 組每條劍道一名裁判，按劍道次序（{{list}}）："
+    "select_referees_roles": "小組 {{n}}：依次點選裁判。第一位為主裁判（P），其後為助理裁判（A1、A2…）。",
+    "select_referees_split": "分拆小組 {{n}}：先選劍道，再依次選其裁判：主裁判（P），然後是助理裁判（A1、A2…）。一名裁判只可在一條劍道。",
+    "referee_strip_choice": "小組劍道",
+    "referee_strip_n": "劍道 {{n}}（{{count}}）",
+    "validate_count": "✓ 確認（{{n}}）"
   },
   "presentation": {
     "no_club": "沒有所屬會",
@@ -1138,8 +1139,6 @@
     "trainers_hint": "開啟遠端記分的 /formateur 專區（專用密碼）以評論裁判；報告可匯出為 PDF",
     "expert_mode": "專家模式",
     "expert_mode_hint": "啟用劍道及每組／每場裁判人數的進階編輯",
-    "max_referees_pool": "每組最多裁判",
-    "max_referees_match": "每場最多裁判（淘汰賽）",
     "save": "儲存",
     "greg_level_label": "GREG 級別",
     "greg_level_hint": "發布成績時傳送至 GREG（escrime-info.com）的級別。",
@@ -1186,7 +1185,21 @@
     "coherence_category_changed": "組別或武器已更改：請檢查賽制設定（{{count}}）。",
     "coherence_source": "參考：按武器及組別的擊中次數。僅供參考，不影響儲存。",
     "pool_strips_per_pool": "每組劍道數",
-    "pool_strips_per_pool_hint": "分道小組：每組同時在多條劍道進行，每條劍道一名裁判（每條劍道至少 2 名劍手，不適用於分波）。該輪抽籤後鎖定。"
+    "pool_strips_per_pool_hint": "分道小組：每組同時在多條劍道進行，每條劍道一名裁判（每條劍道至少 2 名劍手，不適用於分波）。該輪抽籤後鎖定。",
+    "roles_title": "裁判角色",
+    "roles_hint": "自動分配在主裁判之外安排的裁判。手動選擇不設上限。",
+    "roles_assistant_pools": "小組賽助理裁判",
+    "roles_assistant_pools_hint": "每個小組、以及分拆小組的每條劍道各一名助理裁判（A）。",
+    "roles_assistant_from": "淘汰賽助理裁判，由此輪起",
+    "roles_video_from": "淘汰賽視像裁判，由此輪起",
+    "roles_never": "從不",
+    "roles_whole_tableau": "整個淘汰賽",
+    "roles_round_64": "64 強",
+    "roles_round_32": "32 強",
+    "roles_round_16": "16 強",
+    "roles_round_8": "八強（8）",
+    "roles_round_4": "準決賽（4）",
+    "roles_round_2": "決賽（2）"
   },
   "plural": {
     "common_password_set_one": "已為 {{count}} 條劍道設定共用密碼",
@@ -1995,7 +2008,15 @@
     "all_covered": "所有待進行比賽均有中立裁判。",
     "match_n": "比賽 {{n}}",
     "locked": "手動",
-    "unlock": "自動指派會保留手動指派。按此解鎖。"
+    "unlock": "自動指派會保留手動指派。按此解鎖。",
+    "role_of": "{{name}} 的角色",
+    "role_remove": "移除 {{name}}",
+    "role_add_referee": "新增裁判",
+    "role_new": "新裁判的角色",
+    "role_pick_referee": "請先選擇裁判",
+    "role_add": "新增",
+    "role_conflicts": "裁判並非中立：{{list}}",
+    "role_warnings": "注意：{{list}}"
   },
   "season": {
     "title": "Quest 賽季排名",
@@ -3091,12 +3112,20 @@
   },
   "tableauReferee": {
     "title_multi": "分配裁判",
-    "title_one": "分配一位裁判",
-    "hint_multi": "為此場比賽選擇最多 {{n}} 名裁判（第一位為主裁判）：",
-    "hint_one": "選擇此場比賽的裁判：",
+    "hint_multi": "點選該場比賽的裁判：第一位為主裁判（P），其後為助理裁判（A）。可更改各人角色：P、A 或 V（視像）。P 與 V 各至多一名。",
     "none": "✕ 無裁判",
     "none_checked": "此比賽沒有已報到的裁判",
-    "validate": "✓ 確認（{{n}}/{{max}}）"
+    "role_P": "主裁判（P）",
+    "role_A": "助理裁判（A）",
+    "role_V": "視像裁判（V）",
+    "role_of": "{{name}} 的角色",
+    "validate_count": "✓ 確認（{{n}}）",
+    "round_assign": "分配裁判",
+    "round_replace": "取代",
+    "round_played": "本輪已全部完成",
+    "round_assigned": "本輪已安排裁判：{{count}}",
+    "round_shortage": "沒有可用裁判的崗位：{{count}}。{{list}}",
+    "round_nothing": "本輪沒有需要安排的裁判（角色設定，或比賽已有裁判：請剔選「取代」）"
   },
   "fencerPhoto": {
     "invalid_select": "請選擇有效的圖片",
@@ -5184,7 +5213,8 @@
     "internal": "內部錯誤，請查看日誌",
     "role_name_taken": "角色名稱已被使用",
     "role_in_use": "角色已指派給帳戶：請先移除",
-    "role_not_found": "找不到角色"
+    "role_not_found": "找不到角色",
+    "referee_already_assigned": "裁判已在此場比賽，或角色已被佔用（劍道主裁判、視像）"
   },
   "clientServer": {
     "server_title": "伺服器模式",
@@ -5324,7 +5354,6 @@
     "last_page": "已經在最後一頁",
     "incomplete": "請先完成必要的選擇",
     "no_fencer": "此側沒有劍手",
-    "max_referees": "已達裁判數目上限（{{n}}）",
     "no_strip": "請先選擇劍道",
     "url_required": "請先輸入網址",
     "no_match": "此區段沒有結果",
@@ -5337,7 +5366,10 @@
     "confirm_word": "輸入「{{word}}」以確認",
     "name_required": "請先輸入名稱",
     "title_required": "請先輸入標題",
-    "scores_required": "請先輸入雙方比分"
+    "scores_required": "請先輸入雙方比分",
+    "referee_other_strip": "裁判已在劍道 {{n}}：一名裁判只可在一條劍道",
+    "referee_strip_needs_previous": "請先選擇上一條劍道的主裁判",
+    "referee_strip_holds_next": "此裁判是其劍道的最後一位：請先移除後面劍道的裁判"
   },
   "dayRoom": {
     "tab": "場館",

@@ -12,6 +12,7 @@ import type { usePoolStripChange } from '../../hooks/usePoolStripChange';
 import type { buildStripQrs } from '../../hooks/useExport';
 import { presetScale } from '../pool/WindowSizePresets';
 import type { PoolOpenNext, PoolTableauFreeze } from '../pool/poolViewTypes';
+import type { PoolRefereePick } from '../pool/refereePicks';
 import type { usePoolCorrection } from '../../hooks/competitionView/usePoolCorrection';
 import { useRemoteApi } from '../../api/remoteApi';
 
@@ -27,7 +28,6 @@ export interface CompetitionPoolCardProps {
   competitionTitle: string;
   tieBreakByVictory: boolean;
   poolMaxScore: number;
-  maxRefereesPerPool: number;
   /** Rend l'issue de la commande (écran par recordScore, docs/adr/0017) */
   updateScore: (...args: Parameters<PoolManagement['updateScore']>) => unknown;
   resetMatch: PoolManagement['resetMatch'];
@@ -50,7 +50,7 @@ export interface CompetitionPoolCardProps {
   stripQrs: ReturnType<typeof buildStripQrs>;
   autoFillReferees: Referee[] | undefined;
   onAutoFillReferees: (assignments: Map<string, Referee>) => void;
-  onRefereeAssigned: (poolId: string, poolReferees: Referee[]) => void;
+  onRefereeAssigned: (poolId: string, picks: PoolRefereePick[]) => void;
   waveMatchIds: Set<string> | undefined;
   categoryOf?: (fencer: Fencer) => string;
   /** Tableau tiré : poule figée, correction explicite (#1996) */
@@ -75,7 +75,6 @@ const CompetitionPoolCard: React.FC<CompetitionPoolCardProps> = ({
   competitionTitle,
   tieBreakByVictory,
   poolMaxScore,
-  maxRefereesPerPool,
   updateScore,
   resetMatch,
   cancelMatch,
@@ -162,7 +161,6 @@ const CompetitionPoolCard: React.FC<CompetitionPoolCardProps> = ({
         competitionName={competitionTitle}
         maxScore={poolMaxScore}
         competitionId={competitionId}
-        maxRefereesPerPool={maxRefereesPerPool}
         tableauFreeze={tableauFreeze}
         printTracking={printTracking}
         announcedStart={announcedStart}

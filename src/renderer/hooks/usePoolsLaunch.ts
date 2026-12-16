@@ -6,9 +6,11 @@
  * Licensed under GPL-3.0
  */
 import { useCallback } from 'react';
-import type { Pool } from '../../shared/types';
+import type { Pool, RefereeRole } from '../../shared/types';
 import type { PoolPreparation } from '../../shared/api/events';
 import type { TableauMatch } from '../../shared/domain/tableau/tableauTypes';
+import { refereeErrorMessage } from '../components/pool/refereeErrors';
+import { picksOfPool, refereeInputsOfPicks } from '../components/pool/refereePicks';
 import { tableauComposition } from '../../shared/domain/tableau/tableauComposition';
 import { useBpmClient } from '../api/BpmClientContext';
 import { useToast } from '../components/Toast';
@@ -21,11 +23,24 @@ import type {
 /** Pas de moteur (hors Electron) : lancement en mémoire seulement */
 const LOCAL_CODES = new Set(['unavailable']);
 
+export interface PoolCompositionEntry {
+  poolId: string;
+  number: number;
+  strip: number | null;
+  strips?: number[];
+  fencerIds: string[];
+  matches: Array<{ matchId: string; fencerAId: string; fencerBId: string }>;
+  referees?: ReturnType<typeof refereeInputsOfPicks>;
+  refereeIds?: string[];
+}
+
 /**
  * Composition envoyée au moteur : identifiants, pistes et ordre des matchs tels que préparés,
- * plus les arbitres prévus à la préparation (principal d'abord, docs/adr/0053)
+ * plus les arbitres prévus à la préparation avec leur rôle et leur piste (`referees`, P puis A ;
+ * poule dédoublée : sur chaque piste son P puis ses A, docs/adr/0053, 0084 §5) ; sans rôles lus,
+ * leur liste en `refereeIds`
  */
-export function poolComposition(pools: Pool[]) {
+export function poolComposition(pools: Pool[]): PoolCompositionEntry[] {
   return pools.map(p => ({
     poolId: p.id,
     number: p.number,
@@ -36,8 +51,18 @@ export function poolComposition(pools: Pool[]) {
     matches: p.matches
       .filter(m => m.fencerA && m.fencerB)
       .map(m => ({ matchId: m.id, fencerAId: m.fencerA!.id, fencerBId: m.fencerB!.id })),
-    // Sans arbitre : pas de clé (la poule reste à affecter par assignReferees)
-    ...(p.referees?.length ? { refereeIds: p.referees.map(r => r.id) } : {}),
+    // Sans arbitre : pas de clé (la poule reste à affecter par assignReferees). Brouillon sans
+    // `refereeRoles` (préparé avant les rôles) : liste complète en `refereeIds`, forme de
+    // compatibilité du contrat (le moteur donne P au premier, A aux suivants), sans rien perdre
+    ...(p.refereeRoles?.length
+      ? {
+          referees: refereeInputsOfPicks(
+            picksOfPool(p, p.strips && p.strips.length > 1 ? p.strips.length : 1)
+          ),
+        }
+      : p.referees?.length
+        ? { refereeIds: p.referees.map(r => r.id) }
+        : {}),
   }));
 }
 
@@ -239,9 +264,18 @@ export interface AssignmentsInput {
     strip?: number | null;
     /** Poule dédoublée : nouvelles pistes, même nombre (docs/adr/0074 §4) */
     strips?: number[];
+    /** Compatibilité : premier principal, suivants assistants (docs/adr/0084 §5) */
     refereeIds?: string[];
+    /** Arbitres de la poule avec leur rôle et leur piste : liste complète (docs/adr/0084) */
+    referees?: Array<{ refereeId: string; role: RefereeRole; strip?: number }>;
   }>;
-  matches?: Array<{ matchId: string; strip?: number | null; refereeId?: string | null }>;
+  matches?: Array<{
+    matchId: string;
+    strip?: number | null;
+    refereeId?: string | null;
+    /** Arbitres du match avec leur rôle : liste complète (docs/adr/0084) */
+    referees?: Array<{ refereeId: string; role: RefereeRole }>;
+  }>;
 }
 
 /**
@@ -258,6 +292,7 @@ export function plateAssigner(
 export function useAssignMatches(competitionId: string | undefined) {
   const client = useBpmClient();
   const { showToast } = useToast();
+  const { t } = useTranslation();
   return useCallback(
     async (input: AssignmentsInput): Promise<RecordScoreOutcome> => {
       if (!competitionId) return 'local';
@@ -268,11 +303,11 @@ export function useAssignMatches(competitionId: string | undefined) {
       } catch (e) {
         const code = (e as { code?: string }).code ?? 'internal';
         if (LOCAL_CODES.has(code)) return 'local';
-        showToast((e as Error).message ?? code, 'error');
+        showToast(refereeErrorMessage(e, t), 'error');
         return 'refused';
       }
     },
-    [client, competitionId, showToast]
+    [client, competitionId, showToast, t]
   );
 }
 
@@ -286,9 +321,16 @@ export function tableauAssignmentsDiff(
 ): AssignmentsInput['matches'] | null {
   if (before.length !== after.length) return null;
   const strip = (m: TableauMatch) => {
-    const { arena: _a, referee: _r, referees: _rs, ...rest } = m;
+    const { arena: _a, referee: _r, referees: _rs, refereeRoles: _rr, ...rest } = m;
     return JSON.stringify(rest);
   };
+  // Arbitres du match avec leur rôle (docs/adr/0084) : la lecture du moteur, sinon le principal
+  const rolesOf = (m: TableauMatch) =>
+    m.refereeRoles?.length
+      ? m.refereeRoles.map(e => ({ refereeId: e.referee.id, role: e.role }))
+      : m.referee
+        ? [{ refereeId: m.referee.id, role: 'P' as const }]
+        : [];
   const byId = new Map(before.map(m => [m.id, m]));
   const out: NonNullable<AssignmentsInput['matches']> = [];
   for (const m of after) {
@@ -296,9 +338,14 @@ export function tableauAssignmentsDiff(
     if (!old || strip(old) !== strip(m)) return null;
     const entry: NonNullable<AssignmentsInput['matches']>[number] = { matchId: m.id };
     if ((old.arena ?? null) !== (m.arena ?? null)) entry.strip = m.arena ?? null;
-    if ((old.referee?.id ?? null) !== (m.referee?.id ?? null))
+    // Rôles changés (assistant, vidéo) : liste complète du match ; sinon le principal seul
+    const withRoles = !!(old.refereeRoles?.length || m.refereeRoles?.length);
+    if (withRoles && JSON.stringify(rolesOf(old)) !== JSON.stringify(rolesOf(m)))
+      entry.referees = rolesOf(m);
+    else if ((old.referee?.id ?? null) !== (m.referee?.id ?? null))
       entry.refereeId = m.referee?.id ?? null;
-    if (entry.strip !== undefined || entry.refereeId !== undefined) out.push(entry);
+    if (entry.strip !== undefined || entry.refereeId !== undefined || entry.referees !== undefined)
+      out.push(entry);
   }
   return out;
 }

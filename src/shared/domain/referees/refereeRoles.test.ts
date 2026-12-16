@@ -5,7 +5,10 @@
 import { describe, it, expect } from 'vitest';
 import type { RefereeAssignment } from '../../types';
 import {
+  allowedRoles,
   checkRefereeRoles,
+  orderByRole,
+  principalEntry,
   effectiveMatchRoles,
   inheritedMatchRoles,
   isRoleViolation,
@@ -133,5 +136,63 @@ describe('withRefereeRole', () => {
     expect(withRefereeRole([P('a'), V('v')], null, 'V')).toEqual([P('a')]);
     const v = withRefereeRole(list, 'a', 'P', 1);
     expect(isRoleViolation(v) && v.code).toBe('referee_already_assigned');
+  });
+});
+
+describe('aides de l’écran (docs/adr/0084 §9)', () => {
+  it('rôles admis : P et A en poule et en match de poule, P, A et V au tableau', () => {
+    expect(allowedRoles({ kind: 'pool', strips: 1 })).toEqual(['P', 'A']);
+    expect(allowedRoles({ kind: 'poolMatch', split: false })).toEqual(['P', 'A']);
+    expect(allowedRoles({ kind: 'tableauMatch' })).toEqual(['P', 'A', 'V']);
+  });
+
+  it('rangement P, A…, V en gardant l’ordre de saisie dans un même rôle', () => {
+    const list = [
+      { id: 'v', role: 'V' as const },
+      { id: 'a2', role: 'A' as const },
+      { id: 'p', role: 'P' as const },
+      { id: 'a1', role: 'A' as const },
+    ];
+    expect(orderByRole(list).map(e => e.id)).toEqual(['p', 'a2', 'a1', 'v']);
+    expect(list.map(e => e.id)).toEqual(['v', 'a2', 'p', 'a1']);
+  });
+
+  it('principal d’une liste, par piste', () => {
+    const list = [
+      { id: 'a', role: 'A' as const, strip: 1 },
+      { id: 'p1', role: 'P' as const, strip: 1 },
+      { id: 'p0', role: 'P' as const, strip: 0 },
+    ];
+    expect(principalEntry(list)?.id).toBe('p1');
+    expect(principalEntry(list, 0)?.id).toBe('p0');
+    expect(principalEntry(list, 2)).toBeUndefined();
+  });
+});
+
+describe('poule dédoublée : principaux sans trou (docs/adr/0074 §5)', () => {
+  const a = (refereeId: string, role: 'P' | 'A', strip: number): RefereeAssignment => ({
+    refereeId,
+    role,
+    strip,
+    position: 0,
+  });
+  const split = { kind: 'pool' as const, strips: 3 };
+
+  it('un principal par piste à partir de la piste 0 : conforme', () => {
+    expect(checkRefereeRoles([a('x', 'P', 0), a('y', 'P', 1)], split)).toBeNull();
+    expect(checkRefereeRoles([a('x', 'P', 0), a('z', 'A', 0)], split)).toBeNull();
+  });
+
+  it('pas de principal sur la piste 0, ou un trou entre deux pistes : refusé', () => {
+    expect(checkRefereeRoles([a('y', 'P', 1)], split)?.code).toBe('invalid_input');
+    expect(checkRefereeRoles([a('x', 'P', 0), a('z', 'P', 2)], split)?.code).toBe('invalid_input');
+  });
+
+  it('un assistant sur une piste sans principal : refusé', () => {
+    expect(checkRefereeRoles([a('x', 'P', 0), a('y', 'A', 1)], split)?.code).toBe('invalid_input');
+  });
+
+  it('poule ordinaire : un assistant sans principal reste admis (pas de piste)', () => {
+    expect(checkRefereeRoles([a('x', 'A', 0)], { kind: 'pool', strips: 1 })).toBeNull();
   });
 });
