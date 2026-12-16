@@ -59,6 +59,7 @@ import { EmptyState } from '../common/EmptyState';
 import { useConfirm } from '../ConfirmDialog';
 import { useToast } from '../Toast';
 import { usePlatform } from '../../platform/PlatformContext';
+import { pdfDataUrlToPrintHtml } from '../print/pdfToPrintHtml';
 import { ClubListModal } from './ClubListModal';
 import { ClubExchangeMenu } from './ClubExchangeMenu';
 import { ClubItemEditor } from './ClubItemEditor';
@@ -203,7 +204,15 @@ export const ClubInventoryPanel: React.FC<{ clubId: string }> = ({ clubId }) => 
       .filter(Boolean)
       .join(' · ');
 
-  const cellCtx = { t, cols, today, labelOf };
+  /** Facture PDF : pages rendues en images, puis boîte d'impression intégrée (aperçu) */
+  const openInvoice = (i: ClubItem) => {
+    if (!i.invoicePdf) return;
+    pdfDataUrlToPrintHtml(i.invoicePdf, `${t('clubInventory.invoice_pdf')} — ${i.name}`)
+      .then(html => platform.print(html))
+      .catch(() => showToast(t('clubInventory.invoice_pdf_open_failed'), 'error'));
+  };
+
+  const cellCtx = { t, cols, today, labelOf, openInvoice };
 
   const run = async (fn: () => Promise<unknown>, okMsg?: string) => {
     try {

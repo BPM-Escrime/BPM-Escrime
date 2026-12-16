@@ -7,6 +7,7 @@ import React from 'react';
 import type { ClubItem, ClubItemCategory } from '../../../shared/types/club';
 import { isWarrantyAlert } from '../../../shared/utils/clubInventory';
 import { weaponLabel } from '../../../shared/utils/categoryLabel';
+import { Button } from '../common/Button';
 
 type TFn = (key: string, params?: Record<string, string | number>) => string;
 
@@ -105,13 +106,15 @@ export interface CellContext {
   cols: Set<InventoryColumn>;
   today: string;
   labelOf: (c: ClubItemCategory) => string;
+  /** Ouvre l'aperçu d'impression de la facture PDF (#1872) */
+  openInvoice?: (i: ClubItem) => void;
 }
 
 /** Contenu de la cellule `c` du matériel `i` */
 export function inventoryCell(
   i: ClubItem,
   c: InventoryColumn,
-  { t, cols, today, labelOf }: CellContext
+  { t, cols, today, labelOf, openInvoice }: CellContext
 ): React.ReactNode {
   switch (c) {
     case 'category':
@@ -160,6 +163,19 @@ export function inventoryCell(
     case 'supplier':
       return i.supplier ?? '';
     case 'invoice':
+      // Facture PDF : bouton explicite, il ouvre l'aperçu d'impression (retours #1872 du 20/11)
+      if (i.invoicePdf && openInvoice) {
+        return (
+          <Button
+            size="sm"
+            variant="secondary"
+            title={t('clubInventory.invoice_pdf_open')}
+            onClick={() => openInvoice(i)}
+          >
+            {i.invoiceRef || t('clubInventory.invoice_pdf_name')}
+          </Button>
+        );
+      }
       return i.invoiceRef ?? '';
     case 'warranty':
       return (

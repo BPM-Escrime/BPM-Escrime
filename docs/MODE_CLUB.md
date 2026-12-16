@@ -202,7 +202,8 @@ Matériel possédé par le club, suivi par **fiche** (un modèle, plusieurs exem
   **date d'achat**, **prix d'achat** (€), fournisseur, référence de facture, **garantie jusqu'au**,
   **état** (neuf, bon, usé, abîmé, hors service), **emplacement** de rangement, notes.
   Contrôles : nom requis, dates AAAA-MM-JJ, garantie non antérieure à l'achat, prix 0 à 10 M€,
-  quantité 1 à 999. La **facture** peut être jointe à la fiche en PDF (5 Mo au plus).
+  quantité 1 à 999. La **facture** peut être jointe à la fiche en PDF (5 Mo au plus) ; dans la colonne « Facture » de la liste,
+  elle s'affiche en bouton qui ouvre l'aperçu d'impression (boîte intégrée : imprimer ou enregistrer en PDF).
 - **Ajouter en série** (nouvelle fiche, carte _Ajouter en série_) : N fiches d'un exemplaire chacune
   (1 à 200), nommées `Nom-01`, `Nom-02`… Numérotation reprise après le plus grand suffixe déjà
   présent (`Plastron-07` existe → `Plastron-08`), aucun doublon de nom (casse ignorée), deux
