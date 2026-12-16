@@ -124,6 +124,22 @@
   flex-wrap: wrap;
 }
 
+/* Édition du rôle d'un compte : les champs passent à la ligne, le sélecteur d'épreuves garde une largeur lisible */
+.station-account .u-row {
+  flex-wrap: wrap;
+  flex: 1 1 100%;
+}
+
+.station-scope-picker {
+  flex: 1 1 16rem;
+  min-width: 14rem;
+  overflow-wrap: normal;
+}
+
+.station-scope-picker > summary {
+  white-space: nowrap;
+}
+
 /* Rôles personnalisés : volet de création et groupes de permissions dépliables (ADR-0054, lot 5) */
 .station-role-create,
 .station-perm-group {
