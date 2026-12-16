@@ -3,7 +3,7 @@
   "jsxAttr": 0,
   "any": 0,
   "console": 4,
-  "inlineStyle": 213,
+  "inlineStyle": 212,
   "fontSizePx": 0,
   "hardLocale": 0,
   "serverMessage": 0,
@@ -31,7 +31,7 @@
     "src/renderer/styles/design.css": 1957,
     "src/renderer/styles/main.css": 2994,
     "src/renderer/components/wiki/wikiData.ts": 1974,
-    "src/remote/kiosk.html": 1672,
+    "src/remote/kiosk.html": 1651,
     "src/remote/referee.html": 1660
   },
   "ipcChannelAllowlist": [

@@ -279,7 +279,7 @@ puis les assistants dans l'ordre, puis la vidéo ; aucun rôle n'est affiché.
   dédoublée), *assistant au tableau* et *arbitre vidéo au tableau* « à partir du tour » (jamais,
   tout le tableau, ou 64, 32, 16, quarts, demi-finales, finale). Réglage `refereeing.roles`, écrit
   par `setRefereeingSettings` ; les anciens réglages « Arbitres max par poule / par match » ont
-  disparu de l'écran (ADR-0084).
+  disparu de l'écran.
 
 ## 4. Fin de poule et signatures
 
