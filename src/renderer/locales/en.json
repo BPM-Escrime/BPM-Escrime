@@ -944,11 +944,8 @@
     "no_referee": "✕ No referee",
     "loading_referees": "Loading referees…",
     "no_checked_referee": "No referee checked in for this competition",
-    "validate_n": "✓ Confirm ({{n}}/{{max}})",
     "assign_referees": "Assign referees",
     "assign_referee": "Assign a referee",
-    "select_referees": "Select up to {{max}} referees for pool {{n}} (the first one selected is the main referee):",
-    "select_referee": "Select the referee for pool {{n}}:",
     "max_score": "Maximum score: {{max}}",
     "draw_impossible": "A draw is not allowed!",
     "tie_at_max": "A tie at {{max}} hits is not allowed: the winner has {{max}}, the loser fewer",
@@ -987,7 +984,11 @@
     "tableau_correction_end": "End correction",
     "strips_n": "Strips {{list}}",
     "select_strips": "Choose the first strip of pool {{n}}; the {{count}} strips follow each other (another number: “Re-prepare”).",
-    "select_referees_strips": "One referee per strip for pool {{n}}, in strip order ({{list}}):"
+    "select_referees_roles": "Pool {{n}}: click the referees in order. The first is the main referee (P), the next ones are assistants (A1, A2…).",
+    "select_referees_split": "Split pool {{n}}: choose the strip, then its referees in order: its main referee (P), then its assistants (A1, A2…). A referee is on one strip only.",
+    "referee_strip_choice": "Pool strip",
+    "referee_strip_n": "Strip {{n}} ({{count}})",
+    "validate_count": "✓ Confirm ({{n}})"
   },
   "presentation": {
     "no_club": "No club",
@@ -1134,8 +1135,6 @@
     "trainers_hint": "Opens the /formateur area of remote scoring (dedicated password) to comment on referees; report exportable as PDF",
     "expert_mode": "Expert mode",
     "expert_mode_hint": "Enables advanced editing of strips and the number of referees per pool / bout",
-    "max_referees_pool": "Max referees per pool",
-    "max_referees_match": "Max referees per bout (bracket)",
     "save": "Save",
     "greg_level_label": "GREG level",
     "greg_level_hint": "Level sent to GREG (escrime-info.com) when publishing results.",
@@ -1182,7 +1181,21 @@
     "coherence_category_changed": "Category or weapon changed: formula settings to check ({{count}}).",
     "coherence_source": "Reference: hits by weapon and category. Indicative check, does not prevent saving.",
     "pool_strips_per_pool": "Strips per pool",
-    "pool_strips_per_pool_hint": "Split pool: each pool is fenced on several strips at once, one referee per strip (at least 2 fencers per strip, not with waves). Locked once the round is drawn."
+    "pool_strips_per_pool_hint": "Split pool: each pool is fenced on several strips at once, one referee per strip (at least 2 fencers per strip, not with waves). Locked once the round is drawn.",
+    "roles_title": "Referee roles",
+    "roles_hint": "Referees placed by automatic assignment in addition to the main referee. Manual choice has no limit.",
+    "roles_assistant_pools": "Assistant in pools",
+    "roles_assistant_pools_hint": "One assistant (A) per pool, and per strip of a split pool.",
+    "roles_assistant_from": "Assistant in the bracket, from round",
+    "roles_video_from": "Video referee in the bracket, from round",
+    "roles_never": "Never",
+    "roles_whole_tableau": "Whole bracket",
+    "roles_round_64": "Table of 64",
+    "roles_round_32": "Table of 32",
+    "roles_round_16": "Table of 16",
+    "roles_round_8": "Quarter-finals (8)",
+    "roles_round_4": "Semi-finals (4)",
+    "roles_round_2": "Final (2)"
   },
   "plural": {
     "common_password_set_one": "Shared password set for {{count}} strip",
@@ -1991,7 +2004,13 @@
     "all_covered": "Every pending match has a neutral referee.",
     "match_n": "Match {{n}}",
     "locked": "manual",
-    "unlock": "Manual assignment kept by automatic assignment. Click to unlock."
+    "unlock": "Manual assignment kept by automatic assignment. Click to unlock.",
+    "role_of": "Role of {{name}}",
+    "role_remove": "Remove {{name}}",
+    "role_add_referee": "Add a referee",
+    "role_new": "Role of the new referee",
+    "role_pick_referee": "Pick a referee first",
+    "role_add": "Add"
   },
   "season": {
     "title": "Quest season ranking",
@@ -3087,12 +3106,14 @@
   },
   "tableauReferee": {
     "title_multi": "Assign referees",
-    "title_one": "Assign a referee",
-    "hint_multi": "Select up to {{n}} referees for this bout (the first selected is the main referee):",
-    "hint_one": "Select the referee for this bout:",
+    "hint_multi": "Click the referees of the match: the first is the main referee (P), the next ones assistants (A). Change each role: P, A or V (video). One P and one V at most.",
     "none": "✕ No referee",
     "none_checked": "No referee checked in for this competition",
-    "validate": "✓ Confirm ({{n}}/{{max}})"
+    "role_P": "Main (P)",
+    "role_A": "Assistant (A)",
+    "role_V": "Video (V)",
+    "role_of": "Role of {{name}}",
+    "validate_count": "✓ Confirm ({{n}})"
   },
   "fencerPhoto": {
     "invalid_select": "Please select a valid image",
@@ -5175,7 +5196,8 @@
     "internal": "internal failure, see the log",
     "role_name_taken": "Role name already taken",
     "role_in_use": "Role held by an account: remove it first",
-    "role_not_found": "Role not found"
+    "role_not_found": "Role not found",
+    "referee_already_assigned": "Referee already on this bout, or role already taken (strip main referee, video)"
   },
   "clientServer": {
     "server_title": "Server mode",
@@ -5307,7 +5329,6 @@
     "last_page": "Already on the last page",
     "incomplete": "Complete the required choices first",
     "no_fencer": "No fencer on this side",
-    "max_referees": "Maximum number of referees reached ({{n}})",
     "no_strip": "Choose a strip first",
     "url_required": "Enter the address first",
     "no_match": "No results in this section",
@@ -5320,7 +5341,8 @@
     "confirm_word": "Type “{{word}}” to confirm",
     "name_required": "Enter a name first",
     "title_required": "Enter a title first",
-    "scores_required": "Enter both scores first"
+    "scores_required": "Enter both scores first",
+    "referee_other_strip": "Referee already on strip {{n}}: a referee is on one strip only"
   },
   "dayRoom": {
     "tab": "Hall",

@@ -944,11 +944,8 @@
     "no_referee": "✕ Aucun arbitre",
     "loading_referees": "Chargement des arbitres…",
     "no_checked_referee": "Aucun arbitre pointé pour cette compétition",
-    "validate_n": "✓ Valider ({{n}}/{{max}})",
     "assign_referees": "Assigner les arbitres",
     "assign_referee": "Assigner un arbitre",
-    "select_referees": "Sélectionnez jusqu'à {{max}} arbitres pour la poule {{n}} (le premier sélectionné est l'arbitre principal) :",
-    "select_referee": "Sélectionnez l'arbitre pour la poule {{n}} :",
     "max_score": "Score maximum : {{max}}",
     "draw_impossible": "Match nul impossible !",
     "tie_at_max": "Égalité impossible à {{max}} touches : le vainqueur a {{max}}, le perdant moins",
@@ -987,7 +984,11 @@
     "tableau_correction_end": "Terminer la correction",
     "strips_n": "Pistes {{list}}",
     "select_strips": "Choisir la première piste de la poule {{n}} ; les {{count}} pistes se suivent (autre nombre : « Repréparer »).",
-    "select_referees_strips": "Un arbitre par piste pour la poule {{n}}, dans l'ordre des pistes ({{list}}) :"
+    "select_referees_roles": "Poule {{n}} : cliquez les arbitres dans l'ordre. Le premier est principal (P), les suivants assistants (A1, A2…).",
+    "select_referees_split": "Poule dédoublée {{n}} : choisissez la piste, puis ses arbitres dans l'ordre : son principal (P), puis ses assistants (A1, A2…). Un arbitre n'est que sur une piste.",
+    "referee_strip_choice": "Piste de la poule",
+    "referee_strip_n": "Piste {{n}} ({{count}})",
+    "validate_count": "✓ Valider ({{n}})"
   },
   "presentation": {
     "no_club": "Pas de club",
@@ -1134,8 +1135,6 @@
     "trainers_hint": "Ouvre l'espace /formateur de la saisie distante (mot de passe dédié) pour commenter les arbitres ; compte rendu exportable en PDF",
     "expert_mode": "Mode expert",
     "expert_mode_hint": "Active l'édition avancée des pistes et du nombre d'arbitres par poule / match",
-    "max_referees_pool": "Arbitres max par poule",
-    "max_referees_match": "Arbitres max par match (tableau)",
     "save": "Enregistrer",
     "greg_level_label": "Niveau GREG",
     "greg_level_hint": "Niveau transmis à GREG (escrime-info.com) lors de la publication des résultats.",
@@ -1182,7 +1181,21 @@
     "coherence_category_changed": "Catégorie ou arme modifiée : réglages de la formule à vérifier ({{count}}).",
     "coherence_source": "Référentiel : touches par arme et catégorie. Relevé indicatif, n'empêche pas d'enregistrer.",
     "pool_strips_per_pool": "Pistes par poule",
-    "pool_strips_per_pool_hint": "Poule dédoublée : chaque poule se tire sur plusieurs pistes à la fois, un arbitre par piste (2 tireurs par piste au moins, pas en vagues). Figé une fois le tour tiré."
+    "pool_strips_per_pool_hint": "Poule dédoublée : chaque poule se tire sur plusieurs pistes à la fois, un arbitre par piste (2 tireurs par piste au moins, pas en vagues). Figé une fois le tour tiré.",
+    "roles_title": "Rôles des arbitres",
+    "roles_hint": "Arbitres posés par l'affectation automatique en plus du principal. Le choix à la main n'a pas de limite.",
+    "roles_assistant_pools": "Assistant en poules",
+    "roles_assistant_pools_hint": "Un assistant (A) par poule, et par piste d'une poule dédoublée.",
+    "roles_assistant_from": "Assistant au tableau, à partir du tour",
+    "roles_video_from": "Arbitre vidéo au tableau, à partir du tour",
+    "roles_never": "Jamais",
+    "roles_whole_tableau": "Tout le tableau",
+    "roles_round_64": "Tableau de 64",
+    "roles_round_32": "Tableau de 32",
+    "roles_round_16": "Tableau de 16",
+    "roles_round_8": "Quarts de finale (8)",
+    "roles_round_4": "Demi-finales (4)",
+    "roles_round_2": "Finale (2)"
   },
   "plural": {
     "common_password_set_one": "Mot de passe commun défini pour {{count}} piste",
@@ -1991,7 +2004,13 @@
     "all_covered": "Tous les matchs en attente ont un arbitre neutre.",
     "match_n": "Match {{n}}",
     "locked": "manuel",
-    "unlock": "Affectation manuelle conservée par l’assignation automatique. Cliquer pour déverrouiller."
+    "unlock": "Affectation manuelle conservée par l’assignation automatique. Cliquer pour déverrouiller.",
+    "role_of": "Rôle de {{name}}",
+    "role_remove": "Retirer {{name}}",
+    "role_add_referee": "Ajouter un arbitre",
+    "role_new": "Rôle du nouvel arbitre",
+    "role_pick_referee": "Choisissez d'abord un arbitre",
+    "role_add": "Ajouter"
   },
   "season": {
     "title": "Classement saisonnier Quest",
@@ -3087,12 +3106,14 @@
   },
   "tableauReferee": {
     "title_multi": "Assigner les arbitres",
-    "title_one": "Assigner un arbitre",
-    "hint_multi": "Sélectionnez jusqu'à {{n}} arbitres pour ce match (le premier sélectionné est l'arbitre principal) :",
-    "hint_one": "Sélectionnez l'arbitre pour ce match :",
+    "hint_multi": "Cliquez les arbitres du match : le premier est principal (P), les suivants assistants (A). Changez le rôle de chacun : P, A ou V (vidéo). Un seul P et un seul V.",
     "none": "✕ Aucun arbitre",
     "none_checked": "Aucun arbitre pointé pour cette compétition",
-    "validate": "✓ Valider ({{n}}/{{max}})"
+    "role_P": "Principal (P)",
+    "role_A": "Assistant (A)",
+    "role_V": "Vidéo (V)",
+    "role_of": "Rôle de {{name}}",
+    "validate_count": "✓ Valider ({{n}})"
   },
   "fencerPhoto": {
     "invalid_select": "Veuillez sélectionner une image valide",
@@ -5175,7 +5196,8 @@
     "internal": "panne interne, voir le journal",
     "role_name_taken": "Nom de rôle déjà pris",
     "role_in_use": "Rôle porté par un compte : retirez-le d'abord",
-    "role_not_found": "Rôle introuvable"
+    "role_not_found": "Rôle introuvable",
+    "referee_already_assigned": "Arbitre déjà posé sur cette rencontre, ou rôle déjà pris (principal de la piste, vidéo)"
   },
   "clientServer": {
     "server_title": "Mode serveur",
@@ -5307,7 +5329,6 @@
     "last_page": "Déjà sur la dernière page",
     "incomplete": "Complétez d'abord les choix requis",
     "no_fencer": "Pas de tireur de ce côté",
-    "max_referees": "Nombre maximal d'arbitres atteint ({{n}})",
     "no_strip": "Choisissez d'abord une piste",
     "url_required": "Saisissez d'abord l'adresse",
     "no_match": "Aucun résultat dans cette section",
@@ -5320,7 +5341,8 @@
     "confirm_word": "Saisissez « {{word}} » pour confirmer",
     "name_required": "Saisissez d'abord un nom",
     "title_required": "Saisissez d'abord un titre",
-    "scores_required": "Saisissez d'abord les deux scores"
+    "scores_required": "Saisissez d'abord les deux scores",
+    "referee_other_strip": "Arbitre déjà sur la piste {{n}} : un arbitre n'est que sur une piste"
   },
   "dayRoom": {
     "tab": "Salle",

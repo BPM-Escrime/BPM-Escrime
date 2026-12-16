@@ -944,11 +944,8 @@
     "no_referee": "✕ Cap àrbitre",
     "loading_referees": "S'estan carregant els àrbitres…",
     "no_checked_referee": "Cap àrbitre registrat per a aquesta competició",
-    "validate_n": "✓ Valida ({{n}}/{{max}})",
     "assign_referees": "Assigna els àrbitres",
     "assign_referee": "Assigna un àrbitre",
-    "select_referees": "Seleccioneu fins a {{max}} àrbitres per a la poule {{n}} (el primer seleccionat és l'àrbitre principal):",
-    "select_referee": "Seleccioneu l'àrbitre per a la poule {{n}}:",
     "max_score": "Puntuació màxima: {{max}}",
     "draw_impossible": "Empat impossible!",
     "tie_at_max": "Empat impossible a {{max}} tocats: el guanyador té {{max}}, el perdedor menys",
@@ -987,7 +984,11 @@
     "tableau_correction_end": "Acaba la correcció",
     "strips_n": "Pistes {{list}}",
     "select_strips": "Triar la primera pista de la poule {{n}}; les {{count}} pistes són consecutives (un altre nombre: «Tornar a preparar»).",
-    "select_referees_strips": "Un àrbitre per pista per a la poule {{n}}, en l'ordre de les pistes ({{list}}):"
+    "select_referees_roles": "Poule {{n}}: feu clic als àrbitres per ordre. El primer és principal (P), els següents assistents (A1, A2…).",
+    "select_referees_split": "Poule desdoblada {{n}}: trieu la pista i després els seus àrbitres per ordre: el principal (P), després els assistents (A1, A2…). Un àrbitre només és en una pista.",
+    "referee_strip_choice": "Pista de la poule",
+    "referee_strip_n": "Pista {{n}} ({{count}})",
+    "validate_count": "✓ Validar ({{n}})"
   },
   "presentation": {
     "no_club": "Sense club",
@@ -1134,8 +1135,6 @@
     "trainers_hint": "Obre l'espai /formateur de l'entrada remota (contrasenya pròpia) per comentar els àrbitres; informe exportable en PDF",
     "expert_mode": "Mode expert",
     "expert_mode_hint": "Activa l'edició avançada de pistes i del nombre d'àrbitres per poule / combat",
-    "max_referees_pool": "Àrbitres màx. per poule",
-    "max_referees_match": "Àrbitres màx. per combat (quadre)",
     "save": "Desa",
     "greg_level_label": "Nivell GREG",
     "greg_level_hint": "Nivell enviat a GREG (escrime-info.com) en publicar els resultats.",
@@ -1182,7 +1181,21 @@
     "coherence_category_changed": "Categoria o arma canviada: cal revisar els ajustos de la fórmula ({{count}}).",
     "coherence_source": "Referent: tocs per arma i categoria. Verificació orientativa, no impedeix desar.",
     "pool_strips_per_pool": "Pistes per poule",
-    "pool_strips_per_pool_hint": "Poule desdoblada: cada poule es disputa en diverses pistes alhora, un àrbitre per pista (almenys 2 tiradors per pista, no en onades). Bloquejat un cop sortejada la ronda."
+    "pool_strips_per_pool_hint": "Poule desdoblada: cada poule es disputa en diverses pistes alhora, un àrbitre per pista (almenys 2 tiradors per pista, no en onades). Bloquejat un cop sortejada la ronda.",
+    "roles_title": "Rols dels àrbitres",
+    "roles_hint": "Àrbitres posats per l'assignació automàtica a més del principal. L'elecció manual no té límit.",
+    "roles_assistant_pools": "Assistent a les poules",
+    "roles_assistant_pools_hint": "Un assistent (A) per poule, i per pista d'una poule desdoblada.",
+    "roles_assistant_from": "Assistent al quadre, a partir de la ronda",
+    "roles_video_from": "Àrbitre de vídeo al quadre, a partir de la ronda",
+    "roles_never": "Mai",
+    "roles_whole_tableau": "Tot el quadre",
+    "roles_round_64": "Quadre de 64",
+    "roles_round_32": "Quadre de 32",
+    "roles_round_16": "Quadre de 16",
+    "roles_round_8": "Quarts de final (8)",
+    "roles_round_4": "Semifinals (4)",
+    "roles_round_2": "Final (2)"
   },
   "plural": {
     "common_password_set_one": "Contrasenya comuna definida per a {{count}} pista",
@@ -1991,7 +2004,13 @@
     "all_covered": "Tots els assalts pendents tenen un àrbitre neutral.",
     "match_n": "Assalt {{n}}",
     "locked": "manual",
-    "unlock": "Assignació manual conservada per l’assignació automàtica. Feu clic per desbloquejar."
+    "unlock": "Assignació manual conservada per l’assignació automàtica. Feu clic per desbloquejar.",
+    "role_of": "Rol de {{name}}",
+    "role_remove": "Treu {{name}}",
+    "role_add_referee": "Afegeix un àrbitre",
+    "role_new": "Rol del nou àrbitre",
+    "role_pick_referee": "Trieu primer un àrbitre",
+    "role_add": "Afegeix"
   },
   "season": {
     "title": "Classificació de temporada Quest",
@@ -3087,12 +3106,14 @@
   },
   "tableauReferee": {
     "title_multi": "Assigna els àrbitres",
-    "title_one": "Assigna un àrbitre",
-    "hint_multi": "Seleccioneu fins a {{n}} àrbitres per a aquest combat (el primer és l'àrbitre principal):",
-    "hint_one": "Seleccioneu l'àrbitre per a aquest combat:",
+    "hint_multi": "Feu clic als àrbitres de l'assalt: el primer és principal (P), els següents assistents (A). Canvieu el rol de cadascun: P, A o V (vídeo). Un sol P i un sol V.",
     "none": "✕ Cap àrbitre",
     "none_checked": "Cap àrbitre registrat per a aquesta competició",
-    "validate": "✓ Valida ({{n}}/{{max}})"
+    "role_P": "Principal (P)",
+    "role_A": "Assistent (A)",
+    "role_V": "Vídeo (V)",
+    "role_of": "Rol de {{name}}",
+    "validate_count": "✓ Validar ({{n}})"
   },
   "fencerPhoto": {
     "invalid_select": "Seleccioneu una imatge vàlida",
@@ -5175,7 +5196,8 @@
     "internal": "error intern, vegeu el registre",
     "role_name_taken": "Nom de rol ja en ús",
     "role_in_use": "Rol assignat a un compte: treu-lo primer",
-    "role_not_found": "Rol no trobat"
+    "role_not_found": "Rol no trobat",
+    "referee_already_assigned": "Àrbitre ja en aquest assalt, o rol ja ocupat (principal de la pista, vídeo)"
   },
   "clientServer": {
     "server_title": "Mode servidor",
@@ -5307,7 +5329,6 @@
     "last_page": "Ja és a l'última pàgina",
     "incomplete": "Completeu primer les opcions obligatòries",
     "no_fencer": "Cap tirador en aquest costat",
-    "max_referees": "S'ha assolit el nombre màxim d'àrbitres ({{n}})",
     "no_strip": "Trieu primer una pista",
     "url_required": "Introduïu primer l'adreça",
     "no_match": "Cap resultat en aquesta secció",
@@ -5320,7 +5341,8 @@
     "confirm_word": "Escriviu « {{word}} » per confirmar",
     "name_required": "Introduïu primer un nom",
     "title_required": "Introduïu primer un títol",
-    "scores_required": "Introduïu primer les dues puntuacions"
+    "scores_required": "Introduïu primer les dues puntuacions",
+    "referee_other_strip": "Àrbitre ja a la pista {{n}}: un àrbitre només és en una pista"
   },
   "dayRoom": {
     "tab": "Sala",

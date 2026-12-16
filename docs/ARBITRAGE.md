@@ -256,6 +256,29 @@ liste des arbitres pointés ; le changement est répercuté dans l'application o
 
 ---
 
+### 3.11 Plusieurs arbitres et leurs rôles (application organisateur)
+
+Une poule ou un match peut avoir plusieurs arbitres, chacun avec son rôle (codes du schéma FIE) :
+**P** principal, **A** assistant (deuxième arbitre), **V** vidéo (tableau seulement). Les tablettes
+et l'écran d'arène affichent le principal.
+
+- **Poule** (préparation des poules, onglet Poules) : bouton arbitre de la poule → cliquer les
+  arbitres dans l'ordre ; le premier est **P**, les suivants **A1**, **A2**… Aucun plafond. Poule
+  dédoublée : choisir la piste, puis ses arbitres (son **P**, puis ses **A**) ; un arbitre n'est que
+  sur une piste.
+- **Match du tableau** : bouton arbitre du match → un choix de rôle (P, A ou V) par arbitre ; un seul
+  P et un seul V.
+- **Onglet Arbitres** : le principal du match se choisit dans la liste ; les autres arbitres
+  s'ajoutent avec leur rôle (V pour un match de tableau seulement) et se retirent.
+- Un arbitre déjà posé sur la rencontre, ou un rôle déjà pris, est refusé : « Arbitre déjà posé sur
+  cette rencontre, ou rôle déjà pris ».
+- **Propriétés de l'épreuve → Arbitrage → Rôles des arbitres** : ce que l'affectation automatique
+  pose en plus du principal. *Assistant en poules* (un par poule, et par piste d'une poule
+  dédoublée), *assistant au tableau* et *arbitre vidéo au tableau* « à partir du tour » (jamais,
+  tout le tableau, ou 64, 32, 16, quarts, demi-finales, finale). Réglage `refereeing.roles`, écrit
+  par `setRefereeingSettings` ; les anciens réglages « Arbitres max par poule / par match » ont
+  disparu de l'écran (ADR-0084).
+
 ## 4. Fin de poule et signatures
 
 Dernier match de la poule terminé → overlay plein écran **POULE TERMINÉE** :
