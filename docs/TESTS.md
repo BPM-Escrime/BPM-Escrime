@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 100 | 1060 |
+| `src/shared/utils/` | 100 | 1062 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 22 |
@@ -121,11 +121,11 @@ npm run e2e:debug                                 # mode debug
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 34 | 329 |
 | `src/main/` | 245 | 2347 |
-| `src/renderer/services/` | 14 | 59 |
-| `src/renderer/hooks/` | 67 | 357 |
-| `src/renderer/components/` | 209 | 1392 |
+| `src/renderer/services/` | 15 | 62 |
+| `src/renderer/hooks/` | 67 | 360 |
+| `src/renderer/components/` | 210 | 1394 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
-| `src/remote/` | 71 | 539 |
+| `src/remote/` | 71 | 542 |
 | `src/renderer/api/` | 10 | 47 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -133,7 +133,7 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/locales/` | 2 | 11 |
 | `src/renderer/plateEngineOnly.test.ts/` | 1 | 3 |
 | `src/renderer/resultsXmlEngineOnly.test.ts/` | 1 | 3 |
-| `src/renderer/styles/` | 5 | 21 |
+| `src/renderer/styles/` | 6 | 29 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 8 | 44 |
@@ -141,9 +141,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **973** | **8434** |
+| **Total** | **976** | **8455** |
 
-Unitaires : 944 fichiers, 8364 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 947 fichiers, 8385 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1050,7 +1050,7 @@ Unitaires : 944 fichiers, 8364 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/multiFormatExport.test.ts</code> — 67 tests</summary>
+<summary><code>src/shared/utils/multiFormatExport.test.ts</code> — 69 tests</summary>
 
 - **exportRankingCSV**
   - includes header row
@@ -1110,6 +1110,8 @@ Unitaires : 944 fichiers, 8364 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - includes ranking table headers
   - renders fencer row in final results
   - renders pool ranking row
+  - classement final complet : non-qualifié listé, exclu sans rang « - » (docs/adr/0043 F4d, #2823)
+  - textes échappés : balise dans un nom ou un titre écrite comme du texte
 - **export pour la fédération (#1949)**
   - calcule la saison sportive septembre → août
   - saison et date de l’épreuve : jour enregistré, quel que soit le fuseau
@@ -7330,6 +7332,16 @@ Unitaires : 944 fichiers, 8364 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/services/displayVision.test.ts</code> — 3 tests</summary>
+
+- **affichage adapté : vision des couleurs et contraste (#2472)**
+  - valeurs admises uniquement ; standard et système par défaut
+  - enregistrement : attributs appliqués et relus au démarrage
+  - export des paramètres : réglages transférés, valeur inconnue refusée
+
+</details>
+
+<details>
 <summary><code>src/renderer/services/dtCallScope.test.ts</code> — 1 test</summary>
 
 - **épreuves suivies pour les appels du DT**
@@ -7773,11 +7785,13 @@ Unitaires : 944 fichiers, 8364 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/useCompetitionMenu.test.tsx</code> — 2 tests</summary>
+<summary><code>src/renderer/hooks/useCompetitionMenu.test.tsx</code> — 3 tests</summary>
 
 - **menu natif : archives .bpf et photos (#2725)**
   - poste client : indication « poste serveur », aucun appel au contrat
   - poste seul : refus du contrat affiché, plus d’échec silencieux
+- **menu natif : exporter les résultats CSV / JSON (docs/adr/0043 F4d, #2823)**
+  - classement final complet de l’écran, pas les seuls résultats du tableau
 
 </details>
 
@@ -8002,7 +8016,7 @@ Unitaires : 944 fichiers, 8364 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/useExport.test.tsx</code> — 15 tests</summary>
+<summary><code>src/renderer/hooks/useExport.test.tsx</code> — 17 tests</summary>
 
 - **exportFencersList**
   - écrit un contenu FFF et notifie le succès
@@ -8023,6 +8037,9 @@ Unitaires : 944 fichiers, 8364 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - **feuilles de poule : piste calculée sur tout le tour (docs/adr/0064)**
   - une poule imprimée seule garde la piste qu’elle a parmi les autres
   - début annoncé de chaque poule transmis aux feuilles imprimées
+- **exportResults : classement final complet du Centre d’export (docs/adr/0043 F4d, #2823)**
+  - CSV : non-qualifiés listés, exclu au bas avec « - »
+  - JSON : mêmes lignes, statut du tireur inchangé, exclu sans rang (null)
 
 </details>
 
@@ -9361,6 +9378,14 @@ Unitaires : 944 fichiers, 8364 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/components/VisionSettingsSection.test.tsx</code> — 1 test</summary>
+
+- **VisionSettingsSection (#2472)**
+  - choix daltonien et contraste élevé remontés ; aide décrite
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/WikiModalHelp.test.tsx</code> — 2 tests</summary>
 
 - **WikiModal : ouverture sur une section**
@@ -10017,7 +10042,7 @@ Unitaires : 944 fichiers, 8364 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/competition/ExportCenterModal.test.tsx</code> — 6 tests</summary>
+<summary><code>src/renderer/components/competition/ExportCenterModal.test.tsx</code> — 7 tests</summary>
 
 - **centre d’export : poules (docs/adr/0064)**
   - un seul bouton « Imprimer » ouvre la boîte des feuilles ; aucune entrée PDF
@@ -10028,6 +10053,8 @@ Unitaires : 944 fichiers, 8364 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - **centre d’export : .bpm de l’épreuve sur un poste client (#2725)**
   - poste seul : .bpm enregistré
   - poste client : .bpm inactif, réservé au poste serveur
+- **centre d’export : résultats finaux sur le classement final complet (docs/adr/0043 F4d, #2823)**
+  - CSV, JSON et HTML reçoivent le classement final complet, pas les seuls résultats du tableau
 
 </details>
 
@@ -11675,7 +11702,7 @@ Unitaires : 944 fichiers, 8364 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/remote/displayScale.test.ts</code> — 6 tests</summary>
+<summary><code>src/remote/displayScale.test.ts</code> — 9 tests</summary>
 
 - **échelle typographique fluide (#1540)**
   - tokens.css définit les tailles en clamp()
@@ -11685,6 +11712,10 @@ Unitaires : 944 fichiers, 8364 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - ?contrast=1 active la classe et mémorise
   - stockage indisponible : le paramètre reste appliqué
   - tokens.css : .theme-contrast sans couleur en dur
+- **mode daltonien des pages distantes (#2472)**
+  - ?cb=1 active (html et body) et mémorise ; sans paramètre, relu ; ?cb=0 retire
+  - bouton de la tablette : état imposé et mémorisé, même avec ?cb=1 dans l’adresse
+  - stockage indisponible : le paramètre reste appliqué
 
 </details>
 
@@ -12936,7 +12967,21 @@ Unitaires : 944 fichiers, 8364 tests. E2E : 29 fichiers, 70 tests (comptage stat
 ### `src/renderer/styles/`
 
 <details>
-<summary><code>src/renderer/styles/contrast.test.ts</code> — 6 tests</summary>
+<summary><code>src/renderer/styles/colorVision.test.ts</code> — 6 tests</summary>
+
+- **mode daltonien du poste (#2472)**
+  - réussite / erreur, avertissement, côtés des tireurs : distincts dans les trois déficiences
+  - texte blanc lisible sur les fonds réussite et erreur (AA, 4,5:1)
+  - feuilles importées par les deux points d’entrée
+- **mode daltonien des pages distantes (#2472)**
+  - rouge / vert des côtés : confondus sans le mode (deutéranopie)
+  - bleu / orange du mode : distincts dans les trois déficiences
+  - chaque page à côtés rouge / vert déclare son mode daltonien
+
+</details>
+
+<details>
+<summary><code>src/renderer/styles/contrast.test.ts</code> — 8 tests</summary>
 
 - **contraste AA des teintes sémantiques (#1531)**
   - thème clair
@@ -12946,6 +12991,9 @@ Unitaires : 944 fichiers, 8364 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - écran, thème sombre
   - pages distantes, clair et sombre
   - bandeau du champion : texte lisible sur les deux teintes du dégradé
+- **contraste AA des teintes du mode daltonien (#2472)**
+  - thème clair
+  - thème sombre
 
 </details>
 
