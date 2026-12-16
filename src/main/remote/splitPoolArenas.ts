@@ -154,9 +154,7 @@ export function seriesReferee(
   ctx: ArenaQueueContext,
   m: SessionMatch
 ): { id: string; name: string } | null {
-  return (
-    ctx.resolveReferee(m.refereeId ?? m.referee?.id) ?? ctx.resolvePoolReferee(m.poolId, m.strip)
-  );
+  return ctx.resolvePoolMatchReferees(m);
 }
 
 const relaunching = new Set<string>();

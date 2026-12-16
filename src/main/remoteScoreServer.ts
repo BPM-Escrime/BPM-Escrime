@@ -63,6 +63,7 @@ import {
   resolvePoolReferee,
   resolveTableauMatchReferees,
   resolveDeMatchReferee,
+  resolvePoolMatchReferees,
   type RefereeResolverContext,
   type StateEntry,
 } from './remote/refereeResolver';
@@ -1075,6 +1076,7 @@ export class RemoteScoreServer {
       getSession: () => this.session,
       getSessionReferees: () => this.getSessionReferees(),
       getSessionState: id => this.db.getSessionState(id),
+      getRefereeAssignments: id => this.db.refereeAssignments.listByCompetition(id),
     };
   }
 
@@ -1084,6 +1086,12 @@ export class RemoteScoreServer {
 
   private resolvePoolReferee(...args: Tail<Parameters<typeof resolvePoolReferee>>) {
     return resolvePoolReferee(this.refereeResolverCtx, ...args);
+  }
+
+  private resolvePoolMatchReferees(
+    m: Parameters<typeof resolvePoolMatchReferees>[1]
+  ): ReturnType<typeof resolveReferee> {
+    return resolvePoolMatchReferees(this.refereeResolverCtx, m);
   }
 
   private resolveTableauMatchReferees(matchId?: string | null): ReturnType<typeof resolveReferee> {

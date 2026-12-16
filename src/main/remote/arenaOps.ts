@@ -27,8 +27,7 @@ export interface ArenaOpsContext {
   readonly isGuestMatch: S['isGuestMatch'];
   readonly persistArenaState: S['persistArenaState'];
   readonly resolveDbMatchId: S['resolveDbMatchId'];
-  readonly resolvePoolReferee: S['resolvePoolReferee'];
-  readonly resolveReferee: S['resolveReferee'];
+  readonly resolvePoolMatchReferees: S['resolvePoolMatchReferees'];
   readonly resolveTableauMatchReferees: S['resolveTableauMatchReferees'];
   readonly session: S['session'];
   readonly sessionMatches: S['sessionMatches'];
@@ -61,8 +60,7 @@ export function assignMatchToArena(
   if (!match.referee) {
     const defaultRef =
       ctx.resolveTableauMatchReferees(match.poolId ? null : match.id) ??
-      ctx.resolveReferee((match as { refereeId?: string | null }).refereeId) ??
-      ctx.resolvePoolReferee(match.poolId, match.strip);
+      ctx.resolvePoolMatchReferees(match as Parameters<typeof ctx.resolvePoolMatchReferees>[0]);
     if (defaultRef) match = { ...match, referee: defaultRef };
   }
 
@@ -286,8 +284,7 @@ export const ARENA_OPS_CONTEXT_KEYS = {
     'isGuestMatch',
     'persistArenaState',
     'resolveDbMatchId',
-    'resolvePoolReferee',
-    'resolveReferee',
+    'resolvePoolMatchReferees',
     'resolveTableauMatchReferees',
     'updateArena',
   ],

@@ -533,6 +533,7 @@ export const API_ROUTE_CONTEXT_KEYS = {
     'isMatchPlayable',
     'isPendingMatch',
     'resolvePoolReferee',
+    'resolvePoolMatchReferees',
     'restorableStatus',
     'logDiag',
     'updateMatchScore',

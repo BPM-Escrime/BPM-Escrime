@@ -49,8 +49,7 @@ export interface ArenaQueueContext {
   readonly poolFencersCache: S['poolFencersCache'];
   readonly poolMatchArenaOverrides: S['poolMatchArenaOverrides'];
   readonly resolveDeMatchReferee: S['resolveDeMatchReferee'];
-  readonly resolvePoolReferee: S['resolvePoolReferee'];
-  readonly resolveReferee: S['resolveReferee'];
+  readonly resolvePoolMatchReferees: S['resolvePoolMatchReferees'];
   readonly session: S['session'];
   readonly stripPlan: S['stripPlan'];
   readonly sessionMatchScores: S['sessionMatchScores'];
@@ -105,8 +104,8 @@ export function peekNextMatch(ctx: ArenaQueueContext, arenaId: string): ArenaMat
       return !override || override === slots.baseArenaId(arenaId);
     });
     if (nextMatch) {
-      const nextReferee = ctx.resolveReferee(
-        (nextMatch as { refereeId?: string }).refereeId ?? nextMatch.referee?.id
+      const nextReferee = ctx.resolvePoolMatchReferees(
+        nextMatch as Parameters<typeof ctx.resolvePoolMatchReferees>[0]
       );
       return {
         id: nextMatch.id,
@@ -785,8 +784,7 @@ export const ARENA_QUEUE_CONTEXT_KEYS = {
     'loadNextMatch',
     'persistArenaState',
     'resolveDeMatchReferee',
-    'resolvePoolReferee',
-    'resolveReferee',
+    'resolvePoolMatchReferees',
     'updateArena',
   ],
 } as const;
