@@ -120,10 +120,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 34 | 329 |
-| `src/main/` | 245 | 2345 |
+| `src/main/` | 245 | 2347 |
 | `src/renderer/services/` | 14 | 59 |
 | `src/renderer/hooks/` | 67 | 357 |
-| `src/renderer/components/` | 209 | 1390 |
+| `src/renderer/components/` | 209 | 1392 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
 | `src/remote/` | 71 | 539 |
 | `src/renderer/api/` | 10 | 47 |
@@ -141,9 +141,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **973** | **8430** |
+| **Total** | **973** | **8434** |
 
-Unitaires : 944 fichiers, 8360 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 944 fichiers, 8364 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -4807,7 +4807,7 @@ Unitaires : 944 fichiers, 8360 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/stationAccountsRoles.test.ts</code> — 26 tests</summary>
+<summary><code>src/main/engine/commands/stationAccountsRoles.test.ts</code> — 27 tests</summary>
 
 - **rôles personnalisés (ADR-0054 § 2)**
   - créer, lister, modifier, supprimer ; stockés avec les comptes
@@ -4840,6 +4840,8 @@ Unitaires : 944 fichiers, 8360 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - les rôles système ne se modifient ni ne se suppriment
   - refus de l’anti-escalade consignés au journal de sécurité, sans nom
   - refus consigné avec la permission et la portée demandées (ADR-0054 § 8)
+- **compte admin du mode --server sur un poste de bureau (ADR-0060)**
+  - le poste local le voit et peut le gérer ; un compte du réseau ne le voit pas
 
 </details>
 
@@ -7035,7 +7037,7 @@ Unitaires : 944 fichiers, 8360 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/stationAccounts.test.ts</code> — 33 tests</summary>
+<summary><code>src/main/stationAccounts.test.ts</code> — 34 tests</summary>
 
 - **comptes du multi-poste (docs/adr/0029)**
   - sans fichier : aucun compte, mode multi-poste inactif
@@ -7067,6 +7069,7 @@ Unitaires : 944 fichiers, 8360 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - un fichier v2 se relit : rôles, portées, attributions
   - version inconnue ou fichier illisible : aucun compte, jamais d’admin, jamais écrasé
   - le compte initial en v2 reste masqué hors --server
+  - le poste local peut afficher le compte admin masqué, sans le rendre utilisable
 - **lecture défensive du fichier v2 (docs/adr/0054 §§ 1, 4, 6)**
   - attribution sans date ou auteur, ou permission du poste : écartée
   - rôle personnalisé portant une permission du poste : écarté
@@ -9149,7 +9152,7 @@ Unitaires : 944 fichiers, 8360 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/StationRolesSettings.test.tsx</code> — 10 tests</summary>
+<summary><code>src/renderer/components/StationRolesSettings.test.tsx</code> — 12 tests</summary>
 
 - **rôles personnalisés (ADR-0054 § 2)**
   - cases des seules permissions accordables ; rôle créé puis supprimé par le contrat
@@ -9164,6 +9167,9 @@ Unitaires : 944 fichiers, 8360 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - nom de rôle déjà pris : refus du catalogue traduit
 - **journal de sécurité (ADR-0054 § 8)**
   - refus et changements affichés, identifiants seulement
+- **modification du rôle d’un compte existant**
+  - rôle et portée remplacés par le contrat ; les autres rôles du compte sont gardés
+  - refus du moteur à la modification : affiché, jamais décidé par l’écran
 
 </details>
 
