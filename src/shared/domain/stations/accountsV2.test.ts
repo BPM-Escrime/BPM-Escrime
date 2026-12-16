@@ -356,6 +356,19 @@ describe('Mode Club accordable (ADR-0054 § 1, amendée le 2026-12-15)', () => {
     expect(club.every(g => g.scope.type === 'station')).toBe(true);
   });
 
+  it('club:* n’est accordé qu’à la portée station, jamais sur une épreuve', () => {
+    const e = effectiveAccountV2(
+      account({
+        roleIds: ['public'],
+        customPermissions: ['club:read', 'club:write'],
+        scopes: [{ type: 'competition', id: 'c1' }],
+      })
+    );
+    expect(
+      e.grants.filter(g => g.permission.startsWith('club:') && g.scope.type !== 'station')
+    ).toEqual([]);
+  });
+
   it('l’attribution directe accorde club:write à la portée station', () => {
     const e = effectiveAccountV2(
       account({

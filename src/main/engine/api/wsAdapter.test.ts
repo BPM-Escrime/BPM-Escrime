@@ -228,6 +228,16 @@ d('adaptateur WebSocket : comptes du multi-poste (docs/adr/0029, lot 3)', () => 
     ]);
   });
 
+  it("refuse à un compte à portée limitée les lectures par identifiant d'entité", async () => {
+    const c = await assistant([competitionId]);
+    expect(await call(c, 'getMatchTimeline', { matchId: 'm1' })).toMatchObject({
+      ok: false,
+      error: { code: 'scope_denied' },
+    });
+    const all = await assistant([]);
+    expect((await call(all, 'getMatchTimeline', { matchId: 'm1' })).ok === false).toBe(false);
+  });
+
   it('sans épreuve désignée (portée station), voit toutes les épreuves de la journée', async () => {
     const c = await assistant([]);
     expect(await call(c, 'getCompetition', { competitionId: other })).toMatchObject({

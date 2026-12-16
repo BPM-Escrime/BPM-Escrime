@@ -62,6 +62,17 @@ const CLUB_FILE_OPERATIONS: ReadonlySet<string> = new Set([
   'importClubBackup',
 ]);
 
+/** Lectures par identifiant d'entité (match, poule, tireur) dont l'entrée ne porte pas l'épreuve */
+const ENTITY_READS: ReadonlySet<string> = new Set([
+  'getMatchTimeline',
+  'getPoolSignatures',
+  'getFencerStats',
+  'getFencerHistory',
+  'getMatchCards',
+  'getCardsByMatchIds',
+  'getTableauSignatures',
+]);
+
 /** Lecture des dossiers de l'agent : getResolvedSetting sur `agentFolders` (ADR-0060) */
 const isAgentFolderRead = (name: string, input: unknown): boolean =>
   name === 'getResolvedSetting' &&
@@ -185,6 +196,11 @@ export function wsAccountRefusal(
   }
   // Épreuve hors des portées du compte : ni lue ni écrite (ADR-0029, amendée le 2026-12-15)
   if (typeof raw === 'string' && !canSeeCompetition(visibleCompetitions(account), raw)) {
+    return new ApiError('scope_denied', `« ${name} » refusé pour ce compte`);
+  }
+  // Lectures par identifiant d'entité, sans épreuve dans l'entrée : l'épreuve n'est pas connue ici,
+  // refusées à un compte dont la lecture est limitée à ses portées (ADR-0029, amendée le 2026-12-15)
+  if (ENTITY_READS.has(name) && visibleCompetitions(account) !== 'all') {
     return new ApiError('scope_denied', `« ${name} » refusé pour ce compte`);
   }
   const target = typeof raw === 'string' ? { competitionId: raw } : undefined;
