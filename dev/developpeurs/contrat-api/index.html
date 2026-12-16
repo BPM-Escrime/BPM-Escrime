@@ -3465,6 +3465,11 @@ journalisée). Données jointes : <code>revision_conflict</code> → <code>{ rev
 <td>Arbitre déjà occupé sur ce créneau</td>
 </tr>
 <tr>
+<td><code>referee_already_assigned</code></td>
+<td>conflict</td>
+<td>Arbitre déjà posé sur cette rencontre, ou rôle déjà pris (principal de la piste, vidéo)</td>
+</tr>
+<tr>
 <td><code>file_exists</code></td>
 <td>conflict</td>
 <td>Fichier déjà présent</td>
@@ -4009,7 +4014,7 @@ Ne plus ajouter d'appel direct à <code>window.electronAPI</code> pour une opér
 </tr>
 <tr>
 <td><code>assignMatches</code></td>
-<td>commande — arbitres et pistes des poules et des matchs (hors journal tant que les tablettes ont leur chemin)</td>
+<td>commande — arbitres et pistes des poules et des matchs (hors journal tant que les tablettes ont leur chemin) ; arbitres avec leur rôle <code>referees: [{ refereeId, role }]</code> (P, A, V ; <code>refereeIds</code> / <code>refereeId</code> en compatibilité : premier P, suivants A), table <code>referee_assignments</code> (<a href="../adr/0084-arbitres-multiples-roles/">ADR-0084</a>)</td>
 <td><code>assign_matches</code></td>
 </tr>
 <tr>
@@ -4179,7 +4184,7 @@ Ne plus ajouter d'appel direct à <code>window.electronAPI</code> pour une opér
 </tr>
 <tr>
 <td><code>assignReferee</code></td>
-<td>commande (<code>referees:write</code>) — arbitre d'une poule à la main, neutralité signalée</td>
+<td>commande (<code>referees:write</code>) — arbitre d'une poule à la main, neutralité signalée ; <code>role</code> P (défaut), A ou V ajoute ou déplace l'arbitre, rôle déjà pris → <code>referee_already_assigned</code> (<a href="../adr/0084-arbitres-multiples-roles/">ADR-0084</a>)</td>
 <td><code>assign_referee</code></td>
 </tr>
 <tr>
@@ -4224,7 +4229,7 @@ Ne plus ajouter d'appel direct à <code>window.electronAPI</code> pour une opér
 </tr>
 <tr>
 <td><code>listRefereeMatches</code></td>
-<td>requête — matchs de poule avec leur arbitre (historique des arbitrages)</td>
+<td>requête — matchs de poule avec leur arbitre (historique des arbitrages) ; <code>referees</code> : arbitres du match et leur rôle</td>
 <td><code>list_referee_matches</code></td>
 </tr>
 <tr>
@@ -4279,7 +4284,7 @@ Ne plus ajouter d'appel direct à <code>window.electronAPI</code> pour une opér
 </tr>
 <tr>
 <td><code>getCompetitionState</code></td>
-<td>requête — état de l'épreuve tenu par le moteur, révision du journal (<a href="../adr/0017-projections-etat-epreuve/">ADR-0017</a>)</td>
+<td>requête — état de l'épreuve tenu par le moteur, révision du journal (<a href="../adr/0017-projections-etat-epreuve/">ADR-0017</a>) ; <code>refereeRoles</code> sur les poules et les matchs (ADR-0084)</td>
 <td><code>get_competition_state</code></td>
 </tr>
 <tr>

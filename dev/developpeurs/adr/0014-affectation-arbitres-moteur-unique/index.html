@@ -3055,7 +3055,9 @@
   mainteneur) ; amendée le 2026-12-12 (poule dédoublée : un créneau par piste,
   <a href="../0074-poule-dedoublee/">ADR-0074</a> §5, validé par le mainteneur avant le code de #2714) ;
   amendée le 2026-12-12 (<code>assignMatches</code> d'une poule dédoublée : un arbitre par piste, ADR-0074
-  §5, validé par le mainteneur)</li>
+  §5, validé par le mainteneur) ; amendée le 2026-12-15 (arbitres avec leur rôle <code>P</code>, <code>A</code>, <code>V</code>
+  par <code>assignMatches</code> et <code>assignReferee</code>, table <code>referee_assignments</code>,
+  <a href="../0084-arbitres-multiples-roles/">ADR-0084</a>, validé par le mainteneur le 2026-12-15)</li>
 <li><strong>Date</strong> : 2026-11-20</li>
 <li><strong>Tickets</strong> : #1959, #1958, #1714, #1979</li>
 </ul>
@@ -3137,15 +3139,25 @@ un arbitre différent.</p>
 <li>Les verrous manuels et les arbitres occupés ailleurs dans la journée (#1714) sont lus par le
     moteur, pas fournis par l'écran.</li>
 <li>L'affectation manuelle d'un arbitre est une seconde commande, <code>assignReferee</code>
-    (<code>{ matchId | poolId, refereeId }</code>). Elle passe le même contrôle de neutralité, qui avertit
-    sans bloquer.</li>
+    (<code>{ matchId | poolId, refereeId, role? }</code> : <code>P</code> par défaut, remplace le principal ; <code>A</code> ou
+    <code>V</code> ajoute l'arbitre dans ce rôle ou l'y déplace ; poule dédoublée : <code>P</code> seul, <code>strip</code>
+    désigne la piste ; rôle déjà pris : <code>referee_already_assigned</code>,
+    <a href="../0084-arbitres-multiples-roles/">ADR-0084</a> §5-6). <em>(Amendé le 2026-12-15 : remplace
+    « (<code>{ matchId | poolId, refereeId }</code>) ».)</em> Elle passe le même contrôle de neutralité, qui
+    avertit sans bloquer.</li>
 <li>Les arbitres d'une poule lancée, choisis à la main à l'écran (onglet Poules, préparation
     figée de l'<a href="../0066-preparation-poules-figee-au-lancement/">ADR-0066</a>), s'écrivent aussi par
-    <code>assignMatches</code> (<code>pools[].refereeIds</code> : liste, principal en tête, principal propagé aux
-    matchs ; poule dédoublée : un arbitre par piste, dans l'ordre des pistes, chacun propagé aux
-    matchs de sa série, <a href="../0074-poule-dedoublee/">ADR-0074</a> §5), qui porte plusieurs arbitres
-    par poule (mode expert). <em>(Amendé le 2026-12-12 : remplace « (<code>pools[].refereeIds</code> : liste,
-    principal en tête, principal propagé aux matchs) ».)</em> L'écran affiche la neutralité
+    <code>assignMatches</code> (<code>pools[].referees</code> et <code>matches[].referees</code> : <code>[{ refereeId, role }]</code>, liste
+    complète de la rencontre avec le rôle de chacun, principal propagé aux matchs de la poule ;
+    <code>pools[].refereeIds</code> et <code>matches[].refereeId</code> acceptés en compatibilité, principal en tête,
+    suivants <code>A</code> ; poule dédoublée : un principal par piste, dans l'ordre des pistes, chacun
+    propagé aux matchs de sa série, <a href="../0074-poule-dedoublee/">ADR-0074</a> §5 ; rôles rangés dans
+    <code>referee_assignments</code>, <a href="../0084-arbitres-multiples-roles/">ADR-0084</a> §2, §5), qui porte
+    plusieurs arbitres par poule (mode expert). <em>(Amendé le 2026-12-12 : remplace
+    « (<code>pools[].refereeIds</code> : liste, principal en tête, principal propagé aux matchs) ».)</em>
+    <em>(Amendé le 2026-12-15 : remplace « (<code>pools[].refereeIds</code> : liste, principal en tête,
+    principal propagé aux matchs ; poule dédoublée : un arbitre par piste, dans l'ordre des
+    pistes, chacun propagé aux matchs de sa série, ADR-0074 §5) ».)</em> L'écran affiche la neutralité
     par <code>neutralityConflicts</code> (même règle que le moteur), sans bloquer. <em>(Ajouté le 2026-12-11,
     <a href="../0066-preparation-poules-figee-au-lancement/">ADR-0066</a>.)</em></li>
 <li>L'outil MCP <code>assign_referees</code>, aujourd'hui écrit à la main dans <code>mcpSportTools.ts</code>, sera

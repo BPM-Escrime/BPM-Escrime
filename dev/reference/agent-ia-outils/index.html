@@ -6915,7 +6915,7 @@ compris) reste à faire, de même que le calcul du tableau déplacé de <code>sr
 <p><em>lecture.</em> Classement de saison : cumul par tireur (victoires, points Quest, touches) et épreuves versées.</p>
 <p>Aucun argument.</p>
 <h3 id="list_referee_matches--matchs-de-poule-et-leurs-arbitres"><code>list_referee_matches</code> — Matchs de poule et leurs arbitres<a class="headerlink" href="#list_referee_matches--matchs-de-poule-et-leurs-arbitres" title="Permanent link">&para;</a></h3>
-<p><em>lecture.</em> Matchs de poule d’une épreuve avec leur arbitre : historique des arbitrages (numéro, poule, tireurs, score, statut).</p>
+<p><em>lecture.</em> Matchs de poule d’une épreuve avec leur arbitre : historique des arbitrages (numéro, poule, tireurs, score, statut). « referees » : arbitres du match avec leur rôle (P, A, V ; match de poule sans arbitre propre : ceux de sa poule), docs/adr/0084.</p>
 <table>
 <thead>
 <tr>
@@ -7167,7 +7167,7 @@ compris) reste à faire, de même que le calcul du tableau déplacé de <code>sr
 </tbody>
 </table>
 <h3 id="get_competition_state--état-de-lépreuve-moteur"><code>get_competition_state</code> — État de l’épreuve (moteur)<a class="headerlink" href="#get_competition_state--état-de-lépreuve-moteur" title="Permanent link">&para;</a></h3>
-<p><em>lecture.</em> État de l’épreuve tenu par le moteur (docs/adr/0017) : poules, tours, tableau, tableaux de classement, classements, phase. « revision » : révision du journal, à comparer au signal journal:appended pour savoir s’il faut relire. « preparedPools » : poules écrites en base par une version précédente (lecture seule), pour le tour 1 seulement ; vide si l’état a des poules ou un tour clos.</p>
+<p><em>lecture.</em> État de l’épreuve tenu par le moteur (docs/adr/0017) : poules, tours, tableau, tableaux de classement, classements, phase. « revision » : révision du journal, à comparer au signal journal:appended pour savoir s’il faut relire. « preparedPools » : poules écrites en base par une version précédente (lecture seule), pour le tour 1 seulement ; vide si l’état a des poules ou un tour clos. Arbitres (docs/adr/0084) : chaque poule, match de poule et match de tableau porte « refereeRoles » ([{ referee, role, strip }], rôle P, A ou V ; match de poule sans arbitre propre : ceux de sa poule) ; « referee » (principal) et « referees » (principaux, puis assistants) restent.</p>
 <table>
 <thead>
 <tr>
@@ -8656,7 +8656,7 @@ compris) reste à faire, de même que le calcul du tableau déplacé de <code>sr
 </tbody>
 </table>
 <h3 id="assign_matches--arbitres-et-pistes-des-poules-et-des-matchs"><code>assign_matches</code> — Arbitres et pistes des poules et des matchs<a class="headerlink" href="#assign_matches--arbitres-et-pistes-des-poules-et-des-matchs" title="Permanent link">&para;</a></h3>
-<p><em>écriture, idempotent.</em> Arbitres et pistes : d’une poule (« pools » : piste, arbitres principal en tête, l’arbitre principal passant sur les matchs de la poule ; poule dédoublée : « strips », même nombre de pistes, et un arbitre par piste, chacun sur les matchs de sa piste) ou d’un match (« matches » : arbitre principal ; piste pour un match de tableau). Seuls les champs fournis changent.</p>
+<p><em>écriture, idempotent.</em> Arbitres et pistes : d’une poule (« pools » : piste, arbitres principal en tête, l’arbitre principal passant sur les matchs de la poule ; poule dédoublée : « strips », même nombre de pistes, et un arbitre par piste, chacun sur les matchs de sa piste) ou d’un match (« matches » : arbitre principal ; piste pour un match de tableau). Seuls les champs fournis changent. Rôles (docs/adr/0084) : « referees » donne la liste complète de la rencontre avec le rôle de chacun (P principal, A assistant, V vidéo ; poule : P et A ; poule dédoublée : un P par piste, « strip » = rang de la piste ; match de poule : P et A ; match de tableau : P, A, V) et remplace la précédente. « refereeIds » (poule : premier P, suivants A) et « refereeId » (match : principal, les autres restent) restent acceptés. Un match de poule sans arbitre propre reprend ceux de sa poule ; « refereeId: null » l’y ramène. Un arbitre a un seul rôle par rencontre, un seul P par piste, un seul V : sinon referee_already_assigned.</p>
 <table>
 <thead>
 <tr>
@@ -9496,7 +9496,7 @@ compris) reste à faire, de même que le calcul du tableau déplacé de <code>sr
 </tbody>
 </table>
 <h3 id="assign_referee--arbitre-à-la-main-poule-ou-match"><code>assign_referee</code> — Arbitre à la main (poule ou match)<a class="headerlink" href="#assign_referee--arbitre-à-la-main-poule-ou-match" title="Permanent link">&para;</a></h3>
-<p><em>écriture, idempotent.</em> Arbitre choisi à la main (docs/adr/0014), pour une poule (« poolNumber » : il remplace l’arbitre principal et passe sur les matchs de la poule) ou pour un match (« matchId » : poule, tableau ou consolante, ce match seulement). Un arbitre non neutre est accepté et signalé (« conflicts »). « refereeId: null » retire l’arbitre.</p>
+<p><em>écriture, idempotent.</em> Arbitre choisi à la main (docs/adr/0014), pour une poule (« poolNumber » : il remplace l’arbitre principal et passe sur les matchs de la poule) ou pour un match (« matchId » : poule, tableau ou consolante, ce match seulement). Un arbitre non neutre est accepté et signalé (« conflicts »). « refereeId: null » retire l’arbitre. « role » (docs/adr/0084) : P par défaut (remplace le principal) ; A ou V ajoute l’arbitre dans ce rôle ou l’y déplace (A avec null : retire les assistants, V avec null : l’arbitre vidéo). Poule : jamais V ; poule dédoublée : principal seulement, « strip » désigne la piste. Match de poule sans arbitre propre : il reprend ceux de sa poule (null l’y ramène). Rôle déjà pris (second V, arbitre déjà principal d’une autre piste) : referee_already_assigned.</p>
 <table>
 <thead>
 <tr>
@@ -9536,6 +9536,12 @@ compris) reste à faire, de même que le calcul du tableau déplacé de <code>sr
 <td>string / null</td>
 <td>oui</td>
 <td>Identifiant de l’arbitre (list_referees), ou null</td>
+</tr>
+<tr>
+<td><code>role</code></td>
+<td><code>P</code>, <code>A</code>, <code>V</code></td>
+<td></td>
+<td>Rôle de l’arbitre : P principal (défaut), A assistant, V vidéo (docs/adr/0084)</td>
 </tr>
 <tr>
 <td><code>dryRun</code></td>
