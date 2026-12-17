@@ -64,6 +64,60 @@ describe('vue publique', () => {
     expect(text).not.toContain('ballot');
     expect(text).not.toContain('penalt');
   });
+  it('en cours : appelée, prête, interrompue comptent ; première par ordre de passage', () => {
+    for (const status of ['called', 'ready', 'running'])
+      expect(
+        publicViewOf(
+          projectArtistic([...head, ...perf('z', 2, 0, status), ...perf('y', 1, 0, 'called')])
+        ).current?.performanceId
+      ).toBe('y');
+    const interrupted = projectArtistic([
+      ...head,
+      ...perf('a', 1, 0, 'running'),
+      ev(E.statusChanged, { performanceId: 'a', status: 'interrupted' }),
+    ]);
+    expect(publicViewOf(interrupted).current?.performanceId).toBe('a');
+    expect(
+      publicViewOf(projectArtistic([...head, ...perf('a', 1, 0, 'finished')])).current
+    ).toBeNull();
+  });
+  it('aucun signalement, carton non tranché ni décision dans la vue ; vue sans profil', () => {
+    const withReports = projectArtistic([
+      ...head,
+      ...perf('a', 1, 6, 'published'),
+      ev(E.penaltyReported, {
+        performanceId: 'a',
+        reportId: 'r1',
+        program: 'single',
+        phraseId: 'p1',
+        elapsedMs: 1000,
+        color: 'red',
+        reason: 'other',
+        authorId: 'secret-author',
+      }),
+    ]);
+    const text = JSON.stringify(publicViewOf(withReports));
+    for (const w of ['secret-author', 'red', 'r1', 'other', 'inc:', 'penalt'])
+      expect(text).not.toContain(w);
+    expect(Object.keys(publicViewOf(withReports)).sort()).toEqual(['current', 'next', 'results']);
+  });
+  it('un résultat provisoire parmi les publiés : aucun rang public, note masquée sur lui seul', () => {
+    const mixed = publicViewOf(
+      projectArtistic([
+        ...head,
+        ...perf('a', 1, 6, 'published'),
+        ...perf('b', 2, 9, 'published'),
+        ev(E.penaltyDecided, { performanceId: 'b', decisionId: 'time:duration', points: 1 }),
+      ])
+    );
+    expect(mixed.results).toHaveLength(2);
+    expect(mixed.results.every(r => r.rank === null)).toBe(true);
+    const a = mixed.results.find(r => r.title === 'T-a');
+    const b = mixed.results.find(r => r.title === 'T-b');
+    expect(a).toMatchObject({ provisional: false });
+    expect(a?.final).not.toBeNull();
+    expect(b).toMatchObject({ provisional: true, final: null });
+  });
   it('résultat définitif publié : rang et note', () => {
     expect(view.results[0].final).not.toBeNull();
     expect(view.results[0].rank).toBe(1);
@@ -77,11 +131,15 @@ describe('vue publique', () => {
       ])
     );
     expect(prov.results).toHaveLength(1);
-    expect(prov.results[0]).toMatchObject({ rank: null, final: null, title: 'T-a' });
+    expect(prov.results[0]).toMatchObject({
+      rank: null,
+      final: null,
+      provisional: true,
+      title: 'T-a',
+    });
   });
   it('épreuve sans prestation : vue vide', () => {
     expect(publicViewOf(projectArtistic([]))).toEqual({
-      profileId: null,
       current: null,
       next: null,
       results: [],

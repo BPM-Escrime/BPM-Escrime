@@ -16,13 +16,15 @@ export interface PublicPerformance {
 }
 
 export interface PublicResult extends PublicPerformance {
-  /** null : résultat provisoire (règle non confirmée) ou non classé : aucune note publique */
+  /** null : aucun rang public tant qu'une prestation publiée a un résultat provisoire, ou non classée */
   readonly rank: number | null;
+  /** null : résultat provisoire (règle non confirmée) ou non classé : aucune note publique */
   readonly final: number | null;
+  /** Le public voit « provisoire » à la place de la note (ADR-0087) */
+  readonly provisional: boolean;
 }
 
 export interface PublicArtisticView {
-  readonly profileId: string | null;
   readonly current: PublicPerformance | null;
   readonly next: PublicPerformance | null;
   readonly results: readonly PublicResult[];
@@ -48,14 +50,16 @@ export function publicViewOf(state: ArtisticState): PublicArtisticView {
   const current = byOrder.find(p => ON_FLOOR.has(p.status)) ?? null;
   const next = byOrder.find(p => p.status === 'planned') ?? null;
   const report = resultsReportOf(state, 'published');
+  // Un rang définitif compte aussi les prestations provisoires : tant qu'il en existe une, aucun rang
+  const anyProvisional = report.rows.some(r => r.provisional);
   return {
-    profileId: state.profile?.profileId ?? null,
     current: current ? pick(current) : null,
     next: next ? pick(next) : null,
     results: report.rows.map(r => ({
       ...pick(r),
-      rank: r.provisional ? null : r.rank,
+      rank: anyProvisional ? null : r.rank,
       final: r.provisional ? null : r.final,
+      provisional: r.provisional,
     })),
   };
 }

@@ -849,6 +849,7 @@
   'results.artistic_next': 'Следующее выступление',
   'results.artistic_results': 'Опубликованные результаты',
   'results.artistic_none': 'Нет',
+  'results.artistic_provisional': 'Предварительно',
   'results.artistic_rank': 'Место',
   'results.artistic_performance': 'Выступление',
   'results.artistic_participants': 'Участники',

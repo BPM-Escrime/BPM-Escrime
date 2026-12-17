@@ -847,6 +847,7 @@
   'results.artistic_next': 'Kinnig a zeu',
   'results.artistic_results': 'Disoc’hoù embannet',
   'results.artistic_none': 'Ebet',
+  'results.artistic_provisional': 'Dibar',
   'results.artistic_rank': 'Renk',
   'results.artistic_performance': 'Kinnig',
   'results.artistic_participants': 'Rannerien',

@@ -845,6 +845,7 @@
   'results.artistic_next': 'Next performance',
   'results.artistic_results': 'Published results',
   'results.artistic_none': 'None',
+  'results.artistic_provisional': 'Provisional',
   'results.artistic_rank': 'Rank',
   'results.artistic_performance': 'Performance',
   'results.artistic_participants': 'Participants',

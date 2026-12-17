@@ -3,7 +3,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { ARTISTIC_EVENT as E } from '../../../shared/domain/artistic';
-import { artisticPublicPayload } from './artisticPublic';
+import { artisticPublicPayload, registerArtisticPublicRoute } from './artisticPublic';
 
 const crit = { story: 8, scenography: 8, space: 8, harmony: 8, interpretation: 8 };
 const mk = (
@@ -73,5 +73,36 @@ describe('artisticPublicPayload', () => {
   it('épreuve sans profil artistique : artistic false ; inconnue : null', () => {
     expect(artisticPublicPayload(mk([], false), 'c1')).toEqual({ artistic: false });
     expect(artisticPublicPayload(mk(events), 'zz')).toBeNull();
+  });
+});
+
+describe('route artistic-public', () => {
+  const call = (id: string, db: never) => {
+    let handler: (req: unknown, res: unknown) => unknown = () => undefined;
+    registerArtisticPublicRoute({
+      app: { get: (_p: string, h: typeof handler) => (handler = h) },
+      db,
+    } as never);
+    const res: any = {
+      status: (c: number) => ((res.code = c), res),
+      json: (b: unknown) => ((res.body = b), res),
+    };
+    handler({ params: { competitionId: id } }, res);
+    return res;
+  };
+  it('identifiant invalide : 400 ; inconnu : 404 ; connu : charge utile', () => {
+    expect(call('../etc', mk(events)).code).toBe(400);
+    expect(call('zz', mk(events)).code).toBe(404);
+    expect(call('c1', mk(events)).body.artistic).toBe(true);
+  });
+  it('erreur interne : 500 sans détail', () => {
+    const db = {
+      getCompetition: () => {
+        throw new Error('secret');
+      },
+    } as never;
+    const r = call('c1', db);
+    expect(r.code).toBe(500);
+    expect(JSON.stringify(r.body)).not.toContain('secret');
   });
 });

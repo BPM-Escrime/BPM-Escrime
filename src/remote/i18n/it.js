@@ -843,6 +843,7 @@
   'results.artistic_next': 'Prossima esibizione',
   'results.artistic_results': 'Risultati pubblicati',
   'results.artistic_none': 'Nessuna',
+  'results.artistic_provisional': 'Provvisoria',
   'results.artistic_rank': 'Posizione',
   'results.artistic_performance': 'Esibizione',
   'results.artistic_participants': 'Partecipanti',

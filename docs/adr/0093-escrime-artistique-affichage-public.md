@@ -18,10 +18,12 @@ publication, distincte de la clôture interne (`validated`).
    `next` = première prestation prévue ; `results` = rapport de portée `published` (ADR-0091 §2),
    reclassé entre prestations publiées. Aucune autre donnée n'en sort.
 2. **Résultat provisoire** : une prestation publiée dont le résultat est provisoire (règle non
-   confirmée, ADR-0087) figure dans la liste sans rang ni note ; le public ne voit jamais un
-   résultat provisoire chiffré.
+   confirmée, ADR-0087) figure dans la liste sans note, avec l'indicateur `provisional` que la
+   page affiche à la place de la note ; le public ne voit jamais un résultat provisoire chiffré.
+   Un rang définitif compterait aussi les prestations provisoires : tant qu'une prestation publiée
+   est provisoire, aucune ligne ne porte de rang public.
 3. **Confidentialité** : la vue ne contient ni bulletin, ni identifiant ou nom de juge, ni signalement,
-   ni carton non tranché, ni note d'une prestation non publiée. Les cartons ne sortent que dans la
+   ni carton non tranché, ni note d'une prestation non publiée, ni identifiant de profil ou de prestation. Les cartons ne sortent que dans la
    note finale (déjà déduite des décisions).
 4. **Route** `GET /api/competitions/:competitionId/artistic-public` du serveur distant : lecture
    seule du journal (événements artistiques), identifiant au format strict, `artistic: false` pour
@@ -31,7 +33,7 @@ publication, distincte de la clôture interne (`validated`).
    canal `ipcMain` ni d'écriture.
 5. **Page** : `results.html` (`/competition/:id/results`) affiche cette vue quand l'épreuve est
    artistique, rafraîchie par la même interrogation que les autres épreuves ; libellés
-   `results.artistic_*` des dix langues, toute donnée dynamique par `escHtml`.
+   `results.artistic_*` des dix langues, toute donnée dynamique est posée par `textContent` (jamais interprétée comme HTML), à défaut par `escHtml`.
 6. **Hors lot** : kiosque et projecteur dédiés, notification de passage, cas de référence EA-01.
 
 ## Conséquences

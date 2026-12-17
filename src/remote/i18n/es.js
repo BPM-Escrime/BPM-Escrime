@@ -855,6 +855,7 @@
   'results.artistic_next': 'Próxima actuación',
   'results.artistic_results': 'Resultados publicados',
   'results.artistic_none': 'Ninguna',
+  'results.artistic_provisional': 'Provisional',
   'results.artistic_rank': 'Puesto',
   'results.artistic_performance': 'Actuación',
   'results.artistic_participants': 'Participantes',

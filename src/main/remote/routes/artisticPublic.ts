@@ -67,7 +67,6 @@ export function artisticPublicPayload(db: DatabaseManager, competitionId: string
   return {
     artistic: true as const,
     title: competition.title,
-    profileId: view.profileId,
     current: view.current ? named(view.current) : null,
     next: view.next ? named(view.next) : null,
     results: view.results.map(named),

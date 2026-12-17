@@ -824,6 +824,7 @@
   'results.artistic_next': '下一個表演',
   'results.artistic_results': '已公布成績',
   'results.artistic_none': '無',
+  'results.artistic_provisional': '暫定',
   'results.artistic_rank': '名次',
   'results.artistic_performance': '表演',
   'results.artistic_participants': '參賽者',

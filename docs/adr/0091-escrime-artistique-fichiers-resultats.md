@@ -1,6 +1,6 @@
 # ADR-0091 — Escrime artistique : fichiers de résultats (CSV, JSON), portée validée ou publiée
 
-- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; lot demandé par le mainteneur : « Continue ») ; amendée le 2026-12-17 (§8 : feuilles PDF livrées par [ADR-0092](0092-escrime-artistique-feuilles-pdf.md), sous la même validation d'ADR déléguée); amendée une seconde fois le 2026-12-17 (§8 : écran public livré par [ADR-0093](0093-escrime-artistique-affichage-public.md), sous la même validation d'ADR déléguée)
+- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; lot demandé par le mainteneur : « Continue ») ; amendée le 2026-12-17 (§8 : feuilles PDF livrées par [ADR-0092](0092-escrime-artistique-feuilles-pdf.md), sous la même validation d'ADR déléguée) ; amendée une seconde fois le 2026-12-17 (§8 : écran public livré par [ADR-0093](0093-escrime-artistique-affichage-public.md), sous la même validation d'ADR déléguée)
 - **Date** : 2026-12-17
 - **Tickets** : EA-13 #2316 (classements, exports, affichage public : première tranche, fichiers CSV et JSON) ; épique #2302 ; s'appuie sur [ADR-0087](0087-escrime-artistique-domaine-profils.md), [ADR-0088](0088-escrime-artistique-journal-contrat.md), [ADR-0090](0090-escrime-artistique-deliberation-cartons.md), [ADR-0021](0021-services-plateforme.md), [ADR-0022](0022-fonctions-du-poste-contrat.md)
 

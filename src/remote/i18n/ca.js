@@ -850,6 +850,7 @@
   'results.artistic_next': 'Propera actuació',
   'results.artistic_results': 'Resultats publicats',
   'results.artistic_none': 'Cap',
+  'results.artistic_provisional': 'Provisional',
   'results.artistic_rank': 'Posició',
   'results.artistic_performance': 'Actuació',
   'results.artistic_participants': 'Participants',

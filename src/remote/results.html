@@ -555,7 +555,15 @@
               tr.appendChild(node('td', r.title));
               tr.appendChild(node('td', peopleText(r.participants)));
               tr.appendChild(
-                node('td', r.final == null ? '-' : String(Math.round(r.final * 100) / 100), 'score')
+                node(
+                  'td',
+                  r.provisional
+                    ? tk('results.artistic_provisional')
+                    : r.final == null
+                      ? '-'
+                      : String(Math.round(r.final * 100) / 100),
+                  'score'
+                )
               );
               body.appendChild(tr);
             });

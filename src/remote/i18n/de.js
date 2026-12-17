@@ -856,6 +856,7 @@
   'results.artistic_next': 'Nächste Darbietung',
   'results.artistic_results': 'Veröffentlichte Ergebnisse',
   'results.artistic_none': 'Keine',
+  'results.artistic_provisional': 'Vorläufig',
   'results.artistic_rank': 'Rang',
   'results.artistic_performance': 'Darbietung',
   'results.artistic_participants': 'Teilnehmer',
