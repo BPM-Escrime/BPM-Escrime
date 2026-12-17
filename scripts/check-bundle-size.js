@@ -56,7 +56,10 @@ const BUDGETS = {
   // Relevé de 10.65 à 10.75 MiB (15 déc. 2026, accord du mainteneur) : écran « Comptes » RBAC
   // lot 5 #2526, ADR-0054 (éditeur de rôles, matrice, journal, sélecteur de portée, 10 langues ;
   // total ≈ 10.66 MiB).
-  total: 10.75 * MiB,
+  // Relevé de 10.75 à 10.95 MiB (17 déc. 2026, demande explicite de l'utilisateur : « corrige les
+  // builds actions ») : escrime artistique #2302, ADR-0087 et ADR-0088 (domaine artistic/, contrat,
+  // écran du poste, 10 langues ; total ≈ 10.84 MiB).
+  total: 10.95 * MiB,
 };
 
 function walkJsFiles(dir) {
