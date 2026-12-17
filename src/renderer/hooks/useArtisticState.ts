@@ -86,7 +86,23 @@ export function useArtisticState(competitionId: string) {
     [client, reload, showToast, errorText]
   );
 
-  return { state, profiles, reload, run, errorText };
+  /** Fichier de résultats rendu par le contrat (docs/adr/0091) ; refus affiché, rend null */
+  const resultsFile = useCallback(
+    async (
+      format: 'csv' | 'csv_detail' | 'json',
+      scope: 'validated' | 'published'
+    ): Promise<{ fileName: string; content: string } | null> => {
+      try {
+        return await client.query('getArtisticResultsFile', { competitionId, format, scope });
+      } catch (e) {
+        showToast(errorText(e), 'error');
+        return null;
+      }
+    },
+    [client, competitionId, showToast, errorText]
+  );
+
+  return { state, profiles, reload, run, errorText, resultsFile };
 }
 
 /**

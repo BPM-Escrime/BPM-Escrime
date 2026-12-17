@@ -14,3 +14,4 @@ export * from './judgeSheet';
 export * from './timing';
 export * from './choreImport';
 export * from './incidents';
+export * from './resultsReport';

@@ -1229,4 +1229,90 @@ d('délibération et cartons (docs/adr/0090)', () => {
     expect((await delib(id, perf)).counters.validatedPoints).toBeCloseTo(4.5, 9);
     expect((await delib(id, perf)).incidents[0].thresholdMet).toBe(false);
   });
+
+  it('fichier de résultats : portée publiée sans prestation non publiée, pénalités décidées, rejeu identique', async () => {
+    const { id, perf } = await setup(['j1']);
+    const other = (
+      await call('registerArtisticPerformance', { competitionId: id, title: 'B', fencerIds: [] })
+    ).performanceId;
+    await call('submitArtisticBallot', {
+      competitionId: id,
+      performanceId: perf,
+      program: 'single',
+      judgeId: 'j1',
+      phrases: phrases(8),
+      criteria: CRIT,
+    });
+    await call('decideArtisticPenalty', { competitionId: id, performanceId: perf, points: 1 });
+    const path = ['called', 'ready', 'running', 'finished', 'deliberating', 'validated'];
+    for (const status of path)
+      await call('changeArtisticPerformanceStatus', {
+        competitionId: id,
+        performanceId: perf,
+        status,
+      });
+    const text = async (format: string, scope?: string) => {
+      const f = await call('getArtisticResultsFile', { competitionId: id, format, scope });
+      return Buffer.from(f.content, 'base64').toString('utf8');
+    };
+    // validée mais non publiée : absente de la portée publiée, présente en validée
+    expect(JSON.parse(await text('json', 'published')).rows).toEqual([]);
+    const validated = JSON.parse(await text('json'));
+    expect(validated.rows).toHaveLength(1);
+    expect(validated.rows[0].penalties).toEqual([
+      { id: expect.any(String), points: 1, eliminated: false },
+    ]);
+    expect(validated.rows[0].programs[0].judges[0].judgeId).toBe('j1');
+    expect(await text('json')).toBe(await text('json'));
+    // la prestation non validée n'apparaît jamais
+    expect(JSON.stringify(validated)).not.toContain(other);
+    const csv = await text('csv');
+    expect(csv.startsWith('\uFEFFrang;passage;titre')).toBe(true);
+    expect((await text('csv_detail')).split('\r\n')[1]).toContain(';single;j1;');
+    const f = await call('getArtisticResultsFile', { competitionId: id, format: 'csv_detail' });
+    expect(f.fileName).toMatch(/^Resultats_artistique-validated-detail_.*\.csv$/);
+    await expect(
+      call('getArtisticResultsFile', { competitionId: id, format: 'xml' })
+    ).rejects.toMatchObject({ code: 'invalid_input' });
+  });
+});
+
+d('fichiers de résultats : une épreuve, un classement (docs/adr/0091)', () => {
+  it('deux épreuves ne fusionnent pas leur classement', async () => {
+    const make = async (title: string) => {
+      const id = competition();
+      await call('setArtisticProfile', { competitionId: id, profileId: 'laser-asl-ffe-2026-2027' });
+      await call('composeArtisticJury', { competitionId: id, judgeIds: ['j1'] });
+      const perf = (
+        await call('registerArtisticPerformance', { competitionId: id, title, fencerIds: [] })
+      ).performanceId;
+      await call('submitArtisticBallot', {
+        competitionId: id,
+        performanceId: perf,
+        program: 'single',
+        judgeId: 'j1',
+        phrases: phrases(7),
+        criteria: CRIT,
+      });
+      for (const status of ['called', 'ready', 'running', 'finished', 'deliberating', 'validated'])
+        await call('changeArtisticPerformanceStatus', {
+          competitionId: id,
+          performanceId: perf,
+          status,
+        });
+      return id;
+    };
+    const a = await make('Alpha');
+    const b = await make('Beta');
+    const rows = async (id: string) =>
+      JSON.parse(
+        Buffer.from(
+          (await call('getArtisticResultsFile', { competitionId: id, format: 'json' })).content,
+          'base64'
+        ).toString('utf8')
+      ).rows;
+    expect((await rows(a)).map((r: any) => r.title)).toEqual(['Alpha']);
+    expect((await rows(b)).map((r: any) => r.title)).toEqual(['Beta']);
+    expect((await rows(a))[0].rank).toBe(1);
+  });
 });

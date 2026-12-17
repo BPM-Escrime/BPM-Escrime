@@ -5683,6 +5683,12 @@
     "reopen_judge_error": "Judge error",
     "reopen_entry_error": "Entry error",
     "reopen_protest": "Protest",
-    "reopen_other": "Other reason"
+    "reopen_other": "Other reason",
+    "export_scope": "Область экспорта",
+    "export_scope_validated": "Проверенные и опубликованные",
+    "export_scope_published": "Только опубликованные",
+    "export_csv": "Экспорт рейтинга (CSV)",
+    "export_csv_detail": "Экспорт детализации по судьям (CSV)",
+    "export_json": "Экспорт результатов (JSON)"
   }
 }

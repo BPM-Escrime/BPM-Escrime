@@ -25,10 +25,13 @@ vi.mock('../../hooks/useArtisticState', () => ({
   useArtisticTiming: () => ({ timing: null, clockOffset: 0 }),
 }));
 const openDataFile = vi.fn();
+const saveDataFile = vi.fn(async () => true);
 vi.mock('../../api/filesApi', () => ({
-  DATA_FILE_FILTERS: { chore: [] },
+  DATA_FILE_FILTERS: { chore: [], csv: [], json: [] },
   openDataFile: (...a: unknown[]) => openDataFile(...a),
+  saveDataFile: (...a: unknown[]) => (saveDataFile as (...x: unknown[]) => unknown)(...a),
 }));
+const resultsFile = vi.fn();
 vi.mock('../Skeleton', () => ({ CompetitionViewSkeleton: () => <div>skeleton</div> }));
 
 import ArtisticView from './ArtisticView';
@@ -70,11 +73,36 @@ const stateOf = (over: object = {}) => ({
     },
   ],
   run,
+  resultsFile,
 });
 
 beforeEach(() => {
   run.mockClear();
   useArtisticState.mockReturnValue(stateOf());
+});
+
+describe('ArtisticView : export des résultats', () => {
+  it('demande le fichier au contrat avec la portée choisie puis l’enregistre', async () => {
+    resultsFile.mockResolvedValue({ fileName: 'r.csv', content: 'YQ==' });
+    render(<ArtisticView competition={competition} />);
+    fireEvent.click(screen.getByText('artistic.export_csv'));
+    await waitFor(() => expect(resultsFile).toHaveBeenCalledWith('csv', 'validated'));
+    await waitFor(() => expect(saveDataFile).toHaveBeenCalledTimes(1));
+    fireEvent.change(screen.getByLabelText('artistic.export_scope'), {
+      target: { value: 'published' },
+    });
+    fireEvent.click(screen.getByText('artistic.export_json'));
+    await waitFor(() => expect(resultsFile).toHaveBeenLastCalledWith('json', 'published'));
+  });
+
+  it('refus du contrat : rien n’est enregistré', async () => {
+    saveDataFile.mockClear();
+    resultsFile.mockResolvedValue(null);
+    render(<ArtisticView competition={competition} />);
+    fireEvent.click(screen.getByText('artistic.export_csv_detail'));
+    await waitFor(() => expect(resultsFile).toHaveBeenCalled());
+    expect(saveDataFile).not.toHaveBeenCalled();
+  });
 });
 
 describe('ArtisticView', () => {

@@ -1,0 +1,206 @@
+/**
+ * BPM - Escrime - Rapport de résultats artistiques (docs/adr/0091, 0087).
+ * Pur : un état rejoué du journal et une portée donnent des lignes déjà classées, sans calcul
+ * dans l'écran ni dans un export. La portée « publiée » ne contient que des prestations publiées,
+ * reclassées entre elles : aucune note ni aucun rang d'une prestation non publiée n'y figure.
+ * Licensed under GPL-3.0
+ */
+
+import { standingsOf, type ArtisticProgram, type ArtisticState } from './artisticState';
+
+export type ResultsScope = 'validated' | 'published';
+
+/** Statuts admis par portée : « validée » = clôturée en interne, « publiée » = montrée au public. */
+export const SCOPE_STATUSES: Readonly<Record<ResultsScope, readonly string[]>> = {
+  validated: ['validated', 'published'],
+  published: ['published'],
+};
+
+export interface ReportJudge {
+  readonly judgeId: string;
+  readonly status: 'complete' | 'incomplete';
+  readonly n1: number | null;
+  readonly n2: number | null;
+  readonly total: number | null;
+}
+
+export interface ReportProgram {
+  readonly program: ArtisticProgram;
+  readonly score: number | null;
+  readonly judges: readonly ReportJudge[];
+  readonly dropped: readonly string[];
+}
+
+export interface ReportRow {
+  /** Rang dans la portée ; null : non classée (incomplète ou éliminée) */
+  readonly rank: number | null;
+  readonly performanceId: string;
+  readonly order: number;
+  readonly title: string;
+  readonly fencerIds: readonly string[];
+  readonly status: string;
+  readonly scoreStatus: 'complete' | 'incomplete' | 'eliminated' | 'none';
+  readonly provisional: boolean;
+  readonly meanN1: number | null;
+  readonly meanN2: number | null;
+  readonly meanTotal: number | null;
+  /** Pénalités effectivement validées (décisions), jamais des propositions */
+  readonly penalties: ReadonlyArray<{ id: string; points: number; eliminated: boolean }>;
+  readonly penaltyTotal: number;
+  readonly final: number | null;
+  readonly tieReason: string | null;
+  readonly juryRequired: boolean;
+  readonly programs: readonly ReportProgram[];
+}
+
+export interface ResultsReport {
+  readonly profileId: string | null;
+  readonly scope: ResultsScope;
+  readonly provisional: boolean;
+  readonly rows: readonly ReportRow[];
+}
+
+/** Rapport d'une portée : prestations admises par la portée, classées entre elles. */
+export function resultsReportOf(state: ArtisticState, scope: ResultsScope): ResultsReport {
+  const admitted = SCOPE_STATUSES[scope];
+  const scoped: ArtisticState = {
+    ...state,
+    performances: state.performances.filter(p => admitted.includes(p.status)),
+  };
+  const standings = standingsOf(scoped);
+  const rows: ReportRow[] = scoped.performances.map(p => {
+    const s = standings.performances.find(x => x.performanceId === p.performanceId);
+    const r = standings.ranking.find(x => x.id === p.performanceId);
+    const programs: ReportProgram[] = [];
+    const add = (
+      program: ArtisticProgram,
+      src: { judges: ReadonlyArray<ReportJudge>; score: number | null; dropped?: readonly string[] }
+    ) =>
+      programs.push({
+        program,
+        score: src.score,
+        dropped: [...(src.dropped ?? [])],
+        judges: src.judges.map(j => ({
+          judgeId: j.judgeId,
+          status: j.status,
+          n1: j.n1,
+          n2: j.n2,
+          total: j.total,
+        })),
+      });
+    if (s?.technique || s?.free) {
+      if (s.technique) add('technique', s.technique);
+      if (s.free) add('free', s.free);
+    } else if (s) {
+      add('single', { judges: s.score.judges, score: s.score.meanTotal, dropped: s.score.dropped });
+    }
+    return {
+      rank: r?.rank ?? null,
+      performanceId: p.performanceId,
+      order: p.order,
+      title: p.title,
+      fencerIds: [...p.fencerIds],
+      status: p.status,
+      scoreStatus: s?.score.status ?? 'none',
+      provisional: s?.score.provisional ?? false,
+      meanN1: s?.score.meanN1 ?? null,
+      meanN2: s?.score.meanN2 ?? null,
+      meanTotal: s?.score.meanTotal ?? null,
+      penalties: p.penalties.map(d => ({
+        id: d.id,
+        points: d.points,
+        eliminated: d.eliminated === true,
+      })),
+      penaltyTotal: s?.score.penalty ?? 0,
+      final: s?.score.final ?? null,
+      tieReason: r?.tieReason ?? null,
+      juryRequired: r?.juryRequired ?? false,
+      programs,
+    };
+  });
+  rows.sort((a, b) => {
+    if (a.rank !== null && b.rank !== null) return a.rank - b.rank || a.order - b.order;
+    if (a.rank !== null) return -1;
+    if (b.rank !== null) return 1;
+    return a.order - b.order;
+  });
+  return {
+    profileId: state.profile?.profileId ?? null,
+    scope,
+    provisional: rows.some(r => r.provisional),
+    rows,
+  };
+}
+
+/** Cellule CSV : guillemets doublés, et formule neutralisée (=, +, -, @, tabulation) */
+export function csvCell(value: string | number | null | undefined): string {
+  if (value === null || value === undefined) return '';
+  let text = typeof value === 'number' ? String(value) : value;
+  if (typeof value === 'string' && /^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+  return /[";\n\r]/.test(text) ? `"${text.split('"').join('""')}"` : text;
+}
+
+const num = (n: number | null): string => (n === null ? '' : String(Math.round(n * 1e6) / 1e6));
+
+/** Classement : une ligne par prestation ; participants nommés par l'appelant (jamais le domaine) */
+export function resultsCsvOf(
+  report: ResultsReport,
+  participants: (fencerIds: readonly string[]) => string
+): string {
+  const head = [
+    'rang',
+    'passage',
+    'titre',
+    'participants',
+    'statut',
+    'N1',
+    'N2',
+    'penalites',
+    'note_finale',
+    'departage',
+    'provisoire',
+  ];
+  const lines = report.rows.map(r =>
+    [
+      r.rank,
+      r.order,
+      r.title,
+      participants(r.fencerIds),
+      r.status,
+      num(r.meanN1),
+      num(r.meanN2),
+      num(r.penaltyTotal),
+      num(r.final),
+      r.tieReason ?? (r.juryRequired ? 'jury' : ''),
+      r.provisional ? 'oui' : 'non',
+    ]
+      .map(csvCell)
+      .join(';')
+  );
+  return [head.join(';'), ...lines].join('\r\n') + '\r\n';
+}
+
+/** Détail : une ligne par juge et programme, pour reconstruire chaque note finale */
+export function resultsDetailCsvOf(report: ResultsReport): string {
+  const head = ['passage', 'titre', 'programme', 'juge', 'etat', 'N1', 'N2', 'total', 'ecarte'];
+  const lines: string[] = [];
+  for (const r of report.rows)
+    for (const p of r.programs)
+      for (const j of p.judges)
+        lines.push(
+          [
+            r.order,
+            r.title,
+            p.program,
+            j.judgeId,
+            j.status,
+            num(j.n1),
+            num(j.n2),
+            num(j.total),
+            p.dropped.includes(j.judgeId) ? 'oui' : 'non',
+          ]
+            .map(csvCell)
+            .join(';')
+        );
+  return [head.join(';'), ...lines].join('\r\n') + '\r\n';
+}

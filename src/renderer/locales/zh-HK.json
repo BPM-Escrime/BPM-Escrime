@@ -5683,6 +5683,12 @@
     "reopen_judge_error": "Judge error",
     "reopen_entry_error": "Entry error",
     "reopen_protest": "Protest",
-    "reopen_other": "Other reason"
+    "reopen_other": "Other reason",
+    "export_scope": "匯出範圍",
+    "export_scope_validated": "已驗證並發布",
+    "export_scope_published": "只限已發布",
+    "export_csv": "匯出排名 (CSV)",
+    "export_csv_detail": "匯出各裁判明細 (CSV)",
+    "export_json": "匯出結果 (JSON)"
   }
 }

@@ -5683,6 +5683,12 @@
     "reopen_judge_error": "Judge error",
     "reopen_entry_error": "Entry error",
     "reopen_protest": "Protest",
-    "reopen_other": "Other reason"
+    "reopen_other": "Other reason",
+    "export_scope": "Exportumfang",
+    "export_scope_validated": "Validiert und veröffentlicht",
+    "export_scope_published": "Nur veröffentlicht",
+    "export_csv": "Rangliste exportieren (CSV)",
+    "export_csv_detail": "Details pro Kampfrichter exportieren (CSV)",
+    "export_json": "Ergebnisse exportieren (JSON)"
   }
 }
