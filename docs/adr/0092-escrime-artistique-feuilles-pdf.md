@@ -1,0 +1,50 @@
+# ADR-0092 — Escrime artistique : feuilles imprimées et PDF (ordre de passage, classement, notes détaillées, procès-verbal des cartons)
+
+- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; lot demandé par le mainteneur : « Fais tout »)
+- **Date** : 2026-12-17
+- **Tickets** : EA-13 #2316 (classements, exports, affichage public : deuxième tranche, feuilles PDF) ; épique #2302 ; s'appuie sur [ADR-0087](0087-escrime-artistique-domaine-profils.md), [ADR-0088](0088-escrime-artistique-journal-contrat.md), [ADR-0090](0090-escrime-artistique-deliberation-cartons.md), [ADR-0091](0091-escrime-artistique-fichiers-resultats.md), [ADR-0021](0021-services-plateforme.md), [ADR-0008](0008-nommage-contrat.md)
+
+## Contexte
+
+Le DT imprime l'ordre de passage, le classement, les notes par juge et le procès-verbal des cartons.
+Les feuilles existantes (poules, tableau, appel) sont des générateurs HTML purs dans
+`src/shared/utils/pdfExport/`, rendus par `usePlatform()` (impression, PDF).
+
+## Décision
+
+1. **Une source** : la requête `getArtisticReport` (`competition:read`, ADR-0008, outil MCP
+   `get_artistic_report`) rend les lignes du rapport du domaine (ADR-0091 §1), classées et limitées à
+   la portée (`validated` par défaut, ou `published`), avec les participants nommés par le moteur. Elle
+   partage son constructeur avec `getArtisticResultsFile` : fichier et feuille ne peuvent pas diverger.
+   Le schéma de sortie est un vrai schéma zod.
+2. **Incidents** : chaque ligne porte les incidents **tranchés** (décision du jury : motif du
+   catalogue, carton, temps, nombre de juges distincts, issue, points, élimination). Un signalement
+   non tranché ou une proposition ne sort jamais d'un rapport (ADR-0090). Aucun texte libre : des
+   identifiants et des codes du catalogue seulement.
+3. **Feuilles** : `src/shared/utils/pdfExport/artisticPdf.ts`, générateurs HTML purs, quatre sortes :
+   `order` (ordre de passage, sans note), `ranking` (classement : N1, N2, moyenne, pénalités, note
+   finale, départage, remarque), `detail` (notes de chaque juge par programme, note écartée et
+   bulletin incomplet signalés), `deliberation` (procès-verbal : incidents tranchés par prestation).
+   Aucune règle ni calcul : mise en page de valeurs déjà calculées ; une note absente est un tiret,
+   jamais zéro (ADR-0087), aucun arrondi caché hors affichage à deux décimales.
+4. **Résultat provisoire** : une mention explicite figure sur toute feuille de notes dont le
+   rapport est provisoire (règle non confirmée du profil, ADR-0087).
+5. **Sûreté** : toute donnée dynamique passe par `escapeHtml` ; aucun nettoyage par expression
+   régulière. Le nom de fichier proposé passe par `exportFileName`. Les libellés sont des clés
+   `pdf.*` des dix langues ; le libellé d'un motif de carton est fourni par l'écran (clé
+   `artistic.reason_*`).
+6. **Interface** : choix de la feuille, boutons « Imprimer » (`platform.print`) et « Exporter en PDF »
+   (`platform.exportPdf`) près du classement, mêmes portées que les fichiers.
+7. **Hors lot** : bulletins phrase par phrase, rapport d'assesseurs (chronométrage), rendu visuel
+   du `.chore`, écran public et action de publication, cas de référence EA-01.
+
+## Conséquences
+
+- Aucune migration ; aucun événement nouveau ; journaux existants inchangés.
+- Coût : 1 requête, 1 générateur, clés `pdf.*` ×10 langues.
+- Limite : les feuilles du poste nomment les participants ; leur diffusion relève du DT.
+
+## Alternatives écartées
+
+- Recalculer le classement dans le générateur : deux sources de vérité.
+- Imprimer depuis `getArtisticState` : ne porte ni portée ni reclassement.

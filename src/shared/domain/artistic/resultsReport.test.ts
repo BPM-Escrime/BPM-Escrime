@@ -178,3 +178,46 @@ describe('CSV', () => {
     expect(cells[8].startsWith('-')).toBe(true);
   });
 });
+
+describe('incidents du rapport', () => {
+  const rep = (reportId: string, authorId: string, reason: string) =>
+    ev(E.penaltyReported, {
+      performanceId: 'a',
+      reportId,
+      program: 'single',
+      phraseId: 'p1',
+      elapsedMs: 5000,
+      color: 'yellow',
+      reason,
+      authorId,
+    });
+  it('seuls les incidents tranchés sortent, avec le nombre de juges distincts', () => {
+    const events = [
+      ...head,
+      ...perf('a', 1, 6, 'published'),
+      rep('r1', 'j1', 'out_of_bounds'),
+      rep('r2', 'j1', 'out_of_bounds'),
+      rep('r3', 'j1', 'other_reason'),
+      ev(E.incidentDecided, {
+        performanceId: 'a',
+        incidentId: 'inc:single:p1:out_of_bounds',
+        outcome: 'accepted',
+        points: 2,
+        eliminated: false,
+        authorityId: 'j1',
+      }),
+    ];
+    const row = resultsReportOf(projectArtistic(events), 'published').rows[0];
+    expect(row.incidents).toHaveLength(1);
+    expect(row.incidents[0]).toMatchObject({
+      incidentId: 'inc:single:p1:out_of_bounds',
+      reporters: 1,
+      outcome: 'accepted',
+      points: 2,
+    });
+  });
+  it('aucun incident : liste vide', () => {
+    const state = projectArtistic([...head, ...perf('a', 1, 6, 'published')]);
+    expect(resultsReportOf(state, 'published').rows[0].incidents).toEqual([]);
+  });
+});

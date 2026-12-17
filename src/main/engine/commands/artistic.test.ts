@@ -1230,6 +1230,43 @@ d('délibération et cartons (docs/adr/0090)', () => {
     expect((await delib(id, perf)).incidents[0].thresholdMet).toBe(false);
   });
 
+  it('rapport typé : participants nommés, incidents tranchés seulement, portée respectée', async () => {
+    const { id, perf } = await setup(['j1']);
+    await call('submitArtisticBallot', {
+      competitionId: id,
+      performanceId: perf,
+      program: 'single',
+      judgeId: 'j1',
+      phrases: phrases(8),
+      criteria: CRIT,
+    });
+    await call('reportArtisticPenalty', {
+      competitionId: id,
+      performanceId: perf,
+      program: 'single',
+      phraseId: null,
+      color: 'yellow',
+      reason: 'other',
+      authorId: 'j1',
+    });
+    const none = await call('getArtisticReport', { competitionId: id });
+    expect(none.rows).toEqual([]);
+    for (const status of ['called', 'ready', 'running', 'finished', 'deliberating', 'validated'])
+      await call('changeArtisticPerformanceStatus', {
+        competitionId: id,
+        performanceId: perf,
+        status,
+      });
+    const validated = await call('getArtisticReport', { competitionId: id });
+    expect(validated.scope).toBe('validated');
+    expect(validated.rows).toHaveLength(1);
+    // signalement non tranché : jamais dans le rapport
+    expect(validated.rows[0].incidents).toEqual([]);
+    expect(
+      (await call('getArtisticReport', { competitionId: id, scope: 'published' })).rows
+    ).toEqual([]);
+  });
+
   it('fichier de résultats : portée publiée sans prestation non publiée, pénalités décidées, rejeu identique', async () => {
     const { id, perf } = await setup(['j1']);
     const other = (

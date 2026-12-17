@@ -102,7 +102,20 @@ export function useArtisticState(competitionId: string) {
     [client, competitionId, showToast, errorText]
   );
 
-  return { state, profiles, reload, run, errorText, resultsFile };
+  /** Rapport typé pour les feuilles imprimées (docs/adr/0092) ; refus affiché, rend null */
+  const reportData = useCallback(
+    async (scope: 'validated' | 'published') => {
+      try {
+        return await client.query('getArtisticReport', { competitionId, scope });
+      } catch (e) {
+        showToast(errorText(e), 'error');
+        return null;
+      }
+    },
+    [client, competitionId, showToast, errorText]
+  );
+
+  return { state, profiles, reload, run, errorText, resultsFile, reportData };
 }
 
 /**

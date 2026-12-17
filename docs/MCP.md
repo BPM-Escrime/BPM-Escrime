@@ -244,11 +244,11 @@ compris) reste à faire, de même que le calcul du tableau déplacé de `src/ren
 
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-## Référence des outils (144)
+## Référence des outils (145)
 
 Générée depuis les schémas des outils (`src/main/mcp/*Tools.ts`).
 
-### En lecture (53)
+### En lecture (54)
 
 ### `list_competitions` — Lister les épreuves
 
@@ -626,6 +626,15 @@ Aucun argument.
 | Argument | Type | Requis | Description |
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+
+### `get_artistic_report` — Rapport artistique
+
+*lecture.* Rapport artistique typé pour les feuilles imprimées et PDF (ordre de passage, classement, note détaillée par juge, décisions de cartons) : lignes classées de la portée « validated » (défaut) ou « published », participants nommés, incidents tranchés seulement. Calcul du domaine, jamais de l’écran.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `scope` | `validated`, `published` |  |  |
 
 ### `get_artistic_results_file` — Fichier de résultats artistiques
 

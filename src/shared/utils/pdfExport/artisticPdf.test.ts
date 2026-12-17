@@ -1,0 +1,105 @@
+/**
+ * Feuilles artistiques (docs/adr/0092) : contenu, échappement, portée, incidents tranchés.
+ */
+import { describe, expect, it } from 'vitest';
+import { generateArtisticHTML, artisticFileName, type ArtisticReportData } from './artisticPdf';
+
+const row = (over: Partial<ArtisticReportData['rows'][number]> = {}) => ({
+  rank: 1,
+  performanceId: 'a',
+  order: 2,
+  title: '<script>alert(1)</script>',
+  fencerIds: ['f1'],
+  participants: ['Léa Dupont'],
+  status: 'published',
+  scoreStatus: 'complete' as const,
+  provisional: false,
+  meanN1: 7.5,
+  meanN2: 8,
+  meanTotal: 15.5,
+  penalties: [],
+  penaltyTotal: 1,
+  final: 14.5,
+  tieReason: null,
+  juryRequired: false,
+  programs: [
+    {
+      program: 'single' as const,
+      score: 15.5,
+      dropped: ['j3'],
+      judges: [
+        { judgeId: 'j1', status: 'complete' as const, n1: 7, n2: 8, total: 15 },
+        { judgeId: 'j3', status: 'incomplete' as const, n1: null, n2: null, total: null },
+      ],
+    },
+  ],
+  incidents: [
+    {
+      incidentId: 'inc:single:p1:out_of_bounds',
+      program: 'single' as const,
+      phraseId: 'p1',
+      reason: 'out_of_bounds',
+      color: 'yellow',
+      elapsedMs: 65000,
+      reporters: 2,
+      outcome: 'accepted' as const,
+      points: 1,
+      eliminated: false,
+    },
+  ],
+  ...over,
+});
+const report = (over: Partial<ArtisticReportData> = {}): ArtisticReportData => ({
+  competitionTitle: 'Épreuve & co',
+  scope: 'published',
+  provisional: false,
+  rows: [row()],
+  ...over,
+});
+const now = new Date('2026-01-02T10:00:00Z');
+
+describe('feuilles artistiques', () => {
+  it('échappe titres et épreuve, jamais de balise injectée', () => {
+    for (const k of ['order', 'ranking', 'detail', 'deliberation'] as const) {
+      const html = generateArtisticHTML(k, report(), { now });
+      expect(html).not.toContain('<script>alert');
+      expect(html).toContain('Épreuve &amp; co');
+    }
+  });
+  it('classement : rang, note finale, mention provisoire', () => {
+    const html = generateArtisticHTML('ranking', report({ provisional: true }), { now });
+    expect(html).toContain('<b>14.5</b>');
+    expect(html).toContain('Résultat provisoire');
+  });
+  it('ordre de passage : trié par passage, sans note', () => {
+    const html = generateArtisticHTML(
+      'order',
+      report({ rows: [row({ order: 3, title: 'C' }), row({ order: 1, title: 'A' })] }),
+      { now }
+    );
+    expect(html.indexOf('>A<')).toBeLessThan(html.indexOf('>C<'));
+    expect(html).not.toContain('14.5');
+  });
+  it('détail : note écartée et incomplète signalées, absent = tiret', () => {
+    const html = generateArtisticHTML('detail', report(), { now });
+    expect(html).toContain('Note écartée');
+    expect(html).toContain('<td>—</td>');
+  });
+  it('PV : incident tranché avec libellé du motif, temps m:ss', () => {
+    const html = generateArtisticHTML('deliberation', report(), {
+      now,
+      reasonLabel: c => `Motif ${c}`,
+    });
+    expect(html).toContain('Motif out_of_bounds');
+    expect(html).toContain('1:05');
+    expect(html).toContain('Retenu');
+  });
+  it('PV vide : message', () => {
+    expect(
+      generateArtisticHTML('deliberation', report({ rows: [row({ incidents: [] })] }), { now })
+    ).toContain('Aucun incident tranché');
+  });
+  it('nom de fichier assaini', () => {
+    expect(artisticFileName('ranking', report())).toMatch(/^Classement-artistique_.*\.pdf$/);
+  });
+});

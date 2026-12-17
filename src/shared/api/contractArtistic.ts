@@ -150,9 +150,76 @@ const PerformanceStateSchema = z.object({
   free: ProgramScoreSchema.optional(),
 });
 
+const ReportRowSchema = z.object({
+  rank: z.number().nullable(),
+  performanceId: z.string(),
+  order: z.number(),
+  title: z.string(),
+  fencerIds: z.array(z.string()),
+  participants: z.array(z.string()),
+  status: z.string(),
+  scoreStatus: z.enum(['complete', 'incomplete', 'eliminated', 'none']),
+  provisional: z.boolean(),
+  meanN1: z.number().nullable(),
+  meanN2: z.number().nullable(),
+  meanTotal: z.number().nullable(),
+  penalties: z.array(z.object({ id: z.string(), points: z.number(), eliminated: z.boolean() })),
+  penaltyTotal: z.number(),
+  final: z.number().nullable(),
+  tieReason: z.string().nullable(),
+  juryRequired: z.boolean(),
+  programs: z.array(
+    z.object({
+      program: z.enum(['single', 'technique', 'free']),
+      score: z.number().nullable(),
+      dropped: z.array(z.string()),
+      judges: z.array(
+        z.object({
+          judgeId: z.string(),
+          status: z.enum(['complete', 'incomplete']),
+          n1: z.number().nullable(),
+          n2: z.number().nullable(),
+          total: z.number().nullable(),
+        })
+      ),
+    })
+  ),
+  incidents: z.array(
+    z.object({
+      incidentId: z.string(),
+      program: z.enum(['single', 'technique', 'free']),
+      phraseId: z.string().nullable(),
+      reason: z.string(),
+      color: z.string(),
+      elapsedMs: z.number().nullable(),
+      reporters: z.number(),
+      outcome: z.enum(['accepted', 'rejected']),
+      points: z.number(),
+      eliminated: z.boolean(),
+    })
+  ),
+});
+
 export const ARTISTIC_RESULTS_FORMATS = ['csv', 'csv_detail', 'json'] as const;
 
 export const artisticOperations = {
+  getArtisticReport: query({
+    description:
+      'Rapport artistique typé pour les feuilles imprimées et PDF (ordre de passage, classement, note détaillée par juge, décisions de cartons) : lignes classées de la portée « validated » (défaut) ou « published », participants nommés, incidents tranchés seulement. Calcul du domaine, jamais de l’écran.',
+    input: z.strictObject({
+      competitionId: CompetitionId,
+      scope: z.enum(['validated', 'published']).optional(),
+    }),
+    output: z.object({
+      competitionTitle: z.string(),
+      profileId: z.string().nullable(),
+      scope: z.enum(['validated', 'published']),
+      provisional: z.boolean(),
+      rows: z.array(ReportRowSchema),
+    }),
+    permissions: ['competition:read'],
+    mcp: { name: 'get_artistic_report', title: 'Rapport artistique' },
+  }),
   getArtisticResultsFile: query({
     description:
       'Fichier de résultats artistiques (CSV du classement, CSV du détail par juge, JSON) : nom proposé et contenu base64. Portée « validated » (validées et publiées, défaut) ou « published » (publiées seulement, reclassées entre elles). Pénalités = décisions appliquées ; classement distinct par épreuve ; aucun XML sportif.',
