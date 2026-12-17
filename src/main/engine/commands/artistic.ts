@@ -16,7 +16,7 @@ import {
   canMark,
   divergenceOf,
   sheetOf,
-  TIMING_UNCONFIRMED,
+  hasUnconfirmedTiming,
   nextStatusOf,
   nextOrderOf,
   getArtisticProfile,
@@ -362,7 +362,7 @@ export function getArtisticTiming(
       proposals: s.proposals.map(p => ({ ...p })),
     })),
     divergence: divergenceOf(sheets),
-    provisional: profile.unconfirmed.some(u => TIMING_UNCONFIRMED.includes(u)),
+    provisional: hasUnconfirmedTiming(profile),
   };
 }
 

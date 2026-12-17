@@ -221,3 +221,8 @@ export const TIMING_UNCONFIRMED: readonly UnconfirmedRule[] = [
   'duration_penalty_rounding',
   'opposition_penalty_rounding',
 ];
+
+/** Le profil dépend d'une règle de chronométrage non confirmée (arrondi des pénalités) */
+export const hasUnconfirmedTiming = (profile: {
+  unconfirmed: readonly UnconfirmedRule[];
+}): boolean => profile.unconfirmed.some(u => TIMING_UNCONFIRMED.includes(u));
