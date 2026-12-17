@@ -3758,6 +3758,8 @@
     "col_sessions": "Séances",
     "col_salves": "Salves",
     "salves_per_bout": "{{n}} par combat compté",
+    "col_cards": "Cartons",
+    "cards_detail": "{{white}} blanc · {{yellow}} jaune · {{red}} rouge · {{black}} noir · {{p}} passivité",
     "col_period": "Période",
     "leaderboard": "Classement du club",
     "timeline_title": "Frise",

@@ -3758,6 +3758,8 @@
     "col_sessions": "Sessions",
     "col_salves": "Salvos",
     "salves_per_bout": "{{n}} per counted bout",
+    "col_cards": "Cards",
+    "cards_detail": "{{white}} white · {{yellow}} yellow · {{red}} red · {{black}} black · {{p}} passivity",
     "col_period": "Period",
     "leaderboard": "Club ranking",
     "timeline_title": "Timeline",

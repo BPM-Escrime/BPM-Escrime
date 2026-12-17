@@ -4,7 +4,7 @@
  * Licensed under GPL-3.0
  */
 import { describe, expect, it } from 'vitest';
-import { trainingZones } from './matchFinish';
+import { trainingCards, trainingZones } from './matchFinish';
 
 describe('trainingZones', () => {
   it('range les zones du corps sous touches', () => {
@@ -22,5 +22,16 @@ describe('trainingZones', () => {
   it('rien sans zones', () => {
     expect(trainingZones({ touchesA: [], touchesB: [] })).toEqual({});
     expect(trainingZones(undefined)).toEqual({});
+  });
+});
+
+describe('trainingCards (docs/adr/0094)', () => {
+  it('absents sans carton, copiés sinon', () => {
+    expect(trainingCards(undefined)).toEqual({});
+    expect(trainingCards({ cardsA: [], cardsB: [] })).toEqual({});
+    const held = { cardsA: ['yellow'], cardsB: ['red', 'p-black'] };
+    const out = trainingCards(held);
+    expect(out).toEqual({ cards: { cardsA: ['yellow'], cardsB: ['red', 'p-black'] } });
+    expect(out.cards!.cardsA).not.toBe(held.cardsA);
   });
 });

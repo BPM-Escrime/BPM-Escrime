@@ -3758,6 +3758,8 @@
     "col_sessions": "Abadennoù",
     "col_salves": "Salvoù",
     "salves_per_bout": "{{n}} dre emgann kontet",
+    "col_cards": "Kartoù",
+    "cards_detail": "{{white}} gwenn · {{yellow}} melen · {{red}} ruz · {{black}} du · {{p}} P",
     "col_period": "Prantad",
     "leaderboard": "Renkadur ar c'hlub",
     "timeline_title": "Linenn",

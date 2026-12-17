@@ -160,4 +160,29 @@ describe('ClubStatsPanel', () => {
     await screen.findByText('Séances');
     expect(screen.queryByText('Salves')).not.toBeInTheDocument();
   });
+
+  it('fiche membre : cartons par couleur, absents sans combat relevé (docs/adr/0094)', async () => {
+    api.getMemberReport.mockResolvedValue({
+      stats: { ...stats('a', 3, 1), cards: { B: 1, J: 2, R: 0, N: 0, P: 1 }, cardBouts: 2 },
+      headToHead: [],
+      progression: [],
+    });
+    const { unmount } = render(<ClubStatsPanel clubId="c1" />);
+    fireEvent.click(await screen.findByText('ALPHA'));
+    expect(await screen.findByText('Cartons')).toBeInTheDocument();
+    expect(
+      screen.getByText(/1 blanc · 2 jaune · 0 rouge · 0 noir · 1 passivité/)
+    ).toBeInTheDocument();
+    unmount();
+
+    api.getMemberReport.mockResolvedValue({
+      stats: { ...stats('a', 3, 1), cards: { B: 0, J: 0, R: 0, N: 0, P: 0 }, cardBouts: 0 },
+      headToHead: [],
+      progression: [],
+    });
+    render(<ClubStatsPanel clubId="c1" />);
+    fireEvent.click(await screen.findByText('ALPHA'));
+    await screen.findByText('Séances');
+    expect(screen.queryByText('Cartons')).not.toBeInTheDocument();
+  });
 });

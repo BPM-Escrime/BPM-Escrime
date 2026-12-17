@@ -3758,6 +3758,8 @@
     "col_sessions": "Sessions",
     "col_salves": "Salves",
     "salves_per_bout": "{{n}} per combat comptat",
+    "col_cards": "Targetes",
+    "cards_detail": "{{white}} blanca · {{yellow}} groga · {{red}} vermella · {{black}} negra · {{p}} passivitat",
     "col_period": "Període",
     "leaderboard": "Classificació del club",
     "timeline_title": "Cronologia",

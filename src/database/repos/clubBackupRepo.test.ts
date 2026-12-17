@@ -120,6 +120,15 @@ describe.skipIf(!DatabaseSync)('ClubBackupRepo (sauvegarde / chargement d’un c
     expect(copy).toMatchObject({ id: bout.id, scoreA: 5, salvesA: 3, salvesB: 1 });
   });
 
+  it('cartons des combats gardés au rechargement (docs/adr/0094)', async () => {
+    const [bout] = a.club.listBouts({ clubId: cid, includeUnfinished: true });
+    a.club.finishBout(bout.id, { scoreA: 5, scoreB: 2, cardsA: ['yellow', 'p-red'], cardsB: [] });
+    const file = await encodeClubBackup(a.backup.exportClub(cid));
+    b.backup.importClub(await decodeClubBackup(file));
+    const [copy] = b.club.listBouts({ clubId: cid, includeUnfinished: true });
+    expect(copy).toMatchObject({ id: bout.id, cardsA: 'JP', cardsB: '' });
+  });
+
   it('séance multi-armes : aller-retour .bpclub sans perte (docs/adr/0086)', async () => {
     const m = a.club.listMembers(cid, true);
     const multi = a.club.createSession(cid, {

@@ -316,6 +316,9 @@ export interface ClubBout {
   /** Salves de A / B comptées par la tablette (Sabre Laser, docs/adr/0056) ; absent : non comptées */
   salvesA?: number;
   salvesB?: number;
+  /** Cartons reçus par A / B, une lettre chacun (docs/adr/0094) ; absent : inconnus, '' : aucun */
+  cardsA?: string;
+  cardsB?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -347,6 +350,9 @@ export interface ClubBoutResult {
   /** Salves de A / B (tablette, docs/adr/0056) ; absent : inchangées */
   salvesA?: number;
   salvesB?: number;
+  /** Cartons reçus par A / B (tablette, docs/adr/0094) ; absent : inchangés */
+  cardsA?: readonly string[];
+  cardsB?: readonly string[];
 }
 
 /** Filtre des combats (bornes incluses, dates AAAA-MM-JJ) */
@@ -398,7 +404,14 @@ export interface ClubMemberStats {
   /** Durée moyenne d'un combat en secondes (0 : aucune durée connue) et nombre de combats chronométrés */
   avgDurationSeconds?: number;
   durationBouts?: number;
+  /** Cartons reçus par le membre (docs/adr/0094) et nombre de combats où ils sont connus */
+  cards: ClubCardCounts;
+  cardBouts: number;
 }
+
+/** Cartons : B blanc, J jaune, R rouge, N noir, P passivité (docs/adr/0094) */
+export type ClubCardCode = 'B' | 'J' | 'R' | 'N' | 'P';
+export type ClubCardCounts = Record<ClubCardCode, number>;
 
 /** Nombre de touches par zone (A = 1 pt, B = 3 pts, C = 5 pts) */
 /** Zones du corps (docs/adr/0055) : B bras, A avant-bras, M main, J jambe, C cuisse, P pied, T tête, R tronc */

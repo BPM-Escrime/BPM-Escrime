@@ -3758,6 +3758,8 @@
     "col_sessions": "Trainings",
     "col_salves": "Salven",
     "salves_per_bout": "{{n}} pro gezähltem Gefecht",
+    "col_cards": "Karten",
+    "cards_detail": "{{white}} weiß · {{yellow}} gelb · {{red}} rot · {{black}} schwarz · {{p}} Passivität",
     "col_period": "Zeitraum",
     "leaderboard": "Vereinsrangliste",
     "timeline_title": "Verlauf",

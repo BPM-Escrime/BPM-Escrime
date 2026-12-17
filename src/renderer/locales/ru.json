@@ -3758,6 +3758,8 @@
     "col_sessions": "Тренировки",
     "col_salves": "Залпы",
     "salves_per_bout": "{{n}} за учтённый бой",
+    "col_cards": "Карточки",
+    "cards_detail": "{{white}} белая · {{yellow}} жёлтая · {{red}} красная · {{black}} чёрная · {{p}} пассивность",
     "col_period": "Период",
     "leaderboard": "Рейтинг клуба",
     "timeline_title": "Лента",

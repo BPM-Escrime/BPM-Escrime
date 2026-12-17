@@ -28,6 +28,7 @@ import type {
 import { normalizeCardCode } from '../../shared/utils/clubQr';
 import { bodyZonesString } from '../../shared/domain/club/bodyZones';
 import { salveCount } from '../../shared/domain/arena/salves';
+import { boutCardsString, normalizeCards } from '../../shared/domain/club/boutCards';
 
 /** Zones du corps (docs/adr/0055) et salves (docs/adr/0056) : re-export pour les autres dépôts du club */
 export { bodyZonesString, salveCount };
@@ -152,6 +153,8 @@ interface BoutRow {
   corps_b?: string | null;
   salves_a?: number | null;
   salves_b?: number | null;
+  cards_a?: string | null;
+  cards_b?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -271,6 +274,8 @@ function rowToBout(r: BoutRow): ClubBout {
     corpsB: opt(r.corps_b),
     salvesA: salveCount(r.salves_a ?? undefined),
     salvesB: salveCount(r.salves_b ?? undefined),
+    cardsA: normalizeCards(r.cards_a),
+    cardsB: normalizeCards(r.cards_b),
     createdAt: r.created_at,
     updatedAt: r.updated_at,
   };
@@ -1363,10 +1368,13 @@ export class ClubRepo {
     // Salves de la tablette (docs/adr/0056) : compte normalisé ; saisie sans salves : celles déjà enregistrées
     const salves = (n: number | undefined, old: number | undefined) =>
       n === undefined ? (old ?? null) : (salveCount(n) ?? old ?? null);
+    // Cartons de la tablette (docs/adr/0094) : même règle, saisie sans cartons : ceux déjà enregistrés
+    const cards = (list: readonly string[] | undefined, old: string | undefined) =>
+      list ? boutCardsString(list) : (old ?? null);
     this.sql.run(
       `UPDATE club_bouts SET score_a = ?, score_b = ?, winner_id = ?, status = 'finished',
          entry_mode = ?, duration = ?, zones_a = ?, zones_b = ?, corps_a = ?, corps_b = ?,
-         salves_a = ?, salves_b = ?, started_at = COALESCE(started_at, ?),
+         salves_a = ?, salves_b = ?, cards_a = ?, cards_b = ?, started_at = COALESCE(started_at, ?),
          finished_at = COALESCE(finished_at, ?), updated_at = ? WHERE id = ?`,
       [
         scoreA,
@@ -1380,6 +1388,8 @@ export class ClubRepo {
         corps(result.corpsB, b.corpsB),
         salves(result.salvesA, b.salvesA),
         salves(result.salvesB, b.salvesB),
+        cards(result.cardsA, b.cardsA),
+        cards(result.cardsB, b.cardsB),
         now,
         now,
         now,
