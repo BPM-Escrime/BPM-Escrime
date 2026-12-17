@@ -376,4 +376,25 @@ describe('port d’affichage : mêmes données que la saisie (#2846, ADR-0065)',
     );
     expect(shown).not.toHaveProperty('password');
   });
+
+  it('obs-json du port d’affichage : vue réduite, sans arbitre ; arène inconnue : null', () => {
+    const arena = arenaFixtureWithReferee;
+    const deps = publicDisplayDeps({
+      arenaCards: new Map(),
+      arenaSuddenDeath: new Map(),
+      arenaTouches: new Map([['arena1', { touchesA: ['A'], touchesB: [] }]]),
+      arenaWaitingOvertime: new Map(),
+      sessionWeapon: 'E',
+      arenaEventBuffer: new Map(),
+      assets: new Map(),
+      staticFiles: new Map(),
+      sessionMatches: [],
+      getArena: id => (id === 'arena1' ? arena : null),
+      sendHtmlFromMemory: () => undefined,
+    });
+    const view = deps.getObsJson('arena1')!;
+    expect(view).toMatchObject({ arenaId: 'arena1', weapon: 'E' });
+    expect(JSON.stringify(view)).not.toMatch(/Arbitre Secret|L-123|mdp-arbitre/);
+    expect(deps.getObsJson('arena9')).toBeNull();
+  });
 });
