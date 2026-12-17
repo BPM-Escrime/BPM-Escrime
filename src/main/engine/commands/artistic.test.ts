@@ -1070,7 +1070,7 @@ d('délibération et cartons (docs/adr/0090)', () => {
         points: 1,
         decisionId: r.incidentId,
       })
-    ).rejects.toBeTruthy();
+    ).rejects.toMatchObject({ code: 'artistic_config_refused' });
     expect(projectCompetition(db.eventLog.getSince(id) as never).rounds).toHaveLength(0);
   });
 
@@ -1152,6 +1152,40 @@ d('délibération et cartons (docs/adr/0090)', () => {
           })
         ).rejects.toMatchObject({ code: 'artistic_reopen_refused' });
       }
+    }
+  });
+
+  it('réouverture : seuls les 4 motifs fermés sont admis ; canReopen suit l’état', async () => {
+    const { id, perf } = await setup(['j1']);
+    expect((await delib(id, perf)).canReopen).toBe(false);
+    for (const status of ['called', 'ready', 'running', 'finished', 'deliberating', 'validated']) {
+      await call('changeArtisticPerformanceStatus', {
+        competitionId: id,
+        performanceId: perf,
+        status,
+      });
+    }
+    expect((await delib(id, perf)).canReopen).toBe(true);
+    await expect(
+      call('reopenArtisticPerformance', {
+        competitionId: id,
+        performanceId: perf,
+        reasonCode: 'libre',
+        authorityId: 'dt',
+      })
+    ).rejects.toMatchObject({ code: 'invalid_input' });
+    for (const reasonCode of ['judge_error', 'entry_error', 'protest', 'other']) {
+      await call('reopenArtisticPerformance', {
+        competitionId: id,
+        performanceId: perf,
+        reasonCode,
+        authorityId: 'dt',
+      });
+      await call('changeArtisticPerformanceStatus', {
+        competitionId: id,
+        performanceId: perf,
+        status: 'validated',
+      });
     }
   });
 });

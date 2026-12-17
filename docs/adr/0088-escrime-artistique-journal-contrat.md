@@ -76,13 +76,7 @@ finished → deliberating → validated → published` _(Amendé le 2026-12-17 :
 - **Transport** : opérations d'épreuve ordinaires ; Socket.IO refuse les commandes jusqu'à
   #1982 (ADR-0020). Pas de nouveau canal IPC.
 - **Hors lot** : sélection de la formule de déroulement (#2013, ADR-0036/0037), référence à une
-  révision de chorégraphie (ADR-0027), PDF, publication, signalements des assesseurs, transport vers
-  les tablettes (#1982). _(Amendé le 2026-12-17 : remplace « …, écrans, PDF, … » ; l'écran du poste,
-  la feuille de juge du poste, la clôture du bulletin par le juge, la vue du chronométreur, la
-  délibération, les cartons et la réouverture d'une prestation validée sont livrés, voir « Clôture »,
-  « Chronométrage » et ADR-0090 ; sont donc retirés de « hors lot » : « les écrans des tablettes (juges,
-  assesseurs, délibération) », « les vues assesseurs et délibération, la clôture du bulletin par le juge
-  et la réouverture motivée » et « la clôture de délibération et la réouverture motivée ».)_
+  révision de chorégraphie (ADR-0027), PDF, publication, signalements des assesseurs. _(Amendé le 2026-12-17 : remplace « …, écrans, PDF, … » ; amendé une seconde fois le 2026-12-17 : remplace « l'écran du poste est livré, les écrans des tablettes (juges, assesseurs, délibération) restent hors lot » par : l'écran du poste et la feuille de juge du poste sont livrés ; le transport vers les tablettes (#1982), les vues assesseurs et délibération, la clôture du bulletin par le juge et la réouverture motivée restent hors lot.)_ _(Amendé le 2026-12-17 : remplace « la clôture du bulletin par le juge et la réouverture motivée restent hors lot » par : la réouverture motivée d'une prestation validée et la clôture de délibération restent hors lot ; la clôture du bulletin par le juge est livrée, voir « Clôture ».)_ _(Amendé le 2026-12-17 : ajout : « transport vers les tablettes (#1982) » reste hors lot.)_ _(Amendé le 2026-12-17 : remplace « la réouverture motivée d'une prestation validée et la clôture de délibération restent hors lot » par : la délibération, les cartons et la réouverture d'une prestation validée sont livrés, voir ADR-0090 ; remplace « les vues assesseurs et délibération » par : la vue du chronométreur et la vue de délibération du poste sont livrées, voir « Chronométrage » et ADR-0090.)_
 
 ## Conséquences
 

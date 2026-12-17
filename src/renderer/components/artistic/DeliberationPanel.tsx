@@ -184,7 +184,7 @@ const DeliberationPanel: React.FC<{
                 </td>
                 <td>{t(`artistic.incident_${i.status}`)}</td>
                 <td>
-                  {open && i.status === 'proposed' && (
+                  {open && (
                     <>
                       {!i.proposed && (
                         <input
@@ -229,7 +229,7 @@ const DeliberationPanel: React.FC<{
         </table>
       )}
 
-      {d.status === 'validated' && (
+      {d.canReopen && (
         <>
           <select
             aria-label={t('artistic.reopen_reason')}

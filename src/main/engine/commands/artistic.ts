@@ -710,6 +710,7 @@ export function getArtisticDeliberation(
     threshold: thresholdOf(formula, jury.length),
     viewerRestricted: !viewerDone,
     open: !CLOSED.has(perf.status),
+    canReopen: perf.status === 'validated',
     reasons: reasons.map(r => ({ ...r })),
     judges: jury.map(judgeId => ({
       judgeId,

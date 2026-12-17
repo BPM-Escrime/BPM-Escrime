@@ -45,6 +45,7 @@ const base = (o: object = {}) => ({
   threshold: 2,
   viewerRestricted: false,
   open: true,
+  canReopen: false,
   reasons: [{ code: 'involuntary_contact', color: 'yellow', points: 0.5, eliminates: false }],
   judges: [
     { judgeId: 'j1', isPresident: true, ballots: [], scores: [] },
@@ -105,7 +106,7 @@ describe('DeliberationPanel', () => {
   });
 
   it('prestation validée : plus de saisie, réouverture proposée', () => {
-    delib = base({ status: 'validated', open: false, incidents: [] });
+    delib = base({ status: 'validated', open: false, canReopen: true, incidents: [] });
     setup();
     expect(screen.queryByRole('form')).toBeNull();
     fireEvent.change(screen.getByLabelText('artistic.reopen_reason'), {

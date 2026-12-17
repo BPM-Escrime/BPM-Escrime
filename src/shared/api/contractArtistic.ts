@@ -477,6 +477,7 @@ export const artisticOperations = {
       threshold: z.number().int(),
       viewerRestricted: z.boolean(),
       open: z.boolean(),
+      canReopen: z.boolean(),
       reasons: z.array(
         z.object({
           code: z.string(),
