@@ -2554,22 +2554,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#référence-des-outils-144" class="md-nav__link">
+  <a href="#référence-des-outils-145" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Référence des outils (144)
+        Référence des outils (145)
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Référence des outils (144)">
+    <nav class="md-nav" aria-label="Référence des outils (145)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#en-lecture-53" class="md-nav__link">
+  <a href="#en-lecture-54" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        En lecture (53)
+        En lecture (54)
       </span>
     </span>
   </a>
@@ -3087,6 +3087,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code>list_prints</code> — Impressions de l’épreuve
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get_artistic_report--rapport-artistique" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>get_artistic_report</code> — Rapport artistique
       </span>
     </span>
   </a>
@@ -4942,22 +4953,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#référence-des-outils-144" class="md-nav__link">
+  <a href="#référence-des-outils-145" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Référence des outils (144)
+        Référence des outils (145)
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Référence des outils (144)">
+    <nav class="md-nav" aria-label="Référence des outils (145)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#en-lecture-53" class="md-nav__link">
+  <a href="#en-lecture-54" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        En lecture (53)
+        En lecture (54)
       </span>
     </span>
   </a>
@@ -5475,6 +5486,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code>list_prints</code> — Impressions de l’épreuve
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get_artistic_report--rapport-artistique" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>get_artistic_report</code> — Rapport artistique
       </span>
     </span>
   </a>
@@ -7034,9 +7056,9 @@ compris) reste à faire, de même que le calcul du tableau déplacé de <code>sr
 <code>src/shared</code>, les cartons dans <code>record_score</code> et l'affectation des arbitres par <code>refereeManager</code>.</p>
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-<h2 id="référence-des-outils-144">Référence des outils (144)<a class="headerlink" href="#référence-des-outils-144" title="Permanent link">&para;</a></h2>
+<h2 id="référence-des-outils-145">Référence des outils (145)<a class="headerlink" href="#référence-des-outils-145" title="Permanent link">&para;</a></h2>
 <p>Générée depuis les schémas des outils (<code>src/main/mcp/*Tools.ts</code>).</p>
-<h3 id="en-lecture-53">En lecture (53)<a class="headerlink" href="#en-lecture-53" title="Permanent link">&para;</a></h3>
+<h3 id="en-lecture-54">En lecture (54)<a class="headerlink" href="#en-lecture-54" title="Permanent link">&para;</a></h3>
 <h3 id="list_competitions--lister-les-épreuves"><code>list_competitions</code> — Lister les épreuves<a class="headerlink" href="#list_competitions--lister-les-épreuves" title="Permanent link">&para;</a></h3>
 <p><em>lecture.</em> Épreuves enregistrées : titre, date, arme, sexe, catégorie, journée, phase en cours.</p>
 <p>Aucun argument.</p>
@@ -7935,6 +7957,32 @@ compris) reste à faire, de même que le calcul du tableau déplacé de <code>sr
 <td>string</td>
 <td>oui</td>
 <td>Identifiant de la compétition (list_competitions)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="get_artistic_report--rapport-artistique"><code>get_artistic_report</code> — Rapport artistique<a class="headerlink" href="#get_artistic_report--rapport-artistique" title="Permanent link">&para;</a></h3>
+<p><em>lecture.</em> Rapport artistique typé pour les feuilles imprimées et PDF (ordre de passage, classement, note détaillée par juge, décisions de cartons) : lignes classées de la portée « validated » (défaut) ou « published », participants nommés, incidents tranchés seulement. Calcul du domaine, jamais de l’écran.</p>
+<table>
+<thead>
+<tr>
+<th>Argument</th>
+<th>Type</th>
+<th>Requis</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>competitionId</code></td>
+<td>string</td>
+<td>oui</td>
+<td>Identifiant de la compétition (list_competitions)</td>
+</tr>
+<tr>
+<td><code>scope</code></td>
+<td><code>validated</code>, <code>published</code></td>
+<td></td>
+<td></td>
 </tr>
 </tbody>
 </table>
