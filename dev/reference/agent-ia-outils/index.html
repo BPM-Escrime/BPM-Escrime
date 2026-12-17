@@ -2554,22 +2554,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#référence-des-outils-143" class="md-nav__link">
+  <a href="#référence-des-outils-144" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Référence des outils (143)
+        Référence des outils (144)
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Référence des outils (143)">
+    <nav class="md-nav" aria-label="Référence des outils (144)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#en-lecture-52" class="md-nav__link">
+  <a href="#en-lecture-53" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        En lecture (52)
+        En lecture (53)
       </span>
     </span>
   </a>
@@ -3087,6 +3087,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code>list_prints</code> — Impressions de l’épreuve
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get_artistic_results_file--fichier-de-résultats-artistiques" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>get_artistic_results_file</code> — Fichier de résultats artistiques
       </span>
     </span>
   </a>
@@ -4931,22 +4942,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#référence-des-outils-143" class="md-nav__link">
+  <a href="#référence-des-outils-144" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Référence des outils (143)
+        Référence des outils (144)
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Référence des outils (143)">
+    <nav class="md-nav" aria-label="Référence des outils (144)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#en-lecture-52" class="md-nav__link">
+  <a href="#en-lecture-53" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        En lecture (52)
+        En lecture (53)
       </span>
     </span>
   </a>
@@ -5464,6 +5475,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code>list_prints</code> — Impressions de l’épreuve
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get_artistic_results_file--fichier-de-résultats-artistiques" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>get_artistic_results_file</code> — Fichier de résultats artistiques
       </span>
     </span>
   </a>
@@ -7012,9 +7034,9 @@ compris) reste à faire, de même que le calcul du tableau déplacé de <code>sr
 <code>src/shared</code>, les cartons dans <code>record_score</code> et l'affectation des arbitres par <code>refereeManager</code>.</p>
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-<h2 id="référence-des-outils-143">Référence des outils (143)<a class="headerlink" href="#référence-des-outils-143" title="Permanent link">&para;</a></h2>
+<h2 id="référence-des-outils-144">Référence des outils (144)<a class="headerlink" href="#référence-des-outils-144" title="Permanent link">&para;</a></h2>
 <p>Générée depuis les schémas des outils (<code>src/main/mcp/*Tools.ts</code>).</p>
-<h3 id="en-lecture-52">En lecture (52)<a class="headerlink" href="#en-lecture-52" title="Permanent link">&para;</a></h3>
+<h3 id="en-lecture-53">En lecture (53)<a class="headerlink" href="#en-lecture-53" title="Permanent link">&para;</a></h3>
 <h3 id="list_competitions--lister-les-épreuves"><code>list_competitions</code> — Lister les épreuves<a class="headerlink" href="#list_competitions--lister-les-épreuves" title="Permanent link">&para;</a></h3>
 <p><em>lecture.</em> Épreuves enregistrées : titre, date, arme, sexe, catégorie, journée, phase en cours.</p>
 <p>Aucun argument.</p>
@@ -7913,6 +7935,38 @@ compris) reste à faire, de même que le calcul du tableau déplacé de <code>sr
 <td>string</td>
 <td>oui</td>
 <td>Identifiant de la compétition (list_competitions)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="get_artistic_results_file--fichier-de-résultats-artistiques"><code>get_artistic_results_file</code> — Fichier de résultats artistiques<a class="headerlink" href="#get_artistic_results_file--fichier-de-résultats-artistiques" title="Permanent link">&para;</a></h3>
+<p><em>lecture.</em> Fichier de résultats artistiques (CSV du classement, CSV du détail par juge, JSON) : nom proposé et contenu base64. Portée « validated » (validées et publiées, défaut) ou « published » (publiées seulement, reclassées entre elles). Pénalités = décisions appliquées ; classement distinct par épreuve ; aucun XML sportif.</p>
+<table>
+<thead>
+<tr>
+<th>Argument</th>
+<th>Type</th>
+<th>Requis</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>competitionId</code></td>
+<td>string</td>
+<td>oui</td>
+<td>Identifiant de la compétition (list_competitions)</td>
+</tr>
+<tr>
+<td><code>format</code></td>
+<td><code>csv</code>, <code>csv_detail</code>, <code>json</code></td>
+<td>oui</td>
+<td></td>
+</tr>
+<tr>
+<td><code>scope</code></td>
+<td><code>validated</code>, <code>published</code></td>
+<td></td>
+<td></td>
 </tr>
 </tbody>
 </table>
