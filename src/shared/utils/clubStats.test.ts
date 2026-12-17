@@ -106,6 +106,25 @@ describe('Mode Club : statistiques (#1872)', () => {
       salveBouts: 0,
       cards: { B: 0, J: 0, R: 0, N: 0, P: 0 },
       cardBouts: 0,
+      avgDurationSeconds: 0,
+      durationBouts: 0,
+    });
+  });
+
+  it('durée moyenne : combats terminés chronométrés seulement', () => {
+    const timed = [
+      bout('alice', 'bob', 5, 3, '2026-11-16', { duration: 90 }),
+      bout('bob', 'alice', 5, 2, '2026-11-16', { duration: 151 }),
+      bout('alice', 'carl', 5, 1, '2026-11-16'),
+      bout('alice', 'bob', 5, 0, '2026-11-16', { status: 'cancelled', duration: 999 }),
+    ];
+    expect(computeMemberStats('alice', timed)).toMatchObject({
+      avgDurationSeconds: 121,
+      durationBouts: 2,
+    });
+    expect(computeMemberStats('carl', timed)).toMatchObject({
+      avgDurationSeconds: 0,
+      durationBouts: 0,
     });
   });
 

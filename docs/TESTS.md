@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 103 | 1081 |
+| `src/shared/utils/` | 103 | 1082 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 22 |
@@ -141,9 +141,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1020** | **8956** |
+| **Total** | **1020** | **8957** |
 
-Unitaires : 991 fichiers, 8886 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 991 fichiers, 8887 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -398,7 +398,7 @@ Unitaires : 991 fichiers, 8886 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/clubStats.test.ts</code> — 17 tests</summary>
+<summary><code>src/shared/utils/clubStats.test.ts</code> — 18 tests</summary>
 
 - **Mode Club : périodes (#1872)**
   - valide les dates ISO
@@ -407,6 +407,7 @@ Unitaires : 991 fichiers, 8886 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - rejette une date invalide
 - **Mode Club : statistiques (#1872)**
   - V/D/nul, touches, indice, séances
+  - durée moyenne : combats terminés chronométrés seulement
   - membre sans combat : zéros
   - vainqueur explicite prime sur le score
   - classement : % victoires puis indice

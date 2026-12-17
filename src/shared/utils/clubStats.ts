@@ -98,7 +98,10 @@ export function computeMemberStats(memberId: string, bouts: readonly ClubBout[])
     salveBouts: 0,
     cards: emptyCardCounts(),
     cardBouts: 0,
+    avgDurationSeconds: 0,
+    durationBouts: 0,
   };
+  let totalDuration = 0;
   const sessions = new Set<string>();
   for (const b of bouts) {
     if (!finished(b)) continue;
@@ -123,6 +126,10 @@ export function computeMemberStats(memberId: string, bouts: readonly ClubBout[])
       addCards(s.cards, cards);
       s.cardBouts++;
     }
+    if (b.duration !== undefined && b.duration > 0) {
+      totalDuration += b.duration;
+      s.durationBouts = (s.durationBouts ?? 0) + 1;
+    }
     if (b.winnerId === memberId) s.victories++;
     else if (b.winnerId) s.defeats++;
     else s.draws++;
@@ -131,6 +138,7 @@ export function computeMemberStats(memberId: string, bouts: readonly ClubBout[])
   s.indice = s.touchesScored - s.touchesReceived;
   s.winRate = s.bouts ? s.victories / s.bouts : 0;
   s.sessions = sessions.size;
+  s.avgDurationSeconds = s.durationBouts ? Math.round(totalDuration / s.durationBouts) : 0;
   return s;
 }
 

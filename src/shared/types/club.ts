@@ -401,6 +401,9 @@ export interface ClubMemberStats {
   /** Salves du membre (docs/adr/0056) et nombre de combats où elles sont comptées */
   salves: number;
   salveBouts: number;
+  /** Durée moyenne d'un combat en secondes (0 : aucune durée connue) et nombre de combats chronométrés */
+  avgDurationSeconds?: number;
+  durationBouts?: number;
   /** Cartons reçus par le membre (docs/adr/0094) et nombre de combats où ils sont connus */
   cards: ClubCardCounts;
   cardBouts: number;

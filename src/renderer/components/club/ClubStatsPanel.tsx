@@ -70,6 +70,10 @@ export function scopeFilter(scope: Scope, sessionId: string, date = today()): Cl
   return { from: p.from, to: p.to };
 }
 
+/** Durée m:ss ; « — » si inconnue */
+const fmtDuration = (seconds?: number): string =>
+  seconds ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` : '—';
+
 /** Colonnes statistiques communes (classement, progression) */
 const StatCells: React.FC<{ s: ClubMemberStats }> = ({ s }) => (
   <>
@@ -81,6 +85,7 @@ const StatCells: React.FC<{ s: ClubMemberStats }> = ({ s }) => (
     <td>{s.touchesScored}</td>
     <td>{s.touchesReceived}</td>
     <td>{signed(s.indice)}</td>
+    <td>{fmtDuration(s.avgDurationSeconds)}</td>
   </>
 );
 
@@ -96,6 +101,7 @@ const StatHeaders: React.FC = () => {
       <th scope="col">{t('pdf.col_td')}</th>
       <th scope="col">{t('pdf.col_tr')}</th>
       <th scope="col">{t('pdf.col_index')}</th>
+      <th scope="col">{t('clubStats.col_avg_duration')}</th>
     </>
   );
 };
@@ -292,6 +298,10 @@ export const ClubStatsPanel: React.FC<{ clubId: string; settings?: ClubSettings 
               <div>
                 <dt>{t('pdf.col_index')}</dt>
                 <dd>{signed(report.stats.indice)}</dd>
+              </div>
+              <div>
+                <dt>{t('clubStats.col_avg_duration')}</dt>
+                <dd>{fmtDuration(report.stats.avgDurationSeconds)}</dd>
               </div>
               <div>
                 <dt>{t('clubStats.col_sessions')}</dt>
