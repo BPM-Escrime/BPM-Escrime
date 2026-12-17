@@ -120,10 +120,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 37 | 351 |
-| `src/main/` | 250 | 2428 |
+| `src/main/` | 250 | 2431 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 68 | 368 |
-| `src/renderer/components/` | 219 | 1454 |
+| `src/renderer/components/` | 220 | 1466 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
 | `src/remote/` | 71 | 542 |
 | `src/renderer/api/` | 10 | 47 |
@@ -137,13 +137,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 8 | 44 |
-| `src/shared/domain/` | 147 | 2019 |
+| `src/shared/domain/` | 148 | 2027 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1001** | **8729** |
+| **Total** | **1003** | **8752** |
 
-Unitaires : 972 fichiers, 8659 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 974 fichiers, 8682 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3852,7 +3852,7 @@ Unitaires : 972 fichiers, 8659 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/artistic.test.ts</code> — 10 tests</summary>
+<summary><code>src/main/engine/commands/artistic.test.ts</code> — 13 tests</summary>
 
 - profils listés, N3 absent
 - refuse N3, profil inconnu et prestation sans profil
@@ -3864,6 +3864,9 @@ Unitaires : 972 fichiers, 8659 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - dryRun n’écrit rien ; le rejeu sportif ignore les événements artistiques
 - numéro de passage attribué à la suite, étape suivante donnée par le moteur
 - prestation interrompue : étape suivante = reprise
+- bulletin relu : version 0 vide, phrases et annotation « manquante » conservées
+- profils : barème de saisie exposé
+- annotation « manquante » : même note finale qu’un zéro simple
 
 </details>
 
@@ -9887,7 +9890,7 @@ Unitaires : 972 fichiers, 8659 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - **ArtisticView**
   - affiche profil, prestation, note et classement du moteur
   - avance l’état par la commande du contrat
-  - bulletin : note vide envoyée à null (jamais zéro), critères du profil
+  - feuille de juge : affichée une fois la prestation et le juge choisis, notes par clic
   - jury composé J1..Jn par la commande
 - **ArtisticView : pénalité**
   - décision envoyée par decideArtisticPenalty
@@ -9895,6 +9898,25 @@ Unitaires : 972 fichiers, 8659 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - lecture en cours : squelette ; sportive : écran sportif ; artistique : écran artistique
 - **traductions**
   - toutes les clés utilisées par l’écran existent en français
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/artistic/JudgeSheet.test.tsx</code> — 12 tests</summary>
+
+- **JudgeSheet**
+  - 20 phrases notées à la suite, sans saisir de numéro ; la suivante s’affiche seule
+  - difficulté choisie appliquée à la phrase notée
+  - modifier la phrase 3 après la 12 : phrases 4–12 intactes, retour à la 13
+  - changer la difficulté d’une phrase passée sans toucher à sa note
+  - zéro saisi ≠ phrase manquante ≠ pas encore noté
+  - phrase manquante : confirmation, zéro annoté, annulation sans envoi, retrait possible
+  - double clic : une seule commande, pas de phrase en double
+  - même feuille renvoyée : aucune commande
+  - refus du moteur : la feuille revient à l’état confirmé
+  - critères : vide = null, valeur envoyée à la sortie du champ, hors barème refusée
+  - autre note décimale dans le barème
+  - sous-total et complétude lus du moteur
 
 </details>
 
@@ -13664,7 +13686,7 @@ Unitaires : 972 fichiers, 8659 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/artistic/artistic.test.ts</code> — 19 tests</summary>
+<summary><code>src/shared/domain/artistic/artistic.test.ts</code> — 20 tests</summary>
 
 - **profils**
   - N3 absent des deux profils officiels, config N3 refusée
@@ -13691,6 +13713,7 @@ Unitaires : 972 fichiers, 8659 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - ordre par note finale, non classées exclues
   - égalité : sans pénalité, puis N1, puis N2, puis jury
   - classique : départage par la meilleure note technique
+  - phrase « manquante » : annotation ignorée du calcul, zéro compté au dénominateur
 
 </details>
 
@@ -13705,6 +13728,20 @@ Unitaires : 972 fichiers, 8659 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - rejeu identique et note : (2×10 + 8) − 1 = 27
   - journal vide : état vide, aucun classement
   - numéro de passage suivant : à la suite du plus grand
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/artistic/judgeSheet.test.ts</code> — 7 tests</summary>
+
+- **feuille de juge (#2312)**
+  - 20 phrases notées à la suite, sans numéro saisi
+  - modifier la phrase 3 après la 12 : retour à la 13, 4–12 inchangées
+  - la prochaine à noter est la première non notée, même au milieu
+  - zéro explicite ≠ non noté
+  - phrase manquante : zéro annoté, annulable, note ultérieure remplace l’annotation
+  - pas de trou dans la feuille ; la source n’est pas modifiée
+  - sameSheet : doublon détecté, critères vides = null
 
 </details>
 
