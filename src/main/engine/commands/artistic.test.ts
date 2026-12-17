@@ -666,6 +666,7 @@ d('escrime artistique (docs/adr/0088)', () => {
     const chore = (extra = '', title = 'Duel des ombres') =>
       Buffer.from(
         `<?xml version="1.0" encoding="utf-8"?><ProjetChoregraphique><Titre>${title}</Titre>` +
+          `<NomDuClub>CLUBSECRET</NomDuClub><Intrigue>INTRIGUESECRETE</Intrigue>` +
           `<Duree>03m:00s</Duree><DureeOposition>01m:50s</DureeOposition>` +
           `<ListeCombattants>${fighter(1, '123456')}${fighter(2, '999999')}</ListeCombattants>` +
           `<ChoregraphieSections><PhraseDArmes><Numero>1</Numero><ListeActions/></PhraseDArmes></ChoregraphieSections>` +
@@ -745,6 +746,8 @@ d('escrime artistique (docs/adr/0088)', () => {
       await call('importArtisticChoreography', { competitionId: id, content: chore() });
       const journal = JSON.stringify(db.eventLog.getSince(id));
       expect(journal).not.toContain('SECRET');
+      expect(journal).not.toContain('CLUBSECRET');
+      expect(journal).not.toContain('INTRIGUESECRETE');
       expect(journal).not.toContain('Prenom');
       expect(journal).not.toContain('999999');
     });
