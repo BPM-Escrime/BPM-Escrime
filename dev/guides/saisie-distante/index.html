@@ -1347,6 +1347,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="3. Pages disponibles">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#overlay-obs--vmix--paramètres-durl" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Overlay OBS / vMix : paramètres d'URL
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3342,6 +3359,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="3. Pages disponibles">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#overlay-obs--vmix--paramètres-durl" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Overlay OBS / vMix : paramètres d'URL
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3695,6 +3729,94 @@ certificat. L'accepter après avoir comparé l'empreinte (voir
 <p><img alt="Écran d'arène" src="../../assets/captures/29-ecran-arene.png" /></p>
 <p>Mode écran de salle : ajouter <code>?display=1</code> à l'adresse de <code>/kiosk</code>, <code>/arene{N}/public</code> ou
 <code>/arene{N}/overlay</code> masque menu, réglages et bascules (lecture seule).</p>
+<h3 id="overlay-obs--vmix--paramètres-durl">Overlay OBS / vMix : paramètres d'URL<a class="headerlink" href="#overlay-obs--vmix--paramètres-durl" title="Permanent link">&para;</a></h3>
+<p>Dans OBS : <strong>Sources → + → Navigateur</strong>, adresse <code>/arene{N}/overlay?…</code>. Largeur et hauteur de la source
+OBS = <code>w</code> et <code>h</code> de l'adresse. Le configurateur de la saisie distante (volet <strong>Overlay</strong>) et la page
+<code>/overlay-config</code> génèrent l'adresse ; en HTTPS, OBS refuse le certificat du poste : activer l'affichage
+public HTTP (port de saisie + 1000), l'adresse proposée devient alors celle de ce port (en clair, réservée à l'affichage).</p>
+<table>
+<thead>
+<tr>
+<th>Paramètre</th>
+<th>Effet</th>
+<th style="text-align: center;">Saisie distante</th>
+<th style="text-align: center;"><code>/overlay-config</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>w</code>, <code>h</code></td>
+<td>Dimensions du bandeau (px)</td>
+<td style="text-align: center;">oui</td>
+<td style="text-align: center;">oui</td>
+</tr>
+<tr>
+<td><code>theme</code></td>
+<td><code>transparent</code> (défaut), <code>dark</code>, <code>neon</code>, <code>light</code></td>
+<td style="text-align: center;">oui</td>
+<td style="text-align: center;">oui</td>
+</tr>
+<tr>
+<td><code>hide</code></td>
+<td><code>timer</code>, <code>cards</code>, <code>club</code>, <code>phase</code>, combinables (<code>hide=club,phase</code>)</td>
+<td style="text-align: center;">oui</td>
+<td style="text-align: center;">oui</td>
+</tr>
+<tr>
+<td><code>scores</code></td>
+<td><code>outer</code> (défaut) : scores côté extérieur, <code>[Score·Nom] \| [Nom·Score]</code> ; <code>inner</code> : côté centre, <code>[Nom·Score] \| [Score·Nom]</code></td>
+<td style="text-align: center;">oui</td>
+<td style="text-align: center;">oui</td>
+</tr>
+<tr>
+<td><code>swap=1</code></td>
+<td>Inverse gauche et droite (noms, scores, couleurs)</td>
+<td style="text-align: center;">oui</td>
+<td style="text-align: center;">oui</td>
+</tr>
+<tr>
+<td><code>logo</code></td>
+<td>URL http(s) d'un logo au-dessus du chrono. Son origine est ajoutée à <code>img-src</code> de cette page seule</td>
+<td style="text-align: center;">oui</td>
+<td style="text-align: center;">oui</td>
+</tr>
+<tr>
+<td><code>holdresult</code></td>
+<td>Secondes d'affichage du résultat avant le match suivant (défaut 5, <code>0</code> = aucun délai)</td>
+<td style="text-align: center;">oui</td>
+<td style="text-align: center;">oui</td>
+</tr>
+<tr>
+<td><code>scale</code></td>
+<td>Zoom de 0.5 à 3, mémorisé par le navigateur (<code>scale=1</code> pour l'annuler)</td>
+<td style="text-align: center;">non</td>
+<td style="text-align: center;">non</td>
+</tr>
+<tr>
+<td><code>arena=N</code></td>
+<td>Piste, prioritaire sur celle de l'adresse</td>
+<td style="text-align: center;">non</td>
+<td style="text-align: center;">non</td>
+</tr>
+<tr>
+<td><code>info</code></td>
+<td>Libellé sous le chrono : <code>phase</code> (défaut) affiche la phase du match (« Poule 3 », « Tableau de 32 », « Finale »…) et « Piste N » quand elle est inconnue ; <code>strip</code> : toujours « Piste N » ; <code>both</code> : « Piste 1 · Tableau de 32 »</td>
+<td style="text-align: center;">non</td>
+<td style="text-align: center;">non</td>
+</tr>
+<tr>
+<td><code>label</code></td>
+<td>Texte imposé sous le chrono (80 caractères), prioritaire sur <code>info</code></td>
+<td style="text-align: center;">non</td>
+<td style="text-align: center;">non</td>
+</tr>
+</tbody>
+</table>
+<p>Exemple : <code>/arene1/overlay?w=1920&amp;h=80&amp;hide=club,phase&amp;holdresult=10</code>.</p>
+<p><code>hide=phase</code> masque tout le libellé sous le chrono (phase et numéro de piste). Le serveur transmet la phase
+avec le match (<code>round</code> : taille du tour du tableau, 2 = finale, 3 = petite finale ; <code>poolNumber</code> : n° de poule), y compris sur le port d'affichage HTTP.</p>
+<p>Données brutes pour une intégration tierce : <code>GET /api/arenas/arena{N}/obs-json</code> (identifiant <code>arena{N}</code>, pas <code>arene{N}</code>),
+aussi servi sur le port d'affichage HTTP (sans arbitre, tireurs réduits aux champs d'affichage).</p>
 <h2 id="4-options-utiles-à-la-saisie-distante">4. Options utiles à la saisie distante<a class="headerlink" href="#4-options-utiles-à-la-saisie-distante" title="Permanent link">&para;</a></h2>
 <h3 id="propriétés-de-la-compétition">Propriétés de la compétition<a class="headerlink" href="#propriétés-de-la-compétition" title="Permanent link">&para;</a></h3>
 <p>Menu <strong>Actions</strong> de l'en-tête de la compétition, groupe <strong>Épreuve</strong> (<strong>Informations générales</strong>, <strong>Arbitrage</strong>) :</p>
