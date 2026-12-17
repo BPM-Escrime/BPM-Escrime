@@ -1455,6 +1455,17 @@
     "club_plan_exercise": "練習",
     "club_plan_empty": "未有計劃練習",
     "club_plan_notes": "備註",
+    "club_stats_title": "會館排名",
+    "club_stats_period": "期間",
+    "club_stats_bouts": "對賽",
+    "club_stats_draws": "和",
+    "club_stats_win_rate": "勝率",
+    "club_stats_sessions": "訓練次數",
+    "club_stats_progression": "進度",
+    "club_stats_head_to_head": "對戰紀錄",
+    "club_stats_opponent": "對手",
+    "club_stats_remarks": "教練評語",
+    "club_stats_empty": "此期間沒有對賽",
     "col_level": "級別",
     "handicap": "殘障",
     "team_places": "第 {{first}} 至 {{last}} 名",
@@ -3756,7 +3767,8 @@
     "timeline_absent": "缺席",
     "timeline_session_present": "出席 · {{v}} 勝 · {{d}} 負 · {{n}} 和",
     "timeline_attendance": "出席 {{present}} / {{total}} 次訓練",
-    "timeline_aria": "時間軸：出席 {{present}} / {{total}} 次訓練，目前狀態 {{rate}} %"
+    "timeline_aria": "時間軸：出席 {{present}} / {{total}} 次訓練，目前狀態 {{rate}} %",
+    "export_pdf": "匯出 PDF"
   },
   "clubRemote": {
     "open": "設定",

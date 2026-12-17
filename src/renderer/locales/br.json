@@ -1455,6 +1455,17 @@
     "club_plan_exercise": "Poelladenn",
     "club_plan_empty": "Poelladenn ebet rakwelet",
     "club_plan_notes": "Notennoù",
+    "club_stats_title": "Renkadur ar c'hlub",
+    "club_stats_period": "Prantad",
+    "club_stats_bouts": "Emgannoù",
+    "club_stats_draws": "K",
+    "club_stats_win_rate": "% G",
+    "club_stats_sessions": "Abadennoù",
+    "club_stats_progression": "Araokadur",
+    "club_stats_head_to_head": "Tal-ouzh-tal",
+    "club_stats_opponent": "Enebour",
+    "club_stats_remarks": "Evezhiadennoù ar mestr-skrim",
+    "club_stats_empty": "Emgann ebet er prantad-mañ",
     "col_level": "Live",
     "handicap": "Handi",
     "team_places": "Plasoù {{first}} da {{last}}",
@@ -3756,7 +3767,8 @@
     "timeline_absent": "Absant",
     "timeline_session_present": "Obererez · {{v}} T · {{d}} K · {{n}} Ke",
     "timeline_attendance": "Obererez e {{present}} abadenn(ioù) a-enep {{total}}",
-    "timeline_aria": "Linenn: obererez e {{present}} abadenn(ioù) a-enep {{total}}, furm a-vremañ {{rate}} %"
+    "timeline_aria": "Linenn: obererez e {{present}} abadenn(ioù) a-enep {{total}}, furm a-vremañ {{rate}} %",
+    "export_pdf": "Ezporzhiañ e PDF"
   },
   "clubRemote": {
     "open": "Arventennoù",

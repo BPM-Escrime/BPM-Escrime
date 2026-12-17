@@ -1455,6 +1455,17 @@
     "club_plan_exercise": "Exercise",
     "club_plan_empty": "No exercise planned",
     "club_plan_notes": "Notes",
+    "club_stats_title": "Club ranking",
+    "club_stats_period": "Period",
+    "club_stats_bouts": "Bouts",
+    "club_stats_draws": "D",
+    "club_stats_win_rate": "Win %",
+    "club_stats_sessions": "Sessions",
+    "club_stats_progression": "Progression",
+    "club_stats_head_to_head": "Head-to-head",
+    "club_stats_opponent": "Opponent",
+    "club_stats_remarks": "Coach's comments",
+    "club_stats_empty": "No bouts in this period",
     "col_level": "Level",
     "handicap": "Para",
     "team_places": "Places {{first}} to {{last}}",
@@ -3756,7 +3767,8 @@
     "timeline_absent": "Absent",
     "timeline_session_present": "Present · {{v}} W · {{d}} L · {{n}} D",
     "timeline_attendance": "Present at {{present}} session(s) out of {{total}}",
-    "timeline_aria": "Timeline: present at {{present}} session(s) out of {{total}}, current form {{rate}} %"
+    "timeline_aria": "Timeline: present at {{present}} session(s) out of {{total}}, current form {{rate}} %",
+    "export_pdf": "Export to PDF"
   },
   "clubRemote": {
     "open": "Settings",

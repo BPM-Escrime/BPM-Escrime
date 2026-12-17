@@ -1455,6 +1455,17 @@
     "club_plan_exercise": "Übung",
     "club_plan_empty": "Keine Übung geplant",
     "club_plan_notes": "Notizen",
+    "club_stats_title": "Vereinsrangliste",
+    "club_stats_period": "Zeitraum",
+    "club_stats_bouts": "Gefechte",
+    "club_stats_draws": "U",
+    "club_stats_win_rate": "% S",
+    "club_stats_sessions": "Trainings",
+    "club_stats_progression": "Entwicklung",
+    "club_stats_head_to_head": "Direkter Vergleich",
+    "club_stats_opponent": "Gegner",
+    "club_stats_remarks": "Bemerkungen des Trainers",
+    "club_stats_empty": "Keine Gefechte in diesem Zeitraum",
     "col_level": "Niveau",
     "handicap": "Para",
     "team_places": "Plätze {{first}} bis {{last}}",
@@ -3756,7 +3767,8 @@
     "timeline_absent": "Abwesend",
     "timeline_session_present": "Anwesend · {{v}} S · {{d}} N · {{n}} U",
     "timeline_attendance": "Anwesend bei {{present}} von {{total}} Training(s)",
-    "timeline_aria": "Verlauf: anwesend bei {{present}} von {{total}} Training(s), aktuelle Form {{rate}} %"
+    "timeline_aria": "Verlauf: anwesend bei {{present}} von {{total}} Training(s), aktuelle Form {{rate}} %",
+    "export_pdf": "Als PDF exportieren"
   },
   "clubRemote": {
     "open": "Einstellungen",

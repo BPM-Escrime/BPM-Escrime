@@ -1455,6 +1455,17 @@
     "club_plan_exercise": "Exercice",
     "club_plan_empty": "Aucun exercice prévu",
     "club_plan_notes": "Notes",
+    "club_stats_title": "Classement du club",
+    "club_stats_period": "Période",
+    "club_stats_bouts": "Combats",
+    "club_stats_draws": "N",
+    "club_stats_win_rate": "% V",
+    "club_stats_sessions": "Séances",
+    "club_stats_progression": "Progression",
+    "club_stats_head_to_head": "Face-à-face",
+    "club_stats_opponent": "Adversaire",
+    "club_stats_remarks": "Remarques du maître d'armes",
+    "club_stats_empty": "Aucun combat sur cette période",
     "col_level": "Niveau",
     "handicap": "HANDI",
     "team_places": "Places {{first}} à {{last}}",
@@ -3756,7 +3767,8 @@
     "timeline_absent": "Absent",
     "timeline_session_present": "Présent · {{v}} V · {{d}} D · {{n}} N",
     "timeline_attendance": "Présent à {{present}} séance(s) sur {{total}}",
-    "timeline_aria": "Frise : présent à {{present}} séance(s) sur {{total}}, forme actuelle {{rate}} %"
+    "timeline_aria": "Frise : présent à {{present}} séance(s) sur {{total}}, forme actuelle {{rate}} %",
+    "export_pdf": "Exporter en PDF"
   },
   "clubRemote": {
     "open": "Paramètres",
