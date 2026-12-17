@@ -59,7 +59,9 @@ const BUDGETS = {
   // Relevé de 10.75 à 11 MiB (17 déc. 2026, demande explicite de l'utilisateur : « corrige les
   // builds actions ») : escrime artistique #2302, ADR-0087 et ADR-0088 (domaine artistic/, contrat,
   // écran du poste, 10 langues ; total ≈ 10.84 MiB).
-  total: 11 * MiB,
+  // Relevé de 11 à 11.1 MiB (17 déc. 2026, accord du mainteneur, demande explicite de
+  // l'utilisateur) : durée moyenne de combat par membre du Mode Club (#1872 ; total ≈ 11.00 MiB).
+  total: 11.1 * MiB,
 };
 
 function walkJsFiles(dir) {

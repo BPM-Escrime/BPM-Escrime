@@ -75,6 +75,7 @@ const statHeaders = () =>
     th('col_td', 'TD'),
     th('col_tr', 'TR'),
     th('col_index', 'Indice'),
+    th('club_stats_avg_duration', 'Durée moy.'),
   ].join('');
 
 const statCells = (s: ClubMemberStats) =>
@@ -87,6 +88,9 @@ const statCells = (s: ClubMemberStats) =>
     s.touchesScored,
     s.touchesReceived,
     signed(s.indice),
+    s.avgDurationSeconds
+      ? `${Math.floor(s.avgDurationSeconds / 60)}:${String(s.avgDurationSeconds % 60).padStart(2, '0')}`
+      : '—',
   ]
     .map(v => `<td>${esc(String(v))}</td>`)
     .join('');
