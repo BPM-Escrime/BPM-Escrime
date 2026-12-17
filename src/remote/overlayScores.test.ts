@@ -89,3 +89,40 @@ describe('overlay-config.html', () => {
     expect(config).toMatch(/class="chip active"\s+id="chip-scores-outer"/);
   });
 });
+
+describe('overlay.html : cartons (#2845)', () => {
+  it('une lettre et un style pour chaque type de carton', () => {
+    for (const [c, l] of [
+      ['white', 'B'],
+      ['yellow', 'J'],
+      ['red', 'R'],
+      ['black', 'N'],
+      ['p-yellow', 'P'],
+      ['p-red', 'P'],
+      ['p-black', 'P'],
+    ]) {
+      expect(overlay).toContain(`${c.includes('-') ? `'${c}'` : c}: '${l}'`);
+      expect(overlay).toMatch(new RegExp(`\\.card-badge\\.${c}\\s*\\{`));
+    }
+  });
+
+  it('cartons sur la ligne du club (bandeau fin), taille indépendante de la hauteur', () => {
+    expect(overlay).toContain('class="fencer-sub"');
+    expect(overlay).not.toMatch(/min\(1\.5vw, 3vh\)/);
+  });
+});
+
+describe('overlay.html : changement de combat (#2844)', () => {
+  it('remet cartons et mort subite à zéro quand l’identifiant du combat change', () => {
+    const body = overlay.slice(overlay.indexOf('function applyMatchData'));
+    const reset = body.indexOf('data.match.id !== shownMatchId) {\n');
+    const assign = body.indexOf('shownMatchId = data.match.id');
+    expect(reset).toBeGreaterThan(-1);
+    expect(reset).toBeLessThan(assign);
+    const block = body.slice(reset, assign);
+    expect(block).toContain('cardsA = []');
+    expect(block).toContain('cardsB = []');
+    expect(block).toContain('isSuddenDeath = false');
+    expect(block).toContain("elSDBadge.classList.remove('visible')");
+  });
+});

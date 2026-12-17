@@ -28,6 +28,7 @@ export interface SocketHandlersContext extends ArenaRulesContext {
   readonly MAX_SOCKETS_PER_IP: S['MAX_SOCKETS_PER_IP'];
   readonly SOCKET_EVENTS_PER_SEC: S['SOCKET_EVENTS_PER_SEC'];
   readonly SOCKET_EVENT_BURST: S['SOCKET_EVENT_BURST'];
+  readonly arenaCards: S['arenaCards'];
   readonly arenaEventBuffer: S['arenaEventBuffer'];
   readonly arenaRefereeSelected: S['arenaRefereeSelected'];
   readonly arenaScreenThemes: S['arenaScreenThemes'];
@@ -189,6 +190,9 @@ export function setupSocketHandlers(ctx: SocketHandlersContext): void {
           screenThemes: ctx.arenaScreenThemes.get(data.arenaId),
           fencerA: arena.currentMatch?.fencerA,
           fencerB: arena.currentMatch?.fencerB,
+          // Cartons en cours : un overlay rechargé les retrouve (#2845)
+          cardsA: ctx.arenaCards.get(data.arenaId)?.cardsA ?? [],
+          cardsB: ctx.arenaCards.get(data.arenaId)?.cardsB ?? [],
           refereeFeatureEnabled: ctx.sessionRefereeFeatureEnabled,
           blackCardEnabled: ctx.sessionBlackCardEnabled,
           referees: ctx.getSessionReferees(),
@@ -480,6 +484,7 @@ export const SOCKET_HANDLERS_CONTEXT_KEYS = {
     'SOCKET_EVENTS_PER_SEC',
     'SOCKET_EVENT_BURST',
     'announced',
+    'arenaCards',
     'arenaEventBuffer',
     'arenaRefereeSelected',
     'arenaScreenThemes',

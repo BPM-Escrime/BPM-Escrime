@@ -244,24 +244,36 @@
       .cards-row {
         display: flex;
         gap: 4px;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
+        flex-shrink: 0;
       }
+      /* Ligne sous le nom : club + cartons (pas de ligne en plus : bandeau fin 1920×80, #2845) */
+      .fencer-sub { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: clamp(20px, 2vw, 28px); }
+      .fencer-sub .fencer-club { flex: 0 1 auto; min-width: 0; }
+      .fencer-panel.side-b .fencer-sub { justify-content: flex-end; }
+      .scores-inner .fencer-panel.side-a .fencer-sub { justify-content: flex-end; }
+      .scores-inner .fencer-panel.side-b .fencer-sub { justify-content: flex-start; }
 
 
       .card-badge {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: clamp(10px, min(1.5vw, 3vh), 18px);
-        height: clamp(13px, min(2vw, 4vh), 22px);
+        width: clamp(16px, 1.5vw, 22px);
+        height: clamp(20px, 2vw, 28px);
         border-radius: 3px;
         font-weight: 700;
-        font-size: clamp(0.4rem, min(0.8vw, 1.5vh), 0.65rem);
+        font-size: clamp(0.6rem, 0.9vw, 0.8rem);
         line-height: 1;
       }
       .card-badge.white  { background: var(--card-white-bg);  color: var(--card-white-fg);  }
       .card-badge.yellow { background: var(--card-yellow-bg); color: var(--card-yellow-fg); }
       .card-badge.red    { background: var(--card-red-bg);    color: var(--card-red-fg);    }
+      .card-badge.black  { background: var(--c-0a0a0a); color: var(--color-white); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.6); }
+      /* Cartons de passivité (lettre P) */
+      .card-badge.p-yellow { background: var(--card-yellow-bg); color: var(--card-yellow-fg); }
+      .card-badge.p-red    { background: var(--card-red-bg);    color: var(--card-red-fg);    }
+      .card-badge.p-black  { background: var(--c-0a0a0a); color: var(--color-white); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.6); }
 
       /* ── Panneau central ── */
       .center-panel {
@@ -362,10 +374,12 @@
           <div class="score-box" id="score-a">0</div>
           <div class="fencer-info">
             <div class="fencer-name" id="name-a">—</div>
-            <div class="fencer-club" id="club-a"></div>
+            <div class="fencer-sub">
+              <div class="fencer-club" id="club-a"></div>
+              <div class="cards-row" id="cards-a"></div>
+            </div>
           </div>
         </div>
-        <div class="cards-row" id="cards-a"></div>
       </div>
 
       <!-- Panneau central (logo optionnel + timer + phase) -->
@@ -382,10 +396,12 @@
           <div class="score-box" id="score-b">0</div>
           <div class="fencer-info">
             <div class="fencer-name" id="name-b">—</div>
-            <div class="fencer-club" id="club-b"></div>
+            <div class="fencer-sub">
+              <div class="fencer-club" id="club-b"></div>
+              <div class="cards-row" id="cards-b"></div>
+            </div>
           </div>
         </div>
-        <div class="cards-row" id="cards-b"></div>
       </div>
     </div>
 
@@ -520,8 +536,10 @@
         }
 
         function renderCards(cards) {
-          return cards.filter(c => ['white', 'yellow', 'red', 'black'].includes(c)).map(c => {
-            const label = c === 'white' ? 'B' : c === 'yellow' ? 'J' : 'R';
+          const LABELS = { white: 'B', yellow: 'J', red: 'R', black: 'N',
+                           'p-yellow': 'P', 'p-red': 'P', 'p-black': 'P' };
+          return cards.filter(c => Object.prototype.hasOwnProperty.call(LABELS, c)).map(c => {
+            const label = LABELS[c];
             return `<span class="card-badge ${escHtml(c)}">${escHtml(label)}</span>`;
           }).join('');
         }
@@ -559,6 +577,14 @@
               timerSec  = data.timerDuration || 180;
               timerStat = 'paused';
               renderTimer();
+            }
+            /* Nouveau combat : ni badge de mort subite ni cartons du précédent (#2844).
+               Si le message en porte, la suite de la fonction les applique. */
+            if (data.match.id !== shownMatchId) {
+              cardsA = [];
+              cardsB = [];
+              isSuddenDeath = false;
+              elSDBadge.classList.remove('visible');
             }
             shownMatchId = data.match.id;
             currentFencerA = data.match.fencerA || {};
