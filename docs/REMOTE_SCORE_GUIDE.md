@@ -130,7 +130,7 @@ Mode écran de salle : ajouter `?display=1` à l'adresse de `/kiosk`, `/arene{N}
 Dans OBS : **Sources → + → Navigateur**, adresse `/arene{N}/overlay?…`. Largeur et hauteur de la source
 OBS = `w` et `h` de l'adresse. Le configurateur de la saisie distante (volet **Overlay**) et la page
 `/overlay-config` génèrent l'adresse ; en HTTPS, OBS refuse le certificat du poste : activer l'affichage
-public HTTP (port de saisie + 1000, ADR-0065), l'adresse proposée devient alors celle de ce port (en clair, réservée à l'affichage).
+public HTTP (port de saisie + 1000), l'adresse proposée devient alors celle de ce port (en clair, réservée à l'affichage).
 
 | Paramètre | Effet | Saisie distante | `/overlay-config` |
 |---|---|:---:|:---:|
