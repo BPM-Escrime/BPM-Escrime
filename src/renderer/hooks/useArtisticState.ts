@@ -144,3 +144,55 @@ export function useArtisticBallot(
   }, [client, competitionId, performanceId, program, judgeId, version]);
   return ballot;
 }
+
+export type ArtisticTimingDTO = Output<'getArtisticTiming'>;
+
+const TIMING_RELOAD_ON = new Set(['session:changed', 'journal:appended']);
+
+/**
+ * Relevés des chronométreurs d'une prestation (docs/adr/0088) : relus sur les signaux de l'épreuve.
+ * `clockOffset` = horloge du moteur − horloge locale, pour un chrono vivant qui survit à un
+ * rafraîchissement (le temps vient des relevés du journal, jamais d'un compteur local).
+ * `null` sans prestation, sans chronométrage pour le profil ou tant que la lecture n'est pas revenue.
+ */
+export function useArtisticTiming(
+  competitionId: string,
+  performanceId: string
+): { timing: ArtisticTimingDTO | null; clockOffset: number } {
+  const client = useBpmClient();
+  const [timing, setTiming] = useState<ArtisticTimingDTO | null>(null);
+  const [clockOffset, setClockOffset] = useState(0);
+  const alive = useRef(true);
+  const load = useCallback(async () => {
+    if (!performanceId) {
+      setTiming(null);
+      return;
+    }
+    try {
+      const out = await client.query('getArtisticTiming', { competitionId, performanceId });
+      if (!alive.current) return;
+      setTiming(out);
+      setClockOffset(out.serverNow - Date.now());
+    } catch {
+      if (alive.current) setTiming(null);
+    }
+  }, [client, competitionId, performanceId]);
+  useEffect(() => {
+    alive.current = true;
+    void load();
+    return () => {
+      alive.current = false;
+    };
+  }, [load]);
+  useEffect(() => {
+    try {
+      return client.subscribe('onCompetitionEvents', { competitionId }, event => {
+        if (event.competitionId && event.competitionId !== competitionId) return;
+        if (TIMING_RELOAD_ON.has(event.type)) void load();
+      });
+    } catch {
+      return undefined;
+    }
+  }, [client, competitionId, load]);
+  return { timing, clockOffset };
+}

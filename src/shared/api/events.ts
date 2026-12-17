@@ -440,6 +440,7 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
       title: z.string(),
       order: z.number().int(),
       fencerIds: z.array(Id),
+      category: z.enum(['duel', 'battle', 'ensemble']).optional(),
     })
   ),
   member(
@@ -471,6 +472,16 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
       program: z.enum(['single', 'technique', 'free']),
       judgeId: Id,
       ballotVersion: z.number().int(),
+    })
+  ),
+  member(
+    JOURNAL_EVENT.timeMarked,
+    z.object({
+      performanceId: Id,
+      timekeeperId: Id,
+      kind: z.enum(['performance_start', 'performance_end', 'opposition_start', 'opposition_stop']),
+      at: z.number().int(),
+      fighters: z.number().int().min(1).max(20).optional(),
     })
   ),
   member(

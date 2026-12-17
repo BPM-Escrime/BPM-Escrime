@@ -1114,7 +1114,9 @@
     "artistic_performance_closed": "Prestazione convalidata, pubblicata o ritirata: niente più schede né penalità",
     "artistic_status_refused": "Cambio di stato della prestazione rifiutato",
     "artistic_ballot_not_found": "Nessuna scheda di questo giudice per questo programma.",
-    "artistic_ballot_incomplete": "Scheda incompleta: valutare tutte le frasi e tutti i criteri prima di chiuderla."
+    "artistic_ballot_incomplete": "Scheda incompleta: valutare tutte le frasi e tutti i criteri prima di chiuderla.",
+    "artistic_time_mark_invalid": "Rilevazione del tempo incoerente con la sequenza di questo cronometrista",
+    "artistic_timing_unavailable": "Nessun cronometraggio: profilo senza regole di durata o prestazione senza categoria"
   },
   "properties": {
     "backup_dir_label": "Cartella di backup dedicata (facoltativa)",
@@ -5586,6 +5588,28 @@
     "close_ballot": "Chiudi la mia scheda",
     "close_confirm": "Chiudere e inviare la scheda?",
     "close_hint": "Scheda completa: chiuderla per inviarla alla giuria.",
-    "ballot_closed": "Scheda chiusa (versione {{v}}). Una correzione richiede una nuova chiusura."
+    "ballot_closed": "Scheda chiusa (versione {{v}}). Una correzione richiede una nuova chiusura.",
+    "timing": "Cronometraggio",
+    "timing_limits": "Durata da {{min}} a {{max}} ; opposizione ≥ {{ratio}} %",
+    "timekeeper": "Cronometrista",
+    "time_start": "Inizio",
+    "time_end": "Fine",
+    "time_opposition_start": "Inizio opposizione",
+    "time_opposition_stop": "Fine opposizione",
+    "time_fighters": "Combattenti impegnati",
+    "time_duration": "Durata",
+    "time_opposition": "Opposizione",
+    "time_gaps": "Scarti",
+    "time_duration_short": "Troppo corto",
+    "time_duration_long": "Troppo lungo",
+    "time_opposition_low": "Opposizione insufficiente",
+    "time_decide": "Decidere −{{n}} pt",
+    "time_divergence": "Rilevazioni divergenti: durata {{duration}}, opposizione {{opposition}}. Decide il DT.",
+    "time_provisional": "Penalità di durata provvisorie: arrotondamento non confermato.",
+    "category": "Categoria",
+    "category_none": "Senza cronometraggio",
+    "category_duel": "Duello",
+    "category_battle": "Battaglia",
+    "category_ensemble": "Insieme"
   }
 }

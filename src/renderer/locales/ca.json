@@ -1114,7 +1114,9 @@
     "artistic_performance_closed": "Prestació validada, publicada o retirada: ja no hi ha butlletins ni penalitzacions",
     "artistic_status_refused": "Canvi d'estat de la prestació refusat",
     "artistic_ballot_not_found": "No hi ha cap butlletí d'aquest jutge per a aquest programa.",
-    "artistic_ballot_incomplete": "Butlletí incomplet: puntua totes les frases i tots els criteris abans de tancar-lo."
+    "artistic_ballot_incomplete": "Butlletí incomplet: puntua totes les frases i tots els criteris abans de tancar-lo.",
+    "artistic_time_mark_invalid": "Registre de temps incoherent amb la seqüència d’aquest cronometrador",
+    "artistic_timing_unavailable": "Sense cronometratge: perfil sense regles de durada o actuació sense categoria"
   },
   "properties": {
     "backup_dir_label": "Carpeta de còpies dedicada (opcional)",
@@ -5586,6 +5588,28 @@
     "close_ballot": "Tanca el meu butlletí",
     "close_confirm": "Tancar i enviar el butlletí?",
     "close_hint": "Butlletí complet: tanca'l per enviar-lo al jurat.",
-    "ballot_closed": "Butlletí tancat (versió {{v}}). Una correcció necessita un nou tancament."
+    "ballot_closed": "Butlletí tancat (versió {{v}}). Una correcció necessita un nou tancament.",
+    "timing": "Cronometratge",
+    "timing_limits": "Durada de {{min}} a {{max}} ; oposició ≥ {{ratio}} %",
+    "timekeeper": "Cronometrador",
+    "time_start": "Inici",
+    "time_end": "Fi",
+    "time_opposition_start": "Inici d’oposició",
+    "time_opposition_stop": "Fi d’oposició",
+    "time_fighters": "Combatents inscrits",
+    "time_duration": "Durada",
+    "time_opposition": "Oposició",
+    "time_gaps": "Diferències",
+    "time_duration_short": "Massa curta",
+    "time_duration_long": "Massa llarga",
+    "time_opposition_low": "Oposició insuficient",
+    "time_decide": "Decidir −{{n}} pt",
+    "time_divergence": "Registres divergents: durada {{duration}}, oposició {{opposition}}. El DT decideix.",
+    "time_provisional": "Penalitzacions de durada provisionals: arrodoniment no confirmat.",
+    "category": "Categoria",
+    "category_none": "Sense cronometratge",
+    "category_duel": "Duel",
+    "category_battle": "Batalla",
+    "category_ensemble": "Conjunt"
   }
 }

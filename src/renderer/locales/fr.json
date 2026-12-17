@@ -1114,7 +1114,9 @@
     "artistic_performance_closed": "Prestation validée, publiée ou sortie : plus de bulletin ni de pénalité",
     "artistic_status_refused": "Changement d'état de prestation refusé",
     "artistic_ballot_not_found": "Aucun bulletin de ce juge pour ce programme.",
-    "artistic_ballot_incomplete": "Bulletin incomplet : notez toutes les phrases et tous les critères avant de le clôturer."
+    "artistic_ballot_incomplete": "Bulletin incomplet : notez toutes les phrases et tous les critères avant de le clôturer.",
+    "artistic_time_mark_invalid": "Relevé de temps incohérent avec la séquence de ce chronométreur",
+    "artistic_timing_unavailable": "Pas de chronométrage : profil sans règles de durée ou prestation sans catégorie"
   },
   "properties": {
     "backup_dir_label": "Dossier de sauvegarde dédié (facultatif)",
@@ -5586,6 +5588,28 @@
     "close_ballot": "Clôturer mon bulletin",
     "close_confirm": "Clôturer et transmettre le bulletin ?",
     "close_hint": "Bulletin complet : clôturez-le pour le transmettre au jury.",
-    "ballot_closed": "Bulletin clôturé (version {{v}}). Une correction demande une nouvelle clôture."
+    "ballot_closed": "Bulletin clôturé (version {{v}}). Une correction demande une nouvelle clôture.",
+    "timing": "Chronométrage",
+    "timing_limits": "Durée {{min}} à {{max}} ; opposition ≥ {{ratio}} %",
+    "timekeeper": "Chronométreur",
+    "time_start": "Début",
+    "time_end": "Fin",
+    "time_opposition_start": "Début d’opposition",
+    "time_opposition_stop": "Fin d’opposition",
+    "time_fighters": "Combattants engagés",
+    "time_duration": "Durée",
+    "time_opposition": "Opposition",
+    "time_gaps": "Écarts",
+    "time_duration_short": "Trop court",
+    "time_duration_long": "Trop long",
+    "time_opposition_low": "Opposition insuffisante",
+    "time_decide": "Décider −{{n}} pt",
+    "time_divergence": "Relevés divergents : durée {{duration}}, opposition {{opposition}}. Le DT tranche.",
+    "time_provisional": "Pénalités de durée provisoires : arrondi non confirmé.",
+    "category": "Catégorie",
+    "category_none": "Sans chronométrage",
+    "category_duel": "Duel",
+    "category_battle": "Bataille",
+    "category_ensemble": "Ensemble"
   }
 }
