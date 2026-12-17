@@ -171,6 +171,7 @@ const PoolViewComponent: React.FC<PoolViewProps> = (props: PoolViewProps) => {
     inlineEditCell,
     inlineSingleScore,
     cellScoreBuffer,
+    bufferedWinCells,
     setInlineSingleScore,
     handleInlineSubmit,
     handleInlineCancel,
@@ -221,6 +222,7 @@ const PoolViewComponent: React.FC<PoolViewProps> = (props: PoolViewProps) => {
           inlineEditKey={inlineEditCell?.key ?? null}
           inlineSingleScore={inlineSingleScore}
           cellScoreBuffer={cellScoreBuffer}
+          bufferedWinCells={bufferedWinCells}
           onInlineSingleScoreChange={setInlineSingleScore}
           onInlineSubmit={handleInlineSubmit}
           onInlineCancel={handleInlineCancel}
