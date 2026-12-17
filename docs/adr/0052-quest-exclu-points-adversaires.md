@@ -42,7 +42,7 @@
   épreuve fille d'une scission (`splitCompetition`, `splitOffGroup`) reprend la valeur de son
   épreuve d'origine avec ses réglages.
 - Le marqueur est passé en option au calcul (`calculateQuestRoundRanking(pool, cards,
-{ excludedKeepsPoints })`) : le domaine ne lit ni la base ni les réglages (ADR-0002).
+  { excludedKeepsPoints })`) : le domaine ne lit ni la base ni les réglages (ADR-0002).
 - Aucune migration de schéma ni de données : le réglage vit dans `settings` (JSON), son absence
   vaut l'ancien calcul.
 

@@ -32,14 +32,14 @@ Un code renommé casse un client sans que la CI le voie.
   l'opérateur ou à l'agent.
 - Les catégories :
 
-| Catégorie    | Sens pour le client                        | Codes                                                                     |
-| ------------ | ------------------------------------------ | ------------------------------------------------------------------------- |
-| `transport`  | Appel mal formé : corriger l'appel         | `invalid_input`, `unknown_operation`                                      |
-| `not_found`  | Objet absent : relire les identifiants     | `competition_not_found`, `match_not_found`… (`<objet>_not_found`)         |
-| `conflict`   | État changé : relire puis renvoyer         | `revision_conflict`, `bracket_exists`, `next_match_played`                |
-| `rule`       | Règle métier refusée : corriger la demande | `score_above_max`, `tie_at_max`, `winner_required`, `pools_not_complete`… |
-| `permission` | Droit manquant (#1981, rôles)              | `permission_denied`                                                       |
-| `internal`   | Panne, journalisée                         | `internal`, `write_failed`                                                |
+| Catégorie | Sens pour le client | Codes |
+|---|---|---|
+| `transport` | Appel mal formé : corriger l'appel | `invalid_input`, `unknown_operation` |
+| `not_found` | Objet absent : relire les identifiants | `competition_not_found`, `match_not_found`… (`<objet>_not_found`) |
+| `conflict` | État changé : relire puis renvoyer | `revision_conflict`, `bracket_exists`, `next_match_played` |
+| `rule` | Règle métier refusée : corriger la demande | `score_above_max`, `tie_at_max`, `winner_required`, `pools_not_complete`… |
+| `permission` | Droit manquant (#1981, rôles) | `permission_denied` |
+| `internal` | Panne, journalisée | `internal`, `write_failed` |
 
 - `DomainError` (devenue `CommandError`, [ADR-0003](0003-main-domain-couche-application.md))
   prend un `ApiErrorCode` : un code absent du catalogue ne compile pas.

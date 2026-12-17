@@ -752,7 +752,7 @@ export function getArtisticDeliberation(
       reported: incidents.reduce((n, i) => n + i.reports.length, 0),
       validatedPoints: perf.penalties.reduce((n, d) => n + d.points, 0),
       eliminated: perf.penalties.some(d => d.eliminated === true),
-      final: standing?.score.final ?? null,
+      final: viewerDone ? (standing?.score.final ?? null) : null,
       provisional: standing?.score.provisional ?? false,
     },
   };

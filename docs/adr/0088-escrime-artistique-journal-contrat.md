@@ -48,7 +48,7 @@ le poste seul et les écrans servis par le poste peuvent avancer dès maintenant
   plus de bulletin ni de pénalité dès `validated` ; états `planned → called → ready → running →
 finished → deliberating → validated → published` _(Amendé le 2026-12-17 : ajout : retour `validated → deliberating` par la réouverture, ADR-0090)_, avec `interrupted` depuis `running`,
   retour à `running` ; `withdrawn`, `excluded`, `cancelled` depuis tout état ni publié ni déjà sorti.
-  La réouverture d'une prestation validée n'est pas dans ce lot. _(Amendé le 2026-12-17 : remplace « La réouverture d'une prestation validée n'est pas dans ce lot. » par : `validated` revient à `deliberating` par `reopenArtisticPerformance` (ADR-0090) ; une prestation publiée ne se rouvre pas.)_
+  _(Amendé le 2026-12-17 : remplace « La réouverture d'une prestation validée n'est pas dans ce lot. » par : `validated` revient à `deliberating` par `reopenArtisticPerformance` (ADR-0090) ; une prestation publiée ne se rouvre pas.)_
 - _(Ajouté le 2026-12-17, lot écran du poste, validé par le mainteneur : « Format à la création »)_
   **Une épreuve est artistique quand son journal porte `ArtisticProfileSet`** : aucun champ de
   format ni migration. À la création, la fenêtre de nouvelle épreuve propose le format (sportif,
@@ -72,8 +72,7 @@ finished → deliberating → validated → published` _(Amendé le 2026-12-17 :
   clôturée. La clôture vaut pour la version clôturée seulement : une correction (nouvelle
   `ballotVersion`) rouvre le bulletin, à clôturer de nouveau ; une clôture portant une autre
   version que la courante est ignorée au rejeu. La clôture ne change pas le calcul des notes.
-  `getArtisticState` (bulletins reçus) et `getArtisticBallot` rendent `closed`. La clôture de
-  délibération et la réouverture motivée d'une prestation restent hors lot. _(Amendé le 2026-12-17 : remplace « La clôture de délibération et la réouverture motivée d'une prestation restent hors lot. » par : la clôture de délibération (`deliberating → validated`) et la réouverture motivée sont livrées, ADR-0090.)_
+  `getArtisticState` (bulletins reçus) et `getArtisticBallot` rendent `closed`. _(Amendé le 2026-12-17 : remplace « La clôture de délibération et la réouverture motivée d'une prestation restent hors lot. » par : la clôture de délibération (`deliberating → validated`) et la réouverture motivée sont livrées, ADR-0090.)_
 - **Transport** : opérations d'épreuve ordinaires ; Socket.IO refuse les commandes jusqu'à
   #1982 (ADR-0020). Pas de nouveau canal IPC.
 - **Hors lot** : sélection de la formule de déroulement (#2013, ADR-0036/0037), référence à une

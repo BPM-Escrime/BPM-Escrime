@@ -43,7 +43,7 @@ la plus basse. Le barème des motifs classiques n'est pas confirmé.
    (`changeArtisticPerformanceStatus`). `reopenArtisticPerformance` ramène `validated` à
    `deliberating` ; une prestation publiée ne se rouvre pas (`artistic_reopen_refused`).
 8. **Indépendance des juges** : `getArtisticDeliberation` accepte `viewerJudgeId` ; tant que ce juge
-   n'a pas clos ses bulletins, les notes de ses pairs sont masquées (`viewerRestricted`). Limite
+   n'a pas clos ses bulletins, les notes de ses pairs sont masquées (`viewerRestricted`) ; la note finale, qui en laisserait déduire la note d'un pair, l'est aussi (`counters.final` nul). Un `viewerJudgeId` absent du jury est la vue du DT : tout est visible. Limite
    assumée : sur le poste seul, l'identité est déclarée, non authentifiée.
 9. **Interface** : panneau de délibération (signalement, incidents, accepter / rejeter, compteurs
    « cartons signalés », « pénalités validées », « note finale » côte à côte, réouverture). Aucune règle

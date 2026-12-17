@@ -19,7 +19,7 @@ Ce qui manque pour l'image Raspberry Pi n'est donc pas l'activation, déjà acqu
 
 ## Décision
 
-_Proposition ; les amendements de ADR-0029 et ADR-0060 sont validés par le mainteneur._
+*Proposition ; les amendements de ADR-0029 et ADR-0060 sont validés par le mainteneur.*
 
 1. **En `--server`, le serveur du poste reste actif**, comme aujourd'hui (ADR-0060). Le comportement de lecture de `station-server.json` en `--server` n'est pas modifié par cette ADR. Le poste de bureau garde « désactivé par défaut » (ADR-0029, inchangé).
 2. **Périmètre réseau en `--server`** (lot de code à livrer) :

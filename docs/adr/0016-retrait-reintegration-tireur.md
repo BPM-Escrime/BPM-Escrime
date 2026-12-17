@@ -11,16 +11,16 @@ plusieurs chemins ([ADR-0005](0005-journal-un-fait-un-chemin.md)). Le pointage e
 passent déjà par `checkIn` et `recordScore` (#2052, #2055). Le statut d'un tireur retiré, lui,
 s'écrit à huit endroits, et aucun ne journalise le fait :
 
-| Origine                                            | Chemin d'écriture                                                                                     | Effet sur les matchs                                                                             |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Appel : statut choisi dans la liste                | `CompetitionView.tsx:376` → `handleFencerForfeit` + `db:updateFencer`                                 | Matchs de poule restants perdus, à l'écran ; DNS si aucun match commencé (`checkInStatusUpdate`) |
-| Poule : abandon, forfait, exclusion d'un tireur    | `CompetitionPoolCard.tsx:174` → `handleFencerForfeit` + `specialStatusPatch`                          | Idem                                                                                             |
-| Score avec statut du perdant                       | `recordScore` (`specialStatus`, `sport.ts:426`, `:683`)                                               | Poule : matchs restants perdus. Tableau : vainqueur propagé                                      |
-| Tableau : statut spécial d'un match                | `TableauView.tsx:229` (`handleSpecialStatus`)                                                         | Match perdu, vainqueur propagé, à l'écran                                                        |
-| Carton noir au tableau                             | `TableauPhase.tsx:134` → `db:updateFencer`                                                            | Aucun, géré à part par la saisie du match                                                        |
-| Carton noir de la tablette                         | `matchRoutes.ts:463` → `db.updateFencer` + `remote:fencer_excluded` → `handleFencerForfeit` à l'écran | Matchs restants perdus, à l'écran                                                                |
-| Exclusion signalée par l'appareil de piste         | `applyDeviceExclusion` (`matchFinish.ts:139`) → même suite                                            | Idem                                                                                             |
-| Abandon signalé par l'appareil, confirmé par le DT | `proposeAbandonToDT` (`matchFinish.ts:188`) → `useRemoteScoreSync.ts:317`                             | Idem                                                                                             |
+| Origine | Chemin d'écriture | Effet sur les matchs |
+|---|---|---|
+| Appel : statut choisi dans la liste | `CompetitionView.tsx:376` → `handleFencerForfeit` + `db:updateFencer` | Matchs de poule restants perdus, à l'écran ; DNS si aucun match commencé (`checkInStatusUpdate`) |
+| Poule : abandon, forfait, exclusion d'un tireur | `CompetitionPoolCard.tsx:174` → `handleFencerForfeit` + `specialStatusPatch` | Idem |
+| Score avec statut du perdant | `recordScore` (`specialStatus`, `sport.ts:426`, `:683`) | Poule : matchs restants perdus. Tableau : vainqueur propagé |
+| Tableau : statut spécial d'un match | `TableauView.tsx:229` (`handleSpecialStatus`) | Match perdu, vainqueur propagé, à l'écran |
+| Carton noir au tableau | `TableauPhase.tsx:134` → `db:updateFencer` | Aucun, géré à part par la saisie du match |
+| Carton noir de la tablette | `matchRoutes.ts:463` → `db.updateFencer` + `remote:fencer_excluded` → `handleFencerForfeit` à l'écran | Matchs restants perdus, à l'écran |
+| Exclusion signalée par l'appareil de piste | `applyDeviceExclusion` (`matchFinish.ts:139`) → même suite | Idem |
+| Abandon signalé par l'appareil, confirmé par le DT | `proposeAbandonToDT` (`matchFinish.ts:188`) → `useRemoteScoreSync.ts:317` | Idem |
 
 L'annulation suit trois chemins de plus :
 

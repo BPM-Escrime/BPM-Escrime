@@ -8,11 +8,11 @@
 
 Trois notions portent aujourd'hui le nom d'« événement » :
 
-| Nom                       | Où                                                         | Nature                                                                                           |
-| ------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `CompetitionEvent`        | `database/repos/eventLogRepo.ts`, `shared/api/contract.ts` | Fait métier **persisté** dans le journal                                                         |
-| `CompetitionEventPayload` | `main/api/events.ts`                                       | Message du bus en mémoire : `{ type, competitionId?, revision? }`                                |
-| Canal `competition:event` | `main/ipc/dbHandlers.ts:20-25` (`emitCompetitionEvent`)    | Envoi IPC direct à chaque fenêtre (`fencers:changed`, `matches:changed`, événements d'écran MCP) |
+| Nom | Où | Nature |
+|---|---|---|
+| `CompetitionEvent` | `database/repos/eventLogRepo.ts`, `shared/api/contract.ts` | Fait métier **persisté** dans le journal |
+| `CompetitionEventPayload` | `main/api/events.ts` | Message du bus en mémoire : `{ type, competitionId?, revision? }` |
+| Canal `competition:event` | `main/ipc/dbHandlers.ts:20-25` (`emitCompetitionEvent`) | Envoi IPC direct à chaque fenêtre (`fencers:changed`, `matches:changed`, événements d'écran MCP) |
 
 `emitCompetitionEvent` fait les deux à la fois : il publie sur le bus et il envoie sur
 `competition:event`. L'abonnement `onCompetitionEvents` du contrat mélange donc :
@@ -39,9 +39,8 @@ type ChangeSignal =
   - `onCompetitionChanges` pour les signaux `changed`, qui servent à relire les données ;
   - `onJournalAppended` pour la révision, qui sert à relire le journal avec
     `getCompetitionEvents` depuis la dernière révision connue.
-
+  
   `onCompetitionEvents` est retiré.
-
 - **Un seul émetteur** : le bus. L'envoi IPC `competition:event` devient un abonné du bus dans
   l'adaptateur IPC. Il n'est plus appelé directement par les handlers. Il disparaît quand plus
   aucun écran ne l'écoute, c'est-à-dire quand le renderer passe par `client.subscribe` (#1981).

@@ -13,9 +13,8 @@ L'étape A de #2013 (#2022) a ajouté :
   - l'ajout et le retrait de tour, avec décalage des qualifiés ;
   - les règles du Tour Quest ;
   - la conversion en réglages plats (`draftToSettings`).
-
+  
   Ce sont des règles pures, placées dans le renderer.
-
 - **Les plafonds** `MAX_POOL_ROUNDS = 5` et `DEFAULT_POOL_SIZE_MIN/MAX = 5/7`, dupliqués dans
   `useCompetitionSession.ts:148-149`.
 - **`poolSizeMin` / `poolSizeMax`**, ajoutés aux réglages plats (`shared/types/index.ts:683-684`).
@@ -40,17 +39,15 @@ S'y ajoutent trois problèmes de cohérence :
   - la cohérence (`formulaCoherence`) ;
   - la conversion vers les réglages ;
   - les plafonds et les valeurs par défaut (une seule déclaration).
-
+  
   `formulaDraft.ts` y est déplacé au **lot 3 de #1979**, sans changement de comportement.
-
 - **Une seule fonction de validation** de la formule, dans le domaine
   (`validateFormulaSettings`). Elle est appelée par le moteur **à chaque écriture** de réglages :
   - à la création ;
   - à la modification ;
   - à l'import `.bpm` et au mode headless.
-
+  
   L'écran l'appelle pour afficher les erreurs, mais n'est plus le seul garde-fou.
-
 - **Rattrapage, avant la commande dédiée** : `competitionRepo.updateCompetition` appelle
   `validateCompetitionSettings` quand `settings` est modifié. Le contrôle est déplacé dans le
   moteur quand la commande `updateCompetitionSettings` existe

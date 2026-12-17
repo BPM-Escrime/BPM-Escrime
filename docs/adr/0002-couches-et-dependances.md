@@ -26,12 +26,12 @@ C'est déjà le cas : `src/main/domain/sport.ts` calcule le tableau avec
 
 On organise le code en couches :
 
-| Couche      | Dossier                                                                                  | Contenu                                                                                      | Interdit                                                                                         |
-| ----------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Interface   | `src/renderer`, `src/features` ([0004](0004-features-couche-interface.md)), `src/remote` | Vues, état d'écran, appels au client d'API                                                   | Règle métier, accès direct à la base                                                             |
-| Moteur      | `src/main`                                                                               | Commandes ([0003](0003-main-domain-couche-application.md)), contrat d'API, serveurs, pilotes | Import de `renderer` ou de `features`                                                            |
-| Domaine pur | `src/shared/domain`                                                                      | Règles : tirage, placement, classement, fin de match, cartons, qualification, formule        | React, Electron, `src/database`, Node (`fs`, `crypto`…), date système, `Math.random` non injecté |
-| Persistance | `src/database`                                                                           | Dépôts, migrations                                                                           | Import de `renderer`, `features`, `main`                                                         |
+| Couche | Dossier | Contenu | Interdit |
+|---|---|---|---|
+| Interface | `src/renderer`, `src/features` ([0004](0004-features-couche-interface.md)), `src/remote` | Vues, état d'écran, appels au client d'API | Règle métier, accès direct à la base |
+| Moteur | `src/main` | Commandes ([0003](0003-main-domain-couche-application.md)), contrat d'API, serveurs, pilotes | Import de `renderer` ou de `features` |
+| Domaine pur | `src/shared/domain` | Règles : tirage, placement, classement, fin de match, cartons, qualification, formule | React, Electron, `src/database`, Node (`fs`, `crypto`…), date système, `Math.random` non injecté |
+| Persistance | `src/database` | Dépôts, migrations | Import de `renderer`, `features`, `main` |
 
 Sens des dépendances :
 

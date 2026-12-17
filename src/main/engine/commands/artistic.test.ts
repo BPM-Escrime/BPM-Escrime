@@ -1032,10 +1032,14 @@ d('délibération et cartons (docs/adr/0090)', () => {
     await call('closeArtisticBallot', { ...q, judgeId: 'j1' });
     const mine = await delib(id, perf, { viewerJudgeId: 'j2' });
     expect(mine.viewerRestricted).toBe(true);
+    expect(mine.counters.final).toBeNull();
+    const outsider = await delib(id, perf, { viewerJudgeId: 'dt-unknown' });
+    expect(outsider.viewerRestricted).toBe(false);
     expect(mine.judges.find((j: any) => j.judgeId === 'j1').scores).toBeNull();
     expect(mine.judges.find((j: any) => j.judgeId === 'j2').scores).not.toBeNull();
     const free = await delib(id, perf);
     expect(free.viewerRestricted).toBe(false);
+    expect(free.counters.final).not.toBeNull();
     expect(free.judges.every((j: any) => j.scores !== null)).toBe(true);
     await report(id, perf, 'j1');
     const json = JSON.stringify(db.eventLog.getSince(id));
