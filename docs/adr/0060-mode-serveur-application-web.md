@@ -99,12 +99,12 @@ Réponses du mainteneur (2026-12-08, questions de #2578) :
   - ces refus forment une liste constante de l'adaptateur, testée ;
   - les opérations du poste client (`contractClient.ts`) : un navigateur n'est pas un poste client ;
   - `getUpdateAutoOnStart` et `setUpdateAutoOnStart` : réglage de l'application installée sur le poste
-    serveur (ADR-0077). _(Amendé le 2026-12-16 par l'[ADR-0077](0077-mise-a-jour-au-demarrage-windows.md) : ajoute cette puce.)_
+    serveur (ADR-0077). _(Amendé le 2026-12-16 par l'[ADR-0077](0077-mise-a-jour-au-demarrage-windows.md) : ajoute cette puce.)_ _(Amendé le 2026-12-17 par l'[ADR-0094](0094-image-raspberry-pi-paquet-deb-mises-a-jour.md), validé par le mainteneur le 2026-12-17, avant le code : cette puce ne vise que l'application de bureau ; en `--server`, le rôle `admin` règle la mise à jour du poste serveur par les commandes de l'ADR-0094.)_
 - Hors `--server`, la règle de l'ADR-0029 ne change pas : aucune fonction du poste pour un compte
   du réseau, quel que soit son rôle, sauf la gestion des comptes (`station:manage_accounts`,
   ADR-0054) et le Mode Club (`club:read`, `club:write`, au compte qui les détient). _(Amendé le 2026-12-15 par l'[ADR-0054](0054-amendement-0029-rbac-granulaire.md), validé par le mainteneur le même jour, avant le code (choix « Club accordable, granulaire ») : remplace « sauf la gestion des comptes (`station:manage_accounts`, ADR-0054) » par « sauf la gestion des comptes (`station:manage_accounts`, ADR-0054) et le Mode Club (`club:read`, `club:write`, au compte qui les détient) ».)_ Un poste avec écran garde la main sur ses réglages.
 - Les fonctions de bureau (menu natif, choix de dossier, mise à jour, taille de fenêtre) restent
-  absentes dans le navigateur (`desktop` absent, ADR-0030). L'interface les masque déjà.
+  absentes dans le navigateur (`desktop` absent, ADR-0030). L'interface les masque déjà. _(Amendé le 2026-12-17 par l'[ADR-0094](0094-image-raspberry-pi-paquet-deb-mises-a-jour.md), validé par le mainteneur le 2026-12-17, avant le code : « mise à jour » en est retirée pour le poste serveur en `--server` ; la console web l'expose au rôle `admin` par le contrat.)_
 
 ### Application web : entrée `web`, servie par le serveur du poste
 

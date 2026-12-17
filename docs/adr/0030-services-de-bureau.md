@@ -143,7 +143,7 @@ interface DesktopServices {
   automatique au démarrage passe par le contrat (`getUpdateAutoOnStart`, `setUpdateAutoOnStart`,
   droit `station:admin`), toujours ni réseau, ni vue DT, ni outil MCP. _(Amendé le 2026-12-16 par
   l'[ADR-0077](0077-mise-a-jour-au-demarrage-windows.md) : ajoute la dernière phrase ; un nouveau
-  canal `updater:*` est refusé par le garde-fou `ipcChannelAllowlist`.)_
+  canal `updater:*` est refusé par le garde-fou `ipcChannelAllowlist`.)_ _(Amendé le 2026-12-17 par l'[ADR-0094](0094-image-raspberry-pi-paquet-deb-mises-a-jour.md), validé par le mainteneur le 2026-12-17, avant le code (choix « Amender 0030 et 0060 », #2776) : ajoute la phrase suivante. En `--server` seulement, le rôle système `admin` pilote la mise à jour du poste serveur (vérification, canal, installation avec sauvegarde et retour arrière) par des commandes du contrat `station:admin`, nommées au lot de code selon l'ADR-0008, servies sur le réseau ; hors `--server`, tout ce qui précède reste vrai.)_
 - **Démarrage** : `whenReady()` remplace `onDbReady` et son délai de secours d'une seconde. Le
   préload retient que `db:ready` est passé, pour qu'un appel tardif soit résolu tout de suite.
   Aucun nouveau canal.

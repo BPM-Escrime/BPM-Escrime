@@ -3,7 +3,7 @@
 - **Statut** : Proposée ; décidée le 2026-12-17 par Claude sur délégation du mainteneur (« Rédige et décide pour moi », #2776). Acceptée au merge de sa PR (revue du mainteneur, sans auto-merge).
 - **Date** : 2026-12-17
 - **Tickets** : #2776 (épique Raspberry Pi, décision 3), #2457 (paquet Pi / Docker), #2578 (mode serveur), #1982 (mDNS)
-- **Complète** : [ADR-0075](0075-image-raspberry-pi-mot-de-passe-admin.md) (mot de passe de l'image), [ADR-0080](0080-administration-distante-par-defaut-mode-serveur.md) (réseau). N'amende encore aucune ADR : amendements de ADR-0030 et ADR-0060 demandés au mainteneur (Conséquences).
+- **Complète** : [ADR-0075](0075-image-raspberry-pi-mot-de-passe-admin.md) (mot de passe de l'image), [ADR-0080](0080-administration-distante-par-defaut-mode-serveur.md) (réseau). **Amende** : ADR-0030 § « Mise à jour » et ADR-0060 (mise à jour en `--server`, voir Conséquences).
 
 ## Contexte
 
@@ -19,7 +19,7 @@ L'épique #2776 demande une image Raspberry Pi (arm64) à flasher, avec mise à 
 2. **Construction de l'image** : un étage `pi-gen` (dépôt `packaging/pi/`, lot de code) part de Raspberry Pi OS Lite arm64, installe le `.deb`, active le service systemd `bpm-escrime-server`, et n'ajoute ni bureau, ni compte utilisateur avec mot de passe figé, ni clé SSH. SSH est désactivé par défaut (critère « sans SSH ni écran ») ; la console locale (clavier et écran) reste l'accès root de ADR-0075. L'image est produite par la CI de release, jamais à la main.
 3. **Service** : `bpm-escrime-server` lance `--server`, `Restart=on-failure`, utilisateur dédié `bpm`, données dans `/var/lib/bpm-escrime`, journal dans `journalctl`. Le mot de passe `admin` suit ADR-0075 ; le service ne l'écrit pas dans le journal.
 4. **Dépendances d'affichage** : l'image n'ajoute aucune dépendance X11 ou Wayland en plus de celles que déclare le `.deb`. Tant que #2578 n'a pas supprimé le besoin d'Electron, le service suit ADR-0060 (sans écran sous Linux : `--ozone-platform=headless`, sans `xvfb-run`). L'image ne promet pas plus que #2578.
-5. **Mise à jour de BPM depuis la console** (commande du contrat `station:admin`, ADR-0008 ; **sous réserve d'amendement de ADR-0030 et ADR-0060** : voir Conséquences) : le moteur télécharge le `.deb` du canal choisi, vérifie SHA-256 et URL de confiance (`updateIntegrity.ts`), **sauvegarde automatique avant**, conserve le `.deb` précédent dans `/var/lib/bpm-escrime/rollback/`, installe, redémarre le service.
+5. **Mise à jour de BPM depuis la console** (commande du contrat `station:admin`, ADR-0008 ; amendements de ADR-0030 et ADR-0060 écrits dans cette PR) : le moteur télécharge le `.deb` du canal choisi, vérifie SHA-256 et URL de confiance (`updateIntegrity.ts`), **sauvegarde automatique avant**, conserve le `.deb` précédent dans `/var/lib/bpm-escrime/rollback/`, installe, redémarre le service.
 6. **Retour arrière** : après la mise à jour, le service doit annoncer « prêt » (même marque que `[Headless] Prêt`) dans un délai de 120 s. Sinon un script du paquet (`ExecStartPre` / unité de secours) réinstalle le `.deb` conservé et redémarre, et écrit la cause dans le journal ordinaire (logger), pas dans le journal de sécurité de ADR-0054 § 8. Le retour arrière ne restaure pas les données ; la sauvegarde d'avant mise à jour reste restaurable depuis la console.
 7. **Canal** : `stable` par défaut ; `dev` n'est jamais proposé sur l'image. La vérification de mise à jour peut être désactivée dans la console ; une mise à jour n'est jamais installée sans action d'un compte `admin`.
 8. **Mises à jour de l'OS** : laissées à `unattended-upgrades` (correctifs de sécurité Debian seulement), activé dans l'image. BPM ne gère pas les paquets de l'OS.
@@ -33,7 +33,7 @@ L'épique #2776 demande une image Raspberry Pi (arm64) à flasher, avec mise à 
 - Lots de code à ouvrir (après acceptation) : `packaging/pi/` (pi-gen, unité systemd, scripts de retour arrière), commande de mise à jour et de sauvegarde de la console, avertissement d'espace disque, doc « Installer un serveur Raspberry Pi » (`docs/`), tests (intégrité refusée, retour arrière simulé, canal `dev` refusé).
 - Interdit : une image qui embarque un secret, un compte ou une clé SSH ; une mise à jour sans vérification SHA-256 ; une mise à jour du canal `dev` sur l'image ; une installation sans sauvegarde préalable.
 
-- **Amendements demandés au mainteneur avant le code** : ADR-0030 § « Mise à jour » et ADR-0060 (fonctions de bureau absentes du navigateur ; `getUpdateAutoOnStart` / `setUpdateAutoOnStart` refusés sur le réseau) excluent la mise à jour depuis le navigateur. Les points 5 et 7 ne s'appliquent qu'après un amendement validé de ces deux ADR, limité à `--server` et au rôle `admin`. Sans lui, la mise à jour reste locale (shell root).
+- **Amendements écrits dans cette PR** (validés par le mainteneur le 2026-12-17, avant le code) : ADR-0030 § « Mise à jour » et ADR-0060 (puce `getUpdateAutoOnStart` / `setUpdateAutoOnStart`, ligne « fonctions de bureau ») permettent au seul rôle `admin`, en `--server`, de piloter la mise à jour par le contrat. Ils prennent effet avec le lot de code de cette ADR.
 
 ## Alternatives écartées
 
