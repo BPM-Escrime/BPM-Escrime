@@ -723,6 +723,8 @@
   'error.busy': 'A bout is in progress on this strip.',
   'error.unknown_card': 'Unknown card in this club.',
   'error.same_member': 'Both cards belong to the same fencer.',
+  'error.started': 'The bout has already started.',
+  'error.unknown_bout': 'Bout not found in this session.',
   'error.not_training': 'Not in training mode',
   'error.arena_occupied': 'Strip occupied',
   'error.invalid_client': 'Invalid client identifier',

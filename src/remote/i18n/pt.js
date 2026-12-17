@@ -728,6 +728,8 @@
   'error.busy': 'Há um assalto em curso nesta pista.',
   'error.unknown_card': 'Cartão desconhecido neste clube.',
   'error.same_member': 'Os dois cartões são do mesmo atirador.',
+  'error.started': 'O combate já começou.',
+  'error.unknown_bout': 'Combate não encontrado nesta sessão.',
   'error.not_training': 'Não está em modo de treino',
   'error.arena_occupied': 'Pista ocupada',
   'error.invalid_client': 'Identificador de cliente inválido',

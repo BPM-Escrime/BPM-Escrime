@@ -730,6 +730,8 @@
   'error.busy': 'Auf dieser Bahn läuft ein Gefecht.',
   'error.unknown_card': 'Karte in diesem Verein unbekannt.',
   'error.same_member': 'Beide Karten gehören demselben Fechter.',
+  'error.started': 'Das Gefecht hat bereits begonnen.',
+  'error.unknown_bout': 'Gefecht in dieser Sitzung nicht gefunden.',
   'error.not_training': 'Kein Trainingsmodus',
   'error.arena_occupied': 'Bahn belegt',
   'error.invalid_client': 'Ungültige Client-Kennung',

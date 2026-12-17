@@ -728,6 +728,8 @@
   'error.busy': 'Un combat est en cours sur cette piste.',
   'error.unknown_card': 'Carte inconnue dans ce club.',
   'error.same_member': 'Les deux cartes sont celles du même tireur.',
+  'error.started': 'Le combat a déjà commencé.',
+  'error.unknown_bout': 'Combat introuvable dans cette séance.',
   'error.not_training': 'Mode non entraînement',
   'error.arena_occupied': 'Piste occupée',
   'error.invalid_client': 'Identifiant client invalide',

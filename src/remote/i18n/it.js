@@ -722,6 +722,8 @@
   'error.busy': "C'è un assalto in corso su questa pedana.",
   'error.unknown_card': 'Tessera sconosciuta in questo club.',
   'error.same_member': 'Le due tessere sono dello stesso schermidore.',
+  'error.started': 'L\'incontro è già iniziato.',
+  'error.unknown_bout': 'Incontro non trovato in questa sessione.',
   'error.not_training': 'Modalità non allenamento',
   'error.arena_occupied': 'Pedana occupata',
   'error.invalid_client': 'Identificativo client non valido',

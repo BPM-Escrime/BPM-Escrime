@@ -723,6 +723,8 @@
   'error.busy': 'Un emgann a zo o ren war ar bistenn-mañ.',
   'error.unknown_card': "Kartenn dianav er c'hlub-mañ.",
   'error.same_member': "An div gartenn a zo d'an hevelep kleziad.",
+  'error.started': 'An emgann a zo krog dija.',
+  'error.unknown_bout': 'Emgann ebet kavet er sesiom-mañ.',
   'error.not_training': "N'eo ket mod stummadur",
   'error.arena_occupied': 'Pista kemeret',
   'error.invalid_client': "Anaouder an arval n'eo ket mat",

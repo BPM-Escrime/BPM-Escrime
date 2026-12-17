@@ -726,6 +726,8 @@
   'error.busy': 'Hi ha un assalt en curs en aquesta pista.',
   'error.unknown_card': 'Carnet desconegut en aquest club.',
   'error.same_member': 'Els dos carnets són del mateix tirador.',
+  'error.started': 'El combat ja ha començat.',
+  'error.unknown_bout': 'Combat no trobat en aquesta sessió.',
   'error.not_training': 'No és mode entrenament',
   'error.arena_occupied': 'Pista ocupada',
   'error.invalid_client': 'Identificador de client no vàlid',

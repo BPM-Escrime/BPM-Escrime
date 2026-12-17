@@ -725,6 +725,8 @@
   'error.busy': 'На этой дорожке идёт бой.',
   'error.unknown_card': 'Карта неизвестна в этом клубе.',
   'error.same_member': 'Обе карты принадлежат одному фехтовальщику.',
+  'error.started': 'Бой уже начался.',
+  'error.unknown_bout': 'Бой не найден в этой сессии.',
   'error.not_training': 'Не в режиме тренировки',
   'error.arena_occupied': 'Дорожка занята',
   'error.invalid_client': 'Недопустимый идентификатор клиента',

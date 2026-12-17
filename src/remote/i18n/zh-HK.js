@@ -704,6 +704,8 @@
   'error.busy': '此劍道正在比賽。',
   'error.unknown_card': '此會不認識這張會員卡。',
   'error.same_member': '兩張卡屬於同一劍手。',
+  'error.started': '比賽已經開始。',
+  'error.unknown_bout': '在本節中找不到此場比賽。',
   'error.not_training': '非訓練模式',
   'error.arena_occupied': '劍道使用中',
   'error.invalid_client': '客戶端識別碼無效',
