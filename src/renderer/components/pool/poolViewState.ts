@@ -29,6 +29,8 @@ export const POOL_SCORE_INPUT_INIT = {
   inlineEditCell: null as InlineEditCell | null,
   inlineSingleScore: '',
   cellScoreBuffer: {} as Record<string, number>,
+  /** Cases du tampon saisies avec « W » (affichées « V3 ») : copie de tieWinnerCellsRef pour le rendu */
+  bufferedWinCells: new Set<string>() as ReadonlySet<string>,
 };
 
 /** Modales et panneaux ponctuels de la vue poule */

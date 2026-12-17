@@ -112,6 +112,8 @@ export function usePoolViewState(ctx: Ctx) {
     setInlineSingleScore,
     cellScoreBuffer,
     setCellScoreBuffer,
+    bufferedWinCells,
+    setBufferedWinCells,
   } = useStateGroup(POOL_SCORE_INPUT_INIT);
   // Modales et statut spécial en attente de désignation (abandon/forfait/exclusion) (#1241)
   const {
@@ -370,6 +372,8 @@ export function usePoolViewState(ctx: Ctx) {
     setInlineSingleScore,
     cellScoreBuffer,
     setCellScoreBuffer,
+    bufferedWinCells,
+    setBufferedWinCells,
     showColumnMenu,
     setShowColumnMenu,
     showPoolConfetti,

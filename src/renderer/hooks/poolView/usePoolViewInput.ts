@@ -54,6 +54,7 @@ export function usePoolViewInput(ctx: Ctx) {
     setInlineEditCell,
     setInlineSingleScore,
     cellScoreBuffer,
+    tieWinnerCellsRef,
   } = ctx;
 
   const orderedMatches = useMemo(() => {
@@ -488,7 +489,10 @@ export function usePoolViewInput(ctx: Ctx) {
     inverted: boolean,
     buffer: Record<string, number>
   ): string => {
-    if (buffer[key] !== undefined) return String(buffer[key]);
+    if (buffer[key] !== undefined) {
+      // « W3 » reste « W3 » à la réouverture : valider sans retaper garde la victoire
+      return tieWinnerCellsRef.current.has(key) ? `W${buffer[key]}` : String(buffer[key]);
+    }
     const match = pool.matches[matchIndex];
     if (!match || match.status !== MatchStatus.FINISHED) return '';
     const own = inverted ? match.scoreB : match.scoreA;

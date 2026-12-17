@@ -35,6 +35,8 @@ interface PoolScoreMatrixProps {
   inlineEditKey?: string | null;
   inlineSingleScore?: string;
   cellScoreBuffer?: Record<string, number>;
+  /** Cases en attente saisies avec « W » (victoire sous le score max ou à égalité) */
+  bufferedWinCells?: ReadonlySet<string>;
   onInlineSingleScoreChange?: (value: string) => void;
   onInlineSubmit?: (typed?: string, backward?: boolean) => void;
   onInlineCancel?: () => void;
@@ -63,6 +65,8 @@ interface ScoreCellProps {
   isInlineEditing?: boolean;
   inlineSingleScore?: string;
   bufferedScore?: number;
+  /** Score en attente saisi avec « W » : affiché en victoire (« V3 ») */
+  bufferedWin?: boolean;
   onInlineSingleScoreChange?: (value: string) => void;
   onInlineSubmit?: (typed?: string, backward?: boolean) => void;
   onInlineCancel?: () => void;
@@ -92,6 +96,7 @@ const ScoreCell = React.memo<ScoreCellProps>(
     isInlineEditing,
     inlineSingleScore,
     bufferedScore,
+    bufferedWin,
     onInlineSingleScoreChange,
     onInlineSubmit,
     onInlineCancel,
@@ -265,7 +270,11 @@ const ScoreCell = React.memo<ScoreCellProps>(
           </>
         ) : bufferedScore !== undefined ? (
           <span className="is-9cc4cd">
-            {!isLaserSabre && maxScore > 0 && bufferedScore === maxScore ? 'V' : bufferedScore}
+            {bufferedWin
+              ? victoryLabel(bufferedScore, maxScore, isLaserSabre)
+              : !isLaserSabre && maxScore > 0 && bufferedScore === maxScore
+                ? 'V'
+                : bufferedScore}
           </span>
         ) : (
           <span className="is-7326de">-</span>
@@ -295,6 +304,7 @@ const PoolScoreMatrix: React.FC<PoolScoreMatrixProps> = ({
   inlineEditKey,
   inlineSingleScore,
   cellScoreBuffer,
+  bufferedWinCells,
   onInlineSingleScoreChange,
   onInlineSubmit,
   onInlineCancel,
@@ -736,6 +746,9 @@ const PoolScoreMatrix: React.FC<PoolScoreMatrixProps> = ({
                     isInlineEditing={simplifiedInputMode && inlineEditKey === cellKey}
                     inlineSingleScore={inlineSingleScore}
                     bufferedScore={cellScoreBuffer?.[cellKey]}
+                    bufferedWin={
+                      cellScoreBuffer?.[cellKey] !== undefined && !!bufferedWinCells?.has(cellKey)
+                    }
                     onInlineSingleScoreChange={onInlineSingleScoreChange}
                     onInlineSubmit={onInlineSubmit}
                     onInlineCancel={onInlineCancel}
