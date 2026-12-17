@@ -8,6 +8,7 @@ import { DatabaseManager } from '../../../database';
 import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
 import { Category, Gender, Weapon } from '../../../shared/types';
 import { projectCompetition } from '../../../shared/domain/journal/projectCompetition';
+import { ARTISTIC_EVENT } from '../../../shared/domain/artistic';
 import { invoke } from '../api/engine';
 import type { CommandContext } from './context';
 
@@ -288,8 +289,10 @@ d('escrime artistique (docs/adr/0088)', () => {
       performanceId: p,
       status: 'called',
     });
+    // 7 types de l'ADR-0088 déjà posés ; le 8e (relevé de temps) est ajouté ensuite
     expect(new Set(db.eventLog.getSince(id).map(e => e.type)).size).toBe(7);
     const facts = projectCompetition(db.eventLog.getSince(id) as never);
+    expect(Object.keys(ARTISTIC_EVENT)).toHaveLength(8);
     expect(facts.rounds).toHaveLength(0);
   });
 
@@ -497,5 +500,163 @@ d('escrime artistique (docs/adr/0088)', () => {
         noteBefore
       );
     }
+  });
+
+  describe('chronométrage laser (#2313)', () => {
+    const setup = async (category?: string, profileId = 'laser-asl-ffe-2026-2027') => {
+      const id = competition();
+      await call('setArtisticProfile', { competitionId: id, profileId });
+      const p = (
+        await call('registerArtisticPerformance', {
+          competitionId: id,
+          title: 'A',
+          fencerIds: [],
+          ...(category ? { category } : {}),
+        })
+      ).performanceId;
+      return { id, p, base: { competitionId: id, performanceId: p } };
+    };
+
+    afterEach(() => vi.useRealTimers());
+
+    it('relevés sur l’horloge du moteur : durée, opposition, chrono qui survit à un rafraîchissement', async () => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date('2026-12-17T10:00:00Z'));
+      const { base } = await setup('duel');
+      const mark = (kind: string, extra: object = {}) =>
+        call('markArtisticTime', { ...base, timekeeperId: 'T1', kind, ...extra });
+      await mark('performance_start');
+      vi.advanceTimersByTime(10_000);
+      await mark('opposition_start', { fighters: 2 });
+      vi.advanceTimersByTime(60_000);
+      await mark('opposition_stop');
+      // « rafraîchissement » : relecture en cours de performance, sans retour à zéro
+      vi.advanceTimersByTime(20_000);
+      let t = await call('getArtisticTiming', base);
+      expect(t.timekeepers[0]).toMatchObject({
+        state: 'running',
+        durationMs: 90_000,
+        oppositionMs: 65_000,
+      });
+      expect(t.serverNow).toBe(Date.parse('2026-12-17T10:01:30Z'));
+      expect(t.timekeepers[0].violations).toEqual([]);
+      vi.advanceTimersByTime(90_000);
+      await mark('performance_end');
+      t = await call('getArtisticTiming', base);
+      const k = t.timekeepers[0];
+      expect(k).toMatchObject({ state: 'ended', durationMs: 180_000, oppositionMs: 65_000 });
+      // 65 s sur 180 s = 36 % < 60 % : proposition, aucun point déduit
+      expect(k.violations.map((v: any) => v.kind)).toEqual(['opposition_low']);
+      expect(k.proposals[0]).toMatchObject({ decisionId: 'time:opposition_low:T1', points: 4 });
+      expect(t.provisional).toBe(true);
+      const s = await call('getArtisticState', { competitionId: base.competitionId });
+      expect(s.performances[0].category).toBe('duel');
+      expect(s.performances[0].penalties).toEqual([]);
+      expect(s.performances[0].penalties).toHaveLength(0);
+    });
+
+    it('séquence refusée, sans catégorie ou profil sans chronométrage refusés', async () => {
+      const { base } = await setup('duel');
+      const mark = (kind: string, timekeeperId = 'T1') =>
+        call('markArtisticTime', { ...base, timekeeperId, kind });
+      await expect(mark('performance_end')).rejects.toMatchObject({
+        code: 'artistic_time_mark_invalid',
+      });
+      await mark('performance_start');
+      await expect(mark('performance_start')).rejects.toMatchObject({
+        code: 'artistic_time_mark_invalid',
+      });
+      // un autre chronométreur a sa propre séquence
+      await mark('performance_start', 'T2');
+      const none = await setup();
+      await expect(
+        call('markArtisticTime', { ...none.base, timekeeperId: 'T1', kind: 'performance_start' })
+      ).rejects.toMatchObject({ code: 'artistic_timing_unavailable' });
+      const classical = await setup(undefined, 'classical-ffe-2024-v4.1');
+      await expect(
+        call('markArtisticTime', {
+          ...classical.base,
+          timekeeperId: 'T1',
+          kind: 'performance_start',
+        })
+      ).rejects.toMatchObject({ code: 'artistic_timing_unavailable' });
+    });
+
+    it('profil classique même avec catégorie : refusé ; un « at » envoyé par le client est ignoré', async () => {
+      const classical = await setup('duel', 'classical-ffe-2024-v4.1');
+      await expect(
+        call('markArtisticTime', {
+          ...classical.base,
+          timekeeperId: 'T1',
+          kind: 'performance_start',
+        })
+      ).rejects.toMatchObject({ code: 'artistic_timing_unavailable' });
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date('2026-12-17T10:00:00Z'));
+      const { base } = await setup('duel');
+      const out = await call('markArtisticTime', {
+        ...base,
+        timekeeperId: 'T1',
+        kind: 'performance_start',
+        at: 5,
+      } as never);
+      expect(out.at).toBe(Date.parse('2026-12-17T10:00:00Z'));
+    });
+
+    it('relevés divergents conservés côte à côte, jamais écrasés', async () => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date('2026-12-17T10:00:00Z'));
+      const { base } = await setup('duel');
+      const mark = (t: string, kind: string) =>
+        call('markArtisticTime', { ...base, timekeeperId: t, kind });
+      await mark('T1', 'performance_start');
+      vi.advanceTimersByTime(1_000);
+      await mark('T2', 'performance_start');
+      vi.advanceTimersByTime(179_000);
+      await mark('T1', 'performance_end');
+      vi.advanceTimersByTime(3_000);
+      await mark('T2', 'performance_end');
+      const t = await call('getArtisticTiming', base);
+      expect(t.timekeepers.map((k: any) => [k.timekeeperId, k.durationMs])).toEqual([
+        ['T1', 180_000],
+        ['T2', 182_000],
+      ]);
+      expect(t.divergence).toEqual({ durationMs: 2_000, oppositionMs: 0 });
+    });
+
+    it('combattants engagés : bornes 1 et 20 acceptées, 0 et 21 refusées ; le rejeu sportif ignore les relevés', async () => {
+      const { id, base } = await setup('battle');
+      await call('markArtisticTime', { ...base, timekeeperId: 'T1', kind: 'performance_start' });
+      const op = (fighters: number) =>
+        call('markArtisticTime', {
+          ...base,
+          timekeeperId: 'T1',
+          kind: 'opposition_start',
+          fighters,
+        });
+      await expect(op(0)).rejects.toBeDefined();
+      await expect(op(21)).rejects.toBeDefined();
+      await op(20);
+      await call('markArtisticTime', { ...base, timekeeperId: 'T1', kind: 'opposition_stop' });
+      await op(1);
+      const facts = projectCompetition(db.eventLog.getSince(id) as never);
+      expect(facts.rounds).toHaveLength(0);
+    });
+
+    it('simulation (dryRun) et prestation sortie : rien n’est écrit', async () => {
+      const { id, base } = await setup('duel');
+      const out = await call('markArtisticTime', {
+        ...base,
+        timekeeperId: 'T1',
+        kind: 'performance_start',
+        dryRun: true,
+      });
+      expect(out).toMatchObject({ dryRun: true, at: null });
+      expect(db.eventLog.getSince(id).filter(e => e.type === 'ArtisticTimeMarked')).toHaveLength(0);
+      await call('changeArtisticPerformanceStatus', { ...base, status: 'cancelled' });
+      await expect(
+        call('markArtisticTime', { ...base, timekeeperId: 'T1', kind: 'performance_start' })
+      ).rejects.toMatchObject({ code: 'artistic_performance_closed' });
+    });
   });
 });

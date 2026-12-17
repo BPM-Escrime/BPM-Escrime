@@ -127,3 +127,41 @@ describe('clôture du bulletin (#2312)', () => {
     expect(judgeScoreOf(undefined, 'single', 'j1')).toBeUndefined();
   });
 });
+
+describe('relevés de temps (#2313)', () => {
+  const head = [
+    ev(E.profileSet, { profileId: 'laser-asl-ffe-2026-2027' }),
+    ev(E.performanceRegistered, {
+      performanceId: 'a',
+      title: 'A',
+      order: 1,
+      fencerIds: [],
+      category: 'duel',
+    }),
+  ];
+  const mark = (timekeeperId: string, kind: string, at: number) =>
+    ev(E.timeMarked, { performanceId: 'a', timekeeperId, kind, at });
+
+  it('rejoue la catégorie et les relevés dans l’ordre, sans les mélanger entre chronométreurs', () => {
+    const s = projectArtistic([
+      ...head,
+      mark('T1', 'performance_start', 1000),
+      mark('T2', 'performance_start', 1500),
+    ]);
+    const p = s.performances[0];
+    expect(p.category).toBe('duel');
+    expect(p.timeMarks.map(m => [m.timekeeperId, m.at])).toEqual([
+      ['T1', 1000],
+      ['T2', 1500],
+    ]);
+  });
+
+  it('sans catégorie (journaux existants) : aucun relevé attendu', () => {
+    const s = projectArtistic([
+      head[0],
+      ev(E.performanceRegistered, { performanceId: 'a', title: 'A', order: 1, fencerIds: [] }),
+    ]);
+    expect(s.performances[0].category ?? null).toBeNull();
+    expect(s.performances[0].timeMarks).toEqual([]);
+  });
+});

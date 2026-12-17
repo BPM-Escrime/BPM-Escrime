@@ -279,3 +279,17 @@ describe('classement et départage', () => {
     expect(withTag.n1).toBeCloseTo((8 * 0.8 + 0) / 2, 9);
   });
 });
+
+describe('pénalité issue du chronométrage (#2313)', () => {
+  const judges = [ballot('a', 10), ballot('b', 8), ballot('c', 6)];
+  it('note provisoire si une décision « time:… » dépend d’un arrondi non confirmé', () => {
+    const cfg = { profileId: LA.id };
+    expect(scoreLaserPerformance(LA, cfg, judges, [{ id: 'jury-1', points: 1 }]).provisional).toBe(
+      false
+    );
+    expect(
+      scoreLaserPerformance(LA, cfg, judges, [{ id: 'time:duration_short:T1', points: 1 }])
+        .provisional
+    ).toBe(true);
+  });
+});

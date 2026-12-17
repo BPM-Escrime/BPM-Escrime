@@ -13,6 +13,11 @@ import {
   ArtisticConfigError,
   canChangeStatus,
   judgeScoreOf,
+  canMark,
+  divergenceOf,
+  sheetOf,
+  timingRulesOf,
+  TIMING_PENALTY_ROUNDING_UNCONFIRMED,
   nextStatusOf,
   nextOrderOf,
   getArtisticProfile,
@@ -118,6 +123,7 @@ export function getArtisticState(
         order: p.order,
         fencerIds: [...p.fencerIds],
         status: p.status,
+        category: p.category,
         nextStatus: nextStatusOf(p.status),
         ballots: p.ballots.map(b => ({
           program: b.program,
@@ -207,6 +213,7 @@ export function registerArtisticPerformance(
         title: input.title,
         order: input.order ?? nextOrderOf(state.performances.map(p => p.order)),
         fencerIds: input.fencerIds,
+        ...(input.category ? { category: input.category } : {}),
       },
     },
   ]);
@@ -266,6 +273,99 @@ export function submitArtisticBallot(
     },
   ]);
   return { dryRun: false, ballotVersion };
+}
+
+function requireTiming(state: ArtisticState, performanceId: string) {
+  const { profile } = requireProfile(state);
+  const perf = requirePerformance(state, performanceId);
+  const rules = timingRulesOf(profile.id);
+  if (!rules || !perf.category) {
+    throw new CommandError(
+      'artistic_timing_unavailable',
+      !rules ? 'Le profil n’a pas de chronométrage' : 'Prestation sans catégorie'
+    );
+  }
+  return { perf, timing: rules, category: perf.category, profile };
+}
+
+export function markArtisticTime(
+  ctx: CommandContext,
+  input: WriteIn<'markArtisticTime'>
+): Out<'markArtisticTime'> {
+  const id = getCompetitionOrThrow(ctx, input.competitionId).id;
+  const state = stateOf(ctx, id);
+  const { perf } = requireTiming(state, input.performanceId);
+  requireOpen(perf.status);
+  const mine = perf.timeMarks.filter(m => m.timekeeperId === input.timekeeperId);
+  if (!canMark(mine, input.kind)) {
+    throw new CommandError(
+      'artistic_time_mark_invalid',
+      `Relevé « ${input.kind} » hors séquence pour ${input.timekeeperId}`
+    );
+  }
+  if (input.dryRun) return { dryRun: true, at: null };
+  // Horloge du moteur : seule autorité de temps (un chronométreur n'envoie pas d'heure).
+  const at = Date.now();
+  recordEvents(ctx, id, [
+    {
+      type: EVENT.timeMarked,
+      payload: {
+        performanceId: input.performanceId,
+        timekeeperId: input.timekeeperId,
+        kind: input.kind,
+        at,
+        ...(input.kind === 'opposition_start' && input.fighters
+          ? { fighters: input.fighters }
+          : {}),
+      },
+    },
+  ]);
+  return { dryRun: false, at };
+}
+
+export function getArtisticTiming(
+  ctx: CommandContext,
+  input: In<'getArtisticTiming'>
+): Out<'getArtisticTiming'> {
+  const id = getCompetitionOrThrow(ctx, input.competitionId).id;
+  const state = stateOf(ctx, id);
+  const { profile } = requireProfile(state);
+  const perf = requirePerformance(state, input.performanceId);
+  const now = Date.now();
+  const timing = timingRulesOf(profile.id);
+  const category = perf.category;
+  if (!timing || !category) {
+    return {
+      serverNow: now,
+      category,
+      limits: null,
+      timekeepers: [],
+      divergence: null,
+      provisional: false,
+    };
+  }
+  const ids = [...new Set(perf.timeMarks.map(m => m.timekeeperId))];
+  const sheets = ids.map(t =>
+    sheetOf(
+      t,
+      perf.timeMarks.filter(m => m.timekeeperId === t),
+      timing,
+      category,
+      now
+    )
+  );
+  return {
+    serverNow: now,
+    category,
+    limits: { ...timing.categories[category] },
+    timekeepers: sheets.map(s => ({
+      ...s,
+      violations: s.violations.map(v => ({ ...v })),
+      proposals: s.proposals.map(p => ({ ...p })),
+    })),
+    divergence: divergenceOf(sheets),
+    provisional: TIMING_PENALTY_ROUNDING_UNCONFIRMED,
+  };
 }
 
 export function closeArtisticBallot(
@@ -382,6 +482,8 @@ export const artisticHandlers = {
   submitArtisticBallot: strip<In<'submitArtisticBallot'>, Out<'submitArtisticBallot'>>(
     submitArtisticBallot
   ),
+  markArtisticTime: strip<In<'markArtisticTime'>, Out<'markArtisticTime'>>(markArtisticTime),
+  getArtisticTiming,
   closeArtisticBallot: strip<In<'closeArtisticBallot'>, Out<'closeArtisticBallot'>>(
     closeArtisticBallot
   ),

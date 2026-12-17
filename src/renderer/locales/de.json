@@ -1114,7 +1114,9 @@
     "artistic_performance_closed": "Prestation bestätigt, veröffentlicht oder zurückgezogen: keine Bewertungsbögen oder Strafen mehr",
     "artistic_status_refused": "Statusänderung der Prestation abgelehnt",
     "artistic_ballot_not_found": "Kein Bewertungsbogen dieses Kampfrichters für dieses Programm.",
-    "artistic_ballot_incomplete": "Bewertungsbogen unvollständig: alle Phrasen und Kriterien bewerten, bevor er abgeschlossen wird."
+    "artistic_ballot_incomplete": "Bewertungsbogen unvollständig: alle Phrasen und Kriterien bewerten, bevor er abgeschlossen wird.",
+    "artistic_time_mark_invalid": "Zeitmessung widerspricht der Abfolge dieses Zeitnehmers",
+    "artistic_timing_unavailable": "Keine Zeitmessung: Profil ohne Dauerregeln oder Darbietung ohne Kategorie"
   },
   "properties": {
     "backup_dir_label": "Eigener Sicherungsordner (optional)",
@@ -5594,6 +5596,28 @@
     "close_ballot": "Meinen Bewertungsbogen abschließen",
     "close_confirm": "Bewertungsbogen abschließen und übermitteln?",
     "close_hint": "Bewertungsbogen vollständig: abschließen, um ihn an die Jury zu übermitteln.",
-    "ballot_closed": "Bewertungsbogen abgeschlossen (Version {{v}}). Eine Korrektur erfordert einen neuen Abschluss."
+    "ballot_closed": "Bewertungsbogen abgeschlossen (Version {{v}}). Eine Korrektur erfordert einen neuen Abschluss.",
+    "timing": "Zeitmessung",
+    "timing_limits": "Dauer {{min}} bis {{max}} ; Gegenwirkung ≥ {{ratio}} %",
+    "timekeeper": "Zeitnehmer",
+    "time_start": "Beginn",
+    "time_end": "Ende",
+    "time_opposition_start": "Beginn der Gegenwirkung",
+    "time_opposition_stop": "Ende der Gegenwirkung",
+    "time_fighters": "Beteiligte Fechter",
+    "time_duration": "Dauer",
+    "time_opposition": "Gegenwirkung",
+    "time_gaps": "Abweichungen",
+    "time_duration_short": "Zu kurz",
+    "time_duration_long": "Zu lang",
+    "time_opposition_low": "Unzureichende Gegenwirkung",
+    "time_decide": "−{{n}} Pkt. festlegen",
+    "time_divergence": "Abweichende Messungen: Dauer {{duration}}, Gegenwirkung {{opposition}}. Die DT entscheidet.",
+    "time_provisional": "Vorläufige Dauerstrafen: Rundung nicht bestätigt.",
+    "category": "Kategorie",
+    "category_none": "Ohne Zeitmessung",
+    "category_duel": "Duell",
+    "category_battle": "Schlacht",
+    "category_ensemble": "Ensemble"
   }
 }

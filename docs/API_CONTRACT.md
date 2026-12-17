@@ -82,6 +82,8 @@ journalisée). Données jointes : `revision_conflict` → `{ revision, missing }
 | `artistic_performance_closed` | rule | Prestation validée, publiée ou sortie : plus de bulletin ni de pénalité |
 | `artistic_ballot_not_found` | not_found | Aucun bulletin du juge pour ce programme |
 | `artistic_ballot_incomplete` | rule | Bulletin incomplet : une phrase ou un critère n’est pas noté, il ne peut pas être clôturé |
+| `artistic_time_mark_invalid` | rule | Relevé de temps hors séquence (début deux fois, fin avant début, opposition non ouverte…) |
+| `artistic_timing_unavailable` | rule | Chronométrage indisponible : prestation sans catégorie ou profil sans chronométrage |
 | `artistic_status_refused` | rule | Changement d’état de prestation refusé |
 | `fencer_not_found` | not_found | Tireur introuvable dans l’épreuve |
 | `referee_not_found` | not_found | Arbitre introuvable |

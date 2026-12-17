@@ -1114,7 +1114,9 @@
     "artistic_performance_closed": "Apresentação validada, publicada ou retirada: já não há boletins nem penalizações",
     "artistic_status_refused": "Alteração de estado da apresentação recusada",
     "artistic_ballot_not_found": "Não há boletim deste juiz para este programa.",
-    "artistic_ballot_incomplete": "Boletim incompleto: atribuir nota a todas as frases e critérios antes de o fechar."
+    "artistic_ballot_incomplete": "Boletim incompleto: atribuir nota a todas as frases e critérios antes de o fechar.",
+    "artistic_time_mark_invalid": "Registo de tempo incoerente com a sequência deste cronometrista",
+    "artistic_timing_unavailable": "Sem cronometragem: perfil sem regras de duração ou prestação sem categoria"
   },
   "properties": {
     "backup_dir_label": "Pasta de cópias dedicada (opcional)",
@@ -5594,6 +5596,28 @@
     "close_ballot": "Fechar o meu boletim",
     "close_confirm": "Fechar e enviar o boletim?",
     "close_hint": "Boletim completo: feche-o para o enviar ao júri.",
-    "ballot_closed": "Boletim fechado (versão {{v}}). Uma correção exige um novo fecho."
+    "ballot_closed": "Boletim fechado (versão {{v}}). Uma correção exige um novo fecho.",
+    "timing": "Cronometragem",
+    "timing_limits": "Duração de {{min}} a {{max}} ; oposição ≥ {{ratio}} %",
+    "timekeeper": "Cronometrista",
+    "time_start": "Início",
+    "time_end": "Fim",
+    "time_opposition_start": "Início da oposição",
+    "time_opposition_stop": "Fim da oposição",
+    "time_fighters": "Combatentes inscritos",
+    "time_duration": "Duração",
+    "time_opposition": "Oposição",
+    "time_gaps": "Diferenças",
+    "time_duration_short": "Muito curta",
+    "time_duration_long": "Muito longa",
+    "time_opposition_low": "Oposição insuficiente",
+    "time_decide": "Decidir −{{n}} pt",
+    "time_divergence": "Registos divergentes: duração {{duration}}, oposição {{opposition}}. O DT decide.",
+    "time_provisional": "Penalizações de duração provisórias: arredondamento não confirmado.",
+    "category": "Categoria",
+    "category_none": "Sem cronometragem",
+    "category_duel": "Duelo",
+    "category_battle": "Batalha",
+    "category_ensemble": "Conjunto"
   }
 }

@@ -22,6 +22,30 @@ export interface PhraseMark {
 /** Règle dont la source réglementaire n'est pas validée : le résultat est alors provisoire. */
 export type UnconfirmedRule = 'extremes_removal' | 'level_aggregation' | 'free_criteria_scale';
 
+/** Catégorie d'une prestation laser : duel, bataille, mouvement d'ensemble. */
+export type PerformanceCategory = 'duel' | 'battle' | 'ensemble';
+
+export interface CategoryTiming {
+  /** Durée de performance (ding de début, ding de fin), bornes incluses. */
+  readonly minMs: number;
+  readonly maxMs: number;
+  /** Part minimale du temps d'opposition dans la durée ; null : aucune exigence. */
+  readonly oppositionRatio: number | null;
+  /** Combattants engagés dans un même échange pour que le temps compte comme opposition. */
+  readonly minFighters: number;
+}
+
+/** Chronométrage réglementaire d'un profil (durée, temps d'opposition, respiration). */
+export interface TimingRules {
+  /** Temps de respiration compté après une action d'opposition. */
+  readonly breathingMs: number;
+  readonly categories: Readonly<Record<PerformanceCategory, CategoryTiming>>;
+  /** Un point de pénalité proposé par tranche de ce temps hors des bornes de durée. */
+  readonly durationPenaltyStepMs: number;
+  /** Un point de pénalité proposé par tranche de cette part de la durée d'opposition manquante. */
+  readonly oppositionPenaltyStepRatio: number;
+}
+
 export interface ArtisticProfile {
   readonly id: string;
   readonly version: string;

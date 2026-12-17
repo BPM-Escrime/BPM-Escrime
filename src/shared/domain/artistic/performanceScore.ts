@@ -15,6 +15,7 @@ import type {
 } from './artistic.types';
 import { assertArtisticConfig, assertProfileFormula } from './profiles';
 import { criteriaMean, levelAggregatedMean, weightedPhrasesMean } from './judgeMarks';
+import { isTimingDecision, TIMING_PENALTY_ROUNDING_UNCONFIRMED } from './timing';
 import { extremeIndexes, mean, sumPenalties } from './scoreMath';
 
 export interface JudgeBallot {
@@ -118,7 +119,14 @@ function aggregateJury(
   };
 }
 
-function isProvisional(profile: ArtisticProfile, config: ArtisticConfig): boolean {
+function isProvisional(
+  profile: ArtisticProfile,
+  config: ArtisticConfig,
+  penalties: readonly PenaltyDecision[] = []
+): boolean {
+  // Pénalité issue d'une proposition de chronométrage (id « time:… ») : arrondi non confirmé
+  if (TIMING_PENALTY_ROUNDING_UNCONFIRMED && penalties.some(d => isTimingDecision(d.id)))
+    return true;
   if (profile.unconfirmed.includes('level_aggregation')) return true;
   if (profile.unconfirmed.includes('free_criteria_scale')) return true;
   return config.dropExtremes === true && profile.unconfirmed.includes('extremes_removal');
@@ -139,7 +147,7 @@ export function scoreLaserPerformance(
   const status = pen.eliminated ? 'eliminated' : agg.complete ? 'complete' : 'incomplete';
   return {
     status,
-    provisional: isProvisional(profile, config),
+    provisional: isProvisional(profile, config, penalties),
     judges,
     dropped: agg.dropped,
     meanTotal: agg.meanTotal,
@@ -181,7 +189,7 @@ export function scoreClassicalPerformance(
   const combined = complete ? ((t.meanTotal as number) + (f.meanTotal as number)) / 2 : null;
   return {
     status,
-    provisional: isProvisional(profile, config),
+    provisional: isProvisional(profile, config, penalties),
     judges: [...tJudges, ...fJudges],
     dropped: [...t.dropped, ...f.dropped],
     meanTotal: combined,

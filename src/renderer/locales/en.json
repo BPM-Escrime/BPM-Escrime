@@ -1114,7 +1114,9 @@
     "artistic_performance_closed": "Performance validated, published or withdrawn: no more ballots or penalties",
     "artistic_status_refused": "Performance status change refused",
     "artistic_ballot_not_found": "No ballot from this judge for this program.",
-    "artistic_ballot_incomplete": "Incomplete ballot: mark every phrase and criterion before closing it."
+    "artistic_ballot_incomplete": "Incomplete ballot: mark every phrase and criterion before closing it.",
+    "artistic_time_mark_invalid": "Time mark inconsistent with this timekeeper’s sequence",
+    "artistic_timing_unavailable": "No timing: profile has no duration rules or performance has no category"
   },
   "properties": {
     "backup_dir_label": "Dedicated backup folder (optional)",
@@ -5594,6 +5596,28 @@
     "close_ballot": "Close my ballot",
     "close_confirm": "Close and send the ballot?",
     "close_hint": "Ballot complete: close it to send it to the jury.",
-    "ballot_closed": "Ballot closed (version {{v}}). A correction needs a new closure."
+    "ballot_closed": "Ballot closed (version {{v}}). A correction needs a new closure.",
+    "timing": "Timing",
+    "timing_limits": "Duration {{min}} to {{max}}; opposition ≥ {{ratio}}%",
+    "timekeeper": "Timekeeper",
+    "time_start": "Start",
+    "time_end": "End",
+    "time_opposition_start": "Opposition start",
+    "time_opposition_stop": "Opposition stop",
+    "time_fighters": "Fighters engaged",
+    "time_duration": "Duration",
+    "time_opposition": "Opposition",
+    "time_gaps": "Deviations",
+    "time_duration_short": "Too short",
+    "time_duration_long": "Too long",
+    "time_opposition_low": "Not enough opposition",
+    "time_decide": "Decide −{{n}} pt",
+    "time_divergence": "Readings differ: duration {{duration}}, opposition {{opposition}}. The tournament director decides.",
+    "time_provisional": "Duration penalties are provisional: rounding not confirmed.",
+    "category": "Category",
+    "category_none": "No timing",
+    "category_duel": "Duel",
+    "category_battle": "Battle",
+    "category_ensemble": "Ensemble"
   }
 }

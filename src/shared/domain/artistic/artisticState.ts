@@ -4,8 +4,10 @@
  * Licensed under GPL-3.0
  */
 
+import type { TimeMark } from './timing';
 import type {
   ArtisticConfig,
+  PerformanceCategory,
   Mark,
   PenaltyDecision,
   PhraseMark,
@@ -27,6 +29,7 @@ export const ARTISTIC_EVENT = {
   juryComposed: 'ArtisticJuryComposed',
   ballotSubmitted: 'ArtisticBallotSubmitted',
   ballotClosed: 'ArtisticBallotClosed',
+  timeMarked: 'ArtisticTimeMarked',
   penaltyDecided: 'ArtisticPenaltyDecided',
   statusChanged: 'ArtisticPerformanceStatusChanged',
 } as const;
@@ -106,6 +109,10 @@ export interface PerformanceState {
   readonly order: number;
   readonly fencerIds: readonly string[];
   readonly status: PerformanceStatus;
+  /** Catégorie laser (duel, bataille, ensemble) ; absente : aucun contrôle de chronométrage. */
+  readonly category: PerformanceCategory | null;
+  /** Relevés des chronométreurs, dans l'ordre du journal (faits, jamais écrasés). */
+  readonly timeMarks: readonly TimeMark[];
   readonly ballots: readonly StoredBallot[];
   readonly penalties: readonly PenaltyDecision[];
 }
@@ -145,6 +152,11 @@ interface EventPayload {
   points: number;
   eliminated?: boolean;
   status: PerformanceStatus;
+  category?: PerformanceCategory;
+  timekeeperId: string;
+  kind: TimeMark['kind'];
+  at: number;
+  fighters?: number;
 }
 
 const EMPTY: ArtisticState = { profile: null, jury: null, performances: [] };
@@ -173,6 +185,8 @@ export function projectArtistic(events: readonly ArtisticReplayEvent[]): Artisti
           order: p.order,
           fencerIds: p.fencerIds,
           status: 'planned',
+          category: p.category ?? null,
+          timeMarks: [],
           ballots: [],
           penalties: [],
         });
@@ -203,6 +217,20 @@ export function projectArtistic(events: readonly ArtisticReplayEvent[]): Artisti
               ? { ...b, closed: true }
               : b
           ),
+        }));
+        break;
+      case ARTISTIC_EVENT.timeMarked:
+        patch(p.performanceId, x => ({
+          ...x,
+          timeMarks: [
+            ...x.timeMarks,
+            {
+              timekeeperId: p.timekeeperId,
+              kind: p.kind,
+              at: p.at,
+              ...(p.fighters === undefined ? {} : { fighters: p.fighters }),
+            },
+          ],
         }));
         break;
       case ARTISTIC_EVENT.penaltyDecided:

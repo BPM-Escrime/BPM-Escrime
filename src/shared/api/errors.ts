@@ -59,6 +59,14 @@ export const ERRORS = {
     'rule',
     'Bulletin incomplet : une phrase ou un critère n’est pas noté, il ne peut pas être clôturé'
   ),
+  artistic_time_mark_invalid: e(
+    'rule',
+    'Relevé de temps hors séquence (début deux fois, fin avant début, opposition non ouverte…)'
+  ),
+  artistic_timing_unavailable: e(
+    'rule',
+    'Chronométrage indisponible : prestation sans catégorie ou profil sans chronométrage'
+  ),
   artistic_status_refused: e('rule', 'Changement d’état de prestation refusé'),
   fencer_not_found: e('not_found', 'Tireur introuvable dans l’épreuve'),
   referee_not_found: e('not_found', 'Arbitre introuvable'),

@@ -120,10 +120,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 37 | 351 |
-| `src/main/` | 250 | 2431 |
+| `src/main/` | 250 | 2439 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 68 | 368 |
-| `src/renderer/components/` | 220 | 1466 |
+| `src/renderer/components/` | 221 | 1474 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
 | `src/remote/` | 71 | 542 |
 | `src/renderer/api/` | 10 | 47 |
@@ -136,14 +136,14 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 6 | 29 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
-| `src/shared/api/` | 8 | 44 |
-| `src/shared/domain/` | 148 | 2027 |
+| `src/shared/api/` | 8 | 45 |
+| `src/shared/domain/` | 149 | 2047 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1003** | **8752** |
+| **Total** | **1005** | **8789** |
 
-Unitaires : 974 fichiers, 8682 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 976 fichiers, 8719 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3852,7 +3852,7 @@ Unitaires : 974 fichiers, 8682 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/artistic.test.ts</code> — 13 tests</summary>
+<summary><code>src/main/engine/commands/artistic.test.ts</code> — 21 tests</summary>
 
 - profils listés, N3 absent
 - refuse N3, profil inconnu et prestation sans profil
@@ -3867,6 +3867,15 @@ Unitaires : 974 fichiers, 8682 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - bulletin relu : version 0 vide, phrases et annotation « manquante » conservées
 - profils : barème de saisie exposé
 - annotation « manquante » : même note finale qu’un zéro simple
+- clôture du bulletin : refusée si inconnu ou incomplet, versionnée, rouverte par une correction
+- clôture refusée pour une prestation publiée, retirée, exclue ou annulée ; la note ne bouge pas
+- **chronométrage laser (#2313)**
+  - relevés sur l’horloge du moteur : durée, opposition, chrono qui survit à un rafraîchissement
+  - séquence refusée, sans catégorie ou profil sans chronométrage refusés
+  - profil classique même avec catégorie : refusé ; un « at » envoyé par le client est ignoré
+  - relevés divergents conservés côte à côte, jamais écrasés
+  - combattants engagés : bornes 1 et 20 acceptées, 0 et 21 refusées ; le rejeu sportif ignore les relevés
+  - simulation (dryRun) et prestation sortie : rien n’est écrit
 
 </details>
 
@@ -9902,7 +9911,7 @@ Unitaires : 974 fichiers, 8682 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/JudgeSheet.test.tsx</code> — 12 tests</summary>
+<summary><code>src/renderer/components/artistic/JudgeSheet.test.tsx</code> — 15 tests</summary>
 
 - **JudgeSheet**
   - 20 phrases notées à la suite, sans saisir de numéro ; la suivante s’affiche seule
@@ -9917,6 +9926,21 @@ Unitaires : 974 fichiers, 8682 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - critères : vide = null, valeur envoyée à la sortie du champ, hors barème refusée
   - autre note décimale dans le barème
   - sous-total et complétude lus du moteur
+  - clôture : impossible tant que le bulletin est incomplet
+  - clôture : confirmation, commande, annulation sans envoi
+  - bulletin clôturé : annoncé sans bouton ; une correction reste possible
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/artistic/TimekeeperPanel.test.tsx</code> — 5 tests</summary>
+
+- **TimekeeperPanel**
+  - formate le chrono
+  - rien sans chronométrage
+  - avant le début : seul « Début » est actif, le relevé ne porte aucun instant
+  - en cours : opposition avec combattants, puis fin
+  - proposition : décidée par decideArtisticPenalty avec son identifiant
 
 </details>
 
@@ -13452,10 +13476,11 @@ Unitaires : 974 fichiers, 8682 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/api/contractLegacy.test.ts</code> — 1 test</summary>
+<summary><code>src/shared/api/contractLegacy.test.ts</code> — 2 tests</summary>
 
 - **correspondance des anciens droits (ADR-0054 § 1)**
   - chaque opération du contrat a son ancien droit, et seulement celles-là
+  - escrime artistique (ADR-0088) : bulletin relu en lecture, saisie et clôture en saisie
 
 </details>
 
@@ -13686,7 +13711,7 @@ Unitaires : 974 fichiers, 8682 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/artistic/artistic.test.ts</code> — 20 tests</summary>
+<summary><code>src/shared/domain/artistic/artistic.test.ts</code> — 21 tests</summary>
 
 - **profils**
   - N3 absent des deux profils officiels, config N3 refusée
@@ -13714,11 +13739,13 @@ Unitaires : 974 fichiers, 8682 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - égalité : sans pénalité, puis N1, puis N2, puis jury
   - classique : départage par la meilleure note technique
   - phrase « manquante » : annotation ignorée du calcul, zéro compté au dénominateur
+- **pénalité issue du chronométrage (#2313)**
+  - note provisoire si une décision « time:… » dépend d’un arrondi non confirmé
 
 </details>
 
 <details>
-<summary><code>src/shared/domain/artistic/artisticState.test.ts</code> — 6 tests</summary>
+<summary><code>src/shared/domain/artistic/artisticState.test.ts</code> — 10 tests</summary>
 
 - **transitions d’état**
   - une étape en avant, interruption et reprise, sortie hors publiée
@@ -13728,6 +13755,12 @@ Unitaires : 974 fichiers, 8682 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - rejeu identique et note : (2×10 + 8) − 1 = 27
   - journal vide : état vide, aucun classement
   - numéro de passage suivant : à la suite du plus grand
+- **clôture du bulletin (#2312)**
+  - clos pour la version clôturée seulement ; une correction ou une clôture périmée ne comptent pas
+  - judgeScoreOf : note du juge pour son programme, absente sinon
+- **relevés de temps (#2313)**
+  - rejoue la catégorie et les relevés dans l’ordre, sans les mélanger entre chronométreurs
+  - sans catégorie (journaux existants) : aucun relevé attendu
 
 </details>
 
@@ -13742,6 +13775,31 @@ Unitaires : 974 fichiers, 8682 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - phrase manquante : zéro annoté, annulable, note ultérieure remplace l’annotation
   - pas de trou dans la feuille ; la source n’est pas modifiée
   - sameSheet : doublon détecté, critères vides = null
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/artistic/timing.test.ts</code> — 15 tests</summary>
+
+- **profils : chronométrage**
+  - laser : bornes du Livret 4 ; classique : aucun chronométrage
+- **temps d’opposition**
+  - respiration de 5 s après chaque action, bornée par la fin de performance
+  - actions rapprochées : la respiration ne se compte pas deux fois
+  - exemple du règlement : performance de 80 s, 48 s d’opposition minimum (60 %)
+  - bataille : un échange à moins de 3 combattants ne compte pas
+  - duel : combattants non relevés comptent (2 par défaut) ; bataille : jamais
+  - opposition en cours : comptée jusqu’à maintenant ; avant le début : zéro
+- **contrôles et propositions (jamais de déduction)**
+  - durée dans les bornes et opposition suffisante : rien à proposer
+  - durée trop longue : une proposition d’un point par tranche de 10 s
+  - durée trop courte (duel \< 2 min)
+  - opposition manquante : un point par 5 % de la durée
+  - mouvement d’ensemble : aucune exigence d’opposition
+  - performance en cours : durée provisoire, aucun contrôle encore
+  - plusieurs chronométreurs : relevés distincts, écart exposé
+- **séquence des relevés**
+  - début une fois, fin après début, opposition ouverte puis fermée
 
 </details>
 

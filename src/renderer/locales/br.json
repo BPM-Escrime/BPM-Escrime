@@ -1114,7 +1114,9 @@
     "artistic_performance_closed": "Perfomañs aotreet, embannet pe tennet kuit: paperioù-bleuñv ha kosgoù ebet ken",
     "artistic_status_refused": "Chench stad ar perfomañs nac'het",
     "artistic_ballot_not_found": "Paper-bleuñv ebet eus ar varner-mañ evit ar programm-mañ.",
-    "artistic_ballot_incomplete": "Paper-bleuñv diglok : notit an holl frazennoù ha an holl kriterioù a-raok serriñ anezhañ."
+    "artistic_ballot_incomplete": "Paper-bleuñv diglok : notit an holl frazennoù ha an holl kriterioù a-raok serriñ anezhañ.",
+    "artistic_time_mark_invalid": "Amzer ar gwir ne glot ket gant urzh an amzeriner-mañ",
+    "artistic_timing_unavailable": "Amzeriñ ebet : profil hep reolennoù padelezh pe arc’hwel hep rummad"
   },
   "properties": {
     "backup_dir_label": "Teuliad gopioù dedennet (diret)",
@@ -5594,6 +5596,28 @@
     "close_ballot": "Serriñ ma paper-bleuñv",
     "close_confirm": "Serriñ ha kas ar paper-bleuñv ?",
     "close_hint": "Paper-bleuñv klok : serriñ anezhañ evit kas anezhañ d'ar jury.",
-    "ballot_closed": "Paper-bleuñv serret (stumm {{v}}). Ur reizhadenn a ginnig ur serradenn nevez."
+    "ballot_closed": "Paper-bleuñv serret (stumm {{v}}). Ur reizhadenn a ginnig ur serradenn nevez.",
+    "timing": "Amzeriñ",
+    "timing_limits": "Padelezh {{min}} da {{max}} ; gwrthlavar ≥ {{ratio}} %",
+    "timekeeper": "Amzeriner",
+    "time_start": "Kregiñ",
+    "time_end": "Echuiñ",
+    "time_opposition_start": "Kregiñ ar gwrthlavar",
+    "time_opposition_stop": "Echuiñ ar gwrthlavar",
+    "time_fighters": "Tennerien enskrivet",
+    "time_duration": "Padelezh",
+    "time_opposition": "Gwrthlavar",
+    "time_gaps": "Diferañsoù",
+    "time_duration_short": "Re verr",
+    "time_duration_long": "Re hir",
+    "time_opposition_low": "Gwrthlavar nebeut",
+    "time_decide": "Diviz −{{n}} pt",
+    "time_divergence": "Notennoù disheñvel : padelezh {{duration}}, gwrthlavar {{opposition}}. An DT a dermen.",
+    "time_provisional": "Kastizoù padelezh dic’hortoz : arrodiñ dizadorus.",
+    "category": "Rummad",
+    "category_none": "Hep amzeriñ",
+    "category_duel": "Duel",
+    "category_battle": "Emgann",
+    "category_ensemble": "Strollad"
   }
 }

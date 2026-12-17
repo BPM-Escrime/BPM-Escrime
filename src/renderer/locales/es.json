@@ -1114,7 +1114,9 @@
     "artistic_performance_closed": "Prestación validada, publicada o retirada: ya no hay boletines ni penalizaciones",
     "artistic_status_refused": "Cambio de estado de la prestación rechazado",
     "artistic_ballot_not_found": "No hay ningún boletín de este juez para este programa.",
-    "artistic_ballot_incomplete": "Boletín incompleto: puntuar todas las frases y todos los criterios antes de cerrarlo."
+    "artistic_ballot_incomplete": "Boletín incompleto: puntuar todas las frases y todos los criterios antes de cerrarlo.",
+    "artistic_time_mark_invalid": "Registro de tiempo incoherente con la secuencia de este cronometrador",
+    "artistic_timing_unavailable": "Sin cronometraje: perfil sin reglas de duración o actuación sin categoría"
   },
   "properties": {
     "backup_dir_label": "Carpeta de copias dedicada (opcional)",
@@ -5594,6 +5596,28 @@
     "close_ballot": "Cerrar mi boletín",
     "close_confirm": "¿Cerrar y enviar el boletín?",
     "close_hint": "Boletín completo: cerrarlo para enviarlo al jurado.",
-    "ballot_closed": "Boletín cerrado (versión {{v}}). Una corrección requiere un nuevo cierre."
+    "ballot_closed": "Boletín cerrado (versión {{v}}). Una corrección requiere un nuevo cierre.",
+    "timing": "Cronometraje",
+    "timing_limits": "Duración de {{min}} a {{max}} ; oposición ≥ {{ratio}} %",
+    "timekeeper": "Cronometrador",
+    "time_start": "Inicio",
+    "time_end": "Fin",
+    "time_opposition_start": "Inicio de oposición",
+    "time_opposition_stop": "Fin de oposición",
+    "time_fighters": "Tiradores comprometidos",
+    "time_duration": "Duración",
+    "time_opposition": "Oposición",
+    "time_gaps": "Diferencias",
+    "time_duration_short": "Demasiado corto",
+    "time_duration_long": "Demasiado largo",
+    "time_opposition_low": "Oposición insuficiente",
+    "time_decide": "Decidir −{{n}} pt",
+    "time_divergence": "Registros divergentes: duración {{duration}}, oposición {{opposition}}. El DT decide.",
+    "time_provisional": "Penalizaciones de duración provisionales: redondeo no confirmado.",
+    "category": "Categoría",
+    "category_none": "Sin cronometraje",
+    "category_duel": "Duelo",
+    "category_battle": "Batalla",
+    "category_ensemble": "Conjunto"
   }
 }
