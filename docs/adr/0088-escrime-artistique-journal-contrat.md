@@ -22,7 +22,7 @@ le poste seul et les écrans servis par le poste peuvent avancer dès maintenant
   personnelle ; participants et juges par identifiant) :
   `ArtisticProfileSet`, `ArtisticPerformanceRegistered`, `ArtisticJuryComposed`,
   `ArtisticBallotSubmitted`, `ArtisticPenaltyDecided`, `ArtisticPerformanceStatusChanged`.
-  _(Amendé le 2026-12-17 : ajout)_ Une phrase de `ArtisticBallotSubmitted` porte en option `missing: true` (phrase non jouée, zéro décidé par le juge) ; champ additif, `schemaVersion` reste 1, les journaux existants se rejouent à l'identique, le calcul l'ignore.
+  _(Amendé le 2026-12-17 : ajout)_ Une phrase de `ArtisticBallotSubmitted` porte en option `missing: true` (phrase non jouée, zéro décidé par le juge) ; champ additif, `schemaVersion` reste 1, les journaux existants se rejouent à l'identique, le calcul l'ignore. Absence de `missing` = phrase non annotée (note saisie ou non notée, jamais « manquante »).
   Le titre d'une prestation est une donnée d'épreuve (titre puis numéro de passage), pas un nom.
   Le rejeu sportif (`projectCompetition`) les ignore.
 - **Un bulletin = un fait** : `(performanceId, program, judgeId)` identifie le bulletin ;
@@ -67,7 +67,7 @@ finished → deliberating → validated → published`, avec `interrupted` depui
 - Aucune migration ; sauvegardes `.bpm` et journal existants suffisent.
 - Coût : 6 événements, 9 opérations _(Amendé le 2026-12-17 : remplace « 8 opérations »)_, un module de commandes, des erreurs au catalogue,
   `docs/API_CONTRACT.md` et `docs/MCP.md` régénérés.
-- Limite : toute lecture rejoue le journal de l'épreuve ; acceptable (centaines de bulletins). _(Amendé le 2026-12-17 : ajout)_ La feuille de juge écrit un `ArtisticBallotSubmitted` par note (quelques dizaines par juge et par prestation) ; le volume du journal reste acceptable, un regroupement par lot d'envois serait une ADR propre.
+- Limite : toute lecture rejoue le journal de l'épreuve ; acceptable (centaines de bulletins). _(Amendé le 2026-12-17 : ajout)_ La feuille de juge écrit un `ArtisticBallotSubmitted` par note (quelques dizaines par juge et par prestation) ; le volume du journal reste acceptable, un regroupement par lot d'envois serait une ADR propre. Chaque envoi remplace le bulletin entier : « un bulletin = un fait » reste vrai, ce n'est pas un événement par note au sens des alternatives écartées.
 
 ## Alternatives écartées
 
