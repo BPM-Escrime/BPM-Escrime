@@ -480,6 +480,175 @@
     return btn;
   }
 
+  /** Combats terminés de la séance : liste avec suppression (retire aussi leurs statistiques) */
+  async function showHistory(win, clubName) {
+    var doc = win.document;
+    if (doc.getElementById('club-history-overlay')) return;
+    var overlay = el(
+      doc,
+      'div',
+      'position:fixed;inset:0;z-index:10000;background:var(--slate-900);color:var(--color-white);' +
+        'display:flex;align-items:center;justify-content:center;padding:16px;'
+    );
+    overlay.id = 'club-history-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    var box = el(
+      doc,
+      'div',
+      'width:min(560px,100%);max-height:100%;display:flex;flex-direction:column;gap:12px;' +
+        'font-family:Inter,system-ui,sans-serif;'
+    );
+    if (clubName) box.appendChild(el(doc, 'div', 'opacity:0.75;font-size:14px;', clubName));
+    var title = el(
+      doc,
+      'h2',
+      'margin:0;font-size:24px;',
+      tr('referee.club_history', 'Combats de la séance')
+    );
+    overlay.setAttribute('aria-label', title.textContent);
+    box.appendChild(title);
+    box.appendChild(
+      el(
+        doc,
+        'p',
+        'margin:0;opacity:0.85;',
+        tr(
+          'referee.club_history_hint',
+          'Supprimer un combat le retire aussi des statistiques des deux tireurs.'
+        )
+      )
+    );
+    var list = el(doc, 'ul', 'list-style:none;margin:0;padding:0;overflow:auto;');
+    box.appendChild(list);
+    var error = el(doc, 'p', 'margin:0;color:var(--tw-red-200);min-height:1.2em;');
+    error.setAttribute('role', 'alert');
+    box.appendChild(error);
+    var close = el(
+      doc,
+      'button',
+      'padding:12px 16px;border-radius:8px;border:none;background:var(--slate-700);' +
+        'color:var(--color-white);font-size:18px;',
+      tr('referee.club_close', 'Fermer')
+    );
+    close.type = 'button';
+    close.addEventListener('click', function () {
+      overlay.remove();
+    });
+    box.appendChild(close);
+    overlay.appendChild(box);
+    doc.body.appendChild(overlay);
+
+    async function load() {
+      var bouts = [];
+      try {
+        var r = await win.fetch('/api/club/bouts', { cache: 'no-store' });
+        var data = await r.json();
+        bouts = data && Array.isArray(data.bouts) ? data.bouts : [];
+      } catch (_) {
+        error.textContent = tr('referee.club_history_error', 'Liste indisponible');
+      }
+      list.textContent = '';
+      if (bouts.length === 0) {
+        list.appendChild(
+          el(
+            doc,
+            'li',
+            'opacity:0.75;padding:8px 0;',
+            tr('referee.club_history_empty', 'Aucun combat terminé')
+          )
+        );
+      }
+      bouts.forEach(function (b) {
+        var li = el(
+          doc,
+          'li',
+          'display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--slate-700);'
+        );
+        var label =
+          (b.strip ? 'P' + b.strip + ' · ' : '') +
+          b.nameA +
+          ' ' +
+          b.scoreA +
+          ' – ' +
+          b.scoreB +
+          ' ' +
+          b.nameB;
+        li.appendChild(el(doc, 'span', 'flex:1;text-align:left;', label));
+        var del = el(
+          doc,
+          'button',
+          'padding:8px 12px;border-radius:8px;border:none;background:var(--tw-red-600);' +
+            'color:var(--color-white);font-size:16px;',
+          tr('referee.club_history_delete', 'Supprimer')
+        );
+        del.type = 'button';
+        del.addEventListener('click', async function () {
+          del.disabled = true;
+          try {
+            var r = await win.fetch('/api/club/bouts/cancel', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ boutId: b.id }),
+            });
+            var res = await r.json();
+            if (!res || !res.ok) {
+              error.textContent = tr('referee.club_history_error', 'Liste indisponible');
+              del.disabled = false;
+              return;
+            }
+            error.textContent = '';
+            await load();
+          } catch (_) {
+            error.textContent = tr('referee.club_history_error', 'Liste indisponible');
+            del.disabled = false;
+          }
+        });
+        li.appendChild(del);
+        list.appendChild(li);
+      });
+    }
+    await load();
+  }
+
+  /** Bouton « Historique » de l'en-tête : combats terminés de la séance, supprimables */
+  function addHistoryButton(doc, onClick) {
+    var menu = doc.getElementById('btn-header-menu');
+    if (!menu || !menu.parentNode || doc.getElementById('btn-club-history')) return null;
+    var btn = doc.createElement('button');
+    btn.id = 'btn-club-history';
+    btn.type = 'button';
+    btn.className = 'swap-btn';
+    var label = tr('referee.club_history', 'Combats de la séance');
+    btn.title = label;
+    btn.setAttribute('aria-label', label);
+    var icon = doc.createElement('span');
+    icon.setAttribute('data-icon', 'list');
+    btn.appendChild(icon);
+    if (root && root.BPIcons) root.BPIcons.hydrate(btn);
+    btn.addEventListener('click', onClick);
+    menu.parentNode.insertBefore(btn, menu);
+    return btn;
+  }
+
+  /** Bouton « Annuler le combat » : visible quand un combat est chargé et le chrono arrêté */
+  function addCancelButton(doc, onClick) {
+    var cards = doc.getElementById('btn-club-cards');
+    if (!cards || !cards.parentNode || doc.getElementById('btn-club-cancel')) return null;
+    var btn = doc.createElement('button');
+    btn.id = 'btn-club-cancel';
+    btn.type = 'button';
+    btn.className = cards.className;
+    btn.textContent = tr('referee.club_cancel', 'Annuler le combat');
+    btn.title = tr(
+      'referee.club_cancel_title',
+      'Annuler ce combat avant son départ (mauvais tireurs)'
+    );
+    btn.addEventListener('click', onClick);
+    cards.parentNode.insertBefore(btn, cards.nextSibling);
+    return btn;
+  }
+
   /** Bouton « Cartes » de l'en-tête : visible aussi depuis la liste des matchs */
   function addHeaderButton(doc, onClick) {
     var menu = doc.getElementById('btn-header-menu');
@@ -543,6 +712,27 @@
     }
     addButton(win.document, onClick);
     addHeaderButton(win.document, onClick);
+    addHistoryButton(win.document, function () {
+      void showHistory(win, clubName);
+    });
+    addCancelButton(win.document, async function () {
+      var a = app && app();
+      if (running || (a && a.timerRunning)) return;
+      running = true;
+      try {
+        var r = await win.fetch('/api/club/cancel', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ arena: arena }),
+        });
+        var res = await r.json();
+        if (res && res.ok) reloadOnMatch(win);
+      } catch (_) {
+        /* piste inchangée */
+      } finally {
+        running = false;
+      }
+    });
     if (!info.hasMatch) run(Array.isArray(info.members) ? info.members : []);
     return true;
   }
@@ -558,6 +748,8 @@
     sideFields: sideFields,
     addButton: addButton,
     addHeaderButton: addHeaderButton,
+    addCancelButton: addCancelButton,
+    addHistoryButton: addHistoryButton,
     install: install,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
