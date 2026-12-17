@@ -72,6 +72,15 @@ journalisée). Données jointes : `revision_conflict` → `{ revision, missing }
 | `invalid_input` | transport | Entrée refusée par le schéma de l’opération |
 | `unknown_operation` | transport | Opération absente du contrat |
 | `competition_not_found` | not_found | Épreuve introuvable |
+| `artistic_profile_unknown` | not_found | Profil de notation artistique inconnu |
+| `artistic_profile_not_set` | rule | Profil de notation artistique non posé dans l’épreuve |
+| `artistic_profile_locked` | conflict | Profil de notation figé : une prestation est déjà inscrite |
+| `artistic_config_refused` | rule | Configuration refusée par le profil (N3 ou option non permis) |
+| `artistic_performance_not_found` | not_found | Prestation artistique introuvable |
+| `artistic_program_invalid` | rule | Programme non prévu par la formule du profil |
+| `artistic_judge_not_in_jury` | rule | Juge absent du jury composé |
+| `artistic_performance_closed` | rule | Prestation validée, publiée ou sortie : plus de bulletin ni de pénalité |
+| `artistic_status_refused` | rule | Changement d’état de prestation refusé |
 | `fencer_not_found` | not_found | Tireur introuvable dans l’épreuve |
 | `referee_not_found` | not_found | Arbitre introuvable |
 | `pool_not_found` | not_found | Poule introuvable |

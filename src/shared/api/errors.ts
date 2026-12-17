@@ -36,6 +36,25 @@ export const ERRORS = {
 
   // ── not_found ──
   competition_not_found: e('not_found', 'Épreuve introuvable'),
+  // Escrime artistique (docs/adr/0088)
+  artistic_profile_unknown: e('not_found', 'Profil de notation artistique inconnu'),
+  artistic_profile_not_set: e('rule', 'Profil de notation artistique non posé dans l’épreuve'),
+  artistic_profile_locked: e(
+    'conflict',
+    'Profil de notation figé : une prestation est déjà inscrite'
+  ),
+  artistic_config_refused: e(
+    'rule',
+    'Configuration refusée par le profil (N3 ou option non permis)'
+  ),
+  artistic_performance_not_found: e('not_found', 'Prestation artistique introuvable'),
+  artistic_program_invalid: e('rule', 'Programme non prévu par la formule du profil'),
+  artistic_judge_not_in_jury: e('rule', 'Juge absent du jury composé'),
+  artistic_performance_closed: e(
+    'rule',
+    'Prestation validée, publiée ou sortie : plus de bulletin ni de pénalité'
+  ),
+  artistic_status_refused: e('rule', 'Changement d’état de prestation refusé'),
   fencer_not_found: e('not_found', 'Tireur introuvable dans l’épreuve'),
   referee_not_found: e('not_found', 'Arbitre introuvable'),
   pool_not_found: e('not_found', 'Poule introuvable'),

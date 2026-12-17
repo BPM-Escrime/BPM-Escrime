@@ -244,11 +244,11 @@ compris) reste à faire, de même que le calcul du tableau déplacé de `src/ren
 
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-## Référence des outils (125)
+## Référence des outils (133)
 
 Générée depuis les schémas des outils (`src/main/mcp/*Tools.ts`).
 
-### En lecture (47)
+### En lecture (49)
 
 ### `list_competitions` — Lister les épreuves
 
@@ -627,7 +627,21 @@ Aucun argument.
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
 
-### En écriture, sur autorisation (78)
+### `list_artistic_profiles` — Profils de notation artistique
+
+*lecture.* Profils de notation artistique disponibles (classique FFE v4.1, laser ASL-FFE 2026-2027) : formule, programmes, critères, N3 permis, règles non confirmées (résultat provisoire).
+
+Aucun argument.
+
+### `get_artistic_state` — État artistique de l’épreuve
+
+*lecture.* État artistique de l’épreuve rejoué du journal : profil, jury, prestations (états, bulletins reçus, pénalités décidées), notes explicables par juge (N1, N2, total), note finale et classement. Calcul du domaine, jamais de l’écran.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+
+### En écriture, sur autorisation (84)
 
 ### `create_competition` — Créer une épreuve
 
@@ -1393,6 +1407,91 @@ Aucun argument.
 | `available` | boolean | oui | false : piste indisponible ; true : remise en service |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve (revision_conflict sinon) ; refusée avec « eventDayId » (une révision par épreuve) |
+| `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
+### `set_artistic_profile` — Poser le profil de notation artistique
+
+*écriture.* Pose le profil de notation de l’épreuve artistique (figé dès la première prestation). N3 refusé si le profil ne le permet pas ; « dropExtremes » retire la meilleure et la plus mauvaise note du jury (résultat provisoire tant que la règle n’est pas confirmée).
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `profileId` | string | oui |  |
+| `n3Enabled` | boolean |  |  |
+| `dropExtremes` | boolean |  |  |
+| `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
+| `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
+| `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
+### `register_artistic_performance` — Inscrire une prestation artistique
+
+*écriture.* Inscrit une prestation (titre, numéro de passage, participants par identifiant). Profil posé requis. État initial « planned ».
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `title` | string | oui |  |
+| `order` | integer | oui |  |
+| `fencerIds` | string[] | oui |  |
+| `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
+| `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
+| `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
+### `compose_artistic_jury` — Composer le jury artistique
+
+*écriture.* Compose le jury (identifiants des juges, président facultatif qui peut aussi être juge). Remplace la composition précédente.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `judgeIds` | string[] | oui |  |
+| `presidentId` | string / null |  |  |
+| `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
+| `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
+| `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
+### `submit_artistic_ballot` — Enregistrer un bulletin artistique
+
+*écriture.* Enregistre le bulletin d’un juge pour une prestation et un programme (single : laser ; technique, free : classique). Remplace le bulletin précédent (version incrémentée). Une note à null reste un brouillon, jamais un zéro.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `performanceId` | string | oui |  |
+| `program` | `single`, `technique`, `free` | oui |  |
+| `judgeId` | string | oui |  |
+| `phrases` | object[] | oui |  |
+| `criteria` | object |  |  |
+| `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
+| `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
+| `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
+### `decide_artistic_penalty` — Décider une pénalité artistique
+
+*écriture.* Enregistre une pénalité décidée par le jury (points, ou élimination). Seules les décisions modifient la note finale ; un signalement n’en est pas une. Même « decisionId » : remplace la décision.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `performanceId` | string | oui |  |
+| `decisionId` | string |  |  |
+| `points` | number | oui |  |
+| `eliminated` | boolean |  |  |
+| `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
+| `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
+| `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
+### `change_artistic_performance_status` — Changer l’état d’une prestation artistique
+
+*écriture.* Change l’état d’une prestation : planned, called, ready, running (interrupted puis reprise), finished, deliberating, validated, published ; withdrawn, excluded, cancelled depuis tout état non publié. Une étape à la fois.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `performanceId` | string | oui |  |
+| `status` | `planned`, `called`, `ready`, `running`, `interrupted`, `finished`, `deliberating`, `validated`, `published`, `withdrawn`, `excluded`, `cancelled` | oui |  |
+| `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
+| `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
 
 ### `register_team` — Inscrire une équipe

@@ -45,6 +45,7 @@ import { teamRelayHandlers } from '../commands/teamRelays';
 import { teamCardHandlers } from '../commands/teamCards';
 import { stripHandlers } from '../commands/strips';
 import { printHandlers } from '../commands/prints';
+import { artisticHandlers } from '../commands/artistic';
 import { rebuildCompetitionState } from '../commands/rebuild';
 import {
   fencerDTO,
@@ -375,6 +376,8 @@ export const handlers: { [N in OperationName]: Handler<N> } = {
   onStripControlChanged,
   // Suivi des impressions (docs/adr/0064)
   ...printHandlers,
+  // Escrime artistique (docs/adr/0088)
+  ...artisticHandlers,
 };
 
 export const isOperation = (name: unknown): name is OperationName =>

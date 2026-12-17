@@ -1,0 +1,82 @@
+/**
+ * BPM - Escrime - Projection artistique rejouée du journal et transitions d'état (docs/adr/0088).
+ * Licensed under GPL-3.0
+ */
+
+import { describe, expect, it } from 'vitest';
+import {
+  ARTISTIC_EVENT as E,
+  canChangeStatus,
+  programsOf,
+  projectArtistic,
+  standingsOf,
+  type ArtisticReplayEvent,
+} from './index';
+
+const ev = (type: string, payload: Record<string, unknown>): ArtisticReplayEvent => ({
+  type,
+  payload,
+});
+const crit = { story: 8, scenography: 8, space: 8, harmony: 8, interpretation: 8 };
+
+describe('transitions d’état', () => {
+  it('une étape en avant, interruption et reprise, sortie hors publiée', () => {
+    expect(canChangeStatus('planned', 'called')).toBe(true);
+    expect(canChangeStatus('planned', 'ready')).toBe(false);
+    expect(canChangeStatus('running', 'interrupted')).toBe(true);
+    expect(canChangeStatus('interrupted', 'running')).toBe(true);
+    expect(canChangeStatus('interrupted', 'finished')).toBe(false);
+    expect(canChangeStatus('validated', 'withdrawn')).toBe(true);
+    expect(canChangeStatus('published', 'withdrawn')).toBe(false);
+    expect(canChangeStatus('withdrawn', 'planned')).toBe(false);
+    expect(canChangeStatus('running', 'excluded')).toBe(true);
+    expect(canChangeStatus('ready', 'cancelled')).toBe(true);
+    expect(canChangeStatus('excluded', 'cancelled')).toBe(false);
+  });
+  it('programmes selon la formule', () => {
+    expect(programsOf('laser_nfj_2n1_n2')).toEqual(['single']);
+    expect(programsOf('classical_two_programs')).toEqual(['technique', 'free']);
+  });
+});
+
+describe('projectArtistic', () => {
+  const events = [
+    ev(E.profileSet, { profileId: 'laser-asl-ffe-2026-2027' }),
+    ev(E.performanceRegistered, { performanceId: 'b', title: 'B', order: 2, fencerIds: [] }),
+    ev(E.performanceRegistered, { performanceId: 'a', title: 'A', order: 1, fencerIds: ['f'] }),
+    ev(E.ballotSubmitted, {
+      performanceId: 'a',
+      program: 'single',
+      judgeId: 'j1',
+      phrases: [{ phraseId: 'p', difficulty: 'advanced', mark: 5 }],
+      criteria: crit,
+      ballotVersion: 1,
+    }),
+    ev(E.ballotSubmitted, {
+      performanceId: 'a',
+      program: 'single',
+      judgeId: 'j1',
+      phrases: [{ phraseId: 'p', difficulty: 'advanced', mark: 10 }],
+      criteria: crit,
+      ballotVersion: 2,
+    }),
+    ev(E.penaltyDecided, { performanceId: 'a', decisionId: 'd', points: 1, eliminated: false }),
+    ev(E.statusChanged, { performanceId: 'a', status: 'called' }),
+    ev('FencerCheckedIn', { fencerId: 'x' }),
+  ];
+  it('ordre de passage, dernier bulletin gagnant, événements étrangers ignorés', () => {
+    const s = projectArtistic(events);
+    expect(s.performances.map(p => p.performanceId)).toEqual(['a', 'b']);
+    expect(s.performances[0].ballots).toHaveLength(1);
+    expect(s.performances[0].ballots[0].ballotVersion).toBe(2);
+    expect(s.performances[0].status).toBe('called');
+  });
+  it('rejeu identique et note : (2×10 + 8) − 1 = 27', () => {
+    const s = projectArtistic(events);
+    expect(projectArtistic(events)).toEqual(s);
+    expect(standingsOf(s).performances[0].score.final).toBeCloseTo(27, 9);
+  });
+  it('journal vide : état vide, aucun classement', () => {
+    expect(standingsOf(projectArtistic([])).ranking).toEqual([]);
+  });
+});

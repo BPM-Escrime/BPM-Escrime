@@ -1,0 +1,324 @@
+/**
+ * BPM - Escrime - Escrime artistique, côté commandes (épique #2302, docs/adr/0088, 0087)
+ * Chaque commande écrit un fait au journal (recordEvents, même transaction que runCommand) ;
+ * l'état est rejoué par shared/domain/artistic, jamais stocké ailleurs. Pas de règle de calcul ici.
+ * Licensed under GPL-3.0
+ */
+import { randomUUID } from 'crypto';
+import type { z } from 'zod';
+import type { artisticOperations } from '../../../shared/api/contractArtistic';
+import {
+  ARTISTIC_EVENT,
+  assertArtisticConfig,
+  ArtisticConfigError,
+  canChangeStatus,
+  getArtisticProfile,
+  listArtisticProfiles as listProfiles,
+  programsOf,
+  projectArtistic,
+  standingsOf,
+  type ArtisticReplayEvent,
+  type ClassicalProgramResult,
+  type ArtisticState,
+} from '../../../shared/domain/artistic';
+import { getCompetitionOrThrow } from './competitions';
+import { CommandError, type CommandContext } from './context';
+import { EVENT, readJournal, recordEvents } from './eventLog';
+
+type Ops = typeof artisticOperations;
+type In<N extends keyof Ops> = z.output<Ops[N]['input']>;
+type Out<N extends keyof Ops> = z.output<Ops[N]['output']>;
+type WriteIn<N extends keyof Ops> = Omit<In<N>, 'expectedRevision' | 'commandId'>;
+
+const ARTISTIC_TYPES = new Set<string>(Object.values(ARTISTIC_EVENT));
+
+function stateOf(ctx: CommandContext, competitionId: string): ArtisticState {
+  const events = readJournal(ctx, competitionId).filter(e => ARTISTIC_TYPES.has(e.type));
+  return projectArtistic(events as unknown as ArtisticReplayEvent[]);
+}
+
+function requireProfile(state: ArtisticState) {
+  const config = state.profile;
+  const profile = config ? getArtisticProfile(config.profileId) : undefined;
+  if (!config || !profile) {
+    throw new CommandError('artistic_profile_not_set', 'Profil de notation non posé');
+  }
+  return { config, profile };
+}
+
+function requirePerformance(state: ArtisticState, performanceId: string) {
+  const perf = state.performances.find(p => p.performanceId === performanceId);
+  if (!perf) {
+    throw new CommandError(
+      'artistic_performance_not_found',
+      `Prestation introuvable : ${performanceId}`
+    );
+  }
+  return perf;
+}
+
+const CLOSED = new Set(['validated', 'published', 'withdrawn', 'excluded', 'cancelled']);
+function requireOpen(status: string) {
+  if (CLOSED.has(status)) {
+    throw new CommandError('artistic_performance_closed', 'Prestation validée, publiée ou sortie');
+  }
+}
+
+export function listArtisticProfiles(): Out<'listArtisticProfiles'> {
+  return listProfiles().map(p => ({
+    id: p.id,
+    version: p.version,
+    discipline: p.discipline,
+    scoreFormulaId: p.scoreFormulaId,
+    label: p.label,
+    source: p.source,
+    allowsN3: p.allowsN3,
+    programs: programsOf(p.scoreFormulaId),
+    artisticCriteria: [...p.artisticCriteria],
+    unconfirmed: [...p.unconfirmed],
+  }));
+}
+
+const plainProgram = (r: ClassicalProgramResult) => ({
+  judges: r.judges.map(j => ({ ...j, missing: [...j.missing] })),
+  dropped: [...r.dropped],
+  score: r.score,
+  meanTechnical: r.meanTechnical,
+});
+
+export function getArtisticState(
+  ctx: CommandContext,
+  input: In<'getArtisticState'>
+): Out<'getArtisticState'> {
+  const id = getCompetitionOrThrow(ctx, input.competitionId).id;
+  const state = stateOf(ctx, id);
+  const standings = standingsOf(state);
+  return {
+    profile: state.profile
+      ? {
+          profileId: state.profile.profileId,
+          n3Enabled: state.profile.n3Enabled,
+          dropExtremes: state.profile.dropExtremes,
+        }
+      : null,
+    jury: state.jury
+      ? { judgeIds: [...state.jury.judgeIds], presidentId: state.jury.presidentId }
+      : null,
+    performances: state.performances.map(p => {
+      const s = standings.performances.find(x => x.performanceId === p.performanceId);
+      return {
+        performanceId: p.performanceId,
+        title: p.title,
+        order: p.order,
+        fencerIds: [...p.fencerIds],
+        status: p.status,
+        ballots: p.ballots.map(b => ({
+          program: b.program,
+          judgeId: b.judgeId,
+          ballotVersion: b.ballotVersion,
+        })),
+        penalties: p.penalties.map(d => ({ ...d })),
+        score: s
+          ? {
+              ...s.score,
+              judges: s.score.judges.map(j => ({ ...j, missing: [...j.missing] })),
+              dropped: [...s.score.dropped],
+            }
+          : null,
+        technique: s?.technique && plainProgram(s.technique),
+        free: s?.free && plainProgram(s.free),
+      };
+    }),
+    ranking: standings.ranking.map(r => ({ ...r })),
+  };
+}
+
+export function setArtisticProfile(
+  ctx: CommandContext,
+  input: WriteIn<'setArtisticProfile'>
+): Out<'setArtisticProfile'> {
+  const id = getCompetitionOrThrow(ctx, input.competitionId).id;
+  const profile = getArtisticProfile(input.profileId);
+  if (!profile) {
+    throw new CommandError('artistic_profile_unknown', `Profil inconnu : ${input.profileId}`);
+  }
+  const config = {
+    profileId: input.profileId,
+    n3Enabled: input.n3Enabled,
+    dropExtremes: input.dropExtremes,
+  };
+  try {
+    assertArtisticConfig(config, profile);
+    if (config.dropExtremes && !profile.extremesRemovalAllowed) {
+      throw new ArtisticConfigError('n3_not_allowed');
+    }
+  } catch (e) {
+    if (e instanceof ArtisticConfigError) {
+      throw new CommandError('artistic_config_refused', `Configuration refusée : ${e.issue}`);
+    }
+    throw e;
+  }
+  const state = stateOf(ctx, id);
+  if (state.performances.length > 0) {
+    throw new CommandError('artistic_profile_locked', 'Profil figé : une prestation est inscrite');
+  }
+  if (input.dryRun) return { dryRun: true };
+  recordEvents(ctx, id, [{ type: EVENT.profileSet, payload: config }]);
+  return { dryRun: false };
+}
+
+export function registerArtisticPerformance(
+  ctx: CommandContext,
+  input: WriteIn<'registerArtisticPerformance'>
+): Out<'registerArtisticPerformance'> {
+  const id = getCompetitionOrThrow(ctx, input.competitionId).id;
+  requireProfile(stateOf(ctx, id));
+  if (input.dryRun) return { dryRun: true, performanceId: null };
+  const performanceId = `perf_${randomUUID()}`;
+  recordEvents(ctx, id, [
+    {
+      type: EVENT.performanceRegistered,
+      payload: {
+        performanceId,
+        title: input.title,
+        order: input.order,
+        fencerIds: input.fencerIds,
+      },
+    },
+  ]);
+  return { dryRun: false, performanceId };
+}
+
+export function composeArtisticJury(
+  ctx: CommandContext,
+  input: WriteIn<'composeArtisticJury'>
+): Out<'composeArtisticJury'> {
+  const id = getCompetitionOrThrow(ctx, input.competitionId).id;
+  if (input.dryRun) return { dryRun: true };
+  const judgeIds = [...new Set(input.judgeIds)];
+  recordEvents(ctx, id, [
+    {
+      type: EVENT.juryComposed,
+      payload: { judgeIds, presidentId: input.presidentId ?? null },
+    },
+  ]);
+  return { dryRun: false };
+}
+
+export function submitArtisticBallot(
+  ctx: CommandContext,
+  input: WriteIn<'submitArtisticBallot'>
+): Out<'submitArtisticBallot'> {
+  const id = getCompetitionOrThrow(ctx, input.competitionId).id;
+  const state = stateOf(ctx, id);
+  const { profile } = requireProfile(state);
+  const perf = requirePerformance(state, input.performanceId);
+  requireOpen(perf.status);
+  if (!programsOf(profile.scoreFormulaId).includes(input.program)) {
+    throw new CommandError('artistic_program_invalid', `Programme non prévu : ${input.program}`);
+  }
+  if (!state.jury || !state.jury.judgeIds.includes(input.judgeId)) {
+    throw new CommandError(
+      'artistic_judge_not_in_jury',
+      state.jury ? `Juge absent du jury : ${input.judgeId}` : 'Jury non composé'
+    );
+  }
+  const previous = perf.ballots.find(
+    b => b.program === input.program && b.judgeId === input.judgeId
+  );
+  const ballotVersion = (previous?.ballotVersion ?? 0) + 1;
+  if (input.dryRun) return { dryRun: true, ballotVersion };
+  recordEvents(ctx, id, [
+    {
+      type: EVENT.ballotSubmitted,
+      payload: {
+        performanceId: input.performanceId,
+        program: input.program,
+        judgeId: input.judgeId,
+        phrases: input.phrases,
+        criteria: input.criteria,
+        ballotVersion,
+      },
+    },
+  ]);
+  return { dryRun: false, ballotVersion };
+}
+
+export function decideArtisticPenalty(
+  ctx: CommandContext,
+  input: WriteIn<'decideArtisticPenalty'>
+): Out<'decideArtisticPenalty'> {
+  const id = getCompetitionOrThrow(ctx, input.competitionId).id;
+  const state = stateOf(ctx, id);
+  requireProfile(state);
+  requireOpen(requirePerformance(state, input.performanceId).status);
+  if (input.dryRun) return { dryRun: true, decisionId: input.decisionId ?? null };
+  const decisionId = input.decisionId ?? `pen_${randomUUID()}`;
+  recordEvents(ctx, id, [
+    {
+      type: EVENT.penaltyDecided,
+      payload: {
+        performanceId: input.performanceId,
+        decisionId,
+        points: input.points,
+        eliminated: input.eliminated === true,
+      },
+    },
+  ]);
+  return { dryRun: false, decisionId };
+}
+
+export function changeArtisticPerformanceStatus(
+  ctx: CommandContext,
+  input: WriteIn<'changeArtisticPerformanceStatus'>
+): Out<'changeArtisticPerformanceStatus'> {
+  const id = getCompetitionOrThrow(ctx, input.competitionId).id;
+  const state = stateOf(ctx, id);
+  const perf = requirePerformance(state, input.performanceId);
+  if (!canChangeStatus(perf.status, input.status)) {
+    throw new CommandError(
+      'artistic_status_refused',
+      `Changement refusé : ${perf.status} → ${input.status}`
+    );
+  }
+  if (input.dryRun) return { dryRun: true };
+  recordEvents(ctx, id, [
+    {
+      type: EVENT.statusChanged,
+      payload: { performanceId: input.performanceId, status: input.status },
+    },
+  ]);
+  return { dryRun: false };
+}
+
+const strip =
+  <I extends { expectedRevision?: unknown; commandId?: unknown }, O>(
+    f: (ctx: CommandContext, input: Omit<I, 'expectedRevision' | 'commandId'>) => O
+  ) =>
+  (ctx: CommandContext, { expectedRevision: _r, commandId: _c, ...input }: I): O =>
+    f(ctx, input as Omit<I, 'expectedRevision' | 'commandId'>);
+
+export const artisticHandlers = {
+  listArtisticProfiles: () => listArtisticProfiles(),
+  getArtisticState,
+  setArtisticProfile: strip<In<'setArtisticProfile'>, Out<'setArtisticProfile'>>(
+    setArtisticProfile
+  ),
+  registerArtisticPerformance: strip<
+    In<'registerArtisticPerformance'>,
+    Out<'registerArtisticPerformance'>
+  >(registerArtisticPerformance),
+  composeArtisticJury: strip<In<'composeArtisticJury'>, Out<'composeArtisticJury'>>(
+    composeArtisticJury
+  ),
+  submitArtisticBallot: strip<In<'submitArtisticBallot'>, Out<'submitArtisticBallot'>>(
+    submitArtisticBallot
+  ),
+  decideArtisticPenalty: strip<In<'decideArtisticPenalty'>, Out<'decideArtisticPenalty'>>(
+    decideArtisticPenalty
+  ),
+  changeArtisticPerformanceStatus: strip<
+    In<'changeArtisticPerformanceStatus'>,
+    Out<'changeArtisticPerformanceStatus'>
+  >(changeArtisticPerformanceStatus),
+};
