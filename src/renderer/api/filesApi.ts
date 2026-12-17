@@ -88,6 +88,7 @@ export const DATA_FILE_FILTERS = {
   bpm: [{ name: 'BPM - Escrime', extensions: ['bpm'] }],
   bpf: [{ name: 'BPM - Escrime Fencers', extensions: ['bpf'] }],
   zip: [{ name: 'Archive ZIP', extensions: ['zip'] }],
+  chore: [{ name: 'Chorégraphie ASL-FFE', extensions: ['chore', 'xml'] }],
 } satisfies Record<string, FileFilter[]>;
 
 /** Sauvegarde .bpm d'une épreuve : contenu par le contrat, puis « Enregistrer sous » */

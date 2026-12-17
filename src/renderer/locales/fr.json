@@ -5610,6 +5610,15 @@
     "category_none": "Sans chronométrage",
     "category_duel": "Duel",
     "category_battle": "Bataille",
-    "category_ensemble": "Ensemble"
+    "category_ensemble": "Ensemble",
+    "import_chore": "Importer une chorégraphie (.chore)",
+    "chore_imported": "Chorégraphie « {{title}} » importée : {{matched}} tireur(s) retrouvé(s), {{unmatched}} inconnu(s).",
+    "chore_warning_title_missing": "Fichier sans titre : « Sans titre » utilisé.",
+    "chore_warning_category_unknown": "Aucun combattant dans le fichier : catégorie à choisir à la main.",
+    "chore_warning_kata_unsupported": "Un seul combattant (kata) : catégorie non prise en charge.",
+    "chore_warning_duration_missing": "Durées non renseignées dans le fichier.",
+    "chore_warning_fighters_unmatched": "Des combattants n’ont pas été retrouvés par leur numéro de licence.",
+    "chore_warning_fighters_truncated": "Plus de 50 tireurs retrouvés : liste tronquée.",
+    "declared": "Déclaré par la chorégraphie : durée {{duration}}, opposition {{opposition}}, {{phrases}} phrase(s)."
   }
 }

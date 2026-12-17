@@ -5610,6 +5610,15 @@
     "category_none": "無計時",
     "category_duel": "對決",
     "category_battle": "混戰",
-    "category_ensemble": "群舞"
+    "category_ensemble": "群舞",
+    "import_chore": "匯入編排（.chore）",
+    "chore_imported": "已匯入編排「{{title}}」：找到 {{matched}} 位劍手，{{unmatched}} 位未知。",
+    "chore_warning_title_missing": "檔案無標題：使用「無標題」。",
+    "chore_warning_category_unknown": "檔案中沒有劍手：請手動選擇組別。",
+    "chore_warning_kata_unsupported": "只有一位劍手（kata）：不支援此組別。",
+    "chore_warning_duration_missing": "檔案中未填寫時長。",
+    "chore_warning_fighters_unmatched": "部分劍手無法依牌照號碼找到。",
+    "chore_warning_fighters_truncated": "找到超過 50 位劍手：名單已截短。",
+    "declared": "編排聲明：時長 {{duration}}，對抗 {{opposition}}，{{phrases}} 段。"
   }
 }

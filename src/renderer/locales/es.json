@@ -5610,6 +5610,15 @@
     "category_none": "Sin cronometraje",
     "category_duel": "Duelo",
     "category_battle": "Batalla",
-    "category_ensemble": "Conjunto"
+    "category_ensemble": "Conjunto",
+    "import_chore": "Importar una coreografía (.chore)",
+    "chore_imported": "Coreografía «{{title}}» importada: {{matched}} tirador(es) encontrado(s), {{unmatched}} desconocido(s).",
+    "chore_warning_title_missing": "Archivo sin título: se usa «Sin título».",
+    "chore_warning_category_unknown": "Ningún tirador en el archivo: elegir la categoría a mano.",
+    "chore_warning_kata_unsupported": "Un solo tirador (kata): categoría no admitida.",
+    "chore_warning_duration_missing": "Duraciones no indicadas en el archivo.",
+    "chore_warning_fighters_unmatched": "Algunos tiradores no se encontraron por su número de licencia.",
+    "chore_warning_fighters_truncated": "Más de 50 tiradores encontrados: lista truncada.",
+    "declared": "Declarado por la coreografía: duración {{duration}}, oposición {{opposition}}, {{phrases}} frase(s)."
   }
 }

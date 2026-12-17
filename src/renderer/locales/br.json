@@ -5610,6 +5610,15 @@
     "category_none": "Hep amzeriñ",
     "category_duel": "Duel",
     "category_battle": "Emgann",
-    "category_ensemble": "Strollad"
+    "category_ensemble": "Strollad",
+    "import_chore": "Enporzhiañ un dañs (.chore)",
+    "chore_imported": "Dañs « {{title}} » enporzhiet : {{matched}} tirer kavet, {{unmatched}} dianav.",
+    "chore_warning_title_missing": "Restr hep anv : « Hep anv » implijet.",
+    "chore_warning_category_unknown": "Tirer ebet er restr : dibab ar rummad dre zorn.",
+    "chore_warning_kata_unsupported": "Unan hepken (kata) : rummad ket skoret.",
+    "chore_warning_duration_missing": "Padelezh ebet er restr.",
+    "chore_warning_fighters_unmatched": "Tirerien n’int ket bet kavet dre o niverenn lisañs.",
+    "chore_warning_fighters_truncated": "Muioc’h eget 50 tirer kavet : roll berr.",
+    "declared": "Lazhet gant an dañs : padelezh {{duration}}, gwrthlavar {{opposition}}, {{phrases}} frazenn(ioù)."
   }
 }

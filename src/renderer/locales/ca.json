@@ -5610,6 +5610,15 @@
     "category_none": "Sense cronometratge",
     "category_duel": "Duel",
     "category_battle": "Batalla",
-    "category_ensemble": "Conjunt"
+    "category_ensemble": "Conjunt",
+    "import_chore": "Importa una coreografia (.chore)",
+    "chore_imported": "Coreografia «{{title}}» importada: {{matched}} tiradors trobats, {{unmatched}} desconeguts.",
+    "chore_warning_title_missing": "Fitxer sense títol: s’usa «Sense títol».",
+    "chore_warning_category_unknown": "Cap tirador al fitxer: cal triar la categoria manualment.",
+    "chore_warning_kata_unsupported": "Només un tirador (kata): categoria no admesa.",
+    "chore_warning_duration_missing": "Durades no indicades al fitxer.",
+    "chore_warning_fighters_unmatched": "Alguns tiradors no s’han trobat pel número de llicència.",
+    "chore_warning_fighters_truncated": "Més de 50 tiradors trobats: llista truncada.",
+    "declared": "Declarat per la coreografia: durada {{duration}}, oposició {{opposition}}, {{phrases}} frase(s)."
   }
 }

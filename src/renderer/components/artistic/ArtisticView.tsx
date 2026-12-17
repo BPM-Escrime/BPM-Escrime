@@ -9,6 +9,9 @@ import type { Competition } from '../../../shared/types';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useArtisticState, type ArtisticStateDTO } from '../../hooks/useArtisticState';
 import { Button } from '../common/Button';
+import { useToast } from '../Toast';
+import { usePlatform } from '../../platform/PlatformContext';
+import { DATA_FILE_FILTERS, openDataFile } from '../../api/filesApi';
 import JudgeSheet from './JudgeSheet';
 import TimekeeperPanel from './TimekeeperPanel';
 
@@ -21,6 +24,8 @@ const fmt = (n: number | null | undefined) => (n == null ? '—' : n.toFixed(2))
 const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) => {
   const { t } = useTranslation();
   const { state, profiles, run } = useArtisticState(competition.id);
+  const platform = usePlatform();
+  const { showToast } = useToast();
   const [title, setTitle] = useState('');
   const [judgeCount, setJudgeCount] = useState(5);
   const [perfId, setPerfId] = useState('');
@@ -116,6 +121,31 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
           )}
           <Button type="submit">{t('artistic.add_performance')}</Button>
         </form>
+        <Button
+          onClick={async () => {
+            const picked = await openDataFile(platform, {
+              title: t('artistic.import_chore'),
+              filters: DATA_FILE_FILTERS.chore,
+            });
+            if (!picked) return;
+            const out = await run('importArtisticChoreography', {
+              competitionId: competition.id,
+              content: picked.content,
+            });
+            if (!out) return;
+            showToast(
+              t('artistic.chore_imported', {
+                title: out.title,
+                matched: out.matchedFighters,
+                unmatched: out.unmatchedFighters,
+              }),
+              out.warnings.length > 0 ? 'warning' : 'success'
+            );
+            for (const w of out.warnings) showToast(t(`artistic.chore_warning_${w}`), 'warning');
+          }}
+        >
+          {t('artistic.import_chore')}
+        </Button>
         <table>
           <thead>
             <tr>

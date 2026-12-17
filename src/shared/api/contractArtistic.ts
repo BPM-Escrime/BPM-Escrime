@@ -110,6 +110,15 @@ const PerformanceStateSchema = z.object({
   fencerIds: z.array(z.string()),
   status: Status,
   category: Category.nullable(),
+  /** Valeurs déclarées par la chorégraphie importée ; null : saisie à la main */
+  declared: z
+    .object({
+      durationMs: z.number().nullable(),
+      oppositionMs: z.number().nullable(),
+      phrases: z.number().int(),
+      fighters: z.number().int(),
+    })
+    .nullable(),
   /** Étape suivante permise (règle du moteur) ; null : aucune */
   nextStatus: Status.nullable(),
   ballots: z.array(
@@ -252,6 +261,48 @@ export const artisticOperations = {
     }),
     permissions: [GROUPE_SAISIE],
     mcp: { name: 'submit_artistic_ballot', title: 'Enregistrer un bulletin artistique' },
+  }),
+  importArtisticChoreography: command({
+    description:
+      'Inscrit une prestation depuis un fichier .chore (Éditeur Chorégraphique ASL-FFE, XML) : titre, catégorie déduite du nombre de combattants, durées et nombre de phrases déclarés, tireurs retrouvés par numéro de licence parmi ceux de l’épreuve (aucun nom lu ni conservé, jamais deviné). Profil posé requis. Fichier illisible : invalid_file. Les valeurs déclarées n’entrent dans aucun calcul : elles sont comparées aux relevés des chronométreurs.',
+    input: z.object({
+      competitionId: CompetitionId,
+      content: z
+        .string()
+        .min(1)
+        .max(Math.ceil((4 * 1024 * 1024) / 3) * 4 + 4)
+        .regex(/^[A-Za-z0-9+/]*={0,2}$/, 'base64 attendu')
+        .describe('Contenu du fichier .chore en base64'),
+      title: z.string().trim().min(1).max(200).optional().describe('Absent : titre du fichier'),
+      ...Write,
+    }),
+    output: z.object({
+      dryRun: z.boolean(),
+      performanceId: z.string().nullable(),
+      title: z.string(),
+      category: Category.nullable(),
+      declared: z.object({
+        durationMs: z.number().nullable(),
+        oppositionMs: z.number().nullable(),
+        phrases: z.number().int(),
+        fighters: z.number().int(),
+      }),
+      matchedFighters: z.number().int(),
+      unmatchedFighters: z.number().int(),
+      warnings: z.array(
+        z.enum([
+          'title_missing',
+          'category_unknown',
+          'kata_unsupported',
+          'duration_missing',
+          'fighters_unmatched',
+          'fighters_truncated',
+        ])
+      ),
+      revision: Revision,
+    }),
+    permissions: [GROUPE_COMPETITION],
+    mcp: { name: 'import_artistic_choreography', title: 'Importer une chorégraphie .chore' },
   }),
   markArtisticTime: command({
     description:

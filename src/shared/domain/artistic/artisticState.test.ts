@@ -165,3 +165,22 @@ describe('relevés de temps (#2313)', () => {
     expect(s.performances[0].timeMarks).toEqual([]);
   });
 });
+
+describe('prestation importée d’un .chore (#2307)', () => {
+  it('rejoue les valeurs déclarées ; absentes : null', () => {
+    const declared = { durationMs: 180_000, oppositionMs: null, phrases: 4, fighters: 2 };
+    const s = projectArtistic([
+      ev(E.profileSet, { profileId: 'laser-asl-ffe-2026-2027' }),
+      ev(E.performanceRegistered, {
+        performanceId: 'a',
+        title: 'A',
+        order: 1,
+        fencerIds: [],
+        declared,
+      }),
+      ev(E.performanceRegistered, { performanceId: 'b', title: 'B', order: 2, fencerIds: [] }),
+    ]);
+    expect(s.performances[0].declared).toEqual(declared);
+    expect(s.performances[1].declared).toBeNull();
+  });
+});

@@ -441,6 +441,15 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
       order: z.number().int(),
       fencerIds: z.array(Id),
       category: z.enum(['duel', 'battle', 'ensemble']).optional(),
+      /** Valeurs d'une chorégraphie importée ; absent : prestation saisie à la main */
+      declared: z
+        .object({
+          durationMs: z.number().int().nullable(),
+          oppositionMs: z.number().int().nullable(),
+          phrases: z.number().int(),
+          fighters: z.number().int(),
+        })
+        .optional(),
     })
   ),
   member(

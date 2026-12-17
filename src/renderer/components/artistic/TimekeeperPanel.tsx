@@ -75,6 +75,15 @@ const TimekeeperPanel: React.FC<{
             limits.oppositionRatio == null ? '—' : `${Math.round(limits.oppositionRatio * 100)}`,
         })}
       </p>
+      {performance.declared && (
+        <p>
+          {t('artistic.declared', {
+            duration: fmtClock(performance.declared.durationMs),
+            opposition: fmtClock(performance.declared.oppositionMs),
+            phrases: performance.declared.phrases,
+          })}
+        </p>
+      )}
       <select
         aria-label={t('artistic.timekeeper')}
         value={keeper}
