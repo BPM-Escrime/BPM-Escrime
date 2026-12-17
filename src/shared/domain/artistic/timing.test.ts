@@ -7,12 +7,14 @@ import {
   CLASSICAL_FFE_2024_V4_1 as CL,
   canMark,
   divergenceOf,
+  timingRulesOf,
+  TIMING_PENALTY_ROUNDING_UNCONFIRMED,
   oppositionMs,
   sheetOf,
   type TimeMark,
 } from './index';
 
-const T = LA.timing!;
+const T = timingRulesOf(LA.id)!;
 const s = (sec: number) => sec * 1000;
 const m = (kind: TimeMark['kind'], sec: number, fighters?: number): TimeMark => ({
   timekeeperId: 'T1',
@@ -41,10 +43,9 @@ describe('profils : chronométrage', () => {
       maxMs: s(210),
       oppositionRatio: null,
     });
-    expect(CL.timing).toBeNull();
-    expect(LA.version).toBe('2');
-    expect(LA.unconfirmed).toContain('duration_penalty_rounding');
-    expect(LA.unconfirmed).toContain('opposition_penalty_rounding');
+    expect(timingRulesOf(CL.id)).toBeNull();
+    expect(LA.version).toBe('1');
+    expect(TIMING_PENALTY_ROUNDING_UNCONFIRMED).toBe(true);
   });
 });
 

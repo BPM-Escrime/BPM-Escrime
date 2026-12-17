@@ -12,7 +12,7 @@ function deepFreeze<T extends object>(o: T): T {
 
 export const LASER_ASL_FFE_2026_2027: ArtisticProfile = deepFreeze<ArtisticProfile>({
   id: 'laser-asl-ffe-2026-2027',
-  version: '2',
+  version: '1',
   discipline: 'laser_choreography',
   scoreFormulaId: 'laser_nfj_2n1_n2',
   label: 'Sabre laser chorégraphié ASL-FFE 2026-2027',
@@ -25,18 +25,7 @@ export const LASER_ASL_FFE_2026_2027: ArtisticProfile = deepFreeze<ArtisticProfi
   bonusEnabled: false,
   extremesRemovalAllowed: true,
   minJudgesForExtremes: 5,
-  unconfirmed: ['extremes_removal', 'duration_penalty_rounding', 'opposition_penalty_rounding'],
-  // Livret 4 : catégories, § Chronométrage (respiration 5 s, 60 % / 50 %) et pénalités (§ 6)
-  timing: {
-    breathingMs: 5000,
-    categories: {
-      duel: { minMs: 120_000, maxMs: 240_000, oppositionRatio: 0.6, minFighters: 2 },
-      battle: { minMs: 240_000, maxMs: 420_000, oppositionRatio: 0.5, minFighters: 3 },
-      ensemble: { minMs: 150_000, maxMs: 210_000, oppositionRatio: null, minFighters: 2 },
-    },
-    durationPenaltyStepMs: 10_000,
-    oppositionPenaltyStepRatio: 0.05,
-  },
+  unconfirmed: ['extremes_removal'],
   tieBreakers: ['no_penalty', 'n1', 'n2', 'jury'],
 });
 
@@ -56,7 +45,6 @@ export const CLASSICAL_FFE_2024_V4_1: ArtisticProfile = deepFreeze<ArtisticProfi
   extremesRemovalAllowed: true,
   minJudgesForExtremes: 3,
   unconfirmed: ['extremes_removal', 'level_aggregation', 'free_criteria_scale'],
-  timing: null,
   tieBreakers: ['no_penalty', 'technical', 'jury'],
 });
 

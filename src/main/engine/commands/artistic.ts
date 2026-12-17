@@ -16,7 +16,8 @@ import {
   canMark,
   divergenceOf,
   sheetOf,
-  hasUnconfirmedTiming,
+  timingRulesOf,
+  TIMING_PENALTY_ROUNDING_UNCONFIRMED,
   nextStatusOf,
   nextOrderOf,
   getArtisticProfile,
@@ -277,13 +278,14 @@ export function submitArtisticBallot(
 function requireTiming(state: ArtisticState, performanceId: string) {
   const { profile } = requireProfile(state);
   const perf = requirePerformance(state, performanceId);
-  if (!profile.timing || !perf.category) {
+  const rules = timingRulesOf(profile.id);
+  if (!rules || !perf.category) {
     throw new CommandError(
       'artistic_timing_unavailable',
-      !profile.timing ? 'Le profil n’a pas de chronométrage' : 'Prestation sans catégorie'
+      !rules ? 'Le profil n’a pas de chronométrage' : 'Prestation sans catégorie'
     );
   }
-  return { perf, timing: profile.timing, category: perf.category, profile };
+  return { perf, timing: rules, category: perf.category, profile };
 }
 
 export function markArtisticTime(
@@ -330,7 +332,7 @@ export function getArtisticTiming(
   const { profile } = requireProfile(state);
   const perf = requirePerformance(state, input.performanceId);
   const now = Date.now();
-  const timing = profile.timing;
+  const timing = timingRulesOf(profile.id);
   const category = perf.category;
   if (!timing || !category) {
     return {
@@ -362,7 +364,7 @@ export function getArtisticTiming(
       proposals: s.proposals.map(p => ({ ...p })),
     })),
     divergence: divergenceOf(sheets),
-    provisional: hasUnconfirmedTiming(profile),
+    provisional: TIMING_PENALTY_ROUNDING_UNCONFIRMED,
   };
 }
 

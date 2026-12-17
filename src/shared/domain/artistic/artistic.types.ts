@@ -20,12 +20,7 @@ export interface PhraseMark {
 }
 
 /** Règle dont la source réglementaire n'est pas validée : le résultat est alors provisoire. */
-export type UnconfirmedRule =
-  | 'extremes_removal'
-  | 'level_aggregation'
-  | 'free_criteria_scale'
-  | 'duration_penalty_rounding'
-  | 'opposition_penalty_rounding';
+export type UnconfirmedRule = 'extremes_removal' | 'level_aggregation' | 'free_criteria_scale';
 
 /** Catégorie d'une prestation laser : duel, bataille, mouvement d'ensemble. */
 export type PerformanceCategory = 'duel' | 'battle' | 'ensemble';
@@ -69,8 +64,6 @@ export interface ArtisticProfile {
   readonly extremesRemovalAllowed: boolean;
   readonly minJudgesForExtremes: number;
   readonly unconfirmed: readonly UnconfirmedRule[];
-  /** Chronométrage réglementaire ; null : aucun chronométrage d'équipe prévu par le profil. */
-  readonly timing: TimingRules | null;
   /** Ordre des départages après la note finale. */
   readonly tieBreakers: readonly TieReason[];
 }

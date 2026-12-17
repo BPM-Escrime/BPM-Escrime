@@ -217,12 +217,39 @@ export function divergenceOf(sheets: readonly TimekeeperSheet[]): {
   };
 }
 
-export const TIMING_UNCONFIRMED: readonly UnconfirmedRule[] = [
-  'duration_penalty_rounding',
-  'opposition_penalty_rounding',
-];
+/**
+ * Chronométrage réglementaire par profil (ADR-0087, amendé) : table distincte du profil, qui reste
+ * figé. Laser : Livret 4, catégories (respiration 5 s, 60 % / 50 %) et pénalités ; le classique
+ * n'en a pas.
+ */
+const LASER_TIMING: TimingRules = Object.freeze({
+  breathingMs: 5000,
+  categories: Object.freeze({
+    duel: Object.freeze({ minMs: 120_000, maxMs: 240_000, oppositionRatio: 0.6, minFighters: 2 }),
+    battle: Object.freeze({ minMs: 240_000, maxMs: 420_000, oppositionRatio: 0.5, minFighters: 3 }),
+    ensemble: Object.freeze({
+      minMs: 150_000,
+      maxMs: 210_000,
+      oppositionRatio: null,
+      minFighters: 2,
+    }),
+  }),
+  durationPenaltyStepMs: 10_000,
+  oppositionPenaltyStepRatio: 0.05,
+});
 
-/** Le profil dépend d'une règle de chronométrage non confirmée (arrondi des pénalités) */
-export const hasUnconfirmedTiming = (profile: {
-  unconfirmed: readonly UnconfirmedRule[];
-}): boolean => profile.unconfirmed.some(u => TIMING_UNCONFIRMED.includes(u));
+const TIMING_BY_PROFILE: Readonly<Record<string, TimingRules>> = Object.freeze({
+  'laser-asl-ffe-2026-2027': LASER_TIMING,
+});
+
+/** Règles de chronométrage d'un profil ; null : aucun chronométrage. */
+export const timingRulesOf = (profileId: string): TimingRules | null =>
+  TIMING_BY_PROFILE[profileId] ?? null;
+
+/**
+ * Arrondi des pénalités de durée (1 point par 10 s) et d'opposition (1 point par 5 % manquants)
+ * non confirmé par le référent : toute pénalité décidée depuis une proposition (identifiant
+ * `time:…`) rend la note provisoire.
+ */
+export const TIMING_PENALTY_ROUNDING_UNCONFIRMED = true;
+export const isTimingDecision = (decisionId: string): boolean => decisionId.startsWith('time:');

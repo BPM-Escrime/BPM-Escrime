@@ -15,7 +15,7 @@ import type {
 } from './artistic.types';
 import { assertArtisticConfig, assertProfileFormula } from './profiles';
 import { criteriaMean, levelAggregatedMean, weightedPhrasesMean } from './judgeMarks';
-import { hasUnconfirmedTiming } from './timing';
+import { isTimingDecision, TIMING_PENALTY_ROUNDING_UNCONFIRMED } from './timing';
 import { extremeIndexes, mean, sumPenalties } from './scoreMath';
 
 export interface JudgeBallot {
@@ -125,7 +125,8 @@ function isProvisional(
   penalties: readonly PenaltyDecision[] = []
 ): boolean {
   // Pénalité issue d'une proposition de chronométrage (id « time:… ») : arrondi non confirmé
-  if (penalties.some(d => d.id.startsWith('time:')) && hasUnconfirmedTiming(profile)) return true;
+  if (TIMING_PENALTY_ROUNDING_UNCONFIRMED && penalties.some(d => isTimingDecision(d.id)))
+    return true;
   if (profile.unconfirmed.includes('level_aggregation')) return true;
   if (profile.unconfirmed.includes('free_criteria_scale')) return true;
   return config.dropExtremes === true && profile.unconfirmed.includes('extremes_removal');
