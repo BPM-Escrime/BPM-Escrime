@@ -1,6 +1,6 @@
 # ADR-0088 — Escrime artistique : état rejoué depuis le journal, groupe de contrat `contractArtistic`, sans migration SQL
 
-- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302) ; amendée le 2026-12-17 (format de l'épreuve lu du journal et écran du poste, validé par le mainteneur : « Format à la création »)
+- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302) ; amendée le 2026-12-17 (format de l'épreuve lu du journal, écran du poste, et étape suivante permise `nextStatus` donnée par `getArtisticState` ; format validé par le mainteneur : « Format à la création », reste couvert par la validation d'ADR déléguée ci-dessus)
 - **Date** : 2026-12-17
 - **Tickets** : EA-02 #2305, EA-05 #2309, EA-11 #2314, EA-12 #2315 ; suite de [ADR-0087](0087-escrime-artistique-domaine-profils.md) ; s'appuie sur [ADR-0005](0005-journal-un-fait-un-chemin.md), [0006](0006-expected-revision.md), [0007](0007-format-evenement.md), [0008](0008-nommage-contrat.md), [0009](0009-codes-erreur.md), [0017](0017-projections-etat-epreuve.md)
 
@@ -31,7 +31,7 @@ le poste seul et les écrans servis par le poste peuvent avancer dès maintenant
 - **Contrat** (ADR-0008) : groupe `contractArtistic.ts`. Commandes : `setArtisticProfile`,
   `registerArtisticPerformance`, `composeArtisticJury`, `submitArtisticBallot`,
   `decideArtisticPenalty`, `changeArtisticPerformanceStatus`. Requêtes : `listArtisticProfiles`,
-  `getArtisticState` (projection, étape suivante permise de chaque prestation *(Amendé le 2026-12-17 : remplace « `getArtisticState` (projection, »)*, notes explicables, classement ; calcul par le domaine, jamais
+  `getArtisticState` (projection, étape suivante permise de chaque prestation _(Amendé le 2026-12-17 : remplace « `getArtisticState` (projection, »)_, notes explicables, classement ; calcul par le domaine, jamais
   par l'écran). Outils MCP en snake_case. Droits : saisie des bulletins `score:write` (groupe
   saisie), le reste `competition:write` ; lecture `competition:read`.
 - **Règles du moteur** : profil figé dès la première prestation (toute nouvelle pose est refusée) ; jury composé obligatoire avant le premier bulletin ; une configuration que le

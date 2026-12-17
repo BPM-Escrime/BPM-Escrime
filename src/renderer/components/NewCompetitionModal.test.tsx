@@ -159,7 +159,7 @@ describe('NewCompetitionModal', () => {
     expect(onCreate.mock.calls[0][2]).toEqual({ artisticProfileId: 'laser-asl-ffe-2026-2027' });
   });
 
-  it('format classique : arme à la carte ; sportif : pas d’option', () => {
+  it('format classique : arme à la carte ; sportif : aucun profil transmis', () => {
     const a = setup();
     fireEvent.change(screen.getByLabelText('artistic.format'), {
       target: { value: 'classical-ffe-2024-v4.1' },
@@ -167,5 +167,11 @@ describe('NewCompetitionModal', () => {
     fireEvent.submit(a.container.querySelector('form')!);
     expect(a.onCreate.mock.calls[0][0].weapon).toBe(Weapon.CUSTOM);
     expect(a.onCreate.mock.calls[0][2]).toEqual({ artisticProfileId: 'classical-ffe-2024-v4.1' });
+  });
+
+  it('format sportif (défaut) : aucun profil transmis', () => {
+    const { onCreate, container } = setup();
+    fireEvent.submit(container.querySelector('form')!);
+    expect(onCreate.mock.calls[0][2]).toBeUndefined();
   });
 });
