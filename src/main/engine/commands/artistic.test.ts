@@ -276,13 +276,19 @@ d('escrime artistique (docs/adr/0088)', () => {
       phrases: phrases(1),
       criteria: CRIT,
     });
+    await call('closeArtisticBallot', {
+      competitionId: id,
+      performanceId: p,
+      program: 'single',
+      judgeId: 'j1',
+    });
     await call('decideArtisticPenalty', { competitionId: id, performanceId: p, points: 1 });
     await call('changeArtisticPerformanceStatus', {
       competitionId: id,
       performanceId: p,
       status: 'called',
     });
-    expect(new Set(db.eventLog.getSince(id).map(e => e.type)).size).toBe(6);
+    expect(new Set(db.eventLog.getSince(id).map(e => e.type)).size).toBe(7);
     const facts = projectCompetition(db.eventLog.getSince(id) as never);
     expect(facts.rounds).toHaveLength(0);
   });
@@ -427,6 +433,8 @@ d('escrime artistique (docs/adr/0088)', () => {
     expect(s.performances[0].ballots[0].closed).toBe(true);
     // le calcul ne dépend pas de la clôture
     const before = s.performances[0].score.judges[0].n1;
+    const openState = await call('getArtisticState', { competitionId: id });
+    expect(openState.performances[0].score).toEqual(s.performances[0].score);
     // correction : version 3, plus clôturé
     await call('submitArtisticBallot', {
       ...q,
@@ -452,5 +460,36 @@ d('escrime artistique (docs/adr/0088)', () => {
     });
     // rejeu identique : la clôture se reconstruit du journal
     expect(closedEvents()).toBe(2);
+  });
+
+  it('clôture refusée pour une prestation publiée, retirée, exclue ou annulée ; la note ne bouge pas', async () => {
+    for (const exit of ['withdrawn', 'excluded', 'cancelled', 'published']) {
+      const id = competition();
+      await call('setArtisticProfile', { competitionId: id, profileId: 'laser-asl-ffe-2026-2027' });
+      await call('composeArtisticJury', { competitionId: id, judgeIds: ['j1'] });
+      const p = (
+        await call('registerArtisticPerformance', { competitionId: id, title: 'A', fencerIds: [] })
+      ).performanceId;
+      const q = { competitionId: id, performanceId: p, program: 'single', judgeId: 'j1' };
+      await call('submitArtisticBallot', {
+        ...q,
+        phrases: [{ phraseId: 'p1', difficulty: 'simple', mark: 7 }],
+        criteria: CRIT,
+      });
+      const path =
+        exit === 'published'
+          ? ['called', 'ready', 'running', 'finished', 'deliberating', 'validated', 'published']
+          : [exit];
+      for (const status of path) {
+        await call('changeArtisticPerformanceStatus', {
+          competitionId: id,
+          performanceId: p,
+          status,
+        });
+      }
+      await expect(call('closeArtisticBallot', q)).rejects.toMatchObject({
+        code: 'artistic_performance_closed',
+      });
+    }
   });
 });
