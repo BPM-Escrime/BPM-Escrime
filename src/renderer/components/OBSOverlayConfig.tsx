@@ -82,8 +82,7 @@ export const OBSOverlayConfig: React.FC<OBSOverlayConfigProps> = ({
   }, [baseUrl, arena, theme, hidden, width, height, scoresInner, swap, logo, holdResult]);
 
   // L'identifiant d'arène de l'API est `arena{N}` (et non `arene{N}`, 404 arena_not_found, #2847)
-  // Hors du port d'affichage HTTP, qui ne sert pas cet endpoint (publicDisplay.ts, ADR-0065)
-  const jsonUrl = `${serverUrl}/api/arenas/arena${arena}/obs-json`;
+  const jsonUrl = `${baseUrl}/api/arenas/arena${arena}/obs-json`;
 
   const copyUrl = useCallback(() => {
     navigator.clipboard.writeText(overlayUrl).then(() => {

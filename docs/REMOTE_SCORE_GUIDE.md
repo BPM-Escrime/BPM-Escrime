@@ -151,8 +151,8 @@ Exemple : `/arene1/overlay?w=1920&h=80&hide=club,phase&holdresult=10`.
 `hide=phase` masque tout le libellé sous le chrono (phase et numéro de piste). Le serveur transmet la phase
 avec le match (`round` : taille du tour du tableau, 2 = finale, 3 = petite finale ; `poolNumber` : n° de poule), y compris sur le port d'affichage HTTP.
 
-Données brutes pour une intégration tierce : `GET /api/arenas/arena{N}/obs-json` sur la saisie distante
-(identifiant `arena{N}`, pas `arene{N}`) ; non servi sur le port d'affichage HTTP.
+Données brutes pour une intégration tierce : `GET /api/arenas/arena{N}/obs-json` (identifiant `arena{N}`, pas `arene{N}`),
+aussi servi sur le port d'affichage HTTP (sans arbitre, tireurs réduits aux champs d'affichage).
 
 ## 4. Options utiles à la saisie distante
 

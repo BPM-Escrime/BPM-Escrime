@@ -31,10 +31,11 @@ export function isPublicDisplayAsset(path: string): boolean {
 }
 
 export type PublicDisplayRoute =
-  { kind: 'overlay' } | { kind: 'asset' } | { kind: 'arena'; arenaId: string };
+  { kind: 'overlay' } | { kind: 'asset' } | { kind: 'arena' | 'obsJson'; arenaId: string };
 
 const OVERLAY_PATH = /^\/(?:arene|arena)[^/]+\/overlay$/;
 const ARENA_API_PATH = /^\/api\/arenas\/([^/]+)$/;
+const OBS_JSON_PATH = /^\/api\/arenas\/([^/]+)\/obs-json$/;
 
 /**
  * Route servie sur le port d'affichage, ou null (404). Seules les lectures GET/HEAD passent :
@@ -46,6 +47,8 @@ export function publicDisplayRoute(method: string, path: string): PublicDisplayR
   if (isPublicDisplayAsset(path)) return { kind: 'asset' };
   const api = ARENA_API_PATH.exec(path);
   if (api) return { kind: 'arena', arenaId: decodeURIComponent(api[1]) };
+  const obs = OBS_JSON_PATH.exec(path);
+  if (obs) return { kind: 'obsJson', arenaId: decodeURIComponent(obs[1]) };
   return null;
 }
 

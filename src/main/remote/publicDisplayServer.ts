@@ -13,6 +13,7 @@ import { logger, LogCategory, toError } from '../../shared/services/logger';
 import { sendStored, type StoredBody } from './pageStore';
 import { isAllowedOrigin } from './serverSetup';
 import { withMatchPhase } from './arenaBroadcast';
+import { buildObsJson, displayObsJson } from './obsJson';
 import {
   displayArena,
   isPublicDisplayAsset,
@@ -27,6 +28,8 @@ export interface PublicDisplayDeps {
   getArena(arenaId: string): Arena | null;
   /** Dernière mise à jour connue de l'arène (tampon de replay), pour le premier join. */
   getLastUpdate(arenaId: string): ArenaUpdate | undefined;
+  /** Endpoint JSON de l'overlay réduit à l'affichage, ou null si l'arène n'existe pas */
+  getObsJson(arenaId: string): Record<string, unknown> | null;
   sendHtml(name: string, res: express.Response): void;
   sendAsset(req: express.Request, res: express.Response): boolean;
 }
@@ -39,12 +42,27 @@ export interface PublicDisplayStatus {
 
 /** Lecture seule de l'état du serveur de saisie (liveContext, #1896) */
 export const PUBLIC_DISPLAY_KEYS = {
-  state: ['arenaEventBuffer', 'assets', 'sessionMatches', 'staticFiles'],
+  state: [
+    'arenaCards',
+    'arenaEventBuffer',
+    'arenaSuddenDeath',
+    'arenaTouches',
+    'arenaWaitingOvertime',
+    'assets',
+    'sessionMatches',
+    'sessionWeapon',
+    'staticFiles',
+  ],
   methods: ['getArena', 'sendHtmlFromMemory'],
 } as const;
 
 interface PublicDisplaySource {
   arenaEventBuffer: Map<string, Array<{ event: ArenaUpdate; timestamp: number }>>;
+  arenaCards: Map<string, { cardsA: string[]; cardsB: string[] }>;
+  arenaSuddenDeath: Map<string, boolean>;
+  arenaTouches: Map<string, { touchesA: string[]; touchesB: string[] }>;
+  arenaWaitingOvertime: Map<string, boolean>;
+  sessionWeapon: string | null | undefined;
   assets: Map<string, StoredBody>;
   sessionMatches: Parameters<typeof withMatchPhase>[1];
   staticFiles: Map<string, StoredBody>;
@@ -74,6 +92,21 @@ export function publicDisplayDeps(src: PublicDisplaySource): PublicDisplayDeps {
     getLastUpdate: id => {
       const buf = src.arenaEventBuffer.get(id);
       return buf?.[buf.length - 1]?.event;
+    },
+    getObsJson: id => {
+      const arena = src.getArena(id);
+      if (!arena) return null;
+      return displayObsJson(
+        buildObsJson({
+          arenaId: id,
+          arena,
+          weapon: src.sessionWeapon,
+          touches: src.arenaTouches.get(id),
+          cards: src.arenaCards.get(id),
+          suddenDeath: src.arenaSuddenDeath.get(id),
+          waitingOvertime: src.arenaWaitingOvertime.get(id),
+        })
+      );
     },
     sendHtml: (name, res) => src.sendHtmlFromMemory(name, res),
     sendAsset: (req, res) => {
@@ -189,6 +222,10 @@ export class PublicDisplay {
       if (route.kind === 'asset') {
         if (isPublicDisplayAsset(req.path) && this.deps.sendAsset(req, res)) return;
         return res.status(404).end();
+      }
+      if (route.kind === 'obsJson') {
+        const view = this.deps.getObsJson(route.arenaId);
+        return view ? res.json(view) : res.status(404).json({ error: 'arena_not_found' });
       }
       const arena = this.deps.getArena(route.arenaId);
       if (!arena) return res.status(404).json({ error: 'arena_not_found' });

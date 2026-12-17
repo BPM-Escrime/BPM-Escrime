@@ -9,6 +9,7 @@ import type { Arena, ArenaMatch, OrgNote, RemoteSession } from '../../../shared/
 import type { CustomScoringConfig } from '../../../shared/types';
 import type { MatchRouteContext } from './matchRoutes';
 import { registerClubRoutes } from './clubRoutes';
+import { buildObsJson } from '../obsJson';
 import { logger, LogCategory, toError } from '../../../shared/services/logger';
 
 /** État et opérations utilisés par l'API configuration / session / arènes / poules. */
@@ -271,39 +272,17 @@ export function registerApiRoutes(ctx: ApiRouteContext): void {
     const arena = ctx.getArena(arenaId);
     if (!arena) return res.status(404).json({ error: 'arena_not_found' });
 
-    const touches = ctx.arenaTouches.get(arenaId) || { touchesA: [], touchesB: [] };
-    const cards = ctx.arenaCards.get(arenaId) || { cardsA: [], cardsB: [] };
-
-    const countZones = (zones: string[]) => ({
-      A: zones.filter(z => z === 'A').length,
-      B: zones.filter(z => z === 'B').length,
-      C: zones.filter(z => z === 'C').length,
-    });
-
-    res.json({
-      arenaId,
-      status: arena.status,
-      weapon: ctx.sessionWeapon ?? null,
-      match: arena.currentMatch
-        ? {
-            id: arena.currentMatch.id,
-            fencerA: arena.currentMatch.fencerA,
-            fencerB: arena.currentMatch.fencerB,
-            scoreA: arena.currentMatch.scoreA,
-            scoreB: arena.currentMatch.scoreB,
-            referee: arena.currentMatch.referee,
-          }
-        : null,
-      cards: { A: cards.cardsA, B: cards.cardsB },
-      touches: {
-        A: { raw: touches.touchesA, zones: countZones(touches.touchesA) },
-        B: { raw: touches.touchesB, zones: countZones(touches.touchesB) },
-      },
-      suddenDeath: ctx.arenaSuddenDeath.get(arenaId) ?? false,
-      waitingOvertime: ctx.arenaWaitingOvertime.get(arenaId) ?? false,
-      swapped: arena.swapped ?? false,
-      timestamp: new Date().toISOString(),
-    });
+    res.json(
+      buildObsJson({
+        arenaId,
+        arena,
+        weapon: ctx.sessionWeapon,
+        touches: ctx.arenaTouches.get(arenaId),
+        cards: ctx.arenaCards.get(arenaId),
+        suddenDeath: ctx.arenaSuddenDeath.get(arenaId),
+        waitingOvertime: ctx.arenaWaitingOvertime.get(arenaId),
+      })
+    );
   });
 
   // Tournoi des rapières : sous-piste de la tablette pendant les vagues, sinon la piste (#1118)
