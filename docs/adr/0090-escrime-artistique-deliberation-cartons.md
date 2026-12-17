@@ -23,8 +23,9 @@ la plus basse. Le barème des motifs classiques n'est pas confirmé.
    une décision sans signalement actif ne déduit rien.
 3. **Seuil** : classique, moitié des juges arrondie au supérieur ; laser, majorité stricte. Le
    moteur refuse d'accepter un incident sous le seuil (`artistic_incident_threshold_not_met`) ; le
-   rejet reste permis. Le seuil est contrôlé au moment de la décision : un retrait de signalement
-   ultérieur ne défait pas une décision acceptée, l'autorité la remplace par un rejet. Un incident rejeté ou non décidé ne déduit rien.
+   rejet reste permis. Le seuil est contrôlé au moment de la décision : un retrait partiel de
+   signalements ultérieur, qui laisse un signalement actif, ne défait pas une décision acceptée,
+   l'autorité la remplace par un rejet ; le retrait de tous les signalements annule la déduction (§ 2). Un incident rejeté ou non décidé ne déduit rien.
 4. **Catalogue des motifs** : laser, table du Livret 4 (jaune 0,5 ; rouge 1 ; noir = élimination) plus
    `other` ; classique, seulement `other` (barème non confirmé). Un motif hors catalogue est refusé
    (`artistic_penalty_reason_invalid`). Les points et l'élimination viennent du catalogue : pour un motif du catalogue, des points ou
