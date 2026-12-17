@@ -1455,6 +1455,17 @@
     "club_plan_exercise": "Упражнение",
     "club_plan_empty": "Упражнения не запланированы",
     "club_plan_notes": "Заметки",
+    "club_stats_title": "Рейтинг клуба",
+    "club_stats_period": "Период",
+    "club_stats_bouts": "Бои",
+    "club_stats_draws": "Н",
+    "club_stats_win_rate": "% П",
+    "club_stats_sessions": "Тренировки",
+    "club_stats_progression": "Динамика",
+    "club_stats_head_to_head": "Личные встречи",
+    "club_stats_opponent": "Соперник",
+    "club_stats_remarks": "Замечания тренера",
+    "club_stats_empty": "Нет боёв за этот период",
     "col_level": "Уровень",
     "handicap": "Пара",
     "team_places": "Места с {{first}} по {{last}}",
@@ -3755,7 +3766,8 @@
     "timeline_absent": "Отсутствовал",
     "timeline_session_present": "Присутствовал · {{v}} В · {{d}} П · {{n}} Н",
     "timeline_attendance": "Присутствовал на {{present}} из {{total}} тренировок",
-    "timeline_aria": "Лента: присутствовал на {{present}} из {{total}} тренировок, текущая форма {{rate}} %"
+    "timeline_aria": "Лента: присутствовал на {{present}} из {{total}} тренировок, текущая форма {{rate}} %",
+    "export_pdf": "Экспорт в PDF"
   },
   "clubRemote": {
     "open": "Параметры",

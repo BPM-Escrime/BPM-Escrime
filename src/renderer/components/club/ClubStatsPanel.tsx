@@ -6,7 +6,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, FileDown } from 'lucide-react';
 import type {
   ClubBoutFilter,
   ClubMember,
@@ -15,6 +15,7 @@ import type {
   ClubMemberStats,
   ClubPeriodKind,
   ClubSession,
+  ClubSettings,
 } from '../../../shared/types/club';
 import { periodOf } from '../../../shared/utils/clubStats';
 import {
@@ -33,6 +34,11 @@ import { emptyBodyZoneCounts, touchZonesFromBody } from '../../../shared/domain/
 import { EmptyState } from '../common/EmptyState';
 import { ClubMemberTimeline } from './ClubMemberTimeline';
 import { localToday } from '../../../shared/utils/birthDate';
+import {
+  exportClubLeaderboardToPDF,
+  exportClubMemberSheetToPDF,
+} from '../../../shared/utils/pdfExport/clubStatsPdf';
+import { useToast } from '../Toast';
 
 type Scope = 'season' | 'quarter' | 'month' | 'session' | 'all';
 
@@ -93,8 +99,12 @@ const StatHeaders: React.FC = () => {
   );
 };
 
-export const ClubStatsPanel: React.FC<{ clubId: string }> = ({ clubId }) => {
+export const ClubStatsPanel: React.FC<{ clubId: string; settings?: ClubSettings }> = ({
+  clubId,
+  settings,
+}) => {
   const { t } = useTranslation();
+  const { showToast } = useToast();
   const api = useClubApi();
   const [scope, setScope] = useState<Scope>('season');
   const [sessionId, setSessionId] = useState('');
@@ -158,6 +168,51 @@ export const ClubStatsPanel: React.FC<{ clubId: string }> = ({ clubId }) => {
     return m ? `${m.lastName} ${m.firstName}` : '?';
   };
 
+  /** Libellé de la période pour l'en-tête du PDF */
+  const periodLabel = () => {
+    if (scope === 'all') return t('clubStats.scope_all');
+    if (scope === 'session') {
+      const s = sessions.find(x => x.id === sessionId);
+      return s ? `${s.date}${s.label ? ` · ${s.label}` : ''}` : t('clubStats.scope_session');
+    }
+    return t(`clubStats.scope_${scope}`, { key: periodOf(today(), scope).key });
+  };
+
+  /** Classement affiché, ou fiche du membre ouvert, en PDF avec l'identité du club */
+  const exportPdf = async () => {
+    const opts = {
+      clubName: settings?.name ?? '',
+      logo: settings?.logo,
+      periodLabel: periodLabel(),
+    };
+    try {
+      if (selected && report) {
+        await exportClubMemberSheetToPDF(
+          { name: name(selected), report, opponentName: name, remarks },
+          opts
+        );
+      } else {
+        await exportClubLeaderboardToPDF(
+          rows.map(st => ({ name: name(st.memberId), stats: st })),
+          opts
+        );
+      }
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : String(e), 'error');
+    }
+  };
+
+  const exportButton = (
+    <Button
+      variant="ghost"
+      icon={<FileDown size={15} aria-hidden="true" />}
+      disabled={selected ? !report : rows.length === 0}
+      onClick={() => void exportPdf()}
+    >
+      {t('clubStats.export_pdf')}
+    </Button>
+  );
+
   const scopeBar = (
     <div className="club-row">
       <label className="form-label">
@@ -208,16 +263,19 @@ export const ClubStatsPanel: React.FC<{ clubId: string }> = ({ clubId }) => {
         <section className="club-card">
           <div className="club-row club-row--between">
             <h2 className="club-card-title">{name(selected)}</h2>
-            <Button
-              variant="ghost"
-              icon={<ArrowLeft size={15} aria-hidden="true" />}
-              onClick={() => {
-                setSelected(null);
-                setReport(null);
-              }}
-            >
-              {t('clubStats.back')}
-            </Button>
+            <div className="club-row">
+              {exportButton}
+              <Button
+                variant="ghost"
+                icon={<ArrowLeft size={15} aria-hidden="true" />}
+                onClick={() => {
+                  setSelected(null);
+                  setReport(null);
+                }}
+              >
+                {t('clubStats.back')}
+              </Button>
+            </div>
           </div>
           {scopeBar}
           {report && (
@@ -410,9 +468,12 @@ export const ClubStatsPanel: React.FC<{ clubId: string }> = ({ clubId }) => {
   return (
     <div className="club-members">
       <section className="club-card" aria-labelledby="club-board-title">
-        <h2 id="club-board-title" className="club-card-title">
-          {t('clubStats.leaderboard')}
-        </h2>
+        <div className="club-row club-row--between">
+          <h2 id="club-board-title" className="club-card-title">
+            {t('clubStats.leaderboard')}
+          </h2>
+          {exportButton}
+        </div>
         {scopeBar}
         {rows.length === 0 ? (
           <EmptyState title={t('clubStats.no_bouts')} description={t('clubStats.no_bouts_desc')} />

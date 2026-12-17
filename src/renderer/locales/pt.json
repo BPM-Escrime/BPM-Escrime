@@ -1455,6 +1455,17 @@
     "club_plan_exercise": "Exercício",
     "club_plan_empty": "Nenhum exercício previsto",
     "club_plan_notes": "Notas",
+    "club_stats_title": "Classificação do clube",
+    "club_stats_period": "Período",
+    "club_stats_bouts": "Assaltos",
+    "club_stats_draws": "E",
+    "club_stats_win_rate": "% V",
+    "club_stats_sessions": "Sessões",
+    "club_stats_progression": "Progressão",
+    "club_stats_head_to_head": "Frente a frente",
+    "club_stats_opponent": "Adversário",
+    "club_stats_remarks": "Observações do mestre de armas",
+    "club_stats_empty": "Nenhum assalto neste período",
     "col_level": "Nível",
     "handicap": "Adaptado",
     "team_places": "Lugares {{first}} a {{last}}",
@@ -3755,7 +3766,8 @@
     "timeline_absent": "Ausente",
     "timeline_session_present": "Presente · {{v}} V · {{d}} D · {{n}} E",
     "timeline_attendance": "Presente em {{present}} sessão(ões) de {{total}}",
-    "timeline_aria": "Linha do tempo: presente em {{present}} sessão(ões) de {{total}}, forma atual {{rate}} %"
+    "timeline_aria": "Linha do tempo: presente em {{present}} sessão(ões) de {{total}}, forma atual {{rate}} %",
+    "export_pdf": "Exportar em PDF"
   },
   "clubRemote": {
     "open": "Definições",
