@@ -116,8 +116,32 @@ describe('parseChoreFile', () => {
     ).toBe('malformed');
   });
 
+  it.each(['true', '1', 'yes', 'oui', 'TRUE'])('IsMouvementEnsemble « %s » : vrai', v => {
+    const f = [fighter(1), fighter(2), fighter(3)].join('');
+    const p = parseChoreFile(
+      file(
+        `<IsMouvementEnsemble>${v}</IsMouvementEnsemble><ListeCombattants>${f}</ListeCombattants>`
+      )
+    );
+    expect(p.category).toBe('ensemble');
+  });
+
+  it.each(['false', '0', 'non', ''])('IsMouvementEnsemble « %s » : faux', v => {
+    const f = [fighter(1), fighter(2), fighter(3)].join('');
+    const p = parseChoreFile(
+      file(
+        `<IsMouvementEnsemble>${v}</IsMouvementEnsemble><ListeCombattants>${f}</ListeCombattants>`
+      )
+    );
+    expect(p.category).toBe('battle');
+  });
+
   it('une entité inconnue reste telle quelle (aucune expansion)', () => {
     expect(parseChoreFile(file('<Titre>&a;</Titre>')).title).toBe('&a;');
+  });
+
+  it('limite du nombre d’éléments', () => {
+    expect(() => parseXmlTree('<a>' + '<b/>'.repeat(200_001) + '</a>')).toThrow(ChoreFormatError);
   });
 
   it('limites : profondeur et taille', () => {

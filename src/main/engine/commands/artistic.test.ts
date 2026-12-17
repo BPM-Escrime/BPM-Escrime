@@ -717,6 +717,29 @@ d('escrime artistique (docs/adr/0088)', () => {
       expect(t.category).toBe('duel');
     });
 
+    it('ni tireur créé, ni note, ni pénalité, ni proposition modifiés ; passe à la suite', async () => {
+      const id = await setup();
+      const before = db.getFencersByCompetition(id).length;
+      await call('registerArtisticPerformance', {
+        competitionId: id,
+        title: 'Première',
+        fencerIds: [],
+      });
+      const out = await call('importArtisticChoreography', { competitionId: id, content: chore() });
+      expect(db.getFencersByCompetition(id)).toHaveLength(before);
+      const s = await call('getArtisticState', { competitionId: id });
+      const imported = s.performances.find((p: any) => p.performanceId === out.performanceId);
+      expect(imported.order).toBe(2);
+      expect(imported.penalties).toEqual([]);
+      expect(imported.score.final ?? null).toBeNull();
+      const t = await call('getArtisticTiming', {
+        competitionId: id,
+        performanceId: out.performanceId,
+      });
+      expect(t.timekeepers).toEqual([]);
+      expect(t.divergence).toBeNull();
+    });
+
     it('aucun nom ni licence du fichier n’entre dans le journal', async () => {
       const id = await setup();
       await call('importArtisticChoreography', { competitionId: id, content: chore() });

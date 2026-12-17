@@ -2,7 +2,7 @@
 
 - **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; import demandé par le mainteneur : « Oui, je veux cet import. Traite »)
 - **Date** : 2026-12-17
-- **Tickets** : EA-04 #2307 (import) ; épique #2302 ; s'appuie sur [ADR-0027](0027-choregraphies-document-bibliotheque.md) (§ 1 et § 5, lecteur `.chore`), [ADR-0087](0087-escrime-artistique-domaine-profils.md), [ADR-0088](0088-escrime-artistique-journal-contrat.md), [ADR-0007](0007-evenements-journal.md), [ADR-0021](0021-services-plateforme.md), [ADR-0022](0022-fonctions-du-poste-contrat.md)
+- **Tickets** : EA-04 #2307 (import) ; épique #2302 ; s'appuie sur [ADR-0027](0027-choregraphies-document-bibliotheque.md) (§ 1 et § 5, lecteur `.chore`), [ADR-0087](0087-escrime-artistique-domaine-profils.md), [ADR-0088](0088-escrime-artistique-journal-contrat.md), [ADR-0007](0007-format-evenement.md), [ADR-0021](0021-services-plateforme.md), [ADR-0022](0022-fonctions-du-poste-contrat.md)
 
 ## Contexte
 

@@ -58,7 +58,7 @@ export function planChoreImport(
   } else if (project.category === 'kata') warnings.push('kata_unsupported');
   else warnings.push('category_unknown');
 
-  if (project.declaredDurationMs == null && project.declaredOppositionMs == null) {
+  if (project.declaredDurationMs == null) {
     warnings.push('duration_missing');
   }
 

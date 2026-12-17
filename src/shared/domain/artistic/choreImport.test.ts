@@ -61,6 +61,12 @@ describe('planChoreImport', () => {
     expect(none.warnings).toContain('category_unknown');
   });
 
+  it('durée illisible avec opposition lue : avertissement quand même', () => {
+    const plan = planChoreImport(project({ declaredDurationMs: null }), known);
+    expect(plan.warnings).toContain('duration_missing');
+    expect(plan.declared.oppositionMs).toBe(110_000);
+  });
+
   it('durées non déclarées : avertissement', () => {
     const plan = planChoreImport(
       project({ declaredDurationMs: null, declaredOppositionMs: null }),
