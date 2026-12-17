@@ -2662,10 +2662,17 @@
     "h_cards": "Cartões",
     "h_club": "Clube",
     "h_phase": "Fase / Pista",
+    "scores": "Posição dos resultados",
+    "scores_outer": "Resultados no lado exterior",
+    "scores_inner": "Resultados no lado central",
+    "swap": "Inverter esquerda e direita",
+    "logo": "Logótipo (URL, opcional)",
+    "holdresult": "Resultado apresentado (segundos)",
     "url": "URL da fonte Navegador do OBS",
     "open": "Abrir no navegador",
     "json": "Endpoint JSON (integrações de terceiros)",
-    "hint": "No OBS: Fontes → + → Navegador → cole o URL · Largura {{w}} · Altura {{h}}"
+    "hint": "No OBS: Fontes → + → Navegador → cole o URL · Largura {{w}} · Altura {{h}}",
+    "https_hint": "Em HTTPS, o OBS rejeita o certificado do posto: ative a visualização pública HTTP para obter um URL utilizável."
   },
   "fencerDetail": {
     "total": "Total: {{t}}",

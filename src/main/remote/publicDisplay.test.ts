@@ -291,3 +291,15 @@ describe('PublicDisplay (serveur réel)', () => {
     await expect(request(port, 'GET', '/arene1/overlay')).rejects.toThrow();
   });
 });
+
+describe('phase du match sur le port d’affichage (#2846, ADR-0065)', () => {
+  it('GET /api/arenas/:id et la mise à jour gardent le tour et le numéro de poule', () => {
+    const arena = {
+      ...arenaFixture,
+      currentMatch: { ...arenaFixture.currentMatch!, round: 32, poolNumber: 3 },
+    } as unknown as Arena;
+    expect(displayArena(arena).currentMatch).toMatchObject({ round: 32, poolNumber: 3 });
+    const update = projectDisplayUpdate({ match: arena.currentMatch, status: 'ready' });
+    expect(update.match).toMatchObject({ round: 32, poolNumber: 3 });
+  });
+});

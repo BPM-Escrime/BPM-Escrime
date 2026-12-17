@@ -2662,10 +2662,17 @@
     "h_cards": "Kartennoù",
     "h_club": "Klub",
     "h_phase": "Prantad / Tachenn",
+    "scores": "Plasenn ar skorioù",
+    "scores_outer": "Skorioù en tu diavaez",
+    "scores_inner": "Skorioù en tu kreiz",
+    "swap": "Eskemm kleiz ha dehou",
+    "logo": "Logo (URL, diret)",
+    "holdresult": "Disoc’h diskouezet (eilennoù)",
     "url": "URL OBS Browser Source",
     "open": "Digeriñ er merdeer",
     "json": "Endpoint JSON (enframmadurioù trede)",
-    "hint": "E OBS : Mammennoù → + → Merdeer → pegañ an URL · Ledander {{w}} · Uhelder {{h}}"
+    "hint": "E OBS : Mammennoù → + → Merdeer → pegañ an URL · Ledander {{w}} · Uhelder {{h}}",
+    "https_hint": "E HTTPS, OBS a nac’h testeni ar post : gweredekait an diskwel foran HTTP evit kaout un URL implijadus."
   },
   "fencerDetail": {
     "total": "Hollad : {{t}}",

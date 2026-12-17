@@ -191,6 +191,7 @@ import {
 import {
   broadcastArenaUpdate,
   persistArenaState,
+  publicArena,
   type ArenaBroadcastContext,
   ARENA_BROADCAST_CONTEXT_KEYS,
 } from './remote/arenaBroadcast';
@@ -642,9 +643,8 @@ export class RemoteScoreServer {
   private isTokenValid = isTokenValid;
 
   /** Version d'une arène sans secret, seule forme autorisée vers les clients HTTP/Socket.IO. */
-  private toPublicArena(arena: Arena): Omit<Arena, 'password'> & { hasPassword: boolean } {
-    const { password, ...rest } = arena;
-    return { ...rest, hasPassword: !!password };
+  private toPublicArena(arena: Arena): ReturnType<typeof publicArena> {
+    return publicArena(arena, this.sessionMatches);
   }
 
   private checkArenaAuth(arenaId: string, cookieHeader: string | undefined): boolean {

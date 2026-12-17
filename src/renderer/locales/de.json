@@ -2662,10 +2662,17 @@
     "h_cards": "Karten",
     "h_club": "Verein",
     "h_phase": "Phase / Bahn",
+    "scores": "Position der Punkte",
+    "scores_outer": "Punkte außen",
+    "scores_inner": "Punkte in der Mitte",
+    "swap": "Links und rechts tauschen",
+    "logo": "Logo (URL, optional)",
+    "holdresult": "Ergebnisanzeige (Sekunden)",
     "url": "URL für OBS-Browserquelle",
     "open": "Im Browser öffnen",
     "json": "JSON-Endpunkt (Drittintegrationen)",
-    "hint": "In OBS: Quellen → + → Browser → URL einfügen · Breite {{w}} · Höhe {{h}}"
+    "hint": "In OBS: Quellen → + → Browser → URL einfügen · Breite {{w}} · Höhe {{h}}",
+    "https_hint": "Über HTTPS lehnt OBS das Zertifikat des Rechners ab: aktiviere die öffentliche HTTP-Anzeige, um eine nutzbare URL zu erhalten."
   },
   "fencerDetail": {
     "total": "Gesamt: {{t}}",

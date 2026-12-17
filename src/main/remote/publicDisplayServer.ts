@@ -12,6 +12,7 @@ import type { Arena, ArenaUpdate } from '../../shared/types/remote';
 import { logger, LogCategory, toError } from '../../shared/services/logger';
 import { sendStored, type StoredBody } from './pageStore';
 import { isAllowedOrigin } from './serverSetup';
+import { withMatchPhase } from './arenaBroadcast';
 import {
   displayArena,
   isPublicDisplayAsset,
@@ -38,13 +39,14 @@ export interface PublicDisplayStatus {
 
 /** Lecture seule de l'état du serveur de saisie (liveContext, #1896) */
 export const PUBLIC_DISPLAY_KEYS = {
-  state: ['arenaEventBuffer', 'assets', 'staticFiles'],
+  state: ['arenaEventBuffer', 'assets', 'sessionMatches', 'staticFiles'],
   methods: ['getArena', 'sendHtmlFromMemory'],
 } as const;
 
 interface PublicDisplaySource {
   arenaEventBuffer: Map<string, Array<{ event: ArenaUpdate; timestamp: number }>>;
   assets: Map<string, StoredBody>;
+  sessionMatches: Parameters<typeof withMatchPhase>[1];
   staticFiles: Map<string, StoredBody>;
   getArena(arenaId: string): Arena | null;
   sendHtmlFromMemory(name: string, res: express.Response): void;
@@ -62,7 +64,13 @@ export function createPublicDisplay(
 
 function publicDisplayDeps(src: PublicDisplaySource): PublicDisplayDeps {
   return {
-    getArena: id => src.getArena(id),
+    // Phase du match (poule, tour du tableau) : l'overlay l'affiche sous le chrono (#2846)
+    getArena: id => {
+      const arena = src.getArena(id);
+      return arena
+        ? { ...arena, currentMatch: withMatchPhase(arena.currentMatch, src.sessionMatches) }
+        : null;
+    },
     getLastUpdate: id => {
       const buf = src.arenaEventBuffer.get(id);
       return buf?.[buf.length - 1]?.event;

@@ -2662,10 +2662,17 @@
     "h_cards": "Cards",
     "h_club": "Club",
     "h_phase": "Phase / Strip",
+    "scores": "Score position",
+    "scores_outer": "Scores on the outer side",
+    "scores_inner": "Scores on the centre side",
+    "swap": "Swap left and right",
+    "logo": "Logo (URL, optional)",
+    "holdresult": "Result display (seconds)",
     "url": "OBS Browser Source URL",
     "open": "Open in browser",
     "json": "JSON endpoint (third-party integrations)",
-    "hint": "In OBS: Sources → + → Browser → paste the URL · Width {{w}} · Height {{h}}"
+    "hint": "In OBS: Sources → + → Browser → paste the URL · Width {{w}} · Height {{h}}",
+    "https_hint": "Over HTTPS, OBS rejects the station certificate: enable the public HTTP display to get a usable URL."
   },
   "fencerDetail": {
     "total": "Total: {{t}}",

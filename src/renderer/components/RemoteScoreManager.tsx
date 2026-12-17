@@ -54,6 +54,7 @@ const RemoteScoreManager: React.FC<RemoteScoreManagerProps> = (props: RemoteScor
     t,
     isExpert,
     serverUrl,
+    publicDisplayUrl,
     competition,
     remotePort,
     handlePortChange,
@@ -477,7 +478,11 @@ const RemoteScoreManager: React.FC<RemoteScoreManagerProps> = (props: RemoteScor
                 <div className="arena-url-header">
                   <strong>{t('rsm.overlay_card')}</strong>
                 </div>
-                <OBSOverlayConfig serverUrl={serverUrl} arenaCount={arenaCount} />
+                <OBSOverlayConfig
+                  serverUrl={serverUrl}
+                  arenaCount={arenaCount}
+                  publicDisplayUrl={publicDisplayUrl}
+                />
               </div>
             </>
           )}
