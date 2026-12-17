@@ -120,10 +120,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 37 | 351 |
-| `src/main/` | 250 | 2457 |
+| `src/main/` | 250 | 2468 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 69 | 372 |
-| `src/renderer/components/` | 222 | 1480 |
+| `src/renderer/components/` | 223 | 1486 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
 | `src/remote/` | 72 | 555 |
 | `src/renderer/api/` | 10 | 47 |
@@ -137,13 +137,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 152 | 2070 |
+| `src/shared/domain/` | 153 | 2090 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1011** | **8853** |
+| **Total** | **1013** | **8890** |
 
-Unitaires : 982 fichiers, 8783 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 984 fichiers, 8820 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3852,7 +3852,7 @@ Unitaires : 982 fichiers, 8783 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/artistic.test.ts</code> — 28 tests</summary>
+<summary><code>src/main/engine/commands/artistic.test.ts</code> — 39 tests</summary>
 
 - profils listés, N3 absent
 - refuse N3, profil inconnu et prestation sans profil
@@ -3869,6 +3869,17 @@ Unitaires : 982 fichiers, 8783 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - annotation « manquante » : même note finale qu’un zéro simple
 - clôture du bulletin : refusée si inconnu ou incomplet, versionnée, rouverte par une correction
 - clôture refusée pour une prestation publiée, retirée, exclue ou annulée ; la note ne bouge pas
+- signalement : 0 point tant que non décidé ; seuil laser = majorité
+- rejet : aucune déduction ; motif libre exige des points
+- refus : juge hors jury, motif inconnu, correction d’un autre juge, incident inconnu
+- retrait d’un signalement : sous le seuil, pas de seconde pénalité au changement de couleur
+- prestation validée : signalement refusé ; réouverture seulement depuis validée
+- indépendance : un juge sans bulletin clos ne voit pas les notes des pairs ; journal sans texte
+- rejeu identique, dryRun sans écriture, décision manuelle sur identifiant d’incident refusée
+- seconde décision : remplace la première ; rejet permis sous le seuil ; catalogue prime sur l’entrée
+- prestation fermée (validée, publiée, retirée, exclue, annulée) : signalement, correction et décision refusés
+- réouverture : seuls les 4 motifs fermés sont admis ; canReopen suit l’état
+- pénalités de durée : hors catalogue, décidées par decideArtisticPenalty (time:) ; décision de carton non défaite par un retrait ultérieur
 - **chronométrage laser (#2313)**
   - relevés sur l’horloge du moteur : durée, opposition, chrono qui survit à un rafraîchissement
   - séquence refusée, sans catégorie ou profil sans chronométrage refusés
@@ -9956,6 +9967,19 @@ Unitaires : 982 fichiers, 8783 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/components/artistic/DeliberationPanel.test.tsx</code> — 6 tests</summary>
+
+- **DeliberationPanel**
+  - signale un carton par la commande, sans points
+  - le seuil compte les juges distincts, pas les signalements
+  - motif libre : points saisis envoyés, champ vide : aucun point envoyé
+  - accepter est bloqué sous le seuil ; compteurs séparés ; notes masquées
+  - seuil atteint : accepter et rejeter envoient une décision de l’autorité
+  - prestation validée : plus de saisie, réouverture proposée
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/artistic/JudgeSheet.test.tsx</code> — 15 tests</summary>
 
 - **JudgeSheet**
@@ -13816,7 +13840,7 @@ Unitaires : 982 fichiers, 8783 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/artistic/artisticState.test.ts</code> — 11 tests</summary>
+<summary><code>src/shared/domain/artistic/artisticState.test.ts</code> — 14 tests</summary>
 
 - **transitions d’état**
   - une étape en avant, interruption et reprise, sortie hors publiée
@@ -13834,6 +13858,10 @@ Unitaires : 982 fichiers, 8783 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - sans catégorie (journaux existants) : aucun relevé attendu
 - **prestation importée d’un .chore (#2307)**
   - rejoue les valeurs déclarées ; absentes : null
+- **signalements et incidents (#2314)**
+  - un signalement seul ne déduit rien ; la décision acceptée déduit une fois
+  - décision orpheline (tous signalements retirés) : rien déduit ; rejetée : rien
+  - réouverture : validée → en délibération
 
 </details>
 
@@ -13848,6 +13876,33 @@ Unitaires : 982 fichiers, 8783 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - durée illisible avec opposition lue : avertissement quand même
   - durées non déclarées : avertissement
   - plus de 50 tireurs retrouvés : tronqué avec avertissement
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/artistic/incidents.test.ts</code> — 17 tests</summary>
+
+- **agrégation en incidents**
+  - deux juges, même phrase, même motif : un incident, deux sources distinctes
+  - un juge qui signale deux fois compte une seule fois
+  - la proximité de temps seule n’agrège pas deux fautes distinctes
+  - incident hors phrase accepté : clé sans phrase
+  - couleurs différentes : la sanction la plus faible
+  - changer jaune en rouge ne crée pas un second incident
+  - un signalement retiré est ignoré
+- **seuils**
+  - %i juges : classique %i, laser %i _(each)_
+  - jury pair : 50 % suffit en classique, pas en laser
+  - jury impair : majorité stricte dans les deux
+  - un auteur hors jury ne fait pas nombre
+- **sanction proposée et décisions**
+  - tableau laser : jaune 0,5, rouge 1, noir élimine
+  - classique : motif libre seulement (tableau non confirmé)
+  - sans décision acceptée : 0 déduit, même avec plusieurs signalements
+- **décision, indépendance et totaux (#2314)**
+  - catalogue prioritaire ; motif libre : entrée requise
+  - juge restreint tant que tous ses bulletins ne sont pas clos ; hors jury ou absent : DT
+  - totaux des pénalités validées
 
 </details>
 
