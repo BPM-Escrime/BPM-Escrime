@@ -108,7 +108,7 @@ describe('ArtisticView', () => {
     expect(Object.values(input.criteria).every(v => v === null)).toBe(true);
   });
 
-  it('pénalité décidée par la commande, jury composé J1..Jn', () => {
+  it('jury composé J1..Jn par la commande', () => {
     render(<ArtisticView competition={competition} />);
     fireEvent.click(screen.getByText('artistic.compose_jury'));
     expect(run).toHaveBeenCalledWith('composeArtisticJury', {
@@ -116,6 +116,24 @@ describe('ArtisticView', () => {
       judgeIds: ['J1', 'J2', 'J3', 'J4', 'J5'],
       presidentId: 'J1',
     });
+  });
+});
+
+describe('ArtisticView : pénalité', () => {
+  it('décision envoyée par decideArtisticPenalty', async () => {
+    render(<ArtisticView competition={competition} />);
+    fireEvent.change(screen.getByRole('combobox', { name: 'artistic.performances' }), {
+      target: { value: 'p1' },
+    });
+    fireEvent.change(screen.getByLabelText('artistic.penalty_points'), { target: { value: '2' } });
+    fireEvent.click(screen.getByText('artistic.decide_penalty'));
+    await waitFor(() =>
+      expect(run).toHaveBeenCalledWith('decideArtisticPenalty', {
+        competitionId: 'c1',
+        performanceId: 'p1',
+        points: 2,
+      })
+    );
   });
 });
 

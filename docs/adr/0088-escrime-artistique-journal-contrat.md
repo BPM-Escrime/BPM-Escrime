@@ -31,7 +31,7 @@ le poste seul et les écrans servis par le poste peuvent avancer dès maintenant
 - **Contrat** (ADR-0008) : groupe `contractArtistic.ts`. Commandes : `setArtisticProfile`,
   `registerArtisticPerformance`, `composeArtisticJury`, `submitArtisticBallot`,
   `decideArtisticPenalty`, `changeArtisticPerformanceStatus`. Requêtes : `listArtisticProfiles`,
-  `getArtisticState` (projection, étape suivante permise de chaque prestation, notes explicables, classement ; calcul par le domaine, jamais
+  `getArtisticState` (projection, étape suivante permise de chaque prestation *(Amendé le 2026-12-17 : remplace « `getArtisticState` (projection, »)*, notes explicables, classement ; calcul par le domaine, jamais
   par l'écran). Outils MCP en snake_case. Droits : saisie des bulletins `score:write` (groupe
   saisie), le reste `competition:write` ; lecture `competition:read`.
 - **Règles du moteur** : profil figé dès la première prestation (toute nouvelle pose est refusée) ; jury composé obligatoire avant le premier bulletin ; une configuration que le

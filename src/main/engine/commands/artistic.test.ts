@@ -305,4 +305,21 @@ d('escrime artistique (docs/adr/0088)', () => {
       ['B', 2, 'ready'],
     ]);
   });
+
+  it('prestation interrompue : étape suivante = reprise', async () => {
+    const id = competition();
+    await call('setArtisticProfile', { competitionId: id, profileId: 'laser-asl-ffe-2026-2027' });
+    const p = (
+      await call('registerArtisticPerformance', { competitionId: id, title: 'A', fencerIds: [] })
+    ).performanceId;
+    for (const status of ['called', 'ready', 'running', 'interrupted']) {
+      await call('changeArtisticPerformanceStatus', {
+        competitionId: id,
+        performanceId: p,
+        status,
+      });
+    }
+    const s = await call('getArtisticState', { competitionId: id });
+    expect(s.performances[0].nextStatus).toBe('running');
+  });
 });

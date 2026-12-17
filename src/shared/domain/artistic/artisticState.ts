@@ -70,8 +70,9 @@ export function canChangeStatus(from: PerformanceStatus, to: PerformanceStatus):
   return i >= 0 && FORWARD[i + 1] === to;
 }
 
-/** Étape suivante de la chaîne d'états ; null au bout, hors chaîne ou pour une prestation sortie. */
+/** Étape suivante de la chaîne d'états (reprise à `running` après une interruption) ; null au bout, hors chaîne ou pour une prestation sortie. */
 export function nextStatusOf(from: PerformanceStatus): PerformanceStatus | null {
+  if (from === 'interrupted') return 'running';
   const i = FORWARD.indexOf(from);
   return i >= 0 && i + 1 < FORWARD.length ? FORWARD[i + 1] : null;
 }
