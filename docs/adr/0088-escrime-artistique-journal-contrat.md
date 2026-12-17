@@ -71,12 +71,12 @@ finished → deliberating → validated → published`, avec `interrupted` depui
 - **Transport** : opérations d'épreuve ordinaires ; Socket.IO refuse les commandes jusqu'à
   #1982 (ADR-0020). Pas de nouveau canal IPC.
 - **Hors lot** : sélection de la formule de déroulement (#2013, ADR-0036/0037), référence à une
-  révision de chorégraphie (ADR-0027), PDF, publication, signalements des assesseurs. _(Amendé le 2026-12-17 : remplace « …, écrans, PDF, … » ; amendé une seconde fois le 2026-12-17 : remplace « l'écran du poste est livré, les écrans des tablettes (juges, assesseurs, délibération) restent hors lot » par : l'écran du poste et la feuille de juge du poste sont livrés ; le transport vers les tablettes (#1982), les vues assesseurs et délibération, la réouverture motivée d'une prestation validée et la clôture de délibération restent hors lot ; amendé une troisième fois le 2026-12-17 : remplace « la clôture du bulletin par le juge » (livrée, voir « Clôture »).)_
+  révision de chorégraphie (ADR-0027), PDF, publication, signalements des assesseurs. _(Amendé le 2026-12-17 : remplace « …, écrans, PDF, … » ; amendé une seconde fois le 2026-12-17 : remplace « l'écran du poste est livré, les écrans des tablettes (juges, assesseurs, délibération) restent hors lot » par : l'écran du poste et la feuille de juge du poste sont livrés ; le transport vers les tablettes (#1982), les vues assesseurs et délibération, la clôture du bulletin par le juge et la réouverture motivée restent hors lot.)_ _(Amendé le 2026-12-17 : remplace « la clôture du bulletin par le juge et la réouverture motivée restent hors lot » par : la réouverture motivée d'une prestation validée et la clôture de délibération restent hors lot ; la clôture du bulletin par le juge est livrée, voir « Clôture ».)_
 
 ## Conséquences
 
 - Aucune migration ; sauvegardes `.bpm` et journal existants suffisent.
-- Coût : 7 événements, 10 opérations _(Amendé le 2026-12-17 : remplace « 6 événements, 8 opérations » ; amendé de nouveau le 2026-12-17 : remplace « 6 événements, 9 opérations »)_, un module de commandes, des erreurs au catalogue,
+- Coût : 7 événements, 10 opérations _(Amendé le 2026-12-17 : remplace « 8 opérations »)_ _(Amendé le 2026-12-17 : remplace « 6 événements, 9 opérations »)_, un module de commandes, des erreurs au catalogue,
   `docs/API_CONTRACT.md` et `docs/MCP.md` régénérés.
 - Limite : toute lecture rejoue le journal de l'épreuve ; acceptable (centaines de bulletins). _(Amendé le 2026-12-17 : ajout)_ La feuille de juge écrit un `ArtisticBallotSubmitted` par note (quelques dizaines par juge et par prestation) ; le volume du journal reste acceptable, un regroupement par lot d'envois serait une ADR propre. Chaque envoi remplace le bulletin entier : « un bulletin = un fait » reste vrai, ce n'est pas un événement par note au sens des alternatives écartées.
 

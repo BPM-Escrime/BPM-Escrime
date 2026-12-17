@@ -422,6 +422,8 @@ d('escrime artistique (docs/adr/0088)', () => {
     });
     expect((await call('closeArtisticBallot', { ...q, dryRun: true })).dryRun).toBe(true);
     expect((await call('getArtisticBallot', q)).closed).toBe(false);
+    const scoreBeforeClose = (await call('getArtisticState', { competitionId: id })).performances[0]
+      .score;
     expect((await call('closeArtisticBallot', q)).ballotVersion).toBe(2);
     expect((await call('getArtisticBallot', q)).closed).toBe(true);
     // idem : sans effet, aucun second événement
@@ -431,10 +433,9 @@ d('escrime artistique (docs/adr/0088)', () => {
     expect(closedEvents()).toBe(1);
     let s = await call('getArtisticState', { competitionId: id });
     expect(s.performances[0].ballots[0].closed).toBe(true);
-    // le calcul ne dépend pas de la clôture
+    // le calcul ne dépend pas de la clôture : même note qu'avant la clôture
     const before = s.performances[0].score.judges[0].n1;
-    const openState = await call('getArtisticState', { competitionId: id });
-    expect(openState.performances[0].score).toEqual(s.performances[0].score);
+    expect(scoreBeforeClose).toEqual(s.performances[0].score);
     // correction : version 3, plus clôturé
     await call('submitArtisticBallot', {
       ...q,
@@ -487,9 +488,14 @@ d('escrime artistique (docs/adr/0088)', () => {
           status,
         });
       }
+      const noteBefore = (await call('getArtisticState', { competitionId: id })).performances[0]
+        .score;
       await expect(call('closeArtisticBallot', q)).rejects.toMatchObject({
         code: 'artistic_performance_closed',
       });
+      expect((await call('getArtisticState', { competitionId: id })).performances[0].score).toEqual(
+        noteBefore
+      );
     }
   });
 });
