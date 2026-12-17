@@ -33,7 +33,7 @@ L'épique #2776 demande une image Raspberry Pi (arm64) à flasher, avec mise à 
 - Lots de code à ouvrir (après acceptation) : `packaging/pi/` (pi-gen, unité systemd, scripts de retour arrière), commande de mise à jour et de sauvegarde de la console, avertissement d'espace disque, doc « Installer un serveur Raspberry Pi » (`docs/`), tests (intégrité refusée, retour arrière simulé, canal `dev` refusé).
 - Interdit : une image qui embarque un secret, un compte ou une clé SSH ; une mise à jour sans vérification SHA-256 ; une mise à jour du canal `dev` sur l'image ; une installation sans sauvegarde préalable.
 
-- **Amendements écrits dans cette PR** (validés par le mainteneur le 2026-12-17, avant le code) : ADR-0021, ADR-0022, ADR-0030 et ADR-0060 (phrases réécrites sur place, avec « remplace « … » ») permettent au seul rôle `admin`, en `--server`, de piloter la mise à jour par le contrat. Ils prennent effet avec le lot de code de cette ADR.
+- **Amendements écrits dans cette PR** (principe choisi par le mainteneur le 2026-12-17, formulation validée en revue de la PR) : ADR-0021, ADR-0022, ADR-0030 et ADR-0060 (phrases réécrites sur place, avec « remplace « … » ») permettent au seul rôle `admin`, en `--server`, de piloter la mise à jour par le contrat. Ils prennent effet avec le lot de code de cette ADR.
 
 ## Alternatives écartées
 
