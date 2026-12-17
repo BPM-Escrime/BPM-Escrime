@@ -144,7 +144,7 @@ interface DesktopServices {
   automatique au démarrage passe aussi par le contrat (`getUpdateAutoOnStart`, `setUpdateAutoOnStart`,
   droit `station:admin`), toujours ni réseau, ni vue DT, ni outil MCP. _(Amendé le 2026-12-16 par
   l'[ADR-0077](0077-mise-a-jour-au-demarrage-windows.md) : ajoute la dernière phrase ; un nouveau
-  canal `updater:*` est refusé par le garde-fou `ipcChannelAllowlist`.)_ _(Amendé le 2026-12-17 par l'[ADR-0094](0094-image-raspberry-pi-paquet-deb-mises-a-jour.md), principe choisi par le mainteneur le 2026-12-17 (« Amender 0030 et 0060 », #2776), formulation validée en revue de la PR : remplace « ni réseau, ni vue DT, ni outil MCP. Seul le réglage de mise à jour automatique au démarrage passe par le contrat ».)_
+  canal `updater:*` est refusé par le garde-fou `ipcChannelAllowlist`.)_ _(Amendé le 2026-12-17 par l'[ADR-0094](0094-image-raspberry-pi-paquet-deb-mises-a-jour.md), principe choisi par le mainteneur le 2026-12-17 (« Amender 0030 et 0060 », #2776), formulation validée en revue de la PR : remplace « restent **hors du contrat**, dans `desktop.updater`. Elles ne concernent que l'application installée sur ce poste : ni réseau, ni vue DT, ni outil MCP. Seul le réglage de mise à jour automatique au démarrage passe par le contrat ».)_
 - **Démarrage** : `whenReady()` remplace `onDbReady` et son délai de secours d'une seconde. Le
   préload retient que `db:ready` est passé, pour qu'un appel tardif soit résolu tout de suite.
   Aucun nouveau canal.
@@ -214,7 +214,7 @@ interface DesktopServices {
 ### Vue DT et navigateur
 
 - `BrowserPlatform.desktop` est `undefined`. Les boutons de mise à jour, l'écran de démarrage, les
-  choix de dossier et la boîte d'impression native sont masqués, sauf la console d'administration d'un poste en `--server`, pour le rôle `admin`. `PrintDialogHost` ne rend rien ;
+  choix de dossier et la boîte d'impression native sont masqués ; seuls les boutons de mise à jour font exception, dans la console d'administration d'un poste en `--server`, pour le rôle `admin` (les choix de dossier restent masqués et hors réseau). `PrintDialogHost` ne rend rien ;
   « Imprimer » passe par `PlatformServices.print` (ADR-0021). _(Amendé le 2026-12-17 par l'[ADR-0094](0094-image-raspberry-pi-paquet-deb-mises-a-jour.md), principe choisi par le mainteneur le 2026-12-17 (« Amender 0030 et 0060 », #2776), formulation validée en revue de la PR : remplace « Les boutons de mise à jour, l'écran de démarrage, les choix de dossier et la boîte d'impression native sont masqués ».)_
 - `TranslationContext` lit la langue par `usePlatform().desktop`. Sans bureau : `localStorage`,
   puis la langue du navigateur, comme aujourd'hui. Les points d'entrée (application et vue DT)

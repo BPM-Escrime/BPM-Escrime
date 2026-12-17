@@ -72,7 +72,7 @@ interface PlatformServices {
   enregistré ensuite par `saveFile`.
 - Le menu natif, `safeStorage` et la mise à jour restent propres à Electron, sauf le réglage de
   mise à jour automatique au démarrage, qui passe par le contrat, et, en `--server`, la mise à jour du poste serveur, que le rôle système `admin` pilote par les commandes du contrat de l'ADR-0094. Ils ne sont pas appelés hors de
-  `ElectronPlatform` et des écrans qui les testent par `capabilities`, hors ces commandes du contrat. _(Amendé le 2026-12-17 par l'[ADR-0094](0094-image-raspberry-pi-paquet-deb-mises-a-jour.md), principe choisi par le mainteneur le 2026-12-17 (« Amender 0030 et 0060 », #2776), formulation validée en revue de la PR : remplace « sauf le réglage de mise à jour automatique au démarrage, qui passe par le contrat. ».)_ _(Amendé le 2026-12-16 par
+  `ElectronPlatform` et des écrans qui les testent par `capabilities`, hors ces commandes du contrat. _(Amendé le 2026-12-17 par l'[ADR-0094](0094-image-raspberry-pi-paquet-deb-mises-a-jour.md), principe choisi par le mainteneur le 2026-12-17 (« Amender 0030 et 0060 », #2776), formulation validée en revue de la PR : remplace « sauf le réglage de mise à jour automatique au démarrage, qui passe par le contrat. Ils ne sont pas appelés hors de `ElectronPlatform` et des écrans qui les testent par `capabilities`. ».)_ _(Amendé le 2026-12-16 par
   l'[ADR-0077](0077-mise-a-jour-au-demarrage-windows.md), validé par le mainteneur le même jour : remplace « Le menu natif, `safeStorage` et
   la mise à jour restent propres à Electron. ».)_
 
