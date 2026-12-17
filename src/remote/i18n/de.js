@@ -101,6 +101,12 @@
   'referee.club_cards_title': 'Fechter mit ihrer Vereinskarte identifizieren',
   'referee.club_cancel': 'Gefecht stornieren',
   'referee.club_cancel_title': 'Dieses Gefecht vor dem Start stornieren (falsche Fechter)',
+  'referee.club_history': 'Gefechte der Sitzung',
+  'referee.club_history_hint': 'Ein gelöschtes Gefecht wird auch aus den Statistiken beider Fechter entfernt.',
+  'referee.club_close': 'Schließen',
+  'referee.club_history_empty': 'Kein beendetes Gefecht',
+  'referee.club_history_delete': 'Löschen',
+  'referee.club_history_error': 'Liste nicht verfügbar',
   'referee.referee_label': 'Kampfrichter:',
   'referee.cyrano_master_lock':
     'Eingabe gesperrt: Das Bahngerät ist im Hauptmodus. Nur durch Entfernen korrigieren.',

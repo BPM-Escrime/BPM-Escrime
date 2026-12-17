@@ -98,6 +98,12 @@
   'referee.club_cards_title': 'Identify the fencers with their club card',
   'referee.club_cancel': 'Cancel bout',
   'referee.club_cancel_title': 'Cancel this bout before it starts (wrong fencers)',
+  'referee.club_history': 'Session bouts',
+  'referee.club_history_hint': 'Deleting a bout also removes it from both fencers\' statistics.',
+  'referee.club_close': 'Close',
+  'referee.club_history_empty': 'No finished bout',
+  'referee.club_history_delete': 'Delete',
+  'referee.club_history_error': 'List unavailable',
   'referee.referee_label': 'Referee:',
   'referee.cyrano_master_lock':
     'Input locked: the track device is in master mode. Correct by removal only.',

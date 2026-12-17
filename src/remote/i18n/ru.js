@@ -98,6 +98,12 @@
   'referee.club_cards_title': 'Опознать фехтовальщиков по клубной карте',
   'referee.club_cancel': 'Отменить бой',
   'referee.club_cancel_title': 'Отменить этот бой до начала (не те фехтовальщики)',
+  'referee.club_history': 'Бои сессии',
+  'referee.club_history_hint': 'Удаление боя убирает его и из статистики обоих фехтовальщиков.',
+  'referee.club_close': 'Закрыть',
+  'referee.club_history_empty': 'Нет завершённых боёв',
+  'referee.club_history_delete': 'Удалить',
+  'referee.club_history_error': 'Список недоступен',
   'referee.referee_label': 'Судья:',
   'referee.cyrano_master_lock':
     'Ввод заблокирован: устройство дорожки в режиме главного. Исправляйте только удалением.',

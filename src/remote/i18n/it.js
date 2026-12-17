@@ -97,6 +97,12 @@
   'referee.club_cards_title': 'Identifica gli schermidori con la tessera del club',
   'referee.club_cancel': 'Annulla incontro',
   'referee.club_cancel_title': 'Annulla questo incontro prima dell\'inizio (schermidori sbagliati)',
+  'referee.club_history': 'Incontri della sessione',
+  'referee.club_history_hint': 'Eliminare un incontro lo rimuove anche dalle statistiche di entrambi gli schermidori.',
+  'referee.club_close': 'Chiudi',
+  'referee.club_history_empty': 'Nessun incontro terminato',
+  'referee.club_history_delete': 'Elimina',
+  'referee.club_history_error': 'Elenco non disponibile',
   'referee.referee_label': 'Arbitro:',
   'referee.cyrano_master_lock':
     'Inserimento bloccato: la pedana è in modalità master. Correggere solo togliendo.',

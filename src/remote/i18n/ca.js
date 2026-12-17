@@ -100,6 +100,12 @@
   'referee.club_cards_title': 'Identificar els tiradors amb el carnet del club',
   'referee.club_cancel': 'Anul·la el combat',
   'referee.club_cancel_title': 'Anul·la aquest combat abans de començar (tiradors equivocats)',
+  'referee.club_history': 'Combats de la sessió',
+  'referee.club_history_hint': 'Eliminar un combat també l\'elimina de les estadístiques dels dos tiradors.',
+  'referee.club_close': 'Tanca',
+  'referee.club_history_empty': 'Cap combat acabat',
+  'referee.club_history_delete': 'Elimina',
+  'referee.club_history_error': 'Llista no disponible',
   'referee.referee_label': 'Àrbitre:',
   'referee.cyrano_master_lock':
     "Entrada bloquejada: l'aparell de pista és en mode mestre. Corregiu només traient.",

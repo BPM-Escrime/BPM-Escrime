@@ -99,6 +99,12 @@
   'referee.club_cards_title': 'Identificar os atiradores com o cartão do clube',
   'referee.club_cancel': 'Anular combate',
   'referee.club_cancel_title': 'Anular este combate antes de começar (atiradores errados)',
+  'referee.club_history': 'Combates da sessão',
+  'referee.club_history_hint': 'Eliminar um combate também o remove das estatísticas de ambos os esgrimistas.',
+  'referee.club_close': 'Fechar',
+  'referee.club_history_empty': 'Nenhum combate terminado',
+  'referee.club_history_delete': 'Eliminar',
+  'referee.club_history_error': 'Lista indisponível',
   'referee.referee_label': 'Árbitro:',
   'referee.cyrano_master_lock':
     'Entrada bloqueada: o aparelho da pista está em modo mestre. Corrija apenas retirando.',

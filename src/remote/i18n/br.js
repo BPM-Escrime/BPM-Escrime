@@ -99,6 +99,12 @@
   'referee.club_cards_title': "Anaout ar gleziaded gant o c'hartenn glub",
   'referee.club_cancel': 'Nullañ an emgann',
   'referee.club_cancel_title': 'Nullañ an emgann-mañ a-raok ma krogo (skrimerien fall)',
+  'referee.club_history': 'Emgannoù ar sesiom',
+  'referee.club_history_hint': 'Lamet e vo an emgann eus stadegoù an daou skrimer ivez.',
+  'referee.club_close': 'Serriñ',
+  'referee.club_history_empty': 'Emgann echu ebet',
+  'referee.club_history_delete': 'Dilemel',
+  'referee.club_history_error': 'Roll ebet',
   'referee.referee_label': 'Arbitr:',
   'referee.cyrano_master_lock': "Enrollet: an arc'hwel a zo e mod mestr. Reizhañ hepken dre lemel.",
   'referee.cyrano_master_card_lock':

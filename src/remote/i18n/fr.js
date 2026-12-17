@@ -99,6 +99,12 @@
   'referee.club_cards_title': 'Identifier les tireurs par leur carte de club',
   'referee.club_cancel': 'Annuler le combat',
   'referee.club_cancel_title': 'Annuler ce combat avant son départ (mauvais tireurs)',
+  'referee.club_history': 'Combats de la séance',
+  'referee.club_history_hint': 'Supprimer un combat le retire aussi des statistiques des deux tireurs.',
+  'referee.club_close': 'Fermer',
+  'referee.club_history_empty': 'Aucun combat terminé',
+  'referee.club_history_delete': 'Supprimer',
+  'referee.club_history_error': 'Liste indisponible',
   'referee.referee_label': 'Arbitre :',
   'referee.cyrano_master_lock':
     "Saisie verrouillée : l'appareil de piste est en mode maître. Corrigez par retrait seulement.",

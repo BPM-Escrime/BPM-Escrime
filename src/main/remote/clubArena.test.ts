@@ -10,6 +10,8 @@ import {
   type ClubIdentifyDeps,
   attendeeCardCode,
   cancelClubArenaBout,
+  cancelSessionFinishedBout,
+  listSessionFinishedBouts,
   listSessionAttendees,
 } from './clubArena';
 import type { ClubBout, ClubMember, ClubSession } from '../../shared/types/club';
@@ -115,6 +117,31 @@ describe('cartes scannées sur la tablette arbitre (#1872)', () => {
     expect(cancelClubArenaBout(deps(null), 2)).toEqual({ ok: false, error: 'no_arena' });
     setLinkedClubSession(null);
     expect(cancelClubArenaBout(deps(), 2)).toEqual({ ok: false, error: 'no_session' });
+  });
+
+  it('historique : combats terminés listés, annulation limitée à la séance', () => {
+    setLinkedClubSession('s1');
+    const d = deps();
+    const fin = {
+      id: 'f1',
+      strip: 1,
+      status: 'finished',
+      memberAId: 'a',
+      memberBId: 'p',
+      scoreA: 5,
+      scoreB: 3,
+    };
+    d.club.listBouts.mockReturnValue([fin, { id: 'x', status: 'pending' }]);
+    d.club.getMember = vi.fn((id: string) => (id === 'a' ? anne : paul));
+    expect(listSessionFinishedBouts(d)).toEqual([
+      { id: 'f1', strip: 1, nameA: 'MARTIN Anne', nameB: 'DURAND Paul', scoreA: 5, scoreB: 3 },
+    ]);
+    expect(cancelSessionFinishedBout(d, 'f1')).toEqual({ ok: true });
+    expect(d.club.cancelBout).toHaveBeenCalledWith('f1');
+    expect(cancelSessionFinishedBout(d, 'x')).toEqual({ ok: false, error: 'unknown_bout' });
+    expect(cancelSessionFinishedBout(d, 'autre')).toEqual({ ok: false, error: 'unknown_bout' });
+    setLinkedClubSession(null);
+    expect(cancelSessionFinishedBout(d, 'f1')).toEqual({ ok: false, error: 'no_session' });
   });
 
   it('deux cartes : présents pointés, combat enregistré et placé sur la piste', () => {

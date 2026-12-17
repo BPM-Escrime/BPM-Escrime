@@ -255,3 +255,51 @@ export function cancelClubArenaBout(
   deps.assignMatchToArena(arenaId, createTrainingMatch());
   return { ok: true, cancelled };
 }
+
+/** Combat terminé de la séance reliée, tel que la tablette l'affiche (identifiants et noms seulement) */
+export interface ClubFinishedBoutView {
+  id: string;
+  strip: number | null;
+  nameA: string;
+  nameB: string;
+  scoreA: number;
+  scoreB: number;
+}
+
+/** Combats terminés de la séance reliée, du plus récent au plus ancien */
+export function listSessionFinishedBouts(
+  deps: Pick<ClubIdentifyDeps, 'club'>
+): ClubFinishedBoutView[] {
+  const session = linkedOpenSession(deps);
+  if (!session) return [];
+  return deps.club
+    .listBouts({ sessionId: session.id })
+    .filter(b => b.status === 'finished')
+    .reverse()
+    .map(b => ({
+      id: b.id,
+      strip: b.strip ?? null,
+      nameA: fullName(deps.club.getMember(b.memberAId), ''),
+      nameB: fullName(deps.club.getMember(b.memberBId), ''),
+      scoreA: b.scoreA,
+      scoreB: b.scoreB,
+    }));
+}
+
+/**
+ * Annule depuis la tablette un combat terminé de la séance reliée : il sort des résultats et de
+ * toutes les statistiques. Refusé hors de la séance reliée.
+ */
+export function cancelSessionFinishedBout(
+  deps: Pick<ClubIdentifyDeps, 'club'>,
+  boutId: unknown
+): { ok: true } | { ok: false; error: 'no_session' | 'unknown_bout' } {
+  const session = linkedOpenSession(deps);
+  if (!session) return { ok: false, error: 'no_session' };
+  const found = deps.club
+    .listBouts({ sessionId: session.id })
+    .find(b => b.id === boutId && b.status === 'finished');
+  if (!found) return { ok: false, error: 'unknown_bout' };
+  deps.club.cancelBout(found.id);
+  return { ok: true };
+}

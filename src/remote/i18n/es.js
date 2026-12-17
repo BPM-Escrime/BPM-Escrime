@@ -102,6 +102,12 @@
   'referee.club_cards_title': 'Identificar a los tiradores con su tarjeta de club',
   'referee.club_cancel': 'Anular combate',
   'referee.club_cancel_title': 'Anular este combate antes de empezar (tiradores equivocados)',
+  'referee.club_history': 'Combates de la sesión',
+  'referee.club_history_hint': 'Eliminar un combate lo quita también de las estadísticas de ambos tiradores.',
+  'referee.club_close': 'Cerrar',
+  'referee.club_history_empty': 'Ningún combate terminado',
+  'referee.club_history_delete': 'Eliminar',
+  'referee.club_history_error': 'Lista no disponible',
   'referee.referee_label': 'Árbitro:',
   'referee.cyrano_master_lock':
     'Entrada bloqueada: el aparato de pista está en modo maestro. Corrija solo quitando.',
