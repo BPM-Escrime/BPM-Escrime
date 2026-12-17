@@ -120,7 +120,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 37 | 351 |
-| `src/main/` | 249 | 2417 |
+| `src/main/` | 249 | 2418 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 67 | 363 |
 | `src/renderer/components/` | 218 | 1444 |
@@ -137,13 +137,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 8 | 44 |
-| `src/shared/domain/` | 145 | 1994 |
+| `src/shared/domain/` | 146 | 2013 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **996** | **8678** |
+| **Total** | **997** | **8698** |
 
-Unitaires : 967 fichiers, 8608 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 968 fichiers, 8628 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -6483,10 +6483,12 @@ Unitaires : 967 fichiers, 8608 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/publicDisplay.test.ts</code> — 14 tests</summary>
+<summary><code>src/main/remote/publicDisplay.test.ts</code> — 15 tests</summary>
 
 - **publicDisplayPort**
   - ajoute 1000 au port de saisie
+- **page overlay réelle**
+  - chaque \<script src\> local de la page construite est servi par le port d’affichage
 - **publicDisplayRoute**
   - sert la page overlay en GET et HEAD, avec ou sans alias
   - sert les statiques de la page overlay seulement
@@ -13609,6 +13611,37 @@ Unitaires : 967 fichiers, 8608 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - compte normalisé et plafonné
   - combat terminé : salves gardées seulement si comptées
   - total de la séance : les deux côtés de chaque combat, valeurs invalides ignorées
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/artistic/artistic.test.ts</code> — 19 tests</summary>
+
+- **profils**
+  - N3 absent des deux profils officiels, config N3 refusée
+  - formules distinctes, pas de 2×N1+N2 en classique
+- **garde-fous du domaine**
+  - profils gelés, formule aiguillée, config N3 levée par la notation
+  - aucun pas de 0,25 imposé
+- **laser : NFJ = 2×N1 + N2**
+  - reproduit la fixture de l’annexe
+  - critère vide ou phrase vide = bulletin incomplet, jamais zéro implicite
+  - zéro explicite accepté et compté au dénominateur
+  - note hors barème refusée, aucune phrase = incomplet, pas de limite de 25 phrases
+- **laser : performance**
+  - moyenne des NFJ moins pénalités validées
+  - retrait des extrêmes sur option : écarte un haut et un bas, résultat provisoire
+  - pas de retrait sous 5 juges
+  - un bulletin incomplet bloque la note finale
+  - une élimination retire la note finale
+- **classique : deux programmes**
+  - moyenne par niveau avant coefficient (effectifs différents), puis moyenne des deux programmes
+  - un critère du Libre manquant laisse le programme incomplet
+  - pénalité validée soustraite une fois
+- **classement et départage**
+  - ordre par note finale, non classées exclues
+  - égalité : sans pénalité, puis N1, puis N2, puis jury
+  - classique : départage par la meilleure note technique
 
 </details>
 

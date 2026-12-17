@@ -223,7 +223,7 @@ const RemoteScoreManager: React.FC<RemoteScoreManagerProps> = (props: RemoteScor
                   }}
                   disabled={isLoading}
                 />
-                {t('rsm.public_display')}
+                {t('rsm.public_display', { port: remotePort + 1000 })}
               </label>
               {useHttps ? (
                 <div className="remote-score-manager-2">{t('rsm.https_hint')}</div>
