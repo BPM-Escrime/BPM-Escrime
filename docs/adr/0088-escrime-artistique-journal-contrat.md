@@ -1,6 +1,6 @@
 # ADR-0088 — Escrime artistique : état rejoué depuis le journal, groupe de contrat `contractArtistic`, sans migration SQL
 
-- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302)
+- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302) ; amendée le 2026-12-17 (format de l'épreuve lu du journal, écran du poste, et étape suivante permise `nextStatus` donnée par `getArtisticState` ; format validé par le mainteneur : « Format à la création », reste couvert par la validation d'ADR déléguée ci-dessus)
 - **Date** : 2026-12-17
 - **Tickets** : EA-02 #2305, EA-05 #2309, EA-11 #2314, EA-12 #2315 ; suite de [ADR-0087](0087-escrime-artistique-domaine-profils.md) ; s'appuie sur [ADR-0005](0005-journal-un-fait-un-chemin.md), [0006](0006-expected-revision.md), [0007](0007-format-evenement.md), [0008](0008-nommage-contrat.md), [0009](0009-codes-erreur.md), [0017](0017-projections-etat-epreuve.md)
 
@@ -31,7 +31,7 @@ le poste seul et les écrans servis par le poste peuvent avancer dès maintenant
 - **Contrat** (ADR-0008) : groupe `contractArtistic.ts`. Commandes : `setArtisticProfile`,
   `registerArtisticPerformance`, `composeArtisticJury`, `submitArtisticBallot`,
   `decideArtisticPenalty`, `changeArtisticPerformanceStatus`. Requêtes : `listArtisticProfiles`,
-  `getArtisticState` (projection, notes explicables, classement ; calcul par le domaine, jamais
+  `getArtisticState` (projection, étape suivante permise de chaque prestation _(Amendé le 2026-12-17 : remplace « `getArtisticState` (projection, »)_, notes explicables, classement ; calcul par le domaine, jamais
   par l'écran). Outils MCP en snake_case. Droits : saisie des bulletins `score:write` (groupe
   saisie), le reste `competition:write` ; lecture `competition:read`.
 - **Règles du moteur** : profil figé dès la première prestation (toute nouvelle pose est refusée) ; jury composé obligatoire avant le premier bulletin ; une configuration que le
@@ -41,10 +41,17 @@ le poste seul et les écrans servis par le poste peuvent avancer dès maintenant
 finished → deliberating → validated → published`, avec `interrupted` depuis `running`,
   retour à `running` ; `withdrawn`, `excluded`, `cancelled` depuis tout état ni publié ni déjà sorti.
   La réouverture d'une prestation validée n'est pas dans ce lot.
+- _(Ajouté le 2026-12-17, lot écran du poste, validé par le mainteneur : « Format à la création »)_
+  **Une épreuve est artistique quand son journal porte `ArtisticProfileSet`** : aucun champ de
+  format ni migration. À la création, la fenêtre de nouvelle épreuve propose le format (sportif,
+  classique FFE v4.1, laser ASL-FFE 2026-2027) ; l'écran appelle `createCompetition` (arme laser
+  pour le profil laser, à la carte pour le classique) puis `setArtisticProfile`. À l'ouverture,
+  l'écran lit `getArtisticState` : profil présent, écran artistique (`ArtisticView`) à la place
+  des phases sportives ; sinon écran sportif. L'écran reste un client du contrat : aucun calcul.
 - **Transport** : opérations d'épreuve ordinaires ; Socket.IO refuse les commandes jusqu'à
   #1982 (ADR-0020). Pas de nouveau canal IPC.
 - **Hors lot** : sélection de la formule de déroulement (#2013, ADR-0036/0037), référence à une
-  révision de chorégraphie (ADR-0027), écrans, PDF, publication, signalements des assesseurs.
+  révision de chorégraphie (ADR-0027), PDF, publication, signalements des assesseurs. _(Amendé le 2026-12-17 : remplace « …, écrans, PDF, … » ; l'écran du poste est livré, les écrans des tablettes (juges, assesseurs, délibération) restent hors lot.)_
 
 ## Conséquences
 

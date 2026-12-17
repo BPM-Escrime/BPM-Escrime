@@ -286,4 +286,40 @@ d('escrime artistique (docs/adr/0088)', () => {
     const facts = projectCompetition(db.eventLog.getSince(id) as never);
     expect(facts.rounds).toHaveLength(0);
   });
+
+  it('numéro de passage attribué à la suite, étape suivante donnée par le moteur', async () => {
+    const id = competition();
+    await call('setArtisticProfile', { competitionId: id, profileId: 'laser-asl-ffe-2026-2027' });
+    await call('registerArtisticPerformance', { competitionId: id, title: 'A', fencerIds: [] });
+    const b = (
+      await call('registerArtisticPerformance', { competitionId: id, title: 'B', fencerIds: [] })
+    ).performanceId;
+    await call('changeArtisticPerformanceStatus', {
+      competitionId: id,
+      performanceId: b,
+      status: 'called',
+    });
+    const s = await call('getArtisticState', { competitionId: id });
+    expect(s.performances.map((p: any) => [p.title, p.order, p.nextStatus])).toEqual([
+      ['A', 1, 'called'],
+      ['B', 2, 'ready'],
+    ]);
+  });
+
+  it('prestation interrompue : étape suivante = reprise', async () => {
+    const id = competition();
+    await call('setArtisticProfile', { competitionId: id, profileId: 'laser-asl-ffe-2026-2027' });
+    const p = (
+      await call('registerArtisticPerformance', { competitionId: id, title: 'A', fencerIds: [] })
+    ).performanceId;
+    for (const status of ['called', 'ready', 'running', 'interrupted']) {
+      await call('changeArtisticPerformanceStatus', {
+        competitionId: id,
+        performanceId: p,
+        status,
+      });
+    }
+    const s = await call('getArtisticState', { competitionId: id });
+    expect(s.performances[0].nextStatus).toBe('running');
+  });
 });

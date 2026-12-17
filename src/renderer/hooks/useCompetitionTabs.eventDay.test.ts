@@ -114,3 +114,38 @@ describe('creationHandler (fenêtre de création → création, #2369)', () => {
     expect(create).toHaveBeenLastCalledWith(data, undefined, undefined);
   });
 });
+
+describe('useCompetitionTabs : épreuve artistique (docs/adr/0088)', () => {
+  it('createCompetition puis setArtisticProfile, avant la liste', async () => {
+    const { result, order } = setup();
+    await act(() =>
+      result.current.handleCreateCompetition({ title: 'Chorégraphies' }, undefined, {
+        artisticProfileId: 'laser-asl-ffe-2026-2027',
+      })
+    );
+    expect(call).toHaveBeenCalledWith('setArtisticProfile', {
+      competitionId: 'new',
+      profileId: 'laser-asl-ffe-2026-2027',
+    });
+    expect(order.indexOf('createCompetition')).toBeLessThan(order.indexOf('setArtisticProfile'));
+    expect(order.indexOf('setArtisticProfile')).toBeLessThan(order.indexOf('list'));
+  });
+
+  it('épreuve sportive : aucun profil posé', async () => {
+    const { result } = setup();
+    await act(() => result.current.handleCreateCompetition({ title: 'M20' }));
+    expect(call).not.toHaveBeenCalledWith('setArtisticProfile', expect.anything());
+  });
+
+  it('creationHandler fusionne journée et profil artistique', () => {
+    const create = vi.fn(async () => undefined);
+    const done = vi.fn();
+    creationHandler(create, 'd1', done)({ title: 'X' }, undefined, { artisticProfileId: 'p' });
+    expect(create).toHaveBeenCalledWith({ title: 'X' }, undefined, {
+      dayId: 'd1',
+      artisticProfileId: 'p',
+    });
+    creationHandler(create, null, done)({ title: 'Y' });
+    expect(create).toHaveBeenLastCalledWith({ title: 'Y' }, undefined, undefined);
+  });
+});

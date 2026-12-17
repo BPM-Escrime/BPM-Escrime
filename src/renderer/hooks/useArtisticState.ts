@@ -1,0 +1,111 @@
+/**
+ * BPM - Escrime - État artistique d'une épreuve, par le contrat (docs/adr/0088) : relu après
+ * chaque commande et sur les signaux de l'épreuve. Aucune règle ici : le calcul vient du moteur.
+ * Licensed under GPL-3.0
+ */
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useBpmClient } from '../api/BpmClientContext';
+import { useToast } from '../components/Toast';
+import { useTranslation } from './useTranslation';
+import type { CommandName, Input, Output } from '../../shared/api/contract';
+
+export type ArtisticStateDTO = Output<'getArtisticState'>;
+export type ArtisticProfileDTO = Output<'listArtisticProfiles'>[number];
+
+const RELOAD_ON = new Set(['session:changed', 'journal:appended']);
+
+export function useArtisticState(competitionId: string) {
+  const client = useBpmClient();
+  const { showToast } = useToast();
+  const { t } = useTranslation();
+  const [state, setState] = useState<ArtisticStateDTO | null>(null);
+  const [profiles, setProfiles] = useState<ArtisticProfileDTO[]>([]);
+  const alive = useRef(true);
+  const reloadRef = useRef<() => Promise<void>>(async () => {});
+
+  const reload = useCallback(async () => {
+    try {
+      const [s, p] = await Promise.all([
+        client.query('getArtisticState', { competitionId }),
+        client.query('listArtisticProfiles', {}),
+      ]);
+      if (!alive.current) return;
+      setState(s);
+      setProfiles(p);
+    } catch (e) {
+      if (alive.current) showToast((e as Error).message, 'error');
+    }
+  }, [client, competitionId, showToast]);
+
+  useEffect(() => {
+    reloadRef.current = reload;
+    alive.current = true;
+    void reload();
+    return () => {
+      alive.current = false;
+    };
+  }, [reload]);
+
+  useEffect(() => {
+    try {
+      return client.subscribe('onCompetitionEvents', { competitionId }, event => {
+        if (event.competitionId && event.competitionId !== competitionId) return;
+        if (RELOAD_ON.has(event.type)) void reloadRef.current();
+      });
+    } catch {
+      return undefined;
+    }
+  }, [client, competitionId]);
+
+  const errorText = useCallback(
+    (e: unknown): string => {
+      const code = (e as { code?: string }).code;
+      if (code) {
+        const key = `errors.${code}`;
+        const text = t(key);
+        if (text !== key) return text;
+      }
+      return (e as Error).message ?? String(e);
+    },
+    [t]
+  );
+
+  /** Commande du contrat puis relecture ; refus affiché, rend null */
+  const run = useCallback(
+    async <K extends CommandName>(name: K, input: Input<K>): Promise<Output<K> | null> => {
+      try {
+        const out = await client.call(name, input);
+        await reload();
+        return out;
+      } catch (e) {
+        showToast(errorText(e), 'error');
+        await reload();
+        return null;
+      }
+    },
+    [client, reload, showToast, errorText]
+  );
+
+  return { state, profiles, reload, run, errorText };
+}
+
+/**
+ * Une épreuve est artistique quand son journal porte un profil (ADR-0088) : `null` tant que
+ * la lecture n'est pas revenue.
+ */
+export function useIsArtistic(competitionId: string): boolean | null {
+  const client = useBpmClient();
+  const [value, setValue] = useState<boolean | null>(null);
+  useEffect(() => {
+    let alive = true;
+    setValue(null);
+    client
+      .query('getArtisticState', { competitionId })
+      .then(s => alive && setValue(s?.profile != null))
+      .catch(() => alive && setValue(false));
+    return () => {
+      alive = false;
+    };
+  }, [client, competitionId]);
+  return value;
+}

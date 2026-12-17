@@ -1425,13 +1425,13 @@ Aucun argument.
 
 ### `register_artistic_performance` — Inscrire une prestation artistique
 
-*écriture.* Inscrit une prestation (titre, numéro de passage, participants par identifiant). Profil posé requis. État initial « planned ».
+*écriture.* Inscrit une prestation (titre, numéro de passage attribué à la suite si absent, participants par identifiant). Profil posé requis. État initial « planned ».
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
 | `title` | string | oui |  |
-| `order` | integer | oui |  |
+| `order` | integer |  | Absent : à la suite des prestations inscrites |
 | `fencerIds` | string[] | oui |  |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
