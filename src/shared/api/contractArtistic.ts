@@ -150,7 +150,21 @@ const PerformanceStateSchema = z.object({
   free: ProgramScoreSchema.optional(),
 });
 
+export const ARTISTIC_RESULTS_FORMATS = ['csv', 'csv_detail', 'json'] as const;
+
 export const artisticOperations = {
+  getArtisticResultsFile: query({
+    description:
+      'Fichier de résultats artistiques (CSV du classement, CSV du détail par juge, JSON) : nom proposé et contenu base64. Portée « validated » (validées et publiées, défaut) ou « published » (publiées seulement, reclassées entre elles). Pénalités = décisions appliquées ; classement distinct par épreuve ; aucun XML sportif.',
+    input: z.strictObject({
+      competitionId: CompetitionId,
+      format: z.enum(ARTISTIC_RESULTS_FORMATS),
+      scope: z.enum(['validated', 'published']).optional(),
+    }),
+    output: z.object({ fileName: z.string(), content: z.string() }),
+    permissions: ['competition:read'],
+    mcp: { name: 'get_artistic_results_file', title: 'Fichier de résultats artistiques' },
+  }),
   listArtisticProfiles: query({
     description:
       'Profils de notation artistique disponibles (classique FFE v4.1, laser ASL-FFE 2026-2027) : formule, programmes, critères, N3 permis, règles non confirmées (résultat provisoire).',

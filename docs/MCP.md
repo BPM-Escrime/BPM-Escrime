@@ -244,11 +244,11 @@ compris) reste à faire, de même que le calcul du tableau déplacé de `src/ren
 
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-## Référence des outils (143)
+## Référence des outils (144)
 
 Générée depuis les schémas des outils (`src/main/mcp/*Tools.ts`).
 
-### En lecture (52)
+### En lecture (53)
 
 ### `list_competitions` — Lister les épreuves
 
@@ -626,6 +626,16 @@ Aucun argument.
 | Argument | Type | Requis | Description |
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+
+### `get_artistic_results_file` — Fichier de résultats artistiques
+
+*lecture.* Fichier de résultats artistiques (CSV du classement, CSV du détail par juge, JSON) : nom proposé et contenu base64. Portée « validated » (validées et publiées, défaut) ou « published » (publiées seulement, reclassées entre elles). Pénalités = décisions appliquées ; classement distinct par épreuve ; aucun XML sportif.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `format` | `csv`, `csv_detail`, `json` | oui |  |
+| `scope` | `validated`, `published` |  |  |
 
 ### `list_artistic_profiles` — Profils de notation artistique
 

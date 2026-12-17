@@ -18,6 +18,9 @@ import {
   sheetOf,
   timingRulesOf,
   groupIncidents,
+  resultsCsvOf,
+  resultsDetailCsvOf,
+  resultsReportOf,
   penaltyTotalsOf,
   rulingPenaltyOf,
   viewerRestrictedOf,
@@ -41,6 +44,7 @@ import {
   type ArtisticState,
 } from '../../../shared/domain/artistic';
 import { ChoreFormatError, parseChoreFile } from '../../../shared/domain/choreography';
+import { exportFileName } from '../../../shared/utils/fileNames';
 import { getCompetitionOrThrow } from './competitions';
 import { CommandError, type CommandContext } from './context';
 import { EVENT, readJournal, recordEvents } from './eventLog';
@@ -108,6 +112,53 @@ const plainProgram = (r: ClassicalProgramResult) => ({
   score: r.score,
   meanTechnical: r.meanTechnical,
 });
+
+export function getArtisticResultsFile(
+  ctx: CommandContext,
+  input: In<'getArtisticResultsFile'>
+): Out<'getArtisticResultsFile'> {
+  const competition = getCompetitionOrThrow(ctx, input.competitionId);
+  const id = competition.id;
+  const scope = input.scope ?? 'validated';
+  const report = resultsReportOf(stateOf(ctx, id), scope);
+  const names = new Map(
+    ctx.db
+      .getFencersByCompetition(id)
+      .map(f => [f.id, `${f.firstName} ${f.lastName}`.trim()] as const)
+  );
+  const namesOf = (ids: readonly string[]) => ids.map(x => names.get(x) ?? x);
+  let text: string;
+  let extension: string;
+  if (input.format === 'json') {
+    extension = 'json';
+    text = JSON.stringify(
+      {
+        profileId: report.profileId,
+        scope: report.scope,
+        provisional: report.provisional,
+        rows: report.rows.map(r => ({ ...r, participants: namesOf(r.fencerIds) })),
+      },
+      null,
+      2
+    );
+  } else {
+    extension = 'csv';
+    text =
+      '\uFEFF' +
+      (input.format === 'csv'
+        ? resultsCsvOf(report, ids => namesOf(ids).join(' + '))
+        : resultsDetailCsvOf(report));
+  }
+  const suffix = input.format === 'csv_detail' ? '-detail' : '';
+  return {
+    fileName: exportFileName(
+      ['Resultats', `artistique-${scope}${suffix}`, competition.title],
+      extension,
+      { fallback: 'Resultats-artistique' }
+    ),
+    content: Buffer.from(text, 'utf8').toString('base64'),
+  };
+}
 
 export function getArtisticState(
   ctx: CommandContext,
@@ -813,6 +864,7 @@ export const artisticHandlers = {
     Out<'reopenArtisticPerformance'>
   >(reopenArtisticPerformance),
   getArtisticDeliberation,
+  getArtisticResultsFile,
   composeArtisticJury: strip<In<'composeArtisticJury'>, Out<'composeArtisticJury'>>(
     composeArtisticJury
   ),

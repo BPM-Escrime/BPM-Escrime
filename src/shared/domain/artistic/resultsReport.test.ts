@@ -1,0 +1,180 @@
+/**
+ * BPM - Escrime - Rapport de résultats artistiques (docs/adr/0091) : portée, reclassement,
+ * pénalités décidées, CSV sûr.
+ */
+import { describe, expect, it } from 'vitest';
+import {
+  ARTISTIC_EVENT as E,
+  csvCell,
+  projectArtistic,
+  resultsCsvOf,
+  resultsDetailCsvOf,
+  resultsReportOf,
+  type ArtisticReplayEvent,
+} from './index';
+
+const ev = (type: string, payload: Record<string, unknown>): ArtisticReplayEvent => ({
+  type,
+  payload,
+});
+const crit = { story: 8, scenography: 8, space: 8, harmony: 8, interpretation: 8 };
+const ph = (mark: number) => [{ phraseId: 'p1', difficulty: 'simple', mark }];
+const steps = ['called', 'ready', 'running', 'finished', 'deliberating', 'validated', 'published'];
+
+function perf(id: string, order: number, mark: number, upTo: string) {
+  const out = [
+    ev(E.performanceRegistered, { performanceId: id, title: `T-${id}`, order, fencerIds: ['f1'] }),
+    ev(E.ballotSubmitted, {
+      performanceId: id,
+      program: 'single',
+      judgeId: 'j1',
+      phrases: ph(mark),
+      criteria: crit,
+    }),
+  ];
+  for (const s of steps.slice(0, steps.indexOf(upTo) + 1))
+    out.push(ev(E.statusChanged, { performanceId: id, status: s }));
+  return out;
+}
+const head = [
+  ev(E.profileSet, { profileId: 'laser-asl-ffe-2026-2027' }),
+  ev(E.juryComposed, { judgeIds: ['j1'] }),
+];
+
+describe('portée du rapport', () => {
+  const state = projectArtistic([
+    ...head,
+    ...perf('a', 1, 6, 'published'),
+    ...perf('b', 2, 9, 'validated'),
+    ...perf('c', 3, 10, 'running'),
+  ]);
+
+  it('publiée : seules les prestations publiées, reclassées entre elles', () => {
+    const r = resultsReportOf(state, 'published');
+    expect(r.rows.map(x => x.performanceId)).toEqual(['a']);
+    expect(r.rows[0].rank).toBe(1);
+  });
+
+  it('validée : validées et publiées, jamais en cours ; rang selon la portée', () => {
+    const r = resultsReportOf(state, 'validated');
+    expect(r.rows.map(x => [x.performanceId, x.rank])).toEqual([
+      ['b', 1],
+      ['a', 2],
+    ]);
+  });
+
+  it('détail par juge présent pour reconstruire la note', () => {
+    const row = resultsReportOf(state, 'validated').rows[0];
+    expect(row.programs[0].program).toBe('single');
+    expect(row.programs[0].judges[0].judgeId).toBe('j1');
+    expect(row.final).not.toBeNull();
+  });
+
+  it('pénalité : seulement une décision appliquée figure et se soustrait', () => {
+    const s = projectArtistic([
+      ...head,
+      ...perf('a', 1, 8, 'published'),
+      ev(E.penaltyDecided, { performanceId: 'a', decisionId: 'd1', points: 1 }),
+    ]);
+    const row = resultsReportOf(s, 'published').rows[0];
+    expect(row.penalties).toEqual([{ id: 'd1', points: 1, eliminated: false }]);
+    expect(row.penaltyTotal).toBe(1);
+  });
+
+  it('retirée, exclue, annulée : jamais dans un fichier, même validée avant', () => {
+    for (const out of ['withdrawn', 'excluded', 'cancelled']) {
+      const s2 = projectArtistic([
+        ...head,
+        ...perf('a', 1, 8, 'validated'),
+        ev(E.statusChanged, { performanceId: 'a', status: out }),
+      ]);
+      expect(resultsReportOf(s2, 'validated').rows).toEqual([]);
+    }
+  });
+
+  it('sans profil : rapport vide', () => {
+    expect(resultsReportOf(projectArtistic([]), 'validated').rows).toEqual([]);
+  });
+});
+
+describe('CSV', () => {
+  it('cellule : guillemets doublés ("di""t"), séparateur protégé, formule neutralisée', () => {
+    expect(csvCell('a;b')).toBe('"a;b"');
+    expect(csvCell('di"t')).toBe('"di""t"');
+    expect(csvCell('=1+1')).toBe("'=1+1");
+    expect(csvCell('-2')).toBe("'-2");
+    expect(csvCell('+1')).toBe("'+1");
+    expect(csvCell('@x')).toBe("'@x");
+    expect(csvCell('\tx')).toBe("'\tx");
+    expect(csvCell(3)).toBe('3');
+    expect(csvCell(null)).toBe('');
+  });
+
+  it('classement et détail : en-têtes et lignes', () => {
+    const s = projectArtistic([...head, ...perf('a', 1, 8, 'published')]);
+    const report = resultsReportOf(s, 'published');
+    const csv = resultsCsvOf(report, ids => ids.join('+')).split('\r\n');
+    expect(csv[0]).toContain('note_finale');
+    expect(csv[1].startsWith('1;1;T-a;f1;published;')).toBe(true);
+    expect(resultsDetailCsvOf(report).split('\r\n')[1]).toContain(';single;j1;complete;');
+  });
+
+  it('valeurs exactes sans arrondi ; note absente : cellule vide, jamais zéro', () => {
+    const complete = projectArtistic([...head, ...perf('a', 1, 7, 'published')]);
+    const row = resultsReportOf(complete, 'published').rows[0];
+    const csv = resultsCsvOf(resultsReportOf(complete, 'published'), () => '').split('\r\n')[1];
+    expect(csv.split(';')[8]).toBe(String(row.final));
+    const incomplete = projectArtistic([
+      ...head,
+      ev(E.performanceRegistered, { performanceId: 'z', title: 'Z', order: 1, fencerIds: [] }),
+      ev(E.ballotSubmitted, {
+        performanceId: 'z',
+        program: 'single',
+        judgeId: 'j1',
+        phrases: [{ phraseId: 'p1', difficulty: 'simple', mark: null }],
+        criteria: crit,
+      }),
+      ...steps.map(s => ev(E.statusChanged, { performanceId: 'z', status: s })),
+    ]);
+    const cells = resultsCsvOf(resultsReportOf(incomplete, 'published'), () => '')
+      .split('\r\n')[1]
+      .split(';');
+    expect(cells[0]).toBe('');
+    expect(cells[8]).toBe('');
+  });
+
+  it('signalements de carton : absents du fichier tant qu’aucune décision n’est appliquée', () => {
+    const s = projectArtistic([
+      ...head,
+      ...perf('a', 1, 8, 'published'),
+      ev(E.penaltyReported, {
+        performanceId: 'a',
+        reportId: 'r1',
+        program: 'single',
+        phraseId: 'p1',
+        elapsedMs: null,
+        color: 'red',
+        reason: 'dangerous_execution',
+        authorId: 'j1',
+      }),
+    ]);
+    const row = resultsReportOf(s, 'published').rows[0];
+    expect(row.penalties).toEqual([]);
+    expect(row.penaltyTotal).toBe(0);
+  });
+
+  it('note négative : valeur numérique intacte, jamais préfixée d’une apostrophe', () => {
+    const s = projectArtistic([
+      ...head,
+      ...perf('a', 1, 0, 'published'),
+      ev(E.penaltyDecided, { performanceId: 'a', decisionId: 'd1', points: 50 }),
+    ]);
+    const report = resultsReportOf(s, 'published');
+    expect(report.rows[0].final).toBeLessThan(0);
+    const cells = resultsCsvOf(report, () => '')
+      .split('\r\n')[1]
+      .split(';');
+    expect(cells[8]).toBe(String(report.rows[0].final));
+    expect(cells[8].startsWith('-')).toBe(true);
+  });
+});

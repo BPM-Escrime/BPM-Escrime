@@ -5683,6 +5683,12 @@
     "reopen_judge_error": "Judge error",
     "reopen_entry_error": "Entry error",
     "reopen_protest": "Protest",
-    "reopen_other": "Other reason"
+    "reopen_other": "Other reason",
+    "export_scope": "Tachenn an ezporzh",
+    "export_scope_validated": "Validet ha embannet",
+    "export_scope_published": "Embannet hepken",
+    "export_csv": "Ezporzhiañ ar renkadenn (CSV)",
+    "export_csv_detail": "Ezporzhiañ ar munudoù dre varner (CSV)",
+    "export_json": "Ezporzhiañ ar disoc'hoù (JSON)"
   }
 }

@@ -11,7 +11,7 @@ import { useArtisticState, type ArtisticStateDTO } from '../../hooks/useArtistic
 import { Button } from '../common/Button';
 import { useToast } from '../Toast';
 import { usePlatform } from '../../platform/PlatformContext';
-import { DATA_FILE_FILTERS, openDataFile } from '../../api/filesApi';
+import { DATA_FILE_FILTERS, openDataFile, saveDataFile } from '../../api/filesApi';
 import JudgeSheet from './JudgeSheet';
 import TimekeeperPanel from './TimekeeperPanel';
 import DeliberationPanel from './DeliberationPanel';
@@ -24,7 +24,7 @@ const fmt = (n: number | null | undefined) => (n == null ? '—' : n.toFixed(2))
 
 const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) => {
   const { t } = useTranslation();
-  const { state, profiles, run } = useArtisticState(competition.id);
+  const { state, profiles, run, resultsFile } = useArtisticState(competition.id);
   const platform = usePlatform();
   const { showToast } = useToast();
   const [title, setTitle] = useState('');
@@ -33,6 +33,7 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
   const [judgeId, setJudgeId] = useState('');
   const [program, setProgram] = useState<Program | ''>('');
   const [penalty, setPenalty] = useState('');
+  const [scope, setScope] = useState<'validated' | 'published'>('validated');
   const [category, setCategory] = useState<'' | 'duel' | 'battle' | 'ensemble'>('');
 
   const profile = useMemo(
@@ -291,6 +292,29 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
 
       <section aria-labelledby="artistic-ranking">
         <h3 id="artistic-ranking">{t('artistic.ranking')}</h3>
+        <select
+          aria-label={t('artistic.export_scope')}
+          value={scope}
+          onChange={e => setScope(e.target.value as 'validated' | 'published')}
+        >
+          <option value="validated">{t('artistic.export_scope_validated')}</option>
+          <option value="published">{t('artistic.export_scope_published')}</option>
+        </select>
+        {(['csv', 'csv_detail', 'json'] as const).map(format => (
+          <Button
+            key={format}
+            onClick={async () => {
+              const file = await resultsFile(format, scope);
+              if (!file) return;
+              await saveDataFile(platform, file, {
+                title: t(`artistic.export_${format}`),
+                filters: format === 'json' ? DATA_FILE_FILTERS.json : DATA_FILE_FILTERS.csv,
+              });
+            }}
+          >
+            {t(`artistic.export_${format}`)}
+          </Button>
+        ))}
         <table>
           <thead>
             <tr>

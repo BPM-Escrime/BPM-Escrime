@@ -1,0 +1,57 @@
+# ADR-0091 — Escrime artistique : fichiers de résultats (CSV, JSON), portée validée ou publiée
+
+- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; lot demandé par le mainteneur : « Continue »)
+- **Date** : 2026-12-17
+- **Tickets** : EA-13 #2316 (classements, exports, affichage public : première tranche, fichiers CSV et JSON) ; épique #2302 ; s'appuie sur [ADR-0087](0087-escrime-artistique-domaine-profils.md), [ADR-0088](0088-escrime-artistique-journal-contrat.md), [ADR-0090](0090-escrime-artistique-deliberation-cartons.md), [ADR-0021](0021-services-plateforme.md), [ADR-0022](0022-fonctions-du-poste-contrat.md)
+
+## Contexte
+
+Le classement artistique n'existait qu'à l'écran. EA-13 demande des exports qui permettent de
+reconstruire chaque note finale, un classement qui ne mélange pas des épreuves différentes, et un
+public qui ne voit jamais une note non publiée. Le XML sportif de la FIE ne sait pas représenter ce
+format : il n'est pas utilisé.
+
+## Décision
+
+1. **Rapport pur** `src/shared/domain/artistic/resultsReport.ts` (ADR-0002, ADR-0087) : un état rejoué
+   du journal et une portée donnent des lignes déjà classées (rang, N1 et N2 moyens, pénalités,
+   note finale, départage, notes de chaque juge par programme). Aucun calcul dans l'écran ni dans
+   l'export : le rapport appelle `standingsOf`.
+2. **Portée** : `validated` (défaut) = prestations validées et publiées ; `published` = prestations
+   publiées seulement. La portée filtre les prestations **avant** le classement : les rangs sont
+   ceux des prestations de la portée, reclassées entre elles ; aucune note ni aucun rang d'une
+   prestation hors portée ne figure dans le fichier. Une prestation en cours, retirée, exclue ou
+   annulée n'est jamais dans un fichier.
+3. **Pénalités** : les lignes portent les décisions effectivement appliquées (ADR-0087 : décisions
+   validées), jamais des propositions ni des signalements (ADR-0090).
+4. **Une épreuve, un classement** : le rapport est celui d'une épreuve (son profil, donc sa
+   discipline et son arme) ; deux épreuves ne fusionnent jamais leur classement.
+5. **Requête** `getArtisticResultsFile` (ADR-0008, ADR-0022 ; `competition:read`) : `competitionId`,
+   `format` (`csv` : une ligne par prestation ; `csv_detail` : une ligne par juge et programme ;
+   `json` : rapport complet) et `scope` optionnelle. Elle rend un fichier `{ fileName, content }` en
+   base64, enregistré côté écran par `usePlatform()` (ADR-0021) ; jamais un chemin. Format inconnu :
+   `invalid_input` (catalogue existant).
+6. **CSV** : séparateur `;`, UTF-8 avec BOM, fin de ligne CRLF ; une cellule texte commençant par `=`,
+   `+`, `-`, `@` ou une tabulation est précédée d'une apostrophe (injection de formule). Les
+   valeurs sont celles du calcul, sans arrondi ni zéro de remplacement : une note absente est une
+   cellule vide (ADR-0087). Les
+   participants sont nommés par le moteur à partir de l'épreuve ; le domaine ne reçoit que des
+   identifiants.
+7. **Interface** : choix de la portée et trois boutons d'export près du classement. Aucune règle dans
+   l'écran.
+8. **Hors lot** : PDF (fiche de prestation, bulletins, rapport d'assesseurs, procès-verbal de
+   délibération, classement final), écran public et action de publication (aujourd'hui `published`
+   est un état de la prestation), reconstruction automatique d'un fichier à partir d'un autre,
+   cas de référence EA-01 en test d'acceptation.
+
+## Conséquences
+
+- Aucune migration ; aucun événement nouveau ; journaux existants inchangés.
+- Coût : 1 requête, 1 module pur, 3 formats.
+- Limite : le JSON d'un export du poste contient les noms des participants ; il est destiné au DT, pas
+  à la publication (la portée « publiée » ne change que les prestations, pas les noms).
+
+## Alternatives écartées
+
+- XML FIE sportif : ne représente pas ce format.
+- Classement global filtré après coup : un rang laisserait deviner une prestation non publiée.

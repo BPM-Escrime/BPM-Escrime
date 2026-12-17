@@ -5683,6 +5683,12 @@
     "reopen_judge_error": "Judge error",
     "reopen_entry_error": "Entry error",
     "reopen_protest": "Protest",
-    "reopen_other": "Other reason"
+    "reopen_other": "Other reason",
+    "export_scope": "Ambito dell'esportazione",
+    "export_scope_validated": "Validate e pubblicate",
+    "export_scope_published": "Solo pubblicate",
+    "export_csv": "Esporta la classifica (CSV)",
+    "export_csv_detail": "Esporta il dettaglio per giudice (CSV)",
+    "export_json": "Esporta i risultati (JSON)"
   }
 }
