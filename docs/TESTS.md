@@ -120,7 +120,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 37 | 351 |
-| `src/main/` | 249 | 2418 |
+| `src/main/` | 250 | 2426 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 67 | 363 |
 | `src/renderer/components/` | 218 | 1444 |
@@ -137,13 +137,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 8 | 44 |
-| `src/shared/domain/` | 146 | 2013 |
+| `src/shared/domain/` | 147 | 2018 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **997** | **8698** |
+| **Total** | **999** | **8711** |
 
-Unitaires : 968 fichiers, 8628 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 970 fichiers, 8641 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3848,6 +3848,20 @@ Unitaires : 968 fichiers, 8628 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - dryRun : rien n’est écrit
 - le plan survit aux écritures de l’état de session et des réglages
 - plan invalide ou épreuve inconnue refusés
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/artistic.test.ts</code> — 8 tests</summary>
+
+- profils listés, N3 absent
+- refuse N3, profil inconnu et prestation sans profil
+- laser : bulletins, note finale, pénalité décidée, classement
+- bulletin : version incrémentée, brouillon ≠ zéro, juge hors jury et programme refusés
+- profil figé après la première prestation ; états une étape à la fois ; validée = fermée
+- sans jury composé, aucun bulletin
+- profil : même repose refusée après la première prestation
+- dryRun n’écrit rien ; le rejeu sportif ignore les événements artistiques
 
 </details>
 
@@ -13642,6 +13656,19 @@ Unitaires : 968 fichiers, 8628 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - ordre par note finale, non classées exclues
   - égalité : sans pénalité, puis N1, puis N2, puis jury
   - classique : départage par la meilleure note technique
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/artistic/artisticState.test.ts</code> — 5 tests</summary>
+
+- **transitions d’état**
+  - une étape en avant, interruption et reprise, sortie hors publiée
+  - programmes selon la formule
+- **projectArtistic**
+  - ordre de passage, dernier bulletin gagnant, événements étrangers ignorés
+  - rejeu identique et note : (2×10 + 8) − 1 = 27
+  - journal vide : état vide, aucun classement
 
 </details>
 
