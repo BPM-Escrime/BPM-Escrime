@@ -259,7 +259,6 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
           key={`d:${chosen.performanceId}`}
           competitionId={competition.id}
           performance={chosen}
-          laser={laser}
           program={chosenProgram}
           judges={judges}
           viewerJudgeId={judgeId || undefined}

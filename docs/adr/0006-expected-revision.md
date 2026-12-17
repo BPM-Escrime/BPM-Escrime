@@ -19,7 +19,7 @@ Cette promesse a deux défauts.
    - `checkRevision` (`main/api/engine.ts:131-147`) lit la révision **avant** le handler ;
    - `EventLogRepo.append` (`database/repos/eventLogRepo.ts:81`) ouvre sa propre transaction
      **après**.
-   
+
    Le contrôle n'est juste que parce que les handlers sont synchrones. Le premier `await` placé
    entre les deux rouvre la course.
 
@@ -36,9 +36,10 @@ lien avec la révision du journal.
   3. on compare ;
   4. on exécute la commande et on appelle `append` ;
   5. on valide.
-  
+
   Le moteur expose pour cela `runCommand(ctx, competitionId, expected, fn)`. Les handlers ne
   lisent plus la révision eux-mêmes.
+
 - Un handler de commande ne fait **aucun `await`** entre l'ouverture et la validation de la
   transaction. Une entrée-sortie asynchrone (fichier, réseau) se fait avant ou après.
 - Description honnête dans le contrat :
@@ -49,6 +50,7 @@ lien avec la révision du journal.
 
   La dernière phrase disparaît quand [ADR-0005](0005-journal-un-fait-un-chemin.md) est
   appliquée aux scores.
+
 - `session_state.revision` reste un compteur **d'écran** (version de l'état de session, pour la
   synchronisation des fenêtres). Il ne sert jamais au contrôle de concurrence du contrat. Il
   disparaît quand l'état de session sera une projection du journal (#1980, étape 3).

@@ -38,7 +38,7 @@ le poste seul et les écrans servis par le poste peuvent avancer dès maintenant
   `markArtisticTime` _(Amendé le 2026-12-17 : ajout)_, `decideArtisticPenalty`, `changeArtisticPerformanceStatus`. Requêtes : `getArtisticTiming` _(Amendé le 2026-12-17 : ajout)_, `listArtisticProfiles` (avec le barème de saisie : coefficients de difficulté, notes maximales _(Amendé le 2026-12-17 : ajout)_),
   `getArtisticBallot` _(Amendé le 2026-12-17 : ajout ; bulletin courant d'un juge, version 0 vide, `competition:read`)_, `getArtisticState` (projection, étape suivante permise de chaque prestation _(Amendé le 2026-12-17 : remplace « `getArtisticState` (projection, »)_, notes explicables, classement ; calcul par le domaine, jamais
   par l'écran). Outils MCP en snake_case. Droits : saisie des bulletins et relevés de temps `score:write` _(Amendé le 2026-12-17 : remplace « saisie des bulletins `score:write` »)_ (groupe
-  saisie), le reste `competition:write` ; lecture `competition:read`.
+  saisie), le reste `competition:write` _(Amendé le 2026-12-17 : ajout : les signalements de carton des juges `reportArtisticPenalty` et `correctArtisticPenaltyReport` sont aussi `score:write`, saisie des juges, ADR-0090)_ ; lecture `competition:read`.
   _(Amendé le 2026-12-17 : ajout)_ `markArtisticTime` (commande de saisie, `score:write`, horloge du moteur seule autorité : aucun instant n'est reçu du client ; séquence validée par chronométreur, refus `artistic_time_mark_invalid` ; `artistic_timing_unavailable` sans profil à chronométrage ou sans catégorie) et `getArtisticTiming` (requête `competition:read` : `serverNow`, relevés par chronométreur, durée, opposition, écarts de règle, propositions de pénalité dérivées, divergence). Une proposition n'est jamais persistée : elle ne devient pénalité que par `decideArtisticPenalty`.
   _(Amendé le 2026-12-17 : ajout)_ Délibération (ADR-0090) : commandes `reportArtisticPenalty` et `correctArtisticPenaltyReport` (`score:write`), `decideArtisticIncident` et `reopenArtisticPerformance` (`competition:write`), requête `getArtisticDeliberation` (`competition:read`) ; un signalement n'est jamais une pénalité, seule `decideArtisticIncident` la valide.
   _(Amendé le 2026-12-17 : ajout)_ `importArtisticChoreography` (commande `competition:write`, outil MCP `import_artistic_choreography`) : inscrit une prestation depuis un `.chore` (ADR-0089), tireurs retrouvés par licence, valeurs déclarées jamais utilisées dans un calcul.
@@ -46,9 +46,9 @@ le poste seul et les écrans servis par le poste peuvent avancer dès maintenant
   profil refuse (N3) est rejetée (`artistic_config_refused`) ; programme valide pour la
   discipline (laser : `single` ; classique : `technique`, `free`) ; juge du jury composé ;
   plus de bulletin ni de pénalité dès `validated` ; états `planned → called → ready → running →
-finished → deliberating → validated → published`, avec `interrupted` depuis `running`,
+finished → deliberating → validated → published` _(Amendé le 2026-12-17 : ajout : retour `validated → deliberating` par la réouverture, ADR-0090)_, avec `interrupted` depuis `running`,
   retour à `running` ; `withdrawn`, `excluded`, `cancelled` depuis tout état ni publié ni déjà sorti.
-  La réouverture d'une prestation validée n'est pas dans ce lot.
+  La réouverture d'une prestation validée n'est pas dans ce lot. _(Amendé le 2026-12-17 : remplace « La réouverture d'une prestation validée n'est pas dans ce lot. » par : `validated` revient à `deliberating` par `reopenArtisticPerformance` (ADR-0090) ; une prestation publiée ne se rouvre pas.)_
 - _(Ajouté le 2026-12-17, lot écran du poste, validé par le mainteneur : « Format à la création »)_
   **Une épreuve est artistique quand son journal porte `ArtisticProfileSet`** : aucun champ de
   format ni migration. À la création, la fenêtre de nouvelle épreuve propose le format (sportif,
@@ -73,7 +73,7 @@ finished → deliberating → validated → published`, avec `interrupted` depui
   `ballotVersion`) rouvre le bulletin, à clôturer de nouveau ; une clôture portant une autre
   version que la courante est ignorée au rejeu. La clôture ne change pas le calcul des notes.
   `getArtisticState` (bulletins reçus) et `getArtisticBallot` rendent `closed`. La clôture de
-  délibération et la réouverture motivée d'une prestation restent hors lot.
+  délibération et la réouverture motivée d'une prestation restent hors lot. _(Amendé le 2026-12-17 : remplace « La clôture de délibération et la réouverture motivée d'une prestation restent hors lot. » par : la clôture de délibération (`deliberating → validated`) et la réouverture motivée sont livrées, ADR-0090.)_
 - **Transport** : opérations d'épreuve ordinaires ; Socket.IO refuse les commandes jusqu'à
   #1982 (ADR-0020). Pas de nouveau canal IPC.
 - **Hors lot** : sélection de la formule de déroulement (#2013, ADR-0036/0037), référence à une

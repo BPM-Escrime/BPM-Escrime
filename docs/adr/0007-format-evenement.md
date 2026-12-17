@@ -78,11 +78,21 @@ Côté contrat, dans un nouveau fichier `src/shared/api/events.ts` importé par 
 
 ```ts
 export const JournalEvent = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('FencerCheckedIn'), schemaVersion: z.literal(1),
-             payload: z.object({ fencerId: z.string() }) }),
-  z.object({ type: z.literal('ScoreRecorded'), schemaVersion: z.literal(1),
-             payload: z.object({ matchId: z.string(), scoreA: z.number(), scoreB: z.number(),
-                                 winnerId: z.string().nullable() }) }),
+  z.object({
+    type: z.literal('FencerCheckedIn'),
+    schemaVersion: z.literal(1),
+    payload: z.object({ fencerId: z.string() }),
+  }),
+  z.object({
+    type: z.literal('ScoreRecorded'),
+    schemaVersion: z.literal(1),
+    payload: z.object({
+      matchId: z.string(),
+      scoreA: z.number(),
+      scoreB: z.number(),
+      winnerId: z.string().nullable(),
+    }),
+  }),
   // …un membre par type
 ]);
 ```
@@ -112,7 +122,7 @@ Chaque événement exposé par `getCompetitionEvents` / `getMatchHistory` porte 
 - `source` gagne `opp2` (#1960).
 - _(Ajouté le 2026-11-30, [ADR-0029](0029-multi-poste-roles-bail.md).)_ `source` gagne
   `station` : poste distant connecté par un compte du multi-poste ; `author` = `<id du
-  compte>@<session>`, identifiants seulement.
+compte>@<session>`, identifiants seulement.
 
 ## Conséquences
 

@@ -1069,4 +1069,85 @@ d('délibération et cartons (docs/adr/0090)', () => {
     ).rejects.toBeTruthy();
     expect(projectCompetition(db.eventLog.getSince(id) as never).rounds).toHaveLength(0);
   });
+
+  it('seconde décision : remplace la première ; rejet permis sous le seuil ; catalogue prime sur l’entrée', async () => {
+    const { id, perf } = await setup(['j1', 'j2', 'j3']);
+    const r = await report(id, perf, 'j1');
+    const decide = (input: Record<string, unknown>) =>
+      call('decideArtisticIncident', {
+        competitionId: id,
+        performanceId: perf,
+        incidentId: r.incidentId,
+        authorityId: 'dt',
+        ...input,
+      });
+    // 1 signalement sur 3 : sous le seuil, rejet permis
+    await decide({ accepted: false });
+    await report(id, perf, 'j2');
+    // catalogue : jaune 0,5 ; points et élimination fournis sont ignorés
+    expect(await decide({ accepted: true, points: 9, eliminated: true })).toMatchObject({
+      points: 0.5,
+      eliminated: false,
+    });
+    expect((await delib(id, perf)).counters.validatedPoints).toBeCloseTo(0.5, 9);
+    await decide({ accepted: true });
+    expect((await delib(id, perf)).counters.validatedPoints).toBeCloseTo(0.5, 9);
+    await decide({ accepted: false });
+    expect((await delib(id, perf)).counters.validatedPoints).toBe(0);
+    const d1 = await delib(id, perf);
+    expect(d1.open).toBe(true);
+    expect(d1.reasons.some((x: any) => x.code === 'other')).toBe(true);
+  });
+
+  it('prestation fermée (validée, publiée, retirée, exclue, annulée) : signalement, correction et décision refusés', async () => {
+    const run = ['called', 'ready', 'running', 'finished', 'deliberating', 'validated'];
+    for (const closing of [
+      run,
+      [...run, 'published'],
+      ['withdrawn'],
+      ['excluded'],
+      ['cancelled'],
+    ]) {
+      const { id, perf } = await setup(['j1']);
+      const r = await report(id, perf, 'j1');
+      for (const status of closing) {
+        await call('changeArtisticPerformanceStatus', {
+          competitionId: id,
+          performanceId: perf,
+          status,
+        });
+      }
+      const closed = { code: 'artistic_performance_closed' };
+      await expect(report(id, perf, 'j1')).rejects.toMatchObject(closed);
+      await expect(
+        call('correctArtisticPenaltyReport', {
+          competitionId: id,
+          performanceId: perf,
+          reportId: r.reportId,
+          authorId: 'j1',
+          withdrawn: true,
+        })
+      ).rejects.toMatchObject(closed);
+      await expect(
+        call('decideArtisticIncident', {
+          competitionId: id,
+          performanceId: perf,
+          incidentId: r.incidentId,
+          accepted: true,
+          authorityId: 'dt',
+        })
+      ).rejects.toMatchObject(closed);
+      expect((await delib(id, perf)).open).toBe(false);
+      if (closing[closing.length - 1] === 'published') {
+        await expect(
+          call('reopenArtisticPerformance', {
+            competitionId: id,
+            performanceId: perf,
+            reasonCode: 'protest',
+            authorityId: 'dt',
+          })
+        ).rejects.toMatchObject({ code: 'artistic_reopen_refused' });
+      }
+    }
+  });
 });

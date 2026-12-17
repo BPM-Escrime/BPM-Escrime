@@ -15,58 +15,30 @@ type Run = (name: string, input: Record<string, unknown>) => Promise<unknown>;
 type Color = 'yellow' | 'red' | 'black';
 
 const COLORS: Color[] = ['yellow', 'red', 'black'];
-// Motifs du catalogue laser (docs/adr/0090) ; l'engine refuse tout autre code
-const LASER_REASONS = [
-  'involuntary_contact',
-  'setup_time_exceeded',
-  'late_call',
-  'involuntary_stage_exit',
-  'lit_blade_grabbed',
-  'uncontrolled_stage_exit',
-  'extra_touching_weapon',
-  'dangerous_execution',
-  'outfit_non_compliant',
-  'claim_invalidated',
-  'injury',
-  'assistant_intervention',
-  'unsporting_conduct',
-  'stage_abandoned',
-  'other',
-];
 const fmt = (n: number | null | undefined) => (n == null ? '—' : n.toFixed(2));
 
 const DeliberationPanel: React.FC<{
   competitionId: string;
   performance: Performance;
-  laser: boolean;
   program: string;
   judges: string[];
   viewerJudgeId?: string;
   authorityId?: string;
   run: Run;
-}> = ({
-  competitionId,
-  performance,
-  laser,
-  program,
-  judges,
-  viewerJudgeId,
-  authorityId = 'dt',
-  run,
-}) => {
+}> = ({ competitionId, performance, program, judges, viewerJudgeId, authorityId = 'dt', run }) => {
   const { t } = useTranslation();
   const d = useArtisticDeliberation(competitionId, performance.performanceId, viewerJudgeId);
   const [author, setAuthor] = useState(judges[0] ?? '');
   const [phrase, setPhrase] = useState('');
   const [time, setTime] = useState('');
   const [color, setColor] = useState<Color>('yellow');
-  const [reason, setReason] = useState(laser ? LASER_REASONS[0] : 'other');
+  const [reason, setReason] = useState('');
   const [points, setPoints] = useState('');
   if (!d) return null;
 
   const base = { competitionId, performanceId: performance.performanceId };
-  const open = d.status !== 'validated' && d.status !== 'published';
-  const reasons = laser ? LASER_REASONS : ['other'];
+  const open = d.open;
+  const reasons = d.reasons.map(r => r.code);
   const parseTime = (v: string): number | null => {
     const m = /^(\d{1,3}):(\d{2})$/.exec(v.trim());
     return m ? (Number(m[1]) * 60 + Number(m[2])) * 1000 : null;
@@ -80,7 +52,7 @@ const DeliberationPanel: React.FC<{
       phraseId: phrase.trim() === '' ? null : phrase.trim(),
       elapsedMs: parseTime(time),
       color,
-      reason,
+      reason: reason || reasons[0],
       authorId: author,
     });
   };
@@ -168,7 +140,7 @@ const DeliberationPanel: React.FC<{
           </select>
           <select
             aria-label={t('artistic.card_reason')}
-            value={reason}
+            value={reason || reasons[0] || ''}
             onChange={e => setReason(e.target.value)}
           >
             {reasons.map(r => (

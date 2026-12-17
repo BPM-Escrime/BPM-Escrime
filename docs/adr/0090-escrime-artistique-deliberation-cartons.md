@@ -26,7 +26,8 @@ la plus basse. Le barème des motifs classiques n'est pas confirmé.
    rejet reste permis. Un incident rejeté ou non décidé ne déduit rien.
 4. **Catalogue des motifs** : laser, table du Livret 4 (jaune 0,5 ; rouge 1 ; noir = élimination) plus
    `other` ; classique, seulement `other` (barème non confirmé). Un motif hors catalogue est refusé
-   (`artistic_penalty_reason_invalid`). Les points viennent du catalogue ; `other` exige des points
+   (`artistic_penalty_reason_invalid`). Les points et l'élimination viennent du catalogue : pour un motif du catalogue, des points ou
+   une élimination fournis sont ignorés ; `other` exige des points
    (`artistic_incident_points_required`). Les pénalités de durée et d'opposition restent celles du
    chronométrage (ADR-0088).
 5. **Événements** (identifiants, codes fermés et nombres seulement, `schemaVersion` 1, aucun texte

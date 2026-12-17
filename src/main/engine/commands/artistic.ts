@@ -627,13 +627,13 @@ export function decideArtisticIncident(
       );
     }
     const proposed = proposedPenaltyOf(penaltyReasonsOf(profile.scoreFormulaId), incident);
-    if (input.eliminated === true) {
-      eliminated = true;
-    } else if (input.points !== undefined) {
-      points = input.points;
-    } else if (proposed) {
+    if (proposed) {
+      // Motif du catalogue : points et élimination du catalogue, ceux de l'entrée sont ignorés
       points = proposed.points;
       eliminated = proposed.eliminated;
+    } else if (input.points !== undefined) {
+      points = input.points;
+      eliminated = input.eliminated === true;
     } else {
       throw new CommandError(
         'artistic_incident_points_required',
@@ -715,6 +715,8 @@ export function getArtisticDeliberation(
     juryCount: jury.length,
     threshold: thresholdOf(formula, jury.length),
     viewerRestricted: !viewerDone,
+    open: !CLOSED.has(perf.status),
+    reasons: reasons.map(r => ({ ...r })),
     judges: jury.map(judgeId => ({
       judgeId,
       isPresident: state.jury?.presidentId === judgeId,

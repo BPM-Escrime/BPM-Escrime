@@ -44,6 +44,8 @@ const base = (o: object = {}) => ({
   juryCount: 3,
   threshold: 2,
   viewerRestricted: false,
+  open: true,
+  reasons: [{ code: 'involuntary_contact', color: 'yellow', points: 0.5, eliminates: false }],
   judges: [
     { judgeId: 'j1', isPresident: true, ballots: [], scores: [] },
     { judgeId: 'j2', isPresident: false, ballots: [], scores: null },
@@ -57,7 +59,6 @@ const setup = () =>
     <DeliberationPanel
       competitionId="c1"
       performance={{ performanceId: 'p1' } as never}
-      laser
       program="single"
       judges={['j1', 'j2', 'j3']}
       run={run as never}
@@ -104,7 +105,7 @@ describe('DeliberationPanel', () => {
   });
 
   it('prestation validée : plus de saisie, réouverture proposée', () => {
-    delib = base({ status: 'validated', incidents: [] });
+    delib = base({ status: 'validated', open: false, incidents: [] });
     setup();
     expect(screen.queryByRole('form')).toBeNull();
     fireEvent.click(screen.getByText('artistic.reopen'));

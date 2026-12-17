@@ -476,6 +476,15 @@ export const artisticOperations = {
       juryCount: z.number().int(),
       threshold: z.number().int(),
       viewerRestricted: z.boolean(),
+      open: z.boolean(),
+      reasons: z.array(
+        z.object({
+          code: z.string(),
+          color: z.enum(['yellow', 'red', 'black']),
+          points: z.number().nullable(),
+          eliminates: z.boolean(),
+        })
+      ),
       judges: z.array(
         z.object({
           judgeId: z.string(),
