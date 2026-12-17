@@ -1653,6 +1653,34 @@ describe('salves dans l’historique d’entraînement (docs/adr/0056)', () => {
   });
 });
 
+describe('cartons dans l’historique d’entraînement (docs/adr/0094)', () => {
+  it('combat fini : cartons de l’arène gardés dans l’historique, seulement s’il y en a ; carton annulé non compté', async () => {
+    const srv = new RemoteScoreServer(mockDb as any, 8071);
+    await srv.startTrainingSession(2, 'E', {
+      matchDurationSeconds: 180,
+      allowedZones: [],
+      disableSuddenDeath: false,
+    });
+    const finish = (arenaId: string, held?: { cardsA: string[]; cardsB: string[] }) => {
+      const arena = srv.getArena(arenaId)!;
+      arena.currentMatch = { ...(srv as any).createTrainingMatch(), scoreA: 5 };
+      if (held) (srv as any).arenaCards.set(arenaId, held);
+      (srv as any).finishArenaMatch(arenaId);
+      const history = srv.getTrainingHistory();
+      return history[history.length - 1];
+    };
+    // Carton donné puis annulé sur la tablette : la liste de l'arène fait foi
+    expect(finish('arena1', { cardsA: ['yellow'], cardsB: [] })).toMatchObject({
+      arenaId: 'arena1',
+      cards: { cardsA: ['yellow'], cardsB: [] },
+    });
+    const plain = finish('arena2');
+    expect(plain).toMatchObject({ arenaId: 'arena2' });
+    expect(plain).not.toHaveProperty('cards');
+    srv.stopSession();
+  });
+});
+
 describe('acquittement de l’appel du DT vers la tablette (docs/adr/0059 §2)', () => {
   it('acknowledgeDTCall émet arena:{id}:dt_call_ack à la tablette de la piste', () => {
     const srv = new RemoteScoreServer(mockDb as any, 8066);

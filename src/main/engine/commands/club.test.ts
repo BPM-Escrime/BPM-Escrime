@@ -300,6 +300,14 @@ d('Mode Club : séances, présence et combats', () => {
     expect(manual?.salvesA).toBeUndefined();
     expect(db.club.getBout(bout.id)!.salvesA).toBeUndefined();
 
+    // Cartons : jamais écrits par la saisie manuelle (docs/adr/0094), champ écarté ou refusé
+    const manualCards = await op('finishClubBout', {
+      boutId: bout.id,
+      result: { scoreA: 5, scoreB: 2, cardsA: ['yellow'], cardsB: ['red'] },
+    }).catch(() => null);
+    expect(manualCards?.cardsA).toBeUndefined();
+    expect(db.club.getBout(bout.id)!.cardsA).toBeUndefined();
+
     expect(await op('listClubBouts', { sessionId: s.id })).toHaveLength(1);
     const board = await op('getClubLeaderboard', { clubId: c.id, includeUnfinished: true });
     expect(board.map((x: { memberId: string }) => x.memberId)).toEqual([a.id, b.id]);

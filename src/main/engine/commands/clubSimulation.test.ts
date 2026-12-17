@@ -57,6 +57,9 @@ d('simulateClubSeason', () => {
     expect(bouts.every((b: { salvesA?: number }) => typeof b.salvesA === 'number')).toBe(true);
     const board = await op('getClubLeaderboard', { clubId: r.club.id });
     expect(board.some((m: { salveBouts: number }) => m.salveBouts > 0)).toBe(true);
+    // Cartons : non tirés par la simulation, NULL (docs/adr/0094)
+    expect(bouts.every((b: { cardsA?: string }) => b.cardsA === undefined)).toBe(true);
+    expect(board.every((m: { cardBouts: number }) => m.cardBouts === 0)).toBe(true);
     // Fleuret : pas de salves (non comptées)
     const foil = await op('simulateClubSeason', {
       ...INPUT,
