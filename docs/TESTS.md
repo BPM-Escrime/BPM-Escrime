@@ -120,12 +120,12 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 37 | 351 |
-| `src/main/` | 250 | 2439 |
+| `src/main/` | 250 | 2449 |
 | `src/renderer/services/` | 15 | 62 |
-| `src/renderer/hooks/` | 68 | 368 |
-| `src/renderer/components/` | 221 | 1474 |
+| `src/renderer/hooks/` | 69 | 372 |
+| `src/renderer/components/` | 222 | 1478 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
-| `src/remote/` | 71 | 542 |
+| `src/remote/` | 72 | 552 |
 | `src/renderer/api/` | 10 | 47 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -137,13 +137,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 149 | 2047 |
+| `src/shared/domain/` | 150 | 2050 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1005** | **8789** |
+| **Total** | **1009** | **8820** |
 
-Unitaires : 976 fichiers, 8719 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 980 fichiers, 8750 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -6044,7 +6044,7 @@ Unitaires : 976 fichiers, 8719 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/arenaBroadcast.test.ts</code> — 6 tests</summary>
+<summary><code>src/main/remote/arenaBroadcast.test.ts</code> — 9 tests</summary>
 
 - **arenaLeftHanded**
   - gaucher A contre droitier B : A rouge
@@ -6055,6 +6055,10 @@ Unitaires : 976 fichiers, 8719 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - **broadcastArenaUpdate : heure annoncée de la piste (docs/adr/0079 §9)**
   - le bloc annoncé de l’arène part dans chaque mise à jour, pour la tablette et l’écran public
   - sans version publiée : announced vaut null (rien à afficher)
+- **phase du match transmise aux écrans (#2846)**
+  - tableau : taille du tour ; poule : numéro connu de la session
+  - GET /api/arenas/:id : le match en cours porte sa phase, le mot de passe reste secret
+  - Socket.IO : la mise à jour part avec la phase
 
 </details>
 
@@ -6237,12 +6241,15 @@ Unitaires : 976 fichiers, 8719 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/csp.test.ts</code> — 7 tests</summary>
+<summary><code>src/main/remote/csp.test.ts</code> — 10 tests</summary>
 
 - **CSP pages distantes (#1149)**
   - nonce aléatoire base64 de 16 octets
   - addNonces marque script et style, sans doublon
   - politique : script-src sans unsafe-inline, objets et base verrouillés
+  - img-src : seul le logo de l’overlay ouvre une origine de plus (#2847)
+  - overlayLogoOrigin : origine http(s) seule, le reste est écarté
+  - applyPageCsp : le logo ne vaut que pour la page overlay
   - sendHtmlPage pose en-tête et nonce cohérents
   - %s : aucun handler inline ni javascript: _(each)_
   - app.js sans handler inline
@@ -6511,7 +6518,7 @@ Unitaires : 976 fichiers, 8719 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/publicDisplay.test.ts</code> — 15 tests</summary>
+<summary><code>src/main/remote/publicDisplay.test.ts</code> — 19 tests</summary>
 
 - **publicDisplayPort**
   - ajoute 1000 au port de saisie
@@ -6522,6 +6529,7 @@ Unitaires : 976 fichiers, 8719 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - sert les statiques de la page overlay seulement
   - sert l'état d'une arène en lecture
   - sert les scripts externalisés des pages (/\_a/\<hash\>.js) seulement
+  - obs-json : GET seulement, sur une arène
   - refuse toute autre route et toute écriture
 - **projection des données**
   - ne garde du tireur que le nom, le club et la nation
@@ -6533,6 +6541,11 @@ Unitaires : 976 fichiers, 8719 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - socket : seul le rôle overlay rejoint et reçoit les mises à jour projetées
   - port pris : erreur gardée dans le statut, serveur de saisie non touché
   - stop ferme le port
+- **phase du match sur le port d’affichage (#2846, ADR-0065)**
+  - GET /api/arenas/:id et la mise à jour gardent le tour et le numéro de poule
+- **port d’affichage : mêmes données que la saisie (#2846, ADR-0065)**
+  - GET /api/arenas/:id du port d’affichage porte la phase, comme celui de la saisie
+  - obs-json du port d’affichage : vue réduite, sans arbitre ; arène inconnue : null
 
 </details>
 
@@ -7803,6 +7816,17 @@ Unitaires : 976 fichiers, 8719 tests. E2E : 29 fichiers, 70 tests (comptage stat
 
 - **suivi des impressions : documents hors périmètre (docs/adr/0064)**
   - %s : ni printTracking, ni recordPrint, ni usePrintTracking _(each)_
+
+</details>
+
+<details>
+<summary><code>src/renderer/hooks/remoteScoreManager/publicDisplayOrigin.test.ts</code> — 4 tests</summary>
+
+- **publicDisplayOrigin (#2847)**
+  - HTTPS + port d’affichage actif : origine HTTP du même hôte
+  - suit le port réel (repli)
+  - désactivé, sans port ou sans état : null
+  - adresse invalide : null
 
 </details>
 
@@ -9117,6 +9141,17 @@ Unitaires : 976 fichiers, 8719 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - format artistique : profil transmis, arme laser ou à la carte (docs/adr/0088)
   - format classique : arme à la carte ; sportif : aucun profil transmis
   - format sportif (défaut) : aucun profil transmis
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/OBSOverlayConfig.test.tsx</code> — 4 tests</summary>
+
+- **OBSOverlayConfig (#2847)**
+  - l’endpoint JSON utilise l’identifiant d’arène arena{N}
+  - options par défaut : aucun paramètre superflu
+  - scores, inversion, logo et délai du résultat entrent dans l’URL
+  - en HTTPS avec affichage public : URL HTTP ; sans lui : rappel
 
 </details>
 
@@ -12949,6 +12984,25 @@ Unitaires : 976 fichiers, 8719 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/remote/overlayScores.test.ts</code> — 10 tests</summary>
+
+- **overlay.html : position des scores**
+  - chaque panneau place le score avant le nom (hypothèse du CSS)
+  - défaut = extérieur : A en row (score à gauche), B en row-reverse (score à droite)
+  - ?scores=inner inverse les deux côtés ; plus de classe scores-outer
+  - commentaire d’en-tête : tous les paramètres sont documentés
+- **overlay.html : libellé sous le chrono (#2846)**
+  - la phase vient du serveur (round, poolNumber), plus de phaseName / poolName
+  - un match sans phase revient à « Piste N » (pas de libellé résiduel)
+  - les tours du tableau réutilisent les libellés traduits des résultats
+  - info (phase, strip, both) et label sont lus et documentés
+- **overlay-config.html**
+  - ne produit que scores=inner (l’extérieur est le défaut)
+  - la puce active par défaut est « extérieur »
+
+</details>
+
+<details>
 <summary><code>src/remote/poolSplitStrips.test.ts</code> — 2 tests</summary>
 
 - **/poule : poule dédoublée (docs/adr/0074 §8)**
@@ -15079,6 +15133,16 @@ Unitaires : 976 fichiers, 8719 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - **passivityCardAllowed (t.124.3)**
   - aucun carton P à limite − 1 des deux côtés (14:14, 44:44)
   - limite inconnue, nulle ou infinie : permis
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/match/matchPhase.test.ts</code> — 3 tests</summary>
+
+- **matchPhase (#2846)**
+  - tableau : taille du tour tirée de l’identifiant
+  - poule : numéro connu de la session, sinon identifiant synthétique
+  - phase inconnue : rien (l’écran garde « Piste N »)
 
 </details>
 
