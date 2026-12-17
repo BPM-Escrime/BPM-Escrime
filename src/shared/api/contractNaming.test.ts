@@ -256,6 +256,7 @@ describe('droits du contrat (ADR-0054)', () => {
         'acknowledgeDtCall',
         // Escrime artistique : bulletin du juge (docs/adr/0088)
         'submitArtisticBallot',
+        'closeArtisticBallot',
       ].sort()
     );
   });

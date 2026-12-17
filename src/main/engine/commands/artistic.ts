@@ -12,6 +12,7 @@ import {
   assertArtisticConfig,
   ArtisticConfigError,
   canChangeStatus,
+  judgeScoreOf,
   nextStatusOf,
   nextOrderOf,
   getArtisticProfile,
@@ -122,6 +123,7 @@ export function getArtisticState(
           program: b.program,
           judgeId: b.judgeId,
           ballotVersion: b.ballotVersion,
+          closed: b.closed,
         })),
         penalties: p.penalties.map(d => ({ ...d })),
         score: s
@@ -148,6 +150,7 @@ export function getArtisticBallot(
   const b = perf.ballots.find(x => x.program === input.program && x.judgeId === input.judgeId);
   return {
     ballotVersion: b?.ballotVersion ?? 0,
+    closed: b?.closed ?? false,
     phrases: (b?.phrases ?? []).map(p => ({ ...p })),
     criteria: { ...(b?.criteria ?? {}) },
   };
@@ -265,6 +268,49 @@ export function submitArtisticBallot(
   return { dryRun: false, ballotVersion };
 }
 
+export function closeArtisticBallot(
+  ctx: CommandContext,
+  input: WriteIn<'closeArtisticBallot'>
+): Out<'closeArtisticBallot'> {
+  const id = getCompetitionOrThrow(ctx, input.competitionId).id;
+  const state = stateOf(ctx, id);
+  requireProfile(state);
+  const perf = requirePerformance(state, input.performanceId);
+  requireOpen(perf.status);
+  const ballot = perf.ballots.find(b => b.program === input.program && b.judgeId === input.judgeId);
+  if (!ballot) {
+    throw new CommandError(
+      'artistic_ballot_not_found',
+      `Aucun bulletin de ${input.judgeId} (${input.program})`
+    );
+  }
+  const standing = standingsOf(state).performances.find(
+    x => x.performanceId === input.performanceId
+  );
+  const mine = judgeScoreOf(standing, input.program, input.judgeId);
+  if (mine?.status !== 'complete') {
+    throw new CommandError(
+      'artistic_ballot_incomplete',
+      `Bulletin incomplet : ${(mine?.missing ?? []).join(', ') || 'rien de noté'}`
+    );
+  }
+  if (input.dryRun || ballot.closed) {
+    return { dryRun: input.dryRun === true, ballotVersion: ballot.ballotVersion };
+  }
+  recordEvents(ctx, id, [
+    {
+      type: EVENT.ballotClosed,
+      payload: {
+        performanceId: input.performanceId,
+        program: input.program,
+        judgeId: input.judgeId,
+        ballotVersion: ballot.ballotVersion,
+      },
+    },
+  ]);
+  return { dryRun: false, ballotVersion: ballot.ballotVersion };
+}
+
 export function decideArtisticPenalty(
   ctx: CommandContext,
   input: WriteIn<'decideArtisticPenalty'>
@@ -335,6 +381,9 @@ export const artisticHandlers = {
   ),
   submitArtisticBallot: strip<In<'submitArtisticBallot'>, Out<'submitArtisticBallot'>>(
     submitArtisticBallot
+  ),
+  closeArtisticBallot: strip<In<'closeArtisticBallot'>, Out<'closeArtisticBallot'>>(
+    closeArtisticBallot
   ),
   decideArtisticPenalty: strip<In<'decideArtisticPenalty'>, Out<'decideArtisticPenalty'>>(
     decideArtisticPenalty

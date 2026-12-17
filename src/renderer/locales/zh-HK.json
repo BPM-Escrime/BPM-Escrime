@@ -1112,7 +1112,9 @@
     "artistic_program_invalid": "方案不包含此節目",
     "artistic_judge_not_in_jury": "裁判不在評判團內（或未組成評判團）",
     "artistic_performance_closed": "表演已確認、已公布或已撤回：不能再提交評分表或罰則",
-    "artistic_status_refused": "拒絕更改表演狀態"
+    "artistic_status_refused": "拒絕更改表演狀態",
+    "artistic_ballot_not_found": "此裁判在此節目沒有評分表。",
+    "artistic_ballot_incomplete": "評分表未完成：關閉前請為所有段落和所有準則評分。"
   },
   "properties": {
     "backup_dir_label": "專用備份資料夾（選填）",
@@ -5580,6 +5582,10 @@
     "criteria": "藝術準則 (N2)",
     "total": "總分",
     "ballot_complete": "評分表已完成",
-    "ballot_incomplete": "評分表未完成：{{missing}}"
+    "ballot_incomplete": "評分表未完成：{{missing}}",
+    "close_ballot": "關閉我的評分表",
+    "close_confirm": "關閉並提交評分表？",
+    "close_hint": "評分表已完成：關閉後即可提交予評判團。",
+    "ballot_closed": "評分表已關閉（版本 {{v}}）。更正需要重新關閉。"
   }
 }

@@ -12,6 +12,7 @@ import {
   standingsOf,
   type ArtisticReplayEvent,
   nextOrderOf,
+  judgeScoreOf,
 } from './index';
 
 const ev = (type: string, payload: Record<string, unknown>): ArtisticReplayEvent => ({
@@ -84,5 +85,45 @@ describe('projectArtistic', () => {
   it('numéro de passage suivant : à la suite du plus grand', () => {
     expect(nextOrderOf([])).toBe(1);
     expect(nextOrderOf([1, 4, 2])).toBe(5);
+  });
+});
+
+describe('clôture du bulletin (#2312)', () => {
+  const ballot = (version: number, mark: number) =>
+    ev(E.ballotSubmitted, {
+      performanceId: 'a',
+      program: 'single',
+      judgeId: 'j1',
+      phrases: [{ phraseId: 'p1', difficulty: 'simple', mark }],
+      criteria: crit,
+      ballotVersion: version,
+    });
+  const close = (version: number) =>
+    ev(E.ballotClosed, {
+      performanceId: 'a',
+      program: 'single',
+      judgeId: 'j1',
+      ballotVersion: version,
+    });
+  const head = [
+    ev(E.profileSet, { profileId: 'laser-asl-ffe-2026-2027' }),
+    ev(E.performanceRegistered, { performanceId: 'a', title: 'A', order: 1, fencerIds: [] }),
+  ];
+  const closedOf = (events: ArtisticReplayEvent[]) =>
+    projectArtistic(events).performances[0].ballots[0].closed;
+
+  it('clos pour la version clôturée seulement ; une correction ou une clôture périmée ne comptent pas', () => {
+    expect(closedOf([...head, ballot(1, 7)])).toBe(false);
+    expect(closedOf([...head, ballot(1, 7), close(1)])).toBe(true);
+    expect(closedOf([...head, ballot(1, 7), close(1), ballot(2, 8)])).toBe(false);
+    expect(closedOf([...head, ballot(1, 7), ballot(2, 8), close(1)])).toBe(false);
+    expect(closedOf([...head, ballot(1, 7), close(1), ballot(2, 8), close(2)])).toBe(true);
+  });
+
+  it('judgeScoreOf : note du juge pour son programme, absente sinon', () => {
+    const st = standingsOf(projectArtistic([...head, ballot(1, 7)]));
+    expect(judgeScoreOf(st.performances[0], 'single', 'j1')?.status).toBe('complete');
+    expect(judgeScoreOf(st.performances[0], 'single', 'j9')).toBeUndefined();
+    expect(judgeScoreOf(undefined, 'single', 'j1')).toBeUndefined();
   });
 });

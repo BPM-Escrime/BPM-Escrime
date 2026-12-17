@@ -54,6 +54,11 @@ export const ERRORS = {
     'rule',
     'Prestation validée, publiée ou sortie : plus de bulletin ni de pénalité'
   ),
+  artistic_ballot_not_found: e('not_found', 'Aucun bulletin du juge pour ce programme'),
+  artistic_ballot_incomplete: e(
+    'rule',
+    'Bulletin incomplet : une phrase ou un critère n’est pas noté, il ne peut pas être clôturé'
+  ),
   artistic_status_refused: e('rule', 'Changement d’état de prestation refusé'),
   fencer_not_found: e('not_found', 'Tireur introuvable dans l’épreuve'),
   referee_not_found: e('not_found', 'Arbitre introuvable'),

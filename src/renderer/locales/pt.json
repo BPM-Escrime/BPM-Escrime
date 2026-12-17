@@ -1112,7 +1112,9 @@
     "artistic_program_invalid": "Programa não previsto pela fórmula do perfil",
     "artistic_judge_not_in_jury": "Juiz ausente do júri (ou júri não constituído)",
     "artistic_performance_closed": "Apresentação validada, publicada ou retirada: já não há boletins nem penalizações",
-    "artistic_status_refused": "Alteração de estado da apresentação recusada"
+    "artistic_status_refused": "Alteração de estado da apresentação recusada",
+    "artistic_ballot_not_found": "Não há boletim deste juiz para este programa.",
+    "artistic_ballot_incomplete": "Boletim incompleto: atribuir nota a todas as frases e critérios antes de o fechar."
   },
   "properties": {
     "backup_dir_label": "Pasta de cópias dedicada (opcional)",
@@ -5580,6 +5582,10 @@
     "criteria": "Critérios artísticos (N2)",
     "total": "Nota",
     "ballot_complete": "Boletim completo",
-    "ballot_incomplete": "Boletim incompleto: {{missing}}"
+    "ballot_incomplete": "Boletim incompleto: {{missing}}",
+    "close_ballot": "Fechar o meu boletim",
+    "close_confirm": "Fechar e enviar o boletim?",
+    "close_hint": "Boletim completo: feche-o para o enviar ao júri.",
+    "ballot_closed": "Boletim fechado (versão {{v}}). Uma correção exige um novo fecho."
   }
 }

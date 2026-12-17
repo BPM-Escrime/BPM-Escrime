@@ -28,7 +28,10 @@ import { Button } from '../common/Button';
 
 type Performance = ArtisticStateDTO['performances'][number];
 type Program = 'single' | 'technique' | 'free';
-type Run = (command: 'submitArtisticBallot', input: Record<string, unknown>) => Promise<unknown>;
+type Run = (
+  command: 'submitArtisticBallot' | 'closeArtisticBallot',
+  input: Record<string, unknown>
+) => Promise<unknown>;
 
 const DIFFICULTIES: PhraseDifficulty[] = ['simple', 'complex', 'advanced'];
 const fmt = (n: number | null | undefined) => (n == null ? '—' : n.toFixed(2));
@@ -54,9 +57,9 @@ const JudgeSheet: React.FC<Props> = ({
   run,
 }) => {
   const { t } = useTranslation();
-  const version =
-    performance.ballots.find(b => b.program === program && b.judgeId === judgeId)?.ballotVersion ??
-    0;
+  const stored = performance.ballots.find(b => b.program === program && b.judgeId === judgeId);
+  const version = stored?.ballotVersion ?? 0;
+  const closed = stored?.closed === true;
   const ballot = useArtisticBallot(
     competitionId,
     performance.performanceId,
@@ -70,6 +73,7 @@ const JudgeSheet: React.FC<Props> = ({
   const [difficulty, setDifficulty] = useState<PhraseDifficulty>('simple');
   const [editing, setEditing] = useState<number | null>(null);
   const [confirmMissing, setConfirmMissing] = useState(false);
+  const [confirmClose, setConfirmClose] = useState(false);
   const [other, setOther] = useState('');
   const busy = useRef(false);
   const [, force] = useState(0);
@@ -133,6 +137,21 @@ const JudgeSheet: React.FC<Props> = ({
       setPhrases(confirmed.current.phrases);
       setCriteria(confirmed.current.criteria);
     }
+    force(n => n + 1);
+  };
+
+  const closeBallot = async () => {
+    if (busy.current) return;
+    busy.current = true;
+    setConfirmClose(false);
+    force(n => n + 1);
+    await run('closeArtisticBallot', {
+      competitionId,
+      performanceId: performance.performanceId,
+      program,
+      judgeId,
+    });
+    busy.current = false;
     force(n => n + 1);
   };
 
@@ -301,6 +320,29 @@ const JudgeSheet: React.FC<Props> = ({
           ? t('artistic.ballot_complete')
           : t('artistic.ballot_incomplete', { missing: (mine?.missing ?? []).join(', ') || '—' })}
       </p>
+      {closed ? (
+        <p className="artistic-sheet-closed" role="status">
+          {t('artistic.ballot_closed', { v: version })}
+        </p>
+      ) : confirmClose ? (
+        <div role="group" aria-label={t('artistic.close_ballot')}>
+          <span>{t('artistic.close_confirm')}</span>
+          <Button disabled={busy.current} onClick={() => void closeBallot()}>
+            {t('artistic.confirm')}
+          </Button>
+          <Button onClick={() => setConfirmClose(false)}>{t('artistic.cancel')}</Button>
+        </div>
+      ) : (
+        <Button
+          disabled={busy.current || mine?.status !== 'complete'}
+          onClick={() => setConfirmClose(true)}
+        >
+          {t('artistic.close_ballot')}
+        </Button>
+      )}
+      {!closed && version > 0 && mine?.status === 'complete' && (
+        <p className="artistic-sheet-hint">{t('artistic.close_hint')}</p>
+      )}
     </div>
   );
 };

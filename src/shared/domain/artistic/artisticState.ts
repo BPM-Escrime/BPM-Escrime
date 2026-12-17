@@ -26,6 +26,7 @@ export const ARTISTIC_EVENT = {
   performanceRegistered: 'ArtisticPerformanceRegistered',
   juryComposed: 'ArtisticJuryComposed',
   ballotSubmitted: 'ArtisticBallotSubmitted',
+  ballotClosed: 'ArtisticBallotClosed',
   penaltyDecided: 'ArtisticPenaltyDecided',
   statusChanged: 'ArtisticPerformanceStatusChanged',
 } as const;
@@ -95,6 +96,8 @@ export interface StoredBallot {
   readonly phrases: readonly PhraseMark[];
   readonly criteria: Readonly<Record<string, Mark>>;
   readonly ballotVersion: number;
+  /** Clôturé par le juge : vrai pour cette version seulement, une correction le remet à faux. */
+  readonly closed: boolean;
 }
 
 export interface PerformanceState {
@@ -185,8 +188,21 @@ export function projectArtistic(events: readonly ArtisticReplayEvent[]): Artisti
               phrases: p.phrases,
               criteria: p.criteria,
               ballotVersion: p.ballotVersion,
+              closed: false,
             },
           ],
+        }));
+        break;
+      case ARTISTIC_EVENT.ballotClosed:
+        patch(p.performanceId, x => ({
+          ...x,
+          ballots: x.ballots.map(b =>
+            b.program === p.program &&
+            b.judgeId === p.judgeId &&
+            b.ballotVersion === p.ballotVersion
+              ? { ...b, closed: true }
+              : b
+          ),
         }));
         break;
       case ARTISTIC_EVENT.penaltyDecided:
@@ -273,4 +289,19 @@ export function standingsOf(state: ArtisticState): ArtisticStandings {
     });
   }
   return { performances: out, ranking: rankPerformances(profile, items) };
+}
+
+/** Note d'un juge pour un programme, telle que le calcul la rend ; absente si rien n'est calculé. */
+export function judgeScoreOf(
+  standing: PerformanceStanding | undefined,
+  program: ArtisticProgram,
+  judgeId: string
+) {
+  const judges =
+    program === 'single'
+      ? standing?.score.judges
+      : program === 'technique'
+        ? standing?.technique?.judges
+        : standing?.free?.judges;
+  return judges?.find(j => j.judgeId === judgeId);
 }

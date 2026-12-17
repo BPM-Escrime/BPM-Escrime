@@ -1112,7 +1112,9 @@
     "artistic_program_invalid": "Programma non previsto dalla formula del profilo",
     "artistic_judge_not_in_jury": "Giudice non presente in giuria (o giuria non costituita)",
     "artistic_performance_closed": "Prestazione convalidata, pubblicata o ritirata: niente più schede né penalità",
-    "artistic_status_refused": "Cambio di stato della prestazione rifiutato"
+    "artistic_status_refused": "Cambio di stato della prestazione rifiutato",
+    "artistic_ballot_not_found": "Nessuna scheda di questo giudice per questo programma.",
+    "artistic_ballot_incomplete": "Scheda incompleta: valutare tutte le frasi e tutti i criteri prima di chiuderla."
   },
   "properties": {
     "backup_dir_label": "Cartella di backup dedicata (facoltativa)",
@@ -5580,6 +5582,10 @@
     "criteria": "Criteri artistici (N2)",
     "total": "Voto",
     "ballot_complete": "Scheda completa",
-    "ballot_incomplete": "Scheda incompleta: {{missing}}"
+    "ballot_incomplete": "Scheda incompleta: {{missing}}",
+    "close_ballot": "Chiudi la mia scheda",
+    "close_confirm": "Chiudere e inviare la scheda?",
+    "close_hint": "Scheda completa: chiuderla per inviarla alla giuria.",
+    "ballot_closed": "Scheda chiusa (versione {{v}}). Una correzione richiede una nuova chiusura."
   }
 }

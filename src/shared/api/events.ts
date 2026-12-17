@@ -465,6 +465,15 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
     })
   ),
   member(
+    JOURNAL_EVENT.ballotClosed,
+    z.object({
+      performanceId: Id,
+      program: z.enum(['single', 'technique', 'free']),
+      judgeId: Id,
+      ballotVersion: z.number().int(),
+    })
+  ),
+  member(
     JOURNAL_EVENT.penaltyDecided,
     z.object({
       performanceId: Id,

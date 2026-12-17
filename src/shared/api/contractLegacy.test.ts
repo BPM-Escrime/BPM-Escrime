@@ -4,10 +4,19 @@
  */
 import { describe, expect, it } from 'vitest';
 import { contract } from './contract';
+import { artisticOperations } from './contractArtistic';
 import { LEGACY_RIGHTS } from './contractLegacy';
 
 describe('correspondance des anciens droits (ADR-0054 § 1)', () => {
   it('chaque opération du contrat a son ancien droit, et seulement celles-là', () => {
     expect(Object.keys(LEGACY_RIGHTS).sort()).toEqual(Object.keys(contract).sort());
+  });
+
+  it('escrime artistique (ADR-0088) : bulletin relu en lecture, saisie et clôture en saisie', () => {
+    expect(LEGACY_RIGHTS.getArtisticBallot).toBe('competition:read');
+    expect(LEGACY_RIGHTS.submitArtisticBallot).toBe('score:write');
+    expect(LEGACY_RIGHTS.closeArtisticBallot).toBe('score:write');
+    // ADR-0088 : 10 opérations (6 commandes de base + clôture + 3 requêtes)
+    expect(Object.keys(artisticOperations)).toHaveLength(10);
   });
 });

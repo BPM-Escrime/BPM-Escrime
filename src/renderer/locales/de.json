@@ -1112,7 +1112,9 @@
     "artistic_program_invalid": "Programm nicht von der Formel des Profils vorgesehen",
     "artistic_judge_not_in_jury": "Kampfrichter nicht in der Jury (oder Jury nicht besetzt)",
     "artistic_performance_closed": "Prestation bestätigt, veröffentlicht oder zurückgezogen: keine Bewertungsbögen oder Strafen mehr",
-    "artistic_status_refused": "Statusänderung der Prestation abgelehnt"
+    "artistic_status_refused": "Statusänderung der Prestation abgelehnt",
+    "artistic_ballot_not_found": "Kein Bewertungsbogen dieses Kampfrichters für dieses Programm.",
+    "artistic_ballot_incomplete": "Bewertungsbogen unvollständig: alle Phrasen und Kriterien bewerten, bevor er abgeschlossen wird."
   },
   "properties": {
     "backup_dir_label": "Eigener Sicherungsordner (optional)",
@@ -5580,6 +5582,10 @@
     "criteria": "Künstlerische Kriterien (N2)",
     "total": "Note",
     "ballot_complete": "Bewertungsbogen vollständig",
-    "ballot_incomplete": "Bewertungsbogen unvollständig: {{missing}}"
+    "ballot_incomplete": "Bewertungsbogen unvollständig: {{missing}}",
+    "close_ballot": "Meinen Bewertungsbogen abschließen",
+    "close_confirm": "Bewertungsbogen abschließen und übermitteln?",
+    "close_hint": "Bewertungsbogen vollständig: abschließen, um ihn an die Jury zu übermitteln.",
+    "ballot_closed": "Bewertungsbogen abgeschlossen (Version {{v}}). Eine Korrektur erfordert einen neuen Abschluss."
   }
 }
