@@ -28,7 +28,7 @@ son auteur a donné son accord pour que BPM s'en inspire ou en reprenne des él�
   `laser-asl-ffe-2026-2027`). Il porte : formule de notation (`scoreFormulaId`), critères et
   échelles, règles de jury, ordre des départages (`tieBreakers`), `allowsN3`, source réglementaire. Distinct de
   `CompetitionSettings.formula` (déroulé, ADR-0036/0037). L'épreuve fige l'identifiant et la
-  version à son ouverture ; un profil publié ne se modifie plus (nouvelle version), sauf l'exception bornée suivante _(Amendé le 2026-12-17 : remplace « un profil publié ne se modifie plus (nouvelle version). »)_ : un ajout de métadonnées qui ne change aucun résultat de calcul (`timing`, entrées de `unconfirmed`) ne crée pas de version ; le profil laser `version: '1'` n'a pas encore servi en production (épique en cours). Toute modification d'une échelle, d'un coefficient ou d'une règle de calcul exige une nouvelle version.
+  version à son ouverture ; un profil publié ne se modifie plus (nouvelle version). _(Amendé le 2026-12-17 : ajout)_ Le profil laser passe en version `2` (ajout de `timing` et des règles non confirmées de pénalité) ; la version `1` n'avait servi à aucune épreuve publiée (épique en cours).
 - **Formule par profil, jamais par un booléen** : `laser_nfj_2n1_n2` (laser) et
   `classical_two_programs` (classique) sont des formules distinctes ; aucune variante
   `2×N1 + N2` en classique. **N3 absent des deux profils officiels** ; `allowsN3` est faux ; une
@@ -51,7 +51,7 @@ false`), non appliquée tant qu'une source n'est pas documentée.
   extrêmes, agrégation par niveau du classique, échelle des six critères du Libre) est marqué
   `unconfirmed` dans le profil ; tout résultat qui en dépend porte `provisional: true` et ne
   peut être publié comme officiel. Un référent les lève par cas de référence (EA-01).
-  _(Amendé le 2026-12-17 : ajout)_ Le profil laser porte `timing` (durées et taux d'opposition du Livret 4, respiration de 5 s, pas de pénalité) ; l'arrondi des pénalités de durée (1 point par 10 s) et d'opposition (1 point par 5 % manquants) n'est pas confirmé : `duration_penalty_rounding` et `opposition_penalty_rounding`, résultat provisoire : la note finale d'une prestation portant une pénalité décidée depuis une proposition de chronométrage (identifiant `time:…`) est `provisional: true`. Le classique n'a pas de `timing` (`null`).
+  _(Amendé le 2026-12-17 : ajout)_ Le profil laser (version `2`) porte `timing` (durées et taux d'opposition du Livret 4, respiration de 5 s, pas de pénalité) ; l'arrondi des pénalités de durée (1 point par 10 s) et d'opposition (1 point par 5 % manquants) n'est pas confirmé : `duration_penalty_rounding` et `opposition_penalty_rounding`, résultat provisoire : la note finale d'une prestation portant une pénalité décidée depuis une proposition de chronométrage (identifiant `time:…`) est `provisional: true`. Le classique n'a pas de `timing` (`null`).
 - **Chorégraphie** : on ne crée pas de second modèle de phrases/actions. Le document de
   chorégraphie reste celui d'ADR-0027 (issu du `.chore` de viickel, attribution et GPL-3.0
   conservées) ; une prestation en référencera une révision figée (lot EA-02/EA-04) ; la difficulté d'une phrase passée au calcul en est une copie d'entrée. Les notes restent des données

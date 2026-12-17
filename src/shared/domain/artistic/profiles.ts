@@ -12,7 +12,7 @@ function deepFreeze<T extends object>(o: T): T {
 
 export const LASER_ASL_FFE_2026_2027: ArtisticProfile = deepFreeze<ArtisticProfile>({
   id: 'laser-asl-ffe-2026-2027',
-  version: '1',
+  version: '2',
   discipline: 'laser_choreography',
   scoreFormulaId: 'laser_nfj_2n1_n2',
   label: 'Sabre laser chorégraphié ASL-FFE 2026-2027',

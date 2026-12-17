@@ -582,6 +582,27 @@ d('escrime artistique (docs/adr/0088)', () => {
       ).rejects.toMatchObject({ code: 'artistic_timing_unavailable' });
     });
 
+    it('profil classique même avec catégorie : refusé ; un « at » envoyé par le client est ignoré', async () => {
+      const classical = await setup('duel', 'classical-ffe-2024-v4.1');
+      await expect(
+        call('markArtisticTime', {
+          ...classical.base,
+          timekeeperId: 'T1',
+          kind: 'performance_start',
+        })
+      ).rejects.toMatchObject({ code: 'artistic_timing_unavailable' });
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date('2026-12-17T10:00:00Z'));
+      const { base } = await setup('duel');
+      const out = await call('markArtisticTime', {
+        ...base,
+        timekeeperId: 'T1',
+        kind: 'performance_start',
+        at: 5,
+      } as never);
+      expect(out.at).toBe(Date.parse('2026-12-17T10:00:00Z'));
+    });
+
     it('relevés divergents conservés côte à côte, jamais écrasés', async () => {
       vi.useFakeTimers();
       vi.setSystemTime(new Date('2026-12-17T10:00:00Z'));
