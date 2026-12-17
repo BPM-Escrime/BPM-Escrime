@@ -4,6 +4,7 @@
  * Licensed under GPL-3.0
  */
 import { addBodyZones, emptyBodyZoneCounts } from '../domain/club/bodyZones';
+import { addCards, emptyCardCounts } from '../domain/club/boutCards';
 import type {
   ClubBout,
   ClubHeadToHead,
@@ -95,7 +96,12 @@ export function computeMemberStats(memberId: string, bouts: readonly ClubBout[])
     corpsReceived: emptyBodyZoneCounts(),
     salves: 0,
     salveBouts: 0,
+    cards: emptyCardCounts(),
+    cardBouts: 0,
+    avgDurationSeconds: 0,
+    durationBouts: 0,
   };
+  let totalDuration = 0;
   const sessions = new Set<string>();
   for (const b of bouts) {
     if (!finished(b)) continue;
@@ -114,6 +120,16 @@ export function computeMemberStats(memberId: string, bouts: readonly ClubBout[])
       s.salves += salves;
       s.salveBouts++;
     }
+    // Cartons (docs/adr/0094) : combats où la tablette les a relevés
+    const cards = isA ? b.cardsA : b.cardsB;
+    if (cards !== undefined) {
+      addCards(s.cards, cards);
+      s.cardBouts++;
+    }
+    if (b.duration !== undefined && b.duration > 0) {
+      totalDuration += b.duration;
+      s.durationBouts = (s.durationBouts ?? 0) + 1;
+    }
     if (b.winnerId === memberId) s.victories++;
     else if (b.winnerId) s.defeats++;
     else s.draws++;
@@ -122,6 +138,7 @@ export function computeMemberStats(memberId: string, bouts: readonly ClubBout[])
   s.indice = s.touchesScored - s.touchesReceived;
   s.winRate = s.bouts ? s.victories / s.bouts : 0;
   s.sessions = sessions.size;
+  s.avgDurationSeconds = s.durationBouts ? Math.round(totalDuration / s.durationBouts) : 0;
   return s;
 }
 

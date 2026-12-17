@@ -46,6 +46,9 @@ export function onClubRemoteFinish(db: DatabaseManager, record: TrainingFinishRe
       : {}),
     // Salves de la tablette (docs/adr/0056) : Sabre Laser, seulement si comptées
     ...((isLaser && finishedSalves(record.salvesA, record.salvesB)) || {}),
+    // Cartons de la tablette (docs/adr/0094), toute arme : liste vide = aucun carton donné
+    cardsA: record.cards?.cardsA ?? [],
+    cardsB: record.cards?.cardsB ?? [],
   });
 }
 

@@ -55,8 +55,18 @@
 
   window.initRemoteI18n = async function () {
     try {
-      const resp = await fetch('/api/config');
-      const cfg = await resp.json();
+      // ?lang= prioritaire ; /api/config absent du port d'affichage HTTP (ADR-0065) : 404 toléré
+      const wanted = new URLSearchParams((window.location && window.location.search) || '').get(
+        'lang'
+      );
+      let cfg = {};
+      try {
+        const resp = await fetch('/api/config');
+        if (resp.ok) cfg = await resp.json();
+      } catch (e) {
+        /* config indisponible : langue par défaut ou ?lang= */
+      }
+      if (wanted && TRANSLATIONS[wanted]) cfg.lang = wanted;
       const lang = cfg.lang || 'fr';
       _t = TRANSLATIONS[lang] || FR;
       _remoteWeapon = cfg.weapon || null;

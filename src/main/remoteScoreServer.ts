@@ -30,6 +30,7 @@ import {
   Fencer,
 } from '../shared/types';
 import { DatabaseManager } from '../database';
+import type { TrainingMatchRecord } from '../shared/types/training';
 import {
   PASSWORD_MIN_LENGTH,
   isLoginPath,
@@ -94,7 +95,7 @@ import {
   type ApiRouteContext,
   API_ROUTE_CONTEXT_KEYS,
 } from './remote/routes/apiRoutes';
-import { readRemoteSharedFiles } from './remote/i18nBundle';
+import { readRemoteSharedFiles, remoteFileType } from './remote/i18nBundle';
 
 export { PASSWORD_MIN_LENGTH };
 import {
@@ -312,19 +313,13 @@ export class RemoteScoreServer {
   public trainingTheme: string = 'dark'; // Thème des écrans d'entraînement, lu par le lobby (#1500)
   /** Arbitre virtuel du mode démo (null hors démo) */
   private demoPlayer: DemoPlayer | null = null;
-  private trainingHistory: Array<{
-    id: string;
-    arenaId: string;
-    arenaNumber: number;
-    weapon: string;
-    scoreA: number;
-    scoreB: number;
-    durationSec: number;
-    finishedAt: string;
-    touches?: ArenaTouchLists; // zones A/B/C (ADR-0031), zones du corps (ADR-0055)
-    salvesA?: number; // salves comptées par la tablette (Sabre Laser, entraînement et Mode Club)
-    salvesB?: number;
-  }> = [];
+  // Historique d'entraînement : zones A/B/C (ADR-0031), du corps (ADR-0055), cartons (ADR-0094)
+  private trainingHistory: Array<
+    TrainingMatchRecord & {
+      touches?: ArenaTouchLists;
+      cards?: { cardsA: string[]; cardsB: string[] };
+    }
+  > = [];
   private trainingCustomRules: {
     matchDurationSeconds: number;
     allowedZones: string[];
@@ -590,12 +585,8 @@ export class RemoteScoreServer {
       this.pages.set(name, buildPage(html, this.assets));
     }
     if (this.remoteBasePath) {
-      const types: Record<string, string> = {
-        '.js': 'text/javascript; charset=utf-8',
-        '.css': 'text/css; charset=utf-8',
-      };
       for (const [file, body] of readRemoteSharedFiles(this.remoteBasePath)) {
-        this.staticFiles.set('/' + file, storeBody(body, types[path.extname(file)], 'no-cache'));
+        this.staticFiles.set('/' + file, storeBody(body, remoteFileType(file), 'no-cache'));
       }
     }
   }

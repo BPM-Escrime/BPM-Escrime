@@ -48,6 +48,7 @@ export function usePoolViewActions(ctx: Ctx) {
     t,
     openScoreModal,
     setCellScoreBuffer,
+    setBufferedWinCells,
     onScoreUpdate,
     setInlineEditCell,
     setInlineSingleScore,
@@ -109,6 +110,7 @@ export function usePoolViewActions(ctx: Ctx) {
       recordedMirror: getRecordedCellScore(matchIndex, inverted, true), // #1046
       winnerCells: tieWinnerCellsRef.current,
     });
+    setBufferedWinCells(new Set(tieWinnerCellsRef.current));
     if (r.action === 'skip') openNextCell(key, new Set(), cellScoreBuffer, backward);
     else if (r.action === 'error') {
       showToast(t(r.msgKey, { max: r.max ?? 0 }), 'error');

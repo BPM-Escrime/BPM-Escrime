@@ -991,6 +991,15 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
   const finished = bouts.filter(b => b.status === 'finished').reverse();
   const strips = Array.from({ length: current.stripCount }, (_, i) => i + 1);
 
+  /** Annule un combat terminé : il quitte les résultats et toutes les statistiques */
+  const cancelFinished = async (b: ClubBout) => {
+    const ok = await confirm({
+      message: t('clubSession.cancel_bout_confirm'),
+      confirmLabel: t('clubSession.cancel_bout'),
+    });
+    if (ok) await run(() => api.cancelBout(b.id));
+  };
+
   const closeSession = async () => {
     const ok = await confirm({
       message: t('clubSession.close_confirm', { count: live.length }),
@@ -1276,6 +1285,9 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
                 <th scope="col">{t('clubSession.col_strip')}</th>
                 <th scope="col">{t('clubSession.col_bout')}</th>
                 <th scope="col">{t('clubSession.col_score')}</th>
+                <th scope="col">
+                  <span className="sr-only">{t('clubSession.cancel_bout')}</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -1293,6 +1305,16 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
                   </td>
                   <td>
                     {b.scoreA} – {b.scoreB}
+                  </td>
+                  <td>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      icon={<Trash2 size={14} aria-hidden="true" />}
+                      aria-label={t('clubSession.cancel_bout')}
+                      title={t('clubSession.cancel_bout')}
+                      onClick={() => void cancelFinished(b)}
+                    />
                   </td>
                 </tr>
               ))}

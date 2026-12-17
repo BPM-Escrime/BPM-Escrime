@@ -29,8 +29,9 @@ function loadI18n(lang: string) {
   const win: Record<string, unknown> = {};
   const sandbox = {
     window: win,
+    URLSearchParams,
     document: { querySelectorAll: () => [], documentElement: {} },
-    fetch: async () => ({ json: async () => ({ lang }) }),
+    fetch: async () => ({ ok: true, json: async () => ({ lang }) }),
   };
   vm.runInNewContext(buildRemoteI18nSource(path.join(ROOT, 'src/remote'))!, sandbox);
   return win as {

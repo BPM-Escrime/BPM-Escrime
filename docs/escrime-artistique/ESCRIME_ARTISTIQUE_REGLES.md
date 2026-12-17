@@ -40,3 +40,20 @@ Aucune variante `2×N1+N2` en classique.
 - Note absente (`null`) ≠ zéro : bulletin incomplet, pas de note finale.
 - Les signalements (cartons) ne modifient aucune note ; seules les décisions validées s'appliquent.
 - Aucun arrondi intermédiaire.
+
+## Cas de référence (EA-01 #2304)
+
+Tests d'acceptation : `src/shared/domain/artistic/referenceCases.test.ts` (événements du journal →
+état → rapport → exports) et `artistic.test.ts` (calcul).
+
+| Cas                                                       | Preuve                                    |
+| --------------------------------------------------------- | ----------------------------------------- |
+| Laser : N1 = 8,0667, N2 = 8, NFJ = 24,1333 (annexe)       | fixture de l'annexe, valeurs fictives     |
+| N2 = moyenne de cinq critères sur 10, jamais la somme 5×2 | même fixture                              |
+| Départage laser : jury, N1, sans pénalité                 | trois cas de bout en bout                 |
+| Classique : deux programmes, aucune formule `2×N1+N2`     | rapport et CSV                            |
+| N3 refusé sur les profils officiels                       | `allowsN3 = false`, configuration refusée |
+
+**Non validé** : ces valeurs sont des tests de calcul, pas des résultats de championnat. Le lien de
+chaque constante à un article, une page et une version du règlement, et la validation d'au moins un
+cas chiffré par départage par un référent identifié, restent à fournir par la fédération.

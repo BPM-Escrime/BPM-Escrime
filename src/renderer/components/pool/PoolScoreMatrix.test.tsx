@@ -103,6 +103,17 @@ describe('PoolScoreMatrix', () => {
     expect(screen.getByText('V4')).toBeInTheDocument();
   });
 
+  it('saisie simplifiée : score en attente tapé « W3 » affiché « V3 », « 2 » affiché « 2 »', () => {
+    renderMatrix(match(MatchStatus.NOT_STARTED), {
+      simplifiedInputMode: true,
+      maxScore: 5,
+      cellScoreBuffer: { '1-2': 3, '2-1': 2 },
+      bufferedWinCells: new Set(['1-2']),
+    });
+    const pending = Array.from(document.querySelectorAll('.is-9cc4cd')).map(e => e.textContent);
+    expect(pending.sort()).toEqual(['2', 'V3']);
+  });
+
   describe('abandon signalé par l appareil de piste (#2000)', () => {
     const abandonMatch = (loser: Fencer): Match => ({
       ...match(MatchStatus.FINISHED, 5, 2),

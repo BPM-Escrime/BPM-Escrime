@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 102 | 1076 |
+| `src/shared/utils/` | 103 | 1082 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 22 |
@@ -120,10 +120,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 37 | 351 |
-| `src/main/` | 251 | 2478 |
+| `src/main/` | 251 | 2480 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 69 | 372 |
-| `src/renderer/components/` | 223 | 1490 |
+| `src/renderer/components/` | 223 | 1491 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
 | `src/remote/` | 73 | 558 |
 | `src/renderer/api/` | 10 | 47 |
@@ -137,13 +137,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 155 | 2112 |
+| `src/shared/domain/` | 156 | 2122 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1018** | **8938** |
+| **Total** | **1020** | **8957** |
 
-Unitaires : 989 fichiers, 8868 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 991 fichiers, 8887 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -398,7 +398,7 @@ Unitaires : 989 fichiers, 8868 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/clubStats.test.ts</code> — 17 tests</summary>
+<summary><code>src/shared/utils/clubStats.test.ts</code> — 18 tests</summary>
 
 - **Mode Club : périodes (#1872)**
   - valide les dates ISO
@@ -407,6 +407,7 @@ Unitaires : 989 fichiers, 8868 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - rejette une date invalide
 - **Mode Club : statistiques (#1872)**
   - V/D/nul, touches, indice, séances
+  - durée moyenne : combats terminés chronométrés seulement
   - membre sans combat : zéros
   - vainqueur explicite prime sur le score
   - classement : % victoires puis indice
@@ -1240,7 +1241,7 @@ Unitaires : 989 fichiers, 8868 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/bracketTreeFull.test.ts</code> — 6 tests</summary>
+<summary><code>src/shared/utils/pdfExport/bracketTreeFull.test.ts</code> — 8 tests</summary>
 
 - **arbre entier (#2602)**
   - tableau principal puis tableaux de classement, une page chacun
@@ -1250,6 +1251,9 @@ Unitaires : 989 fichiers, 8868 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - nom du tour suivi de HH:MM locale, à la minute, sans « ≈ »
   - sans version publiée : en-têtes sans heure, comme avant
   - grand tableau découpé en tuiles : même en-tête
+- **arbre : rang d’entrée et club**
+  - %s, tableau de %i : rang devant le nom, club imprimé et échappé _(each)_
+  - tours suivants : pas de rang
 
 </details>
 
@@ -1276,6 +1280,16 @@ Unitaires : 989 fichiers, 8868 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - textes échappés, logo non data:image refusé, plan vide
   - sans intitulé : titre « Plan de cours »
   - images des exercices sous les consignes
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/pdfExport/clubStatsPdf.test.ts</code> — 3 tests</summary>
+
+- **stats du club en PDF (#1872)**
+  - classement : rang, nom, indice signé, textes échappés
+  - classement vide : message, pas de tableau
+  - fiche membre : bilan, progression, face-à-face, remarques
 
 </details>
 
@@ -6261,7 +6275,7 @@ Unitaires : 989 fichiers, 8868 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/clubArena.test.ts</code> — 11 tests</summary>
+<summary><code>src/main/remote/clubArena.test.ts</code> — 13 tests</summary>
 
 - **saisie distante Mode Club (#1872)**
   - identifiant de match club
@@ -6270,6 +6284,8 @@ Unitaires : 989 fichiers, 8868 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - libération : match d’entraînement libre remis si pas en cours
 - **cartes scannées sur la tablette arbitre (#1872)**
   - sans séance reliée : refusé
+  - annulation avant départ : combat annulé, piste libre ; refusée si commencé
+  - historique : combats terminés listés, annulation limitée à la séance
   - deux cartes : présents pointés, combat enregistré et placé sur la piste
   - une carte passée : combat libre non enregistré, nom connu affiché
   - erreurs : carte inconnue, même tireur, piste occupée ou absente
@@ -11028,13 +11044,14 @@ Unitaires : 989 fichiers, 8868 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/pool/PoolScoreMatrix.test.tsx</code> — 12 tests</summary>
+<summary><code>src/renderer/components/pool/PoolScoreMatrix.test.tsx</code> — 13 tests</summary>
 
 - **PoolScoreMatrix**
   - affiche les noms des tireurs en en-tête de ligne
   - affiche la colonne Victoires quand isVisible le permet
   - affiche V seul pour une victoire au score max (#1990)
   - affiche V + score pour une victoire sous le score max
+  - saisie simplifiée : score en attente tapé « W3 » affiché « V3 », « 2 » affiché « 2 »
   - clic sur une cellule éditable déclenche onCellClick
   - ne déclenche pas onCellClick si verrouillé
   - rapières : cases de la vague en cours surlignées en violet (#1118)
@@ -13983,6 +14000,25 @@ Unitaires : 989 fichiers, 8868 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - résultat définitif publié : rang et note
   - résultat provisoire (règle non confirmée) : ni rang ni note
   - épreuve sans prestation : vue vide
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/artistic/referenceCases.test.ts</code> — 10 tests</summary>
+
+- **EA-01 : laser, fixture chiffrée de l’annexe**
+  - N1 = 8,0667 ; N2 = moyenne de cinq critères sur 10 = 8 ; NFJ = 2×N1 + N2 = 24,1333
+  - N2 est une moyenne, jamais l’ancienne somme 5×2 du classeur
+  - les exports portent la valeur du calcul, sans arrondi intermédiaire
+  - N3 refusé : aucun profil officiel ne l’autorise
+- **EA-01 : départages de bout en bout (laser)**
+  - égalité parfaite : même rang, jury requis
+  - NFJ égal : le N1 le plus haut passe devant (motif n1)
+  - NFJ égal, une seule a une pénalité : sans pénalité devant (motif no\_penalty)
+- **EA-01 : classique FFE v4.1, deux programmes seulement**
+  - le rapport présente Technique et Libre, jamais un programme unique ni NFJ
+  - les exports CSV ne proposent aucune formule 2×N1+N2
+  - aucun profil classique n’utilise la formule laser
 
 </details>
 

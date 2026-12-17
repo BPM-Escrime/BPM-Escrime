@@ -362,7 +362,7 @@ const ClubSpace: React.FC<{
             onActiveChange={setActiveSessionId}
           />
         )}
-        {tab === 'stats' && <ClubStatsPanel clubId={clubId} />}
+        {tab === 'stats' && <ClubStatsPanel clubId={clubId} settings={settings} />}
         {tab === 'exercises' && <ClubExercisesPanel clubId={clubId} />}
         {tab === 'inventory' && <ClubInventoryPanel clubId={clubId} />}
       </section>

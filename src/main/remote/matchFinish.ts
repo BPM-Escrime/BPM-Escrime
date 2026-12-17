@@ -80,6 +80,13 @@ export function trainingZones(touches: ArenaTouchLists | undefined): { touches?:
   }
   return { touches: out };
 }
+/** Cartons de l'arène pour l'historique d'entraînement (docs/adr/0094) : absents s'il n'y en a pas */
+export function trainingCards(held: { cardsA: string[]; cardsB: string[] } | undefined): {
+  cards?: { cardsA: string[]; cardsB: string[] };
+} {
+  if (!held || held.cardsA.length + held.cardsB.length === 0) return {};
+  return { cards: { cardsA: [...held.cardsA], cardsB: [...held.cardsB] } };
+}
 export const trainingFinishListeners = new Set<(record: TrainingFinishRecord) => void>();
 
 /**
@@ -410,6 +417,8 @@ export function finishArenaMatch(ctx: MatchFinishContext, arenaId: string): Fini
       durationSec: finishedMatch.duration ?? 0,
       finishedAt: new Date().toISOString(),
       ...trainingZones(ctx.arenaTouches.get(arenaId)),
+      // Cartons du combat (docs/adr/0094) : seulement s'il y en a ; le Mode Club les lit
+      ...trainingCards(ctx.arenaCards.get(arenaId)),
       // Salves du combat (compteur de la tablette, Sabre Laser, docs/adr/0056) : seulement si comptées
       ...(finishedSalves(finishedMatch.salvesA, finishedMatch.salvesB) ?? {}),
     });

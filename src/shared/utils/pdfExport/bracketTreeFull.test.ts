@@ -88,3 +88,48 @@ describe('arbre : heure annoncée de chaque tour en en-tête', () => {
     expect(html).toContain('Tableau de 32 · 09:00');
   });
 });
+
+// Rang d'entrée dans le tableau et club, comme l'arbre de BellePoule
+describe('arbre : rang d’entrée et club', () => {
+  const seeded = (size: number) =>
+    bracket(size, 'm').map(m =>
+      m.round === size
+        ? {
+            ...m,
+            seedA: m.position + 1,
+            seedB: size - m.position,
+            fencerA: { ...m.fencerA!, club: 'NANTES NEC' },
+            fencerB: { ...m.fencerB!, club: 'R&D <Club>' },
+          }
+        : m
+    );
+  const seedSpan = (n: number) => `<tspan font-weight="700" fill="#64748b">${n}</tspan> `;
+
+  it.each([
+    ['a4', 16],
+    ['a3', 32],
+    ['a4', 32],
+    ['a4', 64],
+  ] as const)('%s, tableau de %i : rang devant le nom, club imprimé et échappé', (paper, size) => {
+    const html = generateFullBracketTreeHTML(
+      [{ title: `Tableau de ${size}`, matches: seeded(size) }],
+      'Arbre',
+      undefined,
+      undefined,
+      paper
+    );
+    expect(html).toContain(seedSpan(1));
+    expect(html).toContain(seedSpan(size));
+    expect(html).toContain('NANTES NEC');
+    expect(html).toContain('R&amp;D &lt;Club&gt;');
+    expect(html).not.toContain('<Club>');
+  });
+
+  it('tours suivants : pas de rang', () => {
+    const html = generateFullBracketTreeHTML(
+      [{ title: 'Tableau de 8', matches: bracket(8, 'm') }],
+      'Arbre'
+    );
+    expect(html).not.toContain('fill="#64748b">1</tspan>');
+  });
+});

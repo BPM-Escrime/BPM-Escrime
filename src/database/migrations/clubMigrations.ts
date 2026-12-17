@@ -67,4 +67,19 @@ export const CLUB_MIGRATIONS: Migration[] = [
       );
     },
   },
+  {
+    version: 64,
+    description:
+      'Mode Club : cartons reçus par combat, club_bouts.cards_a et cards_b (docs/adr/0094)',
+    up(db) {
+      // Lettres des cartons (B J R N P) reçus par chaque membre, une par carton ; NULL = inconnus
+      for (const col of ['cards_a', 'cards_b']) {
+        try {
+          db.run(`ALTER TABLE club_bouts ADD COLUMN ${col} TEXT`);
+        } catch {
+          /* colonne déjà présente */
+        }
+      }
+    },
+  },
 ];

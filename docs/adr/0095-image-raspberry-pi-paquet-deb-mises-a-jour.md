@@ -1,4 +1,4 @@
-# ADR-0094 — Image Raspberry Pi : le paquet `.deb` est la source, l'image l'enveloppe ; mises à jour avec retour arrière
+# ADR-0095 — Image Raspberry Pi : le paquet `.deb` est la source, l'image l'enveloppe ; mises à jour avec retour arrière
 
 - **Statut** : Proposée ; décidée le 2026-12-17 par Claude sur délégation du mainteneur (« Rédige et décide pour moi », #2776). Acceptée au merge de sa PR (revue du mainteneur, sans auto-merge).
 - **Date** : 2026-12-17

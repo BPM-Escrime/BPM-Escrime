@@ -104,6 +104,27 @@ describe('Mode Club : statistiques (#1872)', () => {
       corpsReceived: { B: 0, A: 0, M: 0, J: 0, C: 0, P: 0, T: 0, R: 0, H: 0 },
       salves: 0,
       salveBouts: 0,
+      cards: { B: 0, J: 0, R: 0, N: 0, P: 0 },
+      cardBouts: 0,
+      avgDurationSeconds: 0,
+      durationBouts: 0,
+    });
+  });
+
+  it('durée moyenne : combats terminés chronométrés seulement', () => {
+    const timed = [
+      bout('alice', 'bob', 5, 3, '2026-11-16', { duration: 90 }),
+      bout('bob', 'alice', 5, 2, '2026-11-16', { duration: 151 }),
+      bout('alice', 'carl', 5, 1, '2026-11-16'),
+      bout('alice', 'bob', 5, 0, '2026-11-16', { status: 'cancelled', duration: 999 }),
+    ];
+    expect(computeMemberStats('alice', timed)).toMatchObject({
+      avgDurationSeconds: 121,
+      durationBouts: 2,
+    });
+    expect(computeMemberStats('carl', timed)).toMatchObject({
+      avgDurationSeconds: 0,
+      durationBouts: 0,
     });
   });
 
@@ -227,5 +248,23 @@ describe('localIsoDate (docs/adr/0057)', () => {
     expect(localIsoDate(new Date(2026, 11, 2, 0, 30))).toBe('2026-12-02');
     expect(localIsoDate(new Date(2026, 11, 2, 23, 59))).toBe('2026-12-02');
     expect(localIsoDate(new Date(2026, 0, 5, 12))).toBe('2026-01-05');
+  });
+});
+
+describe('Mode Club : cartons (docs/adr/0094)', () => {
+  it('cartons du membre côté A ou B, combats relevés seulement, score inchangé', () => {
+    const bouts = [
+      bout('alice', 'bob', 9, 6, '2026-11-16', { cardsA: 'JJ', cardsB: 'R' }),
+      bout('bob', 'alice', 5, 2, '2026-11-17', { cardsA: '', cardsB: 'BP' }),
+      bout('alice', 'carl', 5, 1),
+      bout('alice', 'bob', 0, 0, '2026-11-16', { status: 'cancelled', cardsA: 'NNN' }),
+    ];
+    const s = computeMemberStats('alice', bouts);
+    expect(s).toMatchObject({ cardBouts: 2, bouts: 3, touchesScored: 16 });
+    expect(s.cards).toEqual({ B: 1, J: 2, R: 0, N: 0, P: 1 });
+    const bob = computeMemberStats('bob', bouts);
+    expect(bob.cardBouts).toBe(2);
+    expect(bob.cards).toEqual({ B: 0, J: 0, R: 1, N: 0, P: 0 });
+    expect(computeMemberStats('carl', bouts).cardBouts).toBe(0);
   });
 });

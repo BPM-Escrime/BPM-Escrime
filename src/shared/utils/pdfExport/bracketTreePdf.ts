@@ -11,6 +11,33 @@ import { getActiveLocale } from '../localeFormat';
 import { extractBodyContent, extractStyleContent } from './bookAssembly';
 import { pdfFileName } from './fileNames';
 import { announcedTimeLabel } from './announcedTime';
+import { escapeHtml } from '../escapeHtml';
+
+const truncateText = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
+
+/**
+ * Contenu du texte d'une ligne de l'arbre, échappé : rang d'entrée dans le tableau (premier tour,
+ * comme BellePoule), nom, puis le club sur la même ligne quand la case n'a pas la hauteur de
+ * deux lignes.
+ */
+function fencerLine(
+  fencer: NonNullable<TableauMatchForPDF['fencerA']>,
+  seed: number | null | undefined,
+  opts: { nameMax: number; inlineClub: boolean; clubMax: number; clubFs: number }
+): string {
+  const name = escapeHtml(
+    truncateText(
+      `${fencer.lastName.toUpperCase()} ${fencer.firstName?.charAt(0) ?? ''}.`,
+      opts.nameMax
+    )
+  );
+  const seedPart = seed ? `<tspan font-weight="700" fill="#64748b">${seed}</tspan> ` : '';
+  const clubPart =
+    opts.inlineClub && fencer.club
+      ? ` <tspan font-size="${opts.clubFs}" font-weight="400" font-style="italic" fill="#94a3b8">${escapeHtml(truncateText(fencer.club, opts.clubMax))}</tspan>`
+      : '';
+  return `${seedPart}${name}${clubPart}`;
+}
 
 // ─── Export Arbre (Bracket Tree) ─────────────────────────────────────────────
 
@@ -187,12 +214,13 @@ export function generateBracketTreeHTML(
       fencer: TableauMatchForPDF['fencerA'],
       score: number | null,
       isWinner: boolean,
-      rowY: number
+      rowY: number,
+      seed?: number | null
     ): string => {
       const name = fencer
-        ? truncate(`${fencer.lastName.toUpperCase()} ${fencer.firstName?.charAt(0) ?? ''}.`, 22)
+        ? fencerLine(fencer, seed, { nameMax: 22, inlineClub: !showClub, clubMax: 14, clubFs })
         : '';
-      const club = showClub && fencer?.club ? truncate(fencer.club, 20) : '';
+      const club = showClub && fencer?.club ? escapeHtml(truncate(fencer.club, 20)) : '';
       const bg = isWinner
         ? '#dcfce7'
         : fencer
@@ -230,10 +258,10 @@ export function generateBracketTreeHTML(
     return `<g>
       ${codeLabel}
       <rect x="${x}" y="${yTop}" width="${MATCH_W}" height="${MATCH_H}" fill="white" stroke="#e2e8f0" stroke-width="0.75" rx="2"/>
-      ${mkRow(fencerA, scoreA, winA, yTop)}
+      ${mkRow(fencerA, scoreA, winA, yTop, match.seedA)}
       <line x1="${x}" y1="${yTop + ROW_H}" x2="${x + MATCH_W}" y2="${yTop + ROW_H}" stroke="#e2e8f0" stroke-width="0.75"/>
       <line x1="${x + nameW}" y1="${yTop}" x2="${x + nameW}" y2="${yTop + MATCH_H}" stroke="#e2e8f0" stroke-width="0.75"/>
-      ${mkRow(fencerB, scoreB, winB, yTop + ROW_H)}
+      ${mkRow(fencerB, scoreB, winB, yTop + ROW_H, match.seedB)}
       <rect x="${x}" y="${yTop}" width="${MATCH_W}" height="${MATCH_H}" fill="none" stroke="#94a3b8" stroke-width="1" rx="2"/>
     </g>`;
   };
@@ -432,6 +460,8 @@ export function generateBracketTreeMultiPageHTML(
     const fs = Math.max(9, Math.min(13, Math.floor(ROW_H * 0.42)));
     const clubFs = Math.max(8, fs - 2);
     const scoreFs = Math.max(10, Math.min(15, Math.floor(ROW_H * 0.5)));
+    // Club sous le nom si la case a la hauteur de deux lignes, sinon sur la même ligne
+    const showClub = ROW_H >= 24;
 
     if (isBye) {
       const byeName = fencerA
@@ -458,12 +488,13 @@ export function generateBracketTreeMultiPageHTML(
       fencer: TableauMatchForPDF['fencerA'],
       score: number | null,
       isWinner: boolean,
-      rowY: number
+      rowY: number,
+      seed?: number | null
     ): string => {
       const name = fencer
-        ? truncate(`${fencer.lastName.toUpperCase()} ${fencer.firstName?.charAt(0) ?? ''}.`, 24)
+        ? fencerLine(fencer, seed, { nameMax: 24, inlineClub: !showClub, clubMax: 18, clubFs })
         : '';
-      const club = fencer?.club ? truncate(fencer.club, 22) : '';
+      const club = showClub && fencer?.club ? escapeHtml(truncate(fencer.club, 22)) : '';
       const bg = isWinner
         ? '#dcfce7'
         : fencer
@@ -500,10 +531,10 @@ export function generateBracketTreeMultiPageHTML(
     return `<g>
       ${codeLabel}
       <rect x="${x}" y="${yTop}" width="${MATCH_W}" height="${MATCH_H}" fill="white" stroke="#e2e8f0" stroke-width="1" rx="3"/>
-      ${mkRow(fencerA, scoreA, winA, yTop)}
+      ${mkRow(fencerA, scoreA, winA, yTop, match.seedA)}
       <line x1="${x}" y1="${yTop + ROW_H}" x2="${x + MATCH_W}" y2="${yTop + ROW_H}" stroke="#e2e8f0" stroke-width="1"/>
       <line x1="${x + nameW}" y1="${yTop}" x2="${x + nameW}" y2="${yTop + MATCH_H}" stroke="#e2e8f0" stroke-width="1"/>
-      ${mkRow(fencerB, scoreB, winB, yTop + ROW_H)}
+      ${mkRow(fencerB, scoreB, winB, yTop + ROW_H, match.seedB)}
       <rect x="${x}" y="${yTop}" width="${MATCH_W}" height="${MATCH_H}" fill="none" stroke="#94a3b8" stroke-width="1.5" rx="3"/>
     </g>`;
   };

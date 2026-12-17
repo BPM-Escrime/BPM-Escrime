@@ -668,6 +668,24 @@ describe.skipIf(!DatabaseSync)('ClubRepo (#1872)', () => {
       ).toMatchObject({ winnerId: a, salvesB: 12 });
     });
 
+    it('cartons (docs/adr/0094) : lettres gardées, vide = aucun, saisie sans cartons conservée', () => {
+      const bt = repo.createBout({ sessionId: sid, memberAId: a, memberBId: b });
+      expect(repo.finishBout(bt.id, { scoreA: 2, scoreB: 1 })!.cardsA).toBeUndefined();
+      expect(
+        repo.finishBout(bt.id, {
+          scoreA: 2,
+          scoreB: 1,
+          cardsA: ['yellow', 'p-red', 'inconnu'],
+          cardsB: [],
+        })
+      ).toMatchObject({ cardsA: 'JP', cardsB: '', scoreA: 2, scoreB: 1 });
+      // Saisie sans cartons : ceux déjà enregistrés
+      expect(repo.finishBout(bt.id, { scoreA: 3, scoreB: 1 })).toMatchObject({
+        cardsA: 'JP',
+        cardsB: '',
+      });
+    });
+
     it('correction après coup + vainqueur explicite', () => {
       const bt = repo.createBout({ sessionId: sid, memberAId: a, memberBId: b });
       repo.finishBout(bt.id, { scoreA: 5, scoreB: 2 });
