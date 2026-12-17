@@ -10,3 +10,4 @@ export * from './performanceScore';
 export * from './ranking';
 export { mean, extremeIndexes, sumPenalties } from './scoreMath';
 export * from './artisticState';
+export * from './judgeSheet';

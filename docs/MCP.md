@@ -244,11 +244,11 @@ compris) reste à faire, de même que le calcul du tableau déplacé de `src/ren
 
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-## Référence des outils (133)
+## Référence des outils (134)
 
 Générée depuis les schémas des outils (`src/main/mcp/*Tools.ts`).
 
-### En lecture (49)
+### En lecture (50)
 
 ### `list_competitions` — Lister les épreuves
 
@@ -640,6 +640,17 @@ Aucun argument.
 | Argument | Type | Requis | Description |
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+
+### `get_artistic_ballot` — Bulletin d’un juge artistique
+
+*lecture.* Bulletin courant d’un juge pour une prestation et un programme : phrases (difficulté, note, annotation « manquante ») et critères artistiques, avec sa version. Vide (version 0) tant que rien n’est envoyé. Une note à null n’est pas encore saisie.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `performanceId` | string | oui |  |
+| `program` | `single`, `technique`, `free` | oui |  |
+| `judgeId` | string | oui |  |
 
 ### En écriture, sur autorisation (84)
 

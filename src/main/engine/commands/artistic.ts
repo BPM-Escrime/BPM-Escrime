@@ -77,6 +77,9 @@ export function listArtisticProfiles(): Out<'listArtisticProfiles'> {
     allowsN3: p.allowsN3,
     programs: programsOf(p.scoreFormulaId),
     artisticCriteria: [...p.artisticCriteria],
+    difficultyCoefficients: { ...p.difficultyCoefficients },
+    phraseMax: p.phraseMax,
+    artisticCriterionMax: p.artisticCriterionMax,
     unconfirmed: [...p.unconfirmed],
   }));
 }
@@ -133,6 +136,20 @@ export function getArtisticState(
       };
     }),
     ranking: standings.ranking.map(r => ({ ...r })),
+  };
+}
+
+export function getArtisticBallot(
+  ctx: CommandContext,
+  input: In<'getArtisticBallot'>
+): Out<'getArtisticBallot'> {
+  const id = getCompetitionOrThrow(ctx, input.competitionId).id;
+  const perf = requirePerformance(stateOf(ctx, id), input.performanceId);
+  const b = perf.ballots.find(x => x.program === input.program && x.judgeId === input.judgeId);
+  return {
+    ballotVersion: b?.ballotVersion ?? 0,
+    phrases: (b?.phrases ?? []).map(p => ({ ...p })),
+    criteria: { ...(b?.criteria ?? {}) },
   };
 }
 
@@ -305,6 +322,7 @@ const strip =
 export const artisticHandlers = {
   listArtisticProfiles: () => listArtisticProfiles(),
   getArtisticState,
+  getArtisticBallot,
   setArtisticProfile: strip<In<'setArtisticProfile'>, Out<'setArtisticProfile'>>(
     setArtisticProfile
   ),

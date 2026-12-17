@@ -266,4 +266,16 @@ describe('classement et départage', () => {
     expect(r.map(x => x.id)).toEqual(['b', 'a']);
     expect(r[1].tieReason).toBe('technical');
   });
+
+  it('phrase « manquante » : annotation ignorée du calcul, zéro compté au dénominateur', () => {
+    const base = [
+      { phraseId: 'p1', difficulty: 'simple' as const, mark: 8 },
+      { phraseId: 'p2', difficulty: 'complex' as const, mark: 0 },
+    ];
+    const annotated = base.map((p, i) => (i === 1 ? { ...p, missing: true } : p));
+    const plain = scoreLaserJudge(LA, { judgeId: 'j', phrases: base, criteria: CRIT });
+    const withTag = scoreLaserJudge(LA, { judgeId: 'j', phrases: annotated, criteria: CRIT });
+    expect(withTag).toEqual(plain);
+    expect(withTag.n1).toBeCloseTo((8 * 0.8 + 0) / 2, 9);
+  });
 });

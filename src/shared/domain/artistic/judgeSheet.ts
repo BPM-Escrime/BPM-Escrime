@@ -1,0 +1,83 @@
+/**
+ * BPM - Escrime - Feuille de juge : navigation de la saisie phrase par phrase (docs/adr/0088, #2312).
+ * Fonctions pures : aucune note n'est calculée ici (le moteur rend N1, N2 et le total).
+ * Une phrase non notée (`mark: null`) n'est jamais un zéro ; « manquante » = zéro décidé et annoté.
+ * Licensed under GPL-3.0
+ */
+import type { Mark, PhraseDifficulty, PhraseMark } from './artistic.types';
+
+export const phraseIdOf = (index: number): string => `p${index + 1}`;
+
+/** Rang (0, 1…) de la prochaine phrase à noter : la première non notée, sinon une nouvelle. */
+export function nextPhraseToMark(phrases: readonly PhraseMark[]): number {
+  const i = phrases.findIndex(p => p.mark === null);
+  return i === -1 ? phrases.length : i;
+}
+
+export interface PhrasePatch {
+  readonly difficulty?: PhraseDifficulty;
+  readonly mark?: Mark;
+  readonly missing?: boolean;
+}
+
+/**
+ * Pose la note et/ou la difficulté d'une phrase sans toucher aux autres ; `index === length`
+ * ajoute la phrase suivante. Un rang plus loin est refusé (pas de trou dans la feuille).
+ */
+export function patchPhrase(
+  phrases: readonly PhraseMark[],
+  index: number,
+  patch: PhrasePatch,
+  defaultDifficulty: PhraseDifficulty = 'simple'
+): PhraseMark[] {
+  if (!Number.isInteger(index) || index < 0 || index > phrases.length) {
+    throw new RangeError(`Phrase hors feuille : ${index}`);
+  }
+  const base: PhraseMark = phrases[index] ?? {
+    phraseId: phraseIdOf(index),
+    difficulty: defaultDifficulty,
+    mark: null,
+  };
+  const { missing: wasMissing, ...plain } = base;
+  // Une nouvelle note remplace l'annotation « manquante » ; un changement de difficulté la garde.
+  const missing = patch.missing ? true : patch.mark !== undefined ? false : !!wasMissing;
+  const next: PhraseMark = {
+    ...plain,
+    ...(patch.difficulty ? { difficulty: patch.difficulty } : {}),
+    ...(patch.mark !== undefined ? { mark: patch.mark } : {}),
+    ...(missing ? { missing: true } : {}),
+  };
+  const out = [...phrases];
+  out[index] = next;
+  return out;
+}
+
+/** Phrase manquante : zéro explicite annoté `missing`. */
+export const markMissing = (phrases: readonly PhraseMark[], index: number): PhraseMark[] =>
+  patchPhrase(phrases, index, { mark: 0, missing: true });
+
+/** Annulation : la phrase redevient « pas encore notée » (ni zéro, ni manquante). */
+export const clearPhrase = (phrases: readonly PhraseMark[], index: number): PhraseMark[] =>
+  patchPhrase(phrases, index, { mark: null });
+
+/** Mêmes phrases, mêmes notes : renvoyer la feuille serait un doublon. */
+export function sameSheet(
+  a: readonly PhraseMark[],
+  b: readonly PhraseMark[],
+  ca: Readonly<Record<string, Mark>> = {},
+  cb: Readonly<Record<string, Mark>> = {}
+): boolean {
+  if (a.length !== b.length) return false;
+  const same = a.every((p, i) => {
+    const q = b[i];
+    return (
+      p.phraseId === q.phraseId &&
+      p.difficulty === q.difficulty &&
+      p.mark === q.mark &&
+      !!p.missing === !!q.missing
+    );
+  });
+  if (!same) return false;
+  const keys = new Set([...Object.keys(ca), ...Object.keys(cb)]);
+  return [...keys].every(k => (ca[k] ?? null) === (cb[k] ?? null));
+}

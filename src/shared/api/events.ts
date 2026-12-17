@@ -457,6 +457,7 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
           phraseId: Id,
           difficulty: z.enum(['simple', 'complex', 'advanced']),
           mark: z.number().nullable(),
+          missing: z.boolean().optional(),
         })
       ),
       criteria: z.record(z.string(), z.number().nullable()),

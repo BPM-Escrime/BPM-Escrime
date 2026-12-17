@@ -109,3 +109,38 @@ export function useIsArtistic(competitionId: string): boolean | null {
   }, [client, competitionId]);
   return value;
 }
+
+export type ArtisticBallotDTO = Output<'getArtisticBallot'>;
+
+/**
+ * Bulletin courant d'un juge (feuille de saisie, docs/adr/0088) : relu quand la version annoncée
+ * par l'état change. `null` tant que la lecture n'est pas revenue ou sans sélection complète.
+ */
+export function useArtisticBallot(
+  competitionId: string,
+  performanceId: string,
+  program: string,
+  judgeId: string,
+  version: number
+): ArtisticBallotDTO | null {
+  const client = useBpmClient();
+  const [ballot, setBallot] = useState<ArtisticBallotDTO | null>(null);
+  useEffect(() => {
+    let alive = true;
+    setBallot(null);
+    if (!performanceId || !judgeId || !program) return undefined;
+    client
+      .query('getArtisticBallot', {
+        competitionId,
+        performanceId,
+        program: program as 'single' | 'technique' | 'free',
+        judgeId,
+      })
+      .then(b => alive && setBallot(b))
+      .catch(() => alive && setBallot(null));
+    return () => {
+      alive = false;
+    };
+  }, [client, competitionId, performanceId, program, judgeId, version]);
+  return ballot;
+}

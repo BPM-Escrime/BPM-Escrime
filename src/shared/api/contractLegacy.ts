@@ -260,6 +260,7 @@ export const LEGACY_RIGHTS: Readonly<Record<string, LegacyRight>> = {
   // Escrime artistique (docs/adr/0088)
   listArtisticProfiles: 'competition:read',
   getArtisticState: 'competition:read',
+  getArtisticBallot: 'competition:read',
   setArtisticProfile: 'competition:write',
   registerArtisticPerformance: 'competition:write',
   composeArtisticJury: 'competition:write',

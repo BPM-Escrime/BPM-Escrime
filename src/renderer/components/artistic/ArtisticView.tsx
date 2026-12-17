@@ -9,15 +9,10 @@ import type { Competition } from '../../../shared/types';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useArtisticState, type ArtisticStateDTO } from '../../hooks/useArtisticState';
 import { Button } from '../common/Button';
+import JudgeSheet from './JudgeSheet';
 
 type Performance = ArtisticStateDTO['performances'][number];
-type Difficulty = 'simple' | 'complex' | 'advanced';
 type Program = 'single' | 'technique' | 'free';
-
-interface PhraseRow {
-  difficulty: Difficulty;
-  mark: string;
-}
 
 const toMark = (v: string): number | null => (v.trim() === '' ? null : Number(v.replace(',', '.')));
 const fmt = (n: number | null | undefined) => (n == null ? '—' : n.toFixed(2));
@@ -30,8 +25,6 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
   const [perfId, setPerfId] = useState('');
   const [judgeId, setJudgeId] = useState('');
   const [program, setProgram] = useState<Program | ''>('');
-  const [rows, setRows] = useState<PhraseRow[]>([{ difficulty: 'simple', mark: '' }]);
-  const [criteria, setCriteria] = useState<Record<string, string>>({});
   const [penalty, setPenalty] = useState('');
 
   const profile = useMemo(
@@ -46,25 +39,6 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
   const chosenProgram = (program || profile.programs[0]) as Program;
   const rank = new Map(state.ranking.map(r => [r.id, r]));
   const titleOf = (id: string) => perfs.find(p => p.performanceId === id)?.title ?? id;
-
-  const submitBallot = async () => {
-    if (!chosen || !judgeId) return;
-    const out = await run('submitArtisticBallot', {
-      competitionId: competition.id,
-      performanceId: chosen.performanceId,
-      program: chosenProgram,
-      judgeId,
-      phrases: rows.map((r, i) => ({
-        phraseId: `p${i + 1}`,
-        difficulty: r.difficulty,
-        mark: toMark(r.mark),
-      })),
-      criteria: Object.fromEntries(
-        profile.artisticCriteria.map(c => [c, toMark(criteria[c] ?? '')])
-      ),
-    });
-    if (out) setRows([{ difficulty: 'simple', mark: '' }]);
-  };
 
   return (
     <div className="artistic-view">
@@ -209,51 +183,17 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
             ))}
           </select>
         )}
-        {rows.map((r, i) => (
-          <div key={i} className="artistic-phrase">
-            <span>{t('artistic.phrase', { n: i + 1 })}</span>
-            <select
-              aria-label={t('artistic.difficulty')}
-              value={r.difficulty}
-              onChange={e =>
-                setRows(
-                  rows.map((x, j) =>
-                    j === i ? { ...x, difficulty: e.target.value as Difficulty } : x
-                  )
-                )
-              }
-            >
-              <option value="simple">{t('artistic.difficulty_simple')}</option>
-              <option value="complex">{t('artistic.difficulty_complex')}</option>
-              <option value="advanced">{t('artistic.difficulty_advanced')}</option>
-            </select>
-            <input
-              aria-label={t('artistic.mark')}
-              inputMode="decimal"
-              value={r.mark}
-              onChange={e =>
-                setRows(rows.map((x, j) => (j === i ? { ...x, mark: e.target.value } : x)))
-              }
-            />
-          </div>
-        ))}
-        <Button onClick={() => setRows([...rows, { difficulty: 'simple', mark: '' }])}>
-          {t('artistic.add_phrase')}
-        </Button>
-        {chosenProgram !== 'technique' &&
-          profile.artisticCriteria.map(c => (
-            <label key={c}>
-              {t(`artistic.criterion_${c}`)}
-              <input
-                inputMode="decimal"
-                value={criteria[c] ?? ''}
-                onChange={e => setCriteria({ ...criteria, [c]: e.target.value })}
-              />
-            </label>
-          ))}
-        <Button onClick={() => void submitBallot()} disabled={!chosen || !judgeId}>
-          {t('artistic.submit_ballot')}
-        </Button>
+        {chosen && judgeId && (
+          <JudgeSheet
+            key={`${chosen.performanceId}:${judgeId}:${chosenProgram}`}
+            competitionId={competition.id}
+            performance={chosen}
+            judgeId={judgeId}
+            program={chosenProgram}
+            profile={profile}
+            run={run as never}
+          />
+        )}
       </section>
 
       <section aria-labelledby="artistic-penalty">
