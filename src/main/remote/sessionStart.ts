@@ -155,6 +155,11 @@ export async function startSession(
         realMatches.push(m as SessionMatch);
       }
     }
+    // Numéro de poule sur chaque match : l'overlay affiche « Poule N » (#2846)
+    for (const m of realMatches) {
+      const n = m.poolId ? poolNumberMap.get(m.poolId) : undefined;
+      if (n != null && m.poolNumber == null) m.poolNumber = n;
+    }
     // Pré-remplir le cache uniquement si la liste de tireurs est non vide
     for (const [poolId, fencers] of fencerOrderMap) {
       if (fencers && fencers.length > 0) {

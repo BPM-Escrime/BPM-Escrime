@@ -437,7 +437,7 @@
                   data-change="toggleHide"
                   data-args='["phase","$el"]'
                 />
-                <span data-i18n="overlay.el_phase"># Phase</span>
+                <span data-i18n="overlay.el_phase">Phase / Piste</span>
               </label>
               <label class="chip" id="chip-swap">
                 <input type="checkbox" data-change="toggleSwap" data-args='["$el"]' />
@@ -455,21 +455,21 @@
             <div class="chips">
               <label
                 class="chip active"
-                id="chip-scores-inner"
-                data-click="setScorePos"
-                data-args='["inner"]'
-              >
-                <span data-i18n="overlay.score_outer"
-                  >[Nom·Score] | [Score·Nom] — côté extérieur</span
-                >
-              </label>
-              <label
-                class="chip"
                 id="chip-scores-outer"
                 data-click="setScorePos"
                 data-args='["outer"]'
               >
-                <span data-i18n="overlay.score_inner">[Score·Nom] | [Nom·Score] — côté centre</span>
+                <span data-i18n="overlay.score_outer"
+                  >[Score·Nom] | [Nom·Score] — côté extérieur</span
+                >
+              </label>
+              <label
+                class="chip"
+                id="chip-scores-inner"
+                data-click="setScorePos"
+                data-args='["inner"]'
+              >
+                <span data-i18n="overlay.score_inner">[Nom·Score] | [Score·Nom] — côté centre</span>
               </label>
             </div>
           </div>
@@ -492,6 +492,19 @@
                 scène pour plus de contrôle.</span
               >
             </div>
+          </div>
+        </div>
+
+        <!-- Délai d'affichage du résultat -->
+        <div class="section">
+          <div class="section-header" data-i18n="overlay.holdresult">Résultat affiché</div>
+          <div class="section-body">
+            <label>
+              <span class="label-text" data-i18n="overlay.holdresult_label"
+                >Secondes avant le match suivant (0 = aucun délai)</span
+              >
+              <input type="number" id="holdresult" min="0" max="60" value="5" />
+            </label>
           </div>
         </div>
 
@@ -550,7 +563,8 @@
         height: 160,
         hide: new Set(),
         logo: '',
-        scoresOuter: false,
+        scoresInner: false,
+        holdresult: 5,
         swap: false,
       };
 
@@ -610,6 +624,11 @@
         state.height = parseInt(e.target.value) || 160;
         refresh();
       });
+      document.getElementById('holdresult').addEventListener('input', e => {
+        const n = parseInt(e.target.value, 10);
+        state.holdresult = Number.isFinite(n) ? Math.min(60, Math.max(0, n)) : 5;
+        refresh();
+      });
       document.getElementById('logo-url').addEventListener('input', e => {
         state.logo = e.target.value.trim();
         refresh();
@@ -641,9 +660,9 @@
       }
 
       function setScorePos(pos) {
-        state.scoresOuter = pos === 'outer';
-        document.getElementById('chip-scores-inner').classList.toggle('active', !state.scoresOuter);
-        document.getElementById('chip-scores-outer').classList.toggle('active', state.scoresOuter);
+        state.scoresInner = pos === 'inner';
+        document.getElementById('chip-scores-outer').classList.toggle('active', !state.scoresInner);
+        document.getElementById('chip-scores-inner').classList.toggle('active', state.scoresInner);
         refresh();
       }
 
@@ -656,8 +675,9 @@
         params.set('h', state.height);
         if (state.hide.size > 0) params.set('hide', [...state.hide].join(','));
         if (state.logo) params.set('logo', state.logo);
-        if (state.scoresOuter) params.set('scores', 'outer');
+        if (state.scoresInner) params.set('scores', 'inner');
         if (state.swap) params.set('swap', '1');
+        if (state.holdresult !== 5) params.set('holdresult', state.holdresult);
         return `${base}/arene${state.arena}/overlay?${params.toString()}`;
       }
 

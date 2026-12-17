@@ -1,7 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
-import { addNonces, buildPageCsp, generateNonce, sendHtmlPage } from './csp';
+import {
+  addNonces,
+  applyPageCsp,
+  buildPageCsp,
+  generateNonce,
+  overlayLogoOrigin,
+  sendHtmlPage,
+} from './csp';
 
 const remoteDir = join(__dirname, '../../remote');
 const pages = readdirSync(remoteDir).filter(f => f.endsWith('.html'));
@@ -33,6 +40,53 @@ describe('CSP pages distantes (#1149)', () => {
     expect(csp).toContain("object-src 'none'");
     expect(csp).toContain("base-uri 'self'");
     expect(csp).toContain("frame-ancestors 'self'");
+  });
+
+  it('img-src : seul le logo de l’overlay ouvre une origine de plus (#2847)', () => {
+    expect(buildPageCsp('abc')).toContain("img-src 'self' data: blob:;");
+    const csp = buildPageCsp('abc', 'http://192.168.1.20:8080');
+    expect(csp).toContain("img-src 'self' data: blob: http://192.168.1.20:8080;");
+  });
+
+  it('overlayLogoOrigin : origine http(s) seule, le reste est écarté', () => {
+    expect(overlayLogoOrigin('http://192.168.1.20/logo.png')).toBe('http://192.168.1.20');
+    expect(overlayLogoOrigin('https://cdn.exemple.fr:8443/a/b.png?x=1')).toBe(
+      'https://cdn.exemple.fr:8443'
+    );
+    expect(overlayLogoOrigin('http://[::1]:9000/l.png')).toBe('http://[::1]:9000');
+    for (const bad of [
+      undefined,
+      42,
+      ['http://a/l.png'],
+      '',
+      'logo.png',
+      'javascript:alert(1)',
+      'data:image/png;base64,AAAA',
+      'ftp://hote/l.png',
+      "http://hote'; script-src *; x='/l.png",
+      'http://hote;script-src/l.png',
+      'http://' + 'a'.repeat(3000),
+    ]) {
+      expect(overlayLogoOrigin(bad)).toBeUndefined();
+    }
+  });
+
+  it('applyPageCsp : le logo ne vaut que pour la page overlay', () => {
+    const csp = (path: string, logo: string): string => {
+      const headers: Record<string, string> = {};
+      const res = {
+        req: { path, query: { logo } },
+        setHeader: (k: string, v: string) => (headers[k] = v),
+      };
+      applyPageCsp(res as never);
+      return headers['Content-Security-Policy'];
+    };
+    expect(csp('/arene1/overlay', 'http://10.0.0.9/l.png')).toContain(
+      "img-src 'self' data: blob: http://10.0.0.9;"
+    );
+    expect(csp('/arena2/overlay', 'http://10.0.0.9/l.png')).toContain('http://10.0.0.9');
+    expect(csp('/arene1/arbitre', 'http://10.0.0.9/l.png')).not.toContain('10.0.0.9');
+    expect(csp('/kiosk', 'http://10.0.0.9/l.png')).not.toContain('10.0.0.9');
   });
 
   it('sendHtmlPage pose en-tête et nonce cohérents', () => {

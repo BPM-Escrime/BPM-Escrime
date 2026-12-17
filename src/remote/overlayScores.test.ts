@@ -1,0 +1,91 @@
+/**
+ * Overlay OBS : sens des scores et paramètres d'URL (#2847).
+ * Le DOM place le score avant le nom : les règles `row` / `row-reverse` en dépendent.
+ */
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'fs';
+import { join } from 'path';
+
+const overlay = readFileSync(join(__dirname, 'overlay.html'), 'utf8');
+const config = readFileSync(join(__dirname, 'overlay-config.html'), 'utf8');
+
+describe('overlay.html : position des scores', () => {
+  it('chaque panneau place le score avant le nom (hypothèse du CSS)', () => {
+    for (const side of ['a', 'b']) {
+      const block = overlay.slice(overlay.indexOf(`id="panel-${side}"`));
+      expect(block.indexOf('class="score-box"')).toBeGreaterThan(-1);
+      expect(block.indexOf('class="score-box"')).toBeLessThan(block.indexOf('class="fencer-info"'));
+    }
+  });
+
+  it('défaut = extérieur : A en row (score à gauche), B en row-reverse (score à droite)', () => {
+    expect(overlay).toMatch(/\.fencer-panel\.side-a \.fencer-row \{ flex-direction: row; \}/);
+    expect(overlay).toMatch(
+      /\.fencer-panel\.side-b \.fencer-row \{ flex-direction: row-reverse; \}/
+    );
+  });
+
+  it('?scores=inner inverse les deux côtés ; plus de classe scores-outer', () => {
+    expect(overlay).toMatch(
+      /\.scores-inner \.fencer-panel\.side-a \.fencer-row \{ flex-direction: row-reverse; \}/
+    );
+    expect(overlay).toMatch(
+      /\.scores-inner \.fencer-panel\.side-b \.fencer-row\s+\{ flex-direction: row; \}/
+    );
+    expect(overlay).toContain("params.get('scores') === 'inner'");
+    expect(overlay).not.toContain('scores-outer');
+  });
+
+  it('commentaire d’en-tête : tous les paramètres sont documentés', () => {
+    const header = overlay.slice(0, overlay.indexOf('-->'));
+    for (const p of [
+      'scores=outer',
+      'scores=inner',
+      'swap=1',
+      'logo=',
+      'holdresult=',
+      'scale=',
+      'arena=N',
+    ]) {
+      expect(header, p).toContain(p);
+    }
+  });
+});
+
+describe('overlay.html : libellé sous le chrono (#2846)', () => {
+  it('la phase vient du serveur (round, poolNumber), plus de phaseName / poolName', () => {
+    expect(overlay).toContain('m.round > 0');
+    expect(overlay).toContain('m.poolNumber > 0');
+    expect(overlay).not.toMatch(/phaseName|poolName/);
+  });
+
+  it('un match sans phase revient à « Piste N » (pas de libellé résiduel)', () => {
+    expect(overlay).not.toContain('phaseLabel');
+    expect(overlay).toMatch(/if \(!phase\) return stripLabel;/);
+  });
+
+  it('les tours du tableau réutilisent les libellés traduits des résultats', () => {
+    for (const key of ['final', 'third', 'semis', 'quarters', 'n']) {
+      expect(overlay).toContain(`results.round_${key}`);
+    }
+    expect(overlay).toContain('kiosk.pool_n');
+  });
+
+  it('info (phase, strip, both) et label sont lus et documentés', () => {
+    for (const p of ['?info=phase', '?info=strip', '?info=both', '?label=']) {
+      expect(overlay.slice(0, overlay.indexOf('-->'))).toContain(p);
+    }
+    expect(overlay).toContain("params.get('label')");
+  });
+});
+
+describe('overlay-config.html', () => {
+  it('ne produit que scores=inner (l’extérieur est le défaut)', () => {
+    expect(config).toContain("params.set('scores', 'inner')");
+    expect(config).not.toContain("params.set('scores', 'outer')");
+  });
+
+  it('la puce active par défaut est « extérieur »', () => {
+    expect(config).toMatch(/class="chip active"\s+id="chip-scores-outer"/);
+  });
+});

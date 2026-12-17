@@ -12,7 +12,12 @@ import { Icon } from './common/Icon';
 interface OBSOverlayConfigProps {
   serverUrl: string;
   arenaCount: number;
+  /** Origine HTTP du port d'affichage public (ADR-0065), absente s'il est désactivé */
+  publicDisplayUrl?: string | null;
 }
+
+/** Secondes d'affichage du résultat par défaut de l'overlay (`holdresult`) */
+const DEFAULT_HOLD_RESULT = 5;
 
 type OverlayTheme = 'transparent' | 'dark' | 'neon' | 'light';
 
@@ -30,7 +35,11 @@ const HIDE_OPTIONS: { key: string; label: string }[] = [
   { key: 'phase', label: 'obsOverlay.h_phase' },
 ];
 
-export const OBSOverlayConfig: React.FC<OBSOverlayConfigProps> = ({ serverUrl, arenaCount }) => {
+export const OBSOverlayConfig: React.FC<OBSOverlayConfigProps> = ({
+  serverUrl,
+  arenaCount,
+  publicDisplayUrl,
+}) => {
   const { t } = useTranslation();
   const fieldId = useId();
   const [arena, setArena] = useState(1);
@@ -38,6 +47,10 @@ export const OBSOverlayConfig: React.FC<OBSOverlayConfigProps> = ({ serverUrl, a
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const [width, setWidth] = useState(1280);
   const [height, setHeight] = useState(160);
+  const [scoresInner, setScoresInner] = useState(false);
+  const [swap, setSwap] = useState(false);
+  const [logo, setLogo] = useState('');
+  const [holdResult, setHoldResult] = useState(DEFAULT_HOLD_RESULT);
   const [copied, setCopied] = useState(false);
   const [copiedJson, setCopiedJson] = useState(false);
 
@@ -50,17 +63,26 @@ export const OBSOverlayConfig: React.FC<OBSOverlayConfigProps> = ({ serverUrl, a
     });
   }, []);
 
+  // OBS refuse le certificat auto-signé : l'URL HTTP du port d'affichage prime quand il est actif (#2642)
+  const baseUrl = publicDisplayUrl || serverUrl;
+  const needsHttpHint = !publicDisplayUrl && serverUrl.startsWith('https:');
+
   const overlayUrl = useMemo(() => {
     const params = new URLSearchParams();
     if (theme !== 'transparent') params.set('theme', theme);
     if (hidden.size > 0) params.set('hide', [...hidden].join(','));
     params.set('w', String(width));
     params.set('h', String(height));
+    if (scoresInner) params.set('scores', 'inner');
+    if (swap) params.set('swap', '1');
+    if (logo.trim()) params.set('logo', logo.trim());
+    if (holdResult !== DEFAULT_HOLD_RESULT) params.set('holdresult', String(holdResult));
     const qs = params.toString();
-    return `${serverUrl}/arene${arena}/overlay${qs ? '?' + qs : ''}`;
-  }, [serverUrl, arena, theme, hidden, width, height]);
+    return `${baseUrl}/arene${arena}/overlay${qs ? '?' + qs : ''}`;
+  }, [baseUrl, arena, theme, hidden, width, height, scoresInner, swap, logo, holdResult]);
 
-  const jsonUrl = `${serverUrl}/api/arenas/arene${arena}/obs-json`;
+  // L'identifiant d'arène de l'API est `arena{N}` (et non `arene{N}`, 404 arena_not_found, #2847)
+  const jsonUrl = `${baseUrl}/api/arenas/arena${arena}/obs-json`;
 
   const copyUrl = useCallback(() => {
     navigator.clipboard.writeText(overlayUrl).then(() => {
@@ -191,6 +213,58 @@ export const OBSOverlayConfig: React.FC<OBSOverlayConfigProps> = ({ serverUrl, a
         </div>
       </div>
 
+      {/* Position des scores, inversion, logo, délai du résultat */}
+      <div style={S.row}>
+        <label style={S.labelText} htmlFor={`${fieldId}-scores`}>
+          {t('obsOverlay.scores')}
+        </label>
+        <select
+          id={`${fieldId}-scores`}
+          style={S.select}
+          value={scoresInner ? 'inner' : 'outer'}
+          onChange={e => setScoresInner(e.target.value === 'inner')}
+        >
+          <option value="outer">{t('obsOverlay.scores_outer')}</option>
+          <option value="inner">{t('obsOverlay.scores_inner')}</option>
+        </select>
+      </div>
+      <div style={S.hideSection}>
+        <label style={S.checkLabel}>
+          <input type="checkbox" checked={swap} onChange={e => setSwap(e.target.checked)} />
+          {t('obsOverlay.swap')}
+        </label>
+      </div>
+      <div style={S.row}>
+        <label style={S.labelText} htmlFor={`${fieldId}-logo`}>
+          {t('obsOverlay.logo')}
+        </label>
+        <input
+          id={`${fieldId}-logo`}
+          type="url"
+          style={S.select}
+          value={logo}
+          placeholder="http://192.168.1.x/logo.png"
+          onChange={e => setLogo(e.target.value)}
+        />
+      </div>
+      <div style={S.row}>
+        <label style={S.labelText} htmlFor={`${fieldId}-hold`}>
+          {t('obsOverlay.holdresult')}
+        </label>
+        <input
+          id={`${fieldId}-hold`}
+          type="number"
+          style={S.dimInput}
+          value={holdResult}
+          min={0}
+          max={60}
+          onChange={e => {
+            const n = Math.round(Number(e.target.value));
+            setHoldResult(Number.isFinite(n) ? Math.min(60, Math.max(0, n)) : DEFAULT_HOLD_RESULT);
+          }}
+        />
+      </div>
+
       {/* URL générée */}
       <div style={S.urlBox}>
         <div style={S.urlLabel}>{t('obsOverlay.url')}</div>
@@ -223,6 +297,8 @@ export const OBSOverlayConfig: React.FC<OBSOverlayConfigProps> = ({ serverUrl, a
       </div>
 
       <div style={S.hint}>{t('obsOverlay.hint', { w: width, h: height })}</div>
+      {needsHttpHint && <div style={S.hint}>{t('obsOverlay.https_hint')}</div>}
+      {publicDisplayUrl && <div style={S.hint}>{t('obsOverlay.http_note')}</div>}
     </div>
   );
 };

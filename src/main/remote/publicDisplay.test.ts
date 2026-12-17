@@ -16,8 +16,10 @@ import {
 import * as fs from 'fs';
 import * as path from 'path';
 import { buildPage } from './pageStore';
+import { buildObsJson, displayObsJson } from './obsJson';
 import type { StoredBody } from './pageStore';
-import { PublicDisplay, type PublicDisplayDeps } from './publicDisplayServer';
+import { PublicDisplay, publicDisplayDeps, type PublicDisplayDeps } from './publicDisplayServer';
+import { publicArena } from './arenaBroadcast';
 import type { Arena, ArenaUpdate } from '../../shared/types/remote';
 
 const fencer = {
@@ -47,6 +49,11 @@ const arenaFixture = {
     scoreA: 3,
     scoreB: 2,
   },
+} as unknown as Arena;
+
+const arenaFixtureWithReferee = {
+  ...arenaFixture,
+  currentMatch: { ...arenaFixture.currentMatch!, referee: { id: 'r1', name: 'Arbitre Secret' } },
 } as unknown as Arena;
 
 describe('publicDisplayPort', () => {
@@ -96,9 +103,20 @@ describe('publicDisplayRoute', () => {
     expect(publicDisplayRoute('GET', '/_a/0a1b2c3d.css')).toBeNull();
   });
 
+  it('obs-json : GET seulement, sur une arène', () => {
+    expect(publicDisplayRoute('GET', '/api/arenas/arena1/obs-json')).toEqual({
+      kind: 'obsJson',
+      arenaId: 'arena1',
+    });
+    expect(publicDisplayRoute('HEAD', '/api/arenas/arena1/obs-json')).toMatchObject({
+      kind: 'obsJson',
+    });
+  });
+
   it('refuse toute autre route et toute écriture', () => {
     expect(publicDisplayRoute('GET', '/arene1/referee')).toBeNull();
-    expect(publicDisplayRoute('GET', '/api/arenas/arena1/obs-json')).toBeNull();
+    expect(publicDisplayRoute('GET', '/api/arenas/arena1/obs-json/x')).toBeNull();
+    expect(publicDisplayRoute('POST', '/api/arenas/arena1/obs-json')).toBeNull();
     expect(publicDisplayRoute('GET', '/api/referees/rotation-report')).toBeNull();
     expect(publicDisplayRoute('GET', '/overlay-config')).toBeNull();
     expect(publicDisplayRoute('POST', '/arene1/overlay')).toBeNull();
@@ -163,6 +181,20 @@ describe('PublicDisplay (serveur réel)', () => {
     const deps: PublicDisplayDeps = {
       getArena: id => (id === 'arena1' ? arenaFixture : null),
       getLastUpdate: () => ({ arenaId: 'arena1', status: 'in_progress' }) as ArenaUpdate,
+      getObsJson: id =>
+        id === 'arena1'
+          ? displayObsJson(
+              buildObsJson({
+                arenaId: id,
+                arena: arenaFixtureWithReferee,
+                weapon: 'E',
+                touches: { touchesA: ['A', 'B'], touchesB: ['C'] },
+                cards: undefined,
+                suddenDeath: undefined,
+                waitingOvertime: undefined,
+              })
+            )
+          : null,
       sendHtml: (_name, res) => {
         res.status(200).type('html').send('<!DOCTYPE html><p>overlay</p>');
       },
@@ -217,6 +249,17 @@ describe('PublicDisplay (serveur réel)', () => {
     expect(api.status).toBe(200);
     expect(api.body).not.toContain('mdp-arbitre');
     expect(api.body).not.toContain('L-123');
+
+    // Endpoint JSON de l'overlay (ADR-0065) : tireurs réduits, sans arbitre ni donnée de saisie
+    const obs = await request(port, 'GET', '/api/arenas/arena1/obs-json');
+    expect(obs.status).toBe(200);
+    const view = JSON.parse(obs.body);
+    expect(view).toMatchObject({ arenaId: 'arena1', weapon: 'E', match: { scoreA: 3 } });
+    expect(view.touches.A.zones).toEqual({ A: 1, B: 1, C: 0 });
+    expect(obs.body).not.toContain('Arbitre Secret');
+    expect(obs.body).not.toContain('L-123');
+    expect(obs.body).not.toContain('mdp-arbitre');
+    expect((await request(port, 'GET', '/api/arenas/arena9/obs-json')).status).toBe(404);
 
     expect((await request(port, 'GET', '/api/arenas/arena9')).status).toBe(404);
     expect((await request(port, 'GET', '/api/referees/rotation-report')).status).toBe(404);
@@ -289,5 +332,69 @@ describe('PublicDisplay (serveur réel)', () => {
     await display.stop();
     expect(display.status()).toEqual({ enabled: false });
     await expect(request(port, 'GET', '/arene1/overlay')).rejects.toThrow();
+  });
+});
+
+describe('phase du match sur le port d’affichage (#2846, ADR-0065)', () => {
+  it('GET /api/arenas/:id et la mise à jour gardent le tour et le numéro de poule', () => {
+    const arena = {
+      ...arenaFixture,
+      currentMatch: { ...arenaFixture.currentMatch!, round: 32, poolNumber: 3 },
+    } as unknown as Arena;
+    expect(displayArena(arena).currentMatch).toMatchObject({ round: 32, poolNumber: 3 });
+    const update = projectDisplayUpdate({ match: arena.currentMatch, status: 'ready' });
+    expect(update.match).toMatchObject({ round: 32, poolNumber: 3 });
+  });
+});
+
+describe('port d’affichage : mêmes données que la saisie (#2846, ADR-0065)', () => {
+  it('GET /api/arenas/:id du port d’affichage porte la phase, comme celui de la saisie', () => {
+    const sessionMatches = [{ id: 'm1', poolNumber: 3 }];
+    const arena = {
+      ...arenaFixture,
+      currentMatch: { ...arenaFixture.currentMatch!, poolId: 'uuid-pool' },
+    } as unknown as Arena;
+    const deps = publicDisplayDeps({
+      arenaCards: new Map(),
+      arenaSuddenDeath: new Map(),
+      arenaTouches: new Map(),
+      arenaWaitingOvertime: new Map(),
+      sessionWeapon: 'E',
+      arenaEventBuffer: new Map(),
+      assets: new Map(),
+      staticFiles: new Map(),
+      sessionMatches,
+      getArena: () => arena,
+      sendHtmlFromMemory: () => undefined,
+    });
+    const shown = displayArena(deps.getArena('arena1')!);
+    expect(shown.currentMatch).toMatchObject({ poolNumber: 3 });
+    expect(shown.currentMatch).toEqual(
+      expect.objectContaining({
+        poolNumber: publicArena(arena, sessionMatches).currentMatch!.poolNumber,
+      })
+    );
+    expect(shown).not.toHaveProperty('password');
+  });
+
+  it('obs-json du port d’affichage : vue réduite, sans arbitre ; arène inconnue : null', () => {
+    const arena = arenaFixtureWithReferee;
+    const deps = publicDisplayDeps({
+      arenaCards: new Map(),
+      arenaSuddenDeath: new Map(),
+      arenaTouches: new Map([['arena1', { touchesA: ['A'], touchesB: [] }]]),
+      arenaWaitingOvertime: new Map(),
+      sessionWeapon: 'E',
+      arenaEventBuffer: new Map(),
+      assets: new Map(),
+      staticFiles: new Map(),
+      sessionMatches: [],
+      getArena: id => (id === 'arena1' ? arena : null),
+      sendHtmlFromMemory: () => undefined,
+    });
+    const view = deps.getObsJson('arena1')!;
+    expect(view).toMatchObject({ arenaId: 'arena1', weapon: 'E' });
+    expect(JSON.stringify(view)).not.toMatch(/Arbitre Secret|L-123|mdp-arbitre/);
+    expect(deps.getObsJson('arena9')).toBeNull();
   });
 });
