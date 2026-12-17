@@ -21,6 +21,7 @@ import {
   resultsCsvOf,
   resultsDetailCsvOf,
   resultsReportOf,
+  type ResultsScope,
   penaltyTotalsOf,
   rulingPenaltyOf,
   viewerRestrictedOf,
@@ -113,20 +114,50 @@ const plainProgram = (r: ClassicalProgramResult) => ({
   meanTechnical: r.meanTechnical,
 });
 
+/** Rapport d'une portée avec participants nommés : source unique des fichiers et des feuilles. */
+function reportOf(ctx: CommandContext, competitionId: string, scopeInput?: ResultsScope) {
+  const competition = getCompetitionOrThrow(ctx, competitionId);
+  const scope = scopeInput ?? 'validated';
+  const report = resultsReportOf(stateOf(ctx, competition.id), scope);
+  const names = new Map(
+    ctx.db
+      .getFencersByCompetition(competition.id)
+      .map(f => [f.id, `${f.firstName} ${f.lastName}`.trim()] as const)
+  );
+  const namesOf = (ids: readonly string[]) => ids.map(x => names.get(x) ?? x);
+  return { competition, scope, report, namesOf };
+}
+
+export function getArtisticReport(
+  ctx: CommandContext,
+  input: In<'getArtisticReport'>
+): Out<'getArtisticReport'> {
+  const { competition, scope, report, namesOf } = reportOf(ctx, input.competitionId, input.scope);
+  return {
+    competitionTitle: competition.title,
+    profileId: report.profileId,
+    scope,
+    provisional: report.provisional,
+    rows: report.rows.map(r => ({
+      ...r,
+      fencerIds: [...r.fencerIds],
+      participants: namesOf(r.fencerIds),
+      penalties: r.penalties.map(x => ({ ...x })),
+      programs: r.programs.map(g => ({
+        ...g,
+        dropped: [...g.dropped],
+        judges: g.judges.map(j => ({ ...j })),
+      })),
+      incidents: r.incidents.map(i => ({ ...i })),
+    })),
+  };
+}
+
 export function getArtisticResultsFile(
   ctx: CommandContext,
   input: In<'getArtisticResultsFile'>
 ): Out<'getArtisticResultsFile'> {
-  const competition = getCompetitionOrThrow(ctx, input.competitionId);
-  const id = competition.id;
-  const scope = input.scope ?? 'validated';
-  const report = resultsReportOf(stateOf(ctx, id), scope);
-  const names = new Map(
-    ctx.db
-      .getFencersByCompetition(id)
-      .map(f => [f.id, `${f.firstName} ${f.lastName}`.trim()] as const)
-  );
-  const namesOf = (ids: readonly string[]) => ids.map(x => names.get(x) ?? x);
+  const { competition, scope, report, namesOf } = reportOf(ctx, input.competitionId, input.scope);
   let text: string;
   let extension: string;
   if (input.format === 'json') {
@@ -865,6 +896,7 @@ export const artisticHandlers = {
   >(reopenArtisticPerformance),
   getArtisticDeliberation,
   getArtisticResultsFile,
+  getArtisticReport,
   composeArtisticJury: strip<In<'composeArtisticJury'>, Out<'composeArtisticJury'>>(
     composeArtisticJury
   ),

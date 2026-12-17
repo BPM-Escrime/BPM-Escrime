@@ -10,6 +10,11 @@ import { useTranslation } from '../../hooks/useTranslation';
 import { useArtisticState, type ArtisticStateDTO } from '../../hooks/useArtisticState';
 import { Button } from '../common/Button';
 import { useToast } from '../Toast';
+import {
+  exportArtisticToPDF,
+  printArtisticHTML,
+  type ArtisticSheetKind,
+} from '../../../shared/utils/pdfExport/artisticPdf';
 import { usePlatform } from '../../platform/PlatformContext';
 import { DATA_FILE_FILTERS, openDataFile, saveDataFile } from '../../api/filesApi';
 import JudgeSheet from './JudgeSheet';
@@ -24,7 +29,7 @@ const fmt = (n: number | null | undefined) => (n == null ? '—' : n.toFixed(2))
 
 const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) => {
   const { t } = useTranslation();
-  const { state, profiles, run, resultsFile } = useArtisticState(competition.id);
+  const { state, profiles, run, resultsFile, reportData } = useArtisticState(competition.id);
   const platform = usePlatform();
   const { showToast } = useToast();
   const [title, setTitle] = useState('');
@@ -34,6 +39,7 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
   const [program, setProgram] = useState<Program | ''>('');
   const [penalty, setPenalty] = useState('');
   const [scope, setScope] = useState<'validated' | 'published'>('validated');
+  const [sheet, setSheet] = useState<ArtisticSheetKind>('ranking');
   const [category, setCategory] = useState<'' | 'duel' | 'battle' | 'ensemble'>('');
 
   const profile = useMemo(
@@ -315,6 +321,34 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
             {t(`artistic.export_${format}`)}
           </Button>
         ))}
+        <select
+          aria-label={t('artistic.sheet_kind')}
+          value={sheet}
+          onChange={e => setSheet(e.target.value as ArtisticSheetKind)}
+        >
+          {SHEET_KINDS.map(k => (
+            <option key={k} value={k}>
+              {t(`artistic.sheet_${k}`)}
+            </option>
+          ))}
+        </select>
+        {(['print', 'pdf'] as const).map(action => (
+          <Button
+            key={action}
+            onClick={async () => {
+              const data = await reportData(scope);
+              if (!data) return;
+              const opts = { reasonLabel: (c: string) => t(`artistic.reason_${c}`) };
+              await (action === 'print' ? printArtisticHTML : exportArtisticToPDF)(
+                sheet,
+                data,
+                opts
+              );
+            }}
+          >
+            {t(`artistic.sheet_${action}`)}
+          </Button>
+        ))}
         <table>
           <thead>
             <tr>
@@ -346,5 +380,7 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
     </div>
   );
 };
+
+const SHEET_KINDS: readonly ArtisticSheetKind[] = ['order', 'ranking', 'detail', 'deliberation'];
 
 export default ArtisticView;

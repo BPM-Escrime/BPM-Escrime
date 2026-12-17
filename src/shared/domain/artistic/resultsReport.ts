@@ -6,7 +6,13 @@
  * Licensed under GPL-3.0
  */
 
-import { standingsOf, type ArtisticProgram, type ArtisticState } from './artisticState';
+import {
+  rulingsMapOf,
+  standingsOf,
+  type ArtisticProgram,
+  type ArtisticState,
+} from './artisticState';
+import { groupIncidents } from './incidents';
 
 export type ResultsScope = 'validated' | 'published';
 
@@ -31,6 +37,21 @@ export interface ReportProgram {
   readonly dropped: readonly string[];
 }
 
+/** Incident tranché (décision du jury) : identifiants et catalogue seulement, jamais de texte libre. */
+export interface ReportIncident {
+  readonly incidentId: string;
+  readonly program: ArtisticProgram;
+  readonly phraseId: string | null;
+  readonly reason: string;
+  readonly color: string;
+  readonly elapsedMs: number | null;
+  /** Juges distincts ayant signalé */
+  readonly reporters: number;
+  readonly outcome: 'accepted' | 'rejected';
+  readonly points: number;
+  readonly eliminated: boolean;
+}
+
 export interface ReportRow {
   /** Rang dans la portée ; null : non classée (incomplète ou éliminée) */
   readonly rank: number | null;
@@ -51,6 +72,8 @@ export interface ReportRow {
   readonly tieReason: string | null;
   readonly juryRequired: boolean;
   readonly programs: readonly ReportProgram[];
+  /** Incidents tranchés seulement : une proposition non décidée ne sort jamais d'un rapport */
+  readonly incidents: readonly ReportIncident[];
 }
 
 export interface ResultsReport {
@@ -116,6 +139,24 @@ export function resultsReportOf(state: ArtisticState, scope: ResultsScope): Resu
       tieReason: r?.tieReason ?? null,
       juryRequired: r?.juryRequired ?? false,
       programs,
+      incidents: groupIncidents(p.penaltyReports, rulingsMapOf(p)).flatMap(i =>
+        i.ruling
+          ? [
+              {
+                incidentId: i.incidentId,
+                program: i.program,
+                phraseId: i.phraseId,
+                reason: i.reason,
+                color: i.color,
+                elapsedMs: i.elapsedMs,
+                reporters: i.authors.length,
+                outcome: i.ruling.outcome,
+                points: i.ruling.points,
+                eliminated: i.ruling.eliminated,
+              },
+            ]
+          : []
+      ),
     };
   });
   rows.sort((a, b) => {

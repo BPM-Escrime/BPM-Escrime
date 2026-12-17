@@ -10,6 +10,7 @@ import { Category, Gender, Weapon } from '../../../shared/types';
 import { projectCompetition } from '../../../shared/domain/journal/projectCompetition';
 import { ARTISTIC_EVENT } from '../../../shared/domain/artistic';
 import { invoke } from '../api/engine';
+import { artisticOperations } from '../../../shared/api/contractArtistic';
 import type { CommandContext } from './context';
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
@@ -1230,6 +1231,43 @@ d('délibération et cartons (docs/adr/0090)', () => {
     expect((await delib(id, perf)).incidents[0].thresholdMet).toBe(false);
   });
 
+  it('rapport typé : participants nommés, incidents tranchés seulement, portée respectée', async () => {
+    const { id, perf } = await setup(['j1']);
+    await call('submitArtisticBallot', {
+      competitionId: id,
+      performanceId: perf,
+      program: 'single',
+      judgeId: 'j1',
+      phrases: phrases(8),
+      criteria: CRIT,
+    });
+    await call('reportArtisticPenalty', {
+      competitionId: id,
+      performanceId: perf,
+      program: 'single',
+      phraseId: null,
+      color: 'yellow',
+      reason: 'other',
+      authorId: 'j1',
+    });
+    const none = await call('getArtisticReport', { competitionId: id });
+    expect(none.rows).toEqual([]);
+    for (const status of ['called', 'ready', 'running', 'finished', 'deliberating', 'validated'])
+      await call('changeArtisticPerformanceStatus', {
+        competitionId: id,
+        performanceId: perf,
+        status,
+      });
+    const validated = await call('getArtisticReport', { competitionId: id });
+    expect(validated.scope).toBe('validated');
+    expect(validated.rows).toHaveLength(1);
+    // signalement non tranché : jamais dans le rapport
+    expect(validated.rows[0].incidents).toEqual([]);
+    expect(
+      (await call('getArtisticReport', { competitionId: id, scope: 'published' })).rows
+    ).toEqual([]);
+  });
+
   it('fichier de résultats : portée publiée sans prestation non publiée, pénalités décidées, rejeu identique', async () => {
     const { id, perf } = await setup(['j1']);
     const other = (
@@ -1356,5 +1394,76 @@ d('fichiers de résultats : une épreuve, un classement (docs/adr/0091)', () => 
       ).toString('utf8');
     expect(await read('csv')).toContain('Jean DUPONT');
     expect(JSON.parse(await read('json')).rows[0].participants).toEqual(['Jean DUPONT']);
+  });
+
+  it('rapport typé : mêmes lignes que le fichier JSON, participants nommés, incident tranché issu du catalogue', async () => {
+    const id = competition();
+    await call('setArtisticProfile', { competitionId: id, profileId: 'laser-asl-ffe-2026-2027' });
+    await call('composeArtisticJury', { competitionId: id, judgeIds: ['j1'] });
+    db.addFencer(id, {
+      lastName: 'DUPONT',
+      firstName: 'Jean',
+      gender: Gender.MALE,
+      club: 'ASL',
+    } as never);
+    const fencerId = db.getFencersByCompetition(id)[0].id;
+    const perf = (
+      await call('registerArtisticPerformance', {
+        competitionId: id,
+        title: 'Duel',
+        fencerIds: [fencerId],
+      })
+    ).performanceId;
+    await call('submitArtisticBallot', {
+      competitionId: id,
+      performanceId: perf,
+      program: 'single',
+      judgeId: 'j1',
+      phrases: phrases(8),
+      criteria: CRIT,
+    });
+    const rep = await call('reportArtisticPenalty', {
+      competitionId: id,
+      performanceId: perf,
+      program: 'single',
+      phraseId: 'p1',
+      color: 'yellow',
+      reason: 'involuntary_contact',
+      authorId: 'j1',
+    });
+    await call('decideArtisticIncident', {
+      competitionId: id,
+      performanceId: perf,
+      incidentId: rep.incidentId,
+      accepted: true,
+      authorityId: 'dt',
+    });
+    for (const status of ['called', 'ready', 'running', 'finished', 'deliberating', 'validated'])
+      await call('changeArtisticPerformanceStatus', {
+        competitionId: id,
+        performanceId: perf,
+        status,
+      });
+    const report = await call('getArtisticReport', { competitionId: id });
+    expect(report.competitionTitle).toBeTruthy();
+    expect(report.rows[0].participants).toEqual(['Jean DUPONT']);
+    expect(report.rows[0].incidents).toHaveLength(1);
+    expect(report.rows[0].incidents[0]).toMatchObject({
+      reason: 'involuntary_contact',
+      color: 'yellow',
+      reporters: 1,
+      outcome: 'accepted',
+    });
+    // même source que le fichier : aucune divergence possible
+    const file = JSON.parse(
+      Buffer.from(
+        (await call('getArtisticResultsFile', { competitionId: id, format: 'json' })).content,
+        'base64'
+      ).toString('utf8')
+    );
+    expect(file.rows).toEqual(report.rows);
+    expect(file.provisional).toBe(report.provisional);
+    // les types de sortie sont des schémas zod stricts du contrat
+    expect(artisticOperations.getArtisticReport.output.safeParse(report).success).toBe(true);
   });
 });
