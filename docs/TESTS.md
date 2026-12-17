@@ -120,10 +120,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 37 | 351 |
-| `src/main/` | 250 | 2426 |
+| `src/main/` | 250 | 2428 |
 | `src/renderer/services/` | 15 | 62 |
-| `src/renderer/hooks/` | 67 | 363 |
-| `src/renderer/components/` | 218 | 1444 |
+| `src/renderer/hooks/` | 68 | 368 |
+| `src/renderer/components/` | 219 | 1454 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
 | `src/remote/` | 71 | 542 |
 | `src/renderer/api/` | 10 | 47 |
@@ -137,13 +137,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 8 | 44 |
-| `src/shared/domain/` | 147 | 2018 |
+| `src/shared/domain/` | 147 | 2019 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **999** | **8711** |
+| **Total** | **1001** | **8729** |
 
-Unitaires : 970 fichiers, 8641 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 972 fichiers, 8659 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3852,7 +3852,7 @@ Unitaires : 970 fichiers, 8641 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/artistic.test.ts</code> — 8 tests</summary>
+<summary><code>src/main/engine/commands/artistic.test.ts</code> — 10 tests</summary>
 
 - profils listés, N3 absent
 - refuse N3, profil inconnu et prestation sans profil
@@ -3862,6 +3862,8 @@ Unitaires : 970 fichiers, 8641 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - sans jury composé, aucun bulletin
 - profil : même repose refusée après la première prestation
 - dryRun n’écrit rien ; le rejeu sportif ignore les événements artistiques
+- numéro de passage attribué à la suite, étape suivante donnée par le moteur
+- prestation interrompue : étape suivante = reprise
 
 </details>
 
@@ -7895,6 +7897,15 @@ Unitaires : 970 fichiers, 8641 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/hooks/useArtisticState.test.ts</code> — 2 tests</summary>
+
+- **useIsArtistic**
+  - null pendant la lecture, puis vrai si le profil est posé
+  - faux sans profil, faux si la lecture échoue
+
+</details>
+
+<details>
 <summary><code>src/renderer/hooks/useAutoFitHeight.test.ts</code> — 3 tests</summary>
 
 - **fitHeightToContent (#1826)**
@@ -8111,7 +8122,7 @@ Unitaires : 970 fichiers, 8641 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/useCompetitionTabs.eventDay.test.ts</code> — 4 tests</summary>
+<summary><code>src/renderer/hooks/useCompetitionTabs.eventDay.test.ts</code> — 7 tests</summary>
 
 - **useCompetitionTabs : création depuis une Journée (#2369)**
   - rattachée à la journée avant la liste, onglet non ouvert
@@ -8119,6 +8130,10 @@ Unitaires : 970 fichiers, 8641 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - formule proposée et import fédéral transmis à la création dans la journée (ADR-0047)
 - **creationHandler (fenêtre de création → création, #2369)**
   - données et import transmis tels quels, journée ajoutée, puis done
+- **useCompetitionTabs : épreuve artistique (docs/adr/0088)**
+  - createCompetition puis setArtisticProfile, avant la liste
+  - épreuve sportive : aucun profil posé
+  - creationHandler fusionne journée et profil artistique
 
 </details>
 
@@ -9077,7 +9092,7 @@ Unitaires : 970 fichiers, 8641 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/NewCompetitionModal.test.tsx</code> — 7 tests</summary>
+<summary><code>src/renderer/components/NewCompetitionModal.test.tsx</code> — 10 tests</summary>
 
 - **NewCompetitionModal**
   - crée une compétition avec le titre saisi
@@ -9087,6 +9102,9 @@ Unitaires : 970 fichiers, 8641 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - le bouton annuler ferme la modale
   - pré-remplit et verrouille les champs depuis le .zip de l'extranet (#1938)
   - niveau GREG de l'import visible et modifiable dans Propriétés à la création (#1328)
+  - format artistique : profil transmis, arme laser ou à la carte (docs/adr/0088)
+  - format classique : arme à la carte ; sportif : aucun profil transmis
+  - format sportif (défaut) : aucun profil transmis
 
 </details>
 
@@ -9860,6 +9878,23 @@ Unitaires : 970 fichiers, 8641 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - bandeau : titre Salle, rattacher envoie bpm:attach-day à la principale
   - épreuve demandée : ouverte dans la fenêtre principale ; principale absente : message
   - bpm:close-day-window de la principale ferme la fenêtre ; autre émetteur ou journée : rien
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 7 tests</summary>
+
+- **ArtisticView**
+  - affiche profil, prestation, note et classement du moteur
+  - avance l’état par la commande du contrat
+  - bulletin : note vide envoyée à null (jamais zéro), critères du profil
+  - jury composé J1..Jn par la commande
+- **ArtisticView : pénalité**
+  - décision envoyée par decideArtisticPenalty
+- **ArtisticGate**
+  - lecture en cours : squelette ; sportive : écran sportif ; artistique : écran artistique
+- **traductions**
+  - toutes les clés utilisées par l’écran existent en français
 
 </details>
 
@@ -13660,7 +13695,7 @@ Unitaires : 970 fichiers, 8641 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/artistic/artisticState.test.ts</code> — 5 tests</summary>
+<summary><code>src/shared/domain/artistic/artisticState.test.ts</code> — 6 tests</summary>
 
 - **transitions d’état**
   - une étape en avant, interruption et reprise, sortie hors publiée
@@ -13669,6 +13704,7 @@ Unitaires : 970 fichiers, 8641 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - ordre de passage, dernier bulletin gagnant, événements étrangers ignorés
   - rejeu identique et note : (2×10 + 8) − 1 = 27
   - journal vide : état vide, aucun classement
+  - numéro de passage suivant : à la suite du plus grand
 
 </details>
 
