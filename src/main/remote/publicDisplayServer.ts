@@ -62,7 +62,7 @@ export function createPublicDisplay(
   return new PublicDisplay(publicDisplayDeps(read(PUBLIC_DISPLAY_KEYS)));
 }
 
-function publicDisplayDeps(src: PublicDisplaySource): PublicDisplayDeps {
+export function publicDisplayDeps(src: PublicDisplaySource): PublicDisplayDeps {
   return {
     // Phase du match (poule, tour du tableau) : l'overlay l'affiche sous le chrono (#2846)
     getArena: id => {

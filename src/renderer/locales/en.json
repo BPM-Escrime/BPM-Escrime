@@ -2672,7 +2672,8 @@
     "open": "Open in browser",
     "json": "JSON endpoint (third-party integrations)",
     "hint": "In OBS: Sources → + → Browser → paste the URL · Width {{w}} · Height {{h}}",
-    "https_hint": "Over HTTPS, OBS rejects the station certificate: enable the public HTTP display to get a usable URL."
+    "https_hint": "Over HTTPS, OBS rejects the station certificate: enable the public HTTP display to get a usable URL.",
+    "http_note": "This HTTP URL is unencrypted and reserved for display (no scoring, no password)."
   },
   "fencerDetail": {
     "total": "Total: {{t}}",

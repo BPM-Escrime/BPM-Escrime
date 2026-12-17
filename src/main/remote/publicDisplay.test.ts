@@ -17,7 +17,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { buildPage } from './pageStore';
 import type { StoredBody } from './pageStore';
-import { PublicDisplay, type PublicDisplayDeps } from './publicDisplayServer';
+import { PublicDisplay, publicDisplayDeps, type PublicDisplayDeps } from './publicDisplayServer';
+import { publicArena } from './arenaBroadcast';
 import type { Arena, ArenaUpdate } from '../../shared/types/remote';
 
 const fencer = {
@@ -301,5 +302,31 @@ describe('phase du match sur le port d’affichage (#2846, ADR-0065)', () => {
     expect(displayArena(arena).currentMatch).toMatchObject({ round: 32, poolNumber: 3 });
     const update = projectDisplayUpdate({ match: arena.currentMatch, status: 'ready' });
     expect(update.match).toMatchObject({ round: 32, poolNumber: 3 });
+  });
+});
+
+describe('port d’affichage : mêmes données que la saisie (#2846, ADR-0065)', () => {
+  it('GET /api/arenas/:id du port d’affichage porte la phase, comme celui de la saisie', () => {
+    const sessionMatches = [{ id: 'm1', poolNumber: 3 }];
+    const arena = {
+      ...arenaFixture,
+      currentMatch: { ...arenaFixture.currentMatch!, poolId: 'uuid-pool' },
+    } as unknown as Arena;
+    const deps = publicDisplayDeps({
+      arenaEventBuffer: new Map(),
+      assets: new Map(),
+      staticFiles: new Map(),
+      sessionMatches,
+      getArena: () => arena,
+      sendHtmlFromMemory: () => undefined,
+    });
+    const shown = displayArena(deps.getArena('arena1')!);
+    expect(shown.currentMatch).toMatchObject({ poolNumber: 3 });
+    expect(shown.currentMatch).toEqual(
+      expect.objectContaining({
+        poolNumber: publicArena(arena, sessionMatches).currentMatch!.poolNumber,
+      })
+    );
+    expect(shown).not.toHaveProperty('password');
   });
 });

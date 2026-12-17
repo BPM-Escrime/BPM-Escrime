@@ -2672,7 +2672,8 @@
     "open": "Digeriñ er merdeer",
     "json": "Endpoint JSON (enframmadurioù trede)",
     "hint": "E OBS : Mammennoù → + → Merdeer → pegañ an URL · Ledander {{w}} · Uhelder {{h}}",
-    "https_hint": "E HTTPS, OBS a nac’h testeni ar post : gweredekait an diskwel foran HTTP evit kaout un URL implijadus."
+    "https_hint": "E HTTPS, OBS a nac’h testeni ar post : gweredekait an diskwel foran HTTP evit kaout un URL implijadus.",
+    "http_note": "An URL HTTP-mañ n’eo ket bevennet ha miret eo evit an diskwel hepken (ebet enankañ, ebet ger-tremen)."
   },
   "fencerDetail": {
     "total": "Hollad : {{t}}",

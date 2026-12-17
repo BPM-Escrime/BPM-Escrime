@@ -2672,7 +2672,8 @@
     "open": "Abrir no navegador",
     "json": "Endpoint JSON (integrações de terceiros)",
     "hint": "No OBS: Fontes → + → Navegador → cole o URL · Largura {{w}} · Altura {{h}}",
-    "https_hint": "Em HTTPS, o OBS rejeita o certificado do posto: ative a visualização pública HTTP para obter um URL utilizável."
+    "https_hint": "Em HTTPS, o OBS rejeita o certificado do posto: ative a visualização pública HTTP para obter um URL utilizável.",
+    "http_note": "Este URL HTTP não é cifrado e está reservado à visualização (sem registo, sem palavra-passe)."
   },
   "fencerDetail": {
     "total": "Total: {{t}}",

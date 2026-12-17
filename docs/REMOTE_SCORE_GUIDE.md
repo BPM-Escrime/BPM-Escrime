@@ -130,7 +130,7 @@ Mode écran de salle : ajouter `?display=1` à l'adresse de `/kiosk`, `/arene{N}
 Dans OBS : **Sources → + → Navigateur**, adresse `/arene{N}/overlay?…`. Largeur et hauteur de la source
 OBS = `w` et `h` de l'adresse. Le configurateur de la saisie distante (volet **Overlay**) et la page
 `/overlay-config` génèrent l'adresse ; en HTTPS, OBS refuse le certificat du poste : activer l'affichage
-public HTTP (port de saisie + 1000, ADR-0065), l'adresse proposée devient alors celle de ce port.
+public HTTP (port de saisie + 1000, ADR-0065), l'adresse proposée devient alors celle de ce port (en clair, réservée à l'affichage).
 
 | Paramètre | Effet | Saisie distante | `/overlay-config` |
 |---|---|:---:|:---:|
@@ -151,8 +151,8 @@ Exemple : `/arene1/overlay?w=1920&h=80&hide=club,phase&holdresult=10`.
 `hide=phase` masque tout le libellé sous le chrono (phase et numéro de piste). Le serveur transmet la phase
 avec le match (`round` : taille du tour du tableau, 2 = finale, 3 = petite finale ; `poolNumber` : n° de poule), y compris sur le port d'affichage HTTP.
 
-Données brutes pour une intégration tierce : `GET /api/arenas/arena{N}/obs-json` (identifiant `arena{N}`,
-pas `arene{N}`).
+Données brutes pour une intégration tierce : `GET /api/arenas/arena{N}/obs-json` sur la saisie distante
+(identifiant `arena{N}`, pas `arene{N}`) ; non servi sur le port d'affichage HTTP.
 
 ## 4. Options utiles à la saisie distante
 

@@ -2672,7 +2672,8 @@
     "open": "在瀏覽器開啟",
     "json": "JSON 端點（第三方整合）",
     "hint": "在 OBS：來源 → + → 瀏覽器 → 貼上網址 · 寬 {{w}} · 高 {{h}}",
-    "https_hint": "使用 HTTPS 時，OBS 會拒絕本機憑證：請啟用公開 HTTP 顯示以取得可用的 URL。"
+    "https_hint": "使用 HTTPS 時，OBS 會拒絕本機憑證：請啟用公開 HTTP 顯示以取得可用的 URL。",
+    "http_note": "此 HTTP 網址未加密，僅供顯示使用（不能輸入，亦無密碼）。"
   },
   "fencerDetail": {
     "total": "總計：{{t}}",

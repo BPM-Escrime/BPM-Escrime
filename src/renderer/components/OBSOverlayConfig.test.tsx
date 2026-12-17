@@ -45,7 +45,9 @@ describe('OBSOverlayConfig (#2847)', () => {
       />
     );
     expect(urls()[0]).toMatch(/^http:\/\/10\.0\.0\.1:9066\/arene1\/overlay/);
-    expect(urls()[1]).toBe('http://10.0.0.1:9066/api/arenas/arena1/obs-json');
+    // L'endpoint JSON n'est pas servi sur le port d'affichage : il reste sur la saisie distante
+    expect(urls()[1]).toBe('https://10.0.0.1:8066/api/arenas/arena1/obs-json');
+    expect(screen.getByText('obsOverlay.http_note')).toBeTruthy();
     expect(screen.queryByText('obsOverlay.https_hint')).toBeNull();
     unmount();
     render(<OBSOverlayConfig serverUrl="https://10.0.0.1:8066" arenaCount={1} />);

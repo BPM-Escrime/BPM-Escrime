@@ -2672,7 +2672,8 @@
     "open": "Im Browser öffnen",
     "json": "JSON-Endpunkt (Drittintegrationen)",
     "hint": "In OBS: Quellen → + → Browser → URL einfügen · Breite {{w}} · Höhe {{h}}",
-    "https_hint": "Über HTTPS lehnt OBS das Zertifikat des Rechners ab: aktiviere die öffentliche HTTP-Anzeige, um eine nutzbare URL zu erhalten."
+    "https_hint": "Über HTTPS lehnt OBS das Zertifikat des Rechners ab: aktiviere die öffentliche HTTP-Anzeige, um eine nutzbare URL zu erhalten.",
+    "http_note": "Diese HTTP-URL ist unverschlüsselt und nur für die Anzeige gedacht (keine Eingabe, kein Passwort)."
   },
   "fencerDetail": {
     "total": "Gesamt: {{t}}",

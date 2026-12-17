@@ -2672,7 +2672,8 @@
     "open": "Obre al navegador",
     "json": "Endpoint JSON (integracions de tercers)",
     "hint": "A OBS: Fonts → + → Navegador → enganxeu l'URL · Amplada {{w}} · Alçada {{h}}",
-    "https_hint": "Amb HTTPS, OBS rebutja el certificat del lloc: activa la visualització pública HTTP per obtenir una URL utilitzable."
+    "https_hint": "Amb HTTPS, OBS rebutja el certificat del lloc: activa la visualització pública HTTP per obtenir una URL utilitzable.",
+    "http_note": "Aquesta URL HTTP va sense xifrar i està reservada a la visualització (sense entrada, sense contrasenya)."
   },
   "fencerDetail": {
     "total": "Total: {{t}}",

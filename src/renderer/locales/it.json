@@ -2672,7 +2672,8 @@
     "open": "Apri nel browser",
     "json": "Endpoint JSON (integrazioni di terze parti)",
     "hint": "In OBS: Sorgenti → + → Browser → incolla l'URL · Larghezza {{w}} · Altezza {{h}}",
-    "https_hint": "Con HTTPS, OBS rifiuta il certificato della postazione: attiva la visualizzazione pubblica HTTP per ottenere un URL utilizzabile."
+    "https_hint": "Con HTTPS, OBS rifiuta il certificato della postazione: attiva la visualizzazione pubblica HTTP per ottenere un URL utilizzabile.",
+    "http_note": "Questo URL HTTP non è cifrato ed è riservato alla visualizzazione (nessun inserimento, nessuna password)."
   },
   "fencerDetail": {
     "total": "Totale: {{t}}",
