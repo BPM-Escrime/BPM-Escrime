@@ -1197,4 +1197,36 @@ d('délibération et cartons (docs/adr/0090)', () => {
       });
     }
   });
+
+  it('pénalités de durée : hors catalogue, décidées par decideArtisticPenalty (time:) ; décision de carton non défaite par un retrait ultérieur', async () => {
+    const { id, perf } = await setup(['j1', 'j2']);
+    const reasons = (await delib(id, perf)).reasons.map((r: any) => r.code);
+    expect(reasons.some((c: string) => /duration|opposition/.test(c))).toBe(false);
+    await call('decideArtisticPenalty', {
+      competitionId: id,
+      performanceId: perf,
+      points: 4,
+      decisionId: 'time:opposition_low:T1',
+    });
+    expect((await delib(id, perf)).counters.validatedPoints).toBe(4);
+    // décision acceptée à 2/2, puis un juge retire : la décision tient (l'autorité la rejette)
+    const a = await report(id, perf, 'j1');
+    const b = await report(id, perf, 'j2');
+    await call('decideArtisticIncident', {
+      competitionId: id,
+      performanceId: perf,
+      incidentId: a.incidentId,
+      accepted: true,
+      authorityId: 'dt',
+    });
+    await call('correctArtisticPenaltyReport', {
+      competitionId: id,
+      performanceId: perf,
+      reportId: b.reportId,
+      authorId: 'j2',
+      withdrawn: true,
+    });
+    expect((await delib(id, perf)).counters.validatedPoints).toBeCloseTo(4.5, 9);
+    expect((await delib(id, perf)).incidents[0].thresholdMet).toBe(false);
+  });
 });
