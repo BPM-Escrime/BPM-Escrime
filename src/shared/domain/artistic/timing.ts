@@ -181,7 +181,7 @@ export function sheetOf(
       });
     }
     for (const v of violations) {
-      // Arrondi à la tranche entière : lecture non confirmée du barème (profil `unconfirmed`).
+      // Arrondi à la tranche entière : lecture non confirmée du barème (TIMING_PENALTY_ROUNDING_UNCONFIRMED).
       const points =
         v.kind === 'opposition_low'
           ? Math.floor(v.missingRatio / timing.oppositionPenaltyStepRatio + 1e-9)
