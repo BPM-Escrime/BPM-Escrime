@@ -51,6 +51,7 @@ false`), non appliquée tant qu'une source n'est pas documentée.
   extrêmes, agrégation par niveau du classique, échelle des six critères du Libre) est marqué
   `unconfirmed` dans le profil ; tout résultat qui en dépend porte `provisional: true` et ne
   peut être publié comme officiel. Un référent les lève par cas de référence (EA-01).
+  _(Amendé le 2026-12-17 : ajout)_ Le profil laser porte `timing` (durées et taux d'opposition du Livret 4, respiration de 5 s, pas de pénalité) ; l'arrondi des pénalités de durée (1 point par 10 s) et d'opposition (1 point par 5 % manquants) n'est pas confirmé : `duration_penalty_rounding` et `opposition_penalty_rounding`, résultat provisoire. Le classique n'a pas de `timing` (`null`).
 - **Chorégraphie** : on ne crée pas de second modèle de phrases/actions. Le document de
   chorégraphie reste celui d'ADR-0027 (issu du `.chore` de viickel, attribution et GPL-3.0
   conservées) ; une prestation en référencera une révision figée (lot EA-02/EA-04) ; la difficulté d'une phrase passée au calcul en est une copie d'entrée. Les notes restent des données

@@ -44,6 +44,41 @@ const ProfileSchema = z.object({
   unconfirmed: z.array(z.string()),
 });
 
+const Category = z.enum(['duel', 'battle', 'ensemble']);
+const TimeKind = z.enum([
+  'performance_start',
+  'performance_end',
+  'opposition_start',
+  'opposition_stop',
+]);
+
+const TimekeeperSheetSchema = z.object({
+  timekeeperId: z.string(),
+  state: z.enum(['idle', 'running', 'ended']),
+  startedAt: z.number().nullable(),
+  endedAt: z.number().nullable(),
+  inOpposition: z.boolean(),
+  /** Durée de performance ; provisoire tant que le chronomètre court */
+  durationMs: z.number().nullable(),
+  oppositionMs: z.number(),
+  oppositionRatio: z.number().nullable(),
+  violations: z.array(
+    z.object({
+      kind: z.enum(['duration_short', 'duration_long', 'opposition_low']),
+      deviationMs: z.number().optional(),
+      missingRatio: z.number().optional(),
+    })
+  ),
+  /** Propositions de pénalité : jamais déduites avant décision (decideArtisticPenalty) */
+  proposals: z.array(
+    z.object({
+      decisionId: z.string(),
+      points: z.number(),
+      violation: z.enum(['duration_short', 'duration_long', 'opposition_low']),
+    })
+  ),
+});
+
 const PhraseSchema = z.object({
   phraseId: Id,
   difficulty: z.enum(['simple', 'complex', 'advanced']),
@@ -74,6 +109,7 @@ const PerformanceStateSchema = z.object({
   order: z.number().int(),
   fencerIds: z.array(z.string()),
   status: Status,
+  category: Category.nullable(),
   /** Étape suivante permise (règle du moteur) ; null : aucune */
   nextStatus: Status.nullable(),
   ballots: z.array(
@@ -171,6 +207,9 @@ export const artisticOperations = {
         .optional()
         .describe('Absent : à la suite des prestations inscrites'),
       fencerIds: z.array(Id).max(50),
+      category: Category.optional().describe(
+        'Laser : duel, bataille ou ensemble ; absent : aucun contrôle de chronométrage'
+      ),
       ...Write,
     }),
     output: z.object({
@@ -213,6 +252,48 @@ export const artisticOperations = {
     }),
     permissions: [GROUPE_SAISIE],
     mcp: { name: 'submit_artistic_ballot', title: 'Enregistrer un bulletin artistique' },
+  }),
+  markArtisticTime: command({
+    description:
+      'Relève un temps pour une prestation laser, sur l’horloge du moteur : début ou fin de performance (ding), début ou fin d’une action d’opposition (combattants engagés pour une bataille). Un relevé par chronométreur, plusieurs chronométreurs possibles, relevés conservés sans écrasement. Refusé hors séquence (début deux fois, fin avant début…), sans catégorie de prestation, ou si le profil n’a pas de chronométrage.',
+    input: z.object({
+      competitionId: CompetitionId,
+      performanceId: Id,
+      timekeeperId: Id,
+      kind: TimeKind,
+      fighters: z.number().int().min(1).max(20).optional(),
+      ...Write,
+    }),
+    output: z.object({
+      dryRun: z.boolean(),
+      at: z.number().nullable(),
+      revision: Revision,
+    }),
+    permissions: [GROUPE_SAISIE],
+    mcp: { name: 'mark_artistic_time', title: 'Relever un temps de prestation artistique' },
+  }),
+  getArtisticTiming: query({
+    description:
+      'Chronométrage d’une prestation laser, par chronométreur : durée de performance, temps d’opposition (respiration de 5 s comprise), contrôles du règlement (durée, 60 % duel / 50 % bataille) et propositions de pénalité, avec l’heure du moteur pour afficher un chrono qui survit à un rafraîchissement. Une proposition n’est pas une décision : aucun point n’est déduit.',
+    input: z.object({ competitionId: CompetitionId, performanceId: Id }),
+    output: z.object({
+      serverNow: z.number(),
+      category: Category.nullable(),
+      limits: z
+        .object({
+          minMs: z.number(),
+          maxMs: z.number(),
+          oppositionRatio: z.number().nullable(),
+          minFighters: z.number(),
+        })
+        .nullable(),
+      timekeepers: z.array(TimekeeperSheetSchema),
+      /** Écart entre les relevés terminés, pour que le DT tranche */
+      divergence: z.object({ durationMs: z.number(), oppositionMs: z.number() }).nullable(),
+      provisional: z.boolean(),
+    }),
+    permissions: ['competition:read'],
+    mcp: { name: 'get_artistic_timing', title: 'Chronométrage d’une prestation artistique' },
   }),
   closeArtisticBallot: command({
     description:

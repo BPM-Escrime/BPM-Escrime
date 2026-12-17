@@ -10,6 +10,7 @@ import { useTranslation } from '../../hooks/useTranslation';
 import { useArtisticState, type ArtisticStateDTO } from '../../hooks/useArtisticState';
 import { Button } from '../common/Button';
 import JudgeSheet from './JudgeSheet';
+import TimekeeperPanel from './TimekeeperPanel';
 
 type Performance = ArtisticStateDTO['performances'][number];
 type Program = 'single' | 'technique' | 'free';
@@ -26,6 +27,7 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
   const [judgeId, setJudgeId] = useState('');
   const [program, setProgram] = useState<Program | ''>('');
   const [penalty, setPenalty] = useState('');
+  const [category, setCategory] = useState<'' | 'duel' | 'battle' | 'ensemble'>('');
 
   const profile = useMemo(
     () => profiles.find(p => p.id === state?.profile?.profileId),
@@ -36,6 +38,7 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
   const perfs = state.performances;
   const chosen: Performance | undefined = perfs.find(p => p.performanceId === perfId);
   const judges = state.jury?.judgeIds ?? [];
+  const laser = profile.discipline === 'laser_choreography';
   const chosenProgram = (program || profile.programs[0]) as Program;
   const rank = new Map(state.ranking.map(r => [r.id, r]));
   const titleOf = (id: string) => perfs.find(p => p.performanceId === id)?.title ?? id;
@@ -88,6 +91,7 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
               competitionId: competition.id,
               title: title.trim(),
               fencerIds: [],
+              ...(laser && category ? { category } : {}),
             }).then(() => setTitle(''));
           }}
         >
@@ -96,6 +100,20 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
             value={title}
             onChange={e => setTitle(e.target.value)}
           />
+          {laser && (
+            <select
+              aria-label={t('artistic.category')}
+              value={category}
+              onChange={e => setCategory(e.target.value as typeof category)}
+            >
+              <option value="">{t('artistic.category_none')}</option>
+              {(['duel', 'battle', 'ensemble'] as const).map(c => (
+                <option key={c} value={c}>
+                  {t(`artistic.category_${c}`)}
+                </option>
+              ))}
+            </select>
+          )}
           <Button type="submit">{t('artistic.add_performance')}</Button>
         </form>
         <table>
@@ -195,6 +213,15 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
           />
         )}
       </section>
+
+      {laser && chosen && chosen.category && (
+        <TimekeeperPanel
+          key={chosen.performanceId}
+          competitionId={competition.id}
+          performance={chosen}
+          run={run as never}
+        />
+      )}
 
       <section aria-labelledby="artistic-penalty">
         <h3 id="artistic-penalty">{t('artistic.penalty')}</h3>

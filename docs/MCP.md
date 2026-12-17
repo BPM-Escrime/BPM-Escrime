@@ -244,11 +244,11 @@ compris) reste à faire, de même que le calcul du tableau déplacé de `src/ren
 
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-## Référence des outils (135)
+## Référence des outils (137)
 
 Générée depuis les schémas des outils (`src/main/mcp/*Tools.ts`).
 
-### En lecture (50)
+### En lecture (51)
 
 ### `list_competitions` — Lister les épreuves
 
@@ -641,6 +641,15 @@ Aucun argument.
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
 
+### `get_artistic_timing` — Chronométrage d’une prestation artistique
+
+*lecture.* Chronométrage d’une prestation laser, par chronométreur : durée de performance, temps d’opposition (respiration de 5 s comprise), contrôles du règlement (durée, 60 % duel / 50 % bataille) et propositions de pénalité, avec l’heure du moteur pour afficher un chrono qui survit à un rafraîchissement. Une proposition n’est pas une décision : aucun point n’est déduit.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `performanceId` | string | oui |  |
+
 ### `get_artistic_ballot` — Bulletin d’un juge artistique
 
 *lecture.* Bulletin courant d’un juge pour une prestation et un programme : phrases (difficulté, note, annotation « manquante ») et critères artistiques, avec sa version. Vide (version 0) tant que rien n’est envoyé. Une note à null n’est pas encore saisie.
@@ -652,7 +661,7 @@ Aucun argument.
 | `program` | `single`, `technique`, `free` | oui |  |
 | `judgeId` | string | oui |  |
 
-### En écriture, sur autorisation (85)
+### En écriture, sur autorisation (86)
 
 ### `create_competition` — Créer une épreuve
 
@@ -1444,6 +1453,7 @@ Aucun argument.
 | `title` | string | oui |  |
 | `order` | integer |  | Absent : à la suite des prestations inscrites |
 | `fencerIds` | string[] | oui |  |
+| `category` | `duel`, `battle`, `ensemble` |  | Laser : duel, bataille ou ensemble ; absent : aucun contrôle de chronométrage |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
@@ -1473,6 +1483,21 @@ Aucun argument.
 | `judgeId` | string | oui |  |
 | `phrases` | object[] | oui |  |
 | `criteria` | object |  |  |
+| `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
+| `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
+| `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
+### `mark_artistic_time` — Relever un temps de prestation artistique
+
+*écriture.* Relève un temps pour une prestation laser, sur l’horloge du moteur : début ou fin de performance (ding), début ou fin d’une action d’opposition (combattants engagés pour une bataille). Un relevé par chronométreur, plusieurs chronométreurs possibles, relevés conservés sans écrasement. Refusé hors séquence (début deux fois, fin avant début…), sans catégorie de prestation, ou si le profil n’a pas de chronométrage.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `performanceId` | string | oui |  |
+| `timekeeperId` | string | oui |  |
+| `kind` | `performance_start`, `performance_end`, `opposition_start`, `opposition_stop` | oui |  |
+| `fighters` | integer |  |  |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
