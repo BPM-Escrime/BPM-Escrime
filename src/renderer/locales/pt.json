@@ -3684,6 +3684,8 @@
     "col_strip": "Pista",
     "col_bout": "Assalto",
     "col_score": "Resultado",
+    "cancel_bout": "Anular combate",
+    "cancel_bout_confirm": "Anular este combate? Será removido dos resultados e das estatísticas de ambos os esgrimistas.",
     "remote": "Introdução remota",
     "remote_start": "Ativar a introdução remota",
     "remote_stop": "Desativar",

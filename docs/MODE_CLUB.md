@@ -136,6 +136,9 @@ cours (plage début → fin modifiable, retenue pour la séance), recherche, car
 - Score saisi par le maître d'armes, ou sur une tablette arbitre (saisie distante).
 - Chaque combat est enregistré avec la séance, la piste, les tireurs, les scores, le vainqueur,
   la durée, la façon dont le score a été saisi et l'heure.
+- **Annuler un combat terminé** (bouton corbeille dans les résultats de la séance, séance ouverte ou
+  passée, après confirmation) : le combat quitte les résultats et toutes les statistiques des deux
+  tireurs (bilan, classement, face-à-face, progression, zones).
 
 ### Saisie distante en séance
 
