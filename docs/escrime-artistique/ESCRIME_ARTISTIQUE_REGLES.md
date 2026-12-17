@@ -1,0 +1,42 @@
+# Escrime artistique — règles de calcul (domaine `src/shared/domain/artistic`)
+
+Décision : [ADR-0087](../adr/0087-escrime-artistique-domaine-profils.md). Épique #2302.
+Annexe laser : [ANNEXE-NOTATION-SANS-N3.md](ANNEXE-NOTATION-SANS-N3.md).
+
+## Profils (immuables, versionnés)
+
+| Profil                    | Formule                  | N3     | Statut                                            |
+| ------------------------- | ------------------------ | ------ | ------------------------------------------------- |
+| `laser-asl-ffe-2026-2027` | `laser_nfj_2n1_n2`       | absent | officiel ; extrêmes retirés (option) = provisoire |
+| `classical-ffe-2024-v4.1` | `classical_two_programs` | absent | **provisoire** (règles non confirmées)            |
+
+Une configuration N3 sur ces profils est refusée (`checkArtisticConfig`).
+
+## Laser 2026-2027 (Livret 4, § 3 et 7)
+
+```text
+N1  = moyenne(note de phrase /10 × coefficient 0,8 | 0,9 | 1)      zéro explicite compté, pas de limite de phrases
+N2  = moyenne(histoire, scénographie, espace, harmonie, interprétation)   chacun /10
+NFJ = 2 × N1 + N2                                                  sur 30, sans N3, sans renormalisation
+NFP = moyenne des NFJ − P                                          P = décisions validées ; B désactivée
+```
+
+Départage : sans pénalité, meilleur N1, meilleur N2, jury. Jury de 5 à 8 juges.
+
+## Classique v4.1 (provisoire)
+
+```text
+Technique : note du juge = moyenne des niveaux présents de (moyenne des notes du niveau × coefficient)
+Libre     : note du juge = (note technique + moyenne des six critères) / 2
+Final     = (moyenne Technique + moyenne Libre) / 2 − pénalités validées
+```
+
+Départage : sans pénalité, meilleure note technique, jury. À confirmer par un référent, par cas de
+référence : agrégation par niveau, retrait des extrêmes, échelle des six critères, arrondis.
+Aucune variante `2×N1+N2` en classique.
+
+## Invariants
+
+- Note absente (`null`) ≠ zéro : bulletin incomplet, pas de note finale.
+- Les signalements (cartons) ne modifient aucune note ; seules les décisions validées s'appliquent.
+- Aucun arrondi intermédiaire.

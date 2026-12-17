@@ -1,0 +1,32 @@
+/**
+ * BPM - Escrime - Moyennes et retrait des extrêmes, sans arrondi intermédiaire (docs/adr/0087).
+ * Licensed under GPL-3.0
+ */
+
+export function mean(values: readonly number[]): number | null {
+  if (values.length === 0) return null;
+  return values.reduce((a, b) => a + b, 0) / values.length;
+}
+
+export function isValidMark(value: number | null, max: number): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= max;
+}
+
+/** Écarte une plus haute et une plus basse note (indices, stable) ; rien sous `minCount`. */
+export function extremeIndexes(values: readonly number[], minCount: number): readonly number[] {
+  if (values.length < Math.max(3, minCount)) return [];
+  let lo = 0;
+  let hi = 0;
+  values.forEach((v, i) => {
+    if (v < values[lo]) lo = i;
+    if (v > values[hi]) hi = i;
+  });
+  return lo === hi ? [] : [lo, hi];
+}
+
+export function sumPenalties(decisions: readonly { points: number; eliminated?: boolean }[]) {
+  return {
+    points: decisions.reduce((a, d) => a + (d.eliminated ? 0 : d.points), 0),
+    eliminated: decisions.some(d => d.eliminated === true),
+  };
+}
