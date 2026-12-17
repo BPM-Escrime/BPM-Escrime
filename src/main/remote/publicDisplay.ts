@@ -20,10 +20,10 @@ export const PUBLIC_DISPLAY_ASSETS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * Scripts externalisés des pages (`/_a/<hash>.js`, pageStore.ts) : le script inline de l'overlay
+ * Scripts externalisés des pages (`/_a/<hash>.js`, hash base64url, pageStore.ts) : le script inline de l'overlay
  * en fait partie. Du code seul, jamais de donnée.
  */
-const EXTERNAL_PAGE_SCRIPT = /^\/_a\/[a-f0-9]+\.js$/;
+const EXTERNAL_PAGE_SCRIPT = /^\/_a\/[A-Za-z0-9_-]+\.js$/;
 
 /** Fichier statique servi sur le port d'affichage (page overlay et ses scripts). */
 export function isPublicDisplayAsset(path: string): boolean {

@@ -13,6 +13,10 @@ import {
   publicDisplayPort,
   publicDisplayRoute,
 } from './publicDisplay';
+import * as fs from 'fs';
+import * as path from 'path';
+import { buildPage } from './pageStore';
+import type { StoredBody } from './pageStore';
 import { PublicDisplay, type PublicDisplayDeps } from './publicDisplayServer';
 import type { Arena, ArenaUpdate } from '../../shared/types/remote';
 
@@ -52,6 +56,20 @@ describe('publicDisplayPort', () => {
   });
 });
 
+describe('page overlay réelle', () => {
+  it('chaque <script src> local de la page construite est servi par le port d’affichage', () => {
+    const html = fs.readFileSync(path.join(__dirname, '../../remote/overlay.html'), 'utf-8');
+    const assets = new Map<string, StoredBody>();
+    const page = buildPage(html, assets);
+    const built = page.body.toString('utf-8');
+    const srcs = [...built.matchAll(/<script[^>]*\ssrc="(\/[^"]+)"/g)].map(m => m[1]);
+    expect(assets.size).toBeGreaterThan(0);
+    for (const url of [...srcs, ...assets.keys()]) {
+      expect(publicDisplayRoute('GET', url), url).not.toBeNull();
+    }
+  });
+});
+
 describe('publicDisplayRoute', () => {
   it('sert la page overlay en GET et HEAD, avec ou sans alias', () => {
     expect(publicDisplayRoute('GET', '/arene1/overlay')).toEqual({ kind: 'overlay' });
@@ -73,6 +91,7 @@ describe('publicDisplayRoute', () => {
 
   it('sert les scripts externalisés des pages (/_a/<hash>.js) seulement', () => {
     expect(publicDisplayRoute('GET', '/_a/0a1b2c3d.js')).toEqual({ kind: 'asset' });
+    expect(publicDisplayRoute('GET', '/_a/1deaNQOehgsyve9H.js')).toEqual({ kind: 'asset' });
     expect(publicDisplayRoute('GET', '/_a/../secret.js')).toBeNull();
     expect(publicDisplayRoute('GET', '/_a/0a1b2c3d.css')).toBeNull();
   });

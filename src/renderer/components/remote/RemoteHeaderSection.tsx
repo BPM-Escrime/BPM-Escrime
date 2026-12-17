@@ -115,7 +115,7 @@ export function RemoteHeaderSection({ ctx }: { ctx: RemoteScoreManagerCtx }) {
                       }}
                       disabled={isLoading}
                     />{' '}
-                    {t('rsm.public_display')}
+                    {t('rsm.public_display', { port: remotePort + 1000 })}
                   </label>
                   <button
                     className="btn-secondary"
