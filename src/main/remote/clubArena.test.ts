@@ -131,8 +131,9 @@ describe('cartes scannées sur la tablette arbitre (#1872)', () => {
       scoreA: 5,
       scoreB: 3,
     };
-    d.club.listBouts.mockReturnValue([fin, { id: 'x', status: 'pending' }]);
-    d.club.getMember = vi.fn((id: string) => (id === 'a' ? anne : paul));
+    const club = d.club as unknown as Record<string, ReturnType<typeof vi.fn>>;
+    club.listBouts.mockReturnValue([fin, { id: 'x', status: 'pending' }]);
+    club.getMember = vi.fn((id: string) => (id === 'a' ? anne : paul));
     expect(listSessionFinishedBouts(d)).toEqual([
       { id: 'f1', strip: 1, nameA: 'MARTIN Anne', nameB: 'DURAND Paul', scoreA: 5, scoreB: 3 },
     ]);
