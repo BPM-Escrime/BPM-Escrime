@@ -202,7 +202,9 @@ const DeliberationPanel: React.FC<{
                             incidentId: i.incidentId,
                             accepted: true,
                             authorityId,
-                            ...(!i.proposed && Number.isFinite(pts) ? { points: pts } : {}),
+                            ...(!i.proposed && points.trim() !== '' && Number.isFinite(pts)
+                              ? { points: pts }
+                              : {}),
                           })
                         }
                       >

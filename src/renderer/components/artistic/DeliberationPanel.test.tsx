@@ -91,6 +91,20 @@ describe('DeliberationPanel', () => {
     expect(screen.getByText('1/2')).toBeInTheDocument();
   });
 
+  it('motif libre : points saisis envoyés, champ vide : aucun point envoyé', () => {
+    delib = base({
+      incidents: [incident({ thresholdMet: true, reason: 'other', proposed: null })],
+    });
+    setup();
+    fireEvent.click(screen.getByText('artistic.accept'));
+    expect(last()[1].points).toBeUndefined();
+    fireEvent.change(screen.getByLabelText('artistic.penalty_points'), {
+      target: { value: '1,5' },
+    });
+    fireEvent.click(screen.getByText('artistic.accept'));
+    expect(last()[1].points).toBe(1.5);
+  });
+
   it('accepter est bloqué sous le seuil ; compteurs séparés ; notes masquées', () => {
     delib = base();
     setup();
