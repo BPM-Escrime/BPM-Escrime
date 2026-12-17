@@ -103,6 +103,9 @@ describe('CSV', () => {
     expect(csvCell('di"t')).toBe('"di""t"');
     expect(csvCell('=1+1')).toBe("'=1+1");
     expect(csvCell('-2')).toBe("'-2");
+    expect(csvCell('+1')).toBe("'+1");
+    expect(csvCell('@x')).toBe("'@x");
+    expect(csvCell('\tx')).toBe("'\tx");
     expect(csvCell(3)).toBe('3');
     expect(csvCell(null)).toBe('');
   });
@@ -114,5 +117,49 @@ describe('CSV', () => {
     expect(csv[0]).toContain('note_finale');
     expect(csv[1].startsWith('1;1;T-a;f1;published;')).toBe(true);
     expect(resultsDetailCsvOf(report).split('\r\n')[1]).toContain(';single;j1;complete;');
+  });
+
+  it('valeurs exactes sans arrondi ; note absente : cellule vide, jamais zéro', () => {
+    const complete = projectArtistic([...head, ...perf('a', 1, 7, 'published')]);
+    const row = resultsReportOf(complete, 'published').rows[0];
+    const csv = resultsCsvOf(resultsReportOf(complete, 'published'), () => '').split('\r\n')[1];
+    expect(csv.split(';')[8]).toBe(String(row.final));
+    const incomplete = projectArtistic([
+      ...head,
+      ev(E.performanceRegistered, { performanceId: 'z', title: 'Z', order: 1, fencerIds: [] }),
+      ev(E.ballotSubmitted, {
+        performanceId: 'z',
+        program: 'single',
+        judgeId: 'j1',
+        phrases: [{ phraseId: 'p1', difficulty: 'simple', mark: null }],
+        criteria: crit,
+      }),
+      ...steps.map(s => ev(E.statusChanged, { performanceId: 'z', status: s })),
+    ]);
+    const cells = resultsCsvOf(resultsReportOf(incomplete, 'published'), () => '')
+      .split('\r\n')[1]
+      .split(';');
+    expect(cells[0]).toBe('');
+    expect(cells[8]).toBe('');
+  });
+
+  it('signalements de carton : absents du fichier tant qu’aucune décision n’est appliquée', () => {
+    const s = projectArtistic([
+      ...head,
+      ...perf('a', 1, 8, 'published'),
+      ev(E.penaltyReported, {
+        performanceId: 'a',
+        reportId: 'r1',
+        program: 'single',
+        phraseId: 'p1',
+        elapsedMs: null,
+        color: 'red',
+        reason: 'dangerous_execution',
+        authorId: 'j1',
+      }),
+    ]);
+    const row = resultsReportOf(s, 'published').rows[0];
+    expect(row.penalties).toEqual([]);
+    expect(row.penaltyTotal).toBe(0);
   });
 });

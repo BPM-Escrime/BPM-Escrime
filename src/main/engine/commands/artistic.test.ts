@@ -1268,6 +1268,7 @@ d('délibération et cartons (docs/adr/0090)', () => {
     expect(JSON.stringify(validated)).not.toContain(other);
     const csv = await text('csv');
     expect(csv.startsWith('\uFEFFrang;passage;titre')).toBe(true);
+    expect((await text('csv_detail')).startsWith('\uFEFF')).toBe(true);
     expect((await text('csv_detail')).split('\r\n')[1]).toContain(';single;j1;');
     const f = await call('getArtisticResultsFile', { competitionId: id, format: 'csv_detail' });
     expect(f.fileName).toMatch(/^Resultats_artistique-validated-detail_.*\.csv$/);
@@ -1314,5 +1315,46 @@ d('fichiers de résultats : une épreuve, un classement (docs/adr/0091)', () => 
     expect((await rows(a)).map((r: any) => r.title)).toEqual(['Alpha']);
     expect((await rows(b)).map((r: any) => r.title)).toEqual(['Beta']);
     expect((await rows(a))[0].rank).toBe(1);
+  });
+
+  it('participants nommés par le moteur dans le CSV et le JSON', async () => {
+    const id = competition();
+    await call('setArtisticProfile', { competitionId: id, profileId: 'laser-asl-ffe-2026-2027' });
+    await call('composeArtisticJury', { competitionId: id, judgeIds: ['j1'] });
+    db.addFencer(id, {
+      lastName: 'DUPONT',
+      firstName: 'Jean',
+      gender: Gender.MALE,
+      club: 'ASL',
+    } as never);
+    const fencerId = db.getFencersByCompetition(id)[0].id;
+    const perf = (
+      await call('registerArtisticPerformance', {
+        competitionId: id,
+        title: 'Duel',
+        fencerIds: [fencerId],
+      })
+    ).performanceId;
+    await call('submitArtisticBallot', {
+      competitionId: id,
+      performanceId: perf,
+      program: 'single',
+      judgeId: 'j1',
+      phrases: phrases(8),
+      criteria: CRIT,
+    });
+    for (const status of ['called', 'ready', 'running', 'finished', 'deliberating', 'validated'])
+      await call('changeArtisticPerformanceStatus', {
+        competitionId: id,
+        performanceId: perf,
+        status,
+      });
+    const read = async (format: string) =>
+      Buffer.from(
+        (await call('getArtisticResultsFile', { competitionId: id, format })).content,
+        'base64'
+      ).toString('utf8');
+    expect(await read('csv')).toContain('Jean DUPONT');
+    expect(JSON.parse(await read('json')).rows[0].participants).toEqual(['Jean DUPONT']);
   });
 });

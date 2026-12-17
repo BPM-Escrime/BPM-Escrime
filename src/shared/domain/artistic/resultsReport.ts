@@ -140,7 +140,8 @@ export function csvCell(value: string | number | null | undefined): string {
   return /[";\n\r]/.test(text) ? `"${text.split('"').join('""')}"` : text;
 }
 
-const num = (n: number | null): string => (n === null ? '' : String(Math.round(n * 1e6) / 1e6));
+/** Valeur exacte du calcul, sans arrondi (docs/adr/0087 : l'arrondi d'affichage est celui du tableur) ; absente : cellule vide */
+const num = (n: number | null): string => (n === null ? '' : String(n));
 
 /** Classement : une ligne par prestation ; participants nommés par l'appelant (jamais le domaine) */
 export function resultsCsvOf(

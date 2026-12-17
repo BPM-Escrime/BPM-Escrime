@@ -163,6 +163,7 @@ export const artisticOperations = {
     }),
     output: z.object({ fileName: z.string(), content: z.string() }),
     permissions: ['competition:read'],
+    mcp: { name: 'get_artistic_results_file', title: 'Fichier de résultats artistiques' },
   }),
   listArtisticProfiles: query({
     description:

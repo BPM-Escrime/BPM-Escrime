@@ -33,6 +33,8 @@ format : il n'est pas utilisé.
    `invalid_input` (catalogue existant).
 6. **CSV** : séparateur `;`, UTF-8 avec BOM, fin de ligne CRLF ; une cellule texte commençant par `=`,
    `+`, `-`, `@` ou une tabulation est précédée d'une apostrophe (injection de formule). Les
+   valeurs sont celles du calcul, sans arrondi ni zéro de remplacement : une note absente est une
+   cellule vide (ADR-0087). Les
    participants sont nommés par le moteur à partir de l'épreuve ; le domaine ne reçoit que des
    identifiants.
 7. **Interface** : choix de la portée et trois boutons d'export près du classement. Aucune règle dans
