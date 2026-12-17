@@ -10637,7 +10637,7 @@ compris) reste à faire, de même que le calcul du tableau déplacé de <code>sr
 </tbody>
 </table>
 <h3 id="register_artistic_performance--inscrire-une-prestation-artistique"><code>register_artistic_performance</code> — Inscrire une prestation artistique<a class="headerlink" href="#register_artistic_performance--inscrire-une-prestation-artistique" title="Permanent link">&para;</a></h3>
-<p><em>écriture.</em> Inscrit une prestation (titre, numéro de passage, participants par identifiant). Profil posé requis. État initial « planned ».</p>
+<p><em>écriture.</em> Inscrit une prestation (titre, numéro de passage attribué à la suite si absent, participants par identifiant). Profil posé requis. État initial « planned ».</p>
 <table>
 <thead>
 <tr>
@@ -10663,8 +10663,8 @@ compris) reste à faire, de même que le calcul du tableau déplacé de <code>sr
 <tr>
 <td><code>order</code></td>
 <td>integer</td>
-<td>oui</td>
 <td></td>
+<td>Absent : à la suite des prestations inscrites</td>
 </tr>
 <tr>
 <td><code>fencerIds</code></td>

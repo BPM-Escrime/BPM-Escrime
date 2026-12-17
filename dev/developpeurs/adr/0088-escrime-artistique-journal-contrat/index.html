@@ -3050,7 +3050,7 @@
 
 <h1 id="adr-0088--escrime-artistique--état-rejoué-depuis-le-journal-groupe-de-contrat-contractartistic-sans-migration-sql">ADR-0088 — Escrime artistique : état rejoué depuis le journal, groupe de contrat <code>contractArtistic</code>, sans migration SQL<a class="headerlink" href="#adr-0088--escrime-artistique--état-rejoué-depuis-le-journal-groupe-de-contrat-contractartistic-sans-migration-sql" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302)</li>
+<li><strong>Statut</strong> : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302) ; amendée le 2026-12-17 (format de l'épreuve lu du journal, écran du poste, et étape suivante permise <code>nextStatus</code> donnée par <code>getArtisticState</code> ; format validé par le mainteneur : « Format à la création », reste couvert par la validation d'ADR déléguée ci-dessus)</li>
 <li><strong>Date</strong> : 2026-12-17</li>
 <li><strong>Tickets</strong> : EA-02 #2305, EA-05 #2309, EA-11 #2314, EA-12 #2315 ; suite de <a href="../0087-escrime-artistique-domaine-profils/">ADR-0087</a> ; s'appuie sur <a href="../0005-journal-un-fait-un-chemin/">ADR-0005</a>, <a href="../0006-expected-revision/">0006</a>, <a href="../0007-format-evenement/">0007</a>, <a href="../0008-nommage-contrat/">0008</a>, <a href="../0009-codes-erreur/">0009</a>, <a href="../0017-projections-etat-epreuve/">0017</a></li>
 </ul>
@@ -3079,7 +3079,7 @@ le poste seul et les écrans servis par le poste peuvent avancer dès maintenant
 <li><strong>Contrat</strong> (ADR-0008) : groupe <code>contractArtistic.ts</code>. Commandes : <code>setArtisticProfile</code>,
   <code>registerArtisticPerformance</code>, <code>composeArtisticJury</code>, <code>submitArtisticBallot</code>,
   <code>decideArtisticPenalty</code>, <code>changeArtisticPerformanceStatus</code>. Requêtes : <code>listArtisticProfiles</code>,
-  <code>getArtisticState</code> (projection, notes explicables, classement ; calcul par le domaine, jamais
+  <code>getArtisticState</code> (projection, étape suivante permise de chaque prestation <em>(Amendé le 2026-12-17 : remplace « <code>getArtisticState</code> (projection, »)</em>, notes explicables, classement ; calcul par le domaine, jamais
   par l'écran). Outils MCP en snake_case. Droits : saisie des bulletins <code>score:write</code> (groupe
   saisie), le reste <code>competition:write</code> ; lecture <code>competition:read</code>.</li>
 <li><strong>Règles du moteur</strong> : profil figé dès la première prestation (toute nouvelle pose est refusée) ; jury composé obligatoire avant le premier bulletin ; une configuration que le
@@ -3089,10 +3089,17 @@ le poste seul et les écrans servis par le poste peuvent avancer dès maintenant
 finished → deliberating → validated → published</code>, avec <code>interrupted</code> depuis <code>running</code>,
   retour à <code>running</code> ; <code>withdrawn</code>, <code>excluded</code>, <code>cancelled</code> depuis tout état ni publié ni déjà sorti.
   La réouverture d'une prestation validée n'est pas dans ce lot.</li>
+<li><em>(Ajouté le 2026-12-17, lot écran du poste, validé par le mainteneur : « Format à la création »)</em>
+  <strong>Une épreuve est artistique quand son journal porte <code>ArtisticProfileSet</code></strong> : aucun champ de
+  format ni migration. À la création, la fenêtre de nouvelle épreuve propose le format (sportif,
+  classique FFE v4.1, laser ASL-FFE 2026-2027) ; l'écran appelle <code>createCompetition</code> (arme laser
+  pour le profil laser, à la carte pour le classique) puis <code>setArtisticProfile</code>. À l'ouverture,
+  l'écran lit <code>getArtisticState</code> : profil présent, écran artistique (<code>ArtisticView</code>) à la place
+  des phases sportives ; sinon écran sportif. L'écran reste un client du contrat : aucun calcul.</li>
 <li><strong>Transport</strong> : opérations d'épreuve ordinaires ; Socket.IO refuse les commandes jusqu'à
   #1982 (ADR-0020). Pas de nouveau canal IPC.</li>
 <li><strong>Hors lot</strong> : sélection de la formule de déroulement (#2013, ADR-0036/0037), référence à une
-  révision de chorégraphie (ADR-0027), écrans, PDF, publication, signalements des assesseurs.</li>
+  révision de chorégraphie (ADR-0027), PDF, publication, signalements des assesseurs. <em>(Amendé le 2026-12-17 : remplace « …, écrans, PDF, … » ; l'écran du poste est livré, les écrans des tablettes (juges, assesseurs, délibération) restent hors lot.)</em></li>
 </ul>
 <h2 id="conséquences">Conséquences<a class="headerlink" href="#conséquences" title="Permanent link">&para;</a></h2>
 <ul>
