@@ -5618,6 +5618,15 @@
     "category_none": "Без хронометража",
     "category_duel": "Дуэль",
     "category_battle": "Баталия",
-    "category_ensemble": "Ансамбль"
+    "category_ensemble": "Ансамбль",
+    "import_chore": "Импорт хореографии (.chore)",
+    "chore_imported": "Хореография «{{title}}» импортирована: найдено фехтовальщиков — {{matched}}, неизвестных — {{unmatched}}.",
+    "chore_warning_title_missing": "Файл без названия: использовано «Без названия».",
+    "chore_warning_category_unknown": "В файле нет фехтовальщиков: категорию нужно выбрать вручную.",
+    "chore_warning_kata_unsupported": "Один фехтовальщик (ката): категория не поддерживается.",
+    "chore_warning_duration_missing": "Длительность в файле не указана.",
+    "chore_warning_fighters_unmatched": "Некоторые фехтовальщики не найдены по номеру лицензии.",
+    "chore_warning_fighters_truncated": "Найдено более 50 фехтовальщиков: список обрезан.",
+    "declared": "Указано в хореографии: длительность {{duration}}, противодействие {{opposition}}, фраз: {{phrases}}."
   }
 }

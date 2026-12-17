@@ -5618,6 +5618,15 @@
     "category_none": "Ohne Zeitmessung",
     "category_duel": "Duell",
     "category_battle": "Schlacht",
-    "category_ensemble": "Ensemble"
+    "category_ensemble": "Ensemble",
+    "import_chore": "Choreografie importieren (.chore)",
+    "chore_imported": "Choreografie „{{title}}“ importiert: {{matched}} Fechter gefunden, {{unmatched}} unbekannt.",
+    "chore_warning_title_missing": "Datei ohne Titel: „Ohne Titel“ verwendet.",
+    "chore_warning_category_unknown": "Kein Fechter in der Datei: Kategorie von Hand wählen.",
+    "chore_warning_kata_unsupported": "Nur ein Fechter (Kata): Kategorie nicht unterstützt.",
+    "chore_warning_duration_missing": "Dauer in der Datei nicht angegeben.",
+    "chore_warning_fighters_unmatched": "Einige Fechter wurden nicht anhand ihrer Lizenznummer gefunden.",
+    "chore_warning_fighters_truncated": "Mehr als 50 Fechter gefunden: Liste gekürzt.",
+    "declared": "Von der Choreografie angegeben: Dauer {{duration}}, Gegenwirkung {{opposition}}, {{phrases}} Phrase(n)."
   }
 }

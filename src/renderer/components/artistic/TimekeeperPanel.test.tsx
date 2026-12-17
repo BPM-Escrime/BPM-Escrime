@@ -54,6 +54,26 @@ const setup = () =>
   );
 const sent = () => (run.mock.calls[run.mock.calls.length - 1] as unknown as [string, any])[1];
 
+describe('TimekeeperPanel : valeurs déclarées', () => {
+  it('affiche la durée et l’opposition déclarées par la chorégraphie importée', () => {
+    timing = base([]);
+    render(
+      <TimekeeperPanel
+        competitionId="c1"
+        performance={
+          {
+            performanceId: 'p1',
+            declared: { durationMs: 180000, oppositionMs: null, phrases: 4, fighters: 2 },
+          } as never
+        }
+        run={run as never}
+      />
+    );
+    expect(screen.getByText(/artistic\.declared/)).toHaveTextContent('"duration":"3:00"');
+    expect(screen.getByText(/artistic\.declared/)).toHaveTextContent('"opposition":"—"');
+  });
+});
+
 describe('TimekeeperPanel', () => {
   beforeEach(() => run.mockClear());
 

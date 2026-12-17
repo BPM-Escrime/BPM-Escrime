@@ -5618,6 +5618,15 @@
     "category_none": "No timing",
     "category_duel": "Duel",
     "category_battle": "Battle",
-    "category_ensemble": "Ensemble"
+    "category_ensemble": "Ensemble",
+    "import_chore": "Import a choreography (.chore)",
+    "chore_imported": "Choreography “{{title}}” imported: {{matched}} fencer(s) found, {{unmatched}} unknown.",
+    "chore_warning_title_missing": "File has no title: “Untitled” used.",
+    "chore_warning_category_unknown": "No fighter in the file: choose the category by hand.",
+    "chore_warning_kata_unsupported": "Single fighter (kata): category not supported.",
+    "chore_warning_duration_missing": "No durations in the file.",
+    "chore_warning_fighters_unmatched": "Some fighters were not found by licence number.",
+    "chore_warning_fighters_truncated": "More than 50 fencers found: list truncated.",
+    "declared": "Declared by the choreography: duration {{duration}}, opposition {{opposition}}, {{phrases}} phrase(s)."
   }
 }

@@ -5,6 +5,7 @@
  */
 
 import type { TimeMark } from './timing';
+import type { DeclaredChoreography } from './choreImport';
 import type {
   ArtisticConfig,
   PerformanceCategory,
@@ -111,6 +112,8 @@ export interface PerformanceState {
   readonly status: PerformanceStatus;
   /** Catégorie laser (duel, bataille, ensemble) ; absente : aucun contrôle de chronométrage. */
   readonly category: PerformanceCategory | null;
+  /** Valeurs déclarées par une chorégraphie importée (.chore) ; null : prestation saisie à la main. */
+  readonly declared: DeclaredChoreography | null;
   /** Relevés des chronométreurs, dans l'ordre du journal (faits, jamais écrasés). */
   readonly timeMarks: readonly TimeMark[];
   readonly ballots: readonly StoredBallot[];
@@ -153,6 +156,7 @@ interface EventPayload {
   eliminated?: boolean;
   status: PerformanceStatus;
   category?: PerformanceCategory;
+  declared?: DeclaredChoreography;
   timekeeperId: string;
   kind: TimeMark['kind'];
   at: number;
@@ -186,6 +190,7 @@ export function projectArtistic(events: readonly ArtisticReplayEvent[]): Artisti
           fencerIds: p.fencerIds,
           status: 'planned',
           category: p.category ?? null,
+          declared: p.declared ?? null,
           timeMarks: [],
           ballots: [],
           penalties: [],

@@ -159,6 +159,7 @@ describe('droits du contrat (ADR-0054)', () => {
         // Escrime artistique (docs/adr/0088) : groupe OU competition:write
         'setArtisticProfile',
         'registerArtisticPerformance',
+        'importArtisticChoreography',
         'composeArtisticJury',
         'decideArtisticPenalty',
         'changeArtisticPerformanceStatus',

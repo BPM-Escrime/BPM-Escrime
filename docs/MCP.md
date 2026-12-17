@@ -244,7 +244,7 @@ compris) reste à faire, de même que le calcul du tableau déplacé de `src/ren
 
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-## Référence des outils (137)
+## Référence des outils (138)
 
 Générée depuis les schémas des outils (`src/main/mcp/*Tools.ts`).
 
@@ -661,7 +661,7 @@ Aucun argument.
 | `program` | `single`, `technique`, `free` | oui |  |
 | `judgeId` | string | oui |  |
 
-### En écriture, sur autorisation (86)
+### En écriture, sur autorisation (87)
 
 ### `create_competition` — Créer une épreuve
 
@@ -1483,6 +1483,19 @@ Aucun argument.
 | `judgeId` | string | oui |  |
 | `phrases` | object[] | oui |  |
 | `criteria` | object |  |  |
+| `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
+| `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
+| `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
+### `import_artistic_choreography` — Importer une chorégraphie .chore
+
+*écriture.* Inscrit une prestation depuis un fichier .chore (Éditeur Chorégraphique ASL-FFE, XML) : titre, catégorie déduite du nombre de combattants, durées et nombre de phrases déclarés, tireurs retrouvés par numéro de licence parmi ceux de l’épreuve (aucun nom, club ni licence conservé, jamais deviné). Profil posé requis. Fichier illisible : invalid_file. Les valeurs déclarées n’entrent dans aucun calcul : elles sont seulement affichées à côté des relevés des chronométreurs.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `content` | string | oui | Contenu du fichier .chore en base64 |
+| `title` | string |  | Absent : titre du fichier |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |

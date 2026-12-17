@@ -17,6 +17,7 @@ import {
   divergenceOf,
   sheetOf,
   timingRulesOf,
+  planChoreImport,
   TIMING_PENALTY_ROUNDING_UNCONFIRMED,
   nextStatusOf,
   nextOrderOf,
@@ -29,6 +30,7 @@ import {
   type ClassicalProgramResult,
   type ArtisticState,
 } from '../../../shared/domain/artistic';
+import { ChoreFormatError, parseChoreFile } from '../../../shared/domain/choreography';
 import { getCompetitionOrThrow } from './competitions';
 import { CommandError, type CommandContext } from './context';
 import { EVENT, readJournal, recordEvents } from './eventLog';
@@ -124,6 +126,7 @@ export function getArtisticState(
         fencerIds: [...p.fencerIds],
         status: p.status,
         category: p.category,
+        declared: p.declared ? { ...p.declared } : null,
         nextStatus: nextStatusOf(p.status),
         ballots: p.ballots.map(b => ({
           program: b.program,
@@ -218,6 +221,58 @@ export function registerArtisticPerformance(
     },
   ]);
   return { dryRun: false, performanceId };
+}
+
+/** Texte UTF-8 d'un contenu base64 (BOM conservé : le lecteur le retire) */
+function decodeChoreContent(content: string): string {
+  return Buffer.from(content, 'base64').toString('utf8');
+}
+
+export function importArtisticChoreography(
+  ctx: CommandContext,
+  input: WriteIn<'importArtisticChoreography'>
+): Out<'importArtisticChoreography'> {
+  const comp = getCompetitionOrThrow(ctx, input.competitionId);
+  const state = stateOf(ctx, comp.id);
+  requireProfile(state);
+  let project;
+  try {
+    project = parseChoreFile(decodeChoreContent(input.content));
+  } catch (e) {
+    if (e instanceof ChoreFormatError) {
+      throw new CommandError('invalid_file', `Fichier .chore illisible (${e.reason})`);
+    }
+    throw e;
+  }
+  const plan = planChoreImport(
+    project,
+    ctx.db.getFencersByCompetition(comp.id).map(f => ({ id: f.id, license: f.license })),
+    input.title
+  );
+  const summary = {
+    title: plan.title,
+    category: plan.category,
+    declared: { ...plan.declared },
+    matchedFighters: plan.fencerIds.length,
+    unmatchedFighters: plan.unmatched,
+    warnings: [...plan.warnings],
+  };
+  if (input.dryRun) return { dryRun: true, performanceId: null, ...summary };
+  const performanceId = `perf_${randomUUID()}`;
+  recordEvents(ctx, comp.id, [
+    {
+      type: EVENT.performanceRegistered,
+      payload: {
+        performanceId,
+        title: plan.title,
+        order: nextOrderOf(state.performances.map(p => p.order)),
+        fencerIds: [...plan.fencerIds],
+        ...(plan.category ? { category: plan.category } : {}),
+        declared: { ...plan.declared },
+      },
+    },
+  ]);
+  return { dryRun: false, performanceId, ...summary };
 }
 
 export function composeArtisticJury(
@@ -476,6 +531,10 @@ export const artisticHandlers = {
     In<'registerArtisticPerformance'>,
     Out<'registerArtisticPerformance'>
   >(registerArtisticPerformance),
+  importArtisticChoreography: strip<
+    In<'importArtisticChoreography'>,
+    Out<'importArtisticChoreography'>
+  >(importArtisticChoreography),
   composeArtisticJury: strip<In<'composeArtisticJury'>, Out<'composeArtisticJury'>>(
     composeArtisticJury
   ),

@@ -659,4 +659,163 @@ d('escrime artistique (docs/adr/0088)', () => {
       ).rejects.toMatchObject({ code: 'artistic_performance_closed' });
     });
   });
+
+  describe('import d’un .chore (docs/adr/0089)', () => {
+    const fighter = (id: number, license: string) =>
+      `<Combattant><ID>${id}</ID><Nom>SECRET${id}</Nom><Prenom>Prenom${id}</Prenom><NumeroLicence>${license}</NumeroLicence></Combattant>`;
+    const chore = (extra = '', title = 'Duel des ombres') =>
+      Buffer.from(
+        `<?xml version="1.0" encoding="utf-8"?><ProjetChoregraphique><Titre>${title}</Titre>` +
+          `<NomDuClub>CLUBSECRET</NomDuClub><Intrigue>INTRIGUESECRETE</Intrigue>` +
+          `<Duree>03m:00s</Duree><DureeOposition>01m:50s</DureeOposition>` +
+          `<ListeCombattants>${fighter(1, '123456')}${fighter(2, '999999')}</ListeCombattants>` +
+          `<ChoregraphieSections><PhraseDArmes><Numero>1</Numero><ListeActions/></PhraseDArmes></ChoregraphieSections>` +
+          `${extra}</ProjetChoregraphique>`,
+        'utf8'
+      ).toString('base64');
+
+    const setup = async () => {
+      const id = competition();
+      await call('setArtisticProfile', { competitionId: id, profileId: 'laser-asl-ffe-2026-2027' });
+      db.addFencer(id, {
+        lastName: 'DUPONT',
+        firstName: 'Jean',
+        gender: Gender.MALE,
+        club: 'ASL',
+        license: '123456',
+      } as never);
+      return id;
+    };
+
+    it('inscrit la prestation : titre, catégorie, valeurs déclarées, tireur retrouvé par licence', async () => {
+      const id = await setup();
+      const fencerId = db.getFencersByCompetition(id)[0].id;
+      const out = await call('importArtisticChoreography', {
+        competitionId: id,
+        content: chore(),
+      });
+      expect(out).toMatchObject({
+        dryRun: false,
+        title: 'Duel des ombres',
+        category: 'duel',
+        matchedFighters: 1,
+        unmatchedFighters: 1,
+        warnings: ['fighters_unmatched'],
+        declared: { durationMs: 180_000, oppositionMs: 110_000, phrases: 1, fighters: 2 },
+      });
+      const s = await call('getArtisticState', { competitionId: id });
+      expect(s.performances[0]).toMatchObject({
+        title: 'Duel des ombres',
+        category: 'duel',
+        fencerIds: [fencerId],
+        declared: { durationMs: 180_000, phrases: 1, fighters: 2 },
+      });
+      // le chronométrage est disponible sans autre geste
+      const t = await call('getArtisticTiming', {
+        competitionId: id,
+        performanceId: out.performanceId,
+      });
+      expect(t.category).toBe('duel');
+    });
+
+    it('ni tireur créé, ni note, ni pénalité, ni proposition modifiés ; passe à la suite', async () => {
+      const id = await setup();
+      const before = db.getFencersByCompetition(id).length;
+      await call('registerArtisticPerformance', {
+        competitionId: id,
+        title: 'Première',
+        fencerIds: [],
+      });
+      const out = await call('importArtisticChoreography', { competitionId: id, content: chore() });
+      expect(db.getFencersByCompetition(id)).toHaveLength(before);
+      const s = await call('getArtisticState', { competitionId: id });
+      const imported = s.performances.find((p: any) => p.performanceId === out.performanceId);
+      expect(imported.order).toBe(2);
+      expect(imported.penalties).toEqual([]);
+      expect(imported.score.final ?? null).toBeNull();
+      const t = await call('getArtisticTiming', {
+        competitionId: id,
+        performanceId: out.performanceId,
+      });
+      expect(t.timekeepers).toEqual([]);
+      expect(t.divergence).toBeNull();
+    });
+
+    it('valeurs déclarées hors règle (10 s) : ni proposition, ni pénalité, ni violation', async () => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date('2026-12-17T10:00:00Z'));
+      const id = await setup();
+      const short = Buffer.from(
+        '<ProjetChoregraphique><Titre>Court</Titre><Duree>10s</Duree><DureeOposition>1s</DureeOposition>' +
+          `<ListeCombattants>${fighter(1, '123456')}${fighter(2, '9')}</ListeCombattants></ProjetChoregraphique>`
+      ).toString('base64');
+      const out = await call('importArtisticChoreography', { competitionId: id, content: short });
+      const base = { competitionId: id, performanceId: out.performanceId };
+      const mark = (kind: string) =>
+        call('markArtisticTime', { ...base, timekeeperId: 'T1', kind });
+      await mark('performance_start');
+      vi.advanceTimersByTime(180_000);
+      await mark('performance_end');
+      const t = await call('getArtisticTiming', base);
+      // durée mesurée 180 s : conforme à la règle du duel, malgré les 10 s déclarées
+      expect(t.timekeepers[0].violations.map((v: any) => v.kind)).not.toContain('duration_short');
+      expect(t.timekeepers[0].proposals.map((p: any) => p.violation)).not.toContain(
+        'duration_short'
+      );
+      const s = await call('getArtisticState', { competitionId: id });
+      expect(s.performances[0].penalties).toEqual([]);
+      expect(s.performances[0].declared.durationMs).toBe(10_000);
+      vi.useRealTimers();
+    });
+
+    it('aucun nom ni licence du fichier n’entre dans le journal', async () => {
+      const id = await setup();
+      await call('importArtisticChoreography', { competitionId: id, content: chore() });
+      const journal = JSON.stringify(db.eventLog.getSince(id));
+      expect(journal).not.toContain('SECRET');
+      expect(journal).not.toContain('CLUBSECRET');
+      expect(journal).not.toContain('INTRIGUESECRETE');
+      expect(journal).not.toContain('Prenom');
+      expect(journal).not.toContain('999999');
+    });
+
+    it('simulation : rien n’est écrit ; titre de remplacement', async () => {
+      const id = await setup();
+      const dry = await call('importArtisticChoreography', {
+        competitionId: id,
+        content: chore(),
+        title: 'Autre titre',
+        dryRun: true,
+      });
+      expect(dry).toMatchObject({ dryRun: true, performanceId: null, title: 'Autre titre' });
+      expect(
+        db.eventLog.getSince(id).filter(e => e.type === 'ArtisticPerformanceRegistered')
+      ).toHaveLength(0);
+    });
+
+    it('fichier illisible : invalid_file ; profil requis', async () => {
+      const id = await setup();
+      for (const bad of ['<Autre/>', '<ProjetChoregraphique>', 'pas du xml']) {
+        await expect(
+          call('importArtisticChoreography', {
+            competitionId: id,
+            content: Buffer.from(bad).toString('base64'),
+          })
+        ).rejects.toMatchObject({ code: 'invalid_file' });
+      }
+      const sans = competition();
+      await expect(
+        call('importArtisticChoreography', { competitionId: sans, content: chore() })
+      ).rejects.toMatchObject({ code: 'artistic_profile_not_set' });
+    });
+
+    it('rejeu identique et ignoré par le rejeu sportif', async () => {
+      const id = await setup();
+      await call('importArtisticChoreography', { competitionId: id, content: chore() });
+      const a = await call('getArtisticState', { competitionId: id });
+      const b = await call('getArtisticState', { competitionId: id });
+      expect(b).toEqual(a);
+      expect(projectCompetition(db.eventLog.getSince(id) as never).rounds).toHaveLength(0);
+    });
+  });
 });

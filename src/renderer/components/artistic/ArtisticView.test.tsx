@@ -22,6 +22,11 @@ vi.mock('../../hooks/useArtisticState', () => ({
   useIsArtistic: (...a: unknown[]) => useIsArtistic(...a),
   useArtisticBallot: () => EMPTY_BALLOT,
 }));
+const openDataFile = vi.fn();
+vi.mock('../../api/filesApi', () => ({
+  DATA_FILE_FILTERS: { chore: [] },
+  openDataFile: (...a: unknown[]) => openDataFile(...a),
+}));
 vi.mock('../Skeleton', () => ({ CompetitionViewSkeleton: () => <div>skeleton</div> }));
 
 import ArtisticView from './ArtisticView';
@@ -104,6 +109,27 @@ describe('ArtisticView', () => {
     expect(input.program).toBe('single');
     expect(input.phrases).toEqual([{ phraseId: 'p1', difficulty: 'simple', mark: 8 }]);
     expect(Object.values(input.criteria).every(v => v === null)).toBe(true);
+  });
+
+  it('import .chore : contenu du fichier envoyé à la commande du contrat, annulation sans effet', async () => {
+    openDataFile.mockResolvedValueOnce(null);
+    render(<ArtisticView competition={competition} />);
+    fireEvent.click(screen.getByText('artistic.import_chore'));
+    await waitFor(() => expect(openDataFile).toHaveBeenCalledTimes(1));
+    expect(run).not.toHaveBeenCalled();
+    openDataFile.mockResolvedValueOnce({ name: 'a.chore', content: 'PFhtbC8+' });
+    run.mockResolvedValueOnce({
+      title: 'A',
+      matchedFighters: 1,
+      unmatchedFighters: 0,
+      warnings: [],
+    } as never);
+    fireEvent.click(screen.getByText('artistic.import_chore'));
+    await waitFor(() => expect(run).toHaveBeenCalled());
+    expect(run).toHaveBeenCalledWith('importArtisticChoreography', {
+      competitionId: 'c1',
+      content: 'PFhtbC8+',
+    });
   });
 
   it('jury composé J1..Jn par la commande', () => {
