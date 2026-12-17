@@ -19,8 +19,9 @@ describe('i18n des pages distantes découpé par langue (#1213)', () => {
     const win: Record<string, any> = {};
     vm.runInNewContext(src, {
       window: win,
+      URLSearchParams,
       document: { querySelectorAll: () => [], documentElement: {} },
-      fetch: async () => ({ json: async () => ({ lang: 'en' }) }),
+      fetch: async () => ({ ok: true, json: async () => ({ lang: 'en' }) }),
     });
     expect(win.T('referee.time_up')).toBe('Temps écoulé !');
     await win.initRemoteI18n();

@@ -94,7 +94,7 @@ import {
   type ApiRouteContext,
   API_ROUTE_CONTEXT_KEYS,
 } from './remote/routes/apiRoutes';
-import { readRemoteSharedFiles } from './remote/i18nBundle';
+import { readRemoteSharedFiles, remoteFileType } from './remote/i18nBundle';
 
 export { PASSWORD_MIN_LENGTH };
 import {
@@ -590,12 +590,8 @@ export class RemoteScoreServer {
       this.pages.set(name, buildPage(html, this.assets));
     }
     if (this.remoteBasePath) {
-      const types: Record<string, string> = {
-        '.js': 'text/javascript; charset=utf-8',
-        '.css': 'text/css; charset=utf-8',
-      };
       for (const [file, body] of readRemoteSharedFiles(this.remoteBasePath)) {
-        this.staticFiles.set('/' + file, storeBody(body, types[path.extname(file)], 'no-cache'));
+        this.staticFiles.set('/' + file, storeBody(body, remoteFileType(file), 'no-cache'));
       }
     }
   }

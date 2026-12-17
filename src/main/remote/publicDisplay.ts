@@ -17,7 +17,15 @@ export const PUBLIC_DISPLAY_ASSETS: ReadonlySet<string> = new Set([
   '/i18n.js',
   '/tokens.css',
   '/socket.io.min.js',
+  '/fonts/DSEG7Classic-Bold.woff2',
+  '/fonts/DSEG7Classic-Regular.woff2',
 ]);
+
+/** Fichiers de police 7 segments (src/remote/fonts) servis hors `express.static` (#2869). */
+export const DISPLAY_FONTS: readonly string[] = [
+  'DSEG7Classic-Bold.woff2',
+  'DSEG7Classic-Regular.woff2',
+];
 
 /**
  * Scripts externalisés des pages (`/_a/<hash>.js`, hash base64url, pageStore.ts) : le script inline de l'overlay

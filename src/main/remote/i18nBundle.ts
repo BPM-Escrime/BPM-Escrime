@@ -6,6 +6,7 @@
  */
 import * as fs from 'fs';
 import * as path from 'path';
+import { DISPLAY_FONTS } from './publicDisplay';
 
 /** Source de `/i18n.js` : fichiers de langue (ordre alphabétique) puis moteur ; null si moteur absent */
 export function buildRemoteI18nSource(remoteDir: string): string | null {
@@ -24,8 +25,8 @@ export function buildRemoteI18nSource(remoteDir: string): string | null {
 }
 
 /** Fichiers communs servis depuis la mémoire : [nom, contenu] (fichiers absents ignorés) */
-export function readRemoteSharedFiles(remoteDir: string): Array<[string, string]> {
-  const out: Array<[string, string]> = [];
+export function readRemoteSharedFiles(remoteDir: string): Array<[string, string | Buffer]> {
+  const out: Array<[string, string | Buffer]> = [];
   for (const file of ['common.js', 'app.js', 'tokens.css', 'styles.css']) {
     const filePath = path.join(remoteDir, file);
     if (fs.existsSync(filePath)) out.push([file, fs.readFileSync(filePath, 'utf-8')]);
@@ -39,7 +40,23 @@ export function readRemoteSharedFiles(remoteDir: string): Array<[string, string]
       .sort();
     for (const n of names) out.push([`js/${n}`, fs.readFileSync(path.join(jsDir, n), 'utf-8')]);
   }
+  // Police 7 segments des scores en fichiers : CSP `font-src 'self'` (#2869)
+  for (const name of DISPLAY_FONTS) {
+    const filePath = path.join(remoteDir, 'fonts', name);
+    if (fs.existsSync(filePath)) out.push([`fonts/${name}`, fs.readFileSync(filePath)]);
+  }
   const i18n = buildRemoteI18nSource(remoteDir);
   if (i18n) out.push(['i18n.js', i18n]);
   return out;
+}
+
+const FILE_TYPES: Record<string, string> = {
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.woff2': 'font/woff2',
+};
+
+/** Type MIME d'un fichier commun servi depuis la mémoire */
+export function remoteFileType(file: string): string {
+  return FILE_TYPES[path.extname(file)];
 }
