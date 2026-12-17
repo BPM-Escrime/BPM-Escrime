@@ -1,0 +1,289 @@
+/**
+ * Escrime artistique par le moteur (docs/adr/0088, 0087) sur une base SQLite réelle : état rejoué
+ * du journal, profil figé, N3 refusé, bulletins versionnés, pénalités décidées, états de prestation,
+ * classement, rejeu identique.
+ */
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { DatabaseManager } from '../../../database';
+import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
+import { Category, Gender, Weapon } from '../../../shared/types';
+import { projectCompetition } from '../../../shared/domain/journal/projectCompetition';
+import { invoke } from '../api/engine';
+import type { CommandContext } from './context';
+
+vi.mock('better-sqlite3-multiple-ciphers', async () => ({
+  default: (await import('../../../database/testing/nodeSqliteDatabase')).NodeSqliteDatabase,
+}));
+
+const d = hasNodeSqlite ? describe : describe.skip;
+
+let db: DatabaseManager;
+let ctx: CommandContext;
+
+beforeEach(async () => {
+  db = new DatabaseManager(':memory:');
+  await db.open(':memory:');
+  ctx = { db };
+});
+afterEach(() => db.close());
+
+const call = (op: string, input: Record<string, unknown>) =>
+  invoke(ctx, op as never, input as never) as Promise<any>;
+
+const competition = () =>
+  db.createCompetition({
+    title: 'Chorégraphie',
+    date: new Date('2026-12-17'),
+    location: 'Gymnase',
+    weapon: Weapon.LASER,
+    gender: Gender.MIXED,
+    category: Category.SENIOR,
+  }).id;
+
+const CRIT = { story: 8, scenography: 8, space: 8, harmony: 8, interpretation: 8 };
+const phrases = (mark: number | null) => [
+  { phraseId: 'p1', difficulty: 'advanced', mark },
+  { phraseId: 'p2', difficulty: 'simple', mark },
+];
+
+d('escrime artistique (docs/adr/0088)', () => {
+  it('profils listés, N3 absent', async () => {
+    const profiles = await call('listArtisticProfiles', {});
+    expect(profiles.map((p: any) => p.id).sort()).toEqual([
+      'classical-ffe-2024-v4.1',
+      'laser-asl-ffe-2026-2027',
+    ]);
+    expect(profiles.every((p: any) => !p.allowsN3)).toBe(true);
+  });
+
+  it('refuse N3, profil inconnu et prestation sans profil', async () => {
+    const id = competition();
+    await expect(
+      call('setArtisticProfile', {
+        competitionId: id,
+        profileId: 'laser-asl-ffe-2026-2027',
+        n3Enabled: true,
+      })
+    ).rejects.toMatchObject({ code: 'artistic_config_refused' });
+    await expect(
+      call('setArtisticProfile', { competitionId: id, profileId: 'nope' })
+    ).rejects.toMatchObject({ code: 'artistic_profile_unknown' });
+    await expect(
+      call('registerArtisticPerformance', {
+        competitionId: id,
+        title: 'T',
+        order: 1,
+        fencerIds: [],
+      })
+    ).rejects.toMatchObject({ code: 'artistic_profile_not_set' });
+  });
+
+  it('laser : bulletins, note finale, pénalité décidée, classement', async () => {
+    const id = competition();
+    await call('setArtisticProfile', { competitionId: id, profileId: 'laser-asl-ffe-2026-2027' });
+    await call('composeArtisticJury', { competitionId: id, judgeIds: ['j1', 'j2'] });
+    const a = (
+      await call('registerArtisticPerformance', {
+        competitionId: id,
+        title: 'A',
+        order: 1,
+        fencerIds: ['f1'],
+      })
+    ).performanceId;
+    const b = (
+      await call('registerArtisticPerformance', {
+        competitionId: id,
+        title: 'B',
+        order: 2,
+        fencerIds: ['f2'],
+      })
+    ).performanceId;
+    for (const [perf, mark] of [
+      [a, 10],
+      [b, 6],
+    ] as const) {
+      for (const judgeId of ['j1', 'j2']) {
+        await call('submitArtisticBallot', {
+          competitionId: id,
+          performanceId: perf,
+          program: 'single',
+          judgeId,
+          phrases: phrases(mark),
+          criteria: CRIT,
+        });
+      }
+    }
+    let state = await call('getArtisticState', { competitionId: id });
+    // N1 = (10×1 + 10×0,8)/2 = 9 ; N2 = 8 ; NFJ = 26
+    expect(state.performances[0].score.final).toBeCloseTo(26, 9);
+    expect(state.ranking.map((r: any) => r.id)).toEqual([a, b]);
+    await call('decideArtisticPenalty', { competitionId: id, performanceId: a, points: 1 });
+    state = await call('getArtisticState', { competitionId: id });
+    expect(state.performances[0].score.final).toBeCloseTo(25, 9);
+  });
+
+  it('bulletin : version incrémentée, brouillon ≠ zéro, juge hors jury et programme refusés', async () => {
+    const id = competition();
+    await call('setArtisticProfile', { competitionId: id, profileId: 'laser-asl-ffe-2026-2027' });
+    await call('composeArtisticJury', { competitionId: id, judgeIds: ['j1'] });
+    const p = (
+      await call('registerArtisticPerformance', {
+        competitionId: id,
+        title: 'A',
+        order: 1,
+        fencerIds: [],
+      })
+    ).performanceId;
+    const base = {
+      competitionId: id,
+      performanceId: p,
+      program: 'single',
+      judgeId: 'j1',
+      criteria: CRIT,
+    };
+    expect(
+      (await call('submitArtisticBallot', { ...base, phrases: phrases(null) })).ballotVersion
+    ).toBe(1);
+    let s = await call('getArtisticState', { competitionId: id });
+    expect(s.performances[0].score.status).toBe('incomplete');
+    expect(s.performances[0].score.final).toBeNull();
+    expect(
+      (await call('submitArtisticBallot', { ...base, phrases: phrases(0) })).ballotVersion
+    ).toBe(2);
+    s = await call('getArtisticState', { competitionId: id });
+    expect(s.performances[0].score.status).toBe('complete');
+    // anciennes versions conservées au journal
+    const versions = db.eventLog
+      .getSince(id)
+      .filter(e => e.type === 'ArtisticBallotSubmitted')
+      .map(e => (e.payload as { ballotVersion: number }).ballotVersion);
+    expect(versions).toEqual([1, 2]);
+    await expect(
+      call('submitArtisticBallot', { ...base, judgeId: 'x', phrases: phrases(1) })
+    ).rejects.toMatchObject({ code: 'artistic_judge_not_in_jury' });
+    await expect(
+      call('submitArtisticBallot', { ...base, program: 'free', phrases: phrases(1) })
+    ).rejects.toMatchObject({ code: 'artistic_program_invalid' });
+  });
+
+  it('profil figé après la première prestation ; états une étape à la fois ; validée = fermée', async () => {
+    const id = competition();
+    await call('setArtisticProfile', { competitionId: id, profileId: 'laser-asl-ffe-2026-2027' });
+    const p = (
+      await call('registerArtisticPerformance', {
+        competitionId: id,
+        title: 'A',
+        order: 1,
+        fencerIds: [],
+      })
+    ).performanceId;
+    await expect(
+      call('setArtisticProfile', { competitionId: id, profileId: 'classical-ffe-2024-v4.1' })
+    ).rejects.toMatchObject({ code: 'artistic_profile_locked' });
+    await expect(
+      call('changeArtisticPerformanceStatus', {
+        competitionId: id,
+        performanceId: p,
+        status: 'finished',
+      })
+    ).rejects.toMatchObject({ code: 'artistic_status_refused' });
+    for (const status of ['called', 'ready', 'running', 'finished', 'deliberating', 'validated']) {
+      await call('changeArtisticPerformanceStatus', {
+        competitionId: id,
+        performanceId: p,
+        status,
+      });
+    }
+    await expect(
+      call('submitArtisticBallot', {
+        competitionId: id,
+        performanceId: p,
+        program: 'single',
+        judgeId: 'j1',
+        phrases: phrases(1),
+        criteria: CRIT,
+      })
+    ).rejects.toMatchObject({ code: 'artistic_performance_closed' });
+    await expect(
+      call('decideArtisticPenalty', { competitionId: id, performanceId: p, points: 1 })
+    ).rejects.toMatchObject({ code: 'artistic_performance_closed' });
+  });
+
+  it('sans jury composé, aucun bulletin', async () => {
+    const id = competition();
+    await call('setArtisticProfile', { competitionId: id, profileId: 'laser-asl-ffe-2026-2027' });
+    const p = (
+      await call('registerArtisticPerformance', {
+        competitionId: id,
+        title: 'A',
+        order: 1,
+        fencerIds: [],
+      })
+    ).performanceId;
+    await expect(
+      call('submitArtisticBallot', {
+        competitionId: id,
+        performanceId: p,
+        program: 'single',
+        judgeId: 'j1',
+        phrases: phrases(1),
+        criteria: CRIT,
+      })
+    ).rejects.toMatchObject({ code: 'artistic_judge_not_in_jury' });
+  });
+
+  it('profil : même repose refusée après la première prestation', async () => {
+    const id = competition();
+    await call('setArtisticProfile', { competitionId: id, profileId: 'laser-asl-ffe-2026-2027' });
+    await call('registerArtisticPerformance', {
+      competitionId: id,
+      title: 'A',
+      order: 1,
+      fencerIds: [],
+    });
+    await expect(
+      call('setArtisticProfile', {
+        competitionId: id,
+        profileId: 'laser-asl-ffe-2026-2027',
+        dropExtremes: true,
+      })
+    ).rejects.toMatchObject({ code: 'artistic_profile_locked' });
+  });
+
+  it('dryRun n’écrit rien ; le rejeu sportif ignore les événements artistiques', async () => {
+    const id = competition();
+    await call('setArtisticProfile', {
+      competitionId: id,
+      profileId: 'laser-asl-ffe-2026-2027',
+      dryRun: true,
+    });
+    expect(db.eventLog.getSince(id)).toHaveLength(0);
+    await call('setArtisticProfile', { competitionId: id, profileId: 'laser-asl-ffe-2026-2027' });
+    await call('composeArtisticJury', { competitionId: id, judgeIds: ['j1'] });
+    const p = (
+      await call('registerArtisticPerformance', {
+        competitionId: id,
+        title: 'A',
+        order: 1,
+        fencerIds: [],
+      })
+    ).performanceId;
+    await call('submitArtisticBallot', {
+      competitionId: id,
+      performanceId: p,
+      program: 'single',
+      judgeId: 'j1',
+      phrases: phrases(1),
+      criteria: CRIT,
+    });
+    await call('decideArtisticPenalty', { competitionId: id, performanceId: p, points: 1 });
+    await call('changeArtisticPerformanceStatus', {
+      competitionId: id,
+      performanceId: p,
+      status: 'called',
+    });
+    expect(new Set(db.eventLog.getSince(id).map(e => e.type)).size).toBe(6);
+    const facts = projectCompetition(db.eventLog.getSince(id) as never);
+    expect(facts.rounds).toHaveLength(0);
+  });
+});

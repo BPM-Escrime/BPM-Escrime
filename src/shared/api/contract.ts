@@ -54,6 +54,7 @@ import { checkInOperations } from './contractCheckIn';
 import { stripOperations } from './contractStrips';
 import { refereeingOperations } from './contractRefereeing';
 import { printOperations } from './contractPrints';
+import { artisticOperations } from './contractArtistic';
 import { JournalEventSchema, PoolPreparationPayload } from './events';
 import { CompetitionSchema, CompetitionSettingsPatchSchema } from './competitionSchema';
 import { ArenaPlanSchema } from './arenaPlanSchema';
@@ -1335,6 +1336,7 @@ export const contract = {
   ...splitOperations, // Tableaux séparés : groupe extrait en épreuve séparée (docs/adr/0024)
   ...stripOperations, // Plan des pistes : départ, pistes indisponibles (docs/adr/0015)
   ...printOperations, // Suivi des impressions : recordPrint, listPrints (docs/adr/0064)
+  ...artisticOperations, // Escrime artistique : état rejoué du journal (docs/adr/0088)
   ...teamOperations, // Épreuves par équipes : inscription, poules, relais, tableau (docs/adr/0024)
 } satisfies ApiContract;
 

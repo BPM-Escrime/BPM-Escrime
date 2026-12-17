@@ -9,6 +9,7 @@
  * Licensed under GPL-3.0
  */
 import { z } from 'zod';
+import { ARTISTIC_EVENT, PERFORMANCE_STATUSES } from '../domain/artistic/artisticState';
 
 const Id = z.string();
 /** Groupe d'un tableau séparé après les poules (aujourd'hui le sexe : « F », « M ») */
@@ -102,6 +103,8 @@ export const JOURNAL_EVENT = {
   barrageCompleted: 'BarrageCompleted',
   // Impression ou export PDF de documents de l'épreuve (docs/adr/0064) : sans effet sur l'état
   documentPrinted: 'DocumentPrinted',
+  // Escrime artistique (docs/adr/0088) : état rejoué par shared/domain/artistic
+  ...ARTISTIC_EVENT,
 } as const;
 
 const member = <T extends string, P extends z.ZodType>(type: T, payload: P) =>
@@ -420,6 +423,58 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
         z.object({ kind: PrintedDocumentKindSchema, key: Id, fingerprint: z.string() })
       ),
     })
+  ),
+  // Escrime artistique (docs/adr/0088) : identifiants et valeurs métier, aucune donnée personnelle
+  member(
+    JOURNAL_EVENT.profileSet,
+    z.object({
+      profileId: z.string(),
+      n3Enabled: z.boolean().optional(),
+      dropExtremes: z.boolean().optional(),
+    })
+  ),
+  member(
+    JOURNAL_EVENT.performanceRegistered,
+    z.object({
+      performanceId: Id,
+      title: z.string(),
+      order: z.number().int(),
+      fencerIds: z.array(Id),
+    })
+  ),
+  member(
+    JOURNAL_EVENT.juryComposed,
+    z.object({ judgeIds: z.array(Id), presidentId: Id.nullable() })
+  ),
+  member(
+    JOURNAL_EVENT.ballotSubmitted,
+    z.object({
+      performanceId: Id,
+      program: z.enum(['single', 'technique', 'free']),
+      judgeId: Id,
+      phrases: z.array(
+        z.object({
+          phraseId: Id,
+          difficulty: z.enum(['simple', 'complex', 'advanced']),
+          mark: z.number().nullable(),
+        })
+      ),
+      criteria: z.record(z.string(), z.number().nullable()),
+      ballotVersion: z.number().int(),
+    })
+  ),
+  member(
+    JOURNAL_EVENT.penaltyDecided,
+    z.object({
+      performanceId: Id,
+      decisionId: Id,
+      points: z.number(),
+      eliminated: z.boolean(),
+    })
+  ),
+  member(
+    JOURNAL_EVENT.statusChanged,
+    z.object({ performanceId: Id, status: z.enum(PERFORMANCE_STATUSES) })
   ),
 ]);
 export type JournalEventBody = z.infer<typeof JournalEventBodySchema>;

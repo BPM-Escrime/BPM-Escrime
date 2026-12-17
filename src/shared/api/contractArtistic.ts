@@ -1,0 +1,234 @@
+/**
+ * BPM - Escrime - Contrat : escrime artistique (épique #2302, docs/adr/0088, 0087).
+ * État rejoué depuis le journal, calcul par shared/domain/artistic ; aucune table.
+ * Licensed under GPL-3.0
+ */
+import { z } from 'zod';
+import { PERFORMANCE_STATUSES } from '../domain/artistic/artisticState';
+import {
+  CommandId,
+  CompetitionId,
+  DryRun,
+  ExpectedRevision,
+  GROUPE_COMPETITION,
+  GROUPE_SAISIE,
+  Id,
+  Revision,
+  command,
+  query,
+} from './contractDef';
+
+const Status = z.enum(PERFORMANCE_STATUSES);
+const Mark = z.number().min(0).max(100).nullable();
+const Write = { dryRun: DryRun, expectedRevision: ExpectedRevision, commandId: CommandId };
+const WriteOut = z.object({ dryRun: z.boolean(), revision: Revision });
+
+const ProfileSchema = z.object({
+  id: z.string(),
+  version: z.string(),
+  discipline: z.enum(['classical', 'laser_choreography']),
+  scoreFormulaId: z.enum(['classical_two_programs', 'laser_nfj_2n1_n2']),
+  label: z.string(),
+  source: z.string(),
+  allowsN3: z.boolean(),
+  programs: z.array(z.enum(['single', 'technique', 'free'])),
+  artisticCriteria: z.array(z.string()),
+  unconfirmed: z.array(z.string()),
+});
+
+const JudgeScoreSchema = z.object({
+  judgeId: z.string(),
+  status: z.enum(['complete', 'incomplete']),
+  missing: z.array(z.string()),
+  n1: z.number().nullable(),
+  n2: z.number().nullable(),
+  total: z.number().nullable(),
+});
+
+const ProgramScoreSchema = z.object({
+  judges: z.array(JudgeScoreSchema),
+  dropped: z.array(z.string()),
+  score: z.number().nullable(),
+  meanTechnical: z.number().nullable(),
+});
+
+const PerformanceStateSchema = z.object({
+  performanceId: z.string(),
+  title: z.string(),
+  order: z.number().int(),
+  fencerIds: z.array(z.string()),
+  status: Status,
+  ballots: z.array(
+    z.object({
+      program: z.enum(['single', 'technique', 'free']),
+      judgeId: z.string(),
+      ballotVersion: z.number().int(),
+    })
+  ),
+  penalties: z.array(
+    z.object({ id: z.string(), points: z.number(), eliminated: z.boolean().optional() })
+  ),
+  score: z
+    .object({
+      status: z.enum(['complete', 'incomplete', 'eliminated']),
+      provisional: z.boolean(),
+      judges: z.array(JudgeScoreSchema),
+      dropped: z.array(z.string()),
+      meanTotal: z.number().nullable(),
+      meanN1: z.number().nullable(),
+      meanN2: z.number().nullable(),
+      penalty: z.number(),
+      final: z.number().nullable(),
+    })
+    .nullable(),
+  technique: ProgramScoreSchema.optional(),
+  free: ProgramScoreSchema.optional(),
+});
+
+export const artisticOperations = {
+  listArtisticProfiles: query({
+    description:
+      'Profils de notation artistique disponibles (classique FFE v4.1, laser ASL-FFE 2026-2027) : formule, programmes, critères, N3 permis, règles non confirmées (résultat provisoire).',
+    input: z.object({}),
+    output: z.array(ProfileSchema),
+    permissions: ['competition:read'],
+    mcp: { name: 'list_artistic_profiles', title: 'Profils de notation artistique' },
+  }),
+  getArtisticState: query({
+    description:
+      'État artistique de l’épreuve rejoué du journal : profil, jury, prestations (états, bulletins reçus, pénalités décidées), notes explicables par juge (N1, N2, total), note finale et classement. Calcul du domaine, jamais de l’écran.',
+    input: z.object({ competitionId: CompetitionId }),
+    output: z.object({
+      profile: z
+        .object({
+          profileId: z.string(),
+          n3Enabled: z.boolean().optional(),
+          dropExtremes: z.boolean().optional(),
+        })
+        .nullable(),
+      jury: z
+        .object({ judgeIds: z.array(z.string()), presidentId: z.string().nullable() })
+        .nullable(),
+      performances: z.array(PerformanceStateSchema),
+      ranking: z.array(
+        z.object({
+          id: z.string(),
+          rank: z.number().int(),
+          final: z.number(),
+          tieReason: z.enum(['no_penalty', 'n1', 'n2', 'technical', 'jury']).optional(),
+          juryRequired: z.boolean(),
+        })
+      ),
+    }),
+    permissions: ['competition:read'],
+    mcp: { name: 'get_artistic_state', title: 'État artistique de l’épreuve' },
+  }),
+  setArtisticProfile: command({
+    description:
+      'Pose le profil de notation de l’épreuve artistique (figé dès la première prestation). N3 refusé si le profil ne le permet pas ; « dropExtremes » retire la meilleure et la plus mauvaise note du jury (résultat provisoire tant que la règle n’est pas confirmée).',
+    input: z.object({
+      competitionId: CompetitionId,
+      profileId: z.string().trim().min(1).max(100),
+      n3Enabled: z.boolean().optional(),
+      dropExtremes: z.boolean().optional(),
+      ...Write,
+    }),
+    output: WriteOut,
+    permissions: [GROUPE_COMPETITION],
+    mcp: { name: 'set_artistic_profile', title: 'Poser le profil de notation artistique' },
+  }),
+  registerArtisticPerformance: command({
+    description:
+      'Inscrit une prestation (titre, numéro de passage, participants par identifiant). Profil posé requis. État initial « planned ».',
+    input: z.object({
+      competitionId: CompetitionId,
+      title: z.string().trim().min(1).max(200),
+      order: z.number().int().min(1).max(10000),
+      fencerIds: z.array(Id).max(50),
+      ...Write,
+    }),
+    output: z.object({
+      dryRun: z.boolean(),
+      performanceId: z.string().nullable(),
+      revision: Revision,
+    }),
+    permissions: [GROUPE_COMPETITION],
+    mcp: { name: 'register_artistic_performance', title: 'Inscrire une prestation artistique' },
+  }),
+  composeArtisticJury: command({
+    description:
+      'Compose le jury (identifiants des juges, président facultatif qui peut aussi être juge). Remplace la composition précédente.',
+    input: z.object({
+      competitionId: CompetitionId,
+      judgeIds: z.array(Id).min(1).max(20),
+      presidentId: Id.nullable().optional(),
+      ...Write,
+    }),
+    output: WriteOut,
+    permissions: [GROUPE_COMPETITION],
+    mcp: { name: 'compose_artistic_jury', title: 'Composer le jury artistique' },
+  }),
+  submitArtisticBallot: command({
+    description:
+      'Enregistre le bulletin d’un juge pour une prestation et un programme (single : laser ; technique, free : classique). Remplace le bulletin précédent (version incrémentée). Une note à null reste un brouillon, jamais un zéro.',
+    input: z.object({
+      competitionId: CompetitionId,
+      performanceId: Id,
+      program: z.enum(['single', 'technique', 'free']),
+      judgeId: Id,
+      phrases: z
+        .array(
+          z.object({
+            phraseId: Id,
+            difficulty: z.enum(['simple', 'complex', 'advanced']),
+            mark: Mark,
+          })
+        )
+        .max(500),
+      criteria: z.record(z.string(), Mark).default({}),
+      ...Write,
+    }),
+    output: z.object({
+      dryRun: z.boolean(),
+      ballotVersion: z.number().int(),
+      revision: Revision,
+    }),
+    permissions: [GROUPE_SAISIE],
+    mcp: { name: 'submit_artistic_ballot', title: 'Enregistrer un bulletin artistique' },
+  }),
+  decideArtisticPenalty: command({
+    description:
+      'Enregistre une pénalité décidée par le jury (points, ou élimination). Seules les décisions modifient la note finale ; un signalement n’en est pas une. Même « decisionId » : remplace la décision.',
+    input: z.object({
+      competitionId: CompetitionId,
+      performanceId: Id,
+      decisionId: Id.optional(),
+      points: z.number().min(0).max(100),
+      eliminated: z.boolean().optional(),
+      ...Write,
+    }),
+    output: z.object({
+      dryRun: z.boolean(),
+      decisionId: z.string().nullable(),
+      revision: Revision,
+    }),
+    permissions: [GROUPE_COMPETITION],
+    mcp: { name: 'decide_artistic_penalty', title: 'Décider une pénalité artistique' },
+  }),
+  changeArtisticPerformanceStatus: command({
+    description:
+      'Change l’état d’une prestation : planned, called, ready, running (interrupted puis reprise), finished, deliberating, validated, published ; withdrawn, excluded, cancelled depuis tout état non publié. Une étape à la fois.',
+    input: z.object({
+      competitionId: CompetitionId,
+      performanceId: Id,
+      status: Status,
+      ...Write,
+    }),
+    output: WriteOut,
+    permissions: [GROUPE_COMPETITION],
+    mcp: {
+      name: 'change_artistic_performance_status',
+      title: 'Changer l’état d’une prestation artistique',
+    },
+  }),
+};

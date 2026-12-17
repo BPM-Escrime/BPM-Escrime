@@ -156,6 +156,12 @@ describe('droits du contrat (ADR-0054)', () => {
         'launchPoolWave',
         'rebuildCompetitionState',
         'recordPrint',
+        // Escrime artistique (docs/adr/0088) : groupe OU competition:write
+        'setArtisticProfile',
+        'registerArtisticPerformance',
+        'composeArtisticJury',
+        'decideArtisticPenalty',
+        'changeArtisticPerformanceStatus',
         'resetPoolSignatures',
         'skipPools',
       ].sort()
@@ -248,6 +254,8 @@ describe('droits du contrat (ADR-0054)', () => {
         'listDtCalls',
         'onDtCalls',
         'acknowledgeDtCall',
+        // Escrime artistique : bulletin du juge (docs/adr/0088)
+        'submitArtisticBallot',
       ].sort()
     );
   });

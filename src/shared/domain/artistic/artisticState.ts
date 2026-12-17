@@ -1,0 +1,264 @@
+/**
+ * BPM - Escrime - État artistique d'une épreuve : rejeu pur du journal, états de prestation,
+ * notes explicables et classement (docs/adr/0088, 0087). Aucune entrée-sortie ni heure.
+ * Licensed under GPL-3.0
+ */
+
+import type {
+  ArtisticConfig,
+  Mark,
+  PenaltyDecision,
+  PhraseMark,
+  RankedPerformance,
+} from './artistic.types';
+import { getArtisticProfile } from './profiles';
+import {
+  scoreClassicalPerformance,
+  scoreLaserPerformance,
+  type ClassicalPerformanceScore,
+  type JudgeBallot,
+} from './performanceScore';
+import { rankPerformances } from './ranking';
+import type { PerformanceScore } from './artistic.types';
+
+export const ARTISTIC_EVENT = {
+  profileSet: 'ArtisticProfileSet',
+  performanceRegistered: 'ArtisticPerformanceRegistered',
+  juryComposed: 'ArtisticJuryComposed',
+  ballotSubmitted: 'ArtisticBallotSubmitted',
+  penaltyDecided: 'ArtisticPenaltyDecided',
+  statusChanged: 'ArtisticPerformanceStatusChanged',
+} as const;
+
+export type ArtisticProgram = 'single' | 'technique' | 'free';
+
+export const PERFORMANCE_STATUSES = [
+  'planned',
+  'called',
+  'ready',
+  'running',
+  'interrupted',
+  'finished',
+  'deliberating',
+  'validated',
+  'published',
+  'withdrawn',
+  'excluded',
+  'cancelled',
+] as const;
+export type PerformanceStatus = (typeof PERFORMANCE_STATUSES)[number];
+
+const FORWARD: readonly PerformanceStatus[] = [
+  'planned',
+  'called',
+  'ready',
+  'running',
+  'finished',
+  'deliberating',
+  'validated',
+  'published',
+];
+const ENDED: readonly PerformanceStatus[] = ['withdrawn', 'excluded', 'cancelled'];
+
+/** Transitions permises : une étape en avant, interruption et reprise, sortie hors `published`. */
+export function canChangeStatus(from: PerformanceStatus, to: PerformanceStatus): boolean {
+  if (from === to || from === 'published' || ENDED.includes(from)) return false;
+  if (ENDED.includes(to)) return true;
+  if (from === 'running' && to === 'interrupted') return true;
+  if (from === 'interrupted') return to === 'running';
+  const i = FORWARD.indexOf(from);
+  return i >= 0 && FORWARD[i + 1] === to;
+}
+
+/** Programmes valides selon la formule du profil. */
+export function programsOf(
+  formula: 'laser_nfj_2n1_n2' | 'classical_two_programs'
+): ArtisticProgram[] {
+  return formula === 'laser_nfj_2n1_n2' ? ['single'] : ['technique', 'free'];
+}
+
+export interface StoredBallot {
+  readonly program: ArtisticProgram;
+  readonly judgeId: string;
+  readonly phrases: readonly PhraseMark[];
+  readonly criteria: Readonly<Record<string, Mark>>;
+  readonly ballotVersion: number;
+}
+
+export interface PerformanceState {
+  readonly performanceId: string;
+  readonly title: string;
+  readonly order: number;
+  readonly fencerIds: readonly string[];
+  readonly status: PerformanceStatus;
+  readonly ballots: readonly StoredBallot[];
+  readonly penalties: readonly PenaltyDecision[];
+}
+
+export interface ArtisticState {
+  readonly profile: ArtisticConfig | null;
+  readonly jury: {
+    readonly judgeIds: readonly string[];
+    readonly presidentId: string | null;
+  } | null;
+  readonly performances: readonly PerformanceState[];
+}
+
+/** Événement rejouable : type et charge (la forme est validée par le contrat). */
+export interface ArtisticReplayEvent {
+  readonly type: string;
+  readonly payload: Record<string, unknown>;
+}
+
+/** Union des champs des charges (forme validée par le contrat, docs/adr/0088). */
+interface EventPayload {
+  profileId: string;
+  n3Enabled?: boolean;
+  dropExtremes?: boolean;
+  judgeIds: string[];
+  presidentId: string | null;
+  performanceId: string;
+  title: string;
+  order: number;
+  fencerIds: string[];
+  program: ArtisticProgram;
+  judgeId: string;
+  phrases: PhraseMark[];
+  criteria: Record<string, Mark>;
+  ballotVersion: number;
+  decisionId: string;
+  points: number;
+  eliminated?: boolean;
+  status: PerformanceStatus;
+}
+
+const EMPTY: ArtisticState = { profile: null, jury: null, performances: [] };
+
+export function projectArtistic(events: readonly ArtisticReplayEvent[]): ArtisticState {
+  let profile: ArtisticConfig | null = null;
+  let jury: ArtisticState['jury'] = null;
+  const perfs = new Map<string, PerformanceState>();
+  const patch = (id: string, f: (p: PerformanceState) => PerformanceState) => {
+    const p = perfs.get(id);
+    if (p) perfs.set(id, f(p));
+  };
+  for (const e of events) {
+    const p = e.payload as unknown as EventPayload;
+    switch (e.type) {
+      case ARTISTIC_EVENT.profileSet:
+        profile = { profileId: p.profileId, n3Enabled: p.n3Enabled, dropExtremes: p.dropExtremes };
+        break;
+      case ARTISTIC_EVENT.juryComposed:
+        jury = { judgeIds: p.judgeIds, presidentId: p.presidentId ?? null };
+        break;
+      case ARTISTIC_EVENT.performanceRegistered:
+        perfs.set(p.performanceId, {
+          performanceId: p.performanceId,
+          title: p.title,
+          order: p.order,
+          fencerIds: p.fencerIds,
+          status: 'planned',
+          ballots: [],
+          penalties: [],
+        });
+        break;
+      case ARTISTIC_EVENT.ballotSubmitted:
+        patch(p.performanceId, x => ({
+          ...x,
+          ballots: [
+            ...x.ballots.filter(b => !(b.program === p.program && b.judgeId === p.judgeId)),
+            {
+              program: p.program,
+              judgeId: p.judgeId,
+              phrases: p.phrases,
+              criteria: p.criteria,
+              ballotVersion: p.ballotVersion,
+            },
+          ],
+        }));
+        break;
+      case ARTISTIC_EVENT.penaltyDecided:
+        patch(p.performanceId, x => ({
+          ...x,
+          penalties: [
+            ...x.penalties.filter(d => d.id !== p.decisionId),
+            { id: p.decisionId, points: p.points, eliminated: p.eliminated === true },
+          ],
+        }));
+        break;
+      case ARTISTIC_EVENT.statusChanged:
+        patch(p.performanceId, x => ({ ...x, status: p.status }));
+        break;
+      default:
+        break;
+    }
+  }
+  if (!profile && perfs.size === 0 && !jury) return EMPTY;
+  return {
+    profile,
+    jury,
+    performances: [...perfs.values()].sort((a, b) => a.order - b.order),
+  };
+}
+
+export interface PerformanceStanding {
+  readonly performanceId: string;
+  readonly score: PerformanceScore;
+  readonly technique?: ClassicalPerformanceScore['technique'];
+  readonly free?: ClassicalPerformanceScore['free'];
+}
+
+export interface ArtisticStandings {
+  readonly performances: readonly PerformanceStanding[];
+  readonly ranking: readonly RankedPerformance[];
+}
+
+const toJudgeBallot = (b: StoredBallot): JudgeBallot => ({
+  judgeId: b.judgeId,
+  phrases: b.phrases,
+  criteria: b.criteria,
+});
+
+/** Notes et classement de toutes les prestations ; vide tant que le profil n'est pas posé. */
+export function standingsOf(state: ArtisticState): ArtisticStandings {
+  const config = state.profile;
+  const profile = config ? getArtisticProfile(config.profileId) : undefined;
+  if (!config || !profile) return { performances: [], ranking: [] };
+  const out: PerformanceStanding[] = [];
+  const items: Parameters<typeof rankPerformances>[1][number][] = [];
+  for (const perf of state.performances) {
+    if (perf.status === 'withdrawn' || perf.status === 'excluded' || perf.status === 'cancelled')
+      continue;
+    const of = (program: ArtisticProgram) =>
+      perf.ballots.filter(b => b.program === program).map(toJudgeBallot);
+    let standing: PerformanceStanding;
+    if (profile.scoreFormulaId === 'laser_nfj_2n1_n2') {
+      standing = {
+        performanceId: perf.performanceId,
+        score: scoreLaserPerformance(profile, config, of('single'), perf.penalties),
+      };
+    } else {
+      const s = scoreClassicalPerformance(
+        profile,
+        config,
+        { technique: of('technique'), free: of('free') },
+        perf.penalties
+      );
+      standing = {
+        performanceId: perf.performanceId,
+        score: s,
+        technique: s.technique,
+        free: s.free,
+      };
+    }
+    out.push(standing);
+    items.push({
+      id: perf.performanceId,
+      final: standing.score.final,
+      penalty: standing.score.penalty,
+      n1: standing.score.meanN1,
+      n2: standing.score.meanN2,
+    });
+  }
+  return { performances: out, ranking: rankPerformances(profile, items) };
+}
