@@ -362,4 +362,30 @@ d('escrime artistique (docs/adr/0088)', () => {
     expect(laser.phraseMax).toBe(10);
     expect(laser.artisticCriterionMax).toBe(10);
   });
+
+  it('annotation « manquante » : même note finale qu’un zéro simple', async () => {
+    const scoreOf = async (missing: boolean) => {
+      const id = competition();
+      await call('setArtisticProfile', { competitionId: id, profileId: 'laser-asl-ffe-2026-2027' });
+      await call('composeArtisticJury', { competitionId: id, judgeIds: ['j1'] });
+      const p = (
+        await call('registerArtisticPerformance', { competitionId: id, title: 'A', fencerIds: [] })
+      ).performanceId;
+      await call('submitArtisticBallot', {
+        competitionId: id,
+        performanceId: p,
+        program: 'single',
+        judgeId: 'j1',
+        phrases: [
+          { phraseId: 'p1', difficulty: 'simple', mark: 8 },
+          { phraseId: 'p2', difficulty: 'simple', mark: 0, ...(missing ? { missing: true } : {}) },
+        ],
+        criteria: CRIT,
+      });
+      return (await call('getArtisticState', { competitionId: id })).performances[0].score;
+    };
+    const [a, b] = [await scoreOf(false), await scoreOf(true)];
+    expect(b.final).toBe(a.final);
+    expect(b.status).toBe('complete');
+  });
 });
