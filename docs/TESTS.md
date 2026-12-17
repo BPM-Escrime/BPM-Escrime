@@ -120,7 +120,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 37 | 351 |
-| `src/main/` | 249 | 2417 |
+| `src/main/` | 249 | 2418 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 67 | 363 |
 | `src/renderer/components/` | 218 | 1444 |
@@ -141,9 +141,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **996** | **8678** |
+| **Total** | **996** | **8679** |
 
-Unitaires : 967 fichiers, 8608 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 967 fichiers, 8609 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -6483,10 +6483,12 @@ Unitaires : 967 fichiers, 8608 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/publicDisplay.test.ts</code> — 14 tests</summary>
+<summary><code>src/main/remote/publicDisplay.test.ts</code> — 15 tests</summary>
 
 - **publicDisplayPort**
   - ajoute 1000 au port de saisie
+- **page overlay réelle**
+  - chaque \<script src\> local de la page construite est servi par le port d’affichage
 - **publicDisplayRoute**
   - sert la page overlay en GET et HEAD, avec ou sans alias
   - sert les statiques de la page overlay seulement
