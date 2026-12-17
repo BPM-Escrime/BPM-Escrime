@@ -162,4 +162,19 @@ describe('CSV', () => {
     expect(row.penalties).toEqual([]);
     expect(row.penaltyTotal).toBe(0);
   });
+
+  it('note négative : valeur numérique intacte, jamais préfixée d’une apostrophe', () => {
+    const s = projectArtistic([
+      ...head,
+      ...perf('a', 1, 0, 'published'),
+      ev(E.penaltyDecided, { performanceId: 'a', decisionId: 'd1', points: 50 }),
+    ]);
+    const report = resultsReportOf(s, 'published');
+    expect(report.rows[0].final).toBeLessThan(0);
+    const cells = resultsCsvOf(report, () => '')
+      .split('\r\n')[1]
+      .split(';');
+    expect(cells[8]).toBe(String(report.rows[0].final));
+    expect(cells[8].startsWith('-')).toBe(true);
+  });
 });

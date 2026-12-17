@@ -141,7 +141,7 @@ export function csvCell(value: string | number | null | undefined): string {
 }
 
 /** Valeur exacte du calcul, sans arrondi (docs/adr/0087 : l'arrondi d'affichage est celui du tableur) ; absente : cellule vide */
-const num = (n: number | null): string => (n === null ? '' : String(n));
+const num = (n: number | null): number | null => n;
 
 /** Classement : une ligne par prestation ; participants nommés par l'appelant (jamais le domaine) */
 export function resultsCsvOf(
