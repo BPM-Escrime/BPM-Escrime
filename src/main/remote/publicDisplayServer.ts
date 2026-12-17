@@ -91,7 +91,11 @@ export function publicDisplayDeps(src: PublicDisplaySource): PublicDisplayDeps {
     },
     getLastUpdate: id => {
       const buf = src.arenaEventBuffer.get(id);
-      return buf?.[buf.length - 1]?.event;
+      const last = buf?.[buf.length - 1]?.event;
+      if (!last) return last;
+      // La dernière mise à jour ne porte pas forcément les cartons (#2845)
+      const cards = src.arenaCards.get(id);
+      return cards ? { ...last, cardsA: cards.cardsA, cardsB: cards.cardsB } : last;
     },
     getObsJson: id => {
       const arena = src.getArena(id);
