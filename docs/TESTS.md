@@ -120,7 +120,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 37 | 351 |
-| `src/main/` | 251 | 2478 |
+| `src/main/` | 251 | 2480 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 69 | 372 |
 | `src/renderer/components/` | 223 | 1490 |
@@ -141,9 +141,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1020** | **8951** |
+| **Total** | **1020** | **8953** |
 
-Unitaires : 991 fichiers, 8881 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 991 fichiers, 8883 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -6271,7 +6271,7 @@ Unitaires : 991 fichiers, 8881 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/clubArena.test.ts</code> — 11 tests</summary>
+<summary><code>src/main/remote/clubArena.test.ts</code> — 13 tests</summary>
 
 - **saisie distante Mode Club (#1872)**
   - identifiant de match club
@@ -6280,6 +6280,8 @@ Unitaires : 991 fichiers, 8881 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - libération : match d’entraînement libre remis si pas en cours
 - **cartes scannées sur la tablette arbitre (#1872)**
   - sans séance reliée : refusé
+  - annulation avant départ : combat annulé, piste libre ; refusée si commencé
+  - historique : combats terminés listés, annulation limitée à la séance
   - deux cartes : présents pointés, combat enregistré et placé sur la piste
   - une carte passée : combat libre non enregistré, nom connu affiché
   - erreurs : carte inconnue, même tireur, piste occupée ou absente
