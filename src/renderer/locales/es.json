@@ -5750,6 +5750,12 @@
     "sheet_detail": "Puntuaciones detalladas por juez",
     "sheet_deliberation": "Acta de tarjetas",
     "sheet_print": "Imprimir",
-    "sheet_pdf": "Exportar a PDF"
+    "sheet_pdf": "Exportar a PDF",
+    "no_performances": "Aún no hay ninguna prestación inscrita.",
+    "pick_performance": "Elija una prestación y un juez para rellenar una papeleta.",
+    "pick_penalty_performance": "Elija una prestación para aplicarle una penalización.",
+    "exports": "Exportaciones",
+    "prints": "Impresiones",
+    "performance_title_placeholder": "Título de la prestación"
   }
 }

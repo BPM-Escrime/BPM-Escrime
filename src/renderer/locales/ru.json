@@ -5750,6 +5750,12 @@
     "sheet_detail": "Подробные оценки по судьям",
     "sheet_deliberation": "Протокол карточек",
     "sheet_print": "Печать",
-    "sheet_pdf": "Экспорт в PDF"
+    "sheet_pdf": "Экспорт в PDF",
+    "no_performances": "Выступлений пока нет.",
+    "pick_performance": "Выберите выступление и судью, чтобы заполнить протокол.",
+    "pick_penalty_performance": "Выберите выступление, чтобы назначить ему штраф.",
+    "exports": "Экспорт",
+    "prints": "Печать",
+    "performance_title_placeholder": "Название выступления"
   }
 }

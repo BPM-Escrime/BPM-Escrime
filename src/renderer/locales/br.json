@@ -5750,6 +5750,12 @@
     "sheet_detail": "Notennoù munudet dre varner",
     "sheet_deliberation": "Krennlennad kartennoù",
     "sheet_print": "Moullañ",
-    "sheet_pdf": "Ezporzhiañ e PDF"
+    "sheet_pdf": "Ezporzhiañ e PDF",
+    "no_performances": "Perfomañs enskrivet ebet evit c'hoazh.",
+    "pick_performance": "Dibabit ur perfomañs hag ur barner evit enankañ ur follenn.",
+    "pick_penalty_performance": "Dibabit ur perfomañs evit lakaat ur gwallskoet warnañ.",
+    "exports": "Ezporzhioù",
+    "prints": "Moulladennoù",
+    "performance_title_placeholder": "Titl ar perfomañs"
   }
 }
