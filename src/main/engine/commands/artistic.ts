@@ -13,6 +13,7 @@ import {
   ArtisticConfigError,
   canChangeStatus,
   nextStatusOf,
+  nextOrderOf,
   getArtisticProfile,
   listArtisticProfiles as listProfiles,
   programsOf,
@@ -184,7 +185,7 @@ export function registerArtisticPerformance(
       payload: {
         performanceId,
         title: input.title,
-        order: input.order ?? Math.max(0, ...state.performances.map(p => p.order)) + 1,
+        order: input.order ?? nextOrderOf(state.performances.map(p => p.order)),
         fencerIds: input.fencerIds,
       },
     },

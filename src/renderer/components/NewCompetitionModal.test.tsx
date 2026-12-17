@@ -155,6 +155,7 @@ describe('NewCompetitionModal', () => {
     });
     fireEvent.submit(container.querySelector('form')!);
     expect(onCreate.mock.calls[0][0].weapon).toBe(Weapon.LASER);
+    expect(document.getElementById('new-competition-weapon')).toBeDisabled();
     expect(onCreate.mock.calls[0][2]).toEqual({ artisticProfileId: 'laser-asl-ffe-2026-2027' });
   });
 

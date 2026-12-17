@@ -458,7 +458,7 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
                     className="form-input form-select"
                     value={weapon}
                     onChange={e => handleWeaponChange(e.target.value as Weapon)}
-                    disabled={locks.weapon}
+                    disabled={locks.weapon || artisticProfileId !== ''}
                   >
                     <option value={Weapon.EPEE}>{t('weapons.epee')}</option>
                     <option value={Weapon.FOIL}>{t('weapons.foil')}</option>

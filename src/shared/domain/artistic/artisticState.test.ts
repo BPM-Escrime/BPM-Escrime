@@ -11,6 +11,7 @@ import {
   projectArtistic,
   standingsOf,
   type ArtisticReplayEvent,
+  nextOrderOf,
 } from './index';
 
 const ev = (type: string, payload: Record<string, unknown>): ArtisticReplayEvent => ({
@@ -78,5 +79,10 @@ describe('projectArtistic', () => {
   });
   it('journal vide : état vide, aucun classement', () => {
     expect(standingsOf(projectArtistic([])).ranking).toEqual([]);
+  });
+
+  it('numéro de passage suivant : à la suite du plus grand', () => {
+    expect(nextOrderOf([])).toBe(1);
+    expect(nextOrderOf([1, 4, 2])).toBe(5);
   });
 });

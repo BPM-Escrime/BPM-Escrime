@@ -77,6 +77,11 @@ export function nextStatusOf(from: PerformanceStatus): PerformanceStatus | null 
   return i >= 0 && i + 1 < FORWARD.length ? FORWARD[i + 1] : null;
 }
 
+/** Numéro de passage suivant : à la suite du plus grand déjà attribué. */
+export function nextOrderOf(orders: readonly number[]): number {
+  return Math.max(0, ...orders) + 1;
+}
+
 /** Programmes valides selon la formule du profil. */
 export function programsOf(
   formula: 'laser_nfj_2n1_n2' | 'classical_two_programs'
