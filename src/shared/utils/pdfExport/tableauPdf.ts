@@ -50,6 +50,9 @@ export interface TableauMatchForPDF {
    * Absent ou null : case blanche, à remplir
    */
   announcedStart?: string | null;
+  /** Rang d'entrée dans le tableau (#1996), premier tour : imprimé devant le nom sur l'arbre */
+  seedA?: number | null;
+  seedB?: number | null;
 }
 
 /** Variantes de rendu des feuilles (ex. feuilles de vague du tournoi des rapières, #1118) */
