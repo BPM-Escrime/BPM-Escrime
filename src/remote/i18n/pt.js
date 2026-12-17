@@ -97,6 +97,8 @@
   'referee.club_card_error': 'Não foi possível iniciar o assalto',
   'referee.club_cards': 'Cartões',
   'referee.club_cards_title': 'Identificar os atiradores com o cartão do clube',
+  'referee.club_cancel': 'Anular combate',
+  'referee.club_cancel_title': 'Anular este combate antes de começar (atiradores errados)',
   'referee.referee_label': 'Árbitro:',
   'referee.cyrano_master_lock':
     'Entrada bloqueada: o aparelho da pista está em modo mestre. Corrija apenas retirando.',

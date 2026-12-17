@@ -98,6 +98,8 @@
   'referee.club_card_error': "No s'ha pogut iniciar l'assalt",
   'referee.club_cards': 'Carnets',
   'referee.club_cards_title': 'Identificar els tiradors amb el carnet del club',
+  'referee.club_cancel': 'Anul·la el combat',
+  'referee.club_cancel_title': 'Anul·la aquest combat abans de començar (tiradors equivocats)',
   'referee.referee_label': 'Àrbitre:',
   'referee.cyrano_master_lock':
     "Entrada bloquejada: l'aparell de pista és en mode mestre. Corregiu només traient.",

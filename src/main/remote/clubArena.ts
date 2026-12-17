@@ -226,3 +226,32 @@ export function identifyClubBout(
     nameB: fullName(b, match.fencerB.lastName),
   };
 }
+
+/**
+ * Annulation, depuis la tablette arbitre, du combat club chargé sur la piste (mauvais tireurs)
+ * tant que le chrono n'a pas démarré : combat annulé (hors statistiques), piste de nouveau
+ * libre. Refusée si le combat est commencé.
+ */
+export function cancelClubArenaBout(
+  deps: Pick<ClubIdentifyDeps, 'club' | 'getArena' | 'assignMatchToArena'>,
+  arenaNumber: number
+): { ok: true; cancelled: number } | { ok: false; error: 'no_session' | 'no_arena' | 'started' } {
+  const session = linkedOpenSession(deps);
+  if (!session) return { ok: false, error: 'no_session' };
+  if (!Number.isInteger(arenaNumber) || arenaNumber < 1) return { ok: false, error: 'no_arena' };
+  const arenaId = `arena${arenaNumber}`;
+  const arena = deps.getArena(arenaId);
+  if (!arena) return { ok: false, error: 'no_arena' };
+  const m = arena.currentMatch;
+  if (arena.status === 'in_progress' || m?.startTime) return { ok: false, error: 'started' };
+  let cancelled = 0;
+  for (const bout of deps.club.listBouts({ sessionId: session.id, includeUnfinished: true })) {
+    const live = bout.status === 'pending' || bout.status === 'in_progress';
+    if (live && (bout.strip === arenaNumber || clubBoutIdOf(m?.id) === bout.id)) {
+      deps.club.cancelBout(bout.id);
+      cancelled += 1;
+    }
+  }
+  deps.assignMatchToArena(arenaId, createTrainingMatch());
+  return { ok: true, cancelled };
+}

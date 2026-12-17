@@ -96,6 +96,8 @@
   'referee.club_card_error': 'The bout could not be started',
   'referee.club_cards': 'Cards',
   'referee.club_cards_title': 'Identify the fencers with their club card',
+  'referee.club_cancel': 'Cancel bout',
+  'referee.club_cancel_title': 'Cancel this bout before it starts (wrong fencers)',
   'referee.referee_label': 'Referee:',
   'referee.cyrano_master_lock':
     'Input locked: the track device is in master mode. Correct by removal only.',

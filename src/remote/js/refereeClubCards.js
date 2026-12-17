@@ -480,6 +480,21 @@
     return btn;
   }
 
+  /** Bouton « Annuler le combat » : visible quand un combat est chargé et le chrono arrêté */
+  function addCancelButton(doc, onClick) {
+    var cards = doc.getElementById('btn-club-cards');
+    if (!cards || !cards.parentNode || doc.getElementById('btn-club-cancel')) return null;
+    var btn = doc.createElement('button');
+    btn.id = 'btn-club-cancel';
+    btn.type = 'button';
+    btn.className = cards.className;
+    btn.textContent = tr('referee.club_cancel', 'Annuler le combat');
+    btn.title = tr('referee.club_cancel_title', 'Annuler ce combat avant son départ (mauvais tireurs)');
+    btn.addEventListener('click', onClick);
+    cards.parentNode.insertBefore(btn, cards.nextSibling);
+    return btn;
+  }
+
   /** Bouton « Cartes » de l'en-tête : visible aussi depuis la liste des matchs */
   function addHeaderButton(doc, onClick) {
     var menu = doc.getElementById('btn-header-menu');
@@ -543,6 +558,24 @@
     }
     addButton(win.document, onClick);
     addHeaderButton(win.document, onClick);
+    addCancelButton(win.document, async function () {
+      var a = app && app();
+      if (running || (a && a.timerRunning)) return;
+      running = true;
+      try {
+        var r = await win.fetch('/api/club/cancel', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ arena: arena }),
+        });
+        var res = await r.json();
+        if (res && res.ok) reloadOnMatch(win);
+      } catch (_) {
+        /* piste inchangée */
+      } finally {
+        running = false;
+      }
+    });
     if (!info.hasMatch) run(Array.isArray(info.members) ? info.members : []);
     return true;
   }
@@ -558,6 +591,7 @@
     sideFields: sideFields,
     addButton: addButton,
     addHeaderButton: addHeaderButton,
+    addCancelButton: addCancelButton,
     install: install,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

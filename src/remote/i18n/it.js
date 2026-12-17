@@ -95,6 +95,8 @@
   'referee.club_card_error': "Impossibile avviare l'assalto",
   'referee.club_cards': 'Tessere',
   'referee.club_cards_title': 'Identifica gli schermidori con la tessera del club',
+  'referee.club_cancel': 'Annulla incontro',
+  'referee.club_cancel_title': 'Annulla questo incontro prima dell\'inizio (schermidori sbagliati)',
   'referee.referee_label': 'Arbitro:',
   'referee.cyrano_master_lock':
     'Inserimento bloccato: la pedana è in modalità master. Correggere solo togliendo.',

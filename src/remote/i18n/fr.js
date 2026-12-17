@@ -97,6 +97,8 @@
   'referee.club_card_error': "Le combat n'a pas pu être lancé",
   'referee.club_cards': 'Cartes',
   'referee.club_cards_title': 'Identifier les tireurs par leur carte de club',
+  'referee.club_cancel': 'Annuler le combat',
+  'referee.club_cancel_title': 'Annuler ce combat avant son départ (mauvais tireurs)',
   'referee.referee_label': 'Arbitre :',
   'referee.cyrano_master_lock':
     "Saisie verrouillée : l'appareil de piste est en mode maître. Corrigez par retrait seulement.",

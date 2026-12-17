@@ -93,6 +93,8 @@
   'referee.club_card_error': '無法開始比賽',
   'referee.club_cards': '會員卡',
   'referee.club_cards_title': '以會員卡識別劍手',
+  'referee.club_cancel': '取消比賽',
+  'referee.club_cancel_title': '開始前取消此場比賽（劍手選錯）',
   'referee.referee_label': '裁判：',
   'referee.cyrano_master_lock': '已鎖定輸入：跑道裝置處於主機模式，只能以扣除方式更正。',
   'referee.cyrano_master_card_lock': '已鎖定牌：跑道裝置處於主機模式，只能以移除方式更正。',

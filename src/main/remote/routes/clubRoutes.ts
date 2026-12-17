@@ -2,12 +2,14 @@
  * BPM - Escrime - Mode Club (#1872) : identification des tireurs par leur carte de club
  * depuis la tablette arbitre (serveur d'entraînement relié à une séance ouverte).
  * GET /api/club/identify?arena=N (scan proposé ? combat déjà sur la piste ? présents de la séance),
- * POST /api/club/identify (cartes A et B lues, ou tireurs choisis dans la liste des présents).
+ * POST /api/club/identify (cartes A et B lues, ou tireurs choisis dans la liste des présents),
+ * POST /api/club/cancel (annule le combat chargé sur la piste, avant le départ du chrono).
  * Licensed under GPL-3.0
  */
 import type { ApiRouteContext } from './apiRoutes';
 import {
   arenaHasMatch,
+  cancelClubArenaBout,
   attendeeCardCode,
   identifyClubBout,
   linkedOpenSession,
@@ -77,6 +79,28 @@ export function registerClubRoutes(ctx: ApiRouteContext): void {
         Number(body.arena),
         codeA,
         codeB
+      );
+      res.status(result.ok ? 200 : 409).json(result);
+    } catch (e) {
+      res.status(500).json({ ok: false, error: e instanceof Error ? e.message : 'error' });
+    }
+  });
+
+  ctx.app.post('/api/club/cancel', (req, res) => {
+    if (!ctx.isTrainingMode || !ctx.session) {
+      return res.status(409).json({ ok: false, error: 'no_session' });
+    }
+    if (!ctx.checkScoreRateLimit(ctx.getClientIp(req))) {
+      return res.status(429).json({ ok: false, error: 'rate_limited' });
+    }
+    try {
+      const result = cancelClubArenaBout(
+        {
+          club: ctx.db.club,
+          getArena: id => ctx.getArena(id),
+          assignMatchToArena: (id, match) => ctx.assignMatchToArena(id, match),
+        },
+        Number((req.body ?? {}).arena)
       );
       res.status(result.ok ? 200 : 409).json(result);
     } catch (e) {

@@ -97,6 +97,8 @@
   'referee.club_card_error': "N'eus ket bet gallet loc'hañ an emgann",
   'referee.club_cards': 'Kartennoù',
   'referee.club_cards_title': "Anaout ar gleziaded gant o c'hartenn glub",
+  'referee.club_cancel': 'Nullañ an emgann',
+  'referee.club_cancel_title': 'Nullañ an emgann-mañ a-raok ma krogo (skrimerien fall)',
   'referee.referee_label': 'Arbitr:',
   'referee.cyrano_master_lock': "Enrollet: an arc'hwel a zo e mod mestr. Reizhañ hepken dre lemel.",
   'referee.cyrano_master_card_lock':

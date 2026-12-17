@@ -159,6 +159,8 @@ cours (plage début → fin modifiable, retenue pour la séance), recherche, car
     la piste (un combat prévu non commencé sur cette piste est annulé) ;
   - une ou aucune carte : combat libre avec les noms connus, **non comptabilisé** ;
   - **Arbitrer sans cartes** : la piste garde son combat libre.
+  - **Annuler le combat** (à côté de **Cartes**) : mauvais tireurs, avant le départ du chrono. Le
+    combat est annulé (hors statistiques) et la piste redevient libre ; refusé si le combat a commencé.
 - Fermer la séance coupe son lien avec les tablettes.
 
 ## 5. Statistiques

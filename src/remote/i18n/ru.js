@@ -96,6 +96,8 @@
   'referee.club_card_error': 'Не удалось начать бой',
   'referee.club_cards': 'Карты',
   'referee.club_cards_title': 'Опознать фехтовальщиков по клубной карте',
+  'referee.club_cancel': 'Отменить бой',
+  'referee.club_cancel_title': 'Отменить этот бой до начала (не те фехтовальщики)',
   'referee.referee_label': 'Судья:',
   'referee.cyrano_master_lock':
     'Ввод заблокирован: устройство дорожки в режиме главного. Исправляйте только удалением.',

@@ -99,6 +99,8 @@
   'referee.club_card_error': 'Das Gefecht konnte nicht gestartet werden',
   'referee.club_cards': 'Karten',
   'referee.club_cards_title': 'Fechter mit ihrer Vereinskarte identifizieren',
+  'referee.club_cancel': 'Gefecht stornieren',
+  'referee.club_cancel_title': 'Dieses Gefecht vor dem Start stornieren (falsche Fechter)',
   'referee.referee_label': 'Kampfrichter:',
   'referee.cyrano_master_lock':
     'Eingabe gesperrt: Das Bahngerät ist im Hauptmodus. Nur durch Entfernen korrigieren.',
