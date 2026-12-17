@@ -180,7 +180,7 @@ const DeliberationPanel: React.FC<{
                 <td>{t(`artistic.color_${i.color}`)}</td>
                 <td>{fmtClock(i.elapsedMs)}</td>
                 <td>
-                  {i.reports}/{d.threshold}
+                  {i.authors.length}/{d.threshold}
                 </td>
                 <td>{t(`artistic.incident_${i.status}`)}</td>
                 <td>

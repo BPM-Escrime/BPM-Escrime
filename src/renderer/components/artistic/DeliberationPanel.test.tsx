@@ -85,6 +85,12 @@ describe('DeliberationPanel', () => {
     expect(input.points).toBeUndefined();
   });
 
+  it('le seuil compte les juges distincts, pas les signalements', () => {
+    delib = base({ incidents: [incident({ reports: 2, authors: ['j1'] })] });
+    setup();
+    expect(screen.getByText('1/2')).toBeInTheDocument();
+  });
+
   it('accepter est bloqué sous le seuil ; compteurs séparés ; notes masquées', () => {
     delib = base();
     setup();
