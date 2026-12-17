@@ -1112,7 +1112,9 @@
     "artistic_program_invalid": "Programa no previst per la fórmula del perfil",
     "artistic_judge_not_in_jury": "Jutge absent del jurat (o jurat no constituït)",
     "artistic_performance_closed": "Prestació validada, publicada o retirada: ja no hi ha butlletins ni penalitzacions",
-    "artistic_status_refused": "Canvi d'estat de la prestació refusat"
+    "artistic_status_refused": "Canvi d'estat de la prestació refusat",
+    "artistic_ballot_not_found": "No hi ha cap butlletí d'aquest jutge per a aquest programa.",
+    "artistic_ballot_incomplete": "Butlletí incomplet: puntua totes les frases i tots els criteris abans de tancar-lo."
   },
   "properties": {
     "backup_dir_label": "Carpeta de còpies dedicada (opcional)",
@@ -5580,6 +5582,10 @@
     "criteria": "Criteris artístics (N2)",
     "total": "Nota",
     "ballot_complete": "Butlletí complet",
-    "ballot_incomplete": "Butlletí incomplet: {{missing}}"
+    "ballot_incomplete": "Butlletí incomplet: {{missing}}",
+    "close_ballot": "Tanca el meu butlletí",
+    "close_confirm": "Tancar i enviar el butlletí?",
+    "close_hint": "Butlletí complet: tanca'l per enviar-lo al jurat.",
+    "ballot_closed": "Butlletí tancat (versió {{v}}). Una correcció necessita un nou tancament."
   }
 }

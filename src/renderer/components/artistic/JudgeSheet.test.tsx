@@ -32,20 +32,20 @@ const profile = {
   artisticCriterionMax: 10,
 } as never;
 
-const performance = (score: object | null = null) =>
+const performance = (score: object | null = null, ballots: object[] = []) =>
   ({
     performanceId: 'p1',
     title: 'Duel',
     order: 2,
-    ballots: [],
+    ballots,
     score,
   }) as never;
 
-const setup = (score: object | null = null) =>
+const setup = (score: object | null = null, ballots: object[] = []) =>
   render(
     <JudgeSheet
       competitionId="c1"
-      performance={performance(score)}
+      performance={performance(score, ballots)}
       judgeId="J1"
       program="single"
       profile={profile}
@@ -204,5 +204,58 @@ describe('JudgeSheet', () => {
     });
     expect(screen.getByText(/N1 7\.20/)).toBeInTheDocument();
     expect(screen.getByText(/criterion:story/)).toBeInTheDocument();
+  });
+
+  const complete = {
+    status: 'complete',
+    judges: [{ judgeId: 'J1', status: 'complete', missing: [], n1: 7, n2: 8, total: 22 }],
+  };
+  const stored = (closed: boolean) => [
+    { program: 'single', judgeId: 'J1', ballotVersion: 2, closed },
+  ];
+
+  it('clôture : impossible tant que le bulletin est incomplet', () => {
+    setup({
+      status: 'incomplete',
+      judges: [
+        {
+          judgeId: 'J1',
+          status: 'incomplete',
+          missing: ['phrases'],
+          n1: null,
+          n2: null,
+          total: null,
+        },
+      ],
+    });
+    expect(screen.getByText('artistic.close_ballot')).toBeDisabled();
+  });
+
+  it('clôture : confirmation, commande, annulation sans envoi', async () => {
+    ballot = { ballotVersion: 2, closed: false, phrases: phrasesOf(2), criteria: {} };
+    setup(complete, stored(false));
+    fireEvent.click(screen.getByText('artistic.close_ballot'));
+    fireEvent.click(screen.getByText('artistic.cancel'));
+    expect(run).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('artistic.close_ballot'));
+    fireEvent.click(screen.getByText('artistic.confirm'));
+    await waitFor(() => expect(run).toHaveBeenCalledTimes(1));
+    expect(run).toHaveBeenCalledWith('closeArtisticBallot', {
+      competitionId: 'c1',
+      performanceId: 'p1',
+      program: 'single',
+      judgeId: 'J1',
+    });
+  });
+
+  it('bulletin clôturé : annoncé sans bouton ; une correction reste possible', async () => {
+    ballot = { ballotVersion: 2, closed: true, phrases: phrasesOf(2), criteria: {} };
+    setup(complete, stored(true));
+    expect(screen.getByText('artistic.ballot_closed:{"v":2}')).toBeInTheDocument();
+    expect(screen.queryByText('artistic.close_ballot')).not.toBeInTheDocument();
+    fireEvent.click(screen.getAllByText('artistic.edit_phrase')[0]);
+    mark(9);
+    await waitFor(() => expect(run).toHaveBeenCalledTimes(1));
+    expect((run.mock.calls[0] as unknown as [string])[0]).toBe('submitArtisticBallot');
   });
 });

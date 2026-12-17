@@ -1,6 +1,6 @@
 # ADR-0088 — Escrime artistique : état rejoué depuis le journal, groupe de contrat `contractArtistic`, sans migration SQL
 
-- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302) ; amendée le 2026-12-17 (format de l'épreuve lu du journal, écran du poste, et étape suivante permise `nextStatus` donnée par `getArtisticState` ; format validé par le mainteneur : « Format à la création », reste couvert par la validation d'ADR déléguée ci-dessus) ; amendée une seconde fois le 2026-12-17 (feuille de juge du poste, EA-09 #2312 : requête `getArtisticBallot`, annotation `missing`, barème des profils ; demandée par le mainteneur : « Continue avec les écrans tablettes juges », sous la même validation d'ADR déléguée)
+- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302) ; amendée le 2026-12-17 (format de l'épreuve lu du journal, écran du poste, et étape suivante permise `nextStatus` donnée par `getArtisticState` ; format validé par le mainteneur : « Format à la création », reste couvert par la validation d'ADR déléguée ci-dessus) ; amendée une seconde fois le 2026-12-17 (feuille de juge du poste, EA-09 #2312 : requête `getArtisticBallot`, annotation `missing`, barème des profils ; demandée par le mainteneur : « Continue avec les écrans tablettes juges », sous la même validation d'ADR déléguée) ; amendée une troisième fois le 2026-12-17 (clôture du bulletin par le juge : événement `ArtisticBallotClosed`, commande `closeArtisticBallot`, EA-09 #2312 ; demandée par le mainteneur : « Continue avec la clôture du bulletin par le juge », sous la même validation d'ADR déléguée)
 - **Date** : 2026-12-17
 - **Tickets** : EA-02 #2305, EA-05 #2309, EA-11 #2314, EA-12 #2315 ; suite de [ADR-0087](0087-escrime-artistique-domaine-profils.md) ; s'appuie sur [ADR-0005](0005-journal-un-fait-un-chemin.md), [0006](0006-expected-revision.md), [0007](0007-format-evenement.md), [0008](0008-nommage-contrat.md), [0009](0009-codes-erreur.md), [0017](0017-projections-etat-epreuve.md)
 
@@ -21,7 +21,8 @@ le poste seul et les écrans servis par le poste peuvent avancer dès maintenant
 - **Événements** (ADR-0007, `schemaVersion: 1`, identifiants et valeurs métier, aucune donnée
   personnelle ; participants et juges par identifiant) :
   `ArtisticProfileSet`, `ArtisticPerformanceRegistered`, `ArtisticJuryComposed`,
-  `ArtisticBallotSubmitted`, `ArtisticPenaltyDecided`, `ArtisticPerformanceStatusChanged`.
+  `ArtisticBallotSubmitted`, `ArtisticPenaltyDecided`, `ArtisticPerformanceStatusChanged`
+  _(Amendé le 2026-12-17 : ajout de `ArtisticBallotClosed`, charge `performanceId`, `program`, `judgeId`, `ballotVersion`, `schemaVersion` 1, identifiants seulement)_.
   _(Amendé le 2026-12-17 : ajout)_ Une phrase de `ArtisticBallotSubmitted` porte en option `missing: true` (phrase non jouée, zéro décidé par le juge) ; champ additif, `schemaVersion` reste 1, les journaux existants se rejouent à l'identique, le calcul l'ignore. Absence de `missing` = phrase non annotée (note saisie ou non notée, jamais « manquante »).
   Le titre d'une prestation est une donnée d'épreuve (titre puis numéro de passage), pas un nom.
   Le rejeu sportif (`projectCompetition`) les ignore.
@@ -30,7 +31,7 @@ le poste seul et les écrans servis par le poste peuvent avancer dès maintenant
   moteur. Les anciennes versions restent au journal (historique, réouverture auditée). Un double
   envoi (`commandId`) n'ajoute rien (ADR-0006). Les notes `null` restent des brouillons (ADR-0087).
 - **Contrat** (ADR-0008) : groupe `contractArtistic.ts`. Commandes : `setArtisticProfile`,
-  `registerArtisticPerformance`, `composeArtisticJury`, `submitArtisticBallot`,
+  `registerArtisticPerformance`, `composeArtisticJury`, `submitArtisticBallot`, `closeArtisticBallot` _(Amendé le 2026-12-17 : ajout)_,
   `decideArtisticPenalty`, `changeArtisticPerformanceStatus`. Requêtes : `listArtisticProfiles` (avec le barème de saisie : coefficients de difficulté, notes maximales _(Amendé le 2026-12-17 : ajout)_),
   `getArtisticBallot` _(Amendé le 2026-12-17 : ajout ; bulletin courant d'un juge, version 0 vide, `competition:read`)_, `getArtisticState` (projection, étape suivante permise de chaque prestation _(Amendé le 2026-12-17 : remplace « `getArtisticState` (projection, »)_, notes explicables, classement ; calcul par le domaine, jamais
   par l'écran). Outils MCP en snake_case. Droits : saisie des bulletins `score:write` (groupe
@@ -57,15 +58,25 @@ finished → deliberating → validated → published`, avec `interrupted` depui
   « phrase manquante » = zéro explicite annoté `missing`, après confirmation, annulable ; une note
   non saisie reste `null`. N1, N2, total et complétude sont lus du moteur. Un envoi identique à
   l'état confirmé n'est pas renvoyé et un envoi en cours bloque le suivant (double clic).
+- _(Ajouté le 2026-12-17, clôture du bulletin, EA-09 #2312)_ **Clôture** : `closeArtisticBallot`
+  (droit `score:write`, comme la saisie) déclare le bulletin d'un juge terminé. Refusée si le
+  bulletin est inconnu (`artistic_ballot_not_found`) ou si la note du juge n'est pas complète
+  (`artistic_ballot_incomplete`, complétude du domaine) ; refusée une fois la prestation validée,
+  publiée ou sortie (`artistic_performance_closed`) ; sans effet si cette version est déjà
+  clôturée. La clôture vaut pour la version clôturée seulement : une correction (nouvelle
+  `ballotVersion`) rouvre le bulletin, à clôturer de nouveau ; une clôture portant une autre
+  version que la courante est ignorée au rejeu. La clôture ne change pas le calcul des notes.
+  `getArtisticState` (bulletins reçus) et `getArtisticBallot` rendent `closed`. La clôture de
+  délibération et la réouverture motivée d'une prestation restent hors lot.
 - **Transport** : opérations d'épreuve ordinaires ; Socket.IO refuse les commandes jusqu'à
   #1982 (ADR-0020). Pas de nouveau canal IPC.
 - **Hors lot** : sélection de la formule de déroulement (#2013, ADR-0036/0037), référence à une
-  révision de chorégraphie (ADR-0027), PDF, publication, signalements des assesseurs. _(Amendé le 2026-12-17 : remplace « …, écrans, PDF, … » ; amendé une seconde fois le 2026-12-17 : remplace « l'écran du poste est livré, les écrans des tablettes (juges, assesseurs, délibération) restent hors lot » par : l'écran du poste et la feuille de juge du poste sont livrés ; le transport vers les tablettes (#1982), les vues assesseurs et délibération, la clôture du bulletin par le juge et la réouverture motivée restent hors lot.)_
+  révision de chorégraphie (ADR-0027), PDF, publication, signalements des assesseurs. _(Amendé le 2026-12-17 : remplace « …, écrans, PDF, … » ; amendé une seconde fois le 2026-12-17 : remplace « l'écran du poste est livré, les écrans des tablettes (juges, assesseurs, délibération) restent hors lot » par : l'écran du poste et la feuille de juge du poste sont livrés ; le transport vers les tablettes (#1982), les vues assesseurs et délibération, la réouverture motivée d'une prestation validée et la clôture de délibération restent hors lot ; amendé une troisième fois le 2026-12-17 : remplace « la clôture du bulletin par le juge » (livrée, voir « Clôture »).)_
 
 ## Conséquences
 
 - Aucune migration ; sauvegardes `.bpm` et journal existants suffisent.
-- Coût : 6 événements, 9 opérations _(Amendé le 2026-12-17 : remplace « 8 opérations »)_, un module de commandes, des erreurs au catalogue,
+- Coût : 7 événements, 10 opérations _(Amendé le 2026-12-17 : remplace « 6 événements, 8 opérations » ; amendé de nouveau le 2026-12-17 : remplace « 6 événements, 9 opérations »)_, un module de commandes, des erreurs au catalogue,
   `docs/API_CONTRACT.md` et `docs/MCP.md` régénérés.
 - Limite : toute lecture rejoue le journal de l'épreuve ; acceptable (centaines de bulletins). _(Amendé le 2026-12-17 : ajout)_ La feuille de juge écrit un `ArtisticBallotSubmitted` par note (quelques dizaines par juge et par prestation) ; le volume du journal reste acceptable, un regroupement par lot d'envois serait une ADR propre. Chaque envoi remplace le bulletin entier : « un bulletin = un fait » reste vrai, ce n'est pas un événement par note au sens des alternatives écartées.
 

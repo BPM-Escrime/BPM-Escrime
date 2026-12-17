@@ -1112,7 +1112,9 @@
     "artistic_program_invalid": "Programm ne vez ket kemeret e-kont gant formulenn ar profil",
     "artistic_judge_not_in_jury": "Varner ebet er jury (pe jury n'eo ket savet)",
     "artistic_performance_closed": "Perfomañs aotreet, embannet pe tennet kuit: paperioù-bleuñv ha kosgoù ebet ken",
-    "artistic_status_refused": "Chench stad ar perfomañs nac'het"
+    "artistic_status_refused": "Chench stad ar perfomañs nac'het",
+    "artistic_ballot_not_found": "Paper-bleuñv ebet eus ar varner-mañ evit ar programm-mañ.",
+    "artistic_ballot_incomplete": "Paper-bleuñv diglok : notit an holl frazennoù ha an holl kriterioù a-raok serriñ anezhañ."
   },
   "properties": {
     "backup_dir_label": "Teuliad gopioù dedennet (diret)",
@@ -5580,6 +5582,10 @@
     "criteria": "Critered artistek (N2)",
     "total": "Skor",
     "ballot_complete": "Paper-bleuñv klok",
-    "ballot_incomplete": "Paper-bleuñv diglok : {{missing}}"
+    "ballot_incomplete": "Paper-bleuñv diglok : {{missing}}",
+    "close_ballot": "Serriñ ma paper-bleuñv",
+    "close_confirm": "Serriñ ha kas ar paper-bleuñv ?",
+    "close_hint": "Paper-bleuñv klok : serriñ anezhañ evit kas anezhañ d'ar jury.",
+    "ballot_closed": "Paper-bleuñv serret (stumm {{v}}). Ur reizhadenn a ginnig ur serradenn nevez."
   }
 }

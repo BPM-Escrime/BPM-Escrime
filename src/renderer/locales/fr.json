@@ -1112,7 +1112,9 @@
     "artistic_program_invalid": "Programme non prévu par la formule du profil",
     "artistic_judge_not_in_jury": "Juge absent du jury (ou jury non composé)",
     "artistic_performance_closed": "Prestation validée, publiée ou sortie : plus de bulletin ni de pénalité",
-    "artistic_status_refused": "Changement d'état de prestation refusé"
+    "artistic_status_refused": "Changement d'état de prestation refusé",
+    "artistic_ballot_not_found": "Aucun bulletin de ce juge pour ce programme.",
+    "artistic_ballot_incomplete": "Bulletin incomplet : notez toutes les phrases et tous les critères avant de le clôturer."
   },
   "properties": {
     "backup_dir_label": "Dossier de sauvegarde dédié (facultatif)",
@@ -5580,6 +5582,10 @@
     "criteria": "Critères artistiques (N2)",
     "total": "Note",
     "ballot_complete": "Bulletin complet",
-    "ballot_incomplete": "Bulletin incomplet : {{missing}}"
+    "ballot_incomplete": "Bulletin incomplet : {{missing}}",
+    "close_ballot": "Clôturer mon bulletin",
+    "close_confirm": "Clôturer et transmettre le bulletin ?",
+    "close_hint": "Bulletin complet : clôturez-le pour le transmettre au jury.",
+    "ballot_closed": "Bulletin clôturé (version {{v}}). Une correction demande une nouvelle clôture."
   }
 }

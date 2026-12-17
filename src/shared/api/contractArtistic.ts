@@ -81,6 +81,8 @@ const PerformanceStateSchema = z.object({
       program: z.enum(['single', 'technique', 'free']),
       judgeId: z.string(),
       ballotVersion: z.number().int(),
+      /** Clôturé par le juge (cette version) */
+      closed: z.boolean(),
     })
   ),
   penalties: z.array(
@@ -212,6 +214,24 @@ export const artisticOperations = {
     permissions: [GROUPE_SAISIE],
     mcp: { name: 'submit_artistic_ballot', title: 'Enregistrer un bulletin artistique' },
   }),
+  closeArtisticBallot: command({
+    description:
+      'Clôture le bulletin d’un juge : il le déclare terminé et le transmet. Refusé si le bulletin est inconnu ou incomplet (une phrase ou un critère non noté). Une correction ultérieure (nouvelle version) rouvre le bulletin, qui doit être clôturé de nouveau ; le bulletin reste corrigeable jusqu’à la validation de la prestation. Même version déjà clôturée : sans effet.',
+    input: z.object({
+      competitionId: CompetitionId,
+      performanceId: Id,
+      program: z.enum(['single', 'technique', 'free']),
+      judgeId: Id,
+      ...Write,
+    }),
+    output: z.object({
+      dryRun: z.boolean(),
+      ballotVersion: z.number().int(),
+      revision: Revision,
+    }),
+    permissions: [GROUPE_SAISIE],
+    mcp: { name: 'close_artistic_ballot', title: 'Clôturer un bulletin artistique' },
+  }),
   getArtisticBallot: query({
     description:
       'Bulletin courant d’un juge pour une prestation et un programme : phrases (difficulté, note, annotation « manquante ») et critères artistiques, avec sa version. Vide (version 0) tant que rien n’est envoyé. Une note à null n’est pas encore saisie.',
@@ -223,6 +243,7 @@ export const artisticOperations = {
     }),
     output: z.object({
       ballotVersion: z.number().int(),
+      closed: z.boolean(),
       phrases: z.array(PhraseSchema),
       criteria: z.record(z.string(), Mark),
     }),

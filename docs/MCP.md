@@ -244,7 +244,7 @@ compris) reste à faire, de même que le calcul du tableau déplacé de `src/ren
 
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-## Référence des outils (134)
+## Référence des outils (135)
 
 Générée depuis les schémas des outils (`src/main/mcp/*Tools.ts`).
 
@@ -652,7 +652,7 @@ Aucun argument.
 | `program` | `single`, `technique`, `free` | oui |  |
 | `judgeId` | string | oui |  |
 
-### En écriture, sur autorisation (84)
+### En écriture, sur autorisation (85)
 
 ### `create_competition` — Créer une épreuve
 
@@ -1473,6 +1473,20 @@ Aucun argument.
 | `judgeId` | string | oui |  |
 | `phrases` | object[] | oui |  |
 | `criteria` | object |  |  |
+| `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
+| `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
+| `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
+### `close_artistic_ballot` — Clôturer un bulletin artistique
+
+*écriture.* Clôture le bulletin d’un juge : il le déclare terminé et le transmet. Refusé si le bulletin est inconnu ou incomplet (une phrase ou un critère non noté). Une correction ultérieure (nouvelle version) rouvre le bulletin, qui doit être clôturé de nouveau ; le bulletin reste corrigeable jusqu’à la validation de la prestation. Même version déjà clôturée : sans effet.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `performanceId` | string | oui |  |
+| `program` | `single`, `technique`, `free` | oui |  |
+| `judgeId` | string | oui |  |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
