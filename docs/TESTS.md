@@ -120,12 +120,12 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 37 | 351 |
-| `src/main/` | 250 | 2449 |
+| `src/main/` | 250 | 2457 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 69 | 372 |
-| `src/renderer/components/` | 222 | 1478 |
+| `src/renderer/components/` | 222 | 1480 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
-| `src/remote/` | 72 | 552 |
+| `src/remote/` | 72 | 555 |
 | `src/renderer/api/` | 10 | 47 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -137,13 +137,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 150 | 2050 |
+| `src/shared/domain/` | 152 | 2070 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1009** | **8820** |
+| **Total** | **1011** | **8853** |
 
-Unitaires : 980 fichiers, 8750 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 982 fichiers, 8783 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3852,7 +3852,7 @@ Unitaires : 980 fichiers, 8750 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/artistic.test.ts</code> — 21 tests</summary>
+<summary><code>src/main/engine/commands/artistic.test.ts</code> — 28 tests</summary>
 
 - profils listés, N3 absent
 - refuse N3, profil inconnu et prestation sans profil
@@ -3876,6 +3876,14 @@ Unitaires : 980 fichiers, 8750 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - relevés divergents conservés côte à côte, jamais écrasés
   - combattants engagés : bornes 1 et 20 acceptées, 0 et 21 refusées ; le rejeu sportif ignore les relevés
   - simulation (dryRun) et prestation sortie : rien n’est écrit
+- **import d’un .chore (docs/adr/0089)**
+  - inscrit la prestation : titre, catégorie, valeurs déclarées, tireur retrouvé par licence
+  - ni tireur créé, ni note, ni pénalité, ni proposition modifiés ; passe à la suite
+  - valeurs déclarées hors règle (10 s) : ni proposition, ni pénalité, ni violation
+  - aucun nom ni licence du fichier n’entre dans le journal
+  - simulation : rien n’est écrit ; titre de remplacement
+  - fichier illisible : invalid\_file ; profil requis
+  - rejeu identique et ignoré par le rejeu sportif
 
 </details>
 
@@ -6518,7 +6526,7 @@ Unitaires : 980 fichiers, 8750 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/publicDisplay.test.ts</code> — 19 tests</summary>
+<summary><code>src/main/remote/publicDisplay.test.ts</code> — 20 tests</summary>
 
 - **publicDisplayPort**
   - ajoute 1000 au port de saisie
@@ -6545,6 +6553,7 @@ Unitaires : 980 fichiers, 8750 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - GET /api/arenas/:id et la mise à jour gardent le tour et le numéro de poule
 - **port d’affichage : mêmes données que la saisie (#2846, ADR-0065)**
   - GET /api/arenas/:id du port d’affichage porte la phase, comme celui de la saisie
+  - dernière mise à jour du port d’affichage : cartons ajoutés (#2845)
   - obs-json du port d’affichage : vue réduite, sans arbitre ; arène inconnue : null
 
 </details>
@@ -9929,12 +9938,13 @@ Unitaires : 980 fichiers, 8750 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 7 tests</summary>
+<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 8 tests</summary>
 
 - **ArtisticView**
   - affiche profil, prestation, note et classement du moteur
   - avance l’état par la commande du contrat
   - feuille de juge : affichée une fois la prestation et le juge choisis, notes par clic
+  - import .chore : contenu du fichier envoyé à la commande du contrat, annulation sans effet
   - jury composé J1..Jn par la commande
 - **ArtisticView : pénalité**
   - décision envoyée par decideArtisticPenalty
@@ -9968,8 +9978,10 @@ Unitaires : 980 fichiers, 8750 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/TimekeeperPanel.test.tsx</code> — 5 tests</summary>
+<summary><code>src/renderer/components/artistic/TimekeeperPanel.test.tsx</code> — 6 tests</summary>
 
+- **TimekeeperPanel : valeurs déclarées**
+  - affiche la durée et l’opposition déclarées par la chorégraphie importée
 - **TimekeeperPanel**
   - formate le chrono
   - rien sans chronométrage
@@ -12984,7 +12996,7 @@ Unitaires : 980 fichiers, 8750 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/remote/overlayScores.test.ts</code> — 10 tests</summary>
+<summary><code>src/remote/overlayScores.test.ts</code> — 13 tests</summary>
 
 - **overlay.html : position des scores**
   - chaque panneau place le score avant le nom (hypothèse du CSS)
@@ -12999,6 +13011,11 @@ Unitaires : 980 fichiers, 8750 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - **overlay-config.html**
   - ne produit que scores=inner (l’extérieur est le défaut)
   - la puce active par défaut est « extérieur »
+- **overlay.html : cartons (#2845)**
+  - une lettre et un style pour chaque type de carton
+  - cartons sur la ligne du club (bandeau fin), taille indépendante de la hauteur
+- **overlay.html : changement de combat (#2844)**
+  - remet cartons et mort subite à zéro quand l’identifiant du combat change
 
 </details>
 
@@ -13799,7 +13816,7 @@ Unitaires : 980 fichiers, 8750 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/artistic/artisticState.test.ts</code> — 10 tests</summary>
+<summary><code>src/shared/domain/artistic/artisticState.test.ts</code> — 11 tests</summary>
 
 - **transitions d’état**
   - une étape en avant, interruption et reprise, sortie hors publiée
@@ -13815,6 +13832,22 @@ Unitaires : 980 fichiers, 8750 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - **relevés de temps (#2313)**
   - rejoue la catégorie et les relevés dans l’ordre, sans les mélanger entre chronométreurs
   - sans catégorie (journaux existants) : aucun relevé attendu
+- **prestation importée d’un .chore (#2307)**
+  - rejoue les valeurs déclarées ; absentes : null
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/artistic/choreImport.test.ts</code> — 7 tests</summary>
+
+- **planChoreImport**
+  - reprend titre, catégorie, valeurs déclarées et tireurs retrouvés par licence
+  - licence inconnue : comptée, jamais devinée par le nom
+  - titre de remplacement et titre absent
+  - kata ou sans combattant : pas de catégorie, avertissement
+  - durée illisible avec opposition lue : avertissement quand même
+  - durées non déclarées : avertissement
+  - plus de 50 tireurs retrouvés : tronqué avec avertissement
 
 </details>
 
@@ -13891,6 +13924,27 @@ Unitaires : 980 fichiers, 8750 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - écarté par sa poule seule : fencing ; par sa présence aussi : presence
 - **slotOfPools**
   - la plus grande des poules à affecter ; sans poule, un match de tableau
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/choreography/choreFile.test.ts</code> — 12 tests</summary>
+
+- **durées déclarées**
+  - %s _(each)_
+  - « %s » : non déclarée _(each)_
+- **catégorie de l’éditeur**
+  - dérivée du nombre de combattants et de IsMouvementEnsemble
+- **parseChoreFile**
+  - lit titre, durées, combattants et phrases triées par numéro
+  - tolérant : champs absents, inconnus et entier invalide
+  - BOM, CDATA, commentaires, références numériques
+  - refuse : mauvaise racine, XML mal formé, DTD, texte hors racine
+  - IsMouvementEnsemble « %s » : vrai _(each)_
+  - IsMouvementEnsemble « %s » : faux _(each)_
+  - une entité inconnue reste telle quelle (aucune expansion)
+  - limite du nombre d’éléments
+  - limites : profondeur et taille
 
 </details>
 
