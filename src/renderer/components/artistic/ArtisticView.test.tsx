@@ -21,6 +21,8 @@ vi.mock('../../hooks/useArtisticState', () => ({
   useArtisticState: (...a: unknown[]) => useArtisticState(...a),
   useIsArtistic: (...a: unknown[]) => useIsArtistic(...a),
   useArtisticBallot: () => EMPTY_BALLOT,
+  useArtisticDeliberation: () => null,
+  useArtisticTiming: () => ({ timing: null, clockOffset: 0 }),
 }));
 const openDataFile = vi.fn();
 vi.mock('../../api/filesApi', () => ({

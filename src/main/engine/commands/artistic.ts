@@ -17,6 +17,16 @@ import {
   divergenceOf,
   sheetOf,
   timingRulesOf,
+  groupIncidents,
+  penaltyTotalsOf,
+  rulingPenaltyOf,
+  viewerRestrictedOf,
+  incidentIdOf,
+  penaltyReasonsOf,
+  proposedPenaltyOf,
+  rulingsMapOf,
+  thresholdMet,
+  thresholdOf,
   planChoreImport,
   TIMING_PENALTY_ROUNDING_UNCONFIRMED,
   nextStatusOf,
@@ -474,6 +484,12 @@ export function decideArtisticPenalty(
   const state = stateOf(ctx, id);
   requireProfile(state);
   requireOpen(requirePerformance(state, input.performanceId).status);
+  if (input.decisionId?.startsWith('inc:')) {
+    throw new CommandError(
+      'artistic_config_refused',
+      'Identifiant réservé aux incidents (decideArtisticIncident)'
+    );
+  }
   if (input.dryRun) return { dryRun: true, decisionId: input.decisionId ?? null };
   const decisionId = input.decisionId ?? `pen_${randomUUID()}`;
   recordEvents(ctx, id, [
@@ -488,6 +504,253 @@ export function decideArtisticPenalty(
     },
   ]);
   return { dryRun: false, decisionId };
+}
+
+/** Juge du jury : seul un juge composé signale (docs/adr/0090) */
+function requireJuror(state: ArtisticState, judgeId: string) {
+  if (!state.jury?.judgeIds.includes(judgeId)) {
+    throw new CommandError('artistic_judge_not_in_jury', `Juge absent du jury : ${judgeId}`);
+  }
+}
+
+function formulaOf(state: ArtisticState) {
+  return requireProfile(state).profile.scoreFormulaId;
+}
+
+function requireReason(state: ArtisticState, reason: string) {
+  const reasons = penaltyReasonsOf(formulaOf(state));
+  if (!reasons.some(r => r.code === reason)) {
+    throw new CommandError('artistic_penalty_reason_invalid', `Motif inconnu : ${reason}`);
+  }
+}
+
+export function reportArtisticPenalty(
+  ctx: CommandContext,
+  input: WriteIn<'reportArtisticPenalty'>
+): Out<'reportArtisticPenalty'> {
+  const id = getCompetitionOrThrow(ctx, input.competitionId).id;
+  const state = stateOf(ctx, id);
+  const { profile } = requireProfile(state);
+  requireOpen(requirePerformance(state, input.performanceId).status);
+  requireJuror(state, input.authorId);
+  if (!programsOf(profile.scoreFormulaId).includes(input.program)) {
+    throw new CommandError('artistic_program_invalid', `Programme non prévu : ${input.program}`);
+  }
+  requireReason(state, input.reason);
+  const phraseId = input.phraseId ?? null;
+  const incidentId = incidentIdOf({ program: input.program, phraseId, reason: input.reason });
+  if (input.dryRun) return { dryRun: true, reportId: null, incidentId };
+  const reportId = `rep_${randomUUID()}`;
+  recordEvents(ctx, id, [
+    {
+      type: EVENT.penaltyReported,
+      payload: {
+        performanceId: input.performanceId,
+        reportId,
+        program: input.program,
+        phraseId,
+        elapsedMs: input.elapsedMs ?? null,
+        color: input.color,
+        reason: input.reason,
+        authorId: input.authorId,
+      },
+    },
+  ]);
+  return { dryRun: false, reportId, incidentId };
+}
+
+export function correctArtisticPenaltyReport(
+  ctx: CommandContext,
+  input: WriteIn<'correctArtisticPenaltyReport'>
+): Out<'correctArtisticPenaltyReport'> {
+  const id = getCompetitionOrThrow(ctx, input.competitionId).id;
+  const state = stateOf(ctx, id);
+  const perf = requirePerformance(state, input.performanceId);
+  requireOpen(perf.status);
+  const report = perf.penaltyReports.find(r => r.reportId === input.reportId);
+  if (!report) {
+    throw new CommandError(
+      'artistic_report_not_found',
+      `Signalement introuvable : ${input.reportId}`
+    );
+  }
+  if (report.authorId !== input.authorId) {
+    throw new CommandError('artistic_report_forbidden', 'Signalement d’un autre juge');
+  }
+  if (input.reason !== undefined) requireReason(state, input.reason);
+  const next = {
+    program: report.program,
+    phraseId: input.phraseId === undefined ? report.phraseId : input.phraseId,
+    reason: input.reason ?? report.reason,
+  };
+  const incidentId = incidentIdOf(next);
+  if (input.dryRun) return { dryRun: true, incidentId };
+  recordEvents(ctx, id, [
+    {
+      type: EVENT.penaltyReportRevised,
+      payload: {
+        performanceId: input.performanceId,
+        reportId: input.reportId,
+        ...(input.phraseId === undefined ? {} : { phraseId: input.phraseId }),
+        ...(input.elapsedMs === undefined ? {} : { elapsedMs: input.elapsedMs }),
+        ...(input.color === undefined ? {} : { color: input.color }),
+        ...(input.reason === undefined ? {} : { reason: input.reason }),
+        ...(input.withdrawn === undefined ? {} : { withdrawn: input.withdrawn }),
+      },
+    },
+  ]);
+  return { dryRun: false, incidentId };
+}
+
+export function decideArtisticIncident(
+  ctx: CommandContext,
+  input: WriteIn<'decideArtisticIncident'>
+): Out<'decideArtisticIncident'> {
+  const id = getCompetitionOrThrow(ctx, input.competitionId).id;
+  const state = stateOf(ctx, id);
+  const { profile } = requireProfile(state);
+  const perf = requirePerformance(state, input.performanceId);
+  requireOpen(perf.status);
+  const incident = groupIncidents(perf.penaltyReports, rulingsMapOf(perf)).find(
+    i => i.incidentId === input.incidentId
+  );
+  if (!incident) {
+    throw new CommandError(
+      'artistic_incident_not_found',
+      `Incident introuvable : ${input.incidentId}`
+    );
+  }
+  let points = 0;
+  let eliminated = false;
+  if (input.accepted) {
+    if (!thresholdMet(incident, state.jury?.judgeIds ?? [], profile.scoreFormulaId)) {
+      throw new CommandError(
+        'artistic_incident_threshold_not_met',
+        'Seuil de juges non atteint pour accepter l’incident'
+      );
+    }
+    const proposed = proposedPenaltyOf(penaltyReasonsOf(profile.scoreFormulaId), incident);
+    const ruled = rulingPenaltyOf(proposed, input);
+    if (!ruled) {
+      throw new CommandError(
+        'artistic_incident_points_required',
+        'Motif libre : points à fixer par l’autorité'
+      );
+    }
+    points = ruled.points;
+    eliminated = ruled.eliminated;
+  }
+  const outcome = input.accepted ? 'accepted' : 'rejected';
+  if (input.dryRun) return { dryRun: true, outcome, points, eliminated };
+  recordEvents(ctx, id, [
+    {
+      type: EVENT.incidentDecided,
+      payload: {
+        performanceId: input.performanceId,
+        incidentId: input.incidentId,
+        outcome,
+        points,
+        eliminated,
+        authorityId: input.authorityId,
+      },
+    },
+  ]);
+  return { dryRun: false, outcome, points, eliminated };
+}
+
+export function reopenArtisticPerformance(
+  ctx: CommandContext,
+  input: WriteIn<'reopenArtisticPerformance'>
+): Out<'reopenArtisticPerformance'> {
+  const id = getCompetitionOrThrow(ctx, input.competitionId).id;
+  const state = stateOf(ctx, id);
+  requireProfile(state);
+  const perf = requirePerformance(state, input.performanceId);
+  if (perf.status !== 'validated') {
+    throw new CommandError('artistic_reopen_refused', `Réouverture refusée : ${perf.status}`);
+  }
+  if (input.dryRun) return { dryRun: true };
+  recordEvents(ctx, id, [
+    {
+      type: EVENT.performanceReopened,
+      payload: {
+        performanceId: input.performanceId,
+        reasonCode: input.reasonCode,
+        authorityId: input.authorityId,
+      },
+    },
+  ]);
+  return { dryRun: false };
+}
+
+export function getArtisticDeliberation(
+  ctx: CommandContext,
+  input: In<'getArtisticDeliberation'>
+): Out<'getArtisticDeliberation'> {
+  const id = getCompetitionOrThrow(ctx, input.competitionId).id;
+  const state = stateOf(ctx, id);
+  const { profile } = requireProfile(state);
+  const perf = requirePerformance(state, input.performanceId);
+  const formula = profile.scoreFormulaId;
+  const jury = state.jury?.judgeIds ?? [];
+  const standing = standingsOf(state).performances.find(
+    x => x.performanceId === perf.performanceId
+  );
+  const programs = programsOf(formula);
+  // Indépendance : un juge qui n'a pas clôturé tous ses bulletins ne voit pas les notes de ses pairs
+  const viewer = input.viewerJudgeId;
+  const viewerDone = !viewerRestrictedOf(viewer, jury, programs, perf.ballots);
+  const incidents = groupIncidents(perf.penaltyReports, rulingsMapOf(perf));
+  const reasons = penaltyReasonsOf(formula);
+  return {
+    performanceId: perf.performanceId,
+    status: perf.status,
+    formula,
+    juryCount: jury.length,
+    threshold: thresholdOf(formula, jury.length),
+    viewerRestricted: !viewerDone,
+    open: !CLOSED.has(perf.status),
+    canReopen: perf.status === 'validated',
+    reasons: reasons.map(r => ({ ...r })),
+    judges: jury.map(judgeId => ({
+      judgeId,
+      isPresident: state.jury?.presidentId === judgeId,
+      ballots: perf.ballots
+        .filter(b => b.judgeId === judgeId)
+        .map(b => ({ program: b.program, closed: b.closed, ballotVersion: b.ballotVersion })),
+      scores:
+        viewerDone || judgeId === viewer
+          ? programs.flatMap(program => {
+              const j = judgeScoreOf(standing, program, judgeId);
+              return j ? [{ program, score: { ...j, missing: [...j.missing] } }] : [];
+            })
+          : null,
+    })),
+    incidents: incidents.map(i => {
+      const proposed = proposedPenaltyOf(reasons, i);
+      return {
+        incidentId: i.incidentId,
+        program: i.program,
+        phraseId: i.phraseId,
+        reason: i.reason,
+        color: i.color,
+        elapsedMs: i.elapsedMs,
+        status: i.status,
+        authors: [...i.authors],
+        reports: i.reports.length,
+        thresholdMet: thresholdMet(i, jury, formula),
+        proposed: proposed ? { ...proposed } : null,
+        ruling: i.ruling ? { ...i.ruling } : null,
+      };
+    }),
+    counters: {
+      reported: incidents.reduce((n, i) => n + i.reports.length, 0),
+      validatedPoints: penaltyTotalsOf(perf.penalties).points,
+      eliminated: penaltyTotalsOf(perf.penalties).eliminated,
+      final: viewerDone ? (standing?.score.final ?? null) : null,
+      provisional: standing?.score.provisional ?? false,
+    },
+  };
 }
 
 export function changeArtisticPerformanceStatus(
@@ -535,6 +798,21 @@ export const artisticHandlers = {
     In<'importArtisticChoreography'>,
     Out<'importArtisticChoreography'>
   >(importArtisticChoreography),
+  reportArtisticPenalty: strip<In<'reportArtisticPenalty'>, Out<'reportArtisticPenalty'>>(
+    reportArtisticPenalty
+  ),
+  correctArtisticPenaltyReport: strip<
+    In<'correctArtisticPenaltyReport'>,
+    Out<'correctArtisticPenaltyReport'>
+  >(correctArtisticPenaltyReport),
+  decideArtisticIncident: strip<In<'decideArtisticIncident'>, Out<'decideArtisticIncident'>>(
+    decideArtisticIncident
+  ),
+  reopenArtisticPerformance: strip<
+    In<'reopenArtisticPerformance'>,
+    Out<'reopenArtisticPerformance'>
+  >(reopenArtisticPerformance),
+  getArtisticDeliberation,
   composeArtisticJury: strip<In<'composeArtisticJury'>, Out<'composeArtisticJury'>>(
     composeArtisticJury
   ),

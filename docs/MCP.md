@@ -244,11 +244,11 @@ compris) reste à faire, de même que le calcul du tableau déplacé de `src/ren
 
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-## Référence des outils (138)
+## Référence des outils (143)
 
 Générée depuis les schémas des outils (`src/main/mcp/*Tools.ts`).
 
-### En lecture (51)
+### En lecture (52)
 
 ### `list_competitions` — Lister les épreuves
 
@@ -661,7 +661,17 @@ Aucun argument.
 | `program` | `single`, `technique`, `free` | oui |  |
 | `judgeId` | string | oui |  |
 
-### En écriture, sur autorisation (87)
+### `get_artistic_deliberation` — Délibération d’une prestation artistique
+
+*lecture.* Fenêtre de délibération d’une prestation : par juge, état des bulletins et notes (NFJ, N1, N2), incidents regroupés (sources distinctes, seuil, sanction proposée, décision) et compteurs séparés : signalements, pénalités validées, note finale. Avec « viewerJudgeId » : un juge qui n’a pas clôturé tous ses bulletins ne voit pas les notes de ses pairs (indépendance du président-juge) ; sans : vue du DT.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `performanceId` | string | oui |  |
+| `viewerJudgeId` | string |  |  |
+
+### En écriture, sur autorisation (91)
 
 ### `create_competition` — Créer une épreuve
 
@@ -1525,6 +1535,74 @@ Aucun argument.
 | `performanceId` | string | oui |  |
 | `program` | `single`, `technique`, `free` | oui |  |
 | `judgeId` | string | oui |  |
+| `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
+| `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
+| `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
+### `report_artistic_penalty` — Signaler une pénalité artistique
+
+*écriture.* Signale une faute (carton) vue par un juge du jury : programme, phrase concernée (absente : incident hors phrase), temps de prestation, couleur, motif du tableau du profil (« other » : montant fixé à la décision), auteur. Un signalement n’est jamais une pénalité : 0 déduit tant qu’aucune décision acceptée (decideArtisticIncident). Les signalements du même programme, de la même phrase et du même motif forment un incident ; la proximité de temps seule n’agrège pas. Refusé sur une prestation validée, publiée ou sortie.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `performanceId` | string | oui |  |
+| `program` | `single`, `technique`, `free` | oui |  |
+| `phraseId` | string / null |  |  |
+| `elapsedMs` | integer |  |  |
+| `color` | `yellow`, `red`, `black` | oui |  |
+| `reason` | string | oui |  |
+| `authorId` | string | oui | Juge du jury qui signale |
+| `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
+| `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
+| `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
+### `correct_artistic_penalty_report` — Rectifier un signalement artistique
+
+*écriture.* Rectifie ou retire son propre signalement (phrase, temps, couleur, motif, retrait). Le signalement reste dans le journal ; un changement de couleur ne crée pas un second incident ni une seconde pénalité. Refusé pour un autre auteur et sur une prestation validée, publiée ou sortie.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `performanceId` | string | oui |  |
+| `reportId` | string | oui |  |
+| `authorId` | string | oui |  |
+| `phraseId` | string / null |  |  |
+| `elapsedMs` | integer / null |  |  |
+| `color` | `yellow`, `red`, `black` |  |  |
+| `reason` | string |  |  |
+| `withdrawn` | boolean |  |  |
+| `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
+| `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
+| `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
+### `decide_artistic_incident` — Décider d’un incident artistique
+
+*écriture.* Décide d’un incident (autorité : DT / président). Accepté : seuil de juges atteint requis (classique : au moins 50 % du jury ; laser : majorité), montant du tableau du profil, sinon « points » obligatoire ; la pénalité entre alors dans le calcul. Rejeté : aucune déduction. Une nouvelle décision sur le même incident remplace la précédente (jamais deux pénalités). Refusé sur une prestation validée, publiée ou sortie.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `performanceId` | string | oui |  |
+| `incidentId` | string | oui |  |
+| `accepted` | boolean | oui |  |
+| `points` | number |  |  |
+| `eliminated` | boolean |  |  |
+| `authorityId` | string | oui |  |
+| `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
+| `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
+| `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
+### `reopen_artistic_performance` — Rouvrir une prestation artistique
+
+*écriture.* Rouvre une prestation validée (retour à « deliberating ») sur motif justifié : erreur d’un juge, erreur de saisie, réclamation ou autre. Refusé si la prestation n’est pas validée (publiée : refusé). La clôture de la délibération est le passage à « validated ».
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `performanceId` | string | oui |  |
+| `reasonCode` | `judge_error`, `entry_error`, `protest`, `other` | oui |  |
+| `authorityId` | string | oui |  |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |

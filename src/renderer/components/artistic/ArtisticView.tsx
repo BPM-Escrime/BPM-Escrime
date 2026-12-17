@@ -14,6 +14,7 @@ import { usePlatform } from '../../platform/PlatformContext';
 import { DATA_FILE_FILTERS, openDataFile } from '../../api/filesApi';
 import JudgeSheet from './JudgeSheet';
 import TimekeeperPanel from './TimekeeperPanel';
+import DeliberationPanel from './DeliberationPanel';
 
 type Performance = ArtisticStateDTO['performances'][number];
 type Program = 'single' | 'technique' | 'free';
@@ -249,6 +250,18 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
           key={chosen.performanceId}
           competitionId={competition.id}
           performance={chosen}
+          run={run as never}
+        />
+      )}
+
+      {chosen && judges.length > 0 && (
+        <DeliberationPanel
+          key={`d:${chosen.performanceId}`}
+          competitionId={competition.id}
+          performance={chosen}
+          program={chosenProgram}
+          judges={judges}
+          viewerJudgeId={judgeId || undefined}
           run={run as never}
         />
       )}

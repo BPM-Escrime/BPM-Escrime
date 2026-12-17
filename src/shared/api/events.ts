@@ -494,6 +494,50 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
     })
   ),
   member(
+    JOURNAL_EVENT.penaltyReported,
+    z.object({
+      performanceId: Id,
+      reportId: Id,
+      program: z.enum(['single', 'technique', 'free']),
+      phraseId: Id.nullable(),
+      elapsedMs: z.number().int().min(0).nullable(),
+      color: z.enum(['yellow', 'red', 'black']),
+      reason: z.string(),
+      authorId: Id,
+    })
+  ),
+  member(
+    JOURNAL_EVENT.penaltyReportRevised,
+    z.object({
+      performanceId: Id,
+      reportId: Id,
+      phraseId: Id.nullable().optional(),
+      elapsedMs: z.number().int().min(0).nullable().optional(),
+      color: z.enum(['yellow', 'red', 'black']).optional(),
+      reason: z.string().optional(),
+      withdrawn: z.boolean().optional(),
+    })
+  ),
+  member(
+    JOURNAL_EVENT.incidentDecided,
+    z.object({
+      performanceId: Id,
+      incidentId: z.string(),
+      outcome: z.enum(['accepted', 'rejected']),
+      points: z.number(),
+      eliminated: z.boolean().optional(),
+      authorityId: Id,
+    })
+  ),
+  member(
+    JOURNAL_EVENT.performanceReopened,
+    z.object({
+      performanceId: Id,
+      reasonCode: z.enum(['judge_error', 'entry_error', 'protest', 'other']),
+      authorityId: Id,
+    })
+  ),
+  member(
     JOURNAL_EVENT.penaltyDecided,
     z.object({
       performanceId: Id,

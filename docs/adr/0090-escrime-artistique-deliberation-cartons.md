@@ -1,0 +1,67 @@
+# ADR-0090 — Escrime artistique : délibération, cartons et réouverture (signalements, incidents, décision de l'autorité)
+
+- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; lot demandé par le mainteneur : « Continue avec la délibération et les cartons »)
+- **Date** : 2026-12-17
+- **Tickets** : EA-11 #2314 (délibération et cartons) ; épique #2302 ; s'appuie sur [ADR-0087](0087-escrime-artistique-domaine-profils.md) (pénalités = décisions validées), [ADR-0088](0088-escrime-artistique-journal-contrat.md) (journal, contrat), [ADR-0007](0007-format-evenement.md), [ADR-0009](0009-codes-erreur.md), [ADR-0054](0054-amendement-0029-rbac-granulaire.md)
+
+## Contexte
+
+Les juges signalent des cartons pendant la prestation ; la pénalité n'existe qu'après décision. En
+laser (Livret 4) une pénalité n'est retenue que si la majorité des juges l'a signalée ; en classique
+(issue #2314) le seuil est de la moitié des juges, et deux couleurs différentes donnent la sanction
+la plus basse. Le barème des motifs classiques n'est pas confirmé.
+
+## Décision
+
+1. **Signalement ≠ pénalité** : un signalement (`ArtisticPenaltyReported`) ne déduit aucun point.
+   Seule une décision d'incident acceptée (`ArtisticIncidentDecided`) ajoute une pénalité validée
+   (ADR-0087), d'identifiant `inc:…` égal à l'identifiant de l'incident : une nouvelle décision
+   remplace, elle ne s'ajoute jamais.
+2. **Incident** : signalements d'un même programme, d'une même phrase (ou hors phrase) et d'un même
+   motif, identifiant `inc:{programme}:{phrase ou -}:{motif}`. Les juges sont comptés une fois ;
+   couleurs différentes : la plus basse ; instant : le plus petit. Un signalement retiré ne compte plus ;
+   une décision sans signalement actif ne déduit rien.
+3. **Seuil** : classique, moitié des juges arrondie au supérieur ; laser, majorité stricte. Le
+   moteur refuse d'accepter un incident sous le seuil (`artistic_incident_threshold_not_met`) ; le
+   rejet reste permis. Le seuil est contrôlé au moment de la décision : un retrait partiel de
+   signalements ultérieur, qui laisse un signalement actif, ne défait pas une décision acceptée,
+   l'autorité la remplace par un rejet ; le retrait de tous les signalements annule la déduction (§ 2). Un incident rejeté ou non décidé ne déduit rien.
+4. **Catalogue des motifs** : laser, table du Livret 4 (jaune 0,5 ; rouge 1 ; noir = élimination) plus
+   `other` ; classique, seulement `other` (barème non confirmé). Un motif hors catalogue est refusé
+   (`artistic_penalty_reason_invalid`). Les points et l'élimination viennent du catalogue : pour un motif du catalogue, des points ou
+   une élimination fournis sont ignorés ; `other` exige des points
+   (`artistic_incident_points_required`). Les pénalités de durée et d'opposition restent celles du
+   chronométrage (ADR-0088).
+5. **Événements** (identifiants, codes fermés et nombres seulement, `schemaVersion` 1, aucun texte
+   libre, ADR-0007) : `ArtisticPenaltyReported`, `ArtisticPenaltyReportRevised` (champs optionnels :
+   absent = inchangé), `ArtisticIncidentDecided`, `ArtisticPerformanceReopened` (motif parmi
+   `judge_error`, `entry_error`, `protest`, `other`).
+6. **Contrat** (ADR-0008, ADR-0054) : `reportArtisticPenalty` et `correctArtisticPenaltyReport`
+   (`score:write`, seul l'auteur corrige : `artistic_report_forbidden`), `decideArtisticIncident` et
+   `reopenArtisticPerformance` (`competition:write`), `getArtisticDeliberation` (`competition:read`).
+   Signalement et décision refusés sur une prestation validée, publiée, retirée, exclue ou annulée ;
+   juge hors jury refusé. `decideArtisticPenalty` refuse un identifiant `inc:`.
+7. **Clôture** : la clôture de la délibération est la transition `deliberating → validated` existante
+   (`changeArtisticPerformanceStatus`). `reopenArtisticPerformance` ramène `validated` à
+   `deliberating` ; une prestation publiée ne se rouvre pas (`artistic_reopen_refused`).
+8. **Indépendance des juges** : `getArtisticDeliberation` accepte `viewerJudgeId` ; tant que ce juge
+   n'a pas clos ses bulletins, les notes de ses pairs sont masquées (`viewerRestricted`) ; la note finale, qui en laisserait déduire la note d'un pair, l'est aussi (`counters.final` nul). Un `viewerJudgeId` absent du jury est la vue du DT : tout est visible. La restriction vaut pour cette requête (vue du juge) ; l'écran du poste
+   (`getArtisticState`, classement) est la vue du DT et n'est pas restreint. Limite assumée : sur le
+   poste seul, l'identité est déclarée, non authentifiée ; la restriction réelle des vues des juges
+   viendra avec les tablettes (#1982, #2315).
+9. **Interface** : panneau de délibération (signalement, incidents, accepter / rejeter, compteurs
+   « cartons signalés », « pénalités validées », « note finale » côte à côte, réouverture avec son motif choisi par l'autorité). Aucune règle
+   dans l'écran.
+10. **Hors lot** : double validation DT et président, rôles liés à l'authentification et écritures des
+    tablettes (#1982, #2315), commentaire libre (donnée personnelle), barème classique.
+
+## Conséquences
+
+- Aucune migration ; journaux existants rejoués à l'identique (aucun des 4 événements absent).
+- Coût : 4 événements, 5 opérations, 7 codes d'erreur.
+- Limite : sans authentification, un poste peut signaler au nom de n'importe quel juge du jury.
+
+## Alternatives écartées
+
+- Signalement = pénalité directe : contraire à la règle de majorité et à ADR-0087.
+- Texte libre sur le signalement : donnée personnelle dans le journal.

@@ -184,3 +184,89 @@ describe('prestation importée d’un .chore (#2307)', () => {
     expect(s.performances[1].declared).toBeNull();
   });
 });
+
+describe('signalements et incidents (#2314)', () => {
+  const head = [
+    ev(E.profileSet, { profileId: 'laser-asl-ffe-2026-2027' }),
+    ev(E.juryComposed, { judgeIds: ['j1', 'j2'] }),
+    ev(E.performanceRegistered, { performanceId: 'a', title: 'A', order: 1, fencerIds: [] }),
+  ];
+  const rep = (reportId: string, authorId: string, color = 'yellow') =>
+    ev(E.penaltyReported, {
+      performanceId: 'a',
+      reportId,
+      program: 'single',
+      phraseId: 'p1',
+      elapsedMs: null,
+      color,
+      reason: 'involuntary_contact',
+      authorId,
+    });
+  const iid = 'inc:single:p1:involuntary_contact';
+
+  it('un signalement seul ne déduit rien ; la décision acceptée déduit une fois', () => {
+    const s1 = projectArtistic([...head, rep('r1', 'j1'), rep('r2', 'j2', 'red')]);
+    expect(s1.performances[0].penalties).toEqual([]);
+    const s2 = projectArtistic([
+      ...head,
+      rep('r1', 'j1'),
+      rep('r2', 'j2', 'red'),
+      ev(E.incidentDecided, {
+        performanceId: 'a',
+        incidentId: iid,
+        outcome: 'accepted',
+        points: 0.5,
+        authorityId: 'dt',
+      }),
+    ]);
+    expect(s2.performances[0].penalties).toHaveLength(1);
+    expect(s2.performances[0].penalties[0]).toMatchObject({ id: iid, points: 0.5 });
+  });
+
+  it('décision orpheline (tous signalements retirés) : rien déduit ; rejetée : rien', () => {
+    const base = [
+      ...head,
+      rep('r1', 'j1'),
+      ev(E.incidentDecided, {
+        performanceId: 'a',
+        incidentId: iid,
+        outcome: 'accepted',
+        points: 1,
+        authorityId: 'dt',
+      }),
+    ];
+    const withdrawn = projectArtistic([
+      ...base,
+      ev(E.penaltyReportRevised, { performanceId: 'a', reportId: 'r1', withdrawn: true }),
+    ]);
+    expect(withdrawn.performances[0].penalties).toEqual([]);
+    const rejected = projectArtistic([
+      ...head,
+      rep('r1', 'j1'),
+      ev(E.incidentDecided, {
+        performanceId: 'a',
+        incidentId: iid,
+        outcome: 'rejected',
+        points: 0,
+        authorityId: 'dt',
+      }),
+    ]);
+    expect(rejected.performances[0].penalties).toEqual([]);
+  });
+
+  it('réouverture : validée → en délibération', () => {
+    const run = ['called', 'ready', 'running', 'finished', 'deliberating', 'validated'].map(
+      status => ev(E.statusChanged, { performanceId: 'a', status })
+    );
+    const s = projectArtistic([
+      ...head,
+      ...run,
+      ev(E.performanceReopened, {
+        performanceId: 'a',
+        reasonCode: 'judge_error',
+        authorityId: 'dt',
+      }),
+    ]);
+    expect(s.performances[0].status).toBe('deliberating');
+  });
+});

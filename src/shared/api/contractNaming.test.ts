@@ -162,6 +162,8 @@ describe('droits du contrat (ADR-0054)', () => {
         'importArtisticChoreography',
         'composeArtisticJury',
         'decideArtisticPenalty',
+        'decideArtisticIncident',
+        'reopenArtisticPerformance',
         'changeArtisticPerformanceStatus',
         'resetPoolSignatures',
         'skipPools',
@@ -259,6 +261,8 @@ describe('droits du contrat (ADR-0054)', () => {
         'submitArtisticBallot',
         'closeArtisticBallot',
         'markArtisticTime',
+        'reportArtisticPenalty',
+        'correctArtisticPenaltyReport',
       ].sort()
     );
   });

@@ -59,6 +59,19 @@ export const ERRORS = {
     'rule',
     'Bulletin incomplet : une phrase ou un critère n’est pas noté, il ne peut pas être clôturé'
   ),
+  artistic_penalty_reason_invalid: e('rule', 'Motif de pénalité absent du tableau du profil'),
+  artistic_report_not_found: e('not_found', 'Signalement de pénalité introuvable'),
+  artistic_report_forbidden: e('rule', 'Seul l’auteur d’un signalement peut le rectifier'),
+  artistic_incident_not_found: e('not_found', 'Incident introuvable : aucun signalement actif'),
+  artistic_incident_threshold_not_met: e(
+    'rule',
+    'Seuil de juges non atteint : l’incident ne peut pas être accepté'
+  ),
+  artistic_incident_points_required: e(
+    'rule',
+    'Motif libre : les points de la pénalité doivent être fixés par l’autorité'
+  ),
+  artistic_reopen_refused: e('rule', 'Seule une prestation validée peut être rouverte'),
   artistic_time_mark_invalid: e(
     'rule',
     'Relevé de temps hors séquence (début deux fois, fin avant début, opposition non ouverte…)'
