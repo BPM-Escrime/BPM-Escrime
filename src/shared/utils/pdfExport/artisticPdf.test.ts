@@ -70,6 +70,28 @@ describe('feuilles artistiques', () => {
     const html = generateArtisticHTML('ranking', report({ provisional: true }), { now });
     expect(html).toContain('<b>14.5</b>');
     expect(html).toContain('Résultat provisoire');
+    expect(html).toContain('<td>7.5</td><td>8</td><td>15.5</td><td>1</td>');
+    const tie = generateArtisticHTML(
+      'ranking',
+      report({ rows: [row({ tieReason: 'n1', juryRequired: true, scoreStatus: 'incomplete' })] }),
+      { now }
+    );
+    expect(tie).toContain('Départage : n1');
+    expect(tie).toContain('Décision du jury requise');
+    expect(tie).toContain('Incomplète');
+  });
+  it('mention provisoire sur toutes les feuilles de notes, jamais sur l’ordre', () => {
+    const r = report({ provisional: true });
+    for (const k of ['ranking', 'detail', 'deliberation'] as const)
+      expect(generateArtisticHTML(k, r, { now })).toContain('Résultat provisoire');
+    expect(generateArtisticHTML('order', r, { now })).not.toContain('Résultat provisoire');
+  });
+  it('aucun arrondi caché : deux décimales à l’affichage, valeur du calcul intacte', () => {
+    const html = generateArtisticHTML('ranking', report({ rows: [row({ final: 14.4567 })] }), {
+      now,
+    });
+    expect(html).toContain('<b>14.46</b>');
+    expect(html).not.toContain('14.4567');
   });
   it('ordre de passage : trié par passage, sans note', () => {
     const html = generateArtisticHTML(
@@ -83,6 +105,7 @@ describe('feuilles artistiques', () => {
   it('détail : note écartée et incomplète signalées, absent = tiret', () => {
     const html = generateArtisticHTML('detail', report(), { now });
     expect(html).toContain('Note écartée');
+    expect(html).toContain('Incomplète');
     expect(html).toContain('<td>—</td>');
   });
   it('PV : incident tranché avec libellé du motif, temps m:ss', () => {

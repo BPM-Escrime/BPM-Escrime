@@ -26,7 +26,7 @@ describe('correspondance des anciens droits (ADR-0054 § 1)', () => {
     expect(LEGACY_RIGHTS.correctArtisticPenaltyReport).toBe('score:write');
     expect(LEGACY_RIGHTS.decideArtisticIncident).toBe('competition:write');
     expect(LEGACY_RIGHTS.reopenArtisticPerformance).toBe('competition:write');
-    // ADR-0088 : 19 opérations (9 commandes de base + clôture + chronométrage + 2 signalements + 5 requêtes)
+    // ADR-0088 : 20 opérations (9 commandes de base + clôture + chronométrage + 2 signalements + 5 requêtes)
     expect(Object.keys(artisticOperations)).toHaveLength(20);
   });
 });

@@ -20,7 +20,7 @@ Les feuilles existantes (poules, tableau, appel) sont des générateurs HTML pur
 2. **Incidents** : chaque ligne porte les incidents **tranchés** (décision du jury : motif du
    catalogue, carton, temps, nombre de juges distincts, issue, points, élimination). Un signalement
    non tranché ou une proposition ne sort jamais d'un rapport (ADR-0090). Aucun texte libre : des
-   identifiants et des codes du catalogue seulement.
+   identifiants et des codes du catalogue seulement (`reason` et `color` sont validés contre le catalogue du profil à l'écriture du signalement, `artistic_penalty_reason_invalid` sinon ; le rapport ne les retranscrit pas autrement).
 3. **Feuilles** : `src/shared/utils/pdfExport/artisticPdf.ts`, générateurs HTML purs, quatre sortes :
    `order` (ordre de passage, sans note), `ranking` (classement : N1, N2, moyenne, pénalités, note
    finale, départage, remarque), `detail` (notes de chaque juge par programme, note écartée et

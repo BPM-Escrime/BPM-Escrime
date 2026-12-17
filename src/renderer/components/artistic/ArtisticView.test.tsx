@@ -32,6 +32,14 @@ vi.mock('../../api/filesApi', () => ({
   saveDataFile: (...a: unknown[]) => (saveDataFile as (...x: unknown[]) => unknown)(...a),
 }));
 const resultsFile = vi.fn();
+const reportData = vi.fn();
+const printArtisticHTML = vi.fn(async () => undefined);
+const exportArtisticToPDF = vi.fn(async () => undefined);
+vi.mock('../../../shared/utils/pdfExport/artisticPdf', () => ({
+  printArtisticHTML: (...a: unknown[]) => (printArtisticHTML as (...x: unknown[]) => unknown)(...a),
+  exportArtisticToPDF: (...a: unknown[]) =>
+    (exportArtisticToPDF as (...x: unknown[]) => unknown)(...a),
+}));
 vi.mock('../Skeleton', () => ({ CompetitionViewSkeleton: () => <div>skeleton</div> }));
 
 import ArtisticView from './ArtisticView';
@@ -74,6 +82,7 @@ const stateOf = (over: object = {}) => ({
   ],
   run,
   resultsFile,
+  reportData,
 });
 
 beforeEach(() => {
@@ -102,6 +111,45 @@ describe('ArtisticView : export des résultats', () => {
     fireEvent.click(screen.getByText('artistic.export_csv_detail'));
     await waitFor(() => expect(resultsFile).toHaveBeenCalled());
     expect(saveDataFile).not.toHaveBeenCalled();
+  });
+});
+
+describe('ArtisticView : feuilles imprimées et PDF', () => {
+  it('imprime et exporte la feuille choisie, avec la portée choisie', async () => {
+    const data = { competitionTitle: 'C', rows: [] };
+    reportData.mockResolvedValue(data);
+    render(<ArtisticView competition={competition} />);
+    fireEvent.click(screen.getByText('artistic.sheet_print'));
+    await waitFor(() => expect(reportData).toHaveBeenCalledWith('validated'));
+    await waitFor(() =>
+      expect(printArtisticHTML).toHaveBeenCalledWith('ranking', data, expect.any(Object))
+    );
+    fireEvent.change(screen.getByLabelText('artistic.sheet_kind'), {
+      target: { value: 'deliberation' },
+    });
+    fireEvent.change(screen.getByLabelText('artistic.export_scope'), {
+      target: { value: 'published' },
+    });
+    fireEvent.click(screen.getByText('artistic.sheet_pdf'));
+    await waitFor(() => expect(reportData).toHaveBeenLastCalledWith('published'));
+    await waitFor(() =>
+      expect(exportArtisticToPDF).toHaveBeenCalledWith('deliberation', data, expect.any(Object))
+    );
+    const opts = exportArtisticToPDF.mock.calls[0] as unknown as [
+      string,
+      unknown,
+      { reasonLabel: (c: string) => string },
+    ];
+    expect(opts[2].reasonLabel('other')).toBe('artistic.reason_other');
+  });
+
+  it('refus du contrat : rien n’est imprimé', async () => {
+    printArtisticHTML.mockClear();
+    reportData.mockResolvedValue(null);
+    render(<ArtisticView competition={competition} />);
+    fireEvent.click(screen.getByText('artistic.sheet_print'));
+    await waitFor(() => expect(reportData).toHaveBeenCalled());
+    expect(printArtisticHTML).not.toHaveBeenCalled();
   });
 });
 
