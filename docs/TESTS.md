@@ -123,7 +123,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 251 | 2480 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 69 | 372 |
-| `src/renderer/components/` | 223 | 1490 |
+| `src/renderer/components/` | 223 | 1491 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
 | `src/remote/` | 73 | 558 |
 | `src/renderer/api/` | 10 | 47 |
@@ -141,9 +141,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1020** | **8953** |
+| **Total** | **1020** | **8954** |
 
-Unitaires : 991 fichiers, 8883 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 991 fichiers, 8884 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -11040,13 +11040,14 @@ Unitaires : 991 fichiers, 8883 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/pool/PoolScoreMatrix.test.tsx</code> — 12 tests</summary>
+<summary><code>src/renderer/components/pool/PoolScoreMatrix.test.tsx</code> — 13 tests</summary>
 
 - **PoolScoreMatrix**
   - affiche les noms des tireurs en en-tête de ligne
   - affiche la colonne Victoires quand isVisible le permet
   - affiche V seul pour une victoire au score max (#1990)
   - affiche V + score pour une victoire sous le score max
+  - saisie simplifiée : score en attente tapé « W3 » affiché « V3 », « 2 » affiché « 2 »
   - clic sur une cellule éditable déclenche onCellClick
   - ne déclenche pas onCellClick si verrouillé
   - rapières : cases de la vague en cours surlignées en violet (#1118)
