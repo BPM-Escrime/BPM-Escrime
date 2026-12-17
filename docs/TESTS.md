@@ -120,10 +120,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 37 | 351 |
-| `src/main/` | 250 | 2468 |
+| `src/main/` | 250 | 2471 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 69 | 372 |
-| `src/renderer/components/` | 223 | 1486 |
+| `src/renderer/components/` | 223 | 1488 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
 | `src/remote/` | 72 | 555 |
 | `src/renderer/api/` | 10 | 47 |
@@ -137,13 +137,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 153 | 2090 |
+| `src/shared/domain/` | 154 | 2101 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1013** | **8890** |
+| **Total** | **1014** | **8906** |
 
-Unitaires : 984 fichiers, 8820 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 985 fichiers, 8836 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3852,7 +3852,7 @@ Unitaires : 984 fichiers, 8820 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/artistic.test.ts</code> — 39 tests</summary>
+<summary><code>src/main/engine/commands/artistic.test.ts</code> — 42 tests</summary>
 
 - profils listés, N3 absent
 - refuse N3, profil inconnu et prestation sans profil
@@ -3880,6 +3880,9 @@ Unitaires : 984 fichiers, 8820 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - prestation fermée (validée, publiée, retirée, exclue, annulée) : signalement, correction et décision refusés
 - réouverture : seuls les 4 motifs fermés sont admis ; canReopen suit l’état
 - pénalités de durée : hors catalogue, décidées par decideArtisticPenalty (time:) ; décision de carton non défaite par un retrait ultérieur
+- fichier de résultats : portée publiée sans prestation non publiée, pénalités décidées, rejeu identique
+- deux épreuves ne fusionnent pas leur classement
+- participants nommés par le moteur dans le CSV et le JSON
 - **chronométrage laser (#2313)**
   - relevés sur l’horloge du moteur : durée, opposition, chrono qui survit à un rafraîchissement
   - séquence refusée, sans catégorie ou profil sans chronométrage refusés
@@ -9949,8 +9952,11 @@ Unitaires : 984 fichiers, 8820 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 8 tests</summary>
+<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 10 tests</summary>
 
+- **ArtisticView : export des résultats**
+  - demande le fichier au contrat avec la portée choisie puis l’enregistre
+  - refus du contrat : rien n’est enregistré
 - **ArtisticView**
   - affiche profil, prestation, note et classement du moteur
   - avance l’état par la commande du contrat
@@ -13917,6 +13923,25 @@ Unitaires : 984 fichiers, 8820 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - phrase manquante : zéro annoté, annulable, note ultérieure remplace l’annotation
   - pas de trou dans la feuille ; la source n’est pas modifiée
   - sameSheet : doublon détecté, critères vides = null
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/artistic/resultsReport.test.ts</code> — 11 tests</summary>
+
+- **portée du rapport**
+  - publiée : seules les prestations publiées, reclassées entre elles
+  - validée : validées et publiées, jamais en cours ; rang selon la portée
+  - détail par juge présent pour reconstruire la note
+  - pénalité : seulement une décision appliquée figure et se soustrait
+  - retirée, exclue, annulée : jamais dans un fichier, même validée avant
+  - sans profil : rapport vide
+- **CSV**
+  - cellule : guillemets doublés ("di""t"), séparateur protégé, formule neutralisée
+  - classement et détail : en-têtes et lignes
+  - valeurs exactes sans arrondi ; note absente : cellule vide, jamais zéro
+  - signalements de carton : absents du fichier tant qu’aucune décision n’est appliquée
+  - note négative : valeur numérique intacte, jamais préfixée d’une apostrophe
 
 </details>
 
