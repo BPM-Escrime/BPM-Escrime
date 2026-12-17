@@ -33,7 +33,23 @@ const ProfileSchema = z.object({
   allowsN3: z.boolean(),
   programs: z.array(z.enum(['single', 'technique', 'free'])),
   artisticCriteria: z.array(z.string()),
+  /** Barème de la saisie : coefficient par difficulté, note maximale d'une phrase et d'un critère */
+  difficultyCoefficients: z.object({
+    simple: z.number(),
+    complex: z.number(),
+    advanced: z.number(),
+  }),
+  phraseMax: z.number(),
+  artisticCriterionMax: z.number(),
   unconfirmed: z.array(z.string()),
+});
+
+const PhraseSchema = z.object({
+  phraseId: Id,
+  difficulty: z.enum(['simple', 'complex', 'advanced']),
+  mark: Mark,
+  /** Phrase non jouée, zéro explicite décidé par le juge */
+  missing: z.boolean().optional(),
 });
 
 const JudgeScoreSchema = z.object({
@@ -184,15 +200,7 @@ export const artisticOperations = {
       performanceId: Id,
       program: z.enum(['single', 'technique', 'free']),
       judgeId: Id,
-      phrases: z
-        .array(
-          z.object({
-            phraseId: Id,
-            difficulty: z.enum(['simple', 'complex', 'advanced']),
-            mark: Mark,
-          })
-        )
-        .max(500),
+      phrases: z.array(PhraseSchema).max(500),
       criteria: z.record(z.string(), Mark).default({}),
       ...Write,
     }),
@@ -203,6 +211,23 @@ export const artisticOperations = {
     }),
     permissions: [GROUPE_SAISIE],
     mcp: { name: 'submit_artistic_ballot', title: 'Enregistrer un bulletin artistique' },
+  }),
+  getArtisticBallot: query({
+    description:
+      'Bulletin courant d’un juge pour une prestation et un programme : phrases (difficulté, note, annotation « manquante ») et critères artistiques, avec sa version. Vide (version 0) tant que rien n’est envoyé. Une note à null n’est pas encore saisie.',
+    input: z.object({
+      competitionId: CompetitionId,
+      performanceId: Id,
+      program: z.enum(['single', 'technique', 'free']),
+      judgeId: Id,
+    }),
+    output: z.object({
+      ballotVersion: z.number().int(),
+      phrases: z.array(PhraseSchema),
+      criteria: z.record(z.string(), Mark),
+    }),
+    permissions: ['competition:read'],
+    mcp: { name: 'get_artistic_ballot', title: 'Bulletin d’un juge artistique' },
   }),
   decideArtisticPenalty: command({
     description:

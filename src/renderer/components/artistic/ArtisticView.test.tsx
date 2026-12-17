@@ -13,12 +13,14 @@ vi.mock('../../hooks/useTranslation', () => ({
   useTranslation: () => ({ t: (k: string) => k }),
 }));
 
+const EMPTY_BALLOT = { ballotVersion: 0, phrases: [], criteria: {} };
 const run = vi.fn(async () => ({}));
 const useArtisticState = vi.fn();
 const useIsArtistic = vi.fn();
 vi.mock('../../hooks/useArtisticState', () => ({
   useArtisticState: (...a: unknown[]) => useArtisticState(...a),
   useIsArtistic: (...a: unknown[]) => useIsArtistic(...a),
+  useArtisticBallot: () => EMPTY_BALLOT,
 }));
 vi.mock('../Skeleton', () => ({ CompetitionViewSkeleton: () => <div>skeleton</div> }));
 
@@ -54,6 +56,9 @@ const stateOf = (over: object = {}) => ({
       label: 'Laser 2026-2027',
       programs: ['single'],
       artisticCriteria: ['story', 'scenography', 'space', 'harmony', 'interpretation'],
+      difficultyCoefficients: { simple: 0.8, complex: 0.9, advanced: 1 },
+      phraseMax: 10,
+      artisticCriterionMax: 10,
       unconfirmed: ['extremes_removal'],
     },
   ],
@@ -84,27 +89,20 @@ describe('ArtisticView', () => {
     });
   });
 
-  it('bulletin : note vide envoyée à null (jamais zéro), critères du profil', async () => {
+  it('feuille de juge : affichée une fois la prestation et le juge choisis, notes par clic', async () => {
     render(<ArtisticView competition={competition} />);
-    fireEvent.change(screen.getByLabelText('artistic.performances', { selector: 'select' }), {
+    expect(screen.queryByText('artistic.sheet_next')).not.toBeInTheDocument();
+    fireEvent.change(screen.getByRole('combobox', { name: 'artistic.performances' }), {
       target: { value: 'p1' },
     });
     fireEvent.change(screen.getByLabelText('artistic.judge'), { target: { value: 'J1' } });
-    fireEvent.change(screen.getByLabelText('artistic.mark'), { target: { value: '7,5' } });
-    fireEvent.click(screen.getByText('artistic.add_phrase'));
-    fireEvent.click(screen.getByText('artistic.submit_ballot'));
+    expect(screen.getByText('artistic.sheet_next')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '8' }));
     await waitFor(() => expect(run).toHaveBeenCalled());
     const [name, input] = run.mock.calls[0] as unknown as [string, any];
     expect(name).toBe('submitArtisticBallot');
     expect(input.program).toBe('single');
-    expect(input.phrases.map((p: any) => p.mark)).toEqual([7.5, null]);
-    expect(Object.keys(input.criteria)).toEqual([
-      'story',
-      'scenography',
-      'space',
-      'harmony',
-      'interpretation',
-    ]);
+    expect(input.phrases).toEqual([{ phraseId: 'p1', difficulty: 'simple', mark: 8 }]);
     expect(Object.values(input.criteria).every(v => v === null)).toBe(true);
   });
 

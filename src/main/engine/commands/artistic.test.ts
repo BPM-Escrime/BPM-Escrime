@@ -322,4 +322,44 @@ d('escrime artistique (docs/adr/0088)', () => {
     const s = await call('getArtisticState', { competitionId: id });
     expect(s.performances[0].nextStatus).toBe('running');
   });
+
+  it('bulletin relu : version 0 vide, phrases et annotation « manquante » conservées', async () => {
+    const id = competition();
+    await call('setArtisticProfile', { competitionId: id, profileId: 'laser-asl-ffe-2026-2027' });
+    await call('composeArtisticJury', { competitionId: id, judgeIds: ['j1', 'j2'] });
+    const p = (
+      await call('registerArtisticPerformance', { competitionId: id, title: 'A', fencerIds: [] })
+    ).performanceId;
+    const q = { competitionId: id, performanceId: p, program: 'single', judgeId: 'j1' };
+    expect(await call('getArtisticBallot', q)).toEqual({
+      ballotVersion: 0,
+      phrases: [],
+      criteria: {},
+    });
+    await call('submitArtisticBallot', {
+      ...q,
+      phrases: [
+        { phraseId: 'p1', difficulty: 'simple', mark: 7 },
+        { phraseId: 'p2', difficulty: 'complex', mark: 0, missing: true },
+        { phraseId: 'p3', difficulty: 'simple', mark: null },
+      ],
+      criteria: { story: 5, scenography: null },
+    });
+    const b = await call('getArtisticBallot', q);
+    expect(b.ballotVersion).toBe(1);
+    expect(b.phrases[1]).toEqual({ phraseId: 'p2', difficulty: 'complex', mark: 0, missing: true });
+    expect(b.phrases[2].mark).toBeNull();
+    expect(b.criteria).toEqual({ story: 5, scenography: null });
+    // l'autre juge ne voit pas la feuille de j1 comme la sienne
+    expect((await call('getArtisticBallot', { ...q, judgeId: 'j2' })).ballotVersion).toBe(0);
+  });
+
+  it('profils : barème de saisie exposé', async () => {
+    const laser = (await call('listArtisticProfiles', {})).find(
+      (x: any) => x.id === 'laser-asl-ffe-2026-2027'
+    );
+    expect(laser.difficultyCoefficients).toEqual({ simple: 0.8, complex: 0.9, advanced: 1 });
+    expect(laser.phraseMax).toBe(10);
+    expect(laser.artisticCriterionMax).toBe(10);
+  });
 });

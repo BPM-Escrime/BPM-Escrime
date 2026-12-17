@@ -1,0 +1,308 @@
+/**
+ * BPM - Escrime - Feuille de juge (épique #2302, EA-09 #2312, docs/adr/0088, 0087).
+ * Saisie phrase par phrase : un clic sur la note l'enregistre (commande `submitArtisticBallot`),
+ * la phrase suivante à noter s'affiche seule ; une phrase passée se modifie sans toucher aux autres.
+ * Aucune règle de calcul : le sous-total, la complétude et la note viennent du moteur.
+ * Licensed under GPL-3.0
+ */
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from '../../hooks/useTranslation';
+import {
+  useArtisticBallot,
+  type ArtisticProfileDTO,
+  type ArtisticStateDTO,
+} from '../../hooks/useArtisticState';
+import {
+  clearPhrase,
+  markMissing,
+  nextPhraseToMark,
+  patchPhrase,
+  sameSheet,
+} from '../../../shared/domain/artistic/judgeSheet';
+import type {
+  Mark,
+  PhraseDifficulty,
+  PhraseMark,
+} from '../../../shared/domain/artistic/artistic.types';
+import { Button } from '../common/Button';
+
+type Performance = ArtisticStateDTO['performances'][number];
+type Program = 'single' | 'technique' | 'free';
+type Run = (command: 'submitArtisticBallot', input: Record<string, unknown>) => Promise<unknown>;
+
+const DIFFICULTIES: PhraseDifficulty[] = ['simple', 'complex', 'advanced'];
+const fmt = (n: number | null | undefined) => (n == null ? '—' : n.toFixed(2));
+const toMark = (v: string): Mark => (v.trim() === '' ? null : Number(v.replace(',', '.')));
+const inRange = (n: number | null, max: number) =>
+  n !== null && Number.isFinite(n) && n >= 0 && n <= max;
+
+interface Props {
+  competitionId: string;
+  performance: Performance;
+  judgeId: string;
+  program: Program;
+  profile: ArtisticProfileDTO;
+  run: Run;
+}
+
+const JudgeSheet: React.FC<Props> = ({
+  competitionId,
+  performance,
+  judgeId,
+  program,
+  profile,
+  run,
+}) => {
+  const { t } = useTranslation();
+  const version =
+    performance.ballots.find(b => b.program === program && b.judgeId === judgeId)?.ballotVersion ??
+    0;
+  const ballot = useArtisticBallot(
+    competitionId,
+    performance.performanceId,
+    program,
+    judgeId,
+    version
+  );
+  const [phrases, setPhrases] = useState<PhraseMark[]>([]);
+  const [criteria, setCriteria] = useState<Record<string, Mark>>({});
+  const [critText, setCritText] = useState<Record<string, string>>({});
+  const [difficulty, setDifficulty] = useState<PhraseDifficulty>('simple');
+  const [editing, setEditing] = useState<number | null>(null);
+  const [confirmMissing, setConfirmMissing] = useState(false);
+  const [other, setOther] = useState('');
+  const busy = useRef(false);
+  const [, force] = useState(0);
+  const confirmed = useRef<{ phrases: PhraseMark[]; criteria: Record<string, Mark> }>({
+    phrases: [],
+    criteria: {},
+  });
+
+  useEffect(() => {
+    if (!ballot) return;
+    const ph = ballot.phrases.map(p => ({ ...p }));
+    confirmed.current = { phrases: ph, criteria: { ...ballot.criteria } };
+    setPhrases(ph);
+    setCriteria({ ...ballot.criteria });
+    setCritText(
+      Object.fromEntries(
+        profile.artisticCriteria.map(c => [
+          c,
+          ballot.criteria[c] == null ? '' : String(ballot.criteria[c]),
+        ])
+      )
+    );
+    setEditing(null);
+    setConfirmMissing(false);
+  }, [ballot, profile.artisticCriteria]);
+
+  const next = nextPhraseToMark(phrases);
+  const current = editing ?? next;
+  const showCriteria = program !== 'technique';
+  const scores =
+    program === 'single'
+      ? performance.score?.judges
+      : program === 'technique'
+        ? performance.technique?.judges
+        : performance.free?.judges;
+  const mine = scores?.find(j => j.judgeId === judgeId);
+  const marks = useMemo(
+    () => Array.from({ length: Math.floor(profile.phraseMax) + 1 }, (_, i) => i),
+    [profile.phraseMax]
+  );
+
+  const commit = async (ph: PhraseMark[], cr: Record<string, Mark>) => {
+    if (busy.current) return;
+    if (sameSheet(confirmed.current.phrases, ph, confirmed.current.criteria, cr)) return;
+    busy.current = true;
+    force(n => n + 1);
+    setPhrases(ph);
+    setCriteria(cr);
+    const out = await run('submitArtisticBallot', {
+      competitionId,
+      performanceId: performance.performanceId,
+      program,
+      judgeId,
+      phrases: ph,
+      criteria: Object.fromEntries(profile.artisticCriteria.map(c => [c, cr[c] ?? null])),
+    });
+    busy.current = false;
+    if (out) {
+      confirmed.current = { phrases: ph, criteria: cr };
+    } else {
+      setPhrases(confirmed.current.phrases);
+      setCriteria(confirmed.current.criteria);
+    }
+    force(n => n + 1);
+  };
+
+  const applyMark = (value: number) => {
+    const ph = patchPhrase(phrases, current, {
+      mark: value,
+      ...(editing === null ? { difficulty } : {}),
+    });
+    setEditing(null);
+    setConfirmMissing(false);
+    setOther('');
+    void commit(ph, criteria);
+  };
+
+  const pickDifficulty = (d: PhraseDifficulty) => {
+    if (editing === null) {
+      setDifficulty(d);
+      return;
+    }
+    void commit(patchPhrase(phrases, editing, { difficulty: d }), criteria);
+  };
+
+  const commitCriterion = (c: string) => {
+    const m = toMark(critText[c] ?? '');
+    if (m !== null && !inRange(m, profile.artisticCriterionMax)) {
+      setCritText({ ...critText, [c]: criteria[c] == null ? '' : String(criteria[c]) });
+      return;
+    }
+    void commit(phrases, { ...criteria, [c]: m });
+  };
+
+  const shownDifficulty = editing !== null ? phrases[editing]?.difficulty : difficulty;
+  const otherValue = toMark(other);
+
+  return (
+    <div className="artistic-sheet" aria-busy={busy.current}>
+      <p className="artistic-sheet-head">
+        <strong>
+          {performance.order}. {performance.title}
+        </strong>{' '}
+        — {judgeId}
+        {profile.programs.length > 1 && <> — {t(`artistic.program_${program}`)}</>}
+      </p>
+
+      <>
+        <div role="group" aria-label={t('artistic.difficulty')}>
+          {DIFFICULTIES.map(d => (
+            <Button key={d} aria-pressed={shownDifficulty === d} onClick={() => pickDifficulty(d)}>
+              {t(`artistic.difficulty_${d}`)} ×{profile.difficultyCoefficients[d]}
+            </Button>
+          ))}
+        </div>
+        <p className="artistic-sheet-current" aria-live="polite">
+          {editing === null
+            ? t('artistic.sheet_next', { n: current + 1 })
+            : t('artistic.sheet_editing', { n: current + 1 })}
+        </p>
+        <div role="group" aria-label={t('artistic.mark')}>
+          {marks.map(m => (
+            <Button key={m} disabled={busy.current} onClick={() => applyMark(m)}>
+              {m}
+            </Button>
+          ))}
+          <input
+            aria-label={t('artistic.mark_other')}
+            inputMode="decimal"
+            value={other}
+            onChange={e => setOther(e.target.value)}
+          />
+          <Button
+            disabled={busy.current || !inRange(otherValue, profile.phraseMax)}
+            onClick={() => applyMark(otherValue as number)}
+          >
+            {t('artistic.mark_validate')}
+          </Button>
+        </div>
+        {confirmMissing ? (
+          <div role="group" aria-label={t('artistic.missing_phrase')}>
+            <span>{t('artistic.missing_confirm', { n: current + 1 })}</span>
+            <Button
+              disabled={busy.current}
+              onClick={() => {
+                const ph = markMissing(phrases, current);
+                setEditing(null);
+                setConfirmMissing(false);
+                void commit(ph, criteria);
+              }}
+            >
+              {t('artistic.confirm')}
+            </Button>
+            <Button onClick={() => setConfirmMissing(false)}>{t('artistic.cancel')}</Button>
+          </div>
+        ) : (
+          <Button disabled={busy.current} onClick={() => setConfirmMissing(true)}>
+            {t('artistic.missing_phrase')}
+          </Button>
+        )}
+      </>
+
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{t('artistic.phrase_short')}</th>
+            <th scope="col">{t('artistic.difficulty')}</th>
+            <th scope="col">{t('artistic.mark')}</th>
+            <th scope="col" />
+          </tr>
+        </thead>
+        <tbody>
+          {phrases.map((p, i) => (
+            <tr key={p.phraseId} aria-current={i === current ? 'true' : undefined}>
+              <td>{i + 1}</td>
+              <td>{t(`artistic.difficulty_${p.difficulty}`)}</td>
+              <td>
+                {p.mark === null ? t('artistic.not_marked') : p.mark}
+                {p.missing && <em> ({t('artistic.missing_tag')})</em>}
+              </td>
+              <td>
+                <Button
+                  disabled={busy.current}
+                  onClick={() => {
+                    setEditing(i);
+                    setConfirmMissing(false);
+                  }}
+                >
+                  {t('artistic.edit_phrase')}
+                </Button>
+                {p.mark !== null && (
+                  <Button
+                    disabled={busy.current}
+                    onClick={() => void commit(clearPhrase(phrases, i), criteria)}
+                  >
+                    {t('artistic.clear_phrase')}
+                  </Button>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {editing !== null && (
+        <Button onClick={() => setEditing(null)}>{t('artistic.back_to_next')}</Button>
+      )}
+
+      {showCriteria && (
+        <fieldset>
+          <legend>{t('artistic.criteria')}</legend>
+          {profile.artisticCriteria.map(c => (
+            <label key={c}>
+              {t(`artistic.criterion_${c}`)} /{profile.artisticCriterionMax}
+              <input
+                inputMode="decimal"
+                value={critText[c] ?? ''}
+                onChange={e => setCritText({ ...critText, [c]: e.target.value })}
+                onBlur={() => commitCriterion(c)}
+                onKeyDown={e => e.key === 'Enter' && commitCriterion(c)}
+              />
+            </label>
+          ))}
+        </fieldset>
+      )}
+
+      <p className="artistic-sheet-status" aria-live="polite">
+        N1 {fmt(mine?.n1)} · N2 {fmt(mine?.n2)} · {t('artistic.total')} {fmt(mine?.total)} —{' '}
+        {mine?.status === 'complete'
+          ? t('artistic.ballot_complete')
+          : t('artistic.ballot_incomplete', { missing: (mine?.missing ?? []).join(', ') || '—' })}
+      </p>
+    </div>
+  );
+};
+
+export default JudgeSheet;
