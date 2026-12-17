@@ -3756,6 +3756,8 @@
     "col_sessions": "Sessões",
     "col_salves": "Salvas",
     "salves_per_bout": "{{n}} por combate contado",
+    "col_cards": "Cartões",
+    "cards_detail": "{{white}} branco · {{yellow}} amarelo · {{red}} vermelho · {{black}} preto · {{p}} passividade",
     "col_period": "Período",
     "leaderboard": "Classificação do clube",
     "timeline_title": "Linha do tempo",

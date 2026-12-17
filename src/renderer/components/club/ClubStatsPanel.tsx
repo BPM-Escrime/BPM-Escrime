@@ -18,6 +18,7 @@ import type {
   ClubSettings,
 } from '../../../shared/types/club';
 import { periodOf } from '../../../shared/utils/clubStats';
+import { totalCards } from '../../../shared/domain/club/boutCards';
 import {
   inAgeRange,
   memberAgeCategory,
@@ -305,6 +306,24 @@ export const ClubStatsPanel: React.FC<{ clubId: string; settings?: ClubSettings 
                     <small>
                       {t('clubStats.salves_per_bout', {
                         n: (report.stats.salves / report.stats.salveBouts).toFixed(1),
+                      })}
+                    </small>
+                  </dd>
+                </div>
+              )}
+              {/* Cartons (docs/adr/0094) : dès qu'un combat les a relevés */}
+              {report.stats.cardBouts > 0 && (
+                <div>
+                  <dt>{t('clubStats.col_cards')}</dt>
+                  <dd>
+                    {totalCards(report.stats.cards)}{' '}
+                    <small>
+                      {t('clubStats.cards_detail', {
+                        white: report.stats.cards.B,
+                        yellow: report.stats.cards.J,
+                        red: report.stats.cards.R,
+                        black: report.stats.cards.N,
+                        p: report.stats.cards.P,
                       })}
                     </small>
                   </dd>

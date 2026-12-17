@@ -25,6 +25,8 @@ describe('clubPort (#1872, docs/adr/0022)', () => {
       scoreB: 2,
       entryMode: 'referee',
       duration: 90,
+      cardsA: [],
+      cardsB: [],
     });
   });
 
@@ -46,6 +48,8 @@ describe('clubPort (#1872, docs/adr/0022)', () => {
       duration: 60,
       zonesA: ['A', 'C'],
       zonesB: ['B'],
+      cardsA: [],
+      cardsB: [],
     });
     expect(club.finishBout.mock.calls[1][1]).not.toHaveProperty('zonesA');
   });
@@ -72,6 +76,29 @@ describe('clubPort (#1872, docs/adr/0022)', () => {
     expect(club.finishBout.mock.calls[0][1]).toMatchObject({ scoreA: 6, salvesA: 2, salvesB: 0 });
     expect(club.finishBout.mock.calls[1][1]).not.toHaveProperty('salvesA');
     expect(club.finishBout.mock.calls[2][1]).not.toHaveProperty('salvesA');
+  });
+
+  it('cartons de la tablette gardés, toute arme ; aucun carton : listes vides (docs/adr/0094)', () => {
+    const bouts: Record<string, { id: string; status: string; weapon?: string }> = {
+      epee: { id: 'epee', status: 'in_progress', weapon: 'E' },
+      none: { id: 'none', status: 'in_progress', weapon: 'E' },
+    };
+    const club = { getBout: vi.fn((id: string) => bouts[id] ?? null), finishBout: vi.fn() };
+    const db = { club } as unknown as DatabaseManager;
+    const rec = { arenaId: 'arena1', arenaNumber: 1, weapon: '', finishedAt: '', durationSec: 60 };
+    onClubRemoteFinish(db, {
+      ...rec,
+      id: 'club:epee',
+      scoreA: 2,
+      scoreB: 1,
+      cards: { cardsA: ['yellow', 'p-red'], cardsB: [] },
+    });
+    onClubRemoteFinish(db, { ...rec, id: 'club:none', scoreA: 2, scoreB: 1 });
+    expect(club.finishBout.mock.calls[0][1]).toMatchObject({
+      cardsA: ['yellow', 'p-red'],
+      cardsB: [],
+    });
+    expect(club.finishBout.mock.calls[1][1]).toMatchObject({ cardsA: [], cardsB: [] });
   });
 
   it('combat annulé : score ignoré', () => {

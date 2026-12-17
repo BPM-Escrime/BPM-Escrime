@@ -3756,6 +3756,8 @@
     "col_sessions": "Sedute",
     "col_salves": "Salve",
     "salves_per_bout": "{{n}} per combattimento contato",
+    "col_cards": "Cartellini",
+    "cards_detail": "{{white}} bianco · {{yellow}} giallo · {{red}} rosso · {{black}} nero · {{p}} passività",
     "col_period": "Periodo",
     "leaderboard": "Classifica del club",
     "timeline_title": "Cronologia",

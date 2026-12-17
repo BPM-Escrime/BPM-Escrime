@@ -4,6 +4,7 @@
  * Licensed under GPL-3.0
  */
 import { addBodyZones, emptyBodyZoneCounts } from '../domain/club/bodyZones';
+import { addCards, emptyCardCounts } from '../domain/club/boutCards';
 import type {
   ClubBout,
   ClubHeadToHead,
@@ -95,6 +96,8 @@ export function computeMemberStats(memberId: string, bouts: readonly ClubBout[])
     corpsReceived: emptyBodyZoneCounts(),
     salves: 0,
     salveBouts: 0,
+    cards: emptyCardCounts(),
+    cardBouts: 0,
   };
   const sessions = new Set<string>();
   for (const b of bouts) {
@@ -113,6 +116,12 @@ export function computeMemberStats(memberId: string, bouts: readonly ClubBout[])
     if (salves !== undefined) {
       s.salves += salves;
       s.salveBouts++;
+    }
+    // Cartons (docs/adr/0094) : combats où la tablette les a relevés
+    const cards = isA ? b.cardsA : b.cardsB;
+    if (cards !== undefined) {
+      addCards(s.cards, cards);
+      s.cardBouts++;
     }
     if (b.winnerId === memberId) s.victories++;
     else if (b.winnerId) s.defeats++;

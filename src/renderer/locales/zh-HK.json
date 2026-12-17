@@ -3756,6 +3756,8 @@
     "col_sessions": "訓練次數",
     "col_salves": "齊射",
     "salves_per_bout": "每場已計 {{n}}",
+    "col_cards": "牌",
+    "cards_detail": "白牌 {{white}} · 黃牌 {{yellow}} · 紅牌 {{red}} · 黑牌 {{black}} · 消極牌 {{p}}",
     "col_period": "期間",
     "leaderboard": "會館排名",
     "timeline_title": "時間軸",
