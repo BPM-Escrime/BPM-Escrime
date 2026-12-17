@@ -89,3 +89,25 @@ describe('overlay-config.html', () => {
     expect(config).toMatch(/class="chip active"\s+id="chip-scores-outer"/);
   });
 });
+
+describe('overlay.html : cartons (#2845)', () => {
+  it('une lettre et un style pour chaque type de carton', () => {
+    for (const [c, l] of [
+      ['white', 'B'],
+      ['yellow', 'J'],
+      ['red', 'R'],
+      ['black', 'N'],
+      ['p-yellow', 'P'],
+      ['p-red', 'P'],
+      ['p-black', 'P'],
+    ]) {
+      expect(overlay).toContain(`${c.includes('-') ? `'${c}'` : c}: '${l}'`);
+      expect(overlay).toMatch(new RegExp(`\\.card-badge\\.${c}\\s*\\{`));
+    }
+  });
+
+  it('cartons sur la ligne du club (bandeau fin), taille indépendante de la hauteur', () => {
+    expect(overlay).toContain('class="fencer-sub"');
+    expect(overlay).not.toMatch(/min\(1\.5vw, 3vh\)/);
+  });
+});

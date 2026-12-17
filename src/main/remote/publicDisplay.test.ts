@@ -377,6 +377,32 @@ describe('port d’affichage : mêmes données que la saisie (#2846, ADR-0065)',
     expect(shown).not.toHaveProperty('password');
   });
 
+  it('dernière mise à jour du port d’affichage : cartons ajoutés (#2845)', () => {
+    const deps = publicDisplayDeps({
+      arenaCards: new Map([['arena1', { cardsA: ['white', 'yellow'], cardsB: ['p-red'] }]]),
+      arenaSuddenDeath: new Map(),
+      arenaTouches: new Map(),
+      arenaWaitingOvertime: new Map(),
+      sessionWeapon: 'E',
+      arenaEventBuffer: new Map([
+        [
+          'arena1',
+          [{ event: { arenaId: 'arena1', status: 'in_progress' } as ArenaUpdate, timestamp: 1 }],
+        ],
+      ]),
+      assets: new Map(),
+      staticFiles: new Map(),
+      sessionMatches: [],
+      getArena: () => arenaFixture,
+      sendHtmlFromMemory: () => undefined,
+    });
+    expect(deps.getLastUpdate('arena1')).toMatchObject({
+      cardsA: ['white', 'yellow'],
+      cardsB: ['p-red'],
+    });
+    expect(deps.getLastUpdate('arena9')).toBeUndefined();
+  });
+
   it('obs-json du port d’affichage : vue réduite, sans arbitre ; arène inconnue : null', () => {
     const arena = arenaFixtureWithReferee;
     const deps = publicDisplayDeps({
