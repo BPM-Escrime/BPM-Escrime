@@ -7,6 +7,7 @@ import { FencerStatus, MatchStatus } from '../../../shared/types';
 import type { Fencer, PoolRanking } from '../../../shared/types';
 import { finalRanking, type TableauResult } from '../../../shared/domain/ranking/finalRanking';
 import type { RouteContext } from './context';
+import { registerArtisticPublicRoute } from './artisticPublic';
 import { isoDay } from '../../../shared/utils/birthDate';
 import { matchCodeOf } from '../matchCodeLookup';
 import {
@@ -163,6 +164,7 @@ export function kioskFinalResults(
 
 /** Résultats, tableau, historique d'entraînement et journal des matchs. */
 export function registerResultsRoutes(ctx: RouteContext): void {
+  registerArtisticPublicRoute(ctx);
   // API : données de résultats d'une compétition (classements de poules)
   ctx.app.get('/api/competitions/:competitionId/results-data', (req, res) => {
     try {
