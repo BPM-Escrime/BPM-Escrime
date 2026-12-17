@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 101 | 1067 |
+| `src/shared/utils/` | 102 | 1076 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 22 |
@@ -120,10 +120,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 37 | 351 |
-| `src/main/` | 250 | 2471 |
+| `src/main/` | 250 | 2473 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 69 | 372 |
-| `src/renderer/components/` | 223 | 1488 |
+| `src/renderer/components/` | 223 | 1490 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
 | `src/remote/` | 72 | 555 |
 | `src/renderer/api/` | 10 | 47 |
@@ -137,13 +137,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 154 | 2101 |
+| `src/shared/domain/` | 154 | 2103 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1014** | **8906** |
+| **Total** | **1015** | **8921** |
 
-Unitaires : 985 fichiers, 8836 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 986 fichiers, 8851 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1173,6 +1173,22 @@ Unitaires : 985 fichiers, 8836 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - **impression directe de l'appel (#2718)**
   - imprime la feuille avec le titre de l'épreuve
   - refuse une liste vide
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/pdfExport/artisticPdf.test.ts</code> — 9 tests</summary>
+
+- **feuilles artistiques**
+  - échappe titres et épreuve, jamais de balise injectée
+  - classement : rang, note finale, mention provisoire
+  - mention provisoire sur toutes les feuilles de notes, jamais sur l’ordre
+  - aucun arrondi caché : deux décimales à l’affichage, valeur du calcul intacte
+  - ordre de passage : trié par passage, sans note
+  - détail : note écartée et incomplète signalées, absent = tiret
+  - PV : incident tranché avec libellé du motif, temps m:ss
+  - PV vide : message
+  - nom de fichier assaini
 
 </details>
 
@@ -3852,7 +3868,7 @@ Unitaires : 985 fichiers, 8836 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/artistic.test.ts</code> — 42 tests</summary>
+<summary><code>src/main/engine/commands/artistic.test.ts</code> — 44 tests</summary>
 
 - profils listés, N3 absent
 - refuse N3, profil inconnu et prestation sans profil
@@ -3880,9 +3896,11 @@ Unitaires : 985 fichiers, 8836 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - prestation fermée (validée, publiée, retirée, exclue, annulée) : signalement, correction et décision refusés
 - réouverture : seuls les 4 motifs fermés sont admis ; canReopen suit l’état
 - pénalités de durée : hors catalogue, décidées par decideArtisticPenalty (time:) ; décision de carton non défaite par un retrait ultérieur
+- rapport typé : participants nommés, incidents tranchés seulement, portée respectée
 - fichier de résultats : portée publiée sans prestation non publiée, pénalités décidées, rejeu identique
 - deux épreuves ne fusionnent pas leur classement
 - participants nommés par le moteur dans le CSV et le JSON
+- rapport typé : mêmes lignes que le fichier JSON, participants nommés, incident tranché issu du catalogue
 - **chronométrage laser (#2313)**
   - relevés sur l’horloge du moteur : durée, opposition, chrono qui survit à un rafraîchissement
   - séquence refusée, sans catégorie ou profil sans chronométrage refusés
@@ -9952,11 +9970,14 @@ Unitaires : 985 fichiers, 8836 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 10 tests</summary>
+<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 12 tests</summary>
 
 - **ArtisticView : export des résultats**
   - demande le fichier au contrat avec la portée choisie puis l’enregistre
   - refus du contrat : rien n’est enregistré
+- **ArtisticView : feuilles imprimées et PDF**
+  - imprime et exporte la feuille choisie, avec la portée choisie
+  - refus du contrat : rien n’est imprimé
 - **ArtisticView**
   - affiche profil, prestation, note et classement du moteur
   - avance l’état par la commande du contrat
@@ -13927,7 +13948,7 @@ Unitaires : 985 fichiers, 8836 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/artistic/resultsReport.test.ts</code> — 11 tests</summary>
+<summary><code>src/shared/domain/artistic/resultsReport.test.ts</code> — 13 tests</summary>
 
 - **portée du rapport**
   - publiée : seules les prestations publiées, reclassées entre elles
@@ -13942,6 +13963,9 @@ Unitaires : 985 fichiers, 8836 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - valeurs exactes sans arrondi ; note absente : cellule vide, jamais zéro
   - signalements de carton : absents du fichier tant qu’aucune décision n’est appliquée
   - note négative : valeur numérique intacte, jamais préfixée d’une apostrophe
+- **incidents du rapport**
+  - seuls les incidents tranchés sortent, avec le nombre de juges distincts
+  - aucun incident : liste vide
 
 </details>
 
