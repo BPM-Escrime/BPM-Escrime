@@ -111,3 +111,18 @@ describe('overlay.html : cartons (#2845)', () => {
     expect(overlay).not.toMatch(/min\(1\.5vw, 3vh\)/);
   });
 });
+
+describe('overlay.html : changement de combat (#2844)', () => {
+  it('remet cartons et mort subite à zéro quand l’identifiant du combat change', () => {
+    const body = overlay.slice(overlay.indexOf('function applyMatchData'));
+    const reset = body.indexOf('data.match.id !== shownMatchId) {\n');
+    const assign = body.indexOf('shownMatchId = data.match.id');
+    expect(reset).toBeGreaterThan(-1);
+    expect(reset).toBeLessThan(assign);
+    const block = body.slice(reset, assign);
+    expect(block).toContain('cardsA = []');
+    expect(block).toContain('cardsB = []');
+    expect(block).toContain('isSuddenDeath = false');
+    expect(block).toContain("elSDBadge.classList.remove('visible')");
+  });
+});

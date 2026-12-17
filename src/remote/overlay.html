@@ -578,6 +578,14 @@
               timerStat = 'paused';
               renderTimer();
             }
+            /* Nouveau combat : ni badge de mort subite ni cartons du précédent (#2844).
+               Si le message en porte, la suite de la fonction les applique. */
+            if (data.match.id !== shownMatchId) {
+              cardsA = [];
+              cardsB = [];
+              isSuddenDeath = false;
+              elSDBadge.classList.remove('visible');
+            }
             shownMatchId = data.match.id;
             currentFencerA = data.match.fencerA || {};
             currentFencerB = data.match.fencerB || {};
