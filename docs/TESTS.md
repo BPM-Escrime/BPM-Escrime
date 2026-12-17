@@ -120,12 +120,12 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 37 | 351 |
-| `src/main/` | 250 | 2473 |
+| `src/main/` | 251 | 2478 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 69 | 372 |
 | `src/renderer/components/` | 223 | 1490 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
-| `src/remote/` | 72 | 555 |
+| `src/remote/` | 73 | 558 |
 | `src/renderer/api/` | 10 | 47 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -137,13 +137,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 154 | 2103 |
+| `src/shared/domain/` | 155 | 2112 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1015** | **8921** |
+| **Total** | **1018** | **8938** |
 
-Unitaires : 986 fichiers, 8851 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 989 fichiers, 8868 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -6668,6 +6668,19 @@ Unitaires : 986 fichiers, 8851 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - **salveAnimationEnabled**
   - suit le réglage du poste
   - réglage illisible : animation gardée
+
+</details>
+
+<details>
+<summary><code>src/main/remote/routes/artisticPublic.test.ts</code> — 5 tests</summary>
+
+- **artisticPublicPayload**
+  - résultat publié et prochaine prestation, participants limités à nom, prénom, club
+  - jamais de juge, de bulletin, de naissance ni de licence
+  - épreuve sans profil artistique : artistic false ; inconnue : null
+- **route artistic-public**
+  - identifiant invalide : 400 ; inconnu : 404 ; connu : charge utile
+  - erreur interne : 500 sans détail
 
 </details>
 
@@ -13203,6 +13216,16 @@ Unitaires : 986 fichiers, 8851 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/remote/resultsArtistic.test.ts</code> — 3 tests</summary>
+
+- **results.html : épreuve artistique**
+  - affiche en cours, prochaine, résultats ; titres en texte, jamais en HTML
+  - résultat provisoire : mention à la place de la note
+  - épreuve non artistique : la page habituelle (results-data) est interrogée
+
+</details>
+
+<details>
 <summary><code>src/remote/swPrecache.test.ts</code> — 2 tests</summary>
 
 - **sw.js précache (#1600)**
@@ -13944,6 +13967,22 @@ Unitaires : 986 fichiers, 8851 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - phrase manquante : zéro annoté, annulable, note ultérieure remplace l’annotation
   - pas de trou dans la feuille ; la source n’est pas modifiée
   - sameSheet : doublon détecté, critères vides = null
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/artistic/publicView.test.ts</code> — 9 tests</summary>
+
+- **vue publique**
+  - en cours : première prestation sur le praticable ; prochaine : première prévue
+  - résultats : publiées seulement, jamais une validée ni une en cours
+  - aucun bulletin, juge ni signalement dans la vue
+  - en cours : appelée, prête, interrompue comptent ; première par ordre de passage
+  - aucun signalement, carton non tranché ni décision dans la vue ; vue sans profil
+  - un résultat provisoire parmi les publiés : aucun rang public, note masquée sur lui seul
+  - résultat définitif publié : rang et note
+  - résultat provisoire (règle non confirmée) : ni rang ni note
+  - épreuve sans prestation : vue vide
 
 </details>
 
