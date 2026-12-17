@@ -1489,13 +1489,14 @@ Aucun argument.
 
 ### `compose_artistic_jury` — Composer le jury artistique
 
-*écriture.* Compose le jury (identifiants des juges, président facultatif qui peut aussi être juge). Remplace la composition précédente.
+*écriture.* Compose le jury (identifiants des juges, président facultatif qui peut aussi être juge). Remplace la composition précédente. « accounts » lie un juge à un compte du poste (un compte par juge, un juge par compte) : un compte du réseau n’écrit alors que le bulletin du juge qui lui est lié et ne voit que sa propre note (ADR-0097) ; sans lien, seul le poste local saisit pour ce juge.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
 | `judgeIds` | string[] | oui |  |
 | `presidentId` | string / null |  |  |
+| `accounts` | object[] |  | Liens juge → compte du poste ; absent : aucun lien |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |

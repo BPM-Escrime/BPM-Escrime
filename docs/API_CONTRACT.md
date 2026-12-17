@@ -79,6 +79,7 @@ journalisée). Données jointes : `revision_conflict` → `{ revision, missing }
 | `artistic_performance_not_found` | not_found | Prestation artistique introuvable |
 | `artistic_program_invalid` | rule | Programme non prévu par la formule du profil |
 | `artistic_judge_not_in_jury` | rule | Juge absent du jury composé |
+| `artistic_jury_link_invalid` | rule | Lien juge-compte en double : un compte par juge |
 | `artistic_performance_closed` | rule | Prestation validée, publiée ou sortie : plus de bulletin ni de pénalité |
 | `artistic_ballot_not_found` | not_found | Aucun bulletin du juge pour ce programme |
 | `artistic_ballot_incomplete` | rule | Bulletin incomplet : une phrase ou un critère n’est pas noté, il ne peut pas être clôturé |
@@ -214,6 +215,7 @@ journalisée). Données jointes : `revision_conflict` → `{ revision, missing }
 | `publication_failed` | rule | Publication des résultats impossible : serveur ou réseau (message pour l’opérateur) |
 | `station_refused` | rule | Réglages du poste, salles, journée, RGPD ou agent : demande refusée (message pour l’opérateur) |
 | `permission_denied` | permission | Droit manquant pour cette opération |
+| `artistic_judge_forbidden` | permission | Escrime artistique : le compte n’est pas lié au juge du bulletin demandé |
 | `scope_denied` | permission | Droit accordé sur une autre épreuve, piste ou arène : opération refusée |
 | `certificate_mismatch` | permission | Poste client : certificat du serveur différent de l’empreinte retenue, connexion refusée |
 | `invalid_credentials` | permission | Identifiant ou mot de passe incorrect (connexion d’un compte du multi-poste) |

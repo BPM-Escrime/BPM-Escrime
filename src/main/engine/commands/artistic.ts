@@ -49,6 +49,7 @@ import { exportFileName } from '../../../shared/utils/fileNames';
 import { getCompetitionOrThrow } from './competitions';
 import { CommandError, type CommandContext } from './context';
 import { EVENT, readJournal, recordEvents } from './eventLog';
+import { keepJudges, requireOwnJudge, viewerOf, visibleJudgeIds } from './artisticAccess';
 
 type Ops = typeof artisticOperations;
 type In<N extends keyof Ops> = z.output<Ops[N]['input']>;
@@ -107,6 +108,21 @@ export function listArtisticProfiles(): Out<'listArtisticProfiles'> {
   }));
 }
 
+type Visible = ReturnType<typeof visibleJudgeIds>;
+
+/** Notes individuelles : seuls les juges visibles restent (ADR-0097 § 3) ; agrégats inchangés */
+function onlyVisible<T extends { judges: ReadonlyArray<{ judgeId: string }>; dropped: unknown }>(
+  r: T,
+  visible: Visible
+): T {
+  if (visible === 'all') return r;
+  return {
+    ...r,
+    judges: keepJudges(r.judges, visible),
+    dropped: (r.dropped as string[]).filter(j => visible.has(j)),
+  };
+}
+
 const plainProgram = (r: ClassicalProgramResult) => ({
   judges: r.judges.map(j => ({ ...j, missing: [...j.missing] })),
   dropped: [...r.dropped],
@@ -133,6 +149,9 @@ export function getArtisticReport(
   input: In<'getArtisticReport'>
 ): Out<'getArtisticReport'> {
   const { competition, scope, report, namesOf } = reportOf(ctx, input.competitionId, input.scope);
+  const visible = visibleJudgeIds(
+    viewerOf(ctx, stateOf(ctx, getCompetitionOrThrow(ctx, input.competitionId).id))
+  );
   return {
     competitionTitle: competition.title,
     profileId: report.profileId,
@@ -143,11 +162,12 @@ export function getArtisticReport(
       fencerIds: [...r.fencerIds],
       participants: namesOf(r.fencerIds),
       penalties: r.penalties.map(x => ({ ...x })),
-      programs: r.programs.map(g => ({
-        ...g,
-        dropped: [...g.dropped],
-        judges: g.judges.map(j => ({ ...j })),
-      })),
+      programs: r.programs.map(g =>
+        onlyVisible(
+          { ...g, dropped: [...g.dropped], judges: g.judges.map(j => ({ ...j })) },
+          visible
+        )
+      ),
       incidents: r.incidents.map(i => ({ ...i })),
     })),
   };
@@ -158,6 +178,14 @@ export function getArtisticResultsFile(
   input: In<'getArtisticResultsFile'>
 ): Out<'getArtisticResultsFile'> {
   const { competition, scope, report, namesOf } = reportOf(ctx, input.competitionId, input.scope);
+  // Fichier complet (détail par juge) : poste et Direction ; un compte du réseau, seulement le publié
+  const viewer = viewerOf(ctx, stateOf(ctx, competition.id));
+  if (viewer.kind === 'account' && scope !== 'published') {
+    throw new CommandError(
+      'permission_denied',
+      'Fichier de résultats non publiés : réservé au poste et à la Direction technique'
+    );
+  }
   let text: string;
   let extension: string;
   if (input.format === 'json') {
@@ -198,6 +226,7 @@ export function getArtisticState(
   const id = getCompetitionOrThrow(ctx, input.competitionId).id;
   const state = stateOf(ctx, id);
   const standings = standingsOf(state);
+  const visible = visibleJudgeIds(viewerOf(ctx, state));
   return {
     profile: state.profile
       ? {
@@ -207,7 +236,14 @@ export function getArtisticState(
         }
       : null,
     jury: state.jury
-      ? { judgeIds: [...state.jury.judgeIds], presidentId: state.jury.presidentId }
+      ? {
+          judgeIds: [...state.jury.judgeIds],
+          presidentId: state.jury.presidentId,
+          accounts: Object.entries(state.jury.accounts).map(([judgeId, accountId]) => ({
+            judgeId,
+            accountId,
+          })),
+        }
       : null,
     performances: state.performances.map(p => {
       const s = standings.performances.find(x => x.performanceId === p.performanceId);
@@ -228,14 +264,17 @@ export function getArtisticState(
         })),
         penalties: p.penalties.map(d => ({ ...d })),
         score: s
-          ? {
-              ...s.score,
-              judges: s.score.judges.map(j => ({ ...j, missing: [...j.missing] })),
-              dropped: [...s.score.dropped],
-            }
+          ? onlyVisible(
+              {
+                ...s.score,
+                judges: s.score.judges.map(j => ({ ...j, missing: [...j.missing] })),
+                dropped: [...s.score.dropped],
+              },
+              visible
+            )
           : null,
-        technique: s?.technique && plainProgram(s.technique),
-        free: s?.free && plainProgram(s.free),
+        technique: s?.technique && onlyVisible(plainProgram(s.technique), visible),
+        free: s?.free && onlyVisible(plainProgram(s.free), visible),
       };
     }),
     ranking: standings.ranking.map(r => ({ ...r })),
@@ -247,7 +286,9 @@ export function getArtisticBallot(
   input: In<'getArtisticBallot'>
 ): Out<'getArtisticBallot'> {
   const id = getCompetitionOrThrow(ctx, input.competitionId).id;
-  const perf = requirePerformance(stateOf(ctx, id), input.performanceId);
+  const state = stateOf(ctx, id);
+  requireOwnJudge(ctx, state, input.judgeId);
+  const perf = requirePerformance(state, input.performanceId);
   const b = perf.ballots.find(x => x.program === input.program && x.judgeId === input.judgeId);
   return {
     ballotVersion: b?.ballotVersion ?? 0,
@@ -367,6 +408,27 @@ export function importArtisticChoreography(
   return { dryRun: false, performanceId, ...summary };
 }
 
+/** Liens juge → compte : juges du jury, un compte par juge et un juge par compte (ADR-0097 § 1) */
+function accountLinksOf(
+  judgeIds: readonly string[],
+  links: ReadonlyArray<{ judgeId: string; accountId: string }>
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const { judgeId, accountId } of links) {
+    if (!judgeIds.includes(judgeId)) {
+      throw new CommandError('artistic_judge_not_in_jury', `Juge absent du jury : ${judgeId}`);
+    }
+    if (out[judgeId] !== undefined || Object.values(out).includes(accountId)) {
+      throw new CommandError(
+        'artistic_jury_link_invalid',
+        `Lien en double : un compte par juge, un juge par compte (${judgeId})`
+      );
+    }
+    out[judgeId] = accountId;
+  }
+  return out;
+}
+
 export function composeArtisticJury(
   ctx: CommandContext,
   input: WriteIn<'composeArtisticJury'>
@@ -374,10 +436,15 @@ export function composeArtisticJury(
   const id = getCompetitionOrThrow(ctx, input.competitionId).id;
   if (input.dryRun) return { dryRun: true };
   const judgeIds = [...new Set(input.judgeIds)];
+  const accountIds = accountLinksOf(judgeIds, input.accounts ?? []);
   recordEvents(ctx, id, [
     {
       type: EVENT.juryComposed,
-      payload: { judgeIds, presidentId: input.presidentId ?? null },
+      payload: {
+        judgeIds,
+        presidentId: input.presidentId ?? null,
+        ...(Object.keys(accountIds).length > 0 ? { accountIds } : {}),
+      },
     },
   ]);
   return { dryRun: false };
@@ -401,6 +468,7 @@ export function submitArtisticBallot(
       state.jury ? `Juge absent du jury : ${input.judgeId}` : 'Jury non composé'
     );
   }
+  requireOwnJudge(ctx, state, input.judgeId);
   const previous = perf.ballots.find(
     b => b.program === input.program && b.judgeId === input.judgeId
   );
@@ -524,6 +592,7 @@ export function closeArtisticBallot(
   requireProfile(state);
   const perf = requirePerformance(state, input.performanceId);
   requireOpen(perf.status);
+  requireOwnJudge(ctx, state, input.judgeId);
   const ballot = perf.ballots.find(b => b.program === input.program && b.judgeId === input.judgeId);
   if (!ballot) {
     throw new CommandError(
@@ -615,6 +684,7 @@ export function reportArtisticPenalty(
   const { profile } = requireProfile(state);
   requireOpen(requirePerformance(state, input.performanceId).status);
   requireJuror(state, input.authorId);
+  requireOwnJudge(ctx, state, input.authorId);
   if (!programsOf(profile.scoreFormulaId).includes(input.program)) {
     throw new CommandError('artistic_program_invalid', `Programme non prévu : ${input.program}`);
   }
@@ -659,6 +729,7 @@ export function correctArtisticPenaltyReport(
   if (report.authorId !== input.authorId) {
     throw new CommandError('artistic_report_forbidden', 'Signalement d’un autre juge');
   }
+  requireOwnJudge(ctx, state, input.authorId);
   if (input.reason !== undefined) requireReason(state, input.reason);
   const next = {
     program: report.program,
@@ -780,8 +851,21 @@ export function getArtisticDeliberation(
   );
   const programs = programsOf(formula);
   // Indépendance : un juge qui n'a pas clôturé tous ses bulletins ne voit pas les notes de ses pairs
-  const viewer = input.viewerJudgeId;
-  const viewerDone = !viewerRestrictedOf(viewer, jury, programs, perf.ballots);
+  // Juge qui regarde (ADR-0097 § 3) : le poste et la Direction déclarent (`viewerJudgeId`) ; un
+  // compte du réseau est le juge qui lui est lié, jamais celui qu'il déclare ; sans lien, il est
+  // traité comme un juge qui n'a rien clos : aucune note de ses pairs.
+  const who = viewerOf(ctx, state);
+  const viewer = who.kind === 'account' ? (who.judgeId ?? undefined) : input.viewerJudgeId;
+  const viewerDone =
+    who.kind === 'account' && who.judgeId === null
+      ? false
+      : !viewerRestrictedOf(viewer, jury, programs, perf.ballots);
+  // Notes individuelles des pairs : un compte du réseau ne les voit que s'il est lié au président
+  // du jury et qu'il a clos ses bulletins (ADR-0097 § 3) ; poste et Direction : règle de l'ADR-0090
+  const peersVisible =
+    who.kind === 'account'
+      ? viewerDone && who.judgeId !== null && who.judgeId === state.jury?.presidentId
+      : viewerDone;
   const incidents = groupIncidents(perf.penaltyReports, rulingsMapOf(perf));
   const reasons = penaltyReasonsOf(formula);
   return {
@@ -801,7 +885,7 @@ export function getArtisticDeliberation(
         .filter(b => b.judgeId === judgeId)
         .map(b => ({ program: b.program, closed: b.closed, ballotVersion: b.ballotVersion })),
       scores:
-        viewerDone || judgeId === viewer
+        peersVisible || judgeId === viewer
           ? programs.flatMap(program => {
               const j = judgeScoreOf(standing, program, judgeId);
               return j ? [{ program, score: { ...j, missing: [...j.missing] } }] : [];

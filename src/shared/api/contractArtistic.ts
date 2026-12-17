@@ -253,7 +253,12 @@ export const artisticOperations = {
         })
         .nullable(),
       jury: z
-        .object({ judgeIds: z.array(z.string()), presidentId: z.string().nullable() })
+        .object({
+          judgeIds: z.array(z.string()),
+          presidentId: z.string().nullable(),
+          /** Compte du poste lié à chaque juge (identifiants seulement, ADR-0097) */
+          accounts: z.array(z.object({ judgeId: z.string(), accountId: z.string() })),
+        })
         .nullable(),
       performances: z.array(PerformanceStateSchema),
       ranking: z.array(
@@ -312,11 +317,16 @@ export const artisticOperations = {
   }),
   composeArtisticJury: command({
     description:
-      'Compose le jury (identifiants des juges, président facultatif qui peut aussi être juge). Remplace la composition précédente.',
+      'Compose le jury (identifiants des juges, président facultatif qui peut aussi être juge). Remplace la composition précédente. « accounts » lie un juge à un compte du poste (un compte par juge, un juge par compte) : un compte du réseau n’écrit alors que le bulletin du juge qui lui est lié et ne voit que sa propre note (ADR-0097) ; sans lien, seul le poste local saisit pour ce juge.',
     input: z.object({
       competitionId: CompetitionId,
       judgeIds: z.array(Id).min(1).max(20),
       presidentId: Id.nullable().optional(),
+      accounts: z
+        .array(z.object({ judgeId: Id, accountId: Id }))
+        .max(20)
+        .optional()
+        .describe('Liens juge → compte du poste ; absent : aucun lien'),
       ...Write,
     }),
     output: WriteOut,
