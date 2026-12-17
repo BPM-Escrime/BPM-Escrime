@@ -5678,6 +5678,11 @@
     "reason_unsporting_conduct": "Diaes spered sportel / salud ebet",
     "reason_stage_abandoned": "Dilezel al leurenn",
     "reason_other": "Abeg all",
-    "report_time_hint": "m:ss"
+    "report_time_hint": "m:ss",
+    "reopen_reason": "Reopening reason",
+    "reopen_judge_error": "Judge error",
+    "reopen_entry_error": "Entry error",
+    "reopen_protest": "Protest",
+    "reopen_other": "Other reason"
   }
 }

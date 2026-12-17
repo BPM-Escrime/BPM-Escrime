@@ -15,6 +15,7 @@ type Run = (name: string, input: Record<string, unknown>) => Promise<unknown>;
 type Color = 'yellow' | 'red' | 'black';
 
 const COLORS: Color[] = ['yellow', 'red', 'black'];
+const REOPEN_REASONS = ['judge_error', 'entry_error', 'protest', 'other'] as const;
 const fmt = (n: number | null | undefined) => (n == null ? '—' : n.toFixed(2));
 
 const DeliberationPanel: React.FC<{
@@ -34,6 +35,7 @@ const DeliberationPanel: React.FC<{
   const [color, setColor] = useState<Color>('yellow');
   const [reason, setReason] = useState('');
   const [points, setPoints] = useState('');
+  const [reopenReason, setReopenReason] = useState<(typeof REOPEN_REASONS)[number]>('judge_error');
   if (!d) return null;
 
   const base = { competitionId, performanceId: performance.performanceId };
@@ -228,17 +230,30 @@ const DeliberationPanel: React.FC<{
       )}
 
       {d.status === 'validated' && (
-        <Button
-          onClick={() =>
-            void run('reopenArtisticPerformance', {
-              ...base,
-              reasonCode: 'judge_error',
-              authorityId,
-            })
-          }
-        >
-          {t('artistic.reopen')}
-        </Button>
+        <>
+          <select
+            aria-label={t('artistic.reopen_reason')}
+            value={reopenReason}
+            onChange={e => setReopenReason(e.target.value as (typeof REOPEN_REASONS)[number])}
+          >
+            {REOPEN_REASONS.map(r => (
+              <option key={r} value={r}>
+                {t(`artistic.reopen_${r}`)}
+              </option>
+            ))}
+          </select>
+          <Button
+            onClick={() =>
+              void run('reopenArtisticPerformance', {
+                ...base,
+                reasonCode: reopenReason,
+                authorityId,
+              })
+            }
+          >
+            {t('artistic.reopen')}
+          </Button>
+        </>
       )}
     </section>
   );

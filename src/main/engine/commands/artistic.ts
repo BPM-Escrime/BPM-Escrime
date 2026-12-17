@@ -18,6 +18,9 @@ import {
   sheetOf,
   timingRulesOf,
   groupIncidents,
+  penaltyTotalsOf,
+  rulingPenaltyOf,
+  viewerRestrictedOf,
   incidentIdOf,
   penaltyReasonsOf,
   proposedPenaltyOf,
@@ -627,19 +630,15 @@ export function decideArtisticIncident(
       );
     }
     const proposed = proposedPenaltyOf(penaltyReasonsOf(profile.scoreFormulaId), incident);
-    if (proposed) {
-      // Motif du catalogue : points et élimination du catalogue, ceux de l'entrée sont ignorés
-      points = proposed.points;
-      eliminated = proposed.eliminated;
-    } else if (input.points !== undefined) {
-      points = input.points;
-      eliminated = input.eliminated === true;
-    } else {
+    const ruled = rulingPenaltyOf(proposed, input);
+    if (!ruled) {
       throw new CommandError(
         'artistic_incident_points_required',
         'Motif libre : points à fixer par l’autorité'
       );
     }
+    points = ruled.points;
+    eliminated = ruled.eliminated;
   }
   const outcome = input.accepted ? 'accepted' : 'rejected';
   if (input.dryRun) return { dryRun: true, outcome, points, eliminated };
@@ -700,12 +699,7 @@ export function getArtisticDeliberation(
   const programs = programsOf(formula);
   // Indépendance : un juge qui n'a pas clôturé tous ses bulletins ne voit pas les notes de ses pairs
   const viewer = input.viewerJudgeId;
-  const viewerDone =
-    viewer === undefined ||
-    !jury.includes(viewer) ||
-    programs.every(pr =>
-      perf.ballots.some(b => b.program === pr && b.judgeId === viewer && b.closed)
-    );
+  const viewerDone = !viewerRestrictedOf(viewer, jury, programs, perf.ballots);
   const incidents = groupIncidents(perf.penaltyReports, rulingsMapOf(perf));
   const reasons = penaltyReasonsOf(formula);
   return {
@@ -750,8 +744,8 @@ export function getArtisticDeliberation(
     }),
     counters: {
       reported: incidents.reduce((n, i) => n + i.reports.length, 0),
-      validatedPoints: perf.penalties.reduce((n, d) => n + d.points, 0),
-      eliminated: perf.penalties.some(d => d.eliminated === true),
+      validatedPoints: penaltyTotalsOf(perf.penalties).points,
+      eliminated: penaltyTotalsOf(perf.penalties).eliminated,
       final: viewerDone ? (standing?.score.final ?? null) : null,
       provisional: standing?.score.provisional ?? false,
     },

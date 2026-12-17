@@ -15,6 +15,9 @@ import {
   thresholdOf,
   validatedPenaltiesOf,
   type PenaltyReport,
+  penaltyTotalsOf,
+  rulingPenaltyOf,
+  viewerRestrictedOf,
 } from './incidents';
 
 const rep = (over: Partial<PenaltyReport> = {}): PenaltyReport => ({
@@ -156,5 +159,33 @@ describe('sanction proposée et décisions', () => {
     expect(validatedPenaltiesOf(groupIncidents(reports, accepted))).toEqual([
       { id, points: 0.5, eliminated: false },
     ]);
+  });
+});
+
+describe('décision, indépendance et totaux (#2314)', () => {
+  const cat = { points: 0.5, eliminated: false };
+  it('catalogue prioritaire ; motif libre : entrée requise', () => {
+    expect(rulingPenaltyOf(cat, { points: 9, eliminated: true })).toEqual(cat);
+    expect(rulingPenaltyOf(null, {})).toBeNull();
+    expect(rulingPenaltyOf(null, { points: 2 })).toEqual({ points: 2, eliminated: false });
+    expect(rulingPenaltyOf(null, { points: 0, eliminated: true })).toEqual({
+      points: 0,
+      eliminated: true,
+    });
+  });
+  it('juge restreint tant que tous ses bulletins ne sont pas clos ; hors jury ou absent : DT', () => {
+    const ballots = [{ program: 'single', judgeId: 'j1', closed: true }];
+    expect(viewerRestrictedOf('j1', ['j1', 'j2'], ['single'], ballots)).toBe(false);
+    expect(viewerRestrictedOf('j2', ['j1', 'j2'], ['single'], ballots)).toBe(true);
+    expect(viewerRestrictedOf('j1', ['j1'], ['single', 'free'], ballots)).toBe(true);
+    expect(viewerRestrictedOf('zz', ['j1'], ['single'], [])).toBe(false);
+    expect(viewerRestrictedOf(undefined, ['j1'], ['single'], [])).toBe(false);
+  });
+  it('totaux des pénalités validées', () => {
+    expect(penaltyTotalsOf([])).toEqual({ points: 0, eliminated: false });
+    expect(penaltyTotalsOf([{ points: 0.5 }, { points: 1, eliminated: true }])).toEqual({
+      points: 1.5,
+      eliminated: true,
+    });
   });
 });

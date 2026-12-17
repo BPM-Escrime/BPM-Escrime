@@ -5678,6 +5678,11 @@
     "reason_unsporting_conduct": "Condotta antisportiva / mancato saluto",
     "reason_stage_abandoned": "Abbandono dello spazio scenico",
     "reason_other": "Altro motivo",
-    "report_time_hint": "m:ss"
+    "report_time_hint": "m:ss",
+    "reopen_reason": "Reopening reason",
+    "reopen_judge_error": "Judge error",
+    "reopen_entry_error": "Entry error",
+    "reopen_protest": "Protest",
+    "reopen_other": "Other reason"
   }
 }

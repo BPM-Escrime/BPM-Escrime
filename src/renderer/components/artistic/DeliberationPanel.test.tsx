@@ -108,8 +108,11 @@ describe('DeliberationPanel', () => {
     delib = base({ status: 'validated', open: false, incidents: [] });
     setup();
     expect(screen.queryByRole('form')).toBeNull();
+    fireEvent.change(screen.getByLabelText('artistic.reopen_reason'), {
+      target: { value: 'protest' },
+    });
     fireEvent.click(screen.getByText('artistic.reopen'));
     expect(last()[0]).toBe('reopenArtisticPerformance');
-    expect(last()[1]).toMatchObject({ reasonCode: 'judge_error' });
+    expect(last()[1]).toMatchObject({ reasonCode: 'protest' });
   });
 });

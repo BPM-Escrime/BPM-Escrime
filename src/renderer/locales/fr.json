@@ -5678,6 +5678,11 @@
     "reason_unsporting_conduct": "Faute d’esprit sportif / absence de salut",
     "reason_stage_abandoned": "Abandon de l’espace scénique",
     "reason_other": "Autre motif",
-    "report_time_hint": "m:ss"
+    "report_time_hint": "m:ss",
+    "reopen_reason": "Motif de réouverture",
+    "reopen_judge_error": "Erreur d’un juge",
+    "reopen_entry_error": "Erreur de saisie",
+    "reopen_protest": "Réclamation",
+    "reopen_other": "Autre motif"
   }
 }

@@ -5678,6 +5678,11 @@
     "reason_unsporting_conduct": "Falta d'esperit esportiu / absència de salutació",
     "reason_stage_abandoned": "Abandonament de l'espai escènic",
     "reason_other": "Un altre motiu",
-    "report_time_hint": "m:ss"
+    "report_time_hint": "m:ss",
+    "reopen_reason": "Reopening reason",
+    "reopen_judge_error": "Judge error",
+    "reopen_entry_error": "Entry error",
+    "reopen_protest": "Protest",
+    "reopen_other": "Other reason"
   }
 }

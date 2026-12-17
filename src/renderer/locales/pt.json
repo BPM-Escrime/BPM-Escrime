@@ -5678,6 +5678,11 @@
     "reason_unsporting_conduct": "Falta de espírito desportivo / ausência de saudação",
     "reason_stage_abandoned": "Abandono do espaço cénico",
     "reason_other": "Outro motivo",
-    "report_time_hint": "m:ss"
+    "report_time_hint": "m:ss",
+    "reopen_reason": "Reopening reason",
+    "reopen_judge_error": "Judge error",
+    "reopen_entry_error": "Entry error",
+    "reopen_protest": "Protest",
+    "reopen_other": "Other reason"
   }
 }

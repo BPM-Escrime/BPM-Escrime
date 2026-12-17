@@ -191,3 +191,45 @@ export function validatedPenaltiesOf(
       eliminated: i.ruling!.eliminated,
     }));
 }
+
+/**
+ * Points et élimination d'une décision acceptée (docs/adr/0090 § 4) : le catalogue prime, l'entrée
+ * n'est lue que pour un motif libre. `null` : motif libre sans points fournis.
+ */
+export function rulingPenaltyOf(
+  proposed: { points: number; eliminated: boolean } | null,
+  input: { points?: number; eliminated?: boolean }
+): { points: number; eliminated: boolean } | null {
+  if (proposed) return { points: proposed.points, eliminated: proposed.eliminated };
+  if (input.points === undefined) return null;
+  return { points: input.points, eliminated: input.eliminated === true };
+}
+
+/**
+ * Indépendance des juges (docs/adr/0090 § 8) : un juge du jury qui n'a pas clos tous ses bulletins
+ * ne voit ni les notes de ses pairs ni la note finale. Sans juge, ou hors jury : vue du DT.
+ */
+export function viewerRestrictedOf(
+  viewerJudgeId: string | undefined,
+  juryIds: readonly string[],
+  programs: readonly string[],
+  ballots: ReadonlyArray<{ program: string; judgeId: string; closed: boolean }>
+): boolean {
+  if (viewerJudgeId === undefined || !juryIds.includes(viewerJudgeId)) return false;
+  return !programs.every(pr =>
+    ballots.some(b => b.program === pr && b.judgeId === viewerJudgeId && b.closed)
+  );
+}
+
+/** Total des points des pénalités validées d'une prestation et présence d'une élimination. */
+export function penaltyTotalsOf(
+  penalties: ReadonlyArray<{ points: number; eliminated?: boolean }>
+): {
+  points: number;
+  eliminated: boolean;
+} {
+  return {
+    points: penalties.reduce((n, d) => n + d.points, 0),
+    eliminated: penalties.some(d => d.eliminated === true),
+  };
+}
