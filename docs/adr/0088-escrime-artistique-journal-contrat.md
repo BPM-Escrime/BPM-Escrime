@@ -33,7 +33,7 @@ le poste seul et les écrans servis par le poste peuvent avancer dès maintenant
   moteur. Les anciennes versions restent au journal (historique, réouverture auditée). Un double
   envoi (`commandId`) n'ajoute rien (ADR-0006). Les notes `null` restent des brouillons (ADR-0087).
 - **Contrat** (ADR-0008) : groupe `contractArtistic.ts`. Commandes : `setArtisticProfile`,
-  `registerArtisticPerformance`, `composeArtisticJury`, `submitArtisticBallot`, `closeArtisticBallot` _(Amendé le 2026-12-17 : ajout)_,
+  `registerArtisticPerformance`, `importArtisticChoreography` _(Amendé le 2026-12-17 : ajout)_, `composeArtisticJury`, `submitArtisticBallot`, `closeArtisticBallot` _(Amendé le 2026-12-17 : ajout)_,
   `markArtisticTime` _(Amendé le 2026-12-17 : ajout)_, `decideArtisticPenalty`, `changeArtisticPerformanceStatus`. Requêtes : `getArtisticTiming` _(Amendé le 2026-12-17 : ajout)_, `listArtisticProfiles` (avec le barème de saisie : coefficients de difficulté, notes maximales _(Amendé le 2026-12-17 : ajout)_),
   `getArtisticBallot` _(Amendé le 2026-12-17 : ajout ; bulletin courant d'un juge, version 0 vide, `competition:read`)_, `getArtisticState` (projection, étape suivante permise de chaque prestation _(Amendé le 2026-12-17 : remplace « `getArtisticState` (projection, »)_, notes explicables, classement ; calcul par le domaine, jamais
   par l'écran). Outils MCP en snake_case. Droits : saisie des bulletins et relevés de temps `score:write` _(Amendé le 2026-12-17 : remplace « saisie des bulletins `score:write` »)_ (groupe
