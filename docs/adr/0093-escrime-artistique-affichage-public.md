@@ -23,7 +23,7 @@ publication, distincte de la clôture interne (`validated`).
    Un rang définitif compterait aussi les prestations provisoires : tant qu'une prestation publiée
    est provisoire, aucune ligne ne porte de rang public.
 3. **Confidentialité** : la vue ne contient ni bulletin, ni identifiant ou nom de juge, ni signalement,
-   ni carton non tranché, ni note d'une prestation non publiée, ni identifiant de profil ou de prestation. Les cartons ne sortent que dans la
+   ni carton non tranché, ni note d'une prestation non publiée, ni identifiant de profil ; la vue du domaine garde l'identifiant de prestation (clé de rang et d'ordre), que la route retire avant toute sortie. Les cartons ne sortent que dans la
    note finale (déjà déduite des décisions).
 4. **Route** `GET /api/competitions/:competitionId/artistic-public` du serveur distant : lecture
    seule du journal (événements artistiques), identifiant au format strict, `artistic: false` pour
