@@ -32,6 +32,8 @@ export interface PublicDisplayDeps {
   getObsJson(arenaId: string): Record<string, unknown> | null;
   sendHtml(name: string, res: express.Response): void;
   sendAsset(req: express.Request, res: express.Response): boolean;
+  /** Langue du poste, transmise à l'overlay par `?lang=` (pas de route /api/config, ADR-0065, #2870). */
+  getLang(): string;
 }
 
 export interface PublicDisplayStatus {
@@ -49,6 +51,7 @@ export const PUBLIC_DISPLAY_KEYS = {
     'arenaTouches',
     'arenaWaitingOvertime',
     'assets',
+    'currentLang',
     'sessionMatches',
     'sessionWeapon',
     'staticFiles',
@@ -63,6 +66,7 @@ interface PublicDisplaySource {
   arenaTouches: Map<string, { touchesA: string[]; touchesB: string[] }>;
   arenaWaitingOvertime: Map<string, boolean>;
   sessionWeapon: string | null | undefined;
+  currentLang: string;
   assets: Map<string, StoredBody>;
   sessionMatches: Parameters<typeof withMatchPhase>[1];
   staticFiles: Map<string, StoredBody>;
@@ -112,6 +116,7 @@ export function publicDisplayDeps(src: PublicDisplaySource): PublicDisplayDeps {
         })
       );
     },
+    getLang: () => src.currentLang,
     sendHtml: (name, res) => src.sendHtmlFromMemory(name, res),
     sendAsset: (req, res) => {
       const item = src.assets.get(req.path) ?? src.staticFiles.get(req.path);
@@ -222,7 +227,15 @@ export class PublicDisplay {
     app.use((req, res) => {
       const route = publicDisplayRoute(req.method, req.path);
       if (!route) return res.status(404).end();
-      if (route.kind === 'overlay') return this.deps.sendHtml('overlay.html', res);
+      if (route.kind === 'overlay') {
+        // Langue du poste : redirection vers `?lang=` (l'overlay ne peut pas lire /api/config ici, #2870)
+        if (!new URL(req.originalUrl, 'http://x').searchParams.has('lang')) {
+          const url = new URL(req.originalUrl, 'http://x');
+          url.searchParams.set('lang', this.deps.getLang());
+          return res.redirect(302, url.pathname + url.search);
+        }
+        return this.deps.sendHtml('overlay.html', res);
+      }
       if (route.kind === 'asset') {
         if (isPublicDisplayAsset(req.path) && this.deps.sendAsset(req, res)) return;
         return res.status(404).end();

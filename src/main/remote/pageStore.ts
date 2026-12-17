@@ -53,8 +53,12 @@ export function etagMatches(ifNoneMatch: string | undefined, etag: string): bool
 const hash = (data: string | Buffer, len = 16): string =>
   createHash('sha256').update(data).digest('base64url').slice(0, len);
 
-export function storeBody(content: string, type: string, cacheControl: string): StoredBody {
-  const body = Buffer.from(content, 'utf8');
+export function storeBody(
+  content: string | Buffer,
+  type: string,
+  cacheControl: string
+): StoredBody {
+  const body = Buffer.isBuffer(content) ? content : Buffer.from(content, 'utf8');
   return {
     body,
     br: brotliCompressSync(body, {

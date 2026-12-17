@@ -1,0 +1,4 @@
+DSEG7 Classic (DSEG7Classic-Bold.woff2, DSEG7Classic-Regular.woff2)
+Copyright (c) 2017-2020, keshikan (https://www.keshikan.net), with Reserved Font Name "DSEG".
+Licence : SIL Open Font License, Version 1.1 — https://openfontlicense.org
+Source : https://github.com/keshikan/DSEG

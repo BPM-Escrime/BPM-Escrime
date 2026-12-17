@@ -6,6 +6,7 @@
  */
 import * as fs from 'fs';
 import * as path from 'path';
+import { DISPLAY_FONTS } from './publicDisplay';
 
 /** Source de `/i18n.js` : fichiers de langue (ordre alphabétique) puis moteur ; null si moteur absent */
 export function buildRemoteI18nSource(remoteDir: string): string | null {
@@ -41,5 +42,15 @@ export function readRemoteSharedFiles(remoteDir: string): Array<[string, string]
   }
   const i18n = buildRemoteI18nSource(remoteDir);
   if (i18n) out.push(['i18n.js', i18n]);
+  return out;
+}
+
+/** Polices 7 segments des scores (`fonts/DSEG7Classic-*.woff2`), servies en fichier : CSP `font-src 'self'` (#2869). */
+export function readRemoteDisplayFonts(remoteDir: string): Array<[string, Buffer]> {
+  const out: Array<[string, Buffer]> = [];
+  for (const name of DISPLAY_FONTS) {
+    const filePath = path.join(remoteDir, 'fonts', name);
+    if (fs.existsSync(filePath)) out.push([`fonts/${name}`, fs.readFileSync(filePath)]);
+  }
   return out;
 }

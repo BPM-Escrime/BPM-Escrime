@@ -94,7 +94,7 @@ import {
   type ApiRouteContext,
   API_ROUTE_CONTEXT_KEYS,
 } from './remote/routes/apiRoutes';
-import { readRemoteSharedFiles } from './remote/i18nBundle';
+import { readRemoteDisplayFonts, readRemoteSharedFiles } from './remote/i18nBundle';
 
 export { PASSWORD_MIN_LENGTH };
 import {
@@ -596,6 +596,13 @@ export class RemoteScoreServer {
       };
       for (const [file, body] of readRemoteSharedFiles(this.remoteBasePath)) {
         this.staticFiles.set('/' + file, storeBody(body, types[path.extname(file)], 'no-cache'));
+      }
+      // Police 7 segments des scores (overlay, arène) : fichier, pas data: (CSP font-src 'self', #2869)
+      for (const [file, body] of readRemoteDisplayFonts(this.remoteBasePath)) {
+        this.staticFiles.set(
+          '/' + file,
+          storeBody(body, 'font/woff2', 'public, max-age=31536000, immutable')
+        );
       }
     }
   }

@@ -77,10 +77,35 @@ describe('page overlay réelle', () => {
   });
 });
 
+describe('pages distantes : polices et mise en page (#2868, #2869)', () => {
+  const remote = (name: string): string =>
+    fs.readFileSync(path.join(__dirname, '../../remote', name), 'utf-8');
+
+  it("chaque @font-face de l'overlay et de l'arène pointe un fichier servi (CSP font-src 'self')", () => {
+    for (const page of ['overlay.html', 'arena.html']) {
+      const html = remote(page);
+      expect(html, page).not.toMatch(/url\(['"]?data:font/);
+      for (const m of html.matchAll(/url\('(\/fonts\/DSEG7Classic-[^']+)'\)/g)) {
+        expect(fs.existsSync(path.join(__dirname, '../../remote', m[1])), m[1]).toBe(true);
+        expect(publicDisplayRoute('GET', m[1]), m[1]).not.toBeNull();
+      }
+    }
+  });
+
+  it(".fencer-row de l'overlay reste en flex (score à côté du nom)", () => {
+    expect(remote('overlay.html')).toMatch(/\.fencer-row\s*\{[^}]*display:\s*flex/);
+  });
+});
+
 describe('publicDisplayRoute', () => {
   it('sert la page overlay en GET et HEAD, avec ou sans alias', () => {
     expect(publicDisplayRoute('GET', '/arene1/overlay')).toEqual({ kind: 'overlay' });
     expect(publicDisplayRoute('HEAD', '/arena2/overlay')).toEqual({ kind: 'overlay' });
+  });
+
+  it('sert la police 7 segments des scores en fichier (#2869)', () => {
+    expect(publicDisplayRoute('GET', '/fonts/DSEG7Classic-Bold.woff2')).toEqual({ kind: 'asset' });
+    expect(publicDisplayRoute('GET', '/fonts/Inter-latin-Variable.woff2')).toBeNull();
   });
 
   it('sert les statiques de la page overlay seulement', () => {
@@ -198,6 +223,7 @@ describe('PublicDisplay (serveur réel)', () => {
       sendHtml: (_name, res) => {
         res.status(200).type('html').send('<!DOCTYPE html><p>overlay</p>');
       },
+      getLang: () => 'en',
       sendAsset: (_req, res) => {
         res.status(200).type('js').send('// asset');
         return true;
@@ -235,13 +261,23 @@ describe('PublicDisplay (serveur réel)', () => {
     expect(display.status()).toEqual({ enabled: false });
   });
 
+  it("redirige l'overlay vers ?lang= du poste, sans le réécrire s'il est présent (#2870)", async () => {
+    const display = makeDisplay();
+    await display.start(0, '127.0.0.1');
+    const port = portOf(display);
+    const first = await request(port, 'GET', '/arene1/overlay?theme=dark');
+    expect(first.status).toBe(302);
+    expect(first.headers.location).toBe('/arene1/overlay?theme=dark&lang=en');
+    expect((await request(port, 'GET', '/arene1/overlay?lang=de')).status).toBe(200);
+  });
+
   it("sert l'overlay, son état d'arène et ses statiques, 404 pour le reste", async () => {
     const display = makeDisplay();
     await display.start(0, '127.0.0.1');
     const port = portOf(display);
     expect(display.status()).toMatchObject({ enabled: true, port: 0 });
 
-    const page = await request(port, 'GET', '/arene1/overlay?theme=dark');
+    const page = await request(port, 'GET', '/arene1/overlay?theme=dark&lang=fr');
     expect(page.status).toBe(200);
     expect(page.body).toContain('overlay');
 
@@ -359,6 +395,7 @@ describe('port d’affichage : mêmes données que la saisie (#2846, ADR-0065)',
       arenaSuddenDeath: new Map(),
       arenaTouches: new Map(),
       arenaWaitingOvertime: new Map(),
+      currentLang: 'fr',
       sessionWeapon: 'E',
       arenaEventBuffer: new Map(),
       assets: new Map(),
@@ -383,6 +420,7 @@ describe('port d’affichage : mêmes données que la saisie (#2846, ADR-0065)',
       arenaSuddenDeath: new Map(),
       arenaTouches: new Map(),
       arenaWaitingOvertime: new Map(),
+      currentLang: 'fr',
       sessionWeapon: 'E',
       arenaEventBuffer: new Map([
         [
@@ -410,6 +448,7 @@ describe('port d’affichage : mêmes données que la saisie (#2846, ADR-0065)',
       arenaSuddenDeath: new Map(),
       arenaTouches: new Map([['arena1', { touchesA: ['A'], touchesB: [] }]]),
       arenaWaitingOvertime: new Map(),
+      currentLang: 'fr',
       sessionWeapon: 'E',
       arenaEventBuffer: new Map(),
       assets: new Map(),
