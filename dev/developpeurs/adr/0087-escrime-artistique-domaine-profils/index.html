@@ -3050,7 +3050,7 @@
 
 <h1 id="adr-0087--escrime-artistique--domaine-pur-artistic-profils-de-notation-figés-calcul-explicable">ADR-0087 — Escrime artistique : domaine pur <code>artistic/</code>, profils de notation figés, calcul explicable<a class="headerlink" href="#adr-0087--escrime-artistique--domaine-pur-artistic-profils-de-notation-figés-calcul-explicable" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302)</li>
+<li><strong>Statut</strong> : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302) ; amendée le 2026-12-17 (chronométrage laser hors du profil, table <code>timingRulesOf</code>, et pénalités chronométrées provisoires, EA-10 #2313 ; demandée par le mainteneur : « Continue avec les vues assesseurs et chronométreurs », sous la même validation d'ADR déléguée)</li>
 <li><strong>Date</strong> : 2026-12-17</li>
 <li><strong>Tickets</strong> : épique #2302 ; EA-01 #2304, EA-06 #2310, EA-07 #2308 ; coordination #2164 (<a href="../0027-choregraphies-document-bibliotheque/">ADR-0027</a>), #2013 (<a href="../0036-formule-v2-arbre-par-phase/">ADR-0036</a>, <a href="../0037-deroule-genere-par-la-formule/">ADR-0037</a>), #1982 (<a href="../0029-multi-poste-roles-bail/">ADR-0029</a>)</li>
 </ul>
@@ -3075,7 +3075,7 @@ son auteur a donné son accord pour que BPM s'en inspire ou en reprenne des él�
   <code>laser-asl-ffe-2026-2027</code>). Il porte : formule de notation (<code>scoreFormulaId</code>), critères et
   échelles, règles de jury, ordre des départages (<code>tieBreakers</code>), <code>allowsN3</code>, source réglementaire. Distinct de
   <code>CompetitionSettings.formula</code> (déroulé, ADR-0036/0037). L'épreuve fige l'identifiant et la
-  version à son ouverture ; un profil publié ne se modifie plus (nouvelle version).</li>
+  version à son ouverture ; un profil publié ne se modifie plus (nouvelle version). <em>(Amendé le 2026-12-17 : ajout)</em> Les profils ne sont pas modifiés par le chronométrage : les règles de durée et d'opposition vivent dans une table distincte par identifiant de profil (<code>timingRulesOf</code>).</li>
 <li><strong>Formule par profil, jamais par un booléen</strong> : <code>laser_nfj_2n1_n2</code> (laser) et
   <code>classical_two_programs</code> (classique) sont des formules distinctes ; aucune variante
   <code>2×N1 + N2</code> en classique. <strong>N3 absent des deux profils officiels</strong> ; <code>allowsN3</code> est faux ; une
@@ -3096,8 +3096,9 @@ false</code>), non appliquée tant qu'une source n'est pas documentée.</li>
   total. Arrondi : aucun intermédiaire ; l'arrondi d'affichage relève de l'interface.</li>
 <li><strong>Règles non confirmées</strong> : un paramètre dont la source n'est pas validée (retrait des
   extrêmes, agrégation par niveau du classique, échelle des six critères du Libre) est marqué
-  <code>unconfirmed</code> dans le profil ; tout résultat qui en dépend porte <code>provisional: true</code> et ne
-  peut être publié comme officiel. Un référent les lève par cas de référence (EA-01).</li>
+  <code>unconfirmed</code> dans le profil <em>(Amendé le 2026-12-17 : remplace « est marqué <code>unconfirmed</code> dans le profil »)</em> (ou, pour le chronométrage, par la constante <code>TIMING_PENALTY_ROUNDING_UNCONFIRMED</code> de la table <code>timingRulesOf</code>, le profil restant figé) ; tout résultat qui en dépend porte <code>provisional: true</code> et ne
+  peut être publié comme officiel. Un référent les lève par cas de référence (EA-01).
+  <em>(Amendé le 2026-12-17 : ajout)</em> Le chronométrage laser (durées et taux d'opposition du Livret 4, respiration de 5 s, pas de pénalité ; <code>timingRulesOf</code>, le classique n'en a pas) ne modifie pas le profil. L'arrondi des pénalités de durée (1 point par 10 s) et d'opposition (1 point par 5 % manquants) n'est pas confirmé : la note finale d'une prestation portant une pénalité décidée depuis une proposition de chronométrage (identifiant <code>time:…</code>) est <code>provisional: true</code> ; aucun résultat existant ne change.</li>
 <li><strong>Chorégraphie</strong> : on ne crée pas de second modèle de phrases/actions. Le document de
   chorégraphie reste celui d'ADR-0027 (issu du <code>.chore</code> de viickel, attribution et GPL-3.0
   conservées) ; une prestation en référencera une révision figée (lot EA-02/EA-04) ; la difficulté d'une phrase passée au calcul en est une copie d'entrée. Les notes restent des données
