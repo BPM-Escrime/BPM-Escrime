@@ -240,6 +240,17 @@
 
         async function load() {
           try {
+            // Épreuve artistique (docs/adr/0093) : vue publique dédiée, jamais de notes non publiées
+            const a = await fetch(
+              '/api/competitions/' + encodeURIComponent(competitionId) + '/artistic-public'
+            );
+            if (a.ok) {
+              const art = await a.json();
+              if (art.artistic) {
+                renderArtistic(art);
+                return true;
+              }
+            }
             const r = await fetch(
               '/api/competitions/' + encodeURIComponent(competitionId) + '/results-data'
             );
@@ -485,6 +496,81 @@
               '</td></tr>';
           }
           return html + '</tbody></table></div>';
+        }
+
+        const peopleText = list =>
+          (list || [])
+            .map(x => String(x.lastName || '').toUpperCase() + ' ' + (x.firstName || ''))
+            .join(' + ');
+        // Éléments construits par textContent : aucune donnée n'est interprétée comme HTML
+        function node(tag, text, cls) {
+          const n = document.createElement(tag);
+          if (text !== undefined) n.textContent = text;
+          if (cls) n.className = cls;
+          return n;
+        }
+        function performanceBlock(key, p) {
+          const sec = node('section', undefined, 'pool');
+          sec.appendChild(node('h2', tk(key), 'pool-title'));
+          sec.appendChild(
+            node(
+              'p',
+              p
+                ? p.order + '. ' + p.title + ' — ' + peopleText(p.participants)
+                : tk('results.artistic_none')
+            )
+          );
+          return sec;
+        }
+        // Vue publique artistique : prestation en cours, suivante, résultats publiés
+        function renderArtistic(art) {
+          lastData = null;
+          const app = document.getElementById('app');
+          app.textContent = '';
+          app.appendChild(node('h1', art.title));
+          app.appendChild(performanceBlock('results.artistic_current', art.current));
+          app.appendChild(performanceBlock('results.artistic_next', art.next));
+          const sec = node('section', undefined, 'pool');
+          sec.appendChild(node('h2', tk('results.artistic_results'), 'pool-title'));
+          if ((art.results || []).length === 0) {
+            sec.appendChild(node('p', tk('results.artistic_none')));
+          } else {
+            const table = node('table');
+            const head = node('tr');
+            [
+              'results.artistic_rank',
+              'results.artistic_performance',
+              'results.artistic_participants',
+              'results.artistic_score',
+            ].forEach(k => {
+              const h = node('th', tk(k));
+              h.scope = 'col';
+              head.appendChild(h);
+            });
+            table.appendChild(node('thead')).appendChild(head);
+            const body = node('tbody');
+            art.results.forEach(r => {
+              const tr = node('tr');
+              tr.appendChild(node('td', r.rank == null ? '-' : String(r.rank)));
+              tr.appendChild(node('td', r.title));
+              tr.appendChild(node('td', peopleText(r.participants)));
+              tr.appendChild(
+                node(
+                  'td',
+                  r.provisional
+                    ? tk('results.artistic_provisional')
+                    : r.final == null
+                      ? '-'
+                      : String(Math.round(r.final * 100) / 100),
+                  'score'
+                )
+              );
+              body.appendChild(tr);
+            });
+            table.appendChild(body);
+            sec.appendChild(table);
+          }
+          app.appendChild(sec);
         }
 
         function render(data) {

@@ -1,6 +1,6 @@
 # ADR-0092 — Escrime artistique : feuilles imprimées et PDF (ordre de passage, classement, notes détaillées, procès-verbal des cartons)
 
-- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; lot demandé par le mainteneur : « Fais tout »)
+- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; lot demandé par le mainteneur : « Fais tout ») ; amendée le 2026-12-17 (§7 : écran public livré par [ADR-0093](0093-escrime-artistique-affichage-public.md), sous la même validation d'ADR déléguée)
 - **Date** : 2026-12-17
 - **Tickets** : EA-13 #2316 (classements, exports, affichage public : deuxième tranche, feuilles PDF) ; épique #2302 ; s'appuie sur [ADR-0087](0087-escrime-artistique-domaine-profils.md), [ADR-0088](0088-escrime-artistique-journal-contrat.md), [ADR-0090](0090-escrime-artistique-deliberation-cartons.md), [ADR-0091](0091-escrime-artistique-fichiers-resultats.md), [ADR-0021](0021-services-plateforme.md), [ADR-0008](0008-nommage-contrat.md)
 
@@ -36,7 +36,7 @@ Les feuilles existantes (poules, tableau, appel) sont des générateurs HTML pur
 6. **Interface** : choix de la feuille, boutons « Imprimer » (`platform.print`) et « Exporter en PDF »
    (`platform.exportPdf`) près du classement, mêmes portées que les fichiers.
 7. **Hors lot** : bulletins phrase par phrase, rapport d'assesseurs (chronométrage), rendu visuel
-   du `.chore`, écran public et action de publication, cas de référence EA-01.
+   du `.chore`, cas de référence EA-01 _(Amendé le 2026-12-17 : remplace « écran public et action de publication » : l'écran public est livré par ADR-0093)_.
 
 ## Conséquences
 

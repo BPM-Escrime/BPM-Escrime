@@ -1,0 +1,48 @@
+# ADR-0093 — Escrime artistique : affichage public (prestation en cours, suivante, résultats publiés)
+
+- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; lot demandé par le mainteneur : « Fais tout »)
+- **Date** : 2026-12-17
+- **Tickets** : EA-13 #2316 (troisième tranche : écran public) ; épique #2302 ; s'appuie sur [ADR-0087](0087-escrime-artistique-domaine-profils.md), [ADR-0088](0088-escrime-artistique-journal-contrat.md), [ADR-0091](0091-escrime-artistique-fichiers-resultats.md), [ADR-0092](0092-escrime-artistique-feuilles-pdf.md)
+
+## Contexte
+
+EA-13 demande un écran public : titre, club, participants, prestation en cours, prochaine prestation
+et résultat publié, sans note confidentielle ni non validée. La publication d'une prestation est
+l'état `published` (`changeArtisticPerformanceStatus`, après `validated`) : c'est l'action de
+publication, distincte de la clôture interne (`validated`).
+
+## Décision
+
+1. **Vue pure** `publicViewOf(state)` (`src/shared/domain/artistic/publicView.ts`, ADR-0002) :
+   `current` = première prestation, par ordre de passage, appelée, prête, en cours ou interrompue ;
+   `next` = première prestation prévue ; `results` = rapport de portée `published` (ADR-0091 §2),
+   reclassé entre prestations publiées. Aucune autre donnée n'en sort.
+2. **Résultat provisoire** : une prestation publiée dont le résultat est provisoire (règle non
+   confirmée, ADR-0087) figure dans la liste sans note, avec l'indicateur `provisional` que la
+   page affiche à la place de la note ; le public ne voit jamais un résultat provisoire chiffré.
+   Un rang définitif compterait aussi les prestations provisoires : tant qu'une prestation publiée
+   est provisoire, aucune ligne ne porte de rang public.
+3. **Confidentialité** : la vue ne contient ni bulletin, ni identifiant ou nom de juge, ni signalement,
+   ni carton non tranché, ni note d'une prestation non publiée, ni identifiant de profil ; la vue du domaine garde l'identifiant de prestation (clé de rang et d'ordre), que la route retire avant toute sortie. Les cartons ne sortent que dans la
+   note finale (déjà déduite des décisions).
+4. **Route** `GET /api/competitions/:competitionId/artistic-public` du serveur distant : lecture
+   seule du journal (événements artistiques), identifiant au format strict, `artistic: false` pour
+   une épreuve sans profil artistique, 404 si l'épreuve n'existe pas. Les participants sont des
+   objets `{ lastName, firstName, club }` : le filtre de données publiques du serveur (naissance,
+   licence retirées ; masquage des noms RGPD, #1882) s'applique comme sur les autres pages. Pas de
+   canal `ipcMain` ni d'écriture.
+5. **Page** : `results.html` (`/competition/:id/results`) affiche cette vue quand l'épreuve est
+   artistique, rafraîchie par la même interrogation que les autres épreuves ; libellés
+   `results.artistic_*` des dix langues, toute donnée dynamique est posée par `textContent` (jamais interprétée comme HTML), à défaut par `escHtml`.
+6. **Hors lot** : kiosque et projecteur dédiés, notification de passage, cas de référence EA-01.
+
+## Conséquences
+
+- Aucune migration ; aucun événement nouveau ; aucune écriture.
+- Coût : 1 module pur, 1 route, 8 clés ×10 langues.
+- Limite : la vue se rafraîchit par interrogation (30 s), pas par diffusion.
+
+## Alternatives écartées
+
+- Réutiliser `getArtisticState` : porte les bulletins et les juges.
+- Publier le résultat provisoire avec un avertissement : le critère d'acceptation interdit tout résultat provisoire au public.

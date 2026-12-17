@@ -15,3 +15,4 @@ export * from './timing';
 export * from './choreImport';
 export * from './incidents';
 export * from './resultsReport';
+export * from './publicView';
