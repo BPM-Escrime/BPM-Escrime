@@ -70,6 +70,12 @@ export function canChangeStatus(from: PerformanceStatus, to: PerformanceStatus):
   return i >= 0 && FORWARD[i + 1] === to;
 }
 
+/** Étape suivante de la chaîne d'états ; null au bout, hors chaîne ou pour une prestation sortie. */
+export function nextStatusOf(from: PerformanceStatus): PerformanceStatus | null {
+  const i = FORWARD.indexOf(from);
+  return i >= 0 && i + 1 < FORWARD.length ? FORWARD[i + 1] : null;
+}
+
 /** Programmes valides selon la formule du profil. */
 export function programsOf(
   formula: 'laser_nfj_2n1_n2' | 'classical_two_programs'

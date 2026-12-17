@@ -58,6 +58,8 @@ const PerformanceStateSchema = z.object({
   order: z.number().int(),
   fencerIds: z.array(z.string()),
   status: Status,
+  /** Étape suivante permise (règle du moteur) ; null : aucune */
+  nextStatus: Status.nullable(),
   ballots: z.array(
     z.object({
       program: z.enum(['single', 'technique', 'free']),
@@ -139,11 +141,17 @@ export const artisticOperations = {
   }),
   registerArtisticPerformance: command({
     description:
-      'Inscrit une prestation (titre, numéro de passage, participants par identifiant). Profil posé requis. État initial « planned ».',
+      'Inscrit une prestation (titre, numéro de passage attribué à la suite si absent, participants par identifiant). Profil posé requis. État initial « planned ».',
     input: z.object({
       competitionId: CompetitionId,
       title: z.string().trim().min(1).max(200),
-      order: z.number().int().min(1).max(10000),
+      order: z
+        .number()
+        .int()
+        .min(1)
+        .max(10000)
+        .optional()
+        .describe('Absent : à la suite des prestations inscrites'),
       fencerIds: z.array(Id).max(50),
       ...Write,
     }),

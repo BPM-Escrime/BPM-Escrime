@@ -12,6 +12,7 @@ import {
   assertArtisticConfig,
   ArtisticConfigError,
   canChangeStatus,
+  nextStatusOf,
   getArtisticProfile,
   listArtisticProfiles as listProfiles,
   programsOf,
@@ -112,6 +113,7 @@ export function getArtisticState(
         order: p.order,
         fencerIds: [...p.fencerIds],
         status: p.status,
+        nextStatus: nextStatusOf(p.status),
         ballots: p.ballots.map(b => ({
           program: b.program,
           judgeId: b.judgeId,
@@ -172,7 +174,8 @@ export function registerArtisticPerformance(
   input: WriteIn<'registerArtisticPerformance'>
 ): Out<'registerArtisticPerformance'> {
   const id = getCompetitionOrThrow(ctx, input.competitionId).id;
-  requireProfile(stateOf(ctx, id));
+  const state = stateOf(ctx, id);
+  requireProfile(state);
   if (input.dryRun) return { dryRun: true, performanceId: null };
   const performanceId = `perf_${randomUUID()}`;
   recordEvents(ctx, id, [
@@ -181,7 +184,7 @@ export function registerArtisticPerformance(
       payload: {
         performanceId,
         title: input.title,
-        order: input.order,
+        order: input.order ?? Math.max(0, ...state.performances.map(p => p.order)) + 1,
         fencerIds: input.fencerIds,
       },
     },

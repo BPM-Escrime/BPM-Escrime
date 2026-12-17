@@ -40,7 +40,11 @@ import { isoDay, localToday } from '../../shared/utils/birthDate';
 interface NewCompetitionModalProps {
   onClose: () => void;
   /** imported : tireurs, équipes et arbitres lus dans les fichiers de l'extranet (#1938) */
-  onCreate: (data: Partial<Competition>, imported?: FederalCreationPayload) => void;
+  onCreate: (
+    data: Partial<Competition>,
+    imported?: FederalCreationPayload,
+    options?: { artisticProfileId?: string }
+  ) => void;
 }
 
 const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCreate }) => {
@@ -301,6 +305,9 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
     setPropsDraft({ organizer: updates.organizer, settings: updates.settings });
   };
 
+  // Format artistique (docs/adr/0088) : profil de notation, vide = épreuve sportive
+  const [artisticProfileId, setArtisticProfileId] = useState('');
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -336,7 +343,8 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
         isTeamEvent,
         ...(settings ? { settings } : {}),
       },
-      payload
+      payload,
+      artisticProfileId ? { artisticProfileId } : undefined
     );
   };
 
@@ -418,6 +426,26 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
                     />
                   </div>
                 ))}
+              </div>
+
+              <div className="form-group">
+                <label className="form-label" htmlFor="new-competition-artistic">
+                  {t('artistic.format')}
+                </label>
+                <select
+                  id="new-competition-artistic"
+                  className="form-input form-select"
+                  value={artisticProfileId}
+                  onChange={e => {
+                    setArtisticProfileId(e.target.value);
+                    if (e.target.value === 'laser-asl-ffe-2026-2027') setWeapon(Weapon.LASER);
+                    else if (e.target.value) setWeapon(Weapon.CUSTOM);
+                  }}
+                >
+                  <option value="">{t('artistic.format_sport')}</option>
+                  <option value="classical-ffe-2024-v4.1">{t('artistic.format_classical')}</option>
+                  <option value="laser-asl-ffe-2026-2027">{t('artistic.format_laser')}</option>
+                </select>
               </div>
 
               <div className="new-competition-modal-1">

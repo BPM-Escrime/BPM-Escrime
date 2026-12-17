@@ -48,13 +48,21 @@ export const creationHandler =
     create: (
       data: Partial<Competition>,
       imported?: FederalCreationPayload,
-      options?: { dayId?: string }
+      options?: { dayId?: string; artisticProfileId?: string }
     ) => Promise<void>,
     dayId: string | null,
     done: () => void
   ) =>
-  (data: Partial<Competition>, imported?: FederalCreationPayload): void =>
-    void create(data, imported, dayId ? { dayId } : undefined).finally(done);
+  (
+    data: Partial<Competition>,
+    imported?: FederalCreationPayload,
+    extra?: { artisticProfileId?: string }
+  ): void => {
+    const options = { ...(dayId ? { dayId } : {}), ...extra };
+    void create(data, imported, Object.keys(options).length > 0 ? options : undefined).finally(
+      done
+    );
+  };
 
 export function useCompetitionTabs({
   openCompetitions,
@@ -84,7 +92,7 @@ export function useCompetitionTabs({
        * Création depuis une Journée (#2369) : épreuve rattachée à la journée, onglet non ouvert
        * (le DT reste dans la Journée pour créer les suivantes)
        */
-      options?: { dayId?: string }
+      options?: { dayId?: string; artisticProfileId?: string }
     ) => {
       try {
         const created = await client.call('createCompetition', {
@@ -100,6 +108,13 @@ export function useCompetitionTabs({
             ? { settings: data.settings as unknown as Record<string, unknown> }
             : {}),
         });
+        // Épreuve artistique (docs/adr/0088) : profil posé juste après la création
+        if (options?.artisticProfileId) {
+          await client.call('setArtisticProfile', {
+            competitionId: created.competitionId!,
+            profileId: options.artisticProfileId,
+          });
+        }
         // Journée : rattachement avant la mise à jour de la liste (la Journée la relit)
         if (options?.dayId) {
           await client.call('assignCompetitionToDay', {
