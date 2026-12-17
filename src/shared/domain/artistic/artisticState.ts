@@ -6,6 +6,13 @@
 
 import type { TimeMark } from './timing';
 import type { DeclaredChoreography } from './choreImport';
+import {
+  groupIncidents,
+  validatedPenaltiesOf,
+  type CardColor,
+  type IncidentRuling,
+  type PenaltyReport,
+} from './incidents';
 import type {
   ArtisticConfig,
   PerformanceCategory,
@@ -32,6 +39,10 @@ export const ARTISTIC_EVENT = {
   ballotClosed: 'ArtisticBallotClosed',
   timeMarked: 'ArtisticTimeMarked',
   penaltyDecided: 'ArtisticPenaltyDecided',
+  penaltyReported: 'ArtisticPenaltyReported',
+  penaltyReportRevised: 'ArtisticPenaltyReportRevised',
+  incidentDecided: 'ArtisticIncidentDecided',
+  performanceReopened: 'ArtisticPerformanceReopened',
   statusChanged: 'ArtisticPerformanceStatusChanged',
 } as const;
 
@@ -117,7 +128,12 @@ export interface PerformanceState {
   /** Relevés des chronométreurs, dans l'ordre du journal (faits, jamais écrasés). */
   readonly timeMarks: readonly TimeMark[];
   readonly ballots: readonly StoredBallot[];
+  /** Décisions entrant dans le calcul : manuelles (`decideArtisticPenalty`) et incidents acceptés. */
   readonly penalties: readonly PenaltyDecision[];
+  /** Signalements des juges, rectifications appliquées (jamais une pénalité). */
+  readonly penaltyReports: readonly PenaltyReport[];
+  /** Décisions sur les incidents, dernière décision par incident. */
+  readonly incidentRulings: ReadonlyArray<IncidentRuling & { readonly incidentId: string }>;
 }
 
 export interface ArtisticState {
@@ -161,6 +177,16 @@ interface EventPayload {
   kind: TimeMark['kind'];
   at: number;
   fighters?: number;
+  reportId: string;
+  phraseId?: string | null;
+  elapsedMs?: number | null;
+  color?: CardColor;
+  reason?: string;
+  authorId: string;
+  withdrawn?: boolean;
+  incidentId: string;
+  outcome: 'accepted' | 'rejected';
+  authorityId: string;
 }
 
 const EMPTY: ArtisticState = { profile: null, jury: null, performances: [] };
@@ -194,6 +220,8 @@ export function projectArtistic(events: readonly ArtisticReplayEvent[]): Artisti
           timeMarks: [],
           ballots: [],
           penalties: [],
+          penaltyReports: [],
+          incidentRulings: [],
         });
         break;
       case ARTISTIC_EVENT.ballotSubmitted:
@@ -247,6 +275,61 @@ export function projectArtistic(events: readonly ArtisticReplayEvent[]): Artisti
           ],
         }));
         break;
+      case ARTISTIC_EVENT.penaltyReported:
+        patch(p.performanceId, x => ({
+          ...x,
+          penaltyReports: [
+            ...x.penaltyReports,
+            {
+              reportId: p.reportId,
+              program: p.program,
+              phraseId: p.phraseId ?? null,
+              elapsedMs: p.elapsedMs ?? null,
+              color: p.color as CardColor,
+              reason: p.reason as string,
+              authorId: p.authorId,
+              withdrawn: false,
+            },
+          ],
+        }));
+        break;
+      case ARTISTIC_EVENT.penaltyReportRevised:
+        patch(p.performanceId, x => ({
+          ...x,
+          penaltyReports: x.penaltyReports.map(r =>
+            r.reportId === p.reportId
+              ? {
+                  ...r,
+                  ...(p.phraseId === undefined ? {} : { phraseId: p.phraseId }),
+                  ...(p.elapsedMs === undefined ? {} : { elapsedMs: p.elapsedMs }),
+                  ...(p.color === undefined ? {} : { color: p.color }),
+                  ...(p.reason === undefined ? {} : { reason: p.reason }),
+                  ...(p.withdrawn === undefined ? {} : { withdrawn: p.withdrawn }),
+                }
+              : r
+          ),
+        }));
+        break;
+      case ARTISTIC_EVENT.incidentDecided:
+        patch(p.performanceId, x => ({
+          ...x,
+          incidentRulings: [
+            ...x.incidentRulings.filter(d => d.incidentId !== p.incidentId),
+            {
+              incidentId: p.incidentId,
+              outcome: p.outcome,
+              points: p.points,
+              eliminated: p.eliminated === true,
+              authorityId: p.authorityId,
+            },
+          ],
+        }));
+        break;
+      case ARTISTIC_EVENT.performanceReopened:
+        patch(p.performanceId, x =>
+          x.status === 'validated' ? { ...x, status: 'deliberating' } : x
+        );
+        break;
       case ARTISTIC_EVENT.statusChanged:
         patch(p.performanceId, x => ({ ...x, status: p.status }));
         break;
@@ -258,8 +341,22 @@ export function projectArtistic(events: readonly ArtisticReplayEvent[]): Artisti
   return {
     profile,
     jury,
-    performances: [...perfs.values()].sort((a, b) => a.order - b.order),
+    performances: [...perfs.values()].map(withIncidentPenalties).sort((a, b) => a.order - b.order),
   };
+}
+
+/** Rulings par incident, pour regrouper les signalements (docs/adr/0090). */
+export const rulingsMapOf = (p: Pick<PerformanceState, 'incidentRulings'>) =>
+  new Map(p.incidentRulings.map(r => [r.incidentId, r]));
+
+/**
+ * Incidents acceptés ajoutés aux décisions manuelles : un incident sans signalement actif ne
+ * déduit rien, un incident rejeté ou en attente non plus.
+ */
+function withIncidentPenalties(p: PerformanceState): PerformanceState {
+  if (p.penaltyReports.length === 0 && p.incidentRulings.length === 0) return p;
+  const incidents = groupIncidents(p.penaltyReports, rulingsMapOf(p));
+  return { ...p, penalties: [...p.penalties, ...validatedPenaltiesOf(incidents)] };
 }
 
 export interface PerformanceStanding {

@@ -382,6 +382,155 @@ export const artisticOperations = {
     permissions: ['competition:read'],
     mcp: { name: 'get_artistic_ballot', title: 'Bulletin d’un juge artistique' },
   }),
+  reportArtisticPenalty: command({
+    description:
+      'Signale une faute (carton) vue par un juge du jury : programme, phrase concernée (absente : incident hors phrase), temps de prestation, couleur, motif du tableau du profil (« other » : montant fixé à la décision), auteur. Un signalement n’est jamais une pénalité : 0 déduit tant qu’aucune décision acceptée (decideArtisticIncident). Les signalements du même programme, de la même phrase et du même motif forment un incident ; la proximité de temps seule n’agrège pas. Refusé sur une prestation validée, publiée ou sortie.',
+    input: z.object({
+      competitionId: CompetitionId,
+      performanceId: Id,
+      program: z.enum(['single', 'technique', 'free']),
+      phraseId: Id.nullable().optional(),
+      elapsedMs: z.number().int().min(0).max(86_400_000).optional(),
+      color: z.enum(['yellow', 'red', 'black']),
+      reason: z.string().trim().min(1).max(60),
+      authorId: Id.describe('Juge du jury qui signale'),
+      ...Write,
+    }),
+    output: z.object({
+      dryRun: z.boolean(),
+      reportId: z.string().nullable(),
+      incidentId: z.string(),
+      revision: Revision,
+    }),
+    permissions: [GROUPE_SAISIE],
+    mcp: { name: 'report_artistic_penalty', title: 'Signaler une pénalité artistique' },
+  }),
+  correctArtisticPenaltyReport: command({
+    description:
+      'Rectifie ou retire son propre signalement (phrase, temps, couleur, motif, retrait). Le signalement reste dans le journal ; un changement de couleur ne crée pas un second incident ni une seconde pénalité. Refusé pour un autre auteur et sur une prestation validée, publiée ou sortie.',
+    input: z.object({
+      competitionId: CompetitionId,
+      performanceId: Id,
+      reportId: Id,
+      authorId: Id,
+      phraseId: Id.nullable().optional(),
+      elapsedMs: z.number().int().min(0).max(86_400_000).nullable().optional(),
+      color: z.enum(['yellow', 'red', 'black']).optional(),
+      reason: z.string().trim().min(1).max(60).optional(),
+      withdrawn: z.boolean().optional(),
+      ...Write,
+    }),
+    output: z.object({ dryRun: z.boolean(), incidentId: z.string(), revision: Revision }),
+    permissions: [GROUPE_SAISIE],
+    mcp: { name: 'correct_artistic_penalty_report', title: 'Rectifier un signalement artistique' },
+  }),
+  decideArtisticIncident: command({
+    description:
+      'Décide d’un incident (autorité : DT / président). Accepté : seuil de juges atteint requis (classique : au moins 50 % du jury ; laser : majorité), montant du tableau du profil, sinon « points » obligatoire ; la pénalité entre alors dans le calcul. Rejeté : aucune déduction. Une nouvelle décision sur le même incident remplace la précédente (jamais deux pénalités). Refusé sur une prestation validée, publiée ou sortie.',
+    input: z.object({
+      competitionId: CompetitionId,
+      performanceId: Id,
+      incidentId: z.string().trim().min(1).max(300),
+      accepted: z.boolean(),
+      points: z.number().min(0).max(100).optional(),
+      eliminated: z.boolean().optional(),
+      authorityId: Id,
+      ...Write,
+    }),
+    output: z.object({
+      dryRun: z.boolean(),
+      outcome: z.enum(['accepted', 'rejected']),
+      points: z.number(),
+      eliminated: z.boolean(),
+      revision: Revision,
+    }),
+    permissions: [GROUPE_COMPETITION],
+    mcp: { name: 'decide_artistic_incident', title: 'Décider d’un incident artistique' },
+  }),
+  reopenArtisticPerformance: command({
+    description:
+      'Rouvre une prestation validée (retour à « deliberating ») sur motif justifié : erreur d’un juge, erreur de saisie, réclamation ou autre. Refusé si la prestation n’est pas validée (publiée : refusé). La clôture de la délibération est le passage à « validated ».',
+    input: z.object({
+      competitionId: CompetitionId,
+      performanceId: Id,
+      reasonCode: z.enum(['judge_error', 'entry_error', 'protest', 'other']),
+      authorityId: Id,
+      ...Write,
+    }),
+    output: WriteOut,
+    permissions: [GROUPE_COMPETITION],
+    mcp: { name: 'reopen_artistic_performance', title: 'Rouvrir une prestation artistique' },
+  }),
+  getArtisticDeliberation: query({
+    description:
+      'Fenêtre de délibération d’une prestation : par juge, état des bulletins et notes (NFJ, N1, N2), incidents regroupés (sources distinctes, seuil, sanction proposée, décision) et compteurs séparés : signalements, pénalités validées, note finale. Avec « viewerJudgeId » : un juge qui n’a pas clôturé tous ses bulletins ne voit pas les notes de ses pairs (indépendance du président-juge) ; sans : vue du DT.',
+    input: z.object({
+      competitionId: CompetitionId,
+      performanceId: Id,
+      viewerJudgeId: Id.optional(),
+    }),
+    output: z.object({
+      performanceId: z.string(),
+      status: Status,
+      formula: z.enum(['laser_nfj_2n1_n2', 'classical_two_programs']),
+      juryCount: z.number().int(),
+      threshold: z.number().int(),
+      viewerRestricted: z.boolean(),
+      judges: z.array(
+        z.object({
+          judgeId: z.string(),
+          isPresident: z.boolean(),
+          ballots: z.array(
+            z.object({
+              program: z.enum(['single', 'technique', 'free']),
+              closed: z.boolean(),
+              ballotVersion: z.number().int(),
+            })
+          ),
+          scores: z
+            .array(
+              z.object({
+                program: z.enum(['single', 'technique', 'free']),
+                score: JudgeScoreSchema,
+              })
+            )
+            .nullable(),
+        })
+      ),
+      incidents: z.array(
+        z.object({
+          incidentId: z.string(),
+          program: z.enum(['single', 'technique', 'free']),
+          phraseId: z.string().nullable(),
+          reason: z.string(),
+          color: z.enum(['yellow', 'red', 'black']),
+          elapsedMs: z.number().nullable(),
+          status: z.enum(['proposed', 'accepted', 'rejected']),
+          authors: z.array(z.string()),
+          reports: z.number().int(),
+          thresholdMet: z.boolean(),
+          proposed: z.object({ points: z.number(), eliminated: z.boolean() }).nullable(),
+          ruling: z
+            .object({
+              outcome: z.enum(['accepted', 'rejected']),
+              points: z.number(),
+              eliminated: z.boolean(),
+              authorityId: z.string(),
+            })
+            .nullable(),
+        })
+      ),
+      counters: z.object({
+        reported: z.number().int(),
+        validatedPoints: z.number(),
+        eliminated: z.boolean(),
+        final: z.number().nullable(),
+        provisional: z.boolean(),
+      }),
+    }),
+    permissions: ['competition:read'],
+    mcp: { name: 'get_artistic_deliberation', title: 'Délibération d’une prestation artistique' },
+  }),
   decideArtisticPenalty: command({
     description:
       'Enregistre une pénalité décidée par le jury (points, ou élimination). Seules les décisions modifient la note finale ; un signalement n’en est pas une. Même « decisionId » : remplace la décision.',

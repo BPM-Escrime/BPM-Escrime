@@ -196,3 +196,54 @@ export function useArtisticTiming(
   }, [client, competitionId, load]);
   return { timing, clockOffset };
 }
+
+export type ArtisticDeliberationDTO = Output<'getArtisticDeliberation'>;
+
+/**
+ * Délibération d'une prestation (docs/adr/0090) : relue sur les signaux de l'épreuve.
+ * `viewerJudgeId` = juge qui regarde : tant qu'il n'a pas clos ses bulletins, le moteur masque
+ * les notes de ses pairs. `null` sans prestation ou tant que la lecture n'est pas revenue.
+ */
+export function useArtisticDeliberation(
+  competitionId: string,
+  performanceId: string,
+  viewerJudgeId?: string
+): ArtisticDeliberationDTO | null {
+  const client = useBpmClient();
+  const [value, setValue] = useState<ArtisticDeliberationDTO | null>(null);
+  const alive = useRef(true);
+  const load = useCallback(async () => {
+    if (!performanceId) {
+      setValue(null);
+      return;
+    }
+    try {
+      const out = await client.query('getArtisticDeliberation', {
+        competitionId,
+        performanceId,
+        ...(viewerJudgeId ? { viewerJudgeId } : {}),
+      });
+      if (alive.current) setValue(out);
+    } catch {
+      if (alive.current) setValue(null);
+    }
+  }, [client, competitionId, performanceId, viewerJudgeId]);
+  useEffect(() => {
+    alive.current = true;
+    void load();
+    return () => {
+      alive.current = false;
+    };
+  }, [load]);
+  useEffect(() => {
+    try {
+      return client.subscribe('onCompetitionEvents', { competitionId }, event => {
+        if (event.competitionId && event.competitionId !== competitionId) return;
+        if (TIMING_RELOAD_ON.has(event.type)) void load();
+      });
+    } catch {
+      return undefined;
+    }
+  }, [client, competitionId, load]);
+  return value;
+}

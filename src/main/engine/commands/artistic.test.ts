@@ -292,7 +292,7 @@ d('escrime artistique (docs/adr/0088)', () => {
     // 7 types de l'ADR-0088 déjà posés ; le 8e (relevé de temps) est ajouté ensuite
     expect(new Set(db.eventLog.getSince(id).map(e => e.type)).size).toBe(7);
     const facts = projectCompetition(db.eventLog.getSince(id) as never);
-    expect(Object.keys(ARTISTIC_EVENT)).toHaveLength(8);
+    expect(Object.keys(ARTISTIC_EVENT)).toHaveLength(12);
     expect(facts.rounds).toHaveLength(0);
   });
 
@@ -817,5 +817,256 @@ d('escrime artistique (docs/adr/0088)', () => {
       expect(b).toEqual(a);
       expect(projectCompetition(db.eventLog.getSince(id) as never).rounds).toHaveLength(0);
     });
+  });
+});
+
+d('délibération et cartons (docs/adr/0090)', () => {
+  const setup = async (judges = ['j1', 'j2', 'j3']) => {
+    const id = competition();
+    await call('setArtisticProfile', { competitionId: id, profileId: 'laser-asl-ffe-2026-2027' });
+    await call('composeArtisticJury', { competitionId: id, judgeIds: judges });
+    const perf = (
+      await call('registerArtisticPerformance', { competitionId: id, title: 'A', fencerIds: [] })
+    ).performanceId;
+    return { id, perf };
+  };
+  const report = (
+    id: string,
+    perf: string,
+    authorId: string,
+    extra: Record<string, unknown> = {}
+  ) =>
+    call('reportArtisticPenalty', {
+      competitionId: id,
+      performanceId: perf,
+      program: 'single',
+      phraseId: 'p1',
+      color: 'yellow',
+      reason: 'involuntary_contact',
+      authorId,
+      ...extra,
+    });
+  const delib = (id: string, perf: string, extra: Record<string, unknown> = {}) =>
+    call('getArtisticDeliberation', { competitionId: id, performanceId: perf, ...extra });
+
+  it('signalement : 0 point tant que non décidé ; seuil laser = majorité', async () => {
+    const { id, perf } = await setup();
+    const r1 = await report(id, perf, 'j1');
+    await report(id, perf, 'j1');
+    let d1 = await delib(id, perf);
+    expect(d1.threshold).toBe(2);
+    expect(d1.incidents).toHaveLength(1);
+    expect(d1.incidents[0].thresholdMet).toBe(false);
+    expect(d1.counters.validatedPoints).toBe(0);
+    await expect(
+      call('decideArtisticIncident', {
+        competitionId: id,
+        performanceId: perf,
+        incidentId: r1.incidentId,
+        accepted: true,
+        authorityId: 'dt',
+      })
+    ).rejects.toMatchObject({ code: 'artistic_incident_threshold_not_met' });
+    await report(id, perf, 'j2');
+    d1 = await delib(id, perf);
+    expect(d1.incidents[0].thresholdMet).toBe(true);
+    expect(d1.incidents[0].proposed).toMatchObject({ points: 0.5 });
+    expect(d1.counters.validatedPoints).toBe(0);
+    await call('decideArtisticIncident', {
+      competitionId: id,
+      performanceId: perf,
+      incidentId: r1.incidentId,
+      accepted: true,
+      authorityId: 'dt',
+    });
+    d1 = await delib(id, perf);
+    expect(d1.counters.validatedPoints).toBeCloseTo(0.5, 9);
+    expect(d1.incidents[0].status).toBe('accepted');
+  });
+
+  it('rejet : aucune déduction ; motif libre exige des points', async () => {
+    const { id, perf } = await setup(['j1', 'j2']);
+    const a = await report(id, perf, 'j1');
+    await report(id, perf, 'j2');
+    await call('decideArtisticIncident', {
+      competitionId: id,
+      performanceId: perf,
+      incidentId: a.incidentId,
+      accepted: false,
+      authorityId: 'dt',
+    });
+    expect((await delib(id, perf)).counters.validatedPoints).toBe(0);
+    const o = await report(id, perf, 'j1', { reason: 'other', phraseId: null });
+    await report(id, perf, 'j2', { reason: 'other', phraseId: null });
+    await expect(
+      call('decideArtisticIncident', {
+        competitionId: id,
+        performanceId: perf,
+        incidentId: o.incidentId,
+        accepted: true,
+        authorityId: 'dt',
+      })
+    ).rejects.toMatchObject({ code: 'artistic_incident_points_required' });
+  });
+
+  it('refus : juge hors jury, motif inconnu, correction d’un autre juge, incident inconnu', async () => {
+    const { id, perf } = await setup();
+    await expect(report(id, perf, 'zz')).rejects.toMatchObject({
+      code: 'artistic_judge_not_in_jury',
+    });
+    await expect(report(id, perf, 'j1', { reason: 'nope' })).rejects.toMatchObject({
+      code: 'artistic_penalty_reason_invalid',
+    });
+    const r = await report(id, perf, 'j1');
+    await expect(
+      call('correctArtisticPenaltyReport', {
+        competitionId: id,
+        performanceId: perf,
+        reportId: r.reportId,
+        authorId: 'j2',
+        withdrawn: true,
+      })
+    ).rejects.toMatchObject({ code: 'artistic_report_forbidden' });
+    await expect(
+      call('correctArtisticPenaltyReport', {
+        competitionId: id,
+        performanceId: perf,
+        reportId: 'rep_x',
+        authorId: 'j1',
+        withdrawn: true,
+      })
+    ).rejects.toMatchObject({ code: 'artistic_report_not_found' });
+    await expect(
+      call('decideArtisticIncident', {
+        competitionId: id,
+        performanceId: perf,
+        incidentId: 'inc:none',
+        accepted: false,
+        authorityId: 'dt',
+      })
+    ).rejects.toMatchObject({ code: 'artistic_incident_not_found' });
+  });
+
+  it('retrait d’un signalement : sous le seuil, pas de seconde pénalité au changement de couleur', async () => {
+    const { id, perf } = await setup(['j1', 'j2']);
+    const a = await report(id, perf, 'j1');
+    const b = await report(id, perf, 'j2');
+    await call('decideArtisticIncident', {
+      competitionId: id,
+      performanceId: perf,
+      incidentId: a.incidentId,
+      accepted: true,
+      authorityId: 'dt',
+    });
+    await call('correctArtisticPenaltyReport', {
+      competitionId: id,
+      performanceId: perf,
+      reportId: b.reportId,
+      authorId: 'j2',
+      color: 'red',
+    });
+    const d2 = await delib(id, perf);
+    expect(d2.incidents).toHaveLength(1);
+    expect(d2.counters.validatedPoints).toBeCloseTo(0.5, 9);
+    await call('correctArtisticPenaltyReport', {
+      competitionId: id,
+      performanceId: perf,
+      reportId: b.reportId,
+      authorId: 'j2',
+      withdrawn: true,
+    });
+    expect((await delib(id, perf)).incidents[0].thresholdMet).toBe(false);
+  });
+
+  it('prestation validée : signalement refusé ; réouverture seulement depuis validée', async () => {
+    const { id, perf } = await setup(['j1']);
+    await expect(
+      call('reopenArtisticPerformance', {
+        competitionId: id,
+        performanceId: perf,
+        reasonCode: 'judge_error',
+        authorityId: 'dt',
+      })
+    ).rejects.toMatchObject({ code: 'artistic_reopen_refused' });
+    for (const status of ['called', 'ready', 'running', 'finished', 'deliberating', 'validated']) {
+      await call('changeArtisticPerformanceStatus', {
+        competitionId: id,
+        performanceId: perf,
+        status,
+      });
+    }
+    await expect(report(id, perf, 'j1')).rejects.toBeTruthy();
+    expect(
+      (
+        await call('reopenArtisticPerformance', {
+          competitionId: id,
+          performanceId: perf,
+          reasonCode: 'judge_error',
+          authorityId: 'dt',
+          dryRun: true,
+        })
+      ).dryRun
+    ).toBe(true);
+    expect((await delib(id, perf)).status).toBe('validated');
+    await call('reopenArtisticPerformance', {
+      competitionId: id,
+      performanceId: perf,
+      reasonCode: 'judge_error',
+      authorityId: 'dt',
+    });
+    expect((await delib(id, perf)).status).toBe('deliberating');
+    await expect(report(id, perf, 'j1')).resolves.toBeTruthy();
+  });
+
+  it('indépendance : un juge sans bulletin clos ne voit pas les notes des pairs ; journal sans texte', async () => {
+    const { id, perf } = await setup(['j1', 'j2']);
+    const q = { competitionId: id, performanceId: perf, program: 'single' };
+    for (const judgeId of ['j1', 'j2']) {
+      await call('submitArtisticBallot', {
+        ...q,
+        judgeId,
+        phrases: phrases(7),
+        criteria: CRIT,
+      });
+    }
+    await call('closeArtisticBallot', { ...q, judgeId: 'j1' });
+    const mine = await delib(id, perf, { viewerJudgeId: 'j2' });
+    expect(mine.viewerRestricted).toBe(true);
+    expect(mine.judges.find((j: any) => j.judgeId === 'j1').scores).toBeNull();
+    expect(mine.judges.find((j: any) => j.judgeId === 'j2').scores).not.toBeNull();
+    const free = await delib(id, perf);
+    expect(free.viewerRestricted).toBe(false);
+    expect(free.judges.every((j: any) => j.scores !== null)).toBe(true);
+    await report(id, perf, 'j1');
+    const json = JSON.stringify(db.eventLog.getSince(id));
+    expect(json).toContain('ArtisticPenaltyReported');
+    expect(json).not.toContain('Chorégraphie');
+  });
+
+  it('rejeu identique, dryRun sans écriture, décision manuelle sur identifiant d’incident refusée', async () => {
+    const { id, perf } = await setup(['j1']);
+    const before = db.eventLog.getSince(id).length;
+    const dry = await report(id, perf, 'j1', { dryRun: true });
+    expect(dry).toMatchObject({ dryRun: true, reportId: null });
+    expect(db.eventLog.getSince(id)).toHaveLength(before);
+    const r = await report(id, perf, 'j1');
+    await call('decideArtisticIncident', {
+      competitionId: id,
+      performanceId: perf,
+      incidentId: r.incidentId,
+      accepted: true,
+      authorityId: 'dt',
+    });
+    const a = await call('getArtisticState', { competitionId: id });
+    expect(await call('getArtisticState', { competitionId: id })).toEqual(a);
+    await expect(
+      call('decideArtisticPenalty', {
+        competitionId: id,
+        performanceId: perf,
+        points: 1,
+        decisionId: r.incidentId,
+      })
+    ).rejects.toBeTruthy();
+    expect(projectCompetition(db.eventLog.getSince(id) as never).rounds).toHaveLength(0);
   });
 });
