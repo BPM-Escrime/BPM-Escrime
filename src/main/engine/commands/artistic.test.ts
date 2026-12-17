@@ -931,6 +931,15 @@ d('délibération et cartons (docs/adr/0090)', () => {
       call('correctArtisticPenaltyReport', {
         competitionId: id,
         performanceId: perf,
+        reportId: r.reportId,
+        authorId: 'j1',
+        reason: 'nope',
+      })
+    ).rejects.toMatchObject({ code: 'artistic_penalty_reason_invalid' });
+    await expect(
+      call('correctArtisticPenaltyReport', {
+        competitionId: id,
+        performanceId: perf,
         reportId: 'rep_x',
         authorId: 'j1',
         withdrawn: true,
