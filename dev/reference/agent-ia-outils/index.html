@@ -2554,22 +2554,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#référence-des-outils-133" class="md-nav__link">
+  <a href="#référence-des-outils-134" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Référence des outils (133)
+        Référence des outils (134)
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Référence des outils (133)">
+    <nav class="md-nav" aria-label="Référence des outils (134)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#en-lecture-49" class="md-nav__link">
+  <a href="#en-lecture-50" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        En lecture (49)
+        En lecture (50)
       </span>
     </span>
   </a>
@@ -3109,6 +3109,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code>get_artistic_state</code> — État artistique de l’épreuve
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get_artistic_ballot--bulletin-dun-juge-artistique" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>get_artistic_ballot</code> — Bulletin d’un juge artistique
       </span>
     </span>
   </a>
@@ -4821,22 +4832,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#référence-des-outils-133" class="md-nav__link">
+  <a href="#référence-des-outils-134" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Référence des outils (133)
+        Référence des outils (134)
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Référence des outils (133)">
+    <nav class="md-nav" aria-label="Référence des outils (134)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#en-lecture-49" class="md-nav__link">
+  <a href="#en-lecture-50" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        En lecture (49)
+        En lecture (50)
       </span>
     </span>
   </a>
@@ -5376,6 +5387,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code>get_artistic_state</code> — État artistique de l’épreuve
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get_artistic_ballot--bulletin-dun-juge-artistique" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>get_artistic_ballot</code> — Bulletin d’un juge artistique
       </span>
     </span>
   </a>
@@ -6792,9 +6814,9 @@ compris) reste à faire, de même que le calcul du tableau déplacé de <code>sr
 <code>src/shared</code>, les cartons dans <code>record_score</code> et l'affectation des arbitres par <code>refereeManager</code>.</p>
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-<h2 id="référence-des-outils-133">Référence des outils (133)<a class="headerlink" href="#référence-des-outils-133" title="Permanent link">&para;</a></h2>
+<h2 id="référence-des-outils-134">Référence des outils (134)<a class="headerlink" href="#référence-des-outils-134" title="Permanent link">&para;</a></h2>
 <p>Générée depuis les schémas des outils (<code>src/main/mcp/*Tools.ts</code>).</p>
-<h3 id="en-lecture-49">En lecture (49)<a class="headerlink" href="#en-lecture-49" title="Permanent link">&para;</a></h3>
+<h3 id="en-lecture-50">En lecture (50)<a class="headerlink" href="#en-lecture-50" title="Permanent link">&para;</a></h3>
 <h3 id="list_competitions--lister-les-épreuves"><code>list_competitions</code> — Lister les épreuves<a class="headerlink" href="#list_competitions--lister-les-épreuves" title="Permanent link">&para;</a></h3>
 <p><em>lecture.</em> Épreuves enregistrées : titre, date, arme, sexe, catégorie, journée, phase en cours.</p>
 <p>Aucun argument.</p>
@@ -7716,6 +7738,44 @@ compris) reste à faire, de même que le calcul du tableau déplacé de <code>sr
 <td>string</td>
 <td>oui</td>
 <td>Identifiant de la compétition (list_competitions)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="get_artistic_ballot--bulletin-dun-juge-artistique"><code>get_artistic_ballot</code> — Bulletin d’un juge artistique<a class="headerlink" href="#get_artistic_ballot--bulletin-dun-juge-artistique" title="Permanent link">&para;</a></h3>
+<p><em>lecture.</em> Bulletin courant d’un juge pour une prestation et un programme : phrases (difficulté, note, annotation « manquante ») et critères artistiques, avec sa version. Vide (version 0) tant que rien n’est envoyé. Une note à null n’est pas encore saisie.</p>
+<table>
+<thead>
+<tr>
+<th>Argument</th>
+<th>Type</th>
+<th>Requis</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>competitionId</code></td>
+<td>string</td>
+<td>oui</td>
+<td>Identifiant de la compétition (list_competitions)</td>
+</tr>
+<tr>
+<td><code>performanceId</code></td>
+<td>string</td>
+<td>oui</td>
+<td></td>
+</tr>
+<tr>
+<td><code>program</code></td>
+<td><code>single</code>, <code>technique</code>, <code>free</code></td>
+<td>oui</td>
+<td></td>
+</tr>
+<tr>
+<td><code>judgeId</code></td>
+<td>string</td>
+<td>oui</td>
+<td></td>
 </tr>
 </tbody>
 </table>
