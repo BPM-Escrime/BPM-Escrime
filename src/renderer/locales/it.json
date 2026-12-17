@@ -2664,10 +2664,18 @@
     "h_cards": "Cartellini",
     "h_club": "Club",
     "h_phase": "Fase / Pedana",
+    "scores": "Posizione dei punteggi",
+    "scores_outer": "Punteggi sul lato esterno",
+    "scores_inner": "Punteggi sul lato centrale",
+    "swap": "Inverti sinistra e destra",
+    "logo": "Logo (URL, facoltativo)",
+    "holdresult": "Risultato mostrato (secondi)",
     "url": "URL OBS Browser Source",
     "open": "Apri nel browser",
     "json": "Endpoint JSON (integrazioni di terze parti)",
-    "hint": "In OBS: Sorgenti → + → Browser → incolla l'URL · Larghezza {{w}} · Altezza {{h}}"
+    "hint": "In OBS: Sorgenti → + → Browser → incolla l'URL · Larghezza {{w}} · Altezza {{h}}",
+    "https_hint": "Con HTTPS, OBS rifiuta il certificato della postazione: attiva la visualizzazione pubblica HTTP per ottenere un URL utilizzabile.",
+    "http_note": "Questo URL HTTP non è cifrato ed è riservato alla visualizzazione (nessun inserimento, nessuna password)."
   },
   "fencerDetail": {
     "total": "Totale: {{t}}",

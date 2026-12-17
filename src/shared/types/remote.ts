@@ -144,6 +144,10 @@ export interface ArenaMatch {
   id: string;
   poolId?: string; // absent pour les matchs d'élimination directe
   isTableau?: boolean; // true pour les matchs DE (élimination directe)
+  /** Taille du tour du tableau (2 finale, 3 petite finale, 16, 32…) : posée à la diffusion (#2846) */
+  round?: number;
+  /** Numéro de la poule : posé à la diffusion (#2846) */
+  poolNumber?: number;
   fencerA: Fencer;
   fencerB: Fencer;
   scoreA: number;

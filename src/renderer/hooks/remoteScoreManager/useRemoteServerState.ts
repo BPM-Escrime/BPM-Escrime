@@ -4,6 +4,7 @@
  */
 
 import { poolMatchesKey, poolsLayoutKey } from './sessionFingerprints';
+import { publicDisplayOrigin } from './publicDisplayOrigin';
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useStateGroup } from '../useStateGroup';
 import { useArenaThemes } from '../../components/remote/useArenaThemes';
@@ -80,6 +81,8 @@ export function useRemoteServerState(ctx: Ctx) {
   const [session, setSession] = useState<RemoteSession | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [serverUrl, setServerUrl] = useState<string>('');
+  // Origine HTTP du port d'affichage public (ADR-0065) : null si désactivé
+  const [publicDisplayUrl, setPublicDisplayUrl] = useState<string | null>(null);
   const {
     useHttps,
     setUseHttps,
@@ -364,6 +367,7 @@ export function useRemoteServerState(ctx: Ctx) {
         const info = await remote.getServerInfo(competition.id);
         if (info.success && info.serverInfo) {
           setServerUrl(info.serverInfo.url);
+          setPublicDisplayUrl(publicDisplayOrigin(info.serverInfo));
           setCertFingerprint(info.serverInfo.certFingerprint ?? null);
         }
         setSession(result.session);
@@ -396,6 +400,7 @@ export function useRemoteServerState(ctx: Ctx) {
           );
         }
         setServerUrl(result.serverInfo.url);
+        setPublicDisplayUrl(publicDisplayOrigin(result.serverInfo));
         setCertFingerprint(result.serverInfo.certFingerprint ?? null);
         onServerStarted?.(result.serverInfo.url);
         await startSession(result.serverInfo.url, effectivePending);
@@ -491,6 +496,8 @@ export function useRemoteServerState(ctx: Ctx) {
     setIsLoading,
     serverUrl,
     setServerUrl,
+    publicDisplayUrl,
+    setPublicDisplayUrl,
     useHttps,
     setUseHttps,
     publicDisplay,

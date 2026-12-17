@@ -2664,10 +2664,18 @@
     "h_cards": "Targetes",
     "h_club": "Club",
     "h_phase": "Fase / Pista",
+    "scores": "Posició dels punts",
+    "scores_outer": "Punts al costat exterior",
+    "scores_inner": "Punts al costat central",
+    "swap": "Invertir esquerra i dreta",
+    "logo": "Logotip (URL, opcional)",
+    "holdresult": "Resultat mostrat (segons)",
     "url": "URL d'OBS Browser Source",
     "open": "Obre al navegador",
     "json": "Endpoint JSON (integracions de tercers)",
-    "hint": "A OBS: Fonts → + → Navegador → enganxeu l'URL · Amplada {{w}} · Alçada {{h}}"
+    "hint": "A OBS: Fonts → + → Navegador → enganxeu l'URL · Amplada {{w}} · Alçada {{h}}",
+    "https_hint": "Amb HTTPS, OBS rebutja el certificat del lloc: activa la visualització pública HTTP per obtenir una URL utilitzable.",
+    "http_note": "Aquesta URL HTTP va sense xifrar i està reservada a la visualització (sense entrada, sense contrasenya)."
   },
   "fencerDetail": {
     "total": "Total: {{t}}",

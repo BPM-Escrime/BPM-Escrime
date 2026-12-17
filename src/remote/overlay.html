@@ -28,6 +28,18 @@
   ?hide=phase          Masquer le numéro de piste / phase
   Combinaison : ?hide=club,phase
 
+  ?scores=outer        Scores côté extérieur (défaut) : [Score·Nom] | [Nom·Score]
+  ?scores=inner        Scores côté centre            : [Nom·Score] | [Score·Nom]
+  ?swap=1              Inverse gauche et droite (noms, scores, couleurs)
+  ?logo=<url http(s)>  Logo au-dessus du chrono
+  ?holdresult=5        Secondes d'affichage du résultat avant le match suivant (défaut 5, 0 = aucun délai)
+  ?scale=1.5           Zoom de 0.5 à 3, mémorisé par le navigateur (scale=1 pour l'annuler)
+  ?arena=N             Piste, prioritaire sur celle de l'adresse
+  ?info=phase          Sous le chrono : phase du match (« Poule 3 », « Tableau de 32 »), « Piste N » sans phase (défaut)
+  ?info=strip          Toujours « Piste N »
+  ?info=both           « Piste N · phase »
+  ?label=Finale        Texte imposé sous le chrono (80 caractères), prioritaire sur info
+
   EXEMPLES
   ────────
   Bandeau transparent 1920×80  : /arene1/overlay?w=1920&h=80
@@ -158,25 +170,20 @@
         height: 100%;
         overflow: hidden;
       }
-      /* side-a : [nom/club] [score] — score côté centre (droite) */
-      .fencer-row {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-      /* Score côté CENTRE (défaut) : A → [nom][score>] · B → [<score][nom] */
+      /* Le DOM place le score AVANT le nom : en `row`, le score est à gauche du nom. */
+      /* Score côté EXTÉRIEUR (défaut, ?scores=outer) : A → [<score][nom] · B → [nom][score>] */
       .fencer-panel.side-a .fencer-row { flex-direction: row; }
       .fencer-panel.side-b .fencer-row { flex-direction: row-reverse; }
       .fencer-panel.side-b .fencer-info { text-align: right; }
       .fencer-panel.side-b .cards-row  { flex-direction: row-reverse; justify-content: flex-start; }
 
-      /* Score côté EXTÉRIEUR (?scores=outer) : A → [<score][nom] · B → [nom][score>] */
-      .scores-outer .fencer-panel.side-a .fencer-row { flex-direction: row-reverse; }
-      .scores-outer .fencer-panel.side-a .fencer-info { text-align: right; }
-      .scores-outer .fencer-panel.side-a .cards-row   { flex-direction: row-reverse; justify-content: flex-start; }
-      .scores-outer .fencer-panel.side-b .fencer-row  { flex-direction: row; }
-      .scores-outer .fencer-panel.side-b .fencer-info { text-align: left; }
-      .scores-outer .fencer-panel.side-b .cards-row   { flex-direction: row; }
+      /* Score côté CENTRE (?scores=inner) : A → [nom][score>] · B → [<score][nom] */
+      .scores-inner .fencer-panel.side-a .fencer-row { flex-direction: row-reverse; }
+      .scores-inner .fencer-panel.side-a .fencer-info { text-align: right; }
+      .scores-inner .fencer-panel.side-a .cards-row   { flex-direction: row-reverse; justify-content: flex-start; }
+      .scores-inner .fencer-panel.side-b .fencer-row  { flex-direction: row; }
+      .scores-inner .fencer-panel.side-b .fencer-info { text-align: left; }
+      .scores-inner .fencer-panel.side-b .cards-row   { flex-direction: row; }
 
       .score-box {
         flex-shrink: 0;
@@ -409,8 +416,8 @@
         const root = document.getElementById('overlay-root');
         hidden.forEach(key => root.classList.add('hide-' + key));
 
-        /* Position du score : outer = score côté extérieur */
-        if (params.get('scores') === 'outer') root.classList.add('scores-outer');
+        /* Position du score : outer (défaut) = côté extérieur, inner = côté centre (#2847) */
+        if (params.get('scores') === 'inner') root.classList.add('scores-inner');
 
         /* Inversion vert/rouge (?swap=1) */
         if (params.get('swap') === '1') root.classList.add('swapped');
@@ -444,7 +451,6 @@
         const arenaId     = getArenaId();
         const arenaNumber = arenaId.replace('arena', '');
 
-        document.getElementById('phase-label').textContent = (window.T ? window.T('remote.piste') : 'Piste') + ' ' + arenaNumber;
 
         /* ── État ── */
         let scoreA    = 0, scoreB    = 0;
@@ -453,7 +459,34 @@
         let timerStat = 'paused';
         let isSuddenDeath = false;
         let matchStatus   = 'idle';
-        let phaseLabel    = (window.T ? window.T('remote.piste') : 'Piste') + ' ' + arenaNumber;
+        /* Libellé sous le chrono (#2846) : phase du match si le serveur la transmet, sinon la piste */
+        const tr = (key, p) => (window.T ? window.T(key, p) : key);
+        const stripLabel = tr('remote.piste') + ' ' + arenaNumber;
+        const infoParam = params.get('info');
+        const infoMode = infoParam === 'strip' || infoParam === 'both' ? infoParam : 'phase';
+        const fixedLabel = (params.get('label') || '').trim().slice(0, 80);
+        document.getElementById('phase-label').textContent = fixedLabel || stripLabel;
+
+        /* Tour du tableau : 2 finale, 3 petite finale, 4 demi-finales, 8 quarts, sinon « Tableau de N » */
+        function roundLabel(round) {
+          if (round === 2) return tr('results.round_final');
+          if (round === 3) return tr('results.round_third');
+          if (round === 4) return tr('results.round_semis');
+          if (round === 8) return tr('results.round_quarters');
+          return tr('results.round_n', { n: round });
+        }
+        function phaseOf(m) {
+          if (m.round > 0) return roundLabel(m.round);
+          if (m.poolNumber > 0) return tr('kiosk.pool_n', { n: m.poolNumber });
+          return '';
+        }
+        /* Match sans phase : retour à « Piste N », jamais le libellé du match précédent */
+        function labelOf(m) {
+          if (fixedLabel) return fixedLabel;
+          const phase = infoMode === 'strip' ? '' : phaseOf(m);
+          if (!phase) return stripLabel;
+          return infoMode === 'both' ? stripLabel + ' · ' + phase : phase;
+        }
         let swapped       = params.get('swap') === '1';
         let currentFencerA = {}, currentFencerB = {};
         let shownMatchId  = null;
@@ -531,9 +564,7 @@
             currentFencerA = data.match.fencerA || {};
             currentFencerB = data.match.fencerB || {};
             renderFencers();
-            if (data.match.phaseName)     { phaseLabel = data.match.phaseName; }
-            else if (data.match.poolName) { phaseLabel = data.match.poolName; }
-            elPhase.textContent = phaseLabel;
+            elPhase.textContent = labelOf(data.match);
           }
           if (data.scoreA !== undefined) scoreA = data.scoreA;
           if (data.scoreB !== undefined) scoreB = data.scoreB;

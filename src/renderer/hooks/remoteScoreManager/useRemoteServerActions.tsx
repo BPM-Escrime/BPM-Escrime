@@ -20,6 +20,7 @@ import { Button } from '../../components/common/Button';
 import { RemoteScoreManagerProps } from '../../components/remote/remoteScoreManagerShared';
 import { resolveAllSourcesTheme, resolveBuiltinTheme } from '../../components/remote/builtinThemes';
 import { useRemoteServerState } from './useRemoteServerState';
+import { publicDisplayOrigin } from './publicDisplayOrigin';
 import { useBpmClient } from '../../api/BpmClientContext';
 import { refereeFromDTO } from '../../api/refereeMapping';
 import { isWithdrawn } from '../../../shared/domain/fencers/fencerStatus';
@@ -47,6 +48,7 @@ export function useRemoteServerActions(ctx: Ctx) {
     setIsLoading,
     remotePort,
     setServerUrl,
+    setPublicDisplayUrl,
     setCertFingerprint,
     selectedInterface,
     useHttps,
@@ -138,6 +140,7 @@ export function useRemoteServerActions(ctx: Ctx) {
       });
       if (result.success && result.serverInfo) {
         setServerUrl(result.serverInfo.url);
+        setPublicDisplayUrl(publicDisplayOrigin(result.serverInfo));
         setCertFingerprint(result.serverInfo.certFingerprint ?? null);
         onServerStarted?.(result.serverInfo.url);
         showToast(t('rsm.reload_done', { url: result.serverInfo.url }), 'success');

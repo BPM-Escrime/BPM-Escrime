@@ -125,6 +125,35 @@ ses résultats.
 Mode écran de salle : ajouter `?display=1` à l'adresse de `/kiosk`, `/arene{N}/public` ou
 `/arene{N}/overlay` masque menu, réglages et bascules (lecture seule).
 
+### Overlay OBS / vMix : paramètres d'URL
+
+Dans OBS : **Sources → + → Navigateur**, adresse `/arene{N}/overlay?…`. Largeur et hauteur de la source
+OBS = `w` et `h` de l'adresse. Le configurateur de la saisie distante (volet **Overlay**) et la page
+`/overlay-config` génèrent l'adresse ; en HTTPS, OBS refuse le certificat du poste : activer l'affichage
+public HTTP (port de saisie + 1000), l'adresse proposée devient alors celle de ce port (en clair, réservée à l'affichage).
+
+| Paramètre | Effet | Saisie distante | `/overlay-config` |
+|---|---|:---:|:---:|
+| `w`, `h` | Dimensions du bandeau (px) | oui | oui |
+| `theme` | `transparent` (défaut), `dark`, `neon`, `light` | oui | oui |
+| `hide` | `timer`, `cards`, `club`, `phase`, combinables (`hide=club,phase`) | oui | oui |
+| `scores` | `outer` (défaut) : scores côté extérieur, `[Score·Nom] \| [Nom·Score]` ; `inner` : côté centre, `[Nom·Score] \| [Score·Nom]` | oui | oui |
+| `swap=1` | Inverse gauche et droite (noms, scores, couleurs) | oui | oui |
+| `logo` | URL http(s) d'un logo au-dessus du chrono. Son origine est ajoutée à `img-src` de cette page seule | oui | oui |
+| `holdresult` | Secondes d'affichage du résultat avant le match suivant (défaut 5, `0` = aucun délai) | oui | oui |
+| `scale` | Zoom de 0.5 à 3, mémorisé par le navigateur (`scale=1` pour l'annuler) | non | non |
+| `arena=N` | Piste, prioritaire sur celle de l'adresse | non | non |
+| `info` | Libellé sous le chrono : `phase` (défaut) affiche la phase du match (« Poule 3 », « Tableau de 32 », « Finale »…) et « Piste N » quand elle est inconnue ; `strip` : toujours « Piste N » ; `both` : « Piste 1 · Tableau de 32 » | non | non |
+| `label` | Texte imposé sous le chrono (80 caractères), prioritaire sur `info` | non | non |
+
+Exemple : `/arene1/overlay?w=1920&h=80&hide=club,phase&holdresult=10`.
+
+`hide=phase` masque tout le libellé sous le chrono (phase et numéro de piste). Le serveur transmet la phase
+avec le match (`round` : taille du tour du tableau, 2 = finale, 3 = petite finale ; `poolNumber` : n° de poule), y compris sur le port d'affichage HTTP.
+
+Données brutes pour une intégration tierce : `GET /api/arenas/arena{N}/obs-json` (identifiant `arena{N}`, pas `arene{N}`),
+aussi servi sur le port d'affichage HTTP (sans arbitre, tireurs réduits aux champs d'affichage).
+
 ## 4. Options utiles à la saisie distante
 
 ### Propriétés de la compétition

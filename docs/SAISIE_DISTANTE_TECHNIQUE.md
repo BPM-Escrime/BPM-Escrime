@@ -104,7 +104,7 @@ Origine : `docs/REMOTE_SCORE_GUIDE.md` § 7 (REST principales).
 | GET | `/api/arenas`, `/api/arenas/:id` | État des arènes |
 | GET | `/api/arenas/:id/matches` | Matchs de l'arène |
 | GET | `/api/arenas/:id/pool-data`, `/pool-order` | Feuille de poule |
-| GET | `/api/arenas/:id/obs-json` | Données overlay |
+| GET | `/api/arenas/:id/obs-json` | Données overlay (`:id` = `arena{N}`) |
 | GET/POST | `/api/arenas/:id/black-cards[/:fencerId/cancel]` | Cartons noirs |
 | POST | `/api/auth/login/:arenaId` | Connexion arène |
 | POST | `/api/matches/:id/score` | Sauvegarde intermédiaire du score |

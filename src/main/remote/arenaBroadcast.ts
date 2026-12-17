@@ -3,7 +3,8 @@
  * Extrait de RemoteScoreServer : l'état reste dans le serveur, exposé par accesseurs (contexte).
  * Licensed under GPL-3.0
  */
-import type { Arena, ArenaUpdate } from '../../shared/types/remote';
+import type { Arena, ArenaMatch, ArenaUpdate } from '../../shared/types/remote';
+import { matchPhase } from '../../shared/domain/match/matchPhase';
 import type { RemoteScoreServer } from '../remoteScoreServer';
 import { logger, LogCategory, toError } from '../../shared/services/logger';
 import { needsLeftHandedSwap } from '../../shared/utils/handedness';
@@ -87,6 +88,32 @@ export function arenaTimerSeconds(
   return match?.poolId ? poolSeconds : tableSeconds;
 }
 
+/**
+ * Match avec sa phase (poule ou tour du tableau) pour les écrans : un seul point pour la diffusion et la
+ * lecture de l'arène, les matchs étant construits en de nombreux endroits (#2846).
+ */
+export function withMatchPhase<T extends ArenaMatch | null | undefined>(
+  match: T,
+  sessionMatches: ReadonlyArray<{ id: string; poolNumber?: number | null }>
+): T {
+  if (!match) return match;
+  const known = sessionMatches.find(m => m.id === match.id)?.poolNumber;
+  return { ...match, ...matchPhase(match, known) };
+}
+
+/** Arène sans secret, avec la phase de son match en cours */
+export function publicArena(
+  arena: Arena,
+  sessionMatches: Parameters<typeof withMatchPhase>[1]
+): Omit<Arena, 'password'> & { hasPassword: boolean } {
+  const { password, ...rest } = arena;
+  return {
+    ...rest,
+    currentMatch: withMatchPhase(rest.currentMatch, sessionMatches),
+    hasPassword: !!password,
+  };
+}
+
 export function broadcastArenaUpdate(
   ctx: ArenaBroadcastContext,
   arenaId: string,
@@ -98,6 +125,7 @@ export function broadcastArenaUpdate(
   const override = ctx.arenaThemeOverrides.get(arenaId);
   const updateWithPhotos: ArenaUpdate = {
     ...update,
+    ...(update.match ? { match: withMatchPhase(update.match, ctx.sessionMatches) } : {}),
     swapped: arena?.swapped ?? false,
     leftHanded: arena?.leftHanded ?? false,
     showPhotos: ctx.sessionShowPhotos,

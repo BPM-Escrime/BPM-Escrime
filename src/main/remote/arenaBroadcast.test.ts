@@ -10,6 +10,8 @@ import {
   arenaLeftHanded,
   arenaTimerSeconds,
   broadcastArenaUpdate,
+  publicArena,
+  withMatchPhase,
   type ArenaBroadcastContext,
 } from './arenaBroadcast';
 import type { ArenaMatch } from '../../shared/types/remote';
@@ -102,5 +104,55 @@ describe('broadcastArenaUpdate : heure annoncée de la piste (docs/adr/0079 §9)
     const { ctx, emitted } = setup(null);
     broadcastArenaUpdate(ctx, 'arena3', { arenaId: 'arena3', match: null, status: 'idle' });
     expect(emitted[0].payload).toHaveProperty('announced', null);
+  });
+});
+
+describe('phase du match transmise aux écrans (#2846)', () => {
+  const tableau = { id: '32-14', isTableau: true } as ArenaMatch;
+  const poule = { id: 'p3-m1', poolId: 'uuid-pool-3' } as ArenaMatch;
+  const sessionMatches = [{ id: 'p3-m1', poolNumber: 3 }];
+
+  it('tableau : taille du tour ; poule : numéro connu de la session', () => {
+    expect(withMatchPhase(tableau, sessionMatches)).toMatchObject({ id: '32-14', round: 32 });
+    expect(withMatchPhase(poule, sessionMatches)).toMatchObject({ id: 'p3-m1', poolNumber: 3 });
+    expect(withMatchPhase(null, sessionMatches)).toBeNull();
+  });
+
+  it('GET /api/arenas/:id : le match en cours porte sa phase, le mot de passe reste secret', () => {
+    const arena = { id: 'arena1', password: 'x', currentMatch: tableau } as never;
+    const out = publicArena(arena, sessionMatches);
+    expect(out.currentMatch).toMatchObject({ round: 32 });
+    expect(out).toMatchObject({ hasPassword: true });
+    expect(out).not.toHaveProperty('password');
+  });
+
+  it('Socket.IO : la mise à jour part avec la phase', () => {
+    const emitted: Array<Record<string, unknown>> = [];
+    const arena = { id: 'arena1', number: 1, currentMatch: null, status: 'idle' };
+    const ctx = {
+      arenaEventBuffer: new Map(),
+      arenaMatchQueue: new Map(),
+      arenaPhotoSentForMatch: new Map(),
+      arenaRefereeSelected: new Map(),
+      arenaScreenThemes: new Map(),
+      arenaThemeOverrides: new Map(),
+      arenas: new Map([['arena1', arena]]),
+      EVENT_BUFFER_MAX: 50,
+      EVENT_BUFFER_TTL_MS: 60_000,
+      getArena: () => arena,
+      getSessionReferees: () => [],
+      announced: { forArena: () => null },
+      io: { to: () => ({ emit: (_e: string, p: Record<string, unknown>) => emitted.push(p) }) },
+      notifyKioskData: vi.fn(),
+      session: { competitionId: 'c1' },
+      sessionMatches,
+      sessionPoolTimerSeconds: 180,
+      sessionTableTimerSeconds: 540,
+      sessionWeapon: 'E',
+      sessionPoolMaxScore: 5,
+      sessionTableMaxScore: 15,
+    } as unknown as ArenaBroadcastContext;
+    broadcastArenaUpdate(ctx, 'arena1', { arenaId: 'arena1', match: poule, status: 'ready' });
+    expect(emitted[0].match).toMatchObject({ poolNumber: 3 });
   });
 });
