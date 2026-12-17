@@ -741,6 +741,33 @@ d('escrime artistique (docs/adr/0088)', () => {
       expect(t.divergence).toBeNull();
     });
 
+    it('valeurs déclarées hors règle (10 s) : ni proposition, ni pénalité, ni violation', async () => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date('2026-12-17T10:00:00Z'));
+      const id = await setup();
+      const short = Buffer.from(
+        '<ProjetChoregraphique><Titre>Court</Titre><Duree>10s</Duree><DureeOposition>1s</DureeOposition>' +
+          `<ListeCombattants>${fighter(1, '123456')}${fighter(2, '9')}</ListeCombattants></ProjetChoregraphique>`
+      ).toString('base64');
+      const out = await call('importArtisticChoreography', { competitionId: id, content: short });
+      const base = { competitionId: id, performanceId: out.performanceId };
+      const mark = (kind: string) =>
+        call('markArtisticTime', { ...base, timekeeperId: 'T1', kind });
+      await mark('performance_start');
+      vi.advanceTimersByTime(180_000);
+      await mark('performance_end');
+      const t = await call('getArtisticTiming', base);
+      // durée mesurée 180 s : conforme à la règle du duel, malgré les 10 s déclarées
+      expect(t.timekeepers[0].violations.map((v: any) => v.kind)).not.toContain('duration_short');
+      expect(t.timekeepers[0].proposals.map((p: any) => p.violation)).not.toContain(
+        'duration_short'
+      );
+      const s = await call('getArtisticState', { competitionId: id });
+      expect(s.performances[0].penalties).toEqual([]);
+      expect(s.performances[0].declared.durationMs).toBe(10_000);
+      vi.useRealTimers();
+    });
+
     it('aucun nom ni licence du fichier n’entre dans le journal', async () => {
       const id = await setup();
       await call('importArtisticChoreography', { competitionId: id, content: chore() });
