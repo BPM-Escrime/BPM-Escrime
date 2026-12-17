@@ -39,7 +39,7 @@ format : il n'est pas utilisé.
    identifiants.
 7. **Interface** : choix de la portée et trois boutons d'export près du classement. Aucune règle dans
    l'écran.
-8. **Hors lot** _(Amendé le 2026-12-17 : remplace « PDF (fiche de prestation, bulletins, rapport d'assesseurs, procès-verbal de délibération, classement final) » par : PDF de la fiche de prestation, des bulletins et du rapport d'assesseurs ; le procès-verbal de délibération et le classement final sont livrés par ADR-0092)_ : écran public et action de publication (aujourd'hui `published`
+8. **Hors lot** : PDF de la fiche de prestation, des bulletins et du rapport d'assesseurs _(Amendé le 2026-12-17 : remplace « PDF (fiche de prestation, bulletins, rapport d'assesseurs, procès-verbal de délibération, classement final) » : le procès-verbal de délibération et le classement final sont livrés par ADR-0092)_, écran public et action de publication (aujourd'hui `published`
    est un état de la prestation), reconstruction automatique d'un fichier à partir d'un autre,
    cas de référence EA-01 en test d'acceptation.
 
