@@ -27,8 +27,7 @@ son auteur a donné son accord pour que BPM s'en inspire ou en reprenne des él�
 - **Profil de notation** = donnée immuable, identifiée et versionnée (`classical-ffe-2024-v4.1`,
   `laser-asl-ffe-2026-2027`). Il porte : formule de notation (`scoreFormulaId`), critères et
   échelles, règles de jury, ordre des départages (`tieBreakers`), `allowsN3`, source réglementaire. Distinct de
-  `CompetitionSettings.formula` (déroulé, ADR-0036/0037). L'épreuve fige l'identifiant et la
-  version à son ouverture ; un profil publié ne se modifie plus (nouvelle version). _(Amendé le 2026-12-17 : ajout)_ Le profil laser passe en version `2` (ajout de `timing` et des règles non confirmées de pénalité) ; la version `1` n'avait servi à aucune épreuve publiée (épique en cours).
+  `CompetitionSettings.formula` (déroulé, ADR-0036/0037). L'épreuve fige l'identifiant à son ouverture _(Amendé le 2026-12-17 : remplace « L'épreuve fige l'identifiant et la version à son ouverture »)_ : le journal ne porte que `profileId` (ADR-0088), la version est un repère de documentation ; un profil dont une règle de calcul change reçoit un nouvel identifiant, jamais une nouvelle version sous le même identifiant ; un profil publié ne se modifie plus (nouvelle version). _(Amendé le 2026-12-17 : ajout)_ Le profil laser passe en version `2` : ajout de `timing` et des règles non confirmées de pénalité, sans changement d'échelle, de coefficient ni de formule ; aucun résultat existant ne change (seule une pénalité `time:…`, nouvelle, est provisoire).
 - **Formule par profil, jamais par un booléen** : `laser_nfj_2n1_n2` (laser) et
   `classical_two_programs` (classique) sont des formules distinctes ; aucune variante
   `2×N1 + N2` en classique. **N3 absent des deux profils officiels** ; `allowsN3` est faux ; une

@@ -42,7 +42,9 @@ describe('profils : chronométrage', () => {
       oppositionRatio: null,
     });
     expect(CL.timing).toBeNull();
+    expect(LA.version).toBe('2');
     expect(LA.unconfirmed).toContain('duration_penalty_rounding');
+    expect(LA.unconfirmed).toContain('opposition_penalty_rounding');
   });
 });
 
