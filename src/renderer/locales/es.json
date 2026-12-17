@@ -3696,6 +3696,7 @@
     "col_strip": "Pista",
     "col_bout": "Asalto",
     "col_score": "Marcador",
+    "cancel_bout_confirm": "¿Anular este combate? Se quitará de los resultados y de las estadísticas de ambos tiradores.",
     "remote": "Entrada remota",
     "remote_start": "Activar la entrada remota",
     "remote_stop": "Desactivar",

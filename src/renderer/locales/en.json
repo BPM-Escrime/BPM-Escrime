@@ -3696,6 +3696,7 @@
     "col_strip": "Strip",
     "col_bout": "Bout",
     "col_score": "Score",
+    "cancel_bout_confirm": "Cancel this bout? It will be removed from results and from both fencers' statistics.",
     "remote": "Remote scoring",
     "remote_start": "Enable remote scoring",
     "remote_stop": "Disable",

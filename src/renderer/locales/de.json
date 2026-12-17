@@ -3696,6 +3696,7 @@
     "col_strip": "Bahn",
     "col_bout": "Gefecht",
     "col_score": "Ergebnis",
+    "cancel_bout_confirm": "Dieses Gefecht stornieren? Es wird aus den Ergebnissen und den Statistiken beider Fechter entfernt.",
     "remote": "Ferneingabe",
     "remote_start": "Ferneingabe aktivieren",
     "remote_stop": "Deaktivieren",

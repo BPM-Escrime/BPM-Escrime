@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 102 | 1076 |
+| `src/shared/utils/` | 103 | 1079 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 22 |
@@ -137,13 +137,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 155 | 2112 |
+| `src/shared/domain/` | 156 | 2122 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1018** | **8938** |
+| **Total** | **1020** | **8951** |
 
-Unitaires : 989 fichiers, 8868 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 991 fichiers, 8881 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1276,6 +1276,16 @@ Unitaires : 989 fichiers, 8868 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - textes échappés, logo non data:image refusé, plan vide
   - sans intitulé : titre « Plan de cours »
   - images des exercices sous les consignes
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/pdfExport/clubStatsPdf.test.ts</code> — 3 tests</summary>
+
+- **stats du club en PDF (#1872)**
+  - classement : rang, nom, indice signé, textes échappés
+  - classement vide : message, pas de tableau
+  - fiche membre : bilan, progression, face-à-face, remarques
 
 </details>
 
@@ -13983,6 +13993,25 @@ Unitaires : 989 fichiers, 8868 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - résultat définitif publié : rang et note
   - résultat provisoire (règle non confirmée) : ni rang ni note
   - épreuve sans prestation : vue vide
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/artistic/referenceCases.test.ts</code> — 10 tests</summary>
+
+- **EA-01 : laser, fixture chiffrée de l’annexe**
+  - N1 = 8,0667 ; N2 = moyenne de cinq critères sur 10 = 8 ; NFJ = 2×N1 + N2 = 24,1333
+  - N2 est une moyenne, jamais l’ancienne somme 5×2 du classeur
+  - les exports portent la valeur du calcul, sans arrondi intermédiaire
+  - N3 refusé : aucun profil officiel ne l’autorise
+- **EA-01 : départages de bout en bout (laser)**
+  - égalité parfaite : même rang, jury requis
+  - NFJ égal : le N1 le plus haut passe devant (motif n1)
+  - NFJ égal, une seule a une pénalité : sans pénalité devant (motif no\_penalty)
+- **EA-01 : classique FFE v4.1, deux programmes seulement**
+  - le rapport présente Technique et Libre, jamais un programme unique ni NFJ
+  - les exports CSV ne proposent aucune formule 2×N1+N2
+  - aucun profil classique n’utilise la formule laser
 
 </details>
 

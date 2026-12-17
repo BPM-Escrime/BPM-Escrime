@@ -3696,6 +3696,7 @@
     "col_strip": "劍道",
     "col_bout": "對賽",
     "col_score": "比分",
+    "cancel_bout_confirm": "取消此場比賽？將從結果及兩位劍手的統計中移除。",
     "remote": "遠端輸入",
     "remote_start": "啟用遠端輸入",
     "remote_stop": "停用",

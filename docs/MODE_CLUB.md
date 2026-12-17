@@ -136,6 +136,9 @@ cours (plage début → fin modifiable, retenue pour la séance), recherche, car
 - Score saisi par le maître d'armes, ou sur une tablette arbitre (saisie distante).
 - Chaque combat est enregistré avec la séance, la piste, les tireurs, les scores, le vainqueur,
   la durée, la façon dont le score a été saisi et l'heure.
+- **Annuler un combat terminé** (bouton corbeille dans les résultats de la séance, séance ouverte ou
+  passée, après confirmation) : le combat quitte les résultats et toutes les statistiques des deux
+  tireurs (bilan, classement, face-à-face, progression, zones).
 
 ### Saisie distante en séance
 
@@ -156,6 +159,11 @@ cours (plage début → fin modifiable, retenue pour la séance), recherche, car
     la piste (un combat prévu non commencé sur cette piste est annulé) ;
   - une ou aucune carte : combat libre avec les noms connus, **non comptabilisé** ;
   - **Arbitrer sans cartes** : la piste garde son combat libre.
+  - **Annuler le combat** (à côté de **Cartes**) : mauvais tireurs, avant le départ du chrono. Le
+    combat est annulé (hors statistiques) et la piste redevient libre ; refusé si le combat a commencé.
+- **Combats de la séance** (icône historique de l'en-tête de la tablette) : liste des combats terminés
+  de la séance reliée ; **Supprimer** annule le combat, qui sort aussi des statistiques des deux
+  tireurs.
 - Fermer la séance coupe son lien avec les tablettes.
 
 ## 5. Statistiques

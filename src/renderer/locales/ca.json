@@ -3696,6 +3696,7 @@
     "col_strip": "Pista",
     "col_bout": "Combat",
     "col_score": "Puntuació",
+    "cancel_bout_confirm": "Anul·lar aquest combat? S'eliminarà dels resultats i de les estadístiques dels dos tiradors.",
     "remote": "Entrada remota",
     "remote_start": "Activar l'entrada remota",
     "remote_stop": "Desactivar",

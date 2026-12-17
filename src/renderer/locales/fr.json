@@ -3696,6 +3696,7 @@
     "col_strip": "Piste",
     "col_bout": "Combat",
     "col_score": "Score",
+    "cancel_bout_confirm": "Annuler ce combat ? Il sera retiré des résultats et des statistiques des deux tireurs.",
     "remote": "Saisie distante",
     "remote_start": "Activer la saisie distante",
     "remote_stop": "Désactiver",
