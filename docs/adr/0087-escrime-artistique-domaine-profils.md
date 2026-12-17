@@ -1,6 +1,6 @@
 # ADR-0087 — Escrime artistique : domaine pur `artistic/`, profils de notation figés, calcul explicable
 
-- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302)
+- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302) ; amendée le 2026-12-17 (profil laser : `timing` et règles non confirmées de pénalité, EA-10 #2313 ; demandée par le mainteneur : « Continue avec les vues assesseurs et chronométreurs », sous la même validation d'ADR déléguée)
 - **Date** : 2026-12-17
 - **Tickets** : épique #2302 ; EA-01 #2304, EA-06 #2310, EA-07 #2308 ; coordination #2164 ([ADR-0027](0027-choregraphies-document-bibliotheque.md)), #2013 ([ADR-0036](0036-formule-v2-arbre-par-phase.md), [ADR-0037](0037-deroule-genere-par-la-formule.md)), #1982 ([ADR-0029](0029-multi-poste-roles-bail.md))
 
@@ -28,7 +28,7 @@ son auteur a donné son accord pour que BPM s'en inspire ou en reprenne des él�
   `laser-asl-ffe-2026-2027`). Il porte : formule de notation (`scoreFormulaId`), critères et
   échelles, règles de jury, ordre des départages (`tieBreakers`), `allowsN3`, source réglementaire. Distinct de
   `CompetitionSettings.formula` (déroulé, ADR-0036/0037). L'épreuve fige l'identifiant et la
-  version à son ouverture ; un profil publié ne se modifie plus (nouvelle version).
+  version à son ouverture ; un profil publié ne se modifie plus (nouvelle version). _(Amendé le 2026-12-17 : ajout)_ Exception bornée : un ajout de métadonnées qui ne change aucun résultat de calcul (`timing`, entrées de `unconfirmed`) ne crée pas de version ; le profil laser `version: '1'` n'a pas encore servi en production (épique en cours). Toute modification d'une échelle, d'un coefficient ou d'une règle de calcul exige une nouvelle version.
 - **Formule par profil, jamais par un booléen** : `laser_nfj_2n1_n2` (laser) et
   `classical_two_programs` (classique) sont des formules distinctes ; aucune variante
   `2×N1 + N2` en classique. **N3 absent des deux profils officiels** ; `allowsN3` est faux ; une

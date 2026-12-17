@@ -34,9 +34,9 @@ le poste seul et les écrans servis par le poste peuvent avancer dès maintenant
   envoi (`commandId`) n'ajoute rien (ADR-0006). Les notes `null` restent des brouillons (ADR-0087).
 - **Contrat** (ADR-0008) : groupe `contractArtistic.ts`. Commandes : `setArtisticProfile`,
   `registerArtisticPerformance`, `composeArtisticJury`, `submitArtisticBallot`, `closeArtisticBallot` _(Amendé le 2026-12-17 : ajout)_,
-  `decideArtisticPenalty`, `changeArtisticPerformanceStatus`. Requêtes : `listArtisticProfiles` (avec le barème de saisie : coefficients de difficulté, notes maximales _(Amendé le 2026-12-17 : ajout)_),
+  `markArtisticTime` _(Amendé le 2026-12-17 : ajout)_, `decideArtisticPenalty`, `changeArtisticPerformanceStatus`. Requêtes : `getArtisticTiming` _(Amendé le 2026-12-17 : ajout)_, `listArtisticProfiles` (avec le barème de saisie : coefficients de difficulté, notes maximales _(Amendé le 2026-12-17 : ajout)_),
   `getArtisticBallot` _(Amendé le 2026-12-17 : ajout ; bulletin courant d'un juge, version 0 vide, `competition:read`)_, `getArtisticState` (projection, étape suivante permise de chaque prestation _(Amendé le 2026-12-17 : remplace « `getArtisticState` (projection, »)_, notes explicables, classement ; calcul par le domaine, jamais
-  par l'écran). Outils MCP en snake_case. Droits : saisie des bulletins `score:write` (groupe
+  par l'écran). Outils MCP en snake_case. Droits : saisie des bulletins et relevés de temps `score:write` _(Amendé le 2026-12-17 : remplace « saisie des bulletins `score:write` »)_ (groupe
   saisie), le reste `competition:write` ; lecture `competition:read`.
 - **Règles du moteur** : profil figé dès la première prestation (toute nouvelle pose est refusée) ; jury composé obligatoire avant le premier bulletin ; une configuration que le
   profil refuse (N3) est rejetée (`artistic_config_refused`) ; programme valide pour la
@@ -79,7 +79,7 @@ finished → deliberating → validated → published`, avec `interrupted` depui
 
 - Aucune migration ; sauvegardes `.bpm` et journal existants suffisent.
 - Coût : 8 événements, 12 opérations _(Amendé le 2026-12-17 : remplace « 7 événements, 10 opérations »)_ ;
-  précédemment : 7 événements, 10 opérations _(Amendé le 2026-12-17 : remplace « 8 opérations »)_ _(Amendé le 2026-12-17 : remplace « 6 événements, 9 opérations »)_, un module de commandes, des erreurs au catalogue,
+  trace précédente : 7 événements, 10 opérations _(Amendé le 2026-12-17 : remplace « 8 opérations »)_ _(Amendé le 2026-12-17 : remplace « 6 événements, 9 opérations »)_, un module de commandes, des erreurs au catalogue,
   `docs/API_CONTRACT.md` et `docs/MCP.md` régénérés.
 - Limite : toute lecture rejoue le journal de l'épreuve ; acceptable (centaines de bulletins). _(Amendé le 2026-12-17 : ajout)_ La feuille de juge écrit un `ArtisticBallotSubmitted` par note (quelques dizaines par juge et par prestation) ; le volume du journal reste acceptable, un regroupement par lot d'envois serait une ADR propre. Chaque envoi remplace le bulletin entier : « un bulletin = un fait » reste vrai, ce n'est pas un événement par note au sens des alternatives écartées.
 

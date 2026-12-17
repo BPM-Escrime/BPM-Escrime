@@ -8,6 +8,7 @@ import { DatabaseManager } from '../../../database';
 import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
 import { Category, Gender, Weapon } from '../../../shared/types';
 import { projectCompetition } from '../../../shared/domain/journal/projectCompetition';
+import { ARTISTIC_EVENT } from '../../../shared/domain/artistic';
 import { invoke } from '../api/engine';
 import type { CommandContext } from './context';
 
@@ -288,8 +289,10 @@ d('escrime artistique (docs/adr/0088)', () => {
       performanceId: p,
       status: 'called',
     });
+    // 7 types de l'ADR-0088 déjà posés ; le 8e (relevé de temps) est ajouté ensuite
     expect(new Set(db.eventLog.getSince(id).map(e => e.type)).size).toBe(7);
     const facts = projectCompetition(db.eventLog.getSince(id) as never);
+    expect(Object.keys(ARTISTIC_EVENT)).toHaveLength(8);
     expect(facts.rounds).toHaveLength(0);
   });
 
@@ -598,6 +601,25 @@ d('escrime artistique (docs/adr/0088)', () => {
         ['T2', 182_000],
       ]);
       expect(t.divergence).toEqual({ durationMs: 2_000, oppositionMs: 0 });
+    });
+
+    it('combattants engagés : bornes 1 et 20 acceptées, 0 et 21 refusées ; le rejeu sportif ignore les relevés', async () => {
+      const { id, base } = await setup('battle');
+      await call('markArtisticTime', { ...base, timekeeperId: 'T1', kind: 'performance_start' });
+      const op = (fighters: number) =>
+        call('markArtisticTime', {
+          ...base,
+          timekeeperId: 'T1',
+          kind: 'opposition_start',
+          fighters,
+        });
+      await expect(op(0)).rejects.toBeDefined();
+      await expect(op(21)).rejects.toBeDefined();
+      await op(20);
+      await call('markArtisticTime', { ...base, timekeeperId: 'T1', kind: 'opposition_stop' });
+      await op(1);
+      const facts = projectCompetition(db.eventLog.getSince(id) as never);
+      expect(facts.rounds).toHaveLength(0);
     });
 
     it('simulation (dryRun) et prestation sortie : rien n’est écrit', async () => {
