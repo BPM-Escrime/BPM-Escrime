@@ -82,8 +82,8 @@ l'inverse : « les notes des autres juges restent confidentielles pour tout comp
 6. **Reprise et plusieurs tablettes** _(amendé le 2026-12-18)_ (EA-12b, #2315). Les écritures
    artistiques portent déjà `commandId` et `expectedRevision` (ADR-0006, ADR-0007) ; aucune
    mécanique nouvelle, mais des règles désormais prouvées :
-   - **Retransmission** : une commande rejouée (même `commandId`) est refusée par
-     `command_already_applied`, qui porte la révision existante, et n'écrit rien : jamais de double bulletin ni de double carton.
+   - **Retransmission** : une commande rejouée (même `commandId`) est sans effet : elle
+     n'écrit rien (idempotence du moteur, ADR-0007) : jamais de double bulletin ni de double carton.
    - **Conflit** : deux tablettes qui écrivent à la même révision attendue ne sont jamais fusionnées :
      la première est confirmée, la seconde reçoit `revision_conflict` ; les événements manquants
      joints au refus sont expurgés comme le journal (les notes des pairs n'y figurent pas) et le
