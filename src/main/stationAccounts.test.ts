@@ -212,6 +212,19 @@ describe('compte initial du mode --server (docs/adr/0060, lot 2)', () => {
     expect(accounts.list().map(a => a.login)).toEqual(['admin']);
   });
 
+  it('retrait explicite de station:admin au dernier administrateur refusé (ADR-0096 § 3)', () => {
+    accounts.ensureInitialAccount();
+    const [admin] = accounts.list();
+    expect(() =>
+      accounts.addGrant(
+        admin.id,
+        { kind: 'revoke', permission: 'station:admin', scope: { type: 'station' } },
+        'test'
+      )
+    ).toThrowError(expect.objectContaining({ code: 'last_admin_required' }));
+    expect(accounts.list()[0].directGrants ?? []).toEqual([]);
+  });
+
   it('un second administrateur permet de retirer le premier, jamais le dernier (ADR-0096 § 3)', () => {
     accounts.ensureInitialAccount();
     const second = accounts.create({ login: 'second', password: PASSWORD, role: 'admin' });

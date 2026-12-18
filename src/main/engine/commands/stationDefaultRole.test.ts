@@ -1,10 +1,12 @@
 /**
  * Rôle par défaut des nouveaux comptes et preuves de rôles (docs/adr/0096 §§ 2, 6)
  */
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import { logger } from '../../../shared/services/logger';
+import { stationAccountOperations } from '../../../shared/api/contractStationAccounts';
 import { createStationAccounts } from '../../stationAccounts';
 import { stationAccountHandlers as h } from './stationAccounts';
 import type { CommandContext, StationPort } from './context';
@@ -63,6 +65,33 @@ describe('defaultAccountRole (ADR-0096 § 2)', () => {
       id: string;
     };
     expect(h.setDefaultAccountRole(ctx, { roleId: role.id })).toEqual({ roleId: role.id });
+  });
+
+  it('droit station:manage_accounts pour lire et régler', () => {
+    expect(stationAccountOperations.getDefaultAccountRole.permissions).toEqual([
+      'station:manage_accounts',
+    ]);
+    expect(stationAccountOperations.setDefaultAccountRole.permissions).toEqual([
+      'station:manage_accounts',
+    ]);
+  });
+
+  it('un rôle personnalisé ne porte jamais station:* ni remote:* : refusé dès sa création', () => {
+    for (const permission of ['station:admin', 'remote:admin']) {
+      expect(() => h.createRole(ctx, { name: 'Pirate', permissions: [permission] })).toThrowError(
+        expect.objectContaining({ code: 'permission_denied' })
+      );
+    }
+  });
+
+  it('changement écrit au journal ordinaire (logger), identifiant seulement', () => {
+    const info = vi.spyOn(logger, 'info');
+    try {
+      h.setDefaultAccountRole(ctx, { roleId: 'checkIn' });
+      expect(info.mock.calls.some(c => String(c[1]).includes('checkIn'))).toBe(true);
+    } finally {
+      info.mockRestore();
+    }
   });
 
   it('ne crée aucun compte et ne change aucun compte existant', () => {

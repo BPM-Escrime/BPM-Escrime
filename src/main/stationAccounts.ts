@@ -510,7 +510,13 @@ export function createStationAccounts(
 
   // Dernier administrateur protégé (ADR-0096 § 3) : en --server, jamais zéro compte `admin`
   const assertAdminRemains = (before: StoredAccount[], after: StoredAccount[]) => {
-    const count = (list: StoredAccount[]) => list.filter(a => hasSystemRole(a, 'admin')).length;
+    // Administrateur actif : rôle admin et `station:admin` non retiré par une attribution
+    const count = (list: StoredAccount[]) =>
+      list.filter(
+        a =>
+          hasSystemRole(a, 'admin') &&
+          !(a.directGrants ?? []).some(g => g.kind === 'revoke' && g.permission === 'station:admin')
+      ).length;
     if (options.serverMode && count(before) > 0 && count(after) === 0) {
       throw new CommandError(
         'last_admin_required',
@@ -755,7 +761,9 @@ export function createStationAccounts(
         directGrants: [...kept, grant],
         updatedAt: grant.at,
       };
-      save(accounts.map(a => (a.id === accountId ? next : a)));
+      const updated = accounts.map(a => (a.id === accountId ? next : a));
+      assertAdminRemains(accounts, updated);
+      save(updated);
       return view(next);
     },
 
