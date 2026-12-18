@@ -2554,22 +2554,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#référence-des-outils-145" class="md-nav__link">
+  <a href="#référence-des-outils-146" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Référence des outils (145)
+        Référence des outils (146)
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Référence des outils (145)">
+    <nav class="md-nav" aria-label="Référence des outils (146)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#en-lecture-54" class="md-nav__link">
+  <a href="#en-lecture-55" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        En lecture (54)
+        En lecture (55)
       </span>
     </span>
   </a>
@@ -3131,6 +3131,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code>get_artistic_state</code> — État artistique de l’épreuve
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#list_artistic_judge_accounts--comptes-liables-à-un-juge-artistique" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>list_artistic_judge_accounts</code> — Comptes liables à un juge artistique
       </span>
     </span>
   </a>
@@ -4953,22 +4964,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#référence-des-outils-145" class="md-nav__link">
+  <a href="#référence-des-outils-146" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Référence des outils (145)
+        Référence des outils (146)
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Référence des outils (145)">
+    <nav class="md-nav" aria-label="Référence des outils (146)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#en-lecture-54" class="md-nav__link">
+  <a href="#en-lecture-55" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        En lecture (54)
+        En lecture (55)
       </span>
     </span>
   </a>
@@ -5530,6 +5541,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code>get_artistic_state</code> — État artistique de l’épreuve
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#list_artistic_judge_accounts--comptes-liables-à-un-juge-artistique" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>list_artistic_judge_accounts</code> — Comptes liables à un juge artistique
       </span>
     </span>
   </a>
@@ -7056,9 +7078,9 @@ compris) reste à faire, de même que le calcul du tableau déplacé de <code>sr
 <code>src/shared</code>, les cartons dans <code>record_score</code> et l'affectation des arbitres par <code>refereeManager</code>.</p>
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-<h2 id="référence-des-outils-145">Référence des outils (145)<a class="headerlink" href="#référence-des-outils-145" title="Permanent link">&para;</a></h2>
+<h2 id="référence-des-outils-146">Référence des outils (146)<a class="headerlink" href="#référence-des-outils-146" title="Permanent link">&para;</a></h2>
 <p>Générée depuis les schémas des outils (<code>src/main/mcp/*Tools.ts</code>).</p>
-<h3 id="en-lecture-54">En lecture (54)<a class="headerlink" href="#en-lecture-54" title="Permanent link">&para;</a></h3>
+<h3 id="en-lecture-55">En lecture (55)<a class="headerlink" href="#en-lecture-55" title="Permanent link">&para;</a></h3>
 <h3 id="list_competitions--lister-les-épreuves"><code>list_competitions</code> — Lister les épreuves<a class="headerlink" href="#list_competitions--lister-les-épreuves" title="Permanent link">&para;</a></h3>
 <p><em>lecture.</em> Épreuves enregistrées : titre, date, arme, sexe, catégorie, journée, phase en cours.</p>
 <p>Aucun argument.</p>
@@ -8023,6 +8045,26 @@ compris) reste à faire, de même que le calcul du tableau déplacé de <code>sr
 <p>Aucun argument.</p>
 <h3 id="get_artistic_state--état-artistique-de-lépreuve"><code>get_artistic_state</code> — État artistique de l’épreuve<a class="headerlink" href="#get_artistic_state--état-artistique-de-lépreuve" title="Permanent link">&para;</a></h3>
 <p><em>lecture.</em> État artistique de l’épreuve rejoué du journal : profil, jury, prestations (états, bulletins reçus, pénalités décidées), notes explicables par juge (N1, N2, total), note finale et classement. Calcul du domaine, jamais de l’écran.</p>
+<table>
+<thead>
+<tr>
+<th>Argument</th>
+<th>Type</th>
+<th>Requis</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>competitionId</code></td>
+<td>string</td>
+<td>oui</td>
+<td>Identifiant de la compétition (list_competitions)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="list_artistic_judge_accounts--comptes-liables-à-un-juge-artistique"><code>list_artistic_judge_accounts</code> — Comptes liables à un juge artistique<a class="headerlink" href="#list_artistic_judge_accounts--comptes-liables-à-un-juge-artistique" title="Permanent link">&para;</a></h3>
+<p><em>lecture.</em> Comptes du poste qu’on peut lier à un juge du jury : identifiant et nom de connexion des comptes qui voient cette épreuve (ni rôle, ni mot de passe). Poste sans comptes : liste vide. Sert à composer le jury avec « accounts » (ADR-0097).</p>
 <table>
 <thead>
 <tr>
