@@ -6,7 +6,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, FileDown } from 'lucide-react';
+import { ArrowLeft, FileDown, FileSpreadsheet } from 'lucide-react';
 import type {
   ClubBoutFilter,
   ClubMember,
@@ -31,7 +31,7 @@ import { useClubApi } from '../../api/clubApi';
 import { Button } from '../common/Button';
 import { TouchZoneHeatmap } from '../analytics/TouchZoneHeatmap';
 import { BodyZoneFigure } from './BodyZoneFigure';
-import { emptyBodyZoneCounts, touchZonesFromBody } from '../../../shared/domain/club/bodyZones';
+import { emptyBodyZoneCounts, touchZonesOf } from '../../../shared/domain/club/bodyZones';
 import { EmptyState } from '../common/EmptyState';
 import { ClubMemberTimeline } from './ClubMemberTimeline';
 import { localToday } from '../../../shared/utils/birthDate';
@@ -40,25 +40,25 @@ import {
   exportClubMemberSheetToPDF,
 } from '../../../shared/utils/pdfExport/clubStatsPdf';
 import { useToast } from '../Toast';
+import { memberStatsToRows } from '../../../shared/utils/clubMemberStatsRows';
+import { toCsv } from '../../../shared/utils/clubInventory';
+import { exportFileName } from '../../../shared/utils/fileNames';
+import { saveSpreadsheetFile, saveTextFile } from './clubFiles';
 
 type Scope = 'season' | 'quarter' | 'month' | 'session' | 'all';
 
 const today = () => localToday();
 const pct = (r: number) => `${Math.round(r * 100)} %`;
 const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
-/** Comptes par zone ; absents (ancien poste) → zéro */
-const NO_ZONES = { A: 0, B: 0, C: 0 };
-const zoneTotal = (z: { A: number; B: number; C: number } = NO_ZONES) => z.A + z.B + z.C;
 /**
  * Zones de touche A/B/C d'un mannequin : celles de la tablette (Sabre Laser) si comptées, sinon
  * déduites des zones du corps (ADR-0058)
  */
 const touchSplit = (
   zones: { A: number; B: number; C: number } | undefined,
-  corps: Parameters<typeof touchZonesFromBody>[0] | undefined
+  corps: Parameters<typeof touchZonesOf>[1]
 ) => {
-  const z =
-    zoneTotal(zones) > 0 ? (zones ?? NO_ZONES) : touchZonesFromBody(corps ?? emptyBodyZoneCounts());
+  const z = touchZonesOf(zones, corps);
   return { zoneA: z.A, zoneB: z.B, zoneC: z.C };
 };
 
@@ -209,6 +209,26 @@ export const ClubStatsPanel: React.FC<{ clubId: string; settings?: ClubSettings 
     }
   };
 
+  /** Statistiques détaillées du membre ouvert (bilan, zones, combats, assiduité) → CSV ou Excel */
+  const exportDetail = async (kind: 'csv' | 'xlsx') => {
+    if (!selected || !report) return;
+    const rows = memberStatsToRows(
+      { name: name(selected), periodLabel: periodLabel(), report, opponentName: name, remarks },
+      t
+    );
+    const file = exportFileName(['stats-club', name(selected), periodLabel()], kind);
+    const title = t('clubStats.export_detail');
+    try {
+      const done =
+        kind === 'csv'
+          ? await saveTextFile(file, toCsv(rows), title, 'csv')
+          : await saveSpreadsheetFile(file, rows, title);
+      if (done) showToast(t('clubStats.export_detail_done'), 'success');
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : String(e), 'error');
+    }
+  };
+
   const exportButton = (
     <Button
       variant="ghost"
@@ -272,6 +292,22 @@ export const ClubStatsPanel: React.FC<{ clubId: string; settings?: ClubSettings 
             <h2 className="club-card-title">{name(selected)}</h2>
             <div className="club-row">
               {exportButton}
+              <Button
+                variant="ghost"
+                icon={<FileSpreadsheet size={15} aria-hidden="true" />}
+                disabled={!report}
+                onClick={() => void exportDetail('csv')}
+              >
+                {t('clubStats.export_detail_csv')}
+              </Button>
+              <Button
+                variant="ghost"
+                icon={<FileSpreadsheet size={15} aria-hidden="true" />}
+                disabled={!report}
+                onClick={() => void exportDetail('xlsx')}
+              >
+                {t('clubStats.export_detail_xlsx')}
+              </Button>
               <Button
                 variant="ghost"
                 icon={<ArrowLeft size={15} aria-hidden="true" />}
