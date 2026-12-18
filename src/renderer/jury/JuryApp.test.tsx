@@ -64,7 +64,7 @@ describe('JuryApp', () => {
     fireEvent.change(input, { target: { value: 'ABCDE23456' } });
     fireEvent.click(screen.getByText('Se connecter'));
     // La page du jury (code) ouvre la délibération du président ; jamais pour un autre juré
-    expect(await screen.findByText(/feuille j2 juge/)).toBeInTheDocument();
+    expect(await screen.findByText('feuille j2 juge')).toBeInTheDocument();
   });
 
   it('président par code : la page passe `deliberation` à la vue (ADR-0098 § 4)', async () => {
