@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 103 | 1083 |
+| `src/shared/utils/` | 103 | 1084 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 22 |
@@ -141,9 +141,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1023** | **8997** |
+| **Total** | **1023** | **8998** |
 
-Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 994 fichiers, 8928 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1243,7 +1243,7 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/bracketTreeFull.test.ts</code> — 8 tests</summary>
+<summary><code>src/shared/utils/pdfExport/bracketTreeFull.test.ts</code> — 9 tests</summary>
 
 - **arbre entier (#2602)**
   - tableau principal puis tableaux de classement, une page chacun
@@ -1255,6 +1255,7 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - grand tableau découpé en tuiles : même en-tête
 - **arbre : rang d’entrée et club**
   - %s, tableau de %i : rang devant le nom, club imprimé et échappé _(each)_
+  - exempté : rang et club imprimés
   - tours suivants : pas de rang
 
 </details>
