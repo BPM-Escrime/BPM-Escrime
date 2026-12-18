@@ -1,0 +1,38 @@
+# ADR-0099 — Assistant de premier démarrage du serveur : sous-réseau autorisé et rôle par défaut
+
+- **Statut** : Proposée ; décidée le 2026-12-18 par Claude sur délégation du mainteneur (« Rédige et décide pour moi », #2776, assistant de premier démarrage choisi comme prochain lot le 2026-12-18). Acceptée au merge de sa PR (revue du mainteneur, sans auto-merge).
+- **Date** : 2026-12-18
+- **Tickets** : #2776 (épique Raspberry Pi), #2578 (mode serveur)
+- **Complète** : [ADR-0080](0080-administration-distante-par-defaut-mode-serveur.md) (point 2 : sous-réseau saisi à l'assistant), [ADR-0096](0096-roles-par-defaut-dernier-administrateur-serveur.md) (§ 2 : choix du rôle par défaut à l'assistant), [ADR-0075](0075-image-raspberry-pi-mot-de-passe-admin.md) et [ADR-0060](0060-mode-serveur-application-web.md) (mot de passe initial). N'amende aucune phrase existante.
+
+## Contexte
+
+ADR-0080 et ADR-0096 renvoient à « l'assistant de premier démarrage » : saisie du sous-réseau autorisé, choix du rôle par défaut des nouveaux comptes. Cet assistant n'existe pas. Aujourd'hui, en `--server`, le sous-réseau est le repli de l'ADR-0080 (réseaux privés des interfaces actives), le rôle par défaut vaut `assistant`, et le seul écran de premier démarrage est le changement obligatoire du mot de passe initial (ADR-0060). En `--server`, `station-server.json` n'est ni lu ni écrit (ADR-0029 amendée par ADR-0060) : le sous-réseau ne peut pas y être rangé sans changer cette règle.
+
+## Décision
+
+1. **L'assistant est un écran de l'application web du poste** (`--server`, ADR-0060), servi au seul compte `admin` (ADR-0054 : `station:admin`). Aucun accès console, SSH ou clavier n'est requis (critère #2776).
+2. **Déclenchement** : après le changement obligatoire du mot de passe initial, tant que l'assistant n'est pas terminé. « Plus tard » le masque pour la session ; il revient à la connexion suivante de l'`admin`. Il n'est jamais imposé à un autre rôle, et ne bloque aucune autre fonction.
+3. **Trois étapes**, chacune passable :
+   - **Sous-réseau autorisé** : une plage en notation CIDR (de /8 à /32), proposée à partir des interfaces privées actives. Une plage publique est refusée ; il n'existe pas de valeur « tout » (ADR-0080). La plage doit contenir l'adresse du navigateur qui la saisit, sinon refus (pas de verrouillage de l'administrateur par lui-même).
+   - **Rôle par défaut des nouveaux comptes** : valeur de `defaultAccountRole` par les opérations dédiées de l'ADR-0096 (`setDefaultAccountRole`), mêmes refus.
+   - **Récapitulatif** : adresse du serveur, sous-réseau retenu, rôle par défaut.
+4. **Stockage** : un fichier `<userData>/station-setup.json` (`allowedSubnet`, `completedAt`), distinct de `station-server.json` dont la règle d'ADR-0029 n'est pas touchée. Il est lu au démarrage de `--server` ; écrit seulement par la commande de l'assistant. Un fichier absent ou illisible vaut « assistant à faire, repli ADR-0080 ».
+5. **Application du sous-réseau** : écrit, il s'applique sans redémarrage du poste : le serveur relit la plage pour chaque nouvelle connexion. Une plage invalide au rechargement revient au repli, jamais à « tout ».
+6. **Contrat** (ADR-0008) : requête `getFirstSetup` (état : à faire ou terminé, plage retenue, plages proposées) ; commande `completeFirstSetup` (`allowedSubnet` facultatif, `defaultAccountRole` facultatif). Droit `station:admin`, servies au seul rôle `admin` en `--server` (ADR-0060). Erreurs : codes existants (`invalid_input`, `permission_denied`, `role_not_found`) ; aucun nouveau code. Pas d'outil MCP pour ces commandes.
+7. **Journal** : l'achèvement de l'assistant est écrit au journal ordinaire (logger) avec le sous-réseau et le rôle retenus, sans mot de passe ; pas au journal de sécurité (ADR-0054 § 8 inchangé).
+8. **Preuves exigées** (tests du lot, avant push) : plage publique refusée ; plage qui exclut l'adresse du navigateur refusée ; plage valide appliquée aux connexions suivantes sans redémarrage ; fichier illisible = repli ; commande refusée à tout rôle autre qu'`admin` ; « plus tard » ne marque pas l'assistant terminé ; chaînes de l'écran dans les 10 langues (`check:i18n`).
+
+## Conséquences
+
+- Pas de migration de base : le sous-réseau est dans un fichier du poste, le rôle par défaut dans les réglages existants.
+- Le dépôt du fichier est de la config du poste : il suit la sauvegarde du dossier de données ; il ne contient aucun secret.
+- Interdit : une plage « tout » ou publique ; un assistant qui change un mot de passe ou un droit hors des opérations existantes ; décider un droit dans l'écran.
+- Lots de code (après acceptation) : domaine pur (validation de la plage, proposition), commande et requête du contrat, lecture au démarrage du serveur, écran web et i18n, docs `MODE_SERVEUR.md`.
+
+## Alternatives écartées
+
+- **Ranger la plage dans `station-server.json`** : exige d'amender ADR-0029 / ADR-0060 (fichier ni lu ni écrit en `--server`). Écarté.
+- **Assistant à la console du Pi** : contraire au critère « aucune autre action sur le Pi » (#2776). Écarté.
+- **Plage appliquée au prochain redémarrage seulement** : l'organisateur ne voit pas l'effet de son réglage ; risque de croire le réseau fermé. Écarté.
+- **Assistant bloquant** : empêche de travailler tant qu'il n'est pas fini. Le repli d'ADR-0080 suffit. Écarté.
