@@ -108,8 +108,11 @@ d('escrime artistique : plusieurs tablettes et reprise (docs/adr/0097 § 6)', ()
     const first = ballot('j1', 7, { commandId: 'cmd-b1' });
     await call(as('juge1'), 'submitArtisticBallot', first);
     const after = await revision();
-    // Retransmission (Wi-Fi instable, double clic) : sans effet, quelle que soit la forme de la réponse
-    await call(as('juge1'), 'submitArtisticBallot', first).catch(() => undefined);
+    // Retransmission (Wi-Fi instable, double clic) : refus qui porte la révision existante (ADR-0007)
+    await expect(call(as('juge1'), 'submitArtisticBallot', first)).rejects.toMatchObject({
+      code: 'command_already_applied',
+      data: { revision: after, commandId: 'cmd-b1' },
+    });
     expect(await revision()).toBe(after);
     expect((await artisticEvents()).filter(e => e.type === 'ArtisticBallotSubmitted')).toHaveLength(
       1
@@ -130,7 +133,9 @@ d('escrime artistique : plusieurs tablettes et reprise (docs/adr/0097 § 6)', ()
       commandId: 'cmd-c1',
     };
     await call(as('juge2'), 'reportArtisticPenalty', report);
-    await call(as('juge2'), 'reportArtisticPenalty', report).catch(() => undefined);
+    await expect(call(as('juge2'), 'reportArtisticPenalty', report)).rejects.toMatchObject({
+      code: 'command_already_applied',
+    });
     expect((await artisticEvents()).filter(e => e.type === 'ArtisticPenaltyReported')).toHaveLength(
       1
     );
