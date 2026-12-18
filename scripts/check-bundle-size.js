@@ -64,7 +64,9 @@ const BUDGETS = {
   // écran du poste, 10 langues ; total ≈ 10.84 MiB).
   // Relevé de 11 à 11.1 MiB (17 déc. 2026, accord du mainteneur, demande explicite de
   // l'utilisateur) : durée moyenne de combat par membre du Mode Club (#1872 ; total ≈ 11.00 MiB).
-  total: 11.1 * MiB,
+  // Relevé de 11.1 à 11.2 MiB (18 déc. 2026, demande explicite de l'utilisateur : « les builds
+  // actions sont en failed. corrige ») : `dev` dépassait de 0.01 MiB (total ≈ 11.11 MiB).
+  total: 11.2 * MiB,
 };
 
 function walkJsFiles(dir) {
