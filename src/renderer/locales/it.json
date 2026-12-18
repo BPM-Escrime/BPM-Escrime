@@ -5324,6 +5324,8 @@
     "http_warning": "HTTP: password e dati della gara viaggiano in chiaro sulla rete.",
     "address": "In funzione. Indirizzo da inserire sulla postazione client:",
     "stopped": "Arrestato.",
+    "disk": "Disco: {{percent}} % usato, {{free}} GB liberi.",
+    "disk_warning": "Disco quasi pieno: {{percent}} % usato, {{free}} GB liberi. Liberate spazio prima del prossimo aggiornamento.",
     "error": "Avvio impossibile: {{error}}",
     "accounts_hint": "Dichiarati una sola volta, validi per tutte le gare della postazione. Ruolo assistente: inserimento punteggi e controllo presenze, senza sorteggio né tabellone. Eliminare un account o cambiarne la password disconnette la postazione client.",
     "fingerprint": "Impronta del certificato (da confrontare sulla postazione client):",

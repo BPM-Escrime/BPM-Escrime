@@ -3,6 +3,7 @@
  * par le serveur MCP, le mode --headless et, à terme, les handlers IPC de l'écran.
  * Licensed under GPL-3.0
  */
+import type { DiskUsage } from '../../../shared/domain/stations/diskUsage';
 import type { DatabaseManager } from '../../../database';
 import type { EventAuthor } from '../../../database/repos/eventLogRepo';
 import type { CompetitionSettings } from '../../../shared/types';
@@ -319,6 +320,10 @@ export interface StationPort {
     update(input: { enabled?: boolean; port?: number; allowWrite?: boolean }): Promise<McpStatus>;
     regenerateToken(): Promise<McpStatus>;
     log(): McpLogEntry[];
+  };
+  /** Espace disque du dossier de données du poste (ADR-0095 § 10) ; null : mesure indisponible */
+  disk: {
+    usage(): DiskUsage | null;
   };
   /** Dossier de sauvegarde du poste (<userData>/backup-settings.json) */
   backup: {
