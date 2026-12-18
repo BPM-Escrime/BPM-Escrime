@@ -277,18 +277,11 @@ function token() {
   }
 }
 
-/** Numéro de ticket : entier strictement positif, jamais du texte recopié tel quel (réseau ↔ fichier). */
-function ticketNumber(n) {
-  if (!Number.isSafeInteger(n) || n <= 0)
-    throw new Error(`Numéro de ticket invalide : ${String(n)}`);
-  return n;
-}
-
-async function graphql(query, variables = {}) {
+async function graphql(query) {
   const res = await fetch('https://api.github.com/graphql', {
     method: 'POST',
     headers: { Authorization: `bearer ${token()}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ query, variables }),
+    body: JSON.stringify({ query }),
   });
   const body = await res.json();
   if (!res.ok || body.errors) {
@@ -303,32 +296,12 @@ async function projectIssues(number) {
   let after = null;
   for (;;) {
     const data = await graphql(
-      `
-        query ($owner: String!, $number: Int!, $after: String) {
-          organization(login: $owner) {
-            projectV2(number: $number) {
-              items(first: 100, after: $after) {
-                pageInfo {
-                  hasNextPage
-                  endCursor
-                }
-                nodes {
-                  content {
-                    ... on Issue {
-                      number
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      `,
-      { owner: OWNER, number: ticketNumber(number), after }
+      `{ organization(login: "${OWNER}") { projectV2(number: ${number}) { items(first: 100${
+        after ? `, after: "${after}"` : ''
+      }) { pageInfo { hasNextPage endCursor } nodes { content { ... on Issue { number } } } } } } }`
     );
     const items = data.organization.projectV2.items;
-    for (const node of items.nodes)
-      if (node.content?.number) numbers.push(ticketNumber(node.content.number));
+    for (const node of items.nodes) if (node.content?.number) numbers.push(node.content.number);
     if (!items.pageInfo.hasNextPage) break;
     after = items.pageInfo.endCursor;
   }
@@ -345,8 +318,7 @@ function formatData(data) {
   );
 }
 
-async function fetchGitHub(rawNumbers) {
-  const numbers = rawNumbers.map(ticketNumber);
+async function fetchGitHub(numbers) {
   const fields = numbers
     .map(
       n =>
