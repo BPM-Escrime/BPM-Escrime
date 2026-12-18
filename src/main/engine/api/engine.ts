@@ -70,6 +70,10 @@ import {
   updateCompetitionSettings,
 } from '../commands/competitionSetup';
 import { configureDtView, getDtViewStatus } from '../commands/dtView';
+import {
+  configureArtisticJuryAccess,
+  getArtisticJuryAccessStatus,
+} from '../commands/artisticJuryAccess';
 import { clubHandlers } from '../commands/club';
 import { simulateClubSeason } from '../commands/clubSimulation';
 import { clubStationHandlers, onClubSynced } from '../commands/clubStation';
@@ -185,6 +189,9 @@ export const handlers: { [N in OperationName]: Handler<N> } = {
   deleteCompetition: (ctx, { commandId: _c, ...input }) => deleteCompetition(ctx, input),
   configureDtView: (ctx, { commandId: _c, ...input }) => configureDtView(ctx, input),
   getDtViewStatus: (ctx, input) => getDtViewStatus(ctx, input),
+  configureArtisticJuryAccess: (ctx, { commandId: _c, ...input }) =>
+    configureArtisticJuryAccess(ctx, input),
+  getArtisticJuryAccessStatus: (ctx, input) => getArtisticJuryAccessStatus(ctx, input),
   includeInSeason: (ctx, { commandId: _c, ...input }) => includeInSeason(ctx, input),
   excludeFromSeason: (ctx, { commandId: _c, ...input }) => excludeFromSeason(ctx, input),
   resetSeason: (ctx, { commandId: _c, ...input }) => resetSeason(ctx, input),

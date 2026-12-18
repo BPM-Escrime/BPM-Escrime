@@ -49,7 +49,13 @@ import { exportFileName } from '../../../shared/utils/fileNames';
 import { getCompetitionOrThrow } from './competitions';
 import { CommandError, type CommandContext } from './context';
 import { EVENT, readJournal, recordEvents } from './eventLog';
-import { keepJudges, requireOwnJudge, viewerOf, visibleJudgeIds } from './artisticAccess';
+import {
+  isNetworkActor,
+  keepJudges,
+  requireOwnJudge,
+  viewerOf,
+  visibleJudgeIds,
+} from './artisticAccess';
 import { canSeeCompetition, visibleCompetitions } from '../../../shared/domain/stations/accountsV2';
 
 type Ops = typeof artisticOperations;
@@ -64,6 +70,11 @@ function stateOf(ctx: CommandContext, competitionId: string): ArtisticState {
   return projectArtistic(events as unknown as ArtisticReplayEvent[]);
 }
 
+/** Juges du jury composé (vide : jury non composé) */
+export function juryOf(ctx: CommandContext, competitionId: string): string[] {
+  return [...(stateOf(ctx, competitionId).jury?.judgeIds ?? [])];
+}
+
 /**
  * Événements du journal lus par un compte du réseau (`getCompetitionEvents`, événements joints à
  * `revision_conflict`) : le bulletin d'un autre juge perd ses notes (phrases, critères), comme
@@ -74,7 +85,7 @@ export function redactArtisticEvents<E extends { type: string; payload: Record<s
   competitionId: string,
   events: readonly E[]
 ): E[] {
-  if (ctx.actor?.source !== 'station' || !events.some(e => e.type === EVENT.ballotSubmitted)) {
+  if (!isNetworkActor(ctx) || !events.some(e => e.type === EVENT.ballotSubmitted)) {
     return [...events];
   }
   const visible = visibleJudgeIds(viewerOf(ctx, competitionId, stateOf(ctx, competitionId)));
@@ -537,6 +548,8 @@ export function composeArtisticJury(
       },
     },
   ]);
+  // Jury recomposé : les codes des juges de l'ancienne composition tombent (ADR-0098 § 2)
+  ctx.remote?.juryAccess?.(id)?.revokeCodes();
   return { dryRun: false };
 }
 
