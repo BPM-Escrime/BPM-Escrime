@@ -217,13 +217,10 @@ export const ClubStatsPanel: React.FC<{ clubId: string; settings?: ClubSettings 
       t
     );
     const file = exportFileName(['stats-club', name(selected), periodLabel()], kind);
-    const title = t('clubStats.export_detail');
+    const title = t('club.export_menu');
     try {
-      const done =
-        kind === 'csv'
-          ? await saveTextFile(file, toCsv(rows), title, 'csv')
-          : await saveSpreadsheetFile(file, rows, title);
-      if (done) showToast(t('clubStats.export_detail_done'), 'success');
+      if (kind === 'csv') await saveTextFile(file, toCsv(rows), title, 'csv');
+      else await saveSpreadsheetFile(file, rows, title);
     } catch (e) {
       showToast(e instanceof Error ? e.message : String(e), 'error');
     }
@@ -298,7 +295,7 @@ export const ClubStatsPanel: React.FC<{ clubId: string; settings?: ClubSettings 
                 disabled={!report}
                 onClick={() => void exportDetail('csv')}
               >
-                {t('clubStats.export_detail_csv')}
+                {t('club.export_csv')}
               </Button>
               <Button
                 variant="ghost"
@@ -306,7 +303,7 @@ export const ClubStatsPanel: React.FC<{ clubId: string; settings?: ClubSettings 
                 disabled={!report}
                 onClick={() => void exportDetail('xlsx')}
               >
-                {t('clubStats.export_detail_xlsx')}
+                {t('club.export_excel')}
               </Button>
               <Button
                 variant="ghost"

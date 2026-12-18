@@ -73,11 +73,7 @@ export function memberStatsToRows(data: MemberStatsExport, t: StatsT): StatsRow[
     const received = touchZonesOf(s.zonesReceived, s.corpsReceived);
     section(
       t('fencerDetail.touch_split'),
-      [
-        t('clubStats.col_zone'),
-        t('fencerDetail.touches_given'),
-        t('fencerDetail.touches_received'),
-      ],
+      ['', t('fencerDetail.touches_given'), t('fencerDetail.touches_received')],
       (['A', 'B', 'C'] as const).map(z => [z, given[z], received[z]])
     );
 
@@ -85,11 +81,7 @@ export function memberStatsToRows(data: MemberStatsExport, t: StatsT): StatsRow[
     const corpsReceived = s.corpsReceived ?? emptyBodyZoneCounts();
     section(
       t('clubStats.body_zones_title'),
-      [
-        t('clubStats.col_zone'),
-        t('fencerDetail.touches_given'),
-        t('fencerDetail.touches_received'),
-      ],
+      ['', t('fencerDetail.touches_given'), t('fencerDetail.touches_received')],
       BODY_ZONE_CODES.filter(z => corpsGiven[z] + corpsReceived[z] > 0).map(z => [
         t(`bodyZone.${z}`),
         corpsGiven[z],
@@ -97,17 +89,29 @@ export function memberStatsToRows(data: MemberStatsExport, t: StatsT): StatsRow[
       ])
     );
 
-    const extras: StatsRow[] = [];
-    if (s.salveBouts > 0) extras.push([t('clubStats.col_salves'), s.salves, s.salveBouts]);
-    if (s.cardBouts > 0) {
-      for (const c of ['B', 'J', 'R', 'N', 'P'] as const) {
-        extras.push([t(`clubStats.card_${c}`), s.cards[c], s.cardBouts]);
-      }
-    }
+    // Salves (ADR-0056) et cartons (ADR-0094) : seulement si des combats les ont relevés
     section(
-      t('clubStats.section_counts'),
-      [t('clubStats.col_label'), t('clubStats.col_total'), t('clubStats.col_counted_bouts')],
-      extras
+      t('clubStats.col_salves'),
+      [t('clubStats.col_bouts'), t('clubStats.col_salves')],
+      s.salveBouts > 0 ? [[s.salveBouts, s.salves]] : []
+    );
+    section(
+      t('clubStats.col_cards'),
+      [t('clubStats.col_bouts'), t('clubStats.col_cards')],
+      s.cardBouts > 0
+        ? [
+            [
+              s.cardBouts,
+              t('clubStats.cards_detail', {
+                white: s.cards.B,
+                yellow: s.cards.J,
+                red: s.cards.R,
+                black: s.cards.N,
+                p: s.cards.P,
+              }),
+            ],
+          ]
+        : []
     );
   }
 
@@ -141,16 +145,16 @@ export function memberStatsToRows(data: MemberStatsExport, t: StatsT): StatsRow[
 
   const result = { V: 'timeline_win', D: 'timeline_loss', N: 'timeline_draw' } as const;
   section(
-    t('clubStats.section_bouts'),
+    t('clubStats.col_bouts'),
     [
-      t('clubStats.col_date'),
+      t('pdf.col_date'),
       t('clubStats.col_opponent'),
       t('clubStats.col_result'),
       t('pdf.col_td'),
       t('pdf.col_tr'),
       t('pdf.col_index'),
-      t('clubStats.col_form_win_rate'),
-      t('clubStats.col_form_indice'),
+      t('clubStats.timeline_form', { n: report.timeline?.window ?? 0 }),
+      `${t('pdf.col_index')} (${report.timeline?.window ?? 0})`,
     ],
     (report.timeline?.form ?? []).map(p => [
       p.date,
@@ -167,20 +171,20 @@ export function memberStatsToRows(data: MemberStatsExport, t: StatsT): StatsRow[
   section(
     t('clubStats.section_attendance'),
     [
-      t('clubStats.col_date'),
+      t('pdf.col_date'),
       t('clubStats.session'),
-      t('clubStats.col_present'),
+      t('status.checked_in'),
       t('clubStats.col_bouts'),
       t('pdf.col_v'),
       t('pdf.col_d'),
       t('clubStats.col_draws'),
       t('pdf.col_index'),
-      t('clubStats.col_remark'),
+      t('clubFeedback.remarks'),
     ],
     (report.timeline?.sessions ?? []).map(x => [
       x.date,
       x.label ?? '',
-      x.present ? t('clubStats.yes') : t('clubStats.no'),
+      x.present ? t('actions.yes') : t('actions.no'),
       x.bouts,
       x.victories,
       x.defeats,
@@ -192,7 +196,7 @@ export function memberStatsToRows(data: MemberStatsExport, t: StatsT): StatsRow[
 
   section(
     t('clubFeedback.remarks'),
-    [t('clubStats.col_date'), t('clubStats.session'), t('clubStats.col_remark')],
+    [t('pdf.col_date'), t('clubStats.session'), t('clubFeedback.remarks')],
     (data.remarks ?? []).map(r => [r.date, r.label ?? '', r.text])
   );
 

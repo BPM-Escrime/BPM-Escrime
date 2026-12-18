@@ -63,9 +63,9 @@ describe('statistiques détaillées d’un membre en lignes (#1872)', () => {
   it('sans zone, carton ni combat détaillé : seules les sections renseignées apparaissent', () => {
     const out = titles(run(base()));
     expect(out).toContain('clubStats.section_summary');
-    expect(out).not.toContain('clubStats.section_bouts');
+    expect(out).not.toContain('clubStats.col_bouts');
     expect(out).not.toContain('clubStats.section_attendance');
-    expect(out).not.toContain('clubStats.section_counts');
+    expect(out).not.toContain('clubStats.col_salves');
     expect(out).not.toContain('clubStats.head_to_head');
   });
 
@@ -125,9 +125,8 @@ describe('statistiques détaillées d’un membre en lignes (#1872)', () => {
         }),
       })
     );
-    expect(rows).toContainEqual(['clubStats.col_salves', 7, 2]);
-    expect(rows).toContainEqual(['clubStats.card_J', 2, 2]);
-    expect(rows).toContainEqual(['clubStats.card_P', 1, 2]);
+    expect(rows).toContainEqual([2, 7]);
+    expect(rows).toContainEqual([2, 'clubStats.cards_detail']);
   });
 
   it('combats, assiduité, face-à-face, progression et remarques', () => {
@@ -184,7 +183,7 @@ describe('statistiques détaillées d’un membre en lignes (#1872)', () => {
       'fencerDetail.touch_split',
       'clubStats.progression',
       'clubStats.head_to_head',
-      'clubStats.section_bouts',
+      'clubStats.col_bouts',
       'clubStats.section_attendance',
       'clubFeedback.remarks',
     ]);
@@ -200,7 +199,7 @@ describe('statistiques détaillées d’un membre en lignes (#1872)', () => {
       '100 %',
       2,
     ]);
-    expect(rows).toContainEqual(['2026-11-03', 'Mardi', 'clubStats.yes', 2, 1, 1, 0, '+2', 'Bien']);
+    expect(rows).toContainEqual(['2026-11-03', 'Mardi', 'actions.yes', 2, 1, 1, 0, '+2', 'Bien']);
     expect(rows[rows.length - 1]).toEqual(['2026-11-03', '', 'Solide']);
   });
 });
