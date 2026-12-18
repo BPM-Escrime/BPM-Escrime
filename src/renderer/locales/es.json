@@ -5763,6 +5763,13 @@
     "judge_accounts": "Cuentas de los jueces",
     "judge_accounts_hint": "Vincula cada juez a una cuenta del puesto: en la red, una cuenta solo escribe y lee la hoja de su juez.",
     "judge_account": "Cuenta del juez",
-    "judge_account_none": "Ninguna cuenta"
+    "judge_account_none": "Ninguna cuenta",
+    "tablet_sync_synced": "Enviado",
+    "tablet_sync_pending": "Enviando…",
+    "tablet_sync_offline": "Sin conexión",
+    "tablet_sync_error": "No guardado",
+    "tablet_sync_offline_hint": "No se guarda nada hasta que vuelva la conexión: vuelva a introducir la nota entonces.",
+    "tablet_no_performance": "No hay ninguna actuación que puntuar por el momento.",
+    "tablet_unlinked": "Esta cuenta no está vinculada a ningún juez del jurado: pida a la Dirección técnica que la vincule."
   }
 }

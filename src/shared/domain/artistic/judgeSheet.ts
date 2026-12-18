@@ -81,3 +81,23 @@ export function sameSheet(
   const keys = new Set([...Object.keys(ca), ...Object.keys(cb)]);
   return [...keys].every(k => (ca[k] ?? null) === (cb[k] ?? null));
 }
+
+/** Étapes où un juge note, de la plus prioritaire à la moins (vue du juge sur tablette, ADR-0097 § 7). */
+const NOTABLE_ORDER = ['running', 'finished', 'ready', 'called'] as const;
+
+/**
+ * Prestation à noter par défaut : celle en cours, sinon la première terminée non délibérée, sinon
+ * la prochaine prête puis appelée ; à égalité de priorité, le plus petit ordre de passage.
+ * Rend `null` quand aucune prestation n'attend de note.
+ */
+export function performanceToJudge<
+  T extends { performanceId: string; order: number; status: string },
+>(performances: readonly T[]): T | null {
+  for (const status of NOTABLE_ORDER) {
+    const found = performances
+      .filter(p => p.status === status)
+      .sort((a, b) => a.order - b.order)[0];
+    if (found) return found;
+  }
+  return null;
+}

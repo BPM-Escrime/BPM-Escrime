@@ -481,6 +481,18 @@ export const artisticOperations = {
     permissions: ['competition:read'],
     mcp: { name: 'get_artistic_ballot', title: 'Bulletin d’un juge artistique' },
   }),
+  getArtisticSeat: query({
+    description:
+      'Place de l’appelant dans le jury d’une épreuve artistique : poste local (« station »), Direction technique (« directorate »), compte lié à un juge (« judge ») ou compte sans lien (« none »). Rend le juge lié (absent pour le poste local) et si ce juge préside. Sert à ouvrir la vue du juge sur tablette (ADR-0097 § 7) ; aucune note.',
+    input: z.object({ competitionId: CompetitionId }),
+    output: z.object({
+      kind: z.enum(['station', 'directorate', 'judge', 'none']),
+      judgeId: z.string().nullable(),
+      president: z.boolean(),
+    }),
+    permissions: ['competition:read'],
+    mcp: { name: 'get_artistic_seat', title: 'Place dans le jury artistique' },
+  }),
   reportArtisticPenalty: command({
     description:
       'Signale une faute (carton) vue par un juge du jury : programme, phrase concernée (absente : incident hors phrase), temps de prestation, couleur, motif du tableau du profil (« other » : montant fixé à la décision), auteur. Un signalement n’est jamais une pénalité : 0 déduit tant qu’aucune décision acceptée (decideArtisticIncident). Les signalements du même programme, de la même phrase et du même motif forment un incident ; la proximité de temps seule n’agrège pas. Refusé sur une prestation validée, publiée ou sortie.',

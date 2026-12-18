@@ -714,4 +714,34 @@ d('comptes du réseau liés aux juges (docs/adr/0097)', () => {
       call(local, 'listArtisticJudgeAccounts', { competitionId: 'inconnue' })
     ).rejects.toMatchObject({ code: 'competition_not_found' });
   });
+  it('place dans le jury : poste, juge lié, président, Direction liée ou non, compte sans lien (ADR-0097 § 7)', async () => {
+    const seat = (ctx: CommandContext) => call(ctx, 'getArtisticSeat', { competitionId });
+    await expect(seat(local)).resolves.toEqual({
+      kind: 'station',
+      judgeId: null,
+      president: false,
+    });
+    await expect(seat(as('juge1'))).resolves.toEqual({
+      kind: 'judge',
+      judgeId: 'j1',
+      president: true,
+    });
+    await expect(seat(as('juge2'))).resolves.toEqual({
+      kind: 'judge',
+      judgeId: 'j2',
+      president: false,
+    });
+    await expect(seat(as('sans-lien'))).resolves.toEqual({
+      kind: 'none',
+      judgeId: null,
+      president: false,
+    });
+    await expect(seat(as('dt'))).resolves.toEqual({
+      kind: 'directorate',
+      judgeId: null,
+      president: false,
+    });
+    // Aucune note dans la réponse
+    expect(Object.keys(await seat(as('juge1'))).sort()).toEqual(['judgeId', 'kind', 'president']);
+  });
 });

@@ -27,8 +27,9 @@ describe('correspondance des anciens droits (ADR-0054 § 1)', () => {
     expect(LEGACY_RIGHTS.decideArtisticIncident).toBe('competition:write');
     expect(LEGACY_RIGHTS.reopenArtisticPerformance).toBe('competition:write');
     expect(LEGACY_RIGHTS.listArtisticJudgeAccounts).toBe('competition:write');
+    expect(LEGACY_RIGHTS.getArtisticSeat).toBe('competition:read');
     // ADR-0088 : 20 opérations (9 commandes de base + clôture + chronométrage + 2 signalements + 5 requêtes)
-    // + ADR-0097 § 5 : liste des comptes à lier aux juges
-    expect(Object.keys(artisticOperations)).toHaveLength(21);
+    // + ADR-0097 § 5 : liste des comptes à lier aux juges ; § 7 : place dans le jury
+    expect(Object.keys(artisticOperations)).toHaveLength(22);
   });
 });

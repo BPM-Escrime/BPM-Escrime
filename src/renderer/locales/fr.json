@@ -5763,6 +5763,13 @@
     "judge_accounts": "Comptes des juges",
     "judge_accounts_hint": "Lier chaque juge à un compte du poste : sur le réseau, un compte n'écrit et ne lit que le bulletin de son juge.",
     "judge_account": "Compte du juge",
-    "judge_account_none": "Aucun compte"
+    "judge_account_none": "Aucun compte",
+    "tablet_sync_synced": "Envoyé",
+    "tablet_sync_pending": "Envoi en cours…",
+    "tablet_sync_offline": "Hors ligne",
+    "tablet_sync_error": "Non enregistré",
+    "tablet_sync_offline_hint": "Rien n’est enregistré tant que la connexion n’est pas revenue : revenez saisir la note.",
+    "tablet_no_performance": "Aucune prestation à noter pour le moment.",
+    "tablet_unlinked": "Ce compte n’est lié à aucun juge du jury : demandez à la Direction technique de le lier."
   }
 }

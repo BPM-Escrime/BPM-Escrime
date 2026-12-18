@@ -4,6 +4,7 @@ import {
   markMissing,
   nextPhraseToMark,
   patchPhrase,
+  performanceToJudge,
   phraseIdOf,
   sameSheet,
   type PhraseMark,
@@ -65,5 +66,37 @@ describe('feuille de juge (#2312)', () => {
     expect(sameSheet(sheet([5]), sheet([6]))).toBe(false);
     expect(sameSheet(sheet([5]), markMissing(sheet([5]), 1))).toBe(false);
     expect(sameSheet(sheet([5]), sheet([5]), { a: 3 }, { a: null })).toBe(false);
+  });
+});
+
+describe('prestation à noter par défaut (ADR-0097 § 7)', () => {
+  const perf = (performanceId: string, order: number, status: string) => ({
+    performanceId,
+    order,
+    status,
+  });
+  it('en cours d’abord, puis terminée, prête, appelée ; plus petit ordre à égalité', () => {
+    const all = [
+      perf('a', 1, 'validated'),
+      perf('b', 2, 'called'),
+      perf('c', 3, 'finished'),
+      perf('d', 4, 'running'),
+      perf('e', 5, 'running'),
+    ];
+    expect(performanceToJudge(all)?.performanceId).toBe('d');
+    expect(performanceToJudge(all.filter(p => p.status !== 'running'))?.performanceId).toBe('c');
+    expect(performanceToJudge([perf('x', 2, 'ready'), perf('y', 1, 'called')])?.performanceId).toBe(
+      'x'
+    );
+  });
+  it('rien à noter : planifiée, délibérée, validée, publiée, retirée', () => {
+    expect(
+      performanceToJudge(
+        ['planned', 'deliberating', 'validated', 'published', 'withdrawn'].map((s, i) =>
+          perf(`p${i}`, i, s)
+        )
+      )
+    ).toBeNull();
+    expect(performanceToJudge([])).toBeNull();
   });
 });

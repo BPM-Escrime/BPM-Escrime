@@ -5763,6 +5763,13 @@
     "judge_accounts": "評判帳戶",
     "judge_accounts_hint": "將每位評判連結至本站帳戶：在網絡上，帳戶只能填寫及查閱所屬評判的評分表。",
     "judge_account": "評判帳戶",
-    "judge_account_none": "沒有帳戶"
+    "judge_account_none": "沒有帳戶",
+    "tablet_sync_synced": "已送出",
+    "tablet_sync_pending": "傳送中…",
+    "tablet_sync_offline": "離線",
+    "tablet_sync_error": "未儲存",
+    "tablet_sync_offline_hint": "連線恢復前不會儲存任何內容：屆時請重新輸入分數。",
+    "tablet_no_performance": "目前沒有可評分的表現。",
+    "tablet_unlinked": "此帳戶未連結到任何評審團評判：請要求技術總監將其連結。"
   }
 }

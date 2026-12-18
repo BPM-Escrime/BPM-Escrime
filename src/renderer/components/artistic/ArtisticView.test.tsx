@@ -20,6 +20,7 @@ const useIsArtistic = vi.fn();
 vi.mock('../../hooks/useArtisticState', () => ({
   useArtisticState: (...a: unknown[]) => useArtisticState(...a),
   useIsArtistic: (...a: unknown[]) => useIsArtistic(...a),
+  useArtisticSeat: () => ({ kind: 'station', judgeId: null, president: false }),
   useArtisticBallot: () => EMPTY_BALLOT,
   useArtisticDeliberation: () => null,
   useArtisticTiming: () => ({ timing: null, clockOffset: 0 }),

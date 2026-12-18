@@ -5763,6 +5763,13 @@
     "judge_accounts": "Judge accounts",
     "judge_accounts_hint": "Link each judge to a station account: on the network, an account only writes and reads its own judge's ballot.",
     "judge_account": "Judge account",
-    "judge_account_none": "No account"
+    "judge_account_none": "No account",
+    "tablet_sync_synced": "Sent",
+    "tablet_sync_pending": "Sending…",
+    "tablet_sync_offline": "Offline",
+    "tablet_sync_error": "Not saved",
+    "tablet_sync_offline_hint": "Nothing is saved until the connection is back: enter the mark again then.",
+    "tablet_no_performance": "No performance to mark right now.",
+    "tablet_unlinked": "This account is not linked to any judge of the jury: ask the technical direction to link it."
   }
 }
