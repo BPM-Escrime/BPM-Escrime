@@ -46,7 +46,8 @@ la plus basse. Le barème des motifs classiques n'est pas confirmé.
    `deliberating` ; une prestation publiée ne se rouvre pas (`artistic_reopen_refused`).
 8. **Indépendance des juges** : `getArtisticDeliberation` accepte `viewerJudgeId` ; tant que ce juge
    n'a pas clos ses bulletins, les notes de ses pairs sont masquées (`viewerRestricted`) ; la note finale, qui en laisserait déduire la note d'un pair, l'est aussi (`counters.final` nul). Un `viewerJudgeId` absent du jury est la vue du DT : tout est visible. La restriction vaut pour cette requête (vue du juge) ; l'écran du poste
-   (`getArtisticState`, classement) est la vue du DT et n'est pas restreint. Limite assumée : sur le
+   (`getArtisticState`, classement) est la vue du DT et n'est pas restreint _(amendé le 2026-12-17,
+   ADR-0097 : remplace « n'est pas restreint » pour un compte du réseau, restreint ci-dessous)_. Limite assumée : sur le
    poste seul, l'identité est déclarée, non authentifiée.
    _(Amendé le 2026-12-17, ADR-0097 : remplace « la restriction réelle des vues des juges viendra
    avec les tablettes (#1982, #2315) » et restreint « l'écran du poste (`getArtisticState`,

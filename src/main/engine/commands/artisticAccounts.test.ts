@@ -246,6 +246,8 @@ d('comptes du réseau liés aux juges (docs/adr/0097)', () => {
       const own = await call(as('juge2'), 'getArtisticState', { competitionId });
       expect(own.performances[0].score.final).toBeNull();
       expect(own.performances[0].score.meanTotal).toBeNull();
+      expect(own.performances[0].score.meanN1).toBeNull();
+      expect(own.performances[0].score.meanN2).toBeNull();
       expect(own.ranking).toEqual([]);
       const dt = await call(as('dt'), 'getArtisticState', { competitionId });
       expect(dt.performances[0].score.final).not.toBeNull();
@@ -526,6 +528,81 @@ d('comptes du réseau liés aux juges (docs/adr/0097)', () => {
       });
       expect(d.judges.filter((j: any) => j.scores !== null)).toHaveLength(3);
     });
+  });
+
+  it('classique : les moyennes de chaque programme sont masquées avant validation', async () => {
+    const other = db.createCompetition({
+      title: 'Classique',
+      date: new Date('2026-12-17'),
+      weapon: Weapon.LASER,
+      gender: Gender.MIXED,
+      category: Category.SENIOR,
+    }).id;
+    await call(local, 'setArtisticProfile', {
+      competitionId: other,
+      profileId: 'classical-ffe-2024-v4.1',
+    });
+    await call(local, 'composeArtisticJury', {
+      competitionId: other,
+      judgeIds: ['j1', 'j2'],
+      accounts: [{ judgeId: 'j2', accountId: acc.juge2 }],
+    });
+    const p = (
+      await call(local, 'registerArtisticPerformance', {
+        competitionId: other,
+        title: 'C',
+        order: 1,
+        fencerIds: [],
+      })
+    ).performanceId;
+    const six = Object.fromEntries(
+      ['scenario', 'staging', 'costumes', 'theatrical', 'physical', 'space'].map(k => [k, 7])
+    );
+    for (const judgeId of ['j1', 'j2']) {
+      for (const program of ['technique', 'free']) {
+        await call(local, 'submitArtisticBallot', {
+          competitionId: other,
+          performanceId: p,
+          program,
+          judgeId,
+          phrases: phrases(judgeId === 'j1' ? 9 : 5),
+          criteria: program === 'free' ? six : {},
+        });
+      }
+    }
+    const read = async (ctx: CommandContext) =>
+      (await call(ctx, 'getArtisticState', { competitionId: other })).performances[0];
+    const all = await read(local);
+    expect(all.technique.score).not.toBeNull();
+    expect(all.free.score).not.toBeNull();
+    const own = await read(as('juge2'));
+    expect(own.technique.score).toBeNull();
+    expect(own.technique.meanTechnical).toBeNull();
+    expect(own.free.score).toBeNull();
+    expect(own.free.meanTechnical).toBeNull();
+    expect(own.technique.judges.map((j: any) => j.judgeId)).toEqual(['j2']);
+  });
+
+  it('chronométreurs : non liés, le relevé reste au droit de saisie seul (ADR-0097 § 4)', async () => {
+    const timed = (
+      await call(local, 'registerArtisticPerformance', {
+        competitionId,
+        title: 'Duel',
+        order: 2,
+        category: 'duel',
+        fencerIds: [],
+      })
+    ).performanceId;
+    for (const login of ['juge1', 'sans-lien']) {
+      await expect(
+        call(as(login), 'markArtisticTime', {
+          competitionId,
+          performanceId: timed,
+          timekeeperId: `t-${login}`,
+          kind: 'performance_start',
+        })
+      ).resolves.toHaveProperty('at');
+    }
   });
 
   it('le droit de saisie reste exigé par le transport : la liaison n’accorde rien', () => {
