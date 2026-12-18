@@ -600,3 +600,23 @@
   background: var(--color-surface);
   color: var(--color-text);
 }
+
+.artistic-links {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.artistic-links legend {
+  font-weight: 600;
+  padding: 0 var(--space-1);
+}
+
+.artistic-field--inline {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}

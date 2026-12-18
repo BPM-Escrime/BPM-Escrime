@@ -1124,7 +1124,9 @@
     "artistic_incident_not_found": "Incident introuvable.",
     "artistic_incident_threshold_not_met": "Seuil de juges non atteint : l’incident ne peut pas être accepté.",
     "artistic_incident_points_required": "Motif libre : fixer les points de la pénalité.",
-    "artistic_reopen_refused": "Réouverture refusée : seule une prestation validée peut être rouverte."
+    "artistic_reopen_refused": "Réouverture refusée : seule une prestation validée peut être rouverte.",
+    "artistic_judge_forbidden": "Ce compte n'est pas lié à ce juge.",
+    "artistic_jury_link_invalid": "Un compte ne peut être lié qu'à un seul juge, et un juge qu'à un seul compte."
   },
   "properties": {
     "backup_dir_label": "Dossier de sauvegarde dédié (facultatif)",
@@ -5757,6 +5759,10 @@
     "pick_penalty_performance": "Choisissez une prestation pour lui appliquer une pénalité.",
     "exports": "Exports",
     "prints": "Impressions",
-    "performance_title_placeholder": "Titre de la prestation"
+    "performance_title_placeholder": "Titre de la prestation",
+    "judge_accounts": "Comptes des juges",
+    "judge_accounts_hint": "Lier chaque juge à un compte du poste : sur le réseau, un compte n'écrit et ne lit que le bulletin de son juge.",
+    "judge_account": "Compte du juge",
+    "judge_account_none": "Aucun compte"
   }
 }

@@ -1124,7 +1124,9 @@
     "artistic_incident_not_found": "Incidente no encontrado.",
     "artistic_incident_threshold_not_met": "Umbral de jueces no alcanzado: el incidente no puede aceptarse.",
     "artistic_incident_points_required": "Motivo libre: fijar los puntos de la penalización.",
-    "artistic_reopen_refused": "Reapertura denegada: solo puede reabrirse una prestación validada."
+    "artistic_reopen_refused": "Reapertura denegada: solo puede reabrirse una prestación validada.",
+    "artistic_judge_forbidden": "Esta cuenta no está vinculada a este juez.",
+    "artistic_jury_link_invalid": "Una cuenta solo puede vincularse a un juez, y un juez a una sola cuenta."
   },
   "properties": {
     "backup_dir_label": "Carpeta de copias dedicada (opcional)",
@@ -5757,6 +5759,10 @@
     "pick_penalty_performance": "Elija una prestación para aplicarle una penalización.",
     "exports": "Exportaciones",
     "prints": "Impresiones",
-    "performance_title_placeholder": "Título de la prestación"
+    "performance_title_placeholder": "Título de la prestación",
+    "judge_accounts": "Cuentas de los jueces",
+    "judge_accounts_hint": "Vincula cada juez a una cuenta del puesto: en la red, una cuenta solo escribe y lee la hoja de su juez.",
+    "judge_account": "Cuenta del juez",
+    "judge_account_none": "Ninguna cuenta"
   }
 }

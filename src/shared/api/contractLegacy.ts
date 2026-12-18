@@ -261,6 +261,7 @@ export const LEGACY_RIGHTS: Readonly<Record<string, LegacyRight>> = {
   listArtisticProfiles: 'competition:read',
   getArtisticState: 'competition:read',
   getArtisticBallot: 'competition:read',
+  listArtisticJudgeAccounts: 'competition:write',
   setArtisticProfile: 'competition:write',
   registerArtisticPerformance: 'competition:write',
   importArtisticChoreography: 'competition:write',
