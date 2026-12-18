@@ -138,13 +138,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 159 | 2141 |
+| `src/shared/domain/` | 160 | 2146 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1036** | **9142** |
+| **Total** | **1037** | **9147** |
 
-Unitaires : 1007 fichiers, 9072 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1008 fichiers, 9077 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -14457,6 +14457,19 @@ Unitaires : 1007 fichiers, 9072 tests. E2E : 29 fichiers, 70 tests (comptage sta
   - séance hors catégorie : masquée si absent, gardée si présent
   - forme : ordre chronologique, fenêtre glissante, combats des autres ignorés
   - fenêtre invalide → 1 au minimum ; défaut 5
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/clubPool/clubPool.test.ts</code> — 5 tests</summary>
+
+- **planClubPool**
+  - moins de deux tireurs : aucun combat
+  - chacun rencontre chacun une fois
+  - ignore les doublons
+- **nextClubPoolBout**
+  - saute les combats dont un tireur est occupé
+  - -1 si tous occupés
 
 </details>
 
