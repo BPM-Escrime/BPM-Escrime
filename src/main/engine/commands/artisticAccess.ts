@@ -56,6 +56,13 @@ export function viewerOf(
 ): ArtisticViewer {
   const accountId = accountIdOf(ctx);
   if (accountId === null) return { kind: 'station' };
+  // Accès révoqué (compte supprimé) : le lien au juge ne vaut plus rien, en lecture comme en écriture
+  if (ctx.station?.accounts && !ctx.station.accounts.get(accountId)) {
+    throw new CommandError(
+      'artistic_judge_forbidden',
+      "Ce compte n'existe plus : l'accès à la saisie artistique est révoqué"
+    );
+  }
   const judgeId = judgeOfAccount(state, accountId);
   if (isDirectorate(ctx, accountId, competitionId)) {
     return { kind: 'directorate', accountId, judgeId };
