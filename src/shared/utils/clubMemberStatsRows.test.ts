@@ -93,6 +93,27 @@ describe('statistiques détaillées d’un membre en lignes (#1872)', () => {
     expect(rows.some(r => r[0] === 'bodyZone.B')).toBe(false);
   });
 
+  it('codes retirés (avant-bras, cuisse, pied) : gardés dans l’historique (ADR-0058)', () => {
+    const rows = run(
+      base({
+        stats: stats({
+          corpsScored: { ...emptyBodyZoneCounts(), A: 1, C: 2 },
+          corpsReceived: { ...emptyBodyZoneCounts(), P: 4 },
+        }),
+      })
+    );
+    // Avant-bras, cuisse et pied comptent dans la zone de touche B
+    const split = rows.findIndex(r => r[0] === 'fencerDetail.touch_split');
+    expect(rows.slice(split + 2, split + 5)).toEqual([
+      ['A', 0, 0],
+      ['B', 3, 4],
+      ['C', 0, 0],
+    ]);
+    expect(rows).toContainEqual(['bodyZone.A', 1, 0]);
+    expect(rows).toContainEqual(['bodyZone.C', 2, 0]);
+    expect(rows).toContainEqual(['bodyZone.P', 0, 4]);
+  });
+
   it('salves et cartons : seulement si des combats les ont relevés', () => {
     const rows = run(
       base({
