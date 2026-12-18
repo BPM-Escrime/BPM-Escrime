@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 103 | 1085 |
+| `src/shared/utils/` | 104 | 1091 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 22 |
@@ -120,10 +120,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 38 | 355 |
-| `src/main/` | 255 | 2560 |
+| `src/main/` | 257 | 2583 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 70 | 382 |
-| `src/renderer/components/` | 225 | 1512 |
+| `src/renderer/components/` | 225 | 1516 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
 | `src/remote/` | 73 | 558 |
 | `src/renderer/api/` | 10 | 47 |
@@ -138,13 +138,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 158 | 2136 |
+| `src/shared/domain/` | 159 | 2141 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1032** | **9096** |
+| **Total** | **1036** | **9134** |
 
-Unitaires : 1003 fichiers, 9026 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1007 fichiers, 9064 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -321,6 +321,19 @@ Unitaires : 1003 fichiers, 9026 tests. E2E : 29 fichiers, 70 tests (comptage sta
 - **contrat de prêt groupé (#1872)**
   - regroupe les prêts en cours du même tireur, même jour, même échéance
   - un seul contrat liste tout le matériel, emprunteur une fois
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/clubMemberStatsRows.test.ts</code> — 6 tests</summary>
+
+- **statistiques détaillées d’un membre en lignes (#1872)**
+  - identité, période et bilan
+  - sans zone, carton ni combat détaillé : seules les sections renseignées apparaissent
+  - zones du corps : déduction des zones A/B/C et lignes non nulles seulement
+  - codes retirés (avant-bras, cuisse, pied) : gardés dans l’historique (ADR-0058)
+  - salves et cartons : seulement si des combats les ont relevés
+  - combats, assiduité, face-à-face, progression et remarques
 
 </details>
 
@@ -3718,6 +3731,15 @@ Unitaires : 1003 fichiers, 9026 tests. E2E : 29 fichiers, 70 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/main/diskMeasure.test.ts</code> — 2 tests</summary>
+
+- **measureDisk (ADR-0095 § 10)**
+  - dossier existant : volume mesuré, pourcentage cohérent
+  - dossier introuvable : null, pas d’exception
+
+</details>
+
+<details>
 <summary><code>src/main/engine/api/contractApi.test.ts</code> — 11 tests</summary>
 
 - **contrat d’API (#1981)**
@@ -3862,7 +3884,7 @@ Unitaires : 1003 fichiers, 9026 tests. E2E : 29 fichiers, 70 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/engine/api/wsServerMode.test.ts</code> — 16 tests</summary>
+<summary><code>src/main/engine/api/wsServerMode.test.ts</code> — 17 tests</summary>
 
 - **--server : fonctions du poste au rôle admin (ADR-0060)**
   - admin accède aux fonctions du poste (listStationAccounts, getStationSettings)
@@ -3874,6 +3896,8 @@ Unitaires : 1003 fichiers, 9026 tests. E2E : 29 fichiers, 70 tests (comptage sta
   - getResolvedSetting sur agentFolders refusé ; sur les autres clés, admin passe
   - liste constante : tous les refus ci-dessus y figurent
   - mise à jour automatique au démarrage : refusée sur le réseau (ADR-0077)
+- **espace disque du serveur à la console web (ADR-0095 § 10)**
+  - getServerDiskUsage : servie à admin en --server, refusée aux autres rôles et hors --server
 - **--server : toute fonction du poste non refusée passe au rôle admin**
   - le contrat compte des fonctions du poste admises
   - %s : servie à admin en --server _(each)_
@@ -5047,7 +5071,7 @@ Unitaires : 1003 fichiers, 9026 tests. E2E : 29 fichiers, 70 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/station.test.ts</code> — 46 tests</summary>
+<summary><code>src/main/engine/commands/station.test.ts</code> — 47 tests</summary>
 
 - lit les valeurs par défaut, modifie puis relit
 - feuilles de match : matchs déjà saisis exclus par défaut, réglage du poste (#2493)
@@ -5060,6 +5084,7 @@ Unitaires : 1003 fichiers, 9026 tests. E2E : 29 fichiers, 70 tests (comptage sta
 - résout le nombre de pistes : journée, sinon salle par défaut
 - reprise des réglages localStorage : « missing » ne remplace pas, « write » écrit
 - dossiers de l’agent : défauts du poste, retrait
+- getServerDiskUsage : volume du dossier de données, avertissement à 80 % (ADR-0095 § 10)
 - dossier de sauvegarde : lu, puis remis au défaut (#2134)
 - setBackupDir (docs/adr/0030) : dossier existant enregistré ; absent ou relatif refusé
 - setBackupDir : dossier en lecture seule refusé
@@ -5093,7 +5118,7 @@ Unitaires : 1003 fichiers, 9026 tests. E2E : 29 fichiers, 70 tests (comptage sta
 - adresse invalide ou avec identifiants : station\_refused, réglage inchangé
 - contenu JSON en base64, nom horodaté, liste blanche de champs
 - **contrat du poste**
-  - 88 opérations (dont 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage\_accounts, tous avec un gestionnaire
+  - 89 opérations (dont 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage\_accounts, tous avec un gestionnaire
 - **listPlaceSuggestions (docs/adr/0026)**
   - texte nettoyé transmis au port, langue par défaut fr
   - texte trop court : refus du contrat ; poste sans service : indisponible
@@ -5148,6 +5173,29 @@ Unitaires : 1003 fichiers, 9026 tests. E2E : 29 fichiers, 70 tests (comptage sta
   - refus consigné avec la permission et la portée demandées (ADR-0054 § 8)
 - **compte admin du mode --server sur un poste de bureau (ADR-0060)**
   - le poste local le voit et peut le gérer ; un compte du réseau ne le voit pas
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/stationDefaultRole.test.ts</code> — 15 tests</summary>
+
+- **defaultAccountRole (ADR-0096 § 2)**
+  - valeur initiale : assistant
+  - un rôle système autre que admin est accepté, et lu ensuite
+  - admin refusé, valeur inchangée
+  - rôle inconnu refusé ; rôle personnalisé sans droit du poste accepté
+  - droit station:manage\_accounts pour lire et régler
+  - rôle personnalisé portant un droit du poste : refusé
+  - refus du réglage : une ligne au journal de sécurité (ADR-0054 § 8)
+  - seul le magasin des comptes écrit station-accounts.json (aucun contournement par réglage ou import)
+  - rôle par défaut supprimé ou devenu puissant : relu comme assistant
+  - station:admin et remote:admin ne vont jamais dans un rôle personnalisé
+  - la commande des réglages du poste ne porte pas la clé : pas de contournement des règles du rôle par défaut
+  - changement écrit au journal ordinaire (logger), identifiant seulement
+  - ne crée aucun compte et ne change aucun compte existant
+- **rôles système : preuves exigées (ADR-0096 § 6)**
+  - referee : ni gestion des comptes, ni droits du poste
+  - checkIn : ne saisit aucun score
 
 </details>
 
@@ -7424,7 +7472,7 @@ Unitaires : 1003 fichiers, 9026 tests. E2E : 29 fichiers, 70 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/stationAccounts.test.ts</code> — 35 tests</summary>
+<summary><code>src/main/stationAccounts.test.ts</code> — 39 tests</summary>
 
 - **comptes du multi-poste (docs/adr/0029)**
   - sans fichier : aucun compte, mode multi-poste inactif
@@ -7437,7 +7485,10 @@ Unitaires : 1003 fichiers, 9026 tests. E2E : 29 fichiers, 70 tests (comptage sta
   - compte supprimé : sessions fermées, auditeurs prévenus
 - **compte initial du mode --server (docs/adr/0060, lot 2)**
   - ensureInitialAccount : crée admin / admin, marqué à changer, si le poste n’a aucun compte
-  - ne recrée rien tant qu’un compte existe, même après suppression de admin
+  - ne recrée rien tant qu’un compte existe
+  - dernier administrateur protégé : suppression et retrait du rôle refusés (ADR-0096 § 3)
+  - retrait explicite de station:admin au dernier administrateur refusé (ADR-0096 § 3)
+  - un second administrateur permet de retirer le premier, jamais le dernier (ADR-0096 § 3)
   - fichier vide (\[\]) : le compte initial est créé
   - le fichier rechargé garde le compte admin (rôle lu)
   - changement : mot de passe actuel exigé, « admin » refusé, robuste accepté, marque retirée
@@ -7447,6 +7498,7 @@ Unitaires : 1003 fichiers, 9026 tests. E2E : 29 fichiers, 70 tests (comptage sta
   - fichier illisible : rien n’est créé ni écrasé
   - comptes à rôle non reconnu : fichier conservé tel quel
 - **compte admin : utilisable seulement en --server (ADR-0060)**
+  - poste de bureau : le dernier admin n’est pas protégé (ADR-0096 § 3, amendé)
   - poste de bureau : le compte admin du fichier est invisible, ne se connecte pas, ne se résout pas
   - changement initial refusé hors --server
   - révocation : session ouverte puis changement initial → session fermée
@@ -8896,13 +8948,17 @@ Unitaires : 1003 fichiers, 9026 tests. E2E : 29 fichiers, 70 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/ClientServerSettingsSection.test.tsx</code> — 9 tests</summary>
+<summary><code>src/renderer/components/ClientServerSettingsSection.test.tsx</code> — 12 tests</summary>
 
 - **mode serveur (docs/adr/0029)**
   - désactivé par défaut, port 8065 ; activé : adresse, empreinte en infobulle
   - port changé à la sortie du champ ; HTTP signalé, sans empreinte
   - option « au démarrage » : réglage enregistré, mode serveur non démarré pour autant
   - démarrage impossible : motif affiché
+- **espace disque du serveur (ADR-0095 § 10)**
+  - sous 80 % : volume affiché, sans alerte
+  - à partir de 80 % : avertissement
+  - mesure indisponible : rien d’affiché
 - **comptes des postes clients (docs/adr/0029)**
   - sans compte : poste seul ; compte créé pour toutes les épreuves
   - portée d’arme du Mode Club : armes choisies, envoyées en portées weapon
@@ -10389,13 +10445,14 @@ Unitaires : 1003 fichiers, 9026 tests. E2E : 29 fichiers, 70 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ClubStatsPanel.test.tsx</code> — 6 tests</summary>
+<summary><code>src/renderer/components/club/ClubStatsPanel.test.tsx</code> — 7 tests</summary>
 
 - **scopeFilter**
   - saison, trimestre, mois, séance, tout
 - **ClubStatsPanel**
   - classement de la saison, changement de période
   - fiche membre : progression par trimestre et face-à-face
+  - fiche membre : export CSV des statistiques détaillées
   - fiche membre Sabre Laser : mannequins des touches portées et reçues (docs/adr/0031)
   - fiche membre : salves et moyenne par combat compté, absentes sans salves (docs/adr/0056)
   - fiche membre : cartons par couleur, absents sans combat relevé (docs/adr/0094)
@@ -16683,6 +16740,18 @@ Unitaires : 1003 fichiers, 9026 tests. E2E : 29 fichiers, 70 tests (comptage sta
   - retirer club:write sur une arme garde la lecture de cette arme
   - un gestionnaire limité à une arme n’attribue pas club:read sur tout le poste
   - un rôle personnalisé reçoit club:write sur une arme
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/stations/diskUsage.test.ts</code> — 5 tests</summary>
+
+- **diskUsage (ADR-0095 § 10)**
+  - seuil de 80 %
+  - en dessous de 80 % : pas d’avertissement
+  - à 80 % exactement et au-delà : avertissement
+  - 79,6 % arrondi à 80 mais sans avertissement : le seuil porte sur la valeur exacte
+  - mesure illisible : null
 
 </details>
 
