@@ -19,13 +19,13 @@ Ce qui manque pour l'image Raspberry Pi n'est donc pas l'activation, déjà acqu
 
 ## Décision
 
-_Les amendements de ADR-0029 et ADR-0060 sont validés par le mainteneur._
+_Les amendements de ADR-0029 et ADR-0060 sont validés par le mainteneur. (Amendé le 2026-12-18 : remplace « Proposition ; les amendements de ADR-0029 et ADR-0060 attendent la validation du mainteneur. » ; ADR acceptée par le merge de la PR #2867.)_
 
 1. **En `--server`, le serveur du poste reste actif**, comme aujourd'hui (ADR-0060). Le comportement de lecture de `station-server.json` en `--server` n'est pas modifié par cette ADR. Le poste de bureau garde « désactivé par défaut » (ADR-0029, inchangé).
 2. **Périmètre réseau en `--server`** (lot de code à livrer) :
    - écoute sur la boucle locale et sur les plages privées du réseau local ; jamais sur une adresse publique ;
    - toute requête d'une adresse hors du réseau local configuré est refusée, même avec un jeton valide ;
-   - le sous-réseau est celui saisi à l'assistant de premier démarrage (#2776, IP fixe recommandée) ; à défaut, celui de l'interface active au démarrage (question 2).
+   - le sous-réseau est celui saisi à l'assistant de premier démarrage (#2776, IP fixe recommandée) ; à défaut, celui de l'interface active au démarrage (question 2). _(Amendé le 2026-12-18 : précise « celui saisi à l'assistant » — la saisie vient avec l'assistant de premier démarrage, lot suivant de #2776 ; le lot 1 applique le repli, les sous-réseaux des interfaces privées actives. Amendement proposé, à valider à la revue de la PR du lot 1.)_
 3. **HTTPS obligatoire en `--server` hors boucle locale**. HTTP n'est servi que sur `127.0.0.1`, avec le lot de code (amendements ADR-0029 et ADR-0060, validés). Le certificat est propre à l'appareil (`certManager.ts`).
 4. **Limitation des tentatives de connexion** : après 5 échecs consécutifs, verrouillage de 15 minutes par couple compte + adresse, remis à zéro au succès (valeurs fixes, réponse 4 du § « Réponses »). Les limites de `remote/auth.ts` sont réutilisées, à vérifier au lot de code.
 5. **Droits inchangés** : les opérations `remote:admin` restent accessibles au seul rôle `admin` en `--server` (ADR-0060). Aucune permission ne devient accordable à un rôle personnalisé ou par attribution (ADR-0054). Le contrôle se fait par `decideAccess`.

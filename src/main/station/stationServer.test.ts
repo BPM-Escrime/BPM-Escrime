@@ -855,9 +855,14 @@ d('--server : périmètre réseau et verrou (ADR-0080)', () => {
       const locked = await login('b1', ACCOUNT_PASSWORD);
       expect(locked.status).toBe(429);
       expect(Number(locked.headers.get('retry-after'))).toBeGreaterThan(14 * 60);
-      // La clé du verrou est compte + adresse : un autre compte n'y est pas inscrit
-      // (la limite par minute par adresse reste, vérifiée dans auth.test.ts)
+      // Clé compte + adresse : la fenêtre par minute passée, un autre compte
+      // de la même adresse n'est pas verrouillé, le compte fautif l'est encore
+      accounts.create({ login: 'b2', password: ACCOUNT_PASSWORD, role: 'assistant' });
+      vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 2 * 60_000 });
+      expect((await login('b2', ACCOUNT_PASSWORD)).status).toBe(200);
+      expect((await login('b1', ACCOUNT_PASSWORD)).status).toBe(429);
     } finally {
+      vi.useRealTimers();
       info.mockRestore();
       await serverRun.stop();
     }
