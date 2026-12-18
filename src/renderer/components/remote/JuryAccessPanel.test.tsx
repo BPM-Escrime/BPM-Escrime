@@ -19,6 +19,7 @@ let configure: Mock<(input: any) => Promise<unknown>>;
 
 beforeEach(() => {
   showToast.mockReset();
+  onQr.mockReset();
   status = { running: true, enabled: false, judgeIds: [] };
   configure = vi.fn(async (input: any) => {
     if (input.enabled === false) {
@@ -47,6 +48,7 @@ afterEach(() => {
   delete (window as any).electronAPI;
 });
 
+const onQr = vi.fn();
 const renderPanel = () =>
   render(
     <JuryAccessPanel
@@ -55,7 +57,7 @@ const renderPanel = () =>
       isRemoteActive
       copiedIndex={null}
       onCopy={vi.fn()}
-      onQr={vi.fn()}
+      onQr={onQr}
     />
   );
 
@@ -64,6 +66,15 @@ describe('JuryAccessPanel (docs/adr/0098)', () => {
     renderPanel();
     expect(screen.getByTitle('https://192.168.1.10:8066/jury/')).toBeInTheDocument();
     expect(await screen.findByText('Fermé')).toBeInTheDocument();
+  });
+
+  it('QR : l’adresse /jury/ seule, sans code', async () => {
+    renderPanel();
+    await screen.findByText('Fermé');
+    const qr = document.querySelector('.btn-qr') as HTMLElement;
+    fireEvent.click(qr);
+    expect(onQr).toHaveBeenCalledWith('https://192.168.1.10:8066/jury/', 'Jury');
+    expect(onQr.mock.calls[0][0]).not.toMatch(/\?|#|[A-Z2-9]{10}/);
   });
 
   it('ouvrir : un code par juge montré, fermer les efface de l’écran', async () => {
