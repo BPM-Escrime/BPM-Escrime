@@ -50,6 +50,7 @@ import { getCompetitionOrThrow } from './competitions';
 import { CommandError, type CommandContext } from './context';
 import { EVENT, readJournal, recordEvents } from './eventLog';
 import { keepJudges, requireOwnJudge, viewerOf, visibleJudgeIds } from './artisticAccess';
+import { canSeeCompetition, visibleCompetitions } from '../../../shared/domain/stations/accountsV2';
 
 type Ops = typeof artisticOperations;
 type In<N extends keyof Ops> = z.output<Ops[N]['input']>;
@@ -339,6 +340,21 @@ export function getArtisticState(
     }),
     ranking: standings.ranking.filter(r => !hideAggregates(r.id)).map(r => ({ ...r })),
   };
+}
+
+/**
+ * Comptes qu'on peut lier à un juge (ADR-0097 § 5) : ceux qui voient l'épreuve, identifiant et
+ * nom de connexion seulement. Poste sans comptes (tests, MCP, poste seul) : liste vide.
+ */
+export function listArtisticJudgeAccounts(
+  ctx: CommandContext,
+  input: In<'listArtisticJudgeAccounts'>
+): Out<'listArtisticJudgeAccounts'> {
+  const id = getCompetitionOrThrow(ctx, input.competitionId).id;
+  const accounts = ctx.station?.accounts?.list(false) ?? [];
+  return accounts
+    .filter(a => canSeeCompetition(visibleCompetitions(a), id))
+    .map(a => ({ accountId: a.id, login: a.login }));
 }
 
 export function getArtisticBallot(
@@ -1012,6 +1028,7 @@ const strip =
 export const artisticHandlers = {
   listArtisticProfiles: () => listArtisticProfiles(),
   getArtisticState,
+  listArtisticJudgeAccounts,
   getArtisticBallot,
   setArtisticProfile: strip<In<'setArtisticProfile'>, Out<'setArtisticProfile'>>(
     setArtisticProfile

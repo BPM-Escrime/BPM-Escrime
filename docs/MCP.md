@@ -244,11 +244,11 @@ compris) reste à faire, de même que le calcul du tableau déplacé de `src/ren
 
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-## Référence des outils (145)
+## Référence des outils (146)
 
 Générée depuis les schémas des outils (`src/main/mcp/*Tools.ts`).
 
-### En lecture (54)
+### En lecture (55)
 
 ### `list_competitions` — Lister les épreuves
 
@@ -655,6 +655,14 @@ Aucun argument.
 ### `get_artistic_state` — État artistique de l’épreuve
 
 *lecture.* État artistique de l’épreuve rejoué du journal : profil, jury, prestations (états, bulletins reçus, pénalités décidées), notes explicables par juge (N1, N2, total), note finale et classement. Calcul du domaine, jamais de l’écran.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+
+### `list_artistic_judge_accounts` — Comptes liables à un juge artistique
+
+*lecture.* Comptes du poste qu’on peut lier à un juge du jury : identifiant et nom de connexion des comptes qui voient cette épreuve (ni rôle, ni mot de passe). Poste sans comptes : liste vide. Sert à composer le jury avec « accounts » (ADR-0097).
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|

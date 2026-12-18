@@ -665,4 +665,25 @@ d('comptes du réseau liés aux juges (docs/adr/0097)', () => {
     expect(state.jury.accounts).toEqual([]);
     await expect(call(local, 'submitArtisticBallot', ballot('j1', 8))).resolves.toBeTruthy();
   });
+  it('écran de liaison : liste les comptes qui voient l’épreuve, sans ceux d’une autre épreuve (ADR-0097 § 5)', async () => {
+    await call(local, 'createStationAccount', {
+      login: 'autre-epreuve',
+      password: PASSWORD,
+      role: 'assistant',
+      competitionIds: ['autre-competition'],
+    });
+    const list = await call(local, 'listArtisticJudgeAccounts', { competitionId });
+    const logins = list.map((a: { login: string }) => a.login);
+    expect(logins).toEqual(expect.arrayContaining(['juge1', 'juge2', 'juge3', 'sans-lien', 'dt']));
+    expect(logins).not.toContain('autre-epreuve');
+    expect(list.every((a: { accountId: string }) => typeof a.accountId === 'string')).toBe(true);
+  });
+
+  it('écran de liaison : vide sans compte du réseau, et épreuve inconnue refusée', async () => {
+    const bare: CommandContext = { db };
+    await expect(call(bare, 'listArtisticJudgeAccounts', { competitionId })).resolves.toEqual([]);
+    await expect(
+      call(local, 'listArtisticJudgeAccounts', { competitionId: 'inconnue' })
+    ).rejects.toMatchObject({ code: 'competition_not_found' });
+  });
 });
