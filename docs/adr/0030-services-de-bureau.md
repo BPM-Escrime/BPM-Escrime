@@ -1,6 +1,6 @@
 # ADR-0030 — Les fonctions de l'application de bureau passent par `PlatformServices.desktop`
 
-- **Statut** : Acceptée (2026-11-24, lots 3a–3c et 4 de #1981 livrés : #2257, #2258, #2259, #2261 ; amendement #2262) ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (opérations de dossier : jamais servies sur le réseau, même en `--server` ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui le livre) ; amendée le 2026-12-13 (`MenuEvents.addReferee` retiré, § « Amendement (2026-12-13) » ; validé par le mainteneur le 2026-12-13) ; amendée le 2026-12-13 (imports indirects de `src/shared/platform`, #2755 ; validé par le mainteneur le 2026-12-13. Le code du format `book` de `export_results`, écrit avant, est mis en conformité par cet amendement et n'est poussé qu'après sa validation) ; amendée le 2026-12-16 (§ Mise à jour : la mise à jour automatique au démarrage passe par le contrat, [ADR-0077](0077-mise-a-jour-au-demarrage-windows.md) ; validé par le mainteneur le 2026-12-16)
+- **Statut** : Acceptée (2026-11-24, lots 3a–3c et 4 de #1981 livrés : #2257, #2258, #2259, #2261 ; amendement #2262) ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (opérations de dossier : jamais servies sur le réseau, même en `--server` ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui le livre) ; amendée le 2026-12-13 (`MenuEvents.addReferee` retiré, § « Amendement (2026-12-13) » ; validé par le mainteneur le 2026-12-13) ; amendée le 2026-12-13 (imports indirects de `src/shared/platform`, #2755 ; validé par le mainteneur le 2026-12-13. Le code du format `book` de `export_results`, écrit avant, est mis en conformité par cet amendement et n'est poussé qu'après sa validation) ; amendée le 2026-12-16 (§ Mise à jour : la mise à jour automatique au démarrage passe par le contrat, [ADR-0077](0077-mise-a-jour-au-demarrage-windows.md) ; validé par le mainteneur le 2026-12-16) ; amendée le 2026-12-17 par l'[ADR-0095](0095-image-raspberry-pi-paquet-deb-mises-a-jour.md) (mise à jour du poste serveur par le contrat en `--server`, rôle `admin` ; principe choisi par le mainteneur le 2026-12-17 (« Amender 0030 et 0060 », #2776), formulation validée en revue de la PR ; prend effet avec le lot de code de l'ADR-0095)
 - **Date** : 2026-11-24 ; questions tranchées par le mainteneur le 2026-11-24 (PR #2251)
 - **Tickets** : #1981 (lot 4, suite), épique #1978 ; complète [ADR-0021](0021-services-plateforme.md)
 
@@ -138,12 +138,13 @@ interface DesktopServices {
 - **Abonnements** : chaque `on…` rend sa fonction de désabonnement. Elle retire **son** écouteur
   seulement (#1894) ; jamais `removeAllListeners`. Un `useEffect` la rend telle quelle.
 - **Mise à jour** : ses préférences (vérification automatique, canal, dossier de téléchargement)
-  restent **hors du contrat**, dans `desktop.updater`. Elles ne concernent que l'application
-  installée sur ce poste : ni réseau, ni vue DT, ni outil MCP. Seul le réglage de mise à jour
-  automatique au démarrage passe par le contrat (`getUpdateAutoOnStart`, `setUpdateAutoOnStart`,
+  restent **hors du contrat**, dans `desktop.updater`, sauf en `--server` pour la vérification et le
+  canal du poste serveur (ADR-0095 points 5 et 7). Elles ne concernent que l'application
+  installée sur ce poste : ni réseau, ni vue DT, ni outil MCP, sauf en `--server`, où le rôle système `admin` pilote la mise à jour du poste serveur par les commandes du contrat de l'ADR-0095 (jamais d'outil MCP). Le réglage de mise à jour
+  automatique au démarrage passe aussi par le contrat (`getUpdateAutoOnStart`, `setUpdateAutoOnStart`,
   droit `station:admin`), toujours ni réseau, ni vue DT, ni outil MCP. _(Amendé le 2026-12-16 par
   l'[ADR-0077](0077-mise-a-jour-au-demarrage-windows.md) : ajoute la dernière phrase ; un nouveau
-  canal `updater:*` est refusé par le garde-fou `ipcChannelAllowlist`.)_
+  canal `updater:*` est refusé par le garde-fou `ipcChannelAllowlist`.)_ _(Amendé le 2026-12-17 par l'[ADR-0095](0095-image-raspberry-pi-paquet-deb-mises-a-jour.md), principe choisi par le mainteneur le 2026-12-17 (« Amender 0030 et 0060 », #2776), formulation validée en revue de la PR : remplace « restent **hors du contrat**, dans `desktop.updater`. Elles ne concernent que l'application installée sur ce poste : ni réseau, ni vue DT, ni outil MCP. Seul le réglage de mise à jour automatique au démarrage passe par le contrat ».)_
 - **Démarrage** : `whenReady()` remplace `onDbReady` et son délai de secours d'une seconde. Le
   préload retient que `db:ready` est passé, pour qu'un appel tardif soit résolu tout de suite.
   Aucun nouveau canal.
@@ -176,10 +177,10 @@ interface DesktopServices {
 - Côté main, un seul canal générique `dialog:pickDirectory` remplace `backup:chooseDir`,
   `backup:pickCompetitionDir` et `settings:addAgentFolder` : trois canaux en moins, un en plus.
 - Exception : `updater.chooseDownloadDir` garde choix et écriture dans le main. La mise à jour
-  reste hors du contrat, sauf le réglage de mise à jour automatique au démarrage ; aucun autre
-  chemin n'écrit ce réglage. _(Amendé le 2026-12-16 par l'[ADR-0077](0077-mise-a-jour-au-demarrage-windows.md) :
+  reste hors du contrat, sauf le réglage de mise à jour automatique au démarrage et, en `--server`,
+  les commandes de l'ADR-0095 ; aucun autre chemin n'écrit ce réglage. _(Amendé le 2026-12-16 par l'[ADR-0077](0077-mise-a-jour-au-demarrage-windows.md) :
   remplace « La mise à jour reste entièrement hors du contrat ». Le dossier de téléchargement
-  reste écrit dans le main.)_
+  reste écrit dans le main.)_ _(Amendé le 2026-12-17 par l'[ADR-0095](0095-image-raspberry-pi-paquet-deb-mises-a-jour.md), principe choisi par le mainteneur le 2026-12-17 (« Amender 0030 et 0060 », #2776), formulation validée en revue de la PR : remplace « La mise à jour reste hors du contrat, sauf le réglage de mise à jour automatique au démarrage ; aucun autre chemin n'écrit ce réglage ».)_
 
 ### Dossier de sauvegarde d'une épreuve : un réglage du poste
 
@@ -213,8 +214,8 @@ interface DesktopServices {
 ### Vue DT et navigateur
 
 - `BrowserPlatform.desktop` est `undefined`. Les boutons de mise à jour, l'écran de démarrage, les
-  choix de dossier et la boîte d'impression native sont masqués. `PrintDialogHost` ne rend rien ;
-  « Imprimer » passe par `PlatformServices.print` (ADR-0021).
+  choix de dossier et la boîte d'impression native sont masqués ; seuls les boutons de mise à jour font exception, dans la console d'administration d'un poste en `--server`, pour le rôle `admin` (les choix de dossier restent masqués et hors réseau). `PrintDialogHost` ne rend rien ;
+  « Imprimer » passe par `PlatformServices.print` (ADR-0021). _(Amendé le 2026-12-17 par l'[ADR-0095](0095-image-raspberry-pi-paquet-deb-mises-a-jour.md), principe choisi par le mainteneur le 2026-12-17 (« Amender 0030 et 0060 », #2776), formulation validée en revue de la PR : remplace « Les boutons de mise à jour, l'écran de démarrage, les choix de dossier et la boîte d'impression native sont masqués ».)_
 - `TranslationContext` lit la langue par `usePlatform().desktop`. Sans bureau : `localStorage`,
   puis la langue du navigateur, comme aujourd'hui. Les points d'entrée (application et vue DT)
   placent `PlatformProvider` **au-dessus** de `TranslationProvider`.
@@ -331,9 +332,9 @@ mainteneur (ADR-0001).
 Le mainteneur a tranché les quatre questions de la PR #2251 :
 
 1. **Préférences de mise à jour** (vérification automatique, canal, dossier de téléchargement) :
-   **hors du contrat**, dans `desktop.updater`. Poste local seulement, ni réseau ni MCP. Seul le
-   réglage de mise à jour automatique au démarrage passe par le contrat. _(Amendé le 2026-12-16 par
-   l'[ADR-0077](0077-mise-a-jour-au-demarrage-windows.md) : ajoute la dernière phrase.)_
+   **hors du contrat**, dans `desktop.updater`. Poste local seulement, ni réseau ni MCP, sauf en `--server`, où le rôle système `admin` pilote la mise à jour du poste serveur par les commandes du contrat de l'ADR-0095. Le
+   réglage de mise à jour automatique au démarrage passe aussi par le contrat. _(Amendé le 2026-12-16 par
+   l'[ADR-0077](0077-mise-a-jour-au-demarrage-windows.md) : ajoute la dernière phrase.)_ _(Amendé le 2026-12-17 par l'[ADR-0095](0095-image-raspberry-pi-paquet-deb-mises-a-jour.md), principe choisi par le mainteneur le 2026-12-17 (« Amender 0030 et 0060 », #2776), formulation validée en revue de la PR : remplace « Poste local seulement, ni réseau ni MCP. Seul le réglage de mise à jour automatique au démarrage passe par le contrat ».)_
 2. **Dossier de sauvegarde d'une épreuve** : **réglage du poste, par épreuve**, écrit par
    `setCompetitionBackupDir`, et non plus un champ de l'épreuve écrit par
    `updateCompetitionSettings` (§ « Dossier de sauvegarde d'une épreuve : un réglage du poste »).

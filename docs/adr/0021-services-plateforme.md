@@ -1,6 +1,6 @@
 # ADR-0021 — Les fonctions propres à Electron passent par `PlatformServices`
 
-- **Statut** : Acceptée ; amendée le 2026-11-30 (retrait de `file:export` / `file:import`, sans appelant, et de `file:writeSpreadsheet`, passé au contrat, #2432 ; validé par le mainteneur) ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (fichiers de données servis au rôle `admin` d'un poste en `--server`, en contenu ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui la livre) ; amendée le 2026-12-10 (`exportPdf` reçoit une demande `{ suggestedName, title? }` au lieu d'un nom seul : forme livrée au lot 4, 8b30978b8 ; nom assaini par `exportFileName`, #2635 ; chemin du PDF précisé ; validé par le mainteneur) ; amendée le 2026-12-16 par l'[ADR-0077](0077-mise-a-jour-au-demarrage-windows.md) (la mise à jour automatique au démarrage passe par le contrat ; validé par le mainteneur le 2026-12-16)
+- **Statut** : Acceptée ; amendée le 2026-11-30 (retrait de `file:export` / `file:import`, sans appelant, et de `file:writeSpreadsheet`, passé au contrat, #2432 ; validé par le mainteneur) ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (fichiers de données servis au rôle `admin` d'un poste en `--server`, en contenu ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui la livre) ; amendée le 2026-12-10 (`exportPdf` reçoit une demande `{ suggestedName, title? }` au lieu d'un nom seul : forme livrée au lot 4, 8b30978b8 ; nom assaini par `exportFileName`, #2635 ; chemin du PDF précisé ; validé par le mainteneur) ; amendée le 2026-12-16 par l'[ADR-0077](0077-mise-a-jour-au-demarrage-windows.md) (la mise à jour automatique au démarrage passe par le contrat ; validé par le mainteneur le 2026-12-16) ; amendée le 2026-12-17 par l'[ADR-0095](0095-image-raspberry-pi-paquet-deb-mises-a-jour.md) (mise à jour du poste serveur par le contrat en `--server`, rôle `admin` ; validé par le mainteneur le 2026-12-17 (amendement de ADR-0021 et ADR-0022 confirmé par sa réponse « Oui », #2776), formulation relue en revue de la PR ; prend effet avec le lot de code de l'ADR-0095)
 - **Date** : 2026-11-22
 - **Tickets** : #1981 (lot 4), épique #1978
 
@@ -61,15 +61,18 @@ interface PlatformServices {
     Le comportement de l'application installée ne change pas.
   - `BrowserPlatform` : téléchargement par un lien `Blob`, `<input type="file">`, impression par
     une `iframe` et `window.print()`, `window.open` pour les liens. Pas de PDF ni de mise à jour :
-    l'écran masque le bouton quand la capacité manque.
+    l'écran masque le bouton quand la capacité manque, sauf la mise à jour du poste serveur en
+    `--server`, exposée au rôle `admin` par la console d'administration (ADR-0095). _(Amendé le
+    2026-12-17 par l'ADR-0095 : remplace « Pas de PDF ni de mise à jour : l'écran masque le bouton quand la
+    capacité manque. ».)_
 - `saveFile` remplace le couple `dialog.saveFile` + `file.writeContent`. Le préload garde ses
   canaux : seul l'appelant change, il n'y a pas de nouveau canal `ipcMain.handle`.
 - Les opérations qui touchent les données (export `.bpm`, photos, archives de tireurs) ne vont
   pas dans `PlatformServices` : elles deviendront des requêtes du contrat qui rendent un contenu,
   enregistré ensuite par `saveFile`.
 - Le menu natif, `safeStorage` et la mise à jour restent propres à Electron, sauf le réglage de
-  mise à jour automatique au démarrage, qui passe par le contrat. Ils ne sont pas appelés hors de
-  `ElectronPlatform` et des écrans qui les testent par `capabilities`. _(Amendé le 2026-12-16 par
+  mise à jour automatique au démarrage, qui passe par le contrat, et, en `--server`, la mise à jour du poste serveur, que le rôle système `admin` pilote par les commandes du contrat de l'ADR-0095. Ils ne sont pas appelés hors de
+  `ElectronPlatform` et des écrans qui les testent par `capabilities`, hors ces commandes du contrat. _(Amendé le 2026-12-17 par l'[ADR-0095](0095-image-raspberry-pi-paquet-deb-mises-a-jour.md), validé par le mainteneur le 2026-12-17 (amendement de ADR-0021 et ADR-0022 confirmé par sa réponse « Oui », #2776), formulation relue en revue de la PR : remplace « sauf le réglage de mise à jour automatique au démarrage, qui passe par le contrat. Ils ne sont pas appelés hors de `ElectronPlatform` et des écrans qui les testent par `capabilities`. ».)_ _(Amendé le 2026-12-16 par
   l'[ADR-0077](0077-mise-a-jour-au-demarrage-windows.md), validé par le mainteneur le même jour : remplace « Le menu natif, `safeStorage` et
   la mise à jour restent propres à Electron. ».)_
 

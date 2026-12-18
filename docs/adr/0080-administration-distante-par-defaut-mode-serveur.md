@@ -1,6 +1,6 @@
 # ADR-0080 — Administration distante active par défaut en mode serveur (`--server`)
 
-- **Statut** : Proposée (brouillon). Acceptée au merge de sa PR (revue du mainteneur, sans auto-merge). Les amendements de ADR-0029 et ADR-0060 qu'elle demande sont écrits dans la même PR, validés par le mainteneur (option A, 2026-12-15) ; ils prennent effet avec le lot de code de cette ADR, non livré à ce jour. Questions ouvertes ci-dessous.
+- **Statut** : Proposée ; questions ouvertes tranchées le 2026-12-17 (le mainteneur a délégué la décision à Claude : « Rédige et décide pour moi », #2776) ; acceptée au merge de sa PR (revue du mainteneur, sans auto-merge). Les amendements de ADR-0029 et ADR-0060 qu'elle demande sont écrits dans la même PR, validés par le mainteneur (option A, 2026-12-15) ; ils prennent effet avec le lot de code de cette ADR, non livré à ce jour. Réponses aux questions ouvertes au § « Réponses aux questions ouvertes ».
 - **Date** : 2026-12-15
 - **Tickets** : #2776 (épique Raspberry Pi, choix 1 des décisions à prendre), #2578 (mode serveur), #2526 (RBAC granulaire), #2457 (paquet systemd)
 - **Amende** : [ADR-0029](0029-multi-poste-roles-bail.md) § « Sécurité du lien » (HTTP hors `--server` seulement) et [ADR-0060](0060-mode-serveur-application-web.md) § « `--server` » (`--server-http`, boucle locale seulement). Chaque phrase amendée porte sa date dans l'ADR concernée.
@@ -19,7 +19,7 @@ Ce qui manque pour l'image Raspberry Pi n'est donc pas l'activation, déjà acqu
 
 ## Décision
 
-*Proposition ; les amendements de ADR-0029 et ADR-0060 sont validés par le mainteneur.*
+_Proposition ; les amendements de ADR-0029 et ADR-0060 sont validés par le mainteneur._
 
 1. **En `--server`, le serveur du poste reste actif**, comme aujourd'hui (ADR-0060). Le comportement de lecture de `station-server.json` en `--server` n'est pas modifié par cette ADR. Le poste de bureau garde « désactivé par défaut » (ADR-0029, inchangé).
 2. **Périmètre réseau en `--server`** (lot de code à livrer) :
@@ -27,7 +27,7 @@ Ce qui manque pour l'image Raspberry Pi n'est donc pas l'activation, déjà acqu
    - toute requête d'une adresse hors du réseau local configuré est refusée, même avec un jeton valide ;
    - le sous-réseau est celui saisi à l'assistant de premier démarrage (#2776, IP fixe recommandée) ; à défaut, celui de l'interface active au démarrage (question 2).
 3. **HTTPS obligatoire en `--server` hors boucle locale**. HTTP n'est servi que sur `127.0.0.1`, avec le lot de code (amendements ADR-0029 et ADR-0060, validés). Le certificat est propre à l'appareil (`certManager.ts`).
-4. **Limitation des tentatives de connexion** : après N échecs (valeur proposée : 5), verrouillage temporaire du compte ou de l'adresse (durée proposée : 15 min). Les limites de `remote/auth.ts` sont réutilisées, à vérifier au lot de code.
+4. **Limitation des tentatives de connexion** : après 5 échecs consécutifs, verrouillage de 15 minutes par couple compte + adresse, remis à zéro au succès (valeurs fixes, réponse 4 du § « Réponses »). Les limites de `remote/auth.ts` sont réutilisées, à vérifier au lot de code.
 5. **Droits inchangés** : les opérations `remote:admin` restent accessibles au seul rôle `admin` en `--server` (ADR-0060). Aucune permission ne devient accordable à un rôle personnalisé ou par attribution (ADR-0054). Le contrôle se fait par `decideAccess`.
 6. **Journal** : chaque démarrage `--server` écrit une ligne dans le journal ordinaire de l'application (logger, `src/shared/services/logger.ts`), avec le réseau d'écoute retenu. Le journal de sécurité de ADR-0054 § 8 (refus et changements de comptes) n'est pas étendu : ADR-0054 reste inchangée.
 
@@ -50,17 +50,15 @@ Ce qui manque pour l'image Raspberry Pi n'est donc pas l'activation, déjà acqu
 - **Réglage à faire au premier démarrage par un écran ou un SSH** : contraire au critère « aucune autre action sur le Pi » (#2776). Écarté.
 - **Accès administrateur par jeton de premier accès** : déjà écarté par ADR-0075.
 
-## Questions ouvertes (réponse du mainteneur attendue avant code)
+## Réponses aux questions ouvertes (2026-12-17)
 
-1. **Portée du défaut** :
-   - A (recommandée) : `--server` générique et image Pi, même comportement ;
-   - B : image Pi seulement.
-2. **Sous-réseau autorisé** :
-   - A : saisi à l'assistant de premier démarrage (recommandée) ;
-   - B : déduit de l'interface active au démarrage, sans saisie.
-3. ~~HTTP sur la boucle locale~~ : tranché par les amendements validés (HTTP sur `127.0.0.1` seulement en `--server`).
-4. **Seuil de verrouillage** : valeur proposée 5 échecs / 15 min. Confirmer ou donner d'autres valeurs.
-5. **Serveur distant 8066** : confirmer qu'il reste hors de cette ADR (réglages par épreuve inchangés).
+Décidées par Claude sur délégation du mainteneur (« Rédige et décide pour moi »). Le mainteneur les valide en revue de la PR ; il peut les renverser avant le lot de code.
+
+1. **Portée du défaut** : option A. `--server` générique et image Pi se comportent pareil. Raison : une seule logique à tester et à maintenir.
+2. **Sous-réseau autorisé** : option A. Saisi à l'assistant de premier démarrage. À défaut (assistant pas encore passé), repli sur le sous-réseau de l'interface active au démarrage, jamais sur « tout ». Raison : l'IP fixe recommandée rend la saisie fiable ; le repli évite un poste fermé.
+3. ~~HTTP sur la boucle locale~~ : tranché par les amendements (HTTP sur `127.0.0.1` seulement en `--server`).
+4. **Seuil de verrouillage** : 5 échecs consécutifs, verrou de 15 minutes, par couple compte + adresse, remis à zéro au succès. Valeurs fixes, non réglables au premier lot.
+5. **Serveur distant 8066** : confirmé hors de cette ADR. Réglages par épreuve inchangés.
 
 ## Modèle de suivi
 
