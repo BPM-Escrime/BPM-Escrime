@@ -1,6 +1,7 @@
 # ADR-0096 — Serveur Raspberry Pi : rôles par défaut inchangés, rôle par défaut des nouveaux comptes, dernier administrateur protégé
 
 - **Statut** : Proposée ; décidée le 2026-12-17 par Claude sur délégation du mainteneur (« Rédige et décide pour moi », #2776). Acceptée au merge de sa PR (revue du mainteneur, sans auto-merge).
+- **Amendement** : 2026-12-18, § 3 (dernier administrateur protégé en `--server` seulement), validé par le mainteneur avant le code.
 - **Date** : 2026-12-17
 - **Tickets** : #2776 (épique Raspberry Pi, décision 4), #2526 (RBAC granulaire), #2578 (mode serveur)
 - **Complète** : [ADR-0054](0054-amendement-0029-rbac-granulaire.md), [ADR-0060](0060-mode-serveur-application-web.md). N'amende aucune phrase existante.
@@ -16,7 +17,7 @@ L'issue #2776 demande des rôles par défaut `admin`, `dayDirector`, `competitio
    - Valeurs permises : tout rôle système sauf `admin`, ou un rôle personnalisé sans `station:*` ni `remote:*`. Valeur initiale : `assistant`.
    - Il ne fait que présélectionner le rôle dans l'écran de création de compte : il n'attribue aucun droit tout seul, et ne s'applique jamais à un compte existant.
    - Il est réglé par la commande du contrat des réglages du poste, droit `station:manage_accounts` ; un changement est écrit au journal ordinaire (logger), pas au journal de sécurité (ADR-0054 § 8 inchangé).
-3. **Dernier administrateur protégé** : le moteur refuse toute commande qui laisserait zéro compte actif portant le rôle système `admin` (suppression, désactivation, retrait du rôle, retrait explicite de `station:admin`). Code d'erreur `last_admin_required`, message en français, catégorie des conflits d'état (ADR-0009) ; ajouté à `src/shared/api/errors.ts` puis `npm run docs:mcp`. Le contrôle est dans le moteur, jamais dans l'écran.
+3. **Dernier administrateur protégé** : en `--server`, le moteur refuse toute commande qui laisserait zéro compte actif portant le rôle système `admin` (suppression, désactivation, retrait du rôle, retrait explicite de `station:admin`). _(Amendé le 2026-12-18 : remplace « le moteur refuse toute commande qui laisserait zéro compte actif portant le rôle système `admin` » ; le poste de bureau garde son comportement (ADR-0060) ; validé par le mainteneur avant le code (choix « Seulement en --server », #2776).)_ Code d'erreur `last_admin_required`, message en français, catégorie des conflits d'état (ADR-0009) ; ajouté à `src/shared/api/errors.ts` puis `npm run docs:mcp`. Le contrôle est dans le moteur, jamais dans l'écran.
 4. **Le rôle `admin` ne peut pas être supprimé** : c'est un rôle système (déjà vrai), pas de règle nouvelle ; le test du lot le prouve.
 5. **Journal** : les changements de compte, de rôle et d'attribution sont déjà écrits dans `station-audit.log` (ADR-0054 § 8). Il n'est pas étendu (ADR-0054 inchangée, comme ADR-0080 point 6) : « sauvegarde restaurée » et « mise à jour installée ou annulée » (ADR-0095) sont écrits dans le journal ordinaire (logger), avec le compte auteur, identifiants seulement.
 6. **Preuves exigées** (critères #2776, tests du lot, avant push) : un `referee` ne peut ni gérer les comptes ni modifier les droits ; un `checkIn` ne peut pas saisir de score ; dernier administrateur refusé sur les 4 chemins du point 3 ; `defaultAccountRole` refuse `admin`.

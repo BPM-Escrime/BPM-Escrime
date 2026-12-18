@@ -508,10 +508,10 @@ export function createStationAccounts(
     }
   };
 
-  // Dernier administrateur protégé (ADR-0096 § 3) : jamais zéro compte `admin` après une écriture
+  // Dernier administrateur protégé (ADR-0096 § 3) : en --server, jamais zéro compte `admin`
   const assertAdminRemains = (before: StoredAccount[], after: StoredAccount[]) => {
     const count = (list: StoredAccount[]) => list.filter(a => hasSystemRole(a, 'admin')).length;
-    if (count(before) > 0 && count(after) === 0) {
+    if (options.serverMode && count(before) > 0 && count(after) === 0) {
       throw new CommandError(
         'last_admin_required',
         'Au moins un compte administrateur doit rester actif'
