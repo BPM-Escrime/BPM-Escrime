@@ -116,10 +116,15 @@ export class JuryAccess implements JuryAccessPort {
 
   private async disconnectAll(): Promise<void> {
     if (!this.nsp) return;
-    for (const socket of await this.nsp.fetchSockets()) {
-      if ((socket.data as { principal?: WsPrincipal }).principal?.kind === 'jury') {
-        socket.disconnect(true);
+    try {
+      for (const socket of await this.nsp.fetchSockets()) {
+        if ((socket.data as { principal?: WsPrincipal }).principal?.kind === 'jury') {
+          socket.disconnect(true);
+        }
       }
+    } catch (e) {
+      // Serveur déjà arrêté : plus de socket à fermer
+      logger.warn(LogCategory.NETWORK, '[RemoteScoreServer] Sockets des jurés non fermés', e);
     }
   }
 
@@ -219,7 +224,7 @@ export class JuryAccess implements JuryAccessPort {
       const judgeId = code.length === JURY_CODE_LENGTH ? await this.judgeOfCode(code) : null;
       if (!judgeId) {
         await deps.loginGuard.recordFailure(ip, LOGIN_TARGET);
-        return res.status(401).json({ success: false, error: 'wrong_code' });
+        return res.status(401).json({ success: false, error: 'wrong_password' });
       }
       deps.loginGuard.recordSuccess(ip);
       res.setHeader(
