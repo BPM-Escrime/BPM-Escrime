@@ -63,8 +63,8 @@ describe('JuryApp', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Code inconnu ou périmé');
     fireEvent.change(input, { target: { value: 'ABCDE23456' } });
     fireEvent.click(screen.getByText('Se connecter'));
-    // La page du jury (code) ouvre la délibération du président ; jamais pour un autre juré
-    expect(await screen.findByText('feuille j2 juge')).toBeInTheDocument();
+    // La page du jury (code) passe `deliberation` ; la vue ne l'ouvre qu'au président (ArtisticJudgeView.test)
+    expect(await screen.findByText('feuille j2 juge délibération')).toBeInTheDocument();
   });
 
   it('président par code : la page passe `deliberation` à la vue (ADR-0098 § 4)', async () => {
