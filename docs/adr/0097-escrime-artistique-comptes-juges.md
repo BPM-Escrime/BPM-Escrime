@@ -31,12 +31,14 @@ l'inverse : « les notes des autres juges restent confidentielles pour tout comp
    refuse `artistic_judge_forbidden` (catégorie `permission`) toute écriture ou lecture de bulletin
    (`submitArtisticBallot`, `closeArtisticBallot`, `getArtisticBallot`, `reportArtisticPenalty`,
    `correctArtisticPenaltyReport`) au nom d'un juge auquel le compte n'est pas lié. Un juge sans
-   lien n'est donc saisissable que depuis le poste local. Le droit de saisie du contrat reste
+   lien n'est donc saisissable que depuis le poste local. La Direction technique n'y échappe pas : un
+   compte de la Direction lié à un juge (président-juge) saisit pour ce juge, jamais pour un autre. Le droit de saisie du contrat reste
    exigé en plus par le transport (ADR-0029, `wsAccountRefusal`) : la liaison restreint, elle
    n'accorde rien. La révocation d'un compte reste celle de l'ADR-0029 (session fermée au prochain
    appel) ; le lien n'y change rien.
 3. **Confidentialité des notes individuelles.** Pour un acteur `station` qui n'est pas de la
-   Direction technique (aucune permission du groupe « composer l'épreuve » non retirée) :
+   Direction technique de l'épreuve (aucune permission du groupe « composer l'épreuve » dont la
+   portée couvre cette épreuve et qu'aucun retrait couvrant cette épreuve n'annule) :
    - `getArtisticState`, `getArtisticReport` et `getArtisticResultsFile` ne renvoient que les notes
      par juge (`judges`, `dropped`) du juge lié au compte, aucune sans lien : feuille et fichier
      partagent le même filtre ;

@@ -530,6 +530,47 @@ d('comptes du réseau liés aux juges (docs/adr/0097)', () => {
     });
   });
 
+  it('charge du journal : identifiants de compte seulement, jamais le login', async () => {
+    const { events } = await call(local, 'getCompetitionEvents', { competitionId });
+    const jury = events.filter((e: any) => e.type === 'ArtisticJuryComposed').at(-1);
+    expect(jury.payload.accountIds).toEqual({ j1: acc.juge1, j2: acc.juge2 });
+    expect(JSON.stringify(events)).not.toMatch(/juge1|juge2|sans-lien/);
+  });
+
+  it('Direction technique liée à un juge : saisit pour lui, jamais pour un autre', async () => {
+    await call(local, 'composeArtisticJury', {
+      competitionId,
+      judgeIds: ['j1', 'j2', 'j3'],
+      presidentId: 'j1',
+      accounts: [{ judgeId: 'j3', accountId: acc.dt }],
+    });
+    await expect(call(as('dt'), 'submitArtisticBallot', ballot('j3', 7))).resolves.toBeTruthy();
+    await expect(call(as('dt'), 'submitArtisticBallot', ballot('j2', 7))).rejects.toMatchObject({
+      code: 'artistic_judge_forbidden',
+    });
+  });
+
+  it('Direction technique : la portée compte, une autre épreuve ne donne pas la vue complète', async () => {
+    const make = async (login: string, competitionIds: string[]) => {
+      acc[login] = (
+        await call(local, 'createStationAccount', {
+          login,
+          password: PASSWORD,
+          role: 'competitionDirector',
+          competitionIds,
+        })
+      ).id;
+    };
+    await make('dt-ici', [competitionId]);
+    await make('dt-ailleurs', ['autre-epreuve']);
+    await call(local, 'submitArtisticBallot', ballot('j2', 6));
+    const count = async (login: string) =>
+      (await call(as(login), 'getArtisticState', { competitionId })).performances[0].score.judges
+        .length;
+    expect(await count('dt-ici')).toBe(1);
+    expect(await count('dt-ailleurs')).toBe(0);
+  });
+
   it('classique : les moyennes de chaque programme sont masquées avant validation', async () => {
     const other = db.createCompetition({
       title: 'Classique',

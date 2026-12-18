@@ -1,6 +1,6 @@
 # ADR-0090 — Escrime artistique : délibération, cartons et réouverture (signalements, incidents, décision de l'autorité)
 
-- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; lot demandé par le mainteneur : « Continue avec la délibération et les cartons ») ; amendée le 2026-12-17 par l'[ADR-0097](0097-escrime-artistique-comptes-juges.md) (§ 8 et § 10 : vues restreintes d'un compte du réseau ; validée par le mainteneur : « ADR autorisé »)
+- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; lot demandé par le mainteneur : « Continue avec la délibération et les cartons ») ; amendée le 2026-12-17 par l'[ADR-0097](0097-escrime-artistique-comptes-juges.md) (§ 8, § 10 et Limite des Conséquences : vues restreintes d'un compte du réseau ; validée par le mainteneur : « ADR autorisé »)
 - **Date** : 2026-12-17
 - **Tickets** : EA-11 #2314 (délibération et cartons) ; épique #2302 ; s'appuie sur [ADR-0087](0087-escrime-artistique-domaine-profils.md) (pénalités = décisions validées), [ADR-0088](0088-escrime-artistique-journal-contrat.md) (journal, contrat), [ADR-0007](0007-format-evenement.md), [ADR-0009](0009-codes-erreur.md), [ADR-0054](0054-amendement-0029-rbac-granulaire.md)
 
@@ -45,9 +45,10 @@ la plus basse. Le barème des motifs classiques n'est pas confirmé.
    (`changeArtisticPerformanceStatus`). `reopenArtisticPerformance` ramène `validated` à
    `deliberating` ; une prestation publiée ne se rouvre pas (`artistic_reopen_refused`).
 8. **Indépendance des juges** : `getArtisticDeliberation` accepte `viewerJudgeId` ; tant que ce juge
-   n'a pas clos ses bulletins, les notes de ses pairs sont masquées (`viewerRestricted`) ; la note finale, qui en laisserait déduire la note d'un pair, l'est aussi (`counters.final` nul). Un `viewerJudgeId` absent du jury est la vue du DT : tout est visible. La restriction vaut pour cette requête (vue du juge) ; l'écran du poste
-   (`getArtisticState`, classement) est la vue du DT et n'est pas restreint _(amendé le 2026-12-17,
-   ADR-0097 : remplace « n'est pas restreint » pour un compte du réseau, restreint ci-dessous)_. Limite assumée : sur le
+   n'a pas clos ses bulletins, les notes de ses pairs sont masquées (`viewerRestricted`) ; la note finale, qui en laisserait déduire la note d'un pair, l'est aussi (`counters.final` nul). Un `viewerJudgeId` absent du jury est la vue du DT : tout est visible _(amendé le 2026-12-17, ADR-0097 : vrai pour le poste local et la Direction technique ; un compte du réseau n'en déclare pas, voir ci-dessous)_. La restriction vaut pour cette requête (vue du juge) ; l'écran du poste
+   (`getArtisticState`, classement) est la vue du DT et n'est pas restreint pour le poste local et la
+   Direction technique _(amendé le 2026-12-17, ADR-0097 : remplace « n'est pas restreint » ; un compte
+   du réseau est restreint, voir ci-dessous)_. Limite assumée : sur le
    poste seul, l'identité est déclarée, non authentifiée.
    _(Amendé le 2026-12-17, ADR-0097 : remplace « la restriction réelle des vues des juges viendra
    avec les tablettes (#1982, #2315) » et restreint « l'écran du poste (`getArtisticState`,

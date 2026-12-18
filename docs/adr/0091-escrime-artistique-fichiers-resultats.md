@@ -28,7 +28,7 @@ format : il n'est pas utilisé.
    discipline et son arme) ; deux épreuves ne fusionnent jamais leur classement.
 5. **Requête** `getArtisticResultsFile` (ADR-0008, ADR-0022 ; `competition:read`) : `competitionId`,
    `format` (`csv` : une ligne par prestation ; `csv_detail` : une ligne par juge et programme ;
-   `json` : rapport complet) et `scope` optionnelle. Elle rend un fichier `{ fileName, content }` en
+   `json` : rapport complet ; _amendé le 2026-12-17, ADR-0097 : complet pour le poste local et la Direction technique, notes par juge limitées au juge lié pour un compte du réseau_) et `scope` optionnelle. Elle rend un fichier `{ fileName, content }` en
    base64, enregistré côté écran par `usePlatform()` (ADR-0021) ; jamais un chemin. Format inconnu :
    `invalid_input` (catalogue existant).
    _(Amendé le 2026-12-17, ADR-0097)_ Un compte du réseau (acteur `station`) hors Direction technique

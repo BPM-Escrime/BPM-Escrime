@@ -76,7 +76,7 @@ export function redactArtisticEvents<E extends { type: string; payload: Record<s
   if (ctx.actor?.source !== 'station' || !events.some(e => e.type === EVENT.ballotSubmitted)) {
     return [...events];
   }
-  const visible = visibleJudgeIds(viewerOf(ctx, stateOf(ctx, competitionId)));
+  const visible = visibleJudgeIds(viewerOf(ctx, competitionId, stateOf(ctx, competitionId)));
   if (visible === 'all') return [...events];
   return events.map(e =>
     e.type === EVENT.ballotSubmitted && !visible.has(String(e.payload.judgeId))
@@ -160,7 +160,7 @@ function reportOf(ctx: CommandContext, competitionId: string, scopeInput?: Resul
   const full = resultsReportOf(state, scope);
   // Un compte du réseau (hors Direction) ne lit que sa propre note : feuille et fichier partagent
   // ce filtre, ils ne peuvent pas diverger (ADR-0092 § 1, ADR-0097 § 3)
-  const visible = visibleJudgeIds(viewerOf(ctx, state));
+  const visible = visibleJudgeIds(viewerOf(ctx, competition.id, state));
   const report =
     visible === 'all'
       ? full
@@ -211,7 +211,7 @@ export function getArtisticResultsFile(
 ): Out<'getArtisticResultsFile'> {
   const { competition, scope, report, namesOf } = reportOf(ctx, input.competitionId, input.scope);
   // Fichier complet (détail par juge) : poste et Direction ; un compte du réseau, seulement le publié
-  const viewer = viewerOf(ctx, stateOf(ctx, competition.id));
+  const viewer = viewerOf(ctx, competition.id, stateOf(ctx, competition.id));
   if (viewer.kind === 'account' && scope !== 'published') {
     throw new CommandError(
       'permission_denied',
@@ -258,7 +258,7 @@ export function getArtisticState(
   const id = getCompetitionOrThrow(ctx, input.competitionId).id;
   const state = stateOf(ctx, id);
   const standings = standingsOf(state);
-  const viewer = viewerOf(ctx, state);
+  const viewer = viewerOf(ctx, id, state);
   const visible = visibleJudgeIds(viewer);
   // Compte du réseau : tant que la prestation n'est pas validée, ni note finale ni moyenne (elles
   // laisseraient déduire la note d'un pair, ADR-0090 § 8) ; le classement ne compte que les
@@ -347,7 +347,7 @@ export function getArtisticBallot(
 ): Out<'getArtisticBallot'> {
   const id = getCompetitionOrThrow(ctx, input.competitionId).id;
   const state = stateOf(ctx, id);
-  requireOwnJudge(ctx, state, input.judgeId);
+  requireOwnJudge(ctx, id, state, input.judgeId);
   const perf = requirePerformance(state, input.performanceId);
   const b = perf.ballots.find(x => x.program === input.program && x.judgeId === input.judgeId);
   return {
@@ -528,7 +528,7 @@ export function submitArtisticBallot(
       state.jury ? `Juge absent du jury : ${input.judgeId}` : 'Jury non composé'
     );
   }
-  requireOwnJudge(ctx, state, input.judgeId);
+  requireOwnJudge(ctx, id, state, input.judgeId);
   const previous = perf.ballots.find(
     b => b.program === input.program && b.judgeId === input.judgeId
   );
@@ -652,7 +652,7 @@ export function closeArtisticBallot(
   requireProfile(state);
   const perf = requirePerformance(state, input.performanceId);
   requireOpen(perf.status);
-  requireOwnJudge(ctx, state, input.judgeId);
+  requireOwnJudge(ctx, id, state, input.judgeId);
   const ballot = perf.ballots.find(b => b.program === input.program && b.judgeId === input.judgeId);
   if (!ballot) {
     throw new CommandError(
@@ -744,7 +744,7 @@ export function reportArtisticPenalty(
   const { profile } = requireProfile(state);
   requireOpen(requirePerformance(state, input.performanceId).status);
   requireJuror(state, input.authorId);
-  requireOwnJudge(ctx, state, input.authorId);
+  requireOwnJudge(ctx, id, state, input.authorId);
   if (!programsOf(profile.scoreFormulaId).includes(input.program)) {
     throw new CommandError('artistic_program_invalid', `Programme non prévu : ${input.program}`);
   }
@@ -789,7 +789,7 @@ export function correctArtisticPenaltyReport(
   if (report.authorId !== input.authorId) {
     throw new CommandError('artistic_report_forbidden', 'Signalement d’un autre juge');
   }
-  requireOwnJudge(ctx, state, input.authorId);
+  requireOwnJudge(ctx, id, state, input.authorId);
   if (input.reason !== undefined) requireReason(state, input.reason);
   const next = {
     program: report.program,
@@ -914,7 +914,7 @@ export function getArtisticDeliberation(
   // Juge qui regarde (ADR-0097 § 3) : le poste et la Direction déclarent (`viewerJudgeId`) ; un
   // compte du réseau est le juge qui lui est lié, jamais celui qu'il déclare ; sans lien, il est
   // traité comme un juge qui n'a rien clos : aucune note de ses pairs.
-  const who = viewerOf(ctx, state);
+  const who = viewerOf(ctx, id, state);
   const viewer = who.kind === 'account' ? (who.judgeId ?? undefined) : input.viewerJudgeId;
   const viewerDone =
     who.kind === 'account' && who.judgeId === null

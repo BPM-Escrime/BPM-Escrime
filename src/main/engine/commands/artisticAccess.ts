@@ -8,6 +8,7 @@
  */
 import type { ArtisticState } from '../../../shared/domain/artistic';
 import { effectiveAccountV2 } from '../../../shared/domain/stations/accountsV2';
+import { scopeCovers } from '../../../shared/domain/stations/permissions';
 import { GROUPE_COMPETITION } from '../../../shared/api/contractDef';
 import { CommandError, type CommandContext } from './context';
 
@@ -17,7 +18,7 @@ import { CommandError, type CommandContext } from './context';
  */
 export type ArtisticViewer =
   | { kind: 'station' }
-  | { kind: 'directorate'; accountId: string }
+  | { kind: 'directorate'; accountId: string; judgeId: string | null }
   | { kind: 'account'; accountId: string; judgeId: string | null };
 
 const accountIdOf = (ctx: CommandContext): string | null =>
@@ -29,30 +30,50 @@ export function judgeOfAccount(state: ArtisticState, accountId: string): string 
   return state.jury?.judgeIds.find(j => accounts[j] === accountId) ?? null;
 }
 
-/** Compte de la Direction technique : une permission du groupe « composer l'épreuve », non retirée */
-function isDirectorate(ctx: CommandContext, accountId: string): boolean {
+/**
+ * Compte de la Direction technique de cette épreuve : une permission du groupe « composer
+ * l'épreuve » dont la portée couvre l'épreuve et qu'aucun retrait couvrant l'épreuve n'annule.
+ */
+function isDirectorate(ctx: CommandContext, accountId: string, competitionId: string): boolean {
   const account = ctx.station?.accounts?.get(accountId);
   if (!account) return false;
   const effective = effectiveAccountV2(account);
+  const target = { competitionId };
   return effective.grants.some(
     g =>
       GROUPE_COMPETITION.includes(g.permission) &&
-      !effective.withdrawals.some(w => w.permission === g.permission)
+      scopeCovers(g.scope, target) &&
+      !effective.withdrawals.some(
+        w => w.permission === g.permission && scopeCovers(w.scope, target)
+      )
   );
 }
 
-export function viewerOf(ctx: CommandContext, state: ArtisticState): ArtisticViewer {
+export function viewerOf(
+  ctx: CommandContext,
+  competitionId: string,
+  state: ArtisticState
+): ArtisticViewer {
   const accountId = accountIdOf(ctx);
   if (accountId === null) return { kind: 'station' };
-  if (isDirectorate(ctx, accountId)) return { kind: 'directorate', accountId };
-  return { kind: 'account', accountId, judgeId: judgeOfAccount(state, accountId) };
+  const judgeId = judgeOfAccount(state, accountId);
+  if (isDirectorate(ctx, accountId, competitionId)) {
+    return { kind: 'directorate', accountId, judgeId };
+  }
+  return { kind: 'account', accountId, judgeId };
 }
 
 /** Écriture ou lecture d'un bulletin au nom d'un juge : le compte doit lui être lié (ADR-0097 § 2) */
-export function requireOwnJudge(ctx: CommandContext, state: ArtisticState, judgeId: string): void {
-  const viewer = viewerOf(ctx, state);
+export function requireOwnJudge(
+  ctx: CommandContext,
+  competitionId: string,
+  state: ArtisticState,
+  judgeId: string
+): void {
+  const viewer = viewerOf(ctx, competitionId, state);
   if (viewer.kind === 'station') return;
-  if (viewer.kind === 'account' && viewer.judgeId === judgeId) return;
+  // Un compte de la Direction lié à un juge (président-juge) saisit pour ce juge, pas pour un autre
+  if (viewer.judgeId === judgeId) return;
   throw new CommandError(
     'artistic_judge_forbidden',
     `Ce compte n'est pas lié au juge ${judgeId} : le bulletin d'un autre juge est refusé`
