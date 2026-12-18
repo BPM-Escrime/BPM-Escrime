@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 103 | 1083 |
+| `src/shared/utils/` | 103 | 1085 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 22 |
@@ -120,10 +120,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 38 | 355 |
-| `src/main/` | 252 | 2508 |
+| `src/main/` | 252 | 2512 |
 | `src/renderer/services/` | 15 | 62 |
-| `src/renderer/hooks/` | 69 | 372 |
-| `src/renderer/components/` | 223 | 1493 |
+| `src/renderer/hooks/` | 69 | 374 |
+| `src/renderer/components/` | 223 | 1496 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
 | `src/remote/` | 73 | 558 |
 | `src/renderer/api/` | 10 | 47 |
@@ -141,9 +141,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1023** | **8997** |
+| **Total** | **1023** | **9008** |
 
-Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 994 fichiers, 8938 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1243,7 +1243,7 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/bracketTreeFull.test.ts</code> — 8 tests</summary>
+<summary><code>src/shared/utils/pdfExport/bracketTreeFull.test.ts</code> — 9 tests</summary>
 
 - **arbre entier (#2602)**
   - tableau principal puis tableaux de classement, une page chacun
@@ -1255,6 +1255,7 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - grand tableau découpé en tuiles : même en-tête
 - **arbre : rang d’entrée et club**
   - %s, tableau de %i : rang devant le nom, club imprimé et échappé _(each)_
+  - exempté : rang et club imprimés
   - tours suivants : pas de rang
 
 </details>
@@ -1347,10 +1348,11 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/pdfColumns.test.ts</code> — 10 tests</summary>
+<summary><code>src/shared/utils/pdfExport/pdfColumns.test.ts</code> — 11 tests</summary>
 
 - **Colonnes du modèle PDF (#2475)**
-  - sans choix de colonnes : poule et tableau inchangés
+  - sans choix de colonnes : poule inchangée, tableau avec rang d’entrée et club
+  - tableau : rang d’entrée de chaque tireur dans sa colonne, vide sans rang
   - poule : colonnes choisies dans l’ordre du modèle, colonnes de l’écran ignorées
   - poule : pas de colonne touches, même dans un ancien modèle qui la cochait (#2536)
   - poule : tireur et matrice réordonnables, imprimés même décochés (#2726)
@@ -3948,7 +3950,7 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/artisticAccounts.test.ts</code> — 21 tests</summary>
+<summary><code>src/main/engine/commands/artisticAccounts.test.ts</code> — 24 tests</summary>
 
 - lie les juges aux comptes, refuse doublon et juge étranger
 - un compte écrit et clôt son bulletin, jamais celui d’un autre juge
@@ -3961,6 +3963,9 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - chronométreurs : non liés, le relevé reste au droit de saisie seul (ADR-0097 § 4)
 - le droit de saisie reste exigé par le transport : la liaison n’accorde rien
 - un jury sans lien (composé avant l’ADR-0097) se rejoue et reste saisissable du poste
+- écran de liaison : liste les comptes qui voient l’épreuve, sans ceux d’une autre épreuve (ADR-0097 § 5)
+- écran de liaison : jamais servi à un compte du réseau sans bail, ni au compte de saisie ni au public
+- écran de liaison : vide sans compte du réseau, et épreuve inconnue refusée
 - **confidentialité des notes individuelles**
   - état : poste et Direction voient tout, un juge lié sa note, un compte non lié aucune
   - état : ni note finale ni classement avant validation (le pair se déduirait), puis visibles
@@ -6737,11 +6742,12 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/routes/artisticPublic.test.ts</code> — 5 tests</summary>
+<summary><code>src/main/remote/routes/artisticPublic.test.ts</code> — 6 tests</summary>
 
 - **artisticPublicPayload**
   - résultat publié et prochaine prestation, participants limités à nom, prénom, club
   - jamais de juge, de bulletin, de naissance ni de licence
+  - jury lié à des comptes : ni identifiant de compte ni nom de connexion (ADR-0097 § 5)
   - épreuve sans profil artistique : artistic false ; inconnue : null
 - **route artistic-public**
   - identifiant invalide : 400 ; inconnu : 404 ; connu : charge utile
@@ -8054,11 +8060,14 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/useArtisticState.test.ts</code> — 2 tests</summary>
+<summary><code>src/renderer/hooks/useArtisticState.test.ts</code> — 4 tests</summary>
 
 - **useIsArtistic**
   - null pendant la lecture, puis vrai si le profil est posé
   - faux sans profil, faux si la lecture échoue
+- **useArtisticState : comptes à lier aux juges (ADR-0097 § 5)**
+  - lit listArtisticJudgeAccounts, jamais listStationAccounts
+  - requête refusée : pas de liaison, l’écran se charge quand même
 
 </details>
 
@@ -10050,8 +10059,12 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 13 tests</summary>
+<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 16 tests</summary>
 
+- **ArtisticView : liaison des juges aux comptes (ADR-0097 § 5)**
+  - sans compte du réseau : aucun sélecteur, la composition reste inchangée
+  - un compte choisi pour un juge est transmis, et ne peut l’être pour deux juges
+  - le jury en place affiche le login du compte lié
 - **ArtisticView : export des résultats**
   - demande le fichier au contrat avec la portée choisie puis l’enregistre
   - refus du contrat : rien n’est enregistré

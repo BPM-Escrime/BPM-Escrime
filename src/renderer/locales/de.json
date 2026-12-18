@@ -215,6 +215,7 @@
       "signature": "Unterschrift",
       "qr": "QR für die Fernerfassung",
       "letter": "Buchstabe (A / B)",
+      "seed": "Setzplatz im Tableau",
       "name": "Fechter",
       "matrix": "Ergebnismatrix",
       "score": "Ergebnis",
@@ -1123,7 +1124,9 @@
     "artistic_incident_not_found": "Zwischenfall nicht gefunden.",
     "artistic_incident_threshold_not_met": "Kampfrichter-Schwelle nicht erreicht: Der Zwischenfall kann nicht angenommen werden.",
     "artistic_incident_points_required": "Freier Grund: Die Strafpunkte müssen festgelegt werden.",
-    "artistic_reopen_refused": "Wiedereröffnung abgelehnt: Nur eine bestätigte Prestation kann wieder eröffnet werden."
+    "artistic_reopen_refused": "Wiedereröffnung abgelehnt: Nur eine bestätigte Prestation kann wieder eröffnet werden.",
+    "artistic_judge_forbidden": "Dieses Konto ist nicht mit diesem Richter verknüpft.",
+    "artistic_jury_link_invalid": "Ein Konto kann nur mit einem Richter verknüpft werden und ein Richter nur mit einem Konto."
   },
   "properties": {
     "backup_dir_label": "Eigener Sicherungsordner (optional)",
@@ -5756,6 +5759,10 @@
     "pick_penalty_performance": "Wähle eine Prestation, um ihr eine Strafe zuzuweisen.",
     "exports": "Exporte",
     "prints": "Ausdrucke",
-    "performance_title_placeholder": "Titel der Prestation"
+    "performance_title_placeholder": "Titel der Prestation",
+    "judge_accounts": "Konten der Richter",
+    "judge_accounts_hint": "Jeden Richter mit einem Konto des Rechners verknüpfen: im Netzwerk schreibt und liest ein Konto nur den Bogen seines Richters.",
+    "judge_account": "Konto des Richters",
+    "judge_account_none": "Kein Konto"
   }
 }

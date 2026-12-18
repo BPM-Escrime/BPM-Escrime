@@ -615,6 +615,7 @@
       "signature": "簽名",
       "qr": "遠端輸入 QR",
       "letter": "字母 (A / B)",
+      "seed": "進入淘汰賽的排名",
       "name": "劍手",
       "matrix": "比分矩陣",
       "score": "分數",
@@ -1123,7 +1124,9 @@
     "artistic_incident_not_found": "找不到事件。",
     "artistic_incident_threshold_not_met": "未達裁判門檻：事件不能被接納。",
     "artistic_incident_points_required": "自由理由：須訂定罰分。",
-    "artistic_reopen_refused": "拒絕重新開啟：只可重新開啟已確認的表演。"
+    "artistic_reopen_refused": "拒絕重新開啟：只可重新開啟已確認的表演。",
+    "artistic_judge_forbidden": "此帳戶未連結至這位評判。",
+    "artistic_jury_link_invalid": "一個帳戶只能連結一位評判，一位評判只能連結一個帳戶。"
   },
   "properties": {
     "backup_dir_label": "專用備份資料夾（選填）",
@@ -5756,6 +5759,10 @@
     "pick_penalty_performance": "請選擇表演以施加罰分。",
     "exports": "匯出",
     "prints": "列印",
-    "performance_title_placeholder": "表演標題"
+    "performance_title_placeholder": "表演標題",
+    "judge_accounts": "評判帳戶",
+    "judge_accounts_hint": "將每位評判連結至本站帳戶：在網絡上，帳戶只能填寫及查閱所屬評判的評分表。",
+    "judge_account": "評判帳戶",
+    "judge_account_none": "沒有帳戶"
   }
 }

@@ -1,6 +1,6 @@
 # ADR-0097 — Escrime artistique : comptes du réseau liés aux juges, bulletin personnel et notes confidentielles
 
-- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « ADR autorisé », message du 2026-12-17 qui demande de reprendre les issues de l'escrime artistique ; lot demandé : reprise de l'épique #2302)
+- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « ADR autorisé », message du 2026-12-17 qui demande de reprendre les issues de l'escrime artistique ; lot demandé : reprise de l'épique #2302) ; amendée le 2026-12-18 (§ 5 : requête `listArtisticJudgeAccounts` et écran de liaison du jury ; validée par le mainteneur : « Amendement. Validé et go, puis merge », message du 2026-12-18)
 - **Date** : 2026-12-17
 - **Tickets** : EA-12a #2315 (droits et transport des tablettes) ; EA-09 #2312 ; EA-11 #2314 ; épique #2302 ; s'appuie sur [ADR-0088](0088-escrime-artistique-journal-contrat.md) (journal, contrat), [ADR-0090](0090-escrime-artistique-deliberation-cartons.md) (délibération), [ADR-0029](0029-multi-poste-roles-bail.md) et [ADR-0054](0054-amendement-0029-rbac-granulaire.md) (comptes, droits, portées), [ADR-0007](0007-format-evenement.md), [ADR-0009](0009-codes-erreur.md)
 
@@ -63,6 +63,19 @@ l'inverse : « les notes des autres juges restent confidentielles pour tout comp
    `commandId` (ADR-0006) ; aucun mécanisme nouveau. L'écran des tablettes (page distante) n'est pas
    livré ici : la feuille de juge du poste, servie en application web (ADR-0060), s'appuie sur ces
    garde-fous.
+
+5. **Écran de liaison** _(amendé le 2026-12-18)_. La section Jury de l'écran artistique permet de
+   choisir, pour chaque juge, le compte du poste qui lui est lié (ou aucun) ; « Composer le jury »
+   envoie les liens par `accounts` (§ 1). Les comptes proposés viennent de la requête
+   `listArtisticJudgeAccounts` (`competition:write`, outil MCP `list_artistic_judge_accounts`) :
+   identifiant et nom de connexion des comptes qui voient l'épreuve, ni rôle ni mot de passe, liste
+   vide sur un poste sans comptes. `listStationAccounts` (`station:manage_accounts`, fonction du poste, servie sur le réseau au seul
+   rôle `admin` d'un poste en `--server`, ADR-0060) reste inchangée et n'est pas appelée par cet
+   écran. Le nom de connexion n'est servi qu'au poste : comme `composeArtisticJury`, la requête est
+   une orchestration (groupe `competition:write`) et aucun bail ne se prend encore (ADR-0054) ; un
+   compte du réseau n'y accède pas (`permission_denied` pour la saisie, `lease_required` pour la
+   Direction technique et pour l'`admin` d'un poste en `--server`), donc la composition du jury et
+   ses liens restent au poste tant que les baux ne sont pas livrés. Ce nom ne va ni au journal ni à l'écran public.
 
 ## Conséquences
 

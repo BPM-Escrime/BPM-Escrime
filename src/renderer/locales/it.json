@@ -615,6 +615,7 @@
       "signature": "Firma",
       "qr": "QR di inserimento remoto",
       "letter": "Lettera (A / B)",
+      "seed": "Posizione d'ingresso nel tabellone",
       "name": "Schermidore",
       "matrix": "Matrice dei punteggi",
       "score": "Punteggio",
@@ -1123,7 +1124,9 @@
     "artistic_incident_not_found": "Incidente non trovato.",
     "artistic_incident_threshold_not_met": "Soglia di giudici non raggiunta: l'incidente non può essere accolto.",
     "artistic_incident_points_required": "Motivo libero: fissare i punti della penalità.",
-    "artistic_reopen_refused": "Riapertura rifiutata: si può riaprire solo una prestazione convalidata."
+    "artistic_reopen_refused": "Riapertura rifiutata: si può riaprire solo una prestazione convalidata.",
+    "artistic_judge_forbidden": "Questo account non è collegato a questo giudice.",
+    "artistic_jury_link_invalid": "Un account può essere collegato a un solo giudice, e un giudice a un solo account."
   },
   "properties": {
     "backup_dir_label": "Cartella di backup dedicata (facoltativa)",
@@ -5756,6 +5759,10 @@
     "pick_penalty_performance": "Scegli una prestazione per applicarle una penalità.",
     "exports": "Esportazioni",
     "prints": "Stampe",
-    "performance_title_placeholder": "Titolo della prestazione"
+    "performance_title_placeholder": "Titolo della prestazione",
+    "judge_accounts": "Account dei giudici",
+    "judge_accounts_hint": "Collega ogni giudice a un account della postazione: in rete, un account scrive e legge solo la scheda del proprio giudice.",
+    "judge_account": "Account del giudice",
+    "judge_account_none": "Nessun account"
   }
 }

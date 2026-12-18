@@ -125,6 +125,15 @@ describe('arbre : rang d’entrée et club', () => {
     expect(html).not.toContain('<Club>');
   });
 
+  it('exempté : rang et club imprimés', () => {
+    const ms = seeded(8).map(m =>
+      m.round === 8 && m.position === 0 ? { ...m, fencerB: null, seedB: null, isBye: true } : m
+    );
+    const html = generateFullBracketTreeHTML([{ title: 'Tableau de 8', matches: ms }], 'Arbre');
+    expect(html).toContain(`${seedSpan(1)}MA80 m.`);
+    expect(html).toMatch(/MA80 m. <tspan[^>]*>NANTES NEC<\/tspan>/);
+  });
+
   it('tours suivants : pas de rang', () => {
     const html = generateFullBracketTreeHTML(
       [{ title: 'Tableau de 8', matches: bracket(8, 'm') }],

@@ -56,7 +56,7 @@ const headers = (html: string, table: string) => {
 };
 
 describe('Colonnes du modèle PDF (#2475)', () => {
-  it('sans choix de colonnes : poule et tableau inchangés', () => {
+  it('sans choix de colonnes : poule inchangée, tableau avec rang d’entrée et club', () => {
     const played = makePool();
     played.matches[0] = {
       ...played.matches[0],
@@ -77,8 +77,26 @@ describe('Colonnes du modèle PDF (#2475)', () => {
     ]);
     expect(pool).not.toContain('<td class="touches-cell"');
     const tab = generateTableauHTML(TABLEAU, 5, 'T', undefined, buildDefaultTemplate('tableau'));
-    expect(headers(tab, 'match-table')).toEqual(['', 'Tireur', 'Score', 'Cartons', 'Signature']);
-    expect(tab).toContain('<span class="fencer-club">Club Alpha</span>');
+    expect(headers(tab, 'match-table')).toEqual([
+      '',
+      'Rg',
+      'Tireur',
+      'Club',
+      'Score',
+      'Cartons',
+      'Signature',
+    ]);
+    expect(tab).toContain('<td class="fencer-club-cell">Club Alpha</td>');
+    expect(tab).not.toContain('<span class="fencer-club">');
+  });
+
+  it('tableau : rang d’entrée de chaque tireur dans sa colonne, vide sans rang', () => {
+    const seeded = [{ ...TABLEAU[0], seedA: 3, seedB: 14 }];
+    const tab = generateTableauHTML(seeded, 5, 'T', undefined, buildDefaultTemplate('tableau'));
+    expect(tab).toContain('<td class="seed-cell">3</td>');
+    expect(tab).toContain('<td class="seed-cell">14</td>');
+    const bare = generateTableauHTML(TABLEAU, 5, 'T', undefined, buildDefaultTemplate('tableau'));
+    expect(bare).toContain('<td class="seed-cell"></td>');
   });
 
   it('poule : colonnes choisies dans l’ordre du modèle, colonnes de l’écran ignorées', () => {

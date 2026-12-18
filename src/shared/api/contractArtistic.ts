@@ -274,6 +274,14 @@ export const artisticOperations = {
     permissions: ['competition:read'],
     mcp: { name: 'get_artistic_state', title: 'État artistique de l’épreuve' },
   }),
+  listArtisticJudgeAccounts: query({
+    description:
+      'Comptes du poste qu’on peut lier à un juge du jury : identifiant et nom de connexion des comptes qui voient cette épreuve (ni rôle, ni mot de passe). Poste sans comptes : liste vide. Sert à composer le jury avec « accounts » (ADR-0097).',
+    input: z.object({ competitionId: CompetitionId }),
+    output: z.array(z.object({ accountId: z.string(), login: z.string() })),
+    permissions: [GROUPE_COMPETITION],
+    mcp: { name: 'list_artistic_judge_accounts', title: 'Comptes liables à un juge artistique' },
+  }),
   setArtisticProfile: command({
     description:
       'Pose le profil de notation de l’épreuve artistique (figé dès la première prestation). N3 refusé si le profil ne le permet pas ; « dropExtremes » retire la meilleure et la plus mauvaise note du jury (résultat provisoire tant que la règle n’est pas confirmée).',

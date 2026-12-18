@@ -615,6 +615,7 @@
       "signature": "Signatura",
       "qr": "QR de introducció remota",
       "letter": "Lletra (A / B)",
+      "seed": "Rang d'entrada al quadre",
       "name": "Tirador",
       "matrix": "Matriu de puntuacions",
       "score": "Resultat",
@@ -1123,7 +1124,9 @@
     "artistic_incident_not_found": "Incident no trobat.",
     "artistic_incident_threshold_not_met": "No s'ha arribat al llindar de jutges: l'incident no es pot acceptar.",
     "artistic_incident_points_required": "Motiu lliure: cal fixar els punts de la penalització.",
-    "artistic_reopen_refused": "Reobertura refusada: només es pot reobrir una prestació validada."
+    "artistic_reopen_refused": "Reobertura refusada: només es pot reobrir una prestació validada.",
+    "artistic_judge_forbidden": "Aquest compte no està vinculat a aquest jutge.",
+    "artistic_jury_link_invalid": "Un compte només pot estar vinculat a un jutge, i un jutge a un sol compte."
   },
   "properties": {
     "backup_dir_label": "Carpeta de còpies dedicada (opcional)",
@@ -5756,6 +5759,10 @@
     "pick_penalty_performance": "Trieu una prestació per aplicar-li una penalització.",
     "exports": "Exportacions",
     "prints": "Impressions",
-    "performance_title_placeholder": "Títol de la prestació"
+    "performance_title_placeholder": "Títol de la prestació",
+    "judge_accounts": "Comptes dels jutges",
+    "judge_accounts_hint": "Vincula cada jutge a un compte del lloc: a la xarxa, un compte només escriu i llegeix el full del seu jutge.",
+    "judge_account": "Compte del jutge",
+    "judge_account_none": "Cap compte"
   }
 }

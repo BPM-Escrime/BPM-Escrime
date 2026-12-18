@@ -615,6 +615,7 @@
       "signature": "Sinadur",
       "qr": "QR enrollañ a-bell",
       "letter": "Lizherenn (A / B)",
+      "seed": "Renk mont e-barzh an daolenn",
       "name": "Klezeier",
       "matrix": "Matris ar skorioù",
       "score": "Skor",
@@ -1123,7 +1124,9 @@
     "artistic_incident_not_found": "Dic'hwezh ebet kavet.",
     "artistic_incident_threshold_not_met": "Bevenn barnerien ebet tizhet : n'eus ket a c'hall bezañ asantet an dic'hwezh.",
     "artistic_incident_points_required": "Abeg dieub : rannañ ar poentoù kosg.",
-    "artistic_reopen_refused": "Digeriñ nac'het : ne c'hall bezañ digeret nemet ur perfomañs aotreet."
+    "artistic_reopen_refused": "Digeriñ nac'het : ne c'hall bezañ digeret nemet ur perfomañs aotreet.",
+    "artistic_judge_forbidden": "N'eo ket liammet ar gont-mañ d'ar barner-mañ.",
+    "artistic_jury_link_invalid": "Ur gont a c'hall bezañ liammet d'ur barner hepken, hag ur barner d'ur gont hepken."
   },
   "properties": {
     "backup_dir_label": "Teuliad gopioù dedennet (diret)",
@@ -5756,6 +5759,10 @@
     "pick_penalty_performance": "Dibabit ur perfomañs evit lakaat ur gwallskoet warnañ.",
     "exports": "Ezporzhioù",
     "prints": "Moulladennoù",
-    "performance_title_placeholder": "Titl ar perfomañs"
+    "performance_title_placeholder": "Titl ar perfomañs",
+    "judge_accounts": "Kontoù ar varnerien",
+    "judge_accounts_hint": "Liammañ pep barner d'ur gont ar post: war ar rouedad, ur gont a skriv ha a lenn hepken follenn e varner.",
+    "judge_account": "Kont ar barner",
+    "judge_account_none": "Kont ebet"
   }
 }

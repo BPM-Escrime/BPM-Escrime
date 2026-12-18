@@ -615,6 +615,7 @@
       "signature": "Assinatura",
       "qr": "QR de lançamento remoto",
       "letter": "Letra (A / B)",
+      "seed": "Posição de entrada no quadro",
       "name": "Atirador",
       "matrix": "Matriz de pontuações",
       "score": "Resultado",
@@ -1123,7 +1124,9 @@
     "artistic_incident_not_found": "Incidente não encontrado.",
     "artistic_incident_threshold_not_met": "Limiar de juízes não atingido: o incidente não pode ser aceite.",
     "artistic_incident_points_required": "Motivo livre: fixar os pontos da penalização.",
-    "artistic_reopen_refused": "Reabertura recusada: só pode ser reaberta uma apresentação validada."
+    "artistic_reopen_refused": "Reabertura recusada: só pode ser reaberta uma apresentação validada.",
+    "artistic_judge_forbidden": "Esta conta não está associada a este juiz.",
+    "artistic_jury_link_invalid": "Uma conta só pode ser associada a um juiz, e um juiz a uma só conta."
   },
   "properties": {
     "backup_dir_label": "Pasta de cópias dedicada (opcional)",
@@ -5756,6 +5759,10 @@
     "pick_penalty_performance": "Escolha uma apresentação para lhe aplicar uma penalização.",
     "exports": "Exportações",
     "prints": "Impressões",
-    "performance_title_placeholder": "Título da apresentação"
+    "performance_title_placeholder": "Título da apresentação",
+    "judge_accounts": "Contas dos juízes",
+    "judge_accounts_hint": "Associe cada juiz a uma conta do posto: na rede, uma conta só escreve e lê a ficha do seu juiz.",
+    "judge_account": "Conta do juiz",
+    "judge_account_none": "Nenhuma conta"
   }
 }
