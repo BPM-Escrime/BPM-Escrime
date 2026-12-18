@@ -13,7 +13,7 @@ ADR-0080 et ADR-0096 renvoient à « l'assistant de premier démarrage » : sais
 
 1. **L'assistant est un écran de l'application web du poste** (`--server`, ADR-0060), servi au seul compte `admin` (ADR-0054 : `station:admin`). Une fois connecté (sur l'image Raspberry Pi, avec le mot de passe lu à la console, ADR-0075 inchangé), l'`admin` n'a besoin ni de console, ni de SSH, ni de clavier pour le terminer (critère #2776).
 2. **Déclenchement** : après le changement obligatoire du mot de passe initial, tant que l'assistant n'est pas terminé. « Plus tard » le masque pour la session ; il revient à la connexion suivante de l'`admin`. Il n'est jamais imposé à un autre rôle, et ne bloque aucune autre fonction.
-3. **Quatre étapes**, chacune passable :
+3. **Trois étapes passables et un comportement de l'écran de création de compte** :
    - **Sous-réseau autorisé** : une plage en notation CIDR (de /8 à /32), proposée à partir des interfaces privées actives. Une plage publique est refusée ; il n'existe pas de valeur « tout » (ADR-0080). La plage doit contenir l'adresse du navigateur qui la saisit, sinon refus (pas de verrouillage de l'administrateur par lui-même).
    - **Rôle par défaut des nouveaux comptes** : l'écran appelle `setDefaultAccountRole` (ADR-0096 § 2, droit `station:manage_accounts`, mêmes refus) ; l'assistant n'ajoute aucun second chemin d'écriture de ce réglage.
    - **Présélection à la création de compte** : l'écran de création de compte présélectionne le rôle lu par `getDefaultAccountRole` (ADR-0096 § 2). Il ne l'applique à aucun compte existant et n'attribue aucun droit.
