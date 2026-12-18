@@ -43,6 +43,11 @@ export interface AutosaveOptions {
   now?: () => Date;
 }
 
+/** Options de la sauvegarde automatique : rotation quotidienne seulement en `--server` (ADR-0095 § 10) */
+export function autosaveOptionsFor(serverMode: boolean): AutosaveOptions {
+  return { daily: serverMode };
+}
+
 /** Copie du jour du fichier fixe dans `quotidiennes/`, puis suppression des plus anciennes */
 function rotateDaily(dir: string, source: string, now: Date): void {
   const dailyDir = path.join(dir, DAILY_BACKUP_DIR);

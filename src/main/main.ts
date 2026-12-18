@@ -46,7 +46,7 @@ import {
   importLegacyCompetitionBackupDirs,
   resolveBackupDir,
 } from './backupSettings';
-import { runBackupAutosave } from './autosaveBackup';
+import { autosaveOptionsFor, runBackupAutosave } from './autosaveBackup';
 import { remoteServers, stopRemoteServer, usedPorts } from './remoteRegistry';
 import { remoteArenaCount } from './engine/commands/settings';
 import { logger, LogCategory, toError } from '../shared/services/logger';
@@ -573,9 +573,12 @@ const startAutosave = () => {
       autosaveInFlight = true;
       try {
         await db.saveAsync(); // async I/O — ne bloque pas le main thread
-        await runBackupAutosave(db, app.getPath('userData'), app.getPath('documents'), {
-          daily: cli.server,
-        });
+        await runBackupAutosave(
+          db,
+          app.getPath('userData'),
+          app.getPath('documents'),
+          autosaveOptionsFor(cli.server)
+        );
         logger.info(LogCategory.SYSTEM, 'Autosave completed at', new Date().toISOString());
         mainWindow?.webContents.send('autosave:completed');
       } catch (error) {

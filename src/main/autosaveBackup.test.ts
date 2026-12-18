@@ -3,7 +3,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { AUTOSAVE_FILE_NAME, competitionAutosaveName, writeBackupSettings } from './backupSettings';
-import { runBackupAutosave, type AutosaveSource } from './autosaveBackup';
+import { autosaveOptionsFor, runBackupAutosave, type AutosaveSource } from './autosaveBackup';
 
 const tmpDirs: string[] = [];
 const makeTmp = (): string => {
@@ -119,5 +119,12 @@ describe('runBackupAutosave — sauvegardes quotidiennes (--server)', () => {
     const docs = makeTmp();
     await runBackupAutosave(fakeDb([]), userData, docs);
     expect(fs.existsSync(dailyDir(docs))).toBe(false);
+  });
+});
+
+describe('autosaveOptionsFor', () => {
+  it('rotation quotidienne en --server seulement', () => {
+    expect(autosaveOptionsFor(true).daily).toBe(true);
+    expect(autosaveOptionsFor(false).daily).toBe(false);
   });
 });
