@@ -90,6 +90,18 @@ export function touchZonesFromBody(counts: BodyZoneCounts): { A: number; B: numb
   return out;
 }
 
+/**
+ * Zones de touche A / B / C d'un membre : celles de la tablette (Sabre Laser) si comptées, sinon
+ * déduites des zones du corps (ADR-0058). Absents (ancien poste) → zéro.
+ */
+export function touchZonesOf(
+  zones: { A: number; B: number; C: number } | undefined,
+  corps: BodyZoneCounts | undefined
+): { A: number; B: number; C: number } {
+  if (zones && zones.A + zones.B + zones.C > 0) return zones;
+  return touchZonesFromBody(corps ?? emptyBodyZoneCounts());
+}
+
 /** Ajoute les zones d'un combat (« BJB ») aux compteurs ; lettres inconnues ignorées */
 export function addBodyZones(counts: BodyZoneCounts, zones: string | null | undefined): void {
   for (const z of zones ?? '') if (isBodyZoneCode(z)) counts[z]++;
