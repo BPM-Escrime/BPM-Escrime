@@ -1,6 +1,6 @@
 # ADR-0098 — Escrime artistique : saisie distante des juges par code d'accès, sans compte
 
-- **Statut** : Acceptée (2026-12-18 ; demande du mainteneur : « les jurés doivent se connecter sur téléphone ou tablette en saisie distante pour la saisie et pas forcément un compte distant BPM » ; validée par le mainteneur : « Valide ADR-0098, go », réponse du 2026-12-18 au texte de l'ADR)
+- **Statut** : Acceptée (2026-12-18 ; demande du mainteneur : « les jurés doivent se connecter sur téléphone ou tablette en saisie distante pour la saisie et pas forcément un compte distant BPM » ; validée par le mainteneur : « Valide ADR-0098, go », réponse du 2026-12-18 au texte de l'ADR ; amendée le 2026-12-18, § 8 : validée par le mainteneur : « Valide, puis merge », réponse du 2026-12-18 au texte des amendements)
 - **Date** : 2026-12-18
 - **Tickets** : EA-12b #2315 ; épique #2302 ; s'appuie sur [ADR-0020](0020-contrat-socketio-wsclient.md), [ADR-0029](0029-multi-poste-roles-bail.md), [ADR-0088](0088-escrime-artistique-journal-contrat.md), [ADR-0097](0097-escrime-artistique-comptes-juges.md)
 
@@ -50,7 +50,7 @@ sessionId }`, reconnu par son cookie. Il n'ouvre que les opérations de la liste
    (cette ADR) ; une même identité de juge ne se connecte pas deux fois en parallèle avec deux
    codes : un nouveau code remplace l'ancien.
 8. **Hors lot** : délibération du président, relevés des chronométreurs et des assesseurs sur
-   téléphone, brouillon local, QR code, essais en conditions réelles (#1982).
+   téléphone, brouillon local, QR code contenant le code, essais en conditions réelles (#1982) _(amendé le 2026-12-18 : remplace « QR code » ; le QR de l'adresse `/jury/` seule, sans code, est fourni ; validée par le mainteneur : « Valide, puis merge », réponse du 2026-12-18 au texte des amendements)_.
 
 ## Conséquences
 

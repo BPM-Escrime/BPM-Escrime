@@ -247,7 +247,7 @@ d('connexion et /api (docs/adr/0098 §§ 3, 4)', () => {
     const statuses: number[] = [];
     for (let i = 0; i < 61; i++) statuses.push((await fetch(`${base}/api/jury/status`)).status);
     expect(statuses.slice(0, 55).every(c => c === 200)).toBe(true);
-    expect(statuses.at(-1)).toBe(429);
+    expect(statuses[statuses.length - 1]).toBe(429);
   });
 
   it('aucun code dans les journaux de logs', async () => {
