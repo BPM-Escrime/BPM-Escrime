@@ -45,11 +45,11 @@ Hors `--server`, le poste de bureau ne sert que la connexion des comptes et `/ap
 
 ## Réseau et verrou (ADR-0080)
 
-- Toute requête d'une adresse hors du réseau autorisé reçoit `403 permission_denied`, même avec un jeton valide. Autorisé : la boucle locale et les plages privées (10/8, 172.16/12, 192.168/16, lien local) ; avec `allowedSubnet` (ex. `"192.168.10.0/24"`) dans `station-server.json`, ce sous-réseau seulement (valeur invalide ignorée).
+- Toute requête d'une adresse hors du réseau autorisé reçoit `403 permission_denied`, même avec un jeton valide. Autorisé : la boucle locale et le sous-réseau saisi (`allowedSubnet`, ex. `"192.168.10.0/24"`, dans `station-server.json`) ; à défaut (ou si la valeur est invalide), les sous-réseaux des interfaces actives au démarrage. Aucune interface : la boucle locale seulement. La connexion TCP est coupée dès l'ouverture (écoute sur toutes les interfaces, mais aucune réponse hors du réseau autorisé).
 - HTTPS hors boucle locale. `--server-http` n'écoute que sur `127.0.0.1`.
 - Connexion : 5 échecs consécutifs d'un compte depuis une adresse, puis verrou de 15 minutes (`429`, `Retry-After`) ; un autre compte n'est pas touché ; le succès remet à zéro.
 - Chaque démarrage écrit dans le journal l'interface, le protocole et le réseau retenus.
-- Pas encore livré (lots suivants) : assistant de premier démarrage qui écrit `allowedSubnet`, repli sur le sous-réseau de l'interface active.
+- Pas encore livré (lots suivants) : l'assistant de premier démarrage qui écrit `allowedSubnet`.
 
 ## Droits
 

@@ -31,24 +31,6 @@ export function isLoopbackAddress(ip: string | undefined): boolean {
   return n !== null && Math.floor(n / 2 ** 24) === 127;
 }
 
-/** Plages privées : 10/8, 172.16/12, 192.168/16, lien local 169.254/16 ; IPv6 ULA fc00::/7, fe80::/10 */
-export function isPrivateAddress(ip: string | undefined): boolean {
-  const a = normalizeAddress(ip);
-  const n = ipv4ToInt(a);
-  if (n !== null) {
-    const o1 = Math.floor(n / 2 ** 24);
-    const o2 = Math.floor(n / 2 ** 16) % 256;
-    return (
-      o1 === 10 ||
-      (o1 === 172 && o2 >= 16 && o2 <= 31) ||
-      (o1 === 192 && o2 === 168) ||
-      (o1 === 169 && o2 === 254)
-    );
-  }
-  if (!a.includes(':')) return false;
-  return /^f[cd][0-9a-f]{2}:/.test(a) || /^fe[89ab][0-9a-f]:/.test(a);
-}
-
 export interface Subnet {
   base: number;
   bits: number;
@@ -73,12 +55,26 @@ function inSubnet(ip: string, subnet: Subnet): boolean {
   return Math.floor(n / size) * size === subnet.base;
 }
 
+/** Sous-réseau d'une adresse et d'un masque IPv4 (interfaces actives) ; null si invalide ou non contigu */
+export function subnetOf(address: string, netmask: string): Subnet | null {
+  const a = ipv4ToInt(address);
+  const m = ipv4ToInt(netmask);
+  if (a === null || m === null) return null;
+  let bits = 0;
+  while (bits < 32 && Math.floor(m / 2 ** (31 - bits)) % 2 === 1) bits++;
+  // Un masque contigu n'a plus aucun bit à 1 après le premier 0
+  if (m % 2 ** (32 - bits) !== 0) return null;
+  if (bits < 8) return null;
+  const size = 2 ** (32 - bits);
+  return { base: Math.floor(a / size) * size, bits };
+}
+
 /**
- * Requête admise : boucle locale toujours ; avec un sous-réseau configuré, ses adresses seulement ;
- * sans, les plages privées. Adresse inconnue ou publique : refusée.
+ * Requête admise : boucle locale toujours ; sinon dans l'un des sous-réseaux autorisés. Adresse
+ * inconnue ou publique : refusée.
  */
-export function isAddressAllowed(ip: string | undefined, subnet?: Subnet | null): boolean {
+export function isAddressAllowed(ip: string | undefined, subnets: readonly Subnet[]): boolean {
   if (isLoopbackAddress(ip)) return true;
-  if (subnet) return inSubnet(normalizeAddress(ip), subnet);
-  return isPrivateAddress(ip);
+  const a = normalizeAddress(ip);
+  return subnets.some(s => inSubnet(a, s));
 }

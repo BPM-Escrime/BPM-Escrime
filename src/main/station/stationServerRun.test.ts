@@ -117,11 +117,14 @@ describe('garde réseau et verrou de --server (ADR-0080)', () => {
   it('requête hors du réseau autorisé : 403 permission_denied, la suite n’est pas appelée', async () => {
     const { networkGate } = await import('./stationServer');
     const { parseSubnet } = await import('../../shared/domain/stations/networkGuard');
-    const call = (ip: string | undefined, subnet = null as ReturnType<typeof parseSubnet>) => {
+    const call = (
+      ip: string | undefined,
+      subnets = [] as NonNullable<ReturnType<typeof parseSubnet>>[]
+    ) => {
       let status = 0;
       let body: unknown;
       let nexted = false;
-      networkGate(subnet)(
+      networkGate(subnets)(
         { socket: { remoteAddress: ip } },
         {
           status: code => {
@@ -138,9 +141,10 @@ describe('garde réseau et verrou de --server (ADR-0080)', () => {
       body: { success: false, error: 'permission_denied' },
       nexted: false,
     });
-    expect(call('192.168.1.9').nexted).toBe(true);
+    expect(call('192.168.1.9').nexted).toBe(false);
+    expect(call('192.168.1.9', [parseSubnet('192.168.1.0/24')!]).nexted).toBe(true);
     expect(call('::ffff:127.0.0.1').nexted).toBe(true);
-    expect(call('192.168.1.9', parseSubnet('10.0.0.0/24')).status).toBe(403);
+    expect(call('192.168.1.9', [parseSubnet('10.0.0.0/24')!]).status).toBe(403);
     expect(call(undefined).status).toBe(403);
   });
 

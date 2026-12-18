@@ -697,6 +697,77 @@ d('--server : périmètre réseau et verrou (ADR-0080)', () => {
     }
   });
 
+  it('--server : refus dès la connexion hors du réseau autorisé, jeton valide ou non, WebSocket compris', async () => {
+    const lan = { base: 0xc0a80000, bits: 16 }; // 192.168.0.0/16
+    const open = async (remote: string, subnets: (typeof lan)[]) => {
+      const port = somePort();
+      const srv = createStationServer({
+        db,
+        userDataDir: () => dir,
+        accounts: () => accounts,
+        host: '127.0.0.1',
+        reserve,
+        runOverride: { enabled: true, port, useHttps: false },
+        lanSubnets: () => subnets,
+        remoteAddressOf: () => remote,
+      });
+      await srv.apply();
+      return { srv, at: `http://127.0.0.1:${port}` };
+    };
+    const login = (at: string) =>
+      fetch(`${at}${STATION_LOGIN_PATH}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ login: 'a1', password: ACCOUNT_PASSWORD }),
+      });
+    accounts.create({ login: 'a1', password: ACCOUNT_PASSWORD, role: 'assistant' });
+
+    // Adresse du réseau autorisé : servie, et jeton émis
+    const inside = await open('192.168.4.7', [lan]);
+    const token = await (async () => {
+      try {
+        const res = await login(inside.at);
+        expect(res.status).toBe(200);
+        return ((await res.json()) as { token: string }).token;
+      } finally {
+        await inside.srv.stop();
+      }
+    })();
+
+    // Adresse publique ou autre réseau : connexion coupée, même avec un jeton valide
+    for (const remote of ['8.8.8.8', '10.9.9.9']) {
+      const outside = await open(remote, [lan]);
+      try {
+        await expect(login(outside.at)).rejects.toThrow();
+        await expect(
+          fetch(`${outside.at}/api/ping`, { headers: { cookie: `${STATION_COOKIE}=${token}` } })
+        ).rejects.toThrow();
+        const ws = io(outside.at, {
+          path: '/socket.io',
+          transports: ['websocket'],
+          reconnection: false,
+          extraHeaders: { cookie: `${STATION_COOKIE}=${token}` },
+        });
+        sockets.push(ws);
+        await new Promise<void>(resolve => {
+          ws.on('connect_error', () => resolve());
+          ws.on('connect', () => resolve());
+        });
+        expect(ws.connected).toBe(false);
+      } finally {
+        await outside.srv.stop();
+      }
+    }
+
+    // Aucun sous-réseau (aucune interface) : la boucle locale seulement, jamais « tout »
+    const none = await open('192.168.4.7', []);
+    try {
+      await expect(login(none.at)).rejects.toThrow();
+    } finally {
+      await none.srv.stop();
+    }
+  });
+
   it('--server : verrou de 15 min par compte et adresse, un autre compte reste servi, journal de démarrage', async () => {
     const port = somePort();
     const info = vi.spyOn(logger, 'info');

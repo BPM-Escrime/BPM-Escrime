@@ -4,6 +4,7 @@
  * Licensed under GPL-3.0
  */
 import os from 'os';
+import { subnetOf, type Subnet } from '../../shared/domain/stations/networkGuard';
 
 /** Longueur minimale des mots de passe d'arène et d'appel. */
 export const PASSWORD_MIN_LENGTH = 8;
@@ -83,4 +84,21 @@ export function localIPv4Address(): string {
     ip => ip.startsWith('192.168.') || ip.startsWith('10.') || /^172\.(1[6-9]|2\d|3[01])\./.test(ip)
   );
   return preferred ?? candidates[0] ?? 'localhost';
+}
+
+/**
+ * Sous-réseaux IPv4 des interfaces actives (hors boucle locale), pour le réseau autorisé de
+ * `--server` quand aucun sous-réseau n'est saisi (ADR-0080 point 2).
+ */
+export function activeInterfaceSubnets(): Subnet[] {
+  const out: Subnet[] = [];
+  for (const addrs of Object.values(os.networkInterfaces())) {
+    for (const a of addrs ?? []) {
+      if (a.family !== 'IPv4' || a.internal) continue;
+      const subnet = subnetOf(a.address, a.netmask);
+      if (subnet && !out.some(o => o.base === subnet.base && o.bits === subnet.bits))
+        out.push(subnet);
+    }
+  }
+  return out;
 }

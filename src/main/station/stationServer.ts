@@ -13,7 +13,7 @@ import { Server as SocketIOServer } from 'socket.io';
 import type { DatabaseManager } from '../../database';
 import { ensureCert } from '../certManager';
 import { LoginGuard } from '../remote/auth';
-import { normalizeIp, localIPv4Address } from '../remote/network';
+import { normalizeIp, localIPv4Address, activeInterfaceSubnets } from '../remote/network';
 import {
   isAddressAllowed,
   parseSubnet,
@@ -43,19 +43,21 @@ export const LOOPBACK_HOST = '127.0.0.1';
 export const SERVER_LOCKOUT_MS = 15 * 60_000;
 
 /**
- * Sous-réseau autorisé de `--server` (ADR-0080 point 2), lu dans station-server.json
- * (`allowedSubnet`, écrit par l'assistant de premier démarrage). Absent ou invalide : plages privées.
+ * Sous-réseau saisi à l'assistant de premier démarrage (ADR-0080 point 2), lu dans
+ * station-server.json (`allowedSubnet`). Absent ou invalide : null (repli sur les interfaces actives).
  */
 /** Intergiciel du réseau autorisé : 403 `permission_denied` hors du réseau, jeton ou non (ADR-0080) */
 export function networkGate(
-  subnet: Subnet | null
+  subnets: readonly Subnet[],
+  addressOf: (req: { socket?: { remoteAddress?: string } }) => string | undefined = req =>
+    req.socket?.remoteAddress
 ): (
   req: { socket?: { remoteAddress?: string } },
   res: { status(code: number): { json(body: unknown): unknown } },
   next: () => void
 ) => void {
   return (req, res, next) => {
-    if (isAddressAllowed(req.socket?.remoteAddress, subnet)) return next();
+    if (isAddressAllowed(addressOf(req), subnets)) return next();
     res.status(403).json({ success: false, error: 'permission_denied' });
   };
 }
@@ -188,6 +190,10 @@ export interface StationServerOptions {
    * écrire station-server.json. Absent : les réglages enregistrés.
    */
   runOverride?: Partial<StationServerSettings>;
+  /** Sous-réseaux des interfaces actives (repli de --server) ; tests */
+  lanSubnets?: () => Subnet[];
+  /** Adresse de l'appelant d'un socket ; tests */
+  remoteAddressOf?: (socket: { remoteAddress?: string }) => string | undefined;
 }
 
 export interface StationServer {
@@ -268,15 +274,31 @@ export function createStationServer(opts: StationServerOptions): StationServer {
     // --server : toute requête hors du réseau autorisé est refusée, même avec un jeton valide
     // (ADR-0080 point 2) ; hors --server, le serveur du poste reste inchangé (ADR-0029)
     const guarded = opts.runOverride !== undefined;
-    const subnet = guarded ? readAllowedSubnet(opts.userDataDir()) : null;
-    if (guarded) app.use(networkGate(subnet));
+    const saved = guarded ? readAllowedSubnet(opts.userDataDir()) : null;
+    // Saisi à l'assistant, à défaut ceux des interfaces actives au démarrage ; jamais « tout »
+    const subnets: Subnet[] = saved
+      ? [saved]
+      : guarded
+        ? (opts.lanSubnets ?? activeInterfaceSubnets)()
+        : [];
+    const addressOf = (req: { socket?: { remoteAddress?: string } }) =>
+      (opts.remoteAddressOf ?? ((s: { remoteAddress?: string }) => s.remoteAddress))(
+        req.socket ?? {}
+      );
+    if (guarded) app.use(networkGate(subnets, addressOf));
     app.use(express.json({ limit: '10kb' }));
     const server = createHttpListener(app, tls);
+    // Refus dès la connexion TCP : aucune réponse à une adresse hors du réseau autorisé (ADR-0080)
+    if (guarded) {
+      server.on('connection', socket => {
+        if (!isAddressAllowed(addressOf({ socket }), subnets)) socket.destroy();
+      });
+    }
     const io = new SocketIOServer(server, {
       maxHttpBufferSize: 1e6,
       // Origine vérifiée à la poignée de main (WebSocket n'est pas soumis au CORS navigateur)
       allowRequest: (req, callback) => {
-        if (guarded && !isAddressAllowed(req.socket?.remoteAddress, subnet)) {
+        if (guarded && !isAddressAllowed(addressOf(req), subnets)) {
           return callback(null, false);
         }
         callback(null, isAllowedOrigin(req.headers.origin, req.headers.host));
@@ -384,7 +406,7 @@ export function createStationServer(opts: StationServerOptions): StationServer {
           LogCategory.NETWORK,
           `[StationServer] Mode serveur en marche sur le port ${candidate}` +
             (opts.runOverride !== undefined
-              ? ` (--server : écoute ${host}, ${s.useHttps ? 'HTTPS' : 'HTTP'}, accès ${readAllowedSubnet(opts.userDataDir()) ? 'sous-réseau saisi' : 'boucle locale et plages privées'})`
+              ? ` (--server : écoute ${host}, ${s.useHttps ? 'HTTPS' : 'HTTP'}, accès ${readAllowedSubnet(opts.userDataDir()) ? 'sous-réseau saisi' : 'sous-réseaux des interfaces actives'} et boucle locale)`
               : '')
         );
         return;
