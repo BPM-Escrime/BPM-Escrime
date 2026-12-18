@@ -75,7 +75,7 @@ l'inverse : « les notes des autres juges restent confidentielles pour tout comp
    une orchestration (groupe `competition:write`) et aucun bail ne se prend encore (ADR-0054) ; un
    compte du réseau n'y accède pas (`permission_denied` pour la saisie, `lease_required` pour la
    Direction technique et pour l'`admin` d'un poste en `--server`), donc la composition du jury et
-   ses liens restent au poste tant que les baux ne sont pas livrés; il ne va ni au journal ni à l'écran public.
+   ses liens restent au poste tant que les baux ne sont pas livrés. Ce nom ne va ni au journal ni à l'écran public.
 
 ## Conséquences
 
