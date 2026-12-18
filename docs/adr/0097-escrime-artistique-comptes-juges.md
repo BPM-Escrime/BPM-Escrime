@@ -64,6 +64,25 @@ l'inverse : « les notes des autres juges restent confidentielles pour tout comp
    livré ici : la feuille de juge du poste, servie en application web (ADR-0060), s'appuie sur ces
    garde-fous.
 
+5. **Reprise et plusieurs tablettes** _(amendé le 2026-12-18)_ (EA-12b, #2315). Les écritures
+   artistiques portent déjà `commandId` et `expectedRevision` (ADR-0006, ADR-0007) ; aucune
+   mécanique nouvelle, mais des règles désormais prouvées :
+   - **Retransmission** : une commande rejouée (même `commandId`) est refusée par
+     `command_already_applied` et n'écrit rien : jamais de double bulletin ni de double carton.
+   - **Conflit** : deux tablettes qui écrivent à la même révision attendue ne sont jamais fusionnées :
+     la première est confirmée, la seconde reçoit `revision_conflict` ; les événements manquants
+     joints au refus sont expurgés comme le journal (les notes des pairs n'y figurent pas) et le
+     client renvoie après relecture. Sans révision attendue, les bulletins de juges différents sont
+     indépendants et se conservent tous ; deux envois du même juge sont deux versions successives
+     (`ballotVersion`), toutes au journal.
+   - **Accès révoqué** : un compte supprimé n'est plus reconnu, même si le jury le lie encore à un
+     juge : `artistic_judge_forbidden` en lecture comme en écriture, sans rien écrire. Un compte dont
+     le rôle perd le droit de saisie est refusé par le transport (`permission_denied`, § 4).
+   - **Reprise** : l'état est rejoué depuis le journal seul (`projectArtistic`) ; le journal exporté
+     (`getCompetitionEvents`) suffit à reconstituer notes et classement sans la base.
+     Hors lot : brouillons locaux et états `synchronisé / en attente / erreur / hors-ligne` des
+     tablettes (écran de la tablette, qui reste à livrer) et essais en conditions réelles (#1982).
+
 ## Conséquences
 
 - Un compte du réseau ne peut ni écrire le bulletin d'un autre juge ni lire ses notes : testé par
