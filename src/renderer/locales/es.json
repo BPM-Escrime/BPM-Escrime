@@ -615,6 +615,7 @@
       "signature": "Firma",
       "qr": "QR de entrada remota",
       "letter": "Letra (A / B)",
+      "seed": "Rango de entrada en el cuadro",
       "name": "Tirador",
       "matrix": "Matriz de puntuaciones",
       "score": "Resultado",

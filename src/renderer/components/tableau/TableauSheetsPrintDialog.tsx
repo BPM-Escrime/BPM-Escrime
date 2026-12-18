@@ -6,7 +6,7 @@
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import type { ConsolationBracket, TableauMatch } from '../../../shared/domain/tableau/tableauTypes';
-import { getRoundName } from '../../../shared/domain/tableau/tableauCalculations';
+import { getRoundName, tableauSeedRanks } from '../../../shared/domain/tableau/tableauCalculations';
 import { MAX_MATCHES_PER_PAGE_TABLEAU } from '../../../shared/utils/pdfConstants';
 import type { PdfTemplate } from '../../../shared/types/pdfTemplate.types';
 import type { PrintOutput } from '../../../shared/domain/printing/printFingerprint';
@@ -87,6 +87,10 @@ export const TableauSheetsPrintDialog: React.FC<TableauSheetsPrintDialogProps> =
   const skipPrinted = !!printState?.onlyUnprinted;
   const isPrinted = printState?.isPrinted;
 
+  // Rang d'entrée dans le tableau principal de chaque tireur (#1996), imprimé à tous les tours et
+  // sur les feuilles des tableaux de classement
+  const seeds = useMemo(() => tableauSeedRanks(matches), [matches]);
+
   // Tableau principal puis classement, sans doublon ; places disputées et tour en libellé
   const selected = useMemo(
     () =>
@@ -97,6 +101,8 @@ export const TableauSheetsPrintDialog: React.FC<TableauSheetsPrintDialogProps> =
         .filter(({ match }) => !(skipPrinted && isPrinted?.(match)))
         .map(({ match, group }) => ({
           ...match,
+          seedA: (match.fencerA && seeds?.get(match.fencerA.id)) ?? match.seedA ?? null,
+          seedB: (match.fencerB && seeds?.get(match.fencerB.id)) ?? match.seedB ?? null,
           code: matchCodes.get(match.id),
           announcedStart: announcedStartOf?.(match) ?? null,
           ...(group
@@ -111,6 +117,7 @@ export const TableauSheetsPrintDialog: React.FC<TableauSheetsPrintDialogProps> =
         })),
     [
       matches,
+      seeds,
       consolationBrackets,
       selectedRounds,
       selectedPlacementRounds,

@@ -50,7 +50,10 @@ export interface TableauMatchForPDF {
    * Absent ou null : case blanche, à remplir
    */
   announcedStart?: string | null;
-  /** Rang d'entrée dans le tableau (#1996), premier tour : imprimé devant le nom sur l'arbre */
+  /**
+   * Rang d'entrée dans le tableau (#1996) : devant le nom sur l'arbre (premier tour), colonne
+   * « seed » des feuilles de match (tous les tours)
+   */
   seedA?: number | null;
   seedB?: number | null;
 }
@@ -85,8 +88,11 @@ export interface TableauSheetOptions {
   stripPageBreak?: boolean;
 }
 
-/** Colonnes de la feuille de match sans modèle : feuille historique (#2475). */
-const TABLEAU_DEFAULT_COLUMNS = ['letter', 'name', 'score', 'cards', 'signature'];
+/**
+ * Colonnes de la feuille de match sans modèle (#2475) : rang d'entrée dans le tableau et club
+ * en colonne, comme BellePoule.
+ */
+const TABLEAU_DEFAULT_COLUMNS = ['letter', 'seed', 'name', 'club', 'score', 'cards', 'signature'];
 
 /**
  * QR de saisie distante de chaque match (#2537) : l'arbitre de la piste affectée au match
@@ -176,6 +182,7 @@ export function generateTableauHTML(
   const widths = templateColumnWidths(template, 'tableau');
   const COLUMN_CLASS: Record<string, string> = {
     letter: 'col-rank',
+    seed: 'col-seed',
     name: 'col-name',
     club: 'col-club',
     score: 'col-score',
@@ -193,6 +200,8 @@ export function generateTableauHTML(
     switch (id) {
       case 'letter':
         return '<th></th>';
+      case 'seed':
+        return `<th>${pdfT('col_rank', 'Rg')}</th>`;
       case 'name':
         return `<th style="text-align:left">${pdfT('fencer', 'Tireur')}</th>`;
       case 'club':
@@ -249,6 +258,7 @@ export function generateTableauHTML(
     const qrCell = qrSrc ? `<img src="${qrSrc}" alt="QR" />` : '';
     const row = (
       letter: string,
+      seed: number | null | undefined,
       name: string,
       club: string,
       score: string,
@@ -261,6 +271,8 @@ export function generateTableauHTML(
           switch (id) {
             case 'letter':
               return `<td class="row-letter">${letter}</td>`;
+            case 'seed':
+              return `<td class="seed-cell">${seed ?? ''}</td>`;
             case 'name':
               return `<td class="fencer-name">${name}${club && !clubColumn ? `<br><span class="fencer-club">${club}</span>` : ''}</td>`;
             case 'club':
@@ -298,10 +310,10 @@ export function generateTableauHTML(
     </thead>
     <tbody>
       <tr class="row-a">
-        ${row('A', nameA, clubA, scoreCellA, cardsCellA, sigCellA, qrCell)}
+        ${row('A', match.seedA, nameA, clubA, scoreCellA, cardsCellA, sigCellA, qrCell)}
       </tr>
       <tr class="row-b">
-        ${row('B', nameB, clubB, scoreCellB, cardsCellB, sigCellB, qrCell)}
+        ${row('B', match.seedB, nameB, clubB, scoreCellB, cardsCellB, sigCellB, qrCell)}
       </tr>
     </tbody>
   </table>
@@ -587,6 +599,7 @@ export function generateTableauHTML(
       border-collapse: collapse;
     }
     col.col-rank  { width: 8mm; }
+    col.col-seed  { width: 9mm; }
     col.col-name  { width: auto; }
     col.col-score { width: 18mm; }
     col.col-cards { width: 34mm; }
@@ -596,6 +609,7 @@ export function generateTableauHTML(
     .qr-cell { text-align: center; padding: 1mm; }
     .qr-cell img { width: 17mm; height: 17mm; display: block; margin: auto; }
     .fencer-club-cell { font-size: 8pt; color: var(--gray, #6b7280); }
+    .seed-cell { text-align: center; font-weight: 700; color: var(--gray, #6b7280); }
     ${TOUCH_MARKS_CSS}
     .match-table thead th {
       background: var(--gray-xlight);

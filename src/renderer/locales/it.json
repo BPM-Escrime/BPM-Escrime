@@ -615,6 +615,7 @@
       "signature": "Firma",
       "qr": "QR di inserimento remoto",
       "letter": "Lettera (A / B)",
+      "seed": "Posizione d'ingresso nel tabellone",
       "name": "Schermidore",
       "matrix": "Matrice dei punteggi",
       "score": "Punteggio",

@@ -615,6 +615,7 @@
       "signature": "Signature",
       "qr": "Remote entry QR",
       "letter": "Letter (A / B)",
+      "seed": "Entry rank in the bracket",
       "name": "Fencer",
       "matrix": "Score matrix",
       "score": "Score",

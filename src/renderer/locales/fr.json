@@ -615,6 +615,7 @@
       "signature": "Signature",
       "qr": "QR de saisie distante",
       "letter": "Lettre (A / B)",
+      "seed": "Rang d'entrée dans le tableau",
       "name": "Tireur",
       "matrix": "Matrice des scores",
       "score": "Score",
