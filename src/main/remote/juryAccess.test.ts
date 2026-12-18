@@ -14,6 +14,7 @@ import type { ApiEnvelope } from '../../shared/api/client';
 import { invoke } from '../engine/api/engine';
 import type { CommandContext } from '../engine/commands/context';
 import { LoginGuard } from './auth';
+import { logger } from '../../shared/services/logger';
 import { DtViewAccess } from './dtView';
 import {
   JURY_CODE_ALPHABET,
@@ -239,6 +240,26 @@ d('connexion et /api (docs/adr/0098 §§ 3, 4)', () => {
     expect((await login(codes.j1)).status).toBe(429);
   });
 
+  it('cookie de 8 h ; débit limité par IP : 429 au-delà de 60 requêtes par minute', async () => {
+    const codes = await openCodes();
+    const set = (await login(codes.j1)).headers.get('set-cookie') ?? '';
+    expect(set).toContain('Max-Age=28800');
+    const statuses: number[] = [];
+    for (let i = 0; i < 61; i++) statuses.push((await fetch(`${base}/api/jury/status`)).status);
+    expect(statuses.slice(0, 55).every(c => c === 200)).toBe(true);
+    expect(statuses.at(-1)).toBe(429);
+  });
+
+  it('aucun code dans les journaux de logs', async () => {
+    const spy = vi.spyOn(logger, 'info');
+    const codes = await openCodes();
+    await login(codes.j1);
+    await login('AAAAAAAAAA');
+    expect(JSON.stringify(spy.mock.calls)).not.toContain(codes.j1);
+    expect(JSON.stringify(spy.mock.calls)).not.toContain(codes.j2);
+    spy.mockRestore();
+  });
+
   it('page /jury/ : coquille en mémoire avec CSP', async () => {
     const page = await fetch(`${base}/jury/`);
     expect(page.status).toBe(200);
@@ -294,10 +315,15 @@ d('révocation (docs/adr/0098 § 2)', () => {
     await expect(connect(cookie)).rejects.toThrow('auth_required');
   });
 
-  it('arrêt du serveur : tout tombe', async () => {
+  it('arrêt du serveur : codes, jetons et sockets tombent', async () => {
     const codes = await openCodes();
+    const cookie = await cookieOf(codes.j1);
+    const s = await connect(cookie);
+    const gone = new Promise<string>(r => s.once('disconnect', r));
     jury.detach();
+    await gone;
     expect(jury.status()).toEqual({ enabled: false, judgeIds: [] });
     expect((await login(codes.j1)).status).toBe(403);
+    await expect(connect(cookie)).rejects.toThrow('auth_required');
   });
 });

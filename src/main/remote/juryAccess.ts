@@ -232,6 +232,8 @@ export class JuryAccess implements JuryAccessPort {
 
   /** Serveur arrêté : codes et sessions tombent avec lui */
   detach(): void {
+    // Sockets des jurés fermés avant d'oublier l'espace de noms
+    void this.disconnectAll();
     this.enabled = false;
     this.hashes = new Map();
     this.sessions.clear();

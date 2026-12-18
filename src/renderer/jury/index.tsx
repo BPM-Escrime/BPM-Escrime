@@ -9,7 +9,7 @@ import { createRoot } from 'react-dom/client';
 import { TranslationProvider } from '../contexts/TranslationContext';
 import { PlatformProvider } from '../platform/PlatformContext';
 import { BrowserPlatform } from '../../shared/platform/platforms';
-import { browserLanguage } from '../dt/dtFormat';
+import { applyBrowserLanguage } from './language';
 import { JuryApp } from './JuryApp';
 import '../styles/tokens.css';
 import '../styles/theme.css';
@@ -19,14 +19,8 @@ import '../styles/buttons.css';
 import '../styles/artistic.css';
 import './jury.css';
 
-// Langue du navigateur au premier passage
-try {
-  if (!localStorage.getItem('bellepoule-language')) {
-    localStorage.setItem('bellepoule-language', browserLanguage(navigator.languages));
-  }
-} catch {
-  // Stockage indisponible (navigation privée) : français par défaut
-}
+// Langue du navigateur au premier passage (ADR-0098 § 6)
+applyBrowserLanguage(localStorage, navigator.languages);
 
 const root = document.getElementById('root');
 if (root) {

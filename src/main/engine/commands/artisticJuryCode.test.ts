@@ -126,6 +126,34 @@ d('juré connecté par code (docs/adr/0098 § 5)', () => {
     expect(notes).toEqual([['j1', 0]]);
   });
 
+  it('ni note finale ni moyennes avant validation ; président : pairs visibles seulement après sa clôture', async () => {
+    for (const j of ['j1', 'j2', 'j3']) await call(local, 'submitArtisticBallot', ballot(j, 8));
+    const own = await call(jury('j2'), 'getArtisticState', { competitionId });
+    expect(own.performances[0].score.final).toBeNull();
+    expect(own.performances[0].score.meanTotal).toBeNull();
+    expect(own.ranking).toEqual([]);
+
+    const deliberation = (judge: string, viewerJudgeId?: string) =>
+      call(jury(judge), 'getArtisticDeliberation', {
+        competitionId,
+        performanceId: perf,
+        ...(viewerJudgeId ? { viewerJudgeId } : {}),
+      });
+    const peers = (d: any, self: string) =>
+      d.judges.filter((j: any) => j.judgeId !== self && j.scores !== null).length;
+    // j2 se déclare président : ignoré
+    expect(peers(await deliberation('j2', 'j1'), 'j2')).toBe(0);
+    // le président avant sa clôture : rien ; après : ses pairs
+    expect(peers(await deliberation('j1'), 'j1')).toBe(0);
+    await call(jury('j1'), 'closeArtisticBallot', {
+      competitionId,
+      performanceId: perf,
+      program: 'single',
+      judgeId: 'j1',
+    });
+    expect(peers(await deliberation('j1'), 'j1')).toBe(2);
+  });
+
   it('sa place : juge lié (président ou non), jamais « poste »', async () => {
     expect(await call(jury('j1'), 'getArtisticSeat', { competitionId })).toEqual({
       kind: 'judge',
