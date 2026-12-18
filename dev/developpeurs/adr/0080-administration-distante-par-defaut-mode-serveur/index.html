@@ -3029,10 +3029,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#questions-ouvertes-réponse-du-mainteneur-attendue-avant-code" class="md-nav__link">
+  <a href="#réponses-aux-questions-ouvertes-2026-12-17" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Questions ouvertes (réponse du mainteneur attendue avant code)
+        Réponses aux questions ouvertes (2026-12-17)
       </span>
     </span>
   </a>
@@ -3072,7 +3072,7 @@
 
 <h1 id="adr-0080--administration-distante-active-par-défaut-en-mode-serveur---server">ADR-0080 — Administration distante active par défaut en mode serveur (<code>--server</code>)<a class="headerlink" href="#adr-0080--administration-distante-active-par-défaut-en-mode-serveur---server" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Proposée (brouillon). Acceptée au merge de sa PR (revue du mainteneur, sans auto-merge). Les amendements de ADR-0029 et ADR-0060 qu'elle demande sont écrits dans la même PR, validés par le mainteneur (option A, 2026-12-15) ; ils prennent effet avec le lot de code de cette ADR, non livré à ce jour. Questions ouvertes ci-dessous.</li>
+<li><strong>Statut</strong> : Proposée ; questions ouvertes tranchées le 2026-12-17 (le mainteneur a délégué la décision à Claude : « Rédige et décide pour moi », #2776) ; acceptée au merge de sa PR (revue du mainteneur, sans auto-merge). Les amendements de ADR-0029 et ADR-0060 qu'elle demande sont écrits dans la même PR, validés par le mainteneur (option A, 2026-12-15) ; ils prennent effet avec le lot de code de cette ADR, non livré à ce jour. Réponses aux questions ouvertes au § « Réponses aux questions ouvertes ».</li>
 <li><strong>Date</strong> : 2026-12-15</li>
 <li><strong>Tickets</strong> : #2776 (épique Raspberry Pi, choix 1 des décisions à prendre), #2578 (mode serveur), #2526 (RBAC granulaire), #2457 (paquet systemd)</li>
 <li><strong>Amende</strong> : <a href="../0029-multi-poste-roles-bail/">ADR-0029</a> § « Sécurité du lien » (HTTP hors <code>--server</code> seulement) et <a href="../0060-mode-serveur-application-web/">ADR-0060</a> § « <code>--server</code> » (<code>--server-http</code>, boucle locale seulement). Chaque phrase amendée porte sa date dans l'ADR concernée.</li>
@@ -3096,7 +3096,7 @@
 <li>toute requête d'une adresse hors du réseau local configuré est refusée, même avec un jeton valide ;</li>
 <li>le sous-réseau est celui saisi à l'assistant de premier démarrage (#2776, IP fixe recommandée) ; à défaut, celui de l'interface active au démarrage (question 2).</li>
 <li><strong>HTTPS obligatoire en <code>--server</code> hors boucle locale</strong>. HTTP n'est servi que sur <code>127.0.0.1</code>, avec le lot de code (amendements ADR-0029 et ADR-0060, validés). Le certificat est propre à l'appareil (<code>certManager.ts</code>).</li>
-<li><strong>Limitation des tentatives de connexion</strong> : après N échecs (valeur proposée : 5), verrouillage temporaire du compte ou de l'adresse (durée proposée : 15 min). Les limites de <code>remote/auth.ts</code> sont réutilisées, à vérifier au lot de code.</li>
+<li><strong>Limitation des tentatives de connexion</strong> : après 5 échecs consécutifs, verrouillage de 15 minutes par couple compte + adresse, remis à zéro au succès (valeurs fixes, réponse 4 du § « Réponses »). Les limites de <code>remote/auth.ts</code> sont réutilisées, à vérifier au lot de code.</li>
 <li><strong>Droits inchangés</strong> : les opérations <code>remote:admin</code> restent accessibles au seul rôle <code>admin</code> en <code>--server</code> (ADR-0060). Aucune permission ne devient accordable à un rôle personnalisé ou par attribution (ADR-0054). Le contrôle se fait par <code>decideAccess</code>.</li>
 <li><strong>Journal</strong> : chaque démarrage <code>--server</code> écrit une ligne dans le journal ordinaire de l'application (logger, <code>src/shared/services/logger.ts</code>), avec le réseau d'écoute retenu. Le journal de sécurité de ADR-0054 § 8 (refus et changements de comptes) n'est pas étendu : ADR-0054 reste inchangée.</li>
 </ol>
@@ -3119,17 +3119,14 @@
 <li><strong>Réglage à faire au premier démarrage par un écran ou un SSH</strong> : contraire au critère « aucune autre action sur le Pi » (#2776). Écarté.</li>
 <li><strong>Accès administrateur par jeton de premier accès</strong> : déjà écarté par ADR-0075.</li>
 </ul>
-<h2 id="questions-ouvertes-réponse-du-mainteneur-attendue-avant-code">Questions ouvertes (réponse du mainteneur attendue avant code)<a class="headerlink" href="#questions-ouvertes-réponse-du-mainteneur-attendue-avant-code" title="Permanent link">&para;</a></h2>
+<h2 id="réponses-aux-questions-ouvertes-2026-12-17">Réponses aux questions ouvertes (2026-12-17)<a class="headerlink" href="#réponses-aux-questions-ouvertes-2026-12-17" title="Permanent link">&para;</a></h2>
+<p>Décidées par Claude sur délégation du mainteneur (« Rédige et décide pour moi »). Le mainteneur les valide en revue de la PR ; il peut les renverser avant le lot de code.</p>
 <ol>
-<li><strong>Portée du défaut</strong> :</li>
-<li>A (recommandée) : <code>--server</code> générique et image Pi, même comportement ;</li>
-<li>B : image Pi seulement.</li>
-<li><strong>Sous-réseau autorisé</strong> :</li>
-<li>A : saisi à l'assistant de premier démarrage (recommandée) ;</li>
-<li>B : déduit de l'interface active au démarrage, sans saisie.</li>
-<li>~~HTTP sur la boucle locale~~ : tranché par les amendements validés (HTTP sur <code>127.0.0.1</code> seulement en <code>--server</code>).</li>
-<li><strong>Seuil de verrouillage</strong> : valeur proposée 5 échecs / 15 min. Confirmer ou donner d'autres valeurs.</li>
-<li><strong>Serveur distant 8066</strong> : confirmer qu'il reste hors de cette ADR (réglages par épreuve inchangés).</li>
+<li><strong>Portée du défaut</strong> : option A. <code>--server</code> générique et image Pi se comportent pareil. Raison : une seule logique à tester et à maintenir.</li>
+<li><strong>Sous-réseau autorisé</strong> : option A. Saisi à l'assistant de premier démarrage. À défaut (assistant pas encore passé), repli sur le sous-réseau de l'interface active au démarrage, jamais sur « tout ». Raison : l'IP fixe recommandée rend la saisie fiable ; le repli évite un poste fermé.</li>
+<li>~~HTTP sur la boucle locale~~ : tranché par les amendements (HTTP sur <code>127.0.0.1</code> seulement en <code>--server</code>).</li>
+<li><strong>Seuil de verrouillage</strong> : 5 échecs consécutifs, verrou de 15 minutes, par couple compte + adresse, remis à zéro au succès. Valeurs fixes, non réglables au premier lot.</li>
+<li><strong>Serveur distant 8066</strong> : confirmé hors de cette ADR. Réglages par épreuve inchangés.</li>
 </ol>
 <h2 id="modèle-de-suivi">Modèle de suivi<a class="headerlink" href="#modèle-de-suivi" title="Permanent link">&para;</a></h2>
 <ul>
