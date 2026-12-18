@@ -251,7 +251,7 @@
           "theme": "journee",
           "kind": "evolution",
           "text": "Compagnon de l'arbitre pendant la compétition : poules et tableaux à arbitrer, piste et heure de convocation, notifications du DT. S'appuie sur le plan publié et les affectations de la journée ; la saisie distante reste dans le navigateur.",
-          "tickets": []
+          "tickets": [2885]
         },
         {
           "title": "Événement sur plusieurs jours",
