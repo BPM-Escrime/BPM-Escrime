@@ -175,6 +175,8 @@ const FencerStatsTableComponent: React.FC<FencerStatsTableProps> = ({ competitio
         ${isLaser ? `<td>${s.arenaExits}</td>` : ''}
         <td>${s.matchesPlayed}</td>
         <td>${formatDuration(s.averageDurationSeconds)}</td>
+        <td>${formatDuration(s.averageWinDurationSeconds ?? 0)}</td>
+        <td>${formatDuration(s.averageLossDurationSeconds ?? 0)}</td>
         <td>${s.matchesFinishedEarly}</td>
       </tr>`
       )
@@ -206,6 +208,8 @@ const FencerStatsTableComponent: React.FC<FencerStatsTableProps> = ({ competitio
         ${isLaser ? `<th>${t('stats.arena_exits')}</th>` : ''}
         <th>${t('stats.matches_played')}</th>
         <th>${t('stats.avg_duration')}</th>
+        <th>${t('stats.avg_duration_win')}</th>
+        <th>${t('stats.avg_duration_loss')}</th>
         <th>${t('stats.early_finishes')}</th>
       </tr></thead><tbody>${rows}</tbody></table>
       </body></html>`;
