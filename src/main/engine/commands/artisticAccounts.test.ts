@@ -694,6 +694,17 @@ d('comptes du réseau liés aux juges (docs/adr/0097)', () => {
     expect(refusal('public')).toBe('permission_denied');
     // Même la Direction technique : requête d'orchestration, réservée au poste (ADR-0054)
     expect(refusal('competitionDirector')).toBe('lease_required');
+    // L'admin d'un poste en --server n'y échappe pas : pas de bail, comme composeArtisticJury
+    for (const op of ['listArtisticJudgeAccounts', 'composeArtisticJury'])
+      expect(
+        wsAccountRefusal(
+          op,
+          { competitionId: 'c1' },
+          { id: 'compte-admin', role: 'admin', competitionIds: [] },
+          'poste',
+          true
+        )?.code
+      ).toBe('lease_required');
   });
 
   it('écran de liaison : vide sans compte du réseau, et épreuve inconnue refusée', async () => {
