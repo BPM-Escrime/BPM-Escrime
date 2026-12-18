@@ -136,4 +136,28 @@ describe('DeliberationPanel', () => {
     expect(last()[0]).toBe('reopenArtisticPerformance');
     expect(last()[1]).toMatchObject({ reasonCode: 'protest' });
   });
+
+  it('variante président : décide les incidents, mais ni signalement ni réouverture (ADR-0098 § 4)', () => {
+    delib = base({
+      status: 'deliberating',
+      canReopen: true,
+      incidents: [incident({ thresholdMet: true, reports: 2 })],
+    });
+    render(
+      <DeliberationPanel
+        competitionId="c1"
+        performance={{ performanceId: 'p1' } as never}
+        program="single"
+        judges={['j1']}
+        authorityId="jury:j1"
+        variant="president"
+        run={run as never}
+      />
+    );
+    expect(screen.queryByRole('form')).toBeNull();
+    expect(screen.queryByText('artistic.reopen')).toBeNull();
+    fireEvent.click(screen.getByText('artistic.accept'));
+    expect(last()[0]).toBe('decideArtisticIncident');
+    expect(last()[1]).toMatchObject({ accepted: true, authorityId: 'jury:j1' });
+  });
 });

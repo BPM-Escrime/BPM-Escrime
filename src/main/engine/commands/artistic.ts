@@ -51,6 +51,8 @@ import { CommandError, type CommandContext } from './context';
 import { EVENT, readJournal, recordEvents } from './eventLog';
 import {
   isNetworkActor,
+  juryAuthorOf,
+  juryJudgeOf,
   keepJudges,
   requireOwnJudge,
   viewerOf,
@@ -858,12 +860,30 @@ export function correctArtisticPenaltyReport(
   return { dryRun: false, incidentId };
 }
 
+/**
+ * Autorité d'une décision d'incident. Juré connecté par code : seul le président du jury tranche
+ * et lit la délibération ; l'autorité journalisée est son auteur `jury:<judgeId>`, jamais la valeur
+ * envoyée (ADR-0098 §§ 4 et 5). Poste et comptes : l'autorité déclarée.
+ */
+function juryAuthority(ctx: CommandContext, state: ArtisticState, declared: string): string {
+  const judge = juryJudgeOf(ctx);
+  if (judge === null) return declared;
+  if (!state.jury || state.jury.presidentId !== judge) {
+    throw new CommandError(
+      'artistic_judge_forbidden',
+      'Seul le président du jury voit la délibération et tranche les incidents'
+    );
+  }
+  return juryAuthorOf(judge);
+}
+
 export function decideArtisticIncident(
   ctx: CommandContext,
   input: WriteIn<'decideArtisticIncident'>
 ): Out<'decideArtisticIncident'> {
   const id = getCompetitionOrThrow(ctx, input.competitionId).id;
   const state = stateOf(ctx, id);
+  const authorityId = juryAuthority(ctx, state, input.authorityId);
   const { profile } = requireProfile(state);
   const perf = requirePerformance(state, input.performanceId);
   requireOpen(perf.status);
@@ -907,7 +927,7 @@ export function decideArtisticIncident(
         outcome,
         points,
         eliminated,
-        authorityId: input.authorityId,
+        authorityId,
       },
     },
   ]);
@@ -945,6 +965,7 @@ export function getArtisticDeliberation(
 ): Out<'getArtisticDeliberation'> {
   const id = getCompetitionOrThrow(ctx, input.competitionId).id;
   const state = stateOf(ctx, id);
+  juryAuthority(ctx, state, '');
   const { profile } = requireProfile(state);
   const perf = requirePerformance(state, input.performanceId);
   const formula = profile.scoreFormulaId;

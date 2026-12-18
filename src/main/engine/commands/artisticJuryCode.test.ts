@@ -10,6 +10,7 @@ import { Category, Gender, Weapon } from '../../../shared/types';
 import { invoke } from '../api/engine';
 import type { CommandContext, JuryAccessPort } from './context';
 import { juryAuthorOf } from './artisticAccess';
+import { readJournal } from './eventLog';
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
   default: (await import('../../../database/testing/nodeSqliteDatabase')).NodeSqliteDatabase,
@@ -141,8 +142,10 @@ d('juré connecté par code (docs/adr/0098 § 5)', () => {
       });
     const peers = (d: any, self: string) =>
       d.judges.filter((j: any) => j.judgeId !== self && j.scores !== null).length;
-    // j2 se déclare président : ignoré
-    expect(peers(await deliberation('j2', 'j1'), 'j2')).toBe(0);
+    // j2 n'est pas président : la délibération lui est refusée, même en se déclarant j1
+    await expect(deliberation('j2', 'j1')).rejects.toMatchObject({
+      code: 'artistic_judge_forbidden',
+    });
     // le président avant sa clôture : rien ; après : ses pairs
     expect(peers(await deliberation('j1'), 'j1')).toBe(0);
     await call(jury('j1'), 'closeArtisticBallot', {
@@ -152,6 +155,74 @@ d('juré connecté par code (docs/adr/0098 § 5)', () => {
       judgeId: 'j1',
     });
     expect(peers(await deliberation('j1'), 'j1')).toBe(2);
+  });
+
+  it('président : voit et tranche les incidents, autorité journalisée imposée ; un autre juré est refusé (ADR-0098 §§ 4-5)', async () => {
+    const reportBy = (judgeId: string) =>
+      call(jury(judgeId), 'reportArtisticPenalty', {
+        competitionId,
+        performanceId: perf,
+        program: 'single',
+        phraseId: 'p1',
+        color: 'yellow',
+        reason: 'involuntary_contact',
+        authorId: judgeId,
+      });
+    const first = await reportBy('j2');
+    await reportBy('j3');
+    const decide = (judgeId: string, extra: Record<string, unknown> = {}) =>
+      call(jury(judgeId), 'decideArtisticIncident', {
+        competitionId,
+        performanceId: perf,
+        incidentId: first.incidentId,
+        accepted: true,
+        authorityId: 'dt',
+        ...extra,
+      });
+    await expect(decide('j2')).rejects.toMatchObject({ code: 'artistic_judge_forbidden' });
+    await expect(decide('j3', { accepted: false })).rejects.toMatchObject({
+      code: 'artistic_judge_forbidden',
+    });
+    const done = await decide('j1');
+    expect(done).toMatchObject({ outcome: 'accepted' });
+    const view = await call(jury('j1'), 'getArtisticDeliberation', {
+      competitionId,
+      performanceId: perf,
+    });
+    expect(view.incidents[0].status).toBe('accepted');
+    expect(view.counters.validatedPoints).toBeGreaterThan(0);
+    // validation finale et réouverture : jamais au juré (hors liste blanche, ADR-0098 § 8)
+  });
+
+  it('autorité journalisée = jury:<président>, jamais la valeur envoyée', async () => {
+    const r = await call(jury('j2'), 'reportArtisticPenalty', {
+      competitionId,
+      performanceId: perf,
+      program: 'single',
+      phraseId: 'p1',
+      color: 'yellow',
+      reason: 'involuntary_contact',
+      authorId: 'j2',
+    });
+    await call(jury('j3'), 'reportArtisticPenalty', {
+      competitionId,
+      performanceId: perf,
+      program: 'single',
+      phraseId: 'p1',
+      color: 'yellow',
+      reason: 'involuntary_contact',
+      authorId: 'j3',
+    });
+    await call(jury('j1'), 'decideArtisticIncident', {
+      competitionId,
+      performanceId: perf,
+      incidentId: r.incidentId,
+      accepted: false,
+      authorityId: 'forged',
+    });
+    const journal = JSON.stringify(readJournal(local, competitionId));
+    expect(journal).toContain('"authorityId":"jury:j1"');
+    expect(journal).not.toContain('forged');
   });
 
   it('compte lié et code coexistent pour un même juge (ADR-0098 § 7)', async () => {
@@ -209,6 +280,34 @@ d('juré connecté par code (docs/adr/0098 § 5)', () => {
     expect(await call(tablet, 'getArtisticSeat', { competitionId })).toMatchObject({
       kind: 'station',
     });
+  });
+
+  it('tablette sans marque : lit la délibération et garde l’autorité déclarée (ADR-0098 § 5)', async () => {
+    const tablet: CommandContext = { ...local, actor: { source: 'tablet', author: 'arene1' } };
+    const penalty = (authorId: string) => ({
+      competitionId,
+      performanceId: perf,
+      program: 'single',
+      phraseId: 'p1',
+      color: 'yellow',
+      reason: 'involuntary_contact',
+      authorId,
+    });
+    const r = await call(tablet, 'reportArtisticPenalty', penalty('j2'));
+    await call(tablet, 'reportArtisticPenalty', penalty('j3'));
+    expect(
+      await call(tablet, 'getArtisticDeliberation', { competitionId, performanceId: perf })
+    ).toMatchObject({ performanceId: perf });
+    await call(tablet, 'decideArtisticIncident', {
+      competitionId,
+      performanceId: perf,
+      incidentId: r.incidentId,
+      accepted: true,
+      authorityId: 'dt-tablette',
+    });
+    expect(JSON.stringify(readJournal(local, competitionId))).toContain(
+      '"authorityId":"dt-tablette"'
+    );
   });
 });
 

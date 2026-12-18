@@ -148,6 +148,9 @@ export const JURY_OPERATIONS: ReadonlySet<string> = new Set([
   'reportArtisticPenalty',
   'correctArtisticPenaltyReport',
   'onCompetitionEvents',
+  // Président du jury seulement : le moteur refuse les autres jurés (ADR-0098 § 4)
+  'getArtisticDeliberation',
+  'decideArtisticIncident',
 ]);
 
 /**

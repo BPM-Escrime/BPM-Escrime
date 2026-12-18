@@ -142,8 +142,13 @@ Le juré n'a pas besoin d'un compte BPM : la saisie distante du poste du DT sert
 4. **Fermer l'accès**, recomposer le jury, régénérer les codes ou arrêter la saisie distante invalide les
    codes et ferme les pages ouvertes. Les codes ne survivent pas à un redémarrage du serveur.
 
-Décision : [ADR-0098](../adr/0098-escrime-artistique-saisie-distante-juges.md). La délibération du président
-et les chronométreurs sur téléphone ne sont pas livrés.
+5. **Président du jury** : une fois sa feuille ouverte, il voit aussi le panneau « Délibération »
+   (incidents de cartons ; notes des pairs seulement après la clôture de ses bulletins) et **accepte ou
+   rejette** les incidents. La décision est journalisée à son nom (`jury:<juge>`). La **validation finale** et
+   la **réouverture** restent au DT sur le poste ; un juré qui n'est pas président n'a pas ce panneau.
+
+Décision : [ADR-0098](../adr/0098-escrime-artistique-saisie-distante-juges.md). Les chronométreurs sur
+téléphone ne sont pas livrés.
 
 ## Plan de secours
 

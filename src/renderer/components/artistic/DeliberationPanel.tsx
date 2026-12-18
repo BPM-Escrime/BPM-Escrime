@@ -27,8 +27,22 @@ const DeliberationPanel: React.FC<{
   judges: string[];
   viewerJudgeId?: string;
   authorityId?: string;
+  /**
+   * `president` : le président du jury sur téléphone (ADR-0098 § 4) voit la délibération et tranche
+   * les incidents ; ni signalement au nom d'un autre, ni réouverture (restent au DT, ADR-0090 § 10).
+   */
+  variant?: 'station' | 'president';
   run: Run;
-}> = ({ competitionId, performance, program, judges, viewerJudgeId, authorityId = 'dt', run }) => {
+}> = ({
+  competitionId,
+  performance,
+  program,
+  judges,
+  viewerJudgeId,
+  authorityId = 'dt',
+  variant = 'station',
+  run,
+}) => {
   const { t } = useTranslation();
   const d = useArtisticDeliberation(competitionId, performance.performanceId, viewerJudgeId);
   const [author, setAuthor] = useState(judges[0] ?? '');
@@ -42,6 +56,7 @@ const DeliberationPanel: React.FC<{
 
   const base = { competitionId, performanceId: performance.performanceId };
   const open = d.open;
+  const station = variant === 'station';
   const reasons = d.reasons.map(r => r.code);
   const parseTime = (v: string): number | null => {
     const m = /^(\d{1,3}):(\d{2})$/.exec(v.trim());
@@ -129,7 +144,7 @@ const DeliberationPanel: React.FC<{
         </table>
       </div>
 
-      {open && (
+      {open && station && (
         <form
           className="artistic-toolbar artistic-report"
           onSubmit={submit}
@@ -308,7 +323,7 @@ const DeliberationPanel: React.FC<{
         </div>
       )}
 
-      {d.canReopen && (
+      {station && d.canReopen && (
         <div className="artistic-toolbar">
           <div className="artistic-field">
             <span className="artistic-field-label" aria-hidden="true">

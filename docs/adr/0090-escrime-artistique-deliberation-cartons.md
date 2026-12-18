@@ -1,6 +1,6 @@
 # ADR-0090 — Escrime artistique : délibération, cartons et réouverture (signalements, incidents, décision de l'autorité)
 
-- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; lot demandé par le mainteneur : « Continue avec la délibération et les cartons ») ; amendée le 2026-12-17 par l'[ADR-0097](0097-escrime-artistique-comptes-juges.md) (§ 8, § 10 et Limite des Conséquences : vues restreintes d'un compte du réseau ; validée par le mainteneur : « ADR autorisé »)
+- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; lot demandé par le mainteneur : « Continue avec la délibération et les cartons ») ; amendée le 2026-12-18 par l'[ADR-0098](0098-escrime-artistique-saisie-distante-juges.md) (§ 10 : le président du jury connecté par code voit la délibération et tranche les incidents, validation finale et réouverture restant à la Direction ; validée par le mainteneur : « Valide, puis code + merge », réponse du 2026-12-18 au texte de l'amendement du président sur téléphone) ; amendée le 2026-12-17 par l'[ADR-0097](0097-escrime-artistique-comptes-juges.md) (§ 8, § 10 et Limite des Conséquences : vues restreintes d'un compte du réseau ; validée par le mainteneur : « ADR autorisé »)
 - **Date** : 2026-12-17
 - **Tickets** : EA-11 #2314 (délibération et cartons) ; épique #2302 ; s'appuie sur [ADR-0087](0087-escrime-artistique-domaine-profils.md) (pénalités = décisions validées), [ADR-0088](0088-escrime-artistique-journal-contrat.md) (journal, contrat), [ADR-0007](0007-format-evenement.md), [ADR-0009](0009-codes-erreur.md), [ADR-0054](0054-amendement-0029-rbac-granulaire.md)
 
@@ -62,7 +62,7 @@ la plus basse. Le barème des motifs classiques n'est pas confirmé.
 9. **Interface** : panneau de délibération (signalement, incidents, accepter / rejeter, compteurs
    « cartons signalés », « pénalités validées », « note finale » côte à côte, réouverture avec son motif choisi par l'autorité). Aucune règle
    dans l'écran.
-10. **Hors lot** : double validation DT et président, écritures des tablettes liées aux comptes (_amendé le 2026-12-17 : remplace « rôles liés
+10. **Hors lot** : double validation DT et président _(amendé le 2026-12-18 : ajout ; ADR-0098 : le président connecté par code voit la délibération et tranche les incidents, la validation finale et la réouverture restent à la Direction ; validée par le mainteneur : « Valide, puis code + merge », réponse du 2026-12-18 au texte de l'amendement du président sur téléphone)_, écritures des tablettes liées aux comptes (_amendé le 2026-12-17 : remplace « rôles liés
     à l'authentification et écritures des tablettes » ; livrées par l'ADR-0097_), rôles dédiés au catalogue (#1982, #2315), commentaire libre (donnée personnelle), barème classique.
 
 ## Conséquences
