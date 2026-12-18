@@ -3,7 +3,8 @@ import type { ClubMemberReport, ClubMemberStats } from '../types/club';
 import { memberStatsToRows } from './clubMemberStatsRows';
 import { emptyBodyZoneCounts } from '../domain/club/bodyZones';
 
-const t = (key: string) => key;
+const t = (key: string, params?: Record<string, string | number>) =>
+  params ? `${key}${JSON.stringify(params)}` : key;
 const NO_ZONES = { A: 0, B: 0, C: 0 };
 const NO_CARDS = { B: 0, J: 0, R: 0, N: 0, P: 0 };
 
@@ -66,6 +67,7 @@ describe('statistiques détaillées d’un membre en lignes (#1872)', () => {
     expect(out).not.toContain('clubStats.col_bouts');
     expect(out).not.toContain('clubStats.section_attendance');
     expect(out).not.toContain('clubStats.col_salves');
+    expect(out).not.toContain('clubStats.col_cards');
     expect(out).not.toContain('clubStats.head_to_head');
   });
 
@@ -126,7 +128,10 @@ describe('statistiques détaillées d’un membre en lignes (#1872)', () => {
       })
     );
     expect(rows).toContainEqual([2, 7]);
-    expect(rows).toContainEqual([2, 'clubStats.cards_detail']);
+    expect(rows).toContainEqual([
+      2,
+      'clubStats.cards_detail{"white":0,"yellow":2,"red":0,"black":0,"p":1}',
+    ]);
   });
 
   it('combats, assiduité, face-à-face, progression et remarques', () => {
