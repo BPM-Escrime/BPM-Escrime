@@ -573,7 +573,9 @@ const startAutosave = () => {
       autosaveInFlight = true;
       try {
         await db.saveAsync(); // async I/O — ne bloque pas le main thread
-        await runBackupAutosave(db, app.getPath('userData'), app.getPath('documents'));
+        await runBackupAutosave(db, app.getPath('userData'), app.getPath('documents'), {
+          daily: cli.server,
+        });
         logger.info(LogCategory.SYSTEM, 'Autosave completed at', new Date().toISOString());
         mainWindow?.webContents.send('autosave:completed');
       } catch (error) {
