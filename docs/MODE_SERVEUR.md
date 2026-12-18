@@ -16,7 +16,7 @@ electron . --server --ozone-platform=headless
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
 | `--server` ou `BPM_ESCRIME_SERVER=1` | Allume le serveur du poste pour cette exécution. Implique `--headless`. N'écrit jamais `station-server.json`. |
 | `--server-port=N`                    | Port d'écoute, de 1024 à 65535 (8065 par défaut, port libre suivant si occupé).                               |
-| `--server-http`                      | HTTP au lieu de HTTPS (HTTPS par défaut, certificat auto-signé du poste).                                     |
+| `--server-http`                      | HTTP au lieu de HTTPS, servi sur `127.0.0.1` seulement (HTTPS par défaut, certificat auto-signé du poste).    |
 | `--ozone-platform=headless`          | Linux uniquement, à passer sur la ligne de commande : sans cette option, Electron exige un écran X.           |
 
 Au démarrage, la sortie standard porte une ligne JSON `{"url": "…"}` (et l'empreinte du certificat en HTTPS).
@@ -42,6 +42,14 @@ Un avertissement est écrit sur la sortie standard et dans le journal tant que l
 | fichiers du build                             | public            | JS, CSS, polices de `dist/web` (sans données)                                                     |
 
 Hors `--server`, le poste de bureau ne sert que la connexion des comptes et `/api` (mode client-serveur) : `/` et `/login` répondent 404.
+
+## Réseau et verrou
+
+- Écoute (HTTPS) : la boucle locale et les interfaces IPv4 **privées** actives (10/8, 172.16/12, 192.168/16, lien local) ; jamais une interface à adresse publique. `--server-http` n'écoute que sur `127.0.0.1`.
+- Toute requête d'une adresse hors du réseau autorisé (boucle locale et sous-réseaux des interfaces privées actives au démarrage) voit sa connexion coupée, jeton valide ou non, WebSocket compris. Aucune interface privée : la boucle locale seulement.
+- Connexion : 5 échecs consécutifs d'un compte depuis une adresse, puis verrou de 15 minutes (`429`, `Retry-After`) ; le verrou est propre au couple compte + adresse ; la limite de 5 tentatives par minute et par adresse de `LoginGuard` reste en vigueur ; le succès remet à zéro.
+- Chaque démarrage écrit dans le journal les interfaces écoutées et le réseau autorisé.
+- Pas encore livré (lots suivants) : l'assistant de premier démarrage et la saisie du sous-réseau (sous-réseau autorisé), qui demandera de préciser où elle est stockée.
 
 ## Droits
 

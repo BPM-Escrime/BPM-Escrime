@@ -5324,6 +5324,8 @@
     "http_warning": "HTTP : mots de passe et données de l’épreuve circulent en clair sur le réseau.",
     "address": "En marche. Adresse à saisir sur le poste client :",
     "stopped": "Arrêté.",
+    "disk": "Disque : {{percent}} % utilisé, {{free}} Go libres.",
+    "disk_warning": "Disque presque plein : {{percent}} % utilisé, {{free}} Go libres. Libérez de la place avant la prochaine mise à jour.",
     "error": "Démarrage impossible : {{error}}",
     "fingerprint": "Empreinte du certificat (SHA-256), à comparer sur le poste client :",
     "accounts_title": "Comptes des postes clients",

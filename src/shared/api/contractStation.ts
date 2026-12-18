@@ -340,6 +340,21 @@ export const stationOperations = {
     output: z.array(z.string()),
     permissions: ['station:admin'],
   }),
+  getServerDiskUsage: query({
+    description:
+      'Espace disque du dossier de données du poste : total, libre, utilisé, pourcentage et avertissement à 80 % (ADR-0095 § 10). Null : mesure indisponible.',
+    input: z.object({}),
+    output: z
+      .object({
+        totalBytes: z.number(),
+        freeBytes: z.number(),
+        usedBytes: z.number(),
+        usedPercent: z.number(),
+        warning: z.boolean(),
+      })
+      .nullable(),
+    permissions: ['station:admin'],
+  }),
   // ── Dossiers du poste (#2134, docs/adr/0030) : chemin choisi par desktop.pickDirectory ──
   getBackupDir: query({
     description:

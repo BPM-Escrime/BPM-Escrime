@@ -150,6 +150,7 @@ const CALLS: Array<[string, () => Promise<unknown>]> = [
   ],
   ['eventDay.removeUnavailability', () => api.eventDay.removeUnavailability('d1', 'w1')],
   ['eventDay.getRefereeAbsences', () => api.eventDay.getRefereeAbsences('c1')],
+  ['disk.getUsage', () => api.disk.getUsage()],
   ['backup.getDir', () => api.backup.getDir()],
   ['backup.setDir', () => api.backup.setDir('/media/usb')],
   ['backup.resetDir', () => api.backup.resetDir()],

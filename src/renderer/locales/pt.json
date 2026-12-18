@@ -5324,6 +5324,8 @@
     "http_warning": "HTTP: as palavras-passe e os dados da prova circulam sem cifra na rede.",
     "address": "Em funcionamento. Endereço a introduzir no posto cliente:",
     "stopped": "Parado.",
+    "disk": "Disco: {{percent}} % usado, {{free}} GB livres.",
+    "disk_warning": "Disco quase cheio: {{percent}} % usado, {{free}} GB livres. Liberte espaço antes da próxima atualização.",
     "error": "Não é possível iniciar: {{error}}",
     "accounts_hint": "Declarados uma única vez, válidos para todas as provas do posto. Função assistente: introdução de pontuações e registo de presenças, sem sorteio nem quadro. Eliminar uma conta ou alterar a palavra-passe desliga o posto cliente.",
     "fingerprint": "Impressão digital do certificado (a comparar no posto cliente):",

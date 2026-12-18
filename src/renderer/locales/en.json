@@ -5324,6 +5324,8 @@
     "http_warning": "HTTP: passwords and competition data travel unencrypted on the network.",
     "address": "Running. Address to enter on the client station:",
     "stopped": "Stopped.",
+    "disk": "Disk: {{percent}}% used, {{free}} GB free.",
+    "disk_warning": "Disk almost full: {{percent}}% used, {{free}} GB free. Free up space before the next update.",
     "error": "Cannot start: {{error}}",
     "fingerprint": "Certificate fingerprint (SHA-256), to compare on the client station:",
     "accounts_title": "Client station accounts",

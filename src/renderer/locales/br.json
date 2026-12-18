@@ -5324,6 +5324,8 @@
     "http_warning": "HTTP : ar gerioù-tremen hag ar roadennoù a dremen war ar rouedad hep kodaduriñ.",
     "address": "E-barzh. Chomlec'h da skrivañ war ar post kliant :",
     "stopped": "Sachet.",
+    "disk": "Dilerc’h : {{percent}} % implijet, {{free}} Go digor.",
+    "disk_warning": "Dilerc’h tost leun : {{percent}} % implijet, {{free}} Go digor. Gwacit lec’h a-raok an hizivadenn nesañ.",
     "error": "Ne c'haller ket kregiñ : {{error}}",
     "accounts_hint": "Enrollet ur wech hepken, talvezout evit holl gemperioù ar post. Rol skoazeller : enrollañ skorioù ha gwiriañ an degouezhioù, hep tirad na taolenn. Dilemel ur gont pe cheñch e ger-tremen a zikonekt ar post kliant.",
     "fingerprint": "Roudoù-biz an testeni (da geñveriañ war ar post kliant) :",

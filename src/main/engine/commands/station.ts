@@ -60,6 +60,7 @@ type SettingsOps =
   | 'addAgentFolder'
   | 'removeAgentFolder'
   | 'getBackupDir'
+  | 'getServerDiskUsage'
   | 'setBackupDir'
   | 'resetBackupDir'
   | 'getCompetitionBackupDir'
@@ -123,6 +124,7 @@ const settingsHandlers: { [N in SettingsOps]: StationHandler<N> } = {
     });
   },
   getBackupDir: ctx => refuse(() => portOf(ctx).backup.info()),
+  getServerDiskUsage: ctx => refuse(() => portOf(ctx).disk.usage()),
   setBackupDir: (ctx, { path }) => {
     const backup = portOf(ctx).backup;
     const dir = assertDirectory(path, { writable: true });

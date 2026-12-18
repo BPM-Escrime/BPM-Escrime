@@ -112,3 +112,57 @@ describe('startStationForRun : compte initial à changer', () => {
     expect(out).not.toHaveBeenCalled();
   });
 });
+
+describe('garde réseau et verrou de --server (ADR-0080)', () => {
+  it('requête hors du réseau autorisé : 403 permission_denied, la suite n’est pas appelée', async () => {
+    const { networkGate } = await import('./stationServer');
+    const { parseSubnet } = await import('../../shared/domain/stations/networkGuard');
+    const call = (
+      ip: string | undefined,
+      subnets = [] as NonNullable<ReturnType<typeof parseSubnet>>[]
+    ) => {
+      let status = 0;
+      let body: unknown;
+      let nexted = false;
+      networkGate(subnets)(
+        { socket: { remoteAddress: ip } },
+        {
+          status: code => {
+            status = code;
+            return { json: b => (body = b) };
+          },
+        },
+        () => (nexted = true)
+      );
+      return { status, body, nexted };
+    };
+    expect(call('8.8.8.8')).toEqual({
+      status: 403,
+      body: { success: false, error: 'permission_denied' },
+      nexted: false,
+    });
+    expect(call('192.168.1.9').nexted).toBe(false);
+    expect(call('192.168.1.9', [parseSubnet('192.168.1.0/24')!]).nexted).toBe(true);
+    expect(call('::ffff:127.0.0.1').nexted).toBe(true);
+    expect(call('192.168.1.9', [parseSubnet('10.0.0.0/24')!]).status).toBe(403);
+    expect(call(undefined).status).toBe(403);
+  });
+
+  it('interfaces privées actives : adresse publique, boucle locale et IPv6 écartées', async () => {
+    const os = (await import('os')).default;
+    const { activeLanInterfaces } = await import('../remote/network');
+    const iface = (address: string, netmask: string, internal = false, family = 'IPv4') =>
+      ({ address, netmask, internal, family, mac: '', cidr: null }) as never;
+    const spy = vi.spyOn(os, 'networkInterfaces').mockReturnValue({
+      lo: [iface('127.0.0.1', '255.0.0.0', true)],
+      eth0: [iface('192.168.10.5', '255.255.255.0'), iface('fe80::1', 'ffff::', false, 'IPv6')],
+      wlan0: [iface('10.1.2.3', '255.255.0.0')],
+      ppp0: [iface('203.0.113.9', '255.255.255.0')],
+    } as never);
+    try {
+      expect(activeLanInterfaces().map(i => i.address)).toEqual(['192.168.10.5', '10.1.2.3']);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+});

@@ -33,7 +33,7 @@ export interface CliOptions {
   remotePort: number | null;
   /**
    * Serveur du poste (ADR-0060) allumé pour cette exécution, sans écrire station-server.json.
-   * Implique --headless. `--server-port=N` (1024 à 65535), `--server-http` (HTTP au lieu de HTTPS).
+   * Implique --headless. `--server-port=N` (1024 à 65535), `--server-http` (HTTP au lieu de HTTPS, servi sur la boucle locale seulement, ADR-0080).
    * Variable équivalente : BPM_ESCRIME_SERVER=1.
    */
   server: boolean;

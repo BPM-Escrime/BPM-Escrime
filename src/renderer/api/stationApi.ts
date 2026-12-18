@@ -50,7 +50,9 @@ export function createStationApi(client: BpmClient) {
       importLegacy: (values: Record<string, string | null>, mode: 'missing' | 'write') =>
         c('importLegacySettings', { values, mode }),
       resolve: (
-        key: Exclude<keyof AppSettings, 'matchDurations' | 'formulaTemplates'> | 'stripCount',
+        key:
+          | Exclude<keyof AppSettings, 'matchDurations' | 'formulaTemplates' | 'defaultAccountRole'>
+          | 'stripCount',
         scope?: { competitionId?: string; eventDayId?: string }
       ) => q('getResolvedSetting', { key, ...scope }),
       listVenues: () => q('listVenues', {}),
@@ -160,6 +162,10 @@ export function createStationApi(client: BpmClient) {
       removeUnavailability: (dayId: string, id: string) =>
         c('removeDayUnavailability', { dayId, id }),
       getRefereeAbsences: (competitionId: string) => q('listRefereeAbsences', { competitionId }),
+    },
+    /** Espace disque du dossier de données, avertissement à 80 % (docs/adr/0095 § 10) */
+    disk: {
+      getUsage: () => q('getServerDiskUsage', {}),
     },
     /** Dossiers de sauvegarde (#2134) ; chemin choisi par desktop.pickDirectory (docs/adr/0030) */
     backup: {
