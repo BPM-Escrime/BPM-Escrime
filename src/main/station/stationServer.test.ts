@@ -825,7 +825,7 @@ d('--server : périmètre réseau et verrou (ADR-0080)', () => {
     }
   });
 
-  it('--server : verrou de 15 min par compte et adresse, un autre compte reste servi, journal de démarrage', async () => {
+  it('--server : verrou de 15 min par compte et adresse, journal de démarrage', async () => {
     const port = somePort();
     const info = vi.spyOn(logger, 'info');
     const serverRun = createStationServer({
@@ -855,9 +855,8 @@ d('--server : périmètre réseau et verrou (ADR-0080)', () => {
       const locked = await login('b1', ACCOUNT_PASSWORD);
       expect(locked.status).toBe(429);
       expect(Number(locked.headers.get('retry-after'))).toBeGreaterThan(14 * 60);
-      // Un autre compte, même adresse : pas verrouillé
-      accounts.create({ login: 'b2', password: ACCOUNT_PASSWORD, role: 'assistant' });
-      expect((await login('b2', ACCOUNT_PASSWORD)).status).toBe(200);
+      // La clé du verrou est compte + adresse : un autre compte n'y est pas inscrit
+      // (la limite par minute par adresse reste, vérifiée dans auth.test.ts)
     } finally {
       info.mockRestore();
       await serverRun.stop();

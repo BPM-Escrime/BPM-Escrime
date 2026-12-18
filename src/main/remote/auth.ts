@@ -218,10 +218,14 @@ export class LoginGuard {
     private readonly fixedLockMs?: number
   ) {}
 
-  /** Retourne null si autorisé, sinon le délai d'attente en secondes. */
-  check(ip: string, target: string): { retryAfterSec: number } | null {
+  /**
+   * Retourne null si autorisé, sinon le délai d'attente en secondes. lockKey : clé du verrou après
+   * échecs (l'adresse par défaut ; compte + adresse en --server, ADR-0080) ; la limite par minute
+   * reste par adresse.
+   */
+  check(ip: string, target: string, lockKey: string = ip): { retryAfterSec: number } | null {
     const now = Date.now();
-    const failure = this.failures.get(ip);
+    const failure = this.failures.get(lockKey);
     if (failure && now < failure.lockedUntil) {
       return { retryAfterSec: Math.ceil((failure.lockedUntil - now) / 1000) };
     }
@@ -235,9 +239,9 @@ export class LoginGuard {
   }
 
   /** Échec : délai fixe, blocage exponentiel au-delà du seuil, alerte opérateur. */
-  async recordFailure(ip: string, target: string): Promise<void> {
+  async recordFailure(ip: string, target: string, lockKey: string = ip): Promise<void> {
     const now = Date.now();
-    const f = this.failures.get(ip) ?? { fails: 0, lockedUntil: 0, lastFailAt: 0 };
+    const f = this.failures.get(lockKey) ?? { fails: 0, lockedUntil: 0, lastFailAt: 0 };
     f.fails++;
     f.lastFailAt = now;
     if (f.fails >= this.lockoutThreshold) {
@@ -250,20 +254,20 @@ export class LoginGuard {
       this.onLockout(msg);
     }
     // Réinsertion en fin de Map (ordre = récence) + plafond mémoire
-    this.failures.delete(ip);
+    this.failures.delete(lockKey);
     if (this.failures.size >= LIMITER_MAX_ENTRIES) {
       const oldest = this.failures.keys().next().value;
       if (oldest !== undefined) this.failures.delete(oldest);
     }
-    this.failures.set(ip, f);
+    this.failures.set(lockKey, f);
     if (this.failureDelayMs > 0) {
       await new Promise(resolve => setTimeout(resolve, this.failureDelayMs));
     }
   }
 
-  recordSuccess(ip: string): void {
+  recordSuccess(ip: string, lockKey: string = ip): void {
     this.attempts.delete(ip);
-    this.failures.delete(ip);
+    this.failures.delete(lockKey);
   }
 
   /** Purge des fenêtres expirées et des blocages anciens (> 1 h sans échec). */

@@ -105,8 +105,9 @@ export class StationApiAccess {
     });
     app.post(STATION_LOGIN_PATH, limiter, async (req, res) => {
       const { login, password } = (req.body ?? {}) as { login?: unknown; password?: unknown };
-      const ip = lockKey(deps, deps.clientIp(req), login);
-      const limited = deps.loginGuard.check(ip, LOGIN_TARGET);
+      const ip = deps.clientIp(req);
+      const lock = lockKey(deps, ip, login);
+      const limited = deps.loginGuard.check(ip, LOGIN_TARGET, lock);
       if (limited) return sendLoginLimited(res, limited);
       const accounts = this.accounts();
       if (!accounts?.hasAccounts()) {
@@ -114,15 +115,15 @@ export class StationApiAccess {
       }
       const account = await accounts.authenticate(login, password);
       if (!account) {
-        await deps.loginGuard.recordFailure(ip, LOGIN_TARGET);
+        await deps.loginGuard.recordFailure(ip, LOGIN_TARGET, lock);
         return res.status(401).json({ success: false, error: 'invalid_credentials' });
       }
       // Compte initial : aucun jeton tant que le mot de passe par défaut n'est pas changé
       if (accounts.requiresPasswordChange(account.id)) {
-        deps.loginGuard.recordSuccess(ip);
+        deps.loginGuard.recordSuccess(ip, lock);
         return res.status(403).json({ success: false, error: 'password_change_required' });
       }
-      deps.loginGuard.recordSuccess(ip);
+      deps.loginGuard.recordSuccess(ip, lock);
       const session = accounts.openSession(account.id);
       logger.info(LogCategory.NETWORK, `[StationServer] Compte connecté : ${account.id}`);
       res.setHeader(
@@ -150,8 +151,9 @@ export class StationApiAccess {
           password?: unknown;
           newPassword?: unknown;
         };
-        const ip = lockKey(deps, deps.clientIp(req), body.login);
-        const limited = deps.loginGuard.check(ip, LOGIN_TARGET);
+        const ip = deps.clientIp(req);
+        const lock = lockKey(deps, ip, body.login);
+        const limited = deps.loginGuard.check(ip, LOGIN_TARGET, lock);
         if (limited) return sendLoginLimited(res, limited);
         const accounts = this.accounts();
         if (!accounts) return res.status(403).json({ success: false, closed: true });
@@ -162,10 +164,10 @@ export class StationApiAccess {
             body.newPassword
           );
           if (!changed) {
-            await deps.loginGuard.recordFailure(ip, LOGIN_TARGET);
+            await deps.loginGuard.recordFailure(ip, LOGIN_TARGET, lock);
             return res.status(401).json({ success: false, error: 'invalid_credentials' });
           }
-          deps.loginGuard.recordSuccess(ip);
+          deps.loginGuard.recordSuccess(ip, lock);
           logger.info(LogCategory.NETWORK, '[StationServer] Mot de passe du compte initial changé');
           return res.json({ success: true });
         } catch (e) {

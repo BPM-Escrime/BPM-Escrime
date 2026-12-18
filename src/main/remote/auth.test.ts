@@ -149,4 +149,19 @@ describe('LoginGuard : verrou fixe de --server (ADR-0080 point 4)', () => {
     guard.recordSuccess('10.0.0.5|admin');
     expect(guard.check('10.0.0.5|admin', 'station')).toBeNull();
   });
+
+  it('clé de verrou distincte de l’adresse : la limite par minute reste par adresse', async () => {
+    const guard = new LoginGuard(() => {}, 15 * 60_000);
+    guard.failureDelayMs = 0;
+    // 5 essais par minute depuis la même adresse, quels que soient les comptes
+    for (let i = 0; i < 5; i++)
+      expect(guard.check('10.0.0.5', 'station', `10.0.0.5|c${i}`)).toBeNull();
+    expect(guard.check('10.0.0.5', 'station', '10.0.0.5|c9')).not.toBeNull();
+    // Le verrou après échecs suit la clé : compte A verrouillé, pas compte B
+    const g2 = new LoginGuard(() => {}, 15 * 60_000);
+    g2.failureDelayMs = 0;
+    for (let i = 0; i < 5; i++) await g2.recordFailure('10.0.0.6', 'station', '10.0.0.6|a');
+    expect(g2.failures.has('10.0.0.6|a')).toBe(true);
+    expect(g2.failures.has('10.0.0.6')).toBe(false);
+  });
 });
