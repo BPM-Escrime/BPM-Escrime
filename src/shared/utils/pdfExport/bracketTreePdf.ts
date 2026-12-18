@@ -180,40 +180,15 @@ export function generateBracketTreeHTML(
     const fa_id = fencerA?.id;
     const fb_id = fencerB?.id;
     const wid = winner?.id;
-    const winA = !!(wid && fa_id && wid === fa_id);
-    const winB = !!(wid && fb_id && wid === fb_id);
+    // Exempté (#2872) : le tireur sur sa branche, case d'en face vide, sans « V » ni mention
+    const winA = !isBye && !!(wid && fa_id && wid === fa_id);
+    const winB = !isBye && !!(wid && fb_id && wid === fb_id);
 
     const nameW = MATCH_W - SCORE_W;
     const fs = Math.max(7, Math.min(9, Math.floor(ROW_H * 0.42)));
     const clubFs = Math.max(6, fs - 2);
     const scoreFs = Math.max(8, Math.min(11, Math.floor(ROW_H * 0.5)));
     const showClub = ROW_H >= 20;
-
-    if (isBye) {
-      // Exempté : rang d'entrée et club aussi, comme BellePoule
-      const byeFencer = fencerA ?? fencerB;
-      const byeName = byeFencer
-        ? fencerLine(byeFencer, fencerA ? match.seedA : match.seedB, {
-            nameMax: 22,
-            inlineClub: true,
-            clubMax: 14,
-            clubFs,
-          })
-        : '';
-      return `<g>
-        <rect x="${x}" y="${yTop}" width="${MATCH_W}" height="${MATCH_H}" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1" rx="2"/>
-        ${
-          byeName
-            ? `<text x="${x + MATCH_W / 2}" y="${yTop + MATCH_H / 2 - 3}"
-              text-anchor="middle" dominant-baseline="auto"
-              font-family="'Segoe UI',Arial,sans-serif" font-size="${fs}" fill="#475569" font-weight="600">${byeName}</text>`
-            : ''
-        }
-        <text x="${x + MATCH_W / 2}" y="${yTop + MATCH_H / 2 + fs + 2}"
-              text-anchor="middle"
-              font-family="'Segoe UI',Arial,sans-serif" font-size="${clubFs}" fill="#94a3b8" font-style="italic">${pdfT('bye', 'Exempté')}</text>
-      </g>`;
-    }
 
     const mkRow = (
       fencer: TableauMatchForPDF['fencerA'],
@@ -244,7 +219,9 @@ export function generateBracketTreeHTML(
           fencer
             ? `<text x="${x + 4}" y="${nameY}" dominant-baseline="middle"
               font-family="'Segoe UI',Arial,sans-serif" font-size="${fs}" font-weight="${fw}" fill="${tc}">${name}</text>`
-            : `<line x1="${x + 4}" y1="${nameY}" x2="${x + nameW - 8}" y2="${nameY}" stroke="#cbd5e1" stroke-width="0.75" stroke-dasharray="3,4"/>`
+            : isBye
+              ? ''
+              : `<line x1="${x + 4}" y1="${nameY}" x2="${x + nameW - 8}" y2="${nameY}" stroke="#cbd5e1" stroke-width="0.75" stroke-dasharray="3,4"/>`
         }
         ${
           club
@@ -459,40 +436,15 @@ export function generateBracketTreeMultiPageHTML(
     const fa_id = fencerA?.id;
     const fb_id = fencerB?.id;
     const wid = winner?.id;
-    const winA = !!(wid && fa_id && wid === fa_id);
-    const winB = !!(wid && fb_id && wid === fb_id);
+    // Exempté (#2872) : le tireur sur sa branche, case d'en face vide, sans « V » ni mention
+    const winA = !isBye && !!(wid && fa_id && wid === fa_id);
+    const winB = !isBye && !!(wid && fb_id && wid === fb_id);
     const nameW = MATCH_W - SCORE_W;
     const fs = Math.max(9, Math.min(13, Math.floor(ROW_H * 0.42)));
     const clubFs = Math.max(8, fs - 2);
     const scoreFs = Math.max(10, Math.min(15, Math.floor(ROW_H * 0.5)));
     // Club sous le nom si la case a la hauteur de deux lignes, sinon sur la même ligne
     const showClub = ROW_H >= 24;
-
-    if (isBye) {
-      // Exempté : rang d'entrée et club aussi, comme BellePoule
-      const byeFencer = fencerA ?? fencerB;
-      const byeName = byeFencer
-        ? fencerLine(byeFencer, fencerA ? match.seedA : match.seedB, {
-            nameMax: 24,
-            inlineClub: true,
-            clubMax: 18,
-            clubFs,
-          })
-        : '';
-      return `<g>
-        <rect x="${x}" y="${yTop}" width="${MATCH_W}" height="${MATCH_H}" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5" rx="3"/>
-        ${
-          byeName
-            ? `<text x="${x + MATCH_W / 2}" y="${yTop + MATCH_H / 2 - 3}"
-              text-anchor="middle" dominant-baseline="auto"
-              font-family="'Segoe UI',Arial,sans-serif" font-size="${fs}" fill="#475569" font-weight="600">${byeName}</text>`
-            : ''
-        }
-        <text x="${x + MATCH_W / 2}" y="${yTop + MATCH_H / 2 + fs + 3}"
-              text-anchor="middle"
-              font-family="'Segoe UI',Arial,sans-serif" font-size="${clubFs}" fill="#94a3b8" font-style="italic">${pdfT('bye', 'Exempté')}</text>
-      </g>`;
-    }
 
     const mkRow = (
       fencer: TableauMatchForPDF['fencerA'],
@@ -522,7 +474,9 @@ export function generateBracketTreeMultiPageHTML(
           fencer
             ? `<text x="${x + 5}" y="${nameY}" dominant-baseline="middle"
               font-family="'Segoe UI',Arial,sans-serif" font-size="${fs}" font-weight="${fw}" fill="${tc}">${name}</text>`
-            : `<line x1="${x + 5}" y1="${nameY}" x2="${x + nameW - 8}" y2="${nameY}" stroke="#cbd5e1" stroke-width="0.75" stroke-dasharray="3,4"/>`
+            : isBye
+              ? ''
+              : `<line x1="${x + 5}" y1="${nameY}" x2="${x + nameW - 8}" y2="${nameY}" stroke="#cbd5e1" stroke-width="0.75" stroke-dasharray="3,4"/>`
         }
         ${
           club
