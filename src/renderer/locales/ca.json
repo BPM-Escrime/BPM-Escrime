@@ -5324,6 +5324,8 @@
     "http_warning": "HTTP: les contrasenyes i les dades de la competició circulen sense xifrar per la xarxa.",
     "address": "En marxa. Adreça a introduir al punt client:",
     "stopped": "Aturat.",
+    "disk": "Disc: {{percent}} % utilitzat, {{free}} GB lliures.",
+    "disk_warning": "Disc gairebé ple: {{percent}} % utilitzat, {{free}} GB lliures. Allibereu espai abans de la propera actualització.",
     "error": "No es pot iniciar: {{error}}",
     "accounts_hint": "Declarats una sola vegada, vàlids per a totes les competicions del punt. Rol assistent: introducció de resultats i registre d'assistència, sense sorteig ni quadre. Eliminar un compte o canviar-ne la contrasenya desconnecta el punt client.",
     "fingerprint": "Empremta del certificat (per comparar al lloc client):",

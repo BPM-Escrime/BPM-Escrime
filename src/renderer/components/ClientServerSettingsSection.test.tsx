@@ -24,6 +24,13 @@ let remove: Mock<(input: any) => Promise<unknown>>;
 let update: Mock<(input: any) => Promise<unknown>>;
 let server: StationServerStatus;
 let setServer: Mock<(input: any) => Promise<StationServerStatus>>;
+let disk: {
+  totalBytes: number;
+  freeBytes: number;
+  usedBytes: number;
+  usedPercent: number;
+  warning: boolean;
+} | null;
 
 beforeEach(() => {
   showToast.mockReset();
@@ -48,6 +55,7 @@ beforeEach(() => {
     return { deleted: true };
   });
   update = vi.fn(async (input: any) => ({ ...accounts[0], ...input }));
+  disk = null;
   server = { enabled: false, port: 8065, useHttps: true, startAtLaunch: false, running: false };
   setServer = vi.fn(async (patch: any) => {
     server = { ...server, ...patch };
@@ -71,6 +79,7 @@ beforeEach(() => {
   (window as any).electronAPI = {
     api: fakeApiBridge({
       getStationServerStatus: async () => server,
+      getServerDiskUsage: async () => disk,
       updateStationServerSettings: setServer,
       updateStationAccount: update,
       listStationAccounts: async () => ({ accounts: [...accounts] }),
@@ -143,6 +152,44 @@ describe('mode serveur (docs/adr/0029)', () => {
     expect(
       await screen.findByText('Démarrage impossible : certificat TLS impossible à générer')
     ).toBeInTheDocument();
+  });
+});
+
+describe('espace disque du serveur (ADR-0095 § 10)', () => {
+  const GO = 1024 ** 3;
+
+  it('sous 80 % : volume affiché, sans alerte', async () => {
+    disk = {
+      totalBytes: 100 * GO,
+      freeBytes: 60 * GO,
+      usedBytes: 40 * GO,
+      usedPercent: 40,
+      warning: false,
+    };
+    render(<StationServerSettings />);
+    const line = await screen.findByTestId('server-disk');
+    expect(line).toHaveTextContent('Disque : 40 % utilisé, 60.0 Go libres.');
+    expect(line).toHaveAttribute('role', 'status');
+  });
+
+  it('à partir de 80 % : avertissement', async () => {
+    disk = {
+      totalBytes: 100 * GO,
+      freeBytes: 10 * GO,
+      usedBytes: 90 * GO,
+      usedPercent: 90,
+      warning: true,
+    };
+    render(<StationServerSettings />);
+    const line = await screen.findByTestId('server-disk');
+    expect(line).toHaveTextContent('Disque presque plein : 90 % utilisé');
+    expect(line).toHaveAttribute('role', 'alert');
+  });
+
+  it('mesure indisponible : rien d’affiché', async () => {
+    render(<StationServerSettings />);
+    await screen.findByText('Arrêté.');
+    expect(screen.queryByTestId('server-disk')).not.toBeInTheDocument();
   });
 });
 

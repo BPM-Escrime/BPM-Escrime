@@ -15,6 +15,7 @@ import { toError } from '../../shared/services/logger';
 import { CREATABLE_ROLES, type StationAccountView } from '../../shared/domain/stations/accounts';
 import type { StationRole } from '../../shared/domain/stations/roles';
 import type { Scope } from '../../shared/domain/stations/permissions';
+import type { DiskUsage } from '../../shared/domain/stations/diskUsage';
 import type { StationServerStatus } from '../../shared/types/stationServer';
 import { useToast } from './Toast';
 import { Button } from './common/Button';
@@ -51,6 +52,7 @@ export const StationServerSettings: React.FC = () => {
   const client = useBpmClient();
   const [status, setStatus] = useState<StationServerStatus | null>(null);
   const [port, setPort] = useState('');
+  const [disk, setDisk] = useState<DiskUsage | null>(null);
 
   const apply = useCallback((s: StationServerStatus) => {
     setStatus(s);
@@ -61,6 +63,11 @@ export const StationServerSettings: React.FC = () => {
     client
       .query('getStationServerStatus', {})
       .then(apply)
+      .catch(() => undefined);
+    // Espace disque du dossier de données, avertissement à 80 % (ADR-0095 § 10)
+    client
+      .query('getServerDiskUsage', {})
+      .then(setDisk)
       .catch(() => undefined);
   }, [client, apply]);
 
@@ -150,6 +157,14 @@ export const StationServerSettings: React.FC = () => {
           t('clientServer.stopped')
         )}
       </p>
+      {disk && (
+        <p style={HINT} role={disk.warning ? 'alert' : 'status'} data-testid="server-disk">
+          {t(disk.warning ? 'clientServer.disk_warning' : 'clientServer.disk', {
+            percent: disk.usedPercent,
+            free: (disk.freeBytes / 1024 ** 3).toFixed(1),
+          })}
+        </p>
+      )}
     </div>
   );
 };

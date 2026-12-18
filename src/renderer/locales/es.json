@@ -5324,6 +5324,8 @@
     "http_warning": "HTTP: las contraseñas y los datos de la competición circulan sin cifrar por la red.",
     "address": "En marcha. Dirección a introducir en el puesto cliente:",
     "stopped": "Detenido.",
+    "disk": "Disco: {{percent}} % usado, {{free}} GB libres.",
+    "disk_warning": "Disco casi lleno: {{percent}} % usado, {{free}} GB libres. Libere espacio antes de la próxima actualización.",
     "error": "No se puede iniciar: {{error}}",
     "accounts_hint": "Declaradas una sola vez, válidas para todas las competiciones del puesto. Rol asistente: introducción de resultados y control de llegada, sin sorteo ni cuadro. Eliminar una cuenta o cambiar su contraseña desconecta el puesto cliente.",
     "fingerprint": "Huella del certificado (para comparar en el puesto cliente):",
