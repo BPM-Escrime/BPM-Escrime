@@ -154,6 +154,36 @@ d('juré connecté par code (docs/adr/0098 § 5)', () => {
     expect(peers(await deliberation('j1'), 'j1')).toBe(2);
   });
 
+  it('compte lié et code coexistent pour un même juge (ADR-0098 § 7)', async () => {
+    await call(local, 'composeArtisticJury', {
+      competitionId,
+      judgeIds: ['j1', 'j2', 'j3'],
+      presidentId: 'j1',
+      accounts: [{ judgeId: 'j2', accountId: 'acc-j2' }],
+    });
+    const byAccount: CommandContext = {
+      ...local,
+      actor: { source: 'station', author: 'acc-j2@session-1' },
+    };
+    expect(await call(byAccount, 'getArtisticSeat', { competitionId })).toMatchObject({
+      kind: 'judge',
+      judgeId: 'j2',
+    });
+    expect(await call(jury('j2'), 'getArtisticSeat', { competitionId })).toMatchObject({
+      kind: 'judge',
+      judgeId: 'j2',
+    });
+    await call(byAccount, 'submitArtisticBallot', ballot('j2', 7));
+    await call(jury('j2'), 'submitArtisticBallot', { ...ballot('j2', 8), commandId: 'c-2' });
+    // Le compte lié ne passe pas au juge d'un autre par le code, ni l'inverse
+    await expect(call(byAccount, 'submitArtisticBallot', ballot('j3', 7))).rejects.toMatchObject({
+      code: 'artistic_judge_forbidden',
+    });
+    await expect(call(jury('j3'), 'submitArtisticBallot', ballot('j2', 7))).rejects.toMatchObject({
+      code: 'artistic_judge_forbidden',
+    });
+  });
+
   it('sa place : juge lié (président ou non), jamais « poste »', async () => {
     expect(await call(jury('j1'), 'getArtisticSeat', { competitionId })).toEqual({
       kind: 'judge',

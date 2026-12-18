@@ -56,14 +56,18 @@ Faits :
 
 _(Amendé le 2026-11-30 : section remplacée par l'[ADR-0029](0029-multi-poste-roles-bail.md) pour
 un socket ouvert avec le jeton d'un compte du multi-poste ; elle reste la règle pour un socket
-sans compte.)_
+sans compte, sauf le socket d'un juré connecté par code ; amendé le 2026-12-18 par l'[ADR-0098](0098-escrime-artistique-saisie-distante-juges.md), validé par le mainteneur : « Valide, puis merge ».)_
 
 - Pour un socket sans compte, l'adaptateur WebSocket n'accepte que les requêtes et les
-  abonnements dont le droit est `competition:read` ou `cards:read`. _(Amendé le 2026-12-18 : ajout, ADR-0098 § 4 : le socket d'un juré connecté par code, sans compte, accepte aussi les 9 opérations de saisie de sa feuille d'une liste blanche, sur l'épreuve servie seulement.)_ _(Amendé le 2026-11-30 :
+  abonnements dont le droit est `competition:read` ou `cards:read`, sauf le socket d'un juré connecté par
+  code, qui accepte aussi les 9 opérations de saisie de sa feuille d'une liste blanche, sur l'épreuve servie
+  seulement _(Amendé le 2026-12-18 : remplace « …`competition:read` ou `cards:read`. » ; ADR-0098 ; validée par le mainteneur : « Valide, puis merge », réponse du 2026-12-18)_. _(Amendé le 2026-11-30 :
   remplace « L'adaptateur WebSocket n'accepte que les requêtes et les abonnements dont le droit
   est `competition:read` ou `cards:read`. »)_
 - Pour un socket sans compte, toute commande, et toute opération d'un autre droit, est refusée
-  avec `permission_denied`, avant même la validation de l'entrée. _(Amendé le 2026-12-18 : ajout, ADR-0098 § 4 : sauf les opérations de la liste blanche du juré connecté par code ; toute autre reste refusée.)_ _(Amendé le 2026-11-30 :
+  avec `permission_denied`, avant même la validation de l'entrée, sauf les opérations de la liste
+  blanche du juré connecté par code _(Amendé le 2026-12-18 : remplace « …avant même la validation de
+  l'entrée. » ; ADR-0098 ; validée par le mainteneur : « Valide, puis merge », réponse du 2026-12-18)_. _(Amendé le 2026-11-30 :
   remplace « Toute commande, et toute opération d'un autre droit, est refusée avec
   `permission_denied`, avant même la validation de l'entrée. »)_
 - La liste des droits admis sans compte est une constante de l'adaptateur, testée. Avec un

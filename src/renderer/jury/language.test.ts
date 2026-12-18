@@ -20,20 +20,19 @@ describe('applyBrowserLanguage', () => {
     expect(s.map.get('bellepoule-language')).toBe('de');
   });
 
-  it('choix déjà fait : conservé', () => {
+  it('à chaque ouverture : la langue du navigateur remplace la précédente', () => {
     const s = store('en');
     applyBrowserLanguage(s, ['de-DE']);
-    expect(s.map.get('bellepoule-language')).toBe('en');
+    expect(s.map.get('bellepoule-language')).toBe('de');
   });
 
   it('stockage indisponible : sans erreur', () => {
     expect(() =>
       applyBrowserLanguage(
         {
-          getItem: () => {
+          setItem: () => {
             throw new Error('refusé');
           },
-          setItem: () => undefined,
         },
         ['fr']
       )

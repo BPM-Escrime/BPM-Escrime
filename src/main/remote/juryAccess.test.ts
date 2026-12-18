@@ -16,6 +16,7 @@ import type { CommandContext } from '../engine/commands/context';
 import { LoginGuard } from './auth';
 import { logger } from '../../shared/services/logger';
 import { DtViewAccess } from './dtView';
+import { JURY_OPERATIONS } from '../engine/api/wsAdapter';
 import {
   JURY_CODE_ALPHABET,
   JURY_CODE_LENGTH,
@@ -186,6 +187,65 @@ d('connexion et /api (docs/adr/0098 §§ 3, 4)', () => {
     const s = await connect(cookie);
     const seat = await invokeWs(s, 'getArtisticSeat', { competitionId });
     expect(seat).toMatchObject({ ok: true, data: { kind: 'judge', judgeId: 'j2' } });
+  });
+
+  it('liste blanche : les 9 opérations du juré, et seulement elles', async () => {
+    expect([...JURY_OPERATIONS].sort()).toEqual(
+      [
+        'closeArtisticBallot',
+        'correctArtisticPenaltyReport',
+        'getArtisticBallot',
+        'getArtisticSeat',
+        'getArtisticState',
+        'listArtisticProfiles',
+        'onCompetitionEvents',
+        'reportArtisticPenalty',
+        'submitArtisticBallot',
+      ].sort()
+    );
+    const s = await connect(await cookieOf((await openCodes()).j1));
+    const ok = async (name: string, input: unknown) =>
+      expect(await invokeWs(s, name, input)).toMatchObject({ ok: true });
+    await ok('listArtisticProfiles', {});
+    await ok('getArtisticState', { competitionId });
+    await ok('getArtisticSeat', { competitionId });
+    await ok('submitArtisticBallot', ballot('j1', 7));
+    await ok('getArtisticBallot', {
+      competitionId,
+      performanceId: perf,
+      program: 'single',
+      judgeId: 'j1',
+    });
+    const reported = await invokeWs(s, 'reportArtisticPenalty', {
+      competitionId,
+      performanceId: perf,
+      program: 'single',
+      phraseId: 'p1',
+      color: 'yellow',
+      reason: 'other',
+      authorId: 'j1',
+    });
+    expect(reported).toMatchObject({ ok: true });
+    const reportId = ((await call('getCompetitionEvents', { competitionId })).events as any[]).find(
+      e => e.type === 'ArtisticPenaltyReported'
+    )?.payload.reportId;
+    await ok('correctArtisticPenaltyReport', {
+      competitionId,
+      performanceId: perf,
+      reportId,
+      authorId: 'j1',
+      color: 'red',
+    });
+    await ok('closeArtisticBallot', {
+      competitionId,
+      performanceId: perf,
+      program: 'single',
+      judgeId: 'j1',
+    });
+    const sub = await new Promise<ApiEnvelope<any>>(res =>
+      s.emit('api:subscribe', 'w1', 'onCompetitionEvents', { competitionId }, res)
+    );
+    expect(sub).toMatchObject({ ok: true });
   });
 
   it('liste blanche : toute autre opération, ou autre épreuve, est refusée', async () => {

@@ -19,7 +19,7 @@ import '../styles/buttons.css';
 import '../styles/artistic.css';
 import './jury.css';
 
-// Langue du navigateur au premier passage (ADR-0098 § 6)
+// Langue du navigateur (ADR-0098 § 6)
 applyBrowserLanguage(localStorage, navigator.languages);
 
 const root = document.getElementById('root');

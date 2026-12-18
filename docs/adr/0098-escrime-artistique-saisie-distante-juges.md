@@ -2,7 +2,7 @@
 
 - **Statut** : Acceptée (2026-12-18 ; demande du mainteneur : « les jurés doivent se connecter sur téléphone ou tablette en saisie distante pour la saisie et pas forcément un compte distant BPM » ; validée par le mainteneur : « Valide ADR-0098, go », réponse du 2026-12-18 au texte de l'ADR ; amendée le 2026-12-18, § 8 : validée par le mainteneur : « Valide, puis merge », réponse du 2026-12-18 au texte des amendements)
 - **Date** : 2026-12-18
-- **Tickets** : EA-12b #2315 ; épique #2302 ; s'appuie sur [ADR-0020](0020-contrat-socketio-wsclient.md), [ADR-0029](0029-multi-poste-roles-bail.md), [ADR-0088](0088-escrime-artistique-journal-contrat.md), [ADR-0097](0097-escrime-artistique-comptes-juges.md)
+- **Tickets** : EA-12b #2315 ; épique #2302 ; s'appuie sur [ADR-0020](0020-transport-websocket-contrat.md), [ADR-0029](0029-multi-poste-roles-bail.md), [ADR-0088](0088-escrime-artistique-journal-contrat.md), [ADR-0097](0097-escrime-artistique-comptes-juges.md)
 
 ## Contexte
 
