@@ -11,9 +11,10 @@ import { JuryApp } from './JuryApp';
 
 vi.mock('../contexts/TranslationContext', () => import('../testUtils/i18nMock'));
 vi.mock('../components/artistic/ArtisticJudgeView', () => ({
-  default: (p: { judgeId: string; president: boolean }) => (
+  default: (p: { judgeId: string; president: boolean; deliberation?: boolean }) => (
     <p>
       feuille {p.judgeId} {p.president ? 'président' : 'juge'}
+      {p.deliberation ? ' délibération' : ''}
     </p>
   ),
 }));
@@ -62,7 +63,17 @@ describe('JuryApp', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Code inconnu ou périmé');
     fireEvent.change(input, { target: { value: 'ABCDE23456' } });
     fireEvent.click(screen.getByText('Se connecter'));
-    expect(await screen.findByText('feuille j2 juge')).toBeInTheDocument();
+    // La page du jury (code) ouvre la délibération du président ; jamais pour un autre juré
+    expect(await screen.findByText(/feuille j2 juge/)).toBeInTheDocument();
+  });
+
+  it('président par code : la page passe `deliberation` à la vue (ADR-0098 § 4)', async () => {
+    seat = { kind: 'judge', judgeId: 'j1', president: true };
+    fetchMock.mockImplementation(() =>
+      json({ enabled: true, authenticated: true, competitionId: 'c1', judgeId: 'j1' })
+    );
+    render(<JuryApp />);
+    expect(await screen.findByText(/feuille j1 président délibération/)).toBeInTheDocument();
   });
 
   it('trop de tentatives : message dédié', async () => {

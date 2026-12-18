@@ -281,6 +281,34 @@ d('juré connecté par code (docs/adr/0098 § 5)', () => {
       kind: 'station',
     });
   });
+
+  it('tablette sans marque : lit la délibération et garde l’autorité déclarée (ADR-0098 § 5)', async () => {
+    const tablet: CommandContext = { ...local, actor: { source: 'tablet', author: 'arene1' } };
+    const penalty = (authorId: string) => ({
+      competitionId,
+      performanceId: perf,
+      program: 'single',
+      phraseId: 'p1',
+      color: 'yellow',
+      reason: 'involuntary_contact',
+      authorId,
+    });
+    const r = await call(tablet, 'reportArtisticPenalty', penalty('j2'));
+    await call(tablet, 'reportArtisticPenalty', penalty('j3'));
+    expect(
+      await call(tablet, 'getArtisticDeliberation', { competitionId, performanceId: perf })
+    ).toMatchObject({ performanceId: perf });
+    await call(tablet, 'decideArtisticIncident', {
+      competitionId,
+      performanceId: perf,
+      incidentId: r.incidentId,
+      accepted: true,
+      authorityId: 'dt-tablette',
+    });
+    expect(JSON.stringify(readJournal(local, competitionId))).toContain(
+      '"authorityId":"dt-tablette"'
+    );
+  });
 });
 
 d('commandes d’accès aux codes (docs/adr/0098 § 1, § 2)', () => {
