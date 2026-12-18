@@ -6,6 +6,7 @@ import { describe, it, expect } from 'vitest';
 import {
   isAddressAllowed,
   isLoopbackAddress,
+  isPrivateAddress,
   normalizeAddress,
   parseSubnet,
   subnetOf,
@@ -18,6 +19,15 @@ describe('garde réseau --server (ADR-0080)', () => {
     expect(isLoopbackAddress('::ffff:127.0.0.1')).toBe(true);
     expect(isLoopbackAddress('128.0.0.1')).toBe(false);
     expect(normalizeAddress('::FFFF:192.168.1.5')).toBe('192.168.1.5');
+  });
+
+  it('plages privées reconnues, adresses publiques non', () => {
+    for (const ip of ['10.0.0.8', '172.16.0.1', '172.31.255.1', '192.168.1.20', '169.254.3.4']) {
+      expect(isPrivateAddress(ip), ip).toBe(true);
+    }
+    for (const ip of ['8.8.8.8', '172.32.0.1', '172.15.0.1', '192.169.0.1', '::1', 'x']) {
+      expect(isPrivateAddress(ip), ip).toBe(false);
+    }
   });
 
   it('sans sous-réseau : la boucle locale seulement, jamais « tout »', () => {

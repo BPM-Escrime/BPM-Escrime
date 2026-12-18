@@ -31,6 +31,20 @@ export function isLoopbackAddress(ip: string | undefined): boolean {
   return n !== null && Math.floor(n / 2 ** 24) === 127;
 }
 
+/** Plages privées IPv4 : 10/8, 172.16/12, 192.168/16, lien local 169.254/16 */
+export function isPrivateAddress(ip: string | undefined): boolean {
+  const n = ipv4ToInt(normalizeAddress(ip));
+  if (n === null) return false;
+  const o1 = Math.floor(n / 2 ** 24);
+  const o2 = Math.floor(n / 2 ** 16) % 256;
+  return (
+    o1 === 10 ||
+    (o1 === 172 && o2 >= 16 && o2 <= 31) ||
+    (o1 === 192 && o2 === 168) ||
+    (o1 === 169 && o2 === 254)
+  );
+}
+
 export interface Subnet {
   base: number;
   bits: number;

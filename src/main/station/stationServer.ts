@@ -8,17 +8,19 @@
  */
 import fs from 'fs';
 import path from 'path';
+import net from 'net';
 import express from 'express';
 import { Server as SocketIOServer } from 'socket.io';
 import type { DatabaseManager } from '../../database';
 import { ensureCert } from '../certManager';
 import { LoginGuard } from '../remote/auth';
-import { normalizeIp, localIPv4Address, activeInterfaceSubnets } from '../remote/network';
 import {
-  isAddressAllowed,
-  parseSubnet,
-  type Subnet,
-} from '../../shared/domain/stations/networkGuard';
+  normalizeIp,
+  localIPv4Address,
+  activeLanInterfaces,
+  type LanInterface,
+} from '../remote/network';
+import { isAddressAllowed, type Subnet } from '../../shared/domain/stations/networkGuard';
 import { findFreePort } from '../remote/portProbe';
 import { createHttpListener, isAllowedOrigin } from '../remote/serverSetup';
 import { stationAccounts, type StationAccounts } from '../stationAccounts';
@@ -42,10 +44,6 @@ export const LOOPBACK_HOST = '127.0.0.1';
 /** Verrou de connexion de `--server` : 5 échecs, 15 minutes (ADR-0080 réponse 4) */
 export const SERVER_LOCKOUT_MS = 15 * 60_000;
 
-/**
- * Sous-réseau saisi à l'assistant de premier démarrage (ADR-0080 point 2), lu dans
- * station-server.json (`allowedSubnet`). Absent ou invalide : null (repli sur les interfaces actives).
- */
 /** Intergiciel du réseau autorisé : 403 `permission_denied` hors du réseau, jeton ou non (ADR-0080) */
 export function networkGate(
   subnets: readonly Subnet[],
@@ -62,16 +60,6 @@ export function networkGate(
   };
 }
 
-export function readAllowedSubnet(dir: string): Subnet | null {
-  try {
-    const raw = JSON.parse(fs.readFileSync(path.join(dir, 'station-server.json'), 'utf-8')) as {
-      allowedSubnet?: unknown;
-    } | null;
-    return parseSubnet(raw?.allowedSubnet);
-  } catch {
-    return null;
-  }
-}
 /** Nouvelles tentatives sur le port suivant quand l'écoute échoue malgré le sondage (course) */
 const START_RETRIES = 3;
 /**
@@ -190,8 +178,8 @@ export interface StationServerOptions {
    * écrire station-server.json. Absent : les réglages enregistrés.
    */
   runOverride?: Partial<StationServerSettings>;
-  /** Sous-réseaux des interfaces actives (repli de --server) ; tests */
-  lanSubnets?: () => Subnet[];
+  /** Interfaces privées actives (réseau autorisé et écoute de --server) ; tests */
+  lanInterfaces?: () => LanInterface[];
   /** Adresse de l'appelant d'un socket ; tests */
   remoteAddressOf?: (socket: { remoteAddress?: string }) => string | undefined;
 }
@@ -225,10 +213,20 @@ const isAddressInUse = (e: unknown): boolean =>
   (e as NodeJS.ErrnoException | null)?.code === 'EADDRINUSE';
 
 export function createStationServer(opts: StationServerOptions): StationServer {
+  const lanInterfaces = opts.lanInterfaces ?? activeLanInterfaces;
   const configuredHost = opts.host ?? '0.0.0.0';
   /** `--server-http` : HTTP seulement sur la boucle locale (ADR-0080 point 3) */
   const hostFor = (s: StationServerSettings): string =>
     opts.runOverride !== undefined && !s.useHttps ? LOOPBACK_HOST : configuredHost;
+  /**
+   * Interfaces d'écoute. --server en HTTPS : la boucle locale et les interfaces privées actives,
+   * jamais une adresse publique (ADR-0080 point 2) ; un hôte imposé (tests) : lui seul.
+   */
+  const hostsFor = (s: StationServerSettings): string[] => {
+    const first = hostFor(s);
+    if (opts.runOverride === undefined || !s.useHttps || opts.host !== undefined) return [first];
+    return [LOOPBACK_HOST, ...lanInterfaces().map(i => i.address)];
+  };
   const reserve = opts.reserve ?? new Set<number>();
   const localAddress = opts.localAddress ?? localIPv4Address;
   const listeners = new Set<(status: StationServerStatus) => void>();
@@ -266,7 +264,7 @@ export function createStationServer(opts: StationServerOptions): StationServer {
 
   async function listen(
     port: number,
-    host: string,
+    hosts: string[],
     tls: { cert: string; key: string } | undefined
   ) {
     const app = express();
@@ -274,13 +272,8 @@ export function createStationServer(opts: StationServerOptions): StationServer {
     // --server : toute requête hors du réseau autorisé est refusée, même avec un jeton valide
     // (ADR-0080 point 2) ; hors --server, le serveur du poste reste inchangé (ADR-0029)
     const guarded = opts.runOverride !== undefined;
-    const saved = guarded ? readAllowedSubnet(opts.userDataDir()) : null;
-    // Saisi à l'assistant, à défaut ceux des interfaces actives au démarrage ; jamais « tout »
-    const subnets: Subnet[] = saved
-      ? [saved]
-      : guarded
-        ? (opts.lanSubnets ?? activeInterfaceSubnets)()
-        : [];
+    // Sous-réseaux des interfaces privées actives au démarrage ; jamais « tout » (ADR-0080 point 2)
+    const subnets: Subnet[] = guarded ? lanInterfaces().map(i => i.subnet) : [];
     const addressOf = (req: { socket?: { remoteAddress?: string } }) =>
       (opts.remoteAddressOf ?? ((s: { remoteAddress?: string }) => s.remoteAddress))(
         req.socket ?? {}
@@ -346,20 +339,34 @@ export function createStationServer(opts: StationServerOptions): StationServer {
     );
     const purge = setInterval(() => loginGuard.purge(Date.now()), 5 * 60_000);
     purge.unref?.();
+    // Interfaces supplémentaires : leurs connexions passent au même serveur HTTP(S)
+    const extras: net.Server[] = [];
     const close = () =>
       new Promise<void>(resolve => {
         clearInterval(purge);
         access.detach();
+        for (const e of extras) e.close();
         void io.close(() => resolve());
       });
     try {
       await new Promise<void>((resolve, reject) => {
         server.once('error', reject);
-        server.listen(port, host, () => {
+        server.listen(port, hosts[0], () => {
           server.off('error', reject);
           resolve();
         });
       });
+      for (const extraHost of hosts.slice(1)) {
+        const extra = net.createServer(socket => server.emit('connection', socket));
+        extras.push(extra);
+        await new Promise<void>((resolve, reject) => {
+          extra.once('error', reject);
+          extra.listen(port, extraHost, () => {
+            extra.off('error', reject);
+            resolve();
+          });
+        });
+      }
     } catch (e) {
       await close();
       throw e;
@@ -369,7 +376,8 @@ export function createStationServer(opts: StationServerOptions): StationServer {
 
   async function start(s: StationServerSettings): Promise<void> {
     error = undefined;
-    const host = hostFor(s);
+    const hosts = hostsFor(s);
+    const host = hosts[0];
     const first = await findFreePort(s.port, host, p => reserve.has(p));
     if (first === undefined) {
       error = 'port_in_use';
@@ -391,7 +399,7 @@ export function createStationServer(opts: StationServerOptions): StationServer {
     }
     for (let attempt = 0; ; attempt++) {
       try {
-        const { close, sessions } = await listen(candidate, host, tls);
+        const { close, sessions } = await listen(candidate, hosts, tls);
         reserve.add(candidate);
         running = {
           requested: s.port,
@@ -406,7 +414,7 @@ export function createStationServer(opts: StationServerOptions): StationServer {
           LogCategory.NETWORK,
           `[StationServer] Mode serveur en marche sur le port ${candidate}` +
             (opts.runOverride !== undefined
-              ? ` (--server : écoute ${host}, ${s.useHttps ? 'HTTPS' : 'HTTP'}, accès ${readAllowedSubnet(opts.userDataDir()) ? 'sous-réseau saisi' : 'sous-réseaux des interfaces actives'} et boucle locale)`
+              ? ` (--server : écoute ${hosts.join(', ')}, ${s.useHttps ? 'HTTPS' : 'HTTP'}, accès : boucle locale et réseaux privés des interfaces actives)`
               : '')
         );
         return;

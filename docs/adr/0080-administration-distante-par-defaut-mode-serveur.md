@@ -21,7 +21,7 @@ Ce qui manque pour l'image Raspberry Pi n'est donc pas l'activation, déjà acqu
 
 _Proposition ; les amendements de ADR-0029 et ADR-0060 sont validés par le mainteneur._
 
-1. **En `--server`, le serveur du poste reste actif**, comme aujourd'hui (ADR-0060). Le comportement de lecture de `station-server.json` en `--server` n'est pas modifié par cette ADR, hors la clé facultative `allowedSubnet` du point 2 _(Précisé le 2026-12-18 au lot de code ; à confirmer en revue de la PR du lot)_. Le poste de bureau garde « désactivé par défaut » (ADR-0029, inchangé).
+1. **En `--server`, le serveur du poste reste actif**, comme aujourd'hui (ADR-0060). Le comportement de lecture de `station-server.json` en `--server` n'est pas modifié par cette ADR. Le poste de bureau garde « désactivé par défaut » (ADR-0029, inchangé).
 2. **Périmètre réseau en `--server`** (lot de code à livrer) :
    - écoute sur la boucle locale et sur les plages privées du réseau local ; jamais sur une adresse publique ;
    - toute requête d'une adresse hors du réseau local configuré est refusée, même avec un jeton valide ;

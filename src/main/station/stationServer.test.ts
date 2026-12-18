@@ -708,7 +708,7 @@ d('--server : périmètre réseau et verrou (ADR-0080)', () => {
         host: '127.0.0.1',
         reserve,
         runOverride: { enabled: true, port, useHttps: false },
-        lanSubnets: () => subnets,
+        lanInterfaces: () => subnets.map(subnet => ({ address: '192.168.0.1', subnet })),
         remoteAddressOf: () => remote,
       });
       await srv.apply();
@@ -765,6 +765,61 @@ d('--server : périmètre réseau et verrou (ADR-0080)', () => {
       await expect(login(none.at)).rejects.toThrow();
     } finally {
       await none.srv.stop();
+    }
+  });
+
+  it('--server en HTTPS : écoute sur la boucle locale et les interfaces privées, rien d’autre', async () => {
+    const port = somePort();
+    const srv = createStationServer({
+      db,
+      userDataDir: () => dir,
+      accounts: () => accounts,
+      reserve,
+      runOverride: { enabled: true, port, useHttps: true },
+      // 127.0.0.2 tient lieu d'interface privée ; 127.0.0.3 n'est écoutée par personne
+      lanInterfaces: () => [{ address: '127.0.0.2', subnet: { base: 0x7f000000, bits: 8 } }],
+    });
+    const reach = (host: string) =>
+      new Promise<boolean>(resolve => {
+        const sock = net.connect(port, host);
+        sock.once('connect', () => (sock.destroy(), resolve(true)));
+        sock.once('error', () => resolve(false));
+      });
+    try {
+      const status = await srv.apply();
+      expect(status.running).toBe(true);
+      expect(await reach('127.0.0.1')).toBe(true);
+      expect(await reach('127.0.0.2')).toBe(true);
+      expect(await reach('127.0.0.3')).toBe(false);
+    } finally {
+      await srv.stop();
+    }
+    // Arrêt : plus aucune interface n'écoute
+    expect(await reach('127.0.0.2')).toBe(false);
+  });
+
+  it('hors --server : aucune garde réseau, le serveur du poste reste inchangé (ADR-0029)', async () => {
+    const port = somePort();
+    const srv = createStationServer({
+      db,
+      userDataDir: () => dir,
+      accounts: () => accounts,
+      host: '127.0.0.1',
+      reserve,
+      // Adresse publique simulée : ignorée sans --server
+      remoteAddressOf: () => '8.8.8.8',
+    });
+    accounts.create({ login: 'h1', password: 'mot-de-passe-assistant', role: 'assistant' });
+    try {
+      await srv.update({ enabled: true, port, useHttps: false });
+      const res = await fetch(`http://127.0.0.1:${port}${STATION_LOGIN_PATH}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ login: 'h1', password: 'mot-de-passe-assistant' }),
+      });
+      expect(res.status).toBe(200);
+    } finally {
+      await srv.stop();
     }
   });
 

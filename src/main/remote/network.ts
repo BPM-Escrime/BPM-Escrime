@@ -4,7 +4,7 @@
  * Licensed under GPL-3.0
  */
 import os from 'os';
-import { subnetOf, type Subnet } from '../../shared/domain/stations/networkGuard';
+import { isPrivateAddress, subnetOf, type Subnet } from '../../shared/domain/stations/networkGuard';
 
 /** Longueur minimale des mots de passe d'arène et d'appel. */
 export const PASSWORD_MIN_LENGTH = 8;
@@ -86,18 +86,24 @@ export function localIPv4Address(): string {
   return preferred ?? candidates[0] ?? 'localhost';
 }
 
+/** Interface IPv4 privée active : son adresse et son sous-réseau */
+export interface LanInterface {
+  address: string;
+  subnet: Subnet;
+}
+
 /**
- * Sous-réseaux IPv4 des interfaces actives (hors boucle locale), pour le réseau autorisé de
- * `--server` quand aucun sous-réseau n'est saisi (ADR-0080 point 2).
+ * Interfaces IPv4 **privées** actives (hors boucle locale), pour le réseau autorisé et les
+ * interfaces d'écoute de `--server` (ADR-0080 point 2) : jamais une interface à adresse publique.
  */
-export function activeInterfaceSubnets(): Subnet[] {
-  const out: Subnet[] = [];
+export function activeLanInterfaces(): LanInterface[] {
+  const out: LanInterface[] = [];
   for (const addrs of Object.values(os.networkInterfaces())) {
     for (const a of addrs ?? []) {
-      if (a.family !== 'IPv4' || a.internal) continue;
+      if (a.family !== 'IPv4' || a.internal || !isPrivateAddress(a.address)) continue;
       const subnet = subnetOf(a.address, a.netmask);
-      if (subnet && !out.some(o => o.base === subnet.base && o.bits === subnet.bits))
-        out.push(subnet);
+      if (subnet && !out.some(o => o.address === a.address))
+        out.push({ address: a.address, subnet });
     }
   }
   return out;
