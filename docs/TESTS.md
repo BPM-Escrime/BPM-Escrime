@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 103 | 1084 |
+| `src/shared/utils/` | 103 | 1085 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 22 |
@@ -141,9 +141,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1023** | **8998** |
+| **Total** | **1023** | **8999** |
 
-Unitaires : 994 fichiers, 8928 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 994 fichiers, 8929 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1348,10 +1348,11 @@ Unitaires : 994 fichiers, 8928 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/pdfColumns.test.ts</code> — 10 tests</summary>
+<summary><code>src/shared/utils/pdfExport/pdfColumns.test.ts</code> — 11 tests</summary>
 
 - **Colonnes du modèle PDF (#2475)**
-  - sans choix de colonnes : poule et tableau inchangés
+  - sans choix de colonnes : poule inchangée, tableau avec rang d’entrée et club
+  - tableau : rang d’entrée de chaque tireur dans sa colonne, vide sans rang
   - poule : colonnes choisies dans l’ordre du modèle, colonnes de l’écran ignorées
   - poule : pas de colonne touches, même dans un ancien modèle qui la cochait (#2536)
   - poule : tireur et matrice réordonnables, imprimés même décochés (#2726)
