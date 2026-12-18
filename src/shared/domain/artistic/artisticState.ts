@@ -141,6 +141,8 @@ export interface ArtisticState {
   readonly jury: {
     readonly judgeIds: readonly string[];
     readonly presidentId: string | null;
+    /** Compte du poste lié à chaque juge (identifiants seulement, ADR-0097) ; absent : aucun lien */
+    readonly accounts: Readonly<Record<string, string>>;
   } | null;
   readonly performances: readonly PerformanceState[];
 }
@@ -158,6 +160,8 @@ interface EventPayload {
   dropExtremes?: boolean;
   judgeIds: string[];
   presidentId: string | null;
+  /** Liens juge → compte (ADR-0097), facultatif en `schemaVersion` 1 */
+  accountIds?: Record<string, string>;
   performanceId: string;
   title: string;
   order: number;
@@ -206,7 +210,11 @@ export function projectArtistic(events: readonly ArtisticReplayEvent[]): Artisti
         profile = { profileId: p.profileId, n3Enabled: p.n3Enabled, dropExtremes: p.dropExtremes };
         break;
       case ARTISTIC_EVENT.juryComposed:
-        jury = { judgeIds: p.judgeIds, presidentId: p.presidentId ?? null };
+        jury = {
+          judgeIds: p.judgeIds,
+          presidentId: p.presidentId ?? null,
+          accounts: p.accountIds ?? {},
+        };
         break;
       case ARTISTIC_EVENT.performanceRegistered:
         perfs.set(p.performanceId, {

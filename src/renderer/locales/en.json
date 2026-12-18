@@ -5750,6 +5750,12 @@
     "sheet_detail": "Detailed scores by judge",
     "sheet_deliberation": "Card report",
     "sheet_print": "Print",
-    "sheet_pdf": "Export as PDF"
+    "sheet_pdf": "Export as PDF",
+    "no_performances": "No performance registered yet.",
+    "pick_performance": "Pick a performance and a judge to enter a ballot.",
+    "pick_penalty_performance": "Pick a performance to apply a penalty to it.",
+    "exports": "Exports",
+    "prints": "Printouts",
+    "performance_title_placeholder": "Performance title"
   }
 }

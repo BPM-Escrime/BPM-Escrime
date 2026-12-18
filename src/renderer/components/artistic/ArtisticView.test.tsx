@@ -189,6 +189,15 @@ describe('ArtisticView', () => {
     expect(Object.values(input.criteria).every(v => v === null)).toBe(true);
   });
 
+  it('clic sur le titre d’une prestation : la sélectionne pour la saisie du bulletin', () => {
+    render(<ArtisticView competition={competition} />);
+    const pick = screen.getByRole('button', { name: 'Duel des sabres' });
+    expect(pick).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(pick);
+    expect(pick).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('combobox', { name: 'artistic.performances' })).toHaveValue('p1');
+  });
+
   it('import .chore : contenu du fichier envoyé à la commande du contrat, annulation sans effet', async () => {
     openDataFile.mockResolvedValueOnce(null);
     render(<ArtisticView competition={competition} />);

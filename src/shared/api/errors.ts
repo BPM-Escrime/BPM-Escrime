@@ -50,6 +50,7 @@ export const ERRORS = {
   artistic_performance_not_found: e('not_found', 'Prestation artistique introuvable'),
   artistic_program_invalid: e('rule', 'Programme non prévu par la formule du profil'),
   artistic_judge_not_in_jury: e('rule', 'Juge absent du jury composé'),
+  artistic_jury_link_invalid: e('rule', 'Lien juge-compte en double : un compte par juge'),
   artistic_performance_closed: e(
     'rule',
     'Prestation validée, publiée ou sortie : plus de bulletin ni de pénalité'
@@ -257,6 +258,10 @@ export const ERRORS = {
 
   // ── permission ──
   permission_denied: e('permission', 'Droit manquant pour cette opération'),
+  artistic_judge_forbidden: e(
+    'permission',
+    'Escrime artistique : le compte n’est pas lié au juge du bulletin demandé'
+  ),
   scope_denied: e(
     'permission',
     'Droit accordé sur une autre épreuve, piste ou arène : opération refusée'

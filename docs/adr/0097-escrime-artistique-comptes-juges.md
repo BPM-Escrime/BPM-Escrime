@@ -1,0 +1,84 @@
+# ADR-0097 — Escrime artistique : comptes du réseau liés aux juges, bulletin personnel et notes confidentielles
+
+- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « ADR autorisé », message du 2026-12-17 qui demande de reprendre les issues de l'escrime artistique ; lot demandé : reprise de l'épique #2302)
+- **Date** : 2026-12-17
+- **Tickets** : EA-12a #2315 (droits et transport des tablettes) ; EA-09 #2312 ; EA-11 #2314 ; épique #2302 ; s'appuie sur [ADR-0088](0088-escrime-artistique-journal-contrat.md) (journal, contrat), [ADR-0090](0090-escrime-artistique-deliberation-cartons.md) (délibération), [ADR-0029](0029-multi-poste-roles-bail.md) et [ADR-0054](0054-amendement-0029-rbac-granulaire.md) (comptes, droits, portées), [ADR-0007](0007-format-evenement.md), [ADR-0009](0009-codes-erreur.md)
+
+## Contexte
+
+Les opérations de saisie artistique (`submitArtisticBallot`, `closeArtisticBallot`,
+`reportArtisticPenalty`, `correctArtisticPenaltyReport`) demandent le droit de saisie du contrat
+(`score:write_*`, ADR-0054). Ce droit dit qu'un compte peut saisir ; il ne dit pas **pour quel
+juge**. Le juge est un champ libre de l'entrée : depuis le réseau (ADR-0029, transport `/api`
+ouvert aux commandes), un compte de tablette pourrait donc écrire ou clore le bulletin d'un autre
+juge, et lire les notes de tout le jury par `getArtisticState`, `getArtisticReport` ou
+`getArtisticDeliberation` (`viewerJudgeId` est déclaré par l'appelant). L'issue #2315 exige
+l'inverse : « les notes des autres juges restent confidentielles pour tout compte non autorisé »,
+« une tablette à l'accès révoqué ne peut plus modifier le résultat ».
+
+## Décision
+
+1. **Lien juge → compte.** `composeArtisticJury` accepte `accounts` : une liste de
+   `{ judgeId, accountId }`. Un juge a au plus un compte, un compte au plus un juge ; un juge
+   étranger au jury est refusé (`artistic_judge_not_in_jury`), un doublon aussi
+   (`artistic_jury_link_invalid`). Les liens entrent dans la charge de `ArtisticJuryComposed` par un
+   champ facultatif `accountIds` (juge → compte), rétrocompatible en `schemaVersion` 1
+   ([ADR-0007](0007-format-evenement.md), précédents de l'amendement du 2026-12-10) : un jury
+   composé avant cette décision se rejoue sans lien. Identifiants seulement : ni nom, ni identifiant
+   de connexion. `getArtisticState` renvoie les liens du jury.
+2. **Bulletin personnel.** Le poste local (fenêtre, MCP, moteur ; acteur sans compte) saisit pour
+   n'importe quel juge, comme avant. Pour un acteur `station` (compte du réseau, ADR-0029), le moteur
+   refuse `artistic_judge_forbidden` (catégorie `permission`) toute écriture ou lecture de bulletin
+   (`submitArtisticBallot`, `closeArtisticBallot`, `getArtisticBallot`, `reportArtisticPenalty`,
+   `correctArtisticPenaltyReport`) au nom d'un juge auquel le compte n'est pas lié. Un juge sans
+   lien n'est donc saisissable que depuis le poste local. La Direction technique n'y échappe pas : un
+   compte de la Direction lié à un juge (président-juge) saisit pour ce juge, jamais pour un autre. Le droit de saisie du contrat reste
+   exigé en plus par le transport (ADR-0029, `wsAccountRefusal`) : la liaison restreint, elle
+   n'accorde rien. La révocation d'un compte reste celle de l'ADR-0029 (session fermée au prochain
+   appel) ; le lien n'y change rien.
+3. **Confidentialité des notes individuelles.** Pour un acteur `station` qui n'est pas de la
+   Direction technique de l'épreuve (aucune permission du groupe « composer l'épreuve » dont la
+   portée couvre cette épreuve et qu'aucun retrait couvrant cette épreuve n'annule) :
+   - `getArtisticState`, `getArtisticReport` et `getArtisticResultsFile` ne renvoient que les notes
+     par juge (`judges`, `dropped`) du juge lié au compte, aucune sans lien : feuille et fichier
+     partagent le même filtre ;
+   - `getArtisticState` ne donne à ce compte ni note finale, ni moyennes, ni classement d'une
+     prestation tant qu'elle n'est pas `validated` ou `published` : avec deux juges, la note
+     finale laisserait déduire celle du pair (ADR-0090 § 8) ;
+   - `getArtisticResultsFile` est refusé (`permission_denied`) hors portée « published » ;
+   - `getArtisticDeliberation` ignore `viewerJudgeId` : le regardant est le juge lié, sans lien un
+     juge qui n'a rien clos. Les notes individuelles des pairs ne sont montrées qu'au compte lié
+     au **président** du jury, après la clôture de ses propres bulletins (issue #2315) ; la note
+     finale suit la règle de l'ADR-0090 (visible une fois ses bulletins clos).
+     - le journal brut lu par un compte (`getCompetitionEvents` et événements joints à
+       `revision_conflict`) retire les phrases et critères des bulletins des juges non visibles ; les
+       autres champs et événements sont inchangés.
+       Le poste local et la Direction technique gardent la règle de l'ADR-0090 : le DT voit tout, un
+       juge du poste local voit les notes de ses pairs après la clôture de ses propres bulletins.
+4. **Hors périmètre de cette décision.** Les chronométreurs (`markArtisticTime`) ne sont pas liés :
+   leur relevé reste au droit de saisie seul. Aucune permission nouvelle au catalogue : un compte de
+   juge porte un rôle personnalisé de saisie (`score:write_sabre_laser` sur l'épreuve, ADR-0054) ;
+   un catalogue de droits artistiques dédié reste à décider avec l'écran des comptes. La reprise
+   après coupure réseau et les conflits de saisie (EA-12b) restent portés par `expectedRevision` et
+   `commandId` (ADR-0006) ; aucun mécanisme nouveau. L'écran des tablettes (page distante) n'est pas
+   livré ici : la feuille de juge du poste, servie en application web (ADR-0060), s'appuie sur ces
+   garde-fous.
+
+## Conséquences
+
+- Un compte du réseau ne peut ni écrire le bulletin d'un autre juge ni lire ses notes : testé par
+  les tests de `artisticAccounts.test.ts` (matrice : poste local, compte lié, compte non lié,
+  Direction).
+- Le jury d'une épreuve existante n'a aucun lien : aucune régression pour le poste local ; les
+  tablettes demandent une recomposition du jury avec les comptes.
+- Nouveau code d'erreur au catalogue (`artistic_judge_forbidden`, `artistic_jury_link_invalid`) ;
+  `docs/MCP.md` et `docs/API_CONTRACT.md` régénérés.
+
+## Alternatives écartées
+
+- **Dériver le juge du compte sans lien explicite** (identifiant de connexion = identifiant du
+  juge) : couple le nom de connexion, personnel, au journal et rend le jury dépendant des comptes.
+- **Nouvelle permission `artistic:judge`** : touche le catalogue, les rôles système et l'écran des
+  comptes ; décidé plus tard, la liaison suffit à fermer la faille.
+- **Filtrer côté écran** : la confidentialité serait décorative, le contrat étant ouvert au réseau
+  (ADR-0001, ADR-0020).
