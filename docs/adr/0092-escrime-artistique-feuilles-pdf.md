@@ -17,8 +17,8 @@ Les feuilles existantes (poules, tableau, appel) sont des générateurs HTML pur
    la portée (`validated` par défaut, ou `published`), avec les participants nommés par le moteur. Elle
    partage son constructeur avec `getArtisticResultsFile` : fichier et feuille ne peuvent pas diverger.
    _(Amendé le 2026-12-17, ADR-0097)_ Pour un compte du réseau hors Direction technique, les notes
-   par juge (`detail`) se limitent au juge lié au compte, aucune sans lien ; classement et agrégats
-   inchangés.
+   par juge (`detail`) se limitent au juge lié au compte, aucune sans lien. Le fichier de
+   résultats (ADR-0091) applique le même filtre : fichier et feuille ne divergent pas.
    Le schéma de sortie est un vrai schéma zod.
 2. **Incidents** : chaque ligne porte les incidents **tranchés** (décision du jury : motif du
    catalogue, carton, temps, nombre de juges distincts, issue, points, élimination). Un signalement

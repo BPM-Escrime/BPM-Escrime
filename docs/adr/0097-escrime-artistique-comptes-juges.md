@@ -37,9 +37,12 @@ l'inverse : « les notes des autres juges restent confidentielles pour tout comp
    appel) ; le lien n'y change rien.
 3. **Confidentialité des notes individuelles.** Pour un acteur `station` qui n'est pas de la
    Direction technique (aucune permission du groupe « composer l'épreuve » non retirée) :
-   - `getArtisticState` et `getArtisticReport` ne renvoient que les notes par juge (`judges`,
-     `dropped`) du juge lié au compte, aucune sans lien ; les agrégats (moyennes, classement) sont
-     inchangés ;
+   - `getArtisticState`, `getArtisticReport` et `getArtisticResultsFile` ne renvoient que les notes
+     par juge (`judges`, `dropped`) du juge lié au compte, aucune sans lien : feuille et fichier
+     partagent le même filtre ;
+   - `getArtisticState` ne donne à ce compte ni note finale, ni moyennes, ni classement d'une
+     prestation tant qu'elle n'est pas `validated` ou `published` : avec deux juges, la note
+     finale laisserait déduire celle du pair (ADR-0090 § 8) ;
    - `getArtisticResultsFile` est refusé (`permission_denied`) hors portée « published » ;
    - `getArtisticDeliberation` ignore `viewerJudgeId` : le regardant est le juge lié, sans lien un
      juge qui n'a rien clos. Les notes individuelles des pairs ne sont montrées qu'au compte lié

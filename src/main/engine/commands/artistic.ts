@@ -156,7 +156,21 @@ const plainProgram = (r: ClassicalProgramResult) => ({
 function reportOf(ctx: CommandContext, competitionId: string, scopeInput?: ResultsScope) {
   const competition = getCompetitionOrThrow(ctx, competitionId);
   const scope = scopeInput ?? 'validated';
-  const report = resultsReportOf(stateOf(ctx, competition.id), scope);
+  const state = stateOf(ctx, competition.id);
+  const full = resultsReportOf(state, scope);
+  // Un compte du réseau (hors Direction) ne lit que sa propre note : feuille et fichier partagent
+  // ce filtre, ils ne peuvent pas diverger (ADR-0092 § 1, ADR-0097 § 3)
+  const visible = visibleJudgeIds(viewerOf(ctx, state));
+  const report =
+    visible === 'all'
+      ? full
+      : {
+          ...full,
+          rows: full.rows.map(r => ({
+            ...r,
+            programs: r.programs.map(g => onlyVisible({ ...g }, visible)),
+          })),
+        };
   const names = new Map(
     ctx.db
       .getFencersByCompetition(competition.id)
@@ -171,9 +185,6 @@ export function getArtisticReport(
   input: In<'getArtisticReport'>
 ): Out<'getArtisticReport'> {
   const { competition, scope, report, namesOf } = reportOf(ctx, input.competitionId, input.scope);
-  const visible = visibleJudgeIds(
-    viewerOf(ctx, stateOf(ctx, getCompetitionOrThrow(ctx, input.competitionId).id))
-  );
   return {
     competitionTitle: competition.title,
     profileId: report.profileId,
@@ -184,12 +195,11 @@ export function getArtisticReport(
       fencerIds: [...r.fencerIds],
       participants: namesOf(r.fencerIds),
       penalties: r.penalties.map(x => ({ ...x })),
-      programs: r.programs.map(g =>
-        onlyVisible(
-          { ...g, dropped: [...g.dropped], judges: g.judges.map(j => ({ ...j })) },
-          visible
-        )
-      ),
+      programs: r.programs.map(g => ({
+        ...g,
+        dropped: [...g.dropped],
+        judges: g.judges.map(j => ({ ...j })),
+      })),
       incidents: r.incidents.map(i => ({ ...i })),
     })),
   };
@@ -248,7 +258,20 @@ export function getArtisticState(
   const id = getCompetitionOrThrow(ctx, input.competitionId).id;
   const state = stateOf(ctx, id);
   const standings = standingsOf(state);
-  const visible = visibleJudgeIds(viewerOf(ctx, state));
+  const viewer = viewerOf(ctx, state);
+  const visible = visibleJudgeIds(viewer);
+  // Compte du réseau : tant que la prestation n'est pas validée, ni note finale ni moyenne (elles
+  // laisseraient déduire la note d'un pair, ADR-0090 § 8) ; le classement ne compte que les
+  // prestations validées ou publiées (ADR-0097 § 3)
+  const settled = (status: string) => status === 'validated' || status === 'published';
+  const hideAggregates = (perfId: string) =>
+    viewer.kind === 'account' &&
+    !settled(state.performances.find(p => p.performanceId === perfId)?.status ?? '');
+  const noMeans = <T extends { score: number | null; meanTechnical: number | null }>(r: T): T => ({
+    ...r,
+    score: null,
+    meanTechnical: null,
+  });
   return {
     profile: state.profile
       ? {
@@ -289,17 +312,32 @@ export function getArtisticState(
           ? onlyVisible(
               {
                 ...s.score,
+                ...(hideAggregates(p.performanceId)
+                  ? { meanTotal: null, meanN1: null, meanN2: null, final: null }
+                  : {}),
                 judges: s.score.judges.map(j => ({ ...j, missing: [...j.missing] })),
                 dropped: [...s.score.dropped],
               },
               visible
             )
           : null,
-        technique: s?.technique && onlyVisible(plainProgram(s.technique), visible),
-        free: s?.free && onlyVisible(plainProgram(s.free), visible),
+        technique:
+          s?.technique &&
+          onlyVisible(
+            hideAggregates(p.performanceId)
+              ? noMeans(plainProgram(s.technique))
+              : plainProgram(s.technique),
+            visible
+          ),
+        free:
+          s?.free &&
+          onlyVisible(
+            hideAggregates(p.performanceId) ? noMeans(plainProgram(s.free)) : plainProgram(s.free),
+            visible
+          ),
       };
     }),
-    ranking: standings.ranking.map(r => ({ ...r })),
+    ranking: standings.ranking.filter(r => !hideAggregates(r.id)).map(r => ({ ...r })),
   };
 }
 
