@@ -3111,7 +3111,7 @@
 
 <h1 id="adr-0020--le-contrat-passe-aussi-par-socketio--wsclient-en-lecture-seule-dabord">ADR-0020 — Le contrat passe aussi par Socket.IO : <code>WsClient</code>, en lecture seule d'abord<a class="headerlink" href="#adr-0020--le-contrat-passe-aussi-par-socketio--wsclient-en-lecture-seule-dabord" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée ; amendée le 2026-11-30 (compte du multi-poste : données complètes, lecture de toutes les épreuves du poste serveur et écriture sur la portée du compte décidées par <code>decideAccess</code>, <a href="../0029-multi-poste-roles-bail/">ADR-0029</a>, validé par le mainteneur) ; amendée le 2026-11-30 (mode Client-Serveur : les comptes passent par le serveur unique du poste, plus par le serveur distant de l'épreuve, <a href="../0029-multi-poste-roles-bail/">ADR-0029</a>, validé par le mainteneur) ; amendée le 2026-12-08 par l'<a href="../0060-mode-serveur-application-web/">ADR-0060</a> (mode serveur : l'application entière dans un navigateur, entrée <code>web</code> ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui le livre) ; amendée le 2026-12-15 par l'<a href="../0029-multi-poste-roles-bail/">ADR-0029</a> (lecture limitée aux épreuves de la portée du compte ; validé par le mainteneur le 2026-12-15, avant le code (choix « Lecture limitée aux portées »))</li>
+<li><strong>Statut</strong> : Acceptée ; amendée le 2026-12-18 par l'<a href="../0098-escrime-artistique-saisie-distante-juges/">ADR-0098</a> (socket d'un juré connecté par code : saisie de sa feuille seulement, <code>/api</code> ouvert à la Vue DT et au juré ; validée par le mainteneur : « Valide, puis merge », réponse du 2026-12-18 au texte des amendements) ; amendée le 2026-11-30 (compte du multi-poste : données complètes, lecture de toutes les épreuves du poste serveur et écriture sur la portée du compte décidées par <code>decideAccess</code>, <a href="../0029-multi-poste-roles-bail/">ADR-0029</a>, validé par le mainteneur) ; amendée le 2026-11-30 (mode Client-Serveur : les comptes passent par le serveur unique du poste, plus par le serveur distant de l'épreuve, <a href="../0029-multi-poste-roles-bail/">ADR-0029</a>, validé par le mainteneur) ; amendée le 2026-12-08 par l'<a href="../0060-mode-serveur-application-web/">ADR-0060</a> (mode serveur : l'application entière dans un navigateur, entrée <code>web</code> ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui le livre) ; amendée le 2026-12-15 par l'<a href="../0029-multi-poste-roles-bail/">ADR-0029</a> (lecture limitée aux épreuves de la portée du compte ; validé par le mainteneur le 2026-12-15, avant le code (choix « Lecture limitée aux portées »))</li>
 <li><strong>Date</strong> : 2026-11-22</li>
 <li><strong>Tickets</strong> : #1981 (lot 3), #1982, épique #1978</li>
 </ul>
@@ -3163,14 +3163,18 @@ un navigateur sur le réseau de la salle, branchée sur le moteur d'un autre pos
 <h3 id="lecture-seule-tant-que-1982-nest-pas-livré">Lecture seule tant que #1982 n'est pas livré<a class="headerlink" href="#lecture-seule-tant-que-1982-nest-pas-livré" title="Permanent link">&para;</a></h3>
 <p><em>(Amendé le 2026-11-30 : section remplacée par l'<a href="../0029-multi-poste-roles-bail/">ADR-0029</a> pour
 un socket ouvert avec le jeton d'un compte du multi-poste ; elle reste la règle pour un socket
-sans compte.)</em></p>
+sans compte, sauf le socket d'un juré connecté par code ; amendé le 2026-12-18 par l'<a href="../0098-escrime-artistique-saisie-distante-juges/">ADR-0098</a>, validé par le mainteneur : « Valide, puis merge ».)</em></p>
 <ul>
 <li>Pour un socket sans compte, l'adaptateur WebSocket n'accepte que les requêtes et les
-  abonnements dont le droit est <code>competition:read</code> ou <code>cards:read</code>. <em>(Amendé le 2026-11-30 :
+  abonnements dont le droit est <code>competition:read</code> ou <code>cards:read</code>, sauf le socket d'un juré connecté par
+  code, qui accepte aussi les 9 opérations de saisie de sa feuille d'une liste blanche, sur l'épreuve servie
+  seulement <em>(Amendé le 2026-12-18 : remplace « …<code>competition:read</code> ou <code>cards:read</code>. » ; ADR-0098 ; validée par le mainteneur : « Valide, puis merge », réponse du 2026-12-18)</em>. <em>(Amendé le 2026-11-30 :
   remplace « L'adaptateur WebSocket n'accepte que les requêtes et les abonnements dont le droit
   est <code>competition:read</code> ou <code>cards:read</code>. »)</em></li>
 <li>Pour un socket sans compte, toute commande, et toute opération d'un autre droit, est refusée
-  avec <code>permission_denied</code>, avant même la validation de l'entrée. <em>(Amendé le 2026-11-30 :
+  avec <code>permission_denied</code>, avant même la validation de l'entrée, sauf les opérations de la liste
+  blanche du juré connecté par code <em>(Amendé le 2026-12-18 : remplace « …avant même la validation de
+  l'entrée. » ; ADR-0098 ; validée par le mainteneur : « Valide, puis merge », réponse du 2026-12-18)</em>. <em>(Amendé le 2026-11-30 :
   remplace « Toute commande, et toute opération d'un autre droit, est refusée avec
   <code>permission_denied</code>, avant même la validation de l'entrée. »)</em></li>
 <li>La liste des droits admis sans compte est une constante de l'adaptateur, testée. Avec un
@@ -3178,7 +3182,7 @@ sans compte.)</em></p>
   des droits admis est une constante de l'adaptateur, testée. #1982 la remplacera par le rôle du
   compte connecté. »)</em></li>
 <li>Le serveur distant est lancé par épreuve. Son <code>/api</code> ne sert que cette épreuve, et seulement à
-  la Vue DT : une entrée sans <code>competitionId</code>, ou avec celui d'une autre épreuve, est refusée avec
+  la Vue DT et au juré connecté par code <em>(amendé le 2026-12-18 : remplace « et seulement à la Vue DT » ; ADR-0098)</em> : une entrée sans <code>competitionId</code>, ou avec celui d'une autre épreuve, est refusée avec
   <code>permission_denied</code>. Un compte du multi-poste n'y entre pas : il passe par le serveur du mode
   Client-Serveur (<a href="../0029-multi-poste-roles-bail/">ADR-0029</a>), même adaptateur <code>/api</code>, lecture
   des épreuves de la portée du compte, écriture sur la portée du compte. <em>(Amendé le 2026-12-15 par l'<a href="../0029-multi-poste-roles-bail/">ADR-0029</a>, validé par le mainteneur le 2026-12-15, avant le code (choix « Lecture limitée aux portées ») : remplace « lecture de toutes les épreuves du poste serveur, écriture sur la portée du compte » par « lecture des épreuves de la portée du compte, écriture sur la portée du compte ».)</em> <em>(Amendé le
