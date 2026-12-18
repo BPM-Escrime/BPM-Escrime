@@ -3050,7 +3050,7 @@
 
 <h1 id="adr-0091--escrime-artistique--fichiers-de-résultats-csv-json-portée-validée-ou-publiée">ADR-0091 — Escrime artistique : fichiers de résultats (CSV, JSON), portée validée ou publiée<a class="headerlink" href="#adr-0091--escrime-artistique--fichiers-de-résultats-csv-json-portée-validée-ou-publiée" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; lot demandé par le mainteneur : « Continue ») ; amendée le 2026-12-17 (§8 : feuilles PDF livrées par <a href="../0092-escrime-artistique-feuilles-pdf/">ADR-0092</a>, sous la même validation d'ADR déléguée) ; amendée une seconde fois le 2026-12-17 (§8 : écran public livré par <a href="../0093-escrime-artistique-affichage-public/">ADR-0093</a>, sous la même validation d'ADR déléguée)</li>
+<li><strong>Statut</strong> : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; lot demandé par le mainteneur : « Continue ») ; amendée le 2026-12-17 par l'<a href="../0097-escrime-artistique-comptes-juges/">ADR-0097</a> (§ 5 : un compte du réseau n'obtient pas de fichier hors portée <code>published</code> ; validée par le mainteneur : « ADR autorisé ») ; amendée le 2026-12-17 (§8 : feuilles PDF livrées par <a href="../0092-escrime-artistique-feuilles-pdf/">ADR-0092</a>, sous la même validation d'ADR déléguée) ; amendée une seconde fois le 2026-12-17 (§8 : écran public livré par <a href="../0093-escrime-artistique-affichage-public/">ADR-0093</a>, sous la même validation d'ADR déléguée)</li>
 <li><strong>Date</strong> : 2026-12-17</li>
 <li><strong>Tickets</strong> : EA-13 #2316 (classements, exports, affichage public : première tranche, fichiers CSV et JSON) ; épique #2302 ; s'appuie sur <a href="../0087-escrime-artistique-domaine-profils/">ADR-0087</a>, <a href="../0088-escrime-artistique-journal-contrat/">ADR-0088</a>, <a href="../0090-escrime-artistique-deliberation-cartons/">ADR-0090</a>, <a href="../0021-services-plateforme/">ADR-0021</a>, <a href="../0022-fonctions-du-poste-contrat/">ADR-0022</a></li>
 </ul>
@@ -3076,9 +3076,12 @@ format : il n'est pas utilisé.</p>
    discipline et son arme) ; deux épreuves ne fusionnent jamais leur classement.</li>
 <li><strong>Requête</strong> <code>getArtisticResultsFile</code> (ADR-0008, ADR-0022 ; <code>competition:read</code>) : <code>competitionId</code>,
    <code>format</code> (<code>csv</code> : une ligne par prestation ; <code>csv_detail</code> : une ligne par juge et programme ;
-   <code>json</code> : rapport complet) et <code>scope</code> optionnelle. Elle rend un fichier <code>{ fileName, content }</code> en
+   <code>json</code> : rapport complet ; <em>amendé le 2026-12-17, ADR-0097 : complet pour le poste local et la Direction technique, notes par juge limitées au juge lié pour un compte du réseau</em>) et <code>scope</code> optionnelle. Elle rend un fichier <code>{ fileName, content }</code> en
    base64, enregistré côté écran par <code>usePlatform()</code> (ADR-0021) ; jamais un chemin. Format inconnu :
-   <code>invalid_input</code> (catalogue existant).</li>
+   <code>invalid_input</code> (catalogue existant).
+   <em>(Amendé le 2026-12-17, ADR-0097)</em> Un compte du réseau (acteur <code>station</code>) hors Direction technique
+   n'obtient le fichier que pour la portée <code>published</code> ; sinon <code>permission_denied</code>. Poste local et
+   Direction : inchangé.</li>
 <li><strong>CSV</strong> : séparateur <code>;</code>, UTF-8 avec BOM, fin de ligne CRLF ; une cellule texte commençant par <code>=</code>,
    <code>+</code>, <code>-</code>, <code>@</code> ou une tabulation est précédée d'une apostrophe (injection de formule). Les
    valeurs sont celles du calcul, sans arrondi ni zéro de remplacement : une note absente est une

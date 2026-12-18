@@ -3050,7 +3050,7 @@
 
 <h1 id="adr-0092--escrime-artistique--feuilles-imprimées-et-pdf-ordre-de-passage-classement-notes-détaillées-procès-verbal-des-cartons">ADR-0092 — Escrime artistique : feuilles imprimées et PDF (ordre de passage, classement, notes détaillées, procès-verbal des cartons)<a class="headerlink" href="#adr-0092--escrime-artistique--feuilles-imprimées-et-pdf-ordre-de-passage-classement-notes-détaillées-procès-verbal-des-cartons" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; lot demandé par le mainteneur : « Fais tout ») ; amendée le 2026-12-17 (§7 : écran public livré par <a href="../0093-escrime-artistique-affichage-public/">ADR-0093</a>, sous la même validation d'ADR déléguée)</li>
+<li><strong>Statut</strong> : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; lot demandé par le mainteneur : « Fais tout ») ; amendée le 2026-12-17 par l'<a href="../0097-escrime-artistique-comptes-juges/">ADR-0097</a> (§ 1 : <code>detail</code> d'un compte du réseau limité au juge lié ; validée par le mainteneur : « ADR autorisé ») ; amendée le 2026-12-17 (§7 : écran public livré par <a href="../0093-escrime-artistique-affichage-public/">ADR-0093</a>, sous la même validation d'ADR déléguée)</li>
 <li><strong>Date</strong> : 2026-12-17</li>
 <li><strong>Tickets</strong> : EA-13 #2316 (classements, exports, affichage public : deuxième tranche, feuilles PDF) ; épique #2302 ; s'appuie sur <a href="../0087-escrime-artistique-domaine-profils/">ADR-0087</a>, <a href="../0088-escrime-artistique-journal-contrat/">ADR-0088</a>, <a href="../0090-escrime-artistique-deliberation-cartons/">ADR-0090</a>, <a href="../0091-escrime-artistique-fichiers-resultats/">ADR-0091</a>, <a href="../0021-services-plateforme/">ADR-0021</a>, <a href="../0008-nommage-contrat/">ADR-0008</a></li>
 </ul>
@@ -3064,6 +3064,9 @@ Les feuilles existantes (poules, tableau, appel) sont des générateurs HTML pur
    <code>get_artistic_report</code>) rend les lignes du rapport du domaine (ADR-0091 §1), classées et limitées à
    la portée (<code>validated</code> par défaut, ou <code>published</code>), avec les participants nommés par le moteur. Elle
    partage son constructeur avec <code>getArtisticResultsFile</code> : fichier et feuille ne peuvent pas diverger.
+   <em>(Amendé le 2026-12-17, ADR-0097)</em> Pour un compte du réseau hors Direction technique, les notes
+   par juge (<code>detail</code>) se limitent au juge lié au compte, aucune sans lien. Le fichier de
+   résultats (ADR-0091) applique le même filtre : fichier et feuille ne divergent pas.
    Le schéma de sortie est un vrai schéma zod.</li>
 <li><strong>Incidents</strong> : chaque ligne porte les incidents <strong>tranchés</strong> (décision du jury : motif du
    catalogue, carton, temps, nombre de juges distincts, issue, points, élimination). Un signalement
