@@ -215,6 +215,7 @@
       "signature": "Unterschrift",
       "qr": "QR für die Fernerfassung",
       "letter": "Buchstabe (A / B)",
+      "seed": "Setzplatz im Tableau",
       "name": "Fechter",
       "matrix": "Ergebnismatrix",
       "score": "Ergebnis",

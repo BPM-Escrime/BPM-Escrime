@@ -615,6 +615,7 @@
       "signature": "簽名",
       "qr": "遠端輸入 QR",
       "letter": "字母 (A / B)",
+      "seed": "進入淘汰賽的排名",
       "name": "劍手",
       "matrix": "比分矩陣",
       "score": "分數",

@@ -615,6 +615,7 @@
       "signature": "Signatura",
       "qr": "QR de introducció remota",
       "letter": "Lletra (A / B)",
+      "seed": "Rang d'entrada al quadre",
       "name": "Tirador",
       "matrix": "Matriu de puntuacions",
       "score": "Resultat",

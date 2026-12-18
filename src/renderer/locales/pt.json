@@ -615,6 +615,7 @@
       "signature": "Assinatura",
       "qr": "QR de lançamento remoto",
       "letter": "Letra (A / B)",
+      "seed": "Posição de entrada no quadro",
       "name": "Atirador",
       "matrix": "Matriz de pontuações",
       "score": "Resultado",

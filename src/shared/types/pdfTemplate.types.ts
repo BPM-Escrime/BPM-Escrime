@@ -68,8 +68,10 @@ export const PDF_COLUMN_DEFAULTS: Record<PdfColumnDocType, ReadonlyArray<[string
   ],
   tableau: [
     ['letter', true],
+    // Rang d'entrée dans le tableau (#1996), comme BellePoule
+    ['seed', true],
     ['name', true],
-    ['club', false],
+    ['club', true],
     ['score', true],
     ['touches', false],
     ['cards', true],
