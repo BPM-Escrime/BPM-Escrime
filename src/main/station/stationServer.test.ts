@@ -788,6 +788,8 @@ d('--server : périmètre réseau et verrou (ADR-0080)', () => {
     try {
       const status = await srv.apply();
       expect(status.running).toBe(true);
+      // L'adresse annoncée est celle du réseau local, pas la boucle locale
+      expect(status.url).toBe(`https://127.0.0.2:${status.actualPort}`);
       expect(await reach('127.0.0.1')).toBe(true);
       expect(await reach('127.0.0.2')).toBe(true);
       expect(await reach('127.0.0.3')).toBe(false);

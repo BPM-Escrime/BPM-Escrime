@@ -405,7 +405,8 @@ export function createStationServer(opts: StationServerOptions): StationServer {
           requested: s.port,
           port: candidate,
           useHttps: s.useHttps,
-          host,
+          // Adresse annoncée : la première interface du réseau local, sinon la boucle locale
+          host: hosts.find(h => h !== LOOPBACK_HOST) ?? host,
           fingerprint,
           close,
           sessions,

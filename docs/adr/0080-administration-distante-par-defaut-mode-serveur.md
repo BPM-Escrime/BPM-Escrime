@@ -1,6 +1,6 @@
 # ADR-0080 — Administration distante active par défaut en mode serveur (`--server`)
 
-- **Statut** : Acceptée (merge de la PR #2867, 2026-12-18, par le mainteneur) ; avant : Proposée ; questions ouvertes tranchées le 2026-12-17 (le mainteneur a délégué la décision à Claude : « Rédige et décide pour moi », #2776) ; acceptée au merge de sa PR (revue du mainteneur, sans auto-merge). Les amendements de ADR-0029 et ADR-0060 qu'elle demande sont écrits dans la même PR, validés par le mainteneur (option A, 2026-12-15) ; ils prennent effet avec le lot de code de cette ADR, non livré à ce jour. Réponses aux questions ouvertes au § « Réponses aux questions ouvertes ».
+- **Statut** : Acceptée (merge de la PR #2867, 2026-12-18, par le mainteneur) ; avant : Proposée ; questions ouvertes tranchées le 2026-12-17 (le mainteneur a délégué la décision à Claude : « Rédige et décide pour moi », #2776) ; acceptée au merge de sa PR (revue du mainteneur, sans auto-merge). Les amendements de ADR-0029 et ADR-0060 qu'elle demande sont écrits dans la même PR, validés par le mainteneur (option A, 2026-12-15) ; ils prennent effet avec le lot de code de cette ADR, lot 1 en revue (#2776) : garde réseau, HTTP sur la boucle locale, verrou, journal. Réponses aux questions ouvertes au § « Réponses aux questions ouvertes ».
 - **Date** : 2026-12-15
 - **Tickets** : #2776 (épique Raspberry Pi, choix 1 des décisions à prendre), #2578 (mode serveur), #2526 (RBAC granulaire), #2457 (paquet systemd)
 - **Amende** : [ADR-0029](0029-multi-poste-roles-bail.md) § « Sécurité du lien » (HTTP hors `--server` seulement) et [ADR-0060](0060-mode-serveur-application-web.md) § « `--server` » (`--server-http`, boucle locale seulement). Chaque phrase amendée porte sa date dans l'ADR concernée.
@@ -19,7 +19,7 @@ Ce qui manque pour l'image Raspberry Pi n'est donc pas l'activation, déjà acqu
 
 ## Décision
 
-_Proposition ; les amendements de ADR-0029 et ADR-0060 sont validés par le mainteneur._
+_Les amendements de ADR-0029 et ADR-0060 sont validés par le mainteneur._
 
 1. **En `--server`, le serveur du poste reste actif**, comme aujourd'hui (ADR-0060). Le comportement de lecture de `station-server.json` en `--server` n'est pas modifié par cette ADR. Le poste de bureau garde « désactivé par défaut » (ADR-0029, inchangé).
 2. **Périmètre réseau en `--server`** (lot de code à livrer) :
