@@ -120,16 +120,17 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 38 | 355 |
-| `src/main/` | 253 | 2520 |
+| `src/main/` | 255 | 2551 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 70 | 382 |
-| `src/renderer/components/` | 224 | 1506 |
+| `src/renderer/components/` | 225 | 1512 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
 | `src/remote/` | 73 | 558 |
 | `src/renderer/api/` | 10 | 47 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
 | `src/renderer/formulaDraftReaders.test.ts/` | 1 | 1 |
+| `src/renderer/jury/` | 2 | 7 |
 | `src/renderer/locales/` | 2 | 11 |
 | `src/renderer/plateEngineOnly.test.ts/` | 1 | 3 |
 | `src/renderer/resultsXmlEngineOnly.test.ts/` | 1 | 3 |
@@ -141,9 +142,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1026** | **9036** |
+| **Total** | **1031** | **9080** |
 
-Unitaires : 997 fichiers, 8966 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1002 fichiers, 9010 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3982,6 +3983,27 @@ Unitaires : 997 fichiers, 8966 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/engine/commands/artisticJuryCode.test.ts</code> — 15 tests</summary>
+
+- son bulletin passe, au nom de son seul juge ; celui d’un autre est refusé
+- ne voit jamais les notes des pairs ; le poste les voit
+- les événements joints à un conflit de révision sont expurgés des notes des pairs
+- ni note finale ni moyennes avant validation ; président : pairs visibles seulement après sa clôture
+- compte lié et code coexistent pour un même juge (ADR-0098 § 7)
+- sa place : juge lié (président ou non), jamais « poste »
+- juge retiré du jury (recomposition) : accès révoqué
+- acteur tablette sans marque jury: : comportement inchangé (poste, aucune restriction)
+- statut : serveur arrêté, puis ouvert ; jamais de code
+- ouvrir rend un code par juge du jury, une seule fois ; rouvrir sans régénérer n’en tire pas
+- aucun code au journal de l’épreuve
+- fermer : plus d’accès, aucun code rendu
+- simulation (dryRun) : rien n’est ouvert
+- recomposer le jury invalide les codes
+- jury non composé ou serveur arrêté : refus
+
+</details>
+
+<details>
 <summary><code>src/main/engine/commands/artisticMultiClient.test.ts</code> — 7 tests</summary>
 
 - retransmission d’un bulletin (même commandId) : sans effet, une seule note au journal
@@ -6550,6 +6572,29 @@ Unitaires : 997 fichiers, 8966 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - src/remote/js/kioskAnnounced.js et announced.js sont bien servis, kioskEta.js a disparu
   - tokens.css servi et styles.css sans couleur hexadécimale en dur (#1538)
   - fichiers communs : absents ignorés, i18n.js concaténé
+
+</details>
+
+<details>
+<summary><code>src/main/remote/juryAccess.test.ts</code> — 16 tests</summary>
+
+- fermé par défaut : connexion refusée, statut
+- code faux refusé ; code juste : cookie lié au juge, statut, /api servi
+- liste blanche : les 9 opérations du juré, et seulement elles
+- liste blanche : toute autre opération, ou autre épreuve, est refusée
+- écrit au nom de son juge seulement ; journal : auteur jury:\<juge\>, aucune note des pairs lue
+- un code faux répété bloque l’IP (LoginGuard), même avec le bon code ensuite
+- cookie de 8 h ; débit limité par IP : 429 au-delà de 60 requêtes par minute
+- aucun code dans les journaux de logs
+- page /jury/ : coquille en mémoire avec CSP
+- régénérer : l’ancien code, le jeton et le socket tombent ; le nouveau code ouvre
+- fermer l’espace : jetons et sockets tombent
+- jury recomposé : codes et sessions invalidés
+- épreuve servie changée : le code ne vaut plus
+- arrêt du serveur : codes, jetons et sockets tombent
+- **codes (docs/adr/0098 § 2)**
+  - 10 signes d’un alphabet sans ambiguïté ; saisie tolérante
+  - le serveur ne garde pas le code en clair
 
 </details>
 
@@ -11409,6 +11454,19 @@ Unitaires : 997 fichiers, 8966 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/components/remote/JuryAccessPanel.test.tsx</code> — 6 tests</summary>
+
+- **JuryAccessPanel (docs/adr/0098)**
+  - affiche l’URL /jury/ ; fermé par défaut
+  - QR : l’adresse /jury/ seule, sans code
+  - ouvrir : un code par juge montré, fermer les efface de l’écran
+  - régénérer : nouvelle demande de codes
+  - refus du moteur : message affiché
+  - saisie distante arrêtée : ouverture désactivée
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/remote/RemoteFoldAll.test.tsx</code> — 4 tests</summary>
 
 - **RemoteFoldAllButton**
@@ -13553,6 +13611,29 @@ Unitaires : 997 fichiers, 8966 tests. E2E : 29 fichiers, 70 tests (comptage stat
 
 - **lecteurs de FormulaDraft à l’écran (ADR-0036)**
   - aucun (onglet Formule des Propriétés sur la formule v2)
+
+</details>
+
+### `src/renderer/jury/`
+
+<details>
+<summary><code>src/renderer/jury/JuryApp.test.tsx</code> — 4 tests</summary>
+
+- **JuryApp**
+  - espace fermé : message
+  - code faux puis juste : cookie, puis feuille du juge du code
+  - trop de tentatives : message dédié
+  - code d’un juge sorti du jury : la feuille ne s’ouvre pas
+
+</details>
+
+<details>
+<summary><code>src/renderer/jury/language.test.ts</code> — 3 tests</summary>
+
+- **applyBrowserLanguage**
+  - première visite : langue du navigateur
+  - à chaque ouverture : la langue du navigateur remplace la précédente
+  - stockage indisponible : sans erreur
 
 </details>
 
