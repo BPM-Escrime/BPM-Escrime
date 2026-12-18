@@ -5763,6 +5763,13 @@
     "judge_accounts": "Konten der Richter",
     "judge_accounts_hint": "Jeden Richter mit einem Konto des Rechners verknüpfen: im Netzwerk schreibt und liest ein Konto nur den Bogen seines Richters.",
     "judge_account": "Konto des Richters",
-    "judge_account_none": "Kein Konto"
+    "judge_account_none": "Kein Konto",
+    "tablet_sync_synced": "Gesendet",
+    "tablet_sync_pending": "Wird gesendet…",
+    "tablet_sync_offline": "Offline",
+    "tablet_sync_error": "Nicht gespeichert",
+    "tablet_sync_offline_hint": "Nichts wird gespeichert, solange die Verbindung nicht wieder da ist: Geben Sie die Wertung dann erneut ein.",
+    "tablet_no_performance": "Im Moment gibt es keine Darbietung zu bewerten.",
+    "tablet_unlinked": "Dieses Konto ist mit keinem Jurymitglied verknüpft: Bitten Sie die technische Leitung, es zu verknüpfen."
   }
 }
