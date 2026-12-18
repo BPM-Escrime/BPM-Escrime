@@ -62,7 +62,7 @@ la plus basse. Le barème des motifs classiques n'est pas confirmé.
 9. **Interface** : panneau de délibération (signalement, incidents, accepter / rejeter, compteurs
    « cartons signalés », « pénalités validées », « note finale » côte à côte, réouverture avec son motif choisi par l'autorité). Aucune règle
    dans l'écran.
-10. **Hors lot** : double validation DT et président, écritures des tablettes liées aux comptes (_amendé le 2026-12-17 : remplace « rôles liés
+10. **Hors lot** : double validation DT et président _(amendé le 2026-12-18 : ajout ; ADR-0098 : le président connecté par code voit la délibération et tranche les incidents, la validation finale et la réouverture restent à la Direction ; validée par le mainteneur : « Valide, puis code + merge », réponse du 2026-12-18 au texte de l'amendement du président sur téléphone)_, écritures des tablettes liées aux comptes (_amendé le 2026-12-17 : remplace « rôles liés
     à l'authentification et écritures des tablettes » ; livrées par l'ADR-0097_), rôles dédiés au catalogue (#1982, #2315), commentaire libre (donnée personnelle), barème classique.
 
 ## Conséquences

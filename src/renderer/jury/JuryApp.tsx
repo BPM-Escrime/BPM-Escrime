@@ -82,6 +82,7 @@ const JurySheet: React.FC<{ competitionId: string; judgeId: string }> = ({
       competition={{ id: competitionId, title: t('juryPage.title') }}
       judgeId={judgeId}
       president={seat.president}
+      deliberation
     />
   );
 };

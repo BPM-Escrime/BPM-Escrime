@@ -189,12 +189,14 @@ d('connexion et /api (docs/adr/0098 §§ 3, 4)', () => {
     expect(seat).toMatchObject({ ok: true, data: { kind: 'judge', judgeId: 'j2' } });
   });
 
-  it('liste blanche : les 9 opérations du juré, et seulement elles', async () => {
+  it('liste blanche : les 11 opérations (9 du juré, 2 du président), et seulement elles', async () => {
     expect([...JURY_OPERATIONS].sort()).toEqual(
       [
         'closeArtisticBallot',
         'correctArtisticPenaltyReport',
+        'decideArtisticIncident',
         'getArtisticBallot',
+        'getArtisticDeliberation',
         'getArtisticSeat',
         'getArtisticState',
         'listArtisticProfiles',
@@ -248,6 +250,48 @@ d('connexion et /api (docs/adr/0098 §§ 3, 4)', () => {
     expect(sub).toMatchObject({ ok: true });
   });
 
+  it('président : voit la délibération et tranche ; l’autre juré est refusé par le moteur (ADR-0098 § 4)', async () => {
+    const codes = await openCodes();
+    const president = await connect(await cookieOf(codes.j1));
+    const other = await connect(await cookieOf(codes.j2));
+    const penalty = (judgeId: string) => ({
+      competitionId,
+      performanceId: perf,
+      program: 'single',
+      phraseId: 'p1',
+      color: 'yellow',
+      reason: 'involuntary_contact',
+      authorId: judgeId,
+    });
+    const first = await invokeWs(president, 'reportArtisticPenalty', penalty('j1'));
+    expect(first).toMatchObject({ ok: true });
+    expect(await invokeWs(other, 'reportArtisticPenalty', penalty('j2'))).toMatchObject({
+      ok: true,
+    });
+    const deliberation = { competitionId, performanceId: perf };
+    expect(await invokeWs(president, 'getArtisticDeliberation', deliberation)).toMatchObject({
+      ok: true,
+    });
+    expect(await invokeWs(other, 'getArtisticDeliberation', deliberation)).toMatchObject({
+      ok: false,
+      error: { code: 'artistic_judge_forbidden' },
+    });
+    const decision = {
+      ...deliberation,
+      incidentId: (first as any).data.incidentId,
+      accepted: true,
+      authorityId: 'dt',
+    };
+    expect(await invokeWs(other, 'decideArtisticIncident', decision)).toMatchObject({
+      ok: false,
+      error: { code: 'artistic_judge_forbidden' },
+    });
+    expect(await invokeWs(president, 'decideArtisticIncident', decision)).toMatchObject({
+      ok: true,
+      data: { outcome: 'accepted' },
+    });
+  });
+
   it('liste blanche : toute autre opération, ou autre épreuve, est refusée', async () => {
     const s = await connect(await cookieOf((await openCodes()).j1));
     for (const [name, input] of [
@@ -257,6 +301,12 @@ d('connexion et /api (docs/adr/0098 §§ 3, 4)', () => {
       ['getCompetitionEvents', { competitionId }],
       ['getArtisticState', { competitionId: 'autre' }],
       ['getArtisticState', {}],
+      // Validation finale et réouverture : jamais au juré, président compris (ADR-0098 § 8)
+      [
+        'changeArtisticPerformanceStatus',
+        { competitionId, performanceId: perf, status: 'validated' },
+      ],
+      ['reopenArtisticPerformance', { competitionId, performanceId: perf }],
     ] as const) {
       expect(await invokeWs(s, name, input)).toMatchObject({
         ok: false,

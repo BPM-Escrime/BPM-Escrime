@@ -2,7 +2,8 @@
  * BPM - Escrime - Vue du juge sur tablette (épique #2302, EA-12b #2315, docs/adr/0097 § 7).
  * Un compte du réseau lié à un juge voit sa seule feuille : la prestation à noter, son programme,
  * l'état de l'envoi. Aucune règle ici : la prestation par défaut vient du domaine, les notes
- * du moteur ; les notes des autres juges ne sont jamais lues (ADR-0097 § 3).
+ * du moteur ; les notes des autres juges ne sont jamais lues (ADR-0097 § 3). Le président du jury
+ * y ajoute la délibération et la décision des incidents (ADR-0098 § 4).
  * Licensed under GPL-3.0
  */
 import React, { useEffect, useState } from 'react';
@@ -13,6 +14,7 @@ import { useArtisticSync, type ArtisticSyncState } from '../../hooks/useArtistic
 import { useTranslation } from '../../hooks/useTranslation';
 import { CompetitionViewSkeleton } from '../Skeleton';
 import JudgeSheet from './JudgeSheet';
+import DeliberationPanel from './DeliberationPanel';
 
 type Program = 'single' | 'technique' | 'free';
 
@@ -28,9 +30,19 @@ interface Props {
   competition: Pick<Competition, 'id' | 'title'>;
   judgeId: string;
   president: boolean;
+  /**
+   * Page du jury par code seulement : le président y voit la délibération et tranche les
+   * incidents (ADR-0098 § 4). Un compte du réseau n'a pas ce droit par ce chemin.
+   */
+  deliberation?: boolean;
 }
 
-const ArtisticJudgeView: React.FC<Props> = ({ competition, judgeId, president }) => {
+const ArtisticJudgeView: React.FC<Props> = ({
+  competition,
+  judgeId,
+  president,
+  deliberation = false,
+}) => {
   const { t } = useTranslation();
   const { state, profiles, reload, errorText } = useArtisticState(competition.id);
   const sync = useArtisticSync({ reload, errorText });
@@ -126,6 +138,20 @@ const ArtisticJudgeView: React.FC<Props> = ({ competition, judgeId, president })
           <p className="artistic-empty">{t('artistic.tablet_no_performance')}</p>
         )}
       </section>
+
+      {/* Président du jury : voit la délibération et tranche les incidents (ADR-0098 § 4) */}
+      {deliberation && president && chosen && (
+        <DeliberationPanel
+          key={`d:${chosen.performanceId}`}
+          competitionId={competition.id}
+          performance={chosen}
+          program={chosenProgram}
+          judges={[judgeId]}
+          authorityId={`jury:${judgeId}`}
+          variant="president"
+          run={sync.run as never}
+        />
+      )}
     </div>
   );
 };

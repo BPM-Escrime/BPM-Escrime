@@ -30,6 +30,13 @@ vi.mock('./JudgeSheet', () => ({
     return <div data-testid="sheet">{String(p.judgeId)}</div>;
   },
 }));
+const deliberationPanel = vi.fn();
+vi.mock('./DeliberationPanel', () => ({
+  default: (p: Record<string, unknown>) => {
+    deliberationPanel(p);
+    return <div data-testid="deliberation">{String(p.variant)}</div>;
+  },
+}));
 vi.mock('./ArtisticView', () => ({ default: () => <div>poste-complet</div> }));
 vi.mock('../Skeleton', () => ({ CompetitionViewSkeleton: () => <div>skeleton</div> }));
 
@@ -60,6 +67,7 @@ const run = vi.fn();
 
 beforeEach(() => {
   sheet.mockClear();
+  deliberationPanel.mockClear();
   useArtisticSync.mockReturnValue({ run, state: 'synced' });
 });
 
@@ -86,6 +94,26 @@ describe('ArtisticJudgeView', () => {
     render(<ArtisticJudgeView competition={competition} judgeId="j1" president />);
     expect(screen.getByTestId('sheet')).toHaveTextContent('j1');
     expect(screen.getByText(/artistic.president/)).toBeInTheDocument();
+  });
+
+  it('page du jury par code : le président a la délibération en variante « président », autorité à son nom', () => {
+    useArtisticState.mockReturnValue(stateOf([perf('a', 1, 'running')]));
+    render(<ArtisticJudgeView competition={competition} judgeId="j1" president deliberation />);
+    expect(screen.getByTestId('deliberation')).toHaveTextContent('president');
+    expect(deliberationPanel).toHaveBeenLastCalledWith(
+      expect.objectContaining({ competitionId: 'c1', authorityId: 'jury:j1', run })
+    );
+  });
+
+  it('pas de délibération : juré non président, ou compte du réseau (hors page du jury)', () => {
+    useArtisticState.mockReturnValue(stateOf([perf('a', 1, 'running')]));
+    const { unmount } = render(
+      <ArtisticJudgeView competition={competition} judgeId="j2" president={false} deliberation />
+    );
+    expect(screen.queryByTestId('deliberation')).toBeNull();
+    unmount();
+    render(<ArtisticJudgeView competition={competition} judgeId="j1" president />);
+    expect(screen.queryByTestId('deliberation')).toBeNull();
   });
 
   it('président : signalé ; rien à noter : message, aucune feuille', () => {

@@ -1,6 +1,6 @@
 # ADR-0098 — Escrime artistique : saisie distante des juges par code d'accès, sans compte
 
-- **Statut** : Acceptée (2026-12-18 ; demande du mainteneur : « les jurés doivent se connecter sur téléphone ou tablette en saisie distante pour la saisie et pas forcément un compte distant BPM » ; validée par le mainteneur : « Valide ADR-0098, go », réponse du 2026-12-18 au texte de l'ADR ; amendée le 2026-12-18, § 8 : validée par le mainteneur : « Valide, puis merge », réponse du 2026-12-18 au texte des amendements)
+- **Statut** : Acceptée (2026-12-18 ; demande du mainteneur : « les jurés doivent se connecter sur téléphone ou tablette en saisie distante pour la saisie et pas forcément un compte distant BPM » ; validée par le mainteneur : « Valide ADR-0098, go », réponse du 2026-12-18 au texte de l'ADR ; amendée le 2026-12-18, § 8 : validée par le mainteneur : « Valide, puis merge », réponse du 2026-12-18 au texte des amendements ; amendée le 2026-12-18, §§ 4, 5 et 8 (président sur téléphone) : validée par le mainteneur : « Valide, puis code + merge », réponse du 2026-12-18 au texte de l'amendement du président sur téléphone)
 - **Date** : 2026-12-18
 - **Tickets** : EA-12b #2315 ; épique #2302 ; s'appuie sur [ADR-0020](0020-transport-websocket-contrat.md), [ADR-0029](0029-multi-poste-roles-bail.md), [ADR-0088](0088-escrime-artistique-journal-contrat.md), [ADR-0097](0097-escrime-artistique-comptes-juges.md)
 
@@ -35,13 +35,14 @@ sessionId }`, reconnu par son cookie. Il n'ouvre que les opérations de la liste
    `getArtisticSeat`, `getArtisticState`, `listArtisticProfiles`, `getArtisticBallot`,
    `submitArtisticBallot`, `closeArtisticBallot`, `reportArtisticPenalty`,
    `correctArtisticPenaltyReport` et l'abonnement `onCompetitionEvents`, **sur l'épreuve servie
-   seulement** ; toute autre opération ou épreuve : `permission_denied`. Aucune autre voie : pas
+   seulement** ; le juré **président du jury** (`presidentId`) y ajoute `getArtisticDeliberation` et
+   `decideArtisticIncident` (11 opérations) _(amendé le 2026-12-18 : ajout ; validée par le mainteneur : « Valide, puis code + merge », réponse du 2026-12-18 au texte de l'amendement du président sur téléphone ; « voir et trancher » : le président voit la délibération et accepte ou rejette les incidents de cartons)_ ; l'adaptateur les laisse passer à tout juré, **c'est le moteur qui refuse** `artistic_judge_forbidden` à un juré qui n'est pas président ; toute autre opération ou épreuve : `permission_denied`. Aucune autre voie : pas
    de nouvelle route d'écriture, pas de nouveau canal (ADR-0001, ADR-0020).
 5. **Identité dans le moteur.** Les écritures du juré portent l'acteur
    `{ source: 'tablet', author: 'jury:<judgeId>' }`. Pour l'ADR-0097, cet acteur est un
    compte-sans-compte lié à son seul juge : mêmes garde-fous (§ 2 bulletin personnel, § 3
    confidentialité des notes des pairs, président après clôture), sans consulter le registre des
-   comptes. Un acteur `tablet` sans cette marque garde son comportement actuel.
+   comptes. Un acteur `tablet` sans cette marque garde son comportement actuel. _(Amendé le 2026-12-18 : ajout)_ La décision d'un incident par le président est journalisée avec `authorityId = jury:<judgeId>`, **imposé par le moteur** : la valeur envoyée par le client est ignorée. La lecture de la délibération suit la règle de l'ADR-0097 § 3 : les notes des pairs ne se voient qu'une fois les bulletins du président clos.
 6. **Page.** Le bundle `jury` réutilise la vue du juge de l'ADR-0097 § 7 (`ArtisticJudgeView`,
    feuille, état d'envoi, `commandId`, 3 essais, aucun brouillon persistant) avec le `WsClient`
    existant ; saisie du code, puis la feuille. Les dix langues viennent des fichiers de
@@ -49,14 +50,14 @@ sessionId }`, reconnu par son cookie. Il n'ouvre que les opérations de la liste
 7. **Les deux accès coexistent.** Un juge peut avoir un compte lié (ADR-0097 § 1) ou un code
    (cette ADR) ; une même identité de juge ne se connecte pas deux fois en parallèle avec deux
    codes : un nouveau code remplace l'ancien.
-8. **Hors lot** : délibération du président, relevés des chronométreurs et des assesseurs sur
+8. **Hors lot** : validation finale (`changeArtisticPerformanceStatus`) et réouverture (`reopenArtisticPerformance`) par le président, qui restent à la Direction sur le poste (ADR-0090 § 10 : double validation hors lot) _(amendé le 2026-12-18 : remplace « délibération du président » ; validée par le mainteneur : « Valide, puis code + merge », réponse du 2026-12-18 au texte de l'amendement du président sur téléphone)_, relevés des chronométreurs et des assesseurs sur
    téléphone, brouillon local, QR code contenant le code, essais en conditions réelles (#1982) _(amendé le 2026-12-18 : remplace « QR code » ; le QR de l'adresse `/jury/` seule, sans code, est fourni ; validée par le mainteneur : « Valide, puis merge », réponse du 2026-12-18 au texte des amendements)_.
 
 ## Conséquences
 
 - Aucune migration ; aucun événement nouveau ; aucun secret au journal. Le journal garde
   `author: jury:<judgeId>` (identifiant de juge seulement, ADR-0007).
-- Coût : 2 opérations (la commande `configureArtisticJuryAccess` et la requête `getArtisticJuryAccessStatus`), 1 appelant `jury`, un
+- Coût : aucune opération nouvelle pour le président (2 opérations existantes ouvertes à lui seul) ; 2 opérations (la commande `configureArtisticJuryAccess` et la requête `getArtisticJuryAccessStatus`), 1 appelant `jury`, un
   module `juryAccess.ts`, un bundle `jury`, 10 langues.
 - Limite : les codes ne survivent pas à un redémarrage du serveur distant : la Direction les
   régénère et les redistribue.
