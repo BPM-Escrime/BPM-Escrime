@@ -1777,7 +1777,20 @@
     "devices_none": "Aucun appareil déclaré dans la salle",
     "opp2_card": "OPP2 (MQTT)",
     "opp2_port": "Port MQTT",
-    "opp2_clients": "{{n}} client(s) MQTT"
+    "opp2_clients": "{{n}} client(s) MQTT",
+    "jury_card": "Jury artistique (saisie des juges sur téléphone ou tablette, par code)",
+    "jury_qr": "Jury",
+    "jury_open": "Ouvrir l’accès par code",
+    "jury_close": "Fermer l’accès",
+    "jury_regenerate": "Régénérer les codes",
+    "jury_status_open": "Ouvert",
+    "jury_status_closed": "Fermé",
+    "jury_active_count": "Codes actifs : {{count}}",
+    "jury_codes_title": "Codes des juges, montrés une seule fois",
+    "jury_codes_hint": "Remets chaque code à son juge : il ne sera plus affiché. Régénère pour en obtenir de nouveaux.",
+    "jury_opened": "Accès des juges ouvert",
+    "jury_closed": "Accès des juges fermé",
+    "jury_failed": "Accès des juges impossible : {{message}}"
   },
   "dtView": {
     "title": "Vue DT",
@@ -5771,5 +5784,16 @@
     "tablet_sync_offline_hint": "Rien n’est enregistré tant que la connexion n’est pas revenue : revenez saisir la note.",
     "tablet_no_performance": "Aucune prestation à noter pour le moment.",
     "tablet_unlinked": "Ce compte n’est lié à aucun juge du jury : demandez à la Direction technique de le lier."
+  },
+  "juryPage": {
+    "title": "Saisie du jury",
+    "loading": "Chargement…",
+    "unreachable": "Serveur injoignable",
+    "closed": "L’accès des juges est fermé. Demande à la Direction technique de l’ouvrir.",
+    "code": "Code du juge",
+    "login": "Se connecter",
+    "wrong_code": "Code inconnu ou périmé",
+    "too_many_attempts": "Trop de tentatives : patiente avant de réessayer",
+    "unlinked": "Ce code ne correspond plus à un juge du jury : demande un nouveau code à la Direction technique."
   }
 }

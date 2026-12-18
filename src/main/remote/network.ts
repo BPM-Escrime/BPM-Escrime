@@ -48,6 +48,7 @@ export function isLoginPath(path: string): boolean {
     path === '/api/checkin/login' ||
     path === '/api/trainer/login' ||
     path === '/api/dt/login' ||
+    path === '/api/jury/login' ||
     path.startsWith('/api/auth/login/')
   );
 }

@@ -1777,7 +1777,20 @@
     "devices_none": "場館未設定計分器",
     "opp2_card": "OPP2 (MQTT)",
     "opp2_port": "MQTT 連接埠",
-    "opp2_clients": "{{n}} 個 MQTT 用戶端"
+    "opp2_clients": "{{n}} 個 MQTT 用戶端",
+    "jury_card": "藝術評判團（評判以手機或平板按代碼輸入評分）",
+    "jury_qr": "評判團",
+    "jury_open": "以代碼開放評判存取",
+    "jury_close": "關閉評判存取",
+    "jury_regenerate": "重新生成代碼",
+    "jury_status_open": "已開放",
+    "jury_status_closed": "已關閉",
+    "jury_active_count": "有效代碼：{{count}}",
+    "jury_codes_title": "評判代碼（只顯示一次）",
+    "jury_codes_hint": "請把每個代碼交給對應評判：之後將不再顯示。如需新代碼，請重新生成。",
+    "jury_opened": "評判存取已開放",
+    "jury_closed": "評判存取已關閉",
+    "jury_failed": "無法開放評判存取：{{message}}"
   },
   "dtView": {
     "title": "DT 檢視",
@@ -5771,5 +5784,16 @@
     "tablet_sync_offline_hint": "連線恢復前不會儲存任何內容：屆時請重新輸入分數。",
     "tablet_no_performance": "目前沒有可評分的表現。",
     "tablet_unlinked": "此帳戶未連結到任何評審團評判：請要求技術總監將其連結。"
+  },
+  "juryPage": {
+    "title": "評判團輸入",
+    "loading": "載入中…",
+    "unreachable": "伺服器無法連接",
+    "closed": "評判存取已關閉。請向技術總監申請開放。",
+    "code": "評判代碼",
+    "login": "登入",
+    "wrong_code": "代碼不存在或已過期",
+    "too_many_attempts": "嘗試次數過多：請稍候再試",
+    "unlinked": "此代碼已不再對應評判團的評判：請向技術總監申請新代碼。"
   }
 }

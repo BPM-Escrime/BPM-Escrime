@@ -86,6 +86,8 @@ export interface CommandContext {
     settingsChanged(competitionId: string, patch: Partial<CompetitionSettings>): void;
     /** Espace Vue DT du serveur de l'épreuve (docs/adr/0020) ; undefined : serveur arrêté */
     dtView?(competitionId: string): DtViewPort | undefined;
+    /** Espace Jury du serveur de l'épreuve artistique (docs/adr/0098) ; undefined : serveur arrêté */
+    juryAccess?(competitionId: string): JuryAccessPort | undefined;
     /** Pilotage du serveur distant par l'écran : démarrage, session, réglages (docs/adr/0022) */
     admin?: RemoteAdminPort;
   };
@@ -439,6 +441,16 @@ export interface DtViewPort {
   setEnabled(enabled: boolean): void;
   /** Vide : mot de passe retiré. Lève une erreur si trop court. */
   setPassword(password: string): void;
+}
+
+/** Espace Jury : codes d'accès des juges, en mémoire du serveur distant (docs/adr/0098) */
+export interface JuryAccessPort {
+  status(): { enabled: boolean; judgeIds: string[] };
+  /** Ouvre l'espace et tire un code par juge ; les codes précédents et les sessions tombent */
+  open(judgeIds: readonly string[]): { judgeId: string; code: string }[];
+  close(): void;
+  /** Jury recomposé : codes et sessions invalidés, espace laissé ouvert sans code */
+  revokeCodes(): void;
 }
 
 /** Erreur métier : message destiné à l'opérateur (ou à l'agent), code stable */
