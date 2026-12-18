@@ -508,6 +508,17 @@ export function createStationAccounts(
     }
   };
 
+  // Dernier administrateur protégé (ADR-0096 § 3) : jamais zéro compte `admin` après une écriture
+  const assertAdminRemains = (before: StoredAccount[], after: StoredAccount[]) => {
+    const count = (list: StoredAccount[]) => list.filter(a => hasSystemRole(a, 'admin')).length;
+    if (count(before) > 0 && count(after) === 0) {
+      throw new CommandError(
+        'last_admin_required',
+        'Au moins un compte administrateur doit rester actif'
+      );
+    }
+  };
+
   const find = (accounts: StoredAccount[], id: string) => {
     const account = accounts.find(a => a.id === id);
     if (!account) throw new CommandError('account_not_found', 'Compte introuvable');
@@ -630,7 +641,9 @@ export function createStationAccounts(
         const ids = new Set(patch.cancelGrantIds);
         next = { ...next, directGrants: (next.directGrants ?? []).filter(g => !ids.has(g.id)) };
       }
-      save(accounts.map(a => (a.id === id ? next : a)));
+      const updated = accounts.map(a => (a.id === id ? next : a));
+      assertAdminRemains(accounts, updated);
+      save(updated);
       if (patch.password !== undefined) revoke(id);
       return view(next);
     },
@@ -638,7 +651,9 @@ export function createStationAccounts(
     remove(id) {
       const accounts = load();
       find(accounts, id);
-      save(accounts.filter(a => a.id !== id));
+      const remaining = accounts.filter(a => a.id !== id);
+      assertAdminRemains(accounts, remaining);
+      save(remaining);
       revoke(id);
     },
 

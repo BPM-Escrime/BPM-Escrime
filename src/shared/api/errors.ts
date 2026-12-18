@@ -107,6 +107,7 @@ export const ERRORS = {
   login_taken: e('conflict', 'Identifiant de compte déjà pris'),
   role_name_taken: e('conflict', 'Nom de rôle déjà pris'),
   role_in_use: e('conflict', 'Rôle encore porté par au moins un compte'),
+  last_admin_required: e('conflict', 'Au moins un compte administrateur doit rester actif'),
   lease_required: e(
     'conflict',
     'Bail de l’épreuve requis : seul le poste qui le tient orchestre (docs/adr/0029)'

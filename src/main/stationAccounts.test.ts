@@ -186,14 +186,41 @@ describe('compte initial du mode --server (docs/adr/0060, lot 2)', () => {
     expect(raw).not.toContain('"password"');
   });
 
-  it('ne recrée rien tant qu’un compte existe, même après suppression de admin', () => {
+  it('ne recrée rien tant qu’un compte existe', () => {
     accounts.ensureInitialAccount();
     const assistant = create();
     accounts.ensureInitialAccount();
     expect(accounts.list().map(a => a.login)).toEqual(['admin', assistant.login]);
-    accounts.remove(accounts.list()[0].id);
+    accounts.remove(assistant.id);
     accounts.ensureInitialAccount();
-    expect(accounts.list().map(a => a.login)).toEqual([assistant.login]);
+    expect(accounts.list().map(a => a.login)).toEqual(['admin']);
+  });
+
+  it('dernier administrateur protégé : suppression et retrait du rôle refusés (ADR-0096 § 3)', () => {
+    accounts.ensureInitialAccount();
+    const assistant = create();
+    const [admin] = accounts.list();
+    expect(() => accounts.remove(admin.id)).toThrowError(
+      expect.objectContaining({ code: 'last_admin_required' })
+    );
+    expect(() => accounts.update(admin.id, { roleIds: ['assistant'] })).toThrowError(
+      expect.objectContaining({ code: 'last_admin_required' })
+    );
+    // Rien n'a été écrit, et un autre compte reste modifiable
+    expect(accounts.list().map(a => a.login)).toEqual(['admin', assistant.login]);
+    accounts.remove(assistant.id);
+    expect(accounts.list().map(a => a.login)).toEqual(['admin']);
+  });
+
+  it('un second administrateur permet de retirer le premier, jamais le dernier (ADR-0096 § 3)', () => {
+    accounts.ensureInitialAccount();
+    const second = accounts.create({ login: 'second', password: PASSWORD, role: 'admin' });
+    const [first] = accounts.list();
+    accounts.remove(first.id);
+    expect(accounts.list().map(a => a.login)).toEqual(['second']);
+    expect(() => accounts.remove(second.id)).toThrowError(
+      expect.objectContaining({ code: 'last_admin_required' })
+    );
   });
 
   it('fichier vide ([]) : le compte initial est créé', () => {

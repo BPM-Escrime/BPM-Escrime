@@ -172,6 +172,20 @@ export const stationAccountOperations = {
     output: z.object({ deleted: z.literal(true) }),
     permissions: ['station:manage_accounts'],
   }),
+  getDefaultAccountRole: query({
+    description:
+      'Rôle présélectionné à la création d’un compte (réglage du poste serveur, défaut assistant) ; ne donne aucun droit tout seul (ADR-0096 § 2).',
+    input: z.object({}),
+    output: z.object({ roleId: z.string() }),
+    permissions: ['station:manage_accounts'],
+  }),
+  setDefaultAccountRole: command({
+    description:
+      'Règle le rôle présélectionné à la création d’un compte : un rôle système sauf admin, ou un rôle personnalisé sans permission station:* ni remote:*. Refus : permission_denied ou role_not_found.',
+    input: z.object({ roleId: z.string().trim().min(1).max(64) }),
+    output: z.object({ roleId: z.string() }),
+    permissions: ['station:manage_accounts'],
+  }),
   listRoles: query({
     description:
       'Rôles personnalisés du multi-poste ; les 8 rôles système, non modifiables, sont fixés par le catalogue (ADR-0054 § 2).',
