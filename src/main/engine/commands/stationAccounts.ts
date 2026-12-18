@@ -390,7 +390,7 @@ export const stationAccountHandlers = {
   deleteStationAccount: refusalsAudited('deleteStationAccount', deleteStationAccount),
   listRoles,
   getDefaultAccountRole,
-  setDefaultAccountRole,
+  setDefaultAccountRole: refusalsAudited('setDefaultAccountRole', setDefaultAccountRole),
   createRole: refusalsAudited('createRole', createRole),
   updateRole: refusalsAudited('updateRole', updateRole),
   deleteRole: refusalsAudited('deleteRole', deleteRole),

@@ -95,6 +95,36 @@ describe('defaultAccountRole (ADR-0096 § 2)', () => {
     expect(h.getDefaultAccountRole(ctx, {})).toEqual({ roleId: 'assistant' });
   });
 
+  it('refus du réglage : une ligne au journal de sécurité (ADR-0054 § 8)', () => {
+    const actor = { source: 'station', author: 'boss@s1' } as CommandContext['actor'];
+    expect(() => h.setDefaultAccountRole({ ...ctx, actor }, { roleId: 'admin' })).toThrow();
+    const lines = fs.readFileSync(path.join(dir, 'station-audit.log'), 'utf8');
+    expect(lines).toContain('setDefaultAccountRole');
+    expect(lines).toContain('permission_denied');
+  });
+
+  it('seul le magasin des comptes écrit station-accounts.json (aucun contournement par réglage ou import)', () => {
+    const root = path.resolve(__dirname, '../..');
+    const writers: string[] = [];
+    const walk = (d: string) => {
+      for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+        const f = path.join(d, e.name);
+        if (e.isDirectory()) walk(f);
+        else if (/\.ts$/.test(e.name) && !/\.test\.ts$/.test(e.name)) {
+          const text = fs.readFileSync(f, 'utf8');
+          if (
+            /['"`]station-accounts\.json['"`]/.test(text) &&
+            /writeFile|rename|atomicWrite/.test(text)
+          ) {
+            writers.push(path.relative(root, f));
+          }
+        }
+      }
+    };
+    walk(root);
+    expect(writers).toEqual(['stationAccounts.ts']);
+  });
+
   it('rôle par défaut supprimé ou devenu puissant : relu comme assistant', () => {
     const role = h.createRole(ctx, { name: 'Pointeur', permissions: ['checkin:write'] }) as {
       id: string;
