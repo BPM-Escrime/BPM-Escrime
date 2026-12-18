@@ -162,6 +162,9 @@ describe('droits du contrat (ADR-0054)', () => {
         'registerArtisticPerformance',
         'importArtisticChoreography',
         'composeArtisticJury',
+        // Accès des juges par code (docs/adr/0098)
+        'configureArtisticJuryAccess',
+        'getArtisticJuryAccessStatus',
         'decideArtisticPenalty',
         'decideArtisticIncident',
         'reopenArtisticPerformance',

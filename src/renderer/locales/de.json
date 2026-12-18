@@ -1777,7 +1777,20 @@
     "devices_none": "Keine Trefferanzeige in der Halle angelegt",
     "opp2_card": "OPP2 (MQTT)",
     "opp2_port": "MQTT-Port",
-    "opp2_clients": "{{n}} MQTT-Client(s)"
+    "opp2_clients": "{{n}} MQTT-Client(s)",
+    "jury_card": "Künstlerische Jury (Eingabe der Wertungen durch die Kampfrichter am Smartphone oder Tablet, per Code)",
+    "jury_qr": "Jury",
+    "jury_open": "Zugang per Code öffnen",
+    "jury_close": "Zugang schließen",
+    "jury_regenerate": "Codes neu erzeugen",
+    "jury_status_open": "Offen",
+    "jury_status_closed": "Geschlossen",
+    "jury_active_count": "Aktive Codes: {{count}}",
+    "jury_codes_title": "Codes der Jurymitglieder, nur einmal angezeigt",
+    "jury_codes_hint": "Geben Sie jedem Code seinem Jurymitglied: er wird danach nicht mehr angezeigt. Neu erzeugen, um neue Codes zu erhalten.",
+    "jury_opened": "Zugang der Jury geöffnet",
+    "jury_closed": "Zugang der Jury geschlossen",
+    "jury_failed": "Zugang der Jury nicht möglich: {{message}}"
   },
   "dtView": {
     "title": "DT-Ansicht",
@@ -5771,5 +5784,16 @@
     "tablet_sync_offline_hint": "Nichts wird gespeichert, solange die Verbindung nicht wieder da ist: Geben Sie die Wertung dann erneut ein.",
     "tablet_no_performance": "Im Moment gibt es keine Darbietung zu bewerten.",
     "tablet_unlinked": "Dieses Konto ist mit keinem Jurymitglied verknüpft: Bitten Sie die technische Leitung, es zu verknüpfen."
+  },
+  "juryPage": {
+    "title": "Wertung der Jury",
+    "loading": "Wird geladen…",
+    "unreachable": "Server nicht erreichbar",
+    "closed": "Der Zugang der Jury ist geschlossen. Bitten Sie die technische Leitung, ihn zu öffnen.",
+    "code": "Code des Jurymitglieds",
+    "login": "Anmelden",
+    "wrong_code": "Unbekannter oder abgelaufener Code",
+    "too_many_attempts": "Zu viele Versuche: Bitte warten Sie, bevor Sie es erneut versuchen",
+    "unlinked": "Dieser Code gehört nicht mehr zu einem Jurymitglied: Bitten Sie die technische Leitung um einen neuen Code."
   }
 }

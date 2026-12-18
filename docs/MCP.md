@@ -244,11 +244,11 @@ compris) reste à faire, de même que le calcul du tableau déplacé de `src/ren
 
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-## Référence des outils (147)
+## Référence des outils (149)
 
 Générée depuis les schémas des outils (`src/main/mcp/*Tools.ts`).
 
-### En lecture (56)
+### En lecture (57)
 
 ### `list_competitions` — Lister les épreuves
 
@@ -688,6 +688,14 @@ Aucun argument.
 | `program` | `single`, `technique`, `free` | oui |  |
 | `judgeId` | string | oui |  |
 
+### `get_artistic_jury_access_status` — État de l’accès des juges par code
+
+*lecture.* État de l’espace « Jury » de la saisie distante : serveur démarré, espace ouvert, juges dont le code est actif et jurés connectés (ADR-0098). Aucun code.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+
 ### `get_artistic_seat` — Place dans le jury artistique
 
 *lecture.* Place de l’appelant dans le jury d’une épreuve artistique : poste local (« station »), Direction technique (« directorate »), compte lié à un juge (« judge ») ou compte sans lien (« none »). Rend le juge lié (absent pour le poste local) et si ce juge préside. Sert à ouvrir la vue du juge sur tablette (ADR-0097 § 7) ; aucune note.
@@ -706,7 +714,7 @@ Aucun argument.
 | `performanceId` | string | oui |  |
 | `viewerJudgeId` | string |  |  |
 
-### En écriture, sur autorisation (91)
+### En écriture, sur autorisation (92)
 
 ### `create_competition` — Créer une épreuve
 
@@ -1573,6 +1581,18 @@ Aucun argument.
 | `judgeId` | string | oui |  |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
+| `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
+### `configure_artistic_jury_access` — Accès des juges par code (saisie distante)
+
+*écriture.* Ouvre ou ferme l’espace « Jury » de la saisie distante de l’épreuve artistique et tire les codes d’accès des juges : un code par juge du jury, rendu une seule fois (le serveur n’en garde que l’empreinte, en mémoire, jamais au journal). « regenerate » remplace tous les codes. Fermer, recomposer le jury, régénérer ou arrêter le serveur invalide codes et sessions (ADR-0098).
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `enabled` | boolean |  |  |
+| `regenerate` | boolean |  |  |
+| `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
 
 ### `report_artistic_penalty` — Signaler une pénalité artistique

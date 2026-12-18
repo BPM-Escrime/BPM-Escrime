@@ -1777,7 +1777,20 @@
     "devices_none": "Ardivink ebet disklêriet er sal",
     "opp2_card": "OPP2 (MQTT)",
     "opp2_port": "Porzh MQTT",
-    "opp2_clients": "{{n}} arval(ed) MQTT"
+    "opp2_clients": "{{n}} arval(ed) MQTT",
+    "jury_card": "Jury artistek (notennadenn ar barnerien war telefon pe tablezenn, dre god)",
+    "jury_qr": "Jury",
+    "jury_open": "Digeriñ an accès dre god",
+    "jury_close": "Serriñ an accès",
+    "jury_regenerate": "Adc'hrouiñ ar c'hodoù",
+    "jury_status_open": "Digor",
+    "jury_status_closed": "Serret",
+    "jury_active_count": "Kodoù actif : {{count}}",
+    "jury_codes_title": "Kodoù ar barnerien, diskouezet an eil gwech hepken",
+    "jury_codes_hint": "Roit pep kod d'e barner : ne vo ket diskouezet kent. Adc'hrouit evit kaout kodoù nevez.",
+    "jury_opened": "Accès ar barnerien digor",
+    "jury_closed": "Accès ar barnerien serret",
+    "jury_failed": "Accès ar barnerien n'eo ket posupl : {{message}}"
   },
   "dtView": {
     "title": "Gwel DT",
@@ -5771,5 +5784,16 @@
     "tablet_sync_offline_hint": "Netra n'eo enrollet betek ma'z eo distroet ar c'hevreadenn : deuit en-dro da enrollañ an notenn.",
     "tablet_no_performance": "Ne bez ket a ziskouezadenn da notenniñ evit ar mare-mañ.",
     "tablet_unlinked": "N'eo kevreet ouzh barnerien ebet eus ar juri ar gont-mañ : goulennit eus ar Renerezh teknikel e kevrefe anezhañ."
+  },
+  "juryPage": {
+    "title": "Notennadur ar jury",
+    "loading": "Karget…",
+    "unreachable": "Servijer dibosupl",
+    "closed": "Serret eo accès ar barnerien. Goulennit eus ar Renerezh teknikel e digorfe anezhañ.",
+    "code": "Kod ar barner",
+    "login": "Kevreañ",
+    "wrong_code": "Kod dianav pe deuet da fin",
+    "too_many_attempts": "Re a dermenoù : gortozit a-raok klask en-dro",
+    "unlinked": "Ar c'hod-mañ ne glot ken gant barner ebet eus ar jury : goulennit ur c'hod nevez gant ar Renerezh teknikel."
   }
 }

@@ -1,6 +1,6 @@
 # ADR-0097 — Escrime artistique : comptes du réseau liés aux juges, bulletin personnel et notes confidentielles
 
-- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « ADR autorisé », message du 2026-12-17 qui demande de reprendre les issues de l'escrime artistique ; lot demandé : reprise de l'épique #2302) ; amendée le 2026-12-18 (§ 5 : requête `listArtisticJudgeAccounts` et écran de liaison du jury ; validée par le mainteneur : « Amendement. Validé et go, puis merge », message du 2026-12-18) ; amendée une seconde fois le 2026-12-18 (§ 6 : reprise, retransmission, conflits et accès révoqué, EA-12b ; validée par le mainteneur : « Valide § 6, puis merge », réponse du 2026-12-18 ; § 2 et § 4 réécrits à leur place) ; amendée une troisième fois le 2026-12-18 (§ 7 : vue du juge sur tablette, requête `getArtisticSeat`, EA-12b ; validée par le mainteneur : « Valide § 7, puis merge », réponse du 2026-12-18 au texte du § 7 ; § 6 « Hors lot » réécrit à sa place)
+- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « ADR autorisé », message du 2026-12-17 qui demande de reprendre les issues de l'escrime artistique ; lot demandé : reprise de l'épique #2302) ; amendée le 2026-12-18 (§ 5 : requête `listArtisticJudgeAccounts` et écran de liaison du jury ; validée par le mainteneur : « Amendement. Validé et go, puis merge », message du 2026-12-18) ; amendée une seconde fois le 2026-12-18 (§ 6 : reprise, retransmission, conflits et accès révoqué, EA-12b ; validée par le mainteneur : « Valide § 6, puis merge », réponse du 2026-12-18 ; § 2 et § 4 réécrits à leur place) ; amendée une troisième fois le 2026-12-18 (§ 7 : vue du juge sur tablette, requête `getArtisticSeat`, EA-12b ; validée par le mainteneur : « Valide § 7, puis merge », réponse du 2026-12-18 au texte du § 7 ; § 6 « Hors lot » réécrit à sa place) ; complétée le 2026-12-18 par l'[ADR-0098](0098-escrime-artistique-saisie-distante-juges.md) § 5 (juré connecté par code, sans compte : acteur `tablet` marqué `jury:<juge>`, mêmes garde-fous que §§ 2 et 3 ; validée par le mainteneur : « Valide ADR-0098, go »)
 - **Date** : 2026-12-17
 - **Tickets** : EA-12a #2315 (droits et transport des tablettes) ; EA-09 #2312 ; EA-11 #2314 ; épique #2302 ; s'appuie sur [ADR-0088](0088-escrime-artistique-journal-contrat.md) (journal, contrat), [ADR-0090](0090-escrime-artistique-deliberation-cartons.md) (délibération), [ADR-0029](0029-multi-poste-roles-bail.md) et [ADR-0054](0054-amendement-0029-rbac-granulaire.md) (comptes, droits, portées), [ADR-0007](0007-format-evenement.md), [ADR-0009](0009-codes-erreur.md)
 
@@ -30,14 +30,14 @@ l'inverse : « les notes des autres juges restent confidentielles pour tout comp
    n'importe quel juge, comme avant. Pour un acteur `station` (compte du réseau, ADR-0029), le moteur
    refuse `artistic_judge_forbidden` (catégorie `permission`) toute écriture ou lecture de bulletin
    (`submitArtisticBallot`, `closeArtisticBallot`, `getArtisticBallot`, `reportArtisticPenalty`,
-   `correctArtisticPenaltyReport`) au nom d'un juge auquel le compte n'est pas lié. Un juge sans
+   `correctArtisticPenaltyReport`) au nom d'un juge auquel le compte n'est pas lié _(amendé le 2026-12-18 : ajout, ADR-0098 § 5 : un juré connecté par code, acteur `tablet` marqué `jury:<juge>`, est traité de même, lié à son seul juge, sans registre des comptes)_. Un juge sans
    lien n'est donc saisissable que depuis le poste local. La Direction technique n'y échappe pas : un
    compte de la Direction lié à un juge (président-juge) saisit pour ce juge, jamais pour un autre. Le droit de saisie du contrat reste
    exigé en plus par le transport (ADR-0029, `wsAccountRefusal`) : la liaison restreint, elle
    n'accorde rien. La révocation d'un compte ferme sa session au prochain appel (ADR-0029) et, pour la
    saisie artistique, le moteur refuse aussi un compte supprimé, même lié à un juge (§ 6)
    _(amendé le 2026-12-18 : remplace « La révocation d'un compte reste celle de l'ADR-0029 (session fermée au prochain appel) ; le lien n'y change rien. »)_.
-3. **Confidentialité des notes individuelles.** Pour un acteur `station` qui n'est pas de la
+3. **Confidentialité des notes individuelles** _(amendé le 2026-12-18 : ajout, ADR-0098 § 5 : le juré connecté par code, jamais de la Direction, est traité comme un compte lié à son seul juge)_. Pour un acteur `station` qui n'est pas de la
    Direction technique de l'épreuve (aucune permission du groupe « composer l'épreuve » dont la
    portée couvre cette épreuve et qu'aucun retrait couvrant cette épreuve n'annule) :
    - `getArtisticState`, `getArtisticReport` et `getArtisticResultsFile` ne renvoient que les notes

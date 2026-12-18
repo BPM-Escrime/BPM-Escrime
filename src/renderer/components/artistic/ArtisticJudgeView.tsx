@@ -24,7 +24,8 @@ const SYNC_BADGE: Record<ArtisticSyncState, string> = {
 };
 
 interface Props {
-  competition: Competition;
+  /** Identifiant et titre suffisent : la page jury n'a pas lu l'épreuve entière (ADR-0098 § 6) */
+  competition: Pick<Competition, 'id' | 'title'>;
   judgeId: string;
   president: boolean;
 }

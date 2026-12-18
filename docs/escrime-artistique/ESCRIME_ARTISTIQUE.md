@@ -129,6 +129,22 @@ l'application web du poste, [ADR-0060](../adr/0060-mode-serveur-application-web.
 chronométreurs ne sont pas liés à un compte ; la reprise et les conflits de saisie entre plusieurs
 tablettes sont garantis par la révision du journal, sans essai terrain.
 
+## Juges sur téléphone ou tablette, sans compte
+
+Le juré n'a pas besoin d'un compte BPM : la saisie distante du poste du DT sert une page dédiée.
+
+1. Démarrez la **saisie distante** de l'épreuve, composez le jury.
+2. Dans l'écran de la saisie distante, volet **Jury artistique**, cliquez **Ouvrir l'accès par code** :
+   un code de 10 signes par juge s'affiche, **une seule fois**. Remettez-le au juré (le serveur n'en garde
+   que l'empreinte, en mémoire ; rien au journal).
+3. Le juré ouvre l'adresse `/jury/` du volet (QR code possible), saisit son code et note **sa feuille**
+   seulement. Les notes de ses pairs ne lui sont jamais montrées ; les envois sont rejoués sans doublon.
+4. **Fermer l'accès**, recomposer le jury, régénérer les codes ou arrêter la saisie distante invalide les
+   codes et ferme les pages ouvertes. Les codes ne survivent pas à un redémarrage du serveur.
+
+Décision : [ADR-0098](../adr/0098-escrime-artistique-saisie-distante-juges.md). La délibération du président
+et les chronométreurs sur téléphone ne sont pas livrés.
+
 ## Plan de secours
 
 | Panne                              | Que faire                                                                                                                                                                             |
