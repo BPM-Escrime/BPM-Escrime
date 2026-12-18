@@ -16,7 +16,7 @@ electron . --server --ozone-platform=headless
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
 | `--server` ou `BPM_ESCRIME_SERVER=1` | Allume le serveur du poste pour cette exécution. Implique `--headless`. N'écrit jamais `station-server.json`. |
 | `--server-port=N`                    | Port d'écoute, de 1024 à 65535 (8065 par défaut, port libre suivant si occupé).                               |
-| `--server-http`                      | HTTP au lieu de HTTPS (HTTPS par défaut, certificat auto-signé du poste).                                     |
+| `--server-http`                      | HTTP au lieu de HTTPS, servi sur `127.0.0.1` seulement (HTTPS par défaut, certificat auto-signé du poste).    |
 | `--ozone-platform=headless`          | Linux uniquement, à passer sur la ligne de commande : sans cette option, Electron exige un écran X.           |
 
 Au démarrage, la sortie standard porte une ligne JSON `{"url": "…"}` (et l'empreinte du certificat en HTTPS).
@@ -42,6 +42,14 @@ Un avertissement est écrit sur la sortie standard et dans le journal tant que l
 | fichiers du build                             | public            | JS, CSS, polices de `dist/web` (sans données)                                                     |
 
 Hors `--server`, le poste de bureau ne sert que la connexion des comptes et `/api` (mode client-serveur) : `/` et `/login` répondent 404.
+
+## Réseau et verrou (ADR-0080)
+
+- Toute requête d'une adresse hors du réseau autorisé reçoit `403 permission_denied`, même avec un jeton valide. Autorisé : la boucle locale et les plages privées (10/8, 172.16/12, 192.168/16, lien local) ; avec `allowedSubnet` (ex. `"192.168.10.0/24"`) dans `station-server.json`, ce sous-réseau seulement (valeur invalide ignorée).
+- HTTPS hors boucle locale. `--server-http` n'écoute que sur `127.0.0.1`.
+- Connexion : 5 échecs consécutifs d'un compte depuis une adresse, puis verrou de 15 minutes (`429`, `Retry-After`) ; un autre compte n'est pas touché ; le succès remet à zéro.
+- Chaque démarrage écrit dans le journal l'interface, le protocole et le réseau retenus.
+- Pas encore livré (lots suivants) : assistant de premier démarrage qui écrit `allowedSubnet`, repli sur le sous-réseau de l'interface active.
 
 ## Droits
 

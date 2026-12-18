@@ -129,3 +129,24 @@ describe('MinuteRateLimiter', () => {
     expect(l.hit('ip')).toBe(true);
   });
 });
+
+describe('LoginGuard : verrou fixe de --server (ADR-0080 point 4)', () => {
+  it('5 échecs puis 15 minutes exactement, sans croissance exponentielle', async () => {
+    vi.useFakeTimers();
+    const lockMs = 15 * 60_000;
+    const guard = new LoginGuard(() => {}, lockMs);
+    guard.failureDelayMs = 0;
+    for (let i = 0; i < 4; i++) await guard.recordFailure('10.0.0.5|admin', 'station');
+    expect(guard.check('10.0.0.5|admin', 'station')).toBeNull();
+    await guard.recordFailure('10.0.0.5|admin', 'station');
+    expect(guard.check('10.0.0.5|admin', 'station')).toEqual({ retryAfterSec: lockMs / 1000 });
+    // Un autre compte depuis la même adresse n'est pas verrouillé
+    expect(guard.check('10.0.0.5|autre', 'station')).toBeNull();
+    // Sixième échec après le verrou : toujours 15 minutes, pas 30
+    vi.advanceTimersByTime(lockMs + 1000);
+    await guard.recordFailure('10.0.0.5|admin', 'station');
+    expect(guard.check('10.0.0.5|admin', 'station')).toEqual({ retryAfterSec: lockMs / 1000 });
+    guard.recordSuccess('10.0.0.5|admin');
+    expect(guard.check('10.0.0.5|admin', 'station')).toBeNull();
+  });
+});

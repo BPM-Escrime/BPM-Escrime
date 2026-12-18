@@ -209,7 +209,14 @@ export class LoginGuard {
   failureDelayMs = 300;
 
   /** onLockout : alerte opérateur lors d'un blocage. */
-  constructor(private readonly onLockout: (message: string) => void = () => {}) {}
+  /**
+   * onLockout : alerte opérateur lors d'un blocage. fixedLockMs : durée de blocage constante au
+   * seuil, au lieu de l'exponentielle (poste serveur `--server`, ADR-0080 point 4).
+   */
+  constructor(
+    private readonly onLockout: (message: string) => void = () => {},
+    private readonly fixedLockMs?: number
+  ) {}
 
   /** Retourne null si autorisé, sinon le délai d'attente en secondes. */
   check(ip: string, target: string): { retryAfterSec: number } | null {
@@ -234,10 +241,9 @@ export class LoginGuard {
     f.fails++;
     f.lastFailAt = now;
     if (f.fails >= this.lockoutThreshold) {
-      const lockMs = Math.min(
-        this.lockoutMaxMs,
-        this.lockoutBaseMs * 2 ** (f.fails - this.lockoutThreshold)
-      );
+      const lockMs =
+        this.fixedLockMs ??
+        Math.min(this.lockoutMaxMs, this.lockoutBaseMs * 2 ** (f.fails - this.lockoutThreshold));
       f.lockedUntil = now + lockMs;
       const msg = `[Sécurité] ${f.fails} échecs de connexion depuis ${ip} (cible ${target}) — bloqué ${Math.round(lockMs / 1000)} s`;
       logger.warn(LogCategory.NETWORK, `[RemoteScoreServer] ${msg}`);

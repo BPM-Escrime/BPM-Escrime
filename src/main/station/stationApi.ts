@@ -27,6 +27,12 @@ export const STATION_LOGIN_PATH = '/api/station/login';
 export const STATION_PASSWORD_PATH = '/api/station/password';
 const LOGIN_TARGET = 'station';
 
+/** Clé du verrou de connexion : l'adresse, ou compte + adresse en --server (ADR-0080 point 4) */
+function lockKey(deps: { lockByAccount?: boolean }, ip: string, login: unknown): string {
+  if (!deps.lockByAccount) return ip;
+  return `${ip}|${typeof login === 'string' ? login.trim().toLowerCase().slice(0, 64) : ''}`;
+}
+
 export class StationApiAccess {
   private nsp: Namespace | null = null;
   private offRevoked: (() => void) | null = null;
@@ -84,6 +90,8 @@ export class StationApiAccess {
       clientIp: (req: express.Request) => string;
       /** Mode --server : route de changement du mot de passe initial */
       initialPasswordChange?: boolean;
+      /** --server : le verrou de connexion compte par compte et adresse (ADR-0080 point 4) */
+      lockByAccount?: boolean;
     }
   ): void {
     // Débit par IP, en plus de LoginGuard : 60 requêtes/min
@@ -96,14 +104,14 @@ export class StationApiAccess {
       message: { success: false, error: 'too_many_attempts' },
     });
     app.post(STATION_LOGIN_PATH, limiter, async (req, res) => {
-      const ip = deps.clientIp(req);
+      const { login, password } = (req.body ?? {}) as { login?: unknown; password?: unknown };
+      const ip = lockKey(deps, deps.clientIp(req), login);
       const limited = deps.loginGuard.check(ip, LOGIN_TARGET);
       if (limited) return sendLoginLimited(res, limited);
       const accounts = this.accounts();
       if (!accounts?.hasAccounts()) {
         return res.status(403).json({ success: false, closed: true });
       }
-      const { login, password } = (req.body ?? {}) as { login?: unknown; password?: unknown };
       const account = await accounts.authenticate(login, password);
       if (!account) {
         await deps.loginGuard.recordFailure(ip, LOGIN_TARGET);
@@ -137,16 +145,16 @@ export class StationApiAccess {
 
     if (deps.initialPasswordChange) {
       app.post(STATION_PASSWORD_PATH, limiter, async (req, res) => {
-        const ip = deps.clientIp(req);
-        const limited = deps.loginGuard.check(ip, LOGIN_TARGET);
-        if (limited) return sendLoginLimited(res, limited);
-        const accounts = this.accounts();
-        if (!accounts) return res.status(403).json({ success: false, closed: true });
         const body = (req.body ?? {}) as {
           login?: unknown;
           password?: unknown;
           newPassword?: unknown;
         };
+        const ip = lockKey(deps, deps.clientIp(req), body.login);
+        const limited = deps.loginGuard.check(ip, LOGIN_TARGET);
+        if (limited) return sendLoginLimited(res, limited);
+        const accounts = this.accounts();
+        if (!accounts) return res.status(403).json({ success: false, closed: true });
         try {
           const changed = await accounts.changeInitialPassword(
             body.login,

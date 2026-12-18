@@ -112,3 +112,48 @@ describe('startStationForRun : compte initial à changer', () => {
     expect(out).not.toHaveBeenCalled();
   });
 });
+
+describe('garde réseau et verrou de --server (ADR-0080)', () => {
+  it('requête hors du réseau autorisé : 403 permission_denied, la suite n’est pas appelée', async () => {
+    const { networkGate } = await import('./stationServer');
+    const { parseSubnet } = await import('../../shared/domain/stations/networkGuard');
+    const call = (ip: string | undefined, subnet = null as ReturnType<typeof parseSubnet>) => {
+      let status = 0;
+      let body: unknown;
+      let nexted = false;
+      networkGate(subnet)(
+        { socket: { remoteAddress: ip } },
+        {
+          status: code => {
+            status = code;
+            return { json: b => (body = b) };
+          },
+        },
+        () => (nexted = true)
+      );
+      return { status, body, nexted };
+    };
+    expect(call('8.8.8.8')).toEqual({
+      status: 403,
+      body: { success: false, error: 'permission_denied' },
+      nexted: false,
+    });
+    expect(call('192.168.1.9').nexted).toBe(true);
+    expect(call('::ffff:127.0.0.1').nexted).toBe(true);
+    expect(call('192.168.1.9', parseSubnet('10.0.0.0/24')).status).toBe(403);
+    expect(call(undefined).status).toBe(403);
+  });
+
+  it('sous-réseau lu dans station-server.json ; valeur invalide : plages privées', async () => {
+    const { readAllowedSubnet } = await import('./stationServer');
+    const fs = await import('fs');
+    const os = await import('os');
+    const path = await import('path');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bpm-subnet-'));
+    expect(readAllowedSubnet(dir)).toBeNull();
+    fs.writeFileSync(path.join(dir, 'station-server.json'), '{"allowedSubnet":"10.4.0.0/16"}');
+    expect(readAllowedSubnet(dir)?.bits).toBe(16);
+    fs.writeFileSync(path.join(dir, 'station-server.json'), '{"allowedSubnet":"n’importe quoi"}');
+    expect(readAllowedSubnet(dir)).toBeNull();
+  });
+});

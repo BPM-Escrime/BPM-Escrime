@@ -676,6 +676,67 @@ d('mode serveur --server : réglages de l\u2019exécution seulement (docs/adr/00
   });
 });
 
+d('--server : périmètre réseau et verrou (ADR-0080)', () => {
+  const ACCOUNT_PASSWORD = 'mot-de-passe-assistant';
+  it('--server-http : HTTP seulement sur la boucle locale, même si une autre interface est demandée', async () => {
+    const port = somePort();
+    const serverRun = createStationServer({
+      db,
+      userDataDir: () => dir,
+      accounts: () => accounts,
+      host: '0.0.0.0',
+      reserve,
+      runOverride: { enabled: true, port, useHttps: false },
+    });
+    try {
+      const status = await serverRun.apply();
+      expect(status.running).toBe(true);
+      expect(status.url).toBe(`http://127.0.0.1:${status.actualPort}`);
+    } finally {
+      await serverRun.stop();
+    }
+  });
+
+  it('--server : verrou de 15 min par compte et adresse, un autre compte reste servi, journal de démarrage', async () => {
+    const port = somePort();
+    const info = vi.spyOn(logger, 'info');
+    const serverRun = createStationServer({
+      db,
+      userDataDir: () => dir,
+      accounts: () => accounts,
+      host: '127.0.0.1',
+      reserve,
+      runOverride: { enabled: true, port, useHttps: false },
+    });
+    try {
+      await serverRun.apply();
+      expect(
+        info.mock.calls.some(c => String(c[1]).includes('--server : écoute 127.0.0.1, HTTP'))
+      ).toBe(true);
+      const at = `http://127.0.0.1:${port}`;
+      const login = (who: string, password: string) =>
+        fetch(`${at}${STATION_LOGIN_PATH}`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ login: who, password }),
+        });
+      accounts.create({ login: 'b1', password: ACCOUNT_PASSWORD, role: 'assistant' });
+      const statuses: number[] = [];
+      for (let i = 0; i < 6; i++) statuses.push((await login('b1', 'faux')).status);
+      expect(statuses.slice(0, 5).every(st => st === 401)).toBe(true);
+      const locked = await login('b1', ACCOUNT_PASSWORD);
+      expect(locked.status).toBe(429);
+      expect(Number(locked.headers.get('retry-after'))).toBeGreaterThan(14 * 60);
+      // Un autre compte, même adresse : pas verrouillé
+      accounts.create({ login: 'b2', password: ACCOUNT_PASSWORD, role: 'assistant' });
+      expect((await login('b2', ACCOUNT_PASSWORD)).status).toBe(200);
+    } finally {
+      info.mockRestore();
+      await serverRun.stop();
+    }
+  });
+});
+
 d('--server : compte admin de bout en bout sur /api (ADR-0060, lot 3)', () => {
   it('admin ouvre /api : fonctions du poste servies, dossiers et chemins refusés ou retirés', async () => {
     const port = somePort();

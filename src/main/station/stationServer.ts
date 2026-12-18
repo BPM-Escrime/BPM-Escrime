@@ -14,6 +14,11 @@ import type { DatabaseManager } from '../../database';
 import { ensureCert } from '../certManager';
 import { LoginGuard } from '../remote/auth';
 import { normalizeIp, localIPv4Address } from '../remote/network';
+import {
+  isAddressAllowed,
+  parseSubnet,
+  type Subnet,
+} from '../../shared/domain/stations/networkGuard';
 import { findFreePort } from '../remote/portProbe';
 import { createHttpListener, isAllowedOrigin } from '../remote/serverSetup';
 import { stationAccounts, type StationAccounts } from '../stationAccounts';
@@ -32,6 +37,39 @@ export const DEFAULT_STATION_SERVER_SETTINGS: StationServerSettings = {
   startAtLaunch: false,
 };
 const FILE = 'station-server.json';
+/** Boucle locale : seule interface où `--server-http` sert du HTTP (ADR-0080 point 3) */
+export const LOOPBACK_HOST = '127.0.0.1';
+/** Verrou de connexion de `--server` : 5 échecs, 15 minutes (ADR-0080 réponse 4) */
+export const SERVER_LOCKOUT_MS = 15 * 60_000;
+
+/**
+ * Sous-réseau autorisé de `--server` (ADR-0080 point 2), lu dans station-server.json
+ * (`allowedSubnet`, écrit par l'assistant de premier démarrage). Absent ou invalide : plages privées.
+ */
+/** Intergiciel du réseau autorisé : 403 `permission_denied` hors du réseau, jeton ou non (ADR-0080) */
+export function networkGate(
+  subnet: Subnet | null
+): (
+  req: { socket?: { remoteAddress?: string } },
+  res: { status(code: number): { json(body: unknown): unknown } },
+  next: () => void
+) => void {
+  return (req, res, next) => {
+    if (isAddressAllowed(req.socket?.remoteAddress, subnet)) return next();
+    res.status(403).json({ success: false, error: 'permission_denied' });
+  };
+}
+
+export function readAllowedSubnet(dir: string): Subnet | null {
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(dir, 'station-server.json'), 'utf-8')) as {
+      allowedSubnet?: unknown;
+    } | null;
+    return parseSubnet(raw?.allowedSubnet);
+  } catch {
+    return null;
+  }
+}
 /** Nouvelles tentatives sur le port suivant quand l'écoute échoue malgré le sondage (course) */
 const START_RETRIES = 3;
 /**
@@ -168,6 +206,8 @@ export interface StationServer {
 interface Running {
   /** Port demandé dans les réglages (le port écouté peut être le suivant) */
   requested: number;
+  /** Interface écoutée */
+  host: string;
   port: number;
   useHttps: boolean;
   fingerprint?: string;
@@ -179,7 +219,10 @@ const isAddressInUse = (e: unknown): boolean =>
   (e as NodeJS.ErrnoException | null)?.code === 'EADDRINUSE';
 
 export function createStationServer(opts: StationServerOptions): StationServer {
-  const host = opts.host ?? '0.0.0.0';
+  const configuredHost = opts.host ?? '0.0.0.0';
+  /** `--server-http` : HTTP seulement sur la boucle locale (ADR-0080 point 3) */
+  const hostFor = (s: StationServerSettings): string =>
+    opts.runOverride !== undefined && !s.useHttps ? LOOPBACK_HOST : configuredHost;
   const reserve = opts.reserve ?? new Set<number>();
   const localAddress = opts.localAddress ?? localIPv4Address;
   const listeners = new Set<(status: StationServerStatus) => void>();
@@ -205,7 +248,7 @@ export function createStationServer(opts: StationServerOptions): StationServer {
       ...s,
       running: true,
       actualPort: running.port,
-      url: `${running.useHttps ? 'https' : 'http'}://${host === '0.0.0.0' ? localAddress() : host}:${running.port}`,
+      url: `${running.useHttps ? 'https' : 'http'}://${running.host === '0.0.0.0' ? localAddress() : running.host}:${running.port}`,
       ...(running.fingerprint ? { fingerprint: running.fingerprint } : {}),
     };
   };
@@ -215,25 +258,42 @@ export function createStationServer(opts: StationServerOptions): StationServer {
     for (const l of listeners) l(current);
   };
 
-  async function listen(port: number, tls: { cert: string; key: string } | undefined) {
+  async function listen(
+    port: number,
+    host: string,
+    tls: { cert: string; key: string } | undefined
+  ) {
     const app = express();
     app.disable('x-powered-by');
+    // --server : toute requête hors du réseau autorisé est refusée, même avec un jeton valide
+    // (ADR-0080 point 2) ; hors --server, le serveur du poste reste inchangé (ADR-0029)
+    const guarded = opts.runOverride !== undefined;
+    const subnet = guarded ? readAllowedSubnet(opts.userDataDir()) : null;
+    if (guarded) app.use(networkGate(subnet));
     app.use(express.json({ limit: '10kb' }));
     const server = createHttpListener(app, tls);
     const io = new SocketIOServer(server, {
       maxHttpBufferSize: 1e6,
       // Origine vérifiée à la poignée de main (WebSocket n'est pas soumis au CORS navigateur)
       allowRequest: (req, callback) => {
+        if (guarded && !isAddressAllowed(req.socket?.remoteAddress, subnet)) {
+          return callback(null, false);
+        }
         callback(null, isAllowedOrigin(req.headers.origin, req.headers.host));
       },
     });
-    const loginGuard = new LoginGuard(msg => logger.warn(LogCategory.NETWORK, msg));
+    // --server : 5 échecs puis 15 minutes de verrou, par compte et adresse (ADR-0080 point 4)
+    const loginGuard = new LoginGuard(
+      msg => logger.warn(LogCategory.NETWORK, msg),
+      guarded ? SERVER_LOCKOUT_MS : undefined
+    );
     const access = new StationApiAccess(opts.accounts);
     access.registerRoutes(app, {
       loginGuard,
       clientIp: req => normalizeIp(req.socket?.remoteAddress ?? 'unknown'),
       // Seul --server sert le changement du mot de passe initial (ADR-0060)
       initialPasswordChange: opts.runOverride !== undefined,
+      lockByAccount: guarded,
     });
     // Application web : seulement en --server (ADR-0060 lot 5) ; absente sans build web
     if (opts.runOverride !== undefined) {
@@ -287,6 +347,7 @@ export function createStationServer(opts: StationServerOptions): StationServer {
 
   async function start(s: StationServerSettings): Promise<void> {
     error = undefined;
+    const host = hostFor(s);
     const first = await findFreePort(s.port, host, p => reserve.has(p));
     if (first === undefined) {
       error = 'port_in_use';
@@ -308,19 +369,23 @@ export function createStationServer(opts: StationServerOptions): StationServer {
     }
     for (let attempt = 0; ; attempt++) {
       try {
-        const { close, sessions } = await listen(candidate, tls);
+        const { close, sessions } = await listen(candidate, host, tls);
         reserve.add(candidate);
         running = {
           requested: s.port,
           port: candidate,
           useHttps: s.useHttps,
+          host,
           fingerprint,
           close,
           sessions,
         };
         logger.info(
           LogCategory.NETWORK,
-          `[StationServer] Mode serveur en marche sur le port ${candidate}`
+          `[StationServer] Mode serveur en marche sur le port ${candidate}` +
+            (opts.runOverride !== undefined
+              ? ` (--server : écoute ${host}, ${s.useHttps ? 'HTTPS' : 'HTTP'}, accès ${readAllowedSubnet(opts.userDataDir()) ? 'sous-réseau saisi' : 'boucle locale et plages privées'})`
+              : '')
         );
         return;
       } catch (e) {
