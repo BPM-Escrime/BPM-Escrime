@@ -14,15 +14,15 @@ Il **n’existe pas de second mode de notation N2 = somme de cinq notes sur 2** 
 
 ## Correspondance entre les cellules Excel et le calcul BellePoule
 
-| Source                            | Excel original                                                | BellePoule Modern : cible 2026-2027                                                                         |
-| --------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `Technique!C/E/G` lignes 2–26     | `C = B×0,8`, `E = D×0,9`, `G = F×1`                           | Identique : note pondérée par phrase                                                                        |
-| `Technique!I27:I29`               | Somme pondérée, nombre de phrases notées, N1 = somme / nombre | Identique dans le principe ; pas de limite fixée à 25 phrases                                               |
-| `Artistique!F3:F7`                | 5 notes de 0 à 2 (pas 0,25)                                   | **5 notes de 0 à 10**, une pour chaque critère officiel                                                     |
-| `Artistique!F8`                   | `SUM(F3:F7)`                                                  | **`AVERAGE(5 critères)`**                                                                                   |
-| `Artistique!F9`, `NOTE FINALE!F4` | `=Technique!I29*2+F8`                                         | **`NFJ = 2×N1 + N2`** (N2 fédéral)                                                                          |
-| `NOTE FINALE!F17`                 | Ajout immédiat des cartons signés                             | Ne pas recopier : seules les pénalités **validées** lors de la délibération modifient le résultat collectif |
-| `Données!A14:A22`                 | Valeurs N2 historiques de 0 à 2                               | Pas de liste d’échelle N2 héritée ; bornes selon profil fédéral                                             |
+| Source | Excel original | BellePoule Modern : cible 2026-2027 |
+|---|---|---|
+| `Technique!C/E/G` lignes 2–26 | `C = B×0,8`, `E = D×0,9`, `G = F×1` | Identique : note pondérée par phrase |
+| `Technique!I27:I29` | Somme pondérée, nombre de phrases notées, N1 = somme / nombre | Identique dans le principe ; pas de limite fixée à 25 phrases |
+| `Artistique!F3:F7` | 5 notes de 0 à 2 (pas 0,25) | **5 notes de 0 à 10**, une pour chaque critère officiel |
+| `Artistique!F8` | `SUM(F3:F7)` | **`AVERAGE(5 critères)`** |
+| `Artistique!F9`, `NOTE FINALE!F4` | `=Technique!I29*2+F8` | **`NFJ = 2×N1 + N2`** (N2 fédéral) |
+| `NOTE FINALE!F17` | Ajout immédiat des cartons signés | Ne pas recopier : seules les pénalités **validées** lors de la délibération modifient le résultat collectif |
+| `Données!A14:A22` | Valeurs N2 historiques de 0 à 2 | Pas de liste d’échelle N2 héritée ; bornes selon profil fédéral |
 
 ## Formules cibles
 
@@ -49,21 +49,21 @@ NFP = agrégation réglementaire des NFJ − pénalités validées
 ## Fixture chiffrée officielle cible (adaptation N2)
 
 | Phrase | Difficulté | Note brute | Note pondérée |
-| ------ | ---------- | ---------: | ------------: |
-| 1      | Simple     |         10 |             8 |
-| 2      | Complexe   |          8 |           7,2 |
-| 3      | Avancée    |          9 |             9 |
+|---|---|---:|---:|
+| 1 | Simple | 10 | 8 |
+| 2 | Complexe | 8 | 7,2 |
+| 3 | Avancée | 9 | 9 |
 
 `N1 = (8 + 7,2 + 9) / 3 = 8,066666…`
 
-| Critère artistique fédéral  | Note sur 10 |
-| --------------------------- | ----------: |
-| Compréhension de l’histoire |        7,50 |
-| Scénographie                |        8,75 |
-| Espace scénique             |        6,25 |
-| Harmonie                    |        7,50 |
-| Interprétation              |       10,00 |
-| **Moyenne N2**              |    **8,00** |
+| Critère artistique fédéral | Note sur 10 |
+|---|---:|
+| Compréhension de l’histoire | 7,50 |
+| Scénographie | 8,75 |
+| Espace scénique | 6,25 |
+| Harmonie | 7,50 |
+| Interprétation | 10,00 |
+| **Moyenne N2** | **8,00** |
 
 `NFJ = 2×8,066666… + 8 = 24,133333… / 30`, avant arrondi ou pénalité.
 
