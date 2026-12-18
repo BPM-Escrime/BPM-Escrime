@@ -120,7 +120,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 38 | 355 |
-| `src/main/` | 257 | 2587 |
+| `src/main/` | 257 | 2590 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 70 | 382 |
 | `src/renderer/components/` | 225 | 1519 |
@@ -138,13 +138,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 160 | 2146 |
+| `src/shared/domain/` | 161 | 2151 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1037** | **9147** |
+| **Total** | **1038** | **9155** |
 
-Unitaires : 1008 fichiers, 9077 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1009 fichiers, 9085 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3233,7 +3233,7 @@ Unitaires : 1008 fichiers, 9077 tests. E2E : 29 fichiers, 70 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/autosaveBackup.test.ts</code> — 7 tests</summary>
+<summary><code>src/main/autosaveBackup.test.ts</code> — 10 tests</summary>
 
 - **runBackupAutosave**
   - écrit la base complète dans le dossier global
@@ -3244,6 +3244,11 @@ Unitaires : 1008 fichiers, 9077 tests. E2E : 29 fichiers, 70 tests (comptage sta
 - **competitionAutosaveName**
   - assainit le titre et ajoute un suffixe d’id
   - titre vide → « competition »
+- **runBackupAutosave — sauvegardes quotidiennes (--server)**
+  - copie du jour, une seule par jour, 7 gardées
+  - rien hors --server
+- **autosaveOptionsFor**
+  - rotation quotidienne en --server seulement
 
 </details>
 
@@ -16761,6 +16766,18 @@ Unitaires : 1008 fichiers, 9077 tests. E2E : 29 fichiers, 70 tests (comptage sta
   - retirer club:write sur une arme garde la lecture de cette arme
   - un gestionnaire limité à une arme n’attribue pas club:read sur tout le poste
   - un rôle personnalisé reçoit club:write sur une arme
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/stations/dailyBackups.test.ts</code> — 5 tests</summary>
+
+- **planDailyBackups**
+  - crée la sauvegarde du jour si absente
+  - ne recrée pas celle du jour
+  - garde les 7 plus récentes et supprime les plus anciennes
+  - ne touche jamais un fichier étranger
+  - garde toujours celle du jour même avec keep=0
 
 </details>
 
