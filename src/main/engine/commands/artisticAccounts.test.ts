@@ -676,7 +676,24 @@ d('comptes du réseau liés aux juges (docs/adr/0097)', () => {
     const logins = list.map((a: { login: string }) => a.login);
     expect(logins).toEqual(expect.arrayContaining(['juge1', 'juge2', 'juge3', 'sans-lien', 'dt']));
     expect(logins).not.toContain('autre-epreuve');
-    expect(list.every((a: { accountId: string }) => typeof a.accountId === 'string')).toBe(true);
+    // Identifiant et nom de connexion seulement : ni rôle, ni mot de passe, ni empreinte
+    for (const a of list) expect(Object.keys(a).sort()).toEqual(['accountId', 'login']);
+    expect(JSON.stringify(list)).not.toMatch(/role|password|hash|salt/i);
+  });
+
+  it('écran de liaison : jamais servi à un compte du réseau sans bail, ni au compte de saisie ni au public', () => {
+    const refusal = (role: 'assistant' | 'checkIn' | 'public' | 'competitionDirector') =>
+      wsAccountRefusal(
+        'listArtisticJudgeAccounts',
+        { competitionId: 'c1' },
+        { id: `compte-${role}`, role, competitionIds: [] },
+        'poste'
+      )?.code ?? 'ok';
+    expect(refusal('assistant')).toBe('permission_denied');
+    expect(refusal('checkIn')).toBe('permission_denied');
+    expect(refusal('public')).toBe('permission_denied');
+    // Même la Direction technique : requête d'orchestration, réservée au poste (ADR-0054)
+    expect(refusal('competitionDirector')).toBe('lease_required');
   });
 
   it('écran de liaison : vide sans compte du réseau, et épreuve inconnue refusée', async () => {

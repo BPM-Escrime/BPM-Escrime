@@ -71,7 +71,7 @@ l'inverse : « les notes des autres juges restent confidentielles pour tout comp
    identifiant et nom de connexion des comptes qui voient l'épreuve, ni rôle ni mot de passe, liste
    vide sur un poste sans comptes. `listStationAccounts` (`station:manage_accounts`, fonction du
    poste, jamais servie sur le réseau) reste inchangée et n'est pas appelée par cet écran. Le nom de
-   connexion n'est affiché qu'à la Direction technique ; il ne va ni au journal ni à l'écran public.
+   connexion n'est servi qu'au poste et à son orchestration : un compte du réseau n'y accède pas (`permission_denied` pour la saisie, `lease_required` même pour la Direction technique, ADR-0054) ; il ne va ni au journal ni à l'écran public.
 
 ## Conséquences
 
