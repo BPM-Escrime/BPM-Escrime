@@ -120,10 +120,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 38 | 355 |
-| `src/main/` | 253 | 2519 |
+| `src/main/` | 253 | 2520 |
 | `src/renderer/services/` | 15 | 62 |
-| `src/renderer/hooks/` | 69 | 374 |
-| `src/renderer/components/` | 223 | 1496 |
+| `src/renderer/hooks/` | 70 | 382 |
+| `src/renderer/components/` | 224 | 1506 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
 | `src/remote/` | 73 | 558 |
 | `src/renderer/api/` | 10 | 47 |
@@ -137,13 +137,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 157 | 2127 |
+| `src/shared/domain/` | 157 | 2129 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1024** | **9015** |
+| **Total** | **1026** | **9036** |
 
-Unitaires : 995 fichiers, 8945 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 997 fichiers, 8966 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3950,7 +3950,7 @@ Unitaires : 995 fichiers, 8945 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/artisticAccounts.test.ts</code> — 24 tests</summary>
+<summary><code>src/main/engine/commands/artisticAccounts.test.ts</code> — 25 tests</summary>
 
 - lie les juges aux comptes, refuse doublon et juge étranger
 - un compte écrit et clôt son bulletin, jamais celui d’un autre juge
@@ -3966,6 +3966,7 @@ Unitaires : 995 fichiers, 8945 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - écran de liaison : liste les comptes qui voient l’épreuve, sans ceux d’une autre épreuve (ADR-0097 § 5)
 - écran de liaison : jamais servi à un compte du réseau sans bail, ni au compte de saisie ni au public
 - écran de liaison : vide sans compte du réseau, et épreuve inconnue refusée
+- place dans le jury : poste, juge lié, président, Direction liée ou non, compte sans lien (ADR-0097 § 7)
 - **confidentialité des notes individuelles**
   - état : poste et Direction voient tout, un juge lié sa note, un compte non lié aucune
   - état : ni note finale ni classement avant validation (le pair se déduirait), puis visibles
@@ -8085,6 +8086,21 @@ Unitaires : 995 fichiers, 8945 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/hooks/useArtisticSync.test.ts</code> — 8 tests</summary>
+
+- **useArtisticSync**
+  - envoi confirmé : commandId joint, état « synced », état relu
+  - serveur injoignable puis revenu : même commandId à chaque essai, un seul envoi confirmé
+  - réponse perdue : « déjà appliquée » vaut confirmation, sans doublon
+  - serveur toujours injoignable : essais bornés, état « offline », rien de confirmé
+  - refus du moteur : aucun renvoi, état « error », texte du refus affiché
+  - hors ligne : rien n’est envoyé, état « offline » ; retour réseau : « synced »
+  - chaque action reçoit son propre commandId
+  - aucun brouillon persistant : ni stockage du navigateur, ni renvoi différé après un échec
+
+</details>
+
+<details>
 <summary><code>src/renderer/hooks/useAutoFitHeight.test.ts</code> — 3 tests</summary>
 
 - **fitHeightToContent (#1826)**
@@ -10068,6 +10084,24 @@ Unitaires : 995 fichiers, 8945 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - bandeau : titre Salle, rattacher envoie bpm:attach-day à la principale
   - épreuve demandée : ouverte dans la fenêtre principale ; principale absente : message
   - bpm:close-day-window de la principale ferme la fenêtre ; autre émetteur ou journée : rien
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/artistic/ArtisticJudgeView.test.tsx</code> — 10 tests</summary>
+
+- **ArtisticJudgeView**
+  - ouvre la prestation en cours pour le juge lié, avec l’envoi à son nom
+  - président-juge : garde sa feuille, signalé comme président
+  - président : signalé ; rien à noter : message, aucune feuille
+  - la prestation suivante s’ouvre seule ; un choix du juge n’est plus écrasé
+  - état d’envoi annoncé : %s _(each)_
+- **ArtisticGate : place dans le jury**
+  - compte lié à un juge : sa feuille seule
+  - poste local ou Direction (%s, %s) : écran complet _(each)_
+  - lecture de la place refusée : écran complet, comme avant
+  - compte sans lien : message, ni feuille ni écran complet
+  - place en cours de lecture : squelette ; épreuve sportive : enfants, place jamais lue
 
 </details>
 
@@ -14053,7 +14087,7 @@ Unitaires : 995 fichiers, 8945 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/artistic/judgeSheet.test.ts</code> — 7 tests</summary>
+<summary><code>src/shared/domain/artistic/judgeSheet.test.ts</code> — 9 tests</summary>
 
 - **feuille de juge (#2312)**
   - 20 phrases notées à la suite, sans numéro saisi
@@ -14063,6 +14097,9 @@ Unitaires : 995 fichiers, 8945 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - phrase manquante : zéro annoté, annulable, note ultérieure remplace l’annotation
   - pas de trou dans la feuille ; la source n’est pas modifiée
   - sameSheet : doublon détecté, critères vides = null
+- **prestation à noter par défaut (ADR-0097 § 7)**
+  - en cours d’abord, puis terminée, prête, appelée ; plus petit ordre à égalité
+  - rien à noter : planifiée, délibérée, validée, publiée, retirée
 
 </details>
 
