@@ -50,6 +50,7 @@
                       ./webpack.main.config.js
                       ./webpack.renderer.config.js
                       ./webpack.dt.config.js
+                      ./webpack.jury.config.js
                       ./webpack.web.config.js
                     ];
                   }
