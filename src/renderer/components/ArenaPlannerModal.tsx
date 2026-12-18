@@ -590,7 +590,9 @@ export const ArenaPlannerModal: React.FC<ArenaPlannerModalProps> = ({ onClose, c
                   onOpen={openRoom}
                 />
               </div>
-              <div className="arena-planner-dock">{legendControls}</div>
+              <div className="arena-planner-dock">
+                <div className="arena-planner-legend-row">{legendControls}</div>
+              </div>
             </>
           ) : parsed && maxLayout && room ? (
             <>

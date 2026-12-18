@@ -120,7 +120,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 38 | 355 |
-| `src/main/` | 255 | 2551 |
+| `src/main/` | 255 | 2560 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 70 | 382 |
 | `src/renderer/components/` | 225 | 1512 |
@@ -138,13 +138,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 157 | 2129 |
+| `src/shared/domain/` | 158 | 2136 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1031** | **9080** |
+| **Total** | **1032** | **9096** |
 
-Unitaires : 1002 fichiers, 9010 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1003 fichiers, 9026 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -6335,7 +6335,7 @@ Unitaires : 1002 fichiers, 9010 tests. E2E : 29 fichiers, 70 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/remote/auth.test.ts</code> — 12 tests</summary>
+<summary><code>src/main/remote/auth.test.ts</code> — 14 tests</summary>
 
 - **parseCookies**
   - décode les paires et ignore les parties malformées
@@ -6354,6 +6354,9 @@ Unitaires : 1002 fichiers, 9010 tests. E2E : 29 fichiers, 70 tests (comptage sta
   - blocage exponentiel après 5 échecs, alerte opérateur, levé par un succès
 - **MinuteRateLimiter**
   - limite par clé sur une minute
+- **LoginGuard : verrou fixe de --server (ADR-0080 point 4)**
+  - 5 échecs puis 15 minutes exactement, sans croissance exponentielle
+  - clé de verrou distincte de l’adresse : la limite par minute reste par adresse
 
 </details>
 
@@ -7327,7 +7330,7 @@ Unitaires : 1002 fichiers, 9010 tests. E2E : 29 fichiers, 70 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/station/stationServer.test.ts</code> — 35 tests</summary>
+<summary><code>src/main/station/stationServer.test.ts</code> — 40 tests</summary>
 
 - désactivé par défaut : port 8065, HTTPS, rien n’écoute
 - activé : écoute sur le port demandé, réglages enregistrés, arrêt à la désactivation
@@ -7359,6 +7362,11 @@ Unitaires : 1002 fichiers, 9010 tests. E2E : 29 fichiers, 70 tests (comptage sta
 - hors --server : pas de route de changement du mot de passe initial
 - hors --server : apply ne crée aucun compte initial
 - --server : échecs répétés sur la route de changement → refus (LoginGuard partagé)
+- --server-http : HTTP seulement sur la boucle locale, même si une autre interface est demandée
+- --server : refus dès la connexion hors du réseau autorisé, jeton valide ou non, WebSocket compris
+- --server en HTTPS : écoute sur la boucle locale et les interfaces privées, rien d’autre
+- hors --server : aucune garde réseau, le serveur du poste reste inchangé (ADR-0029)
+- --server : verrou de 15 min par compte et adresse, journal de démarrage
 - admin ouvre /api : fonctions du poste servies, dossiers et chemins refusés ou retirés
 - admin publie le plan de la journée : kiosque et arènes prévenus, comme depuis l’écran
 - connexion refusée et changement : ni l’ancien ni le nouveau mot de passe ne sont journalisés
@@ -7368,7 +7376,7 @@ Unitaires : 1002 fichiers, 9010 tests. E2E : 29 fichiers, 70 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/station/stationServerRun.test.ts</code> — 6 tests</summary>
+<summary><code>src/main/station/stationServerRun.test.ts</code> — 8 tests</summary>
 
 - **serverRunOverride**
   - rien sans --server ; port par défaut et HTTPS sinon
@@ -7380,6 +7388,9 @@ Unitaires : 1002 fichiers, 9010 tests. E2E : 29 fichiers, 70 tests (comptage sta
 - **startStationForRun : compte initial à changer**
   - avertissement sur la sortie standard après la ligne de démarrage, seulement si en attente
   - démarrage en échec : pas d’avertissement sur la sortie standard
+- **garde réseau et verrou de --server (ADR-0080)**
+  - requête hors du réseau autorisé : 403 permission\_denied, la suite n’est pas appelée
+  - interfaces privées actives : adresse publique, boucle locale et IPv6 écartées
 
 </details>
 
@@ -16695,6 +16706,20 @@ Unitaires : 1002 fichiers, 9010 tests. E2E : 29 fichiers, 70 tests (comptage sta
   - un retrait sur le seul droit du groupe refuse l’accès
 - **portées acceptées par le catalogue (ADR-0054 § 3)**
   - competition:create n’est jamais accordée sur une portée d’épreuve
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/stations/networkGuard.test.ts</code> — 7 tests</summary>
+
+- **garde réseau --server (ADR-0080)**
+  - boucle locale, y compris IPv4 mappée en IPv6
+  - plages privées reconnues, adresses publiques non
+  - sans sous-réseau : la boucle locale seulement, jamais « tout »
+  - adresse absente ou illisible : refusée
+  - sous-réseau d’une interface : adresse + masque
+  - sous-réseau saisi : seules ses adresses (et la boucle locale) sont admises
+  - sous-réseau invalide ou trop large : refusé
 
 </details>
 

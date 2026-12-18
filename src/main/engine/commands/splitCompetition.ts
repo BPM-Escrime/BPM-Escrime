@@ -71,7 +71,6 @@ import { readSession } from './sessionView';
 import {
   PHASE,
   assertScoreSupported,
-  isLaser,
   sessionPoolHistory,
   sessionPools,
   writeSession,
