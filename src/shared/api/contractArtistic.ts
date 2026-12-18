@@ -512,7 +512,7 @@ export const artisticOperations = {
       enabled: z.boolean(),
       judgeIds: z.array(z.string()),
     }),
-    permissions: [GROUPE_COMPETITION],
+    permissions: ['competition:read'],
     mcp: { name: 'get_artistic_jury_access_status', title: 'État de l’accès des juges par code' },
   }),
   getArtisticSeat: query({

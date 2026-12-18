@@ -33,6 +33,6 @@ describe('correspondance des anciens droits (ADR-0054 § 1)', () => {
     // + ADR-0098 : accès des juges par code (commande et requête de statut)
     expect(Object.keys(artisticOperations)).toHaveLength(24);
     expect(LEGACY_RIGHTS.configureArtisticJuryAccess).toBe('competition:write');
-    expect(LEGACY_RIGHTS.getArtisticJuryAccessStatus).toBe('competition:write');
+    expect(LEGACY_RIGHTS.getArtisticJuryAccessStatus).toBe('competition:read');
   });
 });
