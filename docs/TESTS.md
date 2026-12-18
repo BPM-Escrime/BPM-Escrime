@@ -120,7 +120,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 38 | 355 |
-| `src/main/` | 252 | 2512 |
+| `src/main/` | 253 | 2519 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 69 | 374 |
 | `src/renderer/components/` | 223 | 1496 |
@@ -141,9 +141,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1023** | **9008** |
+| **Total** | **1024** | **9015** |
 
-Unitaires : 994 fichiers, 8938 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 995 fichiers, 8945 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3977,6 +3977,19 @@ Unitaires : 994 fichiers, 8938 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - rapport et fichier de résultats non publiés refusés au juge, permis au DT
   - délibération : le viewerJudgeId d’un compte est ignoré, seul le président clos voit ses pairs
   - le poste local garde la règle de l’ADR-0090 (juge clos voit ses pairs)
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/artisticMultiClient.test.ts</code> — 7 tests</summary>
+
+- retransmission d’un bulletin (même commandId) : sans effet, une seule note au journal
+- retransmission d’un signalement de carton : jamais de double carton
+- deux tablettes, même révision attendue : la seconde reçoit un conflit sans notes des pairs, puis renvoie
+- deux juges sans révision attendue : les deux bulletins sont conservés, indépendants
+- même juge, deux tablettes : la seconde écriture est une version suivante, visible au journal
+- accès révoqué : un compte supprimé ne saisit plus, même lié à un juge
+- reprise : le journal exporté seul reconstitue notes et classement, sans la base
 
 </details>
 
