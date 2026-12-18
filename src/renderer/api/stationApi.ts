@@ -161,6 +161,10 @@ export function createStationApi(client: BpmClient) {
         c('removeDayUnavailability', { dayId, id }),
       getRefereeAbsences: (competitionId: string) => q('listRefereeAbsences', { competitionId }),
     },
+    /** Espace disque du dossier de données, avertissement à 80 % (docs/adr/0095 § 10) */
+    disk: {
+      getUsage: () => q('getServerDiskUsage', {}),
+    },
     /** Dossiers de sauvegarde (#2134) ; chemin choisi par desktop.pickDirectory (docs/adr/0030) */
     backup: {
       getDir: () => q('getBackupDir', {}),

@@ -11,6 +11,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { KeyRound, Pencil, Trash2 } from 'lucide-react';
 import { useTranslation } from '../hooks/useTranslation';
 import { useBpmClient } from '../api/BpmClientContext';
+import { useStationApi } from '../api/stationApi';
 import { toError } from '../../shared/services/logger';
 import { CREATABLE_ROLES, type StationAccountView } from '../../shared/domain/stations/accounts';
 import type { StationRole } from '../../shared/domain/stations/roles';
@@ -50,6 +51,7 @@ const ROLE_KEYS: Record<StationRole, string> = {
 export const StationServerSettings: React.FC = () => {
   const { t } = useTranslation();
   const client = useBpmClient();
+  const stationApi = useStationApi();
   const [status, setStatus] = useState<StationServerStatus | null>(null);
   const [port, setPort] = useState('');
   const [disk, setDisk] = useState<DiskUsage | null>(null);
@@ -65,11 +67,11 @@ export const StationServerSettings: React.FC = () => {
       .then(apply)
       .catch(() => undefined);
     // Espace disque du dossier de données, avertissement à 80 % (ADR-0095 § 10)
-    client
-      .query('getServerDiskUsage', {})
+    stationApi.disk
+      .getUsage()
       .then(setDisk)
       .catch(() => undefined);
-  }, [client, apply]);
+  }, [client, stationApi, apply]);
 
   const change = (patch: {
     enabled?: boolean;
