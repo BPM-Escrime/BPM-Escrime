@@ -1,8 +1,9 @@
 /**
  * Garde réseau du poste serveur `--server` (ADR-0080 points 2 et 3) : règle pure, sans Node ni
  * Express. L'adresse d'une requête est admise si elle est locale (boucle locale) ou dans le réseau
- * autorisé : le sous-réseau saisi à l'assistant de premier démarrage, à défaut les plages privées.
- * Jamais une adresse publique.
+ * autorisé : sous-réseaux des interfaces privées actives au démarrage (le sous-réseau saisi à
+ * l'assistant de premier démarrage viendra avec l'assistant). Jamais « tout », jamais une adresse
+ * publique.
  */
 
 /** Adresse IPv4 mappée en IPv6 (`::ffff:a.b.c.d`) ramenée à l'IPv4 */

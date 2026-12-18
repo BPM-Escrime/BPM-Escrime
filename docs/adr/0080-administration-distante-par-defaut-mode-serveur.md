@@ -3,7 +3,7 @@
 - **Statut** : Acceptée (merge de la PR #2867, 2026-12-18, par le mainteneur) ; avant : Proposée ; questions ouvertes tranchées le 2026-12-17 (le mainteneur a délégué la décision à Claude : « Rédige et décide pour moi », #2776) ; acceptée au merge de sa PR (revue du mainteneur, sans auto-merge). Les amendements de ADR-0029 et ADR-0060 qu'elle demande sont écrits dans la même PR, validés par le mainteneur (option A, 2026-12-15) ; ils prennent effet avec le lot de code de cette ADR, lot 1 en revue (#2776) : garde réseau, HTTP sur la boucle locale, verrou, journal. Réponses aux questions ouvertes au § « Réponses aux questions ouvertes ».
 - **Date** : 2026-12-15
 - **Tickets** : #2776 (épique Raspberry Pi, choix 1 des décisions à prendre), #2578 (mode serveur), #2526 (RBAC granulaire), #2457 (paquet systemd)
-- **Amende** : [ADR-0029](0029-multi-poste-roles-bail.md) § « Sécurité du lien » (HTTP hors `--server` seulement) et [ADR-0060](0060-mode-serveur-application-web.md) § « `--server` » (`--server-http`, boucle locale seulement). Chaque phrase amendée porte sa date dans l'ADR concernée.
+- **Amende** : [ADR-0029](0029-multi-poste-roles-bail.md) § « Sécurité du lien » (HTTP hors `--server` seulement) et § « Comptes » (verrou de `--server`, réponse 4 ; amendement validé par le mainteneur le 2026-12-18) et [ADR-0060](0060-mode-serveur-application-web.md) § « `--server` » (`--server-http`, boucle locale seulement). Chaque phrase amendée porte sa date dans l'ADR concernée.
 
 ## Contexte
 
@@ -35,7 +35,7 @@ _Les amendements de ADR-0029 et ADR-0060 sont validés par le mainteneur._
 
 - Amendements écrits dans cette PR, prenant effet avec le lot de code :
   - ADR-0060, Statut et § « `--server` » : `--server-http` ne sert HTTP que sur la boucle locale.
-  - ADR-0029, Statut et § « Sécurité du lien » : HTTP reste permis hors `--server` ; en `--server`, seulement sur la boucle locale.
+  - ADR-0029, Statut et § « Sécurité du lien » : HTTP reste permis hors `--server` ; en `--server`, seulement sur la boucle locale. § « Comptes » : verrou fixe de 5 échecs / 15 minutes en `--server` (réponse 4).
   - Aucun amendement d'ADR-0054 : le démarrage `--server` va au logger, pas au journal de sécurité (point 6).
 - Aucune phrase d'ADR-0029 ou d'ADR-0060 sur « Désactivé par défaut » ou « Paramètres → Mode Client-Serveur » n'est modifiée : elle reste vraie hors `--server`.
 - Le défaut est une exposition sur le réseau de la salle dès le branchement. Le risque est borné par les points 2 à 4 ; la fenêtre entre le premier démarrage et le changement de mot de passe reste couverte par ADR-0075 (image Pi).
