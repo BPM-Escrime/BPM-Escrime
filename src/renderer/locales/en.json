@@ -1777,7 +1777,20 @@
     "devices_none": "No machine declared in the venue",
     "opp2_card": "OPP2 (MQTT)",
     "opp2_port": "MQTT port",
-    "opp2_clients": "{{n}} MQTT client(s)"
+    "opp2_clients": "{{n}} MQTT client(s)",
+    "jury_card": "Artistic jury (judges enter scores on a phone or tablet, with a code)",
+    "jury_qr": "Jury",
+    "jury_open": "Open code access",
+    "jury_close": "Close access",
+    "jury_regenerate": "Regenerate codes",
+    "jury_status_open": "Open",
+    "jury_status_closed": "Closed",
+    "jury_active_count": "Active codes: {{count}}",
+    "jury_codes_title": "Judge codes, shown only once",
+    "jury_codes_hint": "Give each code to its judge: it will not be shown again. Regenerate to get new ones.",
+    "jury_opened": "Judge access opened",
+    "jury_closed": "Judge access closed",
+    "jury_failed": "Judge access failed: {{message}}"
   },
   "dtView": {
     "title": "DT view",
@@ -5771,5 +5784,16 @@
     "tablet_sync_offline_hint": "Nothing is saved until the connection is back: enter the mark again then.",
     "tablet_no_performance": "No performance to mark right now.",
     "tablet_unlinked": "This account is not linked to any judge of the jury: ask the technical direction to link it."
+  },
+  "juryPage": {
+    "title": "Jury scoring",
+    "loading": "Loading…",
+    "unreachable": "Server unreachable",
+    "closed": "Judge access is closed. Ask the technical directorate to open it.",
+    "code": "Judge code",
+    "login": "Sign in",
+    "wrong_code": "Unknown or expired code",
+    "too_many_attempts": "Too many attempts: wait before trying again",
+    "unlinked": "This code no longer matches a judge of the jury: ask the technical directorate for a new code."
   }
 }

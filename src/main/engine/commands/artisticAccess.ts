@@ -24,6 +24,22 @@ export type ArtisticViewer =
 const accountIdOf = (ctx: CommandContext): string | null =>
   ctx.actor?.source === 'station' && ctx.actor.author ? ctx.actor.author.split('@')[0] : null;
 
+/** Marque de l'acteur d'un juré connecté par code, sans compte (docs/adr/0098 § 5) */
+export const JURY_AUTHOR_PREFIX = 'jury:';
+
+/** Auteur du journal pour un juré connecté par code : identifiant de juge seulement (ADR-0007) */
+export const juryAuthorOf = (judgeId: string): string => `${JURY_AUTHOR_PREFIX}${judgeId}`;
+
+/** Juge d'un juré connecté par code (acteur `tablet` marqué `jury:`), sinon null */
+export const juryJudgeOf = (ctx: CommandContext): string | null =>
+  ctx.actor?.source === 'tablet' && ctx.actor.author?.startsWith(JURY_AUTHOR_PREFIX)
+    ? ctx.actor.author.slice(JURY_AUTHOR_PREFIX.length)
+    : null;
+
+/** Appelant au nom d'un compte ou d'un code de jury : l'accès aux notes est restreint (ADR-0097 § 3) */
+export const isNetworkActor = (ctx: CommandContext): boolean =>
+  ctx.actor?.source === 'station' || juryJudgeOf(ctx) !== null;
+
 /** Juge du jury lié à ce compte, sinon null (un compte lié à un seul juge, ADR-0097 § 1) */
 export function judgeOfAccount(state: ArtisticState, accountId: string): string | null {
   const accounts = state.jury?.accounts ?? {};
@@ -54,6 +70,17 @@ export function viewerOf(
   competitionId: string,
   state: ArtisticState
 ): ArtisticViewer {
+  // Juré connecté par code (ADR-0098 § 5) : lié à son seul juge, sans registre des comptes
+  const juryJudge = juryJudgeOf(ctx);
+  if (juryJudge !== null) {
+    if (!state.jury?.judgeIds.includes(juryJudge)) {
+      throw new CommandError(
+        'artistic_judge_forbidden',
+        "Ce code ne correspond plus à un juge du jury : l'accès à la saisie artistique est révoqué"
+      );
+    }
+    return { kind: 'account', accountId: juryAuthorOf(juryJudge), judgeId: juryJudge };
+  }
   const accountId = accountIdOf(ctx);
   if (accountId === null) return { kind: 'station' };
   // Accès révoqué (compte supprimé) : le lien au juge ne vaut plus rien, en lecture comme en écriture

@@ -1777,7 +1777,20 @@
     "devices_none": "Cap aparell declarat a la sala",
     "opp2_card": "OPP2 (MQTT)",
     "opp2_port": "Port MQTT",
-    "opp2_clients": "{{n}} client(s) MQTT"
+    "opp2_clients": "{{n}} client(s) MQTT",
+    "jury_card": "Jurat artístic (introducció de les notes dels jutges des del telèfon o la tauleta, amb codi)",
+    "jury_qr": "Jurat",
+    "jury_open": "Obrir l’accés amb codi",
+    "jury_close": "Tancar l’accés",
+    "jury_regenerate": "Regenerar els codis",
+    "jury_status_open": "Obert",
+    "jury_status_closed": "Tancat",
+    "jury_active_count": "Codis actius: {{count}}",
+    "jury_codes_title": "Codis dels jutges, mostrats una sola vegada",
+    "jury_codes_hint": "Lliura cada codi al seu jutge: no es tornarà a mostrar. Regenera per obtenir-ne de nous.",
+    "jury_opened": "Accés dels jutges obert",
+    "jury_closed": "Accés dels jutges tancat",
+    "jury_failed": "Accés dels jutges impossible: {{message}}"
   },
   "dtView": {
     "title": "Vista DT",
@@ -5771,5 +5784,16 @@
     "tablet_sync_offline_hint": "No es desa res fins que no torni la connexió: torneu a introduir la nota.",
     "tablet_no_performance": "Cap actuació per puntuar de moment.",
     "tablet_unlinked": "Aquest compte no està vinculat a cap jutge del jurat: demaneu a la Direcció tècnica que el vinculi."
+  },
+  "juryPage": {
+    "title": "Introducció del jurat",
+    "loading": "Carregant…",
+    "unreachable": "Servidor inaccessible",
+    "closed": "L’accés dels jutges està tancat. Demana a la Direcció tècnica que l’obri.",
+    "code": "Codi del jutge",
+    "login": "Inicia la sessió",
+    "wrong_code": "Codi desconegut o caducat",
+    "too_many_attempts": "Massa intents: espera abans de tornar-ho a provar",
+    "unlinked": "Aquest codi ja no correspon a cap jutge del jurat: demana un codi nou a la Direcció tècnica."
   }
 }

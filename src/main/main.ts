@@ -265,6 +265,7 @@ registerApiHandlers({
     },
     // Espace Vue DT du serveur de l'épreuve (docs/adr/0020)
     dtView: id => remoteServers.get(id)?.server.dtView,
+    juryAccess: id => remoteServers.get(id)?.server.juryAccess,
     // Pilotage du serveur par l'écran : démarrage, session, réglages (docs/adr/0022)
     admin: createRemoteAdminPort({
       lifecycle: {

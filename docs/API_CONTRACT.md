@@ -79,6 +79,7 @@ journalisée). Données jointes : `revision_conflict` → `{ revision, missing }
 | `artistic_performance_not_found` | not_found | Prestation artistique introuvable |
 | `artistic_program_invalid` | rule | Programme non prévu par la formule du profil |
 | `artistic_judge_not_in_jury` | rule | Juge absent du jury composé |
+| `artistic_jury_not_composed` | rule | Jury non composé : aucun juge à qui remettre un code |
 | `artistic_jury_link_invalid` | rule | Lien juge-compte en double : un compte par juge |
 | `artistic_performance_closed` | rule | Prestation validée, publiée ou sortie : plus de bulletin ni de pénalité |
 | `artistic_ballot_not_found` | not_found | Aucun bulletin du juge pour ce programme |

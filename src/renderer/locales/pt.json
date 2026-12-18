@@ -1777,7 +1777,20 @@
     "devices_none": "Nenhum aparelho declarado na sala",
     "opp2_card": "OPP2 (MQTT)",
     "opp2_port": "Porta MQTT",
-    "opp2_clients": "{{n}} cliente(s) MQTT"
+    "opp2_clients": "{{n}} cliente(s) MQTT",
+    "jury_card": "Júri artístico (introdução das notas dos juízes pelo telemóvel ou tablet, com código)",
+    "jury_qr": "Júri",
+    "jury_open": "Abrir o acesso por código",
+    "jury_close": "Fechar o acesso",
+    "jury_regenerate": "Gerar novos códigos",
+    "jury_status_open": "Aberto",
+    "jury_status_closed": "Fechado",
+    "jury_active_count": "Códigos ativos: {{count}}",
+    "jury_codes_title": "Códigos dos juízes, mostrados uma única vez",
+    "jury_codes_hint": "Entregue cada código ao respetivo juiz: deixará de ser apresentado. Gere novos códigos para obter outros.",
+    "jury_opened": "Acesso dos juízes aberto",
+    "jury_closed": "Acesso dos juízes fechado",
+    "jury_failed": "Acesso dos juízes impossível: {{message}}"
   },
   "dtView": {
     "title": "Vista DT",
@@ -5771,5 +5784,16 @@
     "tablet_sync_offline_hint": "Nada é guardado enquanto a ligação não voltar: volte a introduzir a nota então.",
     "tablet_no_performance": "Nenhuma prestação para classificar de momento.",
     "tablet_unlinked": "Esta conta não está ligada a nenhum juiz do júri: peça à Direção técnica que a ligue."
+  },
+  "juryPage": {
+    "title": "Introdução do júri",
+    "loading": "A carregar…",
+    "unreachable": "Servidor inacessível",
+    "closed": "O acesso dos juízes está fechado. Peça à Direção técnica que o abra.",
+    "code": "Código do juiz",
+    "login": "Iniciar sessão",
+    "wrong_code": "Código desconhecido ou expirado",
+    "too_many_attempts": "Demasiadas tentativas: aguarde antes de tentar novamente",
+    "unlinked": "Este código já não corresponde a um juiz do júri: peça um novo código à Direção técnica."
   }
 }
