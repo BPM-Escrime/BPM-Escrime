@@ -676,6 +676,199 @@ d('mode serveur --server : réglages de l\u2019exécution seulement (docs/adr/00
   });
 });
 
+d('--server : périmètre réseau et verrou (ADR-0080)', () => {
+  const ACCOUNT_PASSWORD = 'mot-de-passe-assistant';
+  it('--server-http : HTTP seulement sur la boucle locale, même si une autre interface est demandée', async () => {
+    const port = somePort();
+    const serverRun = createStationServer({
+      db,
+      userDataDir: () => dir,
+      accounts: () => accounts,
+      host: '0.0.0.0',
+      reserve,
+      runOverride: { enabled: true, port, useHttps: false },
+    });
+    try {
+      const status = await serverRun.apply();
+      expect(status.running).toBe(true);
+      expect(status.url).toBe(`http://127.0.0.1:${status.actualPort}`);
+    } finally {
+      await serverRun.stop();
+    }
+  });
+
+  it('--server : refus dès la connexion hors du réseau autorisé, jeton valide ou non, WebSocket compris', async () => {
+    const lan = { base: 0xc0a80000, bits: 16 }; // 192.168.0.0/16
+    const open = async (remote: string, subnets: (typeof lan)[]) => {
+      const port = somePort();
+      const srv = createStationServer({
+        db,
+        userDataDir: () => dir,
+        accounts: () => accounts,
+        host: '127.0.0.1',
+        reserve,
+        runOverride: { enabled: true, port, useHttps: false },
+        lanInterfaces: () => subnets.map(subnet => ({ address: '192.168.0.1', subnet })),
+        remoteAddressOf: () => remote,
+      });
+      await srv.apply();
+      return { srv, at: `http://127.0.0.1:${port}` };
+    };
+    const login = (at: string) =>
+      fetch(`${at}${STATION_LOGIN_PATH}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ login: 'a1', password: ACCOUNT_PASSWORD }),
+      });
+    accounts.create({ login: 'a1', password: ACCOUNT_PASSWORD, role: 'assistant' });
+
+    // Adresse du réseau autorisé : servie, et jeton émis
+    const inside = await open('192.168.4.7', [lan]);
+    const token = await (async () => {
+      try {
+        const res = await login(inside.at);
+        expect(res.status).toBe(200);
+        return ((await res.json()) as { token: string }).token;
+      } finally {
+        await inside.srv.stop();
+      }
+    })();
+
+    // Adresse publique ou autre réseau : connexion coupée, même avec un jeton valide
+    for (const remote of ['8.8.8.8', '10.9.9.9']) {
+      const outside = await open(remote, [lan]);
+      try {
+        await expect(login(outside.at)).rejects.toThrow();
+        await expect(
+          fetch(`${outside.at}/api/ping`, { headers: { cookie: `${STATION_COOKIE}=${token}` } })
+        ).rejects.toThrow();
+        const ws = io(outside.at, {
+          path: '/socket.io',
+          transports: ['websocket'],
+          reconnection: false,
+          extraHeaders: { cookie: `${STATION_COOKIE}=${token}` },
+        });
+        sockets.push(ws);
+        await new Promise<void>(resolve => {
+          ws.on('connect_error', () => resolve());
+          ws.on('connect', () => resolve());
+        });
+        expect(ws.connected).toBe(false);
+      } finally {
+        await outside.srv.stop();
+      }
+    }
+
+    // Aucun sous-réseau (aucune interface) : la boucle locale seulement, jamais « tout »
+    const none = await open('192.168.4.7', []);
+    try {
+      await expect(login(none.at)).rejects.toThrow();
+    } finally {
+      await none.srv.stop();
+    }
+  });
+
+  it('--server en HTTPS : écoute sur la boucle locale et les interfaces privées, rien d’autre', async () => {
+    const port = somePort();
+    const srv = createStationServer({
+      db,
+      userDataDir: () => dir,
+      accounts: () => accounts,
+      reserve,
+      runOverride: { enabled: true, port, useHttps: true },
+      // 127.0.0.2 tient lieu d'interface privée ; 127.0.0.3 n'est écoutée par personne
+      lanInterfaces: () => [{ address: '127.0.0.2', subnet: { base: 0x7f000000, bits: 8 } }],
+    });
+    const reach = (host: string) =>
+      new Promise<boolean>(resolve => {
+        const sock = net.connect(port, host);
+        sock.once('connect', () => (sock.destroy(), resolve(true)));
+        sock.once('error', () => resolve(false));
+      });
+    try {
+      const status = await srv.apply();
+      expect(status.running).toBe(true);
+      // L'adresse annoncée est celle du réseau local, pas la boucle locale
+      expect(status.url).toBe(`https://127.0.0.2:${status.actualPort}`);
+      expect(await reach('127.0.0.1')).toBe(true);
+      expect(await reach('127.0.0.2')).toBe(true);
+      expect(await reach('127.0.0.3')).toBe(false);
+    } finally {
+      await srv.stop();
+    }
+    // Arrêt : plus aucune interface n'écoute
+    expect(await reach('127.0.0.2')).toBe(false);
+  });
+
+  it('hors --server : aucune garde réseau, le serveur du poste reste inchangé (ADR-0029)', async () => {
+    const port = somePort();
+    const srv = createStationServer({
+      db,
+      userDataDir: () => dir,
+      accounts: () => accounts,
+      host: '127.0.0.1',
+      reserve,
+      // Adresse publique simulée : ignorée sans --server
+      remoteAddressOf: () => '8.8.8.8',
+    });
+    accounts.create({ login: 'h1', password: 'mot-de-passe-assistant', role: 'assistant' });
+    try {
+      await srv.update({ enabled: true, port, useHttps: false });
+      const res = await fetch(`http://127.0.0.1:${port}${STATION_LOGIN_PATH}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ login: 'h1', password: 'mot-de-passe-assistant' }),
+      });
+      expect(res.status).toBe(200);
+    } finally {
+      await srv.stop();
+    }
+  });
+
+  it('--server : verrou de 15 min par compte et adresse, journal de démarrage', async () => {
+    const port = somePort();
+    const info = vi.spyOn(logger, 'info');
+    const serverRun = createStationServer({
+      db,
+      userDataDir: () => dir,
+      accounts: () => accounts,
+      host: '127.0.0.1',
+      reserve,
+      runOverride: { enabled: true, port, useHttps: false },
+    });
+    try {
+      await serverRun.apply();
+      expect(
+        info.mock.calls.some(c => String(c[1]).includes('--server : écoute 127.0.0.1, HTTP'))
+      ).toBe(true);
+      const at = `http://127.0.0.1:${port}`;
+      const login = (who: string, password: string) =>
+        fetch(`${at}${STATION_LOGIN_PATH}`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ login: who, password }),
+        });
+      accounts.create({ login: 'b1', password: ACCOUNT_PASSWORD, role: 'assistant' });
+      const statuses: number[] = [];
+      for (let i = 0; i < 6; i++) statuses.push((await login('b1', 'faux')).status);
+      expect(statuses.slice(0, 5).every(st => st === 401)).toBe(true);
+      const locked = await login('b1', ACCOUNT_PASSWORD);
+      expect(locked.status).toBe(429);
+      expect(Number(locked.headers.get('retry-after'))).toBeGreaterThan(14 * 60);
+      // Clé compte + adresse : la fenêtre par minute passée, un autre compte
+      // de la même adresse n'est pas verrouillé, le compte fautif l'est encore
+      accounts.create({ login: 'b2', password: ACCOUNT_PASSWORD, role: 'assistant' });
+      vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 2 * 60_000 });
+      expect((await login('b2', ACCOUNT_PASSWORD)).status).toBe(200);
+      expect((await login('b1', ACCOUNT_PASSWORD)).status).toBe(429);
+    } finally {
+      vi.useRealTimers();
+      info.mockRestore();
+      await serverRun.stop();
+    }
+  });
+});
+
 d('--server : compte admin de bout en bout sur /api (ADR-0060, lot 3)', () => {
   it('admin ouvre /api : fonctions du poste servies, dossiers et chemins refusés ou retirés', async () => {
     const port = somePort();

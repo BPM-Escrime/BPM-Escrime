@@ -8,12 +8,19 @@
  */
 import fs from 'fs';
 import path from 'path';
+import net from 'net';
 import express from 'express';
 import { Server as SocketIOServer } from 'socket.io';
 import type { DatabaseManager } from '../../database';
 import { ensureCert } from '../certManager';
 import { LoginGuard } from '../remote/auth';
-import { normalizeIp, localIPv4Address } from '../remote/network';
+import {
+  normalizeIp,
+  localIPv4Address,
+  activeLanInterfaces,
+  type LanInterface,
+} from '../remote/network';
+import { isAddressAllowed, type Subnet } from '../../shared/domain/stations/networkGuard';
 import { findFreePort } from '../remote/portProbe';
 import { createHttpListener, isAllowedOrigin } from '../remote/serverSetup';
 import { stationAccounts, type StationAccounts } from '../stationAccounts';
@@ -32,6 +39,27 @@ export const DEFAULT_STATION_SERVER_SETTINGS: StationServerSettings = {
   startAtLaunch: false,
 };
 const FILE = 'station-server.json';
+/** Boucle locale : seule interface où `--server-http` sert du HTTP (ADR-0080 point 3) */
+export const LOOPBACK_HOST = '127.0.0.1';
+/** Verrou de connexion de `--server` : 5 échecs, 15 minutes (ADR-0080 réponse 4) */
+export const SERVER_LOCKOUT_MS = 15 * 60_000;
+
+/** Intergiciel du réseau autorisé : 403 `permission_denied` hors du réseau, jeton ou non (ADR-0080) */
+export function networkGate(
+  subnets: readonly Subnet[],
+  addressOf: (req: { socket?: { remoteAddress?: string } }) => string | undefined = req =>
+    req.socket?.remoteAddress
+): (
+  req: { socket?: { remoteAddress?: string } },
+  res: { status(code: number): { json(body: unknown): unknown } },
+  next: () => void
+) => void {
+  return (req, res, next) => {
+    if (isAddressAllowed(addressOf(req), subnets)) return next();
+    res.status(403).json({ success: false, error: 'permission_denied' });
+  };
+}
+
 /** Nouvelles tentatives sur le port suivant quand l'écoute échoue malgré le sondage (course) */
 const START_RETRIES = 3;
 /**
@@ -150,6 +178,10 @@ export interface StationServerOptions {
    * écrire station-server.json. Absent : les réglages enregistrés.
    */
   runOverride?: Partial<StationServerSettings>;
+  /** Interfaces privées actives (réseau autorisé et écoute de --server) ; tests */
+  lanInterfaces?: () => LanInterface[];
+  /** Adresse de l'appelant d'un socket ; tests */
+  remoteAddressOf?: (socket: { remoteAddress?: string }) => string | undefined;
 }
 
 export interface StationServer {
@@ -168,6 +200,8 @@ export interface StationServer {
 interface Running {
   /** Port demandé dans les réglages (le port écouté peut être le suivant) */
   requested: number;
+  /** Interface écoutée */
+  host: string;
   port: number;
   useHttps: boolean;
   fingerprint?: string;
@@ -179,7 +213,20 @@ const isAddressInUse = (e: unknown): boolean =>
   (e as NodeJS.ErrnoException | null)?.code === 'EADDRINUSE';
 
 export function createStationServer(opts: StationServerOptions): StationServer {
-  const host = opts.host ?? '0.0.0.0';
+  const lanInterfaces = opts.lanInterfaces ?? activeLanInterfaces;
+  const configuredHost = opts.host ?? '0.0.0.0';
+  /** `--server-http` : HTTP seulement sur la boucle locale (ADR-0080 point 3) */
+  const hostFor = (s: StationServerSettings): string =>
+    opts.runOverride !== undefined && !s.useHttps ? LOOPBACK_HOST : configuredHost;
+  /**
+   * Interfaces d'écoute. --server en HTTPS : la boucle locale et les interfaces privées actives,
+   * jamais une adresse publique (ADR-0080 point 2) ; un hôte imposé (tests) : lui seul.
+   */
+  const hostsFor = (s: StationServerSettings): string[] => {
+    const first = hostFor(s);
+    if (opts.runOverride === undefined || !s.useHttps || opts.host !== undefined) return [first];
+    return [LOOPBACK_HOST, ...lanInterfaces().map(i => i.address)];
+  };
   const reserve = opts.reserve ?? new Set<number>();
   const localAddress = opts.localAddress ?? localIPv4Address;
   const listeners = new Set<(status: StationServerStatus) => void>();
@@ -205,7 +252,7 @@ export function createStationServer(opts: StationServerOptions): StationServer {
       ...s,
       running: true,
       actualPort: running.port,
-      url: `${running.useHttps ? 'https' : 'http'}://${host === '0.0.0.0' ? localAddress() : host}:${running.port}`,
+      url: `${running.useHttps ? 'https' : 'http'}://${running.host === '0.0.0.0' ? localAddress() : running.host}:${running.port}`,
       ...(running.fingerprint ? { fingerprint: running.fingerprint } : {}),
     };
   };
@@ -215,25 +262,53 @@ export function createStationServer(opts: StationServerOptions): StationServer {
     for (const l of listeners) l(current);
   };
 
-  async function listen(port: number, tls: { cert: string; key: string } | undefined) {
+  async function listen(
+    port: number,
+    hosts: string[],
+    tls: { cert: string; key: string } | undefined
+  ) {
     const app = express();
     app.disable('x-powered-by');
+    // --server : toute requête hors du réseau autorisé est refusée, même avec un jeton valide
+    // (ADR-0080 point 2) ; hors --server, le serveur du poste reste inchangé (ADR-0029)
+    const guarded = opts.runOverride !== undefined;
+    // Sous-réseaux des interfaces privées actives au démarrage ; jamais « tout » (ADR-0080 point 2)
+    const subnets: Subnet[] = guarded ? lanInterfaces().map(i => i.subnet) : [];
+    const addressOf = (req: { socket?: { remoteAddress?: string } }) =>
+      (opts.remoteAddressOf ?? ((s: { remoteAddress?: string }) => s.remoteAddress))(
+        req.socket ?? {}
+      );
+    if (guarded) app.use(networkGate(subnets, addressOf));
     app.use(express.json({ limit: '10kb' }));
     const server = createHttpListener(app, tls);
+    // Refus dès la connexion TCP : aucune réponse à une adresse hors du réseau autorisé (ADR-0080)
+    if (guarded) {
+      server.on('connection', socket => {
+        if (!isAddressAllowed(addressOf({ socket }), subnets)) socket.destroy();
+      });
+    }
     const io = new SocketIOServer(server, {
       maxHttpBufferSize: 1e6,
       // Origine vérifiée à la poignée de main (WebSocket n'est pas soumis au CORS navigateur)
       allowRequest: (req, callback) => {
+        if (guarded && !isAddressAllowed(addressOf(req), subnets)) {
+          return callback(null, false);
+        }
         callback(null, isAllowedOrigin(req.headers.origin, req.headers.host));
       },
     });
-    const loginGuard = new LoginGuard(msg => logger.warn(LogCategory.NETWORK, msg));
+    // --server : 5 échecs puis 15 minutes de verrou, par compte et adresse (ADR-0080 point 4)
+    const loginGuard = new LoginGuard(
+      msg => logger.warn(LogCategory.NETWORK, msg),
+      guarded ? SERVER_LOCKOUT_MS : undefined
+    );
     const access = new StationApiAccess(opts.accounts);
     access.registerRoutes(app, {
       loginGuard,
       clientIp: req => normalizeIp(req.socket?.remoteAddress ?? 'unknown'),
       // Seul --server sert le changement du mot de passe initial (ADR-0060)
       initialPasswordChange: opts.runOverride !== undefined,
+      lockByAccount: guarded,
     });
     // Application web : seulement en --server (ADR-0060 lot 5) ; absente sans build web
     if (opts.runOverride !== undefined) {
@@ -264,20 +339,34 @@ export function createStationServer(opts: StationServerOptions): StationServer {
     );
     const purge = setInterval(() => loginGuard.purge(Date.now()), 5 * 60_000);
     purge.unref?.();
+    // Interfaces supplémentaires : leurs connexions passent au même serveur HTTP(S)
+    const extras: net.Server[] = [];
     const close = () =>
       new Promise<void>(resolve => {
         clearInterval(purge);
         access.detach();
+        for (const e of extras) e.close();
         void io.close(() => resolve());
       });
     try {
       await new Promise<void>((resolve, reject) => {
         server.once('error', reject);
-        server.listen(port, host, () => {
+        server.listen(port, hosts[0], () => {
           server.off('error', reject);
           resolve();
         });
       });
+      for (const extraHost of hosts.slice(1)) {
+        const extra = net.createServer(socket => server.emit('connection', socket));
+        extras.push(extra);
+        await new Promise<void>((resolve, reject) => {
+          extra.once('error', reject);
+          extra.listen(port, extraHost, () => {
+            extra.off('error', reject);
+            resolve();
+          });
+        });
+      }
     } catch (e) {
       await close();
       throw e;
@@ -287,6 +376,8 @@ export function createStationServer(opts: StationServerOptions): StationServer {
 
   async function start(s: StationServerSettings): Promise<void> {
     error = undefined;
+    const hosts = hostsFor(s);
+    const host = hosts[0];
     const first = await findFreePort(s.port, host, p => reserve.has(p));
     if (first === undefined) {
       error = 'port_in_use';
@@ -308,19 +399,24 @@ export function createStationServer(opts: StationServerOptions): StationServer {
     }
     for (let attempt = 0; ; attempt++) {
       try {
-        const { close, sessions } = await listen(candidate, tls);
+        const { close, sessions } = await listen(candidate, hosts, tls);
         reserve.add(candidate);
         running = {
           requested: s.port,
           port: candidate,
           useHttps: s.useHttps,
+          // Adresse annoncée : la première interface du réseau local, sinon la boucle locale
+          host: hosts.find(h => h !== LOOPBACK_HOST) ?? host,
           fingerprint,
           close,
           sessions,
         };
         logger.info(
           LogCategory.NETWORK,
-          `[StationServer] Mode serveur en marche sur le port ${candidate}`
+          `[StationServer] Mode serveur en marche sur le port ${candidate}` +
+            (opts.runOverride !== undefined
+              ? ` (--server : écoute ${hosts.join(', ')}, ${s.useHttps ? 'HTTPS' : 'HTTP'}, accès : boucle locale et réseaux privés des interfaces actives)`
+              : '')
         );
         return;
       } catch (e) {

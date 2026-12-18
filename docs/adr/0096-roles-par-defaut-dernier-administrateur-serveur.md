@@ -1,6 +1,6 @@
 # ADR-0096 — Serveur Raspberry Pi : rôles par défaut inchangés, rôle par défaut des nouveaux comptes, dernier administrateur protégé
 
-- **Statut** : Proposée ; décidée le 2026-12-17 par Claude sur délégation du mainteneur (« Rédige et décide pour moi », #2776). Acceptée au merge de sa PR (revue du mainteneur, sans auto-merge).
+- **Statut** : Acceptée (merge de la PR #2867, 2026-12-18, par le mainteneur) ; avant : Proposée ; décidée le 2026-12-17 par Claude sur délégation du mainteneur (« Rédige et décide pour moi », #2776). Acceptée au merge de sa PR (revue du mainteneur, sans auto-merge).
 - **Date** : 2026-12-17
 - **Tickets** : #2776 (épique Raspberry Pi, décision 4), #2526 (RBAC granulaire), #2578 (mode serveur)
 - **Complète** : [ADR-0054](0054-amendement-0029-rbac-granulaire.md), [ADR-0060](0060-mode-serveur-application-web.md). N'amende aucune phrase existante.
