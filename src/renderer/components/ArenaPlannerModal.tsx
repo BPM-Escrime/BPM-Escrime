@@ -10,6 +10,7 @@
  */
 
 import React, { useMemo, useRef, useState } from 'react';
+import { FileText, Image as ImageIcon, LayoutGrid, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { useTranslation } from '../hooks/useTranslation';
 import Modal from './common/Modal';
 import { Button } from './common/Button';
@@ -26,17 +27,15 @@ import {
   resizeRoomItem,
   ROOM_EQUIPMENT,
   ROOM_ZONES,
-  type ArenaAlign,
-  type ArenaSpacing,
   type RoomItem,
 } from '@shared/domain/arena/arenaPlanner';
 import { ArenaPlanCanvas, KIND_LABEL_KEY } from './arenaPlanner/ArenaPlanCanvas';
 import { ArenaPlanHelp } from './arenaPlanner/ArenaPlanHelp';
 import { AddItemMenus, KIND_OPTION_PREFIX } from './arenaPlanner/AddItemMenus';
-import { ArenaNamesFields } from './arenaPlanner/ArenaNamesFields';
 import { withColor } from './arenaPlanner/ItemColorField';
 import { ItemInspector } from './arenaPlanner/ItemInspector';
-import { DisciplineField, disciplineKey } from './arenaPlanner/DisciplineField';
+import { RoomPropsPanel } from './arenaPlanner/RoomPropsPanel';
+import { disciplineKey } from './arenaPlanner/DisciplineField';
 import {
   arenaFootprint,
   nextArenaRotation,
@@ -96,16 +95,10 @@ export const ArenaPlannerModal: React.FC<ArenaPlannerModalProps> = ({ onClose, c
             : r
         )
       );
-  const { width, length, arenas, margin, spacing, align, items } = plan;
-  const setWidth = setField('width');
-  const setLength = setField('length');
+  const { items } = plan;
   const setArenas = setField('arenas');
-  const setMargin = setField('margin');
-  const setSpacing = setField('spacing');
-  const setAlign = setField('align');
   const setItems = setField('items');
   const setManual = setField('manual');
-  const setRoomName = setField('name');
   const discipline = plan.discipline ?? 'laser';
   const fp = useMemo(() => arenaFootprint(discipline), [discipline]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -435,6 +428,28 @@ export const ArenaPlannerModal: React.FC<ArenaPlannerModalProps> = ({ onClose, c
     blockedOverlap: issues.some(i => i.type === 'overlapsBlocked'),
   };
 
+  const exportButtons = (
+    <div className="arena-planner-export" role="group" aria-label={t('arenaPlanner.export_pdf')}>
+      <Button
+        type="button"
+        size="sm"
+        variant="primary"
+        icon={<FileText size={14} aria-hidden="true" />}
+        onClick={() => runExport('pdf')}
+      >
+        {t('arenaPlanner.export_pdf')}
+      </Button>
+      <Button
+        type="button"
+        size="sm"
+        icon={<ImageIcon size={14} aria-hidden="true" />}
+        onClick={() => runExport('png')}
+      >
+        {t('arenaPlanner.export_png')}
+      </Button>
+    </div>
+  );
+
   return (
     <Modal
       title={t('arenaPlanner.title')}
@@ -442,197 +457,111 @@ export const ArenaPlannerModal: React.FC<ArenaPlannerModalProps> = ({ onClose, c
       size="xl"
       scroll
       closeOnOverlay={false}
+      className="arena-planner-modal"
+      bodyClassName="arena-planner-body"
     >
-      <p className="arena-planner-lead">{t(disciplineKey('hint', discipline))}</p>
-
-      <div className="arena-planner-rooms" role="group" aria-label={t('arenaPlanner.rooms_title')}>
-        <span className="form-label">{t('arenaPlanner.rooms_title')}</span>
-        {rooms.map(r => (
-          <Button
-            key={r.id}
+      <div className="arena-planner-topbar">
+        <div className="arena-planner-tabs" role="group" aria-label={t('arenaPlanner.rooms_title')}>
+          {rooms.map(r => (
+            <button
+              key={r.id}
+              type="button"
+              className="arena-planner-tab"
+              aria-pressed={!overview && r.id === plan.id}
+              onClick={() => {
+                selectRoom(r.id);
+                setOverview(false);
+              }}
+            >
+              {r.name || t('arenaPlanner.room_default')}
+            </button>
+          ))}
+          <button
             type="button"
-            size="sm"
-            variant={r.id === plan.id ? 'primary' : 'secondary'}
-            aria-pressed={r.id === plan.id}
-            onClick={() => selectRoom(r.id)}
+            className="arena-planner-tab arena-planner-tab-ghost"
+            onClick={addRoom}
           >
-            {r.name || t('arenaPlanner.room_default')}
-          </Button>
-        ))}
-        <Button type="button" size="sm" onClick={addRoom}>
-          {t('arenaPlanner.add_room')}
-        </Button>
-        <Button type="button" size="sm" onClick={removeRoom} disabled={rooms.length < 2}>
-          {t('arenaPlanner.remove_room')}
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant={overview ? 'primary' : 'secondary'}
-          aria-pressed={overview}
-          onClick={() => {
-            setOverview(v => !v);
-            setSelectedId(null);
-          }}
-        >
-          {t('arenaPlanner.overview')}
-        </Button>
+            <Plus size={14} aria-hidden="true" />
+            <span>{t('arenaPlanner.add_room')}</span>
+          </button>
+          <button
+            type="button"
+            className="arena-planner-tab arena-planner-tab-ghost arena-planner-tab-danger"
+            onClick={removeRoom}
+            disabled={rooms.length < 2}
+          >
+            <Trash2 size={14} aria-hidden="true" />
+            <span>{t('arenaPlanner.remove_room')}</span>
+          </button>
+          <span className="arena-planner-tabs-spacer" />
+          {exportButtons}
+          <button
+            type="button"
+            className="arena-planner-tab arena-planner-tab-overview"
+            aria-pressed={overview}
+            onClick={() => {
+              setOverview(v => !v);
+              setSelectedId(null);
+            }}
+          >
+            <LayoutGrid size={14} aria-hidden="true" />
+            <span>{t('arenaPlanner.overview')}</span>
+          </button>
+        </div>
+        <p className="arena-planner-lead">{t(disciplineKey('hint', discipline))}</p>
       </div>
 
-      {!parsed || !maxLayout || !room ? <p role="alert">{t('arenaPlanner.invalid')}</p> : null}
+      {!parsed || !maxLayout || !room ? (
+        <p role="alert" className="arena-planner-alert">
+          {t('arenaPlanner.invalid')}
+        </p>
+      ) : null}
 
       <div className="arena-planner-layout">
         <aside className="arena-planner-sidebar" aria-label={t('arenaPlanner.title')}>
-          <details className="arena-planner-props" open>
-            <summary className="arena-planner-props-summary">
-              <span className="arena-planner-props-title">{t('arenaPlanner.props_title')}</span>
-              <span className="arena-planner-props-chip">
-                {parsed
-                  ? t('arenaPlanner.props_summary', {
-                      width: fmt(parsed.w),
-                      length: fmt(parsed.l),
-                      count: layout?.arenaCount ?? 0,
-                    })
-                  : t('arenaPlanner.invalid')}
-              </span>
-            </summary>
-            <div className="arena-planner-props-body">
-              <div className="arena-planner-field">
-                <label className="form-label" htmlFor="arena-room-name">
-                  {t('arenaPlanner.room_name')}
+          <Button
+            type="button"
+            variant="primary"
+            className="arena-planner-optimize"
+            icon={<Sparkles size={16} aria-hidden="true" />}
+            onClick={optimize}
+            disabled={!parsed}
+            title={t('arenaPlanner.optimize_hint')}
+          >
+            {t('arenaPlanner.optimize')}
+          </Button>
+
+          <RoomPropsPanel
+            plan={plan}
+            parsed={parsed}
+            arenaCount={layout?.arenaCount ?? 0}
+            centerCount={centers.length}
+            discipline={discipline}
+            onField={setField}
+            onArenaName={setArenaName}
+            onRotateArena={rotateArena}
+          />
+
+          <section className="arena-planner-card">
+            <label className="arena-planner-check">
+              <input type="checkbox" checked={snap} onChange={e => setSnap(e.target.checked)} />
+              {t('arenaPlanner.snap')}
+            </label>
+            <p className="arena-planner-hint">{t('arenaPlanner.snap_hint')}</p>
+            {!overview && (
+              <>
+                <label className="arena-planner-check">
+                  <input
+                    type="checkbox"
+                    checked={showDims}
+                    onChange={e => setShowDims(e.target.checked)}
+                  />
+                  {t('arenaPlanner.dims_option')}
                 </label>
-                <input
-                  id="arena-room-name"
-                  className="form-input"
-                  type="text"
-                  value={plan.name}
-                  onChange={e => setRoomName(e.target.value)}
-                />
-              </div>
-              <fieldset className="arena-planner-group">
-                <legend>{t('arenaPlanner.group_dimensions')}</legend>
-                <div className="arena-planner-row">
-                  <div className="arena-planner-field">
-                    <label className="form-label" htmlFor="arena-width">
-                      {t('arenaPlanner.width')}
-                    </label>
-                    <input
-                      id="arena-width"
-                      className="form-input"
-                      type="text"
-                      inputMode="decimal"
-                      value={width}
-                      onChange={e => setWidth(e.target.value)}
-                    />
-                  </div>
-                  <div className="arena-planner-field">
-                    <label className="form-label" htmlFor="arena-length">
-                      {t('arenaPlanner.length')}
-                    </label>
-                    <input
-                      id="arena-length"
-                      className="form-input"
-                      type="text"
-                      inputMode="decimal"
-                      value={length}
-                      onChange={e => setLength(e.target.value)}
-                    />
-                  </div>
-                </div>
-                <p className="arena-planner-hint arena-planner-row-hint">
-                  {t('arenaPlanner.hint_width')}
-                </p>
-                <div className="arena-planner-field">
-                  <label className="form-label" htmlFor="arena-margin">
-                    {t('arenaPlanner.margin')}
-                  </label>
-                  <input
-                    id="arena-margin"
-                    className="form-input"
-                    type="text"
-                    inputMode="decimal"
-                    value={margin}
-                    onChange={e => setMargin(e.target.value)}
-                  />
-                  <p className="arena-planner-hint">{t('arenaPlanner.hint_margin')}</p>
-                </div>
-              </fieldset>
-              <fieldset className="arena-planner-group">
-                <legend>{t('arenaPlanner.group_arenas')}</legend>
-                <DisciplineField value={discipline} onChange={setField('discipline')} />
-                <div className="arena-planner-field">
-                  <label className="form-label" htmlFor="arena-count">
-                    {t(disciplineKey('arenas', discipline))}
-                  </label>
-                  <input
-                    id="arena-count"
-                    className="form-input"
-                    type="text"
-                    inputMode="numeric"
-                    value={arenas}
-                    onChange={e => setArenas(e.target.value)}
-                  />
-                  <p className="arena-planner-hint">{t('arenaPlanner.hint_arenas')}</p>
-                </div>
-                <ArenaNamesFields
-                  count={centers.length}
-                  names={plan.arenaNames ?? []}
-                  onChange={setArenaName}
-                  rotations={plan.arenaRotations}
-                  onRotate={rotateArena}
-                />
-                <div className="arena-planner-field">
-                  <label className="form-label" htmlFor="arena-spacing">
-                    {t('arenaPlanner.spacing')}
-                  </label>
-                  <select
-                    id="arena-spacing"
-                    className="form-input"
-                    value={spacing}
-                    onChange={e => setSpacing(e.target.value as ArenaSpacing)}
-                  >
-                    <option value="packed">{t('arenaPlanner.spacing_packed')}</option>
-                    <option value="spread">{t('arenaPlanner.spacing_spread')}</option>
-                  </select>
-                  <p className="arena-planner-hint">{t('arenaPlanner.hint_spacing')}</p>
-                </div>
-                <div className="arena-planner-field">
-                  <label className="form-label" htmlFor="arena-align">
-                    {t('arenaPlanner.align')}
-                  </label>
-                  <select
-                    id="arena-align"
-                    className="form-input"
-                    value={align}
-                    onChange={e => setAlign(e.target.value as ArenaAlign)}
-                  >
-                    <option value="left">{t('arenaPlanner.align_left')}</option>
-                    <option value="center">{t('arenaPlanner.align_center')}</option>
-                    <option value="right">{t('arenaPlanner.align_right')}</option>
-                  </select>
-                  <p className="arena-planner-hint">{t('arenaPlanner.hint_align')}</p>
-                </div>
-              </fieldset>
-            </div>
-          </details>
-
-          <div className="arena-planner-actions">
-            <Button
-              type="button"
-              variant="primary"
-              onClick={optimize}
-              disabled={!parsed}
-              title={t('arenaPlanner.optimize_hint')}
-            >
-              {t('arenaPlanner.optimize')}
-            </Button>
-          </div>
-
-          <label className="arena-planner-check">
-            <input type="checkbox" checked={snap} onChange={e => setSnap(e.target.checked)} />
-            {t('arenaPlanner.snap')}
-          </label>
-          <p className="arena-planner-hint">{t('arenaPlanner.snap_hint')}</p>
+                <p className="arena-planner-hint">{t('arenaPlanner.dims_hint')}</p>
+              </>
+            )}
+          </section>
 
           <ArenaPlanHelp />
         </aside>
@@ -640,39 +569,31 @@ export const ArenaPlannerModal: React.FC<ArenaPlannerModalProps> = ({ onClose, c
         <div className="arena-planner-main">
           {overview ? (
             <>
-              <p className="arena-planner-hint">{t('arenaPlanner.overview_hint')}</p>
-              <SitePlanCanvas
-                rooms={siteRooms}
-                activeId={plan.id}
-                snap={snap}
-                svgRef={svgRef}
-                onSelect={selectRoom}
-                onMove={moveRoom}
-                onOpen={openRoom}
-              />
-              {legendControls}
-              <div className="arena-planner-actions">
-                <Button type="button" variant="primary" onClick={() => runExport('pdf')}>
-                  {t('arenaPlanner.export_pdf')}
-                </Button>
-                <Button type="button" onClick={() => runExport('png')}>
-                  {t('arenaPlanner.export_png')}
-                </Button>
+              <div className="arena-planner-toolbar">
+                <p className="arena-planner-hint arena-planner-toolbar-hint">
+                  {t('arenaPlanner.overview_hint')}
+                </p>
               </div>
-              {exportError && <p role="alert">{exportError}</p>}
+              {exportError && (
+                <p role="alert" className="arena-planner-alert">
+                  {exportError}
+                </p>
+              )}
+              <div className="arena-planner-canvas">
+                <SitePlanCanvas
+                  rooms={siteRooms}
+                  activeId={plan.id}
+                  snap={snap}
+                  svgRef={svgRef}
+                  onSelect={selectRoom}
+                  onMove={moveRoom}
+                  onOpen={openRoom}
+                />
+              </div>
+              <div className="arena-planner-dock">{legendControls}</div>
             </>
           ) : parsed && maxLayout && room ? (
             <>
-              <p role="status" className="arena-planner-status">
-                {maxText()}
-              </p>
-              {clamped && maxLayout.count > 0 ? (
-                <p role="alert">
-                  {t('arenaPlanner.too_many', { requested: parsed.n, max: maxLayout.count })}
-                </p>
-              ) : null}
-              {maxLayout.count === 0 ? <p role="alert">{t('arenaPlanner.nofit')}</p> : null}
-
               <div
                 className="arena-planner-toolbar"
                 role="toolbar"
@@ -682,78 +603,110 @@ export const ArenaPlannerModal: React.FC<ArenaPlannerModalProps> = ({ onClose, c
                 <Button
                   type="button"
                   size="sm"
+                  icon={<Trash2 size={14} aria-hidden="true" />}
                   onClick={() => selectedId && removeItem(selectedId)}
                   disabled={!selectedId}
                 >
                   {t('arenaPlanner.remove')}
                 </Button>
+                <span className="arena-planner-toolbar-spacer" />
+                <p role="status" className="arena-planner-status">
+                  {maxText()}
+                </p>
               </div>
-              <p className="arena-planner-hint">{t('arenaPlanner.tools_hint')}</p>
 
-              <ArenaPlanCanvas
-                key={plan.id}
-                room={room}
-                discipline={discipline}
-                centers={centers}
-                arenaNames={plan.arenaNames}
-                arenaRotations={plan.arenaRotations}
-                items={items}
-                selectedId={selectedId}
-                conflictIds={conflictIds}
-                snap={snap}
-                showDims={showDims}
-                svgRef={svgRef}
-                onSelect={setSelectedId}
-                onMove={moveItem}
-                onMoveArena={moveArena}
-                onRotateArena={setArenaRotation}
-                onStepArena={rotateArena}
-                onResize={resizeItem}
-                onRotate={rotateItem}
-                onDelete={removeItem}
-              />
-              <p className="arena-planner-hint">{t('arenaPlanner.drag_hint')}</p>
-              <p className="arena-planner-hint">{t('arenaPlanner.handles_hint')}</p>
+              {(clamped && maxLayout.count > 0) ||
+              maxLayout.count === 0 ||
+              conflictIds.size > 0 ||
+              selectedAlerts.exit ||
+              selectedAlerts.blockedArena ||
+              selectedAlerts.blockedOverlap ||
+              exportError ? (
+                <div className="arena-planner-alerts">
+                  {clamped && maxLayout.count > 0 ? (
+                    <p role="alert" className="arena-planner-alert">
+                      {t('arenaPlanner.too_many', { requested: parsed.n, max: maxLayout.count })}
+                    </p>
+                  ) : null}
+                  {maxLayout.count === 0 ? (
+                    <p role="alert" className="arena-planner-alert">
+                      {t('arenaPlanner.nofit')}
+                    </p>
+                  ) : null}
+                  {conflictIds.size > 0 && (
+                    <p role="alert" className="arena-planner-alert">
+                      {t('arenaPlanner.conflict')}
+                    </p>
+                  )}
+                  {selectedAlerts.exit && (
+                    <p role="alert" className="arena-planner-alert">
+                      {t('arenaPlanner.exit_wall')}
+                    </p>
+                  )}
+                  {selectedAlerts.blockedArena && (
+                    <p role="alert" className="arena-planner-alert">
+                      {t('arenaPlanner.blocked_arena')}
+                    </p>
+                  )}
+                  {selectedAlerts.blockedOverlap && (
+                    <p role="alert" className="arena-planner-alert">
+                      {t('arenaPlanner.blocked_overlap')}
+                    </p>
+                  )}
+                  {exportError && (
+                    <p role="alert" className="arena-planner-alert">
+                      {exportError}
+                    </p>
+                  )}
+                </div>
+              ) : null}
 
-              {conflictIds.size > 0 && <p role="alert">{t('arenaPlanner.conflict')}</p>}
-              {selectedAlerts.exit && <p role="alert">{t('arenaPlanner.exit_wall')}</p>}
-              {selectedAlerts.blockedArena && <p role="alert">{t('arenaPlanner.blocked_arena')}</p>}
-              {selectedAlerts.blockedOverlap && (
-                <p role="alert">{t('arenaPlanner.blocked_overlap')}</p>
-              )}
-
-              <ItemInspector
-                item={selectedItem}
-                onLabel={editLabel}
-                onColor={setItemColor}
-                onField={editSelected}
-                onRotate={rotateSelected}
-                onRotate90={() =>
-                  selectedItem && rotateItem(selectedItem.id, (selectedItem.rotationDeg ?? 0) + 90)
-                }
-              />
-
-              {legendControls}
-              <p className="arena-planner-hint">{t(disciplineKey('note', discipline))}</p>
-
-              <label className="arena-planner-check">
-                <input
-                  type="checkbox"
-                  checked={showDims}
-                  onChange={e => setShowDims(e.target.checked)}
+              <div className="arena-planner-canvas">
+                <ArenaPlanCanvas
+                  key={plan.id}
+                  room={room}
+                  discipline={discipline}
+                  centers={centers}
+                  arenaNames={plan.arenaNames}
+                  arenaRotations={plan.arenaRotations}
+                  items={items}
+                  selectedId={selectedId}
+                  conflictIds={conflictIds}
+                  snap={snap}
+                  showDims={showDims}
+                  svgRef={svgRef}
+                  onSelect={setSelectedId}
+                  onMove={moveItem}
+                  onMoveArena={moveArena}
+                  onRotateArena={setArenaRotation}
+                  onStepArena={rotateArena}
+                  onResize={resizeItem}
+                  onRotate={rotateItem}
+                  onDelete={removeItem}
                 />
-                {t('arenaPlanner.dims_option')}
-              </label>
-              <p className="arena-planner-hint">{t('arenaPlanner.dims_hint')}</p>
-              <div className="arena-planner-actions">
-                <Button type="button" variant="primary" onClick={() => runExport('pdf')}>
-                  {t('arenaPlanner.export_pdf')}
-                </Button>
-                <Button type="button" onClick={() => runExport('png')}>
-                  {t('arenaPlanner.export_png')}
-                </Button>
               </div>
-              {exportError && <p role="alert">{exportError}</p>}
+
+              <div className="arena-planner-dock">
+                <ItemInspector
+                  item={selectedItem}
+                  onLabel={editLabel}
+                  onColor={setItemColor}
+                  onField={editSelected}
+                  onRotate={rotateSelected}
+                  onRotate90={() =>
+                    selectedItem &&
+                    rotateItem(selectedItem.id, (selectedItem.rotationDeg ?? 0) + 90)
+                  }
+                />
+                <div className="arena-planner-legend-row">{legendControls}</div>
+                <p className="arena-planner-hint arena-planner-hints">
+                  {t('arenaPlanner.tools_hint')} · {t('arenaPlanner.drag_hint')} ·{' '}
+                  {t('arenaPlanner.handles_hint')}
+                </p>
+                <p className="arena-planner-hint arena-planner-hints">
+                  {t(disciplineKey('note', discipline))}
+                </p>
+              </div>
             </>
           ) : null}
         </div>
