@@ -110,6 +110,7 @@ d('escrime artistique : plusieurs tablettes et reprise (docs/adr/0097 § 6)', ()
     const after = await revision();
     await expect(call(as('juge1'), 'submitArtisticBallot', first)).rejects.toMatchObject({
       code: 'command_already_applied',
+      data: { revision: after, commandId: 'cmd-b1' },
     });
     expect(await revision()).toBe(after);
     expect((await artisticEvents()).filter(e => e.type === 'ArtisticBallotSubmitted')).toHaveLength(
@@ -151,7 +152,11 @@ d('escrime artistique : plusieurs tablettes et reprise (docs/adr/0097 § 6)', ()
     expect(conflict).toMatchObject({ code: 'revision_conflict' });
     // Le conflit nomme la révision à relire ; aucune note de j1 n'est transmise à j2
     expect(conflict.data.revision).toBe(base + 1);
-    expect(JSON.stringify(conflict.data.missing)).not.toMatch(/"mark":\s*7/);
+    const missing = JSON.stringify(conflict.data.missing);
+    expect(missing).not.toMatch(/"mark":\s*7/);
+    const peers = conflict.data.missing.filter((e: any) => e.type === 'ArtisticBallotSubmitted');
+    expect(peers).toHaveLength(1);
+    expect(peers[0].payload).toMatchObject({ judgeId: 'j1', phrases: [], criteria: {} });
     // Rien n'a été écrit par le refus ; après relecture, le renvoi passe
     expect(await revision()).toBe(base + 1);
     await call(
@@ -196,6 +201,18 @@ d('escrime artistique : plusieurs tablettes et reprise (docs/adr/0097 § 6)', ()
       code: 'artistic_judge_forbidden',
     });
     expect(await revision()).toBe(before);
+    // Lecture refusée de même : ni bulletin, ni état, ni rapport
+    for (const [op, input] of [
+      [
+        'getArtisticBallot',
+        { competitionId, performanceId: perf, program: 'single', judgeId: 'j3' },
+      ],
+      ['getArtisticState', { competitionId }],
+      ['getArtisticReport', { competitionId }],
+    ] as const)
+      await expect(call(ctx, op, input as never)).rejects.toMatchObject({
+        code: 'artistic_judge_forbidden',
+      });
   });
 
   it('reprise : le journal exporté seul reconstitue notes et classement, sans la base', async () => {

@@ -1,6 +1,6 @@
 # ADR-0007 — Format d'événement du journal et migration 46
 
-- **Statut** : Acceptée (principes, schéma et idempotence : 2026-11-20) ; amendée le 2026-11-30 (source `station`, poste distant connecté par un compte, [ADR-0029](0029-multi-poste-roles-bail.md), validé par le mainteneur) ; amendée le 2026-12-10 (champ facultatif rétrocompatible en `schemaVersion` 1 : règle écrite après les précédents de l'[ADR-0024](0024-tableaux-separes-equipes-moteur.md) et de l'[ADR-0028](0028-cartons-equipe-moteur.md), #2184 ; choix du mainteneur ; validé par le mainteneur le 2026-12-10)
+- **Statut** : Acceptée (principes, schéma et idempotence : 2026-11-20) ; amendée le 2026-11-30 (source `station`, poste distant connecté par un compte, [ADR-0029](0029-multi-poste-roles-bail.md), validé par le mainteneur) ; amendée le 2026-12-10 (champ facultatif rétrocompatible en `schemaVersion` 1 : règle écrite après les précédents de l'[ADR-0024](0024-tableaux-separes-equipes-moteur.md) et de l'[ADR-0028](0028-cartons-equipe-moteur.md), #2184 ; choix du mainteneur ; validé par le mainteneur le 2026-12-10) ; amendée le 2026-12-18 (idempotence : refus `command_already_applied` portant la révision, comportement du moteur depuis la migration 46 ; demandée par le mainteneur : « Continue », sous la validation d'ADR déléguée de l'[ADR-0097](0097-escrime-artistique-comptes-juges.md))
 - **Date** : 2026-11-20
 - **Tickets** : #1980, #1981, #1982, #2023, #2184
 
@@ -78,11 +78,21 @@ Côté contrat, dans un nouveau fichier `src/shared/api/events.ts` importé par 
 
 ```ts
 export const JournalEvent = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('FencerCheckedIn'), schemaVersion: z.literal(1),
-             payload: z.object({ fencerId: z.string() }) }),
-  z.object({ type: z.literal('ScoreRecorded'), schemaVersion: z.literal(1),
-             payload: z.object({ matchId: z.string(), scoreA: z.number(), scoreB: z.number(),
-                                 winnerId: z.string().nullable() }) }),
+  z.object({
+    type: z.literal('FencerCheckedIn'),
+    schemaVersion: z.literal(1),
+    payload: z.object({ fencerId: z.string() }),
+  }),
+  z.object({
+    type: z.literal('ScoreRecorded'),
+    schemaVersion: z.literal(1),
+    payload: z.object({
+      matchId: z.string(),
+      scoreA: z.number(),
+      scoreB: z.number(),
+      winnerId: z.string().nullable(),
+    }),
+  }),
   // …un membre par type
 ]);
 ```
@@ -91,7 +101,7 @@ Chaque événement exposé par `getCompetitionEvents` / `getMatchHistory` porte 
 `commandId`, `revision`, `author`, `source` et `at`.
 
 - **Idempotence** : une commande peut recevoir un `commandId` facultatif. Si le journal contient
-  déjà ce `commandId`, le moteur rend la révision existante sans réécrire.
+  déjà ce `commandId`, le moteur refuse la commande par `command_already_applied`, qui porte la révision existante, sans réécrire _(amendé le 2026-12-18 : remplace « le moteur rend la révision existante sans réécrire »)_.
   - Le champ s'ajoute au contrat **dans la PR de la migration 46**.
   - Sans `commandId` fourni, le moteur en génère un.
 - **Évolution d'une charge** : on incrémente `schema_version` et on ajoute un membre à l'union,
@@ -112,7 +122,7 @@ Chaque événement exposé par `getCompetitionEvents` / `getMatchHistory` porte 
 - `source` gagne `opp2` (#1960).
 - _(Ajouté le 2026-11-30, [ADR-0029](0029-multi-poste-roles-bail.md).)_ `source` gagne
   `station` : poste distant connecté par un compte du multi-poste ; `author` = `<id du
-  compte>@<session>`, identifiants seulement.
+compte>@<session>`, identifiants seulement.
 
 ## Conséquences
 

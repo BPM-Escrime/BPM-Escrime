@@ -154,6 +154,7 @@ describe('droits du contrat (ADR-0054)', () => {
         'generateTeamPools',
         'generateTeamTableau',
         'launchPoolWave',
+        'listArtisticJudgeAccounts',
         'rebuildCompetitionState',
         'recordPrint',
         // Escrime artistique (docs/adr/0088) : groupe OU competition:write

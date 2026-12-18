@@ -1,6 +1,6 @@
 # ADR-0097 — Escrime artistique : comptes du réseau liés aux juges, bulletin personnel et notes confidentielles
 
-- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « ADR autorisé », message du 2026-12-17 qui demande de reprendre les issues de l'escrime artistique ; lot demandé : reprise de l'épique #2302)
+- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « ADR autorisé », message du 2026-12-17 qui demande de reprendre les issues de l'escrime artistique ; lot demandé : reprise de l'épique #2302) ; amendée le 2026-12-18 (§ 5 : requête `listArtisticJudgeAccounts` et écran de liaison du jury ; validée par le mainteneur : « Amendement. Validé et go, puis merge », message du 2026-12-18) ; amendée une seconde fois le 2026-12-18 (§ 6 : reprise, retransmission, conflits et accès révoqué, EA-12b ; demandée par le mainteneur : « Continue », sous la même validation d'ADR déléguée ; § 2 et § 4 réécrits à leur place)
 - **Date** : 2026-12-17
 - **Tickets** : EA-12a #2315 (droits et transport des tablettes) ; EA-09 #2312 ; EA-11 #2314 ; épique #2302 ; s'appuie sur [ADR-0088](0088-escrime-artistique-journal-contrat.md) (journal, contrat), [ADR-0090](0090-escrime-artistique-deliberation-cartons.md) (délibération), [ADR-0029](0029-multi-poste-roles-bail.md) et [ADR-0054](0054-amendement-0029-rbac-granulaire.md) (comptes, droits, portées), [ADR-0007](0007-format-evenement.md), [ADR-0009](0009-codes-erreur.md)
 
@@ -34,8 +34,9 @@ l'inverse : « les notes des autres juges restent confidentielles pour tout comp
    lien n'est donc saisissable que depuis le poste local. La Direction technique n'y échappe pas : un
    compte de la Direction lié à un juge (président-juge) saisit pour ce juge, jamais pour un autre. Le droit de saisie du contrat reste
    exigé en plus par le transport (ADR-0029, `wsAccountRefusal`) : la liaison restreint, elle
-   n'accorde rien. La révocation d'un compte reste celle de l'ADR-0029 (session fermée au prochain
-   appel) ; le lien n'y change rien.
+   n'accorde rien. La révocation d'un compte ferme sa session au prochain appel (ADR-0029) et, pour la
+   saisie artistique, le moteur refuse aussi un compte supprimé, même lié à un juge (§ 6)
+   _(amendé le 2026-12-18 : remplace « La révocation d'un compte reste celle de l'ADR-0029 (session fermée au prochain appel) ; le lien n'y change rien. »)_.
 3. **Confidentialité des notes individuelles.** Pour un acteur `station` qui n'est pas de la
    Direction technique de l'épreuve (aucune permission du groupe « composer l'épreuve » dont la
    portée couvre cette épreuve et qu'aucun retrait couvrant cette épreuve n'annule) :
@@ -60,15 +61,29 @@ l'inverse : « les notes des autres juges restent confidentielles pour tout comp
    juge porte un rôle personnalisé de saisie (`score:write_sabre_laser` sur l'épreuve, ADR-0054) ;
    un catalogue de droits artistiques dédié reste à décider avec l'écran des comptes. La reprise
    après coupure réseau et les conflits de saisie (EA-12b) restent portés par `expectedRevision` et
-   `commandId` (ADR-0006) ; aucun mécanisme nouveau. L'écran des tablettes (page distante) n'est pas
+   `commandId` (ADR-0006) ; aucun mécanisme nouveau de reprise, seulement les preuves et la garde de
+   compte supprimé du § 6 _(amendé le 2026-12-18 : remplace « aucun mécanisme nouveau. »)_. L'écran des tablettes (page distante) n'est pas
    livré ici : la feuille de juge du poste, servie en application web (ADR-0060), s'appuie sur ces
    garde-fous.
 
-5. **Reprise et plusieurs tablettes** _(amendé le 2026-12-18)_ (EA-12b, #2315). Les écritures
+5. **Écran de liaison** _(amendé le 2026-12-18)_. La section Jury de l'écran artistique permet de
+   choisir, pour chaque juge, le compte du poste qui lui est lié (ou aucun) ; « Composer le jury »
+   envoie les liens par `accounts` (§ 1). Les comptes proposés viennent de la requête
+   `listArtisticJudgeAccounts` (`competition:write`, outil MCP `list_artistic_judge_accounts`) :
+   identifiant et nom de connexion des comptes qui voient l'épreuve, ni rôle ni mot de passe, liste
+   vide sur un poste sans comptes. `listStationAccounts` (`station:manage_accounts`, fonction du poste, servie sur le réseau au seul
+   rôle `admin` d'un poste en `--server`, ADR-0060) reste inchangée et n'est pas appelée par cet
+   écran. Le nom de connexion n'est servi qu'au poste : comme `composeArtisticJury`, la requête est
+   une orchestration (groupe `competition:write`) et aucun bail ne se prend encore (ADR-0054) ; un
+   compte du réseau n'y accède pas (`permission_denied` pour la saisie, `lease_required` pour la
+   Direction technique et pour l'`admin` d'un poste en `--server`), donc la composition du jury et
+   ses liens restent au poste tant que les baux ne sont pas livrés. Ce nom ne va ni au journal ni à l'écran public.
+
+6. **Reprise et plusieurs tablettes** _(amendé le 2026-12-18)_ (EA-12b, #2315). Les écritures
    artistiques portent déjà `commandId` et `expectedRevision` (ADR-0006, ADR-0007) ; aucune
    mécanique nouvelle, mais des règles désormais prouvées :
    - **Retransmission** : une commande rejouée (même `commandId`) est refusée par
-     `command_already_applied` et n'écrit rien : jamais de double bulletin ni de double carton.
+     `command_already_applied`, qui porte la révision existante, et n'écrit rien : jamais de double bulletin ni de double carton.
    - **Conflit** : deux tablettes qui écrivent à la même révision attendue ne sont jamais fusionnées :
      la première est confirmée, la seconde reçoit `revision_conflict` ; les événements manquants
      joints au refus sont expurgés comme le journal (les notes des pairs n'y figurent pas) et le
@@ -77,7 +92,7 @@ l'inverse : « les notes des autres juges restent confidentielles pour tout comp
      (`ballotVersion`), toutes au journal.
    - **Accès révoqué** : un compte supprimé n'est plus reconnu, même si le jury le lie encore à un
      juge : `artistic_judge_forbidden` en lecture comme en écriture, sans rien écrire. Un compte dont
-     le rôle perd le droit de saisie est refusé par le transport (`permission_denied`, § 4).
+     le rôle perd le droit de saisie est refusé par le transport (`permission_denied`, § 2).
    - **Reprise** : l'état est rejoué depuis le journal seul (`projectArtistic`) ; le journal exporté
      (`getCompetitionEvents`) suffit à reconstituer notes et classement sans la base.
      Hors lot : brouillons locaux et états `synchronisé / en attente / erreur / hors-ligne` des

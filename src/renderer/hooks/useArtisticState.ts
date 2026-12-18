@@ -11,6 +11,7 @@ import type { CommandName, Input, Output } from '../../shared/api/contract';
 
 export type ArtisticStateDTO = Output<'getArtisticState'>;
 export type ArtisticProfileDTO = Output<'listArtisticProfiles'>[number];
+export type ArtisticJudgeAccountDTO = Output<'listArtisticJudgeAccounts'>[number];
 
 const RELOAD_ON = new Set(['session:changed', 'journal:appended']);
 
@@ -20,18 +21,22 @@ export function useArtisticState(competitionId: string) {
   const { t } = useTranslation();
   const [state, setState] = useState<ArtisticStateDTO | null>(null);
   const [profiles, setProfiles] = useState<ArtisticProfileDTO[]>([]);
+  const [accounts, setAccounts] = useState<ArtisticJudgeAccountDTO[]>([]);
   const alive = useRef(true);
   const reloadRef = useRef<() => Promise<void>>(async () => {});
 
   const reload = useCallback(async () => {
     try {
-      const [s, p] = await Promise.all([
+      const [s, p, a] = await Promise.all([
         client.query('getArtisticState', { competitionId }),
         client.query('listArtisticProfiles', {}),
+        // Comptes liables à un juge : refus ou poste sans comptes = pas de liaison, jamais une erreur
+        client.query('listArtisticJudgeAccounts', { competitionId }).catch(() => []),
       ]);
       if (!alive.current) return;
       setState(s);
       setProfiles(p);
+      setAccounts(a);
     } catch (e) {
       if (alive.current) showToast((e as Error).message, 'error');
     }
@@ -115,7 +120,7 @@ export function useArtisticState(competitionId: string) {
     [client, competitionId, showToast, errorText]
   );
 
-  return { state, profiles, reload, run, errorText, resultsFile, reportData };
+  return { state, profiles, accounts, reload, run, errorText, resultsFile, reportData };
 }
 
 /**

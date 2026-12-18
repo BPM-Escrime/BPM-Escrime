@@ -4,7 +4,7 @@
  * de calcul, tout vient de `getArtisticState`.
  * Licensed under GPL-3.0
  */
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import type { Competition } from '../../../shared/types';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useArtisticState, type ArtisticStateDTO } from '../../hooks/useArtisticState';
@@ -42,11 +42,19 @@ const fmt = (n: number | null | undefined) => (n == null ? '—' : n.toFixed(2))
 
 const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) => {
   const { t } = useTranslation();
-  const { state, profiles, run, resultsFile, reportData } = useArtisticState(competition.id);
+  const { state, profiles, accounts, run, resultsFile, reportData } = useArtisticState(
+    competition.id
+  );
   const platform = usePlatform();
   const { showToast } = useToast();
   const [title, setTitle] = useState('');
   const [judgeCount, setJudgeCount] = useState(5);
+  // Compte lié à chaque juge du jury à composer (ADR-0097 § 5) : numéro de juge → compte
+  const [links, setLinks] = useState<Record<string, string>>({});
+  const juryAccounts = state?.jury?.accounts;
+  useEffect(() => {
+    setLinks(Object.fromEntries((juryAccounts ?? []).map(l => [l.judgeId, l.accountId])));
+  }, [juryAccounts]);
   const [perfId, setPerfId] = useState('');
   const [judgeId, setJudgeId] = useState('');
   const [program, setProgram] = useState<Program | ''>('');
@@ -64,6 +72,24 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
   const perfs = state.performances;
   const chosen: Performance | undefined = perfs.find(p => p.performanceId === perfId);
   const judges = state.jury?.judgeIds ?? [];
+  // Jury à composer : J1…Jn ; les liens ne valent que pour les juges qui existent encore
+  const newJudgeIds = Array.from({ length: judgeCount }, (_, i) => `J${i + 1}`);
+  const chosenLinks = newJudgeIds.flatMap(judgeId =>
+    links[judgeId] ? [{ judgeId, accountId: links[judgeId] }] : []
+  );
+  const takenBy = (accountId: string): string | null =>
+    newJudgeIds.find(j => links[j] === accountId) ?? null;
+  const setLink = (judgeId: string, accountId: string) =>
+    setLinks(prev => {
+      const next = { ...prev };
+      if (accountId) next[judgeId] = accountId;
+      else delete next[judgeId];
+      return next;
+    });
+  const linkedLogin = (judgeId: string): string | undefined => {
+    const accountId = juryAccounts?.find(l => l.judgeId === judgeId)?.accountId;
+    return accounts.find(a => a.accountId === accountId)?.login;
+  };
   const laser = profile.discipline === 'laser_choreography';
   const chosenProgram = (program || profile.programs[0]) as Program;
   const rank = new Map(state.ranking.map(r => [r.id, r]));
@@ -110,6 +136,7 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
               <li key={j} className={j === state.jury?.presidentId ? 'is-president' : undefined}>
                 {j}
                 {j === state.jury?.presidentId && <small> ({t('artistic.president')})</small>}
+                {linkedLogin(j) && <small> — {linkedLogin(j)}</small>}
               </li>
             ))}
           </ul>
@@ -131,14 +158,42 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
             onClick={() =>
               void run('composeArtisticJury', {
                 competitionId: competition.id,
-                judgeIds: Array.from({ length: judgeCount }, (_, i) => `J${i + 1}`),
+                judgeIds: newJudgeIds,
                 presidentId: 'J1',
+                ...(chosenLinks.length > 0 ? { accounts: chosenLinks } : {}),
               })
             }
           >
             {t('artistic.compose_jury')}
           </Button>
         </div>
+        {accounts.length > 0 && (
+          <fieldset className="artistic-links">
+            <legend>{t('artistic.judge_accounts')}</legend>
+            <p className="artistic-hint">{t('artistic.judge_accounts_hint')}</p>
+            {newJudgeIds.map(j => (
+              <label key={j} className="artistic-field artistic-field--inline">
+                <span className="artistic-field-label">{j}</span>
+                <select
+                  value={links[j] ?? ''}
+                  onChange={e => setLink(j, e.target.value)}
+                  aria-label={`${t('artistic.judge_account')} ${j}`}
+                >
+                  <option value="">{t('artistic.judge_account_none')}</option>
+                  {accounts.map(a => (
+                    <option
+                      key={a.accountId}
+                      value={a.accountId}
+                      disabled={takenBy(a.accountId) !== null && takenBy(a.accountId) !== j}
+                    >
+                      {a.login}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
+          </fieldset>
+        )}
       </section>
 
       <section className="artistic-card" aria-labelledby="artistic-perfs">

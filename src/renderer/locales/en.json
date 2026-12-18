@@ -1124,7 +1124,9 @@
     "artistic_incident_not_found": "Incident not found.",
     "artistic_incident_threshold_not_met": "Judge threshold not reached: the incident cannot be accepted.",
     "artistic_incident_points_required": "Free reason: set the penalty points.",
-    "artistic_reopen_refused": "Reopening refused: only a validated performance can be reopened."
+    "artistic_reopen_refused": "Reopening refused: only a validated performance can be reopened.",
+    "artistic_judge_forbidden": "This account is not linked to this judge.",
+    "artistic_jury_link_invalid": "An account can be linked to one judge only, and a judge to one account only."
   },
   "properties": {
     "backup_dir_label": "Dedicated backup folder (optional)",
@@ -5757,6 +5759,10 @@
     "pick_penalty_performance": "Pick a performance to apply a penalty to it.",
     "exports": "Exports",
     "prints": "Printouts",
-    "performance_title_placeholder": "Performance title"
+    "performance_title_placeholder": "Performance title",
+    "judge_accounts": "Judge accounts",
+    "judge_accounts_hint": "Link each judge to a station account: on the network, an account only writes and reads its own judge's ballot.",
+    "judge_account": "Judge account",
+    "judge_account_none": "No account"
   }
 }

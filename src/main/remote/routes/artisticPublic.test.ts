@@ -70,6 +70,22 @@ describe('artisticPublicPayload', () => {
     for (const secret of ['secret-judge', '2001', '123456', 'ballot', 'phrases', 'performanceId'])
       expect(text).not.toContain(secret);
   });
+  it('jury lié à des comptes : ni identifiant de compte ni nom de connexion (ADR-0097 § 5)', () => {
+    const linked = events.map(e =>
+      e.type === E.juryComposed
+        ? {
+            ...e,
+            payload: {
+              judgeIds: ['secret-judge'],
+              accountIds: { 'secret-judge': 'compte-secret' },
+            },
+          }
+        : e
+    );
+    const text = JSON.stringify(artisticPublicPayload(mk(linked), 'c1'));
+    for (const secret of ['compte-secret', 'accountId', 'accountIds', 'login'])
+      expect(text).not.toContain(secret);
+  });
   it('épreuve sans profil artistique : artistic false ; inconnue : null', () => {
     expect(artisticPublicPayload(mk([], false), 'c1')).toEqual({ artistic: false });
     expect(artisticPublicPayload(mk(events), 'zz')).toBeNull();
