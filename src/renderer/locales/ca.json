@@ -5750,6 +5750,12 @@
     "sheet_detail": "Puntuacions detallades per jutge",
     "sheet_deliberation": "Acta de targetes",
     "sheet_print": "Imprimeix",
-    "sheet_pdf": "Exporta en PDF"
+    "sheet_pdf": "Exporta en PDF",
+    "no_performances": "Encara no hi ha cap prestació inscrita.",
+    "pick_performance": "Trieu una prestació i un jutge per omplir una butlleta.",
+    "pick_penalty_performance": "Trieu una prestació per aplicar-li una penalització.",
+    "exports": "Exportacions",
+    "prints": "Impressions",
+    "performance_title_placeholder": "Títol de la prestació"
   }
 }

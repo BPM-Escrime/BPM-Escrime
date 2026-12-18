@@ -5750,6 +5750,12 @@
     "sheet_detail": "Punteggi dettagliati per giudice",
     "sheet_deliberation": "Verbale dei cartellini",
     "sheet_print": "Stampa",
-    "sheet_pdf": "Esporta in PDF"
+    "sheet_pdf": "Esporta in PDF",
+    "no_performances": "Nessuna prestazione ancora iscritta.",
+    "pick_performance": "Scegli una prestazione e un giudice per compilare una scheda.",
+    "pick_penalty_performance": "Scegli una prestazione per applicarle una penalità.",
+    "exports": "Esportazioni",
+    "prints": "Stampe",
+    "performance_title_placeholder": "Titolo della prestazione"
   }
 }

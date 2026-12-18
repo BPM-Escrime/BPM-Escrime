@@ -8,6 +8,8 @@ import React, { useState } from 'react';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useArtisticDeliberation, type ArtisticStateDTO } from '../../hooks/useArtisticState';
 import { Button } from '../common/Button';
+import { Icon } from '../common/Icon';
+import { Gavel } from 'lucide-react';
 import { fmtClock } from './TimekeeperPanel';
 
 type Performance = ArtisticStateDTO['performances'][number];
@@ -61,190 +63,271 @@ const DeliberationPanel: React.FC<{
   const pts = Number(points.replace(',', '.'));
 
   return (
-    <section aria-labelledby="artistic-deliberation">
-      <h4 id="artistic-deliberation">{t('artistic.deliberation')}</h4>
-      <p>{t('artistic.threshold', { n: d.threshold, total: d.juryCount })}</p>
+    <section className="artistic-card" aria-labelledby="artistic-deliberation">
+      <div className="artistic-card-head">
+        <h3 id="artistic-deliberation">
+          <Icon icon={Gavel} size={20} />
+          {t('artistic.deliberation')}
+        </h3>
+      </div>
+      <p className="artistic-hint">
+        {t('artistic.threshold', { n: d.threshold, total: d.juryCount })}
+      </p>
 
       <dl className="artistic-counters">
-        <dt>{t('artistic.cards_reported')}</dt>
-        <dd data-testid="cards-reported">{d.counters.reported}</dd>
-        <dt>{t('artistic.penalties_validated')}</dt>
-        <dd data-testid="penalties-validated">{fmt(d.counters.validatedPoints)}</dd>
-        <dt>{t('artistic.final_score')}</dt>
-        <dd data-testid="final-score">
-          {d.counters.eliminated ? t('artistic.eliminated') : fmt(d.counters.final)}
-          {d.counters.provisional && ` (${t('artistic.provisional')})`}
-        </dd>
+        <div>
+          <dt>{t('artistic.cards_reported')}</dt>
+          <dd data-testid="cards-reported">{d.counters.reported}</dd>
+        </div>
+        <div>
+          <dt>{t('artistic.penalties_validated')}</dt>
+          <dd data-testid="penalties-validated">{fmt(d.counters.validatedPoints)}</dd>
+        </div>
+        <div className="is-final">
+          <dt>{t('artistic.final_score')}</dt>
+          <dd data-testid="final-score">
+            {d.counters.eliminated ? t('artistic.eliminated') : fmt(d.counters.final)}
+            {d.counters.provisional && (
+              <small className="artistic-muted"> ({t('artistic.provisional')})</small>
+            )}
+          </dd>
+        </div>
       </dl>
 
-      {d.viewerRestricted && <p role="note">{t('artistic.independence_hidden')}</p>}
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">{t('artistic.judge')}</th>
-            <th scope="col">{t('artistic.ballot_state')}</th>
-            <th scope="col">{t('artistic.final_score')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {d.judges.map(j => (
-            <tr key={j.judgeId}>
-              <th scope="row">
-                {j.judgeId}
-                {j.isPresident && ` (${t('artistic.president')})`}
-              </th>
-              <td>{j.ballots.map(b => `${b.program}${b.closed ? ' ✓' : ''}`).join(', ') || '—'}</td>
-              <td>
-                {j.scores === null
-                  ? t('artistic.hidden')
-                  : j.scores.map(s => `${s.program} ${fmt(s.score.total)}`).join(', ') || '—'}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-
-      {open && (
-        <form onSubmit={submit} aria-label={t('artistic.report_card')}>
-          <select
-            aria-label={t('artistic.judge')}
-            value={author}
-            onChange={e => setAuthor(e.target.value)}
-          >
-            {judges.map(j => (
-              <option key={j} value={j}>
-                {j}
-              </option>
-            ))}
-          </select>
-          <input
-            aria-label={t('artistic.report_phrase')}
-            placeholder={t('artistic.report_phrase_off')}
-            value={phrase}
-            onChange={e => setPhrase(e.target.value)}
-          />
-          <input
-            aria-label={t('artistic.report_time')}
-            placeholder={t('artistic.report_time_hint')}
-            value={time}
-            onChange={e => setTime(e.target.value)}
-          />
-          <select
-            aria-label={t('artistic.card_color')}
-            value={color}
-            onChange={e => setColor(e.target.value as Color)}
-          >
-            {COLORS.map(c => (
-              <option key={c} value={c}>
-                {t(`artistic.color_${c}`)}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label={t('artistic.card_reason')}
-            value={reason || reasons[0] || ''}
-            onChange={e => setReason(e.target.value)}
-          >
-            {reasons.map(r => (
-              <option key={r} value={r}>
-                {t(`artistic.reason_${r}`)}
-              </option>
-            ))}
-          </select>
-          <Button type="submit">{t('artistic.report_card')}</Button>
-        </form>
+      {d.viewerRestricted && (
+        <p className="artistic-alert" role="note">
+          {t('artistic.independence_hidden')}
+        </p>
       )}
-
-      <h5>{t('artistic.incidents')}</h5>
-      {d.incidents.length === 0 ? (
-        <p>{t('artistic.no_incident')}</p>
-      ) : (
-        <table>
+      <div className="artistic-table-wrap">
+        <table className="table artistic-table">
           <thead>
             <tr>
-              <th scope="col">{t('artistic.card_reason')}</th>
-              <th scope="col">{t('artistic.card_color')}</th>
-              <th scope="col">{t('artistic.report_time')}</th>
-              <th scope="col">{t('artistic.reports')}</th>
-              <th scope="col">{t('artistic.incident_status')}</th>
-              <th scope="col" />
+              <th scope="col">{t('artistic.judge')}</th>
+              <th scope="col">{t('artistic.ballot_state')}</th>
+              <th scope="col">{t('artistic.final_score')}</th>
             </tr>
           </thead>
           <tbody>
-            {d.incidents.map(i => (
-              <tr key={i.incidentId}>
+            {d.judges.map(j => (
+              <tr key={j.judgeId}>
+                <th scope="row">
+                  {j.judgeId}
+                  {j.isPresident && ` (${t('artistic.president')})`}
+                </th>
                 <td>
-                  {t(`artistic.reason_${i.reason}`)}
-                  {i.phraseId ? ` (${i.phraseId})` : ` (${t('artistic.report_phrase_off')})`}
+                  {j.ballots.map(b => `${b.program}${b.closed ? ' ✓' : ''}`).join(', ') || '—'}
                 </td>
-                <td>{t(`artistic.color_${i.color}`)}</td>
-                <td>{fmtClock(i.elapsedMs)}</td>
                 <td>
-                  {i.authors.length}/{d.threshold}
-                </td>
-                <td>{t(`artistic.incident_${i.status}`)}</td>
-                <td>
-                  {open && (
-                    <>
-                      {!i.proposed && (
-                        <input
-                          aria-label={t('artistic.penalty_points')}
-                          inputMode="decimal"
-                          value={points}
-                          onChange={e => setPoints(e.target.value)}
-                        />
-                      )}
-                      <Button
-                        disabled={!i.thresholdMet}
-                        onClick={() =>
-                          void run('decideArtisticIncident', {
-                            ...base,
-                            incidentId: i.incidentId,
-                            accepted: true,
-                            authorityId,
-                            ...(!i.proposed && points.trim() !== '' && Number.isFinite(pts)
-                              ? { points: pts }
-                              : {}),
-                          })
-                        }
-                      >
-                        {t('artistic.accept')}
-                      </Button>
-                      <Button
-                        onClick={() =>
-                          void run('decideArtisticIncident', {
-                            ...base,
-                            incidentId: i.incidentId,
-                            accepted: false,
-                            authorityId,
-                          })
-                        }
-                      >
-                        {t('artistic.reject')}
-                      </Button>
-                    </>
-                  )}
+                  {j.scores === null
+                    ? t('artistic.hidden')
+                    : j.scores.map(s => `${s.program} ${fmt(s.score.total)}`).join(', ') || '—'}
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
+      </div>
+
+      {open && (
+        <form
+          className="artistic-toolbar artistic-report"
+          onSubmit={submit}
+          aria-label={t('artistic.report_card')}
+        >
+          <div className="artistic-field">
+            <span className="artistic-field-label" aria-hidden="true">
+              {t('artistic.judge')}
+            </span>
+            <select
+              aria-label={t('artistic.judge')}
+              value={author}
+              onChange={e => setAuthor(e.target.value)}
+            >
+              {judges.map(j => (
+                <option key={j} value={j}>
+                  {j}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="artistic-field">
+            <span className="artistic-field-label" aria-hidden="true">
+              {t('artistic.report_phrase')}
+            </span>
+            <input
+              aria-label={t('artistic.report_phrase')}
+              placeholder={t('artistic.report_phrase_off')}
+              value={phrase}
+              onChange={e => setPhrase(e.target.value)}
+            />
+          </div>
+          <div className="artistic-field artistic-field--narrow">
+            <span className="artistic-field-label" aria-hidden="true">
+              {t('artistic.report_time')}
+            </span>
+            <input
+              aria-label={t('artistic.report_time')}
+              placeholder={t('artistic.report_time_hint')}
+              value={time}
+              onChange={e => setTime(e.target.value)}
+            />
+          </div>
+          <div className="artistic-field">
+            <span className="artistic-field-label" aria-hidden="true">
+              {t('artistic.card_color')}
+            </span>
+            <select
+              aria-label={t('artistic.card_color')}
+              value={color}
+              onChange={e => setColor(e.target.value as Color)}
+            >
+              {COLORS.map(c => (
+                <option key={c} value={c}>
+                  {t(`artistic.color_${c}`)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="artistic-field artistic-field--grow">
+            <span className="artistic-field-label" aria-hidden="true">
+              {t('artistic.card_reason')}
+            </span>
+            <select
+              aria-label={t('artistic.card_reason')}
+              value={reason || reasons[0] || ''}
+              onChange={e => setReason(e.target.value)}
+            >
+              {reasons.map(r => (
+                <option key={r} value={r}>
+                  {t(`artistic.reason_${r}`)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <Button type="submit" variant="warning">
+            {t('artistic.report_card')}
+          </Button>
+        </form>
+      )}
+
+      <h4 className="artistic-subhead">{t('artistic.incidents')}</h4>
+      {d.incidents.length === 0 ? (
+        <p className="artistic-empty">{t('artistic.no_incident')}</p>
+      ) : (
+        <div className="artistic-table-wrap">
+          <table className="table artistic-table">
+            <thead>
+              <tr>
+                <th scope="col">{t('artistic.card_reason')}</th>
+                <th scope="col">{t('artistic.card_color')}</th>
+                <th scope="col">{t('artistic.report_time')}</th>
+                <th scope="col">{t('artistic.reports')}</th>
+                <th scope="col">{t('artistic.incident_status')}</th>
+                <th scope="col" />
+              </tr>
+            </thead>
+            <tbody>
+              {d.incidents.map(i => (
+                <tr key={i.incidentId}>
+                  <td>
+                    {t(`artistic.reason_${i.reason}`)}
+                    {i.phraseId ? ` (${i.phraseId})` : ` (${t('artistic.report_phrase_off')})`}
+                  </td>
+                  <td>
+                    <span className={`artistic-card-dot is-${i.color}`} aria-hidden="true" />
+                    {t(`artistic.color_${i.color}`)}
+                  </td>
+                  <td className="artistic-num">{fmtClock(i.elapsedMs)}</td>
+                  <td className="artistic-num">
+                    {i.authors.length}/{d.threshold}
+                  </td>
+                  <td>
+                    <span
+                      className={`badge ${
+                        i.status === 'accepted'
+                          ? 'badge-success'
+                          : i.status === 'rejected'
+                            ? 'badge-danger'
+                            : 'badge-warning'
+                      }`}
+                    >
+                      {t(`artistic.incident_${i.status}`)}
+                    </span>
+                  </td>
+                  <td className="artistic-actions">
+                    {open && (
+                      <>
+                        {!i.proposed && (
+                          <input
+                            aria-label={t('artistic.penalty_points')}
+                            inputMode="decimal"
+                            value={points}
+                            onChange={e => setPoints(e.target.value)}
+                          />
+                        )}
+                        <Button
+                          size="sm"
+                          variant="success"
+                          disabled={!i.thresholdMet}
+                          onClick={() =>
+                            void run('decideArtisticIncident', {
+                              ...base,
+                              incidentId: i.incidentId,
+                              accepted: true,
+                              authorityId,
+                              ...(!i.proposed && points.trim() !== '' && Number.isFinite(pts)
+                                ? { points: pts }
+                                : {}),
+                            })
+                          }
+                        >
+                          {t('artistic.accept')}
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="danger"
+                          onClick={() =>
+                            void run('decideArtisticIncident', {
+                              ...base,
+                              incidentId: i.incidentId,
+                              accepted: false,
+                              authorityId,
+                            })
+                          }
+                        >
+                          {t('artistic.reject')}
+                        </Button>
+                      </>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
       {d.canReopen && (
-        <>
-          <select
-            aria-label={t('artistic.reopen_reason')}
-            value={reopenReason}
-            onChange={e => setReopenReason(e.target.value as (typeof REOPEN_REASONS)[number])}
-          >
-            {REOPEN_REASONS.map(r => (
-              <option key={r} value={r}>
-                {t(`artistic.reopen_${r}`)}
-              </option>
-            ))}
-          </select>
+        <div className="artistic-toolbar">
+          <div className="artistic-field">
+            <span className="artistic-field-label" aria-hidden="true">
+              {t('artistic.reopen_reason')}
+            </span>
+            <select
+              aria-label={t('artistic.reopen_reason')}
+              value={reopenReason}
+              onChange={e => setReopenReason(e.target.value as (typeof REOPEN_REASONS)[number])}
+            >
+              {REOPEN_REASONS.map(r => (
+                <option key={r} value={r}>
+                  {t(`artistic.reopen_${r}`)}
+                </option>
+              ))}
+            </select>
+          </div>
           <Button
+            variant="warning"
             onClick={() =>
               void run('reopenArtisticPerformance', {
                 ...base,
@@ -255,7 +338,7 @@ const DeliberationPanel: React.FC<{
           >
             {t('artistic.reopen')}
           </Button>
-        </>
+        </div>
       )}
     </section>
   );

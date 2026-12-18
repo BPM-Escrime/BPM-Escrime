@@ -123,7 +123,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 251 | 2487 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 69 | 372 |
-| `src/renderer/components/` | 223 | 1492 |
+| `src/renderer/components/` | 223 | 1493 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
 | `src/remote/` | 73 | 558 |
 | `src/renderer/api/` | 10 | 47 |
@@ -141,9 +141,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1022** | **8975** |
+| **Total** | **1022** | **8976** |
 
-Unitaires : 993 fichiers, 8905 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 993 fichiers, 8906 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -10022,7 +10022,7 @@ Unitaires : 993 fichiers, 8905 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 12 tests</summary>
+<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 13 tests</summary>
 
 - **ArtisticView : export des résultats**
   - demande le fichier au contrat avec la portée choisie puis l’enregistre
@@ -10034,6 +10034,7 @@ Unitaires : 993 fichiers, 8905 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - affiche profil, prestation, note et classement du moteur
   - avance l’état par la commande du contrat
   - feuille de juge : affichée une fois la prestation et le juge choisis, notes par clic
+  - clic sur le titre d’une prestation : la sélectionne pour la saisie du bulletin
   - import .chore : contenu du fichier envoyé à la commande du contrat, annulation sans effet
   - jury composé J1..Jn par la commande
 - **ArtisticView : pénalité**

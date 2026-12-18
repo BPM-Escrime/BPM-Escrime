@@ -1,0 +1,602 @@
+/**
+ * BPM - Escrime - Écran d'une épreuve artistique (épique #2302, docs/adr/0088)
+ * Cartes par étape (jury, prestations, bulletin, chronométrage, délibération, pénalité, classement),
+ * champs avec libellé visible, pastilles d'état, grille de notes tactile. Jetons de design.css /
+ * tokens.css uniquement : le thème sombre suit sans règle propre.
+ * Licensed under GPL-3.0
+ */
+
+.artistic-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4) var(--space-8);
+  box-sizing: border-box;
+  color: var(--color-text);
+}
+
+/* ---------- En-tête ---------- */
+
+.artistic-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, var(--color-surface) 0%, var(--color-surface-2) 100%);
+  box-shadow: var(--shadow-sm);
+}
+
+.artistic-header-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  min-width: 0;
+}
+
+.artistic-header h2 {
+  margin: 0;
+  flex-basis: 100%;
+  font-size: var(--fs-2xl);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.artistic-header-sub {
+  margin: 0;
+  color: var(--color-text-light);
+  font-size: var(--fs-md);
+}
+
+.artistic-provisional {
+  white-space: normal;
+}
+
+.artistic-stats {
+  display: flex;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.artistic-stats li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 5.5rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.artistic-stats strong {
+  font-size: var(--fs-2xl);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-primary);
+}
+
+.artistic-stats span {
+  font-size: var(--fs-xs);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ---------- Cartes ---------- */
+
+.artistic-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.artistic-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.artistic-card-head h3,
+.artistic-subhead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+
+.artistic-card-head h3 .ui-icon {
+  color: var(--color-primary);
+}
+
+.artistic-subhead {
+  font-size: var(--fs-md);
+  color: var(--color-text-light);
+}
+
+/* ---------- Champs et barres d'outils ---------- */
+
+.artistic-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.artistic-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 9rem;
+}
+
+.artistic-field--grow {
+  flex: 1 1 14rem;
+}
+
+.artistic-field--narrow {
+  min-width: 0;
+  width: 8rem;
+}
+
+.artistic-field-label {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-text-light);
+}
+
+.artistic-field input,
+.artistic-field select {
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  padding: 0.5625rem 0.75rem;
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  width: 100%;
+  min-height: 2.5rem;
+  box-sizing: border-box;
+}
+
+.artistic-toolbar > .btn {
+  min-height: 2.5rem;
+}
+
+.artistic-hint {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--color-text-light);
+}
+
+.artistic-muted {
+  color: var(--color-text-muted);
+}
+
+.artistic-empty {
+  margin: 0;
+  padding: var(--space-5);
+  border: 1px dashed var(--color-border-dark);
+  border-radius: var(--radius-md);
+  text-align: center;
+  color: var(--color-text-light);
+  background: var(--color-surface-2);
+}
+
+.artistic-alert {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-notice-border);
+  border-radius: var(--radius-md);
+  background: var(--color-notice-bg);
+  color: var(--color-notice-text);
+  font-size: var(--fs-sm);
+}
+
+/* ---------- Jury ---------- */
+
+.artistic-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.artistic-chips li {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border-dark);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-2);
+  font-weight: 600;
+  font-size: var(--fs-sm);
+}
+
+.artistic-chips li.is-president {
+  border-color: var(--color-primary);
+  background: var(--info-soft);
+  color: var(--info-on-soft);
+}
+
+.artistic-chips small {
+  font-weight: 500;
+}
+
+/* ---------- Tableaux ---------- */
+
+.artistic-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.artistic-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.artistic-table th {
+  text-align: left;
+}
+
+.artistic-table tbody tr + tr td,
+.artistic-table tbody tr + tr th {
+  border-top: 1px solid var(--color-border);
+}
+
+.artistic-table .artistic-num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.artistic-table .artistic-actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.artistic-table .artistic-actions > * + * {
+  margin-left: var(--space-2);
+}
+
+.artistic-table .artistic-actions input {
+  width: 5rem;
+  min-height: 2rem;
+}
+
+.artistic-table .badge {
+  white-space: nowrap;
+}
+
+.artistic-table tr.is-selected,
+.artistic-table tr[aria-current='true'] {
+  background: var(--info-soft);
+  box-shadow: inset 3px 0 0 var(--color-primary);
+}
+
+.artistic-pick.btn {
+  max-width: 28rem;
+  padding-left: 0;
+  justify-content: flex-start;
+  text-align: left;
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  white-space: normal;
+}
+
+.artistic-badge-neutral {
+  background: var(--color-surface-2);
+  color: var(--color-text-light);
+  border: 1px solid var(--color-border-dark);
+}
+
+.artistic-rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-2);
+  font-weight: 700;
+}
+
+.artistic-podium-1 .artistic-rank {
+  background: var(--color-gold-bg);
+  color: var(--color-gold-text);
+  box-shadow: 0 0 0 1px var(--color-gold-border);
+}
+
+.artistic-podium-2 .artistic-rank {
+  background: var(--color-silver-bg);
+}
+
+.artistic-podium-3 .artistic-rank {
+  background: var(--color-bronze-bg);
+}
+
+/* ---------- Feuille de juge ---------- */
+
+.artistic-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-2);
+}
+
+.artistic-sheet-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-lg);
+}
+
+.artistic-segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.artistic-sheet-current {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: 4px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  background: var(--info-soft);
+  color: var(--info-on-soft);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+
+.artistic-marks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(3.25rem, 1fr));
+  gap: var(--space-2);
+}
+
+.artistic-marks .artistic-mark.btn {
+  min-height: var(--touch-target);
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.artistic-marks-other {
+  margin-top: var(--space-3);
+}
+
+.artistic-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-notice-border);
+  border-radius: var(--radius-md);
+  background: var(--color-notice-bg);
+  color: var(--color-notice-text);
+}
+
+.artistic-criteria {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.artistic-criteria legend {
+  padding: 0 var(--space-2);
+  font-weight: 700;
+  font-size: var(--fs-sm);
+}
+
+.artistic-sheet-status {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.artistic-sheet-status.is-complete {
+  background: var(--success-soft);
+  color: var(--success-on-soft);
+}
+
+.artistic-sheet-status.is-incomplete {
+  background: var(--warning-soft);
+  color: var(--warning-on-soft);
+}
+
+.artistic-sheet-closed {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--success-soft);
+  color: var(--success-on-soft);
+  font-weight: 600;
+}
+
+/* ---------- Chronométrage ---------- */
+
+.artistic-timer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-4);
+}
+
+.artistic-clock {
+  min-width: 7rem;
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid var(--color-border-dark);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-2);
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.artistic-clock.is-running {
+  border-color: var(--color-success);
+  color: var(--success-on-soft);
+  background: var(--success-soft);
+}
+
+/* ---------- Délibération ---------- */
+
+.artistic-counters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.artistic-counters > div {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+}
+
+.artistic-counters dt {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+}
+
+.artistic-counters dd {
+  margin: var(--space-1) 0 0;
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.artistic-counters .is-final {
+  border-color: var(--color-primary);
+  background: var(--info-soft);
+}
+
+.artistic-report {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+}
+
+.artistic-card-dot {
+  display: inline-block;
+  width: 0.75rem;
+  height: 1rem;
+  margin-right: var(--space-2);
+  border-radius: 2px;
+  vertical-align: -0.15em;
+  border: 1px solid var(--color-border-dark);
+}
+
+.artistic-card-dot.is-yellow {
+  background: #facc15;
+}
+
+.artistic-card-dot.is-red {
+  background: #dc2626;
+}
+
+.artistic-card-dot.is-black {
+  background: #111110;
+}
+
+/* ---------- Classement : exports et impressions ---------- */
+
+.artistic-outputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.artistic-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.artistic-group h4 {
+  margin: 0;
+  font-size: var(--fs-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 720px) {
+  .artistic-view {
+    padding: var(--space-3) var(--space-2) var(--space-6);
+  }
+  .artistic-header,
+  .artistic-card {
+    padding: var(--space-4);
+  }
+  .artistic-stats {
+    width: 100%;
+  }
+  .artistic-stats li {
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .artistic-view * {
+    transition: none !important;
+  }
+}
+
+.artistic-sheet > .btn {
+  align-self: flex-start;
+}
+
+.artistic-field input:focus,
+.artistic-field select:focus,
+.artistic-table .artistic-actions input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-glow);
+}
+
+.artistic-table .artistic-actions input {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+}

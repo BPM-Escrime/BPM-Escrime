@@ -188,18 +188,25 @@ const JudgeSheet: React.FC<Props> = ({
 
   return (
     <div className="artistic-sheet" aria-busy={busy.current}>
-      <p className="artistic-sheet-head">
+      <div className="artistic-sheet-head">
         <strong>
           {performance.order}. {performance.title}
-        </strong>{' '}
-        — {judgeId}
-        {profile.programs.length > 1 && <> — {t(`artistic.program_${program}`)}</>}
-      </p>
+        </strong>
+        <span className="badge badge-info">{judgeId}</span>
+        {profile.programs.length > 1 && (
+          <span className="badge artistic-badge-neutral">{t(`artistic.program_${program}`)}</span>
+        )}
+      </div>
 
       <>
-        <div role="group" aria-label={t('artistic.difficulty')}>
+        <div className="artistic-segmented" role="group" aria-label={t('artistic.difficulty')}>
           {DIFFICULTIES.map(d => (
-            <Button key={d} aria-pressed={shownDifficulty === d} onClick={() => pickDifficulty(d)}>
+            <Button
+              key={d}
+              variant={shownDifficulty === d ? 'primary' : 'secondary'}
+              aria-pressed={shownDifficulty === d}
+              onClick={() => pickDifficulty(d)}
+            >
               {t(`artistic.difficulty_${d}`)} ×{profile.difficultyCoefficients[d]}
             </Button>
           ))}
@@ -210,28 +217,44 @@ const JudgeSheet: React.FC<Props> = ({
             : t('artistic.sheet_editing', { n: current + 1 })}
         </p>
         <div role="group" aria-label={t('artistic.mark')}>
-          {marks.map(m => (
-            <Button key={m} disabled={busy.current} onClick={() => applyMark(m)}>
-              {m}
+          <div className="artistic-marks">
+            {marks.map(m => (
+              <Button
+                key={m}
+                className="artistic-mark"
+                disabled={busy.current}
+                onClick={() => applyMark(m)}
+              >
+                {m}
+              </Button>
+            ))}
+          </div>
+          <div className="artistic-toolbar artistic-marks-other">
+            <div className="artistic-field artistic-field--narrow">
+              <span className="artistic-field-label" aria-hidden="true">
+                {t('artistic.mark_other')}
+              </span>
+              <input
+                aria-label={t('artistic.mark_other')}
+                inputMode="decimal"
+                value={other}
+                onChange={e => setOther(e.target.value)}
+              />
+            </div>
+            <Button
+              variant="primary"
+              disabled={busy.current || !inRange(otherValue, profile.phraseMax)}
+              onClick={() => applyMark(otherValue as number)}
+            >
+              {t('artistic.mark_validate')}
             </Button>
-          ))}
-          <input
-            aria-label={t('artistic.mark_other')}
-            inputMode="decimal"
-            value={other}
-            onChange={e => setOther(e.target.value)}
-          />
-          <Button
-            disabled={busy.current || !inRange(otherValue, profile.phraseMax)}
-            onClick={() => applyMark(otherValue as number)}
-          >
-            {t('artistic.mark_validate')}
-          </Button>
+          </div>
         </div>
         {confirmMissing ? (
-          <div role="group" aria-label={t('artistic.missing_phrase')}>
+          <div className="artistic-confirm" role="group" aria-label={t('artistic.missing_phrase')}>
             <span>{t('artistic.missing_confirm', { n: current + 1 })}</span>
             <Button
+              variant="warning"
               disabled={busy.current}
               onClick={() => {
                 const ph = markMissing(phrases, current);
@@ -245,63 +268,74 @@ const JudgeSheet: React.FC<Props> = ({
             <Button onClick={() => setConfirmMissing(false)}>{t('artistic.cancel')}</Button>
           </div>
         ) : (
-          <Button disabled={busy.current} onClick={() => setConfirmMissing(true)}>
+          <Button variant="ghost" disabled={busy.current} onClick={() => setConfirmMissing(true)}>
             {t('artistic.missing_phrase')}
           </Button>
         )}
       </>
 
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">{t('artistic.phrase_short')}</th>
-            <th scope="col">{t('artistic.difficulty')}</th>
-            <th scope="col">{t('artistic.mark')}</th>
-            <th scope="col" />
-          </tr>
-        </thead>
-        <tbody>
-          {phrases.map((p, i) => (
-            <tr key={p.phraseId} aria-current={i === current ? 'true' : undefined}>
-              <td>{i + 1}</td>
-              <td>{t(`artistic.difficulty_${p.difficulty}`)}</td>
-              <td>
-                {p.mark === null ? t('artistic.not_marked') : p.mark}
-                {p.missing && <em> ({t('artistic.missing_tag')})</em>}
-              </td>
-              <td>
-                <Button
-                  disabled={busy.current}
-                  onClick={() => {
-                    setEditing(i);
-                    setConfirmMissing(false);
-                  }}
-                >
-                  {t('artistic.edit_phrase')}
-                </Button>
-                {p.mark !== null && (
-                  <Button
-                    disabled={busy.current}
-                    onClick={() => void commit(clearPhrase(phrases, i), criteria)}
-                  >
-                    {t('artistic.clear_phrase')}
-                  </Button>
-                )}
-              </td>
+      <div className="artistic-table-wrap">
+        <table className="table artistic-table artistic-phrases">
+          <thead>
+            <tr>
+              <th scope="col">{t('artistic.phrase_short')}</th>
+              <th scope="col">{t('artistic.difficulty')}</th>
+              <th scope="col">{t('artistic.mark')}</th>
+              <th scope="col" />
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {phrases.map((p, i) => (
+              <tr key={p.phraseId} aria-current={i === current ? 'true' : undefined}>
+                <td className="artistic-num">{i + 1}</td>
+                <td>{t(`artistic.difficulty_${p.difficulty}`)}</td>
+                <td className="artistic-num">
+                  {p.mark === null ? (
+                    <span className="artistic-muted">{t('artistic.not_marked')}</span>
+                  ) : (
+                    <strong>{p.mark}</strong>
+                  )}
+                  {p.missing && <em> ({t('artistic.missing_tag')})</em>}
+                </td>
+                <td className="artistic-actions">
+                  <Button
+                    size="sm"
+                    disabled={busy.current}
+                    onClick={() => {
+                      setEditing(i);
+                      setConfirmMissing(false);
+                    }}
+                  >
+                    {t('artistic.edit_phrase')}
+                  </Button>
+                  {p.mark !== null && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      disabled={busy.current}
+                      onClick={() => void commit(clearPhrase(phrases, i), criteria)}
+                    >
+                      {t('artistic.clear_phrase')}
+                    </Button>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {editing !== null && (
         <Button onClick={() => setEditing(null)}>{t('artistic.back_to_next')}</Button>
       )}
 
       {showCriteria && (
-        <fieldset>
+        <fieldset className="artistic-criteria">
           <legend>{t('artistic.criteria')}</legend>
           {profile.artisticCriteria.map(c => (
-            <label key={c}>
-              {t(`artistic.criterion_${c}`)} /{profile.artisticCriterionMax}
+            <label key={c} className="artistic-field">
+              <span className="artistic-field-label">
+                {t(`artistic.criterion_${c}`)} /{profile.artisticCriterionMax}
+              </span>
               <input
                 inputMode="decimal"
                 value={critText[c] ?? ''}
@@ -314,7 +348,10 @@ const JudgeSheet: React.FC<Props> = ({
         </fieldset>
       )}
 
-      <p className="artistic-sheet-status" aria-live="polite">
+      <p
+        className={`artistic-sheet-status ${mine?.status === 'complete' ? 'is-complete' : 'is-incomplete'}`}
+        aria-live="polite"
+      >
         N1 {fmt(mine?.n1)} · N2 {fmt(mine?.n2)} · {t('artistic.total')} {fmt(mine?.total)} —{' '}
         {mine?.status === 'complete'
           ? t('artistic.ballot_complete')
@@ -325,7 +362,7 @@ const JudgeSheet: React.FC<Props> = ({
           {t('artistic.ballot_closed', { v: version })}
         </p>
       ) : confirmClose ? (
-        <div role="group" aria-label={t('artistic.close_ballot')}>
+        <div className="artistic-confirm" role="group" aria-label={t('artistic.close_ballot')}>
           <span>{t('artistic.close_confirm')}</span>
           <Button disabled={busy.current} onClick={() => void closeBallot()}>
             {t('artistic.confirm')}
@@ -334,6 +371,7 @@ const JudgeSheet: React.FC<Props> = ({
         </div>
       ) : (
         <Button
+          variant="success"
           disabled={busy.current || mine?.status !== 'complete'}
           onClick={() => setConfirmClose(true)}
         >

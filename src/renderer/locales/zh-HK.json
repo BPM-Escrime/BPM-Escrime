@@ -5750,6 +5750,12 @@
     "sheet_detail": "各裁判詳細評分",
     "sheet_deliberation": "卡牌報告",
     "sheet_print": "列印",
-    "sheet_pdf": "匯出為 PDF"
+    "sheet_pdf": "匯出為 PDF",
+    "no_performances": "暫未登記任何表演。",
+    "pick_performance": "請選擇表演及評判以輸入評分表。",
+    "pick_penalty_performance": "請選擇表演以施加罰分。",
+    "exports": "匯出",
+    "prints": "列印",
+    "performance_title_placeholder": "表演標題"
   }
 }

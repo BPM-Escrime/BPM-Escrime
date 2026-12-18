@@ -5750,6 +5750,12 @@
     "sheet_detail": "Notes détaillées par juge",
     "sheet_deliberation": "PV des cartons",
     "sheet_print": "Imprimer",
-    "sheet_pdf": "Exporter en PDF"
+    "sheet_pdf": "Exporter en PDF",
+    "no_performances": "Aucune prestation inscrite pour le moment.",
+    "pick_performance": "Choisissez une prestation et un juge pour saisir un bulletin.",
+    "pick_penalty_performance": "Choisissez une prestation pour lui appliquer une pénalité.",
+    "exports": "Exports",
+    "prints": "Impressions",
+    "performance_title_placeholder": "Titre de la prestation"
   }
 }
