@@ -80,8 +80,8 @@ l'inverse : « les notes des autres juges restent confidentielles pour tout comp
    ses liens restent au poste tant que les baux ne sont pas livrés. Ce nom ne va ni au journal ni à l'écran public.
 
 6. **Reprise et plusieurs tablettes** _(amendé le 2026-12-18)_ (EA-12b, #2315). Les écritures
-   artistiques portent déjà `commandId` et `expectedRevision` (ADR-0006, ADR-0007) ; aucune
-   mécanique nouvelle, mais des règles désormais prouvées :
+   artistiques portent déjà `commandId` et `expectedRevision` (ADR-0006, ADR-0007) ; une seule garde
+   nouvelle (compte supprimé), le reste est une règle existante désormais prouvée :
    - **Retransmission** : une commande rejouée (même `commandId`) est sans effet : elle
      n'écrit rien (idempotence du moteur, ADR-0007) : jamais de double bulletin ni de double carton.
    - **Conflit** : deux tablettes qui écrivent à la même révision attendue ne sont jamais fusionnées :
@@ -91,7 +91,8 @@ l'inverse : « les notes des autres juges restent confidentielles pour tout comp
      indépendants et se conservent tous ; deux envois du même juge sont deux versions successives
      (`ballotVersion`), toutes au journal.
    - **Accès révoqué** : un compte supprimé n'est plus reconnu, même si le jury le lie encore à un
-     juge : `artistic_judge_forbidden` en lecture comme en écriture, sans rien écrire. Un compte dont
+     juge : `artistic_judge_forbidden` en écriture, et en lecture du bulletin, de l'état, du rapport et du
+     journal (celui-ci dès qu'un bulletin y figure : avant, il ne porte aucune note), sans rien écrire. Un compte dont
      le rôle perd le droit de saisie est refusé par le transport (`permission_denied`, § 2).
    - **Reprise** : l'état est rejoué depuis le journal seul (`projectArtistic`) ; le journal exporté
      (`getCompetitionEvents`) suffit à reconstituer notes et classement sans la base.
