@@ -128,7 +128,7 @@ describe('ClubStatsPanel', () => {
     render(<ClubStatsPanel clubId="c1" />);
     fireEvent.click(await screen.findByText('ALPHA'));
     await screen.findByText('2026-11');
-    fireEvent.click(screen.getByRole('button', { name: 'Détail (CSV)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Exporter (CSV)' }));
     await waitFor(() => expect(saveTextFile).toHaveBeenCalledTimes(1));
     const [file, content, , ext] = saveTextFile.mock.calls[0] as [string, string, string, string];
     expect(file).toMatch(/^stats-club_ALPHA.*\.csv$/);
