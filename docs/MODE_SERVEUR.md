@@ -43,13 +43,13 @@ Un avertissement est écrit sur la sortie standard et dans le journal tant que l
 
 Hors `--server`, le poste de bureau ne sert que la connexion des comptes et `/api` (mode client-serveur) : `/` et `/login` répondent 404.
 
-## Réseau et verrou (ADR-0080)
+## Réseau et verrou
 
 - Écoute (HTTPS) : la boucle locale et les interfaces IPv4 **privées** actives (10/8, 172.16/12, 192.168/16, lien local) ; jamais une interface à adresse publique. `--server-http` n'écoute que sur `127.0.0.1`.
 - Toute requête d'une adresse hors du réseau autorisé (boucle locale et sous-réseaux des interfaces privées actives au démarrage) voit sa connexion coupée, jeton valide ou non, WebSocket compris. Aucune interface privée : la boucle locale seulement.
 - Connexion : 5 échecs consécutifs d'un compte depuis une adresse, puis verrou de 15 minutes (`429`, `Retry-After`) ; le verrou est propre au couple compte + adresse ; la limite de 5 tentatives par minute et par adresse de `LoginGuard` reste en vigueur ; le succès remet à zéro.
 - Chaque démarrage écrit dans le journal les interfaces écoutées et le réseau autorisé.
-- Pas encore livré (lots suivants) : l'assistant de premier démarrage et la saisie du sous-réseau (ADR-0080 réponse 2, A), qui demandera de préciser où elle est stockée.
+- Pas encore livré (lots suivants) : l'assistant de premier démarrage et la saisie du sous-réseau (sous-réseau autorisé), qui demandera de préciser où elle est stockée.
 
 ## Droits
 
