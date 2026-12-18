@@ -242,11 +242,9 @@
   },
   "overrides": {
     "app-builder-lib": {
-      "tar": "^8.1.5",
-      "@electron/rebuild": {
-        "tar": "^7.5.23"
-      }
+      "tar": "^8.1.9"
     },
+    "node-gyp": "^13.2.0",
     "eslint-plugin-react": {
       "eslint": "$eslint"
     },

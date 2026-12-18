@@ -88,7 +88,6 @@ export { command, query, subscription } from './contractDef';
 // ─── Schémas communs ─────────────────────────────────────────────────────────
 
 const Side = z.enum(['A', 'B']);
-const FencerKey = z.union([Id, z.number().int().min(0)]);
 
 /**
  * État de l'épreuve (projection du moteur, docs/adr/0017). Les objets du domaine (poules,
