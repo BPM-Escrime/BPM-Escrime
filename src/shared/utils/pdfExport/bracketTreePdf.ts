@@ -190,11 +190,16 @@ export function generateBracketTreeHTML(
     const showClub = ROW_H >= 20;
 
     if (isBye) {
-      const byeName = fencerA
-        ? truncate(`${fencerA.lastName.toUpperCase()} ${fencerA.firstName?.charAt(0) ?? ''}.`, 22)
-        : fencerB
-          ? truncate(`${fencerB.lastName.toUpperCase()} ${fencerB.firstName?.charAt(0) ?? ''}.`, 22)
-          : '';
+      // Exempté : rang d'entrée et club aussi, comme BellePoule
+      const byeFencer = fencerA ?? fencerB;
+      const byeName = byeFencer
+        ? fencerLine(byeFencer, fencerA ? match.seedA : match.seedB, {
+            nameMax: 22,
+            inlineClub: true,
+            clubMax: 14,
+            clubFs,
+          })
+        : '';
       return `<g>
         <rect x="${x}" y="${yTop}" width="${MATCH_W}" height="${MATCH_H}" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1" rx="2"/>
         ${
@@ -464,11 +469,16 @@ export function generateBracketTreeMultiPageHTML(
     const showClub = ROW_H >= 24;
 
     if (isBye) {
-      const byeName = fencerA
-        ? truncate(`${fencerA.lastName.toUpperCase()} ${fencerA.firstName?.charAt(0) ?? ''}.`, 24)
-        : fencerB
-          ? truncate(`${fencerB.lastName.toUpperCase()} ${fencerB.firstName?.charAt(0) ?? ''}.`, 24)
-          : '';
+      // Exempté : rang d'entrée et club aussi, comme BellePoule
+      const byeFencer = fencerA ?? fencerB;
+      const byeName = byeFencer
+        ? fencerLine(byeFencer, fencerA ? match.seedA : match.seedB, {
+            nameMax: 24,
+            inlineClub: true,
+            clubMax: 18,
+            clubFs,
+          })
+        : '';
       return `<g>
         <rect x="${x}" y="${yTop}" width="${MATCH_W}" height="${MATCH_H}" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5" rx="3"/>
         ${
