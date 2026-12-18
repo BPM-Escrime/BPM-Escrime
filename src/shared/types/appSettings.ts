@@ -93,6 +93,9 @@ export interface AppSettings {
   /** Seuil de l'orange et du bandeau « Publier » du plan publié, en minutes (1 à 120, défaut 15,
    * docs/adr/0079 §7) */
   dayLateMinutes: number;
+  /** Rôle présélectionné à la création d'un compte du poste serveur (ADR-0096 § 2) : jamais
+   * `admin` ; ne donne aucun droit tout seul (défaut `assistant`) */
+  defaultAccountRole: string;
   /** Durées de match : réglages du DT, historique du poste, changement de piste (#1965) */
   matchDurations: MatchDurationConfig;
   /**
@@ -125,6 +128,7 @@ export const APP_SETTINGS_DEFAULTS: Readonly<AppSettings> = Object.freeze({
   dayBlockedMinutes: 10,
   dayRestMinutes: 10,
   dayLateMinutes: 15,
+  defaultAccountRole: 'assistant',
   matchDurations: DEFAULT_DURATION_CONFIG,
   formulaTemplates: [],
 });
@@ -199,6 +203,10 @@ export function validateAppSetting<K extends AppSettingKey>(
       if (!Number.isInteger(value) || (value as number) < 0 || (value as number) > 60)
         fail('entier de 0 à 60');
       return value as AppSettings[K];
+    case 'defaultAccountRole':
+      if (typeof value !== 'string' || !value.trim() || value.length > 64)
+        fail('identifiant de rôle');
+      return (value as string).trim() as AppSettings[K];
     case 'matchDurations':
       return validateDurationConfig(value) as AppSettings[K];
     case 'formulaTemplates':

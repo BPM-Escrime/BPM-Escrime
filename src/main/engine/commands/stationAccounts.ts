@@ -10,6 +10,7 @@ import type { z } from 'zod';
 import type { stationAccountOperations } from '../../../shared/api/contractStationAccounts';
 import { CommandError, type CommandContext } from './context';
 import { portOf } from './stationSupport';
+import { logger, LogCategory } from '../../../shared/services/logger';
 import { PERMISSIONS } from '../../../shared/domain/stations/permissions';
 import {
   canAssign,
@@ -225,6 +226,46 @@ const listRoles: Handler<'listRoles'> = ctx => ({
   })),
 });
 
+const FALLBACK_DEFAULT_ROLE = 'assistant';
+
+/** Un rôle par défaut valide : système hors admin, ou personnalisé sans droit du poste */
+function defaultRoleProblem(ctx: CommandContext, roleId: string): CommandError | null {
+  const system = CREATABLE_ROLES.find(id => id === roleId);
+  if (system === 'admin') {
+    return new CommandError(
+      'permission_denied',
+      'Le rôle admin ne peut pas être le rôle par défaut'
+    );
+  }
+  if (system) return null;
+  const custom = accountsOf(ctx)
+    .roles()
+    .find(r => r.id === roleId);
+  if (!custom) return new CommandError('role_not_found', 'Rôle introuvable');
+  if (custom.permissions.some(p => p.startsWith('station:') || p.startsWith('remote:'))) {
+    return new CommandError(
+      'permission_denied',
+      'Un rôle donnant des droits du poste ne peut pas être le rôle par défaut'
+    );
+  }
+  return null;
+}
+
+/** Relu à chaque appel : un rôle supprimé ou devenu trop puissant retombe sur `assistant` */
+const getDefaultAccountRole: Handler<'getDefaultAccountRole'> = ctx => {
+  const roleId = ctx.db.settings.getSetting('defaultAccountRole');
+  return { roleId: defaultRoleProblem(ctx, roleId) ? FALLBACK_DEFAULT_ROLE : roleId };
+};
+
+/** Rôle par défaut des nouveaux comptes (ADR-0096 § 2) : jamais admin, jamais de droit du poste */
+const setDefaultAccountRole: Handler<'setDefaultAccountRole'> = (ctx, { roleId }) => {
+  const problem = defaultRoleProblem(ctx, roleId);
+  if (problem) throw problem;
+  ctx.db.settings.updateSettings({ defaultAccountRole: roleId });
+  logger.info(LogCategory.SYSTEM, `Rôle par défaut des nouveaux comptes : ${roleId}`);
+  return { roleId };
+};
+
 const createRole: Handler<'createRole'> = (ctx, input) => {
   const manager = managerOf(ctx);
   const clean = cleanPermissions(input.permissions);
@@ -348,6 +389,8 @@ export const stationAccountHandlers = {
   updateStationAccount: refusalsAudited('updateStationAccount', updateStationAccount),
   deleteStationAccount: refusalsAudited('deleteStationAccount', deleteStationAccount),
   listRoles,
+  getDefaultAccountRole,
+  setDefaultAccountRole: refusalsAudited('setDefaultAccountRole', setDefaultAccountRole),
   createRole: refusalsAudited('createRole', createRole),
   updateRole: refusalsAudited('updateRole', updateRole),
   deleteRole: refusalsAudited('deleteRole', deleteRole),

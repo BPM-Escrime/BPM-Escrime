@@ -50,7 +50,9 @@ export function createStationApi(client: BpmClient) {
       importLegacy: (values: Record<string, string | null>, mode: 'missing' | 'write') =>
         c('importLegacySettings', { values, mode }),
       resolve: (
-        key: Exclude<keyof AppSettings, 'matchDurations' | 'formulaTemplates'> | 'stripCount',
+        key:
+          | Exclude<keyof AppSettings, 'matchDurations' | 'formulaTemplates' | 'defaultAccountRole'>
+          | 'stripCount',
         scope?: { competitionId?: string; eventDayId?: string }
       ) => q('getResolvedSetting', { key, ...scope }),
       listVenues: () => q('listVenues', {}),

@@ -225,6 +225,8 @@ export const LEGACY_RIGHTS: Readonly<Record<string, LegacyRight>> = {
   grantStationAccount: 'station:admin',
   listPermissions: 'station:admin',
   listRoles: 'station:admin',
+  getDefaultAccountRole: 'station:admin',
+  setDefaultAccountRole: 'station:admin',
   listStationAccounts: 'station:admin',
   listStationAudit: 'station:admin',
   listStripDeviceRoutes: 'remote:admin',

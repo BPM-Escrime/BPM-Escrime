@@ -117,6 +117,7 @@ journalisée). Données jointes : `revision_conflict` → `{ revision, missing }
 | `login_taken` | conflict | Identifiant de compte déjà pris |
 | `role_name_taken` | conflict | Nom de rôle déjà pris |
 | `role_in_use` | conflict | Rôle encore porté par au moins un compte |
+| `last_admin_required` | conflict | Au moins un compte administrateur doit rester actif |
 | `lease_required` | conflict | Bail de l’épreuve requis : seul le poste qui le tient orchestre (docs/adr/0029) |
 | `bracket_exists` | conflict | Tableau déjà construit |
 | `bracket_has_scores` | conflict | Tableau déjà commencé : scores saisis |
