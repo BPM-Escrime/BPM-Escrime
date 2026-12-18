@@ -63,6 +63,28 @@ function stateOf(ctx: CommandContext, competitionId: string): ArtisticState {
   return projectArtistic(events as unknown as ArtisticReplayEvent[]);
 }
 
+/**
+ * Événements du journal lus par un compte du réseau (`getCompetitionEvents`, événements joints à
+ * `revision_conflict`) : le bulletin d'un autre juge perd ses notes (phrases, critères), comme
+ * dans l'état (ADR-0097 § 3) ; le reste du journal est inchangé.
+ */
+export function redactArtisticEvents<E extends { type: string; payload: Record<string, unknown> }>(
+  ctx: CommandContext,
+  competitionId: string,
+  events: readonly E[]
+): E[] {
+  if (ctx.actor?.source !== 'station' || !events.some(e => e.type === EVENT.ballotSubmitted)) {
+    return [...events];
+  }
+  const visible = visibleJudgeIds(viewerOf(ctx, stateOf(ctx, competitionId)));
+  if (visible === 'all') return [...events];
+  return events.map(e =>
+    e.type === EVENT.ballotSubmitted && !visible.has(String(e.payload.judgeId))
+      ? { ...e, payload: { ...e.payload, phrases: [], criteria: {} } }
+      : e
+  );
+}
+
 function requireProfile(state: ArtisticState) {
   const config = state.profile;
   const profile = config ? getArtisticProfile(config.profileId) : undefined;

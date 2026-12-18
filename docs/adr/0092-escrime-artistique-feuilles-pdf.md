@@ -1,6 +1,6 @@
 # ADR-0092 — Escrime artistique : feuilles imprimées et PDF (ordre de passage, classement, notes détaillées, procès-verbal des cartons)
 
-- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; lot demandé par le mainteneur : « Fais tout ») ; amendée le 2026-12-17 (§7 : écran public livré par [ADR-0093](0093-escrime-artistique-affichage-public.md), sous la même validation d'ADR déléguée)
+- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; lot demandé par le mainteneur : « Fais tout ») ; amendée le 2026-12-17 par l'[ADR-0097](0097-escrime-artistique-comptes-juges.md) (§ 1 : `detail` d'un compte du réseau limité au juge lié ; validée par le mainteneur : « ADR autorisé ») ; amendée le 2026-12-17 (§7 : écran public livré par [ADR-0093](0093-escrime-artistique-affichage-public.md), sous la même validation d'ADR déléguée)
 - **Date** : 2026-12-17
 - **Tickets** : EA-13 #2316 (classements, exports, affichage public : deuxième tranche, feuilles PDF) ; épique #2302 ; s'appuie sur [ADR-0087](0087-escrime-artistique-domaine-profils.md), [ADR-0088](0088-escrime-artistique-journal-contrat.md), [ADR-0090](0090-escrime-artistique-deliberation-cartons.md), [ADR-0091](0091-escrime-artistique-fichiers-resultats.md), [ADR-0021](0021-services-plateforme.md), [ADR-0008](0008-nommage-contrat.md)
 
@@ -16,6 +16,9 @@ Les feuilles existantes (poules, tableau, appel) sont des générateurs HTML pur
    `get_artistic_report`) rend les lignes du rapport du domaine (ADR-0091 §1), classées et limitées à
    la portée (`validated` par défaut, ou `published`), avec les participants nommés par le moteur. Elle
    partage son constructeur avec `getArtisticResultsFile` : fichier et feuille ne peuvent pas diverger.
+   _(Amendé le 2026-12-17, ADR-0097)_ Pour un compte du réseau hors Direction technique, les notes
+   par juge (`detail`) se limitent au juge lié au compte, aucune sans lien ; classement et agrégats
+   inchangés.
    Le schéma de sortie est un vrai schéma zod.
 2. **Incidents** : chaque ligne porte les incidents **tranchés** (décision du jury : motif du
    catalogue, carton, temps, nombre de juges distincts, issue, points, élimination). Un signalement

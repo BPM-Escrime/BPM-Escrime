@@ -32,8 +32,9 @@ l'inverse : « les notes des autres juges restent confidentielles pour tout comp
    (`submitArtisticBallot`, `closeArtisticBallot`, `getArtisticBallot`, `reportArtisticPenalty`,
    `correctArtisticPenaltyReport`) au nom d'un juge auquel le compte n'est pas lié. Un juge sans
    lien n'est donc saisissable que depuis le poste local. Le droit de saisie du contrat reste
-   exigé en plus : la liaison restreint, elle n'accorde rien. Un compte dont l'accès est révoqué
-   est refusé en amont par le transport (ADR-0029) ; le lien n'y change rien.
+   exigé en plus par le transport (ADR-0029, `wsAccountRefusal`) : la liaison restreint, elle
+   n'accorde rien. La révocation d'un compte reste celle de l'ADR-0029 (session fermée au prochain
+   appel) ; le lien n'y change rien.
 3. **Confidentialité des notes individuelles.** Pour un acteur `station` qui n'est pas de la
    Direction technique (aucune permission du groupe « composer l'épreuve » non retirée) :
    - `getArtisticState` et `getArtisticReport` ne renvoient que les notes par juge (`judges`,
@@ -44,8 +45,11 @@ l'inverse : « les notes des autres juges restent confidentielles pour tout comp
      juge qui n'a rien clos. Les notes individuelles des pairs ne sont montrées qu'au compte lié
      au **président** du jury, après la clôture de ses propres bulletins (issue #2315) ; la note
      finale suit la règle de l'ADR-0090 (visible une fois ses bulletins clos).
-     Le poste local et la Direction technique gardent la règle de l'ADR-0090 : le DT voit tout, un
-     juge du poste local voit les notes de ses pairs après la clôture de ses propres bulletins.
+     - le journal brut lu par un compte (`getCompetitionEvents` et événements joints à
+       `revision_conflict`) retire les phrases et critères des bulletins des juges non visibles ; les
+       autres champs et événements sont inchangés.
+       Le poste local et la Direction technique gardent la règle de l'ADR-0090 : le DT voit tout, un
+       juge du poste local voit les notes de ses pairs après la clôture de ses propres bulletins.
 4. **Hors périmètre de cette décision.** Les chronométreurs (`markArtisticTime`) ne sont pas liés :
    leur relevé reste au droit de saisie seul. Aucune permission nouvelle au catalogue : un compte de
    juge porte un rôle personnalisé de saisie (`score:write_sabre_laser` sur l'épreuve, ADR-0054) ;
