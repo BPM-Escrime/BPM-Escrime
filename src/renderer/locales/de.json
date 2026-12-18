@@ -5750,6 +5750,12 @@
     "sheet_detail": "Einzelnoten nach Kampfrichter",
     "sheet_deliberation": "Kartenprotokoll",
     "sheet_print": "Drucken",
-    "sheet_pdf": "Als PDF exportieren"
+    "sheet_pdf": "Als PDF exportieren",
+    "no_performances": "Noch keine Prestation eingetragen.",
+    "pick_performance": "Wähle eine Prestation und einen Juror, um einen Bewertungsbogen auszufüllen.",
+    "pick_penalty_performance": "Wähle eine Prestation, um ihr eine Strafe zuzuweisen.",
+    "exports": "Exporte",
+    "prints": "Ausdrucke",
+    "performance_title_placeholder": "Titel der Prestation"
   }
 }

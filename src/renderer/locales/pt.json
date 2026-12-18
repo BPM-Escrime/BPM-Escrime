@@ -5750,6 +5750,12 @@
     "sheet_detail": "Notas detalhadas por juiz",
     "sheet_deliberation": "Ata dos cartões",
     "sheet_print": "Imprimir",
-    "sheet_pdf": "Exportar em PDF"
+    "sheet_pdf": "Exportar em PDF",
+    "no_performances": "Ainda não há nenhuma apresentação inscrita.",
+    "pick_performance": "Escolha uma apresentação e um juiz para preencher uma ficha.",
+    "pick_penalty_performance": "Escolha uma apresentação para lhe aplicar uma penalização.",
+    "exports": "Exportações",
+    "prints": "Impressões",
+    "performance_title_placeholder": "Título da apresentação"
   }
 }

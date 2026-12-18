@@ -8,6 +8,8 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useArtisticTiming, type ArtisticStateDTO } from '../../hooks/useArtisticState';
 import { Button } from '../common/Button';
+import { Icon } from '../common/Icon';
+import { Timer } from 'lucide-react';
 
 type Performance = ArtisticStateDTO['performances'][number];
 type Kind = 'performance_start' | 'performance_end' | 'opposition_start' | 'opposition_stop';
@@ -65,9 +67,14 @@ const TimekeeperPanel: React.FC<{
   );
 
   return (
-    <section aria-labelledby="artistic-timing">
-      <h4 id="artistic-timing">{t('artistic.timing')}</h4>
-      <p>
+    <section className="artistic-card" aria-labelledby="artistic-timing">
+      <div className="artistic-card-head">
+        <h3 id="artistic-timing">
+          <Icon icon={Timer} size={20} />
+          {t('artistic.timing')}
+        </h3>
+      </div>
+      <p className="artistic-hint">
         {t('artistic.timing_limits', {
           min: fmtClock(limits.minMs),
           max: fmtClock(limits.maxMs),
@@ -76,7 +83,7 @@ const TimekeeperPanel: React.FC<{
         })}
       </p>
       {performance.declared && (
-        <p>
+        <p className="artistic-hint">
           {t('artistic.declared', {
             duration: fmtClock(performance.declared.durationMs),
             opposition: fmtClock(performance.declared.oppositionMs),
@@ -84,94 +91,122 @@ const TimekeeperPanel: React.FC<{
           })}
         </p>
       )}
-      <select
-        aria-label={t('artistic.timekeeper')}
-        value={keeper}
-        onChange={e => setKeeper(e.target.value)}
-      >
-        {keepers.map(k => (
-          <option key={k} value={k}>
-            {k}
-          </option>
-        ))}
-      </select>
-      <output aria-live="off" data-testid="timing-clock">
-        {fmtClock(live(mine?.startedAt ?? null, mine?.endedAt ?? null, mine?.durationMs ?? null))}
-      </output>
-      <Button disabled={state !== 'idle'} onClick={() => mark('performance_start')}>
-        {t('artistic.time_start')}
-      </Button>
-      <input
-        aria-label={t('artistic.time_fighters')}
-        inputMode="numeric"
-        value={fighters}
-        onChange={e => setFighters(e.target.value)}
-      />
-      <Button
-        disabled={state !== 'running' || inOpposition}
-        onClick={() => mark('opposition_start')}
-      >
-        {t('artistic.time_opposition_start')}
-      </Button>
-      <Button
-        disabled={state !== 'running' || !inOpposition}
-        onClick={() => mark('opposition_stop')}
-      >
-        {t('artistic.time_opposition_stop')}
-      </Button>
-      <Button disabled={state !== 'running'} onClick={() => mark('performance_end')}>
-        {t('artistic.time_end')}
-      </Button>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">{t('artistic.timekeeper')}</th>
-            <th scope="col">{t('artistic.time_duration')}</th>
-            <th scope="col">{t('artistic.time_opposition')}</th>
-            <th scope="col">{t('artistic.time_gaps')}</th>
-            <th scope="col" />
-          </tr>
-        </thead>
-        <tbody>
-          {timing.timekeepers.map(k => (
-            <tr key={k.timekeeperId}>
-              <th scope="row">{k.timekeeperId}</th>
-              <td>{fmtClock(live(k.startedAt, k.endedAt, k.durationMs))}</td>
-              <td>
-                {fmtClock(k.oppositionMs)}
-                {k.oppositionRatio != null && ` (${Math.round(k.oppositionRatio * 100)} %)`}
-              </td>
-              <td>{k.violations.map(v => t(`artistic.time_${v.kind}`)).join(', ') || '—'}</td>
-              <td>
-                {k.proposals.map(p => (
-                  <Button
-                    key={p.decisionId}
-                    onClick={() =>
-                      void run('decideArtisticPenalty', {
-                        competitionId,
-                        performanceId: performance.performanceId,
-                        decisionId: p.decisionId,
-                        points: p.points,
-                      })
-                    }
-                  >
-                    {t('artistic.time_decide', { n: p.points })}
-                  </Button>
-                ))}
-              </td>
+      <div className="artistic-timer">
+        <output className={`artistic-clock is-${state}`} aria-live="off" data-testid="timing-clock">
+          {fmtClock(live(mine?.startedAt ?? null, mine?.endedAt ?? null, mine?.durationMs ?? null))}
+        </output>
+        <div className="artistic-field">
+          <span className="artistic-field-label" aria-hidden="true">
+            {t('artistic.timekeeper')}
+          </span>
+          <select
+            aria-label={t('artistic.timekeeper')}
+            value={keeper}
+            onChange={e => setKeeper(e.target.value)}
+          >
+            {keepers.map(k => (
+              <option key={k} value={k}>
+                {k}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="artistic-field artistic-field--narrow">
+          <span className="artistic-field-label" aria-hidden="true">
+            {t('artistic.time_fighters')}
+          </span>
+          <input
+            aria-label={t('artistic.time_fighters')}
+            inputMode="numeric"
+            value={fighters}
+            onChange={e => setFighters(e.target.value)}
+          />
+        </div>
+      </div>
+      <div className="artistic-toolbar">
+        <Button
+          variant="success"
+          disabled={state !== 'idle'}
+          onClick={() => mark('performance_start')}
+        >
+          {t('artistic.time_start')}
+        </Button>
+        <Button
+          disabled={state !== 'running' || inOpposition}
+          onClick={() => mark('opposition_start')}
+        >
+          {t('artistic.time_opposition_start')}
+        </Button>
+        <Button
+          disabled={state !== 'running' || !inOpposition}
+          onClick={() => mark('opposition_stop')}
+        >
+          {t('artistic.time_opposition_stop')}
+        </Button>
+        <Button
+          variant="danger"
+          disabled={state !== 'running'}
+          onClick={() => mark('performance_end')}
+        >
+          {t('artistic.time_end')}
+        </Button>
+      </div>
+      <div className="artistic-table-wrap">
+        <table className="table artistic-table">
+          <thead>
+            <tr>
+              <th scope="col">{t('artistic.timekeeper')}</th>
+              <th scope="col">{t('artistic.time_duration')}</th>
+              <th scope="col">{t('artistic.time_opposition')}</th>
+              <th scope="col">{t('artistic.time_gaps')}</th>
+              <th scope="col" />
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {timing.timekeepers.map(k => (
+              <tr key={k.timekeeperId}>
+                <th scope="row">{k.timekeeperId}</th>
+                <td className="artistic-num">
+                  {fmtClock(live(k.startedAt, k.endedAt, k.durationMs))}
+                </td>
+                <td className="artistic-num">
+                  {fmtClock(k.oppositionMs)}
+                  {k.oppositionRatio != null && ` (${Math.round(k.oppositionRatio * 100)} %)`}
+                </td>
+                <td>{k.violations.map(v => t(`artistic.time_${v.kind}`)).join(', ') || '—'}</td>
+                <td className="artistic-actions">
+                  {k.proposals.map(p => (
+                    <Button
+                      key={p.decisionId}
+                      variant="warning"
+                      size="sm"
+                      onClick={() =>
+                        void run('decideArtisticPenalty', {
+                          competitionId,
+                          performanceId: performance.performanceId,
+                          decisionId: p.decisionId,
+                          points: p.points,
+                        })
+                      }
+                    >
+                      {t('artistic.time_decide', { n: p.points })}
+                    </Button>
+                  ))}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {timing.divergence && (
-        <p role="status">
+        <p className="artistic-alert" role="status">
           {t('artistic.time_divergence', {
             duration: fmtClock(timing.divergence.durationMs),
             opposition: fmtClock(timing.divergence.oppositionMs),
           })}
         </p>
       )}
-      {timing.provisional && <p>{t('artistic.time_provisional')}</p>}
+      {timing.provisional && <p className="artistic-hint">{t('artistic.time_provisional')}</p>}
     </section>
   );
 };
