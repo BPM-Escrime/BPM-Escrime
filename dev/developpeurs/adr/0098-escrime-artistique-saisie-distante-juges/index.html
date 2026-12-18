@@ -3050,7 +3050,7 @@
 
 <h1 id="adr-0098--escrime-artistique--saisie-distante-des-juges-par-code-daccès-sans-compte">ADR-0098 — Escrime artistique : saisie distante des juges par code d'accès, sans compte<a class="headerlink" href="#adr-0098--escrime-artistique--saisie-distante-des-juges-par-code-daccès-sans-compte" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2026-12-18 ; demande du mainteneur : « les jurés doivent se connecter sur téléphone ou tablette en saisie distante pour la saisie et pas forcément un compte distant BPM » ; validée par le mainteneur : « Valide ADR-0098, go », réponse du 2026-12-18 au texte de l'ADR ; amendée le 2026-12-18, § 8 : validée par le mainteneur : « Valide, puis merge », réponse du 2026-12-18 au texte des amendements)</li>
+<li><strong>Statut</strong> : Acceptée (2026-12-18 ; demande du mainteneur : « les jurés doivent se connecter sur téléphone ou tablette en saisie distante pour la saisie et pas forcément un compte distant BPM » ; validée par le mainteneur : « Valide ADR-0098, go », réponse du 2026-12-18 au texte de l'ADR ; amendée le 2026-12-18, § 8 : validée par le mainteneur : « Valide, puis merge », réponse du 2026-12-18 au texte des amendements ; amendée le 2026-12-18, §§ 4, 5 et 8 (président sur téléphone) : validée par le mainteneur : « Valide, puis code + merge », réponse du 2026-12-18 au texte de l'amendement du président sur téléphone)</li>
 <li><strong>Date</strong> : 2026-12-18</li>
 <li><strong>Tickets</strong> : EA-12b #2315 ; épique #2302 ; s'appuie sur <a href="../0020-transport-websocket-contrat/">ADR-0020</a>, <a href="../0029-multi-poste-roles-bail/">ADR-0029</a>, <a href="../0088-escrime-artistique-journal-contrat/">ADR-0088</a>, <a href="../0097-escrime-artistique-comptes-juges/">ADR-0097</a></li>
 </ul>
@@ -3083,13 +3083,14 @@ sessionId }</code>, reconnu par son cookie. Il n'ouvre que les opérations de la
    <code>getArtisticSeat</code>, <code>getArtisticState</code>, <code>listArtisticProfiles</code>, <code>getArtisticBallot</code>,
    <code>submitArtisticBallot</code>, <code>closeArtisticBallot</code>, <code>reportArtisticPenalty</code>,
    <code>correctArtisticPenaltyReport</code> et l'abonnement <code>onCompetitionEvents</code>, <strong>sur l'épreuve servie
-   seulement</strong> ; toute autre opération ou épreuve : <code>permission_denied</code>. Aucune autre voie : pas
+   seulement</strong> ; le juré <strong>président du jury</strong> (<code>presidentId</code>) y ajoute <code>getArtisticDeliberation</code> et
+   <code>decideArtisticIncident</code> (11 opérations) <em>(amendé le 2026-12-18 : ajout ; validée par le mainteneur : « Valide, puis code + merge », réponse du 2026-12-18 au texte de l'amendement du président sur téléphone ; « voir et trancher » : le président voit la délibération et accepte ou rejette les incidents de cartons)</em> ; l'adaptateur les laisse passer à tout juré, <strong>c'est le moteur qui refuse</strong> <code>artistic_judge_forbidden</code> à un juré qui n'est pas président ; toute autre opération ou épreuve : <code>permission_denied</code>. Aucune autre voie : pas
    de nouvelle route d'écriture, pas de nouveau canal (ADR-0001, ADR-0020).</li>
 <li><strong>Identité dans le moteur.</strong> Les écritures du juré portent l'acteur
    <code>{ source: 'tablet', author: 'jury:&lt;judgeId&gt;' }</code>. Pour l'ADR-0097, cet acteur est un
    compte-sans-compte lié à son seul juge : mêmes garde-fous (§ 2 bulletin personnel, § 3
    confidentialité des notes des pairs, président après clôture), sans consulter le registre des
-   comptes. Un acteur <code>tablet</code> sans cette marque garde son comportement actuel.</li>
+   comptes. Un acteur <code>tablet</code> sans cette marque garde son comportement actuel. <em>(Amendé le 2026-12-18 : ajout)</em> La décision d'un incident par le président est journalisée avec <code>authorityId = jury:&lt;judgeId&gt;</code>, <strong>imposé par le moteur</strong> : la valeur envoyée par le client est ignorée. La lecture de la délibération suit la règle de l'ADR-0097 § 3 : les notes des pairs ne se voient qu'une fois les bulletins du président clos.</li>
 <li><strong>Page.</strong> Le bundle <code>jury</code> réutilise la vue du juge de l'ADR-0097 § 7 (<code>ArtisticJudgeView</code>,
    feuille, état d'envoi, <code>commandId</code>, 3 essais, aucun brouillon persistant) avec le <code>WsClient</code>
    existant ; saisie du code, puis la feuille. Les dix langues viennent des fichiers de
@@ -3097,14 +3098,14 @@ sessionId }</code>, reconnu par son cookie. Il n'ouvre que les opérations de la
 <li><strong>Les deux accès coexistent.</strong> Un juge peut avoir un compte lié (ADR-0097 § 1) ou un code
    (cette ADR) ; une même identité de juge ne se connecte pas deux fois en parallèle avec deux
    codes : un nouveau code remplace l'ancien.</li>
-<li><strong>Hors lot</strong> : délibération du président, relevés des chronométreurs et des assesseurs sur
+<li><strong>Hors lot</strong> : validation finale (<code>changeArtisticPerformanceStatus</code>) et réouverture (<code>reopenArtisticPerformance</code>) par le président, qui restent à la Direction sur le poste (ADR-0090 § 10 : double validation hors lot) <em>(amendé le 2026-12-18 : remplace « délibération du président » ; validée par le mainteneur : « Valide, puis code + merge », réponse du 2026-12-18 au texte de l'amendement du président sur téléphone)</em>, relevés des chronométreurs et des assesseurs sur
    téléphone, brouillon local, QR code contenant le code, essais en conditions réelles (#1982) <em>(amendé le 2026-12-18 : remplace « QR code » ; le QR de l'adresse <code>/jury/</code> seule, sans code, est fourni ; validée par le mainteneur : « Valide, puis merge », réponse du 2026-12-18 au texte des amendements)</em>.</li>
 </ol>
 <h2 id="conséquences">Conséquences<a class="headerlink" href="#conséquences" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Aucune migration ; aucun événement nouveau ; aucun secret au journal. Le journal garde
   <code>author: jury:&lt;judgeId&gt;</code> (identifiant de juge seulement, ADR-0007).</li>
-<li>Coût : 2 opérations (la commande <code>configureArtisticJuryAccess</code> et la requête <code>getArtisticJuryAccessStatus</code>), 1 appelant <code>jury</code>, un
+<li>Coût : 2 opérations <em>(amendé le 2026-12-18 : ajout, le président n'ajoute aucune opération nouvelle : 2 opérations existantes lui sont ouvertes ; validée par le mainteneur : « Valide, puis code + merge », réponse du 2026-12-18 au texte de l'amendement du président sur téléphone)</em> (la commande <code>configureArtisticJuryAccess</code> et la requête <code>getArtisticJuryAccessStatus</code>), 1 appelant <code>jury</code>, un
   module <code>juryAccess.ts</code>, un bundle <code>jury</code>, 10 langues.</li>
 <li>Limite : les codes ne survivent pas à un redémarrage du serveur distant : la Direction les
   régénère et les redistribue.</li>
