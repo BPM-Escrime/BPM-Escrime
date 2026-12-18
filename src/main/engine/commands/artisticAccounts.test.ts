@@ -1,0 +1,668 @@
+/**
+ * Escrime artistique : comptes du réseau liés aux juges (docs/adr/0097, EA-12a #2315).
+ * Matrice : poste local, compte lié, compte non lié, compte de la Direction technique, président.
+ */
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import { DatabaseManager } from '../../../database';
+import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
+import { Category, Gender, Weapon } from '../../../shared/types';
+import { createStationAccounts } from '../../stationAccounts';
+import { GROUPE_COMPETITION } from '../../../shared/api/contractDef';
+import { invoke } from '../api/engine';
+import { wsAccountRefusal } from '../api/wsAdapter';
+import type { CommandContext, StationPort } from './context';
+
+vi.mock('better-sqlite3-multiple-ciphers', async () => ({
+  default: (await import('../../../database/testing/nodeSqliteDatabase')).NodeSqliteDatabase,
+}));
+
+const d = hasNodeSqlite ? describe : describe.skip;
+const PASSWORD = 'mot-de-passe-1';
+
+let db: DatabaseManager;
+let dir: string;
+let local: CommandContext;
+let competitionId: string;
+let perf: string;
+const acc: Record<string, string> = {};
+
+const as = (login: string): CommandContext => ({
+  ...local,
+  actor: { source: 'station', author: `${acc[login]}@session-1` },
+});
+const call = (ctx: CommandContext, op: string, input: Record<string, unknown>) =>
+  invoke(ctx, op as never, input as never) as Promise<any>;
+
+const CRIT = { story: 8, scenography: 8, space: 8, harmony: 8, interpretation: 8 };
+const phrases = (mark: number | null) => [{ phraseId: 'p1', difficulty: 'advanced', mark }];
+
+beforeEach(async () => {
+  db = new DatabaseManager(':memory:');
+  await db.open(':memory:');
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bpm-artistic-accounts-'));
+  local = {
+    db,
+    station: { accounts: createStationAccounts(() => dir) } as unknown as StationPort,
+  };
+  competitionId = db.createCompetition({
+    title: 'Chorégraphie',
+    date: new Date('2026-12-17'),
+    location: 'Gymnase',
+    weapon: Weapon.LASER,
+    gender: Gender.MIXED,
+    category: Category.SENIOR,
+  }).id;
+  for (const [login, role] of [
+    ['juge1', 'assistant'],
+    ['juge2', 'assistant'],
+    ['juge3', 'assistant'],
+    ['sans-lien', 'assistant'],
+    ['dt', 'competitionDirector'],
+  ] as const) {
+    acc[login] = (
+      await call(local, 'createStationAccount', { login, password: PASSWORD, role })
+    ).id;
+  }
+  await call(local, 'setArtisticProfile', {
+    competitionId,
+    profileId: 'laser-asl-ffe-2026-2027',
+  });
+  await call(local, 'composeArtisticJury', {
+    competitionId,
+    judgeIds: ['j1', 'j2', 'j3'],
+    presidentId: 'j1',
+    accounts: [
+      { judgeId: 'j1', accountId: acc.juge1 },
+      { judgeId: 'j2', accountId: acc.juge2 },
+    ],
+  });
+  perf = (
+    await call(local, 'registerArtisticPerformance', {
+      competitionId,
+      title: 'A',
+      order: 1,
+      fencerIds: [],
+    })
+  ).performanceId;
+});
+
+afterEach(() => {
+  db.close();
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+const ballot = (judgeId: string, mark: number) => ({
+  competitionId,
+  performanceId: perf,
+  program: 'single',
+  judgeId,
+  phrases: phrases(mark),
+  criteria: CRIT,
+});
+
+d('comptes du réseau liés aux juges (docs/adr/0097)', () => {
+  it('lie les juges aux comptes, refuse doublon et juge étranger', async () => {
+    const state = await call(local, 'getArtisticState', { competitionId });
+    expect(state.jury.accounts).toEqual([
+      { judgeId: 'j1', accountId: acc.juge1 },
+      { judgeId: 'j2', accountId: acc.juge2 },
+    ]);
+    await expect(
+      call(local, 'composeArtisticJury', {
+        competitionId,
+        judgeIds: ['j1', 'j2'],
+        accounts: [
+          { judgeId: 'j1', accountId: acc.juge1 },
+          { judgeId: 'j2', accountId: acc.juge1 },
+        ],
+      })
+    ).rejects.toMatchObject({ code: 'artistic_jury_link_invalid' });
+    await expect(
+      call(local, 'composeArtisticJury', {
+        competitionId,
+        judgeIds: ['j1', 'j2'],
+        accounts: [
+          { judgeId: 'j1', accountId: acc.juge1 },
+          { judgeId: 'j1', accountId: acc.juge2 },
+        ],
+      })
+    ).rejects.toMatchObject({ code: 'artistic_jury_link_invalid' });
+    await expect(
+      call(local, 'composeArtisticJury', {
+        competitionId,
+        judgeIds: ['j1'],
+        accounts: [{ judgeId: 'j9', accountId: acc.juge1 }],
+      })
+    ).rejects.toMatchObject({ code: 'artistic_judge_not_in_jury' });
+  });
+
+  it('un compte écrit et clôt son bulletin, jamais celui d’un autre juge', async () => {
+    await call(as('juge1'), 'submitArtisticBallot', ballot('j1', 8));
+    await call(as('juge1'), 'closeArtisticBallot', {
+      competitionId,
+      performanceId: perf,
+      program: 'single',
+      judgeId: 'j1',
+    });
+    await expect(call(as('juge1'), 'submitArtisticBallot', ballot('j2', 10))).rejects.toMatchObject(
+      { code: 'artistic_judge_forbidden' }
+    );
+    await expect(
+      call(as('juge1'), 'closeArtisticBallot', {
+        competitionId,
+        performanceId: perf,
+        program: 'single',
+        judgeId: 'j2',
+      })
+    ).rejects.toMatchObject({ code: 'artistic_judge_forbidden' });
+    await expect(
+      call(as('juge1'), 'getArtisticBallot', {
+        competitionId,
+        performanceId: perf,
+        program: 'single',
+        judgeId: 'j2',
+      })
+    ).rejects.toMatchObject({ code: 'artistic_judge_forbidden' });
+  });
+
+  it('juge sans lien et compte non lié : seul le poste local saisit pour lui', async () => {
+    await expect(
+      call(as('sans-lien'), 'submitArtisticBallot', ballot('j3', 8))
+    ).rejects.toMatchObject({ code: 'artistic_judge_forbidden' });
+    await expect(call(as('juge1'), 'submitArtisticBallot', ballot('j3', 8))).rejects.toMatchObject({
+      code: 'artistic_judge_forbidden',
+    });
+    await expect(call(local, 'submitArtisticBallot', ballot('j3', 8))).resolves.toMatchObject({
+      ballotVersion: 1,
+    });
+  });
+
+  it('signalement de carton : au nom de son juge seulement', async () => {
+    await expect(
+      call(as('juge2'), 'reportArtisticPenalty', {
+        competitionId,
+        performanceId: perf,
+        program: 'single',
+        color: 'yellow',
+        reason: 'other',
+        authorId: 'j1',
+      })
+    ).rejects.toMatchObject({ code: 'artistic_judge_forbidden' });
+    const ok = await call(as('juge2'), 'reportArtisticPenalty', {
+      competitionId,
+      performanceId: perf,
+      program: 'single',
+      color: 'yellow',
+      reason: 'other',
+      authorId: 'j2',
+    });
+    await expect(
+      call(as('juge1'), 'correctArtisticPenaltyReport', {
+        competitionId,
+        performanceId: perf,
+        reportId: ok.reportId,
+        authorId: 'j2',
+        color: 'red',
+      })
+    ).rejects.toMatchObject({ code: 'artistic_judge_forbidden' });
+  });
+
+  describe('confidentialité des notes individuelles', () => {
+    beforeEach(async () => {
+      for (const [j, m] of [
+        ['j1', 8],
+        ['j2', 6],
+        ['j3', 10],
+      ] as const) {
+        await call(local, 'submitArtisticBallot', ballot(j, m));
+      }
+    });
+
+    const judgesOf = (state: any) => state.performances[0].score.judges.map((j: any) => j.judgeId);
+
+    it('état : poste et Direction voient tout, un juge lié sa note, un compte non lié aucune', async () => {
+      expect(judgesOf(await call(local, 'getArtisticState', { competitionId }))).toEqual([
+        'j1',
+        'j2',
+        'j3',
+      ]);
+      expect(judgesOf(await call(as('dt'), 'getArtisticState', { competitionId }))).toEqual([
+        'j1',
+        'j2',
+        'j3',
+      ]);
+      expect(judgesOf(await call(as('juge2'), 'getArtisticState', { competitionId }))).toEqual([
+        'j2',
+      ]);
+      expect(judgesOf(await call(as('sans-lien'), 'getArtisticState', { competitionId }))).toEqual(
+        []
+      );
+    });
+
+    it('état : ni note finale ni classement avant validation (le pair se déduirait), puis visibles', async () => {
+      const own = await call(as('juge2'), 'getArtisticState', { competitionId });
+      expect(own.performances[0].score.final).toBeNull();
+      expect(own.performances[0].score.meanTotal).toBeNull();
+      expect(own.performances[0].score.meanN1).toBeNull();
+      expect(own.performances[0].score.meanN2).toBeNull();
+      expect(own.ranking).toEqual([]);
+      const dt = await call(as('dt'), 'getArtisticState', { competitionId });
+      expect(dt.performances[0].score.final).not.toBeNull();
+      expect(dt.ranking).toHaveLength(1);
+      for (const status of [
+        'called',
+        'ready',
+        'running',
+        'finished',
+        'deliberating',
+        'validated',
+      ]) {
+        await call(local, 'changeArtisticPerformanceStatus', {
+          competitionId,
+          performanceId: perf,
+          status,
+        });
+      }
+      const after = await call(as('juge2'), 'getArtisticState', { competitionId });
+      const all = await call(local, 'getArtisticState', { competitionId });
+      expect(after.performances[0].score.final).toBe(all.performances[0].score.final);
+      expect(after.ranking).toEqual(all.ranking);
+    });
+
+    it('journal brut : le bulletin d’un autre juge perd ses notes, pas le sien', async () => {
+      const notes = (events: any[]) =>
+        events
+          .filter(e => e.type === 'ArtisticBallotSubmitted')
+          .map(e => [e.payload.judgeId, e.payload.phrases.length] as const);
+      const all = await call(local, 'getCompetitionEvents', { competitionId });
+      expect(notes(all.events)).toEqual([
+        ['j1', 1],
+        ['j2', 1],
+        ['j3', 1],
+      ]);
+      const raw = (events: any[]) =>
+        events.find(e => e.type === 'ArtisticBallotSubmitted' && e.payload.judgeId === 'j1');
+      expect(Object.keys(raw(all.events).payload.criteria)).not.toHaveLength(0);
+      const own = await call(as('juge2'), 'getCompetitionEvents', { competitionId });
+      expect(raw(own.events).payload.criteria).toEqual({});
+      expect(raw(own.events).payload.ballotVersion).toBe(raw(all.events).payload.ballotVersion);
+      expect(own.events.filter((e: any) => e.type !== 'ArtisticBallotSubmitted')).toEqual(
+        all.events.filter((e: any) => e.type !== 'ArtisticBallotSubmitted')
+      );
+      expect(notes(own.events)).toEqual([
+        ['j1', 0],
+        ['j2', 1],
+        ['j3', 0],
+      ]);
+      const unlinked = await call(as('sans-lien'), 'getCompetitionEvents', { competitionId });
+      expect(notes(unlinked.events).every(([, n]) => n === 0)).toBe(true);
+      const dt = await call(as('dt'), 'getCompetitionEvents', { competitionId });
+      expect(notes(dt.events)).toEqual(notes(all.events));
+      // événements joints à un refus de révision : même filtre
+      const stale = await call(as('juge2'), 'submitArtisticBallot', {
+        ...ballot('j2', 9),
+        expectedRevision: 0,
+      }).catch(e => e);
+      expect(stale.code).toBe('revision_conflict');
+      expect(notes(stale.data.missing)).toEqual([
+        ['j1', 0],
+        ['j2', 1],
+        ['j3', 0],
+      ]);
+    });
+
+    it('extrêmes retirés : un juge ne voit que les siens dans « dropped »', async () => {
+      const other = db.createCompetition({
+        title: 'Cinq juges',
+        date: new Date('2026-12-17'),
+        weapon: Weapon.LASER,
+        gender: Gender.MIXED,
+        category: Category.SENIOR,
+      }).id;
+      await call(local, 'setArtisticProfile', {
+        competitionId: other,
+        profileId: 'laser-asl-ffe-2026-2027',
+        dropExtremes: true,
+      });
+      const judges = ['j1', 'j2', 'j3', 'j4', 'j5'];
+      await call(local, 'composeArtisticJury', {
+        competitionId: other,
+        judgeIds: judges,
+        accounts: [
+          { judgeId: 'j1', accountId: acc.juge1 },
+          { judgeId: 'j3', accountId: acc.juge3 },
+        ],
+      });
+      const p = (
+        await call(local, 'registerArtisticPerformance', {
+          competitionId: other,
+          title: 'B',
+          order: 1,
+          fencerIds: [],
+        })
+      ).performanceId;
+      for (const [i, j] of judges.entries()) {
+        await call(local, 'submitArtisticBallot', {
+          competitionId: other,
+          performanceId: p,
+          program: 'single',
+          judgeId: j,
+          phrases: phrases(2 + i * 2),
+          criteria: CRIT,
+        });
+      }
+      const dropped = async (ctx: CommandContext) =>
+        (await call(ctx, 'getArtisticState', { competitionId: other })).performances[0].score
+          .dropped;
+      expect([...(await dropped(local))].sort()).toEqual(['j1', 'j5']);
+      expect(await dropped(as('juge1'))).toEqual(['j1']);
+      expect(await dropped(as('juge3'))).toEqual([]);
+      expect(await dropped(as('sans-lien'))).toEqual([]);
+    });
+
+    it('Direction technique : un compte dont tous les droits d’épreuve sont retirés est un compte ordinaire', async () => {
+      const id = (
+        await call(local, 'createStationAccount', {
+          login: 'dt-retire',
+          password: PASSWORD,
+          role: 'competitionDirector',
+        })
+      ).id;
+      acc['dt-retire'] = id;
+      const state = (c: CommandContext) =>
+        call(c, 'getArtisticState', { competitionId }).then(
+          (r: any) => r.performances[0].score.judges.length
+        );
+      expect(await state(as('dt-retire'))).toBe(3);
+      for (const permission of GROUPE_COMPETITION) {
+        local.station!.accounts!.addGrant(
+          id,
+          { kind: 'revoke', permission, scope: { type: 'station' } },
+          'test'
+        );
+      }
+      expect(await state(as('dt-retire'))).toBe(0);
+    });
+
+    it('rapport : un compte sans lien ne voit aucun juge, le DT tous', async () => {
+      for (const status of [
+        'called',
+        'ready',
+        'running',
+        'finished',
+        'deliberating',
+        'validated',
+      ]) {
+        await call(local, 'changeArtisticPerformanceStatus', {
+          competitionId,
+          performanceId: perf,
+          status,
+        });
+      }
+      const judgesIn = (r: any) =>
+        new Set(
+          r.rows.flatMap((x: any) =>
+            x.programs.flatMap((g: any) => g.judges.map((j: any) => j.judgeId))
+          )
+        );
+      expect(judgesIn(await call(as('sans-lien'), 'getArtisticReport', { competitionId }))).toEqual(
+        new Set()
+      );
+      expect(judgesIn(await call(as('dt'), 'getArtisticReport', { competitionId }))).toEqual(
+        new Set(['j1', 'j2', 'j3'])
+      );
+    });
+
+    it('fichier de résultats publiés : permis à un compte lié', async () => {
+      for (const status of [
+        'called',
+        'ready',
+        'running',
+        'finished',
+        'deliberating',
+        'validated',
+        'published',
+      ]) {
+        await call(local, 'changeArtisticPerformanceStatus', {
+          competitionId,
+          performanceId: perf,
+          status,
+        });
+      }
+      const file = await call(as('juge2'), 'getArtisticResultsFile', {
+        competitionId,
+        format: 'csv_detail',
+        scope: 'published',
+      });
+      const text = Buffer.from(file.content, 'base64').toString('utf8');
+      expect(text).toContain('j2');
+      expect(text).not.toMatch(/j1|j3/);
+    });
+
+    it('rapport et fichier de résultats non publiés refusés au juge, permis au DT', async () => {
+      for (const status of [
+        'called',
+        'ready',
+        'running',
+        'finished',
+        'deliberating',
+        'validated',
+      ]) {
+        await call(local, 'changeArtisticPerformanceStatus', {
+          competitionId,
+          performanceId: perf,
+          status,
+        });
+      }
+      const report = await call(as('juge2'), 'getArtisticReport', { competitionId });
+      const judges = report.rows.flatMap((r: any) =>
+        r.programs.flatMap((g: any) => g.judges.map((j: any) => j.judgeId))
+      );
+      expect(new Set(judges)).toEqual(new Set(['j2']));
+      await expect(
+        call(as('juge2'), 'getArtisticResultsFile', { competitionId, format: 'csv_detail' })
+      ).rejects.toMatchObject({ code: 'permission_denied' });
+      await expect(
+        call(as('dt'), 'getArtisticResultsFile', { competitionId, format: 'csv_detail' })
+      ).resolves.toHaveProperty('content');
+    });
+
+    it('délibération : le viewerJudgeId d’un compte est ignoré, seul le président clos voit ses pairs', async () => {
+      const deliberation = (ctx: CommandContext, viewerJudgeId?: string) =>
+        call(ctx, 'getArtisticDeliberation', {
+          competitionId,
+          performanceId: perf,
+          ...(viewerJudgeId ? { viewerJudgeId } : {}),
+        });
+      const peers = (d: any, self: string) =>
+        d.judges.filter((j: any) => j.judgeId !== self && j.scores !== null).length;
+
+      // j2 se déclare président : ignoré, son bulletin n'est pas clos
+      const forged = await deliberation(as('juge2'), 'j1');
+      expect(forged.viewerRestricted).toBe(true);
+      expect(peers(forged, 'j2')).toBe(0);
+      // compte sans lien : aucune note de ses pairs, même en se déclarant juge
+      const unlinked = await deliberation(as('sans-lien'), 'j3');
+      expect(unlinked.viewerRestricted).toBe(true);
+      expect(peers(unlinked, '')).toBe(0);
+      // la Direction voit tout
+      expect(peers(await deliberation(as('dt')), '')).toBe(3);
+
+      // j2 clôt son bulletin : sa note finale se débloque, pas les notes de ses pairs
+      await call(as('juge2'), 'closeArtisticBallot', {
+        competitionId,
+        performanceId: perf,
+        program: 'single',
+        judgeId: 'j2',
+      });
+      const second = await deliberation(as('juge2'));
+      expect(second.viewerRestricted).toBe(false);
+      expect(second.counters.final).not.toBeNull();
+      expect(forged.counters.final).toBeNull();
+      expect(peers(second, 'j2')).toBe(0);
+
+      // le président clôt le sien : il voit ses pairs
+      await call(as('juge1'), 'closeArtisticBallot', {
+        competitionId,
+        performanceId: perf,
+        program: 'single',
+        judgeId: 'j1',
+      });
+      expect(peers(await deliberation(as('juge1')), 'j1')).toBe(2);
+    });
+
+    it('le poste local garde la règle de l’ADR-0090 (juge clos voit ses pairs)', async () => {
+      await call(local, 'closeArtisticBallot', {
+        competitionId,
+        performanceId: perf,
+        program: 'single',
+        judgeId: 'j2',
+      });
+      const d = await call(local, 'getArtisticDeliberation', {
+        competitionId,
+        performanceId: perf,
+        viewerJudgeId: 'j2',
+      });
+      expect(d.judges.filter((j: any) => j.scores !== null)).toHaveLength(3);
+    });
+  });
+
+  it('charge du journal : identifiants de compte seulement, jamais le login', async () => {
+    const { events } = await call(local, 'getCompetitionEvents', { competitionId });
+    const jury = events.filter((e: any) => e.type === 'ArtisticJuryComposed').at(-1);
+    expect(jury.payload.accountIds).toEqual({ j1: acc.juge1, j2: acc.juge2 });
+    expect(JSON.stringify(events)).not.toMatch(/juge1|juge2|sans-lien/);
+  });
+
+  it('Direction technique liée à un juge : saisit pour lui, jamais pour un autre', async () => {
+    await call(local, 'composeArtisticJury', {
+      competitionId,
+      judgeIds: ['j1', 'j2', 'j3'],
+      presidentId: 'j1',
+      accounts: [{ judgeId: 'j3', accountId: acc.dt }],
+    });
+    await expect(call(as('dt'), 'submitArtisticBallot', ballot('j3', 7))).resolves.toBeTruthy();
+    await expect(call(as('dt'), 'submitArtisticBallot', ballot('j2', 7))).rejects.toMatchObject({
+      code: 'artistic_judge_forbidden',
+    });
+  });
+
+  it('Direction technique : la portée compte, une autre épreuve ne donne pas la vue complète', async () => {
+    const make = async (login: string, competitionIds: string[]) => {
+      acc[login] = (
+        await call(local, 'createStationAccount', {
+          login,
+          password: PASSWORD,
+          role: 'competitionDirector',
+          competitionIds,
+        })
+      ).id;
+    };
+    await make('dt-ici', [competitionId]);
+    await make('dt-ailleurs', ['autre-epreuve']);
+    await call(local, 'submitArtisticBallot', ballot('j2', 6));
+    const count = async (login: string) =>
+      (await call(as(login), 'getArtisticState', { competitionId })).performances[0].score.judges
+        .length;
+    expect(await count('dt-ici')).toBe(1);
+    expect(await count('dt-ailleurs')).toBe(0);
+  });
+
+  it('classique : les moyennes de chaque programme sont masquées avant validation', async () => {
+    const other = db.createCompetition({
+      title: 'Classique',
+      date: new Date('2026-12-17'),
+      weapon: Weapon.LASER,
+      gender: Gender.MIXED,
+      category: Category.SENIOR,
+    }).id;
+    await call(local, 'setArtisticProfile', {
+      competitionId: other,
+      profileId: 'classical-ffe-2024-v4.1',
+    });
+    await call(local, 'composeArtisticJury', {
+      competitionId: other,
+      judgeIds: ['j1', 'j2'],
+      accounts: [{ judgeId: 'j2', accountId: acc.juge2 }],
+    });
+    const p = (
+      await call(local, 'registerArtisticPerformance', {
+        competitionId: other,
+        title: 'C',
+        order: 1,
+        fencerIds: [],
+      })
+    ).performanceId;
+    const six = Object.fromEntries(
+      ['scenario', 'staging', 'costumes', 'theatrical', 'physical', 'space'].map(k => [k, 7])
+    );
+    for (const judgeId of ['j1', 'j2']) {
+      for (const program of ['technique', 'free']) {
+        await call(local, 'submitArtisticBallot', {
+          competitionId: other,
+          performanceId: p,
+          program,
+          judgeId,
+          phrases: phrases(judgeId === 'j1' ? 9 : 5),
+          criteria: program === 'free' ? six : {},
+        });
+      }
+    }
+    const read = async (ctx: CommandContext) =>
+      (await call(ctx, 'getArtisticState', { competitionId: other })).performances[0];
+    const all = await read(local);
+    expect(all.technique.score).not.toBeNull();
+    expect(all.free.score).not.toBeNull();
+    const own = await read(as('juge2'));
+    expect(own.technique.score).toBeNull();
+    expect(own.technique.meanTechnical).toBeNull();
+    expect(own.free.score).toBeNull();
+    expect(own.free.meanTechnical).toBeNull();
+    expect(own.technique.judges.map((j: any) => j.judgeId)).toEqual(['j2']);
+  });
+
+  it('chronométreurs : non liés, le relevé reste au droit de saisie seul (ADR-0097 § 4)', async () => {
+    const timed = (
+      await call(local, 'registerArtisticPerformance', {
+        competitionId,
+        title: 'Duel',
+        order: 2,
+        category: 'duel',
+        fencerIds: [],
+      })
+    ).performanceId;
+    for (const login of ['juge1', 'sans-lien']) {
+      await expect(
+        call(as(login), 'markArtisticTime', {
+          competitionId,
+          performanceId: timed,
+          timekeeperId: `t-${login}`,
+          kind: 'performance_start',
+        })
+      ).resolves.toHaveProperty('at');
+    }
+  });
+
+  it('le droit de saisie reste exigé par le transport : la liaison n’accorde rien', () => {
+    const refusal = (role: 'assistant' | 'checkIn' | 'public') =>
+      wsAccountRefusal(
+        'submitArtisticBallot',
+        { competitionId: 'c1' },
+        { id: `compte-${role}`, role, competitionIds: [] },
+        'poste'
+      )?.code ?? 'ok';
+    expect(refusal('assistant')).toBe('ok');
+    expect(refusal('checkIn')).toBe('permission_denied');
+    expect(refusal('public')).toBe('permission_denied');
+  });
+
+  it('un jury sans lien (composé avant l’ADR-0097) se rejoue et reste saisissable du poste', async () => {
+    await call(local, 'composeArtisticJury', { competitionId, judgeIds: ['j1', 'j2'] });
+    const state = await call(local, 'getArtisticState', { competitionId });
+    expect(state.jury.accounts).toEqual([]);
+    await expect(call(local, 'submitArtisticBallot', ballot('j1', 8))).resolves.toBeTruthy();
+  });
+});

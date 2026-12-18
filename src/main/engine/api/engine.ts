@@ -45,7 +45,7 @@ import { teamRelayHandlers } from '../commands/teamRelays';
 import { teamCardHandlers } from '../commands/teamCards';
 import { stripHandlers } from '../commands/strips';
 import { printHandlers } from '../commands/prints';
-import { artisticHandlers } from '../commands/artistic';
+import { artisticHandlers, redactArtisticEvents } from '../commands/artistic';
 import { rebuildCompetitionState } from '../commands/rebuild';
 import {
   fencerDTO,
@@ -298,7 +298,11 @@ export const handlers: { [N in OperationName]: Handler<N> } = {
     getCompetitionOrThrow(ctx, competitionId);
     return {
       revision: ctx.db.eventLog.getRevision(competitionId),
-      events: ctx.db.eventLog.getSince(competitionId, since ?? 0, limit ?? 1000).map(publicEvent),
+      events: redactArtisticEvents(
+        ctx,
+        competitionId,
+        ctx.db.eventLog.getSince(competitionId, since ?? 0, limit ?? 1000).map(publicEvent)
+      ),
     };
   },
   getCompetitionState: (ctx, { competitionId }) => {
@@ -626,7 +630,11 @@ function checkRevision(ctx: CommandContext, competitionId: string, expected?: nu
   if (expected === undefined || expected === current) return current;
   const missing =
     expected < current
-      ? ctx.db.eventLog.getSince(competitionId, expected, CONFLICT_EVENTS).map(publicEvent)
+      ? redactArtisticEvents(
+          ctx,
+          competitionId,
+          ctx.db.eventLog.getSince(competitionId, expected, CONFLICT_EVENTS).map(publicEvent)
+        )
       : [];
   throw new ApiError(
     'revision_conflict',
