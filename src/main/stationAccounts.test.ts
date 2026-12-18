@@ -314,6 +314,21 @@ describe('compte initial : fichier existant jamais écrasé (docs/adr/0060)', ()
 });
 
 describe('compte admin : utilisable seulement en --server (ADR-0060)', () => {
+  it('poste de bureau : le dernier admin n’est pas protégé (ADR-0096 § 3, amendé)', () => {
+    accounts.ensureInitialAccount();
+    const serverAccounts = createStationAccounts(
+      () => dir,
+      () => clock,
+      { serverMode: true }
+    );
+    const [admin] = serverAccounts.list();
+    const desktop = createStationAccounts(
+      () => dir,
+      () => clock
+    );
+    expect(() => desktop.remove(admin.id)).not.toThrow();
+  });
+
   it('poste de bureau : le compte admin du fichier est invisible, ne se connecte pas, ne se résout pas', async () => {
     accounts.ensureInitialAccount();
     const serverAccounts = createStationAccounts(

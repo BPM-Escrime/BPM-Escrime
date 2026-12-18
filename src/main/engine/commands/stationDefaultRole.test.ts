@@ -6,6 +6,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { logger } from '../../../shared/services/logger';
+import { stationOperations } from '../../../shared/api/contractStation';
 import { stationAccountOperations } from '../../../shared/api/contractStationAccounts';
 import { createStationAccounts } from '../../stationAccounts';
 import { stationAccountHandlers as h } from './stationAccounts';
@@ -76,7 +77,18 @@ describe('defaultAccountRole (ADR-0096 § 2)', () => {
     ]);
   });
 
-  it('un rôle personnalisé ne porte jamais station:* ni remote:* : refusé dès sa création', () => {
+  it('rôle personnalisé portant un droit du poste : refusé', () => {
+    const role = h.createRole(ctx, {
+      name: 'Comptable',
+      permissions: ['station:manage_accounts'],
+    }) as { id: string };
+    expect(() => h.setDefaultAccountRole(ctx, { roleId: role.id })).toThrowError(
+      expect.objectContaining({ code: 'permission_denied' })
+    );
+    expect(h.getDefaultAccountRole(ctx, {})).toEqual({ roleId: 'assistant' });
+  });
+
+  it('station:admin et remote:admin ne vont jamais dans un rôle personnalisé', () => {
     for (const permission of ['station:admin', 'remote:admin']) {
       expect(() => h.createRole(ctx, { name: 'Pirate', permissions: [permission] })).toThrowError(
         expect.objectContaining({ code: 'permission_denied' })
@@ -84,11 +96,20 @@ describe('defaultAccountRole (ADR-0096 § 2)', () => {
     }
   });
 
+  it('ni la commande des réglages ni l’import ne portent la clé (contournement impossible)', () => {
+    expect(
+      stationOperations.updateStationSettings.input.safeParse({ defaultAccountRole: 'admin' })
+        .success
+    ).toBe(false);
+  });
+
   it('changement écrit au journal ordinaire (logger), identifiant seulement', () => {
     const info = vi.spyOn(logger, 'info');
     try {
       h.setDefaultAccountRole(ctx, { roleId: 'checkIn' });
       expect(info.mock.calls.some(c => String(c[1]).includes('checkIn'))).toBe(true);
+      // Journal ordinaire seulement : rien dans le journal de sécurité (ADR-0054 § 8)
+      expect(fs.existsSync(path.join(dir, 'station-audit.log'))).toBe(false);
     } finally {
       info.mockRestore();
     }
