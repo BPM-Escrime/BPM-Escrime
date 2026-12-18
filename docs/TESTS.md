@@ -120,7 +120,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 38 | 355 |
-| `src/main/` | 251 | 2487 |
+| `src/main/` | 252 | 2508 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 69 | 372 |
 | `src/renderer/components/` | 223 | 1493 |
@@ -141,9 +141,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1022** | **8976** |
+| **Total** | **1023** | **8997** |
 
-Unitaires : 993 fichiers, 8906 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3944,6 +3944,34 @@ Unitaires : 993 fichiers, 8906 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - simulation : rien n’est écrit ; titre de remplacement
   - fichier illisible : invalid\_file ; profil requis
   - rejeu identique et ignoré par le rejeu sportif
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/artisticAccounts.test.ts</code> — 21 tests</summary>
+
+- lie les juges aux comptes, refuse doublon et juge étranger
+- un compte écrit et clôt son bulletin, jamais celui d’un autre juge
+- juge sans lien et compte non lié : seul le poste local saisit pour lui
+- signalement de carton : au nom de son juge seulement
+- charge du journal : identifiants de compte seulement, jamais le login
+- Direction technique liée à un juge : saisit pour lui, jamais pour un autre
+- Direction technique : la portée compte, une autre épreuve ne donne pas la vue complète
+- classique : les moyennes de chaque programme sont masquées avant validation
+- chronométreurs : non liés, le relevé reste au droit de saisie seul (ADR-0097 § 4)
+- le droit de saisie reste exigé par le transport : la liaison n’accorde rien
+- un jury sans lien (composé avant l’ADR-0097) se rejoue et reste saisissable du poste
+- **confidentialité des notes individuelles**
+  - état : poste et Direction voient tout, un juge lié sa note, un compte non lié aucune
+  - état : ni note finale ni classement avant validation (le pair se déduirait), puis visibles
+  - journal brut : le bulletin d’un autre juge perd ses notes, pas le sien
+  - extrêmes retirés : un juge ne voit que les siens dans « dropped »
+  - Direction technique : un compte dont tous les droits d’épreuve sont retirés est un compte ordinaire
+  - rapport : un compte sans lien ne voit aucun juge, le DT tous
+  - fichier de résultats publiés : permis à un compte lié
+  - rapport et fichier de résultats non publiés refusés au juge, permis au DT
+  - délibération : le viewerJudgeId d’un compte est ignoré, seul le président clos voit ses pairs
+  - le poste local garde la règle de l’ADR-0090 (juge clos voit ses pairs)
 
 </details>
 
