@@ -1,6 +1,6 @@
 # ADR-0097 — Escrime artistique : comptes du réseau liés aux juges, bulletin personnel et notes confidentielles
 
-- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « ADR autorisé », message du 2026-12-17 qui demande de reprendre les issues de l'escrime artistique ; lot demandé : reprise de l'épique #2302) ; amendée le 2026-12-18 (§ 5 : requête `listArtisticJudgeAccounts` et écran de liaison du jury ; validée par le mainteneur : « Amendement. Validé et go, puis merge », message du 2026-12-18) ; amendée une seconde fois le 2026-12-18 (§ 6 : reprise, retransmission, conflits et accès révoqué, EA-12b ; validée par le mainteneur : « Valide § 6, puis merge », réponse du 2026-12-18 ; § 2 et § 4 réécrits à leur place)
+- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « ADR autorisé », message du 2026-12-17 qui demande de reprendre les issues de l'escrime artistique ; lot demandé : reprise de l'épique #2302) ; amendée le 2026-12-18 (§ 5 : requête `listArtisticJudgeAccounts` et écran de liaison du jury ; validée par le mainteneur : « Amendement. Validé et go, puis merge », message du 2026-12-18) ; amendée une seconde fois le 2026-12-18 (§ 6 : reprise, retransmission, conflits et accès révoqué, EA-12b ; validée par le mainteneur : « Valide § 6, puis merge », réponse du 2026-12-18 ; § 2 et § 4 réécrits à leur place) ; amendée une troisième fois le 2026-12-18 (§ 7 : vue du juge sur tablette, requête `getArtisticSeat`, EA-12b ; validée par le mainteneur : « Valide § 7, puis merge », réponse du 2026-12-18 au texte du § 7 ; § 6 « Hors lot » réécrit à sa place)
 - **Date** : 2026-12-17
 - **Tickets** : EA-12a #2315 (droits et transport des tablettes) ; EA-09 #2312 ; EA-11 #2314 ; épique #2302 ; s'appuie sur [ADR-0088](0088-escrime-artistique-journal-contrat.md) (journal, contrat), [ADR-0090](0090-escrime-artistique-deliberation-cartons.md) (délibération), [ADR-0029](0029-multi-poste-roles-bail.md) et [ADR-0054](0054-amendement-0029-rbac-granulaire.md) (comptes, droits, portées), [ADR-0007](0007-format-evenement.md), [ADR-0009](0009-codes-erreur.md)
 
@@ -96,8 +96,28 @@ l'inverse : « les notes des autres juges restent confidentielles pour tout comp
      le rôle perd le droit de saisie est refusé par le transport (`permission_denied`, § 2).
    - **Reprise** : l'état est rejoué depuis le journal seul (`projectArtistic`) ; le journal exporté
      (`getCompetitionEvents`) suffit à reconstituer notes et classement sans la base.
-     Hors lot : brouillons locaux et états `synchronisé / en attente / erreur / hors-ligne` des
-     tablettes (écran de la tablette, qui reste à livrer) et essais en conditions réelles (#1982).
+     Hors lot : essais en conditions réelles (#1982) _(amendé le 2026-12-18 : remplace « Hors lot : brouillons locaux et états `synchronisé / en attente / erreur / hors-ligne` des tablettes (écran de la tablette, qui reste à livrer) et essais en conditions réelles (#1982). » : la vue du juge et ses états d'envoi sont livrés, § 7)_.
+
+7. **Vue du juge sur tablette** _(amendé le 2026-12-18)_ (EA-12b, #2315). L'application web du poste
+   (ADR-0060) ouvre, pour un compte du réseau lié à un juge, la seule feuille de ce juge au lieu
+   de l'écran complet :
+   - **Place dans le jury** : requête `getArtisticSeat` (`competition:read`, outil MCP
+     `get_artistic_seat`) : `station` (poste local), `directorate` (Direction technique, avec son
+     juge s'il en a un), `judge` (compte lié) ou `none` (compte sans lien), le juge lié et s'il
+     préside. Aucune note, aucun identifiant de compte. Une lecture refusée laisse l'écran
+     complet, comme avant.
+   - **Aiguillage** : `judge` ouvre la vue du juge ; `none` n'ouvre rien d'autre qu'un message ;
+     `station` et `directorate` gardent l'écran complet. Le président-juge garde sa feuille ; sa
+     délibération reste à l'écran du poste, hors lot.
+   - **Prestation à noter** : celle en cours, sinon la première terminée, prête puis appelée
+     (règle pure du domaine `performanceToJudge`, ordre de passage à égalité) ; le juge peut en
+     choisir une autre, que la suite ne remplace plus.
+   - **Envoi** : une action du juge est une commande avec son `commandId`. Serveur injoignable :
+     trois essais au plus avec le même `commandId`, puis la note est rendue au juge, jamais gardée.
+     « Déjà appliquée » vaut confirmation. Hors ligne (navigateur) : rien n'est envoyé. L'état
+     `synchronisé / en attente / hors ligne / erreur` est annoncé en permanence.
+   - **Aucun brouillon persistant** : ni stockage local ni file d'attente ; une note non confirmée
+     n'existe pas hors de la page. Une politique de brouillon local de sécurité reste à décider.
 
 ## Conséquences
 

@@ -244,11 +244,11 @@ compris) reste à faire, de même que le calcul du tableau déplacé de `src/ren
 
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-## Référence des outils (146)
+## Référence des outils (147)
 
 Générée depuis les schémas des outils (`src/main/mcp/*Tools.ts`).
 
-### En lecture (55)
+### En lecture (56)
 
 ### `list_competitions` — Lister les épreuves
 
@@ -687,6 +687,14 @@ Aucun argument.
 | `performanceId` | string | oui |  |
 | `program` | `single`, `technique`, `free` | oui |  |
 | `judgeId` | string | oui |  |
+
+### `get_artistic_seat` — Place dans le jury artistique
+
+*lecture.* Place de l’appelant dans le jury d’une épreuve artistique : poste local (« station »), Direction technique (« directorate »), compte lié à un juge (« judge ») ou compte sans lien (« none »). Rend le juge lié (absent pour le poste local) et si ce juge préside. Sert à ouvrir la vue du juge sur tablette (ADR-0097 § 7) ; aucune note.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
 
 ### `get_artistic_deliberation` — Délibération d’une prestation artistique
 

@@ -5763,6 +5763,13 @@
     "judge_accounts": "Comptes dels jutges",
     "judge_accounts_hint": "Vincula cada jutge a un compte del lloc: a la xarxa, un compte només escriu i llegeix el full del seu jutge.",
     "judge_account": "Compte del jutge",
-    "judge_account_none": "Cap compte"
+    "judge_account_none": "Cap compte",
+    "tablet_sync_synced": "Enviat",
+    "tablet_sync_pending": "S'està enviant…",
+    "tablet_sync_offline": "Fora de línia",
+    "tablet_sync_error": "No desat",
+    "tablet_sync_offline_hint": "No es desa res fins que no torni la connexió: torneu a introduir la nota.",
+    "tablet_no_performance": "Cap actuació per puntuar de moment.",
+    "tablet_unlinked": "Aquest compte no està vinculat a cap jutge del jurat: demaneu a la Direcció tècnica que el vinculi."
   }
 }

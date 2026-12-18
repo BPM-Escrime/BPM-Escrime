@@ -5763,6 +5763,13 @@
     "judge_accounts": "Kontoù ar varnerien",
     "judge_accounts_hint": "Liammañ pep barner d'ur gont ar post: war ar rouedad, ur gont a skriv ha a lenn hepken follenn e varner.",
     "judge_account": "Kont ar barner",
-    "judge_account_none": "Kont ebet"
+    "judge_account_none": "Kont ebet",
+    "tablet_sync_synced": "Kaset",
+    "tablet_sync_pending": "Oc'h kas…",
+    "tablet_sync_offline": "Ezlinenn",
+    "tablet_sync_error": "N'eo ket enrollet",
+    "tablet_sync_offline_hint": "Netra n'eo enrollet betek ma'z eo distroet ar c'hevreadenn : deuit en-dro da enrollañ an notenn.",
+    "tablet_no_performance": "Ne bez ket a ziskouezadenn da notenniñ evit ar mare-mañ.",
+    "tablet_unlinked": "N'eo kevreet ouzh barnerien ebet eus ar juri ar gont-mañ : goulennit eus ar Renerezh teknikel e kevrefe anezhañ."
   }
 }

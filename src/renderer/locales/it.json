@@ -5763,6 +5763,13 @@
     "judge_accounts": "Account dei giudici",
     "judge_accounts_hint": "Collega ogni giudice a un account della postazione: in rete, un account scrive e legge solo la scheda del proprio giudice.",
     "judge_account": "Account del giudice",
-    "judge_account_none": "Nessun account"
+    "judge_account_none": "Nessun account",
+    "tablet_sync_synced": "Inviato",
+    "tablet_sync_pending": "Invio in corso…",
+    "tablet_sync_offline": "Offline",
+    "tablet_sync_error": "Non salvato",
+    "tablet_sync_offline_hint": "Nulla viene salvato finché la connessione non torna: reinserisci il voto in quel momento.",
+    "tablet_no_performance": "Nessuna prestazione da valutare al momento.",
+    "tablet_unlinked": "Questo account non è collegato a nessun giudice della giuria: chiedi alla Direzione tecnica di collegarlo."
   }
 }

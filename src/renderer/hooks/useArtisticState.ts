@@ -281,3 +281,26 @@ export function useArtisticDeliberation(
   }, [client, competitionId, load]);
   return value;
 }
+
+export type ArtisticSeatDTO = Output<'getArtisticSeat'>;
+
+/**
+ * Place de l'appelant dans le jury (ADR-0097 § 7) : `null` tant que la lecture n'est pas
+ * revenue ; `undefined` si elle est refusée (l'écran complet reste alors proposé).
+ */
+export function useArtisticSeat(competitionId: string): ArtisticSeatDTO | null | undefined {
+  const client = useBpmClient();
+  const [seat, setSeat] = useState<ArtisticSeatDTO | null | undefined>(null);
+  useEffect(() => {
+    let alive = true;
+    setSeat(null);
+    client
+      .query('getArtisticSeat', { competitionId })
+      .then(s => alive && setSeat(s))
+      .catch(() => alive && setSeat(undefined));
+    return () => {
+      alive = false;
+    };
+  }, [client, competitionId]);
+  return seat;
+}

@@ -1,0 +1,132 @@
+/**
+ * BPM - Escrime - Vue du juge sur tablette (épique #2302, EA-12b #2315, docs/adr/0097 § 7).
+ * Un compte du réseau lié à un juge voit sa seule feuille : la prestation à noter, son programme,
+ * l'état de l'envoi. Aucune règle ici : la prestation par défaut vient du domaine, les notes
+ * du moteur ; les notes des autres juges ne sont jamais lues (ADR-0097 § 3).
+ * Licensed under GPL-3.0
+ */
+import React, { useEffect, useState } from 'react';
+import type { Competition } from '../../../shared/types';
+import { performanceToJudge } from '../../../shared/domain/artistic/judgeSheet';
+import { useArtisticState } from '../../hooks/useArtisticState';
+import { useArtisticSync, type ArtisticSyncState } from '../../hooks/useArtisticSync';
+import { useTranslation } from '../../hooks/useTranslation';
+import { CompetitionViewSkeleton } from '../Skeleton';
+import JudgeSheet from './JudgeSheet';
+
+type Program = 'single' | 'technique' | 'free';
+
+const SYNC_BADGE: Record<ArtisticSyncState, string> = {
+  synced: 'badge-success',
+  pending: 'badge-info',
+  offline: 'badge-warning',
+  error: 'badge-error',
+};
+
+interface Props {
+  competition: Competition;
+  judgeId: string;
+  president: boolean;
+}
+
+const ArtisticJudgeView: React.FC<Props> = ({ competition, judgeId, president }) => {
+  const { t } = useTranslation();
+  const { state, profiles, reload, errorText } = useArtisticState(competition.id);
+  const sync = useArtisticSync({ reload, errorText });
+  const [perfId, setPerfId] = useState('');
+  const [program, setProgram] = useState<Program | ''>('');
+
+  const perfs = state?.performances ?? [];
+  const suggested = performanceToJudge(perfs)?.performanceId ?? '';
+  // Suit la prestation à noter tant que le juge n'a pas choisi lui-même une autre
+  const [manual, setManual] = useState(false);
+  useEffect(() => {
+    if (!manual) setPerfId(suggested);
+  }, [suggested, manual]);
+
+  if (!state || !state.profile) return <CompetitionViewSkeleton />;
+  const profile = profiles.find(p => p.id === state.profile?.profileId);
+  if (!profile) return <CompetitionViewSkeleton />;
+  const chosen = perfs.find(p => p.performanceId === perfId);
+  const chosenProgram = (program || profile.programs[0]) as Program;
+
+  return (
+    <div className="artistic-view artistic-judge-view">
+      <header className="artistic-header">
+        <div className="artistic-header-main">
+          <h2>{competition.title}</h2>
+          <p className="artistic-header-sub">
+            {t('artistic.judge')} {judgeId}
+            {president && <small> ({t('artistic.president')})</small>}
+          </p>
+        </div>
+        <div role="status" aria-live="polite" className="artistic-sync">
+          <span className={`badge ${SYNC_BADGE[sync.state]}`}>
+            {t(`artistic.tablet_sync_${sync.state}`)}
+          </span>
+          {sync.state === 'offline' && (
+            <small className="artistic-muted">{t('artistic.tablet_sync_offline_hint')}</small>
+          )}
+        </div>
+      </header>
+
+      <section className="artistic-card">
+        <div className="artistic-toolbar">
+          <div className="artistic-field artistic-field--grow">
+            <span className="artistic-field-label" aria-hidden="true">
+              {t('artistic.performances')}
+            </span>
+            <select
+              aria-label={t('artistic.performances')}
+              value={perfId}
+              onChange={e => {
+                setManual(true);
+                setPerfId(e.target.value);
+              }}
+            >
+              <option value="">—</option>
+              {perfs.map(p => (
+                <option key={p.performanceId} value={p.performanceId}>
+                  {p.order}. {p.title} — {t(`artistic.status_${p.status}`)}
+                </option>
+              ))}
+            </select>
+          </div>
+          {profile.programs.length > 1 && (
+            <div className="artistic-field">
+              <span className="artistic-field-label" aria-hidden="true">
+                {t('artistic.program')}
+              </span>
+              <select
+                aria-label={t('artistic.program')}
+                value={chosenProgram}
+                onChange={e => setProgram(e.target.value as Program)}
+              >
+                {profile.programs.map(p => (
+                  <option key={p} value={p}>
+                    {t(`artistic.program_${p}`)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+        </div>
+        {chosen ? (
+          <JudgeSheet
+            key={`${chosen.performanceId}:${judgeId}:${chosenProgram}`}
+            competitionId={competition.id}
+            performance={chosen}
+            judgeId={judgeId}
+            program={chosenProgram}
+            profile={profile}
+            run={sync.run as never}
+          />
+        ) : (
+          <p className="artistic-empty">{t('artistic.tablet_no_performance')}</p>
+        )}
+      </section>
+    </div>
+  );
+};
+
+export default ArtisticJudgeView;

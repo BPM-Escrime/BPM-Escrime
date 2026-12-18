@@ -374,6 +374,20 @@ export function getArtisticBallot(
   };
 }
 
+/** Place de l'appelant dans le jury (ADR-0097 § 7) : liens du jury et compte de l'acteur, aucune note */
+export function getArtisticSeat(
+  ctx: CommandContext,
+  input: In<'getArtisticSeat'>
+): Out<'getArtisticSeat'> {
+  const id = getCompetitionOrThrow(ctx, input.competitionId).id;
+  const state = stateOf(ctx, id);
+  const viewer = viewerOf(ctx, id, state);
+  if (viewer.kind === 'station') return { kind: 'station', judgeId: null, president: false };
+  const judgeId = viewer.judgeId;
+  const kind = viewer.kind === 'directorate' ? 'directorate' : judgeId ? 'judge' : 'none';
+  return { kind, judgeId, president: judgeId !== null && judgeId === state.jury?.presidentId };
+}
+
 export function setArtisticProfile(
   ctx: CommandContext,
   input: WriteIn<'setArtisticProfile'>
@@ -1030,6 +1044,7 @@ export const artisticHandlers = {
   getArtisticState,
   listArtisticJudgeAccounts,
   getArtisticBallot,
+  getArtisticSeat,
   setArtisticProfile: strip<In<'setArtisticProfile'>, Out<'setArtisticProfile'>>(
     setArtisticProfile
   ),
