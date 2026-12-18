@@ -18,7 +18,6 @@ import { EVENT, recordEvents } from './eventLog';
 import { readSession } from './sessionView';
 import {
   emitSession,
-  isLaser,
   sessionPoolHistory,
   sessionPools,
   sessionRound,

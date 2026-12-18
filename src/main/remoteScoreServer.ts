@@ -6,7 +6,6 @@
 
 import express from 'express';
 import { Server as SocketIOServer, type Socket } from 'socket.io';
-import path from 'path';
 import {
   RemoteSession,
   RemoteScoreUpdate,
