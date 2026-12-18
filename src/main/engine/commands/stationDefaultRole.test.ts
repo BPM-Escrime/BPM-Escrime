@@ -9,6 +9,7 @@ import { logger } from '../../../shared/services/logger';
 import { stationOperations } from '../../../shared/api/contractStation';
 import { stationAccountOperations } from '../../../shared/api/contractStationAccounts';
 import { createStationAccounts } from '../../stationAccounts';
+import { createStationAudit } from '../../stationAudit';
 import { stationAccountHandlers as h } from './stationAccounts';
 import type { CommandContext, StationPort } from './context';
 import { APP_SETTINGS_DEFAULTS, validateAppSetting } from '../../../shared/types/appSettings';
@@ -26,7 +27,13 @@ beforeEach(() => {
   );
   settings = { ...APP_SETTINGS_DEFAULTS };
   ctx = {
-    station: { accounts } as unknown as StationPort,
+    station: {
+      accounts,
+      audit: createStationAudit(
+        () => dir,
+        () => Date.parse('2026-12-18T10:00:00Z')
+      ),
+    } as unknown as StationPort,
     db: {
       settings: {
         getSetting: (k: string) => settings[k],
@@ -88,6 +95,19 @@ describe('defaultAccountRole (ADR-0096 § 2)', () => {
     expect(h.getDefaultAccountRole(ctx, {})).toEqual({ roleId: 'assistant' });
   });
 
+  it('rôle par défaut supprimé ou devenu puissant : relu comme assistant', () => {
+    const role = h.createRole(ctx, { name: 'Pointeur', permissions: ['checkin:write'] }) as {
+      id: string;
+    };
+    h.setDefaultAccountRole(ctx, { roleId: role.id });
+    h.updateRole(ctx, { roleId: role.id, permissions: ['station:manage_accounts'] });
+    expect(h.getDefaultAccountRole(ctx, {})).toEqual({ roleId: 'assistant' });
+    h.updateRole(ctx, { roleId: role.id, permissions: ['checkin:write'] });
+    expect(h.getDefaultAccountRole(ctx, {})).toEqual({ roleId: role.id });
+    h.deleteRole(ctx, { roleId: role.id });
+    expect(h.getDefaultAccountRole(ctx, {})).toEqual({ roleId: 'assistant' });
+  });
+
   it('station:admin et remote:admin ne vont jamais dans un rôle personnalisé', () => {
     for (const permission of ['station:admin', 'remote:admin']) {
       expect(() => h.createRole(ctx, { name: 'Pirate', permissions: [permission] })).toThrowError(
@@ -96,7 +116,7 @@ describe('defaultAccountRole (ADR-0096 § 2)', () => {
     }
   });
 
-  it('ni la commande des réglages ni l’import ne portent la clé (contournement impossible)', () => {
+  it('la commande des réglages du poste ne porte pas la clé : pas de contournement des règles du rôle par défaut', () => {
     expect(
       stationOperations.updateStationSettings.input.safeParse({ defaultAccountRole: 'admin' })
         .success
@@ -110,6 +130,13 @@ describe('defaultAccountRole (ADR-0096 § 2)', () => {
       expect(info.mock.calls.some(c => String(c[1]).includes('checkIn'))).toBe(true);
       // Journal ordinaire seulement : rien dans le journal de sécurité (ADR-0054 § 8)
       expect(fs.existsSync(path.join(dir, 'station-audit.log'))).toBe(false);
+      // Le journal de sécurité est bien branché : une écriture de compte y laisse une ligne
+      h.createStationAccount(ctx, {
+        login: 'Assistant-9',
+        password: 'mot-de-passe-1',
+        role: 'assistant',
+      } as never);
+      expect(fs.existsSync(path.join(dir, 'station-audit.log'))).toBe(true);
     } finally {
       info.mockRestore();
     }
