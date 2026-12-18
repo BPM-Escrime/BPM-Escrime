@@ -193,6 +193,14 @@ d('escrime artistique : plusieurs tablettes et reprise (docs/adr/0097 § 6)', ()
   it('accès révoqué : un compte supprimé ne saisit plus, même lié à un juge', async () => {
     await call(as('juge3'), 'submitArtisticBallot', ballot('j3', 7));
     const ctx = as('juge3');
+    const { reportId } = await call(ctx, 'reportArtisticPenalty', {
+      competitionId,
+      performanceId: perf,
+      program: 'single',
+      color: 'yellow',
+      reason: 'other',
+      authorId: 'j3',
+    });
     await call(local, 'deleteStationAccount', { accountId: acc.juge3 });
     const before = await revision();
     await expect(call(ctx, 'submitArtisticBallot', ballot('j3', 9))).rejects.toMatchObject({
@@ -201,6 +209,25 @@ d('escrime artistique : plusieurs tablettes et reprise (docs/adr/0097 § 6)', ()
     await expect(call(ctx, 'closeArtisticBallot', ballot('j3', 9))).rejects.toMatchObject({
       code: 'artistic_judge_forbidden',
     });
+    await expect(
+      call(ctx, 'reportArtisticPenalty', {
+        competitionId,
+        performanceId: perf,
+        program: 'single',
+        color: 'yellow',
+        reason: 'other',
+        authorId: 'j3',
+      })
+    ).rejects.toMatchObject({ code: 'artistic_judge_forbidden' });
+    await expect(
+      call(ctx, 'correctArtisticPenaltyReport', {
+        competitionId,
+        performanceId: perf,
+        reportId,
+        authorId: 'j3',
+        withdrawn: true,
+      })
+    ).rejects.toMatchObject({ code: 'artistic_judge_forbidden' });
     expect(await revision()).toBe(before);
     // Lecture refusée de même : ni bulletin, ni état, ni rapport
     for (const [op, input] of [
