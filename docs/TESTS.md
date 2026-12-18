@@ -120,17 +120,17 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 38 | 355 |
-| `src/main/` | 257 | 2583 |
+| `src/main/` | 257 | 2587 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 70 | 382 |
-| `src/renderer/components/` | 225 | 1516 |
+| `src/renderer/components/` | 225 | 1519 |
 | E2E Playwright (`e2e/`) | 29 | 70 |
 | `src/remote/` | 73 | 558 |
 | `src/renderer/api/` | 10 | 47 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
 | `src/renderer/formulaDraftReaders.test.ts/` | 1 | 1 |
-| `src/renderer/jury/` | 2 | 7 |
+| `src/renderer/jury/` | 2 | 8 |
 | `src/renderer/locales/` | 2 | 11 |
 | `src/renderer/plateEngineOnly.test.ts/` | 1 | 3 |
 | `src/renderer/resultsXmlEngineOnly.test.ts/` | 1 | 3 |
@@ -142,9 +142,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1036** | **9134** |
+| **Total** | **1036** | **9142** |
 
-Unitaires : 1007 fichiers, 9064 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1007 fichiers, 9072 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -4007,16 +4007,19 @@ Unitaires : 1007 fichiers, 9064 tests. E2E : 29 fichiers, 70 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/artisticJuryCode.test.ts</code> — 15 tests</summary>
+<summary><code>src/main/engine/commands/artisticJuryCode.test.ts</code> — 18 tests</summary>
 
 - son bulletin passe, au nom de son seul juge ; celui d’un autre est refusé
 - ne voit jamais les notes des pairs ; le poste les voit
 - les événements joints à un conflit de révision sont expurgés des notes des pairs
 - ni note finale ni moyennes avant validation ; président : pairs visibles seulement après sa clôture
+- président : voit et tranche les incidents, autorité journalisée imposée ; un autre juré est refusé (ADR-0098 §§ 4-5)
+- autorité journalisée = jury:\<président\>, jamais la valeur envoyée
 - compte lié et code coexistent pour un même juge (ADR-0098 § 7)
 - sa place : juge lié (président ou non), jamais « poste »
 - juge retiré du jury (recomposition) : accès révoqué
 - acteur tablette sans marque jury: : comportement inchangé (poste, aucune restriction)
+- tablette sans marque : lit la délibération et garde l’autorité déclarée (ADR-0098 § 5)
 - statut : serveur arrêté, puis ouvert ; jamais de code
 - ouvrir rend un code par juge du jury, une seule fois ; rouvrir sans régénérer n’en tire pas
 - aucun code au journal de l’épreuve
@@ -6627,11 +6630,12 @@ Unitaires : 1007 fichiers, 9064 tests. E2E : 29 fichiers, 70 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/remote/juryAccess.test.ts</code> — 16 tests</summary>
+<summary><code>src/main/remote/juryAccess.test.ts</code> — 17 tests</summary>
 
 - fermé par défaut : connexion refusée, statut
 - code faux refusé ; code juste : cookie lié au juge, statut, /api servi
-- liste blanche : les 9 opérations du juré, et seulement elles
+- liste blanche : les 11 opérations (9 du juré, 2 du président), et seulement elles
+- président : voit la délibération et tranche ; l’autre juré est refusé par le moteur (ADR-0098 § 4)
 - liste blanche : toute autre opération, ou autre épreuve, est refusée
 - écrit au nom de son juge seulement ; journal : auteur jury:\<juge\>, aucune note des pairs lue
 - un code faux répété bloque l’IP (LoginGuard), même avec le bon code ensuite
@@ -10200,11 +10204,13 @@ Unitaires : 1007 fichiers, 9064 tests. E2E : 29 fichiers, 70 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/ArtisticJudgeView.test.tsx</code> — 10 tests</summary>
+<summary><code>src/renderer/components/artistic/ArtisticJudgeView.test.tsx</code> — 12 tests</summary>
 
 - **ArtisticJudgeView**
   - ouvre la prestation en cours pour le juge lié, avec l’envoi à son nom
   - président-juge : garde sa feuille, signalé comme président
+  - page du jury par code : le président a la délibération en variante « président », autorité à son nom
+  - pas de délibération : juré non président, ou compte du réseau (hors page du jury)
   - président : signalé ; rien à noter : message, aucune feuille
   - la prestation suivante s’ouvre seule ; un choix du juge n’est plus écrasé
   - état d’envoi annoncé : %s _(each)_
@@ -10247,7 +10253,7 @@ Unitaires : 1007 fichiers, 9064 tests. E2E : 29 fichiers, 70 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/DeliberationPanel.test.tsx</code> — 6 tests</summary>
+<summary><code>src/renderer/components/artistic/DeliberationPanel.test.tsx</code> — 7 tests</summary>
 
 - **DeliberationPanel**
   - signale un carton par la commande, sans points
@@ -10256,6 +10262,7 @@ Unitaires : 1007 fichiers, 9064 tests. E2E : 29 fichiers, 70 tests (comptage sta
   - accepter est bloqué sous le seuil ; compteurs séparés ; notes masquées
   - seuil atteint : accepter et rejeter envoient une décision de l’autorité
   - prestation validée : plus de saisie, réouverture proposée
+  - variante président : décide les incidents, mais ni signalement ni réouverture (ADR-0098 § 4)
 
 </details>
 
@@ -13685,11 +13692,12 @@ Unitaires : 1007 fichiers, 9064 tests. E2E : 29 fichiers, 70 tests (comptage sta
 ### `src/renderer/jury/`
 
 <details>
-<summary><code>src/renderer/jury/JuryApp.test.tsx</code> — 4 tests</summary>
+<summary><code>src/renderer/jury/JuryApp.test.tsx</code> — 5 tests</summary>
 
 - **JuryApp**
   - espace fermé : message
   - code faux puis juste : cookie, puis feuille du juge du code
+  - président par code : la page passe \`deliberation\` à la vue (ADR-0098 § 4)
   - trop de tentatives : message dédié
   - code d’un juge sorti du jury : la feuille ne s’ouvre pas
 
