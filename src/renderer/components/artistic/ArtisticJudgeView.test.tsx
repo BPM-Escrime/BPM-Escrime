@@ -81,6 +81,13 @@ describe('ArtisticJudgeView', () => {
     expect(screen.queryByText('artistic.president')).toBeNull();
   });
 
+  it('président-juge : garde sa feuille, signalé comme président', () => {
+    useArtisticState.mockReturnValue(stateOf([perf('a', 1, 'running')]));
+    render(<ArtisticJudgeView competition={competition} judgeId="j1" president />);
+    expect(screen.getByTestId('sheet')).toHaveTextContent('j1');
+    expect(screen.getByText(/artistic.president/)).toBeInTheDocument();
+  });
+
   it('président : signalé ; rien à noter : message, aucune feuille', () => {
     useArtisticState.mockReturnValue(stateOf([perf('a', 1, 'planned'), perf('b', 2, 'validated')]));
     render(<ArtisticJudgeView competition={competition} judgeId="j1" president />);

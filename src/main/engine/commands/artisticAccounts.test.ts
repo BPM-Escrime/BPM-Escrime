@@ -741,7 +741,19 @@ d('comptes du réseau liés aux juges (docs/adr/0097)', () => {
       judgeId: null,
       president: false,
     });
+    // Direction technique liée à un juge : sa place porte ce juge, sans lui retirer la Direction
+    await call(local, 'composeArtisticJury', {
+      competitionId,
+      judgeIds: ['j1', 'j2', 'j3'],
+      presidentId: 'j1',
+      accounts: [{ judgeId: 'j3', accountId: acc.dt }],
+    });
+    await expect(seat(as('dt'))).resolves.toEqual({
+      kind: 'directorate',
+      judgeId: 'j3',
+      president: false,
+    });
     // Aucune note dans la réponse
-    expect(Object.keys(await seat(as('juge1'))).sort()).toEqual(['judgeId', 'kind', 'president']);
+    expect(Object.keys(await seat(as('dt'))).sort()).toEqual(['judgeId', 'kind', 'president']);
   });
 });

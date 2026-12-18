@@ -135,4 +135,21 @@ describe('useArtisticSync', () => {
     const ids = client.call.mock.calls.map(c => (c[1] as { commandId: string }).commandId);
     expect(new Set(ids).size).toBe(2);
   });
+
+  it('aucun brouillon persistant : ni stockage du navigateur, ni renvoi différé après un échec', async () => {
+    const setItem = vi.spyOn(Storage.prototype, 'setItem');
+    client.call.mockRejectedValue(apiError('unavailable'));
+    const { result } = setup();
+    await act(async () => {
+      await result.current.run('submitArtisticBallot', { competitionId: 'c1' } as never);
+    });
+    const calls = client.call.mock.calls.length;
+    expect(setItem).not.toHaveBeenCalled();
+    // Le retour du réseau ne rejoue rien : la note a été rendue au juge
+    act(() => {
+      window.dispatchEvent(new Event('online'));
+    });
+    expect(client.call).toHaveBeenCalledTimes(calls);
+    setItem.mockRestore();
+  });
 });
