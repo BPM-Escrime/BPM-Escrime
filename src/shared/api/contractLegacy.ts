@@ -99,6 +99,7 @@ export const LEGACY_RIGHTS: Readonly<Record<string, LegacyRight>> = {
   generateTeamTableau: 'structure:write',
   getArenaPlan: 'competition:read',
   getBackupDir: 'station:admin',
+  getServerDiskUsage: 'station:admin',
   getCardsByMatchIds: 'cards:read',
   getClientConnection: 'station:admin',
   getClub: 'club:read',
