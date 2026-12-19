@@ -134,7 +134,8 @@ describe('getClubCompetitionImportPreview / importClubCompetition (ADR-0100)', (
       opponent: { name: 'Autre Zoé' },
     });
     expect(await run('listClubCompetitionImports', { clubId })).toHaveLength(1);
-    expect(await run('listClubCompetitionResults', { clubId, memberId: lea })).toHaveLength(1);
+    const [listed] = await run('listClubCompetitionImports', { clubId });
+    expect(listed.results.filter((r: any) => r.memberId === lea)).toHaveLength(1);
     // Ré-import : même empreinte
     const again = await run('importClubCompetition', {
       clubId,
@@ -152,6 +153,47 @@ describe('getClubCompetitionImportPreview / importClubCompetition (ADR-0100)', (
       ignored: true,
     });
     expect(leftovers()).toEqual([]);
+  });
+
+  it('membre créé avec l’import : même transaction, rien d’écrit si l’import échoue', async () => {
+    const content = (await makeBpm()).toString('base64');
+    const preview = await run('getClubCompetitionImportPreview', { clubId, content });
+    const zoe = preview.competitions[0].fencers.find((f: any) => f.name === 'Autre Zoé').key;
+    const membersBefore = db.club.listMembers(clubId, true).length;
+    // Échec : aucune épreuve choisie → le membre à créer n'existe pas non plus
+    await expect(
+      run('importClubCompetition', {
+        clubId,
+        content,
+        competitions: ['inconnue'],
+        mappings: {},
+        newMembers: [{ key: zoe, firstName: 'Zoé', lastName: 'Autre' }],
+      })
+    ).rejects.toMatchObject({ code: 'club_refused' });
+    expect(db.club.listMembers(clubId, true)).toHaveLength(membersBefore);
+    // Succès : membre créé et combats rattachés
+    const ref = preview.competitions[0].ref;
+    await run('importClubCompetition', {
+      clubId,
+      content,
+      competitions: [ref],
+      mappings: {},
+      newMembers: [{ key: zoe, firstName: 'Zoé', lastName: 'Autre' }],
+    });
+    expect(db.club.listMembers(clubId, true)).toHaveLength(membersBefore + 1);
+    expect(db.club.listBouts({ clubId }).every(b => b.memberAId && b.memberBId)).toBe(true);
+  });
+
+  it('opérations du contrat de l’import : aucun outil MCP (ADR-0100)', async () => {
+    const { contract } = await import('../../../shared/api/contract');
+    for (const n of [
+      'getClubCompetitionImportPreview',
+      'importClubCompetition',
+      'listClubCompetitionImports',
+      'deleteClubCompetitionImport',
+    ] as const) {
+      expect((contract[n] as { mcp?: unknown }).mcp).toBeUndefined();
+    }
   });
 
   it('annulation par deleteClubCompetitionImport', async () => {

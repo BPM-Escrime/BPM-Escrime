@@ -170,7 +170,17 @@ export const ClubStatsPanel: React.FC<{ clubId: string; settings?: ClubSettings 
 
   useEffect(() => {
     if (!selected) return;
-    void api.listCompetitionResults(clubId, selected).then(setResults);
+    void api
+      .listCompetitionImports(clubId)
+      .then(list =>
+        setResults(
+          list
+            .flatMap(i => i.results ?? [])
+            .filter(r => r.memberId === selected)
+            .sort((a, b) => b.date.localeCompare(a.date))
+        )
+      )
+      .catch(() => setResults([]));
   }, [api, clubId, selected, importOpen]);
 
   const byId = useMemo(() => new Map(members.map(m => [m.id, m])), [members]);

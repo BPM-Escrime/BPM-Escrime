@@ -128,7 +128,16 @@ export class ClubCompetitionRepo {
         'SELECT * FROM club_competition_imports WHERE club_id = ? ORDER BY imported_at DESC, id',
         [clubId]
       )
-      .map(rowToImport);
+      .map(r => ({ ...rowToImport(r), results: this.listResultsOfImport(r.id) }));
+  }
+
+  private listResultsOfImport(importId: string): ClubCompetitionResult[] {
+    return this.sql
+      .queryAll<ResultRow>(
+        'SELECT * FROM club_competition_results WHERE import_id = ? ORDER BY date DESC, title',
+        [importId]
+      )
+      .map(rowToResult);
   }
 
   public findImportByHash(clubId: string, fileHash: string): ClubCompetitionImport | null {

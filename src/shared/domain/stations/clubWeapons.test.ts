@@ -108,6 +108,7 @@ describe('clubWeaponRefusal', () => {
       'listClubLoans',
       'listClubMemberFeedback',
       // Import de compétition (ADR-0100) : toute la salle, refusé à un compte limité à des armes
+      'updateClubDetails', // réglage de la pondération des compétitions (ADR-0100)
       'getClubCompetitionImportPreview',
       'importClubCompetition',
       'listClubCompetitionImports',

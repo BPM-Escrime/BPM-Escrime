@@ -138,7 +138,7 @@ Interface : `src/renderer/components/club/ClubInventoryPanel.tsx`, `ClubItemEdit
   (empreinte SHA-256 du fichier, index unique `idx_club_bouts_source`) : `clubCompetitionRepo.ts`.
   Contrat : `getClubCompetitionImportPreview` / `importClubCompetition` (`contractFiles.ts`,
   contenu base64, droit `club:write`) ; `listClubCompetitionImports`,
-  `deleteClubCompetitionImport`, `listClubCompetitionResults` (`contractClub.ts`). Compte limité à
+  `deleteClubCompetitionImport` (`contractClub.ts` ; la liste porte le palmarès). Compte limité à
   une arme : refusé (`scope_denied`). Interface : `ClubCompetitionImportModal.tsx`.
 
 ## 9. Code

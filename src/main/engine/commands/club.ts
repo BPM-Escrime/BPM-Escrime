@@ -159,7 +159,6 @@ type DbOps =
   | 'deleteClubBrand'
   | 'listClubCompetitionImports'
   | 'deleteClubCompetitionImport'
-  | 'listClubCompetitionResults'
   | 'getClubInventoryLock'
   | 'setClubInventoryLock'
   | 'importClubItems';
@@ -177,8 +176,6 @@ export const clubHandlers: { [N in DbOps]: ClubHandler<N> } = {
     refuse(() => ctx.db.clubCompetition.listImports(clubId)),
   deleteClubCompetitionImport: (ctx, { importId }) =>
     refuse(() => ({ deleted: ctx.db.clubCompetition.deleteImport(importId) !== null })),
-  listClubCompetitionResults: (ctx, { clubId, memberId }) =>
-    refuse(() => ctx.db.clubCompetition.listResults(clubId, memberId)),
   // ── Cartes ──
   getClubMemberByCard: (ctx, { code, clubId }) =>
     refuse(() => repo(ctx).findMemberByCardCode(code, clubId)),

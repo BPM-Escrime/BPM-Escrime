@@ -57,7 +57,6 @@ const CLUB_WEAPON_REQUIRED: ReadonlySet<string> = new Set([
   'createClubExercise',
 ]);
 const CLUB_FILTERED: ReadonlySet<string> = new Set([
-  'listClubCompetitionResults',
   'listClubMembers',
   'getClubMemberByCard',
   'listClubSessions',

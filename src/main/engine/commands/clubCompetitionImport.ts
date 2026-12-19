@@ -147,45 +147,63 @@ export const importClubCompetition: FileHandler<'importClubCompetition'> = async
 ) => {
   const { hash, competitions } = await readCompetitionFile(ctx, content, password);
   const wanted = new Set(chosen);
-  // Membres créés ici : même transaction que l'écriture des combats (runCommand, ADR-0005)
-  const mappings: Record<string, string | null> = { ...given };
-  for (const n of newMembers ?? []) {
-    const m = refusing('club_refused', () =>
-      ctx.db.club.createMember(clubId, {
-        firstName: n.firstName,
-        lastName: n.lastName,
-        ...(n.license ? { license: n.license } : {}),
+  // Tout ou rien : membres créés, combats, palmarès et correspondances dans une seule transaction
+  // (ADR-0005, 0006, 0100) ; un fichier déjà importé ne crée rien
+  return ctx.db.transaction(() => {
+    if (ctx.db.clubCompetition.findImportByHash(clubId, hash)) {
+      return refusing('club_refused', () =>
+        ctx.db.clubCompetition.writeImport({
+          clubId,
+          fileName: fileName ?? '',
+          fileHash: hash,
+          competitions: [],
+          skipped: 0,
+          mappings: {},
+        })
+      );
+    }
+    const mappings: Record<string, string | null> = { ...given };
+    for (const n of newMembers ?? []) {
+      const m = refusing('club_refused', () =>
+        ctx.db.club.createMember(clubId, {
+          firstName: n.firstName,
+          lastName: n.lastName,
+          ...(n.license ? { license: n.license } : {}),
+        })
+      );
+      mappings[n.key] = m.id;
+    }
+    const members = clubMembers(ctx, clubId);
+    const saved = mappingsOf(ctx, clubId, mappings);
+    const plans = competitions
+      .filter(c => wanted.has(c.id))
+      .map(c => planCompetition(c, members, saved));
+    if (plans.length === 0) {
+      throw new CommandError('club_refused', 'Aucune épreuve à importer');
+    }
+    // Un cas ambigu n'est jamais résolu seul : choix explicite exigé (ADR-0100)
+    if (plans.some(p => p.fencers.some(f => f.match.status === 'ambiguous'))) {
+      throw new CommandError('club_refused', 'Tireur ambigu : choisir un membre ou ignorer');
+    }
+    const date = new Map(competitions.map(c => [c.id, c.date]));
+    return refusing('club_refused', () =>
+      ctx.db.clubCompetition.writeImport({
+        clubId,
+        fileName: fileName ?? '',
+        fileHash: hash,
+        competitions: plans.map(p => ({
+          ref: p.ref,
+          title: p.title,
+          date: date.get(p.ref) || p.date,
+          weapon: oneClubWeapon(p.weapon),
+          category: p.category,
+          bouts: p.bouts,
+          results: p.results,
+        })),
+        skipped: plans.reduce((n, p) => n + Object.values(p.skipped).reduce((a, b) => a + b, 0), 0),
+        // Seuls les choix de l'utilisateur sont gardés : ils valent pour l'import suivant
+        mappings,
       })
     );
-    mappings[n.key] = m.id;
-  }
-  const members = clubMembers(ctx, clubId);
-  const saved = mappingsOf(ctx, clubId, mappings);
-  const plans = competitions
-    .filter(c => wanted.has(c.id))
-    .map(c => planCompetition(c, members, saved));
-  if (plans.length === 0) {
-    throw new CommandError('club_refused', 'Aucune épreuve à importer');
-  }
-  const date = new Map(competitions.map(c => [c.id, c.date]));
-  const report = refusing('club_refused', () =>
-    ctx.db.clubCompetition.writeImport({
-      clubId,
-      fileName: fileName ?? '',
-      fileHash: hash,
-      competitions: plans.map(p => ({
-        ref: p.ref,
-        title: p.title,
-        date: date.get(p.ref) || p.date,
-        weapon: oneClubWeapon(p.weapon),
-        category: p.category,
-        bouts: p.bouts,
-        results: p.results,
-      })),
-      skipped: plans.reduce((n, p) => n + Object.values(p.skipped).reduce((a, b) => a + b, 0), 0),
-      // Seuls les choix de l'utilisateur sont gardés : ils valent pour l'import suivant
-      mappings,
-    })
-  );
-  return report;
+  });
 };

@@ -829,6 +829,8 @@ export interface ClubCompetitionImport {
   bouts: number;
   members: number;
   skipped: number;
+  /** Palmarès des membres pour ces épreuves (rempli par la liste des imports) */
+  results?: ClubCompetitionResult[];
 }
 
 /** Palmarès : rang final d'un membre dans une épreuve importée */

@@ -802,7 +802,7 @@ export const clubOperations = {
   }),
   listClubCompetitionImports: query({
     description:
-      'Imports de compétition (.bpm) du club, du plus récent au plus ancien : fichier, épreuves, combats ajoutés (docs/adr/0100).',
+      'Imports de compétition (.bpm) du club, du plus récent au plus ancien : fichier, épreuves, combats ajoutés, palmarès des membres (docs/adr/0100).',
     input: z.object({ clubId: ClubId }),
     output: z.custom<ClubCompetitionImport[]>(),
     permissions: ['club:read'],
@@ -813,13 +813,6 @@ export const clubOperations = {
     input: z.object({ importId: z.string().min(1).max(200) }),
     output: z.object({ deleted: z.boolean() }),
     permissions: ['club:write'],
-  }),
-  listClubCompetitionResults: query({
-    description:
-      'Palmarès des compétitions importées, du plus récent au plus ancien ; d’un membre si `memberId` est donné (docs/adr/0100).',
-    input: z.object({ clubId: ClubId, memberId: z.string().min(1).max(200).optional() }),
-    output: z.custom<ClubCompetitionResult[]>(),
-    permissions: ['club:read'],
   }),
   restoreClubBackup: command({
     description: 'Restaure une sauvegarde locale : remplace les données du club sur ce poste.',

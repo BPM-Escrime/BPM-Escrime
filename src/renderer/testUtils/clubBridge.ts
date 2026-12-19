@@ -119,7 +119,6 @@ const MAPPING: Record<string, [method: string, args: (i: Input) => unknown[]]> =
   importClubCompetition: ['importCompetition', i => [i]],
   listClubCompetitionImports: ['listCompetitionImports', i => [i.clubId]],
   deleteClubCompetitionImport: ['deleteCompetitionImport', i => [i.importId]],
-  listClubCompetitionResults: ['listCompetitionResults', i => [i.clubId, i.memberId]],
 };
 
 /** Retire les `undefined` de queue : `f('c1')` et non `f('c1', undefined)` */

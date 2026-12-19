@@ -169,7 +169,6 @@ export const LEGACY_RIGHTS: Readonly<Record<string, LegacyRight>> = {
   importClubCompetition: 'club:write',
   getClubCompetitionImportPreview: 'club:write',
   listClubCompetitionImports: 'club:read',
-  listClubCompetitionResults: 'club:read',
   deleteClubCompetitionImport: 'club:write',
   importClubExercises: 'club:write',
   importClubItems: 'club:write',
