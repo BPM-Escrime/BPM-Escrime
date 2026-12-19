@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 104 | 1091 |
+| `src/shared/utils/` | 105 | 1094 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 22 |
@@ -142,9 +142,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1038** | **9155** |
+| **Total** | **1039** | **9158** |
 
-Unitaires : 1009 fichiers, 9085 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1010 fichiers, 9088 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -321,6 +321,16 @@ Unitaires : 1009 fichiers, 9085 tests. E2E : 29 fichiers, 70 tests (comptage sta
 - **contrat de prêt groupé (#1872)**
   - regroupe les prêts en cours du même tireur, même jour, même échéance
   - un seul contrat liste tout le matériel, emprunteur une fois
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/clubLoanSummary.test.ts</code> — 3 tests</summary>
+
+- **clubLoanSummary**
+  - regroupe les prêts en cours par élève trié, effacés en dernier
+  - construit le tableau élèves × types
+  - échappe le HTML des fiches
 
 </details>
 
