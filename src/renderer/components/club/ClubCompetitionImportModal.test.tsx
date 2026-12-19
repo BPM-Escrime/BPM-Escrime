@@ -255,3 +255,12 @@ describe('ClubStatsPanel : compétitions importées', () => {
     expect(await screen.findByText('Zoé Autre')).toBeInTheDocument();
   });
 });
+
+describe('chargement différé de la fenêtre d’import (ADR-0100)', () => {
+  it('le panneau ne l’importe pas statiquement', async () => {
+    const fs = await import('fs');
+    const src = fs.readFileSync(require('path').join(__dirname, 'ClubStatsPanel.tsx'), 'utf8');
+    expect(src).toMatch(/React\.lazy\(/);
+    expect(src).not.toMatch(/^import .*ClubCompetitionImportModal/m);
+  });
+});

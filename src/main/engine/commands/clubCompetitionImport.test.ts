@@ -206,6 +206,22 @@ describe('getClubCompetitionImportPreview / importClubCompetition (ADR-0100)', (
     expect(ok.alreadyImported).toBe(false);
   });
 
+  it('classement du club : le coefficient enregistré pondère les combats de compétition', async () => {
+    const content = (await makeBpm()).toString('base64');
+    const preview = await run('getClubCompetitionImportPreview', { clubId, content });
+    await run('importClubCompetition', {
+      clubId,
+      content,
+      competitions: [preview.competitions[0].ref],
+      mappings: {},
+    });
+    const plain = await run('getClubLeaderboard', { clubId });
+    db.club.updateClub(clubId, { competitionWeight: 3 });
+    const weighted = await run('getClubLeaderboard', { clubId });
+    expect(plain.find((m: any) => m.memberId === lea).weightedWinRate).toBeUndefined();
+    expect(weighted.find((m: any) => m.memberId === lea).weightedWinRate).toBeDefined();
+  });
+
   it('opérations du contrat de l’import : aucun outil MCP (ADR-0100)', async () => {
     const { contract } = await import('../../../shared/api/contract');
     for (const n of [

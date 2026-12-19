@@ -39,6 +39,12 @@ describe('statistiques d’un combat de compétition (ADR-0100)', () => {
     expect(s.bouts).toBe(1);
     expect(s.victories).toBe(1);
     expect(s.zonesScored).toMatchObject({ A: 1, C: 1 });
+    expect(s.cards.J).toBe(1);
+  });
+  it('salves du côté membre comptées', () => {
+    const s = computeMemberStats('m1', [comp({ salvesA: 3 })]);
+    expect(s.salves).toBe(3);
+    expect(s.salveBouts).toBe(1);
   });
 });
 
