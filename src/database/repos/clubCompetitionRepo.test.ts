@@ -219,6 +219,19 @@ describe.skipIf(!DatabaseSync)('import d’une compétition dans le club (docs/a
     expect(p.bouts.every(b => b.cardsA === undefined && b.zonesA === undefined)).toBe(true);
   });
 
+  it('cartons : chaîne vide si aucun carton dans une épreuve qui en a ; zones du corps et salves NULL (ADR-0094)', () => {
+    write();
+    const x2 = club.listBouts({ clubId: cid }).find(b => b.sourceMatchId === 'x2')!;
+    expect(x2.cardsA).toBe('');
+    expect(x2.cardsB).toBe('');
+    for (const b of club.listBouts({ clubId: cid })) {
+      expect(b.salvesA).toBeUndefined();
+      expect(b.salvesB).toBeUndefined();
+      expect(b.corpsA).toBeUndefined();
+      expect(b.corpsB).toBeUndefined();
+    }
+  });
+
   it('catégorie de l’épreuve gardée dans le palmarès (ADR-0100)', () => {
     write();
     expect(imports.listResults(cid, lea)[0].category).toBe('SENIOR');

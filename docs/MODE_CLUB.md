@@ -177,9 +177,10 @@ cours (plage début → fin modifiable, retenue pour la séance), recherche, car
 - **Import d'une compétition** (bouton « Importer une compétition », fichier `.bpm`, chiffré ou non) :
   les combats de poule et de tableau où au moins un tireur est membre du club s'ajoutent aux
   statistiques (score, zones de touche et cartons quand le fichier les contient). Les tireurs
-  sont rapprochés des membres par licence, puis par nom et année de naissance ; les cas ambigus ou
-  inconnus se règlent dans la fenêtre (associer, créer un membre, ignorer) et le choix est retenu
-  pour les imports suivants. L'adversaire hors club est gardé en texte libre (nom, club, licence)
+  sont rapprochés des membres par licence, puis par nom et année de naissance ; un cas ambigu se règle
+  dans la fenêtre (associer, créer un membre, ignorer), un inconnu reste hors club tant qu'on ne
+  l'associe pas. Les associations à un membre sont retenues pour les imports suivants ; un tireur
+  ignoré ne l'est pas (son nom ne reste jamais hors de son combat). L'adversaire hors club est gardé en texte libre (nom, club, licence)
   et apparaît dans le face-à-face. Une séance fictive est créée par épreuve (hors compte des
   séances). Forfaits, byes et matchs non terminés sont écartés ; épreuves par équipes non
   importables. Réimporter le même fichier ne duplique rien ; un import s'annule depuis la fenêtre.

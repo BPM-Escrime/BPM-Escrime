@@ -33,45 +33,48 @@ const code = async (p: Promise<unknown>) => {
 };
 
 /** Un .bpm minimal : une épreuve d'épée, trois tireurs, une poule, trois matchs */
-async function makeBpm(): Promise<Buffer> {
+async function makeBpm(twice = false): Promise<Buffer> {
   const file = path.join(dir, 'source.bpm');
   const src = new DatabaseManager(file);
   await src.open();
-  const comp = src.createCompetition({
-    title: 'Open de Noël',
-    date: new Date('2026-12-06'),
-    weapon: Weapon.EPEE,
-    gender: Gender.MALE,
-    category: Category.SENIOR,
-  } as never);
-  const mk = (last: string, first: string, license?: string) =>
-    src.addFencer(comp.id, {
-      lastName: last,
-      firstName: first,
-      license,
+  for (let k = 0; k < (twice ? 2 : 1); k++) {
+    const pre = k === 0 ? 'm' : 'k';
+    const comp = src.createCompetition({
+      title: k === 0 ? 'Open de Noël' : 'Open du Nouvel An',
+      date: new Date(k === 0 ? '2026-12-06' : '2027-01-10'),
+      weapon: Weapon.EPEE,
       gender: Gender.MALE,
-    } as never).id;
-  const f1 = mk('Dupont', 'Léa', '111');
-  const f2 = mk('Autre', 'Zoé');
-  const f3 = mk('Martin', 'Paul');
-  const raw = (src as unknown as { db: { exec(s: string): void; prepare(s: string): any } }).db;
-  const t = '2026-12-06T10:00:00.000Z';
-  raw.exec(
-    `INSERT INTO phases (id, competition_id, name, type, order_index, created_at, updated_at)
-     VALUES ('ph1', '${comp.id}', 'Poules', 'pool', 0, '${t}', '${t}');
-     INSERT INTO pools (id, phase_id, number, created_at, updated_at) VALUES ('p1', 'ph1', 1, '${t}', '${t}')`
-  );
-  const score = (v: number) => JSON.stringify({ value: v, isVictory: false });
-  const match = (id: string, n: number, a: string, b: string | null, sa: number, sb: number) =>
-    raw
-      .prepare(
-        `INSERT INTO matches (id, number, pool_id, fencer_a_id, fencer_b_id, score_a, score_b,
-           max_score, status, created_at, updated_at) VALUES (?, ?, 'p1', ?, ?, ?, ?, 5, 'finished', ?, ?)`
-      )
-      .run(id, n, a, b, b ? score(sa) : null, b ? score(sb) : null, t, t);
-  match('m1', 1, f1, f2, 5, 3);
-  match('m2', 2, f3, f1, 2, 5);
-  match('m3', 3, f2, null, 0, 0);
+      category: Category.SENIOR,
+    } as never);
+    const mk = (last: string, first: string, license?: string) =>
+      src.addFencer(comp.id, {
+        lastName: last,
+        firstName: first,
+        license,
+        gender: Gender.MALE,
+      } as never).id;
+    const f1 = mk('Dupont', 'Léa', '111');
+    const f2 = mk('Autre', 'Zoé');
+    const f3 = mk('Martin', 'Paul');
+    const raw = (src as unknown as { db: { exec(s: string): void; prepare(s: string): any } }).db;
+    const t = '2026-12-06T10:00:00.000Z';
+    raw.exec(
+      `INSERT INTO phases (id, competition_id, name, type, order_index, created_at, updated_at)
+       VALUES ('ph${k}', '${comp.id}', 'Poules', 'pool', 0, '${t}', '${t}');
+       INSERT INTO pools (id, phase_id, number, created_at, updated_at) VALUES ('p${k}', 'ph${k}', 1, '${t}', '${t}')`
+    );
+    const score = (v: number) => JSON.stringify({ value: v, isVictory: false });
+    const match = (id: string, num: number, a: string, b: string | null, sa: number, sb: number) =>
+      raw
+        .prepare(
+          `INSERT INTO matches (id, number, pool_id, fencer_a_id, fencer_b_id, score_a, score_b,
+             max_score, status, created_at, updated_at) VALUES (?, ?, 'p${k}', ?, ?, ?, ?, 5, 'finished', ?, ?)`
+        )
+        .run(id, num, a, b, b ? score(sa) : null, b ? score(sb) : null, t, t);
+    match(`${pre}1`, 1, f1, f2, 5, 3);
+    match(`${pre}2`, 2, f3, f1, 2, 5);
+    match(`${pre}3`, 3, f2, null, 0, 0);
+  }
   src.close();
   const buf = fs.readFileSync(file);
   fs.rmSync(file, { force: true });
@@ -219,6 +222,25 @@ describe('getClubCompetitionImportPreview / importClubCompetition (ADR-0100)', (
     const weighted = await run('getClubLeaderboard', { clubId });
     expect(plain.find((m: any) => m.memberId === lea).weightedWinRate).toBeUndefined();
     expect(weighted.find((m: any) => m.memberId === lea).weightedWinRate).toBeDefined();
+  });
+
+  it('un choix vaut pour toutes les épreuves du fichier (ADR-0100)', async () => {
+    db.club.createMember(clubId, { firstName: 'Zoé', lastName: 'Autre' });
+    db.club.createMember(clubId, { firstName: 'Zoé', lastName: 'Autre' });
+    const content = (await makeBpm(true)).toString('base64');
+    const preview = await run('getClubCompetitionImportPreview', { clubId, content });
+    expect(preview.competitions).toHaveLength(2);
+    const zoe = preview.competitions[0].fencers.find((f: any) => f.name === 'Autre Zoé');
+    const choice = zoe.candidateIds[0];
+    // Un seul choix pour la clé du tireur, deux épreuves : aucune ne reste ambiguë
+    const r = await run('importClubCompetition', {
+      clubId,
+      content,
+      competitions: preview.competitions.map((c: any) => c.ref),
+      mappings: { [zoe.key]: choice },
+    });
+    expect(r.import.competitions).toHaveLength(2);
+    expect(r.import.bouts).toBe(4);
   });
 
   it('opérations du contrat de l’import : aucun outil MCP (ADR-0100)', async () => {
