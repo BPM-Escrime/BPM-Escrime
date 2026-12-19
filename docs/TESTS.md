@@ -119,12 +119,12 @@ npm run e2e:debug                                 # mode debug
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
-| `src/database/` | 38 | 355 |
-| `src/main/` | 257 | 2590 |
+| `src/database/` | 40 | 379 |
+| `src/main/` | 258 | 2600 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 70 | 382 |
-| `src/renderer/components/` | 225 | 1519 |
-| E2E Playwright (`e2e/`) | 29 | 70 |
+| `src/renderer/components/` | 226 | 1528 |
+| E2E Playwright (`e2e/`) | 30 | 71 |
 | `src/remote/` | 73 | 558 |
 | `src/renderer/api/` | 10 | 47 |
 | `src/renderer/contexts/` | 1 | 9 |
@@ -138,13 +138,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 161 | 2151 |
+| `src/shared/domain/` | 165 | 2187 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1039** | **9158** |
+| **Total** | **1048** | **9238** |
 
-Unitaires : 1010 fichiers, 9088 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1018 fichiers, 9167 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -2680,6 +2680,20 @@ Unitaires : 1010 fichiers, 9088 tests. E2E : 29 fichiers, 70 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/database/migrations/clubCompetitionImport.test.ts</code> — 7 tests</summary>
+
+- **migration 65 : import d'une compétition (Mode Club)**
+  - cite ADR-0100 dans sa description
+  - base 64 : combat de salle gardé avec ses colonnes, source « club »
+  - reconstruction sur une grosse base 64 : tous les combats gardés avec leurs colonnes
+  - un côté hors club est accepté, deux côtés hors club refusés (CHECK)
+  - séance : kind « club » par défaut, « competition » possible
+  - idempotence : même (club, épreuve, match) refusé, autre épreuve accepté
+  - tables d’import créées, palmarès unique par membre et épreuve
+
+</details>
+
+<details>
 <summary><code>src/database/migrations/clubExercisesClub.test.ts</code> — 5 tests</summary>
 
 - **migration 62 : exercices propres au club**
@@ -2841,6 +2855,30 @@ Unitaires : 1010 fichiers, 9088 tests. E2E : 29 fichiers, 70 tests (comptage sta
   - exercices : seuls ceux du club sont exportés (docs/adr/0085)
   - ancienne sauvegarde (exercices sans club\_id) : rattachés au club, identifiant pris = copie
   - refuse un fichier qui n’est pas une sauvegarde de club
+
+</details>
+
+<details>
+<summary><code>src/database/repos/clubCompetitionRepo.test.ts</code> — 17 tests</summary>
+
+- **import d’une compétition dans le club (docs/adr/0100)**
+  - aller-retour .bpclub : combats, palmarès, imports et correspondances conservés
+  - .bpm sans touches ni cartons : combats sans zones ni cartons (NULL, ADR-0094)
+  - cartons : chaîne vide si aucun carton dans une épreuve qui en a ; zones du corps et salves NULL (ADR-0094)
+  - catégorie de l’épreuve gardée dans le palmarès (ADR-0100)
+  - purge RGPD d’un membre : combats, palmarès et correspondances retirés (ADR-0100)
+  - séance fictive obligatoire : un combat sans séance est refusé (session\_id NOT NULL)
+  - l’import n’écrit aucun événement de journal
+  - .bpclub antérieur (sans les tables d’import) : se recharge
+  - lit l’épreuve du .bpm : tireurs, poule et tableau, touches, cartons
+  - écrit les combats retenus, avec séance fictive et palmarès
+  - idempotent : même fichier = rien d’écrit ; même épreuve d’un autre fichier = doublons
+  - correspondances gardées pour l’import suivant
+  - annulation : combats, séance fictive, palmarès et import retirés
+  - suppression d’un membre : ses combats de compétition, son palmarès et ses choix partent
+  - listBouts : filtre de source salle / compétition
+  - pondération : coefficient borné, désactivable
+  - combat de compétition non modifiable par la saisie de salle
 
 </details>
 
@@ -4116,6 +4154,23 @@ Unitaires : 1010 fichiers, 9088 tests. E2E : 29 fichiers, 70 tests (comptage sta
   - aucune opération club:\* n’a d’outil MCP
 - **erreurs du Mode Club**
   - refus du dépôt : club\_refused avec son message ; panne SQLite : erreur interne
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/clubCompetitionImport.test.ts</code> — 10 tests</summary>
+
+- **getClubCompetitionImportPreview / importClubCompetition (ADR-0100)**
+  - aperçu : épreuves, tireurs rapprochés, combats retenus ; rien n’est écrit
+  - import : combats, palmarès, mémorisation ; ré-import du même fichier sans effet
+  - membre créé avec l’import : même transaction, rien d’écrit si l’import échoue
+  - cas ambigu : refusé sans choix explicite, accepté avec (ADR-0100)
+  - classement du club : le coefficient enregistré pondère les combats de compétition
+  - un choix vaut pour toutes les épreuves du fichier (ADR-0100)
+  - opérations du contrat de l’import : aucun outil MCP (ADR-0100)
+  - annulation par deleteClubCompetitionImport
+  - archive chiffrée : mot de passe requis, faux, puis bon
+  - fichier invalide, aucune épreuve choisie, club inconnu : refusés
 
 </details>
 
@@ -10349,6 +10404,23 @@ Unitaires : 1010 fichiers, 9088 tests. E2E : 29 fichiers, 70 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/renderer/components/club/ClubCompetitionImportModal.test.tsx</code> — 8 tests</summary>
+
+- **ClubCompetitionImportModal**
+  - archive chiffrée : mot de passe demandé, puis aperçu
+  - cas ambigu : import bloqué tant que le choix n’est pas fait ; choix envoyé, notification
+  - « créer un membre » : le membre part avec l’import
+  - liste des imports : annulation après confirmation
+  - pondération : activer enregistre le coefficient du club
+- **ClubStatsPanel : compétitions importées**
+  - filtre d’origine, palmarès et adversaire hors club sur la fiche
+  - fiche membre : palmarès et nom de l’adversaire hors club
+- **chargement différé de la fenêtre d’import (ADR-0100)**
+  - le panneau ne l’importe pas statiquement
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/club/ClubExercisesPanel.test.tsx</code> — 2 tests</summary>
 
 - **ClubExercisesPanel (#1872)**
@@ -10391,11 +10463,13 @@ Unitaires : 1010 fichiers, 9088 tests. E2E : 29 fichiers, 70 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ClubMemberTimeline.test.tsx</code> — 2 tests</summary>
+<summary><code>src/renderer/components/club/ClubMemberTimeline.test.tsx</code> — 3 tests</summary>
 
 - **ClubMemberTimeline**
   - un point par combat, un par séance, courbe, remarque en infobulle
   - rien à montrer → rien
+- **ClubMemberTimeline : combat de compétition (ADR-0100)**
+  - l’info-bulle du point porte la marque « Compétition »
 
 </details>
 
@@ -12189,6 +12263,13 @@ Unitaires : 1010 fichiers, 9088 tests. E2E : 29 fichiers, 70 tests (comptage sta
 <summary><code>e2e/electron/client-station.spec.ts</code> — 1 test</summary>
 
 - poste client : connexion au poste serveur, bandeau, saisie d’une poule
+
+</details>
+
+<details>
+<summary><code>e2e/electron/club-competition-import.spec.ts</code> — 1 test</summary>
+
+- Mode Club : aperçu d’un .bpm de compétition dans la fenêtre d’import
 
 </details>
 
@@ -14464,9 +14545,80 @@ Unitaires : 1010 fichiers, 9088 tests. E2E : 29 fichiers, 70 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/shared/domain/club/memberTimeline.test.ts</code> — 5 tests</summary>
+<summary><code>src/shared/domain/club/competitionBouts.test.ts</code> — 10 tests</summary>
+
+- **boutPhase**
+  - poule, tableau avec tour, autre phase telle quelle
+- **convertMatch**
+  - deux membres : score, vainqueur, phase, durée
+  - adversaire hors club : nom libre, victoire de l’adversaire = sentinelle
+  - côté A hors club : le membre B est le seul côté écrit
+  - côté A hors club : zones et cartons de A restent vides
+  - égalité : pas de vainqueur
+  - zones (Sabre Laser) et cartons du membre seulement, côté hors club à undefined
+  - match sans touches ni cartons lus : zones et cartons absents (inconnus)
+  - écarté : %s _(each)_
+- **convertMatches**
+  - garde les combats retenus et compte les écartés par motif
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/club/competitionImport.test.ts</code> — 10 tests</summary>
+
+- **normalizeName / normalizeLicense**
+  - casse, accents, ponctuation et espaces
+  - licence : sans espace, en majuscules, vide = absente
+- **matchFencer**
+  - licence d’abord, même si le nom diffère
+  - nom normalisé (accents, casse, ordre nom / prénom)
+  - homonymes à années connues : l’année de naissance départage
+  - homonymes : ambigu sans année, départagé par l’année de naissance
+  - licence différente des deux côtés : pas la même personne
+  - inconnu : aucun membre de ce nom
+  - choix gardé repris ; membre disparu : retour à la règle ; null : ignoré
+- **matchFencers**
+  - deux tireurs du fichier sur le même membre : les deux deviennent ambigus
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/club/competitionPlan.test.ts</code> — 4 tests</summary>
+
+- **planCompetition**
+  - rapproche, convertit, établit le palmarès
+  - choix de l’utilisateur : tireur inconnu associé à un membre, tireur ignoré
+  - épreuve par équipes : aucun combat retenu
+  - tireur de match absent de la liste : match écarté (bye)
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/club/competitionStats.test.ts</code> — 11 tests</summary>
+
+- **statistiques d’un combat de compétition (ADR-0100)**
+  - zones et cartons du côté membre comptés ; côté hors club ignoré
+  - salves du côté membre comptées
+- **filterBoutsBySource**
+  - salle, compétition, tout
+- **opponentOf**
+  - membre : son identifiant
+  - hors club : clé nom et club normalisés, licence ignorée (ADR-0100)
+- **statistiques avec compétitions**
+  - bilan : les combats de compétition comptent, pas comme séances
+  - face-à-face : adversaire hors club regroupé par clé, avec son nom
+  - classement : seuls les membres, jamais l’adversaire hors club
+  - pondération : taux pondéré, classement sur ce taux seulement si demandé
+  - le coefficient change l’ordre du classement
+  - pondération sans compétition : aucun taux pondéré
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/club/memberTimeline.test.ts</code> — 6 tests</summary>
 
 - **buildMemberTimeline**
+  - combat de compétition marqué dans la forme ; adversaire hors club nommé par clé (ADR-0100)
   - séances : présent (pointé ou combat), absent, planifiée ignorée, remarque, bilan
   - séance archivée (docs/adr/0057) : tenue gardée, jamais tenue écartée
   - séance hors catégorie : masquée si absent, gardée si présent
