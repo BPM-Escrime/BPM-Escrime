@@ -1,6 +1,6 @@
 # ADR-0100 — Le Mode Club importe les statistiques d'un `.bpm` de compétition sur les combats du club
 
-- **Statut** : Acceptée (accord de l'utilisateur en session, 2026-12-19 ; ADR mergée par la PR #2904). Amendée le 2026-12-19 (modale en une page au lieu d'étapes ; tireur inconnu : hors club tant qu'il n'est pas associé ; transaction du moteur au lieu de `runCommand` ; validés par l'utilisateur en session)
+- **Statut** : Acceptée (accord de l'utilisateur en session, 2026-12-19 ; ADR mergée par la PR #2904). Amendée le 2026-12-19 (modale en une page au lieu d'étapes ; tireur inconnu : hors club tant qu'il n'est pas associé ; transaction du moteur au lieu de `runCommand` ; correspondances ignorées non gardées (RGPD) ; validés par l'utilisateur en session)
 - **Date** : 2026-12-19
 - **Tickets** : #2902 ; complète [ADR-0031](0031-zones-de-touche-combats-club.md), [ADR-0055](0055-zones-du-corps-par-touche.md), [ADR-0056](0056-salves-combats-club.md), [ADR-0094](0094-cartons-combats-club.md) ; soumise à [ADR-0011](0011-migrations-schema-3-0.md)
 
@@ -51,7 +51,10 @@ Faits dans le code :
   Un tireur inconnu reste hors club (adversaire en texte libre) tant que l'utilisateur ne l'associe
   pas : aucune décision n'est exigée pour chaque adversaire. _(Amendé le 2026-12-19 : remplace
   « Un cas ambigu ou inconnu n'est jamais résolu seul ».)_
-  Les choix valent pour le reste de l'import et sont gardés pour l'import suivant.
+  Les choix valent pour le reste de l'import ; les associations à un membre sont gardées pour
+  l'import suivant, un tireur ignoré ne l'est pas (son nom resterait hors de son combat, RGPD).
+  _(Amendé le 2026-12-19 : remplace « Les choix valent pour le reste de l'import et sont gardés pour
+  l'import suivant. »)_
 - **Conversion des matchs** : règle pure dans `src/shared/domain/club/competitionBouts.ts`. Un match
   est retenu s'il est terminé, a un score numérique et au moins un côté membre. Forfait, abandon,
   annulé, match sans tireur (bye) sont écartés et comptés. Arme, date et catégorie viennent de
