@@ -85,6 +85,8 @@ const ClubUpdateSchema = z.object({
   stripCount: z.number().int().min(1).max(99).optional(),
   weapon: ClubWeapon.nullable().optional(),
   weapons: z.array(z.string().max(2)).max(10).optional(),
+  /** Coefficient des combats de compétition dans le classement (docs/adr/0100) ; null : désactivé */
+  competitionWeight: z.number().min(0.1).max(10).nullable().optional(),
 });
 
 const MemberFields = {

@@ -67,6 +67,7 @@ interface ClubRow {
   weapon: string | null;
   weapons: string | null;
   strip_count: number | null;
+  competition_weight?: number | null;
   created_at: string;
   updated_at: string;
 }
@@ -338,6 +339,10 @@ export class ClubRepo {
       stripCount: clampInt(r.strip_count ?? 1, 1, MAX_STRIPS, 1),
       weapon: opt(oneWeapon(r.weapon)),
       weapons: normalizeExerciseWeapons(r.weapons ? r.weapons.split(',') : []),
+      competitionWeight:
+        typeof r.competition_weight === 'number' && r.competition_weight > 0
+          ? r.competition_weight
+          : undefined,
       createdAt: r.created_at,
       updatedAt: r.updated_at,
     };
@@ -439,6 +444,15 @@ export class ClubRepo {
       sets.push('weapon = ?');
       values.push(oneWeapon(data.weapon));
     }
+    if (data.competitionWeight !== undefined) {
+      // Pondération des compétitions (docs/adr/0100) : 0,1 à 10 ; null la désactive
+      sets.push('competition_weight = ?');
+      values.push(
+        data.competitionWeight === null
+          ? null
+          : Math.min(Math.max(Number(data.competitionWeight) || 1, 0.1), 10)
+      );
+    }
     if (data.weapons !== undefined) {
       // Liste des armes du club (E, F, S, L, A) ; l'arme par défaut des séances = 1re arme de compétition
       const list = normalizeExerciseWeapons(data.weapons);
@@ -472,6 +486,13 @@ export class ClubRepo {
       this.sql.run('DELETE FROM club_exercises WHERE club_id = ?', [id]);
       this.sql.run('DELETE FROM club_coaches WHERE club_id = ?', [id]);
       this.sql.run('DELETE FROM club_bouts WHERE club_id = ?', [id]);
+      for (const t of [
+        'club_competition_imports',
+        'club_competition_results',
+        'club_import_mappings',
+      ]) {
+        this.sql.run(`DELETE FROM ${t} WHERE club_id = ?`, [id]);
+      }
       this.sql.run('DELETE FROM club_sessions WHERE club_id = ?', [id]);
       this.sql.run('DELETE FROM club_loans WHERE club_id = ?', [id]);
       this.sql.run('DELETE FROM club_items WHERE club_id = ?', [id]);
@@ -652,6 +673,9 @@ export class ClubRepo {
     this.ensureOpen();
     this.sql.transaction(() => {
       this.sql.run('DELETE FROM club_bouts WHERE member_a_id = ? OR member_b_id = ?', [id, id]);
+      // Palmarès et correspondances d'import de compétition (docs/adr/0100)
+      this.sql.run('DELETE FROM club_competition_results WHERE member_id = ?', [id]);
+      this.sql.run('DELETE FROM club_import_mappings WHERE member_id = ?', [id]);
       this.sql.run('DELETE FROM club_attendance WHERE member_id = ?', [id]);
       // Prêts : le matériel reste compté tant qu'il n'est pas rendu, sans identité
       this.sql.run('UPDATE club_loans SET member_id = NULL WHERE member_id = ?', [id]);
@@ -883,7 +907,7 @@ export class ClubRepo {
     }
     return this.sql
       .queryAll<SessionRow>(
-        `SELECT * FROM club_sessions WHERE ${where.join(' AND ')}
+        `SELECT * FROM club_sessions WHERE ${where.join(' AND ')} AND kind = 'club'
          ORDER BY date DESC, opened_at DESC`,
         params
       )

@@ -82,6 +82,8 @@ export interface Club {
   weapon?: ClubWeaponCode;
   /** Armes du club (codes E, F, S, L, A = escrime artistique) ; vide = non renseigné */
   weapons?: string[];
+  /** Pondération des combats de compétition dans le classement du club (docs/adr/0100) ; absent : désactivée */
+  competitionWeight?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -105,6 +107,8 @@ export interface ClubUpdate {
   stripCount?: number;
   weapon?: ClubWeaponCode | null;
   weapons?: string[];
+  /** Pondération des compétitions dans le classement (docs/adr/0100) ; null : désactivée */
+  competitionWeight?: number | null;
 }
 
 /** Identité du club : en-tête des cartes de membre */
@@ -788,4 +792,47 @@ export interface SimulatedLoan {
   returnedOn?: string;
   conditionOut: ClubItemCondition;
   conditionIn?: ClubItemCondition;
+}
+
+// ─── Import d'une compétition (docs/adr/0100) ───────────────────────────────
+
+/** Épreuve d'un `.bpm` importée dans le club */
+export interface ClubCompetitionRef {
+  /** Identifiant stable de l'épreuve source (clé d'idempotence) */
+  ref: string;
+  title: string;
+  /** Date ISO AAAA-MM-JJ */
+  date: string;
+  weapon?: ClubWeaponCode;
+  /** Séance fictive de l'épreuve (kind « competition ») */
+  sessionId: string;
+}
+
+/** Un import = un fichier `.bpm` (empreinte SHA-256) */
+export interface ClubCompetitionImport {
+  id: string;
+  clubId: string;
+  fileName: string;
+  fileHash: string;
+  importedAt: string;
+  competitions: ClubCompetitionRef[];
+  /** Combats ajoutés, membres touchés, matchs écartés */
+  bouts: number;
+  members: number;
+  skipped: number;
+}
+
+/** Palmarès : rang final d'un membre dans une épreuve importée */
+export interface ClubCompetitionResult {
+  id: string;
+  clubId: string;
+  importId: string;
+  memberId: string;
+  competitionRef: string;
+  title: string;
+  date: string;
+  weapon?: ClubWeaponCode;
+  /** Rang final ; absent : non classé */
+  rank?: number;
+  participants: number;
 }

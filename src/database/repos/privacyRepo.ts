@@ -570,6 +570,9 @@ export class PrivacyRepo {
   private eraseMembers(ids: string[]): number {
     for (const id of ids) {
       this.sql.run('DELETE FROM club_bouts WHERE member_a_id = ? OR member_b_id = ?', [id, id]);
+      // Palmarès et correspondances d'import de compétition (docs/adr/0100)
+      this.sql.run('DELETE FROM club_competition_results WHERE member_id = ?', [id]);
+      this.sql.run('DELETE FROM club_import_mappings WHERE member_id = ?', [id]);
       this.sql.run('DELETE FROM club_attendance WHERE member_id = ?', [id]);
       this.sql.run('DELETE FROM club_members WHERE id = ?', [id]);
     }

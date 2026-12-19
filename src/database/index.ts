@@ -27,6 +27,8 @@ import { ClubRepo } from './repos/clubRepo';
 import { ClubInventoryRepo } from './repos/clubInventoryRepo';
 import { ClubExerciseRepo } from './repos/clubExerciseRepo';
 import { ClubSimulationRepo } from './repos/clubSimulationRepo';
+import { ClubCompetitionRepo } from './repos/clubCompetitionRepo';
+import { CompetitionSourceRepo } from './repos/competitionSourceRepo';
 import { ClubBackupRepo } from './repos/clubBackupRepo';
 import { PrivacyRepo } from './repos/privacyRepo';
 import { SettingsRepo } from './repos/settingsRepo';
@@ -86,6 +88,9 @@ export class DatabaseManager {
   /** Club de démonstration simulé (#2512) */
   public readonly clubSimulation = new ClubSimulationRepo(this.sql);
   public readonly clubBackup = new ClubBackupRepo(this.sql);
+  /** Combats de compétition importés d'un .bpm (docs/adr/0100) et lecture d'un .bpm ouvert à part */
+  public readonly clubCompetition = new ClubCompetitionRepo(this.sql);
+  public readonly competitionSource = new CompetitionSourceRepo(this.sql);
   /** RGPD : droits des personnes, conservation (#1882) */
   public readonly privacy = new PrivacyRepo(this.sql);
   /** Paramétrage global du poste et salles (#1880) */
