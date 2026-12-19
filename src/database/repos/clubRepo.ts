@@ -1295,6 +1295,10 @@ export class ClubRepo {
       where.push('weapon = ?');
       params.push(w);
     }
+    if (filter.source === 'club' || filter.source === 'competition') {
+      where.push('source = ?');
+      params.push(filter.source);
+    }
     if (!filter.includeUnfinished) where.push(`status = 'finished'`);
     return this.sql
       .queryAll<BoutRow>(

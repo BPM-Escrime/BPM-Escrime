@@ -223,6 +223,8 @@ const BoutFilterFields = {
   from: IsoDate.optional(),
   to: IsoDate.optional(),
   weapon: WeaponEnum.optional(),
+  /** Origine des combats : salle ou compétition importée (docs/adr/0100) ; absent : tous */
+  source: z.enum(['club', 'competition']).optional(),
 };
 
 const SyncStatusOut = z.custom<ClubSyncStatus>();

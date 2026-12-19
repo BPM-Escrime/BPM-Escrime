@@ -274,6 +274,13 @@ describe.skipIf(!DatabaseSync)('import d’une compétition dans le club (docs/a
     expect(imports.getMappings(cid)).toEqual({});
   });
 
+  it('listBouts : filtre de source salle / compétition', () => {
+    write();
+    expect(club.listBouts({ clubId: cid, source: 'competition' })).toHaveLength(3);
+    expect(club.listBouts({ clubId: cid, source: 'club' })).toHaveLength(0);
+    expect(club.listBouts({ clubId: cid })).toHaveLength(3);
+  });
+
   it('pondération : coefficient borné, désactivable', () => {
     club.updateClub(cid, { competitionWeight: 1.5 });
     expect(club.getClub(cid)?.competitionWeight).toBe(1.5);

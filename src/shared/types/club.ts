@@ -387,6 +387,8 @@ export interface ClubBoutFilter {
   from?: string;
   to?: string;
   weapon?: Weapon;
+  /** Origine des combats : salle ou compétition importée (docs/adr/0100) ; absent : tous */
+  source?: ClubBoutSource;
   /** Inclure combats non terminés (défaut : false) */
   includeUnfinished?: boolean;
 }
@@ -410,6 +412,8 @@ export interface ClubMemberStats {
   draws: number;
   /** Victoires / combats (0..1) */
   winRate: number;
+  /** Taux pondéré des compétitions (docs/adr/0100) ; présent seulement si la pondération est active */
+  weightedWinRate?: number;
   touchesScored: number;
   touchesReceived: number;
   /** TD - TR */
@@ -450,7 +454,10 @@ export interface ClubZoneCounts {
 
 /** Face-à-face entre deux membres */
 export interface ClubHeadToHead {
+  /** Identifiant du membre, ou clé `ext:…` d'un adversaire hors club (docs/adr/0100) */
   opponentId: string;
+  /** Nom de l'adversaire hors club (docs/adr/0100) */
+  opponentName?: string;
   bouts: number;
   victories: number;
   defeats: number;

@@ -254,7 +254,13 @@ export const clubHandlers: { [N in DbOps]: ClubHandler<N> } = {
   deleteClubBout: (ctx, { boutId }) => refuse(() => repo(ctx).deleteBout(boutId)),
   // ── Statistiques ──
   getClubLeaderboard: (ctx, filter) =>
-    refuse(() => computeLeaderboard(repo(ctx).listBouts({ ...filter, includeUnfinished: false }))),
+    refuse(() =>
+      computeLeaderboard(repo(ctx).listBouts({ ...filter, includeUnfinished: false }), {
+        competitionWeight: filter.clubId
+          ? repo(ctx).getClub(filter.clubId)?.competitionWeight
+          : undefined,
+      })
+    ),
   getClubMemberReport: (ctx, { memberId, groupBy, ...filter }) =>
     refuse(() => buildMemberReport(ctx.db, memberId, filter, groupBy ?? 'month')),
   // ── Inventaire ──
