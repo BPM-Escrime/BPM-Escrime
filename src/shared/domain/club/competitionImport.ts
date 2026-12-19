@@ -2,7 +2,7 @@
  * BPM - Escrime - Mode Club (docs/adr/0100) : rapprochement des tireurs d'un `.bpm` de compétition
  * avec les membres du club. Règle pure (docs/adr/0002) : aucune base, aucun fichier.
  * Licence d'abord, sinon nom et prénom normalisés (casse, accents, ordre), l'année de naissance
- * départage. Un cas ambigu ou inconnu n'est jamais résolu seul.
+ * départage. Un cas ambigu n'est jamais résolu seul ; un inconnu reste hors club.
  * Licensed under GPL-3.0
  */
 

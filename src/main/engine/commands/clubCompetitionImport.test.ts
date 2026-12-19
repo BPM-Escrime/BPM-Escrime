@@ -184,6 +184,28 @@ describe('getClubCompetitionImportPreview / importClubCompetition (ADR-0100)', (
     expect(db.club.listBouts({ clubId }).every(b => b.memberAId && b.memberBId)).toBe(true);
   });
 
+  it('cas ambigu : refusé sans choix explicite, accepté avec (ADR-0100)', async () => {
+    // Deux membres de même nom : le tireur « Autre Zoé » devient ambigu
+    const z1 = db.club.createMember(clubId, { firstName: 'Zoé', lastName: 'Autre' }).id;
+    db.club.createMember(clubId, { firstName: 'Zoé', lastName: 'Autre' });
+    const content = (await makeBpm()).toString('base64');
+    const preview = await run('getClubCompetitionImportPreview', { clubId, content });
+    const c = preview.competitions[0];
+    const zoe = c.fencers.find((f: any) => f.name === 'Autre Zoé');
+    expect(zoe.status).toBe('ambiguous');
+    await expect(
+      run('importClubCompetition', { clubId, content, competitions: [c.ref], mappings: {} })
+    ).rejects.toMatchObject({ code: 'club_refused' });
+    expect(db.club.listBouts({ clubId })).toEqual([]);
+    const ok = await run('importClubCompetition', {
+      clubId,
+      content,
+      competitions: [c.ref],
+      mappings: { [zoe.key]: z1 },
+    });
+    expect(ok.alreadyImported).toBe(false);
+  });
+
   it('opérations du contrat de l’import : aucun outil MCP (ADR-0100)', async () => {
     const { contract } = await import('../../../shared/api/contract');
     for (const n of [

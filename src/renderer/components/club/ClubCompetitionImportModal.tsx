@@ -266,7 +266,10 @@ export const ClubCompetitionImportModal: React.FC<Props> = ({
               <Button
                 variant="primary"
                 loading={busy}
-                disabled={chosenRefs.size === 0 || undecided > 0}
+                disabled={chosenRefs.size === 0}
+                disabledReason={
+                  undecided > 0 ? t('clubCompetition.undecided', { count: undecided }) : undefined
+                }
                 onClick={() => void confirmImport()}
               >
                 {t('clubCompetition.import_n', { count: chosenRefs.size })}

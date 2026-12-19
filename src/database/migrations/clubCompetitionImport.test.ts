@@ -63,6 +63,24 @@ describe.skipIf(!DatabaseSync)("migration 65 : import d'une compétition (Mode C
     ]);
   });
 
+  it('reconstruction sur une grosse base 64 : tous les combats gardés avec leurs colonnes', () => {
+    run('BEGIN');
+    for (let i = 0; i < 5000; i++) {
+      run(
+        `INSERT INTO club_bouts (id, club_id, session_id, date, member_a_id, member_b_id, score_a,
+           score_b, status, zones_a, created_at, updated_at)
+         VALUES ('g${i}', 'c1', 's1', '2026-12-01', 'a', 'b', ${i % 6}, 3, 'finished', 'AB', 'x', 'x')`
+      );
+    }
+    run('COMMIT');
+    V65.up({ run });
+    const [n] = all<{ n: number; s: number }>(
+      "SELECT COUNT(*) AS n, SUM(score_a) AS s FROM club_bouts WHERE source = 'club' AND zones_a = 'AB'"
+    );
+    expect(n.n).toBe(5000);
+    expect(n.s).toBe(Array.from({ length: 5000 }, (_, i) => i % 6).reduce((a, b) => a + b, 0));
+  });
+
   it('un côté hors club est accepté, deux côtés hors club refusés (CHECK)', () => {
     V65.up({ run });
     expect(() => insertBout('b2', 'a', null)).not.toThrow();
