@@ -24,7 +24,7 @@ Faits dans le code :
 
 - **Une commande de lecture seule, une commande d'écriture.** On ajoute au contrat du club
   (`contractClub.ts`, droit `club:write`, jamais d'outil MCP ni de réseau, ADR-0022) :
-  - `previewClubCompetitionImport` (requête) : reçoit le `.bpm` en base64 (clair ou chiffré, mot de
+  - `getClubCompetitionImportPreview` (requête) : reçoit le `.bpm` en base64 (clair ou chiffré, mot de
     passe facultatif), lit une copie temporaire du dossier de la base, supprimée aussitôt, et rend les
     épreuves, les tireurs, les correspondances proposées, les combats retenus et les doublons. Elle
     n'écrit ni dans les épreuves du poste ni dans le club ;
