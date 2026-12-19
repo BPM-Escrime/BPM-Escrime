@@ -147,8 +147,8 @@ export function computeLeaderboard(bouts: readonly ClubBout[]): ClubMemberStats[
   const ids = new Set<string>();
   for (const b of bouts) {
     if (!finished(b)) continue;
-    ids.add(b.memberAId);
-    ids.add(b.memberBId);
+    if (b.memberAId) ids.add(b.memberAId);
+    if (b.memberBId) ids.add(b.memberBId);
   }
   return [...ids]
     .map(id => computeMemberStats(id, bouts))
@@ -169,6 +169,8 @@ export function computeHeadToHead(memberId: string, bouts: readonly ClubBout[]):
     const isA = b.memberAId === memberId;
     if (!isA && b.memberBId !== memberId) continue;
     const opponentId = isA ? b.memberBId : b.memberAId;
+    // Adversaire hors club : traité avec les statistiques de compétition (docs/adr/0100)
+    if (!opponentId) continue;
     const h = map.get(opponentId) ?? {
       opponentId,
       bouts: 0,
@@ -213,8 +215,8 @@ export function statsByPeriod(
 
 /** Vainqueur déduit du score (égalité → null) */
 export function winnerFromScore(
-  memberAId: string,
-  memberBId: string,
+  memberAId: string | null,
+  memberBId: string | null,
   scoreA: number,
   scoreB: number
 ): string | null {

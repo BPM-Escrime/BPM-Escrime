@@ -284,17 +284,37 @@ export type ClubBoutStatus = 'pending' | 'in_progress' | 'finished' | 'cancelled
 export type ClubEntryMode = 'referee' | 'self' | 'master';
 
 /** Combat libre sur une piste */
+/** Origine d'un combat du club (docs/adr/0100) */
+export type ClubBoutSource = 'club' | 'competition';
+
+/** Adversaire hors club d'un combat de compétition (nom libre) */
+export interface ClubBoutOpponent {
+  name: string;
+  club?: string;
+  license?: string;
+}
+
 export interface ClubBout {
   id: string;
   sessionId: string;
   /** Date de la séance (dénormalisée pour les filtres par période) */
   date: string;
   strip?: number;
-  memberAId: string;
-  memberBId: string;
+  /** Membre du club du côté A / B ; null : adversaire hors club (docs/adr/0100), l'autre côté est membre */
+  memberAId: string | null;
+  memberBId: string | null;
   scoreA: number;
   scoreB: number;
   maxScore: number;
+  /** Origine : absent = combat de salle ; « competition » = compétition importée (docs/adr/0100) */
+  source?: ClubBoutSource;
+  /** Compétition : identifiant stable de l'épreuve source et du match (clé d'idempotence) */
+  competitionRef?: string;
+  sourceMatchId?: string;
+  /** Compétition : phase (poule, tableau, tour) */
+  phase?: string;
+  /** Côté hors club d'un combat de compétition : identité en nom libre */
+  opponent?: ClubBoutOpponent;
   /** Vainqueur (égalité possible : null) */
   winnerId: string | null;
   status: ClubBoutStatus;

@@ -1,6 +1,6 @@
 # ADR-0100 — Le Mode Club importe les statistiques d'un `.bpm` de compétition sur les combats du club
 
-- **Statut** : Proposée ; acceptée au merge de la PR (accord de l'utilisateur en session, 2026-12-19)
+- **Statut** : Acceptée (accord de l'utilisateur en session, 2026-12-19 ; ADR mergée par la PR #2904)
 - **Date** : 2026-12-19
 - **Tickets** : #2902 ; complète [ADR-0031](0031-zones-de-touche-combats-club.md), [ADR-0055](0055-zones-du-corps-par-touche.md), [ADR-0056](0056-salves-combats-club.md), [ADR-0094](0094-cartons-combats-club.md) ; soumise à [ADR-0011](0011-migrations-schema-3-0.md)
 

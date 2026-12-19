@@ -38,8 +38,8 @@ export const clubStationHandlers: { [N in StationOps]: ClubHandler<N> } = {
       if (!bout || (bout.status !== 'pending' && bout.status !== 'in_progress')) return 'no_arena';
       return portOf(ctx).pushBout(
         bout,
-        repo.getMember(bout.memberAId),
-        repo.getMember(bout.memberBId)
+        repo.getMember(bout.memberAId ?? ''),
+        repo.getMember(bout.memberBId ?? '')
       );
     }),
   linkClubSessionToStrips: (ctx, { sessionId }) => portOf(ctx).linkSession(sessionId),

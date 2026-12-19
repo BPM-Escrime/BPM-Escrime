@@ -135,8 +135,8 @@ interface BoutRow {
   session_id: string;
   date: string;
   strip: number | null;
-  member_a_id: string;
-  member_b_id: string;
+  member_a_id: string | null;
+  member_b_id: string | null;
   score_a: number;
   score_b: number;
   max_score: number;
@@ -155,6 +155,13 @@ interface BoutRow {
   salves_b?: number | null;
   cards_a?: string | null;
   cards_b?: string | null;
+  source?: string | null;
+  competition_ref?: string | null;
+  source_match_id?: string | null;
+  phase?: string | null;
+  opponent_name?: string | null;
+  opponent_club?: string | null;
+  opponent_license?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -256,11 +263,22 @@ function rowToBout(r: BoutRow): ClubBout {
     sessionId: r.session_id,
     date: r.date,
     strip: opt(r.strip),
-    memberAId: r.member_a_id,
-    memberBId: r.member_b_id,
+    memberAId: r.member_a_id ?? null,
+    memberBId: r.member_b_id ?? null,
     scoreA: r.score_a,
     scoreB: r.score_b,
     maxScore: r.max_score,
+    source: r.source === 'competition' ? 'competition' : 'club',
+    competitionRef: opt(r.competition_ref),
+    sourceMatchId: opt(r.source_match_id),
+    phase: opt(r.phase),
+    opponent: r.opponent_name
+      ? {
+          name: r.opponent_name,
+          club: opt(r.opponent_club),
+          license: opt(r.opponent_license),
+        }
+      : undefined,
     winnerId: r.winner_id,
     status: r.status as ClubBoutStatus,
     entryMode: entryMode(r.entry_mode),
@@ -1351,6 +1369,7 @@ export class ClubRepo {
     const b = this.getBout(id);
     if (!b) return null;
     if (b.status === 'cancelled') throw new Error('Combat annulé');
+    if (b.source === 'competition') throw new Error('Combat de compétition non modifiable');
     const scoreA = clampInt(result.scoreA, 0, MAX_SCORE, 0);
     const scoreB = clampInt(result.scoreB, 0, MAX_SCORE, 0);
     const explicit =

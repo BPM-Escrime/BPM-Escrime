@@ -65,7 +65,7 @@ export function buildMemberTimeline(
       boutId: b.id,
       sessionId: b.sessionId,
       date: b.date,
-      opponentId: isA ? b.memberBId : b.memberAId,
+      opponentId: (isA ? b.memberBId : b.memberAId) ?? '',
       result,
       touchesScored: td,
       touchesReceived: tr,

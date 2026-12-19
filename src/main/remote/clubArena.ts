@@ -279,8 +279,8 @@ export function listSessionFinishedBouts(
     .map(b => ({
       id: b.id,
       strip: b.strip ?? null,
-      nameA: fullName(deps.club.getMember(b.memberAId), ''),
-      nameB: fullName(deps.club.getMember(b.memberBId), ''),
+      nameA: fullName(deps.club.getMember(b.memberAId ?? ''), ''),
+      nameB: fullName(deps.club.getMember(b.memberBId ?? ''), ''),
       scoreA: b.scoreA,
       scoreB: b.scoreB,
     }));

@@ -131,7 +131,7 @@ interface ClubSessionsPanelProps {
 /** Combat en cours sur une piste : saisie du score par le maître d'armes */
 const LiveBout: React.FC<{
   bout: ClubBout;
-  name: (id: string) => string;
+  name: (id: string | null) => string;
   onFinish: (scoreA: number, scoreB: number) => void;
   onCancel: () => void;
 }> = ({ bout, name, onFinish, onCancel }) => {
@@ -368,7 +368,7 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
       n => !usedStrips.has(n)
     );
     if (strip === undefined) return;
-    const busy = new Set(liveBouts.flatMap(b => [b.memberAId, b.memberBId]));
+    const busy = new Set(liveBouts.flatMap(b => [b.memberAId ?? '', b.memberBId ?? '']));
     const idx = nextClubPoolBout(poolQueue, busy);
     if (idx < 0) return;
     const [a, b] = poolQueue[idx];
@@ -422,8 +422,8 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
   };
 
   const byId = useMemo(() => new Map(members.map(m => [m.id, m])), [members]);
-  const name = (id: string) => {
-    const m = byId.get(id);
+  const name = (id: string | null) => {
+    const m = id ? byId.get(id) : undefined;
     return m ? `${m.lastName} ${m.firstName}` : '?';
   };
 
