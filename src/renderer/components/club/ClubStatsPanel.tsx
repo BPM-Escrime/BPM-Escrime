@@ -545,6 +545,7 @@ export const ClubStatsPanel: React.FC<{ clubId: string; settings?: ClubSettings 
                 <tr>
                   <th scope="col">{t('clubCompetition.col_date')}</th>
                   <th scope="col">{t('clubCompetition.col_competition')}</th>
+                  <th scope="col">{t('clubCompetition.col_category')}</th>
                   <th scope="col">{t('clubCompetition.col_rank')}</th>
                 </tr>
               </thead>
@@ -553,6 +554,7 @@ export const ClubStatsPanel: React.FC<{ clubId: string; settings?: ClubSettings 
                   <tr key={r.id}>
                     <td>{r.date}</td>
                     <td className="font-medium">{r.title}</td>
+                    <td>{r.category ?? '-'}</td>
                     <td>
                       {r.rank ? `${r.rank} / ${r.participants}` : t('clubCompetition.unranked')}
                     </td>

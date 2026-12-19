@@ -495,6 +495,8 @@ export interface ClubTimelineSession {
 /** Combat terminé d'un membre, avec la forme glissante (courbe de forme) */
 export interface ClubFormPoint {
   boutId: string;
+  /** Combat d'une compétition importée (ADR-0100) */
+  competition?: boolean;
   sessionId: string;
   date: string;
   opponentId: string;
@@ -839,6 +841,7 @@ export interface ClubCompetitionResult {
   title: string;
   date: string;
   weapon?: ClubWeaponCode;
+  category?: string;
   /** Rang final ; absent : non classé */
   rank?: number;
   participants: number;
@@ -868,6 +871,7 @@ export interface ClubCompetitionPreviewItem {
   title: string;
   date: string;
   weapon?: ClubWeaponCode;
+  category?: string;
   isTeamEvent: boolean;
   /** Épreuve déjà importée (autre fichier ou même fichier) */
   alreadyImported: boolean;

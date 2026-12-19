@@ -49,6 +49,8 @@ export interface SourceCompetition {
   date: string;
   /** Code d'arme de l'épreuve (E, F, S, L, C) */
   weapon: string;
+  /** Catégorie de l'épreuve (SENIOR, U17…) */
+  category?: string;
   isTeamEvent: boolean;
   fencers: SourceFencer[];
   matches: SourceMatch[];
@@ -76,6 +78,7 @@ export interface CompetitionPlan {
   title: string;
   date: string;
   weapon?: string;
+  category?: string;
   /** Épreuve par équipes : aucun combat individuel retenu */
   isTeamEvent: boolean;
   fencers: PlanFencer[];
@@ -166,6 +169,7 @@ export function planCompetition(
     title: comp.title,
     date: comp.date,
     weapon: comp.weapon,
+    category: comp.category,
     isTeamEvent: comp.isTeamEvent,
     fencers: planFencers,
     bouts,

@@ -5853,6 +5853,8 @@
     "delete_confirm": "Eliminar a importação «{{file}}» e os seus assaltos?",
     "palmares": "Palmarés de competição",
     "unranked": "Sem classificação",
-    "undecided": "{{count}} ambiguous fencer(s): pick a member, create one or ignore."
+    "undecided": "{{count}} ambiguous fencer(s): pick a member, create one or ignore.",
+    "col_category": "Categoria",
+    "badge": "Competição"
   }
 }

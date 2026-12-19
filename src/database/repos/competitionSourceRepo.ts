@@ -17,6 +17,7 @@ interface CompetitionRow {
   title: string;
   date: string;
   weapon: string;
+  category: string | null;
   is_team_event: number | null;
 }
 
@@ -83,13 +84,14 @@ export class CompetitionSourceRepo {
     if (!this.sql.db) return [];
     return this.sql
       .queryAll<CompetitionRow>(
-        'SELECT id, title, date, weapon, is_team_event FROM competitions ORDER BY date, title'
+        'SELECT id, title, date, weapon, category, is_team_event FROM competitions ORDER BY date, title'
       )
       .map(c => ({
         id: c.id,
         title: c.title,
         date: isoDay(c.date),
         weapon: c.weapon,
+        category: c.category ?? undefined,
         isTeamEvent: c.is_team_event === 1,
         fencers: this.readFencers(c.id),
         matches: c.is_team_event === 1 ? [] : this.readMatches(c.id),

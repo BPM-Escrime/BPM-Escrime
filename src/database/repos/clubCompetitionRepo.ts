@@ -21,6 +21,7 @@ export interface CompetitionToWrite {
   title: string;
   date: string;
   weapon?: ClubWeaponCode;
+  category?: string;
   bouts: ConvertedBout[];
   results: { memberId: string; rank?: number; participants: number }[];
 }
@@ -65,6 +66,7 @@ interface ResultRow {
   title: string;
   date: string;
   weapon: string | null;
+  category: string | null;
   rank: number | null;
   participants: number;
 }
@@ -105,6 +107,7 @@ function rowToResult(r: ResultRow): ClubCompetitionResult {
     title: r.title,
     date: r.date,
     weapon: r.weapon && WEAPONS.has(r.weapon) ? (r.weapon as ClubWeaponCode) : undefined,
+    category: r.category ?? undefined,
     rank: r.rank ?? undefined,
     participants: r.participants,
   };
@@ -266,8 +269,8 @@ export class ClubCompetitionRepo {
           memberIds.add(res.memberId);
           this.sql.run(
             `INSERT OR IGNORE INTO club_competition_results (id, club_id, import_id, member_id,
-               competition_ref, title, date, weapon, rank, participants)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+               competition_ref, title, date, weapon, category, rank, participants)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
               uuidv4(),
               input.clubId,
@@ -277,6 +280,7 @@ export class ClubCompetitionRepo {
               comp.title,
               comp.date,
               comp.weapon ?? null,
+              comp.category ?? null,
               res.rank ?? null,
               res.participants,
             ]

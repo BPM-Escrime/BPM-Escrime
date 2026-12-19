@@ -114,11 +114,11 @@ export const ClubMemberTimeline: React.FC<{
             cy={y(p.rollingWinRate)}
             r={4}
             fill={RESULT_COLOR[p.result]}
-            stroke="var(--color-surface)"
-            strokeWidth={1.5}
+            stroke={p.competition ? 'var(--color-text)' : 'var(--color-surface)'}
+            strokeWidth={p.competition ? 2 : 1.5}
           >
             <title>
-              {`${p.date} · ${resultLabel(p.result)} ${p.touchesScored}-${p.touchesReceived} · ${opponentName(p.opponentId)}\n${t('clubStats.timeline_form_point', { rate: Math.round(p.rollingWinRate * 100), indice: p.rollingIndice.toFixed(1) })}`}
+              {`${p.competition ? `[${t('clubCompetition.badge')}] ` : ''}${p.date} · ${resultLabel(p.result)} ${p.touchesScored}-${p.touchesReceived} · ${opponentName(p.opponentId)}\n${t('clubStats.timeline_form_point', { rate: Math.round(p.rollingWinRate * 100), indice: p.rollingIndice.toFixed(1) })}`}
             </title>
           </circle>
         ))}

@@ -166,6 +166,7 @@ describe.skipIf(!DatabaseSync)('import d’une compétition dans le club (docs/a
           title: p.title,
           date: p.date,
           weapon: Weapon.LASER,
+          category: p.category,
           bouts: p.bouts,
           results: p.results,
         },
@@ -197,6 +198,11 @@ describe.skipIf(!DatabaseSync)('import d’une compétition dans le club (docs/a
     expect(otherImports.getMappings(cid)).toEqual(imports.getMappings(cid));
     // Idempotence conservée sur l'autre poste (empreinte du fichier)
     expect(otherImports.findImportByHash(cid, 'h1')).not.toBeNull();
+  });
+
+  it('catégorie de l’épreuve gardée dans le palmarès (ADR-0100)', () => {
+    write();
+    expect(imports.listResults(cid, lea)[0].category).toBe('SENIOR');
   });
 
   it('purge RGPD d’un membre : combats, palmarès et correspondances retirés (ADR-0100)', () => {

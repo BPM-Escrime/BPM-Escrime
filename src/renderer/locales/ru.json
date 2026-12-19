@@ -5853,6 +5853,8 @@
     "delete_confirm": "Удалить импорт «{{file}}» и его бои?",
     "palmares": "Результаты на соревнованиях",
     "unranked": "Без места",
-    "undecided": "{{count}} ambiguous fencer(s): pick a member, create one or ignore."
+    "undecided": "{{count}} ambiguous fencer(s): pick a member, create one or ignore.",
+    "col_category": "Категория",
+    "badge": "Соревнование"
   }
 }

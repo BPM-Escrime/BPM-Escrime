@@ -5853,6 +5853,8 @@
     "delete_confirm": "要刪除匯入「{{file}}」及其對戰嗎？",
     "palmares": "比賽成績",
     "unranked": "未有排名",
-    "undecided": "{{count}} ambiguous fencer(s): pick a member, create one or ignore."
+    "undecided": "{{count}} ambiguous fencer(s): pick a member, create one or ignore.",
+    "col_category": "組別",
+    "badge": "比賽"
   }
 }

@@ -5853,6 +5853,8 @@
     "delete_confirm": "Eliminare l'importazione «{{file}}» e i suoi assalti?",
     "palmares": "Palmarès delle competizioni",
     "unranked": "Senza classifica",
-    "undecided": "{{count}} ambiguous fencer(s): pick a member, create one or ignore."
+    "undecided": "{{count}} ambiguous fencer(s): pick a member, create one or ignore.",
+    "col_category": "Categoria",
+    "badge": "Gara"
   }
 }

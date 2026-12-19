@@ -1,6 +1,6 @@
 # ADR-0100 — Le Mode Club importe les statistiques d'un `.bpm` de compétition sur les combats du club
 
-- **Statut** : Acceptée (accord de l'utilisateur en session, 2026-12-19 ; ADR mergée par la PR #2904)
+- **Statut** : Acceptée (accord de l'utilisateur en session, 2026-12-19 ; ADR mergée par la PR #2904). Amendée le 2026-12-19 (modale en une page au lieu d'étapes ; validé par l'utilisateur en session, avant le code)
 - **Date** : 2026-12-19
 - **Tickets** : #2902 ; complète [ADR-0031](0031-zones-de-touche-combats-club.md), [ADR-0055](0055-zones-du-corps-par-touche.md), [ADR-0056](0056-salves-combats-club.md), [ADR-0094](0094-cartons-combats-club.md) ; soumise à [ADR-0011](0011-migrations-schema-3-0.md)
 
@@ -74,8 +74,8 @@ Faits dans le code :
   salves et cartons incluent les combats de compétition ; filtre de source « salle », « compétition »
   ou « tout ». Face-à-face avec un adversaire hors club : clé nom et club. Pondération **optionnelle** du
   classement du club : désactivée par défaut, coefficient réglable.
-- **Interface** (ADR-0004, 0021, 0030) : modale d'import par étapes (fichier et mot de passe,
-  épreuves, correspondances, prévisualisation, compte rendu) chargée en différé ; liste et suppression
+- **Interface** (ADR-0004, 0021, 0030) : modale d'import en une page (fichier, mot de passe demandé pour une
+  archive chiffrée, épreuves, correspondances ; compte rendu en notification) chargée en différé ; liste et suppression
   des imports ; réglage de pondération ; filtre de source et badge « compétition » sur les combats ;
   bloc **palmarès** (épreuve, date, rang sur participants) sur la fiche du membre. Tout passe par le
   contrat (`useClubApi`) et `usePlatform()` pour le choix du fichier : aucun `electronAPI`. Textes dans

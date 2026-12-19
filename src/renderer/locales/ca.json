@@ -5853,6 +5853,8 @@
     "delete_confirm": "Vols eliminar la importació «{{file}}» i els seus assalts?",
     "palmares": "Palmarès de competició",
     "unranked": "Sense classificar",
-    "undecided": "{{count}} ambiguous fencer(s): pick a member, create one or ignore."
+    "undecided": "{{count}} ambiguous fencer(s): pick a member, create one or ignore.",
+    "col_category": "Categoria",
+    "badge": "Competició"
   }
 }

@@ -5853,6 +5853,8 @@
     "delete_confirm": "Supprimer l'import « {{file}} » et ses combats ?",
     "palmares": "Palmarès",
     "unranked": "Non classé",
-    "undecided": "{{count}} tireur(s) ambigu(s) : choisissez un membre, créez-le ou ignorez-le."
+    "undecided": "{{count}} tireur(s) ambigu(s) : choisissez un membre, créez-le ou ignorez-le.",
+    "col_category": "Catégorie",
+    "badge": "Compétition"
   }
 }

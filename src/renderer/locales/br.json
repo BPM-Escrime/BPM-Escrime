@@ -5853,6 +5853,8 @@
     "delete_confirm": "Dilemel an enporzh « {{file}} » hag e emgannoù ?",
     "palmares": "Palmarez ar c'henstrivadegoù",
     "unranked": "Digrenk",
-    "undecided": "{{count}} ambiguous fencer(s): pick a member, create one or ignore."
+    "undecided": "{{count}} ambiguous fencer(s): pick a member, create one or ignore.",
+    "col_category": "Rummad",
+    "badge": "Kevezadenn"
   }
 }

@@ -189,6 +189,7 @@ export const CLUB_MIGRATIONS: Migration[] = [
           title TEXT NOT NULL DEFAULT '',
           date TEXT NOT NULL,
           weapon TEXT,
+          category TEXT,
           rank INTEGER,
           participants INTEGER NOT NULL DEFAULT 0
         )

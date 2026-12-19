@@ -313,7 +313,10 @@ export const ClubCompetitionImportModal: React.FC<Props> = ({
                         onChange={() => toggleRef(c.ref)}
                       />
                       <span className="font-medium">{c.title}</span>
-                      <span className="text-sm text-muted">{c.date}</span>
+                      <span className="text-sm text-muted">
+                        {c.date}
+                        {c.category ? ` · ${c.category}` : ''}
+                      </span>
                       {c.alreadyImported && (
                         <span className="badge badge-warning">
                           {t('clubCompetition.competition_imported')}
