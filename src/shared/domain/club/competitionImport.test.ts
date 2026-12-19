@@ -52,6 +52,18 @@ describe('matchFencer', () => {
     expect(r).toMatchObject({ status: 'matched', memberId: 'm1', by: 'name' });
   });
 
+  it('homonymes à années connues : l’année de naissance départage', () => {
+    const twins = [
+      member('a1', 'Martin', 'Paul', { birthYear: 2008 }),
+      member('a2', 'Martin', 'Paul', { birthYear: 2011 }),
+    ];
+    expect(matchFencer(fencer('f1', 'Martin', 'Paul', { birthYear: 2011 }), twins)).toMatchObject({
+      status: 'matched',
+      memberId: 'a2',
+    });
+    expect(matchFencer(fencer('f1', 'Martin', 'Paul'), twins).status).toBe('ambiguous');
+  });
+
   it('homonymes : ambigu sans année, départagé par l’année de naissance', () => {
     expect(matchFencer(fencer('f1', 'Martin', 'Paul'), members)).toMatchObject({
       status: 'ambiguous',

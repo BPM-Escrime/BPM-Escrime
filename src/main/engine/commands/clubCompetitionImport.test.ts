@@ -145,13 +145,12 @@ describe('getClubCompetitionImportPreview / importClubCompetition (ADR-0100)', (
     });
     expect(again.alreadyImported).toBe(true);
     expect(db.club.listBouts({ clubId })).toHaveLength(2);
-    // L'aperçu suivant le sait et reprend le choix gardé
+    // L'aperçu suivant le sait ; un tireur ignoré (hors club) n'est pas gardé : aucun nom hors combat
     const next = await run('getClubCompetitionImportPreview', { clubId, content });
     expect(next.alreadyImported).toBe(true);
     expect(next.competitions[0]).toMatchObject({ alreadyImported: true, duplicates: 2 });
-    expect(next.competitions[0].fencers.find((f: any) => f.key === zoe)).toMatchObject({
-      ignored: true,
-    });
+    expect(next.competitions[0].fencers.find((f: any) => f.key === zoe).ignored).toBeFalsy();
+    expect(db.clubCompetition.getMappings(clubId)).not.toHaveProperty(zoe);
     expect(leftovers()).toEqual([]);
   });
 

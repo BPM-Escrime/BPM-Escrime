@@ -311,7 +311,10 @@ export class ClubCompetitionRepo {
           input.skipped,
         ]
       );
+      // Seules les associations à un membre sont gardées : un tireur ignoré (adversaire hors club)
+      // ne laisse aucun nom hors de son combat (RGPD, docs/adr/0100)
       for (const [key, memberId] of Object.entries(input.mappings).slice(0, MAX_MAPPINGS)) {
+        if (memberId === null) continue;
         this.sql.run(
           `INSERT OR REPLACE INTO club_import_mappings (club_id, fencer_key, member_id, updated_at)
            VALUES (?, ?, ?, ?)`,
