@@ -186,7 +186,7 @@ cours (plage début → fin modifiable, retenue pour la séance), recherche, car
   importables. Réimporter le même fichier ne duplique rien ; un import s'annule depuis la fenêtre.
   La fiche du membre affiche son **palmarès** (rang final). Option : **pondérer** les compétitions
   (coefficient 0,1 à 10) dans le % de victoires du classement. Le retrait d'un membre efface aussi
-  ses combats de compétition. Décisions : [ADR-0100](adr/0100-import-competition-mode-club.md).
+  ses combats de compétition.
 - Sabre Laser : mannequins des touches **portées** et **reçues** par zone (A = 1 pt, B = 3 pts,
   C = 5 pts) sur la fiche membre. Zones relevées par la tablette arbitre seulement ;
   saisie manuelle et combats antérieurs : pas de zones.
