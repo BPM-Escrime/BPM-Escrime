@@ -112,6 +112,14 @@ const MAPPING: Record<string, [method: string, args: (i: Input) => unknown[]]> =
   importClubPhotos: ['importPhotos', i => [i.clubId, i.content]],
   getClubBackupFile: ['exportBackup', i => [i.clubId]],
   importClubBackup: ['importBackup', i => [i.content, i.replace]],
+  getClubCompetitionImportPreview: [
+    'competitionPreview',
+    i => [i.clubId, i.content, { password: i.password, mappings: i.mappings }],
+  ],
+  importClubCompetition: ['importCompetition', i => [i]],
+  listClubCompetitionImports: ['listCompetitionImports', i => [i.clubId]],
+  deleteClubCompetitionImport: ['deleteCompetitionImport', i => [i.importId]],
+  listClubCompetitionResults: ['listCompetitionResults', i => [i.clubId, i.memberId]],
 };
 
 /** Retire les `undefined` de queue : `f('c1')` et non `f('c1', undefined)` */

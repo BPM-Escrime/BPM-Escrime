@@ -54,6 +54,8 @@ describe.each(LOCAL)('wsRefusal : opérations %s*', prefix => {
     'importClubPhotos',
     'getClubBackupFile',
     'importClubBackup',
+    'importClubCompetition',
+    'getClubCompetitionImportPreview',
     'getSpreadsheetFile',
     'getClubSyncStatus',
     'enableClubSync',

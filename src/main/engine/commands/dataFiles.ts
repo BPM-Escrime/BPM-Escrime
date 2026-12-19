@@ -39,6 +39,8 @@ import { CommandError, type CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
 import { refusing } from './refusal';
 import { portOf } from './stationSupport';
+import { getClubCompetitionImportPreview, importClubCompetition } from './clubCompetitionImport';
+import { decodeBpmContent, fromBase64, withTempFile } from './bpmFile';
 
 type Ops = typeof fileOperations;
 type FileHandler<N extends keyof Ops> = (
@@ -46,13 +48,9 @@ type FileHandler<N extends keyof Ops> = (
   input: z.output<Ops[N]['input']>
 ) => z.output<Ops[N]['output']> | Promise<z.output<Ops[N]['output']>>;
 
-const SQLITE_MAGIC = Buffer.from('SQLite format 3\0', 'ascii');
-
 /** Nom de fichier proposé, lié à l'épreuve (#2635) : `<Document>_<Épreuve>.<ext>` */
 const eventFileName = (document: string | null, title: string | undefined, ext: string): string =>
   exportFileName([document, title], ext, { fallback: 'Épreuve' });
-
-const fromBase64 = (content: string) => Buffer.from(content, 'base64');
 
 /** Archive ou format illisible → invalid_file (message pour l'opérateur) */
 async function decoding<T>(fn: () => Promise<T>): Promise<T> {
@@ -61,25 +59,6 @@ async function decoding<T>(fn: () => Promise<T>): Promise<T> {
   } catch (e) {
     if (e instanceof InvalidFileError) throw new CommandError('invalid_file', e.message);
     throw e;
-  }
-}
-
-/** Fichier temporaire à côté de la base (userData), supprimé avec ses compagnons SQLite */
-async function withTempFile<T>(
-  ctx: CommandContext,
-  prefix: string,
-  fn: (tmp: string) => Promise<T>
-): Promise<T> {
-  const tmp = path.join(
-    path.dirname(ctx.db.getPath()),
-    `.${prefix}-${Date.now()}-${Math.random().toString(36).slice(2)}.bpm`
-  );
-  try {
-    return await fn(tmp);
-  } finally {
-    for (const f of [tmp, `${tmp}-wal`, `${tmp}-shm`, `${tmp}-journal`]) {
-      await fs.promises.unlink(f).catch(() => undefined);
-    }
   }
 }
 
@@ -201,28 +180,7 @@ const openCompetitionFile: FileHandler<'openCompetitionFile'> = async (
   ctx,
   { content, password }
 ) => {
-  let data: Buffer = fromBase64(content);
-  if (isEncryptedBpmBuffer(data)) {
-    if (!password)
-      throw new CommandError('password_required', 'Archive chiffrée : mot de passe requis');
-    try {
-      data = await decryptBpmBuffer(data, password);
-    } catch (e) {
-      if (e instanceof Error && e.message === 'wrong_password') {
-        throw new CommandError('wrong_password', 'Mot de passe faux ou archive altérée');
-      }
-      throw new CommandError('invalid_file', 'Archive chiffrée illisible');
-    }
-  }
-  if (
-    data.length < SQLITE_MAGIC.length ||
-    !data.subarray(0, SQLITE_MAGIC.length).equals(SQLITE_MAGIC)
-  ) {
-    throw new CommandError(
-      'invalid_file',
-      "Ce fichier n'est pas une sauvegarde BPM - Escrime (.bpm)"
-    );
-  }
+  const data = await decodeBpmContent(content, password);
   const competitionIds = await withTempFile(ctx, 'open', async tmp => {
     await fs.promises.writeFile(tmp, data);
     try {
@@ -319,6 +277,8 @@ const getSpreadsheetFile: FileHandler<'getSpreadsheetFile'> = async (_ctx, { row
 
 /** Opérations sans écriture dans une épreuve ; les deux imports d'épreuve sont dans engine.ts */
 export const dataFileHandlers = {
+  getClubCompetitionImportPreview,
+  importClubCompetition,
   listFederalFiles,
   getCompetitionFile,
   getEncryptedCompetitionFile,

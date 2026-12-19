@@ -54,6 +54,17 @@ const CALLS: Array<[string, () => Promise<unknown>]> = [
   ['spreadsheet (feuille)', () => api.spreadsheet([['a']], 'Inventaire')],
   ['club.importPhotos', () => api.club.importPhotos('k1', B64)],
   ['club.backupFile', () => api.club.backupFile('k1')],
+  ['club.competitionPreview', () => api.club.competitionPreview('k1', B64, { password: 'pw' })],
+  [
+    'club.importCompetition',
+    () =>
+      api.club.importCompetition({
+        clubId: 'k1',
+        content: B64,
+        competitions: ['e1'],
+        mappings: {},
+      }),
+  ],
   ['club.importBackup', () => api.club.importBackup(B64)],
   ['club.importBackup (remplacer)', () => api.club.importBackup(B64, true)],
 ];

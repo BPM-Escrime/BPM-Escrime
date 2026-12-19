@@ -45,6 +45,20 @@ export function createFilesApi(client: BpmClient) {
       backupFile: (clubId: string) => q('getClubBackupFile', { clubId }),
       importBackup: (content: string, replace?: boolean) =>
         c('importClubBackup', replace ? { content, replace } : { content }),
+      /** Aperçu d'un .bpm de compétition avant l'import dans le club (n'écrit rien, ADR-0100) */
+      competitionPreview: (
+        clubId: string,
+        content: string,
+        options: { password?: string; mappings?: Record<string, string | null> } = {}
+      ) => q('getClubCompetitionImportPreview', { clubId, content, ...options }),
+      importCompetition: (input: {
+        clubId: string;
+        content: string;
+        password?: string;
+        competitions: string[];
+        mappings: Record<string, string | null>;
+        fileName?: string;
+      }) => c('importClubCompetition', input),
     },
   };
 }

@@ -836,3 +836,60 @@ export interface ClubCompetitionResult {
   rank?: number;
   participants: number;
 }
+
+/** Tireur d'une épreuve du `.bpm` et son rapprochement avec un membre (aperçu d'import) */
+export interface ClubCompetitionPreviewFencer {
+  /** Clé stable du tireur (licence, sinon nom et année) : clé des correspondances */
+  key: string;
+  name: string;
+  license?: string;
+  club?: string;
+  status: 'matched' | 'ambiguous' | 'unknown';
+  memberId?: string;
+  by?: 'license' | 'name' | 'saved';
+  candidateIds?: string[];
+  /** Tireur ignoré par un choix gardé */
+  ignored?: boolean;
+}
+
+/** Épreuve d'un `.bpm` vue avant l'import */
+export interface ClubCompetitionPreviewItem {
+  ref: string;
+  title: string;
+  date: string;
+  weapon?: ClubWeaponCode;
+  isTeamEvent: boolean;
+  /** Épreuve déjà importée (autre fichier ou même fichier) */
+  alreadyImported: boolean;
+  /** Combats retenus, dont déjà présents (non ajoutés) */
+  bouts: number;
+  duplicates: number;
+  /** Matchs écartés : bye, non terminé, sans score, forfait / abandon, aucun membre */
+  skipped: {
+    bye: number;
+    not_finished: number;
+    no_score: number;
+    forfeit: number;
+    no_member: number;
+  };
+  /** Membres concernés (combats et palmarès) */
+  memberIds: string[];
+  fencers: ClubCompetitionPreviewFencer[];
+}
+
+/** Aperçu d'un `.bpm` avant l'import dans le club : rien n'est écrit */
+export interface ClubCompetitionPreview {
+  fileHash: string;
+  /** Ce fichier exact a déjà été importé */
+  alreadyImported: boolean;
+  competitions: ClubCompetitionPreviewItem[];
+}
+
+/** Compte rendu d'un import de compétition */
+export interface ClubCompetitionImportReport {
+  import: ClubCompetitionImport;
+  /** Combats déjà présents (ré-import), non ajoutés */
+  duplicates: number;
+  /** Ce fichier exact avait déjà été importé : rien n'est écrit */
+  alreadyImported: boolean;
+}

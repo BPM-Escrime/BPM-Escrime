@@ -10,6 +10,7 @@
  */
 import { z } from 'zod';
 import { command, CompetitionId, Id, query } from './contractDef';
+import type { ClubCompetitionImportReport, ClubCompetitionPreview } from '../types/club';
 
 /** Taille maximale d'un fichier de données échangé par le contrat (octets) */
 export const MAX_DATA_FILE_BYTES = 100 * 1024 * 1024;
@@ -140,6 +141,35 @@ export const fileOperations = {
     input: z.strictObject({ clubId: ClubId }),
     output: z.custom<{ clubName: string; content: string }>(),
     permissions: ['club:read'],
+  }),
+  getClubCompetitionImportPreview: query({
+    description:
+      'Aperçu de l’import d’un .bpm de compétition dans le club (docs/adr/0100) : épreuves, tireurs rapprochés des membres (licence, puis nom), combats retenus et écartés. N’écrit rien. Archive chiffrée sans mot de passe : password_required ; mot de passe faux : wrong_password ; fichier illisible : invalid_file.',
+    input: z.strictObject({
+      clubId: ClubId,
+      content: FileContent,
+      password: Password.optional(),
+      /** Choix de l’utilisateur : clé du tireur → membre (null : tireur ignoré) */
+      mappings: z.record(z.string().max(300), z.string().min(1).max(200).nullable()).optional(),
+    }),
+    output: z.custom<ClubCompetitionPreview>(),
+    permissions: ['club:write'],
+  }),
+  importClubCompetition: command({
+    description:
+      'Importe les épreuves choisies d’un .bpm de compétition dans les combats du club (docs/adr/0100) : combats de compétition, palmarès, séance fictive par épreuve. Le même fichier déjà importé n’écrit rien ; un combat déjà présent n’est pas ajouté. Erreurs de lecture : password_required, wrong_password, invalid_file ; refus : club_refused.',
+    input: z.strictObject({
+      clubId: ClubId,
+      content: FileContent,
+      password: Password.optional(),
+      /** Épreuves à importer (`ref` de l’aperçu) ; vide : aucune */
+      competitions: z.array(z.string().min(1).max(200)).max(200),
+      /** Correspondances validées : clé du tireur → membre (null : tireur ignoré) */
+      mappings: z.record(z.string().max(300), z.string().min(1).max(200).nullable()),
+      fileName: z.string().max(255).optional(),
+    }),
+    output: z.custom<ClubCompetitionImportReport>(),
+    permissions: ['club:write'],
   }),
   importClubBackup: command({
     description:
