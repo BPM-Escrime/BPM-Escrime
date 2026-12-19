@@ -106,6 +106,16 @@ describe('statistiques avec compétitions', () => {
     const weighted = computeLeaderboard(list, { competitionWeight: 2 });
     expect(weighted[0].weightedWinRate).toBeCloseTo(0.6);
   });
+  it('le coefficient change l’ordre du classement', () => {
+    const l = [
+      bout({ id: 's1' }), // salle : m1 bat m2
+      comp({ id: 'c1', winnerId: 'opponent', scoreA: 2, scoreB: 5 }), // m1 perd en compétition
+      comp({ id: 'c2', memberAId: 'm2', winnerId: 'm2' }), // m2 gagne en compétition
+      comp({ id: 'c3', memberAId: 'm2', winnerId: 'm2' }),
+    ];
+    expect(computeLeaderboard(l).map(s => s.memberId)[0]).toBe('m2');
+    expect(computeLeaderboard(l, { competitionWeight: 0.1 }).map(s => s.memberId)[0]).toBe('m1');
+  });
   it('pondération sans compétition : aucun taux pondéré', () => {
     expect(
       computeLeaderboard([bout({})], { competitionWeight: 2 })[0].weightedWinRate

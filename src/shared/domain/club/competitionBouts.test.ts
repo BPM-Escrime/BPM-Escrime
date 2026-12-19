@@ -66,6 +66,20 @@ describe('convertMatch', () => {
     expect(r.bout).toMatchObject({ memberAId: null, memberBId: 'm2', winnerId: OPPONENT_WINNER });
   });
 
+  it('côté A hors club : zones et cartons de A restent vides', () => {
+    const r = convertMatch(
+      match({
+        sideA: side('fa'),
+        scoreA: score(5),
+        scoreB: score(1),
+        touches: [{ fencerId: 'fa', zone: 'A' }],
+        cards: [{ fencerId: 'fa', type: 'yellow' }],
+      })
+    );
+    expect(r.bout?.zonesA).toBeUndefined();
+    expect(r.bout?.cardsA).toBeUndefined();
+  });
+
   it('égalité : pas de vainqueur', () => {
     expect(convertMatch(match({ scoreA: score(4), scoreB: score(4) })).bout?.winnerId).toBeNull();
   });
