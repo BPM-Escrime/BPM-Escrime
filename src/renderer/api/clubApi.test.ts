@@ -126,6 +126,8 @@ const CALLS: Array<[string, () => Promise<unknown>]> = [
   ['startSession', () => api.startSession('s1')],
   ['closeSession', () => api.closeSession('s1')],
   ['reopenSession', () => api.reopenSession('s1')],
+  ['listCompetitionImports', () => api.listCompetitionImports('c1')],
+  ['deleteCompetitionImport', () => api.deleteCompetitionImport('i1')],
   ['archiveSession', () => api.archiveSession('s1')],
   ['unarchiveSession', () => api.unarchiveSession('s1')],
   ['deleteSession', () => api.deleteSession('s1')],

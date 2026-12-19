@@ -70,6 +70,8 @@ export const CLUB_FILE_OPERATIONS: ReadonlySet<string> = new Set([
   'importClubPhotos',
   'getClubBackupFile',
   'importClubBackup',
+  'importClubCompetition',
+  'getClubCompetitionImportPreview',
   // Dossiers du poste (synchronisation, sauvegardes) : chemins et sélecteur, ADR-0060
   'getClubSyncStatus',
   'enableClubSync',

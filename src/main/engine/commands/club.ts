@@ -157,6 +157,8 @@ type DbOps =
   | 'createClubBrand'
   | 'renameClubBrand'
   | 'deleteClubBrand'
+  | 'listClubCompetitionImports'
+  | 'deleteClubCompetitionImport'
   | 'getClubInventoryLock'
   | 'setClubInventoryLock'
   | 'importClubItems';
@@ -169,6 +171,11 @@ export const clubHandlers: { [N in DbOps]: ClubHandler<N> } = {
   updateClubDetails: (ctx, { clubId, details }) =>
     refuse(() => repo(ctx).updateClub(clubId, details)),
   deleteClub: (ctx, { clubId }) => refuse(() => repo(ctx).deleteClub(clubId)),
+  // ── Import d'une compétition (docs/adr/0100) ──
+  listClubCompetitionImports: (ctx, { clubId }) =>
+    refuse(() => ctx.db.clubCompetition.listImports(clubId)),
+  deleteClubCompetitionImport: (ctx, { importId }) =>
+    refuse(() => ({ deleted: ctx.db.clubCompetition.deleteImport(importId) !== null })),
   // ── Cartes ──
   getClubMemberByCard: (ctx, { code, clubId }) =>
     refuse(() => repo(ctx).findMemberByCardCode(code, clubId)),
@@ -244,7 +251,13 @@ export const clubHandlers: { [N in DbOps]: ClubHandler<N> } = {
   deleteClubBout: (ctx, { boutId }) => refuse(() => repo(ctx).deleteBout(boutId)),
   // ── Statistiques ──
   getClubLeaderboard: (ctx, filter) =>
-    refuse(() => computeLeaderboard(repo(ctx).listBouts({ ...filter, includeUnfinished: false }))),
+    refuse(() =>
+      computeLeaderboard(repo(ctx).listBouts({ ...filter, includeUnfinished: false }), {
+        competitionWeight: filter.clubId
+          ? repo(ctx).getClub(filter.clubId)?.competitionWeight
+          : undefined,
+      })
+    ),
   getClubMemberReport: (ctx, { memberId, groupBy, ...filter }) =>
     refuse(() => buildMemberReport(ctx.db, memberId, filter, groupBy ?? 'month')),
   // ── Inventaire ──

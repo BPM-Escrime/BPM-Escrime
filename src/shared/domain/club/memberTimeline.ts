@@ -3,6 +3,7 @@
  * courbe de forme glissante sur ses combats terminés. Pur (docs/adr/0002).
  * Licensed under GPL-3.0
  */
+import { isCompetitionBout, opponentOf } from './competitionStats';
 import type {
   ClubBout,
   ClubFormPoint,
@@ -63,9 +64,10 @@ export function buildMemberTimeline(
     }
     form.push({
       boutId: b.id,
+      ...(isCompetitionBout(b) ? { competition: true } : {}),
       sessionId: b.sessionId,
       date: b.date,
-      opponentId: isA ? b.memberBId : b.memberAId,
+      opponentId: opponentOf(b, memberId)?.id ?? '',
       result,
       touchesScored: td,
       touchesReceived: tr,

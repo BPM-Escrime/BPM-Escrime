@@ -26,6 +26,11 @@ const CLUB_WIDE_OPERATIONS: ReadonlySet<string> = new Set([
   'importClubMembers',
   'importClubItems',
   'importClubExercises',
+  // Import d'une compétition (docs/adr/0100) : touche tout le club
+  'importClubCompetition',
+  'getClubCompetitionImportPreview',
+  'deleteClubCompetitionImport',
+  'listClubCompetitionImports',
   'setClubInventoryLock',
   'createClubCategory',
   'renameClubCategory',

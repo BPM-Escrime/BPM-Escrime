@@ -48,6 +48,16 @@ const bout = (
 });
 
 describe('buildMemberTimeline', () => {
+  it('combat de compétition marqué dans la forme ; adversaire hors club nommé par clé (ADR-0100)', () => {
+    const b = {
+      ...bout('sc', '2026-12-06', 'm1', 'm2', 5, 3),
+      memberBId: null,
+      source: 'competition' as const,
+      opponent: { name: 'Zoé Autre', club: 'Club B' },
+    };
+    const t = buildMemberTimeline('m1', [session('sc', '2026-12-06')], [b]);
+    expect(t.form[0]).toMatchObject({ competition: true, opponentId: 'ext:zoe autre|club b' });
+  });
   it('séances : présent (pointé ou combat), absent, planifiée ignorée, remarque, bilan', () => {
     const sessions = [
       session('s2', '2026-11-12', { attendeeIds: ['m'], memberFeedback: { m: ' Bras tendu ' } }),

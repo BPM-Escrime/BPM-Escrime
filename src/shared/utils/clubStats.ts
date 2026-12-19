@@ -5,6 +5,7 @@
  */
 import { addBodyZones, emptyBodyZoneCounts } from '../domain/club/bodyZones';
 import { addCards, emptyCardCounts } from '../domain/club/boutCards';
+import { isCompetitionBout, opponentOf, weightedWinRate } from '../domain/club/competitionStats';
 import type {
   ClubBout,
   ClubHeadToHead,
@@ -133,7 +134,8 @@ export function computeMemberStats(memberId: string, bouts: readonly ClubBout[])
     if (b.winnerId === memberId) s.victories++;
     else if (b.winnerId) s.defeats++;
     else s.draws++;
-    sessions.add(b.sessionId);
+    // Séances : les séances fictives des compétitions importées n'en sont pas (docs/adr/0100)
+    if (!isCompetitionBout(b)) sessions.add(b.sessionId);
   }
   s.indice = s.touchesScored - s.touchesReceived;
   s.winRate = s.bouts ? s.victories / s.bouts : 0;
@@ -143,18 +145,28 @@ export function computeMemberStats(memberId: string, bouts: readonly ClubBout[])
 }
 
 /** Classement du club : % victoires, puis indice, puis TD */
-export function computeLeaderboard(bouts: readonly ClubBout[]): ClubMemberStats[] {
+export function computeLeaderboard(
+  bouts: readonly ClubBout[],
+  options: { competitionWeight?: number } = {}
+): ClubMemberStats[] {
   const ids = new Set<string>();
   for (const b of bouts) {
     if (!finished(b)) continue;
-    ids.add(b.memberAId);
-    ids.add(b.memberBId);
+    if (b.memberAId) ids.add(b.memberAId);
+    if (b.memberBId) ids.add(b.memberBId);
   }
   return [...ids]
-    .map(id => computeMemberStats(id, bouts))
+    .map(id => {
+      const s = computeMemberStats(id, bouts);
+      // Pondération optionnelle des compétitions (docs/adr/0100) : tri sur le taux pondéré
+      if (options.competitionWeight && bouts.some(isCompetitionBout)) {
+        s.weightedWinRate = weightedWinRate(id, bouts, options.competitionWeight);
+      }
+      return s;
+    })
     .sort(
       (a, b) =>
-        b.winRate - a.winRate ||
+        (b.weightedWinRate ?? b.winRate) - (a.weightedWinRate ?? a.winRate) ||
         b.indice - a.indice ||
         b.touchesScored - a.touchesScored ||
         a.memberId.localeCompare(b.memberId)
@@ -166,11 +178,13 @@ export function computeHeadToHead(memberId: string, bouts: readonly ClubBout[]):
   const map = new Map<string, ClubHeadToHead>();
   for (const b of bouts) {
     if (!finished(b)) continue;
+    const opp = opponentOf(b, memberId);
+    if (!opp) continue;
     const isA = b.memberAId === memberId;
-    if (!isA && b.memberBId !== memberId) continue;
-    const opponentId = isA ? b.memberBId : b.memberAId;
+    const opponentId = opp.id;
     const h = map.get(opponentId) ?? {
       opponentId,
+      ...(opp.name ? { opponentName: opp.name } : {}),
       bouts: 0,
       victories: 0,
       defeats: 0,
@@ -213,8 +227,8 @@ export function statsByPeriod(
 
 /** Vainqueur déduit du score (égalité → null) */
 export function winnerFromScore(
-  memberAId: string,
-  memberBId: string,
+  memberAId: string | null,
+  memberBId: string | null,
   scoreA: number,
   scoreB: number
 ): string | null {

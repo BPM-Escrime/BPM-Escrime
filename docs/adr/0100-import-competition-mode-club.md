@@ -1,6 +1,6 @@
 # ADR-0100 — Le Mode Club importe les statistiques d'un `.bpm` de compétition sur les combats du club
 
-- **Statut** : Proposée ; acceptée au merge de la PR (accord de l'utilisateur en session, 2026-12-19)
+- **Statut** : Acceptée (accord de l'utilisateur en session, 2026-12-19 ; ADR mergée par la PR #2904). Amendée le 2026-12-19 (modale en une page au lieu d'étapes ; tireur inconnu : hors club tant qu'il n'est pas associé ; transaction du moteur au lieu de `runCommand` ; correspondances ignorées non gardées (RGPD) ; validés par l'utilisateur en session)
 - **Date** : 2026-12-19
 - **Tickets** : #2902 ; complète [ADR-0031](0031-zones-de-touche-combats-club.md), [ADR-0055](0055-zones-du-corps-par-touche.md), [ADR-0056](0056-salves-combats-club.md), [ADR-0094](0094-cartons-combats-club.md) ; soumise à [ADR-0011](0011-migrations-schema-3-0.md)
 
@@ -35,8 +35,10 @@ Faits dans le code :
     épreuves, les tireurs, les correspondances proposées, les combats retenus et les doublons. Elle
     n'écrit ni dans les épreuves du poste ni dans le club ;
   - `importClubCompetition` (commande) : reçoit le fichier, les épreuves choisies et les
-    correspondances validées, écrit dans **une transaction** par `runCommand` (ADR-0005, 0006) et rend
-    le compte rendu (membres touchés, combats ajoutés, ignorés) ;
+    correspondances validées, écrit dans **une transaction** du moteur (`ctx.db.transaction` : membres créés,
+    combats, palmarès et correspondances, tout ou rien ; ni `runCommand` ni journal, ADR-0005) et rend
+    le compte rendu (membres touchés, combats ajoutés, ignorés) ; _(Amendé le 2026-12-19 : remplace
+    « dans une transaction par `runCommand` (ADR-0005, 0006) » : `runCommand` suppose une épreuve et son journal.)_
   - `listClubCompetitionImports` (requête) et `deleteClubCompetitionImport` (commande) : liste des
     imports du club, annulation d'un import (retire ses combats, son palmarès, sa séance fictive).
 - **Erreurs** (ADR-0009) : on réutilise `password_required`, `wrong_password`, `invalid_file`. On
@@ -44,9 +46,15 @@ Faits dans le code :
   `npm run docs:mcp`.
 - **Correspondance tireur ↔ membre** : règle pure dans `src/shared/domain/club/competitionImport.ts`
   (ADR-0002). Licence d'abord, sinon nom et prénom normalisés (casse, accents, ordre), l'année de
-  naissance départage. Résultat par tireur : rapproché, ambigu, inconnu. Un cas ambigu ou inconnu
+  naissance départage. Résultat par tireur : rapproché, ambigu, inconnu. Un cas ambigu
   n'est jamais résolu seul : l'utilisateur associe à un membre, ignore le tireur ou crée le membre.
-  Les choix valent pour le reste de l'import et sont gardés pour l'import suivant.
+  Un tireur inconnu reste hors club (adversaire en texte libre) tant que l'utilisateur ne l'associe
+  pas : aucune décision n'est exigée pour chaque adversaire. _(Amendé le 2026-12-19 : remplace
+  « Un cas ambigu ou inconnu n'est jamais résolu seul ».)_
+  Les choix valent pour le reste de l'import ; les associations à un membre sont gardées pour
+  l'import suivant, un tireur ignoré ne l'est pas (son nom resterait hors de son combat, RGPD).
+  _(Amendé le 2026-12-19 : remplace « Les choix valent pour le reste de l'import et sont gardés pour
+  l'import suivant. »)_
 - **Conversion des matchs** : règle pure dans `src/shared/domain/club/competitionBouts.ts`. Un match
   est retenu s'il est terminé, a un score numérique et au moins un côté membre. Forfait, abandon,
   annulé, match sans tireur (bye) sont écartés et comptés. Arme, date et catégorie viennent de
@@ -74,8 +82,8 @@ Faits dans le code :
   salves et cartons incluent les combats de compétition ; filtre de source « salle », « compétition »
   ou « tout ». Face-à-face avec un adversaire hors club : clé nom et club. Pondération **optionnelle** du
   classement du club : désactivée par défaut, coefficient réglable.
-- **Interface** (ADR-0004, 0021, 0030) : modale d'import par étapes (fichier et mot de passe,
-  épreuves, correspondances, prévisualisation, compte rendu) chargée en différé ; liste et suppression
+- **Interface** (ADR-0004, 0021, 0030) : modale d'import en une page (fichier, mot de passe demandé pour une
+  archive chiffrée, épreuves, correspondances ; compte rendu en notification) chargée en différé ; _(Amendé le 2026-12-19 : remplace « modale d'import par étapes (fichier et mot de passe, épreuves, correspondances, prévisualisation, compte rendu) ».)_ liste et suppression
   des imports ; réglage de pondération ; filtre de source et badge « compétition » sur les combats ;
   bloc **palmarès** (épreuve, date, rang sur participants) sur la fiche du membre. Tout passe par le
   contrat (`useClubApi`) et `usePlatform()` pour le choix du fichier : aucun `electronAPI`. Textes dans
