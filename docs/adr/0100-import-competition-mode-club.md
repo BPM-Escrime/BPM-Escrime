@@ -85,9 +85,9 @@ Faits dans le code :
   de compétition (y compris le nom de l'adversaire hors club qui s'y trouve), son palmarès et ses
   correspondances. Ils figurent dans la sauvegarde `.bpclub` (copie générique des colonnes ; un
   `.bpclub` antérieur se recharge sans ces colonnes).
-- **Côtés d'un combat** : `zones_a`, `corps_a`, `salves_a` et `cards_a` (ADR-0031, 0055, 0056, 0094)
-  désignent le côté A, membre ou non ; le côté hors club garde ses zones, salves et cartons dans les
-  mêmes colonnes, son identité dans `opponent_*`.
+- **Côté hors club** : on ne reprend ni zones, ni zones du corps, ni salves, ni cartons du côté hors
+  club (`NULL`). Ces colonnes gardent le sens des ADR-0031, 0055, 0056 et 0094 : celles du membre A
+  (resp. B). Un combat dont le côté A est hors club n'écrit que le côté B.
 - **Journal** : pas d'événement de journal d'épreuve, les combats du club n'y passent pas (ADR-0022,
   ADR-0094). La trace est `club_competition_imports`.
 
