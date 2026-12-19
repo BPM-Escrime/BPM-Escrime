@@ -4179,7 +4179,18 @@
     "cond_out_of_service": "Fuera de servicio",
     "alert_overdue": "Préstamos vencidos: {{count}}",
     "alert_due_3": "Préstamos a devolver en 3 días: {{count}}",
-    "alert_due_7": "Préstamos a devolver en 7 días: {{count}}"
+    "alert_due_7": "Préstamos a devolver en 7 días: {{count}}",
+    "by_member_title": "Material prestado por alumno ({{n}})",
+    "by_member_number": "N.º",
+    "by_member_sheet_title": "Material prestado",
+    "by_member_export": "Por alumno",
+    "by_member_sheets_pdf": "Fichas PDF (un alumno por página)",
+    "by_member_sheet_pdf": "Ficha PDF del alumno",
+    "by_member_matrix_pdf": "Tabla alumnos × material (PDF)",
+    "by_member_matrix_csv": "Tabla alumnos × material (CSV)",
+    "by_member_matrix_xlsx": "Tabla alumnos × material (Excel)",
+    "by_member_matrix_title": "Material prestado por alumno y tipo",
+    "by_member_exported": "Exportación realizada."
   },
   "clubExercises": {
     "weapon_artistic": "Esgrima artística",

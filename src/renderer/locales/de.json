@@ -4179,7 +4179,18 @@
     "cond_out_of_service": "Außer Betrieb",
     "alert_overdue": "Überfällige Ausleihen: {{count}}",
     "alert_due_3": "Ausleihen fällig in 3 Tagen: {{count}}",
-    "alert_due_7": "Ausleihen fällig in 7 Tagen: {{count}}"
+    "alert_due_7": "Ausleihen fällig in 7 Tagen: {{count}}",
+    "by_member_title": "Verliehene Ausrüstung pro Schüler ({{n}})",
+    "by_member_number": "Nr.",
+    "by_member_sheet_title": "Verliehene Ausrüstung",
+    "by_member_export": "Pro Schüler",
+    "by_member_sheets_pdf": "PDF-Blätter (ein Schüler pro Seite)",
+    "by_member_sheet_pdf": "PDF-Blatt des Schülers",
+    "by_member_matrix_pdf": "Tabelle Schüler × Ausrüstung (PDF)",
+    "by_member_matrix_csv": "Tabelle Schüler × Ausrüstung (CSV)",
+    "by_member_matrix_xlsx": "Tabelle Schüler × Ausrüstung (Excel)",
+    "by_member_matrix_title": "Verliehene Ausrüstung nach Schüler und Typ",
+    "by_member_exported": "Export abgeschlossen."
   },
   "clubExercises": {
     "weapon_artistic": "Künstlerisches Fechten",

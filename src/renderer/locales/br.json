@@ -4179,7 +4179,18 @@
     "cond_out_of_service": "Diagemm",
     "alert_overdue": "Prestoù dale: {{count}}",
     "alert_due_3": "Prestoù da zistreiñ a-benn 3 devezh: {{count}}",
-    "alert_due_7": "Prestoù da zistreiñ a-benn 7 devezh: {{count}}"
+    "alert_due_7": "Prestoù da zistreiñ a-benn 7 devezh: {{count}}",
+    "by_member_title": "Ekipamant prestet dre skolaer ({{n}})",
+    "by_member_number": "Niv.",
+    "by_member_sheet_title": "Ekipamant prestet",
+    "by_member_export": "Dre skolaer",
+    "by_member_sheets_pdf": "Follennoù PDF (ur skolaer dre bajenn)",
+    "by_member_sheet_pdf": "Follenn PDF ar skolaer",
+    "by_member_matrix_pdf": "Taolenn skolaerien × ekipamant (PDF)",
+    "by_member_matrix_csv": "Taolenn skolaerien × ekipamant (CSV)",
+    "by_member_matrix_xlsx": "Taolenn skolaerien × ekipamant (Excel)",
+    "by_member_matrix_title": "Ekipamant prestet dre skolaer ha seurt",
+    "by_member_exported": "Ezporzh graet."
   },
   "clubExercises": {
     "weapon_artistic": "Ezgrima arzel",

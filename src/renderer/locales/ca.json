@@ -4179,7 +4179,18 @@
     "cond_out_of_service": "Fora de servei",
     "alert_overdue": "Préstecs vençuts: {{count}}",
     "alert_due_3": "Préstecs a retornar en 3 dies: {{count}}",
-    "alert_due_7": "Préstecs a retornar en 7 dies: {{count}}"
+    "alert_due_7": "Préstecs a retornar en 7 dies: {{count}}",
+    "by_member_title": "Material prestat per alumne ({{n}})",
+    "by_member_number": "Núm.",
+    "by_member_sheet_title": "Material prestat",
+    "by_member_export": "Per alumne",
+    "by_member_sheets_pdf": "Fitxes PDF (un alumne per pàgina)",
+    "by_member_sheet_pdf": "Fitxa PDF de l'alumne",
+    "by_member_matrix_pdf": "Taula alumnes × material (PDF)",
+    "by_member_matrix_csv": "Taula alumnes × material (CSV)",
+    "by_member_matrix_xlsx": "Taula alumnes × material (Excel)",
+    "by_member_matrix_title": "Material prestat per alumne i tipus",
+    "by_member_exported": "Exportació feta."
   },
   "clubExercises": {
     "weapon_artistic": "Esgrima artística",

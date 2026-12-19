@@ -4179,7 +4179,18 @@
     "cond_out_of_service": "Не работает",
     "alert_overdue": "Просроченные выдачи: {{count}}",
     "alert_due_3": "Вернуть в течение 3 дней: {{count}}",
-    "alert_due_7": "Вернуть в течение 7 дней: {{count}}"
+    "alert_due_7": "Вернуть в течение 7 дней: {{count}}",
+    "by_member_title": "Выданное снаряжение по ученикам ({{n}})",
+    "by_member_number": "№",
+    "by_member_sheet_title": "Выданное снаряжение",
+    "by_member_export": "По ученикам",
+    "by_member_sheets_pdf": "PDF-карточки (один ученик на странице)",
+    "by_member_sheet_pdf": "PDF-карточка ученика",
+    "by_member_matrix_pdf": "Таблица ученики × снаряжение (PDF)",
+    "by_member_matrix_csv": "Таблица ученики × снаряжение (CSV)",
+    "by_member_matrix_xlsx": "Таблица ученики × снаряжение (Excel)",
+    "by_member_matrix_title": "Выданное снаряжение по ученикам и типам",
+    "by_member_exported": "Экспорт выполнен."
   },
   "clubExercises": {
     "weapon_artistic": "Художественное фехтование",

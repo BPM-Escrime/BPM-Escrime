@@ -4179,7 +4179,18 @@
     "cond_out_of_service": "Fuori servizio",
     "alert_overdue": "Prestiti scaduti: {{count}}",
     "alert_due_3": "Prestiti da restituire entro 3 giorni: {{count}}",
-    "alert_due_7": "Prestiti da restituire entro 7 giorni: {{count}}"
+    "alert_due_7": "Prestiti da restituire entro 7 giorni: {{count}}",
+    "by_member_title": "Attrezzatura prestata per allievo ({{n}})",
+    "by_member_number": "N.",
+    "by_member_sheet_title": "Attrezzatura prestata",
+    "by_member_export": "Per allievo",
+    "by_member_sheets_pdf": "Schede PDF (un allievo per pagina)",
+    "by_member_sheet_pdf": "Scheda PDF dell'allievo",
+    "by_member_matrix_pdf": "Tabella allievi × attrezzatura (PDF)",
+    "by_member_matrix_csv": "Tabella allievi × attrezzatura (CSV)",
+    "by_member_matrix_xlsx": "Tabella allievi × attrezzatura (Excel)",
+    "by_member_matrix_title": "Attrezzatura prestata per allievo e tipo",
+    "by_member_exported": "Esportazione completata."
   },
   "clubExercises": {
     "weapon_artistic": "Scherma artistica",
