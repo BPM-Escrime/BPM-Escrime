@@ -80,11 +80,14 @@ Faits dans le code :
   bloc **palmarès** (épreuve, date, rang sur participants) sur la fiche du membre. Tout passe par le
   contrat (`useClubApi`) et `usePlatform()` pour le choix du fichier : aucun `electronAPI`. Textes dans
   les 10 langues, `docs/I18N.md` régénéré.
-- **RGPD** : les noms d'adversaires hors club sont conservés. Ils partent avec la suppression de
-  l'import. La purge d'un membre retire ses combats de compétition, son palmarès et ses
-  correspondances ; le nom de l'adversaire d'un combat qui reste est purgé quand l'autre côté est
-  l'adversaire d'un membre purgé. Ils figurent dans la sauvegarde `.bpclub` (copie générique des
-  colonnes ; un `.bpclub` antérieur se recharge sans ces colonnes).
+- **RGPD** : les noms d'adversaires hors club sont conservés avec le combat, et seulement avec lui.
+  La suppression d'un import retire ses combats, donc ces noms. La purge d'un membre retire ses combats
+  de compétition (y compris le nom de l'adversaire hors club qui s'y trouve), son palmarès et ses
+  correspondances. Ils figurent dans la sauvegarde `.bpclub` (copie générique des colonnes ; un
+  `.bpclub` antérieur se recharge sans ces colonnes).
+- **Côtés d'un combat** : `zones_a`, `corps_a`, `salves_a` et `cards_a` (ADR-0031, 0055, 0056, 0094)
+  désignent le côté A, membre ou non ; le côté hors club garde ses zones, salves et cartons dans les
+  mêmes colonnes, son identité dans `opponent_*`.
 - **Journal** : pas d'événement de journal d'épreuve, les combats du club n'y passent pas (ADR-0022,
   ADR-0094). La trace est `club_competition_imports`.
 
