@@ -1,6 +1,6 @@
 # ADR-0100 — Le Mode Club importe les statistiques d'un `.bpm` de compétition sur les combats du club
 
-- **Statut** : Acceptée (accord de l'utilisateur en session, 2026-12-19 ; ADR mergée par la PR #2904). Amendée le 2026-12-19 (modale en une page au lieu d'étapes ; tireur inconnu : hors club tant qu'il n'est pas associé ; validés par l'utilisateur en session)
+- **Statut** : Acceptée (accord de l'utilisateur en session, 2026-12-19 ; ADR mergée par la PR #2904). Amendée le 2026-12-19 (modale en une page au lieu d'étapes ; tireur inconnu : hors club tant qu'il n'est pas associé ; transaction du moteur au lieu de `runCommand` ; validés par l'utilisateur en session)
 - **Date** : 2026-12-19
 - **Tickets** : #2902 ; complète [ADR-0031](0031-zones-de-touche-combats-club.md), [ADR-0055](0055-zones-du-corps-par-touche.md), [ADR-0056](0056-salves-combats-club.md), [ADR-0094](0094-cartons-combats-club.md) ; soumise à [ADR-0011](0011-migrations-schema-3-0.md)
 
@@ -35,8 +35,10 @@ Faits dans le code :
     épreuves, les tireurs, les correspondances proposées, les combats retenus et les doublons. Elle
     n'écrit ni dans les épreuves du poste ni dans le club ;
   - `importClubCompetition` (commande) : reçoit le fichier, les épreuves choisies et les
-    correspondances validées, écrit dans **une transaction** par `runCommand` (ADR-0005, 0006) et rend
-    le compte rendu (membres touchés, combats ajoutés, ignorés) ;
+    correspondances validées, écrit dans **une transaction** du moteur (`ctx.db.transaction` : membres créés,
+    combats, palmarès et correspondances, tout ou rien ; ni `runCommand` ni journal, ADR-0005) et rend
+    le compte rendu (membres touchés, combats ajoutés, ignorés) ; _(Amendé le 2026-12-19 : remplace
+    « dans une transaction par `runCommand` (ADR-0005, 0006) » : `runCommand` suppose une épreuve et son journal.)_
   - `listClubCompetitionImports` (requête) et `deleteClubCompetitionImport` (commande) : liste des
     imports du club, annulation d'un import (retire ses combats, son palmarès, sa séance fictive).
 - **Erreurs** (ADR-0009) : on réutilise `password_required`, `wrong_password`, `invalid_file`. On
