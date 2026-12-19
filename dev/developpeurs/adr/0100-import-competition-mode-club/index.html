@@ -3050,7 +3050,7 @@
 
 <h1 id="adr-0100--le-mode-club-importe-les-statistiques-dun-bpm-de-compétition-sur-les-combats-du-club">ADR-0100 — Le Mode Club importe les statistiques d'un <code>.bpm</code> de compétition sur les combats du club<a class="headerlink" href="#adr-0100--le-mode-club-importe-les-statistiques-dun-bpm-de-compétition-sur-les-combats-du-club" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Proposée ; acceptée au merge de la PR (accord de l'utilisateur en session, 2026-12-19)</li>
+<li><strong>Statut</strong> : Acceptée (accord de l'utilisateur en session, 2026-12-19 ; ADR mergée par la PR #2904). Amendée le 2026-12-19 (modale en une page au lieu d'étapes ; tireur inconnu : hors club tant qu'il n'est pas associé ; transaction du moteur au lieu de <code>runCommand</code> ; correspondances ignorées non gardées (RGPD) ; validés par l'utilisateur en session)</li>
 <li><strong>Date</strong> : 2026-12-19</li>
 <li><strong>Tickets</strong> : #2902 ; complète <a href="../0031-zones-de-touche-combats-club/">ADR-0031</a>, <a href="../0055-zones-du-corps-par-touche/">ADR-0055</a>, <a href="../0056-salves-combats-club/">ADR-0056</a>, <a href="../0094-cartons-combats-club/">ADR-0094</a> ; soumise à <a href="../0011-migrations-schema-3-0/">ADR-0011</a></li>
 </ul>
@@ -3083,8 +3083,10 @@ cartons) viennent de <code>club_bouts</code>, les combats de salle. Les combats 
     épreuves, les tireurs, les correspondances proposées, les combats retenus et les doublons. Elle
     n'écrit ni dans les épreuves du poste ni dans le club ;</li>
 <li><code>importClubCompetition</code> (commande) : reçoit le fichier, les épreuves choisies et les
-    correspondances validées, écrit dans <strong>une transaction</strong> par <code>runCommand</code> (ADR-0005, 0006) et rend
-    le compte rendu (membres touchés, combats ajoutés, ignorés) ;</li>
+    correspondances validées, écrit dans <strong>une transaction</strong> du moteur (<code>ctx.db.transaction</code> : membres créés,
+    combats, palmarès et correspondances, tout ou rien ; ni <code>runCommand</code> ni journal, ADR-0005) et rend
+    le compte rendu (membres touchés, combats ajoutés, ignorés) ; <em>(Amendé le 2026-12-19 : remplace
+    « dans une transaction par <code>runCommand</code> (ADR-0005, 0006) » : <code>runCommand</code> suppose une épreuve et son journal.)</em></li>
 <li><code>listClubCompetitionImports</code> (requête) et <code>deleteClubCompetitionImport</code> (commande) : liste des
     imports du club, annulation d'un import (retire ses combats, son palmarès, sa séance fictive).</li>
 <li><strong>Erreurs</strong> (ADR-0009) : on réutilise <code>password_required</code>, <code>wrong_password</code>, <code>invalid_file</code>. On
@@ -3092,9 +3094,15 @@ cartons) viennent de <code>club_bouts</code>, les combats de salle. Les combats 
   <code>npm run docs:mcp</code>.</li>
 <li><strong>Correspondance tireur ↔ membre</strong> : règle pure dans <code>src/shared/domain/club/competitionImport.ts</code>
   (ADR-0002). Licence d'abord, sinon nom et prénom normalisés (casse, accents, ordre), l'année de
-  naissance départage. Résultat par tireur : rapproché, ambigu, inconnu. Un cas ambigu ou inconnu
+  naissance départage. Résultat par tireur : rapproché, ambigu, inconnu. Un cas ambigu
   n'est jamais résolu seul : l'utilisateur associe à un membre, ignore le tireur ou crée le membre.
-  Les choix valent pour le reste de l'import et sont gardés pour l'import suivant.</li>
+  Un tireur inconnu reste hors club (adversaire en texte libre) tant que l'utilisateur ne l'associe
+  pas : aucune décision n'est exigée pour chaque adversaire. <em>(Amendé le 2026-12-19 : remplace
+  « Un cas ambigu ou inconnu n'est jamais résolu seul ».)</em>
+  Les choix valent pour le reste de l'import ; les associations à un membre sont gardées pour
+  l'import suivant, un tireur ignoré ne l'est pas (son nom resterait hors de son combat, RGPD).
+  <em>(Amendé le 2026-12-19 : remplace « Les choix valent pour le reste de l'import et sont gardés pour
+  l'import suivant. »)</em></li>
 <li><strong>Conversion des matchs</strong> : règle pure dans <code>src/shared/domain/club/competitionBouts.ts</code>. Un match
   est retenu s'il est terminé, a un score numérique et au moins un côté membre. Forfait, abandon,
   annulé, match sans tireur (bye) sont écartés et comptés. Arme, date et catégorie viennent de
@@ -3122,8 +3130,8 @@ cartons) viennent de <code>club_bouts</code>, les combats de salle. Les combats 
   salves et cartons incluent les combats de compétition ; filtre de source « salle », « compétition »
   ou « tout ». Face-à-face avec un adversaire hors club : clé nom et club. Pondération <strong>optionnelle</strong> du
   classement du club : désactivée par défaut, coefficient réglable.</li>
-<li><strong>Interface</strong> (ADR-0004, 0021, 0030) : modale d'import par étapes (fichier et mot de passe,
-  épreuves, correspondances, prévisualisation, compte rendu) chargée en différé ; liste et suppression
+<li><strong>Interface</strong> (ADR-0004, 0021, 0030) : modale d'import en une page (fichier, mot de passe demandé pour une
+  archive chiffrée, épreuves, correspondances ; compte rendu en notification) chargée en différé ; <em>(Amendé le 2026-12-19 : remplace « modale d'import par étapes (fichier et mot de passe, épreuves, correspondances, prévisualisation, compte rendu) ».)</em> liste et suppression
   des imports ; réglage de pondération ; filtre de source et badge « compétition » sur les combats ;
   bloc <strong>palmarès</strong> (épreuve, date, rang sur participants) sur la fiche du membre. Tout passe par le
   contrat (<code>useClubApi</code>) et <code>usePlatform()</code> pour le choix du fichier : aucun <code>electronAPI</code>. Textes dans

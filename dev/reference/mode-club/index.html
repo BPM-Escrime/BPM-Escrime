@@ -3483,8 +3483,23 @@ Interface : <code>src/renderer/components/club/ClubInventoryPanel.tsx</code>, <c
 <code>listLoans</code>, <code>lendItem</code>, <code>returnLoan</code>, <code>deleteLoan</code>.</p>
 <h2 id="8-sauvegarde-et-changement-dordinateur">8. Sauvegarde et changement d'ordinateur<a class="headerlink" href="#8-sauvegarde-et-changement-dordinateur" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Synchronisation vers un dossier : fichier <code>&lt;dossier&gt;/&lt;club&gt;-&lt;id&gt;.bpclub</code> ; réglages par poste :
-  <code>&lt;userData&gt;/club-sync.json</code>.</li>
+<li>
+<p>Synchronisation vers un dossier : fichier <code>&lt;dossier&gt;/&lt;club&gt;-&lt;id&gt;.bpclub</code> ; réglages par poste :
+  <code>&lt;userData&gt;/club-sync.json</code>.</p>
+</li>
+<li>
+<p>Import de compétition (#2902, <a href="../../developpeurs/adr/0100-import-competition-mode-club/">ADR-0100</a>) : migration 65
+  (<code>club_bouts</code> à membres nullables, colonnes <code>source</code> / <code>competition_ref</code> / <code>source_match_id</code> /
+  <code>phase</code> / <code>opponent_*</code>, <code>club_sessions.kind</code>, <code>clubs.competition_weight</code>, tables
+  <code>club_competition_imports</code>, <code>club_competition_results</code>, <code>club_import_mappings</code>). Lecture du
+  <code>.bpm</code> : <code>competitionSourceRepo.ts</code> ; règles pures (rapprochement, conversion des matchs, plan,
+  stats) : <code>src/shared/domain/club/competition*.ts</code> ; écriture transactionnelle et idempotente
+  (empreinte SHA-256 du fichier, index unique <code>idx_club_bouts_source</code>) : <code>clubCompetitionRepo.ts</code>.
+  Contrat : <code>getClubCompetitionImportPreview</code> / <code>importClubCompetition</code> (<code>contractFiles.ts</code>,
+  contenu base64, droit <code>club:write</code>) ; <code>listClubCompetitionImports</code>,
+  <code>deleteClubCompetitionImport</code> (<code>contractClub.ts</code> ; la liste porte le palmarès). Compte limité à
+  une arme : refusé (<code>scope_denied</code>). Interface : <code>ClubCompetitionImportModal.tsx</code>.</p>
+</li>
 </ul>
 <h2 id="9-code">9. Code<a class="headerlink" href="#9-code" title="Permanent link">&para;</a></h2>
 <table>
@@ -3530,6 +3545,10 @@ Interface : <code>src/renderer/components/club/ClubInventoryPanel.tsx</code>, <c
 <tr>
 <td>Sauvegarde</td>
 <td><code>src/database/repos/clubBackupRepo.ts</code>, <code>src/main/clubBackupFile.ts</code>, <code>src/renderer/components/club/clubBackup.ts</code> (contrat <code>getClubBackupFile</code>, <code>importClubBackup</code>)</td>
+</tr>
+<tr>
+<td>Import de compétition</td>
+<td><code>src/main/engine/commands/clubCompetitionImport.ts</code>, <code>src/database/repos/clubCompetitionRepo.ts</code>, <code>src/shared/domain/club/competition*.ts</code></td>
 </tr>
 <tr>
 <td>Interface</td>
