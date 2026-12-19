@@ -200,6 +200,25 @@ describe.skipIf(!DatabaseSync)('import d’une compétition dans le club (docs/a
     expect(otherImports.findImportByHash(cid, 'h1')).not.toBeNull();
   });
 
+  it('.bpm sans touches ni cartons : combats sans zones ni cartons (NULL, ADR-0094)', () => {
+    const src = migrated();
+    seedSource(src);
+    src.exec('DELETE FROM match_cards; DELETE FROM match_touches');
+    const comps = new CompetitionSourceRepo(makeSql(src)).readCompetitions();
+    expect(comps[0].matches.every(m => m.touches === undefined && m.cards === undefined)).toBe(
+      true
+    );
+    const members = club.listMembers(cid, true).map(m => ({
+      id: m.id,
+      firstName: m.firstName,
+      lastName: m.lastName,
+      license: m.license,
+      birthYear: m.birthYear,
+    }));
+    const p = planCompetition(comps[0], members);
+    expect(p.bouts.every(b => b.cardsA === undefined && b.zonesA === undefined)).toBe(true);
+  });
+
   it('catégorie de l’épreuve gardée dans le palmarès (ADR-0100)', () => {
     write();
     expect(imports.listResults(cid, lea)[0].category).toBe('SENIOR');

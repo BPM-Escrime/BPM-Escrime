@@ -166,8 +166,10 @@ export class CompetitionSourceRepo {
       duration: m.duration ?? undefined,
       fencerAId: m.fencer_a_id,
       fencerBId: m.fencer_b_id,
-      touches: touches.get(m.id) ?? [],
-      cards: cards.get(m.id) ?? [],
+      // Aucune ligne dans toute l'épreuve : ancien fichier ou saisie sans touches ni cartons,
+      // donc inconnu (NULL, ADR-0094), pas « aucun carton »
+      touches: touches.size > 0 ? (touches.get(m.id) ?? []) : undefined,
+      cards: cards.size > 0 ? (cards.get(m.id) ?? []) : undefined,
     });
     return [...pool.map(m => toMatch(m, 'pool')), ...tableau.map(m => toMatch(m, 'tableau'))];
   }
