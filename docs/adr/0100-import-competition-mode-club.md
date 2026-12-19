@@ -1,6 +1,6 @@
 # ADR-0100 — Le Mode Club importe les statistiques d'un `.bpm` de compétition sur les combats du club
 
-- **Statut** : Acceptée (accord de l'utilisateur en session, 2026-12-19)
+- **Statut** : Proposée ; acceptée au merge de la PR (accord de l'utilisateur en session, 2026-12-19)
 - **Date** : 2026-12-19
 - **Tickets** : #2902 ; complète [ADR-0031](0031-zones-de-touche-combats-club.md), [ADR-0055](0055-zones-du-corps-par-touche.md), [ADR-0056](0056-salves-combats-club.md), [ADR-0094](0094-cartons-combats-club.md) ; soumise à [ADR-0011](0011-migrations-schema-3-0.md)
 
@@ -22,8 +22,13 @@ Faits dans le code :
 
 ## Décision
 
-- **Une commande de lecture seule, une commande d'écriture.** On ajoute au contrat du club
-  (`contractClub.ts`, droit `club:write`, jamais d'outil MCP ni de réseau, ADR-0022) :
+- **Deux fichiers de données, deux opérations de liste.** Comme `importClubBackup`, les opérations
+  qui reçoivent un `.bpm` sont des **fonctions de fichiers de données** (`contractFiles.ts`, droit
+  `club:write`, contenu base64, jamais de chemin, hors réseau et sans outil MCP : ADR-0021, 0022).
+  Les opérations de liste et d'annulation sont du contrat du club (`contractClub.ts`,
+  `club:read` / `club:write`), servies sur `/api` selon ADR-0022 ; la portée par arme d'ADR-0054
+  s'y applique : un compte limité à certaines armes est refusé (`scope_denied`) pour une opération
+  qui touche tout le club (annulation d'un import, réglage `competition_weight`). Aucun outil MCP :
   - `getClubCompetitionImportPreview` (requête) : reçoit le `.bpm` en base64 (clair ou chiffré, mot de
     passe facultatif), lit une copie temporaire du dossier de la base, supprimée aussitôt, et rend les
     épreuves, les tireurs, les correspondances proposées, les combats retenus et les doublons. Elle
