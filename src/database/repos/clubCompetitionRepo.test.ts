@@ -9,6 +9,8 @@ import { CompetitionSourceRepo } from './competitionSourceRepo';
 import type { SqlExecutor } from './sqlExecutor';
 import { ALL_MIGRATIONS } from '../migrations/migrations';
 import { Weapon } from '../../shared/types';
+import { ClubBackupRepo } from './clubBackupRepo';
+import { decodeClubBackup, encodeClubBackup } from '../../main/clubBackupFile';
 import { planCompetition } from '../../shared/domain/club/competitionPlan';
 
 let DatabaseSync: (new (path: string) => SqliteDb) | null = null;
@@ -179,6 +181,21 @@ describe.skipIf(!DatabaseSync)('import d’une compétition dans le club (docs/a
     cid = club.createClub({ name: 'Club' }).id;
     lea = club.createMember(cid, { firstName: 'Léa', lastName: 'Dupont', license: '111' }).id;
     paul = club.createMember(cid, { firstName: 'Paul', lastName: 'Martin' }).id;
+  });
+
+  it('aller-retour .bpclub : combats, palmarès, imports et correspondances conservés', async () => {
+    write();
+    const file = await encodeClubBackup(new ClubBackupRepo(makeSql(clubDb)).exportClub(cid));
+    const otherDb = migrated();
+    new ClubBackupRepo(makeSql(otherDb)).importClub(await decodeClubBackup(file));
+    const other = new ClubRepo(makeSql(otherDb));
+    const otherImports = new ClubCompetitionRepo(makeSql(otherDb));
+    expect(other.listBouts({ clubId: cid, source: 'competition' })).toHaveLength(3);
+    expect(otherImports.listImports(cid)).toHaveLength(1);
+    expect(otherImports.listResults(cid).length).toBe(imports.listResults(cid).length);
+    expect(otherImports.getMappings(cid)).toEqual(imports.getMappings(cid));
+    // Idempotence conservée sur l'autre poste (empreinte du fichier)
+    expect(otherImports.findImportByHash(cid, 'h1')).not.toBeNull();
   });
 
   it('lit l’épreuve du .bpm : tireurs, poule et tableau, touches, cartons', () => {

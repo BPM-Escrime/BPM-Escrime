@@ -6,9 +6,10 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, FileDown, FileSpreadsheet } from 'lucide-react';
+import { ArrowLeft, FileDown, FileSpreadsheet, FileUp } from 'lucide-react';
 import type {
   ClubBoutFilter,
+  ClubCompetitionResult,
   ClubMember,
   ClubMemberFeedback,
   ClubMemberReport,
@@ -40,6 +41,7 @@ import {
   exportClubMemberSheetToPDF,
 } from '../../../shared/utils/pdfExport/clubStatsPdf';
 import { useToast } from '../Toast';
+import { ClubCompetitionImportModal } from './ClubCompetitionImportModal';
 import { memberStatsToRows } from '../../../shared/utils/clubMemberStatsRows';
 import { toCsv } from '../../../shared/utils/clubInventory';
 import { exportFileName } from '../../../shared/utils/fileNames';
@@ -124,10 +126,14 @@ export const ClubStatsPanel: React.FC<{ clubId: string; settings?: ClubSettings 
   const [remarks, setRemarks] = useState<ClubMemberFeedback[]>([]);
   // Catégories d'âge suivies (cours) : classement et séances de ces catégories
   const [range, setRange] = useState<AgeRange>({});
+  // Origine des combats (ADR-0100) : tous, salle ou compétitions importées
+  const [source, setSource] = useState<'' | 'club' | 'competition'>('');
+  const [importOpen, setImportOpen] = useState(false);
+  const [results, setResults] = useState<ClubCompetitionResult[]>([]);
 
   const filter = useMemo(
-    () => ({ ...scopeFilter(scope, sessionId), clubId }),
-    [scope, sessionId, clubId]
+    () => ({ ...scopeFilter(scope, sessionId), clubId, ...(source ? { source } : {}) }),
+    [scope, sessionId, clubId, source]
   );
 
   useEffect(() => {
@@ -160,6 +166,11 @@ export const ClubStatsPanel: React.FC<{ clubId: string; settings?: ClubSettings 
     void api.getMemberFeedback(selected).then(setRemarks);
   }, [api, selected]);
 
+  useEffect(() => {
+    if (!selected) return;
+    void api.listCompetitionResults(clubId, selected).then(setResults);
+  }, [api, clubId, selected, importOpen]);
+
   const byId = useMemo(() => new Map(members.map(m => [m.id, m])), [members]);
   const rows = useMemo(
     () =>
@@ -172,7 +183,10 @@ export const ClubStatsPanel: React.FC<{ clubId: string; settings?: ClubSettings 
   const sessionChoices = sessions.filter(s => rangesOverlap(s, range));
   const name = (id: string) => {
     const m = byId.get(id);
-    return m ? `${m.lastName} ${m.firstName}` : '?';
+    if (m) return `${m.lastName} ${m.firstName}`;
+    // Adversaire extérieur d'une compétition importée (`ext:…`)
+    const ext = report?.headToHead.find(h => h.opponentId === id)?.opponentName;
+    return ext ?? '?';
   };
 
   /** Libellé de la période pour l'en-tête du PDF */
@@ -260,6 +274,25 @@ export const ClubStatsPanel: React.FC<{ clubId: string; settings?: ClubSettings 
         </select>
       </label>
       <AgeRangeSelect value={range} onChange={setRange} />
+      <label className="form-label">
+        {t('clubStats.source')}
+        <select
+          className="form-input"
+          value={source}
+          onChange={e => setSource(e.target.value as typeof source)}
+        >
+          <option value="">{t('clubStats.source_all')}</option>
+          <option value="club">{t('clubStats.source_club')}</option>
+          <option value="competition">{t('clubStats.source_competition')}</option>
+        </select>
+      </label>
+      <Button
+        variant="ghost"
+        icon={<FileUp size={15} aria-hidden="true" />}
+        onClick={() => setImportOpen(true)}
+      >
+        {t('clubCompetition.open')}
+      </Button>
       {scope === 'session' && (
         <label className="form-label">
           {t('clubStats.session')}
@@ -284,6 +317,14 @@ export const ClubStatsPanel: React.FC<{ clubId: string; settings?: ClubSettings 
   if (selected) {
     return (
       <div className="club-members">
+        {importOpen && (
+          <ClubCompetitionImportModal
+            clubId={clubId}
+            members={members}
+            onClose={() => setImportOpen(false)}
+            onChanged={() => void loadBoard()}
+          />
+        )}
         <section className="club-card">
           <div className="club-row club-row--between">
             <h2 className="club-card-title">{name(selected)}</h2>
@@ -490,6 +531,34 @@ export const ClubStatsPanel: React.FC<{ clubId: string; settings?: ClubSettings 
           )}
         </section>
 
+        {results.length > 0 && (
+          <section className="club-card" aria-labelledby="club-palmares-title">
+            <h2 id="club-palmares-title" className="club-card-title">
+              {t('clubCompetition.palmares')}
+            </h2>
+            <table className="table">
+              <thead>
+                <tr>
+                  <th scope="col">{t('clubCompetition.col_date')}</th>
+                  <th scope="col">{t('clubCompetition.col_competition')}</th>
+                  <th scope="col">{t('clubCompetition.col_rank')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {results.map(r => (
+                  <tr key={r.id}>
+                    <td>{r.date}</td>
+                    <td className="font-medium">{r.title}</td>
+                    <td>
+                      {r.rank ? `${r.rank} / ${r.participants}` : t('clubCompetition.unranked')}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        )}
+
         <section className="club-card" aria-labelledby="club-h2h-title">
           <h2 id="club-h2h-title" className="club-card-title">
             {t('clubStats.head_to_head')}
@@ -529,6 +598,14 @@ export const ClubStatsPanel: React.FC<{ clubId: string; settings?: ClubSettings 
 
   return (
     <div className="club-members">
+      {importOpen && (
+        <ClubCompetitionImportModal
+          clubId={clubId}
+          members={members}
+          onClose={() => setImportOpen(false)}
+          onChanged={() => void loadBoard()}
+        />
+      )}
       <section className="club-card" aria-labelledby="club-board-title">
         <div className="club-row club-row--between">
           <h2 id="club-board-title" className="club-card-title">

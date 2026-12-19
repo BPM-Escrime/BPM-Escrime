@@ -848,7 +848,10 @@ export interface ClubCompetitionResult {
 export interface ClubCompetitionPreviewFencer {
   /** Clé stable du tireur (licence, sinon nom et année) : clé des correspondances */
   key: string;
+  /** « NOM Prénom » tel qu'affiché */
   name: string;
+  firstName: string;
+  lastName: string;
   license?: string;
   club?: string;
   status: 'matched' | 'ambiguous' | 'unknown';

@@ -110,6 +110,8 @@ function previewItem(
     fencers: plan.fencers.map(f => ({
       key: f.key,
       name: `${f.lastName} ${f.firstName}`.trim(),
+      firstName: f.firstName,
+      lastName: f.lastName,
       license: f.license,
       club: f.club,
       status: f.match.status,

@@ -173,6 +173,19 @@ cours (plage début → fin modifiable, retenue pour la séance), recherche, car
   proposées limitées aux cours de ces catégories).
 - Par tireur : combats, V / D / nuls, % de victoires, TD / TR / indice, séances,
   progression (jour, mois, trimestre, saison), face-à-face, remarques reçues.
+- **Origine des combats** : tous, salle ou compétitions importées (filtre à côté de la portée).
+- **Import d'une compétition** (bouton « Importer une compétition », fichier `.bpm`, chiffré ou non) :
+  les combats de poule et de tableau où au moins un tireur est membre du club s'ajoutent aux
+  statistiques (zones, cartons, salves du Sabre Laser quand le fichier les contient). Les tireurs
+  sont rapprochés des membres par licence, puis par nom et année de naissance ; les cas ambigus ou
+  inconnus se règlent dans la fenêtre (associer, créer un membre, ignorer) et le choix est retenu
+  pour les imports suivants. L'adversaire hors club est gardé en texte libre (nom, club, licence)
+  et apparaît dans le face-à-face. Une séance fictive est créée par épreuve (hors compte des
+  séances). Forfaits, byes et matchs non terminés sont écartés ; épreuves par équipes non
+  importables. Réimporter le même fichier ne duplique rien ; un import s'annule depuis la fenêtre.
+  La fiche du membre affiche son **palmarès** (rang final). Option : **pondérer** les compétitions
+  (coefficient 0,1 à 10) dans le % de victoires du classement. Le retrait d'un membre efface aussi
+  ses combats de compétition. Décisions : [ADR-0100](adr/0100-import-competition-mode-club.md).
 - Sabre Laser : mannequins des touches **portées** et **reçues** par zone (A = 1 pt, B = 3 pts,
   C = 5 pts) sur la fiche membre. Zones relevées par la tablette arbitre seulement ;
   saisie manuelle et combats antérieurs : pas de zones.
