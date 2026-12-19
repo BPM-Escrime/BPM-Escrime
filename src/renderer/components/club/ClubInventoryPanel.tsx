@@ -46,6 +46,15 @@ import {
 } from '../../../shared/utils/clubLoanContract';
 import { toCsv } from '../../../shared/utils/clubInventory';
 import {
+  buildLoanMatrix,
+  buildLoanMatrixHtml,
+  buildMemberLoanSheetsHtml,
+  groupOpenLoansByMember,
+  loanCategories,
+  type LoanSheetLabels,
+  type MemberLoans,
+} from '../../../shared/utils/clubLoanSummary';
+import {
   itemsToRows,
   normKey,
   parseDelimited,
@@ -381,6 +390,70 @@ export const ClubInventoryPanel: React.FC<{ clubId: string }> = ({ clubId }) => 
       localIsoDate()
     );
     platform.print(html).catch((e: Error) => showToast(e.message, 'error'));
+  };
+
+  /** Prêts en cours regroupés par élève (#2903) */
+  const memberGroups = useMemo(() => groupOpenLoansByMember(loans, items), [loans, items]);
+
+  const sheetLabels = (): LoanSheetLabels => ({
+    title: t('clubInventory.by_member_sheet_title'),
+    club: t('clubInventory.contract_club'),
+    item: t('clubInventory.name'),
+    category: t('clubInventory.category'),
+    number: t('clubInventory.by_member_number'),
+    quantity: t('clubInventory.quantity'),
+    lentAt: t('clubInventory.lent_at'),
+    dueDate: t('clubInventory.due_date'),
+    printedOn: t('clubInventory.contract_printed_on'),
+    noLoan: t('clubInventory.no_loans'),
+    deletedName: t('clubInventory.deleted_member'),
+    none: '—',
+    categoryLabel: labelOf,
+    formatDate: fmtDate,
+  });
+
+  const printSheets = (groups: MemberLoans[]) => {
+    if (groups.length === 0) return;
+    platform
+      .print(buildMemberLoanSheetsHtml(groups, sheetLabels(), today))
+      .catch((e: Error) => showToast(e.message, 'error'));
+  };
+
+  const loanMatrix = () => {
+    const cats = loanCategories(memberGroups, ITEM_CATEGORIES, labelOf);
+    return buildLoanMatrix(
+      memberGroups,
+      cats,
+      labelOf,
+      t('clubInventory.borrower'),
+      t('clubInventory.deleted_member')
+    );
+  };
+
+  const exportMatrix = async (kind: 'pdf' | 'csv' | 'xlsx') => {
+    const rows = loanMatrix();
+    try {
+      if (kind === 'pdf') {
+        await platform.print(
+          buildLoanMatrixHtml(
+            rows,
+            t('clubInventory.by_member_matrix_title'),
+            t('clubInventory.contract_printed_on'),
+            today
+          )
+        );
+        return;
+      }
+      const name = `prets-par-eleve-${today}.${kind}`;
+      const title = t('clubInventory.by_member_export');
+      const done =
+        kind === 'csv'
+          ? await saveTextFile(name, toCsv(rows), title, 'csv')
+          : await saveSpreadsheetFile(name, rows, title);
+      if (done) showToast(t('clubInventory.by_member_exported'), 'success');
+    } catch (e) {
+      showToast(errText(e), 'error');
+    }
   };
 
   const loanRow = (l: ClubLoan, open: boolean) => (
@@ -817,6 +890,92 @@ export const ClubInventoryPanel: React.FC<{ clubId: string }> = ({ clubId }) => 
               </table>
             </div>
           ))}
+      </section>
+
+      <section className="club-card" aria-labelledby="club-loans-by-member-title">
+        <div className="club-row club-row--between">
+          <h2 id="club-loans-by-member-title" className="club-card-title">
+            {t('clubInventory.by_member_title', { n: memberGroups.length })}
+          </h2>
+          <ClubExchangeMenu
+            label={t('clubInventory.by_member_export')}
+            icon={<Upload size={15} aria-hidden="true" />}
+            disabled={memberGroups.length === 0}
+            items={[
+              {
+                key: 'sheets',
+                label: t('clubInventory.by_member_sheets_pdf'),
+                onSelect: () => printSheets(memberGroups),
+              },
+              {
+                key: 'matrix-pdf',
+                label: t('clubInventory.by_member_matrix_pdf'),
+                onSelect: () => void exportMatrix('pdf'),
+              },
+              {
+                key: 'matrix-csv',
+                label: t('clubInventory.by_member_matrix_csv'),
+                onSelect: () => void exportMatrix('csv'),
+              },
+              {
+                key: 'matrix-xlsx',
+                label: t('clubInventory.by_member_matrix_xlsx'),
+                onSelect: () => void exportMatrix('xlsx'),
+              },
+            ]}
+          />
+        </div>
+        {memberGroups.length === 0 ? (
+          <p className="club-muted">{t('clubInventory.no_loans')}</p>
+        ) : (
+          <div className="table-scroll">
+            <table className="table club-inventory-table" data-testid="club-loans-by-member">
+              <thead>
+                <tr>
+                  <th scope="col">{t('clubInventory.borrower')}</th>
+                  <th scope="col">{t('clubInventory.category')}</th>
+                  <th scope="col">{t('clubInventory.by_member_number')}</th>
+                  <th scope="col">{t('clubInventory.quantity')}</th>
+                  <th scope="col">{t('clubInventory.due_date')}</th>
+                  <th scope="col">
+                    <span className="sr-only">{t('clubInventory.by_member_sheet_pdf')}</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {memberGroups.map(g =>
+                  g.lines.map((l, idx) => (
+                    <tr key={l.loanId}>
+                      {idx === 0 && (
+                        <th scope="row" rowSpan={g.lines.length}>
+                          {g.memberName ?? (
+                            <span className="club-muted">{t('clubInventory.deleted_member')}</span>
+                          )}
+                        </th>
+                      )}
+                      <td>{labelOf(l.category)}</td>
+                      <td>{l.number}</td>
+                      <td>{l.quantity}</td>
+                      <td>{l.dueDate ? fmtDate(l.dueDate) : '—'}</td>
+                      {idx === 0 && (
+                        <td rowSpan={g.lines.length}>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            aria-label={t('clubInventory.by_member_sheet_pdf')}
+                            title={t('clubInventory.by_member_sheet_pdf')}
+                            icon={<Printer size={14} aria-hidden="true" />}
+                            onClick={() => printSheets([g])}
+                          />
+                        </td>
+                      )}
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
 
       {editing && (

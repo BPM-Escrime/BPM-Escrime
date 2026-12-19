@@ -4183,7 +4183,18 @@
     "cond_out_of_service": "Out of service",
     "alert_overdue": "Overdue loans: {{count}}",
     "alert_due_3": "Loans due within 3 days: {{count}}",
-    "alert_due_7": "Loans due within 7 days: {{count}}"
+    "alert_due_7": "Loans due within 7 days: {{count}}",
+    "by_member_title": "Equipment lent per student ({{n}})",
+    "by_member_number": "No.",
+    "by_member_sheet_title": "Equipment lent",
+    "by_member_export": "By student",
+    "by_member_sheets_pdf": "PDF sheets (one student per page)",
+    "by_member_sheet_pdf": "Student PDF sheet",
+    "by_member_matrix_pdf": "Students × equipment table (PDF)",
+    "by_member_matrix_csv": "Students × equipment table (CSV)",
+    "by_member_matrix_xlsx": "Students × equipment table (Excel)",
+    "by_member_matrix_title": "Equipment lent by student and type",
+    "by_member_exported": "Export done."
   },
   "clubExercises": {
     "weapon_artistic": "Artistic fencing",
