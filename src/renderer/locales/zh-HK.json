@@ -4179,7 +4179,18 @@
     "cond_out_of_service": "停用",
     "alert_overdue": "逾期借用：{{count}}",
     "alert_due_3": "3 日內到期的借用：{{count}}",
-    "alert_due_7": "7 日內到期的借用：{{count}}"
+    "alert_due_7": "7 日內到期的借用：{{count}}",
+    "by_member_title": "按學員列出已借出器材（{{n}}）",
+    "by_member_number": "編號",
+    "by_member_sheet_title": "已借出器材",
+    "by_member_export": "按學員",
+    "by_member_sheets_pdf": "PDF 表單（每頁一名學員）",
+    "by_member_sheet_pdf": "學員 PDF 表單",
+    "by_member_matrix_pdf": "學員 × 器材表格（PDF）",
+    "by_member_matrix_csv": "學員 × 器材表格（CSV）",
+    "by_member_matrix_xlsx": "學員 × 器材表格（Excel）",
+    "by_member_matrix_title": "按學員及類型列出已借出器材",
+    "by_member_exported": "匯出完成。"
   },
   "clubExercises": {
     "weapon_artistic": "花式劍擊",

@@ -4179,7 +4179,18 @@
     "cond_out_of_service": "Hors service",
     "alert_overdue": "Prêts en retard : {{count}}",
     "alert_due_3": "Prêts à rendre sous 3 jours : {{count}}",
-    "alert_due_7": "Prêts à rendre sous 7 jours : {{count}}"
+    "alert_due_7": "Prêts à rendre sous 7 jours : {{count}}",
+    "by_member_title": "Matériel prêté par élève ({{n}})",
+    "by_member_number": "N°",
+    "by_member_sheet_title": "Matériel prêté",
+    "by_member_export": "Par élève",
+    "by_member_sheets_pdf": "Fiches PDF (un élève par page)",
+    "by_member_sheet_pdf": "Fiche PDF de l'élève",
+    "by_member_matrix_pdf": "Tableau élèves × matériel (PDF)",
+    "by_member_matrix_csv": "Tableau élèves × matériel (CSV)",
+    "by_member_matrix_xlsx": "Tableau élèves × matériel (Excel)",
+    "by_member_matrix_title": "Matériel prêté par élève et par type",
+    "by_member_exported": "Export effectué."
   },
   "clubExercises": {
     "weapon_artistic": "Escrime artistique",
