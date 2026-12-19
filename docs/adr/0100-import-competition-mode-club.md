@@ -24,11 +24,12 @@ Faits dans le code :
 
 - **Deux fichiers de données, deux opérations de liste.** Comme `importClubBackup`, les opérations
   qui reçoivent un `.bpm` sont des **fonctions de fichiers de données** (`contractFiles.ts`, droit
-  `club:write`, contenu base64, jamais de chemin, hors réseau et sans outil MCP : ADR-0021, 0022).
-  Les opérations de liste et d'annulation sont du contrat du club (`contractClub.ts`,
-  `club:read` / `club:write`), servies sur `/api` selon ADR-0022 ; la portée par arme d'ADR-0054
-  s'y applique : un compte limité à certaines armes est refusé (`scope_denied`) pour une opération
-  qui touche tout le club (annulation d'un import, réglage `competition_weight`). Aucun outil MCP :
+  `club:write`, contenu base64, jamais de chemin) : jamais servies sur le réseau, sauf au rôle
+  `admin` d'un poste en `--server` (ADR-0021, 0022, 0054). Les opérations de liste et d'annulation
+  sont du contrat du club (`contractClub.ts`, `club:read` / `club:write`), servies sur `/api` selon
+  ADR-0022. La portée par arme d'ADR-0054 s'y applique : un compte limité à certaines armes est
+  refusé (`scope_denied`) pour toute opération qui touche tout le club (aperçu, import, liste et
+  annulation des imports, réglage `competition_weight`). Aucun outil MCP :
   - `getClubCompetitionImportPreview` (requête) : reçoit le `.bpm` en base64 (clair ou chiffré, mot de
     passe facultatif), lit une copie temporaire du dossier de la base, supprimée aussitôt, et rend les
     épreuves, les tireurs, les correspondances proposées, les combats retenus et les doublons. Elle
@@ -69,7 +70,7 @@ Faits dans le code :
     participants) ;
   - `club_import_mappings` : correspondances tireur ↔ membre retenues ;
   - `competition_weight` dans les réglages du club (coefficient, `NULL` = désactivée).
-- **Statistiques** (`clubStats.ts`, fonctions pures, coefficient injecté) : bilan, face-à-face, zones,
+- **Statistiques** (règles pures dans `src/shared/domain/club/competitionStats.ts` : filtre de source, clé du face-à-face hors club, pondération ; `clubStats.ts` les appelle, coefficient injecté, ADR-0002) : bilan, face-à-face, zones,
   salves et cartons incluent les combats de compétition ; filtre de source « salle », « compétition »
   ou « tout ». Face-à-face avec un adversaire hors club : clé nom et club. Pondération **optionnelle** du
   classement du club : désactivée par défaut, coefficient réglable.
