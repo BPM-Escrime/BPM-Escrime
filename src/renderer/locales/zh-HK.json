@@ -5852,6 +5852,7 @@
     "delete_import": "取消此次匯入",
     "delete_confirm": "要刪除匯入「{{file}}」及其對戰嗎？",
     "palmares": "比賽成績",
-    "unranked": "未有排名"
+    "unranked": "未有排名",
+    "undecided": "{{count}} ambiguous fencer(s): pick a member, create one or ignore."
   }
 }

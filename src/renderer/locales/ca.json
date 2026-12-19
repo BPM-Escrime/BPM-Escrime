@@ -5852,6 +5852,7 @@
     "delete_import": "Cancel·la aquesta importació",
     "delete_confirm": "Vols eliminar la importació «{{file}}» i els seus assalts?",
     "palmares": "Palmarès de competició",
-    "unranked": "Sense classificar"
+    "unranked": "Sense classificar",
+    "undecided": "{{count}} ambiguous fencer(s): pick a member, create one or ignore."
   }
 }

@@ -5852,6 +5852,7 @@
     "delete_import": "Diesen Import rückgängig machen",
     "delete_confirm": "Import „{{file}}“ und seine Gefechte löschen?",
     "palmares": "Wettkampfbilanz",
-    "unranked": "Ohne Platzierung"
+    "unranked": "Ohne Platzierung",
+    "undecided": "{{count}} ambiguous fencer(s): pick a member, create one or ignore."
   }
 }

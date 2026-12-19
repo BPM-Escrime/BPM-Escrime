@@ -176,7 +176,7 @@ cours (plage début → fin modifiable, retenue pour la séance), recherche, car
 - **Origine des combats** : tous, salle ou compétitions importées (filtre à côté de la portée).
 - **Import d'une compétition** (bouton « Importer une compétition », fichier `.bpm`, chiffré ou non) :
   les combats de poule et de tableau où au moins un tireur est membre du club s'ajoutent aux
-  statistiques (zones, cartons, salves du Sabre Laser quand le fichier les contient). Les tireurs
+  statistiques (score, zones de touche et cartons quand le fichier les contient). Les tireurs
   sont rapprochés des membres par licence, puis par nom et année de naissance ; les cas ambigus ou
   inconnus se règlent dans la fenêtre (associer, créer un membre, ignorer) et le choix est retenu
   pour les imports suivants. L'adversaire hors club est gardé en texte libre (nom, club, licence)

@@ -9,6 +9,7 @@ import { CompetitionSourceRepo } from './competitionSourceRepo';
 import type { SqlExecutor } from './sqlExecutor';
 import { ALL_MIGRATIONS } from '../migrations/migrations';
 import { Weapon } from '../../shared/types';
+import { PrivacyRepo } from './privacyRepo';
 import { ClubBackupRepo } from './clubBackupRepo';
 import { decodeClubBackup, encodeClubBackup } from '../../main/clubBackupFile';
 import { planCompetition } from '../../shared/domain/club/competitionPlan';
@@ -196,6 +197,52 @@ describe.skipIf(!DatabaseSync)('import d’une compétition dans le club (docs/a
     expect(otherImports.getMappings(cid)).toEqual(imports.getMappings(cid));
     // Idempotence conservée sur l'autre poste (empreinte du fichier)
     expect(otherImports.findImportByHash(cid, 'h1')).not.toBeNull();
+  });
+
+  it('purge RGPD d’un membre : combats, palmarès et correspondances retirés (ADR-0100)', () => {
+    write();
+    const priv = new PrivacyRepo(makeSql(clubDb));
+    priv.eraseMembersById([lea]);
+    expect(imports.listResults(cid, lea)).toEqual([]);
+    expect(imports.getMappings(cid)['lic:111']).toBeUndefined();
+    expect(
+      club.listBouts({ clubId: cid }).some(b => b.memberAId === lea || b.memberBId === lea)
+    ).toBe(false);
+  });
+
+  it('séance fictive obligatoire : un combat sans séance est refusé (session_id NOT NULL)', () => {
+    expect(() =>
+      clubDb
+        .prepare(
+          `INSERT INTO club_bouts (id, club_id, session_id, member_a_id, status, created_at, updated_at)
+           VALUES ('x', ?, NULL, ?, 'finished', 't', 't')`
+        )
+        .run(cid, lea)
+    ).toThrow();
+  });
+
+  it('l’import n’écrit aucun événement de journal', () => {
+    const count = () =>
+      (clubDb.prepare('SELECT COUNT(*) AS n FROM competition_events').get() as { n: number }).n;
+    const before = count();
+    write();
+    expect(count()).toBe(before);
+  });
+
+  it('.bpclub antérieur (sans les tables d’import) : se recharge', async () => {
+    const backup = new ClubBackupRepo(makeSql(clubDb)).exportClub(cid) as unknown as {
+      tables: Record<string, unknown[]>;
+    };
+    for (const t of [
+      'club_competition_imports',
+      'club_competition_results',
+      'club_import_mappings',
+    ]) {
+      delete backup.tables?.[t];
+    }
+    const otherDb = migrated();
+    expect(() => new ClubBackupRepo(makeSql(otherDb)).importClub(backup)).not.toThrow();
+    expect(new ClubRepo(makeSql(otherDb)).getClub(cid)?.name).toBe('Club');
   });
 
   it('lit l’épreuve du .bpm : tireurs, poule et tableau, touches, cartons', () => {

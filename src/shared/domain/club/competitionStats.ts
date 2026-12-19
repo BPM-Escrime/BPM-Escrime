@@ -27,7 +27,7 @@ export const EXTERNAL_OPPONENT_PREFIX = 'ext:';
 
 /**
  * Adversaire d'un membre sur un combat : membre (identifiant), ou hors club (clé `ext:` : nom et
- * club normalisés, licence d'abord quand elle est connue). Null : combat qui ne le concerne pas.
+ * club normalisés, ADR-0100). Null : combat qui ne le concerne pas.
  */
 export function opponentOf(
   b: ClubBout,
@@ -39,10 +39,7 @@ export function opponentOf(
   if (other) return { id: other, external: false };
   const o = b.opponent;
   if (!o || !o.name) return null;
-  const lic = (o.license ?? '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
-  const key = lic
-    ? `${EXTERNAL_OPPONENT_PREFIX}lic:${lic}`
-    : `${EXTERNAL_OPPONENT_PREFIX}${normalizeName(o.name)}|${normalizeName(o.club ?? '')}`;
+  const key = `${EXTERNAL_OPPONENT_PREFIX}${normalizeName(o.name)}|${normalizeName(o.club ?? '')}`;
   return { id: key, name: o.name, external: true };
 }
 

@@ -107,6 +107,11 @@ describe('clubWeaponRefusal', () => {
       'setClubInventoryLock',
       'listClubLoans',
       'listClubMemberFeedback',
+      // Import de compétition (ADR-0100) : toute la salle, refusé à un compte limité à des armes
+      'getClubCompetitionImportPreview',
+      'importClubCompetition',
+      'listClubCompetitionImports',
+      'deleteClubCompetitionImport',
     ]) {
       expect(clubWeaponRefusal(n, {}, E)).toBe(true);
       expect(clubWeaponRefusal(n, {}, 'all')).toBe(false);

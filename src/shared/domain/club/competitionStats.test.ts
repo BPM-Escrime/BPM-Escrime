@@ -33,6 +33,15 @@ const comp = (over: Partial<ClubBout>): ClubBout =>
     ...over,
   });
 
+describe('statistiques d’un combat de compétition (ADR-0100)', () => {
+  it('zones et cartons du côté membre comptés ; côté hors club ignoré', () => {
+    const s = computeMemberStats('m1', [comp({ zonesA: 'AC', cardsA: 'J' })]);
+    expect(s.bouts).toBe(1);
+    expect(s.victories).toBe(1);
+    expect(s.zonesScored).toMatchObject({ A: 1, C: 1 });
+  });
+});
+
 describe('filterBoutsBySource', () => {
   const list = [bout({ id: 'a' }), comp({ id: 'b' })];
   it('salle, compétition, tout', () => {
@@ -50,13 +59,13 @@ describe('opponentOf', () => {
     expect(opponentOf(bout({}), 'm2')).toEqual({ id: 'm1', external: false });
     expect(opponentOf(bout({}), 'm9')).toBeNull();
   });
-  it('hors club : clé nom et club normalisés, licence d’abord', () => {
+  it('hors club : clé nom et club normalisés, licence ignorée (ADR-0100)', () => {
     const a = opponentOf(comp({ opponent: { name: 'Zoé  AUTRE', club: 'club b' } }), 'm1')!;
     const b = opponentOf(comp({ opponent: { name: 'zoe autre', club: 'Club B' } }), 'm1')!;
     expect(a.id).toBe(b.id);
     expect(a).toMatchObject({ external: true, name: 'Zoé  AUTRE' });
     expect(opponentOf(comp({ opponent: { name: 'X', license: '12 34' } }), 'm1')!.id).toBe(
-      'ext:lic:1234'
+      'ext:x|'
     );
     expect(opponentOf(comp({ opponent: undefined }), 'm1')).toBeNull();
   });

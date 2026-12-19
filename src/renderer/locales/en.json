@@ -5852,6 +5852,7 @@
     "delete_import": "Cancel this import",
     "delete_confirm": "Delete import \"{{file}}\" and its bouts?",
     "palmares": "Competition record",
-    "unranked": "Unranked"
+    "unranked": "Unranked",
+    "undecided": "{{count}} ambiguous fencer(s): pick a member, create one or ignore."
   }
 }

@@ -57,6 +57,7 @@ export function createFilesApi(client: BpmClient) {
         password?: string;
         competitions: string[];
         mappings: Record<string, string | null>;
+        newMembers?: { key: string; firstName: string; lastName: string; license?: string }[];
         fileName?: string;
       }) => c('importClubCompetition', input),
     },

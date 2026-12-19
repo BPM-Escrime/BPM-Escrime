@@ -5852,6 +5852,7 @@
     "delete_import": "Cancelar esta importação",
     "delete_confirm": "Eliminar a importação «{{file}}» e os seus assaltos?",
     "palmares": "Palmarés de competição",
-    "unranked": "Sem classificação"
+    "unranked": "Sem classificação",
+    "undecided": "{{count}} ambiguous fencer(s): pick a member, create one or ignore."
   }
 }

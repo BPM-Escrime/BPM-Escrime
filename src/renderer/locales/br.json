@@ -5852,6 +5852,7 @@
     "delete_import": "Nullañ an enporzh-mañ",
     "delete_confirm": "Dilemel an enporzh « {{file}} » hag e emgannoù ?",
     "palmares": "Palmarez ar c'henstrivadegoù",
-    "unranked": "Digrenk"
+    "unranked": "Digrenk",
+    "undecided": "{{count}} ambiguous fencer(s): pick a member, create one or ignore."
   }
 }

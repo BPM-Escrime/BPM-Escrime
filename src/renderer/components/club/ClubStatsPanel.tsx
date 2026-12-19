@@ -41,7 +41,9 @@ import {
   exportClubMemberSheetToPDF,
 } from '../../../shared/utils/pdfExport/clubStatsPdf';
 import { useToast } from '../Toast';
-import { ClubCompetitionImportModal } from './ClubCompetitionImportModal';
+const ClubCompetitionImportModal = React.lazy(() =>
+  import('./ClubCompetitionImportModal').then(m => ({ default: m.ClubCompetitionImportModal }))
+);
 import { memberStatsToRows } from '../../../shared/utils/clubMemberStatsRows';
 import { toCsv } from '../../../shared/utils/clubInventory';
 import { exportFileName } from '../../../shared/utils/fileNames';
@@ -318,12 +320,14 @@ export const ClubStatsPanel: React.FC<{ clubId: string; settings?: ClubSettings 
     return (
       <div className="club-members">
         {importOpen && (
-          <ClubCompetitionImportModal
-            clubId={clubId}
-            members={members}
-            onClose={() => setImportOpen(false)}
-            onChanged={() => void loadBoard()}
-          />
+          <React.Suspense fallback={null}>
+            <ClubCompetitionImportModal
+              clubId={clubId}
+              members={members}
+              onClose={() => setImportOpen(false)}
+              onChanged={() => void loadBoard()}
+            />
+          </React.Suspense>
         )}
         <section className="club-card">
           <div className="club-row club-row--between">
@@ -599,12 +603,14 @@ export const ClubStatsPanel: React.FC<{ clubId: string; settings?: ClubSettings 
   return (
     <div className="club-members">
       {importOpen && (
-        <ClubCompetitionImportModal
-          clubId={clubId}
-          members={members}
-          onClose={() => setImportOpen(false)}
-          onChanged={() => void loadBoard()}
-        />
+        <React.Suspense fallback={null}>
+          <ClubCompetitionImportModal
+            clubId={clubId}
+            members={members}
+            onClose={() => setImportOpen(false)}
+            onChanged={() => void loadBoard()}
+          />
+        </React.Suspense>
       )}
       <section className="club-card" aria-labelledby="club-board-title">
         <div className="club-row club-row--between">

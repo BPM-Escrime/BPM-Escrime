@@ -166,6 +166,18 @@ export const fileOperations = {
       competitions: z.array(z.string().min(1).max(200)).max(200),
       /** Correspondances validées : clé du tireur → membre (null : tireur ignoré) */
       mappings: z.record(z.string().max(300), z.string().min(1).max(200).nullable()),
+      /** Membres à créer dans la même transaction que l'import (ADR-0100) ; `key` : clé du tireur */
+      newMembers: z
+        .array(
+          z.object({
+            key: z.string().min(1).max(300),
+            firstName: z.string().max(200),
+            lastName: z.string().min(1).max(200),
+            license: z.string().max(50).optional(),
+          })
+        )
+        .max(2000)
+        .optional(),
       fileName: z.string().max(255).optional(),
     }),
     output: z.custom<ClubCompetitionImportReport>(),

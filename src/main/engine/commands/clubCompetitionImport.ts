@@ -142,10 +142,22 @@ export const getClubCompetitionImportPreview: FileHandler<
 
 export const importClubCompetition: FileHandler<'importClubCompetition'> = async (
   ctx,
-  { clubId, content, password, competitions: chosen, mappings, fileName }
+  { clubId, content, password, competitions: chosen, mappings: given, newMembers, fileName }
 ) => {
   const { hash, competitions } = await readCompetitionFile(ctx, content, password);
   const wanted = new Set(chosen);
+  // Membres créés ici : même transaction que l'écriture des combats (runCommand, ADR-0005)
+  const mappings: Record<string, string | null> = { ...given };
+  for (const n of newMembers ?? []) {
+    const m = refusing('club_refused', () =>
+      ctx.db.club.createMember(clubId, {
+        firstName: n.firstName,
+        lastName: n.lastName,
+        ...(n.license ? { license: n.license } : {}),
+      })
+    );
+    mappings[n.key] = m.id;
+  }
   const members = clubMembers(ctx, clubId);
   const saved = mappingsOf(ctx, clubId, mappings);
   const plans = competitions
@@ -170,7 +182,7 @@ export const importClubCompetition: FileHandler<'importClubCompetition'> = async
       })),
       skipped: plans.reduce((n, p) => n + Object.values(p.skipped).reduce((a, b) => a + b, 0), 0),
       // Seuls les choix de l'utilisateur sont gardés : ils valent pour l'import suivant
-      mappings: { ...(mappings ?? {}) },
+      mappings,
     })
   );
   return report;

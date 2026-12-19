@@ -5852,6 +5852,7 @@
     "delete_import": "Annuler cet import",
     "delete_confirm": "Supprimer l'import « {{file}} » et ses combats ?",
     "palmares": "Palmarès",
-    "unranked": "Non classé"
+    "unranked": "Non classé",
+    "undecided": "{{count}} tireur(s) ambigu(s) : choisissez un membre, créez-le ou ignorez-le."
   }
 }

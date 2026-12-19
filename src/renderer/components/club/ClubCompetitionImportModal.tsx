@@ -68,6 +68,8 @@ export const ClubCompetitionImportModal: React.FC<Props> = ({
   );
   const [chosenRefs, setChosenRefs] = useState<Set<string>>(new Set());
   const [choices, setChoices] = useState<Record<string, string>>({});
+  // Tireurs dont l'utilisateur a fait un choix (seuls ceux-là sont gardés pour les imports suivants)
+  const [touched, setTouched] = useState<Set<string>>(new Set());
   const [onlyToDecide, setOnlyToDecide] = useState(true);
   const [imports, setImports] = useState<ClubCompetitionImport[]>([]);
   const [clubInfo, setClubInfo] = useState<Club | null>(null);
@@ -119,6 +121,7 @@ export const ClubCompetitionImportModal: React.FC<Props> = ({
       setLoaded({ fileName, content, password, preview });
       setChosenRefs(new Set(refs));
       setChoices(init);
+      setTouched(new Set());
       setNeedPassword(null);
     },
     [files, clubId]
@@ -165,6 +168,8 @@ export const ClubCompetitionImportModal: React.FC<Props> = ({
     }
     return [...seen.values()];
   }, [loaded, chosenRefs]);
+  // Un cas ambigu n'est jamais résolu seul : choix explicite exigé (ADR-0100)
+  const undecided = fencers.filter(f => f.status === 'ambiguous' && !touched.has(f.key)).length;
   const visibleFencers = onlyToDecide ? fencers.filter(f => f.status !== 'matched') : fencers;
 
   const confirmImport = async () => {
@@ -172,17 +177,20 @@ export const ClubCompetitionImportModal: React.FC<Props> = ({
     setBusy(true);
     try {
       // Correspondances validées : tout choix qui diffère du rapprochement automatique
+      // Les membres à créer partent avec l'import : une seule transaction (ADR-0100)
       const mappings: Record<string, string | null> = {};
+      const newMembers: { key: string; firstName: string; lastName: string; license?: string }[] =
+        [];
       for (const f of fencers) {
+        if (!touched.has(f.key)) continue;
         const choice = choices[f.key] ?? IGNORE;
-        if (choice === initialChoice(f) && f.status === 'matched') continue;
         if (choice === CREATE) {
-          const m = await club.createMember(clubId, {
+          newMembers.push({
+            key: f.key,
             firstName: f.firstName,
             lastName: f.lastName,
             ...(f.license ? { license: f.license } : {}),
           });
-          mappings[f.key] = m.id;
         } else {
           mappings[f.key] = choice === IGNORE ? null : choice;
         }
@@ -193,6 +201,7 @@ export const ClubCompetitionImportModal: React.FC<Props> = ({
         password: loaded.password,
         competitions: [...chosenRefs],
         mappings,
+        newMembers,
         fileName: loaded.fileName,
       });
       showToast(
@@ -257,7 +266,7 @@ export const ClubCompetitionImportModal: React.FC<Props> = ({
               <Button
                 variant="primary"
                 loading={busy}
-                disabled={chosenRefs.size === 0}
+                disabled={chosenRefs.size === 0 || undecided > 0}
                 onClick={() => void confirmImport()}
               >
                 {t('clubCompetition.import_n', { count: chosenRefs.size })}
@@ -329,6 +338,11 @@ export const ClubCompetitionImportModal: React.FC<Props> = ({
               <>
                 <h3>{t('clubCompetition.fencers_title')}</h3>
                 <p className="club-muted">{t('clubCompetition.decisions_help')}</p>
+                {undecided > 0 && (
+                  <p role="alert" className="badge badge-warning">
+                    {t('clubCompetition.undecided', { count: undecided })}
+                  </p>
+                )}
                 <label className="club-row">
                   <input
                     type="checkbox"
@@ -373,9 +387,11 @@ export const ClubCompetitionImportModal: React.FC<Props> = ({
                               className="form-input"
                               aria-label={t('clubCompetition.member_for', { name: f.name })}
                               value={choices[f.key] ?? IGNORE}
-                              onChange={e =>
-                                setChoices(cur => ({ ...cur, [f.key]: e.target.value }))
-                              }
+                              onChange={e => {
+                                const v = e.target.value;
+                                setChoices(cur => ({ ...cur, [f.key]: v }));
+                                setTouched(cur => new Set(cur).add(f.key));
+                              }}
                             >
                               <option value={IGNORE}>{t('clubCompetition.choice_ignore')}</option>
                               <option value={CREATE}>{t('clubCompetition.choice_create')}</option>
