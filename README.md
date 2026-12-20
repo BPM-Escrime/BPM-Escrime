@@ -52,8 +52,8 @@ Français, anglais, allemand, espagnol, italien, portugais, russe, catalan, bret
 
 [![NEC Escrime](docs/partenaires/nec-escrime.png)](https://nec-escrime.fr) &emsp;
 [![Comité départemental d'escrime de Loire-Atlantique](docs/partenaires/cd44.png)](https://www.cd44-escrime.fr) &emsp;
-![ACSC Escrime](docs/partenaires/acsc-cormeilles.png) &emsp;
-![Escrime Club Franconville](docs/partenaires/ecf-franconville.png)
+[![ACSC Escrime](docs/partenaires/acsc-cormeilles.png)](https://escrime-cormeilles.wixsite.com/monsite) &emsp;
+[![Escrime Club Franconville](docs/partenaires/ecf-franconville.png)](https://www.escrime-club-franconville.fr)
 
 Clubs et comités partenaires, et comment le devenir : [structures partenaires](docs/PARTENAIRES.md).
 
