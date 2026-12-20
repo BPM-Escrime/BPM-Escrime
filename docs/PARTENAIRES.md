@@ -9,6 +9,8 @@ Partenariat désintéressé : aucune rétribution, dans un sens comme dans l'aut
 |---|---|---|---|---|
 | [![NEC Escrime](partenaires/nec-escrime.png)](https://nec-escrime.fr) | [NEC Escrime](https://nec-escrime.fr) | Club | Nantes (44) | 2026-2027 |
 | [![Comité départemental d'escrime de Loire-Atlantique](partenaires/cd44.png)](https://www.cd44-escrime.fr) | [Comité départemental d'escrime de Loire-Atlantique](https://www.cd44-escrime.fr) | Comité départemental | Loire-Atlantique (44) | 2026-2027 |
+| [![ACSC Escrime](partenaires/acsc-cormeilles.png)](https://escrime-cormeilles.wixsite.com/monsite) | [ACSC Escrime](https://escrime-cormeilles.wixsite.com/monsite) | Club | Cormeilles-en-Parisis (95) | 2026-2027 |
+| [![Escrime Club Franconville](partenaires/ecf-franconville.png)](https://www.escrime-club-franconville.fr) | [Escrime Club Franconville](https://www.escrime-club-franconville.fr) | Club | Franconville (95) | 2026-2027 |
 
 ## Ce que fait un partenaire
 
@@ -34,7 +36,7 @@ Candidature sur la [discussion « Structures partenaires »](https://github.com/
 avec :
 
 1. le nom de la structure, son niveau (club, comité départemental, ligue) et sa ville ;
-2. l'adresse de son site ;
+2. l'adresse de son site, à défaut sa page Facebook ;
 3. son logo : SVG, ou PNG d'au moins 400 px de large ;
 4. l'accord d'un dirigeant pour afficher le nom et le logo.
 

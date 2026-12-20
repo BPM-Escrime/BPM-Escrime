@@ -118,7 +118,9 @@ Installation pas à pas : [Installation](INSTALLATION.md).
 <div class="bpm-partners" markdown>
 
 [![NEC Escrime](docs/partenaires/nec-escrime.png)](https://nec-escrime.fr) &emsp;
-[![Comité départemental d'escrime de Loire-Atlantique](docs/partenaires/cd44.png)](https://www.cd44-escrime.fr)
+[![Comité départemental d'escrime de Loire-Atlantique](docs/partenaires/cd44.png)](https://www.cd44-escrime.fr) &emsp;
+[![ACSC Escrime](docs/partenaires/acsc-cormeilles.png)](https://escrime-cormeilles.wixsite.com/monsite) &emsp;
+[![Escrime Club Franconville](docs/partenaires/ecf-franconville.png)](https://www.escrime-club-franconville.fr)
 
 </div>
 
