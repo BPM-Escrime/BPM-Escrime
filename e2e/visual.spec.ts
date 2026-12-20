@@ -22,8 +22,14 @@ test.describe('Visual regression', () => {
       const create = page.locator('text=Nouvelle compétition').first();
       test.skip(!(await create.isVisible().catch(() => false)), 'bouton absent');
       await create.click();
+      // Fenêtre chargée à la demande (React.lazy) : attendre son affichage avant la capture
+      await expect(
+        page.getByRole('dialog').getByRole('heading', { name: 'Nouvelle compétition' })
+      ).toBeVisible({ timeout: 30_000 });
       await expect(page).toHaveScreenshot(`nouvelle-competition-${scheme}.png`, {
         animations: 'disabled',
+        // Date du jour pré-remplie : masquée, sinon la capture change chaque jour
+        mask: [page.getByLabel('Date', { exact: true })],
         maxDiffPixelRatio: 0.01,
       });
     });
