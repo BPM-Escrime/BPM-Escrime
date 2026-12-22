@@ -2563,7 +2563,8 @@
     "options_title": "淘汰賽選項",
     "options": "選項",
     "strips": "劍道",
-    "auto_assign": "自動指派",
+    "auto_assign": "自動指派劍道",
+    "referees": "裁判",
     "unassign": "全部取消指派",
     "actions": "操作",
     "autofill": "自動填寫（測試）",
@@ -3222,7 +3223,7 @@
     "round_played": "本輪已全部完成",
     "round_assigned": "本輪已安排裁判：{{count}}",
     "round_shortage": "沒有可用裁判的崗位：{{count}}。{{list}}",
-    "round_nothing": "本輪沒有需要安排的裁判（角色設定，或比賽已有裁判：請剔選「取代」）"
+    "round_nothing": "本輪沒有需要安排的裁判（角色設定，或比賽已有裁判：請在「選項」中剔選「取代」）"
   },
   "fencerPhoto": {
     "invalid_select": "請選擇有效的圖片",

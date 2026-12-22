@@ -277,7 +277,7 @@ puis les assistants dans l'ordre, puis la vidéo ; aucun rôle n'est affiché.
   sur une piste.
 - **Match du tableau** : bouton arbitre du match → un choix de rôle (P, A ou V) par arbitre ; un seul
   P et un seul V.
-- **Tableau, en-tête de chaque tour** : bouton **Affecter les arbitres** (principal, puis assistant et vidéo selon le réglage ci-dessous) ; la case **Remplacer** réaffecte aussi les matchs qui ont déjà un arbitre ; inactif quand le tour est entièrement joué ; les postes sans arbitre disponible sont signalés.
+- **Tableau, en-tête de chaque tour** : bouton **Affecter les arbitres** (principal, puis assistant et vidéo selon le réglage ci-dessous) ; la case **Remplacer** (menu **Options** du tableau) réaffecte aussi les matchs qui ont déjà un arbitre ; inactif quand le tour est entièrement joué ; les postes sans arbitre disponible sont signalés.
 - **Onglet Arbitres** : le principal du match se choisit dans la liste ; les autres arbitres
   s'ajoutent avec leur rôle (V pour un match de tableau seulement) et se retirent.
 - Un arbitre déjà posé sur la rencontre, ou un rôle déjà pris, est refusé : « Arbitre déjà posé sur

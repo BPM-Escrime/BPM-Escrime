@@ -34,6 +34,11 @@ interface TableauToolbarProps {
   arenaCount: number;
   autoAssignArenas: boolean;
   onAutoAssignToggle: (enabled: boolean) => void;
+  /** Case « Assignation auto » dans Options : vues sans en-tête de tour (#2928) */
+  autoAssignInMenu: boolean;
+  replaceReferees: boolean;
+  /** Absent : pas d'affectation d'arbitres par tour, case « Remplacer » masquée */
+  onReplaceRefereesToggle?: (replace: boolean) => void;
   onBulkDeassign: () => void;
   onAutoFillScores: () => void;
   /** Annulation discrète du dernier placement (#1301) : absent = masquée */
@@ -54,6 +59,9 @@ const TableauToolbarComponent: React.FC<TableauToolbarProps> = ({
   arenaCount,
   autoAssignArenas,
   onAutoAssignToggle,
+  autoAssignInMenu,
+  replaceReferees,
+  onReplaceRefereesToggle,
   onBulkDeassign,
   onAutoFillScores,
   onUndo,
@@ -179,20 +187,39 @@ const TableauToolbarComponent: React.FC<TableauToolbarProps> = ({
               {arenaCount > 0 && (
                 <>
                   <span className="tableau-fab-section-label">{t('tableauToolbar.strips')}</span>
-                  <label className={`tt-fab-check${autoAssignArenas ? ' is-on' : ''}`}>
-                    <input
-                      type="checkbox"
-                      checked={autoAssignArenas}
-                      onChange={e => onAutoAssignToggle(e.target.checked)}
-                    />
-                    {t('tableauToolbar.auto_assign')}
-                  </label>
+                  {autoAssignInMenu && (
+                    <label className={`tt-fab-check${autoAssignArenas ? ' is-on' : ''}`}>
+                      <input
+                        type="checkbox"
+                        checked={autoAssignArenas}
+                        onChange={e => onAutoAssignToggle(e.target.checked)}
+                      />
+                      {t('tableauToolbar.auto_assign')}
+                    </label>
+                  )}
                   <button
                     className="tableau-fab-item tableau-fab-item--danger"
                     onClick={() => closeAndRun(onBulkDeassign)}
                   >
                     {t('tableauToolbar.unassign')}
                   </button>
+                  {(developerMode || onReplaceRefereesToggle) && (
+                    <div className="tableau-fab-divider" />
+                  )}
+                </>
+              )}
+
+              {onReplaceRefereesToggle && (
+                <>
+                  <span className="tableau-fab-section-label">{t('tableauToolbar.referees')}</span>
+                  <label className={`tt-fab-check${replaceReferees ? ' is-on' : ''}`}>
+                    <input
+                      type="checkbox"
+                      checked={replaceReferees}
+                      onChange={e => onReplaceRefereesToggle(e.target.checked)}
+                    />
+                    {t('tableauReferee.round_replace')}
+                  </label>
                   {developerMode && <div className="tableau-fab-divider" />}
                 </>
               )}

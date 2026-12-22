@@ -446,8 +446,12 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
 
   // Affectation automatique des arbitres d'un tour (docs/adr/0084) : tours du tableau principal
   // (hors petite finale et barrages), épreuve connue du moteur, écran non en lecture seule
-  const canAssignRound = (round: number) =>
-    !!competitionId && !readOnly && round >= 2 && round !== 3 && round <= (tableauSize || round);
+  const isMainRound = (round: number) =>
+    round >= 2 && round !== 3 && round <= (tableauSize || round);
+  const canAssignRound = (round: number) => !!competitionId && !readOnly && isMainRound(round);
+  const [replaceReferees, setReplaceReferees] = useState(false);
+  // Pistes (#2928) : case sous les en-têtes de tour de l'arbre ; ailleurs, dans Options
+  const stripsInRounds = !readOnly && viewMode === 'full' && !pyramidViewMode;
 
   const renderRound = (round: number) => {
     const roundMatches =
@@ -487,12 +491,27 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
             </span>
           )}
         </button>
-        {canAssignRound(round) && (
-          <TableauRoundReferees
-            competitionId={competitionId!}
-            round={round}
-            played={progress.total > 0 && progress.done === progress.total}
-          />
+        {!readOnly && isMainRound(round) && (!!competitionId || arenaCount > 0) && (
+          <div className="tableau-round-referees">
+            {canAssignRound(round) && (
+              <TableauRoundReferees
+                competitionId={competitionId!}
+                round={round}
+                played={progress.total > 0 && progress.done === progress.total}
+                replace={replaceReferees}
+              />
+            )}
+            {stripsInRounds && arenaCount > 0 && (
+              <label className="tableau-round-strips">
+                <input
+                  type="checkbox"
+                  checked={autoAssignArenas}
+                  onChange={e => handleAutoAssignToggle(e.target.checked)}
+                />
+                {t('tableauToolbar.auto_assign')}
+              </label>
+            )}
+          </div>
         )}
         {isExpanded && (
           <div
@@ -596,6 +615,9 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
         arenaCount={arenaCount}
         autoAssignArenas={autoAssignArenas}
         onAutoAssignToggle={handleAutoAssignToggle}
+        autoAssignInMenu={!stripsInRounds}
+        replaceReferees={replaceReferees}
+        onReplaceRefereesToggle={competitionId && !readOnly ? setReplaceReferees : undefined}
         onBulkDeassign={handleBulkDeassign}
         onAutoFillScores={handleAutoFillScores}
         onUndo={undo.canUndo && !readOnly ? undo.undo : undefined}

@@ -2563,7 +2563,8 @@
     "options_title": "Options du tableau",
     "options": "Options",
     "strips": "Pistes",
-    "auto_assign": "Assignation auto",
+    "auto_assign": "Assignation auto des pistes",
+    "referees": "Arbitres",
     "unassign": "Désaffecter tout",
     "actions": "Actions",
     "autofill": "Remplir auto (test)",
@@ -3222,7 +3223,7 @@
     "round_played": "Tour entièrement joué",
     "round_assigned": "Arbitres posés pour ce tour : {{count}}",
     "round_shortage": "Postes sans arbitre disponible : {{count}}. {{list}}",
-    "round_nothing": "Aucun arbitre à poser pour ce tour (réglage des rôles, ou matchs déjà arbitrés : cocher Remplacer)"
+    "round_nothing": "Aucun arbitre à poser pour ce tour (réglage des rôles, ou matchs déjà arbitrés : dans Options, cocher Remplacer)"
   },
   "fencerPhoto": {
     "invalid_select": "Veuillez sélectionner une image valide",

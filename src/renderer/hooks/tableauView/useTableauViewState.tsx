@@ -15,6 +15,7 @@ import { useConfirm } from '../../components/ConfirmDialog';
 import { useModalResize } from '../useModalResize';
 import { useStateGroup } from '../useStateGroup';
 import { useTableauUndo } from '../useTableauUndo';
+import { readAutoStrips, writeAutoStrips } from './autoStripsStorage';
 import { useBracketZoomPan } from '../../components/tableau/useBracketZoomPan';
 import { useColumnMeasures } from '../useColumnMeasures';
 import {
@@ -129,7 +130,7 @@ export function useTableauViewState(ctx: Ctx) {
       status?: string;
     }>,
     pyramidViewMode: false,
-    autoAssignArenas: false,
+    autoAssignArenas: readAutoStrips(competitionId),
   });
   // Modales arène / arbitre / signatures regroupées (#1241)
   const {
@@ -333,35 +334,30 @@ export function useTableauViewState(ctx: Ctx) {
     const playable = matches.filter(m => m.fencerA && m.fencerB && !m.isBye);
     const prev = prevMatchesLengthRef.current;
     prevMatchesLengthRef.current = playable.length;
-    if (!autoAssignArenas || arenaCount <= 0 || playable.length === 0) return;
+    if (!autoAssignArenas || readOnly || arenaCount <= 0 || playable.length === 0) return;
     // Skip if a champion already exists: returning from results view would otherwise trigger
     // onMatchesChange → matches ref changes → safety-net effect fires → onComplete called
     // → forced redirect back to results.
     const champion = matches.find(m => m.round === 2)?.winner;
     if (champion) return;
 
-    if (prev === 0 && playable.length > 0) {
-      // Génération initiale : distribution complète.
-      const updated = distributeArenasRoundRobin(matches);
+    if (playable.length <= prev) return;
+    // Matchs sans piste seulement : au retour sur l'écran (case mémorisée, #2928) comme à un
+    // nouveau tour, les affectations manuelles sont gardées.
+    const hasUnassigned = matches.some(
+      m => m.fencerA && m.fencerB && !m.isBye && !m.winner && !m.arena
+    );
+    if (hasUnassigned) {
+      const updated = distributeArenasRoundRobin(matches, m => !m.arena);
       onMatchesChange(updated);
       notifyArenaDiff(updated);
-    } else if (playable.length > prev) {
-      // Nouveau tour débloqué (ex. SF après QF) : assigner les pistes uniquement aux
-      // matchs qui n'en ont pas encore, sans écraser les affectations manuelles.
-      const hasUnassigned = matches.some(
-        m => m.fencerA && m.fencerB && !m.isBye && !m.winner && !m.arena
-      );
-      if (hasUnassigned) {
-        const updated = distributeArenasRoundRobin(matches, m => !m.arena);
-        onMatchesChange(updated);
-        notifyArenaDiff(updated);
-      }
     }
   }, [playableMatchCount]); // eslint-disable-line react-hooks/exhaustive-deps -- déclenché par un nouveau tour jouable seulement, pas par chaque score
 
   const handleAutoAssignToggle = useCallback(
     (enabled: boolean) => {
       setAutoAssignArenas(enabled);
+      writeAutoStrips(competitionId, enabled);
       if (enabled && arenaCount > 0) {
         const updated = distributeArenasRoundRobin(matches);
         onMatchesChange(updated);
@@ -375,7 +371,14 @@ export function useTableauViewState(ctx: Ctx) {
         });
       }
     },
-    [arenaCount, distributeArenasRoundRobin, matches, onMatchesChange, onMatchArenaChange]
+    [
+      arenaCount,
+      competitionId,
+      distributeArenasRoundRobin,
+      matches,
+      onMatchesChange,
+      onMatchArenaChange,
+    ]
   );
 
   const handleBulkDeassign = useCallback(() => {
