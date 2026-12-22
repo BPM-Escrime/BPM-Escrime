@@ -2484,7 +2484,8 @@
     "done": "小組已完成",
     "done_sub": "所有比賽已完成",
     "assign": "指派至劍道",
-    "select_strip": "為此比賽選擇劍道：",
+    "select_matches": "要移動的比賽",
+    "select_strip": "目標劍道：",
     "default_strip": "預設劍道（劍道 {{n}}）",
     "strip_n": "劍道 {{n}}"
   },

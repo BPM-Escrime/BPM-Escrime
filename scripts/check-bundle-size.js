@@ -66,7 +66,9 @@ const BUDGETS = {
   // l'utilisateur) : durée moyenne de combat par membre du Mode Club (#1872 ; total ≈ 11.00 MiB).
   // Relevé de 11.1 à 11.2 MiB (18 déc. 2026, demande explicite de l'utilisateur : « les builds
   // actions sont en failed. corrige ») : `dev` dépassait de 0.01 MiB (total ≈ 11.11 MiB).
-  total: 11.2 * MiB,
+  // Relevé de 11.2 à 11.25 MiB (22 déc. 2026, accord du mainteneur) : dompurify 3.5.2 (#2916) et
+  // déplacement de plusieurs matchs (#2911) ; `dev` était à 3 Ko du budget.
+  total: 11.25 * MiB,
 };
 
 function walkJsFiles(dir) {

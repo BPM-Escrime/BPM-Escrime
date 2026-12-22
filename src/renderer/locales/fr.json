@@ -2484,7 +2484,8 @@
     "done": "Poule terminée",
     "done_sub": "Tous les matches ont été joués",
     "assign": "Assigner à une piste",
-    "select_strip": "Sélectionnez la piste pour ce match :",
+    "select_matches": "Matchs à déplacer",
+    "select_strip": "Piste de destination :",
     "default_strip": "Piste par défaut (Piste {{n}})",
     "strip_n": "Piste {{n}}"
   },

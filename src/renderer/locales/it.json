@@ -2484,7 +2484,8 @@
     "done": "Girone terminato",
     "done_sub": "Tutti gli incontri sono stati disputati",
     "assign": "Assegna a una pedana",
-    "select_strip": "Seleziona la pedana per questo incontro:",
+    "select_matches": "Assalti da spostare",
+    "select_strip": "Pedana di destinazione:",
     "default_strip": "Pedana predefinita (Pedana {{n}})",
     "strip_n": "Pedana {{n}}"
   },
