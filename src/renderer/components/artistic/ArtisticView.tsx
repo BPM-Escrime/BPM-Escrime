@@ -30,6 +30,7 @@ import {
 } from '../../../shared/utils/pdfExport/artisticPdf';
 import { usePlatform } from '../../platform/PlatformContext';
 import { DATA_FILE_FILTERS, openDataFile, saveDataFile } from '../../api/filesApi';
+import ArtisticRemote from './ArtisticRemote';
 import JudgeSheet from './JudgeSheet';
 import TimekeeperPanel from './TimekeeperPanel';
 import DeliberationPanel from './DeliberationPanel';
@@ -122,6 +123,8 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
           </li>
         </ul>
       </header>
+
+      <ArtisticRemote competition={competition} />
 
       <section className="artistic-card" aria-labelledby="artistic-jury">
         <div className="artistic-card-head">
