@@ -3447,7 +3447,7 @@ Décisions d'architecture : <a href="../adr/">adr/</a> ; couches et inventaire d
 <a id="__codelineno-1-46" name="__codelineno-1-46" href="#__codelineno-1-46"></a>│   │   └── utils/
 <a id="__codelineno-1-47" name="__codelineno-1-47" href="#__codelineno-1-47"></a>│   │       ├── fileParser/       # detect, ffeParser, xmlParser, engardeParser, txtParser,
 <a id="__codelineno-1-48" name="__codelineno-1-48" href="#__codelineno-1-48"></a>│   │       │                     # rankingParser, common
-<a id="__codelineno-1-49" name="__codelineno-1-49" href="#__codelineno-1-49"></a>│   │       ├── pdfExport/        # core, poolPdf, tableauPdf, bracketTreePdf, rankingPdf,
+<a id="__codelineno-1-49" name="__codelineno-1-49" href="#__codelineno-1-49"></a>│   │       ├── pdfExport/        # core, *Html (générateurs purs), output, poolPdf, tableauPdf, bracketTreePdf, rankingPdf,
 <a id="__codelineno-1-50" name="__codelineno-1-50" href="#__codelineno-1-50"></a>│   │       │                     # resultsPdf, fullCompetitionPdf, appelPdf, refereeCommentsPdf
 <a id="__codelineno-1-51" name="__codelineno-1-51" href="#__codelineno-1-51"></a>│   │       ├── poolCalculations, tableCalculations, matchEndValidation, suddenDeath
 <a id="__codelineno-1-52" name="__codelineno-1-52" href="#__codelineno-1-52"></a>│   │       ├── cardSystem, customRankingCalculator
@@ -3687,10 +3687,12 @@ Décisions d'architecture : <a href="../adr/">adr/</a> ; couches et inventaire d
 </code></pre></div>
 <p>Une règle métier nouvelle naît dans <code>src/shared/domain</code>. Une écriture passe par une commande du
 contrat (<a href="../adr/0005-journal-un-fait-un-chemin/">ADR-0005</a>, <a href="../adr/0008-nommage-contrat/">ADR-0008</a>).</p>
-<p><strong>Garde-fous</strong> (lot 2) :
-- ESLint <code>no-restricted-imports</code> (<code>eslint.config.js</code>), bloquant en CI (<code>npm run lint:errors</code>). Les exceptions sont nommées dans la configuration et disparaissent au lot 3.
-- Cliquet <code>scripts/check-quality-ratchet.js</code> : les compteurs ci-dessous ne peuvent que baisser. Détail : <code>node scripts/check-quality-ratchet.js --list &lt;compteur&gt;</code>.
-- Case « règles métier dans <code>src/shared/domain</code> » du modèle de PR (<code>.github/pull_request_template.md</code>).</p>
+<p><strong>Garde-fous</strong> (lot 2) :</p>
+<ul>
+<li>ESLint <code>no-restricted-imports</code> (<code>eslint.config.js</code>), bloquant en CI (<code>npm run lint:errors</code>). Les exceptions sont nommées dans la configuration et disparaissent au lot 3.</li>
+<li>Cliquet <code>scripts/check-quality-ratchet.js</code> : les compteurs ci-dessous ne peuvent que baisser. Détail : <code>node scripts/check-quality-ratchet.js --list &lt;compteur&gt;</code>.</li>
+<li>Case « règles métier dans <code>src/shared/domain</code> » du modèle de PR (<code>.github/pull_request_template.md</code>).</li>
+</ul>
 <p><strong>État de départ</strong> (dev, 2026-11-20, hors tests, un fichier compte une fois) :</p>
 <table>
 <thead>
