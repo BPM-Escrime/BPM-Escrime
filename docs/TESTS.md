@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 106 | 1098 |
+| `src/shared/utils/` | 106 | 1100 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 22 |
@@ -120,12 +120,12 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 41 | 382 |
-| `src/main/` | 262 | 2621 |
+| `src/main/` | 262 | 2623 |
 | `src/renderer/services/` | 15 | 62 |
-| `src/renderer/hooks/` | 70 | 385 |
-| `src/renderer/components/` | 226 | 1535 |
+| `src/renderer/hooks/` | 70 | 387 |
+| `src/renderer/components/` | 226 | 1536 |
 | E2E Playwright (`e2e/`) | 30 | 71 |
-| `src/remote/` | 74 | 577 |
+| `src/remote/` | 74 | 572 |
 | `src/renderer/api/` | 10 | 47 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -138,13 +138,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 165 | 2187 |
+| `src/shared/domain/` | 165 | 2188 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1055** | **9295** |
+| **Total** | **1055** | **9298** |
 
-Unitaires : 1025 fichiers, 9224 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1025 fichiers, 9227 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -547,7 +547,7 @@ Unitaires : 1025 fichiers, 9224 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/shared/utils/defaultCompetitionSettings.test.ts</code> — 7 tests</summary>
+<summary><code>src/shared/utils/defaultCompetitionSettings.test.ts</code> — 8 tests</summary>
 
 - **buildDefaultCompetitionSettings**
   - arme olympique individuelle : scores selon la catégorie
@@ -557,6 +557,8 @@ Unitaires : 1025 fichiers, 9224 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - Sabre Laser individuel : score max 25 / 25 (provisoire, #2208), 3e place tirée (#2370)
   - Sabre Laser par équipes : pas de 3e place, faute de source (livret 2, XII ; #2370)
   - arme personnalisée : formule et réglages dérivés
+- **signature au tableau (#2941)**
+  - pré-activée à la création, pas pour une épreuve existante sans réglages
 
 </details>
 
@@ -1416,7 +1418,7 @@ Unitaires : 1025 fichiers, 9224 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/poolPdf.test.ts</code> — 39 tests</summary>
+<summary><code>src/shared/utils/pdfExport/poolPdf.test.ts</code> — 40 tests</summary>
 
 - **generatePoolHTML – options export (#932)**
   - feuille vierge sans choix du modèle : tireur, matrice et signature seulement (#2726)
@@ -1428,6 +1430,7 @@ Unitaires : 1025 fichiers, 9224 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - **generatePoolHTML – piste dans l'en-tête (#1653, #2726)**
   - affiche le numéro de piste sans saisie distante (pas de QR)
   - piste de la poule à défaut de celle des QR ; sinon ligne à remplir
+  - place le QR tout à gauche de l'en-tête (#2943)
   - affiche le QR avec le numéro quand la saisie distante est active
 - **generatePoolHTML – en-tête de la feuille arbitre (#2726)**
   - ni « Grille de poule », ni « Grille des scores », ni décompte des matchs joués
@@ -4854,10 +4857,12 @@ Unitaires : 1025 fichiers, 9224 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/refereeAutoRoles.test.ts</code> — 14 tests</summary>
+<summary><code>src/main/engine/commands/refereeAutoRoles.test.ts</code> — 16 tests</summary>
 
 - P puis A et V selon le réglage, écrits dans la table, principal en session et en base
 - jamais deux rencontres simultanées : arbitres en nombre insuffisant, rôles manquants signalés
+- tour %i puis %i : finale et petite finale simultanées (#2931) _(each)_
+- petite finale : assistant et vidéo selon le réglage à partir des demies (#2931)
 - sans replace : matchs déjà arbitrés gardés, leurs arbitres occupés sur le tour
 - dryRun : rien d’écrit ; tour inconnu : match\_not\_found
 - contrat : round exigé avec tableauRound, et seulement avec lui
@@ -8540,7 +8545,7 @@ Unitaires : 1025 fichiers, 9224 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/useCompetitionRestore.test.tsx</code> — 5 tests</summary>
+<summary><code>src/renderer/hooks/useCompetitionRestore.test.tsx</code> — 7 tests</summary>
 
 - **useCompetitionRestore – nombre de pistes (#1653)**
   - par défaut : une piste par poule à partir de la première piste
@@ -8548,6 +8553,9 @@ Unitaires : 1025 fichiers, 9224 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - conserve la fin de plage choisie (piste 4 à 14 pour 9 poules)
   - clamp au nombre de poules quand les poules rétrécissent
   - ne modifie pas la fin de plage quand seule la première piste change
+- **useCompetitionRestore – pistes retenues par l’opérateur (#2929)**
+  - 11 pistes pour 10 poules : le nombre de poules ne les remplace pas
+  - 5 pistes pour 10 poules, puis nouveau tour : 5 pistes proposées
 
 </details>
 
@@ -9888,12 +9896,13 @@ Unitaires : 1025 fichiers, 9224 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/TableauView.test.tsx</code> — 27 tests</summary>
+<summary><code>src/renderer/components/TableauView.test.tsx</code> — 28 tests</summary>
 
 - **TableauView**
   - génère un tableau de 8 pour 5 à 8 tireurs (7 matchs, byes inclus)
   - place chaque tireur éligible une seule fois au premier tour
   - exclut les tireurs abandon / forfait / exclu du tableau
+  - petite finale à droite de la finale, même hauteur, avec ses affectations (#2931)
   - ajoute une petite finale (round 3) avec thirdPlaceMatch
   - en lecture seule, ne génère ni ne modifie le tableau
   - affiche les noms des tireurs et ouvre la saisie de score au clic sur un match
@@ -13340,21 +13349,15 @@ Unitaires : 1025 fichiers, 9224 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/remote/js/refereeScoreInput.test.ts</code> — 10 tests</summary>
+<summary><code>src/remote/js/refereeScoreInput.test.ts</code> — 4 tests</summary>
 
 - **setup : contrôles construits**
   - crée un bouton CA par tireur, sans crayon ni modale de correction
   - est idempotent : un second setup ne duplique rien
+- **pas de bouton « V » (#2937)**
+  - escrime olympique avec score limite : aucun bouton de victoire
 - **contre-attaque « CA »**
   - visible seulement si le réglage du poste est allumé (applySession)
-- **victoire « V » (score limite, escrime olympique)**
-  - crée un bouton V par tireur dans la rangée des cartons
-  - visible en olympique avec score limite ; caché au Sabre Laser, en barème perso ou sans limite
-  - score limite reçu du serveur : mémorisé et bouton V affiché (setLimit)
-  - V porte le tireur à 15 et propose la fin du match
-  - suit le score limite du match (5 en poule)
-  - touche refusée (match non commencé, appareil maître) : pas de fin de match
-  - score limite déjà atteint par un tireur : V sans effet
 
 </details>
 
@@ -13531,7 +13534,7 @@ Unitaires : 1025 fichiers, 9224 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/remote/overlayScores.test.ts</code> — 17 tests</summary>
+<summary><code>src/remote/overlayScores.test.ts</code> — 18 tests</summary>
 
 - **overlay.html : position des scores**
   - chaque panneau place le score avant le nom (hypothèse du CSS)
@@ -13556,6 +13559,8 @@ Unitaires : 1025 fichiers, 9224 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - le résultat reste affiché pendant le gel, puis l’état le plus récent s’applique
   - une mise à jour du combat affiché s’applique aussitôt
   - retour à l’attente : le combat en attente est abandonné
+- **overlay.html : vainqueur (#2907)**
+  - seulement sur un combat terminé, à partir du champ transmis, jamais du score
 
 </details>
 
@@ -14968,12 +14973,13 @@ Unitaires : 1025 fichiers, 9224 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/shared/domain/durations/matchDurations.test.ts</code> — 18 tests</summary>
+<summary><code>src/shared/domain/durations/matchDurations.test.ts</code> — 19 tests</summary>
 
 - **matchDurations (#1965)**
   - valeurs par défaut : poule d’épée 3 min 30, tableau de sabre 8 min
   - score différent : durée proportionnelle (relais 45 touches)
-  - arme L / C : depuis le chrono et le score, jamais 0
+  - sabre laser : 3 min en poule et en tableau, quel que soit le score (#2935)
+  - arme C : depuis le chrono et le score, jamais 0
   - priorité : réglage \> historique (≥ 30 matchs) \> défaut
   - clé précise sans valeur : remonte à la clé plus large
   - mélange : suit la formule avec 0, 3, 5, 10 et 20 matchs mesurés
