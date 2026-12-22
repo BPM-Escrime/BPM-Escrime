@@ -68,7 +68,9 @@ const BUDGETS = {
   // actions sont en failed. corrige ») : `dev` dépassait de 0.01 MiB (total ≈ 11.11 MiB).
   // Relevé de 11.2 à 11.25 MiB (22 déc. 2026, accord du mainteneur) : déplacement de plusieurs
   // matchs (#2911) ; `dev` était à moins de 1 Ko du budget après dompurify 3.5.2 (#2916).
-  total: 11.25 * MiB,
+  // Relevé de 11.25 à 12 MiB (22 déc. 2026, demande explicite de l'utilisateur : « relève
+  // directement à 12 ») : marge pour les prochaines fonctions.
+  total: 12 * MiB,
 };
 
 function walkJsFiles(dir) {
