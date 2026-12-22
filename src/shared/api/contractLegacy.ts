@@ -353,6 +353,7 @@ export const LEGACY_RIGHTS: Readonly<Record<string, LegacyRight>> = {
   setRefereeAvailability: 'referees:write',
   setRefereeingSettings: 'referees:write',
   setRemoteCardAnnounce: 'remote:admin',
+  setRemoteMultiAccess: 'remote:admin',
   setRemoteLogo: 'remote:admin',
   setRemoteShowPhotos: 'remote:admin',
   setRemoteStripCount: 'remote:admin',

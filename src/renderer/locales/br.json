@@ -1614,6 +1614,8 @@
     "org_note_show": "Diskouez",
     "hide": "✕ Kuzhat",
     "org_note_visible": "● Notenn gwelus war ar c'hiosk",
+    "multi_access": "Moned liesdafar",
+    "multi_access_hint": "Meur a benveg barn war ar memes roudenn",
     "common_pwd": "Ger-tremen boutin",
     "common_pwd_placeholder": "An holl dachennoù · 8 arouezenn d'an nebeutañ (goullo = digor)",
     "apply_all_strips": "Arloañ d'an holl dachennoù",

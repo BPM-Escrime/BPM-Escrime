@@ -3,6 +3,7 @@
  * Extrait de RemoteScoreServer : l'état reste dans le serveur, exposé par accesseurs (contexte).
  * Licensed under GPL-3.0
  */
+import { releaseExtraDevices } from './refereeSeat';
 import {
   RemoteSession,
   DisplayTheme,
@@ -41,6 +42,7 @@ export interface SessionSettingsContext {
   readonly session: S['session'];
   sessionBlackCardEnabled: S['sessionBlackCardEnabled'];
   sessionCardAnnounce: S['sessionCardAnnounce'];
+  sessionMultiAccess: S['sessionMultiAccess'];
   sessionKioskViews: S['sessionKioskViews'];
   sessionModernRules: S['sessionModernRules'];
   sessionCategory: S['sessionCategory'];
@@ -200,6 +202,13 @@ export function updateBlackCardEnabled(ctx: SessionSettingsContext, value: boole
   }
 }
 
+/** Accès multi-points (ADR-0101) : coupé, les appareils en trop sont déconnectés */
+export function updateMultiAccess(ctx: SessionSettingsContext, value: boolean): void {
+  if (!ctx.session) throw new Error('Aucune session active');
+  ctx.sessionMultiAccess = value;
+  if (!value && !ctx.isTrainingMode) releaseExtraDevices(ctx.io.sockets.sockets.values());
+}
+
 export function updateCardAnnounce(ctx: SessionSettingsContext, value: boolean): void {
   if (!ctx.session) throw new Error('Aucune session active');
   ctx.sessionCardAnnounce = value;
@@ -354,6 +363,7 @@ export const SESSION_SETTINGS_CONTEXT_KEYS = {
     'session',
     'sessionBlackCardEnabled',
     'sessionCardAnnounce',
+    'sessionMultiAccess',
     'sessionKioskViews',
     'sessionModernRules',
     'sessionCategory',

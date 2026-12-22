@@ -214,6 +214,7 @@ import {
   refreshCompetitionSettings,
   updateBlackCardEnabled,
   updateCardAnnounce,
+  updateMultiAccess,
   updateTheme,
   updateArenaTheme,
   clearArenaThemeOverride,
@@ -294,6 +295,7 @@ export class RemoteScoreServer {
     string,
     { scoreA: SessionScore; scoreB: SessionScore; status: string }
   > = new Map(); // Scores en mémoire
+  private sessionMultiAccess = false; // ADR-0101
   private sessionShowPhotos: boolean = false; // Afficher les photos des combattants avant le combat
   private sessionCardAnnounce: boolean = false; // Annoncer les cartons avec raison sur les affichages
   private sessionRefereeFeatureEnabled: boolean = false; // Fonctionnalité gestion arbitres activée
@@ -1019,8 +1021,7 @@ export class RemoteScoreServer {
     return updateMatchArena(this.arenaQueueCtx, ...args);
   }
 
-  // Trace du serveur distant via le logger (#1773) : alertes sécurité en WARN,
-  // traces de routage du score en DEBUG (silencieuses en production).
+  // Trace (#1773) : alertes sécurité en WARN, routage du score en DEBUG (muet en production)
   private logDiag(msg: string): void {
     if (msg.startsWith('[Sécurité]')) logger.warn(NET, msg);
     else logger.debug(NET, msg);
@@ -1332,6 +1333,10 @@ export class RemoteScoreServer {
   /** Active/désactive le carton noir à chaud (propriétés compétition modifiées en cours de session) */
   public updateBlackCardEnabled(value: boolean): void {
     return updateBlackCardEnabled(this.sessionSettingsCtx, value);
+  }
+
+  public updateMultiAccess(value: boolean): void {
+    return updateMultiAccess(this.sessionSettingsCtx, value);
   }
 
   public updateCardAnnounce(value: boolean): void {

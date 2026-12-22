@@ -1614,6 +1614,8 @@
     "org_note_show": "Afficher",
     "hide": "✕ Masquer",
     "org_note_visible": "● Note visible sur le kiosk",
+    "multi_access": "Accès multi-points",
+    "multi_access_hint": "Plusieurs appareils d’arbitrage sur une même piste",
     "common_pwd": "MDP Pistes",
     "common_pwd_placeholder": "Toutes les pistes · 8 car. min. (vide = accès libre)",
     "apply_all_strips": "Appliquer à toutes les pistes",

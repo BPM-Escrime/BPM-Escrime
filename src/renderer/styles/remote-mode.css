@@ -148,3 +148,25 @@
   border-color: #334155;
   background: #1e293b;
 }
+
+/* MDP Pistes et accès multi-points, alignés sur les cartes Pistes et Affichage (#2921) */
+.rsm-pwd-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.rsm-multi-access {
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.rsm-multi-access.active,
+.theme-dark .rsm-multi-access.active {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #fff;
+}

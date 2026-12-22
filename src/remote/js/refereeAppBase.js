@@ -516,7 +516,7 @@ class RefereeAppBase {
 
     this.socket.on('connect', () => {
       this.updateConnectionStatus(true);
-      this.socket.emit('join_arena', { arenaId: this.arenaId, role: 'referee' });
+      window.BPRefereeSeat.join(window, this, _screenId);
       this.socket.emit('client:register', {
         clientType: 'referee',
         arenaId: this.arenaId,

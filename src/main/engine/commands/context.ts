@@ -138,6 +138,7 @@ export type RemoteServerHandle = Pick<
   | 'updateStripCount'
   | 'updateShowPhotos'
   | 'updateCardAnnounce'
+  | 'updateMultiAccess'
   | 'updateTheme'
   | 'updateArenaTheme'
   | 'clearArenaThemeOverride'

@@ -1614,6 +1614,8 @@
     "org_note_show": "顯示",
     "hide": "✕ 隱藏",
     "org_note_visible": "● 通告已在資訊站顯示",
+    "multi_access": "多裝置連接",
+    "multi_access_hint": "同一劍道可使用多部裁判裝置",
     "common_pwd": "共用密碼",
     "common_pwd_placeholder": "所有劍道 · 最少 8 個字元（留空＝公開存取）",
     "apply_all_strips": "套用至所有劍道",

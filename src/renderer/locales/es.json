@@ -1614,6 +1614,8 @@
     "org_note_show": "Mostrar",
     "hide": "✕ Ocultar",
     "org_note_visible": "● Nota visible en el quiosco",
+    "multi_access": "Acceso multidispositivo",
+    "multi_access_hint": "Varios dispositivos de arbitraje en la misma pista",
     "common_pwd": "Contraseña común",
     "common_pwd_placeholder": "Todas las pistas · 8 car. mín. (vacío = acceso libre)",
     "apply_all_strips": "Aplicar a todas las pistas",

@@ -1614,6 +1614,8 @@
     "org_note_show": "Mostra",
     "hide": "✕ Nascondi",
     "org_note_visible": "● Nota visibile sul kiosk",
+    "multi_access": "Accesso multi-dispositivo",
+    "multi_access_hint": "Più dispositivi di arbitraggio sulla stessa pedana",
     "common_pwd": "Password comune",
     "common_pwd_placeholder": "Tutte le pedane · min. 8 car. (vuoto = accesso libero)",
     "apply_all_strips": "Applica a tutte le pedane",

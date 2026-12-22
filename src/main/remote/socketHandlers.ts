@@ -3,6 +3,7 @@
  * Extrait de RemoteScoreServer : l'état reste dans le serveur, exposé par accesseurs (contexte).
  * Licensed under GPL-3.0
  */
+import { deviceIdOf, refuseSeat, seatTaken } from './refereeSeat';
 import type { Socket } from 'socket.io';
 import type { CardReason } from '../../shared/types';
 import { normalizeIp, isLoopbackAddress } from './network';
@@ -55,6 +56,7 @@ export interface SocketHandlersContext extends ArenaRulesContext {
   readonly session: S['session'];
   readonly sessionBlackCardEnabled: S['sessionBlackCardEnabled'];
   readonly sessionCardAnnounce: S['sessionCardAnnounce'];
+  readonly sessionMultiAccess: S['sessionMultiAccess'];
   readonly sessionPoolTimerSeconds: S['sessionPoolTimerSeconds'];
   readonly sessionRefereeFeatureEnabled: S['sessionRefereeFeatureEnabled'];
   readonly sessionRestSeconds: S['sessionRestSeconds'];
@@ -64,6 +66,29 @@ export interface SocketHandlersContext extends ArenaRulesContext {
   readonly socketsPerIp: S['socketsPerIp'];
   readonly teamArenaState: S['teamArenaState'];
   readonly trainingCustomRules: S['trainingCustomRules'];
+}
+
+/** Place d'arbitrage d'une piste : refusée à un second appareil (ADR-0101) */
+function takeSeat(
+  ctx: SocketHandlersContext,
+  socket: Socket,
+  seat: string,
+  rawDeviceId: unknown
+): boolean {
+  const deviceId = deviceIdOf(rawDeviceId, socket.id);
+  const sockets = ctx.io.sockets?.sockets?.values() ?? [];
+  // Entraînement : le lobby attribue les pistes et permet de les reprendre (#1500)
+  if (
+    !ctx.sessionMultiAccess &&
+    !ctx.isTrainingMode &&
+    seatTaken(sockets, seat, deviceId, socket.id)
+  ) {
+    logger.info(LogCategory.NETWORK, `Appareil refusé, place prise : ${seat}`);
+    refuseSeat(socket);
+    return false;
+  }
+  Object.assign((socket.data ??= {}), { refereeSeat: seat, refereeDeviceId: deviceId });
+  return true;
 }
 
 export function setupSocketHandlers(ctx: SocketHandlersContext): void {
@@ -122,96 +147,100 @@ export function setupSocketHandlers(ctx: SocketHandlersContext): void {
     });
 
     // Gestion des arènes
-    socket.on('join_arena', (data: { arenaId: string; role?: string; lastSeen?: number }) => {
-      if (!data || typeof data.arenaId !== 'string' || !data.arenaId) return;
-      logger.info(
-        LogCategory.NETWORK,
-        `Client ${socket.id} joining arena ${data.arenaId} as ${data.role || 'spectator'}`
-      );
-      if (data.role === 'referee') {
-        if (!ctx.checkArenaAuth(data.arenaId, socket.handshake.headers.cookie as string)) {
-          socket.emit('auth_error', { message: 'Authentification requise' });
-          socket.disconnect(true);
-          return;
-        }
-        // Tablette présente sur l'arène : sa sous-piste lui reste (#2300)
-        (socket.data ??= {}).refereeArenaId = data.arenaId;
-      }
-      socket.join(`arena:${data.arenaId}`);
-
-      const arena = ctx.getArena(data.arenaId);
-      if (!arena && ctx.session) {
-        // Arène inconnue mais session active → débloquer l'arbitre
-        socket.emit(`arena:${data.arenaId}:update`, {
-          arenaId: data.arenaId,
-          match: null,
-          status: 'idle',
-          showPhotos: ctx.sessionShowPhotos,
-          cardAnnounce: ctx.sessionCardAnnounce,
-          theme: ctx.sessionTheme,
-          refereeFeatureEnabled: ctx.sessionRefereeFeatureEnabled,
-          blackCardEnabled: ctx.sessionBlackCardEnabled,
-          referees: ctx.getSessionReferees(),
-        });
-      }
-      if (arena) {
-        const override = ctx.arenaThemeOverrides.get(data.arenaId);
-
-        // Replay des événements manqués si lastSeen fourni
-        if (data.lastSeen && data.lastSeen > 0) {
-          const buf = ctx.arenaEventBuffer.get(data.arenaId) ?? [];
-          const missed = buf.filter(e => e.timestamp > data.lastSeen!);
-          if (missed.length > 0) {
-            socket.emit(`arena:${data.arenaId}:replay`, {
-              events: missed.map(e => e.event),
-            });
-            return; // pas besoin d'envoyer l'état courant séparément
+    socket.on(
+      'join_arena',
+      (data: { arenaId: string; role?: string; lastSeen?: number; deviceId?: string }) => {
+        if (!data || typeof data.arenaId !== 'string' || !data.arenaId) return;
+        logger.info(
+          LogCategory.NETWORK,
+          `Client ${socket.id} joining arena ${data.arenaId} as ${data.role || 'spectator'}`
+        );
+        if (data.role === 'referee') {
+          if (!ctx.checkArenaAuth(data.arenaId, socket.handshake.headers.cookie as string)) {
+            socket.emit('auth_error', { message: 'Authentification requise' });
+            socket.disconnect(true);
+            return;
           }
+          if (!takeSeat(ctx, socket, `arena:${data.arenaId}`, data.deviceId)) return;
+          // Tablette présente sur l'arène : sa sous-piste lui reste (#2300)
+          (socket.data ??= {}).refereeArenaId = data.arenaId;
         }
+        socket.join(`arena:${data.arenaId}`);
 
-        // Sinon : état courant complet
-        const isPoolMatch = !!arena.currentMatch?.poolId;
-        socket.emit(`arena:${data.arenaId}:update`, {
-          arenaId: data.arenaId,
-          match: arena.currentMatch,
-          scoreA: arena.currentMatch?.scoreA,
-          scoreB: arena.currentMatch?.scoreB,
-          // Chrono du match en cours (repris après un redémarrage, #1829)
-          ...(arena.status === 'in_progress' && arena.currentMatch?.clockSeconds !== undefined
-            ? { time: arena.currentMatch.clockSeconds, timerStatus: 'paused' as const }
-            : {}),
-          status: arena.status,
-          swapped: arena.swapped ?? false,
-          leftHanded: arena.leftHanded ?? false,
-          showPhotos: ctx.sessionShowPhotos,
-          cardAnnounce: ctx.sessionCardAnnounce,
-          theme: override?.theme ?? ctx.sessionTheme,
-          customTheme: override?.customTheme,
-          screenThemes: ctx.arenaScreenThemes.get(data.arenaId),
-          fencerA: arena.currentMatch?.fencerA,
-          fencerB: arena.currentMatch?.fencerB,
-          // Cartons en cours : un overlay rechargé les retrouve (#2845)
-          cardsA: ctx.arenaCards.get(data.arenaId)?.cardsA ?? [],
-          cardsB: ctx.arenaCards.get(data.arenaId)?.cardsB ?? [],
-          refereeFeatureEnabled: ctx.sessionRefereeFeatureEnabled,
-          blackCardEnabled: ctx.sessionBlackCardEnabled,
-          referees: ctx.getSessionReferees(),
-          refereeSelected: ctx.arenaRefereeSelected.get(data.arenaId) ?? false,
-          // Heure annoncée de la piste, jamais l'estimée (docs/adr/0079 §9)
-          announced: ctx.announced.forArena(arena),
-          timerDuration: isPoolMatch ? ctx.sessionPoolTimerSeconds : ctx.sessionTableTimerSeconds,
-          restSeconds: ctx.sessionRestSeconds,
-          // Score limite et rangs du tableau : cartons P de la tablette (#2214)
-          ...arenaMatchRules(ctx, arena.currentMatch),
-          ...(ctx.isTrainingMode && ctx.trainingCustomRules
-            ? { trainingCustomRules: ctx.trainingCustomRules }
-            : {}),
-          ...(arena.status === 'finished' && {
-            nextMatch: ctx.peekNextMatch(data.arenaId),
-          }),
-        });
+        const arena = ctx.getArena(data.arenaId);
+        if (!arena && ctx.session) {
+          // Arène inconnue mais session active → débloquer l'arbitre
+          socket.emit(`arena:${data.arenaId}:update`, {
+            arenaId: data.arenaId,
+            match: null,
+            status: 'idle',
+            showPhotos: ctx.sessionShowPhotos,
+            cardAnnounce: ctx.sessionCardAnnounce,
+            theme: ctx.sessionTheme,
+            refereeFeatureEnabled: ctx.sessionRefereeFeatureEnabled,
+            blackCardEnabled: ctx.sessionBlackCardEnabled,
+            referees: ctx.getSessionReferees(),
+          });
+        }
+        if (arena) {
+          const override = ctx.arenaThemeOverrides.get(data.arenaId);
+
+          // Replay des événements manqués si lastSeen fourni
+          if (data.lastSeen && data.lastSeen > 0) {
+            const buf = ctx.arenaEventBuffer.get(data.arenaId) ?? [];
+            const missed = buf.filter(e => e.timestamp > data.lastSeen!);
+            if (missed.length > 0) {
+              socket.emit(`arena:${data.arenaId}:replay`, {
+                events: missed.map(e => e.event),
+              });
+              return; // pas besoin d'envoyer l'état courant séparément
+            }
+          }
+
+          // Sinon : état courant complet
+          const isPoolMatch = !!arena.currentMatch?.poolId;
+          socket.emit(`arena:${data.arenaId}:update`, {
+            arenaId: data.arenaId,
+            match: arena.currentMatch,
+            scoreA: arena.currentMatch?.scoreA,
+            scoreB: arena.currentMatch?.scoreB,
+            // Chrono du match en cours (repris après un redémarrage, #1829)
+            ...(arena.status === 'in_progress' && arena.currentMatch?.clockSeconds !== undefined
+              ? { time: arena.currentMatch.clockSeconds, timerStatus: 'paused' as const }
+              : {}),
+            status: arena.status,
+            swapped: arena.swapped ?? false,
+            leftHanded: arena.leftHanded ?? false,
+            showPhotos: ctx.sessionShowPhotos,
+            cardAnnounce: ctx.sessionCardAnnounce,
+            theme: override?.theme ?? ctx.sessionTheme,
+            customTheme: override?.customTheme,
+            screenThemes: ctx.arenaScreenThemes.get(data.arenaId),
+            fencerA: arena.currentMatch?.fencerA,
+            fencerB: arena.currentMatch?.fencerB,
+            // Cartons en cours : un overlay rechargé les retrouve (#2845)
+            cardsA: ctx.arenaCards.get(data.arenaId)?.cardsA ?? [],
+            cardsB: ctx.arenaCards.get(data.arenaId)?.cardsB ?? [],
+            refereeFeatureEnabled: ctx.sessionRefereeFeatureEnabled,
+            blackCardEnabled: ctx.sessionBlackCardEnabled,
+            referees: ctx.getSessionReferees(),
+            refereeSelected: ctx.arenaRefereeSelected.get(data.arenaId) ?? false,
+            // Heure annoncée de la piste, jamais l'estimée (docs/adr/0079 §9)
+            announced: ctx.announced.forArena(arena),
+            timerDuration: isPoolMatch ? ctx.sessionPoolTimerSeconds : ctx.sessionTableTimerSeconds,
+            restSeconds: ctx.sessionRestSeconds,
+            // Score limite et rangs du tableau : cartons P de la tablette (#2214)
+            ...arenaMatchRules(ctx, arena.currentMatch),
+            ...(ctx.isTrainingMode && ctx.trainingCustomRules
+              ? { trainingCustomRules: ctx.trainingCustomRules }
+              : {}),
+            ...(arena.status === 'finished' && {
+              nextMatch: ctx.peekNextMatch(data.arenaId),
+            }),
+          });
+        }
       }
-    });
+    );
 
     socket.on('join_pool', (data: { arenaId: string }) => {
       if (!data || typeof data.arenaId !== 'string' || !data.arenaId) return;
@@ -298,7 +327,7 @@ export function setupSocketHandlers(ctx: SocketHandlersContext): void {
     // ── Format arène Sabre Laser équipe : saisie temps réel ────────────────────
     // Room dédiée `team-arena:{arenaId}`, événements `team_*` — aucun recouvrement
     // avec les événements `arena_control`/`join_arena` du scoring individuel.
-    socket.on('join_team_arena', (data: { arenaId: string; role?: string }) => {
+    socket.on('join_team_arena', (data: { arenaId: string; role?: string; deviceId?: string }) => {
       if (!data || typeof data.arenaId !== 'string' || !data.arenaId) return;
       if (
         data.role === 'referee' &&
@@ -308,6 +337,11 @@ export function setupSocketHandlers(ctx: SocketHandlersContext): void {
         socket.disconnect(true);
         return;
       }
+      if (
+        data.role === 'referee' &&
+        !takeSeat(ctx, socket, `team-arena:${data.arenaId}`, data.deviceId)
+      )
+        return;
       socket.join(`team-arena:${data.arenaId}`);
       socket.emit('team_arena_state', ctx.getPublicTeamArenaState(data.arenaId));
     });
@@ -499,6 +533,7 @@ export const SOCKET_HANDLERS_CONTEXT_KEYS = {
     'session',
     'sessionBlackCardEnabled',
     'sessionCardAnnounce',
+    'sessionMultiAccess',
     'sessionPoolTimerSeconds',
     'sessionRefereeFeatureEnabled',
     'sessionRestSeconds',

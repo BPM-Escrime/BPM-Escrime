@@ -1614,6 +1614,8 @@
     "org_note_show": "Mostra",
     "hide": "✕ Amaga",
     "org_note_visible": "● Nota visible al quiosc",
+    "multi_access": "Accés multidispositiu",
+    "multi_access_hint": "Diversos dispositius d’arbitratge a la mateixa pista",
     "common_pwd": "Contrasenya comuna",
     "common_pwd_placeholder": "Totes les pistes · 8 car. mín. (buit = accés lliure)",
     "apply_all_strips": "Aplica a totes les pistes",

@@ -1614,6 +1614,8 @@
     "org_note_show": "Anzeigen",
     "hide": "✕ Ausblenden",
     "org_note_visible": "● Hinweis im Kiosk sichtbar",
+    "multi_access": "Mehrgerätezugriff",
+    "multi_access_hint": "Mehrere Kampfrichtergeräte auf derselben Bahn",
     "common_pwd": "Gemeinsames Passwort",
     "common_pwd_placeholder": "Alle Bahnen · mind. 8 Zeichen (leer = freier Zugang)",
     "apply_all_strips": "Auf alle Bahnen anwenden",
