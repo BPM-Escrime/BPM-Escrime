@@ -56,6 +56,7 @@ const Host: React.FC<{
   onBracketsSpy?: (b: unknown[]) => void;
   competitionId?: string;
   client?: BpmClient;
+  arenaCount?: number;
 }> = ({
   ranking,
   onMatchesSpy,
@@ -67,6 +68,7 @@ const Host: React.FC<{
   onBracketsSpy,
   competitionId,
   client,
+  arenaCount,
 }) => {
   const [matches, setMatches] = useState<TableauMatch[]>(initial);
   return (
@@ -75,6 +77,7 @@ const Host: React.FC<{
         <ConfirmProvider>
           <TableauView
             competitionId={competitionId}
+            arenaCount={arenaCount}
             ranking={ranking}
             matches={matches}
             onMatchesChange={m => {
@@ -190,7 +193,8 @@ describe('TableauView', () => {
           replace: false,
         })
       );
-      fireEvent.click(screen.getAllByLabelText('Remplacer')[0]);
+      fireEvent.click(screen.getByRole('button', { name: /Options/ }));
+      fireEvent.click(screen.getByLabelText('Remplacer'));
       fireEvent.click(screen.getAllByRole('button', { name: 'Affecter les arbitres' })[0]);
       await waitFor(() =>
         expect(call).toHaveBeenLastCalledWith('assignReferees', {
@@ -200,6 +204,16 @@ describe('TableauView', () => {
           replace: true,
         })
       );
+    });
+
+    it('pistes : case sous chaque tour, cocher attribue les pistes (#2928)', async () => {
+      const spy = vi.fn();
+      render(<Host ranking={rankingOf(8)} onMatchesSpy={spy} arenaCount={2} />);
+      const boxes = await screen.findAllByRole('checkbox', { name: 'Assignation auto des pistes' });
+      expect(boxes).toHaveLength(3);
+      fireEvent.click(boxes[0]);
+      const last: TableauMatch[] = spy.mock.calls[spy.mock.calls.length - 1][0];
+      expect(last.some(m => m.arena != null)).toBe(true);
     });
 
     it('manques rendus par le moteur : affichés traduits', async () => {

@@ -1,5 +1,6 @@
 /**
  * BPM - Escrime - Affectation automatique des arbitres d'un tour du tableau (docs/adr/0084 §5, §9)
+ * La case « Remplacer » est dans le menu Options du tableau (#2928).
  * Bouton frère de l'en-tête du tour (jamais dans le bouton replier / déplier) : appelle
  * assignReferees { scope: 'tableauRound', round, replace } ; l'écran relit l'état sur le signal du
  * moteur. Manques et conflits rendus sont affichés, traduits.
@@ -18,6 +19,8 @@ interface TableauRoundRefereesProps {
   round: number;
   /** Tour entièrement joué : plus rien à affecter */
   played: boolean;
+  /** Réaffecter aussi les matchs déjà arbitrés */
+  replace: boolean;
 }
 
 /** Libellés des rôles et des motifs de conflit (clés statiques) */
@@ -33,11 +36,11 @@ export const TableauRoundReferees: React.FC<TableauRoundRefereesProps> = ({
   competitionId,
   round,
   played,
+  replace,
 }) => {
   const { t } = useTranslation();
   const client = useBpmClient();
   const { showToast } = useToast();
-  const [replace, setReplace] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const run = async () => {
@@ -79,28 +82,17 @@ export const TableauRoundReferees: React.FC<TableauRoundRefereesProps> = ({
   };
 
   return (
-    <div className="tableau-round-referees">
-      <Button
-        size="sm"
-        loading={busy}
-        disabledReason={played && t('tableauReferee.round_played')}
-        onClick={e => {
-          e.stopPropagation();
-          void run();
-        }}
-      >
-        {t('tableauReferee.round_assign')}
-      </Button>
-      <label className="tableau-round-referees-replace">
-        <input
-          type="checkbox"
-          checked={replace}
-          onChange={e => setReplace(e.target.checked)}
-          disabled={played}
-        />
-        {t('tableauReferee.round_replace')}
-      </label>
-    </div>
+    <Button
+      size="sm"
+      loading={busy}
+      disabledReason={played && t('tableauReferee.round_played')}
+      onClick={e => {
+        e.stopPropagation();
+        void run();
+      }}
+    >
+      {t('tableauReferee.round_assign')}
+    </Button>
   );
 };
 
