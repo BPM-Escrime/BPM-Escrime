@@ -1,6 +1,6 @@
 # ADR-0104 — Les cartons des matchs individuels passent par le moteur
 
-- **Statut** : Proposée
+- **Statut** : Proposée (questions tranchées le 2026-12-22)
 - **Date** : 2026-12-22
 - **Tickets** : #2187 ; suite annoncée par l'[ADR-0028](0028-cartons-equipe-moteur.md) (question 7)
 
@@ -37,17 +37,15 @@ expectedRevision?, commandId? }` : exactement un de `reason` (type calculé par
    `recordMatchEvents` ne porte plus que touches, sorties et chrono.
    `replaceSimulatedMatchEvents` et l'entraînement ne changent pas.
 
-## Questions à trancher par le mainteneur
+## Questions tranchées (le 2026-12-22, choix recommandés retenus)
 
-1. **Tablette** : elle n'envoie aujourd'hui que la liste des types. Recommandé : envoyer le motif
-   avec chaque carton (évolution de `arena_control`). Autre choix : `type` seul, groupe complété
-   ensuite par le Directoire technique.
-2. **Groupe à compléter** : faut-il une commande dès le premier lot, ou annuler puis redonner le
-   carton suffit-il (recommandé) ?
-3. **Escalade entre matchs** : limitée au match (recommandé, t.159) ?
+1. **Tablette** : elle envoie le motif avec chaque carton (évolution de `arena_control`).
+2. **Groupe à compléter** : pas de commande dédiée ; annuler le carton puis le redonner avec son
+   motif.
+3. **Escalade** : limitée au match (t.159).
 
 ## Conséquences
 
 - Le journal grossit d'un événement par carton ; les cartons survivent à un rejeu.
-- Une migration et un changement du protocole de la tablette (selon la question 1).
+- Une migration et un changement du protocole de la tablette.
 - Lots : domaine ; commandes, journal et migration ; écran ; tablette et appareils.
