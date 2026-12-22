@@ -200,3 +200,14 @@ describe('tablette équipe — cartons P (relais FIE, #2227)', () => {
     expect(emitted.filter(([e]) => e === 'team_passivity_card')).toEqual([]);
   });
 });
+
+describe('tablette équipe — un appareil par piste (ADR-0101)', () => {
+  it('annonce son appareil dans join_team_arena', async () => {
+    const { handlers, emitted } = await loadTeamReferee();
+    handlers.connect(undefined);
+    expect(emitted).toContainEqual([
+      'join_team_arena',
+      { arenaId: '1', role: 'referee', deviceId: expect.stringMatching(/\S/) },
+    ]);
+  });
+});

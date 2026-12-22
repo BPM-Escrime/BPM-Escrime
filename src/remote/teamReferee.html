@@ -277,7 +277,8 @@
         socket.on('connect', () => {
           socket.emit('join_team_arena', {
             arenaId,
-            role: 'referee',
+            // La démo ne prend pas de piste (ADR-0101)
+            role: window.BPRefereeSeat.isDemo(window) ? 'spectator' : 'referee',
             deviceId: window.bpScreenId() || undefined,
           });
         });

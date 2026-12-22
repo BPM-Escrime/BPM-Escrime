@@ -73,3 +73,22 @@ describe('jonction de la piste (ADR-0101)', () => {
     expect(win.location.reload).toHaveBeenCalled();
   });
 });
+
+describe('déconnexion d’elle-même (ADR-0101)', () => {
+  it('après 5 minutes sans action : socket coupé et voile', async () => {
+    vi.useFakeTimers();
+    document.body.innerHTML = '';
+    const win = fakeWin();
+    const app = fakeApp();
+    expect(await install(win, () => app)).toBe(true);
+    const tick = win.setInterval.mock.calls[0][0] as () => void;
+    vi.advanceTimersByTime(IDLE_MS - 1);
+    tick();
+    expect(app.socket.disconnect).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    tick();
+    expect(app.socket.disconnect).toHaveBeenCalled();
+    expect(document.getElementById('seat-blocked')?.textContent).toContain('referee.seat_idle');
+    vi.useRealTimers();
+  });
+});

@@ -103,6 +103,7 @@
 
   var api = {
     IDLE_MS: IDLE_MS,
+    isDemo: isDemo,
     join: join,
     showBlocked: showBlocked,
     createIdleWatch: createIdleWatch,

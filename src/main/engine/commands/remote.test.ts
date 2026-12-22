@@ -727,5 +727,7 @@ describe('accès multi-points et message au webhook (ADR-0101, ADR-0102)', () =>
     const input = { url: 'https://example.org/hook', text: 'Plan' };
     expect(await invoke(ctx, 'sendRemoteWebhookMessage', input)).toEqual({ status: 204 });
     expect(send).toHaveBeenCalledWith(input.url, input.text);
+    ctx.remote!.admin!.sendWebhookMessage = async () => ({ success: false, error: 'invalid_url' });
+    expect(await refusal('sendRemoteWebhookMessage', input)).toBe('invalid_url');
   });
 });
