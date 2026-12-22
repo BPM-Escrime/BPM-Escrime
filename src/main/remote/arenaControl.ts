@@ -23,6 +23,9 @@ import { toArenaReferee } from './types';
 import { assignMatchRefereeByCommand } from './scoreCommand';
 import { isArenaBusy, siblingArenas } from './arenaSlots';
 import { takeFromQueue } from './matchQueue';
+import { giveArenaCard, recordDeviceMatchCards } from './arenaCards';
+import type { CardReason } from '../../shared/types';
+import { MATCH_CARD_TYPES, type MatchCardType } from '../../shared/domain/penalties/matchCards';
 import { nextSalveCount, salveAllowed } from '../../shared/domain/arena/salves';
 
 type S = RemoteScoreServer;
@@ -104,6 +107,11 @@ export function handleArenaControl(
     resting?: boolean;
     fencer?: 'A' | 'B';
     cardType?: 'white' | 'yellow' | 'red';
+    /** Carton donné (action `card_given`, docs/adr/0104) */
+    side?: 'A' | 'B';
+    reason?: string;
+    type?: string;
+    commandId?: string;
     /** Zones d'une salve, dans l'ordre de saisie (action `salve`) */
     zones?: string[];
     cardsA?: string[];
@@ -426,6 +434,19 @@ export function handleArenaControl(
         if (data.cardsA !== undefined) currentCards.cardsA = data.cardsA;
         if (data.cardsB !== undefined) currentCards.cardsB = data.cardsB;
         ctx.arenaCards.set(data.arenaId, currentCards);
+        // Appareil de piste : ses nouveaux cartons sont enregistrés (docs/adr/0104 § 7)
+        if (
+          'source' in source &&
+          !ctx.isTrainingMode &&
+          ctx.session?.competitionId &&
+          arena.currentMatch
+        ) {
+          recordDeviceMatchCards(
+            ctx.db,
+            { competitionId: ctx.session.competitionId, matchId: arena.currentMatch.id },
+            { A: data.cardsA, B: data.cardsB }
+          );
+        }
         // Mettre à jour les touches par zone si fournies
         const currentTouches = ctx.arenaTouches.get(data.arenaId) || {
           touchesA: [],
@@ -464,6 +485,29 @@ export function handleArenaControl(
           ...source,
         });
       }
+      break;
+    }
+    case 'card_given': {
+      // Carton d'un match individuel, enregistré au moment du carton (docs/adr/0104 § 7)
+      const competitionId = ctx.session?.competitionId;
+      const matchId = arena.currentMatch?.id;
+      if (ctx.isTrainingMode || !competitionId || !matchId) break;
+      if (cardLock) {
+        ctx.logDiag(`[Cyrano] arène ${data.arenaId} : carton de la tablette refusé`);
+        break;
+      }
+      if (data.side !== 'A' && data.side !== 'B') break;
+      const given =
+        typeof data.reason === 'string'
+          ? { reason: data.reason as CardReason }
+          : MATCH_CARD_TYPES.includes(data.type as MatchCardType)
+            ? { type: data.type as MatchCardType }
+            : null;
+      // Noir : écrit avec le score de fin de match
+      if (!given || data.type === 'black') break;
+      giveArenaCard(ctx.db, { competitionId, matchId }, data.side, given, {
+        commandId: typeof data.commandId === 'string' ? data.commandId : undefined,
+      });
       break;
     }
     case 'add_card':

@@ -14,6 +14,7 @@ import { CommandError, type CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
 import { EVENT, recordEvents } from './eventLog';
 import { withdrawFencer } from './withdrawal';
+import { recordScore } from './sport';
 
 type Ops = typeof matchCardOperations;
 type Handler<N extends keyof Ops> = (
@@ -45,6 +46,7 @@ export function giveMatchCard(
     side: 'A' | 'B';
     reason?: CardReason;
     type?: MatchCardType;
+    score?: { scoreA: number; scoreB: number };
     dryRun?: boolean;
   },
   { now = new Date(), newId = uuidv4 }: Given = {}
@@ -54,15 +56,16 @@ export function giveMatchCard(
   }
   const comp = getCompetitionOrThrow(ctx, input.competitionId);
   const match = matchOrThrow(ctx, comp.id, input.matchId);
+  const matchId = match.id;
   const fencerId = input.side === 'A' ? match.fencerAId : match.fencerBId;
   if (!fencerId) throw new CommandError('match_not_ready', 'Tireur pas encore connu');
   const r = matchCardFor({
     id: newId(),
     at: now,
-    matchId: input.matchId,
+    matchId,
     fencerId,
     given: input.reason !== undefined ? { reason: input.reason } : { type: input.type! },
-    matchCards: ctx.db.getCards(input.matchId).map(c => ({
+    matchCards: ctx.db.getCards(matchId).map(c => ({
       fencerId: c.fencerId,
       type: c.cardType,
       group: c.cardGroup as CardGroup | null,
@@ -80,17 +83,29 @@ export function giveMatchCard(
   }
   const { card } = r;
   const black = card.type === 'black';
-  // Refus du retrait (déjà retiré, tableau terminé…) vérifiés avant toute écriture
+  if (input.score && !black) {
+    throw new CommandError('invalid_input', '« score » : carton noir seulement');
+  }
+  // Refus du score ou du retrait vérifiés avant toute écriture
   const withdrawal = {
     competitionId: comp.id,
     fencerId,
     reason: 'exclusion' as const,
     blackCard: true,
-    matchId: input.matchId,
+    matchId,
   };
-  if (black) withdrawFencer(ctx, { ...withdrawal, dryRun: true });
+  // Score de la tablette ou de l'appareil : identifiant de l'état de session
+  const finish = input.score && {
+    matchId: matchId.startsWith(`${comp.id}-`) ? matchId.slice(comp.id.length + 1) : matchId,
+    ...input.score,
+    winner: input.side === 'A' ? ('B' as const) : ('A' as const),
+    specialStatus: 'exclusion' as const,
+    blackCard: true,
+  };
+  if (finish) recordScore(ctx, comp.id, { ...finish, dryRun: true });
+  else if (black) withdrawFencer(ctx, { ...withdrawal, dryRun: true });
   const out = {
-    matchId: input.matchId,
+    matchId,
     card: {
       id: card.id,
       fencerId,
@@ -120,7 +135,7 @@ export function giveMatchCard(
     {
       type: EVENT.matchCardGiven,
       payload: {
-        matchId: input.matchId,
+        matchId,
         fencerId,
         cardId: card.id,
         type: card.type,
@@ -129,7 +144,8 @@ export function giveMatchCard(
     },
   ]);
   // Même transaction et même commandId (ADR-0016)
-  if (black) withdrawFencer(ctx, withdrawal);
+  if (finish) recordScore(ctx, comp.id, finish);
+  else if (black) withdrawFencer(ctx, withdrawal);
   changed(ctx, comp.id);
   return { dryRun: false, ...out };
 }
@@ -147,8 +163,8 @@ export function cancelMatchCard(
     );
   }
   const comp = getCompetitionOrThrow(ctx, input.competitionId);
-  matchOrThrow(ctx, comp.id, input.matchId);
-  const found = ctx.db.getCards(input.matchId).find(c => c.id === input.cardId);
+  const { id: matchId } = matchOrThrow(ctx, comp.id, input.matchId);
+  const found = ctx.db.getCards(matchId).find(c => c.id === input.cardId);
   if (!found) {
     throw new CommandError('card_not_found', `Carton inconnu dans le match : ${input.cardId}`);
   }
@@ -158,7 +174,7 @@ export function cancelMatchCard(
       'Carton noir : le tireur est retiré ; annuler par la réintégration (reinstateFencer)'
     );
   }
-  const out = { matchId: input.matchId, cardId: input.cardId };
+  const out = { matchId, cardId: input.cardId };
   if (input.dryRun) return { dryRun: true, ...out };
   ctx.db.deleteCard(input.cardId);
   recordEvents(ctx, comp.id, [{ type: EVENT.matchCardCancelled, payload: out }]);

@@ -5882,5 +5882,12 @@
     "undecided": "{{count}} ambiguous fencer(s): pick a member, create one or ignore.",
     "col_category": "Categoria",
     "badge": "Gara"
+  },
+  "matchCards": {
+    "title": "Cartellini dell’assalto",
+    "group": "Gruppo {{group}}",
+    "to_complete": "Gruppo da completare",
+    "cancel": "Annulla il cartellino",
+    "failed": "Annullamento rifiutato: {{message}}"
   }
 }

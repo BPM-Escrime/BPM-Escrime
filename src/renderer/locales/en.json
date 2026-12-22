@@ -5882,5 +5882,12 @@
     "undecided": "{{count}} ambiguous fencer(s): pick a member, create one or ignore.",
     "col_category": "Category",
     "badge": "Competition"
+  },
+  "matchCards": {
+    "title": "Match cards",
+    "group": "Group {{group}}",
+    "to_complete": "Group to be completed",
+    "cancel": "Cancel the card",
+    "failed": "Cancellation refused: {{message}}"
   }
 }

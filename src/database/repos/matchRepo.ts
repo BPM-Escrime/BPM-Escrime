@@ -618,17 +618,24 @@ export class MatchRepo {
   public getCardMatch(
     competitionId: string,
     matchId: string
-  ): { fencerAId: string | null; fencerBId: string | null; poolMatch: boolean } | null {
+  ): {
+    id: string;
+    fencerAId: string | null;
+    fencerBId: string | null;
+    poolMatch: boolean;
+  } | null {
     if (!this.sql.db) return null;
+    // Identifiant en base, ou identifiant de l'état de session d'un match de tableau
     const row = this.sql.queryAll<SqlRow>(
-      `SELECT m.fencer_a_id, m.fencer_b_id, m.pool_id FROM matches m
+      `SELECT m.id, m.fencer_a_id, m.fencer_b_id, m.pool_id FROM matches m
        LEFT JOIN pools p ON p.id = m.pool_id
        LEFT JOIN phases ph ON ph.id = p.phase_id
-       WHERE m.id = ? AND (m.table_id = ? OR ph.competition_id = ?)`,
-      [matchId, competitionId, competitionId]
+       WHERE m.id IN (?, ?) AND (m.table_id = ? OR ph.competition_id = ?)`,
+      [matchId, `${competitionId}-${matchId}`, competitionId, competitionId]
     )[0];
     if (!row) return null;
     return {
+      id: row.id as string,
       fencerAId: (row.fencer_a_id as string | null) ?? null,
       fencerBId: (row.fencer_b_id as string | null) ?? null,
       poolMatch: !!row.pool_id,
@@ -777,7 +784,6 @@ export class MatchRepo {
     if (!this.sql.db) throw new Error('Database not open');
     this.sql.transaction(() => {
       this.sql.run('DELETE FROM match_touches WHERE match_id = ?', [matchId]);
-      this.sql.run('DELETE FROM match_cards WHERE match_id = ?', [matchId]);
       this.sql.run('DELETE FROM match_arena_exits WHERE match_id = ?', [matchId]);
     });
   }

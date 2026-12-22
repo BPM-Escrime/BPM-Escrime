@@ -71,6 +71,8 @@ class RefereeApp extends RefereeAppBase {
 
   // Appui long sur un bouton carton : P retire un carton de passivité (escrime olympique)
   removeCardFromButton(config) {
+    // Carton enregistré : seul le Directoire technique l'annule (ADR-0104)
+    if (!this.isTrainingMode) return this.showNotification(window.T('referee.card_cancel_dt'));
     if (this.isModernFencing && config.cardType === 'white') this.removeLastPassivityCard();
     else this.removeLastCard(config.fencer);
   }
@@ -1121,8 +1123,7 @@ class RefereeApp extends RefereeAppBase {
       this.restSeconds = Math.max(0, data.restSeconds);
       this.updateRestButton();
     }
-    if (typeof data.scoreLimit === 'number')
-      this.scoreLimit = data.scoreLimit; // cartons P (#2214)
+    if (typeof data.scoreLimit === 'number') this.scoreLimit = data.scoreLimit; // cartons P (#2214)
     if (data.passivityRanks !== undefined) this.passivityRanks = data.passivityRanks; // t.124.3, FFE M15+
 
     if (data.trainingCustomRules !== undefined) {

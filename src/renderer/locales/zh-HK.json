@@ -5882,5 +5882,12 @@
     "undecided": "{{count}} ambiguous fencer(s): pick a member, create one or ignore.",
     "col_category": "組別",
     "badge": "比賽"
+  },
+  "matchCards": {
+    "title": "本場紅黃牌",
+    "group": "第 {{group}} 組",
+    "to_complete": "組別待補",
+    "cancel": "取消紅黃牌",
+    "failed": "取消被拒：{{message}}"
   }
 }

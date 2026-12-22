@@ -252,6 +252,7 @@
     'Sem cartão P quando ambos os esgrimistas estão a um toque do fim (14:14)',
   'referee.no_card_to_remove': 'Nenhum cartão a remover',
   'referee.passivity_undone': 'Último cartão de passividade anulado',
+  'referee.card_cancel_dt': 'Cartão registado: só o Diretório técnico o pode anular',
   'referee.undo_white': 'Último cartão branco anulado',
   'referee.undo_yellow': 'Último cartão amarelo anulado',
   'referee.undo_red': 'Último cartão vermelho anulado',

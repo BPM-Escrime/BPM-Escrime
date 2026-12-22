@@ -256,7 +256,11 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
     // pose le statut ; l'écran relit la session. Format hors moteur : saisie locale ci-dessous
     if (onWithdraw) {
       const matchId = editingMatch;
-      void onWithdraw({ fencerId, reason: status, blackCard, matchId }).then(outcome => {
+      const edited = [...matches, ...consolationBrackets.flatMap(b => b.matches)].find(
+        m => m.id === matchId
+      );
+      const side = edited?.fencerA?.id === fencerId ? 'A' : 'B';
+      void onWithdraw({ fencerId, reason: status, blackCard, matchId, side }).then(outcome => {
         if (outcome === 'local') applySpecialStatusLocally(status, fencerId, blackCard, matchId);
         else if (outcome === 'recorded') {
           setShowScoreModal(false);
@@ -833,6 +837,7 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
           if (!match) return null;
           return (
             <TableauScoreModal
+              competitionId={competitionId}
               match={match}
               code={matchCodes.get(match.id)}
               editScoreA={editScoreA}

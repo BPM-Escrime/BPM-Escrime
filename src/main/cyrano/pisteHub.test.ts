@@ -4,6 +4,11 @@
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
+import { recordDeviceMatchCards } from '../remote/arenaCards';
+vi.mock('../remote/arenaCards', () => ({
+  giveArenaCard: vi.fn(),
+  recordDeviceMatchCards: vi.fn(),
+}));
 vi.mock('electron', () => ({
   app: { getAppPath: () => '/opt/app', getPath: () => '/tmp', isPackaged: false },
   BrowserWindow: class {},
@@ -340,9 +345,13 @@ describe('PisteHub — mode appareil maître (#1720)', () => {
         source: 'cyrano',
       })
     );
-    expect(mockDb.saveCard).toHaveBeenCalledWith(
-      expect.objectContaining({ fencerId: ID.ef, cardType: 'yellow' })
+    // Carton enregistré au moment du carton (ADR-0104), pas à la fin du match
+    expect(recordDeviceMatchCards).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ matchId: pm(1, ID.ef, ID.ab).id }),
+      { A: ['yellow'], B: [] }
     );
+    expect(mockDb.saveCard).not.toHaveBeenCalled();
     expect(disps).toHaveLength(0);
     // END répété (ACK perdu) : nouvel ACK, rien de réenregistré
     engine.record.mockClear();

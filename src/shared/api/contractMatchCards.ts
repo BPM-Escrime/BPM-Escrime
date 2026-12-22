@@ -33,6 +33,10 @@ export const matchCardOperations = {
       side: z.enum(['A', 'B']).describe('Côté du tireur sanctionné'),
       reason: z.enum(CardReason).optional().describe('Motif (tablette, MCP)'),
       type: CardType.optional().describe('Type imposé (appareil de piste, carton P)'),
+      score: z
+        .object({ scoreA: z.number().int().min(0), scoreB: z.number().int().min(0) })
+        .optional()
+        .describe('Carton noir en fin de match : score du moment, écrit avec l’exclusion'),
     }),
     output: z.object({
       dryRun: z.boolean(),

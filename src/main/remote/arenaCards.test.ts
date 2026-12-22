@@ -1,0 +1,65 @@
+/**
+ * Cartons des appareils de piste (docs/adr/0104 § 7) : différence des compteurs, carton P ignoré
+ * en poule, rejeu sans doublon. Base SQLite réelle.
+ */
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { DatabaseManager } from '../../database';
+import { hasNodeSqlite } from '../../database/testing/nodeSqliteDatabase';
+import { Category, Gender, Weapon, type Fencer } from '../../shared/types';
+import { buildDefaultCompetitionSettings } from '../../shared/utils/defaultCompetitionSettings';
+import { giveArenaCard, recordDeviceMatchCards } from './arenaCards';
+
+vi.mock('better-sqlite3-multiple-ciphers', async () => ({
+  default: (await import('../../database/testing/nodeSqliteDatabase')).NodeSqliteDatabase,
+}));
+
+let db: DatabaseManager;
+let competitionId: string;
+let matchId: string;
+
+beforeEach(async () => {
+  db = new DatabaseManager(':memory:');
+  await db.open(':memory:');
+  competitionId = db.createCompetition({
+    title: 'Pistes',
+    date: new Date('2026-12-22'),
+    weapon: Weapon.EPEE,
+    gender: Gender.MALE,
+    category: Category.SENIOR,
+    settings: buildDefaultCompetitionSettings({
+      weapon: Weapon.EPEE,
+      category: Category.SENIOR,
+    }) as never,
+  }).id;
+  const add = (lastName: string) =>
+    db.addFencer(competitionId, { firstName: 'P', lastName } as never) as Fencer;
+  const phase = db.createPhase(competitionId, 'pool', 1, 'Poules');
+  const pool = db.createPool(phase.id, 1);
+  matchId = db.createMatch(
+    { number: 1, fencerA: add('A'), fencerB: add('B'), maxScore: 5 },
+    pool.id
+  ).id;
+});
+afterEach(() => db.close());
+
+const types = () => db.getCards(matchId).map(c => c.cardType);
+
+(hasNodeSqlite ? describe : describe.skip)('cartons des pistes (ADR-0104)', () => {
+  it('appareil : seuls les nouveaux cartons sont enregistrés ; P ignoré en poule', () => {
+    const match = { competitionId, matchId };
+    recordDeviceMatchCards(db, match, { A: ['yellow', 'p-red'] });
+    recordDeviceMatchCards(db, match, { A: ['yellow'] });
+    expect(types()).toEqual(['yellow']);
+    recordDeviceMatchCards(db, match, { A: ['yellow', 'red'] });
+    expect(types()).toEqual(['yellow', 'red']);
+    expect(db.eventLog.getSince(competitionId).map(e => e.source)).toEqual(['cyrano', 'cyrano']);
+  });
+
+  it('tablette : même commandId rejoué (file hors ligne), un seul carton', () => {
+    const give = () =>
+      giveArenaCard(db, { competitionId, matchId }, 'A', { type: 'yellow' }, { commandId: 'c-1' });
+    give();
+    give();
+    expect(types()).toEqual(['yellow']);
+  });
+});

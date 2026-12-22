@@ -5882,5 +5882,12 @@
     "undecided": "{{count}} ambiguous fencer(s): pick a member, create one or ignore.",
     "col_category": "Категория",
     "badge": "Соревнование"
+  },
+  "matchCards": {
+    "title": "Карточки боя",
+    "group": "Группа {{group}}",
+    "to_complete": "Группу нужно указать",
+    "cancel": "Отменить карточку",
+    "failed": "Отмена отклонена: {{message}}"
   }
 }

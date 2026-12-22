@@ -5882,5 +5882,12 @@
     "undecided": "{{count}} ambiguous fencer(s): pick a member, create one or ignore.",
     "col_category": "Kategorie",
     "badge": "Turnier"
+  },
+  "matchCards": {
+    "title": "Karten des Gefechts",
+    "group": "Gruppe {{group}}",
+    "to_complete": "Gruppe zu ergänzen",
+    "cancel": "Karte aufheben",
+    "failed": "Aufhebung abgelehnt: {{message}}"
   }
 }

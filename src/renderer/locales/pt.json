@@ -5882,5 +5882,12 @@
     "undecided": "{{count}} ambiguous fencer(s): pick a member, create one or ignore.",
     "col_category": "Categoria",
     "badge": "Competição"
+  },
+  "matchCards": {
+    "title": "Cartões do assalto",
+    "group": "Grupo {{group}}",
+    "to_complete": "Grupo por completar",
+    "cancel": "Anular o cartão",
+    "failed": "Anulação recusada: {{message}}"
   }
 }

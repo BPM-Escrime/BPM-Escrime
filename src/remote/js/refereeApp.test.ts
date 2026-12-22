@@ -345,15 +345,27 @@ describe('appareil de piste maître (#1829) : chrono du serveur et cartons verro
     expect(errors).toEqual([]);
   });
 
-  it('maître en ligne : retrait d’un carton permis pour corriger', async () => {
+  it('carton enregistré : la tablette ne le retire plus (ADR-0104), rien n’est envoyé', async () => {
     const { app, emittedData } = await lockedApp();
     app.isModernFencing = true;
-    // Bouton de gauche ou de droite : le côté réel dépend de l'orientation de la vue
     app.cardsA = ['yellow'];
     app.cardsB = ['yellow'];
     app.removeCardFromButton({ fencer: 'A', cardType: 'yellow' });
-    expect([...app.cardsA, ...app.cardsB]).toEqual(['yellow']);
-    expect(emittedData).toContainEqual(expect.objectContaining({ action: 'update_score' }));
+    expect([app.cardsA, app.cardsB]).toEqual([['yellow'], ['yellow']]);
+    expect(emittedData).toEqual([]);
+  });
+
+  it('carton donné : envoyé au moment du carton, type sans motif (ADR-0104)', async () => {
+    const { app, emittedData } = await lockedApp();
+    app.handleArenaUpdate({ cyrano: null });
+    app.isModernFencing = true;
+    app.addCard('A', 'yellow');
+    app.addCard('B', 'red', 'fie_body_contact');
+    const sent = emittedData.filter(e => (e as { action?: string }).action === 'card_given');
+    expect(sent).toMatchObject([
+      { side: 'A', type: 'yellow' },
+      { side: 'B', reason: 'fie_body_contact' },
+    ]);
   });
 
   it('non-combativité au tableau : rouge P (+1 chacun), puis noir P (t.124 d’août 2026, ADR-0028 § 5 bis)', async () => {

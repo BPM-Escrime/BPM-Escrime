@@ -1394,6 +1394,7 @@ Aucun argument.
 | `side` | `A`, `B` | oui | Côté du tireur sanctionné |
 | `reason` | `early_start`, `late_stop`, `body_contact`, `counter_attack`, `target_substitution`, `voluntary_drop`, `time_wasting`, `non_compliant_gear`, `estoc`, `unarmed_hand`, `voluntary_exit`, `heavy_hit`, `brutality`, `dangerous`, `refusal`, `unsportsmanlike`, `cheating`, `fie_leaving_piste`, `fie_body_contact`, `fie_turning_back`, `fie_covering_target`, `fie_touching_equipment`, `fie_lateral_exit`, `fie_unjustified_stop`, `fie_non_compliant_equipment`, `fie_straightening_blade`, `fie_point_on_piste`, `fie_sabre_forward_cross`, `fie_disobedience`, `fie_non_compliant_hair`, `fie_jostling`, `fie_abnormal_movement`, `fie_unjustified_appeal`, `fie_unarmed_arm`, `fie_medical_pretext`, `fie_missing_control_mark`, `fie_dropping_weapon`, `fie_hit_off_target`, `fie_violent_act`, `fie_disorder`, `fie_unfair_fight`, `fie_advertising`, `fie_unsporting`, `fie_electronic_device`, `fie_fraud`, `fie_tampered_equipment`, `fie_refusal_to_fence`, `fie_sporting_spirit`, `fie_refusal_to_salute`, `fie_collusion`, `fie_violence` |  | Motif (tablette, MCP) |
 | `type` | `white`, `yellow`, `red`, `black`, `p-red`, `p-black` |  | Type imposé (appareil de piste, carton P) |
+| `score` | object |  | Carton noir en fin de match : score du moment, écrit avec l’exclusion |
 
 ### `cancel_match_card` — Annuler un carton de match
 

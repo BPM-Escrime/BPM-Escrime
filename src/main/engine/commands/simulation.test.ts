@@ -148,12 +148,12 @@ d('recordMatchEvents (#2175)', () => {
     pointsAwarded: 0,
   });
 
-  it('remplace les événements du match d’un bloc, chrono compris ; listes vides : effacés', async () => {
+  it('remplace touches, sorties et chrono d’un bloc ; les cartons du match restent (ADR-0104)', async () => {
     const { a, b, matchId } = poolWithMatch();
     const base = { competitionId, matchId, touches: [], exits: [] };
+    db.saveCard({ ...card('c1', a.id), matchId });
     await q('recordMatchEvents', {
       ...base,
-      cards: [card('c1', a.id), card('c2', b.id)],
       exits: [
         {
           id: 'e1',
@@ -165,85 +165,11 @@ d('recordMatchEvents (#2175)', () => {
       ],
       timing: { startTime: '2026-12-06T10:00:00Z', endTime: '2026-12-06T10:03:00Z', duration: 180 },
     });
-    expect(db.getCards(matchId)).toHaveLength(2);
     expect(durationOf(matchId)).toBe(180);
-    // Fin de match rejouée (correction) : remplacés, pas de doublon ; chrono absent : gardé
-    await q('recordMatchEvents', { ...base, cards: [card('c3', a.id)] });
-    expect(db.getCards(matchId).map(c => c.id)).toEqual(['c3']);
+    // Fin de match rejouée (correction) : chrono absent gardé, cartons intacts
+    await q('recordMatchEvents', base);
     expect(durationOf(matchId)).toBe(180);
-    await q('recordMatchEvents', { ...base, cards: [] });
-    expect(db.getCards(matchId)).toHaveLength(0);
-  });
-
-  it('cartons P individuels d’un match de tableau (rouge P, noir P) : enregistrés au match, hors journal (ADR-0028 § 5 bis, question 7)', async () => {
-    const { a, b } = poolWithMatch();
-    // Match de tableau (sans poule) : seul cas où un carton P individuel existe (t.124.1)
-    const de = db.createMatch({ number: 1, fencerA: a, fencerB: b, maxScore: 15 });
-    const revision = db.eventLog.getRevision(competitionId);
-    const p = (id: string, fencerId: string, cardType: string) => ({
-      ...card(id, fencerId),
-      cardType,
-    });
-    expect(
-      await q('recordMatchEvents', {
-        competitionId,
-        matchId: de.id,
-        touches: [],
-        exits: [],
-        cards: [p('p1', a.id, 'p-red'), p('p2', b.id, 'p-red'), p('p3', a.id, 'p-black')],
-      })
-    ).toEqual({ found: true });
-    expect(db.getCards(de.id).map(c => c.id)).toEqual(['p1', 'p2', 'p3']);
-    expect(db.eventLog.getRevision(competitionId)).toBe(revision);
-  });
-
-  it('cartons P écartés sur un match de poule (t.124.1 : élimination directe seulement), autres cartons gardés (ADR-0028 § 5 bis)', async () => {
-    const { a, b, matchId } = poolWithMatch();
-    const p = (id: string, fencerId: string, cardType: string) => ({
-      ...card(id, fencerId),
-      cardType,
-    });
-    await q('recordMatchEvents', {
-      competitionId,
-      matchId,
-      touches: [],
-      exits: [],
-      cards: [
-        p('p1', a.id, 'p-red'),
-        p('p2', b.id, 'p-red'),
-        p('p3', a.id, 'p-black'),
-        p('p4', b.id, 'p-yellow'),
-        card('c1', a.id),
-      ],
-    });
     expect(db.getCards(matchId).map(c => c.id)).toEqual(['c1']);
-  });
-
-  it('cartons P écartés hors escrime olympique, même au tableau (arme à la carte, Sabre Laser)', async () => {
-    for (const weapon of [Weapon.CUSTOM, Weapon.LASER]) {
-      const otherId = db.createCompetition({
-        title: `Hors olympique ${weapon}`,
-        date: new Date('2026-12-06'),
-        weapon,
-        gender: Gender.MALE,
-        category: Category.SENIOR,
-        settings: buildDefaultCompetitionSettings({ weapon, category: Category.SENIOR }) as never,
-      }).id;
-      const add = (lastName: string) =>
-        db.addFencer(otherId, { firstName: 'P', lastName } as never) as Fencer;
-      const de = db.createMatch({ number: 1, fencerA: add('A'), fencerB: add('B'), maxScore: 15 });
-      await q('recordMatchEvents', {
-        competitionId: otherId,
-        matchId: de.id,
-        touches: [],
-        exits: [],
-        cards: [
-          { ...card(`p-${weapon}`, de.fencerA!.id), cardType: 'p-red' },
-          card(`c-${weapon}`, de.fencerA!.id),
-        ],
-      });
-      expect(db.getCards(de.id).map(c => c.id)).toEqual([`c-${weapon}`]);
-    }
   });
 
   it('match pas en base : found faux, rien d’écrit', async () => {

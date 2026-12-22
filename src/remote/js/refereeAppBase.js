@@ -913,7 +913,7 @@ class RefereeAppBase {
     window.BPRefereeSalve.add(this, fencer);
   }
 
-  addCard(fencer, cardType) {
+  addCard(fencer, cardType, reason) {
     if (!this.currentMatch) return;
     if (this.cyranoCardLocked()) return;
     if (this.matchStatus === 'finished') return;
@@ -934,6 +934,8 @@ class RefereeAppBase {
     });
     if (eff.secondWhite) this.showNotification(window.T('referee.second_white'));
     cards.push(eff.cardType);
+    if (eff.cardType !== 'black')
+      BPRefereeCards.sendCard(this, ef, reason ? { reason } : { type: eff.cardType });
     const prevA = this.scoreA;
     const prevB = this.scoreB;
     if (eff.opponentPoints) {
@@ -1032,6 +1034,7 @@ class RefereeAppBase {
     if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
     this.cardsA.push(card);
     this.cardsB.push(card);
+    for (const s of ['A', 'B']) BPRefereeCards.sendCard(this, s, { type: card });
     if (card === 'p-red') {
       this.scoreA += 1;
       this.scoreB += 1;
@@ -1061,7 +1064,6 @@ class RefereeAppBase {
     document.querySelectorAll('.card-btn-passivity').forEach(btn => (btn.hidden = noPassivity));
   }
 
-  // Retrait du dernier carton de passivité (appui long sur P)
   removeLastPassivityCard() {
     if (!this.currentMatch || this.matchStatus !== 'in_progress') return;
     const idxA = lastIndexWhere(this.cardsA, c => PASSIVITY_CARDS.includes(c));
@@ -1166,7 +1168,7 @@ class RefereeAppBase {
         btn.className = 'reason-btn';
         btn.textContent = window.T(fault.key);
         btn.addEventListener('click', () => {
-          this.confirmReasonSelector(fault.fr, group, fencer);
+          this.confirmReasonSelector(fault.fr, group, fencer, fault.reason);
         });
         body.appendChild(btn);
       });
@@ -1175,7 +1177,7 @@ class RefereeAppBase {
     document.getElementById('reason-selector-overlay').classList.add('open');
   }
 
-  confirmReasonSelector(reason, group, fencer) {
+  confirmReasonSelector(reason, group, fencer, reasonCode) {
     if (this.cyranoCardLocked()) {
       document.getElementById('reason-selector-overlay').classList.remove('open');
       return;
@@ -1196,7 +1198,7 @@ class RefereeAppBase {
 
     document.getElementById('reason-selector-overlay').classList.remove('open');
 
-    this.addCard(fencer, cardType);
+    this.addCard(fencer, cardType, reasonCode);
 
     // Annonce avec raison
     const nameEl = document.getElementById(`fencer-${fencer.toLowerCase()}-name`);
@@ -1398,6 +1400,7 @@ class RefereeAppBase {
     const prev = this.actionHistory.pop();
     this.scoreA = prev.scoreA;
     this.scoreB = prev.scoreB;
+    const keepsCard = BPRefereeCards.keepsCard(this, prev);
     this.cardsA = prev.cardsA;
     this.cardsB = prev.cardsB;
     this.faultHistoryA = prev.faultHistoryA;
@@ -1412,7 +1415,7 @@ class RefereeAppBase {
     this.updateControlButtons();
     this.broadcastUpdate();
     this.saveScore();
-    this.showNotification(window.T('referee.action_undone'));
+    this.showNotification(window.T(keepsCard ? 'referee.card_cancel_dt' : 'referee.action_undone'));
     document.getElementById('btn-undo').disabled = this.actionHistory.length === 0;
   }
 

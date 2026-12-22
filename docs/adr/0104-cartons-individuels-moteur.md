@@ -48,10 +48,20 @@ expectedRevision?, commandId? }` : exactement un de `reason` (type calculé par
    motif.
 3. **Escalade** : limitée au match (t.159).
 
+## Amendement du 2026-12-22 (avec le code, choix validés par le mainteneur)
+
+- **§ 4, carton noir de fin de match** : la tablette et l'appareil donnent le noir avec le score
+  du moment (`giveMatchCard` avec `score`). Le moteur écrit ce score avec la mention exclusion
+  (`recordScore`, statut `exclusion`, `blackCard`) et le carton dans la même transaction. Un
+  tireur déjà retiré garde alors son retrait ; le carton et le score sont enregistrés.
+- **§ 1 et question 1** : la tablette envoie le motif quand elle en a un. Sans motif (annonce
+  désactivée, sélecteur fermé, Sabre Laser dont les motifs de tablette n'ont pas de code), elle
+  envoie le type : carton « groupe à compléter ».
+
 ## Amendements
 
 ADR-0028 § 5 bis (carton P individuel) et ADR-0016 (chemins du carton noir), amendées dans la
-même PR, validés par le mainteneur le 2026-12-22 ; effet avec le lot des commandes.
+même PR, validés par le mainteneur le 2026-12-22 ;
 
 ## Conséquences
 

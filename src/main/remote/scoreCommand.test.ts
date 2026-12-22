@@ -180,7 +180,7 @@ d('recordFinishedScore', () => {
     ).toEqual({ kind: 'accepted' });
     expect(db.getFencer(culprit)).toMatchObject({ status: 'X', exclusionReason: 'black_card' });
     const types = db.eventLog.getSince(comp.id, 1).map(e => e.type);
-    expect(types).toEqual(['ScoreRecorded', 'FencerWithdrawn']);
+    expect(types).toEqual(['MatchCardGiven', 'ScoreRecorded', 'FencerWithdrawn']);
     const lost = () =>
       listMatches({ db }, comp.id).filter(
         x => (x.fencerA?.id === culprit || x.fencerB?.id === culprit) && x.state === 'done'

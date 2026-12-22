@@ -250,6 +250,7 @@
   'referee.passivity_last_touch': 'Pas de carton P à une touche de la fin des deux côtés (14:14)',
   'referee.no_card_to_remove': 'Aucun carton à retirer',
   'referee.passivity_undone': 'Dernier carton de passivité annulé',
+  'referee.card_cancel_dt': 'Carton enregistré : annulation par le Directoire technique',
   'referee.undo_white': 'Dernier carton blanc annulé',
   'referee.undo_yellow': 'Dernier carton jaune annulé',
   'referee.undo_red': 'Dernier carton rouge annulé',

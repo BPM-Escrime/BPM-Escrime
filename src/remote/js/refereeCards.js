@@ -63,6 +63,27 @@
   }
 
   /** Vibration (ms ou motif) selon le carton */
+  // Carton d'un match individuel, envoyé au moment du carton (ADR-0104) : motif, sinon type.
+  // Le noir part avec le score de fin de match ; l'entraînement n'enregistre rien.
+  function sendCard(app, side, given) {
+    if (app.isTrainingMode) return;
+    app.socket?.emit('arena_control', {
+      arenaId: app.arenaId,
+      action: 'card_given',
+      side,
+      ...given,
+      commandId: `card-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+    });
+  }
+
+  // L'annulation retirerait un carton enregistré : au Directoire technique (ADR-0104)
+  function keepsCard(app, prev) {
+    return (
+      !app.isTrainingMode &&
+      (prev.cardsA.length < app.cardsA.length || prev.cardsB.length < app.cardsB.length)
+    );
+  }
+
   function cardVibration(cardType) {
     return cardType === 'red' ? [100, 50, 100] : cardType === 'yellow' ? 80 : 40;
   }
@@ -137,6 +158,8 @@
     modernYellowOrRed,
     cardFromGroup,
     cardEffect,
+    sendCard,
+    keepsCard,
     cardVibration,
     nextPassivityCard,
     passivityCardAllowed,

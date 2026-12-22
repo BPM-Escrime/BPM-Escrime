@@ -5882,5 +5882,12 @@
     "undecided": "{{count}} ambiguous fencer(s): pick a member, create one or ignore.",
     "col_category": "Categoria",
     "badge": "Competició"
+  },
+  "matchCards": {
+    "title": "Targetes de l’assalt",
+    "group": "Grup {{group}}",
+    "to_complete": "Grup per completar",
+    "cancel": "Anul·la la targeta",
+    "failed": "Anul·lació rebutjada: {{message}}"
   }
 }
