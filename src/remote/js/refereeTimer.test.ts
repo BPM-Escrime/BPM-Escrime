@@ -186,3 +186,46 @@ describe('refereeTimer.js sauvegarde locale du chrono (#1717)', () => {
     expect(() => T.clearTimerState(broken, '1')).not.toThrow();
   });
 });
+
+describe('score corrigé après 00:00 (#2922)', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { expiredTimerState } = require('./refereeTimer.js');
+  const base = {
+    timerSeconds: 0,
+    timerRunning: false,
+    isResting: false,
+    hasMatch: true,
+    matchStatus: 'in_progress',
+    scoreA: 4,
+    scoreB: 4,
+    isSuddenDeath: false,
+    overtimeType: null,
+  };
+
+  it('égalité créée : temps supplémentaire (laser) ou tirage de priorité (olympique)', () => {
+    expect(expiredTimerState({ ...base, isModernFencing: false })).toEqual({
+      overtime: true,
+      coin: false,
+      priorityDraw: false,
+    });
+    expect(expiredTimerState({ ...base, isModernFencing: true })).toEqual({
+      overtime: false,
+      coin: true,
+      priorityDraw: true,
+    });
+  });
+
+  it('égalité après le temps supplémentaire : tirage au sort', () => {
+    const state = expiredTimerState({ ...base, isSuddenDeath: true, isModernFencing: false });
+    expect(state).toEqual({ overtime: false, coin: true, priorityDraw: false });
+  });
+
+  it('égalité défaite : plus d’attente ; chrono non écoulé : rien à revoir', () => {
+    expect(expiredTimerState({ ...base, scoreA: 5 })).toEqual({
+      overtime: false,
+      coin: false,
+      priorityDraw: false,
+    });
+    expect(expiredTimerState({ ...base, timerSeconds: 3 })).toBeNull();
+  });
+});

@@ -52,6 +52,48 @@
     return 'timeUp';
   }
 
+  /**
+   * Chrono déjà à 00:00 et score corrigé ensuite (#2922) : attentes à afficher pour le score actuel.
+   * @returns {{overtime: boolean, coin: boolean, priorityDraw: boolean}|null} null : rien à revoir
+   */
+  function expiredTimerState(s) {
+    if (s.timerSeconds !== 0 || s.timerRunning || s.isResting || s.deviceMaster) return null;
+    if (!s.hasMatch || s.matchStatus !== 'in_progress') return null;
+    const action = timeUpAction(s);
+    return {
+      overtime: action === 'suddenDeath',
+      coin: action === 'coinFlip' || action === 'priorityDraw',
+      priorityDraw: action === 'priorityDraw',
+    };
+  }
+
+  /** Égalité créée ou défaite après 00:00 : le bouton de départage suit le score (#2922) */
+  function syncExpiredTimer(app) {
+    if (app._priorityAnimating) return;
+    const next = expiredTimerState({
+      timerSeconds: app.timerSeconds,
+      timerRunning: app.timerRunning,
+      isResting: app.isResting,
+      deviceMaster: app.deviceMaster,
+      hasMatch: !!app.currentMatch,
+      matchStatus: app.matchStatus,
+      scoreA: app.scoreA,
+      scoreB: app.scoreB,
+      isSuddenDeath: app.isSuddenDeath,
+      overtimeType: app.overtimeType,
+      isModernFencing: app.isModernFencing,
+      trainingCustomRules: app.trainingCustomRules,
+    });
+    if (!next) return;
+    app.priorityDrawPhase = next.priorityDraw;
+    if (next.overtime === !!app.waitingOvertimeStart && next.coin === !!app.waitingCoinFlip) return;
+    app.waitingOvertimeStart = false;
+    app.waitingCoinFlip = false;
+    if (next.overtime) return app.prepareSuddenDeath();
+    if (next.coin) return app.prepareCoinFlip();
+    app.updateControlButtons();
+  }
+
   // ── Sauvegarde locale du chrono (#1717) ──────────────────────────────
   // Un rafraîchissement de la page (fausse manipulation, veille, retour à la liste)
   // ne doit pas remettre le chrono à sa durée initiale pendant un match en cours.
@@ -140,6 +182,8 @@
   const api = {
     timerTick,
     timeUpAction,
+    expiredTimerState,
+    syncExpiredTimer,
     timerStateKey,
     snapshotTimer,
     restoreTimer,

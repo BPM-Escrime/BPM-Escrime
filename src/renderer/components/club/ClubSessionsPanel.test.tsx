@@ -94,7 +94,10 @@ beforeEach(() => {
     stopServer: vi.fn().mockResolvedValue({ success: true }),
     setTheme: vi.fn().mockResolvedValue({ success: true }),
   };
-  remoteApi = { setArenaPassword: vi.fn().mockResolvedValue({ success: true }) };
+  remoteApi = {
+    setArenaPassword: vi.fn().mockResolvedValue({ success: true }),
+    sendWebhookMessage: vi.fn().mockResolvedValue({ success: true }),
+  };
   localStorage.clear();
   (window as unknown as { electronAPI: unknown }).electronAPI = clubElectron(api, {
     // Serveur distant et serveur d'entraînement par le contrat : mot de passe des pistes,
@@ -559,6 +562,23 @@ describe('ClubSessionsPanel', () => {
         expect.objectContaining({
           plan: [expect.objectContaining({ title: 'Footing', minutes: 12, category: 'warmup' })],
         })
+      )
+    );
+  });
+});
+
+describe('ClubSessionsPanel : envoi du plan au webhook (ADR-0102)', () => {
+  it('seulement au clic, à l’adresse des préférences', async () => {
+    api.listSessions.mockResolvedValue([{ ...session, status: 'planned', date: '2099-01-01' }]);
+    localStorage.setItem('bellepoule-webhook-url', 'https://example.org/hook');
+    render(<ClubSessionsPanel clubId="c1" settings={settings} />);
+    const [button] = await screen.findAllByRole('button', { name: /webhook/i });
+    expect(remoteApi.sendWebhookMessage).not.toHaveBeenCalled();
+    fireEvent.click(button);
+    await waitFor(() =>
+      expect(remoteApi.sendWebhookMessage).toHaveBeenCalledWith(
+        'https://example.org/hook',
+        expect.stringContaining('Échauffement')
       )
     );
   });

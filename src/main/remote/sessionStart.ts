@@ -32,6 +32,7 @@ export interface SessionStartContext {
   session: S['session'];
   sessionBlackCardEnabled: S['sessionBlackCardEnabled'];
   sessionCardAnnounce: S['sessionCardAnnounce'];
+  sessionMultiAccess: S['sessionMultiAccess'];
   sessionCustomScoring: S['sessionCustomScoring'];
   sessionKioskViews: S['sessionKioskViews'];
   readonly sessionMatchScores: S['sessionMatchScores'];
@@ -63,6 +64,9 @@ export async function startSession(
 
   // Stocker le réglage d'annonce de carton
   ctx.sessionCardAnnounce = cardAnnounce ?? false;
+
+  // Un appareil par piste par défaut (ADR-0101) : l'écran renvoie son réglage après le démarrage
+  ctx.sessionMultiAccess = false;
 
   // Stocker l'activation de la gestion des arbitres
   ctx.sessionRefereeFeatureEnabled = competition.settings?.refereeFeatureEnabled ?? false;
@@ -493,6 +497,7 @@ export const SESSION_START_CONTEXT_KEYS = {
     'session',
     'sessionBlackCardEnabled',
     'sessionCardAnnounce',
+    'sessionMultiAccess',
     'sessionCustomScoring',
     'sessionKioskViews',
     'sessionMatchScores',

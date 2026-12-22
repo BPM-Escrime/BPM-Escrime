@@ -102,7 +102,8 @@
   'referee.club_cancel': 'Gefecht stornieren',
   'referee.club_cancel_title': 'Dieses Gefecht vor dem Start stornieren (falsche Fechter)',
   'referee.club_history': 'Gefechte der Sitzung',
-  'referee.club_history_hint': 'Ein gelöschtes Gefecht wird auch aus den Statistiken beider Fechter entfernt.',
+  'referee.club_history_hint':
+    'Ein gelöschtes Gefecht wird auch aus den Statistiken beider Fechter entfernt.',
   'referee.club_close': 'Schließen',
   'referee.club_history_empty': 'Kein beendetes Gefecht',
   'referee.club_history_delete': 'Löschen',
@@ -270,6 +271,9 @@
   'referee.tie_coin':
     'Gleichstand! Korrigieren Sie bei Bedarf das Ergebnis oder drücken Sie „Losentscheid“.',
   'referee.coin_anim': 'Losentscheid — Animation läuft...',
+  'referee.seat_busy': 'Diese Bahn wird bereits von einem anderen Gerät genutzt.',
+  'referee.seat_idle': 'Nach 5 Minuten Inaktivität getrennt.',
+  'referee.seat_retry': 'Neu verbinden',
   'referee.coin_btn': 'Losentscheid',
   'referee.reason_coin': 'Losentscheid',
   'referee.reason_passivity': 'Passivität',

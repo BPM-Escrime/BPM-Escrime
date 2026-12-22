@@ -59,6 +59,8 @@ export interface ClubCoach {
   /** Armes enseignées (vide = toutes) ; « A » = escrime artistique */
   weapons: ClubWeaponCode[];
   notes?: string;
+  /** Diplôme : PDF ou image en data URL (docs/adr/0103) ; chaîne vide à l'écriture : retiré */
+  diploma?: string;
   /** false = archivé (n'est plus proposé sur les séances, historique conservé) */
   active: boolean;
   createdAt: string;

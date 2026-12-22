@@ -36,6 +36,7 @@ const ASSETS = [
   '/js/refereeClubCards.js',
   '/js/refereePrevBreak.js',
   '/js/refereeScoring.js',
+  '/js/refereeSeat.js',
   '/js/refereeSalve.js',
   '/js/refereeScoreInput.js',
   '/js/refereeBodyZones.js',

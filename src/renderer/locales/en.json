@@ -1614,6 +1614,8 @@
     "org_note_show": "Show",
     "hide": "✕ Hide",
     "org_note_visible": "● Note visible on the kiosk",
+    "multi_access": "Multi-device access",
+    "multi_access_hint": "Several referee devices on the same strip",
     "common_pwd": "Strips password",
     "common_pwd_placeholder": "All strips · 8 chars min. (empty = open access)",
     "apply_all_strips": "Apply to all strips",
@@ -3652,7 +3654,13 @@
     "session_label": "Session fencing masters",
     "none_available": "No fencing master: add them in the Fencing masters tab.",
     "by": "Coached by: {{names}}",
-    "new_title": "New fencing master"
+    "new_title": "New fencing master",
+    "diploma": "Diploma",
+    "diploma_attached": "Diploma attached",
+    "diploma_import": "Import diploma",
+    "diploma_view": "View",
+    "diploma_refused": "File refused: PDF, JPEG or PNG, 5 MB maximum.",
+    "diploma_open_failed": "Could not open the diploma."
   },
   "clubTour": {
     "title": "Welcome to Club mode",
@@ -3971,9 +3979,7 @@
     "summary": "Exercises: {{count}} · {{duration}}",
     "start": "Start",
     "delete_confirm": "Delete the session planned for {{date}}?",
-    "export_pdf": "Export to PDF",
     "print": "Print",
-    "export_plan": "Export plan",
     "import_plan": "Import a plan",
     "plan_exported": "Plan exported",
     "repeat": "Repeat this session",
@@ -3989,7 +3995,12 @@
     "series_badge": "Recurring",
     "series_history": "Other sessions in the series ({{count}})",
     "series_empty": "Empty plan",
-    "future": "Upcoming sessions ({{count}})"
+    "future": "Upcoming sessions ({{count}})",
+    "export": "Export",
+    "share_webhook": "Share via webhook",
+    "webhook_missing": "No webhook configured in the settings.",
+    "webhook_sent": "Plan sent to the webhook.",
+    "webhook_failed": "Could not send to the webhook."
   },
   "clubFeedback": {
     "title": "Session review — {{date}}",
@@ -4061,7 +4072,6 @@
     "contract_quantity": "Quantity",
     "contract_item": "Equipment",
     "contract_borrower": "Borrower",
-    "contract_club": "The club",
     "contract_lender": "Lender",
     "contract_intro": "The equipment below is lent by the club. The borrower agrees to return it in good condition by the due date.",
     "contract_title": "Equipment loan agreement",
@@ -4198,7 +4208,8 @@
     "by_member_matrix_csv": "Students × equipment table (CSV)",
     "by_member_matrix_xlsx": "Students × equipment table (Excel)",
     "by_member_matrix_title": "Equipment lent by student and type",
-    "by_member_exported": "Export done."
+    "by_member_exported": "Export done.",
+    "column_drag_hint": "Drag to move the column (keyboard: Alt + arrows)"
   },
   "clubExercises": {
     "weapon_artistic": "Artistic fencing",

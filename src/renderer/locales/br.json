@@ -1614,6 +1614,8 @@
     "org_note_show": "Diskouez",
     "hide": "✕ Kuzhat",
     "org_note_visible": "● Notenn gwelus war ar c'hiosk",
+    "multi_access": "Moned liesdafar",
+    "multi_access_hint": "Meur a benveg barn war ar memes roudenn",
     "common_pwd": "Ger-tremen boutin",
     "common_pwd_placeholder": "An holl dachennoù · 8 arouezenn d'an nebeutañ (goullo = digor)",
     "apply_all_strips": "Arloañ d'an holl dachennoù",
@@ -3652,7 +3654,13 @@
     "session_label": "Mestr-armoù an aters",
     "none_available": "Mestr-armoù ebet : ouzhpennit anezho en ivinell Mestr-armoù.",
     "by": "Renet gant : {{names}}",
-    "new_title": "Mestr-skrim nevez"
+    "new_title": "Mestr-skrim nevez",
+    "diploma": "Diplom",
+    "diploma_attached": "Diplom stag",
+    "diploma_import": "Enporzhiañ an diplom",
+    "diploma_view": "Sellet",
+    "diploma_refused": "Restr nac'het : PDF, JPEG pe PNG, 5 Mo d'ar muiañ.",
+    "diploma_open_failed": "N'eus ket bet gallet digeriñ an diplom."
   },
   "clubTour": {
     "title": "Degemer mat er Mod Klub",
@@ -3971,9 +3979,7 @@
     "summary": "Poelladennoù : {{count}} · {{duration}}",
     "start": "Kregiñ",
     "delete_confirm": "Dilemel an abadenn rakwelet d'an {{date}} ?",
-    "export_pdf": "Ezporzhiañ e PDF",
     "print": "Moullañ",
-    "export_plan": "Ezporzhiañ ar steuñv",
     "import_plan": "Enporzhiañ ur steuñv",
     "plan_exported": "Steuñv ezporzhiet",
     "repeat": "Adober an emvod-mañ en-dro",
@@ -3989,7 +3995,12 @@
     "series_badge": "Distro",
     "series_history": "Emvodoù all an heuliad ({{count}})",
     "series_empty": "Steuñv goullo",
-    "future": "Abadennoù da zont ({{count}})"
+    "future": "Abadennoù da zont ({{count}})",
+    "export": "Ezporzhiañ",
+    "share_webhook": "Rannañ dre ar webhook",
+    "webhook_missing": "Webhook ebet en arventennoù.",
+    "webhook_sent": "Steuñv kaset d'ar webhook.",
+    "webhook_failed": "N'eus ket bet gallet kas d'ar webhook."
   },
   "clubFeedback": {
     "title": "Bilañs an abadenn {{date}}",
@@ -4061,7 +4072,6 @@
     "contract_quantity": "Niver",
     "contract_item": "Sturiadur",
     "contract_borrower": "Kemer",
-    "contract_club": "Ar club",
     "contract_lender": "Prestataer",
     "contract_intro": "Ar sturiadur a-is a vez prestet gant ar club. An hini a gemer a addoue da zistreiñ anezhañ en ur stad mat a-benn an deiz spiset.",
     "contract_title": "Kontrad prest a sturiadur",
@@ -4198,7 +4208,8 @@
     "by_member_matrix_csv": "Taolenn skolaerien × ekipamant (CSV)",
     "by_member_matrix_xlsx": "Taolenn skolaerien × ekipamant (Excel)",
     "by_member_matrix_title": "Ekipamant prestet dre skolaer ha seurt",
-    "by_member_exported": "Ezporzh graet."
+    "by_member_exported": "Ezporzh graet.",
+    "column_drag_hint": "Riklañ evit dilec'hiañ ar golonenn (klavier : Alt + biroù)"
   },
   "clubExercises": {
     "weapon_artistic": "Ezgrima arzel",

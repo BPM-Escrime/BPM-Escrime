@@ -232,6 +232,7 @@ class RefereeApp extends RefereeAppBase {
       scoreBEl.classList.remove('not-started');
     }
     if (this.waitingCoinFlip) this.updateControlButtons();
+    BPRefereeTimer.syncExpiredTimer(this); // égalité après 00:00 (#2922)
   }
 
   updateCardsDisplay() {
@@ -1050,8 +1051,7 @@ class RefereeApp extends RefereeAppBase {
     this.updateCardButtons();
   }
 
-  // Olympique : pas de carton chrono en marche ; actifs à l'arrêt et à 00:00 (#1826).
-  // Sabre Laser : cartons chrono en marche (#2254)
+  // Cartons : olympique, chrono arrêté seulement (#1826) ; Sabre Laser, aussi en marche (#2254)
   updateCardButtons() {
     const locked = BPRefereeControls.cardButtonsLocked(
       this.matchStatus,

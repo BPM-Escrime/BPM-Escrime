@@ -25,6 +25,7 @@ import {
 } from '../../../shared/domain/match/matchEndValidation';
 import { isCyranoMasterOnline } from '../cyranoLock';
 import { notifyScreen, raiseStripDtCall } from '../remoteActivity';
+import { uniqueById } from '../matchQueue';
 
 /** État et opérations utilisés par les routes de matchs des arènes. */
 export interface MatchRouteContext extends PoolRouteContext {
@@ -173,7 +174,7 @@ export function registerMatchRoutes(ctx: MatchRouteContext): void {
             ...(referee ? { referee } : {}),
           };
         });
-        const matches = [...guests, ...poolMatches];
+        const matches = uniqueById<{ id: string }>([...guests, ...poolMatches]);
         logger.info(
           LogCategory.NETWORK,
           `[RemoteScoreServer] ${matches.length} matchs de pool non terminés pour arène ${arenaId} (pool ${currentPoolId})`
@@ -216,7 +217,7 @@ export function registerMatchRoutes(ctx: MatchRouteContext): void {
               status: m.status,
             }));
           return res.json({
-            matches: [
+            matches: uniqueById([
               {
                 id: arena.currentMatch.id,
                 poolId: arena.currentMatch.poolId,
@@ -228,7 +229,7 @@ export function registerMatchRoutes(ctx: MatchRouteContext): void {
                 ...(arena.currentMatch.referee ? { referee: arena.currentMatch.referee } : {}),
               },
               ...queueMatches,
-            ],
+            ]),
             poolId: null,
             poolName: null,
           });

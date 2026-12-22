@@ -1614,6 +1614,8 @@
     "org_note_show": "Показать",
     "hide": "✕ Скрыть",
     "org_note_visible": "● Сообщение отображается на киоске",
+    "multi_access": "Доступ с нескольких устройств",
+    "multi_access_hint": "Несколько судейских устройств на одной дорожке",
     "common_pwd": "Общий пароль",
     "common_pwd_placeholder": "Все дорожки · мин. 8 символов (пусто = открытый доступ)",
     "apply_all_strips": "Применить ко всем дорожкам",
@@ -3652,7 +3654,13 @@
     "session_label": "Тренеры занятия",
     "none_available": "Нет тренеров: добавьте их на вкладке «Тренеры».",
     "by": "Ведёт: {{names}}",
-    "new_title": "Новый тренер"
+    "new_title": "Новый тренер",
+    "diploma": "Диплом",
+    "diploma_attached": "Диплом прикреплён",
+    "diploma_import": "Импортировать диплом",
+    "diploma_view": "Открыть",
+    "diploma_refused": "Файл отклонён: PDF, JPEG или PNG не более 5 МБ.",
+    "diploma_open_failed": "Не удалось открыть диплом."
   },
   "clubTour": {
     "title": "Добро пожаловать в режим клуба",
@@ -3971,9 +3979,7 @@
     "summary": "Упражнения: {{count}} · {{duration}}",
     "start": "Начать",
     "delete_confirm": "Удалить тренировку, запланированную на {{date}}?",
-    "export_pdf": "Экспорт в PDF",
     "print": "Печать",
-    "export_plan": "Экспорт плана",
     "import_plan": "Импорт плана",
     "plan_exported": "План экспортирован",
     "repeat": "Повторять это занятие",
@@ -3989,7 +3995,12 @@
     "series_badge": "Повторяющееся",
     "series_history": "Другие занятия серии ({{count}})",
     "series_empty": "Пустой план",
-    "future": "Будущие тренировки ({{count}})"
+    "future": "Будущие тренировки ({{count}})",
+    "export": "Экспорт",
+    "share_webhook": "Отправить через вебхук",
+    "webhook_missing": "Вебхук не настроен в параметрах.",
+    "webhook_sent": "План отправлен на вебхук.",
+    "webhook_failed": "Не удалось отправить на вебхук."
   },
   "clubFeedback": {
     "title": "Итоги тренировки {{date}}",
@@ -4061,7 +4072,6 @@
     "contract_quantity": "Количество",
     "contract_item": "Инвентарь",
     "contract_borrower": "Получатель",
-    "contract_club": "Клуб",
     "contract_lender": "Выдаёт",
     "contract_intro": "Инвентарь ниже передаётся клубом. Получатель обязуется вернуть его в исправном состоянии к указанной дате.",
     "contract_title": "Договор на выдачу инвентаря",
@@ -4198,7 +4208,8 @@
     "by_member_matrix_csv": "Таблица ученики × снаряжение (CSV)",
     "by_member_matrix_xlsx": "Таблица ученики × снаряжение (Excel)",
     "by_member_matrix_title": "Выданное снаряжение по ученикам и типам",
-    "by_member_exported": "Экспорт выполнен."
+    "by_member_exported": "Экспорт выполнен.",
+    "column_drag_hint": "Перетащите, чтобы переместить столбец (клавиатура: Alt + стрелки)"
   },
   "clubExercises": {
     "weapon_artistic": "Художественное фехтование",
