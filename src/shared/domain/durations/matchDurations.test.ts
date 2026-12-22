@@ -50,6 +50,9 @@ describe('matchDurations (#1965)', () => {
       }
     }
     expect(durationTable().filter(r => r.key.weapon === 'L')).toHaveLength(2);
+    expect(referenceDuration({ weapon: 'L', phase: 'team_relay', maxScore: 45 }).medianMs).toBe(
+      12 * MIN
+    );
   });
 
   it('arme C : depuis le chrono et le score, jamais 0', () => {

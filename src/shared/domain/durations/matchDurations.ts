@@ -71,8 +71,10 @@ function defaultMedianMs(key: DurationKey, timerSeconds?: number): number {
   const d = DEFAULTS[key.weapon];
   const score = key.maxScore > 0 ? key.maxScore : key.phase === 'pool' ? 5 : 15;
   if (!d) return timerScoreMs(score, timerSeconds);
-  // Sabre laser (#2935) : combat au chrono, durée moyenne quel que soit le score (hors relais)
-  if (key.weapon === 'L' && key.phase !== 'team_relay') return d[key.phase];
+  // Sabre laser (#2935) : combat au chrono, durée moyenne quel que soit le score ; relais : chrono et score
+  if (key.weapon === 'L') {
+    return key.phase === 'team_relay' ? timerScoreMs(score, timerSeconds) : d[key.phase];
+  }
   // Durée proportionnelle au score (poule en 10 touches, relais en 45)
   if (key.phase === 'pool') return (d.pool * score) / 5;
   return (d.tableau * score) / 15;
