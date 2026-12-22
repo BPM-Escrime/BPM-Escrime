@@ -1644,6 +1644,8 @@
     "pwd_removed": "Passwort für Bahn {{number}} entfernt",
     "error": "Fehler",
     "set_pwd": "Passwort festlegen",
+    "swap_colors": "Rot/Grün tauschen",
+    "colors_swapped": "Rot/Grün auf Bahn {{number}} getauscht",
     "global_theme": "Globales Thema",
     "gt_all": "Alle Quellen",
     "gt_arena": "Bahnanzeige",

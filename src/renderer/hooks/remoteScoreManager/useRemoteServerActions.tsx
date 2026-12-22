@@ -217,6 +217,15 @@ export function useRemoteServerActions(ctx: Ctx) {
     }
   };
 
+  const swapArenaColors = async (n: number) => {
+    const result = await remote.toggleArenaSwap(competition.id, `arena${n}`);
+    if (result.success) {
+      showToast(t('rsm.colors_swapped', { number: n }), 'success');
+    } else {
+      showToast(ipcErrorText(t, result, t('rsm.error')), 'error');
+    }
+  };
+
   const handleApplyCommonPassword = async () => {
     const numbers = stripNumbers(effectiveCommittedStart, arenaCount);
     if (await applyCommonArenaPassword(commonArenaPassword, numbers)) {
@@ -478,6 +487,7 @@ export function useRemoteServerActions(ctx: Ctx) {
     trainerPassword,
     setTrainerPassword,
     applyArenaPassword,
+    swapArenaColors,
     handleApplyCommonPassword,
     trainerEnabled,
     applyTrainerPassword,

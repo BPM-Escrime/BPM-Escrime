@@ -65,6 +65,7 @@ function fakeServer() {
       finishPoolMatch: spy('finishPoolMatch'),
       setTeamArenaMatch: vi.fn((_a: string, matchId: string) => matchId === 'tm1'),
       clearTeamArenaMatch: spy('clearTeamArenaMatch'),
+      toggleArenaSwap: vi.fn((arenaId: string) => arenaId === 'arena1'),
       setWallpaper: spy('setWallpaper'),
       setRegistrationEnabled: spy('setRegistrationEnabled'),
       setCheckinEnabled: spy('setCheckinEnabled'),
@@ -366,6 +367,13 @@ describe('synchro d’affichage : l’écran pousse son état, aucun fait écrit
     await invoke(ctx, 'pushMatchResetToStrips', { competitionId: 'c1', matchId: 'm1' });
     await invoke(ctx, 'clearTeamArenaMatch', { competitionId: 'c1', arenaId: 'arena1' });
     expect(fake.calls).not.toHaveBeenCalled();
+  });
+
+  it('inversion rouge/vert d’une piste ; piste absente refusée', async () => {
+    await invoke(ctx, 'toggleArenaSwap', { competitionId: 'c1', arenaId: 'arena1' });
+    expect(await refusal('toggleArenaSwap', { competitionId: 'c1', arenaId: 'arena9' })).toBe(
+      'strip_not_found'
+    );
   });
 
   it('un score hors bornes est refusé par le schéma', async () => {

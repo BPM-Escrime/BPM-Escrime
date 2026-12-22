@@ -216,6 +216,8 @@ export function createRemoteApi(client: BpmClient) {
       matchId: string,
       isLaserPoints: boolean
     ) => settle(() => c('setTeamArenaMatch', { competitionId, arenaId, matchId, isLaserPoints })),
+    toggleArenaSwap: (competitionId: string, arenaId: string) =>
+      settle(() => c('toggleArenaSwap', { competitionId, arenaId })),
     clearTeamArenaMatch: (competitionId: string, arenaId: string) =>
       settle(() => c('clearTeamArenaMatch', { competitionId, arenaId })),
     requestMatchSignature: (

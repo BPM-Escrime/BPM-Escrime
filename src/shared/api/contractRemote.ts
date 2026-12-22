@@ -289,6 +289,13 @@ export const remoteOperations = {
     output: Nothing,
     permissions: ['remote:admin'],
   }),
+  toggleArenaSwap: command({
+    description:
+      'Inverse rouge/vert d’une piste (afficheurs et tablette), comme le bouton ⇄ de l’arbitre. Piste absente : strip_not_found.',
+    input: z.object({ competitionId: CompetitionId, arenaId: ArenaId }),
+    output: Nothing,
+    permissions: ['remote:admin'],
+  }),
   clearTeamArenaMatch: command({
     description: 'Retire la rencontre d’équipe d’une piste (fin de saisie en temps réel).',
     input: z.object({ competitionId: CompetitionId, arenaId: ArenaId }),

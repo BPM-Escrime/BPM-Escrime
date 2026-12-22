@@ -55,6 +55,7 @@ const MAPPING: Record<string, [method: string, args: (i: Input) => unknown[], ou
     'setTeamArenaMatch',
     i => [i.competitionId, i.arenaId, i.matchId, i.isLaserPoints],
   ],
+  toggleArenaSwap: ['toggleArenaSwap', i => [i.competitionId, i.arenaId]],
   clearTeamArenaMatch: ['clearTeamArenaMatch', i => [i.competitionId, i.arenaId]],
   requestMatchSignature: ['requestMatchSignature', i => [i.competitionId, i.arenaId, i.request]],
   pushPoolFencersToStrips: ['updatePoolFencers', i => [i.competitionId, i.pools]],

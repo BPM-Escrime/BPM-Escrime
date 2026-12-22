@@ -1644,6 +1644,8 @@
     "pwd_removed": "Contraseña eliminada para la pista {{number}}",
     "error": "Error",
     "set_pwd": "Definir la contraseña",
+    "swap_colors": "Invertir rojo/verde",
+    "colors_swapped": "Rojo/verde invertido en la pista {{number}}",
     "global_theme": "Tema global",
     "gt_all": "Todas las fuentes",
     "gt_arena": "Pantalla de pista",

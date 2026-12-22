@@ -33,6 +33,7 @@ export function RemoteArenaGrid({ ctx }: { ctx: RemoteScoreManagerCtx }) {
     arenaPasswords,
     setArenaPasswords,
     applyArenaPassword,
+    swapArenaColors,
   } = ctx;
 
   return (
@@ -55,6 +56,14 @@ export function RemoteArenaGrid({ ctx }: { ctx: RemoteScoreManagerCtx }) {
             <div key={arena.number} className="arena-url-card">
               <div className="arena-url-header">
                 <strong>{t('rsm.strip_n', { number: arena.number })}</strong>
+                <button
+                  className="btn-copy"
+                  title={t('rsm.swap_colors')}
+                  aria-label={t('rsm.swap_colors')}
+                  onClick={() => void swapArenaColors(arena.number)}
+                >
+                  ⇄
+                </button>
               </div>
               {/* Onglets type d'écran */}
               <div className="remote-arena-grid-1">

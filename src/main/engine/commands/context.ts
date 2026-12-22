@@ -157,6 +157,7 @@ export type RemoteServerHandle = Pick<
   | 'finishPoolMatch'
   | 'setTeamArenaMatch'
   | 'clearTeamArenaMatch'
+  | 'toggleArenaSwap'
   | 'setWallpaper'
   | 'setRegistrationEnabled'
   | 'setCheckinEnabled'

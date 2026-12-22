@@ -83,6 +83,7 @@ const CALLS: Array<[string, () => Promise<unknown>]> = [
   ['updateMatchArena', () => api.updateMatchArena('c1', 'm1', null, 3, fencer, null)],
   ['setTeamArenaMatch', () => api.setTeamArenaMatch('c1', 'arena1', 'tm1', false)],
   ['clearTeamArenaMatch', () => api.clearTeamArenaMatch('c1', 'arena1')],
+  ['toggleArenaSwap', () => api.toggleArenaSwap('c1', 'arena1')],
   [
     'requestMatchSignature',
     () =>

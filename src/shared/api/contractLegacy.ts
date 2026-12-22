@@ -393,6 +393,7 @@ export const LEGACY_RIGHTS: Readonly<Record<string, LegacyRight>> = {
   syncEventDayReferees: 'station:admin',
   testProxy: 'station:admin',
   testRemoteWebhook: 'remote:admin',
+  toggleArenaSwap: 'remote:admin',
   unarchiveClubSession: 'club:write',
   unassignTeamFencer: 'fencers:write',
   unregisterFencers: 'fencers:write',

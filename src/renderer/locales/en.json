@@ -1644,6 +1644,8 @@
     "pwd_removed": "Password removed for strip {{number}}",
     "error": "Error",
     "set_pwd": "Set password",
+    "swap_colors": "Swap red/green",
+    "colors_swapped": "Red/green swapped on strip {{number}}",
     "global_theme": "Global theme",
     "gt_all": "All sources",
     "gt_arena": "Strip display",

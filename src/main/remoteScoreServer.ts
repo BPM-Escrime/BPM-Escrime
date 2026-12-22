@@ -105,6 +105,7 @@ import {
 } from './remote/socketHandlers';
 import {
   handleArenaControl,
+  toggleArenaSwap,
   type ArenaControlContext,
   ARENA_CONTROL_CONTEXT_KEYS,
 } from './remote/arenaControl';
@@ -794,6 +795,11 @@ export class RemoteScoreServer {
     this.arenaRefereeSelected.clear();
     this.scoreUpdateDebounce.clear();
     this.arenaPhotoSentForMatch.clear();
+  }
+
+  /** Inverse rouge/vert d'une piste depuis le poste ; faux si la piste n'existe pas. */
+  public toggleArenaSwap(arenaId: string): boolean {
+    return toggleArenaSwap(this.arenaControlCtx, arenaId);
   }
 
   public handleArenaControl(...args: Tail<Parameters<typeof handleArenaControl>>): void {

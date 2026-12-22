@@ -39,6 +39,7 @@ type LifecycleOps =
   | 'moveMatchToArena'
   | 'setTeamArenaMatch'
   | 'clearTeamArenaMatch'
+  | 'toggleArenaSwap'
   | 'requestMatchSignature'
   | 'pushPoolFencersToStrips'
   | 'pushPoolMatchesToStrips'
@@ -133,6 +134,12 @@ export const remoteHandlers: { [N in LifecycleOps]: RemoteHandler<N> } = {
     refuseLogged('Error clearing team arena match:', () =>
       adminOf(ctx).server(competitionId)?.clearTeamArenaMatch(arenaId)
     ),
+  toggleArenaSwap: (ctx, { competitionId, arenaId }) => {
+    const ok = refuseLogged('Error swapping arena colors:', () =>
+      serverOf(ctx, competitionId).toggleArenaSwap(arenaId)
+    );
+    if (!ok) throw new CommandError('strip_not_found', 'Piste introuvable');
+  },
   requestMatchSignature: (ctx, { competitionId, arenaId, request }) => {
     const ok = refuseLogged('Error requesting match signature:', () =>
       serverOf(ctx, competitionId).requestMatchSignature(arenaId, request)

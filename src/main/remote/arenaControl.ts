@@ -66,6 +66,25 @@ export interface ArenaControlContext {
 const CLOCK_PERSIST_MS = 15_000;
 const clockPersistedAt = new Map<string, number>();
 
+/** Inverse rouge/vert d'une piste et diffuse l'état aux afficheurs (tablette ou poste). */
+export function toggleArenaSwap(ctx: ArenaControlContext, arenaId: string): boolean {
+  const arena = ctx.arenas.get(arenaId);
+  if (!arena) return false;
+  arena.swapped = !(arena.swapped ?? false);
+  const cards = ctx.arenaCards.get(arenaId) || { cardsA: [], cardsB: [] };
+  ctx.broadcastArenaUpdate(arenaId, {
+    arenaId,
+    match: arena.currentMatch,
+    scoreA: arena.currentMatch?.scoreA,
+    scoreB: arena.currentMatch?.scoreB,
+    cardsA: cards.cardsA,
+    cardsB: cards.cardsB,
+    suddenDeath: ctx.arenaSuddenDeath.get(arenaId) ?? false,
+    status: arena.status,
+  });
+  return true;
+}
+
 export function handleArenaControl(
   ctx: ArenaControlContext,
   socket: Socket,
@@ -536,21 +555,9 @@ export function handleArenaControl(
         });
       }
       break;
-    case 'toggle_swap': {
-      arena.swapped = !(arena.swapped ?? false);
-      const cards = ctx.arenaCards.get(data.arenaId) || { cardsA: [], cardsB: [] };
-      ctx.broadcastArenaUpdate(data.arenaId, {
-        arenaId: data.arenaId,
-        match: arena.currentMatch,
-        scoreA: arena.currentMatch?.scoreA,
-        scoreB: arena.currentMatch?.scoreB,
-        cardsA: cards.cardsA,
-        cardsB: cards.cardsB,
-        suddenDeath: ctx.arenaSuddenDeath.get(data.arenaId) ?? false,
-        status: arena.status,
-      });
+    case 'toggle_swap':
+      toggleArenaSwap(ctx, data.arenaId);
       break;
-    }
     case 'card_announcement': {
       const ann = sanitizeAnnouncement(data.announcement);
       if (ann) {

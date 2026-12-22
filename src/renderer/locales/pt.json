@@ -1644,6 +1644,8 @@
     "pwd_removed": "Palavra-passe removida da pista {{number}}",
     "error": "Erro",
     "set_pwd": "Definir palavra-passe",
+    "swap_colors": "Inverter vermelho/verde",
+    "colors_swapped": "Vermelho/verde invertido na pista {{number}}",
     "global_theme": "Tema global",
     "gt_all": "Todas as fontes",
     "gt_arena": "Visualização da pista",
