@@ -14,7 +14,6 @@ const remote = vi.hoisted(() => ({
   startSession: vi.fn(),
   refreshDeMatches: vi.fn(),
   syncPoolMatches: vi.fn(),
-  // Abonnement : rend son désabonnement (l'effet de démontage l'appelle)
   onActivity: vi.fn(),
 }));
 vi.mock('../../api/remoteApi', () => ({
@@ -103,6 +102,7 @@ beforeEach(() => {
   localStorage.clear();
   (window as unknown as { electronAPI: unknown }).electronAPI = stationElectron({});
   for (const fn of Object.values(remote)) fn.mockReset();
+  // Abonnement : rend la fonction de désabonnement
   remote.onActivity.mockReturnValue(() => {});
   remote.getSession.mockResolvedValue({ success: false });
   remote.startServer.mockResolvedValue({
