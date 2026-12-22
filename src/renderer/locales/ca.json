@@ -1614,6 +1614,8 @@
     "org_note_show": "Mostra",
     "hide": "✕ Amaga",
     "org_note_visible": "● Nota visible al quiosc",
+    "multi_access": "Accés multidispositiu",
+    "multi_access_hint": "Diversos dispositius d’arbitratge a la mateixa pista",
     "common_pwd": "Contrasenya comuna",
     "common_pwd_placeholder": "Totes les pistes · 8 car. mín. (buit = accés lliure)",
     "apply_all_strips": "Aplica a totes les pistes",
@@ -3652,7 +3654,13 @@
     "session_label": "Mestres d'armes de la sessió",
     "none_available": "Cap mestre d'armes: afegiu-los a la pestanya Mestres d'armes.",
     "by": "Dirigida per: {{names}}",
-    "new_title": "Nou mestre d'armes"
+    "new_title": "Nou mestre d'armes",
+    "diploma": "Diploma",
+    "diploma_attached": "Diploma adjunt",
+    "diploma_import": "Importa el diploma",
+    "diploma_view": "Consulta",
+    "diploma_refused": "Fitxer rebutjat: PDF, JPEG o PNG de 5 MB com a màxim.",
+    "diploma_open_failed": "No s'ha pogut obrir el diploma."
   },
   "clubTour": {
     "title": "Benvingut al Mode Club",
@@ -3971,9 +3979,7 @@
     "summary": "Exercicis: {{count}} · {{duration}}",
     "start": "Iniciar",
     "delete_confirm": "Suprimir la sessió prevista del {{date}}?",
-    "export_pdf": "Exportar en PDF",
     "print": "Imprimir",
-    "export_plan": "Exportar el pla",
     "import_plan": "Importar un pla",
     "plan_exported": "Pla exportat",
     "repeat": "Repeteix aquesta sessió",
@@ -3989,7 +3995,12 @@
     "series_badge": "Recurrent",
     "series_history": "Altres sessions de la sèrie ({{count}})",
     "series_empty": "Pla buit",
-    "future": "Sessions futures ({{count}})"
+    "future": "Sessions futures ({{count}})",
+    "export": "Exporta",
+    "share_webhook": "Comparteix pel webhook",
+    "webhook_missing": "No hi ha cap webhook configurat.",
+    "webhook_sent": "Pla enviat al webhook.",
+    "webhook_failed": "No s'ha pogut enviar al webhook."
   },
   "clubFeedback": {
     "title": "Balanç de la sessió del {{date}}",
@@ -4061,7 +4072,6 @@
     "contract_quantity": "Quantitat",
     "contract_item": "Material",
     "contract_borrower": "Prestatari",
-    "contract_club": "El club",
     "contract_lender": "Prestador",
     "contract_intro": "El club presta el material indicat. El prestatari s'hi compromet a retornar-lo en bon estat a la data prevista.",
     "contract_title": "Contracte de préstec de material",
@@ -4198,7 +4208,8 @@
     "by_member_matrix_csv": "Taula alumnes × material (CSV)",
     "by_member_matrix_xlsx": "Taula alumnes × material (Excel)",
     "by_member_matrix_title": "Material prestat per alumne i tipus",
-    "by_member_exported": "Exportació feta."
+    "by_member_exported": "Exportació feta.",
+    "column_drag_hint": "Arrossegueu per moure la columna (teclat: Alt + fletxes)"
   },
   "clubExercises": {
     "weapon_artistic": "Esgrima artística",

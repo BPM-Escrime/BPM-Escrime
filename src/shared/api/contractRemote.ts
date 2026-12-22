@@ -252,6 +252,13 @@ export const remoteOperations = {
     output: Nothing,
     permissions: ['remote:admin'],
   }),
+  setRemoteMultiAccess: command({
+    description:
+      'Accès multi-points : autorise plusieurs appareils d’arbitrage sur une même piste (coupé par défaut ; couper déconnecte les appareils en trop).',
+    input: z.object({ competitionId: CompetitionId, value: z.boolean() }),
+    output: Nothing,
+    permissions: ['remote:admin'],
+  }),
   setActiveWave: command({
     description:
       'Tournoi des rapières : matchs de la vague active proposés aux tablettes (null : tous) ; `poolsClosed` : vagues terminées, plus aucun match de poule proposé. Mémorisé même serveur arrêté.',
@@ -511,6 +518,13 @@ export const remoteOperations = {
     description:
       'Envoie un message de test au webhook depuis le poste (la CSP de l’écran bloque les hôtes externes). URL refusée : invalid_url ; échec du service : remote_refused.',
     input: z.object({ url: z.string().max(2_000) }),
+    output: z.object({ status: z.number().int().optional() }),
+    permissions: ['remote:admin'],
+  }),
+  sendRemoteWebhookMessage: command({
+    description:
+      'Envoie un message texte au webhook depuis le poste (plan de cours partagé). URL refusée : invalid_url ; échec du service : remote_refused.',
+    input: z.object({ url: z.string().max(2_000), text: z.string().min(1).max(2_000) }),
     output: z.object({ status: z.number().int().optional() }),
     permissions: ['remote:admin'],
   }),

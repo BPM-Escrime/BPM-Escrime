@@ -614,14 +614,23 @@
         }
 
         function applyUpdate(data) {
-          /* Gel du résultat : si on reçoit un nouveau match alors que le précédent vient de se
-             terminer, on attend holdResultSec avant d'afficher les nouvelles infos. */
-          const isNewMatch = data.match && matchStatus === 'finished';
-          if (isNewMatch && holdResultSec > 0) {
-            clearTimeout(pendingMatchTimer);
+          /* Gel du résultat : un autre match arrive après un match terminé, il attend holdResultSec.
+             Le délai part une seule fois : le chrono diffusé chaque seconde le repoussait sans fin
+             et figeait l'overlay (#2932). Les messages reçus pendant le gel sont cumulés. */
+          const otherMatch = data.match && data.match.id !== shownMatchId;
+          const backToShown = data.status === 'idle' || (data.match && !otherMatch);
+          if (pendingMatchData && !backToShown) {
+            pendingMatchData = { ...pendingMatchData, ...data };
+            return;
+          }
+          clearTimeout(pendingMatchTimer);
+          pendingMatchData = null;
+          if (otherMatch && matchStatus === 'finished' && holdResultSec > 0) {
             pendingMatchData = data;
             pendingMatchTimer = setTimeout(() => {
-              if (pendingMatchData) { applyMatchData(pendingMatchData); pendingMatchData = null; }
+              const held = pendingMatchData;
+              pendingMatchData = null;
+              applyMatchData(held);
             }, holdResultSec * 1000);
             return;
           }

@@ -1614,6 +1614,8 @@
     "org_note_show": "Afficher",
     "hide": "✕ Masquer",
     "org_note_visible": "● Note visible sur le kiosk",
+    "multi_access": "Accès multi-points",
+    "multi_access_hint": "Plusieurs appareils d’arbitrage sur une même piste",
     "common_pwd": "MDP Pistes",
     "common_pwd_placeholder": "Toutes les pistes · 8 car. min. (vide = accès libre)",
     "apply_all_strips": "Appliquer à toutes les pistes",
@@ -3652,7 +3654,13 @@
     "session_label": "Maîtres d'armes de la séance",
     "none_available": "Aucun maître d'armes : ajoutez-les dans l'onglet Maîtres d'armes.",
     "by": "Encadrement : {{names}}",
-    "new_title": "Nouveau maître d'armes"
+    "new_title": "Nouveau maître d'armes",
+    "diploma": "Diplôme",
+    "diploma_attached": "Diplôme joint",
+    "diploma_import": "Importer le diplôme",
+    "diploma_view": "Consulter",
+    "diploma_refused": "Fichier refusé : PDF, JPEG ou PNG de 5 Mo au plus.",
+    "diploma_open_failed": "Ouverture du diplôme impossible."
   },
   "clubTour": {
     "title": "Bienvenue dans le Mode Club",
@@ -3971,9 +3979,7 @@
     "summary": "Exercices : {{count}} · {{duration}}",
     "start": "Démarrer",
     "delete_confirm": "Supprimer la séance prévue du {{date}} ?",
-    "export_pdf": "Exporter en PDF",
     "print": "Imprimer",
-    "export_plan": "Exporter le plan",
     "import_plan": "Importer un plan",
     "plan_exported": "Plan exporté",
     "repeat": "Répéter cette séance",
@@ -3989,7 +3995,12 @@
     "series_badge": "Récurrente",
     "series_history": "Autres séances de la série ({{count}})",
     "series_empty": "Plan vide",
-    "future": "Séances futures ({{count}})"
+    "future": "Séances futures ({{count}})",
+    "export": "Exporter",
+    "share_webhook": "Partager par le webhook",
+    "webhook_missing": "Aucun webhook réglé dans les paramètres.",
+    "webhook_sent": "Plan envoyé au webhook.",
+    "webhook_failed": "Envoi au webhook impossible."
   },
   "clubFeedback": {
     "title": "Bilan de la séance du {{date}}",
@@ -4061,7 +4072,6 @@
     "contract_quantity": "Quantité",
     "contract_item": "Matériel",
     "contract_borrower": "Emprunteur",
-    "contract_club": "Le club",
     "contract_lender": "Prêteur",
     "contract_intro": "Le matériel ci-dessous est prêté par le club. L'emprunteur s'engage à le restituer en bon état à la date prévue.",
     "contract_title": "Contrat de prêt de matériel",
@@ -4198,7 +4208,8 @@
     "by_member_matrix_csv": "Tableau élèves × matériel (CSV)",
     "by_member_matrix_xlsx": "Tableau élèves × matériel (Excel)",
     "by_member_matrix_title": "Matériel prêté par élève et par type",
-    "by_member_exported": "Export effectué."
+    "by_member_exported": "Export effectué.",
+    "column_drag_hint": "Glisser pour déplacer la colonne (clavier : Alt + flèches)"
   },
   "clubExercises": {
     "weapon_artistic": "Escrime artistique",

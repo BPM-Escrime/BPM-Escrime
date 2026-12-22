@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title data-i18n="team.referee_page_title">Arbitre équipe — BPM - Escrime</title>
-    <script src="/js/icons.js"></script><script src="/i18n.js"></script>
-    <script src="/socket.io.min.js"></script>
+    <script src="/common.js"></script><script src="/js/icons.js"></script><script src="/i18n.js"></script>
+    <script src="/socket.io.min.js"></script><script src="/js/refereeSeat.js"></script>
     <link rel="stylesheet" href="/tokens.css" />
     <style>
       * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
@@ -275,8 +275,21 @@
         let tieAsked = false;
 
         socket.on('connect', () => {
-          socket.emit('join_team_arena', { arenaId, role: 'referee' });
+          socket.emit('join_team_arena', {
+            arenaId,
+            // La démo ne prend pas de piste (ADR-0101)
+            role: window.BPRefereeSeat.isDemo(window) ? 'spectator' : 'referee',
+            deviceId: window.bpScreenId() || undefined,
+          });
         });
+
+        socket.on('arena_busy', () =>
+          window.BPRefereeSeat.showBlocked(window, 'referee.seat_busy')
+        );
+        window.BPRefereeSeat.install(window, () => ({
+          socket,
+          timerRunning: !!lastState?.timerRunning,
+        })).catch(() => {});
 
         socket.on('auth_error', () => {
           window.location.href = `/login?arena=arena${arenaId}&return=${encodeURIComponent(window.location.pathname)}`;

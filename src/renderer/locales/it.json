@@ -1614,6 +1614,8 @@
     "org_note_show": "Mostra",
     "hide": "✕ Nascondi",
     "org_note_visible": "● Nota visibile sul kiosk",
+    "multi_access": "Accesso multi-dispositivo",
+    "multi_access_hint": "Più dispositivi di arbitraggio sulla stessa pedana",
     "common_pwd": "Password comune",
     "common_pwd_placeholder": "Tutte le pedane · min. 8 car. (vuoto = accesso libero)",
     "apply_all_strips": "Applica a tutte le pedane",
@@ -3652,7 +3654,13 @@
     "session_label": "Maestri d'armi della sessione",
     "none_available": "Nessun maestro d'armi: aggiungili nella scheda Maestri d'armi.",
     "by": "Guidata da: {{names}}",
-    "new_title": "Nuovo maestro d'armi"
+    "new_title": "Nuovo maestro d'armi",
+    "diploma": "Diploma",
+    "diploma_attached": "Diploma allegato",
+    "diploma_import": "Importa il diploma",
+    "diploma_view": "Consulta",
+    "diploma_refused": "File rifiutato: PDF, JPEG o PNG di 5 MB al massimo.",
+    "diploma_open_failed": "Impossibile aprire il diploma."
   },
   "clubTour": {
     "title": "Benvenuto nella modalità Club",
@@ -3971,9 +3979,7 @@
     "summary": "Esercizi: {{count}} · {{duration}}",
     "start": "Avvia",
     "delete_confirm": "Eliminare la seduta prevista del {{date}}?",
-    "export_pdf": "Esporta in PDF",
     "print": "Stampa",
-    "export_plan": "Esporta il piano",
     "import_plan": "Importa un piano",
     "plan_exported": "Piano esportato",
     "repeat": "Ripeti questa sessione",
@@ -3989,7 +3995,12 @@
     "series_badge": "Ricorrente",
     "series_history": "Altre sessioni della serie ({{count}})",
     "series_empty": "Piano vuoto",
-    "future": "Sedute future ({{count}})"
+    "future": "Sedute future ({{count}})",
+    "export": "Esporta",
+    "share_webhook": "Condividi tramite webhook",
+    "webhook_missing": "Nessun webhook configurato nelle impostazioni.",
+    "webhook_sent": "Piano inviato al webhook.",
+    "webhook_failed": "Invio al webhook non riuscito."
   },
   "clubFeedback": {
     "title": "Bilancio della seduta del {{date}}",
@@ -4061,7 +4072,6 @@
     "contract_quantity": "Quantità",
     "contract_item": "Materiale",
     "contract_borrower": "Richiedente",
-    "contract_club": "Il club",
     "contract_lender": "Prestatore",
     "contract_intro": "Il materiale sotto indicato è prestato dal club. Il richiedente si impegna a restituirlo in buono stato entro la data prevista.",
     "contract_title": "Contratto di prestito di materiale",
@@ -4198,7 +4208,8 @@
     "by_member_matrix_csv": "Tabella allievi × attrezzatura (CSV)",
     "by_member_matrix_xlsx": "Tabella allievi × attrezzatura (Excel)",
     "by_member_matrix_title": "Attrezzatura prestata per allievo e tipo",
-    "by_member_exported": "Esportazione completata."
+    "by_member_exported": "Esportazione completata.",
+    "column_drag_hint": "Trascina per spostare la colonna (tastiera: Alt + frecce)"
   },
   "clubExercises": {
     "weapon_artistic": "Scherma artistica",

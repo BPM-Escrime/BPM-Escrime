@@ -122,6 +122,7 @@ const CoachFields = {
   email: Short.optional(),
   weapons: z.array(ClubWeapon).max(10).optional(),
   notes: LongText.optional(),
+  diploma: z.string().max(7_100_000).optional(),
   active: z.boolean().optional(),
 };
 const ClubCoachInputSchema = z.object(CoachFields);

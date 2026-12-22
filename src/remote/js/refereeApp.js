@@ -173,10 +173,8 @@ class RefereeApp extends RefereeAppBase {
       });
   }
 
-  /**
-   * Tireur A affiché à gauche ? Inversion de vue (bouton ⇄) XOR gaucher en rouge (#1439).
-   * Les couleurs des cases suivent seulement l'inversion de vue : gauche = rouge sans inversion.
-   */
+  // Tireur A à gauche ? Inversion de vue (⇄) XOR gaucher en rouge (#1439) ; les couleurs des
+  // cases suivent seulement l'inversion de vue : gauche = rouge sans inversion.
   _aOnLeft() {
     return this.swapped !== !!this.leftyRed;
   }
@@ -234,6 +232,7 @@ class RefereeApp extends RefereeAppBase {
       scoreBEl.classList.remove('not-started');
     }
     if (this.waitingCoinFlip) this.updateControlButtons();
+    BPRefereeTimer.syncExpiredTimer(this); // égalité après 00:00 (#2922)
   }
 
   updateCardsDisplay() {
@@ -665,6 +664,7 @@ class RefereeApp extends RefereeAppBase {
 
   broadcastTimerUpdate() {
     this.persistTimerState();
+    if (this.timerRunning && this.socket.connected === false) return; // tampon = coupure (#2932)
     this.socket.emit('arena_control', {
       arenaId: this.arenaId,
       action: this.timerRunning ? 'update_timer' : 'pause_timer',
@@ -1051,8 +1051,7 @@ class RefereeApp extends RefereeAppBase {
     this.updateCardButtons();
   }
 
-  // Olympique : pas de carton chrono en marche ; actifs à l'arrêt et à 00:00 (#1826).
-  // Sabre Laser : cartons chrono en marche (#2254)
+  // Cartons : olympique, chrono arrêté seulement (#1826) ; Sabre Laser, aussi en marche (#2254)
   updateCardButtons() {
     const locked = BPRefereeControls.cardButtonsLocked(
       this.matchStatus,

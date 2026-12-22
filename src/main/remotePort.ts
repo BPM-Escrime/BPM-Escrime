@@ -99,5 +99,6 @@ export function createRemoteAdminPort(opts: RemotePortOptions): RemoteAdminPort 
       setActiveWave(competitionId, matchIds, poolsClosed),
     testWebhook: url =>
       postWebhook(url, { text: '✅ BPM - Escrime — test de notification webhook' }),
+    sendWebhookMessage: (url, text) => postWebhook(url, { text }),
   };
 }

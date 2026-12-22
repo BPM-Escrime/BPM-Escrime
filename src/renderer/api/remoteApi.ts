@@ -193,6 +193,8 @@ export function createRemoteApi(client: BpmClient) {
       settle(() => c('setRemoteShowPhotos', { competitionId, value })),
     updateCardAnnounce: (competitionId: string, value: boolean) =>
       settle(() => c('setRemoteCardAnnounce', { competitionId, value })),
+    updateMultiAccess: (competitionId: string, value: boolean) =>
+      settle(() => c('setRemoteMultiAccess', { competitionId, value })),
     /**
      * Tournoi des rapières : matchs de la vague active proposés aux tablettes (`null` : tous) ;
      * `poolsClosed` : vagues terminées, plus aucun match de poule proposé (#1118)
@@ -334,6 +336,8 @@ export function createRemoteApi(client: BpmClient) {
         () => c('testRemoteWebhook', { url }),
         (res): { status?: number } => (res.status === undefined ? {} : { status: res.status })
       ),
+    sendWebhookMessage: (url: string, text: string) =>
+      settle(() => c('sendRemoteWebhookMessage', { url, text })),
     updateLogo: (logo: string | null) => settle(() => c('setRemoteLogo', { logo })),
     setTtsConfig: (config: TtsConfig) => settle(() => c('setTtsConfig', { config })),
 

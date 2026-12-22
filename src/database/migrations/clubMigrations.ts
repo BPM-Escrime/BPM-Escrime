@@ -212,4 +212,16 @@ export const CLUB_MIGRATIONS: Migration[] = [
       `);
     },
   },
+  {
+    version: 66,
+    description: 'Mode Club : diplôme du maître d’armes, club_coaches.diploma (docs/adr/0103)',
+    up(db) {
+      // PDF ou image en data URL ; NULL = aucun diplôme
+      try {
+        db.run(`ALTER TABLE club_coaches ADD COLUMN diploma TEXT`);
+      } catch {
+        /* colonne déjà présente */
+      }
+    },
+  },
 ];

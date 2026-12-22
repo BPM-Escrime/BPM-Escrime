@@ -111,6 +111,14 @@ describe.skipIf(!DatabaseSync)('ClubBackupRepo (sauvegarde / chargement d’un c
     expect(b.club.listClubs()).toHaveLength(1);
   });
 
+  it('diplôme du maître d’armes gardé au rechargement (ADR-0103)', async () => {
+    const diploma = 'data:image/png;base64,QUJD';
+    a.club.updateCoach(a.club.listCoaches(cid)[0].id, { diploma });
+    const file = await encodeClubBackup(a.backup.exportClub(cid));
+    b.backup.importClub(await decodeClubBackup(file));
+    expect(b.club.listCoaches(cid)[0].diploma).toBe(diploma);
+  });
+
   it('salves des combats gardées au rechargement (docs/adr/0056)', async () => {
     const [bout] = a.club.listBouts({ clubId: cid, includeUnfinished: true });
     a.club.finishBout(bout.id, { scoreA: 5, scoreB: 2, salvesA: 3, salvesB: 1 });

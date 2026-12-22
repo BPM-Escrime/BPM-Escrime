@@ -17,9 +17,9 @@ interface ClubSessionPlanCardProps {
   onToggle: (itemId: string, done: boolean) => void;
   onSaveNotes: (notes: string) => void;
   onEdit: () => void;
-  onExportPdf: () => void;
+  onExport: () => void;
   onPrint: () => void;
-  onExportPlan: () => void;
+  onShare: () => void;
 }
 
 export const ClubSessionPlanCard: React.FC<ClubSessionPlanCardProps> = ({
@@ -27,9 +27,9 @@ export const ClubSessionPlanCard: React.FC<ClubSessionPlanCardProps> = ({
   onToggle,
   onSaveNotes,
   onEdit,
-  onExportPdf,
+  onExport,
   onPrint,
-  onExportPlan,
+  onShare,
 }) => {
   const { t } = useTranslation();
   // null = notes enregistrées (pas d'édition en cours)
@@ -51,14 +51,14 @@ export const ClubSessionPlanCard: React.FC<ClubSessionPlanCardProps> = ({
           )}
         </h2>
         <span className="club-row">
-          <Button icon={<FileDown size={15} aria-hidden="true" />} onClick={onExportPdf}>
-            {t('clubPlan.export_pdf')}
+          <Button icon={<FileDown size={15} aria-hidden="true" />} onClick={onExport}>
+            {t('clubPlan.export')}
           </Button>
           <Button icon={<Printer size={15} aria-hidden="true" />} onClick={onPrint}>
             {t('clubPlan.print')}
           </Button>
-          <Button icon={<Share2 size={15} aria-hidden="true" />} onClick={onExportPlan}>
-            {t('clubPlan.export_plan')}
+          <Button icon={<Share2 size={15} aria-hidden="true" />} onClick={onShare}>
+            {t('clubPlan.share_webhook')}
           </Button>
           <Button icon={<Pencil size={15} aria-hidden="true" />} onClick={onEdit}>
             {t('clubPlan.edit')}

@@ -17,8 +17,44 @@ import { useConfirm } from '../ConfirmDialog';
 import { useToast } from '../Toast';
 import { COACH_WEAPONS, clubWeaponLabel } from './ClubWeaponSelect';
 import { coachName } from './ClubCoachPicker';
+import { usePlatform } from '../../platform/PlatformContext';
+import {
+  DIPLOMA_ACCEPT,
+  MAX_DIPLOMA_BYTES,
+  diplomaDataUrl,
+} from '../../../shared/utils/clubDiploma';
+import { pdfDataUrlToPrintHtml } from '../print/pdfToPrintHtml';
 
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
+/** Choix du fichier du diplôme (PDF, JPEG, PNG) */
+const DiplomaInput: React.FC<{ onLoad: (dataUrl: string) => void }> = ({ onLoad }) => {
+  const { t } = useTranslation();
+  const { showToast } = useToast();
+  return (
+    <input
+      type="file"
+      accept={DIPLOMA_ACCEPT}
+      aria-label={t('clubCoach.diploma_import')}
+      onChange={e => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (!file) return;
+        if (file.size > MAX_DIPLOMA_BYTES) {
+          showToast(t('clubCoach.diploma_refused'), 'error');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const url = diplomaDataUrl(String(reader.result));
+          if (url) onLoad(url);
+          else showToast(t('clubCoach.diploma_refused'), 'error');
+        };
+        reader.readAsDataURL(file);
+      }}
+    />
+  );
+};
 
 /** Fiche d'un maître d'armes (création si `coach` est absent) */
 const CoachEditor: React.FC<{
@@ -35,6 +71,7 @@ const CoachEditor: React.FC<{
     email: coach?.email ?? '',
     notes: coach?.notes ?? '',
   });
+  const [diploma, setDiploma] = useState(coach?.diploma ?? '');
   const [weapons, setWeapons] = useState<ClubWeaponCode[]>(coach?.weapons ?? []);
   const field = (key: keyof typeof d, label: string, type = 'text') => (
     <label className="form-label club-grow">
@@ -62,7 +99,7 @@ const CoachEditor: React.FC<{
           <Button
             variant="primary"
             disabled={!d.firstName.trim() && !d.lastName.trim()}
-            onClick={() => onSave({ ...d, weapons })}
+            onClick={() => onSave({ ...d, weapons, diploma })}
           >
             {t('actions.save')}
           </Button>
@@ -89,6 +126,19 @@ const CoachEditor: React.FC<{
           </ToggleChip>
         ))}
       </ToggleChipGroup>
+      <div className="club-row">
+        <span className="form-label">{t('clubCoach.diploma')}</span>
+        {diploma ? (
+          <>
+            <span className="club-muted">{t('clubCoach.diploma_attached')}</span>
+            <Button size="sm" variant="ghost" onClick={() => setDiploma('')}>
+              {t('actions.delete')}
+            </Button>
+          </>
+        ) : (
+          <DiplomaInput onLoad={setDiploma} />
+        )}
+      </div>
       <label className="form-label">
         {t('clubCoach.notes')}
         <textarea
@@ -111,6 +161,8 @@ export const ClubCoachesPanel: React.FC<{ clubId: string }> = ({ clubId }) => {
   const [showArchived, setShowArchived] = useState(false);
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<ClubCoach | null>(null);
+  const platform = usePlatform();
+  const [preview, setPreview] = useState<ClubCoach | null>(null);
 
   const load = useCallback(async () => {
     setCoaches(await api.listCoaches(clubId, true));
@@ -135,6 +187,17 @@ export const ClubCoachesPanel: React.FC<{ clubId: string }> = ({ clubId }) => {
       confirmLabel: t('actions.delete'),
     });
     if (ok) await run(() => api.deleteCoach(c.id));
+  };
+
+  /** PDF : boîte d'impression intégrée (aperçu) ; image : fenêtre */
+  const openDiploma = (c: ClubCoach) => {
+    if (!c.diploma?.startsWith('data:application/pdf')) {
+      setPreview(c);
+      return;
+    }
+    pdfDataUrlToPrintHtml(c.diploma, `${t('clubCoach.diploma')} — ${coachName(c)}`)
+      .then(html => platform.print(html))
+      .catch(() => showToast(t('clubCoach.diploma_open_failed'), 'error'));
   };
 
   const shown = coaches.filter(c => showArchived || c.active);
@@ -175,6 +238,7 @@ export const ClubCoachesPanel: React.FC<{ clubId: string }> = ({ clubId }) => {
                 <th scope="col">{t('clubCoach.title_label')}</th>
                 <th scope="col">{t('clubCoach.weapons')}</th>
                 <th scope="col">{t('clubCoach.contact')}</th>
+                <th scope="col">{t('clubCoach.diploma')}</th>
                 <th scope="col">
                   <span className="sr-only">{t('club.actions')}</span>
                 </th>
@@ -193,6 +257,17 @@ export const ClubCoachesPanel: React.FC<{ clubId: string }> = ({ clubId }) => {
                   </td>
                   <td className="text-sm text-muted">
                     {[c.phone, c.email].filter(Boolean).join(' · ') || '-'}
+                  </td>
+                  <td>
+                    {c.diploma ? (
+                      <Button size="sm" variant="secondary" onClick={() => openDiploma(c)}>
+                        {t('clubCoach.diploma_view')}
+                      </Button>
+                    ) : (
+                      <DiplomaInput
+                        onLoad={diploma => void run(() => api.updateCoach(c.id, { diploma }))}
+                      />
+                    )}
                   </td>
                   <td className="club-actions">
                     <Button
@@ -232,6 +307,16 @@ export const ClubCoachesPanel: React.FC<{ clubId: string }> = ({ clubId }) => {
           </table>
         )}
       </section>
+      {preview && (
+        <Modal
+          title={`${t('clubCoach.diploma')} — ${coachName(preview)}`}
+          onClose={() => setPreview(null)}
+          size="lg"
+          footer={<Button onClick={() => setPreview(null)}>{t('actions.close')}</Button>}
+        >
+          <img className="club-diploma" src={preview.diploma} alt={t('clubCoach.diploma')} />
+        </Modal>
+      )}
       {creating && (
         <CoachEditor
           onClose={() => setCreating(false)}
