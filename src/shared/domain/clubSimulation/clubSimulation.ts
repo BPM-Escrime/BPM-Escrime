@@ -18,6 +18,7 @@ import type {
   SimulatedSession,
 } from '../../types/club';
 import { winnerByScore } from '../match/matchEndValidation';
+import { bodyZoneInputCodes } from '../club/bodyZones';
 import type { BodyZoneCode } from '../../types/club';
 
 // Forme du plan : shared/types/club.ts (lue aussi par la persistance, docs/adr/0002)
@@ -374,14 +375,16 @@ const BODY_ZONES: ReadonlyArray<[BodyZoneCode, number]> = [
 ];
 
 /** Zone du corps d'une touche tirée au poids */
-function pickBodyZone(r: Rng): BodyZoneCode {
-  const total = BODY_ZONES.reduce((sum, [, w]) => sum + w, 0);
+function pickBodyZone(r: Rng, weapon: ClubSimulationWeapon): BodyZoneCode {
+  const offered = bodyZoneInputCodes(weapon);
+  const zones = BODY_ZONES.filter(([code]) => offered.includes(code));
+  const total = zones.reduce((sum, [, w]) => sum + w, 0);
   let x = r() * total;
-  for (const [code, w] of BODY_ZONES) {
+  for (const [code, w] of zones) {
     x -= w;
     if (x < 0) return code;
   }
-  return BODY_ZONES[BODY_ZONES.length - 1][0];
+  return zones[zones.length - 1][0];
 }
 
 /** Combat entre deux niveaux : touches tirées une à une, nul possible à la fin du temps */
@@ -420,19 +423,19 @@ function fight(
     if (weapon === 'E' && r() < 0.12) {
       scoreA++;
       scoreB++;
-      corpsA += pickBodyZone(r);
-      corpsB += pickBodyZone(r);
+      corpsA += pickBodyZone(r, weapon);
+      corpsB += pickBodyZone(r, weapon);
       continue;
     }
     const [zone, pts] = laser ? pick(r, LASER_ZONES) : (['A', 1] as const);
     if (r() < pA) {
       scoreA += pts;
       zonesA += zone;
-      corpsA += pickBodyZone(r);
+      corpsA += pickBodyZone(r, weapon);
     } else {
       scoreB += pts;
       zonesB += zone;
-      corpsB += pickBodyZone(r);
+      corpsB += pickBodyZone(r, weapon);
     }
   }
   // Double à 4-4 en épée : un seul vainqueur à 5

@@ -4,8 +4,11 @@
  */
 
 import { FencerStatus, MatchStatus } from '../../../shared/types';
-import type { Fencer, PoolRanking } from '../../../shared/types';
+import type { Competition, Fencer, PoolRanking } from '../../../shared/types';
 import { finalRanking, type TableauResult } from '../../../shared/domain/ranking/finalRanking';
+import { originFinalRanking, splitHistoryOf } from '../../../shared/domain/formula/splitPlan';
+import { tableauStagesOf } from '../../../shared/domain/tableau/tableauStage';
+import { sessionAbandonLast, sessionLaterIds } from '../../engine/commands/directEntries';
 import type { RouteContext } from './context';
 import { registerArtisticPublicRoute } from './artisticPublic';
 import { isoDay } from '../../../shared/utils/birthDate';
@@ -104,13 +107,16 @@ export function publicTableauRounds(matches: TableauMatchView[] | undefined) {
 /**
  * Classement final de la page publique : tableau unique, ou classements des groupes à la
  * suite, chacun avec son groupe (docs/adr/0024). Même règle que l'écran et les exports
- * (`finalRanking`, docs/adr/0043 amendée, F4d) : le tableau, puis les non-qualifiés dans l'ordre
- * des poules ; un exclu au bas sans rang (`rank: null`, « - »), les autres renumérotés.
+ * (`originFinalRanking` puis `finalRanking`, docs/adr/0043 amendée, F4d) : le tableau, puis les
+ * non-qualifiés (éliminés du tableau arrêté avant ceux des poules, sans les tireurs partis dans une
+ * branche, entrées directes et `abandonLast` comme `resultsData`) ; un exclu au bas sans rang (`rank: null`, « - »), les autres renumérotés.
  * `fencers` : liste courante, qui rafraîchit le statut des instantanés de l'état de session.
  */
 export function publicFinalResults(
   state: SessionStateView | null,
-  fencers: readonly FencerView[] = []
+  fencers: readonly FencerView[] = [],
+  /** Épreuve : formule des entrées directes et de `abandonLast` (docs/adr/0048, 0083) */
+  competition?: Competition | null
 ) {
   const live = new Map(fencers.map(f => [f.id, f]));
   const refresh = (f: Fencer): Fencer => {
@@ -120,32 +126,54 @@ export function publicFinalResults(
   const rows = (
     list: RankingRowView[] | undefined,
     overall: PoolRanking[],
-    group: string | null
+    group: string | null,
+    stageEliminatedAt?: ReadonlyMap<string, string>,
+    split = false
   ) => {
     const results = (list || []).filter(
       r => !!r?.fencer?.id && typeof r.rank === 'number'
     ) as unknown as TableauResult[];
-    // Pas de résultats du tableau : pas de classement final
-    if (results.length === 0) return [];
-    return finalRanking({ finalResults: results, poolRanking: overall, refresh }).map(r => ({
+    // Pas de résultats du tableau : pas de classement final, sauf après une scission (ADR-0039,
+    // Q5 d'ADR-0037) : les éliminés restés dans l'origine sont classés
+    if (results.length === 0 && !split) return [];
+    return finalRanking({
+      finalResults: results,
+      poolRanking: overall,
+      stageEliminatedAt,
+      refresh,
+    }).map(r => ({
       rank: r.rank as number | null,
       fencer: publicFencer(r.fencer as FencerView),
       ...(group ? { group } : {}),
     }));
   };
-  const overall = (state?.overallRanking || []).filter(
-    r => !!r?.fencer?.id
-  ) as unknown as PoolRanking[];
-  const groups = sessionGroupTableaux((state ?? {}) as Record<string, unknown>);
+  const session = (state ?? {}) as unknown as Record<string, unknown>;
+  const members = fencers as unknown as Fencer[];
+  const origin = originFinalRanking(
+    (state?.overallRanking || []).filter(r => !!r?.fencer?.id) as unknown as PoolRanking[],
+    tableauStagesOf(session.stageHistory),
+    splitHistoryOf(session.splitHistory),
+    competition ? sessionLaterIds(competition, session, members) : undefined,
+    competition ? sessionAbandonLast(competition, session, members) : undefined
+  );
+  const overall = origin.ranking;
+  const groups = sessionGroupTableaux(session);
   return [
-    ...rows(state?.finalResults, overall, null),
+    ...rows(
+      state?.finalResults,
+      overall,
+      null,
+      origin.eliminatedAt,
+      splitHistoryOf(session.splitHistory).length > 0
+    ),
     ...Object.keys(groups)
       .sort()
       .flatMap(g =>
         rows(
           groups[g].finalResults as unknown as RankingRowView[],
           filterSplitGroup(overall, 'gender', g, undefined),
-          g
+          g,
+          origin.eliminatedAt
         )
       ),
   ];
@@ -157,9 +185,10 @@ export function publicFinalResults(
  */
 export function kioskFinalResults(
   state: SessionStateView | null,
-  fencers: readonly FencerView[] = []
+  fencers: readonly FencerView[] = [],
+  competition?: Competition | null
 ) {
-  return publicFinalResults(state, fencers).filter(r => !r.group && r.fencer);
+  return publicFinalResults(state, fencers, competition).filter(r => !r.group && r.fencer);
 }
 
 /** Résultats, tableau, historique d'entraînement et journal des matchs. */
@@ -246,7 +275,8 @@ export function registerResultsRoutes(ctx: RouteContext): void {
           tableau: publicTableauRounds(tableauMatches),
           finalResults: publicFinalResults(
             sessionState,
-            ctx.db.getFencersByCompetition(competitionId)
+            ctx.db.getFencersByCompetition(competitionId),
+            competition
           ),
         });
       }
@@ -588,12 +618,13 @@ export function registerResultsRoutes(ctx: RouteContext): void {
       const currentRound =
         rounds.find(r => r.matches.some(m => m.status !== 'finished' && !m.isBye))?.round ?? null;
 
-      // Classement final : même règle que la page publique et l'écran (`finalRanking`,
+      // Classement final : même règle que la page publique et l'écran (`publicFinalResults`,
       // docs/adr/0043 amendée, F4d) : le tableau, puis les non-qualifiés ; un exclu au bas
       // sans rang (#1013)
       const finalResults = kioskFinalResults(
         sessionState,
-        ctx.db.getFencersByCompetition(ctx.session.competitionId)
+        ctx.db.getFencersByCompetition(ctx.session.competitionId),
+        ctx.db.getCompetition(ctx.session.competitionId)
       );
 
       res.json({ tableSize, currentRound, rounds, finalResults });

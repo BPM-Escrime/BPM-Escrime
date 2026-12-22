@@ -1,7 +1,7 @@
 /**
  * BPM - Escrime - Arbitre : mode « zones du corps » (#2530, docs/adr/0055, docs/adr/0058).
- * Bascule entre les boutons de points et six boutons de zone du corps par tireur
- * (bras, jambe, main, manche du sabre, tronc, tête). Un clic marque la touche de la zone
+ * Bascule entre les boutons de points et les boutons de zone du corps de chaque tireur
+ * (bras, jambe, main, manche du sabre, tronc, tête ; épée, fleuret, sabre : sans la manche). Un clic marque la touche de la zone
  * A / B / C correspondante (ADR-0058 : main, manche → A ; bras, jambe → B ;
  * tronc, tête → C) et compte la zone. Les zones viennent du serveur (sync).
  * Servi en /js/refereeBodyZones.js (CSP 'self').
@@ -26,6 +26,11 @@
   /** Zone de touche → palier de points (1 / 3 / 5), points réels selon le barème du combat */
   const SLOT = { A: 1, B: 3, C: 5 };
 
+  /** Zone proposée pour l'arme (bodyZoneInputCodes) : pas de manche en épée, fleuret, sabre */
+  function offered(app, code) {
+    return !(code === 'H' && ['E', 'F', 'S'].includes(app.weapon));
+  }
+
   /** Palier (1 / 3 / 5) d'une zone du corps ; null si zone inconnue */
   function slotOf(code) {
     const entry = ZONES.find(([c]) => c === code);
@@ -35,7 +40,7 @@
   /** Points de la touche (bodyZoneSlot) : palier 1 en olympique sans barème, puis barème du combat */
   function pointsOf(app, code) {
     const slot = slotOf(code);
-    if (slot === null) return null;
+    if (slot === null || !offered(app, code)) return null;
     if (app.isModernFencing && !app.customScoring) return 1;
     return app.slotPoints(slot);
   }
@@ -57,7 +62,7 @@
     anchor.parentNode.insertBefore(btn, anchor);
   }
 
-  /** Crée les six boutons de zone de chaque tireur (une fois), masqués par défaut, à la place des points */
+  /** Crée les boutons de zone de chaque tireur (une fois), masqués par défaut, à la place des points */
   function ensureZoneRows(app) {
     SIDES.forEach(side => {
       if (document.getElementById(`body-zones-${side}`)) return;
@@ -100,6 +105,7 @@
         row.style.display = on ? '' : 'none';
         row.querySelectorAll('.body-zone-btn').forEach(b => {
           const entry = ZONES.find(([code]) => code === b.dataset.zone);
+          b.style.display = offered(app, b.dataset.zone) ? '' : 'none';
           b.textContent = entry ? `${b.dataset.zone}: ${window.T(entry[1])}` : b.dataset.zone;
         });
       }

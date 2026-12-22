@@ -25,6 +25,16 @@ export const BODY_ZONE_CODES: readonly BodyZoneCode[] = [
 /** Zones proposées à la saisie (tablette), dans l'ordre des boutons (ADR-0058) */
 export const BODY_ZONE_INPUT_CODES: readonly BodyZoneCode[] = ['B', 'J', 'M', 'H', 'R', 'T'];
 
+/**
+ * Zones saisies pour une arme : épée, fleuret et sabre n'ont pas la manche du sabre `H`
+ * (ADR-0058, #2559) ; Sabre Laser et autres armes : les six.
+ */
+export function bodyZoneInputCodes(weapon: string | null | undefined): readonly BodyZoneCode[] {
+  return weapon === 'E' || weapon === 'F' || weapon === 'S'
+    ? BODY_ZONE_INPUT_CODES.filter(c => c !== 'H')
+    : BODY_ZONE_INPUT_CODES;
+}
+
 /** Zones retirées de la saisie, montrées seulement si l'historique en contient */
 export const BODY_ZONE_LEGACY_CODES: readonly BodyZoneCode[] = ['A', 'C', 'P'];
 

@@ -10,6 +10,7 @@ import {
   BODY_ZONE_INPUT_CODES,
   BODY_ZONE_TOUCH,
   bodyZoneSlot,
+  bodyZoneInputCodes,
 } from '../../shared/domain/club/bodyZones';
 
 const req = createRequire(import.meta.url);
@@ -107,5 +108,24 @@ describe('refereeBodyZones.js', () => {
     Z.add(app, 'A', 'A');
     Z.add(app, 'A', 'X');
     expect(app.scoreA).toBe(0);
+  });
+
+  it('manche du sabre : refusée et masquée en épée, fleuret, sabre ; gardée au Sabre Laser (#2559)', () => {
+    for (const weapon of ['E', 'F', 'S', 'L', 'C']) {
+      const codes = Z.ZONES.map((z: string[]) => z[0]).filter(
+        (c: string) => Z.pointsOf(makeApp({ weapon }), c) !== null
+      );
+      expect(codes).toEqual([...bodyZoneInputCodes(weapon)]);
+    }
+    expect(bodyZoneInputCodes('E')).not.toContain('H');
+    expect(bodyZoneInputCodes('L')).toContain('H');
+
+    document.body.innerHTML =
+      '<div><div class="fencers-container"><div id="fencer-a-box"></div></div></div>';
+    const hilt = () => document.querySelector<HTMLElement>('[data-zone="H"]')!;
+    Z.render(makeApp({ weapon: 'S', bodyZoneMode: true }));
+    expect(hilt().style.display).toBe('none');
+    Z.render(makeApp({ weapon: 'L', bodyZoneMode: true }));
+    expect(hilt().style.display).toBe('');
   });
 });
