@@ -1279,7 +1279,7 @@ Unitaires : 1018 fichiers, 9173 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - grand tableau découpé en tuiles : même en-tête
 - **arbre : rang d’entrée et club**
   - %s, tableau de %i : rang devant le nom, club imprimé et échappé _(each)_
-  - exempté : rang et club imprimés
+  - exempté : sur sa branche avec rang et club, sans mention ni case d’en face
   - tours suivants : pas de rang
 
 </details>
