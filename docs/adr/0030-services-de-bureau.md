@@ -387,17 +387,9 @@ complet de l'épreuve, relu par le moteur).
 - **Portée de « ne l'importent jamais »** : la règle vise les imports **directs**. Aucun fichier de
   `src/main` ni de `src/shared/domain` n'importe `src/shared/platform`. Prouvé par
   `src/main/platformImports.test.ts`.
-- **Dette notée, imports indirects** : le moteur atteint `src/shared/platform` par les
-  générateurs PDF partagés avec l'écran (`exportResults.ts` → `resultsPdf.ts`, et pour le dossier
-  `poolPdf.ts`, `tableauPdf.ts`, `rankingPdf.ts`, `appelPdf.ts`, ainsi que `bookAssembly.ts` et
-  `fullCompetitionBook.ts` eux-mêmes → `pdfExport/core.ts` → `platforms.ts`). Cause : `core.ts` mêle outils purs du PDF et enregistrement par le poste
-  (`savePDF`, `printHTML`). Le moteur n'appelle jamais ces fonctions d'enregistrement (aucune
-  mention de `savePDF` ni de `printHTML` sous `src/main`) : il rend le HTML par `renderPdf`.
-- **Un seul passage** : depuis `src/main`, le seul fichier atteint qui importe
-  `src/shared/platform` est `pdfExport/core.ts` ; `src/shared/domain` ne l'atteint pas. Les
-  modules du dossier lus par le moteur (`bookAssembly.ts`, `fullCompetitionBook.ts`,
-  `bookToc.ts`) ne l'importent pas directement. Un `import type` ne compte pas (effacé à la compilation). Prouvé par
-  `src/main/platformImports.test.ts` (imports directs et indirects) : tout nouveau passage le fait
-  échouer.
-- **Résorption** : #2755 sépare générateurs HTML et enregistrement. Le test des imports indirects
-  exige alors une liste vide, et ce paragraphe de dette est retiré.
+- **Imports indirects** : depuis `src/main` comme depuis `src/shared/domain`, aucun fichier atteint
+  n'importe `src/shared/platform`. Le moteur lit les générateurs purs (`pdfExport/*Html.ts`,
+  `core.ts`) ; l'enregistrement et l'impression sont dans `pdfExport/output.ts` et les modules
+  `*Pdf.ts` de l'écran. Prouvé par `src/main/platformImports.test.ts`. _(Amendé le 2026-12-22,
+  dette résorbée par #2755 : remplace le paragraphe « Dette notée, imports indirects », « Un seul
+  passage » et « Résorption ».)_

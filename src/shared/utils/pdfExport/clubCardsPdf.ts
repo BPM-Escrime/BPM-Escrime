@@ -11,7 +11,8 @@ export type ClubIdentity = Pick<ClubSettings, 'name' | 'logo'>;
 import { arenaQrPayload, memberQrPayload } from '../clubQr';
 import { escHtml as esc } from './bookToc';
 import { exportFileName } from '../fileNames';
-import { pdfLang, pdfT, printHTML, savePDF } from './core';
+import { pdfLang, pdfT } from './core';
+import { printHTML, savePDF } from './output';
 
 export const CARDS_PER_PAGE = 10;
 

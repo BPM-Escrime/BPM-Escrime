@@ -5,7 +5,8 @@
  */
 
 import type { PdfTemplate } from '../../types/pdfTemplate.types';
-import { savePDF, printHTML, buildCssOverrides, pdfLang, pdfT } from './core';
+import { buildCssOverrides, pdfLang, pdfT } from './core';
+import { savePDF, printHTML } from './output';
 import { TableauMatchForPDF, getTableauRoundName } from './tableauPdf';
 import { getActiveLocale } from '../localeFormat';
 import { extractBodyContent, extractStyleContent } from './bookAssembly';

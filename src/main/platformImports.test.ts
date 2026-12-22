@@ -2,7 +2,7 @@
  * Couches (docs/adr/0030, « Où vit le code ») : `src/shared/platform` sert l'interface ;
  * `src/main` et `src/shared/domain` ne l'importent jamais. Les modules purs du dossier PDF, que le
  * moteur importe (export_results, format book), ne l'importent pas non plus.
- * Imports indirects : amendement #2755 (dette, un seul passage par pdfExport/core.ts).
+ * Imports indirects compris (amendement #2755, dette résorbée).
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'fs';
 import { dirname, join, relative, resolve } from 'path';
@@ -91,17 +91,20 @@ describe('src/shared/platform : réservé à l’interface (ADR-0030)', () => {
     const dir = join(ROOT, 'src', 'shared', 'utils', 'pdfExport');
     expect(
       offenders(
-        ['bookAssembly.ts', 'bookCover.ts', 'fullCompetitionBook.ts', 'bookToc.ts'].map(f =>
-          join(dir, f)
-        )
+        [
+          'bookAssembly.ts',
+          'bookCover.ts',
+          'fullCompetitionBook.ts',
+          'bookToc.ts',
+          'core.ts',
+          ...['results', 'pool', 'tableau', 'ranking', 'appel', 'team'].map(n => `${n}Html.ts`),
+        ].map(f => join(dir, f))
       )
     ).toEqual([]);
   });
 
-  // Amendement #2755 : dette notée, un seul passage indirect (core.ts : savePDF / printHTML)
-  it('imports indirects : src/main n’atteint la plateforme que par pdfExport/core.ts', () => {
-    const gates = offenders(reachable(sources(join(ROOT, 'src', 'main'))));
-    expect(gates).toEqual(['src/shared/utils/pdfExport/core.ts']);
+  it('imports indirects : src/main n’atteint pas la plateforme', () => {
+    expect(offenders(reachable(sources(join(ROOT, 'src', 'main'))))).toEqual([]);
   });
 
   it('imports indirects : src/shared/domain n’atteint pas la plateforme', () => {
@@ -117,7 +120,7 @@ describe('src/shared/platform : réservé à l’interface (ADR-0030)', () => {
   });
 
   it('le contrôle reconnaît un import de la plateforme', () => {
-    expect(importsPlatform(join(ROOT, 'src', 'shared', 'utils', 'pdfExport', 'bookPdf.ts'))).toBe(
+    expect(importsPlatform(join(ROOT, 'src', 'shared', 'utils', 'pdfExport', 'output.ts'))).toBe(
       true
     );
   });

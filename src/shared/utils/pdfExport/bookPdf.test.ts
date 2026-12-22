@@ -6,7 +6,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 const savePDF = vi.hoisted(() => vi.fn(async (_html: string, _name: string) => {}));
-vi.mock('./core', async orig => ({ ...(await orig<typeof import('./core')>()), savePDF }));
+vi.mock('./output', async orig => ({ ...(await orig<typeof import('./output')>()), savePDF }));
 
 import { countSectionPages, exportBookPDF, type BookInput } from './bookPdf';
 

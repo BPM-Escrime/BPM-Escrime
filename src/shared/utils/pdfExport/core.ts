@@ -1,11 +1,10 @@
 /**
  * BPM - Escrime - PDF Export Service
- * Helpers communs : sauvegarde PDF, helpers de template, CSS partagé
+ * Helpers purs : traduction, modèle, CSS partagé (enregistrement : output.ts)
  * Licensed under GPL-3.0
  */
 
 import type { PdfTemplate } from '../../types/pdfTemplate.types';
-import { defaultPlatform, PlatformError } from '../../platform/platforms';
 
 // ─── Traduction des PDF (#1159) ───────────────────────────────────────────────
 
@@ -33,35 +32,6 @@ export function pdfT(key: string, fr: string, params?: PdfParams): string {
   if (out && out !== full) return out;
   if (!params) return fr;
   return fr.replace(/\{\{(\w+)\}\}/g, (m, k) => (params[k] === undefined ? m : String(params[k])));
-}
-
-/** Cause d'échec du main si elle existe, sinon le libellé traduit */
-const failure = (e: unknown, key: string, fr: string): Error =>
-  new Error(e instanceof PlatformError && e.detail ? e.detail : pdfT(key, fr));
-
-/** Enregistre le HTML en PDF (dialogue du poste, ADR-0021) ; false si annulé (#2603). */
-export async function savePDF(html: string, defaultName: string): Promise<boolean> {
-  const platform = defaultPlatform;
-  if (!platform.capabilities.printToPdf || !platform.exportPdf) {
-    throw new Error(pdfT('api_unavailable', 'API Electron non disponible'));
-  }
-  try {
-    return await platform.exportPdf(html, {
-      title: pdfT('save_title', 'Enregistrer le PDF'),
-      suggestedName: defaultName,
-    });
-  } catch (e) {
-    throw failure(e, 'generation_failed', 'Échec de la génération PDF');
-  }
-}
-
-/** Impression : boîte d'impression intégrée (aperçu) dans Electron (#1214), sinon celle du navigateur. */
-export async function printHTML(html: string): Promise<void> {
-  try {
-    await defaultPlatform.print(html);
-  } catch (e) {
-    throw failure(e, 'print_failed', "Échec de l'impression");
-  }
 }
 
 // ─── Template helpers ─────────────────────────────────────────────────────────

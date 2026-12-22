@@ -29,7 +29,7 @@ import {
   computeTeamFinalRanking,
   generateTeamRankingHTML,
   generateTeamTableauHTML,
-} from '../../../shared/utils/pdfExport/teamPdf';
+} from '../../../shared/utils/pdfExport/teamHtml';
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
   default: (await import('../../../database/testing/nodeSqliteDatabase')).NodeSqliteDatabase,

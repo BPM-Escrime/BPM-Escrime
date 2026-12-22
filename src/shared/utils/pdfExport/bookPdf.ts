@@ -5,7 +5,8 @@
  */
 
 import { defaultPlatform } from '../../platform/platforms';
-import { savePDF, pdfT } from './core';
+import { pdfT } from './core';
+import { savePDF } from './output';
 import { orderBookSections, type BookCoverLine, type BookSectionKind } from './bookToc';
 import { assembleBookHTML, bookPartsForCount, type BookItem } from './bookAssembly';
 

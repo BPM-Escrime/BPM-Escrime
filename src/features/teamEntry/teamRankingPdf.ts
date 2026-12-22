@@ -3,7 +3,8 @@
  * Licensed under GPL-3.0
  */
 
-import { BASE_CSS, pdfLang, printHTML, savePDF } from '../../shared/utils/pdfExport/core';
+import { BASE_CSS, pdfLang } from '../../shared/utils/pdfExport/core';
+import { printHTML, savePDF } from '../../shared/utils/pdfExport/output';
 import { RANKING_TABLE_CSS } from '../../shared/utils/pdfExport/rankingPdf';
 import { getActiveLocale } from '../../shared/utils/localeFormat';
 

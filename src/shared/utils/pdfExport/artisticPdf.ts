@@ -9,7 +9,8 @@
 import type { ReportRow } from '../../domain/artistic/resultsReport';
 import { exportFileName } from '../fileNames';
 import { escapeHtml } from '../escapeHtml';
-import { BASE_CSS, pdfLang, pdfT, printHTML, savePDF } from './core';
+import { BASE_CSS, pdfLang, pdfT } from './core';
+import { printHTML, savePDF } from './output';
 
 export type ArtisticSheetKind = 'order' | 'ranking' | 'detail' | 'deliberation';
 
