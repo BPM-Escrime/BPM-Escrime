@@ -195,3 +195,11 @@ describe('overlay.html : gel du résultat et chrono du combat suivant (#2932)', 
     expect(applied).toEqual([{ status: 'idle', match: null }]);
   });
 });
+
+describe('overlay.html : vainqueur (#2907)', () => {
+  it('seulement sur un combat terminé, à partir du champ transmis, jamais du score', () => {
+    expect(overlay).toContain("const shown = matchStatus === 'finished' ? winner : null;");
+    expect(overlay).toContain('winner = data.match.winner || null;');
+    expect(overlay).not.toMatch(/winner\s*=.*score[AB]/);
+  });
+});

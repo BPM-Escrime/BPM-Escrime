@@ -59,6 +59,7 @@ export function restoreForCorrection(snapshot: LastFinishedSnapshot): ArenaMatch
     duration: _duration,
     deviceEnd,
     recalledOut: _previous,
+    winner: _winner,
     ...rest
   } = snapshot.match;
   // Abandon ou exclusion signalé par l'appareil : gardé pour le renvoyer avec le match rappelé

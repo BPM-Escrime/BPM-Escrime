@@ -164,6 +164,8 @@ export interface ArenaMatch {
    */
   clockSeconds?: number;
   referee?: { id: string; name: string }; // Arbitre assigné au match
+  /** Vainqueur, posé seulement à la fin validée et acceptée par le moteur (overlay, #2907) */
+  winner?: 'A' | 'B' | null;
   /** Piste du match d'une poule dédoublée (docs/adr/0074 §8) : arène de sa série */
   strip?: number;
   /**

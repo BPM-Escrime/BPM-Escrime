@@ -151,6 +151,10 @@ Exemple : `/arene1/overlay?w=1920&h=80&hide=club,phase&holdresult=10`.
 `hide=phase` masque tout le libellé sous le chrono (phase et numéro de piste). Le serveur transmet la phase
 avec le match (`round` : taille du tour du tableau, 2 = finale, 3 = petite finale ; `poolNumber` : n° de poule), y compris sur le port d'affichage HTTP.
 
+Vainqueur : un « V » apparaît à côté de son score une fois la fin du combat validée (arbitre ou appareil de
+piste) et le score accepté, jamais avant ni déduit du score. Classes pour le CSS personnalisé d'OBS : `.winner`
+sur le panneau du vainqueur, `.has-winner` sur `#overlay-root`.
+
 Données brutes pour une intégration tierce : `GET /api/arenas/arena{N}/obs-json` (identifiant `arena{N}`, pas `arene{N}`),
 aussi servi sur le port d'affichage HTTP (sans arbitre, tireurs réduits aux champs d'affichage).
 

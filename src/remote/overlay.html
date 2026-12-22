@@ -223,6 +223,20 @@
         text-shadow: 0 0 12px var(--score-glow-a), 0 0 28px var(--score-glow-a);
       }
 
+      /* Vainqueur d'un combat validé (#2907) : classes .winner / .has-winner, restylables dans OBS */
+      .winner .fencer-row::after {
+        content: "V";
+        flex: none;
+        align-self: center;
+        padding: 2px 10px;
+        border-radius: 6px;
+        background: var(--card-yellow-bg);
+        color: var(--card-yellow-fg);
+        font-size: 1.7rem;
+        font-weight: 800;
+        line-height: 1.2;
+      }
+
       .fencer-info {
         flex: 1;
         min-width: 0;
@@ -512,6 +526,8 @@
         let swapped       = params.get('swap') === '1';
         let currentFencerA = {}, currentFencerB = {};
         let shownMatchId  = null;
+        /* Vainqueur transmis par le serveur ('A' | 'B') : jamais déduit du score (#2907) */
+        let winner        = null;
 
         const holdResultSec = parseInt(params.get('holdresult') || '5', 10);
         let pendingMatchData = null;
@@ -593,11 +609,17 @@
               elSDBadge.classList.remove('visible');
             }
             shownMatchId = data.match.id;
+            winner = data.match.winner || null;
             currentFencerA = data.match.fencerA || {};
             currentFencerB = data.match.fencerB || {};
             renderFencers();
             elPhase.textContent = labelOf(data.match);
           }
+          const shown = matchStatus === 'finished' ? winner : null;
+          const left = swapped ? 'B' : 'A';
+          document.getElementById('panel-a').classList.toggle('winner', !!shown && shown === left);
+          document.getElementById('panel-b').classList.toggle('winner', !!shown && shown !== left);
+          elOverlay.classList.toggle('has-winner', !!shown);
           if (data.scoreA !== undefined) scoreA = data.scoreA;
           if (data.scoreB !== undefined) scoreB = data.scoreB;
           elScoreA.textContent = swapped ? scoreB : scoreA;
