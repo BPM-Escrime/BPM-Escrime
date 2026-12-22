@@ -172,6 +172,8 @@ export const POOL_SHEET_CSS = `
     .pool-info-split { max-width: none; }
     .pool-info-qrs { display: flex; gap: 2mm; flex-shrink: 0; align-self: center; }
     .pool-info-qrs .pool-info-qr { width: 24mm; height: 24mm; }
+    /* Trois pistes et plus : le titre garde sa place */
+    .pool-info-qrs:has(> :nth-child(3)) .pool-info-qr { width: 17mm; height: 17mm; }
     .pool-info-qr-strip {
       display: flex;
       flex-direction: column;
