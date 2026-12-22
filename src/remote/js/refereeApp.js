@@ -165,6 +165,12 @@ class RefereeApp extends RefereeAppBase {
   toggleSwap() {
     this.swapped = !this.swapped;
     this.applySwapState();
+    if (this.socket?.connected)
+      this.socket.emit('arena_control', {
+        arenaId: this.arenaId,
+        action: 'toggle_swap',
+        swapped: this.swapped,
+      });
   }
 
   /**
@@ -193,28 +199,18 @@ class RefereeApp extends RefereeAppBase {
       const aLeft = this._aOnLeft();
       const left = aLeft ? this.currentMatch.fencerA : this.currentMatch.fencerB;
       const right = aLeft ? this.currentMatch.fencerB : this.currentMatch.fencerA;
-      const leftName = `${left?.lastName || ''} ${left?.firstName || ''}`.trim();
-      const rightName = `${right?.lastName || ''} ${right?.firstName || ''}`.trim();
-      const nameElA = document.getElementById('fencer-a-name');
-      const clubElA = document.getElementById('fencer-a-club');
-      const nameElB = document.getElementById('fencer-b-name');
-      const clubElB = document.getElementById('fencer-b-club');
-      if (nameElA) {
-        nameElA.textContent = leftName;
-        nameElA.title = leftName;
-      }
-      if (clubElA) {
-        clubElA.textContent = left?.club || '';
-        clubElA.title = left?.club || '';
-      }
-      if (nameElB) {
-        nameElB.textContent = rightName;
-        nameElB.title = rightName;
-      }
-      if (clubElB) {
-        clubElB.textContent = right?.club || '';
-        clubElB.title = right?.club || '';
-      }
+      const set = (id, v) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.textContent = v;
+          el.title = v;
+        }
+      };
+      const fullName = f => `${f?.lastName || ''} ${f?.firstName || ''}`.trim();
+      set('fencer-a-name', fullName(left));
+      set('fencer-a-club', left?.club || '');
+      set('fencer-b-name', fullName(right));
+      set('fencer-b-club', right?.club || '');
     }
 
     document.getElementById('btn-swap')?.classList.toggle('active', this.swapped);
@@ -1101,6 +1097,11 @@ class RefereeApp extends RefereeAppBase {
   }
 
   handleArenaUpdate(data) {
+    // Inversion rouge/vert pilotée par le poste ou l'afficheur (#2908)
+    if (typeof data.swapped === 'boolean' && data.swapped !== this.swapped) {
+      this.swapped = data.swapped;
+      this.applySwapState();
+    }
     // Repos de l'appareil de piste (#1829) : l'état de repos suit l'appareil
     if (data.resting !== undefined) {
       this.isResting = data.resting === true;

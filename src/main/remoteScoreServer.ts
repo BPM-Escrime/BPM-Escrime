@@ -1,4 +1,4 @@
-﻿/**
+/**
  * BPM - Escrime - Remote Score Entry Server
  * Web server for referees to enter scores remotely
  * Licensed under GPL-3.0
@@ -105,6 +105,7 @@ import {
 } from './remote/socketHandlers';
 import {
   handleArenaControl,
+  setArenaSwapped,
   type ArenaControlContext,
   ARENA_CONTROL_CONTEXT_KEYS,
 } from './remote/arenaControl';
@@ -1461,6 +1462,10 @@ export class RemoteScoreServer {
     // Invalider tous les tokens existants pour cette arène
     this.arenaTokens.delete(fullId);
     logger.info(NET, `Mot de passe ${password ? 'défini' : 'supprimé'} pour ${fullId}`);
+  }
+
+  public setArenaSwapped(arenaId: string, swapped: boolean): void {
+    return setArenaSwapped(this.arenaControlCtx, arenaId, swapped);
   }
 
   public assignRefereeToMatch(matchId: string, refereeId: string): void {

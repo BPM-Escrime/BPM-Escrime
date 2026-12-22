@@ -480,6 +480,56 @@ describe('appareil de piste maître (#1829) : chrono du serveur et cartons verro
   });
 });
 
+describe('inversion rouge/vert synchronisée avec le poste (#2908)', () => {
+  it('toggleSwap émet arena_control toggle_swap avec la valeur explicite', async () => {
+    const { dom, emittedData } = await loadReferee();
+    const w = dom.window as unknown as {
+      refereeApp: {
+        swapped: boolean;
+        toggleSwap: () => void;
+        socket: { connected: boolean };
+      };
+    };
+    const app = w.refereeApp;
+    app.socket.connected = true;
+    emittedData.length = 0;
+
+    app.toggleSwap();
+    expect(app.swapped).toBe(true);
+    expect(emittedData).toContainEqual(
+      expect.objectContaining({ arenaId: 'arena1', action: 'toggle_swap', swapped: true })
+    );
+
+    emittedData.length = 0;
+    app.toggleSwap();
+    expect(app.swapped).toBe(false);
+    expect(emittedData).toContainEqual(
+      expect.objectContaining({ arenaId: 'arena1', action: 'toggle_swap', swapped: false })
+    );
+  });
+
+  it('handleArenaUpdate reflète swapped et met à jour le bouton et les cases', async () => {
+    const { dom } = await loadReferee();
+    const doc = dom.window.document;
+    const w = dom.window as unknown as {
+      refereeApp: {
+        swapped: boolean;
+        handleArenaUpdate: (d: Record<string, unknown>) => void;
+      };
+    };
+    const app = w.refereeApp;
+    app.handleArenaUpdate({ swapped: true });
+    expect(app.swapped).toBe(true);
+    expect(doc.getElementById('btn-swap')?.classList.contains('active')).toBe(true);
+    expect(doc.getElementById('fencer-a-box')?.className).toContain('green-side');
+
+    app.handleArenaUpdate({ swapped: false });
+    expect(app.swapped).toBe(false);
+    expect(doc.getElementById('btn-swap')?.classList.contains('active')).toBe(false);
+    expect(doc.getElementById('fencer-a-box')?.className).toContain('red-side');
+  });
+});
+
 describe('Sabre Laser : cartons chrono en marche et mort subite au carton (#2254)', () => {
   type Laser = {
     currentMatch: { id: string } | null;

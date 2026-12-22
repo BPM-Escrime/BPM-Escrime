@@ -114,6 +114,8 @@ export function useRemoteServerState(ctx: Ctx) {
     setActiveQR,
     arenaPasswords,
     setArenaPasswords,
+    arenaSwapped,
+    setArenaSwapped,
     checkinPassword,
     setCheckinPassword,
     qrDataUrl,
@@ -130,6 +132,7 @@ export function useRemoteServerState(ctx: Ctx) {
     copiedIndex: null as number | null,
     activeQR: null as { url: string; label: string } | null,
     arenaPasswords: {} as Record<string, string>,
+    arenaSwapped: {} as Record<string, boolean>,
     checkinPassword: '',
     qrDataUrl: null as string | null,
     // Options d'affichage mémorisées par compétition : conservées en changeant d'onglet (#1826)
@@ -380,6 +383,33 @@ export function useRemoteServerState(ctx: Ctx) {
     });
   }, [isRemoteActive]);
 
+  useEffect(() => {
+    if (!isRemoteActive || !session) return;
+    let cancelled = false;
+    remote
+      .getArenas(competition.id)
+      .then(res => {
+        if (cancelled || !res?.success || !res.arenas) return;
+        const next: Record<string, boolean> = {};
+        for (const a of res.arenas) {
+          next[a.id] = !!a.swapped;
+        }
+        setArenaSwapped(next);
+      })
+      .catch(() => {});
+    const unlisten = remote.onActivity('arena_updated', competition.id, data => {
+      if (typeof data.update?.swapped !== 'boolean') return;
+      const swapped = data.update.swapped;
+      setArenaSwapped(prev =>
+        prev[data.arenaId] === swapped ? prev : { ...prev, [data.arenaId]: swapped }
+      );
+    });
+    return () => {
+      cancelled = true;
+      unlisten();
+    };
+  }, [isRemoteActive, session, competition.id, remote]);
+
   const startRemoteServer = async () => {
     try {
       setIsLoading(true);
@@ -519,6 +549,8 @@ export function useRemoteServerState(ctx: Ctx) {
     setActiveQR,
     arenaPasswords,
     setArenaPasswords,
+    arenaSwapped,
+    setArenaSwapped,
     checkinPassword,
     setCheckinPassword,
     qrDataUrl,
