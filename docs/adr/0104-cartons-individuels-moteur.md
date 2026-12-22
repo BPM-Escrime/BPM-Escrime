@@ -13,7 +13,8 @@ feuille ne porte pas le groupe, obligatoire d'après le t.163.
 
 ## Décision
 
-1. **Commandes** ([ADR-0008](0008-nommage-contrat.md)), droit `score:write`, outils MCP
+1. **Commandes** ([ADR-0008](0008-nommage-contrat.md)), droit `score:write_pool` ou
+   `score:write_tableau` selon le match ([ADR-0029](0029-multi-poste-roles-bail.md)), outils MCP
    `give_match_card` et `cancel_match_card` :
    - `giveMatchCard { competitionId, matchId, side: 'A' | 'B', reason?, type?, dryRun?,
 expectedRevision?, commandId? }` : exactement un de `reason` (type calculé par
@@ -25,10 +26,12 @@ expectedRevision?, commandId? }` : exactement un de `reason` (type calculé par
 3. **Score** : aucun effet automatique (ADR-0028 § 3).
 4. **Carton noir** : dans la même transaction, retrait du tireur
    ([ADR-0016](0016-retrait-reintegration-tireur.md), `reason: 'exclusion'`, `blackCard: true`).
-   Le traitement des résultats suit le règlement de l'arme : annulés en escrime (o.74.3, o.79.2),
-   points des adversaires conservés au Sabre Laser (Livret 2 VIII.7).
-5. **Cartons P** : règles de l'ADR-0028 (§ 5 bis) inchangées (élimination directe, escrime
-   olympique).
+   Le sort de ses résultats suit les règles de classement existantes, inchangées ; les points des
+   adversaires ne sont conservés que dans un Tour Quest avec `questExcludedKeepsPoints`
+   ([ADR-0052](0052-quest-exclu-points-adversaires.md)).
+5. **Cartons P** : règles de l'[ADR-0028](0028-cartons-equipe-moteur.md) § 5 bis (élimination
+   directe, escrime olympique). Ils passent par `giveMatchCard` avec `type`, refusé sur un match
+   de poule ou hors escrime olympique.
 6. **Stockage** : table `match_cards`. Migration : `reason` et `card_group` deviennent
    facultatifs (carton d'appareil sans motif, affiché « groupe à compléter »). Les lignes
    existantes restent telles quelles, sans événement fabriqué.
@@ -44,8 +47,19 @@ expectedRevision?, commandId? }` : exactement un de `reason` (type calculé par
    motif.
 3. **Escalade** : limitée au match (t.159).
 
+## Amendements à porter à l'acceptation
+
+ADR-0028 § 5 bis : la phrase sur les cartons P individuels « reçus (`recordMatchEvents`) » vise
+alors `giveMatchCard`. Rédigé avec le lot des commandes, validé par le mainteneur avant le code.
+
 ## Conséquences
 
 - Le journal grossit d'un événement par carton ; les cartons survivent à un rejeu.
 - Une migration et un changement du protocole de la tablette.
 - Lots : domaine ; commandes, journal et migration ; écran ; tablette et appareils.
+
+## Alternatives écartées
+
+- **Garder `recordMatchEvents` et y ajouter motif et groupe** : le carton resterait hors journal,
+  écrit à la fin du match seulement, avec une escalade calculée par le client.
+- **Une seule commande avec les cartons d'équipe** : entrées et règles différentes (ADR-0028 § 1).
