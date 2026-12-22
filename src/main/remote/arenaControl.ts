@@ -68,7 +68,7 @@ const clockPersistedAt = new Map<string, number>();
 
 /** Inverse rouge/vert d'une piste et diffuse l'état aux afficheurs (tablette ou poste). */
 export function toggleArenaSwap(ctx: ArenaControlContext, arenaId: string): boolean {
-  const arena = ctx.arenas.get(arenaId);
+  const arena = ctx.getArena(arenaId);
   if (!arena) return false;
   arena.swapped = !(arena.swapped ?? false);
   const cards = ctx.arenaCards.get(arenaId) || { cardsA: [], cardsB: [] };
