@@ -66,6 +66,25 @@ export interface ArenaControlContext {
 const CLOCK_PERSIST_MS = 15_000;
 const clockPersistedAt = new Map<string, number>();
 
+/** Inverse ou rétablit les couleurs rouge/vert d'une piste et diffuse aux écrans (#2908). */
+export function setArenaSwapped(ctx: ArenaControlContext, arenaId: string, swapped: boolean): void {
+  const fullId = arenaId.startsWith('arena') ? arenaId : `arena${arenaId}`;
+  const arena = ctx.arenas.get(fullId);
+  if (!arena) throw new Error(`Arène ${arenaId} introuvable`);
+  arena.swapped = swapped;
+  const cards = ctx.arenaCards.get(fullId) || { cardsA: [], cardsB: [] };
+  ctx.broadcastArenaUpdate(fullId, {
+    arenaId: fullId,
+    match: arena.currentMatch,
+    scoreA: arena.currentMatch?.scoreA,
+    scoreB: arena.currentMatch?.scoreB,
+    cardsA: cards.cardsA,
+    cardsB: cards.cardsB,
+    suddenDeath: ctx.arenaSuddenDeath.get(fullId) ?? false,
+    status: arena.status,
+  });
+}
+
 export function handleArenaControl(
   ctx: ArenaControlContext,
   socket: Socket,
@@ -77,6 +96,8 @@ export function handleArenaControl(
     scoreB?: number;
     time?: number;
     timerStatus?: 'running' | 'paused' | 'reset';
+    /** Inversion explicite rouge/vert (tablette d'arbitre, #2908) ; absent = bascule */
+    swapped?: boolean;
     /** Minute de repos sur l'appareil de piste (#1829) */
     resting?: boolean;
     fencer?: 'A' | 'B';
@@ -537,7 +558,7 @@ export function handleArenaControl(
       }
       break;
     case 'toggle_swap': {
-      arena.swapped = !(arena.swapped ?? false);
+      arena.swapped = typeof data.swapped === 'boolean' ? data.swapped : !(arena.swapped ?? false);
       const cards = ctx.arenaCards.get(data.arenaId) || { cardsA: [], cardsB: [] };
       ctx.broadcastArenaUpdate(data.arenaId, {
         arenaId: data.arenaId,

@@ -726,7 +726,8 @@ class RefereeAppBase {
     this.actionHistory = [];
     // Gaucher contre droitier : le gaucher devient rouge (à gauche), le droitier vert (#1439).
     // Couleur réelle, pas seulement l'inversion de vue : le bouton ⇄ reste inactif.
-    this.swapped = false;
+    // L'inversion de vue appartient à la piste (serveur) et survit au changement de match (#2908).
+    this.swapped = !!this.swapped;
     this.leftyRed = !!globalThis.BPRefereeUpdate?.leftHandedSwap(this.weapon, match);
     this.stopTimer();
     const timerRestored = this.restoreTimerState(match);

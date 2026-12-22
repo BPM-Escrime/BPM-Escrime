@@ -29,6 +29,7 @@ type DisplayOps =
   | 'setArenaTheme'
   | 'clearArenaThemeOverride'
   | 'setArenaScreenTheme'
+  | 'setArenaSwapped'
   | 'setKioskViews'
   | 'setKioskTheme'
   | 'setRemoteWallpaper'
@@ -69,6 +70,8 @@ export const remoteDisplayHandlers: { [N in DisplayOps]: RemoteHandler<N> } = {
         customTheme as CustomTheme | undefined
       )
     ),
+  setArenaSwapped: (ctx, { competitionId, arenaId, swapped }) =>
+    refuse(() => serverOf(ctx, competitionId).setArenaSwapped(arenaId, swapped)),
   setKioskViews: (ctx, { competitionId, views }) =>
     refuseLogged('Error updating kioskViews:', () =>
       serverOf(ctx, competitionId).updateKioskViews(views as unknown as KioskViews)
