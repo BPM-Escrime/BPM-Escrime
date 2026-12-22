@@ -216,6 +216,42 @@ describe('TableauView', () => {
       expect(last.some(m => m.arena != null)).toBe(true);
     });
 
+    it('case des pistes mémorisée par épreuve ; au retour, pistes manuelles gardées (#2928)', async () => {
+      const name = 'Assignation auto des pistes';
+      const first = render(<Host ranking={rankingOf(8)} competitionId="c-strips" arenaCount={2} />);
+      fireEvent.click((await screen.findAllByRole('checkbox', { name }))[0]);
+      first.unmount();
+
+      const playable = (id: string, arena: number | null, position: number) =>
+        ({
+          id,
+          round: 4,
+          position,
+          fencerA: fencer(position * 2 + 1),
+          fencerB: fencer(position * 2 + 2),
+          scoreA: null,
+          scoreB: null,
+          winner: null,
+          isBye: false,
+          arena,
+        }) as unknown as TableauMatch;
+      const spy = vi.fn();
+      render(
+        <Host
+          ranking={rankingOf(4)}
+          competitionId="c-strips"
+          arenaCount={2}
+          initial={[playable('4-0', 2, 0), playable('4-1', null, 1)]}
+          onMatchesSpy={spy}
+        />
+      );
+      for (const box of await screen.findAllByRole('checkbox', { name })) expect(box).toBeChecked();
+      const last: TableauMatch[] = spy.mock.calls[spy.mock.calls.length - 1][0];
+      expect(last.find(m => m.id === '4-0')?.arena).toBe(2);
+      expect(last.find(m => m.id === '4-1')?.arena).not.toBeNull();
+      localStorage.clear();
+    });
+
     it('manques rendus par le moteur : affichés traduits', async () => {
       const call = await open(
         vi.fn().mockResolvedValue({
