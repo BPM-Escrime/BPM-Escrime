@@ -3815,6 +3815,9 @@ public HTTP (port de saisie + 1000), l'adresse proposée devient alors celle de 
 <p>Exemple : <code>/arene1/overlay?w=1920&amp;h=80&amp;hide=club,phase&amp;holdresult=10</code>.</p>
 <p><code>hide=phase</code> masque tout le libellé sous le chrono (phase et numéro de piste). Le serveur transmet la phase
 avec le match (<code>round</code> : taille du tour du tableau, 2 = finale, 3 = petite finale ; <code>poolNumber</code> : n° de poule), y compris sur le port d'affichage HTTP.</p>
+<p>Vainqueur : un « V » apparaît à côté de son score une fois la fin du combat validée (arbitre ou appareil de
+piste) et le score accepté, jamais avant ni déduit du score. Classes pour le CSS personnalisé d'OBS : <code>.winner</code>
+sur le panneau du vainqueur, <code>.has-winner</code> sur <code>#overlay-root</code>.</p>
 <p>Données brutes pour une intégration tierce : <code>GET /api/arenas/arena{N}/obs-json</code> (identifiant <code>arena{N}</code>, pas <code>arene{N}</code>),
 aussi servi sur le port d'affichage HTTP (sans arbitre, tireurs réduits aux champs d'affichage).</p>
 <h2 id="4-options-utiles-à-la-saisie-distante">4. Options utiles à la saisie distante<a class="headerlink" href="#4-options-utiles-à-la-saisie-distante" title="Permanent link">&para;</a></h2>
