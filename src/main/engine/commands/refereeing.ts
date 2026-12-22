@@ -378,7 +378,7 @@ export interface TableauRoundUnassigned {
  * Arbitres d'un tour de tableau (docs/adr/0014 `scope: 'tableauRound'`, livré par
  * docs/adr/0084 §5) : un principal par match à arbitrer du tour (tableau unique ou tableaux des
  * groupes, ni exempt ni match joué), puis assistant et vidéo selon le réglage des rôles, par le
- * moteur unique. Un tour est un créneau : un arbitre déjà posé sur un match gardé du tour, ou
+ * moteur unique. Un tour est un créneau (finale et petite finale : le même) : un arbitre déjà posé sur un match gardé du tour, ou
  * posé par cette commande dans un rôle, n'est pris dans aucun autre rôle du tour (docs/adr/0084
  * §3, §6). Sans `replace`, seuls les matchs sans arbitre sont affectés (un match qui a déjà son
  * principal n'est pas complété d'un assistant ou d'une vidéo) ; avec `replace`, un match sans
@@ -418,9 +418,12 @@ export function assignTableauRoundReferees(
   const targets = live.filter(({ m }) => options.replace || rolesOf(m).length === 0);
   const targetIds = new Set(targets.map(({ m }) => tableauTargetId(competitionId, m.id)));
   // Matchs gardés du tour : leurs arbitres, tous rôles, sont occupés sur ce créneau
-  const keptReferees = live
-    .filter(x => !targets.includes(x))
-    .flatMap(({ m }) => rolesOf(m).map(a => a.refereeId));
+  // La petite finale (3) va avec la finale (2), docs/adr/0070 §1 : leurs arbitres sont occupés
+  const paired = options.round === 2 ? 3 : options.round === 3 ? 2 : null;
+  const keptReferees = [
+    ...live.filter(x => !targets.includes(x)).map(({ m }) => m),
+    ...slots.flatMap(slot => slot.matches.filter(m => m.round === paired && !m.isBye && !m.winner)),
+  ].flatMap(m => rolesOf(m).map(a => a.refereeId));
   // Charge : rencontres déjà arbitrées dans l'épreuve, hors matchs réaffectés
   const load = new Map<string, number>();
   for (const a of ctx.db.refereeAssignments?.listByCompetition(competitionId) ?? []) {
