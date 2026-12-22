@@ -179,6 +179,7 @@
   'referee.incident_material': 'Problema material',
   'referee.incident_other': 'Otra parada excepcional',
   'referee.incident_abandon': 'Abandono / forfait',
+  'referee.incident_forfeit': 'Forfait',
   'referee.incident_active': 'Combate interrumpido',
   'referee.incident_resume': 'Reanudar el combate',
   'referee.incident_resumed': 'Combate reanudado',

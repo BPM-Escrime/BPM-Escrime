@@ -174,6 +174,7 @@
   'referee.incident_material': 'Equipment problem',
   'referee.incident_other': 'Other exceptional stop',
   'referee.incident_abandon': 'Withdrawal / forfeit',
+  'referee.incident_forfeit': 'Forfeit',
   'referee.incident_active': 'Bout suspended',
   'referee.incident_resume': 'Resume bout',
   'referee.incident_resumed': 'Bout resumed',

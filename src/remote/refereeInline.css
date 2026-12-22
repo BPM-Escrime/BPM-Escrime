@@ -144,3 +144,14 @@
   opacity: 0.85;
   margin-top: 0.75rem;
 }
+
+/* Incident (#2939) : titre centré, « Forfait » au-dessus des deux tireurs */
+#incident-modal-title {
+  text-align: center;
+}
+
+.incident-forfeit {
+  margin-top: 0.5rem;
+  font-weight: 700;
+  text-align: center;
+}
