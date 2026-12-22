@@ -125,13 +125,20 @@ describe('arbre : rang d’entrée et club', () => {
     expect(html).not.toContain('<Club>');
   });
 
-  it('exempté : rang et club imprimés', () => {
+  it('exempté : sur sa branche avec rang et club, sans mention ni case d’en face', () => {
     const ms = seeded(8).map(m =>
       m.round === 8 && m.position === 0 ? { ...m, fencerB: null, seedB: null, isBye: true } : m
     );
     const html = generateFullBracketTreeHTML([{ title: 'Tableau de 8', matches: ms }], 'Arbre');
     expect(html).toContain(`${seedSpan(1)}MA80 m.`);
-    expect(html).toMatch(/MA80 m. <tspan[^>]*>NANTES NEC<\/tspan>/);
+    expect(html).toContain('>NANTES NEC</text>');
+    expect(html).not.toContain('Exempté');
+    // Ligne d'en face blanche, sans pointillés de case à remplir
+    const firstBox = html.slice(
+      html.indexOf('MA80 m.'),
+      html.indexOf('</g>', html.indexOf('MA80 m.'))
+    );
+    expect(firstBox).not.toContain('stroke-dasharray');
   });
 
   it('tours suivants : pas de rang', () => {

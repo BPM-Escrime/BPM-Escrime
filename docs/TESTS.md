@@ -120,12 +120,12 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 40 | 379 |
-| `src/main/` | 258 | 2600 |
+| `src/main/` | 258 | 2603 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 70 | 382 |
-| `src/renderer/components/` | 226 | 1528 |
+| `src/renderer/components/` | 226 | 1529 |
 | E2E Playwright (`e2e/`) | 30 | 71 |
-| `src/remote/` | 73 | 558 |
+| `src/remote/` | 73 | 560 |
 | `src/renderer/api/` | 10 | 47 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -142,9 +142,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1048** | **9238** |
+| **Total** | **1048** | **9244** |
 
-Unitaires : 1018 fichiers, 9167 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1018 fichiers, 9173 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1279,7 +1279,7 @@ Unitaires : 1018 fichiers, 9167 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - grand tableau découpé en tuiles : même en-tête
 - **arbre : rang d’entrée et club**
   - %s, tableau de %i : rang devant le nom, club imprimé et échappé _(each)_
-  - exempté : rang et club imprimés
+  - exempté : sur sa branche avec rang et club, sans mention ni case d’en face
   - tours suivants : pas de rang
 
 </details>
@@ -4903,7 +4903,7 @@ Unitaires : 1018 fichiers, 9167 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/remote.test.ts</code> — 31 tests</summary>
+<summary><code>src/main/engine/commands/remote.test.ts</code> — 32 tests</summary>
 
 - **cycle de vie du serveur**
   - démarre, rend l’adresse, puis arrête (commandes asynchrones, sans journal)
@@ -4928,6 +4928,7 @@ Unitaires : 1018 fichiers, 9167 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - serveur absent : toutes ces opérations refusent par remote\_not\_running
 - **thèmes, kiosque, fond d’écran**
   - thème de l’épreuve, d’une piste et d’un type d’écran
+  - inversion rouge/vert d’une piste (#2908)
   - un thème invalide est refusé par le schéma
   - kiosque et fond d’écran
 - **note d’organisation et avis**
@@ -7273,7 +7274,7 @@ Unitaires : 1018 fichiers, 9167 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/remoteScoreServer.test.ts</code> — 85 tests</summary>
+<summary><code>src/main/remoteScoreServer.test.ts</code> — 87 tests</summary>
 
 - **RemoteScoreServer**
   - **démarrage du serveur**
@@ -7386,6 +7387,9 @@ Unitaires : 1018 fichiers, 9167 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - combat fini : cartons de l’arène gardés dans l’historique, seulement s’il y en a ; carton annulé non compté
 - **acquittement de l’appel du DT vers la tablette (docs/adr/0059 §2)**
   - acknowledgeDTCall émet arena:{id}:dt\_call\_ack à la tablette de la piste
+- **inversion rouge/vert pilotée par le poste (#2908)**
+  - setArenaSwapped met à jour l’arène et diffuse swapped vers l’afficheur et la tablette
+  - toggle\_swap accepte un booléen explicite (tablette) ou bascule (afficheur)
 
 </details>
 
@@ -11728,7 +11732,7 @@ Unitaires : 1018 fichiers, 9167 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/remote/remotePanels.test.tsx</code> — 7 tests</summary>
+<summary><code>src/renderer/components/remote/remotePanels.test.tsx</code> — 8 tests</summary>
 
 - **OrgNotePanel**
   - publie puis masque la note
@@ -11739,6 +11743,8 @@ Unitaires : 1018 fichiers, 9167 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - change le type de l'écran à distance (affichage / arbitre / arène choisie)
   - pas de sélecteur d'arène pour un kiosque
   - annule le changement local si la commande échoue
+- **RemoteArenaGrid**
+  - affiche le bouton d’inversion rouge/vert par piste et déclenche toggleArenaSwap (#2908)
 
 </details>
 
@@ -12944,7 +12950,7 @@ Unitaires : 1018 fichiers, 9167 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/remote/js/refereeApp.test.ts</code> — 33 tests</summary>
+<summary><code>src/remote/js/refereeApp.test.ts</code> — 35 tests</summary>
 
 - **refereeApp.js dans referee.html**
   - referee.html ne contient plus de script inline
@@ -12971,6 +12977,9 @@ Unitaires : 1018 fichiers, 9167 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - noir P à égalité : rang du tableau en cours reçu du serveur (FFE dès M15, #2214)
   - carton noir refusé par le serveur (409, appareil maître devenu en ligne) : le combat continue
   - appareil hors ligne : ajout de carton de nouveau permis
+- **inversion rouge/vert synchronisée avec le poste (#2908)**
+  - toggleSwap émet arena\_control toggle\_swap avec la valeur explicite
+  - handleArenaUpdate reflète swapped et met à jour le bouton et les cases
 - **Sabre Laser : cartons chrono en marche et mort subite au carton (#2254)**
   - Laser, chrono en marche : boutons actifs, carton jaune enregistré (+3 adverse)
   - olympique, chrono en marche : boutons grisés, carton refusé (#1826)
