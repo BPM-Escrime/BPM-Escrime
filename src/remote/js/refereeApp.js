@@ -665,6 +665,7 @@ class RefereeApp extends RefereeAppBase {
 
   broadcastTimerUpdate() {
     this.persistTimerState();
+    if (this.timerRunning && this.socket.connected === false) return; // tampon = coupure (#2932)
     this.socket.emit('arena_control', {
       arenaId: this.arenaId,
       action: this.timerRunning ? 'update_timer' : 'pause_timer',
