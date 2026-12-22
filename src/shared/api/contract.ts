@@ -40,6 +40,7 @@ import { stationAccountOperations } from './contractStationAccounts';
 import { clientOperations } from './contractClient';
 import { remoteOperations } from './contractRemote';
 import { dtCallOperations } from './contractDtCalls';
+import { matchCardOperations } from './contractMatchCards';
 import { organisationOperations } from './contractOrganisation';
 import { trainingOperations } from './contractTraining';
 import { devicesOperations } from './contractDevices';
@@ -268,8 +269,9 @@ const MatchCard = z.object({
   id: z.string(),
   fencerId: z.string(),
   cardType: z.string(),
-  reason: z.string(),
-  cardGroup: z.number(),
+  /** Nuls : carton d’appareil de piste, « groupe à compléter » (docs/adr/0104) */
+  reason: z.string().nullable(),
+  cardGroup: z.number().nullable(),
   timestamp: z.string(),
   pointsAwarded: z.number(),
   resultingExclusion: z.boolean(),
@@ -1322,6 +1324,7 @@ export const contract = {
   ...remoteOperations,
   // Appels du DT : donnée de l'épreuve, relayée aux postes clients (docs/adr/0059)
   ...dtCallOperations,
+  ...matchCardOperations,
   // Serveur d'entraînement : pilotage et avis, jamais sur le réseau (docs/adr/0022)
   ...trainingOperations,
   // Appareils de piste : salle, pilotes Cyrano et OPP2, jamais sur le réseau (docs/adr/0023)

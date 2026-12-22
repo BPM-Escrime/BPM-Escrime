@@ -92,6 +92,8 @@ export const JOURNAL_EVENT = {
   teamFencerSubstituted: 'TeamFencerSubstituted',
   teamCardGiven: 'TeamCardGiven',
   relayCardGiven: 'RelayCardGiven',
+  matchCardGiven: 'MatchCardGiven',
+  matchCardCancelled: 'MatchCardCancelled',
   passivityCardGiven: 'PassivityCardGiven',
   teamCardCancelled: 'TeamCardCancelled',
   relayCardCancelled: 'RelayCardCancelled',
@@ -394,6 +396,19 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
       reason: z.string().nullable(),
     })
   ),
+  // Carton d'un match individuel (docs/adr/0104) : table match_cards
+  member(
+    JOURNAL_EVENT.matchCardGiven,
+    z.object({
+      matchId: Id,
+      fencerId: Id,
+      cardId: Id,
+      type: z.enum(['white', 'yellow', 'red', 'black', 'p-red', 'p-black']),
+      /** Code CardReason ; null : carton imposé par l'appareil de piste */
+      reason: z.string().nullable(),
+    })
+  ),
+  member(JOURNAL_EVENT.matchCardCancelled, z.object({ matchId: Id, cardId: Id })),
   // Carton P (t.124), donné aux deux équipes : team_match_cards, team_id NULL, type `p_…`
   member(
     JOURNAL_EVENT.passivityCardGiven,
