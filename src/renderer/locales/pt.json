@@ -2484,7 +2484,8 @@
     "done": "Poule terminada",
     "done_sub": "Todos os combates foram disputados",
     "assign": "Atribuir a uma pista",
-    "select_strip": "Selecione a pista para este combate:",
+    "select_matches": "Assaltos a mover",
+    "select_strip": "Pista de destino:",
     "default_strip": "Pista predefinida (Pista {{n}})",
     "strip_n": "Pista {{n}}"
   },
@@ -2561,7 +2562,8 @@
     "options_title": "Opções do quadro",
     "options": "Opções",
     "strips": "Pistas",
-    "auto_assign": "Atribuição automática",
+    "auto_assign": "Atribuição automática de pistas",
+    "referees": "Árbitros",
     "unassign": "Desatribuir tudo",
     "actions": "Ações",
     "autofill": "Preenchimento automático (teste)",
@@ -3220,7 +3222,7 @@
     "round_played": "Ronda totalmente jogada",
     "round_assigned": "Árbitros colocados nesta ronda: {{count}}",
     "round_shortage": "Postos sem árbitro disponível: {{count}}. {{list}}",
-    "round_nothing": "Nenhum árbitro a colocar nesta ronda (definição de papéis, ou combates já arbitrados: marque Substituir)"
+    "round_nothing": "Nenhum árbitro a colocar nesta ronda (definição de papéis, ou combates já arbitrados: marque Substituir em Opções)"
   },
   "fencerPhoto": {
     "invalid_select": "Selecione uma imagem válida",

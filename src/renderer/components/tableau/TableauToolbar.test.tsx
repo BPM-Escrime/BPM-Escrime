@@ -29,6 +29,8 @@ const renderToolbar = (onAutoFillScores = vi.fn()) => {
       arenaCount={0}
       autoAssignArenas={false}
       onAutoAssignToggle={vi.fn()}
+      autoAssignInMenu={false}
+      replaceReferees={false}
       onBulkDeassign={vi.fn()}
       onAutoFillScores={onAutoFillScores}
       viewMode="full"
@@ -86,6 +88,8 @@ const printProps = () => {
       arenaCount={2}
       autoAssignArenas={false}
       onAutoAssignToggle={vi.fn()}
+      autoAssignInMenu={false}
+      replaceReferees={false}
       onBulkDeassign={vi.fn()}
       onAutoFillScores={vi.fn()}
       viewMode="full"
@@ -115,5 +119,47 @@ describe('impression du tableau (docs/adr/0064)', () => {
     expect(items.length).toBeGreaterThan(0);
     for (const item of items) expect(item.textContent).not.toMatch(/pdf|imprim/i);
     expect(screen.queryByRole('button', { name: /pdf/i })).toBeNull();
+  });
+});
+
+describe('TableauToolbar : pistes et arbitres (#2928)', () => {
+  const open = (autoAssignInMenu: boolean) => {
+    const onReplace = vi.fn();
+    render(
+      <TableauToolbar
+        tableauSize={8}
+        rankingCount={8}
+        arenaCount={2}
+        autoAssignArenas={false}
+        onAutoAssignToggle={vi.fn()}
+        autoAssignInMenu={autoAssignInMenu}
+        replaceReferees={false}
+        onReplaceRefereesToggle={onReplace}
+        onBulkDeassign={vi.fn()}
+        onAutoFillScores={vi.fn()}
+        viewMode="full"
+        onViewModeToggle={vi.fn()}
+        pyramidViewMode={false}
+        onPyramidViewModeToggle={vi.fn()}
+        printMenu={{ onPrintSheets: vi.fn(), onPrintTree: vi.fn() }}
+        champion={null}
+      />
+    );
+    fireEvent.click(screen.getByTitle(fr.tableauToolbar.options_title));
+    return onReplace;
+  };
+
+  it('« Remplacer » est dans Options ; pas l’assignation des pistes dans l’arbre', () => {
+    const onReplace = open(false);
+    fireEvent.click(screen.getByRole('checkbox', { name: fr.tableauReferee.round_replace }));
+    expect(onReplace).toHaveBeenCalledWith(true);
+    expect(screen.queryByRole('checkbox', { name: fr.tableauToolbar.auto_assign })).toBeNull();
+  });
+
+  it('vue sans en-tête de tour : assignation des pistes dans Options', () => {
+    open(true);
+    expect(
+      screen.getByRole('checkbox', { name: fr.tableauToolbar.auto_assign })
+    ).toBeInTheDocument();
   });
 });

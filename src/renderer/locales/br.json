@@ -2484,7 +2484,8 @@
     "done": "Poulenn echu",
     "done_sub": "C'hoariet eo bet an holl emgannoù",
     "assign": "Deverkañ d'un dachenn",
-    "select_strip": "Dibabit an dachenn evit an emgann-mañ :",
+    "select_matches": "Emgannoù da zilec’hiañ",
+    "select_strip": "Roudenn bal :",
     "default_strip": "Tachenn dre ziouer (Tachenn {{n}})",
     "strip_n": "Tachenn {{n}}"
   },
@@ -2561,7 +2562,8 @@
     "options_title": "Dibarzhioù an daolenn",
     "options": "Dibarzhioù",
     "strips": "Tachennoù",
-    "auto_assign": "Deverkañ emgefre",
+    "auto_assign": "Deverkañ emgefre an tachennoù",
+    "referees": "Barnerien",
     "unassign": "Dizeverkañ pep tra",
     "actions": "Oberoù",
     "autofill": "Leuniañ emgefre (amprouenn)",
@@ -3220,7 +3222,7 @@
     "round_played": "Tro c'hoariet penn-da-benn",
     "round_assigned": "Tud-barn lakaet evit an tro-mañ : {{count}}",
     "round_shortage": "Plasoù hep den-barn hegerz : {{count}}. {{list}}",
-    "round_nothing": "Den-barn ebet da lakaat evit an tro-mañ (kefluniadur ar perzhioù, pe matchoù dija gant den-barn : askit Ilizañ)"
+    "round_nothing": "Den-barn ebet da lakaat evit an tro-mañ (kefluniadur ar perzhioù, pe matchoù dija gant den-barn : askit Ilizañ e Dibarzhioù)"
   },
   "fencerPhoto": {
     "invalid_select": "Diuzit ur skeudenn reizh, mar plij",

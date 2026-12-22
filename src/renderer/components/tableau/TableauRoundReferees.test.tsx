@@ -12,7 +12,7 @@ describe('TableauRoundReferees', () => {
     const call = vi.fn();
     render(
       <BpmClientProvider client={{ call, query: vi.fn() } as unknown as BpmClient}>
-        <TableauRoundReferees competitionId="c1" round={8} played />
+        <TableauRoundReferees competitionId="c1" round={8} played replace={false} />
       </BpmClientProvider>
     );
     const button = screen.getByRole('button', { name: 'Affecter les arbitres' });

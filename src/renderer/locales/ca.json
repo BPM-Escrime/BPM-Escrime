@@ -2484,7 +2484,8 @@
     "done": "Poule acabada",
     "done_sub": "S'han disputat tots els combats",
     "assign": "Assigna a una pista",
-    "select_strip": "Seleccioneu la pista per a aquest combat:",
+    "select_matches": "Assalts a moure",
+    "select_strip": "Pista de destinació:",
     "default_strip": "Pista per defecte (Pista {{n}})",
     "strip_n": "Pista {{n}}"
   },
@@ -2561,7 +2562,8 @@
     "options_title": "Opcions del quadre",
     "options": "Opcions",
     "strips": "Pistes",
-    "auto_assign": "Assignació automàtica",
+    "auto_assign": "Assignació automàtica de pistes",
+    "referees": "Àrbitres",
     "unassign": "Desassigna-ho tot",
     "actions": "Accions",
     "autofill": "Omple automàticament (prova)",
@@ -3220,7 +3222,7 @@
     "round_played": "Ronda totalment jugada",
     "round_assigned": "Àrbitres col·locats en aquesta ronda: {{count}}",
     "round_shortage": "Llocs sense àrbitre disponible: {{count}}. {{list}}",
-    "round_nothing": "Cap àrbitre per col·locar en aquesta ronda (ajust de rols, o assalts ja arbitrats: marqueu Substitueix)"
+    "round_nothing": "Cap àrbitre per col·locar en aquesta ronda (ajust de rols, o assalts ja arbitrats: marqueu Substitueix a Opcions)"
   },
   "fencerPhoto": {
     "invalid_select": "Seleccioneu una imatge vàlida",

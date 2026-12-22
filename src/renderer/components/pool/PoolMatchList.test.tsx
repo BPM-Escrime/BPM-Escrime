@@ -136,4 +136,35 @@ describe('PoolMatchList', () => {
     fireEvent.click(screen.getByLabelText('poolMatches.delete_result'));
     expect(props.onMatchReset).toHaveBeenCalledWith(0);
   });
+
+  it.each([
+    ['libre : le premier part en premier', [], ['m0', 'm2', 'm1']],
+    [
+      'occupée : envoi à rebours, le premier finit en tête',
+      [{ number: 2, currentMatch: { id: 'autre', status: 'ready' } }],
+      ['m2', 'm1', 'm0'],
+    ],
+  ])('déplace plusieurs matchs, piste %s (#2911)', (_label, arenas, sent) => {
+    const onMatchArenaChange = vi.fn();
+    renderList(
+      {
+        pending: [pending(f1, f2, 0), pending(f1, f3, 1), pending(f2, f3, 2)],
+        finished: [],
+        cancelled: [],
+      },
+      {
+        isRemoteActive: true,
+        stripRange: { start: 1, end: 2 },
+        arenas: arenas.length ? arenas : [{ number: 2, currentMatch: null }],
+        onMatchArenaChange,
+      }
+    );
+    fireEvent.click(screen.getAllByText('1', { selector: 'button' })[0]);
+    const boxes = screen.getAllByRole('checkbox');
+    expect(boxes[0]).toBeChecked();
+    fireEvent.click(boxes[1]);
+    fireEvent.click(boxes[2]);
+    fireEvent.click(screen.getByText('poolMatches.strip_n {"n":2}'));
+    expect(onMatchArenaChange.mock.calls.map(c => c[0])).toEqual(sent);
+  });
 });

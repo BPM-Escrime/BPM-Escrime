@@ -2484,7 +2484,8 @@
     "done": "Pool beendet",
     "done_sub": "Alle Gefechte wurden ausgetragen",
     "assign": "Einer Bahn zuweisen",
-    "select_strip": "Bahn für dieses Gefecht wählen:",
+    "select_matches": "Zu verlegende Gefechte",
+    "select_strip": "Zielbahn:",
     "default_strip": "Standardbahn (Bahn {{n}})",
     "strip_n": "Bahn {{n}}"
   },
@@ -2561,7 +2562,8 @@
     "options_title": "Tableau-Optionen",
     "options": "Optionen",
     "strips": "Bahnen",
-    "auto_assign": "Automatische Zuweisung",
+    "auto_assign": "Automatische Bahnzuweisung",
+    "referees": "Kampfrichter",
     "unassign": "Alle Zuweisungen aufheben",
     "actions": "Aktionen",
     "autofill": "Automatisch ausfüllen (Test)",
@@ -3220,7 +3222,7 @@
     "round_played": "Runde vollständig gespielt",
     "round_assigned": "Für diese Runde gesetzte Kampfrichter: {{count}}",
     "round_shortage": "Posten ohne verfügbaren Kampfrichter: {{count}}. {{list}}",
-    "round_nothing": "Kein Kampfrichter für diese Runde zu setzen (Rollen-Einstellung oder Gefechte bereits besetzt: „Ersetzen“ ankreuzen)"
+    "round_nothing": "Kein Kampfrichter für diese Runde zu setzen (Rollen-Einstellung oder Gefechte bereits besetzt: „Ersetzen“ in den Optionen ankreuzen)"
   },
   "fencerPhoto": {
     "invalid_select": "Bitte wählen Sie ein gültiges Bild",
