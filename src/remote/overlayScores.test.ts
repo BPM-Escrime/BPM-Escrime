@@ -2,7 +2,7 @@
  * Overlay OBS : sens des scores et paramètres d'URL (#2847).
  * Le DOM place le score avant le nom : les règles `row` / `row-reverse` en dépendent.
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
@@ -124,5 +124,74 @@ describe('overlay.html : changement de combat (#2844)', () => {
     expect(block).toContain('cardsB = []');
     expect(block).toContain('isSuddenDeath = false');
     expect(block).toContain("elSDBadge.classList.remove('visible')");
+  });
+});
+
+describe('overlay.html : gel du résultat et chrono du combat suivant (#2932)', () => {
+  type Msg = { status?: string; match?: { id: string } | null; time?: number };
+
+  /** applyUpdate réel, rendu remplacé par un journal */
+  function load() {
+    const src = overlay.slice(
+      overlay.indexOf('function applyUpdate'),
+      overlay.indexOf('/* ── Initialisation')
+    );
+    const applied: Msg[] = [];
+    const run = new Function(
+      'applied',
+      `let matchStatus = 'finished', shownMatchId = 'm1';
+       let pendingMatchData = null, pendingMatchTimer = null;
+       const holdResultSec = 5;
+       function applyMatchData(d) {
+         applied.push(d);
+         if (d.status) matchStatus = d.status;
+         if (d.match) shownMatchId = d.match.id;
+       }
+       ${src}
+       return applyUpdate;`
+    )(applied) as (d: Msg) => void;
+    return { run, applied };
+  }
+
+  const tick = (time: number): Msg => ({ status: 'in_progress', match: { id: 'm2' }, time });
+
+  afterEach(() => vi.useRealTimers());
+
+  it('un chrono diffusé chaque seconde ne repousse pas la fin du gel', () => {
+    vi.useFakeTimers();
+    const { run, applied } = load();
+    run({ status: 'ready', match: { id: 'm2' } });
+    for (let t = 179; t >= 170; t--) {
+      vi.advanceTimersByTime(1000);
+      run(tick(t));
+    }
+    expect(applied[0]).toMatchObject({ match: { id: 'm2' } });
+    expect(applied.at(-1)?.time).toBe(170);
+  });
+
+  it('le résultat reste affiché pendant le gel, puis l’état le plus récent s’applique', () => {
+    vi.useFakeTimers();
+    const { run, applied } = load();
+    run({ status: 'ready', match: { id: 'm2' } });
+    run(tick(179));
+    vi.advanceTimersByTime(4999);
+    expect(applied).toHaveLength(0);
+    vi.advanceTimersByTime(1);
+    expect(applied).toEqual([tick(179)]);
+  });
+
+  it('une mise à jour du combat affiché s’applique aussitôt', () => {
+    const { run, applied } = load();
+    run({ status: 'finished', match: { id: 'm1' } });
+    expect(applied).toHaveLength(1);
+  });
+
+  it('retour à l’attente : le combat en attente est abandonné', () => {
+    vi.useFakeTimers();
+    const { run, applied } = load();
+    run({ status: 'ready', match: { id: 'm2' } });
+    run({ status: 'idle', match: null });
+    vi.advanceTimersByTime(10_000);
+    expect(applied).toEqual([{ status: 'idle', match: null }]);
   });
 });
