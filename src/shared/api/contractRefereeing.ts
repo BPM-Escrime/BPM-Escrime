@@ -110,7 +110,9 @@ export const refereeingOperations = {
           .int()
           .min(2)
           .optional()
-          .describe('scope tableauRound : taille du tour (64, 32… ; 8 = quarts, 3 = petite finale, 2 = finale)'),
+          .describe(
+            'scope tableauRound : taille du tour (64, 32… ; 8 = quarts, 3 = petite finale, 2 = finale)'
+          ),
         replace: z
           .boolean()
           .optional()
