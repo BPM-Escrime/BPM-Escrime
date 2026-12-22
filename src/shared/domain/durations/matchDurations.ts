@@ -33,7 +33,7 @@ export interface DurationSources {
   history?: DurationRecord[];
   /** Changement de piste (ms), défaut 1 min */
   changeoverMs?: number;
-  /** Chrono du match (s) : sert aux armes sans valeur par défaut (L, C) */
+  /** Chrono du match (s) : sert aux armes sans valeur par défaut (C) */
   timerSeconds?: number;
 }
 
@@ -58,9 +58,10 @@ const DEFAULTS: Record<string, { pool: number; tableau: number }> = {
   E: { pool: 3.5 * MIN, tableau: 12 * MIN },
   F: { pool: 3.5 * MIN, tableau: 11 * MIN },
   S: { pool: 2.5 * MIN, tableau: 8 * MIN },
+  L: { pool: 3 * MIN, tableau: 3 * MIN },
 };
 
-/** Arme sans valeur par défaut (L, C) : depuis le score max, plafonné par le chrono. */
+/** Arme sans valeur par défaut (C) : depuis le score max, plafonné par le chrono. */
 function timerScoreMs(maxScore: number, timerSeconds?: number): number {
   const byScore = maxScore <= 5 ? 4 * MIN : maxScore <= 10 ? 8 * MIN : 12 * MIN;
   return timerSeconds && timerSeconds > 0 ? Math.min(timerSeconds * 1000, byScore) : byScore;
@@ -70,6 +71,8 @@ function defaultMedianMs(key: DurationKey, timerSeconds?: number): number {
   const d = DEFAULTS[key.weapon];
   const score = key.maxScore > 0 ? key.maxScore : key.phase === 'pool' ? 5 : 15;
   if (!d) return timerScoreMs(score, timerSeconds);
+  // Sabre laser (#2935) : combat au chrono, durée moyenne quel que soit le score (hors relais)
+  if (key.weapon === 'L' && key.phase !== 'team_relay') return d[key.phase];
   // Durée proportionnelle au score (poule en 10 touches, relais en 45)
   if (key.phase === 'pool') return (d.pool * score) / 5;
   return (d.tableau * score) / 15;
@@ -409,7 +412,7 @@ export interface DurationRow {
 const keyLabel = (k: DurationKey) =>
   `${k.weapon}|${k.phase}|${k.maxScore}|${k.gender ?? ''}|${k.category ?? ''}`;
 
-/** Clés par défaut (épée, fleuret, sabre ; poule en 5, tableau en 15), puis réglages et historique */
+/** Clés par défaut (épée, fleuret, sabre, sabre laser ; poule en 5, tableau en 15), puis réglages et historique */
 export function durationTable(
   config: MatchDurationConfig = DEFAULT_DURATION_CONFIG
 ): DurationRow[] {
