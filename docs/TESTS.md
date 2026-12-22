@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 105 | 1094 |
+| `src/shared/utils/` | 106 | 1098 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 22 |
@@ -119,13 +119,13 @@ npm run e2e:debug                                 # mode debug
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
-| `src/database/` | 40 | 379 |
-| `src/main/` | 258 | 2603 |
+| `src/database/` | 41 | 382 |
+| `src/main/` | 262 | 2621 |
 | `src/renderer/services/` | 15 | 62 |
-| `src/renderer/hooks/` | 70 | 382 |
-| `src/renderer/components/` | 226 | 1529 |
+| `src/renderer/hooks/` | 70 | 385 |
+| `src/renderer/components/` | 226 | 1535 |
 | E2E Playwright (`e2e/`) | 30 | 71 |
-| `src/remote/` | 73 | 560 |
+| `src/remote/` | 74 | 577 |
 | `src/renderer/api/` | 10 | 47 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -142,9 +142,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1048** | **9244** |
+| **Total** | **1055** | **9295** |
 
-Unitaires : 1018 fichiers, 9173 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1025 fichiers, 9224 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -240,6 +240,16 @@ Unitaires : 1018 fichiers, 9173 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - jours d’ouverture : dates de la période tombant les jours choisis
   - tous les N jours, N fois ou jusqu’à une date (incluse)
   - bornes : 60 séances au plus, pas invalide = une seule date, date invalide = aucune
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/clubDiploma.test.ts</code> — 2 tests</summary>
+
+- **diplôme du maître d’armes (#2918)**
+  - PDF, JPEG et PNG acceptés ; le reste refusé
+- **taille du diplôme (ADR-0103)**
+  - 5 Mo acceptés, au-delà refusé
 
 </details>
 
@@ -379,12 +389,15 @@ Unitaires : 1018 fichiers, 9173 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/shared/utils/clubPlan.test.ts</code> — 3 tests</summary>
+<summary><code>src/shared/utils/clubPlan.test.ts</code> — 5 tests</summary>
 
 - **plan de cours et bilan (#1872)**
   - plan : titre requis, durée bornée, consignes multilignes, chevrons retirés
   - durée totale et format
   - bilan : note 1..5, textes nettoyés, vide → undefined
+- **planAsMessage (ADR-0102)**
+  - plan seul : ni présents, ni ressentis, ni noms de membres
+  - tronqué à la limite
 
 </details>
 
@@ -2694,6 +2707,14 @@ Unitaires : 1018 fichiers, 9173 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/database/migrations/clubDiploma.test.ts</code> — 1 test</summary>
+
+- **migration 66 : diplôme du maître d’armes**
+  - ajoute la colonne et garde les fiches
+
+</details>
+
+<details>
 <summary><code>src/database/migrations/clubExercisesClub.test.ts</code> — 5 tests</summary>
 
 - **migration 62 : exercices propres au club**
@@ -2841,10 +2862,11 @@ Unitaires : 1018 fichiers, 9173 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/database/repos/clubBackupRepo.test.ts</code> — 11 tests</summary>
+<summary><code>src/database/repos/clubBackupRepo.test.ts</code> — 12 tests</summary>
 
 - **ClubBackupRepo (sauvegarde / chargement d’un club)**
   - recharge tout le club sur un autre poste (via le fichier .bpclub)
+  - diplôme du maître d’armes gardé au rechargement (ADR-0103)
   - salves des combats gardées au rechargement (docs/adr/0056)
   - cartons des combats gardés au rechargement (docs/adr/0094)
   - séance multi-armes : aller-retour .bpclub sans perte (docs/adr/0086)
@@ -2919,7 +2941,7 @@ Unitaires : 1018 fichiers, 9173 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/database/repos/clubRepo.test.ts</code> — 60 tests</summary>
+<summary><code>src/database/repos/clubRepo.test.ts</code> — 61 tests</summary>
 
 - **ClubRepo (#1872)**
   - **membres**
@@ -2941,6 +2963,7 @@ Unitaires : 1018 fichiers, 9173 tests. E2E : 30 fichiers, 71 tests (comptage sta
     - séance préparée : plan, objectifs, démarrage, une seule ouverte
     - bilan de séance et remarques par tireur
   - **maîtres d'armes**
+    - diplôme : écrit, relu, retiré par une chaîne vide (ADR-0103)
     - CRUD, archivage, encadrement des séances
   - **bibliothèque d’exercices**
     - CRUD, tri par famille, import sans doublon
@@ -4124,13 +4147,14 @@ Unitaires : 1018 fichiers, 9173 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/club.test.ts</code> — 26 tests</summary>
+<summary><code>src/main/engine/commands/club.test.ts</code> — 27 tests</summary>
 
 - crée, relit, modifie et supprime un club
 - inscrit, modifie, archive et efface un membre
 - carte : retrouve le membre par son code, le code régénéré invalide l’ancien
 - import en lot : créés puis doublons ignorés
 - entrée hors bornes : invalid\_input ; refus du dépôt : club\_refused avec son message
+- diplôme écrit et retiré par les commandes (ADR-0103)
 - maîtres d’armes : ajout, archivage, suppression
 - séance : préparée, ouverte, pointage, remarque, fermée
 - archivage d’une séance préparée : désarchivée, elle redevient préparée
@@ -4903,7 +4927,7 @@ Unitaires : 1018 fichiers, 9173 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/remote.test.ts</code> — 32 tests</summary>
+<summary><code>src/main/engine/commands/remote.test.ts</code> — 34 tests</summary>
 
 - **cycle de vie du serveur**
   - démarre, rend l’adresse, puis arrête (commandes asynchrones, sans journal)
@@ -4945,6 +4969,9 @@ Unitaires : 1018 fichiers, 9173 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - webhook poussé à chaque serveur actif
   - test du webhook : succès, URL refusée, échec du service
   - logo et synthèse vocale : validés puis confiés au port
+- **accès multi-points et message au webhook (ADR-0101, ADR-0102)**
+  - setRemoteMultiAccess relayé au serveur, sans journal
+  - sendRemoteWebhookMessage passe par le port, sans serveur ni base
 
 </details>
 
@@ -6755,6 +6782,17 @@ Unitaires : 1018 fichiers, 9173 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/main/remote/matchQueue.test.ts</code> — 4 tests</summary>
+
+- **file de la piste (#2921)**
+  - match choisi retiré de la file, match de tableau remplacé remis en tête
+  - match remplacé terminé ou de poule : non remis
+  - match choisi hors file : file inchangée
+  - liste sans doublon, premier exemplaire gardé
+
+</details>
+
+<details>
 <summary><code>src/main/remote/pageStore.test.ts</code> — 9 tests</summary>
 
 - **negotiateEncoding (#1151)**
@@ -6905,6 +6943,17 @@ Unitaires : 1018 fichiers, 9173 tests. E2E : 30 fichiers, 71 tests (comptage sta
     - poule : principal puis assistants de la table (l’état de session ne porte que le principal)
     - poule dédoublée : le principal et les assistants de la piste demandée
     - match de poule : arbitres propres, sinon ceux de la poule ou de sa piste
+
+</details>
+
+<details>
+<summary><code>src/main/remote/refereeSeat.test.ts</code> — 4 tests</summary>
+
+- **un appareil par piste (#2921, ADR-0101)**
+  - second appareil refusé ; même appareil ou autre piste admis
+  - socket déconnecté : place libre
+  - accès coupé : le premier appareil reste, les autres sortent
+  - identifiant d’appareil absent ou invalide : celui du socket
 
 </details>
 
@@ -7061,6 +7110,19 @@ Unitaires : 1018 fichiers, 9173 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/main/remote/socketHandlersSeat.test.ts</code> — 5 tests</summary>
+
+- **%s : une place par piste (ADR-0101)** _(each)_
+  - second appareil refusé ; même appareil et spectateur admis
+  - sous-pistes distinctes : une place chacune
+  - accès multi-points ou entraînement : plusieurs appareils
+  - sans authentification : refusé avant de prendre la place
+- **accès multi-points coupé (ADR-0101)**
+  - déconnecte les appareils en trop
+
+</details>
+
+<details>
 <summary><code>src/main/remote/splitPoolRemote.test.ts</code> — 18 tests</summary>
 
 - **poule dédoublée sur les arènes (docs/adr/0074 §8)**
@@ -7199,6 +7261,14 @@ Unitaires : 1018 fichiers, 9173 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/main/remotePort.webhook.test.ts</code> — 1 test</summary>
+
+- **sendWebhookMessage**
+  - refuse http, l’hôte local et le réseau privé
+
+</details>
+
+<details>
 <summary><code>src/main/remoteRegistry.dtCallAck.test.ts</code> — 1 test</summary>
 
 - **appel du DT acquitté : tablette prévenue (ADR-0059 §2)**
@@ -7274,7 +7344,7 @@ Unitaires : 1018 fichiers, 9173 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/remoteScoreServer.test.ts</code> — 87 tests</summary>
+<summary><code>src/main/remoteScoreServer.test.ts</code> — 88 tests</summary>
 
 - **RemoteScoreServer**
   - **démarrage du serveur**
@@ -7330,6 +7400,7 @@ Unitaires : 1018 fichiers, 9173 tests. E2E : 30 fichiers, 71 tests (comptage sta
     - tableau illimité (0) : pas de notification de fin
     - Laser Sabre : 15 inchangé
   - **piste assignée aux poules (pool.strip)**
+    - nouvelle session : retour à un appareil par piste (ADR-0101)
     - poule assignée piste 3 → match sur arena3, pas arena1
     - piste au-delà du nombre configuré → arènes étendues
     - sans piste → ordre des poules sur pistes libres
@@ -8180,12 +8251,16 @@ Unitaires : 1018 fichiers, 9173 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/remoteScoreManager/useRemoteServerState.plates.test.tsx</code> — 3 tests</summary>
+<summary><code>src/renderer/hooks/remoteScoreManager/useRemoteServerState.plates.test.tsx</code> — 6 tests</summary>
 
 - **useRemoteServerState : consolante sur les tablettes (ADR-0078)**
   - démarrage de session : matchs à jouer de la consolante avec ceux du tableau
   - matchs de tableau en attente : ceux de la consolante suivent le tableau
   - sans consolante : seulement le tableau
+- **useRemoteServerState : accès multi-points (ADR-0101)**
+  - réglage retenu renvoyé après le démarrage de session
+  - réglage choisi à l’écran retenu par épreuve
+  - sans réglage : un appareil par piste, rien envoyé
 
 </details>
 
@@ -9813,7 +9888,7 @@ Unitaires : 1018 fichiers, 9173 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/TableauView.test.tsx</code> — 25 tests</summary>
+<summary><code>src/renderer/components/TableauView.test.tsx</code> — 27 tests</summary>
 
 - **TableauView**
   - génère un tableau de 8 pour 5 à 8 tireurs (7 matchs, byes inclus)
@@ -9829,6 +9904,8 @@ Unitaires : 1018 fichiers, 9173 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - **affectation automatique des arbitres d’un tour (docs/adr/0084 §9)**
     - bouton frère de l’en-tête du tour, jamais dans le bouton replier / déplier
     - clic : assignReferees du tour, puis « Remplacer » coché : replace vrai
+    - pistes : case sous chaque tour, cocher attribue les pistes (#2928)
+    - case des pistes mémorisée par épreuve ; au retour, pistes manuelles gardées (#2928)
     - manques rendus par le moteur : affichés traduits
     - sans identifiant d’épreuve ou en lecture seule : pas de bouton
   - **vue pyramidale (#2480)**
@@ -10514,7 +10591,7 @@ Unitaires : 1018 fichiers, 9173 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ClubSessionsPanel.test.tsx</code> — 24 tests</summary>
+<summary><code>src/renderer/components/club/ClubSessionsPanel.test.tsx</code> — 25 tests</summary>
 
 - **ClubSessionsPanel**
   - sans séance ouverte : ouvre la séance du jour avec les pistes et l’arme du club
@@ -10541,6 +10618,8 @@ Unitaires : 1018 fichiers, 9173 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - plusieurs séances ouvertes : affiche la séance choisie, liste des ouvertes
   - ouverture : date choisie dans le mini-calendrier
   - plan : exercices ajoutés depuis la bibliothèque (échauffement proposé d’abord)
+- **ClubSessionsPanel : envoi du plan au webhook (ADR-0102)**
+  - seulement au clic, à l’adresse des préférences
 
 </details>
 
@@ -11346,7 +11425,7 @@ Unitaires : 1018 fichiers, 9173 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/pool/PoolMatchList.test.tsx</code> — 5 tests</summary>
+<summary><code>src/renderer/components/pool/PoolMatchList.test.tsx</code> — 6 tests</summary>
 
 - **PoolMatchList**
   - affiche le prochain match et déclenche openScoreModal
@@ -11354,6 +11433,7 @@ Unitaires : 1018 fichiers, 9173 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - affiche « Poule terminée » sans match en attente
   - le bouton supprimer d'un match terminé n'apparaît qu'au survol de la ligne
   - clique sur supprimer déclenche onMatchReset avec l'index du match
+  - déplace plusieurs matchs, piste %s (#2911) _(each)_
 
 </details>
 
@@ -12014,7 +12094,7 @@ Unitaires : 1018 fichiers, 9173 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/tableau/TableauToolbar.test.tsx</code> — 6 tests</summary>
+<summary><code>src/renderer/components/tableau/TableauToolbar.test.tsx</code> — 8 tests</summary>
 
 - **TableauToolbar : remplissage automatique des scores (#2378)**
   - réglage éteint par défaut
@@ -12024,6 +12104,9 @@ Unitaires : 1018 fichiers, 9173 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - **impression du tableau (docs/adr/0064)**
   - feuilles de match et arbre entier : un bouton chacun, chacun ouvre sa boîte
   - menu des options : aucune entrée PDF ni impression séparée
+- **TableauToolbar : pistes et arbitres (#2928)**
+  - « Remplacer » est dans Options ; pas l’assignation des pistes dans l’arbre
+  - vue sans en-tête de tour : assignation des pistes dans Options
 
 </details>
 
@@ -12950,13 +13033,14 @@ Unitaires : 1018 fichiers, 9173 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/remote/js/refereeApp.test.ts</code> — 35 tests</summary>
+<summary><code>src/remote/js/refereeApp.test.ts</code> — 36 tests</summary>
 
 - **refereeApp.js dans referee.html**
   - referee.html ne contient plus de script inline
   - s exécute sans erreur et branche les événements socket
 - **chrono conservé après rafraîchissement (#1717)**
   - pendant le match : le chrono diffusé est mémorisé en localStorage
+  - hors connexion : les ticks ne sont pas mis en tampon, l’arrêt oui (#2932)
   - reprise du même match en cours : temps restauré, chrono à l arrêt, arène remise en cours
   - match non commencé ou autre match : durée initiale, sauvegarde effacée
   - retour à la liste (fin de match) : sauvegarde du chrono effacée
@@ -13297,7 +13381,22 @@ Unitaires : 1018 fichiers, 9173 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/remote/js/refereeTimer.test.ts</code> — 15 tests</summary>
+<summary><code>src/remote/js/refereeSeat.test.ts</code> — 6 tests</summary>
+
+- **inactivité de la tablette (#2921)**
+  - expire après 5 minutes sans action ; action ou chrono en marche relancent
+- **jonction de la piste (ADR-0101)**
+  - arbitre : annonce son appareil
+  - démo : spectatrice, sans verrou d’inactivité
+  - entraînement : pas de déconnexion pour inactivité
+  - refus : voile avec un bouton qui recharge la page
+- **déconnexion d’elle-même (ADR-0101)**
+  - après 5 minutes sans action : socket coupé et voile
+
+</details>
+
+<details>
+<summary><code>src/remote/js/refereeTimer.test.ts</code> — 18 tests</summary>
 
 - **refereeTimer.js timerTick**
   - même dixième : ni affichage complet ni diffusion
@@ -13317,6 +13416,10 @@ Unitaires : 1018 fichiers, 9173 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - sauvegarde périmée (\> 6 h) ou datée du futur : ignorée
   - valeurs corrompues : ignorées ; type de prolongation inconnu neutralisé
   - stockage indisponible (navigation privée, quota) : toléré
+- **score corrigé après 00:00 (#2922)**
+  - égalité créée : temps supplémentaire (laser) ou tirage de priorité (olympique)
+  - égalité après le temps supplémentaire : tirage au sort
+  - égalité défaite : plus d’attente ; chrono non écoulé : rien à revoir
 
 </details>
 
@@ -13428,7 +13531,7 @@ Unitaires : 1018 fichiers, 9173 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/remote/overlayScores.test.ts</code> — 13 tests</summary>
+<summary><code>src/remote/overlayScores.test.ts</code> — 17 tests</summary>
 
 - **overlay.html : position des scores**
   - chaque panneau place le score avant le nom (hypothèse du CSS)
@@ -13448,6 +13551,11 @@ Unitaires : 1018 fichiers, 9173 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - cartons sur la ligne du club (bandeau fin), taille indépendante de la hauteur
 - **overlay.html : changement de combat (#2844)**
   - remet cartons et mort subite à zéro quand l’identifiant du combat change
+- **overlay.html : gel du résultat et chrono du combat suivant (#2932)**
+  - un chrono diffusé chaque seconde ne repousse pas la fin du gel
+  - le résultat reste affiché pendant le gel, puis l’état le plus récent s’applique
+  - une mise à jour du combat affiché s’applique aussitôt
+  - retour à l’attente : le combat en attente est abandonné
 
 </details>
 
@@ -13603,7 +13711,7 @@ Unitaires : 1018 fichiers, 9173 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/remote/teamRefereeLock.test.ts</code> — 6 tests</summary>
+<summary><code>src/remote/teamRefereeLock.test.ts</code> — 9 tests</summary>
 
 - **tablette équipe — verrou appareil maître**
   - maître et en ligne : bandeau, ajouts bloqués avec notification, retrait permis
@@ -13613,6 +13721,11 @@ Unitaires : 1018 fichiers, 9173 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - Sabre Laser (passivityEnabled faux) : pas de bouton carton P
   - noir P : confirmation explicite avant envoi, annulable
   - appareil maître et en ligne : carton P bloqué avec notification
+- **tablette équipe — un appareil par piste (ADR-0101)**
+  - annonce son appareil dans join\_team\_arena
+- **tablette équipe — démo et inactivité (ADR-0101)**
+  - démo : spectatrice, elle ne prend pas la piste
+  - 5 minutes sans action, chrono arrêté : déconnexion et voile
 
 </details>
 
