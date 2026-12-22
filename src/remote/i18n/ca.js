@@ -176,6 +176,7 @@
   'referee.incident_material': 'Problema de material',
   'referee.incident_other': 'Altra aturada excepcional',
   'referee.incident_abandon': 'Abandó / forfet',
+  'referee.incident_forfeit': 'Forfet',
   'referee.incident_active': 'Combat interromput',
   'referee.incident_resume': 'Reprendre el combat',
   'referee.incident_resumed': 'Combat represa',

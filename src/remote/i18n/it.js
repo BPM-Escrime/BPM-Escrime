@@ -174,6 +174,7 @@
   'referee.incident_material': 'Problema materiale',
   'referee.incident_other': 'Altra sospensione eccezionale',
   'referee.incident_abandon': 'Ritiro / forfait',
+  'referee.incident_forfeit': 'Forfait',
   'referee.incident_active': 'Combattimento sospeso',
   'referee.incident_resume': 'Riprendi il combattimento',
   'referee.incident_resumed': 'Combattimento ripreso',
