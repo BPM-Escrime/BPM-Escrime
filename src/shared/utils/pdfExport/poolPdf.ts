@@ -461,6 +461,19 @@ export function generatePoolHTML(
   const blankField = (cls = '') => `<span class="pool-info-blank${cls}"></span>`;
   const infoLine = (label: string, value: string, blank = blankField()) =>
     `<div class="pool-info-line"><span class="pool-info-label">${escHtml(label)}</span><span class="pool-info-value">${value || blank}</span></div>`;
+  // QR tout à gauche de l'en-tête (#2943). Poule dédoublée : un QR par piste (docs/adr/0074 §7) ;
+  // sinon QR de la piste si la saisie distante est active (#1653)
+  const qrBlock =
+    splitStrips && stripQrList
+      ? `<div class="pool-info-qrs" title="${escHtml(`${pdfT('strips', 'Pistes')} ${splitStrips}`)}">${stripQrList
+          .map(
+            q =>
+              `<div class="pool-info-qr-strip">${q.dataUrl ? `<img class="pool-info-qr" src="${q.dataUrl}" alt="QR" />` : ''}<span>${pdfT('strip', 'Piste')} ${q.strip}</span></div>`
+          )
+          .join('')}</div>`
+      : options.stripQrDataUrl
+        ? `<img class="pool-info-qr" src="${options.stripQrDataUrl}" alt="QR" />`
+        : '';
   const infoBlock = `
     <div class="pool-info${splitStrips ? ' pool-info-split' : ''}">
       <div class="pool-info-lines">
@@ -487,25 +500,12 @@ export function generatePoolHTML(
           blankField(' pool-info-blank-tall')
         )}
       </div>
-      ${
-        // Poule dédoublée : un QR par piste (docs/adr/0074 §7) ; sinon QR de la piste si la
-        // saisie distante est active (#1653)
-        splitStrips && stripQrList
-          ? `<div class="pool-info-qrs" title="${escHtml(`${pdfT('strips', 'Pistes')} ${splitStrips}`)}">${stripQrList
-              .map(
-                q =>
-                  `<div class="pool-info-qr-strip">${q.dataUrl ? `<img class="pool-info-qr" src="${q.dataUrl}" alt="QR" />` : ''}<span>${pdfT('strip', 'Piste')} ${q.strip}</span></div>`
-              )
-              .join('')}</div>`
-          : options.stripQrDataUrl
-            ? `<img class="pool-info-qr" src="${options.stripQrDataUrl}" alt="QR" />`
-            : ''
-      }
     </div>`;
 
   const sections: Record<string, string> = {
     header: `
   <div class="doc-header pool-sheet-header">
+    ${qrBlock}
     ${logoBase64 ? `<img class="doc-header-logo" src="${logoBase64}" alt="Logo" />` : ''}
     <div class="pool-sheet-title">
       <h1>${escHtml(centerTitle)}</h1>
