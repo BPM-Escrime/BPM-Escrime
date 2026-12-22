@@ -59,6 +59,8 @@ export function useRemoteServerActions(ctx: Ctx) {
     onStartRemote,
     setArenaPasswords,
     arenaPasswords,
+    arenaSwapped,
+    setArenaSwapped,
     effectiveCommittedStart,
     checkinPassword,
     setCopiedIndex,
@@ -212,6 +214,17 @@ export function useRemoteServerActions(ctx: Ctx) {
     const result = await remote.setArenaPassword(competition.id, `arena${n}`, pwd);
     if (result.success) {
       showToast(t(pwd ? 'rsm.pwd_set' : 'rsm.pwd_removed', { number: n }), 'success');
+    } else {
+      showToast(ipcErrorText(t, result, t('rsm.error')), 'error');
+    }
+  };
+
+  const toggleArenaSwap = async (n: number) => {
+    const arenaId = `arena${n}`;
+    const next = !(arenaSwapped[arenaId] ?? false);
+    const result = await remote.setArenaSwapped(competition.id, arenaId, next);
+    if (result.success) {
+      setArenaSwapped(prev => ({ ...prev, [arenaId]: next }));
     } else {
       showToast(ipcErrorText(t, result, t('rsm.error')), 'error');
     }
@@ -478,6 +491,7 @@ export function useRemoteServerActions(ctx: Ctx) {
     trainerPassword,
     setTrainerPassword,
     applyArenaPassword,
+    toggleArenaSwap,
     handleApplyCommonPassword,
     trainerEnabled,
     applyTrainerPassword,

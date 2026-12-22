@@ -1690,3 +1690,46 @@ describe('acquittement de l’appel du DT vers la tablette (docs/adr/0059 §2)',
     expect(io.emit).toHaveBeenCalledWith('arena:arena2:dt_call_ack');
   });
 });
+
+describe('inversion rouge/vert pilotée par le poste (#2908)', () => {
+  it('setArenaSwapped met à jour l’arène et diffuse swapped vers l’afficheur et la tablette', () => {
+    const srv = new RemoteScoreServer(mockDb as any, 8066);
+    srv.startSession('comp-1', 2, []);
+    const io = (srv as any).io;
+    io.emit.mockClear();
+
+    srv.setArenaSwapped('arena2', true);
+    expect(srv.getArena('arena2')?.swapped).toBe(true);
+    expect(io.to).toHaveBeenCalledWith('arena:arena2');
+    expect(io.emit).toHaveBeenCalledWith(
+      'arena:arena2:update',
+      expect.objectContaining({ arenaId: 'arena2', swapped: true })
+    );
+
+    srv.setArenaSwapped('2', false);
+    expect(srv.getArena('arena2')?.swapped).toBe(false);
+    expect(() => srv.setArenaSwapped('arena99', true)).toThrow(/introuvable/);
+    srv.stopSession();
+  });
+
+  it('toggle_swap accepte un booléen explicite (tablette) ou bascule (afficheur)', () => {
+    const srv = new RemoteScoreServer(mockDb as any, 8066);
+    srv.startSession('comp-1', 1, []);
+    const sock = { id: 's1', emit: vi.fn() };
+    (srv as any).handleArenaControl(sock, {
+      arenaId: 'arena1',
+      action: 'toggle_swap',
+      swapped: true,
+    });
+    expect(srv.getArena('arena1')?.swapped).toBe(true);
+    (srv as any).handleArenaControl(sock, {
+      arenaId: 'arena1',
+      action: 'toggle_swap',
+      swapped: true,
+    });
+    expect(srv.getArena('arena1')?.swapped).toBe(true);
+    (srv as any).handleArenaControl(sock, { arenaId: 'arena1', action: 'toggle_swap' });
+    expect(srv.getArena('arena1')?.swapped).toBe(false);
+    srv.stopSession();
+  });
+});

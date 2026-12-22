@@ -53,6 +53,10 @@ function fakeServer() {
         }
         if (arenaId === 'arena9') throw new Error('Arène arena9 introuvable');
       }),
+      setArenaSwapped: vi.fn((arenaId: string, swapped: boolean) => {
+        calls('setArenaSwapped', arenaId, swapped);
+        if (arenaId === 'arena9') throw new Error('Arène arena9 introuvable');
+      }),
       setOrgNote: spy('setOrgNote'),
       clearOrgNote: spy('clearOrgNote'),
       requestMatchSignature: vi.fn((arenaId: string) => arenaId === 'arena1'),
@@ -420,6 +424,7 @@ describe('mots de passe, inscription, pointage, espace formateurs', () => {
     const input = { competitionId: 'c1' };
     const cases: Array<[string, Record<string, unknown>]> = [
       ['setArenaPassword', { ...input, arenaId: 'arena1', password: '' }],
+      ['setArenaSwapped', { ...input, arenaId: 'arena1', swapped: true }],
       ['configureCheckin', { ...input, enabled: true }],
       ['configureTrainerSpace', { ...input, enabled: true }],
       ['configureRegistration', { ...input, enabled: true }],
@@ -473,6 +478,25 @@ describe('thèmes, kiosque, fond d’écran', () => {
       ['clearArenaThemeOverride', 'arena2'],
       ['updateArenaScreenTheme', 'arena2', 'public', theme],
     ]);
+  });
+
+  it('inversion rouge/vert d’une piste (#2908)', async () => {
+    await invoke(ctx, 'setArenaSwapped', {
+      competitionId: 'c1',
+      arenaId: 'arena2',
+      swapped: true,
+    });
+    expect(fake.calls.mock.calls).toEqual([['setArenaSwapped', 'arena2', true]]);
+    await expect(
+      invoke(ctx, 'setArenaSwapped', { competitionId: 'c1', arenaId: 'arena9', swapped: false })
+    ).rejects.toMatchObject({ code: 'remote_refused' });
+    expect(
+      await refusal('setArenaSwapped', {
+        competitionId: 'c1',
+        arenaId: 'arena1',
+        swapped: 'yes',
+      })
+    ).toBe('invalid_input');
   });
 
   it('un thème invalide est refusé par le schéma', async () => {
