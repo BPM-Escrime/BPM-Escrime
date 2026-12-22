@@ -127,6 +127,18 @@ describe("generatePoolHTML – piste dans l'en-tête (#1653, #2726)", () => {
     );
   });
 
+  it("place le QR tout à gauche de l'en-tête (#2943)", () => {
+    const html = generatePoolHTML(makePool(), {
+      stripQrDataUrl: 'data:image/png;base64,QR',
+      logoBase64: 'data:image/png;base64,LOGO',
+    });
+    const header = html.slice(html.indexOf('<div class="doc-header pool-sheet-header">'));
+    const qr = header.indexOf('class="pool-info-qr"');
+    expect(qr).toBeGreaterThan(-1);
+    expect(qr).toBeLessThan(header.indexOf('doc-header-logo'));
+    expect(qr).toBeLessThan(header.indexOf('pool-sheet-title'));
+  });
+
   it('affiche le QR avec le numéro quand la saisie distante est active', () => {
     const html = generatePoolHTML(makePool(), {
       stripNumber: 7,

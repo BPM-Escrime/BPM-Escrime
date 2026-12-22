@@ -159,11 +159,21 @@ export const POOL_SHEET_CSS = `
     }
     .pool-info-blank-strip { width: 16mm; height: 6.5mm; }
     .pool-info-blank-tall { width: 46mm; height: 8.5mm; }
-    .pool-info-qr { width: 18mm; height: 18mm; background: #fff; border-radius: 1mm; }
+    /* QR de saisie distante, à gauche (#2943) : marge blanche pour la lecture au téléphone */
+    .pool-info-qr {
+      width: 30mm;
+      height: 30mm;
+      background: #fff;
+      border-radius: 1mm;
+      align-self: center;
+      flex-shrink: 0;
+    }
     /* Poule dédoublée (docs/adr/0074 §7) : un QR par piste, piste de chaque match */
     .pool-info-split { max-width: none; }
-    .pool-info-qrs { display: flex; gap: 2mm; flex-shrink: 0; }
-    .pool-info-qrs .pool-info-qr { width: 15mm; height: 15mm; }
+    .pool-info-qrs { display: flex; gap: 2mm; flex-shrink: 0; align-self: center; }
+    .pool-info-qrs .pool-info-qr { width: 24mm; height: 24mm; }
+    /* Trois pistes et plus : le titre garde sa place */
+    .pool-info-qrs:has(> :nth-child(3)) .pool-info-qr { width: 17mm; height: 17mm; }
     .pool-info-qr-strip {
       display: flex;
       flex-direction: column;
@@ -187,6 +197,8 @@ export const POOL_SHEET_CSS = `
         background: #000;
         box-sizing: border-box;
       }
+      /* Repères aux coins : en-tête rentré, sinon ils mordent sur le QR (#2943) */
+      .ocr-tl ~ .pool-sheet-header { padding-left: 9mm; padding-right: 9mm; }
       .ocr-corner.ocr-tl { top: 1mm; left: 1mm; }
       .ocr-corner.ocr-tr { top: 1mm; right: 1mm; }
       .ocr-corner.ocr-bl { bottom: 1mm; left: 1mm; }
