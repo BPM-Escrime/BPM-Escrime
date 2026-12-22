@@ -1236,7 +1236,7 @@ Aucun argument.
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
 | `scope` | `pools`, `tableauRound` |  | Poules (défaut) ou un tour de tableau (« round ») |
-| `round` | integer |  | scope tableauRound : taille du tour (64, 32… ; 8 = quarts, 2 = finale) |
+| `round` | integer |  | scope tableauRound : taille du tour (64, 32… ; 8 = quarts, 3 = petite finale, 2 = finale) |
 | `replace` | boolean |  | Réaffecter toutes les poules, ou tous les matchs du tour |
 | `includeUnchecked` | boolean |  | Accepter les arbitres non pointés |
 | `composition` | object[] |  | Poules provisoires de la préparation, à la place des poules lancées : aperçu seulement (dryRun: true), docs/adr/0053 |
