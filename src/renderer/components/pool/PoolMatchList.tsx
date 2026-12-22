@@ -126,12 +126,15 @@ const PoolMatchListComponent: React.FC<PoolMatchListProps> = ({
   const stripStart = stripRange?.start ?? 1;
   const [showArenaModal, setShowArenaModal] = useState(false);
   const [selectedMatch, setSelectedMatch] = useState<Match | null>(null);
+  /** Matchs déplacés ensemble (#2911) */
+  const [movedIds, setMovedIds] = useState<ReadonlySet<string>>(new Set());
   const [highlightedMatchId, setHighlightedMatchId] = useState<string | null>(null);
 
   const openArenaModal = (match: Match, e: React.MouseEvent) => {
     e.stopPropagation();
     if (!isRemoteActive || arenaCount <= 0) return;
     setSelectedMatch(match);
+    setMovedIds(new Set([match.id]));
     setShowArenaModal(true);
   };
 
@@ -140,16 +143,32 @@ const PoolMatchListComponent: React.FC<PoolMatchListProps> = ({
     setSelectedMatch(null);
   };
 
+  /** Matchs restants déplaçables : un match en cours reste sur sa piste */
+  const movable = orderedMatches.pending
+    .map(entry => entry.match)
+    .filter(
+      m => !arenas.some(a => a.currentMatch?.id === m.id && a.currentMatch.status === 'in_progress')
+    );
+
+  const toggleMoved = (id: string) =>
+    setMovedIds(prev => {
+      const next = new Set(prev);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+
   const handleAssignArena = (arenaNum: number | null) => {
     if (!selectedMatch) return;
-    const currentArena = matchArenaOverrides?.get(selectedMatch.id) ?? defaultArena;
-    onMatchArenaChange?.(
-      selectedMatch.id,
-      currentArena,
-      arenaNum,
-      selectedMatch.fencerA,
-      selectedMatch.fencerB
-    );
+    const moved = movable.filter(m => movedIds.has(m.id));
+    // Le serveur met le dernier déplacé en tête de file : envoi à rebours. Piste libre : le premier
+    // envoyé y est chargé aussitôt, il part donc en premier
+    const target = arenas.find(a => a.number === arenaNum);
+    const free = !!target && (!target.currentMatch || movedIds.has(target.currentMatch.id));
+    const sent = free ? [...moved.slice(0, 1), ...moved.slice(1).reverse()] : moved.reverse();
+    for (const m of sent) {
+      const currentArena = matchArenaOverrides?.get(m.id) ?? defaultArena;
+      onMatchArenaChange?.(m.id, currentArena, arenaNum, m.fencerA, m.fencerB);
+    }
     closeArenaModal();
   };
 
@@ -439,11 +458,27 @@ const PoolMatchListComponent: React.FC<PoolMatchListProps> = ({
               </button>
             </div>
             <div className="modal-body">
+              {movable.length > 1 && (
+                <fieldset className="pml-arena-matches">
+                  <legend>{t('poolMatches.select_matches')}</legend>
+                  {movable.map(m => (
+                    <label key={m.id}>
+                      <input
+                        type="checkbox"
+                        checked={movedIds.has(m.id)}
+                        onChange={() => toggleMoved(m.id)}
+                      />
+                      {m.fencerA?.lastName} {t('poolMatches.vs')} {m.fencerB?.lastName}
+                    </label>
+                  ))}
+                </fieldset>
+              )}
               <p className="u-hint mb-4">{t('poolMatches.select_strip')}</p>
               <div className="pml-arena-grid">
                 <Button
                   variant={!matchArenaOverrides?.has(selectedMatch.id) ? 'primary' : 'secondary'}
                   className="is-full"
+                  disabled={movedIds.size === 0}
                   onClick={() => handleAssignArena(null)}
                 >
                   {t('poolMatches.default_strip', { n: defaultArena })}
@@ -463,6 +498,7 @@ const PoolMatchListComponent: React.FC<PoolMatchListProps> = ({
                     <Button
                       key={arenaNum}
                       variant={isCurrentArena ? 'primary' : 'secondary'}
+                      disabled={movedIds.size === 0}
                       onClick={() => handleAssignArena(arenaNum)}
                     >
                       {t('poolMatches.strip_n', { n: arenaNum })}

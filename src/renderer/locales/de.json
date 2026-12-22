@@ -2484,7 +2484,8 @@
     "done": "Pool beendet",
     "done_sub": "Alle Gefechte wurden ausgetragen",
     "assign": "Einer Bahn zuweisen",
-    "select_strip": "Bahn für dieses Gefecht wählen:",
+    "select_matches": "Zu verlegende Gefechte",
+    "select_strip": "Zielbahn:",
     "default_strip": "Standardbahn (Bahn {{n}})",
     "strip_n": "Bahn {{n}}"
   },
