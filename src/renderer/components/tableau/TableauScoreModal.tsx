@@ -287,7 +287,7 @@ const TableauScoreModalComponent: React.FC<TableauScoreModalProps> = ({
           <MatchCardsPanel
             competitionId={competitionId}
             matchId={match.id}
-            fencers={[left.fencer, right.fencer].map(f =>
+            fencers={[match.fencerA, match.fencerB].map(f =>
               f ? { id: f.id, name: fencerName(f) } : null
             )}
           />
