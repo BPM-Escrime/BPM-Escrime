@@ -3210,7 +3210,7 @@
 
 <h1 id="adr-0028--les-cartons-des-épreuves-par-équipes-passent-par-le-moteur">ADR-0028 — Les cartons des épreuves par équipes passent par le moteur<a class="headerlink" href="#adr-0028--les-cartons-des-épreuves-par-équipes-passent-par-le-moteur" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2026-11-23), questions tranchées par les règlements (§ « Questions tranchées ») ; amendée le 2026-11-24 (migration 49, cartons P) ; amendée le 2026-12-09 (références réglementaires précisées : t.159 limité au match, annulation rattachée à t.139 / t.164 et t.172 à t.174 ; décision inchangée ; validé par le mainteneur) ; amendée le 2026-12-09 (#2184 : motif du carton E absent quand le type est choisi, <code>TeamCardGiven.reason</code>, <code>team_match_cards.reason</code> nullable ; option (a), motif vide assumé à la tablette, escalade sur tous les cartons E : choix du mainteneur ; validé par le mainteneur le 2026-12-10 ; code : lot M, migration 58) ; amendée le 2026-12-09 (cartons P : rouge P puis noir P, t.124 du Règlement technique FIE d'août 2026, plus de jaune P ; poule individuelle et hors escrime olympique : aucun carton P ; validé par le mainteneur)</li>
+<li><strong>Statut</strong> : Acceptée (2026-11-23), questions tranchées par les règlements (§ « Questions tranchées ») ; amendée le 2026-11-24 (migration 49, cartons P) ; amendée le 2026-12-09 (références réglementaires précisées : t.159 limité au match, annulation rattachée à t.139 / t.164 et t.172 à t.174 ; décision inchangée ; validé par le mainteneur) ; amendée le 2026-12-09 (#2184 : motif du carton E absent quand le type est choisi, <code>TeamCardGiven.reason</code>, <code>team_match_cards.reason</code> nullable ; option (a), motif vide assumé à la tablette, escalade sur tous les cartons E : choix du mainteneur ; validé par le mainteneur le 2026-12-10 ; code : lot M, migration 58) ; amendée le 2026-12-09 (cartons P : rouge P puis noir P, t.124 du Règlement technique FIE d'août 2026, plus de jaune P ; poule individuelle et hors escrime olympique : aucun carton P ; validé par le mainteneur); amendée le 2026-12-22 par l'<a href="../0104-cartons-individuels-moteur/">ADR-0104</a> (carton P individuel par <code>giveMatchCard</code>, refusé au lieu d'être écarté ; prend effet avec le lot des commandes ; validé par le mainteneur le 2026-12-22)</li>
 <li><strong>Date</strong> : 2026-11-23</li>
 <li><strong>Tickets</strong> : #2100 (suite), #1980, #1981 (épique #1978), #2184 (amendement du motif du carton E)</li>
 </ul>
@@ -3597,7 +3597,12 @@ vainqueur imposé par un noir P.</p>
     poule, ou hors escrime olympique (arme à la carte, Sabre Laser : pas de carton P, comme en
     équipes) ; la tablette ne propose le carton P qu'à ces conditions. Un
     <code>p-yellow</code> déjà porté sur une feuille de match reste lisible (feuilles PDF, arène) et ne
-    compte pas dans la suite. Les cartons individuels restent hors journal (question 7).</li>
+    compte pas dans la suite. Les cartons individuels restent hors journal (question 7).
+    <em>(Amendé le 2026-12-22, ajout)</em> Avec le lot des commandes de
+    l'<a href="../0104-cartons-individuels-moteur/">ADR-0104</a>, un carton P individuel passe par
+    <code>giveMatchCard</code> avec <code>type</code> ; sur un match de poule ou hors escrime olympique, il est
+    <strong>refusé</strong> (au lieu d'être écarté en silence). Jusqu'à ce lot, les phrases ci-dessus sur
+    <code>recordMatchEvents</code> et le journal s'appliquent.</li>
 </ul>
 <h3 id="6-journal">6. Journal<a class="headerlink" href="#6-journal" title="Permanent link">&para;</a></h3>
 <p>Événements (<a href="../0007-format-evenement/">ADR-0007</a> : passé, PascalCase, identifiants et codes
