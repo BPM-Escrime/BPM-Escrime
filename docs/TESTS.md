@@ -120,12 +120,12 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 41 | 382 |
-| `src/main/` | 262 | 2623 |
+| `src/main/` | 262 | 2629 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 70 | 387 |
 | `src/renderer/components/` | 226 | 1536 |
 | E2E Playwright (`e2e/`) | 30 | 71 |
-| `src/remote/` | 74 | 572 |
+| `src/remote/` | 74 | 573 |
 | `src/renderer/api/` | 10 | 47 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -142,9 +142,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1055** | **9298** |
+| **Total** | **1055** | **9305** |
 
-Unitaires : 1025 fichiers, 9227 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1025 fichiers, 9234 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -7020,17 +7020,23 @@ Unitaires : 1025 fichiers, 9227 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/remote/routes/publicFinalResults.test.ts</code> — 7 tests</summary>
+<summary><code>src/main/remote/routes/publicFinalResults.test.ts</code> — 12 tests</summary>
 
 - **publicFinalResults**
   - aucun résultat de tableau : pas de classement final
   - le tableau, puis les non-qualifiés dans l’ordre des poules
   - exclu, même après son entrée au tableau : au bas sans rang, les autres renumérotés
   - liste courante : le statut du tireur est rafraîchi
+  - tireurs passés dans une branche : hors du classement d’origine (ADR-0039, #2824)
+  - scission sans résultat de tableau : les tireurs restés dans l’origine sont classés (Q5)
   - tableaux des groupes : chaque groupe avec ses non-qualifiés
 - **kioskFinalResults (/api/bracket)**
   - même classement que la page publique : non-qualifiés compris, exclu au bas sans rang
   - tableau principal seulement : les classements des groupes restent hors du kiosque
+- **publicFinalResults : classement d’origine (#2824)**
+  - éliminés du tableau arrêté avant les éliminés des poules (Q5)
+  - entrée directe éliminée après le tableau arrêté : devant ses éliminés (ADR-0048)
+  - abandon d’un tireur issu d’une phase antérieure : dernier de la phase (ADR-0083)
 
 </details>
 
@@ -7052,13 +7058,15 @@ Unitaires : 1025 fichiers, 9227 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/remote/routes/resultsRoutes.test.ts</code> — 3 tests</summary>
+<summary><code>src/main/remote/routes/resultsRoutes.test.ts</code> — 4 tests</summary>
 
 - **publicTableauRounds (#1858)**
   - finale en premier, exempts exclus, score et vainqueur exposés
   - sans tableau : liste vide
 - **GET /api/competitions/:id/results-data : jour de l’épreuve**
   - expose le jour AAAA-MM-JJ enregistré (minuit UTC en base), sans décalage de fuseau
+- **routes du classement final : épreuve transmise**
+  - page publique et kiosque : abandon classé dernier de la phase
 
 </details>
 
@@ -13093,7 +13101,7 @@ Unitaires : 1025 fichiers, 9227 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/remote/js/refereeBodyZones.test.ts</code> — 7 tests</summary>
+<summary><code>src/remote/js/refereeBodyZones.test.ts</code> — 8 tests</summary>
 
 - **refereeBodyZones.js**
   - boutons de la tablette = zones saisies du domaine, même zone de touche
@@ -13103,6 +13111,7 @@ Unitaires : 1025 fichiers, 9227 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - touche refusée par addScore : ni zone ni envoi
   - olympique sans barème : toute zone vaut 1
   - code inconnu ou retiré (avant-bras) : rien
+  - manche du sabre : refusée et masquée en épée, fleuret, sabre ; gardée au Sabre Laser (#2559)
 
 </details>
 
