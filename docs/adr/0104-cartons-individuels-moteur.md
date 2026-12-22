@@ -14,7 +14,7 @@ feuille ne porte pas le groupe, obligatoire d'après le t.163.
 ## Décision
 
 1. **Commandes** ([ADR-0008](0008-nommage-contrat.md)), droit `score:write_pool` ou
-   `score:write_tableau` selon le match ([ADR-0029](0029-multi-poste-roles-bail.md)), outils MCP
+   `score:write_tableau` ou `score:write_sabre_laser` selon le match ([ADR-0029](0029-multi-poste-roles-bail.md)), outils MCP
    `give_match_card` et `cancel_match_card` :
    - `giveMatchCard { competitionId, matchId, side: 'A' | 'B', reason?, type?, dryRun?,
 expectedRevision?, commandId? }` : exactement un de `reason` (type calculé par
