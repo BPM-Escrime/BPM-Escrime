@@ -155,6 +155,8 @@ describe('ClubCompetitionImportModal', () => {
     modal();
     fireEvent.click(screen.getByRole('button', { name: 'Choisir un fichier .bpm' }));
     const input = await screen.findByLabelText(/./, { selector: 'input[type="password"]' });
+    // L'effet d'ouverture vide le champ puis donne le focus : attendre avant de saisir
+    await waitFor(() => expect(input).toHaveFocus());
     fireEvent.change(input, { target: { value: 'secret' } });
     fireEvent.keyDown(input, { key: 'Enter' });
     await waitFor(() =>
@@ -170,7 +172,8 @@ describe('ClubCompetitionImportModal', () => {
     modal();
     fireEvent.click(screen.getByRole('button', { name: 'Choisir un fichier .bpm' }));
     const importBtn = await screen.findByRole('button', { name: /Importer\ \(/ });
-    expect(importBtn).toHaveAttribute('aria-disabled', 'true');
+    // Pendant la lecture (loading) le bouton n'a pas de raison : attendre la fin
+    await waitFor(() => expect(importBtn).toHaveAttribute('aria-disabled', 'true'));
     fireEvent.click(importBtn);
     expect(importCompetition).not.toHaveBeenCalled();
     const select = screen.getByLabelText(/Membre\ associé\ à/);
