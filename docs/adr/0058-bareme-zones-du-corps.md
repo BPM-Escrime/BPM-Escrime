@@ -22,11 +22,11 @@ point. Huit boutons par tireur, c'est aussi trop pour l'arbitre.
 - **Points** (`bodyZoneSlot`) : zone A, B, C → palier +1, +3, +5 de la tablette ; les points réels
   sont ceux du barème du combat pour ce palier. Olympique sans barème (épée, fleuret, sabre) :
   toute zone vaut le palier +1.
-- **Saisie simplifiée** : six boutons par tireur, dans l'ordre bras, jambe, main, manche du sabre,
-  tronc, tête (`BODY_ZONE_INPUT_CODES`). En épée, fleuret et sabre, la manche du sabre n'est pas
-  proposée : cinq boutons (`bodyZoneInputCodes`) ; le Sabre Laser et les autres armes gardent les
-  six. _(Amendé le 2026-12-22, #2559 : remplace « six boutons par tireur » pour toutes les armes ;
-  validé par le mainteneur.)_ Avant-bras, cuisse et pied ne sont plus proposés ; la fiche
+- **Saisie simplifiée** : boutons par tireur dans l'ordre bras, jambe, main, manche du sabre,
+  tronc, tête (`BODY_ZONE_INPUT_CODES`) : six au Sabre Laser et aux autres armes, cinq en épée,
+  fleuret et sabre, sans la manche du sabre (`bodyZoneInputCodes`). _(Amendé le 2026-12-22,
+  #2559, validé par le mainteneur : remplace « six boutons par tireur, dans l'ordre bras, jambe,
+  main, manche du sabre, tronc, tête (`BODY_ZONE_INPUT_CODES`). »)_ Avant-bras, cuisse et pied ne sont plus proposés ; la fiche
   d'un membre ne les montre que s'ils ont été touchés.
 - La tablette (`src/remote/js/refereeBodyZones.js`, script servi sans module) garde une copie de la
   table et du palier pour les zones saisies, et refuse les autres codes ; un test vérifie que,

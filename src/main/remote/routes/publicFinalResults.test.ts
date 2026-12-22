@@ -64,6 +64,15 @@ describe('publicFinalResults', () => {
     expect(out(list)).toEqual(['c:1', 'a:2', 'e:3']);
   });
 
+  it('scission sans résultat de tableau : les tireurs restés dans l’origine sont classés (Q5)', () => {
+    const list = publicFinalResults({
+      overallRanking: overall,
+      finalResults: [],
+      splitHistory: [{ label: 'B', competitionId: 'x', fencerIds: ['a', 'b', 'c'] }],
+    } as never);
+    expect(out(list)).toEqual(['d:1', 'e:2']);
+  });
+
   it('tableaux des groupes : chaque groupe avec ses non-qualifiés', () => {
     const everyone = [
       row('f1', 1, { gender: 'F' }),

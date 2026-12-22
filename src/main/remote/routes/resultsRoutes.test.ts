@@ -74,3 +74,61 @@ describe('GET /api/competitions/:id/results-data : jour de l’épreuve', () => 
     expect(res.body.competition.day).toBe('2026-09-01');
   });
 });
+
+/** Les deux routes transmettent l'épreuve : entrées directes et `abandonLast` (ADR-0083, #2824) */
+describe('routes du classement final : épreuve transmise', () => {
+  const competition = {
+    id: 'c1',
+    title: 'Open',
+    date: new Date('2026-09-01T00:00:00.000Z'),
+    weapon: 'E',
+    settings: {
+      formula: {
+        version: 2,
+        general: {},
+        phases: [
+          { kind: 'pool', id: 'q' },
+          { kind: 'pool', id: 'n', abandonLast: true },
+          { kind: 'tableau', id: 't' },
+        ],
+      },
+    },
+  };
+  const gone = { ...f('a'), status: 'A' };
+  const row = (x: unknown, rank: number) => ({ fencer: x, rank });
+  const pool = { fencers: [gone, f('b'), f('c')], matches: [] };
+  const state = {
+    overallRanking: [row(gone, 1), row(f('b'), 2), row(f('c'), 3)],
+    finalResults: [row(f('b'), 1)],
+    poolHistory: [[pool]],
+    pools: [pool],
+    tableauMatches: [
+      { id: 'm', round: 2, position: 0, fencerA: f('b'), fencerB: f('c'), winner: f('b') },
+    ],
+  };
+
+  const call = (path: string) => {
+    const handlers: Record<string, (req: any, res: any) => unknown> = {};
+    const ctx: any = {
+      app: { get: (p: string, h: any) => (handlers[p] = h), post: vi.fn() },
+      session: { competitionId: 'c1' },
+      arenas: new Map(),
+      sessionMatchScores: new Map(),
+      db: {
+        getCompetition: () => competition,
+        getSessionState: () => state,
+        getFencersByCompetition: () => [gone, f('b'), f('c')],
+        getCompetitionPools: () => [],
+      },
+    };
+    registerResultsRoutes(ctx);
+    const res: any = { status: () => res, json: (b: unknown) => (res.body = b) };
+    handlers[path]({ params: { competitionId: 'c1' }, query: {} }, res);
+    return res.body.finalResults.map((r: any) => r.fencer.id);
+  };
+
+  it('page publique et kiosque : abandon classé dernier de la phase', () => {
+    expect(call('/api/competitions/:competitionId/results-data')).toEqual(['b', 'c', 'a']);
+    expect(call('/api/bracket')).toEqual(['b', 'c', 'a']);
+  });
+});

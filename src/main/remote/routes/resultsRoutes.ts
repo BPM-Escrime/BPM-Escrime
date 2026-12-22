@@ -127,13 +127,15 @@ export function publicFinalResults(
     list: RankingRowView[] | undefined,
     overall: PoolRanking[],
     group: string | null,
-    stageEliminatedAt?: ReadonlyMap<string, string>
+    stageEliminatedAt?: ReadonlyMap<string, string>,
+    split = false
   ) => {
     const results = (list || []).filter(
       r => !!r?.fencer?.id && typeof r.rank === 'number'
     ) as unknown as TableauResult[];
-    // Pas de résultats du tableau : pas de classement final
-    if (results.length === 0) return [];
+    // Pas de résultats du tableau : pas de classement final, sauf après une scission (ADR-0039,
+    // Q5 d'ADR-0037) : les éliminés restés dans l'origine sont classés
+    if (results.length === 0 && !split) return [];
     return finalRanking({
       finalResults: results,
       poolRanking: overall,
@@ -157,7 +159,13 @@ export function publicFinalResults(
   const overall = origin.ranking;
   const groups = sessionGroupTableaux(session);
   return [
-    ...rows(state?.finalResults, overall, null, origin.eliminatedAt),
+    ...rows(
+      state?.finalResults,
+      overall,
+      null,
+      origin.eliminatedAt,
+      splitHistoryOf(session.splitHistory).length > 0
+    ),
     ...Object.keys(groups)
       .sort()
       .flatMap(g =>
