@@ -11,7 +11,7 @@ import { JSDOM, VirtualConsole } from 'jsdom';
 
 type Handler = (data: unknown) => void;
 
-async function loadTeamReferee() {
+async function loadTeamReferee(search = '') {
   const read = (name: string) => fs.readFileSync(path.join(__dirname, name), 'utf8');
   const prep = new JSDOM(read('teamReferee.html'));
   for (const s of Array.from(prep.window.document.querySelectorAll('script[src]'))) {
@@ -26,7 +26,13 @@ async function loadTeamReferee() {
   }
   const handlers: Record<string, Handler> = {};
   const emitted: [string, Record<string, unknown>][] = [];
+  const clock = { now: 0 };
+  const ticks: Array<() => void> = [];
+  const disconnected = { count: 0 };
   const socket = {
+    disconnect() {
+      disconnected.count += 1;
+    },
     on(event: string, cb: Handler) {
       handlers[event] = cb;
       return socket;
@@ -37,7 +43,7 @@ async function loadTeamReferee() {
     },
   };
   const dom = new JSDOM(prep.serialize(), {
-    url: 'http://localhost/equipe1/arbitre',
+    url: `http://localhost/equipe1/arbitre${search}`,
     runScripts: 'dangerously',
     pretendToBeVisual: true,
     virtualConsole: new VirtualConsole(),
@@ -47,10 +53,13 @@ async function loadTeamReferee() {
       // Traduction : la clé elle-même (vérifie la clé affichée)
       w.T = (key: string) => key;
       w.confirm = () => true;
+      // Horloge et minuteries pilotées : délai d'inactivité (ADR-0101)
+      window.Date.now = () => clock.now;
+      w.setInterval = (tick: () => void) => ticks.push(tick);
     },
   });
   await new Promise(resolve => setTimeout(resolve, 20));
-  return { dom, handlers, emitted };
+  return { dom, handlers, emitted, clock, ticks, disconnected };
 }
 
 const bout = {
@@ -209,5 +218,35 @@ describe('tablette équipe — un appareil par piste (ADR-0101)', () => {
       'join_team_arena',
       { arenaId: '1', role: 'referee', deviceId: expect.stringMatching(/\S/) },
     ]);
+  });
+});
+
+describe('tablette équipe — démo et inactivité (ADR-0101)', () => {
+  it('démo : spectatrice, elle ne prend pas la piste', async () => {
+    const { handlers, emitted, clock, ticks, disconnected } = await loadTeamReferee('?demo=1');
+    handlers.connect(undefined);
+    expect(emitted).toContainEqual([
+      'join_team_arena',
+      expect.objectContaining({ role: 'spectator' }),
+    ]);
+    clock.now += 6 * 60 * 1000;
+    ticks.forEach(tick => tick());
+    expect(disconnected.count).toBe(0);
+  });
+
+  it('5 minutes sans action, chrono arrêté : déconnexion et voile', async () => {
+    const { dom, handlers, clock, ticks, disconnected } = await loadTeamReferee();
+    const tickAll = () => ticks.forEach(tick => tick());
+    handlers.team_arena_state({ ...state(null), timerRunning: true });
+    clock.now += 6 * 60 * 1000;
+    tickAll();
+    expect(disconnected.count).toBe(0);
+    handlers.team_arena_state(state(null));
+    clock.now += 5 * 60 * 1000;
+    tickAll();
+    expect(disconnected.count).toBe(1);
+    expect(dom.window.document.getElementById('seat-blocked')?.textContent).toContain(
+      'referee.seat_idle'
+    );
   });
 });

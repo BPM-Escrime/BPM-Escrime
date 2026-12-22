@@ -151,6 +151,15 @@ describe('useRemoteServerState : accès multi-points (ADR-0101)', () => {
     await waitFor(() => expect(remote.updateMultiAccess).toHaveBeenCalledWith('c1', true));
   });
 
+  it('réglage choisi à l’écran retenu par épreuve', async () => {
+    const { result } = setup(undefined);
+    await waitFor(() => expect(remote.startSession).toHaveBeenCalled());
+    act(() => result.current.setMultiAccess(true));
+    expect(localStorage.getItem('bellepoule-remote-multi-access-c1')).toBe('true');
+    expect(localStorage.getItem('bellepoule-remote-multi-access-c2')).toBeNull();
+    await act(async () => {});
+  });
+
   it('sans réglage : un appareil par piste, rien envoyé', async () => {
     setup(undefined);
     await waitFor(() => expect(remote.startSession).toHaveBeenCalled());
