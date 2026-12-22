@@ -5,14 +5,7 @@
  */
 import { z } from 'zod';
 import { CardReason } from '../types';
-import {
-  command,
-  CommandId,
-  CompetitionId,
-  DryRun,
-  GROUPE_SAISIE,
-  Id,
-} from './contractDef';
+import { command, CommandId, CompetitionId, DryRun, GROUPE_SAISIE, Id } from './contractDef';
 
 const MatchId = Id.describe('Identifiant du match en base (composite pour le tableau)');
 const CardType = z.enum(['white', 'yellow', 'red', 'black', 'p-red', 'p-black']);

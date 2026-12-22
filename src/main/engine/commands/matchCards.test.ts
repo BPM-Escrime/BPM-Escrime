@@ -83,9 +83,9 @@ d('cartons des matchs individuels (ADR-0104)', () => {
     expect([first.card.type, second.card.type]).toEqual(['yellow', 'red']);
     expect(db.getCards(poolMatchId).map(c => c.cardGroup)).toEqual([1, 1]);
     // Autre match : escalade repartie de zéro (t.159)
-    expect(
-      (await give({ reason: CardReason.FIE_BODY_CONTACT }, tableauMatchId)).card.type
-    ).toBe('yellow');
+    expect((await give({ reason: CardReason.FIE_BODY_CONTACT }, tableauMatchId)).card.type).toBe(
+      'yellow'
+    );
     expect(events()[0]).toMatchObject({
       type: 'MatchCardGiven',
       payload: {
@@ -144,7 +144,10 @@ d('cartons des matchs individuels (ADR-0104)', () => {
     ).rejects.toMatchObject({ code: 'permission_denied' });
     await call('cancelMatchCard', input);
     expect(db.getCards(poolMatchId)).toHaveLength(0);
-    expect(events().at(-1)).toMatchObject({ type: 'MatchCardCancelled', payload: input });
+    expect(events()[events().length - 1]).toMatchObject({
+      type: 'MatchCardCancelled',
+      payload: input,
+    });
     await expect(call('cancelMatchCard', input)).rejects.toMatchObject({ code: 'card_not_found' });
   });
 

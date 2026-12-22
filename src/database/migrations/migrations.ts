@@ -1,7 +1,4 @@
-/**
- * BPM - Escrime - Liste des migrations DB
- * Ajouter ici chaque nouvelle migration avec un numéro de version croissant.
- */
+// BPM - Escrime - Liste des migrations DB : chaque nouvelle migration avec une version croissante
 
 import { Migration } from './index';
 import { STRIP_DEVICES_MIGRATION, stripDeviceDiagnostics } from './stripDevices';

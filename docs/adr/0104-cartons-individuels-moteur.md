@@ -1,6 +1,6 @@
 # ADR-0104 — Les cartons des matchs individuels passent par le moteur
 
-- **Statut** : Proposée (questions tranchées par le mainteneur le 2026-12-22)
+- **Statut** : Acceptée (2026-12-22)
 - **Date** : 2026-12-22
 - **Tickets** : #2187 ; suite annoncée par l'[ADR-0028](0028-cartons-equipe-moteur.md) (question 7)
 
