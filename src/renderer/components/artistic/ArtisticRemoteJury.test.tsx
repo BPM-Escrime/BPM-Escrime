@@ -23,7 +23,7 @@ const reply = async (name: string): Promise<unknown> => {
   if (name === 'getRemoteSession' || name === 'startRemoteSession') return session;
   if (name === 'getArtisticJuryAccessStatus')
     return { running: true, enabled: false, judgeIds: [] };
-  return /^list|Themes/.test(name) ? [] : null;
+  return name.startsWith('list') || name.includes('Themes') ? [] : null;
 };
 const call = vi.fn(reply);
 const query = vi.fn(reply);
