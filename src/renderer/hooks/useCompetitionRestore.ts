@@ -20,6 +20,7 @@ import { useCompetitionSession, phaseFromNumber, phaseNumber } from './useCompet
 import {
   readPoolDraft,
   readPosteUiState,
+  readStripChoice,
   tabToRestore,
   writePosteUiState,
   type PoolPrepPosteDraft,
@@ -115,6 +116,12 @@ export function useCompetitionRestore({
     const prevLength = prevPoolsLengthRef.current;
     prevPoolsLengthRef.current = pools.length;
     if (pools.length === 0 || pools.length === prevLength) return;
+    // Choix de l'opérateur : jamais recalculé d'après les poules (#2929)
+    const choice = readStripChoice(competitionId);
+    if (choice) {
+      setRemoteArenaCount(Math.max(choice, remoteStripStart));
+      return;
+    }
     const maxStrip = remoteStripStart + pools.length - 1;
     if (!restoredState?.remoteArenaCount) {
       setRemoteArenaCount(maxStrip);
@@ -172,7 +179,10 @@ export function useCompetitionRestore({
           inferPoolsLaunched(restoredPhase, restoredState.pools, restoredState.poolHistory)
       );
       if (firstLoad) {
-        const arenas = poste.remoteArenaCount ?? restoredState.remoteArenaCount;
+        const arenas =
+          readStripChoice(competitionId) ??
+          poste.remoteArenaCount ??
+          restoredState.remoteArenaCount;
         if (arenas != null) setRemoteArenaCount(arenas);
       }
       if (restoredState.rapieres) setRapieresState(restoredState.rapieres);
