@@ -8,7 +8,8 @@ import type { ClubSession } from '../../types/club';
 import { formatMinutes, planDuration } from '../clubPlan';
 import { escHtml as esc } from './bookToc';
 import { exportFileName } from '../fileNames';
-import { BASE_CSS, pdfLang, pdfT, printHTML, savePDF } from './core';
+import { BASE_CSS, pdfLang, pdfT } from './core';
+import { printHTML, savePDF } from './output';
 
 const IMG_RE = /^data:image\/(png|jpeg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/;
 

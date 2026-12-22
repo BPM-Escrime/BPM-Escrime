@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { printHTML } from './core';
+import { printHTML } from './output';
 import { printRankingHTML } from './rankingPdf';
 import { printResultsHTML } from './resultsPdf';
 import { printTeamRanking } from '../../../features/teamEntry/teamRankingPdf';

@@ -7,7 +7,8 @@
 import type { Referee, RefereeComment } from '../../types';
 import { exportFileName } from '../fileNames';
 import { fileLabel } from './fileLabels';
-import { savePDF, BASE_CSS, pdfLang, pdfT } from './core';
+import { BASE_CSS, pdfLang, pdfT } from './core';
+import { savePDF } from './output';
 import { getActiveLocale } from '../localeFormat';
 
 const esc = (s: unknown): string =>

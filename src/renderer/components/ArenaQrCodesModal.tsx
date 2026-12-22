@@ -8,7 +8,7 @@ import React, { useState } from 'react';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { useTranslation } from '../contexts/TranslationContext';
 import { useToast } from './Toast';
-import { savePDF } from '../../shared/utils/pdfExport/core';
+import { savePDF } from '../../shared/utils/pdfExport/output';
 import { ipcErrorText } from '../services/ipcError';
 import { usePlatform } from '../platform/PlatformContext';
 import { PlatformError } from '../../shared/platform/platforms';

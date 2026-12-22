@@ -30,7 +30,7 @@ import {
   exportResultsToFFF,
   hasFFFResults,
 } from '../../../shared/utils/fencerExport';
-import { generateResultsHTML } from '../../../shared/utils/pdfExport/resultsPdf';
+import { generateResultsHTML } from '../../../shared/utils/pdfExport/resultsHtml';
 import {
   fullCompetitionBookItems,
   fullCompetitionBookTitle,
@@ -41,7 +41,7 @@ import {
   type BookAssembly,
 } from '../../../shared/utils/pdfExport/bookAssembly';
 import { bookCoverLines } from '../../../shared/utils/pdfExport/bookCover';
-import type { TableauMatchForPDF } from '../../../shared/utils/pdfExport/tableauPdf';
+import type { TableauMatchForPDF } from '../../../shared/utils/pdfExport/tableauHtml';
 import { poolRankingOrigin } from '../../../shared/domain/ranking/rankingOrigin';
 import { epreuveTagOf } from '../../../shared/utils/epreuveTag';
 import { countPdfPages } from '../../pdfPages';
