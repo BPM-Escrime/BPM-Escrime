@@ -55,6 +55,15 @@ describe('publicFinalResults', () => {
     expect(out(list)).toEqual(['c:1', 'b:2', 'd:3', 'e:4', 'a:null']);
   });
 
+  it('tireurs passés dans une branche : hors du classement d’origine (ADR-0039, #2824)', () => {
+    const list = publicFinalResults({
+      overallRanking: overall,
+      finalResults: [row('c', 1), row('a', 2)],
+      splitHistory: [{ label: 'B', competitionId: 'x', fencerIds: ['b', 'd'] }],
+    } as never);
+    expect(out(list)).toEqual(['c:1', 'a:2', 'e:3']);
+  });
+
   it('tableaux des groupes : chaque groupe avec ses non-qualifiés', () => {
     const everyone = [
       row('f1', 1, { gender: 'F' }),
