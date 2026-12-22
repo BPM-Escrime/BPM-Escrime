@@ -1,4 +1,4 @@
-﻿/**
+/**
  * BPM - Escrime - Remote Score Entry Server
  * Web server for referees to enter scores remotely
  * Licensed under GPL-3.0
@@ -105,6 +105,7 @@ import {
 } from './remote/socketHandlers';
 import {
   handleArenaControl,
+  setArenaSwapped,
   type ArenaControlContext,
   ARENA_CONTROL_CONTEXT_KEYS,
 } from './remote/arenaControl';
@@ -331,9 +332,8 @@ export class RemoteScoreServer {
   } | null = null;
   private sessionLogo: string | null = null; // Logo organisateur (base64) pour kiosk et affichages publics
   private sessionWallpaper: string | null = null; // Fond d'écran (base64) affiché sur les arènes en attente
-  // Format arène Sabre Laser équipe (assauts 5 touches/3min) : état de saisie
-  // temps réel par arène, entièrement séparé de `this.arenas` (arènes
-  // individuelles) — aucune interférence possible avec le scoring individuel.
+  // Arène Sabre Laser par équipes (5 touches / 3 min) : état temps réel par arène, séparé de
+  // `this.arenas` (arènes individuelles), sans interférence
   private teamArenaState: Map<string, TeamArenaState> = new Map();
   // Config TTS (minuteur vocal) poussée aux tablettes d'arbitrage depuis les paramètres globaux
   private ttsConfig: {
@@ -364,8 +364,7 @@ export class RemoteScoreServer {
   /** Fermée par défaut : ouverte par le renderer uniquement en phase d'appel (#986). */
   private registrationEnabled: boolean = false;
 
-  // Appel distant (#919) : pointage tireurs/arbitres depuis un téléphone, phase CHECKIN seulement.
-  // Mot de passe dédié obligatoire (hashé), tokens de session en cookie.
+  // Pointage à distance (#919), phase CHECKIN : mot de passe dédié (hashé), jeton en cookie
   private checkinEnabled: boolean = true;
   private checkinPassword: string | null = null;
   private checkinTokens: Map<string, number> = new Map(); // token → expiresAt
@@ -1133,8 +1132,7 @@ export class RemoteScoreServer {
   }
 
   public broadcastDashboardUpdate(): void {
-    // Aucun dashboard abonné : inutile de relire la base (le snapshot est envoyé
-    // à l'abonnement, cf. dashboard:subscribe)
+    // Aucun dashboard abonné : ne pas relire la base (snapshot envoyé à dashboard:subscribe)
     const rooms = this.io?.sockets?.adapter?.rooms;
     if (rooms && !rooms.get('dashboard')?.size) return;
     const snapshot = this.buildDashboardSnapshot();
@@ -1144,8 +1142,7 @@ export class RemoteScoreServer {
     this.io.to('dashboard').emit('matches:update', { matches: snapshot.liveMatches });
   }
 
-  // matchId pour lequel les photos ont déjà été diffusées, par arène : les updates
-  // suivants du même match sont envoyés sans photos (delta ~1 Ko au lieu de ~1 Mo)
+  // matchId aux photos déjà diffusées, par arène : ensuite envoi sans photos (~1 Ko au lieu de ~1 Mo)
   private arenaPhotoSentForMatch: Map<string, string> = new Map();
 
   private broadcastArenaUpdate(...args: Tail<Parameters<typeof broadcastArenaUpdate>>): void {
@@ -1466,6 +1463,10 @@ export class RemoteScoreServer {
     // Invalider tous les tokens existants pour cette arène
     this.arenaTokens.delete(fullId);
     logger.info(NET, `Mot de passe ${password ? 'défini' : 'supprimé'} pour ${fullId}`);
+  }
+
+  public setArenaSwapped(arenaId: string, swapped: boolean): void {
+    return setArenaSwapped(this.arenaControlCtx, arenaId, swapped);
   }
 
   public assignRefereeToMatch(matchId: string, refereeId: string): void {

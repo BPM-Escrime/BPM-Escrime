@@ -1646,6 +1646,8 @@
     "pwd_removed": "Contrasenya suprimida per a la pista {{number}}",
     "error": "Error",
     "set_pwd": "Defineix la contrasenya",
+    "swap_colors": "Invertir vermell/verd",
+    "swap_colors_strip": "Invertir vermell/verd per a la pista {{number}}",
     "global_theme": "Tema global",
     "gt_all": "Totes les fonts",
     "gt_arena": "Pantalla de pista",

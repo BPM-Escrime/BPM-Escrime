@@ -1646,6 +1646,8 @@
     "pwd_removed": "Ger-tremen dilamet evit an dachenn {{number}}",
     "error": "Fazi",
     "set_pwd": "Termeniñ ar ger-tremen",
+    "swap_colors": "Eilpennañ ruz/gwer",
+    "swap_colors_strip": "Eilpennañ ruz/gwer evit an dachenn {{number}}",
     "global_theme": "Neuz hollek",
     "gt_all": "An holl vammennoù",
     "gt_arena": "Diskwel tachenn",

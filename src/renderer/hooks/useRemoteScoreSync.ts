@@ -65,6 +65,7 @@ export function useRemoteScoreSync({
           ...updated[idx],
           currentMatch: data.update?.match ?? updated[idx].currentMatch,
           status: data.update?.status ?? updated[idx].status,
+          ...(typeof data.update?.swapped === 'boolean' ? { swapped: data.update.swapped } : {}),
         };
         return updated;
       });

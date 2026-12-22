@@ -14,6 +14,8 @@ const remote = vi.hoisted(() => ({
   startSession: vi.fn(),
   refreshDeMatches: vi.fn(),
   syncPoolMatches: vi.fn(),
+  // Abonnement : rend son désabonnement (l'effet de démontage l'appelle)
+  onActivity: () => () => {},
 }));
 vi.mock('../../api/remoteApi', () => ({
   // Les autres méthodes répondent sans rien faire

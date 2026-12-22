@@ -120,6 +120,7 @@ const CALLS: Array<[string, () => Promise<unknown>]> = [
   ['updateArenaTheme', () => api.updateArenaTheme('c1', 'arena1', 'custom', theme)],
   ['clearArenaThemeOverride', () => api.clearArenaThemeOverride('c1', 'arena1')],
   ['updateArenaScreenTheme', () => api.updateArenaScreenTheme('c1', 'arena1', 'public', theme)],
+  ['setArenaSwapped', () => api.setArenaSwapped('c1', 'arena1', true)],
   ['updateKioskViews', () => api.updateKioskViews('c1', { poules: true, final: false })],
   ['updateKioskTheme', () => api.updateKioskTheme('c1', { '--k-preset': 'neon' })],
   ['setWallpaper', () => api.setWallpaper('c1', 'data:image/png;base64,AAA')],

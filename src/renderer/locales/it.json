@@ -1646,6 +1646,8 @@
     "pwd_removed": "Password rimossa per la pedana {{number}}",
     "error": "Errore",
     "set_pwd": "Imposta la password",
+    "swap_colors": "Inverti rosso/verde",
+    "swap_colors_strip": "Inverti rosso/verde per la pedana {{number}}",
     "global_theme": "Tema globale",
     "gt_all": "Tutte le sorgenti",
     "gt_arena": "Schermo pedana",

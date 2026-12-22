@@ -459,6 +459,17 @@ export const remoteOperations = {
     output: Nothing,
     permissions: ['remote:admin'],
   }),
+  setArenaSwapped: command({
+    description:
+      'Inverse ou rétablit les couleurs rouge/vert d’une piste (afficheur et tablette synchronisés).',
+    input: z.object({
+      competitionId: CompetitionId,
+      arenaId: ArenaId,
+      swapped: z.boolean(),
+    }),
+    output: Nothing,
+    permissions: ['remote:admin'],
+  }),
   setKioskViews: command({
     description:
       'Vues affichées en rotation sur les kiosques (poules, classement, direct, suivants…).',

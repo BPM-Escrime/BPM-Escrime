@@ -317,6 +317,8 @@ export function createRemoteApi(client: BpmClient) {
       customTheme?: CustomTheme
     ) =>
       settle(() => c('setArenaScreenTheme', { competitionId, arenaId, targetType, customTheme })),
+    setArenaSwapped: (competitionId: string, arenaId: string, swapped: boolean) =>
+      settle(() => c('setArenaSwapped', { competitionId, arenaId, swapped })),
     updateKioskViews: (competitionId: string, views: Record<string, boolean>) =>
       settle(() => c('setKioskViews', { competitionId, views })),
     updateKioskTheme: (competitionId: string, variables: Record<string, string>) =>

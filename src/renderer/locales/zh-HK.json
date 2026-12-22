@@ -1646,6 +1646,8 @@
     "pwd_removed": "已移除劍道 {{number}} 的密碼",
     "error": "錯誤",
     "set_pwd": "設定密碼",
+    "swap_colors": "交換紅/綠",
+    "swap_colors_strip": "交換劍道 {{number}} 的紅/綠",
     "global_theme": "全域主題",
     "gt_all": "所有來源",
     "gt_arena": "劍道顯示",
