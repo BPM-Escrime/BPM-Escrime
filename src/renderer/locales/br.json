@@ -2486,7 +2486,8 @@
     "done": "Poulenn echu",
     "done_sub": "C'hoariet eo bet an holl emgannoù",
     "assign": "Deverkañ d'un dachenn",
-    "select_strip": "Dibabit an dachenn evit an emgann-mañ :",
+    "select_matches": "Emgannoù da zilec’hiañ",
+    "select_strip": "Roudenn bal :",
     "default_strip": "Tachenn dre ziouer (Tachenn {{n}})",
     "strip_n": "Tachenn {{n}}"
   },

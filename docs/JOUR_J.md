@@ -211,6 +211,8 @@ Pas à pas de l'appel et des statuts : [Ma première compétition](PREMIERE_COMP
 
 **Rendre une piste inutilisable** (revêtement, appareil en panne) : dans le cadre **Pistes** de l'onglet **Saisie distante**, le **Plan des pistes** permet de déclarer une piste indisponible. Elle est alors exclue de la répartition automatique. Pour affecter une poule à une autre piste, utilisez le bouton piste de la poule (**Assigner une piste**).
 
+**Poule en retard : finir sur plusieurs pistes.** La saisie distante doit être démarrée. Dans la poule, cliquez sur le repère de piste d’un match restant, cochez les matchs à déplacer, puis choisissez la piste. Ils passent en tête de sa file, dans le même ordre. Un match en cours ne se déplace pas.
+
 Vérifiez ensuite sur la tablette concernée que les bons matchs sont proposés. La permutation de la télécommande TV déplace l'affichage des écrans, elle ne déplace pas les matchs eux-mêmes. Dans [Télécommande TV](TELECOMMANDE_TV.md), la permutation et les autres commandes sont décrites en détail.
 
 ### Pour l'éviter

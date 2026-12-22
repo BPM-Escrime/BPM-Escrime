@@ -2486,7 +2486,8 @@
     "done": "Pool finished",
     "done_sub": "All bouts have been fenced",
     "assign": "Assign to a strip",
-    "select_strip": "Select the strip for this bout:",
+    "select_matches": "Bouts to move",
+    "select_strip": "Destination strip:",
     "default_strip": "Default strip (Strip {{n}})",
     "strip_n": "Strip {{n}}"
   },

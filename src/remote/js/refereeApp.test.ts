@@ -121,6 +121,20 @@ describe('chrono conservé après rafraîchissement (#1717)', () => {
     expect(errors).toEqual([]);
   });
 
+  it('hors connexion : les ticks ne sont pas mis en tampon, l’arrêt oui (#2932)', async () => {
+    const { dom, emittedData } = await loadReferee();
+    const app = (dom.window as unknown as { refereeApp: App & { socket: { connected: boolean } } })
+      .refereeApp;
+    const actions = () => emittedData.map(d => (d as { action?: string } | undefined)?.action);
+    app.socket.connected = false;
+    app.timerRunning = true;
+    app.broadcastTimerUpdate();
+    expect(actions()).not.toContain('update_timer');
+    app.timerRunning = false;
+    app.broadcastTimerUpdate();
+    expect(actions()).toContain('pause_timer');
+  });
+
   it('reprise du même match en cours : temps restauré, chrono à l arrêt, arène remise en cours', async () => {
     const { dom, emittedData, errors } = await loadReferee();
     const w = dom.window as unknown as { refereeApp: App; localStorage: Storage };

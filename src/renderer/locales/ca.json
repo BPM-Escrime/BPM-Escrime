@@ -2486,7 +2486,8 @@
     "done": "Poule acabada",
     "done_sub": "S'han disputat tots els combats",
     "assign": "Assigna a una pista",
-    "select_strip": "Seleccioneu la pista per a aquest combat:",
+    "select_matches": "Assalts a moure",
+    "select_strip": "Pista de destinació:",
     "default_strip": "Pista per defecte (Pista {{n}})",
     "strip_n": "Pista {{n}}"
   },

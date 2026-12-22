@@ -173,10 +173,8 @@ class RefereeApp extends RefereeAppBase {
       });
   }
 
-  /**
-   * Tireur A affiché à gauche ? Inversion de vue (bouton ⇄) XOR gaucher en rouge (#1439).
-   * Les couleurs des cases suivent seulement l'inversion de vue : gauche = rouge sans inversion.
-   */
+  // Tireur A à gauche ? Inversion de vue (⇄) XOR gaucher en rouge (#1439) ; les couleurs des
+  // cases suivent seulement l'inversion de vue : gauche = rouge sans inversion.
   _aOnLeft() {
     return this.swapped !== !!this.leftyRed;
   }
@@ -666,6 +664,7 @@ class RefereeApp extends RefereeAppBase {
 
   broadcastTimerUpdate() {
     this.persistTimerState();
+    if (this.timerRunning && this.socket.connected === false) return; // tampon = coupure (#2932)
     this.socket.emit('arena_control', {
       arenaId: this.arenaId,
       action: this.timerRunning ? 'update_timer' : 'pause_timer',

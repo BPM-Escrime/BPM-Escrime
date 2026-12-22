@@ -2486,7 +2486,8 @@
     "done": "Poule terminada",
     "done_sub": "Todos os combates foram disputados",
     "assign": "Atribuir a uma pista",
-    "select_strip": "Selecione a pista para este combate:",
+    "select_matches": "Assaltos a mover",
+    "select_strip": "Pista de destino:",
     "default_strip": "Pista predefinida (Pista {{n}})",
     "strip_n": "Pista {{n}}"
   },
