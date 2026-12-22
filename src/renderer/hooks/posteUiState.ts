@@ -69,6 +69,29 @@ export function tabToRestore(
   return order(stored) <= order(competitionPhase) ? stored : competitionPhase;
 }
 
+const stripCountKey = (competitionId: string) => `bellepoule-remote-strips-${competitionId}`;
+
+/**
+ * Dernière piste retenue par l'opérateur (« Enregistrer » ou séance distante) ; undefined : aucun
+ * choix, le nombre de poules sert de repli (#2929)
+ */
+export function readStripChoice(competitionId: string): number | undefined {
+  try {
+    const n = parseInt(localStorage.getItem(stripCountKey(competitionId)) ?? '', 10);
+    return n > 0 ? n : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function writeStripChoice(competitionId: string, count: number): void {
+  try {
+    localStorage.setItem(stripCountKey(competitionId), String(count));
+  } catch {
+    /* stockage indisponible : le nombre de poules servira de repli */
+  }
+}
+
 const legacyDraftKey = (competitionId: string) => `bellepoule-pooldraft-${competitionId}`;
 const draftKey = (competitionId: string, round: number) =>
   `bellepoule-pooldraft-${competitionId}-r${round}`;

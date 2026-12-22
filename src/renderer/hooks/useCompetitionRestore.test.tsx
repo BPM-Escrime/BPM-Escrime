@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { act, render } from '@testing-library/react';
 import { useMemo, useState } from 'react';
 import type { Pool } from '../../shared/types';
@@ -119,5 +119,22 @@ describe('useCompetitionRestore – nombre de pistes (#1653)', () => {
     h.setCount(10);
     h.rerender(9, 3);
     expect(h.current()).toBe(10);
+  });
+});
+
+describe('useCompetitionRestore – pistes retenues par l’opérateur (#2929)', () => {
+  afterEach(() => localStorage.clear());
+
+  it('11 pistes pour 10 poules : le nombre de poules ne les remplace pas', () => {
+    localStorage.setItem('bellepoule-remote-strips-c1', '11');
+    expect(mount(10).current()).toBe(11);
+  });
+
+  it('5 pistes pour 10 poules, puis nouveau tour : 5 pistes proposées', () => {
+    localStorage.setItem('bellepoule-remote-strips-c1', '5');
+    const h = mount(10);
+    expect(h.current()).toBe(5);
+    h.rerender(8);
+    expect(h.current()).toBe(5);
   });
 });

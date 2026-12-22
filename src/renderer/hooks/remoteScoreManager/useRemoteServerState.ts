@@ -3,6 +3,7 @@
  * Licensed under GPL-3.0
  */
 
+import { writeStripChoice } from '../posteUiState';
 import { poolMatchesKey, poolsLayoutKey } from './sessionFingerprints';
 import { publicDisplayOrigin } from './publicDisplayOrigin';
 import { useState, useEffect, useRef, useMemo } from 'react';
@@ -391,6 +392,15 @@ export function useRemoteServerState(ctx: Ctx) {
       }
     });
   }, [isRemoteActive]);
+
+  // Séance ouverte : ses pistes font foi, y compris au retour sur l'épreuve ou après un ajout
+  // par le moteur : le tableau propose les mêmes (#2929)
+  const sessionStripCount = session?.strips.length;
+  useEffect(() => {
+    if (!sessionStripCount) return;
+    writeStripChoice(competition.id, sessionStripCount);
+    onArenaCountChange?.(sessionStripCount);
+  }, [sessionStripCount, competition.id]);
 
   useEffect(() => {
     if (!isRemoteActive || !session) return;
