@@ -173,10 +173,8 @@ class RefereeApp extends RefereeAppBase {
       });
   }
 
-  /**
-   * Tireur A affiché à gauche ? Inversion de vue (bouton ⇄) XOR gaucher en rouge (#1439).
-   * Les couleurs des cases suivent seulement l'inversion de vue : gauche = rouge sans inversion.
-   */
+  // Tireur A à gauche ? Inversion de vue (⇄) XOR gaucher en rouge (#1439) ; les couleurs des
+  // cases suivent seulement l'inversion de vue : gauche = rouge sans inversion.
   _aOnLeft() {
     return this.swapped !== !!this.leftyRed;
   }
