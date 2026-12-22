@@ -1,6 +1,6 @@
 # ADR-0104 — Les cartons des matchs individuels passent par le moteur
 
-- **Statut** : Proposée (questions tranchées le 2026-12-22)
+- **Statut** : Proposée (questions tranchées par le mainteneur le 2026-12-22)
 - **Date** : 2026-12-22
 - **Tickets** : #2187 ; suite annoncée par l'[ADR-0028](0028-cartons-equipe-moteur.md) (question 7)
 
@@ -19,8 +19,9 @@ feuille ne porte pas le groupe, obligatoire d'après le t.163.
    - `giveMatchCard { competitionId, matchId, side: 'A' | 'B', reason?, type?, dryRun?,
 expectedRevision?, commandId? }` : exactement un de `reason` (type calculé par
      `determineCardType` sur les cartons du tireur dans le match) ou `type` (appareil de piste,
-     sans motif) ;
-   - `cancelMatchCard`, écran et MCP seulement (ADR-0028 § 1).
+     sans motif, ou carton P) ;
+   - `cancelMatchCard`, écran et MCP seulement (ADR-0028 § 1) ; un noir s'annule par `reinstateFencer`
+     (ADR-0028 § 4).
 2. **Journal** : `MatchCardGiven { matchId, fencerId, cardId, type, reason | null }` et
    `MatchCardCancelled { matchId, cardId }`. Groupe, points et exclusion se recalculent.
 3. **Score** : aucun effet automatique (ADR-0028 § 3).
@@ -47,10 +48,10 @@ expectedRevision?, commandId? }` : exactement un de `reason` (type calculé par
    motif.
 3. **Escalade** : limitée au match (t.159).
 
-## Amendements à porter à l'acceptation
+## Amendements
 
-ADR-0028 § 5 bis : la phrase sur les cartons P individuels « reçus (`recordMatchEvents`) » vise
-alors `giveMatchCard`. Rédigé avec le lot des commandes, validé par le mainteneur avant le code.
+ADR-0028 § 5 bis (carton P individuel) et ADR-0016 (chemins du carton noir), amendées dans la
+même PR, validés par le mainteneur le 2026-12-22 ; effet avec le lot des commandes.
 
 ## Conséquences
 
