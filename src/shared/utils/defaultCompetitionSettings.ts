@@ -30,6 +30,8 @@ const BASE = {
   manualRanking: false,
   defaultRanking: 9999,
   randomScore: false,
+  // Signature des tireurs sur tablette au tableau : pré-activée pour une nouvelle épreuve (#2941)
+  signTableauMatches: true,
 } as const;
 
 /**

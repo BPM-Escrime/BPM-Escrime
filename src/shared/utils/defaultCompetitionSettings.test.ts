@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { Category, Weapon } from '../types';
-import { buildDefaultCompetitionSettings } from './defaultCompetitionSettings';
+import {
+  buildDefaultCompetitionSettings,
+  getFallbackCompetitionSettings,
+} from './defaultCompetitionSettings';
 import { createDefaultCustomFormula } from './tournamentTemplates';
 import { deriveSettingsFromFormula } from './customFormulaSettings';
 
@@ -77,5 +80,15 @@ describe('buildDefaultCompetitionSettings', () => {
     // Le mode spécial n'est plus écrit (docs/adr/0043, F4e)
     expect(s?.specialMode).toBeUndefined();
     expect(s).toMatchObject(deriveSettingsFromFormula(customFormula));
+  });
+});
+
+describe('signature au tableau (#2941)', () => {
+  it('pré-activée à la création, pas pour une épreuve existante sans réglages', () => {
+    const input = { weapon: Weapon.EPEE, category: Category.SENIOR };
+    expect(buildDefaultCompetitionSettings(input)?.signTableauMatches).toBe(true);
+    expect(getFallbackCompetitionSettings(input.weapon, input.category).signTableauMatches).toBe(
+      false
+    );
   });
 });
