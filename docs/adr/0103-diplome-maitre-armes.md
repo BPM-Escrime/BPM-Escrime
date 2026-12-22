@@ -12,7 +12,7 @@ La fiche d'un maître d'armes du Mode Club ne garde aucun justificatif de diplô
 
 - **Migration 66** : colonne nullable `club_coaches.diploma TEXT`, data URL PDF, JPEG ou PNG,
   5 Mo au plus. Règle dans `shared/utils/clubDiploma` ; toute autre valeur est écartée.
-- Écriture par les commandes existantes (`registerClubCoach`, `updateClubCoach`), champ
+- Écriture par les commandes existantes (`registerClubCoach`, `updateClubCoachDetails`), champ
   `diploma` ; chaîne vide : retiré.
 - Comme les factures PDF du matériel, le fichier est dans la base (chiffrée) et suit les
   sauvegardes `.bpclub`. Il disparaît avec la fiche.

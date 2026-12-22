@@ -273,6 +273,14 @@ describe.skipIf(!DatabaseSync)('ClubRepo (#1872)', () => {
   });
 
   describe("maîtres d'armes", () => {
+    it('diplôme : écrit, relu, retiré par une chaîne vide (ADR-0103)', () => {
+      const diploma = 'data:application/pdf;base64,QUJD';
+      const c = repo.createCoach(cid, { firstName: 'A', lastName: 'B', diploma });
+      expect(repo.listCoaches(cid)[0].diploma).toBe(diploma);
+      expect(repo.updateCoach(c.id, { phone: '1' })!.diploma).toBe(diploma);
+      expect(repo.updateCoach(c.id, { diploma: '' })!.diploma).toBeUndefined();
+    });
+
     it('CRUD, archivage, encadrement des séances', () => {
       expect(() => repo.createCoach(cid, { firstName: ' ', lastName: '' })).toThrow();
       const a = repo.createCoach(cid, {

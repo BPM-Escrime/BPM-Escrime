@@ -484,6 +484,8 @@ export function useRemoteServerState(ctx: Ctx) {
       );
       if (result.success && result.session) {
         setSession(result.session);
+        // La séance démarre à un appareil par piste (ADR-0101) : renvoyer le réglage retenu
+        if (multiAccess) void remote.updateMultiAccess(competition.id, true);
         // Appareils de piste Cyrano : démarrage automatique avec la séance (#1829), pas sur un
         // poste client (salle de l'épreuve sur le poste serveur, #2725)
         if (!clientStation) void autoStartCyrano(competition.id);

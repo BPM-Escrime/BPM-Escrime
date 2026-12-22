@@ -10,6 +10,10 @@
   var IDLE_MS = 5 * 60 * 1000;
   var CHECK_MS = 5000;
 
+  function isDemo(win) {
+    return new URLSearchParams(win.location.search).get('demo') === '1';
+  }
+
   /** Voile plein écran : motif, et bouton qui recharge la page pour redemander la piste */
   function showBlocked(win, key) {
     var doc = win.document;
@@ -51,7 +55,8 @@
     });
     socket.emit('join_arena', {
       arenaId: app.arenaId,
-      role: 'referee',
+      // La démo suit la piste en spectatrice : elle ne prend pas la place (ADR-0101)
+      role: isDemo(win) ? 'spectator' : 'referee',
       deviceId: screenId === 'scr_anon' ? undefined : screenId,
     });
   }
@@ -72,7 +77,7 @@
 
   /** `app()` : instance RefereeApp. Résout sans rien faire en démo ou en entraînement. */
   async function install(win, app) {
-    if (new URLSearchParams(win.location.search).get('demo') === '1') return false;
+    if (isDemo(win)) return false;
     try {
       var info = await (await win.fetch('/api/training/lobby')).json();
       if (info && info.training) return false;

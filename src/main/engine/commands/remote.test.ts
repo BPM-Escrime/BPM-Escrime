@@ -40,6 +40,7 @@ function fakeServer() {
       updateStripCount: spy('updateStripCount', { competitionId: 'c1', strips: [1, 2] }),
       updateShowPhotos: spy('updateShowPhotos'),
       updateCardAnnounce: spy('updateCardAnnounce'),
+      updateMultiAccess: spy('updateMultiAccess'),
       updateTheme: spy('updateTheme'),
       updateArenaTheme: spy('updateArenaTheme'),
       clearArenaThemeOverride: spy('clearArenaThemeOverride'),
@@ -705,5 +706,26 @@ describe('réglages valables pour tous les serveurs', () => {
     expect(await refusal('setTtsConfig', { config: { ...config, rate: 12 } })).toBe(
       'invalid_input'
     );
+  });
+});
+
+describe('accès multi-points et message au webhook (ADR-0101, ADR-0102)', () => {
+  it('setRemoteMultiAccess relayé au serveur, sans journal', async () => {
+    running.add('c1');
+    await invoke(ctx, 'setRemoteMultiAccess', { competitionId: 'c1', value: true });
+    expect(fake.calls).toHaveBeenCalledWith('updateMultiAccess', true);
+  });
+
+  it('sendRemoteWebhookMessage passe par le port, sans serveur ni base', async () => {
+    const send = vi.fn(async () => ({ success: true, status: 204 }));
+    ctx.remote!.admin!.sendWebhookMessage = send;
+    ctx.db = new Proxy({} as never, {
+      get: () => {
+        throw new Error('base touchée');
+      },
+    });
+    const input = { url: 'https://example.org/hook', text: 'Plan' };
+    expect(await invoke(ctx, 'sendRemoteWebhookMessage', input)).toEqual({ status: 204 });
+    expect(send).toHaveBeenCalledWith(input.url, input.text);
   });
 });

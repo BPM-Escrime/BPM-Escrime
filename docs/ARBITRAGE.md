@@ -37,7 +37,7 @@ Une piste n'accepte qu'une tablette arbitre. Un second appareil voit « Cette pi
 par un autre appareil ». Pour en autoriser plusieurs : bouton **Accès multi-points**, à droite de
 « MDP Pistes » dans la saisie distante (coupé par défaut). Après 5 minutes sans action, chrono
 arrêté, la tablette se déconnecte ; « Se reconnecter » reprend la piste. En entraînement, le lobby
-gère les pistes (ADR-0101).
+gère les pistes.
 
 ## 2. Écran « Liste des matchs »
 
