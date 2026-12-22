@@ -381,7 +381,7 @@ Règlement FFE des épreuves nationales précédées d'une qualificative (fleure
 - **Dans la formule** (mode expert), sur la carte d'un tour de poules précédé d'une autre phase : **Abandon d'un tireur issu d'une phase antérieure : classé dernier de la phase**. Pas sur le premier tour, pas en équipes.
 - **Qui est concerné** : un tireur qui a joué une phase d'avant (la qualificative, le tableau qui la suit) et qui abandonne pendant ce tour, après le début d'un de ses matchs. Un tireur entré par l'ordre d'entrée (numéros de série FIE ou FFE) n'est pas concerné. Le forfait, le médical à l'appel et l'exclusion non plus. Une réintégration annule l'effet.
 - **Où il est classé** : à la dernière place des tireurs de la phase (la nationale), derrière ses éliminés, ses forfaits et les abandons des entrées directes, et devant les éliminés des phases d'avant. S'ils sont plusieurs, dans l'ordre d'entrée du tour. Le classement du tour de poules et la qualification ne changent pas.
-- **Exports** : le classement final de l'écran des résultats, ses PDF, CSV et `.fff`, les exports du moteur (`.fff`, XML, outil MCP `export_results`), l'export XML de l'écran, les résultats CSV, JSON et HTML du Centre d'export et la publication suivent la même règle. Le statut d'abandon ne change pas, seul le rang change. Pas encore suivie : la page publique et le kiosque.
+- **Exports** : le classement final de l'écran des résultats, ses PDF, CSV et `.fff`, les exports du moteur (`.fff`, XML, outil MCP `export_results`), l'export XML de l'écran, les résultats CSV, JSON et HTML du Centre d'export et la publication suivent la même règle. Le statut d'abandon ne change pas, seul le rang change. La page publique et le kiosque la suivent aussi.
 
 ### Scission en compétitions filles
 
