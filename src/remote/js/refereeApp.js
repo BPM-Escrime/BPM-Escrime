@@ -1122,7 +1122,7 @@ class RefereeApp extends RefereeAppBase {
       this.updateRestButton();
     }
     if (typeof data.scoreLimit === 'number')
-      window.BPRefereeScoreInput.setLimit(this, data.scoreLimit); // cartons P (#2214), bouton « V »
+      this.scoreLimit = data.scoreLimit; // cartons P (#2214)
     if (data.passivityRanks !== undefined) this.passivityRanks = data.passivityRanks; // t.124.3, FFE M15+
 
     if (data.trainingCustomRules !== undefined) {
