@@ -2561,7 +2561,8 @@
     "options_title": "Opciones del cuadro",
     "options": "Opciones",
     "strips": "Pistas",
-    "auto_assign": "Asignación automática",
+    "auto_assign": "Asignación automática de pistas",
+    "referees": "Árbitros",
     "unassign": "Desasignar todo",
     "actions": "Acciones",
     "autofill": "Rellenar auto (prueba)",
@@ -3220,7 +3221,7 @@
     "round_played": "Ronda totalmente jugada",
     "round_assigned": "Árbitros colocados en esta ronda: {{count}}",
     "round_shortage": "Puestos sin árbitro disponible: {{count}}. {{list}}",
-    "round_nothing": "Ningún árbitro que colocar en esta ronda (ajuste de roles, o combates ya arbitrados: marque Reemplazar)"
+    "round_nothing": "Ningún árbitro que colocar en esta ronda (ajuste de roles, o combates ya arbitrados: marque Reemplazar en Opciones)"
   },
   "fencerPhoto": {
     "invalid_select": "Seleccione una imagen válida",

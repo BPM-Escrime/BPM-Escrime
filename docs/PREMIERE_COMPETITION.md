@@ -241,7 +241,7 @@ Au-dessus du tableau :
 - **Pyramide** : présente le tableau en arbre ; un clic sur un match ouvre aussi la saisie du score.
 - Champ **Code (Q3…)** (raccourcis **Ctrl+F**, même depuis un autre champ, et **/**) : tapez le code court d'un match puis **Entrée**. Un match prêt à jouer ouvre sa saisie ; un match en attente est mis en évidence. À la fermeture de la saisie du score, le curseur revient dans le champ : tout le tableau se saisit au clavier, tableau par équipes compris.
 - **Imprimer les feuilles de match** (**Ctrl+P**) et **Imprimer l'arbre entier** (A4 ou A3) : fenêtre d'impression avec aperçu et **Enregistrer en PDF** ; la pastille indique ce qui a déjà été imprimé.
-- **Options** : attribue les pistes (**Assignation auto**, **Désaffecter tout**).
+- Pistes : case **Assignation auto des pistes** sous l'en-tête de chaque tour (dans **Options** en vue liste ou pyramide) ; **Désaffecter tout** dans **Options**.
 
 Le **mode de tirage** (placement, graine, PV de tirage) est affiché sous le tableau.
 

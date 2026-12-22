@@ -26,7 +26,7 @@
   min-width: 9rem;
 }
 
-/* Affectation automatique des arbitres d'un tour, sous l'en-tête du tour (docs/adr/0084 §9) */
+/* Affectation des arbitres et des pistes d'un tour, sous l'en-tête du tour (docs/adr/0084 §9) */
 .tableau-round-referees {
   display: flex;
   flex-wrap: wrap;
@@ -37,7 +37,7 @@
   font-size: 0.8rem;
 }
 
-.tableau-round-referees-replace {
+.tableau-round-strips {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;

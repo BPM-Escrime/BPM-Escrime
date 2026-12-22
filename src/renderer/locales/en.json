@@ -2561,7 +2561,8 @@
     "options_title": "Bracket options",
     "options": "Options",
     "strips": "Strips",
-    "auto_assign": "Auto assignment",
+    "auto_assign": "Auto strip assignment",
+    "referees": "Referees",
     "unassign": "Unassign all",
     "actions": "Actions",
     "autofill": "Auto-fill (test)",
@@ -3220,7 +3221,7 @@
     "round_played": "Round fully played",
     "round_assigned": "Referees placed for this round: {{count}}",
     "round_shortage": "Posts without an available referee: {{count}}. {{list}}",
-    "round_nothing": "No referee to place for this round (roles setting, or matches already refereed: tick Replace)"
+    "round_nothing": "No referee to place for this round (roles setting, or matches already refereed: tick Replace in Options)"
   },
   "fencerPhoto": {
     "invalid_select": "Please select a valid image",
