@@ -238,6 +238,7 @@ class RefereeApp extends RefereeAppBase {
       scoreBEl.classList.remove('not-started');
     }
     if (this.waitingCoinFlip) this.updateControlButtons();
+    BPRefereeTimer.syncExpiredTimer(this); // égalité après 00:00 (#2922)
   }
 
   updateCardsDisplay() {
