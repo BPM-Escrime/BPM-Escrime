@@ -1,3 +1,4 @@
+import { measureDisk } from '../../diskMeasure';
 import { operationPermissions } from '../../../shared/api/contractDef';
 /**
  * Fonctions du poste par le contrat (#1981 lot 2, docs/adr/0022), base SQLite réelle : réglages
@@ -61,6 +62,7 @@ const mcpStatus: McpStatus = {
 function stationPort(): StationPort {
   return {
     defaultAgentFolders: () => ['/home/dt/Documents'],
+    disk: { usage: () => measureDisk(dir) },
     // Même branchement que stationPort.ts, fichier réel du profil de test
     backup: {
       info: () => resolveBackupDir(dir, path.join(dir, 'Documents')),
@@ -329,6 +331,17 @@ d('Poste : réglages', () => {
       folders: ['/srv/exports'],
       defaults: [],
     });
+  });
+
+  it('getServerDiskUsage : volume du dossier de données, avertissement à 80 % (ADR-0095 § 10)', async () => {
+    const usage = (await op('getServerDiskUsage')) as {
+      totalBytes: number;
+      usedPercent: number;
+      warning: boolean;
+    } | null;
+    expect(usage?.totalBytes).toBeGreaterThan(0);
+    expect(typeof usage?.warning).toBe('boolean');
+    await expect(op('getServerDiskUsage', {}, { db })).rejects.toBeInstanceOf(ApiError);
   });
 
   it('dossier de sauvegarde : lu, puis remis au défaut (#2134)', async () => {
@@ -760,8 +773,8 @@ describe('contrat du poste', () => {
       operationPermissions(contract[n]).every(p => p === 'station:admin') && !(n in fileOperations)
   );
 
-  it('88 opérations (dont 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage_accounts, tous avec un gestionnaire', () => {
-    expect(ops).toHaveLength(88);
+  it('89 opérations (dont 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage_accounts, tous avec un gestionnaire', () => {
+    expect(ops).toHaveLength(89);
     for (const name of Object.keys(contract) as OperationName[]) {
       if (operationPermissions(contract[name]).every(p => p === 'station:manage_accounts')) {
         expect(typeof handlers[name], name).toBe('function');

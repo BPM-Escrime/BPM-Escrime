@@ -50,6 +50,7 @@ export const ERRORS = {
   artistic_performance_not_found: e('not_found', 'Prestation artistique introuvable'),
   artistic_program_invalid: e('rule', 'Programme non prévu par la formule du profil'),
   artistic_judge_not_in_jury: e('rule', 'Juge absent du jury composé'),
+  artistic_jury_not_composed: e('rule', 'Jury non composé : aucun juge à qui remettre un code'),
   artistic_jury_link_invalid: e('rule', 'Lien juge-compte en double : un compte par juge'),
   artistic_performance_closed: e(
     'rule',
@@ -107,6 +108,7 @@ export const ERRORS = {
   login_taken: e('conflict', 'Identifiant de compte déjà pris'),
   role_name_taken: e('conflict', 'Nom de rôle déjà pris'),
   role_in_use: e('conflict', 'Rôle encore porté par au moins un compte'),
+  last_admin_required: e('conflict', 'Au moins un compte administrateur doit rester actif'),
   lease_required: e(
     'conflict',
     'Bail de l’épreuve requis : seul le poste qui le tient orchestre (docs/adr/0029)'

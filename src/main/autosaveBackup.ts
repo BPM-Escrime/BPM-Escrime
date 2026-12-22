@@ -15,6 +15,11 @@ import {
   readBackupSettings,
   resolveBackupDir,
 } from './backupSettings';
+import {
+  DAILY_BACKUP_DIR,
+  DAILY_BACKUP_KEEP,
+  planDailyBackups,
+} from '../shared/domain/stations/dailyBackups';
 
 /** Sous-ensemble de DatabaseManager utilisé par les sauvegardes */
 export interface AutosaveSource {
@@ -31,13 +36,41 @@ async function writeAtomic(target: string, write: (tmp: string) => Promise<void>
   fs.renameSync(tmp, target);
 }
 
+export interface AutosaveOptions {
+  /** Serveur (`--server`) : copie quotidienne + rotation (docs/adr/0095 § 10) */
+  daily?: boolean;
+  /** Heure injectée (docs/adr/0002) */
+  now?: () => Date;
+}
+
+/** Options de la sauvegarde automatique : rotation quotidienne seulement en `--server` (ADR-0095 § 10) */
+export function autosaveOptionsFor(serverMode: boolean): AutosaveOptions {
+  return { daily: serverMode };
+}
+
+/** Copie du jour du fichier fixe dans `quotidiennes/`, puis suppression des plus anciennes */
+function rotateDaily(dir: string, source: string, now: Date): void {
+  const dailyDir = path.join(dir, DAILY_BACKUP_DIR);
+  fs.mkdirSync(dailyDir, { recursive: true });
+  const plan = planDailyBackups(fs.readdirSync(dailyDir), now, DAILY_BACKUP_KEEP);
+  if (plan.create) {
+    const target = path.join(dailyDir, plan.create);
+    fs.copyFileSync(source, `${target}.tmp`);
+    fs.renameSync(`${target}.tmp`, target);
+  }
+  for (const name of plan.remove) fs.rmSync(path.join(dailyDir, name), { force: true });
+}
+
 export async function runBackupAutosave(
   db: AutosaveSource,
   userDataPath: string,
-  documentsPath: string
+  documentsPath: string,
+  options: AutosaveOptions = {}
 ): Promise<void> {
   const { dir } = resolveBackupDir(userDataPath, documentsPath);
-  await writeAtomic(path.join(dir, AUTOSAVE_FILE_NAME), tmp => db.exportToFile(tmp));
+  const main = path.join(dir, AUTOSAVE_FILE_NAME);
+  await writeAtomic(main, tmp => db.exportToFile(tmp));
+  if (options.daily) rotateDaily(dir, main, (options.now ?? (() => new Date()))());
 
   // Une compétition en échec (dossier supprimé, disque plein) n'empêche pas les autres
   const failures: string[] = [];

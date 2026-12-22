@@ -1,6 +1,6 @@
 # ADR-0007 — Format d'événement du journal et migration 46
 
-- **Statut** : Acceptée (principes, schéma et idempotence : 2026-11-20) ; amendée le 2026-11-30 (source `station`, poste distant connecté par un compte, [ADR-0029](0029-multi-poste-roles-bail.md), validé par le mainteneur) ; amendée le 2026-12-10 (champ facultatif rétrocompatible en `schemaVersion` 1 : règle écrite après les précédents de l'[ADR-0024](0024-tableaux-separes-equipes-moteur.md) et de l'[ADR-0028](0028-cartons-equipe-moteur.md), #2184 ; choix du mainteneur ; validé par le mainteneur le 2026-12-10)
+- **Statut** : Acceptée (principes, schéma et idempotence : 2026-11-20) ; amendée le 2026-11-30 (source `station`, poste distant connecté par un compte, [ADR-0029](0029-multi-poste-roles-bail.md), validé par le mainteneur) ; amendée le 2026-12-10 (champ facultatif rétrocompatible en `schemaVersion` 1 : règle écrite après les précédents de l'[ADR-0024](0024-tableaux-separes-equipes-moteur.md) et de l'[ADR-0028](0028-cartons-equipe-moteur.md), #2184 ; choix du mainteneur ; validé par le mainteneur le 2026-12-10) ; amendée le 2026-12-18 (idempotence : refus `command_already_applied`, comportement du moteur depuis la migration 46 ; validée par le mainteneur : « Amende 0007 », réponse du 2026-12-18)
 - **Date** : 2026-11-20
 - **Tickets** : #1980, #1981, #1982, #2023, #2184
 
@@ -91,7 +91,7 @@ Chaque événement exposé par `getCompetitionEvents` / `getMatchHistory` porte 
 `commandId`, `revision`, `author`, `source` et `at`.
 
 - **Idempotence** : une commande peut recevoir un `commandId` facultatif. Si le journal contient
-  déjà ce `commandId`, le moteur rend la révision existante sans réécrire.
+  déjà ce `commandId`, le moteur refuse la commande par `command_already_applied` sans rien réécrire ; pour une épreuve seule, l'erreur porte la révision existante (`data.revision`) _(amendé le 2026-12-18 : remplace « le moteur rend la révision existante sans réécrire »)_.
   - Le champ s'ajoute au contrat **dans la PR de la migration 46**.
   - Sans `commandId` fourni, le moteur en génère un.
 - **Évolution d'une charge** : on incrémente `schema_version` et on ajoute un membre à l'union,

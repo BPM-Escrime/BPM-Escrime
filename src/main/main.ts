@@ -46,7 +46,7 @@ import {
   importLegacyCompetitionBackupDirs,
   resolveBackupDir,
 } from './backupSettings';
-import { runBackupAutosave } from './autosaveBackup';
+import { autosaveOptionsFor, runBackupAutosave } from './autosaveBackup';
 import { remoteServers, stopRemoteServer, usedPorts } from './remoteRegistry';
 import { remoteArenaCount } from './engine/commands/settings';
 import { logger, LogCategory, toError } from '../shared/services/logger';
@@ -265,6 +265,7 @@ registerApiHandlers({
     },
     // Espace Vue DT du serveur de l'épreuve (docs/adr/0020)
     dtView: id => remoteServers.get(id)?.server.dtView,
+    juryAccess: id => remoteServers.get(id)?.server.juryAccess,
     // Pilotage du serveur par l'écran : démarrage, session, réglages (docs/adr/0022)
     admin: createRemoteAdminPort({
       lifecycle: {
@@ -572,7 +573,12 @@ const startAutosave = () => {
       autosaveInFlight = true;
       try {
         await db.saveAsync(); // async I/O — ne bloque pas le main thread
-        await runBackupAutosave(db, app.getPath('userData'), app.getPath('documents'));
+        await runBackupAutosave(
+          db,
+          app.getPath('userData'),
+          app.getPath('documents'),
+          autosaveOptionsFor(cli.server)
+        );
         logger.info(LogCategory.SYSTEM, 'Autosave completed at', new Date().toISOString());
         mainWindow?.webContents.send('autosave:completed');
       } catch (error) {

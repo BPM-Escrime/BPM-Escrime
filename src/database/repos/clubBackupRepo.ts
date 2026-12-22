@@ -17,6 +17,10 @@ const CLUB_TABLES = [
   'club_coaches',
   'club_sessions',
   'club_bouts',
+  // Import d'une compétition (docs/adr/0100) ; absentes d'une sauvegarde antérieure
+  'club_competition_imports',
+  'club_competition_results',
+  'club_import_mappings',
   'club_item_categories',
   'club_item_brands',
   'club_items',

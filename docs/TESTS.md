@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 103 | 1083 |
+| `src/shared/utils/` | 105 | 1094 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 22 |
@@ -119,17 +119,18 @@ npm run e2e:debug                                 # mode debug
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
-| `src/database/` | 38 | 355 |
-| `src/main/` | 252 | 2508 |
+| `src/database/` | 40 | 379 |
+| `src/main/` | 258 | 2600 |
 | `src/renderer/services/` | 15 | 62 |
-| `src/renderer/hooks/` | 69 | 372 |
-| `src/renderer/components/` | 223 | 1493 |
-| E2E Playwright (`e2e/`) | 29 | 70 |
+| `src/renderer/hooks/` | 70 | 382 |
+| `src/renderer/components/` | 226 | 1528 |
+| E2E Playwright (`e2e/`) | 30 | 71 |
 | `src/remote/` | 73 | 558 |
 | `src/renderer/api/` | 10 | 47 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
 | `src/renderer/formulaDraftReaders.test.ts/` | 1 | 1 |
+| `src/renderer/jury/` | 2 | 8 |
 | `src/renderer/locales/` | 2 | 11 |
 | `src/renderer/plateEngineOnly.test.ts/` | 1 | 3 |
 | `src/renderer/resultsXmlEngineOnly.test.ts/` | 1 | 3 |
@@ -137,13 +138,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 157 | 2127 |
+| `src/shared/domain/` | 165 | 2187 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1023** | **8997** |
+| **Total** | **1048** | **9238** |
 
-Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1018 fichiers, 9167 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -320,6 +321,29 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - **contrat de prêt groupé (#1872)**
   - regroupe les prêts en cours du même tireur, même jour, même échéance
   - un seul contrat liste tout le matériel, emprunteur une fois
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/clubLoanSummary.test.ts</code> — 3 tests</summary>
+
+- **clubLoanSummary**
+  - regroupe les prêts en cours par élève trié, effacés en dernier
+  - construit le tableau élèves × types
+  - échappe le HTML des fiches
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/clubMemberStatsRows.test.ts</code> — 6 tests</summary>
+
+- **statistiques détaillées d’un membre en lignes (#1872)**
+  - identité, période et bilan
+  - sans zone, carton ni combat détaillé : seules les sections renseignées apparaissent
+  - zones du corps : déduction des zones A/B/C et lignes non nulles seulement
+  - codes retirés (avant-bras, cuisse, pied) : gardés dans l’historique (ADR-0058)
+  - salves et cartons : seulement si des combats les ont relevés
+  - combats, assiduité, face-à-face, progression et remarques
 
 </details>
 
@@ -1243,7 +1267,7 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/bracketTreeFull.test.ts</code> — 8 tests</summary>
+<summary><code>src/shared/utils/pdfExport/bracketTreeFull.test.ts</code> — 9 tests</summary>
 
 - **arbre entier (#2602)**
   - tableau principal puis tableaux de classement, une page chacun
@@ -1255,6 +1279,7 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - grand tableau découpé en tuiles : même en-tête
 - **arbre : rang d’entrée et club**
   - %s, tableau de %i : rang devant le nom, club imprimé et échappé _(each)_
+  - exempté : rang et club imprimés
   - tours suivants : pas de rang
 
 </details>
@@ -1347,10 +1372,11 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/pdfColumns.test.ts</code> — 10 tests</summary>
+<summary><code>src/shared/utils/pdfExport/pdfColumns.test.ts</code> — 11 tests</summary>
 
 - **Colonnes du modèle PDF (#2475)**
-  - sans choix de colonnes : poule et tableau inchangés
+  - sans choix de colonnes : poule inchangée, tableau avec rang d’entrée et club
+  - tableau : rang d’entrée de chaque tireur dans sa colonne, vide sans rang
   - poule : colonnes choisies dans l’ordre du modèle, colonnes de l’écran ignorées
   - poule : pas de colonne touches, même dans un ancien modèle qui la cochait (#2536)
   - poule : tireur et matrice réordonnables, imprimés même décochés (#2726)
@@ -2654,6 +2680,20 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/database/migrations/clubCompetitionImport.test.ts</code> — 7 tests</summary>
+
+- **migration 65 : import d'une compétition (Mode Club)**
+  - cite ADR-0100 dans sa description
+  - base 64 : combat de salle gardé avec ses colonnes, source « club »
+  - reconstruction sur une grosse base 64 : tous les combats gardés avec leurs colonnes
+  - un côté hors club est accepté, deux côtés hors club refusés (CHECK)
+  - séance : kind « club » par défaut, « competition » possible
+  - idempotence : même (club, épreuve, match) refusé, autre épreuve accepté
+  - tables d’import créées, palmarès unique par membre et épreuve
+
+</details>
+
+<details>
 <summary><code>src/database/migrations/clubExercisesClub.test.ts</code> — 5 tests</summary>
 
 - **migration 62 : exercices propres au club**
@@ -2815,6 +2855,30 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - exercices : seuls ceux du club sont exportés (docs/adr/0085)
   - ancienne sauvegarde (exercices sans club\_id) : rattachés au club, identifiant pris = copie
   - refuse un fichier qui n’est pas une sauvegarde de club
+
+</details>
+
+<details>
+<summary><code>src/database/repos/clubCompetitionRepo.test.ts</code> — 17 tests</summary>
+
+- **import d’une compétition dans le club (docs/adr/0100)**
+  - aller-retour .bpclub : combats, palmarès, imports et correspondances conservés
+  - .bpm sans touches ni cartons : combats sans zones ni cartons (NULL, ADR-0094)
+  - cartons : chaîne vide si aucun carton dans une épreuve qui en a ; zones du corps et salves NULL (ADR-0094)
+  - catégorie de l’épreuve gardée dans le palmarès (ADR-0100)
+  - purge RGPD d’un membre : combats, palmarès et correspondances retirés (ADR-0100)
+  - séance fictive obligatoire : un combat sans séance est refusé (session\_id NOT NULL)
+  - l’import n’écrit aucun événement de journal
+  - .bpclub antérieur (sans les tables d’import) : se recharge
+  - lit l’épreuve du .bpm : tireurs, poule et tableau, touches, cartons
+  - écrit les combats retenus, avec séance fictive et palmarès
+  - idempotent : même fichier = rien d’écrit ; même épreuve d’un autre fichier = doublons
+  - correspondances gardées pour l’import suivant
+  - annulation : combats, séance fictive, palmarès et import retirés
+  - suppression d’un membre : ses combats de compétition, son palmarès et ses choix partent
+  - listBouts : filtre de source salle / compétition
+  - pondération : coefficient borné, désactivable
+  - combat de compétition non modifiable par la saisie de salle
 
 </details>
 
@@ -3217,7 +3281,7 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/autosaveBackup.test.ts</code> — 7 tests</summary>
+<summary><code>src/main/autosaveBackup.test.ts</code> — 10 tests</summary>
 
 - **runBackupAutosave**
   - écrit la base complète dans le dossier global
@@ -3228,6 +3292,11 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - **competitionAutosaveName**
   - assainit le titre et ajoute un suffixe d’id
   - titre vide → « competition »
+- **runBackupAutosave — sauvegardes quotidiennes (--server)**
+  - copie du jour, une seule par jour, 7 gardées
+  - rien hors --server
+- **autosaveOptionsFor**
+  - rotation quotidienne en --server seulement
 
 </details>
 
@@ -3715,6 +3784,15 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/diskMeasure.test.ts</code> — 2 tests</summary>
+
+- **measureDisk (ADR-0095 § 10)**
+  - dossier existant : volume mesuré, pourcentage cohérent
+  - dossier introuvable : null, pas d’exception
+
+</details>
+
+<details>
 <summary><code>src/main/engine/api/contractApi.test.ts</code> — 11 tests</summary>
 
 - **contrat d’API (#1981)**
@@ -3859,7 +3937,7 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/api/wsServerMode.test.ts</code> — 16 tests</summary>
+<summary><code>src/main/engine/api/wsServerMode.test.ts</code> — 17 tests</summary>
 
 - **--server : fonctions du poste au rôle admin (ADR-0060)**
   - admin accède aux fonctions du poste (listStationAccounts, getStationSettings)
@@ -3871,6 +3949,8 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - getResolvedSetting sur agentFolders refusé ; sur les autres clés, admin passe
   - liste constante : tous les refus ci-dessus y figurent
   - mise à jour automatique au démarrage : refusée sur le réseau (ADR-0077)
+- **espace disque du serveur à la console web (ADR-0095 § 10)**
+  - getServerDiskUsage : servie à admin en --server, refusée aux autres rôles et hors --server
 - **--server : toute fonction du poste non refusée passe au rôle admin**
   - le contrat compte des fonctions du poste admises
   - %s : servie à admin en --server _(each)_
@@ -3948,7 +4028,7 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/artisticAccounts.test.ts</code> — 21 tests</summary>
+<summary><code>src/main/engine/commands/artisticAccounts.test.ts</code> — 25 tests</summary>
 
 - lie les juges aux comptes, refuse doublon et juge étranger
 - un compte écrit et clôt son bulletin, jamais celui d’un autre juge
@@ -3961,6 +4041,10 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - chronométreurs : non liés, le relevé reste au droit de saisie seul (ADR-0097 § 4)
 - le droit de saisie reste exigé par le transport : la liaison n’accorde rien
 - un jury sans lien (composé avant l’ADR-0097) se rejoue et reste saisissable du poste
+- écran de liaison : liste les comptes qui voient l’épreuve, sans ceux d’une autre épreuve (ADR-0097 § 5)
+- écran de liaison : jamais servi à un compte du réseau sans bail, ni au compte de saisie ni au public
+- écran de liaison : vide sans compte du réseau, et épreuve inconnue refusée
+- place dans le jury : poste, juge lié, président, Direction liée ou non, compte sans lien (ADR-0097 § 7)
 - **confidentialité des notes individuelles**
   - état : poste et Direction voient tout, un juge lié sa note, un compte non lié aucune
   - état : ni note finale ni classement avant validation (le pair se déduirait), puis visibles
@@ -3972,6 +4056,43 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - rapport et fichier de résultats non publiés refusés au juge, permis au DT
   - délibération : le viewerJudgeId d’un compte est ignoré, seul le président clos voit ses pairs
   - le poste local garde la règle de l’ADR-0090 (juge clos voit ses pairs)
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/artisticJuryCode.test.ts</code> — 18 tests</summary>
+
+- son bulletin passe, au nom de son seul juge ; celui d’un autre est refusé
+- ne voit jamais les notes des pairs ; le poste les voit
+- les événements joints à un conflit de révision sont expurgés des notes des pairs
+- ni note finale ni moyennes avant validation ; président : pairs visibles seulement après sa clôture
+- président : voit et tranche les incidents, autorité journalisée imposée ; un autre juré est refusé (ADR-0098 §§ 4-5)
+- autorité journalisée = jury:\<président\>, jamais la valeur envoyée
+- compte lié et code coexistent pour un même juge (ADR-0098 § 7)
+- sa place : juge lié (président ou non), jamais « poste »
+- juge retiré du jury (recomposition) : accès révoqué
+- acteur tablette sans marque jury: : comportement inchangé (poste, aucune restriction)
+- tablette sans marque : lit la délibération et garde l’autorité déclarée (ADR-0098 § 5)
+- statut : serveur arrêté, puis ouvert ; jamais de code
+- ouvrir rend un code par juge du jury, une seule fois ; rouvrir sans régénérer n’en tire pas
+- aucun code au journal de l’épreuve
+- fermer : plus d’accès, aucun code rendu
+- simulation (dryRun) : rien n’est ouvert
+- recomposer le jury invalide les codes
+- jury non composé ou serveur arrêté : refus
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/artisticMultiClient.test.ts</code> — 7 tests</summary>
+
+- retransmission d’un bulletin (même commandId) : sans effet, une seule note au journal
+- retransmission d’un signalement de carton : jamais de double carton
+- deux tablettes, même révision attendue : la seconde reçoit un conflit sans notes des pairs, puis renvoie
+- deux juges sans révision attendue : les deux bulletins sont conservés, indépendants
+- même juge, deux tablettes : la seconde écriture est une version suivante, visible au journal
+- accès révoqué : un compte supprimé ne saisit plus, même lié à un juge
+- reprise : le journal exporté seul reconstitue notes et classement, sans la base
 
 </details>
 
@@ -4033,6 +4154,23 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - aucune opération club:\* n’a d’outil MCP
 - **erreurs du Mode Club**
   - refus du dépôt : club\_refused avec son message ; panne SQLite : erreur interne
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/clubCompetitionImport.test.ts</code> — 10 tests</summary>
+
+- **getClubCompetitionImportPreview / importClubCompetition (ADR-0100)**
+  - aperçu : épreuves, tireurs rapprochés, combats retenus ; rien n’est écrit
+  - import : combats, palmarès, mémorisation ; ré-import du même fichier sans effet
+  - membre créé avec l’import : même transaction, rien d’écrit si l’import échoue
+  - cas ambigu : refusé sans choix explicite, accepté avec (ADR-0100)
+  - classement du club : le coefficient enregistré pondère les combats de compétition
+  - un choix vaut pour toutes les épreuves du fichier (ADR-0100)
+  - opérations du contrat de l’import : aucun outil MCP (ADR-0100)
+  - annulation par deleteClubCompetitionImport
+  - archive chiffrée : mot de passe requis, faux, puis bon
+  - fichier invalide, aucune épreuve choisie, club inconnu : refusés
 
 </details>
 
@@ -5006,7 +5144,7 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/station.test.ts</code> — 46 tests</summary>
+<summary><code>src/main/engine/commands/station.test.ts</code> — 47 tests</summary>
 
 - lit les valeurs par défaut, modifie puis relit
 - feuilles de match : matchs déjà saisis exclus par défaut, réglage du poste (#2493)
@@ -5019,6 +5157,7 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - résout le nombre de pistes : journée, sinon salle par défaut
 - reprise des réglages localStorage : « missing » ne remplace pas, « write » écrit
 - dossiers de l’agent : défauts du poste, retrait
+- getServerDiskUsage : volume du dossier de données, avertissement à 80 % (ADR-0095 § 10)
 - dossier de sauvegarde : lu, puis remis au défaut (#2134)
 - setBackupDir (docs/adr/0030) : dossier existant enregistré ; absent ou relatif refusé
 - setBackupDir : dossier en lecture seule refusé
@@ -5052,7 +5191,7 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - adresse invalide ou avec identifiants : station\_refused, réglage inchangé
 - contenu JSON en base64, nom horodaté, liste blanche de champs
 - **contrat du poste**
-  - 88 opérations (dont 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage\_accounts, tous avec un gestionnaire
+  - 89 opérations (dont 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage\_accounts, tous avec un gestionnaire
 - **listPlaceSuggestions (docs/adr/0026)**
   - texte nettoyé transmis au port, langue par défaut fr
   - texte trop court : refus du contrat ; poste sans service : indisponible
@@ -5107,6 +5246,29 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - refus consigné avec la permission et la portée demandées (ADR-0054 § 8)
 - **compte admin du mode --server sur un poste de bureau (ADR-0060)**
   - le poste local le voit et peut le gérer ; un compte du réseau ne le voit pas
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/stationDefaultRole.test.ts</code> — 15 tests</summary>
+
+- **defaultAccountRole (ADR-0096 § 2)**
+  - valeur initiale : assistant
+  - un rôle système autre que admin est accepté, et lu ensuite
+  - admin refusé, valeur inchangée
+  - rôle inconnu refusé ; rôle personnalisé sans droit du poste accepté
+  - droit station:manage\_accounts pour lire et régler
+  - rôle personnalisé portant un droit du poste : refusé
+  - refus du réglage : une ligne au journal de sécurité (ADR-0054 § 8)
+  - seul le magasin des comptes écrit station-accounts.json (aucun contournement par réglage ou import)
+  - rôle par défaut supprimé ou devenu puissant : relu comme assistant
+  - station:admin et remote:admin ne vont jamais dans un rôle personnalisé
+  - la commande des réglages du poste ne porte pas la clé : pas de contournement des règles du rôle par défaut
+  - changement écrit au journal ordinaire (logger), identifiant seulement
+  - ne crée aucun compte et ne change aucun compte existant
+- **rôles système : preuves exigées (ADR-0096 § 6)**
+  - referee : ni gestion des comptes, ni droits du poste
+  - checkIn : ne saisit aucun score
 
 </details>
 
@@ -6294,7 +6456,7 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/auth.test.ts</code> — 12 tests</summary>
+<summary><code>src/main/remote/auth.test.ts</code> — 14 tests</summary>
 
 - **parseCookies**
   - décode les paires et ignore les parties malformées
@@ -6313,6 +6475,9 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - blocage exponentiel après 5 échecs, alerte opérateur, levé par un succès
 - **MinuteRateLimiter**
   - limite par clé sur une minute
+- **LoginGuard : verrou fixe de --server (ADR-0080 point 4)**
+  - 5 échecs puis 15 minutes exactement, sans croissance exponentielle
+  - clé de verrou distincte de l’adresse : la limite par minute reste par adresse
 
 </details>
 
@@ -6535,6 +6700,30 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/remote/juryAccess.test.ts</code> — 17 tests</summary>
+
+- fermé par défaut : connexion refusée, statut
+- code faux refusé ; code juste : cookie lié au juge, statut, /api servi
+- liste blanche : les 11 opérations (9 du juré, 2 du président), et seulement elles
+- président : voit la délibération et tranche ; l’autre juré est refusé par le moteur (ADR-0098 § 4)
+- liste blanche : toute autre opération, ou autre épreuve, est refusée
+- écrit au nom de son juge seulement ; journal : auteur jury:\<juge\>, aucune note des pairs lue
+- un code faux répété bloque l’IP (LoginGuard), même avec le bon code ensuite
+- cookie de 8 h ; débit limité par IP : 429 au-delà de 60 requêtes par minute
+- aucun code dans les journaux de logs
+- page /jury/ : coquille en mémoire avec CSP
+- régénérer : l’ancien code, le jeton et le socket tombent ; le nouveau code ouvre
+- fermer l’espace : jetons et sockets tombent
+- jury recomposé : codes et sessions invalidés
+- épreuve servie changée : le code ne vaut plus
+- arrêt du serveur : codes, jetons et sockets tombent
+- **codes (docs/adr/0098 § 2)**
+  - 10 signes d’un alphabet sans ambiguïté ; saisie tolérante
+  - le serveur ne garde pas le code en clair
+
+</details>
+
+<details>
 <summary><code>src/main/remote/lifecycleRestart.test.ts</code> — 2 tests</summary>
 
 - **restartServer (rechargement à chaud)**
@@ -6737,11 +6926,12 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/routes/artisticPublic.test.ts</code> — 5 tests</summary>
+<summary><code>src/main/remote/routes/artisticPublic.test.ts</code> — 6 tests</summary>
 
 - **artisticPublicPayload**
   - résultat publié et prochaine prestation, participants limités à nom, prénom, club
   - jamais de juge, de bulletin, de naissance ni de licence
+  - jury lié à des comptes : ni identifiant de compte ni nom de connexion (ADR-0097 § 5)
   - épreuve sans profil artistique : artistic false ; inconnue : null
 - **route artistic-public**
   - identifiant invalide : 400 ; inconnu : 404 ; connu : charge utile
@@ -7262,7 +7452,7 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/station/stationServer.test.ts</code> — 35 tests</summary>
+<summary><code>src/main/station/stationServer.test.ts</code> — 40 tests</summary>
 
 - désactivé par défaut : port 8065, HTTPS, rien n’écoute
 - activé : écoute sur le port demandé, réglages enregistrés, arrêt à la désactivation
@@ -7294,6 +7484,11 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - hors --server : pas de route de changement du mot de passe initial
 - hors --server : apply ne crée aucun compte initial
 - --server : échecs répétés sur la route de changement → refus (LoginGuard partagé)
+- --server-http : HTTP seulement sur la boucle locale, même si une autre interface est demandée
+- --server : refus dès la connexion hors du réseau autorisé, jeton valide ou non, WebSocket compris
+- --server en HTTPS : écoute sur la boucle locale et les interfaces privées, rien d’autre
+- hors --server : aucune garde réseau, le serveur du poste reste inchangé (ADR-0029)
+- --server : verrou de 15 min par compte et adresse, journal de démarrage
 - admin ouvre /api : fonctions du poste servies, dossiers et chemins refusés ou retirés
 - admin publie le plan de la journée : kiosque et arènes prévenus, comme depuis l’écran
 - connexion refusée et changement : ni l’ancien ni le nouveau mot de passe ne sont journalisés
@@ -7303,7 +7498,7 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/station/stationServerRun.test.ts</code> — 6 tests</summary>
+<summary><code>src/main/station/stationServerRun.test.ts</code> — 8 tests</summary>
 
 - **serverRunOverride**
   - rien sans --server ; port par défaut et HTTPS sinon
@@ -7315,6 +7510,9 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 - **startStationForRun : compte initial à changer**
   - avertissement sur la sortie standard après la ligne de démarrage, seulement si en attente
   - démarrage en échec : pas d’avertissement sur la sortie standard
+- **garde réseau et verrou de --server (ADR-0080)**
+  - requête hors du réseau autorisé : 403 permission\_denied, la suite n’est pas appelée
+  - interfaces privées actives : adresse publique, boucle locale et IPv6 écartées
 
 </details>
 
@@ -7348,7 +7546,7 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/stationAccounts.test.ts</code> — 35 tests</summary>
+<summary><code>src/main/stationAccounts.test.ts</code> — 39 tests</summary>
 
 - **comptes du multi-poste (docs/adr/0029)**
   - sans fichier : aucun compte, mode multi-poste inactif
@@ -7361,7 +7559,10 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - compte supprimé : sessions fermées, auditeurs prévenus
 - **compte initial du mode --server (docs/adr/0060, lot 2)**
   - ensureInitialAccount : crée admin / admin, marqué à changer, si le poste n’a aucun compte
-  - ne recrée rien tant qu’un compte existe, même après suppression de admin
+  - ne recrée rien tant qu’un compte existe
+  - dernier administrateur protégé : suppression et retrait du rôle refusés (ADR-0096 § 3)
+  - retrait explicite de station:admin au dernier administrateur refusé (ADR-0096 § 3)
+  - un second administrateur permet de retirer le premier, jamais le dernier (ADR-0096 § 3)
   - fichier vide (\[\]) : le compte initial est créé
   - le fichier rechargé garde le compte admin (rôle lu)
   - changement : mot de passe actuel exigé, « admin » refusé, robuste accepté, marque retirée
@@ -7371,6 +7572,7 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - fichier illisible : rien n’est créé ni écrasé
   - comptes à rôle non reconnu : fichier conservé tel quel
 - **compte admin : utilisable seulement en --server (ADR-0060)**
+  - poste de bureau : le dernier admin n’est pas protégé (ADR-0096 § 3, amendé)
   - poste de bureau : le compte admin du fichier est invisible, ne se connecte pas, ne se résout pas
   - changement initial refusé hors --server
   - révocation : session ouverte puis changement initial → session fermée
@@ -8054,11 +8256,29 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/useArtisticState.test.ts</code> — 2 tests</summary>
+<summary><code>src/renderer/hooks/useArtisticState.test.ts</code> — 4 tests</summary>
 
 - **useIsArtistic**
   - null pendant la lecture, puis vrai si le profil est posé
   - faux sans profil, faux si la lecture échoue
+- **useArtisticState : comptes à lier aux juges (ADR-0097 § 5)**
+  - lit listArtisticJudgeAccounts, jamais listStationAccounts
+  - requête refusée : pas de liaison, l’écran se charge quand même
+
+</details>
+
+<details>
+<summary><code>src/renderer/hooks/useArtisticSync.test.ts</code> — 8 tests</summary>
+
+- **useArtisticSync**
+  - envoi confirmé : commandId joint, état « synced », état relu
+  - serveur injoignable puis revenu : même commandId à chaque essai, un seul envoi confirmé
+  - réponse perdue : « déjà appliquée » vaut confirmation, sans doublon
+  - serveur toujours injoignable : essais bornés, état « offline », rien de confirmé
+  - refus du moteur : aucun renvoi, état « error », texte du refus affiché
+  - hors ligne : rien n’est envoyé, état « offline » ; retour réseau : « synced »
+  - chaque action reçoit son propre commandId
+  - aucun brouillon persistant : ni stockage du navigateur, ni renvoi différé après un échec
 
 </details>
 
@@ -8802,13 +9022,17 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/ClientServerSettingsSection.test.tsx</code> — 9 tests</summary>
+<summary><code>src/renderer/components/ClientServerSettingsSection.test.tsx</code> — 12 tests</summary>
 
 - **mode serveur (docs/adr/0029)**
   - désactivé par défaut, port 8065 ; activé : adresse, empreinte en infobulle
   - port changé à la sortie du champ ; HTTP signalé, sans empreinte
   - option « au démarrage » : réglage enregistré, mode serveur non démarré pour autant
   - démarrage impossible : motif affiché
+- **espace disque du serveur (ADR-0095 § 10)**
+  - sous 80 % : volume affiché, sans alerte
+  - à partir de 80 % : avertissement
+  - mesure indisponible : rien d’affiché
 - **comptes des postes clients (docs/adr/0029)**
   - sans compte : poste seul ; compte créé pour toutes les épreuves
   - portée d’arme du Mode Club : armes choisies, envoyées en portées weapon
@@ -10050,8 +10274,32 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 13 tests</summary>
+<summary><code>src/renderer/components/artistic/ArtisticJudgeView.test.tsx</code> — 12 tests</summary>
 
+- **ArtisticJudgeView**
+  - ouvre la prestation en cours pour le juge lié, avec l’envoi à son nom
+  - président-juge : garde sa feuille, signalé comme président
+  - page du jury par code : le président a la délibération en variante « président », autorité à son nom
+  - pas de délibération : juré non président, ou compte du réseau (hors page du jury)
+  - président : signalé ; rien à noter : message, aucune feuille
+  - la prestation suivante s’ouvre seule ; un choix du juge n’est plus écrasé
+  - état d’envoi annoncé : %s _(each)_
+- **ArtisticGate : place dans le jury**
+  - compte lié à un juge : sa feuille seule
+  - poste local ou Direction (%s, %s) : écran complet _(each)_
+  - lecture de la place refusée : écran complet, comme avant
+  - compte sans lien : message, ni feuille ni écran complet
+  - place en cours de lecture : squelette ; épreuve sportive : enfants, place jamais lue
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 16 tests</summary>
+
+- **ArtisticView : liaison des juges aux comptes (ADR-0097 § 5)**
+  - sans compte du réseau : aucun sélecteur, la composition reste inchangée
+  - un compte choisi pour un juge est transmis, et ne peut l’être pour deux juges
+  - le jury en place affiche le login du compte lié
 - **ArtisticView : export des résultats**
   - demande le fichier au contrat avec la portée choisie puis l’enregistre
   - refus du contrat : rien n’est enregistré
@@ -10075,7 +10323,7 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/DeliberationPanel.test.tsx</code> — 6 tests</summary>
+<summary><code>src/renderer/components/artistic/DeliberationPanel.test.tsx</code> — 7 tests</summary>
 
 - **DeliberationPanel**
   - signale un carton par la commande, sans points
@@ -10084,6 +10332,7 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - accepter est bloqué sous le seuil ; compteurs séparés ; notes masquées
   - seuil atteint : accepter et rejeter envoient une décision de l’autorité
   - prestation validée : plus de saisie, réouverture proposée
+  - variante président : décide les incidents, mais ni signalement ni réouverture (ADR-0098 § 4)
 
 </details>
 
@@ -10155,6 +10404,23 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/components/club/ClubCompetitionImportModal.test.tsx</code> — 8 tests</summary>
+
+- **ClubCompetitionImportModal**
+  - archive chiffrée : mot de passe demandé, puis aperçu
+  - cas ambigu : import bloqué tant que le choix n’est pas fait ; choix envoyé, notification
+  - « créer un membre » : le membre part avec l’import
+  - liste des imports : annulation après confirmation
+  - pondération : activer enregistre le coefficient du club
+- **ClubStatsPanel : compétitions importées**
+  - filtre d’origine, palmarès et adversaire hors club sur la fiche
+  - fiche membre : palmarès et nom de l’adversaire hors club
+- **chargement différé de la fenêtre d’import (ADR-0100)**
+  - le panneau ne l’importe pas statiquement
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/club/ClubExercisesPanel.test.tsx</code> — 2 tests</summary>
 
 - **ClubExercisesPanel (#1872)**
@@ -10197,11 +10463,13 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ClubMemberTimeline.test.tsx</code> — 2 tests</summary>
+<summary><code>src/renderer/components/club/ClubMemberTimeline.test.tsx</code> — 3 tests</summary>
 
 - **ClubMemberTimeline**
   - un point par combat, un par séance, courbe, remarque en infobulle
   - rien à montrer → rien
+- **ClubMemberTimeline : combat de compétition (ADR-0100)**
+  - l’info-bulle du point porte la marque « Compétition »
 
 </details>
 
@@ -10273,13 +10541,14 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ClubStatsPanel.test.tsx</code> — 6 tests</summary>
+<summary><code>src/renderer/components/club/ClubStatsPanel.test.tsx</code> — 7 tests</summary>
 
 - **scopeFilter**
   - saison, trimestre, mois, séance, tout
 - **ClubStatsPanel**
   - classement de la saison, changement de période
   - fiche membre : progression par trimestre et face-à-face
+  - fiche membre : export CSV des statistiques détaillées
   - fiche membre Sabre Laser : mannequins des touches portées et reçues (docs/adr/0031)
   - fiche membre : salves et moyenne par combat compté, absentes sans salves (docs/adr/0056)
   - fiche membre : cartons par couleur, absents sans combat relevé (docs/adr/0094)
@@ -11349,6 +11618,19 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/components/remote/JuryAccessPanel.test.tsx</code> — 6 tests</summary>
+
+- **JuryAccessPanel (docs/adr/0098)**
+  - affiche l’URL /jury/ ; fermé par défaut
+  - QR : l’adresse /jury/ seule, sans code
+  - ouvrir : un code par juge montré, fermer les efface de l’écran
+  - régénérer : nouvelle demande de codes
+  - refus du moteur : message affiché
+  - saisie distante arrêtée : ouverture désactivée
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/remote/RemoteFoldAll.test.tsx</code> — 4 tests</summary>
 
 - **RemoteFoldAllButton**
@@ -11981,6 +12263,13 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 <summary><code>e2e/electron/client-station.spec.ts</code> — 1 test</summary>
 
 - poste client : connexion au poste serveur, bandeau, saisie d’une poule
+
+</details>
+
+<details>
+<summary><code>e2e/electron/club-competition-import.spec.ts</code> — 1 test</summary>
+
+- Mode Club : aperçu d’un .bpm de compétition dans la fenêtre d’import
 
 </details>
 
@@ -13496,6 +13785,30 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 
 </details>
 
+### `src/renderer/jury/`
+
+<details>
+<summary><code>src/renderer/jury/JuryApp.test.tsx</code> — 5 tests</summary>
+
+- **JuryApp**
+  - espace fermé : message
+  - code faux puis juste : cookie, puis feuille du juge du code
+  - président par code : la page passe \`deliberation\` à la vue (ADR-0098 § 4)
+  - trop de tentatives : message dédié
+  - code d’un juge sorti du jury : la feuille ne s’ouvre pas
+
+</details>
+
+<details>
+<summary><code>src/renderer/jury/language.test.ts</code> — 3 tests</summary>
+
+- **applyBrowserLanguage**
+  - première visite : langue du navigateur
+  - à chaque ouverture : la langue du navigateur remplace la précédente
+  - stockage indisponible : sans erreur
+
+</details>
+
 ### `src/renderer/locales/`
 
 <details>
@@ -14027,7 +14340,7 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/artistic/judgeSheet.test.ts</code> — 7 tests</summary>
+<summary><code>src/shared/domain/artistic/judgeSheet.test.ts</code> — 9 tests</summary>
 
 - **feuille de juge (#2312)**
   - 20 phrases notées à la suite, sans numéro saisi
@@ -14037,6 +14350,9 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - phrase manquante : zéro annoté, annulable, note ultérieure remplace l’annotation
   - pas de trou dans la feuille ; la source n’est pas modifiée
   - sameSheet : doublon détecté, critères vides = null
+- **prestation à noter par défaut (ADR-0097 § 7)**
+  - en cours d’abord, puis terminée, prête, appelée ; plus petit ordre à égalité
+  - rien à noter : planifiée, délibérée, validée, publiée, retirée
 
 </details>
 
@@ -14229,14 +14545,98 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/club/memberTimeline.test.ts</code> — 5 tests</summary>
+<summary><code>src/shared/domain/club/competitionBouts.test.ts</code> — 10 tests</summary>
+
+- **boutPhase**
+  - poule, tableau avec tour, autre phase telle quelle
+- **convertMatch**
+  - deux membres : score, vainqueur, phase, durée
+  - adversaire hors club : nom libre, victoire de l’adversaire = sentinelle
+  - côté A hors club : le membre B est le seul côté écrit
+  - côté A hors club : zones et cartons de A restent vides
+  - égalité : pas de vainqueur
+  - zones (Sabre Laser) et cartons du membre seulement, côté hors club à undefined
+  - match sans touches ni cartons lus : zones et cartons absents (inconnus)
+  - écarté : %s _(each)_
+- **convertMatches**
+  - garde les combats retenus et compte les écartés par motif
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/club/competitionImport.test.ts</code> — 10 tests</summary>
+
+- **normalizeName / normalizeLicense**
+  - casse, accents, ponctuation et espaces
+  - licence : sans espace, en majuscules, vide = absente
+- **matchFencer**
+  - licence d’abord, même si le nom diffère
+  - nom normalisé (accents, casse, ordre nom / prénom)
+  - homonymes à années connues : l’année de naissance départage
+  - homonymes : ambigu sans année, départagé par l’année de naissance
+  - licence différente des deux côtés : pas la même personne
+  - inconnu : aucun membre de ce nom
+  - choix gardé repris ; membre disparu : retour à la règle ; null : ignoré
+- **matchFencers**
+  - deux tireurs du fichier sur le même membre : les deux deviennent ambigus
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/club/competitionPlan.test.ts</code> — 4 tests</summary>
+
+- **planCompetition**
+  - rapproche, convertit, établit le palmarès
+  - choix de l’utilisateur : tireur inconnu associé à un membre, tireur ignoré
+  - épreuve par équipes : aucun combat retenu
+  - tireur de match absent de la liste : match écarté (bye)
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/club/competitionStats.test.ts</code> — 11 tests</summary>
+
+- **statistiques d’un combat de compétition (ADR-0100)**
+  - zones et cartons du côté membre comptés ; côté hors club ignoré
+  - salves du côté membre comptées
+- **filterBoutsBySource**
+  - salle, compétition, tout
+- **opponentOf**
+  - membre : son identifiant
+  - hors club : clé nom et club normalisés, licence ignorée (ADR-0100)
+- **statistiques avec compétitions**
+  - bilan : les combats de compétition comptent, pas comme séances
+  - face-à-face : adversaire hors club regroupé par clé, avec son nom
+  - classement : seuls les membres, jamais l’adversaire hors club
+  - pondération : taux pondéré, classement sur ce taux seulement si demandé
+  - le coefficient change l’ordre du classement
+  - pondération sans compétition : aucun taux pondéré
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/club/memberTimeline.test.ts</code> — 6 tests</summary>
 
 - **buildMemberTimeline**
+  - combat de compétition marqué dans la forme ; adversaire hors club nommé par clé (ADR-0100)
   - séances : présent (pointé ou combat), absent, planifiée ignorée, remarque, bilan
   - séance archivée (docs/adr/0057) : tenue gardée, jamais tenue écartée
   - séance hors catégorie : masquée si absent, gardée si présent
   - forme : ordre chronologique, fenêtre glissante, combats des autres ignorés
   - fenêtre invalide → 1 au minimum ; défaut 5
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/clubPool/clubPool.test.ts</code> — 5 tests</summary>
+
+- **planClubPool**
+  - moins de deux tireurs : aucun combat
+  - chacun rencontre chacun une fois
+  - ignore les doublons
+- **nextClubPoolBout**
+  - saute les combats dont un tireur est occupé
+  - -1 si tous occupés
 
 </details>
 
@@ -16532,6 +16932,30 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/shared/domain/stations/dailyBackups.test.ts</code> — 5 tests</summary>
+
+- **planDailyBackups**
+  - crée la sauvegarde du jour si absente
+  - ne recrée pas celle du jour
+  - garde les 7 plus récentes et supprime les plus anciennes
+  - ne touche jamais un fichier étranger
+  - garde toujours celle du jour même avec keep=0
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/stations/diskUsage.test.ts</code> — 5 tests</summary>
+
+- **diskUsage (ADR-0095 § 10)**
+  - seuil de 80 %
+  - en dessous de 80 % : pas d’avertissement
+  - à 80 % exactement et au-delà : avertissement
+  - 79,6 % arrondi à 80 mais sans avertissement : le seuil porte sur la valeur exacte
+  - mesure illisible : null
+
+</details>
+
+<details>
 <summary><code>src/shared/domain/stations/grantAccess.test.ts</code> — 12 tests</summary>
 
 - **groupe OU (ADR-0054 § 5, amendé le 2026-12-14)**
@@ -16551,6 +16975,20 @@ Unitaires : 994 fichiers, 8927 tests. E2E : 29 fichiers, 70 tests (comptage stat
   - un retrait sur le seul droit du groupe refuse l’accès
 - **portées acceptées par le catalogue (ADR-0054 § 3)**
   - competition:create n’est jamais accordée sur une portée d’épreuve
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/stations/networkGuard.test.ts</code> — 7 tests</summary>
+
+- **garde réseau --server (ADR-0080)**
+  - boucle locale, y compris IPv4 mappée en IPv6
+  - plages privées reconnues, adresses publiques non
+  - sans sous-réseau : la boucle locale seulement, jamais « tout »
+  - adresse absente ou illisible : refusée
+  - sous-réseau d’une interface : adresse + masque
+  - sous-réseau saisi : seules ses adresses (et la boucle locale) sont admises
+  - sous-réseau invalide ou trop large : refusé
 
 </details>
 

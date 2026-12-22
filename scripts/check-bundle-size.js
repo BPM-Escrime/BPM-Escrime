@@ -16,12 +16,15 @@ const DIST_DIR = path.join(__dirname, '..', 'dist', 'renderer');
 const MiB = 1024 * 1024;
 const INITIAL_CHUNKS = new Set(['runtime.js', 'react.js', 'vendors.js', 'main.js']);
 const DT_DIR = path.join(__dirname, '..', 'dist', 'remote', 'dt');
+const JURY_DIR = path.join(__dirname, '..', 'dist', 'remote', 'jury');
 const WEB_DIR = path.join(__dirname, '..', 'dist', 'web');
 const { WEB_BUDGETS, measureWeb } = require('./lib/bundleWeb');
 const BUDGETS = {
   ...WEB_BUDGETS,
   // Vue DT dans un navigateur (ADR-0020, webpack.dt.config.js) : dt.js ≈ 1.65 MiB en build dev (nov. 2026)
   dt: 2.25 * MiB,
+  // Page du juré (ADR-0098, webpack.jury.config.js) : jury.js ≈ 1.88 MiB en build dev (déc. 2026)
+  jury: 2.25 * MiB,
   // Relevé de 2.75 à 2.85 MiB (27 nov. 2026, accord du mainteneur) : G0 de #1948, ADR-0044
   // (règle de rencontre des équipes, éditeur et écran des équipes ; ≈ 2.83 MiB).
   initial: 2.85 * MiB,
@@ -61,7 +64,9 @@ const BUDGETS = {
   // écran du poste, 10 langues ; total ≈ 10.84 MiB).
   // Relevé de 11 à 11.1 MiB (17 déc. 2026, accord du mainteneur, demande explicite de
   // l'utilisateur) : durée moyenne de combat par membre du Mode Club (#1872 ; total ≈ 11.00 MiB).
-  total: 11.1 * MiB,
+  // Relevé de 11.1 à 11.2 MiB (18 déc. 2026, demande explicite de l'utilisateur : « les builds
+  // actions sont en failed. corrige ») : `dev` dépassait de 0.01 MiB (total ≈ 11.11 MiB).
+  total: 11.2 * MiB,
 };
 
 function walkJsFiles(dir) {
@@ -116,6 +121,20 @@ if (fs.existsSync(dtMain)) {
 } else {
   console.warn(
     `\n(vue DT absente : ${path.relative(process.cwd(), dtMain)}, lancer npm run build:dt)`
+  );
+}
+
+// Page du juré (ADR-0098)
+const juryMain = path.join(JURY_DIR, 'jury.js');
+if (fs.existsSync(juryMain)) {
+  results.push({
+    name: 'jury',
+    value: fs.statSync(juryMain).size,
+    label: 'page du juré (jury.js)',
+  });
+} else {
+  console.warn(
+    `\n(page du juré absente : ${path.relative(process.cwd(), juryMain)}, lancer npm run build:jury)`
   );
 }
 

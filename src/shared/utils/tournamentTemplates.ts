@@ -5,7 +5,6 @@
  */
 
 import { CustomFormulaConfig } from '../types';
-import { logger, LogCategory, toError } from '../services/logger';
 import { keyValueStore } from '../services/keyValueStore';
 
 // ============================================================================

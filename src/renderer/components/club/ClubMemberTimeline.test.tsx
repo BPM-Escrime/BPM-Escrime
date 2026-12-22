@@ -84,3 +84,15 @@ describe('ClubMemberTimeline', () => {
     expect(container).toBeEmptyDOMElement();
   });
 });
+
+describe('ClubMemberTimeline : combat de compétition (ADR-0100)', () => {
+  it('l’info-bulle du point porte la marque « Compétition »', () => {
+    const t: Timeline = {
+      ...timeline,
+      form: [{ ...timeline.form[0], competition: true }],
+    };
+    const { container } = render(<ClubMemberTimeline timeline={t} opponentName={() => 'Zoé'} />);
+    const titles = [...container.querySelectorAll('circle title')].map(n => n.textContent);
+    expect(titles.some(x => x?.startsWith('[Compétition]'))).toBe(true);
+  });
+});

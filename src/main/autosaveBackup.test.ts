@@ -3,7 +3,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { AUTOSAVE_FILE_NAME, competitionAutosaveName, writeBackupSettings } from './backupSettings';
-import { runBackupAutosave, type AutosaveSource } from './autosaveBackup';
+import { autosaveOptionsFor, runBackupAutosave, type AutosaveSource } from './autosaveBackup';
 
 const tmpDirs: string[] = [];
 const makeTmp = (): string => {
@@ -93,5 +93,38 @@ describe('competitionAutosaveName', () => {
   });
   it('titre vide → « competition »', () => {
     expect(competitionAutosaveName('', 'id')).toBe('competition-id-autosave.bpm');
+  });
+});
+
+describe('runBackupAutosave — sauvegardes quotidiennes (--server)', () => {
+  const dailyDir = (docs: string): string => path.join(docs, 'BPM - Escrime', 'quotidiennes');
+
+  it('copie du jour, une seule par jour, 7 gardées', async () => {
+    const userData = makeTmp();
+    const docs = makeTmp();
+    for (let d = 1; d <= 9; d++) {
+      const now = new Date(2026, 11, d, 12);
+      await runBackupAutosave(fakeDb([]), userData, docs, { daily: true, now: () => now });
+      await runBackupAutosave(fakeDb([]), userData, docs, { daily: true, now: () => now });
+    }
+    const files = fs.readdirSync(dailyDir(docs)).sort();
+    expect(files).toHaveLength(7);
+    expect(files[0]).toBe('BPM-Escrime-2026-12-03.bpm');
+    expect(files[6]).toBe('BPM-Escrime-2026-12-09.bpm');
+    expect(fs.readFileSync(path.join(dailyDir(docs), files[6]), 'utf8')).toBe('GLOBAL');
+  });
+
+  it('rien hors --server', async () => {
+    const userData = makeTmp();
+    const docs = makeTmp();
+    await runBackupAutosave(fakeDb([]), userData, docs);
+    expect(fs.existsSync(dailyDir(docs))).toBe(false);
+  });
+});
+
+describe('autosaveOptionsFor', () => {
+  it('rotation quotidienne en --server seulement', () => {
+    expect(autosaveOptionsFor(true).daily).toBe(true);
+    expect(autosaveOptionsFor(false).daily).toBe(false);
   });
 });

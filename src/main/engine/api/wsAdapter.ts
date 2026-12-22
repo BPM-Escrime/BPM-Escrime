@@ -70,6 +70,8 @@ export const CLUB_FILE_OPERATIONS: ReadonlySet<string> = new Set([
   'importClubPhotos',
   'getClubBackupFile',
   'importClubBackup',
+  'importClubCompetition',
+  'getClubCompetitionImportPreview',
   // Dossiers du poste (synchronisation, sauvegardes) : chemins et sélecteur, ADR-0060
   'getClubSyncStatus',
   'enableClubSync',
@@ -130,7 +132,56 @@ export const WS_MAX_ACCOUNT_SUBSCRIPTIONS = 200;
  * (docs/adr/0029), relu à chaque appel par `accountId`.
  */
 export type WsPrincipal =
-  { kind: 'dtView' } | { kind: 'account'; accountId: string; sessionId: string };
+  | { kind: 'dtView' }
+  | { kind: 'account'; accountId: string; sessionId: string }
+  | { kind: 'jury'; competitionId: string; judgeId: string; sessionId: string };
+
+/**
+ * Opérations ouvertes à un juré connecté par code, sans compte (docs/adr/0098 § 4) : la feuille
+ * d'un juge, rien d'autre. Toute autre opération du contrat : `permission_denied`.
+ */
+export const JURY_OPERATIONS: ReadonlySet<string> = new Set([
+  'getArtisticSeat',
+  'getArtisticState',
+  'listArtisticProfiles',
+  'getArtisticBallot',
+  'submitArtisticBallot',
+  'closeArtisticBallot',
+  'reportArtisticPenalty',
+  'correctArtisticPenaltyReport',
+  'onCompetitionEvents',
+  // Président du jury seulement : le moteur refuse les autres jurés (ADR-0098 § 4)
+  'getArtisticDeliberation',
+  'decideArtisticIncident',
+]);
+
+/**
+ * Socket d'un juré connecté par code. Refus avant toute validation de l'entrée : opération hors
+ * liste blanche, ou épreuve autre que celle du code (et celle du serveur). L'identité du juge
+ * dans l'entrée est contrôlée ensuite par le moteur (artisticAccess, ADR-0097 § 2).
+ */
+export function wsJuryRefusal(
+  name: unknown,
+  input: unknown,
+  served: string | undefined,
+  principal: Extract<WsPrincipal, { kind: 'jury' }>
+): ApiError | null {
+  if (!isOperation(name)) return null;
+  if (!JURY_OPERATIONS.has(name)) {
+    return new ApiError('permission_denied', `« ${name} » n'est pas servi à un juré`);
+  }
+  const shape = (contract[name].input as { shape?: Record<string, unknown> }).shape;
+  if (shape && 'competitionId' in shape) {
+    const target =
+      input && typeof input === 'object'
+        ? (input as { competitionId?: unknown }).competitionId
+        : '';
+    if (!served || served !== principal.competitionId || target !== principal.competitionId) {
+      return new ApiError('permission_denied', 'Épreuve non servie à ce code');
+    }
+  }
+  return null;
+}
 
 export interface WsApiOptions {
   /** Épreuve du serveur distant (lue à chaque appel : session démarrée ou non) */
@@ -141,6 +192,10 @@ export interface WsApiOptions {
   account?: (accountId: string) => StationAccountV2 | null;
   /** Contexte des écritures d'un compte : journal au nom du compte, écran du poste prévenu */
   accountContext?: (author: string) => CommandContext;
+  /** Juré connecté par code (docs/adr/0098) : contexte des écritures, au nom du juge seulement */
+  juryContext?: (judgeId: string) => CommandContext;
+  /** Code et session encore valides ; faux : refus, socket fermé */
+  juryValid?: (principal: Extract<WsPrincipal, { kind: 'jury' }>) => boolean;
   /** Poste en `--server` (ADR-0060) : le rôle `admin` accède aux fonctions du poste */
   serverMode?: boolean;
   /** Journal de sécurité (ADR-0054 § 8) : refus permission_denied, scope_denied, lease_required */
@@ -330,6 +385,23 @@ export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOp
     } => {
       if (principal.kind === 'dtView') {
         return { refusal: wsRefusal(name, input, served()), ctx };
+      }
+      if (principal.kind === 'jury') {
+        if (opts.juryValid && !opts.juryValid(principal)) {
+          return {
+            refusal: new ApiError('permission_denied', 'Session fermée'),
+            ctx,
+            close: true,
+          };
+        }
+        // Sans contexte au nom du juge, le contexte du serveur vaudrait « poste local » : refus
+        if (!opts.juryContext) {
+          return { refusal: new ApiError('permission_denied', 'Juré non servi'), ctx };
+        }
+        return {
+          refusal: wsJuryRefusal(name, input, served(), principal),
+          ctx: opts.juryContext(principal.judgeId),
+        };
       }
       const account = opts.account?.(principal.accountId) ?? null;
       if (!account) {

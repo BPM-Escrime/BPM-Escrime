@@ -4,7 +4,7 @@
  * Licensed under GPL-3.0
  */
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Archive,
   ArchiveRestore,
@@ -23,6 +23,7 @@ import {
   Pencil,
   Play,
   Shuffle,
+  Trophy,
   Printer,
   Share2,
   Download,
@@ -50,6 +51,12 @@ import { inAgeRange, type AgeRange } from '../../../shared/utils/clubAge';
 import { localIsoDate } from '../../../shared/utils/clubStats';
 import { AgeCategoryFilter, AgeRangeSelect, ageRangeText } from './ClubAgeRange';
 import { ClubAttendanceModal } from './ClubAttendanceModal';
+import { ClubPoolModal } from './ClubPoolModal';
+import {
+  nextClubPoolBout,
+  planClubPool,
+  type ClubPoolPair,
+} from '../../../shared/domain/clubPool/clubPool';
 import { ClubFoldSection } from './ClubFoldSection';
 import { ClubLobbyQr } from './ClubLobbyQr';
 import { ClubRemoteSettingsModal } from './ClubRemoteSettingsModal';
@@ -124,7 +131,7 @@ interface ClubSessionsPanelProps {
 /** Combat en cours sur une piste : saisie du score par le maître d'armes */
 const LiveBout: React.FC<{
   bout: ClubBout;
-  name: (id: string) => string;
+  name: (id: string | null) => string;
   onFinish: (scoreA: number, scoreB: number) => void;
   onCancel: () => void;
 }> = ({ bout, name, onFinish, onCancel }) => {
@@ -294,6 +301,10 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
   const openWeapons = weaponChoice ?? (settings.weapon ? [settings.weapon] : []);
   // Arme des combats lancés : choix parmi celles de la séance quand elle en a plusieurs (ADR-0086)
   const [boutWeaponChoice, setBoutWeaponChoice] = useState<Weapon | ''>('');
+  // Poule d'entraînement : combats restant à lancer (en mémoire), lancés sur les pistes libres
+  const [poolOpen, setPoolOpen] = useState(false);
+  const [poolQueue, setPoolQueue] = useState<ClubPoolPair[]>([]);
+  const poolLaunching = useRef(false);
 
   const current = activeSession(sessions, activeSessionId);
   const opened = openSessions(sessions);
@@ -345,6 +356,61 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
   // Score validé sur une tablette arbitre : la séance se met à jour
   useEffect(() => training.onMatchFinished(() => void load()), [training, load]);
 
+  // Autre séance affichée : la file de la poule ne la suit pas
+  useEffect(() => setPoolQueue([]), [currentId]);
+
+  // Piste libre et combat de la file sans tireur occupé : lancement automatique
+  useEffect(() => {
+    if (!current || listMode || poolQueue.length === 0 || poolLaunching.current) return;
+    const liveBouts = bouts.filter(isLive);
+    const usedStrips = new Set(liveBouts.map(b => b.strip));
+    const strip = Array.from({ length: current.stripCount }, (_, i) => i + 1).find(
+      n => !usedStrips.has(n)
+    );
+    if (strip === undefined) return;
+    const busy = new Set(liveBouts.flatMap(b => [b.memberAId ?? '', b.memberBId ?? '']));
+    const idx = nextClubPoolBout(poolQueue, busy);
+    if (idx < 0) return;
+    const [a, b] = poolQueue[idx];
+    const weapons = current.weapons.filter(isRemoteScorable);
+    const weapon =
+      weapons.length > 1 ? (weapons.find(w => w === boutWeaponChoice) ?? weapons[0]) : undefined;
+    poolLaunching.current = true;
+    setPoolQueue(q => q.filter((_, i) => i !== idx));
+    void (async () => {
+      try {
+        const created = await api.createBout({
+          sessionId: current.id,
+          memberAId: a,
+          memberBId: b,
+          strip,
+          ...(weapon ? { weapon } : {}),
+        });
+        await api.startBout(created.id);
+        if (remote.active && (await api.pushBout(created.id)) === 'busy') {
+          showToast(t('clubSession.remote_busy'), 'warning');
+        }
+      } catch (e) {
+        setPoolQueue([]);
+        showToast(errText(e), 'error');
+      } finally {
+        poolLaunching.current = false;
+        await load();
+      }
+    })();
+  }, [
+    poolQueue,
+    bouts,
+    current,
+    listMode,
+    boutWeaponChoice,
+    remote.active,
+    api,
+    load,
+    showToast,
+    t,
+  ]);
+
   const run = async (fn: () => Promise<unknown>) => {
     try {
       await fn();
@@ -356,8 +422,8 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
   };
 
   const byId = useMemo(() => new Map(members.map(m => [m.id, m])), [members]);
-  const name = (id: string) => {
-    const m = byId.get(id);
+  const name = (id: string | null) => {
+    const m = id ? byId.get(id) : undefined;
     return m ? `${m.lastName} ${m.firstName}` : '?';
   };
 
@@ -1218,6 +1284,25 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
             {members.length === 0 ? t('club.no_members_desc') : t('clubSession.need_two')}
           </p>
         )}
+        <div className="club-row">
+          <Button
+            icon={<Trophy size={15} aria-hidden="true" />}
+            disabled={candidates.length < 2}
+            onClick={() => setPoolOpen(true)}
+          >
+            {t('clubSession.pool_button')}
+          </Button>
+          {poolQueue.length > 0 && (
+            <>
+              <span className="club-muted">
+                {t('clubSession.pool_remaining', { count: poolQueue.length })}
+              </span>
+              <Button size="sm" variant="ghost" onClick={() => setPoolQueue([])}>
+                {t('clubSession.pool_stop')}
+              </Button>
+            </>
+          )}
+        </div>
         <ul className="club-strips">
           {strips.map(n => {
             const bout = live.find(b => b.strip === n);
@@ -1337,6 +1422,16 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
             )
           }
           onClose={() => setAttendanceOpen(false)}
+        />
+      )}
+      {poolOpen && (
+        <ClubPoolModal
+          attendees={candidates}
+          onClose={() => setPoolOpen(false)}
+          onConfirm={ids => {
+            setPoolOpen(false);
+            setPoolQueue(planClubPool(ids));
+          }}
         />
       )}
       {scanOpen && (

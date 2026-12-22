@@ -11,6 +11,8 @@ import { z } from 'zod';
 import { command, Id, query, subscription } from './contractDef';
 import { Weapon } from '../types';
 import type {
+  ClubCompetitionImport,
+  ClubCompetitionResult,
   Club,
   ClubBackupEntry,
   ClubBout,
@@ -85,6 +87,8 @@ const ClubUpdateSchema = z.object({
   stripCount: z.number().int().min(1).max(99).optional(),
   weapon: ClubWeapon.nullable().optional(),
   weapons: z.array(z.string().max(2)).max(10).optional(),
+  /** Coefficient des combats de compétition dans le classement (docs/adr/0100) ; null : désactivé */
+  competitionWeight: z.number().min(0.1).max(10).nullable().optional(),
 });
 
 const MemberFields = {
@@ -219,6 +223,8 @@ const BoutFilterFields = {
   from: IsoDate.optional(),
   to: IsoDate.optional(),
   weapon: WeaponEnum.optional(),
+  /** Origine des combats : salle ou compétition importée (docs/adr/0100) ; absent : tous */
+  source: z.enum(['club', 'competition']).optional(),
 };
 
 const SyncStatusOut = z.custom<ClubSyncStatus>();
@@ -792,6 +798,20 @@ export const clubOperations = {
     description: 'Crée une sauvegarde locale du club (la plus ancienne est supprimée).',
     input: z.object({ clubId: ClubId }),
     output: z.custom<ClubBackupEntry[]>(),
+    permissions: ['club:write'],
+  }),
+  listClubCompetitionImports: query({
+    description:
+      'Imports de compétition (.bpm) du club, du plus récent au plus ancien : fichier, épreuves, combats ajoutés, palmarès des membres (docs/adr/0100).',
+    input: z.object({ clubId: ClubId }),
+    output: z.custom<ClubCompetitionImport[]>(),
+    permissions: ['club:read'],
+  }),
+  deleteClubCompetitionImport: command({
+    description:
+      'Annule un import de compétition : ses combats, son palmarès et ses séances fictives sont retirés (docs/adr/0100).',
+    input: z.object({ importId: z.string().min(1).max(200) }),
+    output: z.object({ deleted: z.boolean() }),
     permissions: ['club:write'],
   }),
   restoreClubBackup: command({

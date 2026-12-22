@@ -8,11 +8,12 @@
     "version:show": "node scripts/version.js show",
     "version:bump": "node scripts/version.js bump",
     "start": "npm run build && electron .",
-    "build": "webpack --config webpack.main.config.js && webpack --config webpack.renderer.config.js && webpack --config webpack.dt.config.js && webpack --config webpack.web.config.js",
-    "build:ci": "webpack --config webpack.main.config.js && webpack --config webpack.renderer.config.js && webpack --config webpack.dt.config.js && webpack --config webpack.web.config.js",
+    "build": "webpack --config webpack.main.config.js && webpack --config webpack.renderer.config.js && webpack --config webpack.dt.config.js && webpack --config webpack.jury.config.js && webpack --config webpack.web.config.js",
+    "build:ci": "webpack --config webpack.main.config.js && webpack --config webpack.renderer.config.js && webpack --config webpack.dt.config.js && webpack --config webpack.jury.config.js && webpack --config webpack.web.config.js",
     "build:main": "webpack --config webpack.main.config.js",
-    "build:renderer": "webpack --config webpack.renderer.config.js && webpack --config webpack.dt.config.js && webpack --config webpack.web.config.js",
+    "build:renderer": "webpack --config webpack.renderer.config.js && webpack --config webpack.dt.config.js && webpack --config webpack.jury.config.js && webpack --config webpack.web.config.js",
     "build:dt": "webpack --config webpack.dt.config.js",
+    "build:jury": "webpack --config webpack.jury.config.js",
     "build:web": "webpack --config webpack.web.config.js",
     "dev": "concurrently \"npm run dev:main\" \"npm run dev:renderer\"",
     "dev:main": "webpack --watch --mode development --config webpack.main.config.js",
@@ -172,14 +173,14 @@
   },
   "dependencies": {
     "better-sqlite3-multiple-ciphers": "^13.2.0",
-    "lucide-react": "^1.91.0",
+    "lucide-react": "^1.94.0",
     "selfsigned": "^5.5.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@electron/rebuild": "^4.2.1",
     "@eslint/js": "^10.0.1",
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.15",
@@ -196,7 +197,7 @@
     "concurrently": "^10.1.0",
     "copy-webpack-plugin": "^14.0.0",
     "css-loader": "^7.1.5",
-    "electron": "^45.7.0",
+    "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
@@ -208,7 +209,7 @@
     "fake-indexeddb": "^6.2.9",
     "globals": "^17.15.0",
     "html-webpack-plugin": "^5.6.8",
-    "immer": "^11.2.14",
+    "immer": "^11.2.15",
     "jsdom": "^31.3.0",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.9",
@@ -231,21 +232,19 @@
     "uuid": "^14.0.3",
     "vitest": "^5.1.0",
     "wait-on": "^9.5.1",
-    "webpack": "^5.113.0",
+    "webpack": "^5.114.1",
     "webpack-bundle-analyzer": "^5.4.3",
     "webpack-cli": "^7.3.3",
-    "webpack-dev-server": "^6.3.0",
+    "webpack-dev-server": "^6.4.1",
     "xmllint-wasm": "5.3.0",
     "zod": "^4.6.7",
     "zustand": "^5.1.0"
   },
   "overrides": {
     "app-builder-lib": {
-      "tar": "^8.1.5",
-      "@electron/rebuild": {
-        "tar": "^7.5.23"
-      }
+      "tar": "^8.1.9"
     },
+    "node-gyp": "^13.2.0",
     "eslint-plugin-react": {
       "eslint": "$eslint"
     },

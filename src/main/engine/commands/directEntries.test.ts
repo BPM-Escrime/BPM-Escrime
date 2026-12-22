@@ -893,7 +893,7 @@ d('numéros de série et entrée qui complète l’effectif (23.2, épée hommes
       }
 
       it('classés aux deux dernières places de la nationale (ordre d’entrée), derrière forfait et abandon des entrées directes, devant les éliminés d’avant ; FFF et XML ffe / fie suivent', async () => {
-        const { id, r, x, restant, fie, ffe, issued } = await withWithdrawals(true);
+        const { id, r, x, fie, ffe, issued } = await withWithdrawals(true);
         expect(db.getFencer(x)!.exclusionReason).not.toBe('dns');
         const final = resultsData(ctx, id).finalRanking;
         const order = final.map(e => e.fencer.id);

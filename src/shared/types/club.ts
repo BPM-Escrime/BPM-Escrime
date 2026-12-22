@@ -82,6 +82,8 @@ export interface Club {
   weapon?: ClubWeaponCode;
   /** Armes du club (codes E, F, S, L, A = escrime artistique) ; vide = non renseigné */
   weapons?: string[];
+  /** Pondération des combats de compétition dans le classement du club (docs/adr/0100) ; absent : désactivée */
+  competitionWeight?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -105,6 +107,8 @@ export interface ClubUpdate {
   stripCount?: number;
   weapon?: ClubWeaponCode | null;
   weapons?: string[];
+  /** Pondération des compétitions dans le classement (docs/adr/0100) ; null : désactivée */
+  competitionWeight?: number | null;
 }
 
 /** Identité du club : en-tête des cartes de membre */
@@ -284,17 +288,37 @@ export type ClubBoutStatus = 'pending' | 'in_progress' | 'finished' | 'cancelled
 export type ClubEntryMode = 'referee' | 'self' | 'master';
 
 /** Combat libre sur une piste */
+/** Origine d'un combat du club (docs/adr/0100) */
+export type ClubBoutSource = 'club' | 'competition';
+
+/** Adversaire hors club d'un combat de compétition (nom libre) */
+export interface ClubBoutOpponent {
+  name: string;
+  club?: string;
+  license?: string;
+}
+
 export interface ClubBout {
   id: string;
   sessionId: string;
   /** Date de la séance (dénormalisée pour les filtres par période) */
   date: string;
   strip?: number;
-  memberAId: string;
-  memberBId: string;
+  /** Membre du club du côté A / B ; null : adversaire hors club (docs/adr/0100), l'autre côté est membre */
+  memberAId: string | null;
+  memberBId: string | null;
   scoreA: number;
   scoreB: number;
   maxScore: number;
+  /** Origine : absent = combat de salle ; « competition » = compétition importée (docs/adr/0100) */
+  source?: ClubBoutSource;
+  /** Compétition : identifiant stable de l'épreuve source et du match (clé d'idempotence) */
+  competitionRef?: string;
+  sourceMatchId?: string;
+  /** Compétition : phase (poule, tableau, tour) */
+  phase?: string;
+  /** Côté hors club d'un combat de compétition : identité en nom libre */
+  opponent?: ClubBoutOpponent;
   /** Vainqueur (égalité possible : null) */
   winnerId: string | null;
   status: ClubBoutStatus;
@@ -363,6 +387,8 @@ export interface ClubBoutFilter {
   from?: string;
   to?: string;
   weapon?: Weapon;
+  /** Origine des combats : salle ou compétition importée (docs/adr/0100) ; absent : tous */
+  source?: ClubBoutSource;
   /** Inclure combats non terminés (défaut : false) */
   includeUnfinished?: boolean;
 }
@@ -386,6 +412,8 @@ export interface ClubMemberStats {
   draws: number;
   /** Victoires / combats (0..1) */
   winRate: number;
+  /** Taux pondéré des compétitions (docs/adr/0100) ; présent seulement si la pondération est active */
+  weightedWinRate?: number;
   touchesScored: number;
   touchesReceived: number;
   /** TD - TR */
@@ -426,7 +454,10 @@ export interface ClubZoneCounts {
 
 /** Face-à-face entre deux membres */
 export interface ClubHeadToHead {
+  /** Identifiant du membre, ou clé `ext:…` d'un adversaire hors club (docs/adr/0100) */
   opponentId: string;
+  /** Nom de l'adversaire hors club (docs/adr/0100) */
+  opponentName?: string;
   bouts: number;
   victories: number;
   defeats: number;
@@ -464,6 +495,8 @@ export interface ClubTimelineSession {
 /** Combat terminé d'un membre, avec la forme glissante (courbe de forme) */
 export interface ClubFormPoint {
   boutId: string;
+  /** Combat d'une compétition importée (ADR-0100) */
+  competition?: boolean;
   sessionId: string;
   date: string;
   opponentId: string;
@@ -768,4 +801,111 @@ export interface SimulatedLoan {
   returnedOn?: string;
   conditionOut: ClubItemCondition;
   conditionIn?: ClubItemCondition;
+}
+
+// ─── Import d'une compétition (docs/adr/0100) ───────────────────────────────
+
+/** Épreuve d'un `.bpm` importée dans le club */
+export interface ClubCompetitionRef {
+  /** Identifiant stable de l'épreuve source (clé d'idempotence) */
+  ref: string;
+  title: string;
+  /** Date ISO AAAA-MM-JJ */
+  date: string;
+  weapon?: ClubWeaponCode;
+  /** Séance fictive de l'épreuve (kind « competition ») */
+  sessionId: string;
+}
+
+/** Un import = un fichier `.bpm` (empreinte SHA-256) */
+export interface ClubCompetitionImport {
+  id: string;
+  clubId: string;
+  fileName: string;
+  fileHash: string;
+  importedAt: string;
+  competitions: ClubCompetitionRef[];
+  /** Combats ajoutés, membres touchés, matchs écartés */
+  bouts: number;
+  members: number;
+  skipped: number;
+  /** Palmarès des membres pour ces épreuves (rempli par la liste des imports) */
+  results?: ClubCompetitionResult[];
+}
+
+/** Palmarès : rang final d'un membre dans une épreuve importée */
+export interface ClubCompetitionResult {
+  id: string;
+  clubId: string;
+  importId: string;
+  memberId: string;
+  competitionRef: string;
+  title: string;
+  date: string;
+  weapon?: ClubWeaponCode;
+  category?: string;
+  /** Rang final ; absent : non classé */
+  rank?: number;
+  participants: number;
+}
+
+/** Tireur d'une épreuve du `.bpm` et son rapprochement avec un membre (aperçu d'import) */
+export interface ClubCompetitionPreviewFencer {
+  /** Clé stable du tireur (licence, sinon nom et année) : clé des correspondances */
+  key: string;
+  /** « NOM Prénom » tel qu'affiché */
+  name: string;
+  firstName: string;
+  lastName: string;
+  license?: string;
+  club?: string;
+  status: 'matched' | 'ambiguous' | 'unknown';
+  memberId?: string;
+  by?: 'license' | 'name' | 'saved';
+  candidateIds?: string[];
+  /** Tireur ignoré par un choix gardé */
+  ignored?: boolean;
+}
+
+/** Épreuve d'un `.bpm` vue avant l'import */
+export interface ClubCompetitionPreviewItem {
+  ref: string;
+  title: string;
+  date: string;
+  weapon?: ClubWeaponCode;
+  category?: string;
+  isTeamEvent: boolean;
+  /** Épreuve déjà importée (autre fichier ou même fichier) */
+  alreadyImported: boolean;
+  /** Combats retenus, dont déjà présents (non ajoutés) */
+  bouts: number;
+  duplicates: number;
+  /** Matchs écartés : bye, non terminé, sans score, forfait / abandon, aucun membre */
+  skipped: {
+    bye: number;
+    not_finished: number;
+    no_score: number;
+    forfeit: number;
+    no_member: number;
+  };
+  /** Membres concernés (combats et palmarès) */
+  memberIds: string[];
+  fencers: ClubCompetitionPreviewFencer[];
+}
+
+/** Aperçu d'un `.bpm` avant l'import dans le club : rien n'est écrit */
+export interface ClubCompetitionPreview {
+  fileHash: string;
+  /** Ce fichier exact a déjà été importé */
+  alreadyImported: boolean;
+  competitions: ClubCompetitionPreviewItem[];
+}
+
+/** Compte rendu d'un import de compétition */
+export interface ClubCompetitionImportReport {
+  import: ClubCompetitionImport;
+  /** Combats déjà présents (ré-import), non ajoutés */
+  duplicates: number;
+  /** Ce fichier exact avait déjà été importé : rien n'est écrit */
+  alreadyImported: boolean;
 }

@@ -274,6 +274,14 @@ export const artisticOperations = {
     permissions: ['competition:read'],
     mcp: { name: 'get_artistic_state', title: 'État artistique de l’épreuve' },
   }),
+  listArtisticJudgeAccounts: query({
+    description:
+      'Comptes du poste qu’on peut lier à un juge du jury : identifiant et nom de connexion des comptes qui voient cette épreuve (ni rôle, ni mot de passe). Poste sans comptes : liste vide. Sert à composer le jury avec « accounts » (ADR-0097).',
+    input: z.object({ competitionId: CompetitionId }),
+    output: z.array(z.object({ accountId: z.string(), login: z.string() })),
+    permissions: [GROUPE_COMPETITION],
+    mcp: { name: 'list_artistic_judge_accounts', title: 'Comptes liables à un juge artistique' },
+  }),
   setArtisticProfile: command({
     description:
       'Pose le profil de notation de l’épreuve artistique (figé dès la première prestation). N3 refusé si le profil ne le permet pas ; « dropExtremes » retire la meilleure et la plus mauvaise note du jury (résultat provisoire tant que la règle n’est pas confirmée).',
@@ -472,6 +480,52 @@ export const artisticOperations = {
     }),
     permissions: ['competition:read'],
     mcp: { name: 'get_artistic_ballot', title: 'Bulletin d’un juge artistique' },
+  }),
+  configureArtisticJuryAccess: command({
+    description:
+      'Ouvre ou ferme l’espace « Jury » de la saisie distante de l’épreuve artistique et tire les codes d’accès des juges : un code par juge du jury, rendu une seule fois (le serveur n’en garde que l’empreinte, en mémoire, jamais au journal). « regenerate » remplace tous les codes. Fermer, recomposer le jury, régénérer ou arrêter le serveur invalide codes et sessions (ADR-0098).',
+    input: z.object({
+      competitionId: CompetitionId,
+      enabled: z.boolean().optional(),
+      regenerate: z.boolean().optional(),
+      dryRun: DryRun,
+      commandId: CommandId,
+    }),
+    output: z.object({
+      dryRun: z.boolean(),
+      enabled: z.boolean(),
+      /** Codes tirés par cet appel : vide si aucun n'a été tiré */
+      codes: z.array(z.object({ judgeId: z.string(), code: z.string() })),
+    }),
+    permissions: [GROUPE_COMPETITION],
+    mcp: {
+      name: 'configure_artistic_jury_access',
+      title: 'Accès des juges par code (saisie distante)',
+    },
+  }),
+  getArtisticJuryAccessStatus: query({
+    description:
+      'État de l’espace « Jury » de la saisie distante : serveur démarré, espace ouvert, juges dont le code est actif et jurés connectés (ADR-0098). Aucun code.',
+    input: z.object({ competitionId: CompetitionId }),
+    output: z.object({
+      running: z.boolean(),
+      enabled: z.boolean(),
+      judgeIds: z.array(z.string()),
+    }),
+    permissions: ['competition:read'],
+    mcp: { name: 'get_artistic_jury_access_status', title: 'État de l’accès des juges par code' },
+  }),
+  getArtisticSeat: query({
+    description:
+      'Place de l’appelant dans le jury d’une épreuve artistique : poste local (« station »), Direction technique (« directorate »), compte lié à un juge (« judge ») ou compte sans lien (« none »). Rend le juge lié (absent pour le poste local) et si ce juge préside. Sert à ouvrir la vue du juge sur tablette (ADR-0097 § 7) ; aucune note.',
+    input: z.object({ competitionId: CompetitionId }),
+    output: z.object({
+      kind: z.enum(['station', 'directorate', 'judge', 'none']),
+      judgeId: z.string().nullable(),
+      president: z.boolean(),
+    }),
+    permissions: ['competition:read'],
+    mcp: { name: 'get_artistic_seat', title: 'Place dans le jury artistique' },
   }),
   reportArtisticPenalty: command({
     description:

@@ -67,6 +67,7 @@ interface ClubRow {
   weapon: string | null;
   weapons: string | null;
   strip_count: number | null;
+  competition_weight?: number | null;
   created_at: string;
   updated_at: string;
 }
@@ -135,8 +136,8 @@ interface BoutRow {
   session_id: string;
   date: string;
   strip: number | null;
-  member_a_id: string;
-  member_b_id: string;
+  member_a_id: string | null;
+  member_b_id: string | null;
   score_a: number;
   score_b: number;
   max_score: number;
@@ -155,6 +156,13 @@ interface BoutRow {
   salves_b?: number | null;
   cards_a?: string | null;
   cards_b?: string | null;
+  source?: string | null;
+  competition_ref?: string | null;
+  source_match_id?: string | null;
+  phase?: string | null;
+  opponent_name?: string | null;
+  opponent_club?: string | null;
+  opponent_license?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -256,11 +264,22 @@ function rowToBout(r: BoutRow): ClubBout {
     sessionId: r.session_id,
     date: r.date,
     strip: opt(r.strip),
-    memberAId: r.member_a_id,
-    memberBId: r.member_b_id,
+    memberAId: r.member_a_id ?? null,
+    memberBId: r.member_b_id ?? null,
     scoreA: r.score_a,
     scoreB: r.score_b,
     maxScore: r.max_score,
+    source: r.source === 'competition' ? 'competition' : 'club',
+    competitionRef: opt(r.competition_ref),
+    sourceMatchId: opt(r.source_match_id),
+    phase: opt(r.phase),
+    opponent: r.opponent_name
+      ? {
+          name: r.opponent_name,
+          club: opt(r.opponent_club),
+          license: opt(r.opponent_license),
+        }
+      : undefined,
     winnerId: r.winner_id,
     status: r.status as ClubBoutStatus,
     entryMode: entryMode(r.entry_mode),
@@ -320,6 +339,10 @@ export class ClubRepo {
       stripCount: clampInt(r.strip_count ?? 1, 1, MAX_STRIPS, 1),
       weapon: opt(oneWeapon(r.weapon)),
       weapons: normalizeExerciseWeapons(r.weapons ? r.weapons.split(',') : []),
+      competitionWeight:
+        typeof r.competition_weight === 'number' && r.competition_weight > 0
+          ? r.competition_weight
+          : undefined,
       createdAt: r.created_at,
       updatedAt: r.updated_at,
     };
@@ -421,6 +444,15 @@ export class ClubRepo {
       sets.push('weapon = ?');
       values.push(oneWeapon(data.weapon));
     }
+    if (data.competitionWeight !== undefined) {
+      // Pondération des compétitions (docs/adr/0100) : 0,1 à 10 ; null la désactive
+      sets.push('competition_weight = ?');
+      values.push(
+        data.competitionWeight === null
+          ? null
+          : Math.min(Math.max(Number(data.competitionWeight) || 1, 0.1), 10)
+      );
+    }
     if (data.weapons !== undefined) {
       // Liste des armes du club (E, F, S, L, A) ; l'arme par défaut des séances = 1re arme de compétition
       const list = normalizeExerciseWeapons(data.weapons);
@@ -454,6 +486,13 @@ export class ClubRepo {
       this.sql.run('DELETE FROM club_exercises WHERE club_id = ?', [id]);
       this.sql.run('DELETE FROM club_coaches WHERE club_id = ?', [id]);
       this.sql.run('DELETE FROM club_bouts WHERE club_id = ?', [id]);
+      for (const t of [
+        'club_competition_imports',
+        'club_competition_results',
+        'club_import_mappings',
+      ]) {
+        this.sql.run(`DELETE FROM ${t} WHERE club_id = ?`, [id]);
+      }
       this.sql.run('DELETE FROM club_sessions WHERE club_id = ?', [id]);
       this.sql.run('DELETE FROM club_loans WHERE club_id = ?', [id]);
       this.sql.run('DELETE FROM club_items WHERE club_id = ?', [id]);
@@ -634,6 +673,9 @@ export class ClubRepo {
     this.ensureOpen();
     this.sql.transaction(() => {
       this.sql.run('DELETE FROM club_bouts WHERE member_a_id = ? OR member_b_id = ?', [id, id]);
+      // Palmarès et correspondances d'import de compétition (docs/adr/0100)
+      this.sql.run('DELETE FROM club_competition_results WHERE member_id = ?', [id]);
+      this.sql.run('DELETE FROM club_import_mappings WHERE member_id = ?', [id]);
       this.sql.run('DELETE FROM club_attendance WHERE member_id = ?', [id]);
       // Prêts : le matériel reste compté tant qu'il n'est pas rendu, sans identité
       this.sql.run('UPDATE club_loans SET member_id = NULL WHERE member_id = ?', [id]);
@@ -865,7 +907,7 @@ export class ClubRepo {
     }
     return this.sql
       .queryAll<SessionRow>(
-        `SELECT * FROM club_sessions WHERE ${where.join(' AND ')}
+        `SELECT * FROM club_sessions WHERE ${where.join(' AND ')} AND kind = 'club'
          ORDER BY date DESC, opened_at DESC`,
         params
       )
@@ -1253,6 +1295,10 @@ export class ClubRepo {
       where.push('weapon = ?');
       params.push(w);
     }
+    if (filter.source === 'club' || filter.source === 'competition') {
+      where.push('source = ?');
+      params.push(filter.source);
+    }
     if (!filter.includeUnfinished) where.push(`status = 'finished'`);
     return this.sql
       .queryAll<BoutRow>(
@@ -1351,6 +1397,7 @@ export class ClubRepo {
     const b = this.getBout(id);
     if (!b) return null;
     if (b.status === 'cancelled') throw new Error('Combat annulé');
+    if (b.source === 'competition') throw new Error('Combat de compétition non modifiable');
     const scoreA = clampInt(result.scoreA, 0, MAX_SCORE, 0);
     const scoreB = clampInt(result.scoreB, 0, MAX_SCORE, 0);
     const explicit =

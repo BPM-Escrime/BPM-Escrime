@@ -16,14 +16,7 @@ import { pushActiveWave } from './wavesRemote';
 import { getCompetitionOrThrow } from './competitions';
 import { EVENT, recordEvents } from './eventLog';
 import { readSession } from './sessionView';
-import {
-  emitSession,
-  isLaser,
-  sessionPoolHistory,
-  sessionPools,
-  sessionRound,
-  writeSession,
-} from './sport';
+import { emitSession, sessionPoolHistory, sessionPools, sessionRound, writeSession } from './sport';
 
 /** Vagues de la session : clé `waves`, sinon ancienne clé des rapières (alias des épreuves enregistrées, F4e) */
 export const wavesOf = (session: Record<string, unknown>) =>

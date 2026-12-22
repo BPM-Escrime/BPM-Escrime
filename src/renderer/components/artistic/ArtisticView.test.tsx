@@ -20,6 +20,7 @@ const useIsArtistic = vi.fn();
 vi.mock('../../hooks/useArtisticState', () => ({
   useArtisticState: (...a: unknown[]) => useArtisticState(...a),
   useIsArtistic: (...a: unknown[]) => useIsArtistic(...a),
+  useArtisticSeat: () => ({ kind: 'station', judgeId: null, president: false }),
   useArtisticBallot: () => EMPTY_BALLOT,
   useArtisticDeliberation: () => null,
   useArtisticTiming: () => ({ timing: null, clockOffset: 0 }),
@@ -61,6 +62,7 @@ const perf = (over: object = {}) => ({
 });
 
 const stateOf = (over: object = {}) => ({
+  accounts: [] as { accountId: string; login: string }[],
   state: {
     profile: { profileId: 'laser-asl-ffe-2026-2027' },
     jury: { judgeIds: ['J1', 'J2'], presidentId: 'J1' },
@@ -88,6 +90,63 @@ const stateOf = (over: object = {}) => ({
 beforeEach(() => {
   run.mockClear();
   useArtisticState.mockReturnValue(stateOf());
+});
+
+describe('ArtisticView : liaison des juges aux comptes (ADR-0097 § 5)', () => {
+  const accounts = [
+    { accountId: 'a1', login: 'juge1' },
+    { accountId: 'a2', login: 'juge2' },
+  ];
+
+  it('sans compte du réseau : aucun sélecteur, la composition reste inchangée', () => {
+    run.mockClear();
+    render(<ArtisticView competition={competition} />);
+    expect(screen.queryByLabelText('artistic.judge_account J1')).toBeNull();
+    fireEvent.click(screen.getByText('artistic.compose_jury'));
+    expect(run).toHaveBeenCalledWith('composeArtisticJury', {
+      competitionId: 'c1',
+      judgeIds: ['J1', 'J2', 'J3', 'J4', 'J5'],
+      presidentId: 'J1',
+    });
+  });
+
+  it('un compte choisi pour un juge est transmis, et ne peut l’être pour deux juges', () => {
+    run.mockClear();
+    useArtisticState.mockReturnValue({ ...stateOf(), accounts });
+    render(<ArtisticView competition={competition} />);
+    fireEvent.change(screen.getByLabelText('artistic.judge_account J1'), {
+      target: { value: 'a1' },
+    });
+    const second = screen.getByLabelText('artistic.judge_account J2') as HTMLSelectElement;
+    const taken = Array.from(second.options).find(o => o.value === 'a1');
+    expect(taken?.disabled).toBe(true);
+    fireEvent.change(second, { target: { value: 'a2' } });
+    fireEvent.click(screen.getByText('artistic.compose_jury'));
+    expect(run).toHaveBeenCalledWith(
+      'composeArtisticJury',
+      expect.objectContaining({
+        accounts: [
+          { judgeId: 'J1', accountId: 'a1' },
+          { judgeId: 'J2', accountId: 'a2' },
+        ],
+      })
+    );
+  });
+
+  it('le jury en place affiche le login du compte lié', () => {
+    useArtisticState.mockReturnValue({
+      ...stateOf({
+        jury: {
+          judgeIds: ['J1', 'J2'],
+          presidentId: 'J1',
+          accounts: [{ judgeId: 'J2', accountId: 'a2' }],
+        },
+      }),
+      accounts,
+    });
+    render(<ArtisticView competition={competition} />);
+    expect(screen.getByText(/juge2/, { selector: 'small' })).toBeInTheDocument();
+  });
 });
 
 describe('ArtisticView : export des résultats', () => {

@@ -104,6 +104,17 @@ describe('--server : fonctions du poste au rôle admin (ADR-0060)', () => {
   });
 });
 
+describe('espace disque du serveur à la console web (ADR-0095 § 10)', () => {
+  it('getServerDiskUsage : servie à admin en --server, refusée aux autres rôles et hors --server', () => {
+    expect(STATION_NETWORK_REFUSED.has('getServerDiskUsage')).toBe(false);
+    expect(wsAccountRefusal('getServerDiskUsage', {}, admin, 's', true)).toBeNull();
+    expect(wsAccountRefusal('getServerDiskUsage', {}, assistant, 's', true)?.code).toBe(
+      'permission_denied'
+    );
+    expect(wsAccountRefusal('getServerDiskUsage', {}, admin, 's')?.code).toBe('permission_denied');
+  });
+});
+
 describe('--server : toute fonction du poste non refusée passe au rôle admin', () => {
   const allowed = (Object.keys(contract) as OperationName[]).filter(
     n =>

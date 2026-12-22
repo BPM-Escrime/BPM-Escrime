@@ -24,6 +24,10 @@ import { isLoopbackAddress, normalizeIp } from './network';
 import { sendHtmlPage } from './csp';
 import type { DatabaseManager } from '../../database';
 import { registerWsApi, WS_API_NAMESPACE, type WsPrincipal } from '../engine/api/wsAdapter';
+import { emitChangeVia } from '../mcp/mcpDomain';
+import { emitCompetitionEvent } from '../ipc/dbHandlers';
+import { juryAuthorOf } from '../engine/commands/artisticAccess';
+import type { JuryAccess } from './juryAccess';
 import type { CommandContext, DtViewPort } from '../engine/commands/context';
 import { logger, LogCategory } from '../../shared/services/logger';
 
@@ -65,6 +69,8 @@ export interface DtViewHost {
   readonly io: SocketIOServer;
   readonly db: DatabaseManager;
   readonly loginGuard: LoginGuard;
+  /** Espace Jury de l'escrime artistique (docs/adr/0098), branché sur le même /api */
+  readonly juryAccess: JuryAccess;
   readonly session: { competitionId?: string } | null;
   readonly MAX_SOCKETS_PER_IP: number;
   readonly SOCKET_EVENT_BURST: number;
@@ -78,6 +84,7 @@ export const DT_VIEW_CONTEXT_KEYS = {
     'io',
     'db',
     'loginGuard',
+    'juryAccess',
     'session',
     'MAX_SOCKETS_PER_IP',
     'SOCKET_EVENT_BURST',
@@ -154,11 +161,21 @@ export class DtViewAccess implements DtViewPort {
       clientIp: req => host.getClientIp(req),
       competitionId: served,
     });
-    this.attach(host.io, { db: host.db, emitChange: () => undefined }, served, {
-      maxSocketsPerIp: host.MAX_SOCKETS_PER_IP,
-      eventBurst: host.SOCKET_EVENT_BURST,
-      eventsPerSec: host.SOCKET_EVENTS_PER_SEC,
+    host.juryAccess.registerRoutes(host.app, {
+      loginGuard: host.loginGuard,
+      clientIp: req => host.getClientIp(req),
     });
+    this.attach(
+      host.io,
+      { db: host.db, emitChange: () => undefined },
+      served,
+      {
+        maxSocketsPerIp: host.MAX_SOCKETS_PER_IP,
+        eventBurst: host.SOCKET_EVENT_BURST,
+        eventsPerSec: host.SOCKET_EVENTS_PER_SEC,
+      },
+      host.juryAccess
+    );
   }
 
   registerRoutes(
@@ -215,14 +232,28 @@ export class DtViewAccess implements DtViewPort {
     io: SocketIOServer,
     ctx: CommandContext,
     competitionId: () => string | undefined,
-    limits: DtViewLimits
+    limits: DtViewLimits,
+    jury?: JuryAccess
   ): void {
     const nsp = io.of(WS_API_NAMESPACE);
     this.nsp = nsp;
+    jury?.bind(nsp);
     // Jeton d'abord : un socket refusé n'entre pas dans le décompte par IP
     registerWsApi(nsp, ctx, {
       competitionId,
-      authenticate: handshake => this.authenticate(handshake),
+      authenticate: handshake =>
+        this.authenticate(handshake) ?? jury?.authenticate(handshake) ?? null,
+      // Juré connecté par code (ADR-0098) : écritures au nom du juge, écran du poste prévenu
+      ...(jury
+        ? {
+            juryContext: (judgeId: string) => ({
+              ...ctx,
+              actor: { source: 'tablet' as const, author: juryAuthorOf(judgeId) },
+              emitChange: emitChangeVia((type, id) => emitCompetitionEvent(type, id)),
+            }),
+            juryValid: (p: Extract<WsPrincipal, { kind: 'jury' }>) => jury.isValid(p),
+          }
+        : {}),
     });
     limitSockets(nsp, limits);
   }

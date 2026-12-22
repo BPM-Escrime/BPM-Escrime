@@ -44,6 +44,9 @@ export function createClubApi(client: BpmClient) {
     updateClub: (clubId: string, details: ClubUpdate) =>
       c('updateClubDetails', { clubId, details }),
     deleteClub: (clubId: string) => c('deleteClub', { clubId }),
+    // Import d'une compétition (.bpm, docs/adr/0100)
+    listCompetitionImports: (clubId: string) => q('listClubCompetitionImports', { clubId }),
+    deleteCompetitionImport: (importId: string) => c('deleteClubCompetitionImport', { importId }),
     /** Club de démonstration simulé (#2512) */
     simulateClubSeason: (input: ClubSimulationRequest) => c('simulateClubSeason', input),
     // Cartes

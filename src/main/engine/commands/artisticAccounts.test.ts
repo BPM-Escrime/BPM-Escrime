@@ -665,4 +665,95 @@ d('comptes du réseau liés aux juges (docs/adr/0097)', () => {
     expect(state.jury.accounts).toEqual([]);
     await expect(call(local, 'submitArtisticBallot', ballot('j1', 8))).resolves.toBeTruthy();
   });
+  it('écran de liaison : liste les comptes qui voient l’épreuve, sans ceux d’une autre épreuve (ADR-0097 § 5)', async () => {
+    await call(local, 'createStationAccount', {
+      login: 'autre-epreuve',
+      password: PASSWORD,
+      role: 'assistant',
+      competitionIds: ['autre-competition'],
+    });
+    const list = await call(local, 'listArtisticJudgeAccounts', { competitionId });
+    const logins = list.map((a: { login: string }) => a.login);
+    expect(logins).toEqual(expect.arrayContaining(['juge1', 'juge2', 'juge3', 'sans-lien', 'dt']));
+    expect(logins).not.toContain('autre-epreuve');
+    // Identifiant et nom de connexion seulement : ni rôle, ni mot de passe, ni empreinte
+    for (const a of list) expect(Object.keys(a).sort()).toEqual(['accountId', 'login']);
+    expect(JSON.stringify(list)).not.toMatch(/role|password|hash|salt/i);
+  });
+
+  it('écran de liaison : jamais servi à un compte du réseau sans bail, ni au compte de saisie ni au public', () => {
+    const refusal = (role: 'assistant' | 'checkIn' | 'public' | 'competitionDirector') =>
+      wsAccountRefusal(
+        'listArtisticJudgeAccounts',
+        { competitionId: 'c1' },
+        { id: `compte-${role}`, role, competitionIds: [] },
+        'poste'
+      )?.code ?? 'ok';
+    expect(refusal('assistant')).toBe('permission_denied');
+    expect(refusal('checkIn')).toBe('permission_denied');
+    expect(refusal('public')).toBe('permission_denied');
+    // Même la Direction technique : requête d'orchestration, réservée au poste (ADR-0054)
+    expect(refusal('competitionDirector')).toBe('lease_required');
+    // L'admin d'un poste en --server n'y échappe pas : pas de bail, comme composeArtisticJury
+    for (const op of ['listArtisticJudgeAccounts', 'composeArtisticJury'])
+      expect(
+        wsAccountRefusal(
+          op,
+          { competitionId: 'c1' },
+          { id: 'compte-admin', role: 'admin', competitionIds: [] },
+          'poste',
+          true
+        )?.code
+      ).toBe('lease_required');
+  });
+
+  it('écran de liaison : vide sans compte du réseau, et épreuve inconnue refusée', async () => {
+    const bare: CommandContext = { db };
+    await expect(call(bare, 'listArtisticJudgeAccounts', { competitionId })).resolves.toEqual([]);
+    await expect(
+      call(local, 'listArtisticJudgeAccounts', { competitionId: 'inconnue' })
+    ).rejects.toMatchObject({ code: 'competition_not_found' });
+  });
+  it('place dans le jury : poste, juge lié, président, Direction liée ou non, compte sans lien (ADR-0097 § 7)', async () => {
+    const seat = (ctx: CommandContext) => call(ctx, 'getArtisticSeat', { competitionId });
+    await expect(seat(local)).resolves.toEqual({
+      kind: 'station',
+      judgeId: null,
+      president: false,
+    });
+    await expect(seat(as('juge1'))).resolves.toEqual({
+      kind: 'judge',
+      judgeId: 'j1',
+      president: true,
+    });
+    await expect(seat(as('juge2'))).resolves.toEqual({
+      kind: 'judge',
+      judgeId: 'j2',
+      president: false,
+    });
+    await expect(seat(as('sans-lien'))).resolves.toEqual({
+      kind: 'none',
+      judgeId: null,
+      president: false,
+    });
+    await expect(seat(as('dt'))).resolves.toEqual({
+      kind: 'directorate',
+      judgeId: null,
+      president: false,
+    });
+    // Direction technique liée à un juge : sa place porte ce juge, sans lui retirer la Direction
+    await call(local, 'composeArtisticJury', {
+      competitionId,
+      judgeIds: ['j1', 'j2', 'j3'],
+      presidentId: 'j1',
+      accounts: [{ judgeId: 'j3', accountId: acc.dt }],
+    });
+    await expect(seat(as('dt'))).resolves.toEqual({
+      kind: 'directorate',
+      judgeId: 'j3',
+      president: false,
+    });
+    // Aucune note dans la réponse
+    expect(Object.keys(await seat(as('dt'))).sort()).toEqual(['judgeId', 'kind', 'president']);
+  });
 });

@@ -17,6 +17,8 @@ import { ipcErrorText } from '../services/ipcError';
 import { DisplayOptionsPanel } from './remote/DisplayOptionsPanel';
 import { UrlCopyRow } from './remote/UrlCopyRow';
 import { DtViewPanel } from './remote/DtViewPanel';
+import { JuryAccessPanel } from './remote/JuryAccessPanel';
+import { useIsArtistic } from '../hooks/useArtisticState';
 import RemoteViewModeTabs from './remote/RemoteViewModeTabs';
 import { RSM_STYLES } from './remote/rsmStyles';
 import { StripPlanCard } from './remote/StripPlanCard';
@@ -133,6 +135,8 @@ const RemoteScoreManager: React.FC<RemoteScoreManagerProps> = (props: RemoteScor
   const editorSection = globalThemeSection === 'all' ? 'arena' : globalThemeSection;
   // Volets dépliables par section (état replié mémorisé localement)
   const { fold, collapsed, setAll } = useRemoteFolds();
+  // Épreuve artistique : accès des juges par code (ADR-0098)
+  const isArtistic = useIsArtistic(competition.id) === true;
 
   // Tous les hooks ont été appelés — retour null si l'onglet n'est pas visible
   if (!isVisible) return null;
@@ -527,6 +531,17 @@ const RemoteScoreManager: React.FC<RemoteScoreManagerProps> = (props: RemoteScor
               </div>
             </>
           )}
+
+        {isArtistic && (
+          <JuryAccessPanel
+            competitionId={competition.id}
+            serverUrl={serverUrl}
+            isRemoteActive={isRemoteActive}
+            copiedIndex={copiedIndex}
+            onCopy={copyToClipboard}
+            onQr={(url, label) => setActiveQR({ url, label })}
+          />
+        )}
 
         {isExpert &&
           fold('dtView')(

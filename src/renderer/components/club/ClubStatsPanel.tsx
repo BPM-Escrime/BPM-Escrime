@@ -6,9 +6,10 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, FileDown } from 'lucide-react';
+import { ArrowLeft, FileDown, FileSpreadsheet, FileUp } from 'lucide-react';
 import type {
   ClubBoutFilter,
+  ClubCompetitionResult,
   ClubMember,
   ClubMemberFeedback,
   ClubMemberReport,
@@ -31,7 +32,7 @@ import { useClubApi } from '../../api/clubApi';
 import { Button } from '../common/Button';
 import { TouchZoneHeatmap } from '../analytics/TouchZoneHeatmap';
 import { BodyZoneFigure } from './BodyZoneFigure';
-import { emptyBodyZoneCounts, touchZonesFromBody } from '../../../shared/domain/club/bodyZones';
+import { emptyBodyZoneCounts, touchZonesOf } from '../../../shared/domain/club/bodyZones';
 import { EmptyState } from '../common/EmptyState';
 import { ClubMemberTimeline } from './ClubMemberTimeline';
 import { localToday } from '../../../shared/utils/birthDate';
@@ -40,25 +41,28 @@ import {
   exportClubMemberSheetToPDF,
 } from '../../../shared/utils/pdfExport/clubStatsPdf';
 import { useToast } from '../Toast';
+const ClubCompetitionImportModal = React.lazy(() =>
+  import('./ClubCompetitionImportModal').then(m => ({ default: m.ClubCompetitionImportModal }))
+);
+import { memberStatsToRows } from '../../../shared/utils/clubMemberStatsRows';
+import { toCsv } from '../../../shared/utils/clubInventory';
+import { exportFileName } from '../../../shared/utils/fileNames';
+import { saveSpreadsheetFile, saveTextFile } from './clubFiles';
 
 type Scope = 'season' | 'quarter' | 'month' | 'session' | 'all';
 
 const today = () => localToday();
 const pct = (r: number) => `${Math.round(r * 100)} %`;
 const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
-/** Comptes par zone ; absents (ancien poste) → zéro */
-const NO_ZONES = { A: 0, B: 0, C: 0 };
-const zoneTotal = (z: { A: number; B: number; C: number } = NO_ZONES) => z.A + z.B + z.C;
 /**
  * Zones de touche A/B/C d'un mannequin : celles de la tablette (Sabre Laser) si comptées, sinon
  * déduites des zones du corps (ADR-0058)
  */
 const touchSplit = (
   zones: { A: number; B: number; C: number } | undefined,
-  corps: Parameters<typeof touchZonesFromBody>[0] | undefined
+  corps: Parameters<typeof touchZonesOf>[1]
 ) => {
-  const z =
-    zoneTotal(zones) > 0 ? (zones ?? NO_ZONES) : touchZonesFromBody(corps ?? emptyBodyZoneCounts());
+  const z = touchZonesOf(zones, corps);
   return { zoneA: z.A, zoneB: z.B, zoneC: z.C };
 };
 
@@ -124,10 +128,14 @@ export const ClubStatsPanel: React.FC<{ clubId: string; settings?: ClubSettings 
   const [remarks, setRemarks] = useState<ClubMemberFeedback[]>([]);
   // Catégories d'âge suivies (cours) : classement et séances de ces catégories
   const [range, setRange] = useState<AgeRange>({});
+  // Origine des combats (ADR-0100) : tous, salle ou compétitions importées
+  const [source, setSource] = useState<'' | 'club' | 'competition'>('');
+  const [importOpen, setImportOpen] = useState(false);
+  const [results, setResults] = useState<ClubCompetitionResult[]>([]);
 
   const filter = useMemo(
-    () => ({ ...scopeFilter(scope, sessionId), clubId }),
-    [scope, sessionId, clubId]
+    () => ({ ...scopeFilter(scope, sessionId), clubId, ...(source ? { source } : {}) }),
+    [scope, sessionId, clubId, source]
   );
 
   useEffect(() => {
@@ -160,6 +168,21 @@ export const ClubStatsPanel: React.FC<{ clubId: string; settings?: ClubSettings 
     void api.getMemberFeedback(selected).then(setRemarks);
   }, [api, selected]);
 
+  useEffect(() => {
+    if (!selected) return;
+    void api
+      .listCompetitionImports(clubId)
+      .then(list =>
+        setResults(
+          list
+            .flatMap(i => i.results ?? [])
+            .filter(r => r.memberId === selected)
+            .sort((a, b) => b.date.localeCompare(a.date))
+        )
+      )
+      .catch(() => setResults([]));
+  }, [api, clubId, selected, importOpen]);
+
   const byId = useMemo(() => new Map(members.map(m => [m.id, m])), [members]);
   const rows = useMemo(
     () =>
@@ -172,7 +195,10 @@ export const ClubStatsPanel: React.FC<{ clubId: string; settings?: ClubSettings 
   const sessionChoices = sessions.filter(s => rangesOverlap(s, range));
   const name = (id: string) => {
     const m = byId.get(id);
-    return m ? `${m.lastName} ${m.firstName}` : '?';
+    if (m) return `${m.lastName} ${m.firstName}`;
+    // Adversaire extérieur d'une compétition importée (`ext:…`)
+    const ext = report?.headToHead.find(h => h.opponentId === id)?.opponentName;
+    return ext ?? '?';
   };
 
   /** Libellé de la période pour l'en-tête du PDF */
@@ -204,6 +230,23 @@ export const ClubStatsPanel: React.FC<{ clubId: string; settings?: ClubSettings 
           opts
         );
       }
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : String(e), 'error');
+    }
+  };
+
+  /** Statistiques détaillées du membre ouvert (bilan, zones, combats, assiduité) → CSV ou Excel */
+  const exportDetail = async (kind: 'csv' | 'xlsx') => {
+    if (!selected || !report) return;
+    const rows = memberStatsToRows(
+      { name: name(selected), periodLabel: periodLabel(), report, opponentName: name, remarks },
+      t
+    );
+    const file = exportFileName(['stats-club', name(selected), periodLabel()], kind);
+    const title = t('club.export_menu');
+    try {
+      if (kind === 'csv') await saveTextFile(file, toCsv(rows), title, 'csv');
+      else await saveSpreadsheetFile(file, rows, title);
     } catch (e) {
       showToast(e instanceof Error ? e.message : String(e), 'error');
     }
@@ -243,6 +286,25 @@ export const ClubStatsPanel: React.FC<{ clubId: string; settings?: ClubSettings 
         </select>
       </label>
       <AgeRangeSelect value={range} onChange={setRange} />
+      <label className="form-label">
+        {t('clubStats.source')}
+        <select
+          className="form-input"
+          value={source}
+          onChange={e => setSource(e.target.value as typeof source)}
+        >
+          <option value="">{t('clubStats.source_all')}</option>
+          <option value="club">{t('clubStats.source_club')}</option>
+          <option value="competition">{t('clubStats.source_competition')}</option>
+        </select>
+      </label>
+      <Button
+        variant="ghost"
+        icon={<FileUp size={15} aria-hidden="true" />}
+        onClick={() => setImportOpen(true)}
+      >
+        {t('clubCompetition.open')}
+      </Button>
       {scope === 'session' && (
         <label className="form-label">
           {t('clubStats.session')}
@@ -267,11 +329,37 @@ export const ClubStatsPanel: React.FC<{ clubId: string; settings?: ClubSettings 
   if (selected) {
     return (
       <div className="club-members">
+        {importOpen && (
+          <React.Suspense fallback={null}>
+            <ClubCompetitionImportModal
+              clubId={clubId}
+              members={members}
+              onClose={() => setImportOpen(false)}
+              onChanged={() => void loadBoard()}
+            />
+          </React.Suspense>
+        )}
         <section className="club-card">
           <div className="club-row club-row--between">
             <h2 className="club-card-title">{name(selected)}</h2>
             <div className="club-row">
               {exportButton}
+              <Button
+                variant="ghost"
+                icon={<FileSpreadsheet size={15} aria-hidden="true" />}
+                disabled={!report}
+                onClick={() => void exportDetail('csv')}
+              >
+                {t('club.export_csv')}
+              </Button>
+              <Button
+                variant="ghost"
+                icon={<FileSpreadsheet size={15} aria-hidden="true" />}
+                disabled={!report}
+                onClick={() => void exportDetail('xlsx')}
+              >
+                {t('club.export_excel')}
+              </Button>
               <Button
                 variant="ghost"
                 icon={<ArrowLeft size={15} aria-hidden="true" />}
@@ -457,6 +545,36 @@ export const ClubStatsPanel: React.FC<{ clubId: string; settings?: ClubSettings 
           )}
         </section>
 
+        {results.length > 0 && (
+          <section className="club-card" aria-labelledby="club-palmares-title">
+            <h2 id="club-palmares-title" className="club-card-title">
+              {t('clubCompetition.palmares')}
+            </h2>
+            <table className="table">
+              <thead>
+                <tr>
+                  <th scope="col">{t('clubCompetition.col_date')}</th>
+                  <th scope="col">{t('clubCompetition.col_competition')}</th>
+                  <th scope="col">{t('clubCompetition.col_category')}</th>
+                  <th scope="col">{t('clubCompetition.col_rank')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {results.map(r => (
+                  <tr key={r.id}>
+                    <td>{r.date}</td>
+                    <td className="font-medium">{r.title}</td>
+                    <td>{r.category ?? '-'}</td>
+                    <td>
+                      {r.rank ? `${r.rank} / ${r.participants}` : t('clubCompetition.unranked')}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        )}
+
         <section className="club-card" aria-labelledby="club-h2h-title">
           <h2 id="club-h2h-title" className="club-card-title">
             {t('clubStats.head_to_head')}
@@ -496,6 +614,16 @@ export const ClubStatsPanel: React.FC<{ clubId: string; settings?: ClubSettings 
 
   return (
     <div className="club-members">
+      {importOpen && (
+        <React.Suspense fallback={null}>
+          <ClubCompetitionImportModal
+            clubId={clubId}
+            members={members}
+            onClose={() => setImportOpen(false)}
+            onChanged={() => void loadBoard()}
+          />
+        </React.Suspense>
+      )}
       <section className="club-card" aria-labelledby="club-board-title">
         <div className="club-row club-row--between">
           <h2 id="club-board-title" className="club-card-title">

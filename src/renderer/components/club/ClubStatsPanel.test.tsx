@@ -7,6 +7,11 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 vi.mock('../../hooks/useTranslation', () => import('../../testUtils/i18nMock'));
+const saveTextFile = vi.fn().mockResolvedValue(true);
+vi.mock('./clubFiles', async importOriginal => ({
+  ...(await importOriginal<typeof import('./clubFiles')>()),
+  saveTextFile: (...args: unknown[]) => saveTextFile(...args),
+}));
 import { ClubStatsPanel, scopeFilter } from './ClubStatsPanel';
 import { clubElectron } from '../../testUtils/clubBridge';
 
@@ -117,6 +122,19 @@ describe('ClubStatsPanel', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Retour au classement' }));
     expect(await screen.findByRole('heading', { name: 'Classement du club' })).toBeInTheDocument();
+  });
+
+  it('fiche membre : export CSV des statistiques détaillées', async () => {
+    render(<ClubStatsPanel clubId="c1" />);
+    fireEvent.click(await screen.findByText('ALPHA'));
+    await screen.findByText('2026-11');
+    fireEvent.click(screen.getByRole('button', { name: 'Exporter (CSV)' }));
+    await waitFor(() => expect(saveTextFile).toHaveBeenCalledTimes(1));
+    const [file, content, , ext] = saveTextFile.mock.calls[0] as [string, string, string, string];
+    expect(file).toMatch(/^stats-club_ALPHA.*\.csv$/);
+    expect(ext).toBe('csv');
+    expect(content).toContain('ALPHA X');
+    expect(content).toContain('BRAVO X;4;3;1;0;18;12');
   });
 
   it('fiche membre Sabre Laser : mannequins des touches portées et reçues (docs/adr/0031)', async () => {

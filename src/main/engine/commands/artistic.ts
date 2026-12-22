@@ -49,7 +49,16 @@ import { exportFileName } from '../../../shared/utils/fileNames';
 import { getCompetitionOrThrow } from './competitions';
 import { CommandError, type CommandContext } from './context';
 import { EVENT, readJournal, recordEvents } from './eventLog';
-import { keepJudges, requireOwnJudge, viewerOf, visibleJudgeIds } from './artisticAccess';
+import {
+  isNetworkActor,
+  juryAuthorOf,
+  juryJudgeOf,
+  keepJudges,
+  requireOwnJudge,
+  viewerOf,
+  visibleJudgeIds,
+} from './artisticAccess';
+import { canSeeCompetition, visibleCompetitions } from '../../../shared/domain/stations/accountsV2';
 
 type Ops = typeof artisticOperations;
 type In<N extends keyof Ops> = z.output<Ops[N]['input']>;
@@ -63,6 +72,11 @@ function stateOf(ctx: CommandContext, competitionId: string): ArtisticState {
   return projectArtistic(events as unknown as ArtisticReplayEvent[]);
 }
 
+/** Juges du jury composé (vide : jury non composé) */
+export function juryOf(ctx: CommandContext, competitionId: string): string[] {
+  return [...(stateOf(ctx, competitionId).jury?.judgeIds ?? [])];
+}
+
 /**
  * Événements du journal lus par un compte du réseau (`getCompetitionEvents`, événements joints à
  * `revision_conflict`) : le bulletin d'un autre juge perd ses notes (phrases, critères), comme
@@ -73,7 +87,7 @@ export function redactArtisticEvents<E extends { type: string; payload: Record<s
   competitionId: string,
   events: readonly E[]
 ): E[] {
-  if (ctx.actor?.source !== 'station' || !events.some(e => e.type === EVENT.ballotSubmitted)) {
+  if (!isNetworkActor(ctx) || !events.some(e => e.type === EVENT.ballotSubmitted)) {
     return [...events];
   }
   const visible = visibleJudgeIds(viewerOf(ctx, competitionId, stateOf(ctx, competitionId)));
@@ -341,6 +355,21 @@ export function getArtisticState(
   };
 }
 
+/**
+ * Comptes qu'on peut lier à un juge (ADR-0097 § 5) : ceux qui voient l'épreuve, identifiant et
+ * nom de connexion seulement. Poste sans comptes (tests, MCP, poste seul) : liste vide.
+ */
+export function listArtisticJudgeAccounts(
+  ctx: CommandContext,
+  input: In<'listArtisticJudgeAccounts'>
+): Out<'listArtisticJudgeAccounts'> {
+  const id = getCompetitionOrThrow(ctx, input.competitionId).id;
+  const accounts = ctx.station?.accounts?.list(false) ?? [];
+  return accounts
+    .filter(a => canSeeCompetition(visibleCompetitions(a), id))
+    .map(a => ({ accountId: a.id, login: a.login }));
+}
+
 export function getArtisticBallot(
   ctx: CommandContext,
   input: In<'getArtisticBallot'>
@@ -356,6 +385,20 @@ export function getArtisticBallot(
     phrases: (b?.phrases ?? []).map(p => ({ ...p })),
     criteria: { ...(b?.criteria ?? {}) },
   };
+}
+
+/** Place de l'appelant dans le jury (ADR-0097 § 7) : liens du jury et compte de l'acteur, aucune note */
+export function getArtisticSeat(
+  ctx: CommandContext,
+  input: In<'getArtisticSeat'>
+): Out<'getArtisticSeat'> {
+  const id = getCompetitionOrThrow(ctx, input.competitionId).id;
+  const state = stateOf(ctx, id);
+  const viewer = viewerOf(ctx, id, state);
+  if (viewer.kind === 'station') return { kind: 'station', judgeId: null, president: false };
+  const judgeId = viewer.judgeId;
+  const kind = viewer.kind === 'directorate' ? 'directorate' : judgeId ? 'judge' : 'none';
+  return { kind, judgeId, president: judgeId !== null && judgeId === state.jury?.presidentId };
 }
 
 export function setArtisticProfile(
@@ -507,6 +550,8 @@ export function composeArtisticJury(
       },
     },
   ]);
+  // Jury recomposé : les codes des juges de l'ancienne composition tombent (ADR-0098 § 2)
+  ctx.remote?.juryAccess?.(id)?.revokeCodes();
   return { dryRun: false };
 }
 
@@ -815,12 +860,30 @@ export function correctArtisticPenaltyReport(
   return { dryRun: false, incidentId };
 }
 
+/**
+ * Autorité d'une décision d'incident. Juré connecté par code : seul le président du jury tranche
+ * et lit la délibération ; l'autorité journalisée est son auteur `jury:<judgeId>`, jamais la valeur
+ * envoyée (ADR-0098 §§ 4 et 5). Poste et comptes : l'autorité déclarée.
+ */
+function juryAuthority(ctx: CommandContext, state: ArtisticState, declared: string): string {
+  const judge = juryJudgeOf(ctx);
+  if (judge === null) return declared;
+  if (!state.jury || state.jury.presidentId !== judge) {
+    throw new CommandError(
+      'artistic_judge_forbidden',
+      'Seul le président du jury voit la délibération et tranche les incidents'
+    );
+  }
+  return juryAuthorOf(judge);
+}
+
 export function decideArtisticIncident(
   ctx: CommandContext,
   input: WriteIn<'decideArtisticIncident'>
 ): Out<'decideArtisticIncident'> {
   const id = getCompetitionOrThrow(ctx, input.competitionId).id;
   const state = stateOf(ctx, id);
+  const authorityId = juryAuthority(ctx, state, input.authorityId);
   const { profile } = requireProfile(state);
   const perf = requirePerformance(state, input.performanceId);
   requireOpen(perf.status);
@@ -864,7 +927,7 @@ export function decideArtisticIncident(
         outcome,
         points,
         eliminated,
-        authorityId: input.authorityId,
+        authorityId,
       },
     },
   ]);
@@ -902,6 +965,7 @@ export function getArtisticDeliberation(
 ): Out<'getArtisticDeliberation'> {
   const id = getCompetitionOrThrow(ctx, input.competitionId).id;
   const state = stateOf(ctx, id);
+  juryAuthority(ctx, state, '');
   const { profile } = requireProfile(state);
   const perf = requirePerformance(state, input.performanceId);
   const formula = profile.scoreFormulaId;
@@ -1012,7 +1076,9 @@ const strip =
 export const artisticHandlers = {
   listArtisticProfiles: () => listArtisticProfiles(),
   getArtisticState,
+  listArtisticJudgeAccounts,
   getArtisticBallot,
+  getArtisticSeat,
   setArtisticProfile: strip<In<'setArtisticProfile'>, Out<'setArtisticProfile'>>(
     setArtisticProfile
   ),

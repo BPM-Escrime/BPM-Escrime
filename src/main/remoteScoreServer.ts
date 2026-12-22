@@ -6,7 +6,6 @@
 
 import express from 'express';
 import { Server as SocketIOServer, type Socket } from 'socket.io';
-import path from 'path';
 import {
   RemoteSession,
   RemoteScoreUpdate,
@@ -88,6 +87,7 @@ import { registerPageRoutes } from './remote/routes/pageRoutes';
 import { registerResultsRoutes } from './remote/routes/resultsRoutes';
 import { registerRegistrationRoutes } from './remote/routes/registrationRoutes';
 import { DT_VIEW_CONTEXT_KEYS, DtViewAccess, type DtViewHost } from './remote/dtView';
+import { JuryAccess } from './remote/juryAccess';
 import { registerPoolRoutes } from './remote/routes/poolRoutes';
 import { registerMatchRoutes } from './remote/routes/matchRoutes';
 import {
@@ -368,6 +368,8 @@ export class RemoteScoreServer {
   private checkinPassword: string | null = null;
   private checkinTokens: Map<string, number> = new Map(); // token → expiresAt
   readonly dtView = new DtViewAccess(); // Vue DT : contrat en lecture seule sur /api (ADR-0020)
+  // Espace Jury : codes par juge, saisie artistique sur /api (ADR-0098)
+  readonly juryAccess = new JuryAccess(() => this.session?.competitionId);
   // Espace formateurs (#989) : commentaires d'arbitrage, mot de passe indépendant des pistes
   private trainerEnabled: boolean = false;
   private trainerPassword: string | null = null;
@@ -1272,6 +1274,7 @@ export class RemoteScoreServer {
 
   public stop(): void {
     this.dtView.detach();
+    this.juryAccess.detach();
     return stopServer(this.lifecycleCtx);
   }
 
