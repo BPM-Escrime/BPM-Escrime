@@ -336,8 +336,8 @@ export class FencerRepo {
       cards: Array<{
         id: string;
         cardType: string;
-        reason: string;
-        cardGroup: number;
+        reason: string | null;
+        cardGroup: number | null;
         timestamp: string;
         pointsAwarded: number;
         resultingExclusion: boolean;
@@ -388,8 +388,8 @@ export class FencerRepo {
         .map(c => ({
           id: c.id as string,
           cardType: c.card_type as string,
-          reason: c.reason as string,
-          cardGroup: c.card_group as number,
+          reason: c.reason as string | null,
+          cardGroup: c.card_group as number | null,
           timestamp: c.timestamp as string,
           pointsAwarded: c.points_awarded as number,
           resultingExclusion: c.resulting_exclusion === 1,

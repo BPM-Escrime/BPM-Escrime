@@ -20,7 +20,11 @@ describe('MatchCardsPanel', () => {
       cardType,
       cardGroup,
     });
-    const query = vi.fn(async () => [card('c1', 'yellow', null), card('c2', 'black', 1)]);
+    const query = vi.fn(async (op: string) =>
+      op === 'getCompetition'
+        ? { weapon: 'E' }
+        : [card('c1', 'yellow', null), card('c2', 'black', 1)]
+    );
     const call = vi.fn(async () => ({}));
     render(
       <BpmClientProvider client={{ query, call } as unknown as BpmClient}>
@@ -34,6 +38,17 @@ describe('MatchCardsPanel', () => {
     expect(await screen.findByText(/matchCards.to_complete/)).toBeTruthy();
     const buttons = screen.getAllByRole('button', { name: 'matchCards.cancel' });
     expect(buttons).toHaveLength(1);
+    const select = screen.getByRole('combobox', { name: 'matchCards.reason' });
+    await waitFor(() => expect(select.querySelectorAll('option').length).toBeGreaterThan(1));
+    fireEvent.change(select, { target: { value: 'fie_body_contact' } });
+    await waitFor(() =>
+      expect(call).toHaveBeenCalledWith('giveMatchCard', {
+        competitionId: 'e1',
+        matchId: 'm1',
+        side: 'A',
+        reason: 'fie_body_contact',
+      })
+    );
     fireEvent.click(buttons[0]);
     await waitFor(() =>
       expect(call).toHaveBeenCalledWith('cancelMatchCard', {

@@ -18,8 +18,9 @@ feuille ne porte pas le groupe, obligatoire d'après le t.163.
    `give_match_card` et `cancel_match_card` :
    - `giveMatchCard { competitionId, matchId, side: 'A' | 'B', reason?, type?, score?, dryRun?,
 expectedRevision?, commandId? }` : exactement un de `reason` (type calculé par
-     `determineCardType` sur les cartons du tireur dans le match) ou `type` (appareil de piste,
-     sans motif, ou carton P) ;
+     `determineCardType` sur les cartons du tireur dans le match) ou `type` _(amendé le
+     2026-12-22, remplace « appareil de piste, sans motif, ou carton P »)_ (sans motif connu :
+     appareil, tablette, noir de fin de match ; ou carton P) ;
    - `cancelMatchCard`, écran et MCP seulement (ADR-0028 § 1) ; un noir s'annule par `reinstateFencer`
      (ADR-0028 § 4).
      _(Amendé le 2026-12-22, ajout)_ `score { scoreA, scoreB }` : carton noir de fin de match (§ 4).
@@ -61,7 +62,7 @@ expectedRevision?, commandId? }` : exactement un de `reason` (type calculé par
 ## Amendements
 
 ADR-0028 § 5 bis (carton P individuel) et ADR-0016 (chemins du carton noir), amendées dans la
-même PR, validés par le mainteneur le 2026-12-22 ;
+même PR, validés par le mainteneur le 2026-12-22.
 
 ## Conséquences
 

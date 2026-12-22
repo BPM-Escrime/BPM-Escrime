@@ -1183,7 +1183,7 @@ class RefereeAppBase {
     }
     const cardType = this.determineCardFromGroup(group, fencer);
     if (cardType === 'black') {
-      // Sabre Laser, récidive du 3e groupe (#2209) : noir, confirmé comme le bouton N
+      // Récidive du 3e groupe (t.167.2, Sabre Laser #2209) : noir, confirmé comme le bouton N
       document.getElementById('reason-selector-overlay').classList.remove('open');
       this._openRecidiveBlackCard(fencer, reason);
       return;

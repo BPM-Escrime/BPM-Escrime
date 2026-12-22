@@ -5884,6 +5884,7 @@
     "badge": "Compétition"
   },
   "matchCards": {
+    "reason": "Motif",
     "title": "Cartons du match",
     "group": "Groupe {{group}}",
     "to_complete": "Groupe à compléter",

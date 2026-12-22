@@ -5884,6 +5884,7 @@
     "badge": "Competition"
   },
   "matchCards": {
+    "reason": "Reason",
     "title": "Match cards",
     "group": "Group {{group}}",
     "to_complete": "Group to be completed",

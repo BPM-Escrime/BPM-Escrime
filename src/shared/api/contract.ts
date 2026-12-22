@@ -1224,8 +1224,8 @@ export const contract = {
             z.object({
               id: z.string(),
               cardType: z.string(),
-              reason: z.string(),
-              cardGroup: z.number(),
+              reason: z.string().nullable(),
+              cardGroup: z.number().nullable(),
               timestamp: z.string(),
               pointsAwarded: z.number(),
               resultingExclusion: z.boolean(),

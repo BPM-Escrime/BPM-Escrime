@@ -5884,6 +5884,7 @@
     "badge": "比賽"
   },
   "matchCards": {
+    "reason": "原因",
     "title": "本場紅黃牌",
     "group": "第 {{group}} 組",
     "to_complete": "組別待補",

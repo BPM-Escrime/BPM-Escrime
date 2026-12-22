@@ -46,6 +46,7 @@ describe('refereeCards.js cartons', () => {
     expect(C.cardFromGroup(1, { isModern: true, standardCards: ['red'] })).toBe('red');
     expect(C.cardFromGroup(2, { isModern: true, standardCards: [] })).toBe('red');
     expect(C.cardFromGroup(3, { isModern: true, standardCards: [] })).toBe('red');
+    expect(C.cardFromGroup(3, { isModern: true, history: { 3: 1 } })).toBe('black');
   });
 
   it('cardEffect : classique +3 / +5, blanc, 2e blanc -> jaune', () => {
@@ -175,7 +176,7 @@ describe('refereeCards.js passivité', () => {
   });
 
   it('cardFromGroup olympique : parité avec determineCardType (domain/penalties/cards.ts, #2207)', () => {
-    // Un motif FIE par groupe ; la récidive du 3e groupe (noir) passe par le bouton N
+    // Un motif FIE par groupe ; récidive du 3e groupe : noir, test cardFromGroup
     const reasonOf: Record<number, CardReason> = {
       1: CardReason.FIE_BODY_CONTACT,
       2: CardReason.FIE_UNARMED_ARM,

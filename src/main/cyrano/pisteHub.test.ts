@@ -886,6 +886,17 @@ describe('PisteHub — mode appareil maître (#1720)', () => {
       expect(arena().currentMatch).toMatchObject({ scoreA: 2, scoreB: 1 });
     });
 
+    it('piste OPP2 : liaison d’arène marquée « opp2 », source des cartons (ADR-0104)', () => {
+      const hubs = hub as unknown as { driver: { id: string } };
+      const id = hubs.driver.id;
+      Object.defineProperty(hubs.driver, 'id', { value: 'opp2', configurable: true });
+      setMode('manual');
+      expect(arena().cyrano?.protocol).toBe('opp2');
+      vi.mocked(recordDeviceMatchCards).mockClear();
+      tablet({ action: 'update_score', cardsA: ['yellow'], source: 'device' });
+      Object.defineProperty(hubs.driver, 'id', { value: id, configurable: true });
+    });
+
     it('card_given de la tablette : un carton par message ; rien à l’entraînement (ADR-0104)', () => {
       device(info('H', { id: short(ID.ef), score: 1 }, { id: short(ID.ab), score: 0 }));
       setMode('manual');

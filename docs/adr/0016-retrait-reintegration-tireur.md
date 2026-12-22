@@ -109,7 +109,8 @@ Les événements ne portent que des identifiants (RGPD).
 
 _(Amendé le 2026-12-22, remplace « l'appel, la poule, le tableau et le carton noir au tableau
 appellent `withdrawFencer` » et « le carton noir de la tablette, l'exclusion de l'appareil et
-l'abandon confirmé par le DT appellent `withdrawFencer` »)_ Le carton noir (écran, tablette,
+l'abandon confirmé par le DT appellent `withdrawFencer` » et « avec la source `tablet` ou
+`cyrano` »)_ Le carton noir (écran, tablette,
 appareil) appelle `giveMatchCard`, qui retire le tireur dans la même transaction
 ([ADR-0104](0104-cartons-individuels-moteur.md)).
 

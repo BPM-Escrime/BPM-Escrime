@@ -176,7 +176,8 @@ fautes du 1ᵉʳ groupe, **R** celles des 2ᵉ et 3ᵉ groupes ; le 4ᵉ groupe 
 | 3 (t.167)    | Rouge → Noir à la récidive                                                                                | Trouble de l'ordre sur la piste, combat non loyal, comportement antisportif             |
 | 4 (t.169)    | Noir                                                                                                      | Refus du salut, collusion, fraude, matériel aménagé                                     |
 
-La tablette donne le rouge au 3ᵉ groupe ; à la récidive, l'arbitre donne le noir par **N**.
+La tablette donne le rouge au 3ᵉ groupe ; à la récidive, elle ouvre la confirmation du carton
+noir.
 Le logiciel applique les articles t.165 à t.169 en entier, y compris pour les cartons des
 relais par équipes. Le motif est annoncé sur l'écran d'arène, avec mention « revalorisation »
 quand un blanc devient jaune (Sabre Laser). **Annuler** = carton donné sans annonce.
