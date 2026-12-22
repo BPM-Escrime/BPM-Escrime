@@ -279,6 +279,8 @@ export function finishArenaMatch(ctx: MatchFinishContext, arenaId: string): Fini
 
   arena.status = 'finished';
   arena.currentMatch.status = 'finished';
+  // Valeur écrite avec le score, exclusion comprise : jamais déduite du seul score (#2907)
+  arena.currentMatch.winner = culpritSide ? (culpritSide === 'A' ? 'B' : 'A') : finishWinner;
   arena.currentMatch.endTime = new Date();
 
   if (arena.startTime) {

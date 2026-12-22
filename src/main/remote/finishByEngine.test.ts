@@ -149,6 +149,8 @@ d('fin de match distante par le moteur, sans repli (#2151)', () => {
       vi.fn()
     );
     expect(res.status).not.toHaveBeenCalledWith(409);
+    // Vainqueur transmis avec le match terminé (overlay, #2907)
+    expect(remote.getArena('arena1')!.currentMatch).toMatchObject({ winner: 'A' });
     expect(db.eventLog.getSince(competitionId, before).map(e => e.type)).toEqual(['ScoreRecorded']);
     expect(listMatches({ db }, competitionId).find(m => m.matchId === current.id)?.state).toBe(
       'done'
