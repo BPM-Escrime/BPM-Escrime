@@ -441,14 +441,15 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
   const getMatchPosition = (match: TableauMatch): number => {
     if (viewMode === 'pending') return match.position;
 
-    return calculateMatchVerticalPosition(match.round, match.position, visualBaseRound);
+    // Petite finale : à la hauteur de la finale, dans la colonne à sa droite (#2931)
+    const slotRound = match.round === 3 ? 2 : match.round;
+    return calculateMatchVerticalPosition(slotRound, match.position, visualBaseRound);
   };
 
   // Affectation automatique des arbitres d'un tour (docs/adr/0084) : tours du tableau principal
-  // (hors petite finale et barrages), épreuve connue du moteur, écran non en lecture seule
-  const isMainRound = (round: number) =>
-    round >= 2 && round !== 3 && round <= (tableauSize || round);
-  const canAssignRound = (round: number) => !!competitionId && !readOnly && isMainRound(round);
+  // et petite finale (hors barrages), épreuve connue du moteur, écran non en lecture seule
+  const isTreeRound = (round: number) => round >= 2 && round <= (tableauSize || round);
+  const canAssignRound = (round: number) => !!competitionId && !readOnly && isTreeRound(round);
   const [replaceReferees, setReplaceReferees] = useState(false);
   // Pistes (#2928) : case sous les en-têtes de tour de l'arbre ; ailleurs, dans Options
   const stripsInRounds = !readOnly && viewMode === 'full' && !pyramidViewMode;
@@ -491,7 +492,7 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
             </span>
           )}
         </button>
-        {!readOnly && isMainRound(round) && (!!competitionId || arenaCount > 0) && (
+        {!readOnly && isTreeRound(round) && (!!competitionId || arenaCount > 0) && (
           <div className="tableau-round-referees">
             {canAssignRound(round) && (
               <TableauRoundReferees
@@ -569,14 +570,8 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
     rounds.push(r);
     r = r / 2;
   }
-  if ((thirdPlaceMatch || playAllPositions) && tableauSize >= 4) {
-    const finalIndex = rounds.indexOf(2);
-    if (finalIndex !== -1) {
-      rounds.splice(finalIndex, 0, 3);
-    } else {
-      rounds.push(3);
-    }
-  }
+  // Petite finale après la finale : entre les deux, elle masquait les liaisons (#2931)
+  if ((thirdPlaceMatch || playAllPositions) && tableauSize >= 4) rounds.push(3);
 
   const pendingMatches = matches.filter(m => m.fencerA && m.fencerB && !m.isBye && !m.winner);
   const pendingViewRounds: number[] =

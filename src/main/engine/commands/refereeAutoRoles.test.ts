@@ -66,7 +66,7 @@ function referees(competitionId: string, count: number) {
 }
 
 /** Poules jouées, tableau de 8 tiré : tour de 8 (quarts, 4 matchs), demies, finale */
-function toTableau(competitionId: string) {
+function toTableau(competitionId: string, thirdPlaceMatch = false) {
   for (let guard = 0; guard < 50; guard++) {
     const ready = listMatches(ctx, competitionId, { state: 'ready' }).filter(
       m => m.kind === 'pool'
@@ -75,7 +75,7 @@ function toTableau(competitionId: string) {
     for (const m of ready)
       recordScore(ctx, competitionId, { matchId: m.matchId, scoreA: 5, scoreB: 2 });
   }
-  buildBracket(ctx, competitionId, { thirdPlaceMatch: false });
+  buildBracket(ctx, competitionId, { thirdPlaceMatch });
 }
 
 /** Table des rôles : rencontre → [arbitre, rôle] rangés */
@@ -167,6 +167,44 @@ d('assignReferees scope tableauRound (ADR-0014, ADR-0084 §5)', () => {
     expect(new Set(posted).size).toBe(6);
     expect(out.unassignedMatches.map((u: { role: string }) => u.role)).toEqual(['A', 'A']);
     expect(out.warnings).toHaveLength(2);
+  });
+
+  it.each([
+    [2, 3],
+    [3, 2],
+  ])('tour %i puis %i : finale et petite finale simultanées (#2931)', async (first, then) => {
+    const comp = setup();
+    referees(comp.id, 1);
+    toTableau(comp.id, true);
+    const assign = (round: number, replace = false) =>
+      call('assignReferees', {
+        competitionId: comp.id,
+        scope: 'tableauRound',
+        round,
+        replace,
+      });
+    expect((await assign(first)).matchAssignments).toHaveLength(1);
+    for (const replace of [false, true]) {
+      const out = await assign(then, replace);
+      expect(out.matchAssignments).toEqual([]);
+      expect(out.unassignedMatches.map((u: { role: string }) => u.role)).toEqual(['P']);
+    }
+  });
+
+  it('petite finale : assistant et vidéo selon le réglage à partir des demies (#2931)', async () => {
+    const comp = setup();
+    referees(comp.id, 3);
+    toTableau(comp.id, true);
+    await call('setRefereeingSettings', {
+      competitionId: comp.id,
+      roles: { assistant: { fromRound: 4 }, video: { fromRound: 4 } },
+    });
+    const out = await call('assignReferees', {
+      competitionId: comp.id,
+      scope: 'tableauRound',
+      round: 3,
+    });
+    expect(out.matchAssignments.map((a: { role: string }) => a.role)).toEqual(['P', 'A', 'V']);
   });
 
   it('sans replace : matchs déjà arbitrés gardés, leurs arbitres occupés sur le tour', async () => {
