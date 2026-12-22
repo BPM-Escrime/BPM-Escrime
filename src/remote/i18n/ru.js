@@ -174,6 +174,7 @@
   'referee.incident_material': 'Техническая неисправность',
   'referee.incident_other': 'Иная чрезвычайная остановка',
   'referee.incident_abandon': 'Отказ / неявка',
+  'referee.incident_forfeit': 'Неявка',
   'referee.incident_active': 'Бой приостановлен',
   'referee.incident_resume': 'Продолжить бой',
   'referee.incident_resumed': 'Бой продолжен',

@@ -39,6 +39,7 @@
             <button type="button" class="modal-btn" data-click="refereeApp.confirmIncident" data-args='["other"]'>${escHtml(T('referee.incident_other'))}</button>
           </div>
           <p class="incident-sub">${escHtml(T('referee.incident_abandon_hint'))}</p>
+          <p class="incident-forfeit">${escHtml(T('referee.incident_forfeit'))}</p>
           <div class="incident-options">
             <button type="button" class="modal-btn" data-click="refereeApp.confirmIncident" data-args='["abandon","A"]'><span id="incident-fencer-a">A</span></button>
             <button type="button" class="modal-btn" data-click="refereeApp.confirmIncident" data-args='["abandon","B"]'><span id="incident-fencer-b">B</span></button>

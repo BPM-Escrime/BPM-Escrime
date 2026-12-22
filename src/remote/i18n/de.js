@@ -177,6 +177,7 @@
   'referee.incident_material': 'Materialproblem',
   'referee.incident_other': 'Sonstiger außergewöhnlicher Halt',
   'referee.incident_abandon': 'Aufgabe / Forfait',
+  'referee.incident_forfeit': 'Forfait',
   'referee.incident_active': 'Kampf unterbrochen',
   'referee.incident_resume': 'Kampf fortsetzen',
   'referee.incident_resumed': 'Kampf fortgesetzt',

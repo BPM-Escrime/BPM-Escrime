@@ -163,6 +163,7 @@
   'referee.incident_material': '器材問題',
   'referee.incident_other': '其他特殊暫停',
   'referee.incident_abandon': '棄權／缺席',
+  'referee.incident_forfeit': '缺席',
   'referee.incident_active': '比賽已暫停',
   'referee.incident_resume': '恢復比賽',
   'referee.incident_resumed': '比賽已恢復',

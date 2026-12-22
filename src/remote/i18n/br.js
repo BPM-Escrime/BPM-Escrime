@@ -172,6 +172,7 @@
   'referee.incident_material': 'Kudenn pezhiadur',
   'referee.incident_other': 'Arsav dibar all',
   'referee.incident_abandon': 'Dilezel / forfed',
+  'referee.incident_forfeit': 'Forfed',
   'referee.incident_active': 'Emgann ehanet',
   'referee.incident_resume': "Kenderc'hel gant an emgann",
   'referee.incident_resumed': "Emgann kenderc'het",
