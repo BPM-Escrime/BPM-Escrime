@@ -135,8 +135,10 @@ Capture en épée, chrono en pause. Les boutons de touche sont décrits au § 3.
   25 par défaut, réglable dans la formule (15 à 50).
 - **Carton avant le départ du chrono** (B/J/R, toutes armes) : le match s'ouvre chrono
   arrêté et les touches de pénalité comptent ; **Démarrer** lance ensuite le chrono.
-- **Appui long** sur un bouton carton : retire le dernier carton du tireur et restitue
-  les points accordés. Appui long sur **P** : retire le dernier carton de passivité.
+- **Carton enregistré** dès qu'il est donné (journal de l'épreuve) : la tablette ne le retire
+  plus (appui long, **Annuler**). Le Directoire technique l'annule au poste (saisie du score du
+  match) ; le carton noir s'annule en réintégrant le tireur. Au serveur d'entraînement, l'appui
+  long retire encore le dernier carton et restitue les points.
 - **Vainqueur du P-noir** : meilleur score ; à égalité, le mieux classé au départ ; sinon
   tirage au sort. Au tableau, dès M15 (FFE, règlement de l'arbitrage 4.3.2), « au départ »
   désigne le rang du tirage du tableau en cours ; en poule, en M13 et moins, ou sans rang du
