@@ -1,6 +1,6 @@
 # ADR-0016 — Retrait et réintégration d'un tireur : `withdrawFencer`, `reinstateFencer`
 
-- **Statut** : Acceptée (revue du mainteneur, #2056, 2026-11-21)
+- **Statut** : Acceptée (revue du mainteneur, #2056, 2026-11-21); amendée le 2026-12-22 par l'[ADR-0104](0104-cartons-individuels-moteur.md) (carton noir par `giveMatchCard` ; prend effet avec le lot des commandes ; validé par le mainteneur le 2026-12-22)
 - **Date** : 2026-11-21
 - **Tickets** : #1980, #1981
 
@@ -11,16 +11,16 @@ plusieurs chemins ([ADR-0005](0005-journal-un-fait-un-chemin.md)). Le pointage e
 passent déjà par `checkIn` et `recordScore` (#2052, #2055). Le statut d'un tireur retiré, lui,
 s'écrit à huit endroits, et aucun ne journalise le fait :
 
-| Origine | Chemin d'écriture | Effet sur les matchs |
-|---|---|---|
-| Appel : statut choisi dans la liste | `CompetitionView.tsx:376` → `handleFencerForfeit` + `db:updateFencer` | Matchs de poule restants perdus, à l'écran ; DNS si aucun match commencé (`checkInStatusUpdate`) |
-| Poule : abandon, forfait, exclusion d'un tireur | `CompetitionPoolCard.tsx:174` → `handleFencerForfeit` + `specialStatusPatch` | Idem |
-| Score avec statut du perdant | `recordScore` (`specialStatus`, `sport.ts:426`, `:683`) | Poule : matchs restants perdus. Tableau : vainqueur propagé |
-| Tableau : statut spécial d'un match | `TableauView.tsx:229` (`handleSpecialStatus`) | Match perdu, vainqueur propagé, à l'écran |
-| Carton noir au tableau | `TableauPhase.tsx:134` → `db:updateFencer` | Aucun, géré à part par la saisie du match |
-| Carton noir de la tablette | `matchRoutes.ts:463` → `db.updateFencer` + `remote:fencer_excluded` → `handleFencerForfeit` à l'écran | Matchs restants perdus, à l'écran |
-| Exclusion signalée par l'appareil de piste | `applyDeviceExclusion` (`matchFinish.ts:139`) → même suite | Idem |
-| Abandon signalé par l'appareil, confirmé par le DT | `proposeAbandonToDT` (`matchFinish.ts:188`) → `useRemoteScoreSync.ts:317` | Idem |
+| Origine                                            | Chemin d'écriture                                                                                     | Effet sur les matchs                                                                             |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Appel : statut choisi dans la liste                | `CompetitionView.tsx:376` → `handleFencerForfeit` + `db:updateFencer`                                 | Matchs de poule restants perdus, à l'écran ; DNS si aucun match commencé (`checkInStatusUpdate`) |
+| Poule : abandon, forfait, exclusion d'un tireur    | `CompetitionPoolCard.tsx:174` → `handleFencerForfeit` + `specialStatusPatch`                          | Idem                                                                                             |
+| Score avec statut du perdant                       | `recordScore` (`specialStatus`, `sport.ts:426`, `:683`)                                               | Poule : matchs restants perdus. Tableau : vainqueur propagé                                      |
+| Tableau : statut spécial d'un match                | `TableauView.tsx:229` (`handleSpecialStatus`)                                                         | Match perdu, vainqueur propagé, à l'écran                                                        |
+| Carton noir au tableau                             | `TableauPhase.tsx:134` → `db:updateFencer`                                                            | Aucun, géré à part par la saisie du match                                                        |
+| Carton noir de la tablette                         | `matchRoutes.ts:463` → `db.updateFencer` + `remote:fencer_excluded` → `handleFencerForfeit` à l'écran | Matchs restants perdus, à l'écran                                                                |
+| Exclusion signalée par l'appareil de piste         | `applyDeviceExclusion` (`matchFinish.ts:139`) → même suite                                            | Idem                                                                                             |
+| Abandon signalé par l'appareil, confirmé par le DT | `proposeAbandonToDT` (`matchFinish.ts:188`) → `useRemoteScoreSync.ts:317`                             | Idem                                                                                             |
 
 L'annulation suit trois chemins de plus :
 
@@ -106,6 +106,12 @@ On ajoute deux types à l'union du journal ([ADR-0007](0007-format-evenement.md)
 Les événements ne portent que des identifiants (RGPD).
 
 ### Tous les chemins passent par les commandes
+
+_(Amendé le 2026-12-22, ajout)_ Avec le lot des commandes de
+l'[ADR-0104](0104-cartons-individuels-moteur.md), le carton noir (écran, tablette, appareil)
+appelle `giveMatchCard`, qui retire le tireur dans la même transaction, au lieu d'appeler
+`withdrawFencer`. L'abandon confirmé par le DT ne change pas. Jusqu'à ce lot, les phrases
+ci-dessous s'appliquent.
 
 - **Écran** : l'appel, la poule, le tableau et le carton noir au tableau appellent
   `withdrawFencer`. La réactivation depuis l'appel appelle `reinstateFencer`. L'écran relit la

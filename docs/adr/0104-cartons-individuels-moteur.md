@@ -1,0 +1,66 @@
+# ADR-0104 — Les cartons des matchs individuels passent par le moteur
+
+- **Statut** : Proposée (questions tranchées par le mainteneur le 2026-12-22)
+- **Date** : 2026-12-22
+- **Tickets** : #2187 ; suite annoncée par l'[ADR-0028](0028-cartons-equipe-moteur.md) (question 7)
+
+## Contexte
+
+Les cartons d'équipe et de relais sont des faits du journal (ADR-0028). Ceux des matchs
+individuels ne le sont pas : à la fin d'un match, `matchFinish.ts` les envoie à
+`recordMatchEvents` avec le motif `unknown`, le groupe 1 et 0 point. L'escalade est perdue et la
+feuille ne porte pas le groupe, obligatoire d'après le t.163.
+
+## Décision
+
+1. **Commandes** ([ADR-0008](0008-nommage-contrat.md)), droit `score:write_pool` ou
+   `score:write_tableau` ou `score:write_sabre_laser` selon le match ([ADR-0029](0029-multi-poste-roles-bail.md)), outils MCP
+   `give_match_card` et `cancel_match_card` :
+   - `giveMatchCard { competitionId, matchId, side: 'A' | 'B', reason?, type?, dryRun?,
+expectedRevision?, commandId? }` : exactement un de `reason` (type calculé par
+     `determineCardType` sur les cartons du tireur dans le match) ou `type` (appareil de piste,
+     sans motif, ou carton P) ;
+   - `cancelMatchCard`, écran et MCP seulement (ADR-0028 § 1) ; un noir s'annule par `reinstateFencer`
+     (ADR-0028 § 4).
+2. **Journal** : `MatchCardGiven { matchId, fencerId, cardId, type, reason | null }` et
+   `MatchCardCancelled { matchId, cardId }`. Groupe, points et exclusion se recalculent.
+3. **Score** : aucun effet automatique (ADR-0028 § 3).
+4. **Carton noir** : dans la même transaction, retrait du tireur
+   ([ADR-0016](0016-retrait-reintegration-tireur.md), `reason: 'exclusion'`, `blackCard: true`).
+   Le sort de ses résultats suit les règles de classement existantes, inchangées ; les points des
+   adversaires ne sont conservés que dans un Tour Quest avec `questExcludedKeepsPoints`
+   ([ADR-0052](0052-quest-exclu-points-adversaires.md)).
+5. **Cartons P** : règles de l'[ADR-0028](0028-cartons-equipe-moteur.md) § 5 bis (élimination
+   directe, escrime olympique). Ils passent par `giveMatchCard` avec `type`, refusé sur un match
+   de poule ou hors escrime olympique.
+6. **Stockage** : table `match_cards`. Migration : `reason` et `card_group` deviennent
+   facultatifs (carton d'appareil sans motif, affiché « groupe à compléter »). Les lignes
+   existantes restent telles quelles, sans événement fabriqué.
+7. **Chemins** : écran, tablette (`source: 'tablet'`), appareils (`cyrano`, `opp2`, par
+   différence des compteurs) et MCP appellent les mêmes commandes, au moment du carton.
+   `recordMatchEvents` ne porte plus que touches, sorties et chrono.
+   `replaceSimulatedMatchEvents` et l'entraînement ne changent pas.
+
+## Questions tranchées (le 2026-12-22, choix recommandés retenus)
+
+1. **Tablette** : elle envoie le motif avec chaque carton (évolution de `arena_control`).
+2. **Groupe à compléter** : pas de commande dédiée ; annuler le carton puis le redonner avec son
+   motif.
+3. **Escalade** : limitée au match (t.159).
+
+## Amendements
+
+ADR-0028 § 5 bis (carton P individuel) et ADR-0016 (chemins du carton noir), amendées dans la
+même PR, validés par le mainteneur le 2026-12-22 ; effet avec le lot des commandes.
+
+## Conséquences
+
+- Le journal grossit d'un événement par carton ; les cartons survivent à un rejeu.
+- Une migration et un changement du protocole de la tablette.
+- Lots : domaine ; commandes, journal et migration ; écran ; tablette et appareils.
+
+## Alternatives écartées
+
+- **Garder `recordMatchEvents` et y ajouter motif et groupe** : le carton resterait hors journal,
+  écrit à la fin du match seulement, avec une escalade calculée par le client.
+- **Une seule commande avec les cartons d'équipe** : entrées et règles différentes (ADR-0028 § 1).
