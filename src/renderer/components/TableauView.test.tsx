@@ -286,7 +286,7 @@ describe('TableauView', () => {
       unassignedMatches: [],
       unassigned: [],
     });
-    const { container } = render(
+    render(
       <Host
         ranking={rankingOf(8)}
         thirdPlaceMatch
