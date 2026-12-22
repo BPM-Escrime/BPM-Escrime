@@ -10,13 +10,7 @@ import { sanitizeAnnouncement } from './announcement';
 import type { RemoteScoreServer } from '../remoteScoreServer';
 import { getSharedMainWindow } from '../mainWindowRef';
 import { recordRemoteEvent } from './remoteEvents';
-import {
-  addsCard,
-  keepRemovals,
-  lockedScore,
-  isCyranoMasterOnline,
-  isDeviceSocket,
-} from './cyranoLock';
+import { changesCards, lockedScore, isCyranoMasterOnline, isDeviceSocket } from './cyranoLock';
 import { cancelStripDtCall, notifyScreen, raiseStripDtCall } from './remoteActivity';
 import { proposeAbandonToDT } from './matchFinish';
 import { toArenaReferee } from './types';
@@ -410,18 +404,19 @@ export function handleArenaControl(
       // tablette est resynchronisée sur les cartons de l'arène (le reste de la mise à jour passe)
       if (cardLock) {
         const held = ctx.arenaCards.get(data.arenaId) || { cardsA: [], cardsB: [] };
-        if (addsCard(held.cardsA, data.cardsA) || addsCard(held.cardsB, data.cardsB)) {
-          ctx.logDiag(`[Cyrano] arène ${data.arenaId} : carton ajouté par la tablette refusé`);
-          // Ajouts ignorés, retraits gardés (remplacement d'un carton : le retrait passe)
-          if (data.cardsA !== undefined) data.cardsA = keepRemovals(held.cardsA, data.cardsA);
-          if (data.cardsB !== undefined) data.cardsB = keepRemovals(held.cardsB, data.cardsB);
+        // Ni ajout ni retrait : l'appareil fait foi, et un carton enregistré ne s'annule que
+        // par le Directoire technique (docs/adr/0104 § 1)
+        if (changesCards(held.cardsA, data.cardsA) || changesCards(held.cardsB, data.cardsB)) {
+          ctx.logDiag(`[Cyrano] arène ${data.arenaId} : cartons de la tablette refusés`);
+          delete data.cardsA;
+          delete data.cardsB;
           socket.emit(`arena:${data.arenaId}:update`, {
             arenaId: data.arenaId,
             match: arena.currentMatch,
             scoreA: arena.currentMatch?.scoreA,
             scoreB: arena.currentMatch?.scoreB,
-            cardsA: data.cardsA ?? held.cardsA,
-            cardsB: data.cardsB ?? held.cardsB,
+            cardsA: held.cardsA,
+            cardsB: held.cardsB,
             status: arena.status,
             cyrano: arena.cyrano ?? null,
             source: 'device',
@@ -444,7 +439,8 @@ export function handleArenaControl(
           recordDeviceMatchCards(
             ctx.db,
             { competitionId: ctx.session.competitionId, matchId: arena.currentMatch.id },
-            { A: data.cardsA, B: data.cardsB }
+            { A: data.cardsA, B: data.cardsB },
+            arena.cyrano?.protocol
           );
         }
         // Mettre à jour les touches par zone si fournies

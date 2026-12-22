@@ -55,6 +55,12 @@ const types = () => db.getCards(matchId).map(c => c.cardType);
     expect(db.eventLog.getSince(competitionId).map(e => e.source)).toEqual(['cyrano', 'cyrano']);
   });
 
+  it('OPP2 : journalisé « opp2 » ; tablette : « tablet »', () => {
+    recordDeviceMatchCards(db, { competitionId, matchId }, { B: ['red'] }, 'opp2');
+    giveArenaCard(db, { competitionId, matchId }, 'A', { type: 'yellow' });
+    expect(db.eventLog.getSince(competitionId).map(e => e.source)).toEqual(['opp2', 'tablet']);
+  });
+
   it('tablette : même commandId rejoué (file hors ligne), un seul carton', () => {
     const give = () =>
       giveArenaCard(db, { competitionId, matchId }, 'A', { type: 'yellow' }, { commandId: 'c-1' });

@@ -120,7 +120,7 @@ appareil) appelle `giveMatchCard`, qui retire le tireur dans la même transactio
   (« N matchs perdus ») s'appuie sur `dryRun`.
 - **Serveur distant et appareils de piste** : l'abandon confirmé par le DT appelle
   `withdrawFencer` par `invokeCommandSync` ; le carton noir de la tablette et l'exclusion de
-  l'appareil appellent `giveMatchCard`, avec la source `tablet` ou `cyrano`. L'avis
+  l'appareil appellent `giveMatchCard`, avec la source `tablet`, `cyrano` ou `opp2`. L'avis
   `remote:fencer_excluded` a été retiré (#2232) : l'écran relit sur `journal:appended`.
 - **Annulation du carton noir** : `reinstateFencer` rend le statut et les matchs. Rouvrir le match
   interrompu au score atteint reste l'affaire du serveur distant : c'est un état d'arène, pas un

@@ -368,6 +368,23 @@ describe('appareil de piste maître (#1829) : chrono du serveur et cartons verro
     ]);
   });
 
+  it('« Annuler » après un carton enregistré : ni carton retiré ni score rendu (ADR-0104)', async () => {
+    const { app } = await lockedApp();
+    app.handleArenaUpdate({ cyrano: null });
+    app.isModernFencing = true;
+    const a = app as unknown as {
+      actionHistory: unknown[];
+      undoLastAction: () => void;
+      cardsA: string[];
+      cardsB: string[];
+    };
+    a.cardsA = ['yellow'];
+    a.actionHistory = [{ cardsA: [], cardsB: [] }];
+    a.undoLastAction();
+    expect(a.cardsA).toEqual(['yellow']);
+    expect(a.actionHistory).toHaveLength(1);
+  });
+
   it('non-combativité au tableau : rouge P (+1 chacun), puis noir P (t.124 d’août 2026, ADR-0028 § 5 bis)', async () => {
     const { dom, errors } = await loadReferee();
     const app = (dom.window as unknown as { refereeApp: App & { scoreA: number; scoreB: number } })

@@ -968,7 +968,6 @@ class RefereeAppBase {
   }
 
   // ── Gestion carton avec sélecteur de raison ──────────────────────────
-
   handleCardButtonPress(fencer, cardType) {
     if (this.cyranoCardLocked()) return;
     const ef = this._effectiveFencer(fencer);
@@ -1034,7 +1033,7 @@ class RefereeAppBase {
     if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
     this.cardsA.push(card);
     this.cardsB.push(card);
-    for (const s of ['A', 'B']) BPRefereeCards.sendCard(this, s, { type: card });
+    ['A', 'B'].forEach(s => BPRefereeCards.sendCard(this, s, { type: card }));
     if (card === 'p-red') {
       this.scoreA += 1;
       this.scoreB += 1;
@@ -1051,7 +1050,7 @@ class RefereeAppBase {
     this.finishByPassivity();
   }
 
-  // Carton P individuel : escrime olympique, élimination directe seulement (FIE t.124.1)
+  // Carton P : escrime olympique, élimination directe (t.124.1)
   passivityAvailable() {
     return (
       !!(this.currentMatch && this.currentMatch.isTableau) && ['E', 'F', 'S'].includes(this.weapon)
@@ -1396,11 +1395,13 @@ class RefereeAppBase {
 
   undoLastAction() {
     if (this.actionHistory.length === 0) return;
+    // Une action qui a donné un carton enregistré ne s'annule pas à la tablette (ADR-0104)
+    const prev = this.actionHistory[this.actionHistory.length - 1];
+    if (BPRefereeCards.keepsCard(this, prev)) return;
     if (navigator.vibrate) navigator.vibrate([40, 30, 40]);
-    const prev = this.actionHistory.pop();
+    this.actionHistory.pop();
     this.scoreA = prev.scoreA;
     this.scoreB = prev.scoreB;
-    const keepsCard = BPRefereeCards.keepsCard(this, prev);
     this.cardsA = prev.cardsA;
     this.cardsB = prev.cardsB;
     this.faultHistoryA = prev.faultHistoryA;
@@ -1415,12 +1416,11 @@ class RefereeAppBase {
     this.updateControlButtons();
     this.broadcastUpdate();
     this.saveScore();
-    this.showNotification(window.T(keepsCard ? 'referee.card_cancel_dt' : 'referee.action_undone'));
+    this.showNotification(window.T('referee.action_undone'));
     document.getElementById('btn-undo').disabled = this.actionHistory.length === 0;
   }
 
   // ── Mort subite ───────────────────────────────────────────────────────
-
   triggerSuddenDeathChallenger() {
     this.isSuddenDeath = true;
     // Si on est déjà en temps supplémentaire, on combine les deux états

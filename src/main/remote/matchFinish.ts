@@ -246,7 +246,7 @@ export function finishArenaMatch(ctx: MatchFinishContext, arenaId: string): Fini
         scoreA: finishedMatch.scoreA,
         scoreB: finishedMatch.scoreB,
         winner: culpritSide ? (culpritSide === 'A' ? 'B' : 'A') : finishWinner,
-        source: finishedMatch.deviceEnd ? 'cyrano' : 'tablet',
+        source: finishedMatch.deviceEnd ? (arena.cyrano?.protocol ?? 'cyrano') : 'tablet',
         // Exclusion (carton noir) : score et retrait en une commande (docs/adr/0016). Abandon
         // signalé par l'appareil : score seul, le DT décide du retrait (t.45.1)
         ...(culpritSide ? { specialStatus: 'exclusion' as const, blackCard: true } : {}),

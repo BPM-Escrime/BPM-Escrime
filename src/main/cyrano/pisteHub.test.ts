@@ -4,7 +4,7 @@
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
-import { recordDeviceMatchCards } from '../remote/arenaCards';
+import { giveArenaCard, recordDeviceMatchCards } from '../remote/arenaCards';
 vi.mock('../remote/arenaCards', () => ({
   giveArenaCard: vi.fn(),
   recordDeviceMatchCards: vi.fn(),
@@ -349,7 +349,8 @@ describe('PisteHub — mode appareil maître (#1720)', () => {
     expect(recordDeviceMatchCards).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({ matchId: pm(1, ID.ef, ID.ab).id }),
-      { A: ['yellow'], B: [] }
+      { A: ['yellow'], B: [] },
+      undefined
     );
     expect(mockDb.saveCard).not.toHaveBeenCalled();
     expect(disps).toHaveLength(0);
@@ -865,19 +866,16 @@ describe('PisteHub — mode appareil maître (#1720)', () => {
       expect(heldCards()).toEqual({ cardsA: ['yellow'], cardsB: [] });
     });
 
-    it('maître en ligne : retrait permis depuis la tablette, cartons de l’appareil toujours appliqués', () => {
+    it('maître en ligne : retrait et remplacement d’un carton refusés, tablette resynchronisée', () => {
       device(info('H', { id: short(ID.ef), score: 1, y: 1 }, { id: short(ID.ab), score: 0 }));
-      const emit = tabletCards([]);
-      expect(heldCards()).toEqual({ cardsA: [], cardsB: [] });
-      expect(emit).not.toHaveBeenCalled();
-      device(info('H', { id: short(ID.ef), score: 1, y: 1 }, { id: short(ID.ab), score: 0, r: 1 }));
-      expect(heldCards()).toEqual({ cardsA: ['yellow'], cardsB: ['red'] });
-    });
-
-    it('maître en ligne : remplacement d’un carton — l’ajout est refusé, le retrait passe', () => {
-      device(info('H', { id: short(ID.ef), score: 1, y: 1 }, { id: short(ID.ab), score: 0 }));
-      tabletCards(['red']);
-      expect(heldCards()).toEqual({ cardsA: [], cardsB: [] });
+      for (const sent of [[], ['red']]) {
+        const emit = tabletCards(sent);
+        expect(heldCards()).toEqual({ cardsA: ['yellow'], cardsB: [] });
+        expect(emit).toHaveBeenCalledWith(
+          'arena:arena1:update',
+          expect.objectContaining({ source: 'device', cardsA: ['yellow'] })
+        );
+      }
     });
 
     it('maître en ligne : la tablette ne peut que retirer des points', () => {
@@ -886,6 +884,24 @@ describe('PisteHub — mode appareil maître (#1720)', () => {
       expect(arena().currentMatch).toMatchObject({ scoreA: 3, scoreB: 1 });
       tablet({ action: 'update_score', scoreA: 2, scoreB: 2 });
       expect(arena().currentMatch).toMatchObject({ scoreA: 2, scoreB: 1 });
+    });
+
+    it('card_given de la tablette : un carton par message ; rien à l’entraînement (ADR-0104)', () => {
+      device(info('H', { id: short(ID.ef), score: 1 }, { id: short(ID.ab), score: 0 }));
+      setMode('manual');
+      vi.mocked(giveArenaCard).mockClear();
+      tablet({ action: 'card_given', side: 'A', type: 'yellow', commandId: 'k1' });
+      expect(giveArenaCard).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ matchId: pm(1, ID.ef, ID.ab).id }),
+        'A',
+        { type: 'yellow' },
+        { commandId: 'k1' }
+      );
+      vi.mocked(giveArenaCard).mockClear();
+      (remote as unknown as { isTrainingMode: boolean }).isTrainingMode = true;
+      tablet({ action: 'card_given', side: 'A', type: 'yellow' });
+      expect(giveArenaCard).not.toHaveBeenCalled();
     });
 
     it('piste en manuel (ou appareil hors ligne) : la tablette ajoute librement', () => {

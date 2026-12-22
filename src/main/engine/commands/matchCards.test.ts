@@ -16,6 +16,7 @@ import {
 import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
 import { CONTRACT_MCP_TOOLS } from '../api/mcpAdapter';
 import type { CommandContext } from './context';
+import { listMatches } from './sport';
 import { invoke } from '../api/engine';
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
@@ -149,6 +150,41 @@ d('cartons des matchs individuels (ADR-0104)', () => {
       payload: input,
     });
     await expect(call('cancelMatchCard', input)).rejects.toMatchObject({ code: 'card_not_found' });
+  });
+
+  it('aucun effet sur le score ; les cartons survivent à un rejeu', async () => {
+    const before = db.getMatch(poolMatchId);
+    await give({ type: 'red' });
+    const after = db.getMatch(poolMatchId);
+    expect([after?.scoreA, after?.scoreB, after?.status]).toEqual([
+      before?.scoreA,
+      before?.scoreB,
+      before?.status,
+    ]);
+    await call('rebuildCompetitionState', {});
+    expect(db.getCards(poolMatchId)).toHaveLength(1);
+  });
+
+  it('noir avec score, tireur déjà retiré : carton et score enregistrés, retrait gardé', async () => {
+    for (const lastName of ['Petit', 'Durand', 'Leroy', 'Moreau']) {
+      db.addFencer(competitionId, {
+        firstName: 'P',
+        lastName,
+        status: FencerStatus.CHECKED_IN,
+      } as never);
+    }
+    await call('generatePools', { poolCount: 1 });
+    const [m] = listMatches({ db }, competitionId, { state: 'ready' });
+    await call('withdrawFencer', { fencerId: m.fencerA!.id, reason: 'abandon' });
+    const r = await call('giveMatchCard', {
+      matchId: m.matchId,
+      side: 'A',
+      type: 'black',
+      score: { scoreA: 1, scoreB: 5 },
+    });
+    expect(db.getCards(r.matchId)).toHaveLength(1);
+    expect(events().map(e => e.type)).toContain('ScoreRecorded');
+    expect(events().filter(e => e.type === 'FencerWithdrawn')).toHaveLength(1);
   });
 
   it('outils MCP', () => {

@@ -35,6 +35,18 @@ describe('useRecordScore', () => {
     expect(call).toHaveBeenCalledWith('recordScore', { competitionId: 'c1', ...input });
   });
 
+  it('carton noir : giveMatchCard avec le score, au perdant (ADR-0104)', async () => {
+    const input = { matchId: 'm1', scoreA: 2, scoreB: 3, winner: 'A' as const };
+    await setup().current({ ...input, specialStatus: 'exclusion', blackCard: true });
+    expect(call).toHaveBeenCalledWith('giveMatchCard', {
+      competitionId: 'c1',
+      matchId: 'm1',
+      side: 'B',
+      type: 'black',
+      score: { scoreA: 2, scoreB: 3 },
+    });
+  });
+
   it('épreuve par équipes (unsupported_format) : refus affiché, plus de saisie locale', async () => {
     call.mockRejectedValueOnce(new ApiError('unsupported_format', 'équipes'));
     expect(await setup().current({ matchId: 'm1', scoreA: 5, scoreB: 3 })).toBe('refused');

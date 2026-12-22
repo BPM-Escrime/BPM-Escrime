@@ -27,7 +27,10 @@ export function giveArenaCard(
   match: ArenaCardMatch,
   side: 'A' | 'B',
   given: { reason: CardReason } | { type: MatchCardType },
-  { source = 'tablet', commandId }: { source?: 'tablet' | 'cyrano'; commandId?: string } = {}
+  {
+    source = 'tablet',
+    commandId,
+  }: { source?: 'tablet' | 'cyrano' | 'opp2'; commandId?: string } = {}
 ): void {
   // Refus tracé par runRemoteCommand ; le combat continue
   runRemoteCommand(
@@ -42,11 +45,12 @@ export function giveArenaCard(
 export function recordDeviceMatchCards(
   db: DatabaseManager,
   match: ArenaCardMatch,
-  shown: { A?: readonly string[]; B?: readonly string[] }
+  shown: { A?: readonly string[]; B?: readonly string[] },
+  source: 'cyrano' | 'opp2' = 'cyrano'
 ): void {
   // Écriture secondaire : son échec n'interrompt pas l'application de l'état de l'appareil
   try {
-    record(db, match, shown);
+    record(db, match, shown, source);
   } catch (e) {
     logger.warn(LogCategory.NETWORK, '[recordDeviceMatchCards] cartons non enregistrés', e);
   }
@@ -55,7 +59,8 @@ export function recordDeviceMatchCards(
 function record(
   db: DatabaseManager,
   match: ArenaCardMatch,
-  shown: { A?: readonly string[]; B?: readonly string[] }
+  shown: { A?: readonly string[]; B?: readonly string[] },
+  source: 'cyrano' | 'opp2'
 ): void {
   const found = db.getCardMatch(match.competitionId, match.matchId);
   if (!found) return;
@@ -68,7 +73,7 @@ function record(
     for (const type of newDeviceCards(recordedCardCounts(own), deviceCardCounts(list))) {
       // Carton P en poule : ignoré (t.124.1), comme à l'affichage
       if (type.startsWith('p-') && found.poolMatch) continue;
-      giveArenaCard(db, match, side, { type }, { source: 'cyrano' });
+      giveArenaCard(db, match, side, { type }, { source });
     }
   }
 }

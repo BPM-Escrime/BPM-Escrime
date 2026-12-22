@@ -232,8 +232,9 @@ La sortie est enregistrée dans le match et annoncée à l'arène si l'annonce e
 
 ### 3.8 Annuler
 
-**Annuler** restaure l'état avant la dernière action (touche, carton, sortie) : scores,
-cartons, historique des fautes, état mort subite. Jusqu'à **10** actions.
+**Annuler** restaure l'état avant la dernière action (touche, sortie) : scores, historique des
+fautes, état mort subite. Une action qui a donné un carton enregistré ne s'annule pas (Directoire
+technique ; au serveur d'entraînement, elle s'annule). Jusqu'à **10** actions.
 
 ### 3.9 Terminer
 
@@ -335,9 +336,9 @@ Dernier match de la poule terminé → overlay plein écran **POULE TERMINÉE** 
 
 Appareils de piste (Favero, SG…) via le protocole Cyrano : voir [CYRANO.md](CYRANO.md).
 Appareil **maître et en ligne** : l'appareil fait foi. La tablette ne peut plus ajouter ni
-points ni cartons (jaune, rouge, noir, P) ; une notification l'explique. Le retrait (appui
-long sur le bouton carton, −1) reste permis pour corriger. L'application refuse aussi tout
-point ou carton ajouté depuis la tablette ; un carton noir refusé (appareil passé en ligne
+points ni cartons (jaune, rouge, noir, P) ; une notification l'explique. Retirer un point reste
+permis pour corriger ; les cartons, eux, ne se retirent plus à la tablette. L'application refuse
+aussi tout point ajouté, et tout carton ajouté ou retiré, depuis la tablette ; un carton noir refusé (appareil passé en ligne
 entre-temps) est retiré et le combat continue.
 
 Mode Club en séance : en arrivant sur la piste, la tablette demande la carte de club du

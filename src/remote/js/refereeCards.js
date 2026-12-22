@@ -78,10 +78,11 @@
 
   // L'annulation retirerait un carton enregistré : au Directoire technique (ADR-0104)
   function keepsCard(app, prev) {
-    return (
+    const kept =
       !app.isTrainingMode &&
-      (prev.cardsA.length < app.cardsA.length || prev.cardsB.length < app.cardsB.length)
-    );
+      (prev.cardsA.length < app.cardsA.length || prev.cardsB.length < app.cardsB.length);
+    if (kept) app.showNotification(window.T('referee.card_cancel_dt'));
+    return kept;
   }
 
   function cardVibration(cardType) {

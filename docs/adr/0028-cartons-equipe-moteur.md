@@ -503,6 +503,8 @@ avaient déjà été abaissés par les lots C2 et C3.
 - Les cartons d'équipe et les cartons individuels hors équipes ont deux régimes jusqu'à la
   question 7. La documentation du contrat le dit (`getMatchCards` : cartons individuels, hors
   journal).
+  _(Amendé le 2026-12-22, ajout)_ Depuis l'[ADR-0104](0104-cartons-individuels-moteur.md), les
+  cartons individuels sont au journal.
 - Les appareils de piste écrivent des cartons : un carton montré puis retiré sur l'appareil reste
   enregistré (pas d'annulation, question 3).
 - `cardSystem.ts` quitte `shared/utils` pour le domaine ; ses appelants (`TeamPoolView`,
