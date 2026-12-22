@@ -7,7 +7,7 @@
 import '@testing-library/jest-dom';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import React, { useState } from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 vi.mock('../hooks/useTranslation', () => import('../testUtils/i18nMock'));
 
 import TableauView from './TableauView';
@@ -277,6 +277,42 @@ describe('TableauView', () => {
       await screen.findAllByText(/Nom1/);
       expect(screen.queryByRole('button', { name: 'Affecter les arbitres' })).toBeNull();
     });
+  });
+
+  it('petite finale à droite de la finale, même hauteur, avec ses affectations (#2931)', async () => {
+    const call = vi.fn().mockResolvedValue({
+      assignments: [],
+      matchAssignments: [],
+      unassignedMatches: [],
+      unassigned: [],
+    });
+    const { container } = render(
+      <Host
+        ranking={rankingOf(8)}
+        thirdPlaceMatch
+        competitionId="c1"
+        client={{ call, query: call, subscribe: () => () => {} } as unknown as BpmClient}
+        arenaCount={2}
+      />
+    );
+    const header = await screen.findByText('Petite finale');
+    const third = header.closest('button')!.parentElement!;
+    const final = third.previousElementSibling as HTMLElement;
+    expect(final).toHaveTextContent('Finale');
+    expect(third.nextElementSibling).toBeNull();
+    const cardTop = (col: HTMLElement) =>
+      (col.lastElementChild!.firstElementChild!.firstElementChild as HTMLElement).style.top;
+    expect(cardTop(third)).toBe(cardTop(final));
+    expect(third.querySelector('.tableau-round-strips')).toBeInTheDocument();
+    fireEvent.click(within(third).getByText('Affecter les arbitres'));
+    await waitFor(() =>
+      expect(call).toHaveBeenCalledWith('assignReferees', {
+        competitionId: 'c1',
+        scope: 'tableauRound',
+        round: 3,
+        replace: false,
+      })
+    );
   });
 
   it('ajoute une petite finale (round 3) avec thirdPlaceMatch', async () => {
