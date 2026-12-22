@@ -354,3 +354,13 @@ describe('traductions', () => {
     }
   });
 });
+
+describe('saisie distante (#2315)', () => {
+  it('l’écran artistique porte le bouton « Saisie distante »', () => {
+    useArtisticState.mockReturnValue(stateOf());
+    render(<ArtisticView competition={competition} />);
+    expect(
+      screen.getByRole('button', { name: 'competitionHeader.remote_button' })
+    ).toBeInTheDocument();
+  });
+});
