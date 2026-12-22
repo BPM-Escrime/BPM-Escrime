@@ -17,7 +17,7 @@ Guide fonctionnel : [ARBITRAGE.md](ARBITRAGE.md), [REMOTE_SCORE_GUIDE.md](REMOTE
 | `client:pong` | ✓ | `arena.html`, `kiosk.html`, `lobby.html`, `public.html`, `referee.html` |
 | `client:register` | ✓ | `arena.html`, `kiosk.html`, `lobby.html`, `public.html`, `referee.html` |
 | `dashboard:subscribe` | ✓ | `dashboard.html` |
-| `join_arena` | ✓ | `arena.html`, `overlay.html`, `public.html`, `referee.html` |
+| `join_arena` | ✓ | `arena.html`, `overlay.html`, `public.html`, `referee.html`, `teamReferee.html` |
 | `join_pool` | ✓ | `pool.html` |
 | `join_team_arena` | ✓ | `teamArena.html`, `teamReferee.html` |
 | `team_advance_bout` | ✓ | `teamReferee.html` |
@@ -48,6 +48,7 @@ Champ `action` de l'événement `arena_control` (`handleArenaControl`) :
 | `arena:{…}:score_limit_reached` | ✓ | `referee.html` |
 | `arena:{…}:sign_request` | ✓ | `referee.html` |
 | `arena:{…}:update` | ✓ | `arena.html`, `overlay.html`, `public.html`, `referee.html` |
+| `arena_busy` | ✗ | `referee.html`, `teamReferee.html` |
 | `arenas:updated` | ✓ | — |
 | `auth_error` | ✓ | `referee.html`, `teamReferee.html` |
 | `bracket:update` | ✓ | `kiosk.html` |

@@ -131,3 +131,24 @@ export function normalizeFeedback(raw: unknown): ClubSessionFeedback | undefined
   if (toImprove) fb.toImprove = toImprove;
   return Object.keys(fb).length > 0 ? fb : undefined;
 }
+
+/** Longueur maximale d'un message de webhook (limite Discord : 2000) */
+export const MAX_PLAN_MESSAGE = 1900;
+
+/** Plan de cours en message texte, à partager par le webhook (#2918) */
+export function planAsMessage(
+  session: { date: string; label?: string; objectives?: string; plan: readonly ClubPlanItem[] },
+  labels: { title: string; objectives: string },
+  clubName?: string
+): string {
+  const head = [clubName, labels.title, session.label, session.date].filter(Boolean).join(' — ');
+  const lines = [
+    head,
+    ...(session.objectives ? [`${labels.objectives} : ${session.objectives}`] : []),
+    ...session.plan.map(
+      it => `• ${it.title} (${formatMinutes(it.minutes)})${it.details ? ` — ${it.details}` : ''}`
+    ),
+  ];
+  const text = lines.join('\n');
+  return text.length > MAX_PLAN_MESSAGE ? `${text.slice(0, MAX_PLAN_MESSAGE - 1)}…` : text;
+}

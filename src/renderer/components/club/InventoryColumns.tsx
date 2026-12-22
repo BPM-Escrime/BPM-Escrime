@@ -100,6 +100,40 @@ export function saveInventoryColumns(cols: Set<InventoryColumn>): void {
   }
 }
 
+export const INVENTORY_ORDER_KEY = 'bp_club_inventory_column_order';
+
+/** Ordre choisi par glisser-déposer ; les colonnes inconnues de l'ordre mémorisé suivent */
+export function loadInventoryOrder(): InventoryColumn[] {
+  let saved: InventoryColumn[] = [];
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(INVENTORY_ORDER_KEY) ?? '[]');
+    if (Array.isArray(parsed)) saved = [...new Set(parsed.filter(isColumn))];
+  } catch {
+    /* stockage indisponible */
+  }
+  return [...saved, ...INVENTORY_COLUMNS.filter(c => !saved.includes(c))];
+}
+
+export function saveInventoryOrder(order: readonly InventoryColumn[]): void {
+  try {
+    localStorage.setItem(INVENTORY_ORDER_KEY, JSON.stringify(order));
+  } catch {
+    /* stockage indisponible */
+  }
+}
+
+/** `column` prend la place de `target` */
+export function moveColumn(
+  order: readonly InventoryColumn[],
+  column: InventoryColumn,
+  target: InventoryColumn
+): InventoryColumn[] {
+  const to = order.indexOf(target);
+  const next = order.filter(c => c !== column);
+  next.splice(to, 0, column);
+  return next;
+}
+
 export interface CellContext {
   t: TFn;
   /** Colonnes affichées : arme sous la catégorie si sa colonne est masquée */

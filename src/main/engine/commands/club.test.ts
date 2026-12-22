@@ -111,6 +111,19 @@ d('Mode Club : clubs et membres', () => {
     expect(e).toMatchObject({ code: 'club_refused', message: 'Nom du membre requis' });
   });
 
+  it('diplôme écrit et retiré par les commandes (ADR-0103)', async () => {
+    const c = await club();
+    const diploma = 'data:application/pdf;base64,QUJD';
+    const k = await op('registerClubCoach', {
+      clubId: c.id,
+      details: { firstName: 'Ana', lastName: 'ROY', diploma },
+    });
+    expect(k.diploma).toBe(diploma);
+    await op('updateClubCoachDetails', { coachId: k.id, details: { diploma: '' } });
+    const [coach] = await op('listClubCoaches', { clubId: c.id });
+    expect(coach.diploma).toBeUndefined();
+  });
+
   it('maîtres d’armes : ajout, archivage, suppression', async () => {
     const c = await club();
     const k = await op('registerClubCoach', {

@@ -22,6 +22,7 @@ import { proposeAbandonToDT } from './matchFinish';
 import { toArenaReferee } from './types';
 import { assignMatchRefereeByCommand } from './scoreCommand';
 import { isArenaBusy, siblingArenas } from './arenaSlots';
+import { takeFromQueue } from './matchQueue';
 import { nextSalveCount, salveAllowed } from '../../shared/domain/arena/salves';
 
 type S = RemoteScoreServer;
@@ -33,6 +34,7 @@ export interface ArenaControlContext {
   readonly arenaCards: S['arenaCards'];
   readonly arenaEventTimes: S['arenaEventTimes'];
   readonly arenaExits: S['arenaExits'];
+  readonly arenaMatchQueue: S['arenaMatchQueue'];
   readonly arenaOvertimeType: S['arenaOvertimeType'];
   readonly arenaRefereeSelected: S['arenaRefereeSelected'];
   readonly arenaSuddenDeath: S['arenaSuddenDeath'];
@@ -180,6 +182,7 @@ export function handleArenaControl(
           });
           break;
         }
+        const replaced = arena.currentMatch;
         ctx.assignMatchToArena(
           data.arenaId,
           {
@@ -201,6 +204,7 @@ export function handleArenaControl(
           },
           true
         );
+        takeFromQueue(ctx.arenaMatchQueue, data.arenaId, m.id, replaced);
         ctx.arenaCards.set(data.arenaId, { cardsA: [], cardsB: [] });
         ctx.arenaTouches.set(data.arenaId, { touchesA: [], touchesB: [] });
         ctx.arenaExits.set(data.arenaId, []);
@@ -689,6 +693,7 @@ export const ARENA_CONTROL_CONTEXT_KEYS = {
     'SCORE_UPDATE_DEBOUNCE_MS',
     'arenas',
     'arenaCards',
+    'arenaMatchQueue',
     'arenaEventTimes',
     'arenaExits',
     'arenaOvertimeType',

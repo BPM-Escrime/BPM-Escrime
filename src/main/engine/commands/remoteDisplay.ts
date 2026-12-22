@@ -41,10 +41,20 @@ type DisplayOps =
   | 'configureTrainerSpace'
   | 'setRemoteWebhook'
   | 'testRemoteWebhook'
+  | 'sendRemoteWebhookMessage'
   | 'setRemoteLogo'
   | 'setTtsConfig';
 
 type KioskViews = Parameters<RemoteScoreServer['updateKioskViews']>[0];
+
+/** Réponse du service : statut HTTP, ou refus de la commande */
+function webhookOutcome(result: { success: boolean; status?: number; error?: string }) {
+  if (result.success) return { status: result.status };
+  if (result.error === 'invalid_url') {
+    throw new CommandError('invalid_url', 'URL du webhook refusée : https vers un hôte public');
+  }
+  throw new CommandError('remote_refused', result.error ?? 'Échec du webhook');
+}
 
 export const remoteDisplayHandlers: { [N in DisplayOps]: RemoteHandler<N> } = {
   // ── Thèmes et affichages ──
@@ -116,14 +126,9 @@ export const remoteDisplayHandlers: { [N in DisplayOps]: RemoteHandler<N> } = {
     refuse(() => {
       for (const server of adminOf(ctx).servers()) server.setWebhookUrl(url);
     }),
-  testRemoteWebhook: async (ctx, { url }) => {
-    const result = await adminOf(ctx).testWebhook(url);
-    if (result.success) return { status: result.status };
-    if (result.error === 'invalid_url') {
-      throw new CommandError('invalid_url', 'URL du webhook refusée : https vers un hôte public');
-    }
-    throw new CommandError('remote_refused', result.error ?? 'Échec du webhook');
-  },
+  testRemoteWebhook: async (ctx, { url }) => webhookOutcome(await adminOf(ctx).testWebhook(url)),
+  sendRemoteWebhookMessage: async (ctx, { url, text }) =>
+    webhookOutcome(await adminOf(ctx).sendWebhookMessage(url, text)),
   // Logo actif : paramètre du poste en base (seule source, docs/adr/0022), puis serveurs actifs
   setRemoteLogo: (ctx, { logo }) =>
     refuseAsync(async () => {

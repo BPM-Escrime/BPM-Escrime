@@ -46,6 +46,7 @@ const MAPPING: Record<string, [method: string, args: (i: Input) => unknown[], ou
   setRemoteStripCount: ['updateStripCount', i => [i.competitionId, i.count], 'session'],
   setRemoteShowPhotos: ['updateShowPhotos', i => [i.competitionId, i.value]],
   setRemoteCardAnnounce: ['updateCardAnnounce', i => [i.competitionId, i.value]],
+  setRemoteMultiAccess: ['updateMultiAccess', i => [i.competitionId, i.value]],
   setActiveWave: ['setActiveWave', i => [i.competitionId, i.matchIds, i.poolsClosed]],
   moveMatchToArena: [
     'updateMatchArena',
@@ -83,6 +84,7 @@ const MAPPING: Record<string, [method: string, args: (i: Input) => unknown[], ou
   clearOrgNote: ['clearOrgNote', i => [i.competitionId]],
   setRemoteWebhook: ['setWebhookUrl', i => [i.url]],
   testRemoteWebhook: ['testWebhook', i => [i.url]],
+  sendRemoteWebhookMessage: ['sendWebhookMessage', i => [i.url, i.text]],
   setRemoteLogo: ['updateLogo', i => [i.logo]],
   setTtsConfig: ['setTtsConfig', i => [i.config]],
   listRemoteClients: ['getConnectedClients', i => [i.competitionId], 'clients'],

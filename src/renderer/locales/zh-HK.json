@@ -1614,6 +1614,8 @@
     "org_note_show": "顯示",
     "hide": "✕ 隱藏",
     "org_note_visible": "● 通告已在資訊站顯示",
+    "multi_access": "多裝置連接",
+    "multi_access_hint": "同一劍道可使用多部裁判裝置",
     "common_pwd": "共用密碼",
     "common_pwd_placeholder": "所有劍道 · 最少 8 個字元（留空＝公開存取）",
     "apply_all_strips": "套用至所有劍道",
@@ -3652,7 +3654,13 @@
     "session_label": "本課教練",
     "none_available": "未有教練：請在「劍擊教練」分頁加入。",
     "by": "教練：{{names}}",
-    "new_title": "新增劍擊教練"
+    "new_title": "新增劍擊教練",
+    "diploma": "文憑",
+    "diploma_attached": "已附上文憑",
+    "diploma_import": "匯入文憑",
+    "diploma_view": "查看",
+    "diploma_refused": "檔案被拒：PDF、JPEG 或 PNG，最大 5 MB。",
+    "diploma_open_failed": "無法開啟文憑。"
   },
   "clubTour": {
     "title": "歡迎使用會館模式",
@@ -3971,9 +3979,7 @@
     "summary": "練習：{{count}} · {{duration}}",
     "start": "開始",
     "delete_confirm": "刪除 {{date}} 的已計劃訓練？",
-    "export_pdf": "匯出 PDF",
     "print": "列印",
-    "export_plan": "匯出計劃",
     "import_plan": "匯入計劃",
     "plan_exported": "計劃已匯出",
     "repeat": "重複此課節",
@@ -3989,7 +3995,12 @@
     "series_badge": "定期",
     "series_history": "此系列其他課節（{{count}}）",
     "series_empty": "空白教案",
-    "future": "未來訓練（{{count}}）"
+    "future": "未來訓練（{{count}}）",
+    "export": "匯出",
+    "share_webhook": "透過 Webhook 分享",
+    "webhook_missing": "設定中未有 Webhook。",
+    "webhook_sent": "計劃已傳送至 Webhook。",
+    "webhook_failed": "無法傳送至 Webhook。"
   },
   "clubFeedback": {
     "title": "{{date}} 訓練總結",
@@ -4061,7 +4072,6 @@
     "contract_quantity": "數量",
     "contract_item": "器材",
     "contract_borrower": "借用人",
-    "contract_club": "俱樂部",
     "contract_lender": "出借人",
     "contract_intro": "以下器材由俱樂部借出。借用人同意於到期日前以良好狀態歸還。",
     "contract_title": "器材借用合約",
@@ -4198,7 +4208,8 @@
     "by_member_matrix_csv": "學員 × 器材表格（CSV）",
     "by_member_matrix_xlsx": "學員 × 器材表格（Excel）",
     "by_member_matrix_title": "按學員及類型列出已借出器材",
-    "by_member_exported": "匯出完成。"
+    "by_member_exported": "匯出完成。",
+    "column_drag_hint": "拖曳以移動欄位（鍵盤：Alt＋方向鍵）"
   },
   "clubExercises": {
     "weapon_artistic": "花式劍擊",

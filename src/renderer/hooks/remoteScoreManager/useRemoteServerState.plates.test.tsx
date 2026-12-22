@@ -13,6 +13,7 @@ const remote = vi.hoisted(() => ({
   startServer: vi.fn(),
   startSession: vi.fn(),
   refreshDeMatches: vi.fn(),
+  updateMultiAccess: vi.fn(),
   syncPoolMatches: vi.fn(),
   onActivity: vi.fn(),
 }));
@@ -140,5 +141,29 @@ describe('useRemoteServerState : consolante sur les tablettes (ADR-0078)', () =>
     await waitFor(() => expect(remote.startSession).toHaveBeenCalled());
     expect(idsOf(remote.startSession.mock.calls[0][2])).toEqual(['t-2-0']);
     await act(async () => {});
+  });
+});
+
+describe('useRemoteServerState : accès multi-points (ADR-0101)', () => {
+  it('réglage retenu renvoyé après le démarrage de session', async () => {
+    localStorage.setItem('bellepoule-remote-multi-access-c1', 'true');
+    setup(undefined);
+    await waitFor(() => expect(remote.updateMultiAccess).toHaveBeenCalledWith('c1', true));
+  });
+
+  it('réglage choisi à l’écran retenu par épreuve', async () => {
+    const { result } = setup(undefined);
+    await waitFor(() => expect(remote.startSession).toHaveBeenCalled());
+    act(() => result.current.setMultiAccess(true));
+    expect(localStorage.getItem('bellepoule-remote-multi-access-c1')).toBe('true');
+    expect(localStorage.getItem('bellepoule-remote-multi-access-c2')).toBeNull();
+    await act(async () => {});
+  });
+
+  it('sans réglage : un appareil par piste, rien envoyé', async () => {
+    setup(undefined);
+    await waitFor(() => expect(remote.startSession).toHaveBeenCalled());
+    await act(async () => {});
+    expect(remote.updateMultiAccess).not.toHaveBeenCalled();
   });
 });

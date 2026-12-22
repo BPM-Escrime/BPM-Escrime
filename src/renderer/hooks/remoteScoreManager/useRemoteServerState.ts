@@ -124,6 +124,8 @@ export function useRemoteServerState(ctx: Ctx) {
     setShowPhotos: setShowPhotosState,
     cardAnnounce,
     setCardAnnounce: setCardAnnounceState,
+    multiAccess,
+    setMultiAccess: setMultiAccessState,
   } = useStateGroup({
     pendingStart: null as number | null,
     committedStart: null as number | null,
@@ -138,7 +140,12 @@ export function useRemoteServerState(ctx: Ctx) {
     // Options d'affichage mémorisées par compétition : conservées en changeant d'onglet (#1826)
     showPhotos: readFlag(`${DISPLAY_FLAG_PREFIX}show-photos-${competition.id}`),
     cardAnnounce: readFlag(`${DISPLAY_FLAG_PREFIX}card-announce-${competition.id}`),
+    multiAccess: readFlag(`${DISPLAY_FLAG_PREFIX}multi-access-${competition.id}`),
   });
+  const setMultiAccess = (value: boolean) => {
+    setMultiAccessState(value);
+    writeFlag(`${DISPLAY_FLAG_PREFIX}multi-access-${competition.id}`, value);
+  };
   const setShowPhotos = (value: boolean) => {
     setShowPhotosState(value);
     writeFlag(`${DISPLAY_FLAG_PREFIX}show-photos-${competition.id}`, value);
@@ -374,6 +381,8 @@ export function useRemoteServerState(ctx: Ctx) {
           setCertFingerprint(info.serverInfo.certFingerprint ?? null);
         }
         setSession(result.session);
+        // Le serveur démarre à un appareil par piste (ADR-0101) : renvoyer le réglage retenu
+        if (multiAccess) void remote.updateMultiAccess(competition.id, true);
         const existingCount = result.session.strips.length;
         setPendingCount(existingCount);
         setCommittedCount(existingCount);
@@ -475,6 +484,8 @@ export function useRemoteServerState(ctx: Ctx) {
       );
       if (result.success && result.session) {
         setSession(result.session);
+        // La séance démarre à un appareil par piste (ADR-0101) : renvoyer le réglage retenu
+        if (multiAccess) void remote.updateMultiAccess(competition.id, true);
         // Appareils de piste Cyrano : démarrage automatique avec la séance (#1829), pas sur un
         // poste client (salle de l'épreuve sur le poste serveur, #2725)
         if (!clientStation) void autoStartCyrano(competition.id);
@@ -556,6 +567,8 @@ export function useRemoteServerState(ctx: Ctx) {
     qrDataUrl,
     showPhotos,
     setShowPhotos,
+    multiAccess,
+    setMultiAccess,
     cardAnnounce,
     setCardAnnounce,
     displayTheme,

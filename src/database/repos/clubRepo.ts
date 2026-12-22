@@ -1,4 +1,5 @@
 import { randomBytes } from 'crypto';
+import { diplomaDataUrl } from '../../shared/utils/clubDiploma';
 import { v4 as uuidv4 } from 'uuid';
 import type { Weapon } from '../../shared/types';
 import type {
@@ -103,6 +104,7 @@ interface CoachRow {
   email: string | null;
   weapons: string | null;
   notes: string | null;
+  diploma: string | null;
   active: number;
   created_at: string;
   updated_at: string;
@@ -252,6 +254,7 @@ function rowToCoach(r: CoachRow): ClubCoach {
     email: opt(r.email),
     weapons: parseClubWeapons(r.weapons),
     notes: opt(r.notes),
+    diploma: diplomaDataUrl(r.diploma),
     active: r.active !== 0,
     createdAt: r.created_at,
     updatedAt: r.updated_at,
@@ -711,6 +714,7 @@ export class ClubRepo {
     if (data.email !== undefined) cols.email = str(data.email, 120);
     if (data.weapons !== undefined) cols.weapons = serializeClubWeapons(data.weapons);
     if (data.notes !== undefined) cols.notes = cleanLongText(data.notes) ?? null;
+    if (data.diploma !== undefined) cols.diploma = diplomaDataUrl(data.diploma) ?? null;
     if (data.active !== undefined) cols.active = data.active ? 1 : 0;
     return cols;
   }

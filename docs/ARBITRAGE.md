@@ -13,12 +13,12 @@ installation. Un arbitre = une arène (ou piste) = une adresse.
 
 ## 1. Accès
 
-| Élément               | Valeur                                                                              |
-| --------------------- | ----------------------------------------------------------------------------------- |
-| Adresse arbitre       | `https://<IP-organisateur>:8066/arene{N}/arbitre`                                   |
-| Écran d'arène associé | `/arene{N}` (même N)                                                                |
+| Élément               | Valeur                                                                                   |
+| --------------------- | ---------------------------------------------------------------------------------------- |
+| Adresse arbitre       | `https://<IP-organisateur>:8066/arene{N}/arbitre`                                        |
+| Écran d'arène associé | `/arene{N}` (même N)                                                                     |
 | Protocole             | HTTPS par défaut (certificat propre au poste), HTTP si désactivé dans la saisie distante |
-| Port                  | 8066 par défaut ; port libre suivant si occupé                                      |
+| Port                  | 8066 par défaut ; port libre suivant si occupé                                           |
 
 1. L'organisateur démarre la **Saisie distante** et affiche le **QR code** de l'arène.
 2. L'arbitre scanne le QR code (ou tape l'adresse).
@@ -30,6 +30,14 @@ installation. Un arbitre = une arène (ou piste) = une adresse.
    - Sans mot de passe : accès libre.
 
 ---
+
+### Un appareil par piste
+
+Une piste n'accepte qu'une tablette arbitre. Un second appareil voit « Cette piste est déjà tenue
+par un autre appareil ». Pour en autoriser plusieurs : bouton **Accès multi-points**, à droite de
+« MDP Pistes » dans la saisie distante (coupé par défaut). Après 5 minutes sans action, chrono
+arrêté, la tablette se déconnecte ; « Se reconnecter » reprend la piste. En entraînement, le lobby
+gère les pistes.
 
 ## 2. Écran « Liste des matchs »
 
@@ -76,16 +84,16 @@ Capture en épée, chrono en pause. Les boutons de touche sont décrits au § 3.
 
 ### 3.1 En-tête
 
-| Icône     | Fonction                                                                                                                       |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| ⇄         | Inverse rouge/vert à l'écran (tireurs changés de côté). Mémorisé pour le match.                                                |
-| 👁         | Mode daltonien : vert → bleu, rouge → orange. Mémorisé sur la tablette (ou `?cb=1` ajouté à l'adresse, `?cb=0` le retire).     |
-| ● / texte | État de la connexion (Connecté / Déconnecté).                                                                                  |
-| 📴 N      | Hors-ligne : N actions en attente de synchronisation.                                                                          |
-| ⟳ Sync... | Synchronisation des actions en attente en cours.                                                                               |
-| 🔋 N%     | Batterie faible (badge rouge) ; niveau remonté à l'organisateur.                                                               |
+| Icône     | Fonction                                                                                                                                                                                                                         |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ⇄         | Inverse rouge/vert à l'écran (tireurs changés de côté). Mémorisé pour le match.                                                                                                                                                  |
+| 👁         | Mode daltonien : vert → bleu, rouge → orange. Mémorisé sur la tablette (ou `?cb=1` ajouté à l'adresse, `?cb=0` le retire).                                                                                                       |
+| ● / texte | État de la connexion (Connecté / Déconnecté).                                                                                                                                                                                    |
+| 📴 N      | Hors-ligne : N actions en attente de synchronisation.                                                                                                                                                                            |
+| ⟳ Sync... | Synchronisation des actions en attente en cours.                                                                                                                                                                                 |
+| 🔋 N%     | Batterie faible (badge rouge) ; niveau remonté à l'organisateur.                                                                                                                                                                 |
 | 📣        | **Appel DT** (Directoire Technique). Tap court = appel, appui long = annulation. Notification dans l'application organisateur, sur le poste serveur et sur les postes clients connectés ; acquittée depuis n'importe quel poste. |
-| 📋        | Journal du match (`/arene{N}/journal`) : chronologie touches / cartons / sorties.                                              |
+| 📋        | Journal du match (`/arene{N}/journal`) : chronologie touches / cartons / sorties.                                                                                                                                                |
 
 ### 3.2 Côtés et couleurs
 
@@ -96,11 +104,11 @@ Capture en épée, chrono en pause. Les boutons de touche sont décrits au § 3.
 
 ### 3.3 Boutons de touche
 
-| Bouton | Sabre Laser       | Escrime olympique (épée, fleuret, sabre) |
-| ------ | ----------------- | ---------------------------------------- |
-| **+1** | Zone A = 1 pt     | 1 touche                                 |
-| **+3** | Zone B = 3 pts    | masqué                                   |
-| **+5** | Zone C = 5 pts    | masqué                                   |
+| Bouton | Sabre Laser    | Escrime olympique (épée, fleuret, sabre) |
+| ------ | -------------- | ---------------------------------------- |
+| **+1** | Zone A = 1 pt  | 1 touche                                 |
+| **+3** | Zone B = 3 pts | masqué                                   |
+| **+5** | Zone C = 5 pts | masqué                                   |
 
 - **Appui court** : ajoute les points.
 - **Appui long (0,8 s)** : retire les points (correction).
@@ -112,12 +120,12 @@ Capture en épée, chrono en pause. Les boutons de touche sont décrits au § 3.
 
 ### 3.4 Boutons de carton
 
-| Bouton            | Sabre Laser                                          | Escrime olympique                                                                                            |
-| ----------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| **B** (blanc)     | Avertissement. 2ᵉ blanc → jaune automatique.         | Remplacé par **P** (passivité).                                                                              |
-| **J** (jaune)     | +3 pts à l'adversaire. 2ᵉ faute de groupe 2 → rouge. | Fautes du 1ᵉʳ groupe FIE. Avertissement, 0 pt (t.162.1). Jaune après jaune/rouge → rouge (t.165).            |
-| **R** (rouge)     | +5 pts à l'adversaire.                               | Fautes des 2ᵉ et 3ᵉ groupes FIE. +1 touche à l'adversaire (t.162.2).                                         |
-| **N** (noir)      | Exclusion (si option activée).                       | Exclusion (si option activée).                                                                               |
+| Bouton            | Sabre Laser                                          | Escrime olympique                                                                                                                           |
+| ----------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| **B** (blanc)     | Avertissement. 2ᵉ blanc → jaune automatique.         | Remplacé par **P** (passivité).                                                                                                             |
+| **J** (jaune)     | +3 pts à l'adversaire. 2ᵉ faute de groupe 2 → rouge. | Fautes du 1ᵉʳ groupe FIE. Avertissement, 0 pt (t.162.1). Jaune après jaune/rouge → rouge (t.165).                                           |
+| **R** (rouge)     | +5 pts à l'adversaire.                               | Fautes des 2ᵉ et 3ᵉ groupes FIE. +1 touche à l'adversaire (t.162.2).                                                                        |
+| **N** (noir)      | Exclusion (si option activée).                       | Exclusion (si option activée).                                                                                                              |
 | **P** (passivité) | —                                                    | Élimination directe seulement (t.124.1, masqué en poule). 1ᵉʳ : P-rouge aux deux, +1 chacun. 2ᵉ : P-noir, fin du combat (t.124, août 2026). |
 
 - **Barème du Sabre Laser** (+3 / +5) : provisoire, en attendant la décision de la
@@ -173,11 +181,11 @@ quand un blanc devient jaune (Sabre Laser). **Annuler** = carton donné sans ann
 
 ### 3.5 Chronomètre
 
-| Geste                                  | Effet                                                                                                                                            |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Tap sur l'affichage ou **▶️ Démarrer** | Démarre le match (1ʳᵉ fois) puis pause/reprise.                                                                                                  |
-| Appui long (0,8 s) sur l'affichage     | Remise à zéro du chrono (sort de la mort subite).                                                                                                |
-| 🔇 Voix                                | Minuteur vocal : « Une minute », « Trente secondes », « Dix secondes », 5-4-3-2-1, « Temps ! ». Paliers et voix réglés dans l'application.       |
+| Geste                                  | Effet                                                                                                                                      |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Tap sur l'affichage ou **▶️ Démarrer** | Démarre le match (1ʳᵉ fois) puis pause/reprise.                                                                                            |
+| Appui long (0,8 s) sur l'affichage     | Remise à zéro du chrono (sort de la mort subite).                                                                                          |
+| 🔇 Voix                                | Minuteur vocal : « Une minute », « Trente secondes », « Dix secondes », 5-4-3-2-1, « Temps ! ». Paliers et voix réglés dans l'application. |
 
 - Durée : **Chrono poules (secondes)** en poule, **Chrono tableau (secondes)** en tableau,
   réglés dans les Propriétés de la compétition (180 s par défaut). Mode entraînement : durée
@@ -193,12 +201,12 @@ quand un blanc devient jaune (Sabre Laser). **Annuler** = carton donné sans ann
 
 ### 3.6 Fin de temps, temps supplémentaire, mort subite
 
-| Situation                            | Sabre Laser                                            | Escrime olympique         |
-| ------------------------------------ | ------------------------------------------------------ | ------------------------- |
-| Temps écoulé, scores différents      | « ⏰ Temps écoulé ! » → arbitre appuie **Terminer** | idem                      |
-| Temps écoulé, **égalité**            | Bouton **Lancer 30s**                                | **Tirage au sort** de la priorité (cadre doré sur le tireur prioritaire), puis **Lancer 1 min** |
-| Fin du temps supplémentaire, égalité | **Tirage au sort** 🪙                                  | Le tireur prioritaire gagne (« Minute prioritaire : le tireur tiré gagne si aucune touche ») |
-| Les deux tireurs ≥ 10 pts            | **Mort subite Challenger** : zone C (+5) uniquement    | —                         |
+| Situation                            | Sabre Laser                                         | Escrime olympique                                                                               |
+| ------------------------------------ | --------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Temps écoulé, scores différents      | « ⏰ Temps écoulé ! » → arbitre appuie **Terminer** | idem                                                                                            |
+| Temps écoulé, **égalité**            | Bouton **Lancer 30s**                               | **Tirage au sort** de la priorité (cadre doré sur le tireur prioritaire), puis **Lancer 1 min** |
+| Fin du temps supplémentaire, égalité | **Tirage au sort** 🪙                               | Le tireur prioritaire gagne (« Minute prioritaire : le tireur tiré gagne si aucune touche »)    |
+| Les deux tireurs ≥ 10 pts            | **Mort subite Challenger** : zone C (+5) uniquement | —                                                                                               |
 
 - Mort subite Challenger et temps supplémentaire peuvent se cumuler : 30 s, zone C
   uniquement.
@@ -275,8 +283,8 @@ puis les assistants dans l'ordre, puis la vidéo ; aucun rôle n'est affiché.
 - Un arbitre déjà posé sur la rencontre, ou un rôle déjà pris, est refusé : « Arbitre déjà posé sur
   cette rencontre, ou rôle déjà pris ».
 - **Propriétés de l'épreuve → Arbitrage → Rôles des arbitres** : ce que l'affectation automatique
-  pose en plus du principal. *Assistant en poules* (un par poule, et par piste d'une poule
-  dédoublée), *assistant au tableau* et *arbitre vidéo au tableau* « à partir du tour » (jamais,
+  pose en plus du principal. _Assistant en poules_ (un par poule, et par piste d'une poule
+  dédoublée), _assistant au tableau_ et _arbitre vidéo au tableau_ « à partir du tour » (jamais,
   tout le tableau, ou 64, 32, 16, quarts, demi-finales, finale). Réglage `refereeing.roles`, écrit
   par `setRefereeingSettings` ; les anciens réglages « Arbitres max par poule / par match » ont
   disparu de l'écran.
@@ -306,22 +314,22 @@ Dernier match de la poule terminé → overlay plein écran **POULE TERMINÉE** 
 
 ## 6. Interfaces voisines
 
-| Adresse              | Rôle                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/arene{N}`          | Écran d'arène (TV) : score, chrono, cartons, photos, annonces, tirage au sort.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `/arene{N}/public`   | Vue spectateurs sur smartphone.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `/arene{N}/overlay`  | Overlay streaming OBS/vMix (configurateur : `/overlay-config`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `/arene{N}/matchs`   | Ordre des matchs de l'arène.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `/arene{N}/poule`    | Feuille de poule + signatures (mot de passe de l'arène).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `/arene{N}/journal`  | Journal du match courant.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Adresse              | Rôle                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/arene{N}`          | Écran d'arène (TV) : score, chrono, cartons, photos, annonces, tirage au sort.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `/arene{N}/public`   | Vue spectateurs sur smartphone.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `/arene{N}/overlay`  | Overlay streaming OBS/vMix (configurateur : `/overlay-config`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `/arene{N}/matchs`   | Ordre des matchs de l'arène.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `/arene{N}/poule`    | Feuille de poule + signatures (mot de passe de l'arène).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `/arene{N}/journal`  | Journal du match courant.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `/equipe{N}/arbitre` | Tablette **équipe**. Arène Sabre Laser : compteur d'assaut plafonné (5 touches / 3 min), « Relais suivant → », cartons d'équipe « E ». Relais FIE : score cumulé, cartons de relais avec motif, **Carton P** aux deux équipes (t.124 d'août 2026, rouge P → noir P, poules comprises, jamais en Sabre Laser) ; le noir P décide la rencontre et se confirme d'abord (enregistrer le relais en cours : score = cumul des relais terminés) ; annulation d'un rouge P à l'écran seulement (Directoire technique). Saisie verrouillée quand l'appareil de piste maître fait foi. |
-| `/equipe{N}`         | Écran d'arène équipe.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `/poule-ocr`         | Saisie d'une feuille de poule par photo (reconnaissance de texte).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `/formateur`         | Formateurs : commentaires sur les arbitres (mot de passe dédié).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `/appel`             | Pointage tireurs/arbitres sur tablette (mot de passe obligatoire).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `/inscription`       | Pré-inscription tireur.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `/kiosk`             | Affichage public (TV) : tableau, poules, classement.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `/lobby`             | Salle d'attente (page d'accueil `/`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `/equipe{N}`         | Écran d'arène équipe.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `/poule-ocr`         | Saisie d'une feuille de poule par photo (reconnaissance de texte).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `/formateur`         | Formateurs : commentaires sur les arbitres (mot de passe dédié).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `/appel`             | Pointage tireurs/arbitres sur tablette (mot de passe obligatoire).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `/inscription`       | Pré-inscription tireur.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `/kiosk`             | Affichage public (TV) : tableau, poules, classement.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `/lobby`             | Salle d'attente (page d'accueil `/`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 
 Appareils de piste (Favero, SG…) via le protocole Cyrano : voir [CYRANO.md](CYRANO.md).
 Appareil **maître et en ligne** : l'appareil fait foi. La tablette ne peut plus ajouter ni

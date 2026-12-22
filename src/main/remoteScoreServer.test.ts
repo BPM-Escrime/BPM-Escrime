@@ -742,6 +742,12 @@ describe('RemoteScoreServer', () => {
       vi.spyOn(server as any, 'loadSessionReferees').mockReturnValue([]);
     });
 
+    it('nouvelle session : retour à un appareil par piste (ADR-0101)', async () => {
+      (server as any).sessionMultiAccess = true;
+      await server.startSession('comp-1', 1, [marker('p1', 1, 1), ...poolMatches('p1')]);
+      expect((server as any).sessionMultiAccess).toBe(false);
+    });
+
     it('poule assignée piste 3 → match sur arena3, pas arena1', async () => {
       const session = await server.startSession('comp-1', 4, [
         marker('p1', 1, 3),

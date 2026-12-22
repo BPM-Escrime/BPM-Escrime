@@ -5,6 +5,8 @@ import {
   normalizeFeedback,
   normalizePlan,
   planDuration,
+  planAsMessage,
+  MAX_PLAN_MESSAGE,
 } from './clubPlan';
 
 describe('plan de cours et bilan (#1872)', () => {
@@ -45,5 +47,30 @@ describe('plan de cours et bilan (#1872)', () => {
     expect(normalizeFeedback({ rating: 9 })).toBeUndefined();
     expect(normalizeFeedback(null)).toBeUndefined();
     expect(cleanLongText('  ')).toBeUndefined();
+  });
+});
+
+describe('planAsMessage (ADR-0102)', () => {
+  const labels = { title: 'Plan', objectives: 'Objectifs' };
+
+  it('plan seul : ni présents, ni ressentis, ni noms de membres', () => {
+    const session = {
+      date: '2026-11-16',
+      plan: [{ id: 'e1', title: 'Gammes', minutes: 15 }],
+      attendeeIds: ['membre-42'],
+      memberFeedback: { 'membre-42': 'genou' },
+      feedback: 'bilan privé',
+    };
+    const text = planAsMessage(session, labels, 'Cercle');
+    expect(text).toContain('Cercle — Plan — 2026-11-16');
+    expect(text).toContain('Gammes');
+    for (const hidden of ['membre-42', 'genou', 'bilan privé']) expect(text).not.toContain(hidden);
+  });
+
+  it('tronqué à la limite', () => {
+    const plan = [{ id: 'e1', title: 'x'.repeat(3000), minutes: 1 }];
+    const text = planAsMessage({ date: 'd', plan }, labels);
+    expect(MAX_PLAN_MESSAGE).toBe(1900);
+    expect(text).toHaveLength(MAX_PLAN_MESSAGE);
   });
 });

@@ -68,6 +68,8 @@ const RemoteScoreManager: React.FC<RemoteScoreManagerProps> = (props: RemoteScor
     effectiveCommitted,
     showPhotos,
     setShowPhotos,
+    multiAccess,
+    setMultiAccess,
     cardAnnounce,
     setCardAnnounce,
     commonArenaPassword,
@@ -309,26 +311,41 @@ const RemoteScoreManager: React.FC<RemoteScoreManagerProps> = (props: RemoteScor
                 </label>
               </div>
             </div>
-            {/* MDP Pistes : carte fine dédiée, marges haute/basse identiques */}
-            <div className="rsm-pwd-card">
-              <span className="rsm-pwd-label">{t('rsm.common_pwd')}</span>
-              <input
-                type="password"
-                className="arena-password-input rsm-pwd-input"
-                placeholder={t('rsm.common_pwd_placeholder')}
-                title={t('rsm.common_pwd_placeholder')}
-                value={commonArenaPassword}
-                onChange={e => setCommonArenaPassword(e.target.value)}
-                onKeyDown={e => {
-                  if (e.key === 'Enter') handleApplyCommonPassword();
-                }}
-              />
+            {/* MDP Pistes et accès multi-points : sous les cartes Pistes et Affichage (#2921) */}
+            <div className="rsm-pwd-row">
+              <div className="rsm-pwd-card">
+                <span className="rsm-pwd-label">{t('rsm.common_pwd')}</span>
+                <input
+                  type="password"
+                  className="arena-password-input rsm-pwd-input"
+                  placeholder={t('rsm.common_pwd_placeholder')}
+                  title={t('rsm.common_pwd_placeholder')}
+                  value={commonArenaPassword}
+                  onChange={e => setCommonArenaPassword(e.target.value)}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter') handleApplyCommonPassword();
+                  }}
+                />
+                <button
+                  className="btn-copy"
+                  title={t('rsm.apply_all_strips')}
+                  onClick={handleApplyCommonPassword}
+                >
+                  ✓
+                </button>
+              </div>
               <button
-                className="btn-copy"
-                title={t('rsm.apply_all_strips')}
-                onClick={handleApplyCommonPassword}
+                type="button"
+                className={`rsm-pwd-card rsm-multi-access${multiAccess ? ' active' : ''}`}
+                aria-pressed={multiAccess}
+                title={t('rsm.multi_access_hint')}
+                onClick={async () => {
+                  const value = !multiAccess;
+                  setMultiAccess(value);
+                  await remote.updateMultiAccess(competition.id, value);
+                }}
               >
-                ✓
+                {t('rsm.multi_access')}
               </button>
             </div>
 

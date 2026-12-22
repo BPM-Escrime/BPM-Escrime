@@ -1614,6 +1614,8 @@
     "org_note_show": "Anzeigen",
     "hide": "✕ Ausblenden",
     "org_note_visible": "● Hinweis im Kiosk sichtbar",
+    "multi_access": "Mehrgerätezugriff",
+    "multi_access_hint": "Mehrere Kampfrichtergeräte auf derselben Bahn",
     "common_pwd": "Gemeinsames Passwort",
     "common_pwd_placeholder": "Alle Bahnen · mind. 8 Zeichen (leer = freier Zugang)",
     "apply_all_strips": "Auf alle Bahnen anwenden",
@@ -3652,7 +3654,13 @@
     "session_label": "Fechtmeister der Einheit",
     "none_available": "Kein Fechtmeister: im Reiter Fechtmeister hinzufügen.",
     "by": "Betreut von: {{names}}",
-    "new_title": "Neuer Fechtmeister"
+    "new_title": "Neuer Fechtmeister",
+    "diploma": "Diplom",
+    "diploma_attached": "Diplom angehängt",
+    "diploma_import": "Diplom importieren",
+    "diploma_view": "Ansehen",
+    "diploma_refused": "Datei abgelehnt: PDF, JPEG oder PNG, höchstens 5 MB.",
+    "diploma_open_failed": "Diplom kann nicht geöffnet werden."
   },
   "clubTour": {
     "title": "Willkommen im Vereinsmodus",
@@ -3971,9 +3979,7 @@
     "summary": "Übungen: {{count}} · {{duration}}",
     "start": "Starten",
     "delete_confirm": "Das für {{date}} geplante Training löschen?",
-    "export_pdf": "Als PDF exportieren",
     "print": "Drucken",
-    "export_plan": "Plan exportieren",
     "import_plan": "Plan importieren",
     "plan_exported": "Plan exportiert",
     "repeat": "Diese Einheit wiederholen",
@@ -3989,7 +3995,12 @@
     "series_badge": "Wiederkehrend",
     "series_history": "Weitere Einheiten der Serie ({{count}})",
     "series_empty": "Leerer Plan",
-    "future": "Kommende Trainings ({{count}})"
+    "future": "Kommende Trainings ({{count}})",
+    "export": "Exportieren",
+    "share_webhook": "Per Webhook teilen",
+    "webhook_missing": "Kein Webhook in den Einstellungen.",
+    "webhook_sent": "Plan an den Webhook gesendet.",
+    "webhook_failed": "Senden an den Webhook nicht möglich."
   },
   "clubFeedback": {
     "title": "Trainingsbilanz vom {{date}}",
@@ -4061,7 +4072,6 @@
     "contract_quantity": "Anzahl",
     "contract_item": "Material",
     "contract_borrower": "Entleiher",
-    "contract_club": "Der Verein",
     "contract_lender": "Verleiher",
     "contract_intro": "Das unten genannte Material wird vom Verein verliehen. Der Entleiher verpflichtet sich, es zum vereinbarten Termin in gutem Zustand zurückzugeben.",
     "contract_title": "Leihvertrag für Material",
@@ -4198,7 +4208,8 @@
     "by_member_matrix_csv": "Tabelle Schüler × Ausrüstung (CSV)",
     "by_member_matrix_xlsx": "Tabelle Schüler × Ausrüstung (Excel)",
     "by_member_matrix_title": "Verliehene Ausrüstung nach Schüler und Typ",
-    "by_member_exported": "Export abgeschlossen."
+    "by_member_exported": "Export abgeschlossen.",
+    "column_drag_hint": "Ziehen, um die Spalte zu verschieben (Tastatur: Alt + Pfeile)"
   },
   "clubExercises": {
     "weapon_artistic": "Künstlerisches Fechten",

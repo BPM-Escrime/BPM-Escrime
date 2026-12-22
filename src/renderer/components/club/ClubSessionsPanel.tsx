@@ -86,7 +86,9 @@ import {
   isRemoteScorable,
   type ClubWeaponCode,
 } from '../../../shared/utils/clubWeapon';
-import { formatMinutes, planDuration } from '../../../shared/utils/clubPlan';
+import { formatMinutes, planAsMessage, planDuration } from '../../../shared/utils/clubPlan';
+import { getPref } from '../../services/preferences';
+import { ClubPlanExportModal } from './ClubPlanExportModal';
 import { ClubSessionPlanner } from './ClubSessionPlanner';
 import { ClubScheduleModal } from './ClubScheduleModal';
 import { ClubCoachPicker, coachNames } from './ClubCoachPicker';
@@ -534,6 +536,8 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
     });
   };
 
+  const [exportFor, setExportFor] = useState<ClubSession | null>(null);
+
   const feedbackModal = feedbackFor && (
     <ClubSessionFeedbackModal
       session={feedbackFor}
@@ -558,21 +562,42 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
     }
   };
 
+  const exportModal = exportFor && (
+    <ClubPlanExportModal
+      onPdf={() => void planOutput(exportFor, 'pdf')}
+      onJson={() => void exportPlan(exportFor)}
+      onClose={() => setExportFor(null)}
+    />
+  );
+
   /** Plan partageable (fichier JSON sans date, présents ni bilan) */
   const exportPlan = async (s: ClubSession) => {
     try {
       if (
-        await saveTextFile(
-          shareFileName('plan', s.label),
-          buildPlanFile(s),
-          t('clubPlan.export_plan')
-        )
+        await saveTextFile(shareFileName('plan', s.label), buildPlanFile(s), t('clubPlan.export'))
       ) {
         showToast(t('clubPlan.plan_exported'), 'success');
       }
     } catch (e) {
       showToast(errText(e), 'error');
     }
+  };
+
+  /** Plan de cours en message, envoyé au webhook réglé dans les paramètres (ADR-0102) */
+  const sharePlan = async (s: ClubSession) => {
+    const url = getPref('webhookUrl').trim();
+    if (!url) {
+      showToast(t('clubPlan.webhook_missing'), 'error');
+      return;
+    }
+    const text = planAsMessage(
+      s,
+      { title: t('clubPlan.plan'), objectives: t('clubPlan.objectives') },
+      settings.name
+    );
+    const result = await remoteServer.sendWebhookMessage(url, text);
+    if (result.success) showToast(t('clubPlan.webhook_sent'), 'success');
+    else showToast(t('clubPlan.webhook_failed'), 'error');
   };
 
   /** Plan reçu d'un autre utilisateur : ouvert dans l'éditeur pour choisir la date */
@@ -777,17 +802,17 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
                         size="sm"
                         variant="ghost"
                         icon={<FileDown size={14} aria-hidden="true" />}
-                        aria-label={t('clubPlan.export_pdf')}
-                        title={t('clubPlan.export_pdf')}
-                        onClick={() => void planOutput(s, 'pdf')}
+                        aria-label={t('clubPlan.export')}
+                        title={t('clubPlan.export')}
+                        onClick={() => setExportFor(s)}
                       />
                       <Button
                         size="sm"
                         variant="ghost"
                         icon={<Share2 size={14} aria-hidden="true" />}
-                        aria-label={t('clubPlan.export_plan')}
-                        title={t('clubPlan.export_plan')}
-                        onClick={() => void exportPlan(s)}
+                        aria-label={t('clubPlan.share_webhook')}
+                        title={t('clubPlan.share_webhook')}
+                        onClick={() => void sharePlan(s)}
                       />
                       <Button
                         size="sm"
@@ -968,6 +993,7 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
         {plannerModal}
         {scheduleModal}
         {feedbackModal}
+        {exportModal}
       </div>
     );
   }
@@ -1180,9 +1206,9 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
         key={current.id}
         session={current}
         onEdit={() => setPlanner({ session: current })}
-        onExportPdf={() => void planOutput(current, 'pdf')}
+        onExport={() => setExportFor(current)}
         onPrint={() => void planOutput(current, 'print')}
-        onExportPlan={() => void exportPlan(current)}
+        onShare={() => void sharePlan(current)}
         onToggle={(itemId, done) =>
           void run(() =>
             api.updateSession(current.id, {
@@ -1411,6 +1437,7 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
       {plannerModal}
       {scheduleModal}
       {feedbackModal}
+      {exportModal}
       {attendanceOpen && (
         <ClubAttendanceModal
           session={current}
