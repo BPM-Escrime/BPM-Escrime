@@ -1,6 +1,6 @@
 # ADR-0058 — Barème des zones du corps : un clic sur une zone marque une touche A / B / C
 
-- **Statut** : Acceptée (2026-12-02, validée par le mainteneur)
+- **Statut** : Acceptée (2026-12-02, validée par le mainteneur) ; amendée le 2026-12-22 (pas de manche du sabre en épée, fleuret, sabre, #2559 ; validée par le mainteneur)
 - **Date** : 2026-12-02
 - **Tickets** : #2530 (mode « zone » Entraînement et Club) ; complète [ADR-0055](0055-zones-du-corps-par-touche.md), soumise à [ADR-0002](0002-couches-et-dependances.md)
 
@@ -23,11 +23,15 @@ point. Huit boutons par tireur, c'est aussi trop pour l'arbitre.
   sont ceux du barème du combat pour ce palier. Olympique sans barème (épée, fleuret, sabre) :
   toute zone vaut le palier +1.
 - **Saisie simplifiée** : six boutons par tireur, dans l'ordre bras, jambe, main, manche du sabre,
-  tronc, tête (`BODY_ZONE_INPUT_CODES`). Avant-bras, cuisse et pied ne sont plus proposés ; la fiche
+  tronc, tête (`BODY_ZONE_INPUT_CODES`). En épée, fleuret et sabre, la manche du sabre n'est pas
+  proposée : cinq boutons (`bodyZoneInputCodes`) ; le Sabre Laser et les autres armes gardent les
+  six. _(Amendé le 2026-12-22, #2559 : remplace « six boutons par tireur » pour toutes les armes ;
+  validé par le mainteneur.)_ Avant-bras, cuisse et pied ne sont plus proposés ; la fiche
   d'un membre ne les montre que s'ils ont été touchés.
 - La tablette (`src/remote/js/refereeBodyZones.js`, script servi sans module) garde une copie de la
-  table et du palier pour les six zones saisies, et refuse les autres codes ; un test vérifie que,
-  sur ces six zones, elle est égale aux fonctions du domaine.
+  table et du palier pour les zones saisies, et refuse les autres codes ; un test vérifie que,
+  sur les zones de chaque arme, elle est égale aux fonctions du domaine. _(Amendé le 2026-12-22 :
+  remplace « pour les six zones saisies » et « sur ces six zones ».)_
 - Pas de migration : `corps_a` / `corps_b` gardent leur format (une lettre par touche).
 
 ## Conséquences
