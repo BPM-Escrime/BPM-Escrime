@@ -43,10 +43,22 @@ describe('matchDurations (#1965)', () => {
     );
   });
 
-  it('arme L / C : depuis le chrono et le score, jamais 0', () => {
+  it('sabre laser : 3 min en poule et en tableau, quel que soit le score (#2935)', () => {
+    for (const phase of ['pool', 'tableau'] as const) {
+      for (const maxScore of [5, 10, 15]) {
+        expect(referenceDuration({ weapon: 'L', phase, maxScore }).medianMs).toBe(3 * MIN);
+      }
+    }
+    expect(durationTable().filter(r => r.key.weapon === 'L')).toHaveLength(2);
+    expect(referenceDuration({ weapon: 'L', phase: 'team_relay', maxScore: 45 }).medianMs).toBe(
+      12 * MIN
+    );
+  });
+
+  it('arme C : depuis le chrono et le score, jamais 0', () => {
     expect(referenceDuration({ weapon: 'C', phase: 'pool', maxScore: 5 }).medianMs).toBe(4 * MIN);
     expect(
-      referenceDuration({ weapon: 'L', phase: 'pool', maxScore: 5 }, { timerSeconds: 180 }).medianMs
+      referenceDuration({ weapon: 'C', phase: 'pool', maxScore: 5 }, { timerSeconds: 180 }).medianMs
     ).toBe(3 * MIN);
     expect(referenceDuration({ weapon: 'X', phase: 'tableau', maxScore: 0 }).medianMs).toBe(
       12 * MIN
@@ -272,7 +284,7 @@ describe('paramétrage du poste et historique (#1965, lot 3)', () => {
   it('table de l’écran : clés par défaut, puis réglages et historique', () => {
     const key = { weapon: 'S', phase: 'tableau' as const, maxScore: 15, gender: 'F' };
     const rows = durationTable(withDurationOverride(DEFAULT_DURATION_CONFIG, key, 7 * MIN2));
-    expect(rows).toHaveLength(7);
+    expect(rows).toHaveLength(9);
     expect(rows.find(r => r.key.weapon === 'E' && r.key.phase === 'pool')?.reference.medianMs).toBe(
       3.5 * MIN2
     );
