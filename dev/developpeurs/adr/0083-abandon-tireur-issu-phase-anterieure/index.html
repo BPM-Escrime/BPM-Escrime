@@ -3050,7 +3050,7 @@
 
 <h1 id="adr-0083--abandon-pendant-un-tour-de-poules-dun-tireur-issu-dune-phase-antérieure--classé-dernier-des-tireurs-de-la-phase-réglage-abandonlast">ADR-0083 — Abandon pendant un tour de poules d'un tireur issu d'une phase antérieure : classé dernier des tireurs de la phase (réglage <code>abandonLast</code>)<a class="headerlink" href="#adr-0083--abandon-pendant-un-tour-de-poules-dun-tireur-issu-dune-phase-antérieure--classé-dernier-des-tireurs-de-la-phase-réglage-abandonlast" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (validée par le mainteneur le 2026-12-15). Amende l'<a href="../0043-rapieres-briques-generiques/">ADR-0043</a> (F4d) et l'<a href="../0048-entrees-directes-tableau-preliminaire/">ADR-0048</a> (« Classement final »), amendements écrits avec le lot de code ; amendée le 2026-12-15 (export HTML du Centre d'export hors de la règle, écart antérieur, #2823 ; page publique, #2824 ; validé par le mainteneur le 2026-12-15) ; amendée le 2026-12-16 (écart du Centre d'export fermé : CSV, JSON et HTML des résultats sur le classement final de l'écran, #2823 ; validé par le mainteneur le 2026-12-16).</li>
+<li><strong>Statut</strong> : Acceptée (validée par le mainteneur le 2026-12-15). Amende l'<a href="../0043-rapieres-briques-generiques/">ADR-0043</a> (F4d) et l'<a href="../0048-entrees-directes-tableau-preliminaire/">ADR-0048</a> (« Classement final »), amendements écrits avec le lot de code ; amendée le 2026-12-15 (export HTML du Centre d'export hors de la règle, écart antérieur, #2823 ; page publique, #2824 ; validé par le mainteneur le 2026-12-15) ; amendée le 2026-12-16 (écart du Centre d'export fermé : CSV, JSON et HTML des résultats sur le classement final de l'écran, #2823 ; validé par le mainteneur le 2026-12-16) ; amendée le 2026-12-22 (écart de la page publique et du kiosque fermé, #2824 ; validé par le mainteneur le 2026-12-22).</li>
 <li><strong>Date</strong> : 2026-12-15</li>
 <li><strong>Tickets</strong> : #2816, #1948 ; précise <a href="../0043-rapieres-briques-generiques/">ADR-0043</a> (F4d, classement final générique), <a href="../0048-entrees-directes-tableau-preliminaire/">ADR-0048</a> (classement final « par phase atteinte ») ; s'appuie sur <a href="../0002-couches-et-dependances/">ADR-0002</a>, <a href="../0016-retrait-reintegration-tireur/">ADR-0016</a>, <a href="../0036-formule-v2-arbre-par-phase/">ADR-0036</a>, <a href="../0037-deroule-genere-par-la-formule/">ADR-0037</a> (Q5), <a href="../0041-controles-structure-mode-expert/">ADR-0041</a>, <a href="../0047-modeles-federaux-selection/">ADR-0047</a>, <a href="../0082-entrees-par-numero-de-serie/">ADR-0082</a></li>
 </ul>
@@ -3169,11 +3169,13 @@
 <li>Une épreuve en cours ou terminée qui reçoit le réglage (modèle appliqué, formule modifiée)
   voit son classement final recalculé ; les résultats déjà publiés ne bougent pas tant qu'ils
   ne sont pas republiés.</li>
-<li>Écart existant, hors de cette ADR : la page publique et le kiosque (<code>publicFinalResults</code>,
-  <code>src/main/remote/routes/resultsRoutes.ts</code>) appellent <code>finalRanking</code> sur le classement de
-  l'état sans <code>originFinalRanking</code> ; ils ne suivent déjà pas Q5 (ADR-0037). Ticket #2824.
-  <em>(Amendé le 2026-12-15 : remplace « Ticket à ouvrir. » ; amendé le 2026-12-16 : remplace « Même
-  écart pour l'export HTML du Centre d'export : #2823. » par rien, écart fermé par #2823.)</em></li>
+<li>La page publique et le kiosque (<code>publicFinalResults</code>,
+  <code>src/main/remote/routes/resultsRoutes.ts</code>) suivent cette règle et Q5 (ADR-0037) : ils passent
+  par <code>originFinalRanking</code>, comme <code>resultsData</code>.
+  <em>(Amendé le 2026-12-22 : remplace « Écart existant, hors de cette ADR : la page publique et le
+  kiosque (<code>publicFinalResults</code>, <code>src/main/remote/routes/resultsRoutes.ts</code>) appellent
+  <code>finalRanking</code> sur le classement de l'état sans <code>originFinalRanking</code> ; ils ne suivent déjà pas
+  Q5 (ADR-0037). Ticket #2824. », écart fermé par #2824.)</em></li>
 <li>Tests attendus : domaine (tireurs concernés : entrée <code>initial</code> exclue, entrée <code>from: &lt;phase&gt;</code>
   et qualifiés inclus, forfait, DNS, exclusion et abandon au tableau exclus ; placement après
   les forfaits et abandons d'entrées directes, devant les éliminés d'avant ; plusieurs abandons
