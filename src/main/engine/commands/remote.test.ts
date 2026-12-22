@@ -119,6 +119,7 @@ function adminPort(): RemoteAdminPort {
       waves.push([competitionId, matchIds, poolsClosed]);
     },
     testWebhook: async () => webhookResult,
+    sendWebhookMessage: async () => webhookResult,
   };
 }
 

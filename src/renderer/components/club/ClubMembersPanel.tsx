@@ -48,6 +48,14 @@ import { useClubApi } from '../../api/clubApi';
 import { openDataFile, useFilesApi } from '../../api/filesApi';
 import { usePlatform } from '../../platform/PlatformContext';
 import { Button } from '../common/Button';
+import { ColumnsMenu } from './ColumnsMenu';
+import {
+  MEMBER_COLUMNS,
+  MEMBER_COLUMN_LABEL,
+  loadMemberColumns,
+  saveMemberColumns,
+  type MemberColumn,
+} from './memberColumns';
 import { EmptyState } from '../common/EmptyState';
 import { ToggleChip } from '../common/ToggleChip';
 import { useConfirm } from '../ConfirmDialog';
@@ -109,6 +117,16 @@ export const ClubMembersPanel: React.FC<ClubMembersPanelProps> = ({
   useEffect(() => {
     void load();
   }, [load]);
+
+  const [cols, setCols] = useState<Set<MemberColumn>>(loadMemberColumns);
+  const toggleCol = (c: MemberColumn) =>
+    setCols(prev => {
+      const next = new Set(prev);
+      if (next.has(c)) next.delete(c);
+      else next.add(c);
+      saveMemberColumns(next);
+      return next;
+    });
 
   const run = async (fn: () => Promise<unknown>) => {
     try {
@@ -364,7 +382,7 @@ export const ClubMembersPanel: React.FC<ClubMembersPanelProps> = ({
           />
         </div>
 
-        <div className="club-row">
+        <div className="club-row club-filters">
           <input
             className="form-input club-grow"
             type="search"
@@ -388,6 +406,14 @@ export const ClubMembersPanel: React.FC<ClubMembersPanelProps> = ({
           <ToggleChip pressed={showArchived} onToggle={setShowArchived}>
             {t('club.show_archived')}
           </ToggleChip>
+          <ColumnsMenu
+            label={t('clubInventory.columns')}
+            title={t('clubInventory.columns_title')}
+            columns={MEMBER_COLUMNS}
+            visible={cols}
+            labelOf={c => t(MEMBER_COLUMN_LABEL[c])}
+            onToggle={toggleCol}
+          />
         </div>
 
         {filtered.length > 0 && (
@@ -410,143 +436,163 @@ export const ClubMembersPanel: React.FC<ClubMembersPanelProps> = ({
         {filtered.length === 0 ? (
           <EmptyState title={t('club.no_members')} description={t('club.no_members_desc')} />
         ) : (
-          <table className="table">
-            <thead>
-              <tr>
-                <th scope="col">
-                  <span className="sr-only">{t('club.selection')}</span>
-                </th>
-                <th scope="col">
-                  <span className="sr-only">{t('club.photo')}</span>
-                </th>
-                <th scope="col">{t('fencerList.col_last_name')}</th>
-                <th scope="col">{t('fencerList.col_first_name')}</th>
-                <th scope="col">{t('club.nickname')}</th>
-                <th scope="col">{t('fencerList.col_birth')}</th>
-                <th scope="col">{t('clubAge.category')}</th>
-                <th scope="col">{t('fencerList.col_handedness')}</th>
-                <th scope="col">{t('fencer.license')}</th>
-                <th scope="col">{t('club.card_code')}</th>
-                <th scope="col">
-                  <span className="sr-only">{t('club.actions')}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map(m => (
-                <tr key={m.id} className={m.active ? undefined : 'club-row-archived'}>
-                  <td className="club-select-cell">
-                    <input
-                      type="checkbox"
-                      checked={selected.has(m.id)}
-                      aria-label={t('club.select_member', {
-                        name: `${m.firstName} ${m.lastName}`,
-                      })}
-                      onChange={() => toggleOne(m.id)}
-                    />
-                    {birthdayCake && birthdaySoon.has(m.id) && (
-                      <ClubBirthdayCake title={birthdaySoon.get(m.id) ?? ''} />
-                    )}
-                  </td>
-                  {/* Même présentation de l'identité que la liste des tireurs d'une compétition */}
-                  <td>
-                    <FencerPhoto
-                      photo={m.photo}
-                      firstName={m.firstName}
-                      lastName={m.lastName}
-                      size="small"
-                      webcam={false}
-                      onPhotoChange={photo =>
-                        void run(() => api.updateMember(m.id, { photo: photo ?? null }))
-                      }
-                    />
-                  </td>
-                  <td className="font-medium">{m.lastName}</td>
-                  <td>{m.firstName}</td>
-                  <td className="text-sm text-muted">{m.nickname || '-'}</td>
-                  <td className="text-sm text-muted">
-                    <input
-                      className="form-input club-date-input"
-                      type="date"
-                      lang={dateLang}
-                      value={m.birthDate ?? ''}
-                      max={today()}
-                      title={
-                        m.birthDate ? undefined : m.birthYear ? String(m.birthYear) : undefined
-                      }
-                      aria-label={t('club.birth_date_of', { name: `${m.firstName} ${m.lastName}` })}
-                      onChange={e =>
-                        e.target.value &&
-                        void run(() => api.updateMember(m.id, { birthDate: e.target.value }))
-                      }
-                    />
-                    {!m.birthDate && m.birthYear ? (
-                      <span className="club-muted"> {m.birthYear}</span>
-                    ) : null}
-                  </td>
-                  <td className="text-sm">
-                    {ageCat.get(m.id) ? categoryLabel(ageCat.get(m.id), t) : '-'}
-                  </td>
-                  <td className="text-sm text-muted">
-                    {m.laterality
-                      ? t(m.laterality === 'L' ? 'addFencer.left' : 'addFencer.right')
-                      : '-'}
-                  </td>
-                  <td className="text-sm text-muted">{m.license || '-'}</td>
-                  <td className="text-sm club-mono">{m.cardCode}</td>
-                  <td className="club-actions">
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      icon={<Pencil size={14} aria-hidden="true" />}
-                      aria-label={t('actions.edit')}
-                      title={t('actions.edit')}
-                      onClick={() => setEditing(m)}
-                    />
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      icon={<QrCode size={14} aria-hidden="true" />}
-                      aria-label={t('club.show_qr')}
-                      title={t('club.show_qr')}
-                      disabled={!m.cardCode}
-                      onClick={() => setQrMember(m)}
-                    />
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      icon={<RefreshCw size={14} aria-hidden="true" />}
-                      aria-label={t('club.regenerate')}
-                      title={t('club.regenerate')}
-                      onClick={() => void regenerate(m)}
-                    />
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      icon={
-                        m.active ? (
-                          <Archive size={14} aria-hidden="true" />
-                        ) : (
-                          <ArchiveRestore size={14} aria-hidden="true" />
-                        )
-                      }
-                      aria-label={m.active ? t('club.archive') : t('club.unarchive')}
-                      title={m.active ? t('club.archive') : t('club.unarchive')}
-                      onClick={() => void run(() => api.updateMember(m.id, { active: !m.active }))}
-                    />
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      icon={<Trash2 size={14} aria-hidden="true" />}
-                      aria-label={t('actions.delete')}
-                      title={t('actions.delete')}
-                      onClick={() => void removeMember(m)}
-                    />
-                  </td>
+          <div className="table-scroll">
+            <table className="table club-members-table">
+              <thead>
+                <tr>
+                  <th scope="col">
+                    <span className="sr-only">{t('club.selection')}</span>
+                  </th>
+                  {cols.has('photo') && (
+                    <th scope="col">
+                      <span className="sr-only">{t('club.photo')}</span>
+                    </th>
+                  )}
+                  <th scope="col">{t('fencerList.col_last_name')}</th>
+                  <th scope="col">{t('fencerList.col_first_name')}</th>
+                  {cols.has('nickname') && <th scope="col">{t('club.nickname')}</th>}
+                  {cols.has('birth') && <th scope="col">{t('fencerList.col_birth')}</th>}
+                  {cols.has('category') && <th scope="col">{t('clubAge.category')}</th>}
+                  {cols.has('handedness') && <th scope="col">{t('fencerList.col_handedness')}</th>}
+                  {cols.has('license') && <th scope="col">{t('fencer.license')}</th>}
+                  {cols.has('cardCode') && <th scope="col">{t('club.card_code')}</th>}
+                  <th scope="col">
+                    <span className="sr-only">{t('club.actions')}</span>
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {filtered.map(m => (
+                  <tr key={m.id} className={m.active ? undefined : 'club-row-archived'}>
+                    <td className="club-select-cell">
+                      <input
+                        type="checkbox"
+                        checked={selected.has(m.id)}
+                        aria-label={t('club.select_member', {
+                          name: `${m.firstName} ${m.lastName}`,
+                        })}
+                        onChange={() => toggleOne(m.id)}
+                      />
+                      {birthdayCake && birthdaySoon.has(m.id) && (
+                        <ClubBirthdayCake title={birthdaySoon.get(m.id) ?? ''} />
+                      )}
+                    </td>
+                    {/* Même présentation de l'identité que la liste des tireurs d'une compétition */}
+                    {cols.has('photo') && (
+                      <td>
+                        <FencerPhoto
+                          photo={m.photo}
+                          firstName={m.firstName}
+                          lastName={m.lastName}
+                          size="small"
+                          webcam={false}
+                          onPhotoChange={photo =>
+                            void run(() => api.updateMember(m.id, { photo: photo ?? null }))
+                          }
+                        />
+                      </td>
+                    )}
+                    <td className="font-medium">{m.lastName}</td>
+                    <td>{m.firstName}</td>
+                    {cols.has('nickname') && (
+                      <td className="text-sm text-muted">{m.nickname || '-'}</td>
+                    )}
+                    {cols.has('birth') && (
+                      <td className="text-sm text-muted">
+                        <input
+                          className="form-input club-date-input"
+                          type="date"
+                          lang={dateLang}
+                          value={m.birthDate ?? ''}
+                          max={today()}
+                          title={
+                            m.birthDate ? undefined : m.birthYear ? String(m.birthYear) : undefined
+                          }
+                          aria-label={t('club.birth_date_of', {
+                            name: `${m.firstName} ${m.lastName}`,
+                          })}
+                          onChange={e =>
+                            e.target.value &&
+                            void run(() => api.updateMember(m.id, { birthDate: e.target.value }))
+                          }
+                        />
+                        {!m.birthDate && m.birthYear ? (
+                          <span className="club-muted"> {m.birthYear}</span>
+                        ) : null}
+                      </td>
+                    )}
+                    {cols.has('category') && (
+                      <td className="text-sm">
+                        {ageCat.get(m.id) ? categoryLabel(ageCat.get(m.id), t) : '-'}
+                      </td>
+                    )}
+                    {cols.has('handedness') && (
+                      <td className="text-sm text-muted">
+                        {m.laterality
+                          ? t(m.laterality === 'L' ? 'addFencer.left' : 'addFencer.right')
+                          : '-'}
+                      </td>
+                    )}
+                    {cols.has('license') && (
+                      <td className="text-sm text-muted">{m.license || '-'}</td>
+                    )}
+                    {cols.has('cardCode') && <td className="text-sm club-mono">{m.cardCode}</td>}
+                    <td className="club-actions">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        icon={<Pencil size={14} aria-hidden="true" />}
+                        aria-label={t('actions.edit')}
+                        title={t('actions.edit')}
+                        onClick={() => setEditing(m)}
+                      />
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        icon={<QrCode size={14} aria-hidden="true" />}
+                        aria-label={t('club.show_qr')}
+                        title={t('club.show_qr')}
+                        disabled={!m.cardCode}
+                        onClick={() => setQrMember(m)}
+                      />
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        icon={<RefreshCw size={14} aria-hidden="true" />}
+                        aria-label={t('club.regenerate')}
+                        title={t('club.regenerate')}
+                        onClick={() => void regenerate(m)}
+                      />
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        icon={
+                          m.active ? (
+                            <Archive size={14} aria-hidden="true" />
+                          ) : (
+                            <ArchiveRestore size={14} aria-hidden="true" />
+                          )
+                        }
+                        aria-label={m.active ? t('club.archive') : t('club.unarchive')}
+                        title={m.active ? t('club.archive') : t('club.unarchive')}
+                        onClick={() =>
+                          void run(() => api.updateMember(m.id, { active: !m.active }))
+                        }
+                      />
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        icon={<Trash2 size={14} aria-hidden="true" />}
+                        aria-label={t('actions.delete')}
+                        title={t('actions.delete')}
+                        onClick={() => void removeMember(m)}
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
       {creating && (

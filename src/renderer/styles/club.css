@@ -838,6 +838,7 @@
   margin-bottom: 0;
 }
 .club-course-filter .form-label {
+  white-space: nowrap;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -1326,4 +1327,40 @@
     animation: none;
     color: #f97316;
   }
+}
+
+/* Membres : recherche, listes et boutons alignés sur la même ligne de base (#2918) */
+.club-filters .form-label {
+  margin-bottom: 0;
+}
+
+.club-filters > .club-grow,
+.club-filters .form-input,
+.club-filters .toggle-chip,
+.club-filters .club-columns > .btn {
+  box-sizing: border-box;
+  height: 2.5rem;
+}
+
+/* Inventaire : vignette de l'objet et colonnes déplaçables (#2918) */
+.club-item-image-cell {
+  width: 3.5rem;
+}
+
+.club-item-image {
+  display: block;
+  width: 3rem;
+  height: 3rem;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.club-col-draggable {
+  cursor: grab;
+}
+
+.club-diploma {
+  max-width: 100%;
+  display: block;
+  margin: 0 auto;
 }

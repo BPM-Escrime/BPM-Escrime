@@ -213,6 +213,11 @@ export interface RemoteAdminPort {
   setActiveWave(competitionId: string, matchIds: string[] | null, poolsClosed: boolean): void;
   /** Message de test au webhook, envoyé depuis le main (la CSP de l'écran bloque l'hôte) */
   testWebhook(url: string): Promise<{ success: boolean; status?: number; error?: string }>;
+  /** Message texte au webhook (plan de cours partagé, ADR-0102) */
+  sendWebhookMessage(
+    url: string,
+    text: string
+  ): Promise<{ success: boolean; status?: number; error?: string }>;
 }
 
 /** Ce que les opérations de l'entraînement appellent sur le RemoteScoreServer d'entraînement */

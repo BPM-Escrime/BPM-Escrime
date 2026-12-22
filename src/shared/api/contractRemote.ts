@@ -510,6 +510,13 @@ export const remoteOperations = {
     output: z.object({ status: z.number().int().optional() }),
     permissions: ['remote:admin'],
   }),
+  sendRemoteWebhookMessage: command({
+    description:
+      'Envoie un message texte au webhook depuis le poste (plan de cours partagé). URL refusée : invalid_url ; échec du service : remote_refused.',
+    input: z.object({ url: z.string().max(2_000), text: z.string().min(1).max(2_000) }),
+    output: z.object({ status: z.number().int().optional() }),
+    permissions: ['remote:admin'],
+  }),
   setRemoteLogo: command({
     description:
       'Logo des affichages distants et des impressions (data URL ; null : retiré) : enregistré dans les paramètres du poste (logo de getStationSettings) et poussé à tous les serveurs actifs.',

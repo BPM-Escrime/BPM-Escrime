@@ -3650,7 +3650,13 @@
     "session_label": "Mestres de armas da sessão",
     "none_available": "Nenhum mestre de armas: adicione-os no separador Mestres de armas.",
     "by": "Orientada por: {{names}}",
-    "new_title": "Novo mestre de armas"
+    "new_title": "Novo mestre de armas",
+    "diploma": "Diploma",
+    "diploma_attached": "Diploma anexado",
+    "diploma_import": "Importar o diploma",
+    "diploma_view": "Consultar",
+    "diploma_refused": "Ficheiro recusado: PDF, JPEG ou PNG até 5 MB.",
+    "diploma_open_failed": "Não foi possível abrir o diploma."
   },
   "clubTour": {
     "title": "Bem-vindo ao Modo Clube",
@@ -3969,9 +3975,7 @@
     "summary": "Exercícios: {{count}} · {{duration}}",
     "start": "Iniciar",
     "delete_confirm": "Eliminar a sessão prevista para {{date}}?",
-    "export_pdf": "Exportar em PDF",
     "print": "Imprimir",
-    "export_plan": "Exportar o plano",
     "import_plan": "Importar um plano",
     "plan_exported": "Plano exportado",
     "repeat": "Repetir esta sessão",
@@ -3987,7 +3991,12 @@
     "series_badge": "Recorrente",
     "series_history": "Outras sessões da série ({{count}})",
     "series_empty": "Plano vazio",
-    "future": "Sessões futuras ({{count}})"
+    "future": "Sessões futuras ({{count}})",
+    "export": "Exportar",
+    "share_webhook": "Partilhar por webhook",
+    "webhook_missing": "Nenhum webhook configurado.",
+    "webhook_sent": "Plano enviado para o webhook.",
+    "webhook_failed": "Não foi possível enviar para o webhook."
   },
   "clubFeedback": {
     "title": "Balanço da sessão de {{date}}",
@@ -4059,7 +4068,6 @@
     "contract_quantity": "Quantidade",
     "contract_item": "Material",
     "contract_borrower": "Mutuário",
-    "contract_club": "O clube",
     "contract_lender": "Mutuante",
     "contract_intro": "O material abaixo é emprestado pelo clube. O mutuário compromete-se a devolvê-lo em bom estado na data prevista.",
     "contract_title": "Contrato de empréstimo de material",
@@ -4196,7 +4204,8 @@
     "by_member_matrix_csv": "Tabela alunos × material (CSV)",
     "by_member_matrix_xlsx": "Tabela alunos × material (Excel)",
     "by_member_matrix_title": "Material emprestado por aluno e tipo",
-    "by_member_exported": "Exportação concluída."
+    "by_member_exported": "Exportação concluída.",
+    "column_drag_hint": "Arraste para mover a coluna (teclado: Alt + setas)"
   },
   "clubExercises": {
     "weapon_artistic": "Esgrima artística",

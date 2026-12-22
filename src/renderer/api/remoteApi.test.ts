@@ -78,6 +78,7 @@ const CALLS: Array<[string, () => Promise<unknown>]> = [
   ['updateStripCount', () => api.updateStripCount('c1', 6)],
   ['updateShowPhotos', () => api.updateShowPhotos('c1', true)],
   ['updateCardAnnounce', () => api.updateCardAnnounce('c1', false)],
+  ['sendWebhookMessage', () => api.sendWebhookMessage('https://x.example/h', 'plan')],
   ['updateMultiAccess', () => api.updateMultiAccess('c1', true)],
   ['setActiveWave', () => api.setActiveWave('c1', ['m1', 'm2'], true)],
   ['setActiveWave (toutes)', () => api.setActiveWave('c1', null)],

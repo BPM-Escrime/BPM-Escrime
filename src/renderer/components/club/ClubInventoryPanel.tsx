@@ -3,13 +3,12 @@
  * emplacements) et prêts aux tireurs (retours, retards, historique). Export CSV.
  * Licensed under GPL-3.0
  */
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Archive,
   BookOpen,
   ChevronDown,
   ChevronUp,
-  Columns3,
   Upload,
   HandCoins,
   Lock,
@@ -84,7 +83,11 @@ import {
   inventoryCell,
   loadInventoryColumns,
   saveInventoryColumns,
+  loadInventoryOrder,
+  saveInventoryOrder,
+  moveColumn,
 } from './InventoryColumns';
+import { ColumnsMenu } from './ColumnsMenu';
 
 /** Ligne d'un prêt en cours : orangée à J-3, rouge en retard (J-7 : alerte seulement) */
 const LOAN_ROW_CLASS: Record<LoanDueLevel, string | undefined> = {
@@ -99,9 +102,14 @@ const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 type LendTarget = { item: ClubItem } | null;
 type ReturnTarget = { loan: ClubLoan } | null;
 
-export const ClubInventoryPanel: React.FC<{ clubId: string }> = ({ clubId }) => {
+export const ClubInventoryPanel: React.FC<{ clubId: string; clubName?: string }> = ({
+  clubId,
+  clubName: ownName,
+}) => {
   const { t } = useTranslation();
   const { showToast } = useToast();
+  // Prêteur des contrats : le nom du club, sinon le nom par défaut affiché partout (#2918)
+  const clubName = ownName?.trim() || t('club.default_name');
   const platform = usePlatform();
   const { confirm } = useConfirm();
   const api = useClubApi();
@@ -127,24 +135,15 @@ export const ClubInventoryPanel: React.FC<{ clubId: string }> = ({ clubId }) => 
   const [groupLending, setGroupLending] = useState(false);
   /** Colonnes affichées du tableau du matériel (le nom l'est toujours) */
   const [cols, setCols] = useState<Set<InventoryColumn>>(loadInventoryColumns);
-  const [colMenuOpen, setColMenuOpen] = useState(false);
-  const colMenuRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!colMenuOpen) return;
-    // Fermeture au clic hors du menu ou à Échap
-    const onDown = (e: MouseEvent) => {
-      if (!colMenuRef.current?.contains(e.target as Node)) setColMenuOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setColMenuOpen(false);
-    };
-    document.addEventListener('mousedown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [colMenuOpen]);
+  const [order, setOrder] = useState<InventoryColumn[]>(loadInventoryOrder);
+  const [dragged, setDragged] = useState<InventoryColumn | null>(null);
+  const shownCols = order.filter(c => cols.has(c));
+  const reorder = (column: InventoryColumn, target: InventoryColumn) => {
+    if (column === target) return;
+    const next = moveColumn(order, column, target);
+    saveInventoryOrder(next);
+    setOrder(next);
+  };
   const toggleCol = (c: InventoryColumn) =>
     setCols(prev => {
       const next = new Set(prev);
@@ -369,7 +368,7 @@ export const ClubInventoryPanel: React.FC<{ clubId: string }> = ({ clubId }) => 
       title: t('clubInventory.contract_title'),
       intro: t('clubInventory.contract_intro'),
       lender: t('clubInventory.contract_lender'),
-      lenderName: t('clubInventory.contract_club'),
+      lenderName: clubName,
       borrower: t('clubInventory.contract_borrower'),
       item: t('clubInventory.contract_item'),
       quantity: t('clubInventory.contract_quantity'),
@@ -397,7 +396,7 @@ export const ClubInventoryPanel: React.FC<{ clubId: string }> = ({ clubId }) => 
 
   const sheetLabels = (): LoanSheetLabels => ({
     title: t('clubInventory.by_member_sheet_title'),
-    club: t('clubInventory.contract_club'),
+    club: clubName,
     item: t('clubInventory.name'),
     category: t('clubInventory.category'),
     number: t('clubInventory.by_member_number'),
@@ -652,29 +651,14 @@ export const ClubInventoryPanel: React.FC<{ clubId: string }> = ({ clubId }) => 
           <ToggleChip pressed={showRetired} onToggle={setShowRetired}>
             {t('clubInventory.show_retired')}
           </ToggleChip>
-          <div className="club-columns" ref={colMenuRef}>
-            <Button
-              title={t('clubInventory.columns_title')}
-              aria-expanded={colMenuOpen}
-              icon={<Columns3 size={14} aria-hidden="true" />}
-              onClick={() => setColMenuOpen(o => !o)}
-            >
-              {t('clubInventory.columns')}
-            </Button>
-            {colMenuOpen && (
-              <div
-                className="club-columns-menu"
-                role="group"
-                aria-label={t('clubInventory.columns_title')}
-              >
-                {INVENTORY_COLUMNS.map(c => (
-                  <ToggleChip key={c} pressed={cols.has(c)} onToggle={() => toggleCol(c)}>
-                    {t(INVENTORY_COLUMN_LABEL[c])}
-                  </ToggleChip>
-                ))}
-              </div>
-            )}
-          </div>
+          <ColumnsMenu
+            label={t('clubInventory.columns')}
+            title={t('clubInventory.columns_title')}
+            columns={INVENTORY_COLUMNS}
+            visible={cols}
+            labelOf={c => t(INVENTORY_COLUMN_LABEL[c])}
+            onToggle={toggleCol}
+          />
         </div>
 
         <div className="club-row">
@@ -732,9 +716,38 @@ export const ClubInventoryPanel: React.FC<{ clubId: string }> = ({ clubId }) => 
             <table className="table club-inventory-table">
               <thead>
                 <tr>
+                  <th scope="col">
+                    <span className="sr-only">{t('clubInventory.image')}</span>
+                  </th>
                   <th scope="col">{t('clubInventory.name')}</th>
-                  {INVENTORY_COLUMNS.filter(c => cols.has(c)).map(c => (
-                    <th key={c} scope="col">
+                  {shownCols.map((c, idx) => (
+                    <th
+                      key={c}
+                      scope="col"
+                      className="club-col-draggable"
+                      draggable
+                      tabIndex={0}
+                      title={t('clubInventory.column_drag_hint')}
+                      onDragStart={e => {
+                        e.dataTransfer?.setData('text/plain', c);
+                        setDragged(c);
+                      }}
+                      onDragOver={e => e.preventDefault()}
+                      onDrop={e => {
+                        e.preventDefault();
+                        if (dragged) reorder(dragged, c);
+                        setDragged(null);
+                      }}
+                      onDragEnd={() => setDragged(null)}
+                      onKeyDown={e => {
+                        // Clavier : Alt + flèche déplace la colonne
+                        const step = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+                        const target = shownCols[idx + step];
+                        if (!e.altKey || !step || !target) return;
+                        e.preventDefault();
+                        reorder(c, target);
+                      }}
+                    >
                       {t(INVENTORY_COLUMN_LABEL[c])}
                     </th>
                   ))}
@@ -756,6 +769,9 @@ export const ClubInventoryPanel: React.FC<{ clubId: string }> = ({ clubId }) => 
                         .join(' ') || undefined
                     }
                   >
+                    <td className="club-item-image-cell">
+                      {i.image && <img className="club-item-image" src={i.image} alt={i.name} />}
+                    </td>
                     <td
                       className="club-select-cell"
                       role="button"
@@ -775,7 +791,7 @@ export const ClubInventoryPanel: React.FC<{ clubId: string }> = ({ clubId }) => 
                         <span className="club-badge">{t('clubInventory.status_retired')}</span>
                       )}
                     </td>
-                    {INVENTORY_COLUMNS.filter(c => cols.has(c)).map(c => (
+                    {shownCols.map(c => (
                       <td key={c}>{inventoryCell(i, c, cellCtx)}</td>
                     ))}
                     <td className="club-actions">

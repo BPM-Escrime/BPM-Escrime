@@ -334,6 +334,8 @@ export function createRemoteApi(client: BpmClient) {
         () => c('testRemoteWebhook', { url }),
         (res): { status?: number } => (res.status === undefined ? {} : { status: res.status })
       ),
+    sendWebhookMessage: (url: string, text: string) =>
+      settle(() => c('sendRemoteWebhookMessage', { url, text })),
     updateLogo: (logo: string | null) => settle(() => c('setRemoteLogo', { logo })),
     setTtsConfig: (config: TtsConfig) => settle(() => c('setTtsConfig', { config })),
 
