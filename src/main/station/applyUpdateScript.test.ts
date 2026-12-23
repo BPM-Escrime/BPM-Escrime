@@ -175,6 +175,21 @@ describe.skipIf(!hasBash)('bpm-escrime-apply-update', () => {
     expect(fs.existsSync(path.join(base, 'update/pending.deb'))).toBe(false);
   });
 
+  it('coupure entre le mv et le nettoyage : la relance ne perd pas le paquet précédent', () => {
+    // current.deb déjà v2 (mv fait), dépôt encore présent, previous.deb = v1
+    put('rollback/current.deb', 'v2');
+    put('rollback/previous.deb', 'v1');
+    drop('v2');
+    expect(run({ ready: true }).status).toBe(0);
+    expect(fs.readFileSync(path.join(base, 'rollback/previous.deb'), 'utf8')).toBe('v1');
+  });
+
+  it('la marque attendue est bien celle que le moteur écrit au démarrage', () => {
+    const main = fs.readFileSync(path.resolve(__dirname, '../main.ts'), 'utf8');
+    expect(main).toContain('[Headless] Prêt, sans fenêtre');
+    expect(fs.readFileSync(SCRIPT, 'utf8')).toContain('${BPM_READY_MARK:-[Headless] Prêt}');
+  });
+
   it('« prêt » attendu après le redémarrage demandé, pas avant l’installation', () => {
     const src = fs.readFileSync(SCRIPT, 'utf8');
     expect(src.indexOf('$INSTALL_CMD "$PENDING"')).toBeLessThan(src.indexOf('since="$(date'));

@@ -91,7 +91,8 @@ if ! plain "$CURRENT"; then
   discard_pending
   exit 1
 fi
-cp --no-dereference -f "$CURRENT" "$PREVIOUS"
+# Relance après coupure : current.deb est déjà la nouvelle version, ne pas écraser previous.deb
+cmp -s "$CURRENT" "$PENDING" || cp --no-dereference -f "$CURRENT" "$PREVIOUS"
 
 # 3. Installation puis redémarrage
 if ! $INSTALL_CMD "$PENDING"; then
