@@ -5359,7 +5359,9 @@
     "update_none": "Cap actualització al canal estable.",
     "update_unreachable": "Repositori de versions inaccessible: comproveu la connexió a Internet del servidor.",
     "update_refused": "Actualització rebutjada: paquet, suma de verificació o còpia de seguretat en causa (detalls al registre del servidor).",
-    "unavailable": "Funció no disponible: servidor inaccessible, temps esgotat o mode no admès."
+    "unavailable": "Funció no disponible: servidor inaccessible, temps esgotat o mode no admès.",
+    "restore_refused": "Restauració rebutjada: còpia desconeguda o inutilitzable. No s'ha substituït res.",
+    "restore_busy": "Servidor en ús: tancar la competició, aturar el servidor remot i desconnectar les altres sessions abans de restaurar."
   },
   "firstSetup": {
     "title": "Primer inici del servidor",
@@ -5468,7 +5470,17 @@
     "update_installing": "Baixant, verificant i fent la còpia de seguretat…",
     "update_done": "Actualització lliurada: el servidor la instal·la i es reinicia. Si no respon en 2 minuts, torna a la versió anterior.",
     "update_pending": "S'està instal·lant una actualització.",
-    "update_failed": "Actualització impossible: {{error}}"
+    "update_failed": "Actualització impossible: {{error}}",
+    "backups_title": "Còpies del servidor (restauració de la base)",
+    "backups_kind_update": "Abans d'actualitzar",
+    "backups_kind_restore": "Abans de restaurar",
+    "backups_restore": "Restaura",
+    "backups_confirm": "Restaurar la còpia del {{date}}? Les dades de la sala (competicions, tiradors, mode Club…) tornen a l'estat d'aquesta còpia. Els paràmetres del lloc i els comptes continuen com avui. Una persona esborrada o anonimitzada des de la còpia pot reaparèixer. Primer es fa una còpia de seguretat de l'estat actual. La consola no estarà disponible durant el reinici.",
+    "backups_confirm_yes": "Confirma la restauració",
+    "backups_cancel": "Cancel·la",
+    "backups_restoring": "Restaurant…",
+    "backups_done": "Còpia restaurada: el servidor es reinicia, la consola tornarà a estar disponible d'aquí a un moment.",
+    "backups_failed": "Restauració impossible: {{error}}"
   },
   "a11y": {
     "pool_size_min": "Mida mínima de poule",

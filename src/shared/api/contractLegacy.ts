@@ -102,6 +102,8 @@ export const LEGACY_RIGHTS: Readonly<Record<string, LegacyRight>> = {
   getServerDiskUsage: 'station:admin',
   getServerUpdate: 'station:admin',
   installServerUpdate: 'station:admin',
+  listServerBackups: 'station:admin',
+  restoreServerBackup: 'station:admin',
   getFirstSetup: 'station:admin',
   completeFirstSetup: 'station:admin',
   getCardsByMatchIds: 'cards:read',

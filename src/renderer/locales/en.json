@@ -5359,7 +5359,9 @@
     "update_none": "No update on the stable channel.",
     "update_unreachable": "Version repository unreachable: check the server's Internet connection.",
     "update_refused": "Update refused: package, checksum or backup at fault (details in the server log).",
-    "unavailable": "Feature unavailable: server unreachable, timed out or mode not supported."
+    "unavailable": "Feature unavailable: server unreachable, timed out or mode not supported.",
+    "restore_refused": "Restore refused: unknown or unusable copy. Nothing was replaced.",
+    "restore_busy": "Server in use: close the competition, stop the remote server and disconnect other sessions before restoring."
   },
   "firstSetup": {
     "title": "Server first start",
@@ -5468,7 +5470,17 @@
     "update_installing": "Downloading, verifying and backing up…",
     "update_done": "Update handed over: the server installs it, then restarts. If it does not answer within 2 minutes, it goes back to the previous version.",
     "update_pending": "An update is being installed.",
-    "update_failed": "Update failed: {{error}}"
+    "update_failed": "Update failed: {{error}}",
+    "backups_title": "Server backups (database restore)",
+    "backups_kind_update": "Before update",
+    "backups_kind_restore": "Before restore",
+    "backups_restore": "Restore",
+    "backups_confirm": "Restore the copy from {{date}}? The room's data (competitions, fencers, Club mode…) goes back to the state of this copy. Station settings and accounts stay as they are today. A person erased or anonymised since the copy may reappear. A safety copy of the current state is made first. The console will be unavailable during the restart.",
+    "backups_confirm_yes": "Confirm restore",
+    "backups_cancel": "Cancel",
+    "backups_restoring": "Restoring…",
+    "backups_done": "Copy restored: the server is restarting, the console will be back in a moment.",
+    "backups_failed": "Restore failed: {{error}}"
   },
   "a11y": {
     "pool_size_min": "Minimum pool size",

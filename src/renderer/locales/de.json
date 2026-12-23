@@ -5359,7 +5359,9 @@
     "update_none": "Kein Update im stabilen Kanal.",
     "update_unreachable": "Versionsquelle nicht erreichbar: Internetverbindung des Servers prüfen.",
     "update_refused": "Update abgelehnt: Paket, Prüfsumme oder Sicherung betroffen (Details im Serverprotokoll).",
-    "unavailable": "Funktion nicht verfügbar: Server nicht erreichbar, Zeitüberschreitung oder Modus nicht unterstützt."
+    "unavailable": "Funktion nicht verfügbar: Server nicht erreichbar, Zeitüberschreitung oder Modus nicht unterstützt.",
+    "restore_refused": "Wiederherstellung abgelehnt: unbekannte oder unbrauchbare Kopie. Nichts wurde ersetzt.",
+    "restore_busy": "Server in Benutzung: Turnier schließen, Fernserver stoppen und andere Sitzungen trennen, bevor wiederhergestellt wird."
   },
   "firstSetup": {
     "title": "Ersteinrichtung des Servers",
@@ -5468,7 +5470,17 @@
     "update_installing": "Herunterladen, prüfen und sichern…",
     "update_done": "Update übergeben: Der Server installiert es und startet neu. Antwortet er nicht innerhalb von 2 Minuten, kehrt er zur vorherigen Version zurück.",
     "update_pending": "Ein Update wird gerade installiert.",
-    "update_failed": "Update fehlgeschlagen: {{error}}"
+    "update_failed": "Update fehlgeschlagen: {{error}}",
+    "backups_title": "Server-Sicherungen (Datenbank wiederherstellen)",
+    "backups_kind_update": "Vor dem Update",
+    "backups_kind_restore": "Vor der Wiederherstellung",
+    "backups_restore": "Wiederherstellen",
+    "backups_confirm": "Die Kopie vom {{date}} wiederherstellen? Die Daten der Halle (Turniere, Fechter, Club-Modus …) kehren zum Stand dieser Kopie zurück. Geräteeinstellungen und Konten bleiben wie heute. Eine seit der Kopie gelöschte oder anonymisierte Person kann wieder erscheinen. Zuerst wird eine Sicherheitskopie des aktuellen Stands erstellt. Die Konsole ist während des Neustarts nicht verfügbar.",
+    "backups_confirm_yes": "Wiederherstellung bestätigen",
+    "backups_cancel": "Abbrechen",
+    "backups_restoring": "Wiederherstellung läuft …",
+    "backups_done": "Kopie wiederhergestellt: Der Server startet neu, die Konsole ist gleich wieder verfügbar.",
+    "backups_failed": "Wiederherstellung nicht möglich: {{error}}"
   },
   "a11y": {
     "pool_size_min": "Minimale Poulegröße",

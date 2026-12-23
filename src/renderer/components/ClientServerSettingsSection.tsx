@@ -41,6 +41,8 @@ const UPDATE_ERROR_KEYS = {
   update_refused: 'apiError.update_refused',
   update_unreachable: 'apiError.update_unreachable',
   unavailable: 'apiError.unavailable',
+  restore_refused: 'apiError.restore_refused',
+  restore_busy: 'apiError.restore_busy',
 } as const;
 
 const updateErrorText = (e: unknown, t: (key: string) => string): string => {
@@ -62,6 +64,9 @@ const ROLE_KEYS: Record<StationRole, string> = {
   public: 'clientServer.role_public',
 };
 
+type ServerBackupView = Awaited<
+  ReturnType<ReturnType<typeof useStationApi>['backups']['list']>
+>[number];
 type ServerUpdateView = Awaited<ReturnType<ReturnType<typeof useStationApi>['update']['get']>>;
 
 /** Mode serveur : activation, port, HTTPS, adresse (empreinte en infobulle) */
@@ -76,6 +81,12 @@ export const StationServerSettings: React.FC = () => {
   const [update, setUpdate] = useState<ServerUpdateView | null>(null);
   const [updateMsg, setUpdateMsg] = useState<string | null>(null);
   const [updateBusy, setUpdateBusy] = useState(false);
+
+  // Sauvegardes du serveur Pi (ADR-0106) : restauration par nom, après confirmation explicite
+  const [backups, setBackups] = useState<ServerBackupView[]>([]);
+  const [confirmBackup, setConfirmBackup] = useState<ServerBackupView | null>(null);
+  const [backupMsg, setBackupMsg] = useState<string | null>(null);
+  const [backupBusy, setBackupBusy] = useState(false);
 
   const apply = useCallback((s: StationServerStatus) => {
     setStatus(s);
@@ -94,7 +105,15 @@ export const StationServerSettings: React.FC = () => {
       .catch(() => undefined);
     stationApi.update
       .get()
-      .then(setUpdate)
+      .then(u => {
+        setUpdate(u);
+        if (u.supported) {
+          stationApi.backups
+            .list()
+            .then(setBackups)
+            .catch(() => undefined);
+        }
+      })
       .catch(() => undefined);
   }, [client, stationApi, apply]);
 
@@ -126,6 +145,22 @@ export const StationServerSettings: React.FC = () => {
         setUpdateMsg(t('clientServer.update_failed', { error: updateErrorText(e, t) }))
       )
       .finally(() => setUpdateBusy(false));
+  };
+
+  const restoreBackup = (b: ServerBackupView) => {
+    setBackupBusy(true);
+    setBackupMsg(t('clientServer.backups_restoring'));
+    stationApi.backups
+      .restore(b.name)
+      .then(() => {
+        setConfirmBackup(null);
+        setBackupMsg(t('clientServer.backups_done'));
+      })
+      .catch((e: unknown) => {
+        setConfirmBackup(null);
+        setBackupMsg(t('clientServer.backups_failed', { error: updateErrorText(e, t) }));
+      })
+      .finally(() => setBackupBusy(false));
   };
 
   const change = (patch: {
@@ -251,6 +286,51 @@ export const StationServerSettings: React.FC = () => {
           >
             {t(update.available ? 'clientServer.update_install' : 'clientServer.update_check')}
           </Button>
+        </div>
+      )}
+      {update?.supported && backups.length > 0 && (
+        <div data-testid="server-backups">
+          <p style={HINT}>{t('clientServer.backups_title')}</p>
+          <ul style={HINT}>
+            {backups.map(b => (
+              <li key={b.name}>
+                {t(`clientServer.backups_kind_${b.kind}`)} — {new Date(b.date).toLocaleString()}{' '}
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={backupBusy}
+                  onClick={() => setConfirmBackup(b)}
+                >
+                  {t('clientServer.backups_restore')}
+                </Button>
+              </li>
+            ))}
+          </ul>
+          {confirmBackup && (
+            <div role="alertdialog" aria-label={t('clientServer.backups_restore')}>
+              <p style={HINT} role="alert">
+                {t('clientServer.backups_confirm', {
+                  date: new Date(confirmBackup.date).toLocaleString(),
+                })}
+              </p>
+              <Button
+                type="button"
+                variant="danger"
+                disabled={backupBusy}
+                onClick={() => restoreBackup(confirmBackup)}
+              >
+                {t('clientServer.backups_confirm_yes')}
+              </Button>{' '}
+              <Button type="button" variant="secondary" onClick={() => setConfirmBackup(null)}>
+                {t('clientServer.backups_cancel')}
+              </Button>
+            </div>
+          )}
+          {backupMsg && (
+            <p style={HINT} role="status">
+              {backupMsg}
+            </p>
+          )}
         </div>
       )}
     </div>

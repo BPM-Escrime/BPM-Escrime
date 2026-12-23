@@ -198,6 +198,8 @@ journalisée). Données jointes : `revision_conflict` → `{ revision, missing }
 | `update_none` | rule | Aucune mise à jour du canal stable pour ce serveur |
 | `update_refused` | rule | Mise à jour refusée (paquet, intégrité ou sauvegarde) : message pour l’opérateur |
 | `update_unreachable` | internal | Mise à jour : dépôt des versions injoignable |
+| `restore_refused` | rule | Restauration refusée : copie inconnue ou inutilisable (message pour l’opérateur) |
+| `restore_busy` | conflict | Restauration impossible : le serveur est utilisé (épreuve, tablettes ou autre session) |
 | `remote_not_running` | rule | Saisie distante de l’épreuve non démarrée |
 | `remote_already_running` | rule | Saisie distante de l’épreuve déjà démarrée |
 | `port_in_use` | rule | Port d’écoute déjà utilisé |

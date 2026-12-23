@@ -4,6 +4,7 @@
  * Licensed under GPL-3.0
  */
 import type { StationSetup } from '../../station/stationSetup';
+import type { ServerBackups } from '../../station/serverBackups';
 import type { ServerUpdate } from '../../station/serverUpdate';
 import type { DiskUsage } from '../../../shared/domain/stations/diskUsage';
 import type { DatabaseManager } from '../../../database';
@@ -345,6 +346,8 @@ export interface StationPort {
   };
   /** Mise à jour du serveur Raspberry Pi depuis la console (ADR-0095 § 5 et 7) */
   update: ServerUpdate;
+  /** Sauvegardes du serveur Raspberry Pi : liste et restauration (ADR-0106) */
+  backups: ServerBackups;
   /** Dossier de sauvegarde du poste (<userData>/backup-settings.json) */
   backup: {
     info(): BackupDirDTO;

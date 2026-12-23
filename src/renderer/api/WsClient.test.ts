@@ -167,11 +167,14 @@ describe('WsClient : coupures', () => {
     );
   });
 
-  it('opérations de mise à jour du serveur : délai long, pas le délai courant (ADR-0095)', async () => {
+  it.each([
+    ['installServerUpdate', {}],
+    ['restoreServerBackup', { name: 'x.bpm' }],
+  ] as const)('%s : délai long, pas le délai courant (ADR-0095, ADR-0106)', async (op, input) => {
     const { socket } = fakeSocket(true);
     const client = new WsClient(socket, { timeoutMs: 20 });
     let done: 'pending' | 'rejected' = 'pending';
-    const call = client.call('installServerUpdate', {});
+    const call = client.call(op, input);
     call.catch(() => (done = 'rejected'));
     const quick = client.query('getCompetition', { competitionId: 'c' });
     await expect(quick).rejects.toMatchObject({ code: 'unavailable' });

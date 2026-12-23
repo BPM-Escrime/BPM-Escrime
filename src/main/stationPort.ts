@@ -37,6 +37,8 @@ import { createStationAudit } from './stationAudit';
 import { measureDisk } from './diskMeasure';
 import type { ServerUpdateRelease } from './station/serverUpdate';
 import { createServerUpdatePort } from './station/serverUpdatePort';
+import { createServerBackups } from './station/serverBackups';
+import type { ClientSessionInfo } from './station/closeGuard';
 import { downloadToFile, getJson } from './updateHttp';
 import { getVersionInfo } from './versionInfo';
 import { createSetupPort } from './station/stationSetup';
@@ -60,7 +62,9 @@ export interface StationPortOptions {
   /** Données techniques du rapport de diagnostic (diagnosticInput.ts) */
   diagnostics: StationPort['diagnostics'];
   /** Serveur du mode Client-Serveur (station/stationServer.ts, docs/adr/0029) */
-  server?: StationPort['server'];
+  server?: StationPort['server'] & { sessions?: () => ClientSessionInfo[] };
+  /** Termine le processus avec un code non nul : systemd relance le service (ADR-0106 § 5) */
+  restart?: () => void;
 }
 
 export interface StationServices {
@@ -113,6 +117,18 @@ export function createStationPort(opts: StationPortOptions): StationServices {
       },
       getReleases: url => getJson<ServerUpdateRelease[]>(url),
       download: (url, dest) => downloadToFile(url, dest),
+    }),
+    backups: createServerBackups({
+      enabled: process.env.BPM_ESCRIME_IMAGE === '1',
+      userDataDir: opts.userDataDir,
+      documentsDir: opts.documentsDir,
+      db: opts.db,
+      busyReason: () =>
+        opts.db.getAllCompetitions().some(c => opts.isCompetitionBusy(c.id))
+          ? 'Une épreuve est ouverte ou servie aux tablettes : la fermer et arrêter le serveur distant avant de restaurer.'
+          : null,
+      sessions: () => opts.server?.sessions?.() ?? [],
+      restart: opts.restart ?? (() => process.exit(75)),
     }),
     backup: {
       info: () => resolveBackupDir(opts.userDataDir(), opts.documentsDir()),

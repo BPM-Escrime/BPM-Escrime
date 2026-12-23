@@ -224,6 +224,14 @@ export const ERRORS = {
     'Mise à jour refusée (paquet, intégrité ou sauvegarde) : message pour l’opérateur'
   ),
   update_unreachable: e('internal', 'Mise à jour : dépôt des versions injoignable'),
+  restore_refused: e(
+    'rule',
+    'Restauration refusée : copie inconnue ou inutilisable (message pour l’opérateur)'
+  ),
+  restore_busy: e(
+    'conflict',
+    'Restauration impossible : le serveur est utilisé (épreuve, tablettes ou autre session)'
+  ),
   remote_not_running: e('rule', 'Saisie distante de l’épreuve non démarrée'),
   remote_already_running: e('rule', 'Saisie distante de l’épreuve déjà démarrée'),
   port_in_use: e('rule', 'Port d’écoute déjà utilisé'),

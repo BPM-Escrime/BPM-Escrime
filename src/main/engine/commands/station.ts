@@ -64,6 +64,8 @@ type SettingsOps =
   | 'getServerDiskUsage'
   | 'getServerUpdate'
   | 'installServerUpdate'
+  | 'listServerBackups'
+  | 'restoreServerBackup'
   | 'getFirstSetup'
   | 'completeFirstSetup'
   | 'setBackupDir'
@@ -151,6 +153,15 @@ const settingsHandlers: { [N in SettingsOps]: StationHandler<N> } = {
     portOf(ctx).update.install(
       ctx.actor?.source === 'station' && ctx.actor.author ? ctx.actor.author.split('@')[0] : null
     ),
+  listServerBackups: ctx => portOf(ctx).backups.list(),
+  restoreServerBackup: async (ctx, { name }) => {
+    const station = ctx.actor?.source === 'station' && ctx.actor.author;
+    await portOf(ctx).backups.restore(name, {
+      account: station ? ctx.actor!.author!.split('@')[0] : null,
+      address: ctx.callerAddress ?? null,
+    });
+    return {};
+  },
   getFirstSetup: ctx => firstSetupState(portOf(ctx)),
   completeFirstSetup: (ctx, { allowedSubnet }) => {
     const port = portOf(ctx);

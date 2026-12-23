@@ -153,6 +153,8 @@ const CALLS: Array<[string, () => Promise<unknown>]> = [
   ['disk.getUsage', () => api.disk.getUsage()],
   ['update.get', () => api.update.get(true)],
   ['update.install', () => api.update.install()],
+  ['backups.list', () => api.backups.list()],
+  ['backups.restore', () => api.backups.restore('BPM-Escrime-avant-restauration-x.bpm')],
   ['firstSetup.get', () => api.firstSetup.get()],
   ['firstSetup.complete', () => api.firstSetup.complete('192.168.1.0/24')],
   ['backup.getDir', () => api.backup.getDir()],

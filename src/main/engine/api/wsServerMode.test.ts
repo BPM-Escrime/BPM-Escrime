@@ -127,6 +127,18 @@ describe('mise à jour du serveur à la console web (ADR-0095 § 5)', () => {
   );
 });
 
+describe('sauvegardes du serveur à la console web (ADR-0106 § 1)', () => {
+  it.each(['listServerBackups', 'restoreServerBackup'])(
+    '%s : servie à admin en --server, refusée aux autres rôles et hors --server',
+    name => {
+      expect(STATION_NETWORK_REFUSED.has(name)).toBe(false);
+      expect(wsAccountRefusal(name, {}, admin, 's', true)).toBeNull();
+      expect(wsAccountRefusal(name, {}, assistant, 's', true)?.code).toBe('permission_denied');
+      expect(wsAccountRefusal(name, {}, admin, 's')?.code).toBe('permission_denied');
+    }
+  );
+});
+
 describe('assistant de premier démarrage à la console web (docs/adr/0099 § 6)', () => {
   it.each(['getFirstSetup', 'completeFirstSetup'])(
     '%s : servie à admin en --server, refusée à tout autre rôle et hors --server',

@@ -5359,7 +5359,9 @@
     "update_none": "No hay actualización en el canal estable.",
     "update_unreachable": "Repositorio de versiones inaccesible: compruebe la conexión a Internet del servidor.",
     "update_refused": "Actualización rechazada: paquete, suma de verificación o copia de seguridad en causa (detalles en el registro del servidor).",
-    "unavailable": "Función no disponible: servidor inaccesible, tiempo agotado o modo no admitido."
+    "unavailable": "Función no disponible: servidor inaccesible, tiempo agotado o modo no admitido.",
+    "restore_refused": "Restauración rechazada: copia desconocida o inutilizable. No se ha sustituido nada.",
+    "restore_busy": "Servidor en uso: cerrar la competición, detener el servidor remoto y desconectar las demás sesiones antes de restaurar."
   },
   "firstSetup": {
     "title": "Primer inicio del servidor",
@@ -5468,7 +5470,17 @@
     "update_installing": "Descargando, verificando y haciendo la copia de seguridad…",
     "update_done": "Actualización entregada: el servidor la instala y se reinicia. Si no responde en 2 minutos, vuelve a la versión anterior.",
     "update_pending": "Se está instalando una actualización.",
-    "update_failed": "Actualización imposible: {{error}}"
+    "update_failed": "Actualización imposible: {{error}}",
+    "backups_title": "Copias del servidor (restauración de la base)",
+    "backups_kind_update": "Antes de actualizar",
+    "backups_kind_restore": "Antes de restaurar",
+    "backups_restore": "Restaurar",
+    "backups_confirm": "¿Restaurar la copia del {{date}}? Los datos de la sala (competiciones, tiradores, modo Club…) vuelven al estado de esta copia. Los ajustes del puesto y las cuentas siguen como hoy. Una persona borrada o anonimizada desde la copia puede reaparecer. Primero se hace una copia de seguridad del estado actual. La consola no estará disponible durante el reinicio.",
+    "backups_confirm_yes": "Confirmar la restauración",
+    "backups_cancel": "Cancelar",
+    "backups_restoring": "Restaurando…",
+    "backups_done": "Copia restaurada: el servidor se reinicia, la consola volverá a estar disponible en un momento.",
+    "backups_failed": "Restauración imposible: {{error}}"
   },
   "a11y": {
     "pool_size_min": "Tamaño mínimo de poule",

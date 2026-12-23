@@ -5359,7 +5359,9 @@
     "update_none": "Aucune mise à jour du canal stable.",
     "update_unreachable": "Dépôt des versions injoignable : vérifiez la connexion Internet du serveur.",
     "update_refused": "Mise à jour refusée : paquet, empreinte ou sauvegarde en cause (détail dans le journal du serveur).",
-    "unavailable": "Fonction indisponible : serveur injoignable, délai dépassé ou mode non pris en charge."
+    "unavailable": "Fonction indisponible : serveur injoignable, délai dépassé ou mode non pris en charge.",
+    "restore_refused": "Restauration refusée : copie inconnue ou inutilisable. Rien n'a été remplacé.",
+    "restore_busy": "Serveur utilisé : fermer l'épreuve, arrêter le serveur distant et déconnecter les autres sessions avant de restaurer."
   },
   "firstSetup": {
     "title": "Premier démarrage du serveur",
@@ -5468,7 +5470,17 @@
     "update_installing": "Téléchargement, vérification et sauvegarde…",
     "update_done": "Mise à jour déposée : le serveur l'installe puis redémarre. Sans réponse en 2 minutes, il revient à la version précédente.",
     "update_pending": "Une mise à jour est en cours d'installation.",
-    "update_failed": "Mise à jour impossible : {{error}}"
+    "update_failed": "Mise à jour impossible : {{error}}",
+    "backups_title": "Sauvegardes du serveur (restauration de la base)",
+    "backups_kind_update": "Avant mise à jour",
+    "backups_kind_restore": "Avant restauration",
+    "backups_restore": "Restaurer",
+    "backups_confirm": "Restaurer la copie du {{date}} ? Les données de la salle (épreuves, tireurs, Mode Club…) reviennent à l'état de cette copie. Les réglages du poste et les comptes restent ceux d'aujourd'hui. Une personne effacée ou anonymisée depuis la copie peut réapparaître. Une copie de sécurité de l'état actuel est faite d'abord. La console sera indisponible pendant le redémarrage.",
+    "backups_confirm_yes": "Confirmer la restauration",
+    "backups_cancel": "Annuler",
+    "backups_restoring": "Restauration en cours…",
+    "backups_done": "Copie restaurée : le serveur redémarre, la console sera de nouveau disponible dans un instant.",
+    "backups_failed": "Restauration impossible : {{error}}"
   },
   "a11y": {
     "pool_size_min": "Taille minimale de poule",

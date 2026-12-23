@@ -64,12 +64,25 @@ const mcpStatus: McpStatus = {
 
 const auditRecord = vi.fn();
 const installCalls: (string | null)[] = [];
+const restoreCalls: { name: string; account?: string | null; address?: string | null }[] = [];
 
 function stationPort(): StationPort {
   return {
     defaultAgentFolders: () => ['/home/dt/Documents'],
     audit: { record: auditRecord } as unknown as StationPort['audit'],
     disk: { usage: () => measureDisk(dir) },
+    backups: {
+      list: () => {
+        throw new CommandError('unavailable', 'Réservée à l’image Raspberry Pi');
+      },
+      restore: async (
+        name: string,
+        caller?: { account: string | null; address: string | null }
+      ) => {
+        restoreCalls.push({ name, ...caller });
+        throw new CommandError('unavailable', 'Réservée à l’image Raspberry Pi');
+      },
+    },
     update: {
       info: async (_check?: boolean) => ({
         supported: false,
@@ -382,6 +395,30 @@ d('Poste : réglages', () => {
     await refusal(op('installServerUpdate'));
     expect(installCalls).toEqual(['compte-12', null]);
     expect(await op('getServerUpdate', { check: true })).toMatchObject({ supported: false });
+  });
+
+  it('restoreServerBackup : nom, compte auteur (identifiant) et adresse transmis au moteur (ADR-0106 § 3 et 6)', async () => {
+    restoreCalls.length = 0;
+    const station = {
+      ...ctx,
+      callerAddress: '192.168.1.5',
+      actor: { source: 'station', author: 'compte-12@192.168.1.5' },
+    } as typeof ctx;
+    await refusal(
+      op('restoreServerBackup', { name: 'BPM-Escrime-avant-restauration-x.bpm' }, station)
+    );
+    expect(restoreCalls).toEqual([
+      {
+        name: 'BPM-Escrime-avant-restauration-x.bpm',
+        account: 'compte-12',
+        address: '192.168.1.5',
+      },
+    ]);
+    // Sans compte (moteur, MCP) : aucun auteur inventé
+    await refusal(op('restoreServerBackup', { name: 'a.bpm' }));
+    expect(restoreCalls[1]).toMatchObject({ account: null });
+    // Un chemin n'est pas un nom d'entrée valide côté liste ; la liste, elle, refuse hors image
+    expect((await refusal(op('listServerBackups'))).code).toBe('unavailable');
   });
 
   describe('assistant de premier démarrage (docs/adr/0099 § 8)', () => {
@@ -882,8 +919,8 @@ describe('contrat du poste', () => {
       operationPermissions(contract[n]).every(p => p === 'station:admin') && !(n in fileOperations)
   );
 
-  it('93 opérations (dont 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage_accounts, tous avec un gestionnaire', () => {
-    expect(ops).toHaveLength(93);
+  it('95 opérations (dont 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage_accounts, tous avec un gestionnaire', () => {
+    expect(ops).toHaveLength(95);
     for (const name of Object.keys(contract) as OperationName[]) {
       if (operationPermissions(contract[name]).every(p => p === 'station:manage_accounts')) {
         expect(typeof handlers[name], name).toBe('function');
