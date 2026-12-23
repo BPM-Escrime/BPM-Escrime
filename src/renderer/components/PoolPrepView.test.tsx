@@ -1176,3 +1176,30 @@ describe('PoolPrepView — taille des poules d’un tour en vagues (docs/adr/004
     expect(onSettingsChange).toHaveBeenLastCalledWith(2, 2);
   });
 });
+
+describe('PoolPrepView — poules « par niveau » (docs/adr/0043 F4c)', () => {
+  it('byLevel : critère « Niveau » actif et rang de niveau transmis au tirage', () => {
+    const fencers = Array.from({ length: 12 }, (_, i) => fencer(i + 1));
+    // Niveau alterné avec le classement : un serpentin mêlerait les deux niveaux
+    const level = (f: Fencer) => f.ranking! % 2;
+    const onConfirm = vi.fn();
+    render(
+      <TranslationProvider>
+        <PoolPrepView
+          fencers={fencers}
+          maxScore={5}
+          distribution="byLevel"
+          levelRankOf={level}
+          onPoolsConfirm={onConfirm}
+        />
+      </TranslationProvider>
+    );
+    expect(screen.getByRole('button', { name: /Niveau/ })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('button', { name: /Lancer les poules/ }));
+    const pools = onConfirm.mock.calls[0][0] as Pool[];
+    expect(pools).toHaveLength(2);
+    expect(pools.map(p => [...new Set(p.fencers.map(level))])).toEqual(
+      expect.arrayContaining([[0], [1]])
+    );
+  });
+});

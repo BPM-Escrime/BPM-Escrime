@@ -10,11 +10,17 @@ vi.mock('../../hooks/useTranslation', () => import('../../testUtils/i18nMock'));
 vi.mock('../ConfirmDialog', () => ({
   useConfirm: () => ({ confirm: vi.fn().mockResolvedValue(true) }),
 }));
+const planPdf = vi.hoisted(() => ({
+  exportClubPlanToPDF: vi.fn(async (..._args: unknown[]) => {}),
+  printClubPlan: vi.fn(async () => {}),
+}));
+vi.mock('../../../shared/utils/pdfExport/clubPlanPdf', () => planPdf);
 import { ClubSessionsPanel } from './ClubSessionsPanel';
 import { Weapon } from '../../../shared/types';
 import { clubElectron } from '../../testUtils/clubBridge';
 import { remoteHandlers } from '../../testUtils/remoteBridge';
 import { trainingHandlers } from '../../testUtils/trainingBridge';
+import { frT } from '../../testUtils/i18nMock';
 
 const m = (id: string, lastName: string) => ({
   id,
@@ -597,6 +603,24 @@ describe('ClubSessionsPanel : envoi du plan au webhook (ADR-0102)', () => {
         'https://example.org/hook',
         expect.stringContaining('Échauffement')
       )
+    );
+  });
+});
+
+describe('ClubSessionsPanel : libellés de la séance multi-armes (docs/adr/0086)', () => {
+  it('en-tête et plan PDF : toutes les armes de la séance', async () => {
+    api.listSessions.mockResolvedValue([
+      { ...session, weapon: Weapon.FOIL, weapons: ['F', 'E', 'S'] },
+    ]);
+    render(<ClubSessionsPanel clubId="c1" settings={settings} />);
+    const header = await screen.findByRole('heading', { name: /Séance du/ });
+    expect(header).toHaveTextContent('Fleuret + Épée + Sabre');
+    fireEvent.click(screen.getByRole('button', { name: frT('clubPlan.export') }));
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: /PDF/ }));
+    await waitFor(() => expect(planPdf.exportClubPlanToPDF).toHaveBeenCalled());
+    expect(planPdf.exportClubPlanToPDF.mock.calls[0][1]).toEqual(
+      expect.objectContaining({ weaponLabel: 'Fleuret + Épée + Sabre' })
     );
   });
 });
