@@ -393,6 +393,9 @@ d('mode Client-Serveur : comptes, connexion et /api (docs/adr/0029)', () => {
     const s = await connect(undefined, token);
     const [session] = station.sessions();
     expect(session).toMatchObject({ login: 'a1', address: '127.0.0.1' });
+    // Identifiant de session : exclut la session appelante d'un contrôle (docs/adr/0106 § 3)
+    expect(typeof session.sessionId).toBe('string');
+    expect(session.sessionId?.length).toBeGreaterThan(0);
     expect(session.connectedAt).toBeGreaterThanOrEqual(before - 1000);
     // « io server disconnect » : le poste client revient au poste seul, sans reconnexion
     const gone = new Promise<string>(r => s.once('disconnect', r));

@@ -220,6 +220,9 @@ const stationServices = createStationPort({
   server: stationServer,
   db,
   userDataDir: () => app.getPath('userData'),
+  // Restauration d'une sauvegarde : code non nul, systemd relance le service (ADR-0106 § 5)
+  restart: () => app.exit(75),
+  remoteServerActive: () => remoteServers.size > 0,
   serverMode: cli.server,
   documentsDir: () => app.getPath('documents'),
   defaultAgentFolders,

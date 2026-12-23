@@ -5359,7 +5359,9 @@
     "update_none": "Nessun aggiornamento nel canale stabile.",
     "update_unreachable": "Repository delle versioni non raggiungibile: verifica la connessione Internet del server.",
     "update_refused": "Aggiornamento rifiutato: pacchetto, checksum o backup in causa (dettagli nel registro del server).",
-    "unavailable": "Funzione non disponibile: server irraggiungibile, timeout o modalità non supportata."
+    "unavailable": "Funzione non disponibile: server irraggiungibile, timeout o modalità non supportata.",
+    "restore_refused": "Ripristino rifiutato: copia sconosciuta o inutilizzabile. Nulla è stato sostituito.",
+    "restore_busy": "Server in uso: chiudere la gara, fermare il server remoto, disconnettere le altre sessioni e attendere la fine di un eventuale aggiornamento prima di ripristinare."
   },
   "firstSetup": {
     "title": "Primo avvio del server",
@@ -5468,7 +5470,17 @@
     "update_installing": "Download, verifica e backup in corso…",
     "update_done": "Aggiornamento consegnato: il server lo installa e si riavvia. Se non risponde entro 2 minuti, torna alla versione precedente.",
     "update_pending": "Un aggiornamento è in corso di installazione.",
-    "update_failed": "Aggiornamento impossibile: {{error}}"
+    "update_failed": "Aggiornamento impossibile: {{error}}",
+    "backups_title": "Copie del server (ripristino del database)",
+    "backups_kind_update": "Prima dell'aggiornamento",
+    "backups_kind_restore": "Prima del ripristino",
+    "backups_restore": "Ripristina",
+    "backups_confirm": "Ripristinare la copia del {{date}}? I dati della sala (gare, schermidori, modalità Club…) tornano allo stato di questa copia. Le impostazioni della postazione e gli account restano quelli di oggi. Una persona cancellata o anonimizzata dopo la copia può ricomparire. Prima viene fatta una copia di sicurezza dello stato attuale. La console non sarà disponibile durante il riavvio.",
+    "backups_confirm_yes": "Conferma il ripristino",
+    "backups_cancel": "Annulla",
+    "backups_restoring": "Ripristino in corso…",
+    "backups_done": "Copia ripristinata: il server si riavvia, la console sarà di nuovo disponibile tra poco.",
+    "backups_failed": "Ripristino impossibile: {{error}}"
   },
   "a11y": {
     "pool_size_min": "Dimensione minima del girone",

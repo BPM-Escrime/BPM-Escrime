@@ -384,6 +384,27 @@ export const stationOperations = {
     output: z.object({ version: z.string().nullable(), build: z.number() }),
     permissions: ['station:admin'],
   }),
+  listServerBackups: query({
+    description:
+      "Copies de la base du serveur Raspberry Pi restaurables par la console : celles d'avant mise à jour (`update`) et d'avant restauration (`restore`), les plus récentes d'abord. Image seulement (ADR-0106 § 1).",
+    input: z.object({}),
+    output: z.array(
+      z.object({
+        name: z.string(),
+        kind: z.enum(['update', 'restore']),
+        date: z.string(),
+        size: z.number(),
+      })
+    ),
+    permissions: ['station:admin'],
+  }),
+  restoreServerBackup: command({
+    description:
+      "Restaure une copie de la liste (par son nom, jamais un chemin) : tout le contenu de la base sauf les réglages du poste, qui gardent leurs valeurs en cours. Copie de sécurité d'abord, refus si une épreuve est ouverte ou servie, un serveur distant actif ou une autre session connectée ; le serveur redémarre ensuite. Image seulement (ADR-0106).",
+    input: z.object({ name: z.string().min(1).max(200) }),
+    output: z.object({}),
+    permissions: ['station:admin'],
+  }),
   getFirstSetup: query({
     description:
       "État de l'assistant de premier démarrage du serveur : terminé ou non, plage autorisée retenue (null : repli sur les interfaces privées), plages proposées (ADR-0099). Servie au seul administrateur en --server.",

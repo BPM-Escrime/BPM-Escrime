@@ -7,7 +7,7 @@
 import Database from 'better-sqlite3-multiple-ciphers';
 import * as path from 'path';
 import * as fs from 'fs';
-import { applyDatabaseKey, openDatabaseFile } from './encryption';
+import { applyDatabaseKey, encryptPlainDatabaseFile, openDatabaseFile } from './encryption';
 import { keepOnlyCompetition, mergeAttachedDatabase } from './competitionArchive';
 import { MigrationManager } from './migrations';
 import { SignatureRepo } from './repos/signatureRepo';
@@ -37,6 +37,7 @@ import { StripPlanRepo } from './repos/stripPlanRepo';
 import { RefereeAssignmentRepo } from './repos/refereeAssignmentRepo';
 import type { SqlExecutor } from './repos/sqlExecutor';
 import { ALL_MIGRATIONS } from './migrations/migrations';
+import { prepareRestoredCopy, type SettingRow } from './restoreCopy';
 
 export { safeJsonParse } from './repos/dbUtils';
 
@@ -135,6 +136,35 @@ export class DatabaseManager {
     // RGPD (#1882) : pages libérées écrasées par des zéros, pas de donnée effacée lisible
     this.db.pragma('secure_delete = ON');
     this.runMigrations();
+  }
+
+  /**
+   * Remplace la base par une copie en clair (docs/adr/0106) : tout son contenu, sauf `app_settings`
+   * qui garde ses valeurs en cours. Copie vérifiée et préparée AVANT toute fermeture ; en cas de
+   * refus (`RestoreCopyError`) la base reste ouverte et intacte. En cas de succès la base est
+   * fermée : le processus doit redémarrer.
+   */
+  public replaceWithPlainCopy(copyFile: string): void {
+    if (!this.db) throw new Error('Database not open');
+    const settings = this.db
+      .prepare('SELECT key, value, updated_at FROM app_settings')
+      .all() as SettingRow[];
+    const maxVersion = Math.max(...ALL_MIGRATIONS.map(m => m.version));
+    const prepared = `${this.dbPath}.restore.tmp`;
+    prepareRestoredCopy(copyFile, prepared, settings, maxVersion);
+    // Rechiffrée avec la clé du poste AVANT de remplacer : jamais de base en clair sur le disque
+    if (this.encryptionKey) {
+      try {
+        encryptPlainDatabaseFile(prepared, this.encryptionKey);
+      } catch (e) {
+        fs.rmSync(prepared, { force: true });
+        throw e;
+      }
+    }
+    const dbPath = this.dbPath;
+    this.close();
+    for (const suffix of ['-wal', '-shm']) fs.rmSync(dbPath + suffix, { force: true });
+    fs.renameSync(prepared, dbPath);
   }
 
   public close(): void {

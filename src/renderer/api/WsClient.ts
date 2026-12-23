@@ -25,6 +25,8 @@ export type WsSocket = Pick<Socket, 'emit' | 'on' | 'off' | 'connected' | 'disco
 const LONG_OPERATIONS_MS: Readonly<Record<string, number>> = {
   getServerUpdate: 60_000,
   installServerUpdate: 600_000,
+  // Copie de sécurité puis remplacement de la base (ADR-0106)
+  restoreServerBackup: 120_000,
 };
 
 export interface WsClientOptions {

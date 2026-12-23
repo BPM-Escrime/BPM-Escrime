@@ -5359,7 +5359,9 @@
     "update_none": "Hizivadur ebet er c'hanol stabil.",
     "update_unreachable": "Dihegerz eo depot ar handelvioù : gwiriit enlinenn ar servijer.",
     "update_refused": "Hizivadur nac'het : kudenn gant ar pakad, ar sevenadur-gwiriañ pe ar saveteadenn (munudoù e marilh ar servijer).",
-    "unavailable": "Dihegerz eo ar fonksion : servijer dizeraouiñ, termen aet hep respont pe mod n'eo ket skoret."
+    "unavailable": "Dihegerz eo ar fonksion : servijer dizeraouiñ, termen aet hep respont pe mod n'eo ket skoret.",
+    "restore_refused": "Assav nac'het : kopi dianav pe dizimplij. Netra n'eo bet cheñchet.",
+    "restore_busy": "Servijer implijet : serriñ ar gevezadenn, paouez ar servijer a-bell, digevreañ ar sesionoù all ha gortoz echuiñ un hizivadur o c'hortoz a-raok assav."
   },
   "firstSetup": {
     "title": "Kregiñ kentañ ar servijer",
@@ -5468,7 +5470,17 @@
     "update_installing": "O pellgargañ, gwiriañ ha saveteiñ…",
     "update_done": "Hizivadur kaset : staliañ a ra ar servijer ha adloc'hañ. Ma ne respont ket a--benn 2 vunutenn, e tistro d'an handelv kent.",
     "update_pending": "Un hizivadur a vez staliet.",
-    "update_failed": "Hizivadur dibosupl : {{error}}"
+    "update_failed": "Hizivadur dibosupl : {{error}}",
+    "backups_title": "Kopioù-diogelwall ar servijer (assav an diaz)",
+    "backups_kind_update": "A-raok ar hizivadur",
+    "backups_kind_restore": "A-raok an assav",
+    "backups_restore": "Assav",
+    "backups_confirm": "Assav ar c'hopi eus an {{date}} ? Data ar sal (kevezadennoù, ramzerien, mod Klub…) a zistro e stad ar c'hopi-mañ. Arventennoù ar post hag ar c'hontoù a chom evel hiziv. Un den dilamet pe dianavezet abaoe ar c'hopi a c'hall distreiñ. Un kopi-diogelwall eus ar stad bremañ a vez graet da gentañ. N'eo ket hegerz ar gonsol e-pad an adloc'hañ.",
+    "backups_confirm_yes": "Kadarnaat an assav",
+    "backups_cancel": "Nullañ",
+    "backups_restoring": "Assav war-sav…",
+    "backups_done": "Kopi assavet : adloc'hañ a ra ar servijer, hegerz e vo ar gonsol adarre a-benn un nebeut.",
+    "backups_failed": "Assav dibosupl : {{error}}"
   },
   "a11y": {
     "pool_size_min": "Ment izelañ ar poull",

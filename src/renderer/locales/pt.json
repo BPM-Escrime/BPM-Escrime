@@ -5359,7 +5359,9 @@
     "update_none": "Sem atualização no canal estável.",
     "update_unreachable": "Repositório de versões inacessível: verifique a ligação à Internet do servidor.",
     "update_refused": "Atualização recusada: pacote, soma de verificação ou cópia de segurança em causa (detalhes no registo do servidor).",
-    "unavailable": "Função indisponível: servidor inacessível, tempo esgotado ou modo não suportado."
+    "unavailable": "Função indisponível: servidor inacessível, tempo esgotado ou modo não suportado.",
+    "restore_refused": "Restauro recusado: cópia desconhecida ou inutilizável. Nada foi substituído.",
+    "restore_busy": "Servidor em uso: fechar a competição, parar o servidor remoto, desligar as outras sessões e aguardar o fim de uma atualização pendente antes de restaurar."
   },
   "firstSetup": {
     "title": "Primeiro arranque do servidor",
@@ -5468,7 +5470,17 @@
     "update_installing": "A transferir, verificar e fazer a cópia de segurança…",
     "update_done": "Atualização entregue: o servidor instala-a e reinicia. Se não responder em 2 minutos, volta à versão anterior.",
     "update_pending": "Está a ser instalada uma atualização.",
-    "update_failed": "Atualização impossível: {{error}}"
+    "update_failed": "Atualização impossível: {{error}}",
+    "backups_title": "Cópias do servidor (restauro da base)",
+    "backups_kind_update": "Antes da atualização",
+    "backups_kind_restore": "Antes do restauro",
+    "backups_restore": "Restaurar",
+    "backups_confirm": "Restaurar a cópia de {{date}}? Os dados da sala (competições, esgrimistas, modo Clube…) voltam ao estado desta cópia. As definições do posto e as contas ficam como hoje. Uma pessoa apagada ou anonimizada desde a cópia pode reaparecer. É feita primeiro uma cópia de segurança do estado atual. A consola ficará indisponível durante o reinício.",
+    "backups_confirm_yes": "Confirmar o restauro",
+    "backups_cancel": "Cancelar",
+    "backups_restoring": "A restaurar…",
+    "backups_done": "Cópia restaurada: o servidor está a reiniciar, a consola voltará a estar disponível dentro de instantes.",
+    "backups_failed": "Restauro impossível: {{error}}"
   },
   "a11y": {
     "pool_size_min": "Tamanho mínimo da poule",

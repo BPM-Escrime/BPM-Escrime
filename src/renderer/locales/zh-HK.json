@@ -5359,7 +5359,9 @@
     "update_none": "穩定頻道沒有更新。",
     "update_unreachable": "無法連線至版本庫：請檢查伺服器的網絡連線。",
     "update_refused": "更新被拒絕：套件、校驗碼或備份有問題（詳情見伺服器日誌）。",
-    "unavailable": "功能無法使用：伺服器無法連線、逾時或不支援此模式。"
+    "unavailable": "功能無法使用：伺服器無法連線、逾時或不支援此模式。",
+    "restore_refused": "還原被拒：備份不明或無法使用，未替換任何資料。",
+    "restore_busy": "伺服器使用中：還原前請先關閉賽事、停止遠端伺服器、中斷其他連線，並等待待處理的更新完成。"
   },
   "firstSetup": {
     "title": "伺服器首次啟動",
@@ -5468,7 +5470,17 @@
     "update_installing": "正在下載、驗證及備份…",
     "update_done": "更新已交付：伺服器會安裝並重新啟動。如 2 分鐘內沒有回應，將還原至上一個版本。",
     "update_pending": "正在安裝更新。",
-    "update_failed": "無法更新：{{error}}"
+    "update_failed": "無法更新：{{error}}",
+    "backups_title": "伺服器備份（還原資料庫）",
+    "backups_kind_update": "更新前",
+    "backups_kind_restore": "還原前",
+    "backups_restore": "還原",
+    "backups_confirm": "要還原 {{date}} 的備份嗎？場館資料（賽事、劍手、會所模式⋯）會回復到此備份的狀態；工作站設定與帳戶維持現狀。備份後已刪除或匿名化的人員可能重新出現。系統會先為目前狀態建立保險備份。重新啟動期間，控制台暫時無法使用。",
+    "backups_confirm_yes": "確認還原",
+    "backups_cancel": "取消",
+    "backups_restoring": "還原中⋯",
+    "backups_done": "備份已還原：伺服器正在重新啟動，控制台稍後即可再用。",
+    "backups_failed": "無法還原：{{error}}"
   },
   "a11y": {
     "pool_size_min": "分組最少人數",

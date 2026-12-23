@@ -28,6 +28,8 @@ let setServer: Mock<(input: any) => Promise<StationServerStatus>>;
 let serverUpdate: any;
 let getUpdate: Mock<(input: any) => Promise<unknown>>;
 let installUpdate: Mock<(input: any) => Promise<unknown>>;
+let listBackups: Mock<(input: any) => Promise<unknown>>;
+let restoreBackup: Mock<(input: any) => Promise<unknown>>;
 let disk: {
   totalBytes: number;
   freeBytes: number;
@@ -74,6 +76,15 @@ beforeEach(() => {
       : serverUpdate
   );
   installUpdate = vi.fn(async () => ({ version: '3.2.0', build: 2500 }));
+  listBackups = vi.fn(async () => [
+    {
+      name: 'BPM-Escrime-avant-mise-a-jour-X.bpm',
+      kind: 'update',
+      date: '2026-12-20T10:00:00.000Z',
+      size: 10,
+    },
+  ]);
+  restoreBackup = vi.fn(async () => ({}));
   server = { enabled: false, port: 8065, useHttps: true, startAtLaunch: false, running: false };
   setServer = vi.fn(async (patch: any) => {
     server = { ...server, ...patch };
@@ -100,6 +111,8 @@ beforeEach(() => {
       getServerDiskUsage: async () => disk,
       getServerUpdate: getUpdate,
       installServerUpdate: installUpdate,
+      listServerBackups: listBackups,
+      restoreServerBackup: restoreBackup,
       updateStationServerSettings: setServer,
       updateStationAccount: update,
       listStationAccounts: async () => ({ accounts: [...accounts] }),
@@ -259,6 +272,60 @@ describe('mise à jour du serveur depuis la console (ADR-0095 § 5 et 7)', () =>
     render(<StationServerSettings />);
     await screen.findByText('Arrêté.');
     expect(screen.queryByTestId('server-update')).not.toBeInTheDocument();
+  });
+});
+
+describe('restauration d’une sauvegarde depuis la console (ADR-0106)', () => {
+  it('liste les copies ; la confirmation prévient, rien n’est envoyé avant elle', async () => {
+    render(<StationServerSettings />);
+    const box = await screen.findByTestId('server-backups');
+    expect(box).toHaveTextContent('Avant mise à jour');
+    fireEvent.click(screen.getByRole('button', { name: 'Restaurer' }));
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('reviennent à l’état de cette copie'.replace('’', "'"));
+    expect(alert).toHaveTextContent(
+      "Les réglages du poste et les comptes restent ceux d'aujourd'hui"
+    );
+    expect(alert).toHaveTextContent('peut réapparaître');
+    expect(alert).toHaveTextContent('La console sera indisponible pendant le redémarrage');
+    expect(restoreBackup).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Annuler' }));
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(restoreBackup).not.toHaveBeenCalled();
+  });
+
+  it('confirmer : commande avec le NOM de la copie (jamais un chemin), redémarrage annoncé', async () => {
+    render(<StationServerSettings />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Restaurer' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Confirmer la restauration' }));
+    expect(await screen.findByText(/le serveur redémarre/)).toBeInTheDocument();
+    expect(restoreBackup).toHaveBeenCalledWith({ name: 'BPM-Escrime-avant-mise-a-jour-X.bpm' });
+  });
+
+  it('refus du serveur utilisé : code traduit, pas de message brut', async () => {
+    restoreBackup.mockRejectedValue(new ApiError('restore_busy', 'brut moteur'));
+    render(<StationServerSettings />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Restaurer' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Confirmer la restauration' }));
+    expect(
+      await screen.findByText(/Restauration impossible : Serveur utilisé/)
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/brut moteur/)).toBeNull();
+  });
+
+  it('hors image : aucune liste demandée, section absente', async () => {
+    serverUpdate = { ...serverUpdate, supported: false };
+    render(<StationServerSettings />);
+    await screen.findByText('Arrêté.');
+    expect(listBackups).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('server-backups')).not.toBeInTheDocument();
+  });
+
+  it('hors image ou sans copie : section absente', async () => {
+    listBackups.mockResolvedValue([]);
+    render(<StationServerSettings />);
+    await screen.findByTestId('server-update');
+    expect(screen.queryByTestId('server-backups')).not.toBeInTheDocument();
   });
 });
 

@@ -16,6 +16,8 @@ export interface ClientSessionInfo {
   address: string;
   /** Heure de connexion (ms) */
   connectedAt: number;
+  /** Identifiant de la session (exclure la session appelante d'un contrôle, docs/adr/0106 § 3) */
+  sessionId?: string;
 }
 
 export interface CloseConfirmLabels {
