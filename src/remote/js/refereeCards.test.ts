@@ -214,16 +214,17 @@ describe('refereeCards.js passivité', () => {
   });
 
   it('Sabre Laser : carton par groupe, parité tablette / domaine (#2209)', () => {
-    // 3e groupe : rouge, puis noir à la récidive (Livret 3 ASL) ; la suite s'arrête au noir
+    // 3e groupe : rouge, puis noir à la récidive (Livret 3 ASL) ; 4e : noir ; la suite s'arrête là
     const reasonOf: Record<number, CardReason> = {
       1: CardReason.COUNTER_ATTACK,
       2: CardReason.ESTOC,
       3: CardReason.BRUTALITY,
+      4: CardReason.REFUSAL,
     };
     const sequences: number[][] = [[]];
     for (let n = 0; n < 4; n++)
       for (const s of sequences.filter(q => q.length === n))
-        for (const g of [1, 2, 3]) sequences.push([...s, g]);
+        for (const g of [1, 2, 3, 4]) sequences.push([...s, g]);
     let count = 0;
     for (const seq of sequences.filter(q => q.length > 0)) {
       const domain: Card[] = [];

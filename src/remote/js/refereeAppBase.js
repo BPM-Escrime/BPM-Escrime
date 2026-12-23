@@ -596,6 +596,7 @@ class RefereeAppBase {
     this.socket.on(`arena:${this.arenaId}:sabre_break`, d => this.onSabreBreak(d));
 
     this.socket.on(`arena:${this.arenaId}:dt_call_ack`, () => {
+      BPRefereeCards.dtAcked(this);
       const btn = document.getElementById('btn-dt-icon');
       if (btn) {
         btn.classList.remove('dt-active');
@@ -639,8 +640,7 @@ class RefereeAppBase {
     timerDisplay.addEventListener('pointercancel', cancelPress);
     timerDisplay.addEventListener('pointerleave', cancelPress);
     timerDisplay.addEventListener('contextmenu', e => e.preventDefault());
-    // Pas de listeners touchstart/touchend : un second timer de reset (800 ms) se lançait
-    // en parallèle du pointer et provoquait des resets sur simple tap (#1808).
+    // Pas de touchstart/touchend : second timer, resets sur simple tap (#1808)
 
     // Tap simple : démarre le match si pas encore commencé, sinon play/pause
     timerDisplay.addEventListener('click', () => {
@@ -878,8 +878,7 @@ class RefereeAppBase {
     // Olympique (#1713) : le chrono s'arrête automatiquement à la marque
     if (this.isModernFencing && !this.customScoring && this.timerRunning) this.pauseTimer();
 
-    // Mode Challenger (Laser Sabre) : vérifier AVANT broadcastUpdate pour que le serveur
-    // reçoive l'état correct
+    // Mode Challenger (Laser Sabre) : AVANT broadcastUpdate, pour un état serveur correct
     if (BPRefereeScoring.shouldTriggerChallenger(this)) this.triggerSuddenDeathChallenger();
 
     this.broadcastUpdate();
@@ -954,8 +953,7 @@ class RefereeAppBase {
     this._finishIfPenaltyLimit(prevA, prevB);
   }
 
-  // Points de pénalité au score limite : fin de match proposée sans attendre l'avis
-  // `score_limit_reached` du serveur, perdu si la mise à jour est filtrée ou hors ligne
+  // Pénalité au score limite : fin proposée sans attendre `score_limit_reached` (perdu hors ligne)
   _finishIfPenaltyLimit(prevA, prevB) {
     const hit = BPRefereeCards.penaltyReachesLimit({
       scoreA: this.scoreA,
@@ -1086,8 +1084,7 @@ class RefereeAppBase {
     this.showNotification(window.T('referee.passivity_undone'));
   }
 
-  // P-noir : vainqueur = score le plus haut ; à égalité, le mieux classé au départ (rang du
-  // tableau en cours dès M15, FFE) ; sans classement, tirage au sort
+  // P-noir : score le plus haut, sinon mieux classé au départ (FFE), sinon tirage au sort
   finishByPassivity() {
     const ranks = this.passivityRanks;
     const withSeed = (f, seed) => (ranks ? { ...(f || {}), tableauSeed: seed } : f);
@@ -1140,7 +1137,7 @@ class RefereeAppBase {
       }
       if (originalCardType === 'white') return group === 1;
       if (originalCardType === 'yellow') return group === 2;
-      if (originalCardType === 'red') return group === 3;
+      if (originalCardType === 'red') return group >= 3;
       return true;
     });
     filteredReasons.forEach(({ group, labelKey, faults }) => {
@@ -1183,7 +1180,7 @@ class RefereeAppBase {
     }
     const cardType = this.determineCardFromGroup(group, fencer);
     if (cardType === 'black') {
-      // Récidive du 3e groupe (t.167.2, Sabre Laser #2209) : noir, confirmé comme le bouton N
+      // Récidive du 3e groupe (t.167.2) ou 4e groupe Sabre Laser (#2209) : noir, comme le bouton N
       document.getElementById('reason-selector-overlay').classList.remove('open');
       this._openRecidiveBlackCard(fencer, reason);
       return;
@@ -1248,6 +1245,7 @@ class RefereeAppBase {
     document.getElementById('black-card-cause').innerHTML =
       `<strong>${escHtml(window.T('referee.black_card_direct'))}</strong>`;
     document.getElementById('black-card-modal').classList.add('active');
+    BPRefereeCards.awaitDt(this);
   }
 
   // Noir de récidive (fencer = position effective) : même confirmation que le noir direct
@@ -1261,6 +1259,7 @@ class RefereeAppBase {
       : window.T('referee.fencer_default', { pos: fencer });
     document.getElementById('black-card-cause').innerHTML = `<strong>${escHtml(reason)}</strong>`;
     document.getElementById('black-card-modal').classList.add('active');
+    BPRefereeCards.awaitDt(this);
   }
 
   cancelBlackCard() {
@@ -1269,6 +1268,7 @@ class RefereeAppBase {
   }
 
   async confirmBlackCard() {
+    if (BPRefereeCards.needsDt(this)) return;
     const ef = this._pendingBlackCardFencer;
     this._pendingBlackCardFencer = null;
     document.getElementById('black-card-modal').classList.remove('active');
@@ -1311,8 +1311,7 @@ class RefereeAppBase {
     } catch (e) {
       console.error('[BlackCard] Erreur finish:', e);
     }
-    // Appareil de piste maître devenu en ligne entre-temps (#1829) : carton refusé par le
-    // serveur, le combat continue (pas de fin silencieuse sans le carton noir)
+    // Maître en ligne entre-temps (#1829) : noir refusé par le serveur, le combat continue
     if (res && res.status === 409) {
       cards.pop();
       this.matchStatus = previousStatus;

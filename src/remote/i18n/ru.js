@@ -119,6 +119,7 @@
   'referee.black_card_title': 'Чёрная карточка',
   'referee.black_card_desc':
     'Фехтовальщик проигрывает бой и исключается из соревнования. DT будет вызван автоматически.',
+  'referee.black_card_wait_dt': 'Техническая дирекция вызвана. Подтвердите после её прибытия.',
   'referee.cancel': 'Отмена',
   'referee.black_card_confirm': 'Подтвердить исключение',
   'referee.coin_flip_winner': 'Жребий — победитель:',
@@ -775,6 +776,7 @@
   'referee.fault_group_laser_1': 'Группа 1 — Белая → Жёлтая → Жёлтая',
   'referee.fault_group_laser_2': 'Группа 2 — Жёлтая → Красная → Красная',
   'referee.fault_group_laser_3': 'Группа 3 — Сразу красная',
+  'referee.fault_group_laser_4': 'Группа 4 — Чёрная',
   'referee.fault_group_olympic_1': 'Группа 1 — Жёлтая → Красная',
   'referee.fault_group_olympic_2': 'Группа 2 — Красная',
   'referee.fault_group_olympic_3': 'Группа 3 — Красная → Чёрная',
@@ -840,6 +842,7 @@
   'referee.fault_laser_3_02': 'Участник, нарушающий порядок на дорожке',
   'referee.fault_laser_3_03': 'Любое лицо, нарушающее порядок за пределами дорожки',
   'referee.fault_laser_3_04': 'Неспортивное поведение',
+  'referee.fault_laser_4_01': 'Отказ от вызова',
   'results.page_title': 'Результаты – BPM - Escrime',
   'results.loading': 'Загрузка результатов…',
   'results.error': 'Ошибка: {{message}}',

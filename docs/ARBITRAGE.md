@@ -146,7 +146,10 @@ Capture en épée, chrono en pause. Les boutons de touche sont décrits au § 3.
 - **Pas de carton P à 14:14** (t.124.3) : à une touche du score limite des deux côtés, **P**
   est refusé avec un message. Relais par équipes : même règle à 44:44 (cible finale − 1).
 - **Carton noir** : visible seulement si l'option **Activer le carton noir** est cochée dans
-  les Propriétés de la compétition (désactivée par défaut). Fenêtre de confirmation : match
+  les Propriétés de la compétition (désactivée par défaut). **Sabre Laser** : tout noir de la
+  tablette (bouton **N**, récidive du 3ᵉ groupe, refus d'un défi) appelle d'abord le DT et suspend
+  le match ; **Confirmer** reste grisé tant que le DT n'a pas acquitté l'appel (hors
+  entraînement). Fenêtre de confirmation : match
   perdu, tireur **exclu** de la compétition (motif enregistré), **DT appelé
   automatiquement**. Annulable depuis la liste des matchs.
 
@@ -161,6 +164,7 @@ l'historique du tireur :
 | 1                    | Blanc → Jaune → Jaune | Contre-attaque, touche lourde, sortie sans autorisation, commencer avant « Combattez ! » |
 | 2                    | Jaune → Rouge → Rouge | Acte violent, touche d'estoc, sortie volontaire pour éviter une touche, bras non armé    |
 | 3                    | Rouge → Noir          | Combat non loyal, comportement antisportif, trouble de l'ordre                           |
+| 4                    | Noir                  | Refus d'un défi (ouvert par **R**)                                                       |
 
 Récidive du 3ᵉ groupe : la tablette ouvre la confirmation du carton noir (exclusion, fin du
 combat), comme le bouton **N**.

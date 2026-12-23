@@ -119,6 +119,7 @@
   'referee.black_card_title': 'Cartellino nero',
   'referee.black_card_desc':
     "Lo schermidore perde l'incontro ed è escluso dalla competizione. Il DT verrà chiamato automaticamente.",
+  'referee.black_card_wait_dt': 'DT chiamato. Confermare quando è presente.',
   'referee.cancel': 'Annulla',
   'referee.black_card_confirm': "Conferma l'eliminazione",
   'referee.coin_flip_winner': 'Sorteggio — Vincitore:',
@@ -771,6 +772,7 @@
   'referee.fault_group_laser_1': 'Gruppo 1 — Bianco → Giallo → Giallo',
   'referee.fault_group_laser_2': 'Gruppo 2 — Giallo → Rosso → Rosso',
   'referee.fault_group_laser_3': 'Gruppo 3 — Rosso diretto',
+  'referee.fault_group_laser_4': 'Gruppo 4 — Nero',
   'referee.fault_group_olympic_1': 'Gruppo 1 — Giallo → Rosso',
   'referee.fault_group_olympic_2': 'Gruppo 2 — Rosso',
   'referee.fault_group_olympic_3': 'Gruppo 3 — Rosso → Nero',
@@ -835,6 +837,7 @@
   'referee.fault_laser_3_02': "Schermidore che turba l'ordine sull'arena",
   'referee.fault_laser_3_03': "Qualsiasi persona che turba l'ordine fuori dall'arena",
   'referee.fault_laser_3_04': 'Comportamento antisportivo',
+  'referee.fault_laser_4_01': 'Rifiuto di una sfida',
   'results.page_title': 'Risultati – BPM - Escrime',
   'results.loading': 'Caricamento dei risultati…',
   'results.error': 'Errore: {{message}}',

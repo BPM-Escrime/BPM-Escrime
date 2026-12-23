@@ -538,6 +538,7 @@ describe('appareil de piste maître (#1829) : chrono du serveur et cartons verro
     const app = w.refereeApp;
     app.currentMatch = { id: 'm1' };
     app.matchStatus = 'in_progress';
+    (app as unknown as { dtAckMatch: string }).dtAckMatch = 'm1'; // DT passé (#2209)
     w.fetch = async () => ({ ok: false, status: 409, json: async () => ({}) });
     emittedData.length = 0;
     app._pendingBlackCardFencer = 'A';
@@ -546,6 +547,42 @@ describe('appareil de piste maître (#1829) : chrono du serveur et cartons verro
     expect(app.matchStatus).toBe('in_progress');
     const actions = emittedData.map(d => (d as { action?: string } | undefined)?.action);
     expect(actions).not.toContain('finish');
+  });
+
+  it('Sabre Laser : noir après appel du DT seulement (#2209)', async () => {
+    const { dom, emittedData } = await loadReferee();
+    const w = dom.window as unknown as { refereeApp: App; fetch: unknown };
+    const app = w.refereeApp as App & {
+      blackCardEnabled: boolean;
+      requestBlackCard: (fencer: string) => void;
+      _pendingBlackCardFencer: string | null;
+      confirmBlackCard: () => Promise<void>;
+    };
+    const ack = () =>
+      (
+        dom.window as unknown as { BPRefereeCards: { dtAcked: (a: unknown) => void } }
+      ).BPRefereeCards.dtAcked(app);
+    app.currentMatch = { id: 'm1' };
+    app.matchStatus = 'in_progress';
+    app.isModernFencing = false;
+    app.blackCardEnabled = true;
+    const finishes: string[] = [];
+    w.fetch = async (url: string) => {
+      finishes.push(url);
+      return { ok: true, status: 200, json: async () => ({}) };
+    };
+    emittedData.length = 0;
+    app.requestBlackCard('A');
+    const confirm = dom.window.document.getElementById('black-card-confirm') as HTMLButtonElement;
+    expect(confirm.disabled).toBe(true);
+    expect(emittedData).toContainEqual(expect.objectContaining({ action: 'dt_call' }));
+    await app.confirmBlackCard();
+    expect([...app.cardsA, ...app.cardsB, ...finishes]).toEqual([]);
+    ack();
+    expect(confirm.disabled).toBe(false);
+    await app.confirmBlackCard();
+    expect([...app.cardsA, ...app.cardsB]).toEqual(['black']);
+    expect(finishes).toEqual(['/api/matches/m1/finish']);
   });
 
   it('appareil hors ligne : ajout de carton de nouveau permis', async () => {

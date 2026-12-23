@@ -119,6 +119,7 @@
   'referee.black_card_title': 'Black Card',
   'referee.black_card_desc':
     'The fencer loses the bout and is excluded from the competition. The DT will be called automatically.',
+  'referee.black_card_wait_dt': 'Tournament committee called. Confirm once they are here.',
   'referee.cancel': 'Cancel',
   'referee.black_card_confirm': 'Confirm elimination',
   'referee.coin_flip_winner': 'Coin toss — Winner:',
@@ -773,6 +774,7 @@
   'referee.fault_group_laser_1': 'Group 1 — White → Yellow → Yellow',
   'referee.fault_group_laser_2': 'Group 2 — Yellow → Red → Red',
   'referee.fault_group_laser_3': 'Group 3 — Direct red',
+  'referee.fault_group_laser_4': 'Group 4 — Black',
   'referee.fault_group_olympic_1': 'Group 1 — Yellow → Red',
   'referee.fault_group_olympic_2': 'Group 2 — Red',
   'referee.fault_group_olympic_3': 'Group 3 — Red → Black',
@@ -836,6 +838,7 @@
   'referee.fault_laser_3_02': 'Fighter disturbing order in the arena',
   'referee.fault_laser_3_03': 'Anyone disturbing order outside the arena',
   'referee.fault_laser_3_04': 'Unsporting behaviour',
+  'referee.fault_laser_4_01': 'Refusing a challenge',
   'results.page_title': 'Results – BPM - Escrime',
   'results.loading': 'Loading results…',
   'results.error': 'Error: {{message}}',
