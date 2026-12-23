@@ -120,12 +120,12 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 42 | 386 |
-| `src/main/` | 267 | 2700 |
+| `src/main/` | 268 | 2706 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 70 | 389 |
-| `src/renderer/components/` | 231 | 1554 |
+| `src/renderer/components/` | 231 | 1555 |
 | E2E Playwright (`e2e/`) | 30 | 71 |
-| `src/remote/` | 74 | 582 |
+| `src/remote/` | 75 | 585 |
 | `src/renderer/api/` | 10 | 47 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -138,13 +138,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 167 | 2200 |
+| `src/shared/domain/` | 168 | 2202 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1069** | **9424** |
+| **Total** | **1072** | **9436** |
 
-Unitaires : 1039 fichiers, 9353 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1042 fichiers, 9365 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -6394,7 +6394,7 @@ Unitaires : 1039 fichiers, 9353 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/remote/arenaBroadcast.test.ts</code> — 9 tests</summary>
+<summary><code>src/main/remote/arenaBroadcast.test.ts</code> — 11 tests</summary>
 
 - **arenaLeftHanded**
   - gaucher A contre droitier B : A rouge
@@ -6409,6 +6409,9 @@ Unitaires : 1039 fichiers, 9353 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - tableau : taille du tour ; poule : numéro connu de la session
   - GET /api/arenas/:id : le match en cours porte sa phase, le mot de passe reste secret
   - Socket.IO : la mise à jour part avec la phase
+- **combat interrompu : état diffusé sans motif (docs/adr/0105)**
+  - API des arènes : \`interrupted\`, ni motif ni combat interrompu
+  - diffusion en direct : booléen, puis interruption oubliée quand le combat change
 
 </details>
 
@@ -6452,10 +6455,11 @@ Unitaires : 1039 fichiers, 9353 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/remote/arenaControl.dtCall.test.ts</code> — 1 test</summary>
+<summary><code>src/main/remote/arenaControl.dtCall.test.ts</code> — 2 tests</summary>
 
 - **arena\_control : appel du DT (ADR-0059 §1)**
   - dt\_call lève l’appel sans fenêtre principale ; dt\_cancel le retire
+  - matériel ou autre : motif au DT, combat interrompu jusqu’à la reprise (ADR-0105)
 
 </details>
 
@@ -6922,7 +6926,7 @@ Unitaires : 1039 fichiers, 9353 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/remote/publicDisplay.test.ts</code> — 24 tests</summary>
+<summary><code>src/main/remote/publicDisplay.test.ts</code> — 25 tests</summary>
 
 - **publicDisplayPort**
   - ajoute 1000 au port de saisie
@@ -6943,6 +6947,7 @@ Unitaires : 1039 fichiers, 9353 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - ne garde du tireur que le nom, le club et la nation
   - retire tablettes, prochain match et appareil de piste de la mise à jour
   - ne sert de l'arène ni mot de passe ni réglages
+  - combat interrompu : \`interrupted\` sans motif (ADR-0105)
 - **PublicDisplay (serveur réel)**
   - désactivé par défaut : aucune écoute
   - redirige l'overlay vers ?lang= du poste, sans le réécrire s'il est présent (#2870)
@@ -7191,6 +7196,15 @@ Unitaires : 1039 fichiers, 9353 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - **onPoolSignaturesReset (ADR-0072)**
   - vide le cache de la poule visée, pas celui des autres poules
   - autres avis : cache intact
+
+</details>
+
+<details>
+<summary><code>src/main/remote/socketHandlersInterruption.test.ts</code> — 2 tests</summary>
+
+- **join\_arena : combat interrompu (ADR-0105)**
+  - écran : \`interrupted\` sans motif
+  - tablette arbitre : motif et combat
 
 </details>
 
@@ -10274,10 +10288,11 @@ Unitaires : 1039 fichiers, 9353 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/__tests__/DTCallNotification.test.tsx</code> — 10 tests</summary>
+<summary><code>src/renderer/components/__tests__/DTCallNotification.test.tsx</code> — 11 tests</summary>
 
 - **DTCallNotification (ADR-0059 §3)**
   - relit au montage les appels en cours (poste arrivé après l’appel), nom résolu dans l’épreuve
+  - motif « %s » affiché (ADR-0105) _(each)_
   - appel levé (onDtCalls) : affiché, une seule alerte sonore par appel
   - relecture à la reconnexion : pas de nouvelle alerte pour un appel déjà connu
   - annulé par la tablette ou acquitté ailleurs : retiré
@@ -12925,7 +12940,7 @@ Unitaires : 1039 fichiers, 9353 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/remote/js/arenaDisplay.test.ts</code> — 8 tests</summary>
+<summary><code>src/remote/js/arenaDisplay.test.ts</code> — 9 tests</summary>
 
 - **arenaDisplay.js ArenaDisplay**
   - déduit la piste de l URL et affiche son numéro
@@ -12936,6 +12951,8 @@ Unitaires : 1039 fichiers, 9353 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - bandeau Repos (#2000) : masqué hors repos, visible en état P
   - bandeau Repos (#2000) : les règles CSS sont dans arena.html (pas styles.css, non chargée)
   - arena.html ne contient plus de script inline
+- **ArenaDisplay : combat interrompu (docs/adr/0105)**
+  - bandeau affiché puis masqué selon \`interrupted\`
 
 </details>
 
@@ -13433,6 +13450,15 @@ Unitaires : 1039 fichiers, 9353 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - motifs d interruption : le motif seul
   - abandon : tireur A ou B obligatoire
   - motif inconnu refusé
+
+</details>
+
+<details>
+<summary><code>src/remote/js/refereeIncidentUi.test.ts</code> — 2 tests</summary>
+
+- **tablette : interruption rétablie puis levée (ADR-0105)**
+  - motif reçu du serveur : bandeau rétabli, chrono à l’arrêt ; reprise envoyée
+  - autre combat ouvert : suspension abandonnée
 
 </details>
 
@@ -14555,6 +14581,15 @@ Unitaires : 1039 fichiers, 9353 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - **ROOM\_ZONES**
   - donne à chaque zone son type (couleur sur le plan), emprise évitée par les arènes
   - laisse sans type de zone un équipement du catalogue
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/arena/interruption.test.ts</code> — 2 tests</summary>
+
+- **interruption d’un combat (docs/adr/0105)**
+  - motifs : matériel et autre, pas médical
+  - levée quand le combat change ou se termine
 
 </details>
 
