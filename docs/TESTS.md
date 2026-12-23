@@ -120,12 +120,12 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 41 | 382 |
-| `src/main/` | 262 | 2629 |
+| `src/main/` | 262 | 2630 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 70 | 387 |
-| `src/renderer/components/` | 228 | 1540 |
+| `src/renderer/components/` | 228 | 1539 |
 | E2E Playwright (`e2e/`) | 30 | 71 |
-| `src/remote/` | 74 | 573 |
+| `src/remote/` | 74 | 575 |
 | `src/renderer/api/` | 10 | 47 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -142,9 +142,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1057** | **9309** |
+| **Total** | **1057** | **9311** |
 
-Unitaires : 1027 fichiers, 9238 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1027 fichiers, 9240 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3429,11 +3429,12 @@ Unitaires : 1027 fichiers, 9238 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/clubPort.test.ts</code> — 5 tests</summary>
+<summary><code>src/main/clubPort.test.ts</code> — 6 tests</summary>
 
 - **clubPort (#1872, docs/adr/0022)**
   - score de la tablette → combat club terminé (saisie arbitre), autres matchs ignorés
   - zones de la tablette gardées en Sabre Laser seulement (docs/adr/0031)
+  - zones du corps de la tablette passées au combat (docs/adr/0055)
   - salves de la tablette gardées en Sabre Laser, si comptées (docs/adr/0056)
   - cartons de la tablette gardés, toute arme ; aucun carton : listes vides (docs/adr/0094)
   - combat annulé : score ignoré
@@ -9904,7 +9905,7 @@ Unitaires : 1027 fichiers, 9238 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/TableauView.test.tsx</code> — 28 tests</summary>
+<summary><code>src/renderer/components/TableauView.test.tsx</code> — 27 tests</summary>
 
 - **TableauView**
   - génère un tableau de 8 pour 5 à 8 tireurs (7 matchs, byes inclus)
@@ -9921,8 +9922,7 @@ Unitaires : 1027 fichiers, 9238 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - **affectation automatique des arbitres d’un tour (docs/adr/0084 §9)**
     - bouton frère de l’en-tête du tour, jamais dans le bouton replier / déplier
     - clic : assignReferees du tour, puis « Remplacer » coché : replace vrai
-    - pistes : case sous chaque tour, cocher attribue les pistes (#2928)
-    - case des pistes mémorisée par épreuve ; au retour, pistes manuelles gardées (#2928)
+    - pistes : bouton sous chaque tour, ce tour seulement (#2928)
     - manques rendus par le moteur : affichés traduits
     - sans identifiant d’épreuve ou en lecture seule : pas de bouton
   - **vue pyramidale (#2480)**
@@ -10627,7 +10627,7 @@ Unitaires : 1027 fichiers, 9238 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ClubSessionsPanel.test.tsx</code> — 25 tests</summary>
+<summary><code>src/renderer/components/club/ClubSessionsPanel.test.tsx</code> — 26 tests</summary>
 
 - **ClubSessionsPanel**
   - sans séance ouverte : ouvre la séance du jour avec les pistes et l’arme du club
@@ -10638,6 +10638,7 @@ Unitaires : 1027 fichiers, 9238 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - séance à une seule arme : pas de choix d’arme du combat
   - pointage (fenêtre, catégories du cours) et fermeture
   - saisie distante : démarre le serveur, envoie les combats en cours aux tablettes
+  - zones du corps activées : tablettes en mode zones au démarrage (ADR-0055, #2955)
   - paramètres de la saisie distante : réseau mémorisé, thème et mot de passe appliqués
   - aucun présent pointé : menus des pistes libres explicites et désactivés
   - piste : liens affichage et arbitre une fois la saisie distante active
@@ -10716,7 +10717,7 @@ Unitaires : 1027 fichiers, 9238 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - **clubRemoteSettings (#1872)**
   - valeurs invalides ou absentes : défauts
   - mot de passe : vide ou 8 caractères minimum
-  - seuls interface, port et HTTPS demandent un redémarrage
+  - interface, port, HTTPS et zones du corps demandent un redémarrage
 
 </details>
 
@@ -12130,7 +12131,7 @@ Unitaires : 1027 fichiers, 9238 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/tableau/TableauToolbar.test.tsx</code> — 8 tests</summary>
+<summary><code>src/renderer/components/tableau/TableauToolbar.test.tsx</code> — 7 tests</summary>
 
 - **TableauToolbar : remplissage automatique des scores (#2378)**
   - réglage éteint par défaut
@@ -12141,8 +12142,7 @@ Unitaires : 1027 fichiers, 9238 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - feuilles de match et arbre entier : un bouton chacun, chacun ouvre sa boîte
   - menu des options : aucune entrée PDF ni impression séparée
 - **TableauToolbar : pistes et arbitres (#2928)**
-  - « Remplacer » est dans Options ; pas l’assignation des pistes dans l’arbre
-  - vue sans en-tête de tour : assignation des pistes dans Options
+  - « Remplacer » est dans Options ; pas de case d’assignation des pistes
 
 </details>
 
@@ -13280,7 +13280,7 @@ Unitaires : 1027 fichiers, 9238 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/remote/js/refereeLists.test.ts</code> — 9 tests</summary>
+<summary><code>src/remote/js/refereeLists.test.ts</code> — 11 tests</summary>
 
 - **refereeLists.js données**
   - pendingMatches : à jouer ou en cours seulement, réponse vide tolérée
@@ -13293,6 +13293,9 @@ Unitaires : 1027 fichiers, 9238 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - badge de statut hors du bloc des noms (rogné sinon, #2401)
   - tireur inconnu : « ? » ; XSS échappé (noms, clubs, id)
   - referee.html charge le module et délègue
+- **signature des poules après lancement du tableau (#2956)**
+  - lien tant que le tableau n’est pas lancé
+  - grisée et non cliquable ensuite
 
 </details>
 
