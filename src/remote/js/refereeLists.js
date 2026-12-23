@@ -120,13 +120,23 @@
     }
   }
 
+  function showPoolComplete(app) {
+    document.getElementById('pool-complete-overlay').classList.add('visible');
+    refreshSignatureLock(app);
+  }
+
+  function hidePoolComplete() {
+    document.getElementById('pool-complete-overlay').classList.remove('visible');
+  }
+
   const api = {
+    showPoolComplete,
+    hidePoolComplete,
     pendingMatches,
     mergeMatches,
     filterMatches,
     renderNextMatchesHtml,
     setSignatureLock,
-    refreshSignatureLock,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.BPRefereeLists = api;
