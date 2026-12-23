@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 106 | 1100 |
+| `src/shared/utils/` | 107 | 1101 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 22 |
@@ -119,13 +119,13 @@ npm run e2e:debug                                 # mode debug
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
-| `src/database/` | 41 | 382 |
-| `src/main/` | 262 | 2630 |
+| `src/database/` | 42 | 386 |
+| `src/main/` | 264 | 2651 |
 | `src/renderer/services/` | 15 | 62 |
-| `src/renderer/hooks/` | 70 | 387 |
-| `src/renderer/components/` | 228 | 1539 |
+| `src/renderer/hooks/` | 70 | 389 |
+| `src/renderer/components/` | 230 | 1545 |
 | E2E Playwright (`e2e/`) | 30 | 71 |
-| `src/remote/` | 74 | 575 |
+| `src/remote/` | 74 | 580 |
 | `src/renderer/api/` | 10 | 47 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -138,13 +138,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 165 | 2188 |
+| `src/shared/domain/` | 166 | 2193 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1057** | **9311** |
+| **Total** | **1064** | **9355** |
 
-Unitaires : 1027 fichiers, 9240 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1034 fichiers, 9284 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -654,6 +654,14 @@ Unitaires : 1027 fichiers, 9240 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - **noms d’arbitres importés des épreuves (#1872)**
   - rapproche les homonymes sans accents, casse ni ordre
   - découpe « Prénom Nom » et « NOM Prénom »
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/fencerDetailPdfExport.cards.test.ts</code> — 1 test</summary>
+
+- **exportFencerDetailPDF : cartons**
+  - motif nul : « groupe à compléter »
 
 </details>
 
@@ -2567,7 +2575,7 @@ Unitaires : 1027 fichiers, 9240 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/database/competitionArchive.test.ts</code> — 6 tests</summary>
+<summary><code>src/database/competitionArchive.test.ts</code> — 7 tests</summary>
 
 - **competitionArchive (#1117)**
   - keepOnlyCompetition ne garde que la compétition demandée
@@ -2575,6 +2583,7 @@ Unitaires : 1027 fichiers, 9240 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - mergeAttachedDatabase importe la compétition et remplace l'état existant
   - mergeAttachedDatabase purge les orphelins au lieu d'échouer (FOREIGN KEY)
   - keepOnlyCompetition retire poules et matchs des autres compétitions
+  - keepOnlyCompetition : cartons des autres épreuves retirés, sans clé étrangère (ADR-0104)
   - archive .bpm d’une épreuve d’avant la formule unique : réglages recopiés tels quels, sans conversion (ADR-0036, 2026-11-30)
 
 </details>
@@ -2785,6 +2794,16 @@ Unitaires : 1027 fichiers, 9240 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - cite l’ADR-0043 dans sa description
   - base 53 : tireur existant gardé, colonnes nulles, puis écrites
   - rejouée sans erreur (colonnes déjà présentes)
+
+</details>
+
+<details>
+<summary><code>src/database/migrations/matchCardsNullable.test.ts</code> — 3 tests</summary>
+
+- **migration 67 : match\_cards sans motif ni groupe**
+  - description : cite l’ADR-0104 (ADR-0011)
+  - avant : refus ; après : lignes gardées dans l’ordre, motif et groupe nuls acceptés
+  - index conservés ; plus de clé étrangère : carton d’un match hors base (ADR-0104)
 
 </details>
 
@@ -3601,7 +3620,7 @@ Unitaires : 1027 fichiers, 9240 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/cyrano/pisteHub.test.ts</code> — 57 tests</summary>
+<summary><code>src/main/cyrano/pisteHub.test.ts</code> — 59 tests</summary>
 
 - **PisteHub — mode appareil maître (#1720)**
   - DISP du match chargé : Id tronqués à 8 caractères, arme, n° de poule et de match
@@ -3659,9 +3678,11 @@ Unitaires : 1027 fichiers, 9240 tests. E2E : 30 fichiers, 71 tests (comptage sta
     - mode hors liste : repli sur maître
   - **verrou des cartons et chrono sauvegardé (#1829)**
     - maître en ligne : carton ajouté par la tablette refusé et tablette resynchronisée
-    - maître en ligne : retrait permis depuis la tablette, cartons de l’appareil toujours appliqués
-    - maître en ligne : remplacement d’un carton — l’ajout est refusé, le retrait passe
+    - maître en ligne : retrait et remplacement d’un carton refusés, tablette resynchronisée
     - maître en ligne : la tablette ne peut que retirer des points
+    - piste OPP2 : liaison d’arène marquée « opp2 », source des cartons (ADR-0104)
+    - card\_history : les fautes du match sont rendues à la tablette (ADR-0104)
+    - card\_given de la tablette : un carton par message ; rien à l’entraînement (ADR-0104)
     - piste en manuel (ou appareil hors ligne) : la tablette ajoute librement
     - minute de repos de l’appareil (état P) : le décompte du repos n’écrase pas le chrono du combat
     - reset\_scores : chrono mémorisé du match effacé, en mémoire et en base
@@ -4573,6 +4594,27 @@ Unitaires : 1027 fichiers, 9240 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/main/engine/commands/matchCards.test.ts</code> — 15 tests</summary>
+
+- motif : escalade sur le match, groupe enregistré, MatchCardGiven sans nom
+- type d’appareil : motif et groupe absents
+- dryRun : rien d’écrit
+- noir : tireur retiré dans la même commande ; second noir refusé sans écriture
+- carton P : tableau accepté, poule refusée
+- refus : motif et type ensemble ou absents, match d’une autre épreuve
+- annulation : DT seulement, MatchCardCancelled
+- aucun effet sur le score ; les cartons survivent à un rejeu
+- noir avec score, tireur déjà retiré : carton et score enregistrés, retrait gardé
+- match hors base (consolante, classement) : noir et cartons enregistrés (ADR-0104 § 6)
+- phase supprimée : cartons des matchs de poule purgés (ADR-0104 § 6)
+- poules remplacées ou tous les tireurs supprimés : cartons purgés (ADR-0104 § 6)
+- barrage : noir enregistré et tireur retiré, sans score (ADR-0104 § 4, ADR-0049)
+- consolante (plate, ADR-0078) : carton enregistré
+- outils MCP
+
+</details>
+
+<details>
 <summary><code>src/main/engine/commands/matchCodes.test.ts</code> — 2 tests</summary>
 
 - list\_matches : chaque match de tableau porte son code, les poules aucun
@@ -5062,14 +5104,11 @@ Unitaires : 1027 fichiers, 9240 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/simulation.test.ts</code> — 7 tests</summary>
+<summary><code>src/main/engine/commands/simulation.test.ts</code> — 4 tests</summary>
 
 - remplace touches, cartons et durée ; null efface ; rien au journal
 - match absent : found faux ; épreuve inconnue ou entrée invalide refusées
-- remplace les événements du match d’un bloc, chrono compris ; listes vides : effacés
-- cartons P individuels d’un match de tableau (rouge P, noir P) : enregistrés au match, hors journal (ADR-0028 § 5 bis, question 7)
-- cartons P écartés sur un match de poule (t.124.1 : élimination directe seulement), autres cartons gardés (ADR-0028 § 5 bis)
-- cartons P écartés hors escrime olympique, même au tableau (arme à la carte, Sabre Laser)
+- remplace touches, sorties et chrono d’un bloc ; les cartons du match restent (ADR-0104)
 - match pas en base : found faux, rien d’écrit
 
 </details>
@@ -6355,6 +6394,18 @@ Unitaires : 1027 fichiers, 9240 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/main/remote/arenaCards.test.ts</code> — 6 tests</summary>
+
+- appareil : seuls les nouveaux cartons sont enregistrés ; P ignoré en poule
+- carton P d’appareil au tableau : enregistré des deux côtés (ADR-0104 § 5)
+- match hors base (consolante) : carton d’appareil enregistré (ADR-0104 § 6)
+- fautes du match par côté et par groupe, pour une tablette rafraîchie (ADR-0104)
+- OPP2 : journalisé « opp2 » ; tablette : « tablet »
+- tablette : même commandId rejoué (file hors ligne), un seul carton
+
+</details>
+
+<details>
 <summary><code>src/main/remote/arenaControl.bodyZones.test.ts</code> — 1 test</summary>
 
 - **arena\_control update\_score : zones du corps**
@@ -6561,7 +6612,7 @@ Unitaires : 1027 fichiers, 9240 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - isCyranoMasterOnline : maître et en ligne seulement
   - isDeviceSocket : pseudo-socket \`cyrano:\<piste\>\` du PisteHub
   - addsCard : ajout détecté par type, retrait et réordonnancement permis
-  - keepRemovals : ajouts ignorés, retraits gardés (remplacement d’un carton)
+  - changesCards : tout ajout ou retrait est vu, l’ordre non
   - lockedScore : la tablette ne fait que retirer des points
 
 </details>
@@ -7079,12 +7130,13 @@ Unitaires : 1027 fichiers, 9240 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/remote/scoreCommand.test.ts</code> — 7 tests</summary>
+<summary><code>src/main/remote/scoreCommand.test.ts</code> — 8 tests</summary>
 
 - tablette : session, journal (identifiant de l’arbitre), audit (nom, adresse)
 - appareil de piste : match de tableau par son identifiant composite
 - match inconnu, sans épreuve, règle : refus rendu, rien d’écrit (#2151, étape 3)
 - contrôle sans écriture (appareil de piste) : refus motivé, rien au journal
+- exclusion d’un appareil : MatchCardGiven noir, source de l’appareil (ADR-0104)
 - carton noir de la tablette : score et exclusion en une commande, annulation par le moteur
 - cyrano et tablette écrivent le match de la consolante par recordScore
 - **sessionMatchId**
@@ -8735,10 +8787,11 @@ Unitaires : 1027 fichiers, 9240 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/useFencerWithdrawal.test.tsx</code> — 4 tests</summary>
+<summary><code>src/renderer/hooks/useFencerWithdrawal.test.tsx</code> — 5 tests</summary>
 
 - **useFencerWithdrawal**
   - retrait par la commande ; matchs perdus annoncés
+  - carton noir d’un match : giveMatchCard (ADR-0104)
   - réintégration par la commande
   - hors Electron : repli local, sans message ; plus de repli sur unsupported\_format
   - refus du moteur : message, rien d’appliqué
@@ -8947,10 +9000,11 @@ Unitaires : 1027 fichiers, 9240 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/useRecordScore.test.tsx</code> — 4 tests</summary>
+<summary><code>src/renderer/hooks/useRecordScore.test.tsx</code> — 5 tests</summary>
 
 - **useRecordScore**
   - écrit par la commande
+  - carton noir : giveMatchCard avec le score, au perdant (ADR-0104)
   - épreuve par équipes (unsupported\_format) : refus affiché, plus de saisie locale
   - score refusé : message, rien d’appliqué
   - hors Electron ou sans épreuve : saisie locale
@@ -10500,12 +10554,13 @@ Unitaires : 1027 fichiers, 9240 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/BodyZoneFigure.test.tsx</code> — 4 tests</summary>
+<summary><code>src/renderer/components/club/BodyZoneFigure.test.tsx</code> — 5 tests</summary>
 
 - **mannequin des zones du corps (docs/adr/0055)**
   - zone la plus touchée : premier maximum, null sans touche
   - intensité : gris sans touche, teinte rouge (portées) ou bleue (reçues) selon le total
   - zones montrées : saisies toujours, retirées (avant-bras, cuisse, pied) si touchées
+  - arme olympique : manche du sabre montrée seulement si touchée (#2522)
   - rendu : zones retirées jamais touchées absentes de la légende et de l’aria-label
 
 </details>
@@ -10661,13 +10716,15 @@ Unitaires : 1027 fichiers, 9240 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ClubStatsPanel.test.tsx</code> — 7 tests</summary>
+<summary><code>src/renderer/components/club/ClubStatsPanel.test.tsx</code> — 9 tests</summary>
 
 - **scopeFilter**
   - saison, trimestre, mois, séance, tout
 - **ClubStatsPanel**
   - classement de la saison, changement de période
   - fiche membre : progression par trimestre et face-à-face
+  - filtre par arme ; points des zones affichés au Sabre Laser seulement (#2522)
+  - fiche membre : touches portées et reçues par zone du corps, par période (docs/adr/0055)
   - fiche membre : export CSV des statistiques détaillées
   - fiche membre Sabre Laser : mannequins des touches portées et reçues (docs/adr/0031)
   - fiche membre : salves et moyenne par combat compté, absentes sans salves (docs/adr/0056)
@@ -10775,6 +10832,15 @@ Unitaires : 1027 fichiers, 9240 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - **Icon**
   - est masquée aux lecteurs d’écran par défaut
   - expose un nom accessible avec label
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/common/MatchCardsPanel.test.tsx</code> — 2 tests</summary>
+
+- **MatchCardsPanel**
+  - carton du tireur B : redonné côté B
+  - liste, « groupe à compléter », annulation par cancelMatchCard ; le noir ne s’annule pas
 
 </details>
 
@@ -12171,6 +12237,14 @@ Unitaires : 1027 fichiers, 9240 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/renderer/components/tableau/sideOfFencer.test.ts</code> — 1 test</summary>
+
+- **sideOfFencer (carton noir à l’écran, ADR-0104)**
+  - côté du tireur ; jamais deviné
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/tableau/tableauDialogState.test.ts</code> — 7 tests</summary>
 
 - **tableauDialogState**
@@ -13069,7 +13143,7 @@ Unitaires : 1027 fichiers, 9240 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/remote/js/refereeApp.test.ts</code> — 36 tests</summary>
+<summary><code>src/remote/js/refereeApp.test.ts</code> — 40 tests</summary>
 
 - **refereeApp.js dans referee.html**
   - referee.html ne contient plus de script inline
@@ -13089,7 +13163,11 @@ Unitaires : 1027 fichiers, 9240 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - reprise après redémarrage sans chrono local : temps du serveur, chrono à l’arrêt
   - chrono local prioritaire sur celui du serveur
   - maître en ligne : ajout de carton bloqué (classique, P, noir), rien n’est envoyé
-  - maître en ligne : retrait d’un carton permis pour corriger
+  - carton enregistré : la tablette ne le retire plus (ADR-0104), rien n’est envoyé
+  - carton donné : envoyé au moment du carton, type sans motif (ADR-0104)
+  - match choisi : la tablette demande les fautes déjà enregistrées (ADR-0104)
+  - carton P au tableau : un card\_given par côté (ADR-0104 § 5)
+  - « Annuler » après un carton enregistré : ni carton retiré ni score rendu (ADR-0104)
   - non-combativité au tableau : rouge P (+1 chacun), puis noir P (t.124 d’août 2026, ADR-0028 § 5 bis)
   - poule individuelle : pas de carton P, bouton masqué (t.124.1 : élimination directe seulement)
   - hors escrime olympique (arme à la carte) : pas de carton P, bouton masqué, même au tableau
@@ -13280,7 +13358,7 @@ Unitaires : 1027 fichiers, 9240 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/remote/js/refereeLists.test.ts</code> — 11 tests</summary>
+<summary><code>src/remote/js/refereeLists.test.ts</code> — 12 tests</summary>
 
 - **refereeLists.js données**
   - pendingMatches : à jouer ou en cours seulement, réponse vide tolérée
@@ -13296,6 +13374,8 @@ Unitaires : 1027 fichiers, 9240 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - **signature des poules après lancement du tableau (#2956)**
   - lien tant que le tableau n’est pas lancé
   - grisée et non cliquable ensuite
+- **écran « poule terminée » (#2956)**
+  - affiché puis masqué, état du tableau relu à l’affichage
 
 </details>
 
@@ -16094,6 +16174,18 @@ Unitaires : 1027 fichiers, 9240 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - **Sabre Laser et arme à la carte**
   - %s : motifs, groupes, barème _(each)_
   - %s : escalade blanc → jaune, jaune → rouge, rouge → noir _(each)_
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/penalties/matchCards.test.ts</code> — 5 tests</summary>
+
+- **matchCardFor (ADR-0104)**
+  - motif : type, groupe et points calculés
+  - escalade sur les cartons du tireur dans le match seulement
+  - type de l’appareil : sans motif ni groupe
+  - carton P : élimination directe en escrime olympique seulement
+  - refus : motif d’un autre règlement, blanc en escrime olympique
 
 </details>
 
