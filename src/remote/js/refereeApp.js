@@ -1326,6 +1326,10 @@ class RefereeApp extends RefereeAppBase {
     BPRefereeLists.refreshSignatureLock(this);
   }
 
+  hidePoolCompleteOverlay() {
+    document.getElementById('pool-complete-overlay').classList.remove('visible');
+  }
+
   goToSignature() {
     window.location.href = `/arene${this.arenaNumber}/poule`;
   }
