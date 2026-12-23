@@ -58,8 +58,10 @@ import { ChevronDown, ChevronRight, Trophy } from 'lucide-react';
 import { Icon } from './common/Icon';
 import { BracketMatch, TableauViewProps, TV_STYLES } from './tableau/tableauViewShared';
 import { useTableauViewScoring } from '../hooks/tableauView/useTableauViewScoring';
+import { Button } from './common/Button';
 import { useTableauViewState } from '../hooks/tableauView/useTableauViewState';
 import { useTableauPrinting } from './tableau/useTableauPrinting';
+import { sideOfFencer } from './tableau/sideOfFencer';
 
 // ─── Static style constants ───────────────────────────────────────────────────
 
@@ -84,8 +86,7 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
     tableauSize,
     ranking,
     arenaCount,
-    autoAssignArenas,
-    handleAutoAssignToggle,
+    assignRoundStrips,
     handleBulkDeassign,
     handleAutoFillScores,
     undo,
@@ -256,7 +257,12 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
     // pose le statut ; l'écran relit la session. Format hors moteur : saisie locale ci-dessous
     if (onWithdraw) {
       const matchId = editingMatch;
-      void onWithdraw({ fencerId, reason: status, blackCard, matchId }).then(outcome => {
+      const side = sideOfFencer(
+        [...matches, ...consolationBrackets.flatMap(b => b.matches), ...(plate?.matches ?? [])],
+        matchId,
+        fencerId
+      );
+      void onWithdraw({ fencerId, reason: status, blackCard, matchId, side }).then(outcome => {
         if (outcome === 'local') applySpecialStatusLocally(status, fencerId, blackCard, matchId);
         else if (outcome === 'recorded') {
           setShowScoreModal(false);
@@ -452,7 +458,6 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
   const canAssignRound = (round: number) => !!competitionId && !readOnly && isTreeRound(round);
   const [replaceReferees, setReplaceReferees] = useState(false);
   // Pistes (#2928) : case sous les en-têtes de tour de l'arbre ; ailleurs, dans Options
-  const stripsInRounds = !readOnly && viewMode === 'full' && !pyramidViewMode;
 
   const renderRound = (round: number) => {
     const roundMatches =
@@ -502,15 +507,21 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
                 replace={replaceReferees}
               />
             )}
-            {stripsInRounds && arenaCount > 0 && (
-              <label className="tableau-round-strips">
-                <input
-                  type="checkbox"
-                  checked={autoAssignArenas}
-                  onChange={e => handleAutoAssignToggle(e.target.checked)}
-                />
-                {t('tableauToolbar.auto_assign')}
-              </label>
+            {arenaCount > 0 && (
+              <Button
+                size="sm"
+                disabledReason={
+                  progress.total > 0 &&
+                  progress.done === progress.total &&
+                  t('tableauReferee.round_played')
+                }
+                onClick={e => {
+                  e.stopPropagation();
+                  assignRoundStrips(round);
+                }}
+              >
+                {t('tableauToolbar.assign_strips')}
+              </Button>
             )}
           </div>
         )}
@@ -608,9 +619,6 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
         tableauSize={shownSize}
         rankingCount={ranking.length}
         arenaCount={arenaCount}
-        autoAssignArenas={autoAssignArenas}
-        onAutoAssignToggle={handleAutoAssignToggle}
-        autoAssignInMenu={!stripsInRounds}
         replaceReferees={replaceReferees}
         onReplaceRefereesToggle={competitionId && !readOnly ? setReplaceReferees : undefined}
         onBulkDeassign={handleBulkDeassign}
@@ -833,6 +841,7 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
           if (!match) return null;
           return (
             <TableauScoreModal
+              competitionId={competitionId}
               match={match}
               code={matchCodes.get(match.id)}
               editScoreA={editScoreA}

@@ -10,6 +10,7 @@ import { TableauMatch } from '../../../shared/domain/tableau/tableauTypes';
 import { useTranslation } from '../../hooks/useTranslation';
 import { MedicalCrossIcon } from '../common/MedicalCrossIcon';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
+import MatchCardsPanel from '../common/MatchCardsPanel';
 import SpecialStatusPanel from '../common/SpecialStatusPanel';
 import TiebreakerAnimation from '../TiebreakerAnimation';
 import { Button } from '../common/Button';
@@ -20,6 +21,8 @@ import { useAutoFitHeight } from '../../hooks/useAutoFitHeight';
 import { tableauLeftSide, type TableauSide } from './tableauScoreSides';
 
 interface TableauScoreModalProps {
+  /** Épreuve : liste et annulation des cartons du match (docs/adr/0104) */
+  competitionId?: string;
   match: TableauMatch;
   /** Code court du match (#2476), en tête du titre */
   code?: string;
@@ -48,6 +51,7 @@ interface TableauScoreModalProps {
 }
 
 const TableauScoreModalComponent: React.FC<TableauScoreModalProps> = ({
+  competitionId,
   match,
   code,
   editScoreA,
@@ -279,6 +283,15 @@ const TableauScoreModalComponent: React.FC<TableauScoreModalProps> = ({
             />
           )}
         </div>
+        {competitionId && (
+          <MatchCardsPanel
+            competitionId={competitionId}
+            matchId={match.id}
+            fencers={[match.fencerA, match.fencerB].map(f =>
+              f ? { id: f.id, name: fencerName(f) } : null
+            )}
+          />
+        )}
         <div className="modal-footer is-40a237">
           <Button onClick={onClose}>{t('actions.cancel')}</Button>
           <Button variant="primary" onClick={onSubmit}>

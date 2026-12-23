@@ -589,8 +589,9 @@ export class MatchRepo {
     id: string;
     fencerId: string;
     cardType: string;
-    reason: string;
-    cardGroup: number;
+    /** Nuls : carton d’appareil de piste (docs/adr/0104) */
+    reason: string | null;
+    cardGroup: number | null;
     timestamp: string;
     pointsAwarded: number;
     resultingExclusion: boolean;
@@ -605,12 +606,45 @@ export class MatchRepo {
         id: r.id as string,
         fencerId: r.fencer_id as string,
         cardType: r.card_type as string,
-        reason: r.reason as string,
-        cardGroup: r.card_group as number,
+        reason: (r.reason as string | null) ?? null,
+        cardGroup: (r.card_group as number | null) ?? null,
         timestamp: r.timestamp as string,
         pointsAwarded: r.points_awarded as number,
         resultingExclusion: r.resulting_exclusion === 1,
       }));
+  }
+
+  /** Match individuel de l’épreuve (poule ou tableau), pour un carton ; null sinon (ADR-0104) */
+  public getCardMatch(
+    competitionId: string,
+    matchId: string
+  ): {
+    id: string;
+    fencerAId: string | null;
+    fencerBId: string | null;
+    poolMatch: boolean;
+  } | null {
+    if (!this.sql.db) return null;
+    // Identifiant en base, ou identifiant de l'état de session d'un match de tableau
+    const row = this.sql.queryAll<SqlRow>(
+      `SELECT m.id, m.fencer_a_id, m.fencer_b_id, m.pool_id FROM matches m
+       LEFT JOIN pools p ON p.id = m.pool_id
+       LEFT JOIN phases ph ON ph.id = p.phase_id
+       WHERE m.id IN (?, ?) AND (m.table_id = ? OR ph.competition_id = ?)`,
+      [matchId, `${competitionId}-${matchId}`, competitionId, competitionId]
+    )[0];
+    if (!row) return null;
+    return {
+      id: row.id as string,
+      fencerAId: (row.fencer_a_id as string | null) ?? null,
+      fencerBId: (row.fencer_b_id as string | null) ?? null,
+      poolMatch: !!row.pool_id,
+    };
+  }
+
+  public deleteCard(cardId: string): void {
+    if (!this.sql.db) throw new Error('Database not open');
+    this.sql.run('DELETE FROM match_cards WHERE id = ?', [cardId]);
   }
 
   /**
@@ -672,8 +706,8 @@ export class MatchRepo {
     matchId: string;
     fencerId: string;
     cardType: string;
-    reason: string;
-    cardGroup: number;
+    reason: string | null;
+    cardGroup: number | null;
     timestamp: string;
     pointsAwarded: number;
     resultingExclusion?: boolean;
@@ -743,14 +777,13 @@ export class MatchRepo {
   }
 
   /**
-   * Efface touches, cartons et sorties d'arène d'un match (rappel PREV pour correction, #1829).
+   * Efface touches et sorties d'arène d'un match (les cartons restent, ADR-0104) (rappel PREV pour correction, #1829).
    * Le match sera réenregistré à sa nouvelle fin : sans purge, les lignes seraient dupliquées.
    */
   public clearArenaEvents(matchId: string): void {
     if (!this.sql.db) throw new Error('Database not open');
     this.sql.transaction(() => {
       this.sql.run('DELETE FROM match_touches WHERE match_id = ?', [matchId]);
-      this.sql.run('DELETE FROM match_cards WHERE match_id = ?', [matchId]);
       this.sql.run('DELETE FROM match_arena_exits WHERE match_id = ?', [matchId]);
     });
   }

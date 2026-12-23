@@ -1247,6 +1247,7 @@
     "matches_not_played_other": "{{count}} incontri segnati come non disputati ({{status}})"
   },
   "pdf": {
+    "card_to_complete": "gruppo da completare",
     "file_fencers": "Tiratori",
     "file_referees": "Arbitri",
     "file_ranking": "Classifica",
@@ -2564,7 +2565,7 @@
     "options_title": "Opzioni del tabellone",
     "options": "Opzioni",
     "strips": "Pedane",
-    "auto_assign": "Assegnazione auto delle pedane",
+    "assign_strips": "Assegna le pedane",
     "referees": "Arbitri",
     "unassign": "Annulla tutte le assegnazioni",
     "actions": "Azioni",
@@ -5904,5 +5905,13 @@
     "undecided": "{{count}} ambiguous fencer(s): pick a member, create one or ignore.",
     "col_category": "Categoria",
     "badge": "Gara"
+  },
+  "matchCards": {
+    "reason": "Motivo",
+    "title": "Cartellini dell’assalto",
+    "group": "Gruppo {{group}}",
+    "to_complete": "Gruppo da completare",
+    "cancel": "Annulla il cartellino",
+    "failed": "Annullamento rifiutato: {{message}}"
   }
 }

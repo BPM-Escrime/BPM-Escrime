@@ -71,6 +71,8 @@ class RefereeApp extends RefereeAppBase {
 
   // Appui long sur un bouton carton : P retire un carton de passivité (escrime olympique)
   removeCardFromButton(config) {
+    // Carton enregistré : seul le Directoire technique l'annule (ADR-0104)
+    if (!this.isTrainingMode) return this.showNotification(window.T('referee.card_cancel_dt'));
     if (this.isModernFencing && config.cardType === 'white') this.removeLastPassivityCard();
     else this.removeLastCard(config.fencer);
   }
@@ -1121,8 +1123,7 @@ class RefereeApp extends RefereeAppBase {
       this.restSeconds = Math.max(0, data.restSeconds);
       this.updateRestButton();
     }
-    if (typeof data.scoreLimit === 'number')
-      this.scoreLimit = data.scoreLimit; // cartons P (#2214)
+    if (typeof data.scoreLimit === 'number') this.scoreLimit = data.scoreLimit; // cartons P (#2214)
     if (data.passivityRanks !== undefined) this.passivityRanks = data.passivityRanks; // t.124.3, FFE M15+
 
     if (data.trainingCustomRules !== undefined) {
@@ -1324,6 +1325,7 @@ class RefereeApp extends RefereeAppBase {
 
   showPoolCompleteOverlay() {
     document.getElementById('pool-complete-overlay').classList.add('visible');
+    BPRefereeLists.refreshSignatureLock(this);
   }
 
   hidePoolCompleteOverlay() {
@@ -1348,11 +1350,11 @@ class RefereeApp extends RefereeAppBase {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json();
       const pending = BPRefereeLists.pendingMatches(data);
+      BPRefereeLists.setSignatureLock(this, data.tableauStarted);
       // Fusionner dans this.matches pour que selectMatch() fonctionne
       BPRefereeLists.mergeMatches(this.matches, pending);
       this.allMatches = pending;
       this.matchesLoaded = true; // liste réellement chargée (ouverture auto depuis le lobby, #1500)
-      // Remettre la recherche à zéro
       const searchInput = document.getElementById('match-search');
       if (searchInput) searchInput.value = '';
       this.renderNextMatchesList(pending);
@@ -1430,6 +1432,7 @@ class RefereeApp extends RefereeAppBase {
       T: window.T,
       escHtml,
       bpIcon,
+      tableauStarted: this.tableauStarted,
       arenaNum: this.arenaNumber || document.getElementById('arena-number').textContent,
     });
   }

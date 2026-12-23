@@ -19,14 +19,17 @@
   /**
    * Carton attribué selon le groupe de faute (1/2/3) et l'historique du tireur.
    * Escrime olympique, numérotation FIE (t.165 à t.167, #2207) : 1er groupe jaune puis rouge
-   * (rouge d'emblée après un rouge), 2e et 3e groupes rouge. La récidive du 3e groupe (noir,
-   * t.167.2) passe par le bouton N. Sabre Laser (Livret 3 ASL, #2209) : 1er groupe blanc puis
+   * (rouge d'emblée après un rouge), 2e et 3e groupes rouge, noir à la récidive du 3e groupe
+   * (t.167.2), confirmé comme le bouton N. Sabre Laser (Livret 3 ASL, #2209) : 1er groupe blanc puis
    * jaune, 2e jaune puis rouge, 3e rouge puis noir (exclusion). Parité avec determineCardType
    * (shared/domain/penalties/cards.ts) testée.
    */
   function cardFromGroup(group, ctx) {
-    if (ctx.isModern) return group === 1 ? modernYellowOrRed(ctx.standardCards) : 'red';
     const count = (ctx.history && ctx.history[group]) || 0;
+    if (ctx.isModern) {
+      if (group === 1) return modernYellowOrRed(ctx.standardCards);
+      return group === 3 && count > 0 ? 'black' : 'red';
+    }
     if (group === 1) return count === 0 ? 'white' : 'yellow'; // après blanc et jaune, toujours jaune
     if (group === 2) return count === 0 ? 'yellow' : 'red';
     return count === 0 ? 'red' : 'black'; // Groupe 3 : rouge, puis noir à la récidive
@@ -63,6 +66,28 @@
   }
 
   /** Vibration (ms ou motif) selon le carton */
+  // Carton d'un match individuel, envoyé au moment du carton (ADR-0104) : motif, sinon type.
+  // Le noir part avec le score de fin de match ; l'entraînement n'enregistre rien.
+  function sendCard(app, side, given) {
+    if (app.isTrainingMode) return;
+    app.socket?.emit('arena_control', {
+      arenaId: app.arenaId,
+      action: 'card_given',
+      side,
+      ...given,
+      commandId: `card-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+    });
+  }
+
+  // L'annulation retirerait un carton enregistré : au Directoire technique (ADR-0104)
+  function keepsCard(app, prev) {
+    const kept =
+      !app.isTrainingMode &&
+      (prev.cardsA.length < app.cardsA.length || prev.cardsB.length < app.cardsB.length);
+    if (kept) app.showNotification(window.T('referee.card_cancel_dt'));
+    return kept;
+  }
+
   function cardVibration(cardType) {
     return cardType === 'red' ? [100, 50, 100] : cardType === 'yellow' ? 80 : 40;
   }
@@ -133,10 +158,27 @@
     return { action: 'tiebreak' };
   }
 
+  // Récidive calculée comme le moteur : il rend les fautes du match déjà enregistrées (ADR-0104)
+  function syncHistory(app) {
+    const matchId = app.currentMatch.id;
+    const event = `arena:${app.arenaId}:card_history`;
+    if (app.isTrainingMode || !app.socket) return;
+    if (app.socket.off) app.socket.off(event);
+    app.socket.on(event, history => {
+      if (app.currentMatch?.id !== matchId || history.matchId !== matchId) return;
+      app.faultHistoryA = { ...history.A };
+      app.faultHistoryB = { ...history.B };
+    });
+    app.socket.emit('arena_control', { arenaId: app.arenaId, action: 'card_history', matchId });
+  }
+
   const api = {
     modernYellowOrRed,
     cardFromGroup,
     cardEffect,
+    sendCard,
+    syncHistory,
+    keepsCard,
     cardVibration,
     nextPassivityCard,
     passivityCardAllowed,

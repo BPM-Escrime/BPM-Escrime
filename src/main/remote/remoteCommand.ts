@@ -18,14 +18,15 @@ export type RemoteCommandResult<N extends OperationName> =
 export function runRemoteCommand<N extends OperationName>(
   db: DatabaseManager,
   name: N,
-  input: Input<N>
+  input: Input<N>,
+  source: 'tablet' | 'cyrano' | 'opp2' = 'tablet'
 ): RemoteCommandResult<N> {
   try {
     const result = invokeSync(
       {
         db,
         // Pages servies par le serveur distant (tablette, téléphone) : source « tablet »
-        actor: { source: 'tablet' },
+        actor: { source },
         // Avis à l'écran après l'écriture : son échec ne fait pas échouer la commande
         emitChange: emitChangeVia((type, id) => {
           try {

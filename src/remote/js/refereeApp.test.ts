@@ -345,15 +345,79 @@ describe('appareil de piste maître (#1829) : chrono du serveur et cartons verro
     expect(errors).toEqual([]);
   });
 
-  it('maître en ligne : retrait d’un carton permis pour corriger', async () => {
+  it('carton enregistré : la tablette ne le retire plus (ADR-0104), rien n’est envoyé', async () => {
     const { app, emittedData } = await lockedApp();
     app.isModernFencing = true;
-    // Bouton de gauche ou de droite : le côté réel dépend de l'orientation de la vue
     app.cardsA = ['yellow'];
     app.cardsB = ['yellow'];
     app.removeCardFromButton({ fencer: 'A', cardType: 'yellow' });
-    expect([...app.cardsA, ...app.cardsB]).toEqual(['yellow']);
-    expect(emittedData).toContainEqual(expect.objectContaining({ action: 'update_score' }));
+    expect([app.cardsA, app.cardsB]).toEqual([['yellow'], ['yellow']]);
+    expect(emittedData).toEqual([]);
+  });
+
+  it('carton donné : envoyé au moment du carton, type sans motif (ADR-0104)', async () => {
+    const { app, emittedData } = await lockedApp();
+    app.handleArenaUpdate({ cyrano: null });
+    app.isModernFencing = true;
+    app.addCard('A', 'yellow');
+    app.addCard('B', 'red', 'fie_body_contact');
+    const sent = emittedData.filter(e => (e as { action?: string }).action === 'card_given');
+    expect(sent).toMatchObject([
+      { side: 'A', type: 'yellow' },
+      { side: 'B', reason: 'fie_body_contact' },
+    ]);
+  });
+
+  it('match choisi : la tablette demande les fautes déjà enregistrées (ADR-0104)', async () => {
+    const { app, emittedData } = await lockedApp();
+    const a = app as unknown as {
+      matches: unknown[];
+      selectMatch: (id: string) => void;
+    };
+    a.matches = [{ id: 'm9', fencerA: { lastName: 'A' }, fencerB: { lastName: 'B' } }];
+    a.selectMatch('m9');
+    expect(emittedData).toContainEqual(
+      expect.objectContaining({ action: 'card_history', matchId: 'm9' })
+    );
+  });
+
+  it('carton P au tableau : un card_given par côté (ADR-0104 § 5)', async () => {
+    const { app, emittedData } = await lockedApp();
+    app.handleArenaUpdate({ cyrano: null });
+    const a = app as unknown as {
+      currentMatch: unknown;
+      matchStatus: string;
+      isModernFencing: boolean;
+      weapon: string;
+      addPassivityCard: () => void;
+    };
+    a.currentMatch = { id: 'm1', isTableau: true };
+    a.matchStatus = 'in_progress';
+    a.isModernFencing = true;
+    a.weapon = 'E';
+    a.addPassivityCard();
+    const sent = emittedData.filter(e => (e as { action?: string }).action === 'card_given');
+    expect(sent).toMatchObject([
+      { side: 'A', type: 'p-red' },
+      { side: 'B', type: 'p-red' },
+    ]);
+  });
+
+  it('« Annuler » après un carton enregistré : ni carton retiré ni score rendu (ADR-0104)', async () => {
+    const { app } = await lockedApp();
+    app.handleArenaUpdate({ cyrano: null });
+    app.isModernFencing = true;
+    const a = app as unknown as {
+      actionHistory: unknown[];
+      undoLastAction: () => void;
+      cardsA: string[];
+      cardsB: string[];
+    };
+    a.cardsA = ['yellow'];
+    a.actionHistory = [{ cardsA: [], cardsB: [] }];
+    a.undoLastAction();
+    expect(a.cardsA).toEqual(['yellow']);
+    expect(a.actionHistory).toHaveLength(1);
   });
 
   it('non-combativité au tableau : rouge P (+1 chacun), puis noir P (t.124 d’août 2026, ADR-0028 § 5 bis)', async () => {

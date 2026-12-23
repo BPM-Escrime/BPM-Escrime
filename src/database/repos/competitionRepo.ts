@@ -255,6 +255,12 @@ export class CompetitionRepo {
         'DELETE FROM pool_signatures WHERE pool_id IN (SELECT id FROM pools WHERE phase_id = ?)',
         [id]
       );
+      // Pas de cascade sur match_cards (ADR-0104)
+      this.sql.run(
+        `DELETE FROM match_cards WHERE match_id IN (SELECT m.id FROM matches m
+           JOIN pools p ON p.id = m.pool_id WHERE p.phase_id = ?)`,
+        [id]
+      );
       this.sql.run(
         'DELETE FROM matches WHERE pool_id IN (SELECT id FROM pools WHERE phase_id = ?)',
         [id]

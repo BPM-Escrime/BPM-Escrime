@@ -1247,6 +1247,7 @@
     "matches_not_played_other": "{{count}} Gefechte als nicht ausgetragen markiert ({{status}})"
   },
   "pdf": {
+    "card_to_complete": "Gruppe zu ergänzen",
     "file_fencers": "Fechter",
     "file_referees": "Kampfrichter",
     "file_ranking": "Rangliste",
@@ -2564,7 +2565,7 @@
     "options_title": "Tableau-Optionen",
     "options": "Optionen",
     "strips": "Bahnen",
-    "auto_assign": "Automatische Bahnzuweisung",
+    "assign_strips": "Bahnen zuweisen",
     "referees": "Kampfrichter",
     "unassign": "Alle Zuweisungen aufheben",
     "actions": "Aktionen",
@@ -5904,5 +5905,13 @@
     "undecided": "{{count}} ambiguous fencer(s): pick a member, create one or ignore.",
     "col_category": "Kategorie",
     "badge": "Turnier"
+  },
+  "matchCards": {
+    "reason": "Grund",
+    "title": "Karten des Gefechts",
+    "group": "Gruppe {{group}}",
+    "to_complete": "Gruppe zu ergänzen",
+    "cancel": "Karte aufheben",
+    "failed": "Aufhebung abgelehnt: {{message}}"
   }
 }

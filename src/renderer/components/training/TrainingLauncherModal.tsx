@@ -198,8 +198,8 @@ const TrainingLauncherModal: React.FC<Props> = ({ onClose, onLaunch, isLoading }
                 aria-label={t('actions.increase')}
                 type="button"
                 className="btn-icon"
-                onClick={() => setStrips(s => Math.min(20, s + 1))}
-                disabled={strips >= 20}
+                onClick={() => setStrips(s => Math.min(30, s + 1))}
+                disabled={strips >= 30}
               >
                 <Plus size={14} />
               </Button>

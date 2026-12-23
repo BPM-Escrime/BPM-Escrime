@@ -608,6 +608,16 @@ export class DatabaseManager {
     return this.matches.replaceSimulatedMatchEvents(...args);
   }
 
+  public getCardMatch(
+    ...args: Parameters<MatchRepo['getCardMatch']>
+  ): ReturnType<MatchRepo['getCardMatch']> {
+    return this.matches.getCardMatch(...args);
+  }
+
+  public deleteCard(...args: Parameters<MatchRepo['deleteCard']>): void {
+    this.matches.deleteCard(...args);
+  }
+
   public clearArenaEvents(
     ...args: Parameters<MatchRepo['clearArenaEvents']>
   ): ReturnType<MatchRepo['clearArenaEvents']> {

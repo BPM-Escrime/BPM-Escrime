@@ -112,3 +112,17 @@ describe('refereeLists.js gabarit', () => {
     expect(html).not.toContain('<div class="next-match-card-arrow">');
   });
 });
+
+describe('signature des poules après lancement du tableau (#2956)', () => {
+  const render = (tableauStarted: boolean) =>
+    L.renderNextMatchesHtml([], { T, escHtml: esc, arenaNum: '1', tableauStarted });
+
+  it('lien tant que le tableau n’est pas lancé', () => {
+    expect(render(false)).toContain('href="/arene1/poule"');
+  });
+
+  it('grisée et non cliquable ensuite', () => {
+    expect(render(true)).not.toContain('href="/arene1/poule"');
+    expect(render(true)).toContain('aria-disabled="true"');
+  });
+});

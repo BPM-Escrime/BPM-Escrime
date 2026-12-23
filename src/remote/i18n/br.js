@@ -248,6 +248,7 @@
     'Karten P ebet pa vez an daou emganner un taol diouzh an dibenn (14:14)',
   'referee.no_card_to_remove': 'Kartenn ebet da lemel',
   'referee.passivity_undone': 'Kartenn didalvoudegezh diwezhañ nullet',
+  'referee.card_cancel_dt': 'Kartenn enrollet : ar Renerezh teknikel hepken a c’hall he nullañ',
   'referee.undo_white': 'Kartenn wenn diwezhañ nullet',
   'referee.undo_yellow': 'Kartenn velen diwezhañ nullet',
   'referee.undo_red': 'Kartenn ruz diwezhañ nullet',

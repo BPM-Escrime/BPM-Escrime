@@ -72,7 +72,7 @@ export async function startTrainingSession(
       allowedZones: customRules.allowedZones ?? [],
     });
   }
-  const effectiveStrips = Math.max(1, Math.min(strips, 20));
+  const effectiveStrips = Math.max(1, Math.min(strips, 30));
   ctx.isTrainingMode = true;
   ctx.trainingHistory = [];
   ctx.sessionWeapon = weapon;

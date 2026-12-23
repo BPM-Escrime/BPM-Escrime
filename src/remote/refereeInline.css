@@ -145,7 +145,19 @@
   margin-top: 0.75rem;
 }
 
-/* Incident (#2939) : titre centré, « Forfait » au-dessus des deux tireurs */
+/* Signature de poule grisée une fois le tableau lancé (#2956) */
+.pco-btn:disabled {
+  filter: grayscale(1);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Incident (#2939) : titre centré, « Forfait » au-dessus des deux tireurs.
+   Le corps suit la couleur de texte du thème (blanc sur fond sombre). */
+#incident-modal .modal-body {
+  color: var(--ref-modal-text);
+}
+
 #incident-modal-title {
   text-align: center;
 }
