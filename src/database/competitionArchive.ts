@@ -122,6 +122,10 @@ const pruneUnownedRows = (db: Db, competitionId: string): void => {
        )`
     ).run(...(hasTableId ? [competitionId] : []));
   }
+  // Sans clé étrangère vers matches (ADR-0104) : le tireur dit à quelle épreuve est le carton
+  if (has('match_cards', 'fencers')) {
+    db.exec('DELETE FROM match_cards WHERE fencer_id NOT IN (SELECT id FROM fencers)');
+  }
   if (has('de_match_signatures', 'matches')) {
     db.exec('DELETE FROM de_match_signatures WHERE match_id NOT IN (SELECT id FROM matches)');
   }

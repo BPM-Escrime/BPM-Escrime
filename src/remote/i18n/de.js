@@ -253,6 +253,7 @@
     'Keine P-Karte, wenn beide Fechter einen Treffer vor dem Ende stehen (14:14)',
   'referee.no_card_to_remove': 'Keine Karte zum Entfernen',
   'referee.passivity_undone': 'Letzte Passivitätskarte zurückgenommen',
+  'referee.card_cancel_dt': 'Karte erfasst: Nur das technische Direktorium kann sie aufheben',
   'referee.undo_white': 'Letzte weiße Karte zurückgenommen',
   'referee.undo_yellow': 'Letzte gelbe Karte zurückgenommen',
   'referee.undo_red': 'Letzte rote Karte zurückgenommen',

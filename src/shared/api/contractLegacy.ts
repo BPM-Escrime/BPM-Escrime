@@ -163,6 +163,8 @@ export const LEGACY_RIGHTS: Readonly<Record<string, LegacyRight>> = {
   getUpdateAutoOnStart: 'station:admin',
   givePassivityCard: 'score:write',
   giveRelayCard: 'score:write',
+  giveMatchCard: 'score:write',
+  cancelMatchCard: 'score:write',
   giveTeamCard: 'score:write',
   identifyRemoteClient: 'remote:admin',
   importClubBackup: 'club:write',

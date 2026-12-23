@@ -61,6 +61,7 @@ import { useTableauViewScoring } from '../hooks/tableauView/useTableauViewScorin
 import { Button } from './common/Button';
 import { useTableauViewState } from '../hooks/tableauView/useTableauViewState';
 import { useTableauPrinting } from './tableau/useTableauPrinting';
+import { sideOfFencer } from './tableau/sideOfFencer';
 
 // ─── Static style constants ───────────────────────────────────────────────────
 
@@ -256,7 +257,12 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
     // pose le statut ; l'écran relit la session. Format hors moteur : saisie locale ci-dessous
     if (onWithdraw) {
       const matchId = editingMatch;
-      void onWithdraw({ fencerId, reason: status, blackCard, matchId }).then(outcome => {
+      const side = sideOfFencer(
+        [...matches, ...consolationBrackets.flatMap(b => b.matches), ...(plate?.matches ?? [])],
+        matchId,
+        fencerId
+      );
+      void onWithdraw({ fencerId, reason: status, blackCard, matchId, side }).then(outcome => {
         if (outcome === 'local') applySpecialStatusLocally(status, fencerId, blackCard, matchId);
         else if (outcome === 'recorded') {
           setShowScoreModal(false);
@@ -835,6 +841,7 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
           if (!match) return null;
           return (
             <TableauScoreModal
+              competitionId={competitionId}
               match={match}
               code={matchCodes.get(match.id)}
               editScoreA={editScoreA}

@@ -1247,6 +1247,7 @@
     "matches_not_played_other": "Боёв отмечено как не проведённые ({{status}}): {{count}}"
   },
   "pdf": {
+    "card_to_complete": "группа не указана",
     "file_fencers": "Фехтовальщики",
     "file_referees": "Судьи",
     "file_ranking": "Рейтинг",
@@ -5882,5 +5883,13 @@
     "undecided": "{{count}} ambiguous fencer(s): pick a member, create one or ignore.",
     "col_category": "Категория",
     "badge": "Соревнование"
+  },
+  "matchCards": {
+    "reason": "Причина",
+    "title": "Карточки боя",
+    "group": "Группа {{group}}",
+    "to_complete": "Группу нужно указать",
+    "cancel": "Отменить карточку",
+    "failed": "Отмена отклонена: {{message}}"
   }
 }

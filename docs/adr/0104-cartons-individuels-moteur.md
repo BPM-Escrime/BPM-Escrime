@@ -1,6 +1,6 @@
 # ADR-0104 — Les cartons des matchs individuels passent par le moteur
 
-- **Statut** : Proposée (questions tranchées par le mainteneur le 2026-12-22)
+- **Statut** : Acceptée (2026-12-22) ; amendée le 2026-12-22 (noir de fin de match avec `score` ; type envoyé par la tablette sans motif ; validé par le mainteneur) ; amendée le 2026-12-23 (§ 6 : plus de clé étrangère vers `matches` ; § 4 : noir en barrage sans score ; validé par le mainteneur)
 - **Date** : 2026-12-22
 - **Tickets** : #2187 ; suite annoncée par l'[ADR-0028](0028-cartons-equipe-moteur.md) (question 7)
 
@@ -16,12 +16,14 @@ feuille ne porte pas le groupe, obligatoire d'après le t.163.
 1. **Commandes** ([ADR-0008](0008-nommage-contrat.md)), droit `score:write_pool` ou
    `score:write_tableau` ou `score:write_sabre_laser` selon le match ([ADR-0029](0029-multi-poste-roles-bail.md)), outils MCP
    `give_match_card` et `cancel_match_card` :
-   - `giveMatchCard { competitionId, matchId, side: 'A' | 'B', reason?, type?, dryRun?,
+   - `giveMatchCard { competitionId, matchId, side: 'A' | 'B', reason?, type?, score?, dryRun?,
 expectedRevision?, commandId? }` : exactement un de `reason` (type calculé par
-     `determineCardType` sur les cartons du tireur dans le match) ou `type` (appareil de piste,
-     sans motif, ou carton P) ;
+     `determineCardType` sur les cartons du tireur dans le match) ou `type` _(amendé le
+     2026-12-22, remplace « appareil de piste, sans motif, ou carton P »)_ (sans motif connu :
+     appareil, tablette, noir de fin de match ; ou carton P) ;
    - `cancelMatchCard`, écran et MCP seulement (ADR-0028 § 1) ; un noir s'annule par `reinstateFencer`
      (ADR-0028 § 4).
+     _(Amendé le 2026-12-22, ajout)_ `score { scoreA, scoreB }` : carton noir de fin de match (§ 4).
 2. **Journal** : `MatchCardGiven { matchId, fencerId, cardId, type, reason | null }` et
    `MatchCardCancelled { matchId, cardId }`. Groupe, points et exclusion se recalculent.
 3. **Score** : aucun effet automatique (ADR-0028 § 3).
@@ -30,20 +32,39 @@ expectedRevision?, commandId? }` : exactement un de `reason` (type calculé par
    Le sort de ses résultats suit les règles de classement existantes, inchangées ; les points des
    adversaires ne sont conservés que dans un Tour Quest avec `questExcludedKeepsPoints`
    ([ADR-0052](0052-quest-exclu-points-adversaires.md)).
+   _(Amendé le 2026-12-22, ajout)_ En fin de match, la tablette et l'appareil donnent le noir avec
+   le score du moment (`score`). Le moteur écrit ce score avec la mention exclusion (`recordScore`,
+   statut `exclusion`, `blackCard`) et le carton dans la même transaction. Un tireur déjà retiré
+   garde alors son retrait ; le carton et le score sont enregistrés.
+   _(Amendé le 2026-12-23, ajout)_ Match de barrage : il n'accepte pas d'exclusion
+   ([ADR-0049](0049-barrage-ex-aequo.md)). `giveMatchCard` y enregistre le carton noir et
+   retire le tireur **sans écrire de score**, même si `score` est fourni. Le DT relance le barrage
+   comme le prévoit l'ADR-0049, inchangée.
 5. **Cartons P** : règles de l'[ADR-0028](0028-cartons-equipe-moteur.md) § 5 bis (élimination
    directe, escrime olympique). Ils passent par `giveMatchCard` avec `type`, refusé sur un match
    de poule ou hors escrime olympique.
 6. **Stockage** : table `match_cards`. Migration : `reason` et `card_group` deviennent
    facultatifs (carton d'appareil sans motif, affiché « groupe à compléter »). Les lignes
    existantes restent telles quelles, sans événement fabriqué.
+   _(Amendé le 2026-12-23, ajout)_ La migration retire aussi la clé étrangère de `match_cards`
+   vers `matches` : les matchs des tableaux de classement, de la consolante et de barrage ne
+   vivent que dans l'état de session. Leurs cartons sont enregistrés sous l'identifiant
+   `<competitionId>-<matchId>`, et la commande trouve leurs tireurs dans l'état de session. La
+   suppression en cascade devient une purge explicite dans le code (matchs, poules, phases,
+   tireurs, copie d'une seule épreuve).
 7. **Chemins** : écran, tablette (`source: 'tablet'`), appareils (`cyrano`, `opp2`, par
    différence des compteurs) et MCP appellent les mêmes commandes, au moment du carton.
+   _(Amendé le 2026-12-22, remplace « au moment du carton » pour le noir de fin de match de la
+   tablette et de l'appareil)_ Celui-ci part avec le score (§ 4).
    `recordMatchEvents` ne porte plus que touches, sorties et chrono.
    `replaceSimulatedMatchEvents` et l'entraînement ne changent pas.
 
 ## Questions tranchées (le 2026-12-22, choix recommandés retenus)
 
-1. **Tablette** : elle envoie le motif avec chaque carton (évolution de `arena_control`).
+1. **Tablette** : _(amendé le 2026-12-22, remplace « elle envoie le motif avec chaque carton »)_
+   elle envoie le motif quand elle en a un (évolution de `arena_control`). Sans motif (annonce
+   désactivée, sélecteur fermé, Sabre Laser dont les motifs de tablette n'ont pas de code), elle
+   envoie le type : carton « groupe à compléter ».
 2. **Groupe à compléter** : pas de commande dédiée ; annuler le carton puis le redonner avec son
    motif.
 3. **Escalade** : limitée au match (t.159).
@@ -51,7 +72,7 @@ expectedRevision?, commandId? }` : exactement un de `reason` (type calculé par
 ## Amendements
 
 ADR-0028 § 5 bis (carton P individuel) et ADR-0016 (chemins du carton noir), amendées dans la
-même PR, validés par le mainteneur le 2026-12-22 ; effet avec le lot des commandes.
+même PR, validés par le mainteneur le 2026-12-22.
 
 ## Conséquences
 

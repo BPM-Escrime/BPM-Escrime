@@ -10,16 +10,16 @@ Guide pour l'organisateur ou le responsable de salle pendant la compétition. Ch
 
 ## Sommaire
 
-| Situation | Section |
-| --- | --- |
-| Une tablette se déconnecte ou n'a plus de batterie | [Tablette déconnectée ou déchargée](#tablette-déconnectée-ou-déchargée) |
-| Le Wi-Fi tombe | [Le Wi-Fi tombe](#le-wi-fi-tombe) |
-| Le poste organisateur plante ou redémarre | [Le poste organisateur plante](#le-poste-organisateur-plante-ou-redémarre) |
-| L'imprimante ne marche pas | [L'imprimante ne marche pas](#limprimante-ne-marche-pas) |
-| Un appareil de piste tombe | [Un appareil de piste tombe](#un-appareil-de-piste-tombe) |
-| Un arbitre s'est trompé de score | [Un score est faux](#un-score-est-faux) |
-| Un tireur abandonne ou est exclu | [Abandon ou exclusion en cours de poule](#abandon-ou-exclusion-en-cours-de-poule) |
-| Changer de piste ou permuter deux arènes | [Changer de piste ou permuter deux arènes](#changer-de-piste-ou-permuter-deux-arènes) |
+| Situation                                          | Section                                                                               |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Une tablette se déconnecte ou n'a plus de batterie | [Tablette déconnectée ou déchargée](#tablette-déconnectée-ou-déchargée)               |
+| Le Wi-Fi tombe                                     | [Le Wi-Fi tombe](#le-wi-fi-tombe)                                                     |
+| Le poste organisateur plante ou redémarre          | [Le poste organisateur plante](#le-poste-organisateur-plante-ou-redémarre)            |
+| L'imprimante ne marche pas                         | [L'imprimante ne marche pas](#limprimante-ne-marche-pas)                              |
+| Un appareil de piste tombe                         | [Un appareil de piste tombe](#un-appareil-de-piste-tombe)                             |
+| Un arbitre s'est trompé de score                   | [Un score est faux](#un-score-est-faux)                                               |
+| Un tireur abandonne ou est exclu                   | [Abandon ou exclusion en cours de poule](#abandon-ou-exclusion-en-cours-de-poule)     |
+| Changer de piste ou permuter deux arènes           | [Changer de piste ou permuter deux arènes](#changer-de-piste-ou-permuter-deux-arènes) |
 
 ## Tablette déconnectée ou déchargée
 
@@ -145,13 +145,13 @@ La procédure complète est dans [Brancher un appareil de piste](APPAREILS_DE_PI
 
 Choisissez la ligne qui correspond au moment où l'erreur est vue.
 
-| Moment | Que faire |
-| --- | --- |
-| Pendant le match, sur la tablette | **Annuler** restaure l'état avant la dernière action (jusqu'à 10 actions). Un appui long sur le bouton **+1**, **+3** ou **+5** retire des points, un appui long sur un carton retire le dernier carton. |
+| Moment                                      | Que faire                                                                                                                                                                                                                                                                                                                                                                             |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pendant le match, sur la tablette           | **Annuler** restaure l'état avant la dernière action (jusqu'à 10 actions). Un appui long sur le bouton **+1**, **+3** ou **+5** retire des points, un carton donné ne se retire plus sur la tablette : le Directoire technique l'annule au poste (saisie du score du match).                                                                                                          |
 | Juste après **Terminer** puis **Confirmer** | Bouton **Match précédent** dans la liste des matchs de la piste (visible seulement si le **Mode développeur** est coché dans Paramètres → Système ; décoché par défaut). Il rappelle le dernier match terminé pour le corriger, pendant 3 minutes après sa fin et seulement si aucun combat n'est en cours. Au-delà, le message « Fenêtre de correction dépassée (3 min) » s'affiche. |
-| Plus tard, dans la poule | Dans l'onglet **Poules**, cliquez sur la case du match : la fenêtre **Saisie rapide du score** s'ouvre. Retapez les deux scores puis **Valider**. **Annuler match**, dans la même fenêtre, efface le résultat. |
-| Plus tard, dans le tableau | Cliquez sur la carte du match, retapez les scores, **Valider**. |
-| Après le tirage du tableau | La poule est figée. Cliquez sur **Corriger un résultat** : chaque score modifié affiche son effet sur le classement et le tableau avant d'être appliqué. Voir [Corriger une poule après le tirage du tableau](SCENARIOS_MATCH.md#17-corriger-une-poule-après-le-tirage-du-tableau). Cliquez ensuite sur **Terminer la correction**. |
+| Plus tard, dans la poule                    | Dans l'onglet **Poules**, cliquez sur la case du match : la fenêtre **Saisie rapide du score** s'ouvre. Retapez les deux scores puis **Valider**. **Annuler match**, dans la même fenêtre, efface le résultat.                                                                                                                                                                        |
+| Plus tard, dans le tableau                  | Cliquez sur la carte du match, retapez les scores, **Valider**.                                                                                                                                                                                                                                                                                                                       |
+| Après le tirage du tableau                  | La poule est figée. Cliquez sur **Corriger un résultat** : chaque score modifié affiche son effet sur le classement et le tableau avant d'être appliqué. Voir [Corriger une poule après le tirage du tableau](SCENARIOS_MATCH.md#17-corriger-une-poule-après-le-tirage-du-tableau). Cliquez ensuite sur **Terminer la correction**.                                                   |
 
 Si la feuille de poule affiche « Feuille signée par tous les combattants — scores verrouillés », les scores de cette poule ne se modifient plus à l'écran. Pour l'éviter, demandez aux tireurs de relire leurs scores avant de signer.
 

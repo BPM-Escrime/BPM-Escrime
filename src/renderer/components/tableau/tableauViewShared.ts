@@ -85,6 +85,7 @@ export interface TableauViewProps {
     reason: 'abandon' | 'forfait' | 'exclusion';
     blackCard?: boolean;
     matchId?: string;
+    side?: 'A' | 'B';
   }) => Promise<RecordScoreOutcome>;
   competitionId?: string;
   /** Étiquette catégorie + sexe de l'épreuve pour l'en-tête des feuilles, ex. « M11 F » (#2491) */

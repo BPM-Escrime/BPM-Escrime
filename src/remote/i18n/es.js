@@ -254,6 +254,7 @@
     'Sin tarjeta P cuando ambos tiradores están a un tocado del final (14:14)',
   'referee.no_card_to_remove': 'Ninguna tarjeta que retirar',
   'referee.passivity_undone': 'Última tarjeta de pasividad anulada',
+  'referee.card_cancel_dt': 'Tarjeta registrada: solo el Directorio técnico puede anularla',
   'referee.undo_white': 'Última tarjeta blanca anulada',
   'referee.undo_yellow': 'Última tarjeta amarilla anulada',
   'referee.undo_red': 'Última tarjeta roja anulada',

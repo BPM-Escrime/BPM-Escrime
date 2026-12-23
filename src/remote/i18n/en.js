@@ -248,6 +248,7 @@
   'referee.passivity_last_touch': 'No P card when both fencers are one touch from the end (14:14)',
   'referee.no_card_to_remove': 'No card to remove',
   'referee.passivity_undone': 'Last passivity card cancelled',
+  'referee.card_cancel_dt': 'Card recorded: only the technical committee can cancel it',
   'referee.undo_white': 'Last white card cancelled',
   'referee.undo_yellow': 'Last yellow card cancelled',
   'referee.undo_red': 'Last red card cancelled',

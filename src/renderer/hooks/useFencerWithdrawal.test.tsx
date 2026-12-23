@@ -36,6 +36,17 @@ describe('useFencerWithdrawal', () => {
     expect(showToast).toHaveBeenCalledWith('plural.matches_not_played', 'success');
   });
 
+  it('carton noir d’un match : giveMatchCard (ADR-0104)', async () => {
+    const input = { fencerId: 'f1', reason: 'exclusion' as const, matchId: 'm1' };
+    await setup().current.withdraw({ ...input, blackCard: true, side: 'B' });
+    expect(call).toHaveBeenCalledWith('giveMatchCard', {
+      competitionId: 'c1',
+      matchId: 'm1',
+      side: 'B',
+      type: 'black',
+    });
+  });
+
   it('réintégration par la commande', async () => {
     call.mockResolvedValueOnce({ restoredMatchIds: [] });
     expect(await setup().current.reinstate('f1')).toBe('recorded');

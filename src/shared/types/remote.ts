@@ -82,6 +82,8 @@ export type WebSocketMessage = MatchFinishedMessage | ScoreUpdateMessage;
 // Arena management
 /** Appareil de piste Cyrano relié à l'arène (#1829) : bandeau côté arbitre */
 export interface ArenaCyranoLink {
+  /** Protocole du pilote de la piste (source des cartons au journal) */
+  protocol?: 'cyrano' | 'opp2';
   piste: string;
   mode: 'master' | 'display' | 'manual';
   online: boolean;

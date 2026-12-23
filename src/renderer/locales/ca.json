@@ -1247,6 +1247,7 @@
     "matches_not_played_other": "{{count}} combats marcats com a no disputats ({{status}})"
   },
   "pdf": {
+    "card_to_complete": "grup per completar",
     "file_fencers": "Tiradors",
     "file_referees": "Àrbitres",
     "file_ranking": "Classificació",
@@ -5882,5 +5883,13 @@
     "undecided": "{{count}} ambiguous fencer(s): pick a member, create one or ignore.",
     "col_category": "Categoria",
     "badge": "Competició"
+  },
+  "matchCards": {
+    "reason": "Motiu",
+    "title": "Targetes de l’assalt",
+    "group": "Grup {{group}}",
+    "to_complete": "Grup per completar",
+    "cancel": "Anul·la la targeta",
+    "failed": "Anul·lació rebutjada: {{message}}"
   }
 }
