@@ -378,6 +378,8 @@ describe('packaging du serveur Pi (docs/adr/0095 § 1, § 2, § 3, § 8)', () =>
     expect(cfg).toContain('STAGE_LIST="stage0 stage1 stage2 stage-bpm"');
     expect(cfg).not.toMatch(/stage[345]/);
     expect(cfg).toContain('ENABLE_SSH=0');
+    // Aucun mot de passe ni clé figés dans la configuration de l'image
+    expect(cfg).not.toMatch(/FIRST_USER_PASS|PUBKEY_SSH|PUBKEY_ONLY_SSH|WPA_PASSWORD/);
     const run00 = read('packaging/pi/pi-gen/stage-bpm/00-install/00-run.sh');
     // Seuls paquets installés : le .deb et unattended-upgrades (ses dépendances sont celles du .deb)
     const installs = run00.match(/apt-get install .*/g) ?? [];
