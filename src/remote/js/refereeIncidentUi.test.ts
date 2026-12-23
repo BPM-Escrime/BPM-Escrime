@@ -70,3 +70,27 @@ describe('tablette : interruption rétablie puis levée (ADR-0105)', () => {
     expect(app.incident).toBeNull();
   });
 });
+
+describe('tablette : forfait, tireur choisi = tireur sortant (#2939)', () => {
+  // _effectiveFencer : côté du match affiché à la position demandée (A à gauche ou à droite)
+  it.each([
+    [true, 'A', 'abandon:A'],
+    [true, 'B', 'abandon:B'],
+    [false, 'A', 'abandon:B'],
+    [false, 'B', 'abandon:A'],
+  ])('A à gauche : %s, bouton %s → %s', (aOnLeft, button, detail) => {
+    const app = Object.assign(make(), {
+      currentMatch: { id: 'm1' },
+      matchStatus: 'in_progress',
+      _effectiveFencer: (s: string) => (aOnLeft ? s : s === 'A' ? 'B' : 'A'),
+      closeIncidentModal: vi.fn(),
+      updateIncidentUI: vi.fn(),
+    }) as App & { confirmIncident(motive: string, side: string): void };
+    app.confirmIncident('abandon', button);
+    expect(app.socket.emit).toHaveBeenCalledWith('arena_control', {
+      arenaId: 'arena1',
+      action: 'dt_call',
+      incident: detail,
+    });
+  });
+});
