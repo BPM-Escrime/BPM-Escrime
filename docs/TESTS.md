@@ -120,10 +120,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 42 | 386 |
-| `src/main/` | 267 | 2697 |
+| `src/main/` | 267 | 2700 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 70 | 389 |
-| `src/renderer/components/` | 230 | 1545 |
+| `src/renderer/components/` | 231 | 1554 |
 | E2E Playwright (`e2e/`) | 30 | 71 |
 | `src/remote/` | 74 | 582 |
 | `src/renderer/api/` | 10 | 47 |
@@ -136,15 +136,15 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/resultsXmlEngineOnly.test.ts/` | 1 | 3 |
 | `src/renderer/styles/` | 6 | 29 |
 | `src/renderer/utils/` | 2 | 4 |
-| `src/renderer/web/` | 3 | 3 |
+| `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
 | `src/shared/domain/` | 167 | 2200 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
-| `src/web/` | 2 | 8 |
-| **Total** | **1068** | **9410** |
+| `src/web/` | 2 | 9 |
+| **Total** | **1069** | **9424** |
 
-Unitaires : 1038 fichiers, 9339 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1039 fichiers, 9353 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -5799,12 +5799,14 @@ Unitaires : 1038 fichiers, 9339 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/mcp/mcpCompetitionTools.test.ts</code> — 7 tests</summary>
+<summary><code>src/main/mcp/mcpCompetitionTools.test.ts</code> — 8 tests</summary>
 
 - update\_competition\_details : modifie l’épreuve, prévient l’écran, rien au journal
 - tireurs : identité par l’agent, auteur « agent » ; lecture de l’état et des statistiques
 - arbitres : pointage, commentaire du formateur relu
 - erreur métier rendue à l’agent avec son code
+- **assistant de premier démarrage du serveur (docs/adr/0099 § 6)**
+  - aucun outil MCP pour getFirstSetup ni completeFirstSetup
 - **outils MCP du lot 1 (#2689)**
   - commandes en écriture, requêtes en lecture
   - désinscriptions signalées destructives à l’agent
@@ -7652,7 +7654,7 @@ Unitaires : 1038 fichiers, 9339 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/station/stationServer.test.ts</code> — 41 tests</summary>
+<summary><code>src/main/station/stationServer.test.ts</code> — 42 tests</summary>
 
 - désactivé par défaut : port 8065, HTTPS, rien n’écoute
 - activé : écoute sur le port demandé, réglages enregistrés, arrêt à la désactivation
@@ -7687,6 +7689,7 @@ Unitaires : 1038 fichiers, 9339 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - --server-http : HTTP seulement sur la boucle locale, même si une autre interface est demandée
 - --server : refus dès la connexion hors du réseau autorisé, jeton valide ou non, WebSocket compris
 - --server : plage de l'assistant appliquée sans redémarrage, connexion ouverte hors plage fermée (ADR-0099 § 5)
+- --server : l'assistant, appelé par le vrai /api, reçoit l'adresse du navigateur (docs/adr/0099 § 3)
 - --server en HTTPS : écoute sur la boucle locale et les interfaces privées, rien d’autre
 - hors --server : aucune garde réseau, le serveur du poste reste inchangé (ADR-0029)
 - --server : verrou de 15 min par compte et adresse, journal de démarrage
@@ -7718,8 +7721,10 @@ Unitaires : 1038 fichiers, 9339 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/station/stationSetup.test.ts</code> — 3 tests</summary>
+<summary><code>src/main/station/stationSetup.test.ts</code> — 4 tests</summary>
 
+- **port du poste : plages proposées par les interfaces privées**
+  - une plage par sous-réseau actif, lue et écrite dans le dossier du poste
 - **station-setup.json**
   - absent : assistant à faire, repli
   - illisible ou plage invalide : repli, jamais « tout »
@@ -9242,7 +9247,7 @@ Unitaires : 1038 fichiers, 9339 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/ClientServerSettingsSection.test.tsx</code> — 12 tests</summary>
+<summary><code>src/renderer/components/ClientServerSettingsSection.test.tsx</code> — 14 tests</summary>
 
 - **mode serveur (docs/adr/0029)**
   - désactivé par défaut, port 8065 ; activé : adresse, empreinte en infobulle
@@ -9255,6 +9260,8 @@ Unitaires : 1038 fichiers, 9339 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - mesure indisponible : rien d’affiché
 - **comptes des postes clients (docs/adr/0029)**
   - sans compte : poste seul ; compte créé pour toutes les épreuves
+  - rôle présélectionné à la création : le rôle par défaut du poste (ADR-0099 § 3)
+  - rôle par défaut absent ou refusé : assistant présélectionné
   - portée d’arme du Mode Club : armes choisies, envoyées en portées weapon
   - refus du moteur traduit (ADR-0009), saisie gardée
   - compte créé avant le mode Client-Serveur : épreuves désignées gardées
@@ -9567,6 +9574,20 @@ Unitaires : 1038 fichiers, 9339 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - feuille d'appel : niveaux par défaut traduits, libellé saisi tel quel (ADR-0043, #2718)
 - **FencerList : archives et photos sur un poste client (#2725)**
   - poste client : exports .bpf et photos inactifs, réservés au poste serveur
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/FirstSetupWizard.test.tsx</code> — 7 tests</summary>
+
+- **FirstSetupWizard (docs/adr/0099)**
+  - n'apparaît pas pour un compte refusé ni une fois terminé
+  - « Plus tard » masque l’assistant sans le terminer
+  - « Plus tard » tient pour la session (rechargement) ; la marque effacée, il revient
+  - récapitulatif : adresse du serveur ; rôle choisi mais passé = rôle réellement enregistré
+  - parcours complet : plage proposée, rôle par défaut, récapitulatif, fin
+  - étapes passées : aucune plage envoyée, aucun rôle écrit
+  - plage refusée : message affiché, retour à l’étape du réseau
 
 </details>
 
@@ -14271,10 +14292,11 @@ Unitaires : 1038 fichiers, 9339 tests. E2E : 30 fichiers, 71 tests (comptage sta
 ### `src/renderer/web/`
 
 <details>
-<summary><code>src/renderer/web/WebApp.test.tsx</code> — 1 test</summary>
+<summary><code>src/renderer/web/WebApp.test.tsx</code> — 2 tests</summary>
 
 - **WebApp (entrée web, ADR-0060 lot 5)**
   - transmet le client d’API fourni et une plateforme navigateur sans fonctions de bureau
+  - monte l'assistant de premier démarrage pour l'admin (docs/adr/0099 § 1)
 
 </details>
 
@@ -18269,9 +18291,10 @@ Unitaires : 1038 fichiers, 9339 tests. E2E : 30 fichiers, 71 tests (comptage sta
 ### `src/web/`
 
 <details>
-<summary><code>src/web/login/login.test.ts</code> — 6 tests</summary>
+<summary><code>src/web/login/login.test.ts</code> — 7 tests</summary>
 
 - **page /login du poste (--server)**
+  - connexion : la marque « Plus tard » de l’assistant est effacée (docs/adr/0099 § 2)
   - identifiants justes : connexion puis retour à l’accueil
   - compte initial : formulaire de changement, pas de session tant que le mot de passe n’est pas changé
   - changement : nouveau mot de passe envoyé, puis connexion avec lui, puis accueil

@@ -5355,6 +5355,28 @@
     "role_not_found": "Rolle nicht gefunden",
     "referee_already_assigned": "Kampfrichter bereits bei diesem Gefecht, oder Rolle schon vergeben (Hauptkampfrichter der Bahn, Video)"
   },
+  "firstSetup": {
+    "title": "Ersteinrichtung des Servers",
+    "step": "Schritt {{n}} von 3",
+    "subnet_title": "Erlaubtes Netzwerk",
+    "subnet_help": "Nur Stationen in diesem Bereich können sich mit diesem Server verbinden. Der Bereich muss privat sein (zum Beispiel 192.168.1.0/24) und die Adresse dieses Browsers enthalten. Ohne Bereich akzeptiert der Server die Netzwerke seiner aktiven privaten Schnittstellen.",
+    "subnet_label": "Erlaubter Bereich (CIDR)",
+    "subnet_proposed": "Vorgeschlagene Bereiche: {{list}}",
+    "role_title": "Rolle neuer Konten",
+    "role_help": "Beim Anlegen eines Kontos vorausgewählte Rolle. Sie ändert keine bestehenden Konten und gewährt für sich allein keine Rechte.",
+    "role_label": "Standardrolle",
+    "recap_title": "Zusammenfassung",
+    "recap_address": "Serveradresse: {{address}}",
+    "recap_subnet": "Erlaubtes Netzwerk: {{subnet}}",
+    "recap_subnet_fallback": "aktive private Schnittstellen (Ersatzlösung)",
+    "recap_role": "Standardrolle neuer Konten: {{role}}",
+    "next": "Weiter",
+    "back": "Zurück",
+    "skip": "Überspringen",
+    "later": "Später",
+    "finish": "Fertig",
+    "failed": "Assistent für die Ersteinrichtung: {{message}}"
+  },
   "clientServer": {
     "server_title": "Servermodus",
     "server_hint": "Andere Computer mit BPM - Escrime (Client-Stationen) verbinden sich mit dieser Station und erfassen Daten für alle ihre Wettbewerbe. Ein Port für alle Wettbewerbe: standardmäßig 8065, sonst der nächste freie Port. Standardmäßig deaktiviert.",

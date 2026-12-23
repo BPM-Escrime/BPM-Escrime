@@ -19,7 +19,7 @@ import { createStationAudit } from '../stationAudit';
 import { setNameMasking } from '../remote/publicDto';
 import { ensureCert } from '../certManager';
 import { STATION_COOKIE, STATION_LOGIN_PATH, STATION_PASSWORD_PATH } from './stationApi';
-import { writeStationSetup } from './stationSetup';
+import { createSetupPort, writeStationSetup } from './stationSetup';
 import { logger } from '../../shared/services/logger';
 import {
   createStationServer,
@@ -818,6 +818,67 @@ d('--server : périmètre réseau et verrou (ADR-0080)', () => {
         (await fetch(`${at}/api/ping`, { headers: { cookie: `${STATION_COOKIE}=${token}` } }))
           .status
       ).not.toBe(403);
+    } finally {
+      await srv.stop();
+    }
+  });
+
+  it("--server : l'assistant, appelé par le vrai /api, reçoit l'adresse du navigateur (docs/adr/0099 § 3)", async () => {
+    const lan = [{ address: '192.168.0.1', subnet: { base: 0xc0a80000, bits: 16 } }];
+    const port = somePort();
+    const srv = createStationServer({
+      db,
+      userDataDir: () => dir,
+      accounts: () => accounts,
+      host: '127.0.0.1',
+      reserve,
+      runOverride: { enabled: true, port, useHttps: false },
+      lanInterfaces: () => lan,
+      remoteAddressOf: () => '192.168.4.7',
+      stationPort: () =>
+        ({
+          accounts,
+          audit: createStationAudit(() => dir),
+          setup: createSetupPort(
+            () => dir,
+            () => lan
+          ),
+        }) as never,
+    });
+    accounts.create({ login: 'adm', password: ACCOUNT_PASSWORD, role: 'admin' });
+    await srv.apply();
+    const at = `http://127.0.0.1:${port}`;
+    try {
+      const res = await fetch(`${at}${STATION_LOGIN_PATH}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ login: 'adm', password: ACCOUNT_PASSWORD }),
+      });
+      const { token } = (await res.json()) as { token: string };
+      const socket = io(`${at}/api`, {
+        transports: ['websocket'],
+        reconnection: false,
+        auth: { token },
+      });
+      sockets.push(socket);
+      await new Promise<void>((resolve, reject) => {
+        socket.once('connect', () => resolve());
+        socket.once('connect_error', reject);
+      });
+      const call = (name: string, input: object) =>
+        new Promise<{ ok: boolean; data?: Record<string, unknown>; error?: { code: string } }>(
+          resolve => socket.emit('api:invoke', name, input, resolve)
+        );
+      // Plages proposées par les interfaces actives
+      expect((await call('getFirstSetup', {})).data?.proposed).toEqual(['192.168.0.0/16']);
+      // Plage qui exclut l'adresse du navigateur (192.168.4.7) : refusée
+      expect((await call('completeFirstSetup', { allowedSubnet: '10.0.0.0/8' })).error?.code).toBe(
+        'invalid_input'
+      );
+      // Plage qui la contient : acceptée, écrite, assistant terminé
+      const done = await call('completeFirstSetup', { allowedSubnet: '192.168.4.0/24' });
+      expect(done.ok).toBe(true);
+      expect(done.data).toMatchObject({ done: true, allowedSubnet: '192.168.4.0/24' });
     } finally {
       await srv.stop();
     }

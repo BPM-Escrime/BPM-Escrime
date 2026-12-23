@@ -325,6 +325,12 @@ export const StationAccountsSettings: React.FC = () => {
       .query('listRoles', {})
       .then(r => setCustomRoles(r.roles))
       .catch(() => setCustomRoles([]));
+    // Présélection du rôle à la création : réglage du poste serveur, n'attribue aucun droit
+    // (docs/adr/0096 § 2, docs/adr/0099 § 3) ; refus ou réglage absent : assistant
+    client
+      .query('getDefaultAccountRole', {})
+      .then(r => setRoleChoice(r.roleId))
+      .catch(() => undefined);
     client
       .query('listCompetitions', {})
       .then(list => setCompetitions(list.map(c => ({ id: c.id, title: c.title }))))

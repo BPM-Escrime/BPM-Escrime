@@ -5355,6 +5355,28 @@
     "role_not_found": "Roll ebet kavet",
     "referee_already_assigned": "Den-barn dija er match-mañ, pe perzh kemeret dija (penn ar piste, video)"
   },
+  "firstSetup": {
+    "title": "Kregiñ kentañ ar servijer",
+    "step": "Pazenn {{n}} war 3",
+    "subnet_title": "Rouedad aotreet",
+    "subnet_help": "Nemet an dachennoù er gwerzhad-mañ a c’hall kevreañ ouzh ar servijer-mañ. Prevez e rank bezañ ar gwerzhad (da skouer 192.168.1.0/24) ha ennañ chomlec’h ar merdeer-mañ. Hep gwerzhad, ar servijer a asant rouedadoù e etrefasoù prevez oberiant.",
+    "subnet_label": "Gwerzhad aotreet (CIDR)",
+    "subnet_proposed": "Gwerzhadoù kinniget: {{list}}",
+    "role_title": "Roll ar gontoù nevez",
+    "role_help": "Roll diuzet da gentañ pa vez krouet ur gont. Ne cheñch kont ebet a zo anezhi ha ne ro gwir ebet dezhi hec’h-unan.",
+    "role_label": "Roll dre ziouer",
+    "recap_title": "Diverradur",
+    "recap_address": "Chomlec’h ar servijer: {{address}}",
+    "recap_subnet": "Rouedad aotreet: {{subnet}}",
+    "recap_subnet_fallback": "etrefasoù prevez oberiant (diskoulm kreiz)",
+    "recap_role": "Roll dre ziouer ar c’hontoù nevez: {{role}}",
+    "next": "Da-heul",
+    "back": "Distro",
+    "skip": "Lakaat a-gostez",
+    "later": "Diwezatoc’h",
+    "finish": "Echuiñ",
+    "failed": "Skoazeller kregiñ kentañ: {{message}}"
+  },
   "clientServer": {
     "server_title": "Mod servijer",
     "server_hint": "Ordinatourioù all gant BPM - Escrime (postoù kliant) a gevreed ouzh ar post-mañ hag a enrollo roadennoù evit an holl gemperioù. Ur porz hepken evit an holl gemperioù : 8065 dre ziouer, pe ar porz frank a heul ma'z eo bet kemeret. Diweredekaet dre ziouer.",

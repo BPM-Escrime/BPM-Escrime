@@ -353,7 +353,10 @@ export function createStationServer(opts: StationServerOptions): StationServer {
         announced: opts.announced,
       },
       STATION_SOCKET_LIMITS,
-      opts.runOverride !== undefined
+      opts.runOverride !== undefined,
+      opts.remoteAddressOf
+        ? address => opts.remoteAddressOf?.({ remoteAddress: address })
+        : undefined
     );
     const purge = setInterval(() => loginGuard.purge(Date.now()), 5 * 60_000);
     purge.unref?.();

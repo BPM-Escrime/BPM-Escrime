@@ -4,6 +4,9 @@
  */
 import { isPrivateSubnet, parseSubnet, subnetContains, type Subnet } from './networkGuard';
 
+/** « Plus tard » : masque l'assistant pour la session du navigateur ; effacé à chaque connexion */
+export const FIRST_SETUP_LATER_KEY = 'bpm-first-setup-later';
+
 export type SubnetProblem = 'invalid' | 'public' | 'excludes_client';
 
 export type SubnetCheck = { ok: true; subnet: string } | { ok: false; problem: SubnetProblem };

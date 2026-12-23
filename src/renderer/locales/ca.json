@@ -5355,6 +5355,28 @@
     "role_not_found": "Rol no trobat",
     "referee_already_assigned": "Àrbitre ja en aquest assalt, o rol ja ocupat (principal de la pista, vídeo)"
   },
+  "firstSetup": {
+    "title": "Primer inici del servidor",
+    "step": "Pas {{n}} de 3",
+    "subnet_title": "Xarxa permesa",
+    "subnet_help": "Només els equips d’aquest interval es poden connectar a aquest servidor. L’interval ha de ser privat (per exemple 192.168.1.0/24) i contenir l’adreça d’aquest navegador. Sense interval, el servidor accepta les xarxes de les seves interfícies privades actives.",
+    "subnet_label": "Interval permès (CIDR)",
+    "subnet_proposed": "Intervals suggerits: {{list}}",
+    "role_title": "Rol dels comptes nous",
+    "role_help": "Rol preseleccionat en crear un compte. No modifica cap compte existent ni concedeix drets per si mateix.",
+    "role_label": "Rol per defecte",
+    "recap_title": "Resum",
+    "recap_address": "Adreça del servidor: {{address}}",
+    "recap_subnet": "Xarxa permesa: {{subnet}}",
+    "recap_subnet_fallback": "interfícies privades actives (alternativa)",
+    "recap_role": "Rol per defecte dels comptes nous: {{role}}",
+    "next": "Següent",
+    "back": "Enrere",
+    "skip": "Omet",
+    "later": "Més tard",
+    "finish": "Finalitza",
+    "failed": "Assistent del primer inici: {{message}}"
+  },
   "clientServer": {
     "server_title": "Mode servidor",
     "server_hint": "Altres ordinadors amb BPM - Escrime (punts client) es connecten a aquest punt i introdueixen dades de totes les seves competicions. Un sol port per a totes les competicions: 8065 per defecte, o el següent port lliure si està ocupat. Desactivat per defecte.",

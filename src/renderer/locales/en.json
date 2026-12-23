@@ -5355,6 +5355,28 @@
     "role_not_found": "Role not found",
     "referee_already_assigned": "Referee already on this bout, or role already taken (strip main referee, video)"
   },
+  "firstSetup": {
+    "title": "Server first start",
+    "step": "Step {{n}} of 3",
+    "subnet_title": "Allowed network",
+    "subnet_help": "Only stations in this range can connect to this server. The range must be private (for example 192.168.1.0/24) and contain this browser’s address. Without a range, the server accepts the networks of its active private interfaces.",
+    "subnet_label": "Allowed range (CIDR)",
+    "subnet_proposed": "Suggested ranges: {{list}}",
+    "role_title": "Role of new accounts",
+    "role_help": "Role preselected when an account is created. It changes no existing account and grants no right by itself.",
+    "role_label": "Default role",
+    "recap_title": "Summary",
+    "recap_address": "Server address: {{address}}",
+    "recap_subnet": "Allowed network: {{subnet}}",
+    "recap_subnet_fallback": "active private interfaces (fallback)",
+    "recap_role": "Default role of new accounts: {{role}}",
+    "next": "Next",
+    "back": "Back",
+    "skip": "Skip",
+    "later": "Later",
+    "finish": "Finish",
+    "failed": "First start assistant: {{message}}"
+  },
   "clientServer": {
     "server_title": "Server mode",
     "server_hint": "Other computers running BPM - Escrime (client stations) connect to this station and enter data for all its competitions. One port for all competitions: 8065 by default, or the next free port if it is taken. Off by default.",
