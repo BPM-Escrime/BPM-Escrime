@@ -104,6 +104,7 @@
   'referee.cyrano_master_lock': '已鎖定輸入：跑道裝置處於主機模式，只能以扣除方式更正。',
   'referee.cyrano_master_card_lock': '已鎖定牌：跑道裝置處於主機模式，只能以移除方式更正。',
   'arena.resting_label': '休息',
+  'arena.interrupted_label': '比賽中斷',
   'referee.cyrano_bar': '跑道 {{piste}}：{{mode}} — {{state}}',
   'referee.cyrano_mode_master': '主機',
   'referee.cyrano_mode_display': '顯示器',

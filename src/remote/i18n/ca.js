@@ -112,6 +112,7 @@
   'referee.cyrano_master_card_lock':
     "Targetes bloquejades: l'aparell de pista és en mode mestre. Corregiu només traient.",
   'arena.resting_label': 'Descans',
+  'arena.interrupted_label': 'Assalt interromput',
   'referee.cyrano_bar': 'Pista {{piste}}: {{mode}} — {{state}}',
   'referee.cyrano_mode_master': 'Mestre',
   'referee.cyrano_mode_display': 'Visualitzador',

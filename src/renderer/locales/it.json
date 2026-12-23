@@ -3175,6 +3175,8 @@
     "match_n": "Incontro n. {{n}}",
     "pending": "In corso…",
     "resolve": "DT in arrivo — Risolto",
+    "material": "Problema di materiale",
+    "other": "Arresto eccezionale",
     "abandon": "Abbandono",
     "abandon_note": "(da confermare dal DT)",
     "confirm_abandon": "Registra l'abbandono",

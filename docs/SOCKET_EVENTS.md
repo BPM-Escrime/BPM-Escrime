@@ -32,7 +32,7 @@ Guide fonctionnel : [ARBITRAGE.md](ARBITRAGE.md), [REMOTE_SCORE_GUIDE.md](REMOTE
 ### Actions `arena_control`
 
 Champ `action` de l'événement `arena_control` (`handleArenaControl`) :
-`add_card`, `arena_exit`, `card_announcement`, `card_given`, `card_history`, `change_referee`, `coin_flip`, `dt_call`, `dt_cancel`, `exit_announcement`, `finish`, `next`, `pause`, `pause_timer`, `prev`, `release_match`, `reset_scores`, `reset_timer`, `salve`, `select_match`, `start`, `toggle_swap`, `update_score`, `update_timer`, `waiting_overtime`.
+`add_card`, `arena_exit`, `card_announcement`, `card_given`, `card_history`, `change_referee`, `coin_flip`, `dt_call`, `dt_cancel`, `exit_announcement`, `finish`, `next`, `pause`, `pause_timer`, `prev`, `release_match`, `reset_scores`, `reset_timer`, `resume_incident`, `salve`, `select_match`, `start`, `toggle_swap`, `update_score`, `update_timer`, `waiting_overtime`.
 
 ## Serveur → client
 
@@ -43,6 +43,7 @@ Champ `action` de l'événement `arena_control` (`handleArenaControl`) :
 | `arena:{…}:coin_flip` | ✓ | `arena.html`, `public.html` |
 | `arena:{…}:dt_call_ack` | ✓ | `referee.html` |
 | `arena:{…}:exit_announcement` | ✓ | `arena.html` |
+| `arena:{…}:interruption` | ✓ | `referee.html` |
 | `arena:{…}:prev_result` | ✓ | `referee.html` |
 | `arena:{…}:replay` | ✓ | `overlay.html` |
 | `arena:{…}:sabre_break` | ✓ | `referee.html` |

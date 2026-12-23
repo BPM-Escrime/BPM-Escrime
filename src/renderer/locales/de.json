@@ -3175,6 +3175,8 @@
     "match_n": "Gefecht Nr. {{n}}",
     "pending": "Läuft…",
     "resolve": "DT unterwegs — Erledigt",
+    "material": "Materialproblem",
+    "other": "Außerordentliche Unterbrechung",
     "abandon": "Aufgabe",
     "abandon_note": "(vom DT zu bestätigen)",
     "confirm_abandon": "Aufgabe erfassen",

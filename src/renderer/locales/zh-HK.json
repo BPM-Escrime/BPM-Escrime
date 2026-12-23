@@ -3175,6 +3175,8 @@
     "match_n": "第 {{n}} 場",
     "pending": "處理中…",
     "resolve": "DT 已出發 — 已解決",
+    "material": "器材問題",
+    "other": "特殊中斷",
     "abandon": "棄權",
     "abandon_note": "（須由 DT 確認）",
     "confirm_abandon": "記錄棄權",

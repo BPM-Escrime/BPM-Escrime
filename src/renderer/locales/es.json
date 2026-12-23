@@ -3175,6 +3175,8 @@
     "match_n": "Combate n.º {{n}}",
     "pending": "En curso…",
     "resolve": "DT en camino — Resuelto",
+    "material": "Problema de material",
+    "other": "Parada excepcional",
     "abandon": "Abandono",
     "abandon_note": "(por confirmar por el DT)",
     "confirm_abandon": "Registrar el abandono",

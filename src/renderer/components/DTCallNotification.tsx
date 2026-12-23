@@ -89,6 +89,9 @@ const DTCallNotification: React.FC = () => {
               {nameOf(call) ? ` — ${nameOf(call)}` : ''} {t('dtCall.abandon_note')}
             </div>
           )}
+          {(call.reason === 'material' || call.reason === 'other') && (
+            <div className="dt-call-notification-3">{t(`dtCall.${call.reason}`)}</div>
+          )}
           {call.matchNumber != null && (
             <div className="dt-call-notification-4">
               {t('dtCall.match_n', { n: call.matchNumber })}

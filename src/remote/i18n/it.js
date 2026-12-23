@@ -109,6 +109,7 @@
   'referee.cyrano_master_card_lock':
     'Cartellini bloccati: la pedana è in modalità master. Correggere solo togliendo.',
   'arena.resting_label': 'Riposo',
+  'arena.interrupted_label': 'Assalto interrotto',
   'referee.cyrano_bar': 'Pedana {{piste}}: {{mode}} — {{state}}',
   'referee.cyrano_mode_master': 'Master',
   'referee.cyrano_mode_display': 'Display',

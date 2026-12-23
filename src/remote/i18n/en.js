@@ -109,6 +109,7 @@
   'referee.cyrano_master_card_lock':
     'Cards locked: the track device is in master mode. Correct by removal only.',
   'arena.resting_label': 'Rest',
+  'arena.interrupted_label': 'Bout interrupted',
   'referee.cyrano_bar': 'Track {{piste}}: {{mode}} — {{state}}',
   'referee.cyrano_mode_master': 'Master',
   'referee.cyrano_mode_display': 'Display',

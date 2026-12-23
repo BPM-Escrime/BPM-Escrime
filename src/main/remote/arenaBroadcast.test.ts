@@ -14,7 +14,7 @@ import {
   withMatchPhase,
   type ArenaBroadcastContext,
 } from './arenaBroadcast';
-import type { ArenaMatch } from '../../shared/types/remote';
+import type { Arena, ArenaMatch } from '../../shared/types/remote';
 
 const match = (a: string, b: string) =>
   ({ id: 'm1', fencerA: { handedness: a }, fencerB: { handedness: b } }) as unknown as ArenaMatch;
@@ -154,5 +154,54 @@ describe('phase du match transmise aux écrans (#2846)', () => {
     } as unknown as ArenaBroadcastContext;
     broadcastArenaUpdate(ctx, 'arena1', { arenaId: 'arena1', match: poule, status: 'ready' });
     expect(emitted[0].match).toMatchObject({ poolNumber: 3 });
+  });
+});
+
+describe('combat interrompu : état diffusé sans motif (docs/adr/0105)', () => {
+  const held = {
+    id: 'arena3',
+    number: 3,
+    status: 'in_progress',
+    currentMatch: { id: 'm1' },
+    interruption: { motive: 'material' },
+    interruptionMatchId: 'm1',
+  };
+
+  it('API des arènes : `interrupted`, ni motif ni combat interrompu', () => {
+    const out = publicArena(held as unknown as Arena, []);
+    expect(out.interrupted).toBe(true);
+    expect(JSON.stringify(out)).not.toContain('material');
+    expect(out).not.toHaveProperty('interruptionMatchId');
+  });
+
+  it('diffusion en direct : booléen, puis interruption oubliée quand le combat change', () => {
+    const arena = { ...held };
+    const emitted: Array<Record<string, unknown>> = [];
+    const none = new Map();
+    const ctx = {
+      arenaEventBuffer: new Map(),
+      arenaPhotoSentForMatch: new Map(),
+      arenaRefereeSelected: none,
+      arenaScreenThemes: none,
+      arenaThemeOverrides: none,
+      EVENT_BUFFER_MAX: 50,
+      EVENT_BUFFER_TTL_MS: 60_000,
+      getArena: () => arena,
+      getSessionReferees: () => [],
+      announced: { forArena: () => null },
+      io: { to: () => ({ emit: (_e: string, p: Record<string, unknown>) => emitted.push(p) }) },
+      notifyKioskData: vi.fn(),
+      session: null,
+      sessionMatches: [],
+    } as unknown as ArenaBroadcastContext;
+    const update = () =>
+      broadcastArenaUpdate(ctx, 'arena3', { arenaId: 'arena3', match: null, status: 'ready' });
+    update();
+    expect(emitted[0].interrupted).toBe(true);
+    expect(JSON.stringify(emitted)).not.toContain('material');
+    arena.currentMatch = { id: 'm2' };
+    update();
+    expect(emitted[1].interrupted).toBe(false);
+    expect(arena.interruption).toBeNull();
   });
 });

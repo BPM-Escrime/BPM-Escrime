@@ -20,6 +20,7 @@ import { takeFromQueue } from './matchQueue';
 import { giveArenaCard, matchFaultHistory, recordDeviceMatchCards } from './arenaCards';
 import type { CardReason } from '../../shared/types';
 import { MATCH_CARD_TYPES, type MatchCardType } from '../../shared/domain/penalties/matchCards';
+import { isInterruptionMotive } from '../../shared/domain/arena/interruption';
 import { nextSalveCount, salveAllowed } from '../../shared/domain/arena/salves';
 
 type S = RemoteScoreServer;
@@ -320,7 +321,8 @@ export function handleArenaControl(
         );
         break;
       }
-      // Interruption médicale, matérielle ou autre : motif journalisé, appel DT existant
+      // Interruption médicale, matérielle ou autre : motif journalisé, appel DT existant.
+      // Matériel ou autre : motif transmis au DT, combat marqué interrompu (docs/adr/0105)
       const motive =
         data.incident === 'medical' || data.incident === 'material' || data.incident === 'other'
           ? data.incident
@@ -336,11 +338,29 @@ export function handleArenaControl(
         arenaId: data.arenaId,
         arenaNumber: arena.number,
         matchNumber: null,
-        reason: null,
+        reason: isInterruptionMotive(motive) ? motive : null,
         fencerId: null,
       });
+      if (isInterruptionMotive(motive) && arena.currentMatch) {
+        arena.interruption = { motive };
+        arena.interruptionMatchId = arena.currentMatch.id;
+        ctx.broadcastArenaUpdate(data.arenaId, {
+          arenaId: data.arenaId,
+          match: arena.currentMatch,
+          status: arena.status,
+        });
+      }
       break;
     }
+    case 'resume_incident':
+      if (!arena.interruption) break;
+      arena.interruption = null;
+      ctx.broadcastArenaUpdate(data.arenaId, {
+        arenaId: data.arenaId,
+        match: arena.currentMatch,
+        status: arena.status,
+      });
+      break;
     case 'dt_cancel':
       cancelStripDtCall(ctx.session?.competitionId, data.arenaId);
       break;
