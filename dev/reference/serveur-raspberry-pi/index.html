@@ -3015,6 +3015,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Mise à jour et retour arrière">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#restaurer-une-sauvegarde-depuis-la-console" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Restaurer une sauvegarde depuis la console
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3101,7 +3118,20 @@ L'unité <code>bpm-escrime-update.path</code> lance alors l'assistant root <code
 <p>Si l'assistant est interrompu (coupure de courant), le dépôt restant relance l'unité au démarrage suivant.</p>
 <p>Le retour arrière ne restaure pas les données. La sauvegarde faite avant la mise à jour est gardée sur le serveur
 (fichier daté, les 3 plus récentes, dossier <code>avant-mise-a-jour/</code> du dossier de sauvegarde) ; sa restauration depuis la
-console n'est <strong>pas encore livrée</strong>. Les causes sont écrites dans le journal ordinaire : <code>journalctl -t bpm-escrime-update</code>.</p>
+console est décrite ci-dessous. Les causes sont écrites dans le journal ordinaire : <code>journalctl -t bpm-escrime-update</code>.</p>
+<h3 id="restaurer-une-sauvegarde-depuis-la-console">Restaurer une sauvegarde depuis la console<a class="headerlink" href="#restaurer-une-sauvegarde-depuis-la-console" title="Permanent link">&para;</a></h3>
+<p>Dans la console web (Paramètres → mode serveur), la liste « Sauvegardes du serveur » montre les copies d'avant mise à
+jour et d'avant restauration (les 3 plus récentes de chaque sorte). Un compte <code>admin</code> peut en restaurer une :</p>
+<ul>
+<li><strong>Restauré</strong> : tout le contenu de la base (épreuves, tireurs, salles et appareils, Mode Club…) revient à l'état de la copie.</li>
+<li><strong>Conservé</strong> : les réglages du poste et les comptes gardent leurs valeurs d'aujourd'hui. Une personne effacée ou
+  anonymisée depuis la copie peut réapparaître.</li>
+<li><strong>Filet</strong> : une copie de l'état actuel est faite d'abord (dossier <code>avant-restauration/</code>). Si elle échoue, rien n'est remplacé.
+  Une restauration erronée s'annule en restaurant cette copie.</li>
+<li><strong>Refus</strong> : si une épreuve est ouverte ou servie aux tablettes, si le serveur distant est actif, si une mise à jour du
+  serveur est en attente ou si une autre session est connectée, il faut d'abord fermer l'épreuve, arrêter le serveur distant et déconnecter les autres sessions.</li>
+<li>Le serveur redémarre ensuite : la console est indisponible un court instant. Le compte auteur est écrit au journal ordinaire.</li>
+</ul>
 <p>Le serveur prépare lui-même le dépôt : il interroge les versions publiées, retient la dernière version <strong>stable</strong> avec
 un paquet arm64 et son empreinte SHA-256 publiée (sans empreinte : refusé), télécharge depuis une adresse de confiance,
 vérifie l'empreinte, <strong>fait la sauvegarde</strong>, puis écrit <code>pending.deb.sha256</code>, <code>pending.backup</code> et enfin <code>pending.deb</code>.
