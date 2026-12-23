@@ -73,8 +73,12 @@ export function createServerBackups(deps: ServerBackupsDeps): ServerBackups {
     },
 
     async restore(name, caller = { account: null, sessionId: null }) {
-      guard();
       const by = caller.account && ACCOUNT.test(caller.account) ? caller.account : 'inconnu';
+      if (!deps.enabled) {
+        // Refus hors image journalisé : compte seulement, jamais le nom saisi par le client
+        logger.warn(LogCategory.SYSTEM, `[Restauration] refusée (compte ${by}) : hors image`);
+      }
+      guard();
       const chosen = resolveServerBackup(deps.userDataDir(), deps.documentsDir(), name);
       // Le nom saisi par le client n'est journalisé que s'il figure dans la liste du serveur
       const copy = chosen ? ` (copie « ${name} »)` : '';

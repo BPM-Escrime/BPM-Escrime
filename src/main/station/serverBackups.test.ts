@@ -171,6 +171,15 @@ describe('restauration', () => {
     expect(restart).not.toHaveBeenCalled();
   });
 
+  it('hors image : refus journalisé avec le compte, sans le nom saisi', async () => {
+    const warn = vi.spyOn(logger, 'warn');
+    const off = make({ enabled: false }).api;
+    await refused(off.restore('evil\nname', { account: 'acc-admin', sessionId: null }));
+    const line = warn.mock.calls.map(c => String(c[1])).find(l => l.includes('hors image')) ?? '';
+    expect(line).toContain('compte acc-admin');
+    expect(line).not.toContain('evil');
+  });
+
   it('échec après fermeture de la base : le service redémarre quand même', async () => {
     const { api, db, restart } = make();
     db.replaceWithPlainCopy.mockImplementationOnce(() => {
