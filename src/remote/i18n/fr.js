@@ -111,6 +111,7 @@
   'referee.cyrano_master_card_lock':
     "Cartons verrouillés : l'appareil de piste est en mode maître. Corrigez par retrait seulement.",
   'arena.resting_label': 'Repos',
+  'arena.interrupted_label': 'Combat interrompu',
   'referee.cyrano_bar': 'Piste {{piste}} : {{mode}} — {{state}}',
   'referee.cyrano_mode_master': 'Maître',
   'referee.cyrano_mode_display': 'Afficheur',

@@ -1,6 +1,6 @@
 # ADR-0105 — Incident d'arbitrage : motif transmis au DT, interruption tenue par le serveur
 
-- **Statut** : Proposée
+- **Statut** : Acceptée
 - **Date** : 2026-12-23
 - **Tickets** : #2501 (suite de la PR #2676), lié à #2535
 

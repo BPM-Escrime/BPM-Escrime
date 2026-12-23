@@ -111,6 +111,7 @@
   'referee.cyrano_master_card_lock':
     'Cartões bloqueados: o aparelho da pista está em modo mestre. Corrija apenas retirando.',
   'arena.resting_label': 'Descanso',
+  'arena.interrupted_label': 'Assalto interrompido',
   'referee.cyrano_bar': 'Pista {{piste}}: {{mode}} — {{state}}',
   'referee.cyrano_mode_master': 'Mestre',
   'referee.cyrano_mode_display': 'Visor',

@@ -3175,6 +3175,8 @@
     "match_n": "Bout no. {{n}}",
     "pending": "In progress…",
     "resolve": "DT on the way — Resolved",
+    "material": "Equipment problem",
+    "other": "Exceptional stoppage",
     "abandon": "Withdrawal",
     "abandon_note": "(to be confirmed by the DT)",
     "confirm_abandon": "Record the withdrawal",

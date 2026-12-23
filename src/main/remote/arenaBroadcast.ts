@@ -4,6 +4,7 @@
  * Licensed under GPL-3.0
  */
 import type { Arena, ArenaMatch, ArenaUpdate } from '../../shared/types/remote';
+import { liveInterruption } from '../../shared/domain/arena/interruption';
 import { matchPhase } from '../../shared/domain/match/matchPhase';
 import type { RemoteScoreServer } from '../remoteScoreServer';
 import { logger, LogCategory, toError } from '../../shared/services/logger';
@@ -105,10 +106,18 @@ export function withMatchPhase<T extends ArenaMatch | null | undefined>(
 export function publicArena(
   arena: Arena,
   sessionMatches: Parameters<typeof withMatchPhase>[1]
-): Omit<Arena, 'password'> & { hasPassword: boolean } {
-  const { password, ...rest } = arena;
+): Omit<Arena, 'password' | 'interruption' | 'interruptionMatchId'> & {
+  hasPassword: boolean;
+  interrupted: boolean;
+} {
+  const { password, interruption: _motive, interruptionMatchId: _match, ...rest } = arena;
   return {
     ...rest,
+    interrupted: !!liveInterruption({
+      ...rest,
+      interruption: _motive,
+      interruptionMatchId: _match,
+    }),
     currentMatch: withMatchPhase(rest.currentMatch, sessionMatches),
     hasPassword: !!password,
   };
@@ -122,6 +131,8 @@ export function broadcastArenaUpdate(
   const arena = ctx.getArena(arenaId);
   if (arena && update.match !== undefined)
     arena.leftHanded = arenaLeftHanded(update.match, ctx.sessionWeapon);
+  // Interruption d'un combat changé ou terminé : oubliée (docs/adr/0105)
+  if (arena?.interruption) arena.interruption = liveInterruption(arena);
   const override = ctx.arenaThemeOverrides.get(arenaId);
   const updateWithPhotos: ArenaUpdate = {
     ...update,
@@ -131,6 +142,7 @@ export function broadcastArenaUpdate(
     showPhotos: ctx.sessionShowPhotos,
     cyrano: arena?.cyrano ?? null,
     resting: arena?.resting ?? false,
+    interrupted: !!arena?.interruption,
     // Heure annoncée de la piste, jamais l'estimée (docs/adr/0079 §9)
     announced: ctx.announced.forArena(arena),
     cardAnnounce: ctx.sessionCardAnnounce,

@@ -590,6 +590,7 @@ class RefereeAppBase {
     });
 
     // PREV (#2001) : verdict du rappel du match précédent ; pause sabre à 8 touches (t.39.1)
+    this.bindIncidentEvents();
     this.socket.on(`arena:${this.arenaId}:prev_result`, v => this.onPrevResult(v));
     this.socket.on(`arena:${this.arenaId}:sabre_break`, d => this.onSabreBreak(d));
 
@@ -705,6 +706,7 @@ class RefereeAppBase {
     if (!match || match.status === 'finished') return;
 
     this.hideNextMatchesScreen();
+    this.dropIncidentOfOtherMatch(matchId); // docs/adr/0105
 
     this.currentMatch = match;
     this.scoreA = match.scoreA?.value || 0;

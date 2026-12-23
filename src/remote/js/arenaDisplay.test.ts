@@ -153,3 +153,16 @@ describe('arenaDisplay.js ArenaDisplay', () => {
     expect(html).not.toMatch(/<script>\s*\n/);
   });
 });
+
+describe('ArenaDisplay : combat interrompu (docs/adr/0105)', () => {
+  it('bandeau affiché puis masqué selon `interrupted`', () => {
+    planArenaUpdate.mockReturnValue([]);
+    const display = new ArenaDisplay();
+    display.handleArenaUpdate({ interrupted: true });
+    const label = document.getElementById('arena-interrupted-label')!;
+    expect(label.hidden).toBe(false);
+    expect(label.textContent).toBe('arena.interrupted_label');
+    display.handleArenaUpdate({ interrupted: false });
+    expect(label.hidden).toBe(true);
+  });
+});

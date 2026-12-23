@@ -283,9 +283,25 @@ class ArenaDisplay {
     el.hidden = !resting;
   }
 
+  // Combat interrompu (docs/adr/0105) : bandeau sans motif, créé à la demande
+  applyInterruptedLabel(interrupted) {
+    let el = document.getElementById('arena-interrupted-label');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'arena-interrupted-label';
+      el.className = 'arena-resting-label arena-interrupted-label';
+      el.hidden = true;
+      el.setAttribute('role', 'status');
+      document.body.appendChild(el);
+    }
+    el.textContent = window.T ? window.T('arena.interrupted_label') : 'Combat interrompu';
+    el.hidden = !interrupted;
+  }
+
   handleArenaUpdate(data) {
     window.bpApplyArenaHeader?.(document, data, window.T); // code du match (#2476), heure annoncée (adr/0079 §9)
     if (data.resting !== undefined) this.applyRestingLabel(data.resting === true);
+    if (data.interrupted !== undefined) this.applyInterruptedLabel(data.interrupted === true);
     // Plan pur (/js/arenaUpdate.js) : opérations ordonnées appliquées ici
     const ops = ArenaUpdate.planArenaUpdate(
       {

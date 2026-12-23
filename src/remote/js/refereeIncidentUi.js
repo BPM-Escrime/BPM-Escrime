@@ -148,7 +148,7 @@
         return;
       if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
       if (this.timerRunning) this.pauseTimer();
-      this.incident = { motive, detail };
+      this.incident = { motive, detail, matchId: this.currentMatch.id };
       this.socket.emit('arena_control', {
         arenaId: this.arenaId,
         action: 'dt_call',
@@ -168,9 +168,29 @@
     resumeAfterIncident() {
       if (!this.incident) return;
       this.incident = null;
+      this.socket.emit('arena_control', { arenaId: this.arenaId, action: 'resume_incident' });
       this.updateIncidentUI();
       this.showNotification(T('referee.incident_resumed'));
       this.startTimer();
+    },
+
+    bindIncidentEvents() {
+      this.socket.on(`arena:${this.arenaId}:interruption`, d =>
+        this.restoreIncident(d?.motive, d?.matchId)
+      );
+    },
+
+    // Suspension rétablie pour un autre combat : sans objet sur celui qui s'ouvre (adr/0105)
+    dropIncidentOfOtherMatch(matchId) {
+      if (this.incident && this.incident.matchId !== matchId) this.resetIncident();
+    },
+
+    // Tablette reconnectée : bandeau et motif rétablis depuis le serveur, chrono arrêté (adr/0105)
+    restoreIncident(motive, matchId) {
+      if (this.incident || !BPRefereeIncident.incidentDetail(motive)) return;
+      if (this.timerRunning) this.pauseTimer();
+      this.incident = { motive, detail: motive, matchId };
+      this.updateIncidentUI();
     },
 
     // Remise à zéro au changement de match : la suspension est liée au match
