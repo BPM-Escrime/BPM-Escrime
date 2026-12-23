@@ -100,6 +100,8 @@ export const LEGACY_RIGHTS: Readonly<Record<string, LegacyRight>> = {
   getArenaPlan: 'competition:read',
   getBackupDir: 'station:admin',
   getServerDiskUsage: 'station:admin',
+  getServerUpdate: 'station:admin',
+  installServerUpdate: 'station:admin',
   getFirstSetup: 'station:admin',
   completeFirstSetup: 'station:admin',
   getCardsByMatchIds: 'cards:read',

@@ -195,6 +195,9 @@ journalisée). Données jointes : `revision_conflict` → `{ revision, missing }
 | `path_not_allowed` | rule | Chemin hors des dossiers autorisés |
 | `pdf_unavailable` | rule | Export PDF indisponible dans ce mode |
 | `unavailable` | rule | Fonction indisponible dans ce mode |
+| `update_none` | rule | Aucune mise à jour du canal stable pour ce serveur |
+| `update_refused` | rule | Mise à jour refusée (paquet, intégrité ou sauvegarde) : message pour l’opérateur |
+| `update_unreachable` | internal | Mise à jour : dépôt des versions injoignable |
 | `remote_not_running` | rule | Saisie distante de l’épreuve non démarrée |
 | `remote_already_running` | rule | Saisie distante de l’épreuve déjà démarrée |
 | `port_in_use` | rule | Port d’écoute déjà utilisé |

@@ -362,6 +362,28 @@ export const stationOperations = {
       .nullable(),
     permissions: ['station:admin'],
   }),
+  getServerUpdate: query({
+    description:
+      'Mise à jour du serveur Raspberry Pi : version installée et version stable plus récente avec un paquet arm64 vérifiable (canal stable seulement, jamais dev). Interroge le dépôt des versions ; refusée hors image (ADR-0095 § 5 et 7).',
+    input: z.object({}),
+    output: z.object({
+      supported: z.boolean(),
+      channel: z.literal('stable'),
+      current: z.object({ version: z.string(), build: z.number() }),
+      available: z
+        .object({ version: z.string().nullable(), build: z.number(), fileName: z.string() })
+        .nullable(),
+      pending: z.boolean(),
+    }),
+    permissions: ['station:admin'],
+  }),
+  installServerUpdate: command({
+    description:
+      "Prépare la mise à jour du serveur Raspberry Pi : télécharge le paquet stable arm64, vérifie URL de confiance et SHA-256, fait la sauvegarde, puis le dépose pour l'assistant root du paquet qui l'installe et revient en arrière si le service ne répond pas en 120 s. N'installe rien lui-même (ADR-0095 § 5 et 6).",
+    input: z.object({}),
+    output: z.object({ version: z.string().nullable(), build: z.number() }),
+    permissions: ['station:admin'],
+  }),
   getFirstSetup: query({
     description:
       "État de l'assistant de premier démarrage du serveur : terminé ou non, plage autorisée retenue (null : repli sur les interfaces privées), plages proposées (ADR-0099). Servie au seul administrateur en --server.",

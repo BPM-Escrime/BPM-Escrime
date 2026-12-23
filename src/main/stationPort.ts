@@ -34,7 +34,12 @@ import { parseGregRequest, publishToGreg } from './publication/gregUpload';
 import { parseFtpRequest, publishRemote } from './publication/ftpUpload';
 import { createStationAccounts, registerStationAccounts } from './stationAccounts';
 import { createStationAudit } from './stationAudit';
+import path from 'path';
 import { measureDisk } from './diskMeasure';
+import { createServerUpdate, type ServerUpdateRelease } from './station/serverUpdate';
+import { downloadToFile, getJson } from './updateHttp';
+import { getVersionInfo } from './versionInfo';
+import { autosaveOptionsFor, runBackupAutosave } from './autosaveBackup';
 import { createSetupPort } from './station/stationSetup';
 import { activeLanInterfaces } from './remote/network';
 
@@ -98,6 +103,28 @@ export function createStationPort(opts: StationPortOptions): StationServices {
     },
     setup: createSetupPort(opts.userDataDir, activeLanInterfaces),
     disk: { usage: () => measureDisk(opts.userDataDir()) },
+    update: createServerUpdate({
+      enabled: process.env.BPM_ESCRIME_IMAGE === '1',
+      dir: path.join(process.env.BPM_UPDATE_BASE || '/var/lib/bpm-escrime', 'update'),
+      current: () => {
+        const { version, build } = getVersionInfo();
+        return { version, build };
+      },
+      releases: () =>
+        getJson<ServerUpdateRelease[]>(
+          'https://api.github.com/repos/BPM-Escrime/BPM-Escrime/releases'
+        ),
+      download: (url, dest) => downloadToFile(url, dest),
+      backup: async () => {
+        await opts.db.saveAsync();
+        await runBackupAutosave(
+          opts.db,
+          opts.userDataDir(),
+          opts.documentsDir(),
+          autosaveOptionsFor(true)
+        );
+      },
+    }),
     backup: {
       info: () => resolveBackupDir(opts.userDataDir(), opts.documentsDir()),
       set: dir => {

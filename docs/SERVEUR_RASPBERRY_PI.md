@@ -4,9 +4,10 @@ Serveur de salle sans écran, administrable depuis un navigateur (mode `--server
 Le `.deb` arm64 de la release est la seule source : l'image Raspberry Pi l'installe, sans code propre.
 
 > Périmètre : cette page décrit ce qui est dans `packaging/pi/`. Les étapes marquées **à valider**
-> n'ont pas été exécutées sur un Raspberry Pi réel. La commande de mise à jour depuis la console web
-> (téléchargement, sauvegarde et dépôt du `.deb`, canal, action d'un `admin`) n'est pas encore livrée : seul l'assistant
-> d'installation l'est. Le workflow de release qui lance pi-gen n'est pas encore écrit.
+> n'ont pas été exécutées sur un Raspberry Pi réel. Le serveur sait chercher la version stable
+> suivante, la télécharger, la vérifier, faire la sauvegarde et la déposer pour l'assistant d'installation (opérations
+> d'administration du serveur). **L'écran de la console web qui les appelle n'est pas encore livré**, et le workflow de
+> release qui lance pi-gen n'est pas encore écrit.
 
 ## Contenu de l'image
 
@@ -56,6 +57,11 @@ Si l'assistant est interrompu (coupure de courant), le dépôt restant relance l
 
 Le retour arrière ne restaure pas les données : la sauvegarde faite avant la mise à jour reste restaurable
 depuis la console. Les causes sont écrites dans le journal ordinaire : `journalctl -t bpm-escrime-update`.
+
+Le serveur prépare lui-même le dépôt : il interroge les versions publiées, retient la dernière version **stable** avec
+un paquet arm64 et son empreinte SHA-256 publiée (sans empreinte : refusé), télécharge depuis une adresse de confiance,
+vérifie l'empreinte, **fait la sauvegarde**, puis écrit `pending.deb.sha256`, `pending.backup` et enfin `pending.deb`.
+Au moindre échec (réseau, empreinte, sauvegarde), rien n'est déposé. Il n'installe rien lui-même.
 
 La mise à jour n'est jamais installée sans action d'un compte `admin`. Le canal de développement n'est jamais
 proposé sur l'image.

@@ -1,3 +1,4 @@
+import { CommandError } from './context';
 import { measureDisk } from '../../diskMeasure';
 import { readStationSetup, writeStationSetup } from '../../station/stationSetup';
 import { logger } from '../../../shared/services/logger';
@@ -68,6 +69,18 @@ function stationPort(): StationPort {
     defaultAgentFolders: () => ['/home/dt/Documents'],
     audit: { record: auditRecord } as unknown as StationPort['audit'],
     disk: { usage: () => measureDisk(dir) },
+    update: {
+      info: async () => ({
+        supported: false,
+        channel: 'stable',
+        current: { version: '3.1.0', build: 1 },
+        available: null,
+        pending: false,
+      }),
+      install: async () => {
+        throw new CommandError('unavailable', 'Réservée à l’image Raspberry Pi');
+      },
+    },
     // Même branchement que stationPort.ts, fichier réel du profil de test
     setup: {
       read: () => readStationSetup(dir),
@@ -853,8 +866,8 @@ describe('contrat du poste', () => {
       operationPermissions(contract[n]).every(p => p === 'station:admin') && !(n in fileOperations)
   );
 
-  it('91 opérations (dont 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage_accounts, tous avec un gestionnaire', () => {
-    expect(ops).toHaveLength(91);
+  it('93 opérations (dont 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage_accounts, tous avec un gestionnaire', () => {
+    expect(ops).toHaveLength(93);
     for (const name of Object.keys(contract) as OperationName[]) {
       if (operationPermissions(contract[name]).every(p => p === 'station:manage_accounts')) {
         expect(typeof handlers[name], name).toBe('function');
