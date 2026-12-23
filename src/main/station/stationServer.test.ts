@@ -23,6 +23,7 @@ import { createSetupPort, writeStationSetup } from './stationSetup';
 import { logger } from '../../shared/services/logger';
 import {
   createStationServer,
+  IMAGE_PASSWORD_WARNING,
   INITIAL_PASSWORD_WARNING,
   readStationServerSettings,
   sanitizeStationServerSettings,
@@ -1181,6 +1182,34 @@ d('--server : avertissement au démarrage tant que le mot de passe par défaut e
         expect.stringContaining(INITIAL_PASSWORD_WARNING)
       );
     } finally {
+      warn.mockRestore();
+      await serverRun.stop();
+    }
+  });
+
+  it('image Raspberry Pi : journal « mot de passe à changer », et le moteur ne crée pas admin / admin (ADR-0075)', async () => {
+    vi.stubEnv('BPM_ESCRIME_IMAGE', '1');
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
+    const port = somePort();
+    const serverRun = createStationServer({
+      db,
+      userDataDir: () => dir,
+      accounts: () => accounts,
+      host: '127.0.0.1',
+      reserve,
+      runOverride: { enabled: true, port, useHttps: false },
+    });
+    try {
+      // Le paquet a créé admin avant le service ; le moteur n'en crée aucun
+      await serverRun.apply();
+      expect(accounts.hasAccounts()).toBe(false);
+      accounts.setAdminPassword('Kq7mXvT3nRz9WpLc', 'init');
+      await serverRun.apply();
+      const lines = warn.mock.calls.map(c => String(c[1]));
+      expect(lines.some(l => l.includes(IMAGE_PASSWORD_WARNING))).toBe(true);
+      expect(lines.some(l => l.includes('par défaut'))).toBe(false);
+    } finally {
+      vi.unstubAllEnvs();
       warn.mockRestore();
       await serverRun.stop();
     }

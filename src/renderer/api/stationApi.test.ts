@@ -151,6 +151,8 @@ const CALLS: Array<[string, () => Promise<unknown>]> = [
   ['eventDay.removeUnavailability', () => api.eventDay.removeUnavailability('d1', 'w1')],
   ['eventDay.getRefereeAbsences', () => api.eventDay.getRefereeAbsences('c1')],
   ['disk.getUsage', () => api.disk.getUsage()],
+  ['update.get', () => api.update.get(true)],
+  ['update.install', () => api.update.install()],
   ['firstSetup.get', () => api.firstSetup.get()],
   ['firstSetup.complete', () => api.firstSetup.complete('192.168.1.0/24')],
   ['backup.getDir', () => api.backup.getDir()],

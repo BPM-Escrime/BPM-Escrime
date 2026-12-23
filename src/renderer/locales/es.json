@@ -5355,7 +5355,11 @@
     "role_name_taken": "Nombre de rol ya en uso",
     "role_in_use": "Rol asignado a una cuenta: quítelo primero",
     "role_not_found": "Rol no encontrado",
-    "referee_already_assigned": "Árbitro ya en este encuentro, o rol ya ocupado (principal de la pista, vídeo)"
+    "referee_already_assigned": "Árbitro ya en este encuentro, o rol ya ocupado (principal de la pista, vídeo)",
+    "update_none": "No hay actualización en el canal estable.",
+    "update_unreachable": "Repositorio de versiones inaccesible: compruebe la conexión a Internet del servidor.",
+    "update_refused": "Actualización rechazada: paquete, suma de verificación o copia de seguridad en causa (detalles en el registro del servidor).",
+    "unavailable": "Función no disponible: servidor inaccesible, tiempo agotado o modo no admitido."
   },
   "firstSetup": {
     "title": "Primer inicio del servidor",
@@ -5455,7 +5459,16 @@
     "accounts_weapon_S": "Sable",
     "accounts_weapon_L": "Sable láser",
     "accounts_weapon_C": "Otra",
-    "accounts_weapon_A": "Esgrima artística"
+    "accounts_weapon_A": "Esgrima artística",
+    "update_current": "Versión instalada: {{version}} (build {{build}}).",
+    "update_check": "Buscar actualizaciones",
+    "update_none": "El servidor está actualizado (canal estable).",
+    "update_available": "Versión estable {{version}} disponible.",
+    "update_install": "Preparar la actualización",
+    "update_installing": "Descargando, verificando y haciendo la copia de seguridad…",
+    "update_done": "Actualización entregada: el servidor la instala y se reinicia. Si no responde en 2 minutos, vuelve a la versión anterior.",
+    "update_pending": "Se está instalando una actualización.",
+    "update_failed": "Actualización imposible: {{error}}"
   },
   "a11y": {
     "pool_size_min": "Tamaño mínimo de poule",

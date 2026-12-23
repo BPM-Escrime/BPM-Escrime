@@ -1,6 +1,6 @@
 # ADR-0075 — Image Raspberry Pi : mot de passe `admin` généré à l'installation
 
-- **Statut** : Proposée ; choix A validé par le mainteneur le 2026-12-14. Amende ADR-0060 et ADR-0029 (compte `admin` initial), pour l'image Raspberry Pi uniquement. Acceptée au merge de sa PR (revue du mainteneur, sans auto-merge).
+- **Statut** : Acceptée (merge de la PR #2777, 2026-12-14, par le mainteneur) ; avant : Proposée ; choix A validé par le mainteneur le 2026-12-14. Amende ADR-0060 et ADR-0029 (compte `admin` initial), pour l'image Raspberry Pi uniquement. Acceptée au merge de sa PR (revue du mainteneur, sans auto-merge).
 - **Date** : 2026-12-14
 - **Tickets** : #2776 (épique Raspberry Pi), #2457 (paquet systemd), #2578 (mode serveur)
 - **Amende** : ADR-0060, section « Compte `admin` initial », pour l'image Raspberry Pi seulement.

@@ -1,13 +1,16 @@
 [Unit]
 Description=BPM - Escrime (serveur de salle, --server)
-After=network-online.target
+After=network-online.target bpm-escrime-init.service
 Wants=network-online.target
+Requires=bpm-escrime-init.service
 
 [Service]
 Type=simple
 User=bpm
 Group=bpm
 Environment=HOME=/var/lib/bpm-escrime
+# Image Raspberry Pi : avertissement de démarrage sans mot de passe par défaut
+Environment=BPM_ESCRIME_IMAGE=1
 ExecStart=/usr/bin/bpm-escrime --server --headless --ozone-platform=headless
 Restart=on-failure
 RestartSec=5

@@ -87,3 +87,34 @@ export async function runBackupAutosave(
   }
   if (failures.length > 0) throw new Error(`Sauvegarde compétition(s) : ${failures.join(' ; ')}`);
 }
+
+/** Copies gardées avant mise à jour du serveur (ADR-0095 § 5 et 6) */
+export const PRE_UPDATE_BACKUP_DIR = 'avant-mise-a-jour';
+export const PRE_UPDATE_BACKUP_KEEP = 3;
+
+/**
+ * Sauvegarde dédiée avant une mise à jour du serveur : exporte la base dans un fichier daté, que
+ * ni l'autosave (fichier fixe réécrit toutes les 2 min) ni la rotation quotidienne n'écrasent.
+ * Les `PRE_UPDATE_BACKUP_KEEP` plus récentes sont gardées. Renvoie le chemin du fichier.
+ */
+export async function runPreUpdateBackup(
+  db: AutosaveSource,
+  userDataPath: string,
+  documentsPath: string,
+  now: () => Date = () => new Date()
+): Promise<string> {
+  const { dir } = resolveBackupDir(userDataPath, documentsPath);
+  const target = path.join(
+    dir,
+    PRE_UPDATE_BACKUP_DIR,
+    `BPM-Escrime-avant-mise-a-jour-${now().toISOString().replace(/[:.]/g, '-')}.bpm`
+  );
+  await writeAtomic(target, tmp => db.exportToFile(tmp));
+  const old = fs
+    .readdirSync(path.dirname(target))
+    .filter(n => /^BPM-Escrime-avant-mise-a-jour-.*\.bpm$/.test(n))
+    .sort()
+    .slice(0, -PRE_UPDATE_BACKUP_KEEP);
+  for (const name of old) fs.rmSync(path.join(path.dirname(target), name), { force: true });
+  return target;
+}

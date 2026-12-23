@@ -101,10 +101,10 @@ function run(opts: {
 }
 
 /** Dépose une mise à jour comme le ferait le serveur : fichier, SHA-256 et marqueur de sauvegarde */
-function drop(content: string, opts: { backup?: boolean; sha?: string } = {}) {
+function drop(content: string, opts: { backup?: boolean; sha?: string; marker?: string } = {}) {
   put('update/pending.deb', content);
   put('update/pending.deb.sha256', `${opts.sha ?? sha(content)}  pending.deb\n`);
-  if (opts.backup !== false) put('update/pending.backup', 'ok');
+  if (opts.backup !== false) put('update/pending.backup', opts.marker ?? 'ok');
 }
 
 const journal = () => {
@@ -245,6 +245,30 @@ describe.skipIf(!hasBash)('bpm-escrime-apply-update', () => {
     expect(journal()).toContain('retour arrière effectué');
   });
 
+  it('compte auteur au journal ordinaire : installée, annulée, identifiants seulement (ADR-0096 § 5)', () => {
+    drop('v2', { marker: '2026-12-23T12:00:00.000Z compte-12\n' });
+    run({ ready: true });
+    expect(journal()).toContain('mise à jour installée (compte compte-12)');
+    drop('v3', { marker: '2026-12-23T12:00:00.000Z compte-12\n' });
+    run({ ready: false });
+    expect(journal()).toContain('mise à jour annulée (compte compte-12)');
+    expect(journal()).toContain('retour arrière effectué (compte compte-12)');
+  });
+
+  it('marqueur sans compte ou piégé : « inconnu », jamais de caractère exotique au journal', () => {
+    drop('v2', { marker: '2026-12-23T12:00:00.000Z $(rm -rf /) ;évil\n' });
+    run({ ready: true });
+    expect(journal()).toContain('mise à jour installée (compte rm)');
+    expect(
+      journal()
+        .match(/\(compte ([^)]*)\)/g)
+        ?.every(m => /^\(compte [A-Za-z0-9-]+\)$/.test(m))
+    ).toBe(true);
+    drop('v3', { marker: 'ok' });
+    run({ ready: true });
+    expect(journal()).toContain('(compte inconnu)');
+  });
+
   it('FIFO à la place du dépôt : refusé sans bloquer l’assistant', () => {
     execFileSync('mkfifo', [path.join(base, 'update/pending.deb')]);
     put('update/pending.deb.sha256', `${sha('v2')}  pending.deb\n`);
@@ -357,6 +381,8 @@ describe('packaging du serveur Pi (docs/adr/0095 § 1, § 2, § 3, § 8)', () =>
       'packaging/pi/systemd/bpm-escrime-server.service',
       'packaging/pi/systemd/bpm-escrime-update.path',
       'packaging/pi/systemd/bpm-escrime-update.service',
+      'packaging/pi/systemd/bpm-escrime-init.service',
+      'packaging/pi/bin/bpm-escrime-server',
     ]) {
       expect(fpm.some(e => e.startsWith(`${f}=`))).toBe(true);
     }
@@ -393,12 +419,13 @@ describe('packaging du serveur Pi (docs/adr/0095 § 1, § 2, § 3, § 8)', () =>
     expect(conf).not.toMatch(/codename=\$\{distro_codename\},label=Debian"/);
   });
 
-  it('activation : service, unité path et unattended-upgrades ; garde du mot de passe initial', () => {
+  it('activation : initialisation, service, unité path et unattended-upgrades', () => {
     const run00 = read('packaging/pi/pi-gen/stage-bpm/00-install/00-run.sh');
     expect(run00).toMatch(
-      /systemctl enable bpm-escrime-server\.service bpm-escrime-update\.path unattended-upgrades/
+      /systemctl enable bpm-escrime-init\.service bpm-escrime-server\.service bpm-escrime-update\.path unattended-upgrades/
     );
-    expect(run00).toContain('BPM_ACCEPT_DEFAULT_ADMIN:?');
+    // Le mot de passe aléatoire est livré : plus de garde de construction
+    expect(run00).not.toContain('BPM_ACCEPT_DEFAULT_ADMIN');
     const conf = read(
       'packaging/pi/pi-gen/stage-bpm/00-install/files/52bpm-unattended-security-only'
     );

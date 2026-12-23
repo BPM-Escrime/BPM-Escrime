@@ -35,6 +35,10 @@ import { parseFtpRequest, publishRemote } from './publication/ftpUpload';
 import { createStationAccounts, registerStationAccounts } from './stationAccounts';
 import { createStationAudit } from './stationAudit';
 import { measureDisk } from './diskMeasure';
+import type { ServerUpdateRelease } from './station/serverUpdate';
+import { createServerUpdatePort } from './station/serverUpdatePort';
+import { downloadToFile, getJson } from './updateHttp';
+import { getVersionInfo } from './versionInfo';
 import { createSetupPort } from './station/stationSetup';
 import { activeLanInterfaces } from './remote/network';
 
@@ -98,6 +102,18 @@ export function createStationPort(opts: StationPortOptions): StationServices {
     },
     setup: createSetupPort(opts.userDataDir, activeLanInterfaces),
     disk: { usage: () => measureDisk(opts.userDataDir()) },
+    update: createServerUpdatePort({
+      env: process.env,
+      db: opts.db,
+      userDataDir: opts.userDataDir,
+      documentsDir: opts.documentsDir,
+      version: () => {
+        const { version, build } = getVersionInfo();
+        return { version, build };
+      },
+      getReleases: url => getJson<ServerUpdateRelease[]>(url),
+      download: (url, dest) => downloadToFile(url, dest),
+    }),
     backup: {
       info: () => resolveBackupDir(opts.userDataDir(), opts.documentsDir()),
       set: dir => {

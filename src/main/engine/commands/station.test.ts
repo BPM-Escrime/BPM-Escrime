@@ -1,3 +1,4 @@
+import { CommandError } from './context';
 import { measureDisk } from '../../diskMeasure';
 import { readStationSetup, writeStationSetup } from '../../station/stationSetup';
 import { logger } from '../../../shared/services/logger';
@@ -62,12 +63,26 @@ const mcpStatus: McpStatus = {
 };
 
 const auditRecord = vi.fn();
+const installCalls: (string | null)[] = [];
 
 function stationPort(): StationPort {
   return {
     defaultAgentFolders: () => ['/home/dt/Documents'],
     audit: { record: auditRecord } as unknown as StationPort['audit'],
     disk: { usage: () => measureDisk(dir) },
+    update: {
+      info: async (_check?: boolean) => ({
+        supported: false,
+        channel: 'stable',
+        current: { version: '3.1.0', build: 1 },
+        available: null,
+        pending: false,
+      }),
+      install: async (account?: string | null) => {
+        installCalls.push(account ?? null);
+        throw new CommandError('unavailable', 'Réservée à l’image Raspberry Pi');
+      },
+    },
     // Même branchement que stationPort.ts, fichier réel du profil de test
     setup: {
       read: () => readStationSetup(dir),
@@ -353,6 +368,20 @@ d('Poste : réglages', () => {
     expect(usage?.totalBytes).toBeGreaterThan(0);
     expect(typeof usage?.warning).toBe('boolean');
     await expect(op('getServerDiskUsage', {}, { db })).rejects.toBeInstanceOf(ApiError);
+  });
+
+  it('installServerUpdate : le compte auteur (identifiant seulement) est transmis au moteur (ADR-0096 § 5)', async () => {
+    installCalls.length = 0;
+    const station = {
+      ...ctx,
+      actor: { source: 'station', author: 'compte-12@192.168.1.5' },
+    } as typeof ctx;
+    await refusal(op('installServerUpdate', {}, station));
+    expect(installCalls).toEqual(['compte-12']);
+    // Sans compte (moteur, MCP) : aucun auteur inventé
+    await refusal(op('installServerUpdate'));
+    expect(installCalls).toEqual(['compte-12', null]);
+    expect(await op('getServerUpdate', { check: true })).toMatchObject({ supported: false });
   });
 
   describe('assistant de premier démarrage (docs/adr/0099 § 8)', () => {
@@ -853,8 +882,8 @@ describe('contrat du poste', () => {
       operationPermissions(contract[n]).every(p => p === 'station:admin') && !(n in fileOperations)
   );
 
-  it('91 opérations (dont 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage_accounts, tous avec un gestionnaire', () => {
-    expect(ops).toHaveLength(91);
+  it('93 opérations (dont 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage_accounts, tous avec un gestionnaire', () => {
+    expect(ops).toHaveLength(93);
     for (const name of Object.keys(contract) as OperationName[]) {
       if (operationPermissions(contract[name]).every(p => p === 'station:manage_accounts')) {
         expect(typeof handlers[name], name).toBe('function');

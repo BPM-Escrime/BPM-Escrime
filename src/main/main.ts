@@ -69,10 +69,13 @@ import { announcedEndpoints, createLanAnnouncer } from './mdns/lanAnnouncer';
 import {
   createStationServer,
   serverRunOverride,
+  IMAGE_PASSWORD_WARNING,
   startStationForRun,
 } from './station/stationServer';
 import type { StationServerStatus } from '../shared/types/stationServer';
-import { stationAccounts } from './stationAccounts';
+import { createStationAccounts, stationAccounts } from './stationAccounts';
+import { runAdminPasswordCommand } from './adminPasswordCommand';
+import { createStationAudit } from './stationAudit';
 import { createCloseGuard, registerCloseGuard } from './station/closeGuard';
 import { createPlacementStore, type PlacementStore } from './detachedWindowPlacement';
 import { emitChangeVia } from './mcp/mcpDomain';
@@ -91,7 +94,7 @@ if (cli.server) {
   app.commandLine.appendSwitch('disable-gpu');
 }
 // --batch-import : journal sur la sortie d'erreur, la sortie standard ne porte que le rapport JSON
-if (cli.batchImport || cli.mcpPrintConfig) {
+if (cli.batchImport || cli.mcpPrintConfig || cli.initAdminPassword || cli.resetAdminPassword) {
   for (const level of ['log', 'info', 'debug', 'warn'] as const) console[level] = console.error;
 }
 
@@ -597,6 +600,22 @@ app.whenReady().then(async () => {
   // Proxy réseau choisi dans les Paramètres, avant tout accès réseau
   await applyStoredProxySettings(app.getPath('userData'));
 
+  if (cli.initAdminPassword || cli.resetAdminPassword) {
+    // Mot de passe admin de l'image Pi (docs/adr/0075) : fichier des comptes seulement, sans base ni
+    // fenêtre ; le mot de passe n'est écrit que sur la sortie standard, jamais dans le journal
+    const audit = createStationAudit(() => app.getPath('userData'));
+    const { exitCode } = runAdminPasswordCommand(cli.resetAdminPassword ? 'reset' : 'init', {
+      accounts: createStationAccounts(() => app.getPath('userData'), Date.now, {
+        serverMode: true,
+        audit: entry => audit.record(entry),
+      }),
+      image: process.env.BPM_ESCRIME_IMAGE === '1',
+      out: text => process.stdout.write(text),
+      err: text => process.stderr.write(text),
+    });
+    app.exit(exitCode);
+    return;
+  }
   if (cli.headless) {
     app.dock?.hide();
     await openDatabase();
@@ -633,7 +652,9 @@ app.whenReady().then(async () => {
         line => process.stdout.write(line),
         line =>
           logger.error(LogCategory.NETWORK, `[Headless] --server : démarrage impossible (${line})`),
-        () => stationAccounts()?.initialPasswordPending() ?? false
+        () => stationAccounts()?.initialPasswordPending() ?? false,
+        // Image Raspberry Pi (BPM_ESCRIME_IMAGE=1, unité du paquet) : texte sans mot de passe par défaut
+        process.env.BPM_ESCRIME_IMAGE === '1' ? IMAGE_PASSWORD_WARNING : undefined
       );
       if (code !== 0) {
         shutdownDb(db);

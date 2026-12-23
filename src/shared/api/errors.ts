@@ -218,6 +218,12 @@ export const ERRORS = {
   path_not_allowed: e('rule', 'Chemin hors des dossiers autorisés'),
   pdf_unavailable: e('rule', 'Export PDF indisponible dans ce mode'),
   unavailable: e('rule', 'Fonction indisponible dans ce mode'),
+  update_none: e('rule', 'Aucune mise à jour du canal stable pour ce serveur'),
+  update_refused: e(
+    'rule',
+    'Mise à jour refusée (paquet, intégrité ou sauvegarde) : message pour l’opérateur'
+  ),
+  update_unreachable: e('internal', 'Mise à jour : dépôt des versions injoignable'),
   remote_not_running: e('rule', 'Saisie distante de l’épreuve non démarrée'),
   remote_already_running: e('rule', 'Saisie distante de l’épreuve déjà démarrée'),
   port_in_use: e('rule', 'Port d’écoute déjà utilisé'),

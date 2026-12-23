@@ -6,6 +6,7 @@ import { describe, it, expect, vi } from 'vitest';
 import {
   INITIAL_PASSWORD_WARNING,
   serverRunOverride,
+  IMAGE_PASSWORD_WARNING,
   startStationForRun,
   stationStartupReport,
 } from './stationServer';
@@ -99,6 +100,19 @@ describe('startStationForRun : compte initial à changer', () => {
       () => false
     );
     expect(quiet).toHaveBeenCalledTimes(1);
+  });
+
+  it('image Raspberry Pi : « mot de passe à changer », sans mot de passe par défaut (ADR-0075 § 5)', async () => {
+    const out = vi.fn();
+    await startStationForRun(
+      async () => running,
+      out,
+      vi.fn(),
+      () => true,
+      IMAGE_PASSWORD_WARNING
+    );
+    expect(out).toHaveBeenNthCalledWith(2, 'Compte admin : mot de passe à changer.\n');
+    expect(IMAGE_PASSWORD_WARNING).not.toMatch(/défaut|admin\s*\/\s*admin/i);
   });
 
   it('démarrage en échec : pas d’avertissement sur la sortie standard', async () => {
