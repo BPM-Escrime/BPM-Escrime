@@ -6,6 +6,8 @@
  */
 import React from 'react';
 import App from '../App';
+import { FirstSetupWizard } from '../components/FirstSetupWizard';
+import { TranslationProvider } from '../contexts/TranslationContext';
 import { BpmClientProvider } from '../api/BpmClientContext';
 import { PlatformProvider } from '../platform/PlatformContext';
 import { BrowserPlatform } from '../../shared/platform/platforms';
@@ -16,6 +18,10 @@ export function WebApp({ client }: { client: BpmClient }) {
     <PlatformProvider platform={new BrowserPlatform()}>
       <BpmClientProvider client={client}>
         <App />
+        {/* Assistant de premier démarrage : au seul admin (docs/adr/0099 § 1) */}
+        <TranslationProvider>
+          <FirstSetupWizard />
+        </TranslationProvider>
       </BpmClientProvider>
     </PlatformProvider>
   );

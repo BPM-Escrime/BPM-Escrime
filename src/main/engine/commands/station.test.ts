@@ -1,4 +1,6 @@
 import { measureDisk } from '../../diskMeasure';
+import { readStationSetup, writeStationSetup } from '../../station/stationSetup';
+import { logger } from '../../../shared/services/logger';
 import { operationPermissions } from '../../../shared/api/contractDef';
 /**
  * Fonctions du poste par le contrat (#1981 lot 2, docs/adr/0022), base SQLite réelle : réglages
@@ -59,10 +61,19 @@ const mcpStatus: McpStatus = {
   token: 'jeton',
 };
 
+const auditRecord = vi.fn();
+
 function stationPort(): StationPort {
   return {
     defaultAgentFolders: () => ['/home/dt/Documents'],
+    audit: { record: auditRecord } as unknown as StationPort['audit'],
     disk: { usage: () => measureDisk(dir) },
+    // Même branchement que stationPort.ts, fichier réel du profil de test
+    setup: {
+      read: () => readStationSetup(dir),
+      write: setup => writeStationSetup(dir, setup),
+      proposals: () => ['192.168.1.0/24'],
+    },
     // Même branchement que stationPort.ts, fichier réel du profil de test
     backup: {
       info: () => resolveBackupDir(dir, path.join(dir, 'Documents')),
@@ -342,6 +353,75 @@ d('Poste : réglages', () => {
     expect(usage?.totalBytes).toBeGreaterThan(0);
     expect(typeof usage?.warning).toBe('boolean');
     await expect(op('getServerDiskUsage', {}, { db })).rejects.toBeInstanceOf(ApiError);
+  });
+
+  describe('assistant de premier démarrage (docs/adr/0099 § 8)', () => {
+    const at = (address: string) => ({ ...ctx, callerAddress: address });
+
+    it('état initial : à faire, plages proposées ; « plus tard » (aucun appel) ne marque rien', async () => {
+      expect(await op('getFirstSetup')).toEqual({
+        done: false,
+        allowedSubnet: null,
+        proposed: ['192.168.1.0/24'],
+      });
+      expect(fs.existsSync(path.join(dir, 'station-setup.json'))).toBe(false);
+    });
+
+    it('plage publique refusée, plage qui exclut le navigateur refusée, saisie invalide refusée', async () => {
+      for (const [value, from] of [
+        ['8.8.8.0/24', '8.8.8.8'],
+        ['0.0.0.0/0', '192.168.1.20'],
+        ['10.0.0.0/24', '192.168.1.20'],
+        ['abc', '192.168.1.20'],
+      ]) {
+        const e = await refusal(op('completeFirstSetup', { allowedSubnet: value }, at(from)));
+        expect(e, value).toMatchObject({ code: 'invalid_input' });
+      }
+      expect(fs.existsSync(path.join(dir, 'station-setup.json'))).toBe(false);
+    });
+
+    it('plage valide : écrite, assistant terminé, journal sans secret', async () => {
+      const info = vi.spyOn(logger, 'info');
+      const state = await op(
+        'completeFirstSetup',
+        { allowedSubnet: '192.168.1.0/24' },
+        at('192.168.1.20')
+      );
+      expect(state).toMatchObject({ done: true, allowedSubnet: '192.168.1.0/24' });
+      expect(await op('getFirstSetup')).toMatchObject({
+        done: true,
+        allowedSubnet: '192.168.1.0/24',
+      });
+      expect(readStationSetup(dir).allowedSubnet).toBe('192.168.1.0/24');
+      expect(info.mock.calls.some(c => String(c.join(' ')).includes('192.168.1.0/24'))).toBe(true);
+    });
+
+    it('sans plage : termine l’assistant et garde le repli', async () => {
+      const state = await op('completeFirstSetup', {}, at('192.168.1.20'));
+      expect(state).toMatchObject({ done: true, allowedSubnet: null });
+    });
+
+    it("n'écrit ni rôle ni mot de passe, ni journal de sécurité ; journal ordinaire sans secret (§§ 6, 7)", async () => {
+      const before = {
+        settings: await op('getStationSettings'),
+        files: fs.readdirSync(dir).sort(),
+      };
+      const info = vi.spyOn(logger, 'info');
+      auditRecord.mockClear();
+      await op('completeFirstSetup', { allowedSubnet: '192.168.1.0/24' }, at('192.168.1.20'));
+      expect(auditRecord).not.toHaveBeenCalled();
+      expect(await op('getStationSettings')).toEqual(before.settings);
+      // Seul station-setup.json apparaît : ni comptes, ni journal de sécurité
+      expect(fs.readdirSync(dir).sort()).toEqual([...before.files, 'station-setup.json'].sort());
+      const lines = info.mock.calls.map(c => c.join(' ')).filter(l => l.includes('[Assistant]'));
+      expect(lines).toHaveLength(1);
+      expect(lines[0]).not.toMatch(/mot de passe|password|token|jeton/i);
+    });
+
+    it('sans adresse d’appelant (hors réseau) : plage refusée', async () => {
+      const e = await refusal(op('completeFirstSetup', { allowedSubnet: '192.168.1.0/24' }));
+      expect(e).toMatchObject({ code: 'invalid_input' });
+    });
   });
 
   it('dossier de sauvegarde : lu, puis remis au défaut (#2134)', async () => {
@@ -773,8 +853,8 @@ describe('contrat du poste', () => {
       operationPermissions(contract[n]).every(p => p === 'station:admin') && !(n in fileOperations)
   );
 
-  it('89 opérations (dont 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage_accounts, tous avec un gestionnaire', () => {
-    expect(ops).toHaveLength(89);
+  it('91 opérations (dont 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage_accounts, tous avec un gestionnaire', () => {
+    expect(ops).toHaveLength(91);
     for (const name of Object.keys(contract) as OperationName[]) {
       if (operationPermissions(contract[name]).every(p => p === 'station:manage_accounts')) {
         expect(typeof handlers[name], name).toBe('function');

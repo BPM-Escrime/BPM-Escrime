@@ -4,6 +4,7 @@
  * navigateur garde le cookie HttpOnly posé par la réponse (ADR-0029, ADR-0060).
  * Licensed under GPL-3.0
  */
+import { FIRST_SETUP_LATER_KEY } from '../../shared/domain/stations/firstSetup';
 import { loginMessages } from './messages';
 
 const MSG = loginMessages(navigator.language);
@@ -69,6 +70,7 @@ loginForm.addEventListener('submit', async event => {
   const reply = await signIn(login, password).catch(() => null);
   if (!reply) return say(MSG.unreachable);
   if (reply.status === 200 && reply.body?.success) {
+    sessionStorage.removeItem(FIRST_SETUP_LATER_KEY);
     window.location.replace(HOME);
     return;
   }
@@ -101,6 +103,7 @@ changeForm.addEventListener('submit', async event => {
   const reply = await signIn(pending.login, newPassword).catch(() => null);
   pending = null;
   if (reply?.status === 200 && reply.body?.success) {
+    sessionStorage.removeItem(FIRST_SETUP_LATER_KEY);
     window.location.replace(HOME);
     return;
   }

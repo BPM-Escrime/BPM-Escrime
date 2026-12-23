@@ -5357,6 +5357,28 @@
     "role_not_found": "找不到角色",
     "referee_already_assigned": "裁判已在此場比賽，或角色已被佔用（劍道主裁判、視像）"
   },
+  "firstSetup": {
+    "title": "伺服器首次啟動",
+    "step": "第 {{n}} 步，共 3 步",
+    "subnet_title": "允許嘅網絡",
+    "subnet_help": "只有喺呢個範圍內嘅工作站先可以連接到呢部伺服器。範圍必須係私人網絡（例如 192.168.1.0/24），並包含呢個瀏覽器嘅位址。如果冇設定範圍，伺服器會接受其運作中私人介面所屬嘅網絡。",
+    "subnet_label": "允許範圍（CIDR）",
+    "subnet_proposed": "建議範圍：{{list}}",
+    "role_title": "新帳戶嘅角色",
+    "role_help": "建立帳戶時預先選取嘅角色。佢唔會更改任何現有帳戶，本身亦唔會授予任何權限。",
+    "role_label": "預設角色",
+    "recap_title": "摘要",
+    "recap_address": "伺服器位址：{{address}}",
+    "recap_subnet": "允許嘅網絡：{{subnet}}",
+    "recap_subnet_fallback": "運作中嘅私人介面（後備）",
+    "recap_role": "新帳戶嘅預設角色：{{role}}",
+    "next": "下一步",
+    "back": "返回",
+    "skip": "略過",
+    "later": "稍後",
+    "finish": "完成",
+    "failed": "首次啟動精靈：{{message}}"
+  },
   "clientServer": {
     "server_title": "伺服器模式",
     "server_hint": "其他安裝 BPM - Escrime 的電腦（客戶端站點）會連接到此站點，並輸入其所有比賽的資料。所有比賽共用一個端口：預設 8065，若已被佔用則使用下一個可用端口。預設為關閉。",

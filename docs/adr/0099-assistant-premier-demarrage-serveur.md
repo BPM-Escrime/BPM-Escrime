@@ -1,6 +1,6 @@
 # ADR-0099 — Assistant de premier démarrage du serveur : sous-réseau autorisé et rôle par défaut
 
-- **Statut** : Proposée ; décidée le 2026-12-18 par Claude sur délégation du mainteneur (« Rédige et décide pour moi », #2776, assistant de premier démarrage choisi comme prochain lot le 2026-12-18). Acceptée au merge de sa PR (revue du mainteneur, sans auto-merge).
+- **Statut** : Acceptée (merge de la PR #2892, 2026-12-18, par le mainteneur) ; avant : Proposée ; décidée le 2026-12-18 par Claude sur délégation du mainteneur (« Rédige et décide pour moi », #2776, assistant de premier démarrage choisi comme prochain lot le 2026-12-18). Acceptée au merge de sa PR (revue du mainteneur, sans auto-merge).
 - **Date** : 2026-12-18
 - **Tickets** : #2776 (épique Raspberry Pi), #2578 (mode serveur)
 - **Complète** : [ADR-0080](0080-administration-distante-par-defaut-mode-serveur.md) (point 2 : sous-réseau saisi à l'assistant), [ADR-0096](0096-roles-par-defaut-dernier-administrateur-serveur.md) (§ 2 : rôle par défaut, opérations `getDefaultAccountRole` et `setDefaultAccountRole`), [ADR-0075](0075-image-raspberry-pi-mot-de-passe-admin.md) et [ADR-0060](0060-mode-serveur-application-web.md) (mot de passe initial). N'amende aucune phrase existante. **Dépend** des PR #2882 (ADR-0080 amendée) et #2891 (ADR-0096 amendée, opérations du rôle par défaut), à merger avant le lot de code de cette ADR.

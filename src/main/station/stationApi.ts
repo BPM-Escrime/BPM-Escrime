@@ -181,7 +181,13 @@ export class StationApiAccess {
   }
 
   /** Espace de noms /api : jeton exigé à la poignée de main, limites des sockets */
-  attach(io: SocketIOServer, ctx: CommandContext, limits: DtViewLimits, serverMode = false): void {
+  attach(
+    io: SocketIOServer,
+    ctx: CommandContext,
+    limits: DtViewLimits,
+    serverMode = false,
+    addressOf?: (address: string | undefined) => string | undefined
+  ): void {
     const nsp = io.of(WS_API_NAMESPACE);
     this.nsp = nsp;
     // Jeton d'abord : un socket refusé n'entre pas dans le décompte par IP
@@ -198,8 +204,10 @@ export class StationApiAccess {
       audit: entry => ctx.station?.audit?.record(entry),
       // Écritures d'un compte : journal à son nom, écran du poste serveur prévenu
       // Garde le port du poste (ctx.station) : sans lui, les fonctions du poste (comptes…) refusent
-      accountContext: author => ({
+      accountContext: (author, address) => ({
         ...ctx,
+        // Adresse du navigateur, vue par le serveur comme pour la garde réseau (docs/adr/0099 § 3)
+        callerAddress: addressOf ? addressOf(address) : address,
         actor: { source: 'station', author },
         emitChange: emitChangeVia((type, id) => emitCompetitionEvent(type, id)),
       }),

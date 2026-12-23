@@ -5357,6 +5357,28 @@
     "role_not_found": "Ruolo non trovato",
     "referee_already_assigned": "Arbitro già in questo incontro, o ruolo già preso (principale della pedana, video)"
   },
+  "firstSetup": {
+    "title": "Primo avvio del server",
+    "step": "Passaggio {{n}} di 3",
+    "subnet_title": "Rete consentita",
+    "subnet_help": "Solo le postazioni di questo intervallo possono connettersi a questo server. L’intervallo deve essere privato (ad esempio 192.168.1.0/24) e contenere l’indirizzo di questo browser. Senza intervallo, il server accetta le reti delle sue interfacce private attive.",
+    "subnet_label": "Intervallo consentito (CIDR)",
+    "subnet_proposed": "Intervalli suggeriti: {{list}}",
+    "role_title": "Ruolo dei nuovi account",
+    "role_help": "Ruolo preselezionato alla creazione di un account. Non modifica alcun account esistente e non concede diritti di per sé.",
+    "role_label": "Ruolo predefinito",
+    "recap_title": "Riepilogo",
+    "recap_address": "Indirizzo del server: {{address}}",
+    "recap_subnet": "Rete consentita: {{subnet}}",
+    "recap_subnet_fallback": "interfacce private attive (alternativa)",
+    "recap_role": "Ruolo predefinito dei nuovi account: {{role}}",
+    "next": "Avanti",
+    "back": "Indietro",
+    "skip": "Salta",
+    "later": "Più tardi",
+    "finish": "Fine",
+    "failed": "Assistente di primo avvio: {{message}}"
+  },
   "clientServer": {
     "server_title": "Modalità server",
     "server_hint": "Altri computer con BPM - Escrime (postazioni client) si collegano a questa postazione e inseriscono i dati di tutte le sue gare. Una sola porta per tutte le gare: 8065 per impostazione predefinita, o la successiva porta libera se occupata. Disattivato per impostazione predefinita.",

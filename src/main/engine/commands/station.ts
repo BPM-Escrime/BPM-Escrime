@@ -10,7 +10,8 @@ import type { AppSettingKey } from '../../../shared/types/appSettings';
 import { LEGACY_LOCAL_STORAGE_KEYS, fromLegacyStorage } from '../../../shared/types/appSettings';
 import { logger, LogCategory, toError } from '../../../shared/services/logger';
 import { onCompetitionEvent } from '../api/events';
-import { CommandError, type CommandContext } from './context';
+import { CommandError, type CommandContext, type StationPort } from './context';
+import { validateAllowedSubnet } from '../../../shared/domain/stations/firstSetup';
 import { portOf, refuse, type StationHandler } from './stationSupport';
 import { resolveSetting, type ResolvableKey } from './settings';
 import { eventDayHandlers } from './eventDay';
@@ -61,6 +62,8 @@ type SettingsOps =
   | 'removeAgentFolder'
   | 'getBackupDir'
   | 'getServerDiskUsage'
+  | 'getFirstSetup'
+  | 'completeFirstSetup'
   | 'setBackupDir'
   | 'resetBackupDir'
   | 'getCompetitionBackupDir'
@@ -85,6 +88,22 @@ type SettingsOps =
   | 'updateMcpSettings'
   | 'regenerateMcpToken'
   | 'listMcpLog';
+
+const SUBNET_MESSAGES = {
+  invalid:
+    'Plage invalide : saisir une adresse et un masque, par exemple 192.168.1.0/24 (de /8 à /32)',
+  public: 'Plage refusée : seules les plages privées sont admises',
+  excludes_client: "Plage refusée : elle doit contenir l'adresse de ce navigateur",
+} as const;
+
+function firstSetupState(port: StationPort) {
+  const setup = port.setup.read();
+  return {
+    done: setup.completedAt !== undefined,
+    allowedSubnet: setup.allowedSubnet ?? null,
+    proposed: port.setup.proposals(),
+  };
+}
 
 const settingsHandlers: { [N in SettingsOps]: StationHandler<N> } = {
   // ── Réglages du poste ──
@@ -125,6 +144,28 @@ const settingsHandlers: { [N in SettingsOps]: StationHandler<N> } = {
   },
   getBackupDir: ctx => refuse(() => portOf(ctx).backup.info()),
   getServerDiskUsage: ctx => refuse(() => portOf(ctx).disk.usage()),
+  getFirstSetup: ctx => firstSetupState(portOf(ctx)),
+  completeFirstSetup: (ctx, { allowedSubnet }) => {
+    const port = portOf(ctx);
+    let subnet = port.setup.read().allowedSubnet;
+    if (allowedSubnet !== undefined) {
+      const check = validateAllowedSubnet(allowedSubnet, ctx.callerAddress);
+      if (!check.ok) throw new CommandError('invalid_input', SUBNET_MESSAGES[check.problem]);
+      subnet = check.subnet;
+    }
+    refuse(() =>
+      port.setup.write({
+        ...(subnet ? { allowedSubnet: subnet } : {}),
+        completedAt: new Date().toISOString(),
+      })
+    );
+    // Journal ordinaire, jamais de mot de passe ; pas le journal de sécurité (ADR-0099 § 7)
+    logger.info(
+      LogCategory.SYSTEM,
+      `[Assistant] Premier démarrage terminé, sous-réseau : ${subnet ?? 'interfaces privées (repli)'}`
+    );
+    return firstSetupState(port);
+  },
   setBackupDir: (ctx, { path }) => {
     const backup = portOf(ctx).backup;
     const dir = assertDirectory(path, { writable: true });

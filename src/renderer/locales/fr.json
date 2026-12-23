@@ -5357,6 +5357,28 @@
     "role_not_found": "Rôle introuvable",
     "referee_already_assigned": "Arbitre déjà posé sur cette rencontre, ou rôle déjà pris (principal de la piste, vidéo)"
   },
+  "firstSetup": {
+    "title": "Premier démarrage du serveur",
+    "step": "Étape {{n}} sur 3",
+    "subnet_title": "Réseau autorisé",
+    "subnet_help": "Seuls les postes de cette plage peuvent se connecter à ce serveur. La plage doit être privée (par exemple 192.168.1.0/24) et contenir l’adresse de ce navigateur. Sans plage, le serveur accepte les réseaux de ses interfaces privées actives.",
+    "subnet_label": "Plage autorisée (CIDR)",
+    "subnet_proposed": "Plages proposées : {{list}}",
+    "role_title": "Rôle des nouveaux comptes",
+    "role_help": "Rôle présélectionné à la création d’un compte. Il ne change aucun compte existant et ne donne aucun droit à lui seul.",
+    "role_label": "Rôle par défaut",
+    "recap_title": "Récapitulatif",
+    "recap_address": "Adresse du serveur : {{address}}",
+    "recap_subnet": "Réseau autorisé : {{subnet}}",
+    "recap_subnet_fallback": "interfaces privées actives (repli)",
+    "recap_role": "Rôle par défaut des nouveaux comptes : {{role}}",
+    "next": "Suivant",
+    "back": "Retour",
+    "skip": "Passer",
+    "later": "Plus tard",
+    "finish": "Terminer",
+    "failed": "Assistant de premier démarrage : {{message}}"
+  },
   "clientServer": {
     "server_title": "Mode serveur",
     "server_hint": "D'autres ordinateurs avec BPM - Escrime (postes clients) se connectent à ce poste et saisissent sur toutes ses épreuves. Un seul port pour toutes les épreuves : 8065 par défaut, ou le port libre suivant s'il est pris. Désactivé par défaut.",

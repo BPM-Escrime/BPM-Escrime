@@ -35,6 +35,8 @@ import { parseFtpRequest, publishRemote } from './publication/ftpUpload';
 import { createStationAccounts, registerStationAccounts } from './stationAccounts';
 import { createStationAudit } from './stationAudit';
 import { measureDisk } from './diskMeasure';
+import { createSetupPort } from './station/stationSetup';
+import { activeLanInterfaces } from './remote/network';
 
 export interface StationPortOptions {
   db: DatabaseManager;
@@ -94,6 +96,7 @@ export function createStationPort(opts: StationPortOptions): StationServices {
       regenerateToken: () => opts.mcp().regenerateAndApply(),
       log: () => opts.mcp().log(),
     },
+    setup: createSetupPort(opts.userDataDir, activeLanInterfaces),
     disk: { usage: () => measureDisk(opts.userDataDir()) },
     backup: {
       info: () => resolveBackupDir(opts.userDataDir(), opts.documentsDir()),

@@ -53,6 +53,7 @@ export const PAGES = {
   'docs/MODE_CLUB_TECHNIQUE.md': 'reference/mode-club.md',
   'docs/RGPD_TECHNIQUE.md': 'reference/rgpd.md',
   'docs/MCP.md': 'reference/agent-ia-outils.md',
+  'docs/SERVEUR_RASPBERRY_PI.md': 'reference/serveur-raspberry-pi.md',
   // Développeurs
   'docs/ARCHITECTURE.md': 'developpeurs/architecture.md',
   'docs/STACK_TECHNIQUE.md': 'developpeurs/stack-technique.md',

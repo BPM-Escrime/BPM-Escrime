@@ -22,7 +22,7 @@ describe('docker/Dockerfile : image du serveur du poste', () => {
     expect(dockerfile).not.toContain('--server-http');
   });
 
-  it("télécharge le binaire Electron pendant la construction et le vérifie", () => {
+  it('télécharge le binaire Electron pendant la construction et le vérifie', () => {
     expect(dockerfile).toContain('node node_modules/electron/install.js');
     expect(dockerfile).toContain('test -x node_modules/electron/dist/electron');
   });

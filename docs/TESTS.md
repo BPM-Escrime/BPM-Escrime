@@ -120,12 +120,12 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 42 | 386 |
-| `src/main/` | 264 | 2651 |
+| `src/main/` | 267 | 2700 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 70 | 389 |
-| `src/renderer/components/` | 230 | 1545 |
+| `src/renderer/components/` | 231 | 1554 |
 | E2E Playwright (`e2e/`) | 30 | 71 |
-| `src/remote/` | 74 | 580 |
+| `src/remote/` | 74 | 582 |
 | `src/renderer/api/` | 10 | 47 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -136,15 +136,15 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/resultsXmlEngineOnly.test.ts/` | 1 | 3 |
 | `src/renderer/styles/` | 6 | 29 |
 | `src/renderer/utils/` | 2 | 4 |
-| `src/renderer/web/` | 3 | 3 |
+| `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 166 | 2193 |
+| `src/shared/domain/` | 167 | 2200 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
-| `src/web/` | 2 | 8 |
-| **Total** | **1064** | **9355** |
+| `src/web/` | 2 | 9 |
+| **Total** | **1069** | **9424** |
 
-Unitaires : 1034 fichiers, 9284 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1039 fichiers, 9353 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3946,6 +3946,14 @@ Unitaires : 1034 fichiers, 9284 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/main/engine/api/wsCallerAddress.test.ts</code> — 1 test</summary>
+
+- **adresse de l'appelant (ADR-0099 § 3)**
+  - accountContext reçoit l'adresse du socket du compte
+
+</details>
+
+<details>
 <summary><code>src/main/engine/api/wsLocalRefusal.test.ts</code> — 18 tests</summary>
 
 - **wsRefusal : opérations %s\*** _(each)_
@@ -3985,7 +3993,7 @@ Unitaires : 1034 fichiers, 9284 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/engine/api/wsServerMode.test.ts</code> — 17 tests</summary>
+<summary><code>src/main/engine/api/wsServerMode.test.ts</code> — 18 tests</summary>
 
 - **--server : fonctions du poste au rôle admin (ADR-0060)**
   - admin accède aux fonctions du poste (listStationAccounts, getStationSettings)
@@ -3999,6 +4007,8 @@ Unitaires : 1034 fichiers, 9284 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - mise à jour automatique au démarrage : refusée sur le réseau (ADR-0077)
 - **espace disque du serveur à la console web (ADR-0095 § 10)**
   - getServerDiskUsage : servie à admin en --server, refusée aux autres rôles et hors --server
+- **assistant de premier démarrage à la console web (docs/adr/0099 § 6)**
+  - %s : servie à admin en --server, refusée à tout autre rôle et hors --server _(each)_
 - **--server : toute fonction du poste non refusée passe au rôle admin**
   - le contrat compte des fonctions du poste admises
   - %s : servie à admin en --server _(each)_
@@ -5217,7 +5227,7 @@ Unitaires : 1034 fichiers, 9284 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/station.test.ts</code> — 47 tests</summary>
+<summary><code>src/main/engine/commands/station.test.ts</code> — 53 tests</summary>
 
 - lit les valeurs par défaut, modifie puis relit
 - feuilles de match : matchs déjà saisis exclus par défaut, réglage du poste (#2493)
@@ -5263,8 +5273,15 @@ Unitaires : 1034 fichiers, 9284 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - système par défaut, manuel normalisé et enregistré, essai par le port
 - adresse invalide ou avec identifiants : station\_refused, réglage inchangé
 - contenu JSON en base64, nom horodaté, liste blanche de champs
+- **assistant de premier démarrage (docs/adr/0099 § 8)**
+  - état initial : à faire, plages proposées ; « plus tard » (aucun appel) ne marque rien
+  - plage publique refusée, plage qui exclut le navigateur refusée, saisie invalide refusée
+  - plage valide : écrite, assistant terminé, journal sans secret
+  - sans plage : termine l’assistant et garde le repli
+  - n'écrit ni rôle ni mot de passe, ni journal de sécurité ; journal ordinaire sans secret (§§ 6, 7)
+  - sans adresse d’appelant (hors réseau) : plage refusée
 - **contrat du poste**
-  - 89 opérations (dont 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage\_accounts, tous avec un gestionnaire
+  - 91 opérations (dont 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage\_accounts, tous avec un gestionnaire
 - **listPlaceSuggestions (docs/adr/0026)**
   - texte nettoyé transmis au port, langue par défaut fr
   - texte trop court : refus du contrat ; poste sans service : indisponible
@@ -5782,12 +5799,14 @@ Unitaires : 1034 fichiers, 9284 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/mcp/mcpCompetitionTools.test.ts</code> — 7 tests</summary>
+<summary><code>src/main/mcp/mcpCompetitionTools.test.ts</code> — 8 tests</summary>
 
 - update\_competition\_details : modifie l’épreuve, prévient l’écran, rien au journal
 - tireurs : identité par l’agent, auteur « agent » ; lecture de l’état et des statistiques
 - arbitres : pointage, commentaire du formateur relu
 - erreur métier rendue à l’agent avec son code
+- **assistant de premier démarrage du serveur (docs/adr/0099 § 6)**
+  - aucun outil MCP pour getFirstSetup ni completeFirstSetup
 - **outils MCP du lot 1 (#2689)**
   - commandes en écriture, requêtes en lecture
   - désinscriptions signalées destructives à l’agent
@@ -7410,7 +7429,7 @@ Unitaires : 1034 fichiers, 9284 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/remoteScoreServer.test.ts</code> — 88 tests</summary>
+<summary><code>src/main/remoteScoreServer.test.ts</code> — 89 tests</summary>
 
 - **RemoteScoreServer**
   - **démarrage du serveur**
@@ -7493,6 +7512,7 @@ Unitaires : 1034 fichiers, 9284 tests. E2E : 30 fichiers, 71 tests (comptage sta
     - mode expert : tous les arbitres affichés
     - match en file d'attente : arbitre porté
   - **annulation carton noir depuis la tablette**
+    - réglage « carton noir » décoché : le noir de la tablette compte quand même (ADR-0028)
     - carton noir : appel du DT levé dans le registre du moteur, identifiants seulement (ADR-0059 §1)
     - égalité finale : le tireur prioritaire tiré (coin\_flip) gagne (#1442)
     - score refusé par le moteur : 409, rien d’écrit ni terminé (#2151)
@@ -7569,6 +7589,47 @@ Unitaires : 1034 fichiers, 9284 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/main/station/applyUpdateScript.test.ts</code> — 33 tests</summary>
+
+- **bpm-escrime-apply-update**
+  - rien à faire sans fichier déposé
+  - SHA-256 incorrect : refusé, rien installé, fichier écarté
+  - sans paquet précédent conservé : refusé (pas de mise à jour sans retour arrière)
+  - mise à jour réussie : installée, redémarrée, devient le paquet courant, précédent gardé
+  - service jamais « prêt » : retour arrière, le paquet précédent redevient courant
+  - installation échouée : retour au paquet précédent
+  - sans marqueur de sauvegarde : refusé (jamais d’installation sans sauvegarde préalable)
+  - staging/rollback ou leur parent détournés (autre propriétaire) : refusé, rien installé
+  - parent root, dossiers du service seulement pour bpm (image)
+  - interrompu après l’installation : le dépôt reste, le relancer termine la mise à jour
+  - coupure entre le mv et le nettoyage : la relance ne perd pas le paquet précédent
+  - la marque attendue est bien celle que le moteur écrit au démarrage
+  - la cause est écrite au journal ordinaire : refus, installation, retour arrière
+  - FIFO à la place du dépôt : refusé sans bloquer l’assistant
+  - copie du paquet précédent impossible : refusé, rien installé
+  - relance après coupure puis service muet : le paquet courant redevient celui qui tourne
+  - retour arrière : les données du poste ne sont pas touchées
+  - même version redéposée sans previous.deb : refusé (aucun retour arrière possible)
+  - le SHA-256 est vérifié sur la copie réservée à root, pas sur le dépôt
+  - retour arrière coupé pendant la copie : jamais de paquet tronqué (copie atomique)
+  - « prêt » attendu après le redémarrage demandé, pas avant l’installation
+  - dépôt remplacé par un lien symbolique : refusé, rien installé
+  - paquet précédent remplacé par un lien symbolique : refusé
+  - installe la copie réservée à root, pas le fichier du dépôt
+  - délai par défaut de 120 s et journal ordinaire (logger), pas de journal de sécurité
+- **packaging du serveur Pi (docs/adr/0095 § 1, § 2, § 3, § 8)**
+  - le .deb embarque l’assistant et les unités ; l’étage pi-gen ne copie aucun code
+  - service : --server, utilisateur bpm, redémarrage sur échec, sans xvfb
+  - image : SSH désactivé, aucun mot de passe ni clé, staging et rollback réservés à root
+  - unattended-upgrades : correctifs de sécurité Debian seulement
+  - activation : service, unité path et unattended-upgrades ; garde du mot de passe initial
+  - base Raspberry Pi OS Lite arm64, sans bureau ni dépendance d’affichage en plus
+  - journal du service dans journalctl : aucune redirection de sortie
+  - image arm64 exportée : .deb arm64 exigé, étage BPM exporté
+
+</details>
+
+<details>
 <summary><code>src/main/station/closeGuard.test.ts</code> — 6 tests</summary>
 
 - **confirmation de fermeture du poste serveur (#2483)**
@@ -7593,7 +7654,7 @@ Unitaires : 1034 fichiers, 9284 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/station/stationServer.test.ts</code> — 40 tests</summary>
+<summary><code>src/main/station/stationServer.test.ts</code> — 42 tests</summary>
 
 - désactivé par défaut : port 8065, HTTPS, rien n’écoute
 - activé : écoute sur le port demandé, réglages enregistrés, arrêt à la désactivation
@@ -7627,6 +7688,8 @@ Unitaires : 1034 fichiers, 9284 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - --server : échecs répétés sur la route de changement → refus (LoginGuard partagé)
 - --server-http : HTTP seulement sur la boucle locale, même si une autre interface est demandée
 - --server : refus dès la connexion hors du réseau autorisé, jeton valide ou non, WebSocket compris
+- --server : plage de l'assistant appliquée sans redémarrage, connexion ouverte hors plage fermée (ADR-0099 § 5)
+- --server : l'assistant, appelé par le vrai /api, reçoit l'adresse du navigateur (docs/adr/0099 § 3)
 - --server en HTTPS : écoute sur la boucle locale et les interfaces privées, rien d’autre
 - hors --server : aucune garde réseau, le serveur du poste reste inchangé (ADR-0029)
 - --server : verrou de 15 min par compte et adresse, journal de démarrage
@@ -7654,6 +7717,18 @@ Unitaires : 1034 fichiers, 9284 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - **garde réseau et verrou de --server (ADR-0080)**
   - requête hors du réseau autorisé : 403 permission\_denied, la suite n’est pas appelée
   - interfaces privées actives : adresse publique, boucle locale et IPv6 écartées
+
+</details>
+
+<details>
+<summary><code>src/main/station/stationSetup.test.ts</code> — 4 tests</summary>
+
+- **port du poste : plages proposées par les interfaces privées**
+  - une plage par sous-réseau actif, lue et écrite dans le dossier du poste
+- **station-setup.json**
+  - absent : assistant à faire, repli
+  - illisible ou plage invalide : repli, jamais « tout »
+  - écriture relue sans redémarrage et avis d'écriture
 
 </details>
 
@@ -9172,7 +9247,7 @@ Unitaires : 1034 fichiers, 9284 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/ClientServerSettingsSection.test.tsx</code> — 12 tests</summary>
+<summary><code>src/renderer/components/ClientServerSettingsSection.test.tsx</code> — 14 tests</summary>
 
 - **mode serveur (docs/adr/0029)**
   - désactivé par défaut, port 8065 ; activé : adresse, empreinte en infobulle
@@ -9185,6 +9260,8 @@ Unitaires : 1034 fichiers, 9284 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - mesure indisponible : rien d’affiché
 - **comptes des postes clients (docs/adr/0029)**
   - sans compte : poste seul ; compte créé pour toutes les épreuves
+  - rôle présélectionné à la création : le rôle par défaut du poste (ADR-0099 § 3)
+  - rôle par défaut absent ou refusé : assistant présélectionné
   - portée d’arme du Mode Club : armes choisies, envoyées en portées weapon
   - refus du moteur traduit (ADR-0009), saisie gardée
   - compte créé avant le mode Client-Serveur : épreuves désignées gardées
@@ -9497,6 +9574,20 @@ Unitaires : 1034 fichiers, 9284 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - feuille d'appel : niveaux par défaut traduits, libellé saisi tel quel (ADR-0043, #2718)
 - **FencerList : archives et photos sur un poste client (#2725)**
   - poste client : exports .bpf et photos inactifs, réservés au poste serveur
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/FirstSetupWizard.test.tsx</code> — 7 tests</summary>
+
+- **FirstSetupWizard (docs/adr/0099)**
+  - n'apparaît pas pour un compte refusé ni une fois terminé
+  - « Plus tard » masque l’assistant sans le terminer
+  - « Plus tard » tient pour la session (rechargement) ; la marque effacée, il revient
+  - récapitulatif : adresse du serveur ; rôle choisi mais passé = rôle réellement enregistré
+  - parcours complet : plage proposée, rôle par défaut, récapitulatif, fin
+  - étapes passées : aucune plage envoyée, aucun rôle écrit
+  - plage refusée : message affiché, retour à l’étape du réseau
 
 </details>
 
@@ -13143,7 +13234,7 @@ Unitaires : 1034 fichiers, 9284 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/remote/js/refereeApp.test.ts</code> — 40 tests</summary>
+<summary><code>src/remote/js/refereeApp.test.ts</code> — 41 tests</summary>
 
 - **refereeApp.js dans referee.html**
   - referee.html ne contient plus de script inline
@@ -13174,6 +13265,7 @@ Unitaires : 1034 fichiers, 9284 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - pas de carton P à 14:14 : score limite reçu du serveur (t.124.3, #2214)
   - noir P à égalité : rang du tableau en cours reçu du serveur (FFE dès M15, #2214)
   - carton noir refusé par le serveur (409, appareil maître devenu en ligne) : le combat continue
+  - Sabre Laser : noir après appel du DT seulement (#2209)
   - appareil hors ligne : ajout de carton de nouveau permis
 - **inversion rouge/vert synchronisée avec le poste (#2908)**
   - toggleSwap émet arena\_control toggle\_swap avec la valeur explicite
@@ -13213,7 +13305,7 @@ Unitaires : 1034 fichiers, 9284 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/remote/js/refereeCards.test.ts</code> — 18 tests</summary>
+<summary><code>src/remote/js/refereeCards.test.ts</code> — 19 tests</summary>
 
 - **refereeCards.js cartons**
   - modernYellowOrRed : rouge si déjà jaune ou rouge
@@ -13226,6 +13318,7 @@ Unitaires : 1034 fichiers, 9284 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - nextPassivityCard : même suite que les relais par équipes du domaine
   - passivityWinner : score, puis classement initial, puis tirage
   - passivityWinner : parité avec le module partagé (matchEndValidation.ts, #1829)
+  - blackCardAwaitsDtCall : parité avec le domaine (#2209)
   - passivityCardAllowed : pas de carton P à 14:14, parité avec le domaine (#2214)
   - cardFromGroup olympique : parité avec determineCardType (domain/penalties/cards.ts, #2207)
   - Sabre Laser : carton par groupe, parité tablette / domaine (#2209)
@@ -14199,10 +14292,11 @@ Unitaires : 1034 fichiers, 9284 tests. E2E : 30 fichiers, 71 tests (comptage sta
 ### `src/renderer/web/`
 
 <details>
-<summary><code>src/renderer/web/WebApp.test.tsx</code> — 1 test</summary>
+<summary><code>src/renderer/web/WebApp.test.tsx</code> — 2 tests</summary>
 
 - **WebApp (entrée web, ADR-0060 lot 5)**
   - transmet le client d’API fourni et une plateforme navigateur sans fonctions de bureau
+  - monte l'assistant de premier démarrage pour l'admin (docs/adr/0099 § 1)
 
 </details>
 
@@ -17207,6 +17301,21 @@ Unitaires : 1034 fichiers, 9284 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/shared/domain/stations/firstSetup.test.ts</code> — 7 tests</summary>
+
+- **validateAllowedSubnet**
+  - accepte une plage privée contenant le navigateur
+  - normalise la base et accepte une IPv4 mappée
+  - refuse une plage publique, « tout » et trop large
+  - refuse une saisie invalide
+  - refuse une plage qui exclut l'adresse du navigateur
+  - refuse depuis la boucle locale : la plage doit contenir l'adresse du navigateur
+- **proposeSubnets**
+  - une plage par sous-réseau, sans doublon
+
+</details>
+
+<details>
 <summary><code>src/shared/domain/stations/grantAccess.test.ts</code> — 12 tests</summary>
 
 - **groupe OU (ADR-0054 § 5, amendé le 2026-12-14)**
@@ -18182,9 +18291,10 @@ Unitaires : 1034 fichiers, 9284 tests. E2E : 30 fichiers, 71 tests (comptage sta
 ### `src/web/`
 
 <details>
-<summary><code>src/web/login/login.test.ts</code> — 6 tests</summary>
+<summary><code>src/web/login/login.test.ts</code> — 7 tests</summary>
 
 - **page /login du poste (--server)**
+  - connexion : la marque « Plus tard » de l’assistant est effacée (docs/adr/0099 § 2)
   - identifiants justes : connexion puis retour à l’accueil
   - compte initial : formulaire de changement, pas de session tant que le mot de passe n’est pas changé
   - changement : nouveau mot de passe envoyé, puis connexion avec lui, puis accueil
