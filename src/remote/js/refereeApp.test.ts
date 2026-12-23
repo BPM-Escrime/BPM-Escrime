@@ -576,9 +576,12 @@ describe('appareil de piste maître (#1829) : chrono du serveur et cartons verro
     await app.confirmBlackCard();
     expect([...app.cardsA, ...app.cardsB, ...finishes]).toEqual([]);
     // Réglage décoché, rediffusé pendant l'attente : le noir en attente reste (ADR-0028)
+    const button = () => dom.window.document.getElementById('btn-card-black-a')!.style.display;
     app.applyBlackCardSetting();
+    expect(button()).toBe('');
     app.blackCardEnabled = false;
     app.applyBlackCardSetting();
+    expect(button()).toBe('none'); // réglage d'affichage : bouton masqué (ADR-0028)
     expect(app._pendingBlackCardFencer).not.toBeNull();
     const ackEvent = Object.keys(handlers).find(e => e.endsWith(':dt_call_ack'))!;
     handlers[ackEvent]();
