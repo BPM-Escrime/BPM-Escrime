@@ -5453,7 +5453,16 @@
     "accounts_weapon_S": "佩劍",
     "accounts_weapon_L": "激光佩劍",
     "accounts_weapon_C": "其他",
-    "accounts_weapon_A": "藝術劍擊"
+    "accounts_weapon_A": "藝術劍擊",
+    "update_current": "已安裝版本：{{version}}（build {{build}}）。",
+    "update_check": "檢查更新",
+    "update_none": "伺服器已是最新版本（穩定頻道）。",
+    "update_available": "有穩定版本 {{version}} 可用。",
+    "update_install": "準備更新",
+    "update_installing": "正在下載、驗證及備份…",
+    "update_done": "更新已交付：伺服器會安裝並重新啟動。如 2 分鐘內沒有回應，將還原至上一個版本。",
+    "update_pending": "正在安裝更新。",
+    "update_failed": "無法更新：{{error}}"
   },
   "a11y": {
     "pool_size_min": "分組最少人數",

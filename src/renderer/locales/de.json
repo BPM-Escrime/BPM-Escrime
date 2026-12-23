@@ -5453,7 +5453,16 @@
     "accounts_weapon_S": "Säbel",
     "accounts_weapon_L": "Lasersäbel",
     "accounts_weapon_C": "Andere",
-    "accounts_weapon_A": "Showfechten"
+    "accounts_weapon_A": "Showfechten",
+    "update_current": "Installierte Version: {{version}} (Build {{build}}).",
+    "update_check": "Nach Updates suchen",
+    "update_none": "Der Server ist aktuell (stabiler Kanal).",
+    "update_available": "Stabile Version {{version}} verfügbar.",
+    "update_install": "Update vorbereiten",
+    "update_installing": "Herunterladen, prüfen und sichern…",
+    "update_done": "Update übergeben: Der Server installiert es und startet neu. Antwortet er nicht innerhalb von 2 Minuten, kehrt er zur vorherigen Version zurück.",
+    "update_pending": "Ein Update wird gerade installiert.",
+    "update_failed": "Update fehlgeschlagen: {{error}}"
   },
   "a11y": {
     "pool_size_min": "Minimale Poulegröße",

@@ -4,10 +4,10 @@ Serveur de salle sans écran, administrable depuis un navigateur (mode `--server
 Le `.deb` arm64 de la release est la seule source : l'image Raspberry Pi l'installe, sans code propre.
 
 > Périmètre : cette page décrit ce qui est dans `packaging/pi/`. Les étapes marquées **à valider**
-> n'ont pas été exécutées sur un Raspberry Pi réel. Le serveur sait chercher la version stable
-> suivante, la télécharger, la vérifier, faire la sauvegarde et la déposer pour l'assistant d'installation (opérations
-> d'administration du serveur). **L'écran de la console web qui les appelle n'est pas encore livré**, et le workflow de
-> release qui lance pi-gen n'est pas encore écrit.
+> n'ont pas été exécutées sur un Raspberry Pi réel. La console web (Paramètres → mode serveur) propose
+> « Rechercher une mise à jour » puis « Préparer la mise à jour » à un compte `admin`. La recherche n'a lieu qu'à ce
+> clic : le serveur ne contrôle jamais les versions en tâche de fond. Le workflow de release qui lance pi-gen n'est pas
+> encore écrit.
 
 ## Contenu de l'image
 

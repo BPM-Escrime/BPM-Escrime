@@ -146,7 +146,7 @@ const settingsHandlers: { [N in SettingsOps]: StationHandler<N> } = {
   },
   getBackupDir: ctx => refuse(() => portOf(ctx).backup.info()),
   getServerDiskUsage: ctx => refuse(() => portOf(ctx).disk.usage()),
-  getServerUpdate: ctx => portOf(ctx).update.info(),
+  getServerUpdate: (ctx, { check }) => portOf(ctx).update.info(check),
   installServerUpdate: ctx => portOf(ctx).update.install(),
   getFirstSetup: ctx => firstSetupState(portOf(ctx)),
   completeFirstSetup: (ctx, { allowedSubnet }) => {

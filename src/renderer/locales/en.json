@@ -5453,7 +5453,16 @@
     "accounts_weapon_S": "Sabre",
     "accounts_weapon_L": "Laser sabre",
     "accounts_weapon_C": "Other",
-    "accounts_weapon_A": "Artistic fencing"
+    "accounts_weapon_A": "Artistic fencing",
+    "update_current": "Installed version: {{version}} (build {{build}}).",
+    "update_check": "Check for updates",
+    "update_none": "The server is up to date (stable channel).",
+    "update_available": "Stable version {{version}} available.",
+    "update_install": "Prepare the update",
+    "update_installing": "Downloading, verifying and backing up…",
+    "update_done": "Update handed over: the server installs it, then restarts. If it does not answer within 2 minutes, it goes back to the previous version.",
+    "update_pending": "An update is being installed.",
+    "update_failed": "Update failed: {{error}}"
   },
   "a11y": {
     "pool_size_min": "Minimum pool size",

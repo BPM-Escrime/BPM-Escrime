@@ -70,7 +70,7 @@ function stationPort(): StationPort {
     audit: { record: auditRecord } as unknown as StationPort['audit'],
     disk: { usage: () => measureDisk(dir) },
     update: {
-      info: async () => ({
+      info: async (_check?: boolean) => ({
         supported: false,
         channel: 'stable',
         current: { version: '3.1.0', build: 1 },

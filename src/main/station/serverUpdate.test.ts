@@ -11,6 +11,7 @@ import {
   selectServerUpdatePackage,
   SERVER_UPDATE_DROP,
 } from '../../shared/domain/stations/serverUpdate';
+import { logger } from '../../shared/services/logger';
 import { CommandError } from '../engine/commands/context';
 import { createServerUpdate, type ServerUpdateRelease } from './serverUpdate';
 
@@ -82,7 +83,7 @@ describe('choix du paquet (règle pure)', () => {
 
 describe('getServerUpdate (info)', () => {
   it('version stable plus récente : proposée avec le nom du paquet', async () => {
-    const info = await make([release()]).update.info();
+    const info = await make([release()]).update.info(true);
     expect(info).toMatchObject({
       supported: true,
       channel: 'stable',
@@ -94,30 +95,47 @@ describe('getServerUpdate (info)', () => {
 
   it('canal dev jamais proposé : pré-release ignorée', async () => {
     const dev = release({ tag_name: 'v3.3.0-dev.2600', name: 'v3.3.0-dev.2600', prerelease: true });
-    expect((await make([dev]).update.info()).available).toBeNull();
-    expect((await make([dev, release()]).update.info()).available?.version).toBe('3.2.0');
+    expect((await make([dev]).update.info(true)).available).toBeNull();
+    expect((await make([dev, release()]).update.info(true)).available?.version).toBe('3.2.0');
   });
 
   it('release déjà installée ou plus ancienne : aucune mise à jour', async () => {
     const same = release({ tag_name: 'v3.1.0', name: 'v3.1.0 Build #2475' });
-    expect((await make([same]).update.info()).available).toBeNull();
+    expect((await make([same]).update.info(true)).available).toBeNull();
   });
 
   it('release sans paquet arm64 vérifiable : refusée, pas ignorée', async () => {
     const code = await failure(
-      make([release({ assets: [asset({ digest: null })] })]).update.info()
+      make([release({ assets: [asset({ digest: null })] })]).update.info(true)
     );
     expect(code).toBe('update_refused');
   });
 
   it('dépôt injoignable : update_unreachable', async () => {
-    expect(await failure(make(null).update.info())).toBe('update_unreachable');
+    expect(await failure(make(null).update.info(true))).toBe('update_unreachable');
+  });
+
+  it('sans check : version installée seulement, aucune requête réseau (pas de vérification en tâche de fond)', async () => {
+    const releases = vi.fn(async () => [release()]);
+    const { update } = make([release()], { releases });
+    expect(await update.info()).toMatchObject({ supported: true, available: null });
+    expect(releases).not.toHaveBeenCalled();
+  });
+
+  it('dépôt injoignable : journalisé', async () => {
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
+    try {
+      await failure(make(null).update.info(true));
+      expect(warn).toHaveBeenCalledWith(expect.anything(), expect.stringContaining('injoignable'));
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   it('hors image : non pris en charge, aucune requête réseau', async () => {
     const releases = vi.fn(async () => [release()]);
     const { update } = make([release()], { enabled: false, releases });
-    expect(await update.info()).toMatchObject({ supported: false, available: null });
+    expect(await update.info(true)).toMatchObject({ supported: false, available: null });
     expect(releases).not.toHaveBeenCalled();
     expect(await failure(update.install())).toBe('unavailable');
   });

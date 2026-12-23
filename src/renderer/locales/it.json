@@ -5453,7 +5453,16 @@
     "accounts_weapon_S": "Sciabola",
     "accounts_weapon_L": "Sciabola laser",
     "accounts_weapon_C": "Altra",
-    "accounts_weapon_A": "Scherma artistica"
+    "accounts_weapon_A": "Scherma artistica",
+    "update_current": "Versione installata: {{version}} (build {{build}}).",
+    "update_check": "Cerca aggiornamenti",
+    "update_none": "Il server è aggiornato (canale stabile).",
+    "update_available": "Versione stabile {{version}} disponibile.",
+    "update_install": "Prepara l'aggiornamento",
+    "update_installing": "Download, verifica e backup in corso…",
+    "update_done": "Aggiornamento consegnato: il server lo installa e si riavvia. Se non risponde entro 2 minuti, torna alla versione precedente.",
+    "update_pending": "Un aggiornamento è in corso di installazione.",
+    "update_failed": "Aggiornamento impossibile: {{error}}"
   },
   "a11y": {
     "pool_size_min": "Dimensione minima del girone",

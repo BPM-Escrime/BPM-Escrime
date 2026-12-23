@@ -364,8 +364,8 @@ export const stationOperations = {
   }),
   getServerUpdate: query({
     description:
-      'Mise à jour du serveur Raspberry Pi : version installée et version stable plus récente avec un paquet arm64 vérifiable (canal stable seulement, jamais dev). Interroge le dépôt des versions ; refusée hors image (ADR-0095 § 5 et 7).',
-    input: z.object({}),
+      'Mise à jour du serveur Raspberry Pi : version installée et prise en charge ; avec `check`, interroge le dépôt des versions et donne la version stable plus récente avec un paquet arm64 vérifiable (canal stable seulement, jamais dev). Sans `check` ou hors image, aucune requête réseau (`supported` faux hors image) (ADR-0095 § 5 et 7).',
+    input: z.object({ check: z.boolean().optional() }),
     output: z.object({
       supported: z.boolean(),
       channel: z.literal('stable'),

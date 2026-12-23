@@ -25,6 +25,9 @@ let update: Mock<(input: any) => Promise<unknown>>;
 let server: StationServerStatus;
 let defaultRole = 'assistant';
 let setServer: Mock<(input: any) => Promise<StationServerStatus>>;
+let serverUpdate: any;
+let getUpdate: Mock<(input: any) => Promise<unknown>>;
+let installUpdate: Mock<(input: any) => Promise<unknown>>;
 let disk: {
   totalBytes: number;
   freeBytes: number;
@@ -58,6 +61,19 @@ beforeEach(() => {
   });
   update = vi.fn(async (input: any) => ({ ...accounts[0], ...input }));
   disk = null;
+  serverUpdate = {
+    supported: true,
+    channel: 'stable',
+    current: { version: '3.1.0', build: 2475 },
+    available: null,
+    pending: false,
+  };
+  getUpdate = vi.fn(async (input: any) =>
+    input.check
+      ? { ...serverUpdate, available: { version: '3.2.0', build: 2500, fileName: 'bpm_arm64.deb' } }
+      : serverUpdate
+  );
+  installUpdate = vi.fn(async () => ({ version: '3.2.0', build: 2500 }));
   server = { enabled: false, port: 8065, useHttps: true, startAtLaunch: false, running: false };
   setServer = vi.fn(async (patch: any) => {
     server = { ...server, ...patch };
@@ -82,6 +98,8 @@ beforeEach(() => {
     api: fakeApiBridge({
       getStationServerStatus: async () => server,
       getServerDiskUsage: async () => disk,
+      getServerUpdate: getUpdate,
+      installServerUpdate: installUpdate,
       updateStationServerSettings: setServer,
       updateStationAccount: update,
       listStationAccounts: async () => ({ accounts: [...accounts] }),
@@ -193,6 +211,43 @@ describe('espace disque du serveur (ADR-0095 § 10)', () => {
     render(<StationServerSettings />);
     await screen.findByText('Arrêté.');
     expect(screen.queryByTestId('server-disk')).not.toBeInTheDocument();
+  });
+});
+
+describe('mise à jour du serveur depuis la console (ADR-0095 § 5 et 7)', () => {
+  it('version installée affichée sans requête du dépôt ; recherche seulement au clic', async () => {
+    render(<StationServerSettings />);
+    const box = await screen.findByTestId('server-update');
+    expect(box).toHaveTextContent('Version installée : 3.1.0 (build 2475).');
+    expect(getUpdate).toHaveBeenCalledTimes(1);
+    expect(getUpdate).toHaveBeenLastCalledWith({ check: false });
+    fireEvent.click(screen.getByRole('button', { name: 'Rechercher une mise à jour' }));
+    expect(await screen.findByText('Version stable 3.2.0 disponible.')).toBeInTheDocument();
+    expect(getUpdate).toHaveBeenLastCalledWith({ check: true });
+  });
+
+  it('préparer la mise à jour : commande envoyée, dépôt annoncé, bouton bloqué', async () => {
+    render(<StationServerSettings />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Rechercher une mise à jour' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Préparer la mise à jour' }));
+    expect(await screen.findByText(/Mise à jour déposée/)).toBeInTheDocument();
+    expect(installUpdate).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Rechercher une mise à jour' })).toBeDisabled();
+  });
+
+  it('à jour : message, aucune proposition', async () => {
+    getUpdate.mockImplementation(async () => serverUpdate);
+    render(<StationServerSettings />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Rechercher une mise à jour' }));
+    expect(await screen.findByText('Le serveur est à jour (canal stable).')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Préparer la mise à jour' })).toBeNull();
+  });
+
+  it('hors image : section absente', async () => {
+    serverUpdate = { ...serverUpdate, supported: false };
+    render(<StationServerSettings />);
+    await screen.findByText('Arrêté.');
+    expect(screen.queryByTestId('server-update')).not.toBeInTheDocument();
   });
 });
 

@@ -14,6 +14,7 @@ import {
   selectServerUpdatePackage,
   type ServerUpdateAsset,
 } from '../../shared/domain/stations/serverUpdate';
+import { logger, LogCategory } from '../../shared/services/logger';
 import { CommandError } from '../engine/commands/context';
 import { isTrustedDownloadUrl, verifyFileSha256 } from '../updateIntegrity';
 import {
@@ -53,7 +54,8 @@ export interface ServerUpdateDeps {
 }
 
 export interface ServerUpdate {
-  info(): Promise<ServerUpdateInfo>;
+  /** `check` : interroge le dépôt des versions (sinon aucune requête réseau) */
+  info(check?: boolean): Promise<ServerUpdateInfo>;
   /** Télécharge, vérifie, sauvegarde, dépose. Renvoie la version déposée. */
   install(): Promise<{ version: string | null; build: number }>;
 }
@@ -75,6 +77,7 @@ export function createServerUpdate(deps: ServerUpdateDeps): ServerUpdate {
   const latest = async () => {
     const releases = await deps.releases();
     if (!releases) {
+      logger.warn(LogCategory.SYSTEM, '[Mise à jour] dépôt des versions injoignable');
       throw new CommandError('update_unreachable', 'Dépôt des versions injoignable');
     }
     // Canal stable : pré-releases exclues (jamais `dev`, ADR-0095 § 7)
@@ -91,7 +94,7 @@ export function createServerUpdate(deps: ServerUpdateDeps): ServerUpdate {
   };
 
   return {
-    async info() {
+    async info(check = false) {
       const current = deps.current();
       const base = {
         supported: deps.enabled,
@@ -99,7 +102,7 @@ export function createServerUpdate(deps: ServerUpdateDeps): ServerUpdate {
         current,
         pending: fs.existsSync(drop(SERVER_UPDATE_DROP.deb)),
       };
-      if (!deps.enabled) return { ...base, available: null };
+      if (!deps.enabled || !check) return { ...base, available: null };
       const found = await latest();
       return {
         ...base,

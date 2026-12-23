@@ -5453,7 +5453,16 @@
     "accounts_weapon_S": "Sabre",
     "accounts_weapon_L": "Sabre laser",
     "accounts_weapon_C": "Outra",
-    "accounts_weapon_A": "Esgrima artística"
+    "accounts_weapon_A": "Esgrima artística",
+    "update_current": "Versão instalada: {{version}} (build {{build}}).",
+    "update_check": "Procurar atualizações",
+    "update_none": "O servidor está atualizado (canal estável).",
+    "update_available": "Versão estável {{version}} disponível.",
+    "update_install": "Preparar a atualização",
+    "update_installing": "A transferir, verificar e fazer a cópia de segurança…",
+    "update_done": "Atualização entregue: o servidor instala-a e reinicia. Se não responder em 2 minutos, volta à versão anterior.",
+    "update_pending": "Está a ser instalada uma atualização.",
+    "update_failed": "Atualização impossível: {{error}}"
   },
   "a11y": {
     "pool_size_min": "Tamanho mínimo da poule",

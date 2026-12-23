@@ -167,6 +167,11 @@ export function createStationApi(client: BpmClient) {
     disk: {
       getUsage: () => q('getServerDiskUsage', {}),
     },
+    /** Mise à jour du serveur Raspberry Pi depuis la console (docs/adr/0095 § 5 et 7) */
+    update: {
+      get: (check = false) => q('getServerUpdate', { check }),
+      install: () => c('installServerUpdate', {}),
+    },
     /** Assistant de premier démarrage du serveur (docs/adr/0099) */
     firstSetup: {
       get: () => q('getFirstSetup', {}),

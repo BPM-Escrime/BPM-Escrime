@@ -5453,7 +5453,16 @@
     "accounts_weapon_S": "Sabre",
     "accounts_weapon_L": "Sabre làser",
     "accounts_weapon_C": "Altra",
-    "accounts_weapon_A": "Esgrima artística"
+    "accounts_weapon_A": "Esgrima artística",
+    "update_current": "Versió instal·lada: {{version}} (build {{build}}).",
+    "update_check": "Cerca actualitzacions",
+    "update_none": "El servidor està actualitzat (canal estable).",
+    "update_available": "Versió estable {{version}} disponible.",
+    "update_install": "Prepara l'actualització",
+    "update_installing": "Baixant, verificant i fent la còpia de seguretat…",
+    "update_done": "Actualització lliurada: el servidor la instal·la i es reinicia. Si no respon en 2 minuts, torna a la versió anterior.",
+    "update_pending": "S'està instal·lant una actualització.",
+    "update_failed": "Actualització impossible: {{error}}"
   },
   "a11y": {
     "pool_size_min": "Mida mínima de poule",
