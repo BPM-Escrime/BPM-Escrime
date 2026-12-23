@@ -15,7 +15,7 @@ import {
   ALL_INTERFACES,
   isValidArenaPassword,
   isValidPort,
-  networkChanged,
+  restartNeeded,
   type ClubRemoteSettings,
 } from './clubRemoteSettings';
 
@@ -111,7 +111,7 @@ export const ClubRemoteSettingsModal: React.FC<ClubRemoteSettingsModalProps> = (
           <p className={draft.https ? 'club-muted' : 'club-error'}>
             {draft.https ? t('rsm.https_hint') : t('rsm.http_warning')}
           </p>
-          {active && networkChanged(value, next) && (
+          {active && restartNeeded(value, next) && (
             <p className="club-muted" role="status">
               {t('clubRemote.restart_hint')}
             </p>
@@ -133,6 +133,15 @@ export const ClubRemoteSettingsModal: React.FC<ClubRemoteSettingsModalProps> = (
               ))}
             </select>
           </label>
+          <label className="club-nowrap">
+            <input
+              type="checkbox"
+              checked={draft.bodyZones}
+              onChange={e => set('bodyZones', e.target.checked)}
+            />{' '}
+            {t('trainingLauncher.body_zones')}
+          </label>
+          <p className="club-muted">{t('trainingLauncher.body_zones_hint')}</p>
           <label className="form-label">
             {t('clubRemote.password')}
             <input

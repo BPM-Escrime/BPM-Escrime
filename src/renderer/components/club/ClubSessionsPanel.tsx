@@ -65,7 +65,7 @@ import {
   ALL_INTERFACES,
   TRAINING_SERVER_ID,
   loadClubRemoteSettings,
-  networkChanged,
+  restartNeeded,
   saveClubRemoteSettings,
   type ClubRemoteSettings,
 } from './clubRemoteSettings';
@@ -1016,7 +1016,7 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
   };
 
   const saveRemoteSettings = async (next: ClubRemoteSettings, pwd: string) => {
-    const restart = remote.active && networkChanged(remoteCfg, next);
+    const restart = remote.active && restartNeeded(remoteCfg, next);
     setRemoteCfg(next);
     setArenaPassword(pwd);
     saveClubRemoteSettings(next);
@@ -1045,7 +1045,16 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
       }
       const ses = await training.startSession(
         current.stripCount,
-        isRemoteScorable(remoteWeapon) ? remoteWeapon : Weapon.EPEE
+        isRemoteScorable(remoteWeapon) ? remoteWeapon : Weapon.EPEE,
+        // Zones du corps (#2955) : autres règles aux valeurs par défaut du serveur
+        remoteCfg.bodyZones
+          ? {
+              matchDurationSeconds: 180,
+              allowedZones: [],
+              disableSuddenDeath: false,
+              bodyZones: true,
+            }
+          : undefined
       );
       if (!ses.success && !(await api.remoteStatus()).active) {
         throw new Error(ses.error ?? t('clubSession.remote_error'));

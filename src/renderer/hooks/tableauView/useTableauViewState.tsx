@@ -15,7 +15,6 @@ import { useConfirm } from '../../components/ConfirmDialog';
 import { useModalResize } from '../useModalResize';
 import { useStateGroup } from '../useStateGroup';
 import { useTableauUndo } from '../useTableauUndo';
-import { readAutoStrips, writeAutoStrips } from './autoStripsStorage';
 import { useBracketZoomPan } from '../../components/tableau/useBracketZoomPan';
 import { useColumnMeasures } from '../useColumnMeasures';
 import {
@@ -115,8 +114,6 @@ export function useTableauViewState(ctx: Ctx) {
     setCompetitionReferees,
     pyramidViewMode,
     setPyramidViewMode,
-    autoAssignArenas,
-    setAutoAssignArenas,
   } = useStateGroup({
     viewMode: 'full' as 'full' | 'pending',
     pendingOrder: 'desc' as 'asc' | 'desc',
@@ -130,7 +127,6 @@ export function useTableauViewState(ctx: Ctx) {
       status?: string;
     }>,
     pyramidViewMode: false,
-    autoAssignArenas: readAutoStrips(competitionId),
   });
   // Modales arène / arbitre / signatures regroupées (#1241)
   const {
@@ -324,61 +320,15 @@ export function useTableauViewState(ctx: Ctx) {
     [arenaCount, stripStart, unavailableStrips]
   );
 
-  // Nombre de matchs jouables (les deux tireurs connus) — utilisé comme signal de déclenchement
-  // pour l'auto-assign : augmente à chaque fois qu'un nouveau tour devient jouable après
-  // propagation des vainqueurs (QF → SF → Finale).
-  const playableMatchCount = matches.filter(m => m.fencerA && m.fencerB && !m.isBye).length;
-
-  // Auto-assign arenas when matches are (re)generated and autoAssignArenas is on
-  useEffect(() => {
-    const playable = matches.filter(m => m.fencerA && m.fencerB && !m.isBye);
-    const prev = prevMatchesLengthRef.current;
-    prevMatchesLengthRef.current = playable.length;
-    if (!autoAssignArenas || readOnly || arenaCount <= 0 || playable.length === 0) return;
-    // Skip if a champion already exists: returning from results view would otherwise trigger
-    // onMatchesChange → matches ref changes → safety-net effect fires → onComplete called
-    // → forced redirect back to results.
-    const champion = matches.find(m => m.round === 2)?.winner;
-    if (champion) return;
-
-    if (playable.length <= prev) return;
-    // Matchs sans piste seulement : au retour sur l'écran (case mémorisée, #2928) comme à un
-    // nouveau tour, les affectations manuelles sont gardées.
-    const hasUnassigned = matches.some(
-      m => m.fencerA && m.fencerB && !m.isBye && !m.winner && !m.arena
-    );
-    if (hasUnassigned) {
-      const updated = distributeArenasRoundRobin(matches, m => !m.arena);
+  // « Affecter les pistes » d'un tour (#2928) : les matchs non joués de ce tour seulement
+  const assignRoundStrips = useCallback(
+    (round: number) => {
+      if (arenaCount <= 0) return;
+      const updated = distributeArenasRoundRobin(matches, m => m.round === round && !m.winner);
       onMatchesChange(updated);
       notifyArenaDiff(updated);
-    }
-  }, [playableMatchCount]); // eslint-disable-line react-hooks/exhaustive-deps -- déclenché par un nouveau tour jouable seulement, pas par chaque score
-
-  const handleAutoAssignToggle = useCallback(
-    (enabled: boolean) => {
-      setAutoAssignArenas(enabled);
-      writeAutoStrips(competitionId, enabled);
-      if (enabled && arenaCount > 0) {
-        const updated = distributeArenasRoundRobin(matches);
-        onMatchesChange(updated);
-        notifyArenaDiff(updated);
-      } else if (!enabled) {
-        // Désactivation : vider les assignations des matchs non encore joués
-        const updated = matches.map(m => (!m.winner ? { ...m, arena: null as number | null } : m));
-        onMatchesChange(updated);
-        matches.forEach(m => {
-          if (m.arena != null && !m.winner) onMatchArenaChange?.(m.id, m.arena, null);
-        });
-      }
     },
-    [
-      arenaCount,
-      competitionId,
-      distributeArenasRoundRobin,
-      matches,
-      onMatchesChange,
-      onMatchArenaChange,
-    ]
+    [arenaCount, distributeArenasRoundRobin, matches, onMatchesChange, onMatchArenaChange]
   );
 
   const handleBulkDeassign = useCallback(() => {
@@ -436,7 +386,6 @@ export function useTableauViewState(ctx: Ctx) {
     competitionReferees,
     pyramidViewMode,
     setPyramidViewMode,
-    autoAssignArenas,
     showArenaModal,
     setShowArenaModal,
     selectedMatchForArena,
@@ -482,7 +431,7 @@ export function useTableauViewState(ctx: Ctx) {
     consolationBrackets,
     setConsolationBrackets,
     modalRef,
-    handleAutoAssignToggle,
+    assignRoundStrips,
     handleBulkDeassign,
   };
 }

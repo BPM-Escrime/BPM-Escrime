@@ -2564,7 +2564,7 @@
     "options_title": "Tableau-Optionen",
     "options": "Optionen",
     "strips": "Bahnen",
-    "auto_assign": "Automatische Bahnzuweisung",
+    "assign_strips": "Bahnen zuweisen",
     "referees": "Kampfrichter",
     "unassign": "Alle Zuweisungen aufheben",
     "actions": "Aktionen",

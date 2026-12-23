@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   DEFAULT_CLUB_REMOTE,
   isValidArenaPassword,
-  networkChanged,
+  restartNeeded,
   parseClubRemoteSettings,
 } from './clubRemoteSettings';
 
@@ -14,7 +14,7 @@ describe('clubRemoteSettings (#1872)', () => {
     );
     expect(
       parseClubRemoteSettings({ port: 9000, https: false, theme: 'neon' }, '10.0.0.2')
-    ).toEqual({ iface: '10.0.0.2', port: 9000, https: false, theme: 'neon' });
+    ).toEqual({ iface: '10.0.0.2', port: 9000, https: false, theme: 'neon', bodyZones: false });
   });
 
   it('mot de passe : vide ou 8 caractères minimum', () => {
@@ -23,10 +23,13 @@ describe('clubRemoteSettings (#1872)', () => {
     expect(isValidArenaPassword('12345678')).toBe(true);
   });
 
-  it('seuls interface, port et HTTPS demandent un redémarrage', () => {
-    expect(networkChanged(DEFAULT_CLUB_REMOTE, { ...DEFAULT_CLUB_REMOTE, theme: 'neon' })).toBe(
+  it('interface, port, HTTPS et zones du corps demandent un redémarrage', () => {
+    expect(restartNeeded(DEFAULT_CLUB_REMOTE, { ...DEFAULT_CLUB_REMOTE, theme: 'neon' })).toBe(
       false
     );
-    expect(networkChanged(DEFAULT_CLUB_REMOTE, { ...DEFAULT_CLUB_REMOTE, port: 9000 })).toBe(true);
+    expect(restartNeeded(DEFAULT_CLUB_REMOTE, { ...DEFAULT_CLUB_REMOTE, port: 9000 })).toBe(true);
+    expect(restartNeeded(DEFAULT_CLUB_REMOTE, { ...DEFAULT_CLUB_REMOTE, bodyZones: true })).toBe(
+      true
+    );
   });
 });

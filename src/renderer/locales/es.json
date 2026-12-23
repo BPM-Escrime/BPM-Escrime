@@ -2564,7 +2564,7 @@
     "options_title": "Opciones del cuadro",
     "options": "Opciones",
     "strips": "Pistas",
-    "auto_assign": "Asignación automática de pistas",
+    "assign_strips": "Asignar las pistas",
     "referees": "Árbitros",
     "unassign": "Desasignar todo",
     "actions": "Acciones",

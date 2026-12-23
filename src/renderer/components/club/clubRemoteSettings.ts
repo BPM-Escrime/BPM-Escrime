@@ -18,6 +18,8 @@ export interface ClubRemoteSettings {
   port: number;
   https: boolean;
   theme: TrainingTheme;
+  /** Tablettes en mode « zones du corps » dès le départ (ADR-0055, #2955) */
+  bodyZones: boolean;
 }
 
 /** Interface réseau mémorisée (partagée avec le mode entraînement) */
@@ -29,6 +31,7 @@ export const DEFAULT_CLUB_REMOTE: ClubRemoteSettings = {
   port: DEFAULT_REMOTE_PORT,
   https: true,
   theme: 'dark',
+  bodyZones: false,
 };
 
 export const isValidPort = (p: unknown): p is number =>
@@ -44,6 +47,7 @@ export function parseClubRemoteSettings(raw: unknown, iface?: string | null): Cl
     port: isValidPort(o.port) ? o.port : DEFAULT_CLUB_REMOTE.port,
     https: typeof o.https === 'boolean' ? o.https : DEFAULT_CLUB_REMOTE.https,
     theme: isTrainingTheme(o.theme) ? o.theme : DEFAULT_CLUB_REMOTE.theme,
+    bodyZones: o.bodyZones === true,
   };
 }
 
@@ -64,13 +68,13 @@ export function saveClubRemoteSettings(s: ClubRemoteSettings): void {
     localStorage.setItem(INTERFACE_KEY, s.iface);
     localStorage.setItem(
       SETTINGS_KEY,
-      JSON.stringify({ port: s.port, https: s.https, theme: s.theme })
+      JSON.stringify({ port: s.port, https: s.https, theme: s.theme, bodyZones: s.bodyZones })
     );
   } catch {
     /* stockage indisponible */
   }
 }
 
-/** Réglages réseau modifiés : il faut redémarrer la saisie distante pour les appliquer */
-export const networkChanged = (a: ClubRemoteSettings, b: ClubRemoteSettings): boolean =>
-  a.iface !== b.iface || a.port !== b.port || a.https !== b.https;
+/** Réseau ou zones du corps modifiés : il faut redémarrer la saisie distante pour les appliquer */
+export const restartNeeded = (a: ClubRemoteSettings, b: ClubRemoteSettings): boolean =>
+  a.iface !== b.iface || a.port !== b.port || a.https !== b.https || a.bodyZones !== b.bodyZones;

@@ -1121,8 +1121,7 @@ class RefereeApp extends RefereeAppBase {
       this.restSeconds = Math.max(0, data.restSeconds);
       this.updateRestButton();
     }
-    if (typeof data.scoreLimit === 'number')
-      this.scoreLimit = data.scoreLimit; // cartons P (#2214)
+    if (typeof data.scoreLimit === 'number') this.scoreLimit = data.scoreLimit; // cartons P (#2214)
     if (data.passivityRanks !== undefined) this.passivityRanks = data.passivityRanks; // t.124.3, FFE M15+
 
     if (data.trainingCustomRules !== undefined) {
@@ -1324,10 +1323,7 @@ class RefereeApp extends RefereeAppBase {
 
   showPoolCompleteOverlay() {
     document.getElementById('pool-complete-overlay').classList.add('visible');
-  }
-
-  hidePoolCompleteOverlay() {
-    document.getElementById('pool-complete-overlay').classList.remove('visible');
+    BPRefereeLists.refreshSignatureLock(this);
   }
 
   goToSignature() {
@@ -1348,6 +1344,7 @@ class RefereeApp extends RefereeAppBase {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json();
       const pending = BPRefereeLists.pendingMatches(data);
+      BPRefereeLists.setSignatureLock(this, data.tableauStarted);
       // Fusionner dans this.matches pour que selectMatch() fonctionne
       BPRefereeLists.mergeMatches(this.matches, pending);
       this.allMatches = pending;
@@ -1430,6 +1427,7 @@ class RefereeApp extends RefereeAppBase {
       T: window.T,
       escHtml,
       bpIcon,
+      tableauStarted: this.tableauStarted,
       arenaNum: this.arenaNumber || document.getElementById('arena-number').textContent,
     });
   }
