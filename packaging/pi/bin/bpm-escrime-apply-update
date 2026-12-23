@@ -1,0 +1,92 @@
+#!/bin/bash
+# BPM - Escrime : assistant root de mise à jour du serveur Raspberry Pi.
+#
+# Le serveur (utilisateur bpm) dépose le .deb vérifié et son SHA-256 dans update/ ; ce script, seul
+# à avoir les droits, revérifie le fichier, garde le .deb précédent, installe, redémarre le service
+# et attend l'annonce « prêt ». Sinon il réinstalle le .deb précédent. Ne restaure pas les données :
+# la sauvegarde faite avant la mise à jour reste restaurable depuis la console.
+#
+# Chemins et commandes surchargeables par l'environnement : tests seulement.
+set -u
+
+BASE="${BPM_UPDATE_BASE:-/var/lib/bpm-escrime}"
+UPDATE_DIR="$BASE/update"
+ROLLBACK_DIR="$BASE/rollback"
+PENDING="$UPDATE_DIR/pending.deb"
+PENDING_SHA="$UPDATE_DIR/pending.deb.sha256"
+CURRENT="$ROLLBACK_DIR/current.deb"
+PREVIOUS="$ROLLBACK_DIR/previous.deb"
+SERVICE="${BPM_SERVICE:-bpm-escrime-server}"
+READY_MARK="${BPM_READY_MARK:-[Headless] Prêt}"
+READY_TIMEOUT="${BPM_READY_TIMEOUT:-120}"
+INSTALL_CMD="${BPM_INSTALL_CMD:-apt-get install -y --allow-downgrades}"
+SYSTEMCTL="${BPM_SYSTEMCTL:-systemctl}"
+JOURNALCTL="${BPM_JOURNALCTL:-journalctl}"
+SLEEP="${BPM_SLEEP:-sleep}"
+LOG_TAG="bpm-escrime-update"
+
+# Journal ordinaire (journalctl), jamais le journal de sécurité de BPM
+log() { logger -t "$LOG_TAG" -- "$*" 2>/dev/null || echo "$LOG_TAG: $*" >&2; }
+
+discard_pending() { rm -f "$PENDING" "$PENDING_SHA"; }
+
+ready() {
+  # Annonce « prêt » du service depuis le redémarrage
+  "$JOURNALCTL" -u "$SERVICE" --since "$1" --no-pager 2>/dev/null | grep -qF -- "$READY_MARK"
+}
+
+wait_ready() {
+  local since="$1" waited=0
+  while [ "$waited" -lt "$READY_TIMEOUT" ]; do
+    ready "$since" && return 0
+    "$SLEEP" 2
+    waited=$((waited + 2))
+  done
+  return 1
+}
+
+[ -f "$PENDING" ] || exit 0
+
+# 1. Le SHA-256 déposé avec le fichier doit correspondre : le serveur a vérifié, on revérifie
+expected="$(cut -d' ' -f1 "$PENDING_SHA" 2>/dev/null | tr 'A-F' 'a-f')"
+actual="$(sha256sum "$PENDING" | cut -d' ' -f1)"
+if [ -z "$expected" ] || [ "$expected" != "$actual" ]; then
+  log "mise à jour refusée : SHA-256 du fichier déposé incorrect"
+  discard_pending
+  exit 1
+fi
+
+# 2. Pas de mise à jour sans paquet de retour arrière
+if [ ! -f "$CURRENT" ]; then
+  log "mise à jour refusée : aucun paquet précédent conservé (rollback/current.deb absent)"
+  discard_pending
+  exit 1
+fi
+cp -f "$CURRENT" "$PREVIOUS"
+
+# 3. Installation puis redémarrage
+since="$(date '+%Y-%m-%d %H:%M:%S')"
+if ! $INSTALL_CMD "$PENDING"; then
+  log "installation échouée : retour au paquet précédent"
+  $INSTALL_CMD "$PREVIOUS" && "$SYSTEMCTL" restart "$SERVICE"
+  discard_pending
+  exit 1
+fi
+"$SYSTEMCTL" restart "$SERVICE"
+
+# 4. Le service doit annoncer « prêt » dans le délai, sinon retour arrière
+if wait_ready "$since"; then
+  mv -f "$PENDING" "$CURRENT"
+  rm -f "$PENDING_SHA"
+  log "mise à jour installée"
+  exit 0
+fi
+log "le service n'a pas annoncé « prêt » en ${READY_TIMEOUT} s : retour au paquet précédent"
+if $INSTALL_CMD "$PREVIOUS"; then
+  "$SYSTEMCTL" restart "$SERVICE"
+  log "retour arrière effectué"
+else
+  log "retour arrière échoué : intervention nécessaire"
+fi
+discard_pending
+exit 1

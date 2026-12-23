@@ -1,0 +1,22 @@
+[Unit]
+Description=BPM - Escrime (serveur de salle, --server)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=bpm
+Group=bpm
+StateDirectory=bpm-escrime
+Environment=HOME=/var/lib/bpm-escrime
+ExecStart=/usr/bin/bpm-escrime --server --headless --ozone-platform=headless
+Restart=on-failure
+RestartSec=5
+# Aucun droit en plus : le service n'installe rien (la mise à jour passe par bpm-escrime-update)
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/bpm-escrime
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
