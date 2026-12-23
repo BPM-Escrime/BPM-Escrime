@@ -31,6 +31,7 @@ import { uniqueById } from '../matchQueue';
 export interface MatchRouteContext extends PoolRouteContext {
   readonly arenaMatchQueue: Map<string, ArenaMatch[]>;
   readonly poolMatchArenaOverrides: Map<string, string>;
+  readonly sessionBlackCardEnabled: boolean;
   readonly sessionBlackCards: Map<string, BlackCardRecord>;
   applySmartMatchOrder(matches: Match[]): Match[];
   arenaHomePoolId(arena: Arena): string | undefined;
