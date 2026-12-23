@@ -4221,7 +4221,12 @@ d'arène, sauf <code>toggle_swap</code>).</p>
 <tr>
 <td><code>dt_call</code> / <code>dt_cancel</code></td>
 <td>tablette</td>
-<td>Notification DT dans l'application.</td>
+<td>Notification DT dans l'application ; <code>incident</code> = <code>material</code> ou <code>other</code> transmet le motif et marque le combat interrompu.</td>
+</tr>
+<tr>
+<td><code>resume_incident</code></td>
+<td>tablette</td>
+<td>Lève l'interruption du combat (matériel, autre) tenue par le serveur (<a href="../../developpeurs/adr/0105-incident-arbitrage/">ADR-0105</a>).</td>
 </tr>
 <tr>
 <td><code>change_referee</code></td>
@@ -4426,7 +4431,7 @@ le renderer Electron par l'abonnement <code>onRemoteClients</code> du contrat d'
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="o">|</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kr">type</span><span class="o">:</span><span class="w"> </span><span class="s1">'refresh'</span><span class="w"> </span><span class="p">}</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="o">|</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kr">type</span><span class="o">:</span><span class="w"> </span><span class="s1">'navigate'</span><span class="p">;</span><span class="w"> </span><span class="nx">url</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="p">}</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="o">|</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kr">type</span><span class="o">:</span><span class="w"> </span><span class="s1">'message'</span><span class="p">;</span><span class="w"> </span><span class="nx">text</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">;</span><span class="w"> </span><span class="nx">duration?</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="w"> </span><span class="p">}</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span><span class="o">|</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kr">type</span><span class="o">:</span><span class="w"> </span><span class="s1">'ping'</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span><span class="o">|</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kr">type</span><span class="o">:</span><span class="w"> </span><span class="s1">'ping'</span><span class="w"> </span><span class="p">};</span>
 </code></pre></div>
 <p>Chaque client écoute <code>socket.on('server:command', cmd =&gt; { ... })</code> et réagit immédiatement.
 « Tout actualiser » envoie un <code>reload</code> à tous les écrans.</p>
@@ -4561,7 +4566,7 @@ Socket.IO <code>createPublicParser</code>).</p>
 <ul>
 <li>Au démarrage, <code>remote/pageStore.ts</code> extrait chaque <code>&lt;script&gt;</code> inline (client socket.io
   compris) vers un asset <code>/_a/&lt;hash&gt;.js</code> (<code>Cache-Control: public, max-age=31536000,
-  immutable</code>, dédupliqué entre pages) ; plus aucun script inline ⇒ CSP fixe
+immutable</code>, dédupliqué entre pages) ; plus aucun script inline ⇒ CSP fixe
   <code>script-src 'self'</code> (sans nonce). Une page qui garde un bloc inline non extractible (ex.
   JSON) retombe sur le nonce par réponse (#1149).</li>
 <li>Pages et <code>common.js</code>/<code>i18n.js</code>/<code>app.js</code>/<code>styles.css</code> sont pré-compressés (brotli q9 + gzip),
