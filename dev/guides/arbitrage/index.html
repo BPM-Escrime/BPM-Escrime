@@ -3786,8 +3786,10 @@ gère les pistes.</p>
   25 par défaut, réglable dans la formule (15 à 50).</li>
 <li><strong>Carton avant le départ du chrono</strong> (B/J/R, toutes armes) : le match s'ouvre chrono
   arrêté et les touches de pénalité comptent ; <strong>Démarrer</strong> lance ensuite le chrono.</li>
-<li><strong>Appui long</strong> sur un bouton carton : retire le dernier carton du tireur et restitue
-  les points accordés. Appui long sur <strong>P</strong> : retire le dernier carton de passivité.</li>
+<li><strong>Carton enregistré</strong> dès qu'il est donné (journal de l'épreuve) : la tablette ne le retire
+  plus (appui long, <strong>Annuler</strong>). Le Directoire technique l'annule au poste (saisie du score du
+  match) ; le carton noir s'annule en réintégrant le tireur. Au serveur d'entraînement, l'appui
+  long retire encore le dernier carton et restitue les points.</li>
 <li><strong>Vainqueur du P-noir</strong> : meilleur score ; à égalité, le mieux classé au départ ; sinon
   tirage au sort. Au tableau, dès M15 (FFE, règlement de l'arbitrage 4.3.2), « au départ »
   désigne le rang du tirage du tableau en cours ; en poule, en M13 et moins, ou sans rang du
@@ -3865,7 +3867,8 @@ fautes du 1ᵉʳ groupe, <strong>R</strong> celles des 2ᵉ et 3ᵉ groupes ; le
 </tr>
 </tbody>
 </table>
-<p>La tablette donne le rouge au 3ᵉ groupe ; à la récidive, l'arbitre donne le noir par <strong>N</strong>.
+<p>La tablette donne le rouge au 3ᵉ groupe ; à la récidive, elle ouvre la confirmation du carton
+noir.
 Le logiciel applique les articles t.165 à t.169 en entier, y compris pour les cartons des
 relais par équipes. Le motif est annoncé sur l'écran d'arène, avec mention « revalorisation »
 quand un blanc devient jaune (Sabre Laser). <strong>Annuler</strong> = carton donné sans annonce.</p>
@@ -3968,8 +3971,9 @@ vainqueur.</p>
 </table>
 <p>La sortie est enregistrée dans le match et annoncée à l'arène si l'annonce est active.</p>
 <h3 id="38-annuler">3.8 Annuler<a class="headerlink" href="#38-annuler" title="Permanent link">&para;</a></h3>
-<p><strong>Annuler</strong> restaure l'état avant la dernière action (touche, carton, sortie) : scores,
-cartons, historique des fautes, état mort subite. Jusqu'à <strong>10</strong> actions.</p>
+<p><strong>Annuler</strong> restaure l'état avant la dernière action (touche, sortie) : scores, historique des
+fautes, état mort subite. Une action qui a donné un carton enregistré ne s'annule pas (Directoire
+technique ; au serveur d'entraînement, elle s'annule). Jusqu'à <strong>10</strong> actions.</p>
 <h3 id="39-terminer">3.9 Terminer<a class="headerlink" href="#39-terminer" title="Permanent link">&para;</a></h3>
 <p><strong>Terminer</strong> → pause du chrono → fenêtre « Confirmez-vous la fin de ce match ? » avec
 le score (rouge – vert).</p>
@@ -4110,9 +4114,9 @@ puis les assistants dans l'ordre, puis la vidéo ; aucun rôle n'est affiché.</
 </table>
 <p>Appareils de piste (Favero, SG…) via le protocole Cyrano : voir <a href="../../reference/cyrano/">Appareils de piste — protocole Cyrano (EFP1 / EFP1.1)</a>.
 Appareil <strong>maître et en ligne</strong> : l'appareil fait foi. La tablette ne peut plus ajouter ni
-points ni cartons (jaune, rouge, noir, P) ; une notification l'explique. Le retrait (appui
-long sur le bouton carton, −1) reste permis pour corriger. L'application refuse aussi tout
-point ou carton ajouté depuis la tablette ; un carton noir refusé (appareil passé en ligne
+points ni cartons (jaune, rouge, noir, P) ; une notification l'explique. Retirer un point reste
+permis pour corriger ; les cartons, eux, ne se retirent plus à la tablette. L'application refuse
+aussi tout point ajouté, et tout carton ajouté ou retiré, depuis la tablette ; un carton noir refusé (appareil passé en ligne
 entre-temps) est retiré et le combat continue.</p>
 <p>Mode Club en séance : en arrivant sur la piste, la tablette demande la carte de club du
 tireur A puis du tireur B (caméra ou code en clair, chaque carte peut être passée) ; bouton

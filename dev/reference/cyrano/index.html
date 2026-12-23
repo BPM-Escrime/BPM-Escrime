@@ -3802,12 +3802,11 @@ et la vue arbitre ouverte sur le même match les recopie (score, cartons, chrono
 </table>
 <p><strong>L'appareil fait foi</strong> (appareil maître et en ligne, décision de l'auteur du ticket) : sur la
 tablette, l'ajout de points <strong>et</strong> de cartons (jaune, rouge, noir, P) est bloqué, avec une
-notification ; le retrait reste permis pour corriger. Côté serveur, une action de la tablette qui
-<strong>ajoute</strong> un carton ou un point est refusée : <code>update_score</code> dont les cartons s'allongent
-(comptage par type, <code>cyranoLock.ts</code>) → ajouts ignorés, retraits gardés (<code>keepRemovals</code> : remplacer
-un jaune par un rouge garde le retrait du jaune), la tablette reçoit en retour les cartons de
-l'arène (<code>source: 'device'</code>) ; scores bornés aux scores actuels (<code>lockedScore</code>) ; <code>add_card</code>
-refusé ; carton noir pris en compte envoyé avec la fin de match (<code>POST /api/matches/:id/finish</code>,
+notification ; retirer un point reste permis pour corriger, mais aucun carton ne se retire à la
+tablette (<a href="../../developpeurs/adr/0104-cartons-individuels-moteur/">ADR-0104</a>). Côté serveur, un <code>update_score</code> dont
+les cartons changent (ajout ou retrait, <code>cyranoLock.ts</code>) → cartons ignorés, la tablette reçoit en
+retour ceux de l'arène (<code>source: 'device'</code>) ; scores bornés aux scores actuels (<code>lockedScore</code>) ;
+<code>add_card</code> refusé ; carton noir pris en compte envoyé avec la fin de match (<code>POST /api/matches/:id/finish</code>,
 <code>blackCardFencer</code>) → <code>409 cyrano_master_lock</code>, la tablette retire alors le carton et le combat
 continue. Les entrées
 de l'appareil (<code>cyrano:&lt;piste&gt;</code>) passent toujours. Appareil hors ligne, piste en afficheur ou en

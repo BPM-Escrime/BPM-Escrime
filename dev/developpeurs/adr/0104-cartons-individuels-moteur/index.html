@@ -3072,7 +3072,7 @@
 
 <h1 id="adr-0104--les-cartons-des-matchs-individuels-passent-par-le-moteur">ADR-0104 — Les cartons des matchs individuels passent par le moteur<a class="headerlink" href="#adr-0104--les-cartons-des-matchs-individuels-passent-par-le-moteur" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Proposée (questions tranchées par le mainteneur le 2026-12-22)</li>
+<li><strong>Statut</strong> : Acceptée (2026-12-22) ; amendée le 2026-12-22 (noir de fin de match avec <code>score</code> ; type envoyé par la tablette sans motif ; validé par le mainteneur) ; amendée le 2026-12-23 (§ 6 : plus de clé étrangère vers <code>matches</code> ; § 4 : noir en barrage sans score ; validé par le mainteneur)</li>
 <li><strong>Date</strong> : 2026-12-22</li>
 <li><strong>Tickets</strong> : #2187 ; suite annoncée par l'<a href="../0028-cartons-equipe-moteur/">ADR-0028</a> (question 7)</li>
 </ul>
@@ -3086,12 +3086,14 @@ feuille ne porte pas le groupe, obligatoire d'après le t.163.</p>
 <li><strong>Commandes</strong> (<a href="../0008-nommage-contrat/">ADR-0008</a>), droit <code>score:write_pool</code> ou
    <code>score:write_tableau</code> ou <code>score:write_sabre_laser</code> selon le match (<a href="../0029-multi-poste-roles-bail/">ADR-0029</a>), outils MCP
    <code>give_match_card</code> et <code>cancel_match_card</code> :</li>
-<li><code>giveMatchCard { competitionId, matchId, side: 'A' | 'B', reason?, type?, dryRun?,
+<li><code>giveMatchCard { competitionId, matchId, side: 'A' | 'B', reason?, type?, score?, dryRun?,
 expectedRevision?, commandId? }</code> : exactement un de <code>reason</code> (type calculé par
-     <code>determineCardType</code> sur les cartons du tireur dans le match) ou <code>type</code> (appareil de piste,
-     sans motif, ou carton P) ;</li>
+     <code>determineCardType</code> sur les cartons du tireur dans le match) ou <code>type</code> <em>(amendé le
+     2026-12-22, remplace « appareil de piste, sans motif, ou carton P »)</em> (sans motif connu :
+     appareil, tablette, noir de fin de match ; ou carton P) ;</li>
 <li><code>cancelMatchCard</code>, écran et MCP seulement (ADR-0028 § 1) ; un noir s'annule par <code>reinstateFencer</code>
-     (ADR-0028 § 4).</li>
+     (ADR-0028 § 4).
+     <em>(Amendé le 2026-12-22, ajout)</em> <code>score { scoreA, scoreB }</code> : carton noir de fin de match (§ 4).</li>
 <li><strong>Journal</strong> : <code>MatchCardGiven { matchId, fencerId, cardId, type, reason | null }</code> et
    <code>MatchCardCancelled { matchId, cardId }</code>. Groupe, points et exclusion se recalculent.</li>
 <li><strong>Score</strong> : aucun effet automatique (ADR-0028 § 3).</li>
@@ -3099,28 +3101,47 @@ expectedRevision?, commandId? }</code> : exactement un de <code>reason</code> (t
    (<a href="../0016-retrait-reintegration-tireur/">ADR-0016</a>, <code>reason: 'exclusion'</code>, <code>blackCard: true</code>).
    Le sort de ses résultats suit les règles de classement existantes, inchangées ; les points des
    adversaires ne sont conservés que dans un Tour Quest avec <code>questExcludedKeepsPoints</code>
-   (<a href="../0052-quest-exclu-points-adversaires/">ADR-0052</a>).</li>
+   (<a href="../0052-quest-exclu-points-adversaires/">ADR-0052</a>).
+   <em>(Amendé le 2026-12-22, ajout)</em> En fin de match, la tablette et l'appareil donnent le noir avec
+   le score du moment (<code>score</code>). Le moteur écrit ce score avec la mention exclusion (<code>recordScore</code>,
+   statut <code>exclusion</code>, <code>blackCard</code>) et le carton dans la même transaction. Un tireur déjà retiré
+   garde alors son retrait ; le carton et le score sont enregistrés.
+   <em>(Amendé le 2026-12-23, ajout)</em> Match de barrage : il n'accepte pas d'exclusion
+   (<a href="../0049-barrage-ex-aequo/">ADR-0049</a>). <code>giveMatchCard</code> y enregistre le carton noir et
+   retire le tireur <strong>sans écrire de score</strong>, même si <code>score</code> est fourni. Le DT relance le barrage
+   comme le prévoit l'ADR-0049, inchangée.</li>
 <li><strong>Cartons P</strong> : règles de l'<a href="../0028-cartons-equipe-moteur/">ADR-0028</a> § 5 bis (élimination
    directe, escrime olympique). Ils passent par <code>giveMatchCard</code> avec <code>type</code>, refusé sur un match
    de poule ou hors escrime olympique.</li>
 <li><strong>Stockage</strong> : table <code>match_cards</code>. Migration : <code>reason</code> et <code>card_group</code> deviennent
    facultatifs (carton d'appareil sans motif, affiché « groupe à compléter »). Les lignes
-   existantes restent telles quelles, sans événement fabriqué.</li>
+   existantes restent telles quelles, sans événement fabriqué.
+   <em>(Amendé le 2026-12-23, ajout)</em> La migration retire aussi la clé étrangère de <code>match_cards</code>
+   vers <code>matches</code> : les matchs des tableaux de classement, de la consolante et de barrage ne
+   vivent que dans l'état de session. Leurs cartons sont enregistrés sous l'identifiant
+   <code>&lt;competitionId&gt;-&lt;matchId&gt;</code>, et la commande trouve leurs tireurs dans l'état de session. La
+   suppression en cascade devient une purge explicite dans le code (matchs, poules, phases,
+   tireurs, copie d'une seule épreuve).</li>
 <li><strong>Chemins</strong> : écran, tablette (<code>source: 'tablet'</code>), appareils (<code>cyrano</code>, <code>opp2</code>, par
    différence des compteurs) et MCP appellent les mêmes commandes, au moment du carton.
+   <em>(Amendé le 2026-12-22, remplace « au moment du carton » pour le noir de fin de match de la
+   tablette et de l'appareil)</em> Celui-ci part avec le score (§ 4).
    <code>recordMatchEvents</code> ne porte plus que touches, sorties et chrono.
    <code>replaceSimulatedMatchEvents</code> et l'entraînement ne changent pas.</li>
 </ol>
 <h2 id="questions-tranchées-le-2026-12-22-choix-recommandés-retenus">Questions tranchées (le 2026-12-22, choix recommandés retenus)<a class="headerlink" href="#questions-tranchées-le-2026-12-22-choix-recommandés-retenus" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>Tablette</strong> : elle envoie le motif avec chaque carton (évolution de <code>arena_control</code>).</li>
+<li><strong>Tablette</strong> : <em>(amendé le 2026-12-22, remplace « elle envoie le motif avec chaque carton »)</em>
+   elle envoie le motif quand elle en a un (évolution de <code>arena_control</code>). Sans motif (annonce
+   désactivée, sélecteur fermé, Sabre Laser dont les motifs de tablette n'ont pas de code), elle
+   envoie le type : carton « groupe à compléter ».</li>
 <li><strong>Groupe à compléter</strong> : pas de commande dédiée ; annuler le carton puis le redonner avec son
    motif.</li>
 <li><strong>Escalade</strong> : limitée au match (t.159).</li>
 </ol>
 <h2 id="amendements">Amendements<a class="headerlink" href="#amendements" title="Permanent link">&para;</a></h2>
 <p>ADR-0028 § 5 bis (carton P individuel) et ADR-0016 (chemins du carton noir), amendées dans la
-même PR, validés par le mainteneur le 2026-12-22 ; effet avec le lot des commandes.</p>
+même PR, validés par le mainteneur le 2026-12-22.</p>
 <h2 id="conséquences">Conséquences<a class="headerlink" href="#conséquences" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Le journal grossit d'un événement par carton ; les cartons survivent à un rejeu.</li>

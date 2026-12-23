@@ -4388,6 +4388,16 @@ Ne plus ajouter d'appel direct à <code>window.electronAPI</code> pour une opér
 <td><code>list_match_timings</code>, <code>list_remote_events</code></td>
 </tr>
 <tr>
+<td><code>giveMatchCard</code></td>
+<td>commande — carton d'un match individuel : motif (type calculé) ou type ; noir = retrait dans la même transaction, avec <code>score</code> en fin de match (<a href="../adr/0104-cartons-individuels-moteur/">ADR-0104</a>)</td>
+<td><code>give_match_card</code></td>
+</tr>
+<tr>
+<td><code>cancelMatchCard</code></td>
+<td>commande — annule un carton de match ; le noir s'annule par <code>reinstateFencer</code></td>
+<td><code>cancel_match_card</code></td>
+</tr>
+<tr>
 <td><code>getMatchCards</code></td>
 <td>requête</td>
 <td><code>get_match_cards</code></td>
@@ -4654,8 +4664,8 @@ dans la fiche du tireur, abandon / forfait / exclusion (carton noir) d'un match 
 <code>recordScore</code>, <code>blackCard</code> compris) et retrait au tableau passent par les commandes
 (<code>useFencerWithdrawal</code>) ; repli local seulement hors moteur (<code>unsupported_format</code>, <code>unavailable</code>).
 Étape 3 faite : carton noir de la tablette (fin de match, fin hors arène) et exclusion signalée
-par l'appareil (statut E) passent par <code>recordScore</code> avec <code>specialStatus: 'exclusion'</code> et
-<code>blackCard</code> (score et retrait sous une commande, contrôle avant l'ACK compris) ; abandon de
+par l'appareil (statut E) passent par <code>giveMatchCard</code> avec <code>score</code> (carton, score et retrait sous
+une commande, <a href="../adr/0104-cartons-individuels-moteur/">ADR-0104</a> ; contrôle avant l'ACK compris) ; abandon de
 l'appareil confirmé par le DT par <code>withdrawFencer</code> ; abandon / forfait / exclusion sur la feuille
 de poule par <code>recordScore</code> ; annulation du carton noir par <code>reinstateFencer</code>
 (<code>reinstateByCommand</code>), le match interrompu étant rouvert par l'arène. L'écran relit l'épreuve sur <code>journal:appended</code>
