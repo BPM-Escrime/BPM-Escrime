@@ -438,7 +438,7 @@ export function createStationServer(opts: StationServerOptions): StationServer {
           LogCategory.NETWORK,
           `[StationServer] Mode serveur en marche sur le port ${candidate}` +
             (opts.runOverride !== undefined
-              ? ` (--server : écoute ${hosts.join(', ')}, ${s.useHttps ? 'HTTPS' : 'HTTP'}, accès : boucle locale et réseaux privés des interfaces actives)`
+              ? ` (--server : écoute ${hosts.join(', ')}, ${s.useHttps ? 'HTTPS' : 'HTTP'}, accès : boucle locale et réseau autorisé — plage de l'assistant, sinon réseaux privés des interfaces actives)`
               : '')
         );
         return;

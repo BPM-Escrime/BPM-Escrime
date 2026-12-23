@@ -34,6 +34,16 @@ describe('station-setup.json', () => {
       JSON.stringify({ allowedSubnet: '0.0.0.0/0', completedAt: '2026-12-18T10:00:00Z' })
     );
     expect(setupSubnet(d)).toBeNull();
+    // Plage publique écrite à la main : refusée aussi, repli
+    fs.writeFileSync(
+      path.join(d, 'station-setup.json'),
+      JSON.stringify({ allowedSubnet: '8.8.8.0/24' })
+    );
+    expect(setupSubnet(d)).toBeNull();
+    fs.writeFileSync(
+      path.join(d, 'station-setup.json'),
+      JSON.stringify({ allowedSubnet: '0.0.0.0/0', completedAt: '2026-12-18T10:00:00Z' })
+    );
     expect(readStationSetup(d).completedAt).toBe('2026-12-18T10:00:00Z');
   });
   it("écriture relue sans redémarrage et avis d'écriture", () => {

@@ -44,8 +44,15 @@ describe('validateAllowedSubnet', () => {
       problem: 'excludes_client',
     });
   });
-  it('admet la boucle locale (console du poste)', () => {
-    expect(validateAllowedSubnet('10.0.0.0/24', '127.0.0.1').ok).toBe(true);
+  it("refuse depuis la boucle locale : la plage doit contenir l'adresse du navigateur", () => {
+    expect(validateAllowedSubnet('10.0.0.0/24', '127.0.0.1')).toEqual({
+      ok: false,
+      problem: 'excludes_client',
+    });
+    expect(validateAllowedSubnet('10.0.0.0/24', undefined)).toEqual({
+      ok: false,
+      problem: 'excludes_client',
+    });
   });
 });
 

@@ -398,6 +398,21 @@ d('Poste : réglages', () => {
       expect(state).toMatchObject({ done: true, allowedSubnet: null });
     });
 
+    it("n'écrit ni rôle ni mot de passe, ni journal de sécurité ; journal ordinaire sans secret (§§ 6, 7)", async () => {
+      const before = {
+        settings: await op('getStationSettings'),
+        files: fs.readdirSync(dir).sort(),
+      };
+      const info = vi.spyOn(logger, 'info');
+      await op('completeFirstSetup', { allowedSubnet: '192.168.1.0/24' }, at('192.168.1.20'));
+      expect(await op('getStationSettings')).toEqual(before.settings);
+      // Seul station-setup.json apparaît : ni comptes, ni journal de sécurité
+      expect(fs.readdirSync(dir).sort()).toEqual([...before.files, 'station-setup.json'].sort());
+      const lines = info.mock.calls.map(c => c.join(' ')).filter(l => l.includes('[Assistant]'));
+      expect(lines).toHaveLength(1);
+      expect(lines[0]).not.toMatch(/mot de passe|password|token|jeton/i);
+    });
+
     it('sans adresse d’appelant (hors réseau) : plage refusée', async () => {
       const e = await refusal(op('completeFirstSetup', { allowedSubnet: '192.168.1.0/24' }));
       expect(e).toMatchObject({ code: 'invalid_input' });

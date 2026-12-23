@@ -7,7 +7,11 @@
  */
 import fs from 'fs';
 import path from 'path';
-import { parseSubnet, type Subnet } from '../../shared/domain/stations/networkGuard';
+import {
+  isPrivateSubnet,
+  parseSubnet,
+  type Subnet,
+} from '../../shared/domain/stations/networkGuard';
 
 const FILE = 'station-setup.json';
 
@@ -26,7 +30,8 @@ function sanitize(raw: unknown): StationSetup {
   const r = raw as Record<string, unknown>;
   const out: StationSetup = {};
   // Une plage invalide au rechargement est ignorée : repli, jamais « tout » (ADR-0099 § 5)
-  if (typeof r.allowedSubnet === 'string' && parseSubnet(r.allowedSubnet)) {
+  const subnet = typeof r.allowedSubnet === 'string' ? parseSubnet(r.allowedSubnet) : null;
+  if (typeof r.allowedSubnet === 'string' && subnet && isPrivateSubnet(subnet)) {
     out.allowedSubnet = r.allowedSubnet;
   }
   if (typeof r.completedAt === 'string' && !Number.isNaN(Date.parse(r.completedAt))) {
