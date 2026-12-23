@@ -33,16 +33,16 @@ avec un simple navigateur.
 3. **Démarrer**, puis saisir les touches (**+1 / +3 / +5**) et les cartons (**B J R N** ou **P**).
 4. **Terminer**, puis **Confirmer**. Match suivant.
 
-| Geste | Effet |
-|---|---|
-| Tap +1/+3/+5 | Ajoute des points |
-| Appui long +1/+3/+5 | Retire des points |
-| Appui long carton | Retire le dernier carton |
-| Tap chrono | Pause / reprise |
-| Appui long chrono | Remise à zéro |
-| Annuler | Annule la dernière action (jusqu'à 10) |
-| ⇄ | Inverse rouge/vert |
-| 📣 | Appel DT (appui long = annuler) |
+| Geste               | Effet                                                                                                |
+| ------------------- | ---------------------------------------------------------------------------------------------------- |
+| Tap +1/+3/+5        | Ajoute des points                                                                                    |
+| Appui long +1/+3/+5 | Retire des points                                                                                    |
+| Appui long carton   | Aucun retrait : carton enregistré, le Directoire technique l'annule au poste (entraînement : retire) |
+| Tap chrono          | Pause / reprise                                                                                      |
+| Appui long chrono   | Remise à zéro                                                                                        |
+| Annuler             | Annule la dernière action (jusqu'à 10)                                                               |
+| ⇄                   | Inverse rouge/vert                                                                                   |
+| 📣                  | Appel DT (appui long = annuler)                                                                      |
 
 ![Tablette d'arbitre pendant un match](screenshots/27-tablette-arbitre.png)
 
@@ -101,24 +101,24 @@ ses résultats.
 
 ## 3. Pages disponibles
 
-| Adresse | Appareil | Accès |
-|---|---|---|
-| `/` (redirige vers `/lobby`) | Écran d'accueil / salle d'attente | libre |
-| `/arene{N}` | TV de l'arène : score, chrono, cartons, photos, annonces | libre |
-| `/arene{N}/arbitre` | Tablette d'arbitrage | mot de passe d'arène |
-| `/arene{N}/poule` | Feuille de poule + signatures | mot de passe d'arène |
-| `/arene{N}/public` | Smartphone spectateur | libre |
-| `/arene{N}/overlay` | Overlay OBS / vMix (`/overlay-config` pour le configurer) | libre |
-| `/arene{N}/matchs` | Ordre des matchs | libre |
-| `/arene{N}/journal` | Journal du match en cours | libre |
-| `/equipe{N}`, `/equipe{N}/arbitre` | Sabre Laser équipe (format arène) | arbitre : mot de passe |
-| `/kiosk` | Affichage public (tableau, poules, classement), configurable | libre |
-| `/poule-ocr` | Saisie d'une feuille de poule par photo (reconnaissance de texte) | avec mot de passe |
-| `/appel` | Pointage tireurs/arbitres | mot de passe d'appel obligatoire |
-| `/formateur` | Commentaires des formateurs sur les arbitres | mot de passe formateur (option à activer) |
-| `/inscription` | Pré-inscription tireur | selon ouverture |
-| `/competition/:id/results` | Résultats publics : classement final, tableau (finale en haut), poules ; liste des tireurs pour la fiche individuelle | libre |
-| `/competition/:id/checkin` | Pointage autonome du tireur (QR « Partager ») : numéro de licence + date de naissance | libre ; les essais ratés sont limités |
+| Adresse                            | Appareil                                                                                                              | Accès                                     |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `/` (redirige vers `/lobby`)       | Écran d'accueil / salle d'attente                                                                                     | libre                                     |
+| `/arene{N}`                        | TV de l'arène : score, chrono, cartons, photos, annonces                                                              | libre                                     |
+| `/arene{N}/arbitre`                | Tablette d'arbitrage                                                                                                  | mot de passe d'arène                      |
+| `/arene{N}/poule`                  | Feuille de poule + signatures                                                                                         | mot de passe d'arène                      |
+| `/arene{N}/public`                 | Smartphone spectateur                                                                                                 | libre                                     |
+| `/arene{N}/overlay`                | Overlay OBS / vMix (`/overlay-config` pour le configurer)                                                             | libre                                     |
+| `/arene{N}/matchs`                 | Ordre des matchs                                                                                                      | libre                                     |
+| `/arene{N}/journal`                | Journal du match en cours                                                                                             | libre                                     |
+| `/equipe{N}`, `/equipe{N}/arbitre` | Sabre Laser équipe (format arène)                                                                                     | arbitre : mot de passe                    |
+| `/kiosk`                           | Affichage public (tableau, poules, classement), configurable                                                          | libre                                     |
+| `/poule-ocr`                       | Saisie d'une feuille de poule par photo (reconnaissance de texte)                                                     | avec mot de passe                         |
+| `/appel`                           | Pointage tireurs/arbitres                                                                                             | mot de passe d'appel obligatoire          |
+| `/formateur`                       | Commentaires des formateurs sur les arbitres                                                                          | mot de passe formateur (option à activer) |
+| `/inscription`                     | Pré-inscription tireur                                                                                                | selon ouverture                           |
+| `/competition/:id/results`         | Résultats publics : classement final, tableau (finale en haut), poules ; liste des tireurs pour la fiche individuelle | libre                                     |
+| `/competition/:id/checkin`         | Pointage autonome du tireur (QR « Partager ») : numéro de licence + date de naissance                                 | libre ; les essais ratés sont limités     |
 
 ![Écran d'arène](screenshots/29-ecran-arene.png)
 
@@ -132,19 +132,19 @@ OBS = `w` et `h` de l'adresse. Le configurateur de la saisie distante (volet **O
 `/overlay-config` génèrent l'adresse ; en HTTPS, OBS refuse le certificat du poste : activer l'affichage
 public HTTP (port de saisie + 1000), l'adresse proposée devient alors celle de ce port (en clair, réservée à l'affichage).
 
-| Paramètre | Effet | Saisie distante | `/overlay-config` |
-|---|---|:---:|:---:|
-| `w`, `h` | Dimensions du bandeau (px) | oui | oui |
-| `theme` | `transparent` (défaut), `dark`, `neon`, `light` | oui | oui |
-| `hide` | `timer`, `cards`, `club`, `phase`, combinables (`hide=club,phase`) | oui | oui |
-| `scores` | `outer` (défaut) : scores côté extérieur, `[Score·Nom] \| [Nom·Score]` ; `inner` : côté centre, `[Nom·Score] \| [Score·Nom]` | oui | oui |
-| `swap=1` | Inverse gauche et droite (noms, scores, couleurs) | oui | oui |
-| `logo` | URL http(s) d'un logo au-dessus du chrono. Son origine est ajoutée à `img-src` de cette page seule | oui | oui |
-| `holdresult` | Secondes d'affichage du résultat avant le match suivant (défaut 5, `0` = aucun délai) | oui | oui |
-| `scale` | Zoom de 0.5 à 3, mémorisé par le navigateur (`scale=1` pour l'annuler) | non | non |
-| `arena=N` | Piste, prioritaire sur celle de l'adresse | non | non |
-| `info` | Libellé sous le chrono : `phase` (défaut) affiche la phase du match (« Poule 3 », « Tableau de 32 », « Finale »…) et « Piste N » quand elle est inconnue ; `strip` : toujours « Piste N » ; `both` : « Piste 1 · Tableau de 32 » | non | non |
-| `label` | Texte imposé sous le chrono (80 caractères), prioritaire sur `info` | non | non |
+| Paramètre    | Effet                                                                                                                                                                                                                            | Saisie distante | `/overlay-config` |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------: | :---------------: |
+| `w`, `h`     | Dimensions du bandeau (px)                                                                                                                                                                                                       |       oui       |        oui        |
+| `theme`      | `transparent` (défaut), `dark`, `neon`, `light`                                                                                                                                                                                  |       oui       |        oui        |
+| `hide`       | `timer`, `cards`, `club`, `phase`, combinables (`hide=club,phase`)                                                                                                                                                               |       oui       |        oui        |
+| `scores`     | `outer` (défaut) : scores côté extérieur, `[Score·Nom] \| [Nom·Score]` ; `inner` : côté centre, `[Nom·Score] \| [Score·Nom]`                                                                                                     |       oui       |        oui        |
+| `swap=1`     | Inverse gauche et droite (noms, scores, couleurs)                                                                                                                                                                                |       oui       |        oui        |
+| `logo`       | URL http(s) d'un logo au-dessus du chrono. Son origine est ajoutée à `img-src` de cette page seule                                                                                                                               |       oui       |        oui        |
+| `holdresult` | Secondes d'affichage du résultat avant le match suivant (défaut 5, `0` = aucun délai)                                                                                                                                            |       oui       |        oui        |
+| `scale`      | Zoom de 0.5 à 3, mémorisé par le navigateur (`scale=1` pour l'annuler)                                                                                                                                                           |       non       |        non        |
+| `arena=N`    | Piste, prioritaire sur celle de l'adresse                                                                                                                                                                                        |       non       |        non        |
+| `info`       | Libellé sous le chrono : `phase` (défaut) affiche la phase du match (« Poule 3 », « Tableau de 32 », « Finale »…) et « Piste N » quand elle est inconnue ; `strip` : toujours « Piste N » ; `both` : « Piste 1 · Tableau de 32 » |       non       |        non        |
+| `label`      | Texte imposé sous le chrono (80 caractères), prioritaire sur `info`                                                                                                                                                              |       non       |        non        |
 
 Exemple : `/arene1/overlay?w=1920&h=80&hide=club,phase&holdresult=10`.
 
@@ -164,14 +164,14 @@ aussi servi sur le port d'affichage HTTP (sans arbitre, tireurs réduits aux cha
 
 Menu **Actions** de l'en-tête de la compétition, groupe **Épreuve** (**Informations générales**, **Arbitrage**) :
 
-| Option | Effet sur les tablettes |
-|---|---|
-| Arme de l'épreuve | Sabre Laser : touches +1/+3/+5, cartons B/J/R, mort subite à 10-10, 30 s supplémentaires. Fleuret, épée, sabre : touche +1, carton P (passivité), rouge = +1, 1 min supplémentaire. |
-| **Chrono poules (secondes)**, **Chrono tableau (secondes)** | Durée du chrono (180 s par défaut) |
-| **Activer le carton noir** | Affiche les boutons **N** (exclusion). Désactivé par défaut. |
-| **Activer la gestion des arbitres** | Affiche l'arbitre sur l'arène et permet de le changer depuis la tablette |
-| **Signature des combattants sur tablette (tableau)** | Les deux tireurs signent sur la tablette après chaque match de tableau |
-| **Activer les commentaires des formateurs d'arbitres** | Ouvre l'espace `/formateur` |
+| Option                                                      | Effet sur les tablettes                                                                                                                                                             |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Arme de l'épreuve                                           | Sabre Laser : touches +1/+3/+5, cartons B/J/R, mort subite à 10-10, 30 s supplémentaires. Fleuret, épée, sabre : touche +1, carton P (passivité), rouge = +1, 1 min supplémentaire. |
+| **Chrono poules (secondes)**, **Chrono tableau (secondes)** | Durée du chrono (180 s par défaut)                                                                                                                                                  |
+| **Activer le carton noir**                                  | Affiche les boutons **N** (exclusion). Désactivé par défaut.                                                                                                                        |
+| **Activer la gestion des arbitres**                         | Affiche l'arbitre sur l'arène et permet de le changer depuis la tablette                                                                                                            |
+| **Signature des combattants sur tablette (tableau)**        | Les deux tireurs signent sur la tablette après chaque match de tableau                                                                                                              |
+| **Activer les commentaires des formateurs d'arbitres**      | Ouvre l'espace `/formateur`                                                                                                                                                         |
 
 ### Panneau Saisie distante
 
@@ -183,10 +183,10 @@ kiosque, minuteur vocal (voix, paliers), webhook de notification.
 
 Paramètres ajoutés à l'adresse d'une page, mémorisés sur l'appareil :
 
-| Paramètre | Effet |
-|---|---|
-| `?cb=1` | Mode daltonien : vert → bleu, rouge → orange (tablette, arène, public, kiosque, feuille de poule). `?cb=0` le retire. Bouton 👁 sur la tablette d'arbitre. |
-| `?contrast=1` | Contraste projecteur : fond noir, texte blanc. `?contrast=0` le retire. |
+| Paramètre     | Effet                                                                                                                                                     |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `?cb=1`       | Mode daltonien : vert → bleu, rouge → orange (tablette, arène, public, kiosque, feuille de poule). `?cb=0` le retire. Bouton 👁 sur la tablette d'arbitre. |
+| `?contrast=1` | Contraste projecteur : fond noir, texte blanc. `?contrast=0` le retire.                                                                                   |
 
 Sur le poste : Paramètres → Affichage → **Vision des couleurs** et **Contraste**.
 
@@ -276,12 +276,12 @@ passe.
 2. Dans l'en-tête de l'application, cliquer sur **Outils**, puis **QR Code WiFi**.
 3. Remplir le formulaire :
 
-   | Champ | Description |
-   |---|---|
-   | **Nom du réseau (SSID)** | Nom exact du réseau Wi-Fi (majuscules et minuscules comptent) |
-   | **Type de sécurité** | WPA/WPA2/WPA3, WEP, ou Aucune (réseau ouvert) |
-   | **Mot de passe** | Masqué si la sécurité est « Aucune » |
-   | **Réseau masqué (SSID caché)** | À cocher si le nom du réseau n'est pas diffusé |
+   | Champ                          | Description                                                   |
+   | ------------------------------ | ------------------------------------------------------------- |
+   | **Nom du réseau (SSID)**       | Nom exact du réseau Wi-Fi (majuscules et minuscules comptent) |
+   | **Type de sécurité**           | WPA/WPA2/WPA3, WEP, ou Aucune (réseau ouvert)                 |
+   | **Mot de passe**               | Masqué si la sécurité est « Aucune »                          |
+   | **Réseau masqué (SSID caché)** | À cocher si le nom du réseau n'est pas diffusé                |
 
 4. Cliquer sur **Générer le QR Code**.
 5. Afficher le QR code sur l'écran, ou l'imprimer avec **Télécharger**.
@@ -294,17 +294,17 @@ tout lecteur de QR code qui comprend le format Wi-Fi.
 
 ## 7. Dépannage
 
-| Symptôme | Cause probable | Solution |
-|---|---|---|
-| Page inaccessible | Réseau différent, pare-feu | Même Wi-Fi ; autoriser le port ; choisir la bonne interface |
-| Avertissement de certificat | HTTPS avec certificat propre au poste | Accepter après avoir comparé l'empreinte ; ou désactiver HTTPS et redémarrer |
-| « Le port 8066 est déjà utilisé » | Autre instance ou autre programme | Changer le port ou fermer l'autre programme |
-| Retour en boucle sur la page de connexion | Cookies bloqués ou navigation privée | Autoriser les cookies, navigation normale |
-| « Trop de tentatives » | Blocage progressif | Attendre, vérifier le mot de passe |
-| Tablette « Déconnecté » | Wi-Fi instable | La saisie continue hors-ligne ; synchronisation au retour du réseau |
-| Score non remonté | Match fini hors-ligne | Re-confirmer une fois reconnecté ; sinon saisie manuelle |
-| Boutons +3/+5 absents | Arme olympique | Normal (1 touche) |
-| Bouton N absent | Carton noir désactivé | Cocher **Activer le carton noir** dans les Propriétés de la compétition |
+| Symptôme                                  | Cause probable                        | Solution                                                                     |
+| ----------------------------------------- | ------------------------------------- | ---------------------------------------------------------------------------- |
+| Page inaccessible                         | Réseau différent, pare-feu            | Même Wi-Fi ; autoriser le port ; choisir la bonne interface                  |
+| Avertissement de certificat               | HTTPS avec certificat propre au poste | Accepter après avoir comparé l'empreinte ; ou désactiver HTTPS et redémarrer |
+| « Le port 8066 est déjà utilisé »         | Autre instance ou autre programme     | Changer le port ou fermer l'autre programme                                  |
+| Retour en boucle sur la page de connexion | Cookies bloqués ou navigation privée  | Autoriser les cookies, navigation normale                                    |
+| « Trop de tentatives »                    | Blocage progressif                    | Attendre, vérifier le mot de passe                                           |
+| Tablette « Déconnecté »                   | Wi-Fi instable                        | La saisie continue hors-ligne ; synchronisation au retour du réseau          |
+| Score non remonté                         | Match fini hors-ligne                 | Re-confirmer une fois reconnecté ; sinon saisie manuelle                     |
+| Boutons +3/+5 absents                     | Arme olympique                        | Normal (1 touche)                                                            |
+| Bouton N absent                           | Carton noir désactivé                 | Cocher **Activer le carton noir** dans les Propriétés de la compétition      |
 
 Voir aussi [TROUBLESHOOTING.md](../TROUBLESHOOTING.md).
 

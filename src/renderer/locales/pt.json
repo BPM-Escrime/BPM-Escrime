@@ -1247,6 +1247,7 @@
     "matches_not_played_other": "{{count}} combates marcados como não disputados ({{status}})"
   },
   "pdf": {
+    "card_to_complete": "grupo por completar",
     "file_fencers": "Atiradores",
     "file_referees": "Árbitros",
     "file_ranking": "Classificação",
@@ -3765,6 +3766,7 @@
     "H": "Punho do sabre"
   },
   "clubStats": {
+    "weapon_all": "Todas as armas",
     "body_zones_title": "Zonas do corpo atingidas",
     "body_zone_most": "Mais atingida: {{zone}} ({{count}})",
     "period": "Período",
@@ -5882,5 +5884,13 @@
     "undecided": "{{count}} ambiguous fencer(s): pick a member, create one or ignore.",
     "col_category": "Categoria",
     "badge": "Competição"
+  },
+  "matchCards": {
+    "reason": "Motivo",
+    "title": "Cartões do assalto",
+    "group": "Grupo {{group}}",
+    "to_complete": "Grupo por completar",
+    "cancel": "Anular o cartão",
+    "failed": "Anulação recusada: {{message}}"
   }
 }

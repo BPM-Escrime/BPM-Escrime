@@ -331,9 +331,10 @@ export const FencerDetailModal: React.FC<Props> = ({ fencer, competition, onClos
                         } else {
                           const ct = ev.data.cardType.toLowerCase();
                           const colorClass = CARD_COLOR[ct] ?? 'text-gray-600';
-                          const reason =
-                            labels[ev.data.reason.toUpperCase()] ??
-                            ev.data.reason.replace(/_/g, ' ');
+                          const raw = ev.data.reason;
+                          const reason = raw
+                            ? (labels[raw.toUpperCase()] ?? raw.replace(/_/g, ' '))
+                            : t('matchCards.to_complete');
                           return (
                             <li key={j} className="flex items-center gap-2 px-3 py-1 text-xs">
                               <span className="text-gray-400 font-mono w-8 flex-shrink-0">

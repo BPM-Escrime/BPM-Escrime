@@ -1247,6 +1247,7 @@
     "matches_not_played_other": "{{count}} matches marked as not fenced ({{status}})"
   },
   "pdf": {
+    "card_to_complete": "group to complete",
     "file_fencers": "Fencers",
     "file_referees": "Referees",
     "file_ranking": "Ranking",
@@ -3765,6 +3766,7 @@
     "H": "Sabre hilt"
   },
   "clubStats": {
+    "weapon_all": "All weapons",
     "body_zones_title": "Body zones hit",
     "body_zone_most": "Most hit: {{zone}} ({{count}})",
     "period": "Period",
@@ -5882,5 +5884,13 @@
     "undecided": "{{count}} ambiguous fencer(s): pick a member, create one or ignore.",
     "col_category": "Category",
     "badge": "Competition"
+  },
+  "matchCards": {
+    "reason": "Reason",
+    "title": "Match cards",
+    "group": "Group {{group}}",
+    "to_complete": "Group to be completed",
+    "cancel": "Cancel the card",
+    "failed": "Cancellation refused: {{message}}"
   }
 }

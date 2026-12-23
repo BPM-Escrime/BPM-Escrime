@@ -23,6 +23,14 @@ describe('mannequin des zones du corps (docs/adr/0055)', () => {
     expect(shownBodyZones({ ...emptyBodyZoneCounts(), C: 1 })).toContain('C');
   });
 
+  it('arme olympique : manche du sabre montrée seulement si touchée (#2522)', () => {
+    expect(shownBodyZones(emptyBodyZoneCounts(), true)).toEqual(['B', 'M', 'J', 'T', 'R']);
+    expect(shownBodyZones({ ...emptyBodyZoneCounts(), H: 1 }, true)).toContain('H');
+    const { container } = render(<BodyZoneFigure counts={emptyBodyZoneCounts()} olympic />);
+    expect(container.querySelector('svg')!.getAttribute('aria-label')).not.toContain('H=');
+    expect(container.querySelectorAll('.zone-legend')).toHaveLength(5);
+  });
+
   it('rendu : zones retirées jamais touchées absentes de la légende et de l’aria-label', () => {
     const { container } = render(
       <BodyZoneFigure counts={{ ...emptyBodyZoneCounts(), B: 2, C: 1 }} />

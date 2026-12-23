@@ -238,6 +238,7 @@
   'referee.passivity_last_touch': '雙方都只差一劍時不出 P 牌（14:14）',
   'referee.no_card_to_remove': '沒有可撤銷的罰牌',
   'referee.passivity_undone': '已撤銷最後一張消極牌',
+  'referee.card_cancel_dt': '紅黃牌已記錄：只限技術委員會取消',
   'referee.undo_white': '已撤銷最後一張白牌',
   'referee.undo_yellow': '已撤銷最後一張黃牌',
   'referee.undo_red': '已撤銷最後一張紅牌',

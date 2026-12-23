@@ -116,8 +116,8 @@ export interface FencerMatchRecord {
   cards: Array<{
     id: string;
     cardType: string;
-    reason: string;
-    cardGroup: number;
+    reason: string | null;
+    cardGroup: number | null;
     timestamp: string;
     pointsAwarded: number;
     resultingExclusion: boolean;

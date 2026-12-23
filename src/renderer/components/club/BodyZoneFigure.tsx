@@ -17,6 +17,8 @@ interface Props {
   counts: BodyZoneCounts;
   label?: string;
   variant?: BodyFigureVariant;
+  /** Arme olympique : pas de manche du sabre, sauf si l'historique en contient (#2522) */
+  olympic?: boolean;
 }
 
 /** Formes du mannequin (viewBox 100 × 155), une ou deux par zone (gauche / droite) */
@@ -43,8 +45,10 @@ const SHAPES: ReadonlyArray<{
 ];
 
 /** Zones montrées : toutes, sauf une zone retirée de la saisie jamais touchée */
-export function shownBodyZones(counts: BodyZoneCounts): BodyZoneCode[] {
-  return BODY_ZONE_CODES.filter(z => counts[z] > 0 || !BODY_ZONE_LEGACY_CODES.includes(z));
+export function shownBodyZones(counts: BodyZoneCounts, olympic = false): BodyZoneCode[] {
+  return BODY_ZONE_CODES.filter(
+    z => counts[z] > 0 || !(BODY_ZONE_LEGACY_CODES.includes(z) || (olympic && z === 'H'))
+  );
 }
 
 const BASE_FILL = '#e5e7eb';
@@ -66,11 +70,11 @@ export function mostTouchedZone(counts: BodyZoneCounts): BodyZoneCode | null {
   return best;
 }
 
-export const BodyZoneFigure: React.FC<Props> = ({ counts, label, variant = 'given' }) => {
+export const BodyZoneFigure: React.FC<Props> = ({ counts, label, variant = 'given', olympic }) => {
   const max = Math.max(0, ...BODY_ZONE_CODES.map(z => counts[z]));
   const total = BODY_ZONE_CODES.reduce((n, z) => n + counts[z], 0);
   const most = mostTouchedZone(counts);
-  const shown = shownBodyZones(counts);
+  const shown = shownBodyZones(counts, olympic);
 
   return (
     <div className={`touch-zones touch-zones--${variant}`}>

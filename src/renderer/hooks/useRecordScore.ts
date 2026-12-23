@@ -42,7 +42,19 @@ export function useRecordScore(competitionId: string | undefined) {
     async (input: ScreenScoreInput): Promise<RecordScoreOutcome> => {
       if (!competitionId) return 'local';
       try {
-        await client.call('recordScore', { competitionId, ...input });
+        const { matchId, scoreA, scoreB, winner, blackCard } = input;
+        // Carton noir : carton, score et exclusion en une commande (docs/adr/0104 § 4)
+        if (blackCard && input.specialStatus === 'exclusion' && winner) {
+          await client.call('giveMatchCard', {
+            competitionId,
+            matchId,
+            side: winner === 'A' ? 'B' : 'A',
+            type: 'black',
+            score: { scoreA, scoreB },
+          });
+        } else {
+          await client.call('recordScore', { competitionId, ...input });
+        }
         return 'recorded';
       } catch (e) {
         const code = (e as { code?: string }).code ?? 'internal';

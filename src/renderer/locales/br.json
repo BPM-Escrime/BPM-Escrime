@@ -1247,6 +1247,7 @@
     "matches_not_played_other": "{{count}} c'hoari merket evel n'int ket bet c'hoariet ({{status}})"
   },
   "pdf": {
+    "card_to_complete": "strollad da glokaat",
     "file_fencers": "Klezeidi",
     "file_referees": "Arbitred",
     "file_ranking": "Renkadur",
@@ -3765,6 +3766,7 @@
     "H": "Dornell ar sabrenn"
   },
   "clubStats": {
+    "weapon_all": "An holl armoù",
     "body_zones_title": "Takadoù ar c'horf tizhet",
     "body_zone_most": "Ar pezh a veer tizhet ennañ : {{zone}} ({{count}})",
     "period": "Prantad",
@@ -5882,5 +5884,13 @@
     "undecided": "{{count}} ambiguous fencer(s): pick a member, create one or ignore.",
     "col_category": "Rummad",
     "badge": "Kevezadenn"
+  },
+  "matchCards": {
+    "reason": "Abeg",
+    "title": "Kartennoù ar match",
+    "group": "Strollad {{group}}",
+    "to_complete": "Strollad da glokaat",
+    "cancel": "Nullañ ar gartenn",
+    "failed": "Nullidigezh nac’het: {{message}}"
   }
 }

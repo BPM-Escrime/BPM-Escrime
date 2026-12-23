@@ -1247,6 +1247,7 @@
     "matches_not_played_other": "{{count}} 場比賽已標記為未進行（{{status}}）"
   },
   "pdf": {
+    "card_to_complete": "組別待補",
     "file_fencers": "劍手",
     "file_referees": "裁判",
     "file_ranking": "排名",
@@ -3765,6 +3766,7 @@
     "H": "劍柄"
   },
   "clubStats": {
+    "weapon_all": "所有劍種",
     "body_zones_title": "被擊中的身體部位",
     "body_zone_most": "最常被擊中：{{zone}}（{{count}}）",
     "period": "期間",
@@ -5882,5 +5884,13 @@
     "undecided": "{{count}} ambiguous fencer(s): pick a member, create one or ignore.",
     "col_category": "組別",
     "badge": "比賽"
+  },
+  "matchCards": {
+    "reason": "原因",
+    "title": "本場紅黃牌",
+    "group": "第 {{group}} 組",
+    "to_complete": "組別待補",
+    "cancel": "取消紅黃牌",
+    "failed": "取消被拒：{{message}}"
   }
 }

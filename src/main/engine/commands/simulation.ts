@@ -7,30 +7,22 @@
 import type { ParsedInput } from '../../../shared/api/contract';
 import type { CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
-import {
-  individualPassivityAllowed,
-  isIndividualPassivityCard,
-} from '../../../shared/domain/teams/passivityCards';
 
 /**
- * Événements d'un combat relevés par l'arène (#2175) : cartons, touches, sorties remplacés
- * d'un bloc, chrono s'il est fourni, dans une transaction. Rien au journal. Cartons P écartés
- * en poule et hors escrime olympique (t.124.1, docs/adr/0028 § 5 bis).
+ * Événements d'un combat relevés par l'arène (#2175) : touches et sorties remplacées d'un bloc,
+ * chrono s'il est fourni, dans une transaction. Rien au journal. Les cartons passent par
+ * giveMatchCard (docs/adr/0104) et ne sont pas touchés ici.
  */
 export function recordMatchEvents(
   ctx: CommandContext,
   input: ParsedInput<'recordMatchEvents'>
 ): { found: boolean } {
-  const comp = getCompetitionOrThrow(ctx, input.competitionId);
+  getCompetitionOrThrow(ctx, input.competitionId);
   const { matchId } = input;
   const match = ctx.db.getMatch(matchId);
   if (!match) return { found: false };
-  const cards = individualPassivityAllowed(comp.weapon, !!match.poolId)
-    ? input.cards
-    : input.cards.filter(c => !isIndividualPassivityCard(c.cardType));
   ctx.db.transaction(() => {
     ctx.db.clearArenaEvents(matchId);
-    for (const c of cards) ctx.db.saveCard({ ...c, matchId });
     for (const t of input.touches) ctx.db.saveTouch({ ...t, matchId });
     for (const x of input.exits) ctx.db.saveArenaExit({ ...x, matchId });
     if (input.timing) {
