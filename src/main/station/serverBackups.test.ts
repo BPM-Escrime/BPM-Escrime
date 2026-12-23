@@ -91,7 +91,7 @@ describe('restauration', () => {
   it('copie de sécurité d’abord, remplacement, journal avec compte, redémarrage', async () => {
     const info = vi.spyOn(logger, 'info');
     const { api, db, order, restart, dir } = make();
-    await api.restore(UPDATE, { account: 'admin-1', address: '10.0.0.2' });
+    await api.restore(UPDATE, { account: 'acc-admin', sessionId: 'sess-1' });
     expect(order).toEqual(['safety', 'replace']);
     expect(db.replaceWithPlainCopy).toHaveBeenCalledWith(
       path.join(dir, PRE_UPDATE_BACKUP_DIR, UPDATE)
@@ -100,7 +100,7 @@ describe('restauration', () => {
     expect(api.list().some(e => e.kind === 'restore')).toBe(true);
     expect(restart).toHaveBeenCalledTimes(1);
     const line = info.mock.calls.map(c => String(c[1])).find(l => l.includes('restaurée'));
-    expect(line).toContain('compte admin-1');
+    expect(line).toContain('compte acc-admin');
     expect(line).toContain(UPDATE);
   });
 
@@ -121,24 +121,35 @@ describe('restauration', () => {
     expect(restart).not.toHaveBeenCalled();
   });
 
-  it('autre session connectée : refus ; la session de l’appelant est exclue', async () => {
-    const sessions = [
-      { login: 'admin-1', address: '::ffff:10.0.0.2', connectedAt: 1 },
-      { login: 'tablette', address: '10.0.0.9', connectedAt: 2 },
-    ];
-    const busy = make({ sessions: () => sessions });
-    expect(
-      await refused(busy.api.restore(UPDATE, { account: 'admin-1', address: '10.0.0.2' }))
-    ).toMatchObject({
-      code: 'restore_busy',
-    });
+  it('autre session connectée : refus ; la session de l’appelant (par son identifiant de session) est exclue', async () => {
+    const mine = { login: 'admin', address: '10.0.0.2', connectedAt: 1, sessionId: 'sess-1' };
+    const tablet = { login: 'tablette', address: '10.0.0.9', connectedAt: 2, sessionId: 'sess-2' };
+    const caller = { account: 'acc-admin', sessionId: 'sess-1' };
+    const busy = make({ sessions: () => [mine, tablet] });
+    expect(await refused(busy.api.restore(UPDATE, caller))).toMatchObject({ code: 'restore_busy' });
     expect(busy.restart).not.toHaveBeenCalled();
-    const alone = make({ sessions: () => [sessions[0]] });
-    await alone.api.restore(UPDATE, { account: 'admin-1', address: '10.0.0.2' });
+    // Seule la session appelante : restauration permise (login ≠ compte : on compare les sessions)
+    const alone = make({ sessions: () => [mine] });
+    await alone.api.restore(UPDATE, caller);
     expect(alone.restart).toHaveBeenCalledTimes(1);
+    // Même compte, même adresse, autre navigateur : c'est une AUTRE session, donc refus
+    const twin = { ...mine, sessionId: 'sess-9' };
+    const two = make({ sessions: () => [mine, twin] });
+    expect(await refused(two.api.restore(UPDATE, caller))).toMatchObject({ code: 'restore_busy' });
     // Sans identité d'appelant : aucune session n'est exclue
-    const anon = make({ sessions: () => [sessions[0]] });
+    const anon = make({ sessions: () => [mine] });
     expect(await refused(anon.api.restore(UPDATE))).toMatchObject({ code: 'restore_busy' });
+  });
+
+  it('session ou épreuve apparue pendant la copie de sécurité : recontrôlée avant de remplacer', async () => {
+    let calls = 0;
+    const { api, db, restart } = make({
+      busyReason: () => (++calls > 1 ? 'Une épreuve vient d’être ouverte' : null),
+    });
+    expect(await refused(api.restore(UPDATE))).toMatchObject({ code: 'restore_busy' });
+    expect(db.exportToFile).toHaveBeenCalledTimes(1);
+    expect(db.replaceWithPlainCopy).not.toHaveBeenCalled();
+    expect(restart).not.toHaveBeenCalled();
   });
 
   it('copie de sécurité impossible : refus, aucun remplacement', async () => {
@@ -180,12 +191,55 @@ describe('restauration', () => {
     expect(left).toHaveLength(PRE_RESTORE_BACKUP_KEEP + 1);
   });
 
+  it('journal : un refus porte le compte et le nom de la copie trouvée dans la liste', async () => {
+    const warn = vi.spyOn(logger, 'warn');
+    const { api } = make({ busyReason: () => 'épreuve ouverte' });
+    await refused(api.restore(UPDATE, { account: 'acc-admin', sessionId: 'sess-1' }));
+    const line = warn.mock.calls.map(c => String(c[1])).find(l => l.includes('refusée')) ?? '';
+    expect(line).toContain('compte acc-admin');
+    expect(line).toContain(UPDATE);
+  });
+
+  it('rotation aussi après un refus de copie inutilisable : jamais plus de 3 copies de sécurité', async () => {
+    const seed = [UPDATE, RESTORE(1), RESTORE(2), RESTORE(3)];
+    const { api, db, dir } = make({}, seed);
+    db.replaceWithPlainCopy.mockImplementationOnce(() => {
+      throw new RestoreCopyError('x', 'unreadable');
+    });
+    await refused(api.restore(UPDATE));
+    const left = fs.readdirSync(path.join(dir, PRE_RESTORE_BACKUP_DIR));
+    expect(left).toHaveLength(PRE_RESTORE_BACKUP_KEEP);
+  });
+
+  it('comptes du poste non touchés par une restauration', async () => {
+    const { api, userData } = make();
+    const accounts = path.join(userData, 'station-accounts.json');
+    fs.writeFileSync(accounts, '{"comptes":1}');
+    await api.restore(UPDATE);
+    expect(fs.readFileSync(accounts, 'utf8')).toBe('{"comptes":1}');
+  });
+
   it('journal : un refus porte le compte auteur, jamais le nom saisi par le client', async () => {
     const warn = vi.spyOn(logger, 'warn');
     const { api } = make();
-    await refused(api.restore('evil\nname', { account: 'admin-1', address: null }));
+    await refused(api.restore('evil\nname', { account: 'acc-admin', sessionId: null }));
     const lines = warn.mock.calls.map(c => String(c[1]));
-    expect(lines.some(l => l.includes('compte admin-1'))).toBe(true);
+    expect(lines.some(l => l.includes('compte acc-admin'))).toBe(true);
     expect(lines.join('')).not.toContain('evil');
+  });
+});
+
+describe('câblage du processus (ADR-0106 § 5)', () => {
+  const read = (p: string) => fs.readFileSync(path.resolve(__dirname, '../../..', p), 'utf8');
+
+  it('sortie à code non nul, relancée par le service (Restart=on-failure)', () => {
+    expect(read('src/main/main.ts')).toContain('restart: () => app.exit(75)');
+    expect(read('src/main/stationPort.ts')).toContain('process.exit(75)');
+    expect(read('packaging/pi/systemd/bpm-escrime-server.service')).toContain('Restart=on-failure');
+  });
+
+  it('serveur distant actif (épreuve, entraînement) : refus câblé sur le registre', () => {
+    expect(read('src/main/main.ts')).toContain('remoteServerActive: () => remoteServers.size > 0');
+    expect(read('src/main/stationPort.ts')).toContain('opts.remoteServerActive?.()');
   });
 });

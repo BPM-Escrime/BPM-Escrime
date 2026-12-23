@@ -35,9 +35,9 @@ export interface ServerBackupsDeps {
 }
 
 export interface RestoreCaller {
-  /** Compte de la session appelante (identifiant seulement) et adresse de son poste */
+  /** Compte (identifiant seulement) et session de l'appelant : sa session est exclue du contrôle */
   account: string | null;
-  address: string | null;
+  sessionId: string | null;
 }
 
 export interface ServerBackups {
@@ -46,7 +46,6 @@ export interface ServerBackups {
 }
 
 const ACCOUNT = /^[\w-]{1,64}$/;
-const plain = (address: string | null) => (address ?? '').replace(/^::ffff:/, '');
 
 const REASONS: Record<RestoreCopyError['reason'], string> = {
   unreadable: 'Copie illisible ou endommagée : rien n’a été remplacé.',
@@ -59,6 +58,13 @@ export function createServerBackups(deps: ServerBackupsDeps): ServerBackups {
     if (!deps.enabled) throw new CommandError('unavailable', 'Réservée à l’image Raspberry Pi');
   };
   let running = false;
+  const prune = (protect: string) => {
+    try {
+      pruneDatedBackups('restore', deps.userDataDir(), deps.documentsDir(), protect);
+    } catch {
+      // la rotation ne remet pas en cause une restauration
+    }
+  };
 
   return {
     list() {
@@ -66,30 +72,37 @@ export function createServerBackups(deps: ServerBackupsDeps): ServerBackups {
       return listServerBackups(deps.userDataDir(), deps.documentsDir());
     },
 
-    async restore(name, caller = { account: null, address: null }) {
+    async restore(name, caller = { account: null, sessionId: null }) {
       guard();
       const by = caller.account && ACCOUNT.test(caller.account) ? caller.account : 'inconnu';
+      const chosen = resolveServerBackup(deps.userDataDir(), deps.documentsDir(), name);
+      // Le nom saisi par le client n'est journalisé que s'il figure dans la liste du serveur
+      const copy = chosen ? ` (copie « ${name} »)` : '';
       const refuse = (code: 'restore_refused' | 'restore_busy', message: string): never => {
-        logger.warn(LogCategory.SYSTEM, `[Restauration] refusée (compte ${by}) : ${message}`);
+        logger.warn(
+          LogCategory.SYSTEM,
+          `[Restauration] refusée (compte ${by})${copy} : ${message}`
+        );
         throw new CommandError(code, message);
       };
+      // Autre session que celle de l'appelant ; sans identifiant d'appelant, toutes comptent
+      const inUse = (): string | null => {
+        const busy = deps.busyReason();
+        if (busy) return busy;
+        const others = deps
+          .sessions()
+          .filter(s => !(caller.sessionId && s.sessionId === caller.sessionId));
+        return others.length > 0
+          ? `${others.length} autre(s) session(s) connectée(s) : les déconnecter avant de restaurer.`
+          : null;
+      };
       if (running) refuse('restore_busy', 'Une restauration est déjà en cours.');
-      const chosen = resolveServerBackup(deps.userDataDir(), deps.documentsDir(), name);
       if (!chosen) refuse('restore_refused', 'Copie inconnue : choisir une copie de la liste.');
-      const busy = deps.busyReason();
-      if (busy) refuse('restore_busy', busy);
-      // Les autres sessions de la console et postes clients ; celle de l'appelant est exclue
-      const others = deps
-        .sessions()
-        .filter(s => !(s.login === caller.account && plain(s.address) === plain(caller.address)));
-      if (others.length > 0) {
-        refuse(
-          'restore_busy',
-          `${others.length} autre(s) session(s) connectée(s) : les déconnecter avant de restaurer.`
-        );
-      }
+      const busyNow = inUse();
+      if (busyNow) refuse('restore_busy', busyNow);
 
       running = true;
+      let safetyDone = false;
       try {
         // Copie de sécurité AVANT tout remplacement ; si elle échoue, rien n'est remplacé
         try {
@@ -97,10 +110,14 @@ export function createServerBackups(deps: ServerBackupsDeps): ServerBackups {
         } catch (e) {
           logger.error(
             LogCategory.SYSTEM,
-            `[Restauration] copie de sécurité impossible : ${e instanceof Error ? e.message : String(e)}`
+            `[Restauration] copie de sécurité impossible${copy} : ${e instanceof Error ? e.message : String(e)}`
           );
           return refuse('restore_refused', 'Copie de sécurité impossible : rien n’a été remplacé.');
         }
+        safetyDone = true;
+        // Une session ou une épreuve ouverte pendant la copie : relu juste avant de remplacer
+        const busyAfter = inUse();
+        if (busyAfter) return refuse('restore_busy', busyAfter);
         try {
           deps.db.replaceWithPlainCopy(chosen!.path);
         } catch (e) {
@@ -108,16 +125,10 @@ export function createServerBackups(deps: ServerBackupsDeps): ServerBackups {
           // Échec après la fermeture de la base : le service est relancé sur l'ancien fichier
           logger.error(
             LogCategory.SYSTEM,
-            `[Restauration] échec du remplacement (compte ${by}) : ${e instanceof Error ? e.message : String(e)}`
+            `[Restauration] échec du remplacement (compte ${by})${copy} : ${e instanceof Error ? e.message : String(e)}`
           );
           (deps.defer ?? defaultDefer)(deps.restart);
           throw new CommandError('internal', 'Restauration impossible : le serveur redémarre.');
-        }
-        // Rotation APRÈS le remplacement, sans jamais retirer la copie choisie
-        try {
-          pruneDatedBackups('restore', deps.userDataDir(), deps.documentsDir(), name);
-        } catch {
-          // la rotation ne remet pas en cause une restauration réussie
         }
         logger.info(
           LogCategory.SYSTEM,
@@ -125,6 +136,8 @@ export function createServerBackups(deps: ServerBackupsDeps): ServerBackups {
         );
         (deps.defer ?? defaultDefer)(deps.restart);
       } finally {
+        // Rotation après le remplacement (ou le refus), jamais la copie choisie
+        if (safetyDone) prune(name);
         running = false;
       }
     },

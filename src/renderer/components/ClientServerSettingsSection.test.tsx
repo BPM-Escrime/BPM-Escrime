@@ -287,6 +287,7 @@ describe('restauration d’une sauvegarde depuis la console (ADR-0106)', () => {
       "Les réglages du poste et les comptes restent ceux d'aujourd'hui"
     );
     expect(alert).toHaveTextContent('peut réapparaître');
+    expect(alert).toHaveTextContent('La console sera indisponible pendant le redémarrage');
     expect(restoreBackup).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Annuler' }));
     expect(screen.queryByRole('alert')).toBeNull();
@@ -310,6 +311,14 @@ describe('restauration d’une sauvegarde depuis la console (ADR-0106)', () => {
       await screen.findByText(/Restauration impossible : Serveur utilisé/)
     ).toBeInTheDocument();
     expect(screen.queryByText(/brut moteur/)).toBeNull();
+  });
+
+  it('hors image : aucune liste demandée, section absente', async () => {
+    serverUpdate = { ...serverUpdate, supported: false };
+    render(<StationServerSettings />);
+    await screen.findByText('Arrêté.');
+    expect(listBackups).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('server-backups')).not.toBeInTheDocument();
   });
 
   it('hors image ou sans copie : section absente', async () => {

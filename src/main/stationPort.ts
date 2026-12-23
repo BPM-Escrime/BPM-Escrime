@@ -65,6 +65,8 @@ export interface StationPortOptions {
   server?: StationPort['server'] & { sessions?: () => ClientSessionInfo[] };
   /** Termine le processus avec un code non nul : systemd relance le service (ADR-0106 § 5) */
   restart?: () => void;
+  /** Un serveur distant (épreuve, entraînement…) est actif : refus de restaurer (ADR-0106 § 3) */
+  remoteServerActive?: () => boolean;
 }
 
 export interface StationServices {
@@ -124,8 +126,9 @@ export function createStationPort(opts: StationPortOptions): StationServices {
       documentsDir: opts.documentsDir,
       db: opts.db,
       busyReason: () =>
+        opts.remoteServerActive?.() ||
         opts.db.getAllCompetitions().some(c => opts.isCompetitionBusy(c.id))
-          ? 'Une épreuve est ouverte ou servie aux tablettes : la fermer et arrêter le serveur distant avant de restaurer.'
+          ? 'Une épreuve est ouverte ou servie aux tablettes, ou un serveur distant est actif : les fermer avant de restaurer.'
           : null,
       sessions: () => opts.server?.sessions?.() ?? [],
       restart: opts.restart ?? (() => process.exit(75)),

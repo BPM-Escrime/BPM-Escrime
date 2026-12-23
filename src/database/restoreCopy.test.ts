@@ -86,6 +86,18 @@ describe('replaceWithPlainCopy', () => {
     plain.close();
   });
 
+  it('copie d’une version plus ancienne du schéma : acceptée (les migrations s’appliquent au démarrage)', async () => {
+    const dir = tmp();
+    const db = await open(dir);
+    const copy = path.join(dir, 'ancienne.bpm');
+    await db.exportToFile(copy);
+    const c = new Database(copy);
+    c.prepare('DELETE FROM schema_migrations WHERE version = ?').run(MAX);
+    c.close();
+    expect(() => db.replaceWithPlainCopy(copy)).not.toThrow();
+    expect(fs.existsSync(path.join(dir, 'bellepoule.db'))).toBe(true);
+  });
+
   it('copie plus récente que le moteur : refus, base ouverte et intacte', async () => {
     const dir = tmp();
     const db = await open(dir);

@@ -64,7 +64,7 @@ const mcpStatus: McpStatus = {
 
 const auditRecord = vi.fn();
 const installCalls: (string | null)[] = [];
-const restoreCalls: { name: string; account?: string | null; address?: string | null }[] = [];
+const restoreCalls: { name: string; account?: string | null; sessionId?: string | null }[] = [];
 
 function stationPort(): StationPort {
   return {
@@ -77,7 +77,7 @@ function stationPort(): StationPort {
       },
       restore: async (
         name: string,
-        caller?: { account: string | null; address: string | null }
+        caller?: { account: string | null; sessionId: string | null }
       ) => {
         restoreCalls.push({ name, ...caller });
         throw new CommandError('unavailable', 'Réservée à l’image Raspberry Pi');
@@ -397,12 +397,15 @@ d('Poste : réglages', () => {
     expect(await op('getServerUpdate', { check: true })).toMatchObject({ supported: false });
   });
 
-  it('restoreServerBackup : nom, compte auteur (identifiant) et adresse transmis au moteur (ADR-0106 § 3 et 6)', async () => {
+  it('restoreServerBackup : nom, compte et SESSION de l’appelant transmis au moteur (ADR-0106 § 3 et 6)', async () => {
     restoreCalls.length = 0;
+    // author réel du serveur web : « identifiantDeCompte@identifiantDeSession »
     const station = {
       ...ctx,
-      callerAddress: '192.168.1.5',
-      actor: { source: 'station', author: 'compte-12@192.168.1.5' },
+      actor: {
+        source: 'station',
+        author: '3f2b8e1a-0c1d-4e5f-9a6b-7c8d9e0f1a2b@sess-77',
+      },
     } as typeof ctx;
     await refusal(
       op('restoreServerBackup', { name: 'BPM-Escrime-avant-restauration-x.bpm' }, station)
@@ -410,14 +413,13 @@ d('Poste : réglages', () => {
     expect(restoreCalls).toEqual([
       {
         name: 'BPM-Escrime-avant-restauration-x.bpm',
-        account: 'compte-12',
-        address: '192.168.1.5',
+        account: '3f2b8e1a-0c1d-4e5f-9a6b-7c8d9e0f1a2b',
+        sessionId: 'sess-77',
       },
     ]);
-    // Sans compte (moteur, MCP) : aucun auteur inventé
+    // Sans compte (moteur, MCP) : aucun auteur ni session inventés
     await refusal(op('restoreServerBackup', { name: 'a.bpm' }));
-    expect(restoreCalls[1]).toMatchObject({ account: null });
-    // Un chemin n'est pas un nom d'entrée valide côté liste ; la liste, elle, refuse hors image
+    expect(restoreCalls[1]).toMatchObject({ account: null, sessionId: null });
     expect((await refusal(op('listServerBackups'))).code).toBe('unavailable');
   });
 

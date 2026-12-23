@@ -66,6 +66,7 @@ export class StationApiAccess {
         login: this.accounts()?.get(principal.accountId)?.login ?? principal.accountId,
         address: normalizeIp(socket.handshake.address),
         connectedAt: socket.handshake.issued,
+        sessionId: principal.sessionId,
       });
     }
     return list;

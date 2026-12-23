@@ -155,10 +155,12 @@ const settingsHandlers: { [N in SettingsOps]: StationHandler<N> } = {
     ),
   listServerBackups: ctx => portOf(ctx).backups.list(),
   restoreServerBackup: async (ctx, { name }) => {
-    const station = ctx.actor?.source === 'station' && ctx.actor.author;
+    // author = « compte@session » (identifiants seulement) : la session appelante est exclue du contrôle
+    const [account, sessionId] =
+      ctx.actor?.source === 'station' && ctx.actor.author ? ctx.actor.author.split('@') : [];
     await portOf(ctx).backups.restore(name, {
-      account: station ? ctx.actor!.author!.split('@')[0] : null,
-      address: ctx.callerAddress ?? null,
+      account: account || null,
+      sessionId: sessionId || null,
     });
     return {};
   },
