@@ -123,7 +123,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 262 | 2629 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 70 | 387 |
-| `src/renderer/components/` | 226 | 1536 |
+| `src/renderer/components/` | 228 | 1540 |
 | E2E Playwright (`e2e/`) | 30 | 71 |
 | `src/remote/` | 74 | 573 |
 | `src/renderer/api/` | 10 | 47 |
@@ -142,9 +142,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1055** | **9305** |
+| **Total** | **1057** | **9309** |
 
-Unitaires : 1025 fichiers, 9234 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1027 fichiers, 9238 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -6173,7 +6173,7 @@ Unitaires : 1025 fichiers, 9234 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - src/main ne l’importe pas
   - src/shared/domain ne l’importe pas
   - les modules purs du dossier PDF lus par le moteur ne l’importent pas
-  - imports indirects : src/main n’atteint la plateforme que par pdfExport/core.ts
+  - imports indirects : src/main n’atteint pas la plateforme
   - imports indirects : src/shared/domain n’atteint pas la plateforme
   - src/main n’appelle ni savePDF ni printHTML
   - le contrôle reconnaît un import de la plateforme
@@ -10392,7 +10392,24 @@ Unitaires : 1025 fichiers, 9234 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 16 tests</summary>
+<summary><code>src/renderer/components/artistic/ArtisticRemote.test.tsx</code> — 2 tests</summary>
+
+- **ArtisticRemote (#2315)**
+  - ouvre la saisie distante par le bouton
+  - rétablit un serveur déjà démarré
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/artistic/ArtisticRemoteJury.test.tsx</code> — 1 test</summary>
+
+- **saisie distante artistique (#2315)**
+  - ouvre l’accès du jury depuis l’écran artistique
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 17 tests</summary>
 
 - **ArtisticView : liaison des juges aux comptes (ADR-0097 § 5)**
   - sans compte du réseau : aucun sélecteur, la composition reste inchangée
@@ -10417,6 +10434,8 @@ Unitaires : 1025 fichiers, 9234 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - lecture en cours : squelette ; sportive : écran sportif ; artistique : écran artistique
 - **traductions**
   - toutes les clés utilisées par l’écran existent en français
+- **saisie distante (#2315)**
+  - l’écran artistique porte le bouton « Saisie distante »
 
 </details>
 
