@@ -256,6 +256,9 @@ describe('ClubStatsPanel : compétitions importées', () => {
     expect(await screen.findByRole('heading', { name: 'Palmarès' })).toBeInTheDocument();
     expect(screen.getByText('2 / 12')).toBeInTheDocument();
     expect(await screen.findByText('Zoé Autre')).toBeInTheDocument();
+    // Arme consultée (#2522) : le palmarès ne garde que les épreuves de cette arme
+    fireEvent.change(screen.getByLabelText('Arme'), { target: { value: 'E' } });
+    await waitFor(() => expect(screen.queryByText('2 / 12')).toBeNull());
   });
 });
 
