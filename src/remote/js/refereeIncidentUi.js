@@ -142,7 +142,9 @@
     // Suspension : chrono arrêté, temps et score conservés. Le motif (et le tireur pour un
     // abandon) part au DT par l'appel existant (dt_call) ; aucun résultat n'est calculé ici.
     confirmIncident(motive, fencerSide) {
-      const detail = BPRefereeIncident.incidentDetail(motive, fencerSide);
+      // Boutons de forfait nommés par position (gauche / droite) : côté du match à transmettre
+      const side = fencerSide && this._effectiveFencer(fencerSide);
+      const detail = BPRefereeIncident.incidentDetail(motive, side);
       this.closeIncidentModal();
       if (!detail || this.incident || !this.currentMatch || this.matchStatus !== 'in_progress')
         return;
