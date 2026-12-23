@@ -5,6 +5,7 @@
  * passe avec le score de fin de match (scoreCommand).
  * Licensed under GPL-3.0
  */
+import { findCardMatch } from '../engine/commands/matchCards';
 import type { DatabaseManager } from '../../database';
 import type { CardReason } from '../../shared/types';
 import type { MatchCardType } from '../../shared/domain/penalties/matchCards';
@@ -62,7 +63,7 @@ function record(
   shown: { A?: readonly string[]; B?: readonly string[] },
   source: 'cyrano' | 'opp2'
 ): void {
-  const found = db.getCardMatch(match.competitionId, match.matchId);
+  const found = findCardMatch({ db }, match.competitionId, match.matchId);
   if (!found) return;
   const recorded = db.getCards(found.id);
   for (const side of ['A', 'B'] as const) {

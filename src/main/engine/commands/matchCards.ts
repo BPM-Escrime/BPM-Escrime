@@ -45,9 +45,15 @@ function sessionCardMatch(ctx: CommandContext, competitionId: string, matchId: s
   };
 }
 
+/** Match d'un carton : en base, sinon dans l'état de session ; null si inconnu */
+export function findCardMatch(ctx: CommandContext, competitionId: string, matchId: string) {
+  return (
+    ctx.db.getCardMatch(competitionId, matchId) ?? sessionCardMatch(ctx, competitionId, matchId)
+  );
+}
+
 function matchOrThrow(ctx: CommandContext, competitionId: string, matchId: string) {
-  const match =
-    ctx.db.getCardMatch(competitionId, matchId) ?? sessionCardMatch(ctx, competitionId, matchId);
+  const match = findCardMatch(ctx, competitionId, matchId);
   if (!match) throw new CommandError('match_not_found', `Match introuvable : ${matchId}`);
   return match;
 }

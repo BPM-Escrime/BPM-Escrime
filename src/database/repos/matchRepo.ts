@@ -777,7 +777,7 @@ export class MatchRepo {
   }
 
   /**
-   * Efface touches, cartons et sorties d'arène d'un match (rappel PREV pour correction, #1829).
+   * Efface touches et sorties d'arène d'un match (les cartons restent, ADR-0104) (rappel PREV pour correction, #1829).
    * Le match sera réenregistré à sa nouvelle fin : sans purge, les lignes seraient dupliquées.
    */
   public clearArenaEvents(matchId: string): void {

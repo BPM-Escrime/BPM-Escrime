@@ -228,6 +228,15 @@ d('cartons des matchs individuels (ADR-0104)', () => {
     expect(db.getCards(poolMatchId)).toEqual([]);
   });
 
+  it('poules remplacées ou tous les tireurs supprimés : cartons purgés (ADR-0104 § 6)', async () => {
+    await give({ type: 'yellow' });
+    db.clearPoolsForPhase(db.getPhasesByCompetition(competitionId)[0].id);
+    expect(db.getCards(poolMatchId)).toEqual([]);
+    await give({ type: 'yellow' }, tableauMatchId);
+    db.deleteAllFencers(competitionId);
+    expect(db.getCards(tableauMatchId)).toEqual([]);
+  });
+
   it('outils MCP', () => {
     const names = CONTRACT_MCP_TOOLS.write.map(t => t.name);
     expect(names).toEqual(expect.arrayContaining(['give_match_card', 'cancel_match_card']));

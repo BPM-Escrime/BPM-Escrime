@@ -161,6 +161,22 @@ describe.skipIf(!Database)('competitionArchive (#1117)', () => {
     expect(db.prepare('SELECT id FROM match_touches').all()).toEqual([{ id: 'mt-a' }]);
   });
 
+  it('keepOnlyCompetition : cartons des autres épreuves retirés, sans clé étrangère (ADR-0104)', () => {
+    const db = new Database(':memory:');
+    db.exec(SCHEMA);
+    db.exec('CREATE TABLE match_cards (id TEXT PRIMARY KEY, match_id TEXT, fencer_id TEXT)');
+    for (const id of ['a', 'b']) {
+      seed(db, id, '{}');
+      db.prepare('INSERT INTO match_cards VALUES (?, ?, ?)').run(
+        `k-${id}`,
+        `${id}-cons`,
+        `f-${id}`
+      );
+    }
+    keepOnlyCompetition(db, 'a');
+    expect(db.prepare('SELECT id FROM match_cards').all()).toEqual([{ id: 'k-a' }]);
+  });
+
   it('archive .bpm d’une épreuve d’avant la formule unique : réglages recopiés tels quels, sans conversion (ADR-0036, 2026-11-30)', () => {
     const db = new Database(':memory:');
     const withSettings = SCHEMA.replace('title TEXT)', 'title TEXT, settings TEXT)');

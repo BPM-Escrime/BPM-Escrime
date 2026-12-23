@@ -9,8 +9,8 @@ export const MATCH_CARDS_NULLABLE_MIGRATION: Migration = {
   description:
     'Cartons individuels par le moteur : match_cards.reason et card_group nullables, sans clé étrangère vers matches (cartons des matchs hors base) (docs/adr/0104)',
   up(db) {
-    // SQLite ne relâche pas un NOT NULL : table reconstruite. Clé étrangère et cascade
-    // conservées, lignes recopiées dans l'ordre rowid (orphelines écartées), index recréés.
+    // SQLite ne relâche pas un NOT NULL : table reconstruite. Plus de clé étrangère vers
+    // matches (ADR-0104 § 6), lignes recopiées dans l'ordre rowid, index recréés.
     db.run(`
       CREATE TABLE match_cards_v67 (
         id TEXT PRIMARY KEY,

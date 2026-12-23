@@ -1,7 +1,7 @@
 /**
  * Migration 67 (docs/adr/0104) sur une base SQLite réelle (node:sqlite), clés étrangères actives :
  * match_cards.reason et card_group nullables, lignes existantes recopiées telles quelles,
- * cascade et index conservés.
+ * index conservés, clé étrangère retirée.
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ALL_MIGRATIONS } from './migrations';

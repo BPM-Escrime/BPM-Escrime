@@ -892,8 +892,6 @@ describe('PisteHub — mode appareil maître (#1720)', () => {
       Object.defineProperty(hubs.driver, 'id', { value: 'opp2', configurable: true });
       setMode('manual');
       expect(arena().cyrano?.protocol).toBe('opp2');
-      vi.mocked(recordDeviceMatchCards).mockClear();
-      tablet({ action: 'update_score', cardsA: ['yellow'], source: 'device' });
       Object.defineProperty(hubs.driver, 'id', { value: id, configurable: true });
     });
 
