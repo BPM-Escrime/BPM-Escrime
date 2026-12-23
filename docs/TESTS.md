@@ -26,7 +26,7 @@ Nix de `flake.nix`. Ce n'est pas une dépendance des builds par plateforme.
 | E2E (PR) | job `e2e` : `npx playwright install --with-deps chromium` puis `xvfb-run -a npm run test:e2e` (build compris) | un test Playwright échoue : interface dans le navigateur (`chromium`) ou application Electron réelle (`electron`) ; rapport `playwright-report` en artefact (#2045) |
 | Build Nix | `nix build .#default` (job `nix-build`) | le paquet `flake.nix` ne build pas : `npmDepsHash` périmé vs `package-lock.json`, dépendance native cassée, etc. |
 | Tests unitaires | `npm run test:run` | un test Vitest échoue |
-| Budget bundle | `npm run build:renderer` + `node scripts/check-bundle-size.js` | JS renderer : initial > 2.75 MiB, un chunk à la demande > 1.25 MiB, total > 8.5 MiB, aucun chunk à la demande, ou vue DT (`dist/remote/dt/dt.js`, ADR-0020) > 2.25 MiB, ou application web (`dist/web/web.js`, absente, entrée > 2.6 MiB ou total > 12.5 MiB, ADR-0060) (`scripts/check-bundle-size.js`) |
+| Budget bundle | `npm run build:renderer` + `node scripts/check-bundle-size.js` | JS renderer : initial > 2.75 MiB, un chunk à la demande > 1.25 MiB, total > 8.5 MiB, aucun chunk à la demande, ou vue DT (`dist/remote/dt/dt.js`, ADR-0020) > 2.25 MiB, ou application web (`dist/web/web.js`, absente, entrée > 2.6 MiB ou total > 12.7 MiB, ADR-0060) (`scripts/check-bundle-size.js`) |
 
 Hors CI (manuel) : `npm run lint` (avertissements compris), `npm run format:check`, `npm run test:coverage`. Débordements de libellés dans les dix langues à 1024×768 (#1543) :
 `npm run check:i18n-visual` (`scripts/capture-i18n.js`, Electron, après `npm run build` ;
@@ -125,7 +125,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 274 | 2778 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 70 | 389 |
-| `src/renderer/components/` | 230 | 1556 |
+| `src/renderer/components/` | 235 | 1615 |
 | E2E Playwright (`e2e/`) | 30 | 71 |
 | `src/remote/` | 75 | 586 |
 | `src/renderer/api/` | 10 | 48 |
@@ -144,9 +144,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1078** | **9515** |
+| **Total** | **1083** | **9574** |
 
-Unitaires : 1048 fichiers, 9444 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1053 fichiers, 9503 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -7877,7 +7877,7 @@ Unitaires : 1048 fichiers, 9444 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - dossier sans web.js : absence signalée (échec du contrôle)
   - mesure : entrée et total JS (cartes .map exclues)
   - entrée ou total au-dessus du plafond : dépassement nommé
-  - plafonds connus : entrée 2.6 MiB, total 12.5 MiB
+  - plafonds connus : entrée 2.6 MiB, total 12.7 MiB
 
 </details>
 
@@ -9904,7 +9904,7 @@ Unitaires : 1048 fichiers, 9444 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/PoolPrepView.test.tsx</code> — 45 tests</summary>
+<summary><code>src/renderer/components/PoolPrepView.test.tsx</code> — 47 tests</summary>
 
 - **PoolPrepView (#1499)**
   - titres Min / Max séparés au-dessus des deux champs
@@ -9962,6 +9962,10 @@ Unitaires : 1048 fichiers, 9444 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - le DT déplace toujours un tireur d’une poule à l’autre
 - **PoolPrepView — poules de niveau par rang : lancement (docs/adr/0081, ADR-0066 §1)**
   - préparation envoyée au lancement : classement seul actif, même avec le club actif au brouillon
+- **PoolPrepView — taille des poules d’un tour en vagues (docs/adr/0043)**
+  - ordre %s : tailles de 2 à %i admises, au-delà refusées _(each)_
+- **PoolPrepView — poules « par niveau » (docs/adr/0043 F4c)**
+  - byLevel : critère « Niveau » actif et rang de niveau transmis au tirage
 
 </details>
 
@@ -10230,7 +10234,7 @@ Unitaires : 1048 fichiers, 9444 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/TeamManagerViewFormula.test.tsx</code> — 21 tests</summary>
+<summary><code>src/renderer/components/TeamManagerViewFormula.test.tsx</code> — 25 tests</summary>
 
 - **TeamManagerView — rang d’entrée (docs/adr/0044)**
   - inscription : rang facultatif transmis à registerTeam
@@ -10262,6 +10266,12 @@ Unitaires : 1048 fichiers, 9444 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - Rejouer avec cette graine, aucun relais joué : même graine, remplacement
   - Rejouer avec cette graine : grisé, avec infobulle, si une équipe est retirée sur le tableau ; un retrait en poule ne grise pas
   - Rejouer avec cette graine, relais joués : confirmation explicite d’abord
+- **TeamManagerView — tableaux de classement lus dans l’état (docs/adr/0046)**
+  - « toutes les places » : tableaux affichés à l’écran et transmis au PDF du tableau
+- **TeamManagerView — cible et palier des relais (docs/adr/0044)**
+  - cible = palier × nombre de relais figés (12 × 5), pas celle de la formule actuelle
+  - Sabre Laser « points », poule : plafond affiché selon la règle générale
+  - Sabre Laser « points », tableau : plafond affiché selon la règle générale
 
 </details>
 
@@ -10489,7 +10499,7 @@ Unitaires : 1048 fichiers, 9444 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/__tests__/RefereeManager.test.tsx</code> — 10 tests</summary>
+<summary><code>src/renderer/components/__tests__/RefereeManager.test.tsx</code> — 13 tests</summary>
 
 - **Gestion des arbitres par les commandes du contrat (docs/adr/0018)**
   - ajout par la touche Entrée : prénom et nom séparés, arbitre ajouté à la liste
@@ -10502,6 +10512,10 @@ Unitaires : 1048 fichiers, 9444 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - historique : lu par listRefereeMatches
   - présence datée de la journée (#2700) : « Arrive à 12:00 » sur la ligne de l’arbitre
   - affectation automatique (#2700, RG-A04) : un arbitre pas encore arrivé n’est pas proposé
+- **Onglet Arbitres : rôles et réglages d’affectation**
+  - un choix de rôle par arbitre du match (docs/adr/0084 §9)
+  - réglages enregistrés dans l’épreuve : chaque changement envoie setRefereeingSettings (docs/adr/0014)
+  - arbitre du même club qu’un tireur : avertissement de neutralité (docs/adr/0014)
 
 </details>
 
@@ -10916,7 +10930,7 @@ Unitaires : 1048 fichiers, 9444 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ClubSessionsPanel.test.tsx</code> — 26 tests</summary>
+<summary><code>src/renderer/components/club/ClubSessionsPanel.test.tsx</code> — 27 tests</summary>
 
 - **ClubSessionsPanel**
   - sans séance ouverte : ouvre la séance du jour avec les pistes et l’arme du club
@@ -10946,6 +10960,8 @@ Unitaires : 1048 fichiers, 9444 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - plan : exercices ajoutés depuis la bibliothèque (échauffement proposé d’abord)
 - **ClubSessionsPanel : envoi du plan au webhook (ADR-0102)**
   - seulement au clic, à l’adresse des préférences
+- **ClubSessionsPanel : libellés de la séance multi-armes (docs/adr/0086)**
+  - en-tête et plan PDF : toutes les armes de la séance
 
 </details>
 
@@ -11009,6 +11025,26 @@ Unitaires : 1048 fichiers, 9444 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - valeurs invalides ou absentes : défauts
   - mot de passe : vide ou 8 caractères minimum
   - interface, port, HTTPS et zones du corps demandent un redémarrage
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/club/clubSessions/clubSessions.test.tsx</code> — 13 tests</summary>
+
+- **clubSessions (#2200)**
+  - LiveBout : valide le score saisi
+  - FreeStrip : menus des deux tireurs
+  - OpenedSessionsSection : affiche une séance ouverte, rien sans séance
+  - OpenSessionSection : formulaire d’ouverture
+  - PlannedSessionsSection : liste les séances prévues
+  - PastSessionsSection : liste les séances passées
+  - ArchivedSessionsSection : supprime une séance archivée
+  - SessionModals : rien tant qu’aucune modale n’est demandée
+  - SessionHeader : actions de la séance affichée
+  - RemoteSection : démarre la saisie distante
+  - StripsSection : une ligne par piste
+  - ResultsSection : combats terminés
+  - CurrentSessionModals : ouvre le pointage à la demande
 
 </details>
 
@@ -11754,6 +11790,21 @@ Unitaires : 1048 fichiers, 9444 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/renderer/components/kioskDisplay/kioskDisplay.test.tsx</code> — 8 tests</summary>
+
+- **kioskDisplay (#2200)**
+  - KioskMenu : change de vue, vue sans données désactivée
+  - KioskPoolsView : classement de la poule, points de navigation
+  - KioskRankingView : ligne du classement, ref de défilement
+  - KioskMatchCard : scores d’un match fini, exempt
+  - KioskPodium : noms des trois places
+  - KioskElimRanking : tour d’élimination affiché
+  - KioskTableauView : tour en cours, puis tableau terminé
+  - KioskOrgNoteOverlay : message de la note
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/liveViewsRenderGuard.test.tsx</code> — 1 test</summary>
 
 - **garde-fou de rendus — préparation des poules (#1302)**
@@ -11938,6 +11989,22 @@ Unitaires : 1048 fichiers, 9444 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/renderer/components/poolPrepView/poolPrepView.test.tsx</code> — 9 tests</summary>
+
+- **blocs de la préparation des poules (#2200)**
+  - PrepFrozenBanner : bouton « Repréparer » si modifiable
+  - PrepPoolCountControls : nombre de poules et bornes
+  - PrepSeparationCriteria : activation d’un critère
+  - PrepConflictSummary : échange proposé
+  - PrepBoutBadge : table retenue pour des coéquipiers
+  - PrepPoolReferees : ouverture du choix
+  - PrepFencerRow : position, nom, rang et club raccourci
+  - PrepPoolCard : titre, effectif et tireurs
+  - PrepFooter : lancement et annulation de la repréparation
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/print/DocumentPrintDialog.test.tsx</code> — 6 tests</summary>
 
 - **DocumentPrintDialog — bureau**
@@ -12015,6 +12082,23 @@ Unitaires : 1048 fichiers, 9444 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - **questRoundRanking (écran du Tour Quest, docs/adr/0052)**
   - réglage vrai : A garde la victoire et les 4 points contre l’exclu
   - réglage faux : match contre l’exclu annulé
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/refereeManager/refereeManager.test.tsx</code> — 10 tests</summary>
+
+- **blocs de RefereeManager (#2200)**
+  - RefereeForm : saisie et validation
+  - RefereeImportBar : pointage global
+  - RefereeTable : une ligne par arbitre, suppression transmise
+  - RefereeStatsTab : ligne et total
+  - RefereeHistoryTab : actualisation
+  - RotationConfigPanel : réglage enregistré
+  - ShortageReport : alerte par manque, rien sans calcul
+  - RotationReport : ligne par arbitre
+  - AvailableReferees : carte et compteurs
+  - MatchAssignmentList : choix et déverrouillage
 
 </details>
 
@@ -12551,6 +12635,27 @@ Unitaires : 1048 fichiers, 9444 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - première version publiée après impression : feuille et arbre à réimprimer
   - sans version publiée : empreinte d’avant le plan publié, feuille imprimée toujours à jour
   - heure du tour : bloc du tour du match (petite finale avec la finale) ; tableau principal seulement
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/teamManagerView/teamManagerView.test.tsx</code> — 9 tests</summary>
+
+- **TeamManagerToolbar**
+  - propose le tirage des poules et le livre
+- **TeamCreateForm**
+  - saisit le nom ; création désactivée sans nom
+- **TeamCard**
+  - ouvre la gestion et supprime
+- **TeamListPanel**
+  - liste vide
+- **TeamTableauDrawPanel**
+  - passe taille du tableau et tirage au rang au panneau
+- **classements**
+  - LaserArenaRanking : lignes et export CSV
+  - FieTeamRanking : indice et export fédéral
+  - FinalRankingSection : rang et mention provisoire
+  - WithdrawnTeamsList : exclues seulement
 
 </details>
 
