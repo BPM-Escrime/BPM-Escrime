@@ -96,7 +96,11 @@ function takeSeat(
 /** Motif d'interruption : à la seule tablette arbitre authentifiée (docs/adr/0105) */
 function sendInterruption(socket: Socket, data: { arenaId: string; role?: string }, arena: Arena) {
   const held = data.role === 'referee' ? liveInterruption(arena) : null;
-  if (held) socket.emit(`arena:${data.arenaId}:interruption`, held);
+  if (held)
+    socket.emit(`arena:${data.arenaId}:interruption`, {
+      ...held,
+      matchId: arena.currentMatch?.id,
+    });
 }
 
 export function setupSocketHandlers(ctx: SocketHandlersContext): void {

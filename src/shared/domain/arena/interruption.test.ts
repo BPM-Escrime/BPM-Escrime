@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { isInterruptionMotive, liveInterruption } from './interruption';
 
-const held = { motive: 'material' as const, matchId: 'm1' };
-const arena = { interruption: held, currentMatch: { id: 'm1' }, status: 'in_progress' };
+const held = { motive: 'material' as const };
+const arena = {
+  interruption: held,
+  interruptionMatchId: 'm1',
+  currentMatch: { id: 'm1' },
+  status: 'in_progress',
+};
 
 describe('interruption d’un combat (docs/adr/0105)', () => {
   it('motifs : matériel et autre, pas médical', () => {

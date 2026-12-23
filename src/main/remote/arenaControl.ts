@@ -342,7 +342,8 @@ export function handleArenaControl(
         fencerId: null,
       });
       if (isInterruptionMotive(motive) && arena.currentMatch) {
-        arena.interruption = { motive, matchId: arena.currentMatch.id };
+        arena.interruption = { motive };
+        arena.interruptionMatchId = arena.currentMatch.id;
         ctx.broadcastArenaUpdate(data.arenaId, {
           arenaId: data.arenaId,
           match: arena.currentMatch,

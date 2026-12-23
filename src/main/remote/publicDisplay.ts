@@ -3,9 +3,9 @@
  * Règles pures : port dérivé, routes servies, projection des données d'affichage.
  * Licensed under GPL-3.0
  */
+import { liveInterruption } from '../../shared/domain/arena/interruption';
 
 /** Port d'affichage = port de saisie + 1000 (8066 → 9066, 8067 → 9067). */
-import { liveInterruption } from '../../shared/domain/arena/interruption';
 export const PUBLIC_DISPLAY_PORT_OFFSET = 1000;
 
 export function publicDisplayPort(remotePort: number): number {
@@ -105,16 +105,8 @@ export function projectDisplayUpdate<T extends object>(update: T): Loose {
 export function displayArena(arena: object): Loose {
   const a = arena as Loose;
   return {
-    ...pick(a, [
-      'id',
-      'name',
-      'number',
-      'status',
-      'swapped',
-      'leftHanded',
-      'resting',
-      'interrupted',
-    ]),
+    ...pick(a, ['id', 'name', 'number', 'status', 'swapped', 'leftHanded', 'resting']),
+    interrupted: !!liveInterruption(a as unknown as Parameters<typeof liveInterruption>[0]),
     currentMatch: displayMatch(a.currentMatch) ?? null,
   };
 }

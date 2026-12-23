@@ -194,6 +194,17 @@ describe('projection des données', () => {
     expect(JSON.stringify(out)).not.toContain('L-9');
     expect(JSON.stringify(out)).not.toContain('mdp-arbitre');
   });
+
+  it('combat interrompu : `interrupted` sans motif (ADR-0105)', () => {
+    const out = displayArena({
+      ...arenaFixture,
+      status: 'in_progress',
+      interruption: { motive: 'material' },
+      interruptionMatchId: arenaFixture.currentMatch!.id,
+    });
+    expect(out.interrupted).toBe(true);
+    expect(JSON.stringify(out)).not.toContain('material');
+  });
 });
 
 describe('PublicDisplay (serveur réel)', () => {

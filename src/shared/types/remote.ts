@@ -111,6 +111,8 @@ export interface Arena {
   resting?: boolean;
   /** Combat interrompu (docs/adr/0105), en mémoire ; le motif ne va pas aux écrans */
   interruption?: ArenaInterruption | null;
+  /** Combat interrompu : l'interruption tombe quand il change */
+  interruptionMatchId?: string;
   /**
    * Poule dédoublée (docs/adr/0074 §8) : la série attend qu'un tireur sorte de piste ; l'arène
    * n'est ni libre ni au bout de sa poule (`activePoolId` = la poule)

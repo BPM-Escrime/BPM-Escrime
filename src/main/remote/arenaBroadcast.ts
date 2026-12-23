@@ -106,11 +106,18 @@ export function withMatchPhase<T extends ArenaMatch | null | undefined>(
 export function publicArena(
   arena: Arena,
   sessionMatches: Parameters<typeof withMatchPhase>[1]
-): Omit<Arena, 'password' | 'interruption'> & { hasPassword: boolean; interrupted: boolean } {
-  const { password, interruption: _motive, ...rest } = arena;
+): Omit<Arena, 'password' | 'interruption' | 'interruptionMatchId'> & {
+  hasPassword: boolean;
+  interrupted: boolean;
+} {
+  const { password, interruption: _motive, interruptionMatchId: _match, ...rest } = arena;
   return {
     ...rest,
-    interrupted: !!liveInterruption(arena),
+    interrupted: !!liveInterruption({
+      ...rest,
+      interruption: _motive,
+      interruptionMatchId: _match,
+    }),
     currentMatch: withMatchPhase(rest.currentMatch, sessionMatches),
     hasPassword: !!password,
   };

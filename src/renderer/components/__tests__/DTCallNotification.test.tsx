@@ -95,6 +95,15 @@ describe('DTCallNotification (ADR-0059 §3)', () => {
     expect(screen.getByText("Enregistrer l'abandon")).toBeInTheDocument();
   });
 
+  it.each(['material', 'other'] as const)('motif « %s » affiché (ADR-0105)', async reason => {
+    await show();
+    raise({ ...abandonCall, reason, fencerId: null });
+    await act(async () => undefined);
+    expect(
+      screen.getByText(reason === 'material' ? /matériel/i : /exceptionnel/i)
+    ).toBeInTheDocument();
+  });
+
   it('appel levé (onDtCalls) : affiché, une seule alerte sonore par appel', async () => {
     await show();
     raise(abandonCall);
