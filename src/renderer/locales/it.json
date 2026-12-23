@@ -5356,7 +5356,8 @@
     "referee_already_assigned": "Arbitro già in questo incontro, o ruolo già preso (principale della pedana, video)",
     "update_none": "Nessun aggiornamento nel canale stabile.",
     "update_unreachable": "Repository delle versioni non raggiungibile: verifica la connessione Internet del server.",
-    "update_refused": "Aggiornamento rifiutato: pacchetto, checksum o backup in causa (dettagli nel registro del server)."
+    "update_refused": "Aggiornamento rifiutato: pacchetto, checksum o backup in causa (dettagli nel registro del server).",
+    "unavailable": "Funzione non disponibile: server irraggiungibile, timeout o modalità non supportata."
   },
   "firstSetup": {
     "title": "Primo avvio del server",

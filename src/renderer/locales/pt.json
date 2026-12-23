@@ -5356,7 +5356,8 @@
     "referee_already_assigned": "Árbitro já neste encontro, ou papel já ocupado (principal da pista, vídeo)",
     "update_none": "Sem atualização no canal estável.",
     "update_unreachable": "Repositório de versões inacessível: verifique a ligação à Internet do servidor.",
-    "update_refused": "Atualização recusada: pacote, soma de verificação ou cópia de segurança em causa (detalhes no registo do servidor)."
+    "update_refused": "Atualização recusada: pacote, soma de verificação ou cópia de segurança em causa (detalhes no registo do servidor).",
+    "unavailable": "Função indisponível: servidor inacessível, tempo esgotado ou modo não suportado."
   },
   "firstSetup": {
     "title": "Primeiro arranque do servidor",

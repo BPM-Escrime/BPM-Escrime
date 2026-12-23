@@ -5356,7 +5356,8 @@
     "referee_already_assigned": "Àrbitre ja en aquest assalt, o rol ja ocupat (principal de la pista, vídeo)",
     "update_none": "Cap actualització al canal estable.",
     "update_unreachable": "Repositori de versions inaccessible: comproveu la connexió a Internet del servidor.",
-    "update_refused": "Actualització rebutjada: paquet, suma de verificació o còpia de seguretat en causa (detalls al registre del servidor)."
+    "update_refused": "Actualització rebutjada: paquet, suma de verificació o còpia de seguretat en causa (detalls al registre del servidor).",
+    "unavailable": "Funció no disponible: servidor inaccessible, temps esgotat o mode no admès."
   },
   "firstSetup": {
     "title": "Primer inici del servidor",

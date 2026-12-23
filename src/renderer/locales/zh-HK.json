@@ -5356,7 +5356,8 @@
     "referee_already_assigned": "裁判已在此場比賽，或角色已被佔用（劍道主裁判、視像）",
     "update_none": "穩定頻道沒有更新。",
     "update_unreachable": "無法連線至版本庫：請檢查伺服器的網絡連線。",
-    "update_refused": "更新被拒絕：套件、校驗碼或備份有問題（詳情見伺服器日誌）。"
+    "update_refused": "更新被拒絕：套件、校驗碼或備份有問題（詳情見伺服器日誌）。",
+    "unavailable": "功能無法使用：伺服器無法連線、逾時或不支援此模式。"
   },
   "firstSetup": {
     "title": "伺服器首次啟動",

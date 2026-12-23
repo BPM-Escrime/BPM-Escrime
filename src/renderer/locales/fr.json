@@ -5356,7 +5356,8 @@
     "referee_already_assigned": "Arbitre déjà posé sur cette rencontre, ou rôle déjà pris (principal de la piste, vidéo)",
     "update_none": "Aucune mise à jour du canal stable.",
     "update_unreachable": "Dépôt des versions injoignable : vérifiez la connexion Internet du serveur.",
-    "update_refused": "Mise à jour refusée : paquet, empreinte ou sauvegarde en cause (détail dans le journal du serveur)."
+    "update_refused": "Mise à jour refusée : paquet, empreinte ou sauvegarde en cause (détail dans le journal du serveur).",
+    "unavailable": "Fonction indisponible : serveur injoignable, délai dépassé ou mode non pris en charge."
   },
   "firstSetup": {
     "title": "Premier démarrage du serveur",

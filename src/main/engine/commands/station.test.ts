@@ -63,6 +63,7 @@ const mcpStatus: McpStatus = {
 };
 
 const auditRecord = vi.fn();
+const installCalls: (string | null)[] = [];
 
 function stationPort(): StationPort {
   return {
@@ -77,7 +78,8 @@ function stationPort(): StationPort {
         available: null,
         pending: false,
       }),
-      install: async () => {
+      install: async (account?: string | null) => {
+        installCalls.push(account ?? null);
         throw new CommandError('unavailable', 'Réservée à l’image Raspberry Pi');
       },
     },
@@ -366,6 +368,20 @@ d('Poste : réglages', () => {
     expect(usage?.totalBytes).toBeGreaterThan(0);
     expect(typeof usage?.warning).toBe('boolean');
     await expect(op('getServerDiskUsage', {}, { db })).rejects.toBeInstanceOf(ApiError);
+  });
+
+  it('installServerUpdate : le compte auteur (identifiant seulement) est transmis au moteur (ADR-0096 § 5)', async () => {
+    installCalls.length = 0;
+    const station = {
+      ...ctx,
+      actor: { source: 'station', author: 'compte-12@192.168.1.5' },
+    } as typeof ctx;
+    await refusal(op('installServerUpdate', {}, station));
+    expect(installCalls).toEqual(['compte-12']);
+    // Sans compte (moteur, MCP) : aucun auteur inventé
+    await refusal(op('installServerUpdate'));
+    expect(installCalls).toEqual(['compte-12', null]);
+    expect(await op('getServerUpdate', { check: true })).toMatchObject({ supported: false });
   });
 
   describe('assistant de premier démarrage (docs/adr/0099 § 8)', () => {
