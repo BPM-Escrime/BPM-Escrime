@@ -1,0 +1,31 @@
+#!/bin/bash
+# BPM - Escrime : commande du paquet pour le serveur Raspberry Pi.
+#
+#   bpm-escrime-server --reset-admin-password
+#
+# Réinitialise le mot de passe du compte admin : nouveau mot de passe aléatoire affiché une fois sur ce
+# terminal, changement obligatoire à la première connexion. Réservé à root (accès physique ou shell
+# root) : aucune réinitialisation par le réseau. Le service est arrêté pendant l'opération (il garde
+# les comptes en mémoire) puis relancé.
+set -u
+
+if [ "${1:-}" != "--reset-admin-password" ] || [ "$#" -ne 1 ]; then
+  echo "usage : bpm-escrime-server --reset-admin-password" >&2
+  exit 2
+fi
+if [ "$(id -u)" != "0" ]; then
+  echo "À lancer en root (sudo bpm-escrime-server --reset-admin-password)." >&2
+  exit 1
+fi
+
+SERVICE="${BPM_SERVICE:-bpm-escrime-server}"
+SYSTEMCTL="${BPM_SYSTEMCTL:-systemctl}"
+RUNUSER="${BPM_RUNUSER:-runuser}"
+APP="${BPM_APP:-/usr/bin/bpm-escrime}"
+
+"$SYSTEMCTL" stop "$SERVICE"
+# La sortie standard (le mot de passe) reste sur ce terminal : rien n'est redirigé vers un journal
+"$RUNUSER" -u bpm -- env HOME=/var/lib/bpm-escrime "$APP" --reset-admin-password --ozone-platform=headless
+code=$?
+"$SYSTEMCTL" start "$SERVICE"
+exit "$code"

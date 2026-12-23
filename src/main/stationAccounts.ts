@@ -50,6 +50,7 @@ import {
 } from '../shared/domain/stations/accounts';
 import type { StationRole } from '../shared/domain/stations/roles';
 import type { AuditEntry } from '../shared/domain/stations/audit';
+import type { AdminPasswordOutcome } from '../shared/domain/stations/initialPassword';
 
 const FILE = 'station-accounts.json';
 /** Compte initial du mode --server (ADR-0060) : identifiant et mot de passe par défaut */
@@ -147,6 +148,13 @@ export interface StationAccounts {
    * poste n'a aucun compte. Ne recrée rien tant qu'un compte existe.
    */
   ensureInitialAccount(): void;
+  /**
+   * Image Raspberry Pi (docs/adr/0075 § 2, 4, 6) : pose un mot de passe choisi par l'appareil pour
+   * `admin`, haché, avec la marque « à changer ». `init` n'agit que si le poste n'a aucun compte
+   * (premier démarrage) ; `reset` régénère le mot de passe de `admin` et ne le recrée que si
+   * aucun compte n'existe. Refus si le fichier est illisible ou si un autre compte existe sans `admin`.
+   */
+  setAdminPassword(password: string, mode: 'init' | 'reset'): AdminPasswordOutcome;
   /** Le compte attend encore son changement de mot de passe (compte initial) */
   requiresPasswordChange(accountId: string): boolean;
   /** Un compte initial attend encore son changement de mot de passe */
@@ -836,6 +844,44 @@ export function createStationAccounts(
         scope: `account:${initialId}`,
         decision: 'changed',
       });
+    },
+
+    setAdminPassword(password, mode) {
+      const { state, accounts } = parseFile(userDataDir());
+      if (state === 'unreadable') return 'refused';
+      const at = new Date(now()).toISOString();
+      if (state === 'absent' || state === 'empty') {
+        const id = randomUUID();
+        save([
+          {
+            id,
+            login: INITIAL_LOGIN,
+            role: 'admin',
+            competitionIds: [],
+            roleIds: ['admin'],
+            scopes: [],
+            directGrants: [],
+            passwordHash: hashPassword(password),
+            mustChangePassword: true,
+            createdAt: at,
+            updatedAt: at,
+          },
+        ]);
+        return 'created';
+      }
+      if (mode === 'init') return 'unchanged';
+      const admin = accounts.find(a => a.login === INITIAL_LOGIN && hasSystemRole(a, 'admin'));
+      // Un autre compte existe sans admin : admin n'est pas recréé (docs/adr/0060, ADR-0075 § 6)
+      if (!admin) return 'refused';
+      const next: StoredAccount = {
+        ...admin,
+        passwordHash: hashPassword(password),
+        mustChangePassword: true,
+        updatedAt: at,
+      };
+      save(accounts.map(a => (a.id === next.id ? next : a)));
+      revoke(next.id);
+      return 'reset';
     },
 
     requiresPasswordChange(accountId) {

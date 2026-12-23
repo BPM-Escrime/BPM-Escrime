@@ -16,6 +16,8 @@ describe('parseCliArgs', () => {
       remoteCompetition: null,
       remotePort: null,
       server: false,
+      initAdminPassword: false,
+      resetAdminPassword: false,
       serverPort: null,
       serverHttp: false,
     });

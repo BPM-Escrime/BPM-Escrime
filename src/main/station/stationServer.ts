@@ -134,6 +134,9 @@ export function stationStartupReport(status: StationServerStatus): {
 export const INITIAL_PASSWORD_WARNING =
   'Compte admin avec le mot de passe par défaut : à changer à la première connexion.';
 
+/** Image Raspberry Pi (docs/adr/0075 § 5) : aucun mot de passe par défaut, donc aucune indication */
+export const IMAGE_PASSWORD_WARNING = 'Compte admin : mot de passe à changer.';
+
 /**
  * Démarrage de `--server` (ADR-0060) : écrit la ligne sur la sortie standard, ou l'erreur sur la
  * sortie d'erreur, et rend le code de sortie du process.
@@ -143,7 +146,9 @@ export async function startStationForRun(
   out: (line: string) => void,
   err: (line: string) => void,
   /** Compte initial encore à changer : avertissement sur la sortie standard (ADR-0060) */
-  initialPasswordPending: () => boolean = () => false
+  initialPasswordPending: () => boolean = () => false,
+  /** Texte de l'avertissement : celui de l'image Raspberry Pi quand le poste en est une */
+  warning: string = INITIAL_PASSWORD_WARNING
 ): Promise<0 | 1> {
   const report = stationStartupReport(await apply());
   if (report.code !== 0) {
@@ -151,7 +156,7 @@ export async function startStationForRun(
     return report.code;
   }
   out(`${report.line}\n`);
-  if (initialPasswordPending()) out(`${INITIAL_PASSWORD_WARNING}\n`);
+  if (initialPasswordPending()) out(`${warning}\n`);
   return report.code;
 }
 
