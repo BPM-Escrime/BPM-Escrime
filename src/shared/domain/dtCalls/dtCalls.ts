@@ -7,7 +7,7 @@
  */
 
 /** Motif de l'appel signalé par la tablette ou l'appareil ; absent : appel sans motif */
-export type DtCallReason = 'black_card' | 'abandon';
+export type DtCallReason = 'black_card' | 'abandon' | 'material' | 'other';
 
 /** Appel du DT : identifiants seulement, jamais de nom (le poste le résout dans l'épreuve) */
 export interface DtCall {

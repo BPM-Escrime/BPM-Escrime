@@ -3,6 +3,8 @@
  * Extrait de RemoteScoreServer : l'état reste dans le serveur, exposé par accesseurs (contexte).
  * Licensed under GPL-3.0
  */
+import { liveInterruption } from '../../shared/domain/arena/interruption';
+import type { Arena } from '../../shared/types/remote';
 import { deviceIdOf, refuseSeat, seatTaken } from './refereeSeat';
 import type { Socket } from 'socket.io';
 import type { CardReason } from '../../shared/types';
@@ -89,6 +91,12 @@ function takeSeat(
   }
   Object.assign((socket.data ??= {}), { refereeSeat: seat, refereeDeviceId: deviceId });
   return true;
+}
+
+/** Motif d'interruption : à la seule tablette arbitre authentifiée (docs/adr/0105) */
+function sendInterruption(socket: Socket, data: { arenaId: string; role?: string }, arena: Arena) {
+  const held = data.role === 'referee' ? liveInterruption(arena) : null;
+  if (held) socket.emit(`arena:${data.arenaId}:interruption`, held);
 }
 
 export function setupSocketHandlers(ctx: SocketHandlersContext): void {
@@ -193,6 +201,7 @@ export function setupSocketHandlers(ctx: SocketHandlersContext): void {
               socket.emit(`arena:${data.arenaId}:replay`, {
                 events: missed.map(e => e.event),
               });
+              sendInterruption(socket, data, arena);
               return; // pas besoin d'envoyer l'état courant séparément
             }
           }
@@ -209,6 +218,7 @@ export function setupSocketHandlers(ctx: SocketHandlersContext): void {
               ? { time: arena.currentMatch.clockSeconds, timerStatus: 'paused' as const }
               : {}),
             status: arena.status,
+            interrupted: !!liveInterruption(arena),
             swapped: arena.swapped ?? false,
             leftHanded: arena.leftHanded ?? false,
             showPhotos: ctx.sessionShowPhotos,
@@ -238,6 +248,7 @@ export function setupSocketHandlers(ctx: SocketHandlersContext): void {
               nextMatch: ctx.peekNextMatch(data.arenaId),
             }),
           });
+          sendInterruption(socket, data, arena);
         }
       }
     );

@@ -113,6 +113,7 @@
   'referee.cyrano_master_card_lock':
     'Karten gesperrt: Das Bahngerät ist im Hauptmodus. Nur durch Entfernen korrigieren.',
   'arena.resting_label': 'Pause',
+  'arena.interrupted_label': 'Gefecht unterbrochen',
   'referee.cyrano_bar': 'Bahn {{piste}}: {{mode}} — {{state}}',
   'referee.cyrano_mode_master': 'Hauptgerät',
   'referee.cyrano_mode_display': 'Anzeige',

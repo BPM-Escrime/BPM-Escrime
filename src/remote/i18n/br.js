@@ -109,6 +109,7 @@
   'referee.cyrano_master_card_lock':
     "Kartennoù prennet: an arc'hwel a zo e mod mestr. Reizhañ hepken dre lemel.",
   'arena.resting_label': 'Repos',
+  'arena.interrupted_label': 'Emgann ehanet',
   'referee.cyrano_bar': 'Pistenn {{piste}}: {{mode}} — {{state}}',
   'referee.cyrano_mode_master': 'Mestr',
   'referee.cyrano_mode_display': 'Diskwel',

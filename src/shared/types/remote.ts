@@ -5,6 +5,8 @@
 
 import { Fencer, Match } from '../types';
 
+import type { ArenaInterruption } from '../domain/arena/interruption';
+
 export interface RemoteMatch extends Match {
   stripNumber: number;
   refereeId?: string;
@@ -107,6 +109,8 @@ export interface Arena {
   cyrano?: ArenaCyranoLink | null;
   /** Minute de repos sur l'appareil (état P, #1829) */
   resting?: boolean;
+  /** Combat interrompu (docs/adr/0105), en mémoire ; le motif ne va pas aux écrans */
+  interruption?: ArenaInterruption | null;
   /**
    * Poule dédoublée (docs/adr/0074 §8) : la série attend qu'un tireur sorte de piste ; l'arène
    * n'est ni libre ni au bout de sa poule (`activePoolId` = la poule)
@@ -213,6 +217,8 @@ export interface ArenaUpdate {
   cyrano?: ArenaCyranoLink | null;
   /** Minute de repos sur l'appareil (état P, #1829) */
   resting?: boolean;
+  /** Combat interrompu (docs/adr/0105) */
+  interrupted?: boolean;
   scoreA?: number;
   scoreB?: number;
   time?: number;

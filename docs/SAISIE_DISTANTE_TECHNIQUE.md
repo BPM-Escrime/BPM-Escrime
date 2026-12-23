@@ -31,13 +31,13 @@ par les guides.
 
 Origine : `docs/REMOTE_SCORE_GUIDE.md` § 3, `docs/ARBITRAGE.md` § 1 et § 6.
 
-| URL | Accès technique |
-|---|---|
-| `/` | redirige vers `/lobby` |
-| `/formateur` | mot de passe formateur, option `trainerCommentsEnabled` |
+| URL                        | Accès technique                                                             |
+| -------------------------- | --------------------------------------------------------------------------- |
+| `/`                        | redirige vers `/lobby`                                                      |
+| `/formateur`               | mot de passe formateur, option `trainerCommentsEnabled`                     |
 | `/competition/:id/checkin` | libre ; échecs limités par IP (blocage progressif, comme les mots de passe) |
-| `/poule-ocr` | authentifié |
-| `/appel` (`/checkin`) | mot de passe d'appel obligatoire |
+| `/poule-ocr`               | authentifié                                                                 |
+| `/appel` (`/checkin`)      | mot de passe d'appel obligatoire                                            |
 
 Alias :
 
@@ -66,14 +66,14 @@ Pages d'équipe (`/equipe{N}`, `/equipe{N}/arbitre`) : format arène du Sabre La
 Origine : `docs/REMOTE_SCORE_GUIDE.md` § 4. Le guide en donne la version en langage d'écran
 (Propriétés de la compétition).
 
-| Paramètre (`competition.settings`) | Effet tablette |
-|---|---|
-| `weapon` | `L` Sabre Laser : +1/+3/+5, cartons B/J/R (+3/+5), mort subite 10-10, 30 s supp. `E`/`F`/`S` : +1, carton P (passivité), rouge +1, 1 min supp. |
-| `defaultPoolTimerSeconds` / `defaultTableTimerSeconds` | Durée du chrono (180 s par défaut) |
-| `blackCardEnabled` | Affiche les boutons **N** (exclusion). Défaut : désactivé |
-| `refereeFeatureEnabled` | Barre arbitre + changement d'arbitre sur tablette |
-| `signTableauMatches` | Signature des tireurs après chaque match de tableau |
-| `trainerCommentsEnabled` | Ouvre l'espace `/formateur` |
+| Paramètre (`competition.settings`)                     | Effet tablette                                                                                                                                 |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `weapon`                                               | `L` Sabre Laser : +1/+3/+5, cartons B/J/R (+3/+5), mort subite 10-10, 30 s supp. `E`/`F`/`S` : +1, carton P (passivité), rouge +1, 1 min supp. |
+| `defaultPoolTimerSeconds` / `defaultTableTimerSeconds` | Durée du chrono (180 s par défaut)                                                                                                             |
+| `blackCardEnabled`                                     | Affiche les boutons **N** (exclusion). Défaut : désactivé                                                                                      |
+| `refereeFeatureEnabled`                                | Barre arbitre + changement d'arbitre sur tablette                                                                                              |
+| `signTableauMatches`                                   | Signature des tireurs après chaque match de tableau                                                                                            |
+| `trainerCommentsEnabled`                               | Ouvre l'espace `/formateur`                                                                                                                    |
 
 Options de session (panneau Saisie distante) : `cardAnnounce` (annonce des cartons : motifs
 et annonces à l'écran), affichage des photos, thèmes (global et par écran), logo, fond
@@ -97,29 +97,29 @@ Origine : `docs/REMOTE_SCORE_GUIDE.md` § 5 et `docs/TELECOMMANDE_TV.md`.
 
 Origine : `docs/REMOTE_SCORE_GUIDE.md` § 7 (REST principales).
 
-| Méthode | Route | Rôle |
-|---|---|---|
-| GET | `/api/session` | Session active (arme, options, règles d'entraînement) |
-| GET | `/api/server-info`, `/api/config` | Infos serveur |
-| GET | `/api/arenas`, `/api/arenas/:id` | État des arènes |
-| GET | `/api/arenas/:id/matches` | Matchs de l'arène |
-| GET | `/api/arenas/:id/pool-data`, `/pool-order` | Feuille de poule |
-| GET | `/api/arenas/:id/obs-json` | Données overlay (`:id` = `arena{N}`) |
-| GET/POST | `/api/arenas/:id/black-cards[/:fencerId/cancel]` | Cartons noirs |
-| POST | `/api/auth/login/:arenaId` | Connexion arène |
-| POST | `/api/matches/:id/score` | Sauvegarde intermédiaire du score |
-| POST | `/api/matches/:id/finish` | Fin de match (scores, cartons, vainqueur imposé, carton noir) |
-| POST | `/api/matches/:id/fencers/:fencerId/signature` | Signature tableau |
-| POST | `/api/pools/:poolId/fencers/:fencerId/signature` | Signature poule |
-| POST | `/api/pools/:poolId/matches/:matchId/score` | Score depuis la feuille de poule |
-| POST | `/api/ocr/pool-sheet` | OCR d'une feuille de poule |
-| POST | `/api/sync` | Rejeu de la file hors-ligne |
-| GET | `/api/bracket`, `/api/competitions/:id/results-data` | Tableau, résultats |
-| GET | `/api/referees/rotation-report` | Rapport de rotation des arbitres |
-| GET/POST | `/api/checkin/*`, `/api/trainer/*`, `/api/register*` | Appel, formateurs, inscription |
-| POST | `/api/competitions/:id/self-checkin` | Pointage autonome (`{ license, birthDate: 'AAAA-MM-JJ' }`), tireur non pointé seulement |
-| POST | `/api/arenas/arena{N}/slot` | Sous-piste d'une tablette (clé `bp_screen_id`, voir § 7) |
-| POST | `/api/arenas/:id/finish` | Fin de match d'une arène (même 409 que `/api/matches/:id/finish`) |
+| Méthode  | Route                                                | Rôle                                                                                    |
+| -------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| GET      | `/api/session`                                       | Session active (arme, options, règles d'entraînement)                                   |
+| GET      | `/api/server-info`, `/api/config`                    | Infos serveur                                                                           |
+| GET      | `/api/arenas`, `/api/arenas/:id`                     | État des arènes                                                                         |
+| GET      | `/api/arenas/:id/matches`                            | Matchs de l'arène                                                                       |
+| GET      | `/api/arenas/:id/pool-data`, `/pool-order`           | Feuille de poule                                                                        |
+| GET      | `/api/arenas/:id/obs-json`                           | Données overlay (`:id` = `arena{N}`)                                                    |
+| GET/POST | `/api/arenas/:id/black-cards[/:fencerId/cancel]`     | Cartons noirs                                                                           |
+| POST     | `/api/auth/login/:arenaId`                           | Connexion arène                                                                         |
+| POST     | `/api/matches/:id/score`                             | Sauvegarde intermédiaire du score                                                       |
+| POST     | `/api/matches/:id/finish`                            | Fin de match (scores, cartons, vainqueur imposé, carton noir)                           |
+| POST     | `/api/matches/:id/fencers/:fencerId/signature`       | Signature tableau                                                                       |
+| POST     | `/api/pools/:poolId/fencers/:fencerId/signature`     | Signature poule                                                                         |
+| POST     | `/api/pools/:poolId/matches/:matchId/score`          | Score depuis la feuille de poule                                                        |
+| POST     | `/api/ocr/pool-sheet`                                | OCR d'une feuille de poule                                                              |
+| POST     | `/api/sync`                                          | Rejeu de la file hors-ligne                                                             |
+| GET      | `/api/bracket`, `/api/competitions/:id/results-data` | Tableau, résultats                                                                      |
+| GET      | `/api/referees/rotation-report`                      | Rapport de rotation des arbitres                                                        |
+| GET/POST | `/api/checkin/*`, `/api/trainer/*`, `/api/register*` | Appel, formateurs, inscription                                                          |
+| POST     | `/api/competitions/:id/self-checkin`                 | Pointage autonome (`{ license, birthDate: 'AAAA-MM-JJ' }`), tireur non pointé seulement |
+| POST     | `/api/arenas/arena{N}/slot`                          | Sous-piste d'une tablette (clé `bp_screen_id`, voir § 7)                                |
+| POST     | `/api/arenas/:id/finish`                             | Fin de match d'une arène (même 409 que `/api/matches/:id/finish`)                       |
 
 REST utilisé par la tablette d'arbitrage : `GET /api/session`, `GET /api/tts-config`,
 `GET /api/arenas/:id/matches`, `GET /api/arenas/:id/black-cards`,
@@ -133,22 +133,22 @@ locale. Scores validés (entiers 0 à 50), limitation du nombre de soumissions p
 
 Origine : `docs/REMOTE_SCORE_GUIDE.md` § 7 (Socket.IO).
 
-| Client → serveur | Rôle |
-|---|---|
-| `join_arena`, `join_pool`, `join_team_arena`, `dashboard:subscribe` | Abonnements |
-| `client:register`, `client:pong`, `client:battery` | Suivi des écrans |
-| `arena_control` | Commandes d'arbitrage (voir § 6) |
-| `team_touch`, `team_timer_start`, `team_timer_pause`, `team_advance_bout`, `team_reset_bout` | Sabre Laser équipe |
+| Client → serveur                                                                             | Rôle                             |
+| -------------------------------------------------------------------------------------------- | -------------------------------- |
+| `join_arena`, `join_pool`, `join_team_arena`, `dashboard:subscribe`                          | Abonnements                      |
+| `client:register`, `client:pong`, `client:battery`                                           | Suivi des écrans                 |
+| `arena_control`                                                                              | Commandes d'arbitrage (voir § 6) |
+| `team_touch`, `team_timer_start`, `team_timer_pause`, `team_advance_bout`, `team_reset_bout` | Sabre Laser équipe               |
 
-| Serveur → client | Rôle |
-|---|---|
-| `arena:{id}:update` | État de l'arène (match, score, chrono, cartons, mort subite, options) |
-| `arena:{id}:card_announcement`, `:exit_announcement`, `:coin_flip` | Annonces et tirage au sort |
-| `team_arena_state` | État Sabre Laser équipe |
-| `rankings:update`, `pools:update`, `matches:update`, `bracket:update` | Kiosk / dashboard |
-| `server:command` | Thèmes, identification, ping, rechargement |
-| `logo:update`, `wallpaper:update`, `tts:update`, `kiosk:note` | Personnalisation |
-| `auth_error`, `error` | Erreurs |
+| Serveur → client                                                      | Rôle                                                                  |
+| --------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `arena:{id}:update`                                                   | État de l'arène (match, score, chrono, cartons, mort subite, options) |
+| `arena:{id}:card_announcement`, `:exit_announcement`, `:coin_flip`    | Annonces et tirage au sort                                            |
+| `team_arena_state`                                                    | État Sabre Laser équipe                                               |
+| `rankings:update`, `pools:update`, `matches:update`, `bracket:update` | Kiosk / dashboard                                                     |
+| `server:command`                                                      | Thèmes, identification, ping, rechargement                            |
+| `logo:update`, `wallpaper:update`, `tts:update`, `kiosk:note`         | Personnalisation                                                      |
+| `auth_error`, `error`                                                 | Erreurs                                                               |
 
 ## 6. Protocole de l'interface d'arbitrage (`arena_control`)
 
@@ -157,20 +157,21 @@ Origine : `docs/ARBITRAGE.md` § 7.
 Socket.IO, événement unique `arena_control` `{ arenaId, action, ... }` (auth par cookie
 d'arène, sauf `toggle_swap`).
 
-| `action` | Émis par | Effet serveur |
-|---|---|---|
-| `select_match` | tablette | Assigne le match à l'arène, remet cartons/touches/sorties à zéro. |
-| `start` / `pause` | tablette | Statut de l'arène. |
-| `update_score` | tablette | Scores, cartons, zones touchées, état mort subite (anti-rebond). Appareil maître en ligne : cartons ajoutés ignorés, tablette resynchronisée. |
-| `update_timer` / `pause_timer` / `reset_timer` | tablette | Diffusion du chrono ; dernier chrono sauvegardé avec l'arène (reprise au redémarrage). |
-| `waiting_overtime` | tablette | Égalité en attente de temps supplémentaire. |
-| `coin_flip` | tablette | Animation de tirage au sort sur l'arène. |
-| `add_card`, `arena_exit` | tablette | Cartons / sorties (`add_card` refusé si l'appareil maître est en ligne). |
-| `card_announcement`, `exit_announcement` | tablette | Annonce à l'écran d'arène. |
-| `dt_call` / `dt_cancel` | tablette | Notification DT dans l'application. |
-| `change_referee` | tablette | Change l'arbitre du match. |
-| `finish`, `next`, `reset_scores` | tablette | Fin, match suivant, remise à zéro. |
-| `toggle_swap` | arène | Inverse l'affichage. |
+| `action`                                       | Émis par | Effet serveur                                                                                                                                 |
+| ---------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `select_match`                                 | tablette | Assigne le match à l'arène, remet cartons/touches/sorties à zéro.                                                                             |
+| `start` / `pause`                              | tablette | Statut de l'arène.                                                                                                                            |
+| `update_score`                                 | tablette | Scores, cartons, zones touchées, état mort subite (anti-rebond). Appareil maître en ligne : cartons ajoutés ignorés, tablette resynchronisée. |
+| `update_timer` / `pause_timer` / `reset_timer` | tablette | Diffusion du chrono ; dernier chrono sauvegardé avec l'arène (reprise au redémarrage).                                                        |
+| `waiting_overtime`                             | tablette | Égalité en attente de temps supplémentaire.                                                                                                   |
+| `coin_flip`                                    | tablette | Animation de tirage au sort sur l'arène.                                                                                                      |
+| `add_card`, `arena_exit`                       | tablette | Cartons / sorties (`add_card` refusé si l'appareil maître est en ligne).                                                                      |
+| `card_announcement`, `exit_announcement`       | tablette | Annonce à l'écran d'arène.                                                                                                                    |
+| `dt_call` / `dt_cancel`                        | tablette | Notification DT dans l'application ; `incident` = `material` ou `other` transmet le motif et marque le combat interrompu.                     |
+| `resume_incident`                              | tablette | Lève l'interruption du combat (matériel, autre) tenue par le serveur ([ADR-0105](adr/0105-incident-arbitrage.md)).                            |
+| `change_referee`                               | tablette | Change l'arbitre du match.                                                                                                                    |
+| `finish`, `next`, `reset_scores`               | tablette | Fin, match suivant, remise à zéro.                                                                                                            |
+| `toggle_swap`                                  | arène    | Inverse l'affichage.                                                                                                                          |
 
 Diffusion vers les écrans : `arena:{id}:update`, `arena:{id}:card_announcement`,
 `arena:{id}:exit_announcement`, `arena:{id}:coin_flip`, `server:command` (thèmes,
@@ -315,15 +316,15 @@ bouton **Cartes** pour recommencer. Voir [MODE_CLUB.md](MODE_CLUB.md).
 
 Origine : `docs/SCENARIOS_MATCH.md`.
 
-| Scénario | Détail technique |
-|---|---|
-| 6. Sortie d'arène | Enregistrée dans `match_arena_exits`. |
-| 8. Carton noir | Statut `EXCLUDED`, motif `black_card`. Prérequis : `blackCardEnabled`. |
+| Scénario                            | Détail technique                                                                                         |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| 6. Sortie d'arène                   | Enregistrée dans `match_arena_exits`.                                                                    |
+| 8. Carton noir                      | Statut `EXCLUDED`, motif `black_card`. Prérequis : `blackCardEnabled`.                                   |
 | 11. Match de tableau avec signature | Option `signTableauMatches` ; chrono `defaultTableTimerSeconds` ; signatures dans `de_match_signatures`. |
-| 15. Fin de poule | Signatures dans `pool_signatures`. |
-| 16. Sabre Laser équipe | `teamFormat = 'laser-arena'`. |
-| 3. Cartons avec motif | Récidive du 3ᵉ groupe : confirmation du carton noir (#2209). |
-| 17. Poule corrigée après le tirage | Poules et classement figés dès que le tableau est tiré (#1996). |
+| 15. Fin de poule                    | Signatures dans `pool_signatures`.                                                                       |
+| 16. Sabre Laser équipe              | `teamFormat = 'laser-arena'`.                                                                            |
+| 3. Cartons avec motif               | Récidive du 3ᵉ groupe : confirmation du carton noir (#2209).                                             |
+| 17. Poule corrigée après le tirage  | Poules et classement figés dès que le tableau est tiré (#1996).                                          |
 
 ## 9. Télécommande TV : architecture
 
@@ -367,7 +368,7 @@ type TVCommand =
   | { type: 'refresh' }
   | { type: 'navigate'; url: string }
   | { type: 'message'; text: string; duration?: number }
-  | { type: 'ping' }
+  | { type: 'ping' };
 ```
 
 Chaque client écoute `socket.on('server:command', cmd => { ... })` et réagit immédiatement.
@@ -375,13 +376,13 @@ Chaque client écoute `socket.on('server:command', cmd => { ... })` et réagit i
 
 ### Contrat d'API (renderer → main → serveur)
 
-| Opération | Description |
-|-----------|-------------|
-| `listRemoteClients` | Liste tous les écrans enregistrés |
-| `sendClientCommand` | Commande vers un seul écran (socketId) |
-| `broadcastClientCommand` | Commande vers tous les écrans |
+| Opération                                                            | Description                                  |
+| -------------------------------------------------------------------- | -------------------------------------------- |
+| `listRemoteClients`                                                  | Liste tous les écrans enregistrés            |
+| `sendClientCommand`                                                  | Commande vers un seul écran (socketId)       |
+| `broadcastClientCommand`                                             | Commande vers tous les écrans                |
 | `renameRemoteClient` / `identifyRemoteClient` / `setClientKioskMode` | Nom, identification, mode kiosque d'un écran |
-| `onRemoteClients` (abonnement) | Push temps réel quand la liste change |
+| `onRemoteClients` (abonnement)                                       | Push temps réel quand la liste change        |
 
 Droit `remote:admin`, jamais servi sur le réseau
 ([ADR-0022](adr/0022-fonctions-du-poste-contrat.md)).
@@ -401,12 +402,12 @@ Origine : `docs/SECURITE_SAISIE_DISTANTE.md`. Le guide garde la partie organisat
 
 ### Protections automatiques
 
-| Menace | Protection |
-| --- | --- |
-| Force brute | 5 essais/min par IP, 20/min par arène ou appel ; blocage progressif après 5 échecs (30 s, doublé, max 15 min) ; alerte dans le diagnostic |
-| Action sans mot de passe | Toutes les actions de score (HTTP et Socket.IO) vérifient la session de l'arène |
-| Page web tierce (CSRF, WebSocket cross-site) | Origine étrangère refusée |
-| Saturation | 30 connexions Socket.IO max par IP ; 20 événements/s par connexion (rafale 40) ; corps JSON 4 Ko sur les routes de connexion |
+| Menace                                       | Protection                                                                                                                                |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Force brute                                  | 5 essais/min par IP, 20/min par arène ou appel ; blocage progressif après 5 échecs (30 s, doublé, max 15 min) ; alerte dans le diagnostic |
+| Action sans mot de passe                     | Toutes les actions de score (HTTP et Socket.IO) vérifient la session de l'arène                                                           |
+| Page web tierce (CSRF, WebSocket cross-site) | Origine étrangère refusée                                                                                                                 |
+| Saturation                                   | 30 connexions Socket.IO max par IP ; 20 événements/s par connexion (rafale 40) ; corps JSON 4 Ko sur les routes de connexion              |
 
 L'IP client est celle de la connexion TCP. `X-Forwarded-For` est ignoré, sauf derrière un
 reverse proxy de confiance (`setTrustProxy(true)`).
@@ -473,7 +474,7 @@ Noms abrégés en option (RGPD, #1882) : Paramètres → Confidentialité → No
 
 - Au démarrage, `remote/pageStore.ts` extrait chaque `<script>` inline (client socket.io
   compris) vers un asset `/_a/<hash>.js` (`Cache-Control: public, max-age=31536000,
-  immutable`, dédupliqué entre pages) ; plus aucun script inline ⇒ CSP fixe
+immutable`, dédupliqué entre pages) ; plus aucun script inline ⇒ CSP fixe
   `script-src 'self'` (sans nonce). Une page qui garde un bloc inline non extractible (ex.
   JSON) retombe sur le nonce par réponse (#1149).
 - Pages et `common.js`/`i18n.js`/`app.js`/`styles.css` sont pré-compressés (brotli q9 + gzip),

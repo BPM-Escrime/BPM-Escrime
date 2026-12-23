@@ -18,7 +18,7 @@ const DtCallSchema = z.object({
   arenaId: z.string(),
   arenaNumber: z.number().nullable(),
   matchNumber: z.number().nullable(),
-  reason: z.enum(['black_card', 'abandon']).nullable(),
+  reason: z.enum(['black_card', 'abandon', 'material', 'other']).nullable(),
   fencerId: z.string().nullable(),
   timestamp: z.number(),
 });

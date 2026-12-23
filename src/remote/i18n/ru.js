@@ -109,6 +109,7 @@
   'referee.cyrano_master_card_lock':
     'Карточки заблокированы: устройство дорожки в режиме главного. Исправляйте только удалением.',
   'arena.resting_label': 'Отдых',
+  'arena.interrupted_label': 'Бой прерван',
   'referee.cyrano_bar': 'Дорожка {{piste}}: {{mode}} — {{state}}',
   'referee.cyrano_mode_master': 'Главный',
   'referee.cyrano_mode_display': 'Дисплей',
