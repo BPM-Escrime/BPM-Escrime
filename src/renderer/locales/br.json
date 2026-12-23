@@ -5353,7 +5353,10 @@
     "role_name_taken": "Anv ar roll zo dija implijet",
     "role_in_use": "Roll dalc'het gant ur gont : tennit anezhi da gentañ",
     "role_not_found": "Roll ebet kavet",
-    "referee_already_assigned": "Den-barn dija er match-mañ, pe perzh kemeret dija (penn ar piste, video)"
+    "referee_already_assigned": "Den-barn dija er match-mañ, pe perzh kemeret dija (penn ar piste, video)",
+    "update_none": "Hizivadur ebet er c'hanol stabil.",
+    "update_unreachable": "Dihegerz eo depot ar handelvioù : gwiriit enlinenn ar servijer.",
+    "unavailable": "Arc'hwelet d'ar skeudenn Raspberry Pi eo ar fonksion-mañ."
   },
   "firstSetup": {
     "title": "Kregiñ kentañ ar servijer",

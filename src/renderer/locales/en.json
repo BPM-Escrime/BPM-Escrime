@@ -5353,7 +5353,10 @@
     "role_name_taken": "Role name already taken",
     "role_in_use": "Role held by an account: remove it first",
     "role_not_found": "Role not found",
-    "referee_already_assigned": "Referee already on this bout, or role already taken (strip main referee, video)"
+    "referee_already_assigned": "Referee already on this bout, or role already taken (strip main referee, video)",
+    "update_none": "No update on the stable channel.",
+    "update_unreachable": "Version repository unreachable: check the server's Internet connection.",
+    "unavailable": "Feature reserved to the Raspberry Pi image."
   },
   "firstSetup": {
     "title": "Server first start",

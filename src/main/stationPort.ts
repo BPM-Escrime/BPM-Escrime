@@ -39,7 +39,7 @@ import { measureDisk } from './diskMeasure';
 import { createServerUpdate, type ServerUpdateRelease } from './station/serverUpdate';
 import { downloadToFile, getJson } from './updateHttp';
 import { getVersionInfo } from './versionInfo';
-import { autosaveOptionsFor, runBackupAutosave } from './autosaveBackup';
+import { runPreUpdateBackup } from './autosaveBackup';
 import { createSetupPort } from './station/stationSetup';
 import { activeLanInterfaces } from './remote/network';
 
@@ -117,12 +117,8 @@ export function createStationPort(opts: StationPortOptions): StationServices {
       download: (url, dest) => downloadToFile(url, dest),
       backup: async () => {
         await opts.db.saveAsync();
-        await runBackupAutosave(
-          opts.db,
-          opts.userDataDir(),
-          opts.documentsDir(),
-          autosaveOptionsFor(true)
-        );
+        // Copie datée dédiée : l'autosave (fichier fixe) serait réécrite par la nouvelle version
+        await runPreUpdateBackup(opts.db, opts.userDataDir(), opts.documentsDir());
       },
     }),
     backup: {

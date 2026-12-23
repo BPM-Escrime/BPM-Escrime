@@ -3,7 +3,14 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { AUTOSAVE_FILE_NAME, competitionAutosaveName, writeBackupSettings } from './backupSettings';
-import { autosaveOptionsFor, runBackupAutosave, type AutosaveSource } from './autosaveBackup';
+import {
+  autosaveOptionsFor,
+  PRE_UPDATE_BACKUP_DIR,
+  PRE_UPDATE_BACKUP_KEEP,
+  runBackupAutosave,
+  runPreUpdateBackup,
+  type AutosaveSource,
+} from './autosaveBackup';
 
 const tmpDirs: string[] = [];
 const makeTmp = (): string => {
@@ -126,5 +133,39 @@ describe('autosaveOptionsFor', () => {
   it('rotation quotidienne en --server seulement', () => {
     expect(autosaveOptionsFor(true).daily).toBe(true);
     expect(autosaveOptionsFor(false).daily).toBe(false);
+  });
+});
+
+describe('sauvegarde avant mise à jour du serveur (ADR-0095 § 5 et 6)', () => {
+  it('copie datée, jamais écrasée par l’autosave ; les 3 plus récentes gardées', async () => {
+    const userData = makeTmp();
+    const docs = makeTmp();
+    const db = fakeDb([]);
+    const files: string[] = [];
+    for (let h = 0; h < 5; h++) {
+      files.push(
+        await runPreUpdateBackup(db, userData, docs, () => new Date(`2026-12-23T1${h}:00:00Z`))
+      );
+      // L'autosave de la nouvelle version réécrit son fichier fixe : la copie datée reste
+      await runBackupAutosave(db, userData, docs);
+    }
+    const dir = path.dirname(files[0]);
+    expect(path.basename(dir)).toBe(PRE_UPDATE_BACKUP_DIR);
+    const kept = fs.readdirSync(dir).sort();
+    expect(kept).toHaveLength(PRE_UPDATE_BACKUP_KEEP);
+    expect(kept[2]).toContain('2026-12-23T14-00-00');
+    expect(fs.readFileSync(files[4], 'utf8')).toBe('GLOBAL');
+    expect(fs.existsSync(files[0])).toBe(false);
+  });
+
+  it('export en échec : rien de partiel, erreur remontée', async () => {
+    const userData = makeTmp();
+    const db = {
+      ...fakeDb([]),
+      exportToFile: vi.fn(async () => {
+        throw new Error('disque plein');
+      }),
+    };
+    await expect(runPreUpdateBackup(db, userData, makeTmp())).rejects.toThrow('disque plein');
   });
 });

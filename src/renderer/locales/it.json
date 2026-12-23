@@ -5353,7 +5353,10 @@
     "role_name_taken": "Nome del ruolo già in uso",
     "role_in_use": "Ruolo assegnato a un account: rimuoverlo prima",
     "role_not_found": "Ruolo non trovato",
-    "referee_already_assigned": "Arbitro già in questo incontro, o ruolo già preso (principale della pedana, video)"
+    "referee_already_assigned": "Arbitro già in questo incontro, o ruolo già preso (principale della pedana, video)",
+    "update_none": "Nessun aggiornamento nel canale stabile.",
+    "update_unreachable": "Repository delle versioni non raggiungibile: verifica la connessione Internet del server.",
+    "unavailable": "Funzione riservata all'immagine Raspberry Pi."
   },
   "firstSetup": {
     "title": "Primo avvio del server",

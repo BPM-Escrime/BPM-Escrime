@@ -5353,7 +5353,10 @@
     "role_name_taken": "Rollenname bereits vergeben",
     "role_in_use": "Rolle wird von einem Konto verwendet: zuerst entfernen",
     "role_not_found": "Rolle nicht gefunden",
-    "referee_already_assigned": "Kampfrichter bereits bei diesem Gefecht, oder Rolle schon vergeben (Hauptkampfrichter der Bahn, Video)"
+    "referee_already_assigned": "Kampfrichter bereits bei diesem Gefecht, oder Rolle schon vergeben (Hauptkampfrichter der Bahn, Video)",
+    "update_none": "Kein Update im stabilen Kanal.",
+    "update_unreachable": "Versionsquelle nicht erreichbar: Internetverbindung des Servers prüfen.",
+    "unavailable": "Funktion nur für das Raspberry-Pi-Image."
   },
   "firstSetup": {
     "title": "Ersteinrichtung des Servers",

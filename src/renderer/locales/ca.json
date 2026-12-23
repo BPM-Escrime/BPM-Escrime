@@ -5353,7 +5353,10 @@
     "role_name_taken": "Nom de rol ja en ús",
     "role_in_use": "Rol assignat a un compte: treu-lo primer",
     "role_not_found": "Rol no trobat",
-    "referee_already_assigned": "Àrbitre ja en aquest assalt, o rol ja ocupat (principal de la pista, vídeo)"
+    "referee_already_assigned": "Àrbitre ja en aquest assalt, o rol ja ocupat (principal de la pista, vídeo)",
+    "update_none": "Cap actualització al canal estable.",
+    "update_unreachable": "Repositori de versions inaccessible: comproveu la connexió a Internet del servidor.",
+    "unavailable": "Funció reservada a la imatge Raspberry Pi."
   },
   "firstSetup": {
     "title": "Primer inici del servidor",

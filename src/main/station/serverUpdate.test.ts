@@ -18,10 +18,10 @@ import { createServerUpdate, type ServerUpdateRelease } from './serverUpdate';
 const CONTENT = Buffer.from('contenu-du-paquet');
 const SHA = crypto.createHash('sha256').update(CONTENT).digest('hex');
 const URL =
-  'https://github.com/BPM-Escrime/BPM-Escrime/releases/download/v3.2.0/bpm-escrime_3.2.0_arm64.deb';
+  'https://github.com/BPM-Escrime/BPM-Escrime/releases/download/v3.2.0/BPM-Escrime-3.2.0-linux-arm64.deb';
 
 const asset = (over: Record<string, unknown> = {}) => ({
-  name: 'bpm-escrime_3.2.0_arm64.deb',
+  name: 'BPM-Escrime-3.2.0-linux-arm64.deb',
   browser_download_url: URL,
   digest: `sha256:${SHA}`,
   ...over,
@@ -71,11 +71,20 @@ const failure = async (p: Promise<unknown>) =>
 describe('choix du paquet (règle pure)', () => {
   it('arm64 .deb avec SHA-256 publié ; rien sinon', () => {
     expect(selectServerUpdatePackage([asset()])?.sha256).toBe(SHA);
+    // Nom réellement publié par electron-builder (package.json, artifactName linux)
+    expect(
+      selectServerUpdatePackage([asset({ name: 'BPM-Escrime-3.0.0-linux-arm64.deb' })])
+    ).not.toBeNull();
+    expect(
+      selectServerUpdatePackage([asset({ name: 'BPM-Escrime-3.0.0-linux-armv7l.deb' })])
+    ).toBeNull();
     expect(selectServerUpdatePackage([asset({ digest: null })])).toBeNull();
     expect(selectServerUpdatePackage([asset({ digest: 'sha256:abc' })])).toBeNull();
-    expect(selectServerUpdatePackage([asset({ name: 'bpm-escrime_3.2.0_amd64.deb' })])).toBeNull();
     expect(
-      selectServerUpdatePackage([asset({ name: 'bpm-escrime-3.2.0-arm64.AppImage' })])
+      selectServerUpdatePackage([asset({ name: 'BPM-Escrime-3.2.0-linux-x64.deb' })])
+    ).toBeNull();
+    expect(
+      selectServerUpdatePackage([asset({ name: 'BPM-Escrime-3.2.0-linux-arm64.AppImage' })])
     ).toBeNull();
     expect(selectServerUpdatePackage([asset({ browser_download_url: null })])).toBeNull();
   });
@@ -88,7 +97,7 @@ describe('getServerUpdate (info)', () => {
       supported: true,
       channel: 'stable',
       current: { version: '3.1.0', build: 2475 },
-      available: { version: '3.2.0', build: 2500, fileName: 'bpm-escrime_3.2.0_arm64.deb' },
+      available: { version: '3.2.0', build: 2500, fileName: 'BPM-Escrime-3.2.0-linux-arm64.deb' },
       pending: false,
     });
   });

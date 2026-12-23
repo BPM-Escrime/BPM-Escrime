@@ -55,8 +55,9 @@ L'unité `bpm-escrime-update.path` lance alors l'assistant root `bpm-escrime-app
 
 Si l'assistant est interrompu (coupure de courant), le dépôt restant relance l'unité au démarrage suivant.
 
-Le retour arrière ne restaure pas les données : la sauvegarde faite avant la mise à jour reste restaurable
-depuis la console. Les causes sont écrites dans le journal ordinaire : `journalctl -t bpm-escrime-update`.
+Le retour arrière ne restaure pas les données. La sauvegarde faite avant la mise à jour est gardée sur le serveur
+(fichier daté, les 3 plus récentes, dossier `avant-mise-a-jour/` du dossier de sauvegarde) ; sa restauration depuis la
+console n'est **pas encore livrée**. Les causes sont écrites dans le journal ordinaire : `journalctl -t bpm-escrime-update`.
 
 Le serveur prépare lui-même le dépôt : il interroge les versions publiées, retient la dernière version **stable** avec
 un paquet arm64 et son empreinte SHA-256 publiée (sans empreinte : refusé), télécharge depuis une adresse de confiance,

@@ -5353,7 +5353,10 @@
     "role_name_taken": "Nome de função já utilizado",
     "role_in_use": "Função atribuída a uma conta: remova-a primeiro",
     "role_not_found": "Função não encontrada",
-    "referee_already_assigned": "Árbitro já neste encontro, ou papel já ocupado (principal da pista, vídeo)"
+    "referee_already_assigned": "Árbitro já neste encontro, ou papel já ocupado (principal da pista, vídeo)",
+    "update_none": "Sem atualização no canal estável.",
+    "update_unreachable": "Repositório de versões inacessível: verifique a ligação à Internet do servidor.",
+    "unavailable": "Função reservada à imagem Raspberry Pi."
   },
   "firstSetup": {
     "title": "Primeiro arranque do servidor",

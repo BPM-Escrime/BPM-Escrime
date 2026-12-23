@@ -5353,7 +5353,10 @@
     "role_name_taken": "Nombre de rol ya en uso",
     "role_in_use": "Rol asignado a una cuenta: quítelo primero",
     "role_not_found": "Rol no encontrado",
-    "referee_already_assigned": "Árbitro ya en este encuentro, o rol ya ocupado (principal de la pista, vídeo)"
+    "referee_already_assigned": "Árbitro ya en este encuentro, o rol ya ocupado (principal de la pista, vídeo)",
+    "update_none": "No hay actualización en el canal estable.",
+    "update_unreachable": "Repositorio de versiones inaccesible: compruebe la conexión a Internet del servidor.",
+    "unavailable": "Función reservada a la imagen Raspberry Pi."
   },
   "firstSetup": {
     "title": "Primer inicio del servidor",

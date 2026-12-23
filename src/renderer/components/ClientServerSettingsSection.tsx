@@ -35,6 +35,20 @@ const START_ERROR_KEYS = {
   internal: 'apiError.internal',
 } as const;
 
+/** Refus de la mise à jour traduits (ADR-0009) ; `update_refused` garde le message du moteur */
+const UPDATE_ERROR_KEYS = {
+  update_none: 'apiError.update_none',
+  update_unreachable: 'apiError.update_unreachable',
+  unavailable: 'apiError.unavailable',
+} as const;
+
+const updateErrorText = (e: unknown, t: (key: string) => string): string => {
+  const code = (e as { code?: unknown })?.code;
+  return typeof code === 'string' && code in UPDATE_ERROR_KEYS
+    ? t(UPDATE_ERROR_KEYS[code as keyof typeof UPDATE_ERROR_KEYS])
+    : toError(e).message;
+};
+
 /** Libellés des rôles système (clés statiques, ADR-0029 « Rôles ») */
 const ROLE_KEYS: Record<StationRole, string> = {
   admin: 'clientServer.role_admin',
@@ -93,7 +107,7 @@ export const StationServerSettings: React.FC = () => {
         if (!u.available) setUpdateMsg(t('clientServer.update_none'));
       })
       .catch((e: unknown) =>
-        setUpdateMsg(t('clientServer.update_failed', { error: toError(e).message }))
+        setUpdateMsg(t('clientServer.update_failed', { error: updateErrorText(e, t) }))
       )
       .finally(() => setUpdateBusy(false));
   };
@@ -108,7 +122,7 @@ export const StationServerSettings: React.FC = () => {
         setUpdateMsg(t('clientServer.update_done'));
       })
       .catch((e: unknown) =>
-        setUpdateMsg(t('clientServer.update_failed', { error: toError(e).message }))
+        setUpdateMsg(t('clientServer.update_failed', { error: updateErrorText(e, t) }))
       )
       .finally(() => setUpdateBusy(false));
   };

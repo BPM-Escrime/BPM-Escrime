@@ -19,7 +19,8 @@ export interface ServerUpdatePackage {
   sha256: string;
 }
 
-const DEB_ARM64 = /^[\w.+~-]+[-_.](arm64|aarch64)[-_.][\w.+~-]*\.deb$|^[\w.+~-]+_arm64\.deb$/i;
+/** `BPM-Escrime-X.Y.Z-linux-arm64.deb` (package.json) ou `<nom>_arm64.deb` */
+const DEB_ARM64 = /^[\w.+~-]+[-_.](arm64|aarch64)\.deb$/i;
 const DIGEST = /^sha256:([0-9a-f]{64})$/i;
 
 /**

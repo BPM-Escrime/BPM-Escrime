@@ -5353,7 +5353,10 @@
     "role_name_taken": "Nom de rôle déjà pris",
     "role_in_use": "Rôle porté par un compte : retirez-le d'abord",
     "role_not_found": "Rôle introuvable",
-    "referee_already_assigned": "Arbitre déjà posé sur cette rencontre, ou rôle déjà pris (principal de la piste, vidéo)"
+    "referee_already_assigned": "Arbitre déjà posé sur cette rencontre, ou rôle déjà pris (principal de la piste, vidéo)",
+    "update_none": "Aucune mise à jour du canal stable.",
+    "update_unreachable": "Dépôt des versions injoignable : vérifiez la connexion Internet du serveur.",
+    "unavailable": "Fonction réservée à l'image Raspberry Pi."
   },
   "firstSetup": {
     "title": "Premier démarrage du serveur",
