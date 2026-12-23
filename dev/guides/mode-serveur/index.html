@@ -3029,6 +3029,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#assistant-de-premier-démarrage" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Assistant de premier démarrage
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#droits" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3181,8 +3192,16 @@ Un avertissement est écrit sur la sortie standard et dans le journal tant que l
 <li>Toute requête d'une adresse hors du réseau autorisé (boucle locale et plage de l'assistant, sinon sous-réseaux des interfaces privées actives au démarrage) voit sa connexion coupée, jeton valide ou non, WebSocket compris. Aucune interface privée : la boucle locale seulement.</li>
 <li>Connexion : 5 échecs consécutifs d'un compte depuis une adresse, puis verrou de 15 minutes (<code>429</code>, <code>Retry-After</code>) ; le verrou est propre au couple compte + adresse ; la limite de 5 tentatives par minute et par adresse de <code>LoginGuard</code> reste en vigueur ; le succès remet à zéro.</li>
 <li>Chaque démarrage écrit dans le journal les interfaces écoutées et le réseau autorisé.</li>
-<li>Sous-réseau autorisé : saisi par l'administrateur à l'assistant de premier démarrage (plage privée contenant l'adresse de son navigateur), enregistré dans <code>station-setup.json</code> du dossier de données ; appliqué sans redémarrage, les connexions ouvertes hors de la plage sont fermées. Sans plage choisie : sous-réseaux des interfaces privées actives. Pas encore livré : l'écran de l'assistant.</li>
+<li>Sous-réseau autorisé : saisi par l'administrateur à l'assistant de premier démarrage (plage privée contenant l'adresse de son navigateur), enregistré dans <code>station-setup.json</code> du dossier de données ; appliqué sans redémarrage, les connexions ouvertes hors de la plage sont fermées. Sans plage choisie : sous-réseaux des interfaces privées actives.</li>
 </ul>
+<h2 id="assistant-de-premier-démarrage">Assistant de premier démarrage<a class="headerlink" href="#assistant-de-premier-démarrage" title="Permanent link">&para;</a></h2>
+<p>À la première connexion de l'<code>admin</code> (après le changement du mot de passe initial), l'application web propose un assistant en trois étapes, chacune passable :</p>
+<ol>
+<li><strong>Réseau autorisé</strong> : une plage CIDR privée (de /8 à /32), proposée à partir des interfaces actives. Elle doit contenir l'adresse du navigateur qui la saisit ; depuis la boucle locale, passer l'étape (repli sur les interfaces privées). Une plage publique est refusée.</li>
+<li><strong>Rôle des nouveaux comptes</strong> : rôle présélectionné à la création d'un compte (écran des comptes). Aucun compte existant n'est modifié.</li>
+<li><strong>Récapitulatif</strong> : adresse du serveur, réseau retenu, rôle par défaut.</li>
+</ol>
+<p>« Plus tard » masque l'assistant pour la session ; il revient à la connexion suivante tant qu'il n'est pas terminé. L'assistant n'est jamais proposé aux autres rôles et ne bloque aucune fonction. La plage retenue s'applique tout de suite, sans redémarrage.</p>
 <h2 id="droits">Droits<a class="headerlink" href="#droits" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Le rôle <code>admin</code> a les fonctions du poste (<code>station:admin</code>, <code>remote:admin</code>) en <code>--server</code> seulement. Le Mode Club (<code>club:read</code>, <code>club:write</code>) est servi au compte qui le détient (<code>admin</code>, <code>dayDirector</code>, rôle personnalisé), hors photos et sauvegardes <code>.bpclub</code>.</li>
