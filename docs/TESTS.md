@@ -40,6 +40,8 @@ Revue ADR : `.github/workflows/adr-review.yml` (lundi 6 h UTC, non bloquant) pub
 
 Site de documentation : `.github/workflows/docs-site.yml`, job `check` sur les PR qui touchent la doc (non requis par le ruleset). Échoue si un guide (pages `demarrer/` et `guides/` de `website/pages.mjs`) contient un numéro d'issue, une référence ADR, un chemin `src/` ou un build en dur (`npm run check:docs`, `scripts/check-docs.mjs` ; `-- --labels` liste aussi les textes en gras absents de l'interface, pour information), si `ROADMAP.md` n'a pas été régénéré depuis `website/roadmap.json` (`npm run check:roadmap`), si une page publiée n'a pas d'adresse (`node website/prepare.mjs --strict`) ou si la construction Zensical stricte signale un lien ou une ancre cassé. Sur `dev` et `main`, le job `deploy` relit l'avancement de la feuille de route sur GitHub (`npm run docs:roadmap`, aussi chaque jour) et publie le site (mike).
 
+Image Raspberry Pi : `.github/workflows/pi-image.yml` (appelé par `build.yml` après la release stable, ou à la main), contrôlé par `src/main/station/piImageWorkflow.test.ts` (tag stable seul, somme SHA-256 du `.deb`, pi-gen épinglé par SHA, droits minimaux).
+
 Revue de code automatique : `.github/workflows/claude-code-review.yml` sur les PR.
 
 ## Tests unitaires — Vitest
@@ -120,13 +122,13 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 42 | 386 |
-| `src/main/` | 268 | 2706 |
+| `src/main/` | 274 | 2778 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 70 | 389 |
-| `src/renderer/components/` | 230 | 1551 |
+| `src/renderer/components/` | 230 | 1556 |
 | E2E Playwright (`e2e/`) | 30 | 71 |
 | `src/remote/` | 75 | 586 |
-| `src/renderer/api/` | 10 | 47 |
+| `src/renderer/api/` | 10 | 48 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
 | `src/renderer/formulaDraftReaders.test.ts/` | 1 | 1 |
@@ -138,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 168 | 2202 |
+| `src/shared/domain/` | 169 | 2206 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1071** | **9433** |
+| **Total** | **1078** | **9515** |
 
-Unitaires : 1041 fichiers, 9362 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1048 fichiers, 9444 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3294,6 +3296,21 @@ Unitaires : 1041 fichiers, 9362 tests. E2E : 30 fichiers, 71 tests (comptage sta
 ### `src/main/`
 
 <details>
+<summary><code>src/main/adminPasswordCommand.test.ts</code> — 8 tests</summary>
+
+- **--init-admin-password / --reset-admin-password (ADR-0075)**
+  - premier démarrage : le mot de passe est affiché une fois, sur la sortie standard seulement
+  - démarrages suivants : rien affiché, rien changé, code 0
+  - réinitialisation : nouveau mot de passe affiché une fois, différent, ancien refusé
+  - réinitialisation refusée : code 1, message sans mot de passe, rien d’affiché sur out
+  - source aléatoire réelle : deux appareils ne partagent pas de mot de passe (ADR-0075 § 2)
+  - hors image : refusé, aucun compte créé (ADR-0060 : pas de compte initial hors --server)
+  - options de la ligne de commande : implique --headless, sans serveur
+  - main.ts : la commande passe avant la base, sur la sortie standard seule
+
+</details>
+
+<details>
 <summary><code>src/main/appLifecycle.test.ts</code> — 4 tests</summary>
 
 - **shutdownDb**
@@ -3326,7 +3343,7 @@ Unitaires : 1041 fichiers, 9362 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/autosaveBackup.test.ts</code> — 10 tests</summary>
+<summary><code>src/main/autosaveBackup.test.ts</code> — 12 tests</summary>
 
 - **runBackupAutosave**
   - écrit la base complète dans le dossier global
@@ -3342,6 +3359,9 @@ Unitaires : 1041 fichiers, 9362 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - rien hors --server
 - **autosaveOptionsFor**
   - rotation quotidienne en --server seulement
+- **sauvegarde avant mise à jour du serveur (ADR-0095 § 5 et 6)**
+  - copie datée, jamais écrasée par l’autosave ; les 3 plus récentes gardées
+  - export en échec : rien de partiel, erreur remontée
 
 </details>
 
@@ -3993,7 +4013,7 @@ Unitaires : 1041 fichiers, 9362 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/engine/api/wsServerMode.test.ts</code> — 18 tests</summary>
+<summary><code>src/main/engine/api/wsServerMode.test.ts</code> — 19 tests</summary>
 
 - **--server : fonctions du poste au rôle admin (ADR-0060)**
   - admin accède aux fonctions du poste (listStationAccounts, getStationSettings)
@@ -4007,6 +4027,8 @@ Unitaires : 1041 fichiers, 9362 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - mise à jour automatique au démarrage : refusée sur le réseau (ADR-0077)
 - **espace disque du serveur à la console web (ADR-0095 § 10)**
   - getServerDiskUsage : servie à admin en --server, refusée aux autres rôles et hors --server
+- **mise à jour du serveur à la console web (ADR-0095 § 5)**
+  - %s : servie à admin en --server, refusée aux autres rôles et hors --server _(each)_
 - **assistant de premier démarrage à la console web (docs/adr/0099 § 6)**
   - %s : servie à admin en --server, refusée à tout autre rôle et hors --server _(each)_
 - **--server : toute fonction du poste non refusée passe au rôle admin**
@@ -5227,7 +5249,7 @@ Unitaires : 1041 fichiers, 9362 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/station.test.ts</code> — 53 tests</summary>
+<summary><code>src/main/engine/commands/station.test.ts</code> — 54 tests</summary>
 
 - lit les valeurs par défaut, modifie puis relit
 - feuilles de match : matchs déjà saisis exclus par défaut, réglage du poste (#2493)
@@ -5241,6 +5263,7 @@ Unitaires : 1041 fichiers, 9362 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - reprise des réglages localStorage : « missing » ne remplace pas, « write » écrit
 - dossiers de l’agent : défauts du poste, retrait
 - getServerDiskUsage : volume du dossier de données, avertissement à 80 % (ADR-0095 § 10)
+- installServerUpdate : le compte auteur (identifiant seulement) est transmis au moteur (ADR-0096 § 5)
 - dossier de sauvegarde : lu, puis remis au défaut (#2134)
 - setBackupDir (docs/adr/0030) : dossier existant enregistré ; absent ou relatif refusé
 - setBackupDir : dossier en lecture seule refusé
@@ -5281,7 +5304,7 @@ Unitaires : 1041 fichiers, 9362 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - n'écrit ni rôle ni mot de passe, ni journal de sécurité ; journal ordinaire sans secret (§§ 6, 7)
   - sans adresse d’appelant (hors réseau) : plage refusée
 - **contrat du poste**
-  - 91 opérations (dont 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage\_accounts, tous avec un gestionnaire
+  - 93 opérations (dont 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage\_accounts, tous avec un gestionnaire
 - **listPlaceSuggestions (docs/adr/0026)**
   - texte nettoyé transmis au port, langue par défaut fr
   - texte trop court : refus du contrat ; poste sans service : indisponible
@@ -7603,7 +7626,25 @@ Unitaires : 1041 fichiers, 9362 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/station/applyUpdateScript.test.ts</code> — 33 tests</summary>
+<summary><code>src/main/station/adminPasswordPackaging.test.ts</code> — 10 tests</summary>
+
+- **unité d’initialisation (ADR-0075 § 2 et 3)**
+  - lancée avant le service, sous bpm, sans rien figé dans l’image
+  - mot de passe sur la console locale seulement : sortie standard sur tty, jamais au journal
+  - l’unité s’exécute après getty (écran non effacé) et marque l’image
+  - le service exige l’initialisation et marque l’image (avertissement sans mot de passe par défaut)
+  - le .deb embarque l’unité et la commande de réinitialisation
+- **bpm-escrime-server --reset-admin-password (ADR-0075 § 4)**
+  - autre argument : refusé (code 2), rien lancé
+  - pas root : refusé (pas de réinitialisation sans accès root), rien lancé
+  - root : service arrêté, commande lancée sous bpm, mot de passe sur la sortie du terminal, service relancé
+  - refus de la commande : code 1 conservé, service quand même relancé
+  - aucune redirection du mot de passe vers un fichier ou un journal
+
+</details>
+
+<details>
+<summary><code>src/main/station/applyUpdateScript.test.ts</code> — 35 tests</summary>
 
 - **bpm-escrime-apply-update**
   - rien à faire sans fichier déposé
@@ -7619,6 +7660,8 @@ Unitaires : 1041 fichiers, 9362 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - coupure entre le mv et le nettoyage : la relance ne perd pas le paquet précédent
   - la marque attendue est bien celle que le moteur écrit au démarrage
   - la cause est écrite au journal ordinaire : refus, installation, retour arrière
+  - compte auteur au journal ordinaire : installée, annulée, identifiants seulement (ADR-0096 § 5)
+  - marqueur sans compte ou piégé : « inconnu », jamais de caractère exotique au journal
   - FIFO à la place du dépôt : refusé sans bloquer l’assistant
   - copie du paquet précédent impossible : refusé, rien installé
   - relance après coupure puis service muet : le paquet courant redevient celui qui tourne
@@ -7636,7 +7679,7 @@ Unitaires : 1041 fichiers, 9362 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - service : --server, utilisateur bpm, redémarrage sur échec, sans xvfb
   - image : SSH désactivé, aucun mot de passe ni clé, staging et rollback réservés à root
   - unattended-upgrades : correctifs de sécurité Debian seulement
-  - activation : service, unité path et unattended-upgrades ; garde du mot de passe initial
+  - activation : initialisation, service, unité path et unattended-upgrades
   - base Raspberry Pi OS Lite arm64, sans bureau ni dépendance d’affichage en plus
   - journal du service dans journalctl : aucune redirection de sortie
   - image arm64 exportée : .deb arm64 exigé, étage BPM exporté
@@ -7668,7 +7711,68 @@ Unitaires : 1041 fichiers, 9362 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/station/stationServer.test.ts</code> — 42 tests</summary>
+<summary><code>src/main/station/piImageWorkflow.test.ts</code> — 13 tests</summary>
+
+- **workflow « Image Raspberry Pi »**
+  - appelable par la release et lançable à la main, avec un tag en entrée
+  - droits minimaux : lecture par défaut, écriture sur le seul job qui joint l’image
+  - tag stable vX.Y.Z seulement : jamais d’image pour dev ou rc (ADR-0095 § 7)
+  - pi-gen épinglé par SHA complet : sans variable, le job s’arrête
+  - le .deb vient de la release et sa somme SHA-256 publiée est vérifiée (arm64)
+  - l’étage reçoit le .deb là où pi-gen le lit, avec la configuration du dépôt
+  - une seule image, nommée par la version, avec sa somme, jointe à la release
+  - refuse un tag dev ou rc : l’expression du workflow, exécutée
+  - aucun second build du logiciel dans le workflow
+  - jeton limité aux deux étapes qui l’utilisent, pas au code tiers de pi-gen
+  - actions épinglées par SHA, aucun secret affiché
+- **build.yml : image après la release stable**
+  - appelle le workflow avec le tag de la release, après sa création
+  - un échec de l’image ne retient ni la release ni la montée de version de dev
+
+</details>
+
+<details>
+<summary><code>src/main/station/serverUpdate.test.ts</code> — 20 tests</summary>
+
+- **choix du paquet (règle pure)**
+  - arm64 .deb avec SHA-256 publié ; rien sinon
+- **getServerUpdate (info)**
+  - version stable plus récente : proposée avec le nom du paquet
+  - canal dev jamais proposé : pré-release ignorée
+  - release déjà installée ou plus ancienne : aucune mise à jour
+  - release sans paquet arm64 vérifiable : refusée, pas ignorée
+  - dépôt injoignable : update\_unreachable
+  - sans check : version installée seulement, aucune requête réseau (pas de vérification en tâche de fond)
+  - dépôt injoignable : journalisé
+  - hors image : non pris en charge, aucune requête réseau
+- **installServerUpdate : dépôt pour l’assistant root**
+  - télécharge, vérifie, sauvegarde, puis dépose pending.deb en dernier
+  - compte auteur : écrit dans le marqueur et au journal ordinaire, identifiants seulement (ADR-0096 § 5)
+  - compte au format douteux : « inconnu » (aucun texte libre dans le marqueur)
+  - refus : le compte auteur est au journal
+  - SHA-256 incorrect : rien déposé, sauvegarde non lancée
+  - sauvegarde en échec : rien déposé
+  - URL hors liste de confiance : refusée avant tout téléchargement
+  - téléchargement en échec : rien déposé
+  - aucune mise à jour : update\_none
+  - dépôt déjà occupé par une mise à jour en cours : refusé, rien écrasé
+  - le moteur n’installe rien : aucun appel de dpkg, systemctl ni processus
+
+</details>
+
+<details>
+<summary><code>src/main/station/serverUpdatePort.test.ts</code> — 4 tests</summary>
+
+- **mise à jour du serveur : branchement réel**
+  - image : dépôt dans \<base\>/update et sauvegarde datée faite avant, pending.deb en dernier
+  - sans BPM\_ESCRIME\_IMAGE : non pris en charge, aucune requête, aucun dépôt
+  - base par défaut : /var/lib/bpm-escrime, relue par l’assistant root
+  - liste des releases lue en pages de 30 (pas seulement la première page par défaut)
+
+</details>
+
+<details>
+<summary><code>src/main/station/stationServer.test.ts</code> — 43 tests</summary>
 
 - désactivé par défaut : port 8065, HTTPS, rien n’écoute
 - activé : écoute sur le port demandé, réglages enregistrés, arrêt à la désactivation
@@ -7712,11 +7816,12 @@ Unitaires : 1041 fichiers, 9362 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - connexion refusée et changement : ni l’ancien ni le nouveau mot de passe ne sont journalisés
 - texte sans mot de passe : « mot de passe par défaut » seulement
 - --server : avertissement dans le journal au démarrage tant que le mot de passe par défaut est là
+- image Raspberry Pi : journal « mot de passe à changer », et le moteur ne crée pas admin / admin (ADR-0075)
 
 </details>
 
 <details>
-<summary><code>src/main/station/stationServerRun.test.ts</code> — 8 tests</summary>
+<summary><code>src/main/station/stationServerRun.test.ts</code> — 9 tests</summary>
 
 - **serverRunOverride**
   - rien sans --server ; port par défaut et HTTPS sinon
@@ -7727,6 +7832,7 @@ Unitaires : 1041 fichiers, 9362 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - échec : erreur sur la sortie d’erreur, rien sur la sortie standard, code 1
 - **startStationForRun : compte initial à changer**
   - avertissement sur la sortie standard après la ligne de démarrage, seulement si en attente
+  - image Raspberry Pi : « mot de passe à changer », sans mot de passe par défaut (ADR-0075 § 5)
   - démarrage en échec : pas d’avertissement sur la sortie standard
 - **garde réseau et verrou de --server (ADR-0080)**
   - requête hors du réseau autorisé : 403 permission\_denied, la suite n’est pas appelée
@@ -7826,6 +7932,22 @@ Unitaires : 1041 fichiers, 9362 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - admin limité à une portée refusé à la création et à la mise à jour
 - **comptes illisibles : signalés et gardés avant réécriture (docs/adr/0054 § 6)**
   - un compte v2 écarté est signalé, le fichier d’origine copié à la première écriture
+
+</details>
+
+<details>
+<summary><code>src/main/stationAdminPassword.test.ts</code> — 9 tests</summary>
+
+- **setAdminPassword (ADR-0075)**
+  - premier démarrage : compte admin créé, mot de passe haché, jamais en clair, à changer
+  - le mot de passe généré ouvre le compte ; admin / admin ne l’ouvre pas
+  - init ne fait rien si le poste a déjà des comptes (aucun réaffichage)
+  - reset : nouveau mot de passe, marque « à changer » remise, ancien refusé
+  - reset ne recrée pas admin tant qu’un autre compte existe
+  - reset sur un poste sans compte : admin recréé, à changer
+  - journal de sécurité : création et réinitialisation consignées, sans mot de passe
+  - fichier illisible : refus, fichier intact
+  - droits et portées inchangés : compte admin système, aucune portée ajoutée (ADR-0075 § 7)
 
 </details>
 
@@ -9261,7 +9383,7 @@ Unitaires : 1041 fichiers, 9362 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/ClientServerSettingsSection.test.tsx</code> — 14 tests</summary>
+<summary><code>src/renderer/components/ClientServerSettingsSection.test.tsx</code> — 19 tests</summary>
 
 - **mode serveur (docs/adr/0029)**
   - désactivé par défaut, port 8065 ; activé : adresse, empreinte en infobulle
@@ -9272,6 +9394,12 @@ Unitaires : 1041 fichiers, 9362 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - sous 80 % : volume affiché, sans alerte
   - à partir de 80 % : avertissement
   - mesure indisponible : rien d’affiché
+- **mise à jour du serveur depuis la console (ADR-0095 § 5 et 7)**
+  - version installée affichée sans requête du dépôt ; recherche seulement au clic
+  - préparer la mise à jour : commande envoyée, dépôt annoncé, bouton bloqué
+  - à jour : message, aucune proposition
+  - refus de la mise à jour : code traduit, pas de message brut
+  - hors image : section absente
 - **comptes des postes clients (docs/adr/0029)**
   - sans compte : poste seul ; compte créé pour toutes les épreuves
   - rôle présélectionné à la création : le rôle par défaut du poste (ADR-0099 § 3)
@@ -13968,7 +14096,7 @@ Unitaires : 1041 fichiers, 9362 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/api/WsClient.test.ts</code> — 5 tests</summary>
+<summary><code>src/renderer/api/WsClient.test.ts</code> — 6 tests</summary>
 
 - requête servie, erreur du moteur levée en ApiError
 - abonnement : événements reçus, rouvert après reconnexion, puis fermé
@@ -13976,6 +14104,7 @@ Unitaires : 1041 fichiers, 9362 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - **WsClient : coupures**
   - non connecté : envoi à la connexion ; sinon unavailable au délai, sans rien envoyer
   - coupure pendant l’appel, ou délai dépassé : unavailable
+  - opérations de mise à jour du serveur : délai long, pas le délai courant (ADR-0095)
 
 </details>
 
@@ -17361,6 +17490,17 @@ Unitaires : 1041 fichiers, 9362 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - un retrait sur le seul droit du groupe refuse l’accès
 - **portées acceptées par le catalogue (ADR-0054 § 3)**
   - competition:create n’est jamais accordée sur une portée d’épreuve
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/stations/initialPassword.test.ts</code> — 4 tests</summary>
+
+- **mot de passe initial de l’image (ADR-0075 § 2)**
+  - 16 caractères, alphabet sans 0 O 1 l I
+  - deux tirages différents donnent deux mots de passe différents (aucune valeur figée)
+  - rejette les octets qui biaiseraient le tirage
+  - sortie du process : refus = 1 ; mot de passe affiché seulement s’il est posé
 
 </details>
 
