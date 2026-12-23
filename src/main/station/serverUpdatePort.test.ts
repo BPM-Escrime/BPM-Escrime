@@ -9,7 +9,7 @@ import path from 'path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PRE_UPDATE_BACKUP_DIR } from '../autosaveBackup';
 import { resolveBackupDir } from '../backupSettings';
-import { createServerUpdatePort, SERVER_UPDATE_BASE } from './serverUpdatePort';
+import { createServerUpdatePort, SERVER_UPDATE_BASE, updatePending } from './serverUpdatePort';
 
 const CONTENT = Buffer.from('paquet');
 const SHA = crypto.createHash('sha256').update(CONTENT).digest('hex');
@@ -107,5 +107,21 @@ describe('mise à jour du serveur : branchement réel', () => {
     const { port, getReleases } = make({ BPM_ESCRIME_IMAGE: '1' });
     await port.info(true);
     expect(getReleases).toHaveBeenCalledWith(expect.stringContaining('per_page=30'));
+  });
+});
+
+describe('mise à jour en attente (docs/adr/0106 § 3)', () => {
+  it('dépôt update/ non vide = en attente ; absent ou vide = non', () => {
+    const base = fs.mkdtempSync(path.join(os.tmpdir(), 'bpm-pending-'));
+    try {
+      const env = { BPM_UPDATE_BASE: base };
+      expect(updatePending(env)).toBe(false);
+      fs.mkdirSync(path.join(base, 'update'));
+      expect(updatePending(env)).toBe(false);
+      fs.writeFileSync(path.join(base, 'update', 'bpm.deb'), 'x');
+      expect(updatePending(env)).toBe(true);
+    } finally {
+      fs.rmSync(base, { recursive: true, force: true });
+    }
   });
 });

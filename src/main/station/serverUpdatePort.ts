@@ -2,6 +2,7 @@
  * Branchement réel de la mise à jour du serveur Pi (docs/adr/0095 § 5) : image, dossier de dépôt,
  * sauvegarde datée. Sans import d'Electron : réseau et version injectés (testable).
  */
+import fs from 'fs';
 import path from 'path';
 import { runPreUpdateBackup, type AutosaveSource } from '../autosaveBackup';
 import { createServerUpdate, type ServerUpdate, type ServerUpdateRelease } from './serverUpdate';
@@ -35,4 +36,14 @@ export function createServerUpdatePort(opts: ServerUpdatePortOptions): ServerUpd
       await runPreUpdateBackup(opts.db, opts.userDataDir(), opts.documentsDir());
     },
   });
+}
+
+/** Dépôt de mise à jour non vide : l'assistant root ne l'a pas encore appliqué (docs/adr/0106 § 3) */
+export function updatePending(env: Readonly<Record<string, string | undefined>>): boolean {
+  const dir = path.join(env.BPM_UPDATE_BASE || SERVER_UPDATE_BASE, 'update');
+  try {
+    return fs.readdirSync(dir).length > 0;
+  } catch {
+    return false;
+  }
 }

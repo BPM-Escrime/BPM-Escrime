@@ -36,7 +36,7 @@ import { createStationAccounts, registerStationAccounts } from './stationAccount
 import { createStationAudit } from './stationAudit';
 import { measureDisk } from './diskMeasure';
 import type { ServerUpdateRelease } from './station/serverUpdate';
-import { createServerUpdatePort } from './station/serverUpdatePort';
+import { createServerUpdatePort, updatePending } from './station/serverUpdatePort';
 import { createServerBackups } from './station/serverBackups';
 import type { ClientSessionInfo } from './station/closeGuard';
 import { downloadToFile, getJson } from './updateHttp';
@@ -129,7 +129,9 @@ export function createStationPort(opts: StationPortOptions): StationServices {
         opts.remoteServerActive?.() ||
         opts.db.getAllCompetitions().some(c => opts.isCompetitionBusy(c.id))
           ? 'Une épreuve est ouverte ou servie aux tablettes, ou un serveur distant est actif : les fermer avant de restaurer.'
-          : null,
+          : updatePending(process.env)
+            ? 'Une mise à jour du serveur est en attente : la laisser se terminer avant de restaurer.'
+            : null,
       sessions: () => opts.server?.sessions?.() ?? [],
       restart: opts.restart ?? (() => process.exit(75)),
     }),

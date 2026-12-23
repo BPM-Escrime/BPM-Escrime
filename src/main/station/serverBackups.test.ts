@@ -260,6 +260,10 @@ describe('câblage du processus (ADR-0106 § 5)', () => {
     expect(read('src/main/stationPort.ts')).toContain('opts.remoteServerActive?.()');
   });
 
+  it('mise à jour en attente : contrôle relié à updatePending', () => {
+    expect(read('src/main/stationPort.ts')).toContain('updatePending(process.env)');
+  });
+
   it('sessions connectées : contrôle relié à la liste des sessions du serveur web', () => {
     expect(read('src/main/stationPort.ts')).toContain('opts.server?.sessions?.()');
   });

@@ -69,8 +69,8 @@ jour et d'avant restauration (les 3 plus récentes de chaque sorte). Un compte `
   anonymisée depuis la copie peut réapparaître.
 - **Filet** : une copie de l'état actuel est faite d'abord (dossier `avant-restauration/`). Si elle échoue, rien n'est remplacé.
   Une restauration erronée s'annule en restaurant cette copie.
-- **Refus** : si une épreuve est ouverte ou servie aux tablettes, si le serveur distant est actif ou si une autre session
-  est connectée, il faut d'abord fermer l'épreuve, arrêter le serveur distant et déconnecter les autres sessions.
+- **Refus** : si une épreuve est ouverte ou servie aux tablettes, si le serveur distant est actif, si une mise à jour du
+  serveur est en attente ou si une autre session est connectée, il faut d'abord fermer l'épreuve, arrêter le serveur distant et déconnecter les autres sessions.
 - Le serveur redémarre ensuite : la console est indisponible un court instant. Le compte auteur est écrit au journal ordinaire.
 
 Le serveur prépare lui-même le dépôt : il interroge les versions publiées, retient la dernière version **stable** avec
