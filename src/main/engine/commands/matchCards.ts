@@ -42,6 +42,7 @@ function sessionCardMatch(ctx: CommandContext, competitionId: string, matchId: s
     fencerAId: found.fencerA?.id ?? null,
     fencerBId: found.fencerB?.id ?? null,
     poolMatch: found.kind !== 'bracket',
+    barrage: found.kind === 'barrage',
   };
 }
 
@@ -118,14 +119,17 @@ export function giveMatchCard(
     blackCard: true,
     matchId,
   };
-  // Score de la tablette ou de l'appareil : identifiant de l'état de session
-  const finish = input.score && {
-    matchId: matchId.startsWith(`${comp.id}-`) ? matchId.slice(comp.id.length + 1) : matchId,
-    ...input.score,
-    winner: input.side === 'A' ? ('B' as const) : ('A' as const),
-    specialStatus: 'exclusion' as const,
-    blackCard: true,
-  };
+  // Score de la tablette ou de l'appareil : identifiant de l'état de session. Barrage : pas de
+  // score, il refuse l'exclusion (ADR-0049) ; carton et retrait seulement (ADR-0104 § 4)
+  const barrage = 'barrage' in match && match.barrage;
+  const finish = !barrage &&
+    input.score && {
+      matchId: matchId.startsWith(`${comp.id}-`) ? matchId.slice(comp.id.length + 1) : matchId,
+      ...input.score,
+      winner: input.side === 'A' ? ('B' as const) : ('A' as const),
+      specialStatus: 'exclusion' as const,
+      blackCard: true,
+    };
   if (finish) recordScore(ctx, comp.id, { ...finish, dryRun: true });
   else if (black) withdrawFencer(ctx, { ...withdrawal, dryRun: true });
   const out = {

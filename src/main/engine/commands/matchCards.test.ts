@@ -237,6 +237,47 @@ d('cartons des matchs individuels (ADR-0104)', () => {
     expect(db.getCards(tableauMatchId)).toEqual([]);
   });
 
+  it('barrage : noir enregistré et tireur retiré, sans score (ADR-0104 § 4, ADR-0049)', async () => {
+    const [x, y] = db.getFencersByCompetition(competitionId);
+    db.saveSessionState(competitionId, {
+      barrages: [
+        {
+          barrageId: 'b1',
+          phase: 'pool-1',
+          places: 1,
+          fencerIds: [x.id, y.id],
+          maxScore: 5,
+          pool: {
+            id: 'bp',
+            number: 1,
+            fencers: [x, y],
+            matches: [{ id: 'bar-1', fencerA: x, fencerB: y, status: 'not_started', maxScore: 5 }],
+          },
+        },
+      ],
+    } as never);
+    const r = await give({ type: 'black', score: { scoreA: 1, scoreB: 2 } }, 'bar-1');
+    expect(db.getCards(r.matchId).map(c => c.cardType)).toEqual(['black']);
+    expect(db.getFencer(x.id)!.status).toBe(FencerStatus.EXCLUDED);
+    expect(events().map(e => e.type)).not.toContain('ScoreRecorded');
+  });
+
+  it('consolante (plate, ADR-0078) : carton enregistré', async () => {
+    const [x, y] = db.getFencersByCompetition(competitionId);
+    db.saveSessionState(competitionId, {
+      tableauMatches: [],
+      plate: {
+        id: 'plate',
+        size: 2,
+        isComplete: false,
+        entrants: [x.id, y.id],
+        matches: [{ id: 'plate-2-0', round: 2, position: 0, fencerA: x, fencerB: y, isBye: false }],
+      },
+    } as never);
+    const r = await give({ type: 'yellow' }, 'plate-2-0');
+    expect(db.getCards(r.matchId).map(c => c.cardType)).toEqual(['yellow']);
+  });
+
   it('outils MCP', () => {
     const names = CONTRACT_MCP_TOOLS.write.map(t => t.name);
     expect(names).toEqual(expect.arrayContaining(['give_match_card', 'cancel_match_card']));

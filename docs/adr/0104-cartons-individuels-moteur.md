@@ -1,6 +1,6 @@
 # ADR-0104 — Les cartons des matchs individuels passent par le moteur
 
-- **Statut** : Acceptée (2026-12-22) ; amendée le 2026-12-22 (noir de fin de match avec `score` ; type envoyé par la tablette sans motif ; validé par le mainteneur) ; amendée le 2026-12-23 (§ 6 : plus de clé étrangère vers `matches` ; validé par le mainteneur)
+- **Statut** : Acceptée (2026-12-22) ; amendée le 2026-12-22 (noir de fin de match avec `score` ; type envoyé par la tablette sans motif ; validé par le mainteneur) ; amendée le 2026-12-23 (§ 6 : plus de clé étrangère vers `matches` ; § 4 : noir en barrage sans score ; validé par le mainteneur)
 - **Date** : 2026-12-22
 - **Tickets** : #2187 ; suite annoncée par l'[ADR-0028](0028-cartons-equipe-moteur.md) (question 7)
 
@@ -36,6 +36,10 @@ expectedRevision?, commandId? }` : exactement un de `reason` (type calculé par
    le score du moment (`score`). Le moteur écrit ce score avec la mention exclusion (`recordScore`,
    statut `exclusion`, `blackCard`) et le carton dans la même transaction. Un tireur déjà retiré
    garde alors son retrait ; le carton et le score sont enregistrés.
+   _(Amendé le 2026-12-23, ajout)_ Match de barrage : il n'accepte pas d'exclusion
+   ([ADR-0049](0049-barrage-ex-aequo-coupe.md)). `giveMatchCard` y enregistre le carton noir et
+   retire le tireur **sans écrire de score**, même si `score` est fourni. Le DT relance le barrage
+   comme le prévoit l'ADR-0049, inchangée.
 5. **Cartons P** : règles de l'[ADR-0028](0028-cartons-equipe-moteur.md) § 5 bis (élimination
    directe, escrime olympique). Ils passent par `giveMatchCard` avec `type`, refusé sur un match
    de poule ou hors escrime olympique.
