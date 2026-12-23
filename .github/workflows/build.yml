@@ -449,6 +449,16 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  # Image Raspberry Pi (arm64) de la release stable : enveloppe le .deb publié (docs/adr/0095).
+  # N'est pas attendu par bump-dev : un échec de l'image ne retient ni la release ni la version.
+  pi-image:
+    needs: [version, create-release]
+    permissions:
+      contents: write
+    uses: ./.github/workflows/pi-image.yml
+    with:
+      tag: ${{ needs.version.outputs.tag }}
+
   # Après une release stable vX.Y.Z, dev passe automatiquement en X.Y.(Z+1)
   # (sans effet si dev vise déjà une autre version, ex. 3.0.0 pendant un correctif 2.0.1).
   # Build non remis à zéro : le compteur reste global (cf. docs/VERSIONING.md).
