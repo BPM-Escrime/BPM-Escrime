@@ -1134,3 +1134,72 @@ describe('PoolPrepView — poules de niveau par rang : lancement (docs/adr/0081,
     );
   });
 });
+
+describe('PoolPrepView — taille des poules d’un tour en vagues (docs/adr/0043)', () => {
+  const base = [1, 2, 3, 4].map(fencer);
+
+  // « poules de 2 à 10 tireurs, de 2 à 15 en vagues classiques »
+  it.each([
+    ['waves', 10],
+    ['waves_classic', 15],
+  ] as const)('ordre %s : tailles de 2 à %i admises, au-delà refusées', (order, max) => {
+    const onSettingsChange = vi.fn();
+    render(
+      <TranslationProvider>
+        <PoolPrepView
+          fencers={base}
+          initialPools={[pool(base)]}
+          maxScore={5}
+          boutOrderMode={order}
+          onSettingsChange={onSettingsChange}
+          onPoolsConfirm={vi.fn()}
+        />
+      </TranslationProvider>
+    );
+    const [minInput, maxInput] = screen.getAllByRole('spinbutton') as HTMLInputElement[];
+    expect(minInput.min).toBe('2');
+    expect(maxInput.max).toBe(String(max));
+
+    fireEvent.change(minInput, { target: { value: '1' } });
+    expect(onSettingsChange).not.toHaveBeenCalled();
+    fireEvent.change(minInput, { target: { value: '2' } });
+    expect(onSettingsChange).toHaveBeenLastCalledWith(2, 7);
+
+    fireEvent.change(maxInput, { target: { value: String(max) } });
+    expect(onSettingsChange).toHaveBeenLastCalledWith(2, max);
+    onSettingsChange.mockClear();
+    fireEvent.change(maxInput, { target: { value: String(max + 1) } });
+    expect(onSettingsChange).not.toHaveBeenCalled();
+    expect(maxInput.value).toBe(String(max));
+
+    fireEvent.change(maxInput, { target: { value: '2' } });
+    expect(onSettingsChange).toHaveBeenLastCalledWith(2, 2);
+  });
+});
+
+describe('PoolPrepView — poules « par niveau » (docs/adr/0043 F4c)', () => {
+  it('byLevel : critère « Niveau » actif et rang de niveau transmis au tirage', () => {
+    const fencers = Array.from({ length: 12 }, (_, i) => fencer(i + 1));
+    // Niveau alterné avec le classement : un serpentin mêlerait les deux niveaux
+    const level = (f: Fencer) => f.ranking! % 2;
+    const onConfirm = vi.fn();
+    render(
+      <TranslationProvider>
+        <PoolPrepView
+          fencers={fencers}
+          maxScore={5}
+          distribution="byLevel"
+          levelRankOf={level}
+          onPoolsConfirm={onConfirm}
+        />
+      </TranslationProvider>
+    );
+    expect(screen.getByRole('button', { name: /Niveau/ })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('button', { name: /Lancer les poules/ }));
+    const pools = onConfirm.mock.calls[0][0] as Pool[];
+    expect(pools).toHaveLength(2);
+    expect(pools.map(p => [...new Set(p.fencers.map(level))])).toEqual(
+      expect.arrayContaining([[0], [1]])
+    );
+  });
+});

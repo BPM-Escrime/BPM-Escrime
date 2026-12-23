@@ -10,6 +10,7 @@ import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vite
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { RefereeManagerComponent } from '../RefereeManager';
 import { fakeApiBridge } from '../../testUtils/apiBridge';
+import { frT } from '../../testUtils/i18nMock';
 import {
   Gender,
   MatchStatus,
@@ -309,5 +310,118 @@ describe('Gestion des arbitres par les commandes du contrat (docs/adr/0018)', ()
     const assigned: Map<string, Referee> =
       onAssignmentsChange.mock.calls[onAssignmentsChange.mock.calls.length - 1][0];
     expect(assigned.get('m1')?.id).toBe('r2');
+  });
+});
+
+describe('Onglet Arbitres : rôles et réglages d’affectation', () => {
+  it('un choix de rôle par arbitre du match (docs/adr/0084 §9)', async () => {
+    api.assignReferee = vi.fn(async () => ({ dryRun: false }));
+    const referees = [
+      referee('r1', 'Jean', 'Principal', 'available'),
+      referee('r2', 'Paul', 'Second', 'available'),
+      referee('r3', 'Lise', 'Video', 'available'),
+    ];
+    const match = {
+      id: 'm1',
+      number: 1,
+      round: 8,
+      status: MatchStatus.NOT_STARTED,
+      fencerA: { id: 'f1', firstName: 'Ana', lastName: 'DUPONT' },
+      fencerB: { id: 'f2', firstName: 'Léo', lastName: 'MARTIN' },
+      referee: referees[0],
+      refereeRoles: [
+        { referee: referees[0], role: 'P' },
+        { referee: referees[1], role: 'A' },
+        { referee: referees[2], role: 'V' },
+      ],
+    } as unknown as Match;
+    render(
+      <RefereeManagerComponent
+        competition={competition}
+        referees={referees}
+        pools={[]}
+        matches={[match]}
+        onRefereesChange={onRefereesChange}
+        onAssignmentsChange={vi.fn()}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Assignations' }));
+
+    // Un choix de rôle par arbitre non principal, à son rôle enregistré
+    const second = await screen.findByRole('combobox', { name: 'Rôle de Second Paul' });
+    const video = screen.getByRole('combobox', { name: 'Rôle de Video Lise' });
+    expect(second).toHaveValue('A');
+    expect(video).toHaveValue('V');
+    // Le principal (P) se choisit par le sélecteur du match, sans second choix de rôle
+    expect(screen.getByRole('combobox', { name: 'Arbitre' })).toHaveValue('r1');
+
+    fireEvent.change(second, { target: { value: 'V' } });
+    await waitFor(() =>
+      expect(api.assignReferee).toHaveBeenCalledWith({
+        competitionId: 'c1',
+        matchId: 'm1',
+        refereeId: 'r2',
+        role: 'V',
+      })
+    );
+  });
+
+  it('réglages enregistrés dans l’épreuve : chaque changement envoie setRefereeingSettings (docs/adr/0014)', async () => {
+    api.setRefereeingSettings = vi.fn(async () => ({ dryRun: false }));
+    renderManager([referee('r1', 'Jean', 'Arbitre', 'available')]);
+    fireEvent.click(screen.getByRole('button', { name: 'Assignations' }));
+    const box = (key: string) =>
+      screen.getByRole('checkbox', { name: frT(`refereeManager.${key}`) });
+    const [consecutive, rest] = screen.getAllByRole('spinbutton');
+    const changes: Array<[() => void, object]> = [
+      [() => fireEvent.click(box('avoid_club')), { neutrality: { club: false } }],
+      [() => fireEvent.click(box('neutral_nationality')), { neutrality: { nationality: true } }],
+      [() => fireEvent.click(box('neutral_region')), { neutrality: { region: true } }],
+      [() => fireEvent.click(box('balance')), { balance: false }],
+      [
+        () => fireEvent.change(consecutive, { target: { value: '5' } }),
+        { maxConsecutiveMatches: 5 },
+      ],
+      [() => fireEvent.change(rest, { target: { value: '20' } }), { minRestTimeMinutes: 20 }],
+    ];
+    for (const [change, patch] of changes) {
+      api.setRefereeingSettings.mockClear();
+      change();
+      await waitFor(() => expect(api.setRefereeingSettings).toHaveBeenCalledTimes(1));
+      const sent = api.setRefereeingSettings.mock.calls[0][0];
+      expect(sent).toMatchObject({ competitionId: 'c1', ...patch });
+    }
+  });
+
+  it('arbitre du même club qu’un tireur : avertissement de neutralité (docs/adr/0014)', () => {
+    const paris = referee('r1', 'Jean', 'Arbitre', 'available');
+    const bout = (club: string) =>
+      ({
+        id: 'm1',
+        number: 1,
+        round: 8,
+        status: MatchStatus.NOT_STARTED,
+        fencerA: { id: 'f1', firstName: 'Ana', lastName: 'DUPONT', club },
+        fencerB: { id: 'f2', firstName: 'Léo', lastName: 'MARTIN', club: 'Nice' },
+        referee: paris,
+      }) as unknown as Match;
+    const view = (club: string) => (
+      <RefereeManagerComponent
+        competition={competition}
+        referees={[paris]}
+        pools={[]}
+        matches={[bout(club)]}
+        onRefereesChange={onRefereesChange}
+        onAssignmentsChange={vi.fn()}
+      />
+    );
+    const warning = frT('refereeManager.conflict_warning', {
+      reasons: frT('refereeManager.reason_club'),
+    });
+    const { rerender } = render(view('Lyon'));
+    fireEvent.click(screen.getByRole('button', { name: 'Assignations' }));
+    expect(screen.queryByText(warning)).toBeNull();
+    rerender(view('Paris'));
+    expect(screen.getByText(warning)).toBeInTheDocument();
   });
 });

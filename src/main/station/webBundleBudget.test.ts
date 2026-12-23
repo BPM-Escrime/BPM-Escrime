@@ -40,8 +40,8 @@ describe('plafonds du bundle web (ADR-0060 lot 5)', () => {
     expect(overBudget(m, { webEntry: 100, webTotal: 200 })).toEqual([]);
   });
 
-  it('plafonds connus : entrée 2.6 MiB, total 12.5 MiB', () => {
+  it('plafonds connus : entrée 2.6 MiB, total 12.7 MiB', () => {
     expect(WEB_BUDGETS.webEntry).toBe(2.6 * 1024 * 1024);
-    expect(WEB_BUDGETS.webTotal).toBe(12.5 * 1024 * 1024);
+    expect(WEB_BUDGETS.webTotal).toBe(12.7 * 1024 * 1024);
   });
 });

@@ -10,7 +10,9 @@ const path = require('path');
 const MiB = 1024 * 1024;
 const WEB_BUDGETS = {
   webEntry: 2.6 * MiB,
-  webTotal: 12.5 * MiB,
+  // Relevé de 12.50 à 12.70 MiB (23 déc. 2026, accord du mainteneur) : découpe des composants de
+  // plus de 1000 lignes #2200 (≈ 12.52 MiB, dev à 12.39 MiB).
+  webTotal: 12.7 * MiB,
 };
 
 function walkJsFiles(dir) {

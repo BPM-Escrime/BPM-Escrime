@@ -25,6 +25,7 @@ const data = vi.hoisted(() => ({
   tableauSeeds: [] as string[],
   tableauPlacement: undefined as string[] | undefined,
   withdrawn: {} as Record<string, { teamId: string; matchId: string; reason: string }>,
+  classificationTables: [] as unknown[],
 }));
 vi.mock('../hooks/useTeamCompetition', () => ({
   useTeamCompetition: () => ({
@@ -39,6 +40,7 @@ vi.mock('../hooks/useTeamCompetition', () => ({
     finalRanking: data.finalRanking,
     tableauSeeds: data.tableauSeeds,
     tableauPlacement: data.tableauPlacement,
+    classificationTables: data.classificationTables,
     loading: false,
     run,
   }),
@@ -157,6 +159,7 @@ beforeEach(() => {
   data.tableauMatches = [];
   data.tableauPlacement = undefined;
   data.withdrawn = {};
+  data.classificationTables = [];
   data.finalRanking = { rows: [], provisional: true };
   data.tableauSeeds = ['ta', 'tb'];
   Object.values(pdf).forEach(f => f.mockClear());
@@ -683,5 +686,119 @@ describe('TeamManagerView — tirage du tableau d’équipes : machine ou manuel
         replace: true,
       })
     );
+  });
+});
+
+describe('TeamManagerView — tableaux de classement lus dans l’état (docs/adr/0046)', () => {
+  it('« toutes les places » : tableaux affichés à l’écran et transmis au PDF du tableau', async () => {
+    data.teams = ['ta', 'tb', 'tc', 'td'].map(id => team(id, id.toUpperCase()));
+    data.tableauSeeds = ['ta', 'tb', 'tc', 'td'];
+    data.tableauMatches = [
+      tableauMatch('s1', 2, 0, 'ta', 'td'),
+      tableauMatch('s2', 2, 1, 'tc', 'tb'),
+    ];
+    data.classificationTables = [
+      {
+        id: 'c1-c3',
+        firstPlace: 3,
+        size: 2,
+        placement: ['tc', 'td'],
+        source: { tableId: 'c1', round: 2 },
+        matches: [tableauMatch('c1-c3-t1-0', 1, 0, 'tc', 'td')],
+      },
+    ];
+    show('tableau', { formula: tableauOnly });
+    const tables = screen.getAllByTestId('team-classification-table');
+    expect(tables).toHaveLength(1);
+    expect(tables[0]).toHaveTextContent('TC');
+    expect(tables[0]).toHaveTextContent('TD');
+
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(frT('teams.pdfExport')) }));
+    await waitFor(() => expect(pdf.exportTeamTableauToPDF).toHaveBeenCalled());
+    const call = pdf.exportTeamTableauToPDF.mock.calls[0] as unknown as unknown[];
+    expect(call[3]).toEqual(data.classificationTables);
+  });
+});
+
+// ADR-0044 amendée le 2026-12-11 : « matchs à suivre », cible lue dans les relais figés
+describe('TeamManagerView — cible et palier des relais (docs/adr/0044)', () => {
+  const relays = (count: number, played: number) => ({
+    id: 'm1',
+    poolNumber: 1,
+    round: 1,
+    position: 0,
+    teamAId: 'ta',
+    teamBId: 'tb',
+    scoreBoutsA: 0,
+    scoreBoutsB: 0,
+    status: 'in_progress',
+    winnerId: null,
+    currentBoutIndex: played,
+    bouts: Array.from({ length: count }, (_, i) => bout('m1', i + 1, 'ta1', 'tb1', i < played)),
+  });
+  const formula = (teamMatch: Record<string, unknown>) => ({
+    ...tableauOnly,
+    general: { teamMatch: { ...RULE, relayOrder: 'rotation', ...teamMatch } },
+  });
+  const showAs = (view: TeamViewMode, weapon: string, settings: Record<string, unknown>) =>
+    render(
+      <ToastProvider>
+        <ConfirmProvider>
+          <TeamManagerView
+            competition={{ ...competition(settings), weapon } as Competition}
+            fencers={[]}
+            view={view}
+            onNavigate={vi.fn()}
+          />
+        </ConfirmProvider>
+      </ToastProvider>
+    );
+  const openScoring = () =>
+    fireEvent.click(screen.getByRole('button', { name: frT('teams.score') }));
+
+  it('cible = palier × nombre de relais figés (12 × 5), pas celle de la formule actuelle', async () => {
+    data.poolMatches = [relays(12, 9)];
+    // Formule changée depuis la création : palier 4, 9 relais (cible 36)
+    showAs('pool', 'C', { formula: formula({ relayStep: 4 }) });
+    openScoring();
+    // Relais 10 : palier 50, au-delà de 9 relais
+    expect(screen.getByText('/50 · A10')).toBeInTheDocument();
+    for (let i = 0; i < 5; i++) {
+      const add = screen
+        .getAllByRole('button', { name: frT('actions.add') })
+        .filter(b => !(b as HTMLButtonElement).disabled);
+      fireEvent.click(add[0]);
+    }
+    await waitFor(() =>
+      expect(run).toHaveBeenCalledWith(
+        'recordRelayScore',
+        { competitionId: 'c1', matchId: 'm1', relay: 10, scoreA: 5, scoreB: 0 },
+        ['draw_needs_winner']
+      )
+    );
+  });
+
+  // Exception « points » : plafond affiché de la règle générale (palier 7), pas le palier figé (5)
+  const laserPoints = {
+    laserTeamMode: 'points',
+    teamRelayStepSize: 7,
+    formula: formula({ relayStep: 7 }),
+  };
+
+  it('Sabre Laser « points », poule : plafond affiché selon la règle générale', () => {
+    data.poolMatches = [relays(4, 0)];
+    showAs('pool', 'L', laserPoints);
+    openScoring();
+    expect(screen.getByText('/7 · A1')).toBeInTheDocument();
+    expect(screen.getByText('/28 · A4')).toBeInTheDocument();
+  });
+
+  it('Sabre Laser « points », tableau : plafond affiché selon la règle générale', () => {
+    data.tableauMatches = [relays(4, 0)];
+    showAs('tableau', 'L', laserPoints);
+    fireEvent.click(screen.getByTestId('team-tableau-view-toggle'));
+    openScoring();
+    expect(screen.getByText('/7 · A1')).toBeInTheDocument();
+    expect(screen.getByText('/28 · A4')).toBeInTheDocument();
   });
 });
