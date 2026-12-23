@@ -3765,6 +3765,7 @@
     "H": "Manche du sabre"
   },
   "clubStats": {
+    "weapon_all": "Toutes les armes",
     "body_zones_title": "Zones du corps touchées",
     "body_zone_most": "Le plus touché : {{zone}} ({{count}})",
     "period": "Période",

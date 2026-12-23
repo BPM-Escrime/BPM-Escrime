@@ -3765,6 +3765,7 @@
     "H": "Punho do sabre"
   },
   "clubStats": {
+    "weapon_all": "Todas as armas",
     "body_zones_title": "Zonas do corpo atingidas",
     "body_zone_most": "Mais atingida: {{zone}} ({{count}})",
     "period": "Período",

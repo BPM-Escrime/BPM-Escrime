@@ -3765,6 +3765,7 @@
     "H": "Impugnatura della sciabola"
   },
   "clubStats": {
+    "weapon_all": "Tutte le armi",
     "body_zones_title": "Zone del corpo colpite",
     "body_zone_most": "Più colpita: {{zone}} ({{count}})",
     "period": "Periodo",

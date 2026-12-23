@@ -3765,6 +3765,7 @@
     "H": "劍柄"
   },
   "clubStats": {
+    "weapon_all": "所有劍種",
     "body_zones_title": "被擊中的身體部位",
     "body_zone_most": "最常被擊中：{{zone}}（{{count}}）",
     "period": "期間",

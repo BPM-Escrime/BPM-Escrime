@@ -32,6 +32,8 @@ import { useClubApi } from '../../api/clubApi';
 import { Button } from '../common/Button';
 import { TouchZoneHeatmap } from '../analytics/TouchZoneHeatmap';
 import { BodyZoneFigure } from './BodyZoneFigure';
+import { CLUB_WEAPONS, clubWeaponLabel } from './ClubWeaponSelect';
+import { Weapon } from '../../../shared/types';
 import { emptyBodyZoneCounts, touchZonesOf } from '../../../shared/domain/club/bodyZones';
 import { EmptyState } from '../common/EmptyState';
 import { ClubMemberTimeline } from './ClubMemberTimeline';
@@ -130,12 +132,20 @@ export const ClubStatsPanel: React.FC<{ clubId: string; settings?: ClubSettings 
   const [range, setRange] = useState<AgeRange>({});
   // Origine des combats (ADR-0100) : tous, salle ou compétitions importées
   const [source, setSource] = useState<'' | 'club' | 'competition'>('');
+  // Arme consultée (#2522) ; vide : toutes
+  const [weapon, setWeapon] = useState<'' | Weapon>('');
+  const olympic = weapon !== '' && weapon !== Weapon.LASER;
   const [importOpen, setImportOpen] = useState(false);
   const [results, setResults] = useState<ClubCompetitionResult[]>([]);
 
   const filter = useMemo(
-    () => ({ ...scopeFilter(scope, sessionId), clubId, ...(source ? { source } : {}) }),
-    [scope, sessionId, clubId, source]
+    () => ({
+      ...scopeFilter(scope, sessionId),
+      clubId,
+      ...(source ? { source } : {}),
+      ...(weapon ? { weapon } : {}),
+    }),
+    [scope, sessionId, clubId, source, weapon]
   );
 
   useEffect(() => {
@@ -176,12 +186,12 @@ export const ClubStatsPanel: React.FC<{ clubId: string; settings?: ClubSettings 
         setResults(
           list
             .flatMap(i => i.results ?? [])
-            .filter(r => r.memberId === selected)
+            .filter(r => r.memberId === selected && (!weapon || r.weapon === weapon))
             .sort((a, b) => b.date.localeCompare(a.date))
         )
       )
       .catch(() => setResults([]));
-  }, [api, clubId, selected, importOpen]);
+  }, [api, clubId, selected, importOpen, weapon]);
 
   const byId = useMemo(() => new Map(members.map(m => [m.id, m])), [members]);
   const rows = useMemo(
@@ -202,7 +212,9 @@ export const ClubStatsPanel: React.FC<{ clubId: string; settings?: ClubSettings 
   };
 
   /** Libellé de la période pour l'en-tête du PDF */
-  const periodLabel = () => {
+  const periodLabel = () =>
+    weapon ? `${scopeLabel()} · ${clubWeaponLabel(weapon, t)}` : scopeLabel();
+  const scopeLabel = () => {
     if (scope === 'all') return t('clubStats.scope_all');
     if (scope === 'session') {
       const s = sessions.find(x => x.id === sessionId);
@@ -286,6 +298,21 @@ export const ClubStatsPanel: React.FC<{ clubId: string; settings?: ClubSettings 
         </select>
       </label>
       <AgeRangeSelect value={range} onChange={setRange} />
+      <label className="form-label">
+        {t('clubWeapon.label')}
+        <select
+          className="form-input"
+          value={weapon}
+          onChange={e => setWeapon(e.target.value as typeof weapon)}
+        >
+          <option value="">{t('clubStats.weapon_all')}</option>
+          {CLUB_WEAPONS.map(w => (
+            <option key={w} value={w}>
+              {clubWeaponLabel(w, t)}
+            </option>
+          ))}
+        </select>
+      </label>
       <label className="form-label">
         {t('clubStats.source')}
         <select
@@ -453,10 +480,12 @@ export const ClubStatsPanel: React.FC<{ clubId: string; settings?: ClubSettings 
               </h2>
               <div className="flex justify-center gap-8">
                 <TouchZoneHeatmap
+                  showPoints={weapon === Weapon.LASER}
                   label={t('fencerDetail.touches_given')}
                   {...touchSplit(report.stats.zonesScored, report.stats.corpsScored)}
                 />
                 <TouchZoneHeatmap
+                  showPoints={weapon === Weapon.LASER}
                   label={t('fencerDetail.touches_received')}
                   variant="received"
                   {...touchSplit(report.stats.zonesReceived, report.stats.corpsReceived)}
@@ -470,10 +499,12 @@ export const ClubStatsPanel: React.FC<{ clubId: string; settings?: ClubSettings 
               </h2>
               <div className="flex justify-center gap-8">
                 <BodyZoneFigure
+                  olympic={olympic}
                   label={t('fencerDetail.touches_given')}
                   counts={report.stats.corpsScored ?? emptyBodyZoneCounts()}
                 />
                 <BodyZoneFigure
+                  olympic={olympic}
                   label={t('fencerDetail.touches_received')}
                   variant="received"
                   counts={report.stats.corpsReceived ?? emptyBodyZoneCounts()}

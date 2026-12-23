@@ -124,6 +124,20 @@ describe('ClubStatsPanel', () => {
     expect(await screen.findByRole('heading', { name: 'Classement du club' })).toBeInTheDocument();
   });
 
+  it('filtre par arme ; points des zones affichés au Sabre Laser seulement (#2522)', async () => {
+    render(<ClubStatsPanel clubId="c1" />);
+    await screen.findByText('ALPHA');
+    fireEvent.change(screen.getByLabelText('Arme'), { target: { value: 'E' } });
+    await waitFor(() =>
+      expect(api.getLeaderboard).toHaveBeenLastCalledWith(expect.objectContaining({ weapon: 'E' }))
+    );
+    fireEvent.click(screen.getByText('ALPHA'));
+    await screen.findByRole('heading', { name: 'Répartition des touches' });
+    expect(screen.queryByText(/[ABC] · \d+pts?/)).toBeNull();
+    fireEvent.change(screen.getByLabelText('Arme'), { target: { value: 'L' } });
+    expect((await screen.findAllByText('A · 1pt')).length).toBeGreaterThan(0);
+  });
+
   it('fiche membre : export CSV des statistiques détaillées', async () => {
     render(<ClubStatsPanel clubId="c1" />);
     fireEvent.click(await screen.findByText('ALPHA'));

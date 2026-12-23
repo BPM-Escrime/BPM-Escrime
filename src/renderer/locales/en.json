@@ -3765,6 +3765,7 @@
     "H": "Sabre hilt"
   },
   "clubStats": {
+    "weapon_all": "All weapons",
     "body_zones_title": "Body zones hit",
     "body_zone_most": "Most hit: {{zone}} ({{count}})",
     "period": "Period",
