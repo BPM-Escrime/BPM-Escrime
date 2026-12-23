@@ -65,6 +65,17 @@ afterEach(() => {
 });
 
 describe('page /login du poste (--server)', () => {
+  it('connexion : la marque « Plus tard » de l’assistant est effacée (docs/adr/0099 § 2)', async () => {
+    sessionStorage.setItem('bpm-first-setup-later', '1');
+    mockFetch(reply(200, { success: true, token: 'x' }));
+    await loadPage();
+    input('login-id', 'admin');
+    input('login-pwd', 'secret-1');
+    submit('login-form');
+    await vi.waitFor(() => expect(replace).toHaveBeenCalledWith('/'));
+    expect(sessionStorage.getItem('bpm-first-setup-later')).toBeNull();
+  });
+
   it('identifiants justes : connexion puis retour à l’accueil', async () => {
     mockFetch(reply(200, { success: true, token: 'x' }));
     await loadPage();

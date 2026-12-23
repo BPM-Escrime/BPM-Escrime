@@ -6,7 +6,7 @@
 import '@testing-library/jest-dom';
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
 import { FirstSetupWizard } from './FirstSetupWizard';
 import { fakeApiBridge } from '../testUtils/apiBridge';
 import { ApiError } from '../../shared/api/client';
@@ -25,6 +25,7 @@ const state = (over: Record<string, unknown> = {}) => ({
 });
 
 beforeEach(() => {
+  sessionStorage.clear();
   getSetup = vi.fn(async () => state());
   complete = vi.fn(async (input: any) =>
     state({ done: true, allowedSubnet: input.allowedSubnet ?? null })
@@ -64,6 +65,37 @@ describe('FirstSetupWizard (docs/adr/0099)', () => {
     expect(screen.queryByText('Premier démarrage du serveur')).not.toBeInTheDocument();
     expect(complete).not.toHaveBeenCalled();
     expect(setRole).not.toHaveBeenCalled();
+  });
+
+  it('« Plus tard » tient pour la session (rechargement) ; la marque effacée, il revient', async () => {
+    const first = render(<FirstSetupWizard />);
+    fireEvent.click(await screen.findByText('Plus tard'));
+    first.unmount();
+    // Rechargement de la page dans la même session : toujours masqué
+    render(<FirstSetupWizard />);
+    await waitFor(() => expect(getSetup).toHaveBeenCalledTimes(2));
+    expect(screen.queryByText('Premier démarrage du serveur')).not.toBeInTheDocument();
+    cleanup();
+    // Connexion suivante : login.ts efface la marque, l'assistant revient
+    sessionStorage.removeItem('bpm-first-setup-later');
+    render(<FirstSetupWizard />);
+    expect(await screen.findByText('Premier démarrage du serveur')).toBeInTheDocument();
+  });
+
+  it('récapitulatif : adresse du serveur ; rôle choisi mais passé = rôle réellement enregistré', async () => {
+    render(<FirstSetupWizard />);
+    fireEvent.click(await screen.findByText('Passer'));
+    fireEvent.change(await screen.findByLabelText('Rôle par défaut'), {
+      target: { value: 'referee' },
+    });
+    fireEvent.click(screen.getByText('Passer'));
+    expect(
+      await screen.findByText(`Adresse du serveur : ${window.location.origin}`)
+    ).toBeInTheDocument();
+    expect(setRole).not.toHaveBeenCalled();
+    expect(
+      screen.getByText(/Rôle par défaut des nouveaux comptes : Assistant/)
+    ).toBeInTheDocument();
   });
 
   it('parcours complet : plage proposée, rôle par défaut, récapitulatif, fin', async () => {

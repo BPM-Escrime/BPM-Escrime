@@ -11,6 +11,7 @@ import { Button } from './common/Button';
 import { useTranslation } from '../hooks/useTranslation';
 import { useBpmClient } from '../api/BpmClientContext';
 import { useStationApi } from '../api/stationApi';
+import { FIRST_SETUP_LATER_KEY } from '../../shared/domain/stations/firstSetup';
 import { CREATABLE_ROLES } from '../../shared/domain/stations/accounts';
 import { toError } from '../../shared/services/logger';
 
@@ -38,7 +39,15 @@ export const FirstSetupWizard: React.FC = () => {
   const client = useBpmClient();
   const stationApi = useStationApi();
   const [state, setState] = useState<FirstSetupState | null>(null);
-  const [hidden, setHidden] = useState(false);
+  // « Plus tard » : masqué pour la session du navigateur (rechargement compris), de retour à la
+  // connexion suivante (login.ts efface la marque)
+  const [hidden, setHidden] = useState(() => {
+    try {
+      return sessionStorage.getItem(FIRST_SETUP_LATER_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
   const [step, setStep] = useState<Step>(0);
   const [subnet, setSubnet] = useState('');
   const [subnetSkipped, setSubnetSkipped] = useState(false);
@@ -82,7 +91,14 @@ export const FirstSetupWizard: React.FC = () => {
     id in ROLE_LABELS ? t(ROLE_LABELS[id]) : (customRoles.find(r => r.id === id)?.name ?? id);
   const fail = (err: unknown) =>
     setError(t('firstSetup.failed', { message: toError(err).message }));
-  const later = () => setHidden(true);
+  const later = () => {
+    try {
+      sessionStorage.setItem(FIRST_SETUP_LATER_KEY, '1');
+    } catch {
+      // Stockage indisponible : masqué pour cet affichage seulement
+    }
+    setHidden(true);
+  };
 
   const saveRole = async () => {
     // Un seul chemin d'écriture du rôle par défaut : setDefaultAccountRole (ADR-0096 § 2)
@@ -228,7 +244,7 @@ export const FirstSetupWizard: React.FC = () => {
                 subnet: retained ?? t('firstSetup.recap_subnet_fallback'),
               })}
             </li>
-            <li>{t('firstSetup.recap_role', { role: roleLabel(roleId) })}</li>
+            <li>{t('firstSetup.recap_role', { role: roleLabel(savedRole) })}</li>
           </ul>
         </section>
       )}
