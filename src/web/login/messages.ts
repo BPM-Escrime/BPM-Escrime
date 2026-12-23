@@ -20,7 +20,7 @@ const FR: Record<LoginMessageKey, string> = {
   submit: 'Se connecter',
   changeTitle: 'Changer le mot de passe',
   changeHint:
-    'Le compte initial utilise le mot de passe par défaut. Choisissez un nouveau mot de passe pour continuer.',
+    'Le mot de passe initial doit être remplacé. Choisissez un nouveau mot de passe pour continuer.',
   invalid: 'Identifiant ou mot de passe incorrect.',
   limited: 'Trop de tentatives. Réessayez plus tard.',
   closed: 'Aucun compte sur ce poste.',
@@ -33,7 +33,7 @@ const EN: Record<LoginMessageKey, string> = {
   title: 'Sign in to the station',
   submit: 'Sign in',
   changeTitle: 'Change the password',
-  changeHint: 'The initial account uses the default password. Choose a new password to continue.',
+  changeHint: 'The initial password must be replaced. Choose a new password to continue.',
   invalid: 'Wrong login or password.',
   limited: 'Too many attempts. Try again later.',
   closed: 'No account on this station.',

@@ -35,6 +35,21 @@ const START_ERROR_KEYS = {
   internal: 'apiError.internal',
 } as const;
 
+/** Refus de la mise à jour traduits (ADR-0009) ; le détail de `update_refused` est au journal du serveur */
+const UPDATE_ERROR_KEYS = {
+  update_none: 'apiError.update_none',
+  update_refused: 'apiError.update_refused',
+  update_unreachable: 'apiError.update_unreachable',
+  unavailable: 'apiError.unavailable',
+} as const;
+
+const updateErrorText = (e: unknown, t: (key: string) => string): string => {
+  const code = (e as { code?: unknown })?.code;
+  return typeof code === 'string' && code in UPDATE_ERROR_KEYS
+    ? t(UPDATE_ERROR_KEYS[code as keyof typeof UPDATE_ERROR_KEYS])
+    : toError(e).message;
+};
+
 /** Libellés des rôles système (clés statiques, ADR-0029 « Rôles ») */
 const ROLE_KEYS: Record<StationRole, string> = {
   admin: 'clientServer.role_admin',
@@ -47,6 +62,8 @@ const ROLE_KEYS: Record<StationRole, string> = {
   public: 'clientServer.role_public',
 };
 
+type ServerUpdateView = Awaited<ReturnType<ReturnType<typeof useStationApi>['update']['get']>>;
+
 /** Mode serveur : activation, port, HTTPS, adresse (empreinte en infobulle) */
 export const StationServerSettings: React.FC = () => {
   const { t } = useTranslation();
@@ -55,6 +72,10 @@ export const StationServerSettings: React.FC = () => {
   const [status, setStatus] = useState<StationServerStatus | null>(null);
   const [port, setPort] = useState('');
   const [disk, setDisk] = useState<DiskUsage | null>(null);
+  // Mise à jour du serveur Pi (ADR-0095 § 5 et 7) : vérification seulement à la demande
+  const [update, setUpdate] = useState<ServerUpdateView | null>(null);
+  const [updateMsg, setUpdateMsg] = useState<string | null>(null);
+  const [updateBusy, setUpdateBusy] = useState(false);
 
   const apply = useCallback((s: StationServerStatus) => {
     setStatus(s);
@@ -71,7 +92,41 @@ export const StationServerSettings: React.FC = () => {
       .getUsage()
       .then(setDisk)
       .catch(() => undefined);
+    stationApi.update
+      .get()
+      .then(setUpdate)
+      .catch(() => undefined);
   }, [client, stationApi, apply]);
+
+  const checkUpdate = () => {
+    setUpdateBusy(true);
+    setUpdateMsg(null);
+    stationApi.update
+      .get(true)
+      .then(u => {
+        setUpdate(u);
+        if (!u.available) setUpdateMsg(t('clientServer.update_none'));
+      })
+      .catch((e: unknown) =>
+        setUpdateMsg(t('clientServer.update_failed', { error: updateErrorText(e, t) }))
+      )
+      .finally(() => setUpdateBusy(false));
+  };
+
+  const installUpdate = () => {
+    setUpdateBusy(true);
+    setUpdateMsg(t('clientServer.update_installing'));
+    stationApi.update
+      .install()
+      .then(() => {
+        setUpdate(u => (u ? { ...u, available: null, pending: true } : u));
+        setUpdateMsg(t('clientServer.update_done'));
+      })
+      .catch((e: unknown) =>
+        setUpdateMsg(t('clientServer.update_failed', { error: updateErrorText(e, t) }))
+      )
+      .finally(() => setUpdateBusy(false));
+  };
 
   const change = (patch: {
     enabled?: boolean;
@@ -166,6 +221,37 @@ export const StationServerSettings: React.FC = () => {
             free: (disk.freeBytes / 1024 ** 3).toFixed(1),
           })}
         </p>
+      )}
+      {update?.supported && (
+        <div data-testid="server-update">
+          <p style={HINT}>
+            {t('clientServer.update_current', {
+              version: update.current.version,
+              build: update.current.build,
+            })}
+          </p>
+          {update.pending && <p style={HINT}>{t('clientServer.update_pending')}</p>}
+          {update.available && (
+            <p style={HINT}>
+              {t('clientServer.update_available', {
+                version: update.available.version ?? String(update.available.build),
+              })}
+            </p>
+          )}
+          {updateMsg && (
+            <p style={HINT} role="status">
+              {updateMsg}
+            </p>
+          )}
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={updateBusy || update.pending}
+            onClick={update.available ? installUpdate : checkUpdate}
+          >
+            {t(update.available ? 'clientServer.update_install' : 'clientServer.update_check')}
+          </Button>
+        </div>
       )}
     </div>
   );

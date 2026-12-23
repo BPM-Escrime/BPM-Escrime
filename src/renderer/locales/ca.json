@@ -5355,7 +5355,11 @@
     "role_name_taken": "Nom de rol ja en ús",
     "role_in_use": "Rol assignat a un compte: treu-lo primer",
     "role_not_found": "Rol no trobat",
-    "referee_already_assigned": "Àrbitre ja en aquest assalt, o rol ja ocupat (principal de la pista, vídeo)"
+    "referee_already_assigned": "Àrbitre ja en aquest assalt, o rol ja ocupat (principal de la pista, vídeo)",
+    "update_none": "Cap actualització al canal estable.",
+    "update_unreachable": "Repositori de versions inaccessible: comproveu la connexió a Internet del servidor.",
+    "update_refused": "Actualització rebutjada: paquet, suma de verificació o còpia de seguretat en causa (detalls al registre del servidor).",
+    "unavailable": "Funció no disponible: servidor inaccessible, temps esgotat o mode no admès."
   },
   "firstSetup": {
     "title": "Primer inici del servidor",
@@ -5455,7 +5459,16 @@
     "accounts_weapon_S": "Sabre",
     "accounts_weapon_L": "Sabre làser",
     "accounts_weapon_C": "Altra",
-    "accounts_weapon_A": "Esgrima artística"
+    "accounts_weapon_A": "Esgrima artística",
+    "update_current": "Versió instal·lada: {{version}} (build {{build}}).",
+    "update_check": "Cerca actualitzacions",
+    "update_none": "El servidor està actualitzat (canal estable).",
+    "update_available": "Versió estable {{version}} disponible.",
+    "update_install": "Prepara l'actualització",
+    "update_installing": "Baixant, verificant i fent la còpia de seguretat…",
+    "update_done": "Actualització lliurada: el servidor la instal·la i es reinicia. Si no respon en 2 minuts, torna a la versió anterior.",
+    "update_pending": "S'està instal·lant una actualització.",
+    "update_failed": "Actualització impossible: {{error}}"
   },
   "a11y": {
     "pool_size_min": "Mida mínima de poule",

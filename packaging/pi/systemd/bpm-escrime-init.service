@@ -1,0 +1,29 @@
+[Unit]
+Description=BPM - Escrime : mot de passe admin du premier démarrage
+Before=bpm-escrime-server.service
+# Après getty : l'écran n'est plus effacé une fois le mot de passe affiché
+After=getty@tty1.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=bpm
+Group=bpm
+Environment=HOME=/var/lib/bpm-escrime
+Environment=BPM_ESCRIME_IMAGE=1
+# Premier démarrage : génère le mot de passe, le hache et l'affiche une fois. Ensuite : ne fait rien.
+ExecStart=/usr/bin/bpm-escrime --init-admin-password --ozone-platform=headless
+# Le mot de passe va sur la console locale seulement, jamais dans le journal (journalctl)
+StandardOutput=tty
+TTYPath=/dev/tty1
+TTYReset=no
+TTYVHangup=no
+# Les erreurs vont au journal : elles ne portent jamais le mot de passe
+StandardError=journal
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/bpm-escrime
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

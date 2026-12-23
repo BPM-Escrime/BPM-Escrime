@@ -166,4 +166,16 @@ describe('WsClient : coupures', () => {
       expect.any(Function)
     );
   });
+
+  it('opérations de mise à jour du serveur : délai long, pas le délai courant (ADR-0095)', async () => {
+    const { socket } = fakeSocket(true);
+    const client = new WsClient(socket, { timeoutMs: 20 });
+    let done: 'pending' | 'rejected' = 'pending';
+    const call = client.call('installServerUpdate', {});
+    call.catch(() => (done = 'rejected'));
+    const quick = client.query('getCompetition', { competitionId: 'c' });
+    await expect(quick).rejects.toMatchObject({ code: 'unavailable' });
+    await new Promise(r => setTimeout(r, 40));
+    expect(done).toBe('pending');
+  });
 });

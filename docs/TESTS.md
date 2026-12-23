@@ -125,7 +125,7 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/hooks/` | 70 | 389 |
 | `src/renderer/components/` | 230 | 1551 |
 | E2E Playwright (`e2e/`) | 30 | 71 |
-| `src/remote/` | 75 | 585 |
+| `src/remote/` | 75 | 586 |
 | `src/renderer/api/` | 10 | 47 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -142,9 +142,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1071** | **9432** |
+| **Total** | **1071** | **9433** |
 
-Unitaires : 1041 fichiers, 9361 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1041 fichiers, 9362 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -13443,11 +13443,13 @@ Unitaires : 1041 fichiers, 9361 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/remote/js/refereeIncidentUi.test.ts</code> — 2 tests</summary>
+<summary><code>src/remote/js/refereeIncidentUi.test.ts</code> — 3 tests</summary>
 
 - **tablette : interruption rétablie puis levée (ADR-0105)**
   - motif reçu du serveur : bandeau rétabli, chrono à l’arrêt ; reprise envoyée
   - autre combat ouvert : suspension abandonnée
+- **tablette : forfait, tireur choisi = tireur sortant (#2939)**
+  - A à gauche : %s, bouton %s → %s _(each)_
 
 </details>
 

@@ -5355,7 +5355,11 @@
     "role_name_taken": "Anv ar roll zo dija implijet",
     "role_in_use": "Roll dalc'het gant ur gont : tennit anezhi da gentañ",
     "role_not_found": "Roll ebet kavet",
-    "referee_already_assigned": "Den-barn dija er match-mañ, pe perzh kemeret dija (penn ar piste, video)"
+    "referee_already_assigned": "Den-barn dija er match-mañ, pe perzh kemeret dija (penn ar piste, video)",
+    "update_none": "Hizivadur ebet er c'hanol stabil.",
+    "update_unreachable": "Dihegerz eo depot ar handelvioù : gwiriit enlinenn ar servijer.",
+    "update_refused": "Hizivadur nac'het : kudenn gant ar pakad, ar sevenadur-gwiriañ pe ar saveteadenn (munudoù e marilh ar servijer).",
+    "unavailable": "Dihegerz eo ar fonksion : servijer dizeraouiñ, termen aet hep respont pe mod n'eo ket skoret."
   },
   "firstSetup": {
     "title": "Kregiñ kentañ ar servijer",
@@ -5455,7 +5459,16 @@
     "accounts_weapon_S": "Sabr",
     "accounts_weapon_L": "Sabr laser",
     "accounts_weapon_C": "All",
-    "accounts_weapon_A": "Skrimañ arzel"
+    "accounts_weapon_A": "Skrimañ arzel",
+    "update_current": "Handelv staliet : {{version}} (build {{build}}).",
+    "update_check": "Klask hizivadurioù",
+    "update_none": "Hizivaet eo ar servijer (kanol stabil).",
+    "update_available": "Handelv stabil {{version}} hegerz.",
+    "update_install": "Prientiñ an hizivadur",
+    "update_installing": "O pellgargañ, gwiriañ ha saveteiñ…",
+    "update_done": "Hizivadur kaset : staliañ a ra ar servijer ha adloc'hañ. Ma ne respont ket a--benn 2 vunutenn, e tistro d'an handelv kent.",
+    "update_pending": "Un hizivadur a vez staliet.",
+    "update_failed": "Hizivadur dibosupl : {{error}}"
   },
   "a11y": {
     "pool_size_min": "Ment izelañ ar poull",

@@ -5355,7 +5355,11 @@
     "role_name_taken": "Rollenname bereits vergeben",
     "role_in_use": "Rolle wird von einem Konto verwendet: zuerst entfernen",
     "role_not_found": "Rolle nicht gefunden",
-    "referee_already_assigned": "Kampfrichter bereits bei diesem Gefecht, oder Rolle schon vergeben (Hauptkampfrichter der Bahn, Video)"
+    "referee_already_assigned": "Kampfrichter bereits bei diesem Gefecht, oder Rolle schon vergeben (Hauptkampfrichter der Bahn, Video)",
+    "update_none": "Kein Update im stabilen Kanal.",
+    "update_unreachable": "Versionsquelle nicht erreichbar: Internetverbindung des Servers prüfen.",
+    "update_refused": "Update abgelehnt: Paket, Prüfsumme oder Sicherung betroffen (Details im Serverprotokoll).",
+    "unavailable": "Funktion nicht verfügbar: Server nicht erreichbar, Zeitüberschreitung oder Modus nicht unterstützt."
   },
   "firstSetup": {
     "title": "Ersteinrichtung des Servers",
@@ -5455,7 +5459,16 @@
     "accounts_weapon_S": "Säbel",
     "accounts_weapon_L": "Lasersäbel",
     "accounts_weapon_C": "Andere",
-    "accounts_weapon_A": "Showfechten"
+    "accounts_weapon_A": "Showfechten",
+    "update_current": "Installierte Version: {{version}} (Build {{build}}).",
+    "update_check": "Nach Updates suchen",
+    "update_none": "Der Server ist aktuell (stabiler Kanal).",
+    "update_available": "Stabile Version {{version}} verfügbar.",
+    "update_install": "Update vorbereiten",
+    "update_installing": "Herunterladen, prüfen und sichern…",
+    "update_done": "Update übergeben: Der Server installiert es und startet neu. Antwortet er nicht innerhalb von 2 Minuten, kehrt er zur vorherigen Version zurück.",
+    "update_pending": "Ein Update wird gerade installiert.",
+    "update_failed": "Update fehlgeschlagen: {{error}}"
   },
   "a11y": {
     "pool_size_min": "Minimale Poulegröße",

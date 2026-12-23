@@ -4,9 +4,10 @@ Serveur de salle sans écran, administrable depuis un navigateur (mode `--server
 Le `.deb` arm64 de la release est la seule source : l'image Raspberry Pi l'installe, sans code propre.
 
 > Périmètre : cette page décrit ce qui est dans `packaging/pi/`. Les étapes marquées **à valider**
-> n'ont pas été exécutées sur un Raspberry Pi réel. La commande de mise à jour depuis la console web
-> (téléchargement, sauvegarde et dépôt du `.deb`, canal, action d'un `admin`) n'est pas encore livrée : seul l'assistant
-> d'installation l'est. Le workflow de release qui lance pi-gen n'est pas encore écrit.
+> n'ont pas été exécutées sur un Raspberry Pi réel. La console web (Paramètres → mode serveur) propose
+> « Rechercher une mise à jour » puis « Préparer la mise à jour » à un compte `admin`. La recherche n'a lieu qu'à ce
+> clic : le serveur ne contrôle jamais les versions en tâche de fond. Le workflow qui construit l'image est écrit mais
+> **jamais exécuté** : il demande qu'un mainteneur fixe la version de pi-gen (ci-dessous).
 
 ## Contenu de l'image
 
@@ -19,9 +20,24 @@ Le `.deb` arm64 de la release est la seule source : l'image Raspberry Pi l'insta
 
 ## Mot de passe `admin`
 
-Voir `docs/MODE_SERVEUR.md` : le compte `admin` doit changer son mot de passe initial à la première
-connexion. Le mot de passe initial aléatoire propre à chaque image n'est **pas encore livré** : tant qu'il ne l'est pas,
-ne branche pas le serveur sur un réseau non maîtrisé avant le premier changement.
+Contrairement au mode `--server` générique (`docs/MODE_SERVEUR.md`, compte `admin` / `admin`), l'image n'a **aucun
+mot de passe connu d'avance** :
+
+- au premier démarrage, avant le service, l'unité `bpm-escrime-init` génère un mot de passe aléatoire de 16 caractères
+  (sans `0`, `O`, `1`, `l`, `I`), le hache dans le fichier des comptes et l'**affiche une seule fois sur la console
+  locale** (clavier et écran, `tty1`). Il n'est écrit ni dans l'image, ni dans un journal (`journalctl` compris), ni
+  affiché de nouveau ;
+- le premier changement du mot de passe reste obligatoire : lis le mot de passe sur l'écran du Pi avant de brancher le
+  serveur sur le réseau de la salle ;
+- sans écran, ou mot de passe perdu avant son premier changement : sur le Pi, en root,
+  `sudo bpm-escrime-server --reset-admin-password` arrête le service, génère un nouveau mot de passe, l'affiche une
+  fois sur ce terminal et relance le service. Il n'existe aucune réinitialisation par le réseau ;
+- la réinitialisation ne recrée pas le compte `admin` tant qu'un autre compte existe ; elle remet la marque « mot de
+  passe à changer ».
+
+L'affichage sur la console (ordre avec `getty`, `tty1`) et la commande de réinitialisation **restent à valider** sur un Raspberry Pi réel. Le moteur ne crée jamais `admin` / `admin` sur l'image : sans compte (fichier supprimé), l'unité d'initialisation (au démarrage suivant) ou la réinitialisation ci-dessus en recrée un, avec un nouveau mot de passe aléatoire.
+
+Au démarrage, le serveur affiche « Compte admin : mot de passe à changer. », sans indication de mot de passe.
 
 ## Mise à jour et retour arrière
 
@@ -39,14 +55,28 @@ L'unité `bpm-escrime-update.path` lance alors l'assistant root `bpm-escrime-app
 
 Si l'assistant est interrompu (coupure de courant), le dépôt restant relance l'unité au démarrage suivant.
 
-Le retour arrière ne restaure pas les données : la sauvegarde faite avant la mise à jour reste restaurable
-depuis la console. Les causes sont écrites dans le journal ordinaire : `journalctl -t bpm-escrime-update`.
+Le retour arrière ne restaure pas les données. La sauvegarde faite avant la mise à jour est gardée sur le serveur
+(fichier daté, les 3 plus récentes, dossier `avant-mise-a-jour/` du dossier de sauvegarde) ; sa restauration depuis la
+console n'est **pas encore livrée**. Les causes sont écrites dans le journal ordinaire : `journalctl -t bpm-escrime-update`.
+
+Le serveur prépare lui-même le dépôt : il interroge les versions publiées, retient la dernière version **stable** avec
+un paquet arm64 et son empreinte SHA-256 publiée (sans empreinte : refusé), télécharge depuis une adresse de confiance,
+vérifie l'empreinte, **fait la sauvegarde**, puis écrit `pending.deb.sha256`, `pending.backup` et enfin `pending.deb`.
+Au moindre échec (réseau, empreinte, sauvegarde), rien n'est déposé. Il n'installe rien lui-même.
 
 La mise à jour n'est jamais installée sans action d'un compte `admin`. Le canal de développement n'est jamais
 proposé sur l'image.
 
 ## Construire l'image
 
-L'étage pi-gen (arm64, exporté par `EXPORT_IMAGE`) est dans `packaging/pi/pi-gen/stage-bpm/`. `BPM_DEB` désigne le `.deb` arm64 de la release.
-L'image est produite par la CI de release, jamais à la main. L'étage refuse de construire sans `BPM_ACCEPT_DEFAULT_ADMIN` (garde volontaire). **Ne publie pas d'image avant** la livraison du mot de passe
-initial aléatoire (ci-dessus) : sans lui, l'image démarre avec le compte `admin` par défaut. **À valider** sur un Raspberry Pi 4 et 5.
+L'étage pi-gen (arm64, exporté par `EXPORT_IMAGE`) est dans `packaging/pi/pi-gen/stage-bpm/`. Le `.deb` arm64 de la release est posé à côté de l'étage par la CI.
+L'image est produite par la CI, jamais à la main : après la création d'une release **stable** `vX.Y.Z`, le workflow
+« Image Raspberry Pi » télécharge le `.deb` arm64 de cette release, en vérifie la somme SHA-256 publiée par GitHub,
+construit l'image avec pi-gen et joint à la release `BPM-Escrime-X.Y.Z-raspberrypi-arm64.img.xz` et son `.sha256`.
+Une pré-release (`-dev`, `-rc`) ne donne jamais d'image. Il peut aussi être lancé à la main pour une release stable
+existante (Actions → « Image Raspberry Pi » → tag).
+
+Avant le premier lancement, un mainteneur renseigne la variable de dépôt `PI_GEN_REF` : le SHA complet (40 caractères)
+du commit de pi-gen à utiliser. Sans elle, le workflow s'arrête, car aucune version flottante n'est acceptée. L'image
+est construite sur un exécuteur arm64 de GitHub. **À valider** : une première exécution complète, puis l'image sur un
+Raspberry Pi 4 et 5.

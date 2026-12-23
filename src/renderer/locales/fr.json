@@ -5355,7 +5355,11 @@
     "role_name_taken": "Nom de rôle déjà pris",
     "role_in_use": "Rôle porté par un compte : retirez-le d'abord",
     "role_not_found": "Rôle introuvable",
-    "referee_already_assigned": "Arbitre déjà posé sur cette rencontre, ou rôle déjà pris (principal de la piste, vidéo)"
+    "referee_already_assigned": "Arbitre déjà posé sur cette rencontre, ou rôle déjà pris (principal de la piste, vidéo)",
+    "update_none": "Aucune mise à jour du canal stable.",
+    "update_unreachable": "Dépôt des versions injoignable : vérifiez la connexion Internet du serveur.",
+    "update_refused": "Mise à jour refusée : paquet, empreinte ou sauvegarde en cause (détail dans le journal du serveur).",
+    "unavailable": "Fonction indisponible : serveur injoignable, délai dépassé ou mode non pris en charge."
   },
   "firstSetup": {
     "title": "Premier démarrage du serveur",
@@ -5455,7 +5459,16 @@
     "accounts_weapon_S": "Sabre",
     "accounts_weapon_L": "Sabre laser",
     "accounts_weapon_C": "Autre",
-    "accounts_weapon_A": "Escrime artistique"
+    "accounts_weapon_A": "Escrime artistique",
+    "update_current": "Version installée : {{version}} (build {{build}}).",
+    "update_check": "Rechercher une mise à jour",
+    "update_none": "Le serveur est à jour (canal stable).",
+    "update_available": "Version stable {{version}} disponible.",
+    "update_install": "Préparer la mise à jour",
+    "update_installing": "Téléchargement, vérification et sauvegarde…",
+    "update_done": "Mise à jour déposée : le serveur l'installe puis redémarre. Sans réponse en 2 minutes, il revient à la version précédente.",
+    "update_pending": "Une mise à jour est en cours d'installation.",
+    "update_failed": "Mise à jour impossible : {{error}}"
   },
   "a11y": {
     "pool_size_min": "Taille minimale de poule",

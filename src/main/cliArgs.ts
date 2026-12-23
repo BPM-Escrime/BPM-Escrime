@@ -37,6 +37,10 @@ export interface CliOptions {
    * Variable équivalente : BPM_ESCRIME_SERVER=1.
    */
   server: boolean;
+  /** Image Raspberry Pi : mot de passe admin généré au premier démarrage (docs/adr/0075 § 2) */
+  initAdminPassword: boolean;
+  /** Réinitialisation du mot de passe admin par un shell root (docs/adr/0075 § 4) */
+  resetAdminPassword: boolean;
   serverPort: number | null;
   serverHttp: boolean;
 }
@@ -70,6 +74,8 @@ export function parseCliArgs(
     Number.isInteger(remotePortValue) && remotePortValue >= 1024 && remotePortValue <= 65535
       ? remotePortValue
       : null;
+  const initAdminPassword = argv.includes('--init-admin-password');
+  const resetAdminPassword = argv.includes('--reset-admin-password');
   const server = argv.includes('--server') || env.BPM_ESCRIME_SERVER === '1';
   const serverPortValue = Number(optionValue(argv, '--server-port'));
   const serverPort =
@@ -83,8 +89,12 @@ export function parseCliArgs(
       !!batchImport ||
       mcpPrintConfig ||
       remote ||
-      server,
+      server ||
+      initAdminPassword ||
+      resetAdminPassword,
     server,
+    initAdminPassword,
+    resetAdminPassword,
     serverPort,
     serverHttp: argv.includes('--server-http'),
     remote,

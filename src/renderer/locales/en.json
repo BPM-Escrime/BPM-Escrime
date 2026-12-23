@@ -5355,7 +5355,11 @@
     "role_name_taken": "Role name already taken",
     "role_in_use": "Role held by an account: remove it first",
     "role_not_found": "Role not found",
-    "referee_already_assigned": "Referee already on this bout, or role already taken (strip main referee, video)"
+    "referee_already_assigned": "Referee already on this bout, or role already taken (strip main referee, video)",
+    "update_none": "No update on the stable channel.",
+    "update_unreachable": "Version repository unreachable: check the server's Internet connection.",
+    "update_refused": "Update refused: package, checksum or backup at fault (details in the server log).",
+    "unavailable": "Feature unavailable: server unreachable, timed out or mode not supported."
   },
   "firstSetup": {
     "title": "Server first start",
@@ -5455,7 +5459,16 @@
     "accounts_weapon_S": "Sabre",
     "accounts_weapon_L": "Laser sabre",
     "accounts_weapon_C": "Other",
-    "accounts_weapon_A": "Artistic fencing"
+    "accounts_weapon_A": "Artistic fencing",
+    "update_current": "Installed version: {{version}} (build {{build}}).",
+    "update_check": "Check for updates",
+    "update_none": "The server is up to date (stable channel).",
+    "update_available": "Stable version {{version}} available.",
+    "update_install": "Prepare the update",
+    "update_installing": "Downloading, verifying and backing up…",
+    "update_done": "Update handed over: the server installs it, then restarts. If it does not answer within 2 minutes, it goes back to the previous version.",
+    "update_pending": "An update is being installed.",
+    "update_failed": "Update failed: {{error}}"
   },
   "a11y": {
     "pool_size_min": "Minimum pool size",
