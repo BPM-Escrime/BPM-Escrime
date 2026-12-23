@@ -6,6 +6,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import type { AuditEntry } from '../shared/domain/stations/audit';
 import { createStationAccounts, type StationAccounts } from './stationAccounts';
 
 let dir: string;
@@ -59,6 +60,23 @@ describe('setAdminPassword (ADR-0075)', () => {
     const before = raw();
     expect(accounts.setAdminPassword(PW1, 'reset')).toBe('refused');
     expect(raw()).toBe(before);
+  });
+
+  it('reset sur un poste sans compte : admin recréé, à changer', () => {
+    expect(accounts.setAdminPassword(PW1, 'reset')).toBe('created');
+    expect(accounts.initialPasswordPending()).toBe(true);
+  });
+
+  it('journal de sécurité : création et réinitialisation consignées, sans mot de passe', () => {
+    const entries: AuditEntry[] = [];
+    const audited = createStationAccounts(() => dir, Date.now, {
+      serverMode: true,
+      audit: e => entries.push(e),
+    });
+    audited.setAdminPassword(PW1, 'init');
+    audited.setAdminPassword(PW2, 'reset');
+    expect(entries.map(e => e.command)).toEqual(['createInitialAccount', 'resetAdminPassword']);
+    expect(JSON.stringify(entries)).not.toMatch(new RegExp(`${PW1}|${PW2}`));
   });
 
   it('fichier illisible : refus, fichier intact', () => {

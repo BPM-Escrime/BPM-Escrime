@@ -31,6 +31,11 @@ describe('unité d’initialisation (ADR-0075 § 2 et 3)', () => {
     expect(unit).toMatch(/^StandardError=journal$/m);
   });
 
+  it('l’unité s’exécute après getty (écran non effacé) et marque l’image', () => {
+    expect(unit).toMatch(/^After=getty@tty1\.service$/m);
+    expect(unit).toContain('Environment=BPM_ESCRIME_IMAGE=1');
+  });
+
   it('le service exige l’initialisation et marque l’image (avertissement sans mot de passe par défaut)', () => {
     const server = read('packaging/pi/systemd/bpm-escrime-server.service');
     expect(server).toContain('Requires=bpm-escrime-init.service');
@@ -57,15 +62,14 @@ describe('bpm-escrime-server --reset-admin-password (ADR-0075 § 4)', () => {
     fs.writeFileSync(f, `#!/bin/bash\n${body}\n`, { mode: 0o755 });
     return f;
   };
-  const run = (args: string[], opts: { app?: string } = {}) => {
-    const isRoot = process.getuid?.() === 0;
+  const run = (args: string[], opts: { app?: string; uid?: number } = {}) => {
     return spawnSync('bash', [WRAPPER, ...args], {
       env: {
         PATH: process.env.PATH,
         BPM_SYSTEMCTL: fake('systemctl.sh', `echo "systemctl $*" >> "${log}"`),
         BPM_RUNUSER: fake('runuser.sh', `echo "runuser $*" >> "${log}"; shift 2; shift; exec "$@"`),
         BPM_APP: opts.app ?? fake('app.sh', `echo "app $*" >> "${log}"; echo MOT-DE-PASSE`),
-        ...(isRoot ? {} : {}),
+        BPM_ID: fake('id.sh', `echo ${opts.uid ?? 0}`),
       },
       encoding: 'utf8',
     });
@@ -83,26 +87,25 @@ describe('bpm-escrime-server --reset-admin-password (ADR-0075 § 4)', () => {
   });
 
   it('pas root : refusé (pas de réinitialisation sans accès root), rien lancé', () => {
-    if (process.getuid?.() === 0) return; // en root, le refus ne s'applique pas
-    const r = run(['--reset-admin-password']);
+    const r = run(['--reset-admin-password'], { uid: 1000 });
     expect(r.status).toBe(1);
     expect(fs.existsSync(log)).toBe(false);
   });
 
   it('root : service arrêté, commande lancée sous bpm, mot de passe sur la sortie du terminal, service relancé', () => {
-    if (process.getuid?.() !== 0) return; // le wrapper exige root
     const r = run(['--reset-admin-password']);
     expect(r.status).toBe(0);
     expect(r.stdout).toContain('MOT-DE-PASSE');
     const calls = fs.readFileSync(log, 'utf8').trim().split('\n');
     expect(calls[0]).toBe('systemctl stop bpm-escrime-server');
-    expect(calls[1]).toContain('runuser -u bpm -- env HOME=/var/lib/bpm-escrime');
+    expect(calls[1]).toContain(
+      'runuser -u bpm -- env HOME=/var/lib/bpm-escrime BPM_ESCRIME_IMAGE=1'
+    );
     expect(calls[2]).toBe('app --reset-admin-password --ozone-platform=headless');
     expect(calls[3]).toBe('systemctl start bpm-escrime-server');
   });
 
   it('refus de la commande : code 1 conservé, service quand même relancé', () => {
-    if (process.getuid?.() !== 0) return;
     const app = fake('app-refus.sh', `echo "app $*" >> "${log}"; exit 1`);
     const r = run(['--reset-admin-password'], { app });
     expect(r.status).toBe(1);

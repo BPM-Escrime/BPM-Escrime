@@ -497,9 +497,15 @@ export function createStationServer(opts: StationServerOptions): StationServer {
         // --server (ADR-0060) : compte initial admin / admin si le poste n'a aucun compte
         if (opts.runOverride) {
           const accounts = opts.accounts?.() ?? stationAccounts();
-          accounts?.ensureInitialAccount();
+          // Image Raspberry Pi (ADR-0075 § 1, 5) : le paquet crée `admin`, jamais le moteur
+          // (pas de admin / admin) ; l'avertissement du journal est celui de l'image
+          const image = process.env.BPM_ESCRIME_IMAGE === '1';
+          if (!image) accounts?.ensureInitialAccount();
           if (accounts?.initialPasswordPending()) {
-            logger.warn(LogCategory.NETWORK, `[StationServer] ${INITIAL_PASSWORD_WARNING}`);
+            logger.warn(
+              LogCategory.NETWORK,
+              `[StationServer] ${image ? IMAGE_PASSWORD_WARNING : INITIAL_PASSWORD_WARNING}`
+            );
           }
         }
         const s = saved();

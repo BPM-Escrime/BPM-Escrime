@@ -13,7 +13,7 @@ if [ "${1:-}" != "--reset-admin-password" ] || [ "$#" -ne 1 ]; then
   echo "usage : bpm-escrime-server --reset-admin-password" >&2
   exit 2
 fi
-if [ "$(id -u)" != "0" ]; then
+if [ "$("${BPM_ID:-id}" -u)" != "0" ]; then
   echo "À lancer en root (sudo bpm-escrime-server --reset-admin-password)." >&2
   exit 1
 fi
@@ -25,7 +25,7 @@ APP="${BPM_APP:-/usr/bin/bpm-escrime}"
 
 "$SYSTEMCTL" stop "$SERVICE"
 # La sortie standard (le mot de passe) reste sur ce terminal : rien n'est redirigé vers un journal
-"$RUNUSER" -u bpm -- env HOME=/var/lib/bpm-escrime "$APP" --reset-admin-password --ozone-platform=headless
+"$RUNUSER" -u bpm -- env HOME=/var/lib/bpm-escrime BPM_ESCRIME_IMAGE=1 "$APP" --reset-admin-password --ozone-platform=headless
 code=$?
 "$SYSTEMCTL" start "$SERVICE"
 exit "$code"

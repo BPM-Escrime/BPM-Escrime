@@ -19,13 +19,14 @@ beforeEach(() => {
 });
 afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
 
-function run(mode: 'init' | 'reset', seed = 5) {
+function run(mode: 'init' | 'reset', seed = 5, opts: { real?: boolean; image?: boolean } = {}) {
   const out: string[] = [];
   const err: string[] = [];
   const accounts = createStationAccounts(() => dir, Date.now, { serverMode: true });
   const result = runAdminPasswordCommand(mode, {
     accounts,
-    random: fixed(seed),
+    random: opts.real ? undefined : fixed(seed),
+    image: opts.image ?? true,
     out: t => out.push(t),
     err: t => err.push(t),
   });
@@ -76,6 +77,21 @@ describe('--init-admin-password / --reset-admin-password (ADR-0075)', () => {
     expect(r.exitCode).toBe(1);
     expect(r.out).toBe('');
     expect(r.err).toContain('refusée');
+  });
+
+  it('source aléatoire réelle : deux appareils ne partagent pas de mot de passe (ADR-0075 § 2)', () => {
+    const a = run('init', 0, { real: true }).out.trim().split('\n').pop();
+    fs.rmSync(path.join(dir, 'station-accounts.json'));
+    const b = run('init', 0, { real: true }).out.trim().split('\n').pop();
+    expect(a).toMatch(/^[a-km-zA-HJ-NP-Z2-9]{16}$/);
+    expect(a).not.toBe(b);
+  });
+
+  it('hors image : refusé, aucun compte créé (ADR-0060 : pas de compte initial hors --server)', () => {
+    const r = run('init', 5, { image: false });
+    expect(r.exitCode).toBe(1);
+    expect(r.out).toBe('');
+    expect(fs.existsSync(path.join(dir, 'station-accounts.json'))).toBe(false);
   });
 
   it('options de la ligne de commande : implique --headless, sans serveur', () => {

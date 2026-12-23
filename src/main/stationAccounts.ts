@@ -867,6 +867,15 @@ export function createStationAccounts(
             updatedAt: at,
           },
         ]);
+        options.audit?.({
+          at,
+          account: 'anonymous',
+          session: 'local',
+          command: 'createInitialAccount',
+          permission: 'station:manage_accounts',
+          scope: `account:${id}`,
+          decision: 'changed',
+        });
         return 'created';
       }
       if (mode === 'init') return 'unchanged';
@@ -881,6 +890,15 @@ export function createStationAccounts(
       };
       save(accounts.map(a => (a.id === next.id ? next : a)));
       revoke(next.id);
+      options.audit?.({
+        at,
+        account: 'anonymous',
+        session: 'local',
+        command: 'resetAdminPassword',
+        permission: 'station:manage_accounts',
+        scope: `account:${next.id}`,
+        decision: 'changed',
+      });
       return 'reset';
     },
 

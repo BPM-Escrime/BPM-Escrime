@@ -75,6 +75,7 @@ import {
 import type { StationServerStatus } from '../shared/types/stationServer';
 import { createStationAccounts, stationAccounts } from './stationAccounts';
 import { runAdminPasswordCommand } from './adminPasswordCommand';
+import { createStationAudit } from './stationAudit';
 import { createCloseGuard, registerCloseGuard } from './station/closeGuard';
 import { createPlacementStore, type PlacementStore } from './detachedWindowPlacement';
 import { emitChangeVia } from './mcp/mcpDomain';
@@ -602,10 +603,13 @@ app.whenReady().then(async () => {
   if (cli.initAdminPassword || cli.resetAdminPassword) {
     // Mot de passe admin de l'image Pi (docs/adr/0075) : fichier des comptes seulement, sans base ni
     // fenêtre ; le mot de passe n'est écrit que sur la sortie standard, jamais dans le journal
+    const audit = createStationAudit(() => app.getPath('userData'));
     const { exitCode } = runAdminPasswordCommand(cli.resetAdminPassword ? 'reset' : 'init', {
       accounts: createStationAccounts(() => app.getPath('userData'), Date.now, {
         serverMode: true,
+        audit: entry => audit.record(entry),
       }),
+      image: process.env.BPM_ESCRIME_IMAGE === '1',
       out: text => process.stdout.write(text),
       err: text => process.stderr.write(text),
     });

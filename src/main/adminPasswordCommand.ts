@@ -21,6 +21,8 @@ export interface AdminPasswordDeps {
   out: (text: string) => void;
   /** Sortie d'erreur : jamais le mot de passe */
   err: (text: string) => void;
+  /** Poste de l'image Raspberry Pi (BPM_ESCRIME_IMAGE=1) : seul cas où `admin` est créé ici */
+  image: boolean;
 }
 
 /** Libellés (français, comme le reste du poste) : le mot de passe est dans la seule ligne `out` */
@@ -35,6 +37,11 @@ export function runAdminPasswordCommand(
   mode: 'init' | 'reset',
   deps: AdminPasswordDeps
 ): { outcome: AdminPasswordOutcome; exitCode: 0 | 1 } {
+  // Hors image, ADR-0060 interdit de créer le compte initial en dehors de --server
+  if (!deps.image) {
+    deps.err("Commande réservée à l'image Raspberry Pi (BPM_ESCRIME_IMAGE=1).\n");
+    return { outcome: 'refused', exitCode: 1 };
+  }
   const password = generateInitialPassword(deps.random ?? randomBytes);
   const outcome = deps.accounts.setAdminPassword(password, mode);
   if (shouldShowPassword(outcome)) {

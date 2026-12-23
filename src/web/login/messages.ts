@@ -20,7 +20,7 @@ const FR: Record<LoginMessageKey, string> = {
   submit: 'Se connecter',
   changeTitle: 'Changer le mot de passe',
   changeHint:
-    'Le compte initial utilise le mot de passe par défaut. Choisissez un nouveau mot de passe pour continuer.',
+    'Le mot de passe initial doit être remplacé. Choisissez un nouveau mot de passe pour continuer.',
   invalid: 'Identifiant ou mot de passe incorrect.',
   limited: 'Trop de tentatives. Réessayez plus tard.',
   closed: 'Aucun compte sur ce poste.',

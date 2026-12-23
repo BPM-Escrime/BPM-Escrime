@@ -34,6 +34,8 @@ mot de passe connu d'avance** :
 - la réinitialisation ne recrée pas le compte `admin` tant qu'un autre compte existe ; elle remet la marque « mot de
   passe à changer ».
 
+L'affichage sur la console (ordre avec `getty`, `tty1`) et la commande de réinitialisation **restent à valider** sur un Raspberry Pi réel. Le moteur ne crée jamais `admin` / `admin` sur l'image : sans compte (fichier supprimé), seule la réinitialisation ci-dessus en recrée un.
+
 Au démarrage, le serveur affiche « Compte admin : mot de passe à changer. », sans indication de mot de passe.
 
 ## Mise à jour et retour arrière
