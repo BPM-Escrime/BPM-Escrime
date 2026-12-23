@@ -33,7 +33,7 @@ const EN: Record<LoginMessageKey, string> = {
   title: 'Sign in to the station',
   submit: 'Sign in',
   changeTitle: 'Change the password',
-  changeHint: 'The initial account uses the default password. Choose a new password to continue.',
+  changeHint: 'The initial password must be replaced. Choose a new password to continue.',
   invalid: 'Wrong login or password.',
   limited: 'Too many attempts. Try again later.',
   closed: 'No account on this station.',
