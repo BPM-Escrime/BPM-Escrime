@@ -2,7 +2,9 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import { parseSubnet } from '../../shared/domain/stations/networkGuard';
 import {
+  createSetupPort,
   onStationSetupChanged,
   readStationSetup,
   setupSubnet,
@@ -17,6 +19,22 @@ const tmp = (): string => {
 };
 afterEach(() => {
   for (const d of dirs.splice(0)) fs.rmSync(d, { recursive: true, force: true });
+});
+
+describe('port du poste : plages proposées par les interfaces privées', () => {
+  it('une plage par sous-réseau actif, lue et écrite dans le dossier du poste', () => {
+    const d = tmp();
+    const port = createSetupPort(
+      () => d,
+      () => [
+        { address: '192.168.1.5', subnet: parseSubnet('192.168.1.0/24')! },
+        { address: '10.0.0.5', subnet: parseSubnet('10.0.0.0/8')! },
+      ]
+    );
+    expect(port.proposals()).toEqual(['192.168.1.0/24', '10.0.0.0/8']);
+    port.write({ allowedSubnet: '192.168.1.0/24' });
+    expect(port.read().allowedSubnet).toBe('192.168.1.0/24');
+  });
 });
 
 describe('station-setup.json', () => {

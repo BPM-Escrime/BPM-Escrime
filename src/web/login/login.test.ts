@@ -102,6 +102,7 @@ describe('page /login du poste (--server)', () => {
   });
 
   it('changement : nouveau mot de passe envoyé, puis connexion avec lui, puis accueil', async () => {
+    sessionStorage.setItem('bpm-first-setup-later', '1');
     mockFetch(
       reply(403, { success: false, error: 'password_change_required' }),
       reply(200, { success: true }),
@@ -116,6 +117,7 @@ describe('page /login du poste (--server)', () => {
     input('change-confirm', 'Nouveau-mot-2026');
     submit('change-form');
     await vi.waitFor(() => expect(replace).toHaveBeenCalledWith('/'));
+    expect(sessionStorage.getItem('bpm-first-setup-later')).toBeNull();
     expect(calls[1]).toEqual({
       url: '/api/station/password',
       body: { login: 'admin', password: 'admin', newPassword: 'Nouveau-mot-2026' },

@@ -12,6 +12,8 @@ import {
   parseSubnet,
   type Subnet,
 } from '../../shared/domain/stations/networkGuard';
+import { proposeSubnets } from '../../shared/domain/stations/firstSetup';
+import type { LanInterface } from '../remote/network';
 
 const FILE = 'station-setup.json';
 
@@ -80,4 +82,13 @@ export function writeStationSetup(userDataDir: string, setup: StationSetup): voi
 export function onStationSetupChanged(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
+}
+
+/** Port `ctx.station.setup` : fichier du poste et plages proposées par les interfaces privées */
+export function createSetupPort(userDataDir: () => string, lan: () => LanInterface[]) {
+  return {
+    read: () => readStationSetup(userDataDir()),
+    write: (setup: StationSetup) => writeStationSetup(userDataDir(), setup),
+    proposals: () => proposeSubnets(lan().map(i => i.subnet)),
+  };
 }
