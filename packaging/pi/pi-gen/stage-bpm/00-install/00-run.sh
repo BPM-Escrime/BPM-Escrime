@@ -1,20 +1,21 @@
 #!/bin/bash -e
-# Étage pi-gen : installe le .deb arm64 de la même version, active le service. Aucun code propre,
-# aucun compte avec mot de passe, aucune clé SSH ; SSH reste désactivé.
+# Étage pi-gen : installe le .deb arm64 de la même version et active le service. Le .deb porte
+# l'assistant de mise à jour et les unités systemd : aucun code propre à l'image, aucun compte avec
+# mot de passe, aucune clé SSH ; SSH reste désactivé.
 : "${BPM_DEB:?chemin du .deb arm64 (artefact de la release)}"
 install -m 644 "$BPM_DEB" "${ROOTFS_DIR}/tmp/bpm-escrime.deb"
+install -m 644 files/52bpm-unattended-security-only "${ROOTFS_DIR}/etc/apt/apt.conf.d/52bpm-unattended-security-only"
 on_chroot <<'CHROOT'
 apt-get install -y /tmp/bpm-escrime.deb unattended-upgrades
 rm -f /tmp/bpm-escrime.deb
 id bpm >/dev/null 2>&1 || useradd --system --home-dir /var/lib/bpm-escrime --shell /usr/sbin/nologin bpm
-install -d -o bpm -g bpm /var/lib/bpm-escrime /var/lib/bpm-escrime/update /var/lib/bpm-escrime/rollback
-install -d /usr/lib/bpm-escrime
+# Données et boîte de dépôt : à bpm. staging/ et rollback/ : à root seul (jamais écrits par le service)
+install -d -o bpm -g bpm /var/lib/bpm-escrime /var/lib/bpm-escrime/update
+install -d -o root -g root -m 700 /var/lib/bpm-escrime/staging /var/lib/bpm-escrime/rollback
 CHROOT
-install -m 755 files/bpm-escrime-apply-update "${ROOTFS_DIR}/usr/lib/bpm-escrime/bpm-escrime-apply-update"
-install -m 644 files/bpm-escrime-server.service files/bpm-escrime-update.path files/bpm-escrime-update.service "${ROOTFS_DIR}/etc/systemd/system/"
-cp "$BPM_DEB" "${ROOTFS_DIR}/var/lib/bpm-escrime/rollback/current.deb"
+# Paquet courant = celui de l'image, pour que le premier retour arrière soit possible
+install -o root -g root -m 600 "$BPM_DEB" "${ROOTFS_DIR}/var/lib/bpm-escrime/rollback/current.deb"
 on_chroot <<'CHROOT'
-chown -R bpm:bpm /var/lib/bpm-escrime
 systemctl enable bpm-escrime-server.service bpm-escrime-update.path unattended-upgrades
 systemctl disable ssh 2>/dev/null || true
 CHROOT

@@ -63,6 +63,13 @@ function run(opts: { ready: boolean; installFailsFor?: string; timeout?: number 
   });
 }
 
+/** Dépose une mise à jour comme le ferait le serveur : fichier, SHA-256 et marqueur de sauvegarde */
+function drop(content: string, opts: { backup?: boolean; sha?: string } = {}) {
+  put('update/pending.deb', content);
+  put('update/pending.deb.sha256', `${opts.sha ?? sha(content)}  pending.deb\n`);
+  if (opts.backup !== false) put('update/pending.backup', 'ok');
+}
+
 const calls = () => {
   const f = path.join(base, 'calls.log');
   return fs.existsSync(f) ? fs.readFileSync(f, 'utf8').trim().split('\n') : [];
@@ -83,8 +90,7 @@ describe.skipIf(!hasBash)('bpm-escrime-apply-update', () => {
   });
 
   it('SHA-256 incorrect : refusé, rien installé, fichier écarté', () => {
-    put('update/pending.deb', 'v2');
-    put('update/pending.deb.sha256', `${sha('autre')}  pending.deb\n`);
+    drop('v2', { sha: sha('autre') });
     expect(run({ ready: true }).status).toBe(1);
     expect(calls()).toEqual([]);
     expect(fs.existsSync(path.join(base, 'update/pending.deb'))).toBe(false);
@@ -92,15 +98,13 @@ describe.skipIf(!hasBash)('bpm-escrime-apply-update', () => {
 
   it('sans paquet précédent conservé : refusé (pas de mise à jour sans retour arrière)', () => {
     fs.rmSync(path.join(base, 'rollback/current.deb'));
-    put('update/pending.deb', 'v2');
-    put('update/pending.deb.sha256', `${sha('v2')}  pending.deb\n`);
+    drop('v2');
     expect(run({ ready: true }).status).toBe(1);
     expect(calls()).toEqual([]);
   });
 
   it('mise à jour réussie : installée, redémarrée, devient le paquet courant, précédent gardé', () => {
-    put('update/pending.deb', 'v2');
-    put('update/pending.deb.sha256', `${sha('v2')}  pending.deb\n`);
+    drop('v2');
     expect(run({ ready: true }).status).toBe(0);
     expect(calls()).toEqual(['install v2', 'systemctl restart bpm-escrime-server']);
     expect(fs.readFileSync(path.join(base, 'rollback/current.deb'), 'utf8')).toBe('v2');
@@ -109,8 +113,7 @@ describe.skipIf(!hasBash)('bpm-escrime-apply-update', () => {
   });
 
   it('service jamais « prêt » : retour arrière, le paquet précédent redevient courant', () => {
-    put('update/pending.deb', 'v2');
-    put('update/pending.deb.sha256', `${sha('v2')}  pending.deb\n`);
+    drop('v2');
     expect(run({ ready: false }).status).toBe(1);
     expect(calls()).toEqual([
       'install v2',
@@ -123,9 +126,95 @@ describe.skipIf(!hasBash)('bpm-escrime-apply-update', () => {
   });
 
   it('installation échouée : retour au paquet précédent', () => {
-    put('update/pending.deb', 'v2');
-    put('update/pending.deb.sha256', `${sha('v2')}  pending.deb\n`);
+    drop('v2');
     expect(run({ ready: true, installFailsFor: 'v2' }).status).toBe(1);
     expect(calls()).toEqual(['install v2', 'install v1', 'systemctl restart bpm-escrime-server']);
+  });
+
+  it('sans marqueur de sauvegarde : refusé (jamais d’installation sans sauvegarde préalable)', () => {
+    drop('v2', { backup: false });
+    expect(run({ ready: true }).status).toBe(1);
+    expect(calls()).toEqual([]);
+  });
+
+  it('dépôt remplacé par un lien symbolique : refusé, rien installé', () => {
+    const cible = path.join(base, 'ailleurs.deb');
+    fs.writeFileSync(cible, 'v2');
+    fs.symlinkSync(cible, path.join(base, 'update/pending.deb'));
+    put('update/pending.deb.sha256', `${sha('v2')}  pending.deb\n`);
+    put('update/pending.backup', 'ok');
+    expect(run({ ready: true }).status).toBe(1);
+    expect(calls()).toEqual([]);
+  });
+
+  it('paquet précédent remplacé par un lien symbolique : refusé', () => {
+    fs.rmSync(path.join(base, 'rollback/current.deb'));
+    fs.symlinkSync('/etc/passwd', path.join(base, 'rollback/current.deb'));
+    drop('v2');
+    expect(run({ ready: true }).status).toBe(1);
+    expect(calls()).toEqual([]);
+  });
+
+  it('installe la copie réservée à root, pas le fichier du dépôt', () => {
+    const src = fs.readFileSync(SCRIPT, 'utf8');
+    expect(src).toContain('STAGE_DIR="$BASE/staging"');
+    expect(src).toMatch(/\$INSTALL_CMD "\$PENDING"/);
+    expect(src).toContain('PENDING="$STAGE_DIR/pending.deb"');
+  });
+
+  it('délai par défaut de 120 s et journal ordinaire (logger), pas de journal de sécurité', () => {
+    const src = fs.readFileSync(SCRIPT, 'utf8');
+    expect(src).toContain('READY_TIMEOUT="${BPM_READY_TIMEOUT:-120}"');
+    expect(src).toContain('READY_MARK="${BPM_READY_MARK:-[Headless] Prêt}"');
+    expect(src).toMatch(/logger -t "\$LOG_TAG"/);
+    expect(src).not.toMatch(/station-audit/);
+  });
+});
+
+describe('packaging du serveur Pi (docs/adr/0095 § 1, § 2, § 3, § 8)', () => {
+  const root = path.resolve(__dirname, '../../..');
+  const read = (f: string) => fs.readFileSync(path.join(root, f), 'utf8');
+
+  it('le .deb embarque l’assistant et les unités ; l’étage pi-gen ne copie aucun code', () => {
+    const fpm: string[] = JSON.parse(read('package.json')).build.deb.fpm;
+    for (const f of [
+      'packaging/pi/bin/bpm-escrime-apply-update',
+      'packaging/pi/systemd/bpm-escrime-server.service',
+      'packaging/pi/systemd/bpm-escrime-update.path',
+      'packaging/pi/systemd/bpm-escrime-update.service',
+    ]) {
+      expect(fpm.some(e => e.startsWith(`${f}=`))).toBe(true);
+    }
+    const run = read('packaging/pi/pi-gen/stage-bpm/00-install/00-run.sh');
+    expect(run).not.toMatch(/bpm-escrime-apply-update|packaging|install -m 644 files\/bpm/);
+  });
+
+  it('service : --server, utilisateur bpm, redémarrage sur échec, sans xvfb', () => {
+    const unit = read('packaging/pi/systemd/bpm-escrime-server.service');
+    expect(unit).toContain('--server');
+    expect(unit).toContain('--ozone-platform=headless');
+    expect(unit).not.toMatch(/xvfb/i);
+    expect(unit).toContain('User=bpm');
+    expect(unit).toContain('Restart=on-failure');
+    expect(unit).toContain('/var/lib/bpm-escrime');
+  });
+
+  it('image : SSH désactivé, aucun mot de passe ni clé, staging et rollback réservés à root', () => {
+    const run = read('packaging/pi/pi-gen/stage-bpm/00-install/00-run.sh');
+    expect(run).toContain('systemctl disable ssh');
+    expect(run).toContain('--shell /usr/sbin/nologin');
+    expect(run).not.toMatch(/chpasswd|authorized_keys|ssh-keygen|enable ssh/);
+    expect(run).toMatch(
+      /-o root -g root -m 700 \/var\/lib\/bpm-escrime\/staging \/var\/lib\/bpm-escrime\/rollback/
+    );
+  });
+
+  it('unattended-upgrades : correctifs de sécurité Debian seulement', () => {
+    const conf = read(
+      'packaging/pi/pi-gen/stage-bpm/00-install/files/52bpm-unattended-security-only'
+    );
+    expect(conf).toContain('#clear Unattended-Upgrade::Origins-Pattern');
+    expect(conf).toContain('-security,label=Debian-Security');
+    expect(conf).not.toMatch(/codename=\$\{distro_codename\},label=Debian"/);
   });
 });

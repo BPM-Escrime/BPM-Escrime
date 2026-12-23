@@ -1,10 +1,13 @@
 #!/bin/bash
 # BPM - Escrime : assistant root de mise à jour du serveur Raspberry Pi.
 #
-# Le serveur (utilisateur bpm) dépose le .deb vérifié et son SHA-256 dans update/ ; ce script, seul
-# à avoir les droits, revérifie le fichier, garde le .deb précédent, installe, redémarre le service
-# et attend l'annonce « prêt ». Sinon il réinstalle le .deb précédent. Ne restaure pas les données :
-# la sauvegarde faite avant la mise à jour reste restaurable depuis la console.
+# Le serveur (utilisateur bpm) dépose dans update/ le .deb vérifié, son SHA-256 et le marqueur
+# pending.backup (écrit une fois la sauvegarde faite). update/ est une boîte de dépôt : tout ce qui s'y
+# trouve est non fiable. Le script copie d'abord le fichier dans staging/ (réservé à root), refuse
+# lien symbolique et fichier non régulier, revérifie le SHA-256 sur la copie, garde le .deb précédent
+# (rollback/, réservé à root), installe depuis la copie, redémarre le service et attend l'annonce
+# « prêt ». Sinon il réinstalle le .deb précédent. Ne restaure pas les données : la sauvegarde faite
+# avant la mise à jour reste restaurable depuis la console.
 #
 # Chemins et commandes surchargeables par l'environnement : tests seulement.
 set -u
@@ -12,8 +15,12 @@ set -u
 BASE="${BPM_UPDATE_BASE:-/var/lib/bpm-escrime}"
 UPDATE_DIR="$BASE/update"
 ROLLBACK_DIR="$BASE/rollback"
-PENDING="$UPDATE_DIR/pending.deb"
-PENDING_SHA="$UPDATE_DIR/pending.deb.sha256"
+STAGE_DIR="$BASE/staging"
+DROP="$UPDATE_DIR/pending.deb"
+DROP_SHA="$UPDATE_DIR/pending.deb.sha256"
+DROP_BACKUP="$UPDATE_DIR/pending.backup"
+PENDING="$STAGE_DIR/pending.deb"
+PENDING_SHA="$STAGE_DIR/pending.deb.sha256"
 CURRENT="$ROLLBACK_DIR/current.deb"
 PREVIOUS="$ROLLBACK_DIR/previous.deb"
 SERVICE="${BPM_SERVICE:-bpm-escrime-server}"
@@ -28,7 +35,10 @@ LOG_TAG="bpm-escrime-update"
 # Journal ordinaire (journalctl), jamais le journal de sécurité de BPM
 log() { logger -t "$LOG_TAG" -- "$*" 2>/dev/null || echo "$LOG_TAG: $*" >&2; }
 
-discard_pending() { rm -f "$PENDING" "$PENDING_SHA"; }
+discard_pending() { rm -f "$PENDING" "$PENDING_SHA" "$DROP" "$DROP_SHA" "$DROP_BACKUP"; }
+
+# Fichier régulier et non lien symbolique
+plain() { [ -f "$1" ] && [ ! -L "$1" ]; }
 
 ready() {
   # Annonce « prêt » du service depuis le redémarrage
@@ -45,7 +55,18 @@ wait_ready() {
   return 1
 }
 
-[ -f "$PENDING" ] || exit 0
+[ -e "$DROP" ] || [ -L "$DROP" ] || exit 0
+
+# 0. Copie dans l'espace réservé à root : après cette étape, bpm ne peut plus rien changer
+install -d -m 700 "$STAGE_DIR" "$ROLLBACK_DIR" 2>/dev/null
+rm -f "$PENDING" "$PENDING_SHA"
+cp --no-dereference "$DROP" "$PENDING" 2>/dev/null
+cp --no-dereference "$DROP_SHA" "$PENDING_SHA" 2>/dev/null
+if ! plain "$PENDING" || ! plain "$PENDING_SHA" || ! plain "$DROP_BACKUP"; then
+  log "mise à jour refusée : fichier déposé absent, non régulier ou sans marqueur de sauvegarde"
+  discard_pending
+  exit 1
+fi
 
 # 1. Le SHA-256 déposé avec le fichier doit correspondre : le serveur a vérifié, on revérifie
 expected="$(cut -d' ' -f1 "$PENDING_SHA" 2>/dev/null | tr 'A-F' 'a-f')"
@@ -57,12 +78,12 @@ if [ -z "$expected" ] || [ "$expected" != "$actual" ]; then
 fi
 
 # 2. Pas de mise à jour sans paquet de retour arrière
-if [ ! -f "$CURRENT" ]; then
+if ! plain "$CURRENT"; then
   log "mise à jour refusée : aucun paquet précédent conservé (rollback/current.deb absent)"
   discard_pending
   exit 1
 fi
-cp -f "$CURRENT" "$PREVIOUS"
+cp --no-dereference -f "$CURRENT" "$PREVIOUS"
 
 # 3. Installation puis redémarrage
 since="$(date '+%Y-%m-%d %H:%M:%S')"
@@ -77,7 +98,7 @@ fi
 # 4. Le service doit annoncer « prêt » dans le délai, sinon retour arrière
 if wait_ready "$since"; then
   mv -f "$PENDING" "$CURRENT"
-  rm -f "$PENDING_SHA"
+  rm -f "$PENDING_SHA" "$DROP" "$DROP_SHA" "$DROP_BACKUP"
   log "mise à jour installée"
   exit 0
 fi
