@@ -49,6 +49,8 @@ function runFinished(db: DatabaseManager, score: FinishedScore, dryRun: boolean)
     return { kind: 'refused', code: 'competition_not_found', message: 'Aucune épreuve en cours' };
   }
   try {
+    // Carton noir (ADR-0104 § 4) : carton, score et exclusion en une commande
+    const black = score.blackCard && score.specialStatus === 'exclusion' && score.winner;
     invokeCommandSync(
       {
         db,
@@ -56,17 +58,25 @@ function runFinished(db: DatabaseManager, score: FinishedScore, dryRun: boolean)
         emitChange: emitChangeVia((type, id) => emitCompetitionEvent(type, id)),
         ...(score.audit ? { scoreAudit: score.audit } : {}),
       },
-      'recordScore',
-      {
-        competitionId,
-        matchId: sessionMatchId(competitionId, score.matchId),
-        scoreA: score.scoreA,
-        scoreB: score.scoreB,
-        ...(score.winner ? { winner: score.winner } : {}),
-        ...(score.specialStatus ? { specialStatus: score.specialStatus } : {}),
-        ...(score.blackCard ? { blackCard: true } : {}),
-        ...(dryRun ? { dryRun: true } : {}),
-      }
+      black ? 'giveMatchCard' : 'recordScore',
+      black
+        ? {
+            competitionId,
+            matchId: sessionMatchId(competitionId, score.matchId),
+            side: score.winner === 'A' ? 'B' : 'A',
+            type: 'black',
+            score: { scoreA: score.scoreA, scoreB: score.scoreB },
+            ...(dryRun ? { dryRun: true } : {}),
+          }
+        : {
+            competitionId,
+            matchId: sessionMatchId(competitionId, score.matchId),
+            scoreA: score.scoreA,
+            scoreB: score.scoreB,
+            ...(score.winner ? { winner: score.winner } : {}),
+            ...(score.specialStatus ? { specialStatus: score.specialStatus } : {}),
+            ...(dryRun ? { dryRun: true } : {}),
+          }
     );
     return { kind: 'accepted' };
   } catch (e) {

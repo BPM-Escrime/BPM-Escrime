@@ -256,6 +256,12 @@ export class FencerRepo {
     try {
       this.sql.transaction(() => {
         this.sql.run('DELETE FROM pool_fencers WHERE fencer_id = ?', [id]);
+        // Pas de cascade sur match_cards (ADR-0104)
+        this.sql.run(
+          `DELETE FROM match_cards WHERE fencer_id = ? OR match_id IN
+             (SELECT id FROM matches WHERE fencer_a_id = ? OR fencer_b_id = ?)`,
+          [id, id, id]
+        );
         this.sql.run('DELETE FROM matches WHERE fencer_a_id = ? OR fencer_b_id = ?', [id, id]);
         const result = this.sql.run('DELETE FROM fencers WHERE id = ?', [id]);
         if (result.changes === 0) throw new Error(`Échec de la suppression du tireur ${id}`);
@@ -284,12 +290,19 @@ export class FencerRepo {
             [competitionId]
           );
           this.sql.run(
+            `DELETE FROM match_cards WHERE fencer_id IN (SELECT id FROM fencers WHERE competition_id = ?)
+               OR match_id IN (SELECT id FROM matches WHERE fencer_a_id IN
+                 (SELECT id FROM fencers WHERE competition_id = ?))`,
+            [competitionId, competitionId]
+          );
+          this.sql.run(
             `DELETE FROM matches WHERE fencer_a_id IN (SELECT id FROM fencers WHERE competition_id = ?) OR fencer_b_id IN (SELECT id FROM fencers WHERE competition_id = ?)`,
             [competitionId, competitionId]
           );
           this.sql.run('DELETE FROM fencers WHERE competition_id = ?', [competitionId]);
         } else {
           this.sql.run('DELETE FROM pool_fencers');
+          this.sql.run('DELETE FROM match_cards');
           this.sql.run('DELETE FROM matches');
           this.sql.run('DELETE FROM fencers');
         }
@@ -336,8 +349,8 @@ export class FencerRepo {
       cards: Array<{
         id: string;
         cardType: string;
-        reason: string;
-        cardGroup: number;
+        reason: string | null;
+        cardGroup: number | null;
         timestamp: string;
         pointsAwarded: number;
         resultingExclusion: boolean;
@@ -388,8 +401,8 @@ export class FencerRepo {
         .map(c => ({
           id: c.id as string,
           cardType: c.card_type as string,
-          reason: c.reason as string,
-          cardGroup: c.card_group as number,
+          reason: c.reason as string | null,
+          cardGroup: c.card_group as number | null,
           timestamp: c.timestamp as string,
           pointsAwarded: c.points_awarded as number,
           resultingExclusion: c.resulting_exclusion === 1,

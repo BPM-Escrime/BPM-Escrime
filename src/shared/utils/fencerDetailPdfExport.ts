@@ -87,7 +87,8 @@ const CARD_EMOJI: Record<string, string> = {
   black: '⬛',
 };
 
-function cardLabel(reason: string, labels: Record<string, string>): string {
+function cardLabel(reason: string | null, labels: Record<string, string>): string {
+  if (!reason) return pdfT('card_to_complete', 'groupe à compléter');
   return labels[reason.toUpperCase()] ?? reason.replace(/_/g, ' ');
 }
 

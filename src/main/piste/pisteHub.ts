@@ -443,6 +443,11 @@ export class PisteHub {
     }
   }
 
+  private protocolOf(piste: string): string {
+    const multi = this.driver as { ownerOf?: (p: string) => { id: string } | undefined };
+    return multi.ownerOf?.(piste)?.id ?? this.driver.id;
+  }
+
   /** Bandeau appareil côté arbitre : mode et liaison de la piste reliée à l'arène (#1829). */
   private syncArenaLink(piste: PisteLink): void {
     const remote = this.remoteFor(piste);
@@ -453,7 +458,12 @@ export class PisteHub {
     if (!piste.arena) return;
     const mode = this.modeOf(piste, remote);
     remote.updateArena(`arena${piste.arena}`, {
-      cyrano: { piste: piste.piste, mode, online: piste.status === 'online' },
+      cyrano: {
+        piste: piste.piste,
+        mode,
+        online: piste.status === 'online',
+        ...(this.protocolOf(piste.piste) === 'opp2' ? { protocol: 'opp2' as const } : {}),
+      },
     });
     // Arène équipe de même numéro : même verrou de la tablette
     this.team.syncLink(piste, remote, mode);

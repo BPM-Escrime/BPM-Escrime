@@ -1,6 +1,6 @@
 # ADR-0016 — Retrait et réintégration d'un tireur : `withdrawFencer`, `reinstateFencer`
 
-- **Statut** : Acceptée (revue du mainteneur, #2056, 2026-11-21); amendée le 2026-12-22 par l'[ADR-0104](0104-cartons-individuels-moteur.md) (carton noir par `giveMatchCard` ; prend effet avec le lot des commandes ; validé par le mainteneur le 2026-12-22)
+- **Statut** : Acceptée (revue du mainteneur, #2056, 2026-11-21); amendée le 2026-12-22 par l'[ADR-0104](0104-cartons-individuels-moteur.md) (carton noir par `giveMatchCard` ; validé par le mainteneur le 2026-12-22)
 - **Date** : 2026-11-21
 - **Tickets** : #1980, #1981
 
@@ -107,21 +107,22 @@ Les événements ne portent que des identifiants (RGPD).
 
 ### Tous les chemins passent par les commandes
 
-_(Amendé le 2026-12-22, ajout)_ Avec le lot des commandes de
-l'[ADR-0104](0104-cartons-individuels-moteur.md), le carton noir (écran, tablette, appareil)
-appelle `giveMatchCard`, qui retire le tireur dans la même transaction, au lieu d'appeler
-`withdrawFencer`. L'abandon confirmé par le DT ne change pas. Jusqu'à ce lot, les phrases
-ci-dessous s'appliquent.
+_(Amendé le 2026-12-22, remplace « l'appel, la poule, le tableau et le carton noir au tableau
+appellent `withdrawFencer` » et « le carton noir de la tablette, l'exclusion de l'appareil et
+l'abandon confirmé par le DT appellent `withdrawFencer` » et « avec la source `tablet` ou
+`cyrano` »)_ Le carton noir (écran, tablette,
+appareil) appelle `giveMatchCard`, qui retire le tireur dans la même transaction
+([ADR-0104](0104-cartons-individuels-moteur.md)).
 
-- **Écran** : l'appel, la poule, le tableau et le carton noir au tableau appellent
-  `withdrawFencer`. La réactivation depuis l'appel appelle `reinstateFencer`. L'écran relit la
-  session (`session:changed`) et n'applique plus `handleFencerForfeit` ni `handleUndoAbandon`
-  lui-même. Le succès ne s'affiche qu'après la réponse. La confirmation (« N matchs perdus »)
-  s'appuie sur `dryRun`.
-- **Serveur distant et appareils de piste** : le carton noir de la tablette, l'exclusion de
-  l'appareil et l'abandon confirmé par le DT appellent `withdrawFencer` par
-  `invokeCommandSync`, avec la source `tablet` ou `cyrano`. L'avis `remote:fencer_excluded` a été
-  retiré (#2232) : l'écran relit sur `journal:appended`.
+- **Écran** : l'appel, la poule et le tableau appellent `withdrawFencer`, sauf le carton noir
+  d'un match (`giveMatchCard`). La réactivation depuis l'appel appelle `reinstateFencer`. L'écran
+  relit la session (`session:changed`) et n'applique plus `handleFencerForfeit` ni
+  `handleUndoAbandon` lui-même. Le succès ne s'affiche qu'après la réponse. La confirmation
+  (« N matchs perdus ») s'appuie sur `dryRun`.
+- **Serveur distant et appareils de piste** : l'abandon confirmé par le DT appelle
+  `withdrawFencer` par `invokeCommandSync` ; le carton noir de la tablette et l'exclusion de
+  l'appareil appellent `giveMatchCard`, avec la source `tablet`, `cyrano` ou `opp2`. L'avis
+  `remote:fencer_excluded` a été retiré (#2232) : l'écran relit sur `journal:appended`.
 - **Annulation du carton noir** : `reinstateFencer` rend le statut et les matchs. Rouvrir le match
   interrompu au score atteint reste l'affaire du serveur distant : c'est un état d'arène, pas un
   fait de l'épreuve.

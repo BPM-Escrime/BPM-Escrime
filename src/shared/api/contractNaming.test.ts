@@ -260,6 +260,9 @@ describe('droits du contrat (ADR-0054)', () => {
         'listDtCalls',
         'onDtCalls',
         'acknowledgeDtCall',
+        // Cartons des matchs individuels (docs/adr/0104)
+        'giveMatchCard',
+        'cancelMatchCard',
         // Escrime artistique : bulletin du juge (docs/adr/0088)
         'submitArtisticBallot',
         'closeArtisticBallot',

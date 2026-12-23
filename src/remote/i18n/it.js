@@ -250,6 +250,7 @@
     'Nessun cartellino P quando entrambi gli schermidori sono a una stoccata dalla fine (14:14)',
   'referee.no_card_to_remove': 'Nessun cartellino da rimuovere',
   'referee.passivity_undone': 'Ultimo cartellino di passività annullato',
+  'referee.card_cancel_dt': 'Cartellino registrato: solo la Direzione tecnica può annullarlo',
   'referee.undo_white': 'Ultimo cartellino bianco annullato',
   'referee.undo_yellow': 'Ultimo cartellino giallo annullato',
   'referee.undo_red': 'Ultimo cartellino rosso annullato',

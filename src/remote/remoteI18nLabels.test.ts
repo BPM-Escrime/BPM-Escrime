@@ -35,7 +35,7 @@ describe('referee.html : raisons de carton avancé traduites (#1213)', () => {
     expect(keys.length).toBe(50);
     expect(groupKeys.length).toBe(6);
     expect(html).toContain('btn.textContent = window.T(fault.key)');
-    expect(html).toContain('this.confirmReasonSelector(fault.fr, group, fencer)');
+    expect(html).toContain('this.confirmReasonSelector(fault.fr, group, fencer, fault.reason)');
   });
 
   it('le texte français de la clé = valeur enregistrée', () => {

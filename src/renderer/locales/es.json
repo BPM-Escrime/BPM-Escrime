@@ -1247,6 +1247,7 @@
     "matches_not_played_other": "{{count}} combates marcados como no disputados ({{status}})"
   },
   "pdf": {
+    "card_to_complete": "grupo por completar",
     "file_fencers": "Tiradores",
     "file_referees": "Árbitros",
     "file_ranking": "Clasificación",
@@ -5883,5 +5884,13 @@
     "undecided": "{{count}} ambiguous fencer(s): pick a member, create one or ignore.",
     "col_category": "Categoría",
     "badge": "Competición"
+  },
+  "matchCards": {
+    "reason": "Motivo",
+    "title": "Tarjetas del asalto",
+    "group": "Grupo {{group}}",
+    "to_complete": "Grupo por completar",
+    "cancel": "Anular la tarjeta",
+    "failed": "Anulación rechazada: {{message}}"
   }
 }

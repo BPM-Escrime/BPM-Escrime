@@ -1,6 +1,6 @@
 # ADR-0028 — Les cartons des épreuves par équipes passent par le moteur
 
-- **Statut** : Acceptée (2026-11-23), questions tranchées par les règlements (§ « Questions tranchées ») ; amendée le 2026-11-24 (migration 49, cartons P) ; amendée le 2026-12-09 (références réglementaires précisées : t.159 limité au match, annulation rattachée à t.139 / t.164 et t.172 à t.174 ; décision inchangée ; validé par le mainteneur) ; amendée le 2026-12-09 (#2184 : motif du carton E absent quand le type est choisi, `TeamCardGiven.reason`, `team_match_cards.reason` nullable ; option (a), motif vide assumé à la tablette, escalade sur tous les cartons E : choix du mainteneur ; validé par le mainteneur le 2026-12-10 ; code : lot M, migration 58) ; amendée le 2026-12-09 (cartons P : rouge P puis noir P, t.124 du Règlement technique FIE d'août 2026, plus de jaune P ; poule individuelle et hors escrime olympique : aucun carton P ; validé par le mainteneur); amendée le 2026-12-22 par l'[ADR-0104](0104-cartons-individuels-moteur.md) (carton P individuel par `giveMatchCard`, refusé au lieu d'être écarté ; prend effet avec le lot des commandes ; validé par le mainteneur le 2026-12-22)
+- **Statut** : Acceptée (2026-11-23), questions tranchées par les règlements (§ « Questions tranchées ») ; amendée le 2026-11-24 (migration 49, cartons P) ; amendée le 2026-12-09 (références réglementaires précisées : t.159 limité au match, annulation rattachée à t.139 / t.164 et t.172 à t.174 ; décision inchangée ; validé par le mainteneur) ; amendée le 2026-12-09 (#2184 : motif du carton E absent quand le type est choisi, `TeamCardGiven.reason`, `team_match_cards.reason` nullable ; option (a), motif vide assumé à la tablette, escalade sur tous les cartons E : choix du mainteneur ; validé par le mainteneur le 2026-12-10 ; code : lot M, migration 58) ; amendée le 2026-12-09 (cartons P : rouge P puis noir P, t.124 du Règlement technique FIE d'août 2026, plus de jaune P ; poule individuelle et hors escrime olympique : aucun carton P ; validé par le mainteneur); amendée le 2026-12-22 par l'[ADR-0104](0104-cartons-individuels-moteur.md) (carton P individuel par `giveMatchCard`, refusé au lieu d'être écarté ; validé par le mainteneur le 2026-12-22)
 - **Date** : 2026-11-23
 - **Tickets** : #2100 (suite), #1980, #1981 (épique #1978), #2184 (amendement du motif du carton E)
 
@@ -296,17 +296,16 @@ vainqueur imposé par un noir P.
     t.124.1 donne la même suite (rouge P, puis noir P) et ne vise que l'**élimination directe** ;
     le Règlement de l'arbitrage FFE (2025-2026 § 1.4.1.1, 2026-2027 § 4.3.2) ne vise lui aussi
     que l'élimination directe et le tableau. En poule individuelle, aucun carton P : la tablette
-    ne le propose pas, et un carton P montré par un appareil est tracé sans être enregistré. Le
-    moteur écarte aussi tout carton P individuel reçu (`recordMatchEvents`) sur un match de
-    poule, ou hors escrime olympique (arme à la carte, Sabre Laser : pas de carton P, comme en
-    équipes) ; la tablette ne propose le carton P qu'à ces conditions. Un
-    `p-yellow` déjà porté sur une feuille de match reste lisible (feuilles PDF, arène) et ne
-    compte pas dans la suite. Les cartons individuels restent hors journal (question 7).
-    _(Amendé le 2026-12-22, ajout)_ Avec le lot des commandes de
-    l'[ADR-0104](0104-cartons-individuels-moteur.md), un carton P individuel passe par
-    `giveMatchCard` avec `type` ; sur un match de poule ou hors escrime olympique, il est
-    **refusé** (au lieu d'être écarté en silence). Jusqu'à ce lot, les phrases ci-dessus sur
-    `recordMatchEvents` et le journal s'appliquent.
+    ne le propose pas, et un carton P montré par un appareil est tracé sans être enregistré. La
+    tablette ne propose le carton P qu'à ces conditions. Un `p-yellow` déjà porté sur une feuille
+    de match reste lisible (feuilles PDF, arène) et ne compte pas dans la suite.
+    _(Amendé le 2026-12-22, remplace « Le moteur écarte aussi tout carton P individuel reçu
+    (`recordMatchEvents`) sur un match de poule, ou hors escrime olympique » et « Les cartons
+    individuels restent hors journal (question 7) »)_ Un carton P individuel passe par
+    `giveMatchCard` avec `type`
+    ([ADR-0104](0104-cartons-individuels-moteur.md)) ; sur un match de poule ou hors escrime
+    olympique (arme à la carte, Sabre Laser : pas de carton P, comme en équipes), il est
+    **refusé**. Il est au journal (`MatchCardGiven`).
 
 ### 6. Journal
 
@@ -333,8 +332,10 @@ l'[ADR-0018](0018-commandes-inscription.md)) :
   (`screen`, `tablet`, `cyrano`, `opp2`, `mcp`) et l'heure sont celles du journal ;
 - le noir individuel produit déjà `FencerWithdrawn` : le carton qui le cause doit être à côté.
 
-Les cartons individuels hors équipes restent hors journal jusqu'à leur propre ADR ; elle
-reprendra cette forme (`MatchCardGiven`).
+_(Amendé le 2026-12-22, remplace « Les cartons individuels hors équipes restent hors journal
+jusqu'à leur propre ADR ; elle reprendra cette forme (`MatchCardGiven`) »)_ Les cartons
+individuels hors équipes sont au journal (`MatchCardGiven`,
+[ADR-0104](0104-cartons-individuels-moteur.md)).
 
 ### 7. État et rejeu
 
@@ -499,9 +500,10 @@ avaient déjà été abaissés par les lots C2 et C3.
 
 - Les cartons d'équipe deviennent des faits : ils survivent à une reconstruction et portent leur
   source. Le journal d'une rencontre grossit d'un événement par carton.
-- Les cartons d'équipe et les cartons individuels hors équipes ont deux régimes jusqu'à la
-  question 7. La documentation du contrat le dit (`getMatchCards` : cartons individuels, hors
-  journal).
+- _(Amendé le 2026-12-22, remplace « Les cartons d'équipe et les cartons individuels hors équipes
+  ont deux régimes jusqu'à la question 7. La documentation du contrat le dit (`getMatchCards` :
+  cartons individuels, hors journal) »)_ Les cartons d'équipe et les cartons individuels sont au
+  journal, par des commandes distinctes ([ADR-0104](0104-cartons-individuels-moteur.md)).
 - Les appareils de piste écrivent des cartons : un carton montré puis retiré sur l'appareil reste
   enregistré (pas d'annulation, question 3).
 - `cardSystem.ts` quitte `shared/utils` pour le domaine ; ses appelants (`TeamPoolView`,

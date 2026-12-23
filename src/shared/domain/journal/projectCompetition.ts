@@ -255,6 +255,9 @@ const PRELUDE_EVENTS: ReadonlySet<string> = new Set([
   JOURNAL_EVENT.stripStartChanged,
   JOURNAL_EVENT.stripAvailabilityChanged,
   JOURNAL_EVENT.documentPrinted,
+  // Cartons des matchs individuels : la table match_cards fait foi (docs/adr/0104)
+  JOURNAL_EVENT.matchCardGiven,
+  JOURNAL_EVENT.matchCardCancelled,
 ]);
 
 /** Rejoue les événements dans l'ordre du journal */

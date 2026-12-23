@@ -1,7 +1,4 @@
-/**
- * BPM - Escrime - Liste des migrations DB
- * Ajouter ici chaque nouvelle migration avec un numéro de version croissant.
- */
+// BPM - Escrime - Liste des migrations DB : chaque nouvelle migration avec une version croissante
 
 import { Migration } from './index';
 import { STRIP_DEVICES_MIGRATION, stripDeviceDiagnostics } from './stripDevices';
@@ -9,6 +6,7 @@ import { DAY_UNAVAILABILITY_MIGRATION } from './dayUnavailabilityMigration';
 import { DAY_PLAN_MIGRATION } from './dayPlanMigration';
 import { REFEREE_ASSIGNMENTS_MIGRATION } from './refereeAssignmentsMigration';
 import { CLUB_MIGRATIONS } from './clubMigrations';
+import { MATCH_CARDS_NULLABLE_MIGRATION } from './matchCardsNullableMigration';
 
 export const ALL_MIGRATIONS: Migration[] = [
   {
@@ -1497,4 +1495,5 @@ export const ALL_MIGRATIONS: Migration[] = [
   DAY_PLAN_MIGRATION,
   REFEREE_ASSIGNMENTS_MIGRATION,
   ...CLUB_MIGRATIONS,
+  MATCH_CARDS_NULLABLE_MIGRATION,
 ];

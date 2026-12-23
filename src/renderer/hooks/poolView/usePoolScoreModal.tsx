@@ -7,6 +7,7 @@ import React from 'react';
 import { Coins } from 'lucide-react';
 import { Icon } from '../../components/common/Icon';
 import { MedicalCrossIcon } from '../../components/common/MedicalCrossIcon';
+import MatchCardsPanel from '../../components/common/MatchCardsPanel';
 import SpecialStatusPanel from '../../components/common/SpecialStatusPanel';
 import { specialStatusFencers } from '../../components/pool/poolSpecialStatus';
 import type { PoolViewProps } from '../../components/pool/poolViewTypes';
@@ -38,6 +39,7 @@ type Ctx = PoolViewProps &
 /** Rendu de la modale de saisie du score d'un match de poule (extrait de PoolViewComponent, #1599) */
 export function usePoolScoreModal(ctx: Ctx) {
   const {
+    competitionId,
     editingMatch,
     pool,
     scoreTrapRef,
@@ -342,6 +344,16 @@ export function usePoolScoreModal(ctx: Ctx) {
               </div>
             )}
           </div>
+          {competitionId && (
+            <MatchCardsPanel
+              competitionId={competitionId}
+              matchId={pool.matches[editingMatch]!.id}
+              fencers={[
+                pool.matches[editingMatch]!.fencerA,
+                pool.matches[editingMatch]!.fencerB,
+              ].map(f => (f ? { id: f.id, name: `${f.lastName} ${f.firstName}` } : null))}
+            />
+          )}
           {showTieChooser ? (
             <div className="modal-footer" style={FOOTER_RIGHT}>
               <span className="text-muted">{t('poolView.tie_choose_winner')}</span>

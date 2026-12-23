@@ -161,6 +161,27 @@ d('recordFinishedScore', () => {
     expect(listMatches({ db }, comp.id).find(x => x.matchId === m.matchId)?.state).toBe('ready');
   });
 
+  it('exclusion d’un appareil : MatchCardGiven noir, source de l’appareil (ADR-0104)', () => {
+    const comp = setup(5);
+    generatePools({ db }, comp.id, { poolCount: 1 });
+    const m = listMatches({ db }, comp.id, { state: 'ready' })[0];
+    recordFinishedScore(db, {
+      competitionId: comp.id,
+      matchId: m.matchId,
+      scoreA: 2,
+      scoreB: 3,
+      winner: 'A',
+      source: 'opp2',
+      specialStatus: 'exclusion',
+      blackCard: true,
+    });
+    expect(db.eventLog.getSince(comp.id, 1)[0]).toMatchObject({
+      type: 'MatchCardGiven',
+      source: 'opp2',
+      payload: { type: 'black' },
+    });
+  });
+
   it('carton noir de la tablette : score et exclusion en une commande, annulation par le moteur', () => {
     const comp = setup(5);
     generatePools({ db }, comp.id, { poolCount: 1 });
@@ -180,7 +201,7 @@ d('recordFinishedScore', () => {
     ).toEqual({ kind: 'accepted' });
     expect(db.getFencer(culprit)).toMatchObject({ status: 'X', exclusionReason: 'black_card' });
     const types = db.eventLog.getSince(comp.id, 1).map(e => e.type);
-    expect(types).toEqual(['ScoreRecorded', 'FencerWithdrawn']);
+    expect(types).toEqual(['MatchCardGiven', 'ScoreRecorded', 'FencerWithdrawn']);
     const lost = () =>
       listMatches({ db }, comp.id).filter(
         x => (x.fencerA?.id === culprit || x.fencerB?.id === culprit) && x.state === 'done'

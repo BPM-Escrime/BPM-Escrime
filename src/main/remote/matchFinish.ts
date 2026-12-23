@@ -246,7 +246,7 @@ export function finishArenaMatch(ctx: MatchFinishContext, arenaId: string): Fini
         scoreA: finishedMatch.scoreA,
         scoreB: finishedMatch.scoreB,
         winner: culpritSide ? (culpritSide === 'A' ? 'B' : 'A') : finishWinner,
-        source: finishedMatch.deviceEnd ? 'cyrano' : 'tablet',
+        source: finishedMatch.deviceEnd ? (arena.cyrano?.protocol ?? 'cyrano') : 'tablet',
         // Exclusion (carton noir) : score et retrait en une commande (docs/adr/0016). Abandon
         // signalé par l'appareil : score seul, le DT décide du retrait (t.45.1)
         ...(culpritSide ? { specialStatus: 'exclusion' as const, blackCard: true } : {}),
@@ -329,23 +329,8 @@ export function finishArenaMatch(ctx: MatchFinishContext, arenaId: string): Fini
           ['A', arena.currentMatch.fencerA?.id],
           ['B', arena.currentMatch.fencerB?.id],
         ] as const;
-        const cardLists = ctx.arenaCards.get(arenaId) ?? { cardsA: [], cardsB: [] };
         const touchLists = ctx.arenaTouches.get(arenaId) ?? { touchesA: [], touchesB: [] };
         const ZONE_POINTS: Record<string, number> = { A: 1, B: 3, C: 5 };
-        const cards = sides.flatMap(([side, fencerId]) =>
-          fencerId
-            ? cardLists[`cards${side}`].map((cardType, i) => ({
-                id: uid(fencerId, cardType, i),
-                fencerId,
-                cardType,
-                reason: 'unknown',
-                cardGroup: 1,
-                timestamp: timeOf(`cards${side}`, i),
-                pointsAwarded: 0,
-                resultingExclusion: false,
-              }))
-            : []
-        );
         const touches = sides.flatMap(([side, fencerId]) =>
           fencerId
             ? touchLists[`touches${side}`].map((zone, i) => ({
@@ -381,7 +366,6 @@ export function finishArenaMatch(ctx: MatchFinishContext, arenaId: string): Fini
         const run = runRemoteCommand(ctx.db, 'recordMatchEvents', {
           competitionId,
           matchId,
-          cards,
           touches,
           exits,
           ...(arena.startTime && arena.currentMatch.endTime

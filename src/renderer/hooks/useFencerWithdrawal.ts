@@ -21,6 +21,8 @@ export interface WithdrawInput {
   reason: WithdrawalReason;
   blackCard?: boolean;
   matchId?: string;
+  /** Côté du tireur dans le match : carton noir par giveMatchCard (docs/adr/0104) */
+  side?: 'A' | 'B';
 }
 
 export function useFencerWithdrawal(competitionId: string | undefined) {
@@ -41,8 +43,19 @@ export function useFencerWithdrawal(competitionId: string | undefined) {
   const withdraw = useCallback(
     async (input: WithdrawInput): Promise<RecordScoreOutcome> => {
       if (!competitionId) return 'local';
+      const { side, ...withdrawal } = input;
       try {
-        const res = await client.call('withdrawFencer', { competitionId, ...input });
+        // Carton noir d'un match : le carton et le retrait en une commande
+        if (input.blackCard && input.matchId && side) {
+          await client.call('giveMatchCard', {
+            competitionId,
+            matchId: input.matchId,
+            side,
+            type: 'black',
+          });
+          return 'recorded';
+        }
+        const res = await client.call('withdrawFencer', { competitionId, ...withdrawal });
         if (res.forfeitedMatchIds.length > 0) {
           showToast(
             t('plural.matches_not_played', {

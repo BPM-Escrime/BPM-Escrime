@@ -6,7 +6,7 @@ import {
   addsCard,
   isCyranoMasterOnline,
   isDeviceSocket,
-  keepRemovals,
+  changesCards,
   lockedScore,
 } from './cyranoLock';
 
@@ -47,11 +47,11 @@ describe('cyranoLock (#1829)', () => {
     expect(addsCard(undefined, ['black'])).toBe(true);
   });
 
-  it('keepRemovals : ajouts ignorés, retraits gardés (remplacement d’un carton)', () => {
-    expect(keepRemovals(['yellow'], ['red'])).toEqual([]);
-    expect(keepRemovals(['yellow', 'red'], ['red', 'black'])).toEqual(['red']);
-    expect(keepRemovals(['red', 'red'], ['red', 'red', 'red'])).toEqual(['red', 'red']);
-    expect(keepRemovals(undefined, ['black'])).toEqual([]);
+  it('changesCards : tout ajout ou retrait est vu, l’ordre non', () => {
+    expect(changesCards(['yellow'], ['red'])).toBe(true);
+    expect(changesCards(['yellow'], [])).toBe(true);
+    expect(changesCards(['red', 'yellow'], ['yellow', 'red'])).toBe(false);
+    expect(changesCards(undefined, undefined)).toBe(false);
   });
 
   it('lockedScore : la tablette ne fait que retirer des points', () => {

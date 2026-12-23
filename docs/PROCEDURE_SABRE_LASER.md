@@ -9,34 +9,35 @@
 
 ## Sommaire
 
-| Étape | Où | Durée indicative |
-|---|---|---|
-| [0. Préparer le matériel](#0-préparer-le-matériel) | Salle | J-1 |
-| [1. Créer la compétition](#1-créer-la-compétition) | Liste des compétitions | 2 min |
-| [2. Régler la formule](#2-régler-la-formule) | **Organisation ▸ Formule**, menu **Actions** | 5 min |
-| [3. Inscrire les tireurs](#3-inscrire-les-tireurs) | Onglet **Appel** | 5–15 min |
-| [4. Pointer (appel)](#4-pointer-appel) | Onglet **Appel** | selon effectif |
-| [5. Lancer la saisie distante](#5-lancer-la-saisie-distante) | Onglet **Saisie distante** | 5 min |
-| [6. Poules](#6-poules) | **Préparation** → **Poules** | — |
-| [7. Tour Quest (optionnel)](#7-tour-quest-optionnel) | Onglet **Quest** | — |
-| [8. Classement intermédiaire](#8-classement-intermédiaire) | Onglet **Classement** | 1 min |
-| [9. Tableau](#9-tableau) | Onglet **Tableau** | — |
-| [10. Résultats et exports](#10-résultats-et-exports) | **Résultats**, centre d'export | 5 min |
-| [11. Clôture](#11-clôture) | — | 2 min |
+| Étape                                                        | Où                                           | Durée indicative |
+| ------------------------------------------------------------ | -------------------------------------------- | ---------------- |
+| [0. Préparer le matériel](#0-préparer-le-matériel)           | Salle                                        | J-1              |
+| [1. Créer la compétition](#1-créer-la-compétition)           | Liste des compétitions                       | 2 min            |
+| [2. Régler la formule](#2-régler-la-formule)                 | **Organisation ▸ Formule**, menu **Actions** | 5 min            |
+| [3. Inscrire les tireurs](#3-inscrire-les-tireurs)           | Onglet **Appel**                             | 5–15 min         |
+| [4. Pointer (appel)](#4-pointer-appel)                       | Onglet **Appel**                             | selon effectif   |
+| [5. Lancer la saisie distante](#5-lancer-la-saisie-distante) | Onglet **Saisie distante**                   | 5 min            |
+| [6. Poules](#6-poules)                                       | **Préparation** → **Poules**                 | —                |
+| [7. Tour Quest (optionnel)](#7-tour-quest-optionnel)         | Onglet **Quest**                             | —                |
+| [8. Classement intermédiaire](#8-classement-intermédiaire)   | Onglet **Classement**                        | 1 min            |
+| [9. Tableau](#9-tableau)                                     | Onglet **Tableau**                           | —                |
+| [10. Résultats et exports](#10-résultats-et-exports)         | **Résultats**, centre d'export               | 5 min            |
+| [11. Clôture](#11-clôture)                                   | —                                            | 2 min            |
 
 ---
 
 ## 0. Préparer le matériel
 
-| Élément | Requis |
-|---|---|
-| Poste organisateur | BPM - Escrime installé ([INSTALLATION.md](../INSTALLATION.md)), alimenté secteur |
-| Réseau | Un Wi-Fi local commun au poste et aux tablettes (Internet non requis) |
-| Tablettes / smartphones | 1 par arène (arbitre), navigateur récent |
-| Écrans d'arène (optionnel) | 1 TV/navigateur par arène (`/arene{N}`) |
-| Fichier d'inscrits | FFE (`.fff`, `.csv`), XML BPM - Escrime, Engarde, TXT ([FILE_FORMATS.md](../FILE_FORMATS.md)) |
+| Élément                    | Requis                                                                                        |
+| -------------------------- | --------------------------------------------------------------------------------------------- |
+| Poste organisateur         | BPM - Escrime installé ([INSTALLATION.md](../INSTALLATION.md)), alimenté secteur              |
+| Réseau                     | Un Wi-Fi local commun au poste et aux tablettes (Internet non requis)                         |
+| Tablettes / smartphones    | 1 par arène (arbitre), navigateur récent                                                      |
+| Écrans d'arène (optionnel) | 1 TV/navigateur par arène (`/arene{N}`)                                                       |
+| Fichier d'inscrits         | FFE (`.fff`, `.csv`), XML BPM - Escrime, Engarde, TXT ([FILE_FORMATS.md](../FILE_FORMATS.md)) |
 
 Vérifier la veille :
+
 - Le pare-feu du poste autorise le port **8066** (ou le port libre suivant).
 - Les tablettes acceptent le certificat auto-signé (test à blanc conseillé, voir §5).
 - QR Wi-Fi prêt : **Outils → QR Code WiFi** ([connecter les tablettes par QR code](REMOTE_SCORE_GUIDE.md#connecter-les-tablettes-au-wi-fi-par-qr-code)).
@@ -63,14 +64,14 @@ création). Réglage **Nouvelle interface de formule (aperçu)** décoché sur l
 
 L'éditeur affiche la frise Appel → phases → Classement final ; **＋** ajoute une phase.
 
-| Réglage | Recommandé Sabre Laser | Remarque |
-|---|---|---|
-| Phases | 1 tour de poules → Tableau | Tour Quest : §2.2 |
-| Touches (tour de poules) | `25` (de `15` à `50`) | Combat en 15, score saisi au-delà possible (touche finale, sortie, cartons) ; refusé au-delà du réglage ; défaut `25` |
-| Durée (tour de poules, s) | `180` | Chrono tablette en poule |
-| Touches (tableau) | `25` (de `15` à `50`) | Défaut `25` ; épreuve créée avec l'ancien repli 5 / 21 : lue 25 / 25 |
-| Durée (tableau, s) | `180` | Chrono tablette en tableau |
-| Match pour la 3ᵉ place | selon règlement | Réglage du tableau |
+| Réglage                   | Recommandé Sabre Laser     | Remarque                                                                                                              |
+| ------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Phases                    | 1 tour de poules → Tableau | Tour Quest : §2.2                                                                                                     |
+| Touches (tour de poules)  | `25` (de `15` à `50`)      | Combat en 15, score saisi au-delà possible (touche finale, sortie, cartons) ; refusé au-delà du réglage ; défaut `25` |
+| Durée (tour de poules, s) | `180`                      | Chrono tablette en poule                                                                                              |
+| Touches (tableau)         | `25` (de `15` à `50`)      | Défaut `25` ; épreuve créée avec l'ancien repli 5 / 21 : lue 25 / 25                                                  |
+| Durée (tableau, s)        | `180`                      | Chrono tablette en tableau                                                                                            |
+| Match pour la 3ᵉ place    | selon règlement            | Réglage du tableau                                                                                                    |
 
 > En Sabre Laser, le match se joue **au temps** : aucune limite de score automatique sur
 > la tablette, l'arbitre termine le match. Le serveur accepte des scores de 0 à 50.
@@ -79,13 +80,13 @@ L'éditeur affiche la frise Appel → phases → Classement final ; **＋** ajou
 
 Brique **Tour Quest** de la frise (Sabre Laser, mode expert de l'éditeur) :
 
-| Place de la brique | Formule obtenue |
-|---|---|
-| Pas de Tour Quest | Poules → Tableau |
-| Juste après l'Appel | Tour Quest → Tableau (zéro tour de poules) |
-| Après un seul tour de poules | 1 tour de poules → Top *N* qualifiés → Tour Quest → Tableau |
+| Place de la brique           | Formule obtenue                                             |
+| ---------------------------- | ----------------------------------------------------------- |
+| Pas de Tour Quest            | Poules → Tableau                                            |
+| Juste après l'Appel          | Tour Quest → Tableau (zéro tour de poules)                  |
+| Après un seul tour de poules | 1 tour de poules → Top _N_ qualifiés → Tour Quest → Tableau |
 
-*N* = **Nombre de qualifiés des poules vers le Tour Quest** (min. 2, défaut 8), réglé sur la
+_N_ = **Nombre de qualifiés des poules vers le Tour Quest** (min. 2, défaut 8), réglé sur la
 brique. Temps, arènes et contrainte d'opposition se règlent dans l'onglet **Tour Quest** (§7) et
 sont gardés dans la formule.
 
@@ -93,12 +94,12 @@ sont gardés dans la formule.
 
 Menu **Actions** de l'en-tête → **Arbitrage** :
 
-| Option | Effet |
-|---|---|
-| Signature des combattants sur tablette (tableau) | Écran signatures sur tablette après chaque match de tableau (conseillé) |
-| Activer la gestion des arbitres | Arbitres affectés aux poules/matchs, barre arbitre sur la tablette, onglet **Arbitres** |
-| Carton noir | Bouton **N** sur la tablette (exclusion + appel DT automatique). Désactivé par défaut |
-| Commentaires entraîneurs | Interface `/trainer` |
+| Option                                           | Effet                                                                                   |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| Signature des combattants sur tablette (tableau) | Écran signatures sur tablette après chaque match de tableau (conseillé)                 |
+| Activer la gestion des arbitres                  | Arbitres affectés aux poules/matchs, barre arbitre sur la tablette, onglet **Arbitres** |
+| Carton noir                                      | Bouton **N** sur la tablette (exclusion + appel DT automatique). Désactivé par défaut   |
+| Commentaires entraîneurs                         | Interface `/trainer`                                                                    |
 
 Enregistrer.
 
@@ -169,25 +170,25 @@ tablette correspondante, dans l'ordre de tirage.
 
 ### 6.3 Déroulé d'un match (tablette)
 
-| Action | Bouton |
-|---|---|
-| Sélection du match | Tap sur la carte « A vs B » |
-| Démarrer / pause | **▶️ Démarrer**, tap sur le chrono |
-| Touche zone A / B / C | **+1** / **+3** / **+5** (appui long = retrait) |
+| Action                              | Bouton                                                        |
+| ----------------------------------- | ------------------------------------------------------------- |
+| Sélection du match                  | Tap sur la carte « A vs B »                                   |
+| Démarrer / pause                    | **▶️ Démarrer**, tap sur le chrono                            |
+| Touche zone A / B / C               | **+1** / **+3** / **+5** (appui long = retrait)               |
 | Carton blanc / jaune / rouge / noir | **B** / **J** (+3 adversaire) / **R** (+5 adversaire) / **N** |
-| Sortie d'arène | **Sortie** (+3 adversaire) |
-| Annuler la dernière action | **Annuler** (10 niveaux) |
-| Fin | **Terminer** → **Confirmer** |
+| Sortie d'arène                      | **Sortie** (+3 adversaire)                                    |
+| Annuler la dernière action          | **Annuler** (10 niveaux)                                      |
+| Fin                                 | **Terminer** → **Confirmer**                                  |
 
 Règles automatiques :
 
-| Situation | Comportement |
-|---|---|
-| 2ᵉ carton blanc | Converti en jaune |
-| 2ᵉ faute de groupe 2 | Rouge |
+| Situation                 | Comportement                                          |
+| ------------------------- | ----------------------------------------------------- |
+| 2ᵉ carton blanc           | Converti en jaune                                     |
+| 2ᵉ faute de groupe 2      | Rouge                                                 |
 | Les deux tireurs ≥ 10 pts | **Mort subite Challenger** : zone C (+5) seule valide |
-| Égalité à 00:00 | **Lancer 30s** |
-| Égalité après 30 s | **Tirage au sort** 🪙 (animation sur l'écran d'arène) |
+| Égalité à 00:00           | **Lancer 30s**                                        |
+| Égalité après 30 s        | **Tirage au sort** 🪙 (animation sur l'écran d'arène) |
 
 Détail bouton par bouton : [ARBITRAGE.md](ARBITRAGE.md). Cas concrets :
 [SCENARIOS_MATCH.md §1 à §6](SCENARIOS_MATCH.md).
@@ -217,11 +218,11 @@ Classement de poule Sabre Laser (règlement 2026) :
 Barème des points Quest (par victoire) :
 
 | Écart de score | Points Quest |
-|---|---|
-| ≤ 3 | 1 |
-| 4 – 7 | 2 |
-| 8 – 11 | 3 |
-| ≥ 12 | 4 |
+| -------------- | ------------ |
+| ≤ 3            | 1            |
+| 4 – 7          | 2            |
+| 8 – 11         | 3            |
+| ≥ 12           | 4            |
 
 Victoire contre un adversaire forfait / abandon / exclu : ne rapporte pas de points Quest.
 Tireurs forfait / abandon / exclus : classés en fin de classement.
@@ -278,12 +279,12 @@ Onglet **Résultats** : classement final, podium.
 Centre d'export (sections **Tireurs**, **Poules**, **Tableau d'élimination**,
 **Classement**, **Résultats finaux**, **Statistiques**, **Export complet compétition**) :
 
-| Besoin | Export |
-|---|---|
-| Affichage / impression | PDF poules, tableau, classement ([USER_GUIDE_PDF_EXPORT.md](USER_GUIDE_PDF_EXPORT.md)) |
-| Classement avec points Quest | CSV / JSON du classement |
-| Archive / reprise | Export complet (depuis l'onglet **Résultats**) |
-| Fédération | Export FFE |
+| Besoin                       | Export                                                                                 |
+| ---------------------------- | -------------------------------------------------------------------------------------- |
+| Affichage / impression       | PDF poules, tableau, classement ([USER_GUIDE_PDF_EXPORT.md](USER_GUIDE_PDF_EXPORT.md)) |
+| Classement avec points Quest | CSV / JSON du classement                                                               |
+| Archive / reprise            | Export complet (depuis l'onglet **Résultats**)                                         |
+| Fédération                   | Export FFE                                                                             |
 
 ---
 
@@ -297,14 +298,15 @@ Centre d'export (sections **Tireurs**, **Poules**, **Tableau d'élimination**,
 
 ## Dépannage rapide
 
-| Symptôme | Action |
-|---|---|
-| Tablette « Déconnecté » | Même Wi-Fi ? IP/port corrects ? Pare-feu port 8066 |
-| Avertissement certificat | Normal en HTTPS auto-signé : accepter (empreinte visible dans l'app) |
-| Coupure Wi-Fi en match | Continuer : file hors-ligne (📴 N), synchro auto au retour ([§12](SCENARIOS_MATCH.md#12-coupure-wi-fi-pendant-le-match)) |
-| Score refusé en saisie manuelle | Augmenter les **touches** du tour de poules ou du tableau dans la formule (§2.1) |
-| Égalité refusée en saisie manuelle | Désigner le vainqueur avec **V** (§6.4) |
-| Onglet Tableau grisé | Terminer toutes les poules et valider le classement (§8) |
-| Mauvais point / carton | Appui long sur le bouton concerné ou **Annuler** |
+| Symptôme                           | Action                                                                                                                   |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Tablette « Déconnecté »            | Même Wi-Fi ? IP/port corrects ? Pare-feu port 8066                                                                       |
+| Avertissement certificat           | Normal en HTTPS auto-signé : accepter (empreinte visible dans l'app)                                                     |
+| Coupure Wi-Fi en match             | Continuer : file hors-ligne (📴 N), synchro auto au retour ([§12](SCENARIOS_MATCH.md#12-coupure-wi-fi-pendant-le-match)) |
+| Score refusé en saisie manuelle    | Augmenter les **touches** du tour de poules ou du tableau dans la formule (§2.1)                                         |
+| Égalité refusée en saisie manuelle | Désigner le vainqueur avec **V** (§6.4)                                                                                  |
+| Onglet Tableau grisé               | Terminer toutes les poules et valider le classement (§8)                                                                 |
+| Mauvais point                      | Appui long sur le bouton concerné ou **Annuler**                                                                         |
+| Mauvais carton                     | Annulation au poste par le Directoire technique (saisie du score du match) ; carton noir : réintégrer le tireur          |
 
 Plus : [TROUBLESHOOTING.md](../TROUBLESHOOTING.md), [REMOTE_SCORE_GUIDE.md](REMOTE_SCORE_GUIDE.md).

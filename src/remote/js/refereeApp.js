@@ -71,6 +71,8 @@ class RefereeApp extends RefereeAppBase {
 
   // Appui long sur un bouton carton : P retire un carton de passivité (escrime olympique)
   removeCardFromButton(config) {
+    // Carton enregistré : seul le Directoire technique l'annule (ADR-0104)
+    if (!this.isTrainingMode) return this.showNotification(window.T('referee.card_cancel_dt'));
     if (this.isModernFencing && config.cardType === 'white') this.removeLastPassivityCard();
     else this.removeLastCard(config.fencer);
   }

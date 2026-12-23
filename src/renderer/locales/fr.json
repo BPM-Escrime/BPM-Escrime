@@ -1247,6 +1247,7 @@
     "matches_not_played_other": "{{count}} matchs marqués comme non disputés ({{status}})"
   },
   "pdf": {
+    "card_to_complete": "groupe à compléter",
     "file_fencers": "Tireurs",
     "file_referees": "Arbitres",
     "file_ranking": "Classement",
@@ -5883,5 +5884,13 @@
     "undecided": "{{count}} tireur(s) ambigu(s) : choisissez un membre, créez-le ou ignorez-le.",
     "col_category": "Catégorie",
     "badge": "Compétition"
+  },
+  "matchCards": {
+    "reason": "Motif",
+    "title": "Cartons du match",
+    "group": "Groupe {{group}}",
+    "to_complete": "Groupe à compléter",
+    "cancel": "Annuler le carton",
+    "failed": "Annulation refusée : {{message}}"
   }
 }

@@ -717,6 +717,7 @@ class RefereeAppBase {
     this.touchesB = [];
     this.faultHistoryA = { 1: 0, 2: 0, 3: 0 };
     this.faultHistoryB = { 1: 0, 2: 0, 3: 0 };
+    BPRefereeCards.syncHistory(this); // fautes déjà au journal (tablette rafraîchie, ADR-0104)
     this.timerSeconds = this.defaultTimerSeconds;
     this.isSuddenDeath = false;
     this.waitingOvertimeStart = false;
@@ -726,7 +727,7 @@ class RefereeAppBase {
     this.actionHistory = [];
     // Gaucher contre droitier : le gaucher devient rouge (à gauche), le droitier vert (#1439).
     // Couleur réelle, pas seulement l'inversion de vue : le bouton ⇄ reste inactif.
-    // L'inversion de vue appartient à la piste (serveur) et survit au changement de match (#2908).
+    // Vue inversée : propre à la piste (serveur), survit au changement de match (#2908).
     this.swapped = !!this.swapped;
     this.leftyRed = !!globalThis.BPRefereeUpdate?.leftHandedSwap(this.weapon, match);
     this.stopTimer();
@@ -913,7 +914,7 @@ class RefereeAppBase {
     window.BPRefereeSalve.add(this, fencer);
   }
 
-  addCard(fencer, cardType) {
+  addCard(fencer, cardType, reason) {
     if (!this.currentMatch) return;
     if (this.cyranoCardLocked()) return;
     if (this.matchStatus === 'finished') return;
@@ -934,6 +935,8 @@ class RefereeAppBase {
     });
     if (eff.secondWhite) this.showNotification(window.T('referee.second_white'));
     cards.push(eff.cardType);
+    if (eff.cardType !== 'black')
+      BPRefereeCards.sendCard(this, ef, reason ? { reason } : { type: eff.cardType });
     const prevA = this.scoreA;
     const prevB = this.scoreB;
     if (eff.opponentPoints) {
@@ -966,7 +969,6 @@ class RefereeAppBase {
   }
 
   // ── Gestion carton avec sélecteur de raison ──────────────────────────
-
   handleCardButtonPress(fencer, cardType) {
     if (this.cyranoCardLocked()) return;
     const ef = this._effectiveFencer(fencer);
@@ -1032,6 +1034,7 @@ class RefereeAppBase {
     if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
     this.cardsA.push(card);
     this.cardsB.push(card);
+    ['A', 'B'].forEach(s => BPRefereeCards.sendCard(this, s, { type: card }));
     if (card === 'p-red') {
       this.scoreA += 1;
       this.scoreB += 1;
@@ -1048,7 +1051,6 @@ class RefereeAppBase {
     this.finishByPassivity();
   }
 
-  // Carton P individuel : escrime olympique, élimination directe seulement (FIE t.124.1)
   passivityAvailable() {
     return (
       !!(this.currentMatch && this.currentMatch.isTableau) && ['E', 'F', 'S'].includes(this.weapon)
@@ -1061,7 +1063,6 @@ class RefereeAppBase {
     document.querySelectorAll('.card-btn-passivity').forEach(btn => (btn.hidden = noPassivity));
   }
 
-  // Retrait du dernier carton de passivité (appui long sur P)
   removeLastPassivityCard() {
     if (!this.currentMatch || this.matchStatus !== 'in_progress') return;
     const idxA = lastIndexWhere(this.cardsA, c => PASSIVITY_CARDS.includes(c));
@@ -1166,7 +1167,7 @@ class RefereeAppBase {
         btn.className = 'reason-btn';
         btn.textContent = window.T(fault.key);
         btn.addEventListener('click', () => {
-          this.confirmReasonSelector(fault.fr, group, fencer);
+          this.confirmReasonSelector(fault.fr, group, fencer, fault.reason);
         });
         body.appendChild(btn);
       });
@@ -1175,14 +1176,14 @@ class RefereeAppBase {
     document.getElementById('reason-selector-overlay').classList.add('open');
   }
 
-  confirmReasonSelector(reason, group, fencer) {
+  confirmReasonSelector(reason, group, fencer, reasonCode) {
     if (this.cyranoCardLocked()) {
       document.getElementById('reason-selector-overlay').classList.remove('open');
       return;
     }
     const cardType = this.determineCardFromGroup(group, fencer);
     if (cardType === 'black') {
-      // Sabre Laser, récidive du 3e groupe (#2209) : noir, confirmé comme le bouton N
+      // Récidive du 3e groupe (t.167.2, Sabre Laser #2209) : noir, confirmé comme le bouton N
       document.getElementById('reason-selector-overlay').classList.remove('open');
       this._openRecidiveBlackCard(fencer, reason);
       return;
@@ -1196,7 +1197,7 @@ class RefereeAppBase {
 
     document.getElementById('reason-selector-overlay').classList.remove('open');
 
-    this.addCard(fencer, cardType);
+    this.addCard(fencer, cardType, reasonCode);
 
     // Annonce avec raison
     const nameEl = document.getElementById(`fencer-${fencer.toLowerCase()}-name`);
@@ -1394,8 +1395,11 @@ class RefereeAppBase {
 
   undoLastAction() {
     if (this.actionHistory.length === 0) return;
+    // Une action qui a donné un carton enregistré ne s'annule pas à la tablette (ADR-0104)
+    const prev = this.actionHistory[this.actionHistory.length - 1];
+    if (BPRefereeCards.keepsCard(this, prev)) return;
     if (navigator.vibrate) navigator.vibrate([40, 30, 40]);
-    const prev = this.actionHistory.pop();
+    this.actionHistory.pop();
     this.scoreA = prev.scoreA;
     this.scoreB = prev.scoreB;
     this.cardsA = prev.cardsA;
@@ -1417,7 +1421,6 @@ class RefereeAppBase {
   }
 
   // ── Mort subite ───────────────────────────────────────────────────────
-
   triggerSuddenDeathChallenger() {
     this.isSuddenDeath = true;
     // Si on est déjà en temps supplémentaire, on combine les deux états

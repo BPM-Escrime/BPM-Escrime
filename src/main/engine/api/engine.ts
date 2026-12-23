@@ -43,6 +43,7 @@ import { generateBarrage } from '../commands/barrage';
 import { teamHandlers, teamsState } from '../commands/teams';
 import { teamRelayHandlers } from '../commands/teamRelays';
 import { teamCardHandlers } from '../commands/teamCards';
+import { matchCardHandlers } from '../commands/matchCards';
 import { stripHandlers } from '../commands/strips';
 import { printHandlers } from '../commands/prints';
 import { artisticHandlers, redactArtisticEvents } from '../commands/artistic';
@@ -382,6 +383,7 @@ export const handlers: { [N in OperationName]: Handler<N> } = {
   ...teamRelayHandlers,
   // Cartons des épreuves par équipes (docs/adr/0028)
   ...teamCardHandlers,
+  ...matchCardHandlers,
   // Plan des pistes de l'épreuve (docs/adr/0015) ; journée : une runCommand par épreuve
   ...stripHandlers(runCommandAcross),
   onStripControlChanged,

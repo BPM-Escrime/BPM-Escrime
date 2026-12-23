@@ -252,6 +252,7 @@
     'Cap targeta P quan tots dos tiradors són a un tocat del final (14:14)',
   'referee.no_card_to_remove': 'Cap targeta per retirar',
   'referee.passivity_undone': 'Última targeta de passivitat anul·lada',
+  'referee.card_cancel_dt': 'Targeta registrada: només el Directori tècnic la pot anul·lar',
   'referee.undo_white': 'Última targeta blanca anul·lada',
   'referee.undo_yellow': 'Última targeta groga anul·lada',
   'referee.undo_red': 'Última targeta vermella anul·lada',
