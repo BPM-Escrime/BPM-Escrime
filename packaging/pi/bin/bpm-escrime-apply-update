@@ -35,6 +35,12 @@ LOG_TAG="bpm-escrime-update"
 # Journal ordinaire (journalctl), jamais le journal de sécurité de BPM
 log() { logger -t "$LOG_TAG" -- "$*" 2>/dev/null || echo "$LOG_TAG: $*" >&2; }
 
+# Relit les unités (le paquet a pu les changer) puis redémarre le service
+restart_service() {
+  "$SYSTEMCTL" daemon-reload
+  "$SYSTEMCTL" restart "$SERVICE"
+}
+
 discard_pending() { rm -f "$PENDING" "$PENDING_SHA" "$DROP" "$DROP_SHA" "$DROP_BACKUP"; }
 
 # Dossier réservé : réel (pas un lien), propriété de root, non modifiable par un autre
@@ -105,7 +111,7 @@ fi
 if ! $INSTALL_CMD "$PENDING"; then
   log "installation échouée : retour au paquet précédent"
   if $INSTALL_CMD "$PREVIOUS"; then
-    "$SYSTEMCTL" restart "$SERVICE"
+    restart_service
     cp -T --no-dereference -f "$PREVIOUS" "$CURRENT"
     log "retour arrière effectué"
   else
@@ -116,9 +122,7 @@ if ! $INSTALL_CMD "$PENDING"; then
 fi
 # « Prêt » compté seulement s'il suit le redémarrage demandé ici, pas un ancien service
 since="$(date '+%Y-%m-%d %H:%M:%S')"
-# Une unité modifiée par le nouveau paquet doit être relue avant le redémarrage
-"$SYSTEMCTL" daemon-reload
-"$SYSTEMCTL" restart "$SERVICE"
+restart_service
 
 # 4. Le service doit annoncer « prêt » dans le délai, sinon retour arrière
 if wait_ready "$since"; then
@@ -129,7 +133,7 @@ if wait_ready "$since"; then
 fi
 log "le service n'a pas annoncé « prêt » en ${READY_TIMEOUT} s : retour au paquet précédent"
 if $INSTALL_CMD "$PREVIOUS"; then
-  "$SYSTEMCTL" restart "$SERVICE"
+  restart_service
   # Le paquet courant redevient celui qui tourne (cas d'une relance après coupure)
   cp -T --no-dereference -f "$PREVIOUS" "$CURRENT"
   log "retour arrière effectué"

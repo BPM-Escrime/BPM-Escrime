@@ -144,6 +144,7 @@ describe.skipIf(!hasBash)('bpm-escrime-apply-update', () => {
       'systemctl daemon-reload',
       'systemctl restart bpm-escrime-server',
       'install v1',
+      'systemctl daemon-reload',
       'systemctl restart bpm-escrime-server',
     ]);
     expect(fs.readFileSync(path.join(base, 'rollback/current.deb'), 'utf8')).toBe('v1');
@@ -153,7 +154,12 @@ describe.skipIf(!hasBash)('bpm-escrime-apply-update', () => {
   it('installation échouée : retour au paquet précédent', () => {
     drop('v2');
     expect(run({ ready: true, installFailsFor: 'v2' }).status).toBe(1);
-    expect(calls()).toEqual(['install v2', 'install v1', 'systemctl restart bpm-escrime-server']);
+    expect(calls()).toEqual([
+      'install v2',
+      'install v1',
+      'systemctl daemon-reload',
+      'systemctl restart bpm-escrime-server',
+    ]);
   });
 
   it('sans marqueur de sauvegarde : refusé (jamais d’installation sans sauvegarde préalable)', () => {
@@ -242,6 +248,16 @@ describe.skipIf(!hasBash)('bpm-escrime-apply-update', () => {
     drop('v2');
     expect(run({ ready: false }).status).toBe(1);
     expect(fs.readFileSync(path.join(base, 'rollback/current.deb'), 'utf8')).toBe('v1');
+  });
+
+  it('retour arrière : les données du poste ne sont pas touchées', () => {
+    fs.mkdirSync(path.join(base, 'Documents'));
+    fs.writeFileSync(path.join(base, 'Documents/base.bpm'), 'données');
+    drop('v2');
+    run({ ready: false });
+    expect(fs.readFileSync(path.join(base, 'Documents/base.bpm'), 'utf8')).toBe('données');
+    const entries = fs.readdirSync(base).filter(n => !/\.(sh|log)$/.test(n) && n !== 'bin');
+    expect(entries.sort()).toEqual(['Documents', 'rollback', 'staging', 'update']);
   });
 
   it('« prêt » attendu après le redémarrage demandé, pas avant l’installation', () => {
@@ -364,5 +380,11 @@ describe('packaging du serveur Pi (docs/adr/0095 § 1, § 2, § 3, § 8)', () =>
   it('journal du service dans journalctl : aucune redirection de sortie', () => {
     const unit = read('packaging/pi/systemd/bpm-escrime-server.service');
     expect(unit).not.toMatch(/^StandardOutput=|^StandardError=/m);
+  });
+
+  it('image arm64 exportée : .deb arm64 exigé, étage BPM exporté', () => {
+    const run00 = read('packaging/pi/pi-gen/stage-bpm/00-install/00-run.sh');
+    expect(run00).toContain('dpkg-deb -f "$BPM_DEB" Architecture)" = "arm64"');
+    expect(read('packaging/pi/pi-gen/stage-bpm/EXPORT_IMAGE')).toContain('IMG_SUFFIX=');
   });
 });

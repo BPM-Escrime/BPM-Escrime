@@ -47,6 +47,6 @@ proposé sur l'image.
 
 ## Construire l'image
 
-L'étage pi-gen est dans `packaging/pi/pi-gen/stage-bpm/`. `BPM_DEB` désigne le `.deb` arm64 de la release.
+L'étage pi-gen (arm64, exporté par `EXPORT_IMAGE`) est dans `packaging/pi/pi-gen/stage-bpm/`. `BPM_DEB` désigne le `.deb` arm64 de la release.
 L'image est produite par la CI de release, jamais à la main. L'étage refuse de construire sans `BPM_ACCEPT_DEFAULT_ADMIN` (garde volontaire). **Ne publie pas d'image avant** la livraison du mot de passe
 initial aléatoire (ci-dessus) : sans lui, l'image démarre avec le compte `admin` par défaut. **À valider** sur un Raspberry Pi 4 et 5.

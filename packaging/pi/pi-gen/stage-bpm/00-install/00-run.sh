@@ -6,6 +6,8 @@
 # À retirer avec le lot qui livre ce mot de passe ; ne jamais le positionner dans la CI de release.
 : "${BPM_ACCEPT_DEFAULT_ADMIN:?image refusée : mot de passe initial aléatoire non livré}"
 : "${BPM_DEB:?chemin du .deb arm64 (artefact de la release)}"
+# Image arm64 : le .deb doit l'être aussi
+[ "$(dpkg-deb -f "$BPM_DEB" Architecture)" = "arm64" ] || { echo "image refusée : le .deb n'est pas arm64" >&2; exit 1; }
 install -m 644 "$BPM_DEB" "${ROOTFS_DIR}/tmp/bpm-escrime.deb"
 install -m 644 files/52bpm-unattended-security-only "${ROOTFS_DIR}/etc/apt/apt.conf.d/52bpm-unattended-security-only"
 on_chroot <<'CHROOT'
