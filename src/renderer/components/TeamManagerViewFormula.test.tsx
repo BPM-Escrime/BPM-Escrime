@@ -25,6 +25,7 @@ const data = vi.hoisted(() => ({
   tableauSeeds: [] as string[],
   tableauPlacement: undefined as string[] | undefined,
   withdrawn: {} as Record<string, { teamId: string; matchId: string; reason: string }>,
+  classificationTables: [] as unknown[],
 }));
 vi.mock('../hooks/useTeamCompetition', () => ({
   useTeamCompetition: () => ({
@@ -39,6 +40,7 @@ vi.mock('../hooks/useTeamCompetition', () => ({
     finalRanking: data.finalRanking,
     tableauSeeds: data.tableauSeeds,
     tableauPlacement: data.tableauPlacement,
+    classificationTables: data.classificationTables,
     loading: false,
     run,
   }),
@@ -157,6 +159,7 @@ beforeEach(() => {
   data.tableauMatches = [];
   data.tableauPlacement = undefined;
   data.withdrawn = {};
+  data.classificationTables = [];
   data.finalRanking = { rows: [], provisional: true };
   data.tableauSeeds = ['ta', 'tb'];
   Object.values(pdf).forEach(f => f.mockClear());
@@ -683,5 +686,36 @@ describe('TeamManagerView — tirage du tableau d’équipes : machine ou manuel
         replace: true,
       })
     );
+  });
+});
+
+describe('TeamManagerView — tableaux de classement lus dans l’état (docs/adr/0046)', () => {
+  it('« toutes les places » : tableaux affichés à l’écran et transmis au PDF du tableau', async () => {
+    data.teams = ['ta', 'tb', 'tc', 'td'].map(id => team(id, id.toUpperCase()));
+    data.tableauSeeds = ['ta', 'tb', 'tc', 'td'];
+    data.tableauMatches = [
+      tableauMatch('s1', 2, 0, 'ta', 'td'),
+      tableauMatch('s2', 2, 1, 'tc', 'tb'),
+    ];
+    data.classificationTables = [
+      {
+        id: 'c1-c3',
+        firstPlace: 3,
+        size: 2,
+        placement: ['tc', 'td'],
+        source: { tableId: 'c1', round: 2 },
+        matches: [tableauMatch('c1-c3-t1-0', 1, 0, 'tc', 'td')],
+      },
+    ];
+    show('tableau', { formula: tableauOnly });
+    const tables = screen.getAllByTestId('team-classification-table');
+    expect(tables).toHaveLength(1);
+    expect(tables[0]).toHaveTextContent('TC');
+    expect(tables[0]).toHaveTextContent('TD');
+
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(frT('teams.pdfExport')) }));
+    await waitFor(() => expect(pdf.exportTeamTableauToPDF).toHaveBeenCalled());
+    const call = pdf.exportTeamTableauToPDF.mock.calls[0] as unknown as unknown[];
+    expect(call[3]).toEqual(data.classificationTables);
   });
 });
