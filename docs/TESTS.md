@@ -120,12 +120,12 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 42 | 386 |
-| `src/main/` | 264 | 2651 |
+| `src/main/` | 264 | 2652 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 70 | 389 |
 | `src/renderer/components/` | 230 | 1545 |
 | E2E Playwright (`e2e/`) | 30 | 71 |
-| `src/remote/` | 74 | 580 |
+| `src/remote/` | 74 | 582 |
 | `src/renderer/api/` | 10 | 47 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -142,9 +142,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1064** | **9355** |
+| **Total** | **1064** | **9358** |
 
-Unitaires : 1034 fichiers, 9284 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1034 fichiers, 9287 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -7410,7 +7410,7 @@ Unitaires : 1034 fichiers, 9284 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/remoteScoreServer.test.ts</code> — 88 tests</summary>
+<summary><code>src/main/remoteScoreServer.test.ts</code> — 89 tests</summary>
 
 - **RemoteScoreServer**
   - **démarrage du serveur**
@@ -7493,6 +7493,7 @@ Unitaires : 1034 fichiers, 9284 tests. E2E : 30 fichiers, 71 tests (comptage sta
     - mode expert : tous les arbitres affichés
     - match en file d'attente : arbitre porté
   - **annulation carton noir depuis la tablette**
+    - réglage « carton noir » décoché : le noir de la tablette compte quand même (ADR-0028)
     - carton noir : appel du DT levé dans le registre du moteur, identifiants seulement (ADR-0059 §1)
     - égalité finale : le tireur prioritaire tiré (coin\_flip) gagne (#1442)
     - score refusé par le moteur : 409, rien d’écrit ni terminé (#2151)
@@ -13143,7 +13144,7 @@ Unitaires : 1034 fichiers, 9284 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/remote/js/refereeApp.test.ts</code> — 40 tests</summary>
+<summary><code>src/remote/js/refereeApp.test.ts</code> — 41 tests</summary>
 
 - **refereeApp.js dans referee.html**
   - referee.html ne contient plus de script inline
@@ -13174,6 +13175,7 @@ Unitaires : 1034 fichiers, 9284 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - pas de carton P à 14:14 : score limite reçu du serveur (t.124.3, #2214)
   - noir P à égalité : rang du tableau en cours reçu du serveur (FFE dès M15, #2214)
   - carton noir refusé par le serveur (409, appareil maître devenu en ligne) : le combat continue
+  - Sabre Laser : noir après appel du DT seulement (#2209)
   - appareil hors ligne : ajout de carton de nouveau permis
 - **inversion rouge/vert synchronisée avec le poste (#2908)**
   - toggleSwap émet arena\_control toggle\_swap avec la valeur explicite
@@ -13213,7 +13215,7 @@ Unitaires : 1034 fichiers, 9284 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/remote/js/refereeCards.test.ts</code> — 18 tests</summary>
+<summary><code>src/remote/js/refereeCards.test.ts</code> — 19 tests</summary>
 
 - **refereeCards.js cartons**
   - modernYellowOrRed : rouge si déjà jaune ou rouge
@@ -13226,6 +13228,7 @@ Unitaires : 1034 fichiers, 9284 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - nextPassivityCard : même suite que les relais par équipes du domaine
   - passivityWinner : score, puis classement initial, puis tirage
   - passivityWinner : parité avec le module partagé (matchEndValidation.ts, #1829)
+  - blackCardAwaitsDtCall : parité avec le domaine (#2209)
   - passivityCardAllowed : pas de carton P à 14:14, parité avec le domaine (#2214)
   - cardFromGroup olympique : parité avec determineCardType (domain/penalties/cards.ts, #2207)
   - Sabre Laser : carton par groupe, parité tablette / domaine (#2209)
