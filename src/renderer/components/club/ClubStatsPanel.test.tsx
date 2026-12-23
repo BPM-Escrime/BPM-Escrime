@@ -138,6 +138,32 @@ describe('ClubStatsPanel', () => {
     expect((await screen.findAllByText('A · 1pt')).length).toBeGreaterThan(0);
   });
 
+  it('fiche membre : touches portées et reçues par zone du corps, par période (docs/adr/0055)', async () => {
+    const report = await api.getMemberReport();
+    const zones = { B: 0, A: 0, M: 0, J: 0, C: 0, P: 0, T: 0, R: 0, H: 0 };
+    api.getMemberReport.mockResolvedValue({
+      ...report,
+      stats: {
+        ...report.stats,
+        corpsScored: { ...zones, M: 3 },
+        corpsReceived: { ...zones, T: 2 },
+      },
+    });
+    render(<ClubStatsPanel clubId="c1" />);
+    fireEvent.click(await screen.findByText('ALPHA'));
+    await screen.findByRole('heading', { name: 'Zones du corps touchées' });
+    expect(screen.getByRole('img', { name: /Touches portées — .*M=3/ })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /Touches reçues — .*T=2/ })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Période'), { target: { value: 'month' } });
+    await waitFor(() =>
+      expect(api.getMemberReport).toHaveBeenLastCalledWith(
+        'a',
+        expect.objectContaining({ from: expect.stringMatching(/-01$/) }),
+        'month'
+      )
+    );
+  });
+
   it('fiche membre : export CSV des statistiques détaillées', async () => {
     render(<ClubStatsPanel clubId="c1" />);
     fireEvent.click(await screen.findByText('ALPHA'));
