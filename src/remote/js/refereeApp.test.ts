@@ -550,18 +550,15 @@ describe('appareil de piste maître (#1829) : chrono du serveur et cartons verro
   });
 
   it('Sabre Laser : noir après appel du DT seulement (#2209)', async () => {
-    const { dom, emittedData } = await loadReferee();
+    const { dom, emittedData, handlers } = await loadReferee();
     const w = dom.window as unknown as { refereeApp: App; fetch: unknown };
     const app = w.refereeApp as App & {
+      applyBlackCardSetting: () => void;
       blackCardEnabled: boolean;
       requestBlackCard: (fencer: string) => void;
       _pendingBlackCardFencer: string | null;
       confirmBlackCard: () => Promise<void>;
     };
-    const ack = () =>
-      (
-        dom.window as unknown as { BPRefereeCards: { dtAcked: (a: unknown) => void } }
-      ).BPRefereeCards.dtAcked(app);
     app.currentMatch = { id: 'm1' };
     app.matchStatus = 'in_progress';
     app.isModernFencing = false;
@@ -578,7 +575,13 @@ describe('appareil de piste maître (#1829) : chrono du serveur et cartons verro
     expect(emittedData).toContainEqual(expect.objectContaining({ action: 'dt_call' }));
     await app.confirmBlackCard();
     expect([...app.cardsA, ...app.cardsB, ...finishes]).toEqual([]);
-    ack();
+    // Réglage décoché, rediffusé pendant l'attente : le noir en attente reste (ADR-0028)
+    app.blackCardEnabled = false;
+    app.applyBlackCardSetting();
+    app.applyBlackCardSetting();
+    expect(app._pendingBlackCardFencer).not.toBeNull();
+    const ackEvent = Object.keys(handlers).find(e => e.endsWith(':dt_call_ack'))!;
+    handlers[ackEvent]();
     expect(confirm.disabled).toBe(false);
     await app.confirmBlackCard();
     expect([...app.cardsA, ...app.cardsB]).toEqual(['black']);

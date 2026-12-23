@@ -12,6 +12,7 @@ import {
 import { CARD_REASON_LABELS } from '../../shared/utils/cardSystem';
 import { PASSIVITY_STEPS } from '../../shared/domain/teams/passivityCardTypes';
 import {
+  blackCardAwaitsDtCall as sharedAwaitsDt,
   buildCard,
   getReasonsByGroupForWeapon,
   getWeaponCardConfig,
@@ -161,6 +162,16 @@ describe('refereeCards.js passivité', () => {
           count++;
         }
     expect(count).toBe(scores.length * fencers.length * fencers.length);
+  });
+
+  it('blackCardAwaitsDtCall : parité avec le domaine (#2209)', () => {
+    for (const olympic of [true, false])
+      for (const training of [true, false])
+        for (const dtAnswered of [true, false]) {
+          const s = { olympic, training, dtAnswered };
+          expect(C.blackCardAwaitsDtCall(s)).toBe(sharedAwaitsDt(s));
+        }
+    expect(sharedAwaitsDt({ olympic: false, training: false, dtAnswered: false })).toBe(true);
   });
 
   it('passivityCardAllowed : pas de carton P à 14:14, parité avec le domaine (#2214)', () => {

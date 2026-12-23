@@ -90,9 +90,17 @@
     return kept;
   }
 
-  // Sabre Laser : noir après appel du DT seulement (#2209) ; personne à attendre à l'entraînement
+  // Copie de `blackCardAwaitsDtCall` (src/shared/domain/penalties/cards.ts, #2209)
+  function blackCardAwaitsDtCall(s) {
+    return !s.olympic && !s.training && !s.dtAnswered;
+  }
+
   function needsDt(app) {
-    return !app.isModernFencing && !app.isTrainingMode && app.dtAckMatch !== app.currentMatch?.id;
+    return blackCardAwaitsDtCall({
+      olympic: app.isModernFencing,
+      training: app.isTrainingMode,
+      dtAnswered: app.dtAckMatch === app.currentMatch?.id,
+    });
   }
 
   // Confirmation du noir ouverte : match suspendu et DT appelé, « Confirmer » attend sa réponse
@@ -104,11 +112,14 @@
     if (confirm) confirm.disabled = waiting;
     if (!waiting) return;
     if (app.timerRunning) app.toggleTimer();
+    // Bouton encore sur l'acquittement d'un autre match : le libérer pour appeler
+    if (app.dtCalledMatch !== app.currentMatch?.id) app._resetDTButton();
     app.callDT();
   }
 
+  // La réponse vaut pour le match de l'appel, pas pour celui affiché à son arrivée
   function dtAcked(app) {
-    app.dtAckMatch = app.currentMatch?.id;
+    app.dtAckMatch = app.dtCalledMatch;
     if (app._pendingBlackCardFencer) awaitDt(app);
   }
 
@@ -203,6 +214,7 @@
     sendCard,
     syncHistory,
     keepsCard,
+    blackCardAwaitsDtCall,
     needsDt,
     awaitDt,
     dtAcked,

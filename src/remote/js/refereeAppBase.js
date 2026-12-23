@@ -9,8 +9,7 @@
 const applyScreenTheme = variables => window.BPArenaUtils.applyScreenTheme(document, variables);
 // escHtml : helper partagé (/common.js)
 class RefereeAppBase {
-  // ── Temps de combat réel (#1817) : chrono en marche hors repos, cumulé sur les
-  //    périodes (le chrono repart de 3:00 après un repos). Remonté au serveur à la fin.
+  // Temps de combat réel (#1817) : hors repos, cumulé sur les périodes, remonté à la fin
   _fightReset() {
     this._fightMs = 0;
     this._fightSince = null;
@@ -207,13 +206,14 @@ class RefereeAppBase {
     this.updateConnectionUI(navigator.onLine);
   }
 
-  // Affiche/masque les boutons carton noir selon le paramètre de la compétition
+  // Boutons noirs selon le réglage ; un noir de récidive reste dû, réglage décoché (ADR-0028)
   applyBlackCardSetting() {
+    const shown = document.getElementById('btn-card-black-a')?.style.display !== 'none';
     ['btn-card-black-a', 'btn-card-black-b'].forEach(id => {
       const btn = document.getElementById(id);
       if (btn) btn.style.display = this.blackCardEnabled ? '' : 'none';
     });
-    if (!this.blackCardEnabled && this._pendingBlackCardFencer) this.cancelBlackCard();
+    if (shown && !this.blackCardEnabled && this._pendingBlackCardFencer) this.cancelBlackCard();
   }
 
   updateConnectionUI(online) {
@@ -1374,6 +1374,7 @@ class RefereeAppBase {
     if (!btn || btn.classList.contains('dt-active') || btn.classList.contains('dt-ack')) return;
     if (navigator.vibrate) navigator.vibrate([50, 30, 50]);
     btn.classList.add('dt-active');
+    this.dtCalledMatch = this.currentMatch?.id;
     this.socket.emit('arena_control', { arenaId: this.arenaId, action: 'dt_call' });
     this.showNotification(window.T('referee.dt_called'));
   }
