@@ -206,14 +206,12 @@ class RefereeAppBase {
     this.updateConnectionUI(navigator.onLine);
   }
 
-  // Boutons noirs selon le réglage ; un noir de récidive reste dû, réglage décoché (ADR-0028)
+  // Réglage d'affichage (ADR-0028) : masque les boutons, un noir en attente reste dû
   applyBlackCardSetting() {
-    const shown = document.getElementById('btn-card-black-a')?.style.display !== 'none';
     ['btn-card-black-a', 'btn-card-black-b'].forEach(id => {
       const btn = document.getElementById(id);
       if (btn) btn.style.display = this.blackCardEnabled ? '' : 'none';
     });
-    if (shown && !this.blackCardEnabled && this._pendingBlackCardFencer) this.cancelBlackCard();
   }
 
   updateConnectionUI(online) {
