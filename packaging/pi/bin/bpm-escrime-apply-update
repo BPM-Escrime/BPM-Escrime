@@ -68,8 +68,11 @@ if ! rooted "$STAGE_DIR" || ! rooted "$ROLLBACK_DIR" || ! rooted "$BASE"; then
   exit 1
 fi
 rm -f "$PENDING" "$PENDING_SHA"
-cp --no-dereference "$DROP" "$PENDING" 2>/dev/null
-cp --no-dereference "$DROP_SHA" "$PENDING_SHA" 2>/dev/null
+# Types vérifiés avant de lire (un FIFO ou un périphérique bloquerait la copie) ; copie bornée
+if plain "$DROP" && plain "$DROP_SHA" && plain "$DROP_BACKUP"; then
+  timeout 60 cp --no-dereference "$DROP" "$PENDING" 2>/dev/null
+  timeout 10 cp --no-dereference "$DROP_SHA" "$PENDING_SHA" 2>/dev/null
+fi
 if ! plain "$PENDING" || ! plain "$PENDING_SHA" || ! plain "$DROP_BACKUP"; then
   log "mise à jour refusée : fichier déposé absent, non régulier ou sans marqueur de sauvegarde"
   discard_pending
@@ -92,7 +95,11 @@ if ! plain "$CURRENT"; then
   exit 1
 fi
 # Relance après coupure : current.deb est déjà la nouvelle version, ne pas écraser previous.deb
-cmp -s "$CURRENT" "$PENDING" || cp --no-dereference -f "$CURRENT" "$PREVIOUS"
+if ! cmp -s "$CURRENT" "$PENDING" && ! cp -T --no-dereference -f "$CURRENT" "$PREVIOUS"; then
+  log "mise à jour refusée : paquet précédent non conservé (disque plein ?)"
+  discard_pending
+  exit 1
+fi
 
 # 3. Installation puis redémarrage
 if ! $INSTALL_CMD "$PENDING"; then
@@ -115,6 +122,8 @@ fi
 log "le service n'a pas annoncé « prêt » en ${READY_TIMEOUT} s : retour au paquet précédent"
 if $INSTALL_CMD "$PREVIOUS"; then
   "$SYSTEMCTL" restart "$SERVICE"
+  # Le paquet courant redevient celui qui tourne (cas d'une relance après coupure)
+  cp -T --no-dereference -f "$PREVIOUS" "$CURRENT"
   log "retour arrière effectué"
 else
   log "retour arrière échoué : intervention nécessaire"

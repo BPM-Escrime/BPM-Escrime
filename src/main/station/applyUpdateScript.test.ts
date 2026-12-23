@@ -55,9 +55,16 @@ function run(opts: {
     opts.ready ? '#!/bin/bash\necho "[Headless] Prêt, sans fenêtre"\n' : '#!/bin/bash\nexit 0\n',
     { mode: 0o755 }
   );
+  // Faux logger : journal ordinaire du système, lu par les tests
+  fs.mkdirSync(path.join(base, 'bin'), { recursive: true });
+  fs.writeFileSync(
+    path.join(base, 'bin/logger'),
+    `#!/bin/bash\necho "$*" >> "${path.join(base, 'journal.log')}"\n`,
+    { mode: 0o755 }
+  );
   return spawnSync('bash', [SCRIPT], {
     env: {
-      PATH: process.env.PATH,
+      PATH: `${path.join(base, 'bin')}:${process.env.PATH}`,
       BPM_UPDATE_BASE: base,
       // En test, « root » est l'utilisateur courant ; un autre uid simule un dossier détourné
       BPM_ROOT_UID: String(opts.rootUid ?? process.getuid?.() ?? 0),
@@ -77,6 +84,11 @@ function drop(content: string, opts: { backup?: boolean; sha?: string } = {}) {
   put('update/pending.deb.sha256', `${opts.sha ?? sha(content)}  pending.deb\n`);
   if (opts.backup !== false) put('update/pending.backup', 'ok');
 }
+
+const journal = () => {
+  const f = path.join(base, 'journal.log');
+  return fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '';
+};
 
 const calls = () => {
   const f = path.join(base, 'calls.log');
@@ -188,6 +200,43 @@ describe.skipIf(!hasBash)('bpm-escrime-apply-update', () => {
     const main = fs.readFileSync(path.resolve(__dirname, '../main.ts'), 'utf8');
     expect(main).toContain('[Headless] Prêt, sans fenêtre');
     expect(fs.readFileSync(SCRIPT, 'utf8')).toContain('${BPM_READY_MARK:-[Headless] Prêt}');
+  });
+
+  it('la cause est écrite au journal ordinaire : refus, installation, retour arrière', () => {
+    drop('v2', { sha: sha('autre') });
+    run({ ready: true });
+    expect(journal()).toContain('SHA-256 du fichier déposé incorrect');
+    drop('v2');
+    run({ ready: false });
+    expect(journal()).toContain("n'a pas annoncé « prêt »");
+    expect(journal()).toContain('retour arrière effectué');
+  });
+
+  it('FIFO à la place du dépôt : refusé sans bloquer l’assistant', () => {
+    execFileSync('mkfifo', [path.join(base, 'update/pending.deb')]);
+    put('update/pending.deb.sha256', `${sha('v2')}  pending.deb\n`);
+    put('update/pending.backup', 'ok');
+    const r = run({ ready: true });
+    expect(r.status).toBe(1);
+    expect(calls()).toEqual([]);
+  });
+
+  it('copie du paquet précédent impossible : refusé, rien installé', () => {
+    drop('v2');
+    // previous.deb est un dossier : la copie échoue
+    fs.mkdirSync(path.join(base, 'rollback/previous.deb'));
+    fs.writeFileSync(path.join(base, 'rollback/previous.deb/x'), 'x');
+    expect(run({ ready: true }).status).toBe(1);
+    expect(calls()).toEqual([]);
+    expect(journal()).toContain('paquet précédent non conservé');
+  });
+
+  it('relance après coupure puis service muet : le paquet courant redevient celui qui tourne', () => {
+    put('rollback/current.deb', 'v2');
+    put('rollback/previous.deb', 'v1');
+    drop('v2');
+    expect(run({ ready: false }).status).toBe(1);
+    expect(fs.readFileSync(path.join(base, 'rollback/current.deb'), 'utf8')).toBe('v1');
   });
 
   it('« prêt » attendu après le redémarrage demandé, pas avant l’installation', () => {
