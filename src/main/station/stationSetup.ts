@@ -1,0 +1,73 @@
+/**
+ * Assistant de premier démarrage du serveur (docs/adr/0099) : <userData>/station-setup.json
+ * (`allowedSubnet`, `completedAt`). Distinct de station-server.json (ADR-0029, ADR-0060). Lu au
+ * démarrage et à chaque connexion ou requête (statSync : relu seulement s'il change) ; écrit
+ * seulement par la commande de l'assistant. Fichier absent ou illisible : « assistant à faire »,
+ * repli sur les interfaces privées (ADR-0080).
+ */
+import fs from 'fs';
+import path from 'path';
+import { parseSubnet, type Subnet } from '../../shared/domain/stations/networkGuard';
+
+const FILE = 'station-setup.json';
+
+export interface StationSetup {
+  /** Plage CIDR retenue ; absente : repli sur les interfaces privées actives */
+  allowedSubnet?: string;
+  /** Date de fin de l'assistant (ISO) ; absente : assistant à faire */
+  completedAt?: string;
+}
+
+const cache = new Map<string, { mtimeMs: number; size: number; value: StationSetup }>();
+const listeners = new Set<() => void>();
+
+function sanitize(raw: unknown): StationSetup {
+  if (!raw || typeof raw !== 'object') return {};
+  const r = raw as Record<string, unknown>;
+  const out: StationSetup = {};
+  // Une plage invalide au rechargement est ignorée : repli, jamais « tout » (ADR-0099 § 5)
+  if (typeof r.allowedSubnet === 'string' && parseSubnet(r.allowedSubnet)) {
+    out.allowedSubnet = r.allowedSubnet;
+  }
+  if (typeof r.completedAt === 'string' && !Number.isNaN(Date.parse(r.completedAt))) {
+    out.completedAt = r.completedAt;
+  }
+  return out;
+}
+
+export function readStationSetup(userDataDir: string): StationSetup {
+  const file = path.join(userDataDir, FILE);
+  try {
+    const st = fs.statSync(file);
+    const hit = cache.get(file);
+    if (hit && hit.mtimeMs === st.mtimeMs && hit.size === st.size) return hit.value;
+    const value = sanitize(JSON.parse(fs.readFileSync(file, 'utf8')));
+    cache.set(file, { mtimeMs: st.mtimeMs, size: st.size, value });
+    return value;
+  } catch {
+    cache.delete(file);
+    return {};
+  }
+}
+
+/** Sous-réseau de l'assistant, sinon null (repli) */
+export function setupSubnet(userDataDir: string): Subnet | null {
+  return parseSubnet(readStationSetup(userDataDir).allowedSubnet);
+}
+
+/** Écriture atomique (.tmp puis renommage), puis avis aux serveurs en marche */
+export function writeStationSetup(userDataDir: string, setup: StationSetup): void {
+  const file = path.join(userDataDir, FILE);
+  fs.mkdirSync(userDataDir, { recursive: true });
+  const tmp = `${file}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(sanitize(setup), null, 2));
+  fs.renameSync(tmp, file);
+  cache.delete(file);
+  for (const l of [...listeners]) l();
+}
+
+/** Avis d'une écriture : le serveur ferme alors les connexions hors de la nouvelle plage */
+export function onStationSetupChanged(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}

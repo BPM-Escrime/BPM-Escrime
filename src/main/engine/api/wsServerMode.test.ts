@@ -115,6 +115,18 @@ describe('espace disque du serveur à la console web (ADR-0095 § 10)', () => {
   });
 });
 
+describe('assistant de premier démarrage à la console web (docs/adr/0099 § 6)', () => {
+  it.each(['getFirstSetup', 'completeFirstSetup'])(
+    '%s : servie à admin en --server, refusée à tout autre rôle et hors --server',
+    name => {
+      expect(STATION_NETWORK_REFUSED.has(name)).toBe(false);
+      expect(wsAccountRefusal(name, {}, admin, 's', true)).toBeNull();
+      expect(wsAccountRefusal(name, {}, assistant, 's', true)?.code).toBe('permission_denied');
+      expect(wsAccountRefusal(name, {}, admin, 's')?.code).toBe('permission_denied');
+    }
+  );
+});
+
 describe('--server : toute fonction du poste non refusée passe au rôle admin', () => {
   const allowed = (Object.keys(contract) as OperationName[]).filter(
     n =>

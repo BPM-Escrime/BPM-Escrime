@@ -63,6 +63,11 @@ export function parseSubnet(value: unknown): Subnet | null {
   return { base: Math.floor(base / size) * size, bits };
 }
 
+/** Adresse comprise dans le sous-réseau (IPv4 ; IPv4 mappée en IPv6 ramenée à l'IPv4) */
+export function subnetContains(ip: string, subnet: Subnet): boolean {
+  return inSubnet(normalizeAddress(ip), subnet);
+}
+
 function inSubnet(ip: string, subnet: Subnet): boolean {
   const n = ipv4ToInt(ip);
   if (n === null) return false;

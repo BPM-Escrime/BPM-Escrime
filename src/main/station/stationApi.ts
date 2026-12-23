@@ -198,8 +198,9 @@ export class StationApiAccess {
       audit: entry => ctx.station?.audit?.record(entry),
       // Écritures d'un compte : journal à son nom, écran du poste serveur prévenu
       // Garde le port du poste (ctx.station) : sans lui, les fonctions du poste (comptes…) refusent
-      accountContext: author => ({
+      accountContext: (author, address) => ({
         ...ctx,
+        callerAddress: address,
         actor: { source: 'station', author },
         emitChange: emitChangeVia((type, id) => emitCompetitionEvent(type, id)),
       }),

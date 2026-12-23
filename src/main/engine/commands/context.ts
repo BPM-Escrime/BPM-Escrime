@@ -3,6 +3,7 @@
  * par le serveur MCP, le mode --headless et, à terme, les handlers IPC de l'écran.
  * Licensed under GPL-3.0
  */
+import type { StationSetup } from '../../station/stationSetup';
 import type { DiskUsage } from '../../../shared/domain/stations/diskUsage';
 import type { DatabaseManager } from '../../../database';
 import type { EventAuthor } from '../../../database/repos/eventLogRepo';
@@ -69,6 +70,8 @@ export interface CommandContext {
    * (tests, opérateur en ligne de commande).
    */
   allowedRoots?: () => string[];
+  /** Adresse réseau de l'appelant (socket d'un compte du serveur) : absente hors réseau */
+  callerAddress?: string;
   /** Auteur et source des écritures, inscrits au journal de l'épreuve (#1980) ; défaut : moteur */
   actor?: EventAuthor;
   /** Commande en cours (runCommand) : commune à ses événements du journal (ADR-0007) */
@@ -327,6 +330,13 @@ export interface StationPort {
     update(input: { enabled?: boolean; port?: number; allowWrite?: boolean }): Promise<McpStatus>;
     regenerateToken(): Promise<McpStatus>;
     log(): McpLogEntry[];
+  };
+  /** Assistant de premier démarrage du serveur (docs/adr/0099) : <userData>/station-setup.json */
+  setup: {
+    read(): StationSetup;
+    write(setup: StationSetup): void;
+    /** Plages proposées : sous-réseaux des interfaces privées actives */
+    proposals(): string[];
   };
   /** Espace disque du dossier de données du poste (ADR-0095 § 10) ; null : mesure indisponible */
   disk: {

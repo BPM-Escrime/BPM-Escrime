@@ -19,6 +19,7 @@ import { createStationAudit } from '../stationAudit';
 import { setNameMasking } from '../remote/publicDto';
 import { ensureCert } from '../certManager';
 import { STATION_COOKIE, STATION_LOGIN_PATH, STATION_PASSWORD_PATH } from './stationApi';
+import { writeStationSetup } from './stationSetup';
 import { logger } from '../../shared/services/logger';
 import {
   createStationServer,
@@ -765,6 +766,59 @@ d('--server : périmètre réseau et verrou (ADR-0080)', () => {
       await expect(login(none.at)).rejects.toThrow();
     } finally {
       await none.srv.stop();
+    }
+  });
+
+  it("--server : plage de l'assistant appliquée sans redémarrage, connexion ouverte hors plage fermée (ADR-0099 § 5)", async () => {
+    let remote = '192.168.4.7';
+    const port = somePort();
+    const srv = createStationServer({
+      db,
+      userDataDir: () => dir,
+      accounts: () => accounts,
+      host: '127.0.0.1',
+      reserve,
+      runOverride: { enabled: true, port, useHttps: false },
+      lanInterfaces: () => [{ address: '192.168.0.1', subnet: { base: 0xc0a80000, bits: 16 } }],
+      remoteAddressOf: () => remote,
+    });
+    accounts.create({ login: 'a1', password: ACCOUNT_PASSWORD, role: 'assistant' });
+    await srv.apply();
+    const at = `http://127.0.0.1:${port}`;
+    try {
+      const res = await fetch(`${at}${STATION_LOGIN_PATH}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ login: 'a1', password: ACCOUNT_PASSWORD }),
+      });
+      expect(res.status).toBe(200);
+      const { token } = (await res.json()) as { token: string };
+      const ws = io(at, {
+        path: '/socket.io',
+        transports: ['websocket'],
+        reconnection: false,
+        extraHeaders: { cookie: `${STATION_COOKIE}=${token}` },
+      });
+      sockets.push(ws);
+      await new Promise<void>(resolve => ws.on('connect', () => resolve()));
+      const closed = new Promise<void>(resolve => ws.on('disconnect', () => resolve()));
+
+      // Plage de l'assistant qui exclut l'adresse : appliquée sans redémarrage
+      writeStationSetup(dir, { allowedSubnet: '10.0.0.0/8', completedAt: '2026-12-18T10:00:00Z' });
+      await closed;
+      expect(ws.connected).toBe(false);
+      await expect(
+        fetch(`${at}/api/ping`, { headers: { cookie: `${STATION_COOKIE}=${token}` } })
+      ).rejects.toThrow();
+
+      // Une adresse de la nouvelle plage est servie, toujours sans redémarrage
+      remote = '10.1.2.3';
+      expect(
+        (await fetch(`${at}/api/ping`, { headers: { cookie: `${STATION_COOKIE}=${token}` } }))
+          .status
+      ).not.toBe(403);
+    } finally {
+      await srv.stop();
     }
   });
 
