@@ -1,0 +1,156 @@
+#!/bin/bash
+# BPM - Escrime : assistant root de mise à jour du serveur Raspberry Pi.
+#
+# Le serveur (utilisateur bpm) dépose dans update/ le .deb vérifié, son SHA-256 et le marqueur
+# pending.backup (écrit une fois la sauvegarde faite). update/ est une boîte de dépôt : tout ce qui s'y
+# trouve est non fiable. Le script copie d'abord le fichier dans staging/ (réservé à root), refuse
+# lien symbolique et fichier non régulier, revérifie le SHA-256 sur la copie, garde le .deb précédent
+# (rollback/, réservé à root), installe depuis la copie, redémarre le service et attend l'annonce
+# « prêt ». Sinon il réinstalle le .deb précédent. Ne restaure pas les données : la sauvegarde faite
+# avant la mise à jour reste restaurable depuis la console.
+#
+# Chemins et commandes surchargeables par l'environnement : tests seulement.
+set -u
+
+BASE="${BPM_UPDATE_BASE:-/var/lib/bpm-escrime}"
+UPDATE_DIR="$BASE/update"
+ROLLBACK_DIR="$BASE/rollback"
+STAGE_DIR="$BASE/staging"
+DROP="$UPDATE_DIR/pending.deb"
+DROP_SHA="$UPDATE_DIR/pending.deb.sha256"
+DROP_BACKUP="$UPDATE_DIR/pending.backup"
+PENDING="$STAGE_DIR/pending.deb"
+PENDING_SHA="$STAGE_DIR/pending.deb.sha256"
+CURRENT="$ROLLBACK_DIR/current.deb"
+PREVIOUS="$ROLLBACK_DIR/previous.deb"
+SERVICE="${BPM_SERVICE:-bpm-escrime-server}"
+READY_MARK="${BPM_READY_MARK:-[Headless] Prêt}"
+READY_TIMEOUT="${BPM_READY_TIMEOUT:-120}"
+INSTALL_CMD="${BPM_INSTALL_CMD:-apt-get install -y --allow-downgrades}"
+SYSTEMCTL="${BPM_SYSTEMCTL:-systemctl}"
+JOURNALCTL="${BPM_JOURNALCTL:-journalctl}"
+SLEEP="${BPM_SLEEP:-sleep}"
+LOG_TAG="bpm-escrime-update"
+
+# Journal ordinaire (journalctl), jamais le journal de sécurité de BPM
+log() { logger -t "$LOG_TAG" -- "$*" 2>/dev/null || echo "$LOG_TAG: $*" >&2; }
+
+# Relit les unités (le paquet a pu les changer) puis redémarre le service
+restart_service() {
+  "$SYSTEMCTL" daemon-reload
+  "$SYSTEMCTL" restart "$SERVICE"
+}
+
+# Copie atomique : fichier temporaire du même dossier puis renommage (une coupure ne laisse jamais
+# un paquet tronqué à la place d'un paquet sain)
+safe_copy() {
+  cp -T --no-dereference -f "$1" "$2.new" && mv -fT "$2.new" "$2"
+}
+
+discard_pending() { rm -f "$PENDING" "$PENDING_SHA" "$DROP" "$DROP_SHA" "$DROP_BACKUP"; }
+
+# Dossier réservé : réel (pas un lien), propriété de root, non modifiable par un autre
+rooted() { [ -d "$1" ] && [ ! -L "$1" ] && [ "$(stat -c %u "$1")" = "${BPM_ROOT_UID:-0}" ]; }
+
+# Fichier régulier et non lien symbolique
+plain() { [ -f "$1" ] && [ ! -L "$1" ]; }
+
+ready() {
+  # Annonce « prêt » du service depuis le redémarrage
+  "$JOURNALCTL" -u "$SERVICE" --since "$1" --no-pager 2>/dev/null | grep -qF -- "$READY_MARK"
+}
+
+wait_ready() {
+  local since="$1" waited=0
+  while [ "$waited" -lt "$READY_TIMEOUT" ]; do
+    ready "$since" && return 0
+    "$SLEEP" 2
+    waited=$((waited + 2))
+  done
+  return 1
+}
+
+[ -e "$DROP" ] || [ -L "$DROP" ] || exit 0
+
+# 0. Copie dans l'espace réservé à root : après cette étape, bpm ne peut plus rien changer
+install -d -m 700 "$STAGE_DIR" "$ROLLBACK_DIR" 2>/dev/null
+if ! rooted "$STAGE_DIR" || ! rooted "$ROLLBACK_DIR" || ! rooted "$BASE"; then
+  log "mise à jour refusée : staging/, rollback/ ou leur parent n'appartient pas à root"
+  discard_pending
+  exit 1
+fi
+rm -f "$PENDING" "$PENDING_SHA"
+# Types vérifiés avant de lire (un FIFO ou un périphérique bloquerait la copie) ; copie bornée
+if plain "$DROP" && plain "$DROP_SHA" && plain "$DROP_BACKUP"; then
+  timeout 60 cp --no-dereference "$DROP" "$PENDING" 2>/dev/null
+  timeout 10 cp --no-dereference "$DROP_SHA" "$PENDING_SHA" 2>/dev/null
+fi
+if ! plain "$PENDING" || ! plain "$PENDING_SHA" || ! plain "$DROP_BACKUP"; then
+  log "mise à jour refusée : fichier déposé absent, non régulier ou sans marqueur de sauvegarde"
+  discard_pending
+  exit 1
+fi
+
+# 1. Le SHA-256 déposé avec le fichier doit correspondre : le serveur a vérifié, on revérifie
+expected="$(cut -d' ' -f1 "$PENDING_SHA" 2>/dev/null | tr 'A-F' 'a-f')"
+actual="$(sha256sum "$PENDING" | cut -d' ' -f1)"
+if [ -z "$expected" ] || [ "$expected" != "$actual" ]; then
+  log "mise à jour refusée : SHA-256 du fichier déposé incorrect"
+  discard_pending
+  exit 1
+fi
+
+# 2. Pas de mise à jour sans paquet de retour arrière
+if ! plain "$CURRENT"; then
+  log "mise à jour refusée : aucun paquet précédent conservé (rollback/current.deb absent)"
+  discard_pending
+  exit 1
+fi
+# Relance après coupure : current.deb est déjà la nouvelle version, ne pas écraser previous.deb
+if ! cmp -s "$CURRENT" "$PENDING" && ! safe_copy "$CURRENT" "$PREVIOUS"; then
+  log "mise à jour refusée : paquet précédent non conservé (disque plein ?)"
+  discard_pending
+  exit 1
+fi
+# Même version redéposée sur une image neuve : sans previous.deb, pas de retour arrière possible
+if ! plain "$PREVIOUS"; then
+  log "mise à jour refusée : aucun paquet précédent conservé (previous.deb absent)"
+  discard_pending
+  exit 1
+fi
+
+# 3. Installation puis redémarrage
+if ! $INSTALL_CMD "$PENDING"; then
+  log "installation échouée : retour au paquet précédent"
+  if $INSTALL_CMD "$PREVIOUS"; then
+    restart_service
+    safe_copy "$PREVIOUS" "$CURRENT"
+    log "retour arrière effectué"
+  else
+    log "retour arrière échoué : intervention nécessaire"
+  fi
+  discard_pending
+  exit 1
+fi
+# « Prêt » compté seulement s'il suit le redémarrage demandé ici, pas un ancien service
+since="$(date '+%Y-%m-%d %H:%M:%S')"
+restart_service
+
+# 4. Le service doit annoncer « prêt » dans le délai, sinon retour arrière
+if wait_ready "$since"; then
+  mv -f "$PENDING" "$CURRENT"
+  rm -f "$PENDING_SHA" "$DROP" "$DROP_SHA" "$DROP_BACKUP"
+  log "mise à jour installée"
+  exit 0
+fi
+log "le service n'a pas annoncé « prêt » en ${READY_TIMEOUT} s : retour au paquet précédent"
+if $INSTALL_CMD "$PREVIOUS"; then
+  restart_service
+  # Le paquet courant redevient celui qui tourne (cas d'une relance après coupure)
+  safe_copy "$PREVIOUS" "$CURRENT"
+  log "retour arrière effectué"
+else
+  log "retour arrière échoué : intervention nécessaire"
+fi
+discard_pending
+exit 1

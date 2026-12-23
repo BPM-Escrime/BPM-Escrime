@@ -1,0 +1,6 @@
+# Configuration pi-gen : Raspberry Pi OS Lite arm64 (stage0 à stage2) puis l'étage BPM.
+# Aucun étage de bureau ni d'applications (étages au-delà de la version Lite absents).
+IMG_NAME=bpm-escrime-server
+RELEASE=bookworm
+STAGE_LIST="stage0 stage1 stage2 stage-bpm"
+ENABLE_SSH=0
