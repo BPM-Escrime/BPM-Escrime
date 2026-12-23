@@ -35,7 +35,6 @@ jobs:
     env:
       TAG: ${{ inputs.tag }}
       PI_GEN_REF: ${{ vars.PI_GEN_REF }}
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -56,6 +55,8 @@ jobs:
           fi
 
       - name: Télécharger le .deb arm64 de la release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p deb
           gh release download "$TAG" --repo "$REPO" --pattern '*-linux-arm64.deb' --dir deb
@@ -91,6 +92,8 @@ jobs:
         run: ./build-docker.sh
 
       - name: Nommer, sommer et joindre à la release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
           shopt -s nullglob

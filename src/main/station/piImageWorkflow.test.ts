@@ -95,6 +95,14 @@ describe('workflow « Image Raspberry Pi »', () => {
     expect(text).not.toMatch(/npm |npx |electron-builder|webpack/);
   });
 
+  it('jeton limité aux deux étapes qui l’utilisent, pas au code tiers de pi-gen', () => {
+    expect(text.match(/GH_TOKEN: \$\{\{ secrets\.GITHUB_TOKEN \}\}/g)).toHaveLength(2);
+    expect(step(/Télécharger/)).toContain('GH_TOKEN:');
+    expect(step(/joindre/)).toContain('GH_TOKEN:');
+    expect(step(/Construire/)).not.toContain('GH_TOKEN');
+    expect(text.split('\n    steps:')[0]).not.toContain('GH_TOKEN');
+  });
+
   it('actions épinglées par SHA, aucun secret affiché', () => {
     const uses = [...text.matchAll(/^\s*- uses: (\S+)(.*)$/gm)];
     expect(uses.length).toBeGreaterThan(0);
