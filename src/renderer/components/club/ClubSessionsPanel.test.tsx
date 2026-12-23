@@ -247,6 +247,23 @@ describe('ClubSessionsPanel', () => {
     expect(api.linkRemote).toHaveBeenCalledWith(null);
   });
 
+  it('zones du corps activées : tablettes en mode zones au démarrage (ADR-0055, #2955)', async () => {
+    localStorage.setItem('bellepoule-club-remote', JSON.stringify({ bodyZones: true }));
+    render(<ClubSessionsPanel clubId="c1" settings={settings} />);
+    const start = await screen.findByRole('button', { name: 'Activer la saisie distante' });
+    api.remoteStatus.mockResolvedValue({ active: true, url: 'https://10.0.0.2:8066', strips: 2 });
+    fireEvent.click(start);
+    await waitFor(() =>
+      expect(training.startSession).toHaveBeenCalledWith(2, 'E', {
+        matchDurationSeconds: 180,
+        allowedZones: [],
+        disableSuddenDeath: false,
+        bodyZones: true,
+      })
+    );
+    localStorage.removeItem('bellepoule-club-remote');
+  });
+
   it('paramètres de la saisie distante : réseau mémorisé, thème et mot de passe appliqués', async () => {
     render(<ClubSessionsPanel clubId="c1" settings={settings} />);
     fireEvent.click(await screen.findByRole('button', { name: 'Paramètres' }));

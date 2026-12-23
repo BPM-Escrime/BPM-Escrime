@@ -54,6 +54,29 @@ describe('clubPort (#1872, docs/adr/0022)', () => {
     expect(club.finishBout.mock.calls[1][1]).not.toHaveProperty('zonesA');
   });
 
+  it('zones du corps de la tablette passées au combat (docs/adr/0055)', () => {
+    const club = {
+      getBout: vi.fn(() => ({ id: 'b1', status: 'in_progress', weapon: 'E' })),
+      finishBout: vi.fn(),
+    };
+    const db = { club } as unknown as DatabaseManager;
+    onClubRemoteFinish(db, {
+      arenaId: 'arena1',
+      arenaNumber: 1,
+      weapon: 'E',
+      finishedAt: '',
+      durationSec: 60,
+      id: 'club:b1',
+      scoreA: 2,
+      scoreB: 1,
+      touches: { touchesA: ['A', 'B'], touchesB: ['C'], corpsA: ['M', 'J'], corpsB: ['T'] },
+    });
+    expect(club.finishBout).toHaveBeenCalledWith(
+      'b1',
+      expect.objectContaining({ corpsA: ['M', 'J'], corpsB: ['T'] })
+    );
+  });
+
   it('salves de la tablette gardées en Sabre Laser, si comptées (docs/adr/0056)', () => {
     const bouts: Record<string, { id: string; status: string; weapon?: string }> = {
       laser: { id: 'laser', status: 'in_progress', weapon: 'L' },
