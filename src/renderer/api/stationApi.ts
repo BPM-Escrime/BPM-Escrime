@@ -167,6 +167,11 @@ export function createStationApi(client: BpmClient) {
     disk: {
       getUsage: () => q('getServerDiskUsage', {}),
     },
+    /** Assistant de premier démarrage du serveur (docs/adr/0099) */
+    firstSetup: {
+      get: () => q('getFirstSetup', {}),
+      complete: (allowedSubnet?: string) => c('completeFirstSetup', { allowedSubnet }),
+    },
     /** Dossiers de sauvegarde (#2134) ; chemin choisi par desktop.pickDirectory (docs/adr/0030) */
     backup: {
       getDir: () => q('getBackupDir', {}),

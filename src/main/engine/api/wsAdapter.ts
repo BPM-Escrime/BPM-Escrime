@@ -191,7 +191,7 @@ export interface WsApiOptions {
   /** Compte encore valide (rôle, épreuves désignées) ; null : supprimé, socket fermé */
   account?: (accountId: string) => StationAccountV2 | null;
   /** Contexte des écritures d'un compte : journal au nom du compte, écran du poste prévenu */
-  accountContext?: (author: string) => CommandContext;
+  accountContext?: (author: string, address?: string) => CommandContext;
   /** Juré connecté par code (docs/adr/0098) : contexte des écritures, au nom du juge seulement */
   juryContext?: (judgeId: string) => CommandContext;
   /** Code et session encore valides ; faux : refus, socket fermé */
@@ -420,7 +420,10 @@ export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOp
       }
       return {
         refusal,
-        ctx: opts.accountContext?.(author) ?? { ...ctx, actor: { source: 'station', author } },
+        ctx: opts.accountContext?.(author, socket.handshake.address) ?? {
+          ...ctx,
+          actor: { source: 'station', author },
+        },
         visibility: visibleCompetitions(account),
         clubWeapons: visibleClubWeapons(account),
       };

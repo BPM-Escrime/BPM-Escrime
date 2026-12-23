@@ -20,6 +20,7 @@ import {
   activeLanInterfaces,
   type LanInterface,
 } from '../remote/network';
+import { setupSubnet, onStationSetupChanged } from './stationSetup';
 import { isAddressAllowed, type Subnet } from '../../shared/domain/stations/networkGuard';
 import { findFreePort } from '../remote/portProbe';
 import { createHttpListener, isAllowedOrigin } from '../remote/serverSetup';
@@ -46,7 +47,7 @@ export const SERVER_LOCKOUT_MS = 15 * 60_000;
 
 /** Intergiciel du réseau autorisé : 403 `permission_denied` hors du réseau, jeton ou non (ADR-0080) */
 export function networkGate(
-  subnets: readonly Subnet[],
+  subnets: readonly Subnet[] | (() => readonly Subnet[]),
   addressOf: (req: { socket?: { remoteAddress?: string } }) => string | undefined = req =>
     req.socket?.remoteAddress
 ): (
@@ -55,7 +56,8 @@ export function networkGate(
   next: () => void
 ) => void {
   return (req, res, next) => {
-    if (isAddressAllowed(addressOf(req), subnets)) return next();
+    if (isAddressAllowed(addressOf(req), typeof subnets === 'function' ? subnets() : subnets))
+      return next();
     res.status(403).json({ success: false, error: 'permission_denied' });
   };
 }
@@ -272,8 +274,13 @@ export function createStationServer(opts: StationServerOptions): StationServer {
     // --server : toute requête hors du réseau autorisé est refusée, même avec un jeton valide
     // (ADR-0080 point 2) ; hors --server, le serveur du poste reste inchangé (ADR-0029)
     const guarded = opts.runOverride !== undefined;
-    // Sous-réseaux des interfaces privées actives au démarrage ; jamais « tout » (ADR-0080 point 2)
-    const subnets: Subnet[] = guarded ? lanInterfaces().map(i => i.subnet) : [];
+    // Interfaces privées actives au démarrage : repli ; jamais « tout » (ADR-0080 point 2)
+    const lanSubnets: Subnet[] = guarded ? lanInterfaces().map(i => i.subnet) : [];
+    // Plage de l'assistant (ADR-0099), relue à chaque connexion et requête ; sinon le repli
+    const subnets = (): readonly Subnet[] => {
+      const chosen = guarded ? setupSubnet(opts.userDataDir()) : null;
+      return chosen ? [chosen] : lanSubnets;
+    };
     const addressOf = (req: { socket?: { remoteAddress?: string } }) =>
       (opts.remoteAddressOf ?? ((s: { remoteAddress?: string }) => s.remoteAddress))(
         req.socket ?? {}
@@ -281,17 +288,23 @@ export function createStationServer(opts: StationServerOptions): StationServer {
     if (guarded) app.use(networkGate(subnets, addressOf));
     app.use(express.json({ limit: '10kb' }));
     const server = createHttpListener(app, tls);
+    const openSockets = new Set<net.Socket>();
     // Refus dès la connexion TCP : aucune réponse à une adresse hors du réseau autorisé (ADR-0080)
     if (guarded) {
       server.on('connection', socket => {
-        if (!isAddressAllowed(addressOf({ socket }), subnets)) socket.destroy();
+        if (!isAddressAllowed(addressOf({ socket }), subnets())) {
+          socket.destroy();
+          return;
+        }
+        openSockets.add(socket);
+        socket.once('close', () => openSockets.delete(socket));
       });
     }
     const io = new SocketIOServer(server, {
       maxHttpBufferSize: 1e6,
       // Origine vérifiée à la poignée de main (WebSocket n'est pas soumis au CORS navigateur)
       allowRequest: (req, callback) => {
-        if (guarded && !isAddressAllowed(addressOf(req), subnets)) {
+        if (guarded && !isAddressAllowed(addressOf(req), subnets())) {
           return callback(null, false);
         }
         callback(null, isAllowedOrigin(req.headers.origin, req.headers.host));
@@ -341,8 +354,18 @@ export function createStationServer(opts: StationServerOptions): StationServer {
     purge.unref?.();
     // Interfaces supplémentaires : leurs connexions passent au même serveur HTTP(S)
     const extras: net.Server[] = [];
+    // Plage écrite par l'assistant : les connexions ouvertes hors de la nouvelle plage sont fermées
+    // sans redémarrage (ADR-0099 § 5)
+    const offSetup = guarded
+      ? onStationSetupChanged(() => {
+          for (const socket of [...openSockets]) {
+            if (!isAddressAllowed(addressOf({ socket }), subnets())) socket.destroy();
+          }
+        })
+      : () => undefined;
     const close = () =>
       new Promise<void>(resolve => {
+        offSetup();
         clearInterval(purge);
         access.detach();
         for (const e of extras) e.close();
@@ -415,7 +438,7 @@ export function createStationServer(opts: StationServerOptions): StationServer {
           LogCategory.NETWORK,
           `[StationServer] Mode serveur en marche sur le port ${candidate}` +
             (opts.runOverride !== undefined
-              ? ` (--server : écoute ${hosts.join(', ')}, ${s.useHttps ? 'HTTPS' : 'HTTP'}, accès : boucle locale et réseaux privés des interfaces actives)`
+              ? ` (--server : écoute ${hosts.join(', ')}, ${s.useHttps ? 'HTTPS' : 'HTTP'}, accès : boucle locale et réseau autorisé — plage de l'assistant, sinon réseaux privés des interfaces actives)`
               : '')
         );
         return;

@@ -306,6 +306,13 @@ const McpPatchSchema = z
   })
   .partial();
 
+/** État de l'assistant de premier démarrage (docs/adr/0099) */
+const FirstSetupSchema = z.object({
+  done: z.boolean(),
+  allowedSubnet: z.string().nullable(),
+  proposed: z.array(z.string()),
+});
+
 export const stationOperations = {
   // ── Réglages du poste ──
   getStationSettings: query({
@@ -353,6 +360,20 @@ export const stationOperations = {
         warning: z.boolean(),
       })
       .nullable(),
+    permissions: ['station:admin'],
+  }),
+  getFirstSetup: query({
+    description:
+      "État de l'assistant de premier démarrage du serveur : terminé ou non, plage autorisée retenue (null : repli sur les interfaces privées), plages proposées (ADR-0099). Servie au seul administrateur en --server.",
+    input: z.object({}),
+    output: FirstSetupSchema,
+    permissions: ['station:admin'],
+  }),
+  completeFirstSetup: command({
+    description:
+      "Termine l'assistant de premier démarrage : écrit la plage autorisée si elle est donnée (CIDR privé de /8 à /32 contenant l'adresse du navigateur, appliquée sans redémarrage) et marque l'assistant terminé. N'écrit ni rôle ni mot de passe (ADR-0099).",
+    input: z.object({ allowedSubnet: z.string().max(18).optional() }),
+    output: FirstSetupSchema,
     permissions: ['station:admin'],
   }),
   // ── Dossiers du poste (#2134, docs/adr/0030) : chemin choisi par desktop.pickDirectory ──
