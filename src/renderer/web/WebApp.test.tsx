@@ -30,7 +30,17 @@ vi.mock('../App', async () => {
 
 describe('WebApp (entrée web, ADR-0060 lot 5)', () => {
   it('transmet le client d’API fourni et une plateforme navigateur sans fonctions de bureau', () => {
-    const fake = { marker: 'ws-client' } as unknown as BpmClient;
+    // Requêtes refusées (compte non admin) : l'assistant de premier démarrage ne s'affiche pas
+    const fake = {
+      marker: 'ws-client',
+      call: async () => {
+        throw new Error('refusé');
+      },
+      subscribe: () => () => undefined,
+      query: async () => {
+        throw new Error('refusé');
+      },
+    } as unknown as BpmClient;
     render(<WebApp client={fake} />);
     const probe = screen.getByTestId('probe');
     expect(probe.getAttribute('data-client')).toBe('ws-client');

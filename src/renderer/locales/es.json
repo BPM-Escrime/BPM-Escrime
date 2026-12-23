@@ -5353,6 +5353,28 @@
     "role_not_found": "Rol no encontrado",
     "referee_already_assigned": "Árbitro ya en este encuentro, o rol ya ocupado (principal de la pista, vídeo)"
   },
+  "firstSetup": {
+    "title": "Primer inicio del servidor",
+    "step": "Paso {{n}} de 3",
+    "subnet_title": "Red permitida",
+    "subnet_help": "Solo los puestos de este rango pueden conectarse a este servidor. El rango debe ser privado (por ejemplo 192.168.1.0/24) y contener la dirección de este navegador. Sin rango, el servidor acepta las redes de sus interfaces privadas activas.",
+    "subnet_label": "Rango permitido (CIDR)",
+    "subnet_proposed": "Rangos sugeridos: {{list}}",
+    "role_title": "Rol de las cuentas nuevas",
+    "role_help": "Rol preseleccionado al crear una cuenta. No modifica ninguna cuenta existente ni concede derechos por sí mismo.",
+    "role_label": "Rol predeterminado",
+    "recap_title": "Resumen",
+    "recap_address": "Dirección del servidor: {{address}}",
+    "recap_subnet": "Red permitida: {{subnet}}",
+    "recap_subnet_fallback": "interfaces privadas activas (alternativa)",
+    "recap_role": "Rol predeterminado de las cuentas nuevas: {{role}}",
+    "next": "Siguiente",
+    "back": "Atrás",
+    "skip": "Omitir",
+    "later": "Más tarde",
+    "finish": "Finalizar",
+    "failed": "Asistente de primer inicio: {{message}}"
+  },
   "clientServer": {
     "server_title": "Modo servidor",
     "server_hint": "Otros ordenadores con BPM - Escrime (puestos cliente) se conectan a este puesto e introducen datos en todas sus competiciones. Un solo puerto para todas las competiciones: 8065 por defecto, o el siguiente puerto libre si está ocupado. Desactivado por defecto.",
