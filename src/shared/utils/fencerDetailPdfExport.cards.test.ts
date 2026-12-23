@@ -4,7 +4,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { exportFencerDetailPDF } from './fencerDetailPdfExport';
 
 const exportPdf = vi.fn(async (_html: string) => {});
-vi.mock('../platform', async original => ({
+vi.mock('../platform/platforms', async original => ({
   ...(await original<object>()),
   defaultPlatform: { exportPdf: (html: string) => exportPdf(html) },
 }));
