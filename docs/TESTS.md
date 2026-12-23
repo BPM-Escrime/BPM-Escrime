@@ -120,7 +120,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 42 | 386 |
-| `src/main/` | 266 | 2664 |
+| `src/main/` | 267 | 2697 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 70 | 389 |
 | `src/renderer/components/` | 230 | 1545 |
@@ -142,9 +142,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1067** | **9377** |
+| **Total** | **1068** | **9410** |
 
-Unitaires : 1037 fichiers, 9306 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1038 fichiers, 9339 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -7583,6 +7583,47 @@ Unitaires : 1037 fichiers, 9306 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - splash activé par défaut
   - désactivation du splash conserve la langue
   - closeSplash sans fenêtre appelle le rappel immédiatement
+
+</details>
+
+<details>
+<summary><code>src/main/station/applyUpdateScript.test.ts</code> — 33 tests</summary>
+
+- **bpm-escrime-apply-update**
+  - rien à faire sans fichier déposé
+  - SHA-256 incorrect : refusé, rien installé, fichier écarté
+  - sans paquet précédent conservé : refusé (pas de mise à jour sans retour arrière)
+  - mise à jour réussie : installée, redémarrée, devient le paquet courant, précédent gardé
+  - service jamais « prêt » : retour arrière, le paquet précédent redevient courant
+  - installation échouée : retour au paquet précédent
+  - sans marqueur de sauvegarde : refusé (jamais d’installation sans sauvegarde préalable)
+  - staging/rollback ou leur parent détournés (autre propriétaire) : refusé, rien installé
+  - parent root, dossiers du service seulement pour bpm (image)
+  - interrompu après l’installation : le dépôt reste, le relancer termine la mise à jour
+  - coupure entre le mv et le nettoyage : la relance ne perd pas le paquet précédent
+  - la marque attendue est bien celle que le moteur écrit au démarrage
+  - la cause est écrite au journal ordinaire : refus, installation, retour arrière
+  - FIFO à la place du dépôt : refusé sans bloquer l’assistant
+  - copie du paquet précédent impossible : refusé, rien installé
+  - relance après coupure puis service muet : le paquet courant redevient celui qui tourne
+  - retour arrière : les données du poste ne sont pas touchées
+  - même version redéposée sans previous.deb : refusé (aucun retour arrière possible)
+  - le SHA-256 est vérifié sur la copie réservée à root, pas sur le dépôt
+  - retour arrière coupé pendant la copie : jamais de paquet tronqué (copie atomique)
+  - « prêt » attendu après le redémarrage demandé, pas avant l’installation
+  - dépôt remplacé par un lien symbolique : refusé, rien installé
+  - paquet précédent remplacé par un lien symbolique : refusé
+  - installe la copie réservée à root, pas le fichier du dépôt
+  - délai par défaut de 120 s et journal ordinaire (logger), pas de journal de sécurité
+- **packaging du serveur Pi (docs/adr/0095 § 1, § 2, § 3, § 8)**
+  - le .deb embarque l’assistant et les unités ; l’étage pi-gen ne copie aucun code
+  - service : --server, utilisateur bpm, redémarrage sur échec, sans xvfb
+  - image : SSH désactivé, aucun mot de passe ni clé, staging et rollback réservés à root
+  - unattended-upgrades : correctifs de sécurité Debian seulement
+  - activation : service, unité path et unattended-upgrades ; garde du mot de passe initial
+  - base Raspberry Pi OS Lite arm64, sans bureau ni dépendance d’affichage en plus
+  - journal du service dans journalctl : aucune redirection de sortie
+  - image arm64 exportée : .deb arm64 exigé, étage BPM exporté
 
 </details>
 
