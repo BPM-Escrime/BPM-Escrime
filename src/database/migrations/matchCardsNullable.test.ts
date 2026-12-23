@@ -57,12 +57,11 @@ describe.skipIf(!DatabaseSync)('migration 67 : match_cards sans motif ni groupe'
     ]);
   });
 
-  it('cascade et index conservés', () => {
+  it('index conservés ; plus de clé étrangère : carton d’un match hors base (ADR-0104)', () => {
     V67.up({ run });
     expect(
       all("SELECT name FROM sqlite_master WHERE type = 'index' AND name LIKE 'idx_cards_%'")
     ).toHaveLength(2);
-    run("DELETE FROM matches WHERE id = 'm1'");
-    expect(all('SELECT id FROM match_cards')).toEqual([]);
+    expect(all('PRAGMA foreign_key_list(match_cards)')).toEqual([]);
   });
 });

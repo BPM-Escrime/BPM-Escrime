@@ -1,6 +1,6 @@
 # ADR-0104 — Les cartons des matchs individuels passent par le moteur
 
-- **Statut** : Acceptée (2026-12-22) ; amendée le 2026-12-22 (noir de fin de match avec `score` ; type envoyé par la tablette sans motif ; validé par le mainteneur)
+- **Statut** : Acceptée (2026-12-22) ; amendée le 2026-12-22 (noir de fin de match avec `score` ; type envoyé par la tablette sans motif ; validé par le mainteneur) ; amendée le 2026-12-23 (§ 6 : plus de clé étrangère vers `matches` ; validé par le mainteneur)
 - **Date** : 2026-12-22
 - **Tickets** : #2187 ; suite annoncée par l'[ADR-0028](0028-cartons-equipe-moteur.md) (question 7)
 
@@ -42,6 +42,12 @@ expectedRevision?, commandId? }` : exactement un de `reason` (type calculé par
 6. **Stockage** : table `match_cards`. Migration : `reason` et `card_group` deviennent
    facultatifs (carton d'appareil sans motif, affiché « groupe à compléter »). Les lignes
    existantes restent telles quelles, sans événement fabriqué.
+   _(Amendé le 2026-12-23, ajout)_ La migration retire aussi la clé étrangère de `match_cards`
+   vers `matches` : les matchs des tableaux de classement, de la consolante et de barrage ne
+   vivent que dans l'état de session. Leurs cartons sont enregistrés sous l'identifiant
+   `<competitionId>-<matchId>`, et la commande trouve leurs tireurs dans l'état de session. La
+   suppression en cascade devient une purge explicite dans le code (matchs, poules, phases,
+   tireurs, copie d'une seule épreuve).
 7. **Chemins** : écran, tablette (`source: 'tablet'`), appareils (`cyrano`, `opp2`, par
    différence des compteurs) et MCP appellent les mêmes commandes, au moment du carton.
    _(Amendé le 2026-12-22, remplace « au moment du carton » pour le noir de fin de match de la

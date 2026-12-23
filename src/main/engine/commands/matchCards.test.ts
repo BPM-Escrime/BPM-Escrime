@@ -187,6 +187,47 @@ d('cartons des matchs individuels (ADR-0104)', () => {
     expect(events().filter(e => e.type === 'FencerWithdrawn')).toHaveLength(1);
   });
 
+  it('match hors base (consolante, classement) : noir et cartons enregistrés (ADR-0104 § 6)', async () => {
+    db.saveSessionState(competitionId, {
+      consolationBrackets: [
+        {
+          id: 'c',
+          name: '3e place',
+          parentBracketId: 'main',
+          sourceRound: 4,
+          matches: [
+            {
+              id: 'cons-2-0',
+              round: 2,
+              position: 0,
+              fencerA: a,
+              fencerB: db.getFencersByCompetition(competitionId).find(f => f.id !== a.id),
+              scoreA: null,
+              scoreB: null,
+              winner: null,
+              isBye: false,
+            },
+          ],
+        },
+      ],
+    } as never);
+    await give({ type: 'yellow' }, 'cons-2-0');
+    const r = await give({ type: 'black' }, `${competitionId}-cons-2-0`);
+    expect(r.matchId).toBe(`${competitionId}-cons-2-0`);
+    expect(db.getCards(r.matchId).map(c => c.cardType)).toEqual(['yellow', 'black']);
+    expect(status()).toBe(FencerStatus.EXCLUDED);
+    // Purge sans cascade : supprimer le tireur efface ses cartons
+    db.deleteFencer(a.id);
+    expect(db.getCards(r.matchId)).toEqual([]);
+  });
+
+  it('phase supprimée : cartons des matchs de poule purgés (ADR-0104 § 6)', async () => {
+    await give({ type: 'yellow' });
+    const phase = db.getPhasesByCompetition(competitionId)[0];
+    db.deletePhase(phase.id);
+    expect(db.getCards(poolMatchId)).toEqual([]);
+  });
+
   it('outils MCP', () => {
     const names = CONTRACT_MCP_TOOLS.write.map(t => t.name);
     expect(names).toEqual(expect.arrayContaining(['give_match_card', 'cancel_match_card']));

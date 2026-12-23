@@ -14,7 +14,7 @@ import { CommandError, type CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
 import { EVENT, recordEvents } from './eventLog';
 import { withdrawFencer } from './withdrawal';
-import { recordScore } from './sport';
+import { recordScore, listMatches } from './sport';
 
 type Ops = typeof matchCardOperations;
 type Handler<N extends keyof Ops> = (
@@ -28,8 +28,26 @@ export interface Given {
   newId?: () => string;
 }
 
+/**
+ * Match en base, sinon match de l'état de session (classement, consolante, barrage), enregistré
+ * sous `<competitionId>-<matchId>` (ADR-0104 § 6)
+ */
+function sessionCardMatch(ctx: CommandContext, competitionId: string, matchId: string) {
+  const prefix = `${competitionId}-`;
+  const own = matchId.startsWith(prefix) ? matchId.slice(prefix.length) : matchId;
+  const found = listMatches(ctx, competitionId).find(m => m.matchId === own);
+  if (!found) return null;
+  return {
+    id: `${prefix}${own}`,
+    fencerAId: found.fencerA?.id ?? null,
+    fencerBId: found.fencerB?.id ?? null,
+    poolMatch: found.kind !== 'bracket',
+  };
+}
+
 function matchOrThrow(ctx: CommandContext, competitionId: string, matchId: string) {
-  const match = ctx.db.getCardMatch(competitionId, matchId);
+  const match =
+    ctx.db.getCardMatch(competitionId, matchId) ?? sessionCardMatch(ctx, competitionId, matchId);
   if (!match) throw new CommandError('match_not_found', `Match introuvable : ${matchId}`);
   return match;
 }
