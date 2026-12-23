@@ -260,6 +260,14 @@ describe.skipIf(!hasBash)('bpm-escrime-apply-update', () => {
     expect(entries.sort()).toEqual(['Documents', 'rollback', 'staging', 'update']);
   });
 
+  it('même version redéposée sans previous.deb : refusé (aucun retour arrière possible)', () => {
+    put('rollback/current.deb', 'v2');
+    drop('v2');
+    expect(run({ ready: true }).status).toBe(1);
+    expect(calls()).toEqual([]);
+    expect(journal()).toContain('previous.deb absent');
+  });
+
   it('« prêt » attendu après le redémarrage demandé, pas avant l’installation', () => {
     const src = fs.readFileSync(SCRIPT, 'utf8');
     expect(src.indexOf('$INSTALL_CMD "$PENDING"')).toBeLessThan(src.indexOf('since="$(date'));

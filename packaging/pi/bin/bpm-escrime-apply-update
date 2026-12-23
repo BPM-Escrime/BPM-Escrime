@@ -106,6 +106,12 @@ if ! cmp -s "$CURRENT" "$PENDING" && ! cp -T --no-dereference -f "$CURRENT" "$PR
   discard_pending
   exit 1
 fi
+# Même version redéposée sur une image neuve : sans previous.deb, pas de retour arrière possible
+if ! plain "$PREVIOUS"; then
+  log "mise à jour refusée : aucun paquet précédent conservé (previous.deb absent)"
+  discard_pending
+  exit 1
+fi
 
 # 3. Installation puis redémarrage
 if ! $INSTALL_CMD "$PENDING"; then
