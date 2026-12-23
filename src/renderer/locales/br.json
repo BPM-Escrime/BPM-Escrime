@@ -5361,7 +5361,7 @@
     "update_refused": "Hizivadur nac'het : kudenn gant ar pakad, ar sevenadur-gwiriañ pe ar saveteadenn (munudoù e marilh ar servijer).",
     "unavailable": "Dihegerz eo ar fonksion : servijer dizeraouiñ, termen aet hep respont pe mod n'eo ket skoret.",
     "restore_refused": "Assav nac'het : kopi dianav pe dizimplij. Netra n'eo bet cheñchet.",
-    "restore_busy": "Servijer implijet : serriñ ar gevezadenn, paouez ar servijer a-bell ha digevreañ ar sesionoù all a-raok assav."
+    "restore_busy": "Servijer implijet : serriñ ar gevezadenn, paouez ar servijer a-bell, digevreañ ar sesionoù all ha gortoz echuiñ un hizivadur o c'hortoz a-raok assav."
   },
   "firstSetup": {
     "title": "Kregiñ kentañ ar servijer",

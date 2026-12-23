@@ -5361,7 +5361,7 @@
     "update_refused": "Update abgelehnt: Paket, Prüfsumme oder Sicherung betroffen (Details im Serverprotokoll).",
     "unavailable": "Funktion nicht verfügbar: Server nicht erreichbar, Zeitüberschreitung oder Modus nicht unterstützt.",
     "restore_refused": "Wiederherstellung abgelehnt: unbekannte oder unbrauchbare Kopie. Nichts wurde ersetzt.",
-    "restore_busy": "Server in Benutzung: Turnier schließen, Fernserver stoppen und andere Sitzungen trennen, bevor wiederhergestellt wird."
+    "restore_busy": "Server in Benutzung: Turnier schließen, Fernserver stoppen, andere Sitzungen trennen und eine ausstehende Aktualisierung abwarten, bevor wiederhergestellt wird."
   },
   "firstSetup": {
     "title": "Ersteinrichtung des Servers",

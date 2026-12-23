@@ -5361,7 +5361,7 @@
     "update_refused": "Atualização recusada: pacote, soma de verificação ou cópia de segurança em causa (detalhes no registo do servidor).",
     "unavailable": "Função indisponível: servidor inacessível, tempo esgotado ou modo não suportado.",
     "restore_refused": "Restauro recusado: cópia desconhecida ou inutilizável. Nada foi substituído.",
-    "restore_busy": "Servidor em uso: fechar a competição, parar o servidor remoto e desligar as outras sessões antes de restaurar."
+    "restore_busy": "Servidor em uso: fechar a competição, parar o servidor remoto, desligar as outras sessões e aguardar o fim de uma atualização pendente antes de restaurar."
   },
   "firstSetup": {
     "title": "Primeiro arranque do servidor",

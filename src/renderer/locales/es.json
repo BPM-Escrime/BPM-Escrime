@@ -5361,7 +5361,7 @@
     "update_refused": "Actualización rechazada: paquete, suma de verificación o copia de seguridad en causa (detalles en el registro del servidor).",
     "unavailable": "Función no disponible: servidor inaccesible, tiempo agotado o modo no admitido.",
     "restore_refused": "Restauración rechazada: copia desconocida o inutilizable. No se ha sustituido nada.",
-    "restore_busy": "Servidor en uso: cerrar la competición, detener el servidor remoto y desconectar las demás sesiones antes de restaurar."
+    "restore_busy": "Servidor en uso: cerrar la competición, detener el servidor remoto, desconectar las demás sesiones y esperar el fin de una actualización pendiente antes de restaurar."
   },
   "firstSetup": {
     "title": "Primer inicio del servidor",

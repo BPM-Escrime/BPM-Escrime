@@ -5361,7 +5361,7 @@
     "update_refused": "Aggiornamento rifiutato: pacchetto, checksum o backup in causa (dettagli nel registro del server).",
     "unavailable": "Funzione non disponibile: server irraggiungibile, timeout o modalità non supportata.",
     "restore_refused": "Ripristino rifiutato: copia sconosciuta o inutilizzabile. Nulla è stato sostituito.",
-    "restore_busy": "Server in uso: chiudere la gara, fermare il server remoto e disconnettere le altre sessioni prima di ripristinare."
+    "restore_busy": "Server in uso: chiudere la gara, fermare il server remoto, disconnettere le altre sessioni e attendere la fine di un eventuale aggiornamento prima di ripristinare."
   },
   "firstSetup": {
     "title": "Primo avvio del server",
