@@ -1353,7 +1353,6 @@ class RefereeApp extends RefereeAppBase {
       BPRefereeLists.mergeMatches(this.matches, pending);
       this.allMatches = pending;
       this.matchesLoaded = true; // liste réellement chargée (ouverture auto depuis le lobby, #1500)
-      // Remettre la recherche à zéro
       const searchInput = document.getElementById('match-search');
       if (searchInput) searchInput.value = '';
       this.renderNextMatchesList(pending);
