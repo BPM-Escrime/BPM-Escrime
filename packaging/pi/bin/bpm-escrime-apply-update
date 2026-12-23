@@ -41,6 +41,12 @@ restart_service() {
   "$SYSTEMCTL" restart "$SERVICE"
 }
 
+# Copie atomique : fichier temporaire du même dossier puis renommage (une coupure ne laisse jamais
+# un paquet tronqué à la place d'un paquet sain)
+safe_copy() {
+  cp -T --no-dereference -f "$1" "$2.new" && mv -fT "$2.new" "$2"
+}
+
 discard_pending() { rm -f "$PENDING" "$PENDING_SHA" "$DROP" "$DROP_SHA" "$DROP_BACKUP"; }
 
 # Dossier réservé : réel (pas un lien), propriété de root, non modifiable par un autre
@@ -101,7 +107,7 @@ if ! plain "$CURRENT"; then
   exit 1
 fi
 # Relance après coupure : current.deb est déjà la nouvelle version, ne pas écraser previous.deb
-if ! cmp -s "$CURRENT" "$PENDING" && ! cp -T --no-dereference -f "$CURRENT" "$PREVIOUS"; then
+if ! cmp -s "$CURRENT" "$PENDING" && ! safe_copy "$CURRENT" "$PREVIOUS"; then
   log "mise à jour refusée : paquet précédent non conservé (disque plein ?)"
   discard_pending
   exit 1
@@ -118,7 +124,7 @@ if ! $INSTALL_CMD "$PENDING"; then
   log "installation échouée : retour au paquet précédent"
   if $INSTALL_CMD "$PREVIOUS"; then
     restart_service
-    cp -T --no-dereference -f "$PREVIOUS" "$CURRENT"
+    safe_copy "$PREVIOUS" "$CURRENT"
     log "retour arrière effectué"
   else
     log "retour arrière échoué : intervention nécessaire"
@@ -141,7 +147,7 @@ log "le service n'a pas annoncé « prêt » en ${READY_TIMEOUT} s : retour au p
 if $INSTALL_CMD "$PREVIOUS"; then
   restart_service
   # Le paquet courant redevient celui qui tourne (cas d'une relance après coupure)
-  cp -T --no-dereference -f "$PREVIOUS" "$CURRENT"
+  safe_copy "$PREVIOUS" "$CURRENT"
   log "retour arrière effectué"
 else
   log "retour arrière échoué : intervention nécessaire"

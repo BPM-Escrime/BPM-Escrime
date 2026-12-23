@@ -34,6 +34,7 @@ function run(opts: {
   rootUid?: number;
   killOnRestart?: boolean;
   corruptCopy?: boolean;
+  tearCurrent?: boolean;
 }) {
   const log = path.join(base, 'calls.log');
   // Faux : installation (échoue pour un contenu donné), systemctl, journalctl (annonce ou non)
@@ -63,6 +64,16 @@ function run(opts: {
       path.join(base, 'bin/cp'),
       '#!/bin/bash\n/bin/cp "$@" || exit $?\nfor last; do :; done\n' +
         'case "$last" in */staging/pending.deb) echo altéré >> "$last";; esac\n',
+      { mode: 0o755 }
+    );
+  }
+  // Faux cp : une copie directe sur current.deb est tronquée puis l'assistant est tué (coupure)
+  if (opts.tearCurrent) {
+    fs.writeFileSync(
+      path.join(base, 'bin/cp'),
+      '#!/bin/bash\nfor last; do :; done\n' +
+        'case "$last" in */rollback/current.deb) : > "$last"; kill -KILL $PPID; exit 137;; esac\n' +
+        '/bin/cp "$@"\n',
       { mode: 0o755 }
     );
   }
@@ -284,6 +295,15 @@ describe.skipIf(!hasBash)('bpm-escrime-apply-update', () => {
     expect(run({ ready: true, corruptCopy: true }).status).toBe(1);
     expect(calls()).toEqual([]);
     expect(journal()).toContain('SHA-256 du fichier déposé incorrect');
+  });
+
+  it('retour arrière coupé pendant la copie : jamais de paquet tronqué (copie atomique)', () => {
+    drop('v2');
+    run({ ready: false, tearCurrent: true });
+    // Le retour arrière est terminé malgré le faux cp piégé : current.deb n'est jamais écrit en place
+    expect(fs.readFileSync(path.join(base, 'rollback/current.deb'), 'utf8')).toBe('v1');
+    expect(fs.readFileSync(path.join(base, 'rollback/previous.deb'), 'utf8')).toBe('v1');
+    expect(fs.existsSync(path.join(base, 'rollback/current.deb.new'))).toBe(false);
   });
 
   it('« prêt » attendu après le redémarrage demandé, pas avant l’installation', () => {
