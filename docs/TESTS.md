@@ -120,7 +120,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 42 | 386 |
-| `src/main/` | 264 | 2652 |
+| `src/main/` | 266 | 2664 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 70 | 389 |
 | `src/renderer/components/` | 230 | 1545 |
@@ -138,13 +138,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 3 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 166 | 2193 |
+| `src/shared/domain/` | 167 | 2200 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 8 |
-| **Total** | **1064** | **9358** |
+| **Total** | **1067** | **9377** |
 
-Unitaires : 1034 fichiers, 9287 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1037 fichiers, 9306 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3946,6 +3946,14 @@ Unitaires : 1034 fichiers, 9287 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/main/engine/api/wsCallerAddress.test.ts</code> — 1 test</summary>
+
+- **adresse de l'appelant (ADR-0099 § 3)**
+  - accountContext reçoit l'adresse du socket du compte
+
+</details>
+
+<details>
 <summary><code>src/main/engine/api/wsLocalRefusal.test.ts</code> — 18 tests</summary>
 
 - **wsRefusal : opérations %s\*** _(each)_
@@ -3985,7 +3993,7 @@ Unitaires : 1034 fichiers, 9287 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/engine/api/wsServerMode.test.ts</code> — 17 tests</summary>
+<summary><code>src/main/engine/api/wsServerMode.test.ts</code> — 18 tests</summary>
 
 - **--server : fonctions du poste au rôle admin (ADR-0060)**
   - admin accède aux fonctions du poste (listStationAccounts, getStationSettings)
@@ -3999,6 +4007,8 @@ Unitaires : 1034 fichiers, 9287 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - mise à jour automatique au démarrage : refusée sur le réseau (ADR-0077)
 - **espace disque du serveur à la console web (ADR-0095 § 10)**
   - getServerDiskUsage : servie à admin en --server, refusée aux autres rôles et hors --server
+- **assistant de premier démarrage à la console web (docs/adr/0099 § 6)**
+  - %s : servie à admin en --server, refusée à tout autre rôle et hors --server _(each)_
 - **--server : toute fonction du poste non refusée passe au rôle admin**
   - le contrat compte des fonctions du poste admises
   - %s : servie à admin en --server _(each)_
@@ -5217,7 +5227,7 @@ Unitaires : 1034 fichiers, 9287 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/station.test.ts</code> — 47 tests</summary>
+<summary><code>src/main/engine/commands/station.test.ts</code> — 53 tests</summary>
 
 - lit les valeurs par défaut, modifie puis relit
 - feuilles de match : matchs déjà saisis exclus par défaut, réglage du poste (#2493)
@@ -5263,8 +5273,15 @@ Unitaires : 1034 fichiers, 9287 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - système par défaut, manuel normalisé et enregistré, essai par le port
 - adresse invalide ou avec identifiants : station\_refused, réglage inchangé
 - contenu JSON en base64, nom horodaté, liste blanche de champs
+- **assistant de premier démarrage (docs/adr/0099 § 8)**
+  - état initial : à faire, plages proposées ; « plus tard » (aucun appel) ne marque rien
+  - plage publique refusée, plage qui exclut le navigateur refusée, saisie invalide refusée
+  - plage valide : écrite, assistant terminé, journal sans secret
+  - sans plage : termine l’assistant et garde le repli
+  - n'écrit ni rôle ni mot de passe, ni journal de sécurité ; journal ordinaire sans secret (§§ 6, 7)
+  - sans adresse d’appelant (hors réseau) : plage refusée
 - **contrat du poste**
-  - 89 opérations (dont 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage\_accounts, tous avec un gestionnaire
+  - 91 opérations (dont 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage\_accounts, tous avec un gestionnaire
 - **listPlaceSuggestions (docs/adr/0026)**
   - texte nettoyé transmis au port, langue par défaut fr
   - texte trop court : refus du contrat ; poste sans service : indisponible
@@ -7594,7 +7611,7 @@ Unitaires : 1034 fichiers, 9287 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/station/stationServer.test.ts</code> — 40 tests</summary>
+<summary><code>src/main/station/stationServer.test.ts</code> — 41 tests</summary>
 
 - désactivé par défaut : port 8065, HTTPS, rien n’écoute
 - activé : écoute sur le port demandé, réglages enregistrés, arrêt à la désactivation
@@ -7628,6 +7645,7 @@ Unitaires : 1034 fichiers, 9287 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - --server : échecs répétés sur la route de changement → refus (LoginGuard partagé)
 - --server-http : HTTP seulement sur la boucle locale, même si une autre interface est demandée
 - --server : refus dès la connexion hors du réseau autorisé, jeton valide ou non, WebSocket compris
+- --server : plage de l'assistant appliquée sans redémarrage, connexion ouverte hors plage fermée (ADR-0099 § 5)
 - --server en HTTPS : écoute sur la boucle locale et les interfaces privées, rien d’autre
 - hors --server : aucune garde réseau, le serveur du poste reste inchangé (ADR-0029)
 - --server : verrou de 15 min par compte et adresse, journal de démarrage
@@ -7655,6 +7673,16 @@ Unitaires : 1034 fichiers, 9287 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - **garde réseau et verrou de --server (ADR-0080)**
   - requête hors du réseau autorisé : 403 permission\_denied, la suite n’est pas appelée
   - interfaces privées actives : adresse publique, boucle locale et IPv6 écartées
+
+</details>
+
+<details>
+<summary><code>src/main/station/stationSetup.test.ts</code> — 3 tests</summary>
+
+- **station-setup.json**
+  - absent : assistant à faire, repli
+  - illisible ou plage invalide : repli, jamais « tout »
+  - écriture relue sans redémarrage et avis d'écriture
 
 </details>
 
@@ -17206,6 +17234,21 @@ Unitaires : 1034 fichiers, 9287 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - à 80 % exactement et au-delà : avertissement
   - 79,6 % arrondi à 80 mais sans avertissement : le seuil porte sur la valeur exacte
   - mesure illisible : null
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/stations/firstSetup.test.ts</code> — 7 tests</summary>
+
+- **validateAllowedSubnet**
+  - accepte une plage privée contenant le navigateur
+  - normalise la base et accepte une IPv4 mappée
+  - refuse une plage publique, « tout » et trop large
+  - refuse une saisie invalide
+  - refuse une plage qui exclut l'adresse du navigateur
+  - refuse depuis la boucle locale : la plage doit contenir l'adresse du navigateur
+- **proposeSubnets**
+  - une plage par sous-réseau, sans doublon
 
 </details>
 
