@@ -1,0 +1,107 @@
+name: Image Raspberry Pi
+
+# Image du serveur Raspberry Pi (arm64) : enveloppe le .deb arm64 d'une release STABLE vX.Y.Z,
+# sans second chemin de build du logiciel (docs/adr/0095 § 1-2 et Conséquences).
+# Appelé par build.yml après la création de la release ; lançable à la main pour une release existante.
+# Prérequis : variable de dépôt PI_GEN_REF = SHA complet (40 caractères) du commit pi-gen à utiliser
+# (RPi-Distro/pi-gen, branche arm64 / bookworm). Sans elle le job s'arrête : aucune version flottante.
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: 'Tag de la release stable (vX.Y.Z)'
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag de la release stable (vX.Y.Z)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  image:
+    # Natif arm64 : pi-gen s'exécute dans Docker sans émulation
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ inputs.tag }}
+      PI_GEN_REF: ${{ vars.PI_GEN_REF }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # L'étage et la configuration sont ceux du tag : ils vont avec le .deb de cette version
+          ref: refs/tags/${{ inputs.tag }}
+
+      - name: Contrôler le tag et la version de pi-gen
+        run: |
+          # Stable seulement : le canal dev n'est jamais proposé sur l'image (ADR-0095 § 7)
+          if ! printf '%s' "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::Tag « $TAG » refusé : seule une release stable vX.Y.Z donne une image."
+            exit 1
+          fi
+          if ! printf '%s' "$PI_GEN_REF" | grep -Eq '^[0-9a-f]{40}$'; then
+            echo "::error::Variable de dépôt PI_GEN_REF absente ou invalide : SHA complet du commit pi-gen à épingler."
+            exit 1
+          fi
+
+      - name: Télécharger le .deb arm64 de la release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p deb
+          gh release download "$TAG" --repo "$REPO" --pattern '*-linux-arm64.deb' --dir deb
+          test "$(ls deb/*.deb | wc -l)" -eq 1
+          deb="$(ls deb/*.deb)"
+          # Somme publiée par GitHub pour cet actif : le paquet de l'image est celui de la release
+          expected="$(gh api "repos/$REPO/releases/tags/$TAG" \
+            --jq '.assets[] | select(.name | endswith("-linux-arm64.deb")) | .digest' | sed 's/^sha256://')"
+          printf '%s' "$expected" | grep -Eq '^[0-9a-f]{64}$' || { echo "::error::Somme SHA-256 de la release absente."; exit 1; }
+          echo "$expected  $deb" | sha256sum -c -
+          [ "$(dpkg-deb -f "$deb" Architecture)" = "arm64" ]
+          echo "DEB_FILE=$deb" >> "$GITHUB_ENV"
+
+      - name: Récupérer pi-gen au commit épinglé
+        run: |
+          git init pi-gen
+          git -C pi-gen fetch --depth 1 https://github.com/RPi-Distro/pi-gen.git "$PI_GEN_REF"
+          git -C pi-gen checkout --detach FETCH_HEAD
+          test "$(git -C pi-gen rev-parse HEAD)" = "$PI_GEN_REF"
+
+      - name: Préparer l'étage BPM
+        run: |
+          cp -r packaging/pi/pi-gen/stage-bpm pi-gen/stage-bpm
+          # Le .deb est lu par l'étage à côté de lui (stage-bpm/bpm-escrime.deb), sans variable d'environnement
+          cp "$DEB_FILE" pi-gen/stage-bpm/bpm-escrime.deb
+          cp packaging/pi/pi-gen/config pi-gen/config
+          echo "DEPLOY_COMPRESSION=xz" >> pi-gen/config
+          # Une seule image : celle de l'étage BPM, pas l'image « lite » du stage2
+          touch pi-gen/stage2/SKIP_IMAGES
+
+      - name: Construire l'image
+        working-directory: pi-gen
+        run: ./build-docker.sh
+
+      - name: Nommer, sommer et joindre à la release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          shopt -s nullglob
+          imgs=(pi-gen/deploy/*bpm-escrime-server*.img.xz)
+          test "${#imgs[@]}" -eq 1
+          out="BPM-Escrime-${TAG#v}-raspberrypi-arm64.img.xz"
+          cp "${imgs[0]}" "$out"
+          sha256sum "$out" > "$out.sha256"
+          # Jamais de mot de passe ni de jeton au journal : seuls les noms sont affichés
+          gh release upload "$TAG" "$out" "$out.sha256" --repo "$REPO" --clobber
+          echo "Image jointe : $out"

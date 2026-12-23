@@ -181,6 +181,8 @@ Revue ADR : \`.github/workflows/adr-review.yml\` (lundi 6 h UTC, non bloquant) p
 
 Site de documentation : \`.github/workflows/docs-site.yml\`, job \`check\` sur les PR qui touchent la doc (non requis par le ruleset). Échoue si un guide (pages \`demarrer/\` et \`guides/\` de \`website/pages.mjs\`) contient un numéro d'issue, une référence ADR, un chemin \`src/\` ou un build en dur (\`npm run check:docs\`, \`scripts/check-docs.mjs\` ; \`-- --labels\` liste aussi les textes en gras absents de l'interface, pour information), si \`ROADMAP.md\` n'a pas été régénéré depuis \`website/roadmap.json\` (\`npm run check:roadmap\`), si une page publiée n'a pas d'adresse (\`node website/prepare.mjs --strict\`) ou si la construction Zensical stricte signale un lien ou une ancre cassé. Sur \`dev\` et \`main\`, le job \`deploy\` relit l'avancement de la feuille de route sur GitHub (\`npm run docs:roadmap\`, aussi chaque jour) et publie le site (mike).
 
+Image Raspberry Pi : \`.github/workflows/pi-image.yml\` (appelé par \`build.yml\` après la release stable, ou à la main), contrôlé par \`src/main/station/piImageWorkflow.test.ts\` (tag stable seul, somme SHA-256 du \`.deb\`, pi-gen épinglé par SHA, droits minimaux).
+
 Revue de code automatique : \`.github/workflows/claude-code-review.yml\` sur les PR.
 
 ## Tests unitaires — Vitest

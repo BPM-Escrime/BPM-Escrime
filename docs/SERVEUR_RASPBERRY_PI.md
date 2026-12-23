@@ -6,8 +6,8 @@ Le `.deb` arm64 de la release est la seule source : l'image Raspberry Pi l'insta
 > Périmètre : cette page décrit ce qui est dans `packaging/pi/`. Les étapes marquées **à valider**
 > n'ont pas été exécutées sur un Raspberry Pi réel. La console web (Paramètres → mode serveur) propose
 > « Rechercher une mise à jour » puis « Préparer la mise à jour » à un compte `admin`. La recherche n'a lieu qu'à ce
-> clic : le serveur ne contrôle jamais les versions en tâche de fond. Le workflow de release qui lance pi-gen n'est pas
-> encore écrit.
+> clic : le serveur ne contrôle jamais les versions en tâche de fond. Le workflow qui construit l'image est écrit mais
+> **jamais exécuté** : il demande qu'un mainteneur fixe la version de pi-gen (ci-dessous).
 
 ## Contenu de l'image
 
@@ -69,5 +69,14 @@ proposé sur l'image.
 
 ## Construire l'image
 
-L'étage pi-gen (arm64, exporté par `EXPORT_IMAGE`) est dans `packaging/pi/pi-gen/stage-bpm/`. `BPM_DEB` désigne le `.deb` arm64 de la release.
-L'image est produite par la CI de release, jamais à la main. **À valider** sur un Raspberry Pi 4 et 5.
+L'étage pi-gen (arm64, exporté par `EXPORT_IMAGE`) est dans `packaging/pi/pi-gen/stage-bpm/`. Le `.deb` arm64 de la release est posé à côté de l'étage par la CI.
+L'image est produite par la CI, jamais à la main : après la création d'une release **stable** `vX.Y.Z`, le workflow
+« Image Raspberry Pi » télécharge le `.deb` arm64 de cette release, en vérifie la somme SHA-256 publiée par GitHub,
+construit l'image avec pi-gen et joint à la release `BPM-Escrime-X.Y.Z-raspberrypi-arm64.img.xz` et son `.sha256`.
+Une pré-release (`-dev`, `-rc`) ne donne jamais d'image. Il peut aussi être lancé à la main pour une release stable
+existante (Actions → « Image Raspberry Pi » → tag).
+
+Avant le premier lancement, un mainteneur renseigne la variable de dépôt `PI_GEN_REF` : le SHA complet (40 caractères)
+du commit de pi-gen à utiliser. Sans elle, le workflow s'arrête, car aucune version flottante n'est acceptée. L'image
+est construite sur un exécuteur arm64 de GitHub. **À valider** : une première exécution complète, puis l'image sur un
+Raspberry Pi 4 et 5.
