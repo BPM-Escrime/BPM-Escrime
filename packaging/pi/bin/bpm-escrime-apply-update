@@ -104,12 +104,20 @@ fi
 # 3. Installation puis redémarrage
 if ! $INSTALL_CMD "$PENDING"; then
   log "installation échouée : retour au paquet précédent"
-  $INSTALL_CMD "$PREVIOUS" && "$SYSTEMCTL" restart "$SERVICE"
+  if $INSTALL_CMD "$PREVIOUS"; then
+    "$SYSTEMCTL" restart "$SERVICE"
+    cp -T --no-dereference -f "$PREVIOUS" "$CURRENT"
+    log "retour arrière effectué"
+  else
+    log "retour arrière échoué : intervention nécessaire"
+  fi
   discard_pending
   exit 1
 fi
 # « Prêt » compté seulement s'il suit le redémarrage demandé ici, pas un ancien service
 since="$(date '+%Y-%m-%d %H:%M:%S')"
+# Une unité modifiée par le nouveau paquet doit être relue avant le redémarrage
+"$SYSTEMCTL" daemon-reload
 "$SYSTEMCTL" restart "$SERVICE"
 
 # 4. Le service doit annoncer « prêt » dans le délai, sinon retour arrière

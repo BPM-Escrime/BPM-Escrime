@@ -126,7 +126,11 @@ describe.skipIf(!hasBash)('bpm-escrime-apply-update', () => {
   it('mise à jour réussie : installée, redémarrée, devient le paquet courant, précédent gardé', () => {
     drop('v2');
     expect(run({ ready: true }).status).toBe(0);
-    expect(calls()).toEqual(['install v2', 'systemctl restart bpm-escrime-server']);
+    expect(calls()).toEqual([
+      'install v2',
+      'systemctl daemon-reload',
+      'systemctl restart bpm-escrime-server',
+    ]);
     expect(fs.readFileSync(path.join(base, 'rollback/current.deb'), 'utf8')).toBe('v2');
     expect(fs.readFileSync(path.join(base, 'rollback/previous.deb'), 'utf8')).toBe('v1');
     expect(fs.existsSync(path.join(base, 'update/pending.deb'))).toBe(false);
@@ -137,6 +141,7 @@ describe.skipIf(!hasBash)('bpm-escrime-apply-update', () => {
     expect(run({ ready: false }).status).toBe(1);
     expect(calls()).toEqual([
       'install v2',
+      'systemctl daemon-reload',
       'systemctl restart bpm-escrime-server',
       'install v1',
       'systemctl restart bpm-escrime-server',
@@ -342,5 +347,22 @@ describe('packaging du serveur Pi (docs/adr/0095 § 1, § 2, § 3, § 8)', () =>
     expect(read('packaging/pi/systemd/bpm-escrime-update.service')).toContain(
       'ExecStart=/usr/lib/bpm-escrime/bpm-escrime-apply-update'
     );
+  });
+
+  it('base Raspberry Pi OS Lite arm64, sans bureau ni dépendance d’affichage en plus', () => {
+    const cfg = read('packaging/pi/pi-gen/config');
+    expect(cfg).toContain('STAGE_LIST="stage0 stage1 stage2 stage-bpm"');
+    expect(cfg).not.toMatch(/stage[345]/);
+    expect(cfg).toContain('ENABLE_SSH=0');
+    const run00 = read('packaging/pi/pi-gen/stage-bpm/00-install/00-run.sh');
+    // Seuls paquets installés : le .deb et unattended-upgrades (ses dépendances sont celles du .deb)
+    const installs = run00.match(/apt-get install .*/g) ?? [];
+    expect(installs).toEqual(['apt-get install -y /tmp/bpm-escrime.deb unattended-upgrades']);
+    expect(run00).not.toMatch(/xorg|xserver|xvfb|wayland|lxde|raspberrypi-ui|desktop/i);
+  });
+
+  it('journal du service dans journalctl : aucune redirection de sortie', () => {
+    const unit = read('packaging/pi/systemd/bpm-escrime-server.service');
+    expect(unit).not.toMatch(/^StandardOutput=|^StandardError=/m);
   });
 });

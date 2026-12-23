@@ -27,7 +27,8 @@ ne branche pas le serveur sur un réseau non maîtrisé avant le premier changem
 
 Le serveur (utilisateur `bpm`, sans droit root) vérifie le `.deb` (SHA-256, adresse de confiance), fait une
 sauvegarde, puis dépose dans `/var/lib/bpm-escrime/update/` le fichier `pending.deb`, son `pending.deb.sha256` et
-le marqueur `pending.backup`. Ce dossier est une boîte de dépôt : son contenu n'est jamais cru.
+le marqueur `pending.backup`. Ce dossier est une boîte de dépôt : son contenu n'est jamais cru. Le fichier `pending.deb` se dépose en dernier
+(l'unité se déclenche dès qu'il existe), après `pending.deb.sha256` et `pending.backup`.
 L'unité `bpm-escrime-update.path` lance alors l'assistant root `bpm-escrime-apply-update` :
 
 1. il copie le dépôt dans `staging/` (réservé à root), refuse un lien symbolique, un fichier non régulier ou
