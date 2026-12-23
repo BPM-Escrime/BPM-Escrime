@@ -1247,6 +1247,7 @@
     "matches_not_played_other": "{{count}} 場比賽已標記為未進行（{{status}}）"
   },
   "pdf": {
+    "card_to_complete": "組別待補",
     "file_fencers": "劍手",
     "file_referees": "裁判",
     "file_ranking": "排名",

@@ -1247,6 +1247,7 @@
     "matches_not_played_other": "{{count}} matches marked as not fenced ({{status}})"
   },
   "pdf": {
+    "card_to_complete": "group to complete",
     "file_fencers": "Fencers",
     "file_referees": "Referees",
     "file_ranking": "Ranking",

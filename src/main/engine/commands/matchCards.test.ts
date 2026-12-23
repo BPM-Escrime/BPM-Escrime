@@ -260,6 +260,10 @@ d('cartons des matchs individuels (ADR-0104)', () => {
     expect(db.getCards(r.matchId).map(c => c.cardType)).toEqual(['black']);
     expect(db.getFencer(x.id)!.status).toBe(FencerStatus.EXCLUDED);
     expect(events().map(e => e.type)).not.toContain('ScoreRecorded');
+    // Tireur déjà retiré : le carton noir est encore enregistré, le retrait gardé
+    await give({ type: 'black' }, 'bar-1');
+    expect(db.getCards(r.matchId)).toHaveLength(2);
+    expect(events().filter(e => e.type === 'FencerWithdrawn')).toHaveLength(1);
   });
 
   it('consolante (plate, ADR-0078) : carton enregistré', async () => {

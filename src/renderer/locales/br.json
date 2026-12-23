@@ -1247,6 +1247,7 @@
     "matches_not_played_other": "{{count}} c'hoari merket evel n'int ket bet c'hoariet ({{status}})"
   },
   "pdf": {
+    "card_to_complete": "strollad da glokaat",
     "file_fencers": "Klezeidi",
     "file_referees": "Arbitred",
     "file_ranking": "Renkadur",

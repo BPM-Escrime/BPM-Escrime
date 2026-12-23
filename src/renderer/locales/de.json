@@ -1247,6 +1247,7 @@
     "matches_not_played_other": "{{count}} Gefechte als nicht ausgetragen markiert ({{status}})"
   },
   "pdf": {
+    "card_to_complete": "Gruppe zu ergänzen",
     "file_fencers": "Fechter",
     "file_referees": "Kampfrichter",
     "file_ranking": "Rangliste",

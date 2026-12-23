@@ -1247,6 +1247,7 @@
     "matches_not_played_other": "{{count}} incontri segnati come non disputati ({{status}})"
   },
   "pdf": {
+    "card_to_complete": "gruppo da completare",
     "file_fencers": "Tiratori",
     "file_referees": "Arbitri",
     "file_ranking": "Classifica",

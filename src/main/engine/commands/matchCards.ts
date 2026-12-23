@@ -5,6 +5,7 @@
  * effet sur le score. Noir : tireur retiré (ADR-0016). Règle : shared/domain/penalties/matchCards.
  * Licensed under GPL-3.0
  */
+import { isWithdrawn } from '../../../shared/domain/fencers/fencerStatus';
 import type { z } from 'zod';
 import { v4 as uuidv4 } from 'uuid';
 import type { CardGroup, CardReason } from '../../../shared/types';
@@ -122,6 +123,8 @@ export function giveMatchCard(
   // Score de la tablette ou de l'appareil : identifiant de l'état de session. Barrage : pas de
   // score, il refuse l'exclusion (ADR-0049) ; carton et retrait seulement (ADR-0104 § 4)
   const barrage = 'barrage' in match && match.barrage;
+  // Barrage sans score : un tireur déjà retiré garde son retrait, le carton reste à écrire
+  const withdraw = black && !(barrage && isWithdrawn(ctx.db.getFencer(fencerId)));
   const finish = !barrage &&
     input.score && {
       matchId: matchId.startsWith(`${comp.id}-`) ? matchId.slice(comp.id.length + 1) : matchId,
@@ -131,7 +134,7 @@ export function giveMatchCard(
       blackCard: true,
     };
   if (finish) recordScore(ctx, comp.id, { ...finish, dryRun: true });
-  else if (black) withdrawFencer(ctx, { ...withdrawal, dryRun: true });
+  else if (withdraw) withdrawFencer(ctx, { ...withdrawal, dryRun: true });
   const out = {
     matchId,
     card: {
@@ -173,7 +176,7 @@ export function giveMatchCard(
   ]);
   // Même transaction et même commandId (ADR-0016)
   if (finish) recordScore(ctx, comp.id, finish);
-  else if (black) withdrawFencer(ctx, withdrawal);
+  else if (withdraw) withdrawFencer(ctx, withdrawal);
   changed(ctx, comp.id);
   return { dryRun: false, ...out };
 }

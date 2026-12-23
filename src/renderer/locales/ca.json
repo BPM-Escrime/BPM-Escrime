@@ -1247,6 +1247,7 @@
     "matches_not_played_other": "{{count}} combats marcats com a no disputats ({{status}})"
   },
   "pdf": {
+    "card_to_complete": "grup per completar",
     "file_fencers": "Tiradors",
     "file_referees": "Àrbitres",
     "file_ranking": "Classificació",
