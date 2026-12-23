@@ -33,6 +33,7 @@ function run(opts: {
   timeout?: number;
   rootUid?: number;
   killOnRestart?: boolean;
+  corruptCopy?: boolean;
 }) {
   const log = path.join(base, 'calls.log');
   // Faux : installation (échoue pour un contenu donné), systemctl, journalctl (annonce ou non)
@@ -55,6 +56,16 @@ function run(opts: {
     opts.ready ? '#!/bin/bash\necho "[Headless] Prêt, sans fenêtre"\n' : '#!/bin/bash\nexit 0\n',
     { mode: 0o755 }
   );
+  fs.mkdirSync(path.join(base, 'bin'), { recursive: true });
+  // Faux cp : altère la copie dans staging/ (le dépôt, lui, reste intact)
+  if (opts.corruptCopy) {
+    fs.writeFileSync(
+      path.join(base, 'bin/cp'),
+      '#!/bin/bash\n/bin/cp "$@" || exit $?\nfor last; do :; done\n' +
+        'case "$last" in */staging/pending.deb) echo altéré >> "$last";; esac\n',
+      { mode: 0o755 }
+    );
+  }
   // Faux logger : journal ordinaire du système, lu par les tests
   fs.mkdirSync(path.join(base, 'bin'), { recursive: true });
   fs.writeFileSync(
@@ -266,6 +277,13 @@ describe.skipIf(!hasBash)('bpm-escrime-apply-update', () => {
     expect(run({ ready: true }).status).toBe(1);
     expect(calls()).toEqual([]);
     expect(journal()).toContain('previous.deb absent');
+  });
+
+  it('le SHA-256 est vérifié sur la copie réservée à root, pas sur le dépôt', () => {
+    drop('v2'); // le dépôt correspond à son SHA-256, la copie est altérée en route
+    expect(run({ ready: true, corruptCopy: true }).status).toBe(1);
+    expect(calls()).toEqual([]);
+    expect(journal()).toContain('SHA-256 du fichier déposé incorrect');
   });
 
   it('« prêt » attendu après le redémarrage demandé, pas avant l’installation', () => {
