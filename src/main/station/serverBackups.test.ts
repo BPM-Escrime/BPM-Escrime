@@ -176,8 +176,16 @@ describe('restauration', () => {
     db.replaceWithPlainCopy.mockImplementationOnce(() => {
       throw new Error('rename impossible');
     });
-    expect(await refused(api.restore(UPDATE))).toMatchObject({ code: 'internal' });
+    const error = vi.spyOn(logger, 'error');
+    expect(
+      await refused(api.restore(UPDATE, { account: 'acc-admin', sessionId: 'sess-1' }))
+    ).toMatchObject({ code: 'internal' });
     expect(restart).toHaveBeenCalledTimes(1);
+    // Échec du remplacement journalisé : compte auteur et nom de la copie (ADR-0106 § 6)
+    const line =
+      error.mock.calls.map(c => String(c[1])).find(l => l.includes('remplacement')) ?? '';
+    expect(line).toContain('compte acc-admin');
+    expect(line).toContain(UPDATE);
   });
 
   it('rotation après remplacement : garde 3 copies et JAMAIS la copie choisie', async () => {
@@ -241,6 +249,10 @@ describe('câblage du processus (ADR-0106 § 5)', () => {
   it('serveur distant actif (épreuve, entraînement) : refus câblé sur le registre', () => {
     expect(read('src/main/main.ts')).toContain('remoteServerActive: () => remoteServers.size > 0');
     expect(read('src/main/stationPort.ts')).toContain('opts.remoteServerActive?.()');
+  });
+
+  it('sessions connectées : contrôle relié à la liste des sessions du serveur web', () => {
+    expect(read('src/main/stationPort.ts')).toContain('opts.server?.sessions?.()');
   });
 
   it('épreuve ouverte ou servie : contrôle relié à isCompetitionBusy', () => {
