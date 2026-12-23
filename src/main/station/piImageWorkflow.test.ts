@@ -13,7 +13,7 @@ const read = (p: string) => fs.readFileSync(path.join(root, p), 'utf8');
 const text = read('.github/workflows/pi-image.yml');
 const build = read('.github/workflows/build.yml');
 /** Étapes du job : bloc de texte de chaque « - name: … » / « - uses: … » */
-const steps = text.split(/\n(?=      - (?:name|uses): )/).slice(1);
+const steps = text.split(/\n(?= {6}- (?:name|uses): )/).slice(1);
 const step = (re: RegExp) => steps.find(s => re.test(s.split('\n')[0])) ?? '';
 
 describe('workflow « Image Raspberry Pi »', () => {
