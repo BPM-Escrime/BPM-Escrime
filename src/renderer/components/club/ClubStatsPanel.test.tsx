@@ -155,11 +155,17 @@ describe('ClubStatsPanel', () => {
     await screen.findByRole('heading', { name: 'Zones du corps touchées' });
     expect(screen.getByRole('img', { name: /Touches données — .*M=3/ })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: /Touches reçues — .*T=2/ })).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText('Période'), { target: { value: 'month' } });
+    // La période choisie borne le rapport de la fiche : ici la séance, à la place de la saison
+    expect(api.getMemberReport).not.toHaveBeenCalledWith(
+      'a',
+      { sessionId: 's1', clubId: 'c1' },
+      'month'
+    );
+    fireEvent.change(screen.getByLabelText('Période'), { target: { value: 'session' } });
     await waitFor(() =>
       expect(api.getMemberReport).toHaveBeenLastCalledWith(
         'a',
-        expect.objectContaining({ from: expect.stringMatching(/-01$/) }),
+        { sessionId: 's1', clubId: 'c1' },
         'month'
       )
     );
