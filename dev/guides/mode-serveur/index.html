@@ -3178,10 +3178,10 @@ Un avertissement est écrit sur la sortie standard et dans le journal tant que l
 <h2 id="réseau-et-verrou">Réseau et verrou<a class="headerlink" href="#réseau-et-verrou" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Écoute (HTTPS) : la boucle locale et les interfaces IPv4 <strong>privées</strong> actives (10/8, 172.16/12, 192.168/16, lien local) ; jamais une interface à adresse publique. <code>--server-http</code> n'écoute que sur <code>127.0.0.1</code>.</li>
-<li>Toute requête d'une adresse hors du réseau autorisé (boucle locale et sous-réseaux des interfaces privées actives au démarrage) voit sa connexion coupée, jeton valide ou non, WebSocket compris. Aucune interface privée : la boucle locale seulement.</li>
+<li>Toute requête d'une adresse hors du réseau autorisé (boucle locale et plage de l'assistant, sinon sous-réseaux des interfaces privées actives au démarrage) voit sa connexion coupée, jeton valide ou non, WebSocket compris. Aucune interface privée : la boucle locale seulement.</li>
 <li>Connexion : 5 échecs consécutifs d'un compte depuis une adresse, puis verrou de 15 minutes (<code>429</code>, <code>Retry-After</code>) ; le verrou est propre au couple compte + adresse ; la limite de 5 tentatives par minute et par adresse de <code>LoginGuard</code> reste en vigueur ; le succès remet à zéro.</li>
 <li>Chaque démarrage écrit dans le journal les interfaces écoutées et le réseau autorisé.</li>
-<li>Pas encore livré (lots suivants) : l'assistant de premier démarrage et la saisie du sous-réseau (sous-réseau autorisé), qui demandera de préciser où elle est stockée.</li>
+<li>Sous-réseau autorisé : saisi par l'administrateur à l'assistant de premier démarrage (plage privée contenant l'adresse de son navigateur), enregistré dans <code>station-setup.json</code> du dossier de données ; appliqué sans redémarrage, les connexions ouvertes hors de la plage sont fermées. Sans plage choisie : sous-réseaux des interfaces privées actives. Pas encore livré : l'écran de l'assistant.</li>
 </ul>
 <h2 id="droits">Droits<a class="headerlink" href="#droits" title="Permanent link">&para;</a></h2>
 <ul>
