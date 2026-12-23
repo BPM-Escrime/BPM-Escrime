@@ -1171,11 +1171,11 @@ class RefereeApp extends RefereeAppBase {
       { currentMatchId: this.currentMatch?.id, matchStatus: this.matchStatus },
       data
     );
-    if (plan.hidePoolOverlay) this.hidePoolCompleteOverlay();
+    if (plan.hidePoolOverlay) BPRefereeLists.hidePoolComplete();
     switch (plan.action) {
       case 'poolComplete': // arène libérée, poule terminée
         this._clearActiveMatch();
-        this.showPoolCompleteOverlay();
+        BPRefereeLists.showPoolComplete(this);
         break;
       case 'closedByApp': // match saisi depuis l'application principale
         this.showNotification(window.T('referee.closed_by_app'));
@@ -1321,15 +1321,6 @@ class RefereeApp extends RefereeAppBase {
 
   hideNextMatchesScreen() {
     document.getElementById('next-matches-screen').classList.remove('visible');
-  }
-
-  showPoolCompleteOverlay() {
-    document.getElementById('pool-complete-overlay').classList.add('visible');
-    BPRefereeLists.refreshSignatureLock(this);
-  }
-
-  hidePoolCompleteOverlay() {
-    document.getElementById('pool-complete-overlay').classList.remove('visible');
   }
 
   goToSignature() {

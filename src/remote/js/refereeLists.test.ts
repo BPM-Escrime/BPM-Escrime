@@ -1,7 +1,8 @@
+// @vitest-environment jsdom
 /**
  * Module arbitre /js/refereeLists.js (#1401) : liste des prochains matchs (filtre, fusion, gabarit).
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { createRequire } from 'module';
 import fs from 'fs';
 import path from 'path';
@@ -124,5 +125,26 @@ describe('signature des poules après lancement du tableau (#2956)', () => {
   it('grisée et non cliquable ensuite', () => {
     expect(render(true)).not.toContain('href="/arene1/poule"');
     expect(render(true)).toContain('aria-disabled="true"');
+  });
+});
+
+describe('écran « poule terminée » (#2956)', () => {
+  it('affiché puis masqué, état du tableau relu à l’affichage', async () => {
+    document.body.innerHTML =
+      '<div id="pool-complete-overlay"><button id="pco-sign-btn"></button></div>';
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ tableauStarted: true }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const overlay = document.getElementById('pool-complete-overlay')!;
+    L.showPoolComplete({ arenaId: 'arena1' });
+    expect(overlay.classList.contains('visible')).toBe(true);
+    await vi.waitFor(() =>
+      expect((document.getElementById('pco-sign-btn') as HTMLButtonElement).disabled).toBe(true)
+    );
+    L.hidePoolComplete();
+    expect(overlay.classList.contains('visible')).toBe(false);
+    vi.unstubAllGlobals();
   });
 });
