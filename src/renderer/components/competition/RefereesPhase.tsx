@@ -60,10 +60,16 @@ const RefereesPhase: React.FC<RefereesPhaseProps> = ({
         // Par le moteur : poules, tableau et tableaux de classement ; l'écran relit l'état
         const outcome = assign
           ? await assign({
-              matches: [...assignments].map(([matchId, ref]) => {
-                const referees = extras?.get(matchId);
-                return referees ? { matchId, referees } : { matchId, refereeId: ref.id };
-              }),
+              matches: [
+                ...[...assignments].map(([matchId, ref]) => {
+                  const referees = extras?.get(matchId);
+                  return referees ? { matchId, referees } : { matchId, refereeId: ref.id };
+                }),
+                // Matchs vidés : sans principal, dans les listes seules
+                ...[...(extras ?? [])]
+                  .filter(([matchId]) => !assignments.has(matchId))
+                  .map(([matchId, referees]) => ({ matchId, referees })),
+              ],
             })
           : 'local';
         if (outcome !== 'local') return;
