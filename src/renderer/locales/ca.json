@@ -3766,6 +3766,7 @@
     "H": "Empunyadura del sabre"
   },
   "clubStats": {
+    "weapon_all": "Totes les armes",
     "body_zones_title": "Zones del cos tocades",
     "body_zone_most": "La més tocada: {{zone}} ({{count}})",
     "period": "Període",

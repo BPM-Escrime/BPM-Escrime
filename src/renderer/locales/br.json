@@ -3766,6 +3766,7 @@
     "H": "Dornell ar sabrenn"
   },
   "clubStats": {
+    "weapon_all": "An holl armoù",
     "body_zones_title": "Takadoù ar c'horf tizhet",
     "body_zone_most": "Ar pezh a veer tizhet ennañ : {{zone}} ({{count}})",
     "period": "Prantad",

@@ -3766,6 +3766,7 @@
     "H": "Säbelgriff"
   },
   "clubStats": {
+    "weapon_all": "Alle Waffen",
     "body_zones_title": "Getroffene Körperzonen",
     "body_zone_most": "Am häufigsten: {{zone}} ({{count}})",
     "period": "Zeitraum",

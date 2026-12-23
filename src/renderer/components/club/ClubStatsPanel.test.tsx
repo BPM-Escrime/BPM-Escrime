@@ -124,6 +124,53 @@ describe('ClubStatsPanel', () => {
     expect(await screen.findByRole('heading', { name: 'Classement du club' })).toBeInTheDocument();
   });
 
+  it('filtre par arme ; points des zones affichés au Sabre Laser seulement (#2522)', async () => {
+    render(<ClubStatsPanel clubId="c1" />);
+    await screen.findByText('ALPHA');
+    fireEvent.change(screen.getByLabelText('Arme'), { target: { value: 'E' } });
+    await waitFor(() =>
+      expect(api.getLeaderboard).toHaveBeenLastCalledWith(expect.objectContaining({ weapon: 'E' }))
+    );
+    fireEvent.click(screen.getByText('ALPHA'));
+    await screen.findByRole('heading', { name: 'Répartition des touches' });
+    expect(screen.queryByText(/[ABC] · \d+pts?/)).toBeNull();
+    fireEvent.change(screen.getByLabelText('Arme'), { target: { value: 'L' } });
+    expect((await screen.findAllByText('A · 1pt')).length).toBeGreaterThan(0);
+  });
+
+  it('fiche membre : touches portées et reçues par zone du corps, par période (docs/adr/0055)', async () => {
+    const fetchReport = api.getMemberReport as unknown as () => Promise<{ stats: object }>;
+    const report = await fetchReport();
+    const zones = { B: 0, A: 0, M: 0, J: 0, C: 0, P: 0, T: 0, R: 0, H: 0 };
+    api.getMemberReport.mockResolvedValue({
+      ...report,
+      stats: {
+        ...report.stats,
+        corpsScored: { ...zones, M: 3 },
+        corpsReceived: { ...zones, T: 2 },
+      },
+    });
+    render(<ClubStatsPanel clubId="c1" />);
+    fireEvent.click(await screen.findByText('ALPHA'));
+    await screen.findByRole('heading', { name: 'Zones du corps touchées' });
+    expect(screen.getByRole('img', { name: /Touches données — .*M=3/ })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /Touches reçues — .*T=2/ })).toBeInTheDocument();
+    // La période choisie borne le rapport de la fiche : ici la séance, à la place de la saison
+    expect(api.getMemberReport).not.toHaveBeenCalledWith(
+      'a',
+      { sessionId: 's1', clubId: 'c1' },
+      'month'
+    );
+    fireEvent.change(screen.getByLabelText('Période'), { target: { value: 'session' } });
+    await waitFor(() =>
+      expect(api.getMemberReport).toHaveBeenLastCalledWith(
+        'a',
+        { sessionId: 's1', clubId: 'c1' },
+        'month'
+      )
+    );
+  });
+
   it('fiche membre : export CSV des statistiques détaillées', async () => {
     render(<ClubStatsPanel clubId="c1" />);
     fireEvent.click(await screen.findByText('ALPHA'));

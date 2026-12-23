@@ -457,7 +457,6 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
   const isTreeRound = (round: number) => round >= 2 && round <= (tableauSize || round);
   const canAssignRound = (round: number) => !!competitionId && !readOnly && isTreeRound(round);
   const [replaceReferees, setReplaceReferees] = useState(false);
-  // Pistes (#2928) : case sous les en-têtes de tour de l'arbre ; ailleurs, dans Options
 
   const renderRound = (round: number) => {
     const roundMatches =

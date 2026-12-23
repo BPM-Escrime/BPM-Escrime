@@ -290,7 +290,6 @@ export function useTableauViewState(ctx: Ctx) {
   ]);
 
   const isUnlimitedScore = maxScore === 999;
-  const prevMatchesLengthRef = useRef(0);
   const mountMatchesRef = useRef(matches);
   const consolationBrackets = consolationBracketsprop;
   const setConsolationBrackets = (
