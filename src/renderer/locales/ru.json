@@ -3766,6 +3766,7 @@
     "H": "Рукоять сабли"
   },
   "clubStats": {
+    "weapon_all": "Всё оружие",
     "body_zones_title": "Поражённые зоны тела",
     "body_zone_most": "Чаще всего: {{zone}} ({{count}})",
     "period": "Период",

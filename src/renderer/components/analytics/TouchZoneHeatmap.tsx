@@ -24,6 +24,8 @@ interface Props {
   zoneC: number;
   label?: string;
   variant?: HeatmapVariant;
+  /** Valeur en points de chaque zone dans la légende (faux aux armes olympiques, #2522) */
+  showPoints?: boolean;
 }
 
 export const TouchZoneHeatmap: React.FC<Props> = ({
@@ -32,6 +34,7 @@ export const TouchZoneHeatmap: React.FC<Props> = ({
   zoneC,
   label,
   variant = 'given',
+  showPoints = true,
 }) => {
   const total = zoneA + zoneB + zoneC;
   const paints = zonePaints([zoneA, zoneB, zoneC]);
@@ -64,7 +67,8 @@ export const TouchZoneHeatmap: React.FC<Props> = ({
           <div key={z} className={`zone-legend zone-legend--${z}-${paints[z].shade}`}>
             <div className="zone-legend__count">{count}</div>
             <div className="zone-legend__name">
-              {z.toUpperCase()} · {pts}
+              {z.toUpperCase()}
+              {showPoints && ` · ${pts}`}
             </div>
           </div>
         ))}
