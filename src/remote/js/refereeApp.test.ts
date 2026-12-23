@@ -368,6 +368,19 @@ describe('appareil de piste maître (#1829) : chrono du serveur et cartons verro
     ]);
   });
 
+  it('match choisi : la tablette demande les fautes déjà enregistrées (ADR-0104)', async () => {
+    const { app, emittedData } = await lockedApp();
+    const a = app as unknown as {
+      matches: unknown[];
+      selectMatch: (id: string) => void;
+    };
+    a.matches = [{ id: 'm9', fencerA: { lastName: 'A' }, fencerB: { lastName: 'B' } }];
+    a.selectMatch('m9');
+    expect(emittedData).toContainEqual(
+      expect.objectContaining({ action: 'card_history', matchId: 'm9' })
+    );
+  });
+
   it('carton P au tableau : un card_given par côté (ADR-0104 § 5)', async () => {
     const { app, emittedData } = await lockedApp();
     app.handleArenaUpdate({ cyrano: null });

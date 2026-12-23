@@ -78,3 +78,16 @@ function record(
     }
   }
 }
+
+/** Fautes enregistrées dans le match, par côté et par groupe (récidive à la tablette, ADR-0104) */
+export function matchFaultHistory(db: DatabaseManager, match: ArenaCardMatch) {
+  const history = { A: { 1: 0, 2: 0, 3: 0 }, B: { 1: 0, 2: 0, 3: 0 } };
+  const found = findCardMatch({ db }, match.competitionId, match.matchId);
+  if (!found) return history;
+  for (const card of db.getCards(found.id)) {
+    const side = card.fencerId === found.fencerAId ? history.A : history.B;
+    if (card.cardGroup === 1 || card.cardGroup === 2 || card.cardGroup === 3)
+      side[card.cardGroup] += 1;
+  }
+  return history;
+}

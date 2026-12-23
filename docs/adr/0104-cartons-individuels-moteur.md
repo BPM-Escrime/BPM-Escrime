@@ -37,7 +37,7 @@ expectedRevision?, commandId? }` : exactement un de `reason` (type calculé par
    statut `exclusion`, `blackCard`) et le carton dans la même transaction. Un tireur déjà retiré
    garde alors son retrait ; le carton et le score sont enregistrés.
    _(Amendé le 2026-12-23, ajout)_ Match de barrage : il n'accepte pas d'exclusion
-   ([ADR-0049](0049-barrage-ex-aequo-coupe.md)). `giveMatchCard` y enregistre le carton noir et
+   ([ADR-0049](0049-barrage-ex-aequo.md)). `giveMatchCard` y enregistre le carton noir et
    retire le tireur **sans écrire de score**, même si `score` est fourni. Le DT relance le barrage
    comme le prévoit l'ADR-0049, inchangée.
 5. **Cartons P** : règles de l'[ADR-0028](0028-cartons-equipe-moteur.md) § 5 bis (élimination

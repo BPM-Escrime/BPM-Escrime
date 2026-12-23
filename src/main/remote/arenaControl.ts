@@ -17,7 +17,7 @@ import { toArenaReferee } from './types';
 import { assignMatchRefereeByCommand } from './scoreCommand';
 import { isArenaBusy, siblingArenas } from './arenaSlots';
 import { takeFromQueue } from './matchQueue';
-import { giveArenaCard, recordDeviceMatchCards } from './arenaCards';
+import { giveArenaCard, matchFaultHistory, recordDeviceMatchCards } from './arenaCards';
 import type { CardReason } from '../../shared/types';
 import { MATCH_CARD_TYPES, type MatchCardType } from '../../shared/domain/penalties/matchCards';
 import { nextSalveCount, salveAllowed } from '../../shared/domain/arena/salves';
@@ -503,6 +503,16 @@ export function handleArenaControl(
       if (!given || data.type === 'black') break;
       giveArenaCard(ctx.db, { competitionId, matchId }, data.side, given, {
         commandId: typeof data.commandId === 'string' ? data.commandId : undefined,
+      });
+      break;
+    }
+    case 'card_history': {
+      const competitionId = ctx.session?.competitionId;
+      const matchId = (data as { matchId?: unknown }).matchId;
+      if (!competitionId || typeof matchId !== 'string') break;
+      socket.emit(`arena:${data.arenaId}:card_history`, {
+        matchId,
+        ...matchFaultHistory(ctx.db, { competitionId, matchId }),
       });
       break;
     }

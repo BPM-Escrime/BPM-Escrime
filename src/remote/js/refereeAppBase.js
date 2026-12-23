@@ -717,6 +717,7 @@ class RefereeAppBase {
     this.touchesB = [];
     this.faultHistoryA = { 1: 0, 2: 0, 3: 0 };
     this.faultHistoryB = { 1: 0, 2: 0, 3: 0 };
+    BPRefereeCards.syncHistory(this); // fautes déjà au journal (tablette rafraîchie, ADR-0104)
     this.timerSeconds = this.defaultTimerSeconds;
     this.isSuddenDeath = false;
     this.waitingOvertimeStart = false;
@@ -726,7 +727,7 @@ class RefereeAppBase {
     this.actionHistory = [];
     // Gaucher contre droitier : le gaucher devient rouge (à gauche), le droitier vert (#1439).
     // Couleur réelle, pas seulement l'inversion de vue : le bouton ⇄ reste inactif.
-    // L'inversion de vue appartient à la piste (serveur) et survit au changement de match (#2908).
+    // Vue inversée : propre à la piste (serveur), survit au changement de match (#2908).
     this.swapped = !!this.swapped;
     this.leftyRed = !!globalThis.BPRefereeUpdate?.leftHandedSwap(this.weapon, match);
     this.stopTimer();
@@ -1050,7 +1051,6 @@ class RefereeAppBase {
     this.finishByPassivity();
   }
 
-  // Carton P : escrime olympique, élimination directe (t.124.1)
   passivityAvailable() {
     return (
       !!(this.currentMatch && this.currentMatch.isTableau) && ['E', 'F', 'S'].includes(this.weapon)

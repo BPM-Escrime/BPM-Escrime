@@ -2,12 +2,13 @@
  * Cartons des appareils de piste (docs/adr/0104 § 7) : différence des compteurs, carton P ignoré
  * en poule, rejeu sans doublon. Base SQLite réelle.
  */
+import { CardReason } from '../../shared/types';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { DatabaseManager } from '../../database';
 import { hasNodeSqlite } from '../../database/testing/nodeSqliteDatabase';
 import { Category, Gender, Weapon, type Fencer } from '../../shared/types';
 import { buildDefaultCompetitionSettings } from '../../shared/utils/defaultCompetitionSettings';
-import { giveArenaCard, recordDeviceMatchCards } from './arenaCards';
+import { giveArenaCard, matchFaultHistory, recordDeviceMatchCards } from './arenaCards';
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
   default: (await import('../../database/testing/nodeSqliteDatabase')).NodeSqliteDatabase,
@@ -86,6 +87,14 @@ const types = () => db.getCards(matchId).map(c => c.cardType);
     } as never);
     recordDeviceMatchCards(db, { competitionId, matchId: 'cons-2-0' }, { A: ['yellow'] });
     expect(db.getCards(`${competitionId}-cons-2-0`).map(c => c.cardType)).toEqual(['yellow']);
+  });
+
+  it('fautes du match par côté et par groupe, pour une tablette rafraîchie (ADR-0104)', () => {
+    giveArenaCard(db, { competitionId, matchId }, 'A', { reason: CardReason.FIE_UNFAIR_FIGHT });
+    expect(matchFaultHistory(db, { competitionId, matchId })).toEqual({
+      A: { 1: 0, 2: 0, 3: 1 },
+      B: { 1: 0, 2: 0, 3: 0 },
+    });
   });
 
   it('OPP2 : journalisé « opp2 » ; tablette : « tablet »', () => {

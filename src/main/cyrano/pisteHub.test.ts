@@ -6,6 +6,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 import { giveArenaCard, recordDeviceMatchCards } from '../remote/arenaCards';
 vi.mock('../remote/arenaCards', () => ({
+  matchFaultHistory: vi.fn(() => ({ A: {}, B: {} })),
   giveArenaCard: vi.fn(),
   recordDeviceMatchCards: vi.fn(),
 }));
@@ -893,6 +894,15 @@ describe('PisteHub — mode appareil maître (#1720)', () => {
       setMode('manual');
       expect(arena().cyrano?.protocol).toBe('opp2');
       Object.defineProperty(hubs.driver, 'id', { value: id, configurable: true });
+    });
+
+    it('card_history : les fautes du match sont rendues à la tablette (ADR-0104)', () => {
+      const matchId = pm(1, ID.ef, ID.ab).id;
+      const emit = tablet({ action: 'card_history', matchId });
+      expect(emit).toHaveBeenCalledWith(
+        'arena:arena1:card_history',
+        expect.objectContaining({ matchId })
+      );
     });
 
     it('card_given de la tablette : un carton par message ; rien à l’entraînement (ADR-0104)', () => {

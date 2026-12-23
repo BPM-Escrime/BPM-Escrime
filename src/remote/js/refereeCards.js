@@ -158,11 +158,26 @@
     return { action: 'tiebreak' };
   }
 
+  // Récidive calculée comme le moteur : il rend les fautes du match déjà enregistrées (ADR-0104)
+  function syncHistory(app) {
+    const matchId = app.currentMatch.id;
+    const event = `arena:${app.arenaId}:card_history`;
+    if (app.isTrainingMode || !app.socket) return;
+    if (app.socket.off) app.socket.off(event);
+    app.socket.on(event, history => {
+      if (app.currentMatch?.id !== matchId || history.matchId !== matchId) return;
+      app.faultHistoryA = { ...history.A };
+      app.faultHistoryB = { ...history.B };
+    });
+    app.socket.emit('arena_control', { arenaId: app.arenaId, action: 'card_history', matchId });
+  }
+
   const api = {
     modernYellowOrRed,
     cardFromGroup,
     cardEffect,
     sendCard,
+    syncHistory,
     keepsCard,
     cardVibration,
     nextPassivityCard,
