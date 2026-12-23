@@ -36,6 +36,8 @@ L'unité `bpm-escrime-update.path` lance alors l'assistant root `bpm-escrime-app
 3. il installe, redémarre le service, puis attend la ligne `[Headless] Prêt` pendant 120 s ;
 4. sans cette ligne, il réinstalle le paquet précédent et redémarre.
 
+Si l'assistant est interrompu (coupure de courant), le dépôt restant relance l'unité au démarrage suivant.
+
 Le retour arrière ne restaure pas les données : la sauvegarde faite avant la mise à jour reste restaurable
 depuis la console. Les causes sont écrites dans le journal ordinaire : `journalctl -t bpm-escrime-update`.
 
@@ -45,4 +47,5 @@ proposé sur l'image.
 ## Construire l'image
 
 L'étage pi-gen est dans `packaging/pi/pi-gen/stage-bpm/`. `BPM_DEB` désigne le `.deb` arm64 de la release.
-L'image est produite par la CI de release, jamais à la main. **À valider** sur un Raspberry Pi 4 et 5.
+L'image est produite par la CI de release, jamais à la main. **Ne publie pas d'image avant** la livraison du mot de passe
+initial aléatoire (ci-dessus) : sans lui, l'image démarre avec le compte `admin` par défaut. **À valider** sur un Raspberry Pi 4 et 5.

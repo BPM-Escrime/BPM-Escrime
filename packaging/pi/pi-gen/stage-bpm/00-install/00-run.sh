@@ -9,8 +9,10 @@ on_chroot <<'CHROOT'
 apt-get install -y /tmp/bpm-escrime.deb unattended-upgrades
 rm -f /tmp/bpm-escrime.deb
 id bpm >/dev/null 2>&1 || useradd --system --home-dir /var/lib/bpm-escrime --shell /usr/sbin/nologin bpm
-# Données et boîte de dépôt : à bpm. staging/ et rollback/ : à root seul (jamais écrits par le service)
-install -d -o bpm -g bpm /var/lib/bpm-escrime /var/lib/bpm-escrime/update
+# Le dossier parent appartient à root : bpm ne peut ni renommer ni remplacer staging/ et rollback/.
+# bpm n'écrit que dans ses sous-dossiers (réglages, base, sauvegardes, boîte de dépôt des mises à jour)
+install -d -o root -g root -m 755 /var/lib/bpm-escrime
+install -d -o bpm -g bpm /var/lib/bpm-escrime/.config /var/lib/bpm-escrime/.cache /var/lib/bpm-escrime/Documents /var/lib/bpm-escrime/update
 install -d -o root -g root -m 700 /var/lib/bpm-escrime/staging /var/lib/bpm-escrime/rollback
 CHROOT
 # Paquet courant = celui de l'image, pour que le premier retour arrière soit possible

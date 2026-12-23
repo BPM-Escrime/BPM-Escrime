@@ -37,6 +37,9 @@ log() { logger -t "$LOG_TAG" -- "$*" 2>/dev/null || echo "$LOG_TAG: $*" >&2; }
 
 discard_pending() { rm -f "$PENDING" "$PENDING_SHA" "$DROP" "$DROP_SHA" "$DROP_BACKUP"; }
 
+# Dossier réservé : réel (pas un lien), propriété de root, non modifiable par un autre
+rooted() { [ -d "$1" ] && [ ! -L "$1" ] && [ "$(stat -c %u "$1")" = "${BPM_ROOT_UID:-0}" ]; }
+
 # Fichier régulier et non lien symbolique
 plain() { [ -f "$1" ] && [ ! -L "$1" ]; }
 
@@ -59,6 +62,11 @@ wait_ready() {
 
 # 0. Copie dans l'espace réservé à root : après cette étape, bpm ne peut plus rien changer
 install -d -m 700 "$STAGE_DIR" "$ROLLBACK_DIR" 2>/dev/null
+if ! rooted "$STAGE_DIR" || ! rooted "$ROLLBACK_DIR" || ! rooted "$BASE"; then
+  log "mise à jour refusée : staging/, rollback/ ou leur parent n'appartient pas à root"
+  discard_pending
+  exit 1
+fi
 rm -f "$PENDING" "$PENDING_SHA"
 cp --no-dereference "$DROP" "$PENDING" 2>/dev/null
 cp --no-dereference "$DROP_SHA" "$PENDING_SHA" 2>/dev/null

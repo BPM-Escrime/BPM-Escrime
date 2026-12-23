@@ -7,7 +7,6 @@ Wants=network-online.target
 Type=simple
 User=bpm
 Group=bpm
-StateDirectory=bpm-escrime
 Environment=HOME=/var/lib/bpm-escrime
 ExecStart=/usr/bin/bpm-escrime --server --headless --ozone-platform=headless
 Restart=on-failure

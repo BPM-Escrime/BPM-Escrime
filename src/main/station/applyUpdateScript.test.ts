@@ -27,7 +27,12 @@ function put(name: string, content: string) {
   fs.writeFileSync(path.join(base, name), content);
 }
 
-function run(opts: { ready: boolean; installFailsFor?: string; timeout?: number }) {
+function run(opts: {
+  ready: boolean;
+  installFailsFor?: string;
+  timeout?: number;
+  rootUid?: number;
+}) {
   const log = path.join(base, 'calls.log');
   // Faux : installation (échoue pour un contenu donné), systemctl, journalctl (annonce ou non)
   fs.writeFileSync(
@@ -53,6 +58,8 @@ function run(opts: { ready: boolean; installFailsFor?: string; timeout?: number 
     env: {
       PATH: process.env.PATH,
       BPM_UPDATE_BASE: base,
+      // En test, « root » est l'utilisateur courant ; un autre uid simule un dossier détourné
+      BPM_ROOT_UID: String(opts.rootUid ?? process.getuid?.() ?? 0),
       BPM_INSTALL_CMD: path.join(base, 'install.sh'),
       BPM_SYSTEMCTL: path.join(base, 'systemctl.sh'),
       BPM_JOURNALCTL: path.join(base, 'journalctl.sh'),
@@ -135,6 +142,26 @@ describe.skipIf(!hasBash)('bpm-escrime-apply-update', () => {
     drop('v2', { backup: false });
     expect(run({ ready: true }).status).toBe(1);
     expect(calls()).toEqual([]);
+  });
+
+  it('staging/rollback ou leur parent détournés (autre propriétaire) : refusé, rien installé', () => {
+    drop('v2');
+    expect(run({ ready: true, rootUid: 987654 }).status).toBe(1);
+    expect(calls()).toEqual([]);
+  });
+
+  it('parent root, dossiers du service seulement pour bpm (image)', () => {
+    const run00 = fs.readFileSync(
+      path.resolve(__dirname, '../../../packaging/pi/pi-gen/stage-bpm/00-install/00-run.sh'),
+      'utf8'
+    );
+    expect(run00).toMatch(/-o root -g root -m 755 \/var\/lib\/bpm-escrime\n/);
+    expect(run00).not.toMatch(/-o bpm -g bpm \/var\/lib\/bpm-escrime( |\n)/);
+    const unit = fs.readFileSync(
+      path.resolve(__dirname, '../../../packaging/pi/systemd/bpm-escrime-server.service'),
+      'utf8'
+    );
+    expect(unit).not.toContain('StateDirectory');
   });
 
   it('dépôt remplacé par un lien symbolique : refusé, rien installé', () => {
