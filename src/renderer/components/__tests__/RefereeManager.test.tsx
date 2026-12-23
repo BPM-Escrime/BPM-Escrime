@@ -424,4 +424,44 @@ describe('Onglet Arbitres : rôles et réglages d’affectation', () => {
     rerender(view('Paris'));
     expect(screen.getByText(warning)).toBeInTheDocument();
   });
+
+  it('affectation automatique : assistant posé si le réglage le demande (docs/adr/0084 §3)', () => {
+    const referees = [
+      referee('r1', 'Jean', 'Un', 'available'),
+      referee('r2', 'Paul', 'Deux', 'available'),
+    ];
+    const match = {
+      id: 'm1',
+      number: 1,
+      round: 8,
+      status: MatchStatus.NOT_STARTED,
+      fencerA: { id: 'f1', firstName: 'Ana', lastName: 'DUPONT' },
+      fencerB: { id: 'f2', firstName: 'Léo', lastName: 'MARTIN' },
+    } as unknown as Match;
+    const onAssignmentsChange = vi.fn();
+    render(
+      <RefereeManagerComponent
+        competition={
+          {
+            ...competition,
+            settings: { refereeing: { roles: { assistant: { pools: false, fromRound: 8 } } } },
+          } as unknown as Competition
+        }
+        referees={referees}
+        pools={[]}
+        matches={[match]}
+        onRefereesChange={onRefereesChange}
+        onAssignmentsChange={onAssignmentsChange}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Assignations' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: new RegExp(frT('refereeManager.auto_assign')) })
+    );
+    const [assigned, extras] = onAssignmentsChange.mock.calls[0];
+    const list = extras.get('m1');
+    expect(list.map((e: { role: string }) => e.role)).toEqual(['P', 'A']);
+    expect(list[0].refereeId).toBe(assigned.get('m1').id);
+    expect(list[1].refereeId).not.toBe(list[0].refereeId);
+  });
 });

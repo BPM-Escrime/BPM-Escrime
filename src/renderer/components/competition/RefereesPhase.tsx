@@ -56,11 +56,14 @@ const RefereesPhase: React.FC<RefereesPhaseProps> = ({
         ...plateMatches,
       ]}
       onRefereesChange={setReferees}
-      onAssignmentsChange={async assignments => {
+      onAssignmentsChange={async (assignments, extras) => {
         // Par le moteur : poules, tableau et tableaux de classement ; l'écran relit l'état
         const outcome = assign
           ? await assign({
-              matches: [...assignments].map(([matchId, ref]) => ({ matchId, refereeId: ref.id })),
+              matches: [...assignments].map(([matchId, ref]) => {
+                const referees = extras?.get(matchId);
+                return referees ? { matchId, referees } : { matchId, refereeId: ref.id };
+              }),
             })
           : 'local';
         if (outcome !== 'local') return;

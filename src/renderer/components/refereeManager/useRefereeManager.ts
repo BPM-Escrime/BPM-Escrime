@@ -16,6 +16,10 @@ import {
   resolveRefereeing,
   type ResolvedRefereeing,
 } from '../../../shared/domain/referees/refereeingSettings';
+import {
+  matchRefereeList,
+  type MatchRefereeEntry,
+} from '../../../shared/domain/referees/matchRefereeList';
 import { useBpmClient } from '../../api/BpmClientContext';
 import { refereeFromDTO, registerRefereeInput, splitRefereeName } from '../../api/refereeMapping';
 import { RefereeManager, RefereeRotationConfig } from '../../../shared/services/refereeManager';
@@ -48,7 +52,11 @@ export interface RefereeManagerProps {
   /** Matchs de tableau + consolantes (statistiques) */
   statsTableauMatches?: TableauMatchLike[];
   onRefereesChange: (referees: Referee[]) => void;
-  onAssignmentsChange: (assignments: Map<string, Referee>) => void;
+  /** « extras » : arbitres avec leur rôle des matchs pourvus d’un assistant ou d’une vidéo */
+  onAssignmentsChange: (
+    assignments: Map<string, Referee>,
+    extras?: Map<string, MatchRefereeEntry[]>
+  ) => void;
 }
 
 export function useRefereeManager({
@@ -216,21 +224,35 @@ export function useRefereeManager({
       // Occupés ailleurs, ou absents sur le créneau : même règle que la commande (docs/adr/0068)
       busyElsewhere: new Set([...Object.keys(busyElsewhere), ...absentNow()]),
       matchesToday,
+      // Assistant et vidéo selon le réglage de l’épreuve (docs/adr/0084 §3, §4)
+      roles: resolveRefereeing(competition.settings?.refereeing, competition.settings).roles,
     });
     // Matchs en attente non couverts : sans arbitre (signalés dans le diagnostic)
     const newAssignments = new Map(assignments);
     for (const m of pendingMatches) newAssignments.delete(m.id);
+    const extras = new Map<string, MatchRefereeEntry[]>();
     for (const m of pendingMatches) {
       const ref = result.assignments.get(m.id);
       if (!ref) continue;
       newAssignments.set(m.id, ref);
       fresh.recordExternalAssignment(ref.id, m);
+      const found = result.roleAssignments.get(m.id);
+      // Match verrouillé : ses autres arbitres restent ceux posés à la main
+      if (!found?.length || lockedMatchIds.has(m.id)) continue;
+      extras.set(
+        m.id,
+        matchRefereeList(
+          ref.id,
+          found.map(e => ({ refereeId: e.referee.id, role: e.role })),
+          (m.refereeRoles ?? []).map(e => ({ refereeId: e.referee.id, role: e.role }))
+        )
+      );
     }
     setShortages(result.shortages);
     setManager(fresh);
     setAssignments(newAssignments);
     // Écrit par le moteur (assignMatches) via onAssignmentsChange
-    onAssignmentsChange(newAssignments);
+    onAssignmentsChange(newAssignments, extras);
   };
 
   const handleManualAssign = (matchId: string, refereeId: string) => {
