@@ -123,7 +123,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 268 | 2706 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 70 | 389 |
-| `src/renderer/components/` | 231 | 1555 |
+| `src/renderer/components/` | 230 | 1551 |
 | E2E Playwright (`e2e/`) | 30 | 71 |
 | `src/remote/` | 75 | 585 |
 | `src/renderer/api/` | 10 | 47 |
@@ -142,9 +142,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1072** | **9436** |
+| **Total** | **1071** | **9432** |
 
-Unitaires : 1042 fichiers, 9365 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1041 fichiers, 9361 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -12250,8 +12250,8 @@ Unitaires : 1042 fichiers, 9365 tests. E2E : 30 fichiers, 71 tests (comptage sta
 
 - **TableauScoreModal**
   - affiche le nom du tour et les tireurs
-  - saisir un score à droite appelle setEditScoreA (premier appelé à droite, #1826)
-  - gaucher contre droitier : le gaucher reste à gauche (#1826)
+  - premier appelé à gauche, second à droite (#2970)
+  - gaucher en second appelé : reste à droite (#2970)
   - Valider déclenche onSubmit
   - saisie complète au clavier : score A, Tab, score B, Entrée valide (#1542)
   - bouton Médical : croix rouge médicale (#1256)
@@ -12373,17 +12373,6 @@ Unitaires : 1042 fichiers, 9365 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - lot : principal + classement, sans doublon, groupe porté par les matchs de classement
   - classement avec un match déjà saisi : exclu de la liste et du décompte (#2493)
   - tour de classement décoché : pas de feuille
-
-</details>
-
-<details>
-<summary><code>src/renderer/components/tableau/tableauScoreSides.test.ts</code> — 4 tests</summary>
-
-- **tableauLeftSide (#1826)**
-  - droitiers : le second appelé à gauche
-  - deux gauchers : le second appelé à gauche
-  - gaucher contre droitier : le gaucher à gauche
-  - tireur absent : second appelé à gauche
 
 </details>
 
