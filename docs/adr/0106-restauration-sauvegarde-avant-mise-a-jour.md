@@ -1,6 +1,6 @@
 # ADR-0106 — Serveur Pi : restauration de la sauvegarde d'avant mise à jour par la console
 
-- **Statut** : Proposée ; décidée le 2026-12-23 par Claude sur délégation du mainteneur (« Rédige et décide pour moi », #2776), après ses réponses « Base entière, admin seul » et « Copie datée avant restauration ». Acceptée au merge de sa PR (revue du mainteneur, sans auto-merge). **À signaler en revue** : « base entière » est restreinte par le point 2 (les réglages du poste restent ceux en cours).
+- **Statut** : Acceptée (merge de la PR #2974, 2026-12-23, par le mainteneur) ; avant : Proposée ; décidée le 2026-12-23 par Claude sur délégation du mainteneur (« Rédige et décide pour moi », #2776), après ses réponses « Base entière, admin seul » et « Copie datée avant restauration ». Acceptée au merge de sa PR (revue du mainteneur, sans auto-merge). **Signalé en revue** : « base entière » est restreinte par le point 2 (les réglages du poste restent ceux en cours).
 - **Date** : 2026-12-23
 - **Tickets** : #2776 (épique Raspberry Pi)
 - **Complète** : [ADR-0095](0095-image-raspberry-pi-paquet-deb-mises-a-jour.md) § 6 (restauration « par un lot distinct »), [ADR-0096](0096-roles-par-defaut-dernier-administrateur-serveur.md) § 5 (journal avec le compte auteur). Pas d'outil MCP pour ces commandes (règle de l'en-tête d'ADR-0095). S'applique après le merge de la PR #2967 (mise à jour du serveur, `BPM_ESCRIME_IMAGE`, `avant-mise-a-jour/`).

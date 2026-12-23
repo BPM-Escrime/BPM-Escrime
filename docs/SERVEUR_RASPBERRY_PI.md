@@ -57,7 +57,21 @@ Si l'assistant est interrompu (coupure de courant), le dépôt restant relance l
 
 Le retour arrière ne restaure pas les données. La sauvegarde faite avant la mise à jour est gardée sur le serveur
 (fichier daté, les 3 plus récentes, dossier `avant-mise-a-jour/` du dossier de sauvegarde) ; sa restauration depuis la
-console n'est **pas encore livrée**. Les causes sont écrites dans le journal ordinaire : `journalctl -t bpm-escrime-update`.
+console est décrite ci-dessous. Les causes sont écrites dans le journal ordinaire : `journalctl -t bpm-escrime-update`.
+
+### Restaurer une sauvegarde depuis la console
+
+Dans la console web (Paramètres → mode serveur), la liste « Sauvegardes du serveur » montre les copies d'avant mise à
+jour et d'avant restauration (les 3 plus récentes de chaque sorte). Un compte `admin` peut en restaurer une :
+
+- **Restauré** : tout le contenu de la base (épreuves, tireurs, salles et appareils, Mode Club…) revient à l'état de la copie.
+- **Conservé** : les réglages du poste et les comptes gardent leurs valeurs d'aujourd'hui. Une personne effacée ou
+  anonymisée depuis la copie peut réapparaître.
+- **Filet** : une copie de l'état actuel est faite d'abord (dossier `avant-restauration/`). Si elle échoue, rien n'est remplacé.
+  Une restauration erronée s'annule en restaurant cette copie.
+- **Refus** : si une épreuve est ouverte ou servie aux tablettes, si le serveur distant est actif ou si une autre session
+  est connectée, il faut d'abord fermer l'épreuve, arrêter le serveur distant et déconnecter les autres sessions.
+- Le serveur redémarre ensuite : la console est indisponible un court instant. Le compte auteur est écrit au journal ordinaire.
 
 Le serveur prépare lui-même le dépôt : il interroge les versions publiées, retient la dernière version **stable** avec
 un paquet arm64 et son empreinte SHA-256 publiée (sans empreinte : refusé), télécharge depuis une adresse de confiance,
