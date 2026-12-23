@@ -147,7 +147,10 @@ const settingsHandlers: { [N in SettingsOps]: StationHandler<N> } = {
   getBackupDir: ctx => refuse(() => portOf(ctx).backup.info()),
   getServerDiskUsage: ctx => refuse(() => portOf(ctx).disk.usage()),
   getServerUpdate: (ctx, { check }) => portOf(ctx).update.info(check),
-  installServerUpdate: ctx => portOf(ctx).update.install(),
+  installServerUpdate: ctx =>
+    portOf(ctx).update.install(
+      ctx.actor?.source === 'station' && ctx.actor.author ? ctx.actor.author.split('@')[0] : null
+    ),
   getFirstSetup: ctx => firstSetupState(portOf(ctx)),
   completeFirstSetup: (ctx, { allowedSubnet }) => {
     const port = portOf(ctx);

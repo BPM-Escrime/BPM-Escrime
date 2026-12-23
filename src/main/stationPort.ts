@@ -36,10 +36,10 @@ import { createStationAccounts, registerStationAccounts } from './stationAccount
 import { createStationAudit } from './stationAudit';
 import path from 'path';
 import { measureDisk } from './diskMeasure';
-import { createServerUpdate, type ServerUpdateRelease } from './station/serverUpdate';
+import type { ServerUpdateRelease } from './station/serverUpdate';
+import { createServerUpdatePort } from './station/serverUpdatePort';
 import { downloadToFile, getJson } from './updateHttp';
 import { getVersionInfo } from './versionInfo';
-import { runPreUpdateBackup } from './autosaveBackup';
 import { createSetupPort } from './station/stationSetup';
 import { activeLanInterfaces } from './remote/network';
 
@@ -103,23 +103,17 @@ export function createStationPort(opts: StationPortOptions): StationServices {
     },
     setup: createSetupPort(opts.userDataDir, activeLanInterfaces),
     disk: { usage: () => measureDisk(opts.userDataDir()) },
-    update: createServerUpdate({
-      enabled: process.env.BPM_ESCRIME_IMAGE === '1',
-      dir: path.join(process.env.BPM_UPDATE_BASE || '/var/lib/bpm-escrime', 'update'),
-      current: () => {
+    update: createServerUpdatePort({
+      env: process.env,
+      db: opts.db,
+      userDataDir: opts.userDataDir,
+      documentsDir: opts.documentsDir,
+      version: () => {
         const { version, build } = getVersionInfo();
         return { version, build };
       },
-      releases: () =>
-        getJson<ServerUpdateRelease[]>(
-          'https://api.github.com/repos/BPM-Escrime/BPM-Escrime/releases'
-        ),
+      getReleases: url => getJson<ServerUpdateRelease[]>(url),
       download: (url, dest) => downloadToFile(url, dest),
-      backup: async () => {
-        await opts.db.saveAsync();
-        // Copie datée dédiée : l'autosave (fichier fixe) serait réécrite par la nouvelle version
-        await runPreUpdateBackup(opts.db, opts.userDataDir(), opts.documentsDir());
-      },
     }),
     backup: {
       info: () => resolveBackupDir(opts.userDataDir(), opts.documentsDir()),

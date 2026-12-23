@@ -171,8 +171,47 @@ describe('installServerUpdate : dépôt pour l’assistant root', () => {
     expect(order).toEqual(['rename pending.deb (sha:true backup:true)']);
     expect(fs.readFileSync(drop('pending.deb'))).toEqual(CONTENT);
     expect(fs.readFileSync(drop('pending.deb.sha256'), 'utf8')).toBe(`${SHA}  pending.deb\n`);
-    expect(fs.readFileSync(drop('pending.backup'), 'utf8')).toBe('2026-12-23T12:00:00.000Z\n');
+    expect(fs.readFileSync(drop('pending.backup'), 'utf8')).toBe(
+      '2026-12-23T12:00:00.000Z inconnu\n'
+    );
     expect(fs.existsSync(drop('download.tmp'))).toBe(false);
+  });
+
+  it('compte auteur : écrit dans le marqueur et au journal ordinaire, identifiants seulement (ADR-0096 § 5)', async () => {
+    const info = vi.spyOn(logger, 'info').mockImplementation(() => undefined);
+    try {
+      const { update, drop } = make([release()]);
+      await update.install('compte-12');
+      expect(fs.readFileSync(drop('pending.backup'), 'utf8')).toBe(
+        '2026-12-23T12:00:00.000Z compte-12\n'
+      );
+      expect(info).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.stringContaining('préparée par le compte compte-12')
+      );
+    } finally {
+      info.mockRestore();
+    }
+  });
+
+  it('compte au format douteux : « inconnu » (aucun texte libre dans le marqueur)', async () => {
+    const { update, drop } = make([release()]);
+    await update.install('x y;rm');
+    expect(fs.readFileSync(drop('pending.backup'), 'utf8')).toContain(' inconnu\n');
+  });
+
+  it('refus : le compte auteur est au journal', async () => {
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
+    try {
+      const bad = release({ assets: [asset({ digest: `sha256:${'0'.repeat(64)}` })] });
+      await failure(make([bad]).update.install('compte-12'));
+      expect(warn).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.stringContaining('refusée (compte compte-12)')
+      );
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   it('SHA-256 incorrect : rien déposé, sauvegarde non lancée', async () => {

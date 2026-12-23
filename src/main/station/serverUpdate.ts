@@ -57,7 +57,8 @@ export interface ServerUpdate {
   /** `check` : interroge le dépôt des versions (sinon aucune requête réseau) */
   info(check?: boolean): Promise<ServerUpdateInfo>;
   /** Télécharge, vérifie, sauvegarde, dépose. Renvoie la version déposée. */
-  install(): Promise<{ version: string | null; build: number }>;
+  /** `account` : identifiant du compte auteur, écrit au journal et dans le marqueur (ADR-0096 § 5) */
+  install(account?: string | null): Promise<{ version: string | null; build: number }>;
 }
 
 export function createServerUpdate(deps: ServerUpdateDeps): ServerUpdate {
@@ -116,7 +117,7 @@ export function createServerUpdate(deps: ServerUpdateDeps): ServerUpdate {
       };
     },
 
-    async install() {
+    async install(account = null) {
       requireImage();
       if (installing || fs.existsSync(drop(SERVER_UPDATE_DROP.deb))) {
         throw new CommandError('update_refused', 'Une mise à jour est déjà en cours');
@@ -150,9 +151,15 @@ export function createServerUpdate(deps: ServerUpdateDeps): ServerUpdate {
         fs.writeFileSync(drop(SERVER_UPDATE_DROP.sha256), `${pkg.sha256}  pending.deb\n`, {
           mode: 0o644,
         });
-        fs.writeFileSync(drop(SERVER_UPDATE_DROP.backup), `${at}\n`, { mode: 0o644 });
+        // Compte auteur relu par l'assistant root pour son journal : identifiants seulement
+        const by = account && /^[\w-]{1,64}$/.test(account) ? account : 'inconnu';
+        fs.writeFileSync(drop(SERVER_UPDATE_DROP.backup), `${at} ${by}\n`, { mode: 0o644 });
         // En dernier : l'unité `path` de l'assistant root se déclenche sur ce fichier
         fs.renameSync(tmp, drop(SERVER_UPDATE_DROP.deb));
+        logger.info(
+          LogCategory.SYSTEM,
+          `[Mise à jour] préparée par le compte ${by} : ${parseReleaseVersion(release) ?? '?'} (build ${parseReleaseBuild(release)})`
+        );
         return { version: parseReleaseVersion(release), build: parseReleaseBuild(release) };
       } catch (e) {
         fs.rmSync(tmp, { force: true });
@@ -162,7 +169,7 @@ export function createServerUpdate(deps: ServerUpdateDeps): ServerUpdate {
         // Détail pour l'opérateur dans le journal du serveur ; l'écran traduit le code (ADR-0009)
         logger.warn(
           LogCategory.SYSTEM,
-          `[Mise à jour] refusée : ${e instanceof Error ? e.message : String(e)}`
+          `[Mise à jour] refusée (compte ${account && /^[\w-]{1,64}$/.test(account) ? account : 'inconnu'}) : ${e instanceof Error ? e.message : String(e)}`
         );
         if (e instanceof CommandError) throw e;
         throw new CommandError('update_refused', 'Téléchargement de la mise à jour impossible');

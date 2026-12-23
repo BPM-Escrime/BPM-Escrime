@@ -40,7 +40,6 @@ const UPDATE_ERROR_KEYS = {
   update_none: 'apiError.update_none',
   update_refused: 'apiError.update_refused',
   update_unreachable: 'apiError.update_unreachable',
-  unavailable: 'apiError.unavailable',
 } as const;
 
 const updateErrorText = (e: unknown, t: (key: string) => string): string => {

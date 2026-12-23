@@ -5356,7 +5356,6 @@
     "referee_already_assigned": "Referee already on this bout, or role already taken (strip main referee, video)",
     "update_none": "No update on the stable channel.",
     "update_unreachable": "Version repository unreachable: check the server's Internet connection.",
-    "unavailable": "Feature reserved to the Raspberry Pi image.",
     "update_refused": "Update refused: package, checksum or backup at fault (details in the server log)."
   },
   "firstSetup": {

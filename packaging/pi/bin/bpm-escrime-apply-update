@@ -91,6 +91,10 @@ if ! plain "$PENDING" || ! plain "$PENDING_SHA" || ! plain "$DROP_BACKUP"; then
   exit 1
 fi
 
+# Compte auteur, écrit par le moteur dans le marqueur : identifiants seulement (ADR-0096 § 5)
+AUTHOR="$(cut -s -d' ' -f2 "$DROP_BACKUP" 2>/dev/null | head -n1 | tr -cd 'A-Za-z0-9-' | cut -c1-64)"
+BY=" (compte ${AUTHOR:-inconnu})"
+
 # 1. Le SHA-256 déposé avec le fichier doit correspondre : le serveur a vérifié, on revérifie
 expected="$(cut -d' ' -f1 "$PENDING_SHA" 2>/dev/null | tr 'A-F' 'a-f')"
 actual="$(sha256sum "$PENDING" | cut -d' ' -f1)"
@@ -121,13 +125,13 @@ fi
 
 # 3. Installation puis redémarrage
 if ! $INSTALL_CMD "$PENDING"; then
-  log "installation échouée : retour au paquet précédent"
+  log "installation échouée${BY} : retour au paquet précédent"
   if $INSTALL_CMD "$PREVIOUS"; then
     restart_service
     safe_copy "$PREVIOUS" "$CURRENT"
-    log "retour arrière effectué"
+    log "retour arrière effectué${BY}"
   else
-    log "retour arrière échoué : intervention nécessaire"
+    log "retour arrière échoué${BY} : intervention nécessaire"
   fi
   discard_pending
   exit 1
@@ -140,17 +144,17 @@ restart_service
 if wait_ready "$since"; then
   mv -f "$PENDING" "$CURRENT"
   rm -f "$PENDING_SHA" "$DROP" "$DROP_SHA" "$DROP_BACKUP"
-  log "mise à jour installée"
+  log "mise à jour installée${BY}"
   exit 0
 fi
-log "le service n'a pas annoncé « prêt » en ${READY_TIMEOUT} s : retour au paquet précédent"
+log "mise à jour annulée${BY} : le service n'a pas annoncé « prêt » en ${READY_TIMEOUT} s, retour au paquet précédent"
 if $INSTALL_CMD "$PREVIOUS"; then
   restart_service
   # Le paquet courant redevient celui qui tourne (cas d'une relance après coupure)
   safe_copy "$PREVIOUS" "$CURRENT"
-  log "retour arrière effectué"
+  log "retour arrière effectué${BY}"
 else
-  log "retour arrière échoué : intervention nécessaire"
+  log "retour arrière échoué${BY} : intervention nécessaire"
 fi
 discard_pending
 exit 1

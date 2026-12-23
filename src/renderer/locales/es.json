@@ -5356,7 +5356,6 @@
     "referee_already_assigned": "Árbitro ya en este encuentro, o rol ya ocupado (principal de la pista, vídeo)",
     "update_none": "No hay actualización en el canal estable.",
     "update_unreachable": "Repositorio de versiones inaccesible: compruebe la conexión a Internet del servidor.",
-    "unavailable": "Función reservada a la imagen Raspberry Pi.",
     "update_refused": "Actualización rechazada: paquete, suma de verificación o copia de seguridad en causa (detalles en el registro del servidor)."
   },
   "firstSetup": {
