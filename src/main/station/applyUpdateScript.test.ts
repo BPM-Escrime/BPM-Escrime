@@ -32,6 +32,7 @@ function run(opts: {
   installFailsFor?: string;
   timeout?: number;
   rootUid?: number;
+  killOnRestart?: boolean;
 }) {
   const log = path.join(base, 'calls.log');
   // Faux : installation (échoue pour un contenu donné), systemctl, journalctl (annonce ou non)
@@ -44,7 +45,7 @@ function run(opts: {
   );
   fs.writeFileSync(
     path.join(base, 'systemctl.sh'),
-    `#!/bin/bash\necho "systemctl $*" >> "${log}"\n`,
+    `#!/bin/bash\necho "systemctl $*" >> "${log}"\n${opts.killOnRestart ? 'kill -KILL $PPID\n' : ''}`,
     {
       mode: 0o755,
     }
@@ -164,6 +165,22 @@ describe.skipIf(!hasBash)('bpm-escrime-apply-update', () => {
     expect(unit).not.toContain('StateDirectory');
   });
 
+  it('interrompu après l’installation : le dépôt reste, le relancer termine la mise à jour', () => {
+    drop('v2');
+    run({ ready: true, killOnRestart: true });
+    expect(fs.existsSync(path.join(base, 'update/pending.deb'))).toBe(true);
+    expect(fs.readFileSync(path.join(base, 'rollback/current.deb'), 'utf8')).toBe('v1');
+    expect(run({ ready: true }).status).toBe(0);
+    expect(fs.readFileSync(path.join(base, 'rollback/current.deb'), 'utf8')).toBe('v2');
+    expect(fs.existsSync(path.join(base, 'update/pending.deb'))).toBe(false);
+  });
+
+  it('« prêt » attendu après le redémarrage demandé, pas avant l’installation', () => {
+    const src = fs.readFileSync(SCRIPT, 'utf8');
+    expect(src.indexOf('$INSTALL_CMD "$PENDING"')).toBeLessThan(src.indexOf('since="$(date'));
+    expect(src.indexOf('since="$(date')).toBeLessThan(src.indexOf('wait_ready "$since"'));
+  });
+
   it('dépôt remplacé par un lien symbolique : refusé, rien installé', () => {
     const cible = path.join(base, 'ailleurs.deb');
     fs.writeFileSync(cible, 'v2');
@@ -243,5 +260,23 @@ describe('packaging du serveur Pi (docs/adr/0095 § 1, § 2, § 3, § 8)', () =>
     expect(conf).toContain('#clear Unattended-Upgrade::Origins-Pattern');
     expect(conf).toContain('-security,label=Debian-Security');
     expect(conf).not.toMatch(/codename=\$\{distro_codename\},label=Debian"/);
+  });
+
+  it('activation : service, unité path et unattended-upgrades ; garde du mot de passe initial', () => {
+    const run00 = read('packaging/pi/pi-gen/stage-bpm/00-install/00-run.sh');
+    expect(run00).toMatch(
+      /systemctl enable bpm-escrime-server\.service bpm-escrime-update\.path unattended-upgrades/
+    );
+    expect(run00).toContain('BPM_ACCEPT_DEFAULT_ADMIN:?');
+    const conf = read(
+      'packaging/pi/pi-gen/stage-bpm/00-install/files/52bpm-unattended-security-only'
+    );
+    expect(conf).toContain('APT::Periodic::Unattended-Upgrade "1"');
+    const path_ = read('packaging/pi/systemd/bpm-escrime-update.path');
+    expect(path_).toContain('PathExists=/var/lib/bpm-escrime/update/pending.deb');
+    expect(path_).toContain('Unit=bpm-escrime-update.service');
+    expect(read('packaging/pi/systemd/bpm-escrime-update.service')).toContain(
+      'ExecStart=/usr/lib/bpm-escrime/bpm-escrime-apply-update'
+    );
   });
 });

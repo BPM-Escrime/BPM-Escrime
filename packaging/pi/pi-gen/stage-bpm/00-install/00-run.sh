@@ -2,6 +2,9 @@
 # Étage pi-gen : installe le .deb arm64 de la même version et active le service. Le .deb porte
 # l'assistant de mise à jour et les unités systemd : aucun code propre à l'image, aucun compte avec
 # mot de passe, aucune clé SSH ; SSH reste désactivé.
+# Garde : sans mot de passe `admin` aléatoire par appareil, l'image démarrerait avec `admin` / `admin`.
+# À retirer avec le lot qui livre ce mot de passe ; ne jamais le positionner dans la CI de release.
+: "${BPM_ACCEPT_DEFAULT_ADMIN:?image refusée : mot de passe initial aléatoire non livré}"
 : "${BPM_DEB:?chemin du .deb arm64 (artefact de la release)}"
 install -m 644 "$BPM_DEB" "${ROOTFS_DIR}/tmp/bpm-escrime.deb"
 install -m 644 files/52bpm-unattended-security-only "${ROOTFS_DIR}/etc/apt/apt.conf.d/52bpm-unattended-security-only"

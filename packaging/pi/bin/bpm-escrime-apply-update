@@ -94,13 +94,14 @@ fi
 cp --no-dereference -f "$CURRENT" "$PREVIOUS"
 
 # 3. Installation puis redémarrage
-since="$(date '+%Y-%m-%d %H:%M:%S')"
 if ! $INSTALL_CMD "$PENDING"; then
   log "installation échouée : retour au paquet précédent"
   $INSTALL_CMD "$PREVIOUS" && "$SYSTEMCTL" restart "$SERVICE"
   discard_pending
   exit 1
 fi
+# « Prêt » compté seulement s'il suit le redémarrage demandé ici, pas un ancien service
+since="$(date '+%Y-%m-%d %H:%M:%S')"
 "$SYSTEMCTL" restart "$SERVICE"
 
 # 4. Le service doit annoncer « prêt » dans le délai, sinon retour arrière
