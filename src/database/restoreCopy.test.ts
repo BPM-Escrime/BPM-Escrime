@@ -7,6 +7,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { afterEach, describe, expect, it } from 'vitest';
+import { isEncryptedDatabaseFile } from './encryption';
 import { DatabaseManager } from './index';
 import { ALL_MIGRATIONS } from './migrations/migrations';
 import { RestoreCopyError } from './restoreCopy';
@@ -95,7 +96,18 @@ describe('replaceWithPlainCopy', () => {
     c.prepare('DELETE FROM schema_migrations WHERE version = ?').run(MAX);
     c.close();
     expect(() => db.replaceWithPlainCopy(copy)).not.toThrow();
-    expect(fs.existsSync(path.join(dir, 'bellepoule.db'))).toBe(true);
+    // Le fichier remplacé est déjà chiffré (jamais en clair sur le disque) ...
+    expect(isEncryptedDatabaseFile(path.join(dir, 'bellepoule.db'))).toBe(true);
+    // ... et à la réouverture les migrations habituelles ramènent le schéma à la version du moteur
+    const again = await open(dir);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const top = (
+      (again as any).db.prepare('SELECT MAX(version) AS v FROM schema_migrations').get() as {
+        v: number;
+      }
+    ).v;
+    expect(top).toBe(MAX);
+    again.close();
   });
 
   it('copie plus récente que le moteur : refus, base ouverte et intacte', async () => {

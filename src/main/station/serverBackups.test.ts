@@ -242,4 +242,10 @@ describe('câblage du processus (ADR-0106 § 5)', () => {
     expect(read('src/main/main.ts')).toContain('remoteServerActive: () => remoteServers.size > 0');
     expect(read('src/main/stationPort.ts')).toContain('opts.remoteServerActive?.()');
   });
+
+  it('épreuve ouverte ou servie : contrôle relié à isCompetitionBusy', () => {
+    expect(read('src/main/stationPort.ts')).toContain(
+      'opts.db.getAllCompetitions().some(c => opts.isCompetitionBusy(c.id))'
+    );
+  });
 });
