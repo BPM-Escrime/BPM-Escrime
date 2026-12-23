@@ -121,11 +121,11 @@ npm run e2e:debug                                 # mode debug
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
-| `src/database/` | 42 | 386 |
-| `src/main/` | 274 | 2778 |
+| `src/database/` | 43 | 390 |
+| `src/main/` | 275 | 2801 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 70 | 389 |
-| `src/renderer/components/` | 235 | 1615 |
+| `src/renderer/components/` | 235 | 1620 |
 | E2E Playwright (`e2e/`) | 30 | 71 |
 | `src/remote/` | 75 | 586 |
 | `src/renderer/api/` | 10 | 48 |
@@ -144,9 +144,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1083** | **9574** |
+| **Total** | **1085** | **9606** |
 
-Unitaires : 1053 fichiers, 9503 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1055 fichiers, 9535 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3180,6 +3180,17 @@ Unitaires : 1053 fichiers, 9503 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/database/restoreCopy.test.ts</code> — 4 tests</summary>
+
+- **replaceWithPlainCopy**
+  - rend le contenu de la copie, garde les réglages en cours, rechiffre à la réouverture
+  - copie d’une version plus ancienne du schéma : acceptée (les migrations s’appliquent au démarrage)
+  - copie plus récente que le moteur : refus, base ouverte et intacte
+  - copie illisible ou sans réglages : refus, base intacte
+
+</details>
+
+<details>
 <summary><code>src/database/validation.test.ts</code> — 88 tests</summary>
 
 - **ValidationError**
@@ -4013,7 +4024,7 @@ Unitaires : 1053 fichiers, 9503 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/engine/api/wsServerMode.test.ts</code> — 19 tests</summary>
+<summary><code>src/main/engine/api/wsServerMode.test.ts</code> — 20 tests</summary>
 
 - **--server : fonctions du poste au rôle admin (ADR-0060)**
   - admin accède aux fonctions du poste (listStationAccounts, getStationSettings)
@@ -4028,6 +4039,8 @@ Unitaires : 1053 fichiers, 9503 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - **espace disque du serveur à la console web (ADR-0095 § 10)**
   - getServerDiskUsage : servie à admin en --server, refusée aux autres rôles et hors --server
 - **mise à jour du serveur à la console web (ADR-0095 § 5)**
+  - %s : servie à admin en --server, refusée aux autres rôles et hors --server _(each)_
+- **sauvegardes du serveur à la console web (ADR-0106 § 1)**
   - %s : servie à admin en --server, refusée aux autres rôles et hors --server _(each)_
 - **assistant de premier démarrage à la console web (docs/adr/0099 § 6)**
   - %s : servie à admin en --server, refusée à tout autre rôle et hors --server _(each)_
@@ -5249,7 +5262,7 @@ Unitaires : 1053 fichiers, 9503 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/station.test.ts</code> — 54 tests</summary>
+<summary><code>src/main/engine/commands/station.test.ts</code> — 55 tests</summary>
 
 - lit les valeurs par défaut, modifie puis relit
 - feuilles de match : matchs déjà saisis exclus par défaut, réglage du poste (#2493)
@@ -5264,6 +5277,7 @@ Unitaires : 1053 fichiers, 9503 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - dossiers de l’agent : défauts du poste, retrait
 - getServerDiskUsage : volume du dossier de données, avertissement à 80 % (ADR-0095 § 10)
 - installServerUpdate : le compte auteur (identifiant seulement) est transmis au moteur (ADR-0096 § 5)
+- restoreServerBackup : nom, compte et SESSION de l’appelant transmis au moteur (ADR-0106 § 3 et 6)
 - dossier de sauvegarde : lu, puis remis au défaut (#2134)
 - setBackupDir (docs/adr/0030) : dossier existant enregistré ; absent ou relatif refusé
 - setBackupDir : dossier en lecture seule refusé
@@ -5304,7 +5318,7 @@ Unitaires : 1053 fichiers, 9503 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - n'écrit ni rôle ni mot de passe, ni journal de sécurité ; journal ordinaire sans secret (§§ 6, 7)
   - sans adresse d’appelant (hors réseau) : plage refusée
 - **contrat du poste**
-  - 93 opérations (dont 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage\_accounts, tous avec un gestionnaire
+  - 95 opérations (dont 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage\_accounts, tous avec un gestionnaire
 - **listPlaceSuggestions (docs/adr/0026)**
   - texte nettoyé transmis au port, langue par défaut fr
   - texte trop court : refus du contrat ; poste sans service : indisponible
@@ -7732,6 +7746,35 @@ Unitaires : 1053 fichiers, 9503 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/main/station/serverBackups.test.ts</code> — 20 tests</summary>
+
+- **liste**
+  - copies des deux dossiers, avec leur sorte ; hors image : unavailable
+- **restauration**
+  - copie de sécurité d’abord, remplacement, journal avec compte, redémarrage
+  - aucun chemin accepté : nom hors liste ou avec chemin → refus, rien touché
+  - épreuve ou serveur distant occupé : refus restore\_busy, rien touché
+  - autre session connectée : refus ; la session de l’appelant (par son identifiant de session) est exclue
+  - session ou épreuve apparue pendant la copie de sécurité : recontrôlée avant de remplacer
+  - copie de sécurité impossible : refus, aucun remplacement
+  - copie inutilisable (RestoreCopyError) : refus avec motif, pas de redémarrage
+  - hors image : refus journalisé avec le compte, sans le nom saisi
+  - échec après fermeture de la base : le service redémarre quand même
+  - rotation après remplacement : garde 3 copies et JAMAIS la copie choisie
+  - journal : un refus porte le compte et le nom de la copie trouvée dans la liste
+  - rotation aussi après un refus de copie inutilisable : jamais plus de 3 copies de sécurité
+  - comptes du poste non touchés par une restauration
+  - journal : un refus porte le compte auteur, jamais le nom saisi par le client
+- **câblage du processus (ADR-0106 § 5)**
+  - sortie à code non nul, relancée par le service (Restart=on-failure)
+  - serveur distant actif (épreuve, entraînement) : refus câblé sur le registre
+  - mise à jour en attente : contrôle relié à updatePending
+  - sessions connectées : contrôle relié à la liste des sessions du serveur web
+  - épreuve ouverte ou servie : contrôle relié à isCompetitionBusy
+
+</details>
+
+<details>
 <summary><code>src/main/station/serverUpdate.test.ts</code> — 20 tests</summary>
 
 - **choix du paquet (règle pure)**
@@ -7761,13 +7804,15 @@ Unitaires : 1053 fichiers, 9503 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/station/serverUpdatePort.test.ts</code> — 4 tests</summary>
+<summary><code>src/main/station/serverUpdatePort.test.ts</code> — 5 tests</summary>
 
 - **mise à jour du serveur : branchement réel**
   - image : dépôt dans \<base\>/update et sauvegarde datée faite avant, pending.deb en dernier
   - sans BPM\_ESCRIME\_IMAGE : non pris en charge, aucune requête, aucun dépôt
   - base par défaut : /var/lib/bpm-escrime, relue par l’assistant root
   - liste des releases lue en pages de 30 (pas seulement la première page par défaut)
+- **mise à jour en attente (docs/adr/0106 § 3)**
+  - dépôt update/ non vide = en attente ; absent ou vide = non
 
 </details>
 
@@ -9383,7 +9428,7 @@ Unitaires : 1053 fichiers, 9503 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/ClientServerSettingsSection.test.tsx</code> — 19 tests</summary>
+<summary><code>src/renderer/components/ClientServerSettingsSection.test.tsx</code> — 24 tests</summary>
 
 - **mode serveur (docs/adr/0029)**
   - désactivé par défaut, port 8065 ; activé : adresse, empreinte en infobulle
@@ -9400,6 +9445,12 @@ Unitaires : 1053 fichiers, 9503 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - à jour : message, aucune proposition
   - refus de la mise à jour : code traduit, pas de message brut
   - hors image : section absente
+- **restauration d’une sauvegarde depuis la console (ADR-0106)**
+  - liste les copies ; la confirmation prévient, rien n’est envoyé avant elle
+  - confirmer : commande avec le NOM de la copie (jamais un chemin), redémarrage annoncé
+  - refus du serveur utilisé : code traduit, pas de message brut
+  - hors image : aucune liste demandée, section absente
+  - hors image ou sans copie : section absente
 - **comptes des postes clients (docs/adr/0029)**
   - sans compte : poste seul ; compte créé pour toutes les épreuves
   - rôle présélectionné à la création : le rôle par défaut du poste (ADR-0099 § 3)
@@ -14209,7 +14260,7 @@ Unitaires : 1053 fichiers, 9503 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - **WsClient : coupures**
   - non connecté : envoi à la connexion ; sinon unavailable au délai, sans rien envoyer
   - coupure pendant l’appel, ou délai dépassé : unavailable
-  - opérations de mise à jour du serveur : délai long, pas le délai courant (ADR-0095)
+  - %s : délai long, pas le délai courant (ADR-0095, ADR-0106) _(each)_
 
 </details>
 
