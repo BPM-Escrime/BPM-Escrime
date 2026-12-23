@@ -123,6 +123,7 @@
   'referee.black_card_title': 'Schwarze Karte',
   'referee.black_card_desc':
     'Der Fechter verliert das Gefecht und wird vom Turnier ausgeschlossen. Die Turnierleitung wird automatisch gerufen.',
+  'referee.black_card_wait_dt': 'Technisches Direktorium gerufen. Bestätigen, sobald es da ist.',
   'referee.cancel': 'Abbrechen',
   'referee.black_card_confirm': 'Ausschluss bestätigen',
   'referee.coin_flip_winner': 'Losentscheid — Sieger:',
@@ -781,6 +782,7 @@
   'referee.fault_group_laser_1': 'Gruppe 1 — Weiß → Gelb → Gelb',
   'referee.fault_group_laser_2': 'Gruppe 2 — Gelb → Rot → Rot',
   'referee.fault_group_laser_3': 'Gruppe 3 — Direkt Rot',
+  'referee.fault_group_laser_4': 'Gruppe 4 — Schwarz',
   'referee.fault_group_olympic_1': 'Gruppe 1 — Gelb → Rot',
   'referee.fault_group_olympic_2': 'Gruppe 2 — Rot',
   'referee.fault_group_olympic_3': 'Gruppe 3 — Rot → Schwarz',
@@ -848,6 +850,7 @@
   'referee.fault_laser_3_02': 'Kämpfer stört die Ordnung in der Arena',
   'referee.fault_laser_3_03': 'Jede Person, die außerhalb der Arena die Ordnung stört',
   'referee.fault_laser_3_04': 'Unsportliches Verhalten',
+  'referee.fault_laser_4_01': 'Ablehnung einer Herausforderung',
   'results.page_title': 'Ergebnisse – BPM - Escrime',
   'results.loading': 'Ergebnisse werden geladen…',
   'results.error': 'Fehler: {{message}}',

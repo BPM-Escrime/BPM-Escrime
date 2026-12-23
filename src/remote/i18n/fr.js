@@ -121,6 +121,7 @@
   'referee.black_card_title': 'Carton Noir',
   'referee.black_card_desc':
     'Le combattant perd le combat et est exclu de la compétition. Le DT sera appelé automatiquement.',
+  'referee.black_card_wait_dt': 'DT appelé. Confirmez une fois le DT présent.',
   'referee.cancel': 'Annuler',
   'referee.black_card_confirm': "Confirmer l'élimination",
   'referee.coin_flip_winner': 'Tirage au sort — Vainqueur :',
@@ -779,6 +780,7 @@
   'referee.fault_group_laser_1': 'Groupe 1 — Blanc → Jaune → Jaune',
   'referee.fault_group_laser_2': 'Groupe 2 — Jaune → Rouge → Rouge',
   'referee.fault_group_laser_3': 'Groupe 3 — Rouge direct',
+  'referee.fault_group_laser_4': 'Groupe 4 — Noir',
   'referee.fault_group_olympic_1': 'Groupe 1 — Jaune → Rouge',
   'referee.fault_group_olympic_2': 'Groupe 2 — Rouge',
   'referee.fault_group_olympic_3': 'Groupe 3 — Rouge → Noir',
@@ -844,6 +846,7 @@
   'referee.fault_laser_3_02': "Combattant troublant l'ordre sur l'arène",
   'referee.fault_laser_3_03': "Toute personne troublant l'ordre hors de l'arène",
   'referee.fault_laser_3_04': 'Comportement antisportif',
+  'referee.fault_laser_4_01': "Refus d'un défi",
   'results.page_title': 'Résultats – BPM - Escrime',
   'results.loading': 'Chargement des résultats…',
   'results.error': 'Erreur : {{message}}',

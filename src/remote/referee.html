@@ -1574,14 +1574,14 @@
           <p id="black-card-fencer-name" class="inl-dc8ee3">—</p>
           <p id="black-card-cause" class="inl-93198c"><strong data-i18n="referee.black_card_direct">CARTON NOIR direct</strong></p>
           <p data-i18n="referee.black_card_desc" class="inl-6fc1be">Le combattant perd le combat et est exclu de la compétition. Le DT sera appelé automatiquement.</p>
+          <p id="black-card-wait-dt" data-i18n="referee.black_card_wait_dt" hidden>DT appelé. Confirmez une fois le DT présent.</p>
         </div>
         <div class="modal-buttons">
           <button class="modal-btn modal-btn-cancel" data-click="refereeApp.cancelBlackCard" data-i18n="referee.cancel">Annuler</button>
-          <button class="modal-btn modal-btn-confirm inl-981067" data-click="refereeApp.confirmBlackCard"><span data-icon="card"></span> <span data-i18n="referee.black_card_confirm">Confirmer l'élimination</span></button>
+          <button id="black-card-confirm" class="modal-btn modal-btn-confirm inl-981067" data-click="refereeApp.confirmBlackCard"><span data-icon="card"></span> <span data-i18n="referee.black_card_confirm">Confirmer l'élimination</span></button>
         </div>
       </div>
     </div>
-
     <!-- Overlay confirmation tirage au sort -->
     <div id="coin-flip-confirm">
       <div class="coin-flip-confirm-content">

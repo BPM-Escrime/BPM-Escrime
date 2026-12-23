@@ -1,0 +1,9 @@
+[Unit]
+Description=BPM - Escrime : mise à jour déposée par le serveur
+
+[Path]
+PathExists=/var/lib/bpm-escrime/update/pending.deb
+Unit=bpm-escrime-update.service
+
+[Install]
+WantedBy=multi-user.target

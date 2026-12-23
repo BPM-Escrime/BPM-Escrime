@@ -12,6 +12,7 @@ import {
 import { CARD_REASON_LABELS } from '../../shared/utils/cardSystem';
 import { PASSIVITY_STEPS } from '../../shared/domain/teams/passivityCardTypes';
 import {
+  blackCardAwaitsDtCall as sharedAwaitsDt,
   buildCard,
   getReasonsByGroupForWeapon,
   getWeaponCardConfig,
@@ -163,6 +164,16 @@ describe('refereeCards.js passivité', () => {
     expect(count).toBe(scores.length * fencers.length * fencers.length);
   });
 
+  it('blackCardAwaitsDtCall : parité avec le domaine (#2209)', () => {
+    for (const olympic of [true, false])
+      for (const training of [true, false])
+        for (const dtAnswered of [true, false]) {
+          const s = { olympic, training, dtAnswered };
+          expect(C.blackCardAwaitsDtCall(s)).toBe(sharedAwaitsDt(s));
+        }
+    expect(sharedAwaitsDt({ olympic: false, training: false, dtAnswered: false })).toBe(true);
+  });
+
   it('passivityCardAllowed : pas de carton P à 14:14, parité avec le domaine (#2214)', () => {
     expect(C.passivityCardAllowed({ scoreA: 14, scoreB: 14, scoreLimit: 15 })).toBe(false);
     expect(C.passivityCardAllowed({ scoreA: 14, scoreB: 13, scoreLimit: 15 })).toBe(true);
@@ -214,16 +225,17 @@ describe('refereeCards.js passivité', () => {
   });
 
   it('Sabre Laser : carton par groupe, parité tablette / domaine (#2209)', () => {
-    // 3e groupe : rouge, puis noir à la récidive (Livret 3 ASL) ; la suite s'arrête au noir
+    // 3e groupe : rouge, puis noir à la récidive (Livret 3 ASL) ; 4e : noir ; la suite s'arrête là
     const reasonOf: Record<number, CardReason> = {
       1: CardReason.COUNTER_ATTACK,
       2: CardReason.ESTOC,
       3: CardReason.BRUTALITY,
+      4: CardReason.REFUSAL,
     };
     const sequences: number[][] = [[]];
     for (let n = 0; n < 4; n++)
       for (const s of sequences.filter(q => q.length === n))
-        for (const g of [1, 2, 3]) sequences.push([...s, g]);
+        for (const g of [1, 2, 3, 4]) sequences.push([...s, g]);
     let count = 0;
     for (const seq of sequences.filter(q => q.length > 0)) {
       const domain: Card[] = [];

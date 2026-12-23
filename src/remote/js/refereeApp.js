@@ -874,10 +874,7 @@ class RefereeApp extends RefereeAppBase {
     }
   }
 
-  /**
-   * Score refusé par le poste (règle du score, tableau tiré, tour suivant joué… #2151) :
-   * rien n'est enregistré, le match reste en cours sur la tablette ; le DT corrige au poste.
-   */
+  /** Score refusé par le poste (#2151) : rien d'enregistré, match en cours, le DT corrige */
   async finishRefused(resp) {
     if (resp.status !== 409) return false;
     const body = await resp

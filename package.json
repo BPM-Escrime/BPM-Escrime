@@ -159,6 +159,14 @@
       "category": "Sports",
       "artifactName": "BPM-Escrime-${version}-linux-${arch}.${ext}"
     },
+    "deb": {
+      "fpm": [
+        "packaging/pi/bin/bpm-escrime-apply-update=/usr/lib/bpm-escrime/bpm-escrime-apply-update",
+        "packaging/pi/systemd/bpm-escrime-server.service=/lib/systemd/system/bpm-escrime-server.service",
+        "packaging/pi/systemd/bpm-escrime-update.path=/lib/systemd/system/bpm-escrime-update.path",
+        "packaging/pi/systemd/bpm-escrime-update.service=/lib/systemd/system/bpm-escrime-update.service"
+      ]
+    },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
