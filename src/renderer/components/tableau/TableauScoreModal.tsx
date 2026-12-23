@@ -18,7 +18,6 @@ import { ReasonButton } from '../common/ReasonButton';
 import { Ban, ClipboardList, Coins, Pause } from 'lucide-react';
 import { Icon } from '../common/Icon';
 import { useAutoFitHeight } from '../../hooks/useAutoFitHeight';
-import { tableauLeftSide, type TableauSide } from './tableauScoreSides';
 
 interface TableauScoreModalProps {
   /** Épreuve : liste et annulation des cartons du match (docs/adr/0104) */
@@ -84,17 +83,16 @@ const TableauScoreModalComponent: React.FC<TableauScoreModalProps> = ({
   const fencerName = (f: TableauMatch['fencerA']) =>
     f ? `${f.lastName} ${f.firstName}`.trim() : '';
 
-  // Position sur la piste : second appelé à gauche, gaucher à gauche face à un droitier (#1826)
-  const leftKey = tableauLeftSide(match);
-  const sideOf = (key: TableauSide) => ({
+  // Ordre de l'appel : premier appelé à gauche, comme en poules (#2970)
+  const sideOf = (key: 'A' | 'B') => ({
     key,
     fencer: key === 'A' ? match.fencerA : match.fencerB,
     score: key === 'A' ? editScoreA : editScoreB,
     setScore: key === 'A' ? setEditScoreA : setEditScoreB,
     victory: key === 'A' ? victoryA : victoryB,
   });
-  const left = sideOf(leftKey);
-  const right = sideOf(leftKey === 'A' ? 'B' : 'A');
+  const left = sideOf('A');
+  const right = sideOf('B');
   const limit = isUnlimitedScore ? 999 : maxScore;
   // « V » tapé dans une case = score maximum (Sabre Laser : match au temps, pas de score max)
   const victoryFillsMax = !isUnlimitedScore && maxScore > 0;
@@ -186,7 +184,7 @@ const TableauScoreModalComponent: React.FC<TableauScoreModalProps> = ({
           </h3>
         </div>
         <div className="modal-body is-a48125">
-          {/* Ligne unique : position réelle sur la piste (#1826) */}
+          {/* Ligne unique : ordre de l'appel des matchs (#2970) */}
           <div className="is-cef216">
             {/* Tireur gauche */}
             <div className="is-b3689a">

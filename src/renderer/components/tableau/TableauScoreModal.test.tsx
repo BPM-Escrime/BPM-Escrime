@@ -47,20 +47,22 @@ describe('TableauScoreModal', () => {
     expect(screen.getByText(/Martin/)).toBeInTheDocument();
   });
 
-  it('saisir un score à droite appelle setEditScoreA (premier appelé à droite, #1826)', () => {
+  it('premier appelé à gauche, second à droite (#2970)', () => {
     const { props, utils } = setup();
-    const inputs = utils.baseElement.querySelectorAll('input[type="number"]');
-    fireEvent.change(inputs[1], { target: { value: '15' } });
+    const [left, right] = Array.from(utils.baseElement.querySelectorAll('input[type="number"]'));
+    fireEvent.change(left, { target: { value: '15' } });
+    fireEvent.change(right, { target: { value: '7' } });
     expect(props.setEditScoreA).toHaveBeenCalledWith('15');
+    expect(props.setEditScoreB).toHaveBeenCalledWith('7');
   });
 
-  it('gaucher contre droitier : le gaucher reste à gauche (#1826)', () => {
+  it('gaucher en second appelé : reste à droite (#2970)', () => {
     const { props, utils } = setup({
-      match: { ...match, fencerA: { ...match.fencerA, handedness: 'L' } },
+      match: { ...match, fencerB: { ...match.fencerB, handedness: 'L' } },
     } as never);
     const inputs = utils.baseElement.querySelectorAll('input[type="number"]');
-    fireEvent.change(inputs[0], { target: { value: '7' } });
-    expect(props.setEditScoreA).toHaveBeenCalledWith('7');
+    fireEvent.change(inputs[1], { target: { value: '7' } });
+    expect(props.setEditScoreB).toHaveBeenCalledWith('7');
   });
 
   it('Valider déclenche onSubmit', () => {
@@ -83,9 +85,9 @@ describe('TableauScoreModal', () => {
     expect(a).toHaveFocus();
     fireEvent.keyDown(a, { key: 'Tab' });
     fireEvent.keyDown(b, { key: 'Enter' });
-    // Gauche = second appelé (B), droite = premier appelé (A) (#1826)
-    expect(props.setEditScoreB).toHaveBeenCalledWith('15');
-    expect(props.setEditScoreA).toHaveBeenCalledWith('12');
+    // Gauche = premier appelé (A), droite = second appelé (B) (#2970)
+    expect(props.setEditScoreA).toHaveBeenCalledWith('15');
+    expect(props.setEditScoreB).toHaveBeenCalledWith('12');
     expect(props.onSubmit).toHaveBeenCalledTimes(1);
   });
 
@@ -175,14 +177,14 @@ describe('TableauScoreModal', () => {
       const { props, utils } = setup();
       const [left, right] = inputsOf(utils.baseElement);
       fireEvent.keyDown(right, { key: 'V' });
-      expect(props.setEditScoreA).toHaveBeenCalledWith('15');
-      fireEvent.keyDown(left, { key: 'v' });
       expect(props.setEditScoreB).toHaveBeenCalledWith('15');
+      fireEvent.keyDown(left, { key: 'v' });
+      expect(props.setEditScoreA).toHaveBeenCalledWith('15');
     });
 
     it('V suit le score maximum de la formule', () => {
       const { props, utils } = setup({ maxScore: 10 });
-      fireEvent.keyDown(inputsOf(utils.baseElement)[1], { key: 'V' });
+      fireEvent.keyDown(inputsOf(utils.baseElement)[0], { key: 'V' });
       expect(props.setEditScoreA).toHaveBeenCalledWith('10');
     });
 
@@ -199,7 +201,7 @@ describe('TableauScoreModal', () => {
         tieBreakByVictory: true,
         onVictoryChange,
       });
-      fireEvent.keyDown(inputsOf(utils.baseElement)[1], { key: 'V' });
+      fireEvent.keyDown(inputsOf(utils.baseElement)[0], { key: 'V' });
       expect(props.setEditScoreA).not.toHaveBeenCalled();
       expect(onVictoryChange).toHaveBeenCalledWith('A');
     });
