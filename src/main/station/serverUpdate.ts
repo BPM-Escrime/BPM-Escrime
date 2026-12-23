@@ -159,6 +159,11 @@ export function createServerUpdate(deps: ServerUpdateDeps): ServerUpdate {
         for (const name of [SERVER_UPDATE_DROP.sha256, SERVER_UPDATE_DROP.backup]) {
           if (!fs.existsSync(drop(SERVER_UPDATE_DROP.deb))) fs.rmSync(drop(name), { force: true });
         }
+        // Détail pour l'opérateur dans le journal du serveur ; l'écran traduit le code (ADR-0009)
+        logger.warn(
+          LogCategory.SYSTEM,
+          `[Mise à jour] refusée : ${e instanceof Error ? e.message : String(e)}`
+        );
         if (e instanceof CommandError) throw e;
         throw new CommandError('update_refused', 'Téléchargement de la mise à jour impossible');
       } finally {

@@ -243,6 +243,17 @@ describe('mise à jour du serveur depuis la console (ADR-0095 § 5 et 7)', () =>
     expect(screen.queryByRole('button', { name: 'Préparer la mise à jour' })).toBeNull();
   });
 
+  it('refus de la mise à jour : code traduit, pas de message brut', async () => {
+    installUpdate.mockRejectedValue(new ApiError('update_refused', 'SHA brut du moteur'));
+    render(<StationServerSettings />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Rechercher une mise à jour' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Préparer la mise à jour' }));
+    expect(
+      await screen.findByText(/Mise à jour impossible : Mise à jour refusée/)
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/SHA brut/)).toBeNull();
+  });
+
   it('hors image : section absente', async () => {
     serverUpdate = { ...serverUpdate, supported: false };
     render(<StationServerSettings />);

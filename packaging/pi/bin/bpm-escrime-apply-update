@@ -6,8 +6,8 @@
 # trouve est non fiable. Le script copie d'abord le fichier dans staging/ (réservé à root), refuse
 # lien symbolique et fichier non régulier, revérifie le SHA-256 sur la copie, garde le .deb précédent
 # (rollback/, réservé à root), installe depuis la copie, redémarre le service et attend l'annonce
-# « prêt ». Sinon il réinstalle le .deb précédent. Ne restaure pas les données : la sauvegarde faite
-# avant la mise à jour reste restaurable depuis la console.
+# « prêt ». Sinon il réinstalle le .deb précédent. Ne restaure pas les données : le serveur a gardé une
+# sauvegarde datée avant la mise à jour (sa restauration par la console n'est pas encore livrée).
 #
 # Chemins et commandes surchargeables par l'environnement : tests seulement.
 set -u

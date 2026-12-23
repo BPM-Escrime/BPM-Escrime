@@ -21,6 +21,12 @@ import { logger, LogCategory } from '../../shared/services/logger';
 /** Partie de Socket utilisée (tests : faux socket possible) */
 export type WsSocket = Pick<Socket, 'emit' | 'on' | 'off' | 'connected' | 'disconnect'>;
 
+/** Délais des opérations qui téléchargent ou interrogent Internet (mise à jour du serveur, ADR-0095) */
+const LONG_OPERATIONS_MS: Readonly<Record<string, number>> = {
+  getServerUpdate: 60_000,
+  installServerUpdate: 600_000,
+};
+
 export interface WsClientOptions {
   /** Délai de réponse d'un appel, en ms (10 s par défaut) */
   timeoutMs?: number;
@@ -60,6 +66,8 @@ export class WsClient implements BpmClient {
   }
 
   private send(name: string, input: unknown): Promise<never> {
+    // Opérations qui attendent le réseau du serveur : le délai courant les ferait échouer à tort
+    const timeoutMs = Math.max(this.timeoutMs, LONG_OPERATIONS_MS[name] ?? 0);
     return new Promise<never>((resolve, reject) => {
       const settle = (fn: () => void) => {
         clearTimeout(timer);
@@ -84,7 +92,7 @@ export class WsClient implements BpmClient {
       // Pas encore (ou plus) connecté : envoi à la connexion, dans le même délai
       const timer = setTimeout(
         () => fail(unavailable(this.socket.connected ? 'délai dépassé' : 'non connecté')),
-        this.timeoutMs
+        timeoutMs
       );
       if (this.socket.connected) emit();
       else this.queued.add(emit);

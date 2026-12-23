@@ -35,9 +35,10 @@ const START_ERROR_KEYS = {
   internal: 'apiError.internal',
 } as const;
 
-/** Refus de la mise à jour traduits (ADR-0009) ; `update_refused` garde le message du moteur */
+/** Refus de la mise à jour traduits (ADR-0009) ; le détail de `update_refused` est au journal du serveur */
 const UPDATE_ERROR_KEYS = {
   update_none: 'apiError.update_none',
+  update_refused: 'apiError.update_refused',
   update_unreachable: 'apiError.update_unreachable',
   unavailable: 'apiError.unavailable',
 } as const;

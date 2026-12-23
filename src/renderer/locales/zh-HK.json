@@ -5356,7 +5356,8 @@
     "referee_already_assigned": "裁判已在此場比賽，或角色已被佔用（劍道主裁判、視像）",
     "update_none": "穩定頻道沒有更新。",
     "update_unreachable": "無法連線至版本庫：請檢查伺服器的網絡連線。",
-    "unavailable": "此功能僅適用於 Raspberry Pi 映像。"
+    "unavailable": "此功能僅適用於 Raspberry Pi 映像。",
+    "update_refused": "更新被拒絕：套件、校驗碼或備份有問題（詳情見伺服器日誌）。"
   },
   "firstSetup": {
     "title": "伺服器首次啟動",

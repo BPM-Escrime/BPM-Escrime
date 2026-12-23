@@ -5356,7 +5356,8 @@
     "referee_already_assigned": "Den-barn dija er match-mañ, pe perzh kemeret dija (penn ar piste, video)",
     "update_none": "Hizivadur ebet er c'hanol stabil.",
     "update_unreachable": "Dihegerz eo depot ar handelvioù : gwiriit enlinenn ar servijer.",
-    "unavailable": "Arc'hwelet d'ar skeudenn Raspberry Pi eo ar fonksion-mañ."
+    "unavailable": "Arc'hwelet d'ar skeudenn Raspberry Pi eo ar fonksion-mañ.",
+    "update_refused": "Hizivadur nac'het : kudenn gant ar pakad, ar sevenadur-gwiriañ pe ar saveteadenn (munudoù e marilh ar servijer)."
   },
   "firstSetup": {
     "title": "Kregiñ kentañ ar servijer",
