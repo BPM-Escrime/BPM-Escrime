@@ -206,26 +206,12 @@ describe('TableauView', () => {
       );
     });
 
-    it('pistes : case sous chaque tour, cocher attribue les pistes (#2928)', async () => {
+    it('pistes : bouton sous chaque tour, ce tour seulement (#2928)', async () => {
       const spy = vi.fn();
-      render(<Host ranking={rankingOf(8)} onMatchesSpy={spy} arenaCount={2} />);
-      const boxes = await screen.findAllByRole('checkbox', { name: 'Assignation auto des pistes' });
-      expect(boxes).toHaveLength(3);
-      fireEvent.click(boxes[0]);
-      const last: TableauMatch[] = spy.mock.calls[spy.mock.calls.length - 1][0];
-      expect(last.some(m => m.arena != null)).toBe(true);
-    });
-
-    it('case des pistes mémorisée par épreuve ; au retour, pistes manuelles gardées (#2928)', async () => {
-      const name = 'Assignation auto des pistes';
-      const first = render(<Host ranking={rankingOf(8)} competitionId="c-strips" arenaCount={2} />);
-      fireEvent.click((await screen.findAllByRole('checkbox', { name }))[0]);
-      first.unmount();
-
-      const playable = (id: string, arena: number | null, position: number) =>
+      const playable = (id: string, round: number, position: number) =>
         ({
           id,
-          round: 4,
+          round,
           position,
           fencerA: fencer(position * 2 + 1),
           fencerB: fencer(position * 2 + 2),
@@ -233,23 +219,21 @@ describe('TableauView', () => {
           scoreB: null,
           winner: null,
           isBye: false,
-          arena,
+          arena: null,
         }) as unknown as TableauMatch;
-      const spy = vi.fn();
       render(
         <Host
           ranking={rankingOf(4)}
-          competitionId="c-strips"
           arenaCount={2}
-          initial={[playable('4-0', 2, 0), playable('4-1', null, 1)]}
+          initial={[playable('4-0', 4, 0), playable('2-0', 2, 0)]}
           onMatchesSpy={spy}
         />
       );
-      for (const box of await screen.findAllByRole('checkbox', { name })) expect(box).toBeChecked();
+      const buttons = await screen.findAllByRole('button', { name: 'Affecter les pistes' });
+      fireEvent.click(buttons[0]);
       const last: TableauMatch[] = spy.mock.calls[spy.mock.calls.length - 1][0];
-      expect(last.find(m => m.id === '4-0')?.arena).toBe(2);
-      expect(last.find(m => m.id === '4-1')?.arena).not.toBeNull();
-      localStorage.clear();
+      expect(last.find(m => m.id === '4-0')?.arena).not.toBeNull();
+      expect(last.find(m => m.id === '2-0')?.arena).toBeFalsy();
     });
 
     it('manques rendus par le moteur : affichés traduits', async () => {
@@ -303,7 +287,7 @@ describe('TableauView', () => {
     const cardTop = (col: HTMLElement) =>
       (col.lastElementChild!.firstElementChild!.firstElementChild as HTMLElement).style.top;
     expect(cardTop(third)).toBe(cardTop(final));
-    expect(third.querySelector('.tableau-round-strips')).toBeInTheDocument();
+    expect(within(third).getByText('Affecter les pistes')).toBeInTheDocument();
     fireEvent.click(within(third).getByText('Affecter les arbitres'));
     await waitFor(() =>
       expect(call).toHaveBeenCalledWith('assignReferees', {

@@ -32,10 +32,6 @@ interface TableauToolbarProps {
   tableauSize: number;
   rankingCount: number;
   arenaCount: number;
-  autoAssignArenas: boolean;
-  onAutoAssignToggle: (enabled: boolean) => void;
-  /** Case « Assignation auto » dans Options : vues sans en-tête de tour (#2928) */
-  autoAssignInMenu: boolean;
   replaceReferees: boolean;
   /** Absent : pas d'affectation d'arbitres par tour, case « Remplacer » masquée */
   onReplaceRefereesToggle?: (replace: boolean) => void;
@@ -57,9 +53,6 @@ const TableauToolbarComponent: React.FC<TableauToolbarProps> = ({
   tableauSize,
   rankingCount,
   arenaCount,
-  autoAssignArenas,
-  onAutoAssignToggle,
-  autoAssignInMenu,
   replaceReferees,
   onReplaceRefereesToggle,
   onBulkDeassign,
@@ -187,16 +180,6 @@ const TableauToolbarComponent: React.FC<TableauToolbarProps> = ({
               {arenaCount > 0 && (
                 <>
                   <span className="tableau-fab-section-label">{t('tableauToolbar.strips')}</span>
-                  {autoAssignInMenu && (
-                    <label className={`tt-fab-check${autoAssignArenas ? ' is-on' : ''}`}>
-                      <input
-                        type="checkbox"
-                        checked={autoAssignArenas}
-                        onChange={e => onAutoAssignToggle(e.target.checked)}
-                      />
-                      {t('tableauToolbar.auto_assign')}
-                    </label>
-                  )}
                   <button
                     className="tableau-fab-item tableau-fab-item--danger"
                     onClick={() => closeAndRun(onBulkDeassign)}

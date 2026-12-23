@@ -27,9 +27,6 @@ const renderToolbar = (onAutoFillScores = vi.fn()) => {
       tableauSize={8}
       rankingCount={8}
       arenaCount={0}
-      autoAssignArenas={false}
-      onAutoAssignToggle={vi.fn()}
-      autoAssignInMenu={false}
       replaceReferees={false}
       onBulkDeassign={vi.fn()}
       onAutoFillScores={onAutoFillScores}
@@ -86,9 +83,6 @@ const printProps = () => {
       tableauSize={16}
       rankingCount={12}
       arenaCount={2}
-      autoAssignArenas={false}
-      onAutoAssignToggle={vi.fn()}
-      autoAssignInMenu={false}
       replaceReferees={false}
       onBulkDeassign={vi.fn()}
       onAutoFillScores={vi.fn()}
@@ -123,16 +117,13 @@ describe('impression du tableau (docs/adr/0064)', () => {
 });
 
 describe('TableauToolbar : pistes et arbitres (#2928)', () => {
-  const open = (autoAssignInMenu: boolean) => {
+  const open = () => {
     const onReplace = vi.fn();
     render(
       <TableauToolbar
         tableauSize={8}
         rankingCount={8}
         arenaCount={2}
-        autoAssignArenas={false}
-        onAutoAssignToggle={vi.fn()}
-        autoAssignInMenu={autoAssignInMenu}
         replaceReferees={false}
         onReplaceRefereesToggle={onReplace}
         onBulkDeassign={vi.fn()}
@@ -149,17 +140,10 @@ describe('TableauToolbar : pistes et arbitres (#2928)', () => {
     return onReplace;
   };
 
-  it('« Remplacer » est dans Options ; pas l’assignation des pistes dans l’arbre', () => {
-    const onReplace = open(false);
+  it('« Remplacer » est dans Options ; pas de case d’assignation des pistes', () => {
+    const onReplace = open();
     fireEvent.click(screen.getByRole('checkbox', { name: fr.tableauReferee.round_replace }));
     expect(onReplace).toHaveBeenCalledWith(true);
-    expect(screen.queryByRole('checkbox', { name: fr.tableauToolbar.auto_assign })).toBeNull();
-  });
-
-  it('vue sans en-tête de tour : assignation des pistes dans Options', () => {
-    open(true);
-    expect(
-      screen.getByRole('checkbox', { name: fr.tableauToolbar.auto_assign })
-    ).toBeInTheDocument();
+    expect(screen.getAllByRole('checkbox')).toHaveLength(1);
   });
 });

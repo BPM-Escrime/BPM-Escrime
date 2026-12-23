@@ -16,7 +16,7 @@ import type { TrainingActivity, TrainingMatchRecord, TrainingServerInfo } from '
 
 const Nothing = z.void();
 
-/** Pistes du serveur d'entraînement (le serveur en ouvre 20 au plus) */
+/** Pistes du serveur d'entraînement (le serveur en ouvre 30 au plus) */
 const Strips = z.number().int().min(1).max(999);
 
 /** Règles libres du mode entraînement (Sabre Laser personnalisé) et démo autonome */

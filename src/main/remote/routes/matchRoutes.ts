@@ -95,6 +95,8 @@ export function registerMatchRoutes(ctx: MatchRouteContext): void {
         return res.status(404).json({ error: 'no_session' });
       }
 
+      // Tableau lancé : la tablette grise la signature des feuilles de poule (#2956)
+      const tableauStarted = ctx.sessionMatches.some(m => m.isTableau);
       const competitionId = ctx.session.competitionId;
       logger.info(LogCategory.NETWORK, `[RemoteScoreServer] CompetitionId: ${competitionId}`);
 
@@ -180,7 +182,7 @@ export function registerMatchRoutes(ctx: MatchRouteContext): void {
           `[RemoteScoreServer] ${matches.length} matchs de pool non terminés pour arène ${arenaId} (pool ${currentPoolId})`
         );
         if (matches.length > 0) {
-          return res.json({ matches, poolId: currentPoolId, poolName: null });
+          return res.json({ matches, poolId: currentPoolId, poolName: null, tableauStarted });
         }
       }
 
@@ -232,6 +234,7 @@ export function registerMatchRoutes(ctx: MatchRouteContext): void {
             ]),
             poolId: null,
             poolName: null,
+            tableauStarted,
           });
         }
       }
@@ -255,14 +258,14 @@ export function registerMatchRoutes(ctx: MatchRouteContext): void {
             status: m.status,
             isTableau: m.isTableau ?? false,
           }));
-        return res.json({ matches: queueMatches, poolId: null, poolName: null });
+        return res.json({ matches: queueMatches, poolId: null, poolName: null, tableauStarted });
       }
 
       logger.info(
         LogCategory.NETWORK,
         `[RemoteScoreServer] Aucun match disponible pour arène ${arenaId}`
       );
-      res.json({ matches: [], poolId: null, poolName: null });
+      res.json({ matches: [], poolId: null, poolName: null, tableauStarted });
     } catch (error) {
       logger.error(
         LogCategory.NETWORK,

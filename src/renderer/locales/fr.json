@@ -2564,7 +2564,7 @@
     "options_title": "Options du tableau",
     "options": "Options",
     "strips": "Pistes",
-    "auto_assign": "Assignation auto des pistes",
+    "assign_strips": "Affecter les pistes",
     "referees": "Arbitres",
     "unassign": "Désaffecter tout",
     "actions": "Actions",
