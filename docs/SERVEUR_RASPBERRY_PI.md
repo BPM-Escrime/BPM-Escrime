@@ -69,7 +69,7 @@ proposé sur l'image.
 
 ## Construire l'image
 
-L'étage pi-gen (arm64, exporté par `EXPORT_IMAGE`) est dans `packaging/pi/pi-gen/stage-bpm/`. `BPM_DEB` désigne le `.deb` arm64 de la release.
+L'étage pi-gen (arm64, exporté par `EXPORT_IMAGE`) est dans `packaging/pi/pi-gen/stage-bpm/`. Le `.deb` arm64 de la release est posé à côté de l'étage par la CI.
 L'image est produite par la CI, jamais à la main : après la création d'une release **stable** `vX.Y.Z`, le workflow
 « Image Raspberry Pi » télécharge le `.deb` arm64 de cette release, en vérifie la somme SHA-256 publiée par GitHub,
 construit l'image avec pi-gen et joint à la release `BPM-Escrime-X.Y.Z-raspberrypi-arm64.img.xz` et son `.sha256`.

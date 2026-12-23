@@ -39,6 +39,9 @@ jobs:
       REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # L'étage et la configuration sont ceux du tag : ils vont avec le .deb de cette version
+          ref: refs/tags/${{ inputs.tag }}
 
       - name: Contrôler le tag et la version de pi-gen
         run: |
@@ -76,13 +79,12 @@ jobs:
       - name: Préparer l'étage BPM
         run: |
           cp -r packaging/pi/pi-gen/stage-bpm pi-gen/stage-bpm
-          # Le .deb est lu dans le conteneur, où pi-gen se trouve sous /pi-gen
+          # Le .deb est lu par l'étage à côté de lui (stage-bpm/bpm-escrime.deb), sans variable d'environnement
           cp "$DEB_FILE" pi-gen/stage-bpm/bpm-escrime.deb
           cp packaging/pi/pi-gen/config pi-gen/config
-          {
-            echo "BPM_DEB=/pi-gen/stage-bpm/bpm-escrime.deb"
-            echo "DEPLOY_COMPRESSION=xz"
-          } >> pi-gen/config
+          echo "DEPLOY_COMPRESSION=xz" >> pi-gen/config
+          # Une seule image : celle de l'étage BPM, pas l'image « lite » du stage2
+          touch pi-gen/stage2/SKIP_IMAGES
 
       - name: Construire l'image
         working-directory: pi-gen
@@ -92,7 +94,7 @@ jobs:
         run: |
           set -e
           shopt -s nullglob
-          imgs=(pi-gen/deploy/*.img.xz)
+          imgs=(pi-gen/deploy/*bpm-escrime-server*.img.xz)
           test "${#imgs[@]}" -eq 1
           out="BPM-Escrime-${TAG#v}-raspberrypi-arm64.img.xz"
           cp "${imgs[0]}" "$out"

@@ -32,7 +32,13 @@ describe('workflow « Image Raspberry Pi »', () => {
     expect(step(/tag/i)).toContain("'^v[0-9]+\\.[0-9]+\\.[0-9]+$'");
     // Le tag passe par l'environnement, jamais interpolé dans un script
     expect(text).toContain('TAG: ${{ inputs.tag }}');
-    expect(text.match(/\$\{\{ inputs\.tag \}\}/g)).toHaveLength(1);
+    // Hors scripts (env, ref du checkout) : jamais dans un `run`
+    expect(text.match(/\$\{\{ inputs\.tag \}\}/g)).toHaveLength(2);
+    for (const s of steps) {
+      const run = s.split(/\n {8}run: /)[1] ?? '';
+      expect(run).not.toContain('inputs.tag');
+    }
+    expect(text).toContain('ref: refs/tags/${{ inputs.tag }}');
   });
 
   it('pi-gen épinglé par SHA complet : sans variable, le job s’arrête', () => {
@@ -58,8 +64,15 @@ describe('workflow « Image Raspberry Pi »', () => {
     const run = step(/Préparer/);
     expect(run).toContain('packaging/pi/pi-gen/stage-bpm');
     expect(run).toContain('packaging/pi/pi-gen/config');
-    expect(run).toContain('BPM_DEB=/pi-gen/stage-bpm/bpm-escrime.deb');
-    expect(read('packaging/pi/pi-gen/stage-bpm/00-install/00-run.sh')).toContain('"${BPM_DEB:?');
+    // pi-gen n'exporte pas les variables de config vers les scripts d'étage : le .deb est posé à côté
+    expect(run).toContain('cp "$DEB_FILE" pi-gen/stage-bpm/bpm-escrime.deb');
+    expect(run).not.toContain('BPM_DEB');
+    const stage = read('packaging/pi/pi-gen/stage-bpm/00-install/00-run.sh');
+    expect(stage).toContain('BPM_DEB="${BPM_DEB:-../bpm-escrime.deb}"');
+    // Une seule image : le stage2 n'exporte pas la sienne, la sélection vise l'image BPM
+    expect(run).toContain('touch pi-gen/stage2/SKIP_IMAGES');
+    expect(step(/joindre/)).toContain('*bpm-escrime-server*.img.xz');
+    expect(read('packaging/pi/pi-gen/config')).toContain('IMG_NAME=bpm-escrime-server');
     expect(read('packaging/pi/pi-gen/config')).toContain('stage-bpm');
   });
 
@@ -69,6 +82,17 @@ describe('workflow « Image Raspberry Pi »', () => {
     expect(run).toContain('sha256sum');
     expect(run).toContain('gh release upload "$TAG"');
     expect(run).toContain('"${#imgs[@]}" -eq 1');
+  });
+
+  it('refuse un tag dev ou rc : l’expression du workflow, exécutée', () => {
+    const re = new RegExp(/grep -Eq '(\^v\[0-9\]\+[^']*)'/.exec(step(/tag/i))![1]);
+    for (const ok of ['v3.1.0', 'v10.0.12']) expect(re.test(ok)).toBe(true);
+    for (const ko of ['v3.1.0-dev.4', 'v3.1.0-rc.2', 'v3.1', '3.1.0', 'v3.1.0 ; id', 'main'])
+      expect(re.test(ko)).toBe(false);
+  });
+
+  it('aucun second build du logiciel dans le workflow', () => {
+    expect(text).not.toMatch(/npm |npx |electron-builder|webpack/);
   });
 
   it('actions épinglées par SHA, aucun secret affiché', () => {
