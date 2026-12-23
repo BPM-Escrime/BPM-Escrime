@@ -392,4 +392,36 @@ describe('Onglet Arbitres : rôles et réglages d’affectation', () => {
       expect(sent).toMatchObject({ competitionId: 'c1', ...patch });
     }
   });
+
+  it('arbitre du même club qu’un tireur : avertissement de neutralité (docs/adr/0014)', () => {
+    const paris = referee('r1', 'Jean', 'Arbitre', 'available');
+    const bout = (club: string) =>
+      ({
+        id: 'm1',
+        number: 1,
+        round: 8,
+        status: MatchStatus.NOT_STARTED,
+        fencerA: { id: 'f1', firstName: 'Ana', lastName: 'DUPONT', club },
+        fencerB: { id: 'f2', firstName: 'Léo', lastName: 'MARTIN', club: 'Nice' },
+        referee: paris,
+      }) as unknown as Match;
+    const view = (club: string) => (
+      <RefereeManagerComponent
+        competition={competition}
+        referees={[paris]}
+        pools={[]}
+        matches={[bout(club)]}
+        onRefereesChange={onRefereesChange}
+        onAssignmentsChange={vi.fn()}
+      />
+    );
+    const warning = frT('refereeManager.conflict_warning', {
+      reasons: frT('refereeManager.reason_club'),
+    });
+    const { rerender } = render(view('Lyon'));
+    fireEvent.click(screen.getByRole('button', { name: 'Assignations' }));
+    expect(screen.queryByText(warning)).toBeNull();
+    rerender(view('Paris'));
+    expect(screen.getByText(warning)).toBeInTheDocument();
+  });
 });
