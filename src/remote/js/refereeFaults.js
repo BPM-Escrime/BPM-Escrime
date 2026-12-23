@@ -55,6 +55,11 @@ const FAULT_REASONS = [
       { key: 'referee.fault_laser_3_04', fr: 'Comportement antisportif' },
     ],
   },
+  {
+    group: 4,
+    labelKey: 'referee.fault_group_laser_4',
+    faults: [{ key: 'referee.fault_laser_4_01', fr: "Refus d'un défi" }],
+  },
 ];
 
 // Olympique (épée, fleuret, sabre) : pas de carton blanc (#1026). key traduite, fr enregistré (#1213).

@@ -199,6 +199,18 @@ const LASER_STEPS: Record<CardGroup, [CardType, CardType]> = {
   [CardGroup.GROUP_4]: [CardType.BLACK, CardType.BLACK],
 };
 
+/**
+ * Sabre Laser (#2209) : le noir de la tablette attend la réponse du DT à son appel.
+ * Ni en escrime olympique, ni à l'entraînement (personne à appeler).
+ */
+export function blackCardAwaitsDtCall(s: {
+  olympic: boolean;
+  training: boolean;
+  dtAnswered: boolean;
+}): boolean {
+  return !s.olympic && !s.training && !s.dtAnswered;
+}
+
 /** Type du carton dû, d'après les cartons du tireur (match, ou rencontre par équipes) */
 export function determineCardType(
   reason: CardReason,

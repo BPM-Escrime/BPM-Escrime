@@ -122,6 +122,7 @@
   'referee.black_card_title': 'Targeta negra',
   'referee.black_card_desc':
     'El tirador perd el combat i queda exclòs de la competició. Es cridarà automàticament el DT.',
+  'referee.black_card_wait_dt': 'DT cridat. Confirmeu quan hi sigui.',
   'referee.cancel': 'Cancel·lar',
   'referee.black_card_confirm': "Confirmar l'eliminació",
   'referee.coin_flip_winner': 'Sorteig — Guanyador:',
@@ -777,6 +778,7 @@
   'referee.fault_group_laser_1': 'Grup 1 — Blanca → Groga → Groga',
   'referee.fault_group_laser_2': 'Grup 2 — Groga → Vermella → Vermella',
   'referee.fault_group_laser_3': 'Grup 3 — Vermella directa',
+  'referee.fault_group_laser_4': 'Grup 4 — Negra',
   'referee.fault_group_olympic_1': 'Grup 1 — Groga → Vermella',
   'referee.fault_group_olympic_2': 'Grup 2 — Vermella',
   'referee.fault_group_olympic_3': 'Grup 3 — Vermella → Negra',
@@ -842,6 +844,7 @@
   'referee.fault_laser_3_02': "Combatent que altera l'ordre a l'arena",
   'referee.fault_laser_3_03': "Qualsevol persona que alteri l'ordre fora de l'arena",
   'referee.fault_laser_3_04': 'Conducta antiesportiva',
+  'referee.fault_laser_4_01': "Rebuig d'un desafiament",
   'results.page_title': 'Resultats – BPM - Escrime',
   'results.loading': 'Carregant resultats…',
   'results.error': 'Error: {{message}}',

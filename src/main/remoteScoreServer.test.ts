@@ -1164,6 +1164,16 @@ describe('RemoteScoreServer', () => {
       );
     });
 
+    it('réglage « carton noir » décoché : le noir de la tablette compte quand même (ADR-0028)', async () => {
+      (server as any).sessionBlackCardEnabled = false;
+      resetDtCalls();
+      await giveBlackCard();
+      expect(dtCallHandlers.listDtCalls({} as never, { competitionId: 'comp-1' })).toEqual([
+        expect.objectContaining({ reason: 'black_card', fencerId: 'a' }),
+      ]);
+      resetDtCalls();
+    });
+
     async function giveBlackCard() {
       mockDb.getFencer.mockReturnValueOnce({ id: 'a', status: 'Q' });
       const res = makeRes();

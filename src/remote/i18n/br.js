@@ -119,6 +119,7 @@
   'referee.black_card_title': 'Kartenn zu',
   'referee.black_card_desc':
     'Koll a ra an emganner an emgann hag ez eo skarzhet eus ar genstrivadeg. Galvet e vo ar RT ent emgefreek.',
+  'referee.black_card_wait_dt': 'Galvet eo an DT. Kadarnait pa vo erru.',
   'referee.cancel': 'Nullañ',
   'referee.black_card_confirm': 'Kadarnaat ar skarzhañ',
   'referee.coin_flip_winner': "Tennañ d'ar sord — Gounezer:",
@@ -773,6 +774,7 @@
   'referee.fault_group_laser_1': 'Strollad 1 — Gwenn → Melen → Melen',
   'referee.fault_group_laser_2': 'Strollad 2 — Melen → Ruz → Ruz',
   'referee.fault_group_laser_3': 'Strollad 3 — Ruz war-eeun',
+  'referee.fault_group_laser_4': 'Strollad 4 — Du',
   'referee.fault_group_olympic_1': 'Strollad 1 — Melen → Ruz',
   'referee.fault_group_olympic_2': 'Strollad 2 — Ruz',
   'referee.fault_group_olympic_3': 'Strollad 3 — Ruz → Du',
@@ -838,6 +840,7 @@
   'referee.fault_laser_3_02': 'Emganner o tirenkañ an urzh war an dachenn',
   'referee.fault_laser_3_03': 'Ne vern piv o tirenkañ an urzh er-maez eus an dachenn',
   'referee.fault_laser_3_04': "Emzalc'h dic'hoarierezh",
+  'referee.fault_laser_4_01': "Nac'hañ un dae",
   'results.page_title': 'Disoc’hoù – BPM - Escrime',
   'results.loading': 'O kargañ an disoc’hoù…',
   'results.error': 'Fazi : {{message}}',

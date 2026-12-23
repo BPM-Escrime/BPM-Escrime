@@ -340,14 +340,11 @@ export function registerMatchRoutes(ctx: MatchRouteContext): void {
       }
 
       // Carton noir : le combattant fautif est exclu de la compétition
-      // Ignoré si le carton noir n'est pas activé sur la compétition
+      // Toujours accepté : `blackCardEnabled` ne règle que l'affichage des boutons (ADR-0028)
       const blackCarded =
-        ctx.sessionBlackCardEnabled && (blackCardFencer === 'A' || blackCardFencer === 'B')
-          ? blackCardFencer
-          : null;
+        blackCardFencer === 'A' || blackCardFencer === 'B' ? blackCardFencer : null;
 
       // Carton noir donné par la tablette alors que l'appareil maître fait foi : refusé (#1829).
-      // Seulement si le carton noir est pris en compte (sinon le champ est ignoré, comme avant)
       if (
         blackCarded &&
         [...ctx.arenas.values()].some(

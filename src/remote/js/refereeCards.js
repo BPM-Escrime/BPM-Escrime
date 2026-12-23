@@ -21,7 +21,8 @@
    * Escrime olympique, numérotation FIE (t.165 à t.167, #2207) : 1er groupe jaune puis rouge
    * (rouge d'emblée après un rouge), 2e et 3e groupes rouge, noir à la récidive du 3e groupe
    * (t.167.2), confirmé comme le bouton N. Sabre Laser (Livret 3 ASL, #2209) : 1er groupe blanc puis
-   * jaune, 2e jaune puis rouge, 3e rouge puis noir (exclusion). Parité avec determineCardType
+   * jaune, 2e jaune puis rouge, 3e rouge puis noir (exclusion),
+   * 4e (refus d'un défi) noir. Parité avec determineCardType
    * (shared/domain/penalties/cards.ts) testée.
    */
   function cardFromGroup(group, ctx) {
@@ -32,6 +33,7 @@
     }
     if (group === 1) return count === 0 ? 'white' : 'yellow'; // après blanc et jaune, toujours jaune
     if (group === 2) return count === 0 ? 'yellow' : 'red';
+    if (group === 4) return 'black'; // refus d'un défi (#2209)
     return count === 0 ? 'red' : 'black'; // Groupe 3 : rouge, puis noir à la récidive
   }
 
@@ -86,6 +88,39 @@
       (prev.cardsA.length < app.cardsA.length || prev.cardsB.length < app.cardsB.length);
     if (kept) app.showNotification(window.T('referee.card_cancel_dt'));
     return kept;
+  }
+
+  // Copie de `blackCardAwaitsDtCall` (src/shared/domain/penalties/cards.ts, #2209)
+  function blackCardAwaitsDtCall(s) {
+    return !s.olympic && !s.training && !s.dtAnswered;
+  }
+
+  function needsDt(app) {
+    return blackCardAwaitsDtCall({
+      olympic: app.isModernFencing,
+      training: app.isTrainingMode,
+      dtAnswered: app.dtAckMatch === app.currentMatch?.id,
+    });
+  }
+
+  // Confirmation du noir ouverte : match suspendu et DT appelé, « Confirmer » attend sa réponse
+  function awaitDt(app) {
+    const waiting = needsDt(app);
+    const hint = document.getElementById('black-card-wait-dt');
+    const confirm = document.getElementById('black-card-confirm');
+    if (hint) hint.hidden = !waiting;
+    if (confirm) confirm.disabled = waiting;
+    if (!waiting) return;
+    if (app.timerRunning) app.toggleTimer();
+    // Bouton encore sur l'acquittement d'un autre match : le libérer pour appeler
+    if (app.dtCalledMatch !== app.currentMatch?.id) app._resetDTButton();
+    app.callDT();
+  }
+
+  // La réponse vaut pour le match de l'appel, pas pour celui affiché à son arrivée
+  function dtAcked(app) {
+    app.dtAckMatch = app.dtCalledMatch;
+    if (app._pendingBlackCardFencer) awaitDt(app);
   }
 
   function cardVibration(cardType) {
@@ -179,6 +214,10 @@
     sendCard,
     syncHistory,
     keepsCard,
+    blackCardAwaitsDtCall,
+    needsDt,
+    awaitDt,
+    dtAcked,
     cardVibration,
     nextPassivityCard,
     passivityCardAllowed,
