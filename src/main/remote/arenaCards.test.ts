@@ -55,6 +55,20 @@ const types = () => db.getCards(matchId).map(c => c.cardType);
     expect(db.eventLog.getSince(competitionId).map(e => e.source)).toEqual(['cyrano', 'cyrano']);
   });
 
+  it('carton P d’appareil au tableau : enregistré des deux côtés (ADR-0104 § 5)', () => {
+    const [a, b] = db.getFencersByCompetition(competitionId);
+    db.upsertTableauMatch({
+      competitionId,
+      matchId: '2-0',
+      round: 2,
+      position: 0,
+      fencerAId: a.id,
+      fencerBId: b.id,
+    });
+    recordDeviceMatchCards(db, { competitionId, matchId: '2-0' }, { A: ['p-red'], B: ['p-red'] });
+    expect(db.getCards(`${competitionId}-2-0`).map(c => c.cardType)).toEqual(['p-red', 'p-red']);
+  });
+
   it('match hors base (consolante) : carton d’appareil enregistré (ADR-0104 § 6)', () => {
     const [a, b] = db.getFencersByCompetition(competitionId);
     db.saveSessionState(competitionId, {

@@ -468,8 +468,8 @@ dans la fiche du tireur, abandon / forfait / exclusion (carton noir) d'un match 
 `recordScore`, `blackCard` compris) et retrait au tableau passent par les commandes
 (`useFencerWithdrawal`) ; repli local seulement hors moteur (`unsupported_format`, `unavailable`).
 Étape 3 faite : carton noir de la tablette (fin de match, fin hors arène) et exclusion signalée
-par l'appareil (statut E) passent par `recordScore` avec `specialStatus: 'exclusion'` et
-`blackCard` (score et retrait sous une commande, contrôle avant l'ACK compris) ; abandon de
+par l'appareil (statut E) passent par `giveMatchCard` avec `score` (carton, score et retrait sous
+une commande, [ADR-0104](adr/0104-cartons-individuels-moteur.md) ; contrôle avant l'ACK compris) ; abandon de
 l'appareil confirmé par le DT par `withdrawFencer` ; abandon / forfait / exclusion sur la feuille
 de poule par `recordScore` ; annulation du carton noir par `reinstateFencer`
 (`reinstateByCommand`), le match interrompu étant rouvert par l'arène. L'écran relit l'épreuve sur `journal:appended`

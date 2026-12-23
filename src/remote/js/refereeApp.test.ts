@@ -368,6 +368,28 @@ describe('appareil de piste maître (#1829) : chrono du serveur et cartons verro
     ]);
   });
 
+  it('carton P au tableau : un card_given par côté (ADR-0104 § 5)', async () => {
+    const { app, emittedData } = await lockedApp();
+    app.handleArenaUpdate({ cyrano: null });
+    const a = app as unknown as {
+      currentMatch: unknown;
+      matchStatus: string;
+      isModernFencing: boolean;
+      weapon: string;
+      addPassivityCard: () => void;
+    };
+    a.currentMatch = { id: 'm1', isTableau: true };
+    a.matchStatus = 'in_progress';
+    a.isModernFencing = true;
+    a.weapon = 'E';
+    a.addPassivityCard();
+    const sent = emittedData.filter(e => (e as { action?: string }).action === 'card_given');
+    expect(sent).toMatchObject([
+      { side: 'A', type: 'p-red' },
+      { side: 'B', type: 'p-red' },
+    ]);
+  });
+
   it('« Annuler » après un carton enregistré : ni carton retiré ni score rendu (ADR-0104)', async () => {
     const { app } = await lockedApp();
     app.handleArenaUpdate({ cyrano: null });
