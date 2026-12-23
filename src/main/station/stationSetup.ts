@@ -42,16 +42,21 @@ function sanitize(raw: unknown): StationSetup {
 
 export function readStationSetup(userDataDir: string): StationSetup {
   const file = path.join(userDataDir, FILE);
+  let fd: number | undefined;
   try {
-    const st = fs.statSync(file);
+    // Un seul descripteur pour la mesure et la lecture : pas de course entre les deux
+    fd = fs.openSync(file, 'r');
+    const st = fs.fstatSync(fd);
     const hit = cache.get(file);
     if (hit && hit.mtimeMs === st.mtimeMs && hit.size === st.size) return hit.value;
-    const value = sanitize(JSON.parse(fs.readFileSync(file, 'utf8')));
+    const value = sanitize(JSON.parse(fs.readFileSync(fd, 'utf8')));
     cache.set(file, { mtimeMs: st.mtimeMs, size: st.size, value });
     return value;
   } catch {
     cache.delete(file);
     return {};
+  } finally {
+    if (fd !== undefined) fs.closeSync(fd);
   }
 }
 
