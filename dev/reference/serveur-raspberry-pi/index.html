@@ -3055,8 +3055,8 @@ Le <code>.deb</code> arm64 de la release est la seule source : l'image Raspberry
 <p>Périmètre : cette page décrit ce qui est dans <code>packaging/pi/</code>. Les étapes marquées <strong>à valider</strong>
 n'ont pas été exécutées sur un Raspberry Pi réel. La console web (Paramètres → mode serveur) propose
 « Rechercher une mise à jour » puis « Préparer la mise à jour » à un compte <code>admin</code>. La recherche n'a lieu qu'à ce
-clic : le serveur ne contrôle jamais les versions en tâche de fond. Le workflow de release qui lance pi-gen n'est pas
-encore écrit.</p>
+clic : le serveur ne contrôle jamais les versions en tâche de fond. Le workflow qui construit l'image est écrit mais
+<strong>jamais exécuté</strong> : il demande qu'un mainteneur fixe la version de pi-gen (ci-dessous).</p>
 </blockquote>
 <h2 id="contenu-de-limage">Contenu de l'image<a class="headerlink" href="#contenu-de-limage" title="Permanent link">&para;</a></h2>
 <ul>
@@ -3109,8 +3109,16 @@ Au moindre échec (réseau, empreinte, sauvegarde), rien n'est déposé. Il n'in
 <p>La mise à jour n'est jamais installée sans action d'un compte <code>admin</code>. Le canal de développement n'est jamais
 proposé sur l'image.</p>
 <h2 id="construire-limage">Construire l'image<a class="headerlink" href="#construire-limage" title="Permanent link">&para;</a></h2>
-<p>L'étage pi-gen (arm64, exporté par <code>EXPORT_IMAGE</code>) est dans <code>packaging/pi/pi-gen/stage-bpm/</code>. <code>BPM_DEB</code> désigne le <code>.deb</code> arm64 de la release.
-L'image est produite par la CI de release, jamais à la main. <strong>À valider</strong> sur un Raspberry Pi 4 et 5.</p>
+<p>L'étage pi-gen (arm64, exporté par <code>EXPORT_IMAGE</code>) est dans <code>packaging/pi/pi-gen/stage-bpm/</code>. Le <code>.deb</code> arm64 de la release est posé à côté de l'étage par la CI.
+L'image est produite par la CI, jamais à la main : après la création d'une release <strong>stable</strong> <code>vX.Y.Z</code>, le workflow
+« Image Raspberry Pi » télécharge le <code>.deb</code> arm64 de cette release, en vérifie la somme SHA-256 publiée par GitHub,
+construit l'image avec pi-gen et joint à la release <code>BPM-Escrime-X.Y.Z-raspberrypi-arm64.img.xz</code> et son <code>.sha256</code>.
+Une pré-release (<code>-dev</code>, <code>-rc</code>) ne donne jamais d'image. Il peut aussi être lancé à la main pour une release stable
+existante (Actions → « Image Raspberry Pi » → tag).</p>
+<p>Avant le premier lancement, un mainteneur renseigne la variable de dépôt <code>PI_GEN_REF</code> : le SHA complet (40 caractères)
+du commit de pi-gen à utiliser. Sans elle, le workflow s'arrête, car aucune version flottante n'est acceptée. L'image
+est construite sur un exécuteur arm64 de GitHub. <strong>À valider</strong> : une première exécution complète, puis l'image sur un
+Raspberry Pi 4 et 5.</p>
 
 
 
