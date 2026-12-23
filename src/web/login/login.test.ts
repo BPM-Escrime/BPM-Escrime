@@ -65,6 +65,17 @@ afterEach(() => {
 });
 
 describe('page /login du poste (--server)', () => {
+  it('connexion : la marque « Plus tard » de l’assistant est effacée (docs/adr/0099 § 2)', async () => {
+    sessionStorage.setItem('bpm-first-setup-later', '1');
+    mockFetch(reply(200, { success: true, token: 'x' }));
+    await loadPage();
+    input('login-id', 'admin');
+    input('login-pwd', 'secret-1');
+    submit('login-form');
+    await vi.waitFor(() => expect(replace).toHaveBeenCalledWith('/'));
+    expect(sessionStorage.getItem('bpm-first-setup-later')).toBeNull();
+  });
+
   it('identifiants justes : connexion puis retour à l’accueil', async () => {
     mockFetch(reply(200, { success: true, token: 'x' }));
     await loadPage();
@@ -91,6 +102,7 @@ describe('page /login du poste (--server)', () => {
   });
 
   it('changement : nouveau mot de passe envoyé, puis connexion avec lui, puis accueil', async () => {
+    sessionStorage.setItem('bpm-first-setup-later', '1');
     mockFetch(
       reply(403, { success: false, error: 'password_change_required' }),
       reply(200, { success: true }),
@@ -105,6 +117,7 @@ describe('page /login du poste (--server)', () => {
     input('change-confirm', 'Nouveau-mot-2026');
     submit('change-form');
     await vi.waitFor(() => expect(replace).toHaveBeenCalledWith('/'));
+    expect(sessionStorage.getItem('bpm-first-setup-later')).toBeNull();
     expect(calls[1]).toEqual({
       url: '/api/station/password',
       body: { login: 'admin', password: 'admin', newPassword: 'Nouveau-mot-2026' },

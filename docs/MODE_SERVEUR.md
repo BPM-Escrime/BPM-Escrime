@@ -49,7 +49,17 @@ Hors `--server`, le poste de bureau ne sert que la connexion des comptes et `/ap
 - Toute requête d'une adresse hors du réseau autorisé (boucle locale et plage de l'assistant, sinon sous-réseaux des interfaces privées actives au démarrage) voit sa connexion coupée, jeton valide ou non, WebSocket compris. Aucune interface privée : la boucle locale seulement.
 - Connexion : 5 échecs consécutifs d'un compte depuis une adresse, puis verrou de 15 minutes (`429`, `Retry-After`) ; le verrou est propre au couple compte + adresse ; la limite de 5 tentatives par minute et par adresse de `LoginGuard` reste en vigueur ; le succès remet à zéro.
 - Chaque démarrage écrit dans le journal les interfaces écoutées et le réseau autorisé.
-- Sous-réseau autorisé : saisi par l'administrateur à l'assistant de premier démarrage (plage privée contenant l'adresse de son navigateur), enregistré dans `station-setup.json` du dossier de données ; appliqué sans redémarrage, les connexions ouvertes hors de la plage sont fermées. Sans plage choisie : sous-réseaux des interfaces privées actives. Pas encore livré : l'écran de l'assistant.
+- Sous-réseau autorisé : saisi par l'administrateur à l'assistant de premier démarrage (plage privée contenant l'adresse de son navigateur), enregistré dans `station-setup.json` du dossier de données ; appliqué sans redémarrage, les connexions ouvertes hors de la plage sont fermées. Sans plage choisie : sous-réseaux des interfaces privées actives.
+
+## Assistant de premier démarrage
+
+À la première connexion de l'`admin` (après le changement du mot de passe initial), l'application web propose un assistant en trois étapes, chacune passable :
+
+1. **Réseau autorisé** : une plage CIDR privée (de /8 à /32), proposée à partir des interfaces actives. Elle doit contenir l'adresse du navigateur qui la saisit ; depuis la boucle locale, passer l'étape (repli sur les interfaces privées). Une plage publique est refusée.
+2. **Rôle des nouveaux comptes** : rôle présélectionné à la création d'un compte (écran des comptes). Aucun compte existant n'est modifié.
+3. **Récapitulatif** : adresse du serveur, réseau retenu, rôle par défaut.
+
+« Plus tard » masque l'assistant pour la session ; il revient à la connexion suivante tant qu'il n'est pas terminé. L'assistant n'est jamais proposé aux autres rôles et ne bloque aucune fonction. La plage retenue s'applique tout de suite, sans redémarrage.
 
 ## Droits
 

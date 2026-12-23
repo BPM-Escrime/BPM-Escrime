@@ -61,9 +61,12 @@ const mcpStatus: McpStatus = {
   token: 'jeton',
 };
 
+const auditRecord = vi.fn();
+
 function stationPort(): StationPort {
   return {
     defaultAgentFolders: () => ['/home/dt/Documents'],
+    audit: { record: auditRecord } as unknown as StationPort['audit'],
     disk: { usage: () => measureDisk(dir) },
     // Même branchement que stationPort.ts, fichier réel du profil de test
     setup: {
@@ -404,7 +407,9 @@ d('Poste : réglages', () => {
         files: fs.readdirSync(dir).sort(),
       };
       const info = vi.spyOn(logger, 'info');
+      auditRecord.mockClear();
       await op('completeFirstSetup', { allowedSubnet: '192.168.1.0/24' }, at('192.168.1.20'));
+      expect(auditRecord).not.toHaveBeenCalled();
       expect(await op('getStationSettings')).toEqual(before.settings);
       // Seul station-setup.json apparaît : ni comptes, ni journal de sécurité
       expect(fs.readdirSync(dir).sort()).toEqual([...before.files, 'station-setup.json'].sort());

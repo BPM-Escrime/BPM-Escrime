@@ -71,6 +71,14 @@ const NOT_EXPOSED = [
   'get_tableau_signatures',
 ];
 
+describe('assistant de premier démarrage du serveur (docs/adr/0099 § 6)', () => {
+  it('aucun outil MCP pour getFirstSetup ni completeFirstSetup', () => {
+    const names = [...readNames(), ...writeNames()];
+    expect(names).not.toContain('get_first_setup');
+    expect(names).not.toContain('complete_first_setup');
+  });
+});
+
 const readNames = () => CONTRACT_MCP_TOOLS.read.map(t => t.name);
 const writeNames = () => CONTRACT_MCP_TOOLS.write.map(t => t.name);
 

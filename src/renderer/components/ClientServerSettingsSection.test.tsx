@@ -23,6 +23,7 @@ let create: Mock<(input: any) => Promise<unknown>>;
 let remove: Mock<(input: any) => Promise<unknown>>;
 let update: Mock<(input: any) => Promise<unknown>>;
 let server: StationServerStatus;
+let defaultRole = 'assistant';
 let setServer: Mock<(input: any) => Promise<StationServerStatus>>;
 let disk: {
   totalBytes: number;
@@ -35,6 +36,7 @@ let disk: {
 beforeEach(() => {
   showToast.mockReset();
   accounts = [];
+  defaultRole = 'assistant';
   create = vi.fn(async (input: any) => {
     if (input.password.length < 8) {
       throw new ApiError('weak_password', 'Mot de passe trop court');
@@ -83,6 +85,7 @@ beforeEach(() => {
       updateStationServerSettings: setServer,
       updateStationAccount: update,
       listStationAccounts: async () => ({ accounts: [...accounts] }),
+      getDefaultAccountRole: async () => ({ roleId: defaultRole }),
       createStationAccount: create,
       deleteStationAccount: remove,
     }),
@@ -208,6 +211,17 @@ describe('comptes des postes clients (docs/adr/0029)', () => {
     fireEvent.click(screen.getByLabelText('Supprimer le compte'));
     await screen.findByText('Aucun compte : poste seul');
     expect(remove).toHaveBeenCalledWith(expect.objectContaining({ accountId: 'a1' }));
+  });
+
+  it('rôle présélectionné à la création : le rôle par défaut du poste (ADR-0099 § 3)', async () => {
+    defaultRole = 'checkIn';
+    renderPanel();
+    await waitFor(() => expect(screen.getByLabelText('Rôle')).toHaveValue('checkIn'));
+  });
+
+  it('rôle par défaut absent ou refusé : assistant présélectionné', async () => {
+    renderPanel();
+    expect(await screen.findByLabelText('Rôle')).toHaveValue('assistant');
   });
 
   it('portée d’arme du Mode Club : armes choisies, envoyées en portées weapon', async () => {
