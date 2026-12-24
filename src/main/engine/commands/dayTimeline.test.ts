@@ -529,6 +529,11 @@ d('getDayTimeline : ressources, matchs et pistes (docs/adr/0111)', () => {
     const served = JSON.stringify(resources);
     expect(served).not.toContain('LIC-42');
     expect(served).not.toContain('Tom');
+
+    // Principal posé : plus de cible sur ce match
+    const refereeId = db.getRefereesByCompetition(comp.id)[0].id;
+    assignPoolReferee(ctx, comp.id, { matchId: '2-0', refereeId });
+    expect(getDayTimeline(ctx, day.id).resources.strips[1].target).toBeNull();
   });
 
   it('poule dédoublée : une cible par piste ; match terminé compté, non terminé ignoré', () => {
@@ -594,5 +599,25 @@ d('getDayTimeline : ressources, matchs et pistes (docs/adr/0111)', () => {
     db.settings.setDefaultVenue(venue.id);
     const day = db.eventDays.createDay({ name: 'Samedi', date: '2026-12-12', stripCount: 2 });
     expect(getDayTimeline(ctx, day.id).day.venueId).toBe(venue.id);
+  });
+
+  it('fenêtres lues par le moteur : arbitre en pause, piste hors service', () => {
+    const { day } = setup();
+    const referee = db.eventDays.listReferees(day.id)[0];
+    const at = new Date().toISOString();
+    const base = { start: null, end: null };
+    db.dayUnavailability.add(
+      day.id,
+      { ...base, resource: 'referee', dayRefereeId: referee.id, strip: null, reason: 'break' },
+      at
+    );
+    db.dayUnavailability.add(
+      day.id,
+      { ...base, resource: 'strip', dayRefereeId: null, strip: 2, reason: 'other' },
+      at
+    );
+    const { resources } = getDayTimeline(ctx, day.id);
+    expect(resources.referees[0].state).toBe('break');
+    expect(resources.strips[1].state).toBe('out_of_service');
   });
 });
