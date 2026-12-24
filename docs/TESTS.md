@@ -111,7 +111,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 100 | 1041 |
+| `src/shared/utils/` | 99 | 1008 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 22 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 179 | 2290 |
+| `src/shared/domain/` | 180 | 2324 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1091** | **9677** |
+| **Total** | **1091** | **9678** |
 
-Unitaires : 1061 fichiers, 9606 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1061 fichiers, 9607 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1859,62 +1859,6 @@ Unitaires : 1061 fichiers, 9606 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - éliminés des poules, ou les deux ; moins de 2 entrants : aucun match
 - **simulation : la consolante compte (docs/adr/0078)**
   - décompte et durée du tableau augmentés des matchs de la consolante
-
-</details>
-
-<details>
-<summary><code>src/shared/utils/suddenDeath.test.ts</code> — 33 tests</summary>
-
-- **checkChallengerSuddenDeath**
-  - **Déclenchement**
-    - se déclenche quand les 2 tireurs ont exactement 10 pts
-    - se déclenche si les 2 tireurs dépassent 10 pts
-  - **Non-déclenchement**
-    - ne se déclenche PAS si un seul tireur a 10+
-    - ne se déclenche PAS si personne n'a 10
-    - retourne mode null quand pas de déclenchement
-- **checkTimeoutSuddenDeath**
-  - **Déclenchement**
-    - retourne SUPPLEMENTARY\_TIME si scores \< 10 à égalité
-    - retourne SUPPLEMENTARY\_TIME si scores = 9 à égalité (sous le seuil)
-    - se déclenche même avec égalité à 0-0
-    - retourne SUDDEN\_DEATH\_TIMEOUT si scores = 10 à égalité
-    - retourne SUDDEN\_DEATH\_TIMEOUT si scores \> 10 à égalité
-  - **Non-déclenchement**
-    - ne se déclenche PAS si du temps reste
-    - ne se déclenche PAS si pas d'égalité (même temps = 0)
-- **isValidSuddenDeathTouch**
-  - **En mode Mort Subite**
-    - Zone C est VALIDE
-    - Zone A est INVALIDE (priorité seulement)
-    - Zone B est INVALIDE (priorité seulement)
-  - **En mode Temps Supplémentaire**
-    - Toutes les zones sont VALIDES (A, B, C)
-  - **En mode Normal**
-    - Toutes les zones sont VALIDES
-- **shouldEndMatch**
-  - **Mode Normal**
-    - termine si score atteint 15
-    - ne termine PAS si score \< 15
-    - respecte un maxScore personnalisé
-  - **Mode Temps Supplémentaire**
-    - termine dès qu'il y a un écart de score
-    - ne termine PAS s'il y a égalité
-  - **Mode Mort Subite**
-    - termine si Zone C et écart de score
-    - ne termine PAS si Zone C mais égalité
-    - ne termine PAS si Zone A/B
-- **drawWinner**
-  - retourne soit A soit B
-  - distribution aléatoire (sur 100 tirages)
-- **Constantes et formatage**
-  - durée mort subite = 30 secondes
-  - durée match = 180 secondes (3 min)
-  - formatSuddenDeathTime formate correctement
-  - getSuddenDeathRules retourne les règles
-- **isSupplementaryTime**
-  - retourne true pour SUPPLEMENTARY\_TIME
-  - retourne false pour les autres modes
 
 </details>
 
@@ -16530,6 +16474,63 @@ Unitaires : 1061 fichiers, 9606 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - tableau : taille du tour tirée de l’identifiant
   - poule : numéro connu de la session, sinon identifiant synthétique
   - phase inconnue : rien (l’écran garde « Piste N »)
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/match/suddenDeath.test.ts</code> — 34 tests</summary>
+
+- **checkChallengerSuddenDeath**
+  - **Déclenchement**
+    - se déclenche quand les 2 tireurs ont exactement 10 pts
+    - se déclenche si les 2 tireurs dépassent 10 pts
+  - **Non-déclenchement**
+    - ne se déclenche PAS si un seul tireur a 10+
+    - ne se déclenche PAS si personne n'a 10
+    - retourne mode null quand pas de déclenchement
+- **checkTimeoutSuddenDeath**
+  - **Déclenchement**
+    - retourne SUPPLEMENTARY\_TIME si scores \< 10 à égalité
+    - retourne SUPPLEMENTARY\_TIME si scores = 9 à égalité (sous le seuil)
+    - se déclenche même avec égalité à 0-0
+    - retourne SUDDEN\_DEATH\_TIMEOUT si scores = 10 à égalité
+    - retourne SUDDEN\_DEATH\_TIMEOUT si scores \> 10 à égalité
+  - **Non-déclenchement**
+    - ne se déclenche PAS si du temps reste
+    - ne se déclenche PAS si pas d'égalité (même temps = 0)
+- **isValidSuddenDeathTouch**
+  - **En mode Mort Subite**
+    - Zone C est VALIDE
+    - Zone A est INVALIDE (priorité seulement)
+    - Zone B est INVALIDE (priorité seulement)
+  - **En mode Temps Supplémentaire**
+    - Toutes les zones sont VALIDES (A, B, C)
+  - **En mode Normal**
+    - Toutes les zones sont VALIDES
+- **shouldEndMatch**
+  - **Mode Normal**
+    - termine si score atteint 15
+    - ne termine PAS si score \< 15
+    - respecte un maxScore personnalisé
+  - **Mode Temps Supplémentaire**
+    - termine dès qu'il y a un écart de score
+    - ne termine PAS s'il y a égalité
+  - **Mode Mort Subite**
+    - termine si Zone C et écart de score
+    - ne termine PAS si Zone C mais égalité
+    - ne termine PAS si Zone A/B
+- **drawWinner**
+  - retourne soit A soit B
+  - suit le hasard injecté
+  - distribution aléatoire (sur 100 tirages)
+- **Constantes et formatage**
+  - durée mort subite = 30 secondes
+  - durée match = 180 secondes (3 min)
+  - formatSuddenDeathTime formate correctement
+  - getSuddenDeathRules retourne les règles
+- **isSupplementaryTime**
+  - retourne true pour SUPPLEMENTARY\_TIME
+  - retourne false pour les autres modes
 
 </details>
 
