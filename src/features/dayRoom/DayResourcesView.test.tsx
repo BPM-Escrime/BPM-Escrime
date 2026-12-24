@@ -68,6 +68,39 @@ describe('DayResourcesView', () => {
     ]);
   });
 
+  it('match : assignReferee vise matchId ; avertissement confirmé : affecté', async () => {
+    call.mockResolvedValue({ warnings: ['non neutre'] });
+    confirm.mockResolvedValue(true);
+    const match = structuredClone(timeline);
+    match.resources.strips[0].target = {
+      competitionId: 'c1',
+      matchId: '2-0',
+      candidates: [{ refereeId: 'r1', name: 'T. Roux' }],
+    };
+    render(<DayResourcesView timeline={match} onChanged={vi.fn().mockResolvedValue(undefined)} />);
+    choose();
+    await waitFor(() => expect(call).toHaveBeenCalledTimes(2));
+    expect(call.mock.calls[1]).toEqual([
+      'assignReferee',
+      { competitionId: 'c1', matchId: '2-0', refereeId: 'r1' },
+    ]);
+  });
+
+  it('salle : colonne appareil ; refus : colonne absente', async () => {
+    const venue = structuredClone(timeline);
+    venue.day.venueId = 'v1';
+    devices.control.list.mockResolvedValue({
+      strips: [{ strip: 1, protocol: 'cyrano', link: 'online' }],
+    });
+    const view = render(<DayResourcesView timeline={venue} onChanged={vi.fn()} />);
+    await screen.findByText('stripControl.link_online');
+    view.unmount();
+    devices.control.list.mockRejectedValue(new Error('refus'));
+    render(<DayResourcesView timeline={venue} onChanged={vi.fn()} />);
+    await waitFor(() => expect(devices.control.list).toHaveBeenCalledTimes(2));
+    expect(screen.queryByText('dayRoom.res_col_device')).toBeNull();
+  });
+
   it('avertissement refusé : rien n’est écrit', async () => {
     call.mockResolvedValue({ warnings: ['non neutre'] });
     confirm.mockResolvedValue(false);

@@ -64,6 +64,31 @@ describe('dayResourcesOf', () => {
     expect(out.referees.map(r => r.state)).toEqual(['busy', 'absent', 'break', 'fencing', 'free']);
   });
 
+  it('priorité : absent avant pause, pause avant tireur ; occupation servie', () => {
+    const out = dayResourcesOf(
+      facts({
+        referees: [referee('gone'), referee('rest'), referee('busy')],
+        assignments: [
+          {
+            dayRefereeId: 'busy',
+            competitionId: 'c1',
+            competitionTitle: 'Épée',
+            refereeId: 'r',
+            kind: 'pool',
+            number: 3,
+            strip: 2,
+          },
+        ],
+        windows: [pause('gone', 'break'), pause('gone', 'departure'), pause('rest', 'break')],
+        fencing: new Set(['rest']),
+      })
+    );
+    expect(out.referees.map(r => r.state)).toEqual(['absent', 'break', 'busy']);
+    expect(out.referees[2].assignments).toEqual([
+      { competitionId: 'c1', competitionTitle: 'Épée', kind: 'pool', number: 3, strip: 2 },
+    ]);
+  });
+
   it('matchs arbitrés et dernier passage', () => {
     const out = dayResourcesOf(
       facts({

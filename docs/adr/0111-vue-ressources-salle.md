@@ -26,10 +26,12 @@ Aucune opération de lecture nouvelle, aucune table, aucune migration, aucun jou
   armes, `state` (`free`, `busy`, `break`, `absent`, `fencing`), occupations en cours,
   `matchesRefereed` et `lastMatchEnd` (principal, matchs terminés des épreuves de la journée).
   `busy` = règle de `getEventDayOverview` ; `break` = fenêtre de motif `break` couvrant
-  l'instant ; `absent` = toute autre fenêtre ; `fencing` = arbitre qui tire (ADR-0071).
+  l'instant ; `absent` = toute autre fenêtre ; `fencing` = arbitre qui tire (ADR-0071), créneaux de poule
+  seuls (§4 : le tableau reste une alerte).
   Priorité : `busy`, `absent`, `break`, `fencing`, `free`.
 - `strips[]` (1…N) : `state` (`free`, `busy`, `out_of_service`), épreuve, poule ou match en
-  cours. `out_of_service` = fenêtre de piste (ADR-0068) couvrant l'instant.
+  cours. `out_of_service` = fenêtre de piste (ADR-0068) couvrant l'instant, sur une
+  piste sans rencontre en cours (sinon `busy`).
 - Règle pure dans `shared/domain/dayTimeline` (ADR-0002).
 
 Données personnelles (ADR-0067 §2) : l'outil MCP `get_day_timeline` sert en plus le nom court et
@@ -37,6 +39,8 @@ le club des arbitres de la journée. Ni licence, ni nom complet.
 
 Appareil de piste connecté : lu par l'écran avec `listVenueStripControl` (`remote:admin`) quand
 la journée a une salle (`day.venueId` ajouté à la sortie) ; refus ou pas de salle : colonne absente.
+
+Amende l'ADR-0067 §2 (sortie, données personnelles) et l'ADR-0069 §1 (sélecteur de vue).
 
 ### 3. Affectation : commande existante `assignReferee`
 
@@ -50,6 +54,7 @@ Placer un travail en attente sur une piste libre reste `assignDayStrip`.
 
 ## Conséquences
 
+- Cible de tableau : tableau racine et consolantes (matchs visés par `assignReferee`).
 - `getDayTimeline` grossit (relu toutes les 5 s).
 - Tests : domaine (états et priorités, candidats), moteur, écran ; `docs/API_CONTRACT.md` et MCP.
 

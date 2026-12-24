@@ -35,7 +35,8 @@
 ### 1. Une vue « Plan » dans l'onglet Salle (réponse 1)
 
 - On ajoute à l'onglet Salle un sélecteur de vue « Simple · Plan » ; la vue simple reste celle par
-  défaut. Même relecture toutes les 5 s, même fenêtre détachable (ADR-0067 §6).
+  défaut. Même relecture toutes les 5 s, même fenêtre détachable (ADR-0067 §6). _(Amendé le
+  2026-12-24, [ADR-0111](0111-vue-ressources-salle.md) §1 : troisième vue « Ressources ».)_
 - La vue Plan montre :
   - un tableau des épreuves : poules (début–fin), tableau (début–fin), finale (≈ heure), fin
     estimée ; c'est l'équivalent textuel du Gantt (RGAA) ;

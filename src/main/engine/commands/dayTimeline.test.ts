@@ -16,6 +16,7 @@ import { getDayTimeline, getMatchSchedule } from './dayTimeline';
 import { writeSession } from './sport';
 import { assignPoolReferee } from './refereeing';
 import { syncDay } from './eventDay';
+import { writeMatchRoles } from './refereeAssignments';
 
 const projections = vi.hoisted(() => ({ count: 0 }));
 vi.mock('./competitionState', async importOriginal => {
@@ -478,5 +479,75 @@ d('getDayTimeline : ressources (docs/adr/0111)', () => {
     const after = getDayTimeline(ctx, day.id).resources;
     expect(after.referees[0]).toMatchObject({ state: 'busy' });
     expect(after.strips[0].target).toBeNull();
+  });
+});
+
+d('getDayTimeline : ressources, matchs et pistes (docs/adr/0111)', () => {
+  const setup = () => {
+    const day = db.eventDays.createDay({ name: 'Samedi', date: '2026-12-12', stripCount: 2 });
+    const comp = competition(day.id, 4);
+    db.eventDays.createReferee(day.id, {
+      firstName: 'Tom',
+      lastName: 'Roux',
+      club: 'CEP',
+      license: 'LIC-42',
+      weapons: [Weapon.EPEE],
+    });
+    syncDay(db, day.id);
+    const ids = db.getFencersByCompetition(comp.id).map(f => f.id);
+    return { day, comp, ids, refereeId: db.getRefereesByCompetition(comp.id)[0].id };
+  };
+
+  it('match de tableau en cours : cible matchId ; club et armes servis, jamais la licence', () => {
+    const { day, comp, ids } = setup();
+    writeSession(ctx, comp.id, {
+      tableauMatches: [
+        {
+          id: '2-0',
+          round: 2,
+          position: 0,
+          fencerA: { id: ids[0] },
+          fencerB: { id: ids[1] },
+          status: MatchStatus.IN_PROGRESS,
+        },
+      ],
+    });
+    db.upsertTableauMatch({
+      competitionId: comp.id,
+      matchId: '2-0',
+      round: 2,
+      position: 0,
+      fencerAId: ids[0],
+      fencerBId: ids[1],
+      status: 'in_progress',
+    });
+    db.updateMatch(`${comp.id}-2-0`, { strip: 2, status: MatchStatus.IN_PROGRESS });
+
+    const { resources } = getDayTimeline(ctx, day.id);
+    expect(resources.strips[1].target).toMatchObject({ competitionId: comp.id, matchId: '2-0' });
+    expect(resources.referees[0]).toMatchObject({ club: 'CEP', weapons: [Weapon.EPEE] });
+    const served = JSON.stringify(resources);
+    expect(served).not.toContain('LIC-42');
+    expect(served).not.toContain('Tom');
+  });
+
+  it('poule dédoublée : une cible par piste ; match terminé compté, non terminé ignoré', () => {
+    const { day, comp, ids, refereeId } = setup();
+    const phase = db.createPhase(comp.id, 'pool', 1, 'Poules');
+    db.createPool(phase.id, 1, 'p1');
+    const bout = (id: string, strip: number) =>
+      db.createMatch({ id, strip, fencerAId: ids[0], fencerBId: ids[1] } as never, 'p1');
+    bout('s1', 1);
+    bout('s2', 2);
+    writeSession(ctx, comp.id, {
+      pools: [{ id: 'p1', number: 1, fencers: [], matches: [], strips: [1, 2] }],
+    });
+    const strips = getDayTimeline(ctx, day.id).resources.strips;
+    expect(strips.map(s => s.target?.splitStrip)).toEqual([1, 2]);
+
+    for (const id of ['s1', 's2'])
+      writeMatchRoles(ctx, comp.id, id, [{ refereeId, role: 'P', strip: 0 }] as never, refereeId);
+    db.updateMatch('s1', { status: MatchStatus.FINISHED });
+    expect(getDayTimeline(ctx, day.id).resources.referees[0].matchesRefereed).toBe(1);
   });
 });

@@ -9,10 +9,12 @@ import {
   dayResourcesOf,
   type UnrefereedBout,
 } from '../../../shared/domain/dayTimeline/dayResources';
-import type { RefereeFencing } from '../../../shared/domain/dayTimeline/dayPeople';
+import { poolFencing, type RefereeFencing } from '../../../shared/domain/dayTimeline/dayPeople';
 import type { CommandContext } from './context';
 import { readRoleBook, tableauTargetId } from './refereeAssignments';
 import { readSession } from './sessionView';
+import { tableauSlots } from './groupTableaux';
+import { sessionTableau } from './sport';
 
 type SessionPool = { id: string; number: number; strips?: number[] };
 
@@ -46,7 +48,18 @@ export function readDayResources(
     const occupied = strips.filter(s => s.competitionId === competitionId);
     if (occupied.length === 0) continue;
     const book = readRoleBook(ctx, competitionId);
-    const pools = (readSession(ctx, competitionId).pools ?? []) as SessionPool[];
+    const session = readSession(ctx, competitionId);
+    const pools = (session.pools ?? []) as SessionPool[];
+    // Matchs de tableau que assignReferee sait viser : tableau racine et consolantes
+    const comp = db.getCompetition(competitionId);
+    const assignable = new Set(
+      comp
+        ? [
+            ...sessionTableau(session),
+            ...tableauSlots(comp, session).flatMap(slot => slot.plate?.matches ?? []),
+          ].map(x => x.id)
+        : []
+    );
     for (const s of occupied) {
       if (s.kind === 'pool') {
         const pool = pools.find(p => p.number === s.number);
@@ -68,6 +81,7 @@ export function readDayResources(
         const matchId = match?.matchId.replace(`${competitionId}-`, '');
         if (
           matchId &&
+          assignable.has(matchId) &&
           !book.match(tableauTargetId(competitionId, matchId)).some(r => r.role === 'P')
         )
           unrefereed.set(s.strip, { matchId });
@@ -80,7 +94,12 @@ export function readDayResources(
     referees: db.eventDays.listReferees(dayId),
     assignments: db.eventDays.getAssignments(dayId),
     windows,
-    fencing: new Set(fencing.filter(f => f.start <= now && now < f.end).map(f => f.refereeId)),
+    fencing: new Set(
+      // Créneaux de poule seuls : le tableau reste une alerte (docs/adr/0071 §4)
+      poolFencing(fencing)
+        .filter(f => f.start <= now && now < f.end)
+        .map(f => f.refereeId)
+    ),
     refereed,
     strips,
     unrefereed,

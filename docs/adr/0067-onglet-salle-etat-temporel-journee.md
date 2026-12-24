@@ -57,11 +57,15 @@
   inscrit dans deux épreuves ou d'un arbitre qui tire, dans les alertes du plan (l'agent local lit déjà les tireurs par `list_fencers`) ; sinon titres d'épreuves, heures,
   numéros de piste. _(Amendé le 2026-12-12, [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md) §5 : remplace « Ni secret, ni donnée
   personnelle (titres d'épreuves, heures, numéros de piste), ni effet externe ; il sert l'état
-  de la salle à l'agent (#1880). ».)_ Liste des exceptions tenue par `wsLocalRefusal.test.ts`.
+  de la salle à l'agent (#1880). ».)_ _(Amendé le 2026-12-24,
+  [ADR-0111](0111-vue-ressources-salle.md) §2 : le champ `resources` sert en plus le nom court et
+  le club de tous les arbitres de la journée.)_ Liste des exceptions tenue par `wsLocalRefusal.test.ts`.
 - Sortie : `{ day: { id, name, date }, now, blockedAlert, blockedMinutes, competitions[] }` ; par
   épreuve : identité (titre, arme, sexe, catégorie), `phase`, `matchesEntered`, `matchesTotal`
   (règle de l'ADR-0062), `announcedStart` (horaire `schedule` : début, sinon scratch, sinon appel ;
   `"HH:MM"` ou null), `estimatedEnd` (horodatage ISO ou null), `status`, `blocks[]`.
+  _(Amendé le 2026-12-24, [ADR-0111](0111-vue-ressources-salle.md) : la sortie gagne `day.venueId`
+  et `resources`.)_
   _(Amendé le 2026-12-14, [ADR-0079](0079-plan-publie-journee.md) §8 :)_ la sortie gagne
   `publishedVersion` (version du plan publié, null sans plan) ; par épreuve, après
   `estimatedEnd`, `announcedEnd` (ISO ou null) et `lateMinutes` (entier ou null) du plan publié.
