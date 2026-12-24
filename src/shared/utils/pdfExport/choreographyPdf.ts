@@ -13,23 +13,23 @@ import {
 } from '../../domain/choreography';
 import { exportFileName } from '../fileNames';
 import { escHtml as esc } from './bookToc';
-import { BASE_CSS, pdfLang, pdfT } from './core';
+import { BASE_CSS, pdfLang, pdfT, uiT } from './core';
 import { savePDF } from './output';
 
 const disciplineLabel = (d: Choreography['discipline']): string =>
   ({
-    artistic: pdfT('choreo_discipline_artistic', 'Escrime artistique'),
-    laserTechnical: pdfT('choreo_discipline_laser_technical', 'Sabre laser technique'),
-    laserChoreography: pdfT('choreo_discipline_laser_choreography', 'Sabre laser chorégraphié'),
+    artistic: uiT('choreo.discipline_artistic', 'Escrime artistique'),
+    laserTechnical: uiT('choreo.discipline_laserTechnical', 'Sabre laser technique'),
+    laserChoreography: uiT('choreo.discipline_laserChoreography', 'Sabre laser chorégraphié'),
   })[d];
 
 const typeLabel = (type: SequenceType): string =>
   ({
-    phrase: pdfT('choreo_type_phrase', 'Phrase d’armes'),
-    cell: pdfT('choreo_type_cell', 'Cellule (forme)'),
-    connection: pdfT('choreo_type_connection', 'Connexion'),
-    stage: pdfT('choreo_type_stage', 'Jeu'),
-    salute: pdfT('choreo_type_salute', 'Salut'),
+    phrase: uiT('choreo.type_phrase', 'Phrase d’armes'),
+    cell: uiT('choreo.type_cell', 'Cellule (forme)'),
+    connection: uiT('choreo.type_connection', 'Connexion'),
+    stage: uiT('choreo.type_stage', 'Jeu'),
+    salute: uiT('choreo.type_salute', 'Salut'),
   })[type];
 
 const CSS = `
@@ -49,7 +49,7 @@ const CSS = `
 export function generateChoreographyHTML(doc: Choreography): string {
   const name = (f: ChoreographyFighter): string =>
     [f.firstName, f.lastName].filter(Boolean).join(' ') ||
-    `${pdfT('choreo_fighter', 'Combattant')} ${f.id}`;
+    `${uiT('choreo.fighter', 'Combattant')} ${f.id}`;
   const nameOf = (id: number): string => {
     const f = doc.fighters.find(x => x.id === id);
     return f ? name(f) : '';
@@ -102,21 +102,21 @@ export function generateChoreographyHTML(doc: Choreography): string {
   <title>${esc(doc.title)}</title><style>${BASE_CSS}${CSS}</style></head><body>
   <section>
     <h1>${esc(doc.title)}</h1>
-    ${meta(pdfT('choreo_discipline', 'Discipline'), disciplineLabel(doc.discipline))}
-    ${meta(pdfT('choreo_club', 'Club'), doc.club)}
-    ${meta(pdfT('choreo_duration', 'Durée'), doc.duration)}
-    ${meta(pdfT('choreo_opposition', 'Durée d’opposition'), doc.opposition)}
+    ${meta(uiT('choreo.discipline', 'Discipline'), disciplineLabel(doc.discipline))}
+    ${meta(uiT('choreo.club', 'Club'), doc.club)}
+    ${meta(uiT('choreo.duration', 'Durée'), doc.duration)}
+    ${meta(uiT('choreo.opposition', 'Durée d’opposition'), doc.opposition)}
     ${doc.plot ? `<p class="choreo-plot">${esc(doc.plot)}</p>` : ''}
     ${people(
-      pdfT('choreo_fighters', 'Combattants'),
+      uiT('choreo.fighters', 'Combattants'),
       doc.fighters.map(f => [
         name(f),
         f.license,
-        f.captain ? pdfT('choreo_captain', 'Capitaine') : '',
+        f.captain ? uiT('choreo.captain', 'Capitaine') : '',
       ])
     )}
     ${people(
-      pdfT('choreo_assistants', 'Assistants plateau'),
+      uiT('choreo.assistants', 'Assistants plateau'),
       doc.assistants.map(a => [`${a.firstName} ${a.lastName}`.trim(), a.license, a.role])
     )}
   </section>
