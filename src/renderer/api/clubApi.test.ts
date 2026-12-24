@@ -62,7 +62,28 @@ const item = {
 };
 
 /** Un appel par méthode de l'écran, avec des arguments réalistes */
+const choreography = {
+  schemaVersion: 1 as const,
+  discipline: 'artistic' as const,
+  title: 'Duel',
+  plot: '',
+  club: '',
+  duration: '',
+  opposition: '',
+  ensemble: false,
+  fighters: [],
+  assistants: [],
+  sequences: [],
+};
+
 const CALLS: Array<[string, () => Promise<unknown>]> = [
+  ['listChoreographies', () => api.listChoreographies('c1')],
+  ['getChoreography', () => api.getChoreography('h1')],
+  ['createChoreography', () => api.createChoreography(null, choreography)],
+  ['updateChoreography', () => api.updateChoreography('h1', choreography, 1)],
+  ['deleteChoreography', () => api.deleteChoreography('h1')],
+  ['importChoreography', () => api.importChoreography('c1', 'chore', 'eA==')],
+  ['exportChoreography', () => api.exportChoreography('h1', 'bpchoreo')],
   ['listClubs', () => api.listClubs()],
   ['getClub', () => api.getClub('c1')],
   ['createClub', () => api.createClub({ name: 'Cercle', stripCount: 2 })],

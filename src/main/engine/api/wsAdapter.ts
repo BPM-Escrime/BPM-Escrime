@@ -12,6 +12,7 @@ import type { Namespace, Socket } from 'socket.io';
 import { contract, type Permission } from '../../../shared/api/contract';
 import { isStationOperation, operationPermissions } from '../../../shared/api/contractDef';
 import { clientOperations } from '../../../shared/api/contractClient';
+import { choreographyOperations } from '../../../shared/api/contractChoreography';
 import { clubOperations } from '../../../shared/api/contractClub';
 import {
   effectiveAccountV2,
@@ -227,6 +228,10 @@ export function wsRefusal(
   return null;
 }
 
+/** Écriture du Club : le droit demandé, pas la forme (un export est une commande en lecture) */
+const writesClub = (def: Parameters<typeof operationPermissions>[0]): boolean =>
+  operationPermissions(def).includes('club:write');
+
 /**
  * Socket d'un compte du multi-poste (docs/adr/0029). Refus avant toute validation de l'entrée :
  * fonction du poste (jamais sur le réseau, hors `club:*` et `--server`), puis droits du rôle et portée du compte
@@ -246,7 +251,7 @@ export function wsAccountRefusal(
   // Mode Club : permissions de la journée, servies au compte qui les détient (ADR-0054 § 1)
   // (hors fichiers de données : photos, `.bpclub`, restent des fonctions du poste, ADR-0021)
   const clubOnly =
-    name in clubOperations &&
+    (name in clubOperations || name in choreographyOperations) &&
     !CLUB_FILE_OPERATIONS.has(name) &&
     operationPermissions(def).every(p => p.startsWith('club:'));
   const stationOnly = isStationOperation(def) && !clubOnly;
@@ -283,7 +288,7 @@ export function wsAccountRefusal(
   const leased = operationPermissions(def).some(isLeasedPermission);
   // Portée d'arme : règle du domaine (clubWeapons) ; l'adaptateur n'en porte aucune
   const effective = effectiveAccountV2(account);
-  if (clubOnly && clubWeaponDenied(account, effective, name, input, def.kind === 'command')) {
+  if (clubOnly && clubWeaponDenied(account, effective, name, input, writesClub(def))) {
     return new ApiError('scope_denied', `« ${name} » refusé pour ce compte`);
   }
   const decision = decideGrantAccess(clubDecisionAccount(effective), {

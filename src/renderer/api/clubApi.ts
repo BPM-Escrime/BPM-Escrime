@@ -26,6 +26,8 @@ import type {
   ClubSessionInput,
   ClubUpdate,
 } from '../../shared/types/club';
+import type { Choreography } from '../../shared/domain/choreography';
+import type { ChoreographyFileFormat } from '../../shared/types/choreography';
 import { useBpmClient } from './BpmClientContext';
 import type { z } from 'zod';
 import type { clubOperations } from '../../shared/api/contractClub';
@@ -105,6 +107,21 @@ export function createClubApi(client: BpmClient) {
     deleteExercise: (exerciseId: string) => c('deleteClubExercise', { exerciseId }),
     importExercises: (clubId: string, exercises: ClubExerciseInput[]) =>
       c('importClubExercises', { clubId, exercises }),
+    // Chorégraphies (ADR-0027)
+    listChoreographies: (clubId?: string) => q('listChoreographies', { clubId }),
+    getChoreography: (choreographyId: string) => q('getChoreography', { choreographyId }),
+    createChoreography: (clubId: string | null, document: Choreography) =>
+      c('createChoreography', { clubId, document }),
+    updateChoreography: (
+      choreographyId: string,
+      document: Choreography,
+      expectedRevision: number
+    ) => c('updateChoreography', { choreographyId, document, expectedRevision }),
+    deleteChoreography: (choreographyId: string) => c('deleteChoreography', { choreographyId }),
+    importChoreography: (clubId: string | null, format: ChoreographyFileFormat, content: string) =>
+      c('importChoreography', { clubId, format, content }),
+    exportChoreography: (choreographyId: string, format: ChoreographyFileFormat) =>
+      c('exportChoreography', { choreographyId, format }),
     // Combats
     listBouts: (filter: ClubBoutFilter = {}) => q('listClubBouts', filter),
     createBout: (data: ClubBoutInput) => c('createClubBout', data),

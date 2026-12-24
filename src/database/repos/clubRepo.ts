@@ -487,6 +487,7 @@ export class ClubRepo {
         [id]
       );
       this.sql.run('DELETE FROM club_exercises WHERE club_id = ?', [id]);
+      this.sql.run('DELETE FROM choreographies WHERE club_id = ?', [id]);
       this.sql.run('DELETE FROM club_coaches WHERE club_id = ?', [id]);
       this.sql.run('DELETE FROM club_bouts WHERE club_id = ?', [id]);
       for (const t of [
