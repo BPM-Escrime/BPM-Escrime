@@ -496,6 +496,30 @@ describe('route d’envoi : preuves complémentaires (ADR-0110 § 4, § 5, § 6)
     expect(seen).toHaveLength(1);
   });
 
+  it('débit compté par IP et avant la lecture du corps', async () => {
+    // Deux adresses : celle qui dépasse est limitée, l'autre non
+    let remote = '10.0.0.1';
+    const app = express();
+    const access = new StationApiAccess(() => accounts);
+    access.registerUpload(
+      app,
+      { db: {} as never, emitChange: () => undefined },
+      dir,
+      () => remote,
+      { ratePerMinute: 2 }
+    );
+    server = http.createServer(app);
+    await new Promise<void>(r => server.listen(0, '127.0.0.1', r));
+    at = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    const hit = () => earlyStatus('openCompetitionFile', Buffer.from([0]), { cookie: '' });
+    expect(await hit()).toBe(401);
+    expect(await hit()).toBe(401);
+    // Corps inachevé : le 429 est rendu sans attendre la fin du corps
+    expect(await hit()).toBe(429);
+    remote = '10.0.0.2';
+    expect(await hit()).toBe(401);
+  });
+
   it('limite par défaut : 120 requêtes par minute', async () => {
     const { UPLOAD_RATE_PER_MINUTE } = await import('./stationUpload');
     expect(UPLOAD_RATE_PER_MINUTE).toBe(120);
