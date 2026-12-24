@@ -26,8 +26,17 @@ module.exports = {
     clean: true,
   },
   optimization: {
-    minimize: production,
-    minimizer: [new TerserPlugin({ terserOptions: { compress: { drop_console: true } } })],
+    // Le build de la CI est en mode development et servi tel quel : hors production, Terser ne
+    // fait que retirer les commentaires (après webpack, qui a lu ses commentaires magiques)
+    minimize: true,
+    minimizer: [
+      new TerserPlugin({
+        extractComments: false,
+        terserOptions: production
+          ? { compress: { drop_console: true } }
+          : { compress: false, mangle: false, format: { beautify: true, indent_level: 0, comments: false } },
+      }),
+    ],
   },
   resolve: {
     extensions: ['.ts', '.tsx', '.js', '.jsx'],
