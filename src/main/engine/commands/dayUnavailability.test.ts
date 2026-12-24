@@ -484,12 +484,10 @@ d('pause repas groupée (#2712, docs/adr/0068 §6)', () => {
     expect(startOf(e1)).not.toBe(startOf(e2));
     expect(startOf(f1)).not.toBe(startOf(f2));
     // Fenêtres ordinaires : lues comme toute pause par l'affectation et le planificateur
-    const byReferee = new Map([[e1, windows.filter(w => w.dayRefereeId === e1)]]);
+    const mine = windows.filter(w => w.dayRefereeId === e1);
     const from = Date.parse(startOf(e1)!);
-    expect([...absentReferees(byReferee, from, from + 60_000)]).toEqual([e1]);
-    expect(nextAvailableStart(intervalsOf(byReferee.get(e1)!), from, 60_000)).toBe(
-      from + 30 * 60_000
-    );
+    expect([...absentReferees({ [e1]: mine }, from, from + 60_000)]).toEqual([e1]);
+    expect(nextAvailableStart(intervalsOf(mine), from, 60_000)).toBe(from + 30 * 60_000);
     expect(db.eventLog.getRevision(c.id)).toBe(0);
 
     const before = db.dayUnavailability.list(dd.id);
