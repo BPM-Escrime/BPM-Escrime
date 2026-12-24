@@ -84,7 +84,11 @@ export const choreographyHandlers: Handlers = {
     return refuse(() =>
       ctx.db.transaction(() => {
         const merged = mergeTerms(repo(ctx).vocabulary(clubId).terms, added);
-        return repo(ctx).saveVocabulary(clubId, merged.slice(0, MAX_TERMS));
+        // Jamais de coupe silencieuse
+        if (merged.length > MAX_TERMS) {
+          throw new CommandError('invalid_file', `Vocabulaire limité à ${MAX_TERMS} termes`);
+        }
+        return repo(ctx).saveVocabulary(clubId, merged);
       })
     );
   },

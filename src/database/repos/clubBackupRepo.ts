@@ -6,7 +6,7 @@
  * Licensed under GPL-3.0
  */
 import { randomUUID } from 'crypto';
-import type { Choreography } from '../../shared/domain/choreography';
+import type { Choreography, ChoreographyTerm } from '../../shared/domain/choreography';
 import type { SqlExecutor } from './sqlExecutor';
 
 export const CLUB_BACKUP_FORMAT = 'bellepoule-club';
@@ -68,8 +68,11 @@ const MAX_ROWS_PER_TABLE = 200_000;
 const isCell = (v: unknown): v is Cell =>
   v === null || typeof v === 'string' || (typeof v === 'number' && Number.isFinite(v));
 
-/** Valide le document d'une chorégraphie sauvegardée ; fourni par l'appelant (hors base) */
-export type ChoreographyReader = (json: string) => Choreography;
+/** Valide les documents de chorégraphie d'une sauvegarde ; fourni par l'appelant (hors base) */
+export interface ChoreographyReader {
+  choreography(json: string): Choreography;
+  vocabulary(json: string): ChoreographyTerm[];
+}
 
 export class ClubBackupRepo {
   constructor(private readonly sql: SqlExecutor) {}
@@ -206,6 +209,9 @@ export class ClubBackupRepo {
     if (this.hasTable('choreographies')) {
       this.sql.run('DELETE FROM choreographies WHERE club_id = ?', [clubId]);
     }
+    if (this.hasTable('choreography_vocabularies')) {
+      this.sql.run('DELETE FROM choreography_vocabularies WHERE club_id = ?', [clubId]);
+    }
     for (const table of [...CLUB_TABLES].reverse()) {
       if (this.hasTable(table)) this.sql.run(`DELETE FROM ${table} WHERE club_id = ?`, [clubId]);
     }
@@ -307,7 +313,7 @@ export class ClubBackupRepo {
         // Même règle qu'à chaque écriture (docs/adr/0027 § 4) : document validé, colonnes dérivées
         // Sans validateur, rien n'est écrit
         if (!readChoreography) throw new Error('Sauvegarde invalide : chorégraphie illisible');
-        const document = readChoreography(String(row.document));
+        const document = readChoreography.choreography(String(row.document));
         row.document = JSON.stringify(document);
         row.title = document.title;
         row.discipline = document.discipline;
@@ -326,6 +332,8 @@ export class ClubBackupRepo {
         'INSERT',
         row => {
           row.club_id = clubId;
+          if (!readChoreography) throw new Error('Sauvegarde invalide : vocabulaire illisible');
+          row.document = JSON.stringify(readChoreography.vocabulary(String(row.document)));
           return true;
         }
       );

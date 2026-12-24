@@ -4,7 +4,7 @@
  * Une nouvelle sauvegarde supprime la plus ancienne ; la restauration remplace les données du club.
  * Licensed under GPL-3.0
  */
-import { parseChoreographyJson } from '../shared/api/choreographySchema';
+import { choreographyBackupReader } from '../shared/api/choreographySchema';
 import * as fs from 'fs';
 import * as path from 'path';
 import type { DatabaseManager } from '../database';
@@ -86,6 +86,6 @@ export async function restoreClubBackup(
   if (!fs.existsSync(file)) throw new Error('Sauvegarde introuvable');
   const data = (await decodeClubBackup(await readBoundedFile(file))) as { clubId?: unknown };
   if (data.clubId !== clubId) throw new Error('La sauvegarde appartient à un autre club');
-  const result = db.clubBackup.importClub(data, true, parseChoreographyJson);
+  const result = db.clubBackup.importClub(data, true, choreographyBackupReader);
   return { clubName: result.clubName };
 }

@@ -1,6 +1,6 @@
 # ADR-0027 — Une chorégraphie est un document versionné de la bibliothèque du poste, compatible `.chore`
 
-- **Statut** : Acceptée (2026-12-24, validée par le mainteneur en session : « Accepter + amender », « Fais les choix pour moi ») ; amendée le même jour (numéro de migration, épreuve artistique livrée par d'autres ADR)
+- **Statut** : Acceptée (2026-12-24, validée par le mainteneur en session : « Accepter + amender », « Fais les choix pour moi ») ; amendée le même jour (numéro de migration, épreuve artistique livrée par d'autres ADR ; vocabulaire du club : table, trois opérations, sauvegarde — choix délégué par le mainteneur en session, « Continue fais tes choix »)
 - **Date** : 2026-11-23
 - **Tickets** : #2164 (éditeur de chorégraphies, escrime artistique et sabre laser)
 
@@ -75,7 +75,8 @@ besoin de chercher une action précise dans la base.
 
 ## Conséquences
 
-- Une migration _(Amendé le 2026-12-24 : remplace « Une migration (51) »)_. L'archive `.bpclub` (sauvegarde du club) doit inclure ses chorégraphies
+- Deux migrations : bibliothèque, puis vocabulaire du club
+  _(Amendé le 2026-12-24 : remplace « Une migration (51) »)_. L'archive `.bpclub` (sauvegarde du club) doit inclure ses chorégraphies
   et son vocabulaire _(Amendé le 2026-12-24 : ajout)_.
 - Une chorégraphie n'est **pas** une donnée d'épreuve : pas de journal, pas de serveur distant,
   pas d'outil MCP d'écriture tant que les droits du poste ne sont pas servis.

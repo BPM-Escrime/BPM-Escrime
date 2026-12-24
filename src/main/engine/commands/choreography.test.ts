@@ -9,7 +9,7 @@ import type { OperationName } from '../../../shared/api/contract';
 import type { Choreography } from '../../../shared/domain/choreography';
 import { clubWeaponRefusal, filterClubData } from '../../../shared/domain/stations/clubWeapons';
 import type { StationAccountV2 } from '../../../shared/domain/stations/accountsV2';
-import { parseChoreographyJson } from '../../../shared/api/choreographySchema';
+import { choreographyBackupReader } from '../../../shared/api/choreographySchema';
 import { invoke } from '../api/engine';
 import { wsAccountRefusal } from '../api/wsAdapter';
 import type { CommandContext } from './context';
@@ -164,7 +164,7 @@ d('bibliothèque', () => {
     const backup = db.clubBackup.exportClub(club.id);
     backup.tables.choreographies![0].document = '{"schemaVersion":2}';
     await op('deleteClub', { clubId: club.id });
-    expect(() => db.clubBackup.importClub(backup, false, parseChoreographyJson)).toThrow(
+    expect(() => db.clubBackup.importClub(backup, false, choreographyBackupReader)).toThrow(
       'chorégraphie illisible'
     );
     // Sans validateur : refus aussi
@@ -229,7 +229,7 @@ d('bibliothèque', () => {
     expect(backup.tables.choreographies).toHaveLength(1);
     await op('deleteClub', { clubId: club.id });
     expect(await op('listChoreographies')).toHaveLength(1);
-    db.clubBackup.importClub(backup, false, parseChoreographyJson);
+    db.clubBackup.importClub(backup, false, choreographyBackupReader);
     expect(await op('listChoreographies', { clubId: club.id })).toHaveLength(1);
   });
 
@@ -262,10 +262,70 @@ d('bibliothèque', () => {
     });
     const backup = db.clubBackup.exportClub(clubId);
     await op('deleteClub', { clubId });
-    db.clubBackup.importClub(backup, false, parseChoreographyJson);
+    db.clubBackup.importClub(backup, false, choreographyBackupReader);
     expect((await op('getChoreographyVocabulary', { clubId })).terms).toHaveLength(2);
     await op('deleteClub', { clubId });
     db.clubBackup.importClub({ ...backup, tables: { clubs: backup.tables.clubs } });
     expect((await op('getChoreographyVocabulary', { clubId })).revision).toBe(0);
+  });
+
+  it('vocabulaire : aucune écriture au journal, révision lue et écrite dans la transaction', async () => {
+    const { id: clubId } = await op('createClub', { name: 'Cercle' });
+    const append = vi.spyOn(db.eventLog, 'append');
+    let inside = false;
+    const steps: boolean[] = [];
+    const real = db.transaction.bind(db);
+    vi.spyOn(db, 'transaction').mockImplementation(fn => {
+      inside = true;
+      try {
+        return real(fn);
+      } finally {
+        inside = false;
+      }
+    });
+    const read = db.choreographies.vocabulary.bind(db.choreographies);
+    const save = db.choreographies.saveVocabulary.bind(db.choreographies);
+    let reads = 0;
+    vi.spyOn(db.choreographies, 'vocabulary').mockImplementation(id => {
+      // La première lecture est le contrôle de révision
+      if (reads++ === 0) steps.push(inside);
+      return read(id);
+    });
+    vi.spyOn(db.choreographies, 'saveVocabulary').mockImplementation((id, terms) => {
+      steps.push(inside);
+      return save(id, terms);
+    });
+    await op('updateChoreographyVocabulary', { clubId, terms: [], expectedRevision: 0 });
+    expect(steps).toEqual([true, true]);
+    await op('importChoreographyVocabulary', {
+      clubId,
+      content: b64('Main;Deplacement;Zone\nA;;\n'),
+    });
+    expect(append).not.toHaveBeenCalled();
+  });
+
+  it('vocabulaire : remplacement d’un club présent, document illisible refusé', async () => {
+    const { id: clubId } = await op('createClub', { name: 'Cercle' });
+    const terms = [{ kind: 'technique', label: 'Estoc' }];
+    await op('updateChoreographyVocabulary', { clubId, terms, expectedRevision: 0 });
+    const backup = db.clubBackup.exportClub(clubId);
+    db.clubBackup.importClub(backup, true, choreographyBackupReader);
+    expect((await op('getChoreographyVocabulary', { clubId })).terms).toEqual(terms);
+    const bad = {
+      ...backup,
+      tables: {
+        ...backup.tables,
+        choreography_vocabularies: [
+          { ...backup.tables.choreography_vocabularies![0], document: '{"kind":1}' },
+        ],
+      },
+    };
+    expect(() => db.clubBackup.importClub(bad, true, choreographyBackupReader)).toThrow(
+      'vocabulaire illisible'
+    );
+    // Sauvegarde sans vocabulaire : l'ancien ne survit pas au remplacement
+    const { choreography_vocabularies: _, ...tables } = backup.tables;
+    db.clubBackup.importClub({ ...backup, tables }, true, choreographyBackupReader);
+    expect((await op('getChoreographyVocabulary', { clubId })).terms).toEqual([]);
   });
 });

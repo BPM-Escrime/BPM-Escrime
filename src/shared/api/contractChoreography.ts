@@ -4,10 +4,9 @@
  * Licensed under GPL-3.0
  */
 import { z } from 'zod';
-import { ChoreographySchema } from './choreographySchema';
+import { ChoreographySchema, ChoreographyTermSchema } from './choreographySchema';
 import { command, Id, query } from './contractDef';
-import { TECHNIQUE_LEVELS } from '../domain/choreography';
-import { MAX_TERM_LENGTH, MAX_TERMS, TERM_KINDS } from '../domain/choreography/terms';
+import { MAX_TERMS } from '../domain/choreography/terms';
 import type {
   ChoreographyFile,
   ChoreographyRecord,
@@ -21,12 +20,6 @@ const Format = z.enum(['chore', 'bpchoreo']);
 /** 4 Mo de texte en base64 (limite du lecteur .chore) */
 const Content = z.string().max(6_000_000);
 
-const Term = z.object({
-  kind: z.enum(TERM_KINDS),
-  label: z.string().max(MAX_TERM_LENGTH),
-  level: z.enum(TECHNIQUE_LEVELS).optional(),
-});
-
 export const choreographyOperations = {
   getChoreographyVocabulary: query({
     description: 'Vocabulaire propre au club et niveaux par défaut des techniques.',
@@ -39,7 +32,7 @@ export const choreographyOperations = {
       'Remplace le vocabulaire du club. « expectedRevision » périmée : revision_conflict.',
     input: z.object({
       clubId: ClubId,
-      terms: z.array(Term).max(MAX_TERMS),
+      terms: z.array(ChoreographyTermSchema).max(MAX_TERMS),
       expectedRevision: z.number().int().min(0),
     }),
     output: z.custom<ChoreographyVocabulary>(),
