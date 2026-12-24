@@ -5388,6 +5388,7 @@
     "unavailable": "Función no disponible: servidor inaccesible, tiempo agotado o modo no admitido.",
     "restore_refused": "Restauración rechazada: copia desconocida o inutilizable. No se ha sustituido nada.",
     "restore_busy": "Imposible ahora: cerrar la competición, detener el servidor remoto, desconectar las demás sesiones, esperar el fin de una actualización, copia o restauración y reintentar.",
+    "upload_busy": "Hay otro envío de archivo en curso: reintentar al terminar.",
     "backup_no_space": "Espacio en disco insuficiente para copiar la base (o medida no disponible). Libere espacio y reintente.",
     "backup_write_failed": "No se pudo escribir la copia. No se conservó nada."
   },

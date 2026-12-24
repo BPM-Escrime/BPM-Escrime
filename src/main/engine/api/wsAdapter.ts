@@ -242,7 +242,9 @@ export function wsAccountRefusal(
   input: unknown,
   account: StationAccountV2,
   sessionId: string,
-  serverMode = false
+  serverMode = false,
+  /** Entrée pas encore lue (envoi HTTP, ADR-0110 § 4) : droit de l'opération seul, sans l'épreuve */
+  withoutTarget = false
 ): ApiError | null {
   if (!isOperation(name)) return null;
   const def = contract[name];
@@ -272,7 +274,7 @@ export function wsAccountRefusal(
   // Lecture sans épreuve (liste, avis de toutes les épreuves, #2720) : portée station ou sans portée
   // d'épreuve : toutes les épreuves se lisent ; sinon filtré par `onlyVisible` (ADR-0029) ; une commande désigne toujours son épreuve
   const readAll = raw === undefined && def.kind !== 'command' && isWsReadOperation(def);
-  if (shape && 'competitionId' in shape && typeof raw !== 'string' && !readAll) {
+  if (shape && 'competitionId' in shape && typeof raw !== 'string' && !readAll && !withoutTarget) {
     return new ApiError('permission_denied', 'Épreuve non désignée');
   }
   // Épreuve hors des portées du compte : ni lue ni écrite (ADR-0029, amendée le 2026-12-15)
@@ -362,6 +364,105 @@ function onlyVisible(
   };
 }
 
+/** Résultat de la porte d'un compte : refus éventuel, contexte d'exécution, filtres de sortie */
+export interface AccountGateResult {
+  refusal: ApiError | null;
+  ctx: CommandContext;
+  close?: true;
+  visibility?: CompetitionVisibility;
+  clubWeapons?: ClubWeaponVisibility;
+}
+
+/** Une ligne au journal de sécurité : identifiants seulement, jamais l'entrée (ADR-0054 § 8) */
+export function auditWsRefusal(
+  opts: Pick<WsApiOptions, 'audit'>,
+  code: string,
+  account: string,
+  session: string,
+  name: unknown,
+  input: unknown
+): void {
+  if (!opts.audit) return;
+  if (code !== 'permission_denied' && code !== 'scope_denied' && code !== 'lease_required') {
+    return;
+  }
+  const def = typeof name === 'string' && isOperation(name) ? contract[name] : null;
+  const competition =
+    input && typeof input === 'object'
+      ? (input as { competitionId?: unknown }).competitionId
+      : undefined;
+  opts.audit({
+    at: new Date().toISOString(),
+    account,
+    session,
+    command: typeof name === 'string' ? name : 'unknown',
+    permission: def ? (operationPermissions(def)[0] ?? 'unknown') : 'unknown',
+    scope: typeof competition === 'string' ? `competition:${competition}` : 'station',
+    decision: code,
+  });
+}
+
+/**
+ * Porte d'un compte, commune à Socket.IO et à l'envoi HTTP des gros fichiers (ADR-0110 § 5) :
+ * compte relu, refus (droits, portée, bail) avec journal de sécurité, contexte au nom du compte,
+ * visibilité pour les filtres de sortie. `withoutTarget` : entrée pas encore lue, droit de
+ * l'opération seul.
+ */
+export function accountGate(
+  opts: WsApiOptions,
+  ctx: CommandContext,
+  principal: Extract<WsPrincipal, { kind: 'account' }>,
+  name: unknown,
+  input: unknown,
+  address: string | undefined,
+  withoutTarget = false
+): AccountGateResult {
+  const account = opts.account?.(principal.accountId) ?? null;
+  if (!account) {
+    auditWsRefusal(opts, 'permission_denied', 'anonymous', principal.sessionId, name, input);
+    // Refus rendu, puis socket fermé
+    return {
+      refusal: new ApiError('permission_denied', 'Session fermée'),
+      ctx,
+      close: true,
+    };
+  }
+  const author = `${principal.accountId}@${principal.sessionId}`;
+  const refusal = wsAccountRefusal(
+    name,
+    input,
+    account,
+    principal.sessionId,
+    opts.serverMode,
+    withoutTarget
+  );
+  if (refusal) {
+    auditWsRefusal(opts, refusal.code, principal.accountId, principal.sessionId, name, input);
+  }
+  return {
+    refusal,
+    ctx: opts.accountContext?.(author, address) ?? {
+      ...ctx,
+      actor: { source: 'station', author },
+    },
+    visibility: visibleCompetitions(account),
+    clubWeapons: visibleClubWeapons(account),
+  };
+}
+
+/** Filtres de sortie d'un compte (chemins du poste, épreuves visibles, armes du Mode Club) */
+export function accountOutput(
+  name: unknown,
+  envelope: ApiEnvelope,
+  gate: Pick<AccountGateResult, 'visibility' | 'clubWeapons'>
+): ApiEnvelope {
+  return onlyClubWeapons(
+    name,
+    onlyVisible(name, withoutNetworkPaths(name, envelope), gate.visibility),
+    gate.clubWeapons
+  );
+}
+
 export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOptions): void {
   const served = () =>
     typeof opts.competitionId === 'function' ? opts.competitionId() : opts.competitionId;
@@ -408,59 +509,16 @@ export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOp
           ctx: opts.juryContext(principal.judgeId),
         };
       }
-      const account = opts.account?.(principal.accountId) ?? null;
-      if (!account) {
-        auditRefusal('permission_denied', 'anonymous', principal.sessionId, name, input);
-        // Refus rendu, puis socket fermé
-        return {
-          refusal: new ApiError('permission_denied', 'Session fermée'),
-          ctx,
-          close: true,
-        };
-      }
-      const author = `${principal.accountId}@${principal.sessionId}`;
-      const refusal = wsAccountRefusal(name, input, account, principal.sessionId, opts.serverMode);
-      if (refusal) {
-        auditRefusal(refusal.code, principal.accountId, principal.sessionId, name, input);
-      }
-      return {
-        refusal,
-        ctx: opts.accountContext?.(author, socket.handshake.address) ?? {
-          ...ctx,
-          actor: { source: 'station', author },
-        },
-        visibility: visibleCompetitions(account),
-        clubWeapons: visibleClubWeapons(account),
-      };
+      return accountGate(opts, ctx, principal, name, input, socket.handshake.address);
     };
 
-    /** Une ligne au journal de sécurité : identifiants seulement, jamais l'entrée (ADR-0054 § 8) */
     const auditRefusal = (
       code: string,
       account: string,
       session: string,
       name: unknown,
       input: unknown
-    ) => {
-      if (!opts.audit) return;
-      if (code !== 'permission_denied' && code !== 'scope_denied' && code !== 'lease_required') {
-        return;
-      }
-      const def = typeof name === 'string' && isOperation(name) ? contract[name] : null;
-      const competition =
-        input && typeof input === 'object'
-          ? (input as { competitionId?: unknown }).competitionId
-          : undefined;
-      opts.audit({
-        at: new Date().toISOString(),
-        account,
-        session,
-        command: typeof name === 'string' ? name : 'unknown',
-        permission: def ? (operationPermissions(def)[0] ?? 'unknown') : 'unknown',
-        scope: typeof competition === 'string' ? `competition:${competition}` : 'station',
-        decision: code,
-      });
-    };
+    ) => auditWsRefusal(opts, code, account, session, name, input);
 
     const subs = new Map<string, () => void>();
     const maxSubscriptions =
@@ -484,15 +542,10 @@ export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOp
       }
       try {
         reply(
-          onlyClubWeapons(
-            name,
-            onlyVisible(
-              name,
-              withoutNetworkPaths(name, await invokeEnvelope(callCtx, name, input)),
-              visibility
-            ),
-            clubWeapons
-          )
+          accountOutput(name, await invokeEnvelope(callCtx, name, input), {
+            visibility,
+            clubWeapons,
+          })
         );
       } catch (e) {
         reply(fail(e));
