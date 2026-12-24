@@ -111,7 +111,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 103 | 1066 |
+| `src/shared/utils/` | 100 | 1041 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 22 |
@@ -122,10 +122,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 43 | 396 |
-| `src/main/` | 275 | 2828 |
+| `src/main/` | 276 | 2829 |
 | `src/renderer/services/` | 15 | 62 |
-| `src/renderer/hooks/` | 70 | 389 |
-| `src/renderer/components/` | 236 | 1630 |
+| `src/renderer/hooks/` | 71 | 391 |
+| `src/renderer/components/` | 236 | 1631 |
 | E2E Playwright (`e2e/`) | 30 | 71 |
 | `src/remote/` | 75 | 586 |
 | `src/renderer/api/` | 10 | 48 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 174 | 2257 |
+| `src/shared/domain/` | 179 | 2290 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1087** | **9665** |
+| **Total** | **1091** | **9677** |
 
-Unitaires : 1057 fichiers, 9594 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1061 fichiers, 9606 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -500,28 +500,6 @@ Unitaires : 1057 fichiers, 9594 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/shared/utils/customFormulaSettings.test.ts</code> — 14 tests</summary>
-
-- **customFormulaSettings (#1125)**
-  - dérive score max, chrono, tours et 3e place de la formule
-  - la formule prime sur les réglages par défaut (arme CUSTOM seulement)
-  - vainqueurs de poule → poolWinnersOnly
-  - règles de qualification par tour et vers le tableau
-  - nombre de qualifiés
-  - applique la coupure au classement du tableau, égalités retenues
-  - règles armes modernes choisies dans la formule : repos dérivé (défaut 60 s)
-  - usesModernRules : E/F/S toujours, CUSTOM selon la formule, Laser jamais
-  - usesModernRules : rapières en armes modernes par défaut, Sabre Laser si choisi (#1118)
-  - resolveCompetitionSettings : rapières respecte thirdPlaceMatch du mode « Tableau normal » (#1441)
-- **remoteCustomScoring (#1936)**
-  - armes modernes, barème standard : vue olympique (aucun barème envoyé)
-  - armes modernes, barème à zones : seules les phases à zones sont envoyées
-  - Sabre Laser : barème de la formule conservé
-  - autre arme ou rapières : aucun barème
-
-</details>
-
-<details>
 <summary><code>src/shared/utils/customRankingCalculator.test.ts</code> — 19 tests</summary>
 
 - **resolveAdvancement**
@@ -561,18 +539,6 @@ Unitaires : 1057 fichiers, 9594 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - arme personnalisée : formule et réglages dérivés
 - **signature au tableau (#2941)**
   - pré-activée à la création, pas pour une épreuve existante sans réglages
-
-</details>
-
-<details>
-<summary><code>src/shared/utils/defaultMaxScores.test.ts</code> — 5 tests</summary>
-
-- **getDefaultMaxScores (#1826)**
-  - olympique senior : 5 / 15
-  - M9 : 3 / 6
-  - M11 et M13 : 4 / 8
-  - vétérans : 5 / 10
-  - Sabre Laser : 25 / 25 (#2208) ; arme à la carte : comportement historique
 
 </details>
 
@@ -935,20 +901,6 @@ Unitaires : 1057 fichiers, 9594 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - exclusion : carton noir seulement si confirmé
 - **finalRankLabel carton noir (#1418)**
   - rang null : « - »
-
-</details>
-
-<details>
-<summary><code>src/shared/utils/formulaCoherence.test.ts</code> — 6 tests</summary>
-
-- **getCoherenceIssues**
-  - épée seniors 5 / 15 : conforme
-  - M13 en 5 / 15 : deux écarts, valeurs attendues 4 / 8
-  - phase absente : pas de relevé sur elle
-  - pas de référentiel pour le laser et « À la carte »
-- **getFallbackCompetitionSettings (défauts unifiés)**
-  - arme olympique : touches de la catégorie, pas de petite finale
-  - Sabre Laser : 25 / 25 (#2208) ; arme à la carte : 5 / 21 (comportement existant)
 
 </details>
 
@@ -3871,6 +3823,14 @@ Unitaires : 1057 fichiers, 9594 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - **adaptateur IPC : abonnements relayés (#2727)**
   - désabonnement pendant l’ouverture : abonnement fermé dès la réponse du serveur
   - abonnement ouvert : fermé au désabonnement, une seule fois
+
+</details>
+
+<details>
+<summary><code>src/main/engine/api/listScoreAuthors.test.ts</code> — 1 test</summary>
+
+- **listScoreAuthors (#2477, docs/adr/0109)**
+  - dernière saisie par match ; poste client : identifiant du compte, jamais la session
 
 </details>
 
@@ -9246,6 +9206,15 @@ Unitaires : 1057 fichiers, 9594 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/renderer/hooks/useScoreAuthors.test.tsx</code> — 2 tests</summary>
+
+- **useScoreAuthors (#2477, docs/adr/0109)**
+  - décoché par défaut : aucune lecture, aucune mention
+  - coché (localStorage) : un libellé par origine, rien pour le moteur
+
+</details>
+
+<details>
 <summary><code>src/renderer/hooks/useStateGroup.test.tsx</code> — 3 tests</summary>
 
 - **useStateGroup**
@@ -10159,10 +10128,11 @@ Unitaires : 1057 fichiers, 9594 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/SettingsModal.test.tsx</code> — 11 tests</summary>
+<summary><code>src/renderer/components/SettingsModal.test.tsx</code> — 12 tests</summary>
 
 - **SettingsModal**
   - affiche un onglet par section et seulement le contenu de l'onglet actif
+  - Affichage : « auteur de la saisie » décoché par défaut, gardé sur le poste (#2477)
   - change d'onglet et mémorise le choix
   - rouvre sur le dernier onglet utilisé
   - la recherche filtre toutes les sections (insensible aux accents)
@@ -15652,6 +15622,40 @@ Unitaires : 1057 fichiers, 9594 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/shared/domain/formula/customFormulaSettings.test.ts</code> — 14 tests</summary>
+
+- **customFormulaSettings (#1125)**
+  - dérive score max, chrono, tours et 3e place de la formule
+  - la formule prime sur les réglages par défaut (arme CUSTOM seulement)
+  - vainqueurs de poule → poolWinnersOnly
+  - règles de qualification par tour et vers le tableau
+  - nombre de qualifiés
+  - applique la coupure au classement du tableau, égalités retenues
+  - règles armes modernes choisies dans la formule : repos dérivé (défaut 60 s)
+  - usesModernRules : E/F/S toujours, CUSTOM selon la formule, Laser jamais
+  - usesModernRules : rapières en armes modernes par défaut, Sabre Laser si choisi (#1118)
+  - resolveCompetitionSettings : rapières respecte thirdPlaceMatch du mode « Tableau normal » (#1441)
+- **remoteCustomScoring (#1936)**
+  - armes modernes, barème standard : vue olympique (aucun barème envoyé)
+  - armes modernes, barème à zones : seules les phases à zones sont envoyées
+  - Sabre Laser : barème de la formule conservé
+  - autre arme ou rapières : aucun barème
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/formula/defaultMaxScores.test.ts</code> — 5 tests</summary>
+
+- **getDefaultMaxScores (#1826)**
+  - olympique senior : 5 / 15
+  - M9 : 3 / 6
+  - M11 et M13 : 4 / 8
+  - vétérans : 5 / 10
+  - Sabre Laser : 25 / 25 (#2208) ; arme à la carte : comportement historique
+
+</details>
+
+<details>
 <summary><code>src/shared/domain/formula/directEntries.test.ts</code> — 36 tests</summary>
 
 - **entrants d’une phase (ADR-0048)**
@@ -15763,6 +15767,20 @@ Unitaires : 1057 fichiers, 9594 tests. E2E : 30 fichiers, 71 tests (comptage sta
     - entrées identiques : aucun refus
     - serials, count ou fill changés sur une phase commencée : refusé
     - ties d’une entrée changé sur une phase commencée : refusé (setPhase le garde)
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/formula/formulaCoherence.test.ts</code> — 6 tests</summary>
+
+- **getCoherenceIssues**
+  - épée seniors 5 / 15 : conforme
+  - M13 en 5 / 15 : deux écarts, valeurs attendues 4 / 8
+  - phase absente : pas de relevé sur elle
+  - pas de référentiel pour le laser et « À la carte »
+- **getFallbackCompetitionSettings (défauts unifiés)**
+  - arme olympique : touches de la catégorie, pas de petite finale
+  - Sabre Laser : 25 / 25 (#2208) ; arme à la carte : 5 / 21 (comportement existant)
 
 </details>
 
@@ -16453,6 +16471,28 @@ Unitaires : 1057 fichiers, 9594 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - ADR-0046 : \`table\` rangé avec la rencontre de classement ; ancien événement sans \`table\` = tableau principal
   - remplaçant : tireur changé dans les relais nommés ; nouveau tableau remplace le précédent
   - tirage du tableau (ADR-0045) : rejoué ; événement antérieur sans draw lisible
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/journal/scoreAuthors.test.ts</code> — 6 tests</summary>
+
+- **lastScoreAuthors (#2477)**
+  - garde la dernière saisie et oublie un score effacé
+  - oublie le tableau effacé ou regénéré et la poule retirée, garde le reste
+  - tirage refait : oublie les poules du tour et les tableaux, garde les tours précédents
+  - tableau d’un groupe : ses seuls matchs
+  - correction qui retire le tableau
+  - réintégration : oublie la saisie au statut spécial et les matchs de tableau rouverts
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/journal/scoreAuthorsScope.test.ts</code> — 2 tests</summary>
+
+- **auteur d’un score (docs/adr/0109)**
+  - absent de l’écran public, des tablettes et des PDF
+  - présent dans la liste et la matrice des poules, la carte et la saisie du tableau
 
 </details>
 
