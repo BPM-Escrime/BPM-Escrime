@@ -34,6 +34,8 @@ export const CLUB_BACKUP_TABLES = [
   'club_attendance',
   'club_session_coaches',
   'club_exercises',
+  // Chorégraphies du club (docs/adr/0027)
+  'choreographies',
 ] as const;
 
 export type ClubBackupTable = (typeof CLUB_BACKUP_TABLES)[number];
@@ -116,6 +118,12 @@ export class ClubBackupRepo {
         [clubId]
       );
     }
+    if (this.hasTable('choreographies')) {
+      tables.choreographies = this.sql.queryAll<ClubBackupRow>(
+        'SELECT * FROM choreographies WHERE club_id = ?',
+        [clubId]
+      );
+    }
     return {
       format: CLUB_BACKUP_FORMAT,
       version: CLUB_BACKUP_VERSION,
@@ -183,6 +191,9 @@ export class ClubBackupRepo {
     }
     if (this.hasTable('club_exercises')) {
       this.sql.run('DELETE FROM club_exercises WHERE club_id = ?', [clubId]);
+    }
+    if (this.hasTable('choreographies')) {
+      this.sql.run('DELETE FROM choreographies WHERE club_id = ?', [clubId]);
     }
     for (const table of [...CLUB_TABLES].reverse()) {
       if (this.hasTable(table)) this.sql.run(`DELETE FROM ${table} WHERE club_id = ?`, [clubId]);
@@ -276,6 +287,17 @@ export class ClubBackupRepo {
           return true;
         }
       );
+      rows += this.insertRows('choreographies', b.tables.choreographies ?? [], 'INSERT', row => {
+        row.club_id = clubId;
+        // Identifiant déjà pris par une chorégraphie hors de ce club : copie
+        if (
+          row.id !== undefined &&
+          this.sql.queryOne('SELECT 1 FROM choreographies WHERE id = ?', [row.id])
+        ) {
+          row.id = randomUUID();
+        }
+        return true;
+      });
     });
     return { clubId, clubName: b.clubName ?? '', replaced: exists, rows };
   }

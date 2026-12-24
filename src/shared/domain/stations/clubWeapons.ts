@@ -10,6 +10,10 @@ import {
   type ClubWeaponVisibility,
   type StationAccountV2,
 } from './accountsV2';
+import {
+  choreographyWeapon,
+  type ChoreographyDiscipline,
+} from '../choreography/choreography.types';
 import type { EffectiveAccount } from './roles';
 
 /** Armes du Mode Club : armes de compétition et escrime artistique (« A ») */
@@ -55,6 +59,7 @@ const CLUB_WEAPON_REQUIRED: ReadonlySet<string> = new Set([
   'createClubBout',
   'registerClubCoach',
   'createClubExercise',
+  'createChoreography',
 ]);
 const CLUB_FILTERED: ReadonlySet<string> = new Set([
   'listClubMembers',
@@ -65,6 +70,8 @@ const CLUB_FILTERED: ReadonlySet<string> = new Set([
   'listClubItems',
   'listClubCoaches',
   'listClubExercises',
+  'listChoreographies',
+  'getChoreography',
 ]);
 
 /**
@@ -84,6 +91,11 @@ export function clubWeaponRefusal(
       ? (root.details as Record<string, unknown>)
       : {};
   const weapons: string[] = [];
+  // Chorégraphie : l'arme est celle de la discipline du document (docs/adr/0027)
+  const document = root.document as { discipline?: unknown } | undefined;
+  if (typeof document?.discipline === 'string') {
+    weapons.push(choreographyWeapon(document.discipline as ChoreographyDiscipline));
+  }
   for (const src of [root, details]) {
     if (typeof src.weapon === 'string') weapons.push(src.weapon);
     if (Array.isArray(src.weapons)) {

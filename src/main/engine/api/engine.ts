@@ -75,6 +75,7 @@ import {
   configureArtisticJuryAccess,
   getArtisticJuryAccessStatus,
 } from '../commands/artisticJuryAccess';
+import { choreographyHandlers } from '../commands/choreography';
 import { clubHandlers } from '../commands/club';
 import { simulateClubSeason } from '../commands/clubSimulation';
 import { clubStationHandlers, onClubSynced } from '../commands/clubStation';
@@ -339,6 +340,7 @@ export const handlers: { [N in OperationName]: Handler<N> } = {
     }),
   // Mode Club (docs/adr/0022) : données du poste, sans journal
   ...clubHandlers,
+  ...choreographyHandlers,
   simulateClubSeason,
   ...clubStationHandlers,
   onClubSynced,

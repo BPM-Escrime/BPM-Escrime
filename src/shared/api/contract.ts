@@ -34,6 +34,7 @@ import {
 } from './contractDef';
 import { reportOperations } from './contractReports';
 import { dtViewOperations } from './contractDtView';
+import { choreographyOperations } from './contractChoreography';
 import { clubOperations } from './contractClub';
 import { stationOperations } from './contractStation';
 import { stationAccountOperations } from './contractStationAccounts';
@@ -1315,6 +1316,7 @@ export const contract = {
   ...reportOperations,
   // Mode Club : données du poste, jamais sur le réseau (docs/adr/0022)
   ...clubOperations,
+  ...choreographyOperations,
   // Poste : réglages, salles, thèmes, journée, RGPD, agent ; jamais sur le réseau (docs/adr/0022)
   ...formulaOperations,
   ...stationOperations,

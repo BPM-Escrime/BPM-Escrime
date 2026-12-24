@@ -65,6 +65,9 @@ describe.each(LOCAL)('wsRefusal : opérations %s*', prefix => {
     'listClubBackups',
     'createClubBackup',
     'restoreClubBackup',
+    // Fichiers de chorégraphie (docs/adr/0027 § 5) : fichiers de données
+    'importChoreography',
+    'exportChoreography',
   ];
   const clubServed = (name: OperationName) =>
     prefix === 'club:' && !NETWORK_CLUB_FILES.includes(name);

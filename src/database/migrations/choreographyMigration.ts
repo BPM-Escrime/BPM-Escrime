@@ -1,0 +1,33 @@
+/**
+ * BPM - Escrime - Bibliothèque de chorégraphies (#2164, docs/adr/0027 § 3)
+ * Licensed under GPL-3.0
+ */
+import type { Migration } from './index';
+import { MATCH_CARDS_NULLABLE_MIGRATION } from './matchCardsNullableMigration';
+
+export const CHOREOGRAPHY_MIGRATION: Migration = {
+  version: 68,
+  description: 'Chorégraphies : table choreographies, un document JSON par ligne (docs/adr/0027)',
+  up(db) {
+    // Pas de tables par phrase, action ou mouvement ; club_id NULL = hors Mode Club
+    db.run(`
+      CREATE TABLE IF NOT EXISTS choreographies (
+        id TEXT PRIMARY KEY,
+        club_id TEXT,
+        title TEXT NOT NULL DEFAULT '',
+        discipline TEXT NOT NULL,
+        document TEXT NOT NULL,
+        revision INTEGER NOT NULL DEFAULT 1,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    `);
+    db.run(`CREATE INDEX IF NOT EXISTS idx_choreographies_club ON choreographies(club_id, title)`);
+  },
+};
+
+/** Dernières migrations, hors de migrations.ts (plafond de taille) */
+export const LATE_MIGRATIONS: Migration[] = [
+  MATCH_CARDS_NULLABLE_MIGRATION,
+  CHOREOGRAPHY_MIGRATION,
+];

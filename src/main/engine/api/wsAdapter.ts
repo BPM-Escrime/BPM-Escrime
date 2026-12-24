@@ -12,6 +12,7 @@ import type { Namespace, Socket } from 'socket.io';
 import { contract, type Permission } from '../../../shared/api/contract';
 import { isStationOperation, operationPermissions } from '../../../shared/api/contractDef';
 import { clientOperations } from '../../../shared/api/contractClient';
+import { choreographyOperations } from '../../../shared/api/contractChoreography';
 import { clubOperations } from '../../../shared/api/contractClub';
 import {
   effectiveAccountV2,
@@ -81,6 +82,9 @@ export const CLUB_FILE_OPERATIONS: ReadonlySet<string> = new Set([
   'listClubBackups',
   'createClubBackup',
   'restoreClubBackup',
+  // Fichiers de chorégraphie (.chore, .bpchoreo) : au poste, comme les autres fichiers du Club
+  'importChoreography',
+  'exportChoreography',
 ]);
 
 /** Lectures par identifiant d'entité (match, poule, tireur) dont l'entrée ne porte pas l'épreuve */
@@ -246,7 +250,7 @@ export function wsAccountRefusal(
   // Mode Club : permissions de la journée, servies au compte qui les détient (ADR-0054 § 1)
   // (hors fichiers de données : photos, `.bpclub`, restent des fonctions du poste, ADR-0021)
   const clubOnly =
-    name in clubOperations &&
+    (name in clubOperations || name in choreographyOperations) &&
     !CLUB_FILE_OPERATIONS.has(name) &&
     operationPermissions(def).every(p => p.startsWith('club:'));
   const stationOnly = isStationOperation(def) && !clubOnly;
