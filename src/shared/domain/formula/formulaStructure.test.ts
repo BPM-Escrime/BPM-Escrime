@@ -4,7 +4,7 @@
 import { rapieresFormula } from './rapieresFormula';
 import { describe, expect, it } from 'vitest';
 import { Category, CompetitionSettings, Weapon, type AdvancementRule } from '../../types';
-import { buildDefaultCompetitionSettings } from '../../utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from './defaults';
 import { simulateFormula } from '../../utils/customRankingCalculator';
 import {
   formulaOf,

@@ -111,7 +111,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 96 | 969 |
+| `src/shared/utils/` | 95 | 961 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 2 | 29 |
@@ -122,13 +122,13 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 44 | 398 |
-| `src/main/` | 277 | 2854 |
+| `src/main/` | 280 | 2903 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
 | `src/renderer/components/` | 237 | 1639 |
 | E2E Playwright (`e2e/`) | 30 | 71 |
 | `src/remote/` | 75 | 586 |
-| `src/renderer/api/` | 10 | 48 |
+| `src/renderer/api/` | 11 | 61 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
 | `src/renderer/formulaDraftReaders.test.ts/` | 1 | 1 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 189 | 2388 |
+| `src/shared/domain/` | 190 | 2398 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1101** | **9745** |
+| **Total** | **1105** | **9809** |
 
-Unitaires : 1071 fichiers, 9674 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1075 fichiers, 9738 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -506,22 +506,6 @@ Unitaires : 1071 fichiers, 9674 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - tableau sans petite finale : tireurs − 1 (exempts non comptés)
   - petite finale : tableau de 8 → 8 matchs, durée comprise
   - toutes les places : tableau de 16 → 32 matchs ; borne 8 → 20 (15, 3e place, places 5-8)
-
-</details>
-
-<details>
-<summary><code>src/shared/utils/defaultCompetitionSettings.test.ts</code> — 8 tests</summary>
-
-- **buildDefaultCompetitionSettings**
-  - arme olympique individuelle : scores selon la catégorie
-  - M9 : 3 touches en poule, 6 au tableau
-  - équipe : taille et remplaçants repris
-  - Sabre Laser équipe : mode et format
-  - Sabre Laser individuel : score max 25 / 25 (provisoire, #2208), 3e place tirée (#2370)
-  - Sabre Laser par équipes : pas de 3e place, faute de source (livret 2, XII ; #2370)
-  - arme personnalisée : formule et réglages dérivés
-- **signature au tableau (#2941)**
-  - pré-activée à la création, pas pour une épreuve existante sans réglages
 
 </details>
 
@@ -7755,6 +7739,79 @@ Unitaires : 1071 fichiers, 9674 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/main/station/stationUpload.test.ts</code> — 18 tests</summary>
+
+- envoi complet : le fichier arrive intact au moteur, fichier temporaire supprimé
+- épreuve du préambule transmise à la porte : importFencersArchive
+- sans session ou session périmée : 401, corps non lu, quel que soit le type
+- 401 sans lecture du corps : réponse reçue alors que le corps annoncé est énorme
+- origine absente ou autre avec cookie valide : 403
+- type autre qu’octet-stream avec session : 415 ; opération hors liste : 404
+- compte sans le droit de l’opération : 403 avant lecture, journal de sécurité
+- préambule : longueur \> 1 Mio : 413 ; JSON invalide : 400 ; content interdit : 400
+- corps incomplet ou sans fichier : 400, rien d’exécuté
+- un seul envoi à la fois : le deuxième reçoit 429 upload\_busy, puis passe
+- coupure du client : créneau libéré, fichier temporaire supprimé
+- compte révoqué pendant l’envoi : refus après lecture, rien d’exécuté
+- au-delà de la taille annoncée maximale : 413 avant lecture
+- route absente hors --server
+- liste fermée : sept opérations, celle du client web est la même
+- garde-fou : toute opération de fichier à \`content\` base64 est servie ou exclue par écrit
+- purge au démarrage : les .upload-\* restants sont supprimés
+- code upload\_busy du catalogue : conflict
+
+</details>
+
+<details>
+<summary><code>src/main/station/stationUploadE2e.test.ts</code> — 7 tests</summary>
+
+- **envoi HTTP de bout en bout (ADR-0110)**
+  - route montée après le réseau autorisé et avant tout analyseur de corps
+  - .bpm chiffré de plus de 1 Mio : ouvert par la route, même résultat que le moteur direct
+  - mauvais mot de passe : même erreur enveloppée que Socket.IO (wrong\_password)
+  - purge au démarrage du serveur : les .upload-\* d’un arrêt brutal sont supprimés
+  - derrière le réseau autorisé : adresse hors réseau, 403 de la garde, jeton valide ou non
+  - Socket.IO : un message de plus de 1 Mo est toujours refusé (connexion coupée)
+  - maxHttpBufferSize inchangé sur les serveurs (garde-fou de source)
+
+</details>
+
+<details>
+<summary><code>src/main/station/stationUploadRoute.test.ts</code> — 24 tests</summary>
+
+- **route d’envoi : bornes et délais (ADR-0110 § 6, § 7)**
+  - fichier temporaire : nom .upload-\<aléa\> dans le dossier des données, mode 0600, supprimé
+  - droits 0600 du fichier temporaire pendant l’envoi
+  - corps compté en lecture : 413 au-delà, fichier temporaire supprimé, rien d’exécuté
+  - ZIP au-delà de la borne d’archive : invalid\_file ; un .bpm de même taille passe
+  - inactivité : coupé en 408 enveloppé, créneau libéré, fichier supprimé
+  - durée maximale : coupé en 408 même si des octets arrivent
+  - les délais de l’envoi ne coupent pas une exécution longue
+  - disque plein : write\_failed, moteur jamais appelé sur un fichier tronqué
+- **route d’envoi : porte, compte et auteur (ADR-0110 § 4, § 5)**
+  - porte complète : scope\_denied et lease\_required avant la lecture du fichier
+  - exécution au nom du compte (compte@session) et filtres de sortie de la porte commune
+  - droit refusé : une ligne au journal de sécurité, identifiants seulement
+  - mot de passe changé ou droit retiré pendant l’envoi : refus après lecture, rien d’exécuté
+  - mot de passe du préambule absent des journaux de l’application
+- **route d’envoi : centaines de correspondances du club**
+  - préambule volumineux (800 correspondances) transmis intact
+- **route d’envoi : rien lu avant la porte (ADR-0110 § 4)**
+  - sans le droit de l’opération : 403 rendu corps inachevé
+  - épreuve hors portée ou bail manquant : refus dès le préambule, avant le fichier
+  - valeurs de délai : 30 s d’inactivité, 4 min au total
+- **route d’envoi : preuves complémentaires (ADR-0110 § 4, § 5, § 6)**
+  - 415, 429 et refus d’origine rendus sans lire le corps, enveloppe d’erreur dans le corps
+  - 413 : enveloppe, connexion fermée, aucun fichier restant
+  - jeton en en-tête Authorization sans cookie : 401
+  - débit par IP : au-delà de la limite, 429 upload\_busy sans lire le corps ; un envoi valide compte pour un
+  - débit compté par IP et avant la lecture du corps
+  - limite par défaut : 120 requêtes par minute
+  - révocation pendant la relecture du fichier : refus, rien d’exécuté
+
+</details>
+
+<details>
 <summary><code>src/main/station/stationWeb.test.ts</code> — 8 tests</summary>
 
 - **application web du poste (--server, ADR-0060 lot 5)**
@@ -14220,6 +14277,29 @@ Unitaires : 1071 fichiers, 9674 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/renderer/api/httpUpload.test.ts</code> — 13 tests</summary>
+
+- borne de 100 Mio recopiée : égale à celle du contrat
+- **goesByUpload**
+  - liste fermée et seuil de 512 Kio
+- **uploadOperation**
+  - corps : longueur du préambule, JSON sans content, fichier brut
+  - mode cors par défaut et cookie ; l’application ne pose pas Referrer-Policy: no-referrer
+  - refuse avant envoi un fichier de plus de 100 Mio
+  - réponse non enveloppée (garde réseau, 408 de Node) : unavailable
+  - délai de l’appel : 5 min par défaut ; dépassé, l’envoi est coupé en unavailable
+  - coupure en cours d’envoi : unavailable
+  - enveloppe d’erreur du serveur rendue telle quelle (429 upload\_busy)
+- **WsClient : bascule HTTP / Socket.IO**
+  - gros fichier : HTTP ; petit fichier et autres opérations : Socket.IO
+  - erreur de l’envoi rendue comme celle de Socket.IO
+- **câblage réel de la console et bornes d’archive**
+  - createWsClient envoie un gros fichier par HTTP vers /api/upload/\<opération\> (fetch réel)
+  - ZIP, classeurs et .bpclub : 50 Mio ; les .bpm seulement 100 Mio
+
+</details>
+
+<details>
 <summary><code>src/renderer/api/remoteApi.test.ts</code> — 8 tests</summary>
 
 - **remoteApi : entrées du contrat**
@@ -15674,6 +15754,26 @@ Unitaires : 1071 fichiers, 9674 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - M11 et M13 : 4 / 8
   - vétérans : 5 / 10
   - Sabre Laser : 25 / 25 (#2208) ; arme à la carte : comportement historique
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/formula/defaults.test.ts</code> — 10 tests</summary>
+
+- **buildDefaultCompetitionSettings**
+  - arme olympique individuelle : scores selon la catégorie
+  - M9 : 3 touches en poule, 6 au tableau
+  - équipe : taille et remplaçants repris
+  - Sabre Laser équipe : mode et format
+  - Sabre Laser individuel : score max 25 / 25 (provisoire, #2208), 3e place tirée (#2370)
+  - Sabre Laser par équipes : pas de 3e place, faute de source (livret 2, XII ; #2370)
+  - arme personnalisée : formule et réglages dérivés
+- **signature au tableau (#2941)**
+  - pré-activée à la création, pas pour une épreuve existante sans réglages
+- **convergence des défauts (docs/adr/0012)**
+  - « À la carte » : 3e place à la création comme au repli ; classement par défaut 9999
+- **defaultSettings**
+  - mode create et mode fallback
 
 </details>
 

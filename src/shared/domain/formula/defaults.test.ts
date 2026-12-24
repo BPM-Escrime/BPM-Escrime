@@ -1,11 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { Category, Weapon } from '../types';
+import { Category, Weapon } from '../../types';
 import {
   buildDefaultCompetitionSettings,
+  defaultSettings,
   getFallbackCompetitionSettings,
-} from './defaultCompetitionSettings';
-import { createDefaultCustomFormula } from './tournamentTemplates';
-import { deriveSettingsFromFormula } from '../domain/formula/customFormulaSettings';
+} from './defaults';
+import { createDefaultCustomFormula } from '../../utils/tournamentTemplates';
+import { deriveSettingsFromFormula } from './customFormulaSettings';
 
 describe('buildDefaultCompetitionSettings', () => {
   it('arme olympique individuelle : scores selon la catégorie', () => {
@@ -90,5 +91,31 @@ describe('signature au tableau (#2941)', () => {
     expect(getFallbackCompetitionSettings(input.weapon, input.category).signTableauMatches).toBe(
       false
     );
+  });
+});
+
+describe('convergence des défauts (docs/adr/0012)', () => {
+  it('« À la carte » : 3e place à la création comme au repli ; classement par défaut 9999', () => {
+    const input = { weapon: Weapon.CUSTOM, category: Category.SENIOR };
+    expect(buildDefaultCompetitionSettings(input)).toMatchObject({
+      defaultPoolMaxScore: 5,
+      defaultTableMaxScore: 15,
+      thirdPlaceMatch: true,
+      defaultRanking: 9999,
+    });
+    expect(getFallbackCompetitionSettings(input.weapon, input.category)).toMatchObject({
+      defaultPoolMaxScore: 5,
+      defaultTableMaxScore: 21,
+      thirdPlaceMatch: true,
+      defaultRanking: 9999,
+    });
+  });
+});
+
+describe('defaultSettings', () => {
+  it('mode create et mode fallback', () => {
+    const input = { weapon: Weapon.EPEE, category: Category.SENIOR };
+    expect(defaultSettings(input, 'create')).toEqual(buildDefaultCompetitionSettings(input));
+    expect(defaultSettings(input, 'fallback').thirdPlaceMatch).toBe(false);
   });
 });

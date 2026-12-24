@@ -23,7 +23,7 @@ import { CompetitionFormulaModal } from './CompetitionFormulaModal';
 import { Category, Competition, CompetitionSettings, Gender, Weapon } from '../../../shared/types';
 import { providedTemplates } from '../../../shared/domain/formula/presets/bpmTemplates';
 import { templateToSettings } from '../../../shared/domain/formula/formulaTemplate';
-import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from '../../../shared/domain/formula/defaults';
 
 const ZONE = 'fie-2026-2027/ind-mixte-b-zone';
 

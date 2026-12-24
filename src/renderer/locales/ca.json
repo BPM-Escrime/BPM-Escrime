@@ -5360,7 +5360,11 @@
     "publish_on_server": "Publicació reservada al lloc servidor: publiqueu des del lloc que allotja la competició",
     "server_only": "Funció reservada al lloc servidor: feu-ho des del lloc que allotja la competició",
     "hosting_local": "Estació local: les proves es guarden en aquest ordinador.",
-    "hosting_remote": "Servidor remot: les proves estan allotjades a {{server}} (compte {{login}})."
+    "hosting_remote": "Servidor remot: les proves estan allotjades a {{server}} (compte {{login}}).",
+    "scan": "Escaneja el QR",
+    "scan_stop": "Atura la càmera",
+    "qr_image": "O obre una imatge del QR",
+    "qr_unknown": "QR no reconegut: no és un QR «Uneix-te a la sala»"
   },
   "apiError": {
     "bracket_exists": "Quadre ja sorteig: poules bloquejades",
@@ -5390,6 +5394,7 @@
     "unavailable": "Funció no disponible: servidor inaccessible, temps esgotat o mode no admès.",
     "restore_refused": "Restauració rebutjada: còpia desconeguda o inutilitzable. No s'ha substituït res.",
     "restore_busy": "Impossible ara: tancar la competició, aturar el servidor remot, desconnectar les altres sessions, esperar el final d'una actualització, còpia o restauració i tornar-ho a provar.",
+    "upload_busy": "Hi ha un altre enviament de fitxer en curs: torneu-ho a provar quan acabi.",
     "backup_no_space": "Espai de disc insuficient per copiar la base (o mesura no disponible). Allibereu espai i torneu-ho a provar.",
     "backup_write_failed": "No s'ha pogut escriure la còpia. No s'ha conservat res."
   },
@@ -5515,7 +5520,10 @@
     "backups_create": "Crea una còpia ara",
     "backups_creating": "Còpia en curs…",
     "backups_created": "Còpia creada el {{date}}.",
-    "backups_create_failed": "Còpia impossible: {{error}}"
+    "backups_create_failed": "Còpia impossible: {{error}}",
+    "join_title": "Uneix-te a la sala (QR)",
+    "join_print": "Imprimeix el QR",
+    "join_print_failed": "No s'ha pogut imprimir"
   },
   "a11y": {
     "pool_size_min": "Mida mínima de poule",

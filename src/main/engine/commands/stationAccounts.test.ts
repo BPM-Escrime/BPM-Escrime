@@ -10,7 +10,7 @@ import path from 'path';
 import { DatabaseManager } from '../../../database';
 import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
 import { Category, Gender, Weapon } from '../../../shared/types';
-import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from '../../../shared/domain/formula/defaults';
 import { createStationAccounts } from '../../stationAccounts';
 import { invoke } from '../api/engine';
 import type { CommandContext, StationPort } from './context';

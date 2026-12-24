@@ -10,7 +10,7 @@ import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
 import type { OperationName } from '../../../shared/api/contract';
 import { ApiError } from '../../../shared/api/client';
 import { Category, Gender, Weapon } from '../../../shared/types';
-import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from '../../../shared/domain/formula/defaults';
 import type { CommandContext, DevicesPort } from './context';
 import { invoke } from '../api/engine';
 

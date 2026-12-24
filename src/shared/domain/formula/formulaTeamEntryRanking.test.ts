@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { Category, CompetitionSettings, Weapon } from '../../types';
-import { buildDefaultCompetitionSettings } from '../../utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from './defaults';
 import { formulaOf, type FormulaV2 } from './formulaV2';
 import { applyOperationsV2, formulaV2Issues } from './formulaV2Operations';
 import { operationsBetweenV2 } from './formulaV2Diff';

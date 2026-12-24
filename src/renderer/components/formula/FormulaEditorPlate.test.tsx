@@ -51,7 +51,7 @@ import {
   type FormulaV2,
   type TableauPhase,
 } from '../../../shared/domain/formula/formulaV2';
-import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from '../../../shared/domain/formula/defaults';
 
 const settings = (weapon: Weapon) =>
   buildDefaultCompetitionSettings({ weapon, category: Category.SENIOR }) as CompetitionSettings;

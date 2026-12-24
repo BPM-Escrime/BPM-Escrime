@@ -28,7 +28,7 @@ import { BpmClientProvider } from '../api/BpmClientContext';
 import type { BpmClient } from '../../shared/api/client';
 import { createDefaultCustomFormula } from '../../shared/utils/tournamentTemplates';
 import { formulaFromCustom, legacyFormulaOf } from '../../shared/domain/formula/formulaV2';
-import { buildDefaultCompetitionSettings } from '../../shared/utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from '../../shared/domain/formula/defaults';
 
 const competition = {
   id: 'c1',

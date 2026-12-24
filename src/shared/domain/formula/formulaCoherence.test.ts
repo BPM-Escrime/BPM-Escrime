@@ -4,7 +4,7 @@
 import { describe, it, expect } from 'vitest';
 import { Category, Weapon } from '../../types';
 import { getCoherenceIssues, hasCoherenceReference } from './formulaCoherence';
-import { getFallbackCompetitionSettings } from '../../utils/defaultCompetitionSettings';
+import { getFallbackCompetitionSettings } from './defaults';
 
 const base = { poolMaxScore: 5, tableMaxScore: 15, hasPools: true, hasDirectElimination: true };
 

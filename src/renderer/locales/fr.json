@@ -5360,7 +5360,11 @@
     "publish_on_server": "Publication réservée au poste serveur : publiez depuis le poste qui héberge l’épreuve",
     "server_only": "Fonction réservée au poste serveur : à faire depuis le poste qui héberge l’épreuve",
     "hosting_local": "Poste local : les épreuves sont enregistrées sur cet ordinateur.",
-    "hosting_remote": "Serveur distant : les épreuves sont hébergées sur {{server}} (compte {{login}})."
+    "hosting_remote": "Serveur distant : les épreuves sont hébergées sur {{server}} (compte {{login}}).",
+    "scan": "Scanner le QR",
+    "scan_stop": "Arrêter la caméra",
+    "qr_image": "Ou ouvrir une image du QR",
+    "qr_unknown": "QR non reconnu : ce n'est pas un QR « Rejoindre la salle »"
   },
   "apiError": {
     "bracket_exists": "Tableau déjà tiré : poules figées",
@@ -5390,6 +5394,7 @@
     "unavailable": "Fonction indisponible : serveur injoignable, délai dépassé ou mode non pris en charge.",
     "restore_refused": "Restauration refusée : copie inconnue ou inutilisable. Rien n'a été remplacé.",
     "restore_busy": "Opération impossible maintenant : fermer l'épreuve, arrêter le serveur distant, déconnecter les autres sessions, attendre la fin d'une mise à jour ou d'une autre sauvegarde ou restauration, puis réessayer.",
+    "upload_busy": "Un autre envoi de fichier est en cours : réessayer à sa fin.",
     "backup_no_space": "Espace disque insuffisant pour sauvegarder la base (ou mesure indisponible). Libérer de la place puis réessayer.",
     "backup_write_failed": "Écriture de la sauvegarde impossible. Rien n'a été conservé."
   },
@@ -5515,7 +5520,10 @@
     "backups_create": "Créer une sauvegarde maintenant",
     "backups_creating": "Sauvegarde en cours…",
     "backups_created": "Sauvegarde créée le {{date}}.",
-    "backups_create_failed": "Sauvegarde impossible : {{error}}"
+    "backups_create_failed": "Sauvegarde impossible : {{error}}",
+    "join_title": "Rejoindre la salle (QR)",
+    "join_print": "Imprimer le QR",
+    "join_print_failed": "Impression impossible"
   },
   "a11y": {
     "pool_size_min": "Taille minimale de poule",

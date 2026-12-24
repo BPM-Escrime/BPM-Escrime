@@ -12,7 +12,7 @@ import { ApiError } from '../../../shared/api/client';
 import { STATION_PERMISSIONS, operationPermissions } from '../../../shared/api/contractDef';
 import { Category, Gender, Weapon, type Fencer } from '../../../shared/types';
 import { logger } from '../../../shared/services/logger';
-import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from '../../../shared/domain/formula/defaults';
 import type { CommandContext, SendResult, StationPort } from './context';
 import { invoke } from '../api/engine';
 import { wsRefusal } from '../api/wsAdapter';

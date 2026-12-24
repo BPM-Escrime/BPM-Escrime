@@ -5360,7 +5360,11 @@
     "publish_on_server": "Embann miret evit ar post servijer : embannit eus ar post a zalc’h ar genstrivadeg",
     "server_only": "Arc’hwel miret evit ar post servijer : grit an dra-se eus ar post a zalc’h ar genstrivadeg",
     "hosting_local": "Poste lec'hel: an arventennoù a vez enrollet war an urzhiataer-mañ.",
-    "hosting_remote": "Servijer a-bell: an arventennoù a vez lodenn war {{server}} (kont {{login}})."
+    "hosting_remote": "Servijer a-bell: an arventennoù a vez lodenn war {{server}} (kont {{login}}).",
+    "scan": "Skannañ ar QR",
+    "scan_stop": "Paouez gant ar c'hamera",
+    "qr_image": "Pe digeriñ ur skeudenn eus ar QR",
+    "qr_unknown": "QR dianav : n'eo ket ur QR « Mont er sal »"
   },
   "apiError": {
     "bracket_exists": "Tavolenn dija tennet: poulioù prennet",
@@ -5390,6 +5394,7 @@
     "unavailable": "Dihegerz eo ar fonksion : servijer dizeraouiñ, termen aet hep respont pe mod n'eo ket skoret.",
     "restore_refused": "Assav nac'het : kopi dianav pe dizimplij. Netra n'eo bet cheñchet.",
     "restore_busy": "Dibosupl bremañ : serriñ ar gevezadenn, paouez ar servijer a-bell, digevreañ ar sesionoù all, gortoz echuiñ un hizivadur, kopiañ pe assav hag esaeañ en-dro.",
+    "upload_busy": "Un all kaset restroù zo war-red: klaskit en-dro goude ma echuo.",
     "backup_no_space": "N'eus ket trawalc'h a blas war ar bladenn evit kopiañ an diaz (pe muzul dihegerz). Lakaat plas hag esaeañ en-dro.",
     "backup_write_failed": "Dibosupl eo skrivañ ar c'hopi. Netra n'eo bet miret."
   },
@@ -5515,7 +5520,10 @@
     "backups_create": "Krouiñ ur c'hopi bremañ",
     "backups_creating": "Kopiañ war-sav…",
     "backups_created": "Kopi krouet d'an {{date}}.",
-    "backups_create_failed": "Kopiañ dibosupl : {{error}}"
+    "backups_create_failed": "Kopiañ dibosupl : {{error}}",
+    "join_title": "Mont er sal (QR)",
+    "join_print": "Moullañ ar QR",
+    "join_print_failed": "N'haller ket moullañ"
   },
   "a11y": {
     "pool_size_min": "Ment izelañ ar poull",

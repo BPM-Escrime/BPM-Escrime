@@ -17,7 +17,7 @@ import {
   MatchEventType,
 } from '../../shared/types';
 import { safeJsonParse } from './dbUtils';
-import { getFallbackCompetitionSettings } from '../../shared/utils/defaultCompetitionSettings';
+import { getFallbackCompetitionSettings } from '../../shared/domain/formula/defaults';
 import { readLaserMaxScores } from '../../shared/domain/formula/laserMaxScores';
 import { logger, LogCategory, toError } from '../../shared/services/logger';
 

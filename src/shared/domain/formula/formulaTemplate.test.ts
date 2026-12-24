@@ -6,7 +6,7 @@ import {
   CustomPoolRoundConfig,
   Weapon,
 } from '../../types';
-import { buildDefaultCompetitionSettings } from '../../utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from './defaults';
 import { createDefaultCustomFormula } from '../../utils/tournamentTemplates';
 import { draftFromSettings, draftToSettings } from './formulaDraft';
 import { normalizeCustomFormula } from './formulaFrieze';

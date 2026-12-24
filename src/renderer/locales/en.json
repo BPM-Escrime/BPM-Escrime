@@ -5360,7 +5360,11 @@
     "publish_on_server": "Publishing is reserved for the server station: publish from the station hosting the competition",
     "server_only": "Server station only: do this from the station that hosts the competition",
     "hosting_local": "Local station: competitions are stored on this computer.",
-    "hosting_remote": "Remote server: competitions are hosted on {{server}} (account {{login}})."
+    "hosting_remote": "Remote server: competitions are hosted on {{server}} (account {{login}}).",
+    "scan": "Scan the QR",
+    "scan_stop": "Stop camera",
+    "qr_image": "Or open an image of the QR",
+    "qr_unknown": "Unknown QR: not a “Join the hall” QR"
   },
   "apiError": {
     "bracket_exists": "Bracket already drawn: pools frozen",
@@ -5390,6 +5394,7 @@
     "unavailable": "Feature unavailable: server unreachable, timed out or mode not supported.",
     "restore_refused": "Restore refused: unknown or unusable copy. Nothing was replaced.",
     "restore_busy": "Not possible right now: close the competition, stop the remote server, disconnect other sessions, wait for any update, backup or restore to finish, then retry.",
+    "upload_busy": "Another file upload is in progress: try again when it ends.",
     "backup_no_space": "Not enough disk space to back up the database (or measure unavailable). Free some space and retry.",
     "backup_write_failed": "Could not write the backup. Nothing was kept."
   },
@@ -5515,7 +5520,10 @@
     "backups_create": "Create a backup now",
     "backups_creating": "Backing up…",
     "backups_created": "Backup created on {{date}}.",
-    "backups_create_failed": "Backup failed: {{error}}"
+    "backups_create_failed": "Backup failed: {{error}}",
+    "join_title": "Join the hall (QR)",
+    "join_print": "Print the QR",
+    "join_print_failed": "Printing failed"
   },
   "a11y": {
     "pool_size_min": "Minimum pool size",
