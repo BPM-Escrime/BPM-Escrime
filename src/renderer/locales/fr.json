@@ -5361,7 +5361,7 @@
     "update_refused": "Mise à jour refusée : paquet, empreinte ou sauvegarde en cause (détail dans le journal du serveur).",
     "unavailable": "Fonction indisponible : serveur injoignable, délai dépassé ou mode non pris en charge.",
     "restore_refused": "Restauration refusée : copie inconnue ou inutilisable. Rien n'a été remplacé.",
-    "restore_busy": "Serveur utilisé : fermer l'épreuve, arrêter le serveur distant, déconnecter les autres sessions et attendre la fin d'une éventuelle mise à jour avant de restaurer.",
+    "restore_busy": "Opération impossible maintenant : fermer l'épreuve, arrêter le serveur distant, déconnecter les autres sessions, attendre la fin d'une mise à jour ou d'une autre sauvegarde ou restauration, puis réessayer.",
     "backup_no_space": "Espace disque insuffisant pour sauvegarder la base (ou mesure indisponible). Libérer de la place puis réessayer.",
     "backup_write_failed": "Écriture de la sauvegarde impossible. Rien n'a été conservé."
   },

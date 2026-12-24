@@ -466,6 +466,7 @@ describe('câblage du processus (ADR-0106 § 5)', () => {
     const src = read('src/main/stationPort.ts');
     expect(src).toContain('freeBytes: dir => measureDisk(dir)?.freeBytes ?? null');
     expect(src).toContain("path.join(opts.userDataDir(), 'bellepoule.db')");
+    expect(src).toContain('`${file}-wal`'); // base et journal WAL comptés
   });
 
   it('sessions connectées : contrôle relié à la liste des sessions du serveur web', () => {
