@@ -252,7 +252,12 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
   };
 
   const checkIn = async (ref: DayReferee, value: string) => {
-    await api.setRefereeCheckIn(ref.id, value === '' ? null : value === 'present');
+    setMessage('');
+    try {
+      await api.setRefereeCheckIn(ref.id, value === '' ? null : value === 'present');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : String(error));
+    }
     await loadDay();
   };
 

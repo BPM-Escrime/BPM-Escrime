@@ -1,10 +1,12 @@
 # ADR-0111 — Journée : épreuves de chaque arbitre et pointage unique
 
-- **Statut** : Acceptée (autorisation générale du mainteneur du 2026-12-24 ; texte non relu)
+- **Statut** : Acceptée — autorisation du mainteneur donnée avant le code, le 2026-12-24 :
+  « Je t'autorise les ADR. Fais tes meilleurs choix. Mode full automatique. » (texte à relire au
+  merge)
 - **Date** : 2026-12-24
 - **Tickets** : #2497 (sous-issue de #2496), #2300 point 5
 - **S'appuie sur** : [ADR-0014](0014-affectation-arbitres-moteur-unique.md),
-  [ADR-0022](0022-operations-du-poste-par-le-contrat.md),
+  [ADR-0022](0022-fonctions-du-poste-contrat.md),
   [ADR-0068](0068-indisponibilites-datees-journee.md)
 
 ## Contexte
@@ -35,4 +37,5 @@ l'affectation automatique seulement (§5).
 
 ## Tests
 
-`src/shared/domain/referees/dayAttendance.test.ts`, `src/main/engine/commands/dayAttendance.test.ts`.
+`src/shared/domain/referees/dayAttendance.test.ts`, `src/main/engine/commands/dayAttendance.test.ts`, `src/database/migrations/dayRefereeAttendance.test.ts`,
+`src/renderer/components/EventDayModal.test.tsx`.

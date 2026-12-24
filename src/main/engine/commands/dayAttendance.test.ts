@@ -164,4 +164,51 @@ d('arbitres de la journée : épreuves et pointage unique (#2497)', () => {
     expect(db.eventDays.getReferee(ref.id)?.competitionIds).toBeNull();
     expect(statuses(comps)).toEqual(['available', 'available']);
   });
+
+  it('épreuve rattachée après le choix : pas ajoutée à la liste', async () => {
+    const { day, comps, ref } = setup(2);
+    db.eventDays.setCompetitionDay(comps[1].id, null);
+    await call('setDayRefereeCompetitions', {
+      dayRefereeId: ref.id,
+      competitionIds: [comps[0].id],
+    });
+    await call('assignCompetitionToDay', { competitionId: comps[1].id, dayId: day.id });
+    expect(statuses(comps)).toEqual(['unavailable', null]);
+  });
+
+  it('match de tableau à jouer dans une épreuve retirée : refus', async () => {
+    const { day, comps, ref } = setup(2);
+    await call('syncEventDayReferees', { dayId: day.id });
+    const fiche = db.getRefereesByCompetition(comps[1].id)[0];
+    const bout = {
+      id: 't1',
+      round: 2,
+      position: 0,
+      fencerA: null,
+      fencerB: null,
+      scoreA: null,
+      scoreB: null,
+      winner: null,
+      isBye: false,
+      referee: { id: fiche.id, firstName: 'Ana', lastName: 'Roux' },
+    };
+    db.saveSessionState(comps[1].id, { tableauMatches: [bout] });
+    expect(
+      await code(
+        call('setDayRefereeCompetitions', { dayRefereeId: ref.id, competitionIds: [comps[0].id] })
+      )
+    ).toBe('referee_busy');
+    expect(db.getRefereesByCompetition(comps[1].id)).toHaveLength(1);
+  });
+
+  it('pointage et choix des épreuves : rien au journal (docs/adr/0111 §4)', async () => {
+    const { day, comps, ref } = setup(2);
+    await call('syncEventDayReferees', { dayId: day.id });
+    await call('setDayRefereeCheckIn', { dayRefereeId: ref.id, present: true });
+    await call('setDayRefereeCompetitions', {
+      dayRefereeId: ref.id,
+      competitionIds: [comps[0].id],
+    });
+    expect(comps.map(c => db.eventLog.getRevision(c.id))).toEqual([0, 0]);
+  });
 });
