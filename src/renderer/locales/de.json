@@ -5994,6 +5994,13 @@
     "failed": "Aufhebung abgelehnt: {{message}}"
   },
   "choreo": {
+    "warn_duration_short": "Angegebene Dauer unter dem Minimum ({{limitSeconds}} s).",
+    "warn_duration_long": "Angegebene Dauer über dem Maximum ({{limitSeconds}} s).",
+    "warn_opposition_low": "Kampfzeit unter {{percent}} % der Dauer.",
+    "warn_cells_count": "{{count}} Zellen statt {{expected}}.",
+    "warn_salute_start": "Die Partitur beginnt mit einem Gruß.",
+    "warn_salute_end": "Die Partitur endet mit einem Gruß.",
+    "rules_season": "Regelprüfungen {{season}}",
     "tab": "Choreografien",
     "title": "Choreografien ({{count}})",
     "help": "Fechtphrasen, Aktionen und Kämpfer. .chore-Dateien kompatibel mit dem ASL-FFE-Choreografie-Editor.",

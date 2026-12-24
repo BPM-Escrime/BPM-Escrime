@@ -5994,6 +5994,13 @@
     "failed": "Anulação recusada: {{message}}"
   },
   "choreo": {
+    "warn_duration_short": "Duração declarada abaixo do mínimo ({{limitSeconds}} s).",
+    "warn_duration_long": "Duração declarada acima do máximo ({{limitSeconds}} s).",
+    "warn_opposition_low": "Tempo de oposição inferior a {{percent}} % da duração.",
+    "warn_cells_count": "{{count}} células em vez de {{expected}}.",
+    "warn_salute_start": "A partitura começa com uma saudação.",
+    "warn_salute_end": "A partitura termina com uma saudação.",
+    "rules_season": "Verificações do regulamento {{season}}",
     "tab": "Coreografias",
     "title": "Coreografias ({{count}})",
     "help": "Frases de armas, ações e combatentes. Ficheiros .chore compatíveis com o editor coreográfico ASL-FFE.",
