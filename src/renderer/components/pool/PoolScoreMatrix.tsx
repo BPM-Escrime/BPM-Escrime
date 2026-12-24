@@ -13,6 +13,7 @@ import { findNeighbourCell, isArrowKey } from './poolMatrixNav';
 import { isInlineScoreComplete, victoryLabel } from '../../../shared/utils/inlineScoreInput';
 import { ArrowLeftRight } from 'lucide-react';
 import { Icon } from '../common/Icon';
+import { useScoreAuthorLabel } from '../../hooks/useScoreAuthors';
 import { isWithdrawn } from '../../../shared/domain/fencers/fencerStatus';
 
 interface PoolScoreMatrixProps {
@@ -47,6 +48,8 @@ interface PoolScoreMatrixProps {
 }
 
 interface ScoreCellProps {
+  /** « Saisi par … » (#2477) : infobulle et nom accessible de la case */
+  authorLabel?: string | null;
   rowFencer: Fencer;
   colFencer: Fencer;
   abandoned: boolean;
@@ -80,6 +83,7 @@ const ScoreCell = React.memo<ScoreCellProps>(
   ({
     rowFencer,
     colFencer,
+    authorLabel,
     abandoned,
     score,
     isFlashing,
@@ -234,11 +238,12 @@ const ScoreCell = React.memo<ScoreCellProps>(
         onMouseLeave={quickMouseScoring || simplifiedInputMode ? onHoverOut : undefined}
         role="button"
         tabIndex={isLocked ? -1 : 0}
+        title={(score && authorLabel) || undefined}
         aria-label={`${rowFencer.lastName} ${rowFencer.firstName} ${t('poolView.cell_vs')} ${colFencer.lastName} ${colFencer.firstName}${
           score
             ? ` : ${t(score.isVictory ? 'poolView.cell_victory' : 'poolView.cell_defeat')} ${score.value}`
             : `, ${t('poolView.cell_enter')}`
-        }`}
+        }${score && authorLabel ? `, ${authorLabel}` : ''}`}
         style={{
           cursor: isLocked ? 'default' : 'pointer',
           position: 'relative',
@@ -379,6 +384,17 @@ const PoolScoreMatrix: React.FC<PoolScoreMatrixProps> = ({
     }
     return map;
   }, [pool.matches, isLaserSabre]);
+
+  const scoreAuthorLabel = useScoreAuthorLabel();
+  const matchIdByPair = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const m of pool.matches) {
+      if (!m.fencerA || !m.fencerB) continue;
+      map.set(`${m.fencerA.id}-${m.fencerB.id}`, m.id);
+      map.set(`${m.fencerB.id}-${m.fencerA.id}`, m.id);
+    }
+    return map;
+  }, [pool.matches]);
 
   const getScore = (fencerA: Fencer, fencerB: Fencer): Score | null =>
     scoreMap.get(`${fencerA.id}-${fencerB.id}`) ?? null;
@@ -722,6 +738,7 @@ const PoolScoreMatrix: React.FC<PoolScoreMatrixProps> = ({
                     colFencer={colFencer}
                     abandoned={isCellAbandoned(rowFencer, colFencer)}
                     score={getScore(rowFencer, colFencer)}
+                    authorLabel={scoreAuthorLabel(matchIdByPair.get(cellKey) ?? '')}
                     isFlashing={flashCell === cellKey || flashCell === mirrorKey}
                     isLocked={isLocked}
                     onCellClick={onCellClick}

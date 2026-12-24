@@ -61,6 +61,7 @@ import {
   TTS_THRESHOLDS,
   type SettingsModalProps,
 } from './settingsModal.helpers';
+import { readShowScoreAuthor, writeShowScoreAuthor } from '../hooks/useScoreAuthors';
 import { useSettingsHandlers } from '../hooks/settingsModal/useSettingsHandlers';
 import { useSettingsPreferences } from '../hooks/settingsModal/useSettingsPreferences';
 import { usePlatform } from '../platform/PlatformContext';
@@ -139,6 +140,7 @@ const SettingsModal: React.FC<SettingsModalProps> = (props: SettingsModalProps) 
   } = { ...props, ...settingsPreferences, ...settingsHandlers };
 
   // Navigation par section + recherche transversale
+  const [showScoreAuthor, setShowScoreAuthor] = useState(readShowScoreAuthor);
   const [activeSection, setActiveSection] = useState<SettingsSectionId>(() => loadActiveSection());
   const [query, setQuery] = useState('');
   const normalizedQuery = normalizeSearch(query.trim());
@@ -419,6 +421,24 @@ const SettingsModal: React.FC<SettingsModalProps> = (props: SettingsModalProps) 
               </Button>
             </div>
           </>
+        );
+      case 'score_author':
+        return (
+          <div className="form-group">
+            <label style={BOLD}>{t('settings.score_author_title')}</label>
+            <p style={HINT}>{t('settings.score_author_hint')}</p>
+            <label className="u-row cursor-pointer">
+              <input
+                type="checkbox"
+                checked={showScoreAuthor}
+                onChange={e => {
+                  setShowScoreAuthor(e.target.checked);
+                  writeShowScoreAuthor(e.target.checked);
+                }}
+              />
+              <span style={TOGGLE_LABEL}>{t('settings.score_author_enable')}</span>
+            </label>
+          </div>
         );
       case 'quick_mouse':
         return (

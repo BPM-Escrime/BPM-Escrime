@@ -17,6 +17,7 @@ import {
   command,
   query,
 } from './contractDef';
+import { EventSourceSchema } from './events';
 
 const ScorePart = z.custom<Partial<Score>>().nullable();
 
@@ -65,6 +66,18 @@ export const reportOperations = {
     output: z.array(ScoreAuditSchema),
     permissions: ['competition:read'],
     mcp: { name: 'list_score_audit', title: 'Historique des scores d’une épreuve' },
+  }),
+
+  listScoreAuthors: query({
+    description:
+      'Auteur de la dernière saisie du score de chaque match (docs/adr/0109) : origine et, pour un poste client, identifiant de connexion du compte. Lu du journal.',
+    input: z.object({ competitionId: CompetitionId }),
+    output: z.record(
+      z.string(),
+      z.object({ source: EventSourceSchema, name: z.string().nullable() })
+    ),
+    permissions: ['competition:read'],
+    mcp: { name: 'list_score_authors', title: 'Auteurs des scores d’une épreuve' },
   }),
 
   getResultsXml: query({

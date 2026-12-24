@@ -289,6 +289,9 @@
     "active_title": "Entrada remota activa"
   },
   "settings": {
+    "score_author_title": "Autor de los resultados",
+    "score_author_hint": "Muestra bajo cada resultado quién lo introdujo (última entrada).",
+    "score_author_enable": "Mostrar quién introdujo un resultado",
     "title": "Ajustes",
     "language": "Idioma",
     "theme": "Tema",
@@ -3429,6 +3432,14 @@
     "import": "Importación en curso…",
     "export": "Exportación en curso…",
     "sync": "Sincronización en curso…"
+  },
+  "scoreAuthor": {
+      "by": "Introducido por {{name}}",
+      "server": "Servidor",
+      "station": "Puesto cliente",
+      "tablet": "Tableta",
+      "agent": "Agente",
+      "device": "Aparato de pista"
   },
   "eventDay": {
     "button": "Jornadas",
