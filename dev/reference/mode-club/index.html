@@ -3499,7 +3499,9 @@ listes de codes (<code>U9</code> … <code>V4</code>, <code>SENIOR</code> ; <cod
 Opérations : <code>listChoreographies</code>, <code>getChoreography</code>, <code>createChoreography</code>, <code>updateChoreography</code>
 (<code>expectedRevision</code>), <code>deleteChoreography</code>, <code>importChoreography</code> / <code>exportChoreography</code> (<code>.chore</code>,
 <code>.bpchoreo</code>, en contenu). Chorégraphies du club dans la sauvegarde <code>.bpclub</code>, supprimées
-avec le club. Compte limité à des armes : artistique = <code>A</code>, sabre laser = <code>L</code>, import refusé. Le document porte
+avec le club. Vocabulaire du club : table <code>choreography_vocabularies</code> (migration 69),
+<code>getChoreographyVocabulary</code>, <code>updateChoreographyVocabulary</code> (<code>expectedRevision</code>),
+<code>importChoreographyVocabulary</code> ; écriture refusée à un compte limité à des armes. Compte limité à des armes : artistique = <code>A</code>, sabre laser = <code>L</code>, import refusé. Le document porte
 noms et licences des combattants : l'effacement des droits des personnes ne les réécrit pas,
 les corriger dans la chorégraphie (ou la supprimer).</p>
 <h2 id="7-inventaire">7. Inventaire<a class="headerlink" href="#7-inventaire" title="Permanent link">&para;</a></h2>

@@ -3050,7 +3050,7 @@
 
 <h1 id="adr-0027--une-chorégraphie-est-un-document-versionné-de-la-bibliothèque-du-poste-compatible-chore">ADR-0027 — Une chorégraphie est un document versionné de la bibliothèque du poste, compatible <code>.chore</code><a class="headerlink" href="#adr-0027--une-chorégraphie-est-un-document-versionné-de-la-bibliothèque-du-poste-compatible-chore" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2026-12-24, validée par le mainteneur en session : « Accepter + amender », « Fais les choix pour moi ») ; amendée le même jour (numéro de migration, épreuve artistique livrée par d'autres ADR)</li>
+<li><strong>Statut</strong> : Acceptée (2026-12-24, validée par le mainteneur en session : « Accepter + amender », « Fais les choix pour moi ») ; amendée le même jour (numéro de migration, épreuve artistique livrée par d'autres ADR ; vocabulaire du club : table, trois opérations, sauvegarde — choix délégué par le mainteneur en session, « Continue fais tes choix »)</li>
 <li><strong>Date</strong> : 2026-11-23</li>
 <li><strong>Tickets</strong> : #2164 (éditeur de chorégraphies, escrime artistique et sabre laser)</li>
 </ul>
@@ -3088,12 +3088,20 @@ besoin de chercher une action précise dans la base.</p>
 <li><strong>Stockage</strong> : table <code>choreographies</code> (prochaine migration libre au moment du lot de stockage
    <em>(Amendé le 2026-12-24 : remplace « migration 51 », prise par le Mode Club)</em>) — <code>id</code>, <code>club_id</code> (nullable, lien
    Mode Club), <code>title</code>, <code>discipline</code>, <code>document</code> (JSON texte), <code>revision</code>, <code>created_at</code>,
-   <code>updated_at</code>. Une ligne par chorégraphie ; pas de tables par phrase, action ou mouvement.</li>
+   <code>updated_at</code>. Une ligne par chorégraphie ; pas de tables par phrase, action ou mouvement.
+   Le vocabulaire du club a sa propre table, <code>choreography_vocabularies</code> (<code>club_id</code> clé, <code>document</code>
+   JSON texte, <code>revision</code>, <code>updated_at</code>) : une ligne par club, liste de termes (technique,
+   déplacement ou zone), chacun avec un niveau par défaut facultatif (techniques seulement).
+   <em>(Amendé le 2026-12-24 : ajout)</em></li>
 <li><strong>Opérations du contrat</strong> (<a href="../0008-nommage-contrat/">ADR-0008</a>), droits <code>club:read</code> /
    <code>club:write</code>, fonctions du poste sans journal (<a href="../0022-fonctions-du-poste-contrat/">ADR-0022</a>) :
    <code>listChoreographies</code>, <code>getChoreography</code>, <code>createChoreography</code>, <code>updateChoreography</code>
    (document entier, <code>expectedRevision</code>, <a href="../0006-expected-revision/">ADR-0006</a>),
    <code>deleteChoreography</code>, <code>importChoreography</code>, <code>exportChoreography</code>.
+   Vocabulaire du club : <code>getChoreographyVocabulary</code>, <code>updateChoreographyVocabulary</code> (liste
+   entière, <code>expectedRevision</code>), <code>importChoreographyVocabulary</code> (<code>OptionsMouvements.csv</code> en
+   contenu, ajoute les termes absents). Catalogue du club entier : écriture refusée à un compte
+   limité à des armes. <em>(Amendé le 2026-12-24 : ajout)</em>
    Le moteur valide le document à chaque écriture (même règle que la formule,
    <a href="../0012-formule-domaine/">ADR-0012</a>).</li>
 <li><strong>Échanges, en contenu et jamais en chemin</strong> (<a href="../0021-services-plateforme/">ADR-0021</a>) :</li>
@@ -3112,7 +3120,9 @@ besoin de chercher une action précise dans la base.</p>
 </ol>
 <h2 id="conséquences">Conséquences<a class="headerlink" href="#conséquences" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Une migration <em>(Amendé le 2026-12-24 : remplace « Une migration (51) »)</em>. L'archive <code>.bpclub</code> (sauvegarde du club) doit inclure ses chorégraphies.</li>
+<li>Deux migrations : bibliothèque, puis vocabulaire du club
+  <em>(Amendé le 2026-12-24 : remplace « Une migration (51) »)</em>. L'archive <code>.bpclub</code> (sauvegarde du club) doit inclure ses chorégraphies
+  et son vocabulaire <em>(Amendé le 2026-12-24 : ajout)</em>.</li>
 <li>Une chorégraphie n'est <strong>pas</strong> une donnée d'épreuve : pas de journal, pas de serveur distant,
   pas d'outil MCP d'écriture tant que les droits du poste ne sont pas servis.</li>
 <li><strong>Hors périmètre</strong> : l'épreuve « performance » (feuille de juge, chrono, notes, classement),
