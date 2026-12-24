@@ -99,6 +99,8 @@ Ce que fait l'ouverture :
 - **Les compétitions du fichier sont ajoutées à celles du poste.** Rien d'autre n'est supprimé.
 - **Attention : une compétition déjà présente sur le poste est remplacée par celle du fichier.** C'est le cas quand vous rouvrez une copie de la même compétition. L'état du fichier (scores compris) remplace alors celui du poste. Si le fichier est plus ancien que ce que vous avez à l'écran, vous perdez ce qui a été saisi depuis. En cas de doute, faites d'abord une sauvegarde de l'état actuel avec **Enregistrer sous…**.
 - Le fichier d'origine n'est pas modifié.
+- **Les réglages du poste ne changent pas** : langue, modèles et dossiers restent ceux de ce poste, quel que soit le fichier ouvert.
+- Si le fichier est une copie de toute la base (sauvegarde automatique, **Enregistrer**), le Mode Club qu'elle contient est aussi ajouté. Le fichier d'une seule compétition ne contient pas le Mode Club.
 - Les fichiers de l'ancien logiciel (`.cotcot`) sont proposés dans la même fenêtre : ils sont importés dans la compétition ouverte.
 
 Un conseil après une fausse manipulation : copiez tout de suite le fichier `BPM-Escrime-autosave.bpm` ailleurs. Il est remplacé au cycle suivant, et il refléterait alors l'erreur.
@@ -120,7 +122,7 @@ Avant le jour J, faites un essai complet : ouvrez le fichier sur le nouveau post
 
 ## Le Mode Club
 
-Le Mode Club (membres, séances, prêts de matériel) a sa propre sauvegarde, au format `.bpclub`. Elle ne passe pas par les fichiers `.bpm`.
+Le Mode Club (membres, séances, prêts de matériel) a sa propre sauvegarde, au format `.bpclub`. Elle ne passe pas par les fichiers `.bpm` d'une seule compétition (une copie de toute la base contient aussi le club).
 
 - **Sauvegarder le club** (en-tête du club) enregistre tout le club dans un fichier `.bpclub`.
 - **Charger une sauvegarde** (écran de choix du club) le recrée à l'identique sur un autre poste. Si le club existe déjà sur ce poste, l'application demande confirmation, puis **remplace** ses données par celles du fichier.
