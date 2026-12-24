@@ -38,7 +38,7 @@ import {
   useScoreClear,
   useTableauGenerate,
 } from '../usePoolsLaunch';
-import { checkInStatusUpdate } from '../../../shared/utils/forfeit';
+import { checkInStatusUpdate } from '../../../shared/domain/fencers/forfeit';
 import { isWithdrawn } from '../../../shared/domain/fencers/fencerStatus';
 import {
   WITHDRAWAL_STATUS,

@@ -13,7 +13,7 @@ import {
   PostPoolSplitCriteria,
   Gender,
 } from '../../shared/types';
-import { statusCode } from '../../shared/utils/forfeit';
+import { statusCode } from '../../shared/domain/fencers/forfeit';
 // pdfExport (jsPDF) chargé à la demande pour alléger le bundle initial
 import { usePdfTemplateStore } from '../../features/pdfTemplates/hooks/usePdfTemplateStore';
 import { CENTER, W40, W50, W60, SM, FLEX_GAP } from './poolRankingView.styles';

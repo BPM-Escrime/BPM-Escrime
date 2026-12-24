@@ -27,7 +27,7 @@ import { escapeHtml } from './escapeHtml';
 import { isoDay } from './birthDate';
 import { finalRanking, type TableauResult } from '../domain/ranking/finalRanking';
 import { GREG_DEFAULT_LEVEL } from './gregPublication';
-import { isDns } from './forfeit';
+import { isDns } from '../domain/fencers/forfeit';
 import type { TeamResultForFFF } from './fencerExport';
 import {
   individualBracket,

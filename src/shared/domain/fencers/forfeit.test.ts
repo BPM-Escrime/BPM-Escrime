@@ -13,7 +13,7 @@ import {
   poolEliminatedAt,
   finalRankLabel,
 } from './forfeit';
-import { Fencer, FencerStatus, Match, MatchStatus, Pool, Score } from '../types';
+import { Fencer, FencerStatus, Match, MatchStatus, Pool, Score } from '../../types';
 
 const fencer = (id: string): Fencer => ({ id, status: FencerStatus.CHECKED_IN }) as Fencer;
 const score = (value: number | null, flags: Partial<Score> = {}): Score => ({

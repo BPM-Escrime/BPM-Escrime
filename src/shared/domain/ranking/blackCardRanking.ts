@@ -12,8 +12,8 @@
  * Licensed under GPL-3.0
  */
 
-import { Fencer } from '../types';
-import { isBlackCardExcluded } from '../domain/fencers/fencerStatus';
+import { Fencer } from '../../types';
+import { isBlackCardExcluded } from '../fencers/fencerStatus';
 
 type RankedFencer = Pick<Fencer, 'id' | 'status' | 'exclusionReason'>;
 
