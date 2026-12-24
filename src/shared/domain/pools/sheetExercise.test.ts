@@ -94,6 +94,15 @@ describe('checkSheetExercise', () => {
     expect(wrong).toContain('c:a:b');
   });
 
+  it.each(['isExclusion', 'isForfait'] as const)(
+    'match %s : ses cases ne sont pas notées',
+    flag => {
+      const voided = match(a, b, score(5, true), score(0, false, { [flag]: true }));
+      const wrong = checkSheetExercise([a, b], [voided], false, {});
+      expect(wrong.filter(k => k.startsWith('c:'))).toEqual([]);
+    }
+  );
+
   it('Sabre Laser : rang du classement Quest, différent du classement classique', () => {
     const laser = [
       match(a, b, score(15, true), score(3, false)),

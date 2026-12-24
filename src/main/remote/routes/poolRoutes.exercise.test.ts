@@ -7,6 +7,8 @@ import { describe, it, expect, vi } from 'vitest';
 vi.mock('../signatureReset', () => ({ onPoolSignaturesReset: () => () => {} }));
 
 import { registerPoolRoutes, type PoolRouteContext } from './poolRoutes';
+import * as sheet from '../../../shared/domain/pools/sheetExercise';
+import { Weapon } from '../../../shared/types';
 
 type Handler = (req: unknown, res: unknown) => unknown;
 
@@ -17,6 +19,7 @@ function setup(opts: {
   finished?: boolean;
   auth?: boolean;
   signed?: boolean;
+  weapon?: string;
 }) {
   const fencers = ['a', 'b'].map(id => ({ id, status: 'checked_in' }));
   const match = {
@@ -56,6 +59,7 @@ function setup(opts: {
       getCompetitionPools: () => [],
       getCompetition: () => ({
         isTeamEvent: opts.team,
+        weapon: opts.weapon,
         settings: { refereeing: { trainees: opts.trainees } },
       }),
       refereeAssignments: {
@@ -115,6 +119,14 @@ describe('exercice de feuille de poule', () => {
     expect(s.check('p1', answers).json.wrong).not.toContain('c:b:a');
     s.match.scoreB = { value: 3, isVictory: false };
     expect(s.check('p1', answers).json.wrong).toContain('c:b:a');
+  });
+
+  it('Sabre Laser : classement Quest demandé à la correction', () => {
+    const spy = vi.spyOn(sheet, 'checkSheetExercise');
+    setup({ trainees: ['r1'], weapon: Weapon.LASER }).check();
+    setup({ trainees: ['r1'], weapon: Weapon.EPEE }).check();
+    expect(spy.mock.calls.map(c => c[2])).toEqual([true, false]);
+    spy.mockRestore();
   });
 
   it('les signatures ne conditionnent pas l’exercice', () => {
