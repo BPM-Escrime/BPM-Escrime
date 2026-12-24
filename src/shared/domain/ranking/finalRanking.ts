@@ -7,8 +7,8 @@
  */
 import { FencerStatus } from '../../types';
 import type { Fencer, PoolRanking } from '../../types';
-import { poolEliminatedAt } from '../../utils/forfeit';
-import { applyBlackCardRanking } from '../../utils/blackCardRanking';
+import { poolEliminatedAt } from '../fencers/forfeit';
+import { applyBlackCardRanking } from './blackCardRanking';
 
 export interface FinalRankingEntry {
   /**

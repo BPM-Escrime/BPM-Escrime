@@ -27,9 +27,12 @@ const api = {
 const platform = vi.hoisted(() => ({
   openFile: vi.fn(async () => ({ name: 'Été.BPCHOREO', content: 'été' })),
   saveFile: vi.fn(async () => true),
+  capabilities: { printToPdf: true },
 }));
 vi.mock('../../platform/PlatformContext', () => ({ defaultPlatform: platform }));
 
+const pdf = vi.hoisted(() => ({ exportChoreographyToPDF: vi.fn(async () => {}) }));
+vi.mock('../../../shared/utils/pdfExport/choreographyPdf', () => pdf);
 vi.mock('../../api/clubApi', () => ({ useClubApi: () => api }));
 vi.mock('../../hooks/useTranslation', () => ({
   useTranslation: () => ({ t: (k: string) => k }),
@@ -77,5 +80,19 @@ describe('chorégraphies', () => {
       )
     );
     expect(api.exportChoreography).toHaveBeenCalledWith('h1', 'chore');
+  });
+
+  it('PDF du document complet', async () => {
+    render(<ClubChoreographiesPanel clubId="c1" />);
+    fireEvent.click(await screen.findByText('PDF'));
+    await waitFor(() => expect(pdf.exportChoreographyToPDF).toHaveBeenCalledWith(record.document));
+  });
+
+  it('navigateur sans PDF : bouton masqué (ADR-0021)', async () => {
+    platform.capabilities.printToPdf = false;
+    render(<ClubChoreographiesPanel clubId="c1" />);
+    await screen.findByText('.chore');
+    expect(screen.queryByText('PDF')).toBeNull();
+    platform.capabilities.printToPdf = true;
   });
 });

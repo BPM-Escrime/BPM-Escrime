@@ -4,7 +4,7 @@
  * Licensed under GPL-3.0
  */
 import React, { useCallback, useEffect, useState } from 'react';
-import { Download, Pencil, Plus, Trash2, Upload } from 'lucide-react';
+import { Download, FileText, Pencil, Plus, Trash2, Upload } from 'lucide-react';
 import { emptyChoreography } from '../../../shared/domain/choreography';
 import { base64ToBytes, bytesToBase64 } from '../../../shared/platform/binary';
 import type {
@@ -12,6 +12,7 @@ import type {
   ChoreographyRecord,
   ChoreographySummary,
 } from '../../../shared/types/choreography';
+import { exportChoreographyToPDF } from '../../../shared/utils/pdfExport/choreographyPdf';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useClubApi } from '../../api/clubApi';
 import { defaultPlatform } from '../../platform/PlatformContext';
@@ -81,6 +82,12 @@ export const ClubChoreographiesPanel: React.FC<{ clubId: string }> = ({ clubId }
       });
     });
 
+  const exportPdf = (id: string) =>
+    run(async () => {
+      const found = await api.getChoreography(id);
+      if (found) await exportChoreographyToPDF(found.document);
+    });
+
   const remove = async (c: ChoreographySummary) => {
     const ok = await confirm({
       message: t('choreo.delete_confirm', { title: c.title }),
@@ -141,6 +148,14 @@ export const ClubChoreographiesPanel: React.FC<{ clubId: string }> = ({ clubId }
                   >
                     {t('actions.edit')}
                   </Button>
+                  {defaultPlatform.capabilities.printToPdf && (
+                    <Button
+                      icon={<FileText size={15} aria-hidden="true" />}
+                      onClick={() => void exportPdf(c.id)}
+                    >
+                      PDF
+                    </Button>
+                  )}
                   {FORMATS.map(format => (
                     <Button
                       key={format}

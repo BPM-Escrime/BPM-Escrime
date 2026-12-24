@@ -15,7 +15,7 @@ import {
   getPoolRoundAdvancement,
 } from '../formula/customFormulaSettings';
 import { computeOverallRankingFor } from '../../utils/poolOrchestration';
-import { getRoundQualifierCount, mergeRoundRankings } from '../../utils/poolRounds';
+import { getRoundQualifierCount, mergeRoundRankings } from './poolRounds';
 import { phaseSettings, type FormulaV2 } from '../formula/formulaV2';
 
 /** Classement d'un tour de poules (domaine : point d'entrée unique pour les autres règles) */

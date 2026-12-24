@@ -32,7 +32,7 @@ import {
   validatePoolScore,
   type PoolSpecialStatus,
 } from '../../../shared/utils/poolOrchestration';
-import { allowsVictoryTieBreak } from '../../../shared/utils/tieBreak';
+import { allowsVictoryTieBreak } from '../../../shared/domain/ranking/tieBreak';
 import { planWithdrawal, WITHDRAWAL_STATUS } from '../../../shared/domain/fencers/withdrawal';
 import { isWithdrawn } from '../../../shared/domain/fencers/fencerStatus';
 import { entryRankValue } from '../../../shared/domain/fencers/entryRank';

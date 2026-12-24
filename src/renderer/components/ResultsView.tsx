@@ -20,7 +20,7 @@ import {
 } from '../../shared/utils/fencerExport';
 // pdfExport (jsPDF) chargé à la demande pour alléger le bundle initial
 import type { TableauMatchForPDF, FinalResultForPDF } from '../../shared/utils/pdfExport';
-import { statusCode, finalRankLabel } from '../../shared/utils/forfeit';
+import { statusCode, finalRankLabel } from '../../shared/domain/fencers/forfeit';
 import { usePdfTemplateStore } from '../../features/pdfTemplates/hooks/usePdfTemplateStore';
 import type { ConsolationBracket, TableauMatch } from '../../shared/domain/tableau/tableauTypes';
 import BookSectionsModal from './BookSectionsModal';
