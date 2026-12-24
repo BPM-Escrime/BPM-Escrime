@@ -352,4 +352,21 @@ d('arbitres de la journée : épreuves et pointage unique (#2497)', () => {
     });
     expect(db.eventDays.getReferee(ref.id)?.competitionIds).toEqual([comps[0].id]);
   });
+
+  it.each(['screen', 'mcp'] as const)(
+    'correction sur le poste (%s) : remonte à la journée',
+    async source => {
+      const { day, comps, ref } = setup(2);
+      await call('syncEventDayReferees', { dayId: day.id });
+      await call('setDayRefereeCheckIn', { dayRefereeId: ref.id, present: true });
+      const fiche = db.getRefereesByCompetition(comps[1].id)[0];
+      await invoke({ ...ctx, actor: { source } }, 'setRefereeAvailability', {
+        competitionId: comps[1].id,
+        refereeIds: [fiche.id],
+        available: false,
+      });
+      expect(statuses(comps)).toEqual(['unavailable', 'unavailable']);
+      expect(db.eventDays.getReferee(ref.id)?.present).toBe(false);
+    }
+  );
 });
