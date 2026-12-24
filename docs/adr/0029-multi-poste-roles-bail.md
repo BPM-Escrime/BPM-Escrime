@@ -368,6 +368,8 @@ _(Ajouté le 2026-11-30, validé par le mainteneur.)_
   `--server` (ADR-0060).
   _(Amendé le 2026-12-24, validé par le mainteneur avant le code : remplace « Le QR « Rejoindre la
   salle » est reporté (précision du mainteneur, 2026-11-30 : lot 6 réduit au mDNS). ».)_
+  _(Précision « un téléphone… qu'en `--server` » validée le 2026-12-24, après la rédaction du code
+  et avant le push.)_
 - Pas de bascule automatique vers un second moteur (question 2 de #1982) : reprise manuelle depuis
   une sauvegarde.
 
