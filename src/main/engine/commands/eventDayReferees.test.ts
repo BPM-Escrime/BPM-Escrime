@@ -469,4 +469,30 @@ d('assignEventDayReferees (#2427)', () => {
     for (const c of r.competitions)
       expect(c.unassigned[0].conflicts[0]).toMatchObject({ referee: 'Ana X', reasons: ['club'] });
   });
+
+  it('écriture en échec sur la seconde épreuve : rien n’est écrit sur la première', async () => {
+    const { day, comps } = await setup(two, refs('Ana', 'Bob'));
+    const second = [...comps.map(c => c.id)].sort()[1];
+    const save = db.saveSessionState.bind(db);
+    const spy = vi.spyOn(db, 'saveSessionState').mockImplementation((id, state) => {
+      if (id === second) throw new Error('disque plein');
+      save(id, state);
+    });
+    await expect(
+      assign(
+        day.id,
+        comps.map(c => c.id)
+      )
+    ).rejects.toMatchObject({ code: 'internal' });
+    expect(spy).toHaveBeenCalled();
+    spy.mockRestore();
+    const after = await assign(
+      day.id,
+      comps.map(c => c.id),
+      { dryRun: true }
+    );
+    // Aucun arbitre posé : toutes les poules sont encore à pourvoir
+    expect(after.competitions.flatMap(c => c.assignments)).not.toHaveLength(0);
+    for (const c of comps) expect(db.refereeAssignments.listByCompetition(c.id)).toEqual([]);
+  });
 });

@@ -7,7 +7,7 @@
 ## Contexte
 
 Chaque épreuve affecte ses arbitres de son côté et écarte ceux déjà pris ailleurs
-([ADR-0014](0014-moteur-unique-arbitres.md), `listBusyElsewhere`). L'épreuve servie en premier
+([ADR-0014](0014-affectation-arbitres-moteur-unique.md), `listBusyElsewhere`). L'épreuve servie en premier
 garde les meilleurs : une répartition sans manque peut exister sans être trouvée.
 
 ## Décision
@@ -19,7 +19,7 @@ garde les meilleurs : une répartition sans manque peut exister sans être trouv
   `{ dayId, competitionIds, replace?, lockedMatchIds?, dryRun }`, droit `station:admin`, une
   seule transaction ([ADR-0005](0005-journal-un-fait-un-chemin.md)). Elle écrit les arbitres de
   poule comme `assignReferees`, sans nouveau format d'événement.
-- **Un seul moteur** ([ADR-0014](0014-moteur-unique-arbitres.md)) : un seul appariement
+- **Un seul moteur** ([ADR-0014](0014-affectation-arbitres-moteur-unique.md)) : un seul appariement
   (`solveRefereeMatching`) sur tous les créneaux. Un arbitre est la même personne d'une épreuve à
   l'autre par son lien avec l'arbitre de journée ; il n'est candidat que pour les épreuves où il
   est lié.
