@@ -25,8 +25,7 @@ Le Mode Club a sa propre sauvegarde `.bpclub` ; mais la sauvegarde automatique e
 
 ## Amendement d'ADR-0107 (en place, à valider avant le code ; prend effet avec le lot de code)
 
-- § 5 : « (b) la fusion d'une archive copie toutes les tables sauf `schema_migrations`, donc `app_settings` y compris : l'import semble écraser les réglages du Pi neuf, à vérifier (ADR-0106 § 2 évite cet effet pour la restauration) » est **remplacé par** « (b) levée par l'ADR-0108 : l'ouverture d'une archive ne fusionne plus `app_settings` ; les réglages du Pi neuf restent les siens ».
-- Conséquences : « avec les deux limites du point 5 (taille de message, réglages) » est **remplacé par** « avec la limite de taille de message du point 5 ; l'import ne touche plus aux réglages (ADR-0108) ».
+Le texte amendé est dans ADR-0107, à sa place : § 5 (la limite (b) est traitée ici, il ne reste que la limite de taille de message), Conséquences (« les deux limites » devient « la limite de taille de message ») et Statut, chaque phrase changée portant _(Amendé le 2026-12-24 : remplace « … »)_. Ce texte fait foi ; il n'est pas répété ici.
 
 ## Alternatives écartées
 
@@ -42,7 +41,7 @@ Le Mode Club a sa propre sauvegarde `.bpclub` ; mais la sauvegarde automatique e
 - Les réglages de l'application ne suivent plus les archives, y compris les modèles de formule personnels et les durées de match : après une perte de base, rouvrir une copie ne les rend plus. À signaler au mainteneur ; hors de cette décision.
 - Les réglages d'interface se transportent autrement : par Paramètres → Système → Sauvegarde des paramètres (Exporter / Importer JSON, docs/SAUVEGARDER.md) : ce canal reprend les réglages d'interface (langue, thème, logos…), pas les réglages propres à l'image (HTTPS distant, interface d'écoute, dossiers de l'agent, rôle par défaut, durées), qui se règlent de nouveau sur le nouveau poste.
 - Les archives déjà exportées gardent leurs `app_settings` et leur Mode Club (elles ne sont pas réécrites) ; l'ouverture ignore leurs réglages. Leur contenu reste à protéger comme avant (mot de passe des archives chiffrées).
-- Documentation à corriger avec le code : docs/SERVEUR_RASPBERRY_PI.md (l'ouverture ne remplace plus les réglages), docs/SAUVEGARDER.md (base entière = club inclus, épreuve seule = club exclu ; réglages du poste gardés, Mode Club fusionné à l'ouverture), TROUBLESHOOTING.md à la racine (repartir d'une base vide puis rouvrir : les réglages ne reviennent pas).
+- Documentation à corriger avec le code : docs/SERVEUR_RASPBERRY_PI.md (l'ouverture ne remplace plus les réglages), docs/FORMATS_TECHNIQUE.md (section `.bpm` : contenu de l'export d'une épreuve, fusion à l'ouverture), docs/SAUVEGARDER.md (base entière = club inclus, épreuve seule = club exclu ; réglages du poste gardés, Mode Club fusionné à l'ouverture), TROUBLESHOOTING.md à la racine (repartir d'une base vide puis rouvrir : les réglages ne reviennent pas).
 - Tests exigés avec le code :
   - ouverture d'une archive dont les réglages diffèrent : ceux du poste inchangés, clés communes comme clés propres à l'archive ;
   - ouverture d'une archive contenant des membres du Mode Club : membres fusionnés comme avant ;
