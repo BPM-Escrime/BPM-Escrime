@@ -42,6 +42,7 @@ export type SettingsItemId =
   | 'density'
   | 'date_format'
   | 'animations'
+  | 'score_author'
   | 'quick_mouse'
   | 'simplified'
   | 'audit'
@@ -91,6 +92,7 @@ export const SETTINGS_SECTIONS: SettingsSectionDef[] = [
       { id: 'vision', keys: ['settings.color_vision', 'settings.contrast'] },
       { id: 'density', keys: ['settings.density', 'settings.time_format'] },
       { id: 'date_format', keys: ['settings.date_format'] },
+      { id: 'score_author', keys: ['settings.score_author_title', 'settings.score_author_hint'] },
       { id: 'animations', keys: ['settings.animations_title', 'settings.animations_hint'] },
       { id: 'pseudo', keys: ['settings.pseudo_locale', 'settings.pseudo_locale_hint'] },
     ],

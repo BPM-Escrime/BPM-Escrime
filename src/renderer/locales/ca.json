@@ -289,6 +289,9 @@
     "active_title": "Entrada remota activa"
   },
   "settings": {
+    "score_author_title": "Autor dels marcadors",
+    "score_author_hint": "Mostra sota cada marcador qui l'ha introduït (última introducció).",
+    "score_author_enable": "Mostra qui ha introduït un marcador",
     "title": "Configuració",
     "language": "Idioma",
     "theme": "Tema",
@@ -3429,6 +3432,14 @@
     "import": "Importació en curs…",
     "export": "Exportació en curs…",
     "sync": "Sincronització en curs…"
+  },
+  "scoreAuthor": {
+      "by": "Introduït per {{name}}",
+      "server": "Servidor",
+      "station": "Lloc client",
+      "tablet": "Tauleta",
+      "agent": "Agent",
+      "device": "Aparell de pista"
   },
   "eventDay": {
     "button": "Jornades",

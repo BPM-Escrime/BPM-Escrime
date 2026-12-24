@@ -240,6 +240,7 @@ export const LEGACY_RIGHTS: Readonly<Record<string, LegacyRight>> = {
   listRemoteClients: 'remote:admin',
   listRemoteEvents: 'competition:read',
   listRetentionCandidates: 'station:admin',
+  listScoreAuthors: 'competition:read',
   listScoreAudit: 'competition:read',
   listScreenThemes: 'station:admin',
   grantStationAccount: 'station:admin',

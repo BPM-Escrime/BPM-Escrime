@@ -3,6 +3,7 @@
  * Licensed under GPL-3.0
  */
 
+import { ScoreAuthorNote } from '../../hooks/useScoreAuthors';
 import { TipButton } from '../Tooltip';
 import React, { useState } from 'react';
 import { useTranslation } from '../../hooks/useTranslation';
@@ -354,6 +355,7 @@ const PoolMatchListComponent: React.FC<PoolMatchListProps> = ({
                     {isAbandonMatch
                       ? '–'
                       : `${match.scoreA?.isVictory ? 'V' : ''}${match.scoreA?.value ?? 0} : ${match.scoreB?.isVictory ? 'V' : ''}${match.scoreB?.value ?? 0}`}
+                    <ScoreAuthorNote matchId={match.id} />
                   </span>
                   <span
                     className={`pml-row-name is-right${!winnerA ? ' is-winner' : ''}${fencerBAbandoned ? ' is-struck' : ''}`}

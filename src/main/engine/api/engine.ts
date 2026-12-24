@@ -15,6 +15,7 @@ import {
 import { isStationOperation } from '../../../shared/api/contractDef';
 import { ApiError } from '../../../shared/api/client';
 import { CommandError, type CommandContext } from '../commands/context';
+import { lastScoreAuthors, SCORE_AUTHOR_EVENTS } from '../../../shared/domain/journal/scoreAuthors';
 import { preparedPoolsApply } from '../../../shared/domain/pools/preparedPools';
 import { buildBracket, generatePools, recordScore } from '../commands/sport';
 import { separationFromKeys } from '../commands/poolSeparation';
@@ -265,6 +266,22 @@ export const handlers: { [N in OperationName]: Handler<N> } = {
   listScoreAudit: (ctx, { competitionId }) => {
     getCompetitionOrThrow(ctx, competitionId);
     return ctx.db.getScoreAuditLogByCompetition(competitionId);
+  },
+  listScoreAuthors: (ctx, { competitionId }) => {
+    getCompetitionOrThrow(ctx, competitionId);
+    const authors = lastScoreAuthors(
+      ctx.db.eventLog.getByTypes(competitionId, SCORE_AUTHOR_EVENTS)
+    );
+    return Object.fromEntries(
+      Object.entries(authors).map(([matchId, a]) => {
+        // Poste client : auteur « compte@session » (wsAdapter) ; seul le nom du compte sort
+        const account =
+          a.source === 'station' && a.author
+            ? ctx.station?.accounts?.get(a.author.split('@')[0])
+            : null;
+        return [matchId, { source: a.source, name: account?.login ?? null }];
+      })
+    );
   },
   // XML des résultats : même fichier que export_results et publishResults (docs/adr/0076)
   getResultsXml: (ctx, { competitionId, profile }) => ({
