@@ -327,7 +327,7 @@ d('réglages du poste et Mode Club dans les .bpm, base chiffrée (ADR-0108)', ()
       competitionId: null,
       password: 'motdepasse-8',
     });
-    // Épreuve seule : ni nom du club ni réglage dans les octets ; archive chiffrée aussi
+    // Épreuve seule : nom du club absent des octets (les réglages absents : databaseEncryption.test.ts)
     const oneBytes = Buffer.from(one.content, 'base64');
     expect(oneBytes.includes(NOM)).toBe(false);
     expect(Buffer.from(enc.content, 'base64').includes(NOM)).toBe(false);
