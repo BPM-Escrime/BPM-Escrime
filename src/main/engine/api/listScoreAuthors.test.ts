@@ -30,6 +30,8 @@ describe('listScoreAuthors (#2477, docs/adr/0108)', () => {
       source: 'station',
       author: 'acc1@session9',
     });
+    // Ni identifiant d'arbitre ni adresse : seul un compte de poste client a un nom
+    db.eventLog.append(c.id, [score('m3')] as never, { source: 'tablet', author: 'referee-42' });
     const ctx = {
       db,
       emitChange: () => {},
@@ -38,6 +40,7 @@ describe('listScoreAuthors (#2477, docs/adr/0108)', () => {
     expect(await invoke(ctx, 'listScoreAuthors', { competitionId: c.id })).toEqual({
       m1: { source: 'screen', name: null },
       m2: { source: 'station', name: 'marie' },
+      m3: { source: 'tablet', name: null },
     });
   });
 });

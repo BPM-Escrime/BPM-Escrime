@@ -5377,7 +5377,7 @@
     "update_refused": "Aggiornamento rifiutato: pacchetto, checksum o backup in causa (dettagli nel registro del server).",
     "unavailable": "Funzione non disponibile: server irraggiungibile, timeout o modalità non supportata.",
     "restore_refused": "Ripristino rifiutato: copia sconosciuta o inutilizzabile. Nulla è stato sostituito.",
-    "restore_busy": "Server in uso: chiudere la gara, fermare il server remoto, disconnettere le altre sessioni e attendere la fine di un eventuale aggiornamento prima di ripristinare.",
+    "restore_busy": "Impossibile ora: chiudere la gara, fermare il server remoto, disconnettere le altre sessioni, attendere la fine di un aggiornamento, copia o ripristino e riprovare.",
     "backup_no_space": "Spazio su disco insufficiente per copiare il database (o misura non disponibile). Liberare spazio e riprovare.",
     "backup_write_failed": "Impossibile scrivere la copia. Nulla è stato conservato."
   },

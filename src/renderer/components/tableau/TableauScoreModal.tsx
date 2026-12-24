@@ -185,7 +185,7 @@ const TableauScoreModalComponent: React.FC<TableauScoreModalProps> = ({
           </h3>
         </div>
         <div className="modal-body is-a48125">
-          <ScoreAuthorNote matchId={match.id} />
+          {match.scoreA !== null && match.scoreB !== null && <ScoreAuthorNote matchId={match.id} />}
           {/* Ligne unique : ordre de l'appel des matchs (#2970) */}
           <div className="is-cef216">
             {/* Tireur gauche */}

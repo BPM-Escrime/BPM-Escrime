@@ -457,4 +457,38 @@ d('pause repas groupée (#2712, docs/adr/0068 §6)', () => {
     expect(await run({ end: at(11) })).toBe('invalid_input');
     expect(await run({ dayRefereeIds: ['absent'] })).toBe('referee_not_found');
   });
+
+  it('arbitres de mêmes armes répartis sur les créneaux ; rien au journal ; tout ou rien', async () => {
+    const dd = day();
+    const c = competition(dd.id, 6);
+    const add = (lastName: string, weapons: Weapon[]) =>
+      db.eventDays.createReferee(dd.id, { firstName: 'A', lastName, weapons }).id;
+    const e1 = add('E1', [Weapon.EPEE]);
+    const f1 = add('F1', [Weapon.FOIL]);
+    const e2 = add('E2', [Weapon.EPEE]);
+    const f2 = add('F2', [Weapon.FOIL]);
+    const input = {
+      dayId: dd.id,
+      dayRefereeIds: [e1, f1, e2, f2],
+      start: at(12),
+      end: at(13),
+      durationMinutes: 30,
+    };
+    const windows = await call<DayUnavailability[]>('addDayRefereeBreaks', input);
+    const startOf = (id: string) => windows.find(w => w.dayRefereeId === id)?.start;
+    expect(startOf(e1)).not.toBe(startOf(e2));
+    expect(startOf(f1)).not.toBe(startOf(f2));
+    expect(db.eventLog.getRevision(c.id)).toBe(0);
+
+    const before = db.dayUnavailability.list(dd.id);
+    const real = db.dayUnavailability.add.bind(db.dayUnavailability);
+    let calls = 0;
+    db.dayUnavailability.add = (...args) => {
+      if (++calls > 1) throw new Error('panne');
+      return real(...args);
+    };
+    expect(await code(call('addDayRefereeBreaks', input))).not.toBe('ok');
+    db.dayUnavailability.add = real;
+    expect(db.dayUnavailability.list(dd.id)).toEqual(before);
+  });
 });

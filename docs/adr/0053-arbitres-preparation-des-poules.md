@@ -9,7 +9,7 @@
   [ADR-0084](0084-arbitres-multiples-roles.md), validé par le mainteneur le 2026-12-15) ;
   amendée le 2026-12-16 (plus de plafond d'arbitres par poule, `maxRefereesPerPool` ni lu ni
   écrit ; poule dédoublée : sur chaque piste son `P` puis ses `A`, ADR-0084 §1, validé par le
-  mainteneur le 2026-12-16)
+  mainteneur le 2026-12-16) ; amendée le 2026-12-24 (aperçu sur `composition` : pas de verrous de match, `lockedMatchIds` refusé, #2975, validé par le mainteneur le 2026-12-24)
 - **Date** : 2026-12-01
 - **Tickets** : #2487, #2471, #1958, #1714
 
@@ -71,8 +71,12 @@
 - **La proposition vient du moteur unique.** `assignReferees` accepte `composition` (poules
   provisoires : numéro et tireurs), **seulement avec `dryRun: true`** ; sinon refus
   `invalid_composition`.
-  - Le moteur calcule l'affectation sur ces poules, avec les réglages de l'épreuve, les verrous et
-    les arbitres occupés ailleurs dans la journée (#1714), et ne lit pas les poules en base.
+  - Le moteur calcule l'affectation sur ces poules, avec les réglages de l'épreuve et les arbitres
+    occupés ailleurs dans la journée (#1714), et ne lit pas les poules en base. Une poule qui a déjà
+    ses arbitres prévus les garde, sauf `replace`. `lockedMatchIds` est refusé avec `composition`.
+    _(Amendé le 2026-12-24 : remplace « Le moteur calcule l'affectation sur ces poules, avec les
+    réglages de l'épreuve, les verrous et les arbitres occupés ailleurs dans la journée (#1714), et
+    ne lit pas les poules en base. ».)_
   - La sortie reste celle d'`assignReferees` (affectations, manques expliqués, avertissements).
   - Pas de nouvelle opération : la préparation, le MCP et un poste client passent par la même
     commande ([ADR-0008](0008-nommage-contrat.md)).
@@ -138,8 +142,10 @@ Validé par le mainteneur le 2026-12-01, avant le code, à la revue de #2506.
 - **Lancer les poules pour pouvoir affecter, puis relancer** : la relance efface les arbitres et
   fige trop tôt la composition.
 - **Calculer la proposition dans l'écran** (`autoAssignReferees` importé par l'interface) : le
-  MCP et un poste client n'auraient pas les verrous ni les arbitres occupés dans la journée, lus
-  par le moteur (ADR-0014 : un seul chemin).
+  MCP et un poste client n'auraient pas les arbitres occupés dans la journée, lus par le moteur
+  (ADR-0014 : un seul chemin). _(Amendé le 2026-12-24 : remplace « le MCP et un poste client
+  n'auraient pas les verrous ni les arbitres occupés dans la journée, lus par le moteur (ADR-0014 :
+  un seul chemin). ».)_
 - **Nouvelle requête `getPoolRefereeProposal`** : doublon d'`assignReferees` en aperçu, même
   moteur, même sortie.
 - **Mettre les arbitres dans `PoolsGenerated`** : changement de format d'événement, alors que

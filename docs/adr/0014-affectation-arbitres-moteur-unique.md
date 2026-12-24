@@ -10,7 +10,7 @@
   [ADR-0084](0084-arbitres-multiples-roles.md), validé par le mainteneur le 2026-12-15) ;
   amendée le 2026-12-16 (`assignReferees` `scope: 'tableauRound'` livré, ADR-0084 §5 ;
   `assignReferee` sur une poule dédoublée : `P` ou `A` sur la piste désignée, ADR-0084 §1, §5 ;
-  validé par le mainteneur le 2026-12-16)
+  validé par le mainteneur le 2026-12-16) ; amendée le 2026-12-24 (verrous manuels fournis par l'écran, `lockedMatchIds`, [ADR-0084](0084-arbitres-multiples-roles.md) §5, #2975, validé par le mainteneur le 2026-12-24)
 - **Date** : 2026-11-20
 - **Tickets** : #1959, #1958, #1714, #1979
 
@@ -60,14 +60,19 @@ un arbitre différent.
   - Ce n'est pas un réglage de formule ([ADR-0012](0012-formule-domaine.md) ne s'applique pas).
   - Défaut : `DEFAULT_NEUTRALITY` et `DEFAULT_MATCHING_WEIGHTS`.
 - **Une commande** `assignReferees` dans le contrat ([ADR-0008](0008-nommage-contrat.md)).
-  - Entrée : `{ competitionId, scope: 'pools' | 'tableauRound', round?, replace?, dryRun, expectedRevision }`.
+  - Entrée : `{ competitionId, scope: 'pools' | 'tableauRound', round?, replace?, lockedMatchIds?, dryRun, expectedRevision }`.
+    _(Amendé le 2026-12-24 : remplace « Entrée : `{ competitionId, scope: 'pools' | 'tableauRound',
+    round?, replace?, dryRun, expectedRevision }`. ».)_
     _(Ajouté le 2026-12-16 : `scope: 'tableauRound'` livré, `round` = taille du tour ; principaux,
     puis assistant et vidéo selon le réglage des rôles, [ADR-0084](0084-arbitres-multiples-roles.md)
     §3-5.)_
   - Sortie : affectations, manques expliqués (condition de Hall), conflits.
   - Elle écrit toutes les affectations **dans une transaction**.
-  - Les verrous manuels et les arbitres occupés ailleurs dans la journée (#1714) sont lus par le
-    moteur, pas fournis par l'écran.
+  - Les arbitres occupés ailleurs dans la journée (#1714) sont lus par le moteur, pas fournis par
+    l'écran. Les verrous manuels, propres à la session de l'écran et non enregistrés, sont fournis
+    par `lockedMatchIds` ([ADR-0084](0084-arbitres-multiples-roles.md) §5). _(Amendé le
+    2026-12-24 : remplace « Les verrous manuels et les arbitres occupés ailleurs dans la journée
+    (#1714) sont lus par le moteur, pas fournis par l'écran. ».)_
   - L'affectation manuelle d'un arbitre est une seconde commande, `assignReferee`
     (`{ matchId | poolId, refereeId, role? }` : `P` par défaut, remplace le principal ; `A` ou
     `V` ajoute l'arbitre dans ce rôle ou l'y déplace ; poule dédoublée : `strip` désigne la

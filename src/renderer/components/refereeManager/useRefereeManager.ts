@@ -19,10 +19,7 @@ import {
 import { useBpmClient } from '../../api/BpmClientContext';
 import { refereeFromDTO, registerRefereeInput, splitRefereeName } from '../../api/refereeMapping';
 import { RefereeManager, RefereeRotationConfig } from '../../../shared/services/refereeManager';
-import {
-  autoAssignReferees,
-  AutoAssignShortage,
-} from '../../../shared/domain/referees/refereeAutoAssign';
+import type { AutoAssignShortage } from '../../../shared/domain/referees/refereeAutoAssign';
 import {
   NeutralityRules,
   neutralityConflicts,
@@ -30,11 +27,10 @@ import {
 import { parseEngardeRefereeFile } from '../../../shared/utils/fileParser';
 import { computeRefereeMatchStats, TableauMatchLike } from '../../../shared/utils/refereeStats';
 import { useToast } from '../Toast';
+import { refereeErrorMessage } from '../pool/refereeErrors';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useBusyElsewhere } from '../../hooks/useBusyElsewhere';
 import { useRefereeAbsences } from '../../hooks/useRefereeAbsences';
-import { useDurationSources } from '../../hooks/useDurationSources';
-import { absentForSlot, slotOfPools } from '../../../shared/domain/availability/refereeSlots';
 import { exportFileName } from '../../../shared/utils/fileNames';
 import { fileLabel } from '../../../shared/utils/pdfExport/fileLabels';
 
@@ -66,7 +62,6 @@ export function useRefereeManager({
   const busyElsewhere = useBusyElsewhere(competition.id);
   // Arrivée, départ et pauses des arbitres de la journée (docs/adr/0068)
   const absences = useRefereeAbsences(competition.id);
-  const durations = useDurationSources();
   const client = useBpmClient();
   const { showToast } = useToast();
   // Réglages d'affectation enregistrés dans l'épreuve (docs/adr/0014), lus aussi par le MCP
@@ -175,62 +170,60 @@ export function useRefereeManager({
     );
   }, [referees, config]);
 
-  /** Arbitres absents sur le créneau : poules à affecter, même règle que la commande */
-  const absentNow = () => {
-    const pending = new Set(pendingMatches.map(m => m.id));
-    const targets = pools.filter(p => p.matches?.some(m => pending.has(m.id)));
-    return absentForSlot(
-      absences,
-      {
-        id: competition.id,
-        weapon: competition.weapon,
-        gender: competition.gender,
-        category: competition.category,
-        poolMaxScore: competition.settings?.defaultPoolMaxScore,
-        tableauMaxScore: competition.settings?.defaultTableMaxScore,
-      },
-      slotOfPools(targets.map(p => p.matches?.length ?? 0)),
-      Date.now(),
-      durations
-    );
-  };
-
-  const handleAutoAssign = () => {
-    // Copies : le service mute les arbitres (assignedMatches, status) — ne pas toucher l'état React
+  /**
+   * Affectation automatique par la commande du moteur assignReferees (docs/adr/0014, 0084 §5) :
+   * poules, puis chaque tour de tableau (du plus grand au plus petit). L'écran relit l'état.
+   */
+  const handleAutoAssign = async () => {
+    const locked = [...lockedMatchIds];
+    const rounds = [...new Set(pendingMatches.flatMap(m => (m.poolId ? [] : [m.round ?? 0])))]
+      .filter(r => r >= 2)
+      .sort((a, b) => b - a);
+    const calls = [
+      ...(pendingMatches.some(m => m.poolId) ? [{}] : []),
+      ...rounds.map(round => ({ scope: 'tableauRound' as const, round })),
+    ];
+    const byId = new Map(referees.map(r => [r.id, r]));
+    // Historique des rotations reconstruit depuis les réponses
     const fresh = new RefereeManager(
       referees.map(r => ({ ...r })),
       config
     );
-    // Matchs déjà arbitrés : rotation équitable
-    const matchesToday = new Map<string, number>();
-    for (const m of statsPoolMatches ?? matches) {
-      if (m.status === MatchStatus.FINISHED && m.referee?.id) {
-        matchesToday.set(m.referee.id, (matchesToday.get(m.referee.id) ?? 0) + 1);
+    const found: AutoAssignShortage[] = [];
+    try {
+      for (const scope of calls) {
+        const out = await client.call('assignReferees', {
+          competitionId: competition.id,
+          ...scope,
+          replace: true,
+          lockedMatchIds: locked,
+        });
+        for (const sh of out.shortages)
+          found.push({
+            slots: sh.slots,
+            missing: sh.missing,
+            compatible: sh.compatible.flatMap(id => byId.get(id) ?? []),
+            conflicts: sh.conflicts.flatMap(c => {
+              const referee = byId.get(c.refereeId);
+              return referee ? [{ referee, slot: c.slot, reasons: c.reasons }] : [];
+            }),
+          });
+        for (const a of out.matchAssignments) {
+          const m = pendingMatches.find(x => x.id === a.matchId);
+          if (m && a.role === 'P') fresh.recordExternalAssignment(a.refereeId, m);
+        }
+        for (const a of out.assignments) {
+          if (a.role !== 'P') continue;
+          const number = pools.find(p => p.number === a.poolNumber)?.id;
+          for (const m of pendingMatches)
+            if (m.poolId === number) fresh.recordExternalAssignment(a.refereeId, m);
+        }
       }
+      setShortages(found);
+      setManager(fresh);
+    } catch (e) {
+      showToast(refereeErrorMessage(e, t), 'error');
     }
-    const result = autoAssignReferees(pendingMatches, pools, referees, {
-      neutrality: { ...neutrality, club: config.avoidSameClub },
-      balance: config.balanceAssignment,
-      lockedMatchIds,
-      current: assignments,
-      // Occupés ailleurs, ou absents sur le créneau : même règle que la commande (docs/adr/0068)
-      busyElsewhere: new Set([...Object.keys(busyElsewhere), ...absentNow()]),
-      matchesToday,
-    });
-    // Matchs en attente non couverts : sans arbitre (signalés dans le diagnostic)
-    const newAssignments = new Map(assignments);
-    for (const m of pendingMatches) newAssignments.delete(m.id);
-    for (const m of pendingMatches) {
-      const ref = result.assignments.get(m.id);
-      if (!ref) continue;
-      newAssignments.set(m.id, ref);
-      fresh.recordExternalAssignment(ref.id, m);
-    }
-    setShortages(result.shortages);
-    setManager(fresh);
-    setAssignments(newAssignments);
-    // Écrit par le moteur (assignMatches) via onAssignmentsChange
-    onAssignmentsChange(newAssignments);
   };
 
   const handleManualAssign = (matchId: string, refereeId: string) => {

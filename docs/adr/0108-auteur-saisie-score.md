@@ -13,7 +13,9 @@ les montre dans les poules ni le tableau. `getMatchHistory` ne sert qu'un match 
 
 - On ajoute la requête `listScoreAuthors({ competitionId })` (`competition:read`, MCP
   `list_score_authors`) : par match, la dernière saisie (`lastScoreAuthors`, pur). Un score effacé
-  n'a plus d'auteur.
+  n'a plus d'auteur : `ScoreCleared`, poule retirée (`PoolsGenerated`), tableau effacé, clos ou
+  regénéré (`TableauCleared`, `TableauStageClosed`, `TableauGenerated`, correction qui retire le
+  tableau).
 - Aucun format d'événement, schéma ni événement nouveau. L'événement garde un identifiant
   (ADR-0007) ; le nom est résolu à la lecture.
 - Seul l'identifiant de connexion d'un compte de poste client sort ; ni session, ni identifiant

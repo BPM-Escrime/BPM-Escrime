@@ -390,6 +390,13 @@ d('assignReferees : aperçu sur des poules provisoires (docs/adr/0053)', () => {
       dryRun: true,
     })) as { assignments: Array<{ poolNumber: number }> };
     expect(res.assignments.map(a => a.poolNumber)).toEqual([2]);
+    const replaced = (await invoke(ctx, 'assignReferees', {
+      competitionId: comp.id,
+      composition: composition(comp.id, { 1: [kept.id] }),
+      replace: true,
+      dryRun: true,
+    })) as { assignments: Array<{ poolNumber: number }> };
+    expect(replaced.assignments.map(a => a.poolNumber)).toEqual([1, 2]);
   });
 
   it('arbitre occupé sur une autre épreuve de la journée : écarté de l’aperçu', async () => {

@@ -145,3 +145,72 @@ describe('autoAssignReferees — réutilisation et matchs de tableau (#1979, ADR
     expect(new Set([...res.assignments.values()].map(r => r.id)).size).toBe(2);
   });
 });
+
+describe('matchs verrouillés (docs/adr/0084 §5)', () => {
+  const neutrality = { club: false, nationality: false, region: false };
+  const split = () => {
+    const p = pool('s', 1, [fencer('a', 'A'), fencer('b', 'B')]);
+    p.strips = [1, 2];
+    p.matches = [1, 2].map(strip => match(p.fencers[0], p.fencers[1], { poolId: 's', strip }));
+    return p;
+  };
+
+  it('poule dédoublée : tenu sur une piste, jamais posé sur l’autre', () => {
+    const p = split();
+    const res = autoAssignReferees(p.matches, [p], [referee('R1', 'X'), referee('R2', 'Y')], {
+      neutrality,
+      heldSlots: new Map([['R1', new Set(['pool:s:1'])]]),
+      matchesToday: new Map([['R2', 9]]),
+    });
+    expect(res.assignments.get(p.matches[0].id)?.id).toBe('R1');
+    expect(res.assignments.get(p.matches[1].id)?.id).toBe('R2');
+  });
+
+  it('poule dédoublée : même arbitre verrouillé sur deux pistes, une seule', () => {
+    const p = split();
+    const r1 = referee('R1', 'X');
+    const res = autoAssignReferees(p.matches, [p], [r1, referee('R2', 'Y')], {
+      neutrality,
+      lockedMatchIds: new Set(p.matches.map(m => m.id)),
+      current: new Map(p.matches.map(m => [m.id, r1])),
+    });
+    expect(p.matches.map(m => res.assignments.get(m.id)?.id)).toEqual(['R1', 'R2']);
+  });
+
+  it('poule dédoublée : le verrou donne le principal de la piste du match', () => {
+    const p = split();
+    const refs = [referee('R1', 'X'), referee('R2', 'Y')];
+    const busyR1 = { neutrality, matchesToday: new Map([['R1', 9]]) };
+    const free = autoAssignReferees(p.matches, [p], refs, busyR1);
+    expect(free.assignments.get(p.matches[0].id)?.id).toBe('R2');
+    const res = autoAssignReferees(p.matches, [p], refs, {
+      ...busyR1,
+      lockedMatchIds: new Set([p.matches[1].id]),
+      current: new Map([[p.matches[1].id, refs[1]]]),
+    });
+    expect(p.matches.map(m => res.assignments.get(m.id)?.id)).toEqual(['R1', 'R2']);
+  });
+
+  it('tenu dans sa poule : reste candidat assistant pour elle, pas ailleurs', () => {
+    const p1 = pool('p1', 1, [fencer('a', 'A'), fencer('b', 'B')]);
+    const res = autoAssignReferees(p1.matches, [p1], [referee('R1', 'X'), referee('R2', 'Y')], {
+      neutrality,
+      heldSlots: new Map([['R2', new Set(['pool:p1'])]]),
+      matchesToday: new Map([['R2', 9]]),
+      roles: { assistant: { pools: true, fromRound: null }, video: { fromRound: null } },
+    });
+    expect(res.roleAssignments.get(p1.matches[0].id)?.[0].referee.id).toBe('R2');
+  });
+
+  it('manque : arbitres compatibles listés', () => {
+    const pools = [1, 2].map(n => pool(`q${n}`, n, [fencer('a', 'A'), fencer('b', 'B')]));
+    const res = autoAssignReferees(
+      pools.flatMap(p => p.matches),
+      pools,
+      [referee('R1', 'X')],
+      { neutrality }
+    );
+    expect(res.shortages[0].missing).toBe(1);
+    expect(res.shortages[0].compatible.map(r => r.id)).toEqual(['R1']);
+  });
+});

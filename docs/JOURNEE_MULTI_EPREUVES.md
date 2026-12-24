@@ -70,7 +70,7 @@ En dehors de sa présence, un arbitre :
 
 Dans l'onglet **Arbitres** d'une épreuve et dans la préparation des poules, l'arbitre porte la mention **Arrive à 12:00** ou **Part à 17:00**.
 
-Un arbitre absent toute la journée se retire de la journée. Les pauses se saisissent par l'agent (motif « pause »). La pause repas placée automatiquement n'existe pas encore.
+Un arbitre absent toute la journée se retire de la journée. La pause repas se saisit pour plusieurs arbitres en une fois (bouton « Pause repas des arbitres ») : avec une durée, à tour de rôle dans la plage ; sans durée, toute la plage. Les autres pauses se saisissent par l'agent (motif « pause »). Le placement d'après le plan des matchs n'existe pas.
 
 ### Arbitre qui tire, tireur inscrit dans deux épreuves
 
