@@ -34,6 +34,12 @@ export function pdfT(key: string, fr: string, params?: PdfParams): string {
   return fr.replace(/\{\{(\w+)\}\}/g, (m, k) => (params[k] === undefined ? m : String(params[k])));
 }
 
+/** Libellé déjà porté par l'interface (clé hors `pdf.*`) : pas de doublon dans le bundle */
+export function uiT(key: string, fr: string): string {
+  const out = pdfTranslator?.(key);
+  return out && out !== key ? out : fr;
+}
+
 // ─── Template helpers ─────────────────────────────────────────────────────────
 
 /** Variables de couleur du modèle — à insérer APRÈS BASE_CSS, qui redéfinit :root (#992). */
