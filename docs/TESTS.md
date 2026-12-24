@@ -121,11 +121,11 @@ npm run e2e:debug                                 # mode debug
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
-| `src/database/` | 44 | 398 |
-| `src/main/` | 280 | 2903 |
+| `src/database/` | 45 | 399 |
+| `src/main/` | 281 | 2918 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
-| `src/renderer/components/` | 237 | 1639 |
+| `src/renderer/components/` | 239 | 1648 |
 | E2E Playwright (`e2e/`) | 30 | 71 |
 | `src/remote/` | 75 | 586 |
 | `src/renderer/api/` | 11 | 61 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 190 | 2398 |
+| `src/shared/domain/` | 192 | 2404 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1105** | **9809** |
+| **Total** | **1111** | **9840** |
 
-Unitaires : 1075 fichiers, 9738 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1081 fichiers, 9769 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -2543,6 +2543,14 @@ Unitaires : 1075 fichiers, 9738 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/database/migrations/dayRefereeAttendance.test.ts</code> — 1 test</summary>
+
+- **migration 70 : arbitres de la journée**
+  - part de la version 69 : arbitre gardé, pointage et épreuves à NULL
+
+</details>
+
+<details>
 <summary><code>src/database/migrations/dayUnavailability.test.ts</code> — 4 tests</summary>
 
 - **migration 59 : indisponibilités datées de la journée**
@@ -4196,6 +4204,27 @@ Unitaires : 1075 fichiers, 9738 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/main/engine/commands/dayAttendance.test.ts</code> — 15 tests</summary>
+
+- cinq épreuves, deux choisies : présent dans ces deux seulement
+- pointage unique puis correction dans une épreuve : synchronisés
+- épreuve ajoutée après le pointage : la fiche le reprend
+- sans pointage de journée : chaque épreuve garde le sien
+- retrait : historique gardé non pointé ; hors journée et journée inconnue refusés
+- affectation en cours dans une épreuve retirée : refus, rien n’est écrit
+- épreuve rattachée après le choix : pas ajoutée à la liste
+- match de tableau à jouer dans une épreuve retirée : refus
+- match à jouer du %s dans une épreuve retirée : refus _(each)_
+- fiche gardée dans une épreuve retirée : ni pointée par la journée, ni source
+- pointage et choix des épreuves : rien au journal (docs/adr/0112 §4)
+- absent au pointage de journée : affectation manuelle acceptée, sans avertissement ; rien au journal
+- pointage venu du réseau (%s) : son épreuve seulement _(each)_
+- épreuve déjà retirée, arbitre réaffecté à la main : la liste reste modifiable
+- correction sur le poste (%s) : remonte à la journée _(each)_
+
+</details>
+
+<details>
 <summary><code>src/main/engine/commands/dayPlan.test.ts</code> — 24 tests</summary>
 
 - première publication : version 1, auteur, blocs et heures des épreuves ; lue et listée
@@ -5143,7 +5172,7 @@ Unitaires : 1075 fichiers, 9738 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - n'écrit ni rôle ni mot de passe, ni journal de sécurité ; journal ordinaire sans secret (§§ 6, 7)
   - sans adresse d’appelant (hors réseau) : plage refusée
 - **contrat du poste**
-  - 96 opérations (dont 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage\_accounts, tous avec un gestionnaire
+  - 98 opérations (dont 2 de la journée, docs/adr/0112, 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage\_accounts, tous avec un gestionnaire
 - **listPlaceSuggestions (docs/adr/0026)**
   - texte nettoyé transmis au port, langue par défaut fr
   - texte trop court : refus du contrat ; poste sans service : indisponible
@@ -9662,9 +9691,11 @@ Unitaires : 1075 fichiers, 9738 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/EventDayModal.test.tsx</code> — 11 tests</summary>
+<summary><code>src/renderer/components/EventDayModal.test.tsx</code> — 13 tests</summary>
 
 - **EventDayModal**
+  - arbitre fleuret, journée fleuret et épée : seules ses épreuves sont envoyées (#2497)
+  - pointe un arbitre une fois et choisit ses épreuves ; refus affiché (#2497)
   - affiche la journée, ses épreuves et le statut commun des arbitres
   - rattache une épreuve et reporte les arbitres
   - ajoute un arbitre avec ses armes
@@ -10633,11 +10664,15 @@ Unitaires : 1075 fichiers, 9738 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/app/ClientConnection.test.tsx</code> — 13 tests</summary>
+<summary><code>src/renderer/components/app/ClientConnection.test.tsx</code> — 17 tests</summary>
 
 - **ConnectServerModal (docs/adr/0029)**
   - HTTPS, première fois : empreinte affichée, connexion après confirmation
   - recherche sur le réseau (mDNS) : un poste trouvé remplit l’adresse et vérifie
+  - QR « Rejoindre la salle » : adresse remplie, empreinte confirmée (#2460)
+  - QR dont l’empreinte diffère du certificat servi : refus (#2460)
+  - QR lu par la caméra : un autre QR est ignoré, puis adresse remplie (#2460)
+  - autre QR : message, aucune vérification (#2460)
   - empreinte différente de celle retenue : connexion impossible
   - HTTP hors boucle locale : avertissement à accepter, puis refus traduit
 - **bandeau du mode client (docs/adr/0029)**
@@ -10662,6 +10697,15 @@ Unitaires : 1075 fichiers, 9738 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - bandeau : titre Salle, rattacher envoie bpm:attach-day à la principale
   - épreuve demandée : ouverte dans la fenêtre principale ; principale absente : message
   - bpm:close-day-window de la principale ferme la fenêtre ; autre émetteur ou journée : rien
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/app/StationJoinQr.test.tsx</code> — 2 tests</summary>
+
+- **StationJoinQr**
+  - contenu : adresse et empreinte ; impression avec les deux
+  - HTTP : pas de QR
 
 </details>
 
@@ -11063,6 +11107,14 @@ Unitaires : 1075 fichiers, 9738 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - logo facultatif : validé par les membres
   - démarrage auto : club vide jamais guidé
   - 4 étapes
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/club/qrImage.test.ts</code> — 1 test</summary>
+
+- **decodeQrImage**
+  - texte du QR lu dans les pixels de l’image
 
 </details>
 
@@ -17698,6 +17750,16 @@ Unitaires : 1075 fichiers, 9738 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/shared/domain/referees/dayAttendance.test.ts</code> — 3 tests</summary>
+
+- **arbitres de la journée (#2497, docs/adr/0112)**
+  - sans liste : toutes les épreuves ; avec liste : celles-là seulement
+  - pointage non géré par la journée : rien à reporter
+  - épreuve retirée : refus si affectation en cours, fiche gardée si historique
+
+</details>
+
+<details>
 <summary><code>src/shared/domain/referees/refereeAutoAssign.test.ts</code> — 13 tests</summary>
 
 - **autoAssignReferees**
@@ -18014,6 +18076,16 @@ Unitaires : 1075 fichiers, 9738 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - deux tirages différents donnent deux mots de passe différents (aucune valeur figée)
   - rejette les octets qui biaiseraient le tirage
   - sortie du process : refus = 1 ; mot de passe affiché seulement s’il est posé
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/stations/joinCode.test.ts</code> — 3 tests</summary>
+
+- **joinCode**
+  - adresse et empreinte, rien d’autre
+  - ni HTTP, ni empreinte tronquée, ni identifiants dans l’adresse
+  - même empreinte quelle que soit l’écriture
 
 </details>
 
