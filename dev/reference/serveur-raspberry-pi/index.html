@@ -3019,6 +3019,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#créer-une-sauvegarde-depuis-la-console" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Créer une sauvegarde depuis la console
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#restaurer-une-sauvegarde-depuis-la-console" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3119,9 +3130,18 @@ L'unité <code>bpm-escrime-update.path</code> lance alors l'assistant root <code
 <p>Le retour arrière ne restaure pas les données. La sauvegarde faite avant la mise à jour est gardée sur le serveur
 (fichier daté, les 3 plus récentes, dossier <code>avant-mise-a-jour/</code> du dossier de sauvegarde) ; sa restauration depuis la
 console est décrite ci-dessous. Les causes sont écrites dans le journal ordinaire : <code>journalctl -t bpm-escrime-update</code>.</p>
+<h3 id="créer-une-sauvegarde-depuis-la-console">Créer une sauvegarde depuis la console<a class="headerlink" href="#créer-une-sauvegarde-depuis-la-console" title="Permanent link">&para;</a></h3>
+<p>Dans la section « Sauvegardes du serveur », le bouton « Créer une sauvegarde maintenant » (compte <code>admin</code>) fait une copie
+datée de la base dans le dossier <code>a-la-demande/</code> du dossier de sauvegarde ; les 10 plus récentes sont gardées. Elle ne
+demande rien au serveur (épreuves et tablettes continuent), mais elle est refusée s'il reste moins de trois fois la taille
+de la base d'espace libre, ou pendant une restauration. La copie apparaît dans la liste et se restaure comme les autres.</p>
+<p>Pour déplacer les épreuves vers un autre Raspberry Pi, utiliser l'archive chiffrée (Paramètres → confidentialité, export
+de toute la base avec mot de passe) puis son ouverture sur le nouveau Pi. Deux limites restent à vérifier sur un Pi réel : un
+fichier de plus de 750 Ko environ peut dépasser la taille de message du navigateur, et l'ouverture d'une archive peut
+remplacer les réglages du Pi neuf.</p>
 <h3 id="restaurer-une-sauvegarde-depuis-la-console">Restaurer une sauvegarde depuis la console<a class="headerlink" href="#restaurer-une-sauvegarde-depuis-la-console" title="Permanent link">&para;</a></h3>
 <p>Dans la console web (Paramètres → mode serveur), la liste « Sauvegardes du serveur » montre les copies d'avant mise à
-jour et d'avant restauration (les 3 plus récentes de chaque sorte). Un compte <code>admin</code> peut en restaurer une :</p>
+jour et d'avant restauration (les 3 plus récentes de chaque sorte) et celles faites à la demande. Un compte <code>admin</code> peut en restaurer une :</p>
 <ul>
 <li><strong>Restauré</strong> : tout le contenu de la base (épreuves, tireurs, salles et appareils, Mode Club…) revient à l'état de la copie.</li>
 <li><strong>Conservé</strong> : les réglages du poste et les comptes gardent leurs valeurs d'aujourd'hui. Une personne effacée ou
