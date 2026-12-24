@@ -39,9 +39,25 @@ Un avertissement est écrit sur la sortie standard et dans le journal tant que l
 | `/login`                                      | public            | identifiant, mot de passe, puis changement obligatoire pour le compte initial                     |
 | `/api`                                        | cookie de session | Socket.IO du contrat d'API, comme un poste client                                                 |
 | `/api/station/login`, `/api/station/password` | public, limité    | connexion, changement du mot de passe initial (`--server` seulement)                              |
+| `/api/upload/<opération>`                     | cookie de session | envoi des gros fichiers (`--server` seulement, voir ci-dessous)                                   |
 | fichiers du build                             | public            | JS, CSS, polices de `dist/web` (sans données)                                                     |
 
 Hors `--server`, le poste de bureau ne sert que la connexion des comptes et `/api` (mode client-serveur) : `/` et `/login` répondent 404.
+
+### Envoi des gros fichiers
+
+Les fichiers de plus de 512 Kio (archive `.bpm`, archives de licenciés, photos, import Mode Club) sont envoyés par
+`POST /api/upload/<opération>`, pas par Socket.IO, dont la taille de message reste limitée à 1 Mo. Opérations servies :
+`openCompetitionFile`, `importFencersArchive`, `importFencerPhotos`, `importClubPhotos`,
+`getClubCompetitionImportPreview`, `importClubCompetition`, `importClubBackup`.
+
+- Corps `application/octet-stream` : 4 octets (longueur N du préambule, grand-boutiste), N octets de JSON (le reste de
+  l'entrée : mot de passe, identifiants, correspondances, jamais `content`), puis le fichier brut. Rien dans l'URL.
+- Cookie de session et en-tête `Origin` exigés. Mêmes droits, mêmes portées, mêmes filtres de sortie que Socket.IO.
+- Réponse : l'enveloppe habituelle `{ ok, data | error }`. Statuts : 200, 400, 401, 403, 404, 408, 413, 415, 429
+  (`upload_busy`), 500 (`write_failed`).
+- Fichier de 100 Mio au plus, ZIP et tableurs de 50 Mio au plus, un envoi à la fois, coupé après 30 s sans donnée ou 4
+  min au total. Le fichier temporaire est écrit dans le dossier des données (mode 0600), supprimé à la fin.
 
 ## Réseau et verrou
 

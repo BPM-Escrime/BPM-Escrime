@@ -16,6 +16,8 @@ import {
   type ApiEnvelope,
   type BpmClient,
 } from '../../shared/api/client';
+import { uploadOperation } from './httpUpload';
+import { goesByUpload } from '../../shared/api/upload';
 import { logger, LogCategory } from '../../shared/services/logger';
 
 /** Partie de Socket utilisée (tests : faux socket possible) */
@@ -33,6 +35,11 @@ const LONG_OPERATIONS_MS: Readonly<Record<string, number>> = {
 export interface WsClientOptions {
   /** Délai de réponse d'un appel, en ms (10 s par défaut) */
   timeoutMs?: number;
+  /**
+   * Envoi HTTP des gros fichiers de la console web (docs/adr/0110 § 9) : absent, tout passe par
+   * Socket.IO. Rend l'enveloppe de l'opération.
+   */
+  upload?: (name: string, input: unknown) => Promise<ApiEnvelope>;
 }
 
 interface Subscription {
@@ -51,12 +58,14 @@ export class WsClient implements BpmClient {
   /** Appels en attente de connexion */
   private readonly queued = new Set<() => void>();
   private readonly timeoutMs: number;
+  private readonly upload?: WsClientOptions['upload'];
 
   constructor(
     private readonly socket: WsSocket,
     opts: WsClientOptions = {}
   ) {
     this.timeoutMs = opts.timeoutMs ?? 10_000;
+    this.upload = opts.upload;
     socket.on(WS_API_EVENTS.event, (id: string, event: unknown) => this.subs.get(id)?.cb(event));
     // Reconnexion : le serveur a libéré les abonnements du socket précédent
     socket.on('connect', () => {
@@ -69,6 +78,10 @@ export class WsClient implements BpmClient {
   }
 
   private send(name: string, input: unknown): Promise<never> {
+    // Gros fichier d'une opération de la liste fermée : route HTTP authentifiée, mêmes erreurs
+    if (this.upload && goesByUpload(name, input)) {
+      return this.upload(name, input).then(env => unwrap(env) as never);
+    }
     // Opérations qui attendent le réseau du serveur : le délai courant les ferait échouer à tort
     const timeoutMs = Math.max(this.timeoutMs, LONG_OPERATIONS_MS[name] ?? 0);
     return new Promise<never>((resolve, reject) => {
@@ -137,9 +150,10 @@ export class WsClient implements BpmClient {
  * Vue DT voyage dans le cookie (withCredentials), comme les autres espaces protégés.
  */
 export function createWsClient(origin = window.location.origin, opts: WsClientOptions = {}) {
+  const upload = opts.upload ?? ((name, input) => uploadOperation(name, input, { origin }));
   const socket = io(`${origin}${WS_API_NAMESPACE}`, {
     withCredentials: true,
     reconnectionDelayMax: 5000,
   });
-  return new WsClient(socket, opts);
+  return new WsClient(socket, { ...opts, upload });
 }
