@@ -79,6 +79,7 @@ import {
 } from '../../../shared/domain/progress/competitionEnd';
 import { readSession } from './sessionView';
 import { teamsState } from './teams';
+import { readDayResources } from './dayResources';
 
 /** État projeté résumé d'une épreuve, relu tant que ses révisions n'ont pas changé (ADR-0067) */
 interface Projected {
@@ -289,7 +290,7 @@ export function getDayTimeline(
     day,
     now
   );
-  const { ends, plan } = dayPlanOf(dayFacts);
+  const { ends, plan, fencing } = dayPlanOf(dayFacts);
   // Plan publié (docs/adr/0079) : heures annoncées, retard, orange et bleu
   const published = db.dayPlans.getVersion(dayId);
   const lateThreshold = lateThresholdMinutes(db.settings.getSetting('dayLateMinutes'));
@@ -353,13 +354,14 @@ export function getDayTimeline(
   });
 
   return {
-    day: { id: day.id, name: day.name, date: day.date },
+    day: { id: day.id, name: day.name, date: day.date, venueId: day.venueId ?? null },
     now: iso(now),
     blockedAlert,
     blockedMinutes,
     publishedVersion: published?.version ?? null,
     competitions,
     plan: planView(plan, restMinutes, day.stripCount ?? 0, windows, published),
+    resources: readDayResources(ctx, dayId, now, windows, fencing),
   };
 }
 

@@ -12,6 +12,8 @@
   contrôle ADR du lot 1.)_
   _(Amendé le 2026-12-15, validé par le mainteneur après le contrôle ADR du lot 1 de #2702 :
   heures des alertes estimées « ≈ HH:MM », §1 — [ADR-0079](0079-plan-publie-journee.md) §7.)_
+  _(Amendé le 2026-12-24, validé par le mainteneur avant le code : troisième vue, §1 —
+  [ADR-0111](0111-vue-ressources-salle.md).)_
 - **Date** : 2026-12-12
 - **Tickets** : #1958 (lots 2 et 3, partie écran) ; s'appuie sur
   l'[ADR-0067](0067-onglet-salle-etat-temporel-journee.md) (onglet Salle, `getDayTimeline`,
@@ -34,8 +36,10 @@
 
 ### 1. Une vue « Plan » dans l'onglet Salle (réponse 1)
 
-- On ajoute à l'onglet Salle un sélecteur de vue « Simple · Plan » ; la vue simple reste celle par
-  défaut. Même relecture toutes les 5 s, même fenêtre détachable (ADR-0067 §6).
+- On ajoute à l'onglet Salle un sélecteur de vue « Simple · Plan · Ressources » ; la vue simple
+  reste celle par défaut. Même relecture toutes les 5 s, même fenêtre détachable (ADR-0067 §6).
+  _(Amendé le 2026-12-24, [ADR-0111](0111-vue-ressources-salle.md) §1 : remplace « un sélecteur
+  de vue « Simple · Plan » ».)_
 - La vue Plan montre :
   - un tableau des épreuves : poules (début–fin), tableau (début–fin), finale (≈ heure), fin
     estimée ; c'est l'équivalent textuel du Gantt (RGAA) ;

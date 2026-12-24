@@ -14,6 +14,9 @@ import type { CommandContext, StationPort } from './context';
 import { invoke } from '../api/engine';
 import { getDayTimeline, getMatchSchedule } from './dayTimeline';
 import { writeSession } from './sport';
+import { assignPoolReferee } from './refereeing';
+import { syncDay } from './eventDay';
+import { writeMatchRoles } from './refereeAssignments';
 
 const projections = vi.hoisted(() => ({ count: 0 }));
 vi.mock('./competitionState', async importOriginal => {
@@ -114,7 +117,12 @@ d('getDayTimeline', () => {
     const comp = competition(day.id, 12, { checkIn: '08:30', start: '09:00' });
     const now = new Date(2026, 11, 12, 7, 0).getTime();
     const t = getDayTimeline(ctx, day.id, now);
-    expect(t.day).toEqual({ id: day.id, name: 'Samedi', date: '2026-12-12' });
+    expect(t.day).toEqual({
+      id: day.id,
+      name: 'Samedi',
+      date: '2026-12-12',
+      venueId: day.venueId ?? null,
+    });
     expect(t).toMatchObject({ blockedAlert: true, blockedMinutes: 10 });
     const row = t.competitions[0];
     expect(row).toMatchObject({
@@ -429,5 +437,208 @@ d('getMatchSchedule (docs/adr/0070)', () => {
     expect(schedule.matches.m02).toBe(block.start);
     const unit = (Date.parse(block.end) - Date.parse(block.start)) / 2;
     expect(Date.parse(schedule.matches.m12) - Date.parse(schedule.matches.m02)).toBe(unit);
+  });
+});
+
+d('getDayTimeline : ressources (docs/adr/0111)', () => {
+  it('poule sans principal : arbitre libre et rattaché proposé ; affecté, il est en match', () => {
+    const day = db.eventDays.createDay({ name: 'Samedi', date: '2026-12-12', stripCount: 2 });
+    const comp = competition(day.id, 3);
+    const ids = db.getFencersByCompetition(comp.id).map(f => f.id);
+    writeSession(ctx, comp.id, {
+      currentPhase: 2,
+      pools: [
+        {
+          id: 'p1',
+          number: 1,
+          fencers: ids.map(id => ({ id, status: FencerStatus.CHECKED_IN })),
+          matches: [],
+          strip: 1,
+        },
+      ],
+    });
+    // Occupation lue en base : phase et poule sur la piste 1
+    const phase = db.createPhase(comp.id, 'pool', 1, 'Poules');
+    db.createPool(phase.id, 1, 'p1');
+    db.updatePool({ id: 'p1', strip: 1, isComplete: false } as never);
+    db.eventDays.createReferee(day.id, { firstName: 'Tom', lastName: 'Roux' });
+    syncDay(db, day.id);
+
+    const before = getDayTimeline(ctx, day.id).resources;
+    expect(before.referees).toMatchObject([{ name: 'T. Roux', state: 'free' }]);
+    expect(before.strips[0]).toMatchObject({ state: 'busy', kind: 'pool', number: 1 });
+    expect(before.strips[1]).toMatchObject({ state: 'free', target: null });
+    const target = before.strips[0].target!;
+    expect(target).toMatchObject({ competitionId: comp.id, poolNumber: 1 });
+    expect(target.candidates.map(c => c.name)).toEqual(['T. Roux']);
+
+    assignPoolReferee(ctx, comp.id, {
+      poolNumber: 1,
+      refereeId: target.candidates[0].refereeId,
+    });
+    const after = getDayTimeline(ctx, day.id).resources;
+    expect(after.referees[0]).toMatchObject({ state: 'busy' });
+    expect(after.strips[0].target).toBeNull();
+  });
+});
+
+d('getDayTimeline : ressources, matchs et pistes (docs/adr/0111)', () => {
+  const setup = () => {
+    const day = db.eventDays.createDay({ name: 'Samedi', date: '2026-12-12', stripCount: 2 });
+    const comp = competition(day.id, 4);
+    db.eventDays.createReferee(day.id, {
+      firstName: 'Tom',
+      lastName: 'Roux',
+      club: 'CEP',
+      license: 'LIC-42',
+      weapons: [Weapon.EPEE],
+    });
+    syncDay(db, day.id);
+    const ids = db.getFencersByCompetition(comp.id).map(f => f.id);
+    return { day, comp, ids, refereeId: db.getRefereesByCompetition(comp.id)[0].id };
+  };
+
+  it('match de tableau en cours : cible matchId ; club et armes servis, jamais la licence', () => {
+    const { day, comp, ids } = setup();
+    writeSession(ctx, comp.id, {
+      tableauMatches: [
+        {
+          id: '2-0',
+          round: 2,
+          position: 0,
+          fencerA: { id: ids[0] },
+          fencerB: { id: ids[1] },
+          status: MatchStatus.IN_PROGRESS,
+        },
+      ],
+    });
+    db.upsertTableauMatch({
+      competitionId: comp.id,
+      matchId: '2-0',
+      round: 2,
+      position: 0,
+      fencerAId: ids[0],
+      fencerBId: ids[1],
+      status: 'in_progress',
+    });
+    db.updateMatch(`${comp.id}-2-0`, { strip: 2, status: MatchStatus.IN_PROGRESS });
+
+    const { resources } = getDayTimeline(ctx, day.id);
+    expect(resources.strips[1].target).toMatchObject({ competitionId: comp.id, matchId: '2-0' });
+    expect(resources.referees[0]).toMatchObject({ club: 'CEP', weapons: [Weapon.EPEE] });
+    const served = JSON.stringify(resources);
+    expect(served).not.toContain('LIC-42');
+    expect(served).not.toContain('Tom');
+
+    // Principal posé : plus de cible sur ce match
+    const refereeId = db.getRefereesByCompetition(comp.id)[0].id;
+    assignPoolReferee(ctx, comp.id, { matchId: '2-0', refereeId });
+    expect(getDayTimeline(ctx, day.id).resources.strips[1].target).toBeNull();
+  });
+
+  it('poule dédoublée : une cible par piste ; match terminé compté, non terminé ignoré', () => {
+    const { day, comp, ids, refereeId } = setup();
+    const phase = db.createPhase(comp.id, 'pool', 1, 'Poules');
+    db.createPool(phase.id, 1, 'p1');
+    const bout = (id: string, strip: number) =>
+      db.createMatch({ id, strip, fencerAId: ids[0], fencerBId: ids[1] } as never, 'p1');
+    bout('s1', 1);
+    bout('s2', 2);
+    writeSession(ctx, comp.id, {
+      pools: [{ id: 'p1', number: 1, fencers: [], matches: [], strips: [1, 2] }],
+    });
+    const strips = getDayTimeline(ctx, day.id).resources.strips;
+    expect(strips.map(s => s.target?.splitStrip)).toEqual([1, 2]);
+
+    for (const id of ['s1', 's2'])
+      writeMatchRoles(ctx, comp.id, id, [{ refereeId, role: 'P', strip: 0 }] as never, refereeId);
+    db.updateMatch('s1', { status: MatchStatus.FINISHED });
+    db.updateMatchTiming('s1', null, '2026-12-12T09:40:00.000Z', 300);
+    expect(getDayTimeline(ctx, day.id).resources.referees[0]).toMatchObject({
+      matchesRefereed: 1,
+      lastMatchEnd: '2026-12-12T09:40:00.000Z',
+    });
+  });
+
+  it('poule dédoublée : principal sur une piste, cible sur l’autre seulement', () => {
+    const { day, comp, ids, refereeId } = setup();
+    const phase = db.createPhase(comp.id, 'pool', 1, 'Poules');
+    db.createPool(phase.id, 1, 'p1');
+    for (const strip of [1, 2])
+      db.createMatch(
+        { id: `s${strip}`, strip, fencerAId: ids[0], fencerBId: ids[1] } as never,
+        'p1'
+      );
+    writeSession(ctx, comp.id, {
+      pools: [{ id: 'p1', number: 1, fencers: [], matches: [], strips: [1, 2] }],
+    });
+    assignPoolReferee(ctx, comp.id, { poolNumber: 1, strip: 1, refereeId });
+    const strips = getDayTimeline(ctx, day.id).resources.strips;
+    expect(strips.map(x => x.target?.splitStrip ?? null)).toEqual([null, 2]);
+  });
+
+  it('consolante en cours : cible matchId', () => {
+    const { day, comp, ids } = setup();
+    const match = { id: 'plate-2-0', round: 2, position: 0, status: MatchStatus.IN_PROGRESS };
+    writeSession(ctx, comp.id, {
+      plate: { id: 'plate', size: 2, matches: [match], isComplete: false, entrants: [] },
+    });
+    db.upsertTableauMatch({
+      competitionId: comp.id,
+      matchId: match.id,
+      round: 2,
+      position: 0,
+      fencerAId: ids[0],
+      fencerBId: ids[1],
+      status: 'in_progress',
+    });
+    db.updateMatch(`${comp.id}-${match.id}`, { strip: 1, status: MatchStatus.IN_PROGRESS });
+    expect(getDayTimeline(ctx, day.id).resources.strips[0].target).toMatchObject({
+      matchId: 'plate-2-0',
+    });
+  });
+
+  it('journée avec salle : day.venueId servi', () => {
+    const venue = db.settings.upsertVenue({ name: 'Gymnase', strips: [] } as never);
+    db.settings.setDefaultVenue(venue.id);
+    const day = db.eventDays.createDay({ name: 'Samedi', date: '2026-12-12', stripCount: 2 });
+    expect(getDayTimeline(ctx, day.id).day.venueId).toBe(venue.id);
+  });
+
+  it('fenêtres lues par le moteur : arbitre en pause, piste hors service', () => {
+    const { day } = setup();
+    const referee = db.eventDays.listReferees(day.id)[0];
+    const at = new Date().toISOString();
+    const base = { start: null, end: null };
+    db.dayUnavailability.add(
+      day.id,
+      { ...base, resource: 'referee', dayRefereeId: referee.id, strip: null, reason: 'break' },
+      at
+    );
+    db.dayUnavailability.add(
+      day.id,
+      { ...base, resource: 'strip', dayRefereeId: null, strip: 2, reason: 'other' },
+      at
+    );
+    const { resources } = getDayTimeline(ctx, day.id);
+    expect(resources.referees[0].state).toBe('break');
+    expect(resources.strips[1].state).toBe('out_of_service');
+  });
+
+  it('match hors tableau racine et consolantes (classement) : aucune cible', () => {
+    const { day, comp, ids } = setup();
+    writeSession(ctx, comp.id, { tableauMatches: [] });
+    db.upsertTableauMatch({
+      competitionId: comp.id,
+      matchId: 'c5-2-0',
+      round: 2,
+      position: 0,
+      fencerAId: ids[0],
+      fencerBId: ids[1],
+      status: 'in_progress',
+    });
+    db.updateMatch(`${comp.id}-c5-2-0`, { strip: 1, status: MatchStatus.IN_PROGRESS });
+    const strip = getDayTimeline(ctx, day.id).resources.strips[0];
+    expect(strip).toMatchObject({ state: 'busy', kind: 'match', target: null });
   });
 });

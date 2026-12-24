@@ -3452,12 +3452,12 @@
     "sync": "Sincronizzazione in corso…"
   },
   "scoreAuthor": {
-      "by": "Inserito da {{name}}",
-      "server": "Server",
-      "station": "Postazione client",
-      "tablet": "Tablet",
-      "agent": "Agente",
-      "device": "Apparecchio di pedana"
+    "by": "Inserito da {{name}}",
+    "server": "Server",
+    "station": "Postazione client",
+    "tablet": "Tablet",
+    "agent": "Agente",
+    "device": "Apparecchio di pedana"
   },
   "eventDay": {
     "button": "Giornate",
@@ -5718,7 +5718,31 @@
     "plan_moves_confirm": "Conferma e pubblica",
     "plan_moves_intro": "Cambiano {{n}} convocazione/i già pubblicata/e, quelle anticipate per prime. Confermare la pubblicazione?",
     "plan_move_advanced": "Anticipata · {{title}}, {{block}}: {{from}} (pedana/e {{fromStrips}}) → {{to}} (pedana/e {{toStrips}})",
-    "plan_move_changed": "Spostata · {{title}}, {{block}}: {{from}} (pedana/e {{fromStrips}}) → {{to}} (pedana/e {{toStrips}})"
+    "plan_move_changed": "Spostata · {{title}}, {{block}}: {{from}} (pedana/e {{fromStrips}}) → {{to}} (pedana/e {{toStrips}})",
+    "view_resources": "Risorse",
+    "res_strips": "Pedane della giornata",
+    "res_referees": "Arbitri della giornata",
+    "res_col_strip": "Pedana",
+    "res_col_bout": "Incontro",
+    "res_col_device": "Apparecchio",
+    "res_col_referee": "Arbitro",
+    "res_col_count": "Assalti arbitrati",
+    "res_col_last": "Ultimo impegno",
+    "res_match": "Assalto {{n}}",
+    "res_strip_free": "Libera",
+    "res_strip_busy": "Occupata",
+    "res_strip_out_of_service": "Fuori servizio",
+    "res_state_free": "Libero",
+    "res_state_busy": "In assalto",
+    "res_state_break": "In pausa",
+    "res_state_absent": "Assente",
+    "res_state_fencing": "In gara",
+    "res_assign": "Assegna un arbitro…",
+    "res_assign_strip": "Assegna un arbitro alla pedana {{strip}}",
+    "res_no_candidate": "Nessun arbitro libero",
+    "res_confirm": "Assegnare comunque? {{list}}",
+    "res_no_strip": "Nessuna pedana",
+    "res_no_referee": "Nessun arbitro nella giornata"
   },
   "matchSchedule": {
     "planned": "≈ {{time}}",
