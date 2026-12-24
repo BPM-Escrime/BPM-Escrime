@@ -29,6 +29,8 @@ les montre dans les poules ni le tableau. `getMatchHistory` ne sert qu'un match 
 ## Conséquences
 
 - L'écran public, les tablettes et les PDF ne montrent pas l'auteur.
+- Tout compte avec `competition:read` (poste client, vue DT) peut lire les identifiants de
+  connexion rendus par la requête.
 - Matchs par équipes : non couverts.
 
 ## Alternatives écartées
