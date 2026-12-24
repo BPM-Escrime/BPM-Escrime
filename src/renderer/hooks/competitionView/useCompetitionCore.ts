@@ -25,7 +25,7 @@ import {
   seedRankingForNextRound,
   type TableauStageRecord,
 } from '../../../shared/domain/tableau/tableauStage';
-import { getDefaultMaxScores } from '../../../shared/utils/defaultMaxScores';
+import { getDefaultMaxScores } from '../../../shared/domain/formula/defaultMaxScores';
 import { Fencer, FencerStatus, Weapon } from '../../../shared/types';
 import { useToast } from '../../components/Toast';
 import { useConfirm } from '../../components/ConfirmDialog';
@@ -48,7 +48,7 @@ import {
 import {
   getActiveFormula,
   resolveCompetitionSettings,
-} from '../../../shared/utils/customFormulaSettings';
+} from '../../../shared/domain/formula/customFormulaSettings';
 import { allowsVictoryTieBreak } from '../../../shared/utils/tieBreak';
 import { useWavesSessionState } from '../../../features/poolWaves/useWavesSessionState';
 import { withLegacyTeams } from '../../../shared/domain/rapieres/rapieresEntry';

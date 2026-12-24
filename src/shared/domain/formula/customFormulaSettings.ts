@@ -13,9 +13,9 @@ import {
   CustomScoringConfig,
   PoolRanking,
   Weapon,
-} from '../types';
-import { WITHDRAWN_STATUSES } from '../domain/fencers/fencerStatus';
-import { isLegacyRapieres } from '../domain/formula/rapieresFormula';
+} from '../../types';
+import { WITHDRAWN_STATUSES } from '../fencers/fencerStatus';
+import { isLegacyRapieres } from './rapieresFormula';
 
 const poolRoundConfigs = (formula: CustomFormulaConfig): CustomPoolRoundConfig[] =>
   formula.phases.filter(p => p.type === 'pool_round').map(p => p.config as CustomPoolRoundConfig);
@@ -165,8 +165,8 @@ export function getTableauAdvancement(
 }
 
 // Nombre de qualifiés : règle du domaine (docs/adr/0002), réexportée
-export { getAdvancementCount } from '../domain/ranking/advancement';
-import { cutAtBar, getAdvancementCount, type TiedAtBar } from '../domain/ranking/advancement';
+export { getAdvancementCount } from '../ranking/advancement';
+import { cutAtBar, getAdvancementCount, type TiedAtBar } from '../ranking/advancement';
 
 /** Abandon, forfait, exclusion (#1979, lot 4 : définition unique) */
 const INACTIVE = WITHDRAWN_STATUSES;

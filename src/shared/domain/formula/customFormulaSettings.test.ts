@@ -9,7 +9,7 @@ import {
   resolveCompetitionSettings,
   usesModernRules,
 } from './customFormulaSettings';
-import { createDefaultCustomFormula } from './tournamentTemplates';
+import { createDefaultCustomFormula } from '../../utils/tournamentTemplates';
 import {
   CompetitionSettings,
   CustomDEConfig,
@@ -17,7 +17,7 @@ import {
   FencerStatus,
   PoolRanking,
   Weapon,
-} from '../types';
+} from '../../types';
 
 const formula = () => {
   const f = createDefaultCustomFormula();

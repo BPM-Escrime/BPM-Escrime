@@ -14,7 +14,7 @@ import {
   Gender,
   Weapon,
 } from '../../types';
-import { deriveSettingsFromFormula } from '../../utils/customFormulaSettings';
+import { deriveSettingsFromFormula } from './customFormulaSettings';
 import { FormulaDraft, draftFromSettings, draftToSettings } from './formulaDraft';
 import { normalizeCustomFormula } from './formulaFrieze';
 import {

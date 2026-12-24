@@ -64,7 +64,7 @@ import {
   lateThresholdMinutes,
 } from '../../../shared/domain/dayPlan/dayPlan';
 import type { PublishedDayPlan } from '../../../shared/types/eventDay';
-import { resolveCompetitionSettings } from '../../../shared/utils/customFormulaSettings';
+import { resolveCompetitionSettings } from '../../../shared/domain/formula/customFormulaSettings';
 import {
   competitionProgressOf,
   type CompetitionProgress,

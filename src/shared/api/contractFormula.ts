@@ -17,7 +17,7 @@ import {
 import { Category, Weapon, type CustomFormulaConfig } from '../types';
 import type { FormulaDraft } from '../domain/formula/formulaDraft';
 import type { FormulaV2 } from '../domain/formula/formulaV2';
-import type { CoherenceIssue } from '../utils/formulaCoherence';
+import type { CoherenceIssue } from '../domain/formula/formulaCoherence';
 
 const WeaponEnum = z.enum(Weapon);
 const CategoryEnum = z.enum(Category);

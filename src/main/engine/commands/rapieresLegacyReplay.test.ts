@@ -37,7 +37,7 @@ import { isWavesRound, tieBreakByVictoryOf } from '../../../shared/domain/formul
 import {
   resolveCompetitionSettings,
   usesModernRules,
-} from '../../../shared/utils/customFormulaSettings';
+} from '../../../shared/domain/formula/customFormulaSettings';
 import { withLegacyTeams } from '../../../shared/domain/rapieres/rapieresEntry';
 import { DEFAULT_TEAM_LEVELS } from '../../../shared/domain/fencers/teamEntry';
 

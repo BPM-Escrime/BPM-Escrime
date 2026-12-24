@@ -17,7 +17,7 @@ import {
   QuestPhaseConfig,
   Weapon,
 } from '../../types';
-import { getCoherenceIssues, CoherenceIssue } from '../../utils/formulaCoherence';
+import { getCoherenceIssues, CoherenceIssue } from './formulaCoherence';
 import { MAX_POOL_ROUNDS } from './formulaDraft';
 import type { FormulaSummaryPart, FriezeBrick, FriezePhase } from './formulaFrieze';
 import { FormulaOperation, FormulaOperationError } from './formulaOperations';

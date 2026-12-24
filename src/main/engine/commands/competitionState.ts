@@ -20,7 +20,7 @@ import {
   type ProgressInput,
 } from '../../../shared/domain/progress/competitionProgress';
 import { formulaEndOf, isLastPhaseSettled } from '../../../shared/domain/progress/competitionEnd';
-import { resolveCompetitionSettings } from '../../../shared/utils/customFormulaSettings';
+import { resolveCompetitionSettings } from '../../../shared/domain/formula/customFormulaSettings';
 import { PHASE } from './sport';
 
 const arr = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
