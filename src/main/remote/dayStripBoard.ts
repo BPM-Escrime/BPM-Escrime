@@ -13,7 +13,11 @@ import type {
   StripCandidate,
   StripRule,
 } from '../../shared/types/eventDay';
-import { DEFAULT_STRIP_RULE, sortCandidates, stripAllows } from '../../shared/utils/stripRules';
+import {
+  DEFAULT_STRIP_RULE,
+  sortCandidates,
+  stripAllows,
+} from '../../shared/domain/planning/stripRules';
 import type { WaitingWork } from './stripHandover';
 import { stripsForMovedPool } from '../../shared/domain/pools/splitPoolQueue';
 

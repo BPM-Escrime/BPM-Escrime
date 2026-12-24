@@ -12,7 +12,7 @@ import {
   type DurationKey,
   type DurationSources,
 } from '../../shared/domain/durations/matchDurations';
-import { estimatePhaseEta } from '../../shared/utils/phaseEta';
+import { estimatePhaseEta } from '../../shared/domain/planning/phaseEta';
 import type { PhaseEtaSummary } from './routes/context';
 import { visibleArenas } from './stripPlan';
 import type { RemoteScoreServer } from '../remoteScoreServer';

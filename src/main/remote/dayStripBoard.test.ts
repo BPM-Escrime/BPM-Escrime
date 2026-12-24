@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import { assignStrip, autoAssignStrips, buildStripBoard, type DayEvent } from './dayStripBoard';
 import type { WaitingWork } from './stripHandover';
-import { DEFAULT_STRIP_RULE } from '../../shared/utils/stripRules';
+import { DEFAULT_STRIP_RULE } from '../../shared/domain/planning/stripRules';
 import type { ArenaMatch } from '../../shared/types/remote';
 
 function fakeEvent(competitionId: string, busy: number[], waiting: WaitingWork[]) {

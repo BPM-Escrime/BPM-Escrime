@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { MAX_STRIP, normalizeStripRange, stripAtIndex, stripNumbers } from './stripRange';
-import { computePoolStrips } from './poolStrips';
+import { computePoolStrips } from '../../utils/poolStrips';
 
 describe('stripRange (#1501)', () => {
   it('liste les pistes de l’intervalle', () => {

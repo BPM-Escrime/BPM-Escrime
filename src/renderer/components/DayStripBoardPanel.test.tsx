@@ -10,7 +10,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 vi.mock('../hooks/useTranslation', () => import('../testUtils/i18nMock'));
 import { DayStripBoardPanel } from './DayStripBoardPanel';
 import { stationElectron } from '../testUtils/stationBridge';
-import { DEFAULT_STRIP_RULE } from '../../shared/utils/stripRules';
+import { DEFAULT_STRIP_RULE } from '../../shared/domain/planning/stripRules';
 import type { DayStripBoard } from '../../shared/types/eventDay';
 
 const competitions = [

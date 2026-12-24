@@ -7,7 +7,7 @@
 import React, { useState } from 'react';
 import Modal from '../common/Modal';
 import { useTranslation } from '../../hooks/useTranslation';
-import { stripNumbers } from '../../../shared/utils/stripRange';
+import { stripNumbers } from '../../../shared/domain/planning/stripRange';
 import { useStripAvailability } from '../../hooks/useStripAvailability';
 import { Button } from '../common/Button';
 import { MapPin } from 'lucide-react';

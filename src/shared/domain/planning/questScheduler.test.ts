@@ -9,7 +9,7 @@ import {
   generateQuestSchedule,
   validateQuestSchedule,
 } from './questScheduler';
-import { Fencer, FencerStatus, Gender } from '../types';
+import { Fencer, FencerStatus, Gender } from '../../types';
 
 const makeFencer = (id: string, club?: string, region?: string, nationality = 'FRA'): Fencer => ({
   id,

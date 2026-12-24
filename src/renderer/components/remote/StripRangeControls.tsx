@@ -4,7 +4,7 @@
  * Licensed under GPL-3.0
  */
 import React, { useState } from 'react';
-import { MAX_STRIP } from '../../../shared/utils/stripRange';
+import { MAX_STRIP } from '../../../shared/domain/planning/stripRange';
 import { useTranslation } from '../../hooks/useTranslation';
 import { Button } from '../common/Button';
 

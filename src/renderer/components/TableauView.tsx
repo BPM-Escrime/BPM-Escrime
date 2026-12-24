@@ -53,7 +53,7 @@ import {
   SLOT_HEIGHT,
   calculateMatchVerticalPosition,
 } from './tableau/tableauLayout';
-import { stripNumbers } from '../../shared/utils/stripRange';
+import { stripNumbers } from '../../shared/domain/planning/stripRange';
 import { ChevronDown, ChevronRight, Trophy } from 'lucide-react';
 import { Icon } from './common/Icon';
 import { BracketMatch, TableauViewProps, TV_STYLES } from './tableau/tableauViewShared';
