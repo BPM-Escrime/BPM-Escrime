@@ -21,14 +21,15 @@
 1. **Technologie** : application Capacitor, TypeScript et React, dans `mobile/` de ce dépôt.
    Elle reprend le contrat (`BpmClient`) et `src/shared/domain`.
 2. **Plateformes** : Android d'abord, APK joint aux releases GitHub. iOS plus tard.
-3. **Transport** : `/api` Socket.IO du serveur 8065 (ADR-0005, ADR-0020), sans nouveau port ni
+3. **Transport** : `/api` Socket.IO du serveur 8065 (ADR-0020), sans nouveau port ni
    API REST.
 4. **Appariement** : le DT affiche un QR code par arbitre (adresse, empreinte du certificat,
-   code à usage unique). L'application épingle l'empreinte et échange le code contre un jeton,
-   limité à cet arbitre et à la journée, révocable. Ni compte ni mot de passe, aucun rôle
-   `referee` d'ADR-0029 (il donne l'écriture des scores).
+   code à usage unique). L'application épingle l'empreinte et échange le code contre un jeton
+   (`POST /compagnon/appariement` sur 8065, avec ou sans `--server`), limité à cet arbitre et à
+   la journée, révocable. Ni compte ni mot de passe, aucun rôle `referee` d'ADR-0029 (il donne
+   l'écriture des scores).
 5. **Droits** : lecture seule de son propre agenda. Aucune commande de score.
-6. **Données** : une requête `getRefereeAgenda` (abonnement `onRefereeAgenda`) rend les poules et
+6. **Données** : une requête `getRefereeAgenda` (abonnement `onRefereeAgenda`, signal suivi d'une relecture, ADR-0010) rend les poules et
    matchs de l'arbitre du jeton : piste, heure annoncée (ADR-0079), état. L'arbitre vient du
    jeton, jamais de l'entrée. Noms selon le réglage RGPD ; ni licence ni date de naissance.
 7. **Notifications** : locales, créées par l'application à la réception (affectation, piste,
@@ -41,8 +42,9 @@
   du DT vers un arbitre ; (d) iOS.
 - L'épinglage du certificat et la connexion en arrière-plan demandent du code natif.
 - Nouveau build en CI, clé de signature Android à conserver.
-- Nouveau type de jeton et filtre par arbitre sur 8065 : amender ADR-0020 et ADR-0029 avant le
-  lot (a). Schéma du jeton (migration) : à préciser dans ce lot.
+- Nouveau type de jeton et filtre par arbitre sur 8065 : ADR-0020, ADR-0029 et ADR-0060 amendées
+  avec cette ADR (effet au lot (a)). Schéma du jeton (migration) : à préciser dans ce lot.
+- `mobile/` est une couche d'interface : ADR-0002 à amender avant le lot (b).
 - Le serveur 8065 doit être démarré pendant la compétition.
 - **iOS** : sans APNs, l'application fermée ou en arrière-plan ne reçoit rien, sauf avec
   _Local Push Connectivity_ (autorisation spéciale d'Apple, réseaux Wi-Fi déclarés).
