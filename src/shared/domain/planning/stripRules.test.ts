@@ -6,7 +6,7 @@ import {
   sortCandidates,
   stripAllows,
 } from './stripRules';
-import type { StripCandidate } from '../types/eventDay';
+import type { StripCandidate } from '../../types/eventDay';
 
 const cand = (p: Partial<StripCandidate>): StripCandidate => ({
   key: 'k',

@@ -419,20 +419,6 @@ describe('indisponibilités datées (#2700, docs/adr/0068)', () => {
     expect(refereesByWeapon([[], []], ['S'])).toEqual({ S: 2 });
   });
 
-  it('pause d’un arbitre de la journée : absence vue par le planificateur (#2712)', () => {
-    const pause = w({
-      resource: 'referee',
-      strip: null,
-      dayRefereeId: 'r1',
-      reason: 'break',
-      start: iso(0),
-      end: iso(45),
-    });
-    expect(
-      availabilityFactsOf([pause], [{ id: 'r1', weapons: ['E'] }], ['E']).refereeAbsences
-    ).toEqual([{ weapon: 'E', start: NOW, end: NOW + 45 * MIN }]);
-  });
-
   it('fenêtres des pistes par numéro, absences des arbitres par arme', () => {
     const out = availabilityFactsOf(
       [

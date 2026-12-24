@@ -3434,12 +3434,12 @@
     "sync": "Sincronização em curso…"
   },
   "scoreAuthor": {
-    "by": "Introduzido por {{name}}",
-    "server": "Servidor",
-    "station": "Posto cliente",
-    "tablet": "Tablet",
-    "agent": "Agente",
-    "device": "Aparelho de pista"
+      "by": "Introduzido por {{name}}",
+      "server": "Servidor",
+      "station": "Posto cliente",
+      "tablet": "Tablet",
+      "agent": "Agente",
+      "device": "Aparelho de pista"
   },
   "eventDay": {
     "button": "Jornadas",
@@ -3525,6 +3525,15 @@
     "window_from": "De",
     "window_to": "Até",
     "window_reason": "Motivo",
+    "breaks_hint": "Pausa dos árbitros: não são planeados nem atribuídos durante o período",
+    "break_referees": "Árbitros em pausa",
+    "all_referees": "Todos os árbitros",
+    "break_from": "Início da pausa",
+    "break_to": "Fim da pausa",
+    "add_break": "Adicionar a pausa",
+    "remove_break": "Remover a pausa {{range}}",
+    "break_refused": "Pausa recusada para {{count}} árbitro(s): o fim tem de ser depois do início",
+    "breaks_title": "Pausas dos árbitros",
     "add_strip_window": "Adicionar janela",
     "strip_window_refused": "Janela recusada: verificar a pista e as horas (fim depois do início)",
     "reason_arrival": "Chegada",
@@ -3533,12 +3542,7 @@
     "reason_warmup": "Aquecimento",
     "reason_ceremony": "Cerimónia",
     "reason_reserved": "Reserva",
-    "reason_other": "Outro",
-    "break_title": "Pausa para refeição dos árbitros",
-    "break_hint": "Sem duração: todo o intervalo para cada um. Com duração: por turnos, sem esvaziar a sala. Substitui as pausas já introduzidas no intervalo.",
-    "break_minutes": "Duração (min)",
-    "add_break": "Adicionar pausa",
-    "break_refused": "Pausa recusada: o intervalo tem de comportar pelo menos uma pausa"
+    "reason_other": "Outro"
   },
   "organisation": {
     "all_done": "Concluído",

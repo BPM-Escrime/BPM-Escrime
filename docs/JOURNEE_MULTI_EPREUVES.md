@@ -62,6 +62,8 @@ Dans l'onglet **Arbitres** d'une épreuve, un arbitre occupé dans une autre ép
 
 La colonne **Présence** du tableau des arbitres reçoit l'heure d'**arrivée** et l'heure de **départ** de chaque arbitre. Laissez un champ vide pour « dès l'ouverture » ou « jusqu'à la fin ». L'heure est enregistrée quand vous quittez le champ. L'arrivée doit précéder le départ.
 
+**Pause des arbitres.** Sous « Pauses des arbitres », saisissez une plage (par exemple 12:00 à 13:00), laissez **Tous les arbitres** coché ou décochez-le pour choisir les arbitres, puis cliquez sur **Ajouter la pause**. Pendant la plage, les arbitres choisis ne sont ni planifiés ni affectés. Pour un roulement, saisissez une plage par groupe d'arbitres : BPM ne place pas les pauses lui-même. L'icône corbeille retire la pause de tous les arbitres de la plage.
+
 En dehors de sa présence, un arbitre :
 
 - n'est pas compté par le planificateur de journée : la fin estimée de l'onglet Salle en tient compte ;
@@ -70,7 +72,7 @@ En dehors de sa présence, un arbitre :
 
 Dans l'onglet **Arbitres** d'une épreuve et dans la préparation des poules, l'arbitre porte la mention **Arrive à 12:00** ou **Part à 17:00**.
 
-Un arbitre absent toute la journée se retire de la journée. La pause repas se saisit pour plusieurs arbitres en une fois (bouton « Pause repas des arbitres ») : avec une durée, à tour de rôle dans la plage ; sans durée, toute la plage. Les autres pauses se saisissent par l'agent (motif « pause »). Le placement d'après le plan des matchs n'existe pas.
+Un arbitre absent toute la journée se retire de la journée. Les pauses se saisissent sous « Pauses des arbitres » (ci-dessus). La pause repas placée automatiquement n’existe pas encore.
 
 ### Arbitre qui tire, tireur inscrit dans deux épreuves
 

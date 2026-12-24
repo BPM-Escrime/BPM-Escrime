@@ -15,7 +15,7 @@ import {
   DEFAULT_STRIP_RULE,
   isDefaultStripRule,
   TABLEAU_LIMITS,
-} from '../../shared/utils/stripRules';
+} from '../../shared/domain/planning/stripRules';
 import { useTranslation } from '../hooks/useTranslation';
 import { ToggleChip } from './common/ToggleChip';
 import { Button } from './common/Button';

@@ -89,7 +89,6 @@ beforeEach(() => {
     ]),
     setRefereePresence: vi.fn().mockResolvedValue({ arrival: null, departure: null }),
     addUnavailability: vi.fn().mockResolvedValue({}),
-    addRefereeBreaks: vi.fn().mockResolvedValue([]),
     removeUnavailability: vi.fn().mockResolvedValue(true),
   };
   (window as unknown as { electronAPI: unknown }).electronAPI = stationElectron({ eventDay: api });
@@ -241,6 +240,11 @@ describe('EventDayModal', () => {
     expect(arrival).toHaveValue('');
   });
 
+  it('pauses des arbitres : saisie dans la fenêtre Journées (#2712)', async () => {
+    render(<EventDayModal competitions={competitions} onClose={vi.fn()} />);
+    expect(await screen.findByRole('button', { name: 'Ajouter la pause' })).toBeInTheDocument();
+  });
+
   it('fenêtres des pistes : listées, ajoutées, retirées (#2700)', async () => {
     render(<EventDayModal competitions={competitions} onClose={vi.fn()} />);
     expect(await screen.findByText(/15:00–\s*15:30 · Cérémonie/)).toBeInTheDocument();
@@ -262,21 +266,5 @@ describe('EventDayModal', () => {
     const row = screen.getByText(/15:00–/).closest('li')!;
     fireEvent.click(row.querySelector('button')!);
     await waitFor(() => expect(api.removeUnavailability).toHaveBeenCalledWith('d1', 'w1'));
-  });
-
-  it('pause repas : « HH:MM » du jour, arbitres cochés, durée (#2712)', async () => {
-    render(<EventDayModal competitions={competitions} onClose={vi.fn()} />);
-    await screen.findByText('Anne Martin');
-    fireEvent.click(screen.getByRole('button', { name: 'Pause repas des arbitres' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Ajouter la pause' }));
-    await waitFor(() =>
-      expect(api.addRefereeBreaks).toHaveBeenCalledWith({
-        dayId: 'd1',
-        dayRefereeIds: ['r1'],
-        start: new Date(2026, 10, 12, 12, 0).toISOString(),
-        end: new Date(2026, 10, 12, 13, 30).toISOString(),
-        durationMinutes: 45,
-      })
-    );
   });
 });

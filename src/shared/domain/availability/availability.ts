@@ -190,24 +190,3 @@ export function localHhmm(iso: string | null | undefined): string | null {
   const d = new Date(t);
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
-
-/**
- * Pauses repas d'un groupe dans la plage [start, end[ (#2712, docs/adr/0068 §6). Sans durée :
- * toute la plage pour chacun. Avec durée : créneaux consécutifs, attribués à tour de rôle dans
- * l'ordre reçu (la salle ne se vide pas). null si la plage est vide ou plus courte que la durée.
- */
-export function planBreaks(
-  count: number,
-  start: number,
-  end: number,
-  duration?: number
-): Interval[] | null {
-  if (!(end > start)) return null;
-  const length = duration ?? end - start;
-  const waves = Math.floor((end - start) / length);
-  if (!(length > 0) || waves < 1) return null;
-  return Array.from({ length: count }, (_, i) => {
-    const from = start + (i % waves) * length;
-    return { start: from, end: from + length };
-  });
-}

@@ -6,7 +6,7 @@
  */
 import { Tooltip } from '../Tooltip';
 import React, { useState } from 'react';
-import { stripNumbers } from '../../../shared/utils/stripRange';
+import { stripNumbers } from '../../../shared/domain/planning/stripRange';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useStripAvailability } from '../../hooks/useStripAvailability';
 

@@ -3,11 +3,6 @@
  * du contrat, refus, nettoyage, lecture par l'épreuve, effet sur la fin estimée (onglet Salle) et
  * sur l'affectation des arbitres (RG-A04).
  */
-import {
-  absentReferees,
-  intervalsOf,
-  nextAvailableStart,
-} from '../../../shared/domain/availability/availability';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { DatabaseManager } from '../../../database';
 import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
@@ -408,97 +403,5 @@ d('affectation des arbitres (RG-A04)', () => {
     expect(match.referee).toBe(`${leaving.firstName} ${leaving.lastName}`);
     expect(match.warnings.some(w => w.includes('indisponible'))).toBe(true);
     expect(match.conflicts).toEqual([]);
-  });
-});
-
-d('pause repas groupée (#2712, docs/adr/0068 §6)', () => {
-  const referee = (dayId: string, lastName: string) =>
-    db.eventDays.createReferee(dayId, { firstName: 'A', lastName }).id;
-
-  it('sans durée : toute la plage pour chacun ; la saisie suivante remplace', async () => {
-    const dd = day();
-    const ids = [referee(dd.id, 'B'), referee(dd.id, 'C')];
-    const input = { dayId: dd.id, dayRefereeIds: ids, start: at(12), end: at(13, 30) };
-    await call('addDayRefereeBreaks', input);
-    await call('addDayRefereeBreaks', input);
-    const windows = await call<DayUnavailability[]>('listDayUnavailabilities', { dayId: dd.id });
-    expect(windows.map(w => [w.reason, w.start, w.end])).toEqual([
-      ['break', at(12), at(13, 30)],
-      ['break', at(12), at(13, 30)],
-    ]);
-  });
-
-  it('avec durée : à tour de rôle dans la plage', async () => {
-    const dd = day();
-    const ids = [referee(dd.id, 'B'), referee(dd.id, 'C'), referee(dd.id, 'D')];
-    const windows = await call<DayUnavailability[]>('addDayRefereeBreaks', {
-      dayId: dd.id,
-      dayRefereeIds: ids,
-      start: at(12),
-      end: at(13, 30),
-      durationMinutes: 45,
-    });
-    expect(windows.map(w => [w.start, w.end])).toEqual([
-      [at(12), at(12, 45)],
-      [at(12, 45), at(13, 30)],
-      [at(12), at(12, 45)],
-    ]);
-  });
-
-  it('refus : plage trop courte, arbitre hors du groupe', async () => {
-    const dd = day();
-    const id = referee(dd.id, 'B');
-    const run = (over: object) =>
-      code(
-        call('addDayRefereeBreaks', {
-          dayId: dd.id,
-          dayRefereeIds: [id],
-          start: at(12),
-          end: at(12, 30),
-          ...over,
-        })
-      );
-    expect(await run({ durationMinutes: 45 })).toBe('invalid_input');
-    expect(await run({ end: at(11) })).toBe('invalid_input');
-    expect(await run({ dayRefereeIds: ['absent'] })).toBe('referee_not_found');
-  });
-
-  it('arbitres de mêmes armes répartis sur les créneaux ; rien au journal ; tout ou rien', async () => {
-    const dd = day();
-    const c = competition(dd.id, 6);
-    const add = (lastName: string, weapons: Weapon[]) =>
-      db.eventDays.createReferee(dd.id, { firstName: 'A', lastName, weapons }).id;
-    const e1 = add('E1', [Weapon.EPEE]);
-    const f1 = add('F1', [Weapon.FOIL]);
-    const e2 = add('E2', [Weapon.EPEE]);
-    const f2 = add('F2', [Weapon.FOIL]);
-    const input = {
-      dayId: dd.id,
-      dayRefereeIds: [e1, f1, e2, f2],
-      start: at(12),
-      end: at(13),
-      durationMinutes: 30,
-    };
-    const windows = await call<DayUnavailability[]>('addDayRefereeBreaks', input);
-    const startOf = (id: string) => windows.find(w => w.dayRefereeId === id)?.start;
-    expect(startOf(e1)).not.toBe(startOf(e2));
-    expect(startOf(f1)).not.toBe(startOf(f2));
-    // Fenêtres ordinaires : lues comme toute pause par l'affectation et le planificateur
-    const mine = windows.filter(w => w.dayRefereeId === e1);
-    const from = Date.parse(startOf(e1)!);
-    expect([...absentReferees({ [e1]: mine }, from, from + 60_000)]).toEqual([e1]);
-    expect(nextAvailableStart(intervalsOf(mine), from, 60_000)).toBe(from + 30 * 60_000);
-    expect(db.eventLog.getRevision(c.id)).toBe(0);
-
-    const before = db.dayUnavailability.list(dd.id);
-    const real = db.dayUnavailability.add.bind(db.dayUnavailability);
-    let calls = 0;
-    db.dayUnavailability.add = (...args) => {
-      if (++calls > 1) throw new Error('panne');
-      return real(...args);
-    };
-    expect(await code(call('addDayRefereeBreaks', input))).not.toBe('ok');
-    db.dayUnavailability.add = real;
-    expect(db.dayUnavailability.list(dd.id)).toEqual(before);
   });
 });

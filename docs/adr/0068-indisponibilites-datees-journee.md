@@ -7,8 +7,6 @@
   _(Amendé le 2026-12-12, validé par le mainteneur après un premier contrôle ADR de #2701,
   avant tout push : motif `fencing` en
   lecture seule, §1 — [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md).)_ ; _(Amendé le 2026-12-24, validé par le mainteneur : mise en œuvre, l'écran passe par `assignReferees`, #2975.)_
-  _(Amendé le 2026-12-24, sous l'autorisation générale du mainteneur pour les ADR, avant le code, à relire : pause repas groupée, §6,
-  #2712.)_
 - **Date** : 2026-12-11
 - **Tickets** : #2700 ; prérequis de #1958, #2427, #2474, #2497, #2498 ; lié à #2535. S'appuie sur
   l'[ADR-0067](0067-onglet-salle-etat-temporel-journee.md) (fin estimée) et
@@ -84,8 +82,7 @@ pas de journal ([ADR-0022](0022-fonctions-du-poste-contrat.md)) :
   `invalid_input`.
 - Outils MCP générés (`mcp:` sur l'opération, ADR-0022 « exposition au cas par cas ») :
   `list_day_unavailabilities` en lecture ; `set_day_referee_presence`, `add_day_unavailability`,
-  `remove_day_unavailability`, `add_day_referee_breaks` (§6, _ajouté le 2026-12-24_) en écriture,
-  sur autorisation (`--mcp-write`). Ni secret, ni donnée
+  `remove_day_unavailability` en écriture, sur autorisation (`--mcp-write`). Ni secret, ni donnée
   personnelle, ni effet externe. Premières exceptions **en écriture** à la règle « pas d'outil
   MCP » des opérations du poste : la liste de `wsLocalRefusal.test.ts` les nomme et n'exige plus
   « lecture seule » que des autres.
@@ -120,34 +117,17 @@ pas de journal ([ADR-0022](0022-fonctions-du-poste-contrat.md)) :
 - Correctif lié : un arbitre « toutes armes » (`weapons` vide) compte pour chaque arme des
   épreuves de la journée dans la capacité du planificateur (il n'était compté pour aucune).
 
-### 6. Pause repas groupée (_amendement du 2026-12-24_, #2712)
-
-- On ajoute la commande `addDayRefereeBreaks({ dayId, dayRefereeIds, start, end, durationMinutes? })`,
-  `station:admin`, MCP `add_day_referee_breaks`, sans journal ni migration.
-- Elle écrit des fenêtres `break` ordinaires : planificateur et affectation les lisent sans
-  changement.
-- Sans durée, chacun est en pause sur toute la plage. Avec durée, on découpe la plage en créneaux
-  consécutifs et on les attribue à tour de rôle (`planBreaks`, pur) ; les arbitres de mêmes armes
-  sont répartis d'abord.
-- Les pauses de ces arbitres qui coupent la plage sont remplacées, dans la même transaction.
-- La pause de la salle entière ou d'une seule épreuve n'est pas faite (fenêtres de piste
-  `ceremony` / `other` pour la salle).
-
 ## Conséquences
 
-- Migration 59, un dépôt (`DayUnavailabilityRepo`), six opérations, cinq outils MCP
+- Migration 59, un dépôt (`DayUnavailabilityRepo`), cinq opérations, quatre outils MCP
   (`npm run docs:mcp`), `docs/API_CONTRACT.md`, `docs/JOURNEE_MULTI_EPREUVES.md`.
   _(Amendé le 2026-12-11, avant le merge : remplace « un dépôt (`eventDayUnavailabilityRepo`),
   quatre opérations » — dépôt renommé comme son fichier, `listRefereeAbsences` ajoutée, réponse 6.)_
-  _(Amendé le 2026-12-24 : `addDayRefereeBreaks`, §6 ; remplace « cinq opérations, quatre outils
-  MCP ».)_
 - La fin estimée de l'onglet Salle (ADR-0067) et la future vue Plan (#1958) tiennent compte des
   présences ; l'alerte `referees_short` peut apparaître en début ou en fin de journée.
-- Hors de cette version : pause repas placée d'après le plan des matchs (RG-A06, ticket à part,
-  réponse 4), appel médical (RG-J06, ADR-0063 non codée), indisponibilités des tireurs, panne
-  d'appareil reliée automatiquement à `setStripAvailability`.
-  _(Amendé le 2026-12-24 : remplace « pause repas placée par le moteur » — le moteur répartit les
-  pauses à tour de rôle à la saisie, §6.)_
+- Hors de cette version : pause repas placée par le moteur (RG-A06, ticket à part, réponse 4),
+  appel médical (RG-J06, ADR-0063 non codée), indisponibilités des tireurs, panne d'appareil
+  reliée automatiquement à `setStripAvailability`.
 - Tests : domaine (`availability.test.ts`, `dayPlanner.test.ts`, `dayTimeline.test.ts`,
   affectation), migration, moteur (`dayUnavailability.test.ts`), `contractNaming.test.ts`,
   `wsLocalRefusal.test.ts`, écran (fenêtre Journées).

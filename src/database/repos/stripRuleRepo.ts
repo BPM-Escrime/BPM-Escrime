@@ -5,7 +5,7 @@
  */
 import type { SqlExecutor } from './sqlExecutor';
 import type { StripRule } from '../../shared/types/eventDay';
-import { isDefaultStripRule, normalizeStripRule } from '../../shared/utils/stripRules';
+import { isDefaultStripRule, normalizeStripRule } from '../../shared/domain/planning/stripRules';
 
 export class StripRuleRepo {
   constructor(private readonly sql: SqlExecutor) {}

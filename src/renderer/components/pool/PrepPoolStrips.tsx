@@ -12,7 +12,7 @@ import {
   preparedPoolStrips,
   stripsLabel,
 } from '../../../shared/domain/pools/splitPool';
-import { stripNumbers } from '../../../shared/utils/stripRange';
+import { stripNumbers } from '../../../shared/domain/planning/stripRange';
 import { resizePoolReferees } from './refereePicks';
 import { useTranslation } from '../../hooks/useTranslation';
 

@@ -25,7 +25,7 @@ import { Icon } from './common/Icon';
 import { formatAssignment } from './eventDayFormat';
 import { DayStripBoardPanel } from './DayStripBoardPanel';
 import {
-  DayRefereeBreakForm,
+  DayRefereeBreaksPanel,
   DayStripWindowsPanel,
   RefereePresenceInputs,
 } from './DayUnavailabilityPanel';
@@ -552,16 +552,6 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
                 </tbody>
               </table>
 
-              {referees.length > 0 && (
-                <DayRefereeBreakForm
-                  key={selected.id}
-                  dayId={selected.id}
-                  date={selected.date}
-                  referees={referees.map(r => ({ id: r.id, name: dayRefereeFullName(r) }))}
-                  onChanged={() => void loadDay()}
-                />
-              )}
-
               <h3>{t('eventDay.conflicts')}</h3>
               {conflicts.length === 0 ? (
                 <p className="text-muted">{t('eventDay.no_conflicts')}</p>
@@ -577,6 +567,19 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
                     </li>
                   ))}
                 </ul>
+              )}
+
+              {referees.length > 0 && (
+                <>
+                  <h4>{t('eventDay.breaks_title')}</h4>
+                  <DayRefereeBreaksPanel
+                    dayId={selected.id}
+                    date={selected.date}
+                    referees={referees.map(r => ({ id: r.id, name: dayRefereeFullName(r) }))}
+                    windows={windows}
+                    onChanged={() => void loadDay()}
+                  />
+                </>
               )}
 
               <h3>{t('eventDay.strips_title')}</h3>

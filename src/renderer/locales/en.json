@@ -3434,12 +3434,12 @@
     "sync": "Synchronisation in progress…"
   },
   "scoreAuthor": {
-    "by": "Entered by {{name}}",
-    "server": "Server",
-    "station": "Client station",
-    "tablet": "Tablet",
-    "agent": "Agent",
-    "device": "Piste device"
+      "by": "Entered by {{name}}",
+      "server": "Server",
+      "station": "Client station",
+      "tablet": "Tablet",
+      "agent": "Agent",
+      "device": "Piste device"
   },
   "eventDay": {
     "button": "Event days",
@@ -3525,6 +3525,15 @@
     "window_from": "From",
     "window_to": "To",
     "window_reason": "Reason",
+    "breaks_hint": "Referee break: neither planned nor assigned during this time",
+    "break_referees": "Referees on break",
+    "all_referees": "All referees",
+    "break_from": "Break start",
+    "break_to": "Break end",
+    "add_break": "Add break",
+    "remove_break": "Remove break {{range}}",
+    "break_refused": "Break refused for {{count}} referee(s): the end must be after the start",
+    "breaks_title": "Referee breaks",
     "add_strip_window": "Add window",
     "strip_window_refused": "Window refused: check the strip and the times (end after start)",
     "reason_arrival": "Arrival",
@@ -3533,12 +3542,7 @@
     "reason_warmup": "Warm-up",
     "reason_ceremony": "Ceremony",
     "reason_reserved": "Booking",
-    "reason_other": "Other",
-    "break_title": "Referees' meal break",
-    "break_hint": "No duration: the whole range for everyone. With a duration: in turns, so the hall is never empty. Replaces breaks already entered in the range.",
-    "break_minutes": "Duration (min)",
-    "add_break": "Add break",
-    "break_refused": "Break refused: the range must fit at least one break"
+    "reason_other": "Other"
   },
   "organisation": {
     "all_done": "Finished",

@@ -3434,12 +3434,12 @@
     "sync": "Goubredañ o vont en-dro…"
   },
   "scoreAuthor": {
-    "by": "Enanket gant {{name}}",
-    "server": "Servijer",
-    "station": "Post arval",
-    "tablet": "Tabletenn",
-    "agent": "Ajant",
-    "device": "Benveg al leurenn"
+      "by": "Enanket gant {{name}}",
+      "server": "Servijer",
+      "station": "Post arval",
+      "tablet": "Tabletenn",
+      "agent": "Ajant",
+      "device": "Benveg al leurenn"
   },
   "eventDay": {
     "button": "Devezhioù",
@@ -3525,6 +3525,15 @@
     "window_from": "Adalek",
     "window_to": "Betek",
     "window_reason": "Abeg",
+    "breaks_hint": "Ehan an arvarnerien : na vezont ket raktreset nag anvet e-pad an ehan",
+    "break_referees": "Arvarnerien en ehan",
+    "all_referees": "An holl arvarnerien",
+    "break_from": "Penn kentañ an ehan",
+    "break_to": "Dibenn an ehan",
+    "add_break": "Ouzhpennañ an ehan",
+    "remove_break": "Lemel an ehan {{range}}",
+    "break_refused": "Ehan nac’het evit {{count}} arvarner : ret eo d’an dibenn bezañ goude ar penn kentañ",
+    "breaks_title": "Ehanoù an arvarnerien",
     "add_strip_window": "Ouzhpennañ ar prenestr",
     "strip_window_refused": "Prenestr nac'het : gwiriañ ar bistenn hag an eurioù (echu goude an deroù)",
     "reason_arrival": "Degouezh",
@@ -3533,12 +3542,7 @@
     "reason_warmup": "Tomadur",
     "reason_ceremony": "Lid",
     "reason_reserved": "Miradur",
-    "reason_other": "All",
-    "break_title": "Ehan-pred ar varnerien",
-    "break_hint": "Hep padelezh: an amzer a-bezh evit pep hini. Gant ur badelezh: pep hini d'e dro, hep goullonderiñ ar sal. Erlec'hiañ a ra an ehanoù bet enanket dija en amzer-se.",
-    "break_minutes": "Padelezh (min)",
-    "add_break": "Ouzhpennañ an ehan",
-    "break_refused": "Ehan nac'het: ret eo d'an amzer degemer un ehan da nebeutañ"
+    "reason_other": "All"
   },
   "organisation": {
     "all_done": "Echu",

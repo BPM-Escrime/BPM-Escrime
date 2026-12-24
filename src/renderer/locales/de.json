@@ -3434,12 +3434,12 @@
     "sync": "Synchronisierung läuft…"
   },
   "scoreAuthor": {
-    "by": "Eingetragen von {{name}}",
-    "server": "Server",
-    "station": "Client-Arbeitsplatz",
-    "tablet": "Tablet",
-    "agent": "Agent",
-    "device": "Bahngerät"
+      "by": "Eingetragen von {{name}}",
+      "server": "Server",
+      "station": "Client-Arbeitsplatz",
+      "tablet": "Tablet",
+      "agent": "Agent",
+      "device": "Bahngerät"
   },
   "eventDay": {
     "button": "Turniertage",
@@ -3525,6 +3525,15 @@
     "window_from": "Von",
     "window_to": "Bis",
     "window_reason": "Grund",
+    "breaks_hint": "Pause der Schiedsrichter: in dieser Zeit weder eingeplant noch zugeteilt",
+    "break_referees": "Schiedsrichter in der Pause",
+    "all_referees": "Alle Schiedsrichter",
+    "break_from": "Beginn der Pause",
+    "break_to": "Ende der Pause",
+    "add_break": "Pause hinzufügen",
+    "remove_break": "Pause {{range}} entfernen",
+    "break_refused": "Pause für {{count}} Schiedsrichter abgelehnt: das Ende muss nach dem Beginn liegen",
+    "breaks_title": "Pausen der Schiedsrichter",
     "add_strip_window": "Zeitfenster hinzufügen",
     "strip_window_refused": "Zeitfenster abgelehnt: Piste und Zeiten prüfen (Ende nach Beginn)",
     "reason_arrival": "Ankunft",
@@ -3533,12 +3542,7 @@
     "reason_warmup": "Aufwärmen",
     "reason_ceremony": "Zeremonie",
     "reason_reserved": "Reservierung",
-    "reason_other": "Sonstiges",
-    "break_title": "Mittagspause der Schiedsrichter",
-    "break_hint": "Ohne Dauer: die ganze Zeitspanne für alle. Mit Dauer: abwechselnd, ohne die Halle zu leeren. Ersetzt bereits erfasste Pausen in der Zeitspanne.",
-    "break_minutes": "Dauer (min)",
-    "add_break": "Pause hinzufügen",
-    "break_refused": "Pause abgelehnt: Die Zeitspanne muss mindestens eine Pause fassen"
+    "reason_other": "Sonstiges"
   },
   "organisation": {
     "all_done": "Beendet",

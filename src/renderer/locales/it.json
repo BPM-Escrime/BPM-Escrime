@@ -3434,12 +3434,12 @@
     "sync": "Sincronizzazione in corso…"
   },
   "scoreAuthor": {
-    "by": "Inserito da {{name}}",
-    "server": "Server",
-    "station": "Postazione client",
-    "tablet": "Tablet",
-    "agent": "Agente",
-    "device": "Apparecchio di pedana"
+      "by": "Inserito da {{name}}",
+      "server": "Server",
+      "station": "Postazione client",
+      "tablet": "Tablet",
+      "agent": "Agente",
+      "device": "Apparecchio di pedana"
   },
   "eventDay": {
     "button": "Giornate",
@@ -3525,6 +3525,15 @@
     "window_from": "Da",
     "window_to": "A",
     "window_reason": "Motivo",
+    "breaks_hint": "Pausa degli arbitri: non pianificati né assegnati in questa fascia",
+    "break_referees": "Arbitri in pausa",
+    "all_referees": "Tutti gli arbitri",
+    "break_from": "Inizio della pausa",
+    "break_to": "Fine della pausa",
+    "add_break": "Aggiungi la pausa",
+    "remove_break": "Rimuovi la pausa {{range}}",
+    "break_refused": "Pausa rifiutata per {{count}} arbitro/i: la fine deve seguire l’inizio",
+    "breaks_title": "Pause degli arbitri",
     "add_strip_window": "Aggiungi fascia",
     "strip_window_refused": "Finestra rifiutata: verificare la pedana e gli orari (fine dopo l'inizio)",
     "reason_arrival": "Arrivo",
@@ -3533,12 +3542,7 @@
     "reason_warmup": "Riscaldamento",
     "reason_ceremony": "Cerimonia",
     "reason_reserved": "Riserva",
-    "reason_other": "Altro",
-    "break_title": "Pausa pranzo degli arbitri",
-    "break_hint": "Senza durata: tutta la fascia per ciascuno. Con durata: a turno, senza svuotare la sala. Sostituisce le pause già inserite nella fascia.",
-    "break_minutes": "Durata (min)",
-    "add_break": "Aggiungi pausa",
-    "break_refused": "Pausa rifiutata: la fascia deve contenere almeno una pausa"
+    "reason_other": "Altro"
   },
   "organisation": {
     "all_done": "Terminato",

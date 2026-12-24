@@ -4,7 +4,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { StripRuleRepo } from './stripRuleRepo';
 import { EventDayRepo } from './eventDayRepo';
-import { DEFAULT_STRIP_RULE } from '../../shared/utils/stripRules';
+import { DEFAULT_STRIP_RULE } from '../../shared/domain/planning/stripRules';
 import type { SqlExecutor } from './sqlExecutor';
 import { ALL_MIGRATIONS } from '../migrations/migrations';
 

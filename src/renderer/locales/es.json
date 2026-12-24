@@ -3434,12 +3434,12 @@
     "sync": "Sincronización en curso…"
   },
   "scoreAuthor": {
-    "by": "Introducido por {{name}}",
-    "server": "Servidor",
-    "station": "Puesto cliente",
-    "tablet": "Tableta",
-    "agent": "Agente",
-    "device": "Aparato de pista"
+      "by": "Introducido por {{name}}",
+      "server": "Servidor",
+      "station": "Puesto cliente",
+      "tablet": "Tableta",
+      "agent": "Agente",
+      "device": "Aparato de pista"
   },
   "eventDay": {
     "button": "Jornadas",
@@ -3525,6 +3525,15 @@
     "window_from": "Desde",
     "window_to": "Hasta",
     "window_reason": "Motivo",
+    "breaks_hint": "Pausa de los árbitros: no se planifican ni se asignan durante la franja",
+    "break_referees": "Árbitros en pausa",
+    "all_referees": "Todos los árbitros",
+    "break_from": "Inicio de la pausa",
+    "break_to": "Fin de la pausa",
+    "add_break": "Añadir la pausa",
+    "remove_break": "Quitar la pausa {{range}}",
+    "break_refused": "Pausa rechazada para {{count}} árbitro(s): el fin debe ser posterior al inicio",
+    "breaks_title": "Pausas de los árbitros",
     "add_strip_window": "Añadir franja",
     "strip_window_refused": "Ventana rechazada: comprobar la pista y las horas (fin posterior al inicio)",
     "reason_arrival": "Llegada",
@@ -3533,12 +3542,7 @@
     "reason_warmup": "Calentamiento",
     "reason_ceremony": "Ceremonia",
     "reason_reserved": "Reserva",
-    "reason_other": "Otro",
-    "break_title": "Pausa para comer de los árbitros",
-    "break_hint": "Sin duración: toda la franja para cada uno. Con duración: por turnos, sin vaciar la sala. Sustituye las pausas ya introducidas en la franja.",
-    "break_minutes": "Duración (min)",
-    "add_break": "Añadir pausa",
-    "break_refused": "Pausa rechazada: la franja debe admitir al menos una pausa"
+    "reason_other": "Otro"
   },
   "organisation": {
     "all_done": "Terminado",

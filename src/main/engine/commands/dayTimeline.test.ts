@@ -7,7 +7,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { DatabaseManager } from '../../../database';
 import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
 import { Category, FencerStatus, Gender, MatchStatus, Weapon } from '../../../shared/types';
-import { DEFAULT_STRIP_RULE } from '../../../shared/utils/stripRules';
+import { DEFAULT_STRIP_RULE } from '../../../shared/domain/planning/stripRules';
 import type { DayLiveArena, DayStripBoard, DayTimeline } from '../../../shared/types/eventDay';
 import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
 import type { CommandContext, StationPort } from './context';

@@ -148,16 +148,6 @@ const CALLS: Array<[string, () => Promise<unknown>]> = [
         reason: 'warmup',
       }),
   ],
-  [
-    'eventDay.addRefereeBreaks',
-    () =>
-      api.eventDay.addRefereeBreaks({
-        dayId: 'd1',
-        dayRefereeIds: ['r1'],
-        start: '2026-03-07T12:00:00.000Z',
-        end: '2026-03-07T13:00:00.000Z',
-      }),
-  ],
   ['eventDay.removeUnavailability', () => api.eventDay.removeUnavailability('d1', 'w1')],
   ['eventDay.getRefereeAbsences', () => api.eventDay.getRefereeAbsences('c1')],
   ['disk.getUsage', () => api.disk.getUsage()],

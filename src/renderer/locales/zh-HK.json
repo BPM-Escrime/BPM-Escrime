@@ -3434,12 +3434,12 @@
     "sync": "同步進行中…"
   },
   "scoreAuthor": {
-    "by": "由{{name}}輸入",
-    "server": "伺服器",
-    "station": "用戶端工作站",
-    "tablet": "平板",
-    "agent": "代理",
-    "device": "劍道器材"
+      "by": "由{{name}}輸入",
+      "server": "伺服器",
+      "station": "用戶端工作站",
+      "tablet": "平板",
+      "agent": "代理",
+      "device": "劍道器材"
   },
   "eventDay": {
     "button": "比賽日",
@@ -3525,6 +3525,15 @@
     "window_from": "由",
     "window_to": "至",
     "window_reason": "原因",
+    "breaks_hint": "裁判休息：此時段不會編排或指派",
+    "break_referees": "休息的裁判",
+    "all_referees": "所有裁判",
+    "break_from": "休息開始",
+    "break_to": "休息結束",
+    "add_break": "新增休息時段",
+    "remove_break": "移除休息時段 {{range}}",
+    "break_refused": "{{count}} 名裁判的休息時段被拒：結束時間須在開始之後",
+    "breaks_title": "裁判休息時段",
     "add_strip_window": "加入時段",
     "strip_window_refused": "時段被拒：請檢查劍道及時間（結束須遲於開始）",
     "reason_arrival": "到達",
@@ -3533,12 +3542,7 @@
     "reason_warmup": "熱身",
     "reason_ceremony": "典禮",
     "reason_reserved": "預留",
-    "reason_other": "其他",
-    "break_title": "裁判用膳休息",
-    "break_hint": "不填時長：所有人休息整個時段。填寫時長：裁判輪流休息，場館不會無人。會取代該時段內已輸入的休息。",
-    "break_minutes": "時長（分鐘）",
-    "add_break": "加入休息",
-    "break_refused": "休息被拒：時段必須至少容納一次休息"
+    "reason_other": "其他"
   },
   "organisation": {
     "all_done": "已完成",

@@ -26,7 +26,6 @@ export const LEGACY_RIGHTS: Readonly<Record<string, LegacyRight>> = {
   addAgentFolder: 'station:admin',
   addClubItem: 'club:write',
   addClubItemSeries: 'club:write',
-  addDayRefereeBreaks: 'station:admin',
   addDayUnavailability: 'station:admin',
   addPoolFencer: 'structure:write',
   addRefereeComment: 'referees:write',

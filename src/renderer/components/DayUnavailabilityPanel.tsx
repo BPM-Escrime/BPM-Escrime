@@ -1,7 +1,8 @@
 /**
  * BPM - Escrime - Indisponibilités datées d'une journée (#2700, docs/adr/0068) : arrivée et départ
  * d'un arbitre (cellule du tableau des arbitres), fenêtres des pistes (échauffement, cérémonie,
- * réservation). Saisie « HH:MM » sur la date de la journée ; écrit par le contrat.
+ * réservation), pause commune à plusieurs arbitres (#2712). Saisie « HH:MM » sur la date de la
+ * journée ; écrit par le contrat.
  * Licensed under GPL-3.0
  */
 import React, { useState } from 'react';
@@ -223,97 +224,161 @@ export const DayStripWindowsPanel: React.FC<{
   );
 };
 
-/** Pause repas saisie pour plusieurs arbitres en une fois (#2712, docs/adr/0068 §6) */
-export const DayRefereeBreakForm: React.FC<{
+/**
+ * Pause des arbitres (#2712) : une plage saisie une fois pour les arbitres cochés (tous par
+ * défaut), soit une fenêtre `break` par arbitre (addDayUnavailability, docs/adr/0068). Les pauses
+ * de même plage sont listées et retirées ensemble.
+ */
+export const DayRefereeBreaksPanel: React.FC<{
   dayId: string;
   date: string;
   referees: readonly { id: string; name: string }[];
+  windows: readonly DayUnavailability[];
   onChanged: () => void;
-}> = ({ dayId, date, referees, onChanged }) => {
+}> = ({ dayId, date, referees, windows, onChanged }) => {
   const { t } = useTranslation();
   const api = useStationApi().eventDay;
-  const [draft, setDraft] = useState({ from: '12:00', to: '13:30', minutes: '45' });
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const [everyone, setEveryone] = useState(true);
   const [excluded, setExcluded] = useState<ReadonlySet<string>>(new Set());
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  // Repliée : la liste des noms ne double pas le tableau des arbitres
-  const [open, setOpen] = useState(false);
-  const ids = referees.filter(r => !excluded.has(r.id)).map(r => r.id);
+
+  const groups = new Map<string, DayUnavailability[]>();
+  for (const w of windows) {
+    if (w.resource !== 'referee' || w.reason !== 'break') continue;
+    const key = `${localHhmm(w.start) ?? '…'}–${localHhmm(w.end) ?? '…'}`;
+    groups.set(key, [...(groups.get(key) ?? []), w]);
+  }
+  const chosen = everyone ? referees : referees.filter(r => !excluded.has(r.id));
 
   const add = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    try {
-      await api.addRefereeBreaks({
-        dayId,
-        dayRefereeIds: ids,
-        start: localInstant(date, draft.from) ?? '',
-        end: localInstant(date, draft.to) ?? '',
-        ...(draft.minutes ? { durationMinutes: Number(draft.minutes) } : {}),
-      });
-      onChanged();
-    } catch {
-      setError(t('eventDay.break_refused'));
+    setBusy(true);
+    const start = localInstant(date, from);
+    const end = localInstant(date, to);
+    // Pause identique déjà saisie : pas de doublon
+    const same = new Set((groups.get(`${from}–${to}`) ?? []).map(w => w.dayRefereeId as string));
+    let failed = 0;
+    for (const r of chosen.filter(r => !same.has(r.id))) {
+      try {
+        await api.addUnavailability({
+          dayId,
+          resource: 'referee',
+          dayRefereeId: r.id,
+          start,
+          end,
+          reason: 'break',
+        });
+      } catch {
+        failed++;
+      }
     }
+    setBusy(false);
+    if (failed > 0) setError(t('eventDay.break_refused', { count: failed }));
+    else {
+      setFrom('');
+      setTo('');
+    }
+    onChanged();
   };
-  const toggle = (id: string) => {
-    const next = new Set(excluded);
-    if (!next.delete(id)) next.add(id);
-    setExcluded(next);
+  const remove = async (list: DayUnavailability[]) => {
+    for (const w of list) await api.removeUnavailability(dayId, w.id).catch(() => false);
+    onChanged();
   };
+  const nameOf = (id: string | null) => referees.find(r => r.id === id)?.name ?? '';
 
-  if (!open) {
-    return (
-      <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>
-        {t('eventDay.break_title')}
-      </Button>
-    );
-  }
   return (
-    <form onSubmit={add} className="event-day-strip-windows">
-      <h4>{t('eventDay.break_title')}</h4>
-      <p className="text-muted">{t('eventDay.break_hint')}</p>
-      <fieldset className="event-day-row">
-        <legend className="form-label">{t('eventDay.referees')}</legend>
-        {referees.map(r => (
-          <label key={r.id}>
-            <input type="checkbox" checked={!excluded.has(r.id)} onChange={() => toggle(r.id)} />{' '}
-            {r.name}
+    <div className="event-day-breaks">
+      <p className="text-muted">{t('eventDay.breaks_hint')}</p>
+      {groups.size > 0 && (
+        <ul>
+          {[...groups.entries()]
+            .sort(([a], [b]) => a.localeCompare(b))
+            .map(([range, list]) => (
+              <li key={range}>
+                {range} ·{' '}
+                {referees.every(r => list.some(w => w.dayRefereeId === r.id))
+                  ? t('eventDay.all_referees')
+                  : list.map(w => nameOf(w.dayRefereeId)).join(', ')}{' '}
+                <button
+                  type="button"
+                  className="is-54fefa"
+                  aria-label={t('eventDay.remove_break', { range })}
+                  title={t('eventDay.remove_break', { range })}
+                  onClick={() => void remove(list)}
+                >
+                  <Icon icon={Trash2} />
+                </button>
+              </li>
+            ))}
+        </ul>
+      )}
+      <form onSubmit={add}>
+        <fieldset className="event-day-row">
+          <legend>{t('eventDay.break_referees')}</legend>
+          <label className="form-label">
+            <input
+              type="checkbox"
+              checked={everyone}
+              onChange={e => setEveryone(e.target.checked)}
+            />{' '}
+            {t('eventDay.all_referees')}
           </label>
-        ))}
-      </fieldset>
-      <div className="event-day-row event-day-row--end">
-        {(['from', 'to'] as const).map(key => (
-          <label key={key} className="form-label event-day-field">
-            {t(`eventDay.window_${key}`)}
+          {!everyone &&
+            referees.map(r => (
+              <label key={r.id} className="form-label">
+                <input
+                  type="checkbox"
+                  checked={!excluded.has(r.id)}
+                  onChange={e => {
+                    const next = new Set(excluded);
+                    if (e.target.checked) next.delete(r.id);
+                    else next.add(r.id);
+                    setExcluded(next);
+                  }}
+                />{' '}
+                {r.name}
+              </label>
+            ))}
+        </fieldset>
+        <div className="event-day-row event-day-row--end">
+          <label className="form-label event-day-field">
+            {t('eventDay.break_from')}
             <input
               type="time"
-              required
               className="form-input event-day-input--time"
-              value={draft[key]}
-              onChange={e => setDraft({ ...draft, [key]: e.target.value })}
+              value={from}
+              onChange={e => setFrom(e.target.value)}
             />
           </label>
-        ))}
-        <label className="form-label event-day-field">
-          {t('eventDay.break_minutes')}
-          <input
-            type="number"
-            min={5}
-            max={600}
-            className="form-input event-day-input--time"
-            value={draft.minutes}
-            onChange={e => setDraft({ ...draft, minutes: e.target.value })}
-          />
-        </label>
-        <Button type="submit" variant="secondary" size="sm" disabled={!ids.length}>
-          {t('eventDay.add_break')}
-        </Button>
-      </div>
+          <label className="form-label event-day-field">
+            {t('eventDay.break_to')}
+            <input
+              type="time"
+              className="form-input event-day-input--time"
+              value={to}
+              onChange={e => setTo(e.target.value)}
+            />
+          </label>
+          <Button
+            type="submit"
+            variant="secondary"
+            size="sm"
+            loading={busy}
+            disabled={!from || !to || chosen.length === 0}
+          >
+            {t('eventDay.add_break')}
+          </Button>
+        </div>
+      </form>
       {error && (
         <p role="alert" className="event-day-conflict">
           {error}
         </p>
       )}
-    </form>
+    </div>
   );
 };

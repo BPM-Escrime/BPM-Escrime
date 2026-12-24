@@ -159,7 +159,6 @@ export function createStationApi(client: BpmClient) {
         departure: string | null
       ) => c('setDayRefereePresence', { dayId, dayRefereeId, arrival, departure }),
       addUnavailability: (input: Input<'addDayUnavailability'>) => c('addDayUnavailability', input),
-      addRefereeBreaks: (input: Input<'addDayRefereeBreaks'>) => c('addDayRefereeBreaks', input),
       removeUnavailability: (dayId: string, id: string) =>
         c('removeDayUnavailability', { dayId, id }),
       getRefereeAbsences: (competitionId: string) => q('listRefereeAbsences', { competitionId }),

@@ -7,8 +7,6 @@
 import type { DatabaseManager } from '../../../database';
 import type { DayUnavailability } from '../../../shared/types/eventDay';
 import {
-  intervalOf,
-  planBreaks,
   presenceError,
   presenceOf,
   presenceWindows,
@@ -23,7 +21,6 @@ type Ops =
   | 'listDayUnavailabilities'
   | 'setDayRefereePresence'
   | 'addDayUnavailability'
-  | 'addDayRefereeBreaks'
   | 'removeDayUnavailability'
   | 'listRefereeAbsences';
 
@@ -114,52 +111,6 @@ export const dayUnavailabilityHandlers: { [N in Ops]: StationHandler<N> } = {
     const error = windowError(w, day.stripCount ?? 0);
     if (error) throw new CommandError('invalid_input', WINDOW_ERRORS[error]);
     return ctx.db.dayUnavailability.add(input.dayId, w, at());
-  },
-
-  addDayRefereeBreaks: (ctx, { dayId, dayRefereeIds, start, end, durationMinutes }) => {
-    dayOrThrow(ctx.db, dayId);
-    const ids = [...new Set(dayRefereeIds)];
-    ids.forEach(id => refereeOfDay(ctx.db, dayId, id));
-    // Arbitres de mêmes armes consécutifs : le tour de rôle les répartit sur les créneaux
-    const weapons = new Map(
-      ctx.db.eventDays.listReferees(dayId).map(r => [r.id, [...r.weapons].sort().join()])
-    );
-    ids.sort((a, b) => (weapons.get(a) ?? '').localeCompare(weapons.get(b) ?? ''));
-    const range = intervalOf({ start, end });
-    const breaks = range
-      ? planBreaks(
-          ids.length,
-          range.start,
-          range.end,
-          durationMinutes === undefined ? undefined : durationMinutes * 60_000
-        )
-      : null;
-    if (!range || !breaks) {
-      throw new CommandError('invalid_input', 'Plage vide ou plus courte que la pause');
-    }
-    return ctx.db.transaction(() => {
-      for (const w of ctx.db.dayUnavailability.list(dayId)) {
-        if (w.reason !== 'break' || !w.dayRefereeId || !ids.includes(w.dayRefereeId)) continue;
-        const i = intervalOf(w);
-        if (i && i.start < range.end && i.end > range.start) {
-          ctx.db.dayUnavailability.remove(dayId, w.id);
-        }
-      }
-      return ids.map((dayRefereeId, i) =>
-        ctx.db.dayUnavailability.add(
-          dayId,
-          {
-            resource: 'referee',
-            reason: 'break',
-            dayRefereeId,
-            strip: null,
-            start: new Date(breaks[i].start).toISOString(),
-            end: new Date(breaks[i].end).toISOString(),
-          },
-          at()
-        )
-      );
-    });
   },
 
   removeDayUnavailability: (ctx, { dayId, id }) => {
