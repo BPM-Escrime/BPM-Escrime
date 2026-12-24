@@ -352,14 +352,112 @@ d('assignEventDayReferees (#2427)', () => {
     expect(poolsOf(comps[1].id).flatMap(p => p.referees ?? [])).toEqual([]);
   });
 
-  it('équilibrage demandé par une épreuve : appliqué à l’ensemble', async () => {
+  it('équilibrage demandé par une seule épreuve : appliqué à l’ensemble', async () => {
     const { day, comps } = await setup(two, refs('Ana', 'Bob', 'Cid', 'Dan'));
+    const local = db.getRefereesByCompetition(comps[0].id);
+    const [first] = poolsOf(comps[0].id);
+    await call('assignReferee', {
+      competitionId: comps[0].id,
+      poolNumber: first.number,
+      refereeId: local.find(r => r.firstName === 'Ana')!.id,
+    });
     await call('setRefereeingSettings', { competitionId: comps[0].id, balance: false });
     const r = await assign(
       day.id,
-      comps.map(c => c.id)
+      comps.map(c => c.id),
+      { dryRun: true }
     );
-    expect(new Set(names(r).flat()).size).toBe(4);
+    // Ana tient déjà une poule : les trois autres passent avant
+    expect(names(r).flat().sort()).toEqual(['Bob', 'Cid', 'Dan']);
+  });
+
+  it('arbitre pas encore arrivé (RG-A04) : écarté de la résolution commune', async () => {
+    const { day, comps } = await setup(two, refs('Ana', 'Bob'));
+    const late = db.eventDays.listReferees(day.id).find(r => r.firstName === 'Ana')!;
+    await call('setDayRefereePresence', {
+      dayId: day.id,
+      dayRefereeId: late.id,
+      arrival: new Date(Date.now() + 3 * 3_600_000).toISOString(),
+      departure: null,
+    });
+    const r = await assign(
+      day.id,
+      comps.map(c => c.id),
+      { dryRun: true }
+    );
+    expect([...new Set(names(r).flat())]).toEqual(['Bob']);
+  });
+
+  it('poule dédoublée à moitié pourvue : ses arbitres restent réservés', async () => {
+    const { day, comps } = await setup(two, refs('Ana', 'Bob'));
+    const state = (await call('getCompetitionState', { competitionId: comps[0].id })) as {
+      state: {
+        pools: Array<{
+          id: string;
+          number: number;
+          fencers: Array<{ id: string }>;
+          matches: Array<{ id: string; fencerA: { id: string }; fencerB: { id: string } }>;
+        }>;
+      };
+    };
+    // Tous les tireurs en une poule dédoublée, pistes 1 et 2 (docs/adr/0074)
+    await call('generatePools', { competitionId: comps[0].id, poolCount: 1, replace: true });
+    const again = (await call('getCompetitionState', {
+      competitionId: comps[0].id,
+    })) as typeof state;
+    const [p] = again.state.pools;
+    await call('generatePools', {
+      competitionId: comps[0].id,
+      composition: [
+        {
+          poolId: p.id,
+          number: p.number,
+          fencerIds: p.fencers.map(f => f.id),
+          matches: p.matches.map(m => ({
+            matchId: m.id,
+            fencerAId: m.fencerA.id,
+            fencerBId: m.fencerB.id,
+          })),
+          strips: [1, 2],
+        },
+      ],
+      replace: true,
+    });
+    const [pool] = poolsOf(comps[0].id);
+    const local = db.getRefereesByCompetition(comps[0].id);
+    for (const [strip, name] of [
+      [1, 'Ana'],
+      [2, 'Bob'],
+    ] as const)
+      await call('assignReferee', {
+        competitionId: comps[0].id,
+        poolNumber: pool.number,
+        strip,
+        refereeId: local.find(r => r.firstName === name)!.id,
+      });
+    const live = (await call('getCompetitionState', { competitionId: comps[0].id })) as {
+      state: { pools: Array<{ matches: Array<{ id: string; strip?: number }> }> };
+    };
+    const second = live.state.pools[0].matches.filter(m => m.strip === 2);
+    expect(second.length).toBeGreaterThan(0);
+    const r = await assign(
+      day.id,
+      comps.map(c => c.id),
+      { replace: true, lockedMatchIds: second.map(m => m.id) }
+    );
+    // Aucun arbitre sur les deux épreuves après écriture
+    const links = db.eventDays.getLinks({ dayId: day.id });
+    const people = await Promise.all(
+      comps.map(async c => {
+        const after = (await call('getCompetitionState', { competitionId: c.id })) as {
+          state: { pools: Array<{ referees?: Array<{ id: string }> }> };
+        };
+        return new Set(after.state.pools.flatMap(x => (x.referees ?? []).map(y => links[y.id])));
+      })
+    );
+    expect(people[0].size).toBeGreaterThan(0);
+    expect([...people[0]].filter(id => people[1].has(id))).toEqual([]);
+    expect(r.competitions).toHaveLength(2);
   });
 
   it('conflit de neutralité : nommé sur l’épreuve et la poule', async () => {

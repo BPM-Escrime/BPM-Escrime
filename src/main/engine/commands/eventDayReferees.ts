@@ -5,6 +5,7 @@
  * Licensed under GPL-3.0
  */
 import type { Referee } from '../../../shared/types';
+import { isSplitPool } from '../../../shared/domain/pools/splitPool';
 import { busyElsewhere } from '../../../shared/utils/eventDay';
 import { autoAssignReferees } from '../../../shared/domain/referees/refereeAutoAssign';
 import type {
@@ -58,6 +59,17 @@ function plansOf(ctx: CommandContext, input: EventDayRefereesInput) {
 }
 
 /**
+ * Poule réécrite en entier : un match a un principal, ou chaque piste d'une poule dédoublée
+ * (sinon ses arbitres en base peuvent rester, docs/adr/0074 §5)
+ */
+function isStaffed(pool: PoolRefereePlan['targets'][number], result: AutoAssignResult) {
+  const found = (ms: typeof pool.matches) => ms.some(m => result.assignments.has(m.id));
+  return isSplitPool(pool)
+    ? pool.strips!.every(strip => found(pool.matches.filter(m => m.strip === strip)))
+    : found(pool.matches);
+}
+
+/**
  * Une poule à remplacer qui ne reçoit personne garde son arbitre : s'il est posé sur une autre
  * épreuve, elle est retirée des poules à pourvoir, son arbitre réservé, et tout est résolu à
  * nouveau (chaque tour retire au moins une poule).
@@ -85,7 +97,7 @@ function solveTogether(ctx: CommandContext, dayId: string, plans: PoolRefereePla
         plan.targets
           .filter(
             p =>
-              !p.matches.some(m => result.assignments.has(m.id)) &&
+              !isStaffed(p, result) &&
               holders(plan, p).some(id =>
                 [...(takenBy.get(uid(id)) ?? [])].some(c => c !== plan.competitionId)
               )
