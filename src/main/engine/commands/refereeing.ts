@@ -14,8 +14,13 @@ import type {
   RefereeingSettings,
   RefereeRole,
 } from '../../../shared/types';
+import { MatchStatus } from '../../../shared/types';
 import { isSplitPool } from '../../../shared/domain/pools/splitPool';
-import { autoAssignReferees } from '../../../shared/domain/referees/refereeAutoAssign';
+import {
+  autoAssignReferees,
+  poolSlotKey,
+  type AutoAssignShortage,
+} from '../../../shared/domain/referees/refereeAutoAssign';
 import {
   neutralityConflicts,
   type NeutralityCriterion,
@@ -130,6 +135,8 @@ export function assignPoolReferees(
     dryRun?: boolean;
     /** Poules provisoires de la préparation : aperçu seulement (docs/adr/0053) */
     composition?: PoolCompositionInput[];
+    /** Matchs qui gardent leurs arbitres (docs/adr/0084 §5) */
+    lockedMatchIds?: string[];
   } = {}
 ) {
   const comp = getCompetitionOrThrow(ctx, competitionId);
@@ -158,7 +165,10 @@ export function assignPoolReferees(
       options.includeUnchecked ? 'Aucun arbitre dans l’épreuve' : 'Aucun arbitre pointé'
     );
   }
-  const targets = pools.filter(p => options.replace || !p.referees?.length);
+  // replace : les poules ayant un match à jouer seulement (docs/adr/0084 §5)
+  const toPlay = (p: Pool) =>
+    p.matches.some(m => m.status !== MatchStatus.FINISHED && m.status !== MatchStatus.CANCELLED);
+  const targets = pools.filter(p => (options.replace ? toPlay(p) : !p.referees?.length));
   // Charge : poules déjà arbitrées et conservées
   const load = new Map<string, number>();
   for (const p of pools) {
@@ -178,10 +188,33 @@ export function assignPoolReferees(
         ...(book?.pool(p.id) ?? []).map(a => a.refereeId),
       ])
   );
+  // Matchs verrouillés : arbitres effectifs avant l'affectation, et poules où ils sont tenus
+  const locked = new Set(options.lockedMatchIds ?? []);
+  const lockedRoles = new Map<string, RefereeAssignment[]>();
+  const current = new Map<string, Referee>();
+  const heldSlots = new Map<string, Set<string>>();
+  for (const p of pools) {
+    for (const m of p.matches) {
+      if (!locked.has(m.id) || !book) continue;
+      const roles = effectiveMatchRoles(book.match(m.id), book.pool(p.id), seriesOf(p, m));
+      lockedRoles.set(m.id, roles);
+      const principal = referees.find(r => r.id === principalOf(roles));
+      if (principal) current.set(m.id, principal);
+      const key = poolSlotKey(p.id, isSplitPool(p) ? (m.strip ?? null) : null);
+      for (const a of roles)
+        heldSlots.set(a.refereeId, (heldSlots.get(a.refereeId) ?? new Set()).add(key));
+    }
+  }
   const result = autoAssignReferees(
     targets.flatMap(p => p.matches.map(m => ({ ...m, poolId: p.id }))),
     targets,
-    candidates,
+    // Arbitre verrouillé non pointé : gardé sur son match, proposé nulle part ailleurs
+    [
+      ...candidates,
+      ...[...new Set(current.values())]
+        .filter(r => !candidates.some(c => c.id === r.id))
+        .map(r => ({ ...r, status: 'unavailable' as const })),
+    ],
     {
       neutrality: rules.neutrality,
       balance: rules.balance,
@@ -189,6 +222,9 @@ export function assignPoolReferees(
       reuseReferees: true,
       roles: rules.roles,
       busyInRound: keptReferees,
+      lockedMatchIds: locked,
+      current,
+      heldSlots,
       // Occupés ailleurs dans la journée, ou absents sur le créneau (docs/adr/0068, RG-A04)
       busyElsewhere: new Set([
         ...refereesBusyElsewhere(ctx, competitionId),
@@ -239,6 +275,7 @@ export function assignPoolReferees(
     string,
     { roles: RefereeAssignment[]; changes: Array<{ matchId: string; refereeId: string | null }> }
   >();
+  const inherited: Array<{ matchId: string; roles: RefereeAssignment[] }> = [];
   const nextPools = pools.map(pool => {
     if (!targets.includes(pool)) return pool;
     const found = refsOfPool(pool);
@@ -297,7 +334,18 @@ export function assignPoolReferees(
       : (book?.pool(pool.id) ?? []).filter(
           a => a.role === 'A' && !refs.some(r => r.id === a.refereeId) && a.strip < refs.length
         );
-    const { pool: next, changes } = withPoolReferees(pool, refs);
+    const propagated = withPoolReferees(pool, refs);
+    // Matchs verrouillés : inchangés ; ceux qui reprenaient leur poule gardent leurs arbitres
+    const next = {
+      ...propagated.pool,
+      matches: propagated.pool.matches.map(m =>
+        locked.has(m.id) ? pool.matches.find(x => x.id === m.id)! : m
+      ),
+    };
+    const changes = propagated.changes.filter(c => !locked.has(c.matchId));
+    for (const m of pool.matches)
+      if (locked.has(m.id) && book && book.match(m.id).length === 0)
+        inherited.push({ matchId: m.id, roles: lockedRoles.get(m.id) ?? [] });
     written.set(pool.id, {
       roles: [
         ...refs.map((r, i) => ({
@@ -344,6 +392,7 @@ export function assignPoolReferees(
     dryRun: !!options.dryRun,
     assignments,
     matchAssignments: [] as TableauRoundAssignment[],
+    shortages: shortagesOf(result.shortages),
     unassigned,
     unassignedMatches: [] as TableauRoundUnassigned[],
     warnings,
@@ -352,10 +401,40 @@ export function assignPoolReferees(
   ctx.db.transaction(() => {
     for (const [poolId, w] of written)
       writePoolReferees(ctx, competitionId, poolId, w.roles, w.changes);
+    for (const m of inherited)
+      if (m.roles.length > 0) writeMatchRoles(ctx, competitionId, m.matchId, m.roles);
     writeSession(ctx, competitionId, { pools: nextPools });
   });
   emitSession(ctx, competitionId);
   return out;
+}
+
+/** Manques d'arbitres en identifiants (sortie d'assignReferees, docs/adr/0084 §5) */
+const shortagesOf = (list: AutoAssignShortage[]) =>
+  list.map(s => ({
+    slots: s.slots,
+    missing: s.missing,
+    compatible: s.compatible.map(r => r.id),
+    conflicts: s.conflicts.map(c => ({
+      refereeId: c.referee.id,
+      slot: c.slot,
+      reasons: c.reasons,
+    })),
+  }));
+
+/** Matchs d'un tableau, de ses tableaux de classement et de sa consolante */
+const slotMatches = (slot: TableauSlot): TableauMatch[] => [
+  ...slot.matches,
+  ...slot.brackets.flatMap(b => b.matches),
+  ...(slot.plate?.matches ?? []),
+];
+
+/** Remplace des matchs d'un tableau (copie modifiable), où qu'ils soient */
+function mapSlotMatches(slot: TableauSlot, id: string, f: (m: TableauMatch) => TableauMatch) {
+  const map = (list: TableauMatch[]) => list.map(x => (x.id === id ? f(x) : x));
+  slot.matches = map(slot.matches);
+  slot.brackets = slot.brackets.map(b => ({ ...b, matches: map(b.matches) }));
+  if (slot.plate) slot.plate = { ...slot.plate, matches: map(slot.plate.matches) };
 }
 
 /** Arbitre posé sur un match d'un tour de tableau (assignReferees, scope tableauRound) */
@@ -387,14 +466,22 @@ export interface TableauRoundUnassigned {
 export function assignTableauRoundReferees(
   ctx: CommandContext,
   competitionId: string,
-  options: { round: number; replace?: boolean; includeUnchecked?: boolean; dryRun?: boolean }
+  options: {
+    round: number;
+    replace?: boolean;
+    includeUnchecked?: boolean;
+    dryRun?: boolean;
+    lockedMatchIds?: string[];
+  }
 ) {
   const comp = getCompetitionOrThrow(ctx, competitionId);
   assertScoreSupported(comp);
   const session = readSession(ctx, competitionId);
   const slots = tableauSlots(comp, session).map(cloneSlot);
   const inRound = slots.flatMap(slot =>
-    slot.matches.filter(m => m.round === options.round).map(m => ({ slot, m }))
+    slotMatches(slot)
+      .filter(m => m.round === options.round)
+      .map(m => ({ slot, m }))
   );
   if (inRound.length === 0)
     throw new CommandError(
@@ -415,14 +502,19 @@ export function assignTableauRoundReferees(
   const rolesOf = (m: TableauMatch) => book.match(tableauTargetId(competitionId, m.id));
   // À arbitrer : ni exempt ni joué
   const live = inRound.filter(({ m }) => !m.isBye && !m.winner);
-  const targets = live.filter(({ m }) => options.replace || rolesOf(m).length === 0);
+  const locked = new Set(options.lockedMatchIds ?? []);
+  const targets = live.filter(
+    ({ m }) => !locked.has(m.id) && (options.replace || rolesOf(m).length === 0)
+  );
   const targetIds = new Set(targets.map(({ m }) => tableauTargetId(competitionId, m.id)));
   // Matchs gardés du tour : leurs arbitres, tous rôles, sont occupés sur ce créneau
   // La petite finale (3) va avec la finale (2), docs/adr/0070 §1 : leurs arbitres sont occupés
   const paired = options.round === 2 ? 3 : options.round === 3 ? 2 : null;
   const keptReferees = [
     ...live.filter(x => !targets.includes(x)).map(({ m }) => m),
-    ...slots.flatMap(slot => slot.matches.filter(m => m.round === paired && !m.isBye && !m.winner)),
+    ...slots.flatMap(slot =>
+      slotMatches(slot).filter(m => m.round === paired && !m.isBye && !m.winner)
+    ),
   ].flatMap(m => rolesOf(m).map(a => a.refereeId));
   // Charge : rencontres déjà arbitrées dans l'épreuve, hors matchs réaffectés
   const load = new Map<string, number>();
@@ -460,7 +552,7 @@ export function assignTableauRoundReferees(
       // peuvent pas y rester : jamais deux rencontres simultanées, docs/adr/0084 §6)
       if (options.replace && rolesOf(m).length > 0) {
         writes.push({ target: tableauTargetId(competitionId, m.id), roles: [] });
-        slot.matches = slot.matches.map(x => (x.id === m.id ? withReferee(x, null) : x));
+        mapSlotMatches(slot, m.id, x => withReferee(x, null));
         touched.add(slot);
       }
       continue;
@@ -492,7 +584,7 @@ export function assignTableauRoundReferees(
       firstName: principal.firstName,
       lastName: principal.lastName,
     };
-    slot.matches = slot.matches.map(x => (x.id === m.id ? withReferee(x, brief) : x));
+    mapSlotMatches(slot, m.id, x => withReferee(x, brief));
     touched.add(slot);
   }
 
@@ -542,6 +634,7 @@ export function assignTableauRoundReferees(
       strip: number;
     }>,
     matchAssignments,
+    shortages: shortagesOf(result.shortages),
     unassigned: [] as Array<{
       poolNumber: number;
       conflicts: TableauRoundUnassigned['conflicts'];
@@ -556,7 +649,11 @@ export function assignTableauRoundReferees(
     for (const slot of touched) {
       patch = {
         ...patch,
-        ...slotPatch({ ...session, ...patch }, slot, { tableauMatches: slot.matches }),
+        ...slotPatch({ ...session, ...patch }, slot, {
+          tableauMatches: slot.matches,
+          consolationBrackets: slot.brackets,
+          ...(slot.plate ? { plate: slot.plate } : {}),
+        }),
       };
     }
     writeSession(ctx, competitionId, patch);

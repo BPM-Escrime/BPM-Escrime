@@ -288,6 +288,10 @@ puis les assistants dans l'ordre, puis la vidéo ; aucun rôle n'est affiché.
 - **Tableau, en-tête de chaque tour** : bouton **Affecter les arbitres** (principal, puis assistant et vidéo selon le réglage ci-dessous) ; la case **Remplacer** (menu **Options** du tableau) réaffecte aussi les matchs qui ont déjà un arbitre ; inactif quand le tour est entièrement joué ; les postes sans arbitre disponible sont signalés.
 - **Onglet Arbitres** : le principal du match se choisit dans la liste ; les autres arbitres
   s'ajoutent avec leur rôle (V pour un match de tableau seulement) et se retirent.
+- **Onglet Arbitres → Assignation Automatique** : poules ayant un match à jouer, puis chaque tour
+  de tableau (consolations et consolante comprises), par la même commande que ci-dessus. Un match
+  choisi à la main est verrouillé et garde ses arbitres ; en poule, son principal devient celui de
+  la poule.
 - Un arbitre déjà posé sur la rencontre, ou un rôle déjà pris, est refusé : « Arbitre déjà posé sur
   cette rencontre, ou rôle déjà pris ».
 - **Propriétés de l'épreuve → Arbitrage → Rôles des arbitres** : ce que l'affectation automatique

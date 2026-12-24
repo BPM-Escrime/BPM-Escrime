@@ -6,7 +6,7 @@
   « cinq opérations » dans les conséquences.)_
   _(Amendé le 2026-12-12, validé par le mainteneur après un premier contrôle ADR de #2701,
   avant tout push : motif `fencing` en
-  lecture seule, §1 — [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md).)_
+  lecture seule, §1 — [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md).)_ ; _(Amendé le 2026-12-24, validé par le mainteneur : mise en œuvre, l'écran passe par `assignReferees`, #2975.)_
 - **Date** : 2026-12-11
 - **Tickets** : #2700 ; prérequis de #1958, #2427, #2474, #2497, #2498 ; lié à #2535. S'appuie sur
   l'[ADR-0067](0067-onglet-salle-etat-temporel-journee.md) (fin estimée) et
@@ -89,8 +89,10 @@ pas de journal ([ADR-0022](0022-fonctions-du-poste-contrat.md)) :
 - Pas de tablette : l'arrivée d'un arbitre se saisit à l'écran (fenêtre Journées) ou par l'agent.
 - Requête `listRefereeAbsences({ competitionId })` : fenêtres de chaque arbitre **de l'épreuve**
   (clé : identifiant d'arbitre de l'épreuve, comme `listBusyElsewhere`), par le lien avec l'arbitre
-  de journée. L'affectation de l'écran (`RefereeManager`) applique la même règle du domaine que
-  la commande et affiche « arrive à 12:00 ». `station:admin`, sans outil MCP
+  de journée. L'écran (`RefereeManager`) affecte par la commande `assignReferees`, donc avec la
+  même règle, et affiche « arrive à 12:00 ». _(Amendé le 2026-12-24, validé par le mainteneur,
+  #2975 : remplace « L'affectation de l'écran (`RefereeManager`) applique la même règle du domaine
+  que la commande et affiche « arrive à 12:00 ». ».)_ `station:admin`, sans outil MCP
   (`list_day_unavailabilities` suffit à l'agent). _(Ajouté le 2026-12-11, réponse 6.)_
 
 ### 4. La panne reste `setStripAvailability` (réponse 3)
@@ -136,7 +138,8 @@ pas de journal ([ADR-0022](0022-fonctions-du-poste-contrat.md)) :
   `nextAvailableStart`, `windowError`, `presenceOf`, `presenceWindows`, `absentReferees`,
   `localInstant` : heure locale du poste, même calcul que `localTimeAt`, en instant ISO ;
   `localHhmm`) ; `refereeSlots.ts` (`absentForSlot` : créneau = matchs × durée
-  unitaire, commun au moteur et à l'écran). Planificateur : `PlannerStrip.closed`,
+  unitaire, lu par le moteur ; _amendé le 2026-12-24 : remplace « commun au moteur et à
+  l'écran »_). Planificateur : `PlannerStrip.closed`,
   `PlannerInput.refereeAbsences`, `PlannerEvent.closedStrips` (`dayPlanner.ts`) ; entrée construite
   par `availabilityFactsOf` et `refereesByWeapon` (`dayTimeline.ts`).
 - Stockage : migration 59, `src/database/repos/dayUnavailabilityRepo.ts` ; suppression explicite
@@ -151,8 +154,10 @@ pas de journal ([ADR-0022](0022-fonctions-du-poste-contrat.md)) :
   pistes hors service de chaque épreuve.
 - Écran : colonne Présence et « Indisponibilités prévues des pistes » de la fenêtre Journées
   (`DayUnavailabilityPanel.tsx`) ; mention « Arrive à 12:00 » dans `RefereeManager` et la
-  préparation des poules, exclusion à l'affectation automatique de `RefereeManager`
-  (`useRefereeAbsences`, `absentForSlot`, créneau `slotOfPools` commun avec la commande).
+  préparation des poules ; l'affectation automatique de `RefereeManager` passe par la commande
+  `assignReferees`, qui écarte les absents. _(Amendé le 2026-12-24, validé par le mainteneur,
+  #2975 : remplace « exclusion à l'affectation automatique de `RefereeManager`
+  (`useRefereeAbsences`, `absentForSlot`, créneau `slotOfPools` commun avec la commande) ».)_
 
 ## Réponses du mainteneur (2026-12-11, avant le code)
 
