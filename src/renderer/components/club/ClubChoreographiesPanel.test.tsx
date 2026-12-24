@@ -21,7 +21,14 @@ const api = {
   listChoreographies: vi.fn(async () => [record]),
   getChoreography: vi.fn(async () => record),
   updateChoreography: vi.fn(async () => ({ ...record, revision: 4 })),
+  importChoreography: vi.fn(async () => record),
+  exportChoreography: vi.fn(async () => ({ fileName: 'Duel.chore', content: 'w6l0w6k=' })),
 };
+const platform = vi.hoisted(() => ({
+  openFile: vi.fn(async () => ({ name: 'Été.BPCHOREO', content: 'été' })),
+  saveFile: vi.fn(async () => true),
+}));
+vi.mock('../../platform/PlatformContext', () => ({ defaultPlatform: platform }));
 
 vi.mock('../../api/clubApi', () => ({ useClubApi: () => api }));
 vi.mock('../../hooks/useTranslation', () => ({
@@ -51,5 +58,24 @@ describe('chorégraphies', () => {
     ];
     expect([id, revision]).toEqual(['h1', 3]);
     expect(doc.sequences[0].actions[0].moves[0].rightHand.technique).toBe('Estoc');
+  });
+
+  it('importe par contenu, format selon l’extension', async () => {
+    render(<ClubChoreographiesPanel clubId="c1" />);
+    fireEvent.click(screen.getByText('choreo.import'));
+    await waitFor(() =>
+      expect(api.importChoreography).toHaveBeenCalledWith('c1', 'bpchoreo', 'w6l0w6k=')
+    );
+  });
+
+  it('exporte le contenu rendu par le moteur', async () => {
+    render(<ClubChoreographiesPanel clubId="c1" />);
+    fireEvent.click(await screen.findByText('.chore'));
+    await waitFor(() =>
+      expect(platform.saveFile).toHaveBeenCalledWith(
+        expect.objectContaining({ suggestedName: 'Duel.chore', content: 'été' })
+      )
+    );
+    expect(api.exportChoreography).toHaveBeenCalledWith('h1', 'chore');
   });
 });

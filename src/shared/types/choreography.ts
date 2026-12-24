@@ -27,8 +27,3 @@ export interface ChoreographyFile {
   /** Contenu UTF-8 en base64 (ADR-0021 : jamais un chemin) */
   content: string;
 }
-
-/** Arme du Mode Club d'une discipline : escrime artistique « A », sabre laser « L » */
-export function choreographyWeapon(discipline: ChoreographyDiscipline): 'A' | 'L' {
-  return discipline === 'artistic' ? 'A' : 'L';
-}

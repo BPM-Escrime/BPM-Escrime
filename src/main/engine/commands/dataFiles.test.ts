@@ -4,6 +4,7 @@
  * .bpm (en clair, chiffrée, réouverture), archive de tireurs .bpf, photos ZIP, sauvegarde de
  * club .bpclub. Contenu base64 en entrée et en sortie, jamais de chemin.
  */
+import { emptyChoreography } from '../../../shared/domain/choreography';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import * as fs from 'fs';
 import * as os from 'os';
@@ -237,6 +238,14 @@ d('photos ZIP', () => {
 });
 
 d('Mode Club', () => {
+  it('sauvegarde .bpclub : les chorégraphies sont validées et restaurées', async () => {
+    const club = db.club.createClub({ name: 'Cercle' } as never) as { id: string };
+    db.choreographies.create(emptyChoreography('Duel'), club.id);
+    const file = await run('getClubBackupFile', { clubId: club.id });
+    await run('importClubBackup', { content: file.content, replace: true });
+    expect(db.choreographies.list(club.id).map(c => c.title)).toEqual(['Duel']);
+  });
+
   it('sauvegarde .bpclub rechargée ; club déjà présent : club_exists, sauf replace', async () => {
     const club = db.club.createClub({ name: 'Cercle' } as never) as { id: string };
     const file = await run('getClubBackupFile', { clubId: club.id });
