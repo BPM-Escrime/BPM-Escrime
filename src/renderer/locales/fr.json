@@ -5486,7 +5486,7 @@
     "backups_kind_manual": "Sauvegarde à la demande",
     "backups_create": "Créer une sauvegarde maintenant",
     "backups_creating": "Sauvegarde en cours…",
-    "backups_created": "Sauvegarde créée.",
+    "backups_created": "Sauvegarde créée le {{date}}.",
     "backups_create_failed": "Sauvegarde impossible : {{error}}"
   },
   "a11y": {

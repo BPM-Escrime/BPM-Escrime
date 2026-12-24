@@ -5486,7 +5486,7 @@
     "backups_kind_manual": "Diwar c'houlenn",
     "backups_create": "Krouiñ ur c'hopi bremañ",
     "backups_creating": "Kopiañ war-sav…",
-    "backups_created": "Kopi krouet.",
+    "backups_created": "Kopi krouet d'an {{date}}.",
     "backups_create_failed": "Kopiañ dibosupl : {{error}}"
   },
   "a11y": {

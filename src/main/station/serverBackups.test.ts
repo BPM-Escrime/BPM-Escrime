@@ -317,6 +317,84 @@ describe('sauvegarde à la demande (ADR-0107)', () => {
     expect(line).toContain('compte acc-admin');
   });
 
+  it('rotation : les plus anciennes sont retirées, les 10 plus récentes gardées (horloge normale)', async () => {
+    const { api, dir } = make({}, []);
+    fs.mkdirSync(path.join(dir, MANUAL_BACKUP_DIR), { recursive: true });
+    for (let i = 1; i <= 10; i++)
+      fs.writeFileSync(path.join(dir, MANUAL_BACKUP_DIR, MANUAL(i)), 'X');
+    const { name } = await api.create(CALLER);
+    const left = fs.readdirSync(path.join(dir, MANUAL_BACKUP_DIR));
+    expect(left).toHaveLength(MANUAL_BACKUP_KEEP);
+    expect(left).toContain(name);
+    expect(left).not.toContain(MANUAL(1));
+    expect(left).toContain(MANUAL(10));
+  });
+
+  it('espace mesuré sur le dossier de sauvegarde, créé avant la mesure ; saveAsync avant l’export', async () => {
+    const seen: { dir: string; existed: boolean }[] = [];
+    const { api, db, dir } = make(
+      {
+        freeBytes: d => {
+          seen.push({ dir: d, existed: fs.existsSync(d) });
+          return 1_000_000;
+        },
+      },
+      []
+    );
+    const calls: string[] = [];
+    db.saveAsync.mockImplementation(async () => void calls.push('save'));
+    db.exportToFile.mockImplementation(async (p: string) => {
+      calls.push('export');
+      fs.writeFileSync(p, 'COURANTE');
+    });
+    await api.create(CALLER);
+    expect(seen).toEqual([{ dir: path.join(dir, MANUAL_BACKUP_DIR), existed: true }]);
+    expect(calls).toEqual(['save', 'export']);
+  });
+
+  it('dossier impossible à créer : write_failed, journalisé avec le compte, sans chemin', async () => {
+    const error = vi.spyOn(logger, 'error');
+    const { api, userData } = make({}, []);
+    // Un fichier à la place du dossier de sauvegarde : mkdir échoue
+    fs.rmSync(path.join(userData, 'Documents'), { recursive: true, force: true });
+    fs.writeFileSync(path.join(userData, 'Documents'), 'fichier');
+    const err = await refused(api.create(CALLER));
+    expect(err).toMatchObject({ code: 'write_failed' });
+    const line =
+      error.mock.calls.map(c => String(c[1])).find(l => l.includes('[Sauvegarde]')) ?? '';
+    expect(line).toContain('compte acc-admin');
+    expect(line).not.toContain(userData);
+  });
+
+  it('refus et échec journalisés avec le compte (sans copie : compte seul)', async () => {
+    const warn = vi.spyOn(logger, 'warn');
+    const space = make({ freeBytes: () => 1 });
+    await refused(space.api.create(CALLER));
+    const line =
+      warn.mock.calls.map(c => String(c[1])).find(l => l.includes('Espace disque')) ?? '';
+    expect(line).toContain('compte acc-admin');
+    expect(line).not.toContain('BPM-Escrime-a-la-demande');
+  });
+
+  it('rotation en échec : la copie écrite reste, la création réussit', async () => {
+    const { api, dir } = make({}, []);
+    const real = fs.readdirSync;
+    let thrown = 0;
+    vi.spyOn(fs, 'readdirSync').mockImplementation(((p: fs.PathLike, ...r: unknown[]) => {
+      if (
+        String(p).endsWith(MANUAL_BACKUP_DIR) &&
+        new Error().stack?.includes('pruneDatedBackups')
+      ) {
+        thrown++;
+        throw new Error('rotation impossible');
+      }
+      return (real as (...a: unknown[]) => unknown)(p, ...r);
+    }) as typeof fs.readdirSync);
+    const { name } = await api.create(CALLER);
+    expect(thrown).toBeGreaterThan(0);
+    expect(fs.existsSync(path.join(dir, MANUAL_BACKUP_DIR, name))).toBe(true);
+  });
+
   it('jamais en même temps qu’une restauration, dans les deux sens (restore_busy)', async () => {
     let release: () => void = () => {};
     const gate = new Promise<void>(r => (release = r));
@@ -382,6 +460,12 @@ describe('câblage du processus (ADR-0106 § 5)', () => {
 
   it('mise à jour en attente : contrôle relié à updatePending', () => {
     expect(read('src/main/stationPort.ts')).toContain('updatePending(process.env)');
+  });
+
+  it('espace et taille de la base : reliés à measureDisk et à la base du poste', () => {
+    const src = read('src/main/stationPort.ts');
+    expect(src).toContain('freeBytes: dir => measureDisk(dir)?.freeBytes ?? null');
+    expect(src).toContain("path.join(opts.userDataDir(), 'bellepoule.db')");
   });
 
   it('sessions connectées : contrôle relié à la liste des sessions du serveur web', () => {

@@ -221,7 +221,11 @@ export async function runManualBackup(
   ensureManualBackupDir(userDataPath, documentsPath);
   const target = await writeDatedBackup('manual', db, userDataPath, documentsPath, now());
   const name = path.basename(target);
-  pruneDatedBackups('manual', userDataPath, documentsPath, name);
+  try {
+    pruneDatedBackups('manual', userDataPath, documentsPath, name);
+  } catch {
+    // la copie est écrite : une rotation en échec ne la remet pas en cause
+  }
   return name;
 }
 

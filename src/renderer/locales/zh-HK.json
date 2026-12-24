@@ -5486,7 +5486,7 @@
     "backups_kind_manual": "按需備份",
     "backups_create": "立即建立備份",
     "backups_creating": "備份中⋯",
-    "backups_created": "備份已建立。",
+    "backups_created": "備份已於 {{date}} 建立。",
     "backups_create_failed": "無法備份：{{error}}"
   },
   "a11y": {

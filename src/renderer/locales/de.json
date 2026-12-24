@@ -5486,7 +5486,7 @@
     "backups_kind_manual": "Auf Anforderung",
     "backups_create": "Jetzt eine Sicherung erstellen",
     "backups_creating": "Sicherung läuft …",
-    "backups_created": "Sicherung erstellt.",
+    "backups_created": "Sicherung erstellt am {{date}}.",
     "backups_create_failed": "Sicherung nicht möglich: {{error}}"
   },
   "a11y": {

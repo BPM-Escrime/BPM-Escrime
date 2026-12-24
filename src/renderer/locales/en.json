@@ -5486,7 +5486,7 @@
     "backups_kind_manual": "On demand",
     "backups_create": "Create a backup now",
     "backups_creating": "Backing up…",
-    "backups_created": "Backup created.",
+    "backups_created": "Backup created on {{date}}.",
     "backups_create_failed": "Backup failed: {{error}}"
   },
   "a11y": {

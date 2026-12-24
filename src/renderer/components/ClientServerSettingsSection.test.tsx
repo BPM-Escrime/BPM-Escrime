@@ -337,9 +337,26 @@ describe('restauration d’une sauvegarde depuis la console (ADR-0106)', () => {
   it('créer une sauvegarde : commande sans entrée, message, liste rafraîchie', async () => {
     render(<StationServerSettings />);
     fireEvent.click(await screen.findByRole('button', { name: 'Créer une sauvegarde maintenant' }));
-    expect(await screen.findByText('Sauvegarde créée.')).toBeInTheDocument();
+    expect(await screen.findByText(/Sauvegarde créée le /)).toBeInTheDocument();
     expect(createBackup).toHaveBeenCalledWith({});
     expect(listBackups).toHaveBeenCalledTimes(2);
+  });
+
+  it('erreur interne : traduite, jamais le message brut ; liste en échec sans effet sur la réussite', async () => {
+    createBackup.mockRejectedValue(new ApiError('internal', '/chemin/brut/secret'));
+    render(<StationServerSettings />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Créer une sauvegarde maintenant' }));
+    expect(await screen.findByText(/Sauvegarde impossible : /)).toBeInTheDocument();
+    expect(screen.queryByText(/secret/)).toBeNull();
+  });
+
+  it('création réussie puis liste en échec : le message de réussite reste', async () => {
+    render(<StationServerSettings />);
+    const button = await screen.findByRole('button', { name: 'Créer une sauvegarde maintenant' });
+    listBackups.mockRejectedValue(new Error('liste'));
+    fireEvent.click(button);
+    expect(await screen.findByText(/Sauvegarde créée le /)).toBeInTheDocument();
+    expect(screen.queryByText(/Sauvegarde impossible/)).toBeNull();
   });
 
   it('espace insuffisant : code traduit, pas de message brut', async () => {

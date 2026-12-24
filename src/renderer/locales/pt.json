@@ -5486,7 +5486,7 @@
     "backups_kind_manual": "A pedido",
     "backups_create": "Criar uma cópia agora",
     "backups_creating": "Cópia em curso…",
-    "backups_created": "Cópia criada.",
+    "backups_created": "Cópia criada em {{date}}.",
     "backups_create_failed": "Cópia impossível: {{error}}"
   },
   "a11y": {

@@ -5486,7 +5486,7 @@
     "backups_kind_manual": "По запросу",
     "backups_create": "Создать копию сейчас",
     "backups_creating": "Копирование…",
-    "backups_created": "Копия создана.",
+    "backups_created": "Копия создана {{date}}.",
     "backups_create_failed": "Копия невозможна: {{error}}"
   },
   "a11y": {

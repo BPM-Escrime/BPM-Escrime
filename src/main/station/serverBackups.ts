@@ -77,44 +77,45 @@ export function createServerBackups(deps: ServerBackupsDeps): ServerBackups {
   return {
     async create(caller = { account: null, sessionId: null }) {
       const by = caller.account && ACCOUNT.test(caller.account) ? caller.account : 'inconnu';
-      const refuse = (code: 'backup_no_space' | 'restore_busy', message: string): never => {
+      const refuse = (message: string): never => {
         logger.warn(LogCategory.SYSTEM, `[Sauvegarde] refusée (compte ${by}) : ${message}`);
-        throw new CommandError(code, message);
+        throw new CommandError('restore_busy', message);
       };
       if (!deps.enabled) {
         logger.warn(LogCategory.SYSTEM, `[Sauvegarde] refusée (compte ${by}) : hors image`);
       }
       guard();
-      if (running) refuse('restore_busy', 'Une restauration est en cours : réessayer ensuite.');
-      if (creating) refuse('restore_busy', 'Une sauvegarde est déjà en cours.');
+      if (running) refuse('Une restauration est en cours : réessayer ensuite.');
+      if (creating) refuse('Une sauvegarde est déjà en cours.');
       creating = true;
       try {
-        // Dossier créé avant la mesure (Pi neuf) ; au moins trois fois la base de libre
-        const dir = ensureManualBackupDir(deps.userDataDir(), deps.documentsDir());
-        const free = deps.freeBytes(dir);
-        if (free === null || free < 3 * deps.dbSize()) {
-          refuse('backup_no_space', 'Espace disque insuffisant pour sauvegarder la base.');
-        }
+        let name: string;
         try {
+          // Dossier créé avant la mesure (Pi neuf) ; au moins trois fois la base de libre
+          const dir = ensureManualBackupDir(deps.userDataDir(), deps.documentsDir());
+          const free = deps.freeBytes(dir);
+          if (free === null || free < 3 * deps.dbSize()) {
+            throw new CommandError(
+              'backup_no_space',
+              'Espace disque insuffisant pour sauvegarder la base.'
+            );
+          }
           await deps.db.saveAsync();
-          const name = await runManualBackup(
-            deps.db,
-            deps.userDataDir(),
-            deps.documentsDir(),
-            deps.now
-          );
-          logger.info(
-            LogCategory.SYSTEM,
-            `[Sauvegarde] copie « ${name} » créée par le compte ${by}`
-          );
-          return { name };
+          name = await runManualBackup(deps.db, deps.userDataDir(), deps.documentsDir(), deps.now);
         } catch (e) {
+          if (e instanceof CommandError) {
+            logger.warn(LogCategory.SYSTEM, `[Sauvegarde] refusée (compte ${by}) : ${e.message}`);
+            throw e;
+          }
+          // Message d'exception : jamais journalisé tel quel (il peut contenir un chemin)
           logger.error(
             LogCategory.SYSTEM,
-            `[Sauvegarde] échec (compte ${by}) : ${e instanceof Error ? e.message : String(e)}`
+            `[Sauvegarde] échec (compte ${by}) : écriture impossible`
           );
           throw new CommandError('write_failed', 'Écriture de la sauvegarde impossible');
         }
+        logger.info(LogCategory.SYSTEM, `[Sauvegarde] copie « ${name} » créée par le compte ${by}`);
+        return { name };
       } finally {
         creating = false;
       }
