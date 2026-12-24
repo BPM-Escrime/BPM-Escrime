@@ -67,9 +67,9 @@ demande rien au serveur (épreuves et tablettes continuent), mais elle est refus
 de la base d'espace libre, ou pendant une restauration. La copie apparaît dans la liste et se restaure comme les autres.
 
 Pour déplacer les épreuves vers un autre Raspberry Pi, utiliser l'archive chiffrée (Paramètres → confidentialité, export
-de toute la base avec mot de passe) puis son ouverture sur le nouveau Pi. Deux limites restent à vérifier sur un Pi réel : un
-fichier de plus de 750 Ko environ peut dépasser la taille de message du navigateur, et l'ouverture d'une archive peut
-remplacer les réglages du Pi neuf.
+de toute la base avec mot de passe) puis son ouverture sur le nouveau Pi. Une limite reste à vérifier sur un Pi réel : un
+fichier de plus de 750 Ko environ peut dépasser la taille de message du navigateur. L'ouverture d'une archive ne change pas
+les réglages du Pi neuf (HTTPS, interface d'écoute, dossiers, rôle par défaut) : ils restent ceux du Pi.
 
 ### Restaurer une sauvegarde depuis la console
 

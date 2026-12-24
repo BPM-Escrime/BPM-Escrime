@@ -80,7 +80,7 @@ Causes probables :
 Que faire :
 
 1. Ouvrez une session avec le compte habituel et relancez l'application.
-2. Sinon, utilisez la dernière sauvegarde `.bpm` (voir [Une compétition semble perdue](#une-compétition-semble-perdue)). Pour repartir d'une base vide, **renommez** (sans les supprimer) les fichiers `bellepoule.db` et `db-key.bin` du dossier des données (voir [Où sont les données](#où-sont-les-données)), puis relancez l'application et rouvrez la sauvegarde avec **Fichier**, **Ouvrir**. Si vous hésitez, [demandez de l'aide](#signaler-un-problème) avant de toucher aux fichiers.
+2. Sinon, utilisez la dernière sauvegarde `.bpm` (voir [Une compétition semble perdue](#une-compétition-semble-perdue)). Pour repartir d'une base vide, **renommez** (sans les supprimer) les fichiers `bellepoule.db` et `db-key.bin` du dossier des données (voir [Où sont les données](#où-sont-les-données)), puis relancez l'application et rouvrez la sauvegarde avec **Fichier**, **Ouvrir**. Les réglages (langue, modèles, dossiers) ne reviennent pas avec le fichier : réglez-les de nouveau, ou importez votre sauvegarde des paramètres. Si vous hésitez, [demandez de l'aide](#signaler-un-problème) avant de toucher aux fichiers.
 
 Ne remplacez jamais `bellepoule.db` par un autre fichier : sans la bonne clé, il serait illisible.
 
@@ -219,7 +219,7 @@ Les compétitions sont enregistrées dans une base de données du poste, distinc
 
 Toutes les 2 minutes, l'application écrit une copie complète dans le dossier de sauvegarde, sous le nom `BPM-Escrime-autosave.bpm`. Ce fichier est remplacé à chaque cycle. Par défaut, le dossier est **BPM - Escrime**, dans vos **Documents**.
 
-Si une compétition a un **dossier de sauvegarde dédié** (réglé dans ses **Propriétés**), une copie de cette seule compétition y est aussi écrite, sous un nom de la forme `titre-identifiant-autosave.bpm`.
+Si une compétition a un **dossier de sauvegarde dédié** (réglé dans ses **Propriétés**), une copie de cette seule compétition y est aussi écrite, sous un nom de la forme `titre-identifiant-autosave.bpm`. Cette copie ne contient ni les réglages ni le Mode Club.
 
 1. **Copiez tout de suite** le fichier `.bpm` ailleurs (clé USB, autre dossier). Il est écrasé toutes les 2 minutes : une compétition supprimée par erreur disparaîtrait aussi de la copie au cycle suivant.
 2. Dans l'application, cliquez sur **Fichier**, **Ouvrir…** et choisissez la copie.
