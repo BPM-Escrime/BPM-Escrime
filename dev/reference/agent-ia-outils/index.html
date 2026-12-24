@@ -6967,7 +6967,7 @@ Chaque outil accepte <code>dryRun: true</code> (rapport sans écriture). Toute �
 </tbody>
 </table>
 <h2 id="orchestration-sportive-lot-3">Orchestration sportive (lot 3)<a class="headerlink" href="#orchestration-sportive-lot-3" title="Permanent link">&para;</a></h2>
-<p>Mêmes fonctions que l'écran (<code>src/shared/utils/poolOrchestration.ts</code>, calcul du tableau), exécutées
+<p>Mêmes fonctions que l'écran (<code>src/shared/domain/pools/poolOrchestration.ts</code>, calcul du tableau), exécutées
 dans le main (<code>src/main/engine/commands/sport.ts</code>). Chaque écriture met à jour les tables <strong>et</strong> l'état de
 session, puis prévient l'écran (<code>onCompetitionEvents</code> : <code>session:changed</code>), qui le relit. L'état de
 session porte une révision : une sauvegarde de l'écran faite sur un état périmé est refusée, puis relue.</p>
