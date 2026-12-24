@@ -430,8 +430,8 @@
 | Fichier | Description | Lignes |
 |---------|-------------|--------|
 | `src/shared/types/index.ts` | Types CardGroup, CardReason, MatchMode, TargetZone, Touch | ~350 |
-| `src/shared/utils/cardSystem.ts` | Logique cartons FFE avec escalade | ~120 |
-| `src/shared/utils/suddenDeath.ts` | Mort subite challenger/timeout | ~100 |
+| `src/shared/domain/penalties/cards.ts` | Logique cartons FFE avec escalade | ~120 |
+| `src/shared/domain/match/suddenDeath.ts` | Mort subite challenger/timeout | ~100 |
 | `src/features/penalties/types/penalty.types.ts` | Types Penalty, CardType | ~80 |
 | `src/remote/referee.html` | Interface arbitre avec zones A/B/C | ~1000 |
 

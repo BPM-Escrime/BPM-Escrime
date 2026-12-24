@@ -235,7 +235,7 @@ suivent la piste seule.
 - **Carton noir** : visible seulement si `blackCardEnabled`. Statut `EXCLUDED`, motif
   enregistré.
 - **Sélecteur de motif** : option `cardAnnounce`. Le domaine (`determineCardType`,
-  `src/shared/utils/cardSystem.ts`, cartons des relais par équipes) applique t.165 à t.169
+  `src/shared/domain/penalties/cards.ts`, cartons des relais par équipes) applique t.165 à t.169
   complets ; motifs et groupes de la tablette (`src/remote/js/refereeFaults.js`) et du
   domaine : parité testée. Le motif est annoncé sur l'écran d'arène (`card_announcement`).
 - Récidive du 3ᵉ groupe au Sabre Laser : la tablette ouvre la confirmation du carton noir,
