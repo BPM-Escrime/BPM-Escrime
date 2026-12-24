@@ -3434,12 +3434,12 @@
     "sync": "Sincronização em curso…"
   },
   "scoreAuthor": {
-      "by": "Introduzido por {{name}}",
-      "server": "Servidor",
-      "station": "Posto cliente",
-      "tablet": "Tablet",
-      "agent": "Agente",
-      "device": "Aparelho de pista"
+    "by": "Introduzido por {{name}}",
+    "server": "Servidor",
+    "station": "Posto cliente",
+    "tablet": "Tablet",
+    "agent": "Agente",
+    "device": "Aparelho de pista"
   },
   "eventDay": {
     "button": "Jornadas",
@@ -5700,7 +5700,31 @@
     "plan_moves_confirm": "Confirmar e publicar",
     "plan_moves_intro": "{{n}} convocatória(s) já publicada(s) mudam, as adiantadas primeiro. Confirmar a publicação?",
     "plan_move_advanced": "Adiantada · {{title}}, {{block}}: {{from}} (pista(s) {{fromStrips}}) → {{to}} (pista(s) {{toStrips}})",
-    "plan_move_changed": "Movida · {{title}}, {{block}}: {{from}} (pista(s) {{fromStrips}}) → {{to}} (pista(s) {{toStrips}})"
+    "plan_move_changed": "Movida · {{title}}, {{block}}: {{from}} (pista(s) {{fromStrips}}) → {{to}} (pista(s) {{toStrips}})",
+    "view_resources": "Recursos",
+    "res_strips": "Pistas da jornada",
+    "res_referees": "Árbitros da jornada",
+    "res_col_strip": "Pista",
+    "res_col_bout": "Encontro",
+    "res_col_device": "Aparelho",
+    "res_col_referee": "Árbitro",
+    "res_col_count": "Assaltos arbitrados",
+    "res_col_last": "Última passagem",
+    "res_match": "Assalto {{n}}",
+    "res_strip_free": "Livre",
+    "res_strip_busy": "Ocupada",
+    "res_strip_out_of_service": "Fora de serviço",
+    "res_state_free": "Livre",
+    "res_state_busy": "A arbitrar",
+    "res_state_break": "Em pausa",
+    "res_state_absent": "Ausente",
+    "res_state_fencing": "A atirar",
+    "res_assign": "Atribuir um árbitro…",
+    "res_assign_strip": "Atribuir um árbitro à pista {{strip}}",
+    "res_no_candidate": "Nenhum árbitro livre",
+    "res_confirm": "Atribuir mesmo assim? {{list}}",
+    "res_no_strip": "Nenhuma pista",
+    "res_no_referee": "Nenhum árbitro na jornada"
   },
   "matchSchedule": {
     "planned": "≈ {{time}}",

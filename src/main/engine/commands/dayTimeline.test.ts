@@ -14,6 +14,8 @@ import type { CommandContext, StationPort } from './context';
 import { invoke } from '../api/engine';
 import { getDayTimeline, getMatchSchedule } from './dayTimeline';
 import { writeSession } from './sport';
+import { assignPoolReferee } from './refereeing';
+import { syncDay } from './eventDay';
 
 const projections = vi.hoisted(() => ({ count: 0 }));
 vi.mock('./competitionState', async importOriginal => {
@@ -114,7 +116,12 @@ d('getDayTimeline', () => {
     const comp = competition(day.id, 12, { checkIn: '08:30', start: '09:00' });
     const now = new Date(2026, 11, 12, 7, 0).getTime();
     const t = getDayTimeline(ctx, day.id, now);
-    expect(t.day).toEqual({ id: day.id, name: 'Samedi', date: '2026-12-12' });
+    expect(t.day).toEqual({
+      id: day.id,
+      name: 'Samedi',
+      date: '2026-12-12',
+      venueId: day.venueId ?? null,
+    });
     expect(t).toMatchObject({ blockedAlert: true, blockedMinutes: 10 });
     const row = t.competitions[0];
     expect(row).toMatchObject({
@@ -429,5 +436,47 @@ d('getMatchSchedule (docs/adr/0070)', () => {
     expect(schedule.matches.m02).toBe(block.start);
     const unit = (Date.parse(block.end) - Date.parse(block.start)) / 2;
     expect(Date.parse(schedule.matches.m12) - Date.parse(schedule.matches.m02)).toBe(unit);
+  });
+});
+
+d('getDayTimeline : ressources (docs/adr/0111)', () => {
+  it('poule sans principal : arbitre libre et rattaché proposé ; affecté, il est en match', () => {
+    const day = db.eventDays.createDay({ name: 'Samedi', date: '2026-12-12', stripCount: 2 });
+    const comp = competition(day.id, 3);
+    const ids = db.getFencersByCompetition(comp.id).map(f => f.id);
+    writeSession(ctx, comp.id, {
+      currentPhase: 2,
+      pools: [
+        {
+          id: 'p1',
+          number: 1,
+          fencers: ids.map(id => ({ id, status: FencerStatus.CHECKED_IN })),
+          matches: [],
+          strip: 1,
+        },
+      ],
+    });
+    // Occupation lue en base : phase et poule sur la piste 1
+    const phase = db.createPhase(comp.id, 'pool', 1, 'Poules');
+    db.createPool(phase.id, 1, 'p1');
+    db.updatePool({ id: 'p1', strip: 1, isComplete: false } as never);
+    db.eventDays.createReferee(day.id, { firstName: 'Tom', lastName: 'Roux' });
+    syncDay(db, day.id);
+
+    const before = getDayTimeline(ctx, day.id).resources;
+    expect(before.referees).toMatchObject([{ name: 'T. Roux', state: 'free' }]);
+    expect(before.strips[0]).toMatchObject({ state: 'busy', kind: 'pool', number: 1 });
+    expect(before.strips[1]).toMatchObject({ state: 'free', target: null });
+    const target = before.strips[0].target!;
+    expect(target).toMatchObject({ competitionId: comp.id, poolNumber: 1 });
+    expect(target.candidates.map(c => c.name)).toEqual(['T. Roux']);
+
+    assignPoolReferee(ctx, comp.id, {
+      poolNumber: 1,
+      refereeId: target.candidates[0].refereeId,
+    });
+    const after = getDayTimeline(ctx, day.id).resources;
+    expect(after.referees[0]).toMatchObject({ state: 'busy' });
+    expect(after.strips[0].target).toBeNull();
   });
 });

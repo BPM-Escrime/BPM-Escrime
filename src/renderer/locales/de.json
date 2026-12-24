@@ -3434,12 +3434,12 @@
     "sync": "Synchronisierung läuft…"
   },
   "scoreAuthor": {
-      "by": "Eingetragen von {{name}}",
-      "server": "Server",
-      "station": "Client-Arbeitsplatz",
-      "tablet": "Tablet",
-      "agent": "Agent",
-      "device": "Bahngerät"
+    "by": "Eingetragen von {{name}}",
+    "server": "Server",
+    "station": "Client-Arbeitsplatz",
+    "tablet": "Tablet",
+    "agent": "Agent",
+    "device": "Bahngerät"
   },
   "eventDay": {
     "button": "Turniertage",
@@ -5700,7 +5700,31 @@
     "plan_moves_confirm": "Bestätigen und veröffentlichen",
     "plan_moves_intro": "{{n}} bereits veröffentlichte Einladung(en) ändern sich, vorgezogene zuerst. Veröffentlichung bestätigen?",
     "plan_move_advanced": "Vorgezogen · {{title}}, {{block}}: {{from}} (Bahn(en) {{fromStrips}}) → {{to}} (Bahn(en) {{toStrips}})",
-    "plan_move_changed": "Verschoben · {{title}}, {{block}}: {{from}} (Bahn(en) {{fromStrips}}) → {{to}} (Bahn(en) {{toStrips}})"
+    "plan_move_changed": "Verschoben · {{title}}, {{block}}: {{from}} (Bahn(en) {{fromStrips}}) → {{to}} (Bahn(en) {{toStrips}})",
+    "view_resources": "Ressourcen",
+    "res_strips": "Bahnen des Tages",
+    "res_referees": "Kampfrichter des Tages",
+    "res_col_strip": "Bahn",
+    "res_col_bout": "Begegnung",
+    "res_col_device": "Gerät",
+    "res_col_referee": "Kampfrichter",
+    "res_col_count": "Geleitete Gefechte",
+    "res_col_last": "Letzter Einsatz",
+    "res_match": "Gefecht {{n}}",
+    "res_strip_free": "Frei",
+    "res_strip_busy": "Belegt",
+    "res_strip_out_of_service": "Außer Betrieb",
+    "res_state_free": "Frei",
+    "res_state_busy": "Im Einsatz",
+    "res_state_break": "Pause",
+    "res_state_absent": "Abwesend",
+    "res_state_fencing": "Ficht",
+    "res_assign": "Kampfrichter zuweisen…",
+    "res_assign_strip": "Kampfrichter der Bahn {{strip}} zuweisen",
+    "res_no_candidate": "Kein freier Kampfrichter",
+    "res_confirm": "Trotzdem zuweisen? {{list}}",
+    "res_no_strip": "Keine Bahn",
+    "res_no_referee": "Kein Kampfrichter an diesem Tag"
   },
   "matchSchedule": {
     "planned": "≈ {{time}}",

@@ -3434,12 +3434,12 @@
     "sync": "同步進行中…"
   },
   "scoreAuthor": {
-      "by": "由{{name}}輸入",
-      "server": "伺服器",
-      "station": "用戶端工作站",
-      "tablet": "平板",
-      "agent": "代理",
-      "device": "劍道器材"
+    "by": "由{{name}}輸入",
+    "server": "伺服器",
+    "station": "用戶端工作站",
+    "tablet": "平板",
+    "agent": "代理",
+    "device": "劍道器材"
   },
   "eventDay": {
     "button": "比賽日",
@@ -5700,7 +5700,31 @@
     "plan_moves_confirm": "確認並發佈",
     "plan_moves_intro": "{{n}} 項已發佈的通知會改變，提前的排在最前。確認發佈嗎？",
     "plan_move_advanced": "提前 · {{title}}，{{block}}：{{from}}（劍道 {{fromStrips}}）→ {{to}}（劍道 {{toStrips}}）",
-    "plan_move_changed": "已移動 · {{title}}，{{block}}：{{from}}（劍道 {{fromStrips}}）→ {{to}}（劍道 {{toStrips}}）"
+    "plan_move_changed": "已移動 · {{title}}，{{block}}：{{from}}（劍道 {{fromStrips}}）→ {{to}}（劍道 {{toStrips}}）",
+    "view_resources": "資源",
+    "res_strips": "當日劍道",
+    "res_referees": "當日裁判",
+    "res_col_strip": "劍道",
+    "res_col_bout": "賽事",
+    "res_col_device": "器材",
+    "res_col_referee": "裁判",
+    "res_col_count": "已執法場數",
+    "res_col_last": "上次執法",
+    "res_match": "第 {{n}} 場",
+    "res_strip_free": "空閒",
+    "res_strip_busy": "使用中",
+    "res_strip_out_of_service": "停用",
+    "res_state_free": "空閒",
+    "res_state_busy": "執法中",
+    "res_state_break": "休息中",
+    "res_state_absent": "缺席",
+    "res_state_fencing": "比賽中",
+    "res_assign": "指派裁判…",
+    "res_assign_strip": "指派裁判到第 {{strip}} 劍道",
+    "res_no_candidate": "沒有空閒裁判",
+    "res_confirm": "仍然指派？{{list}}",
+    "res_no_strip": "沒有劍道",
+    "res_no_referee": "當日沒有裁判"
   },
   "matchSchedule": {
     "planned": "≈ {{time}}",

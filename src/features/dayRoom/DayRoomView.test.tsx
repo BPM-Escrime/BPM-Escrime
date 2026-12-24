@@ -191,6 +191,7 @@ const timeline: DayTimeline = {
       },
     ],
   },
+  resources: { referees: [], strips: [] },
 };
 
 const hm = (iso: string) => {
