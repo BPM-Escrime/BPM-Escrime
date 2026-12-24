@@ -1,6 +1,6 @@
 # ADR-0021 — Les fonctions propres à Electron passent par `PlatformServices`
 
-- **Statut** : Acceptée ; amendée le 2026-11-30 (retrait de `file:export` / `file:import`, sans appelant, et de `file:writeSpreadsheet`, passé au contrat, #2432 ; validé par le mainteneur) ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (fichiers de données servis au rôle `admin` d'un poste en `--server`, en contenu ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui la livre) ; amendée le 2026-12-10 (`exportPdf` reçoit une demande `{ suggestedName, title? }` au lieu d'un nom seul : forme livrée au lot 4, 8b30978b8 ; nom assaini par `exportFileName`, #2635 ; chemin du PDF précisé ; validé par le mainteneur) ; amendée le 2026-12-16 par l'[ADR-0077](0077-mise-a-jour-au-demarrage-windows.md) (la mise à jour automatique au démarrage passe par le contrat ; validé par le mainteneur le 2026-12-16) ; amendée le 2026-12-17 par l'[ADR-0095](0095-image-raspberry-pi-paquet-deb-mises-a-jour.md) (mise à jour du poste serveur par le contrat en `--server`, rôle `admin` ; validé par le mainteneur le 2026-12-17 (amendement de ADR-0021 et ADR-0022 confirmé par sa réponse « Oui », #2776), formulation relue en revue de la PR ; prend effet avec le lot de code de l'ADR-0095)
+- **Statut** : Acceptée ; amendée le 2026-11-30 (retrait de `file:export` / `file:import`, sans appelant, et de `file:writeSpreadsheet`, passé au contrat, #2432 ; validé par le mainteneur) ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (fichiers de données servis au rôle `admin` d'un poste en `--server`, en contenu ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui la livre) ; amendée le 2026-12-10 (`exportPdf` reçoit une demande `{ suggestedName, title? }` au lieu d'un nom seul : forme livrée au lot 4, 8b30978b8 ; nom assaini par `exportFileName`, #2635 ; chemin du PDF précisé ; validé par le mainteneur) ; amendée le 2026-12-16 par l'[ADR-0077](0077-mise-a-jour-au-demarrage-windows.md) (la mise à jour automatique au démarrage passe par le contrat ; validé par le mainteneur le 2026-12-16) ; amendée le 2026-12-17 par l'[ADR-0095](0095-image-raspberry-pi-paquet-deb-mises-a-jour.md) (mise à jour du poste serveur par le contrat en `--server`, rôle `admin` ; validé par le mainteneur le 2026-12-17 (amendement de ADR-0021 et ADR-0022 confirmé par sa réponse « Oui », #2776), formulation relue en revue de la PR ; prend effet avec le lot de code de l'ADR-0095) ; **Amendée le 2026-12-24** par l'[ADR-0110](0110-envoi-http-gros-fichiers-console-web.md) (route d'envoi des gros fichiers) : approche choisie par le mainteneur, texte validé par le mainteneur le 2026-12-24 (réponse « Valider et pousser en draft ») ; prend effet avec le lot de code d'ADR-0110.
 - **Date** : 2026-11-22
 - **Tickets** : #1981 (lot 4), épique #1978
 
@@ -92,7 +92,9 @@ interface PlatformServices {
   tireurs `.bpf`, photos ZIP, sauvegarde de club `.bpclub`) sont des opérations du contrat
   déclarées dans `src/shared/api/contractFiles.ts` : une requête rend `{ fileName, content }`,
   une commande reçoit `content`. Le **contenu binaire voyage en base64** (chaîne bornée par zod,
-  100 Mio au plus) : même forme par IPC, JSON (MCP) et Socket.IO.
+  100 Mio au plus) : même forme par IPC, JSON (MCP) et Socket.IO, sauf, depuis la console web en
+  `--server`, pour les fichiers de plus de 512 Kio d'une liste fermée d'opérations, qui partent en
+  octets bruts par une route HTTP authentifiée. _(Amendé le 2026-12-24, [ADR-0110](0110-envoi-http-gros-fichiers-console-web.md) : remplace « même forme par IPC, JSON (MCP) et Socket.IO ».)_
 - `PlatformServices.saveFile` accepte `content: string | Uint8Array` : un texte est écrit en
   UTF-8, des octets tels quels (canal existant `file:writeContent`, navigateur : `Blob` en
   `application/octet-stream`). Le choix d'un fichier binaire est une méthode à part,
@@ -102,8 +104,8 @@ interface PlatformServices {
   `src/shared/platform/binary.ts` ; enregistrement et choix : `saveDataFile` / `openDataFile`
   (`src/renderer/api/filesApi.ts`).
 - Ce sont des fonctions du poste : droits `station:admin`, `club:read`, `club:write`, jamais
-  servies sur le réseau, sauf au rôle `admin` d'un poste en `--server` (contenu base64, jamais de
-  chemin), sans journal, sans outil MCP. _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace « jamais servies sur le réseau ».)_ Les copies en clair d'une base passent par
+  servies sur le réseau, sauf au rôle `admin` d'un poste en `--server` (contenu base64 ou, au-delà de 512 Kio, octets bruts
+  par la route d'envoi, jamais de chemin), sans journal, sans outil MCP. _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace « jamais servies sur le réseau ». Amendé le 2026-12-24, [ADR-0110](0110-envoi-http-gros-fichiers-console-web.md) : remplace « (contenu base64, jamais de chemin) ».)_ Les copies en clair d'une base passent par
   un fichier temporaire du dossier de la base, supprimé aussitôt.
 - Un import qui écrit dans une épreuve (`importFencersArchive`, `importFencerPhotos`) décode
   d'abord l'archive (asynchrone, hors transaction), puis écrit par `runCommand`
