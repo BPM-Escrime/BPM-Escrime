@@ -17,7 +17,7 @@ import { CardReason, TargetZone, Weapon, ZONE_POINTS } from '../../shared/types'
 import { TeamRow, TeamMatchRow, TeamBoutRow } from '../../shared/domain/teams/team.types';
 import { TeamTargetRule, matchRelayCap } from '../../shared/domain/teams/teamCalculations';
 import { LaserArenaBoutCap } from '../../shared/domain/teams/laserArenaCalculations';
-import { CARD_REASON_LABELS } from '../../shared/utils/cardSystem';
+import { CARD_REASON_LABELS } from '../../shared/domain/penalties/cardSystem';
 import { getAvailableReasons } from '../../shared/domain/penalties/cards';
 import type {
   PassivityCardDTO,

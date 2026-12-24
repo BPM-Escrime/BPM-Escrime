@@ -4,7 +4,7 @@
  * Licensed under GPL-3.0
  */
 
-import { MatchMode, TargetZone } from '../types';
+import { MatchMode, TargetZone } from '../../types';
 
 const CHALLENGER_THRESHOLD = 10;
 const SUDDEN_DEATH_DURATION = 30;
@@ -117,8 +117,9 @@ export function shouldEndMatch(
   return false;
 }
 
-export function drawWinner(): 'A' | 'B' {
-  return Math.random() < 0.5 ? 'A' : 'B';
+/** Tirage au sort ; hasard injecté (docs/adr/0002) */
+export function drawWinner(random: () => number): 'A' | 'B' {
+  return random() < 0.5 ? 'A' : 'B';
 }
 
 export function isSupplementaryTime(matchMode: MatchMode): boolean {

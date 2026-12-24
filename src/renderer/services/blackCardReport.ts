@@ -17,7 +17,7 @@ import type { TableauMatch } from '../../shared/domain/tableau/tableauTypes';
 import type { BlackCardReportEntry } from '../../shared/utils/pdfExport/blackCardReportPdf';
 import { isBlackCardExcluded } from '../../shared/domain/fencers/fencerStatus';
 import { getReasonsByGroupForWeapon } from '../../shared/domain/penalties/cards';
-import { CARD_REASON_LABELS } from '../../shared/utils/cardSystem';
+import { CARD_REASON_LABELS } from '../../shared/domain/penalties/cardSystem';
 import type { BpmClient } from '../../shared/api/client';
 // Types seuls : le module des schémas (zod) reste hors du chargement initial (budget du bundle)
 import type { EventSource } from '../../shared/api/events';
