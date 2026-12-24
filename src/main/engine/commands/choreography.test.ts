@@ -8,7 +8,9 @@ import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
 import type { OperationName } from '../../../shared/api/contract';
 import type { Choreography } from '../../../shared/domain/choreography';
 import { clubWeaponRefusal, filterClubData } from '../../../shared/domain/stations/clubWeapons';
+import type { StationAccountV2 } from '../../../shared/domain/stations/accountsV2';
 import { invoke } from '../api/engine';
+import { wsAccountRefusal } from '../api/wsAdapter';
 import type { CommandContext } from './context';
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
@@ -32,6 +34,24 @@ const doc = (title: string): Choreography => ({
 });
 
 describe('droits', () => {
+  it('export : commande en lecture, servie avec club:read seul à un compte limité à des armes', () => {
+    const reader = {
+      id: 'x',
+      login: 'maitre',
+      role: 'custom',
+      competitionIds: [],
+      roleIds: ['lecteur'],
+      scopes: [{ type: 'weapon', id: 'L' }],
+      customPermissions: ['club:read'],
+    } as unknown as StationAccountV2;
+    expect(
+      wsAccountRefusal('exportChoreography', { choreographyId: 'h', format: 'chore' }, reader, 's')
+    ).toBeNull();
+    expect(
+      wsAccountRefusal('deleteChoreography', { choreographyId: 'h' }, reader, 's')
+    ).not.toBeNull();
+  });
+
   it('import de fichier : refusé à un compte limité à des armes (arme dans le contenu)', () => {
     expect(clubWeaponRefusal('importChoreography', { content: '' }, new Set(['L']))).toBe(true);
   });
