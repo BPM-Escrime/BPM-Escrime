@@ -16,7 +16,7 @@ import {
 } from '../../types';
 import { referenceDuration, weaponCode, type DurationSources } from '../durations/matchDurations';
 import { compareEntryRank } from '../fencers/entryRank';
-import { estimatePhaseEta, median as medianOf } from '../../utils/phaseEta';
+import { estimatePhaseEta, median as medianOf } from '../planning/phaseEta';
 import {
   allPlacesCompetitionBouts,
   countCompetitionBouts,

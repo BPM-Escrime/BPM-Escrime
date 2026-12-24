@@ -1,6 +1,6 @@
 # ADR-0027 — Une chorégraphie est un document versionné de la bibliothèque du poste, compatible `.chore`
 
-- **Statut** : Proposée
+- **Statut** : Acceptée (2026-12-24, validée par le mainteneur en session : « Accepter + amender », « Fais les choix pour moi ») ; amendée le même jour (numéro de migration, épreuve artistique livrée par d'autres ADR)
 - **Date** : 2026-11-23
 - **Tickets** : #2164 (éditeur de chorégraphies, escrime artistique et sabre laser)
 
@@ -40,7 +40,8 @@ besoin de chercher une action précise dans la base.
    (`ChoreographySchema`, `schemaVersion: 1`). Ajouter un champ optionnel ne change pas de
    version ; une version ancienne se lit telle quelle ([ADR-0025](0025-plan-de-salle-epreuve.md),
    même principe).
-3. **Stockage** : table `choreographies` (migration 51) — `id`, `club_id` (nullable, lien
+3. **Stockage** : table `choreographies` (prochaine migration libre au moment du lot de stockage
+   _(Amendé le 2026-12-24 : remplace « migration 51 », prise par le Mode Club)_) — `id`, `club_id` (nullable, lien
    Mode Club), `title`, `discipline`, `document` (JSON texte), `revision`, `created_at`,
    `updated_at`. Une ligne par chorégraphie ; pas de tables par phrase, action ou mouvement.
 4. **Opérations du contrat** ([ADR-0008](0008-nommage-contrat.md)), droits `club:read` /
@@ -66,12 +67,19 @@ besoin de chercher une action précise dans la base.
 
 ## Conséquences
 
-- Une migration (51). L'archive `.bpclub` (sauvegarde du club) doit inclure ses chorégraphies.
+- Une migration _(Amendé le 2026-12-24 : remplace « Une migration (51) »)_. L'archive `.bpclub` (sauvegarde du club) doit inclure ses chorégraphies.
 - Une chorégraphie n'est **pas** une donnée d'épreuve : pas de journal, pas de serveur distant,
   pas d'outil MCP d'écriture tant que les droits du poste ne sont pas servis.
-- **Hors périmètre, ADR à venir** : l'épreuve « performance » (engagement d'une chorégraphie,
-  copie figée à la clôture, feuille de juge sur tablette, chrono du temps de combat, notes et
-  classement). Elle touchera le journal (événements) et le transport réseau.
+- **Hors périmètre** : l'épreuve « performance » (feuille de juge, chrono, notes, classement),
+  traitée par les ADR [0087](0087-escrime-artistique-domaine-profils.md) à
+  [0093](0093-escrime-artistique-affichage-public.md),
+  [0097](0097-escrime-artistique-comptes-juges.md) et
+  [0098](0098-escrime-artistique-saisie-distante-juges.md). La référence d'une prestation à une
+  révision figée d'un document de la bibliothèque (ADR-0087) reste à livrer.
+  _(Amendé le 2026-12-24 : remplace « Hors périmètre, ADR à venir : l'épreuve « performance »
+  (engagement d'une chorégraphie, copie figée à la clôture, feuille de juge sur tablette, chrono du
+  temps de combat, notes et classement). Elle touchera le journal (événements) et le transport
+  réseau. »)_
 - Le règlement change chaque saison : les contrôles sont datés, pas codés dans l'écran.
 - Reprise du vocabulaire viickel : GPL-3.0 des deux côtés, attribution dans le fichier source.
 

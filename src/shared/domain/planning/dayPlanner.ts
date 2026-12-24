@@ -22,7 +22,7 @@
 import type { StripRule } from '../../types/eventDay';
 import { weaponCode, type DurationSources } from '../durations/matchDurations';
 import { unitMs } from './unitDuration';
-import { DEFAULT_STRIP_RULE, stripAllows } from '../../utils/stripRules';
+import { DEFAULT_STRIP_RULE, stripAllows } from './stripRules';
 import { nextAvailableStart, type Interval } from '../availability/availability';
 import { maxStripsForPool } from '../pools/splitPool';
 

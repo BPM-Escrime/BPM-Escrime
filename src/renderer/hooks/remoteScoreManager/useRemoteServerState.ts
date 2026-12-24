@@ -18,7 +18,7 @@ import { ipcErrorText } from '../../services/ipcError';
 import { computePoolStrips } from '../../../shared/utils/poolStrips';
 import { buildSessionMatches } from '../../components/remote/sessionMatches';
 import { useStripAvailability } from '../useStripAvailability';
-import { normalizeStripRange } from '../../../shared/utils/stripRange';
+import { normalizeStripRange } from '../../../shared/domain/planning/stripRange';
 import { useRemoteViewMode } from '../../components/remote/remoteViewMode';
 import { useKioskTheme, type KioskPreset } from '../useKioskTheme';
 import {

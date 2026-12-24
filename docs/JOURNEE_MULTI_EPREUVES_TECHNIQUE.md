@@ -128,7 +128,7 @@ pour une épreuve qui a passé la piste en manuel (CYRANO.md § 2 quinquies, ADR
 Données : migration 37, `event_day_strip_rules` (`event_day_id`, `strip`, `rule` JSON) et
 `event_days.auto_assign`. Contrat d'API : `getDayStripBoard`, `assignDayStrip`, `setDayStripRule`,
 `setDayAutoAssign` (service `src/main/remote/dayStripService.ts`, branché par le port du poste) ; logique `src/main/remote/dayStripBoard.ts`
-et `stripHandover.ts` ; règles pures `src/shared/utils/stripRules.ts`.
+et `stripHandover.ts` ; règles pures `src/shared/domain/planning/stripRules.ts`.
 
 Occupation en base : requête `getDayStripOccupation({ dayId })`.
 

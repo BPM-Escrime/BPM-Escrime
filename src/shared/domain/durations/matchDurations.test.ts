@@ -16,7 +16,7 @@ import {
   withDurationOverride,
   type DurationKey,
 } from './matchDurations';
-import { estimatePhaseEta } from '../../utils/phaseEta';
+import { estimatePhaseEta } from '../planning/phaseEta';
 import { simulateFormula } from '../../utils/customRankingCalculator';
 
 const MIN = 60_000;

@@ -15,7 +15,7 @@ import { ipcErrorText } from '../../services/ipcError';
 import { useRemoteCommand } from '../useRemoteCommand';
 import { RSM_STYLES } from '../../components/remote/rsmStyles';
 import { StripRangeControls } from '../../components/remote/StripRangeControls';
-import { MAX_STRIP, stripNumbers } from '../../../shared/utils/stripRange';
+import { MAX_STRIP, stripNumbers } from '../../../shared/domain/planning/stripRange';
 import { Button } from '../../components/common/Button';
 import { RemoteScoreManagerProps } from '../../components/remote/remoteScoreManagerShared';
 import { resolveAllSourcesTheme, resolveBuiltinTheme } from '../../components/remote/builtinThemes';
