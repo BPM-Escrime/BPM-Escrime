@@ -216,7 +216,7 @@ export const refereeingOperations = {
             ),
           })
         )
-        .describe('Créneaux restés sans principal (identifiants d’arbitres)'),
+        .describe('Groupes de créneaux en manque de principaux (identifiants d’arbitres)'),
       warnings: z.array(z.string()),
       revision: Revision,
     }),
