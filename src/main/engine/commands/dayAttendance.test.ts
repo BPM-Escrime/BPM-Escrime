@@ -275,4 +275,42 @@ d('arbitres de la journée : épreuves et pointage unique (#2497)', () => {
     });
     expect(comps.map(c => db.eventLog.getRevision(c.id))).toEqual([0, 0]);
   });
+
+  it('absent au pointage de journée : affectation manuelle acceptée, sans avertissement ; rien au journal', async () => {
+    const { day, comps, ref } = setup(1);
+    for (let i = 0; i < 6; i++) {
+      db.addFencer(comps[0].id, {
+        ref: i + 1,
+        lastName: `NOM${i + 1}`,
+        firstName: `P${i + 1}`,
+        gender: Gender.MALE,
+        club: `Club${i}`,
+        nationality: 'FRA',
+        ranking: i + 1,
+        status: FencerStatus.CHECKED_IN,
+      });
+    }
+    await call('syncEventDayReferees', { dayId: day.id });
+    await call('setDayRefereeCheckIn', { dayRefereeId: ref.id, present: false });
+    const fiche = db.getRefereesByCompetition(comps[0].id)[0];
+    const { pools } = generatePools(ctx, comps[0].id, { poolCount: 1 });
+    const revision = db.eventLog.getRevision(comps[0].id);
+    await call('setRefereeAvailability', {
+      competitionId: comps[0].id,
+      refereeIds: [fiche.id],
+      available: true,
+    });
+    await call('setRefereeAvailability', {
+      competitionId: comps[0].id,
+      refereeIds: [fiche.id],
+      available: false,
+    });
+    expect(db.eventLog.getRevision(comps[0].id)).toBe(revision);
+    const out = assignPoolReferee(ctx, comps[0].id, {
+      matchId: pools[0].matches[0].id,
+      refereeId: fiche.id,
+    }) as { referee: string | null; warnings: string[] };
+    expect(out.referee).toBe('Ana Roux');
+    expect(out.warnings).toEqual([]);
+  });
 });
