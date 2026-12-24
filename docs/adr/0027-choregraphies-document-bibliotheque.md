@@ -72,9 +72,14 @@ besoin de chercher une action précise dans la base.
   pas d'outil MCP d'écriture tant que les droits du poste ne sont pas servis.
 - **Hors périmètre** : l'épreuve « performance » (feuille de juge, chrono, notes, classement),
   traitée par les ADR [0087](0087-escrime-artistique-domaine-profils.md) à
-  [0098](0098-escrime-artistique-saisie-distante-juges.md). L'engagement d'un document de la
-  bibliothèque et sa copie figée à la clôture restent à décider.
-  _(Amendé le 2026-12-24 : remplace « Hors périmètre, ADR à venir : l'épreuve « performance »… »)_
+  [0093](0093-escrime-artistique-affichage-public.md),
+  [0097](0097-escrime-artistique-comptes-juges.md) et
+  [0098](0098-escrime-artistique-saisie-distante-juges.md). La référence d'une prestation à une
+  révision figée d'un document de la bibliothèque (ADR-0087) reste à livrer.
+  _(Amendé le 2026-12-24 : remplace « Hors périmètre, ADR à venir : l'épreuve « performance »
+  (engagement d'une chorégraphie, copie figée à la clôture, feuille de juge sur tablette, chrono du
+  temps de combat, notes et classement). Elle touchera le journal (événements) et le transport
+  réseau. »)_
 - Le règlement change chaque saison : les contrôles sont datés, pas codés dans l'écran.
 - Reprise du vocabulaire viickel : GPL-3.0 des deux côtés, attribution dans le fichier source.
 
