@@ -291,7 +291,6 @@ export function createStationServer(opts: StationServerOptions): StationServer {
         req.socket ?? {}
       );
     if (guarded) app.use(networkGate(subnets, addressOf));
-    app.use(express.json({ limit: '10kb' }));
     const server = createHttpListener(app, tls);
     const openSockets = new Set<net.Socket>();
     // Refus dès la connexion TCP : aucune réponse à une adresse hors du réseau autorisé (ADR-0080)
@@ -321,6 +320,26 @@ export function createStationServer(opts: StationServerOptions): StationServer {
       guarded ? SERVER_LOCKOUT_MS : undefined
     );
     const access = new StationApiAccess(opts.accounts);
+    // Envoi HTTP des gros fichiers : `--server` seulement, après le réseau autorisé et AVANT tout
+    // analyseur de corps, pour que le jeton soit vérifié sans lire le corps (docs/adr/0110 § 1)
+    if (opts.runOverride !== undefined) {
+      access.registerUpload(
+        app,
+        {
+          db: opts.db,
+          emitChange: () => undefined,
+          get station() {
+            return opts.stationPort?.();
+          },
+          announced: opts.announced,
+        },
+        path.dirname(opts.db.getPath()),
+        opts.remoteAddressOf
+          ? address => opts.remoteAddressOf?.({ remoteAddress: address })
+          : undefined
+      );
+    }
+    app.use(express.json({ limit: '10kb' }));
     access.registerRoutes(app, {
       loginGuard,
       clientIp: req => normalizeIp(req.socket?.remoteAddress ?? 'unknown'),

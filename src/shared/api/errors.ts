@@ -104,6 +104,8 @@ export const ERRORS = {
 
   // ── conflict ──
   revision_conflict: e('conflict', 'Révision attendue périmée : relire le journal puis renvoyer'),
+  // Envoi HTTP des gros fichiers de la console web (docs/adr/0110)
+  upload_busy: e('conflict', 'Un autre envoi de fichier est en cours : réessayer à sa fin'),
   command_already_applied: e('conflict', 'Commande déjà appliquée (même commandId)'),
   login_taken: e('conflict', 'Identifiant de compte déjà pris'),
   role_name_taken: e('conflict', 'Nom de rôle déjà pris'),

@@ -113,6 +113,7 @@ journalisée). Données jointes : `revision_conflict` → `{ revision, missing }
 | `account_not_found` | not_found | Compte du multi-poste introuvable |
 | `role_not_found` | not_found | Rôle du multi-poste introuvable |
 | `revision_conflict` | conflict | Révision attendue périmée : relire le journal puis renvoyer |
+| `upload_busy` | conflict | Un autre envoi de fichier est en cours : réessayer à sa fin |
 | `command_already_applied` | conflict | Commande déjà appliquée (même commandId) |
 | `login_taken` | conflict | Identifiant de compte déjà pris |
 | `role_name_taken` | conflict | Nom de rôle déjà pris |

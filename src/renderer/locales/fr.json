@@ -5384,6 +5384,7 @@
     "unavailable": "Fonction indisponible : serveur injoignable, délai dépassé ou mode non pris en charge.",
     "restore_refused": "Restauration refusée : copie inconnue ou inutilisable. Rien n'a été remplacé.",
     "restore_busy": "Opération impossible maintenant : fermer l'épreuve, arrêter le serveur distant, déconnecter les autres sessions, attendre la fin d'une mise à jour ou d'une autre sauvegarde ou restauration, puis réessayer.",
+    "upload_busy": "Un autre envoi de fichier est en cours : réessayer à sa fin.",
     "backup_no_space": "Espace disque insuffisant pour sauvegarder la base (ou mesure indisponible). Libérer de la place puis réessayer.",
     "backup_write_failed": "Écriture de la sauvegarde impossible. Rien n'a été conservé."
   },

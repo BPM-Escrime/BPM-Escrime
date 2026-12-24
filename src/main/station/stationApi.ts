@@ -14,7 +14,13 @@ import { readCookie, sendLoginLimited, TOKEN_TTL_MS, type LoginGuard } from '../
 import { limitSockets, type DtViewLimits } from '../remote/dtView';
 import { normalizeIp } from '../remote/network';
 import type { ClientSessionInfo } from './closeGuard';
-import { registerWsApi, WS_API_NAMESPACE, type WsPrincipal } from '../engine/api/wsAdapter';
+import {
+  registerWsApi,
+  WS_API_NAMESPACE,
+  type WsApiOptions,
+  type WsPrincipal,
+} from '../engine/api/wsAdapter';
+import { registerUploadRoute, type UploadDeps } from './stationUpload';
 import { CommandError, type CommandContext } from '../engine/commands/context';
 import { stationAccounts, type StationAccounts } from '../stationAccounts';
 import { emitChangeVia } from '../mcp/mcpDomain';
@@ -192,7 +198,44 @@ export class StationApiAccess {
     const nsp = io.of(WS_API_NAMESPACE);
     this.nsp = nsp;
     // Jeton d'abord : un socket refusé n'entre pas dans le décompte par IP
-    registerWsApi(nsp, ctx, {
+    registerWsApi(nsp, ctx, this.gateOptions(ctx, serverMode, addressOf));
+    // Compte supprimé ou mot de passe changé : ses sockets sont fermés
+    this.offRevoked?.();
+    this.offRevoked =
+      this.accounts()?.onRevoked(accountId => {
+        void this.disconnectAccount(accountId);
+      }) ?? null;
+    limitSockets(nsp, limits);
+  }
+
+  /** Envoi HTTP des gros fichiers, `--server` seulement (docs/adr/0110) : même porte que /api */
+  registerUpload(
+    app: express.Application,
+    ctx: CommandContext,
+    tmpDir: string,
+    addressOf?: (address: string | undefined) => string | undefined,
+    /** Bornes de l'envoi (tests) */
+    limits: Partial<
+      Pick<UploadDeps, 'idleMs' | 'totalMs' | 'maxFileBytes' | 'maxArchiveBytes' | 'ratePerMinute'>
+    > = {}
+  ): void {
+    registerUploadRoute(app, {
+      ...limits,
+      authenticate: cookie => this.authenticate({ headers: { cookie } }),
+      gateOptions: this.gateOptions(ctx, true, addressOf),
+      ctx,
+      addressOf,
+      tmpDir,
+    });
+  }
+
+  /** Options de la porte d'un compte, communes à Socket.IO et à l'envoi HTTP */
+  private gateOptions(
+    ctx: CommandContext,
+    serverMode: boolean,
+    addressOf?: (address: string | undefined) => string | undefined
+  ): WsApiOptions {
+    return {
       // Pas d'épreuve propre : toutes celles du poste, portée du compte en écriture
       competitionId: () => undefined,
       authenticate: handshake => this.authenticate(handshake),
@@ -212,14 +255,7 @@ export class StationApiAccess {
         actor: { source: 'station', author },
         emitChange: emitChangeVia((type, id) => emitCompetitionEvent(type, id)),
       }),
-    });
-    // Compte supprimé ou mot de passe changé : ses sockets sont fermés
-    this.offRevoked?.();
-    this.offRevoked =
-      this.accounts()?.onRevoked(accountId => {
-        void this.disconnectAccount(accountId);
-      }) ?? null;
-    limitSockets(nsp, limits);
+    };
   }
 
   private async disconnectAccount(accountId: string): Promise<void> {

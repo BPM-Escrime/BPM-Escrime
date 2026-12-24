@@ -5384,6 +5384,7 @@
     "unavailable": "Funció no disponible: servidor inaccessible, temps esgotat o mode no admès.",
     "restore_refused": "Restauració rebutjada: còpia desconeguda o inutilitzable. No s'ha substituït res.",
     "restore_busy": "Impossible ara: tancar la competició, aturar el servidor remot, desconnectar les altres sessions, esperar el final d'una actualització, còpia o restauració i tornar-ho a provar.",
+    "upload_busy": "Hi ha un altre enviament de fitxer en curs: torneu-ho a provar quan acabi.",
     "backup_no_space": "Espai de disc insuficient per copiar la base (o mesura no disponible). Allibereu espai i torneu-ho a provar.",
     "backup_write_failed": "No s'ha pogut escriure la còpia. No s'ha conservat res."
   },
