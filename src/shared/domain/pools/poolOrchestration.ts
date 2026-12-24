@@ -12,23 +12,23 @@ import {
   type Pool,
   type PoolRanking,
   type Score,
-} from '../types';
-import { calculateOptimalPoolCount } from '../domain/pools/poolDistribution';
+} from '../../types';
+import { calculateOptimalPoolCount } from './poolDistribution';
 import {
   calculateOverallRanking,
   calculateOverallRankingQuest,
   calculatePoolRanking,
   calculatePoolRankingQuest,
-} from '../domain/pools/poolRanking';
-import type { PoolBoutOrderMode } from '../domain/pools/poolBoutOrder';
+} from './poolRanking';
+import type { PoolBoutOrderMode } from './poolBoutOrder';
 import {
   drawPools,
   separationOfDistribution,
   type PoolDistributionMode,
   type PoolSeparation,
-} from '../domain/pools/poolDraw';
-import { isWavesOrder } from '../domain/pools/waves';
-import { isTieAtScoreLimit } from '../domain/match/matchEndValidation';
+} from './poolDraw';
+import { isWavesOrder } from './waves';
+import { isTieAtScoreLimit } from '../match/matchEndValidation';
 
 /** Poule unique de 3 admise : o.67 ne fixe pas de minimum de tireurs pour tirer (#2666) */
 export const MIN_FENCERS_FOR_POOLS = 3;
@@ -50,9 +50,10 @@ export interface BuildPoolsOptions {
   /** Répartition de la formule (ADR-0043) */
   distribution?: PoolDistributionMode;
   newId: () => string;
-  now?: () => Date;
-  /** Tirage des positions dans la poule ; défaut Math.random */
-  random?: () => number;
+  /** Heure injectée (docs/adr/0002) */
+  now: () => Date;
+  /** Tirage des positions dans la poule, hasard injecté */
+  random: () => number;
 }
 
 /**
@@ -67,7 +68,6 @@ export function buildPools(fencers: Fencer[], options: BuildPoolsOptions): Pool[
     throw new Error(`Il faut au moins ${minFencers} tireurs pointés pour créer les poules.`);
   }
   const round = options.round ?? 1;
-  const now = options.now ?? (() => new Date());
   const poolCount =
     options.poolCount ??
     calculateOptimalPoolCount(fencers.length, options.minPerPool ?? 5, options.maxPerPool ?? 7);
@@ -81,8 +81,8 @@ export function buildPools(fencers: Fencer[], options: BuildPoolsOptions): Pool[
     boutOrder: options.boutOrder,
     round,
     newId: options.newId,
-    now,
-    random: options.random ?? Math.random,
+    now: options.now,
+    random: options.random,
   });
 }
 
@@ -136,7 +136,7 @@ export function applyScoreToPool(
   matchIndex: number,
   scores: { scoreA: Score; scoreB: Score },
   isLaserSabre: boolean,
-  now: Date = new Date()
+  now: Date
 ): Pool {
   const match: Match = {
     ...pool.matches[matchIndex],
@@ -218,7 +218,7 @@ export function applyFencerForfeit(
   fencerId: string,
   status: PoolSpecialStatus,
   isLaserSabre: boolean,
-  now: Date = new Date()
+  now: Date
 ): { pools: Pool[]; modifiedCount: number } {
   const newFencerStatus =
     status === 'abandon'

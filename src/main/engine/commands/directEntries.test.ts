@@ -43,7 +43,7 @@ import { resultsData } from './sport';
 import { sessionEntryContext } from './directEntries';
 import { initialEntryOrder, poolEntryOrder } from '../../../shared/domain/formula/directEntries';
 import { mulberry32 } from '../../../shared/domain/tableau/tableauDraw';
-import { buildPools } from '../../../shared/utils/poolOrchestration';
+import { buildPools } from '../../../shared/domain/pools/poolOrchestration';
 import { CONTRACT_MCP_TOOLS } from '../api/mcpAdapter';
 import { FFE_EPEE_2025_2026 } from '../../../shared/domain/formula/presets/ffe-2025-2026-epee';
 import { competitionResultsXml, exportResults } from './exportResults';
@@ -1518,6 +1518,7 @@ d('serpentin du premier tour sur l’ordre d’entrée figé (o.68.1, #2663)', (
       poolMaxScore: 5,
       newId: () => `id-${seed}-${n++}`,
       random: mulberry32(seed + 100),
+      now: () => new Date(),
     });
     const composition = pools.map(p => ({
       poolId: p.id,
