@@ -702,6 +702,37 @@ d('assignReferees : matchs verrouillés et consolations (docs/adr/0084 §5, #297
     expect(out.matchAssignments.map((a: any) => a.refereeId)).not.toContain(refs[0].id);
   });
 
+  it('tableau : A et V du match verrouillé gardés et occupés sur le tour', async () => {
+    const comp = setup();
+    const refs = referees(comp.id, 12);
+    toTableau(comp.id);
+    await call('setRefereeingSettings', {
+      competitionId: comp.id,
+      roles: { assistant: { fromRound: 8 }, video: { fromRound: 8 } },
+    });
+    const [locked] = quarterIds(comp.id);
+    for (const [i, role] of (['P', 'A', 'V'] as const).entries())
+      await call('assignReferee', {
+        competitionId: comp.id,
+        matchId: locked,
+        refereeId: refs[i].id,
+        role,
+      });
+    const key = `match:${comp.id}-${locked}`;
+    const before = table(comp.id).get(key);
+    const out = await call('assignReferees', {
+      competitionId: comp.id,
+      scope: 'tableauRound',
+      round: 8,
+      replace: true,
+      lockedMatchIds: [locked],
+    });
+    expect(before).toHaveLength(3);
+    expect(table(comp.id).get(key)).toEqual(before);
+    const used = out.matchAssignments.map((a: any) => a.refereeId);
+    for (const r of refs.slice(0, 3)) expect(used).not.toContain(r.id);
+  });
+
   it('tableau : consolations et consolante du même tour affectées', async () => {
     const comp = setup();
     referees(comp.id, 12);
