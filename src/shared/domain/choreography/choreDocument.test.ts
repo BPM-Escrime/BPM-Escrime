@@ -1,0 +1,265 @@
+/**
+ * Document chorégraphie ↔ .chore (docs/adr/0027 § 1, 2, 5) : écriture au format de l'éditeur
+ * viickel, champs BPM, aller-retour, schéma.
+ */
+import { describe, expect, it } from 'vitest';
+import { ChoreographySchema } from '../../api/choreographySchema';
+import {
+  parseChoreFile,
+  readChoreography,
+  writeChoreFile,
+  type Choreography,
+  type ChoreographyMove,
+} from './index';
+
+const move = (fighterId: number, extra: Partial<ChoreographyMove> = {}): ChoreographyMove => ({
+  fighterId,
+  rightHand: { technique: 'Estoc', zone: 'Zone 2', target: 0 },
+  leftHand: { technique: '', zone: '', target: 0 },
+  footwork: 'Fente',
+  force: '',
+  comment: '',
+  ...extra,
+});
+
+const doc = (extra: Partial<Choreography> = {}): Choreography => ({
+  schemaVersion: 1,
+  discipline: 'laserChoreography',
+  title: 'Duel <de> l’aube & "fin"',
+  plot: 'Deux sabreurs.\nMusique : thème.',
+  club: 'ASL',
+  duration: '03m:45s',
+  opposition: '',
+  ensemble: false,
+  fighters: [
+    { id: 1, lastName: 'Un', firstName: 'A', license: '123', captain: true },
+    { id: 2, lastName: 'Deux', firstName: 'B', license: '', captain: false },
+  ],
+  assistants: [{ lastName: 'Trois', firstName: 'C', license: '', role: 'Figurant' }],
+  sequences: [{ type: 'phrase', description: 'Salut', actions: [{ moves: [move(1), move(2)] }] }],
+  ...extra,
+});
+
+/** Ordre des éléments de la spécification (chore.xsd) */
+const tags = (xml: string, parent: string): string[] => {
+  const block = xml.slice(xml.indexOf(`<${parent}>`), xml.indexOf(`</${parent}>`));
+  return block
+    .split('\n')
+    .slice(1)
+    .filter(l => l.length - l.trimStart().length === block.split('\n')[1].search('<'))
+    .map(l => l.trim())
+    .filter(l => !l.startsWith('</'))
+    .map(l => l.slice(1).split('>')[0].replace('/', ''));
+};
+
+describe('writeChoreFile', () => {
+  const xml = writeChoreFile(doc());
+
+  it('sans champ BPM : éléments du profil d’écriture, dans l’ordre', () => {
+    expect(xml.startsWith('<?xml version="1.0" encoding="utf-8"?>\n')).toBe(true);
+    expect(xml).not.toContain('Bpm');
+    expect(tags(xml, 'ProjetChoregraphique')).toEqual([
+      'Titre',
+      'Intrigue',
+      'Duree',
+      'DureeOposition',
+      'NomDuClub',
+      'Categorie',
+      'IsMouvementEnsemble',
+      'ListeCombattants',
+      'ListeAssistants',
+      'ChoregraphieSections',
+    ]);
+    expect(tags(xml, 'Mouvement')).toEqual([
+      'CombattantID',
+      'MainDroite',
+      'ZoneMainDroite',
+      'CibleMainDroiteID',
+      'MainGauche',
+      'ZoneMainGauche',
+      'CibleMainGaucheID',
+      'Deplacement',
+      'PouvoirForce',
+      'Commentaire',
+    ]);
+  });
+
+  it('catégorie dérivée, durée vide par défaut, balise vide, échappement', () => {
+    expect(xml).toContain('<Categorie>Duel</Categorie>');
+    expect(xml).toContain('<DureeOposition>00m:00s</DureeOposition>');
+    expect(xml).toContain('<PouvoirForce/>');
+    expect(xml).toContain('<Titre>Duel &lt;de&gt; l’aube &amp; "fin"</Titre>');
+  });
+
+  it('retire les caractères interdits en XML', () => {
+    const out = writeChoreFile(doc({ title: 'a\u0000b\u000Bc\r\n' }));
+    expect(out).toContain('<Titre>abc\n</Titre>');
+  });
+
+  it('relu par le lecteur d’import (ADR-0089)', () => {
+    const p = parseChoreFile(xml);
+    expect(p.category).toBe('duel');
+    expect(p.phrases).toEqual([{ number: 1, actions: 1 }]);
+    expect(p.declaredDurationMs).toBe(225_000);
+  });
+});
+
+describe('aller-retour', () => {
+  it('conserve le document, champs BPM compris', () => {
+    const full = doc({
+      discipline: 'laserTechnical',
+      opposition: '02m:00s',
+      sequences: [
+        {
+          type: 'cell',
+          description: 'Forme 2',
+          startMs: 0,
+          endMs: 12_000,
+          pauseMs: 5_000,
+          actions: [
+            {
+              moves: [
+                move(1, {
+                  role: 'action',
+                  level: 'advanced',
+                  imposed: { form: '2', brick: '1', pass: '3' },
+                }),
+                move(2, { role: 'reaction' }),
+              ],
+            },
+          ],
+        },
+        { type: 'salute', description: '', actions: [] },
+      ],
+    });
+    expect(readChoreography(writeChoreFile(full))).toEqual(full);
+    expect(ChoreographySchema.parse(full)).toEqual(full);
+  });
+
+  it.each(['artistic', 'laserTechnical', 'laserChoreography'] as const)(
+    'discipline %s, types de séquence et niveaux',
+    discipline => {
+      const full = doc({
+        discipline,
+        opposition: '02m:00s',
+        sequences: (['phrase', 'cell', 'connection', 'stage', 'salute'] as const).map(type => ({
+          type,
+          description: type,
+          actions: [
+            {
+              moves: [move(1, { level: 'simple' }), move(2, { level: 'compound' })],
+            },
+          ],
+        })),
+      });
+      expect(readChoreography(writeChoreFile(full))).toEqual(full);
+    }
+  );
+
+  it('champs propres à BPM : balises Bpm…, sans effet sur un lecteur qui les ignore', () => {
+    const plain = doc({ opposition: '02m:00s' });
+    const rich = doc({
+      discipline: 'artistic',
+      opposition: '02m:00s',
+      sequences: [
+        {
+          type: 'cell',
+          description: 'Salut',
+          startMs: 1,
+          endMs: 2,
+          pauseMs: 3,
+          actions: [
+            {
+              moves: [
+                move(1, {
+                  role: 'action',
+                  level: 'simple',
+                  imposed: { form: '2', brick: '1', pass: '3' },
+                }),
+                move(2),
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    const xml = writeChoreFile(rich);
+    for (const tag of ['Discipline', 'Type', 'Debut', 'Fin', 'Pause', 'Role', 'Niveau', 'Impose']) {
+      expect(xml).toContain(`<Bpm${tag}>`);
+    }
+    expect(parseChoreFile(xml)).toEqual(parseChoreFile(writeChoreFile(plain)));
+
+    // Aller-retour par l'éditeur : il ne réécrit pas les balises Bpm…
+    let inImposed = false;
+    const rewritten = xml
+      .split('\n')
+      .filter(line => {
+        const l = line.trim();
+        if (l === '<BpmImpose>') inImposed = true;
+        const keep = !inImposed && !l.startsWith('<Bpm');
+        if (l === '</BpmImpose>') inImposed = false;
+        return keep;
+      })
+      .join('\n');
+    expect(rewritten).not.toContain('Bpm');
+    expect(readChoreography(rewritten)).toEqual(
+      doc({
+        opposition: '02m:00s',
+        sequences: [
+          { type: 'phrase', description: 'Salut', actions: [{ moves: [move(1), move(2)] }] },
+        ],
+      })
+    );
+  });
+
+  it('lit un fichier V1 (.NET) : espaces de noms sur la racine, champs absents', () => {
+    const v1 = `<?xml version="1.0" encoding="utf-8"?>
+<ProjetChoregraphique xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Titre>Ancien</Titre>
+  <ListeAssistants><Assistant><Nom>X</Nom></Assistant></ListeAssistants>
+  <ChoregraphieSections><PhraseDArmes><Numero>1</Numero><ListeActions><Action><NumeroAction>1</NumeroAction>
+    <Mouvements><Mouvement><CombattantID>1</CombattantID><MainDroite>Estoc</MainDroite></Mouvement></Mouvements>
+  </Action></ListeActions></PhraseDArmes></ChoregraphieSections>
+</ProjetChoregraphique>`;
+    const read = readChoreography(v1);
+    expect(read.title).toBe('Ancien');
+    expect(read.assistants[0].role).toBe('');
+    expect(read.sequences[0].actions[0].moves[0]).toMatchObject({
+      rightHand: { technique: 'Estoc', zone: '', target: 0 },
+      leftHand: { technique: '', zone: '', target: 0 },
+    });
+  });
+
+  it('trie phrases et actions, ignore doublons et mouvements sans combattant', () => {
+    const mv = (id: number, t: string) =>
+      `<Mouvement><CombattantID>${id}</CombattantID><MainDroite>${t}</MainDroite></Mouvement>`;
+    const action = (n: number, body: string) =>
+      `<Action><NumeroAction>${n}</NumeroAction><Mouvements>${body}</Mouvements></Action>`;
+    const phrase = (n: number, body: string) =>
+      `<PhraseDArmes><Numero>${n}</Numero><DescriptionSection>P${n}</DescriptionSection><ListeActions>${body}</ListeActions></PhraseDArmes>`;
+    const read = readChoreography(
+      `<ProjetChoregraphique><ChoregraphieSections>${phrase(2, '')}${phrase(
+        1,
+        action(2, mv(1, 'b')) + action(1, mv(1, 'a') + mv(1, 'doublon') + mv(0, 'x'))
+      )}</ChoregraphieSections></ProjetChoregraphique>`
+    );
+    expect(read.sequences.map(s => s.description)).toEqual(['P1', 'P2']);
+    expect(read.sequences[0].actions.map(a => a.moves.map(m => m.rightHand.technique))).toEqual([
+      ['a'],
+      ['b'],
+    ]);
+    expect(read.discipline).toBe('laserChoreography');
+  });
+
+  it('refuse une autre racine', () => {
+    expect(() => readChoreography('<Autre/>')).toThrow();
+  });
+});
+
+describe('ChoreographySchema', () => {
+  it('refuse deux combattants de même identifiant', () => {
+    const d = doc();
+    d.fighters[1].id = 1;
+    expect(ChoreographySchema.safeParse(d).success).toBe(false);
+  });
+});
