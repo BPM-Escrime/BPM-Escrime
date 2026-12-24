@@ -3070,7 +3070,7 @@
   <a href="../0084-arbitres-multiples-roles/">ADR-0084</a>, validé par le mainteneur le 2026-12-15) ;
   amendée le 2026-12-16 (plus de plafond d'arbitres par poule, <code>maxRefereesPerPool</code> ni lu ni
   écrit ; poule dédoublée : sur chaque piste son <code>P</code> puis ses <code>A</code>, ADR-0084 §1, validé par le
-  mainteneur le 2026-12-16)</li>
+  mainteneur le 2026-12-16) ; amendée le 2026-12-24 (aperçu sur <code>composition</code> : pas de verrous de match, <code>lockedMatchIds</code> refusé, #2975, validé par le mainteneur le 2026-12-24)</li>
 <li><strong>Date</strong> : 2026-12-01</li>
 <li><strong>Tickets</strong> : #2487, #2471, #1958, #1714</li>
 </ul>
@@ -3132,8 +3132,12 @@
 <li><strong>La proposition vient du moteur unique.</strong> <code>assignReferees</code> accepte <code>composition</code> (poules
   provisoires : numéro et tireurs), <strong>seulement avec <code>dryRun: true</code></strong> ; sinon refus
   <code>invalid_composition</code>.</li>
-<li>Le moteur calcule l'affectation sur ces poules, avec les réglages de l'épreuve, les verrous et
-    les arbitres occupés ailleurs dans la journée (#1714), et ne lit pas les poules en base.</li>
+<li>Le moteur calcule l'affectation sur ces poules, avec les réglages de l'épreuve et les arbitres
+    occupés ailleurs dans la journée (#1714), et ne lit pas les poules en base. Une poule qui a déjà
+    ses arbitres prévus les garde, sauf <code>replace</code>. <code>lockedMatchIds</code> est refusé avec <code>composition</code>.
+    <em>(Amendé le 2026-12-24 : remplace « Le moteur calcule l'affectation sur ces poules, avec les
+    réglages de l'épreuve, les verrous et les arbitres occupés ailleurs dans la journée (#1714), et
+    ne lit pas les poules en base. ».)</em></li>
 <li>La sortie reste celle d'<code>assignReferees</code> (affectations, manques expliqués, avertissements).</li>
 <li>Pas de nouvelle opération : la préparation, le MCP et un poste client passent par la même
     commande (<a href="../0008-nommage-contrat/">ADR-0008</a>).</li>
@@ -3198,8 +3202,10 @@
 <li><strong>Lancer les poules pour pouvoir affecter, puis relancer</strong> : la relance efface les arbitres et
   fige trop tôt la composition.</li>
 <li><strong>Calculer la proposition dans l'écran</strong> (<code>autoAssignReferees</code> importé par l'interface) : le
-  MCP et un poste client n'auraient pas les verrous ni les arbitres occupés dans la journée, lus
-  par le moteur (ADR-0014 : un seul chemin).</li>
+  MCP et un poste client n'auraient pas les arbitres occupés dans la journée, lus par le moteur
+  (ADR-0014 : un seul chemin). <em>(Amendé le 2026-12-24 : remplace « le MCP et un poste client
+  n'auraient pas les verrous ni les arbitres occupés dans la journée, lus par le moteur (ADR-0014 :
+  un seul chemin). ».)</em></li>
 <li><strong>Nouvelle requête <code>getPoolRefereeProposal</code></strong> : doublon d'<code>assignReferees</code> en aperçu, même
   moteur, même sortie.</li>
 <li><strong>Mettre les arbitres dans <code>PoolsGenerated</code></strong> : changement de format d'événement, alors que

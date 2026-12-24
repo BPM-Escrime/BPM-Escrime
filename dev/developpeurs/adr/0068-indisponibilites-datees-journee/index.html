@@ -3139,7 +3139,7 @@
   « cinq opérations » dans les conséquences.)</em>
   <em>(Amendé le 2026-12-12, validé par le mainteneur après un premier contrôle ADR de #2701,
   avant tout push : motif <code>fencing</code> en
-  lecture seule, §1 — <a href="../0071-tireur-deux-epreuves-arbitre-qui-tire/">ADR-0071</a>.)</em></li>
+  lecture seule, §1 — <a href="../0071-tireur-deux-epreuves-arbitre-qui-tire/">ADR-0071</a>.)</em> ; <em>(Amendé le 2026-12-24, validé par le mainteneur : mise en œuvre, l'écran passe par <code>assignReferees</code>, #2975.)</em></li>
 <li><strong>Date</strong> : 2026-12-11</li>
 <li><strong>Tickets</strong> : #2700 ; prérequis de #1958, #2427, #2474, #2497, #2498 ; lié à #2535. S'appuie sur
   l'<a href="../0067-onglet-salle-etat-temporel-journee/">ADR-0067</a> (fin estimée) et
@@ -3242,8 +3242,10 @@ pas de journal (<a href="../0022-fonctions-du-poste-contrat/">ADR-0022</a>) :</p
 <li>Pas de tablette : l'arrivée d'un arbitre se saisit à l'écran (fenêtre Journées) ou par l'agent.</li>
 <li>Requête <code>listRefereeAbsences({ competitionId })</code> : fenêtres de chaque arbitre <strong>de l'épreuve</strong>
   (clé : identifiant d'arbitre de l'épreuve, comme <code>listBusyElsewhere</code>), par le lien avec l'arbitre
-  de journée. L'affectation de l'écran (<code>RefereeManager</code>) applique la même règle du domaine que
-  la commande et affiche « arrive à 12:00 ». <code>station:admin</code>, sans outil MCP
+  de journée. L'écran (<code>RefereeManager</code>) affecte par la commande <code>assignReferees</code>, donc avec la
+  même règle, et affiche « arrive à 12:00 ». <em>(Amendé le 2026-12-24, validé par le mainteneur,
+  #2975 : remplace « L'affectation de l'écran (<code>RefereeManager</code>) applique la même règle du domaine
+  que la commande et affiche « arrive à 12:00 ». ».)</em> <code>station:admin</code>, sans outil MCP
   (<code>list_day_unavailabilities</code> suffit à l'agent). <em>(Ajouté le 2026-12-11, réponse 6.)</em></li>
 </ul>
 <h3 id="4-la-panne-reste-setstripavailability-réponse-3">4. La panne reste <code>setStripAvailability</code> (réponse 3)<a class="headerlink" href="#4-la-panne-reste-setstripavailability-réponse-3" title="Permanent link">&para;</a></h3>
@@ -3289,7 +3291,8 @@ pas de journal (<a href="../0022-fonctions-du-poste-contrat/">ADR-0022</a>) :</p
   <code>nextAvailableStart</code>, <code>windowError</code>, <code>presenceOf</code>, <code>presenceWindows</code>, <code>absentReferees</code>,
   <code>localInstant</code> : heure locale du poste, même calcul que <code>localTimeAt</code>, en instant ISO ;
   <code>localHhmm</code>) ; <code>refereeSlots.ts</code> (<code>absentForSlot</code> : créneau = matchs × durée
-  unitaire, commun au moteur et à l'écran). Planificateur : <code>PlannerStrip.closed</code>,
+  unitaire, lu par le moteur ; <em>amendé le 2026-12-24 : remplace « commun au moteur et à
+  l'écran »</em>). Planificateur : <code>PlannerStrip.closed</code>,
   <code>PlannerInput.refereeAbsences</code>, <code>PlannerEvent.closedStrips</code> (<code>dayPlanner.ts</code>) ; entrée construite
   par <code>availabilityFactsOf</code> et <code>refereesByWeapon</code> (<code>dayTimeline.ts</code>).</li>
 <li>Stockage : migration 59, <code>src/database/repos/dayUnavailabilityRepo.ts</code> ; suppression explicite
@@ -3304,8 +3307,10 @@ pas de journal (<a href="../0022-fonctions-du-poste-contrat/">ADR-0022</a>) :</p
   pistes hors service de chaque épreuve.</li>
 <li>Écran : colonne Présence et « Indisponibilités prévues des pistes » de la fenêtre Journées
   (<code>DayUnavailabilityPanel.tsx</code>) ; mention « Arrive à 12:00 » dans <code>RefereeManager</code> et la
-  préparation des poules, exclusion à l'affectation automatique de <code>RefereeManager</code>
-  (<code>useRefereeAbsences</code>, <code>absentForSlot</code>, créneau <code>slotOfPools</code> commun avec la commande).</li>
+  préparation des poules ; l'affectation automatique de <code>RefereeManager</code> passe par la commande
+  <code>assignReferees</code>, qui écarte les absents. <em>(Amendé le 2026-12-24, validé par le mainteneur,
+  #2975 : remplace « exclusion à l'affectation automatique de <code>RefereeManager</code>
+  (<code>useRefereeAbsences</code>, <code>absentForSlot</code>, créneau <code>slotOfPools</code> commun avec la commande) ».)</em></li>
 </ul>
 <h2 id="réponses-du-mainteneur-2026-12-11-avant-le-code">Réponses du mainteneur (2026-12-11, avant le code)<a class="headerlink" href="#réponses-du-mainteneur-2026-12-11-avant-le-code" title="Permanent link">&para;</a></h2>
 <ol>

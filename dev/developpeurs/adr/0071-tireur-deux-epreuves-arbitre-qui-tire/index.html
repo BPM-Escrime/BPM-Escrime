@@ -3134,7 +3134,9 @@
 <h1 id="adr-0071--tireur-inscrit-dans-deux-épreuves-du-jour-arbitre-qui-tire--identité-commune-alertes-du-plan-arbitre-retiré-pendant-sa-poule">ADR-0071 — Tireur inscrit dans deux épreuves du jour, arbitre qui tire : identité commune, alertes du plan, arbitre retiré pendant sa poule<a class="headerlink" href="#adr-0071--tireur-inscrit-dans-deux-épreuves-du-jour-arbitre-qui-tire--identité-commune-alertes-du-plan-arbitre-retiré-pendant-sa-poule" title="Permanent link">&para;</a></h1>
 <ul>
 <li><strong>Statut</strong> : Proposée. Principes validés par le mainteneur le 2026-12-12 (réponses ci-dessous),
-  avant le code ; acceptée au merge de la PR de #2701 (revue du mainteneur)</li>
+  avant le code ; acceptée au merge de la PR de #2701 (revue du mainteneur)
+  <em>(Amendé le 2026-12-24, validé par le mainteneur : §4, l'écran passe par <code>assignReferees</code>,
+  #2975.)</em></li>
 <li><strong>Date</strong> : 2026-12-12</li>
 <li><strong>Tickets</strong> : #2701 ; s'appuie sur l'<a href="../0068-indisponibilites-datees-journee/">ADR-0068</a>
   (fenêtres d'indisponibilité des arbitres), l'<a href="../0069-vue-plan-salle-journee/">ADR-0069</a> (plan
@@ -3194,9 +3196,12 @@
 <li>le planificateur (capacité de l'arme, charge des arbitres) ;</li>
 <li>l'affectation automatique et à la main (<code>assignReferees</code>, <code>assignReferee</code>) : arbitre écarté,
     avertissement « tire en … à HH:MM » (heure de son créneau de tireur) ;</li>
-<li>l'affectation de l'écran (<code>listRefereeAbsences</code>) : arbitre écarté par la même règle ; sa
-    mention de présence donne la fenêtre, échauffement compris, et son motif :
-    « Indisponible HH:MM–HH:MM (tire) » ;</li>
+<li>l'affectation de l'écran (<code>RefereeManager</code>) passe par <code>assignReferees</code> : même règle ; sa
+    mention de présence (<code>listRefereeAbsences</code>) donne la fenêtre, échauffement compris, et son
+    motif : « Indisponible HH:MM–HH:MM (tire) » ; <em>(Amendé le 2026-12-24, validé par le
+    mainteneur, #2975 : remplace « l'affectation de l'écran (<code>listRefereeAbsences</code>) : arbitre
+    écarté par la même règle ; sa mention de présence donne la fenêtre, échauffement compris, et
+    son motif : « Indisponible HH:MM–HH:MM (tire) » ; ».)</em></li>
 <li>l'écran de la journée (alerte <code>referee_fencing</code>).</li>
 <li>Le créneau de poule vient du plan, qui dépend de la capacité : <strong>deux passes</strong> du planificateur
   dans <code>dayPlanOf</code>, la première pour les créneaux, la seconde (avec les fenêtres <code>fencing</code>) fait

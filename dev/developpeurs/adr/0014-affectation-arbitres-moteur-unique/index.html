@@ -3060,7 +3060,7 @@
   <a href="../0084-arbitres-multiples-roles/">ADR-0084</a>, validé par le mainteneur le 2026-12-15) ;
   amendée le 2026-12-16 (<code>assignReferees</code> <code>scope: 'tableauRound'</code> livré, ADR-0084 §5 ;
   <code>assignReferee</code> sur une poule dédoublée : <code>P</code> ou <code>A</code> sur la piste désignée, ADR-0084 §1, §5 ;
-  validé par le mainteneur le 2026-12-16)</li>
+  validé par le mainteneur le 2026-12-16) ; amendée le 2026-12-24 (verrous manuels fournis par l'écran, <code>lockedMatchIds</code>, <a href="../0084-arbitres-multiples-roles/">ADR-0084</a> §5, #2975, validé par le mainteneur le 2026-12-24)</li>
 <li><strong>Date</strong> : 2026-11-20</li>
 <li><strong>Tickets</strong> : #1959, #1958, #1714, #1979</li>
 </ul>
@@ -3136,14 +3136,19 @@ un arbitre différent.</p>
 <li>Ce n'est pas un réglage de formule (<a href="../0012-formule-domaine/">ADR-0012</a> ne s'applique pas).</li>
 <li>Défaut : <code>DEFAULT_NEUTRALITY</code> et <code>DEFAULT_MATCHING_WEIGHTS</code>.</li>
 <li><strong>Une commande</strong> <code>assignReferees</code> dans le contrat (<a href="../0008-nommage-contrat/">ADR-0008</a>).</li>
-<li>Entrée : <code>{ competitionId, scope: 'pools' | 'tableauRound', round?, replace?, dryRun, expectedRevision }</code>.
+<li>Entrée : <code>{ competitionId, scope: 'pools' | 'tableauRound', round?, replace?, lockedMatchIds?, dryRun, expectedRevision }</code>.
+    <em>(Amendé le 2026-12-24 : remplace « Entrée : <code>{ competitionId, scope: 'pools' | 'tableauRound',
+    round?, replace?, dryRun, expectedRevision }</code>. ».)</em>
     <em>(Ajouté le 2026-12-16 : <code>scope: 'tableauRound'</code> livré, <code>round</code> = taille du tour ; principaux,
     puis assistant et vidéo selon le réglage des rôles, <a href="../0084-arbitres-multiples-roles/">ADR-0084</a>
     §3-5.)</em></li>
 <li>Sortie : affectations, manques expliqués (condition de Hall), conflits.</li>
 <li>Elle écrit toutes les affectations <strong>dans une transaction</strong>.</li>
-<li>Les verrous manuels et les arbitres occupés ailleurs dans la journée (#1714) sont lus par le
-    moteur, pas fournis par l'écran.</li>
+<li>Les arbitres occupés ailleurs dans la journée (#1714) sont lus par le moteur, pas fournis par
+    l'écran. Les verrous manuels, propres à la session de l'écran et non enregistrés, sont fournis
+    par <code>lockedMatchIds</code> (<a href="../0084-arbitres-multiples-roles/">ADR-0084</a> §5). <em>(Amendé le
+    2026-12-24 : remplace « Les verrous manuels et les arbitres occupés ailleurs dans la journée
+    (#1714) sont lus par le moteur, pas fournis par l'écran. ».)</em></li>
 <li>L'affectation manuelle d'un arbitre est une seconde commande, <code>assignReferee</code>
     (<code>{ matchId | poolId, refereeId, role? }</code> : <code>P</code> par défaut, remplace le principal ; <code>A</code> ou
     <code>V</code> ajoute l'arbitre dans ce rôle ou l'y déplace ; poule dédoublée : <code>strip</code> désigne la
