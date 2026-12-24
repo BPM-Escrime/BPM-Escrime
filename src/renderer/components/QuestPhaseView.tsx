@@ -22,7 +22,7 @@ import {
   validateQuestSchedule,
   QuestFight,
   OpponentConstraint,
-} from '../../shared/utils/questScheduler';
+} from '../../shared/domain/planning/questScheduler';
 import { calculateQuestRoundRanking } from '../../shared/domain/pools/poolRanking';
 import { formatRatio } from '../../shared/utils/poolCalculations';
 import PoolView from './PoolView';
