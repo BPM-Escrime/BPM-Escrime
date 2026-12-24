@@ -293,7 +293,8 @@ d('arbitres de la journée : épreuves et pointage unique (#2497)', () => {
     await call('syncEventDayReferees', { dayId: day.id });
     await call('setDayRefereeCheckIn', { dayRefereeId: ref.id, present: false });
     const fiche = db.getRefereesByCompetition(comps[0].id)[0];
-    const { pools } = generatePools(ctx, comps[0].id, { poolCount: 1 });
+    generatePools(ctx, comps[0].id, { poolCount: 1 });
+    const { pools } = db.getSessionState(comps[0].id) as { pools: { matches: { id: string }[] }[] };
     const revision = db.eventLog.getRevision(comps[0].id);
     await call('setRefereeAvailability', {
       competitionId: comps[0].id,
