@@ -13,7 +13,7 @@ import {
   Weapon,
   type PoolRanking,
 } from '../../../shared/types';
-import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from '../../../shared/domain/formula/defaults';
 import {
   flatSettingsOf,
   formulaOf,

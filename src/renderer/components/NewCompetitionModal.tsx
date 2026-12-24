@@ -11,7 +11,7 @@ import { createDefaultCustomFormula } from '../../shared/utils/tournamentTemplat
 import { FormulaBuilder } from './formula/FormulaBuilder';
 import { formatDay } from '../../shared/utils/localeFormat';
 import { Button } from './common/Button';
-import { buildDefaultCompetitionSettings } from '../../shared/utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from '../../shared/domain/formula/defaults';
 import CompetitionPropertiesModal from './CompetitionPropertiesModal';
 import { Settings } from 'lucide-react';
 import FederalImportPanel from './FederalImportPanel';

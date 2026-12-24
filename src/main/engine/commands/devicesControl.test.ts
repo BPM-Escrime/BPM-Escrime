@@ -18,7 +18,7 @@ import type {
   StripLastSend,
   StripPanel,
 } from '../../../shared/types/stripDevice';
-import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from '../../../shared/domain/formula/defaults';
 import type { CommandContext, DevicesPort } from './context';
 import { invoke } from '../api/engine';
 

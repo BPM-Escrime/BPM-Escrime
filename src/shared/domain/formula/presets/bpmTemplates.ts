@@ -15,7 +15,7 @@
 
 import { rapieresFormula } from '../rapieresFormula';
 import { Category, CompetitionSettings, Weapon } from '../../../types';
-import { buildDefaultCompetitionSettings } from '../../../utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from '../defaults';
 import { createDefaultCustomFormula } from '../../../utils/tournamentTemplates';
 import { draftFromSettings } from '../formulaDraft';
 import { normalizeCustomFormula } from '../formulaFrieze';

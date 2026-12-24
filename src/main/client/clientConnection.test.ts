@@ -17,7 +17,7 @@ import { hasNodeSqlite } from '../../database/testing/nodeSqliteDatabase';
 import { Category, FencerStatus, Gender, Weapon } from '../../shared/types';
 import { invoke } from '../engine/api/engine';
 import { listMatches } from '../engine/commands/sport';
-import { buildDefaultCompetitionSettings } from '../../shared/utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from '../../shared/domain/formula/defaults';
 import { LoginGuard } from '../remote/auth';
 import { StationApiAccess } from '../station/stationApi';
 import { createStationAccounts, type StationAccounts } from '../stationAccounts';

@@ -7,7 +7,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { Category, CompetitionSettings, Weapon } from '../../shared/types';
-import { buildDefaultCompetitionSettings } from '../../shared/utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from '../../shared/domain/formula/defaults';
 import {
   coupledFormula,
   formulaOf,

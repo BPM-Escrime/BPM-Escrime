@@ -8,7 +8,7 @@ import { DatabaseManager } from '../../../database';
 import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
 import { Category, FencerStatus, Gender, Weapon } from '../../../shared/types';
 import type { DayUnavailability } from '../../../shared/types/eventDay';
-import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from '../../../shared/domain/formula/defaults';
 import type { CommandContext } from './context';
 import { invoke } from '../api/engine';
 import { getDayTimeline } from './dayTimeline';

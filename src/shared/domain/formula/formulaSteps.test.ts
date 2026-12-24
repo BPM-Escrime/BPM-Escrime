@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Category, CompetitionSettings, Weapon } from '../../types';
-import { buildDefaultCompetitionSettings } from '../../utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from './defaults';
 import { formulaOf } from './formulaV2';
 import { applyOperationsV2 } from './formulaV2Operations';
 import { formulaSegment, formulaSteps, startsWithTableau, stoppedTableauOf } from './formulaSteps';

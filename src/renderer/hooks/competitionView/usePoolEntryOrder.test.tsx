@@ -24,7 +24,7 @@ import {
 import { initialEntryOrder, poolEntryOrder } from '../../../shared/domain/formula/directEntries';
 import { mulberry32 } from '../../../shared/domain/tableau/tableauDraw';
 import { buildPools } from '../../../shared/domain/pools/poolOrchestration';
-import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from '../../../shared/domain/formula/defaults';
 import { DatabaseManager } from '../../../database';
 import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
 import type { CommandContext } from '../../../main/engine/commands/context';

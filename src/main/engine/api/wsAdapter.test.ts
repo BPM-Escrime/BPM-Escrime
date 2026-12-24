@@ -9,7 +9,7 @@ import { io, type Socket as ClientSocket } from 'socket.io-client';
 import { DatabaseManager } from '../../../database';
 import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
 import { Category, Gender, Weapon } from '../../../shared/types';
-import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from '../../../shared/domain/formula/defaults';
 import type { ApiEnvelope } from '../../../shared/api/client';
 import { createPublicParser, setNameMasking } from '../../remote/publicDto';
 import type { StationAccount } from '../../../shared/domain/stations/roles';

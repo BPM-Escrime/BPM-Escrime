@@ -15,7 +15,7 @@ import {
 import {
   buildDefaultCompetitionSettings,
   getFallbackCompetitionSettings,
-} from '../../../shared/utils/defaultCompetitionSettings';
+} from '../../../shared/domain/formula/defaults';
 import { CommandError, type CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
 import { drawDone } from './fencers';

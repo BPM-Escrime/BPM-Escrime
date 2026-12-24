@@ -15,7 +15,7 @@ import {
   QuestPhaseConfig,
   Weapon,
 } from '../../types';
-import { getFallbackCompetitionSettings } from '../../utils/defaultCompetitionSettings';
+import { getFallbackCompetitionSettings } from './defaults';
 import { getCoherenceIssues, CoherenceIssue } from './formulaCoherence';
 
 /** Plafond de tours de poules, aligné sur la validation base (database/validation.ts) */

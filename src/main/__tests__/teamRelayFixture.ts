@@ -6,7 +6,7 @@
  */
 import { DatabaseManager } from '../../database';
 import { Category, FencerStatus, Gender, type Weapon } from '../../shared/types';
-import { buildDefaultCompetitionSettings } from '../../shared/utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from '../../shared/domain/formula/defaults';
 import { projectCompetition } from '../../shared/domain/journal/projectCompetition';
 import { compareWithState, stateView } from '../../shared/domain/journal/compareWithState';
 import { invokeCommandSync } from '../engine/api/engine';

@@ -3,10 +3,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { maxScoreLimits, validateFormulaSettings } from './validateFormulaSettings';
-import {
-  buildDefaultCompetitionSettings,
-  getFallbackCompetitionSettings,
-} from '../../utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings, getFallbackCompetitionSettings } from './defaults';
 import { Category, Weapon, type CompetitionSettings } from '../../types';
 
 const base = () =>
