@@ -1,6 +1,6 @@
 # ADR-0113 — Le compagnon mobile de l'arbitre est une application Capacitor, en lecture seule, reliée au serveur du poste
 
-- **Statut** : Proposée
+- **Statut** : Acceptée (texte validé par le mainteneur le 2026-12-24, réponse « Je valide, continue », PR #3001)
 - **Date** : 2026-12-24
 - **Tickets** : #2885 ; s'appuie sur #2702, #2497
 
