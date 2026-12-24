@@ -9,7 +9,7 @@ import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCo
 import type { CommandContext } from './context';
 import { invoke } from '../api/engine';
 import { effectiveSettings } from './sport';
-import { validatePoolScore } from '../../../shared/utils/poolOrchestration';
+import { validatePoolScore } from '../../../shared/domain/pools/poolOrchestration';
 import {
   flatSettingsOf,
   formulaFromCustom,

@@ -8,7 +8,7 @@
 import { overallRankingOf } from './overallRanking';
 import { clearBarrageScore } from './barrage';
 import { MatchStatus, type Pool } from '../../../shared/types';
-import { computePoolRankingFor } from '../../../shared/utils/poolOrchestration';
+import { computePoolRankingFor } from '../../../shared/domain/pools/poolOrchestration';
 import {
   deriveFirstRound,
   isBracketComplete,

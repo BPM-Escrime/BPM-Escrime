@@ -15,7 +15,7 @@ import {
   computeOverallRankingFor,
   computePoolRankingFor,
   MIN_FENCERS_FOR_POOLS,
-} from '../../shared/utils/poolOrchestration';
+} from '../../shared/domain/pools/poolOrchestration';
 import { useTranslation } from './useTranslation';
 import { areAllPoolsComplete as allPoolsComplete } from '../../shared/domain/pools/poolCompletion';
 import { closingRanking, overallPoolRanking } from '../../shared/domain/pools/roundSeeding';
@@ -105,6 +105,8 @@ export const usePoolManagement = ({
         poolMaxScore: poolMaxScoreFor(round),
         round,
         newId: () => crypto.randomUUID(),
+        now: () => new Date(),
+        random: Math.random,
       });
 
       setPools(generatedPools);
@@ -147,7 +149,8 @@ export const usePoolManagement = ({
           updatedPools[poolIndex],
           matchIndex,
           buildMatchScores(scoreA, scoreB, winnerOverride, specialStatus, priority),
-          isLaserSabre
+          isLaserSabre,
+          new Date()
         );
         const pool = correction
           ? {
@@ -284,7 +287,8 @@ export const usePoolManagement = ({
           prevPools,
           fencerId,
           status,
-          isLaserSabre
+          isLaserSabre,
+          new Date()
         );
 
         // Recalculer le classement général (tous les tours cumulés)

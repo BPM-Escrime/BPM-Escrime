@@ -41,7 +41,7 @@ import {
   buildMatchScores,
   computePoolRankingFor,
   validatePoolScore,
-} from '../../../shared/utils/poolOrchestration';
+} from '../../../shared/domain/pools/poolOrchestration';
 import { allowsVictoryTieBreak } from '../../../shared/domain/ranking/tieBreak';
 import { CommandError, type CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
@@ -509,7 +509,7 @@ export function recordBarrageScore(
     undefined,
     input.priority
   );
-  const pool = applyScoreToPool(state.pool, index, scores, false);
+  const pool = applyScoreToPool(state.pool, index, scores, false, new Date());
   const match = pool.matches[index];
   const winnerId = scores.scoreA.isVictory
     ? (match.fencerA?.id ?? null)
@@ -678,7 +678,13 @@ export function barragesFromFacts(
             ? ('A' as const)
             : ('B' as const)
           : undefined;
-      pool = applyScoreToPool(pool, index, buildMatchScores(r.scoreA, r.scoreB, winner), false);
+      pool = applyScoreToPool(
+        pool,
+        index,
+        buildMatchScores(r.scoreA, r.scoreB, winner),
+        false,
+        new Date()
+      );
     }
     const state: BarrageState = {
       barrageId: fact.barrageId,
