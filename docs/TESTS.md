@@ -122,10 +122,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 43 | 390 |
-| `src/main/` | 275 | 2801 |
+| `src/main/` | 275 | 2816 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 70 | 389 |
-| `src/renderer/components/` | 235 | 1620 |
+| `src/renderer/components/` | 235 | 1624 |
 | E2E Playwright (`e2e/`) | 30 | 71 |
 | `src/remote/` | 75 | 586 |
 | `src/renderer/api/` | 10 | 48 |
@@ -144,9 +144,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1085** | **9606** |
+| **Total** | **1085** | **9625** |
 
-Unitaires : 1055 fichiers, 9535 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1055 fichiers, 9554 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -5318,7 +5318,7 @@ Unitaires : 1055 fichiers, 9535 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - n'écrit ni rôle ni mot de passe, ni journal de sécurité ; journal ordinaire sans secret (§§ 6, 7)
   - sans adresse d’appelant (hors réseau) : plage refusée
 - **contrat du poste**
-  - 95 opérations (dont 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage\_accounts, tous avec un gestionnaire
+  - 96 opérations (dont 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage\_accounts, tous avec un gestionnaire
 - **listPlaceSuggestions (docs/adr/0026)**
   - texte nettoyé transmis au port, langue par défaut fr
   - texte trop court : refus du contrat ; poste sans service : indisponible
@@ -7746,7 +7746,7 @@ Unitaires : 1055 fichiers, 9535 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/station/serverBackups.test.ts</code> — 20 tests</summary>
+<summary><code>src/main/station/serverBackups.test.ts</code> — 35 tests</summary>
 
 - **liste**
   - copies des deux dossiers, avec leur sorte ; hors image : unavailable
@@ -7765,10 +7765,26 @@ Unitaires : 1055 fichiers, 9535 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - rotation aussi après un refus de copie inutilisable : jamais plus de 3 copies de sécurité
   - comptes du poste non touchés par une restauration
   - journal : un refus porte le compte auteur, jamais le nom saisi par le client
+- **sauvegarde à la demande (ADR-0107)**
+  - copie datée dans a-la-demande/, nom retourné, relue par la liste avec kind manual
+  - sans refus si le serveur est utilisé : épreuve ouverte, autre session
+  - rotation : 10 gardées et JAMAIS la copie créée, même horloge reculée
+  - espace insuffisant (moins de 3 fois la base) ou mesure indisponible : backup\_no\_space, aucune copie
+  - échec d’écriture : write\_failed, aucun fichier partiel, message brut jamais transmis
+  - hors image : unavailable, refus journalisé avec le compte seul
+  - rotation : les plus anciennes sont retirées, les 10 plus récentes gardées (horloge normale)
+  - espace mesuré sur le dossier de sauvegarde, créé avant la mesure ; saveAsync avant l’export
+  - dossier impossible à créer : write\_failed, journalisé avec le compte, sans chemin
+  - refus et échec journalisés avec le compte (sans copie : compte seul)
+  - rotation en échec : la copie écrite reste, la création réussit
+  - jamais en même temps qu’une restauration, dans les deux sens (restore\_busy)
+  - journal : compte auteur et nom de la copie, identifiants seulement
+  - une copie à la demande se restaure comme les autres (nom relu dans la liste)
 - **câblage du processus (ADR-0106 § 5)**
   - sortie à code non nul, relancée par le service (Restart=on-failure)
   - serveur distant actif (épreuve, entraînement) : refus câblé sur le registre
   - mise à jour en attente : contrôle relié à updatePending
+  - espace et taille de la base : reliés à measureDisk et à la base du poste
   - sessions connectées : contrôle relié à la liste des sessions du serveur web
   - épreuve ouverte ou servie : contrôle relié à isCompetitionBusy
 
@@ -9428,7 +9444,7 @@ Unitaires : 1055 fichiers, 9535 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/ClientServerSettingsSection.test.tsx</code> — 24 tests</summary>
+<summary><code>src/renderer/components/ClientServerSettingsSection.test.tsx</code> — 28 tests</summary>
 
 - **mode serveur (docs/adr/0029)**
   - désactivé par défaut, port 8065 ; activé : adresse, empreinte en infobulle
@@ -9450,7 +9466,11 @@ Unitaires : 1055 fichiers, 9535 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - confirmer : commande avec le NOM de la copie (jamais un chemin), redémarrage annoncé
   - refus du serveur utilisé : code traduit, pas de message brut
   - hors image : aucune liste demandée, section absente
-  - hors image ou sans copie : section absente
+  - sans copie : la section reste, avec le bouton de création (image seulement)
+  - créer une sauvegarde : commande sans entrée, message, liste rafraîchie
+  - erreur interne : traduite, jamais le message brut
+  - création réussie puis liste en échec : le message de réussite reste
+  - espace insuffisant : code traduit, pas de message brut
 - **comptes des postes clients (docs/adr/0029)**
   - sans compte : poste seul ; compte créé pour toutes les épreuves
   - rôle présélectionné à la création : le rôle par défaut du poste (ADR-0099 § 3)
