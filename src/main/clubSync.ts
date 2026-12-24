@@ -8,6 +8,7 @@
  * État de référence (`lastDbHash` / `lastFileHash`) : empreintes du contenu à la dernière
  * synchro ; elles disent qui a changé quoi depuis, sans horodatage (fiable entre postes).
  */
+import { parseChoreographyJson } from '../shared/api/choreographySchema';
 import * as crypto from 'crypto';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -245,7 +246,7 @@ export class ClubSyncService {
       } else if (action === 'import' && fileBuf && fileHash) {
         const data = (await decodeClubBackup(fileBuf)) as ClubBackup;
         if (data.clubId !== clubId) throw new Error('Le fichier appartient à un autre club');
-        this.db.clubBackup.importClub(data, club !== null);
+        this.db.clubBackup.importClub(data, club !== null, parseChoreographyJson);
         const reimported = this.db.clubBackup.exportClub(clubId);
         entry.lastDbHash = hashClubContent(reimported);
         entry.lastFileHash = fileHash;

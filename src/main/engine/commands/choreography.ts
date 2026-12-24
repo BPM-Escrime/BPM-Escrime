@@ -7,11 +7,11 @@ import type { z } from 'zod';
 import { ChoreographySchema } from '../../../shared/api/choreographySchema';
 import type { choreographyOperations } from '../../../shared/api/contractChoreography';
 import {
+  choreographyWeapon,
   readChoreography,
   writeChoreFile,
   type Choreography,
 } from '../../../shared/domain/choreography';
-import type { ChoreographyRecord } from '../../../shared/types/choreography';
 import { CommandError, type CommandContext } from './context';
 import { refusing } from './refusal';
 
@@ -24,9 +24,13 @@ type Handlers = {
 };
 
 const repo = (ctx: CommandContext) => ctx.db.choreographies;
+const withWeapon = <T extends { discipline: Choreography['discipline'] }>(found: T) => ({
+  ...found,
+  weapon: choreographyWeapon(found.discipline),
+});
 const refuse = <T>(fn: () => T): T => refusing('club_refused', fn);
 
-function existing(ctx: CommandContext, id: string): ChoreographyRecord {
+function existing(ctx: CommandContext, id: string) {
   const found = repo(ctx).get(id);
   if (!found) throw new CommandError('club_refused', 'Chorégraphie introuvable');
   return found;
@@ -52,10 +56,14 @@ function fileName(title: string, extension: string): string {
 }
 
 export const choreographyHandlers: Handlers = {
-  listChoreographies: (ctx, { clubId }) => refuse(() => repo(ctx).list(clubId)),
-  getChoreography: (ctx, { choreographyId }) => refuse(() => repo(ctx).get(choreographyId)),
+  listChoreographies: (ctx, { clubId }) => refuse(() => repo(ctx).list(clubId).map(withWeapon)),
+  getChoreography: (ctx, { choreographyId }) =>
+    refuse(() => {
+      const found = repo(ctx).get(choreographyId);
+      return found && withWeapon(found);
+    }),
   createChoreography: (ctx, { clubId, document }) =>
-    refuse(() => repo(ctx).create(document, clubId)),
+    refuse(() => withWeapon(repo(ctx).create(document, clubId))),
   // Révision lue, comparée et écrite dans la même transaction (docs/adr/0006)
   updateChoreography: (ctx, { choreographyId, document, expectedRevision }) =>
     refuse(() =>
@@ -67,7 +75,7 @@ export const choreographyHandlers: Handlers = {
             missing: [],
           });
         }
-        return repo(ctx).replace(choreographyId, document);
+        return withWeapon(repo(ctx).replace(choreographyId, document));
       })
     ),
   deleteChoreography: (ctx, { choreographyId }) =>
@@ -78,7 +86,7 @@ export const choreographyHandlers: Handlers = {
     }),
   importChoreography: (ctx, { clubId, format, content }) => {
     const document = readFile(format, content);
-    return refuse(() => repo(ctx).create(document, clubId));
+    return refuse(() => withWeapon(repo(ctx).create(document, clubId)));
   },
   exportChoreography: (ctx, { choreographyId, format }) =>
     refuse(() => {

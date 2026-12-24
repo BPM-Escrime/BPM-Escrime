@@ -38,7 +38,7 @@ import { useStripPlan } from '../useStripAvailability';
 import { useCompetitionImport } from '../useCompetitionImport';
 import { usePoolsWindowSize } from '../usePoolsWindowSize';
 import { usePoolEntryOrder } from './usePoolEntryOrder';
-import { seedFencersFromRanking } from '../../../shared/utils/poolRounds';
+import { seedFencersFromRanking } from '../../../shared/domain/pools/poolRounds';
 import {
   entryContextOf,
   hasDirectEntries,
@@ -49,7 +49,7 @@ import {
   getActiveFormula,
   resolveCompetitionSettings,
 } from '../../../shared/domain/formula/customFormulaSettings';
-import { allowsVictoryTieBreak } from '../../../shared/utils/tieBreak';
+import { allowsVictoryTieBreak } from '../../../shared/domain/ranking/tieBreak';
 import { useWavesSessionState } from '../../../features/poolWaves/useWavesSessionState';
 import { withLegacyTeams } from '../../../shared/domain/rapieres/rapieresEntry';
 import { useColumnVisibility } from '../useColumnVisibility';

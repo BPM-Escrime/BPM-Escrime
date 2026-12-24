@@ -121,8 +121,8 @@ npm run e2e:debug                                 # mode debug
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
-| `src/database/` | 43 | 396 |
-| `src/main/` | 276 | 2829 |
+| `src/database/` | 44 | 397 |
+| `src/main/` | 277 | 2841 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
 | `src/renderer/components/` | 236 | 1631 |
@@ -144,9 +144,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1091** | **9678** |
+| **Total** | **1093** | **9691** |
 
-Unitaires : 1061 fichiers, 9607 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1063 fichiers, 9620 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -2516,6 +2516,14 @@ Unitaires : 1061 fichiers, 9607 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/database/migrations/choreography.test.ts</code> — 1 test</summary>
+
+- **migration 68 : bibliothèque de chorégraphies**
+  - part de la version 67 : données gardées, table et index créés
+
+</details>
+
+<details>
 <summary><code>src/database/migrations/clubBodyZones.test.ts</code> — 2 tests</summary>
 
 - **migration 56 : zones du corps des combats du club**
@@ -4057,6 +4065,25 @@ Unitaires : 1061 fichiers, 9607 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - borne calculée d’une entrée qui complète l’effectif (fill, docs/adr/0082) : barrage d’entrée reconstruit d’après le journal
 - entrée fill et coupe de la même source en barrage : le barrage de coupe n’est pas pris pour un barrage d’entrée (docs/adr/0082)
 - deux barrages : un seul en cours ; la borne d’entrée close reste à côté du barrage de coupe
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/choreography.test.ts</code> — 12 tests</summary>
+
+- crée, liste, remplace avec la révision attendue, supprime
+- refuse un document invalide à chaque écriture
+- révision lue et écrite dans la même transaction (ADR-0006)
+- restauration .bpclub : document invalide refusé, rien n’est écrit
+- portée d’arme : les lectures ne montrent que les armes du compte
+- aucune écriture au journal (ADR-0022)
+- exporte puis réimporte en %s _(each)_
+- fichier illisible : invalid\_file
+- club : sauvegarde, restauration, suppression
+- **droits**
+  - export : commande en lecture, servie avec club:read seul à un compte limité à des armes
+  - import de fichier : refusé à un compte limité à des armes (arme dans le contenu)
+  - portée d’arme : la discipline du document fait l’arme
 
 </details>
 

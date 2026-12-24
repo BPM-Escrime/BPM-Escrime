@@ -4,9 +4,9 @@
  * Licensed under GPL-3.0
  */
 
-import { Fencer, FencerStatus, PoolRanking, type TiesAtBar } from '../types';
-import { WITHDRAWN_STATUSES } from '../domain/fencers/fencerStatus';
-import { cutAtBar, type TiedAtBar } from '../domain/ranking/advancement';
+import { Fencer, FencerStatus, PoolRanking, type TiesAtBar } from '../../types';
+import { WITHDRAWN_STATUSES } from '../fencers/fencerStatus';
+import { cutAtBar, type TiedAtBar } from '../ranking/advancement';
 
 /** Abandon, forfait, exclusion (#1979, lot 4 : définition unique) */
 const INACTIVE_STATUSES = WITHDRAWN_STATUSES;

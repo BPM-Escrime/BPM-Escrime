@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { Fencer, FencerStatus, PoolRanking } from '../types';
+import { Fencer, FencerStatus, PoolRanking } from '../../types';
 import {
   getRoundQualifierCount,
   selectNextRoundFencers,
   seedFencersFromRanking,
   mergeRoundRankings,
 } from './poolRounds';
-import { distributeFencersToPoolsSerpentine } from '../domain/pools/poolDistribution';
+import { distributeFencersToPoolsSerpentine } from './poolDistribution';
 
 const fencer = (id: string, ranking?: number, status = FencerStatus.CHECKED_IN): Fencer =>
   ({ id, lastName: `N${id}`, firstName: `P${id}`, club: `C${id}`, ranking, status }) as Fencer;

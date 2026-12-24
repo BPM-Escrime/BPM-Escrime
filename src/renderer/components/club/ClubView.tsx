@@ -19,6 +19,7 @@ import {
   Sparkles,
   Trash2,
   Users,
+  Drama,
 } from 'lucide-react';
 import { useConfirm } from '../ConfirmDialog';
 import { useToast } from '../Toast';
@@ -38,6 +39,7 @@ import { ClubSessionsPanel } from './ClubSessionsPanel';
 import { ClubCoachesPanel } from './ClubCoachesPanel';
 import { ClubSessionMenu } from './ClubSessionMenu';
 import { ClubStatsPanel } from './ClubStatsPanel';
+import { ClubChoreographiesPanel } from './ClubChoreographiesPanel';
 import { ClubExercisesPanel } from './ClubExercisesPanel';
 import { ClubInventoryPanel } from './ClubInventoryPanel';
 import { ClubTour } from './ClubTour';
@@ -47,7 +49,14 @@ import { loanDueLevel, localIsoDate } from '../../../shared/utils/clubInventory'
 import { localToday } from '../../../shared/utils/birthDate';
 
 type ClubTab =
-  'identity' | 'members' | 'coaches' | 'sessions' | 'stats' | 'exercises' | 'inventory';
+  | 'identity'
+  | 'members'
+  | 'coaches'
+  | 'sessions'
+  | 'stats'
+  | 'exercises'
+  | 'choreographies'
+  | 'inventory';
 
 const TABS: { id: ClubTab; icon: React.ReactNode; labelKey: string }[] = [
   { id: 'identity', icon: <Shield size={15} aria-hidden="true" />, labelKey: 'club.tab_identity' },
@@ -67,6 +76,11 @@ const TABS: { id: ClubTab; icon: React.ReactNode; labelKey: string }[] = [
     id: 'exercises',
     icon: <Dumbbell size={15} aria-hidden="true" />,
     labelKey: 'clubExercises.tab',
+  },
+  {
+    id: 'choreographies',
+    icon: <Drama size={15} aria-hidden="true" />,
+    labelKey: 'choreo.tab',
   },
   {
     id: 'inventory',
@@ -364,6 +378,7 @@ const ClubSpace: React.FC<{
         )}
         {tab === 'stats' && <ClubStatsPanel clubId={clubId} settings={settings} />}
         {tab === 'exercises' && <ClubExercisesPanel clubId={clubId} />}
+        {tab === 'choreographies' && <ClubChoreographiesPanel clubId={clubId} />}
         {tab === 'inventory' && <ClubInventoryPanel clubId={clubId} clubName={settings.name} />}
       </section>
 

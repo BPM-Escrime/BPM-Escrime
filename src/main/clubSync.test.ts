@@ -2,6 +2,7 @@
  * Tests : synchronisation d'un club vers un dossier (décision pure + service sur dossier réel).
  * Licensed under GPL-3.0
  */
+import { parseChoreographyJson } from '../shared/api/choreographySchema';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
@@ -143,7 +144,8 @@ describe('ClubSyncService (dossier réel, base simulée)', () => {
     await svc2.sync(CLUB_ID);
     expect(importClub).toHaveBeenCalledWith(
       expect.objectContaining({ clubName: 'Club Sud' }),
-      true
+      true,
+      parseChoreographyJson
     );
     expect(onImported).toHaveBeenCalledWith(CLUB_ID);
     expect(state.name).toBe('Club Sud');

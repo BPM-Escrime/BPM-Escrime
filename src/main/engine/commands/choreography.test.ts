@@ -9,6 +9,7 @@ import type { OperationName } from '../../../shared/api/contract';
 import type { Choreography } from '../../../shared/domain/choreography';
 import { clubWeaponRefusal, filterClubData } from '../../../shared/domain/stations/clubWeapons';
 import type { StationAccountV2 } from '../../../shared/domain/stations/accountsV2';
+import { parseChoreographyJson } from '../../../shared/api/choreographySchema';
 import { invoke } from '../api/engine';
 import { wsAccountRefusal } from '../api/wsAdapter';
 import type { CommandContext } from './context';
@@ -156,6 +157,10 @@ d('bibliothèque', () => {
     const backup = db.clubBackup.exportClub(club.id);
     backup.tables.choreographies![0].document = '{"schemaVersion":2}';
     await op('deleteClub', { clubId: club.id });
+    expect(() => db.clubBackup.importClub(backup, false, parseChoreographyJson)).toThrow(
+      'chorégraphie illisible'
+    );
+    // Sans validateur : refus aussi
     expect(() => db.clubBackup.importClub(backup)).toThrow('chorégraphie illisible');
     expect(await op('getClub', { clubId: club.id })).toBeNull();
   });
@@ -217,7 +222,7 @@ d('bibliothèque', () => {
     expect(backup.tables.choreographies).toHaveLength(1);
     await op('deleteClub', { clubId: club.id });
     expect(await op('listChoreographies')).toHaveLength(1);
-    db.clubBackup.importClub(backup);
+    db.clubBackup.importClub(backup, false, parseChoreographyJson);
     expect(await op('listChoreographies', { clubId: club.id })).toHaveLength(1);
   });
 });

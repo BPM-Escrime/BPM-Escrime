@@ -37,7 +37,7 @@ import {
   type TableauEntries,
 } from '../../../shared/domain/formula/directEntries';
 import { sortByEntryRank } from '../../../shared/domain/tableau/tableauDraw';
-import { seedFencersFromRanking } from '../../../shared/utils/poolRounds';
+import { seedFencersFromRanking } from '../../../shared/domain/pools/poolRounds';
 import { barragesStateOf } from '../../../shared/domain/ranking/barrage';
 import { tableauStagesOf } from '../../../shared/domain/tableau/tableauStage';
 import {

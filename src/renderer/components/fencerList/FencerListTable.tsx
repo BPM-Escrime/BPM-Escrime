@@ -13,7 +13,7 @@ import EmptyState from '../common/EmptyState';
 // qrcode chargé à la demande (génération du QR uniquement à l'affichage)
 import { FencerStatus } from '../../../shared/types';
 import { MedicalCrossIcon } from '../common/MedicalCrossIcon';
-import { isDns } from '../../../shared/utils/forfeit';
+import { isDns } from '../../../shared/domain/fencers/forfeit';
 import { departmentLabel } from '../../../shared/utils/departments';
 import { birthYearOf } from '../../../shared/utils/birthDate';
 // pdfExport (jsPDF) chargé à la demande pour alléger le bundle initial

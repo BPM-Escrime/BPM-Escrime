@@ -6,7 +6,7 @@
  */
 
 import { Fencer, Gender, PoolRanking, Weapon } from '../../types';
-import { statusCode } from '../forfeit';
+import { statusCode } from '../../domain/fencers/forfeit';
 import type { PdfTemplate } from '../../types/pdfTemplate.types';
 import { templateColumns, templateColumnWidths } from '../../types/pdfTemplate.types';
 import { buildCssOverrides, assembleBody, BASE_CSS, pdfLang, pdfT, templateFor } from './core';

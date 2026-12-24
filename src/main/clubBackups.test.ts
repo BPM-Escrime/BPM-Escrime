@@ -2,6 +2,7 @@
  * Tests : sauvegardes locales d'un club (rotation à 2, restauration, sécurité des identifiants).
  * Licensed under GPL-3.0
  */
+import { parseChoreographyJson } from '../shared/api/choreographySchema';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
@@ -103,7 +104,11 @@ describe('sauvegardes sur disque', () => {
     const result = await restoreClubBackup(db, userData, CLUB_ID, entry.id);
 
     expect(result.clubName).toBe('Club test');
-    expect(importClub).toHaveBeenCalledWith(expect.objectContaining({ clubId: CLUB_ID }), true);
+    expect(importClub).toHaveBeenCalledWith(
+      expect.objectContaining({ clubId: CLUB_ID }),
+      true,
+      parseChoreographyJson
+    );
   });
 
   it('refuse un identifiant de fichier hors format (pas de chemin arbitraire)', async () => {
