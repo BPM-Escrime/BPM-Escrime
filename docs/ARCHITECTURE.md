@@ -95,7 +95,7 @@ bpm-escrime/
 │   │       │                     # resultsPdf, fullCompetitionPdf, appelPdf, refereeCommentsPdf
 │   │       ├── poolCalculations, tableCalculations, matchEndValidation, suddenDeath
 │   │       ├── cardSystem, customRankingCalculator
-│   │       ├── questScheduler, splitCompetition, tournamentTemplates
+│   │       ├── splitCompetition, tournamentTemplates
 │   │       ├── fencerStatsCalculator, refereeStats, postTournamentReport
 │   │       └── fencerExport, multiFormatExport, ...
 │   │
