@@ -12,7 +12,9 @@ import { DayResourcesView } from './components/DayResourcesView';
 const call = vi.fn();
 const confirm = vi.fn();
 vi.mock('../../renderer/hooks/useTranslation', () => ({
-  useTranslation: () => ({ t: (k: string) => k }),
+  useTranslation: () => ({
+    t: (k: string, p?: { list?: string }) => (p?.list ? `${k} ${p.list}` : k),
+  }),
 }));
 vi.mock('../../renderer/api/BpmClientContext', () => ({ useBpmClient: () => ({ call }) }));
 const devices = { control: { list: vi.fn() } };
@@ -118,6 +120,8 @@ describe('DayResourcesView', () => {
     render(<DayResourcesView timeline={timeline} onChanged={vi.fn()} />);
     choose();
     await waitFor(() => expect(confirm).toHaveBeenCalled());
+    // Le conflit est montré dans la demande de confirmation
+    expect(confirm).toHaveBeenCalledWith('dayRoom.res_confirm non neutre');
     expect(call).toHaveBeenCalledTimes(1);
   });
 });
