@@ -3015,6 +3015,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Ce qui est servi">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#envoi-des-gros-fichiers" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Envoi des gros fichiers
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3179,6 +3196,11 @@ Un avertissement est écrit sur la sortie standard et dans le journal tant que l
 <td>connexion, changement du mot de passe initial (<code>--server</code> seulement)</td>
 </tr>
 <tr>
+<td><code>/api/upload/&lt;opération&gt;</code></td>
+<td>cookie de session</td>
+<td>envoi des gros fichiers (<code>--server</code> seulement, voir ci-dessous)</td>
+</tr>
+<tr>
 <td>fichiers du build</td>
 <td>public</td>
 <td>JS, CSS, polices de <code>dist/web</code> (sans données)</td>
@@ -3186,6 +3208,21 @@ Un avertissement est écrit sur la sortie standard et dans le journal tant que l
 </tbody>
 </table>
 <p>Hors <code>--server</code>, le poste de bureau ne sert que la connexion des comptes et <code>/api</code> (mode client-serveur) : <code>/</code> et <code>/login</code> répondent 404.</p>
+<h3 id="envoi-des-gros-fichiers">Envoi des gros fichiers<a class="headerlink" href="#envoi-des-gros-fichiers" title="Permanent link">&para;</a></h3>
+<p>Les fichiers de plus de 512 Kio (archive <code>.bpm</code>, archives de licenciés, photos, import Mode Club) sont envoyés par
+<code>POST /api/upload/&lt;opération&gt;</code>, pas par Socket.IO, dont la taille de message reste limitée à 1 Mo. Opérations servies :
+<code>openCompetitionFile</code>, <code>importFencersArchive</code>, <code>importFencerPhotos</code>, <code>importClubPhotos</code>,
+<code>getClubCompetitionImportPreview</code>, <code>importClubCompetition</code>, <code>importClubBackup</code>.</p>
+<ul>
+<li>Corps <code>application/octet-stream</code> : 4 octets (longueur N du préambule, grand-boutiste), N octets de JSON (le reste de
+  l'entrée : mot de passe, identifiants, correspondances, jamais <code>content</code>), puis le fichier brut. Rien dans l'URL.</li>
+<li>Cookie de session et en-tête <code>Origin</code> exigés. Mêmes droits, mêmes portées, mêmes filtres de sortie que Socket.IO.</li>
+<li>Réponse : l'enveloppe habituelle <code>{ ok, data | error }</code>. Statuts : 200, 400, 401, 403, 404, 408, 413, 415, 429
+  (<code>upload_busy</code>), 500 (<code>write_failed</code>).</li>
+<li>120 requêtes par minute et par adresse (un envoi valide compte pour une requête) ; au-delà : <code>429</code>.</li>
+<li>Fichier de 100 Mio au plus, ZIP et tableurs de 50 Mio au plus, un envoi à la fois, coupé après 30 s sans donnée ou 4
+  min au total. Le fichier temporaire est écrit dans le dossier des données (mode 0600), supprimé à la fin.</li>
+</ul>
 <h2 id="réseau-et-verrou">Réseau et verrou<a class="headerlink" href="#réseau-et-verrou" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Écoute (HTTPS) : la boucle locale et les interfaces IPv4 <strong>privées</strong> actives (10/8, 172.16/12, 192.168/16, lien local) ; jamais une interface à adresse publique. <code>--server-http</code> n'écoute que sur <code>127.0.0.1</code>.</li>
