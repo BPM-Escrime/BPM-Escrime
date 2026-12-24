@@ -149,6 +149,9 @@ export const refereeingOperations = {
       })
       .refine(i => i.scope !== 'tableauRound' || i.composition === undefined, {
         message: 'composition réservée aux poules',
+      })
+      .refine(i => i.composition === undefined || i.lockedMatchIds === undefined, {
+        message: 'lockedMatchIds : poules lancées seulement (pas avec composition)',
       }),
     output: z.object({
       dryRun: z.boolean(),

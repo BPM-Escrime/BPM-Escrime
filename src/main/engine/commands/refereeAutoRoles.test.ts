@@ -742,4 +742,21 @@ d('assignReferees : matchs verrouillés et consolations (docs/adr/0084 §5, #297
     expect(after.consolationBrackets[0].matches[0].referee).toBeTruthy();
     expect(after.plate.matches[0].referee).toBeTruthy();
   });
+
+  it('composition et lockedMatchIds : refusés ensemble (les poules provisoires n’ont pas de match)', async () => {
+    const comp = setup();
+    referees(comp.id, 2);
+    const composition = poolsOf(comp.id).map(p => ({
+      number: p.number,
+      fencerIds: p.fencers.map((x: any) => x.id),
+    }));
+    await expect(
+      call('assignReferees', {
+        competitionId: comp.id,
+        composition,
+        dryRun: true,
+        lockedMatchIds: [poolsOf(comp.id)[0].matches[0].id],
+      })
+    ).rejects.toMatchObject({ code: 'invalid_input' });
+  });
 });
