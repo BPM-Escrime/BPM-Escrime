@@ -3007,6 +3007,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#lot-a--appariement-et-agenda-côté-poste" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Lot (a) : appariement et agenda côté poste
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#conséquences" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3087,6 +3098,23 @@
    heure annoncée, appel du DT). Android : service de premier plan qui garde la connexion.</li>
 <li><strong>Hors ligne</strong> : dernier agenda gardé sur le téléphone, avec l'heure de dernière mise à jour.</li>
 </ol>
+<h2 id="lot-a--appariement-et-agenda-côté-poste">Lot (a) : appariement et agenda côté poste<a class="headerlink" href="#lot-a--appariement-et-agenda-côté-poste" title="Permanent link">&para;</a></h2>
+<p><em>(Ajouté le 2026-12-24, avant le code du lot (a).)</em></p>
+<ul>
+<li><strong>Stockage</strong> : fichier <code>&lt;userData&gt;/referee-pairings.json</code> (mode 0600), comme les comptes
+  (ADR-0029), sans migration. Par appariement : identifiant, journée, arbitre de journée,
+  empreinte SHA-256 du jeton, dates de création et d'expiration. Ni nom ni licence.</li>
+<li><strong>Code</strong> : gardé en mémoire, valable 10 minutes, une seule fois. La route d'appariement
+  limite les essais comme la connexion des comptes.</li>
+<li><strong>Jeton</strong> : 32 octets aléatoires ; il survit au redémarrage et expire à la fin de la date de
+  la journée (heure du poste). Un nouvel appariement du même arbitre révoque le précédent.</li>
+<li><strong>Commandes du DT</strong> (<code>station:admin</code>, sans journal, ADR-0022, sans outil MCP) :
+  <code>createRefereePairing</code>, <code>listRefereePairings</code>, <code>revokeRefereePairing</code>. La révocation ferme le
+  socket du téléphone.</li>
+<li><strong>HTTPS obligatoire</strong> : serveur 8065 en HTTP, ni appariement ni jeton accepté.</li>
+<li><strong>Journée obligatoire</strong> : une épreuve isolée, sans journée, n'a pas de compagnon.</li>
+<li>L'appel du DT vers un arbitre n'est pas dans ce lot : le lot (c) amende d'abord cette ADR.</li>
+</ul>
 <h2 id="conséquences">Conséquences<a class="headerlink" href="#conséquences" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Lots : (a) appariement et <code>getRefereeAgenda</code> côté poste ; (b) application Android ; (c) appel
@@ -3094,7 +3122,8 @@
 <li>L'épinglage du certificat et la connexion en arrière-plan demandent du code natif.</li>
 <li>Nouveau build en CI, clé de signature Android à conserver.</li>
 <li>Nouveau type de jeton et filtre par arbitre sur 8065 : ADR-0020, ADR-0029 et ADR-0060 amendées
-  avec cette ADR (effet au lot (a)). Schéma du jeton (migration) : à préciser dans ce lot.</li>
+  avec cette ADR (effet au lot (a)). <em>(Amendé le 2026-12-24 : remplace « Schéma du jeton
+  (migration) : à préciser dans ce lot. » ; voir « Lot (a) ».)</em></li>
 <li><code>mobile/</code> est une couche d'interface : ADR-0002 à amender avant le lot (b).</li>
 <li>Le serveur 8065 doit être démarré pendant la compétition.</li>
 <li><strong>iOS</strong> : sans APNs, l'application fermée ou en arrière-plan ne reçoit rien, sauf avec
