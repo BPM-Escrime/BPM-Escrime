@@ -1,8 +1,7 @@
 # ADR-0112 — Journée : épreuves de chaque arbitre et pointage unique
 
-- **Statut** : Acceptée — autorisation du mainteneur donnée avant le code, le 2026-12-24 :
-  « Je t'autorise les ADR. Fais tes meilleurs choix. Mode full automatique. » (texte à relire au
-  merge)
+- **Statut** : Acceptée — texte validé par le mainteneur le 2026-12-24, avant le merge (« Oui » à
+  « Valides-tu l'ADR-0112 telle quelle, et dois-je pousser la branche vers la PR #2997 ? »)
 - **Date** : 2026-12-24
 - **Tickets** : #2497 (sous-issue de #2496), #2300 point 5
 - **S'appuie sur** : [ADR-0014](0014-affectation-arbitres-moteur-unique.md),
