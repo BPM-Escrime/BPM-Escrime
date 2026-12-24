@@ -408,6 +408,9 @@
     "export_pdf_full_unsigned_title": "Pools und K.-o.-Tableaus, ohne Unterschriften der Fechter"
   },
   "settings": {
+    "score_author_title": "Erfasser der Ergebnisse",
+    "score_author_hint": "Zeigt unter jedem Ergebnis, wer es eingetragen hat (letzte Eingabe).",
+    "score_author_enable": "Erfasser eines Ergebnisses anzeigen",
     "language": "Sprache",
     "save": "Speichern",
     "theme": "Thema",
@@ -3429,6 +3432,14 @@
     "import": "Import läuft…",
     "export": "Export läuft…",
     "sync": "Synchronisierung läuft…"
+  },
+  "scoreAuthor": {
+    "by": "Eingetragen von {{name}}",
+    "server": "Server",
+    "station": "Client-Arbeitsplatz",
+    "tablet": "Tablet",
+    "agent": "Agent",
+    "device": "Bahngerät"
   },
   "eventDay": {
     "button": "Turniertage",

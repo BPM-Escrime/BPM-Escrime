@@ -289,6 +289,9 @@
     "active_title": "Remote entry active"
   },
   "settings": {
+    "score_author_title": "Score author",
+    "score_author_hint": "Shows under each score who entered it (latest entry).",
+    "score_author_enable": "Show who entered a score",
     "title": "Settings",
     "language": "Language",
     "theme": "Theme",
@@ -3429,6 +3432,14 @@
     "import": "Import in progress…",
     "export": "Export in progress…",
     "sync": "Synchronisation in progress…"
+  },
+  "scoreAuthor": {
+    "by": "Entered by {{name}}",
+    "server": "Server",
+    "station": "Client station",
+    "tablet": "Tablet",
+    "agent": "Agent",
+    "device": "Piste device"
   },
   "eventDay": {
     "button": "Event days",

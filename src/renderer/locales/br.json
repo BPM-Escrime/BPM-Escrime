@@ -289,6 +289,9 @@
     "active_title": "Enrollañ a-bell oberiant"
   },
   "settings": {
+    "score_author_title": "Aozer ar skorioù",
+    "score_author_hint": "Diskouez a ra dindan pep skor piv en deus e enanket (enankadur diwezhañ).",
+    "score_author_enable": "Diskouez piv en deus enanket ur skor",
     "title": "Arventennoù",
     "language": "Yezh",
     "theme": "Tem",
@@ -3429,6 +3432,14 @@
     "import": "Enporzhiañ o vont en-dro…",
     "export": "Ezporzhiañ o vont en-dro…",
     "sync": "Goubredañ o vont en-dro…"
+  },
+  "scoreAuthor": {
+    "by": "Enanket gant {{name}}",
+    "server": "Servijer",
+    "station": "Post arval",
+    "tablet": "Tabletenn",
+    "agent": "Ajant",
+    "device": "Benveg al leurenn"
   },
   "eventDay": {
     "button": "Devezhioù",

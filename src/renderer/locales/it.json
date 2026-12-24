@@ -289,6 +289,9 @@
     "active_title": "Inserimento remoto attivo"
   },
   "settings": {
+    "score_author_title": "Autore dei punteggi",
+    "score_author_hint": "Mostra sotto ogni punteggio chi l'ha inserito (ultimo inserimento).",
+    "score_author_enable": "Mostra chi ha inserito un punteggio",
     "title": "Impostazioni",
     "language": "Lingua",
     "theme": "Tema",
@@ -3429,6 +3432,14 @@
     "import": "Importazione in corso…",
     "export": "Esportazione in corso…",
     "sync": "Sincronizzazione in corso…"
+  },
+  "scoreAuthor": {
+    "by": "Inserito da {{name}}",
+    "server": "Server",
+    "station": "Postazione client",
+    "tablet": "Tablet",
+    "agent": "Agente",
+    "device": "Apparecchio di pedana"
   },
   "eventDay": {
     "button": "Giornate",

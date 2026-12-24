@@ -289,6 +289,9 @@
     "active_title": "Saisie distante active"
   },
   "settings": {
+    "score_author_title": "Auteur des scores",
+    "score_author_hint": "Affiche sous chaque score qui l'a saisi (dernière saisie).",
+    "score_author_enable": "Afficher l'auteur de la saisie d'un score",
     "title": "Paramètres",
     "language": "Langue",
     "theme": "Thème",
@@ -3429,6 +3432,14 @@
     "import": "Import en cours…",
     "export": "Export en cours…",
     "sync": "Synchronisation en cours…"
+  },
+  "scoreAuthor": {
+    "by": "Saisi par {{name}}",
+    "server": "Serveur",
+    "station": "Poste client",
+    "tablet": "Tablette",
+    "agent": "Agent",
+    "device": "Appareil de piste"
   },
   "eventDay": {
     "button": "Journées",

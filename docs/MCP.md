@@ -244,11 +244,11 @@ compris) reste à faire, de même que le calcul du tableau déplacé de `src/ren
 
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-## Référence des outils (152)
+## Référence des outils (153)
 
 Générée depuis les schémas des outils (`src/main/mcp/*Tools.ts`).
 
-### En lecture (57)
+### En lecture (58)
 
 ### `list_competitions` — Lister les épreuves
 
@@ -513,6 +513,14 @@ Aucun argument.
 ### `list_score_audit` — Historique des scores d’une épreuve
 
 *lecture.* Historique des scores d’une épreuve : ancien et nouveau score, auteur, arbitre, motif de correction, adresse de la tablette (retirée sur le réseau).
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+
+### `list_score_authors` — Auteurs des scores d’une épreuve
+
+*lecture.* Auteur de la dernière saisie du score de chaque match (docs/adr/0108) : origine et, pour un poste client, identifiant de connexion du compte. Lu du journal.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
