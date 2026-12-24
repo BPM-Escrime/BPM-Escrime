@@ -8,7 +8,7 @@
 
 import { MatchStatus } from '../../types';
 import type { Fencer, Pool, PoolBoutOrder } from '../../types';
-import type { TableauMatchForPDF } from '../../utils/pdfExport/tableauPdf';
+import type { TableauMatchForPDF } from '../../types/matchSheet';
 import { isWithdrawn } from '../fencers/fencerStatus';
 import { areAllPoolsComplete } from './poolCompletion';
 import { classicMatchOrder, classicWaves } from './wavesClassicOrder';

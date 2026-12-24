@@ -23,6 +23,7 @@ import {
   tableauMatchCount,
   type SimulationTableauPlaces,
 } from '../domain/tableau/tableauMatchCount';
+import type { SimulationPhaseEntries } from '../types/simulation';
 
 // ============================================================================
 // Règle d'avancement
@@ -170,15 +171,7 @@ function estimateMatchDuration(
   );
 }
 
-/**
- * Réglages de simulation d'une phase portés par la formule de simulation (simulationFormulaOf) :
- * arrêt du tableau (ADR-0037), entrées directes et effectif cible (docs/adr/0048)
- */
-export interface SimulationPhaseEntries {
-  stopAt?: number;
-  entries?: Array<{ from: string; ranks: { from: number; to?: number } }>;
-  target?: number;
-}
+export type { SimulationPhaseEntries };
 
 type SimulationEntry = NonNullable<SimulationPhaseEntries['entries']>[number];
 
