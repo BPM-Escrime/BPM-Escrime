@@ -14,6 +14,7 @@ const query = vi.fn(async () => ({
   c: { source: 'station', name: 'marie' },
   t: { source: 'tablet', name: null },
   d: { source: 'cyrano', name: null },
+  o: { source: 'opp2', name: null },
   a: { source: 'mcp', name: null },
   e: { source: 'engine', name: null },
 }));
@@ -45,10 +46,11 @@ describe('useScoreAuthors (#2477, docs/adr/0109)', () => {
     const { result } = renderHook(() => useScoreAuthorLabel(), { wrapper });
     await waitFor(() => expect(result.current('s')).not.toBeNull());
     const by = (name: string) => `scoreAuthor.by:${name}`;
-    expect(['s', 'c', 't', 'd', 'a', 'e'].map(id => result.current(id))).toEqual([
+    expect(['s', 'c', 't', 'd', 'o', 'a', 'e'].map(id => result.current(id))).toEqual([
       by('scoreAuthor.server'),
       by('marie'),
       by('scoreAuthor.tablet'),
+      by('scoreAuthor.device'),
       by('scoreAuthor.device'),
       by('scoreAuthor.agent'),
       null,
