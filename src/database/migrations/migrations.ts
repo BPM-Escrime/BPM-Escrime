@@ -6,7 +6,7 @@ import { DAY_UNAVAILABILITY_MIGRATION } from './dayUnavailabilityMigration';
 import { DAY_PLAN_MIGRATION } from './dayPlanMigration';
 import { REFEREE_ASSIGNMENTS_MIGRATION } from './refereeAssignmentsMigration';
 import { CLUB_MIGRATIONS } from './clubMigrations';
-import { MATCH_CARDS_NULLABLE_MIGRATION } from './matchCardsNullableMigration';
+import { LATE_MIGRATIONS } from './choreographyMigration';
 
 export const ALL_MIGRATIONS: Migration[] = [
   {
@@ -1495,5 +1495,5 @@ export const ALL_MIGRATIONS: Migration[] = [
   DAY_PLAN_MIGRATION,
   REFEREE_ASSIGNMENTS_MIGRATION,
   ...CLUB_MIGRATIONS,
-  MATCH_CARDS_NULLABLE_MIGRATION,
+  ...LATE_MIGRATIONS,
 ];

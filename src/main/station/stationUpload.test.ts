@@ -373,6 +373,8 @@ d('route : montage et liste (ADR-0110 § 1, § 3, § 7)', () => {
       'listFederalFiles',
       'importArtisticChoreography',
       'importStripDevices',
+      // .chore / .bpchoreo : petits fichiers texte, hors route
+      'importChoreography',
     ]);
     const withContent = Object.entries(contract)
       .filter(([, def]) => {

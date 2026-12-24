@@ -112,6 +112,16 @@ listes de codes (`U9` … `V4`, `SENIOR` ; `F`, `E`, `S`, `L`, `A`).
 Familles acceptées pour `category` : `warmup`, `technique`, `tactics`, `bouts`, `physical`,
 `cooldown`, `other`. Un titre et une famille déjà présents sont ignorés à l'import.
 
+### Bibliothèque de chorégraphies (ADR-0027)
+
+Table `choreographies` (migration 68) : un document JSON par ligne, `club_id` facultatif, `revision`.
+Opérations : `listChoreographies`, `getChoreography`, `createChoreography`, `updateChoreography`
+(`expectedRevision`), `deleteChoreography`, `importChoreography` / `exportChoreography` (`.chore`,
+`.bpchoreo`, en contenu). Chorégraphies du club dans la sauvegarde `.bpclub`, supprimées
+avec le club. Compte limité à des armes : artistique = `A`, sabre laser = `L`, import refusé. Le document porte
+noms et licences des combattants : l'effacement des droits des personnes ne les réécrit pas,
+les corriger dans la chorégraphie (ou la supprimer).
+
 ## 7. Inventaire
 
 Quantité d'une fiche : champ `quantity`.

@@ -6,6 +6,7 @@
  * Licensed under GPL-3.0
  */
 import { randomUUID } from 'crypto';
+import type { Choreography } from '../../shared/domain/choreography';
 import type { SqlExecutor } from './sqlExecutor';
 
 export const CLUB_BACKUP_FORMAT = 'bellepoule-club';
@@ -34,6 +35,8 @@ export const CLUB_BACKUP_TABLES = [
   'club_attendance',
   'club_session_coaches',
   'club_exercises',
+  // Chorégraphies du club (docs/adr/0027)
+  'choreographies',
 ] as const;
 
 export type ClubBackupTable = (typeof CLUB_BACKUP_TABLES)[number];
@@ -63,6 +66,9 @@ const MAX_ROWS_PER_TABLE = 200_000;
 
 const isCell = (v: unknown): v is Cell =>
   v === null || typeof v === 'string' || (typeof v === 'number' && Number.isFinite(v));
+
+/** Valide le document d'une chorégraphie sauvegardée ; fourni par l'appelant (hors base) */
+export type ChoreographyReader = (json: string) => Choreography;
 
 export class ClubBackupRepo {
   constructor(private readonly sql: SqlExecutor) {}
@@ -113,6 +119,12 @@ export class ClubBackupRepo {
       // Exercices du club seulement (docs/adr/0085)
       tables.club_exercises = this.sql.queryAll<ClubBackupRow>(
         'SELECT * FROM club_exercises WHERE club_id = ?',
+        [clubId]
+      );
+    }
+    if (this.hasTable('choreographies')) {
+      tables.choreographies = this.sql.queryAll<ClubBackupRow>(
+        'SELECT * FROM choreographies WHERE club_id = ?',
         [clubId]
       );
     }
@@ -184,6 +196,9 @@ export class ClubBackupRepo {
     if (this.hasTable('club_exercises')) {
       this.sql.run('DELETE FROM club_exercises WHERE club_id = ?', [clubId]);
     }
+    if (this.hasTable('choreographies')) {
+      this.sql.run('DELETE FROM choreographies WHERE club_id = ?', [clubId]);
+    }
     for (const table of [...CLUB_TABLES].reverse()) {
       if (this.hasTable(table)) this.sql.run(`DELETE FROM ${table} WHERE club_id = ?`, [clubId]);
     }
@@ -220,7 +235,11 @@ export class ClubBackupRepo {
    * Recharge une sauvegarde. Si le club existe déjà : erreur CLUB_EXISTS, sauf `replace`
    * (ses données sont alors remplacées). Tout ou rien (transaction).
    */
-  public importClub(data: unknown, replace = false): ClubBackupImportResult {
+  public importClub(
+    data: unknown,
+    replace = false,
+    readChoreography?: ChoreographyReader
+  ): ClubBackupImportResult {
     this.ensureOpen();
     const b = ClubBackupRepo.validate(data);
     const clubId = b.clubId;
@@ -276,6 +295,24 @@ export class ClubBackupRepo {
           return true;
         }
       );
+      rows += this.insertRows('choreographies', b.tables.choreographies ?? [], 'INSERT', row => {
+        row.club_id = clubId;
+        // Même règle qu'à chaque écriture (docs/adr/0027 § 4) : document validé, colonnes dérivées
+        // Sans validateur, rien n'est écrit
+        if (!readChoreography) throw new Error('Sauvegarde invalide : chorégraphie illisible');
+        const document = readChoreography(String(row.document));
+        row.document = JSON.stringify(document);
+        row.title = document.title;
+        row.discipline = document.discipline;
+        // Identifiant déjà pris par une chorégraphie hors de ce club : copie
+        if (
+          row.id !== undefined &&
+          this.sql.queryOne('SELECT 1 FROM choreographies WHERE id = ?', [row.id])
+        ) {
+          row.id = randomUUID();
+        }
+        return true;
+      });
     });
     return { clubId, clubName: b.clubName ?? '', replaced: exists, rows };
   }
