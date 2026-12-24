@@ -188,4 +188,33 @@ describe('dayResourcesOf', () => {
     expect(out.strips[0].state).toBe('busy');
     expect(out.strips[0].target?.candidates.map(c => c.refereeId)).toEqual(['r-ok']);
   });
+
+  it('fenêtres : [début, fin[ couvrant l’instant seulement (arbitre et piste)', () => {
+    const at = (t: number) => new Date(t).toISOString();
+    const bounded = (w: DayUnavailability, start: number, end: number) => ({
+      ...w,
+      start: at(start),
+      end: at(end),
+    });
+    const closed = (n: number) =>
+      ({ resource: 'strip', strip: n, reason: 'other' }) as unknown as DayUnavailability;
+    const out = dayResourcesOf(
+      facts({
+        referees: ['past', 'future', 'now', 'left', 'arrive'].map(id => referee(id)),
+        windows: [
+          bounded(pause('past', 'break'), NOW - 2000, NOW),
+          bounded(pause('future', 'departure'), NOW + 1, NOW + 2000),
+          bounded(pause('now', 'break'), NOW, NOW + 2000),
+          bounded(pause('left', 'departure'), NOW - 2000, NOW),
+          bounded(pause('arrive', 'arrival'), NOW - 2000, NOW + 1),
+          bounded(closed(1), NOW - 2000, NOW),
+          bounded(closed(2), NOW + 1, NOW + 2000),
+          bounded(closed(3), NOW, NOW + 2000),
+        ],
+        strips: [strip(1, true), strip(2, true), strip(3, true)],
+      })
+    );
+    expect(out.referees.map(r => r.state)).toEqual(['free', 'free', 'break', 'free', 'absent']);
+    expect(out.strips.map(x => x.state)).toEqual(['free', 'free', 'out_of_service']);
+  });
 });

@@ -588,4 +588,11 @@ d('getDayTimeline : ressources, matchs et pistes (docs/adr/0111)', () => {
       matchId: 'plate-2-0',
     });
   });
+
+  it('journée avec salle : day.venueId servi', () => {
+    const venue = db.settings.upsertVenue({ name: 'Gymnase', strips: [] } as never);
+    db.settings.setDefaultVenue(venue.id);
+    const day = db.eventDays.createDay({ name: 'Samedi', date: '2026-12-12', stripCount: 2 });
+    expect(getDayTimeline(ctx, day.id).day.venueId).toBe(venue.id);
+  });
 });
