@@ -49,7 +49,7 @@
      - poule : son principal devient celui de la poule (ou de la piste) ; ses arbitres ne sont posés sur aucune autre poule, et restent candidats pour la leur ;
    - poules : `replace: true` ne réaffecte que les poules ayant un match à jouer ; _(Ajouté le 2026-12-24.)_
    - `scope: 'tableauRound'` : un tour comprend les matchs du tableau, des tableaux de classement (consolations) et de la consolante de même taille de tour ; _(Ajouté le 2026-12-24.)_
-   - la sortie porte `shortages` : créneaux restés sans principal, nombre d'arbitres manquants, arbitres compatibles et arbitres écartés par la neutralité (identifiants), pour le rapport de l'écran. _(Ajouté le 2026-12-24.)_
+   - la sortie porte `shortages` : groupes de créneaux en manque de principaux (`slots` : tous les créneaux du groupe), nombre d'arbitres manquants, arbitres compatibles et arbitres écartés par la neutralité (identifiants), pour le rapport de l'écran. _(Ajouté le 2026-12-24.)_
 6. **Conflits** :
    - deux rôles pour un arbitre sur une même rencontre, deux `P` sur une même piste ou deux `V` : refusés partout, nouveau code `referee_already_assigned` (catalogue, ADR-0009 ; distinct de `referee_busy`, qui désigne un autre créneau) ;
    - matchs simultanés : jamais posés par l'affectation automatique ; à la main (écran, tablette), avertissement non bloquant (`conflicts`), comme aujourd'hui.
