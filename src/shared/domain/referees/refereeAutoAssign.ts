@@ -80,6 +80,11 @@ export interface AutoAssignOptions {
    * vidéo dans ce tour (simultanéité, docs/adr/0084 §6)
    */
   busyInRound?: ReadonlySet<string>;
+  /**
+   * Arbitres des matchs de poule verrouillés : arbitre → créneaux où ils sont tenus
+   * (`poolSlotKey`). Écartés des autres créneaux, candidats pour le leur (docs/adr/0084 §5)
+   */
+  heldSlots?: ReadonlyMap<string, ReadonlySet<string>>;
 }
 
 /** Créneau décrit pour l'affichage du diagnostic */
@@ -134,6 +139,10 @@ function tableauStrength(round: number | undefined): number {
   if (round <= 16) return 0.5;
   return 0;
 }
+
+/** Créneau d'une poule, ou d'une piste d'une poule dédoublée */
+export const poolSlotKey = (poolId: string, strip: number | null): string =>
+  strip === null ? `pool:${poolId}` : `pool:${poolId}:${strip}`;
 
 export function autoAssignReferees<M extends AssignableMatch>(
   pendingMatches: M[],
@@ -257,6 +266,13 @@ export function autoAssignReferees<M extends AssignableMatch>(
     return null;
   };
 
+  const heldElsewhere = (slotId: string) =>
+    new Set(
+      [...(options.heldSlots ?? [])]
+        .filter(([, slots]) => !slots.has(slotId))
+        .map(([refereeId]) => refereeId)
+    );
+
   // Poules : un créneau par poule, une seule résolution
   const byPool = new Map<string, M[]>();
   const tableau = new Map<number, M[]>();
@@ -283,10 +299,15 @@ export function autoAssignReferees<M extends AssignableMatch>(
     if (!ms) continue;
     // Poule dédoublée : un créneau par piste, ses matchs (série), neutralité sur toute la poule
     const strips = pool.strips && pool.strips.length > 1 ? pool.strips : [null];
+    // Un arbitre sur une seule piste de la poule (docs/adr/0084 §1)
+    const lockedHere = new Set<string>();
     for (const strip of strips) {
       const own = strip === null ? ms : ms.filter(m => m.strip === strip);
       if (own.length === 0) continue;
-      const id = strip === null ? `pool:${pool.id}` : `pool:${pool.id}:${strip}`;
+      const id = poolSlotKey(pool.id, strip);
+      let lock = lockOf(own);
+      if (lock && lockedHere.has(lock)) lock = null;
+      if (lock) lockedHere.add(lock);
       poolSlots.push({
         id,
         clubs: pool.fencers.map(f => f.club),
@@ -294,7 +315,8 @@ export function autoAssignReferees<M extends AssignableMatch>(
         regions: pool.fencers.map(f => f.region),
         strength: strengths.get(pool.id),
         strip: strip ?? pool.strip ?? null,
-        lockedRefereeId: lockOf(own),
+        lockedRefereeId: lock,
+        excludedRefereeIds: heldElsewhere(id),
       });
       poolSlotMatches.set(id, own);
       poolSlotRefs.set(id, { kind: 'pool', number: pool.number });

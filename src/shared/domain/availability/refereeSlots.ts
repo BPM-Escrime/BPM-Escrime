@@ -1,6 +1,6 @@
 /**
- * BPM - Escrime - Arbitres absents d'un créneau d'arbitrage (#2700, docs/adr/0068, RG-A04) : même
- * règle pour la commande d'affectation (moteur) et l'affectation de l'écran (RefereeManager).
+ * BPM - Escrime - Arbitres absents d'un créneau d'arbitrage (#2700, docs/adr/0068, RG-A04) :
+ * règle de la commande d'affectation (moteur), que l'écran appelle (#2975).
  * Pur : heure et durées de référence fournies par l'appelant.
  * Licensed under GPL-3.0
  */
@@ -26,8 +26,7 @@ export interface RefereeSlot {
 
 /**
  * Créneau d'une affectation automatique : la plus grande des poules à affecter (nombre de matchs
- * de chacune) ; sans poule, un match de tableau. Commande `assignReferees` et écran
- * (RefereeManager) : mêmes poules, même créneau, mêmes arbitres écartés.
+ * de chacune) ; sans poule, un match de tableau.
  */
 export function slotOfPools(poolMatchCounts: readonly number[]): RefereeSlot {
   const matches = Math.max(0, ...poolMatchCounts);

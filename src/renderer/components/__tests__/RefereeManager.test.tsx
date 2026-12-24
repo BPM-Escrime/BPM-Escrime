@@ -265,51 +265,58 @@ describe('Gestion des arbitres par les commandes du contrat (docs/adr/0018)', ()
     expect(api.listRefereeAbsences).toHaveBeenCalledWith({ competitionId: 'c1' });
   });
 
-  it('affectation automatique (#2700, RG-A04) : un arbitre pas encore arrivé n’est pas proposé', async () => {
-    const window = (end: string) => ({
-      id: 'w1',
-      eventDayId: 'd1',
-      resource: 'referee',
-      dayRefereeId: 'dr1',
-      strip: null,
-      start: null,
-      end,
-      reason: 'arrival',
-      createdAt: '',
-      updatedAt: '',
-    });
-    api.listRefereeAbsences = vi.fn(async () => ({
-      r1: [window(new Date(Date.now() + 3 * 3_600_000).toISOString())],
+  it('affectation automatique : assignReferees sur les poules puis chaque tour, verrous envoyés (docs/adr/0084 §5)', async () => {
+    api.assignReferees = vi.fn(async () => ({
+      dryRun: false,
+      assignments: [],
+      matchAssignments: [],
+      shortages: [],
+      unassigned: [],
+      unassignedMatches: [],
+      warnings: [],
+      revision: 1,
     }));
-    const fencer = (id: string, club: string) => ({ id, firstName: id, lastName: id, club });
-    const match = {
-      id: 'm1',
-      number: 1,
-      status: MatchStatus.NOT_STARTED,
-      fencerA: fencer('f1', 'Lyon'),
-      fencerB: fencer('f2', 'Nice'),
-    } as unknown as Match;
+    const fencer = (id: string) => ({ id, firstName: id, lastName: id, club: id });
+    const match = (id: string, extra: Partial<Match>) =>
+      ({
+        id,
+        number: 1,
+        status: MatchStatus.NOT_STARTED,
+        fencerA: fencer(`${id}a`),
+        fencerB: fencer(`${id}b`),
+        ...extra,
+      }) as unknown as Match;
     const onAssignmentsChange = vi.fn();
     render(
       <RefereeManagerComponent
         competition={competition}
-        referees={[
-          referee('r1', 'Jean', 'Retard', 'available'),
-          referee('r2', 'Paul', 'Present', 'available'),
-        ]}
+        referees={[referee('r1', 'Jean', 'Arbitre', 'available')]}
         pools={[]}
-        matches={[match]}
+        matches={[
+          match('p1', { poolId: 'pool1' }),
+          match('t4', { round: 4 }),
+          match('t8', { round: 8 }),
+        ]}
         onRefereesChange={onRefereesChange}
         onAssignmentsChange={onAssignmentsChange}
       />
     );
-    expect((await screen.findAllByText(/^Arrive à/)).length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole('button', { name: 'Assignations' }));
+    // Choix à la main : verrouille le match
+    fireEvent.change(screen.getAllByRole('combobox', { name: 'Arbitre' })[0], {
+      target: { value: 'r1' },
+    });
+    onAssignmentsChange.mockClear();
     fireEvent.click(screen.getByRole('button', { name: 'Assignation Automatique' }));
-    await waitFor(() => expect(onAssignmentsChange).toHaveBeenCalled());
-    const assigned: Map<string, Referee> =
-      onAssignmentsChange.mock.calls[onAssignmentsChange.mock.calls.length - 1][0];
-    expect(assigned.get('m1')?.id).toBe('r2');
+    await waitFor(() => expect(api.assignReferees).toHaveBeenCalledTimes(3));
+    const base = { competitionId: 'c1', replace: true, lockedMatchIds: ['p1'] };
+    expect(api.assignReferees.mock.calls.map(c => c[0])).toEqual([
+      expect.objectContaining(base),
+      expect.objectContaining({ ...base, scope: 'tableauRound', round: 8 }),
+      expect.objectContaining({ ...base, scope: 'tableauRound', round: 4 }),
+    ]);
+    // Écrit par la commande, plus par l'écran
+    expect(onAssignmentsChange).not.toHaveBeenCalled();
   });
 });
 

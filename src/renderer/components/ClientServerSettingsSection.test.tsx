@@ -311,7 +311,7 @@ describe('restauration d’une sauvegarde depuis la console (ADR-0106)', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Restaurer' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Confirmer la restauration' }));
     expect(
-      await screen.findByText(/Restauration impossible : Serveur utilisé/)
+      await screen.findByText(/Restauration impossible : Opération impossible maintenant/)
     ).toBeInTheDocument();
     expect(screen.queryByText(/brut moteur/)).toBeNull();
   });

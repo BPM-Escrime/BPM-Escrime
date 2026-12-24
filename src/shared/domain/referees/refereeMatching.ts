@@ -41,6 +41,8 @@ export interface MatchingSlot {
   strip?: number | null;
   /** Arbitre verrouillé à la main : conservé tel quel */
   lockedRefereeId?: string | null;
+  /** Arbitres écartés de ce créneau (tenus par un match verrouillé ailleurs, docs/adr/0084 §5) */
+  excludedRefereeIds?: ReadonlySet<string>;
 }
 
 export interface MatchingReferee {
@@ -218,7 +220,8 @@ export function hungarian(cost: number[][]): number[] {
 
 /**
  * Affecte un arbitre à chaque créneau : couverture maximale, puis coût minimal.
- * Les créneaux verrouillés gardent leur arbitre ; ce dernier sort du jeu.
+ * Les créneaux verrouillés gardent leur arbitre (le même sur plusieurs si le choix à la main le
+ * veut) ; ce dernier sort du jeu.
  */
 export function solveRefereeMatching(
   slots: readonly MatchingSlot[],
@@ -235,7 +238,7 @@ export function solveRefereeMatching(
   const openSlots: MatchingSlot[] = [];
   for (const slot of slots) {
     const locked = slot.lockedRefereeId;
-    if (locked && refById.has(locked) && !lockedRefs.has(locked)) {
+    if (locked && refById.has(locked)) {
       assignments.set(slot.id, locked);
       lockedRefs.add(locked);
     } else {
@@ -252,6 +255,7 @@ export function solveRefereeMatching(
   let maxEdge = 0;
   openSlots.forEach((slot, s) => {
     pool.forEach((ref, r) => {
+      if (slot.excludedRefereeIds?.has(ref.id)) return;
       if (neutralityConflicts(ref, slot, rules).length > 0) return;
       const c = edgeCost(ref, slot, weights);
       edge[s][r] = c;

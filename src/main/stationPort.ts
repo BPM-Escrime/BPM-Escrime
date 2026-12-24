@@ -136,8 +136,16 @@ export function createStationPort(opts: StationPortOptions): StationServices {
             : null,
       sessions: () => opts.server?.sessions?.() ?? [],
       dbSize: () => {
+        // Base et journal WAL : la copie lit les deux (ADR-0107 § 3)
+        const file = path.join(opts.userDataDir(), 'bellepoule.db');
         try {
-          return fs.statSync(path.join(opts.userDataDir(), 'bellepoule.db')).size;
+          let size = fs.statSync(file).size;
+          try {
+            size += fs.statSync(`${file}-wal`).size;
+          } catch {
+            // pas de journal WAL
+          }
+          return size;
         } catch {
           return Number.MAX_SAFE_INTEGER; // base introuvable : mesure inutilisable, refus par espace
         }

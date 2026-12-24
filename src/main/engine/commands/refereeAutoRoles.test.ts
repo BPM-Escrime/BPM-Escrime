@@ -558,3 +558,236 @@ d('assignMatches : sans plafond d’arbitres par poule (ADR-0053, 0084 §1 amend
     expect(table(comp.id).get(`pool:${pool.id}`)).toHaveLength(11);
   });
 });
+
+d('assignReferees : matchs verrouillés et consolations (docs/adr/0084 §5, #2975)', () => {
+  const poolsOf = (competitionId: string) =>
+    (db.getSessionState(competitionId) as { pools: any[] }).pools;
+
+  it('poule : le principal du match verrouillé devient celui de la poule, tenu nulle part ailleurs', async () => {
+    const comp = setup();
+    const refs = referees(comp.id, 4);
+    const locked = poolsOf(comp.id)[1].matches[0].id;
+    await call('assignReferee', { competitionId: comp.id, matchId: locked, refereeId: refs[0].id });
+    const out = await call('assignReferees', {
+      competitionId: comp.id,
+      replace: true,
+      lockedMatchIds: [locked],
+    });
+    const byPool = new Map(out.assignments.map((a: any) => [a.poolNumber, a.refereeId]));
+    expect(byPool.get(2)).toBe(refs[0].id);
+    expect(byPool.get(1)).not.toBe(refs[0].id);
+    expect(table(comp.id).get(`match:${locked}`)).toEqual([[refs[0].id, 'P']]);
+  });
+
+  it('poule : les arbitres d’un second match verrouillé restent les siens', async () => {
+    const comp = setup();
+    const refs = referees(comp.id, 4);
+    const [first, second] = poolsOf(comp.id)[0].matches.map((m: any) => m.id);
+    for (const [matchId, r] of [
+      [first, refs[0]],
+      [second, refs[1]],
+    ] as const)
+      await call('assignReferee', { competitionId: comp.id, matchId, refereeId: r.id });
+    const out = await call('assignReferees', {
+      competitionId: comp.id,
+      replace: true,
+      lockedMatchIds: [first, second],
+    });
+    const byPool = new Map(out.assignments.map((a: any) => [a.poolNumber, a.refereeId]));
+    expect(byPool.get(1)).toBe(refs[0].id);
+    expect(byPool.get(2)).not.toBe(refs[1].id);
+    expect(table(comp.id).get(`match:${second}`)).toEqual([[refs[1].id, 'P']]);
+  });
+
+  it('poule : A du match verrouillé gardé, y compris hérité de sa poule', async () => {
+    const comp = setup();
+    const refs = referees(comp.id, 6);
+    const [own, inherited] = poolsOf(comp.id)[0].matches.map((m: any) => m.id);
+    for (const [refereeId, role] of [
+      [refs[0].id, 'P'],
+      [refs[1].id, 'A'],
+    ])
+      await call('assignReferee', { competitionId: comp.id, poolNumber: 1, refereeId, role });
+    await call('assignReferee', {
+      competitionId: comp.id,
+      matchId: own,
+      refereeId: refs[2].id,
+      role: 'A',
+    });
+    const ownBefore = table(comp.id).get(`match:${own}`);
+    // Le principal de la poule change (verrou sur un autre match) : l'héritier garde les siens
+    const other = poolsOf(comp.id)[0].matches[2].id;
+    await call('assignReferee', { competitionId: comp.id, matchId: other, refereeId: refs[3].id });
+    await call('assignReferees', {
+      competitionId: comp.id,
+      replace: true,
+      lockedMatchIds: [other, own, inherited],
+    });
+    expect(table(comp.id).get(`match:${own}`)).toEqual(ownBefore);
+    expect(table(comp.id).get(`match:${inherited}`)).toEqual(
+      expect.arrayContaining([
+        [refs[0].id, 'P'],
+        [refs[1].id, 'A'],
+      ])
+    );
+  });
+
+  it('poule : même arbitre verrouillé sur deux poules, principal des deux', async () => {
+    const comp = setup();
+    const refs = referees(comp.id, 4);
+    const locked = poolsOf(comp.id).map(p => p.matches[0].id);
+    for (const matchId of locked)
+      await call('assignReferee', { competitionId: comp.id, matchId, refereeId: refs[0].id });
+    const out = await call('assignReferees', {
+      competitionId: comp.id,
+      replace: true,
+      lockedMatchIds: locked,
+    });
+    expect(out.assignments.map((a: any) => a.refereeId)).toEqual([refs[0].id, refs[0].id]);
+  });
+
+  it('poule : arbitre verrouillé non pointé, gardé pour sa poule seulement', async () => {
+    const comp = setup();
+    const refs = referees(comp.id, 3);
+    const locked = poolsOf(comp.id)[0].matches[0].id;
+    await call('assignReferee', { competitionId: comp.id, matchId: locked, refereeId: refs[0].id });
+    db.updateReferee(refs[0].id, { status: 'unavailable' } as never);
+    const out = await call('assignReferees', {
+      competitionId: comp.id,
+      replace: true,
+      lockedMatchIds: [locked],
+    });
+    expect(out.assignments[0].refereeId).toBe(refs[0].id);
+    expect(out.assignments[1].refereeId).not.toBe(refs[0].id);
+  });
+
+  it('replace : une poule terminée garde son arbitre', async () => {
+    const comp = setup();
+    const refs = referees(comp.id, 4);
+    await call('assignReferee', { competitionId: comp.id, poolNumber: 1, refereeId: refs[3].id });
+    for (const m of poolsOf(comp.id)[0].matches)
+      recordScore(ctx, comp.id, { matchId: m.id, scoreA: 5, scoreB: 2 });
+    const out = await call('assignReferees', { competitionId: comp.id, replace: true });
+    expect(out.assignments.map((a: any) => a.poolNumber)).toEqual([2]);
+    expect(poolsOf(comp.id)[0].referees[0].id).toBe(refs[3].id);
+  });
+
+  it('manques : créneaux sans principal en identifiants', async () => {
+    const comp = setup();
+    const refs = referees(comp.id, 1);
+    db.updateReferee(refs[0].id, { club: 'C0' } as never);
+    const out = await call('assignReferees', { competitionId: comp.id, replace: true });
+    expect(out.shortages[0]).toMatchObject({
+      missing: 1,
+      slots: [expect.objectContaining({ kind: 'pool' })],
+      conflicts: [expect.objectContaining({ refereeId: refs[0].id, reasons: ['club'] })],
+    });
+  });
+
+  it('tableau : match verrouillé gardé, ses arbitres occupés sur le tour', async () => {
+    const comp = setup();
+    const refs = referees(comp.id, 8);
+    toTableau(comp.id);
+    const [locked] = quarterIds(comp.id);
+    await call('assignReferee', { competitionId: comp.id, matchId: locked, refereeId: refs[0].id });
+    const out = await call('assignReferees', {
+      competitionId: comp.id,
+      scope: 'tableauRound',
+      round: 8,
+      replace: true,
+      lockedMatchIds: [locked],
+    });
+    expect(out.matchAssignments).toHaveLength(3);
+    expect(out.matchAssignments.map((a: any) => a.matchId)).not.toContain(locked);
+    expect(out.matchAssignments.map((a: any) => a.refereeId)).not.toContain(refs[0].id);
+  });
+
+  it('tableau : A et V du match verrouillé gardés et occupés sur le tour', async () => {
+    const comp = setup();
+    const refs = referees(comp.id, 12);
+    toTableau(comp.id);
+    await call('setRefereeingSettings', {
+      competitionId: comp.id,
+      roles: { assistant: { fromRound: 8 }, video: { fromRound: 8 } },
+    });
+    const [locked] = quarterIds(comp.id);
+    for (const [i, role] of (['P', 'A', 'V'] as const).entries())
+      await call('assignReferee', {
+        competitionId: comp.id,
+        matchId: locked,
+        refereeId: refs[i].id,
+        role,
+      });
+    const key = `match:${comp.id}-${locked}`;
+    const before = table(comp.id).get(key);
+    const out = await call('assignReferees', {
+      competitionId: comp.id,
+      scope: 'tableauRound',
+      round: 8,
+      replace: true,
+      lockedMatchIds: [locked],
+    });
+    expect(before).toHaveLength(3);
+    expect(table(comp.id).get(key)).toEqual(before);
+    const used = out.matchAssignments.map((a: any) => a.refereeId);
+    for (const r of refs.slice(0, 3)) expect(used).not.toContain(r.id);
+  });
+
+  it('tableau : consolations et consolante du même tour affectées', async () => {
+    const comp = setup();
+    referees(comp.id, 12);
+    toTableau(comp.id);
+    const session = db.getSessionState(comp.id) as any;
+    const [quarter] = session.tableauMatches.filter((m: any) => m.round === 8);
+    const extra = (id: string) => ({ ...quarter, id });
+    db.saveSessionState(comp.id, {
+      ...session,
+      consolationBrackets: [
+        {
+          id: 'b1',
+          name: 'B',
+          firstPlace: 9,
+          matches: [extra('b1-8-1')],
+          size: 8,
+          isComplete: false,
+          sourceRound: 16,
+          parentBracketId: 'main',
+        },
+      ],
+      plate: {
+        id: 'plate',
+        size: 8,
+        matches: [extra('plate-8-1')],
+        isComplete: false,
+        entrants: [],
+      },
+    });
+    const out = await call('assignReferees', {
+      competitionId: comp.id,
+      scope: 'tableauRound',
+      round: 8,
+    });
+    const ids = out.matchAssignments.map((a: any) => a.matchId);
+    expect(ids).toEqual(expect.arrayContaining(['b1-8-1', 'plate-8-1']));
+    const after = db.getSessionState(comp.id) as any;
+    expect(after.consolationBrackets[0].matches[0].referee).toBeTruthy();
+    expect(after.plate.matches[0].referee).toBeTruthy();
+  });
+
+  it('composition et lockedMatchIds : refusés ensemble (les poules provisoires n’ont pas de match)', async () => {
+    const comp = setup();
+    referees(comp.id, 2);
+    const composition = poolsOf(comp.id).map(p => ({
+      number: p.number,
+      fencerIds: p.fencers.map((x: any) => x.id),
+    }));
+    await expect(
+      call('assignReferees', {
+        competitionId: comp.id,
+        composition,
+        dryRun: true,
+        lockedMatchIds: [poolsOf(comp.id)[0].matches[0].id],
+      })
+    ).rejects.toMatchObject({ code: 'invalid_input' });
+  });
+});
