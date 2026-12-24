@@ -92,3 +92,21 @@ describe('signature au tableau (#2941)', () => {
     );
   });
 });
+
+describe('valeurs figées avant la convergence (docs/adr/0012, Conséquences)', () => {
+  it('« À la carte » : 3e place à la création, pas au repli ; classement par défaut 9999', () => {
+    const input = { weapon: Weapon.CUSTOM, category: Category.SENIOR };
+    expect(buildDefaultCompetitionSettings(input)).toMatchObject({
+      defaultPoolMaxScore: 5,
+      defaultTableMaxScore: 15,
+      thirdPlaceMatch: true,
+      defaultRanking: 9999,
+    });
+    expect(getFallbackCompetitionSettings(input.weapon, input.category)).toMatchObject({
+      defaultPoolMaxScore: 5,
+      defaultTableMaxScore: 21,
+      thirdPlaceMatch: false,
+      defaultRanking: 9999,
+    });
+  });
+});
