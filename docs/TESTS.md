@@ -122,10 +122,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 45 | 399 |
-| `src/main/` | 281 | 2918 |
+| `src/main/` | 282 | 2937 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
-| `src/renderer/components/` | 239 | 1648 |
+| `src/renderer/components/` | 240 | 1649 |
 | E2E Playwright (`e2e/`) | 30 | 71 |
 | `src/remote/` | 75 | 586 |
 | `src/renderer/api/` | 11 | 61 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 192 | 2404 |
+| `src/shared/domain/` | 192 | 2406 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1111** | **9840** |
+| **Total** | **1113** | **9862** |
 
-Unitaires : 1081 fichiers, 9769 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1083 fichiers, 9791 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -4401,6 +4401,31 @@ Unitaires : 1081 fichiers, 9769 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/main/engine/commands/eventDayReferees.test.ts</code> — 19 tests</summary>
+
+- trouve la répartition complète que l’ordre des épreuves ferait manquer
+- jamais le même arbitre sur deux épreuves : manque expliqué
+- aperçu : rien n’est écrit
+- une seule épreuve cochée : arbitre pris dans l’autre écarté
+- épreuve hors de la journée : refusée
+- même résultat quel que soit l’ordre des épreuves cochées
+- manque : nomme l’arbitre possible retenu par l’autre épreuve
+- remplacement : un arbitre gardé faute de remplaçant n’est pas posé ailleurs
+- neutralité de chaque épreuve appliquée à ses poules
+- assistants selon le réglage de chaque épreuve
+- arbitre absent ou non lié à l’épreuve : pas candidat
+- remplacement : un assistant gardé avec sa poule n’est pas posé ailleurs
+- poule déjà pourvue gardée, son arbitre pas repris dans l’autre épreuve
+- match verrouillé : son arbitre lui reste, et pas ailleurs
+- équilibrage demandé par une seule épreuve : appliqué à l’ensemble
+- arbitre pas encore arrivé (RG-A04) : écarté de la résolution commune
+- poule dédoublée à moitié pourvue : ses arbitres restent réservés
+- conflit de neutralité : nommé sur l’épreuve et la poule
+- écriture en échec sur la seconde épreuve : rien n’est écrit sur la première
+
+</details>
+
+<details>
 <summary><code>src/main/engine/commands/exportResultsBook.test.ts</code> — 4 tests</summary>
 
 - deux tours joués : appel et poules par tour, classement provisoire et final
@@ -5172,7 +5197,7 @@ Unitaires : 1081 fichiers, 9769 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - n'écrit ni rôle ni mot de passe, ni journal de sécurité ; journal ordinaire sans secret (§§ 6, 7)
   - sans adresse d’appelant (hors réseau) : plage refusée
 - **contrat du poste**
-  - 98 opérations (dont 2 de la journée, docs/adr/0112, 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage\_accounts, tous avec un gestionnaire
+  - 99 opérations (dont 2 de la journée, docs/adr/0112, 1 d’affectation commune, docs/adr/0114, 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage\_accounts, tous avec un gestionnaire
 - **listPlaceSuggestions (docs/adr/0026)**
   - texte nettoyé transmis au port, langue par défaut fr
   - texte trop court : refus du contrat ; poste sans service : indisponible
@@ -9707,6 +9732,14 @@ Unitaires : 1081 fichiers, 9769 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - présence refusée : message, champs remis à l’état enregistré
   - pauses des arbitres : saisie dans la fenêtre Journées (#2712)
   - fenêtres des pistes : listées, ajoutées, retirées (#2700)
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/EventDayRefereeAssign.test.tsx</code> — 1 test</summary>
+
+- **EventDayRefereeAssign**
+  - épreuves cochées, aperçu, puis affectation
 
 </details>
 
@@ -17760,7 +17793,7 @@ Unitaires : 1081 fichiers, 9769 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/shared/domain/referees/refereeAutoAssign.test.ts</code> — 13 tests</summary>
+<summary><code>src/shared/domain/referees/refereeAutoAssign.test.ts</code> — 15 tests</summary>
 
 - **autoAssignReferees**
   - exemple de l’issue : chaque poule a un arbitre neutre, même arbitre pour toute la poule
@@ -17778,6 +17811,10 @@ Unitaires : 1081 fichiers, 9769 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - poule dédoublée : le verrou donne le principal de la piste du match
   - tenu dans sa poule : reste candidat assistant pour elle, pas ailleurs
   - manque : arbitres compatibles listés
+- **résolution commune de plusieurs épreuves (docs/adr/0114)**
+  - neutralité propre au créneau
+- **shareReferees (docs/adr/0114)**
+  - partage complet quel que soit l’ordre
 
 </details>
 
