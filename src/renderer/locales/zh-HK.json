@@ -5989,6 +5989,13 @@
     "failed": "取消被拒：{{message}}"
   },
   "choreo": {
+    "warn_duration_short": "申報時長低於下限（{{limitSeconds}} 秒）。",
+    "warn_duration_long": "申報時長超過上限（{{limitSeconds}} 秒）。",
+    "warn_opposition_low": "對打時間少於總時長的 {{percent}}%。",
+    "warn_cells_count": "單元數目為 {{count}}，應為 {{expected}}。",
+    "warn_salute_start": "套路應以敬禮開始。",
+    "warn_salute_end": "套路應以敬禮結束。",
+    "rules_season": "{{season}} 規則檢查",
     "tab": "套路編排",
     "title": "套路編排（{{count}}）",
     "help": "劍句、動作及參演者。.chore 檔案與 ASL-FFE 編排編輯器相容。",
