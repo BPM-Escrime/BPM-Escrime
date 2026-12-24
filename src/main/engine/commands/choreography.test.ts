@@ -100,15 +100,36 @@ d('bibliothèque', () => {
     expect(await op('listChoreographies')).toHaveLength(1);
   });
 
-  it('remplacement dans une transaction (ADR-0006)', async () => {
+  it('révision lue et écrite dans la même transaction (ADR-0006)', async () => {
     const c = await op('createChoreography', { clubId: null, document: doc('a') });
-    const spy = vi.spyOn(db, 'transaction');
+    let inside = false;
+    const steps: boolean[] = [];
+    const real = db.transaction.bind(db);
+    vi.spyOn(db, 'transaction').mockImplementation(fn => {
+      inside = true;
+      try {
+        return real(fn);
+      } finally {
+        inside = false;
+      }
+    });
+    const get = db.choreographies.get.bind(db.choreographies);
+    const replace = db.choreographies.replace.bind(db.choreographies);
+    vi.spyOn(db.choreographies, 'get').mockImplementation(id => {
+      steps.push(inside);
+      return get(id);
+    });
+    vi.spyOn(db.choreographies, 'replace').mockImplementation((id, d) => {
+      steps.push(inside);
+      return replace(id, d);
+    });
     await op('updateChoreography', {
       choreographyId: c.id,
       document: doc('b'),
       expectedRevision: 1,
     });
-    expect(spy).toHaveBeenCalled();
+    expect(steps.length).toBeGreaterThanOrEqual(2);
+    expect(steps).not.toContain(false);
   });
 
   it('restauration .bpclub : document invalide refusé, rien n’est écrit', async () => {
