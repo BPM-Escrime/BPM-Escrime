@@ -198,4 +198,86 @@ describe.skipIf(!Database)('competitionArchive (#1117)', () => {
     );
     expect(read).toEqual(formulaFromCustom(customFormula));
   });
+
+  describe('réglages du poste et Mode Club (ADR-0108)', () => {
+    const EXTRA = `
+      CREATE TABLE app_settings (key TEXT PRIMARY KEY, value TEXT, updated_at TEXT);
+      CREATE TABLE clubs (id TEXT PRIMARY KEY, name TEXT);
+      CREATE TABLE club_members (id TEXT PRIMARY KEY, last_name TEXT);
+      CREATE TABLE club_loans (id TEXT PRIMARY KEY, member_id TEXT);
+      CREATE TABLE venues (id TEXT PRIMARY KEY, name TEXT);
+    `;
+
+    it("l'ouverture ne fusionne pas app_settings : réglages du poste inchangés (§ 1)", () => {
+      const db = new Database(':memory:');
+      db.exec(SCHEMA + EXTRA);
+      db.prepare("INSERT INTO app_settings VALUES ('language', 'fr', 't0')").run();
+      db.exec("ATTACH DATABASE ':memory:' AS src");
+      db.exec((SCHEMA + EXTRA).replace(/CREATE TABLE /g, 'CREATE TABLE src.'));
+      db.prepare("INSERT INTO src.competitions VALUES ('a', 'Compet a')").run();
+      db.prepare("INSERT INTO src.app_settings VALUES ('language', 'de', 't1')").run();
+      db.prepare("INSERT INTO src.app_settings VALUES ('remoteHttps', 'false', 't1')").run();
+      mergeAttachedDatabase(db, 'src', () => undefined);
+      expect(db.prepare('SELECT key, value FROM app_settings ORDER BY key').all()).toEqual([
+        { key: 'language', value: 'fr' },
+      ]);
+      expect(db.prepare("SELECT id FROM competitions WHERE id='a'").get()).toEqual({ id: 'a' });
+    });
+
+    it("l'ouverture fusionne toujours le Mode Club et les salles (§ 2, § 4)", () => {
+      const db = new Database(':memory:');
+      db.exec(SCHEMA + EXTRA);
+      db.exec("ATTACH DATABASE ':memory:' AS src");
+      db.exec((SCHEMA + EXTRA).replace(/CREATE TABLE /g, 'CREATE TABLE src.'));
+      db.prepare("INSERT INTO src.competitions VALUES ('a', 'Compet a')").run();
+      db.prepare("INSERT INTO src.club_members VALUES ('m1', 'Martin')").run();
+      db.prepare("INSERT INTO src.clubs VALUES ('c1', 'Club')").run();
+      db.prepare("INSERT INTO src.venues VALUES ('v1', 'Salle')").run();
+      mergeAttachedDatabase(db, 'src', () => undefined);
+      expect(db.prepare('SELECT last_name FROM club_members').all()).toEqual([
+        { last_name: 'Martin' },
+      ]);
+      expect(db.prepare('SELECT name FROM clubs').all()).toEqual([{ name: 'Club' }]);
+      expect(db.prepare('SELECT name FROM venues').all()).toEqual([{ name: 'Salle' }]);
+    });
+
+    it("archive d'avant app_settings et le Mode Club : ouverture sans erreur", () => {
+      const db = new Database(':memory:');
+      db.exec(SCHEMA + EXTRA);
+      db.exec("ATTACH DATABASE ':memory:' AS src");
+      db.exec(SCHEMA.replace(/CREATE TABLE /g, 'CREATE TABLE src.'));
+      db.prepare("INSERT INTO src.competitions VALUES ('a', 'Compet a')").run();
+      expect(mergeAttachedDatabase(db, 'src', () => undefined)).toEqual(['a']);
+    });
+
+    it("l'export d'une épreuve sans réglages ni Mode Club, salles et épreuve intactes (§ 3)", () => {
+      const db = new Database(':memory:');
+      db.exec(SCHEMA + EXTRA);
+      seed(db, 'a', '{}');
+      seed(db, 'b', '{}');
+      db.prepare("INSERT INTO app_settings VALUES ('language', 'fr', 't0')").run();
+      db.prepare("INSERT INTO clubs VALUES ('c1', 'Club')").run();
+      db.prepare("INSERT INTO club_members VALUES ('m1', 'Martin')").run();
+      db.prepare("INSERT INTO club_loans VALUES ('l1', 'm1')").run();
+      db.prepare("INSERT INTO venues VALUES ('v1', 'Salle')").run();
+      keepOnlyCompetition(db, 'a');
+      for (const table of ['app_settings', 'clubs', 'club_members', 'club_loans']) {
+        expect(db.prepare(`SELECT COUNT(*) n FROM ${table}`).get()).toEqual({ n: 0 });
+      }
+      expect(db.prepare('SELECT id FROM venues').all()).toEqual([{ id: 'v1' }]);
+      expect(db.prepare('SELECT id FROM competitions').all()).toEqual([{ id: 'a' }]);
+      expect(db.prepare('SELECT id FROM fencers').all()).toEqual([{ id: 'f-a' }]);
+    });
+
+    it('garde-fou : une future table club_* est vidée par l’export, sans changer le code (§ 3)', () => {
+      const db = new Database(':memory:');
+      db.exec(SCHEMA);
+      seed(db, 'a', '{}');
+      // Table du Mode Club ajoutée plus tard : doit suivre la règle sans changer le code
+      db.exec('CREATE TABLE club_futur (id TEXT PRIMARY KEY, nom TEXT)');
+      db.prepare("INSERT INTO club_futur VALUES ('x', 'Dupont')").run();
+      keepOnlyCompetition(db, 'a');
+      expect(db.prepare('SELECT COUNT(*) n FROM club_futur').get()).toEqual({ n: 0 });
+    });
+  });
 });

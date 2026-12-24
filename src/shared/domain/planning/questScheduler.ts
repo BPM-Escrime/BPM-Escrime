@@ -4,7 +4,7 @@
  * Licensed under GPL-3.0
  */
 
-import { Fencer } from '../types';
+import { Fencer } from '../../types';
 
 export interface QuestFight {
   fencerA: Fencer;

@@ -40,8 +40,8 @@ import { isTieAtScoreLimit } from '../../../shared/domain/match/matchEndValidati
 import {
   getActiveFormula,
   resolveCompetitionSettings,
-} from '../../../shared/utils/customFormulaSettings';
-import { getDefaultMaxScores } from '../../../shared/utils/defaultMaxScores';
+} from '../../../shared/domain/formula/customFormulaSettings';
+import { getDefaultMaxScores } from '../../../shared/domain/formula/defaultMaxScores';
 import {
   planTableau,
   calculateFinalResults,

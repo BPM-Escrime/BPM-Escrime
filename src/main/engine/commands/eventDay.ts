@@ -11,7 +11,7 @@ import {
   computeDayStatuses,
   detectDayConflicts,
 } from '../../../shared/utils/eventDay';
-import { normalizeStripRule } from '../../../shared/utils/stripRules';
+import { normalizeStripRule } from '../../../shared/domain/planning/stripRules';
 import { portOf, refuse, type StationHandler } from './stationSupport';
 import { getDayTimeline, getMatchSchedule } from './dayTimeline';
 

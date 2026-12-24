@@ -62,7 +62,7 @@ import {
   TABLEAU_STOP_AT,
 } from '../../../shared/domain/formula/formulaV2Operations';
 import { PLATE_ENTRANTS, type PlateEntrants } from '../../../shared/domain/tableau/plateSettings';
-import { isOlympicWeapon } from '../../../shared/utils/defaultMaxScores';
+import { isOlympicWeapon } from '../../../shared/domain/formula/defaultMaxScores';
 import { simulateFormula } from '../../../shared/utils/customRankingCalculator';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useDurationSources } from '../../hooks/useDurationSources';

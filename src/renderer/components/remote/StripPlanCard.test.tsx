@@ -15,7 +15,7 @@ import {
 } from '../../hooks/useStripAvailability';
 import { BpmClientProvider } from '../../api/BpmClientContext';
 import type { BpmClient } from '../../../shared/api/client';
-import { availableStrips, stripAtIndex } from '../../../shared/utils/stripRange';
+import { availableStrips, stripAtIndex } from '../../../shared/domain/planning/stripRange';
 import { computePoolStrips } from '../../../shared/utils/poolStrips';
 import { buildSessionMatches } from './sessionMatches';
 import type { Pool } from '../../../shared/types';

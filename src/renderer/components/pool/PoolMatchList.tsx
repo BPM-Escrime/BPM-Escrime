@@ -10,7 +10,7 @@ import { Match, Fencer, FencerStatus, MatchStatus } from '../../../shared/types'
 import { Arena } from '../../../shared/types/remote';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { isMatchVoidedByForfeit } from '../../../shared/domain/pools/poolForfeit';
-import { stripNumbers } from '../../../shared/utils/stripRange';
+import { stripNumbers } from '../../../shared/domain/planning/stripRange';
 import { Button } from '../common/Button';
 import { ClipboardList, Flag, MapPin, Pause, Swords, Trash2 } from 'lucide-react';
 import { Icon } from '../common/Icon';

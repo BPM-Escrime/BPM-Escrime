@@ -16,7 +16,7 @@ import {
   Weapon,
 } from '../../types';
 import { getFallbackCompetitionSettings } from '../../utils/defaultCompetitionSettings';
-import { getCoherenceIssues, CoherenceIssue } from '../../utils/formulaCoherence';
+import { getCoherenceIssues, CoherenceIssue } from './formulaCoherence';
 
 /** Plafond de tours de poules, aligné sur la validation base (database/validation.ts) */
 export const MAX_POOL_ROUNDS = 5;

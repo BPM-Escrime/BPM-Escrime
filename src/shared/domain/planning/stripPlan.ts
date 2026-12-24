@@ -4,7 +4,7 @@
  * de la journée) et l'écran (répartition des pistes du tableau).
  * Licensed under GPL-3.0
  */
-import { stripAtIndex } from '../../utils/stripRange';
+import { stripAtIndex } from './stripRange';
 
 export interface StripPlan {
   /** Première piste exposée (les arènes inférieures sont masquées). */

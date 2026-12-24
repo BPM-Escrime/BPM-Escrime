@@ -240,6 +240,11 @@ describe('EventDayModal', () => {
     expect(arrival).toHaveValue('');
   });
 
+  it('pauses des arbitres : saisie dans la fenêtre Journées (#2712)', async () => {
+    render(<EventDayModal competitions={competitions} onClose={vi.fn()} />);
+    expect(await screen.findByRole('button', { name: 'Ajouter la pause' })).toBeInTheDocument();
+  });
+
   it('fenêtres des pistes : listées, ajoutées, retirées (#2700)', async () => {
     render(<EventDayModal competitions={competitions} onClose={vi.fn()} />);
     expect(await screen.findByText(/15:00–\s*15:30 · Cérémonie/)).toBeInTheDocument();

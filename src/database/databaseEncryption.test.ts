@@ -106,4 +106,71 @@ describe.skipIf(!nativeOk)('DatabaseManager chiffré (#1882)', () => {
     db.close();
     fs.rmSync(dir, { recursive: true, force: true });
   });
+
+  it("archive d'une épreuve : ni réglages ni Mode Club ; ouverture : réglages du poste gardés, club fusionné (ADR-0108)", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bp-0108-'));
+    const NOM_CLUB = 'MEMBRE-CLUB-SECRET';
+    const src = new DatabaseManager(path.join(dir, 'src.db'));
+    await src.open();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const sraw = (src as any).db;
+    const c = src.createCompetition({ title: 'EPREUVE' } as never);
+    sraw
+      .prepare(
+        "INSERT INTO app_settings (key, value, updated_at) VALUES ('language', '\"de\"', 't')"
+      )
+      .run();
+    sraw
+      .prepare(
+        "INSERT INTO club_members (id, last_name, created_at, updated_at) VALUES ('m1', ?, 't', 't')"
+      )
+      .run(NOM_CLUB);
+    const one = path.join(dir, 'one.bpm');
+    const full = path.join(dir, 'full.bpm');
+    await src.exportCompetitionToFile(c.id, one);
+    await src.exportToFile(full);
+    src.close();
+
+    // Épreuve seule : aucun réglage, aucune ligne du Mode Club, nom absent des octets
+    expect(fs.readFileSync(one).includes(NOM_CLUB)).toBe(false);
+    const D = require('better-sqlite3-multiple-ciphers');
+    const oneDb = new D(one);
+    expect(oneDb.prepare('SELECT COUNT(*) n FROM club_members').get()).toEqual({ n: 0 });
+    expect(oneDb.prepare("SELECT COUNT(*) n FROM app_settings WHERE key='language'").get()).toEqual(
+      {
+        n: 0,
+      }
+    );
+    expect(oneDb.prepare('SELECT title FROM competitions').all()).toEqual([{ title: 'EPREUVE' }]);
+    oneDb.close();
+    // Toute la base : copie complète, inchangée
+    const fullDb = new D(full);
+    expect(fullDb.prepare('SELECT COUNT(*) n FROM club_members').get()).toEqual({ n: 1 });
+    expect(
+      fullDb.prepare("SELECT COUNT(*) n FROM app_settings WHERE key='language'").get()
+    ).toEqual({
+      n: 1,
+    });
+    fullDb.close();
+
+    // Ouverture dans une base chiffrée déjà réglée : réglages gardés, club fusionné
+    const dst = new DatabaseManager(path.join(dir, 'bellepoule.db'));
+    await dst.open(path.join(dir, 'bellepoule.db'), { encryptionKey: Buffer.alloc(32, 3) });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const draw = (dst as any).db;
+    draw
+      .prepare(
+        "INSERT INTO app_settings (key, value, updated_at) VALUES ('language', '\"fr\"', 't')"
+      )
+      .run();
+    await dst.mergeFromFile(full);
+    expect(draw.prepare("SELECT value FROM app_settings WHERE key='language'").get()).toEqual({
+      value: '"fr"',
+    });
+    expect(draw.prepare('SELECT last_name FROM club_members').all()).toEqual([
+      { last_name: NOM_CLUB },
+    ]);
+    dst.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
 });
