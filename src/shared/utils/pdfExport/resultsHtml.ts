@@ -9,7 +9,7 @@ import { Fencer, FencerStatus } from '../../types';
 import type { PdfTemplate } from '../../types/pdfTemplate.types';
 import { buildCssOverrides, assembleBody, BASE_CSS, pdfLang, pdfT, templateFor } from './core';
 import { getActiveLocale } from '../localeFormat';
-import { statusCode, finalRankLabel } from '../forfeit';
+import { statusCode, finalRankLabel } from '../../domain/fencers/forfeit';
 import { escHtml } from './bookToc';
 import {
   identityColumns,

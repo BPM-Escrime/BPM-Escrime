@@ -66,7 +66,7 @@ import {
 } from './formulaStructure';
 import { tiesIssue } from '../ranking/advancement';
 import type { SimulationTableauPlaces } from '../tableau/tableauMatchCount';
-import type { SimulationPhaseEntries } from '../../utils/customRankingCalculator';
+import type { SimulationPhaseEntries } from '../../types/simulation';
 import { normalizeRankingFilterKeys, rankingFilterKeysIssue } from '../ranking/rankingFilters';
 import { teamFormulaIssues } from '../teams/teamMatchRule';
 import { FENCER_CATEGORIES } from '../fencers/fencerCategory';

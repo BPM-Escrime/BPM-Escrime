@@ -15,7 +15,7 @@ import type { TableauViewProps } from '../tableau/tableauViewShared';
 import React, { Suspense } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { Referee } from '../../../shared/types';
-import { specialStatusPatch } from '../../../shared/utils/forfeit';
+import { specialStatusPatch } from '../../../shared/domain/fencers/forfeit';
 import type { PoolRanking, Weapon } from '../../../shared/types';
 import type { Phase } from '../../hooks/useCompetitionSession';
 import type { useFencerManagement } from '../../hooks/useFencerManagement';

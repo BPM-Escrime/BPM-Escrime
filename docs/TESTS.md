@@ -111,7 +111,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 99 | 1008 |
+| `src/shared/utils/` | 96 | 966 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 22 |
@@ -121,11 +121,11 @@ npm run e2e:debug                                 # mode debug
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
-| `src/database/` | 43 | 396 |
-| `src/main/` | 276 | 2829 |
+| `src/database/` | 44 | 397 |
+| `src/main/` | 277 | 2842 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
-| `src/renderer/components/` | 236 | 1631 |
+| `src/renderer/components/` | 237 | 1636 |
 | E2E Playwright (`e2e/`) | 30 | 71 |
 | `src/remote/` | 75 | 586 |
 | `src/renderer/api/` | 10 | 48 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 180 | 2324 |
+| `src/shared/domain/` | 185 | 2372 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1091** | **9678** |
+| **Total** | **1096** | **9703** |
 
-Unitaires : 1061 fichiers, 9607 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1066 fichiers, 9632 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -176,25 +176,6 @@ Unitaires : 1061 fichiers, 9607 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - Paris, 1er septembre à 00:30 (31 août 22:30 UTC) : 1er septembre
   - New York, 31 août à 23:30 (1er septembre 03:30 UTC) : 31 août
   - sans argument : maintenant, format AAAA-MM-JJ
-
-</details>
-
-<details>
-<summary><code>src/shared/utils/blackCardRanking.test.ts</code> — 11 tests</summary>
-
-- **isBlackCarded**
-  - exclusion avec motif black\_card uniquement
-- **applyBlackCardRanking**
-  - sans carton noir : liste inchangée
-  - le 2e exclu : 3e-\>2e, 4e-\>3e, 5e-\>4e, exclu en bas sans rang
-  - le vainqueur exclu : tous remontent
-  - le dernier exclu : les autres gardent leur rang
-  - ex aequo 3e derrière un exclu : départagés par le classement du tableau
-  - ex aequo 3e AU-DESSUS de l'exclu : inchangés
-  - plusieurs cartons noirs
-  - idempotent
-  - prédicat : tout exclu au bas sans rang (classement final générique, ADR-0043, F4d)
-  - exclu simple (sans carton noir) : rang conservé
 
 </details>
 
@@ -873,38 +854,6 @@ Unitaires : 1061 fichiers, 9607 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/shared/utils/forfeit.test.ts</code> — 19 tests</summary>
-
-- **hasStartedPoolMatch**
-  - aucun match commencé
-  - match en cours ou joué
-  - match clos par le forfait de l'adversaire : non commencé
-  - ignore les matchs d'autres tireurs
-- **checkInForfeitReason**
-  - DNS si aucun match de poule commencé
-  - pas DNS si un match est commencé
-- **isDns / statusCode / poolEliminatedAt**
-  - DNS uniquement pour un forfait ou médical marqué dns
-  - sigle MED, F, X
-  - motif de sortie dans « Éliminé en »
-- **checkInStatusUpdate**
-  - forfait à l’appel : DNS ou motif effacé
-  - médical à l’appel : DNS ou motif effacé
-  - réactivation : motif effacé
-  - exclusion : motif inchangé
-- **finalRankLabel**
-  - DNS en poules (forfait ou médical)
-  - DNF forfait/médical en poules
-  - rang conservé pendant le tableau ou sans forfait
-- **specialStatusPatch (#1418)**
-  - médical / forfait : statut seul
-  - exclusion : carton noir seulement si confirmé
-- **finalRankLabel carton noir (#1418)**
-  - rang null : « - »
-
-</details>
-
-<details>
 <summary><code>src/shared/utils/gregLevel.test.ts</code> — 10 tests</summary>
 
 - **niveau GREG (#1328)**
@@ -1258,6 +1207,15 @@ Unitaires : 1061 fichiers, 9607 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - %s, tableau de %i : rang devant le nom, club imprimé et échappé _(each)_
   - exempté : sur sa branche avec rang et club, sans mention ni case d’en face
   - tours suivants : pas de rang
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/pdfExport/choreographyPdf.test.ts</code> — 2 tests</summary>
+
+- **chorégraphie PDF**
+  - page de garde puis une page par séquence, textes échappés
+  - nom proposé assaini, sans dossier (ADR-0021)
 
 </details>
 
@@ -1732,29 +1690,6 @@ Unitaires : 1061 fichiers, 9607 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/shared/utils/poolRounds.test.ts</code> — 12 tests</summary>
-
-- **getRoundQualifierCount**
-  - retourne le nombre pour le tour demandé
-  - 0 ou absent = tous
-- **selectNextRoundFencers**
-  - garde les N premiers et seed = place du tour
-  - garde tous les ex-aequo à la coupure
-  - écarte abandons / exclusions
-  - sans quota : tous les actifs
-- **seedFencersFromRanking**
-  - nouveau tirage différent du tirage initial
-  - tireurs absents du classement précédent en fin
-- **mergeRoundRankings**
-  - dernier tour puis éliminés, classements de clôture repris tels quels, éliminés marqués
-  - conserve les ex-aequo des éliminés
-- **selectNextRoundFencers : ex aequo à la barre (docs/adr/0040)**
-  - défaut : tous les ex aequo retenus, signalés
-  - « initial\_ranking » : quota tenu, départagé au rang d’entrée, places renumérotées
-
-</details>
-
-<details>
 <summary><code>src/shared/utils/poolStrips.test.ts</code> — 4 tests</summary>
 
 - **computePoolStrips**
@@ -1918,15 +1853,6 @@ Unitaires : 1061 fichiers, 9607 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - **getMatchesInRound**
   - retourne les matchs du premier tour (hors byes)
   - retourne un tableau vide pour un tour sans matchs créés
-
-</details>
-
-<details>
-<summary><code>src/shared/utils/tieBreak.test.ts</code> — 2 tests</summary>
-
-- **allowsVictoryTieBreak**
-  - vrai pour laser, épée, fleuret, sabre et rapières
-  - faux pour arme à la carte hors rapières
 
 </details>
 
@@ -2512,6 +2438,14 @@ Unitaires : 1061 fichiers, 9607 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - **src/database : couche de persistance**
   - n’importe pas src/main (ADR-0002)
   - le dépôt du club simulé ne lit que shared/types (ADR-0002, database ──▶ shared/types)
+
+</details>
+
+<details>
+<summary><code>src/database/migrations/choreography.test.ts</code> — 1 test</summary>
+
+- **migration 68 : bibliothèque de chorégraphies**
+  - part de la version 67 : données gardées, table et index créés
 
 </details>
 
@@ -4061,6 +3995,25 @@ Unitaires : 1061 fichiers, 9607 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/main/engine/commands/choreography.test.ts</code> — 12 tests</summary>
+
+- crée, liste, remplace avec la révision attendue, supprime
+- refuse un document invalide à chaque écriture
+- révision lue et écrite dans la même transaction (ADR-0006)
+- restauration .bpclub : document invalide refusé, rien n’est écrit
+- portée d’arme : les lectures ne montrent que les armes du compte
+- aucune écriture au journal (ADR-0022)
+- exporte puis réimporte en %s _(each)_
+- fichier illisible : invalid\_file
+- club : sauvegarde, restauration, suppression
+- **droits**
+  - export : commande en lecture, servie avec club:read seul à un compte limité à des armes
+  - import de fichier : refusé à un compte limité à des armes (arme dans le contenu)
+  - portée d’arme : la discipline du document fait l’arme
+
+</details>
+
+<details>
 <summary><code>src/main/engine/commands/club.test.ts</code> — 27 tests</summary>
 
 - crée, relit, modifie et supprime un club
@@ -4215,7 +4168,7 @@ Unitaires : 1061 fichiers, 9607 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/dataFiles.test.ts</code> — 14 tests</summary>
+<summary><code>src/main/engine/commands/dataFiles.test.ts</code> — 15 tests</summary>
 
 - getCompetitionFile rend une base SQLite autonome, rouverte par openCompetitionFile
 - archive chiffrée : mot de passe requis, faux, puis bon ; mot de passe trop court refusé
@@ -4225,6 +4178,7 @@ Unitaires : 1061 fichiers, 9607 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - équipe (docs/adr/0043) : membres, niveau et marqueur HANDI suivent le tireur
 - archive invalide : invalid\_file ; épreuve inconnue : competition\_not\_found
 - export puis import : photo appliquée au tireur de même licence
+- sauvegarde .bpclub : les chorégraphies sont validées et restaurées
 - sauvegarde .bpclub rechargée ; club déjà présent : club\_exists, sauf replace
 - photos du club par licence
 - grille → classeur en base64, relu à l’identique
@@ -10764,6 +10718,18 @@ Unitaires : 1061 fichiers, 9607 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/renderer/components/club/ClubChoreographiesPanel.test.tsx</code> — 5 tests</summary>
+
+- **chorégraphies**
+  - ouvre, saisit combattants et action, enregistre avec la révision lue
+  - importe par contenu, format selon l’extension
+  - exporte le contenu rendu par le moteur
+  - PDF du document complet
+  - navigateur sans PDF : bouton masqué (ADR-0021)
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/club/ClubCoachesPanel.test.tsx</code> — 2 tests</summary>
 
 - **ClubCoachesPanel**
@@ -15059,6 +15025,17 @@ Unitaires : 1061 fichiers, 9607 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/shared/domain/choreography/edit.test.ts</code> — 4 tests</summary>
+
+- **édition**
+  - combattants numérotés, le premier capitaine
+  - retirer un combattant retire ses mouvements et les cibles
+  - mouvement non saisi : vide ; saisie remplacée, pas doublée
+  - déplacement dans une liste, bornes comprises
+
+</details>
+
+<details>
 <summary><code>src/shared/domain/club/birthdays.test.ts</code> — 9 tests</summary>
 
 - **birthdayOffsetDays**
@@ -15479,6 +15456,38 @@ Unitaires : 1061 fichiers, 9607 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - « Calculer les catégories » : seulement les tireurs sans catégorie
   - libellé court comme les feuilles FFE
   - catégorie de la fille de scission : la plus jeune de la branche, sinon l’origine
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/fencers/forfeit.test.ts</code> — 19 tests</summary>
+
+- **hasStartedPoolMatch**
+  - aucun match commencé
+  - match en cours ou joué
+  - match clos par le forfait de l'adversaire : non commencé
+  - ignore les matchs d'autres tireurs
+- **checkInForfeitReason**
+  - DNS si aucun match de poule commencé
+  - pas DNS si un match est commencé
+- **isDns / statusCode / poolEliminatedAt**
+  - DNS uniquement pour un forfait ou médical marqué dns
+  - sigle MED, F, X
+  - motif de sortie dans « Éliminé en »
+- **checkInStatusUpdate**
+  - forfait à l’appel : DNS ou motif effacé
+  - médical à l’appel : DNS ou motif effacé
+  - réactivation : motif effacé
+  - exclusion : motif inchangé
+- **finalRankLabel**
+  - DNS en poules (forfait ou médical)
+  - DNF forfait/médical en poules
+  - rang conservé pendant le tableau ou sans forfait
+- **specialStatusPatch (#1418)**
+  - médical / forfait : statut seul
+  - exclusion : carton noir seulement si confirmé
+- **finalRankLabel carton noir (#1418)**
+  - rang null : « - »
 
 </details>
 
@@ -16894,6 +16903,29 @@ Unitaires : 1061 fichiers, 9607 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/shared/domain/pools/poolRounds.test.ts</code> — 12 tests</summary>
+
+- **getRoundQualifierCount**
+  - retourne le nombre pour le tour demandé
+  - 0 ou absent = tous
+- **selectNextRoundFencers**
+  - garde les N premiers et seed = place du tour
+  - garde tous les ex-aequo à la coupure
+  - écarte abandons / exclusions
+  - sans quota : tous les actifs
+- **seedFencersFromRanking**
+  - nouveau tirage différent du tirage initial
+  - tireurs absents du classement précédent en fin
+- **mergeRoundRankings**
+  - dernier tour puis éliminés, classements de clôture repris tels quels, éliminés marqués
+  - conserve les ex-aequo des éliminés
+- **selectNextRoundFencers : ex aequo à la barre (docs/adr/0040)**
+  - défaut : tous les ex aequo retenus, signalés
+  - « initial\_ranking » : quota tenu, départagé au rang d’entrée, places renumérotées
+
+</details>
+
+<details>
 <summary><code>src/shared/domain/pools/poolsByRank.test.ts</code> — 19 tests</summary>
 
 - **distributeFencersByRank (docs/adr/0081)**
@@ -17240,6 +17272,25 @@ Unitaires : 1061 fichiers, 9607 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/shared/domain/ranking/blackCardRanking.test.ts</code> — 11 tests</summary>
+
+- **isBlackCarded**
+  - exclusion avec motif black\_card uniquement
+- **applyBlackCardRanking**
+  - sans carton noir : liste inchangée
+  - le 2e exclu : 3e-\>2e, 4e-\>3e, 5e-\>4e, exclu en bas sans rang
+  - le vainqueur exclu : tous remontent
+  - le dernier exclu : les autres gardent leur rang
+  - ex aequo 3e derrière un exclu : départagés par le classement du tableau
+  - ex aequo 3e AU-DESSUS de l'exclu : inchangés
+  - plusieurs cartons noirs
+  - idempotent
+  - prédicat : tout exclu au bas sans rang (classement final générique, ADR-0043, F4d)
+  - exclu simple (sans carton noir) : rang conservé
+
+</details>
+
+<details>
 <summary><code>src/shared/domain/ranking/finalRanking.test.ts</code> — 10 tests</summary>
 
 - **finalRanking**
@@ -17397,6 +17448,15 @@ Unitaires : 1061 fichiers, 9607 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - épreuve du mode spécial : sans « têtes de poule », mode hérité « semis » (valeur par défaut) ou toutes les équipes
   - épreuve du mode spécial : la formule prime sur le mode hérité
   - ex aequo à la barre : proposés, choix de l’écran appliqué
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/ranking/tieBreak.test.ts</code> — 2 tests</summary>
+
+- **allowsVictoryTieBreak**
+  - vrai pour laser, épée, fleuret, sabre et rapières
+  - faux pour arme à la carte hors rapières
 
 </details>
 

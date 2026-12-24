@@ -70,3 +70,12 @@ export const ChoreographySchema: z.ZodType<Choreography> = z.object({
     .max(100),
   sequences: z.array(SequenceSchema).max(200),
 });
+
+/** Document JSON d'une sauvegarde → document validé (même règle qu'à chaque écriture) */
+export function parseChoreographyJson(json: string): Choreography {
+  try {
+    return ChoreographySchema.parse(JSON.parse(json));
+  } catch {
+    throw new Error('Sauvegarde invalide : chorégraphie illisible');
+  }
+}
