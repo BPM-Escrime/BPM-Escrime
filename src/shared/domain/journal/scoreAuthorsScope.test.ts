@@ -21,4 +21,16 @@ describe('auteur d’un score (docs/adr/0108)', () => {
       scanned.filter(f => /listScoreAuthors|ScoreAuthorNote/.test(fs.readFileSync(f, 'utf8')))
     ).toEqual([]);
   });
+
+  it('présent dans la liste et la matrice des poules, la carte et la saisie du tableau', () => {
+    const components = path.resolve(__dirname, '../../../renderer/components');
+    for (const [file, mention] of [
+      ['pool/PoolMatchList.tsx', '<ScoreAuthorNote'],
+      ['pool/PoolScoreMatrix.tsx', 'authorLabel={scoreAuthorLabel('],
+      ['tableau/MatchCard.tsx', '<ScoreAuthorNote'],
+      ['tableau/TableauScoreModal.tsx', '<ScoreAuthorNote'],
+    ]) {
+      expect(fs.readFileSync(path.join(components, file), 'utf8'), file).toContain(mention);
+    }
+  });
 });
