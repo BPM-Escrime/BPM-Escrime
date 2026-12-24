@@ -2111,7 +2111,10 @@
     "role_pick_referee": "Dibabit un den-barn da gentañ",
     "role_add": "Ouzhpennañ",
     "role_conflicts": "Den-barn n'eo ket neptu : {{list}}",
-    "role_warnings": "Diwallit : {{list}}"
+    "role_warnings": "Diwallit : {{list}}",
+    "h_trainee": "O stummañ",
+    "trainee_label": "{{name}} : barner o stummañ",
+    "trainee_hint": "Poelladenn follenn poull war an dablezenn"
   },
   "season": {
     "title": "Renkadur koulzad Quest",

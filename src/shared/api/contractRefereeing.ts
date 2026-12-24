@@ -88,6 +88,13 @@ export const refereeingOperations = {
       roles: RefereeRolesPatch.optional().describe(
         'Rôles posés par assign_referees en plus du principal (docs/adr/0084 §4)'
       ),
+      trainees: z
+        .array(Id)
+        .max(200)
+        .optional()
+        .describe(
+          'Arbitres en formation (liste complète, [] : personne) : exercice de feuille de poule sur la tablette (docs/adr/0115)'
+        ),
       dryRun: DryRun,
       expectedRevision: ExpectedRevision,
       commandId: CommandId,

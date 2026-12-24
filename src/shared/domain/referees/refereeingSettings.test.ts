@@ -133,3 +133,12 @@ describe('choix de l’écran pour « à partir du tour » (ADR-0084 §4, §9)',
     expect(extraRolesForRound(roles, 2)).toEqual(['A']);
   });
 });
+
+describe('arbitres en formation (docs/adr/0115)', () => {
+  it('liste complète sans doublon, [] pour personne, gardée si absente du changement', () => {
+    const set = mergeRefereeing(undefined, { trainees: ['a', 'b', 'a'] });
+    expect(set.trainees).toEqual(['a', 'b']);
+    expect(mergeRefereeing(set, { balance: false }).trainees).toEqual(['a', 'b']);
+    expect(mergeRefereeing(set, { trainees: [] }).trainees).toEqual([]);
+  });
+});

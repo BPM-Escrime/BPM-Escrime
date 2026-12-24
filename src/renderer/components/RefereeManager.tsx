@@ -125,6 +125,8 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = props => {
             toggleRefereeCheckin={toggleRefereeCheckin}
             startEdit={startEdit}
             deleteReferee={deleteReferee}
+            trainees={competition.settings?.refereeing?.trainees}
+            setTrainees={ids => saveRefereeing({ trainees: ids })}
           />
         </div>
       )}

@@ -818,6 +818,8 @@ export interface RefereeingSettings {
    * vidéo (compatibilité : maxRefereesPerMatch relu ; maxRefereesPerPool n'est plus lu)
    */
   roles?: RefereeRolesSettings;
+  /** Arbitres en formation : exercice de feuille de poule (docs/adr/0115) ; liste complète */
+  trainees?: string[];
 }
 
 /**

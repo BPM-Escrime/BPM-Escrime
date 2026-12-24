@@ -151,6 +151,7 @@ export function mergeRefereeing(
   if (patch.maxConsecutiveMatches !== undefined)
     out.maxConsecutiveMatches = patch.maxConsecutiveMatches;
   if (patch.minRestTimeMinutes !== undefined) out.minRestTimeMinutes = patch.minRestTimeMinutes;
+  if (patch.trainees !== undefined) out.trainees = [...new Set(patch.trainees)];
   if (patch.roles) {
     const base = current?.roles ?? {};
     const assistant = { ...(base.assistant ?? {}), ...(patch.roles.assistant ?? {}) };

@@ -2111,7 +2111,10 @@
     "role_pick_referee": "請先選擇裁判",
     "role_add": "新增",
     "role_conflicts": "裁判並非中立：{{list}}",
-    "role_warnings": "注意：{{list}}"
+    "role_warnings": "注意：{{list}}",
+    "h_trainee": "培訓中",
+    "trainee_label": "{{name}}：培訓中裁判",
+    "trainee_hint": "在平板上做小組賽成績表練習"
   },
   "season": {
     "title": "Quest 賽季排名",

@@ -1232,6 +1232,7 @@ Aucun argument.
 | `maxConsecutiveMatches` | integer |  |  |
 | `minRestTimeMinutes` | integer |  |  |
 | `roles` | object |  | Rôles posés par assign_referees en plus du principal (docs/adr/0084 §4) |
+| `trainees` | string[] |  | Arbitres en formation (liste complète, [] : personne) : exercice de feuille de poule sur la tablette (docs/adr/0115) |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |

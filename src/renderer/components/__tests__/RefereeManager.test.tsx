@@ -187,6 +187,19 @@ describe('Gestion des arbitres par les commandes du contrat (docs/adr/0018)', ()
     );
   });
 
+  it('arbitre en formation coché : liste complète par setRefereeingSettings (#2500)', async () => {
+    api.setRefereeingSettings = vi.fn(async () => ({ dryRun: false, refereeing: {} }));
+    (window as any).electronAPI = { db, api: fakeApiBridge(api) };
+    renderManager([referee('r1', 'Jean', 'Arbitre', 'available')]);
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Jean Arbitre : arbitre en formation' }));
+    await waitFor(() =>
+      expect(api.setRefereeingSettings).toHaveBeenCalledWith({
+        competitionId: 'c1',
+        trainees: ['r1'],
+      })
+    );
+  });
+
   it('« Tout pointer » : une seule commande pour tous les non pointés', async () => {
     renderManager([
       referee('r1', 'Jean', 'Arbitre', 'unavailable'),

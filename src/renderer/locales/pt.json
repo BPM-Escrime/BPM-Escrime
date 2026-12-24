@@ -2111,7 +2111,10 @@
     "role_pick_referee": "Escolha primeiro um árbitro",
     "role_add": "Adicionar",
     "role_conflicts": "Árbitro não neutro: {{list}}",
-    "role_warnings": "Atenção: {{list}}"
+    "role_warnings": "Atenção: {{list}}",
+    "h_trainee": "Em formação",
+    "trainee_label": "{{name}}: árbitro em formação",
+    "trainee_hint": "Exercício de folha de poule no tablet"
   },
   "season": {
     "title": "Classificação da época Quest",
