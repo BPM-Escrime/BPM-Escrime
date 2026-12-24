@@ -224,7 +224,7 @@ const REQUIRED_SETTINGS_DEFAULTS = {
   defaultPoolMaxScore: 5,
   defaultTableMaxScore: 15,
   poolRounds: 1,
-  defaultRanking: 0,
+  defaultRanking: 9999,
   minTeamSize: 3,
 };
 
