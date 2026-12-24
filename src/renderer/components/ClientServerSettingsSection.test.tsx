@@ -337,12 +337,13 @@ describe('restauration d’une sauvegarde depuis la console (ADR-0106)', () => {
   it('créer une sauvegarde : commande sans entrée, message, liste rafraîchie', async () => {
     render(<StationServerSettings />);
     fireEvent.click(await screen.findByRole('button', { name: 'Créer une sauvegarde maintenant' }));
-    expect(await screen.findByText(/Sauvegarde créée le /)).toBeInTheDocument();
+    expect(await screen.findByText(/Sauvegarde créée le \d.*\d/)).toBeInTheDocument();
+    expect(screen.queryByText(/\{\{/)).toBeNull();
     expect(createBackup).toHaveBeenCalledWith({});
     expect(listBackups).toHaveBeenCalledTimes(2);
   });
 
-  it('erreur interne : traduite, jamais le message brut ; liste en échec sans effet sur la réussite', async () => {
+  it('erreur interne : traduite, jamais le message brut', async () => {
     createBackup.mockRejectedValue(new ApiError('internal', '/chemin/brut/secret'));
     render(<StationServerSettings />);
     fireEvent.click(await screen.findByRole('button', { name: 'Créer une sauvegarde maintenant' }));
@@ -355,7 +356,8 @@ describe('restauration d’une sauvegarde depuis la console (ADR-0106)', () => {
     const button = await screen.findByRole('button', { name: 'Créer une sauvegarde maintenant' });
     listBackups.mockRejectedValue(new Error('liste'));
     fireEvent.click(button);
-    expect(await screen.findByText(/Sauvegarde créée le /)).toBeInTheDocument();
+    expect(await screen.findByText(/Sauvegarde créée le \d.*\d/)).toBeInTheDocument();
+    expect(screen.queryByText(/\{\{/)).toBeNull();
     expect(screen.queryByText(/Sauvegarde impossible/)).toBeNull();
   });
 
