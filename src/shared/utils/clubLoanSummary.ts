@@ -130,6 +130,9 @@ export interface LoanSheetLabels {
   noLoan: string;
   deletedName: string;
   none: string;
+  /** Zones de signature au bas de chaque fiche */
+  signLender: string;
+  signBorrower: string;
   categoryLabel: (c: ClubItemCategory) => string;
   formatDate: (iso: string) => string;
 }
@@ -143,6 +146,9 @@ const STYLE = `
   table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
   th, td { border: 1px solid #999; padding: 6px 10px; text-align: left; vertical-align: top; }
   th { background: #f2f2f2; }
+  .sign { display: flex; gap: 32px; margin-top: 32px; break-inside: avoid; }
+  .sign div { flex: 1; }
+  .sign-line { border-bottom: 1px solid #111; height: 72px; margin-bottom: 6px; }
   .printed { color: #555; font-size: 11px; }`;
 
 /** Fiches d'élèves : une page A4 par élève, prête pour la boîte d'impression */
@@ -170,6 +176,10 @@ export function buildMemberLoanSheetsHtml(
   <h1>${e(labels.title)}</h1>
   <h2>${e(g.memberName ?? labels.deletedName)} — ${e(labels.club)}</h2>
   ${body}
+  <div class="sign">
+    <div><div class="sign-line"></div>${e(labels.signLender)}</div>
+    <div><div class="sign-line"></div>${e(labels.signBorrower)}</div>
+  </div>
   <p class="printed">${e(labels.printedOn)} ${e(today)}</p>
 </section>`;
     })

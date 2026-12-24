@@ -407,6 +407,8 @@ export const ClubInventoryPanel: React.FC<{ clubId: string; clubName?: string }>
     noLoan: t('clubInventory.no_loans'),
     deletedName: t('clubInventory.deleted_member'),
     none: '—',
+    signLender: t('clubInventory.contract_sign_lender'),
+    signBorrower: t('clubInventory.contract_sign_borrower'),
     categoryLabel: labelOf,
     formatDate: fmtDate,
   });
