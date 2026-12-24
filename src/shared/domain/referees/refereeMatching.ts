@@ -220,7 +220,8 @@ export function hungarian(cost: number[][]): number[] {
 
 /**
  * Affecte un arbitre à chaque créneau : couverture maximale, puis coût minimal.
- * Les créneaux verrouillés gardent leur arbitre ; ce dernier sort du jeu.
+ * Les créneaux verrouillés gardent leur arbitre (le même sur plusieurs si le choix à la main le
+ * veut) ; ce dernier sort du jeu.
  */
 export function solveRefereeMatching(
   slots: readonly MatchingSlot[],
@@ -237,7 +238,7 @@ export function solveRefereeMatching(
   const openSlots: MatchingSlot[] = [];
   for (const slot of slots) {
     const locked = slot.lockedRefereeId;
-    if (locked && refById.has(locked) && !lockedRefs.has(locked)) {
+    if (locked && refById.has(locked)) {
       assignments.set(slot.id, locked);
       lockedRefs.add(locked);
     } else {

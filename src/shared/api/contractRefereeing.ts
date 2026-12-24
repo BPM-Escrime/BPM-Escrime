@@ -123,7 +123,7 @@ export const refereeingOperations = {
         replace: z
           .boolean()
           .optional()
-          .describe('Réaffecter toutes les poules, ou tous les matchs du tour'),
+          .describe('Réaffecter les poules ayant un match à jouer, ou les matchs du tour'),
         includeUnchecked: z.boolean().optional().describe('Accepter les arbitres non pointés'),
         lockedMatchIds: z
           .array(Id)

@@ -18,6 +18,7 @@ import { MatchStatus } from '../../../shared/types';
 import { isSplitPool } from '../../../shared/domain/pools/splitPool';
 import {
   autoAssignReferees,
+  poolSlotKey,
   type AutoAssignShortage,
 } from '../../../shared/domain/referees/refereeAutoAssign';
 import {
@@ -191,7 +192,7 @@ export function assignPoolReferees(
   const locked = new Set(options.lockedMatchIds ?? []);
   const lockedRoles = new Map<string, RefereeAssignment[]>();
   const current = new Map<string, Referee>();
-  const heldByPool = new Map<string, Set<string>>();
+  const heldSlots = new Map<string, Set<string>>();
   for (const p of pools) {
     for (const m of p.matches) {
       if (!locked.has(m.id) || !book) continue;
@@ -199,14 +200,21 @@ export function assignPoolReferees(
       lockedRoles.set(m.id, roles);
       const principal = referees.find(r => r.id === principalOf(roles));
       if (principal) current.set(m.id, principal);
+      const key = poolSlotKey(p.id, isSplitPool(p) ? (m.strip ?? null) : null);
       for (const a of roles)
-        heldByPool.set(a.refereeId, (heldByPool.get(a.refereeId) ?? new Set()).add(p.id));
+        heldSlots.set(a.refereeId, (heldSlots.get(a.refereeId) ?? new Set()).add(key));
     }
   }
   const result = autoAssignReferees(
     targets.flatMap(p => p.matches.map(m => ({ ...m, poolId: p.id }))),
     targets,
-    candidates,
+    // Arbitre verrouillé non pointé : gardé sur son match, proposé nulle part ailleurs
+    [
+      ...candidates,
+      ...[...new Set(current.values())]
+        .filter(r => !candidates.some(c => c.id === r.id))
+        .map(r => ({ ...r, status: 'unavailable' as const })),
+    ],
     {
       neutrality: rules.neutrality,
       balance: rules.balance,
@@ -216,7 +224,7 @@ export function assignPoolReferees(
       busyInRound: keptReferees,
       lockedMatchIds: locked,
       current,
-      heldByPool,
+      heldSlots,
       // Occupés ailleurs dans la journée, ou absents sur le créneau (docs/adr/0068, RG-A04)
       busyElsewhere: new Set([
         ...refereesBusyElsewhere(ctx, competitionId),
