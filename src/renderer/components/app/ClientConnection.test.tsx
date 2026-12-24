@@ -19,6 +19,8 @@ import type { BpmClient } from '../../../shared/api/client';
 import { fakeApiBridge } from '../../testUtils/apiBridge';
 import { ApiError } from '../../../shared/api/client';
 
+let scanned = '';
+vi.mock('../club/qrImage', () => ({ decodeQrImage: async () => scanned }));
 vi.mock('../../hooks/useTranslation', () => import('../../testUtils/i18nMock'));
 const showToast = vi.fn();
 vi.mock('../Toast', () => ({ useToast: () => ({ showToast }) }));
@@ -97,6 +99,42 @@ describe('ConnectServerModal (docs/adr/0029)', () => {
     expect(screen.getByLabelText('Adresse du poste serveur')).toHaveValue(
       'https://192.168.1.10:8066'
     );
+  });
+
+  const openQr = (text: string) => {
+    scanned = text;
+    fireEvent.change(screen.getByLabelText('Ou ouvrir une image du QR'), {
+      target: { files: [new File(['x'], 'qr.png', { type: 'image/png' })] },
+    });
+  };
+  const HEX = 'AB'.repeat(32);
+  const LONG_FP = HEX.match(/../g)!.join(':');
+
+  it('QR « Rejoindre la salle » : adresse remplie, empreinte confirmée (#2460)', async () => {
+    cert.fingerprint = LONG_FP;
+    const onConnected = vi.fn();
+    render(<ConnectServerModal onClose={vi.fn()} onConnected={onConnected} />);
+    openQr(`https://192.168.1.10:8066/#bpm-join=${HEX}`);
+    await screen.findByText(LONG_FP);
+    fillAccount();
+    fireEvent.click(screen.getByText('Se connecter'));
+    await waitFor(() => expect(onConnected).toHaveBeenCalled());
+    expect(connect).toHaveBeenCalledWith(expect.objectContaining({ confirmFingerprint: LONG_FP }));
+  });
+
+  it('QR dont l’empreinte diffère du certificat servi : refus (#2460)', async () => {
+    cert.fingerprint = 'CD:'.repeat(31) + 'CD';
+    render(<ConnectServerModal onClose={vi.fn()} onConnected={vi.fn()} />);
+    openQr(`https://192.168.1.10:8066/#bpm-join=${HEX}`);
+    await screen.findByRole('alert');
+    expect(screen.queryByLabelText('Mot de passe')).not.toBeInTheDocument();
+    expect(connect).not.toHaveBeenCalled();
+  });
+
+  it('autre QR : message, aucune vérification (#2460)', async () => {
+    render(<ConnectServerModal onClose={vi.fn()} onConnected={vi.fn()} />);
+    openQr('https://exemple.test/');
+    expect(await screen.findByRole('alert')).toHaveTextContent('QR non reconnu');
   });
 
   it('empreinte différente de celle retenue : connexion impossible', async () => {

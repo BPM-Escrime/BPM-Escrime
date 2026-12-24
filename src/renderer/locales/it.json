@@ -5370,7 +5370,11 @@
     "publish_on_server": "Pubblicazione riservata alla postazione server: pubblicare dalla postazione che ospita la gara",
     "server_only": "Funzione riservata alla postazione server: eseguila dalla postazione che ospita la gara",
     "hosting_local": "Postazione locale: le gare sono salvate su questo computer.",
-    "hosting_remote": "Server remoto: le gare sono ospitate su {{server}} (account {{login}})."
+    "hosting_remote": "Server remoto: le gare sono ospitate su {{server}} (account {{login}}).",
+    "scan": "Scansiona il QR",
+    "scan_stop": "Ferma la fotocamera",
+    "qr_image": "Oppure apri un'immagine del QR",
+    "qr_unknown": "QR non riconosciuto: non è un QR «Entra in sala»"
   },
   "apiError": {
     "bracket_exists": "Tabellone già sorteggiato: gironi bloccati",
@@ -5525,7 +5529,10 @@
     "backups_create": "Crea una copia adesso",
     "backups_creating": "Copia in corso…",
     "backups_created": "Copia creata il {{date}}.",
-    "backups_create_failed": "Copia impossibile: {{error}}"
+    "backups_create_failed": "Copia impossibile: {{error}}",
+    "join_title": "Entra in sala (QR)",
+    "join_print": "Stampa il QR",
+    "join_print_failed": "Stampa non riuscita"
   },
   "a11y": {
     "pool_size_min": "Dimensione minima del girone",

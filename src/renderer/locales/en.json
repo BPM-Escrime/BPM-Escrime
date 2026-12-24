@@ -5370,7 +5370,11 @@
     "publish_on_server": "Publishing is reserved for the server station: publish from the station hosting the competition",
     "server_only": "Server station only: do this from the station that hosts the competition",
     "hosting_local": "Local station: competitions are stored on this computer.",
-    "hosting_remote": "Remote server: competitions are hosted on {{server}} (account {{login}})."
+    "hosting_remote": "Remote server: competitions are hosted on {{server}} (account {{login}}).",
+    "scan": "Scan the QR",
+    "scan_stop": "Stop camera",
+    "qr_image": "Or open an image of the QR",
+    "qr_unknown": "Unknown QR: not a “Join the hall” QR"
   },
   "apiError": {
     "bracket_exists": "Bracket already drawn: pools frozen",
@@ -5525,7 +5529,10 @@
     "backups_create": "Create a backup now",
     "backups_creating": "Backing up…",
     "backups_created": "Backup created on {{date}}.",
-    "backups_create_failed": "Backup failed: {{error}}"
+    "backups_create_failed": "Backup failed: {{error}}",
+    "join_title": "Join the hall (QR)",
+    "join_print": "Print the QR",
+    "join_print_failed": "Printing failed"
   },
   "a11y": {
     "pool_size_min": "Minimum pool size",

@@ -5370,7 +5370,11 @@
     "publish_on_server": "Embann miret evit ar post servijer : embannit eus ar post a zalc’h ar genstrivadeg",
     "server_only": "Arc’hwel miret evit ar post servijer : grit an dra-se eus ar post a zalc’h ar genstrivadeg",
     "hosting_local": "Poste lec'hel: an arventennoù a vez enrollet war an urzhiataer-mañ.",
-    "hosting_remote": "Servijer a-bell: an arventennoù a vez lodenn war {{server}} (kont {{login}})."
+    "hosting_remote": "Servijer a-bell: an arventennoù a vez lodenn war {{server}} (kont {{login}}).",
+    "scan": "Skannañ ar QR",
+    "scan_stop": "Paouez gant ar c'hamera",
+    "qr_image": "Pe digeriñ ur skeudenn eus ar QR",
+    "qr_unknown": "QR dianav : n'eo ket ur QR « Mont er sal »"
   },
   "apiError": {
     "bracket_exists": "Tavolenn dija tennet: poulioù prennet",
@@ -5525,7 +5529,10 @@
     "backups_create": "Krouiñ ur c'hopi bremañ",
     "backups_creating": "Kopiañ war-sav…",
     "backups_created": "Kopi krouet d'an {{date}}.",
-    "backups_create_failed": "Kopiañ dibosupl : {{error}}"
+    "backups_create_failed": "Kopiañ dibosupl : {{error}}",
+    "join_title": "Mont er sal (QR)",
+    "join_print": "Moullañ ar QR",
+    "join_print_failed": "N'haller ket moullañ"
   },
   "a11y": {
     "pool_size_min": "Ment izelañ ar poull",

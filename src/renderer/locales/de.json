@@ -5370,7 +5370,11 @@
     "publish_on_server": "Veröffentlichung nur am Server-Arbeitsplatz: vom Arbeitsplatz aus veröffentlichen, der den Wettbewerb hostet",
     "server_only": "Nur am Server-Arbeitsplatz: am Arbeitsplatz ausführen, der den Wettbewerb hostet",
     "hosting_local": "Lokaler Rechner: Wettkämpfe werden auf diesem Computer gespeichert.",
-    "hosting_remote": "Fernserver: Wettkämpfe werden auf {{server}} gehostet (Konto {{login}})."
+    "hosting_remote": "Fernserver: Wettkämpfe werden auf {{server}} gehostet (Konto {{login}}).",
+    "scan": "QR scannen",
+    "scan_stop": "Kamera stoppen",
+    "qr_image": "Oder ein Bild des QR öffnen",
+    "qr_unknown": "Unbekannter QR: kein „Halle beitreten“-QR"
   },
   "apiError": {
     "bracket_exists": "Baum bereits ausgelost: Pools gesperrt",
@@ -5525,7 +5529,10 @@
     "backups_create": "Jetzt eine Sicherung erstellen",
     "backups_creating": "Sicherung läuft …",
     "backups_created": "Sicherung erstellt am {{date}}.",
-    "backups_create_failed": "Sicherung nicht möglich: {{error}}"
+    "backups_create_failed": "Sicherung nicht möglich: {{error}}",
+    "join_title": "Halle beitreten (QR)",
+    "join_print": "QR drucken",
+    "join_print_failed": "Drucken fehlgeschlagen"
   },
   "a11y": {
     "pool_size_min": "Minimale Poulegröße",
