@@ -22,7 +22,7 @@ import {
   applyScoreToPool,
   buildMatchScores,
   computePoolRankingFor,
-} from '../../../shared/utils/poolOrchestration';
+} from '../../../shared/domain/pools/poolOrchestration';
 import {
   isBracketComplete,
   propagateWinners,
@@ -155,7 +155,7 @@ function repairPoolMatch(
       fact.scoreB,
       fact.scoreA === fact.scoreB ? winner : undefined
     );
-    next = applyScoreToPool(pool, matchIndex, scores, isLaser(comp));
+    next = applyScoreToPool(pool, matchIndex, scores, isLaser(comp), new Date());
   }
   next = { ...next, isComplete: isPoolComplete(next) };
   repair.pools = repair.pools.map((p, i) => (i === poolIndex ? next : p));
