@@ -36,6 +36,16 @@ describe('SettingsModal', () => {
     expect(screen.queryByText('Notifications webhook')).not.toBeInTheDocument();
   });
 
+  it('Affichage : « auteur de la saisie » décoché par défaut, gardé sur le poste (#2477)', () => {
+    renderModal();
+    const box = screen.getByRole('checkbox', {
+      name: "Afficher l'auteur de la saisie d'un score",
+    });
+    expect(box).not.toBeChecked();
+    fireEvent.click(box);
+    expect(localStorage.getItem('bellepoule-show-score-author')).toBe('true');
+  });
+
   it("change d'onglet et mémorise le choix", () => {
     renderModal();
     fireEvent.click(screen.getByRole('tab', { name: /Notifications/ }));

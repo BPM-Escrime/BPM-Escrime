@@ -3,6 +3,7 @@
  * Licensed under GPL-3.0
  */
 
+import { ScoreAuthorsProvider } from './hooks/useScoreAuthors';
 import React, { useCallback, useMemo, useState, Suspense } from 'react';
 import { dtCallCompetitionIds } from './services/dtCallScope';
 import { Shield } from 'lucide-react';
@@ -470,21 +471,23 @@ const AppContent: React.FC<AppContentProps> = ({ detachedId }) => {
           {view === 'competition' && currentCompetition && activeTabId && (
             <CompetitionErrorBoundary key={currentCompetition.id}>
               <Suspense fallback={<CompetitionViewSkeleton />}>
-                <ArtisticGate competition={currentCompetition}>
-                  <CompetitionView
-                    competition={currentCompetition}
-                    onUpdate={handleUpdateCompetition}
-                    requestPhase={requestedPhase ?? undefined}
-                    onPhaseApplied={() => setRequestedPhase(null)}
-                    onRemoteServerChange={(url, count) => {
-                      setRemoteServerUrl(url);
-                      setRemoteArenaCount(count);
-                    }}
-                    onOpenCompetition={openCompetitionById}
-                    onOpenArenaPlanner={() => setShowArenaPlanner(true)}
-                    onOpenRoadmap={() => setShowRoadmap(true)}
-                  />
-                </ArtisticGate>
+                <ScoreAuthorsProvider competitionId={currentCompetition.id}>
+                  <ArtisticGate competition={currentCompetition}>
+                    <CompetitionView
+                      competition={currentCompetition}
+                      onUpdate={handleUpdateCompetition}
+                      requestPhase={requestedPhase ?? undefined}
+                      onPhaseApplied={() => setRequestedPhase(null)}
+                      onRemoteServerChange={(url, count) => {
+                        setRemoteServerUrl(url);
+                        setRemoteArenaCount(count);
+                      }}
+                      onOpenCompetition={openCompetitionById}
+                      onOpenArenaPlanner={() => setShowArenaPlanner(true)}
+                      onOpenRoadmap={() => setShowRoadmap(true)}
+                    />
+                  </ArtisticGate>
+                </ScoreAuthorsProvider>
               </Suspense>
             </CompetitionErrorBoundary>
           )}

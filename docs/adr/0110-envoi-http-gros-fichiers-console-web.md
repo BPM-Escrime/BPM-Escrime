@@ -1,4 +1,4 @@
-# ADR-0109 — Console web : les gros fichiers de données partent par un envoi HTTP authentifié
+# ADR-0110 — Console web : les gros fichiers de données partent par un envoi HTTP authentifié
 
 - **Statut** : Proposée. Approche « envoi HTTP authentifié » choisie par le mainteneur le 2026-12-24 (réponse à la question sur les gros fichiers) ; texte validé par le mainteneur le même jour (réponse « Valider et pousser en draft »). Acceptée au merge de sa PR (revue du mainteneur, sans auto-merge)
 - **Date** : 2026-12-24

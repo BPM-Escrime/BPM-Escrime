@@ -5,8 +5,8 @@
  * Licensed under GPL-3.0
  */
 
-import { Category, Weapon } from '../types';
-import { LASER_DEFAULT_MAX_SCORE } from '../domain/formula/laserMaxScores';
+import { Category, Weapon } from '../../types';
+import { LASER_DEFAULT_MAX_SCORE } from './laserMaxScores';
 
 export interface DefaultMaxScores {
   pool: number;

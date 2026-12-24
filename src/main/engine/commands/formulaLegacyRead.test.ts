@@ -19,7 +19,7 @@ import { createDefaultCustomFormula } from '../../../shared/utils/tournamentTemp
 import {
   deriveSettingsFromFormula,
   usesModernRules,
-} from '../../../shared/utils/customFormulaSettings';
+} from '../../../shared/domain/formula/customFormulaSettings';
 import {
   customFormulaOf,
   formulaOf,

@@ -5,8 +5,8 @@
  */
 
 import { Category, CompetitionSettings, CustomFormulaConfig, Weapon } from '../types';
-import { deriveSettingsFromFormula } from './customFormulaSettings';
-import { getDefaultMaxScores, isOlympicWeapon } from './defaultMaxScores';
+import { deriveSettingsFromFormula } from '../domain/formula/customFormulaSettings';
+import { getDefaultMaxScores, isOlympicWeapon } from '../domain/formula/defaultMaxScores';
 
 export interface DefaultCompetitionSettingsInput {
   weapon: Weapon;

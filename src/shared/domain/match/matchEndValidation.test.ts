@@ -18,7 +18,7 @@ import {
   type MatchWinner,
   type MatchWinnerInput,
 } from './matchEndValidation';
-import { getDefaultMaxScores } from '../../utils/defaultMaxScores';
+import { getDefaultMaxScores } from '../formula/defaultMaxScores';
 import { Category, Weapon } from '../../types';
 
 describe('validateMatchEnd (spécification Cyrano §4)', () => {

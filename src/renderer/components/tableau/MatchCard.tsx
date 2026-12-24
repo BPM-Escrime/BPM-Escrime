@@ -1,4 +1,5 @@
 import { TipButton } from '../Tooltip';
+import { ScoreAuthorNote } from '../../hooks/useScoreAuthors';
 import React from 'react';
 import { TableauMatch } from '../../../shared/domain/tableau/tableauTypes';
 import { translateStatic } from '../../contexts/TranslationContext';
@@ -154,6 +155,7 @@ const MatchCard: React.FC<MatchCardProps> = ({
             </span>
           )}
           <PlannedTime matchId={match.id} open={notStarted} />
+          {hasScore && <ScoreAuthorNote matchId={match.id} />}
           <span
             className={`match-status-dot match-status-dot--${statusKey}`}
             role="img"

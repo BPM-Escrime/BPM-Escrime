@@ -21,7 +21,7 @@ import {
   remoteCustomScoring,
   resolveCompetitionSettings,
   usesModernRules,
-} from '../../utils/customFormulaSettings';
+} from './customFormulaSettings';
 import {
   customFormulaOf,
   flatSettingsOf,

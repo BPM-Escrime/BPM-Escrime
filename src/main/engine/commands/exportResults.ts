@@ -74,7 +74,7 @@ import {
   formulaEndOf,
   isPoolsOnlyFormulaDone,
 } from '../../../shared/domain/progress/competitionEnd';
-import { resolveCompetitionSettings } from '../../../shared/utils/customFormulaSettings';
+import { resolveCompetitionSettings } from '../../../shared/domain/formula/customFormulaSettings';
 
 /**
  * book : dossier complet en PDF (appel, poules, classements, tableaux), comme l'écran ; xml :

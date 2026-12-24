@@ -289,6 +289,9 @@
     "active_title": "遠程輸入已啟動"
   },
   "settings": {
+    "score_author_title": "比分輸入者",
+    "score_author_hint": "在每個比分下顯示輸入者（最後一次輸入）。",
+    "score_author_enable": "顯示比分由誰輸入",
     "title": "設定",
     "language": "語言",
     "theme": "主題",
@@ -3429,6 +3432,14 @@
     "import": "匯入進行中…",
     "export": "匯出進行中…",
     "sync": "同步進行中…"
+  },
+  "scoreAuthor": {
+      "by": "由{{name}}輸入",
+      "server": "伺服器",
+      "station": "用戶端工作站",
+      "tablet": "平板",
+      "agent": "代理",
+      "device": "劍道器材"
   },
   "eventDay": {
     "button": "比賽日",

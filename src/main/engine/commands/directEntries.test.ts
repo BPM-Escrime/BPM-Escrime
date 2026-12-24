@@ -34,7 +34,7 @@ import {
 } from '../../../shared/domain/tableau/tableauCalculations';
 import { drawnEntryRanking, phaseEntrants } from '../../../shared/domain/formula/directEntries';
 import { entrySeeds } from '../../../shared/domain/tableau/tableauStage';
-import { getAdvancementCount } from '../../../shared/utils/customFormulaSettings';
+import { getAdvancementCount } from '../../../shared/domain/formula/customFormulaSettings';
 import { projectCompetition } from '../../../shared/domain/journal/projectCompetition';
 import { compareWithState, stateView } from '../../../shared/domain/journal/compareWithState';
 import type { CommandContext } from './context';

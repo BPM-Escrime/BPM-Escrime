@@ -2,9 +2,9 @@
  * Relevé de cohérence formule ↔ catégorie (#2013, étape A)
  */
 import { describe, it, expect } from 'vitest';
-import { Category, Weapon } from '../types';
+import { Category, Weapon } from '../../types';
 import { getCoherenceIssues, hasCoherenceReference } from './formulaCoherence';
-import { getFallbackCompetitionSettings } from './defaultCompetitionSettings';
+import { getFallbackCompetitionSettings } from '../../utils/defaultCompetitionSettings';
 
 const base = { poolMaxScore: 5, tableMaxScore: 15, hasPools: true, hasDirectElimination: true };
 

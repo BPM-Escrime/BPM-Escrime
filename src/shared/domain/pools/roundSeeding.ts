@@ -13,7 +13,7 @@ import {
   getActiveFormula,
   getAdvancementCount,
   getPoolRoundAdvancement,
-} from '../../utils/customFormulaSettings';
+} from '../formula/customFormulaSettings';
 import { computeOverallRankingFor } from '../../utils/poolOrchestration';
 import { getRoundQualifierCount, mergeRoundRankings } from '../../utils/poolRounds';
 import { phaseSettings, type FormulaV2 } from '../formula/formulaV2';

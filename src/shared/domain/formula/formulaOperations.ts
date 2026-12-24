@@ -16,7 +16,7 @@ import {
 } from '../../types';
 import { createDefaultCustomFormula } from '../../utils/tournamentTemplates';
 import { flatSettingsOf, formulaFromCustom, legacyCustomView, legacyFormulaOf } from './formulaV2';
-import { getCoherenceIssues, CoherenceIssue } from '../../utils/formulaCoherence';
+import { getCoherenceIssues, CoherenceIssue } from './formulaCoherence';
 import {
   FormulaDraft,
   draftFromSettings,
