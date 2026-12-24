@@ -11,7 +11,7 @@ import {
   buildMatchScores,
   buildPools,
   computeOverallRankingFor,
-} from '../../../shared/utils/poolOrchestration';
+} from '../../../shared/domain/pools/poolOrchestration';
 import { buildTableauMatches } from '../../../shared/domain/tableau/tableauCalculations';
 import type { TableauMatch } from '../../../shared/domain/tableau/tableauTypes';
 import { usePoolCorrection } from './usePoolCorrection';
@@ -43,11 +43,13 @@ const playedPools = () => {
     poolMaxScore: 5,
     poolCount: 1,
     newId: () => Math.random().toString(36),
+    now: () => new Date(),
+    random: Math.random,
   });
   let p = pool;
   p.matches.forEach((m, i) => {
     const aFirst = (m.fencerA!.ranking ?? 0) < (m.fencerB!.ranking ?? 0);
-    p = applyScoreToPool(p, i, buildMatchScores(aFirst ? 5 : 4, aFirst ? 4 : 5), false);
+    p = applyScoreToPool(p, i, buildMatchScores(aFirst ? 5 : 4, aFirst ? 4 : 5), false, new Date());
   });
   return [p];
 };
@@ -197,7 +199,13 @@ describe('usePoolCorrection (#1996)', () => {
       const f1First = pools[0].matches[matchIndex].fencerA!.id === 'f1';
       const flip = f1First ? { scoreA: 3, scoreB: 4 } : { scoreA: 4, scoreB: 3 };
       const corrected = [
-        applyScoreToPool(pools[0], matchIndex, buildMatchScores(flip.scoreA, flip.scoreB), false),
+        applyScoreToPool(
+          pools[0],
+          matchIndex,
+          buildMatchScores(flip.scoreA, flip.scoreB),
+          false,
+          new Date()
+        ),
       ];
       const hook = renderHook(() =>
         usePoolCorrection({

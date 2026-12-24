@@ -8,7 +8,7 @@
  * Règlement (t.38.1 en poule, t.40 au tableau) : pas d'égalité au score max (5-5) hors Sabre Laser ; au Sabre Laser
  * (match au temps), pas de « V », « W » réservé à l'égalité et un vainqueur obligatoire en cas d'égalité.
  */
-import { validatePoolScore } from './poolOrchestration';
+import { validatePoolScore } from '../domain/pools/poolOrchestration';
 
 export type InlineScoreParse =
   | { kind: 'empty' }

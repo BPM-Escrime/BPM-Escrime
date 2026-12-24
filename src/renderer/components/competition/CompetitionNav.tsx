@@ -28,7 +28,7 @@ import { registerPhases } from './phaseRegistry';
 import { phaseStepStates, nextBlockedReason, type PhaseStepState } from './phaseStepper';
 import { Button } from '../common/Button';
 import { countCompetitionBouts } from '../../../shared/domain/tableau/tableauBouts';
-import { MIN_FENCERS_FOR_POOLS } from '../../../shared/utils/poolOrchestration';
+import { MIN_FENCERS_FOR_POOLS } from '../../../shared/domain/pools/poolOrchestration';
 import { FencingMaskIcon } from '../common/FencingMaskIcon';
 import { useTooltip } from '../useTooltip';
 

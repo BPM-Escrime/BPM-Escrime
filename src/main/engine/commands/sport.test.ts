@@ -9,7 +9,10 @@ import * as path from 'path';
 import { DatabaseManager } from '../../../database';
 import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
 import { Category, FencerStatus, Gender, Weapon } from '../../../shared/types';
-import { buildMatchScores, validatePoolScore } from '../../../shared/utils/poolOrchestration';
+import {
+  buildMatchScores,
+  validatePoolScore,
+} from '../../../shared/domain/pools/poolOrchestration';
 import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
 import type { DomainChange, CommandContext } from './context';
 import { buildBracket, effectiveSettings, generatePools, listMatches, recordScore } from './sport';

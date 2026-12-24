@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { FencerStatus, MatchStatus, Weapon, type Fencer } from '../../types';
-import { buildMatchScores, applyScoreToPool } from '../../utils/poolOrchestration';
+import { buildMatchScores, applyScoreToPool } from '../pools/poolOrchestration';
 import {
   barrageBouts,
   barragePool,
@@ -42,7 +42,13 @@ function played(ids: string[], winner: (a: string, b: string) => string) {
   });
   pool.matches.forEach((m, i) => {
     const aWins = winner(m.fencerA!.id, m.fencerB!.id) === m.fencerA!.id;
-    pool = applyScoreToPool(pool, i, buildMatchScores(aWins ? 5 : 2, aWins ? 2 : 5), false);
+    pool = applyScoreToPool(
+      pool,
+      i,
+      buildMatchScores(aWins ? 5 : 2, aWins ? 2 : 5),
+      false,
+      new Date()
+    );
   });
   return pool;
 }
