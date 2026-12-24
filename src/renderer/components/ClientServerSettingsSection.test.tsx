@@ -39,6 +39,8 @@ let disk: {
   warning: boolean;
 } | null;
 
+const FP = Array.from({ length: 32 }, () => 'AB').join(':');
+
 beforeEach(() => {
   showToast.mockReset();
   accounts = [];
@@ -96,7 +98,7 @@ beforeEach(() => {
           running: true,
           actualPort: server.port,
           url: `${server.useHttps ? 'https' : 'http'}://192.168.1.10:${server.port}`,
-          ...(server.useHttps ? { fingerprint: 'AB:CD:EF' } : {}),
+          ...(server.useHttps ? { fingerprint: FP } : {}),
         }
       : {
           enabled: false,
@@ -150,9 +152,11 @@ describe('mode serveur (docs/adr/0029)', () => {
     expect(setServer).toHaveBeenCalledWith({ enabled: true });
     expect(url).toHaveAttribute(
       'data-tooltip',
-      'Empreinte du certificat (SHA-256), à comparer sur le poste client : AB:CD:EF'
+      `Empreinte du certificat (SHA-256), à comparer sur le poste client : ${FP}`
     );
-    expect(screen.queryByText('AB:CD:EF')).not.toBeInTheDocument();
+    expect(screen.queryByText(FP)).not.toBeInTheDocument();
+    // QR « Rejoindre la salle » (#2460) proposé par le poste serveur en HTTPS
+    expect(screen.getByText('Rejoindre la salle (QR)')).toBeInTheDocument();
   });
 
   it('port changé à la sortie du champ ; HTTP signalé, sans empreinte', async () => {

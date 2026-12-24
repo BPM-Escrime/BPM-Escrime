@@ -5354,7 +5354,11 @@
     "publish_on_server": "Publicação reservada ao posto servidor: publique a partir do posto que aloja a competição",
     "server_only": "Função reservada ao posto servidor: faça-o a partir do posto que aloja a prova",
     "hosting_local": "Posto local: as provas são guardadas neste computador.",
-    "hosting_remote": "Servidor remoto: as provas estão alojadas em {{server}} (conta {{login}})."
+    "hosting_remote": "Servidor remoto: as provas estão alojadas em {{server}} (conta {{login}}).",
+    "scan": "Ler o QR",
+    "scan_stop": "Parar a câmara",
+    "qr_image": "Ou abrir uma imagem do QR",
+    "qr_unknown": "QR não reconhecido: não é um QR «Entrar na sala»"
   },
   "apiError": {
     "bracket_exists": "Quadro já sorteado: poules bloqueadas",
@@ -5510,7 +5514,10 @@
     "backups_create": "Criar uma cópia agora",
     "backups_creating": "Cópia em curso…",
     "backups_created": "Cópia criada em {{date}}.",
-    "backups_create_failed": "Cópia impossível: {{error}}"
+    "backups_create_failed": "Cópia impossível: {{error}}",
+    "join_title": "Entrar na sala (QR)",
+    "join_print": "Imprimir o QR",
+    "join_print_failed": "Não foi possível imprimir"
   },
   "a11y": {
     "pool_size_min": "Tamanho mínimo da poule",

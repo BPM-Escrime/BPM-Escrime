@@ -5354,7 +5354,11 @@
     "publish_on_server": "只限伺服器工作站發佈：請在存放比賽的工作站發佈",
     "server_only": "僅限伺服器工作站：請在存放該比賽的工作站上進行",
     "hosting_local": "本機站：比賽儲存在此電腦。",
-    "hosting_remote": "遠端伺服器：比賽託管於 {{server}}（帳戶 {{login}}）。"
+    "hosting_remote": "遠端伺服器：比賽託管於 {{server}}（帳戶 {{login}}）。",
+    "scan": "掃描 QR",
+    "scan_stop": "停止鏡頭",
+    "qr_image": "或開啟 QR 圖片",
+    "qr_unknown": "無法識別：並非「加入場館」QR"
   },
   "apiError": {
     "bracket_exists": "淘汰賽已抽籤：小組已鎖定",
@@ -5510,7 +5514,10 @@
     "backups_create": "立即建立備份",
     "backups_creating": "備份中⋯",
     "backups_created": "備份已於 {{date}} 建立。",
-    "backups_create_failed": "無法備份：{{error}}"
+    "backups_create_failed": "無法備份：{{error}}",
+    "join_title": "加入場館（QR）",
+    "join_print": "列印 QR",
+    "join_print_failed": "無法列印"
   },
   "a11y": {
     "pool_size_min": "分組最少人數",

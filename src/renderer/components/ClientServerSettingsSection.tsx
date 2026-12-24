@@ -7,6 +7,7 @@
  * certificat en infobulle de l'adresse, à comparer sur le poste client.
  * Licensed under GPL-3.0
  */
+import { StationJoinQr } from './app/StationJoinQr';
 import React, { useCallback, useEffect, useState } from 'react';
 import { KeyRound, Pencil, Trash2 } from 'lucide-react';
 import { useTranslation } from '../hooks/useTranslation';
@@ -279,6 +280,9 @@ export const StationServerSettings: React.FC = () => {
           t('clientServer.stopped')
         )}
       </p>
+      {status.running && status.url && status.fingerprint && (
+        <StationJoinQr url={status.url} fingerprint={status.fingerprint} />
+      )}
       {disk && (
         <p style={HINT} role={disk.warning ? 'alert' : 'status'} data-testid="server-disk">
           {t(disk.warning ? 'clientServer.disk_warning' : 'clientServer.disk', {

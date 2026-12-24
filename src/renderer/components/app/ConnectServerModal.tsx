@@ -3,6 +3,8 @@
  * Postes serveurs annoncés sur le réseau (mDNS, lot 6) ou adresse saisie, puis certificat : empreinte à comparer avec celle du poste serveur (première
  * connexion en HTTPS), ou avertissement HTTP hors boucle locale ; puis compte. Le processus
  * principal garde le jeton ; l'écran se recharge sur les données du serveur.
+ * QR « Rejoindre la salle » (#2460) lu par caméra ou image : adresse remplie, empreinte du QR
+ * comparée au certificat servi (égale : confirmée ; différente : refus).
  * Licensed under GPL-3.0
  */
 import React, { useState } from 'react';
@@ -11,6 +13,9 @@ import { Button } from '../common/Button';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useBpmClient } from '../../api/BpmClientContext';
 import { toError } from '../../../shared/services/logger';
+import { parseJoinCode, sameFingerprint } from '../../../shared/domain/stations/joinCode';
+import { QrScanner } from '../club/QrScanner';
+import { decodeQrImage } from '../club/qrImage';
 
 interface Certificate {
   url: string;
@@ -47,6 +52,7 @@ export const ConnectServerModal: React.FC<Props> = ({ onClose, onConnected }) =>
   const [error, setError] = useState<string | null>(null);
   const [found, setFound] = useState<Array<{ name: string; url: string }> | null>(null);
   const [searching, setSearching] = useState(false);
+  const [scanning, setScanning] = useState(false);
 
   const message = (err: unknown) => {
     const code = (err as { code?: unknown }).code;
@@ -66,19 +72,43 @@ export const ConnectServerModal: React.FC<Props> = ({ onClose, onConnected }) =>
     }
   };
 
-  const check = async (target = url) => {
+  /** `expected` : empreinte lue dans le QR du poste serveur */
+  const check = async (target = url, expected?: string) => {
     setBusy(true);
     setError(null);
     setConfirmed(false);
     setAcceptInsecure(false);
     try {
-      setCert(await client.query('getServerCertificate', { url: target }));
+      const next = await client.query('getServerCertificate', { url: target });
+      if (expected && !sameFingerprint(expected, next.fingerprint ?? '')) {
+        setCert(null);
+        setError(t('apiError.certificate_mismatch'));
+        return;
+      }
+      setCert(next);
+      setConfirmed(!!expected);
     } catch (err) {
       setCert(null);
       setError(t('client.failed', { message: message(err) }));
     } finally {
       setBusy(false);
     }
+  };
+
+  const readJoinCode = (text: string | null) => {
+    setScanning(false);
+    const join = text ? parseJoinCode(text) : null;
+    if (!join) {
+      setCert(null);
+      setError(t('client.qr_unknown'));
+      return;
+    }
+    setUrl(join.url);
+    void check(join.url, join.fingerprint);
+  };
+
+  const openImage = async (file: File | undefined) => {
+    if (file) readJoinCode(await decodeQrImage(file).catch(() => null));
   };
 
   const insecure = !!cert && !cert.secure && !cert.loopback;
@@ -152,6 +182,21 @@ export const ConnectServerModal: React.FC<Props> = ({ onClose, onConnected }) =>
             ))}
           </ul>
         )}
+        <Button variant="secondary" disabled={busy} onClick={() => setScanning(v => !v)}>
+          {t(scanning ? 'client.scan_stop' : 'client.scan')}
+        </Button>
+        {scanning && (
+          <QrScanner
+            onDecode={text => {
+              // Un autre QR devant la caméra n'arrête pas la lecture
+              if (parseJoinCode(text)) readJoinCode(text);
+            }}
+          />
+        )}
+        <label className="client-connect-field">
+          <span>{t('client.qr_image')}</span>
+          <input type="file" accept="image/*" onChange={e => void openImage(e.target.files?.[0])} />
+        </label>
         <label className="client-connect-field">
           <span>{t('client.url_label')}</span>
           <input
