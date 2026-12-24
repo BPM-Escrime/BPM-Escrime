@@ -143,7 +143,8 @@ describe('ClubSyncService (dossier réel, base simulée)', () => {
     await svc2.sync(CLUB_ID);
     expect(importClub).toHaveBeenCalledWith(
       expect.objectContaining({ clubName: 'Club Sud' }),
-      true
+      true,
+      expect.any(Function)
     );
     expect(onImported).toHaveBeenCalledWith(CLUB_ID);
     expect(state.name).toBe('Club Sud');

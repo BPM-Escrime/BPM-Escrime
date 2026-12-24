@@ -10,6 +10,7 @@
  * (engine.ts) : `importArchiveFencers` et `applyFencerPhotos` sont synchrones.
  * Licensed under GPL-3.0
  */
+import { parseChoreographyJson } from '../../../shared/api/choreographySchema';
 import * as fs from 'fs';
 import * as path from 'path';
 import type { z } from 'zod';
@@ -238,7 +239,7 @@ const importClubBackup: FileHandler<'importClubBackup'> = async (ctx, { content,
     throw new CommandError('invalid_file', e instanceof Error ? e.message : String(e));
   }
   try {
-    return ctx.db.clubBackup.importClub(data, replace === true);
+    return ctx.db.clubBackup.importClub(data, replace === true, parseChoreographyJson);
   } catch (e) {
     if (e instanceof Error && e.message === CLUB_EXISTS_ERROR) {
       throw new CommandError('club_exists', 'Ce club existe déjà sur ce poste');

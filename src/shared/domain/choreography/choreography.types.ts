@@ -94,8 +94,3 @@ export interface Choreography {
   assistants: ChoreographyAssistant[];
   sequences: ChoreographySequence[];
 }
-
-/** Arme du Mode Club d'une discipline : escrime artistique « A », sabre laser « L » */
-export function choreographyWeapon(discipline: ChoreographyDiscipline): 'A' | 'L' {
-  return discipline === 'artistic' ? 'A' : 'L';
-}

@@ -3,8 +3,12 @@
  * Licensed under GPL-3.0
  */
 import { v4 as uuidv4 } from 'uuid';
-import { choreographyWeapon, type Choreography } from '../../shared/domain/choreography';
-import type { ChoreographyRecord, ChoreographySummary } from '../../shared/types/choreography';
+import type { Choreography } from '../../shared/domain/choreography';
+import {
+  choreographyWeapon,
+  type ChoreographyRecord,
+  type ChoreographySummary,
+} from '../../shared/types/choreography';
 import type { SqlExecutor } from './sqlExecutor';
 
 interface Row {

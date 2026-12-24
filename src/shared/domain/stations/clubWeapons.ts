@@ -10,11 +10,9 @@ import {
   type ClubWeaponVisibility,
   type StationAccountV2,
 } from './accountsV2';
-import {
-  choreographyWeapon,
-  type ChoreographyDiscipline,
-} from '../choreography/choreography.types';
+import { type ChoreographyDiscipline } from '../choreography/choreography.types';
 import type { EffectiveAccount } from './roles';
+import { choreographyWeapon } from '../../types/choreography';
 
 /** Armes du Mode Club : armes de compétition et escrime artistique (« A ») */
 export const CLUB_WEAPON_IDS = ['E', 'F', 'S', 'L', 'C', 'A'] as const;

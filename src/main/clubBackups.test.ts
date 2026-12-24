@@ -103,7 +103,11 @@ describe('sauvegardes sur disque', () => {
     const result = await restoreClubBackup(db, userData, CLUB_ID, entry.id);
 
     expect(result.clubName).toBe('Club test');
-    expect(importClub).toHaveBeenCalledWith(expect.objectContaining({ clubId: CLUB_ID }), true);
+    expect(importClub).toHaveBeenCalledWith(
+      expect.objectContaining({ clubId: CLUB_ID }),
+      true,
+      expect.any(Function)
+    );
   });
 
   it('refuse un identifiant de fichier hors format (pas de chemin arbitraire)', async () => {
