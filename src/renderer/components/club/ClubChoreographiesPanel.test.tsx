@@ -49,6 +49,10 @@ describe('chorégraphies', () => {
     fireEvent.click(await screen.findByText('choreo.add_fighter'));
     fireEvent.click(screen.getByText('choreo.type_phrase'));
     fireEvent.click(screen.getByText('choreo.add_action'));
+    expect(
+      screen.getByLabelText('1 · choreo.fighter 1 · choreo.rightHand').getAttribute('list')
+    ).toBe('choreo-techniques');
+    expect(document.querySelectorAll('#choreo-techniques option').length).toBeGreaterThan(10);
     fireEvent.change(screen.getByLabelText('1 · choreo.fighter 1 · choreo.rightHand'), {
       target: { value: 'Estoc' },
     });

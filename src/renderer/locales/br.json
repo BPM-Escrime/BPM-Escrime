@@ -5988,6 +5988,12 @@
     "failed": "Nullidigezh nac’het: {{message}}"
   },
   "choreo": {
+    "warn_duration_short": "Padelezh disklêriet dindan an nebeutañ ({{limitSeconds}} s).",
+    "warn_duration_long": "Padelezh disklêriet dreist ar muiañ ({{limitSeconds}} s).",
+    "warn_opposition_low": "Amzer enebadeg dindan {{percent}} % eus ar padelezh.",
+    "warn_cells_count": "{{count}} kellig e-lec’h {{expected}}.",
+    "warn_salute_start": "Ar bartision a grog gant ur salud.",
+    "warn_salute_end": "Ar bartision a echu gant ur salud.",
     "tab": "Koregrafiezhoù",
     "title": "Koregrafiezhoù ({{count}})",
     "help": "Frazennoù, oberoù ha stourmerien. Restroù .chore kenglotus gant embanner koregrafiezh ASL-FFE.",

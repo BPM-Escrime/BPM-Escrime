@@ -5988,6 +5988,12 @@
     "failed": "Cancellation refused: {{message}}"
   },
   "choreo": {
+    "warn_duration_short": "Declared duration below the minimum ({{limitSeconds}} s).",
+    "warn_duration_long": "Declared duration above the maximum ({{limitSeconds}} s).",
+    "warn_opposition_low": "Opposition time below {{percent}}% of the duration.",
+    "warn_cells_count": "{{count}} cells instead of {{expected}}.",
+    "warn_salute_start": "The score sheet starts with a salute.",
+    "warn_salute_end": "The score sheet ends with a salute.",
     "tab": "Choreographies",
     "title": "Choreographies ({{count}})",
     "help": "Fencing phrases, actions and fighters. .chore files compatible with the ASL-FFE choreography editor.",

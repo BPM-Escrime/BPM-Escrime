@@ -5988,6 +5988,12 @@
     "failed": "Отмена отклонена: {{message}}"
   },
   "choreo": {
+    "warn_duration_short": "Заявленная длительность меньше минимума ({{limitSeconds}} с).",
+    "warn_duration_long": "Заявленная длительность больше максимума ({{limitSeconds}} с).",
+    "warn_opposition_low": "Время боя меньше {{percent}} % длительности.",
+    "warn_cells_count": "Блоков: {{count}} вместо {{expected}}.",
+    "warn_salute_start": "Партитура начинается с салюта.",
+    "warn_salute_end": "Партитура заканчивается салютом.",
     "tab": "Постановки",
     "title": "Постановки ({{count}})",
     "help": "Фехтовальные фразы, действия и бойцы. Файлы .chore совместимы с редактором постановок ASL-FFE.",

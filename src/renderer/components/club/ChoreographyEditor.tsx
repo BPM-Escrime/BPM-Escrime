@@ -10,6 +10,11 @@ import {
   addAction,
   addFighter,
   addSequence,
+  ASL_FOOTWORK,
+  ASL_TECHNIQUES,
+  ASL_ZONES,
+  checkChoreography,
+  phraseDifficulty,
   CHOREOGRAPHY_DISCIPLINES,
   MOVE_ROLES,
   moveOf,
@@ -35,6 +40,8 @@ interface FieldProps {
   label: string;
   value: string;
   onChange: (value: string) => void;
+  /** Identifiant d'une liste de propositions (saisie libre) */
+  list?: string;
 }
 
 const Field: React.FC<FieldProps> = ({ label, value, onChange }) => (
@@ -45,8 +52,9 @@ const Field: React.FC<FieldProps> = ({ label, value, onChange }) => (
 );
 
 /** Saisie d'une cellule de la grille : le libellé complet est lu par les lecteurs d'écran */
-const Cell: React.FC<FieldProps> = ({ label, value, onChange }) => (
+const Cell: React.FC<FieldProps> = ({ label, value, onChange, list }) => (
   <input
+    list={list}
     className="form-input"
     aria-label={label}
     placeholder={label}
@@ -102,9 +110,15 @@ export const ChoreographyEditor: React.FC<{
     const label = `${context} · ${t(`choreo.${side}`)}`;
     return (
       <div className="choreo-hand">
-        <Cell label={label} value={value.technique} onChange={technique => update({ technique })} />
+        <Cell
+          label={label}
+          list="choreo-techniques"
+          value={value.technique}
+          onChange={technique => update({ technique })}
+        />
         <Cell
           label={`${label} · ${t('choreo.zone')}`}
+          list="choreo-zones"
           value={value.zone}
           onChange={zone => update({ zone })}
         />
@@ -127,8 +141,30 @@ export const ChoreographyEditor: React.FC<{
     );
   };
 
+  const warnings = checkChoreography(doc);
+
   return (
     <div className="club-members">
+      {(
+        [
+          ['choreo-techniques', ASL_TECHNIQUES],
+          ['choreo-footwork', ASL_FOOTWORK],
+          ['choreo-zones', ASL_ZONES],
+        ] as const
+      ).map(([id, values]) => (
+        <datalist key={id} id={id}>
+          {values.map(v => (
+            <option key={v} value={v} />
+          ))}
+        </datalist>
+      ))}
+      {warnings.length > 0 && (
+        <ul className="choreo-warnings" role="status">
+          {warnings.map(w => (
+            <li key={w.code}>{t(`choreo.warn_${w.code}`, { ...w })}</li>
+          ))}
+        </ul>
+      )}
       <section className="club-card">
         <div className="club-row club-row--between">
           <h2 className="club-card-title">{doc.title || t('choreo.untitled')}</h2>
@@ -284,6 +320,11 @@ export const ChoreographyEditor: React.FC<{
             <h3 className="club-card-title">
               {index + 1}. {t(`choreo.type_${sequence.type}`)}
             </h3>
+            {sequence.type === 'phrase' && (
+              <span className="club-muted">
+                {t('choreo.level')} : {t(`choreo.level_${phraseDifficulty(sequence)}`)}
+              </span>
+            )}
             <Button
               icon={icon(ArrowUp)}
               aria-label={t('choreo.move_up')}
@@ -335,6 +376,7 @@ export const ChoreographyEditor: React.FC<{
                           {hand(move, 'leftHand', context, update)}
                           <Cell
                             label={`${context} · ${t('choreo.footwork')}`}
+                            list="choreo-footwork"
                             value={move.footwork}
                             onChange={footwork => update({ ...move, footwork })}
                           />

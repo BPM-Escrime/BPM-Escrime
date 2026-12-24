@@ -5988,6 +5988,12 @@
     "failed": "Annulation refusée : {{message}}"
   },
   "choreo": {
+    "warn_duration_short": "Durée déclarée sous le minimum ({{limitSeconds}} s).",
+    "warn_duration_long": "Durée déclarée au-dessus du maximum ({{limitSeconds}} s).",
+    "warn_opposition_low": "Temps d’opposition inférieur à {{percent}} % de la durée.",
+    "warn_cells_count": "{{count}} cellules au lieu de {{expected}}.",
+    "warn_salute_start": "La partition commence par un salut.",
+    "warn_salute_end": "La partition finit par un salut.",
     "tab": "Chorégraphies",
     "title": "Chorégraphies ({{count}})",
     "help": "Phrases d’armes, actions et combattants. Fichiers .chore compatibles avec l’Éditeur Chorégraphique ASL-FFE.",
