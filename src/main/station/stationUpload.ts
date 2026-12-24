@@ -238,8 +238,15 @@ export function registerUploadRoute(app: express.Application, deps: UploadDeps):
       file.end();
     };
 
-    /** (9)-(10) fichier lu, porte et session de nouveau, puis exécution par le moteur */
+    /** (9)-(10) fichier lu, puis session et porte de nouveau JUSTE avant l'exécution par le moteur */
     const execute = async (fields: Record<string, unknown>): Promise<void> => {
+      const content = (await fs.promises.readFile(tmp)).toString('base64');
+      if (finished || writeFailed) return;
+      if (content.length === 0) {
+        return stop(400, failure('invalid_input', 'Fichier vide'));
+      }
+      // Aucune attente entre ce contrôle et l'appel du moteur : une révocation pendant la lecture
+      // du fichier est vue
       const again = deps.authenticate(req.headers.cookie);
       if (!again || again.kind !== 'account' || again.sessionId !== principal.sessionId) {
         return stop(401, failure('permission_denied', 'Session fermée'));
@@ -254,11 +261,6 @@ export function registerUploadRoute(app: express.Application, deps: UploadDeps):
       );
       if (gate.refusal) {
         return stop(gate.close ? 401 : 403, { ok: false, error: gate.refusal.toJSON() });
-      }
-      const content = (await fs.promises.readFile(tmp)).toString('base64');
-      if (finished || writeFailed) return;
-      if (content.length === 0) {
-        return stop(400, failure('invalid_input', 'Fichier vide'));
       }
       const envelope = await invokeEnvelope(gate.ctx, operation, { ...fields, content });
       stop(200, accountOutput(operation, envelope, gate));

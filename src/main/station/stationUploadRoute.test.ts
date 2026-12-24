@@ -135,6 +135,29 @@ const send = (
     })().catch(reject);
   });
 
+/** Réponse reçue alors que le corps n'est pas terminé : prouve qu'il n'a pas été attendu */
+const earlyStatus = (
+  op: string,
+  firstBytes: Buffer,
+  headers: Record<string, string> = {}
+): Promise<number> =>
+  new Promise((resolve, reject) => {
+    const req = http.request(
+      `${at}/api/upload/${op}`,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/octet-stream', origin: at, cookie, ...headers },
+      },
+      res => {
+        res.resume();
+        resolve(res.statusCode ?? 0);
+        req.destroy();
+      }
+    );
+    req.on('error', e => (req.destroyed ? undefined : reject(e)));
+    req.write(firstBytes); // jamais terminé
+  });
+
 const tmpLeft = () => fs.readdirSync(dir).filter(f => f.startsWith(UPLOAD_TMP_PREFIX));
 
 beforeEach(() => {
@@ -207,10 +230,9 @@ describe('route d’envoi : bornes et délais (ADR-0110 § 6, § 7)', () => {
       gapMs: 600,
     }).catch(e => e);
     // Le client peut voir la réponse 408 ou la connexion fermée ; dans les deux cas, plus rien ne reste
-    if (!(res instanceof Error)) {
-      expect(res.status).toBe(408);
-      expect(res.json).toMatchObject({ ok: false, error: { code: 'invalid_input' } });
-    }
+    expect(res).not.toBeInstanceOf(Error);
+    expect(res.status).toBe(408);
+    expect(res.json).toMatchObject({ ok: false, error: { code: 'invalid_input' } });
     await new Promise(r => setTimeout(r, 100));
     expect(tmpLeft()).toEqual([]);
     expect(seen).toEqual([]);
@@ -222,10 +244,9 @@ describe('route d’envoi : bornes et délais (ADR-0110 § 6, § 7)', () => {
     const parts = [body({}, Buffer.alloc(10)).subarray(0, 12)];
     for (let i = 0; i < 20; i++) parts.push(Buffer.from('x'));
     const res = await send('openCompetitionFile', parts, { gapMs: 100 }).catch(e => e);
-    if (!(res instanceof Error)) {
-      expect(res.status).toBe(408);
-      expect(res.json).toMatchObject({ ok: false, error: { code: 'invalid_input' } });
-    }
+    expect(res).not.toBeInstanceOf(Error);
+    expect(res.status).toBe(408);
+    expect(res.json).toMatchObject({ ok: false, error: { code: 'invalid_input' } });
     await new Promise(r => setTimeout(r, 100));
     expect(tmpLeft()).toEqual([]);
     expect(seen).toEqual([]);
@@ -361,7 +382,38 @@ describe('route d’envoi : centaines de correspondances du club', () => {
       body({ clubId: 'c1', competitions: ['e1'], mappings }, Buffer.from('zipbpm')),
     ]);
     // Droit club:write absent du compte admin ? Admin le détient : la porte laisse passer
-    expect([200, 403]).toContain(res.status);
-    if (res.status === 200) expect(seen[0].input.mappings).toEqual(mappings);
+    expect(res.status).toBe(200);
+    expect(seen[0].input.mappings).toEqual(mappings);
+  });
+});
+
+describe('route d’envoi : rien lu avant la porte (ADR-0110 § 4)', () => {
+  it('sans le droit de l’opération : 403 rendu corps inachevé', async () => {
+    await start();
+    const assistant = accounts.create({
+      login: 'ass2',
+      password: 'mot-de-passe-assistant',
+      role: 'assistant',
+    });
+    const ck = `${STATION_COOKIE}=${accounts.openSession(assistant.id).token}`;
+    expect(await earlyStatus('openCompetitionFile', Buffer.from([0, 0]), { cookie: ck })).toBe(403);
+    expect(seen).toEqual([]);
+  });
+
+  it('épreuve hors portée ou bail manquant : refus dès le préambule, avant le fichier', async () => {
+    await start();
+    for (const kind of ['scope', 'lease'] as const) {
+      refuseAt = kind;
+      const preambleOnly = body({ competitionId: 'hors' }, Buffer.alloc(0));
+      expect(await earlyStatus('importFencersArchive', preambleOnly)).toBe(403);
+    }
+    expect(seen).toEqual([]);
+    expect(tmpLeft()).toEqual([]);
+  });
+
+  it('valeurs de délai : 30 s d’inactivité, 4 min au total', async () => {
+    const { UPLOAD_IDLE_MS, UPLOAD_TOTAL_MS } = await import('./stationUpload');
+    expect(UPLOAD_IDLE_MS).toBe(30_000);
+    expect(UPLOAD_TOTAL_MS).toBe(4 * 60_000);
   });
 });

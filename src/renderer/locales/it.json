@@ -5382,6 +5382,7 @@
     "unavailable": "Funzione non disponibile: server irraggiungibile, timeout o modalità non supportata.",
     "restore_refused": "Ripristino rifiutato: copia sconosciuta o inutilizzabile. Nulla è stato sostituito.",
     "restore_busy": "Impossibile ora: chiudere la gara, fermare il server remoto, disconnettere le altre sessioni, attendere la fine di un aggiornamento, copia o ripristino e riprovare.",
+    "upload_busy": "Un altro invio di file è in corso: riprovare al termine.",
     "backup_no_space": "Spazio su disco insufficiente per copiare il database (o misura non disponibile). Liberare spazio e riprovare.",
     "backup_write_failed": "Impossibile scrivere la copia. Nulla è stato conservato."
   },

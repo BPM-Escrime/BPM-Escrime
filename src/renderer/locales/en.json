@@ -5382,6 +5382,7 @@
     "unavailable": "Feature unavailable: server unreachable, timed out or mode not supported.",
     "restore_refused": "Restore refused: unknown or unusable copy. Nothing was replaced.",
     "restore_busy": "Not possible right now: close the competition, stop the remote server, disconnect other sessions, wait for any update, backup or restore to finish, then retry.",
+    "upload_busy": "Another file upload is in progress: try again when it ends.",
     "backup_no_space": "Not enough disk space to back up the database (or measure unavailable). Free some space and retry.",
     "backup_write_failed": "Could not write the backup. Nothing was kept."
   },

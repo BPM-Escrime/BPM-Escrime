@@ -5382,6 +5382,7 @@
     "unavailable": "Funktion nicht verfügbar: Server nicht erreichbar, Zeitüberschreitung oder Modus nicht unterstützt.",
     "restore_refused": "Wiederherstellung abgelehnt: unbekannte oder unbrauchbare Kopie. Nichts wurde ersetzt.",
     "restore_busy": "Im Moment nicht möglich: Turnier schließen, Fernserver stoppen, andere Sitzungen trennen, das Ende einer Aktualisierung, Sicherung oder Wiederherstellung abwarten und erneut versuchen.",
+    "upload_busy": "Ein anderer Dateiupload läuft: nach dessen Ende erneut versuchen.",
     "backup_no_space": "Nicht genug Speicherplatz für die Sicherung der Datenbank (oder Messung nicht verfügbar). Platz schaffen und erneut versuchen.",
     "backup_write_failed": "Die Sicherung konnte nicht geschrieben werden. Nichts wurde behalten."
   },

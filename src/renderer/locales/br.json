@@ -5382,6 +5382,7 @@
     "unavailable": "Dihegerz eo ar fonksion : servijer dizeraouiñ, termen aet hep respont pe mod n'eo ket skoret.",
     "restore_refused": "Assav nac'het : kopi dianav pe dizimplij. Netra n'eo bet cheñchet.",
     "restore_busy": "Dibosupl bremañ : serriñ ar gevezadenn, paouez ar servijer a-bell, digevreañ ar sesionoù all, gortoz echuiñ un hizivadur, kopiañ pe assav hag esaeañ en-dro.",
+    "upload_busy": "Un all kaset restroù zo war-red: klaskit en-dro goude ma echuo.",
     "backup_no_space": "N'eus ket trawalc'h a blas war ar bladenn evit kopiañ an diaz (pe muzul dihegerz). Lakaat plas hag esaeañ en-dro.",
     "backup_write_failed": "Dibosupl eo skrivañ ar c'hopi. Netra n'eo bet miret."
   },

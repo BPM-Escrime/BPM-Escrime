@@ -63,6 +63,19 @@ const frame = (fields: object, file: Buffer) => {
 };
 
 describe('envoi HTTP de bout en bout (ADR-0110)', () => {
+  it('route montée après le réseau autorisé et avant tout analyseur de corps', () => {
+    const src = fs.readFileSync(
+      path.join(process.cwd(), 'src/main/station/stationServer.ts'),
+      'utf8'
+    );
+    const gate = src.indexOf('app.use(networkGate(');
+    const upload = src.indexOf('access.registerUpload(');
+    const json = src.indexOf("app.use(express.json({ limit: '10kb' }))");
+    expect(gate).toBeGreaterThan(0);
+    expect(upload).toBeGreaterThan(gate);
+    expect(json).toBeGreaterThan(upload);
+  });
+
   it('.bpm chiffré de plus de 1 Mio : ouvert par la route, même résultat que le moteur direct', async () => {
     const id = db.createCompetition({
       title: 'Gros',
