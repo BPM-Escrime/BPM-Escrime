@@ -70,6 +70,7 @@ const MAPPING: Record<
     i => [i.dayId, i.dayRefereeId, i.arrival, i.departure],
   ],
   addDayUnavailability: ['eventDay', 'addUnavailability', i => [i]],
+  addDayRefereeBreaks: ['eventDay', 'addRefereeBreaks', i => [i]],
   removeDayUnavailability: ['eventDay', 'removeUnavailability', i => [i.dayId, i.id]],
   listRefereeAbsences: ['eventDay', 'getRefereeAbsences', i => [i.competitionId]],
   getBackupDir: ['backup', 'getDir', () => []],

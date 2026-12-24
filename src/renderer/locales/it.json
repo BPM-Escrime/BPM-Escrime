@@ -3522,7 +3522,12 @@
     "reason_warmup": "Riscaldamento",
     "reason_ceremony": "Cerimonia",
     "reason_reserved": "Riserva",
-    "reason_other": "Altro"
+    "reason_other": "Altro",
+    "break_title": "Pausa pranzo degli arbitri",
+    "break_hint": "Senza durata: tutta la fascia per ciascuno. Con durata: a turno, senza svuotare la sala. Sostituisce le pause già inserite nella fascia.",
+    "break_minutes": "Durata (min)",
+    "add_break": "Aggiungi pausa",
+    "break_refused": "Pausa rifiutata: la fascia deve contenere almeno una pausa"
   },
   "organisation": {
     "all_done": "Terminato",

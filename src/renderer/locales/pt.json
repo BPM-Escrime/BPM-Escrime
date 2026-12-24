@@ -3522,7 +3522,12 @@
     "reason_warmup": "Aquecimento",
     "reason_ceremony": "Cerimónia",
     "reason_reserved": "Reserva",
-    "reason_other": "Outro"
+    "reason_other": "Outro",
+    "break_title": "Pausa para refeição dos árbitros",
+    "break_hint": "Sem duração: todo o intervalo para cada um. Com duração: por turnos, sem esvaziar a sala. Substitui as pausas já introduzidas no intervalo.",
+    "break_minutes": "Duração (min)",
+    "add_break": "Adicionar pausa",
+    "break_refused": "Pausa recusada: o intervalo tem de comportar pelo menos uma pausa"
   },
   "organisation": {
     "all_done": "Concluído",

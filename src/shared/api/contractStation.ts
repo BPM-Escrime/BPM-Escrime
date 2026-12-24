@@ -882,6 +882,24 @@ export const stationOperations = {
     permissions: ['station:admin'],
     mcp: { name: 'add_day_unavailability', title: 'Ajouter une indisponibilité datée' },
   }),
+  addDayRefereeBreaks: command({
+    description:
+      'Pause repas de plusieurs arbitres de la journée en une fois, dans la plage [start, end[ (docs/adr/0068 §6). Sans durationMinutes : pause de toute la plage pour chacun ; avec : pauses de cette durée à tour de rôle (arbitres d’une même arme répartis). Remplace les pauses de ces arbitres qui coupent la plage.',
+    input: z.object({
+      dayId: DayId,
+      dayRefereeIds: z.array(DayRefereeId).min(1).max(200),
+      start: IsoInstant,
+      end: IsoInstant,
+      durationMinutes: z.number().int().min(5).max(600).optional(),
+    }),
+    output: z.custom<DayUnavailability[]>(),
+    permissions: ['station:admin'],
+    mcp: {
+      name: 'add_day_referee_breaks',
+      title: 'Pause repas des arbitres',
+      idempotent: true,
+    },
+  }),
   removeDayUnavailability: command({
     description: 'Retire une fenêtre d’indisponibilité de la journée ; false si elle n’existe pas.',
     input: z.object({ dayId: DayId, id: Id.describe('Fenêtre (listDayUnavailabilities)') }),

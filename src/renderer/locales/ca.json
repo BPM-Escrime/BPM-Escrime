@@ -3522,7 +3522,12 @@
     "reason_warmup": "Escalfament",
     "reason_ceremony": "Cerimònia",
     "reason_reserved": "Reserva",
-    "reason_other": "Altre"
+    "reason_other": "Altre",
+    "break_title": "Pausa per dinar dels àrbitres",
+    "break_hint": "Sense durada: tota la franja per a tothom. Amb durada: per torns, sense buidar la sala. Substitueix les pauses ja introduïdes a la franja.",
+    "break_minutes": "Durada (min)",
+    "add_break": "Afegeix la pausa",
+    "break_refused": "Pausa rebutjada: la franja ha de poder contenir almenys una pausa"
   },
   "organisation": {
     "all_done": "Acabat",

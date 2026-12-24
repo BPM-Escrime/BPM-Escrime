@@ -222,3 +222,98 @@ export const DayStripWindowsPanel: React.FC<{
     </div>
   );
 };
+
+/** Pause repas saisie pour plusieurs arbitres en une fois (#2712, docs/adr/0068 §6) */
+export const DayRefereeBreakForm: React.FC<{
+  dayId: string;
+  date: string;
+  referees: readonly { id: string; name: string }[];
+  onChanged: () => void;
+}> = ({ dayId, date, referees, onChanged }) => {
+  const { t } = useTranslation();
+  const api = useStationApi().eventDay;
+  const [draft, setDraft] = useState({ from: '12:00', to: '13:30', minutes: '45' });
+  const [excluded, setExcluded] = useState<ReadonlySet<string>>(new Set());
+  const [error, setError] = useState('');
+  // Repliée : la liste des noms ne double pas le tableau des arbitres
+  const [open, setOpen] = useState(false);
+  const ids = referees.filter(r => !excluded.has(r.id)).map(r => r.id);
+
+  const add = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    try {
+      await api.addRefereeBreaks({
+        dayId,
+        dayRefereeIds: ids,
+        start: localInstant(date, draft.from) ?? '',
+        end: localInstant(date, draft.to) ?? '',
+        ...(draft.minutes ? { durationMinutes: Number(draft.minutes) } : {}),
+      });
+      onChanged();
+    } catch {
+      setError(t('eventDay.break_refused'));
+    }
+  };
+  const toggle = (id: string) => {
+    const next = new Set(excluded);
+    if (!next.delete(id)) next.add(id);
+    setExcluded(next);
+  };
+
+  if (!open) {
+    return (
+      <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>
+        {t('eventDay.break_title')}
+      </Button>
+    );
+  }
+  return (
+    <form onSubmit={add} className="event-day-strip-windows">
+      <h4>{t('eventDay.break_title')}</h4>
+      <p className="text-muted">{t('eventDay.break_hint')}</p>
+      <fieldset className="event-day-row">
+        <legend className="form-label">{t('eventDay.referees')}</legend>
+        {referees.map(r => (
+          <label key={r.id}>
+            <input type="checkbox" checked={!excluded.has(r.id)} onChange={() => toggle(r.id)} />{' '}
+            {r.name}
+          </label>
+        ))}
+      </fieldset>
+      <div className="event-day-row event-day-row--end">
+        {(['from', 'to'] as const).map(key => (
+          <label key={key} className="form-label event-day-field">
+            {t(`eventDay.window_${key}`)}
+            <input
+              type="time"
+              required
+              className="form-input event-day-input--time"
+              value={draft[key]}
+              onChange={e => setDraft({ ...draft, [key]: e.target.value })}
+            />
+          </label>
+        ))}
+        <label className="form-label event-day-field">
+          {t('eventDay.break_minutes')}
+          <input
+            type="number"
+            min={5}
+            max={600}
+            className="form-input event-day-input--time"
+            value={draft.minutes}
+            onChange={e => setDraft({ ...draft, minutes: e.target.value })}
+          />
+        </label>
+        <Button type="submit" variant="secondary" size="sm" disabled={!ids.length}>
+          {t('eventDay.add_break')}
+        </Button>
+      </div>
+      {error && (
+        <p role="alert" className="event-day-conflict">
+          {error}
+        </p>
+      )}
+    </form>
+  );
+};

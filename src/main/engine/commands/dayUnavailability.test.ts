@@ -405,3 +405,56 @@ d('affectation des arbitres (RG-A04)', () => {
     expect(match.conflicts).toEqual([]);
   });
 });
+
+d('pause repas groupée (#2712, docs/adr/0068 §6)', () => {
+  const referee = (dayId: string, lastName: string) =>
+    db.eventDays.createReferee(dayId, { firstName: 'A', lastName }).id;
+
+  it('sans durée : toute la plage pour chacun ; la saisie suivante remplace', async () => {
+    const dd = day();
+    const ids = [referee(dd.id, 'B'), referee(dd.id, 'C')];
+    const input = { dayId: dd.id, dayRefereeIds: ids, start: at(12), end: at(13, 30) };
+    await call('addDayRefereeBreaks', input);
+    await call('addDayRefereeBreaks', input);
+    const windows = await call<DayUnavailability[]>('listDayUnavailabilities', { dayId: dd.id });
+    expect(windows.map(w => [w.reason, w.start, w.end])).toEqual([
+      ['break', at(12), at(13, 30)],
+      ['break', at(12), at(13, 30)],
+    ]);
+  });
+
+  it('avec durée : à tour de rôle dans la plage', async () => {
+    const dd = day();
+    const ids = [referee(dd.id, 'B'), referee(dd.id, 'C'), referee(dd.id, 'D')];
+    const windows = await call<DayUnavailability[]>('addDayRefereeBreaks', {
+      dayId: dd.id,
+      dayRefereeIds: ids,
+      start: at(12),
+      end: at(13, 30),
+      durationMinutes: 45,
+    });
+    expect(windows.map(w => [w.start, w.end])).toEqual([
+      [at(12), at(12, 45)],
+      [at(12, 45), at(13, 30)],
+      [at(12), at(12, 45)],
+    ]);
+  });
+
+  it('refus : plage trop courte, arbitre hors du groupe', async () => {
+    const dd = day();
+    const id = referee(dd.id, 'B');
+    const run = (over: object) =>
+      code(
+        call('addDayRefereeBreaks', {
+          dayId: dd.id,
+          dayRefereeIds: [id],
+          start: at(12),
+          end: at(12, 30),
+          ...over,
+        })
+      );
+    expect(await run({ durationMinutes: 45 })).toBe('invalid_input');
+    expect(await run({ end: at(11) })).toBe('invalid_input');
+    expect(await run({ dayRefereeIds: ['absent'] })).toBe('referee_not_found');
+  });
+});

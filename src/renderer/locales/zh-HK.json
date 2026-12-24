@@ -3522,7 +3522,12 @@
     "reason_warmup": "熱身",
     "reason_ceremony": "典禮",
     "reason_reserved": "預留",
-    "reason_other": "其他"
+    "reason_other": "其他",
+    "break_title": "裁判用膳休息",
+    "break_hint": "不填時長：所有人休息整個時段。填寫時長：裁判輪流休息，場館不會無人。會取代該時段內已輸入的休息。",
+    "break_minutes": "時長（分鐘）",
+    "add_break": "加入休息",
+    "break_refused": "休息被拒：時段必須至少容納一次休息"
   },
   "organisation": {
     "all_done": "已完成",

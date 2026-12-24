@@ -3522,7 +3522,12 @@
     "reason_warmup": "Échauffement",
     "reason_ceremony": "Cérémonie",
     "reason_reserved": "Réservation",
-    "reason_other": "Autre"
+    "reason_other": "Autre",
+    "break_title": "Pause repas des arbitres",
+    "break_hint": "Sans durée : toute la plage pour chacun. Avec une durée : à tour de rôle, sans vider la salle. Remplace les pauses déjà saisies dans la plage.",
+    "break_minutes": "Durée (min)",
+    "add_break": "Ajouter la pause",
+    "break_refused": "Pause refusée : la plage doit contenir au moins une pause"
   },
   "organisation": {
     "all_done": "Terminé",

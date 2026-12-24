@@ -244,7 +244,7 @@ compris) reste à faire, de même que le calcul du tableau déplacé de `src/ren
 
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-## Référence des outils (151)
+## Référence des outils (152)
 
 Générée depuis les schémas des outils (`src/main/mcp/*Tools.ts`).
 
@@ -714,7 +714,7 @@ Aucun argument.
 | `performanceId` | string | oui |  |
 | `viewerJudgeId` | string |  |  |
 
-### En écriture, sur autorisation (94)
+### En écriture, sur autorisation (95)
 
 ### `create_competition` — Créer une épreuve
 
@@ -1331,6 +1331,18 @@ Aucun argument.
 | `start` | string / null | oui |  |
 | `end` | string / null | oui |  |
 | `reason` | `break`, `warmup`, `ceremony`, `reserved`, `other` | oui |  |
+
+### `add_day_referee_breaks` — Pause repas des arbitres
+
+*écriture, idempotent.* Pause repas de plusieurs arbitres de la journée en une fois, dans la plage [start, end[ (docs/adr/0068 §6). Sans durationMinutes : pause de toute la plage pour chacun ; avec : pauses de cette durée à tour de rôle (arbitres d’une même arme répartis). Remplace les pauses de ces arbitres qui coupent la plage.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `dayId` | string | oui | Identifiant de la journée (listEventDays) |
+| `dayRefereeIds` | string[] | oui |  |
+| `start` | string | oui | Instant ISO 8601 (AAAA-MM-JJTHH:MM, avec fuseau) |
+| `end` | string | oui | Instant ISO 8601 (AAAA-MM-JJTHH:MM, avec fuseau) |
+| `durationMinutes` | integer |  |  |
 
 ### `remove_day_unavailability` — Retirer une indisponibilité datée
 

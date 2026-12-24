@@ -149,6 +149,7 @@ describe('opérations du poste : pas d’outil MCP', () => {
     const WRITE_EXCEPTIONS = [
       'setDayRefereePresence',
       'addDayUnavailability',
+      'addDayRefereeBreaks',
       'removeDayUnavailability',
       'pinDayPlanBlock',
       'unpinDayPlanBlock',

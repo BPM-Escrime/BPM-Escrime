@@ -3522,7 +3522,12 @@
     "reason_warmup": "Aufwärmen",
     "reason_ceremony": "Zeremonie",
     "reason_reserved": "Reservierung",
-    "reason_other": "Sonstiges"
+    "reason_other": "Sonstiges",
+    "break_title": "Mittagspause der Schiedsrichter",
+    "break_hint": "Ohne Dauer: die ganze Zeitspanne für alle. Mit Dauer: abwechselnd, ohne die Halle zu leeren. Ersetzt bereits erfasste Pausen in der Zeitspanne.",
+    "break_minutes": "Dauer (min)",
+    "add_break": "Pause hinzufügen",
+    "break_refused": "Pause abgelehnt: Die Zeitspanne muss mindestens eine Pause fassen"
   },
   "organisation": {
     "all_done": "Beendet",

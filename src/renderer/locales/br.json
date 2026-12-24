@@ -3522,7 +3522,12 @@
     "reason_warmup": "Tomadur",
     "reason_ceremony": "Lid",
     "reason_reserved": "Miradur",
-    "reason_other": "All"
+    "reason_other": "All",
+    "break_title": "Ehan-pred ar varnerien",
+    "break_hint": "Hep padelezh: an amzer a-bezh evit pep hini. Gant ur badelezh: pep hini d'e dro, hep goullonderiñ ar sal. Erlec'hiañ a ra an ehanoù bet enanket dija en amzer-se.",
+    "break_minutes": "Padelezh (min)",
+    "add_break": "Ouzhpennañ an ehan",
+    "break_refused": "Ehan nac'het: ret eo d'an amzer degemer un ehan da nebeutañ"
   },
   "organisation": {
     "all_done": "Echu",

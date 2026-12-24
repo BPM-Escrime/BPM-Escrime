@@ -7,6 +7,8 @@
   _(Amendé le 2026-12-12, validé par le mainteneur après un premier contrôle ADR de #2701,
   avant tout push : motif `fencing` en
   lecture seule, §1 — [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md).)_
+  _(Amendé le 2026-12-24, autorisé par le mainteneur avant le code : pause repas groupée, §6,
+  #2712.)_
 - **Date** : 2026-12-11
 - **Tickets** : #2700 ; prérequis de #1958, #2427, #2474, #2497, #2498 ; lié à #2535. S'appuie sur
   l'[ADR-0067](0067-onglet-salle-etat-temporel-journee.md) (fin estimée) et
@@ -114,6 +116,19 @@ pas de journal ([ADR-0022](0022-fonctions-du-poste-contrat.md)) :
   - **écran de la journée** : « arrive à 12:00 », « part à 13:00 ».
 - Correctif lié : un arbitre « toutes armes » (`weapons` vide) compte pour chaque arme des
   épreuves de la journée dans la capacité du planificateur (il n'était compté pour aucune).
+
+### 6. Pause repas groupée (_amendement du 2026-12-24_, #2712)
+
+- On ajoute la commande `addDayRefereeBreaks({ dayId, dayRefereeIds, start, end, durationMinutes? })`,
+  `station:admin`, MCP `add_day_referee_breaks`, sans journal ni migration.
+- Elle écrit des fenêtres `break` ordinaires : planificateur et affectation les lisent sans
+  changement.
+- Sans durée, chacun est en pause sur toute la plage. Avec durée, on découpe la plage en créneaux
+  consécutifs et on les attribue à tour de rôle (`planBreaks`, pur) ; les arbitres de mêmes armes
+  sont répartis d'abord.
+- Les pauses de ces arbitres qui coupent la plage sont remplacées, dans la même transaction.
+- La pause de la salle entière ou d'une seule épreuve n'est pas faite (fenêtres de piste
+  `ceremony` / `other` pour la salle).
 
 ## Conséquences
 

@@ -24,7 +24,11 @@ import { Button } from './common/Button';
 import { Icon } from './common/Icon';
 import { formatAssignment } from './eventDayFormat';
 import { DayStripBoardPanel } from './DayStripBoardPanel';
-import { DayStripWindowsPanel, RefereePresenceInputs } from './DayUnavailabilityPanel';
+import {
+  DayRefereeBreakForm,
+  DayStripWindowsPanel,
+  RefereePresenceInputs,
+} from './DayUnavailabilityPanel';
 import { useConfirm } from './ConfirmDialog';
 import { ToggleChip } from './common/ToggleChip';
 import { stationAvailable, useStationApi } from '../api/stationApi';
@@ -547,6 +551,16 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
                   })}
                 </tbody>
               </table>
+
+              {referees.length > 0 && (
+                <DayRefereeBreakForm
+                  key={selected.id}
+                  dayId={selected.id}
+                  date={selected.date}
+                  referees={referees.map(r => ({ id: r.id, name: dayRefereeFullName(r) }))}
+                  onChanged={() => void loadDay()}
+                />
+              )}
 
               <h3>{t('eventDay.conflicts')}</h3>
               {conflicts.length === 0 ? (

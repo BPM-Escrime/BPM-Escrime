@@ -3522,7 +3522,12 @@
     "reason_warmup": "Warm-up",
     "reason_ceremony": "Ceremony",
     "reason_reserved": "Booking",
-    "reason_other": "Other"
+    "reason_other": "Other",
+    "break_title": "Referees' meal break",
+    "break_hint": "No duration: the whole range for everyone. With a duration: in turns, so the hall is never empty. Replaces breaks already entered in the range.",
+    "break_minutes": "Duration (min)",
+    "add_break": "Add break",
+    "break_refused": "Break refused: the range must fit at least one break"
   },
   "organisation": {
     "all_done": "Finished",
