@@ -56,17 +56,20 @@ export const choreographyHandlers: Handlers = {
   getChoreography: (ctx, { choreographyId }) => refuse(() => repo(ctx).get(choreographyId)),
   createChoreography: (ctx, { clubId, document }) =>
     refuse(() => repo(ctx).create(document, clubId)),
+  // Révision lue, comparée et écrite dans la même transaction (docs/adr/0006)
   updateChoreography: (ctx, { choreographyId, document, expectedRevision }) =>
-    refuse(() => {
-      const { revision } = existing(ctx, choreographyId);
-      if (revision !== expectedRevision) {
-        throw new CommandError('revision_conflict', 'Chorégraphie modifiée entre-temps', {
-          revision,
-          missing: [],
-        });
-      }
-      return repo(ctx).replace(choreographyId, document);
-    }),
+    refuse(() =>
+      ctx.db.transaction(() => {
+        const { revision } = existing(ctx, choreographyId);
+        if (revision !== expectedRevision) {
+          throw new CommandError('revision_conflict', 'Chorégraphie modifiée entre-temps', {
+            revision,
+            missing: [],
+          });
+        }
+        return repo(ctx).replace(choreographyId, document);
+      })
+    ),
   deleteChoreography: (ctx, { choreographyId }) =>
     refuse(() => {
       existing(ctx, choreographyId);

@@ -7,7 +7,7 @@ import { DatabaseManager } from '../../../database';
 import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
 import type { OperationName } from '../../../shared/api/contract';
 import type { Choreography } from '../../../shared/domain/choreography';
-import { clubWeaponRefusal } from '../../../shared/domain/stations/clubWeapons';
+import { clubWeaponRefusal, filterClubData } from '../../../shared/domain/stations/clubWeapons';
 import { invoke } from '../api/engine';
 import { CLUB_FILE_OPERATIONS } from '../api/wsAdapter';
 import type { CommandContext } from './context';
@@ -82,9 +82,58 @@ d('bibliothèque', () => {
   });
 
   it('refuse un document invalide à chaque écriture', async () => {
+    const bad = { ...doc('x'), schemaVersion: 2 };
+    await expect(op('createChoreography', { clubId: null, document: bad })).rejects.toMatchObject({
+      code: 'invalid_input',
+    });
+    const c = await op('createChoreography', { clubId: null, document: doc('ok') });
     await expect(
-      op('createChoreography', { clubId: null, document: { ...doc('x'), schemaVersion: 2 } })
+      op('updateChoreography', { choreographyId: c.id, document: bad, expectedRevision: 1 })
     ).rejects.toMatchObject({ code: 'invalid_input' });
+    await expect(
+      op('importChoreography', {
+        clubId: null,
+        format: 'bpchoreo',
+        content: b64(JSON.stringify(bad)),
+      })
+    ).rejects.toMatchObject({ code: 'invalid_file' });
+    expect(await op('listChoreographies')).toHaveLength(1);
+  });
+
+  it('remplacement dans une transaction (ADR-0006)', async () => {
+    const c = await op('createChoreography', { clubId: null, document: doc('a') });
+    const spy = vi.spyOn(db, 'transaction');
+    await op('updateChoreography', {
+      choreographyId: c.id,
+      document: doc('b'),
+      expectedRevision: 1,
+    });
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('restauration .bpclub : document invalide refusé, rien n’est écrit', async () => {
+    const club = await op('createClub', { name: 'Cercle' });
+    await op('createChoreography', { clubId: club.id, document: doc('Au club') });
+    const backup = db.clubBackup.exportClub(club.id);
+    backup.tables.choreographies![0].document = '{"schemaVersion":2}';
+    await op('deleteClub', { clubId: club.id });
+    expect(() => db.clubBackup.importClub(backup)).toThrow('chorégraphie illisible');
+    expect(await op('getClub', { clubId: club.id })).toBeNull();
+  });
+
+  it('portée d’arme : les lectures ne montrent que les armes du compte', async () => {
+    const laser = await op('createChoreography', { clubId: null, document: doc('Laser') });
+    const art = await op('createChoreography', {
+      clubId: null,
+      document: { ...doc('Art'), discipline: 'artistic' },
+    });
+    const only = new Set(['A']);
+    const list = await op('listChoreographies');
+    expect(
+      (filterClubData('listChoreographies', list, only) as { id: string }[]).map(x => x.id)
+    ).toEqual([art.id]);
+    const one = await op('getChoreography', { choreographyId: laser.id });
+    expect(filterClubData('getChoreography', one, only)).toBeNull();
   });
 
   it.each(['chore', 'bpchoreo'] as const)('exporte puis réimporte en %s', async format => {

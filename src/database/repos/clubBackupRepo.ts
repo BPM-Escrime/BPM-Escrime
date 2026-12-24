@@ -6,6 +6,8 @@
  * Licensed under GPL-3.0
  */
 import { randomUUID } from 'crypto';
+import { ChoreographySchema } from '../../shared/api/choreographySchema';
+import type { Choreography } from '../../shared/domain/choreography';
 import type { SqlExecutor } from './sqlExecutor';
 
 export const CLUB_BACKUP_FORMAT = 'bellepoule-club';
@@ -65,6 +67,15 @@ const MAX_ROWS_PER_TABLE = 200_000;
 
 const isCell = (v: unknown): v is Cell =>
   v === null || typeof v === 'string' || (typeof v === 'number' && Number.isFinite(v));
+
+/** Document d'une chorégraphie sauvegardée ; invalide : la restauration entière est refusée */
+function readChoreographyDocument(cell: Cell | undefined): Choreography {
+  try {
+    return ChoreographySchema.parse(JSON.parse(String(cell)));
+  } catch {
+    throw new Error('Sauvegarde invalide : chorégraphie illisible');
+  }
+}
 
 export class ClubBackupRepo {
   constructor(private readonly sql: SqlExecutor) {}
@@ -289,6 +300,11 @@ export class ClubBackupRepo {
       );
       rows += this.insertRows('choreographies', b.tables.choreographies ?? [], 'INSERT', row => {
         row.club_id = clubId;
+        // Même règle qu'à chaque écriture (docs/adr/0027 § 4) : document validé, colonnes dérivées
+        const document = readChoreographyDocument(row.document);
+        row.document = JSON.stringify(document);
+        row.title = document.title;
+        row.discipline = document.discipline;
         // Identifiant déjà pris par une chorégraphie hors de ce club : copie
         if (
           row.id !== undefined &&
