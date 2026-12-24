@@ -3806,7 +3806,7 @@
 <p>Que faire :</p>
 <ol>
 <li>Ouvrez une session avec le compte habituel et relancez l'application.</li>
-<li>Sinon, utilisez la dernière sauvegarde <code>.bpm</code> (voir <a href="#une-compétition-semble-perdue">Une compétition semble perdue</a>). Pour repartir d'une base vide, <strong>renommez</strong> (sans les supprimer) les fichiers <code>bellepoule.db</code> et <code>db-key.bin</code> du dossier des données (voir <a href="#où-sont-les-données">Où sont les données</a>), puis relancez l'application et rouvrez la sauvegarde avec <strong>Fichier</strong>, <strong>Ouvrir</strong>. Si vous hésitez, <a href="#signaler-un-problème">demandez de l'aide</a> avant de toucher aux fichiers.</li>
+<li>Sinon, utilisez la dernière sauvegarde <code>.bpm</code> (voir <a href="#une-compétition-semble-perdue">Une compétition semble perdue</a>). Pour repartir d'une base vide, <strong>renommez</strong> (sans les supprimer) les fichiers <code>bellepoule.db</code> et <code>db-key.bin</code> du dossier des données (voir <a href="#où-sont-les-données">Où sont les données</a>), puis relancez l'application et rouvrez la sauvegarde avec <strong>Fichier</strong>, <strong>Ouvrir</strong>. Les réglages du poste ne reviennent pas avec le fichier : réglez-les de nouveau (l'import de la sauvegarde des paramètres rend seulement les réglages d'affichage, pas les dossiers). Si vous hésitez, <a href="#signaler-un-problème">demandez de l'aide</a> avant de toucher aux fichiers.</li>
 </ol>
 <p>Ne remplacez jamais <code>bellepoule.db</code> par un autre fichier : sans la bonne clé, il serait illisible.</p>
 <h2 id="une-tablette-ou-un-écran-narrive-pas-à-se-connecter">Une tablette ou un écran n'arrive pas à se connecter<a class="headerlink" href="#une-tablette-ou-un-écran-narrive-pas-à-se-connecter" title="Permanent link">&para;</a></h2>
@@ -3917,7 +3917,7 @@
 </ol>
 <h3 id="récupérer-à-partir-de-la-sauvegarde-automatique">Récupérer à partir de la sauvegarde automatique<a class="headerlink" href="#récupérer-à-partir-de-la-sauvegarde-automatique" title="Permanent link">&para;</a></h3>
 <p>Toutes les 2 minutes, l'application écrit une copie complète dans le dossier de sauvegarde, sous le nom <code>BPM-Escrime-autosave.bpm</code>. Ce fichier est remplacé à chaque cycle. Par défaut, le dossier est <strong>BPM - Escrime</strong>, dans vos <strong>Documents</strong>.</p>
-<p>Si une compétition a un <strong>dossier de sauvegarde dédié</strong> (réglé dans ses <strong>Propriétés</strong>), une copie de cette seule compétition y est aussi écrite, sous un nom de la forme <code>titre-identifiant-autosave.bpm</code>.</p>
+<p>Si une compétition a un <strong>dossier de sauvegarde dédié</strong> (réglé dans ses <strong>Propriétés</strong>), une copie de cette seule compétition y est aussi écrite, sous un nom de la forme <code>titre-identifiant-autosave.bpm</code>. Cette copie ne contient ni les réglages ni le Mode Club.</p>
 <ol>
 <li><strong>Copiez tout de suite</strong> le fichier <code>.bpm</code> ailleurs (clé USB, autre dossier). Il est écrasé toutes les 2 minutes : une compétition supprimée par erreur disparaîtrait aussi de la copie au cycle suivant.</li>
 <li>Dans l'application, cliquez sur <strong>Fichier</strong>, <strong>Ouvrir…</strong> et choisissez la copie.</li>

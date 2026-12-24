@@ -3525,6 +3525,8 @@
 <li><strong>Les compétitions du fichier sont ajoutées à celles du poste.</strong> Rien d'autre n'est supprimé.</li>
 <li><strong>Attention : une compétition déjà présente sur le poste est remplacée par celle du fichier.</strong> C'est le cas quand vous rouvrez une copie de la même compétition. L'état du fichier (scores compris) remplace alors celui du poste. Si le fichier est plus ancien que ce que vous avez à l'écran, vous perdez ce qui a été saisi depuis. En cas de doute, faites d'abord une sauvegarde de l'état actuel avec <strong>Enregistrer sous…</strong>.</li>
 <li>Le fichier d'origine n'est pas modifié.</li>
+<li><strong>Les réglages du poste ne changent pas</strong> : langue, modèles et dossiers restent ceux de ce poste, quel que soit le fichier ouvert.</li>
+<li>Si le fichier est une copie de toute la base (sauvegarde automatique, <strong>Enregistrer</strong>), le Mode Club qu'elle contient est aussi ajouté. Le fichier d'une seule compétition ne contient pas le Mode Club.</li>
 <li>Les fichiers de l'ancien logiciel (<code>.cotcot</code>) sont proposés dans la même fenêtre : ils sont importés dans la compétition ouverte.</li>
 </ul>
 <p>Un conseil après une fausse manipulation : copiez tout de suite le fichier <code>BPM-Escrime-autosave.bpm</code> ailleurs. Il est remplacé au cycle suivant, et il refléterait alors l'erreur.</p>
@@ -3543,7 +3545,7 @@
 </ul>
 <p>Avant le jour J, faites un essai complet : ouvrez le fichier sur le nouveau poste et vérifiez que la compétition, les tireurs et les scores y sont.</p>
 <h2 id="le-mode-club">Le Mode Club<a class="headerlink" href="#le-mode-club" title="Permanent link">&para;</a></h2>
-<p>Le Mode Club (membres, séances, prêts de matériel) a sa propre sauvegarde, au format <code>.bpclub</code>. Elle ne passe pas par les fichiers <code>.bpm</code>.</p>
+<p>Le Mode Club (membres, séances, prêts de matériel) a sa propre sauvegarde, au format <code>.bpclub</code>. Elle ne passe pas par les fichiers <code>.bpm</code> d'une seule compétition (une copie de toute la base contient aussi le club).</p>
 <ul>
 <li><strong>Sauvegarder le club</strong> (en-tête du club) enregistre tout le club dans un fichier <code>.bpclub</code>.</li>
 <li><strong>Charger une sauvegarde</strong> (écran de choix du club) le recrée à l'identique sur un autre poste. Si le club existe déjà sur ce poste, l'application demande confirmation, puis <strong>remplace</strong> ses données par celles du fichier.</li>
