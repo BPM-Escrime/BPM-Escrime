@@ -5361,7 +5361,9 @@
     "update_refused": "Aggiornamento rifiutato: pacchetto, checksum o backup in causa (dettagli nel registro del server).",
     "unavailable": "Funzione non disponibile: server irraggiungibile, timeout o modalità non supportata.",
     "restore_refused": "Ripristino rifiutato: copia sconosciuta o inutilizzabile. Nulla è stato sostituito.",
-    "restore_busy": "Server in uso: chiudere la gara, fermare il server remoto, disconnettere le altre sessioni e attendere la fine di un eventuale aggiornamento prima di ripristinare."
+    "restore_busy": "Server in uso: chiudere la gara, fermare il server remoto, disconnettere le altre sessioni e attendere la fine di un eventuale aggiornamento prima di ripristinare.",
+    "backup_no_space": "Spazio su disco insufficiente per copiare il database (o misura non disponibile). Liberare spazio e riprovare.",
+    "backup_write_failed": "Impossibile scrivere la copia. Nulla è stato conservato."
   },
   "firstSetup": {
     "title": "Primo avvio del server",
@@ -5480,7 +5482,12 @@
     "backups_cancel": "Annulla",
     "backups_restoring": "Ripristino in corso…",
     "backups_done": "Copia ripristinata: il server si riavvia, la console sarà di nuovo disponibile tra poco.",
-    "backups_failed": "Ripristino impossibile: {{error}}"
+    "backups_failed": "Ripristino impossibile: {{error}}",
+    "backups_kind_manual": "Su richiesta",
+    "backups_create": "Crea una copia adesso",
+    "backups_creating": "Copia in corso…",
+    "backups_created": "Copia creata il {{date}}.",
+    "backups_create_failed": "Copia impossibile: {{error}}"
   },
   "a11y": {
     "pool_size_min": "Dimensione minima del girone",

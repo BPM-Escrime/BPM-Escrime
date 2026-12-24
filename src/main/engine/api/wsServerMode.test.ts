@@ -128,7 +128,7 @@ describe('mise à jour du serveur à la console web (ADR-0095 § 5)', () => {
 });
 
 describe('sauvegardes du serveur à la console web (ADR-0106 § 1)', () => {
-  it.each(['listServerBackups', 'restoreServerBackup'])(
+  it.each(['listServerBackups', 'createServerBackup', 'restoreServerBackup'])(
     '%s : servie à admin en --server, refusée aux autres rôles et hors --server',
     name => {
       expect(STATION_NETWORK_REFUSED.has(name)).toBe(false);

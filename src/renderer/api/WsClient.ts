@@ -27,6 +27,7 @@ const LONG_OPERATIONS_MS: Readonly<Record<string, number>> = {
   installServerUpdate: 600_000,
   // Copie de sécurité puis remplacement de la base (ADR-0106)
   restoreServerBackup: 120_000,
+  createServerBackup: 120_000,
 };
 
 export interface WsClientOptions {

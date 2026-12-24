@@ -1,6 +1,6 @@
 # ADR-0107 — Serveur Pi : sauvegarde à la demande depuis la console
 
-- **Statut** : Proposée ; décidée le 2026-12-24 par Claude sur délégation du mainteneur (« Oui fais ce qui te semble mieux », #2776). Amende ADR-0106 § 1 et § 7 (voir ADR-0106) : amendements validés par le mainteneur le 2026-12-24, par réponse « Valider et pousser en draft ». Acceptée au merge de sa PR (revue du mainteneur, sans auto-merge)
+- **Statut** : Acceptée (merge de la PR #2979, 2026-12-24, par klinnex) ; avant : Proposée ; décidée le 2026-12-24 par Claude sur délégation du mainteneur (« Oui fais ce qui te semble mieux », #2776). Amende ADR-0106 § 1 et § 7 (voir ADR-0106) : amendements validés par le mainteneur le 2026-12-24, par réponse « Valider et pousser en draft ». Acceptée au merge de sa PR (revue du mainteneur, sans auto-merge)
 - **Date** : 2026-12-24
 - **Tickets** : #2776 (épique Raspberry Pi, § 5 « Sauvegardes » ; critère de recette : « Une sauvegarde créée depuis la console se restaure depuis la console sur un Pi neuf, avec les épreuves intactes »)
 - **Complète** : [ADR-0106](0106-restauration-sauvegarde-avant-mise-a-jour.md) (liste et restauration des copies), [ADR-0095](0095-image-raspberry-pi-paquet-deb-mises-a-jour.md) § 5 (copie datée), [ADR-0096](0096-roles-par-defaut-dernier-administrateur-serveur.md) § 5 (journal avec le compte auteur). Pas d'outil MCP (règle de l'en-tête d'ADR-0095). S'applique après le merge

@@ -386,16 +386,23 @@ export const stationOperations = {
   }),
   listServerBackups: query({
     description:
-      "Copies de la base du serveur Raspberry Pi restaurables par la console : celles d'avant mise à jour (`update`) et d'avant restauration (`restore`), les plus récentes d'abord. Image seulement (ADR-0106 § 1).",
+      "Copies de la base du serveur Raspberry Pi restaurables par la console : celles d'avant mise à jour (`update`), d'avant restauration (`restore`) et créées à la demande (`manual`), les plus récentes d'abord. Image seulement (ADR-0106 § 1, ADR-0107 § 4).",
     input: z.object({}),
     output: z.array(
       z.object({
         name: z.string(),
-        kind: z.enum(['update', 'restore']),
+        kind: z.enum(['update', 'restore', 'manual']),
         date: z.string(),
         size: z.number(),
       })
     ),
+    permissions: ['station:admin'],
+  }),
+  createServerBackup: command({
+    description:
+      "Crée une copie datée de la base du serveur dans `a-la-demande/` du dossier de sauvegarde (les 10 plus récentes gardées) ; retourne son nom. Sans refus si le serveur est utilisé ; refus `backup_no_space` si l'espace libre du dossier de sauvegarde est inférieur à trois fois la base, ou pendant une restauration (`restore_busy`). Image seulement, droit `station:admin`, pas d'outil MCP (ADR-0107).",
+    input: z.object({}),
+    output: z.object({ name: z.string() }),
     permissions: ['station:admin'],
   }),
   restoreServerBackup: command({

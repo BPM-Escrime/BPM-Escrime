@@ -5361,7 +5361,9 @@
     "update_refused": "Update abgelehnt: Paket, Prüfsumme oder Sicherung betroffen (Details im Serverprotokoll).",
     "unavailable": "Funktion nicht verfügbar: Server nicht erreichbar, Zeitüberschreitung oder Modus nicht unterstützt.",
     "restore_refused": "Wiederherstellung abgelehnt: unbekannte oder unbrauchbare Kopie. Nichts wurde ersetzt.",
-    "restore_busy": "Server in Benutzung: Turnier schließen, Fernserver stoppen, andere Sitzungen trennen und eine ausstehende Aktualisierung abwarten, bevor wiederhergestellt wird."
+    "restore_busy": "Server in Benutzung: Turnier schließen, Fernserver stoppen, andere Sitzungen trennen und eine ausstehende Aktualisierung abwarten, bevor wiederhergestellt wird.",
+    "backup_no_space": "Nicht genug Speicherplatz für die Sicherung der Datenbank (oder Messung nicht verfügbar). Platz schaffen und erneut versuchen.",
+    "backup_write_failed": "Die Sicherung konnte nicht geschrieben werden. Nichts wurde behalten."
   },
   "firstSetup": {
     "title": "Ersteinrichtung des Servers",
@@ -5480,7 +5482,12 @@
     "backups_cancel": "Abbrechen",
     "backups_restoring": "Wiederherstellung läuft …",
     "backups_done": "Kopie wiederhergestellt: Der Server startet neu, die Konsole ist gleich wieder verfügbar.",
-    "backups_failed": "Wiederherstellung nicht möglich: {{error}}"
+    "backups_failed": "Wiederherstellung nicht möglich: {{error}}",
+    "backups_kind_manual": "Auf Anforderung",
+    "backups_create": "Jetzt eine Sicherung erstellen",
+    "backups_creating": "Sicherung läuft …",
+    "backups_created": "Sicherung erstellt am {{date}}.",
+    "backups_create_failed": "Sicherung nicht möglich: {{error}}"
   },
   "a11y": {
     "pool_size_min": "Minimale Poulegröße",

@@ -65,6 +65,7 @@ type SettingsOps =
   | 'getServerUpdate'
   | 'installServerUpdate'
   | 'listServerBackups'
+  | 'createServerBackup'
   | 'restoreServerBackup'
   | 'getFirstSetup'
   | 'completeFirstSetup'
@@ -154,6 +155,12 @@ const settingsHandlers: { [N in SettingsOps]: StationHandler<N> } = {
       ctx.actor?.source === 'station' && ctx.actor.author ? ctx.actor.author.split('@')[0] : null
     ),
   listServerBackups: ctx => portOf(ctx).backups.list(),
+  createServerBackup: async ctx => {
+    // author = « compte@session » (identifiants seulement), comme la restauration
+    const [account] =
+      ctx.actor?.source === 'station' && ctx.actor.author ? ctx.actor.author.split('@') : [];
+    return portOf(ctx).backups.create({ account: account || null, sessionId: null });
+  },
   restoreServerBackup: async (ctx, { name }) => {
     // author = « compte@session » (identifiants seulement) : la session appelante est exclue du contrôle
     const [account, sessionId] =

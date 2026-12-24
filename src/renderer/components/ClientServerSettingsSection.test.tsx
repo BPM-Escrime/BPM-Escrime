@@ -30,6 +30,7 @@ let getUpdate: Mock<(input: any) => Promise<unknown>>;
 let installUpdate: Mock<(input: any) => Promise<unknown>>;
 let listBackups: Mock<(input: any) => Promise<unknown>>;
 let restoreBackup: Mock<(input: any) => Promise<unknown>>;
+let createBackup: Mock<(input: any) => Promise<unknown>>;
 let disk: {
   totalBytes: number;
   freeBytes: number;
@@ -85,6 +86,7 @@ beforeEach(() => {
     },
   ]);
   restoreBackup = vi.fn(async () => ({}));
+  createBackup = vi.fn(async () => ({ name: 'BPM-Escrime-a-la-demande-X.bpm' }));
   server = { enabled: false, port: 8065, useHttps: true, startAtLaunch: false, running: false };
   setServer = vi.fn(async (patch: any) => {
     server = { ...server, ...patch };
@@ -113,6 +115,7 @@ beforeEach(() => {
       installServerUpdate: installUpdate,
       listServerBackups: listBackups,
       restoreServerBackup: restoreBackup,
+      createServerBackup: createBackup,
       updateStationServerSettings: setServer,
       updateStationAccount: update,
       listStationAccounts: async () => ({ accounts: [...accounts] }),
@@ -321,11 +324,51 @@ describe('restauration d’une sauvegarde depuis la console (ADR-0106)', () => {
     expect(screen.queryByTestId('server-backups')).not.toBeInTheDocument();
   });
 
-  it('hors image ou sans copie : section absente', async () => {
+  it('sans copie : la section reste, avec le bouton de création (image seulement)', async () => {
     listBackups.mockResolvedValue([]);
     render(<StationServerSettings />);
-    await screen.findByTestId('server-update');
-    expect(screen.queryByTestId('server-backups')).not.toBeInTheDocument();
+    const box = await screen.findByTestId('server-backups');
+    expect(box).toContainElement(
+      screen.getByRole('button', { name: 'Créer une sauvegarde maintenant' })
+    );
+    expect(screen.queryByRole('button', { name: 'Restaurer' })).toBeNull();
+  });
+
+  it('créer une sauvegarde : commande sans entrée, message, liste rafraîchie', async () => {
+    render(<StationServerSettings />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Créer une sauvegarde maintenant' }));
+    expect(await screen.findByText(/Sauvegarde créée le \d.*\d/)).toBeInTheDocument();
+    expect(screen.queryByText(/\{\{/)).toBeNull();
+    expect(createBackup).toHaveBeenCalledWith({});
+    expect(listBackups).toHaveBeenCalledTimes(2);
+  });
+
+  it('erreur interne : traduite, jamais le message brut', async () => {
+    createBackup.mockRejectedValue(new ApiError('internal', '/chemin/brut/secret'));
+    render(<StationServerSettings />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Créer une sauvegarde maintenant' }));
+    expect(await screen.findByText(/Sauvegarde impossible : /)).toBeInTheDocument();
+    expect(screen.queryByText(/secret/)).toBeNull();
+  });
+
+  it('création réussie puis liste en échec : le message de réussite reste', async () => {
+    render(<StationServerSettings />);
+    const button = await screen.findByRole('button', { name: 'Créer une sauvegarde maintenant' });
+    listBackups.mockRejectedValue(new Error('liste'));
+    fireEvent.click(button);
+    expect(await screen.findByText(/Sauvegarde créée le \d.*\d/)).toBeInTheDocument();
+    expect(screen.queryByText(/\{\{/)).toBeNull();
+    expect(screen.queryByText(/Sauvegarde impossible/)).toBeNull();
+  });
+
+  it('espace insuffisant : code traduit, pas de message brut', async () => {
+    createBackup.mockRejectedValue(new ApiError('backup_no_space', 'brut moteur'));
+    render(<StationServerSettings />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Créer une sauvegarde maintenant' }));
+    expect(
+      await screen.findByText(/Sauvegarde impossible : Espace disque insuffisant/)
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/brut moteur/)).toBeNull();
   });
 });
 

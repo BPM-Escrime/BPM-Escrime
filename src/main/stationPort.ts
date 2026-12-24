@@ -10,6 +10,8 @@
  * `greg:publish` et `ftp:publish` migrés.
  * Licensed under GPL-3.0
  */
+import fs from 'fs';
+import path from 'path';
 import type { DatabaseManager } from '../database';
 import type { StationPort } from './engine/commands/context';
 import { createThemesStore } from './themesStore';
@@ -133,6 +135,14 @@ export function createStationPort(opts: StationPortOptions): StationServices {
             ? 'Une mise à jour du serveur est en attente : la laisser se terminer avant de restaurer.'
             : null,
       sessions: () => opts.server?.sessions?.() ?? [],
+      dbSize: () => {
+        try {
+          return fs.statSync(path.join(opts.userDataDir(), 'bellepoule.db')).size;
+        } catch {
+          return Number.MAX_SAFE_INTEGER; // base introuvable : mesure inutilisable, refus par espace
+        }
+      },
+      freeBytes: dir => measureDisk(dir)?.freeBytes ?? null,
       restart: opts.restart ?? (() => process.exit(75)),
     }),
     backup: {

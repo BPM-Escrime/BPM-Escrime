@@ -5361,7 +5361,9 @@
     "update_refused": "Hizivadur nac'het : kudenn gant ar pakad, ar sevenadur-gwiriañ pe ar saveteadenn (munudoù e marilh ar servijer).",
     "unavailable": "Dihegerz eo ar fonksion : servijer dizeraouiñ, termen aet hep respont pe mod n'eo ket skoret.",
     "restore_refused": "Assav nac'het : kopi dianav pe dizimplij. Netra n'eo bet cheñchet.",
-    "restore_busy": "Servijer implijet : serriñ ar gevezadenn, paouez ar servijer a-bell, digevreañ ar sesionoù all ha gortoz echuiñ un hizivadur o c'hortoz a-raok assav."
+    "restore_busy": "Servijer implijet : serriñ ar gevezadenn, paouez ar servijer a-bell, digevreañ ar sesionoù all ha gortoz echuiñ un hizivadur o c'hortoz a-raok assav.",
+    "backup_no_space": "N'eus ket trawalc'h a blas war ar bladenn evit kopiañ an diaz (pe muzul dihegerz). Lakaat plas hag esaeañ en-dro.",
+    "backup_write_failed": "Dibosupl eo skrivañ ar c'hopi. Netra n'eo bet miret."
   },
   "firstSetup": {
     "title": "Kregiñ kentañ ar servijer",
@@ -5480,7 +5482,12 @@
     "backups_cancel": "Nullañ",
     "backups_restoring": "Assav war-sav…",
     "backups_done": "Kopi assavet : adloc'hañ a ra ar servijer, hegerz e vo ar gonsol adarre a-benn un nebeut.",
-    "backups_failed": "Assav dibosupl : {{error}}"
+    "backups_failed": "Assav dibosupl : {{error}}",
+    "backups_kind_manual": "Diwar c'houlenn",
+    "backups_create": "Krouiñ ur c'hopi bremañ",
+    "backups_creating": "Kopiañ war-sav…",
+    "backups_created": "Kopi krouet d'an {{date}}.",
+    "backups_create_failed": "Kopiañ dibosupl : {{error}}"
   },
   "a11y": {
     "pool_size_min": "Ment izelañ ar poull",

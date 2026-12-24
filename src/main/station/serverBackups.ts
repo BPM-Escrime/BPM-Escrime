@@ -7,9 +7,11 @@
  * seulement (docs/adr/0096 § 5). Sans import d'Electron : tout est injecté (testable).
  */
 import {
+  ensureManualBackupDir,
   listServerBackups,
   pruneDatedBackups,
   resolveServerBackup,
+  runManualBackup,
   runPreRestoreBackup,
   type AutosaveSource,
   type ServerBackupEntry,
@@ -23,10 +25,13 @@ export interface ServerBackupsDeps {
   enabled: boolean;
   userDataDir: () => string;
   documentsDir: () => string;
-  db: AutosaveSource & { replaceWithPlainCopy(copyFile: string): void };
+  db: AutosaveSource & { replaceWithPlainCopy(copyFile: string): void; saveAsync(): Promise<void> };
   /** Épreuve ouverte ou servie aux tablettes, serveur distant actif : motif lisible, ou null */
   busyReason: () => string | null;
   sessions: () => ClientSessionInfo[];
+  /** Taille de la base (octets) et espace libre du volume du dossier de sauvegarde ; null : mesure indisponible (ADR-0107 § 3) */
+  dbSize: () => number;
+  freeBytes: (dir: string) => number | null;
   /** Termine le processus avec un code non nul (relance par systemd) */
   restart: () => void;
   /** Laisse la réponse partir avant le redémarrage */
@@ -42,6 +47,8 @@ export interface RestoreCaller {
 
 export interface ServerBackups {
   list(): ServerBackupEntry[];
+  /** Copie à la demande (ADR-0107) : retourne le nom de la copie créée */
+  create(caller?: RestoreCaller): Promise<{ name: string }>;
   restore(name: string, caller?: RestoreCaller): Promise<void>;
 }
 
@@ -58,6 +65,7 @@ export function createServerBackups(deps: ServerBackupsDeps): ServerBackups {
     if (!deps.enabled) throw new CommandError('unavailable', 'Réservée à l’image Raspberry Pi');
   };
   let running = false;
+  let creating = false;
   const prune = (protect: string) => {
     try {
       pruneDatedBackups('restore', deps.userDataDir(), deps.documentsDir(), protect);
@@ -67,6 +75,52 @@ export function createServerBackups(deps: ServerBackupsDeps): ServerBackups {
   };
 
   return {
+    async create(caller = { account: null, sessionId: null }) {
+      const by = caller.account && ACCOUNT.test(caller.account) ? caller.account : 'inconnu';
+      const refuse = (message: string): never => {
+        logger.warn(LogCategory.SYSTEM, `[Sauvegarde] refusée (compte ${by}) : ${message}`);
+        throw new CommandError('restore_busy', message);
+      };
+      if (!deps.enabled) {
+        logger.warn(LogCategory.SYSTEM, `[Sauvegarde] refusée (compte ${by}) : hors image`);
+      }
+      guard();
+      if (running) refuse('Une restauration est en cours : réessayer ensuite.');
+      if (creating) refuse('Une sauvegarde est déjà en cours.');
+      creating = true;
+      try {
+        let name: string;
+        try {
+          // Dossier créé avant la mesure (Pi neuf) ; au moins trois fois la base de libre
+          const dir = ensureManualBackupDir(deps.userDataDir(), deps.documentsDir());
+          const free = deps.freeBytes(dir);
+          if (free === null || free < 3 * deps.dbSize()) {
+            throw new CommandError(
+              'backup_no_space',
+              'Espace disque insuffisant pour sauvegarder la base.'
+            );
+          }
+          await deps.db.saveAsync();
+          name = await runManualBackup(deps.db, deps.userDataDir(), deps.documentsDir(), deps.now);
+        } catch (e) {
+          if (e instanceof CommandError) {
+            logger.warn(LogCategory.SYSTEM, `[Sauvegarde] refusée (compte ${by}) : ${e.message}`);
+            throw e;
+          }
+          // Message d'exception : jamais journalisé tel quel (il peut contenir un chemin)
+          logger.error(
+            LogCategory.SYSTEM,
+            `[Sauvegarde] échec (compte ${by}) : écriture impossible`
+          );
+          throw new CommandError('write_failed', 'Écriture de la sauvegarde impossible');
+        }
+        logger.info(LogCategory.SYSTEM, `[Sauvegarde] copie « ${name} » créée par le compte ${by}`);
+        return { name };
+      } finally {
+        creating = false;
+      }
+    },
+
     list() {
       guard();
       return listServerBackups(deps.userDataDir(), deps.documentsDir());
@@ -101,6 +155,7 @@ export function createServerBackups(deps: ServerBackupsDeps): ServerBackups {
           : null;
       };
       if (running) refuse('restore_busy', 'Une restauration est déjà en cours.');
+      if (creating) refuse('restore_busy', 'Une sauvegarde est en cours : réessayer ensuite.');
       if (!chosen) refuse('restore_refused', 'Copie inconnue : choisir une copie de la liste.');
       const busyNow = inUse();
       if (busyNow) refuse('restore_busy', busyNow);

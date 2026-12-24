@@ -103,6 +103,7 @@ export const LEGACY_RIGHTS: Readonly<Record<string, LegacyRight>> = {
   getServerUpdate: 'station:admin',
   installServerUpdate: 'station:admin',
   listServerBackups: 'station:admin',
+  createServerBackup: 'station:admin',
   restoreServerBackup: 'station:admin',
   getFirstSetup: 'station:admin',
   completeFirstSetup: 'station:admin',

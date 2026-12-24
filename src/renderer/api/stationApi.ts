@@ -172,9 +172,10 @@ export function createStationApi(client: BpmClient) {
       get: (check = false) => q('getServerUpdate', { check }),
       install: () => c('installServerUpdate', {}),
     },
-    /** Sauvegardes du serveur Raspberry Pi : liste et restauration par nom (docs/adr/0106) */
+    /** Sauvegardes du serveur Raspberry Pi : liste, création à la demande et restauration par nom (docs/adr/0106, 0107) */
     backups: {
       list: () => q('listServerBackups', {}),
+      create: () => c('createServerBackup', {}),
       restore: (name: string) => c('restoreServerBackup', { name }),
     },
     /** Assistant de premier démarrage du serveur (docs/adr/0099) */

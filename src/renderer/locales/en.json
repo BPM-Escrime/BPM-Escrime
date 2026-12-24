@@ -5361,7 +5361,9 @@
     "update_refused": "Update refused: package, checksum or backup at fault (details in the server log).",
     "unavailable": "Feature unavailable: server unreachable, timed out or mode not supported.",
     "restore_refused": "Restore refused: unknown or unusable copy. Nothing was replaced.",
-    "restore_busy": "Server in use: close the competition, stop the remote server, disconnect other sessions and wait for any pending update to finish before restoring."
+    "restore_busy": "Server in use: close the competition, stop the remote server, disconnect other sessions and wait for any pending update to finish before restoring.",
+    "backup_no_space": "Not enough disk space to back up the database (or measure unavailable). Free some space and retry.",
+    "backup_write_failed": "Could not write the backup. Nothing was kept."
   },
   "firstSetup": {
     "title": "Server first start",
@@ -5480,7 +5482,12 @@
     "backups_cancel": "Cancel",
     "backups_restoring": "Restoring…",
     "backups_done": "Copy restored: the server is restarting, the console will be back in a moment.",
-    "backups_failed": "Restore failed: {{error}}"
+    "backups_failed": "Restore failed: {{error}}",
+    "backups_kind_manual": "On demand",
+    "backups_create": "Create a backup now",
+    "backups_creating": "Backing up…",
+    "backups_created": "Backup created on {{date}}.",
+    "backups_create_failed": "Backup failed: {{error}}"
   },
   "a11y": {
     "pool_size_min": "Minimum pool size",
