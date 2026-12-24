@@ -34,10 +34,22 @@ const BASE = {
   signTableauMatches: true,
 } as const;
 
+/** Touches « À la carte » et par équipes, taille d'équipe */
+const CUSTOM_SCORES = { defaultPoolMaxScore: 5, defaultTableMaxScore: 15 } as const;
+const MIN_TEAM_SIZE = 3;
+
+/** Paramètres numériques exigés par la validation DB, pour compléter des réglages anciens */
+export const REQUIRED_SETTINGS_DEFAULTS = {
+  ...CUSTOM_SCORES,
+  poolRounds: BASE.poolRounds,
+  defaultRanking: BASE.defaultRanking,
+  minTeamSize: MIN_TEAM_SIZE,
+};
+
 function creationSettings(input: DefaultCompetitionSettingsInput): CompetitionSettings | undefined {
   const { weapon, category, isTeamEvent = false, customFormula } = input;
   const teamSettings = {
-    minTeamSize: input.teamSize ?? 3,
+    minTeamSize: input.teamSize ?? MIN_TEAM_SIZE,
     teamReserveCount: input.teamReserveCount ?? 1,
     ...(weapon === Weapon.LASER
       ? {
@@ -50,8 +62,7 @@ function creationSettings(input: DefaultCompetitionSettingsInput): CompetitionSe
   if (weapon === Weapon.CUSTOM) {
     return {
       ...BASE,
-      defaultPoolMaxScore: 5,
-      defaultTableMaxScore: 15,
+      ...CUSTOM_SCORES,
       thirdPlaceMatch: true,
       ...(customFormula ? { customFormula } : {}),
       ...teamSettings,
@@ -63,8 +74,7 @@ function creationSettings(input: DefaultCompetitionSettingsInput): CompetitionSe
   if (isTeamEvent) {
     return {
       ...BASE,
-      defaultPoolMaxScore: 5,
-      defaultTableMaxScore: 15,
+      ...CUSTOM_SCORES,
       thirdPlaceMatch: false,
       ...teamSettings,
     };
@@ -80,7 +90,7 @@ function creationSettings(input: DefaultCompetitionSettingsInput): CompetitionSe
       // Sabre Laser individuel : « On tire la 3e place » (ASL-FFE, livret 2, IX.2.4 et VIII.2.4,
       // septembre 2026 ; #2370, docs/adr/0047 amendée le 2026-12-14). Équipes : sans source (XII)
       thirdPlaceMatch: weapon === Weapon.LASER,
-      minTeamSize: 3,
+      minTeamSize: MIN_TEAM_SIZE,
     };
   }
 
@@ -108,7 +118,7 @@ function fallbackSettings(
     thirdPlaceMatch: weapon === Weapon.CUSTOM,
     signTableauMatches: false,
     blackCardEnabled: false,
-    minTeamSize: 3,
+    minTeamSize: MIN_TEAM_SIZE,
   };
 }
 

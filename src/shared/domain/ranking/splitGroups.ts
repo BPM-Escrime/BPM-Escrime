@@ -21,6 +21,7 @@ import type { ConsolationBracket, FinalResult, TableauMatch } from '../tableau/t
 import { tableauDrawStateOf, type TableauDrawState } from '../tableau/tableauDraw';
 import { plateStateOf, type PlateTableau } from '../tableau/plate';
 import { maxScoreLimits } from '../formula/laserMaxScores';
+import { REQUIRED_SETTINGS_DEFAULTS } from '../formula/defaults';
 
 /** Critère de séparation des tableaux (réglage postPoolSplitCriteria) */
 export type SplitCriteria = 'gender';
@@ -218,15 +219,6 @@ export function defaultSplitCompetitionTitle(baseTitle: string, group: string): 
   const suffix = group === Gender.FEMALE ? 'Dames' : group === Gender.MALE ? 'Hommes' : group;
   return `${baseTitle} – ${suffix}`;
 }
-
-/** Paramètres numériques exigés par la validation DB (absents des compétitions créées sans formule) */
-const REQUIRED_SETTINGS_DEFAULTS = {
-  defaultPoolMaxScore: 5,
-  defaultTableMaxScore: 15,
-  poolRounds: 1,
-  defaultRanking: 9999,
-  minTeamSize: 3,
-};
 
 /** Convertit une date éventuellement sérialisée (chaîne ISO) en Date valide */
 function toValidDate(value: unknown): Date | undefined {
