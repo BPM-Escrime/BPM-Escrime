@@ -48,6 +48,12 @@ const MAPPING: Record<
   registerEventDayReferee: ['eventDay', 'createReferee', i => [i.dayId, i.details]],
   updateEventDayRefereeDetails: ['eventDay', 'updateReferee', i => [i.refereeId, i.details]],
   removeEventDayReferee: ['eventDay', 'deleteReferee', i => [i.refereeId]],
+  setDayRefereeCheckIn: ['eventDay', 'setRefereeCheckIn', i => [i.dayRefereeId, i.present]],
+  setDayRefereeCompetitions: [
+    'eventDay',
+    'setRefereeCompetitions',
+    i => [i.dayRefereeId, i.competitionIds],
+  ],
   syncEventDayReferees: ['eventDay', 'syncReferees', i => [i.dayId]],
   getEventDayOverview: ['eventDay', 'getOverview', i => [i.dayId]],
   listBusyElsewhere: ['eventDay', 'getBusyElsewhere', i => [i.competitionId]],
