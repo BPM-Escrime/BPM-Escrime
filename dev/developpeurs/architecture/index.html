@@ -3878,7 +3878,7 @@ planning, #1959 arbitres, #1964 ordre des matchs, #1966 tableau préparé). Chem
 <td>Orchestration</td>
 <td>Passage au tableau (reprise, remise à zéro), tour de poules suivant (qualifiés, minimum 4)</td>
 <td>commandes <code>closePools</code>, <code>generateTableau</code>, <code>startNextPoolRound</code></td>
-<td><code>sport.ts</code> (clôture des poules, partielle) ; <code>shared/utils/poolRounds</code></td>
+<td><code>sport.ts</code> (clôture des poules, partielle) ; <code>shared/domain/pools/poolRounds</code></td>
 <td>MCP, #1948, #1966</td>
 <td>L</td>
 <td>4</td>
@@ -3968,7 +3968,7 @@ planning, #1959 arbitres, #1964 ordre des matchs, #1966 tableau préparé). Chem
 <td>Règle</td>
 <td>Score imposé par abandon, forfait, exclusion</td>
 <td><code>shared/domain/pools</code></td>
-<td><code>shared/utils/forfeit.specialStatusPatch</code>, <code>poolOrchestration.applyFencerForfeit</code></td>
+<td><code>shared/domain/fencers/forfeit.specialStatusPatch</code>, <code>poolOrchestration.applyFencerForfeit</code></td>
 <td>tablettes, MCP</td>
 <td>XS</td>
 <td>3</td>
@@ -4078,7 +4078,7 @@ planning, #1959 arbitres, #1964 ordre des matchs, #1966 tableau préparé). Chem
 <td>Orchestration + règle</td>
 <td>Rapport des cartons noirs</td>
 <td>requête du contrat ; règle → <code>shared/domain/cards</code></td>
-<td><code>shared/utils/blackCardRanking.isBlackCarded</code></td>
+<td><code>shared/domain/ranking/blackCardRanking.isBlackCarded</code></td>
 <td>MCP</td>
 <td>S</td>
 <td>rattrapage #2020</td>
@@ -4145,7 +4145,7 @@ planning, #1959 arbitres, #1964 ordre des matchs, #1966 tableau préparé). Chem
 </tr>
 <tr>
 <td>✅ Exclusion par carton noir → <code>isBlackCardExcluded</code> (lot 4a ; reste le gabarit HTML de <code>resultsPdf.ts</code>)</td>
-<td><code>PoolRankingView.tsx</code>, <code>ResultsView.tsx</code>, <code>services/blackCardReport.ts</code>, <code>shared/utils/pdfExport/resultsPdf.ts</code> (canonique : <code>shared/utils/blackCardRanking.ts</code>)</td>
+<td><code>PoolRankingView.tsx</code>, <code>ResultsView.tsx</code>, <code>services/blackCardReport.ts</code>, <code>shared/utils/pdfExport/resultsPdf.ts</code> (canonique : <code>shared/domain/ranking/blackCardRanking.ts</code>)</td>
 <td>Classement différent entre écran et PDF</td>
 </tr>
 <tr>
