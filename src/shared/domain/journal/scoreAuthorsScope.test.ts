@@ -9,7 +9,7 @@ const files = (dir: string): string[] =>
     return e.isDirectory() ? files(p) : [p];
   });
 
-describe('auteur d’un score (docs/adr/0108)', () => {
+describe('auteur d’un score (docs/adr/0109)', () => {
   it('absent de l’écran public, des tablettes et des PDF', () => {
     const src = path.resolve(__dirname, '../../..');
     const scanned = [

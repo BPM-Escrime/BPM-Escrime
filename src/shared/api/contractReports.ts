@@ -70,7 +70,7 @@ export const reportOperations = {
 
   listScoreAuthors: query({
     description:
-      'Auteur de la dernière saisie du score de chaque match (docs/adr/0108) : origine et, pour un poste client, identifiant de connexion du compte. Lu du journal.',
+      'Auteur de la dernière saisie du score de chaque match (docs/adr/0109) : origine et, pour un poste client, identifiant de connexion du compte. Lu du journal.',
     input: z.object({ competitionId: CompetitionId }),
     output: z.record(
       z.string(),

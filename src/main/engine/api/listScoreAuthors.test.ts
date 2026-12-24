@@ -12,7 +12,7 @@ beforeEach(async () => {
 });
 afterEach(() => db.close());
 
-describe('listScoreAuthors (#2477, docs/adr/0108)', () => {
+describe('listScoreAuthors (#2477, docs/adr/0109)', () => {
   it('dernière saisie par match ; poste client : identifiant du compte, jamais la session', async () => {
     const c = db.createCompetition({
       title: 'Épée',

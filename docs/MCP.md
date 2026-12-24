@@ -520,7 +520,7 @@ Aucun argument.
 
 ### `list_score_authors` — Auteurs des scores d’une épreuve
 
-*lecture.* Auteur de la dernière saisie du score de chaque match (docs/adr/0108) : origine et, pour un poste client, identifiant de connexion du compte. Lu du journal.
+*lecture.* Auteur de la dernière saisie du score de chaque match (docs/adr/0109) : origine et, pour un poste client, identifiant de connexion du compte. Lu du journal.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|

@@ -1,5 +1,5 @@
 /**
- * BPM - Escrime - « Afficher l'auteur de la saisie d'un score » (#2477, docs/adr/0108) : réglage
+ * BPM - Escrime - « Afficher l'auteur de la saisie d'un score » (#2477, docs/adr/0109) : réglage
  * du poste, décoché par défaut ; auteurs lus par listScoreAuthors, relus sur les signaux de
  * l'épreuve.
  * Licensed under GPL-3.0

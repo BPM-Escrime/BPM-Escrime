@@ -1,4 +1,4 @@
-# ADR-0108 — L'auteur de la saisie d'un score est lu du journal et affiché sur option
+# ADR-0109 — L'auteur de la saisie d'un score est lu du journal et affiché sur option
 
 - **Statut** : Acceptée (autorisation générale du mainteneur pour les ADR, 2026-12-24 ; à relire)
 - **Date** : 2026-12-24

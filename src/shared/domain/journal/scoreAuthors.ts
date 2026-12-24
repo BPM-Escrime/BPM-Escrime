@@ -1,5 +1,5 @@
 /**
- * BPM - Escrime - Auteur de la dernière saisie du score de chaque match (#2477, docs/adr/0108),
+ * BPM - Escrime - Auteur de la dernière saisie du score de chaque match (#2477, docs/adr/0109),
  * lu du journal. Pur.
  * Licensed under GPL-3.0
  */

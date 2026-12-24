@@ -122,7 +122,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 43 | 390 |
-| `src/main/` | 275 | 2816 |
+| `src/main/` | 275 | 2827 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 70 | 389 |
 | `src/renderer/components/` | 235 | 1624 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 169 | 2206 |
+| `src/shared/domain/` | 169 | 2211 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1085** | **9625** |
+| **Total** | **1085** | **9641** |
 
-Unitaires : 1055 fichiers, 9554 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1055 fichiers, 9570 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -4945,7 +4945,7 @@ Unitaires : 1055 fichiers, 9554 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/refereeAutoRoles.test.ts</code> — 16 tests</summary>
+<summary><code>src/main/engine/commands/refereeAutoRoles.test.ts</code> — 27 tests</summary>
 
 - P puis A et V selon le réglage, écrits dans la table, principal en session et en base
 - jamais deux rencontres simultanées : arbitres en nombre insuffisant, rôles manquants signalés
@@ -4963,6 +4963,17 @@ Unitaires : 1055 fichiers, 9554 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - tableaux des groupes : le tour de chaque groupe, un seul créneau
 - un principal et un assistant par piste, écrits avec leur piste
 - onze arbitres acceptés, dans l’ordre : P puis dix A
+- poule : le principal du match verrouillé devient celui de la poule, tenu nulle part ailleurs
+- poule : les arbitres d’un second match verrouillé restent les siens
+- poule : A du match verrouillé gardé, y compris hérité de sa poule
+- poule : même arbitre verrouillé sur deux poules, principal des deux
+- poule : arbitre verrouillé non pointé, gardé pour sa poule seulement
+- replace : une poule terminée garde son arbitre
+- manques : créneaux sans principal en identifiants
+- tableau : match verrouillé gardé, ses arbitres occupés sur le tour
+- tableau : A et V du match verrouillé gardés et occupés sur le tour
+- tableau : consolations et consolante du même tour affectées
+- composition et lockedMatchIds : refusés ensemble (les poules provisoires n’ont pas de match)
 
 </details>
 
@@ -10582,7 +10593,7 @@ Unitaires : 1055 fichiers, 9554 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - suppression refusée par le moteur (match en cours) : message, liste inchangée
   - historique : lu par listRefereeMatches
   - présence datée de la journée (#2700) : « Arrive à 12:00 » sur la ligne de l’arbitre
-  - affectation automatique (#2700, RG-A04) : un arbitre pas encore arrivé n’est pas proposé
+  - affectation automatique : assignReferees sur les poules puis chaque tour, verrous envoyés (docs/adr/0084 §5)
 - **Onglet Arbitres : rôles et réglages d’affectation**
   - un choix de rôle par arbitre du match (docs/adr/0084 §9)
   - réglages enregistrés dans l’épreuve : chaque changement envoie setRefereeingSettings (docs/adr/0014)
@@ -17367,7 +17378,7 @@ Unitaires : 1055 fichiers, 9554 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/shared/domain/referees/refereeAutoAssign.test.ts</code> — 8 tests</summary>
+<summary><code>src/shared/domain/referees/refereeAutoAssign.test.ts</code> — 13 tests</summary>
 
 - **autoAssignReferees**
   - exemple de l’issue : chaque poule a un arbitre neutre, même arbitre pour toute la poule
@@ -17379,6 +17390,12 @@ Unitaires : 1055 fichiers, 9554 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - avec reuseReferees : le même arbitre enchaîne les deux poules
   - réutilisation sans lever la neutralité : arbitre du club de la poule jamais choisi
   - accepte des matchs de tableau réduits (TableauMatch : round, position, arena)
+- **matchs verrouillés (docs/adr/0084 §5)**
+  - poule dédoublée : tenu sur une piste, jamais posé sur l’autre
+  - poule dédoublée : même arbitre verrouillé sur deux pistes, une seule
+  - poule dédoublée : le verrou donne le principal de la piste du match
+  - tenu dans sa poule : reste candidat assistant pour elle, pas ailleurs
+  - manque : arbitres compatibles listés
 
 </details>
 

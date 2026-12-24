@@ -27,7 +27,7 @@ const wrapper = ({ children }: { children: React.ReactNode }) => (
   <ScoreAuthorsProvider competitionId="c1">{children}</ScoreAuthorsProvider>
 );
 
-describe('useScoreAuthors (#2477, docs/adr/0108)', () => {
+describe('useScoreAuthors (#2477, docs/adr/0109)', () => {
   beforeEach(() => {
     localStorage.clear();
     query.mockClear();
