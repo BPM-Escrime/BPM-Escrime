@@ -80,7 +80,7 @@ Causes probables :
 Que faire :
 
 1. Ouvrez une session avec le compte habituel et relancez l'application.
-2. Sinon, utilisez la dernière sauvegarde `.bpm` (voir [Une compétition semble perdue](#une-compétition-semble-perdue)). Pour repartir d'une base vide, **renommez** (sans les supprimer) les fichiers `bellepoule.db` et `db-key.bin` du dossier des données (voir [Où sont les données](#où-sont-les-données)), puis relancez l'application et rouvrez la sauvegarde avec **Fichier**, **Ouvrir**. Les réglages (langue, modèles, dossiers) ne reviennent pas avec le fichier : réglez-les de nouveau, ou importez votre sauvegarde des paramètres. Si vous hésitez, [demandez de l'aide](#signaler-un-problème) avant de toucher aux fichiers.
+2. Sinon, utilisez la dernière sauvegarde `.bpm` (voir [Une compétition semble perdue](#une-compétition-semble-perdue)). Pour repartir d'une base vide, **renommez** (sans les supprimer) les fichiers `bellepoule.db` et `db-key.bin` du dossier des données (voir [Où sont les données](#où-sont-les-données)), puis relancez l'application et rouvrez la sauvegarde avec **Fichier**, **Ouvrir**. Les réglages du poste ne reviennent pas avec le fichier : réglez-les de nouveau (l'import de la sauvegarde des paramètres rend seulement les réglages d'affichage, pas les dossiers). Si vous hésitez, [demandez de l'aide](#signaler-un-problème) avant de toucher aux fichiers.
 
 Ne remplacez jamais `bellepoule.db` par un autre fichier : sans la bonne clé, il serait illisible.
 

@@ -294,3 +294,70 @@ d('Tableur .xlsx (ex-canal file:writeSpreadsheet)', () => {
     expect((await refusal(run('getSpreadsheetFile', { rows: wide }))).code).toBe('invalid_input');
   });
 });
+
+d('réglages du poste et Mode Club dans les .bpm, base chiffrée (ADR-0108)', () => {
+  it('épreuve seule et archive chiffrée sans réglages ni club ; ouverture : réglages du poste gardés, club fusionné', async () => {
+    const NOM = 'MEMBRE-CLUB-SECRET';
+    const cdir = fs.mkdtempSync(path.join(os.tmpdir(), 'bp-0108-ct-'));
+    const src = new DatabaseManager(path.join(cdir, 'src.db'));
+    await src.open(path.join(cdir, 'src.db'), { encryptionKey: Buffer.alloc(32, 5) });
+    const srcCtx: CommandContext = { db: src, emitChange: () => undefined };
+    const run2 = (c: CommandContext, op: string, input: Record<string, unknown>) =>
+      invoke(c, op as never, input as never) as Promise<any>;
+    const comp = src.createCompetition({ title: 'EPREUVE' } as never);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const sraw = (src as any).db;
+    sraw
+      .prepare(
+        "INSERT INTO app_settings (key, value, updated_at) VALUES ('language', '\"de\"', 't')"
+      )
+      .run();
+    sraw
+      .prepare(
+        "INSERT INTO club_members (id, last_name, created_at, updated_at) VALUES ('m1', ?, 't', 't')"
+      )
+      .run(NOM);
+
+    const one = await run2(srcCtx, 'getCompetitionFile', { competitionId: comp.id });
+    const enc = await run2(srcCtx, 'getEncryptedCompetitionFile', {
+      competitionId: comp.id,
+      password: 'motdepasse-8',
+    });
+    const fullEnc = await run2(srcCtx, 'getEncryptedCompetitionFile', {
+      competitionId: null,
+      password: 'motdepasse-8',
+    });
+    // Épreuve seule : ni nom du club ni réglage dans les octets ; archive chiffrée aussi
+    const oneBytes = Buffer.from(one.content, 'base64');
+    expect(oneBytes.includes(NOM)).toBe(false);
+    expect(Buffer.from(enc.content, 'base64').includes(NOM)).toBe(false);
+    src.close();
+
+    // Poste cible chiffré, déjà réglé : l'ouverture garde ses réglages
+    const dst = new DatabaseManager(path.join(cdir, 'bellepoule.db'));
+    await dst.open(path.join(cdir, 'bellepoule.db'), { encryptionKey: Buffer.alloc(32, 6) });
+    const dstCtx: CommandContext = { db: dst, emitChange: () => undefined };
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const draw = (dst as any).db;
+    draw
+      .prepare(
+        "INSERT INTO app_settings (key, value, updated_at) VALUES ('language', '\"fr\"', 't')"
+      )
+      .run();
+    await run2(dstCtx, 'openCompetitionFile', { content: one.content });
+    await run2(dstCtx, 'openCompetitionFile', { content: enc.content, password: 'motdepasse-8' });
+    const lang = () => draw.prepare("SELECT value FROM app_settings WHERE key='language'").get();
+    expect(lang()).toEqual({ value: '"fr"' });
+    // Épreuve seule : aucun membre du club ne passe
+    expect(draw.prepare('SELECT COUNT(*) n FROM club_members').get()).toEqual({ n: 0 });
+    // Toute la base (archive chiffrée) : réglages du poste gardés, club fusionné
+    await run2(dstCtx, 'openCompetitionFile', {
+      content: fullEnc.content,
+      password: 'motdepasse-8',
+    });
+    expect(lang()).toEqual({ value: '"fr"' });
+    expect(draw.prepare('SELECT last_name FROM club_members').all()).toEqual([{ last_name: NOM }]);
+    dst.close();
+    fs.rmSync(cdir, { recursive: true, force: true });
+  });
+});

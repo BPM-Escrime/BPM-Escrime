@@ -269,7 +269,7 @@ describe.skipIf(!Database)('competitionArchive (#1117)', () => {
       expect(db.prepare('SELECT id FROM fencers').all()).toEqual([{ id: 'f-a' }]);
     });
 
-    it('garde-fou : toute table club_* des migrations est vidée par l’export (§ 3)', () => {
+    it('garde-fou : une future table club_* est vidée par l’export, sans changer le code (§ 3)', () => {
       const db = new Database(':memory:');
       db.exec(SCHEMA);
       seed(db, 'a', '{}');
