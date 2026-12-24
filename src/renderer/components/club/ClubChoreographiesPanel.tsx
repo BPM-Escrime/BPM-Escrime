@@ -148,12 +148,14 @@ export const ClubChoreographiesPanel: React.FC<{ clubId: string }> = ({ clubId }
                   >
                     {t('actions.edit')}
                   </Button>
-                  <Button
-                    icon={<FileText size={15} aria-hidden="true" />}
-                    onClick={() => void exportPdf(c.id)}
-                  >
-                    PDF
-                  </Button>
+                  {defaultPlatform.capabilities.printToPdf && (
+                    <Button
+                      icon={<FileText size={15} aria-hidden="true" />}
+                      onClick={() => void exportPdf(c.id)}
+                    >
+                      PDF
+                    </Button>
+                  )}
                   {FORMATS.map(format => (
                     <Button
                       key={format}

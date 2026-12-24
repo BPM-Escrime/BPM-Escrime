@@ -1,5 +1,5 @@
 /**
- * BPM - Escrime - Chorégraphie (#2164, docs/adr/0027) : page de garde (informations,
+ * BPM - Escrime - Chorégraphie (#2164) : page de garde (informations,
  * combattants, assistants), puis une page par séquence (tableau des actions).
  * Licensed under GPL-3.0
  */

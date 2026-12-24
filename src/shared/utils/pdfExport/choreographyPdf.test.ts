@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /** PDF d'une chorégraphie (#2164) */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   addAction,
   addFighter,
@@ -9,7 +9,10 @@ import {
   emptyMove,
   setMove,
 } from '../../domain/choreography';
-import { generateChoreographyHTML } from './choreographyPdf';
+import { exportChoreographyToPDF, generateChoreographyHTML } from './choreographyPdf';
+
+const output = vi.hoisted(() => ({ savePDF: vi.fn(async () => true) }));
+vi.mock('./output', () => output);
 
 const parse = (html: string) => new DOMParser().parseFromString(html, 'text/html');
 
@@ -30,5 +33,12 @@ describe('chorégraphie PDF', () => {
     expect(page.querySelectorAll('.choreo-page')).toHaveLength(2);
     const cell = page.querySelectorAll('.choreo-page tbody td')[1];
     expect(cell.textContent).toBe('MD <b>Estoc</b> (Tête) → Combattant 2');
+  });
+
+  it('nom proposé assaini, sans dossier (ADR-0021)', async () => {
+    await exportChoreographyToPDF(emptyChoreography('../Duel: final'));
+    const [, name] = output.savePDF.mock.calls[0] as unknown as [string, string];
+    expect(name).toMatch(/^[^/\\:]+\.pdf$/);
+    expect(name).toContain('Duel');
   });
 });
