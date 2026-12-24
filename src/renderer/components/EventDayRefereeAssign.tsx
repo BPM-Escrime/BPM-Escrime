@@ -8,7 +8,6 @@ import type { EventDayRefereesResult } from '../../shared/types/eventDay';
 import { useTranslation } from '../hooks/useTranslation';
 import { useStationApi } from '../api/stationApi';
 import { Button } from './common/Button';
-import { ToggleChip } from './common/ToggleChip';
 
 interface Props {
   dayId: string;
@@ -50,19 +49,20 @@ export const EventDayRefereeAssign: React.FC<Props> = ({ dayId, competitions, on
       <p className="text-muted">{t('eventDay.assign_hint')}</p>
       <div className="event-day-weapons">
         {competitions.map(c => (
-          <ToggleChip
-            key={c.id}
-            pressed={!unchecked.has(c.id)}
-            onToggle={on => {
-              const next = new Set(unchecked);
-              if (on) next.delete(c.id);
-              else next.add(c.id);
-              setUnchecked(next);
-              setPreview(null);
-            }}
-          >
+          <label key={c.id}>
+            <input
+              type="checkbox"
+              checked={!unchecked.has(c.id)}
+              onChange={e => {
+                const next = new Set(unchecked);
+                if (e.target.checked) next.delete(c.id);
+                else next.add(c.id);
+                setUnchecked(next);
+                setPreview(null);
+              }}
+            />{' '}
             {c.title}
-          </ToggleChip>
+          </label>
         ))}
       </div>
       <label>

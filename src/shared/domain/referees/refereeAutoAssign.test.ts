@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { autoAssignReferees } from './refereeAutoAssign';
 import { solveRefereeMatching } from './refereeMatching';
-import { solveRefereeMatching } from './refereeMatching';
 import type { Fencer, Match, Pool, Referee } from '../../types';
 import { MatchStatus } from '../../types';
 
