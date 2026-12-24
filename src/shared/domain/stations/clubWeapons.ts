@@ -30,6 +30,8 @@ const CLUB_WIDE_OPERATIONS: ReadonlySet<string> = new Set([
   'importClubMembers',
   'importClubItems',
   'importClubExercises',
+  // Arme dans le contenu du fichier, illisible ici (docs/adr/0027)
+  'importChoreography',
   // Import d'une compétition (docs/adr/0100) : touche tout le club
   'importClubCompetition',
   'getClubCompetitionImportPreview',

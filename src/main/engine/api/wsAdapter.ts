@@ -82,9 +82,6 @@ export const CLUB_FILE_OPERATIONS: ReadonlySet<string> = new Set([
   'listClubBackups',
   'createClubBackup',
   'restoreClubBackup',
-  // Fichiers de chorégraphie (.chore, .bpchoreo) : au poste, comme les autres fichiers du Club
-  'importChoreography',
-  'exportChoreography',
 ]);
 
 /** Lectures par identifiant d'entité (match, poule, tireur) dont l'entrée ne porte pas l'épreuve */

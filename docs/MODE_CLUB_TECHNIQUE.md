@@ -117,8 +117,8 @@ Familles acceptées pour `category` : `warmup`, `technique`, `tactics`, `bouts`,
 Table `choreographies` (migration 68) : un document JSON par ligne, `club_id` facultatif, `revision`.
 Opérations : `listChoreographies`, `getChoreography`, `createChoreography`, `updateChoreography`
 (`expectedRevision`), `deleteChoreography`, `importChoreography` / `exportChoreography` (`.chore`,
-`.bpchoreo`, au poste seulement). Chorégraphies du club dans la sauvegarde `.bpclub`, supprimées
-avec le club. Compte limité à des armes : artistique = `A`, sabre laser = `L`. Le document porte
+`.bpchoreo`, en contenu). Chorégraphies du club dans la sauvegarde `.bpclub`, supprimées
+avec le club. Compte limité à des armes : artistique = `A`, sabre laser = `L`, import refusé. Le document porte
 noms et licences des combattants : l'effacement des droits des personnes ne les réécrit pas,
 les corriger dans la chorégraphie (ou la supprimer).
 
