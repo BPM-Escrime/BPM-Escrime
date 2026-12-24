@@ -216,6 +216,15 @@ son club. À la mise à jour, chaque club a reçu une copie des exercices exista
 Huit exemples d'exercices complets, à recopier ou adapter, sont réunis dans
 [EXERCICES_CLUB.md](EXERCICES_CLUB.md).
 
+### Chorégraphies
+
+Onglet **Chorégraphies** : la bibliothèque du club. Une chorégraphie porte ses informations
+(discipline, durées, intrigue), ses combattants et assistants, puis des séquences (phrase d'armes,
+cellule, connexion, jeu, salut) saisies en grille : une ligne par action, une colonne par
+combattant (main droite, main gauche, zone, cible à partir de 3 combattants, déplacement,
+commentaire, rôle, niveau). Import et export `.chore` (Éditeur Chorégraphique ASL-FFE) et
+`.bpchoreo`. Enregistrer avant de fermer.
+
 ## 7. Inventaire
 
 Matériel possédé par le club, suivi par **fiche** (un modèle, plusieurs exemplaires) et par

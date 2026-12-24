@@ -1,0 +1,166 @@
+/**
+ * BPM - Escrime - Mode Club : bibliothèque de chorégraphies (#2164, docs/adr/0027) : liste,
+ * création, import / export .chore et .bpchoreo, suppression.
+ * Licensed under GPL-3.0
+ */
+import React, { useCallback, useEffect, useState } from 'react';
+import { Download, Pencil, Plus, Trash2, Upload } from 'lucide-react';
+import { emptyChoreography } from '../../../shared/domain/choreography';
+import { base64ToBytes, bytesToBase64 } from '../../../shared/platform/binary';
+import type {
+  ChoreographyFileFormat,
+  ChoreographyRecord,
+  ChoreographySummary,
+} from '../../../shared/types/choreography';
+import { useTranslation } from '../../hooks/useTranslation';
+import { useClubApi } from '../../api/clubApi';
+import { defaultPlatform } from '../../platform/PlatformContext';
+import { Button } from '../common/Button';
+import { EmptyState } from '../common/EmptyState';
+import { useConfirm } from '../ConfirmDialog';
+import { useToast } from '../Toast';
+import { ChoreographyEditor } from './ChoreographyEditor';
+
+const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
+const FORMATS: readonly ChoreographyFileFormat[] = ['chore', 'bpchoreo'];
+
+export const ClubChoreographiesPanel: React.FC<{ clubId: string }> = ({ clubId }) => {
+  const { t } = useTranslation();
+  const { showToast } = useToast();
+  const { confirm } = useConfirm();
+  const api = useClubApi();
+  const [list, setList] = useState<ChoreographySummary[]>([]);
+  const [editing, setEditing] = useState<ChoreographyRecord | null>(null);
+
+  const load = useCallback(async () => {
+    setList(await api.listChoreographies(clubId));
+  }, [api, clubId]);
+
+  useEffect(() => {
+    setEditing(null);
+    void load();
+  }, [load]);
+
+  const run = async (fn: () => Promise<unknown>) => {
+    try {
+      await fn();
+    } catch (e) {
+      showToast(errText(e), 'error');
+    }
+    await load();
+  };
+
+  const open = (id: string) => run(async () => setEditing(await api.getChoreography(id)));
+
+  const create = () =>
+    run(async () =>
+      setEditing(await api.createChoreography(clubId, emptyChoreography(t('choreo.untitled'))))
+    );
+
+  const importFile = () =>
+    run(async () => {
+      const file = await defaultPlatform.openFile({
+        title: t('choreo.import'),
+        filters: [{ name: t('choreo.files'), extensions: [...FORMATS] }],
+      });
+      if (!file) return;
+      const format = file.name.toLowerCase().endsWith('.bpchoreo') ? 'bpchoreo' : 'chore';
+      const content = bytesToBase64(new TextEncoder().encode(file.content));
+      await api.importChoreography(clubId, format, content);
+      showToast(t('choreo.imported'), 'success');
+    });
+
+  const exportFile = (id: string, format: ChoreographyFileFormat) =>
+    run(async () => {
+      const file = await api.exportChoreography(id, format);
+      await defaultPlatform.saveFile({
+        title: t('choreo.export'),
+        suggestedName: file.fileName,
+        filters: [{ name: t('choreo.files'), extensions: [format] }],
+        content: new TextDecoder().decode(base64ToBytes(file.content)),
+      });
+    });
+
+  const remove = async (c: ChoreographySummary) => {
+    const ok = await confirm({
+      message: t('choreo.delete_confirm', { title: c.title }),
+      confirmLabel: t('actions.delete'),
+    });
+    if (ok) await run(() => api.deleteChoreography(c.id));
+  };
+
+  if (editing) {
+    return (
+      <ChoreographyEditor
+        key={editing.id}
+        record={editing}
+        onClose={() => {
+          setEditing(null);
+          void load();
+        }}
+      />
+    );
+  }
+
+  return (
+    <div className="club-members">
+      <section className="club-card" aria-labelledby="club-choreo-title">
+        <div className="club-row club-row--between">
+          <h2 id="club-choreo-title" className="club-card-title">
+            {t('choreo.title', { count: list.length })}
+          </h2>
+          <Button
+            icon={<Download size={15} aria-hidden="true" />}
+            onClick={() => void importFile()}
+          >
+            {t('choreo.import')}
+          </Button>
+          <Button
+            variant="primary"
+            icon={<Plus size={15} aria-hidden="true" />}
+            onClick={() => void create()}
+          >
+            {t('choreo.add')}
+          </Button>
+        </div>
+        <p className="club-muted">{t('choreo.help')}</p>
+        {list.length === 0 ? (
+          <EmptyState title={t('choreo.empty')} />
+        ) : (
+          <ul className="choreo-list">
+            {list.map(c => (
+              <li key={c.id} className="club-row club-row--between">
+                <span>
+                  <strong>{c.title || t('choreo.untitled')}</strong>{' '}
+                  <span className="club-muted">{t(`choreo.discipline_${c.discipline}`)}</span>
+                </span>
+                <span className="club-row">
+                  <Button
+                    icon={<Pencil size={15} aria-hidden="true" />}
+                    onClick={() => void open(c.id)}
+                  >
+                    {t('actions.edit')}
+                  </Button>
+                  {FORMATS.map(format => (
+                    <Button
+                      key={format}
+                      icon={<Upload size={15} aria-hidden="true" />}
+                      onClick={() => void exportFile(c.id, format)}
+                    >
+                      .{format}
+                    </Button>
+                  ))}
+                  <Button
+                    icon={<Trash2 size={15} aria-hidden="true" />}
+                    aria-label={t('actions.delete')}
+                    onClick={() => void remove(c)}
+                  />
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+};
