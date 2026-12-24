@@ -30,6 +30,8 @@ const platform = vi.hoisted(() => ({
 }));
 vi.mock('../../platform/PlatformContext', () => ({ defaultPlatform: platform }));
 
+const pdf = vi.hoisted(() => ({ exportChoreographyToPDF: vi.fn(async () => {}) }));
+vi.mock('../../../shared/utils/pdfExport/choreographyPdf', () => pdf);
 vi.mock('../../api/clubApi', () => ({ useClubApi: () => api }));
 vi.mock('../../hooks/useTranslation', () => ({
   useTranslation: () => ({ t: (k: string) => k }),
@@ -77,5 +79,11 @@ describe('chorégraphies', () => {
       )
     );
     expect(api.exportChoreography).toHaveBeenCalledWith('h1', 'chore');
+  });
+
+  it('PDF du document complet', async () => {
+    render(<ClubChoreographiesPanel clubId="c1" />);
+    fireEvent.click(await screen.findByText('PDF'));
+    await waitFor(() => expect(pdf.exportChoreographyToPDF).toHaveBeenCalledWith(record.document));
   });
 });
