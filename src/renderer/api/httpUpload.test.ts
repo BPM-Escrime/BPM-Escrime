@@ -4,7 +4,12 @@
  */
 import { describe, it, expect, vi } from 'vitest';
 import { ApiError } from '../../shared/api/client';
-import { base64Bytes, goesByUpload, UPLOAD_THRESHOLD_BYTES } from '../../shared/api/upload';
+import {
+  base64Bytes,
+  goesByUpload,
+  UPLOAD_CLIENT_TIMEOUT_MS,
+  UPLOAD_THRESHOLD_BYTES,
+} from '../../shared/api/upload';
 import { uploadOperation, type UploadFetch } from './httpUpload';
 import { WsClient, type WsSocket } from './WsClient';
 
@@ -75,6 +80,23 @@ describe('uploadOperation', () => {
         )
       ).rejects.toMatchObject({ code: 'unavailable' });
     }
+  });
+
+  it('délai de l’appel : 5 min par défaut ; dépassé, l’envoi est coupé en unavailable', async () => {
+    expect(UPLOAD_CLIENT_TIMEOUT_MS).toBe(5 * 60_000);
+    const err = await uploadOperation(
+      'openCompetitionFile',
+      { content: b64(5) },
+      {
+        origin: 'x',
+        timeoutMs: 20,
+        fetchImpl: (_u, init) =>
+          new Promise((_resolve, reject) =>
+            init.signal?.addEventListener('abort', () => reject(new DOMException('abort')))
+          ),
+      }
+    ).catch(e => e);
+    expect(err.code).toBe('unavailable');
   });
 
   it('coupure en cours d’envoi : unavailable', async () => {

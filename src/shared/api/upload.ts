@@ -42,3 +42,11 @@ export const goesByUpload = (name: string, input: unknown): boolean => {
 /** Fichier trop gros pour le contrat : refusé avant l'envoi */
 export const isTooLargeForUpload = (content: string): boolean =>
   base64Bytes(content) > MAX_DATA_FILE_BYTES;
+
+/** Opérations dont le fichier est un ZIP ou un classeur : 50 Mio au plus, `invalid_file` au-delà (§ 6) */
+export const ARCHIVE_OPERATIONS: ReadonlySet<string> = new Set([
+  'importFencersArchive',
+  'importFencerPhotos',
+  'importClubPhotos',
+]);
+export const MAX_ARCHIVE_BYTES = 50 * 1024 * 1024;

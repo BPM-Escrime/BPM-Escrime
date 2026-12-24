@@ -20,7 +20,7 @@ import {
   type WsApiOptions,
   type WsPrincipal,
 } from '../engine/api/wsAdapter';
-import { registerUploadRoute } from './stationUpload';
+import { registerUploadRoute, type UploadDeps } from './stationUpload';
 import { CommandError, type CommandContext } from '../engine/commands/context';
 import { stationAccounts, type StationAccounts } from '../stationAccounts';
 import { emitChangeVia } from '../mcp/mcpDomain';
@@ -213,9 +213,14 @@ export class StationApiAccess {
     app: express.Application,
     ctx: CommandContext,
     tmpDir: string,
-    addressOf?: (address: string | undefined) => string | undefined
+    addressOf?: (address: string | undefined) => string | undefined,
+    /** Bornes de l'envoi (tests) */
+    limits: Partial<
+      Pick<UploadDeps, 'idleMs' | 'totalMs' | 'maxFileBytes' | 'maxArchiveBytes'>
+    > = {}
   ): void {
     registerUploadRoute(app, {
+      ...limits,
       authenticate: cookie => this.authenticate({ headers: { cookie } }),
       gateOptions: this.gateOptions(ctx, true, addressOf),
       ctx,

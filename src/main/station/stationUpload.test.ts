@@ -103,6 +103,8 @@ beforeEach(async () => {
     category: Category.SENIOR,
   }).id;
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bpm-upload-'));
+  // Base dans `dir` : le fichier temporaire de l'envoi y est écrit (dossier de la base)
+  db.setPath(path.join(dir, 'bellepoule.db'));
   accounts = createStationAccounts(() => dir, undefined, { serverMode: true });
   const admin = accounts.create({ login: 'adm', password: 'mot-de-passe-admin-1', role: 'admin' });
   cookie = `${STATION_COOKIE}=${accounts.openSession(admin.id).token}`;

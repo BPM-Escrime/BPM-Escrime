@@ -11,7 +11,7 @@ import path from 'path';
 import type express from 'express';
 import { ApiError, type ApiEnvelope } from '../../shared/api/client';
 import { MAX_DATA_FILE_BYTES } from '../../shared/api/contractFiles';
-import { UPLOAD_OPERATIONS } from '../../shared/api/upload';
+import { ARCHIVE_OPERATIONS, MAX_ARCHIVE_BYTES, UPLOAD_OPERATIONS } from '../../shared/api/upload';
 import {
   accountGate,
   accountOutput,
@@ -50,6 +50,9 @@ export interface UploadDeps {
   tmpDir: string;
   idleMs?: number;
   totalMs?: number;
+  /** Bornes de taille (tests) : 100 Mio de fichier, 50 Mio pour un ZIP ou un classeur */
+  maxFileBytes?: number;
+  maxArchiveBytes?: number;
 }
 
 const failure = (code: string, message: string): ApiEnvelope<never> => ({
@@ -72,6 +75,8 @@ export function purgeUploadTemp(dir: string): void {
 export function registerUploadRoute(app: express.Application, deps: UploadDeps): void {
   const idleMs = deps.idleMs ?? UPLOAD_IDLE_MS;
   const totalMs = deps.totalMs ?? UPLOAD_TOTAL_MS;
+  const maxFile = deps.maxFileBytes ?? MAX_DATA_FILE_BYTES;
+  const maxArchive = deps.maxArchiveBytes ?? MAX_ARCHIVE_BYTES;
   let busy = false;
 
   purgeUploadTemp(deps.tmpDir);
@@ -113,7 +118,7 @@ export function registerUploadRoute(app: express.Application, deps: UploadDeps):
     }
     // Taille annoncée : refus avant lecture
     const declared = Number(req.headers['content-length']);
-    if (Number.isFinite(declared) && declared > 4 + UPLOAD_PREAMBLE_MAX + MAX_DATA_FILE_BYTES) {
+    if (Number.isFinite(declared) && declared > 4 + UPLOAD_PREAMBLE_MAX + maxFile) {
       return reply(413, failure('invalid_input', 'Fichier trop volumineux'));
     }
     // (6) un seul envoi à la fois
@@ -135,14 +140,15 @@ export function registerUploadRoute(app: express.Application, deps: UploadDeps):
       clearTimeout(total);
       busy = false;
       out?.destroy();
-      fs.rm(tmp, { force: true }, () => undefined);
+      // Supprimé avant la réponse : rien ne reste au moment où le client la reçoit
+      fs.rmSync(tmp, { force: true });
     };
     // Réponse puis libération ; une coupure du client libère aussi
     const stop = (status: number, envelope: ApiEnvelope) => {
+      release();
       reply(status, envelope);
       // Corps non lu davantage : `Connection: close` ferme la connexion après la réponse
       req.pause();
-      release();
     };
     res.on('close', release);
 
@@ -151,6 +157,7 @@ export function registerUploadRoute(app: express.Application, deps: UploadDeps):
     let preambleLen = -1;
     let input: Record<string, unknown> | null = null;
     let fileBytes = 0;
+    let writeFailed = false;
     const armIdle = () => {
       clearTimeout(idle);
       idle = setTimeout(
@@ -193,11 +200,17 @@ export function registerUploadRoute(app: express.Application, deps: UploadDeps):
         rest = head.subarray(4 + preambleLen);
         head = Buffer.alloc(0);
         out = fs.createWriteStream(tmp, { flags: 'wx', mode: 0o600 });
-        out.on('error', () => stop(500, failure('write_failed', 'Écriture impossible')));
+        out.on('error', () => {
+          writeFailed = true;
+          stop(500, failure('write_failed', 'Écriture impossible'));
+        });
       }
       fileBytes += rest.length;
-      if (fileBytes > MAX_DATA_FILE_BYTES) {
+      if (fileBytes > maxFile) {
         return stop(413, failure('invalid_input', 'Fichier trop volumineux'));
+      }
+      if (ARCHIVE_OPERATIONS.has(operation) && fileBytes > maxArchive) {
+        return stop(413, failure('invalid_file', 'Archive trop volumineuse (50 Mio au plus)'));
       }
       if (rest.length > 0 && out && !out.write(rest)) {
         req.pause();
@@ -211,13 +224,18 @@ export function registerUploadRoute(app: express.Application, deps: UploadDeps):
         return stop(400, failure('invalid_input', 'Corps incomplet'));
       }
       const file = out;
-      file.end(() => {
-        if (finished) return;
+      // Corps entièrement reçu : les délais de l'envoi ne courent plus pendant l'exécution
+      clearTimeout(idle);
+      clearTimeout(total);
+      // Fin d'écriture ou erreur (disque plein) : rien n'est exécuté sur un fichier tronqué
+      file.once('finish', () => {
+        if (finished || writeFailed) return;
         void execute(input as Record<string, unknown>).catch(e => {
           logger.error(LogCategory.NETWORK, '[StationUpload] exécution impossible', e as Error);
           stop(500, failure('internal', 'Envoi impossible'));
         });
       });
+      file.end();
     };
 
     /** (9)-(10) fichier lu, porte et session de nouveau, puis exécution par le moteur */
@@ -238,6 +256,7 @@ export function registerUploadRoute(app: express.Application, deps: UploadDeps):
         return stop(gate.close ? 401 : 403, { ok: false, error: gate.refusal.toJSON() });
       }
       const content = (await fs.promises.readFile(tmp)).toString('base64');
+      if (finished || writeFailed) return;
       if (content.length === 0) {
         return stop(400, failure('invalid_input', 'Fichier vide'));
       }
