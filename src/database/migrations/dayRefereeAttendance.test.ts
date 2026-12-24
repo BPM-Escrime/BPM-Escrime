@@ -20,7 +20,7 @@ interface SqliteDb {
 const V70 = ALL_MIGRATIONS.find(m => m.version === 70)!;
 
 describe.skipIf(!DatabaseSync)('migration 70 : arbitres de la journée', () => {
-  it('part de la version 68 : arbitre gardé, pointage et épreuves à NULL', () => {
+  it('part de la version 69 : arbitre gardé, pointage et épreuves à NULL', () => {
     const db = new DatabaseSync!(':memory:');
     const run = (s: string) => db.exec(s);
     const all = (sql: string) => db.prepare(sql).all();
