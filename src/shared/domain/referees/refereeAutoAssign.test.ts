@@ -177,6 +177,20 @@ describe('matchs verrouillés (docs/adr/0084 §5)', () => {
     expect(p.matches.map(m => res.assignments.get(m.id)?.id)).toEqual(['R1', 'R2']);
   });
 
+  it('poule dédoublée : le verrou donne le principal de la piste du match', () => {
+    const p = split();
+    const refs = [referee('R1', 'X'), referee('R2', 'Y')];
+    const busyR1 = { neutrality, matchesToday: new Map([['R1', 9]]) };
+    const free = autoAssignReferees(p.matches, [p], refs, busyR1);
+    expect(free.assignments.get(p.matches[0].id)?.id).toBe('R2');
+    const res = autoAssignReferees(p.matches, [p], refs, {
+      ...busyR1,
+      lockedMatchIds: new Set([p.matches[1].id]),
+      current: new Map([[p.matches[1].id, refs[1]]]),
+    });
+    expect(p.matches.map(m => res.assignments.get(m.id)?.id)).toEqual(['R1', 'R2']);
+  });
+
   it('tenu dans sa poule : reste candidat assistant pour elle, pas ailleurs', () => {
     const p1 = pool('p1', 1, [fencer('a', 'A'), fencer('b', 'B')]);
     const res = autoAssignReferees(p1.matches, [p1], [referee('R1', 'X'), referee('R2', 'Y')], {

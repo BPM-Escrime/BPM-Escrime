@@ -89,8 +89,10 @@ pas de journal ([ADR-0022](0022-fonctions-du-poste-contrat.md)) :
 - Pas de tablette : l'arrivée d'un arbitre se saisit à l'écran (fenêtre Journées) ou par l'agent.
 - Requête `listRefereeAbsences({ competitionId })` : fenêtres de chaque arbitre **de l'épreuve**
   (clé : identifiant d'arbitre de l'épreuve, comme `listBusyElsewhere`), par le lien avec l'arbitre
-  de journée. L'affectation de l'écran (`RefereeManager`) applique la même règle du domaine que
-  la commande et affiche « arrive à 12:00 ». `station:admin`, sans outil MCP
+  de journée. L'écran (`RefereeManager`) affecte par la commande `assignReferees`, donc avec la
+  même règle, et affiche « arrive à 12:00 ». _(Amendé le 2026-12-24, validé par le mainteneur,
+  #2975 : remplace « L'affectation de l'écran (`RefereeManager`) applique la même règle du domaine
+  que la commande et affiche « arrive à 12:00 ». ».)_ `station:admin`, sans outil MCP
   (`list_day_unavailabilities` suffit à l'agent). _(Ajouté le 2026-12-11, réponse 6.)_
 
 ### 4. La panne reste `setStripAvailability` (réponse 3)

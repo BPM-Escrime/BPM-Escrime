@@ -61,7 +61,8 @@ un arbitre différent.
   - Défaut : `DEFAULT_NEUTRALITY` et `DEFAULT_MATCHING_WEIGHTS`.
 - **Une commande** `assignReferees` dans le contrat ([ADR-0008](0008-nommage-contrat.md)).
   - Entrée : `{ competitionId, scope: 'pools' | 'tableauRound', round?, replace?, lockedMatchIds?, dryRun, expectedRevision }`.
-    _(Amendé le 2026-12-24 : `lockedMatchIds` ajouté.)_
+    _(Amendé le 2026-12-24 : remplace « Entrée : `{ competitionId, scope: 'pools' | 'tableauRound',
+    round?, replace?, dryRun, expectedRevision }`. ».)_
     _(Ajouté le 2026-12-16 : `scope: 'tableauRound'` livré, `round` = taille du tour ; principaux,
     puis assistant et vidéo selon le réglage des rôles, [ADR-0084](0084-arbitres-multiples-roles.md)
     §3-5.)_
