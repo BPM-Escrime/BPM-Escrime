@@ -25,6 +25,9 @@ import { getSharedMainWindow } from '../../mainWindowRef';
 import { logger, LogCategory, toError } from '../../../shared/services/logger';
 import { notifyScreen } from '../remoteActivity';
 import { onPoolSignaturesReset } from '../signatureReset';
+import { readPools } from '../../engine/commands/sessionView';
+import type { CommandContext } from '../../engine/commands/context';
+import { checkSheetExercise, type SheetAnswers } from '../../../shared/domain/pools/sheetExercise';
 
 /** Tireur d'une poule tel que transmis par le renderer. */
 export type PoolFencer = Record<string, unknown> & { id: string };
@@ -74,6 +77,71 @@ export function registerPoolRoutes(ctx: PoolRouteContext): void {
     res.json({ success: true });
   });
 
+  // Matchs de la poule d'une arène : ceux de la session (scores en direct), sinon la base
+  const arenaPoolMatches = (poolId: string) => {
+    const inMemory = ctx.sessionMatches
+      .filter(m => (m.poolId || m.pool?.id || `pool-${m.poolNumber || m.number}`) === poolId)
+      .sort((a, b) => (a.number || 0) - (b.number || 0));
+    if (inMemory.length === 0) return ctx.db.getMatchesByPool(poolId);
+    return inMemory.map(m => {
+      const update = ctx.sessionMatchScores.get(m.id);
+      return update ? { ...m, ...update } : m;
+    });
+  };
+
+  /** Un arbitre de la poule, principal ou assistant, est en formation (docs/adr/0115) */
+  const hasTrainee = (poolId: string): boolean => {
+    if (!ctx.session) return false;
+    const comp = ctx.db.getCompetition(ctx.session.competitionId);
+    const trainees = comp?.settings?.refereeing?.trainees;
+    if (!trainees?.length || comp?.isTeamEvent) return false;
+    return ctx.db.refereeAssignments
+      .listForTarget('pool', poolId)
+      .some(a => a.role !== 'V' && trainees.includes(a.refereeId));
+  };
+
+  /**
+   * Poule de l'exercice : matchs officiels (moteur), jamais ceux gardés en mémoire par le
+   * serveur ; undefined : non proposé (docs/adr/0115 §2, §3)
+   */
+  const exercisePool = (poolId: string) => {
+    if (!hasTrainee(poolId)) return undefined;
+    const pool = readPools({ db: ctx.db } as CommandContext, ctx.session!.competitionId).find(
+      p => p.id === poolId
+    );
+    if (!pool?.matches.length || !pool.matches.every(m => m.status === MatchStatus.FINISHED)) {
+      return undefined;
+    }
+    return pool;
+  };
+
+  // API: exercice de feuille de poule (docs/adr/0115) : cases fausses, aucune écriture
+  ctx.app.post('/api/arenas/:arenaId/pool-exercise/check', (req, res) => {
+    const rawId = req.params.arenaId;
+    const arenaId = rawId.startsWith('arena') ? rawId : `arena${rawId}`;
+    if (!ctx.checkArenaAuth(arenaId, req.headers.cookie)) {
+      return res.status(401).json({ error: 'auth_required' });
+    }
+    try {
+      const arena = ctx.arenas.get(arenaId);
+      const poolId = arena?.currentMatch?.poolId ?? arena?.activePoolId;
+      // Poule affichée par la tablette : jamais de correction d'une autre poule
+      const { poolId: asked, answers } = (req.body ?? {}) as {
+        poolId?: unknown;
+        answers?: SheetAnswers;
+      };
+      const pool = poolId && asked === poolId ? exercisePool(poolId) : undefined;
+      if (!pool) {
+        return res.status(404).json({ error: 'no_pool_for_arena' });
+      }
+      const laser = ctx.db.getCompetition(ctx.session!.competitionId)?.weapon === Weapon.LASER;
+      res.json({ wrong: checkSheetExercise(pool.fencers, pool.matches, laser, answers ?? {}) });
+    } catch (err) {
+      logger.error(LogCategory.NETWORK, '[RemoteScoreServer] Erreur exercice:', toError(err));
+      res.status(500).json({ error: 'internal' });
+    }
+  });
+
   // API: données complètes de la poule pour une arène
   ctx.app.get('/api/arenas/:arenaId/pool-data', (req, res) => {
     const rawId = req.params.arenaId;
@@ -92,18 +160,7 @@ export function registerPoolRoutes(ctx: PoolRouteContext): void {
 
       // Priorité : cache en mémoire (matchs du renderer), fallback DB
       const fencers = ctx.poolFencersCache.get(poolId) ?? ctx.db.getPoolFencers(poolId);
-      const matches = (() => {
-        const inMemory = ctx.sessionMatches
-          .filter(m => (m.poolId || m.pool?.id || `pool-${m.poolNumber || m.number}`) === poolId)
-          .sort((a, b) => (a.number || 0) - (b.number || 0));
-        if (inMemory.length > 0) {
-          return inMemory.map(m => {
-            const update = ctx.sessionMatchScores.get(m.id);
-            return update ? { ...m, ...update } : m;
-          });
-        }
-        return ctx.db.getMatchesByPool(poolId);
-      })();
+      const matches = arenaPoolMatches(poolId);
       const isComplete =
         matches.length > 0 && matches.every(m => m.status === MatchStatus.FINISHED);
 
@@ -137,6 +194,7 @@ export function registerPoolRoutes(ctx: PoolRouteContext): void {
         fencers,
         matches,
         ...(strips.length > 1 ? { strips } : {}),
+        ...(exercisePool(poolId) ? { exercise: true } : {}),
         isComplete,
         signatures,
         keepForfeitPoints,

@@ -536,6 +536,33 @@
         justify-content: center;
       }
 
+      /* ── Exercice de l'arbitre en formation (#2500, docs/adr/0115) ── */
+      .exercise-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 140;
+        background: var(--slate-800);
+        color: var(--tw-slate-200);
+        overflow: auto;
+        padding: 1rem;
+      }
+      .exercise-overlay.visible { display: block; }
+      .exercise-overlay table { border-collapse: collapse; }
+      .exercise-overlay th,
+      .exercise-overlay td {
+        border: 1px solid var(--slate-400);
+        padding: 2px;
+        text-align: center;
+        white-space: nowrap;
+      }
+      .exercise-overlay th.exercise-name { text-align: left; padding: 2px 8px; }
+      .exercise-overlay input { width: 3.2rem; height: 2.4rem; text-align: center; font-size: 1rem; }
+      .exercise-overlay td.diagonal { background: var(--slate-400); }
+      .exercise-overlay td.wrong { border: 3px solid var(--tw-red-400); background: color-mix(in srgb, var(--tw-red-400) 25%, transparent); }
+      .exercise-overlay td.wrong::after { content: '✗'; color: var(--tw-red-400); font-weight: 700; }
+      .exercise-actions { display: flex; gap: 0.6rem; margin: 0.8rem 0; flex-wrap: wrap; }
+
       /* ── Responsive ── */
       @media (max-width: 480px) {
         .pool-container { padding: 0.75rem; }
@@ -562,6 +589,7 @@
       </div>
       <button class="back-to-referee-btn" data-click="goBackToReferee" data-i18n="pool.back_referee">← Arbitre</button>
       <a href="/poule-ocr" class="back-to-referee-btn" style="text-decoration:none;margin-left:6px" title="Saisie par photo (OCR)" aria-label="Saisie par photo (OCR)" data-i18n-title="pool.ocr" data-i18n-aria-label="pool.ocr"><span data-icon="camera"></span></a>
+      <button class="back-to-referee-btn" id="exercise-open" hidden data-click="openExercise" data-i18n="pool.exercise">Exercice</button>
       <div class="connection-badge" id="connection-badge" role="status" aria-live="polite" data-i18n="pool.connecting">Connexion…</div>
     </header>
 
@@ -583,6 +611,18 @@
       <span class="fin-icon" data-icon="trophy"></span>
       <h1 data-i18n="pool.finished">POULE TERMINÉE</h1>
       <span style="color:var(--slate-400);font-size:0.85rem;font-weight:500;" data-i18n="pool.signature_phase">— Phase de signature</span>
+    </div>
+
+    <!-- Exercice de feuille de poule (arbitre en formation) -->
+    <div class="exercise-overlay" id="exercise-overlay" role="dialog" aria-modal="true" aria-labelledby="exercise-title">
+      <h2 id="exercise-title" data-i18n="pool.exercise_title">Remplir la feuille de poule</h2>
+      <p data-i18n="pool.exercise_hint">Victoire au score maximal : V. Victoire sous le maximum : W3. Défaite : le score.</p>
+      <div id="exercise-grid"></div>
+      <div class="exercise-actions">
+        <button class="btn btn-primary" data-click="checkExercise" data-i18n="pool.exercise_check">Vérifier</button>
+        <button class="btn btn-secondary" data-click="closeExercise" data-i18n="pool.exercise_close">Fermer</button>
+      </div>
+      <p id="exercise-result" role="status" aria-live="polite"></p>
     </div>
 
     <!-- Modal signature -->
@@ -648,6 +688,10 @@
         poolData = data;
         if (data.signatures) signaturesData = data.signatures;
         renderAll(data);
+        // Score corrigé : signalements périmés (docs/adr/0115 §6)
+        markExercise([]);
+        // L'avis ne dit pas si l'exercice est proposé : relu avec la poule
+        if (data.isComplete) loadPoolData();
       });
 
       socket.on('server:command', cmd => {
@@ -710,6 +754,8 @@
         const badge = document.getElementById('match-count-badge');
         badge.style.display = '';
         badge.textContent = `${done}/${total}`;
+
+        document.getElementById('exercise-open').hidden = !data.exercise;
 
         if (currentTab === 'tableau') {
           renderGrid(data.fencers, data.matches, isComplete);
@@ -1009,6 +1055,121 @@
         const last = (f.lastName || f.last_name || '').toUpperCase();
         const first = f.firstName || f.first_name || '';
         return `${last} ${first}`.trim();
+      }
+
+      // ── Exercice de feuille de poule (#2500) : réponses gardées sur la tablette seulement ──
+      const exerciseValues = {};
+      let exercisePoolId = null;
+
+      function exerciseInput(key, label) {
+        const td = document.createElement('td');
+        td.dataset.key = key;
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.maxLength = 4;
+        input.autocomplete = 'off';
+        input.setAttribute('aria-label', label);
+        input.value = exerciseValues[key] || '';
+        input.addEventListener('input', () => {
+          exerciseValues[key] = input.value;
+          td.classList.remove('wrong');
+          input.removeAttribute('aria-invalid');
+        });
+        td.appendChild(input);
+        return td;
+      }
+
+      function openExercise() {
+        if (!poolData) return;
+        // Autre poule : feuille vierge
+        if (exercisePoolId !== poolData.poolId) {
+          Object.keys(exerciseValues).forEach(k => delete exerciseValues[k]);
+          exercisePoolId = poolData.poolId;
+        }
+        const fencers = poolData.fencers;
+        const cols = [
+          ['v', 'V'],
+          ['td', 'TD'],
+          ['tr', 'TR'],
+          ['ind', 'Ind'],
+          ['rank', window.T('pool.exercise_rank')],
+        ];
+        const table = document.createElement('table');
+        const head = table.createTHead().insertRow();
+        const headCell = text => {
+          const th = document.createElement('th');
+          th.scope = 'col';
+          th.textContent = text;
+          head.appendChild(th);
+        };
+        headCell('');
+        fencers.forEach((_, i) => headCell(String(i + 1)));
+        cols.forEach(([, label]) => headCell(label));
+        const body = table.createTBody();
+        fencers.forEach((row, i) => {
+          const tr = body.insertRow();
+          const th = document.createElement('th');
+          th.scope = 'row';
+          th.className = 'exercise-name';
+          th.textContent = `${i + 1}. ${shortName(row)}`;
+          tr.appendChild(th);
+          fencers.forEach((col, j) => {
+            if (i === j) {
+              const td = document.createElement('td');
+              td.className = 'diagonal';
+              tr.appendChild(td);
+            } else {
+              tr.appendChild(exerciseInput(`c:${row.id}:${col.id}`, `${shortName(row)} – ${j + 1}`));
+            }
+          });
+          cols.forEach(([field, label]) =>
+            tr.appendChild(exerciseInput(`s:${row.id}:${field}`, `${shortName(row)} ${label}`))
+          );
+        });
+        document.getElementById('exercise-grid').replaceChildren(table);
+        document.getElementById('exercise-result').textContent = '';
+        document.getElementById('exercise-overlay').classList.add('visible');
+      }
+
+      function closeExercise() {
+        document.getElementById('exercise-overlay').classList.remove('visible');
+      }
+
+      function markExercise(wrong) {
+        const bad = new Set(wrong);
+        document.querySelectorAll('#exercise-grid td[data-key]').forEach(td => {
+          const isWrong = bad.has(td.dataset.key);
+          td.classList.toggle('wrong', isWrong);
+          const input = td.querySelector('input');
+          if (isWrong) input.setAttribute('aria-invalid', 'true');
+          else input.removeAttribute('aria-invalid');
+        });
+        if (!bad.size) document.getElementById('exercise-result').textContent = '';
+      }
+
+      async function checkExercise() {
+        const answers = { cells: {}, stats: {} };
+        Object.entries(exerciseValues).forEach(([key, value]) => {
+          const [kind, a, b] = key.split(':');
+          if (kind === 'c') answers.cells[`${a}:${b}`] = value;
+          else (answers.stats[a] = answers.stats[a] || {})[b] = value;
+        });
+        const result = document.getElementById('exercise-result');
+        try {
+          const res = await fetch(`/api/arenas/${arenaNumber}/pool-exercise/check`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ poolId: poolData.poolId, answers }),
+          });
+          if (!res.ok) throw new Error(String(res.status));
+          const { wrong } = await res.json();
+          markExercise(wrong);
+          result.textContent = wrong.length
+            ? window.T('pool.exercise_errors', { count: wrong.length })
+            : window.T('pool.exercise_ok');
+        } catch (e) {
+          result.textContent = window.T('pool.error_connection');
+        }
       }
 
       // ── Helpers signature ──

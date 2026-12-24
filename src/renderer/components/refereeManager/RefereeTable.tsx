@@ -33,6 +33,9 @@ interface Props {
   deleteReferee: RefereeManagerState['deleteReferee'];
   referees: Referee[];
   matches: Match[];
+  /** Arbitres en formation (docs/adr/0115) ; absent : colonne masquée */
+  trainees?: string[];
+  setTrainees?: (ids: string[]) => void;
 }
 
 export const RefereeTable: React.FC<Props> = ({
@@ -43,6 +46,8 @@ export const RefereeTable: React.FC<Props> = ({
   deleteReferee,
   referees,
   matches,
+  trainees = [],
+  setTrainees,
 }) => {
   const { t } = useTranslation();
   return referees.length === 0 ? (
@@ -59,6 +64,7 @@ export const RefereeTable: React.FC<Props> = ({
             t('refereeManager.h_category'),
             t('refereeManager.h_nationality'),
             t('refereeManager.h_status'),
+            ...(setTrainees ? [t('refereeManager.h_trainee')] : []),
             '',
           ].map(h => (
             <th scope="col" key={h} style={TH}>
@@ -103,6 +109,25 @@ export const RefereeTable: React.FC<Props> = ({
                 );
               })()}
             </td>
+            {setTrainees && (
+              <td style={TD}>
+                <input
+                  type="checkbox"
+                  checked={trainees.includes(ref.id)}
+                  aria-label={t('refereeManager.trainee_label', {
+                    name: `${ref.firstName} ${ref.lastName}`,
+                  })}
+                  title={t('refereeManager.trainee_hint')}
+                  onChange={e =>
+                    setTrainees(
+                      e.target.checked
+                        ? [...trainees, ref.id]
+                        : trainees.filter(id => id !== ref.id)
+                    )
+                  }
+                />
+              </td>
+            )}
             <td style={TD}>
               {/* Mêmes boutons que l'onglet Appel (#1826) */}
               <div className="is-15cd68">

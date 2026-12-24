@@ -2111,7 +2111,10 @@
     "role_pick_referee": "Choisissez d'abord un arbitre",
     "role_add": "Ajouter",
     "role_conflicts": "Arbitre non neutre : {{list}}",
-    "role_warnings": "Attention : {{list}}"
+    "role_warnings": "Attention : {{list}}",
+    "h_trainee": "En formation",
+    "trainee_label": "{{name}} : arbitre en formation",
+    "trainee_hint": "Exercice de feuille de poule sur la tablette"
   },
   "season": {
     "title": "Classement saisonnier Quest",

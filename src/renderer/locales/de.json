@@ -2111,7 +2111,10 @@
     "role_pick_referee": "Zuerst einen Kampfrichter wählen",
     "role_add": "Hinzufügen",
     "role_conflicts": "Kampfrichter nicht neutral: {{list}}",
-    "role_warnings": "Achtung: {{list}}"
+    "role_warnings": "Achtung: {{list}}",
+    "h_trainee": "In Ausbildung",
+    "trainee_label": "{{name}}: Kampfrichter in Ausbildung",
+    "trainee_hint": "Rundenzettel-Übung auf dem Tablet"
   },
   "season": {
     "title": "Quest-Saisonrangliste",

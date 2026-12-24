@@ -96,6 +96,16 @@ const quarterIds = (competitionId: string) =>
     .filter(m => m.round === 8)
     .map(m => m.id);
 
+d('setRefereeingSettings : arbitres en formation (docs/adr/0115)', () => {
+  it('écrits par le contrat et relus, affectations de poule lues par leur table', async () => {
+    const comp = setup();
+    referees(comp.id, 2);
+    const [first] = db.getRefereesByCompetition(comp.id);
+    await call('setRefereeingSettings', { competitionId: comp.id, trainees: [first.id] });
+    expect(db.getCompetition(comp.id)?.settings?.refereeing?.trainees).toEqual([first.id]);
+  });
+});
+
 d('assignReferees scope tableauRound (ADR-0014, ADR-0084 §5)', () => {
   it('P puis A et V selon le réglage, écrits dans la table, principal en session et en base', async () => {
     const comp = setup();

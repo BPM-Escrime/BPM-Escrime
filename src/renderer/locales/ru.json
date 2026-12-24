@@ -2111,7 +2111,10 @@
     "role_pick_referee": "Сначала выберите судью",
     "role_add": "Добавить",
     "role_conflicts": "Судья не нейтрален: {{list}}",
-    "role_warnings": "Внимание: {{list}}"
+    "role_warnings": "Внимание: {{list}}",
+    "h_trainee": "Стажёр",
+    "trainee_label": "{{name}}: судья-стажёр",
+    "trainee_hint": "Упражнение с протоколом пула на планшете"
   },
   "season": {
     "title": "Сезонный рейтинг Quest",

@@ -2111,7 +2111,10 @@
     "role_pick_referee": "Pick a referee first",
     "role_add": "Add",
     "role_conflicts": "Referee not neutral: {{list}}",
-    "role_warnings": "Warning: {{list}}"
+    "role_warnings": "Warning: {{list}}",
+    "h_trainee": "Trainee",
+    "trainee_label": "{{name}}: trainee referee",
+    "trainee_hint": "Pool sheet exercise on the tablet"
   },
   "season": {
     "title": "Quest season ranking",
