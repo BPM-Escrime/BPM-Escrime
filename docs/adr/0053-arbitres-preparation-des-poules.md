@@ -142,8 +142,10 @@ Validé par le mainteneur le 2026-12-01, avant le code, à la revue de #2506.
 - **Lancer les poules pour pouvoir affecter, puis relancer** : la relance efface les arbitres et
   fige trop tôt la composition.
 - **Calculer la proposition dans l'écran** (`autoAssignReferees` importé par l'interface) : le
-  MCP et un poste client n'auraient pas les verrous ni les arbitres occupés dans la journée, lus
-  par le moteur (ADR-0014 : un seul chemin).
+  MCP et un poste client n'auraient pas les arbitres occupés dans la journée, lus par le moteur
+  (ADR-0014 : un seul chemin). _(Amendé le 2026-12-24 : remplace « le MCP et un poste client
+  n'auraient pas les verrous ni les arbitres occupés dans la journée, lus par le moteur (ADR-0014 :
+  un seul chemin). ».)_
 - **Nouvelle requête `getPoolRefereeProposal`** : doublon d'`assignReferees` en aperçu, même
   moteur, même sortie.
 - **Mettre les arbitres dans `PoolsGenerated`** : changement de format d'événement, alors que

@@ -2,6 +2,8 @@
 
 - **Statut** : Proposée. Principes validés par le mainteneur le 2026-12-12 (réponses ci-dessous),
   avant le code ; acceptée au merge de la PR de #2701 (revue du mainteneur)
+  _(Amendé le 2026-12-24, validé par le mainteneur : §4, l'écran passe par `assignReferees`,
+  #2975.)_
 - **Date** : 2026-12-12
 - **Tickets** : #2701 ; s'appuie sur l'[ADR-0068](0068-indisponibilites-datees-journee.md)
   (fenêtres d'indisponibilité des arbitres), l'[ADR-0069](0069-vue-plan-salle-journee.md) (plan
@@ -62,9 +64,12 @@
   - le planificateur (capacité de l'arme, charge des arbitres) ;
   - l'affectation automatique et à la main (`assignReferees`, `assignReferee`) : arbitre écarté,
     avertissement « tire en … à HH:MM » (heure de son créneau de tireur) ;
-  - l'affectation de l'écran (`listRefereeAbsences`) : arbitre écarté par la même règle ; sa
-    mention de présence donne la fenêtre, échauffement compris, et son motif :
-    « Indisponible HH:MM–HH:MM (tire) » ;
+  - l'affectation de l'écran (`RefereeManager`) passe par `assignReferees` : même règle ; sa
+    mention de présence (`listRefereeAbsences`) donne la fenêtre, échauffement compris, et son
+    motif : « Indisponible HH:MM–HH:MM (tire) » ; _(Amendé le 2026-12-24, validé par le
+    mainteneur, #2975 : remplace « l'affectation de l'écran (`listRefereeAbsences`) : arbitre
+    écarté par la même règle ; sa mention de présence donne la fenêtre, échauffement compris, et
+    son motif : « Indisponible HH:MM–HH:MM (tire) » ; ».)_
   - l'écran de la journée (alerte `referee_fencing`).
 - Le créneau de poule vient du plan, qui dépend de la capacité : **deux passes** du planificateur
   dans `dayPlanOf`, la première pour les créneaux, la seconde (avec les fenêtres `fencing`) fait
