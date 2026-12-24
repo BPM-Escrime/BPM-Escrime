@@ -31,7 +31,8 @@
 5. **Droits** : lecture seule de son propre agenda. Aucune commande de score.
 6. **Données** : une requête `getRefereeAgenda` (abonnement `onRefereeAgenda`, signal suivi d'une relecture, ADR-0010) rend les poules et
    matchs de l'arbitre du jeton : piste, heure annoncée (ADR-0079), état. L'arbitre vient du
-   jeton, jamais de l'entrée. Noms selon le réglage RGPD ; ni licence ni date de naissance.
+   jeton, jamais de l'entrée : sans jeton d'arbitre, l'opération est refusée
+   (`permission_denied`), compte compris. Droit déclaré : `competition:read`. Noms selon le réglage RGPD ; ni licence ni date de naissance.
 7. **Notifications** : locales, créées par l'application à la réception (affectation, piste,
    heure annoncée, appel du DT). Android : service de premier plan qui garde la connexion.
 8. **Hors ligne** : dernier agenda gardé sur le téléphone, avec l'heure de dernière mise à jour.
