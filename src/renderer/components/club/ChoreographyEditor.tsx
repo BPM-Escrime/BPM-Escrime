@@ -160,6 +160,7 @@ export const ChoreographyEditor: React.FC<{
       ))}
       {warnings.length > 0 && (
         <ul className="choreo-warnings" role="status">
+          <li className="club-muted">{t('choreo.rules_season', { season: warnings[0].season })}</li>
           {warnings.map(w => (
             <li key={w.code}>{t(`choreo.warn_${w.code}`, { ...w })}</li>
           ))}

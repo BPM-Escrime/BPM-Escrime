@@ -5994,6 +5994,7 @@
     "warn_cells_count": "{{count}} kellig e-lec’h {{expected}}.",
     "warn_salute_start": "Ar bartision a grog gant ur salud.",
     "warn_salute_end": "Ar bartision a echu gant ur salud.",
+    "rules_season": "Kontrolloù reolennoù {{season}}",
     "tab": "Koregrafiezhoù",
     "title": "Koregrafiezhoù ({{count}})",
     "help": "Frazennoù, oberoù ha stourmerien. Restroù .chore kenglotus gant embanner koregrafiezh ASL-FFE.",

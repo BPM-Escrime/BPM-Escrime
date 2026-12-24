@@ -5994,6 +5994,7 @@
     "warn_cells_count": "{{count}} Zellen statt {{expected}}.",
     "warn_salute_start": "Die Partitur beginnt mit einem Gruß.",
     "warn_salute_end": "Die Partitur endet mit einem Gruß.",
+    "rules_season": "Regelprüfungen {{season}}",
     "tab": "Choreografien",
     "title": "Choreografien ({{count}})",
     "help": "Fechtphrasen, Aktionen und Kämpfer. .chore-Dateien kompatibel mit dem ASL-FFE-Choreografie-Editor.",

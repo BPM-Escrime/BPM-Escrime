@@ -12,13 +12,15 @@ const duel = (duration: string, opposition: string) => ({
 describe('contrôles', () => {
   it('combat chorégraphié : durée et opposition d’un duel', () => {
     expect(checkChoreography(duel('3:00', '2:00'))).toEqual([]);
+    const season = '2026-2027';
     expect(checkChoreography(duel('1:00', '10s'))).toEqual([
-      { code: 'duration_short', limitSeconds: 120 },
-      { code: 'opposition_low', percent: 60 },
+      { code: 'duration_short', limitSeconds: 120, season },
+      { code: 'opposition_low', percent: 60, season },
     ]);
     expect(checkChoreography(duel('5:00', ''))).toEqual([
-      { code: 'duration_long', limitSeconds: 240 },
+      { code: 'duration_long', limitSeconds: 240, season },
     ]);
+    expect(checkChoreography({ ...duel('1:00', ''), discipline: 'artistic' })).toEqual([]);
     expect(checkChoreography(duel('', ''))).toEqual([]);
   });
 

@@ -5994,6 +5994,7 @@
     "warn_cells_count": "{{count}} células en lugar de {{expected}}.",
     "warn_salute_start": "La partitura empieza con un saludo.",
     "warn_salute_end": "La partitura termina con un saludo.",
+    "rules_season": "Controles del reglamento {{season}}",
     "tab": "Coreografías",
     "title": "Coreografías ({{count}})",
     "help": "Frases de armas, acciones y combatientes. Archivos .chore compatibles con el editor coreográfico ASL-FFE.",

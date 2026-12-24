@@ -5994,6 +5994,7 @@
     "warn_cells_count": "{{count}} cells instead of {{expected}}.",
     "warn_salute_start": "The score sheet starts with a salute.",
     "warn_salute_end": "The score sheet ends with a salute.",
+    "rules_season": "{{season}} rule checks",
     "tab": "Choreographies",
     "title": "Choreographies ({{count}})",
     "help": "Fencing phrases, actions and fighters. .chore files compatible with the ASL-FFE choreography editor.",

@@ -5994,6 +5994,7 @@
     "warn_cells_count": "{{count}} cellules au lieu de {{expected}}.",
     "warn_salute_start": "La partition commence par un salut.",
     "warn_salute_end": "La partition finit par un salut.",
+    "rules_season": "Contrôles du règlement {{season}}",
     "tab": "Chorégraphies",
     "title": "Chorégraphies ({{count}})",
     "help": "Phrases d’armes, actions et combattants. Fichiers .chore compatibles avec l’Éditeur Chorégraphique ASL-FFE.",
