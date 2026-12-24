@@ -185,8 +185,9 @@ _(Ajouté le 2026-11-30, validé par le mainteneur.)_
   unique du poste (`src/main/station/stationServer.ts`) : route de connexion des comptes et
   `/api` (`stationApi.ts`, même adaptateur `wsAdapter.ts`), et, en `--server` seulement,
   l'application web, sa page `/login` et la route de changement du mot de passe du compte
-  initial ([ADR-0060](0060-mode-serveur-application-web.md)) _(Amendé le 2026-12-24, [ADR-0109](0109-envoi-http-gros-fichiers-console-web.md) : ajoute « et la route d'envoi des gros fichiers de données »)_. Les tablettes, écrans et la Vue DT gardent le
-  serveur distant de chaque épreuve. _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace « rien d'autre ».)_
+  initial ([ADR-0060](0060-mode-serveur-application-web.md)) et la route d'envoi des gros fichiers de données
+  ([ADR-0109](0109-envoi-http-gros-fichiers-console-web.md)). Les tablettes, écrans et la Vue DT gardent le
+  serveur distant de chaque épreuve. _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace « rien d'autre ». Amendé le 2026-12-24, [ADR-0109](0109-envoi-http-gros-fichiers-console-web.md) : remplace « et la route de changement du mot de passe du compte initial ([ADR-0060](0060-mode-serveur-application-web.md)). » (ajout de la route d'envoi des gros fichiers de données).)_
 - Désactivé par défaut. Il s'active dans **Paramètres → Mode Client-Serveur**, section placée
   entre « Salles et pistes » et « Système », avec les comptes des postes clients, ou pour une
   exécution par `--server`. Le volet

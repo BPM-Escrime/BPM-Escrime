@@ -116,7 +116,7 @@ Réponses du mainteneur (2026-12-08, questions de #2578) :
   Même CSP que le serveur distant (`csp.ts`) : aucun script en ligne.
 - Il ne sert l'application web qu'en `--server`. Un poste de bureau en mode Client-Serveur garde
   la route de connexion et `/api`, rien d'autre. La route de changement du mot de passe du
-  compte initial n'existe aussi qu'en `--server`. _(Amendé le 2026-12-24, [ADR-0109](0109-envoi-http-gros-fichiers-console-web.md) : ajoute « Il en va de même de la route d'envoi des gros fichiers. »)_
+  compte initial et la route d'envoi des gros fichiers n'existent aussi qu'en `--server`. _(Amendé le 2026-12-24, [ADR-0109](0109-envoi-http-gros-fichiers-console-web.md) : remplace « La route de changement du mot de passe du compte initial n'existe aussi qu'en `--server`. ».)_
 - Le bundle `web` entre dans `check:bundle-size`, avec un plafond à part.
 
 ### Jeton du navigateur : le cookie `HttpOnly` existant

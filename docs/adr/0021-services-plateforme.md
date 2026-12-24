@@ -92,7 +92,9 @@ interface PlatformServices {
   tireurs `.bpf`, photos ZIP, sauvegarde de club `.bpclub`) sont des opérations du contrat
   déclarées dans `src/shared/api/contractFiles.ts` : une requête rend `{ fileName, content }`,
   une commande reçoit `content`. Le **contenu binaire voyage en base64** (chaîne bornée par zod,
-  100 Mio au plus) : même forme par IPC, JSON (MCP) et Socket.IO. _(Amendé le 2026-12-24, [ADR-0109](0109-envoi-http-gros-fichiers-console-web.md) : ajoute « sauf, depuis la console web en `--server`, les fichiers de plus de 512 Kio d'une liste fermée d'opérations, qui partent en octets bruts par une route HTTP authentifiée ».)_
+  100 Mio au plus) : même forme par IPC, JSON (MCP) et Socket.IO, sauf, depuis la console web en
+  `--server`, pour les fichiers de plus de 512 Kio d'une liste fermée d'opérations, qui partent en
+  octets bruts par une route HTTP authentifiée. _(Amendé le 2026-12-24, [ADR-0109](0109-envoi-http-gros-fichiers-console-web.md) : remplace « même forme par IPC, JSON (MCP) et Socket.IO ».)_
 - `PlatformServices.saveFile` accepte `content: string | Uint8Array` : un texte est écrit en
   UTF-8, des octets tels quels (canal existant `file:writeContent`, navigateur : `Blob` en
   `application/octet-stream`). Le choix d'un fichier binaire est une méthode à part,
@@ -102,8 +104,8 @@ interface PlatformServices {
   `src/shared/platform/binary.ts` ; enregistrement et choix : `saveDataFile` / `openDataFile`
   (`src/renderer/api/filesApi.ts`).
 - Ce sont des fonctions du poste : droits `station:admin`, `club:read`, `club:write`, jamais
-  servies sur le réseau, sauf au rôle `admin` d'un poste en `--server` (contenu base64, jamais de
-  chemin), sans journal, sans outil MCP. _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace « jamais servies sur le réseau ».)_ Les copies en clair d'une base passent par
+  servies sur le réseau, sauf au rôle `admin` d'un poste en `--server` (contenu base64 ou, au-delà de 512 Kio, octets bruts
+  par la route d'envoi, jamais de chemin), sans journal, sans outil MCP. _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace « jamais servies sur le réseau ». Amendé le 2026-12-24, [ADR-0109](0109-envoi-http-gros-fichiers-console-web.md) : remplace « (contenu base64, jamais de chemin) ».)_ Les copies en clair d'une base passent par
   un fichier temporaire du dossier de la base, supprimé aussitôt.
 - Un import qui écrit dans une épreuve (`importFencersArchive`, `importFencerPhotos`) décode
   d'abord l'archive (asynchrone, hors transaction), puis écrit par `runCommand`
