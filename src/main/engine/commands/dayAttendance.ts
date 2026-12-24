@@ -31,9 +31,14 @@ function ficheUse(ctx: CommandContext, competitionId: string, refereeId: string)
     if (holds(book.pool(pool.id))) active = true;
     if (open.some(m => m.referee?.id === refereeId || holds(book.match(m.id)))) active = true;
   }
+  // Tous les tableaux : unique, de groupe, de classement et consolante
   const bouts = [
     ...sessionTableau(session),
-    ...tableauSlots(comp, session).flatMap(s => s.plate?.matches ?? []),
+    ...tableauSlots(comp, session).flatMap(s => [
+      ...s.matches,
+      ...s.brackets.flatMap(b => b.matches),
+      ...(s.plate?.matches ?? []),
+    ]),
   ];
   for (const m of bouts) {
     if (m.winner || m.isBye) continue;
