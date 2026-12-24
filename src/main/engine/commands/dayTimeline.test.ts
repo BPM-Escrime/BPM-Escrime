@@ -624,4 +624,21 @@ d('getDayTimeline : ressources, matchs et pistes (docs/adr/0111)', () => {
     expect(resources.referees[0].state).toBe('break');
     expect(resources.strips[1].state).toBe('out_of_service');
   });
+
+  it('match hors tableau racine et consolantes (classement) : aucune cible', () => {
+    const { day, comp, ids } = setup();
+    writeSession(ctx, comp.id, { tableauMatches: [] });
+    db.upsertTableauMatch({
+      competitionId: comp.id,
+      matchId: 'c5-2-0',
+      round: 2,
+      position: 0,
+      fencerAId: ids[0],
+      fencerBId: ids[1],
+      status: 'in_progress',
+    });
+    db.updateMatch(`${comp.id}-c5-2-0`, { strip: 1, status: MatchStatus.IN_PROGRESS });
+    const strip = getDayTimeline(ctx, day.id).resources.strips[0];
+    expect(strip).toMatchObject({ state: 'busy', kind: 'match', target: null });
+  });
 });
