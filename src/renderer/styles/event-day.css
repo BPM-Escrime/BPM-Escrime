@@ -60,7 +60,8 @@
   gap: 0.25rem;
   white-space: nowrap;
 }
-.event-day-strip-windows {
+.event-day-strip-windows,
+.event-day-breaks {
   margin-bottom: 0.75rem;
 }
 .event-day-table {
