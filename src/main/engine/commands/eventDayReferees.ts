@@ -70,16 +70,24 @@ function solveTogether(ctx: CommandContext, dayId: string, plans: PoolRefereePla
     const solved = solveOnce(ctx, dayId, current);
     const takenBy = new Map<string, Set<string>>();
     for (const { plan, result } of solved)
-      for (const r of result.assignments.values())
+      for (const r of [
+        ...result.assignments.values(),
+        ...[...result.roleAssignments.values()].flat().map(e => e.referee),
+      ])
         takenBy.set(uid(r.id), (takenBy.get(uid(r.id)) ?? new Set()).add(plan.competitionId));
+    /** Arbitres en base d'une poule, tous rôles */
+    const holders = (plan: PoolRefereePlan, p: PoolRefereePlan['targets'][number]) => [
+      ...(p.referees ?? []).map(r => r.id),
+      ...(plan.book?.pool(p.id) ?? []).map(a => a.refereeId),
+    ];
     const stuck = new Set(
       solved.flatMap(({ plan, result }) =>
         plan.targets
           .filter(
             p =>
               !p.matches.some(m => result.assignments.has(m.id)) &&
-              (p.referees ?? []).some(r =>
-                [...(takenBy.get(uid(r.id)) ?? [])].some(c => c !== plan.competitionId)
+              holders(plan, p).some(id =>
+                [...(takenBy.get(uid(id)) ?? [])].some(c => c !== plan.competitionId)
               )
           )
           .map(p => p.id)
@@ -93,7 +101,10 @@ function solveTogether(ctx: CommandContext, dayId: string, plans: PoolRefereePla
         ...plan.keptReferees,
         ...plan.targets
           .filter(p => stuck.has(p.id))
-          .flatMap(p => (p.referees ?? []).map(r => r.id)),
+          .flatMap(p => [
+            ...(p.referees ?? []).map(r => r.id),
+            ...(plan.book?.pool(p.id) ?? []).map(a => a.refereeId),
+          ]),
       ]),
     }));
   }

@@ -283,4 +283,92 @@ d('assignEventDayReferees (#2427)', () => {
     await call('setDayRefereeCheckIn', { dayRefereeId: ref.id, present: false });
     await expect(assign(day.id, [comps[1].id])).rejects.toMatchObject({ code: 'no_referees' });
   });
+
+  const poolsOf = (competitionId: string) =>
+    db.getPoolsByPhase(db.getPhasesByCompetition(competitionId)[0].id);
+  const two: [string, string][] = [
+    ['A', 'C'],
+    ['A', 'C'],
+  ];
+  const refs = (...list: string[]) => list.map(name => ({ name, club: 'Z' }));
+
+  it('remplacement : un assistant gardé avec sa poule n’est pas posé ailleurs', async () => {
+    // Zed (club B) ne peut rien reprendre ; Ana (club A) n'est neutre que sur la 2e épreuve
+    const { day, comps } = await setup(
+      [
+        ['A', 'B'],
+        ['B', 'C'],
+      ],
+      [
+        { name: 'Zed', club: 'B' },
+        { name: 'Ana', club: 'A' },
+      ]
+    );
+    // L'épreuve demande des assistants : ceux-là ne sont pas réservés d'office
+    await call('setRefereeingSettings', {
+      competitionId: comps[0].id,
+      roles: { assistant: { pools: true } },
+    });
+    const local = db.getRefereesByCompetition(comps[0].id);
+    for (const pool of poolsOf(comps[0].id))
+      for (const [name, role] of [
+        ['Zed', 'P'],
+        ['Ana', 'A'],
+      ])
+        await call('assignReferee', {
+          competitionId: comps[0].id,
+          poolNumber: pool.number,
+          refereeId: local.find(r => r.firstName === name)!.id,
+          role,
+        });
+    const r = await assign(
+      day.id,
+      comps.map(c => c.id),
+      { replace: true, dryRun: true }
+    );
+    expect(r.competitions.flatMap(c => c.assignments)).toEqual([]);
+  });
+
+  it('poule déjà pourvue gardée, son arbitre pas repris dans l’autre épreuve', async () => {
+    const { day, comps } = await setup(two, refs('Ana'));
+    await assign(day.id, [comps[0].id]);
+    const r = await assign(
+      day.id,
+      comps.map(c => c.id)
+    );
+    expect(r.competitions.flatMap(c => c.assignments)).toEqual([]);
+  });
+
+  it('match verrouillé : son arbitre lui reste, et pas ailleurs', async () => {
+    const { day, comps } = await setup(two, refs('Ana'));
+    await assign(day.id, [comps[0].id]);
+    const locked = poolsOf(comps[0].id).flatMap(p => p.matches.map(m => m.id));
+    const r = await assign(
+      day.id,
+      comps.map(c => c.id),
+      { replace: true, lockedMatchIds: locked }
+    );
+    expect(names(r).filter(n => n.length).length).toBe(1);
+    expect(poolsOf(comps[1].id).flatMap(p => p.referees ?? [])).toEqual([]);
+  });
+
+  it('équilibrage demandé par une épreuve : appliqué à l’ensemble', async () => {
+    const { day, comps } = await setup(two, refs('Ana', 'Bob', 'Cid', 'Dan'));
+    await call('setRefereeingSettings', { competitionId: comps[0].id, balance: false });
+    const r = await assign(
+      day.id,
+      comps.map(c => c.id)
+    );
+    expect(new Set(names(r).flat()).size).toBe(4);
+  });
+
+  it('conflit de neutralité : nommé sur l’épreuve et la poule', async () => {
+    const { day, comps } = await setup(two, [{ name: 'Ana', club: 'A' }]);
+    const r = await assign(
+      day.id,
+      comps.map(c => c.id)
+    );
+    for (const c of r.competitions)
+      expect(c.unassigned[0].conflicts[0]).toMatchObject({ referee: 'Ana X', reasons: ['club'] });
+  });
 });
