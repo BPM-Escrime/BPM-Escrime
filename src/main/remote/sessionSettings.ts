@@ -14,7 +14,7 @@ import { Competition } from '../../shared/types';
 import {
   resolveCompetitionSettings,
   usesModernRules,
-} from '../../shared/utils/customFormulaSettings';
+} from '../../shared/domain/formula/customFormulaSettings';
 import type { RemoteScoreServer } from '../remoteScoreServer';
 import { currentTableauRef, phaseSettings } from '../../shared/domain/formula/formulaV2';
 import { tableauStagesOf } from '../../shared/domain/tableau/tableauStage';

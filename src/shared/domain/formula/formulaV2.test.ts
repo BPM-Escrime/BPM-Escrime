@@ -13,7 +13,7 @@ import {
   Weapon,
 } from '../../types';
 import { buildDefaultCompetitionSettings } from '../../utils/defaultCompetitionSettings';
-import { deriveSettingsFromFormula } from '../../utils/customFormulaSettings';
+import { deriveSettingsFromFormula } from './customFormulaSettings';
 import { createDefaultCustomFormula } from '../../utils/tournamentTemplates';
 import { draftFromSettings, draftToSettings } from './formulaDraft';
 import { normalizeCustomFormula } from './formulaFrieze';

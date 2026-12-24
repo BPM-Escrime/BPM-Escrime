@@ -7,7 +7,7 @@
  * Licensed under GPL-3.0
  */
 
-import { Category, Weapon } from '../types';
+import { Category, Weapon } from '../../types';
 import { getDefaultMaxScores, isOlympicWeapon } from './defaultMaxScores';
 
 /** Phase et réglage concernés par l'écart */

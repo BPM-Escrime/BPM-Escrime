@@ -5,7 +5,7 @@
  */
 import { RemoteSession, ArenaMatch } from '../../shared/types/remote';
 import type { Fencer } from '../../shared/types';
-import { remoteCustomScoring } from '../../shared/utils/customFormulaSettings';
+import { remoteCustomScoring } from '../../shared/domain/formula/customFormulaSettings';
 import type { RendererMatch, SessionMatch } from './types';
 import type { RemoteScoreServer } from '../remoteScoreServer';
 import { logger, LogCategory } from '../../shared/services/logger';

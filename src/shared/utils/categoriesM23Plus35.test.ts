@@ -18,7 +18,7 @@ import {
 } from './fileParser/competitionHeader';
 import { exportResultsXMLFFE } from './multiFormatExport';
 import { categoryLabel } from './categoryLabel';
-import { getDefaultMaxScores } from './defaultMaxScores';
+import { getDefaultMaxScores } from '../domain/formula/defaultMaxScores';
 import { exportResultsToFFF } from './fencerExport';
 import { buildGregFields } from './gregPublication';
 import { referenceDuration, type DurationKey } from '../domain/durations/matchDurations';

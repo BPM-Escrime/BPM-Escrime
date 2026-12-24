@@ -36,7 +36,7 @@ import {
   getActiveFormula,
   getTableauAdvancement,
   resolveCompetitionSettings,
-} from '../../shared/utils/customFormulaSettings';
+} from '../../shared/domain/formula/customFormulaSettings';
 import { tableauCut } from '../../shared/domain/ranking/tableauRanking';
 import { useToast } from '../components/Toast';
 import type { Phase } from './useCompetitionSession';

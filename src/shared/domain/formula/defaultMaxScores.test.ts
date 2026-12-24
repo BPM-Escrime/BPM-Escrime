@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { Category, Weapon } from '../types';
+import { Category, Weapon } from '../../types';
 import { getDefaultMaxScores, isOlympicWeapon } from './defaultMaxScores';
 
 describe('getDefaultMaxScores (#1826)', () => {

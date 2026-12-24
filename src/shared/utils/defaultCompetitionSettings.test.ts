@@ -5,7 +5,7 @@ import {
   getFallbackCompetitionSettings,
 } from './defaultCompetitionSettings';
 import { createDefaultCustomFormula } from './tournamentTemplates';
-import { deriveSettingsFromFormula } from './customFormulaSettings';
+import { deriveSettingsFromFormula } from '../domain/formula/customFormulaSettings';
 
 describe('buildDefaultCompetitionSettings', () => {
   it('arme olympique individuelle : scores selon la catégorie', () => {
