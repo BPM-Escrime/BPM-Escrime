@@ -3,7 +3,7 @@
 - **Statut** : Proposée. Option choisie par Claude sur délégation du mainteneur (« fais des choix pour moi », #2776) ; acceptée au merge de sa PR (revue du mainteneur, sans auto-merge)
 - **Date** : 2026-12-24
 - **Tickets** : #2776 (limite (a) d'[ADR-0107](0107-sauvegarde-a-la-demande-serveur-pi.md) § 5 : un `.bpm` de plus de 750 Ko environ ne passerait pas depuis le navigateur)
-- **Complète** : [ADR-0021](0021-services-plateforme.md), [ADR-0022](0022-fonctions-du-poste-contrat.md) (fichiers de données du contrat, contenu base64), [ADR-0060](0060-mode-serveur-application-web.md) (console web), [ADR-0080](0080-mode-serveur-acces-reseau-comptes.md) (accès réseau et comptes). N'amende aucune phrase d'ADR acceptée
+- **Complète** : [ADR-0021](0021-services-plateforme.md), [ADR-0022](0022-fonctions-du-poste-contrat.md) (fichiers de données du contrat, contenu base64), [ADR-0060](0060-mode-serveur-application-web.md) (console web), [ADR-0080](0080-administration-distante-par-defaut-mode-serveur.md) (accès réseau et comptes). N'amende aucune phrase d'ADR acceptée
 
 ## Contexte
 
