@@ -62,6 +62,8 @@ Dans l'onglet **Arbitres** d'une épreuve, un arbitre occupé dans une autre ép
 
 La colonne **Présence** du tableau des arbitres reçoit l'heure d'**arrivée** et l'heure de **départ** de chaque arbitre. Laissez un champ vide pour « dès l'ouverture » ou « jusqu'à la fin ». L'heure est enregistrée quand vous quittez le champ. L'arrivée doit précéder le départ.
 
+**Pause des arbitres.** Sous « Pauses des arbitres », saisissez une plage (par exemple 12:00 à 13:00), laissez **Tous les arbitres** coché ou décochez-le pour choisir les arbitres, puis cliquez sur **Ajouter la pause**. Pendant la plage, les arbitres choisis ne sont ni planifiés ni affectés. Pour un roulement, saisissez une plage par groupe d'arbitres : BPM ne place pas les pauses lui-même. L'icône corbeille retire la pause de tous les arbitres de la plage.
+
 En dehors de sa présence, un arbitre :
 
 - n'est pas compté par le planificateur de journée : la fin estimée de l'onglet Salle en tient compte ;
