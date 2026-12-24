@@ -1,0 +1,81 @@
+// @vitest-environment jsdom
+/** Bibliothèque et éditeur de chorégraphies (#2164, docs/adr/0027) */
+import React from 'react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { emptyChoreography } from '../../../shared/domain/choreography';
+import { ClubChoreographiesPanel } from './ClubChoreographiesPanel';
+
+const record = {
+  id: 'h1',
+  clubId: 'c1',
+  title: 'Duel',
+  discipline: 'laserChoreography' as const,
+  weapon: 'L' as const,
+  revision: 3,
+  createdAt: '',
+  updatedAt: '',
+  document: emptyChoreography('Duel'),
+};
+const api = {
+  listChoreographies: vi.fn(async () => [record]),
+  getChoreography: vi.fn(async () => record),
+  updateChoreography: vi.fn(async () => ({ ...record, revision: 4 })),
+  importChoreography: vi.fn(async () => record),
+  exportChoreography: vi.fn(async () => ({ fileName: 'Duel.chore', content: 'w6l0w6k=' })),
+};
+const platform = vi.hoisted(() => ({
+  openFile: vi.fn(async () => ({ name: 'Été.BPCHOREO', content: 'été' })),
+  saveFile: vi.fn(async () => true),
+}));
+vi.mock('../../platform/PlatformContext', () => ({ defaultPlatform: platform }));
+
+vi.mock('../../api/clubApi', () => ({ useClubApi: () => api }));
+vi.mock('../../hooks/useTranslation', () => ({
+  useTranslation: () => ({ t: (k: string) => k }),
+}));
+vi.mock('../Toast', () => ({ useToast: () => ({ showToast: vi.fn() }) }));
+vi.mock('../ConfirmDialog', () => ({ useConfirm: () => ({ confirm: vi.fn() }) }));
+
+afterEach(cleanup);
+
+describe('chorégraphies', () => {
+  it('ouvre, saisit combattants et action, enregistre avec la révision lue', async () => {
+    render(<ClubChoreographiesPanel clubId="c1" />);
+    fireEvent.click(await screen.findByText('actions.edit'));
+    fireEvent.click(await screen.findByText('choreo.add_fighter'));
+    fireEvent.click(screen.getByText('choreo.type_phrase'));
+    fireEvent.click(screen.getByText('choreo.add_action'));
+    fireEvent.change(screen.getByLabelText('1 · choreo.fighter 1 · choreo.rightHand'), {
+      target: { value: 'Estoc' },
+    });
+    fireEvent.click(screen.getByText('actions.save'));
+    await waitFor(() => expect(api.updateChoreography).toHaveBeenCalled());
+    const [id, doc, revision] = api.updateChoreography.mock.calls[0] as unknown as [
+      string,
+      ReturnType<typeof emptyChoreography>,
+      number,
+    ];
+    expect([id, revision]).toEqual(['h1', 3]);
+    expect(doc.sequences[0].actions[0].moves[0].rightHand.technique).toBe('Estoc');
+  });
+
+  it('importe par contenu, format selon l’extension', async () => {
+    render(<ClubChoreographiesPanel clubId="c1" />);
+    fireEvent.click(screen.getByText('choreo.import'));
+    await waitFor(() =>
+      expect(api.importChoreography).toHaveBeenCalledWith('c1', 'bpchoreo', 'w6l0w6k=')
+    );
+  });
+
+  it('exporte le contenu rendu par le moteur', async () => {
+    render(<ClubChoreographiesPanel clubId="c1" />);
+    fireEvent.click(await screen.findByText('.chore'));
+    await waitFor(() =>
+      expect(platform.saveFile).toHaveBeenCalledWith(
+        expect.objectContaining({ suggestedName: 'Duel.chore', content: 'été' })
+      )
+    );
+    expect(api.exportChoreography).toHaveBeenCalledWith('h1', 'chore');
+  });
+});

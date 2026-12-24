@@ -1,0 +1,439 @@
+/**
+ * BPM - Escrime - Éditeur de chorégraphie (#2164, docs/adr/0027) : informations, combattants,
+ * assistants, puis une grille par séquence (une ligne par action, un groupe par combattant).
+ * Les modifications du document sont dans shared/domain/choreography/edit.
+ * Licensed under GPL-3.0
+ */
+import React, { useState } from 'react';
+import { ArrowDown, ArrowUp, Plus, Save, Trash2 } from 'lucide-react';
+import {
+  addAction,
+  addFighter,
+  addSequence,
+  CHOREOGRAPHY_DISCIPLINES,
+  MOVE_ROLES,
+  moveOf,
+  removeFighter,
+  SEQUENCE_TYPES,
+  setMove,
+  shifted,
+  TECHNIQUE_LEVELS,
+  type Choreography,
+  type ChoreographyMove,
+  type ChoreographySequence,
+  type HandMove,
+} from '../../../shared/domain/choreography';
+import type { ChoreographyRecord } from '../../../shared/types/choreography';
+import { useTranslation } from '../../hooks/useTranslation';
+import { useClubApi } from '../../api/clubApi';
+import { Button } from '../common/Button';
+import { useToast } from '../Toast';
+
+const icon = (Icon: typeof Plus) => <Icon size={15} aria-hidden="true" />;
+
+interface FieldProps {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}
+
+const Field: React.FC<FieldProps> = ({ label, value, onChange }) => (
+  <label className="choreo-field">
+    <span>{label}</span>
+    <input className="form-input" value={value} onChange={e => onChange(e.target.value)} />
+  </label>
+);
+
+/** Saisie d'une cellule de la grille : le libellé complet est lu par les lecteurs d'écran */
+const Cell: React.FC<FieldProps> = ({ label, value, onChange }) => (
+  <input
+    className="form-input"
+    aria-label={label}
+    placeholder={label}
+    value={value}
+    onChange={e => onChange(e.target.value)}
+  />
+);
+
+export const ChoreographyEditor: React.FC<{
+  record: ChoreographyRecord;
+  onClose: () => void;
+}> = ({ record, onClose }) => {
+  const { t } = useTranslation();
+  const { showToast } = useToast();
+  const api = useClubApi();
+  const [doc, setDoc] = useState<Choreography>(record.document);
+  const [revision, setRevision] = useState(record.revision);
+  const [dirty, setDirty] = useState(false);
+
+  const change = (next: Choreography) => {
+    setDoc(next);
+    setDirty(true);
+  };
+  const set = (patch: Partial<Choreography>) => change({ ...doc, ...patch });
+  const setSequence = (index: number, next: ChoreographySequence) =>
+    set({ sequences: doc.sequences.map((s, i) => (i === index ? next : s)) });
+
+  const save = async () => {
+    try {
+      const saved = await api.updateChoreography(record.id, doc, revision);
+      setRevision(saved.revision);
+      setDirty(false);
+      showToast(t('choreo.saved'), 'success');
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : String(e), 'error');
+    }
+  };
+
+  const fighterName = (id: number) => {
+    const f = doc.fighters.find(x => x.id === id);
+    return [f?.firstName, f?.lastName].filter(Boolean).join(' ') || `${t('choreo.fighter')} ${id}`;
+  };
+
+  const hand = (
+    move: ChoreographyMove,
+    side: 'rightHand' | 'leftHand',
+    context: string,
+    onChange: (move: ChoreographyMove) => void
+  ) => {
+    const value = move[side];
+    const update = (patch: Partial<HandMove>) =>
+      onChange({ ...move, [side]: { ...value, ...patch } });
+    const label = `${context} · ${t(`choreo.${side}`)}`;
+    return (
+      <div className="choreo-hand">
+        <Cell label={label} value={value.technique} onChange={technique => update({ technique })} />
+        <Cell
+          label={`${label} · ${t('choreo.zone')}`}
+          value={value.zone}
+          onChange={zone => update({ zone })}
+        />
+        {doc.fighters.length > 2 && (
+          <select
+            className="form-input"
+            aria-label={`${label} · ${t('choreo.target')}`}
+            value={value.target}
+            onChange={e => update({ target: Number(e.target.value) })}
+          >
+            <option value={0}>{t('choreo.target')}</option>
+            {doc.fighters.map(f => (
+              <option key={f.id} value={f.id}>
+                {fighterName(f.id)}
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
+    );
+  };
+
+  return (
+    <div className="club-members">
+      <section className="club-card">
+        <div className="club-row club-row--between">
+          <h2 className="club-card-title">{doc.title || t('choreo.untitled')}</h2>
+          <Button onClick={onClose}>{t('actions.close')}</Button>
+          <Button variant="primary" icon={icon(Save)} disabled={!dirty} onClick={() => void save()}>
+            {t('actions.save')}
+          </Button>
+        </div>
+        <div className="choreo-grid">
+          <Field label={t('choreo.name')} value={doc.title} onChange={title => set({ title })} />
+          <label className="choreo-field">
+            <span>{t('choreo.discipline')}</span>
+            <select
+              className="form-input"
+              value={doc.discipline}
+              onChange={e => set({ discipline: e.target.value as Choreography['discipline'] })}
+            >
+              {CHOREOGRAPHY_DISCIPLINES.map(d => (
+                <option key={d} value={d}>
+                  {t(`choreo.discipline_${d}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Field label={t('choreo.club')} value={doc.club} onChange={club => set({ club })} />
+          <Field
+            label={t('choreo.duration')}
+            value={doc.duration}
+            onChange={duration => set({ duration })}
+          />
+          <Field
+            label={t('choreo.opposition')}
+            value={doc.opposition}
+            onChange={opposition => set({ opposition })}
+          />
+          <label className="choreo-field">
+            <span>{t('choreo.ensemble')}</span>
+            <input
+              type="checkbox"
+              checked={doc.ensemble}
+              onChange={e => set({ ensemble: e.target.checked })}
+            />
+          </label>
+        </div>
+        <label className="choreo-field">
+          <span>{t('choreo.plot')}</span>
+          <textarea
+            className="form-input club-textarea"
+            value={doc.plot}
+            onChange={e => set({ plot: e.target.value })}
+          />
+        </label>
+      </section>
+
+      <section className="club-card">
+        <div className="club-row club-row--between">
+          <h3 className="club-card-title">{t('choreo.fighters')}</h3>
+          <Button icon={icon(Plus)} onClick={() => change(addFighter(doc))}>
+            {t('choreo.add_fighter')}
+          </Button>
+        </div>
+        {doc.fighters.map(f => {
+          const update = (patch: Partial<typeof f>) =>
+            set({ fighters: doc.fighters.map(x => (x.id === f.id ? { ...x, ...patch } : x)) });
+          return (
+            <div key={f.id} className="choreo-grid">
+              <Field
+                label={t('choreo.first_name')}
+                value={f.firstName}
+                onChange={firstName => update({ firstName })}
+              />
+              <Field
+                label={t('choreo.last_name')}
+                value={f.lastName}
+                onChange={lastName => update({ lastName })}
+              />
+              <Field
+                label={t('choreo.license')}
+                value={f.license}
+                onChange={license => update({ license })}
+              />
+              <label className="choreo-field">
+                <span>{t('choreo.captain')}</span>
+                <input
+                  type="checkbox"
+                  checked={f.captain}
+                  onChange={e => update({ captain: e.target.checked })}
+                />
+              </label>
+              <Button
+                icon={icon(Trash2)}
+                aria-label={`${t('actions.delete')} ${fighterName(f.id)}`}
+                onClick={() => change(removeFighter(doc, f.id))}
+              />
+            </div>
+          );
+        })}
+      </section>
+
+      <section className="club-card">
+        <div className="club-row club-row--between">
+          <h3 className="club-card-title">{t('choreo.assistants')}</h3>
+          <Button
+            icon={icon(Plus)}
+            onClick={() =>
+              set({
+                assistants: [
+                  ...doc.assistants,
+                  { firstName: '', lastName: '', license: '', role: '' },
+                ],
+              })
+            }
+          >
+            {t('choreo.add_assistant')}
+          </Button>
+        </div>
+        {doc.assistants.map((a, index) => {
+          const update = (patch: Partial<typeof a>) =>
+            set({
+              assistants: doc.assistants.map((x, i) => (i === index ? { ...x, ...patch } : x)),
+            });
+          return (
+            <div key={index} className="choreo-grid">
+              <Field
+                label={t('choreo.first_name')}
+                value={a.firstName}
+                onChange={firstName => update({ firstName })}
+              />
+              <Field
+                label={t('choreo.last_name')}
+                value={a.lastName}
+                onChange={lastName => update({ lastName })}
+              />
+              <Field
+                label={t('choreo.license')}
+                value={a.license}
+                onChange={license => update({ license })}
+              />
+              <Field label={t('choreo.role')} value={a.role} onChange={role => update({ role })} />
+              <Button
+                icon={icon(Trash2)}
+                aria-label={t('actions.delete')}
+                onClick={() => set({ assistants: doc.assistants.filter((_, i) => i !== index) })}
+              />
+            </div>
+          );
+        })}
+      </section>
+
+      {doc.sequences.map((sequence, index) => (
+        <section key={index} className="club-card">
+          <div className="club-row">
+            <h3 className="club-card-title">
+              {index + 1}. {t(`choreo.type_${sequence.type}`)}
+            </h3>
+            <Button
+              icon={icon(ArrowUp)}
+              aria-label={t('choreo.move_up')}
+              disabled={index === 0}
+              onClick={() => set({ sequences: shifted(doc.sequences, index, -1) })}
+            />
+            <Button
+              icon={icon(ArrowDown)}
+              aria-label={t('choreo.move_down')}
+              disabled={index === doc.sequences.length - 1}
+              onClick={() => set({ sequences: shifted(doc.sequences, index, 1) })}
+            />
+            <Button
+              icon={icon(Trash2)}
+              aria-label={t('actions.delete')}
+              onClick={() => set({ sequences: doc.sequences.filter((_, i) => i !== index) })}
+            />
+          </div>
+          <Field
+            label={t('choreo.description')}
+            value={sequence.description}
+            onChange={description => setSequence(index, { ...sequence, description })}
+          />
+          <div className="choreo-scroll">
+            <table className="choreo-table">
+              <thead>
+                <tr>
+                  <th scope="col">#</th>
+                  {doc.fighters.map(f => (
+                    <th key={f.id} scope="col">
+                      {fighterName(f.id)}
+                    </th>
+                  ))}
+                  <th scope="col" />
+                </tr>
+              </thead>
+              <tbody>
+                {sequence.actions.map((_, a) => (
+                  <tr key={a}>
+                    <th scope="row">{a + 1}</th>
+                    {doc.fighters.map(f => {
+                      const move = moveOf(sequence, a, f.id);
+                      const context = `${a + 1} · ${fighterName(f.id)}`;
+                      const update = (next: ChoreographyMove) =>
+                        setSequence(index, setMove(sequence, a, next));
+                      return (
+                        <td key={f.id}>
+                          {hand(move, 'rightHand', context, update)}
+                          {hand(move, 'leftHand', context, update)}
+                          <Cell
+                            label={`${context} · ${t('choreo.footwork')}`}
+                            value={move.footwork}
+                            onChange={footwork => update({ ...move, footwork })}
+                          />
+                          <Cell
+                            label={`${context} · ${t('choreo.comment')}`}
+                            value={move.comment}
+                            onChange={comment => update({ ...move, comment })}
+                          />
+                          <div className="choreo-hand">
+                            <select
+                              className="form-input"
+                              aria-label={`${context} · ${t('choreo.pass_role')}`}
+                              value={move.role ?? ''}
+                              onChange={e => {
+                                const { role: _, ...rest } = move;
+                                const role = MOVE_ROLES.find(r => r === e.target.value);
+                                update(role ? { ...rest, role } : rest);
+                              }}
+                            >
+                              <option value="">{t('choreo.pass_role')}</option>
+                              {MOVE_ROLES.map(r => (
+                                <option key={r} value={r}>
+                                  {t(`choreo.role_${r}`)}
+                                </option>
+                              ))}
+                            </select>
+                            <select
+                              className="form-input"
+                              aria-label={`${context} · ${t('choreo.level')}`}
+                              value={move.level ?? ''}
+                              onChange={e => {
+                                const { level: _, ...rest } = move;
+                                const level = TECHNIQUE_LEVELS.find(l => l === e.target.value);
+                                update(level ? { ...rest, level } : rest);
+                              }}
+                            >
+                              <option value="">{t('choreo.level')}</option>
+                              {TECHNIQUE_LEVELS.map(l => (
+                                <option key={l} value={l}>
+                                  {t(`choreo.level_${l}`)}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        </td>
+                      );
+                    })}
+                    <td>
+                      <Button
+                        icon={icon(ArrowUp)}
+                        aria-label={`${t('choreo.move_up')} ${a + 1}`}
+                        disabled={a === 0}
+                        onClick={() =>
+                          setSequence(index, {
+                            ...sequence,
+                            actions: shifted(sequence.actions, a, -1),
+                          })
+                        }
+                      />
+                      <Button
+                        icon={icon(ArrowDown)}
+                        aria-label={`${t('choreo.move_down')} ${a + 1}`}
+                        disabled={a === sequence.actions.length - 1}
+                        onClick={() =>
+                          setSequence(index, {
+                            ...sequence,
+                            actions: shifted(sequence.actions, a, 1),
+                          })
+                        }
+                      />
+                      <Button
+                        icon={icon(Trash2)}
+                        aria-label={`${t('actions.delete')} ${a + 1}`}
+                        onClick={() =>
+                          setSequence(index, {
+                            ...sequence,
+                            actions: sequence.actions.filter((__, i) => i !== a),
+                          })
+                        }
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Button icon={icon(Plus)} onClick={() => setSequence(index, addAction(sequence))}>
+            {t('choreo.add_action')}
+          </Button>
+        </section>
+      ))}
+
+      <div className="club-row">
+        {SEQUENCE_TYPES.map(type => (
+          <Button key={type} icon={icon(Plus)} onClick={() => change(addSequence(doc, type))}>
+            {t(`choreo.type_${type}`)}
+          </Button>
+        ))}
+      </div>
+    </div>
+  );
+};

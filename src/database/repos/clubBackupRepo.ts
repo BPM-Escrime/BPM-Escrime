@@ -6,7 +6,6 @@
  * Licensed under GPL-3.0
  */
 import { randomUUID } from 'crypto';
-import { ChoreographySchema } from '../../shared/api/choreographySchema';
 import type { Choreography } from '../../shared/domain/choreography';
 import type { SqlExecutor } from './sqlExecutor';
 
@@ -68,14 +67,8 @@ const MAX_ROWS_PER_TABLE = 200_000;
 const isCell = (v: unknown): v is Cell =>
   v === null || typeof v === 'string' || (typeof v === 'number' && Number.isFinite(v));
 
-/** Document d'une chorégraphie sauvegardée ; invalide : la restauration entière est refusée */
-function readChoreographyDocument(cell: Cell | undefined): Choreography {
-  try {
-    return ChoreographySchema.parse(JSON.parse(String(cell)));
-  } catch {
-    throw new Error('Sauvegarde invalide : chorégraphie illisible');
-  }
-}
+/** Valide le document d'une chorégraphie sauvegardée ; fourni par l'appelant (hors base) */
+export type ChoreographyReader = (json: string) => Choreography;
 
 export class ClubBackupRepo {
   constructor(private readonly sql: SqlExecutor) {}
@@ -242,7 +235,11 @@ export class ClubBackupRepo {
    * Recharge une sauvegarde. Si le club existe déjà : erreur CLUB_EXISTS, sauf `replace`
    * (ses données sont alors remplacées). Tout ou rien (transaction).
    */
-  public importClub(data: unknown, replace = false): ClubBackupImportResult {
+  public importClub(
+    data: unknown,
+    replace = false,
+    readChoreography?: ChoreographyReader
+  ): ClubBackupImportResult {
     this.ensureOpen();
     const b = ClubBackupRepo.validate(data);
     const clubId = b.clubId;
@@ -301,7 +298,9 @@ export class ClubBackupRepo {
       rows += this.insertRows('choreographies', b.tables.choreographies ?? [], 'INSERT', row => {
         row.club_id = clubId;
         // Même règle qu'à chaque écriture (docs/adr/0027 § 4) : document validé, colonnes dérivées
-        const document = readChoreographyDocument(row.document);
+        // Sans validateur, rien n'est écrit
+        if (!readChoreography) throw new Error('Sauvegarde invalide : chorégraphie illisible');
+        const document = readChoreography(String(row.document));
         row.document = JSON.stringify(document);
         row.title = document.title;
         row.discipline = document.discipline;
