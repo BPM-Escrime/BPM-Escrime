@@ -349,7 +349,11 @@ export function autoAssignReferees<M extends AssignableMatch>(
       });
       if (rules) slotGroups.set(id, rules.group);
       poolSlotMatches.set(id, own);
-      poolSlotRefs.set(id, { kind: 'pool', number: pool.number, poolId: pool.id });
+      poolSlotRefs.set(id, {
+        kind: 'pool',
+        number: pool.number,
+        ...(rules ? { poolId: pool.id } : {}),
+      });
       // Assistant en poules, un par piste d'une poule dédoublée ; jamais de V (docs/adr/0084 §3)
       if (rules?.assistant ?? options.roles?.assistant.pools) poolExtra.set(id, ['A']);
     }
