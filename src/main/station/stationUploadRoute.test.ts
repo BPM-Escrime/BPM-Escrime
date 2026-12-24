@@ -216,6 +216,9 @@ describe('route d’envoi : bornes et délais (ADR-0110 § 6, § 7)', () => {
 
   it('ZIP au-delà de la borne d’archive : invalid_file ; un .bpm de même taille passe', async () => {
     await start({ maxArchiveBytes: 1000 });
+    const club = await send('importClubBackup', [body({}, Buffer.alloc(1500))]);
+    expect(club.status).toBe(413);
+    expect(club.json).toMatchObject({ ok: false, error: { code: 'invalid_file' } });
     const zip = await send('importFencerPhotos', [
       body({ competitionId: 'c' }, Buffer.alloc(1500)),
     ]);

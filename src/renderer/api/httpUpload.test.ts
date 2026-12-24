@@ -3,6 +3,16 @@
  * au-dessus de 100 Mio, réponses non enveloppées et coupures traduites en `unavailable`.
  */
 import { describe, it, expect, vi } from 'vitest';
+
+vi.mock('socket.io-client', () => ({
+  io: () => ({
+    emit: vi.fn(),
+    on: vi.fn(),
+    off: vi.fn(),
+    connected: true,
+    disconnect: vi.fn(),
+  }),
+}));
 import { ApiError } from '../../shared/api/client';
 import {
   base64Bytes,
@@ -11,7 +21,8 @@ import {
   UPLOAD_THRESHOLD_BYTES,
 } from '../../shared/api/upload';
 import { uploadOperation, type UploadFetch } from './httpUpload';
-import { WsClient, type WsSocket } from './WsClient';
+import { createWsClient, WsClient, type WsSocket } from './WsClient';
+import { ARCHIVE_OPERATIONS, MAX_ARCHIVE_BYTES } from '../../shared/api/upload';
 
 const b64 = (n: number) => Buffer.alloc(n, 1).toString('base64');
 const json = (status: number, body: unknown) =>
@@ -192,5 +203,32 @@ describe('WsClient : bascule HTTP / Socket.IO', () => {
         { content: b64(UPLOAD_THRESHOLD_BYTES + 1) } as never
       )
     ).rejects.toMatchObject({ code: 'upload_busy' });
+  });
+});
+
+describe('câblage réel de la console et bornes d’archive', () => {
+  it('createWsClient envoie un gros fichier par HTTP vers /api/upload/<opération> (fetch réel)', async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(json(200, { ok: true, data: 'http' }));
+    try {
+      const client = createWsClient('https://pi.local');
+      const out = await client.call(
+        'openCompetitionFile' as never,
+        { content: b64(UPLOAD_THRESHOLD_BYTES + 1) } as never
+      );
+      expect(out).toBe('http');
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+      expect(fetchSpy.mock.calls[0][0]).toBe('https://pi.local/api/upload/openCompetitionFile');
+    } finally {
+      fetchSpy.mockRestore();
+    }
+  });
+
+  it('ZIP, classeurs et .bpclub : 50 Mio ; les .bpm seulement 100 Mio', () => {
+    expect(MAX_ARCHIVE_BYTES).toBe(50 * 1024 * 1024);
+    expect([...ARCHIVE_OPERATIONS].sort()).toEqual(
+      ['importClubBackup', 'importClubPhotos', 'importFencerPhotos', 'importFencersArchive'].sort()
+    );
   });
 });

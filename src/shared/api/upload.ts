@@ -48,5 +48,7 @@ export const ARCHIVE_OPERATIONS: ReadonlySet<string> = new Set([
   'importFencersArchive',
   'importFencerPhotos',
   'importClubPhotos',
+  // .bpclub est un ZIP
+  'importClubBackup',
 ]);
 export const MAX_ARCHIVE_BYTES = 50 * 1024 * 1024;
