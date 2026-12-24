@@ -417,8 +417,52 @@ export interface MatchSchedule {
 }
 
 /** État temporel d'une journée : onglet Salle (getDayTimeline, docs/adr/0067) */
+/** État d'un arbitre de la journée (vue « Ressources », docs/adr/0111) */
+export type DayResourceRefereeState = 'free' | 'busy' | 'break' | 'absent' | 'fencing';
+
+export interface DayResourceReferee {
+  /** Arbitre du groupe de la journée */
+  id: string;
+  /** Nom court (« T. Roux ») */
+  name: string;
+  club?: string;
+  /** Vide = toutes armes */
+  weapons: Weapon[];
+  state: DayResourceRefereeState;
+  assignments: Array<Omit<DayRefereeAssignment, 'dayRefereeId' | 'refereeId'>>;
+  /** Matchs terminés de la journée où il était principal */
+  matchesRefereed: number;
+  lastMatchEnd: string | null;
+}
+
+/** Rencontre d'une piste sans arbitre principal, à confier par `assignReferee` */
+export interface DayResourceTarget {
+  competitionId: string;
+  poolNumber?: number;
+  matchId?: string;
+  /** Poule dédoublée : piste à passer à `assignReferee` */
+  splitStrip?: number;
+  /** Arbitres libres, rattachés à l'épreuve et de la bonne arme */
+  candidates: Array<{ refereeId: string; name: string }>;
+}
+
+export interface DayResourceStrip {
+  strip: number;
+  state: 'free' | 'busy' | 'out_of_service';
+  competitionId: string | null;
+  competitionTitle: string | null;
+  kind: 'pool' | 'match' | null;
+  number: number | null;
+  target: DayResourceTarget | null;
+}
+
+export interface DayResources {
+  referees: DayResourceReferee[];
+  strips: DayResourceStrip[];
+}
+
 export interface DayTimeline {
-  day: { id: string; name: string; date: string };
+  day: { id: string; name: string; date: string; venueId?: string | null };
   /** Heure de calcul (ISO) */
   now: string;
   /** Réglages du poste : pastille rouge activée, seuil en minutes */
@@ -429,4 +473,6 @@ export interface DayTimeline {
   competitions: DayTimelineRow[];
   /** Plan de la journée, même appel du planificateur que `estimatedEnd` (docs/adr/0069) */
   plan: DayTimelinePlan;
+  /** Arbitres et pistes à l'instant `now` (docs/adr/0111) */
+  resources: DayResources;
 }

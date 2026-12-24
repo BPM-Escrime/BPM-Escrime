@@ -3452,12 +3452,12 @@
     "sync": "Sincronització en curs…"
   },
   "scoreAuthor": {
-      "by": "Introduït per {{name}}",
-      "server": "Servidor",
-      "station": "Lloc client",
-      "tablet": "Tauleta",
-      "agent": "Agent",
-      "device": "Aparell de pista"
+    "by": "Introduït per {{name}}",
+    "server": "Servidor",
+    "station": "Lloc client",
+    "tablet": "Tauleta",
+    "agent": "Agent",
+    "device": "Aparell de pista"
   },
   "eventDay": {
     "button": "Jornades",
@@ -5719,7 +5719,31 @@
     "plan_moves_confirm": "Confirma i publica",
     "plan_moves_intro": "Canvien {{n}} convocatòria(es) ja publicada(es), les avançades primer. Confirmar la publicació?",
     "plan_move_advanced": "Avançada · {{title}}, {{block}}: {{from}} (pista(es) {{fromStrips}}) → {{to}} (pista(es) {{toStrips}})",
-    "plan_move_changed": "Moguda · {{title}}, {{block}}: {{from}} (pista(es) {{fromStrips}}) → {{to}} (pista(es) {{toStrips}})"
+    "plan_move_changed": "Moguda · {{title}}, {{block}}: {{from}} (pista(es) {{fromStrips}}) → {{to}} (pista(es) {{toStrips}})",
+    "view_resources": "Recursos",
+    "res_strips": "Pistes de la jornada",
+    "res_referees": "Àrbitres de la jornada",
+    "res_col_strip": "Pista",
+    "res_col_bout": "Encontre",
+    "res_col_device": "Aparell",
+    "res_col_referee": "Àrbitre",
+    "res_col_count": "Assalts arbitrats",
+    "res_col_last": "Últim pas",
+    "res_match": "Assalt {{n}}",
+    "res_strip_free": "Lliure",
+    "res_strip_busy": "Ocupada",
+    "res_strip_out_of_service": "Fora de servei",
+    "res_state_free": "Lliure",
+    "res_state_busy": "Arbitrant",
+    "res_state_break": "En pausa",
+    "res_state_absent": "Absent",
+    "res_state_fencing": "Tirant",
+    "res_assign": "Assigna un àrbitre…",
+    "res_assign_strip": "Assigna un àrbitre a la pista {{strip}}",
+    "res_no_candidate": "Cap àrbitre lliure",
+    "res_confirm": "Assignar igualment? {{list}}",
+    "res_no_strip": "Cap pista",
+    "res_no_referee": "Cap àrbitre a la jornada"
   },
   "matchSchedule": {
     "planned": "≈ {{time}}",

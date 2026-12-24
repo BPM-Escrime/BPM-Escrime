@@ -3452,12 +3452,12 @@
     "sync": "Выполняется синхронизация…"
   },
   "scoreAuthor": {
-      "by": "Введено: {{name}}",
-      "server": "Сервер",
-      "station": "Клиентское место",
-      "tablet": "Планшет",
-      "agent": "Агент",
-      "device": "Аппарат дорожки"
+    "by": "Введено: {{name}}",
+    "server": "Сервер",
+    "station": "Клиентское место",
+    "tablet": "Планшет",
+    "agent": "Агент",
+    "device": "Аппарат дорожки"
   },
   "eventDay": {
     "button": "Дни соревнований",
@@ -5719,7 +5719,31 @@
     "plan_moves_confirm": "Подтвердить и опубликовать",
     "plan_moves_intro": "Изменятся уже опубликованные приглашения ({{n}}), сначала перенесённые на более раннее время. Подтвердить публикацию?",
     "plan_move_advanced": "Раньше · {{title}}, {{block}}: {{from}} (дорожки {{fromStrips}}) → {{to}} (дорожки {{toStrips}})",
-    "plan_move_changed": "Перенесено · {{title}}, {{block}}: {{from}} (дорожки {{fromStrips}}) → {{to}} (дорожки {{toStrips}})"
+    "plan_move_changed": "Перенесено · {{title}}, {{block}}: {{from}} (дорожки {{fromStrips}}) → {{to}} (дорожки {{toStrips}})",
+    "view_resources": "Ресурсы",
+    "res_strips": "Дорожки дня",
+    "res_referees": "Судьи дня",
+    "res_col_strip": "Дорожка",
+    "res_col_bout": "Встреча",
+    "res_col_device": "Аппарат",
+    "res_col_referee": "Судья",
+    "res_col_count": "Отсуженные бои",
+    "res_col_last": "Последний бой",
+    "res_match": "Бой {{n}}",
+    "res_strip_free": "Свободна",
+    "res_strip_busy": "Занята",
+    "res_strip_out_of_service": "Не работает",
+    "res_state_free": "Свободен",
+    "res_state_busy": "Судит",
+    "res_state_break": "Перерыв",
+    "res_state_absent": "Отсутствует",
+    "res_state_fencing": "Фехтует",
+    "res_assign": "Назначить судью…",
+    "res_assign_strip": "Назначить судью на дорожку {{strip}}",
+    "res_no_candidate": "Нет свободных судей",
+    "res_confirm": "Всё равно назначить? {{list}}",
+    "res_no_strip": "Нет дорожек",
+    "res_no_referee": "В этом дне нет судей"
   },
   "matchSchedule": {
     "planned": "≈ {{time}}",

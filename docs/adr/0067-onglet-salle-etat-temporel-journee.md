@@ -15,6 +15,8 @@
   mainteneur, écrit avec le code de #2702 : plan publié dans la sortie et tables lues, §2 ;
   pastilles orange et
   bleue, §4 ; fenêtre détachée, §6 — voir « Amendements ».)_
+  _(Amendé le 2026-12-24, validé par le mainteneur avant le code : sortie et données personnelles,
+  §2 — [ADR-0111](0111-vue-ressources-salle.md).)_
 - **Date** : 2026-12-11
 - **Tickets** : #2706 (première version) ; suite de #2699 ; réunit #1958, #2474, #2498, #2533 ;
   l'orange dépend de #2702 (plan publié). Amende l'[ADR-0061](0061-fenetres-competition-detachees.md)
@@ -53,15 +55,23 @@
 - Outil MCP `get_day_timeline` en lecture : troisième exception à la règle « `station:admin`,
   pas d'outil MCP » de l'[ADR-0022](0022-fonctions-du-poste-contrat.md), après l'ADR-0033 et
   l'[ADR-0035](0035-durees-de-match-mcp.md). Ni secret, ni effet externe ; il sert l'état de la
-  salle à l'agent (#1880). Données personnelles : seulement le nom court (« T. Roux ») d'un tireur
-  inscrit dans deux épreuves ou d'un arbitre qui tire, dans les alertes du plan (l'agent local lit déjà les tireurs par `list_fencers`) ; sinon titres d'épreuves, heures,
-  numéros de piste. _(Amendé le 2026-12-12, [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md) §5 : remplace « Ni secret, ni donnée
-  personnelle (titres d'épreuves, heures, numéros de piste), ni effet externe ; il sert l'état
-  de la salle à l'agent (#1880). ».)_ Liste des exceptions tenue par `wsLocalRefusal.test.ts`.
+  salle à l'agent (#1880). Données personnelles : le nom court
+  (« T. Roux ») d'un tireur inscrit dans deux épreuves ou d'un arbitre qui tire dans les alertes du
+  plan, et le nom court et le club des arbitres de la journée dans `resources` (l'agent local lit
+  déjà les tireurs par `list_fencers`) ; ni licence, ni nom complet ; sinon titres d'épreuves,
+  heures, numéros de piste. _(Amendé le 2026-12-12,
+  [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md) §5 : remplace « Ni secret, ni donnée
+  personnelle (titres d'épreuves, heures, numéros de piste), ni effet externe ; il sert l'état de
+  la salle à l'agent (#1880). ».)_ _(Amendé le 2026-12-24,
+  [ADR-0111](0111-vue-ressources-salle.md) §2 : remplace « seulement le nom court (« T. Roux »)
+  d'un tireur inscrit dans deux épreuves ou d'un arbitre qui tire, dans les alertes du plan ».)_
+  Liste des exceptions tenue par `wsLocalRefusal.test.ts`.
 - Sortie : `{ day: { id, name, date }, now, blockedAlert, blockedMinutes, competitions[] }` ; par
   épreuve : identité (titre, arme, sexe, catégorie), `phase`, `matchesEntered`, `matchesTotal`
   (règle de l'ADR-0062), `announcedStart` (horaire `schedule` : début, sinon scratch, sinon appel ;
   `"HH:MM"` ou null), `estimatedEnd` (horodatage ISO ou null), `status`, `blocks[]`.
+  _(Amendé le 2026-12-24, [ADR-0111](0111-vue-ressources-salle.md) : la sortie gagne `day.venueId`
+  et `resources`.)_
   _(Amendé le 2026-12-14, [ADR-0079](0079-plan-publie-journee.md) §8 :)_ la sortie gagne
   `publishedVersion` (version du plan publié, null sans plan) ; par épreuve, après
   `estimatedEnd`, `announcedEnd` (ISO ou null) et `lateMinutes` (entier ou null) du plan publié.

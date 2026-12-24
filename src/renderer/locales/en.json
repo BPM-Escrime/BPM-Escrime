@@ -3452,12 +3452,12 @@
     "sync": "Synchronisation in progress…"
   },
   "scoreAuthor": {
-      "by": "Entered by {{name}}",
-      "server": "Server",
-      "station": "Client station",
-      "tablet": "Tablet",
-      "agent": "Agent",
-      "device": "Piste device"
+    "by": "Entered by {{name}}",
+    "server": "Server",
+    "station": "Client station",
+    "tablet": "Tablet",
+    "agent": "Agent",
+    "device": "Piste device"
   },
   "eventDay": {
     "button": "Event days",
@@ -5719,7 +5719,31 @@
     "plan_moves_confirm": "Confirm and publish",
     "plan_moves_intro": "{{n}} call time(s) already published change, earlier ones first. Confirm the publication?",
     "plan_move_advanced": "Earlier · {{title}}, {{block}}: {{from}} (strip(s) {{fromStrips}}) → {{to}} (strip(s) {{toStrips}})",
-    "plan_move_changed": "Moved · {{title}}, {{block}}: {{from}} (strip(s) {{fromStrips}}) → {{to}} (strip(s) {{toStrips}})"
+    "plan_move_changed": "Moved · {{title}}, {{block}}: {{from}} (strip(s) {{fromStrips}}) → {{to}} (strip(s) {{toStrips}})",
+    "view_resources": "Resources",
+    "res_strips": "Strips of the day",
+    "res_referees": "Referees of the day",
+    "res_col_strip": "Strip",
+    "res_col_bout": "Bout",
+    "res_col_device": "Device",
+    "res_col_referee": "Referee",
+    "res_col_count": "Bouts refereed",
+    "res_col_last": "Last bout",
+    "res_match": "Match {{n}}",
+    "res_strip_free": "Free",
+    "res_strip_busy": "Busy",
+    "res_strip_out_of_service": "Out of service",
+    "res_state_free": "Free",
+    "res_state_busy": "Refereeing",
+    "res_state_break": "On break",
+    "res_state_absent": "Absent",
+    "res_state_fencing": "Fencing",
+    "res_assign": "Assign a referee…",
+    "res_assign_strip": "Assign a referee to strip {{strip}}",
+    "res_no_candidate": "No free referee",
+    "res_confirm": "Assign anyway? {{list}}",
+    "res_no_strip": "No strip",
+    "res_no_referee": "No referee in this day"
   },
   "matchSchedule": {
     "planned": "≈ {{time}}",
