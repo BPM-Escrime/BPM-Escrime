@@ -6,7 +6,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Fencer } from '../../shared/types';
-import { drawWinner } from '../../shared/utils/suddenDeath';
+import { drawWinner } from '../../shared/domain/match/suddenDeath';
 import { useTranslation } from '../hooks/useTranslation';
 import { Button } from './common/Button';
 
@@ -27,7 +27,7 @@ const TiebreakerAnimation: React.FC<TiebreakerAnimationProps> = ({
   const coinRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const decided = drawWinner();
+    const decided = drawWinner(Math.random);
     setWinner(decided);
 
     // Face verte (front) = tireur A  → 0° / 3600°

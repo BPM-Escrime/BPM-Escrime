@@ -4,7 +4,7 @@
  * Licensed under GPL-3.0
  */
 
-import { CardReason } from '../types';
+import { CardReason } from '../../types';
 
 export const CARD_REASON_LABELS: Record<CardReason, string> = {
   [CardReason.EARLY_START]: 'Départ anticipé',

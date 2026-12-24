@@ -93,8 +93,8 @@ bpm-escrime/
 │   │       │                     # rankingParser, common
 │   │       ├── pdfExport/        # core, *Html (générateurs purs), output, poolPdf, tableauPdf, bracketTreePdf, rankingPdf,
 │   │       │                     # resultsPdf, fullCompetitionPdf, appelPdf, refereeCommentsPdf
-│   │       ├── poolCalculations, tableCalculations, matchEndValidation, suddenDeath
-│   │       ├── cardSystem, customRankingCalculator
+│   │       ├── poolCalculations, tableCalculations, matchEndValidation
+│   │       ├── customRankingCalculator
 │   │       ├── splitCompetition, tournamentTemplates
 │   │       ├── fencerStatsCalculator, refereeStats, postTournamentReport
 │   │       └── fencerExport, multiFormatExport, ...

@@ -7,7 +7,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { getAvailableReasons } from '../../../shared/domain/penalties/cards';
-import { CARD_REASON_LABELS } from '../../../shared/utils/cardSystem';
+import { CARD_REASON_LABELS } from '../../../shared/domain/penalties/cardSystem';
 import type { CardReason, Weapon } from '../../../shared/types';
 import { useBpmClient } from '../../api/BpmClientContext';
 import { useTranslation } from '../../hooks/useTranslation';
