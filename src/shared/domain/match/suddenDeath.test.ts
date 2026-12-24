@@ -16,7 +16,7 @@ import {
   getSuddenDeathRules,
   isSupplementaryTime,
 } from './suddenDeath';
-import { MatchMode, TargetZone } from '../types';
+import { MatchMode, TargetZone } from '../../types';
 
 // ============================================================================
 // Tests pour checkChallengerSuddenDeath
@@ -232,16 +232,21 @@ describe('shouldEndMatch', () => {
 
 describe('drawWinner', () => {
   it('retourne soit A soit B', () => {
-    const result = drawWinner();
+    const result = drawWinner(Math.random);
 
     expect(['A', 'B']).toContain(result);
+  });
+
+  it('suit le hasard injecté', () => {
+    expect(drawWinner(() => 0.49)).toBe('A');
+    expect(drawWinner(() => 0.5)).toBe('B');
   });
 
   it('distribution aléatoire (sur 100 tirages)', () => {
     const results = { A: 0, B: 0 };
 
     for (let i = 0; i < 100; i++) {
-      results[drawWinner()]++;
+      results[drawWinner(Math.random)]++;
     }
 
     // On s'attend à une distribution ~50/50 avec marge

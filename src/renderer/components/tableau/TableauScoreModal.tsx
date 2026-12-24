@@ -4,6 +4,7 @@
  * Licensed under GPL-3.0
  */
 
+import { ScoreAuthorNote } from '../../hooks/useScoreAuthors';
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { TableauMatch } from '../../../shared/domain/tableau/tableauTypes';
@@ -184,6 +185,7 @@ const TableauScoreModalComponent: React.FC<TableauScoreModalProps> = ({
           </h3>
         </div>
         <div className="modal-body is-a48125">
+          {match.scoreA !== null && match.scoreB !== null && <ScoreAuthorNote matchId={match.id} />}
           {/* Ligne unique : ordre de l'appel des matchs (#2970) */}
           <div className="is-cef216">
             {/* Tireur gauche */}

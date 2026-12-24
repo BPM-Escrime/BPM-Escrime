@@ -15,7 +15,7 @@ import {
   getReasonsByGroupForWeapon,
   WEAPON_CARD_CONFIGS,
 } from './cards';
-import { CARD_REASON_LABELS } from '../../utils/cardSystem';
+import { CARD_REASON_LABELS } from './cardSystem';
 import { Card, CardGroup, CardReason, Weapon } from '../../types';
 import { CardType } from './penalty.types';
 

@@ -289,6 +289,9 @@
     "active_title": "Pontuação remota ativa"
   },
   "settings": {
+    "score_author_title": "Autor dos resultados",
+    "score_author_hint": "Mostra por baixo de cada resultado quem o introduziu (última introdução).",
+    "score_author_enable": "Mostrar quem introduziu um resultado",
     "title": "Definições",
     "language": "Idioma",
     "theme": "Tema",
@@ -3429,6 +3432,14 @@
     "import": "Importação em curso…",
     "export": "Exportação em curso…",
     "sync": "Sincronização em curso…"
+  },
+  "scoreAuthor": {
+      "by": "Introduzido por {{name}}",
+      "server": "Servidor",
+      "station": "Posto cliente",
+      "tablet": "Tablet",
+      "agent": "Agente",
+      "device": "Aparelho de pista"
   },
   "eventDay": {
     "button": "Jornadas",

@@ -9,7 +9,7 @@ import {
   passivityCardAllowed as sharedPassivityCardAllowed,
   passivityWinner as sharedPassivityWinner,
 } from '../../shared/domain/match/matchEndValidation';
-import { CARD_REASON_LABELS } from '../../shared/utils/cardSystem';
+import { CARD_REASON_LABELS } from '../../shared/domain/penalties/cardSystem';
 import { PASSIVITY_STEPS } from '../../shared/domain/teams/passivityCardTypes';
 import {
   blackCardAwaitsDtCall as sharedAwaitsDt,

@@ -6,6 +6,8 @@
  * Licensed under GPL-3.0
  */
 import { randomUUID } from 'crypto';
+import { ChoreographySchema } from '../../shared/api/choreographySchema';
+import type { Choreography } from '../../shared/domain/choreography';
 import type { SqlExecutor } from './sqlExecutor';
 
 export const CLUB_BACKUP_FORMAT = 'bellepoule-club';
@@ -34,6 +36,8 @@ export const CLUB_BACKUP_TABLES = [
   'club_attendance',
   'club_session_coaches',
   'club_exercises',
+  // Chorégraphies du club (docs/adr/0027)
+  'choreographies',
 ] as const;
 
 export type ClubBackupTable = (typeof CLUB_BACKUP_TABLES)[number];
@@ -63,6 +67,15 @@ const MAX_ROWS_PER_TABLE = 200_000;
 
 const isCell = (v: unknown): v is Cell =>
   v === null || typeof v === 'string' || (typeof v === 'number' && Number.isFinite(v));
+
+/** Document d'une chorégraphie sauvegardée ; invalide : la restauration entière est refusée */
+function readChoreographyDocument(cell: Cell | undefined): Choreography {
+  try {
+    return ChoreographySchema.parse(JSON.parse(String(cell)));
+  } catch {
+    throw new Error('Sauvegarde invalide : chorégraphie illisible');
+  }
+}
 
 export class ClubBackupRepo {
   constructor(private readonly sql: SqlExecutor) {}
@@ -113,6 +126,12 @@ export class ClubBackupRepo {
       // Exercices du club seulement (docs/adr/0085)
       tables.club_exercises = this.sql.queryAll<ClubBackupRow>(
         'SELECT * FROM club_exercises WHERE club_id = ?',
+        [clubId]
+      );
+    }
+    if (this.hasTable('choreographies')) {
+      tables.choreographies = this.sql.queryAll<ClubBackupRow>(
+        'SELECT * FROM choreographies WHERE club_id = ?',
         [clubId]
       );
     }
@@ -183,6 +202,9 @@ export class ClubBackupRepo {
     }
     if (this.hasTable('club_exercises')) {
       this.sql.run('DELETE FROM club_exercises WHERE club_id = ?', [clubId]);
+    }
+    if (this.hasTable('choreographies')) {
+      this.sql.run('DELETE FROM choreographies WHERE club_id = ?', [clubId]);
     }
     for (const table of [...CLUB_TABLES].reverse()) {
       if (this.hasTable(table)) this.sql.run(`DELETE FROM ${table} WHERE club_id = ?`, [clubId]);
@@ -276,6 +298,22 @@ export class ClubBackupRepo {
           return true;
         }
       );
+      rows += this.insertRows('choreographies', b.tables.choreographies ?? [], 'INSERT', row => {
+        row.club_id = clubId;
+        // Même règle qu'à chaque écriture (docs/adr/0027 § 4) : document validé, colonnes dérivées
+        const document = readChoreographyDocument(row.document);
+        row.document = JSON.stringify(document);
+        row.title = document.title;
+        row.discipline = document.discipline;
+        // Identifiant déjà pris par une chorégraphie hors de ce club : copie
+        if (
+          row.id !== undefined &&
+          this.sql.queryOne('SELECT 1 FROM choreographies WHERE id = ?', [row.id])
+        ) {
+          row.id = randomUUID();
+        }
+        return true;
+      });
     });
     return { clubId, clubName: b.clubName ?? '', replaced: exists, rows };
   }
