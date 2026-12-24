@@ -32,6 +32,18 @@ se refait dans chaque épreuve.
    pour l'absence pointée par la journée. L'affectation automatique écarte déjà les non pointés et
    les occupés.
 
+## Conséquences
+
+- Migration 69 ; les journées existantes gardent leur comportement (colonnes NULL).
+- Une épreuve rattachée après le choix des épreuves d'un arbitre s'ajoute à la main.
+- Deux opérations du contrat de plus ; l'onglet Journée gagne le pointage et le choix des épreuves.
+
+## Alternatives écartées
+
+- Table de liaison arbitre × épreuve : une liste JSON suffit, lue avec l'arbitre.
+- Pointage gardé dans chaque épreuve et recopié de l'une à l'autre : deux sources, risque de boucle.
+- Refuser à la main un arbitre absent ou occupé : contraire à l'ADR-0014 et à l'ADR-0068.
+
 ## Écarts avec le ticket
 
 « Une absence ou une occupation interdit une nouvelle affectation incompatible » : vrai pour
