@@ -14,6 +14,7 @@ import type {
 } from '../../../shared/domain/referees/refereeAutoAssign';
 import { CommandError, type CommandContext } from './context';
 import { applyPoolReferees, preparePoolReferees, type PoolRefereePlan } from './refereeing';
+import { poolRefereeConflicts } from './poolReferees';
 import type { RunAcross } from './strips';
 
 export interface EventDayRefereesInput {
@@ -29,7 +30,8 @@ export interface EventDayRefereesInput {
 const SKIPPED = new Set(['no_pools', 'no_referees']);
 
 function plansOf(ctx: CommandContext, input: EventDayRefereesInput) {
-  const ids = [...new Set(input.competitionIds)];
+  // Ordre fixe : le résultat ne dépend pas de l'ordre de la demande
+  const ids = [...new Set(input.competitionIds)].sort();
   for (const id of ids)
     if (ctx.db.eventDays.getCompetitionDayId(id) !== input.dayId)
       throw new CommandError('invalid_input', 'Épreuve hors de la journée');
@@ -55,13 +57,58 @@ function plansOf(ctx: CommandContext, input: EventDayRefereesInput) {
   return { plans, skipped };
 }
 
-/** Un seul appel du moteur pour toutes les épreuves ; résultat rendu à chacune */
+/**
+ * Une poule à remplacer qui ne reçoit personne garde son arbitre : s'il est posé sur une autre
+ * épreuve, elle est retirée des poules à pourvoir, son arbitre réservé, et tout est résolu à
+ * nouveau (chaque tour retire au moins une poule).
+ */
 function solveTogether(ctx: CommandContext, dayId: string, plans: PoolRefereePlan[]) {
+  const links = ctx.db.eventDays.getLinks({ dayId });
+  const uid = (localId: string) => links[localId] ?? localId;
+  let current = plans;
+  for (;;) {
+    const solved = solveOnce(ctx, dayId, current);
+    const takenBy = new Map<string, Set<string>>();
+    for (const { plan, result } of solved)
+      for (const r of result.assignments.values())
+        takenBy.set(uid(r.id), (takenBy.get(uid(r.id)) ?? new Set()).add(plan.competitionId));
+    const stuck = new Set(
+      solved.flatMap(({ plan, result }) =>
+        plan.targets
+          .filter(
+            p =>
+              !p.matches.some(m => result.assignments.has(m.id)) &&
+              (p.referees ?? []).some(r =>
+                [...(takenBy.get(uid(r.id)) ?? [])].some(c => c !== plan.competitionId)
+              )
+          )
+          .map(p => p.id)
+      )
+    );
+    if (stuck.size === 0) return solved;
+    current = current.map(plan => ({
+      ...plan,
+      targets: plan.targets.filter(p => !stuck.has(p.id)),
+      keptReferees: new Set([
+        ...plan.keptReferees,
+        ...plan.targets
+          .filter(p => stuck.has(p.id))
+          .flatMap(p => (p.referees ?? []).map(r => r.id)),
+      ]),
+    }));
+  }
+}
+
+/** Un seul appel du moteur pour toutes les épreuves ; résultat rendu à chacune */
+function solveOnce(ctx: CommandContext, dayId: string, plans: PoolRefereePlan[]) {
   const repo = ctx.db.eventDays;
   const links = repo.getLinks({ dayId });
   const uid = (localId: string) => links[localId] ?? localId;
   const selected = new Set(plans.map(p => p.competitionId));
-  const outside = repo.getAssignments(dayId).filter(a => !selected.has(a.competitionId));
+  // Poules des épreuves cochées : résolues ici ; leurs matchs de tableau restent occupés
+  const outside = repo
+    .getAssignments(dayId)
+    .filter(a => !selected.has(a.competitionId) || a.kind !== 'pool');
 
   const views = plans.map(plan => {
     const busy = busyElsewhere(
@@ -78,7 +125,15 @@ function solveTogether(ctx: CommandContext, dayId: string, plans: PoolRefereePla
           .filter(r => r.status !== 'unavailable' && !busy[r.id] && !absent.has(r.id))
           .map(r => uid(r.id))
       ),
-      kept: new Set([...plan.keptReferees].map(uid)),
+      kept: new Set([
+        ...[...plan.keptReferees].map(uid),
+        // Assistants d'une poule à pourvoir, gardés quand l'épreuve n'en demande pas
+        ...(plan.rules.roles.assistant.pools
+          ? []
+          : plan.targets.flatMap(p =>
+              (plan.book?.pool(p.id) ?? []).filter(a => a.role === 'A').map(a => uid(a.refereeId))
+            )),
+      ]),
     };
   });
 
@@ -182,6 +237,42 @@ function localResult(
   };
 }
 
+/** Poules sans arbitre : arbitres neutres retenus par une autre épreuve cochée */
+function takenElsewhere(
+  ctx: CommandContext,
+  dayId: string,
+  solved: ReturnType<typeof solveTogether>
+): Map<string, string[]> {
+  const links = ctx.db.eventDays.getLinks({ dayId });
+  const uid = (localId: string) => links[localId] ?? localId;
+  const where = new Map<string, { competitionId: string; title: string; name: string }>();
+  for (const { plan, result } of solved)
+    for (const r of result.assignments.values())
+      where.set(uid(r.id), {
+        competitionId: plan.competitionId,
+        title: plan.comp.title,
+        name: `${r.firstName} ${r.lastName}`.trim(),
+      });
+  return new Map(
+    solved.map(({ plan, result }) => [
+      plan.competitionId,
+      plan.targets
+        .filter(p => !p.matches.some(m => result.assignments.has(m.id)))
+        .flatMap(p => {
+          const list = plan.candidates.flatMap(r => {
+            const at = where.get(uid(r.id));
+            if (!at || at.competitionId === plan.competitionId) return [];
+            if (poolRefereeConflicts(r, p, plan.rules.neutrality).length) return [];
+            return [`${at.name} (${at.title})`];
+          });
+          return list.length
+            ? [`Poule ${p.number} : arbitres possibles déjà pris : ${list.join(', ')}`]
+            : [];
+        }),
+    ])
+  );
+}
+
 export function assignEventDayReferees(
   ctx: CommandContext,
   input: EventDayRefereesInput,
@@ -199,6 +290,7 @@ export function assignEventDayReferees(
   };
   const ids = [...byId.keys()];
   // Lecture, résolution et écritures sans point d'attente : une seule transaction (ADR-0005)
+  const taken = takenElsewhere(ctx, input.dayId, solved);
   const results = input.dryRun
     ? ids.map(id => ({ competitionId: id, result: apply(ctx, id) }))
     : across(ctx, ids, { commandId: input.commandId }, apply).results;
@@ -206,6 +298,7 @@ export function assignEventDayReferees(
     dryRun: input.dryRun,
     competitions: results.map(r => ({
       ...r.result,
+      warnings: [...r.result.warnings, ...(taken.get(r.competitionId) ?? [])],
       competitionId: r.competitionId,
       title: byId.get(r.competitionId)!.plan.comp.title,
     })),

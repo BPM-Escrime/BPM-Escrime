@@ -16,12 +16,14 @@ import { entryRankOf } from '../fencers/entryRank';
 import {
   MatchingReferee,
   MatchingSlot,
+  neutralityConflicts,
   MatchingWeights,
   NeutralityCriterion,
   NeutralityRules,
   refereeLevelFromCategory,
   solveRefereeMatching,
 } from './refereeMatching';
+import { shareReferees } from './refereeGroups';
 import { extraRolesForRound, type ResolvedRefereeRoles } from './refereeingSettings';
 
 /** Rôle posé par la seconde passe */
@@ -249,6 +251,32 @@ export function autoAssignReferees<M extends AssignableMatch>(
     const groupOf = new Map<string, string>();
     const group = (slotId: string) => slotGroups.get(slotId);
     let slots = allSlots;
+    // Moins d'arbitres que de créneaux à plusieurs épreuves : chacun son épreuve dès le départ
+    if (options.reuseReferees && slotGroups.size > 0) {
+      const free = matchingRefs.filter(r => r.available !== false);
+      if (slots.length > free.length) {
+        const byId = new Map(slots.map(sl => [sl.id, sl]));
+        const share = shareReferees(
+          slots.map(sl => ({ id: sl.id, group: slotGroups.get(sl.id) ?? '' })),
+          free.map(r => r.id),
+          (refereeId, slotId) => {
+            const sl = byId.get(slotId)!;
+            const ref = refOf.get(refereeId)!;
+            if (sl.lockedRefereeId === refereeId) return true;
+            if (sl.excludedRefereeIds?.has(refereeId)) return false;
+            const rules = { ...options.neutrality, ...sl.neutrality };
+            return neutralityConflicts(ref, sl, rules).length === 0;
+          }
+        );
+        slots = slots.map(sl => {
+          const other = [...share].filter(([, g]) => g !== slotGroups.get(sl.id)).map(([id]) => id);
+          return {
+            ...sl,
+            excludedRefereeIds: new Set([...(sl.excludedRefereeIds ?? []), ...other]),
+          };
+        });
+      }
+    }
     let res: ReturnType<typeof solveRefereeMatching> | null = null;
     for (;;) {
       if (slots.length === 0) return covered;

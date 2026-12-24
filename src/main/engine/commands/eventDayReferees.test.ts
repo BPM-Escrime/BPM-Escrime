@@ -89,7 +89,8 @@ d('assignEventDayReferees (#2427)', () => {
       day.id,
       comps.map(c => c.id)
     );
-    expect(names(r)).toEqual([['Bob'], ['Ana']]);
+    const of = (id: string) => names(r)[r.competitions.findIndex(c => c.competitionId === id)];
+    expect([of(comps[0].id), of(comps[1].id)]).toEqual([['Bob'], ['Ana']]);
     expect(r.competitions.flatMap(c => c.unassigned)).toEqual([]);
   });
 
@@ -151,5 +152,135 @@ d('assignEventDayReferees (#2427)', () => {
     await expect(assign(day.id, [comps[0].id, 'inconnue'])).rejects.toMatchObject({
       code: 'invalid_input',
     });
+  });
+
+  it('même résultat quel que soit l’ordre des épreuves cochées', async () => {
+    const { day, comps } = await setup(
+      [
+        ['A', 'C'],
+        ['B', 'D'],
+      ],
+      [
+        { name: 'Ana', club: 'Z' },
+        { name: 'Bob', club: 'B' },
+      ]
+    );
+    const r = await assign(day.id, [comps[1].id, comps[0].id]);
+    expect(r.competitions.flatMap(c => c.unassigned)).toEqual([]);
+  });
+
+  it('manque : nomme l’arbitre possible retenu par l’autre épreuve', async () => {
+    const { day, comps } = await setup(
+      [
+        ['A', 'C'],
+        ['A', 'C'],
+      ],
+      [{ name: 'Ana', club: 'Z' }]
+    );
+    const r = await assign(
+      day.id,
+      comps.map(c => c.id)
+    );
+    expect(r.competitions.flatMap(c => c.warnings).join()).toContain(
+      'arbitres possibles déjà pris : Ana X (Épée'
+    );
+  });
+
+  it('remplacement : un arbitre gardé faute de remplaçant n’est pas posé ailleurs', async () => {
+    const { day, comps } = await setup(
+      [
+        ['A', 'C'],
+        ['B', 'D'],
+      ],
+      [{ name: 'Ana', club: 'Z' }]
+    );
+    await assign(day.id, [comps[0].id]);
+    const r = await assign(
+      day.id,
+      comps.map(c => c.id),
+      { replace: true }
+    );
+    const holders = comps.map(c =>
+      db
+        .getPoolsByPhase(db.getPhasesByCompetition(c.id)[0].id)
+        .some(p => (p.referees?.length ?? 0) > 0)
+    );
+    expect(holders.filter(Boolean)).toHaveLength(1);
+    expect(r.competitions).toHaveLength(2);
+  });
+
+  it('neutralité de chaque épreuve appliquée à ses poules', async () => {
+    const { day, comps } = await setup(
+      [
+        ['A', 'C'],
+        ['A', 'C'],
+      ],
+      [
+        { name: 'Ana', club: 'A' },
+        { name: 'Zoé', club: 'A' },
+      ]
+    );
+    await call('setRefereeingSettings', {
+      competitionId: comps[1].id,
+      neutrality: { club: false, nationality: false, region: false },
+    });
+    const r = await assign(
+      day.id,
+      comps.map(c => c.id)
+    );
+    const served = new Map(r.competitions.map(c => [c.competitionId, c.assignments.length]));
+    expect(served.get(comps[0].id)).toBe(0);
+    expect(served.get(comps[1].id)).toBeGreaterThan(0);
+  });
+
+  it('assistants selon le réglage de chaque épreuve', async () => {
+    const { day, comps } = await setup(
+      [
+        ['A', 'C'],
+        ['A', 'C'],
+      ],
+      ['Ana', 'Bob', 'Cid', 'Dan', 'Eve', 'Fay'].map(name => ({ name, club: 'Z' }))
+    );
+    await call('setRefereeingSettings', {
+      competitionId: comps[0].id,
+      roles: { assistant: { pools: true } },
+    });
+    const r = await assign(
+      day.id,
+      comps.map(c => c.id)
+    );
+    const roles = new Map(
+      r.competitions.map(c => [c.competitionId, c.assignments.filter(a => a.role === 'A').length])
+    );
+    expect(roles.get(comps[0].id)).toBe(2);
+    expect(roles.get(comps[1].id)).toBe(0);
+    const all = r.competitions.flatMap(c => c.assignments.map(a => a.referee));
+    expect(new Set(all).size).toBe(all.length);
+  });
+
+  it('arbitre absent ou non lié à l’épreuve : pas candidat', async () => {
+    const { day, comps } = await setup(
+      [
+        ['A', 'C'],
+        ['A', 'C'],
+      ],
+      [{ name: 'Ana', club: 'Z' }]
+    );
+    const [ref] = db.eventDays.listReferees(day.id);
+    await call('setDayRefereeCompetitions', {
+      dayRefereeId: ref.id,
+      competitionIds: [comps[1].id],
+    });
+    const linked = await assign(
+      day.id,
+      comps.map(c => c.id),
+      { dryRun: true }
+    );
+    expect(linked.competitions.flatMap(c => c.assignments).length).toBeGreaterThan(0);
+    expect(
+      linked.competitions.find(c => c.competitionId === comps[0].id)?.assignments ?? []
+    ).toEqual([]);
+    await call('setDayRefereeCheckIn', { dayRefereeId: ref.id, present: false });
+    await expect(assign(day.id, [comps[1].id])).rejects.toMatchObject({ code: 'no_referees' });
   });
 });

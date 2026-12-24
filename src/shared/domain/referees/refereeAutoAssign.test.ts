@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { autoAssignReferees } from './refereeAutoAssign';
 import { solveRefereeMatching } from './refereeMatching';
+import { shareReferees } from './refereeGroups';
 import type { Fencer, Match, Pool, Referee } from '../../types';
 import { MatchStatus } from '../../types';
 
@@ -227,5 +228,24 @@ describe('résolution commune de plusieurs épreuves (docs/adr/0114)', () => {
       { neutrality: rules }
     );
     expect([...res.assignments]).toEqual([['libre', 'r1']]);
+  });
+});
+
+describe('shareReferees (docs/adr/0114)', () => {
+  const slots = [
+    { id: 'a1', group: 'a' },
+    { id: 'b1', group: 'b' },
+  ];
+  const can = (ref: string, slot: string) => ref === 'polyvalent' || slot === 'a1';
+
+  it('partage complet quel que soit l’ordre', () => {
+    for (const refs of [
+      ['polyvalent', 'fixe'],
+      ['fixe', 'polyvalent'],
+    ])
+      expect(Object.fromEntries(shareReferees(slots, refs, can))).toEqual({
+        fixe: 'a',
+        polyvalent: 'b',
+      });
   });
 });
