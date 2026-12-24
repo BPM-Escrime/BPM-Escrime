@@ -5,7 +5,7 @@ import {
   defaultSettings,
   getFallbackCompetitionSettings,
 } from './defaults';
-import { createDefaultCustomFormula } from '../../utils/tournamentTemplates';
+import { createDefaultCustomFormula } from './defaultCustomFormula';
 import { deriveSettingsFromFormula } from './customFormulaSettings';
 
 describe('buildDefaultCompetitionSettings', () => {

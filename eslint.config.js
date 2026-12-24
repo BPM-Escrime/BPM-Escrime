@@ -22,9 +22,9 @@ const NO_FEATURES = {
     'src/features est une couche d’interface : src/main, src/shared et src/database ne l’importent pas (docs/adr/0004). Déplacer la règle dans src/shared/domain.',
 };
 const NO_APP_IN_DOMAIN = {
-  regex: String.raw`^(react|react-dom|electron|zustand)(/|$)|^(node:)?(fs|path|os|crypto|child_process|net|http|https|dgram|worker_threads)(/|$)|(^|/)(database|main|renderer|features)(/|$)|^@(database|main|renderer)/`,
+  regex: String.raw`^(react|react-dom|electron|zustand)(/|$)|^(node:)?(fs|path|os|crypto|child_process|net|http|https|dgram|worker_threads)(/|$)|(^|/)(database|main|renderer|features|utils)(/|$)|^@(database|main|renderer)/`,
   message:
-    'Domaine pur (docs/adr/0002) : ni React, ni Electron, ni Node, ni base, ni main, ni interface. Injecter la dépendance en paramètre.',
+    'Domaine pur (docs/adr/0002) : ni React, ni Electron, ni Node, ni base, ni main, ni interface, ni shared/utils. Injecter la dépendance en paramètre.',
 };
 const LAYER_FILES = ['src/main/**/*.ts', 'src/shared/**/*.ts', 'src/database/**/*.ts'];
 const LAYER_TESTS = ['**/*.test.ts', '**/__tests__/**'];

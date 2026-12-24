@@ -14,7 +14,7 @@ import {
   CustomPoolRoundConfig,
   Weapon,
 } from '../../types';
-import { createDefaultCustomFormula } from '../../utils/tournamentTemplates';
+import { createDefaultCustomFormula } from './defaultCustomFormula';
 import { flatSettingsOf, formulaFromCustom, legacyCustomView, legacyFormulaOf } from './formulaV2';
 import { getCoherenceIssues, CoherenceIssue } from './formulaCoherence';
 import {

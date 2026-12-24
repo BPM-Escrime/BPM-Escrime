@@ -14,7 +14,7 @@ import {
 } from '../../types';
 import { buildDefaultCompetitionSettings } from './defaults';
 import { deriveSettingsFromFormula } from './customFormulaSettings';
-import { createDefaultCustomFormula } from '../../utils/tournamentTemplates';
+import { createDefaultCustomFormula } from './defaultCustomFormula';
 import { draftFromSettings, draftToSettings } from './formulaDraft';
 import { normalizeCustomFormula } from './formulaFrieze';
 import {
