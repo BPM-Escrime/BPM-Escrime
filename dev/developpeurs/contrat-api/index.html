@@ -4368,6 +4368,11 @@ Ne plus ajouter d'appel direct à <code>window.electronAPI</code> pour une opér
 <td><code>list_score_audit</code>, <code>list_referee_comments</code>, <code>get_competition_stats</code></td>
 </tr>
 <tr>
+<td><code>listScoreAuthors</code></td>
+<td>requête (<code>competition:read</code>, outil MCP <code>list_score_authors</code>) — par match, origine et identifiant de compte de la dernière saisie du score (<a href="../adr/0109-auteur-saisie-score/">ADR-0109</a>)</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>replaceSimulatedMatchEvents</code></td>
 <td>commande (<code>score:write</code>) — événements simulés du remplissage automatique (durée, touches, cartons) remplacés d'un bloc, <code>null</code> les efface ; <code>found</code> faux : match pas encore en base ; données d'essai, pas de journal (<code>src/shared/api/contractSimulation.ts</code>)</td>
 <td>—</td>
