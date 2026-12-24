@@ -271,7 +271,8 @@ Matériel possédé par le club, suivi par **fiche** (un modèle, plusieurs exem
 - **Enregistrer le retour** : date de retour (maintenant par défaut), **état au retour**, qui
   devient l'état de la fiche, remarque. Un retour ne peut pas précéder le prêt.
 - **Matériel prêté par élève** : prêts en cours regroupés par élève. L'icône imprimante d'une ligne
-  produit la fiche PDF de cet élève, avec zones de signature du prêteur et de l'emprunteur. Menu
+  produit la fiche PDF de cet élève, avec le logo du club et les encarts de signature du prêteur et
+  de l'emprunteur. Menu
   **Par élève** : fiches de tous les élèves (une par page) ou tableau élèves × matériel (PDF, CSV,
   Excel).
 - **Prêts en retard** : prêt en cours dont la date de retour prévue est dépassée (badge, compteur).

@@ -102,10 +102,11 @@ const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 type LendTarget = { item: ClubItem } | null;
 type ReturnTarget = { loan: ClubLoan } | null;
 
-export const ClubInventoryPanel: React.FC<{ clubId: string; clubName?: string }> = ({
-  clubId,
-  clubName: ownName,
-}) => {
+export const ClubInventoryPanel: React.FC<{
+  clubId: string;
+  clubName?: string;
+  clubLogo?: string;
+}> = ({ clubId, clubName: ownName, clubLogo }) => {
   const { t } = useTranslation();
   const { showToast } = useToast();
   // Prêteur des contrats : le nom du club, sinon le nom par défaut affiché partout (#2918)
@@ -397,6 +398,7 @@ export const ClubInventoryPanel: React.FC<{ clubId: string; clubName?: string }>
   const sheetLabels = (): LoanSheetLabels => ({
     title: t('clubInventory.by_member_sheet_title'),
     club: clubName,
+    logo: clubLogo,
     item: t('clubInventory.name'),
     category: t('clubInventory.category'),
     number: t('clubInventory.by_member_number'),

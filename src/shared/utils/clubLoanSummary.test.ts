@@ -87,6 +87,15 @@ describe('clubLoanSummary', () => {
     expect(html.match(/Signature emprunteur/g)).toHaveLength(g.length);
   });
 
+  it('affiche le logo du club, refuse une source non image', () => {
+    const g = groupOpenLoansByMember(loans, items);
+    const png = 'data:image/png;base64,iVBORw0KGgo=';
+    const withLogo = buildMemberLoanSheetsHtml(g, { ...sheetLabels, logo: png }, '2026-12-19');
+    expect(withLogo).toContain(`src="${png}"`);
+    const bad = { ...sheetLabels, logo: 'javascript:alert(1)' };
+    expect(buildMemberLoanSheetsHtml(g, bad, '2026-12-19')).not.toContain('<img');
+  });
+
   it('échappe le HTML des fiches', () => {
     const g = groupOpenLoansByMember([loan('l', 'i1', 'm', '<b>x</b>')], items);
     const html = buildMemberLoanSheetsHtml(g, sheetLabels, '2026-12-19');

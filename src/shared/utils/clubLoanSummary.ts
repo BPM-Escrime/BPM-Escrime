@@ -120,6 +120,8 @@ export function buildLoanMatrix(
 export interface LoanSheetLabels {
   title: string;
   club: string;
+  /** Logo du club (data URL image) ; ignoré sinon */
+  logo?: string;
   item: string;
   category: string;
   number: string;
@@ -137,6 +139,8 @@ export interface LoanSheetLabels {
   formatDate: (iso: string) => string;
 }
 
+const IMG_RE = /^data:image\/(png|jpeg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/;
+
 const STYLE = `
   body { font-family: Arial, Helvetica, sans-serif; color: #111; margin: 24px; font-size: 13px; }
   section.sheet { page-break-after: always; }
@@ -147,8 +151,8 @@ const STYLE = `
   th, td { border: 1px solid #999; padding: 6px 10px; text-align: left; vertical-align: top; }
   th { background: #f2f2f2; }
   .sign { display: flex; gap: 32px; margin-top: 32px; break-inside: avoid; }
-  .sign div { flex: 1; }
-  .sign-line { border-bottom: 1px solid #111; height: 72px; margin-bottom: 6px; }
+  .sign div { flex: 1; border: 1px solid #111; min-height: 100px; padding: 8px 10px; }
+  .logo { float: right; max-height: 18mm; max-width: 30mm; object-fit: contain; }
   .printed { color: #555; font-size: 11px; }`;
 
 /** Fiches d'élèves : une page A4 par élève, prête pour la boîte d'impression */
@@ -158,6 +162,8 @@ export function buildMemberLoanSheetsHtml(
   today: string
 ): string {
   const e = escapeHtml;
+  const logo =
+    labels.logo && IMG_RE.test(labels.logo) ? `<img class="logo" src="${labels.logo}" alt="">` : '';
   const sheets = groups
     .map(g => {
       const body =
@@ -173,12 +179,13 @@ export function buildMemberLoanSheetsHtml(
       .join('\n    ')}
   </table>`;
       return `<section class="sheet">
+  ${logo}
   <h1>${e(labels.title)}</h1>
   <h2>${e(g.memberName ?? labels.deletedName)} — ${e(labels.club)}</h2>
   ${body}
   <div class="sign">
-    <div><div class="sign-line"></div>${e(labels.signLender)}</div>
-    <div><div class="sign-line"></div>${e(labels.signBorrower)}</div>
+    <div>${e(labels.signLender)}</div>
+    <div>${e(labels.signBorrower)}</div>
   </div>
   <p class="printed">${e(labels.printedOn)} ${e(today)}</p>
 </section>`;
