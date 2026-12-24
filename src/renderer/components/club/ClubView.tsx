@@ -379,7 +379,9 @@ const ClubSpace: React.FC<{
         {tab === 'stats' && <ClubStatsPanel clubId={clubId} settings={settings} />}
         {tab === 'exercises' && <ClubExercisesPanel clubId={clubId} />}
         {tab === 'choreographies' && <ClubChoreographiesPanel clubId={clubId} />}
-        {tab === 'inventory' && <ClubInventoryPanel clubId={clubId} clubName={settings.name} />}
+        {tab === 'inventory' && (
+          <ClubInventoryPanel clubId={clubId} clubName={settings.name} clubLogo={settings.logo} />
+        )}
       </section>
 
       <ClubTour
