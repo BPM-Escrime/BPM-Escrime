@@ -170,6 +170,7 @@ describe('WsClient : coupures', () => {
   it.each([
     ['installServerUpdate', {}],
     ['restoreServerBackup', { name: 'x.bpm' }],
+    ['createServerBackup', {}],
   ] as const)('%s : délai long, pas le délai courant (ADR-0095, ADR-0106)', async (op, input) => {
     const { socket } = fakeSocket(true);
     const client = new WsClient(socket, { timeoutMs: 20 });

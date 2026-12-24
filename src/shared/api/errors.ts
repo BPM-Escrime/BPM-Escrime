@@ -232,6 +232,10 @@ export const ERRORS = {
     'conflict',
     'Restauration impossible : le serveur est utilisé (épreuve, tablettes ou autre session)'
   ),
+  backup_no_space: e(
+    'conflict',
+    'Sauvegarde impossible : espace disque insuffisant sur le dossier de sauvegarde (ou mesure indisponible)'
+  ),
   remote_not_running: e('rule', 'Saisie distante de l’épreuve non démarrée'),
   remote_already_running: e('rule', 'Saisie distante de l’épreuve déjà démarrée'),
   port_in_use: e('rule', 'Port d’écoute déjà utilisé'),

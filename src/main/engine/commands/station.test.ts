@@ -64,6 +64,7 @@ const mcpStatus: McpStatus = {
 
 const auditRecord = vi.fn();
 const installCalls: (string | null)[] = [];
+const createCalls: { account?: string | null; sessionId?: string | null }[] = [];
 const restoreCalls: { name: string; account?: string | null; sessionId?: string | null }[] = [];
 
 function stationPort(): StationPort {
@@ -73,6 +74,10 @@ function stationPort(): StationPort {
     disk: { usage: () => measureDisk(dir) },
     backups: {
       list: () => {
+        throw new CommandError('unavailable', 'Réservée à l’image Raspberry Pi');
+      },
+      create: async (caller?: { account: string | null; sessionId: string | null }) => {
+        createCalls.push({ ...caller });
         throw new CommandError('unavailable', 'Réservée à l’image Raspberry Pi');
       },
       restore: async (
@@ -421,6 +426,12 @@ d('Poste : réglages', () => {
     await refusal(op('restoreServerBackup', { name: 'a.bpm' }));
     expect(restoreCalls[1]).toMatchObject({ account: null, sessionId: null });
     expect((await refusal(op('listServerBackups'))).code).toBe('unavailable');
+    // Création à la demande : compte auteur transmis, jamais de session ni de chemin
+    createCalls.length = 0;
+    await refusal(op('createServerBackup', {}, station));
+    expect(createCalls).toEqual([
+      { account: '3f2b8e1a-0c1d-4e5f-9a6b-7c8d9e0f1a2b', sessionId: null },
+    ]);
   });
 
   describe('assistant de premier démarrage (docs/adr/0099 § 8)', () => {
@@ -921,8 +932,8 @@ describe('contrat du poste', () => {
       operationPermissions(contract[n]).every(p => p === 'station:admin') && !(n in fileOperations)
   );
 
-  it('95 opérations (dont 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage_accounts, tous avec un gestionnaire', () => {
-    expect(ops).toHaveLength(95);
+  it('96 opérations (dont 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage_accounts, tous avec un gestionnaire', () => {
+    expect(ops).toHaveLength(96);
     for (const name of Object.keys(contract) as OperationName[]) {
       if (operationPermissions(contract[name]).every(p => p === 'station:manage_accounts')) {
         expect(typeof handlers[name], name).toBe('function');

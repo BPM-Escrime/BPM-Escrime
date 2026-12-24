@@ -5361,7 +5361,9 @@
     "update_refused": "Actualització rebutjada: paquet, suma de verificació o còpia de seguretat en causa (detalls al registre del servidor).",
     "unavailable": "Funció no disponible: servidor inaccessible, temps esgotat o mode no admès.",
     "restore_refused": "Restauració rebutjada: còpia desconeguda o inutilitzable. No s'ha substituït res.",
-    "restore_busy": "Servidor en ús: tancar la competició, aturar el servidor remot, desconnectar les altres sessions i esperar el final d'una actualització pendent abans de restaurar."
+    "restore_busy": "Servidor en ús: tancar la competició, aturar el servidor remot, desconnectar les altres sessions i esperar el final d'una actualització pendent abans de restaurar.",
+    "backup_no_space": "Espai de disc insuficient per copiar la base (o mesura no disponible). Allibereu espai i torneu-ho a provar.",
+    "backup_write_failed": "No s'ha pogut escriure la còpia. No s'ha conservat res."
   },
   "firstSetup": {
     "title": "Primer inici del servidor",
@@ -5480,7 +5482,12 @@
     "backups_cancel": "Cancel·la",
     "backups_restoring": "Restaurant…",
     "backups_done": "Còpia restaurada: el servidor es reinicia, la consola tornarà a estar disponible d'aquí a un moment.",
-    "backups_failed": "Restauració impossible: {{error}}"
+    "backups_failed": "Restauració impossible: {{error}}",
+    "backups_kind_manual": "A petició",
+    "backups_create": "Crea una còpia ara",
+    "backups_creating": "Còpia en curs…",
+    "backups_created": "Còpia creada.",
+    "backups_create_failed": "Còpia impossible: {{error}}"
   },
   "a11y": {
     "pool_size_min": "Mida mínima de poule",

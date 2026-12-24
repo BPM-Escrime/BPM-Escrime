@@ -43,6 +43,8 @@ const UPDATE_ERROR_KEYS = {
   unavailable: 'apiError.unavailable',
   restore_refused: 'apiError.restore_refused',
   restore_busy: 'apiError.restore_busy',
+  backup_no_space: 'apiError.backup_no_space',
+  write_failed: 'apiError.backup_write_failed',
 } as const;
 
 const updateErrorText = (e: unknown, t: (key: string) => string): string => {
@@ -145,6 +147,21 @@ export const StationServerSettings: React.FC = () => {
         setUpdateMsg(t('clientServer.update_failed', { error: updateErrorText(e, t) }))
       )
       .finally(() => setUpdateBusy(false));
+  };
+
+  const createBackup = () => {
+    setBackupBusy(true);
+    setBackupMsg(t('clientServer.backups_creating'));
+    stationApi.backups
+      .create()
+      .then(() => {
+        setBackupMsg(t('clientServer.backups_created'));
+        return stationApi.backups.list().then(setBackups);
+      })
+      .catch((e: unknown) =>
+        setBackupMsg(t('clientServer.backups_create_failed', { error: updateErrorText(e, t) }))
+      )
+      .finally(() => setBackupBusy(false));
   };
 
   const restoreBackup = (b: ServerBackupView) => {
@@ -288,9 +305,12 @@ export const StationServerSettings: React.FC = () => {
           </Button>
         </div>
       )}
-      {update?.supported && backups.length > 0 && (
+      {update?.supported && (
         <div data-testid="server-backups">
           <p style={HINT}>{t('clientServer.backups_title')}</p>
+          <Button type="button" variant="secondary" disabled={backupBusy} onClick={createBackup}>
+            {t('clientServer.backups_create')}
+          </Button>
           <ul style={HINT}>
             {backups.map(b => (
               <li key={b.name}>

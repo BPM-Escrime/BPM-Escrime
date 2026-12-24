@@ -5361,7 +5361,9 @@
     "update_refused": "Mise à jour refusée : paquet, empreinte ou sauvegarde en cause (détail dans le journal du serveur).",
     "unavailable": "Fonction indisponible : serveur injoignable, délai dépassé ou mode non pris en charge.",
     "restore_refused": "Restauration refusée : copie inconnue ou inutilisable. Rien n'a été remplacé.",
-    "restore_busy": "Serveur utilisé : fermer l'épreuve, arrêter le serveur distant, déconnecter les autres sessions et attendre la fin d'une éventuelle mise à jour avant de restaurer."
+    "restore_busy": "Serveur utilisé : fermer l'épreuve, arrêter le serveur distant, déconnecter les autres sessions et attendre la fin d'une éventuelle mise à jour avant de restaurer.",
+    "backup_no_space": "Espace disque insuffisant pour sauvegarder la base (ou mesure indisponible). Libérer de la place puis réessayer.",
+    "backup_write_failed": "Écriture de la sauvegarde impossible. Rien n'a été conservé."
   },
   "firstSetup": {
     "title": "Premier démarrage du serveur",
@@ -5480,7 +5482,12 @@
     "backups_cancel": "Annuler",
     "backups_restoring": "Restauration en cours…",
     "backups_done": "Copie restaurée : le serveur redémarre, la console sera de nouveau disponible dans un instant.",
-    "backups_failed": "Restauration impossible : {{error}}"
+    "backups_failed": "Restauration impossible : {{error}}",
+    "backups_kind_manual": "Sauvegarde à la demande",
+    "backups_create": "Créer une sauvegarde maintenant",
+    "backups_creating": "Sauvegarde en cours…",
+    "backups_created": "Sauvegarde créée.",
+    "backups_create_failed": "Sauvegarde impossible : {{error}}"
   },
   "a11y": {
     "pool_size_min": "Taille minimale de poule",

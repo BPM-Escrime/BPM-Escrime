@@ -32,8 +32,14 @@ async function writeAtomic(target: string, write: (tmp: string) => Promise<void>
   fs.mkdirSync(path.dirname(target), { recursive: true });
   const tmp = `${target}.tmp`;
   fs.rmSync(tmp, { force: true });
-  await write(tmp);
-  fs.renameSync(tmp, target);
+  try {
+    await write(tmp);
+    fs.renameSync(tmp, target);
+  } catch (e) {
+    // Aucun fichier partiel ne reste (copie datée : le nom ne sera jamais réécrit)
+    fs.rmSync(tmp, { force: true });
+    throw e;
+  }
 }
 
 export interface AutosaveOptions {
@@ -95,7 +101,11 @@ export const PRE_UPDATE_BACKUP_KEEP = 3;
 export const PRE_RESTORE_BACKUP_DIR = 'avant-restauration';
 export const PRE_RESTORE_BACKUP_KEEP = 3;
 
-export type ServerBackupKind = 'update' | 'restore';
+/** Copies créées à la demande depuis la console (ADR-0107 § 2) */
+export const MANUAL_BACKUP_DIR = 'a-la-demande';
+export const MANUAL_BACKUP_KEEP = 10;
+
+export type ServerBackupKind = 'update' | 'restore' | 'manual';
 
 const KINDS: Record<ServerBackupKind, { dir: string; prefix: string; keep: number }> = {
   update: {
@@ -107,6 +117,11 @@ const KINDS: Record<ServerBackupKind, { dir: string; prefix: string; keep: numbe
     dir: PRE_RESTORE_BACKUP_DIR,
     prefix: 'BPM-Escrime-avant-restauration-',
     keep: PRE_RESTORE_BACKUP_KEEP,
+  },
+  manual: {
+    dir: MANUAL_BACKUP_DIR,
+    prefix: 'BPM-Escrime-a-la-demande-',
+    keep: MANUAL_BACKUP_KEEP,
   },
 };
 const dateStamp = (now: Date) => now.toISOString().replace(/[:.]/g, '-');
@@ -140,6 +155,17 @@ export function pruneDatedBackups(
     .readdirSync(folder)
     .filter(n => isDated(kind, n))
     .sort();
+  if (kind === 'manual') {
+    // ADR-0107 § 2 : la copie créée compte dans les `keep` et n'est jamais retirée, même la plus
+    // ancienne par son nom (horloge reculée)
+    const others = names.filter(n => n !== protect);
+    const room = KINDS[kind].keep - (protect && names.includes(protect) ? 1 : 0);
+    for (const name of others.slice(0, Math.max(0, others.length - Math.max(0, room)))) {
+      fs.rmSync(path.join(folder, name), { force: true });
+    }
+    return;
+  }
+  // ADR-0106 § 4 : les `keep` plus récentes ; la copie choisie n'est jamais retirée
   const old = names.slice(0, Math.max(0, names.length - KINDS[kind].keep));
   for (const name of old) {
     if (name !== protect) fs.rmSync(path.join(folder, name), { force: true });
@@ -175,6 +201,30 @@ export function runPreRestoreBackup(
   return writeDatedBackup('restore', db, userDataPath, documentsPath, now());
 }
 
+/** Dossier des copies à la demande, créé s'il manque (Pi neuf : la mesure d'espace en a besoin, ADR-0107 § 3) */
+export function ensureManualBackupDir(userDataPath: string, documentsPath: string): string {
+  const dir = path.join(resolveBackupDir(userDataPath, documentsPath).dir, MANUAL_BACKUP_DIR);
+  fs.mkdirSync(dir, { recursive: true });
+  return dir;
+}
+
+/**
+ * Copie à la demande (ADR-0107 § 2) : fichier daté, puis rotation (les `MANUAL_BACKUP_KEEP` plus
+ * récentes) qui protège la copie créée, même si l'horloge a reculé. Renvoie son nom.
+ */
+export async function runManualBackup(
+  db: AutosaveSource,
+  userDataPath: string,
+  documentsPath: string,
+  now: () => Date = () => new Date()
+): Promise<string> {
+  ensureManualBackupDir(userDataPath, documentsPath);
+  const target = await writeDatedBackup('manual', db, userDataPath, documentsPath, now());
+  const name = path.basename(target);
+  pruneDatedBackups('manual', userDataPath, documentsPath, name);
+  return name;
+}
+
 export interface ServerBackupEntry {
   name: string;
   kind: ServerBackupKind;
@@ -183,7 +233,7 @@ export interface ServerBackupEntry {
   size: number;
 }
 
-/** Copies des deux dossiers, les plus récentes d'abord. Seul un nom de cette liste est restaurable. */
+/** Copies des trois dossiers, les plus récentes d'abord. Seul un nom de cette liste est restaurable. */
 export function listServerBackups(
   userDataPath: string,
   documentsPath: string

@@ -5361,7 +5361,9 @@
     "update_refused": "更新被拒絕：套件、校驗碼或備份有問題（詳情見伺服器日誌）。",
     "unavailable": "功能無法使用：伺服器無法連線、逾時或不支援此模式。",
     "restore_refused": "還原被拒：備份不明或無法使用，未替換任何資料。",
-    "restore_busy": "伺服器使用中：還原前請先關閉賽事、停止遠端伺服器、中斷其他連線，並等待待處理的更新完成。"
+    "restore_busy": "伺服器使用中：還原前請先關閉賽事、停止遠端伺服器、中斷其他連線，並等待待處理的更新完成。",
+    "backup_no_space": "磁碟空間不足，無法備份資料庫（或無法量度）。請釋出空間後重試。",
+    "backup_write_failed": "無法寫入備份，未保留任何內容。"
   },
   "firstSetup": {
     "title": "伺服器首次啟動",
@@ -5480,7 +5482,12 @@
     "backups_cancel": "取消",
     "backups_restoring": "還原中⋯",
     "backups_done": "備份已還原：伺服器正在重新啟動，控制台稍後即可再用。",
-    "backups_failed": "無法還原：{{error}}"
+    "backups_failed": "無法還原：{{error}}",
+    "backups_kind_manual": "按需備份",
+    "backups_create": "立即建立備份",
+    "backups_creating": "備份中⋯",
+    "backups_created": "備份已建立。",
+    "backups_create_failed": "無法備份：{{error}}"
   },
   "a11y": {
     "pool_size_min": "分組最少人數",

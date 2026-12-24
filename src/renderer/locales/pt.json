@@ -5361,7 +5361,9 @@
     "update_refused": "Atualização recusada: pacote, soma de verificação ou cópia de segurança em causa (detalhes no registo do servidor).",
     "unavailable": "Função indisponível: servidor inacessível, tempo esgotado ou modo não suportado.",
     "restore_refused": "Restauro recusado: cópia desconhecida ou inutilizável. Nada foi substituído.",
-    "restore_busy": "Servidor em uso: fechar a competição, parar o servidor remoto, desligar as outras sessões e aguardar o fim de uma atualização pendente antes de restaurar."
+    "restore_busy": "Servidor em uso: fechar a competição, parar o servidor remoto, desligar as outras sessões e aguardar o fim de uma atualização pendente antes de restaurar.",
+    "backup_no_space": "Espaço em disco insuficiente para copiar a base (ou medição indisponível). Liberte espaço e tente de novo.",
+    "backup_write_failed": "Não foi possível escrever a cópia. Nada foi guardado."
   },
   "firstSetup": {
     "title": "Primeiro arranque do servidor",
@@ -5480,7 +5482,12 @@
     "backups_cancel": "Cancelar",
     "backups_restoring": "A restaurar…",
     "backups_done": "Cópia restaurada: o servidor está a reiniciar, a consola voltará a estar disponível dentro de instantes.",
-    "backups_failed": "Restauro impossível: {{error}}"
+    "backups_failed": "Restauro impossível: {{error}}",
+    "backups_kind_manual": "A pedido",
+    "backups_create": "Criar uma cópia agora",
+    "backups_creating": "Cópia em curso…",
+    "backups_created": "Cópia criada.",
+    "backups_create_failed": "Cópia impossível: {{error}}"
   },
   "a11y": {
     "pool_size_min": "Tamanho mínimo da poule",

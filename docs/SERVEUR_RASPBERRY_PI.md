@@ -59,10 +59,22 @@ Le retour arrière ne restaure pas les données. La sauvegarde faite avant la mi
 (fichier daté, les 3 plus récentes, dossier `avant-mise-a-jour/` du dossier de sauvegarde) ; sa restauration depuis la
 console est décrite ci-dessous. Les causes sont écrites dans le journal ordinaire : `journalctl -t bpm-escrime-update`.
 
+### Créer une sauvegarde depuis la console
+
+Dans la section « Sauvegardes du serveur », le bouton « Créer une sauvegarde maintenant » (compte `admin`) fait une copie
+datée de la base dans le dossier `a-la-demande/` du dossier de sauvegarde ; les 10 plus récentes sont gardées. Elle ne
+demande rien au serveur (épreuves et tablettes continuent), mais elle est refusée s'il reste moins de trois fois la taille
+de la base d'espace libre, ou pendant une restauration. La copie apparaît dans la liste et se restaure comme les autres.
+
+Pour déplacer les épreuves vers un autre Raspberry Pi, utiliser l'archive chiffrée (Paramètres → confidentialité, export
+de toute la base avec mot de passe) puis son ouverture sur le nouveau Pi. Deux limites restent à vérifier sur un Pi réel : un
+fichier de plus de 750 Ko environ peut dépasser la taille de message du navigateur, et l'ouverture d'une archive peut
+remplacer les réglages du Pi neuf.
+
 ### Restaurer une sauvegarde depuis la console
 
 Dans la console web (Paramètres → mode serveur), la liste « Sauvegardes du serveur » montre les copies d'avant mise à
-jour et d'avant restauration (les 3 plus récentes de chaque sorte). Un compte `admin` peut en restaurer une :
+jour et d'avant restauration (les 3 plus récentes de chaque sorte) et celles faites à la demande. Un compte `admin` peut en restaurer une :
 
 - **Restauré** : tout le contenu de la base (épreuves, tireurs, salles et appareils, Mode Club…) revient à l'état de la copie.
 - **Conservé** : les réglages du poste et les comptes gardent leurs valeurs d'aujourd'hui. Une personne effacée ou
