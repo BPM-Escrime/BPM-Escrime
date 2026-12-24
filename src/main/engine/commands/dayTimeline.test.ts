@@ -9,7 +9,7 @@ import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
 import { Category, FencerStatus, Gender, MatchStatus, Weapon } from '../../../shared/types';
 import { DEFAULT_STRIP_RULE } from '../../../shared/domain/planning/stripRules';
 import type { DayLiveArena, DayStripBoard, DayTimeline } from '../../../shared/types/eventDay';
-import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from '../../../shared/domain/formula/defaults';
 import type { CommandContext, StationPort } from './context';
 import { invoke } from '../api/engine';
 import { getDayTimeline, getMatchSchedule } from './dayTimeline';

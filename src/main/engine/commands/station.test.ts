@@ -20,7 +20,7 @@ import { ApiError } from '../../../shared/api/client';
 import { Category, FencerStatus, Gender, Weapon } from '../../../shared/types';
 import type { McpStatus } from '../../../shared/types/mcp';
 import type { CustomTheme } from '../../../shared/types/remote';
-import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from '../../../shared/domain/formula/defaults';
 import { createDayStripService } from '../../remote/dayStripService';
 import { createThemesStore } from '../../themesStore';
 import {

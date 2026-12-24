@@ -1,12 +1,12 @@
 /**
- * BPM - Escrime - Réglages par défaut d'une nouvelle épreuve (#1880, lot 0)
- * Source unique pour la modale de création et la couche domaine (MCP, --headless).
+ * BPM - Escrime - Réglages par défaut d'une épreuve (#1880, lot 0 ; docs/adr/0012)
+ * Une fonction pour la création (modale, MCP, --headless) et le repli d'une épreuve sans réglages.
  * Licensed under GPL-3.0
  */
 
-import { Category, CompetitionSettings, CustomFormulaConfig, Weapon } from '../types';
-import { deriveSettingsFromFormula } from '../domain/formula/customFormulaSettings';
-import { getDefaultMaxScores, isOlympicWeapon } from '../domain/formula/defaultMaxScores';
+import { Category, CompetitionSettings, CustomFormulaConfig, Weapon } from '../../types';
+import { deriveSettingsFromFormula } from './customFormulaSettings';
+import { getDefaultMaxScores, isOlympicWeapon } from './defaultMaxScores';
 
 export interface DefaultCompetitionSettingsInput {
   weapon: Weapon;
@@ -34,12 +34,7 @@ const BASE = {
   signTableauMatches: true,
 } as const;
 
-/**
- * Réglages appliqués à la création d'une épreuve.
- */
-export function buildDefaultCompetitionSettings(
-  input: DefaultCompetitionSettingsInput
-): CompetitionSettings | undefined {
+function creationSettings(input: DefaultCompetitionSettingsInput): CompetitionSettings | undefined {
   const { weapon, category, isTeamEvent = false, customFormula } = input;
   const teamSettings = {
     minTeamSize: input.teamSize ?? 3,
@@ -93,13 +88,12 @@ export function buildDefaultCompetitionSettings(
 }
 
 /**
- * Réglages de repli d'une épreuve sans réglages enregistrés (#2013, étape A).
- * Source unique pour le repli base (rowMappers) et la fenêtre de propriétés :
- * armes olympiques et Sabre Laser → getDefaultMaxScores ; autres armes → 5 / 21.
- * Pas de petite finale par défaut : épreuve existante, dont la formule ne change pas. Le Sabre
- * Laser individuel compris, bien que créé avec 3e place depuis #2370 (docs/adr/0047).
+ * Réglages de repli d'une épreuve sans réglages enregistrés (#2013, étape A) : repli base
+ * (rowMappers) et fenêtre de propriétés. Armes olympiques et Sabre Laser → getDefaultMaxScores ;
+ * autres armes → 5 / 21. Petite finale : « À la carte » seulement (docs/adr/0012) ; le Sabre Laser
+ * individuel reste sans, bien que créé avec 3e place depuis #2370 (docs/adr/0047).
  */
-export function getFallbackCompetitionSettings(
+function fallbackSettings(
   weapon: Weapon | string | undefined,
   category: Category | string | undefined
 ): CompetitionSettings {
@@ -111,9 +105,37 @@ export function getFallbackCompetitionSettings(
     ...BASE,
     defaultPoolMaxScore: scores.pool,
     defaultTableMaxScore: scores.table,
-    thirdPlaceMatch: false,
+    thirdPlaceMatch: weapon === Weapon.CUSTOM,
     signTableauMatches: false,
     blackCardEnabled: false,
     minTeamSize: 3,
   };
 }
+
+type FallbackInput = {
+  weapon: Weapon | string | undefined;
+  category: Category | string | undefined;
+};
+
+/** Défauts d'une épreuve : une fonction, un `mode` (docs/adr/0012) */
+export function defaultSettings<M extends 'create' | 'fallback'>(
+  input: M extends 'create' ? DefaultCompetitionSettingsInput : FallbackInput,
+  mode: M
+): M extends 'fallback' ? CompetitionSettings : CompetitionSettings | undefined {
+  const settings =
+    mode === 'create'
+      ? creationSettings(input as DefaultCompetitionSettingsInput)
+      : fallbackSettings(input.weapon, input.category);
+  return settings as M extends 'fallback' ? CompetitionSettings : CompetitionSettings | undefined;
+}
+
+/** Réglages appliqués à la création d'une épreuve */
+export const buildDefaultCompetitionSettings = (
+  input: DefaultCompetitionSettingsInput
+): CompetitionSettings | undefined => defaultSettings(input, 'create');
+
+/** Réglages de repli d'une épreuve sans réglages enregistrés */
+export const getFallbackCompetitionSettings = (
+  weapon: Weapon | string | undefined,
+  category: Category | string | undefined
+): CompetitionSettings => defaultSettings({ weapon, category }, 'fallback');

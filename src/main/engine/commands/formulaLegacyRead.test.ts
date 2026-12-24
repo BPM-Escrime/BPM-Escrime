@@ -14,7 +14,7 @@ import {
   Weapon,
   type CompetitionSettings,
 } from '../../../shared/types';
-import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from '../../../shared/domain/formula/defaults';
 import { createDefaultCustomFormula } from '../../../shared/utils/tournamentTemplates';
 import {
   deriveSettingsFromFormula,

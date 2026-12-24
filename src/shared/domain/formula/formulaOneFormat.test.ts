@@ -13,7 +13,7 @@ import {
   Weapon,
 } from '../../types';
 import { createDefaultCustomFormula } from '../../utils/tournamentTemplates';
-import { buildDefaultCompetitionSettings } from '../../utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from './defaults';
 import {
   deriveSettingsFromFormula,
   getActiveFormula,

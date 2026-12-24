@@ -6,7 +6,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { DatabaseManager } from '../../../database';
 import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
 import { Category, FencerStatus, Gender, Weapon } from '../../../shared/types';
-import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from '../../../shared/domain/formula/defaults';
 import { planTableau } from '../../../shared/domain/tableau/tableauCalculations';
 import { tableauComposition } from '../../../shared/domain/tableau/tableauComposition';
 import { projectCompetition } from '../../../shared/domain/journal/projectCompetition';

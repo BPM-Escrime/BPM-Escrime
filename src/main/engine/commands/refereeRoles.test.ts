@@ -10,7 +10,7 @@ import * as path from 'path';
 import { DatabaseManager } from '../../../database';
 import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
 import { Category, FencerStatus, Gender, Weapon } from '../../../shared/types';
-import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from '../../../shared/domain/formula/defaults';
 import { flatSettingsOf, formulaOf } from '../../../shared/domain/formula/formulaV2';
 import type { CommandContext } from './context';
 import { buildBracket, generatePools, listMatches, recordScore } from './sport';

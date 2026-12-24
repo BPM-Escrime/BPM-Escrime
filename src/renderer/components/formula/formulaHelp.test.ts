@@ -11,7 +11,7 @@ import {
   type PoolRoundPhase,
 } from '../../../shared/domain/formula/formulaV2';
 import { rapieresFormula } from '../../../shared/domain/formula/rapieresFormula';
-import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from '../../../shared/domain/formula/defaults';
 import type { CompetitionSettings } from '../../../shared/types';
 import { ARTICLES, VALID_LANGS } from '../wiki/wikiData';
 import fr from '../../locales/fr.json';

@@ -7,7 +7,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { DatabaseManager } from '../../database';
 import { hasNodeSqlite } from '../../database/testing/nodeSqliteDatabase';
 import { Category, Gender, Weapon, type Fencer } from '../../shared/types';
-import { buildDefaultCompetitionSettings } from '../../shared/utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from '../../shared/domain/formula/defaults';
 import { giveArenaCard, matchFaultHistory, recordDeviceMatchCards } from './arenaCards';
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({

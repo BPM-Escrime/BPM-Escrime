@@ -3,7 +3,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { Category, Competition, CompetitionSettings, Gender, Weapon } from '../../shared/types';
-import { buildDefaultCompetitionSettings } from '../../shared/utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from '../../shared/domain/formula/defaults';
 import { applyOperationsV2 } from '../../shared/domain/formula/formulaV2Operations';
 import { applyCompetitionSettings, type SessionSettingsContext } from './sessionSettings';
 

@@ -14,7 +14,7 @@
   "unlabeledField": 0,
   "rendererImports": 0,
   "featuresImports": 0,
-  "domainUtilsImports": 4,
+  "domainUtilsImports": 3,
   "ipcChannels": 39,
   "directDbWrites": 0,
   "depsUnjustified": 0,

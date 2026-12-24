@@ -13,7 +13,7 @@ import {
   buildMatchScores,
   validatePoolScore,
 } from '../../../shared/domain/pools/poolOrchestration';
-import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from '../../../shared/domain/formula/defaults';
 import type { DomainChange, CommandContext } from './context';
 import { buildBracket, effectiveSettings, generatePools, listMatches, recordScore } from './sport';
 import { assignPoolReferees } from './refereeing';

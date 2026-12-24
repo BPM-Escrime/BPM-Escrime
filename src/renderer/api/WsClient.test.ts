@@ -10,7 +10,7 @@ import { io } from 'socket.io-client';
 import { DatabaseManager } from '../../database';
 import { hasNodeSqlite } from '../../database/testing/nodeSqliteDatabase';
 import { Category, Gender, Weapon } from '../../shared/types';
-import { buildDefaultCompetitionSettings } from '../../shared/utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from '../../shared/domain/formula/defaults';
 import { ApiError, WS_API_EVENTS, WS_API_NAMESPACE } from '../../shared/api/client';
 import { registerWsApi } from '../../main/engine/api/wsAdapter';
 import { publishCompetitionEvent } from '../../main/engine/api/events';

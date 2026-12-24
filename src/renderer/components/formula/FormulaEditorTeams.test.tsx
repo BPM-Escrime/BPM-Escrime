@@ -41,7 +41,7 @@ import {
   type PoolRoundPhase,
   type TableauPhase,
 } from '../../../shared/domain/formula/formulaV2';
-import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from '../../../shared/domain/formula/defaults';
 import type { TeamFormat } from '../../../shared/domain/teams/relay';
 
 const RULE = { starters: 3, reserves: 1, relayStep: 5, relayOrder: 'fie' as const };

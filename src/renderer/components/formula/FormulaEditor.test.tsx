@@ -43,7 +43,7 @@ import {
 } from '../../../shared/domain/formula/formulaV2';
 import { formulaNeedsExpert } from '../../../shared/domain/formula/formulaExpert';
 import { createDefaultCustomFormula } from '../../../shared/utils/tournamentTemplates';
-import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from '../../../shared/domain/formula/defaults';
 
 let last: FormulaV2 | null = null;
 const Harness: React.FC<{ weapon: Weapon }> = ({ weapon }) => {

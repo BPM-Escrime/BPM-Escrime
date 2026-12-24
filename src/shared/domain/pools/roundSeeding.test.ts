@@ -15,7 +15,7 @@ vi.mock('./poolOrchestration', () => ({
   computeOverallRankingFor: (pools: Pool[]) => rankings.get(pools[0]?.id ?? '') ?? [],
 }));
 
-import { buildDefaultCompetitionSettings } from '../../utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from '../formula/defaults';
 import { applyOperationsV2 } from '../formula/formulaV2Operations';
 import {
   closingRanking,

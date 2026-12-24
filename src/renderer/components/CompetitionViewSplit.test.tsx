@@ -24,7 +24,7 @@ import { TranslationProvider } from '../contexts/TranslationContext';
 import { DatabaseManager } from '../../database';
 import { hasNodeSqlite } from '../../database/testing/nodeSqliteDatabase';
 import { Category, FencerStatus, Gender, Weapon, type Competition } from '../../shared/types';
-import { buildDefaultCompetitionSettings } from '../../shared/utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from '../../shared/domain/formula/defaults';
 import type { CommandContext } from '../../main/engine/commands/context';
 import { invoke } from '../../main/engine/api/engine';
 import { listMatches } from '../../main/engine/commands/sport';

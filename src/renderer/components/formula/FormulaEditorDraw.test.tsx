@@ -53,7 +53,7 @@ import {
   type FormulaV2,
   type TableauPhase,
 } from '../../../shared/domain/formula/formulaV2';
-import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from '../../../shared/domain/formula/defaults';
 import { startedProgress } from '../../../shared/domain/formula/formulaRemarks';
 
 const settings = (weapon: Weapon) =>

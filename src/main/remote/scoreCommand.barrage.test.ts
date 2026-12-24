@@ -7,7 +7,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { DatabaseManager } from '../../database';
 import { hasNodeSqlite } from '../../database/testing/nodeSqliteDatabase';
 import { Category, CompetitionSettings, FencerStatus, Gender, Weapon } from '../../shared/types';
-import { buildDefaultCompetitionSettings } from '../../shared/utils/defaultCompetitionSettings';
+import { buildDefaultCompetitionSettings } from '../../shared/domain/formula/defaults';
 import { flatSettingsOf } from '../../shared/domain/formula/formulaV2';
 import { formulaV2, poolRound, tableau } from '../../shared/domain/formula/presets/presetBuilders';
 import { invoke } from '../engine/api/engine';
