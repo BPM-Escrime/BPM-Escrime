@@ -1,6 +1,6 @@
 # ADR-0108 — Archive `.bpm` : réglages du poste hors de l'ouverture, Mode Club hors de l'export d'une épreuve
 
-- **Statut** : Proposée. Option « réglages seuls + export d'épreuve sans Mode Club » choisie par le mainteneur le 2026-12-24 (réponse à la question sur le Mode Club) ; le texte reste à valider avant le code. Acceptée au merge de sa PR (revue du mainteneur, sans auto-merge)
+- **Statut** : Proposée. Option « réglages seuls + export d'épreuve sans Mode Club » choisie par le mainteneur le 2026-12-24, texte validé le même jour (réponse « Valider et pousser en draft »). Acceptée au merge de sa PR (revue du mainteneur, sans auto-merge)
 - **Date** : 2026-12-24
 - **Tickets** : #2776 (point ouvert d'[ADR-0107](0107-sauvegarde-a-la-demande-serveur-pi.md) § 5 (b) : « l'ouverture d'une archive écrase les réglages du Pi neuf »)
 - **Complète** : [ADR-0021](0021-services-plateforme.md) (fichiers de données), [ADR-0022](0022-fonctions-du-poste-contrat.md) (opérations du contrat), [ADR-0106](0106-restauration-sauvegarde-avant-mise-a-jour.md) § 2 (la restauration garde les `app_settings` en cours). **Amende ADR-0107** § 5 (b) et ses Conséquences (voir « Amendement » ci-dessous)
@@ -23,7 +23,7 @@ Le Mode Club a sa propre sauvegarde `.bpclub` ; mais la sauvegarde automatique e
 5. **Aucun changement du contrat** : mêmes opérations, mêmes entrées et sorties ; aucun nouveau code d'erreur ni migration de base. Les écrans et le serveur web ne changent pas.
 6. **Journal** : inchangé (ADR-0096 § 5). L'ouverture d'une archive ne change plus de réglage.
 
-## Amendement d'ADR-0107 (en place, à valider avant le code ; prend effet avec le lot de code)
+## Amendement d'ADR-0107 (en place, validé par le mainteneur ; prend effet avec le lot de code)
 
 Le texte amendé est dans ADR-0107, à sa place : § 5 (la limite (b) est traitée ici, il ne reste que la limite de taille de message), Conséquences (« les deux limites » devient « la limite de taille de message ») et Statut, chaque phrase changée portant _(Amendé le 2026-12-24 : remplace « … »)_. Ce texte fait foi ; il n'est pas répété ici.
 
