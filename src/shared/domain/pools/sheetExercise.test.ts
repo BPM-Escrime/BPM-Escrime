@@ -94,8 +94,19 @@ describe('checkSheetExercise', () => {
     expect(wrong).toContain('c:a:b');
   });
 
-  it('Sabre Laser : rang du classement Quest', () => {
-    const wrong = checkSheetExercise([a, b, c], matches, true, right);
-    expect(wrong).toEqual([]);
+  it('Sabre Laser : rang du classement Quest, différent du classement classique', () => {
+    const laser = [
+      match(a, b, score(15, true), score(3, false)),
+      match(b, c, score(15, true), score(4, false)),
+      match(c, a, score(15, true), score(0, false)),
+    ];
+    const ranks = (r: [string, string, string]) => ({
+      stats: { a: { rank: r[0] }, b: { rank: r[1] }, c: { rank: r[2] } },
+    });
+    const wrongRanks = (isLaser: boolean, r: [string, string, string]) =>
+      checkSheetExercise([a, b, c], laser, isLaser, ranks(r)).filter(k => k.endsWith(':rank'));
+    expect(wrongRanks(true, ['2', '3', '1'])).toEqual([]);
+    expect(wrongRanks(false, ['3', '2', '1'])).toEqual([]);
+    expect(wrongRanks(true, ['3', '2', '1'])).toEqual(['s:a:rank', 's:b:rank']);
   });
 });

@@ -16,6 +16,7 @@ function setup(opts: {
   team?: boolean;
   finished?: boolean;
   auth?: boolean;
+  signed?: boolean;
 }) {
   const fencers = ['a', 'b'].map(id => ({ id, status: 'checked_in' }));
   const match = {
@@ -36,19 +37,22 @@ function setup(opts: {
     use: vi.fn(),
   };
   const writes = vi.fn();
+  // Matchs officiels : état de session du moteur ; le serveur garde les siens (nombres nus)
+  const official = [match];
   const ctx = {
     app,
     poolSignaturesCache: new Map(),
     poolFencersCache: new Map(),
     sessionMatches: [],
-    sessionMatchScores: new Map(),
+    sessionMatchScores: new Map([['m1', { scoreA: 1, scoreB: 5 }]]),
     arenas: new Map([['arena1', { activePoolId: 'p1' }]]),
     session: { competitionId: 'c1' },
     checkArenaAuth: () => opts.auth !== false,
     db: {
       getPoolFencers: () => fencers,
       getMatchesByPool: () => [match],
-      getPoolSignatures: () => [],
+      getPoolSignatures: () => (opts.signed ? [{ fencerId: 'a', signatureData: 'x' }] : []),
+      getSessionState: () => ({ pools: [{ id: 'p1', fencers, matches: official }] }),
       getCompetitionPools: () => [],
       getCompetition: () => ({
         isTeamEvent: opts.team,
@@ -75,7 +79,7 @@ function setup(opts: {
   const data = () => run('get /api/arenas/:arenaId/pool-data').json;
   const check = (poolId = 'p1', answers: unknown = {}) =>
     run('post /api/arenas/:arenaId/pool-exercise/check', { poolId, answers });
-  return { data, check, writes };
+  return { data, check, writes, match };
 }
 
 describe('exercice de feuille de poule', () => {
@@ -103,6 +107,18 @@ describe('exercice de feuille de poule', () => {
     expect(json.wrong).toContain('c:b:a');
     expect(json.wrong).not.toContain('c:a:b');
     expect(s.writes).not.toHaveBeenCalled();
+  });
+
+  it('matchs officiels relus à chaque vérification : un score corrigé change la correction', () => {
+    const s = setup({ trainees: ['r1'] });
+    const answers = { cells: { 'a:b': 'V', 'b:a': '2' } };
+    expect(s.check('p1', answers).json.wrong).not.toContain('c:b:a');
+    s.match.scoreB = { value: 3, isVictory: false };
+    expect(s.check('p1', answers).json.wrong).toContain('c:b:a');
+  });
+
+  it('les signatures ne conditionnent pas l’exercice', () => {
+    expect(setup({ trainees: ['r1'], signed: true }).data().exercise).toBe(true);
   });
 
   it('autre poule que celle de la piste : refusé', () => {

@@ -16,7 +16,7 @@ const POOL_SIGNATURE_REFUSALS: Record<string, [number, string]> = {
 import path from 'path';
 import os from 'os';
 import type { Server as SocketIOServer } from 'socket.io';
-import { MatchStatus, Weapon, type Fencer, type Match, type Score } from '../../../shared/types';
+import { MatchStatus, Weapon, type Match, type Score } from '../../../shared/types';
 import type { SessionMatch } from './context';
 import type { RegistrationRouteContext } from './registrationRoutes';
 import { baseArenaId } from '../arenaSlots';
@@ -25,6 +25,8 @@ import { getSharedMainWindow } from '../../mainWindowRef';
 import { logger, LogCategory, toError } from '../../../shared/services/logger';
 import { notifyScreen } from '../remoteActivity';
 import { onPoolSignaturesReset } from '../signatureReset';
+import { readPools } from '../../engine/commands/sessionView';
+import type { CommandContext } from '../../engine/commands/context';
 import { checkSheetExercise, type SheetAnswers } from '../../../shared/domain/pools/sheetExercise';
 
 /** Tireur d'une poule tel que transmis par le renderer. */
@@ -98,6 +100,21 @@ export function registerPoolRoutes(ctx: PoolRouteContext): void {
       .some(a => a.role !== 'V' && trainees.includes(a.refereeId));
   };
 
+  /**
+   * Poule de l'exercice : matchs officiels (moteur), jamais ceux gardés en mémoire par le
+   * serveur ; undefined : non proposé (docs/adr/0115 §2, §3)
+   */
+  const exercisePool = (poolId: string) => {
+    if (!hasTrainee(poolId)) return undefined;
+    const pool = readPools({ db: ctx.db } as CommandContext, ctx.session!.competitionId).find(
+      p => p.id === poolId
+    );
+    if (!pool?.matches.length || !pool.matches.every(m => m.status === MatchStatus.FINISHED)) {
+      return undefined;
+    }
+    return pool;
+  };
+
   // API: exercice de feuille de poule (docs/adr/0115) : cases fausses, aucune écriture
   ctx.app.post('/api/arenas/:arenaId/pool-exercise/check', (req, res) => {
     const rawId = req.params.arenaId;
@@ -108,27 +125,17 @@ export function registerPoolRoutes(ctx: PoolRouteContext): void {
     try {
       const arena = ctx.arenas.get(arenaId);
       const poolId = arena?.currentMatch?.poolId ?? arena?.activePoolId;
-      const matches = poolId ? arenaPoolMatches(poolId) : [];
       // Poule affichée par la tablette : jamais de correction d'une autre poule
       const { poolId: asked, answers } = (req.body ?? {}) as {
         poolId?: unknown;
         answers?: SheetAnswers;
       };
-      if (
-        !poolId ||
-        asked !== poolId ||
-        !hasTrainee(poolId) ||
-        matches.length === 0 ||
-        !matches.every(m => m.status === MatchStatus.FINISHED)
-      ) {
+      const pool = poolId && asked === poolId ? exercisePool(poolId) : undefined;
+      if (!pool) {
         return res.status(404).json({ error: 'no_pool_for_arena' });
       }
-      const fencers = (ctx.poolFencersCache.get(poolId) ??
-        ctx.db.getPoolFencers(poolId)) as unknown as Fencer[];
       const laser = ctx.db.getCompetition(ctx.session!.competitionId)?.weapon === Weapon.LASER;
-      res.json({
-        wrong: checkSheetExercise(fencers, matches as Match[], laser, answers ?? {}),
-      });
+      res.json({ wrong: checkSheetExercise(pool.fencers, pool.matches, laser, answers ?? {}) });
     } catch (err) {
       logger.error(LogCategory.NETWORK, '[RemoteScoreServer] Erreur exercice:', toError(err));
       res.status(500).json({ error: 'internal' });
@@ -187,7 +194,7 @@ export function registerPoolRoutes(ctx: PoolRouteContext): void {
         fencers,
         matches,
         ...(strips.length > 1 ? { strips } : {}),
-        ...(isComplete && hasTrainee(poolId) ? { exercise: true } : {}),
+        ...(exercisePool(poolId) ? { exercise: true } : {}),
         isComplete,
         signatures,
         keepForfeitPoints,
