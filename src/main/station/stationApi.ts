@@ -216,7 +216,7 @@ export class StationApiAccess {
     addressOf?: (address: string | undefined) => string | undefined,
     /** Bornes de l'envoi (tests) */
     limits: Partial<
-      Pick<UploadDeps, 'idleMs' | 'totalMs' | 'maxFileBytes' | 'maxArchiveBytes'>
+      Pick<UploadDeps, 'idleMs' | 'totalMs' | 'maxFileBytes' | 'maxArchiveBytes' | 'ratePerMinute'>
     > = {}
   ): void {
     registerUploadRoute(app, {

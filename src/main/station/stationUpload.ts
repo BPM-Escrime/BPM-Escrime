@@ -9,6 +9,7 @@
 import fs from 'fs';
 import path from 'path';
 import type express from 'express';
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 import { ApiError, type ApiEnvelope } from '../../shared/api/client';
 import { MAX_DATA_FILE_BYTES } from '../../shared/api/contractFiles';
 import { ARCHIVE_OPERATIONS, MAX_ARCHIVE_BYTES, UPLOAD_OPERATIONS } from '../../shared/api/upload';
@@ -36,6 +37,8 @@ export const UPLOAD_IDLE_MS = 30_000;
 export const UPLOAD_TOTAL_MS = 4 * 60_000;
 /** Fichiers temporaires de la route : nom imposé par le serveur, purgés au démarrage (§ 7) */
 export const UPLOAD_TMP_PREFIX = '.upload-';
+/** Débit par IP de la route : 120 requêtes par minute, compté avant toute lecture (§ 6) */
+export const UPLOAD_RATE_PER_MINUTE = 120;
 
 export interface UploadDeps {
   /** Appelant du cookie de session, sinon null (comme la poignée de main de /api) */
@@ -53,6 +56,8 @@ export interface UploadDeps {
   /** Bornes de taille (tests) : 100 Mio de fichier, 50 Mio pour un ZIP ou un classeur */
   maxFileBytes?: number;
   maxArchiveBytes?: number;
+  /** Requêtes par minute et par IP (tests) */
+  ratePerMinute?: number;
 }
 
 const failure = (code: string, message: string): ApiEnvelope<never> => ({
@@ -81,7 +86,25 @@ export function registerUploadRoute(app: express.Application, deps: UploadDeps):
 
   purgeUploadTemp(deps.tmpDir);
 
-  app.post(UPLOAD_PATH, (req, res) => {
+  // Avant toute lecture du corps : un envoi valide compte pour une requête, quelle que soit sa durée
+  const limiter = rateLimit({
+    windowMs: 60_000,
+    limit: deps.ratePerMinute ?? UPLOAD_RATE_PER_MINUTE,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    keyGenerator: req => {
+      const remote = req.socket?.remoteAddress;
+      return ipKeyGenerator((deps.addressOf ? deps.addressOf(remote) : remote) ?? 'unknown');
+    },
+    handler: (_req, res) => {
+      res.set('Connection', 'close');
+      res
+        .status(429)
+        .json(failure('upload_busy', 'Trop de requêtes d’envoi : réessayer dans une minute'));
+    },
+  });
+
+  app.post(UPLOAD_PATH, limiter, (req, res) => {
     // Réponse sans lecture du corps : la connexion est fermée ensuite
     const reply = (status: number, envelope: ApiEnvelope) => {
       if (res.headersSent) return;

@@ -477,15 +477,28 @@ describe('route d’envoi : preuves complémentaires (ADR-0110 § 4, § 5, § 6)
     expect(seen).toEqual([]);
   });
 
-  it('pas de limiteur par IP sur la route : 80 refus de suite, aucun 429', async () => {
-    await start();
-    const statuses = new Set<number>();
-    for (let i = 0; i < 80; i++) {
-      statuses.add(
+  it('débit par IP : au-delà de la limite, 429 upload_busy sans lire le corps ; un envoi valide compte pour un', async () => {
+    await start({ ratePerMinute: 5 });
+    const ok = await send('openCompetitionFile', [body({}, Buffer.alloc(200_000))]);
+    expect(ok.status).toBe(200);
+    const statuses: number[] = [];
+    for (let i = 0; i < 6; i++) {
+      statuses.push(
         (await send('openCompetitionFile', [Buffer.from([0])], { headers: { cookie: '' } })).status
       );
     }
-    expect([...statuses]).toEqual([401]);
+    // 1 envoi valide + 4 refus passent la limite (5), les suivants reçoivent 429
+    expect(statuses.slice(0, 4)).toEqual([401, 401, 401, 401]);
+    expect(statuses.slice(4)).toEqual([429, 429]);
+    const limited = await send('openCompetitionFile', [Buffer.from([0])]);
+    expect(limited.status).toBe(429);
+    expect(limited.json).toMatchObject({ ok: false, error: { code: 'upload_busy' } });
+    expect(seen).toHaveLength(1);
+  });
+
+  it('limite par défaut : 120 requêtes par minute', async () => {
+    const { UPLOAD_RATE_PER_MINUTE } = await import('./stationUpload');
+    expect(UPLOAD_RATE_PER_MINUTE).toBe(120);
   });
 
   it('révocation pendant la relecture du fichier : refus, rien d’exécuté', async () => {

@@ -56,6 +56,7 @@ Les fichiers de plus de 512 Kio (archive `.bpm`, archives de licenciés, photos,
 - Cookie de session et en-tête `Origin` exigés. Mêmes droits, mêmes portées, mêmes filtres de sortie que Socket.IO.
 - Réponse : l'enveloppe habituelle `{ ok, data | error }`. Statuts : 200, 400, 401, 403, 404, 408, 413, 415, 429
   (`upload_busy`), 500 (`write_failed`).
+- 120 requêtes par minute et par adresse (un envoi valide compte pour une requête) ; au-delà : `429`.
 - Fichier de 100 Mio au plus, ZIP et tableurs de 50 Mio au plus, un envoi à la fois, coupé après 30 s sans donnée ou 4
   min au total. Le fichier temporaire est écrit dans le dossier des données (mode 0600), supprimé à la fin.
 
