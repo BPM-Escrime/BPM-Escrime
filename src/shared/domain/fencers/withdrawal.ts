@@ -13,7 +13,7 @@ import {
   type Score,
 } from '../../types';
 import { applyFencerForfeit, computePoolRankingFor } from '../../utils/poolOrchestration';
-import { checkInForfeitReason } from '../../utils/forfeit';
+import { checkInForfeitReason } from './forfeit';
 import {
   isBracketComplete,
   resetTableauMatch,

@@ -5,7 +5,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { applyBlackCardRanking, isBlackCarded } from './blackCardRanking';
-import { FencerStatus } from '../types';
+import { FencerStatus } from '../../types';
 
 type R = Parameters<typeof applyBlackCardRanking>[0][number];
 

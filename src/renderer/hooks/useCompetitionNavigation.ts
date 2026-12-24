@@ -18,7 +18,7 @@ import type {
   TiesAtBar,
 } from '../../shared/types';
 import { generateInitialRanking } from '../../shared/domain/pools/poolRanking';
-import { selectNextRoundFencers } from '../../shared/utils/poolRounds';
+import { selectNextRoundFencers } from '../../shared/domain/pools/poolRounds';
 import type { ConsolationBracket, TableauMatch } from '../../shared/domain/tableau/tableauTypes';
 import type { GroupTableau } from '../../shared/domain/ranking/splitGroups';
 import { useConfirm } from '../components/ConfirmDialog';

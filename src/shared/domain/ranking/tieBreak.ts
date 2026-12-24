@@ -7,7 +7,7 @@
  * Licensed under GPL-3.0
  */
 
-import { Weapon } from '../types';
+import { Weapon } from '../../types';
 
 export function allowsVictoryTieBreak(
   weapon: Weapon | string | undefined,

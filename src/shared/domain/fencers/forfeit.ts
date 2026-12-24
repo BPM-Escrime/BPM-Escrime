@@ -6,7 +6,7 @@
  * Licensed under GPL-3.0
  */
 
-import { Fencer, FencerStatus, MatchStatus, Pool, Score } from '../types';
+import { Fencer, FencerStatus, MatchStatus, Pool, Score } from '../../types';
 
 const isSpecial = (s: Score | null) => !!(s?.isForfait || s?.isAbstention || s?.isExclusion);
 

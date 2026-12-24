@@ -10,7 +10,7 @@ import type { Arena } from '../../shared/types/remote';
 import { logger, LogCategory } from '@shared/services/logger';
 import { NotificationService } from '../../shared/services/notificationService';
 import type { useFencerManagement } from './useFencerManagement';
-import { checkInStatusUpdate } from '../../shared/utils/forfeit';
+import { checkInStatusUpdate } from '../../shared/domain/fencers/forfeit';
 import { DT_CONFIRM_ABANDON_EVENT } from '../services/dtCallEvents';
 import type { DtConfirmAbandonDetail } from '../services/dtCallEvents';
 import type { usePoolManagement } from './usePoolManagement';
