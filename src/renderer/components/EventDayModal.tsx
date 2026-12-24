@@ -261,10 +261,17 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
     await loadDay();
   };
 
+  /** Épreuves de la journée que l'arbitre peut tenir (arme) */
+  const officiable = (ref: DayReferee) =>
+    competitions.filter(
+      c => selected?.competitionIds.includes(c.id) && canOfficiate(ref, c.weapon)
+    );
+
   const toggleRefereeCompetition = async (ref: DayReferee, id: string, on: boolean) => {
-    if (!selected) return;
-    const current = ref.competitionIds ?? selected.competitionIds;
-    const next = on ? [...current, id] : current.filter(x => x !== id);
+    // Liste envoyée : épreuves affichées seulement (arme non tenue ou épreuve détachée écartées)
+    const next = officiable(ref)
+      .map(c => c.id)
+      .filter(x => (x === id ? on : competitionSelected(ref, x)));
     setMessage('');
     try {
       await api.setRefereeCompetitions(ref.id, next);
@@ -568,21 +575,15 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
                         </td>
                         <td>
                           <span className="event-day-weapons">
-                            {competitions
-                              .filter(
-                                c =>
-                                  selected.competitionIds.includes(c.id) &&
-                                  canOfficiate(r, c.weapon)
-                              )
-                              .map(c => (
-                                <ToggleChip
-                                  key={c.id}
-                                  pressed={competitionSelected(r, c.id)}
-                                  onToggle={on => void toggleRefereeCompetition(r, c.id, on)}
-                                >
-                                  {c.title}
-                                </ToggleChip>
-                              ))}
+                            {officiable(r).map(c => (
+                              <ToggleChip
+                                key={c.id}
+                                pressed={competitionSelected(r, c.id)}
+                                onToggle={on => void toggleRefereeCompetition(r, c.id, on)}
+                              >
+                                {c.title}
+                              </ToggleChip>
+                            ))}
                           </span>
                         </td>
                         <td>

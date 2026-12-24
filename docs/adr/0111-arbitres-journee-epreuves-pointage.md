@@ -27,8 +27,10 @@ se refait dans chaque épreuve.
    refus (`referee_busy`), rien n'est écrit ; fiche avec historique gardée, non pointée ; fiche
    sans trace supprimée.
 4. Droit `station:admin`, comme les autres opérations de la journée. Hors journal (ADR-0018).
-5. Affectations manuelles inchangées : un arbitre occupé ou absent reste **accepté et signalé**
-   (ADR-0014, ADR-0068) ; l'affectation automatique écarte déjà les non pointés et les occupés.
+5. Affectations manuelles inchangées (ADR-0014, ADR-0068) : un arbitre occupé, absent ou non
+   pointé reste **accepté** ; les avertissements existants ne changent pas, et aucun n'est ajouté
+   pour l'absence pointée par la journée. L'affectation automatique écarte déjà les non pointés et
+   les occupés.
 
 ## Écarts avec le ticket
 
