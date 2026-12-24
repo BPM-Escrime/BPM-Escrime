@@ -22,7 +22,7 @@ import {
   QuestPhaseConfig,
   Weapon,
 } from '../../types';
-import { allowsVictoryTieBreak } from '../../utils/tieBreak';
+import { allowsVictoryTieBreak } from '../ranking/tieBreak';
 import { createDefaultCustomFormula } from '../../utils/tournamentTemplates';
 import { draftFromSettings, effectivePoolRounds } from './formulaDraft';
 import { normalizeCustomFormula } from './formulaFrieze';

@@ -19,7 +19,7 @@ import {
 } from './barrage';
 import { FencerStatus, type Fencer, type Pool, type TiesAtBar } from '../../../shared/types';
 import { assertTies } from './ties';
-import { selectNextRoundFencers } from '../../../shared/utils/poolRounds';
+import { selectNextRoundFencers } from '../../../shared/domain/pools/poolRounds';
 import { isPoolRoundFinished, poolWavesOf } from '../../../shared/domain/pools/waves';
 import { isWavesRound } from '../../../shared/domain/formula/formulaV2';
 import { nextRoundPlan } from '../../../shared/domain/pools/roundSeeding';

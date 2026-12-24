@@ -3,7 +3,7 @@
  * Licensed under GPL-3.0
  */
 import { describe, it, expect } from 'vitest';
-import { Weapon } from '../types';
+import { Weapon } from '../../types';
 import { allowsVictoryTieBreak } from './tieBreak';
 
 describe('allowsVictoryTieBreak', () => {

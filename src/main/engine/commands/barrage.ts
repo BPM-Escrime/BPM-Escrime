@@ -42,7 +42,7 @@ import {
   computePoolRankingFor,
   validatePoolScore,
 } from '../../../shared/utils/poolOrchestration';
-import { allowsVictoryTieBreak } from '../../../shared/utils/tieBreak';
+import { allowsVictoryTieBreak } from '../../../shared/domain/ranking/tieBreak';
 import { CommandError, type CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
 import { EVENT, recordEvents } from './eventLog';
