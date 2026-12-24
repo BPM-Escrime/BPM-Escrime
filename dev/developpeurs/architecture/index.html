@@ -3451,7 +3451,7 @@ Décisions d'architecture : <a href="../adr/">adr/</a> ; couches et inventaire d
 <a id="__codelineno-1-50" name="__codelineno-1-50" href="#__codelineno-1-50"></a>│   │       │                     # resultsPdf, fullCompetitionPdf, appelPdf, refereeCommentsPdf
 <a id="__codelineno-1-51" name="__codelineno-1-51" href="#__codelineno-1-51"></a>│   │       ├── poolCalculations, tableCalculations, matchEndValidation, suddenDeath
 <a id="__codelineno-1-52" name="__codelineno-1-52" href="#__codelineno-1-52"></a>│   │       ├── cardSystem, customRankingCalculator
-<a id="__codelineno-1-53" name="__codelineno-1-53" href="#__codelineno-1-53"></a>│   │       ├── questScheduler, splitCompetition, tournamentTemplates
+<a id="__codelineno-1-53" name="__codelineno-1-53" href="#__codelineno-1-53"></a>│   │       ├── splitCompetition, tournamentTemplates
 <a id="__codelineno-1-54" name="__codelineno-1-54" href="#__codelineno-1-54"></a>│   │       ├── fencerStatsCalculator, refereeStats, postTournamentReport
 <a id="__codelineno-1-55" name="__codelineno-1-55" href="#__codelineno-1-55"></a>│   │       └── fencerExport, multiFormatExport, ...
 <a id="__codelineno-1-56" name="__codelineno-1-56" href="#__codelineno-1-56"></a>│   │
@@ -3998,7 +3998,7 @@ planning, #1959 arbitres, #1964 ordre des matchs, #1966 tableau préparé). Chem
 <td>État + règle</td>
 <td>Répartition des pistes du tableau</td>
 <td><code>shared/domain/planning</code></td>
-<td><code>shared/utils/stripRange</code>, <code>poolStrips</code>, <code>main/remote/stripPlan.ts</code></td>
+<td><code>shared/domain/planning/stripRange</code>, <code>poolStrips</code>, <code>main/remote/stripPlan.ts</code></td>
 <td>#1958, tablettes</td>
 <td>S</td>
 <td><a href="../adr/0015-plan-des-pistes-moteur/">ADR-0015</a></td>
@@ -4068,7 +4068,7 @@ planning, #1959 arbitres, #1964 ordre des matchs, #1966 tableau préparé). Chem
 <td>Vue + orchestration</td>
 <td>Lancement du Tour Quest</td>
 <td>commande <code>launchQuest</code></td>
-<td><code>shared/utils/questScheduler</code></td>
+<td><code>shared/domain/planning/questScheduler</code></td>
 <td>#1948</td>
 <td>S</td>
 <td>4</td>

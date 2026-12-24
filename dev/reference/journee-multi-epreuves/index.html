@@ -3401,7 +3401,7 @@ pour une épreuve qui a passé la piste en manuel (CYRANO.md § 2 quinquies, ADR
 <p>Données : migration 37, <code>event_day_strip_rules</code> (<code>event_day_id</code>, <code>strip</code>, <code>rule</code> JSON) et
 <code>event_days.auto_assign</code>. Contrat d'API : <code>getDayStripBoard</code>, <code>assignDayStrip</code>, <code>setDayStripRule</code>,
 <code>setDayAutoAssign</code> (service <code>src/main/remote/dayStripService.ts</code>, branché par le port du poste) ; logique <code>src/main/remote/dayStripBoard.ts</code>
-et <code>stripHandover.ts</code> ; règles pures <code>src/shared/utils/stripRules.ts</code>.</p>
+et <code>stripHandover.ts</code> ; règles pures <code>src/shared/domain/planning/stripRules.ts</code>.</p>
 <p>Occupation en base : requête <code>getDayStripOccupation({ dayId })</code>.</p>
 <h2 id="kiosk-journée">Kiosk journée<a class="headerlink" href="#kiosk-journée" title="Permanent link">&para;</a></h2>
 <p>Page d'affichage public accessible à <code>/journee</code> sur le serveur distant (sans session requise).
