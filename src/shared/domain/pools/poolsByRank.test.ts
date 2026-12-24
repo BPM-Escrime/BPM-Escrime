@@ -11,7 +11,7 @@ import {
   planPoolMatches,
   separationOfDistribution,
 } from './poolDraw';
-import { buildPools } from '../../utils/poolOrchestration';
+import { buildPools } from './poolOrchestration';
 import type { FormulaV2, PoolRoundPhase, TableauPhase } from '../formula/formulaV2';
 import { phaseSettings } from '../formula/formulaV2';
 import { formulaV2Issues, applyOperationsV2 } from '../formula/formulaV2Operations';
@@ -165,6 +165,8 @@ describe('tirage « byRank » (docs/adr/0081)', () => {
         let n = 0;
         return () => `b-${++n}`;
       })(),
+      now: () => new Date(),
+      random: Math.random,
     });
     expect(pools.map(p => p.fencers.map(f => f.id).sort())).toEqual([
       range(1, 4).sort(),

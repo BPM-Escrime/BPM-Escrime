@@ -2,7 +2,11 @@
  * BPM - Escrime - Bibliothèque de chorégraphies : lignes rendues par le contrat (docs/adr/0027)
  * Licensed under GPL-3.0
  */
-import type { Choreography, ChoreographyDiscipline } from '../domain/choreography';
+import type {
+  Choreography,
+  ChoreographyDiscipline,
+  ChoreographyTerm,
+} from '../domain/choreography';
 
 export interface ChoreographySummary {
   id: string;
@@ -26,4 +30,11 @@ export interface ChoreographyFile {
   fileName: string;
   /** Contenu UTF-8 en base64 (ADR-0021 : jamais un chemin) */
   content: string;
+}
+
+export interface ChoreographyVocabulary {
+  clubId: string;
+  terms: ChoreographyTerm[];
+  /** 0 : rien d'enregistré */
+  revision: number;
 }

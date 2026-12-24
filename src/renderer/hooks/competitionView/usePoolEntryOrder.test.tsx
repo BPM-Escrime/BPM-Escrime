@@ -23,7 +23,7 @@ import {
 } from '../../../shared/types';
 import { initialEntryOrder, poolEntryOrder } from '../../../shared/domain/formula/directEntries';
 import { mulberry32 } from '../../../shared/domain/tableau/tableauDraw';
-import { buildPools } from '../../../shared/utils/poolOrchestration';
+import { buildPools } from '../../../shared/domain/pools/poolOrchestration';
 import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
 import { DatabaseManager } from '../../../database';
 import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
@@ -153,6 +153,7 @@ d('écran → contrat : ordre de la préparation figé par le moteur (#2663)', (
       poolMaxScore: 4,
       newId: () => `${id}-${n++}`,
       random: mulberry32(seed + 1),
+      now: () => new Date(),
     });
     const launch = renderHook(() => usePoolsLaunch(id), {
       wrapper: ({ children }) => (

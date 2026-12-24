@@ -8,7 +8,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { Pool, PoolRanking } from '../../../shared/types';
-import { applyScoreToPool, buildMatchScores } from '../../../shared/utils/poolOrchestration';
+import { applyScoreToPool, buildMatchScores } from '../../../shared/domain/pools/poolOrchestration';
 import { overallPoolRanking } from '../../../shared/domain/pools/roundSeeding';
 import type { FormulaV2 } from '../../../shared/domain/formula/formulaV2';
 import {
@@ -161,7 +161,8 @@ export function usePoolCorrection({
         pool,
         matchIndex,
         buildMatchScores(input.scoreA, input.scoreB, input.winner, undefined, input.priority),
-        isLaserSabre
+        isLaserSabre,
+        new Date()
       );
       const nextPools = pools.map((p, i) => (i === poolIndex ? corrected : p));
       const before =

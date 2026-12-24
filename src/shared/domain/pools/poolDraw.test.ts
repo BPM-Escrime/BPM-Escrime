@@ -7,7 +7,7 @@ import {
   splitSeparation,
 } from './poolDraw';
 import { levelRankOf } from '../fencers/teamEntry';
-import { buildPools } from '../../utils/poolOrchestration';
+import { buildPools } from './poolOrchestration';
 
 const fencer = (i: number, club: string, nationality = 'FRA'): Fencer =>
   ({
@@ -108,7 +108,12 @@ describe('tirage des poules : fonction unique (#1979, lot 4)', () => {
       [1, 2],
     ]);
     expect(() =>
-      buildPools(three.slice(0, 2), { poolMaxScore: 5, newId: ids, now: fixed })
+      buildPools(three.slice(0, 2), {
+        poolMaxScore: 5,
+        newId: ids,
+        now: fixed,
+        random: Math.random,
+      })
     ).toThrow(/au moins 3 tireurs/);
   });
 

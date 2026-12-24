@@ -117,6 +117,21 @@ describe('ClubInventoryPanel (inventaire du club)', () => {
     expect(await screen.findByText('Veste vieille')).toBeInTheDocument();
   });
 
+  it('sections pliables : chaque titre plie sa section, état mémorisé', async () => {
+    const { unmount } = render(<ClubInventoryPanel clubId="c" />);
+    await screen.findByText('Masque', { selector: 'strong' });
+    const titles = [/^Inventaire/, /^Prêts en cours/, /^Matériel prêté/];
+    for (const name of titles) {
+      const toggle = screen.getByRole('button', { name, expanded: true });
+      fireEvent.click(toggle);
+      expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    }
+    unmount();
+    render(<ClubInventoryPanel clubId="c" />);
+    for (const name of titles)
+      expect(await screen.findByRole('button', { name, expanded: false })).toBeInTheDocument();
+  });
+
   it('colonnes : affiche ou masque, choix mémorisé', async () => {
     api.listItems.mockResolvedValue([item({ brand: 'Allstar', supplier: 'Escrime Shop' })]);
     const { unmount } = render(<ClubInventoryPanel clubId="c" />);
