@@ -480,3 +480,26 @@ export interface DayTimeline {
   /** Arbitres et pistes à l'instant `now` (docs/adr/0111) */
   resources: DayResources;
 }
+
+/** Résultat de l'affectation commune des arbitres (docs/adr/0114) */
+export interface EventDayRefereesResult {
+  dryRun: boolean;
+  competitions: Array<{
+    competitionId: string;
+    title: string;
+    assignments: Array<{
+      poolNumber: number;
+      referee: string;
+      refereeId: string;
+      role: string;
+      strip: number;
+    }>;
+    unassigned: Array<{
+      poolNumber: number;
+      conflicts: Array<{ referee: string; refereeId: string; reasons: string[] }>;
+    }>;
+    warnings: string[];
+  }>;
+  /** Épreuves cochées sans poules ou sans arbitre pointé */
+  skipped: Array<{ competitionId: string; reason: string }>;
+}

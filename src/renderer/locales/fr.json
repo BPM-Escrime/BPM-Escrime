@@ -3550,7 +3550,14 @@
     "reason_warmup": "Échauffement",
     "reason_ceremony": "Cérémonie",
     "reason_reserved": "Réservation",
-    "reason_other": "Autre"
+    "reason_other": "Autre",
+    "assign_title": "Affecter les arbitres des épreuves ensemble",
+    "assign_hint": "Poules des épreuves cochées résolues en une fois ; un arbitre n'est jamais sur deux épreuves.",
+    "assign_replace": "Remplacer les arbitres déjà posés",
+    "assign_preview": "Aperçu",
+    "assign_apply": "Affecter",
+    "assign_done": "Arbitres affectés",
+    "assign_line": "Poule {{pool}} ({{role}}) : {{name}}"
   },
   "organisation": {
     "all_done": "Terminé",

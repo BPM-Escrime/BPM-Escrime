@@ -16,12 +16,14 @@ import { entryRankOf } from '../fencers/entryRank';
 import {
   MatchingReferee,
   MatchingSlot,
+  neutralityConflicts,
   MatchingWeights,
   NeutralityCriterion,
   NeutralityRules,
   refereeLevelFromCategory,
   solveRefereeMatching,
 } from './refereeMatching';
+import { shareReferees } from './refereeGroups';
 import { extraRolesForRound, type ResolvedRefereeRoles } from './refereeingSettings';
 
 /** Rôle posé par la seconde passe */
@@ -85,6 +87,18 @@ export interface AutoAssignOptions {
    * (`poolSlotKey`). Écartés des autres créneaux, candidats pour le leur (docs/adr/0084 §5)
    */
   heldSlots?: ReadonlyMap<string, ReadonlySet<string>>;
+  /** Résolution commune de plusieurs épreuves (docs/adr/0114) : règles propres à chaque poule */
+  poolOptions?: ReadonlyMap<string, PoolAssignOptions>;
+}
+
+export interface PoolAssignOptions {
+  /** Épreuve de la poule : un arbitre n'enchaîne jamais des poules de deux épreuves */
+  group: string;
+  neutrality: NeutralityRules;
+  /** Assistant demandé en poules */
+  assistant: boolean;
+  /** Arbitres écartés de cette épreuve */
+  excluded: ReadonlySet<string>;
 }
 
 /** Créneau décrit pour l'affichage du diagnostic */
@@ -93,6 +107,8 @@ export interface SlotRef {
   /** Numéro de poule, ou numéro de match de tableau */
   number: number;
   round?: number;
+  /** Poule : son identifiant */
+  poolId?: string;
   /** Match de tableau : son identifiant */
   matchId?: string;
 }
@@ -188,6 +204,7 @@ export function autoAssignReferees<M extends AssignableMatch>(
   });
 
   const refOf = new Map(matchingRefs.map(r => [r.id, r]));
+  const slotGroups = new Map<string, string>();
   /**
    * Un tour (créneaux simultanés) : principaux, puis une passe par rôle demandé (`extra`), avec
    * les arbitres que le tour n'a pas encore posés
@@ -230,7 +247,36 @@ export function autoAssignReferees<M extends AssignableMatch>(
     used: Set<string>
   ): Set<string> => {
     const covered = new Set<string>();
+    // Arbitre → épreuve où il a déjà un créneau (résolution commune, docs/adr/0114)
+    const groupOf = new Map<string, string>();
+    const group = (slotId: string) => slotGroups.get(slotId);
     let slots = allSlots;
+    // Moins d'arbitres que de créneaux à plusieurs épreuves : chacun son épreuve dès le départ
+    if (options.reuseReferees && slotGroups.size > 0) {
+      const free = matchingRefs.filter(r => r.available !== false);
+      if (slots.length > free.length) {
+        const byId = new Map(slots.map(sl => [sl.id, sl]));
+        const share = shareReferees(
+          slots.map(sl => ({ id: sl.id, group: slotGroups.get(sl.id) ?? '' })),
+          free.map(r => r.id),
+          (refereeId, slotId) => {
+            const sl = byId.get(slotId)!;
+            const ref = refOf.get(refereeId)!;
+            if (sl.lockedRefereeId === refereeId) return true;
+            if (sl.excludedRefereeIds?.has(refereeId)) return false;
+            const rules = { ...options.neutrality, ...sl.neutrality };
+            return neutralityConflicts(ref, sl, rules).length === 0;
+          }
+        );
+        slots = slots.map(sl => {
+          const other = [...share].filter(([, g]) => g !== slotGroups.get(sl.id)).map(([id]) => id);
+          return {
+            ...sl,
+            excludedRefereeIds: new Set([...(sl.excludedRefereeIds ?? []), ...other]),
+          };
+        });
+      }
+    }
     let res: ReturnType<typeof solveRefereeMatching> | null = null;
     for (;;) {
       if (slots.length === 0) return covered;
@@ -243,6 +289,8 @@ export function autoAssignReferees<M extends AssignableMatch>(
         if (!ref) continue;
         used.add(refId);
         covered.add(slotId);
+        const g = group(slotId);
+        if (g !== undefined) groupOf.set(refId, g);
         for (const m of slotMatches.get(slotId) ?? []) assignments.set(m.id, ref);
         // Charge à jour pour la passe suivante (réutilisation seulement)
         const mr = options.reuseReferees ? refOf.get(refId) : undefined;
@@ -250,7 +298,12 @@ export function autoAssignReferees<M extends AssignableMatch>(
       }
       const left = slots.filter(sl => !res!.assignments.has(sl.id));
       if (!options.reuseReferees || left.length === 0 || left.length === slots.length) break;
-      slots = left;
+      slots = left.map(sl => {
+        const other = [...groupOf].filter(([, g]) => g !== group(sl.id)).map(([id]) => id);
+        return other.length
+          ? { ...sl, excludedRefereeIds: new Set([...(sl.excludedRefereeIds ?? []), ...other]) }
+          : sl;
+      });
     }
     for (const sh of res.shortages) shortages.push(toShortage(sh, slotRefs));
     return covered;
@@ -301,6 +354,7 @@ export function autoAssignReferees<M extends AssignableMatch>(
     const strips = pool.strips && pool.strips.length > 1 ? pool.strips : [null];
     // Un arbitre sur une seule piste de la poule (docs/adr/0084 §1)
     const lockedHere = new Set<string>();
+    const rules = options.poolOptions?.get(pool.id);
     for (const strip of strips) {
       const own = strip === null ? ms : ms.filter(m => m.strip === strip);
       if (own.length === 0) continue;
@@ -316,12 +370,20 @@ export function autoAssignReferees<M extends AssignableMatch>(
         strength: strengths.get(pool.id),
         strip: strip ?? pool.strip ?? null,
         lockedRefereeId: lock,
-        excludedRefereeIds: heldElsewhere(id),
+        excludedRefereeIds: rules
+          ? new Set([...heldElsewhere(id), ...rules.excluded])
+          : heldElsewhere(id),
+        neutrality: rules?.neutrality,
       });
+      if (rules) slotGroups.set(id, rules.group);
       poolSlotMatches.set(id, own);
-      poolSlotRefs.set(id, { kind: 'pool', number: pool.number });
+      poolSlotRefs.set(id, {
+        kind: 'pool',
+        number: pool.number,
+        ...(rules ? { poolId: pool.id } : {}),
+      });
       // Assistant en poules, un par piste d'une poule dédoublée ; jamais de V (docs/adr/0084 §3)
-      if (options.roles?.assistant.pools) poolExtra.set(id, ['A']);
+      if (rules?.assistant ?? options.roles?.assistant.pools) poolExtra.set(id, ['A']);
     }
   }
   solve(poolSlots, poolSlotMatches, poolSlotRefs, poolExtra);

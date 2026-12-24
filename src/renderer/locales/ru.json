@@ -3550,7 +3550,14 @@
     "reason_warmup": "Разминка",
     "reason_ceremony": "Церемония",
     "reason_reserved": "Бронь",
-    "reason_other": "Другое"
+    "reason_other": "Другое",
+    "assign_title": "Назначить судей сразу на несколько соревнований",
+    "assign_hint": "Пулы отмеченных соревнований решаются вместе; судья никогда не назначается на два соревнования.",
+    "assign_replace": "Заменить уже назначенных судей",
+    "assign_preview": "Предпросмотр",
+    "assign_apply": "Назначить",
+    "assign_done": "Судьи назначены",
+    "assign_line": "Пул {{pool}} ({{role}}): {{name}}"
   },
   "organisation": {
     "all_done": "Завершено",

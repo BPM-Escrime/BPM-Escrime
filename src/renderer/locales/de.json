@@ -3550,7 +3550,14 @@
     "reason_warmup": "Aufwärmen",
     "reason_ceremony": "Zeremonie",
     "reason_reserved": "Reservierung",
-    "reason_other": "Sonstiges"
+    "reason_other": "Sonstiges",
+    "assign_title": "Kampfrichter wettbewerbsübergreifend einteilen",
+    "assign_hint": "Die Runden der markierten Wettbewerbe werden gemeinsam gelöst; ein Kampfrichter ist nie in zwei Wettbewerben.",
+    "assign_replace": "Bereits eingeteilte Kampfrichter ersetzen",
+    "assign_preview": "Vorschau",
+    "assign_apply": "Einteilen",
+    "assign_done": "Kampfrichter eingeteilt",
+    "assign_line": "Runde {{pool}} ({{role}}): {{name}}"
   },
   "organisation": {
     "all_done": "Beendet",

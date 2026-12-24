@@ -25,6 +25,7 @@ import { Button } from './common/Button';
 import { Icon } from './common/Icon';
 import { formatAssignment } from './eventDayFormat';
 import { DayStripBoardPanel } from './DayStripBoardPanel';
+import { EventDayRefereeAssign } from './EventDayRefereeAssign';
 import {
   DayRefereeBreaksPanel,
   DayStripWindowsPanel,
@@ -611,6 +612,15 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
                   })}
                 </tbody>
               </table>
+
+              {selected.competitionIds.length > 1 && (
+                <EventDayRefereeAssign
+                  key={selected.id}
+                  dayId={selected.id}
+                  competitions={competitions.filter(c => selected.competitionIds.includes(c.id))}
+                  onAssigned={() => void loadDay()}
+                />
+              )}
 
               <h3>{t('eventDay.conflicts')}</h3>
               {conflicts.length === 0 ? (

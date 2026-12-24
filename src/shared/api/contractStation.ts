@@ -18,6 +18,7 @@ import { command, CompetitionId, Id, query, subscription } from './contractDef';
 import { StripDeviceSchema } from './contractDevices';
 import { publicationOperations } from './contractPublication';
 import { Category, Weapon } from '../types';
+import type { EventDayRefereesResult } from '../types/eventDay';
 import {
   MAX_LOGO_CHARS,
   MAX_LOGO_LIBRARY,
@@ -782,6 +783,19 @@ export const stationOperations = {
       competitionIds: z.array(CompetitionId).max(100).nullable(),
     }),
     output: z.object({ competitionIds: z.array(z.string()).nullable() }),
+    permissions: ['station:admin'],
+  }),
+  assignEventDayReferees: command({
+    description:
+      'Affecte en une seule résolution les arbitres des poules des épreuves cochées d’une journée (neutralité de chaque épreuve ; un arbitre n’est jamais sur deux épreuves). dryRun : aperçu.',
+    input: z.object({
+      dayId: DayId,
+      competitionIds: z.array(CompetitionId).min(1).max(100),
+      replace: z.boolean().optional(),
+      lockedMatchIds: z.array(Id).max(5000).optional(),
+      dryRun: z.boolean(),
+    }),
+    output: z.custom<EventDayRefereesResult>(),
     permissions: ['station:admin'],
   }),
   syncEventDayReferees: command({

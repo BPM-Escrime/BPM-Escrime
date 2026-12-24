@@ -119,25 +119,21 @@ export function setRefereeingSettings(
   return out;
 }
 
-/**
- * Arbitres des poules : un arbitre principal par poule sans arbitre (ou toutes avec
- * replace), parmi les arbitres pointés, par le moteur d'affectation unique (couplage
- * optimal, neutralité club / nation / ligue selon l'épreuve, docs/adr/0014). Un arbitre
- * peut enchaîner plusieurs poules s'il en manque ; une poule sans arbitre neutre reste
- * sans arbitre et est expliquée (« unassigned »).
- */
-export function assignPoolReferees(
+export interface AssignPoolOptions {
+  replace?: boolean;
+  includeUnchecked?: boolean;
+  dryRun?: boolean;
+  /** Poules provisoires de la préparation : aperçu seulement (docs/adr/0053) */
+  composition?: PoolCompositionInput[];
+  /** Matchs qui gardent leurs arbitres (docs/adr/0084 §5) */
+  lockedMatchIds?: string[];
+}
+
+/** Lecture : poules à pourvoir, candidats, charge et verrous d'une épreuve */
+export function preparePoolReferees(
   ctx: CommandContext,
   competitionId: string,
-  options: {
-    replace?: boolean;
-    includeUnchecked?: boolean;
-    dryRun?: boolean;
-    /** Poules provisoires de la préparation : aperçu seulement (docs/adr/0053) */
-    composition?: PoolCompositionInput[];
-    /** Matchs qui gardent leurs arbitres (docs/adr/0084 §5) */
-    lockedMatchIds?: string[];
-  } = {}
+  options: AssignPoolOptions
 ) {
   const comp = getCompetitionOrThrow(ctx, competitionId);
   if (options.composition && !options.dryRun) {
@@ -205,6 +201,46 @@ export function assignPoolReferees(
         heldSlots.set(a.refereeId, (heldSlots.get(a.refereeId) ?? new Set()).add(key));
     }
   }
+  // Occupés ailleurs dans la journée, ou absents sur le créneau (docs/adr/0068, RG-A04)
+  const slot = slotOfPools(targets.map(p => p.matches.length));
+  const absent = () => refereesAbsent(ctx, comp, slot);
+  return {
+    comp,
+    competitionId,
+    options,
+    pools,
+    targets,
+    referees,
+    // Arbitre verrouillé non pointé : gardé sur son match, proposé nulle part ailleurs
+    candidates,
+    load,
+    rules,
+    book,
+    keptReferees,
+    locked,
+    lockedRoles,
+    current,
+    heldSlots,
+    absent,
+  };
+}
+
+export type PoolRefereePlan = ReturnType<typeof preparePoolReferees>;
+
+/**
+ * Arbitres des poules : un arbitre principal par poule sans arbitre (ou toutes avec
+ * replace), parmi les arbitres pointés, par le moteur d'affectation unique (couplage
+ * optimal, neutralité club / nation / ligue selon l'épreuve, docs/adr/0014). Un arbitre
+ * peut enchaîner plusieurs poules s'il en manque ; une poule sans arbitre neutre reste
+ * sans arbitre et est expliquée (« unassigned »).
+ */
+export function assignPoolReferees(
+  ctx: CommandContext,
+  competitionId: string,
+  options: AssignPoolOptions = {}
+) {
+  const plan = preparePoolReferees(ctx, competitionId, options);
+  const { targets, candidates, current, rules, load, keptReferees, locked, heldSlots } = plan;
   const result = autoAssignReferees(
     targets.flatMap(p => p.matches.map(m => ({ ...m, poolId: p.id }))),
     targets,
@@ -225,13 +261,23 @@ export function assignPoolReferees(
       lockedMatchIds: locked,
       current,
       heldSlots,
-      // Occupés ailleurs dans la journée, ou absents sur le créneau (docs/adr/0068, RG-A04)
       busyElsewhere: new Set([
         ...refereesBusyElsewhere(ctx, competitionId),
-        ...refereesAbsent(ctx, comp, slotOfPools(targets.map(p => p.matches.length))).keys(),
+        ...plan.absent().keys(),
       ]),
     }
   );
+  return applyPoolReferees(ctx, plan, result);
+}
+
+/** Arbitres trouvés par le moteur : sortie, et écriture dans une transaction (sauf aperçu) */
+export function applyPoolReferees(
+  ctx: CommandContext,
+  plan: PoolRefereePlan,
+  result: ReturnType<typeof autoAssignReferees>
+) {
+  const { competitionId, options, pools, targets, referees, rules, book, locked, lockedRoles } =
+    plan;
   const refOfMatches = (ms: Pool['matches']): Referee | undefined =>
     ms.map(m => result.assignments.get(m.id)).find((r): r is Referee => !!r);
   /**

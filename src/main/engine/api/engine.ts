@@ -80,6 +80,7 @@ import { choreographyHandlers } from '../commands/choreography';
 import { clubHandlers } from '../commands/club';
 import { simulateClubSeason } from '../commands/clubSimulation';
 import { clubStationHandlers, onClubSynced } from '../commands/clubStation';
+import { eventDayRefereeHandlers } from '../commands/eventDayReferees';
 import { onStationSettingsChanged, stationHandlers } from '../commands/station';
 import { stationAccountHandlers } from '../commands/stationAccounts';
 import { clientHandlers, onClientConnection } from '../commands/clientConnection';
@@ -405,6 +406,8 @@ export const handlers: { [N in OperationName]: Handler<N> } = {
   ...matchCardHandlers,
   // Plan des pistes de l'épreuve (docs/adr/0015) ; journée : une runCommand par épreuve
   ...stripHandlers(runCommandAcross),
+  // Arbitres de plusieurs épreuves d'une journée (docs/adr/0114)
+  ...eventDayRefereeHandlers(runCommandAcross),
   onStripControlChanged,
   // Suivi des impressions (docs/adr/0064)
   ...printHandlers,

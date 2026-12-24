@@ -112,6 +112,10 @@ const CALLS: Array<[string, () => Promise<unknown>]> = [
   ['eventDay.updateReferee', () => api.eventDay.updateReferee('r1', { weapons: [Weapon.FOIL] })],
   ['eventDay.deleteReferee', () => api.eventDay.deleteReferee('r1')],
   ['eventDay.syncReferees', () => api.eventDay.syncReferees('d1')],
+  [
+    'eventDay.assignReferees',
+    () => api.eventDay.assignReferees('d1', ['c1'], { replace: false, dryRun: true }),
+  ],
   ['eventDay.setRefereeCheckIn', () => api.eventDay.setRefereeCheckIn('r1', true)],
   ['eventDay.setRefereeCompetitions', () => api.eventDay.setRefereeCompetitions('r1', null)],
   ['eventDay.getOverview', () => api.eventDay.getOverview('d1')],
