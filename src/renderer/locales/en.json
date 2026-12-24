@@ -5361,7 +5361,7 @@
     "update_refused": "Update refused: package, checksum or backup at fault (details in the server log).",
     "unavailable": "Feature unavailable: server unreachable, timed out or mode not supported.",
     "restore_refused": "Restore refused: unknown or unusable copy. Nothing was replaced.",
-    "restore_busy": "Server in use: close the competition, stop the remote server, disconnect other sessions and wait for any pending update to finish before restoring.",
+    "restore_busy": "Not possible right now: close the competition, stop the remote server, disconnect other sessions, wait for any update, backup or restore to finish, then retry.",
     "backup_no_space": "Not enough disk space to back up the database (or measure unavailable). Free some space and retry.",
     "backup_write_failed": "Could not write the backup. Nothing was kept."
   },
