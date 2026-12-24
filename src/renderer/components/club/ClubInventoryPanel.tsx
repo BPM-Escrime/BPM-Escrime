@@ -69,6 +69,7 @@ import { useToast } from '../Toast';
 import { usePlatform } from '../../platform/PlatformContext';
 import { pdfDataUrlToPrintHtml } from '../print/pdfToPrintHtml';
 import { ClubListModal } from './ClubListModal';
+import { ClubFoldSection } from './ClubFoldSection';
 import { ClubExchangeMenu } from './ClubExchangeMenu';
 import { ClubItemEditor } from './ClubItemEditor';
 import { ClubLoanModal } from './ClubLoanModal';
@@ -102,10 +103,11 @@ const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 type LendTarget = { item: ClubItem } | null;
 type ReturnTarget = { loan: ClubLoan } | null;
 
-export const ClubInventoryPanel: React.FC<{ clubId: string; clubName?: string }> = ({
-  clubId,
-  clubName: ownName,
-}) => {
+export const ClubInventoryPanel: React.FC<{
+  clubId: string;
+  clubName?: string;
+  clubLogo?: string;
+}> = ({ clubId, clubName: ownName, clubLogo }) => {
   const { t } = useTranslation();
   const { showToast } = useToast();
   // Prêteur des contrats : le nom du club, sinon le nom par défaut affiché partout (#2918)
@@ -397,6 +399,7 @@ export const ClubInventoryPanel: React.FC<{ clubId: string; clubName?: string }>
   const sheetLabels = (): LoanSheetLabels => ({
     title: t('clubInventory.by_member_sheet_title'),
     club: clubName,
+    logo: clubLogo,
     item: t('clubInventory.name'),
     category: t('clubInventory.category'),
     number: t('clubInventory.by_member_number'),
@@ -407,6 +410,8 @@ export const ClubInventoryPanel: React.FC<{ clubId: string; clubName?: string }>
     noLoan: t('clubInventory.no_loans'),
     deletedName: t('clubInventory.deleted_member'),
     none: '—',
+    signLender: t('clubInventory.contract_sign_lender'),
+    signBorrower: t('clubInventory.contract_sign_borrower'),
     categoryLabel: labelOf,
     formatDate: fmtDate,
   });
@@ -514,12 +519,12 @@ export const ClubInventoryPanel: React.FC<{ clubId: string; clubName?: string }>
 
   return (
     <div className="club-members">
-      <section className="club-card" aria-labelledby="club-inventory-title">
-        <div className="club-row club-row--between">
-          <div className="club-title-group">
-            <h2 id="club-inventory-title" className="club-card-title">
-              {t('clubInventory.title', { n: summary.lines })}
-            </h2>
+      <ClubFoldSection
+        id="club-inventory"
+        tone="blue"
+        title={t('clubInventory.title', { n: summary.lines })}
+        actions={
+          <div className="club-row club-row-buttons">
             <Button
               variant="primary"
               icon={<Plus size={15} aria-hidden="true" />}
@@ -531,8 +536,6 @@ export const ClubInventoryPanel: React.FC<{ clubId: string; clubName?: string }>
             {locked && (
               <span className="club-badge club-badge--warn">{t('clubInventory.locked_badge')}</span>
             )}
-          </div>
-          <div className="club-row club-row-buttons">
             <Button
               icon={<Tags size={15} aria-hidden="true" />}
               disabled={locked}
@@ -586,8 +589,8 @@ export const ClubInventoryPanel: React.FC<{ clubId: string; clubName?: string }>
               {t(locked ? 'clubInventory.unlock_button' : 'clubInventory.lock_button')}
             </Button>
           </div>
-        </div>
-
+        }
+      >
         <dl className="club-kpis club-kpis--tiles" data-testid="club-inventory-summary">
           <div>
             <dt>{t('clubInventory.units')}</dt>
@@ -846,12 +849,13 @@ export const ClubInventoryPanel: React.FC<{ clubId: string; clubName?: string }>
             </table>
           </div>
         )}
-      </section>
+      </ClubFoldSection>
 
-      <section className="club-card" aria-labelledby="club-loans-title">
-        <h2 id="club-loans-title" className="club-card-title">
-          {t('clubInventory.loans_title', { n: openLoans.length })}
-        </h2>
+      <ClubFoldSection
+        id="club-loans"
+        tone="green"
+        title={t('clubInventory.loans_title', { n: openLoans.length })}
+      >
         {openLoans.length === 0 ? (
           <p className="club-muted">{t('clubInventory.no_loans')}</p>
         ) : (
@@ -906,13 +910,13 @@ export const ClubInventoryPanel: React.FC<{ clubId: string; clubName?: string }>
               </table>
             </div>
           ))}
-      </section>
+      </ClubFoldSection>
 
-      <section className="club-card" aria-labelledby="club-loans-by-member-title">
-        <div className="club-row club-row--between">
-          <h2 id="club-loans-by-member-title" className="club-card-title">
-            {t('clubInventory.by_member_title', { n: memberGroups.length })}
-          </h2>
+      <ClubFoldSection
+        id="club-loans-by-member"
+        tone="violet"
+        title={t('clubInventory.by_member_title', { n: memberGroups.length })}
+        actions={
           <ClubExchangeMenu
             label={t('clubInventory.by_member_export')}
             icon={<Upload size={15} aria-hidden="true" />}
@@ -940,7 +944,8 @@ export const ClubInventoryPanel: React.FC<{ clubId: string; clubName?: string }>
               },
             ]}
           />
-        </div>
+        }
+      >
         {memberGroups.length === 0 ? (
           <p className="club-muted">{t('clubInventory.no_loans')}</p>
         ) : (
@@ -992,7 +997,7 @@ export const ClubInventoryPanel: React.FC<{ clubId: string; clubName?: string }>
             </table>
           </div>
         )}
-      </section>
+      </ClubFoldSection>
 
       {editing && (
         <ClubItemEditor

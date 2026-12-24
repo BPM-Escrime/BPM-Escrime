@@ -240,6 +240,9 @@ aux propositions ; niveau par défaut d'une technique, repris à la saisie ; imp
 Matériel possédé par le club, suivi par **fiche** (un modèle, plusieurs exemplaires) et par
 **prêts** à un tireur du club.
 
+Les trois sections (**Inventaire**, **Prêts en cours**, **Matériel prêté par élève**) se plient et se
+déplient d'un clic sur leur titre ; état mémorisé sur le poste.
+
 - **Catégories** : les standard (arme, lame, masque, veste, plastron, gant, culotte, câble,
   électrique, sac, autre) plus celles créées par le club (bouton **Catégories** : ajout, renommage,
   suppression). Une catégorie du club apparaît dans les menus de la fiche et du filtre, et est
@@ -271,6 +274,11 @@ Matériel possédé par le club, suivi par **fiche** (un modèle, plusieurs exem
   un contrat avec zones de signature du prêteur et de l'emprunteur.
 - **Enregistrer le retour** : date de retour (maintenant par défaut), **état au retour**, qui
   devient l'état de la fiche, remarque. Un retour ne peut pas précéder le prêt.
+- **Matériel prêté par élève** : prêts en cours regroupés par élève. L'icône imprimante d'une ligne
+  produit la fiche PDF de cet élève, avec le logo du club et les encarts de signature du prêteur et
+  de l'emprunteur. Menu
+  **Par élève** : fiches de tous les élèves (une par page) ou tableau élèves × matériel (PDF, CSV,
+  Excel).
 - **Prêts en retard** : prêt en cours dont la date de retour prévue est dépassée (badge, compteur).
 - **Garanties expirant sous 90 j** : garanties qui expirent dans les 90 jours.
 - Compteurs de l'inventaire : **Exemplaires**, **Exemplaires prêtés**, **Valeur d'achat** (prix × quantité, hors réformés),
