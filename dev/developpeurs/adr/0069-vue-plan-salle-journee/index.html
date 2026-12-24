@@ -3028,7 +3028,9 @@
   <code>pin_shifted</code>, §2 ; origine de ces champs précisée, §2, validé par le mainteneur après le
   contrôle ADR du lot 1.)</em>
   <em>(Amendé le 2026-12-15, validé par le mainteneur après le contrôle ADR du lot 1 de #2702 :
-  heures des alertes estimées « ≈ HH:MM », §1 — <a href="../0079-plan-publie-journee/">ADR-0079</a> §7.)</em></li>
+  heures des alertes estimées « ≈ HH:MM », §1 — <a href="../0079-plan-publie-journee/">ADR-0079</a> §7.)</em>
+  <em>(Amendé le 2026-12-24, validé par le mainteneur avant le code : troisième vue, §1 —
+  <a href="../0111-vue-ressources-salle/">ADR-0111</a>.)</em></li>
 <li><strong>Date</strong> : 2026-12-12</li>
 <li><strong>Tickets</strong> : #1958 (lots 2 et 3, partie écran) ; s'appuie sur
   l'<a href="../0067-onglet-salle-etat-temporel-journee/">ADR-0067</a> (onglet Salle, <code>getDayTimeline</code>,
@@ -3051,8 +3053,10 @@
 <h2 id="décision">Décision<a class="headerlink" href="#décision" title="Permanent link">&para;</a></h2>
 <h3 id="1-une-vue--plan--dans-longlet-salle-réponse-1">1. Une vue « Plan » dans l'onglet Salle (réponse 1)<a class="headerlink" href="#1-une-vue--plan--dans-longlet-salle-réponse-1" title="Permanent link">&para;</a></h3>
 <ul>
-<li>On ajoute à l'onglet Salle un sélecteur de vue « Simple · Plan » ; la vue simple reste celle par
-  défaut. Même relecture toutes les 5 s, même fenêtre détachable (ADR-0067 §6).</li>
+<li>On ajoute à l'onglet Salle un sélecteur de vue « Simple · Plan · Ressources » ; la vue simple
+  reste celle par défaut. Même relecture toutes les 5 s, même fenêtre détachable (ADR-0067 §6).
+  <em>(Amendé le 2026-12-24, <a href="../0111-vue-ressources-salle/">ADR-0111</a> §1 : remplace « un sélecteur
+  de vue « Simple · Plan » ».)</em></li>
 <li>La vue Plan montre :</li>
 <li>un tableau des épreuves : poules (début–fin), tableau (début–fin), finale (≈ heure), fin
     estimée ; c'est l'équivalent textuel du Gantt (RGAA) ;</li>
