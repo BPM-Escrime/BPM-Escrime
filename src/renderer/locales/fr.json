@@ -3452,12 +3452,12 @@
     "sync": "Synchronisation en cours…"
   },
   "scoreAuthor": {
-      "by": "Saisi par {{name}}",
-      "server": "Serveur",
-      "station": "Poste client",
-      "tablet": "Tablette",
-      "agent": "Agent",
-      "device": "Appareil de piste"
+    "by": "Saisi par {{name}}",
+    "server": "Serveur",
+    "station": "Poste client",
+    "tablet": "Tablette",
+    "agent": "Agent",
+    "device": "Appareil de piste"
   },
   "eventDay": {
     "button": "Journées",
@@ -5718,7 +5718,31 @@
     "plan_moves_confirm": "Confirmer et publier",
     "plan_moves_intro": "{{n}} convocation(s) déjà publiée(s) changent, les avancées en tête. Confirmer la publication ?",
     "plan_move_advanced": "Avancée · {{title}}, {{block}} : {{from}} (piste(s) {{fromStrips}}) → {{to}} (piste(s) {{toStrips}})",
-    "plan_move_changed": "Déplacée · {{title}}, {{block}} : {{from}} (piste(s) {{fromStrips}}) → {{to}} (piste(s) {{toStrips}})"
+    "plan_move_changed": "Déplacée · {{title}}, {{block}} : {{from}} (piste(s) {{fromStrips}}) → {{to}} (piste(s) {{toStrips}})",
+    "view_resources": "Ressources",
+    "res_strips": "Pistes de la journée",
+    "res_referees": "Arbitres de la journée",
+    "res_col_strip": "Piste",
+    "res_col_bout": "Rencontre",
+    "res_col_device": "Appareil",
+    "res_col_referee": "Arbitre",
+    "res_col_count": "Matchs arbitrés",
+    "res_col_last": "Dernier passage",
+    "res_match": "Match {{n}}",
+    "res_strip_free": "Libre",
+    "res_strip_busy": "Occupée",
+    "res_strip_out_of_service": "Hors service",
+    "res_state_free": "Libre",
+    "res_state_busy": "En match",
+    "res_state_break": "En pause",
+    "res_state_absent": "Absent",
+    "res_state_fencing": "Tire",
+    "res_assign": "Affecter un arbitre…",
+    "res_assign_strip": "Affecter un arbitre à la piste {{strip}}",
+    "res_no_candidate": "Aucun arbitre libre",
+    "res_confirm": "Affecter quand même ? {{list}}",
+    "res_no_strip": "Aucune piste",
+    "res_no_referee": "Aucun arbitre dans la journée"
   },
   "matchSchedule": {
     "planned": "≈ {{time}}",
@@ -5988,6 +6012,13 @@
     "failed": "Annulation refusée : {{message}}"
   },
   "choreo": {
+    "warn_duration_short": "Durée déclarée sous le minimum ({{limitSeconds}} s).",
+    "warn_duration_long": "Durée déclarée au-dessus du maximum ({{limitSeconds}} s).",
+    "warn_opposition_low": "Temps d’opposition inférieur à {{percent}} % de la durée.",
+    "warn_cells_count": "{{count}} cellules au lieu de {{expected}}.",
+    "warn_salute_start": "La partition commence par un salut.",
+    "warn_salute_end": "La partition finit par un salut.",
+    "rules_season": "Contrôles du règlement {{season}}",
     "tab": "Chorégraphies",
     "title": "Chorégraphies ({{count}})",
     "help": "Phrases d’armes, actions et combattants. Fichiers .chore compatibles avec l’Éditeur Chorégraphique ASL-FFE.",

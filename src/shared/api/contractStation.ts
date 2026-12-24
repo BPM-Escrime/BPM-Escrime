@@ -790,7 +790,7 @@ export const stationOperations = {
   }),
   getDayTimeline: query({
     description:
-      'Onglet Salle (docs/adr/0067) : par épreuve de la journée, phase, matchs saisis / total, horaire annoncé, fin estimée par le planificateur de journée recalé, pastille (terminée, rouge « blocage » avec ses motifs, grise « sans horaire »). Champ « plan » (docs/adr/0069) : pistes de la journée et leurs fenêtres d’indisponibilité, blocs par piste (poules, tours de tableau, commencés ou à venir), heures prévues des phases par épreuve, alertes (arbitres insuffisants, aucune piste), charge des arbitres par arme, repos entre deux tours.',
+      'Onglet Salle (docs/adr/0067) : par épreuve de la journée, phase, matchs saisis / total, horaire annoncé, fin estimée par le planificateur de journée recalé, pastille (terminée, rouge « blocage » avec ses motifs, grise « sans horaire »). Champ « plan » (docs/adr/0069) : pistes de la journée et leurs fenêtres d’indisponibilité, blocs par piste (poules, tours de tableau, commencés ou à venir), heures prévues des phases par épreuve, alertes (arbitres insuffisants, aucune piste), charge des arbitres par arme, repos entre deux tours. Champ « resources » (docs/adr/0111) : arbitres de la journée (nom court, club, état libre / en match / en pause / absent / tireur, matchs arbitrés, dernier passage) et pistes (libre, occupée, hors service, rencontre en cours ; sans principal : arbitres proposés pour assign_referee).',
     input: z.object({ dayId: DayId }),
     output: z.custom<DayTimeline>(),
     permissions: ['station:admin'],

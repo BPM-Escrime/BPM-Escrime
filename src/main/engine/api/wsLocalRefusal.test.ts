@@ -132,7 +132,8 @@ describe('opérations du poste : pas d’outil MCP', () => {
     // - listFormulaTemplates : modèles de formule, ni secret ni effet externe (docs/adr/0033)
     // - getMatchDurations : durées de match agrégées, sans donnée personnelle (docs/adr/0035)
     // - getDayTimeline : état temporel de la journée ; seule donnée personnelle, le nom court
-    //   d'un tireur commun ou d'un arbitre qui tire dans les alertes du plan (docs/adr/0067, 0071)
+    //   d'un tireur commun ou d'un arbitre qui tire dans les alertes du plan (docs/adr/0067, 0071),
+    //   nom court et club des arbitres de la journée dans `resources` (docs/adr/0111)
     // - listDayUnavailabilities : indisponibilités datées de la journée (docs/adr/0068)
     // - getPublishedDayPlan, listDayPlanVersions : plan publié et ses versions (docs/adr/0079 §3)
     const READ_EXCEPTIONS = [

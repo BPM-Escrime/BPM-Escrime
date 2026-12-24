@@ -49,6 +49,10 @@ describe('chorégraphies', () => {
     fireEvent.click(await screen.findByText('choreo.add_fighter'));
     fireEvent.click(screen.getByText('choreo.type_phrase'));
     fireEvent.click(screen.getByText('choreo.add_action'));
+    expect(
+      screen.getByLabelText('1 · choreo.fighter 1 · choreo.rightHand').getAttribute('list')
+    ).toBe('choreo-techniques');
+    expect(document.querySelectorAll('#choreo-techniques option').length).toBeGreaterThan(10);
     fireEvent.change(screen.getByLabelText('1 · choreo.fighter 1 · choreo.rightHand'), {
       target: { value: 'Estoc' },
     });
@@ -94,5 +98,29 @@ describe('chorégraphies', () => {
     await screen.findByText('.chore');
     expect(screen.queryByText('PDF')).toBeNull();
     platform.capabilities.printToPdf = true;
+  });
+
+  it('avertissements affichés, texte libre et enregistrement jamais bloqués', async () => {
+    api.updateChoreography.mockClear();
+    render(<ClubChoreographiesPanel clubId="c1" />);
+    fireEvent.click(await screen.findByText('actions.edit'));
+    fireEvent.change(await screen.findByLabelText('choreo.discipline'), {
+      target: { value: 'laserTechnical' },
+    });
+    fireEvent.click(screen.getByText('choreo.add_fighter'));
+    fireEvent.click(screen.getByText('choreo.type_cell'));
+    fireEvent.click(screen.getByText('choreo.add_action'));
+    expect(screen.getByText('choreo.warn_cells_count')).toBeTruthy();
+    expect(screen.getByText('choreo.warn_salute_start')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('1 · choreo.fighter 1 · choreo.rightHand'), {
+      target: { value: 'Botte inventée' },
+    });
+    fireEvent.click(screen.getByText('actions.save'));
+    await waitFor(() => expect(api.updateChoreography).toHaveBeenCalled());
+    const [, doc] = api.updateChoreography.mock.calls[0] as unknown as [
+      string,
+      ReturnType<typeof emptyChoreography>,
+    ];
+    expect(doc.sequences[0].actions[0].moves[0].rightHand.technique).toBe('Botte inventée');
   });
 });
