@@ -3,7 +3,6 @@
  * Constantes communes au serveur (station/stationUpload.ts) et au client web (WsClient).
  * Licensed under GPL-3.0
  */
-import { MAX_DATA_FILE_BYTES } from './contractFiles';
 
 /** Liste fermée des opérations servies par la route d'envoi, par noms (ADR-0110 § 3) */
 export const UPLOAD_OPERATIONS: ReadonlySet<string> = new Set([
@@ -15,6 +14,13 @@ export const UPLOAD_OPERATIONS: ReadonlySet<string> = new Set([
   'importClubCompetition',
   'importClubBackup',
 ]);
+
+/**
+ * Taille maximale d'un fichier de données du contrat (100 Mio). Recopiée ici : importer
+ * `contractFiles` embarquerait tout le contrat zod dans les bundles web (budget de taille) ;
+ * un test garde l'égalité avec `MAX_DATA_FILE_BYTES`.
+ */
+export const MAX_UPLOAD_FILE_BYTES = 100 * 1024 * 1024;
 
 /** Au-delà de cette taille de fichier (octets avant base64), le client envoie par HTTP (§ 9) */
 export const UPLOAD_THRESHOLD_BYTES = 512 * 1024;
@@ -41,7 +47,7 @@ export const goesByUpload = (name: string, input: unknown): boolean => {
 
 /** Fichier trop gros pour le contrat : refusé avant l'envoi */
 export const isTooLargeForUpload = (content: string): boolean =>
-  base64Bytes(content) > MAX_DATA_FILE_BYTES;
+  base64Bytes(content) > MAX_UPLOAD_FILE_BYTES;
 
 /** Opérations dont le fichier est un ZIP ou un classeur : 50 Mio au plus, `invalid_file` au-delà (§ 6) */
 export const ARCHIVE_OPERATIONS: ReadonlySet<string> = new Set([

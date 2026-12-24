@@ -22,7 +22,12 @@ import {
 } from '../../shared/api/upload';
 import { uploadOperation, type UploadFetch } from './httpUpload';
 import { createWsClient, WsClient, type WsSocket } from './WsClient';
-import { ARCHIVE_OPERATIONS, MAX_ARCHIVE_BYTES } from '../../shared/api/upload';
+import {
+  ARCHIVE_OPERATIONS,
+  MAX_ARCHIVE_BYTES,
+  MAX_UPLOAD_FILE_BYTES,
+} from '../../shared/api/upload';
+import { MAX_DATA_FILE_BYTES } from '../../shared/api/contractFiles';
 
 const b64 = (n: number) => Buffer.alloc(n, 1).toString('base64');
 const json = (status: number, body: unknown) =>
@@ -231,4 +236,8 @@ describe('câblage réel de la console et bornes d’archive', () => {
       ['importClubBackup', 'importClubPhotos', 'importFencerPhotos', 'importFencersArchive'].sort()
     );
   });
+});
+
+it('borne de 100 Mio recopiée : égale à celle du contrat', () => {
+  expect(MAX_UPLOAD_FILE_BYTES).toBe(MAX_DATA_FILE_BYTES);
 });
