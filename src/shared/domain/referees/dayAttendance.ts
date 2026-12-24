@@ -1,6 +1,6 @@
 /**
  * BPM - Escrime - Arbitres de la journée : épreuves choisies et pointage unique
- * (#2497, docs/adr/0111)
+ * (#2497, docs/adr/0112)
  * Licensed under GPL-3.0
  */
 
@@ -23,7 +23,7 @@ export function checkInStatus(
   return present ? 'available' : 'unavailable';
 }
 
-/** Sort d'une fiche d'arbitre dans une épreuve retirée de la liste (docs/adr/0111 §3) */
+/** Sort d'une fiche d'arbitre dans une épreuve retirée de la liste (docs/adr/0112 §3) */
 export function removalOutcome(fiche: {
   active: boolean;
   history: boolean;

@@ -932,7 +932,7 @@ describe('contrat du poste', () => {
       operationPermissions(contract[n]).every(p => p === 'station:admin') && !(n in fileOperations)
   );
 
-  it('98 opérations (dont 2 de la journée, docs/adr/0111, 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage_accounts, tous avec un gestionnaire', () => {
+  it('98 opérations (dont 2 de la journée, docs/adr/0112, 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage_accounts, tous avec un gestionnaire', () => {
     expect(ops).toHaveLength(98);
     for (const name of Object.keys(contract) as OperationName[]) {
       if (operationPermissions(contract[name]).every(p => p === 'station:manage_accounts')) {

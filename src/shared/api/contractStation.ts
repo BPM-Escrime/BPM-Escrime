@@ -769,7 +769,7 @@ export const stationOperations = {
   }),
   setDayRefereeCheckIn: command({
     description:
-      'Pointage unique d’un arbitre de la journée, recopié dans ses épreuves (docs/adr/0111) ; null : chaque épreuve pointe à part. Distinct des heures d’arrivée et de départ (setDayRefereePresence).',
+      'Pointage unique d’un arbitre de la journée, recopié dans ses épreuves (docs/adr/0112) ; null : chaque épreuve pointe à part. Distinct des heures d’arrivée et de départ (setDayRefereePresence).',
     input: z.object({ dayRefereeId: DayRefereeId, present: z.boolean().nullable() }),
     output: z.object({ competitionIds: z.array(z.string()) }),
     permissions: ['station:admin'],
@@ -807,7 +807,7 @@ export const stationOperations = {
   }),
   getDayTimeline: query({
     description:
-      'Onglet Salle (docs/adr/0067) : par épreuve de la journée, phase, matchs saisis / total, horaire annoncé, fin estimée par le planificateur de journée recalé, pastille (terminée, rouge « blocage » avec ses motifs, grise « sans horaire »). Champ « plan » (docs/adr/0069) : pistes de la journée et leurs fenêtres d’indisponibilité, blocs par piste (poules, tours de tableau, commencés ou à venir), heures prévues des phases par épreuve, alertes (arbitres insuffisants, aucune piste), charge des arbitres par arme, repos entre deux tours.',
+      'Onglet Salle (docs/adr/0067) : par épreuve de la journée, phase, matchs saisis / total, horaire annoncé, fin estimée par le planificateur de journée recalé, pastille (terminée, rouge « blocage » avec ses motifs, grise « sans horaire »). Champ « plan » (docs/adr/0069) : pistes de la journée et leurs fenêtres d’indisponibilité, blocs par piste (poules, tours de tableau, commencés ou à venir), heures prévues des phases par épreuve, alertes (arbitres insuffisants, aucune piste), charge des arbitres par arme, repos entre deux tours. Champ « resources » (docs/adr/0111) : arbitres de la journée (nom court, club, état libre / en match / en pause / absent / tireur, matchs arbitrés, dernier passage) et pistes (libre, occupée, hors service, rencontre en cours ; sans principal : arbitres proposés pour assign_referee).',
     input: z.object({ dayId: DayId }),
     output: z.custom<DayTimeline>(),
     permissions: ['station:admin'],

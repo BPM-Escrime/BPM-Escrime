@@ -1,5 +1,5 @@
 /**
- * Épreuves choisies et pointage unique des arbitres de la journée (#2497, docs/adr/0111),
+ * Épreuves choisies et pointage unique des arbitres de la journée (#2497, docs/adr/0112),
  * base SQLite réelle.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -265,7 +265,7 @@ d('arbitres de la journée : épreuves et pointage unique (#2497)', () => {
     expect(db.eventDays.getReferee(ref.id)?.present).toBe(false);
   });
 
-  it('pointage et choix des épreuves : rien au journal (docs/adr/0111 §4)', async () => {
+  it('pointage et choix des épreuves : rien au journal (docs/adr/0112 §4)', async () => {
     const { day, comps, ref } = setup(2);
     await call('syncEventDayReferees', { dayId: day.id });
     await call('setDayRefereeCheckIn', { dayRefereeId: ref.id, present: true });

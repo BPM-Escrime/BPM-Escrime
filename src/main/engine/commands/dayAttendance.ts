@@ -1,6 +1,6 @@
 /**
  * BPM - Escrime - Épreuves choisies et pointage unique des arbitres de la journée
- * (#2497, docs/adr/0111) : la journée est la source, les fiches d'épreuve en sont la recopie.
+ * (#2497, docs/adr/0112) : la journée est la source, les fiches d'épreuve en sont la recopie.
  * Licensed under GPL-3.0
  */
 import { MatchStatus } from '../../../shared/types';

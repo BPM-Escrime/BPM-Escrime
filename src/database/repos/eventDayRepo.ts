@@ -321,7 +321,7 @@ export class EventDayRepo {
   }
 
   /**
-   * Pointage unique (docs/adr/0111) : la journée est la source, les fiches liées des épreuves
+   * Pointage unique (docs/adr/0112) : la journée est la source, les fiches liées des épreuves
    * choisies sont recopiées. Rend les épreuves modifiées.
    */
   public setRefereeCheckIn(id: string, present: boolean | null): string[] {

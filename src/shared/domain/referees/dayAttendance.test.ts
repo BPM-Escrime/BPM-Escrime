@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { checkInStatus, competitionSelected, removalOutcome } from './dayAttendance';
 
-describe('arbitres de la journée (#2497, docs/adr/0111)', () => {
+describe('arbitres de la journée (#2497, docs/adr/0112)', () => {
   it('sans liste : toutes les épreuves ; avec liste : celles-là seulement', () => {
     expect(competitionSelected({}, 'a')).toBe(true);
     expect(competitionSelected({ competitionIds: null }, 'a')).toBe(true);

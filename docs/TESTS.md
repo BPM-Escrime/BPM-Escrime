@@ -114,7 +114,7 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/utils/` | 96 | 966 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
-| Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 22 |
+| Feature `dayRoom` (`src/features/dayRoom/`) | 2 | 29 |
 | Feature `matchAuditLog` (`src/features/matchAuditLog/`) | 1 | 9 |
 | Feature `matchSchedule` (`src/features/matchSchedule/`) | 1 | 9 |
 | Feature `pdfTemplates` (`src/features/pdfTemplates/`) | 1 | 9 |
@@ -122,10 +122,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 44 | 397 |
-| `src/main/` | 277 | 2842 |
+| `src/main/` | 277 | 2850 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
-| `src/renderer/components/` | 237 | 1636 |
+| `src/renderer/components/` | 237 | 1637 |
 | E2E Playwright (`e2e/`) | 30 | 71 |
 | `src/remote/` | 75 | 586 |
 | `src/renderer/api/` | 10 | 48 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 185 | 2372 |
+| `src/shared/domain/` | 187 | 2383 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1096** | **9703** |
+| **Total** | **1099** | **9730** |
 
-Unitaires : 1066 fichiers, 9632 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1069 fichiers, 9659 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -2068,9 +2068,23 @@ Unitaires : 1066 fichiers, 9632 tests. E2E : 30 fichiers, 71 tests (comptage sta
 ### Feature `dayRoom` (`src/features/dayRoom/`)
 
 <details>
-<summary><code>src/features/dayRoom/DayRoomView.test.tsx</code> — 22 tests</summary>
+<summary><code>src/features/dayRoom/DayResourcesView.test.tsx</code> — 6 tests</summary>
+
+- **DayResourcesView**
+  - affecte par assignReferee après un essai
+  - match : assignReferee vise matchId ; avertissement confirmé : affecté
+  - salle : colonne appareil ; refus : colonne absente
+  - poule dédoublée : la piste est passée à assignReferee ; sans salle : pas de colonne
+  - tableau des arbitres : nom, club, état, occupation, matchs et dernier passage
+  - avertissement refusé : rien n’est écrit
+
+</details>
+
+<details>
+<summary><code>src/features/dayRoom/DayRoomView.test.tsx</code> — 23 tests</summary>
 
 - **DayRoomView**
+  - sélecteur : la vue « Ressources » affiche arbitres et pistes
   - une ligne par épreuve : arme, début annoncé, pastille rouge et ses motifs en texte
   - phase et avancement, fin estimée, pastille à icône et texte
   - sans horaire : pastille grise, pas de fin estimée ; jamais de vert
@@ -4219,7 +4233,7 @@ Unitaires : 1066 fichiers, 9632 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/dayTimeline.test.ts</code> — 16 tests</summary>
+<summary><code>src/main/engine/commands/dayTimeline.test.ts</code> — 24 tests</summary>
 
 - journée inconnue : event\_day\_not\_found
 - épreuve à venir : horaire annoncé, fin estimée, pastille grise
@@ -4237,6 +4251,14 @@ Unitaires : 1066 fichiers, 9632 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - saisie distante : piste libre et match chargé, depuis leur première observation
 - épreuve inconnue : competition\_not\_found ; hors journée : aucune heure
 - poule commencée : heures déduites du bloc du plan de getDayTimeline, au même instant
+- poule sans principal : arbitre libre et rattaché proposé ; affecté, il est en match
+- match de tableau en cours : cible matchId ; club et armes servis, jamais la licence
+- poule dédoublée : une cible par piste ; match terminé compté, non terminé ignoré
+- poule dédoublée : principal sur une piste, cible sur l’autre seulement
+- consolante en cours : cible matchId
+- journée avec salle : day.venueId servi
+- fenêtres lues par le moteur : arbitre en pause, piste hors service
+- match hors tableau racine et consolantes (classement) : aucune cible
 
 </details>
 
@@ -10718,7 +10740,7 @@ Unitaires : 1066 fichiers, 9632 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ClubChoreographiesPanel.test.tsx</code> — 5 tests</summary>
+<summary><code>src/renderer/components/club/ClubChoreographiesPanel.test.tsx</code> — 6 tests</summary>
 
 - **chorégraphies**
   - ouvre, saisit combattants et action, enregistre avec la révision lue
@@ -10726,6 +10748,7 @@ Unitaires : 1066 fichiers, 9632 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - exporte le contenu rendu par le moteur
   - PDF du document complet
   - navigateur sans PDF : bouton masqué (ADR-0021)
+  - avertissements affichés, texte libre et enregistrement jamais bloqués
 
 </details>
 
@@ -15036,6 +15059,16 @@ Unitaires : 1066 fichiers, 9632 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/shared/domain/choreography/rules/rules.test.ts</code> — 3 tests</summary>
+
+- **contrôles**
+  - combat chorégraphié : durée et opposition d’un duel
+  - partition technique : 6 cellules entre deux saluts
+  - difficulté : trois actions d’un niveau
+
+</details>
+
+<details>
 <summary><code>src/shared/domain/club/birthdays.test.ts</code> — 9 tests</summary>
 
 - **birthdayOffsetDays**
@@ -15270,6 +15303,21 @@ Unitaires : 1066 fichiers, 9632 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - **inscriptions de la journée (docs/adr/0071 §1-2)**
   - épreuve individuelle : tireurs non retirés, poule, encore au tableau ou non
   - épreuve par équipes : aucune inscription (hors planificateur)
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/dayTimeline/dayResources.test.ts</code> — 8 tests</summary>
+
+- **dayResourcesOf**
+  - état : occupé, puis absent, en pause, tireur, libre
+  - priorité : absent avant pause, pause avant tireur ; occupation servie
+  - matchs arbitrés et dernier passage
+  - candidats : libres, rattachés à l’épreuve, de la bonne arme
+  - piste fermée par une fenêtre : hors service
+  - tireur : poule en cours seulement ; ni tableau, ni créneau à venir ou passé
+  - occupé avant absent ; non libre : pas candidat ; piste en cours fermée : occupée
+  - fenêtres : \[début, fin\[ couvrant l’instant seulement (arbitre et piste)
 
 </details>
 

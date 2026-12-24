@@ -1,4 +1,4 @@
-# ADR-0111 — Journée : épreuves de chaque arbitre et pointage unique
+# ADR-0112 — Journée : épreuves de chaque arbitre et pointage unique
 
 - **Statut** : Acceptée — autorisation du mainteneur donnée avant le code, le 2026-12-24 :
   « Je t'autorise les ADR. Fais tes meilleurs choix. Mode full automatique. » (texte à relire au

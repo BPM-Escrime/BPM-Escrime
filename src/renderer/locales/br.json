@@ -3452,12 +3452,12 @@
     "sync": "Goubredañ o vont en-dro…"
   },
   "scoreAuthor": {
-      "by": "Enanket gant {{name}}",
-      "server": "Servijer",
-      "station": "Post arval",
-      "tablet": "Tabletenn",
-      "agent": "Ajant",
-      "device": "Benveg al leurenn"
+    "by": "Enanket gant {{name}}",
+    "server": "Servijer",
+    "station": "Post arval",
+    "tablet": "Tabletenn",
+    "agent": "Ajant",
+    "device": "Benveg al leurenn"
   },
   "eventDay": {
     "button": "Devezhioù",
@@ -5724,7 +5724,31 @@
     "plan_moves_confirm": "Kadarnaat hag embann",
     "plan_moves_intro": "{{n}} gervel embannet dija a cheñch, ar re a-raok da gentañ. Kadarnaat an embannadur ?",
     "plan_move_advanced": "A-raok · {{title}}, {{block}} : {{from}} (leurenn(où) {{fromStrips}}) → {{to}} (leurenn(où) {{toStrips}})",
-    "plan_move_changed": "Dilec'hiet · {{title}}, {{block}} : {{from}} (leurenn(où) {{fromStrips}}) → {{to}} (leurenn(où) {{toStrips}})"
+    "plan_move_changed": "Dilec'hiet · {{title}}, {{block}} : {{from}} (leurenn(où) {{fromStrips}}) → {{to}} (leurenn(où) {{toStrips}})",
+    "view_resources": "Danvezioù",
+    "res_strips": "Pistennoù an devezh",
+    "res_referees": "Barnerien an devezh",
+    "res_col_strip": "Pistenn",
+    "res_col_bout": "Emgann",
+    "res_col_device": "Benveg",
+    "res_col_referee": "Barner",
+    "res_col_count": "Krogadoù barnet",
+    "res_col_last": "Tremen diwezhañ",
+    "res_match": "Krogad {{n}}",
+    "res_strip_free": "Dieub",
+    "res_strip_busy": "Dalc'het",
+    "res_strip_out_of_service": "Er-maez a servij",
+    "res_state_free": "Dieub",
+    "res_state_busy": "Oc'h ober war-dro ur c'hrogad",
+    "res_state_break": "En ehan",
+    "res_state_absent": "Ezvezant",
+    "res_state_fencing": "O klezeiata",
+    "res_assign": "Envel ur barner…",
+    "res_assign_strip": "Envel ur barner war ar bistenn {{strip}}",
+    "res_no_candidate": "Barner dieub ebet",
+    "res_confirm": "Envel memes tra ? {{list}}",
+    "res_no_strip": "Pistenn ebet",
+    "res_no_referee": "Barner ebet en devezh"
   },
   "matchSchedule": {
     "planned": "≈ {{time}}",

@@ -1,11 +1,12 @@
 /**
  * BPM - Escrime - Onglet Salle d'une journée, vue simple (#2706, docs/adr/0067) ; vue Plan
- * (#1958, docs/adr/0069) par le sélecteur « Simple · Plan »
+ * (#1958, docs/adr/0069) par le sélecteur « Simple · Plan · Ressources »
  * Une ligne par épreuve : arme, phase et avancement, début annoncé, fin estimée, pastille.
  * Pastille avec icône et texte (RGAA) : rouge « blocage » avec ses motifs, grise « sans
  * horaire », « terminée » ; avec un plan publié (#2702, docs/adr/0079) orange « en retard de N min »
  * et bleue « à l'heure ». Jamais de vert. Fin annoncée (sans signe) à côté de la fin estimée
  * (« ≈ HH:MM »). Un clic sur le titre ouvre l'épreuve.
+ * Vue « Ressources » (#2474, docs/adr/0111) : arbitres et pistes (DayResourcesView).
  * Licensed under GPL-3.0
  */
 import React, { useState } from 'react';
@@ -17,6 +18,7 @@ import { useTranslation } from '../../../renderer/hooks/useTranslation';
 import { CompetitionProgressLine } from '../../../renderer/components/CompetitionProgressLine';
 import { useDayTimeline } from '../hooks/useDayTimeline';
 import { DayPlanView } from './DayPlanView';
+import { DayResourcesView } from './DayResourcesView';
 
 const WEAPON_KEYS: Record<string, string> = {
   E: 'epee',
@@ -40,7 +42,7 @@ interface DayRoomViewProps {
 export const DayRoomView: React.FC<DayRoomViewProps> = ({ dayId, onOpenCompetition }) => {
   const { t } = useTranslation();
   const { timeline, error, reload } = useDayTimeline(dayId);
-  const [view, setView] = useState<'simple' | 'plan'>('simple');
+  const [view, setView] = useState<'simple' | 'plan' | 'resources'>('simple');
 
   if (!timeline) {
     return (
@@ -134,7 +136,7 @@ export const DayRoomView: React.FC<DayRoomViewProps> = ({ dayId, onOpenCompetiti
         </span>
       </header>
       <div className="day-room-views" role="group" aria-label={t('dayRoom.view')}>
-        {(['simple', 'plan'] as const).map(v => (
+        {(['simple', 'plan', 'resources'] as const).map(v => (
           <button
             key={v}
             type="button"
@@ -147,7 +149,9 @@ export const DayRoomView: React.FC<DayRoomViewProps> = ({ dayId, onOpenCompetiti
         ))}
       </div>
       {!timeline.blockedAlert && <p className="day-room-hint">{t('dayRoom.alert_off')}</p>}
-      {view === 'plan' && timeline.competitions.length > 0 ? (
+      {view === 'resources' ? (
+        <DayResourcesView timeline={timeline} onChanged={reload} />
+      ) : view === 'plan' && timeline.competitions.length > 0 ? (
         <DayPlanView timeline={timeline} onOpenCompetition={onOpenCompetition} onChanged={reload} />
       ) : timeline.competitions.length === 0 ? (
         <p className="day-room-empty">{t('dayRoom.no_competition')}</p>

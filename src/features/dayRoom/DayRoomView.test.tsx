@@ -191,6 +191,7 @@ const timeline: DayTimeline = {
       },
     ],
   },
+  resources: { referees: [], strips: [] },
 };
 
 const hm = (iso: string) => {
@@ -210,6 +211,13 @@ describe('DayRoomView', () => {
   });
   afterEach(() => {
     delete (window as unknown as { electronAPI?: unknown }).electronAPI;
+  });
+
+  it('sélecteur : la vue « Ressources » affiche arbitres et pistes', async () => {
+    render(<DayRoomView dayId="d1" onOpenCompetition={vi.fn()} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'dayRoom.view_resources' }));
+    expect(screen.getByText('dayRoom.res_no_strip')).toBeTruthy();
+    expect(screen.getByText('dayRoom.res_no_referee')).toBeTruthy();
   });
 
   it('une ligne par épreuve : arme, début annoncé, pastille rouge et ses motifs en texte', async () => {

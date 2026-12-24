@@ -1,5 +1,5 @@
 /**
- * Migration 69 (docs/adr/0111 §1) sur une base SQLite réelle (node:sqlite) partie de la version
+ * Migration 69 (docs/adr/0112 §1) sur une base SQLite réelle (node:sqlite) partie de la version
  * 68, données comprises : arbitre de journée intact, colonnes nouvelles à NULL.
  */
 import { describe, expect, it } from 'vitest';
@@ -32,7 +32,7 @@ describe.skipIf(!DatabaseSync)('migration 69 : arbitres de la journée', () => {
 
     V69.up({ run });
 
-    expect(V69.description).toContain('docs/adr/0111');
+    expect(V69.description).toContain('docs/adr/0112');
     expect(
       all('SELECT first_name, last_name, present, competition_ids FROM event_day_referees')
     ).toEqual([{ first_name: 'Ana', last_name: 'Roux', present: null, competition_ids: null }]);
