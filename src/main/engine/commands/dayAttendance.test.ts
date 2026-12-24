@@ -314,4 +314,42 @@ d('arbitres de la journée : épreuves et pointage unique (#2497)', () => {
     expect(out.referee).toBe('Ana Roux');
     expect(out.warnings).toEqual([]);
   });
+
+  it.each(['station', 'tablet'] as const)(
+    'pointage venu du réseau (%s) : son épreuve seulement',
+    async source => {
+      const { day, comps, ref } = setup(2);
+      await call('syncEventDayReferees', { dayId: day.id });
+      await call('setDayRefereeCheckIn', { dayRefereeId: ref.id, present: true });
+      const fiche = db.getRefereesByCompetition(comps[1].id)[0];
+      await invoke({ ...ctx, actor: { source } }, 'setRefereeAvailability', {
+        competitionId: comps[1].id,
+        refereeIds: [fiche.id],
+        available: false,
+      });
+      expect(statuses(comps)).toEqual(['available', 'unavailable']);
+      expect(db.eventDays.getReferee(ref.id)?.present).toBe(true);
+    }
+  );
+
+  it('épreuve déjà retirée, arbitre réaffecté à la main : la liste reste modifiable', async () => {
+    const { day, comps, ref } = setup(3);
+    await call('syncEventDayReferees', { dayId: day.id });
+    const fiche = db.getRefereesByCompetition(comps[1].id)[0];
+    db.addRefereeComment(comps[1].id, fiche.id, 'ok', null, null);
+    await call('setDayRefereeCompetitions', {
+      dayRefereeId: ref.id,
+      competitionIds: [comps[0].id, comps[2].id],
+    });
+    db.saveSessionState(comps[1].id, {
+      tableauMatches: [
+        { id: 't1', round: 2, position: 0, winner: null, isBye: false, referee: { id: fiche.id } },
+      ],
+    });
+    await call('setDayRefereeCompetitions', {
+      dayRefereeId: ref.id,
+      competitionIds: [comps[0].id],
+    });
+    expect(db.eventDays.getReferee(ref.id)?.competitionIds).toEqual([comps[0].id]);
+  });
 });

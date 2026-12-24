@@ -104,7 +104,9 @@ export function setDayRefereeCompetitions(
   const next = { competitionIds: ids };
   const removals: Array<{ competitionId: string; refereeId: string; drop: boolean }> = [];
   for (const competitionId of day.competitionIds) {
-    if (competitionSelected(next, competitionId)) continue;
+    // Retirées par cet appel seulement : une épreuve déjà retirée n'est pas recontrôlée
+    if (competitionSelected(next, competitionId) || !competitionSelected(ref, competitionId))
+      continue;
     const links = ctx.db.eventDays.getLinks({ competitionId });
     for (const [refereeId, dayRefereeId] of Object.entries(links)) {
       if (dayRefereeId !== ref.id) continue;

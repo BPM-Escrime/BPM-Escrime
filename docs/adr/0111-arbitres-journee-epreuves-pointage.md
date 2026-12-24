@@ -21,8 +21,10 @@ se refait dans chaque épreuve.
    liste choisie ne reçoit pas les épreuves rattachées ensuite.
 2. **La journée est la source du pointage** dès que `present` n'est pas NULL : commande
    `setDayRefereeCheckIn`, recopiée dans les fiches liées des épreuves choisies. Un pointage
-   corrigé dans une de ces épreuves (`setRefereeAvailability`, écran ou appel distant) remonte à la
-   journée puis redescend ; la recopie écrit la base sans repasser par une commande : pas de boucle.
+   corrigé dans une de ces épreuves **sur le poste** (`setRefereeAvailability`, écran ou agent)
+   remonte à la journée puis redescend ; la recopie écrit la base sans repasser par une commande :
+   pas de boucle. Un compte réseau ou l'appel distant ne change que son épreuve : sa portée et son
+   bail ne couvrent pas les autres (ADR-0029, ADR-0054).
 3. `setDayRefereeCompetitions` : dans une épreuve retirée, affectation en cours ou à venir =
    refus (`referee_busy`), rien n'est écrit ; fiche avec historique gardée, non pointée ; fiche
    sans trace supprimée.

@@ -141,7 +141,9 @@ export function setRefereeAvailability(
     ctx.db.transaction(() => {
       for (const r of targets) ctx.db.updateReferee(r.id, { status });
       // Arbitre pointé par la journée : la correction remonte à sa source (docs/adr/0111 §2)
-      const links = ctx.db.eventDays?.getLinks({ competitionId: comp.id }) ?? {};
+      // Poste seul (écran, agent) : un compte réseau ou une tablette n'écrit que son épreuve
+      const local = !ctx.actor || ctx.actor.source === 'screen' || ctx.actor.source === 'mcp';
+      const links = local ? (ctx.db.eventDays?.getLinks({ competitionId: comp.id }) ?? {}) : {};
       for (const r of targets) {
         const dayRef = links[r.id] ? ctx.db.eventDays.getReferee(links[r.id]) : null;
         if (!dayRef || checkInStatus(dayRef.present) === null) continue;
