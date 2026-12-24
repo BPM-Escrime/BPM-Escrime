@@ -5,6 +5,7 @@
  * Licensed under GPL-3.0
  */
 import { MatchStatus, type Referee } from '../../../shared/types';
+import { checkInStatus, competitionSelected } from '../../../shared/domain/referees/dayAttendance';
 import { importIdentityKeys } from '../../../shared/utils/personIdentity';
 import { CommandError, type CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
@@ -135,11 +136,21 @@ export function setRefereeAvailability(
   const all = ctx.db.getRefereesByCompetition(comp.id);
   const unknown = input.refereeIds.filter(id => !all.some(r => r.id === id));
   const targets = all.filter(r => input.refereeIds.includes(r.id) && r.status !== status);
+  const touched = new Set([comp.id]);
   if (!input.dryRun && targets.length) {
     ctx.db.transaction(() => {
       for (const r of targets) ctx.db.updateReferee(r.id, { status });
+      // Arbitre pointé par la journée : la correction remonte à sa source (docs/adr/0111 §2)
+      const links = ctx.db.eventDays?.getLinks({ competitionId: comp.id }) ?? {};
+      for (const r of targets) {
+        const dayRef = links[r.id] ? ctx.db.eventDays.getReferee(links[r.id]) : null;
+        if (!dayRef || checkInStatus(dayRef.present) === null) continue;
+        if (!competitionSelected(dayRef, comp.id)) continue;
+        for (const id of ctx.db.eventDays.setRefereeCheckIn(dayRef.id, input.available))
+          touched.add(id);
+      }
     });
-    ctx.emitChange?.({ scope: 'referees', competitionIds: [comp.id] });
+    ctx.emitChange?.({ scope: 'referees', competitionIds: [...touched] });
   }
   return { dryRun: !!input.dryRun, status, updated: targets.length, unknown };
 }

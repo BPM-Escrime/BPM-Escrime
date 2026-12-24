@@ -125,6 +125,10 @@ export function createStationApi(client: BpmClient) {
       updateReferee: (refereeId: string, details: DayRefereeInput) =>
         c('updateEventDayRefereeDetails', { refereeId, details }),
       deleteReferee: (refereeId: string) => c('removeEventDayReferee', { refereeId }),
+      setRefereeCheckIn: (dayRefereeId: string, present: boolean | null) =>
+        c('setDayRefereeCheckIn', { dayRefereeId, present }),
+      setRefereeCompetitions: (dayRefereeId: string, competitionIds: string[] | null) =>
+        c('setDayRefereeCompetitions', { dayRefereeId, competitionIds }),
       syncReferees: (dayId: string) => c('syncEventDayReferees', { dayId }),
       getOverview: (dayId: string) => q('getEventDayOverview', { dayId }),
       getBusyElsewhere: (competitionId: string) => q('listBusyElsewhere', { competitionId }),

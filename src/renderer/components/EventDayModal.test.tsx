@@ -99,7 +99,7 @@ describe('EventDayModal', () => {
     render(<EventDayModal competitions={competitions} onClose={vi.fn()} />);
     expect(await screen.findByText('Anne Martin')).toBeInTheDocument();
     expect(screen.getByText(/Piste 3 · M15 Fleuret \(Poule 2\)/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /M15 Fleuret/ })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: /M15 Fleuret ·/ })).toHaveAttribute(
       'aria-pressed',
       'true'
     );

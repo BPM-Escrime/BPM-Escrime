@@ -1,0 +1,38 @@
+# ADR-0111 — Journée : épreuves de chaque arbitre et pointage unique
+
+- **Statut** : Acceptée (autorisation générale du mainteneur du 2026-12-24 ; texte non relu)
+- **Date** : 2026-12-24
+- **Tickets** : #2497 (sous-issue de #2496), #2300 point 5
+- **S'appuie sur** : [ADR-0014](0014-affectation-arbitres-moteur-unique.md),
+  [ADR-0022](0022-operations-du-poste-par-le-contrat.md),
+  [ADR-0068](0068-indisponibilites-datees-journee.md)
+
+## Contexte
+
+Les arbitres de la journée sont recopiés dans toutes les épreuves de leur arme, et leur pointage
+se refait dans chaque épreuve.
+
+## Décision
+
+1. `event_day_referees` gagne `present` (NULL, 0, 1) et `competition_ids` (liste JSON).
+   **NULL = comportement antérieur** : pointage par épreuve, toutes les épreuves de son arme. Une
+   liste choisie ne reçoit pas les épreuves rattachées ensuite.
+2. **La journée est la source du pointage** dès que `present` n'est pas NULL : commande
+   `setDayRefereeCheckIn`, recopiée dans les fiches liées des épreuves choisies. Un pointage
+   corrigé dans une de ces épreuves (`setRefereeAvailability`, écran ou appel distant) remonte à la
+   journée puis redescend ; la recopie écrit la base sans repasser par une commande : pas de boucle.
+3. `setDayRefereeCompetitions` : dans une épreuve retirée, affectation en cours ou à venir =
+   refus (`referee_busy`), rien n'est écrit ; fiche avec historique gardée, non pointée ; fiche
+   sans trace supprimée.
+4. Droit `station:admin`, comme les autres opérations de la journée. Hors journal (ADR-0018).
+5. Affectations manuelles inchangées : un arbitre occupé ou absent reste **accepté et signalé**
+   (ADR-0014, ADR-0068) ; l'affectation automatique écarte déjà les non pointés et les occupés.
+
+## Écarts avec le ticket
+
+« Une absence ou une occupation interdit une nouvelle affectation incompatible » : vrai pour
+l'affectation automatique seulement (§5).
+
+## Tests
+
+`src/shared/domain/referees/dayAttendance.test.ts`, `src/main/engine/commands/dayAttendance.test.ts`.

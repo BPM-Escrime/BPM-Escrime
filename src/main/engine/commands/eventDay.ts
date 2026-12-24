@@ -12,6 +12,7 @@ import {
   detectDayConflicts,
 } from '../../../shared/utils/eventDay';
 import { normalizeStripRule } from '../../../shared/domain/planning/stripRules';
+import { setDayRefereeCheckIn, setDayRefereeCompetitions } from './dayAttendance';
 import { portOf, refuse, type StationHandler } from './stationSupport';
 import { getDayTimeline, getMatchSchedule } from './dayTimeline';
 
@@ -58,6 +59,8 @@ type EventDayOps =
   | 'updateEventDayRefereeDetails'
   | 'removeEventDayReferee'
   | 'syncEventDayReferees'
+  | 'setDayRefereeCheckIn'
+  | 'setDayRefereeCompetitions'
   | 'listBusyElsewhere'
   | 'getDayStripBoard'
   | 'getDayTimeline'
@@ -87,6 +90,8 @@ export const eventDayHandlers: { [N in EventDayOps]: StationHandler<N> } = {
     refuse(() => ctx.db.eventDays.updateReferee(refereeId, details)),
   removeEventDayReferee: (ctx, { refereeId }) =>
     refuse(() => ctx.db.eventDays.deleteReferee(refereeId)),
+  setDayRefereeCheckIn: (ctx, input) => setDayRefereeCheckIn(ctx, input),
+  setDayRefereeCompetitions: (ctx, input) => setDayRefereeCompetitions(ctx, input),
   syncEventDayReferees: (ctx, { dayId }) => refuse(() => importAndSyncDay(ctx.db, dayId)),
   listBusyElsewhere: (ctx, { competitionId }) =>
     refuse(() => {

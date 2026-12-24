@@ -32,6 +32,10 @@ export interface DayReferee {
   category?: string;
   /** Armes d'arbitrage ; vide = toutes armes */
   weapons: Weapon[];
+  /** Pointage unique de la journée (docs/adr/0111) ; null : chaque épreuve pointe */
+  present?: boolean | null;
+  /** Épreuves choisies pour cet arbitre ; null : toutes (docs/adr/0111) */
+  competitionIds?: string[] | null;
   createdAt: string;
   updatedAt: string;
 }

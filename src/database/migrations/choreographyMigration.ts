@@ -3,6 +3,7 @@
  * Licensed under GPL-3.0
  */
 import type { Migration } from './index';
+import { DAY_REFEREE_ATTENDANCE_MIGRATION } from './dayRefereeAttendanceMigration';
 import { MATCH_CARDS_NULLABLE_MIGRATION } from './matchCardsNullableMigration';
 
 export const CHOREOGRAPHY_MIGRATION: Migration = {
@@ -30,4 +31,5 @@ export const CHOREOGRAPHY_MIGRATION: Migration = {
 export const LATE_MIGRATIONS: Migration[] = [
   MATCH_CARDS_NULLABLE_MIGRATION,
   CHOREOGRAPHY_MIGRATION,
+  DAY_REFEREE_ATTENDANCE_MIGRATION,
 ];
