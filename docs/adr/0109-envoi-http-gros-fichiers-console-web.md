@@ -1,6 +1,6 @@
 # ADR-0109 — Console web : les gros fichiers de données partent par un envoi HTTP authentifié
 
-- **Statut** : Proposée. Approche « envoi HTTP authentifié » choisie par le mainteneur le 2026-12-24 (réponse à la question sur les gros fichiers) ; le détail ci-dessous est à valider avant le code. Acceptée au merge de sa PR (revue du mainteneur, sans auto-merge)
+- **Statut** : Proposée. Approche « envoi HTTP authentifié » choisie par le mainteneur le 2026-12-24 (réponse à la question sur les gros fichiers) ; texte validé par le mainteneur le même jour (réponse « Valider et pousser en draft »). Acceptée au merge de sa PR (revue du mainteneur, sans auto-merge)
 - **Date** : 2026-12-24
 - **Tickets** : #2776 (limite de taille de message d'[ADR-0107](0107-sauvegarde-a-la-demande-serveur-pi.md) § 5 : un `.bpm` de plus de 750 Ko environ ne passe pas depuis le navigateur)
 - **Complète** : [ADR-0022](0022-fonctions-du-poste-contrat.md), [ADR-0054](0054-amendement-0029-rbac-granulaire.md) § 8, [ADR-0080](0080-administration-distante-par-defaut-mode-serveur.md). **Amende en place** : [ADR-0021](0021-services-plateforme.md) (forme du contenu binaire), [ADR-0029](0029-multi-poste-roles-bail.md) et [ADR-0060](0060-mode-serveur-application-web.md) (routes du serveur de la console), [ADR-0107](0107-sauvegarde-a-la-demande-serveur-pi.md) § 5 (voir « Amendements »)
@@ -27,7 +27,7 @@ Hors `--server` (poste de bureau en Client-Serveur), `wsAccountRefusal` refuse d
 10. **Pas de téléversement par morceaux** ni de reprise : un fichier = une requête.
 11. **Contrat** : aucune opération ajoutée ni modifiée (la route n'est pas une opération, docs/API_CONTRACT.md inchangé) ; un code ajouté : `upload_busy` (`npm run docs:mcp`). Route documentée dans docs/MODE_SERVEUR.md.
 
-## Amendements (en place, à valider avant le code ; prennent effet avec le lot de code)
+## Amendements (en place, validés par le mainteneur ; prennent effet avec le lot de code)
 
 Chaque phrase changée est réécrite à sa place dans l'ADR amendée, suivie de _(Amendé le 2026-12-24 : remplace « … »)_ ; ce texte fait foi et n'est pas répété ici.
 
