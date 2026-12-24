@@ -68,6 +68,13 @@ const ResolvedRefereeing = z.object({
   }),
 });
 
+const RefereeSlotRef = z.object({
+  kind: z.enum(['pool', 'tableau']),
+  number: z.number().int(),
+  round: z.number().int().optional(),
+  matchId: z.string().optional(),
+});
+
 export const refereeingOperations = {
   setRefereeingSettings: command({
     description:
@@ -96,8 +103,8 @@ export const refereeingOperations = {
 
   assignReferees: command({
     description:
-      'Un arbitre principal par poule sans arbitre, parmi les arbitres pointés, par le même moteur que l’écran (affectation optimale, neutralité selon les réglages de l’épreuve ; un arbitre peut enchaîner plusieurs poules). Une poule sans arbitre neutre reste sans arbitre : « unassigned » donne les arbitres écartés et leurs raisons, « warnings » le résumé. « replace: true » réaffecte toutes les poules. Arbitres occupés sur une autre épreuve de la journée écartés. « composition » : poules provisoires de la préparation (aperçu, dryRun: true obligatoire ; poules à « refereeIds » gardées sauf replace), docs/adr/0053. ' +
-      'Rôles (docs/adr/0084) : après les principaux, un assistant par poule si le réglage « roles » le demande (poule dédoublée : un par piste), pris parmi les arbitres restants. « scope: tableauRound » et « round » (taille du tour : 64, 32… ; 8 = quarts) : un principal par match à arbitrer du tour (tableau unique ou tableaux des groupes), puis assistant et vidéo selon le réglage ; « matchAssignments » et « unassignedMatches » en rendent compte. Un arbitre n’est jamais posé sur deux rencontres simultanées.',
+      'Un arbitre principal par poule sans arbitre, parmi les arbitres pointés, par le même moteur que l’écran (affectation optimale, neutralité selon les réglages de l’épreuve ; un arbitre peut enchaîner plusieurs poules). Une poule sans arbitre neutre reste sans arbitre : « unassigned » donne les arbitres écartés et leurs raisons, « warnings » le résumé. « replace: true » réaffecte les poules ayant un match à jouer. « lockedMatchIds » : matchs qui gardent leurs arbitres. Arbitres occupés sur une autre épreuve de la journée écartés. « composition » : poules provisoires de la préparation (aperçu, dryRun: true obligatoire ; poules à « refereeIds » gardées sauf replace), docs/adr/0053. ' +
+      'Rôles (docs/adr/0084) : après les principaux, un assistant par poule si le réglage « roles » le demande (poule dédoublée : un par piste), pris parmi les arbitres restants. « scope: tableauRound » et « round » (taille du tour : 64, 32… ; 8 = quarts) : un principal par match à arbitrer du tour (tableau unique ou tableaux des groupes, consolations et consolante), puis assistant et vidéo selon le réglage ; « matchAssignments » et « unassignedMatches » en rendent compte. Un arbitre n’est jamais posé sur deux rencontres simultanées.',
     input: z
       .object({
         competitionId: CompetitionId,
@@ -118,6 +125,13 @@ export const refereeingOperations = {
           .optional()
           .describe('Réaffecter toutes les poules, ou tous les matchs du tour'),
         includeUnchecked: z.boolean().optional().describe('Accepter les arbitres non pointés'),
+        lockedMatchIds: z
+          .array(Id)
+          .max(2000)
+          .optional()
+          .describe(
+            'Matchs verrouillés : ils gardent leurs arbitres (docs/adr/0084 §5). Poule : leur principal devient celui de la poule'
+          ),
         composition: z
           .array(PoolCompositionItem)
           .min(1)
@@ -184,6 +198,22 @@ export const refereeingOperations = {
           ),
         })
       ),
+      shortages: z
+        .array(
+          z.object({
+            slots: z.array(RefereeSlotRef),
+            missing: z.number().int(),
+            compatible: z.array(Id),
+            conflicts: z.array(
+              z.object({
+                refereeId: Id,
+                slot: RefereeSlotRef,
+                reasons: z.array(NeutralityCriterion),
+              })
+            ),
+          })
+        )
+        .describe('Créneaux restés sans principal (identifiants d’arbitres)'),
       warnings: z.array(z.string()),
       revision: Revision,
     }),

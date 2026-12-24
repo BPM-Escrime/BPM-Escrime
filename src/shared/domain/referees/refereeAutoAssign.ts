@@ -80,6 +80,11 @@ export interface AutoAssignOptions {
    * vidéo dans ce tour (simultanéité, docs/adr/0084 §6)
    */
   busyInRound?: ReadonlySet<string>;
+  /**
+   * Arbitres des matchs de poule verrouillés : arbitre → poules où ils sont tenus. Écartés des
+   * autres poules, candidats pour la leur (docs/adr/0084 §5)
+   */
+  heldByPool?: ReadonlyMap<string, ReadonlySet<string>>;
 }
 
 /** Créneau décrit pour l'affichage du diagnostic */
@@ -257,6 +262,13 @@ export function autoAssignReferees<M extends AssignableMatch>(
     return null;
   };
 
+  const heldElsewhere = (poolId: string) =>
+    new Set(
+      [...(options.heldByPool ?? [])]
+        .filter(([, pools]) => !pools.has(poolId))
+        .map(([refereeId]) => refereeId)
+    );
+
   // Poules : un créneau par poule, une seule résolution
   const byPool = new Map<string, M[]>();
   const tableau = new Map<number, M[]>();
@@ -295,6 +307,7 @@ export function autoAssignReferees<M extends AssignableMatch>(
         strength: strengths.get(pool.id),
         strip: strip ?? pool.strip ?? null,
         lockedRefereeId: lockOf(own),
+        excludedRefereeIds: heldElsewhere(pool.id),
       });
       poolSlotMatches.set(id, own);
       poolSlotRefs.set(id, { kind: 'pool', number: pool.number });

@@ -41,6 +41,8 @@ export interface MatchingSlot {
   strip?: number | null;
   /** Arbitre verrouillé à la main : conservé tel quel */
   lockedRefereeId?: string | null;
+  /** Arbitres écartés de ce créneau (tenus par un match verrouillé ailleurs, docs/adr/0084 §5) */
+  excludedRefereeIds?: ReadonlySet<string>;
 }
 
 export interface MatchingReferee {
@@ -252,6 +254,7 @@ export function solveRefereeMatching(
   let maxEdge = 0;
   openSlots.forEach((slot, s) => {
     pool.forEach((ref, r) => {
+      if (slot.excludedRefereeIds?.has(ref.id)) return;
       if (neutralityConflicts(ref, slot, rules).length > 0) return;
       const c = edgeCost(ref, slot, weights);
       edge[s][r] = c;
