@@ -51,3 +51,23 @@ describe.skipIf(!DatabaseSync)('migration 68 : bibliothèque de chorégraphies',
     ).toHaveLength(1);
   });
 });
+
+describe.skipIf(!DatabaseSync)('migration 69 : vocabulaire du club', () => {
+  it('part de la version 68 : chorégraphies gardées, table créée', () => {
+    const db = new DatabaseSync!(':memory:');
+    const run = (s: string) => db.exec(s);
+    const all = (sql: string) => db.prepare(sql).all();
+    for (const m of ALL_MIGRATIONS.filter(m => m.version < 69)) m.up({ run });
+    run(`INSERT INTO choreographies (id, title, discipline, document, created_at, updated_at)
+         VALUES ('h1', 'Duel', 'artistic', '{}', 'x', 'x')`);
+
+    const V69 = ALL_MIGRATIONS.find(m => m.version === 69)!;
+    V69.up({ run });
+
+    expect(V69.description).toContain('docs/adr/0027');
+    expect(all('SELECT id, title FROM choreographies')).toEqual([{ id: 'h1', title: 'Duel' }]);
+    expect(all("SELECT name FROM pragma_table_info('choreography_vocabularies')")).toEqual(
+      ['club_id', 'document', 'revision', 'updated_at'].map(name => ({ name }))
+    );
+  });
+});

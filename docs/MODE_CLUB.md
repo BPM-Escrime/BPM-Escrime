@@ -231,8 +231,9 @@ phrase d'après les niveaux saisis. Avertissements (saison 2026-2027, sans bloca
 d'opposition du combat chorégraphié ; 6 cellules entre deux saluts pour la partition technique. Pas encore contrôlés : difficulté attendue, nombre de passes,
 répartition des armes, escrime artistique classique.
 
-Pas encore livrés : vocabulaire propre au club (import `OptionsMouvements.csv`), niveau par défaut
-de chaque technique.
+**Vocabulaire du club** (sous la liste) : techniques, déplacements et zones propres au club, ajoutés
+aux propositions ; niveau par défaut d'une technique, repris à la saisie ; import
+`OptionsMouvements.csv` (ajoute les termes absents).
 
 ## 7. Inventaire
 

@@ -26,7 +26,7 @@ import type {
   ClubSessionInput,
   ClubUpdate,
 } from '../../shared/types/club';
-import type { Choreography } from '../../shared/domain/choreography';
+import type { Choreography, ChoreographyTerm } from '../../shared/domain/choreography';
 import type { ChoreographyFileFormat } from '../../shared/types/choreography';
 import { useBpmClient } from './BpmClientContext';
 import type { z } from 'zod';
@@ -108,6 +108,14 @@ export function createClubApi(client: BpmClient) {
     importExercises: (clubId: string, exercises: ClubExerciseInput[]) =>
       c('importClubExercises', { clubId, exercises }),
     // Chorégraphies (ADR-0027)
+    getChoreographyVocabulary: (clubId: string) => q('getChoreographyVocabulary', { clubId }),
+    updateChoreographyVocabulary: (
+      clubId: string,
+      terms: ChoreographyTerm[],
+      expectedRevision: number
+    ) => c('updateChoreographyVocabulary', { clubId, terms, expectedRevision }),
+    importChoreographyVocabulary: (clubId: string, content: string) =>
+      c('importChoreographyVocabulary', { clubId, content }),
     listChoreographies: (clubId?: string) => q('listChoreographies', { clubId }),
     getChoreography: (choreographyId: string) => q('getChoreography', { choreographyId }),
     createChoreography: (clubId: string | null, document: Choreography) =>

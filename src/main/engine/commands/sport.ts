@@ -31,7 +31,7 @@ import {
   buildPools,
   validatePoolScore,
   type PoolSpecialStatus,
-} from '../../../shared/utils/poolOrchestration';
+} from '../../../shared/domain/pools/poolOrchestration';
 import { allowsVictoryTieBreak } from '../../../shared/domain/ranking/tieBreak';
 import { planWithdrawal, WITHDRAWAL_STATUS } from '../../../shared/domain/fencers/withdrawal';
 import { isWithdrawn } from '../../../shared/domain/fencers/fencerStatus';
@@ -404,12 +404,12 @@ export function generatePools(
         poolCount: options.poolCount,
         minPerPool: min,
         maxPerPool: max,
-        // Ordre des matchs du tour tiré (formule), comme l'écran (ADR-0042)
+        // Ordre des matchs (ADR-0042) et répartition (ADR-0043) du tour, comme l'écran
         boutOrder: poolBoutOrderOfRound(comp.settings, round),
-        // Répartition du tour (formule) : par niveau pour l'entrée en équipes (docs/adr/0043)
         distribution: poolDistributionOfRound(comp.settings, round),
         separation: options.separation,
         newId: uuidv4,
+        ...{ now: () => new Date(), random: Math.random },
       });
     } catch (e) {
       throw new CommandError('not_enough_fencers', (e as Error).message);
@@ -736,7 +736,7 @@ function recordPoolScore(
     input.specialStatus,
     input.priority
   );
-  const applied = applyScoreToPool(pool, matchIndex, scores, isLaser(comp));
+  const applied = applyScoreToPool(pool, matchIndex, scores, isLaser(comp), new Date());
   // Match corrigé : motif et heure affichés à l'écran, comme une correction locale (#1996)
   const scoredPool = correction
     ? {

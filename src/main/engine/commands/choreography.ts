@@ -8,6 +8,10 @@ import { ChoreographySchema } from '../../../shared/api/choreographySchema';
 import type { choreographyOperations } from '../../../shared/api/contractChoreography';
 import {
   choreographyWeapon,
+  MAX_TERMS,
+  mergeTerms,
+  normalizeTerms,
+  parseOptionsCsv,
   readChoreography,
   writeChoreFile,
   type Choreography,
@@ -55,7 +59,39 @@ function fileName(title: string, extension: string): string {
   return `${safe || 'choregraphie'}.${extension}`;
 }
 
+function checkRevision(current: number, expected: number): void {
+  if (current !== expected) {
+    throw new CommandError('revision_conflict', 'Vocabulaire modifié entre-temps', {
+      revision: current,
+      missing: [],
+    });
+  }
+}
+
 export const choreographyHandlers: Handlers = {
+  getChoreographyVocabulary: (ctx, { clubId }) => refuse(() => repo(ctx).vocabulary(clubId)),
+  updateChoreographyVocabulary: (ctx, { clubId, terms, expectedRevision }) =>
+    refuse(() =>
+      ctx.db.transaction(() => {
+        checkRevision(repo(ctx).vocabulary(clubId).revision, expectedRevision);
+        return repo(ctx).saveVocabulary(clubId, normalizeTerms(terms));
+      })
+    ),
+  importChoreographyVocabulary: (ctx, { clubId, content }) => {
+    const added = refusing('invalid_file', () =>
+      parseOptionsCsv(Buffer.from(content, 'base64').toString('utf-8'))
+    );
+    return refuse(() =>
+      ctx.db.transaction(() => {
+        const merged = mergeTerms(repo(ctx).vocabulary(clubId).terms, added);
+        // Jamais de coupe silencieuse
+        if (merged.length > MAX_TERMS) {
+          throw new CommandError('invalid_file', `Vocabulaire limité à ${MAX_TERMS} termes`);
+        }
+        return repo(ctx).saveVocabulary(clubId, merged);
+      })
+    );
+  },
   listChoreographies: (ctx, { clubId }) => refuse(() => repo(ctx).list(clubId).map(withWeapon)),
   getChoreography: (ctx, { choreographyId }) =>
     refuse(() => {

@@ -6,7 +6,7 @@
 import type { Migration } from './index';
 
 export const DAY_REFEREE_ATTENDANCE_MIGRATION: Migration = {
-  version: 69,
+  version: 70,
   description:
     'Arbitres de la journée : pointage unique (present) et épreuves choisies (competition_ids), docs/adr/0112',
   up(db) {

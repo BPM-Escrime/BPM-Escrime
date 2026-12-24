@@ -24,7 +24,7 @@ import {
   type TableauPhase,
 } from '../../../shared/domain/formula/formulaV2';
 import { cumulativeRanking } from '../../../shared/domain/pools/roundSeeding';
-import { computeOverallRankingFor } from '../../../shared/utils/poolOrchestration';
+import { computeOverallRankingFor } from '../../../shared/domain/pools/poolOrchestration';
 import type { TableauMatch } from '../../../shared/domain/tableau/tableauTypes';
 import type { CommandContext } from './context';
 import { invoke } from '../api/engine';

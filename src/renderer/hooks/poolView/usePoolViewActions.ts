@@ -10,7 +10,7 @@ import {
 } from '../../../shared/domain/printing/printFingerprint';
 import { useMemo, useState } from 'react';
 import { resolveInlineSubmit } from '../../../shared/utils/inlineScoreInput';
-import { validatePoolScore } from '../../../shared/utils/poolOrchestration';
+import { validatePoolScore } from '../../../shared/domain/pools/poolOrchestration';
 import { MatchStatus, Weapon } from '../../../shared/types';
 import { simulateMatchEvents } from '../../../shared/utils/simulatedMatchEvents';
 import { persistSimulatedEvents } from '../../services/simulatedEventsPersistence';
@@ -166,7 +166,7 @@ export function usePoolViewActions(ctx: Ctx) {
           : 'A'
         : undefined;
 
-    // Règle unique écran / moteur / MCP (#1979, lot 4) : shared/utils/poolOrchestration
+    // Règle unique écran / moteur / MCP (#1979, lot 4) : shared/domain/pools/poolOrchestration
     const error = validatePoolScore({
       scoreA: actualScoreA,
       scoreB: actualScoreB,

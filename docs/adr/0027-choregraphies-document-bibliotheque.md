@@ -1,6 +1,6 @@
 # ADR-0027 — Une chorégraphie est un document versionné de la bibliothèque du poste, compatible `.chore`
 
-- **Statut** : Acceptée (2026-12-24, validée par le mainteneur en session : « Accepter + amender », « Fais les choix pour moi ») ; amendée le même jour (numéro de migration, épreuve artistique livrée par d'autres ADR)
+- **Statut** : Acceptée (2026-12-24, validée par le mainteneur en session : « Accepter + amender », « Fais les choix pour moi ») ; amendée le même jour (numéro de migration, épreuve artistique livrée par d'autres ADR ; vocabulaire du club : table, trois opérations, sauvegarde — choix délégué par le mainteneur en session, « Continue fais tes choix »)
 - **Date** : 2026-11-23
 - **Tickets** : #2164 (éditeur de chorégraphies, escrime artistique et sabre laser)
 
@@ -44,11 +44,19 @@ besoin de chercher une action précise dans la base.
    _(Amendé le 2026-12-24 : remplace « migration 51 », prise par le Mode Club)_) — `id`, `club_id` (nullable, lien
    Mode Club), `title`, `discipline`, `document` (JSON texte), `revision`, `created_at`,
    `updated_at`. Une ligne par chorégraphie ; pas de tables par phrase, action ou mouvement.
+   Le vocabulaire du club a sa propre table, `choreography_vocabularies` (`club_id` clé, `document`
+   JSON texte, `revision`, `updated_at`) : une ligne par club, liste de termes (technique,
+   déplacement ou zone), chacun avec un niveau par défaut facultatif (techniques seulement).
+   _(Amendé le 2026-12-24 : ajout)_
 4. **Opérations du contrat** ([ADR-0008](0008-nommage-contrat.md)), droits `club:read` /
    `club:write`, fonctions du poste sans journal ([ADR-0022](0022-fonctions-du-poste-contrat.md)) :
    `listChoreographies`, `getChoreography`, `createChoreography`, `updateChoreography`
    (document entier, `expectedRevision`, [ADR-0006](0006-expected-revision.md)),
    `deleteChoreography`, `importChoreography`, `exportChoreography`.
+   Vocabulaire du club : `getChoreographyVocabulary`, `updateChoreographyVocabulary` (liste
+   entière, `expectedRevision`), `importChoreographyVocabulary` (`OptionsMouvements.csv` en
+   contenu, ajoute les termes absents). Catalogue du club entier : écriture refusée à un compte
+   limité à des armes. _(Amendé le 2026-12-24 : ajout)_
    Le moteur valide le document à chaque écriture (même règle que la formule,
    [ADR-0012](0012-formule-domaine.md)).
 5. **Échanges, en contenu et jamais en chemin** ([ADR-0021](0021-services-plateforme.md)) :
@@ -67,7 +75,9 @@ besoin de chercher une action précise dans la base.
 
 ## Conséquences
 
-- Une migration _(Amendé le 2026-12-24 : remplace « Une migration (51) »)_. L'archive `.bpclub` (sauvegarde du club) doit inclure ses chorégraphies.
+- Deux migrations : bibliothèque, puis vocabulaire du club
+  _(Amendé le 2026-12-24 : remplace « Une migration (51) »)_. L'archive `.bpclub` (sauvegarde du club) doit inclure ses chorégraphies
+  et son vocabulaire _(Amendé le 2026-12-24 : ajout)_.
 - Une chorégraphie n'est **pas** une donnée d'épreuve : pas de journal, pas de serveur distant,
   pas d'outil MCP d'écriture tant que les droits du poste ne sont pas servis.
 - **Hors périmètre** : l'épreuve « performance » (feuille de juge, chrono, notes, classement),

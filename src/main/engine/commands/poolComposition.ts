@@ -8,7 +8,7 @@
 import { overallRankingOf } from './overallRanking';
 import { v4 as uuidv4 } from 'uuid';
 import { addFencerToPool } from '../../../shared/domain/pools/poolComposition';
-import { computePoolRankingFor } from '../../../shared/utils/poolOrchestration';
+import { computePoolRankingFor } from '../../../shared/domain/pools/poolOrchestration';
 import { CommandError, type CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
 import { EVENT, recordEvents } from './eventLog';

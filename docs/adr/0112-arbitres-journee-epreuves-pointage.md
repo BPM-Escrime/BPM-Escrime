@@ -35,7 +35,7 @@ se refait dans chaque épreuve.
 
 ## Conséquences
 
-- Migration 69 ; les journées existantes gardent leur comportement (colonnes NULL).
+- Migration 70 ; les journées existantes gardent leur comportement (colonnes NULL).
 - Une épreuve rattachée après le choix des épreuves d'un arbitre s'ajoute à la main.
 - Deux opérations du contrat de plus ; l'onglet Journée gagne le pointage et le choix des épreuves.
 

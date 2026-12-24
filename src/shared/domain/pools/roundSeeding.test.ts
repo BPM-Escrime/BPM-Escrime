@@ -11,7 +11,7 @@ import {
 
 /** Classement de chaque tour fourni par le test (pool.id → classement du tour) */
 const rankings = new Map<string, PoolRanking[]>();
-vi.mock('../../utils/poolOrchestration', () => ({
+vi.mock('./poolOrchestration', () => ({
   computeOverallRankingFor: (pools: Pool[]) => rankings.get(pools[0]?.id ?? '') ?? [],
 }));
 
