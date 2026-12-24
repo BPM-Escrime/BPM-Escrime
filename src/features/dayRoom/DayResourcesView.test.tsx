@@ -114,6 +114,31 @@ describe('DayResourcesView', () => {
     expect(call.mock.calls[1][1]).toMatchObject({ poolNumber: 2, strip: 1 });
   });
 
+  it('tableau des arbitres : nom, club, état, occupation, matchs et dernier passage', () => {
+    const data = structuredClone(timeline);
+    data.resources.referees = [
+      {
+        id: 'd-r1',
+        name: 'T. Roux',
+        club: 'CEP',
+        weapons: [],
+        state: 'busy',
+        assignments: [
+          { competitionId: 'c1', competitionTitle: 'Fleuret', kind: 'pool', number: 2, strip: 1 },
+        ],
+        matchesRefereed: 7,
+        lastMatchEnd: '2026-12-12T09:40:00.000Z',
+      },
+    ];
+    render(<DayResourcesView timeline={data} onChanged={vi.fn()} />);
+    const row = screen.getByText('CEP').closest('tr')!;
+    expect(row.textContent).toContain('T. Roux');
+    expect(row.textContent).toContain('dayRoom.res_state_busy');
+    expect(row.textContent).toContain('Fleuret · dayRoom.plan_pool · dayRoom.plan_strip');
+    expect(row.textContent).toContain('7');
+    expect(row.textContent).toMatch(/\d{2}\D?40/);
+  });
+
   it('avertissement refusé : rien n’est écrit', async () => {
     call.mockResolvedValue({ warnings: ['non neutre'] });
     confirm.mockResolvedValue(false);

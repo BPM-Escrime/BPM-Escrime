@@ -553,7 +553,11 @@ d('getDayTimeline : ressources, matchs et pistes (docs/adr/0111)', () => {
     for (const id of ['s1', 's2'])
       writeMatchRoles(ctx, comp.id, id, [{ refereeId, role: 'P', strip: 0 }] as never, refereeId);
     db.updateMatch('s1', { status: MatchStatus.FINISHED });
-    expect(getDayTimeline(ctx, day.id).resources.referees[0].matchesRefereed).toBe(1);
+    db.updateMatchTiming('s1', null, '2026-12-12T09:40:00.000Z', 300);
+    expect(getDayTimeline(ctx, day.id).resources.referees[0]).toMatchObject({
+      matchesRefereed: 1,
+      lastMatchEnd: '2026-12-12T09:40:00.000Z',
+    });
   });
 
   it('poule dédoublée : principal sur une piste, cible sur l’autre seulement', () => {
