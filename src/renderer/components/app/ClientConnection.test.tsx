@@ -18,8 +18,14 @@ import { BpmClientProvider } from '../../api/BpmClientContext';
 import type { BpmClient } from '../../../shared/api/client';
 import { fakeApiBridge } from '../../testUtils/apiBridge';
 import { ApiError } from '../../../shared/api/client';
+import fr from '../../locales/fr.json';
 
 let scanned = '';
+vi.mock('../club/QrScanner', () => ({
+  QrScanner: ({ onDecode }: { onDecode: (t: string) => void }) => (
+    <button onClick={() => onDecode(scanned)}>lecture caméra</button>
+  ),
+}));
 vi.mock('../club/qrImage', () => ({ decodeQrImage: async () => scanned }));
 vi.mock('../../hooks/useTranslation', () => import('../../testUtils/i18nMock'));
 const showToast = vi.fn();
@@ -116,6 +122,9 @@ describe('ConnectServerModal (docs/adr/0029)', () => {
     render(<ConnectServerModal onClose={vi.fn()} onConnected={onConnected} />);
     openQr(`https://192.168.1.10:8066/#bpm-join=${HEX}`);
     await screen.findByText(LONG_FP);
+    expect(screen.getByLabelText('Adresse du poste serveur')).toHaveValue(
+      'https://192.168.1.10:8066'
+    );
     fillAccount();
     fireEvent.click(screen.getByText('Se connecter'));
     await waitFor(() => expect(onConnected).toHaveBeenCalled());
@@ -126,9 +135,25 @@ describe('ConnectServerModal (docs/adr/0029)', () => {
     cert.fingerprint = 'CD:'.repeat(31) + 'CD';
     render(<ConnectServerModal onClose={vi.fn()} onConnected={vi.fn()} />);
     openQr(`https://192.168.1.10:8066/#bpm-join=${HEX}`);
-    await screen.findByRole('alert');
+    expect(await screen.findByRole('alert')).toHaveTextContent(fr.apiError.certificate_mismatch);
     expect(screen.queryByLabelText('Mot de passe')).not.toBeInTheDocument();
     expect(connect).not.toHaveBeenCalled();
+  });
+
+  it('QR lu par la caméra : un autre QR est ignoré, puis adresse remplie (#2460)', async () => {
+    cert.fingerprint = LONG_FP;
+    render(<ConnectServerModal onClose={vi.fn()} onConnected={vi.fn()} />);
+    fireEvent.click(screen.getByText('Scanner le QR'));
+    scanned = 'https://exemple.test/';
+    fireEvent.click(screen.getByText('lecture caméra'));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    scanned = `https://192.168.1.10:8066/#bpm-join=${HEX}`;
+    fireEvent.click(screen.getByText('lecture caméra'));
+    await screen.findByText(LONG_FP);
+    expect(screen.getByLabelText('Adresse du poste serveur')).toHaveValue(
+      'https://192.168.1.10:8066'
+    );
+    expect(screen.queryByText('lecture caméra')).not.toBeInTheDocument();
   });
 
   it('autre QR : message, aucune vérification (#2460)', async () => {

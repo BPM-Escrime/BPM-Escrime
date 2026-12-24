@@ -249,7 +249,8 @@ _(Ajouté le 2026-11-30, validé par le mainteneur.)_
     client la montre et demande de la confirmer, sauf si elle est lue dans ce QR et égale à celle
     du certificat servi (le QR vaut confirmation ; différente : `certificate_mismatch`), puis la
     retient pour cette URL. _(Amendé le 2026-12-24, validé par le mainteneur avant le code (#2460) :
-    remplace « À la première connexion, le client la montre et demande de la confirmer ».)_ Une empreinte différente ensuite → connexion
+    remplace « À la première connexion, le client la montre et demande de la confirmer » et
+    « infobulle de l'adresse du mode serveur, dans les paramètres » sans le QR.)_ Une empreinte différente ensuite → connexion
     refusée, avec un message clair (`certificate_mismatch`). Épinglage : le certificat est
     l'unique autorité acceptée (`ca`) et `checkServerIdentity` compare l'empreinte, pour la
     connexion comme pour le socket. _(Amendé le 2026-11-30 : remplace « Le poste serveur affiche
@@ -363,7 +364,8 @@ _(Ajouté le 2026-11-30, validé par le mainteneur.)_
 - QR « Rejoindre la salle » (#2460) : permanent, affiché et imprimable par le poste serveur en
   HTTPS. Contenu : `https://hôte:port/#bpm-join=<empreinte SHA-256>`, jamais de mot de passe ni de
   jeton. Le poste client le lit (caméra ou image) : adresse remplie et empreinte comparée au
-  certificat servi (voir « Sécurité du lien »). Un téléphone ouvre la page du serveur.
+  certificat servi (voir « Sécurité du lien »). Un téléphone n'ouvre la page du serveur qu'en
+  `--server` (ADR-0060).
   _(Amendé le 2026-12-24, validé par le mainteneur avant le code : remplace « Le QR « Rejoindre la
   salle » est reporté (précision du mainteneur, 2026-11-30 : lot 6 réduit au mDNS). ».)_
 - Pas de bascule automatique vers un second moteur (question 2 de #1982) : reprise manuelle depuis
