@@ -11,6 +11,7 @@ import type {
   ChoreographyFileFormat,
   ChoreographyRecord,
   ChoreographySummary,
+  ChoreographyVocabulary,
 } from '../../../shared/types/choreography';
 import { exportChoreographyToPDF } from '../../../shared/utils/pdfExport/choreographyPdf';
 import { useTranslation } from '../../hooks/useTranslation';
@@ -21,6 +22,7 @@ import { EmptyState } from '../common/EmptyState';
 import { useConfirm } from '../ConfirmDialog';
 import { useToast } from '../Toast';
 import { ChoreographyEditor } from './ChoreographyEditor';
+import { ChoreographyVocabularyCard } from './ChoreographyVocabularyCard';
 
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 const FORMATS: readonly ChoreographyFileFormat[] = ['chore', 'bpchoreo'];
@@ -33,8 +35,11 @@ export const ClubChoreographiesPanel: React.FC<{ clubId: string }> = ({ clubId }
   const [list, setList] = useState<ChoreographySummary[]>([]);
   const [editing, setEditing] = useState<ChoreographyRecord | null>(null);
 
+  const [vocabulary, setVocabulary] = useState<ChoreographyVocabulary | null>(null);
+
   const load = useCallback(async () => {
     setList(await api.listChoreographies(clubId));
+    setVocabulary(await api.getChoreographyVocabulary(clubId));
   }, [api, clubId]);
 
   useEffect(() => {
@@ -101,6 +106,7 @@ export const ClubChoreographiesPanel: React.FC<{ clubId: string }> = ({ clubId }
       <ChoreographyEditor
         key={editing.id}
         record={editing}
+        terms={vocabulary?.terms ?? []}
         onClose={() => {
           setEditing(null);
           void load();
@@ -176,6 +182,13 @@ export const ClubChoreographiesPanel: React.FC<{ clubId: string }> = ({ clubId }
           </ul>
         )}
       </section>
+      {vocabulary && (
+        <ChoreographyVocabularyCard
+          key={`${vocabulary.clubId}:${vocabulary.revision}`}
+          vocabulary={vocabulary}
+          onChange={setVocabulary}
+        />
+      )}
     </div>
   );
 };

@@ -57,6 +57,13 @@ describe('droits', () => {
     expect(clubWeaponRefusal('importChoreography', { content: '' }, new Set(['L']))).toBe(true);
   });
 
+  it('vocabulaire : catalogue du club, écriture refusée à un compte limité à des armes', () => {
+    const laser = new Set(['L']);
+    expect(clubWeaponRefusal('updateChoreographyVocabulary', { clubId: 'c' }, laser)).toBe(true);
+    expect(clubWeaponRefusal('importChoreographyVocabulary', { clubId: 'c' }, laser)).toBe(true);
+    expect(clubWeaponRefusal('getChoreographyVocabulary', { clubId: 'c' }, laser)).toBe(false);
+  });
+
   it('portée d’arme : la discipline du document fait l’arme', () => {
     const epee = new Set(['E']);
     const laser = new Set(['L']);
@@ -224,5 +231,41 @@ d('bibliothèque', () => {
     expect(await op('listChoreographies')).toHaveLength(1);
     db.clubBackup.importClub(backup, false, parseChoreographyJson);
     expect(await op('listChoreographies', { clubId: club.id })).toHaveLength(1);
+  });
+
+  it('vocabulaire du club : révision, import CSV, sauvegarde et suppression', async () => {
+    const club = await op('createClub', { name: 'Cercle' });
+    const clubId = club.id;
+    expect(await op('getChoreographyVocabulary', { clubId })).toEqual({
+      clubId,
+      terms: [],
+      revision: 0,
+    });
+    const terms = [{ kind: 'technique', label: ' Estoc ', level: 'advanced' }];
+    await op('updateChoreographyVocabulary', { clubId, terms, expectedRevision: 0 });
+    await expect(
+      op('updateChoreographyVocabulary', { clubId, terms: [], expectedRevision: 0 })
+    ).rejects.toMatchObject({ code: 'revision_conflict', data: { revision: 1, missing: [] } });
+    const merged = await op('importChoreographyVocabulary', {
+      clubId,
+      content: b64('Main;Deplacement;Zone\nestoc;Appel;\n'),
+    });
+    expect(merged.terms).toEqual([
+      { kind: 'technique', label: 'Estoc', level: 'advanced' },
+      { kind: 'footwork', label: 'Appel' },
+    ]);
+    await expect(
+      op('importChoreographyVocabulary', { clubId, content: b64('n’importe quoi') })
+    ).rejects.toMatchObject({ code: 'invalid_file' });
+    await expect(op('getChoreographyVocabulary', { clubId: 'inconnu' })).rejects.toMatchObject({
+      code: 'club_refused',
+    });
+    const backup = db.clubBackup.exportClub(clubId);
+    await op('deleteClub', { clubId });
+    db.clubBackup.importClub(backup, false, parseChoreographyJson);
+    expect((await op('getChoreographyVocabulary', { clubId })).terms).toHaveLength(2);
+    await op('deleteClub', { clubId });
+    db.clubBackup.importClub({ ...backup, tables: { clubs: backup.tables.clubs } });
+    expect((await op('getChoreographyVocabulary', { clubId })).revision).toBe(0);
   });
 });

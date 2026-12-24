@@ -26,8 +26,24 @@ export const CHOREOGRAPHY_MIGRATION: Migration = {
   },
 };
 
+export const CHOREOGRAPHY_VOCABULARY_MIGRATION: Migration = {
+  version: 69,
+  description: 'Chorégraphies : vocabulaire du club, un document JSON par club (docs/adr/0027)',
+  up(db) {
+    db.run(`
+      CREATE TABLE IF NOT EXISTS choreography_vocabularies (
+        club_id TEXT PRIMARY KEY,
+        document TEXT NOT NULL,
+        revision INTEGER NOT NULL DEFAULT 1,
+        updated_at TEXT NOT NULL
+      )
+    `);
+  },
+};
+
 /** Dernières migrations, hors de migrations.ts (plafond de taille) */
 export const LATE_MIGRATIONS: Migration[] = [
   MATCH_CARDS_NULLABLE_MIGRATION,
   CHOREOGRAPHY_MIGRATION,
+  CHOREOGRAPHY_VOCABULARY_MIGRATION,
 ];

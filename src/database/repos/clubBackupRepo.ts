@@ -37,6 +37,7 @@ export const CLUB_BACKUP_TABLES = [
   'club_exercises',
   // Chorégraphies du club (docs/adr/0027)
   'choreographies',
+  'choreography_vocabularies',
 ] as const;
 
 export type ClubBackupTable = (typeof CLUB_BACKUP_TABLES)[number];
@@ -125,6 +126,12 @@ export class ClubBackupRepo {
     if (this.hasTable('choreographies')) {
       tables.choreographies = this.sql.queryAll<ClubBackupRow>(
         'SELECT * FROM choreographies WHERE club_id = ?',
+        [clubId]
+      );
+    }
+    if (this.hasTable('choreography_vocabularies')) {
+      tables.choreography_vocabularies = this.sql.queryAll<ClubBackupRow>(
+        'SELECT * FROM choreography_vocabularies WHERE club_id = ?',
         [clubId]
       );
     }
@@ -313,6 +320,15 @@ export class ClubBackupRepo {
         }
         return true;
       });
+      rows += this.insertRows(
+        'choreography_vocabularies',
+        b.tables.choreography_vocabularies ?? [],
+        'INSERT',
+        row => {
+          row.club_id = clubId;
+          return true;
+        }
+      );
     });
     return { clubId, clubName: b.clubName ?? '', replaced: exists, rows };
   }
