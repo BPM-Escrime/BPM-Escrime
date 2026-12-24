@@ -226,6 +226,14 @@ commentaire, rôle, niveau). Import et export `.chore` (Éditeur Chorégraphique
 `.bpchoreo`. Bouton **PDF** : page de garde (informations, combattants, assistants) puis une page
 par séquence. Enregistrer avant de fermer.
 
+Saisie assistée par le vocabulaire ASL-FFE (texte libre toujours possible). Difficulté de chaque
+phrase d'après les niveaux saisis. Avertissements (saison 2026-2027, sans blocage) : durée et temps
+d'opposition du combat chorégraphié ; 6 cellules entre deux saluts pour la partition technique. Pas encore contrôlés : difficulté attendue, nombre de passes,
+répartition des armes, escrime artistique classique.
+
+Pas encore livrés : vocabulaire propre au club (import `OptionsMouvements.csv`), niveau par défaut
+de chaque technique.
+
 ## 7. Inventaire
 
 Matériel possédé par le club, suivi par **fiche** (un modèle, plusieurs exemplaires) et par
