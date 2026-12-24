@@ -27,12 +27,23 @@ const strip = (n: number, free: boolean): DayStripStatus => ({
   kind: free ? null : 'pool',
   number: free ? null : 1,
 });
+const slot = (refereeId: string, over: Partial<DayResourceFacts['fencing'][number]> = {}) => ({
+  refereeId,
+  name: refereeId,
+  eventId: 'c1',
+  blockId: 'b',
+  certain: true,
+  start: NOW - 1000,
+  end: NOW + 1000,
+  fencesAt: NOW,
+  ...over,
+});
 const facts = (over: Partial<DayResourceFacts> = {}): DayResourceFacts => ({
   now: NOW,
   referees: [],
   assignments: [],
   windows: [],
-  fencing: new Set(),
+  fencing: [],
   refereed: [],
   strips: [],
   unrefereed: new Map(),
@@ -58,7 +69,7 @@ describe('dayResourcesOf', () => {
           },
         ],
         windows: [pause('busy', 'break'), pause('gone', 'departure'), pause('rest', 'break')],
-        fencing: new Set(['fence']),
+        fencing: [slot('fence')],
       })
     );
     expect(out.referees.map(r => r.state)).toEqual(['busy', 'absent', 'break', 'fencing', 'free']);
@@ -80,7 +91,7 @@ describe('dayResourcesOf', () => {
           },
         ],
         windows: [pause('gone', 'break'), pause('gone', 'departure'), pause('rest', 'break')],
-        fencing: new Set(['rest']),
+        fencing: [slot('rest')],
       })
     );
     expect(out.referees.map(r => r.state)).toEqual(['absent', 'break', 'busy']);
@@ -128,5 +139,53 @@ describe('dayResourcesOf', () => {
     } as unknown as DayUnavailability;
     const out = dayResourcesOf(facts({ strips: [strip(2, true)], windows: [window] }));
     expect(out.strips[0].state).toBe('out_of_service');
+  });
+
+  it('tireur : poule en cours seulement ; ni tableau, ni créneau à venir ou passé', () => {
+    const out = dayResourcesOf(
+      facts({
+        referees: ['pool', 'table', 'later', 'past'].map(id => referee(id)),
+        fencing: [
+          slot('pool'),
+          slot('table', { certain: false }),
+          slot('later', { start: NOW + 1, end: NOW + 2 }),
+          slot('past', { start: NOW - 2, end: NOW }),
+        ],
+      })
+    );
+    expect(out.referees.map(r => r.state)).toEqual(['fencing', 'free', 'free', 'free']);
+  });
+
+  it('occupé avant absent ; non libre : pas candidat ; piste en cours fermée : occupée', () => {
+    const window = {
+      resource: 'strip',
+      strip: 1,
+      start: null,
+      end: null,
+      reason: 'other',
+    } as unknown as DayUnavailability;
+    const out = dayResourcesOf(
+      facts({
+        referees: [referee('busy'), referee('gone'), referee('ok')],
+        assignments: [
+          {
+            dayRefereeId: 'busy',
+            competitionId: 'c1',
+            competitionTitle: 'Épée',
+            refereeId: 'r',
+            kind: 'pool',
+            number: 2,
+            strip: 2,
+          },
+        ],
+        windows: [pause('busy', 'departure'), pause('gone', 'departure'), window],
+        strips: [strip(1, false)],
+        unrefereed: new Map([[1, { poolNumber: 1 }]]),
+        links: { c1: { busy: 'r-busy', gone: 'r-gone', ok: 'r-ok' } },
+      })
+    );
+    expect(out.referees[0].state).toBe('busy');
+    expect(out.strips[0].state).toBe('busy');
+    expect(out.strips[0].target?.candidates.map(c => c.refereeId)).toEqual(['r-ok']);
   });
 });

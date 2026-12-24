@@ -101,6 +101,17 @@ describe('DayResourcesView', () => {
     expect(screen.queryByText('dayRoom.res_col_device')).toBeNull();
   });
 
+  it('poule dédoublée : la piste est passée à assignReferee ; sans salle : pas de colonne', async () => {
+    call.mockResolvedValue({ warnings: [] });
+    const split = structuredClone(timeline);
+    split.resources.strips[0].target!.splitStrip = 1;
+    render(<DayResourcesView timeline={split} onChanged={vi.fn().mockResolvedValue(undefined)} />);
+    expect(screen.queryByText('dayRoom.res_col_device')).toBeNull();
+    choose();
+    await waitFor(() => expect(call).toHaveBeenCalledTimes(2));
+    expect(call.mock.calls[1][1]).toMatchObject({ poolNumber: 2, strip: 1 });
+  });
+
   it('avertissement refusé : rien n’est écrit', async () => {
     call.mockResolvedValue({ warnings: ['non neutre'] });
     confirm.mockResolvedValue(false);

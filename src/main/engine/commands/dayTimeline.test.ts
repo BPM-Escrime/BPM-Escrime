@@ -550,4 +550,42 @@ d('getDayTimeline : ressources, matchs et pistes (docs/adr/0111)', () => {
     db.updateMatch('s1', { status: MatchStatus.FINISHED });
     expect(getDayTimeline(ctx, day.id).resources.referees[0].matchesRefereed).toBe(1);
   });
+
+  it('poule dédoublée : principal sur une piste, cible sur l’autre seulement', () => {
+    const { day, comp, ids, refereeId } = setup();
+    const phase = db.createPhase(comp.id, 'pool', 1, 'Poules');
+    db.createPool(phase.id, 1, 'p1');
+    for (const strip of [1, 2])
+      db.createMatch(
+        { id: `s${strip}`, strip, fencerAId: ids[0], fencerBId: ids[1] } as never,
+        'p1'
+      );
+    writeSession(ctx, comp.id, {
+      pools: [{ id: 'p1', number: 1, fencers: [], matches: [], strips: [1, 2] }],
+    });
+    assignPoolReferee(ctx, comp.id, { poolNumber: 1, strip: 1, refereeId });
+    const strips = getDayTimeline(ctx, day.id).resources.strips;
+    expect(strips.map(x => x.target?.splitStrip ?? null)).toEqual([null, 2]);
+  });
+
+  it('consolante en cours : cible matchId', () => {
+    const { day, comp, ids } = setup();
+    const match = { id: 'plate-2-0', round: 2, position: 0, status: MatchStatus.IN_PROGRESS };
+    writeSession(ctx, comp.id, {
+      plate: { id: 'plate', size: 2, matches: [match], isComplete: false, entrants: [] },
+    });
+    db.upsertTableauMatch({
+      competitionId: comp.id,
+      matchId: match.id,
+      round: 2,
+      position: 0,
+      fencerAId: ids[0],
+      fencerBId: ids[1],
+      status: 'in_progress',
+    });
+    db.updateMatch(`${comp.id}-${match.id}`, { strip: 1, status: MatchStatus.IN_PROGRESS });
+    expect(getDayTimeline(ctx, day.id).resources.strips[0].target).toMatchObject({
+      matchId: 'plate-2-0',
+    });
+  });
 });

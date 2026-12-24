@@ -15,6 +15,7 @@ import type {
   DayUnavailability,
 } from '../../types/eventDay';
 import { isAvailable } from '../availability/availability';
+import { poolFencing, type RefereeFencing } from './dayPeople';
 import { shortName } from '../fencers/personIdentity';
 
 /** Rencontre d'une piste sans arbitre principal */
@@ -25,8 +26,8 @@ export interface DayResourceFacts {
   referees: ReadonlyArray<DayReferee>;
   assignments: ReadonlyArray<DayRefereeAssignment>;
   windows: ReadonlyArray<DayUnavailability>;
-  /** Arbitres de la journée qui tirent en ce moment (docs/adr/0071 §4) */
-  fencing: ReadonlySet<string>;
+  /** Créneaux de tireur des arbitres de la journée (docs/adr/0071 §4) */
+  fencing: ReadonlyArray<RefereeFencing>;
   /** Matchs terminés où un arbitre du groupe était principal */
   refereed: ReadonlyArray<{ dayRefereeId: string; end: number | null }>;
   strips: ReadonlyArray<DayStripStatus>;
@@ -46,7 +47,11 @@ function refereeState(facts: DayResourceFacts, id: string, busy: boolean): DayRe
   );
   if (current.some(w => w.reason !== 'break')) return 'absent';
   if (current.length > 0) return 'break';
-  return facts.fencing.has(id) ? 'fencing' : 'free';
+  // Créneaux de poule seuls : le tableau reste une alerte (docs/adr/0071 §4)
+  const fences = poolFencing(facts.fencing).some(
+    f => f.refereeId === id && f.start <= facts.now && facts.now < f.end
+  );
+  return fences ? 'fencing' : 'free';
 }
 
 export function dayResourcesOf(facts: DayResourceFacts): DayResources {

@@ -9,7 +9,7 @@ import {
   dayResourcesOf,
   type UnrefereedBout,
 } from '../../../shared/domain/dayTimeline/dayResources';
-import { poolFencing, type RefereeFencing } from '../../../shared/domain/dayTimeline/dayPeople';
+import type { RefereeFencing } from '../../../shared/domain/dayTimeline/dayPeople';
 import type { CommandContext } from './context';
 import { readRoleBook, tableauTargetId } from './refereeAssignments';
 import { readSession } from './sessionView';
@@ -94,12 +94,7 @@ export function readDayResources(
     referees: db.eventDays.listReferees(dayId),
     assignments: db.eventDays.getAssignments(dayId),
     windows,
-    fencing: new Set(
-      // Créneaux de poule seuls : le tableau reste une alerte (docs/adr/0071 §4)
-      poolFencing(fencing)
-        .filter(f => f.start <= now && now < f.end)
-        .map(f => f.refereeId)
-    ),
+    fencing,
     refereed,
     strips,
     unrefereed,
