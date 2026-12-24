@@ -188,6 +188,28 @@ describe('aller-retour', () => {
       expect(xml).toContain(`<Bpm${tag}>`);
     }
     expect(parseChoreFile(xml)).toEqual(parseChoreFile(writeChoreFile(plain)));
+
+    // Aller-retour par l'éditeur : il ne réécrit pas les balises Bpm…
+    let inImposed = false;
+    const rewritten = xml
+      .split('\n')
+      .filter(line => {
+        const l = line.trim();
+        if (l === '<BpmImpose>') inImposed = true;
+        const keep = !inImposed && !l.startsWith('<Bpm');
+        if (l === '</BpmImpose>') inImposed = false;
+        return keep;
+      })
+      .join('\n');
+    expect(rewritten).not.toContain('Bpm');
+    expect(readChoreography(rewritten)).toEqual(
+      doc({
+        opposition: '02m:00s',
+        sequences: [
+          { type: 'phrase', description: 'Salut', actions: [{ moves: [move(1), move(2)] }] },
+        ],
+      })
+    );
   });
 
   it('lit un fichier V1 (.NET) : espaces de noms sur la racine, champs absents', () => {
