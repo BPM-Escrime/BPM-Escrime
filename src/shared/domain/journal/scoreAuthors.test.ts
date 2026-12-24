@@ -39,6 +39,56 @@ describe('lastScoreAuthors (#2477)', () => {
     for (const type of ['TableauCleared', 'TableauStageClosed', 'TableauGenerated']) {
       expect(keys(other(type))).toEqual(['a', 'b']);
     }
-    expect(keys(other('PoolsGenerated', { pools: [{ poolId: 'p1' }] }))).toEqual(['8-0', 'b']);
+  });
+
+  const e = (type: string, payload: object) => ({
+    type,
+    payload,
+    source: 'screen' as const,
+    author: null,
+  });
+  const keys = (events: ReturnType<typeof e>[]) => Object.keys(lastScoreAuthors(events)).sort();
+
+  it('tirage refait : oublie les poules du tour et les tableaux, garde les tours précédents', () => {
+    expect(
+      keys([
+        e('PoolsGenerated', { round: 1, pools: [{ poolId: 'p1' }] }),
+        e('ScoreRecorded', { matchId: 'a', poolId: 'p1' }),
+        e('PoolsGenerated', { round: 2, pools: [{ poolId: 'p2' }] }),
+        e('ScoreRecorded', { matchId: 'b', poolId: 'p2' }),
+        e('ScoreRecorded', { matchId: '8-0' }),
+        e('PoolsGenerated', { round: 2, pools: [{ poolId: 'p3' }] }),
+      ])
+    ).toEqual(['a']);
+  });
+
+  it('tableau d’un groupe : ses seuls matchs', () => {
+    const base = [
+      e('TableauGenerated', { group: 'F' }),
+      e('TableauGenerated', { group: 'M' }),
+      e('ScoreRecorded', { matchId: 'F:8-0' }),
+      e('ScoreRecorded', { matchId: 'M:8-0' }),
+    ];
+    expect(keys([...base, e('TableauCleared', { group: 'F' })])).toEqual(['M:8-0']);
+  });
+
+  it('correction qui retire le tableau', () => {
+    expect(
+      keys([
+        e('ScoreRecorded', { matchId: '8-0' }),
+        e('ScoreRecorded', { matchId: 'a', poolId: 'p1', correction: { rebuildTableau: true } }),
+      ])
+    ).toEqual(['a']);
+  });
+
+  it('réintégration : oublie la saisie au statut spécial et les matchs de tableau rouverts', () => {
+    expect(
+      keys([
+        e('ScoreRecorded', { matchId: 'a', poolId: 'p1', specialStatus: 'abandon', fencerId: 'x' }),
+        e('ScoreRecorded', { matchId: 'b', poolId: 'p1' }),
+        e('ScoreRecorded', { matchId: '8-0' }),
+        e('FencerReinstated', { fencerId: 'x', restoredMatchIds: ['a', 'b', '8-0'] }),
+      ])
+    ).toEqual(['b']);
   });
 });

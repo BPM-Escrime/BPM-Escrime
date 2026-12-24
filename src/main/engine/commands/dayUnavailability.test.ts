@@ -3,6 +3,11 @@
  * du contrat, refus, nettoyage, lecture par l'épreuve, effet sur la fin estimée (onglet Salle) et
  * sur l'affectation des arbitres (RG-A04).
  */
+import {
+  absentReferees,
+  intervalsOf,
+  nextAvailableStart,
+} from '../../../shared/domain/availability/availability';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { DatabaseManager } from '../../../database';
 import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
@@ -478,6 +483,13 @@ d('pause repas groupée (#2712, docs/adr/0068 §6)', () => {
     const startOf = (id: string) => windows.find(w => w.dayRefereeId === id)?.start;
     expect(startOf(e1)).not.toBe(startOf(e2));
     expect(startOf(f1)).not.toBe(startOf(f2));
+    // Fenêtres ordinaires : lues comme toute pause par l'affectation et le planificateur
+    const byReferee = new Map([[e1, windows.filter(w => w.dayRefereeId === e1)]]);
+    const from = Date.parse(startOf(e1)!);
+    expect([...absentReferees(byReferee, from, from + 60_000)]).toEqual([e1]);
+    expect(nextAvailableStart(intervalsOf(byReferee.get(e1)!), from, 60_000)).toBe(
+      from + 30 * 60_000
+    );
     expect(db.eventLog.getRevision(c.id)).toBe(0);
 
     const before = db.dayUnavailability.list(dd.id);
