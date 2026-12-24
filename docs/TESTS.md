@@ -111,7 +111,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 107 | 1101 |
+| `src/shared/utils/` | 103 | 1066 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 1 | 22 |
@@ -121,11 +121,11 @@ npm run e2e:debug                                 # mode debug
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
-| `src/database/` | 43 | 390 |
-| `src/main/` | 275 | 2827 |
+| `src/database/` | 43 | 396 |
+| `src/main/` | 275 | 2828 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 70 | 389 |
-| `src/renderer/components/` | 235 | 1624 |
+| `src/renderer/components/` | 236 | 1630 |
 | E2E Playwright (`e2e/`) | 30 | 71 |
 | `src/remote/` | 75 | 586 |
 | `src/renderer/api/` | 10 | 48 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 169 | 2211 |
+| `src/shared/domain/` | 174 | 2257 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1085** | **9641** |
+| **Total** | **1087** | **9665** |
 
-Unitaires : 1055 fichiers, 9570 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1057 fichiers, 9594 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1679,25 +1679,6 @@ Unitaires : 1055 fichiers, 9570 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/shared/utils/phaseEta.test.ts</code> — 10 tests</summary>
-
-- **median**
-  - impair, pair, vide
-- **estimatePhaseEta**
-  - utilise la médiane des durées mesurées + changement de piste
-  - valeur par défaut tant que moins de 3 matchs sont mesurés
-  - arrondit les vagues au supérieur et borne les pistes à 1
-  - rien à jouer → fin = maintenant
-  - ne garde que les durées récentes et valides
-- **sequentialWaves (poules sur pistes)**
-  - une poule par piste : la plus longue poule fixe la fin
-  - plus de poules que de pistes : répartition sur la piste la moins chargée
-  - aucun groupe → 0 vague
-  - estimatePhaseEta tient compte des pistes pour les poules
-
-</details>
-
-<details>
 <summary><code>src/shared/utils/poolCalculations.test.ts</code> — 54 tests</summary>
 
 - **generatePoolMatchOrder**
@@ -1857,30 +1838,6 @@ Unitaires : 1055 fichiers, 9570 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/shared/utils/questScheduler.test.ts</code> — 15 tests</summary>
-
-- **calculateFightsPerFencer**
-  - calcule l’estimation de BPM (pas une règle officielle)
-  - retourne 0 si les paramètres sont invalides
-- **generateQuestSchedule**
-  - génère un planning sans paires dupliquées
-  - chaque tireur effectue exactement K combats (ou K±1)
-  - hasard fixé : planning reproductible
-  - hasards extrêmes (0 et proche de 1) : planning valide
-  - retourne \[\] si moins de 2 tireurs
-  - retourne \[\] si fightsPerFencer = 0
-  - respecte la contrainte de club
-  - respecte la contrainte de région
-  - respecte la contrainte de nation
-- **validateQuestSchedule**
-  - valide un planning correct
-  - détecte les doublons
-  - détecte une distribution déséquilibrée
-  - compte correctement les combats par tireur
-
-</details>
-
-<details>
 <summary><code>src/shared/utils/rankingOriginText.test.ts</code> — 4 tests</summary>
 
 - **rankingOriginTexts**
@@ -1950,30 +1907,6 @@ Unitaires : 1055 fichiers, 9570 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - éliminés des poules, ou les deux ; moins de 2 entrants : aucun match
 - **simulation : la consolante compte (docs/adr/0078)**
   - décompte et durée du tableau augmentés des matchs de la consolante
-
-</details>
-
-<details>
-<summary><code>src/shared/utils/stripRange.test.ts</code> — 4 tests</summary>
-
-- **stripRange (#1501)**
-  - liste les pistes de l’intervalle
-  - normalise les bornes invalides
-  - répartit en rotation sur l’intervalle
-  - computePoolStrips n’utilise que les pistes de l’intervalle
-
-</details>
-
-<details>
-<summary><code>src/shared/utils/stripRules.test.ts</code> — 6 tests</summary>
-
-- **stripRules — réservation des pistes (#1878)**
-  - par défaut tout est autorisé
-  - épreuves autorisées
-  - piste de finale : tableau de 8 et moins, pas de poules
-  - poules seulement
-  - normalisation des entrées invalides
-  - ordre : sans piste d’abord, poules, puis petits tableaux
 
 </details>
 
@@ -2577,7 +2510,7 @@ Unitaires : 1055 fichiers, 9570 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/database/competitionArchive.test.ts</code> — 7 tests</summary>
+<summary><code>src/database/competitionArchive.test.ts</code> — 12 tests</summary>
 
 - **competitionArchive (#1117)**
   - keepOnlyCompetition ne garde que la compétition demandée
@@ -2587,6 +2520,12 @@ Unitaires : 1055 fichiers, 9570 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - keepOnlyCompetition retire poules et matchs des autres compétitions
   - keepOnlyCompetition : cartons des autres épreuves retirés, sans clé étrangère (ADR-0104)
   - archive .bpm d’une épreuve d’avant la formule unique : réglages recopiés tels quels, sans conversion (ADR-0036, 2026-11-30)
+  - **réglages du poste et Mode Club (ADR-0108)**
+    - l'ouverture ne fusionne pas app\_settings : réglages du poste inchangés (§ 1)
+    - l'ouverture fusionne toujours le Mode Club et les salles (§ 2, § 4)
+    - archive d'avant app\_settings et le Mode Club : ouverture sans erreur
+    - l'export d'une épreuve sans réglages ni Mode Club, salles et épreuve intactes (§ 3)
+    - garde-fou : une future table club\_\* est vidée par l’export, sans changer le code (§ 3)
 
 </details>
 
@@ -2647,12 +2586,13 @@ Unitaires : 1055 fichiers, 9570 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/database/databaseEncryption.test.ts</code> — 3 tests</summary>
+<summary><code>src/database/databaseEncryption.test.ts</code> — 4 tests</summary>
 
 - **DatabaseManager chiffré (#1882)**
   - migration en clair puis ouverture chiffrée avec migrations
   - export / sauvegarde auto depuis une base chiffrée : copie en clair lisible
   - fusion d’un .bpm en clair dans une base chiffrée (ouverture d’une sauvegarde)
+  - archive d'une épreuve : ni réglages ni Mode Club ; ouverture : réglages du poste gardés, club fusionné (ADR-0108)
 
 </details>
 
@@ -4371,7 +4311,7 @@ Unitaires : 1055 fichiers, 9570 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/dataFiles.test.ts</code> — 13 tests</summary>
+<summary><code>src/main/engine/commands/dataFiles.test.ts</code> — 14 tests</summary>
 
 - getCompetitionFile rend une base SQLite autonome, rouverte par openCompetitionFile
 - archive chiffrée : mot de passe requis, faux, puis bon ; mot de passe trop court refusé
@@ -4386,6 +4326,7 @@ Unitaires : 1055 fichiers, 9570 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - grille → classeur en base64, relu à l’identique
 - droits : club:read pour le tableur, station:admin pour le diagnostic, jamais sur le réseau
 - cellule d’un autre type ou trop de colonnes : invalid\_input
+- épreuve seule et archive chiffrée sans réglages ni club ; ouverture : réglages du poste gardés, club fusionné
 
 </details>
 
@@ -9766,7 +9707,7 @@ Unitaires : 1055 fichiers, 9570 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/EventDayModal.test.tsx</code> — 10 tests</summary>
+<summary><code>src/renderer/components/EventDayModal.test.tsx</code> — 11 tests</summary>
 
 - **EventDayModal**
   - affiche la journée, ses épreuves et le statut commun des arbitres
@@ -9778,6 +9719,7 @@ Unitaires : 1055 fichiers, 9570 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - présence d’un arbitre : arrivée et départ saisis en HH:MM, envoyés en instants (#2700)
   - présence enregistrée : arrivée et départ affichés en HH:MM (#2700)
   - présence refusée : message, champs remis à l’état enregistré
+  - pauses des arbitres : saisie dans la fenêtre Journées (#2712)
   - fenêtres des pistes : listées, ajoutées, retirées (#2700)
 
 </details>
@@ -10522,6 +10464,18 @@ Unitaires : 1055 fichiers, 9570 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - le bouton demande l'abandon du tireur à la compétition puis solde l'appel
   - sans compétition ouverte pour traiter l'abandon, l'appel reste affiché
   - carton noir : le bouton demande le rapport fédéral du tireur (#2190)
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/__tests__/DayRefereeBreaksPanel.test.tsx</code> — 5 tests</summary>
+
+- **DayRefereeBreaksPanel**
+  - une fenêtre break par arbitre coché
+  - pause déjà saisie : pas de doublon
+  - refus : message
+  - pause d’une partie des arbitres : leurs noms
+  - retrait groupé de la plage
 
 </details>
 
@@ -15150,6 +15104,26 @@ Unitaires : 1055 fichiers, 9570 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/shared/domain/choreography/choreDocument.test.ts</code> — 11 tests</summary>
+
+- **writeChoreFile**
+  - sans champ BPM : éléments du profil d’écriture, dans l’ordre
+  - catégorie dérivée, durée vide par défaut, balise vide, échappement
+  - retire les caractères interdits en XML
+  - relu par le lecteur d’import (ADR-0089)
+- **aller-retour**
+  - conserve le document, champs BPM compris
+  - discipline %s, types de séquence et niveaux _(each)_
+  - champs propres à BPM : balises Bpm…, sans effet sur un lecteur qui les ignore
+  - lit un fichier V1 (.NET) : espaces de noms sur la racine, champs absents
+  - trie phrases et actions, ignore doublons et mouvements sans combattant
+  - refuse une autre racine
+- **ChoreographySchema**
+  - refuse deux combattants de même identifiant
+
+</details>
+
+<details>
 <summary><code>src/shared/domain/choreography/choreFile.test.ts</code> — 12 tests</summary>
 
 - **durées déclarées**
@@ -16681,6 +16655,49 @@ Unitaires : 1055 fichiers, 9570 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/shared/domain/planning/phaseEta.test.ts</code> — 10 tests</summary>
+
+- **median**
+  - impair, pair, vide
+- **estimatePhaseEta**
+  - utilise la médiane des durées mesurées + changement de piste
+  - valeur par défaut tant que moins de 3 matchs sont mesurés
+  - arrondit les vagues au supérieur et borne les pistes à 1
+  - rien à jouer → fin = maintenant
+  - ne garde que les durées récentes et valides
+- **sequentialWaves (poules sur pistes)**
+  - une poule par piste : la plus longue poule fixe la fin
+  - plus de poules que de pistes : répartition sur la piste la moins chargée
+  - aucun groupe → 0 vague
+  - estimatePhaseEta tient compte des pistes pour les poules
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/planning/questScheduler.test.ts</code> — 15 tests</summary>
+
+- **calculateFightsPerFencer**
+  - calcule l’estimation de BPM (pas une règle officielle)
+  - retourne 0 si les paramètres sont invalides
+- **generateQuestSchedule**
+  - génère un planning sans paires dupliquées
+  - chaque tireur effectue exactement K combats (ou K±1)
+  - hasard fixé : planning reproductible
+  - hasards extrêmes (0 et proche de 1) : planning valide
+  - retourne \[\] si moins de 2 tireurs
+  - retourne \[\] si fightsPerFencer = 0
+  - respecte la contrainte de club
+  - respecte la contrainte de région
+  - respecte la contrainte de nation
+- **validateQuestSchedule**
+  - valide un planning correct
+  - détecte les doublons
+  - détecte une distribution déséquilibrée
+  - compte correctement les combats par tireur
+
+</details>
+
+<details>
 <summary><code>src/shared/domain/planning/stripPlan.test.ts</code> — 9 tests</summary>
 
 - **normalizeStripPlan**
@@ -16696,6 +16713,30 @@ Unitaires : 1055 fichiers, 9570 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - tourne sur les pistes disponibles de l’intervalle
   - saute exemptions, matchs joués, matchs incomplets et ceux que le filtre écarte
   - aucune piste : rien ne change
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/planning/stripRange.test.ts</code> — 4 tests</summary>
+
+- **stripRange (#1501)**
+  - liste les pistes de l’intervalle
+  - normalise les bornes invalides
+  - répartit en rotation sur l’intervalle
+  - computePoolStrips n’utilise que les pistes de l’intervalle
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/planning/stripRules.test.ts</code> — 6 tests</summary>
+
+- **stripRules — réservation des pistes (#1878)**
+  - par défaut tout est autorisé
+  - épreuves autorisées
+  - piste de finale : tableau de 8 et moins, pas de poules
+  - poules seulement
+  - normalisation des entrées invalides
+  - ordre : sans piste d’abord, poules, puis petits tableaux
 
 </details>
 

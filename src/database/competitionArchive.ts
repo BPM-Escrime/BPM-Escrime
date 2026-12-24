@@ -22,6 +22,15 @@ const listTables = (db: Db, schema: string): string[] =>
       .all() as { name: string }[]
   ).map(r => r.name);
 
+/**
+ * Tables que l'ouverture d'une archive ne fusionne pas : les réglages du poste restent ceux du
+ * poste (docs/adr/0108 § 1, comme la restauration, ADR-0106 § 2).
+ */
+const NOT_MERGED_TABLES = new Set(['app_settings']);
+
+/** Mode Club : `clubs` et toutes les tables `club_*` (docs/adr/0108 § 3), y compris les futures */
+const isClubTable = (name: string): boolean => name === 'clubs' || name.startsWith('club_');
+
 const listColumns = (db: Db, schema: string, table: string): string[] =>
   (db.prepare(`PRAGMA ${schema}.table_info(${quote(table)})`).all() as { name: string }[]).map(
     r => r.name
@@ -133,7 +142,8 @@ const pruneUnownedRows = (db: Db, competitionId: string): void => {
 
 /**
  * Réduit une copie de base à une seule compétition : supprime les autres
- * compétitions et toutes les lignes portant un autre `competition_id`.
+ * compétitions et toutes les lignes portant un autre `competition_id`, ainsi que les réglages
+ * du poste et le Mode Club (docs/adr/0108 § 3).
  */
 export function keepOnlyCompetition(db: Db, competitionId: string): void {
   db.pragma('foreign_keys = ON');
@@ -151,6 +161,13 @@ export function keepOnlyCompetition(db: Db, competitionId: string): void {
       }
     }
     db.prepare('DELETE FROM competitions WHERE id != ?').run(competitionId);
+    // Réglages du poste et Mode Club n'ont aucun lien avec l'épreuve : ils ne sortent pas
+    // avec son fichier (docs/adr/0108 § 3). Pas de clé étrangère vers ces tables.
+    for (const table of listTables(db, 'main')) {
+      if (NOT_MERGED_TABLES.has(table) || isClubTable(table)) {
+        db.prepare(`DELETE FROM ${quote(table)}`).run();
+      }
+    }
     pruneUnownedRows(db, competitionId);
     pruneForeignKeyViolations(db);
   })();
@@ -173,7 +190,7 @@ export function mergeAttachedDatabase(
   const mainTables = new Set(listTables(db, 'main'));
   const tables = sortByDependencies(
     db,
-    listTables(db, schema).filter(t => mainTables.has(t))
+    listTables(db, schema).filter(t => mainTables.has(t) && !NOT_MERGED_TABLES.has(t))
   );
 
   db.transaction(() => {
