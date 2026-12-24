@@ -58,6 +58,27 @@ describe('uploadOperation', () => {
     expect(url).not.toMatch(/competitionId|password/);
   });
 
+  it('mode cors par défaut et cookie ; l’application ne pose pas Referrer-Policy: no-referrer', async () => {
+    let init: RequestInit | undefined;
+    await uploadOperation(
+      'openCompetitionFile',
+      { content: b64(5) },
+      {
+        origin: 'x',
+        fetchImpl: async (_u, i) => {
+          init = i;
+          return json(200, { ok: true, data: null });
+        },
+      }
+    );
+    expect(init?.mode === undefined || init.mode === 'cors').toBe(true);
+    expect(init?.referrerPolicy).toBeUndefined();
+    const fs = await import('fs');
+    for (const f of ['src/main/station/stationServer.ts', 'src/main/station/stationWeb.ts']) {
+      expect(fs.readFileSync(f, 'utf8')).not.toMatch(/no-referrer/i);
+    }
+  });
+
   it('refuse avant envoi un fichier de plus de 100 Mio', async () => {
     const fetchImpl = vi.fn();
     const huge = 'A'.repeat(Math.ceil((100 * 1024 * 1024 + 10) / 3) * 4);

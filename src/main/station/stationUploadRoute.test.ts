@@ -101,7 +101,7 @@ const send = (
   op: string,
   parts: Buffer[],
   opts: { gapMs?: number; headers?: Record<string, string> } = {}
-): Promise<{ status: number; json: any }> =>
+): Promise<{ status: number; json: any; headers: http.IncomingHttpHeaders }> =>
   new Promise((resolve, reject) => {
     const req = http.request(
       `${at}/api/upload/${op}`,
@@ -120,6 +120,7 @@ const send = (
         res.on('end', () =>
           resolve({
             status: res.statusCode ?? 0,
+            headers: res.headers,
             json: JSON.parse(Buffer.concat(chunks).toString() || 'null'),
           })
         );
@@ -338,10 +339,10 @@ describe('route d’envoi : porte, compte et auteur (ADR-0110 § 4, § 5)', () =
 
   it('mot de passe changé ou droit retiré pendant l’envoi : refus après lecture, rien d’exécuté', async () => {
     await start();
-    for (const change of [
-      (id: string) => accounts.update(id, { password: 'nouveau-mot-de-passe-9' }),
-      (id: string) => accounts.update(id, { roleIds: ['assistant'] }),
-    ]) {
+    for (const [kind, change] of [
+      ['password', (id: string) => accounts.update(id, { password: 'nouveau-mot-de-passe-9' })],
+      ['role', (id: string) => accounts.update(id, { roleIds: ['assistant'] })],
+    ] as const) {
       const other = accounts.create({
         login: `u${Math.random().toString(36).slice(2, 8)}`,
         password: 'mot-de-passe-autre-1',
@@ -355,7 +356,8 @@ describe('route d’envoi : porte, compte et auteur (ADR-0110 § 4, § 5)', () =
       });
       setTimeout(() => change(other.id), 100);
       const res = await result;
-      expect([401, 403]).toContain(res.status);
+      expect(res.status).toBe(kind === 'password' ? 401 : 403);
+      expect(res.json).toMatchObject({ ok: false, error: { code: 'permission_denied' } });
     }
     expect(seen).toEqual([]);
     expect(tmpLeft()).toEqual([]);
@@ -415,5 +417,97 @@ describe('route d’envoi : rien lu avant la porte (ADR-0110 § 4)', () => {
     const { UPLOAD_IDLE_MS, UPLOAD_TOTAL_MS } = await import('./stationUpload');
     expect(UPLOAD_IDLE_MS).toBe(30_000);
     expect(UPLOAD_TOTAL_MS).toBe(4 * 60_000);
+  });
+});
+
+describe('route d’envoi : preuves complémentaires (ADR-0110 § 4, § 5, § 6)', () => {
+  it('415, 429 et refus d’origine rendus sans lire le corps, enveloppe d’erreur dans le corps', async () => {
+    await start();
+    expect(
+      await earlyStatus('openCompetitionFile', Buffer.from([0]), {
+        'content-type': 'application/json',
+      })
+    ).toBe(415);
+    // 429 : un envoi occupe le créneau, le second est refusé corps inachevé
+    const b = body({}, Buffer.from('x'));
+    const first = send('openCompetitionFile', [b.subarray(0, 6), b.subarray(6)], { gapMs: 600 });
+    await new Promise(r => setTimeout(r, 200));
+    expect(await earlyStatus('openCompetitionFile', Buffer.from([0]))).toBe(429);
+    expect((await first).status).toBe(200);
+    const type = await send('openCompetitionFile', [b], {
+      headers: { 'content-type': 'application/json' },
+    });
+    expect(type.json).toMatchObject({ ok: false, error: { code: 'invalid_input' } });
+    const origin = await send('openCompetitionFile', [b], {
+      headers: { origin: 'https://evil.example' },
+    });
+    expect(origin).toMatchObject({
+      status: 403,
+      json: { ok: false, error: { code: 'permission_denied' } },
+    });
+    const bad = await send('openCompetitionFile', [
+      Buffer.concat([Buffer.from([0, 0, 0, 3]), Buffer.from('{{{')]),
+    ]);
+    expect(bad).toMatchObject({
+      status: 400,
+      json: { ok: false, error: { code: 'invalid_input' } },
+    });
+  });
+
+  it('413 : enveloppe, connexion fermée, aucun fichier restant', async () => {
+    await start({ maxFileBytes: 1000 });
+    const res = await send('openCompetitionFile', [body({}, Buffer.alloc(2000))]);
+    expect(res.status).toBe(413);
+    expect(res.json).toMatchObject({ ok: false, error: { code: 'invalid_input' } });
+    expect(String(res.headers.connection).toLowerCase()).toBe('close');
+    await new Promise(r => setTimeout(r, 200));
+    expect(tmpLeft()).toEqual([]);
+  });
+
+  it('jeton en en-tête Authorization sans cookie : 401', async () => {
+    await start();
+    const token = cookie.split('=')[1];
+    const res = await send('openCompetitionFile', [body({}, Buffer.from('x'))], {
+      headers: { cookie: '', authorization: `Bearer ${token}` },
+    });
+    expect(res.status).toBe(401);
+    expect(seen).toEqual([]);
+  });
+
+  it('pas de limiteur par IP sur la route : 80 refus de suite, aucun 429', async () => {
+    await start();
+    const statuses = new Set<number>();
+    for (let i = 0; i < 80; i++) {
+      statuses.add(
+        (await send('openCompetitionFile', [Buffer.from([0])], { headers: { cookie: '' } })).status
+      );
+    }
+    expect([...statuses]).toEqual([401]);
+  });
+
+  it('révocation pendant la relecture du fichier : refus, rien d’exécuté', async () => {
+    await start();
+    const other = accounts.create({
+      login: 'relec',
+      password: 'mot-de-passe-relecture',
+      role: 'admin',
+    });
+    const ck = `${STATION_COOKIE}=${accounts.openSession(other.id).token}`;
+    const real = fs.promises.readFile;
+    const spy = vi.spyOn(fs.promises, 'readFile').mockImplementation((async (...a: unknown[]) => {
+      const out = await (real as (...x: unknown[]) => Promise<Buffer>)(...a);
+      if (String(a[0]).includes(UPLOAD_TMP_PREFIX)) accounts.remove(other.id);
+      return out;
+    }) as never);
+    try {
+      const res = await send('openCompetitionFile', [body({}, Buffer.from('abc'))], {
+        headers: { cookie: ck },
+      });
+      expect(res.status).toBe(401);
+      expect(res.json).toMatchObject({ ok: false, error: { code: 'permission_denied' } });
+      expect(seen).toEqual([]);
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

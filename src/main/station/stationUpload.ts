@@ -139,7 +139,12 @@ export function registerUploadRoute(app: express.Application, deps: UploadDeps):
       clearTimeout(idle);
       clearTimeout(total);
       busy = false;
-      out?.destroy();
+      // Ouverture asynchrone encore en cours : le fichier peut naître après la suppression
+      if (out) {
+        const file = out;
+        file.once('close', () => fs.rmSync(tmp, { force: true }));
+        file.destroy();
+      }
       // Supprimé avant la réponse : rien ne reste au moment où le client la reçoit
       fs.rmSync(tmp, { force: true });
     };
