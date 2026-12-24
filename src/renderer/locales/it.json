@@ -3550,7 +3550,14 @@
     "reason_warmup": "Riscaldamento",
     "reason_ceremony": "Cerimonia",
     "reason_reserved": "Riserva",
-    "reason_other": "Altro"
+    "reason_other": "Altro",
+    "assign_title": "Assegna gli arbitri di più gare insieme",
+    "assign_hint": "I gironi delle gare selezionate sono risolti insieme; un arbitro non è mai in due gare.",
+    "assign_replace": "Sostituisci gli arbitri già assegnati",
+    "assign_preview": "Anteprima",
+    "assign_apply": "Assegna",
+    "assign_done": "Arbitri assegnati",
+    "assign_line": "Girone {{pool}} ({{role}}): {{name}}"
   },
   "organisation": {
     "all_done": "Terminato",

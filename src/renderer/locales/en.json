@@ -3550,7 +3550,14 @@
     "reason_warmup": "Warm-up",
     "reason_ceremony": "Ceremony",
     "reason_reserved": "Booking",
-    "reason_other": "Other"
+    "reason_other": "Other",
+    "assign_title": "Assign referees across competitions",
+    "assign_hint": "Pools of the checked competitions are solved at once; a referee is never on two competitions.",
+    "assign_replace": "Replace referees already assigned",
+    "assign_preview": "Preview",
+    "assign_apply": "Assign",
+    "assign_done": "Referees assigned",
+    "assign_line": "Pool {{pool}} ({{role}}): {{name}}"
   },
   "organisation": {
     "all_done": "Finished",

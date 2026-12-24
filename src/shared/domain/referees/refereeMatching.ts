@@ -43,6 +43,8 @@ export interface MatchingSlot {
   lockedRefereeId?: string | null;
   /** Arbitres écartés de ce créneau (tenus par un match verrouillé ailleurs, docs/adr/0084 §5) */
   excludedRefereeIds?: ReadonlySet<string>;
+  /** Neutralité propre au créneau : remplace celle de l'appel (docs/adr/0114) */
+  neutrality?: Partial<NeutralityRules>;
 }
 
 export interface MatchingReferee {
@@ -231,6 +233,8 @@ export function solveRefereeMatching(
   const rules: NeutralityRules = { ...DEFAULT_NEUTRALITY, ...options.neutrality };
   const weights: MatchingWeights = { ...DEFAULT_MATCHING_WEIGHTS, ...options.weights };
   const assignments = new Map<string, string>();
+  const rulesOf = (slot: MatchingSlot): NeutralityRules =>
+    slot.neutrality ? { ...DEFAULT_NEUTRALITY, ...slot.neutrality } : rules;
 
   // Verrous manuels
   const refById = new Map(referees.map(r => [r.id, r]));
@@ -256,7 +260,7 @@ export function solveRefereeMatching(
   openSlots.forEach((slot, s) => {
     pool.forEach((ref, r) => {
       if (slot.excludedRefereeIds?.has(ref.id)) return;
-      if (neutralityConflicts(ref, slot, rules).length > 0) return;
+      if (neutralityConflicts(ref, slot, rulesOf(slot)).length > 0) return;
       const c = edgeCost(ref, slot, weights);
       edge[s][r] = c;
       adj[s].push(r);
@@ -292,7 +296,7 @@ export function solveRefereeMatching(
   }
 
   const unassignedIdx = openSlots.map((_, s) => s).filter(s => slotToRef[s] < 0);
-  const shortages = diagnoseShortages(unassignedIdx, adj, refToSlot, openSlots, pool, rules);
+  const shortages = diagnoseShortages(unassignedIdx, adj, refToSlot, openSlots, pool, rulesOf);
 
   return {
     assignments,
@@ -313,7 +317,7 @@ function diagnoseShortages(
   refToSlot: number[],
   slots: MatchingSlot[],
   pool: MatchingReferee[],
-  rules: NeutralityRules
+  rulesOf: (slot: MatchingSlot) => NeutralityRules
 ): RefereeShortage[] {
   const groups: { slots: Set<number>; refs: Set<number> }[] = [];
   for (const start of unassigned) {
@@ -355,7 +359,7 @@ function diagnoseShortages(
       // Arbitre libre (non retenu ailleurs) écarté pour neutralité
       if (refToSlot[r] >= 0) return;
       for (const s of slotIdx) {
-        const reasons = neutralityConflicts(ref, slots[s], rules);
+        const reasons = neutralityConflicts(ref, slots[s], rulesOf(slots[s]));
         if (reasons.length > 0) conflicts.push({ refereeId: ref.id, slotId: slots[s].id, reasons });
       }
     });

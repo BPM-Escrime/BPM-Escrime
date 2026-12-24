@@ -55,6 +55,11 @@ const MAPPING: Record<
     i => [i.dayRefereeId, i.competitionIds],
   ],
   syncEventDayReferees: ['eventDay', 'syncReferees', i => [i.dayId]],
+  assignEventDayReferees: [
+    'eventDay',
+    'assignReferees',
+    i => [i.dayId, i.competitionIds, { replace: i.replace, dryRun: i.dryRun }],
+  ],
   getEventDayOverview: ['eventDay', 'getOverview', i => [i.dayId]],
   listBusyElsewhere: ['eventDay', 'getBusyElsewhere', i => [i.competitionId]],
   getDayStripOccupation: ['eventDay', 'getStripOccupation', i => [i.dayId]],

@@ -366,6 +366,7 @@ export const LEGACY_RIGHTS: Readonly<Record<string, LegacyRight>> = {
   setDayAutoAssign: 'station:admin',
   setDayRefereeCheckIn: 'station:admin',
   setDayRefereeCompetitions: 'station:admin',
+  assignEventDayReferees: 'station:admin',
   setDayRefereePresence: 'station:admin',
   setDayStripRule: 'station:admin',
   setDefaultVenue: 'station:admin',

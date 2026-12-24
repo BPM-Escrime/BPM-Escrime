@@ -3550,7 +3550,14 @@
     "reason_warmup": "Tomadur",
     "reason_ceremony": "Lid",
     "reason_reserved": "Miradur",
-    "reason_other": "All"
+    "reason_other": "All",
+    "assign_title": "Lakaat an arbitred evit an holl amprouennoù",
+    "assign_hint": "Poulennoù an amprouennoù askellet renket en ur wech ; n'eo ket biken un arbitr war div amprouenn.",
+    "assign_replace": "Erlec'hiañ an arbitred lakaet dija",
+    "assign_preview": "Rakwelet",
+    "assign_apply": "Lakaat",
+    "assign_done": "Arbitred lakaet",
+    "assign_line": "Poulenn {{pool}} ({{role}}) : {{name}}"
   },
   "organisation": {
     "all_done": "Echu",

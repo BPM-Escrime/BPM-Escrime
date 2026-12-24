@@ -3550,7 +3550,14 @@
     "reason_warmup": "Escalfament",
     "reason_ceremony": "Cerimònia",
     "reason_reserved": "Reserva",
-    "reason_other": "Altre"
+    "reason_other": "Altre",
+    "assign_title": "Assigna els àrbitres de les proves alhora",
+    "assign_hint": "Les poules de les proves marcades es resolen d'un cop; un àrbitre mai és en dues proves.",
+    "assign_replace": "Substitueix els àrbitres ja assignats",
+    "assign_preview": "Vista prèvia",
+    "assign_apply": "Assigna",
+    "assign_done": "Àrbitres assignats",
+    "assign_line": "Poule {{pool}} ({{role}}): {{name}}"
   },
   "organisation": {
     "all_done": "Acabat",

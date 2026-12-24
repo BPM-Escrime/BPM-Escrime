@@ -130,6 +130,12 @@ export function createStationApi(client: BpmClient) {
       setRefereeCompetitions: (dayRefereeId: string, competitionIds: string[] | null) =>
         c('setDayRefereeCompetitions', { dayRefereeId, competitionIds }),
       syncReferees: (dayId: string) => c('syncEventDayReferees', { dayId }),
+      /** Arbitres de poule de plusieurs épreuves à la fois (docs/adr/0114) */
+      assignReferees: (
+        dayId: string,
+        competitionIds: string[],
+        options: { replace: boolean; dryRun: boolean }
+      ) => c('assignEventDayReferees', { dayId, competitionIds, ...options }),
       getOverview: (dayId: string) => q('getEventDayOverview', { dayId }),
       getBusyElsewhere: (competitionId: string) => q('listBusyElsewhere', { competitionId }),
       getStripOccupation: (dayId: string) => q('getDayStripOccupation', { dayId }),

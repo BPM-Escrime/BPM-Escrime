@@ -3550,7 +3550,14 @@
     "reason_warmup": "熱身",
     "reason_ceremony": "典禮",
     "reason_reserved": "預留",
-    "reason_other": "其他"
+    "reason_other": "其他",
+    "assign_title": "一併編配多項賽事的裁判",
+    "assign_hint": "一次處理所選賽事的小組；同一裁判不會同時出現於兩項賽事。",
+    "assign_replace": "取代已編配的裁判",
+    "assign_preview": "預覽",
+    "assign_apply": "編配",
+    "assign_done": "裁判已編配",
+    "assign_line": "小組 {{pool}}（{{role}}）：{{name}}"
   },
   "organisation": {
     "all_done": "已完成",

@@ -3550,7 +3550,14 @@
     "reason_warmup": "Calentamiento",
     "reason_ceremony": "Ceremonia",
     "reason_reserved": "Reserva",
-    "reason_other": "Otro"
+    "reason_other": "Otro",
+    "assign_title": "Asignar árbitros de varias pruebas a la vez",
+    "assign_hint": "Las poules de las pruebas marcadas se resuelven juntas; un árbitro nunca está en dos pruebas.",
+    "assign_replace": "Sustituir los árbitros ya asignados",
+    "assign_preview": "Vista previa",
+    "assign_apply": "Asignar",
+    "assign_done": "Árbitros asignados",
+    "assign_line": "Poule {{pool}} ({{role}}): {{name}}"
   },
   "organisation": {
     "all_done": "Terminado",
