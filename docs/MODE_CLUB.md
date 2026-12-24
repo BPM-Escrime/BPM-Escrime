@@ -240,6 +240,9 @@ aux propositions ; niveau par défaut d'une technique, repris à la saisie ; imp
 Matériel possédé par le club, suivi par **fiche** (un modèle, plusieurs exemplaires) et par
 **prêts** à un tireur du club.
 
+Les trois sections (**Inventaire**, **Prêts en cours**, **Matériel prêté par élève**) se plient et se
+déplient d'un clic sur leur titre ; état mémorisé sur le poste.
+
 - **Catégories** : les standard (arme, lame, masque, veste, plastron, gant, culotte, câble,
   électrique, sac, autre) plus celles créées par le club (bouton **Catégories** : ajout, renommage,
   suppression). Une catégorie du club apparaît dans les menus de la fiche et du filtre, et est
