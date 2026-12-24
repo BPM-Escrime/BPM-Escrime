@@ -19,6 +19,13 @@ const record = {
 };
 const api = {
   listChoreographies: vi.fn(async () => [record]),
+  getChoreographyVocabulary: vi.fn(async () => ({
+    clubId: 'c1',
+    terms: [{ kind: 'technique' as const, label: 'Botte du club', level: 'advanced' as const }],
+    revision: 2,
+  })),
+  updateChoreographyVocabulary: vi.fn(async () => ({ clubId: 'c1', terms: [], revision: 3 })),
+  importChoreographyVocabulary: vi.fn(async () => ({ clubId: 'c1', terms: [], revision: 3 })),
   getChoreography: vi.fn(async () => record),
   updateChoreography: vi.fn(async () => ({ ...record, revision: 4 })),
   importChoreography: vi.fn(async () => record),
@@ -122,5 +129,27 @@ describe('chorégraphies', () => {
       ReturnType<typeof emptyChoreography>,
     ];
     expect(doc.sequences[0].actions[0].moves[0].rightHand.technique).toBe('Botte inventée');
+  });
+
+  it('vocabulaire du club : proposé, niveau repris, enregistré avec la révision lue', async () => {
+    api.updateChoreography.mockClear();
+    render(<ClubChoreographiesPanel clubId="c1" />);
+    await screen.findByText('choreo.vocabulary');
+    fireEvent.click(screen.getByText('actions.save'));
+    await waitFor(() =>
+      expect(api.updateChoreographyVocabulary).toHaveBeenCalledWith('c1', expect.any(Array), 2)
+    );
+    fireEvent.click(screen.getByText('actions.edit'));
+    fireEvent.click(await screen.findByText('choreo.add_fighter'));
+    fireEvent.click(screen.getByText('choreo.type_phrase'));
+    fireEvent.click(screen.getByText('choreo.add_action'));
+    expect(document.querySelector('#choreo-techniques option')!.getAttribute('value')).toBe(
+      'Botte du club'
+    );
+    fireEvent.change(screen.getByLabelText('1 · choreo.fighter 1 · choreo.rightHand'), {
+      target: { value: 'Botte du club' },
+    });
+    const level = screen.getByLabelText('1 · choreo.fighter 1 · choreo.level') as HTMLSelectElement;
+    expect(level.value).toBe('advanced');
   });
 });

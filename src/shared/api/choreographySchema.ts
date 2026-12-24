@@ -5,6 +5,13 @@
  */
 import { z } from 'zod';
 import {
+  MAX_TERM_LENGTH,
+  MAX_TERMS,
+  normalizeTerms,
+  TERM_KINDS,
+  type ChoreographyTerm,
+} from '../domain/choreography/terms';
+import {
   CHOREOGRAPHY_DISCIPLINES,
   CHOREOGRAPHY_SCHEMA_VERSION,
   MOVE_ROLES,
@@ -79,3 +86,21 @@ export function parseChoreographyJson(json: string): Choreography {
     throw new Error('Sauvegarde invalide : chorégraphie illisible');
   }
 }
+
+export const ChoreographyTermSchema = z.object({
+  kind: z.enum(TERM_KINDS),
+  label: z.string().max(MAX_TERM_LENGTH),
+  level: z.enum(TECHNIQUE_LEVELS).optional(),
+});
+
+/** Lecture des documents d'une sauvegarde .bpclub (même règle qu'à chaque écriture) */
+export const choreographyBackupReader = {
+  choreography: parseChoreographyJson,
+  vocabulary(json: string): ChoreographyTerm[] {
+    try {
+      return normalizeTerms(z.array(ChoreographyTermSchema).max(MAX_TERMS).parse(JSON.parse(json)));
+    } catch {
+      throw new Error('Sauvegarde invalide : vocabulaire illisible');
+    }
+  },
+};

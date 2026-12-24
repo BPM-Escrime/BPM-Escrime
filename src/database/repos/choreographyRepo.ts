@@ -3,8 +3,12 @@
  * Licensed under GPL-3.0
  */
 import { v4 as uuidv4 } from 'uuid';
-import type { Choreography } from '../../shared/domain/choreography';
-import type { ChoreographyRecord, ChoreographySummary } from '../../shared/types/choreography';
+import type { Choreography, ChoreographyTerm } from '../../shared/domain/choreography';
+import type {
+  ChoreographyRecord,
+  ChoreographySummary,
+  ChoreographyVocabulary,
+} from '../../shared/types/choreography';
 import type { SqlExecutor } from './sqlExecutor';
 
 interface Row {
@@ -88,6 +92,34 @@ export class ChoreographyRepo {
       [document.title, document.discipline, JSON.stringify(document), new Date().toISOString(), id]
     );
     return this.get(id)!;
+  }
+
+  public vocabulary(clubId: string): ChoreographyVocabulary {
+    this.ensureOpen();
+    this.requireClub(clubId);
+    const r = this.sql.queryOne<{ document: string; revision: number }>(
+      'SELECT document, revision FROM choreography_vocabularies WHERE club_id = ?',
+      [clubId]
+    );
+    return {
+      clubId,
+      terms: r ? (JSON.parse(r.document) as ChoreographyTerm[]) : [],
+      revision: r?.revision ?? 0,
+    };
+  }
+
+  /** La révision est vérifiée par l'appelant, dans la même transaction */
+  public saveVocabulary(clubId: string, terms: ChoreographyTerm[]): ChoreographyVocabulary {
+    this.ensureOpen();
+    this.requireClub(clubId);
+    this.sql.run(
+      `INSERT INTO choreography_vocabularies (club_id, document, revision, updated_at)
+       VALUES (?, ?, 1, ?)
+       ON CONFLICT(club_id) DO UPDATE SET
+         document = excluded.document, revision = revision + 1, updated_at = excluded.updated_at`,
+      [clubId, JSON.stringify(terms), new Date().toISOString()]
+    );
+    return this.vocabulary(clubId);
   }
 
   public delete(id: string): void {

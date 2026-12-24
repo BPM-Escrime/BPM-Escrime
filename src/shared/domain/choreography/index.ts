@@ -4,3 +4,4 @@ export * from './choreDocument';
 export * from './edit';
 export * from './rules';
 export * from './vocabulary';
+export * from './terms';
