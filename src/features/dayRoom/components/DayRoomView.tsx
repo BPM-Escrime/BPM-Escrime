@@ -1,6 +1,6 @@
 /**
  * BPM - Escrime - Onglet Salle d'une journée, vue simple (#2706, docs/adr/0067) ; vue Plan
- * (#1958, docs/adr/0069) par le sélecteur « Simple · Plan »
+ * (#1958, docs/adr/0069) par le sélecteur « Simple · Plan · Ressources »
  * Une ligne par épreuve : arme, phase et avancement, début annoncé, fin estimée, pastille.
  * Pastille avec icône et texte (RGAA) : rouge « blocage » avec ses motifs, grise « sans
  * horaire », « terminée » ; avec un plan publié (#2702, docs/adr/0079) orange « en retard de N min »
