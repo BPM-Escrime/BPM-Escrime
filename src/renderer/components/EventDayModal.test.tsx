@@ -87,6 +87,8 @@ beforeEach(() => {
         updatedAt: '',
       },
     ]),
+    setRefereeCheckIn: vi.fn().mockResolvedValue({ competitionIds: [] }),
+    setRefereeCompetitions: vi.fn().mockResolvedValue({ competitionIds: [] }),
     setRefereePresence: vi.fn().mockResolvedValue({ arrival: null, departure: null }),
     addUnavailability: vi.fn().mockResolvedValue({}),
     removeUnavailability: vi.fn().mockResolvedValue(true),
@@ -95,11 +97,32 @@ beforeEach(() => {
 });
 
 describe('EventDayModal', () => {
+  it('arbitre fleuret, journée fleuret et épée : seules ses épreuves sont envoyées (#2497)', async () => {
+    api.list.mockResolvedValue([{ ...day, competitionIds: ['c1', 'c2'] }]);
+    render(<EventDayModal competitions={competitions} onClose={vi.fn()} />);
+    await screen.findByText('Anne Martin');
+    expect(screen.queryByRole('button', { name: 'M17 Épée' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'M15 Fleuret' }));
+    await waitFor(() => expect(api.setRefereeCompetitions).toHaveBeenCalledWith('r1', []));
+  });
+
+  it('pointe un arbitre une fois et choisit ses épreuves ; refus affiché (#2497)', async () => {
+    render(<EventDayModal competitions={competitions} onClose={vi.fn()} />);
+    await screen.findByText('Anne Martin');
+    api.setRefereeCheckIn.mockRejectedValueOnce(new Error('Refus du moteur'));
+    const select = screen.getByRole('combobox', { name: /Anne Martin/ });
+    fireEvent.change(select, { target: { value: 'present' } });
+    expect(api.setRefereeCheckIn).toHaveBeenCalledWith('r1', true);
+    expect(await screen.findByText('Refus du moteur')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'M15 Fleuret' }));
+    await waitFor(() => expect(api.setRefereeCompetitions).toHaveBeenCalledWith('r1', []));
+  });
+
   it('affiche la journée, ses épreuves et le statut commun des arbitres', async () => {
     render(<EventDayModal competitions={competitions} onClose={vi.fn()} />);
     expect(await screen.findByText('Anne Martin')).toBeInTheDocument();
     expect(screen.getByText(/Piste 3 · M15 Fleuret \(Poule 2\)/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /M15 Fleuret/ })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: /M15 Fleuret ·/ })).toHaveAttribute(
       'aria-pressed',
       'true'
     );

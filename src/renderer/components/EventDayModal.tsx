@@ -17,7 +17,8 @@ import type {
   EventDay,
 } from '../../shared/types/eventDay';
 import { weaponLabel } from '../../shared/utils/categoryLabel';
-import { dayRefereeFullName } from '../../shared/utils/eventDay';
+import { canOfficiate, dayRefereeFullName } from '../../shared/utils/eventDay';
+import { competitionSelected } from '../../shared/domain/referees/dayAttendance';
 import { useTranslation } from '../hooks/useTranslation';
 import { Modal } from './common/Modal';
 import { Button } from './common/Button';
@@ -247,6 +248,36 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
     });
     if (!ok) return;
     await api.deleteReferee(ref.id);
+    await loadDay();
+  };
+
+  const checkIn = async (ref: DayReferee, value: string) => {
+    setMessage('');
+    try {
+      await api.setRefereeCheckIn(ref.id, value === '' ? null : value === 'present');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : String(error));
+    }
+    await loadDay();
+  };
+
+  /** Épreuves de la journée que l'arbitre peut tenir (arme) */
+  const officiable = (ref: DayReferee) =>
+    competitions.filter(
+      c => selected?.competitionIds.includes(c.id) && canOfficiate(ref, c.weapon)
+    );
+
+  const toggleRefereeCompetition = async (ref: DayReferee, id: string, on: boolean) => {
+    // Liste envoyée : épreuves affichées seulement (arme non tenue ou épreuve détachée écartées)
+    const next = officiable(ref)
+      .map(c => c.id)
+      .filter(x => (x === id ? on : competitionSelected(ref, x)));
+    setMessage('');
+    try {
+      await api.setRefereeCompetitions(ref.id, next);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : String(error));
+    }
     await loadDay();
   };
 
@@ -491,6 +522,10 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
                     <th scope="col" title={t('eventDay.presence_hint')}>
                       {t('eventDay.presence')}
                     </th>
+                    <th scope="col" title={t('eventDay.checkin_hint')}>
+                      {t('eventDay.checkin')}
+                    </th>
+                    <th scope="col">{t('eventDay.competitions')}</th>
                     <th scope="col">{t('eventDay.status')}</th>
                     <th scope="col" />
                   </tr>
@@ -525,6 +560,31 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
                             onSaved={() => void loadDay()}
                             onError={setMessage}
                           />
+                        </td>
+                        <td>
+                          <select
+                            className="form-input"
+                            aria-label={t('eventDay.checkin_of', { name: dayRefereeFullName(r) })}
+                            value={r.present == null ? '' : r.present ? 'present' : 'absent'}
+                            onChange={e => void checkIn(r, e.target.value)}
+                          >
+                            <option value="">{t('eventDay.checkin_per_competition')}</option>
+                            <option value="present">{t('eventDay.checkin_present')}</option>
+                            <option value="absent">{t('eventDay.checkin_absent')}</option>
+                          </select>
+                        </td>
+                        <td>
+                          <span className="event-day-weapons">
+                            {officiable(r).map(c => (
+                              <ToggleChip
+                                key={c.id}
+                                pressed={competitionSelected(r, c.id)}
+                                onToggle={on => void toggleRefereeCompetition(r, c.id, on)}
+                              >
+                                {c.title}
+                              </ToggleChip>
+                            ))}
+                          </span>
                         </td>
                         <td>
                           {st && st.state === 'busy' ? (

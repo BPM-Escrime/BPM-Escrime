@@ -1,3 +1,4 @@
+import { checkInStatus, competitionSelected } from '../../shared/domain/referees/dayAttendance';
 import { v4 as uuidv4 } from 'uuid';
 import type { Weapon } from '../../shared/types';
 import type {
@@ -29,6 +30,8 @@ interface DayRow {
 }
 
 interface DayRefereeRow {
+  present?: number | null;
+  competition_ids?: string | null;
   id: string;
   event_day_id: string;
   first_name: string | null;
@@ -66,6 +69,17 @@ interface MatchOccupationRow {
   title: string;
 }
 
+/** Liste JSON d'épreuves ; absente ou illisible : toutes */
+const parseIds = (raw: string | null | undefined): string[] | null => {
+  if (!raw) return null;
+  try {
+    const list: unknown = JSON.parse(raw);
+    return Array.isArray(list) ? list.filter((v): v is string => typeof v === 'string') : null;
+  } catch {
+    return null;
+  }
+};
+
 function rowToDayReferee(row: DayRefereeRow): DayReferee {
   return {
     id: row.id,
@@ -76,6 +90,8 @@ function rowToDayReferee(row: DayRefereeRow): DayReferee {
     license: row.license ?? undefined,
     category: row.category ?? undefined,
     weapons: parseWeapons(row.weapons),
+    present: row.present === null || row.present === undefined ? null : row.present === 1,
+    competitionIds: parseIds(row.competition_ids),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -287,6 +303,56 @@ export class EventDayRepo {
     this.sql.run(`UPDATE event_day_referees SET ${sets.join(', ')} WHERE id = ?`, values);
   }
 
+  public getReferee(id: string): DayReferee | null {
+    if (!this.sql.db) return null;
+    const row = this.sql.queryOne<DayRefereeRow>('SELECT * FROM event_day_referees WHERE id = ?', [
+      id,
+    ]);
+    return row ? rowToDayReferee(row) : null;
+  }
+
+  /** Épreuves choisies (null : toutes) ; la projection est le rôle de l'appelant */
+  public setRefereeCompetitions(id: string, competitionIds: readonly string[] | null): void {
+    this.sql.run('UPDATE event_day_referees SET competition_ids = ?, updated_at = ? WHERE id = ?', [
+      competitionIds ? JSON.stringify(competitionIds) : null,
+      new Date().toISOString(),
+      id,
+    ]);
+  }
+
+  /**
+   * Pointage unique (docs/adr/0112) : la journée est la source, les fiches liées des épreuves
+   * choisies sont recopiées. Rend les épreuves modifiées.
+   */
+  public setRefereeCheckIn(id: string, present: boolean | null): string[] {
+    if (!this.sql.db) throw new Error('Database not open');
+    return this.sql.transaction(() => {
+      const now = new Date().toISOString();
+      this.sql.run('UPDATE event_day_referees SET present = ?, updated_at = ? WHERE id = ?', [
+        present === null ? null : present ? 1 : 0,
+        now,
+        id,
+      ]);
+      const ref = this.getReferee(id);
+      const status = checkInStatus(present);
+      if (!ref || !status) return [];
+      const fiches = this.sql
+        .queryAll<{ id: string; competition_id: string; status: string | null }>(
+          'SELECT id, competition_id, status FROM referees WHERE day_referee_id = ?',
+          [id]
+        )
+        .filter(f => competitionSelected(ref, f.competition_id) && f.status !== status);
+      for (const f of fiches) {
+        this.sql.run('UPDATE referees SET status = ?, updated_at = ? WHERE id = ?', [
+          status,
+          now,
+          f.id,
+        ]);
+      }
+      return [...new Set(fiches.map(f => f.competition_id))];
+    });
+  }
+
   /** Supprime l'arbitre de la journée ; ses fiches dans les épreuves restent, déliées */
   public deleteReferee(id: string): void {
     if (!this.sql.db) throw new Error('Database not open');
@@ -385,7 +451,9 @@ export class EventDayRepo {
     );
     if (!comp?.event_day_id) return { added: 0, updated: 0 };
     const weapon = comp.weapon as Weapon;
-    const dayRefs = this.listReferees(comp.event_day_id).filter(r => canOfficiate(r, weapon));
+    const dayRefs = this.listReferees(comp.event_day_id).filter(
+      r => canOfficiate(r, weapon) && competitionSelected(r, competitionId)
+    );
     return this.sql.transaction(() => {
       const existing = this.sql.queryAll<CompetitionRefereeRow>(
         'SELECT id, name, club, license, category, day_referee_id FROM referees WHERE competition_id = ?',
@@ -419,6 +487,14 @@ export class EventDayRepo {
             target.day_referee_id = dr.id;
             updated++;
           }
+          const checkIn = checkInStatus(dr.present);
+          if (checkIn) {
+            this.sql.run('UPDATE referees SET status = ? WHERE id = ? AND status <> ?', [
+              checkIn,
+              target.id,
+              checkIn,
+            ]);
+          }
           continue;
         }
         const next = this.sql.queryOne<{ next_ref: number }>(
@@ -428,8 +504,17 @@ export class EventDayRepo {
         // Non pointé par défaut, comme une saisie manuelle (#1016)
         this.sql.run(
           `INSERT INTO referees (id, competition_id, ref, name, nationality, club, license, category, status, day_referee_id, created_at, updated_at)
-           VALUES (?, ?, ?, ?, 'FRA', ?, ?, ?, 'unavailable', ?, ?, ?)`,
-          [uuidv4(), competitionId, next?.next_ref ?? 1, ...values, dr.id, now, now]
+           VALUES (?, ?, ?, ?, 'FRA', ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            uuidv4(),
+            competitionId,
+            next?.next_ref ?? 1,
+            ...values,
+            checkInStatus(dr.present) ?? 'unavailable',
+            dr.id,
+            now,
+            now,
+          ]
         );
         added++;
       }

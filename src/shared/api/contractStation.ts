@@ -767,6 +767,23 @@ export const stationOperations = {
     output: Nothing,
     permissions: ['station:admin'],
   }),
+  setDayRefereeCheckIn: command({
+    description:
+      'Pointage unique d’un arbitre de la journée, recopié dans ses épreuves (docs/adr/0112) ; null : chaque épreuve pointe à part. Distinct des heures d’arrivée et de départ (setDayRefereePresence).',
+    input: z.object({ dayRefereeId: DayRefereeId, present: z.boolean().nullable() }),
+    output: z.object({ competitionIds: z.array(z.string()) }),
+    permissions: ['station:admin'],
+  }),
+  setDayRefereeCompetitions: command({
+    description:
+      'Épreuves de la journée d’un arbitre (null : toutes). Refusé si une affectation est en cours dans une épreuve retirée ; une fiche avec historique y est gardée non pointée.',
+    input: z.object({
+      dayRefereeId: DayRefereeId,
+      competitionIds: z.array(CompetitionId).max(100).nullable(),
+    }),
+    output: z.object({ competitionIds: z.array(z.string()).nullable() }),
+    permissions: ['station:admin'],
+  }),
   syncEventDayReferees: command({
     description:
       'Importe les arbitres des épreuves dans la journée puis reporte le groupe dans chaque épreuve selon son arme.',
