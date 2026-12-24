@@ -957,7 +957,7 @@ export const contract = {
 
   setRefereeAvailability: command({
     description:
-      'Pointage des arbitres : disponibles (« available: true ») ou non pointés. Même effet que l’appel distant.',
+      'Pointage des arbitres : disponibles (« available: true ») ou non pointés. Comme l’appel distant ; sur le poste, le pointage d’un arbitre pointé par la journée remonte aussi à la journée (docs/adr/0112).',
     input: z.object({
       competitionId: CompetitionId,
       refereeIds: z.array(Id).min(1).max(1000),
